@@ -1374,7 +1374,7 @@ class RoomCardBase extends HTMLElement {
       <label>Total Received $${isTrade ? " (Optional)" : ""}<input id="sprice" inputmode="decimal"></label></div>
       <div class="muted small meach" id="seach" aria-live="polite"></div>
       <label>${isTrade ? "Traded With" : "Buyer"} (Optional)<input id="sbuyer" maxlength="200" placeholder="${isTrade ? "Who you traded with" : "Who bought it"}"></label>
-      ${cfg.platforms ? this._suggestHtml("splatform", "Platform", "e.g. Facebook, AquaBid, Club Auction", cfg.platforms()) : ""}
+      ${cfg.platforms ? this._suggestHtml("splatform", "Platform", "e.g. Facebook, AquaBid", cfg.platforms()) : ""}
       ${cfg.fees ? `<label>Fees $ (Optional)<input id="sfee" inputmode="decimal" placeholder="Platform cut, shipping you paid"></label>` : ""}
       <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(showLabel(c))}</option>`).join("")}</select></label>
       ${cfg.whatOptions ? "" : forHtml}
@@ -9729,7 +9729,7 @@ class FishRoomCard extends RoomCardBase {
       <div id="ed_lineWrap" ${t.group === "Shrimp" || String(t.line || "").trim() ? "" : "hidden"}>${inp("line", "Strain / Line")}</div><div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>
       `)}
       ${sec("schedule", "Schedules", `
-      ${isNew ? `<div class="esec" id="wcq"><div class="elabel">Water Change Reminders?</div><div class="quick"><button type="button" class="qb segb ${this._state.wcPick === 7 ? "on" : ""}" id="wcq7" aria-pressed="${this._state.wcPick === 7}">🔔 Remind Me Every 7 Days</button><button type="button" class="qb segb ${this._state.wcPick === 0 ? "on" : ""}" id="wcq0" aria-pressed="${this._state.wcPick === 0}">📋 Just Track (No Reminders)</button></div></div>` : ""}
+      ${isNew ? `<div class="esec" id="wcq"><div class="elabel">Water Change Reminders?</div><div class="quick"><button type="button" class="qb segb ${this._state.wcPick === 7 ? "on" : ""}" id="wcq7" aria-pressed="${this._state.wcPick === 7}">🔔 Remind Me Every 7 Days</button><button type="button" class="qb segb ${this._state.wcPick === 0 ? "on" : ""}" id="wcq0" aria-pressed="${this._state.wcPick === 0}">📋 Just Track</button></div></div>` : ""}
       <label>Water Change Every (Days)<input id="ed_wcDays" inputmode="numeric" placeholder="Off" value="${v("wcDays")}"></label>
       <label>Test Every (Days)<input id="ed_testDays" inputmode="numeric" placeholder="Off" value="${v("testDays")}"></label>
       <div class="row2"><label>Feed Every (Days)<input id="ed_feedDays" inputmode="numeric" placeholder="Off" value="${+t.feedDays > 0 ? esc(t.feedDays) : ""}"></label>${inp("food", "Usual Food", "e.g. pellets")}</div>
@@ -9763,7 +9763,7 @@ class FishRoomCard extends RoomCardBase {
       ${inp("name", "Name")}
       <label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option value="${g}" ${g === (t.group || "Other") ? "selected" : ""}>${window.ARC.showLabel(g)}</option>`).join("")}</select></label>
       <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (Not Set Up Yet)</label>
-      ${isNew ? `<div class="esec" id="wcq"><div class="elabel">Water Change Reminders?</div><div class="quick"><button type="button" class="qb segb ${this._state.wcPick === 7 ? "on" : ""}" id="wcq7" aria-pressed="${this._state.wcPick === 7}">🔔 Remind Me Every 7 Days</button><button type="button" class="qb segb ${this._state.wcPick === 0 ? "on" : ""}" id="wcq0" aria-pressed="${this._state.wcPick === 0}">📋 Just Track (No Reminders)</button></div></div>` : ""}
+      ${isNew ? `<div class="esec" id="wcq"><div class="elabel">Water Change Reminders?</div><div class="quick"><button type="button" class="qb segb ${this._state.wcPick === 7 ? "on" : ""}" id="wcq7" aria-pressed="${this._state.wcPick === 7}">🔔 Remind Me Every 7 Days</button><button type="button" class="qb segb ${this._state.wcPick === 0 ? "on" : ""}" id="wcq0" aria-pressed="${this._state.wcPick === 0}">📋 Just Track</button></div></div>` : ""}
       <label>Water Change Every (Days)<input id="ed_wcDays" inputmode="numeric" placeholder="Off" value="${v("wcDays")}"></label>
       <label>Test Every (Days)<input id="ed_testDays" inputmode="numeric" placeholder="Off" value="${v("testDays")}"></label>
       <label class="chk"><input type="checkbox" id="ed_quarantine" ${t.quarantine === true ? "checked" : ""}> Quarantine Tank</label>

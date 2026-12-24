@@ -141,6 +141,7 @@ button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, select:fo
 .sect2 { color: var(--a-tx); border-bottom: 0; font-size: var(--fs-h); font-weight: 600; letter-spacing: 0; margin: var(--sp5) 0 var(--sp3); padding: 0 4px; }
 .kv { border-bottom: 1px solid var(--a-line); padding: 12px 4px; }
 .banner { background: rgba(242,177,76,.14); color: var(--a-warn); border-radius: var(--r1); padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; }
+.banner[hidden] { display: none; } /* (display: flex above would show an empty hidden banner, e.g. Move Livestock's quarantine question) */
 .badge { background: var(--a-s2); color: var(--a-mu); border-radius: 13px; padding: 3px 10px; font-size: var(--fs-c); }
 .badge.warn { background: rgba(242,177,76,.12); color: var(--a-warn); }
 button.primary { background: var(--a-ac); color: var(--a-on); border: 0; box-shadow: none; border-radius: 24px; font-weight: 600; padding: 0 var(--sp5); }
