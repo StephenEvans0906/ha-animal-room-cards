@@ -120,7 +120,11 @@
       else {
         if (lastBlue && lastShed && lastShed.d.sortKey > lastBlue.d.sortKey && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey)) due = roundUp(addDays(lastShed.d.date, 1));
         else if (lastOffer) due = lastOffer.d.type === "feed" ? roundUp(addDays(lastOffer.d.date, fday >= 0 ? Math.max(1, every - 3) : every)) : roundUp(addDays(lastOffer.d.date, Math.min(retryDays, every)));
+        // never fed here: due one schedule after the day it was acquired (so a new animal isn't forgotten)
+        let fresh = false;
+        if (!due && !lastOffer && realDate(a.acquired)) { due = roundUp(addDays(a.acquired, every)); fresh = true; }
         if (!due) { status = "new"; statusText = "No Feeds Logged Yet"; }
+        else if (fresh && due > today) { status = "new"; statusText = "No Feeds Logged Yet"; }
         else if (due > today) { status = "ok"; statusText = `Next Feed ${pretty(due, today)}`; }
         else if (due === today) { status = "due"; statusText = "Feed Due Today"; }
         else { status = "late"; statusText = `Feed Overdue Since ${pretty(due, today)}`; }

@@ -273,8 +273,11 @@
     catch (e) { toast(`⚠️ Couldn't Open Google Play: ${(e && e.message) || e}`); }
   }
   function freezerScreen() {
+    // sizes hidden with "No Longer Used": listed at the bottom, each with Use Again
+    const hid = model.allFreezer.filter((f) => f.unused);
+    const hidden = hid.length ? `<div class="sect">Hidden Sizes</div>${hid.map((f) => `<div class="trow"><div class="tt"><div class="tn">${esc(f.name)}</div><div class="tx">No Longer Used</div></div><div class="tdo"><button type="button" class="qb" data-act="fzunhide" data-id="${esc(f.id)}">Use Again</button></div></div>`).join("")}` : "";
     const rows = model.freezer.map((f) => `<div class="card"><div class="frow"><div class="fc ${f.empty ? "late" : f.low ? "warn" : ""}">${esc(f.count)}</div><div class="fn"><b>${esc(f.name)}</b><span class="muted small">${f.weeks != null ? `About ${Math.max(0, Math.floor(f.weeks))} ${Math.floor(f.weeks) === 1 ? "Week" : "Weeks"} Left` : "No Animal Eats These Yet"}${f.eaters.length ? ` · ${esc(f.eaters.map((a) => a.name).join(", "))}` : ""}${f.unitCost ? ` · ${M.money(f.unitCost)} Each` : ""}</span></div></div><div class="chips" style="margin-top:10px"><button type="button" class="qb acc" data-act="fzbuy" data-id="${esc(f.id)}">Bought</button><button type="button" class="qb" data-act="fzcount" data-id="${esc(f.id)}">Recount</button><button type="button" class="qb" data-act="fzedit" data-id="${esc(f.id)}">Edit</button></div></div>`).join("");
-    return appbar("Freezer", `<button type="button" class="tbtn" data-act="fzadd">➕ Size</button>`, true) + `<main>${rows || `<div class="empty"><div class="ei">🧊</div><h2>No Feeder Sizes Yet</h2><p>Add the frozen feeders you keep (Small Mice, Weaned Rats…) to count them and get a warning before you run out.</p><button type="button" class="btn acc" data-act="fzadd">➕ Add A Feeder Size</button></div>`}${rows ? `<div class="sect">History</div>${logRows(model.logs.filter((l) => l.d.type === "freezer").slice().reverse().slice(0, 40), { empty: "Nothing Logged Yet" })}` : ""}</main>`;
+    return appbar("Freezer", `<button type="button" class="tbtn" data-act="fzadd">➕ Size</button>`, true) + `<main>${rows || (hidden ? "" : `<div class="empty"><div class="ei">🧊</div><h2>No Feeder Sizes Yet</h2><p>Add the frozen feeders you keep (Small Mice, Weaned Rats…) to count them and get a warning before you run out.</p><button type="button" class="btn acc" data-act="fzadd">➕ Add A Feeder Size</button></div>`)}${hidden}${rows ? `<div class="sect">History</div>${logRows(model.logs.filter((l) => l.d.type === "freezer").slice().reverse().slice(0, 40), { empty: "Nothing Logged Yet" })}` : ""}</main>`;
   }
   function suppliesScreen() {
     const lv = [["ok", "Plenty"], ["low", "Low"], ["out", "Out"]];
@@ -358,7 +361,8 @@
     const first = $("sheethost").querySelector("[autofocus]") || $("shtitle"); if (first) first.focus({ preventScroll: true });
     bindSheet();
   }
-  function closeSheet() { ui.sheet = null; $("sheethost").innerHTML = ""; }
+  let closedAt = 0, lastQuick = { k: "", t: 0 };
+  function closeSheet() { if (ui.sheet) closedAt = Date.now(); ui.sheet = null; $("sheethost").innerHTML = ""; }
   const sh = (title) => `<div class="sh"><h2 id="shtitle" tabindex="-1">${esc(title)}</h2><button type="button" class="tbtn icon" data-act="close" aria-label="Close">✕</button></div>`;
   const acts = (save) => `<div class="err hidden" id="sherr" role="alert"></div><div class="acts"><button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn acc" data-act="save">${esc(save)}</button></div>`;
   const animalOpts = (sel, any) => (any ? `<option value="">${esc(any)}</option>` : "") + model.active.map((a) => `<option value="${esc(a.id)}" ${a.id === sel ? "selected" : ""}>${esc(a.name)}</option>`).join("");
@@ -462,7 +466,7 @@
     if (!isFinite(n) || n < min || n > max || (int && n !== Math.trunc(n))) return { err: `${label}: Enter ${int ? "A Whole Number" : "A Number"}${min > 0 ? ` Above ${min === 0.01 ? 0 : min - (int ? 1 : 0)}` : ""}` };
     return { v: n };
   };
-  const dateIn = (id) => { const d = val(id) || today(); if (!M.realDate(d)) return { err: "Date: Pick A Real Date" }; if (d > today()) return { err: "Date: Can't Be In The Future" }; return { v: d }; };
+  const dateIn = (id) => { const d = val(id) || today(); if (!M.realDate(d) || d < "1990-01-01") return { err: "Date: Pick A Real Date" }; if (d > today()) return { err: "Date: Can't Be In The Future" }; return { v: d }; };
   // search: case and accents ignored, every word must match somewhere in the record
   const fold = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   function searchResults(q) {
@@ -487,6 +491,7 @@
     const box = $("a_tgts"); if (box && ![...box.querySelectorAll("input")].some((i) => i.value)) box.innerHTML = tgtRows(null, g);
   }
   function bindSheet() {
+    $("sheethost").querySelectorAll("input, textarea, select").forEach((e) => e.addEventListener("input", () => { if (ui.sheet && e.id !== "q_text") ui.sheet.dirty = true; }));
     const tw = $("a_tw"); if (tw) tw.addEventListener("change", () => { if (ui.sheet) ui.sheet.twTouched = true; });
     const sp = $("a_species"); if (sp) sp.addEventListener("change", () => { if (ui.sheet && !ui.sheet.id && !pressed("pickt")) typeDefaults(M.guessGroup(sp.value)); });
     const q = $("q_text"); if (q) q.addEventListener("input", () => { ui.sheet.q = q.value; $("q_res").innerHTML = searchHtml(q.value); });
@@ -524,7 +529,7 @@
       if (type === "med") { if (!val("f_what")) return sheetErr("Medication: Enter Its Name", "f_what"); x.what = val("f_what"); const d = numIn("f_dose", "Dose", { min: 0.001, max: 1000 }); if (d.err) return sheetErr(d.err, "f_dose"); const cd = numIn("f_days", "Course", { min: 1, max: 365, int: true }); if (cd.err) return sheetErr(cd.err, "f_days"); x.extra = {}; if (d.v != null) x.extra.doseMl = d.v; if (cd.v) x.extra.days = cd.v; }
       if (type === "pair") { if (!val("f_what")) return sheetErr("Paired With: Enter A Name", "f_what"); x.what = val("f_what"); }
       if (type === "clutch") { const c = numIn("f_count", "Eggs", { min: 0, max: 500, int: true, req: true }); if (c.err) return sheetErr(c.err, "f_count"); x.count = c.v; }
-      const label = type === "reading" ? `${readingText({ rh: x.extra.rh != null ? x.extra.rh : null, tempF: x.extra.tempF != null ? x.extra.tempF : null, night: x.extra.night })}` : type === "weight" ? `Weighed ${M.fmtWeight(x.grams)}` : type === "care" ? x.what : type === "shed" ? `Shed (${M.QUALITY[x.quality]})` : M.LABEL[type] || KINDS.find((k) => k[0] === type)[1];
+      const label = type === "reading" ? `${readingText({ rh: x.extra.rh != null ? x.extra.rh : null, tempF: x.extra.tempF != null ? x.extra.tempF : null, night: x.extra.night })}` : type === "weight" ? `Weighed ${M.fmtWeight(x.grams)}` : type === "care" ? x.what : type === "shed" ? `Shed: ${M.QUALITY[x.quality]}` : M.LABEL[type] || KINDS.find((k) => k[0] === type)[1];
       const none = x.__none; delete x.__none;
       return run(() => {
         const r = logEntry(x); if (!r.ok) return { error: r.error };
@@ -539,7 +544,7 @@
       if (dup) return sheetErr(`Name: ${dup.name} Already Exists${dup.archived ? " (Archived)" : ""}`, "a_name");
       const fd = numIn("a_feed", "Feeds Every", { min: 0, max: 3650, int: true }); if (fd.err) return sheetErr(fd.err, "a_feed");
       const care = {}; for (const [k, n] of M.CARE) { const c = numIn(`a_care_${k}`, n, { min: 0, max: 3650, int: true }); if (c.err) return sheetErr(c.err, `a_care_${k}`); if (c.v) care[k] = c.v; }
-      const acq = val("a_acq"); if (acq && (!M.realDate(acq) || acq > today())) return sheetErr("Acquired: Pick A Past Date", "a_acq");
+      const acq = val("a_acq"); if (acq && (!M.realDate(acq) || acq < "1950-01-01" || acq > today())) return sheetErr("Acquired: Pick A Past Date", "a_acq");
       const paid = a ? { v: null } : numIn("a_paid", "Paid", { min: 0, max: 1e6 }); if (paid.err) return sheetErr(paid.err, "a_paid");
       // feeding: the pick, or 0 typed in Feeds Every (the old way to say no schedule)
       let fmode = pressed("pickf") || "schedule"; if (fmode === "schedule" && fd.v === 0) fmode = "none";
@@ -558,7 +563,7 @@
       const gear = [];
       for (const i of [0, 1, 2]) { const n = M.titleCase(val(`a_gear${i}`)); const e = numIn(`a_gevery${i}`, "Replace Every", { min: 1, max: 3650, int: true }); if (e.err) return sheetErr(e.err, `a_gevery${i}`); if (n) { const old = ((a && a.gear) || []).find((g) => g && String(g.name).toLowerCase() === n.toLowerCase()); gear.push({ name: n, every: e.v || 0, last: old && old.last ? old.last : today() }); } }
       ch.gear = gear;
-      const qs = val("a_qsince"); if (qs && (!M.realDate(qs) || qs > today())) return sheetErr("Quarantine Since: Pick A Past Date", "a_qsince");
+      const qs = val("a_qsince"); if (qs && (!M.realDate(qs) || qs < "1990-01-01" || qs > today())) return sheetErr("Quarantine Since: Pick A Past Date", "a_qsince");
       const qd = numIn("a_qdays", "Quarantine Days", { min: 1, max: 3650, int: true }); if (qd.err) return sheetErr(qd.err, "a_qdays");
       ch.qSince = qs; ch.qDays = qd.v || ""; if (!a || qs !== (a.qSince || "")) ch.qEnded = false;
       // a schedule counts from the day it was set (or changed)
@@ -597,7 +602,7 @@
     if (s.kind === "fzitem") {
       const name = M.titleCase(val("z_name").replace(/\s+/g, " ")); if (!name) return sheetErr("Name: Enter The Feeder Size", "z_name");
       const f = s.id ? model.allFreezer.find((x) => x.id === s.id) : null;
-      if (model.allFreezer.some((o) => o.name.toLowerCase() === name.toLowerCase() && (!f || o.id !== f.id))) return sheetErr(`Name: ${name} Already Exists`, "z_name");
+      { const dupf = model.allFreezer.find((o) => o.name.toLowerCase() === name.toLowerCase() && (!f || o.id !== f.id)); if (dupf) return sheetErr(dupf.unused ? `Name: ${dupf.name} Is Hidden: Tap Use Again Under Hidden Sizes` : `Name: ${name} Already Exists`, "z_name"); }
       const low = numIn("z_low", "Warn At", { min: 0, max: 100000, int: true }); if (low.err) return sheetErr(low.err, "z_low");
       const qty = f ? { v: null } : numIn("z_qty", "How Many", { min: 0, max: 100000, int: true }); if (qty.err) return sheetErr(qty.err, "z_qty");
       return run(() => {
@@ -834,7 +839,12 @@
   D.addEventListener("click", (ev) => {
     const el = ev.target.closest("[data-act]"); if (!el) return;
     const act = el.dataset.act, id = el.dataset.id;
-    if (act === "sheetbg") { if (ev.target === el) closeSheet(); return; }
+    if (act === "sheetbg") { if (ev.target === el) { if (ui.sheet && ui.sheet.dirty) toast("Tap Cancel To Throw Away What You Typed"); else closeSheet(); } return; }
+    // a second tap of a double tap that closed a sheet doesn't land on what was under it (a bottom tab)
+    const real = ev.isTrusted || W.__trustTaps;
+    if (real && Date.now() - closedAt < 450 && !el.closest(".sheet")) return;
+    // one-tap actions ignore a repeat within 1.5 s (a double tap logs once)
+    if (["quickfeed", "caredone", "dosegiven", "gearrep", "suplevel", "qend"].includes(act) && real) { const key = act + ":" + id + ":" + (el.dataset.care || el.dataset.g || el.dataset.v || ""); if (lastQuick.k === key && Date.now() - lastQuick.t < 1500) return; lastQuick = { k: key, t: Date.now() }; }
     // tap-twice actions: the first tap arms, a tap elsewhere disarms
     if (act === "delsup") {
       if (ui.open !== "delsup:" + id) { ui.open = "delsup:" + id; el.classList.remove("danger"); el.classList.add("arm"); el.textContent = "Tap Again To Remove"; return; }
@@ -871,6 +881,7 @@
       case "moneymore": ui.moneyShow += 100; render(); break;
       case "fzadd": openSheet("fzitem"); break;
       case "fzedit": openSheet("fzitem", { id }); break;
+      case "fzunhide": { const f = model.allFreezer.find((x) => x.id === id); if (f) run(() => { const it = db.lists.freezer.find((x) => x.uid === f.uid); const d = M.P(it.description); d.unused = false; d.updated = now(); d.v = (+d.v || 1) + 1; it.description = JSON.stringify(d); return { msg: `${f.name} Is Back In The Freezer List` }; }, { close: false }); break; }
       case "fzbuy": openSheet("fzbuy", { id }); break;
       case "fzcount": openSheet("fzcount", { id }); break;
       case "setfd": db.settings.feedDay = +el.dataset.v; run(() => ({ msg: `Feeding Day: ${+el.dataset.v < 0 ? "Any Day" : M.WEEKDAYS[+el.dataset.v]}` }), { close: false }); break;

@@ -206,3 +206,5 @@ svg.chart { width: 100%; height: auto; display: block; }
 .sbadge { flex: none; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); font-size: .8rem; font-weight: 700; white-space: nowrap; }
 .sbadge.soon { border-color: var(--line); color: var(--soft); background: #2a190d; }
 .sheet .pick + input { margin-top: 8px; }
+/* with a sheet open the toast sits at the top, clear of the form's boxes and buttons */
+body:has(.overlay) .toast { bottom: auto; top: calc(12px + var(--it)); }
