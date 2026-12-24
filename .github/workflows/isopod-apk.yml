@@ -72,6 +72,8 @@ jobs:
             gh release create isopod-latest --prerelease --title "Corkbark Test App (Latest Test Build)" --notes "Uploading…" --target "$GITHUB_SHA"
           fi
           gh release upload isopod-latest "$APK" --clobber
+          # an APK under an older name (the app was renamed) goes, so nobody installs a stale build
+          for old in $(gh release view isopod-latest --json assets --jq '.assets[].name' | grep -E "\.apk$" | grep -vx "$APK" || true); do gh release delete-asset isopod-latest "$old" -y || true; done
           # an update check can read "test build N" from these notes: change them only after the APK is up
           gh release edit isopod-latest --title "Corkbark Test App (Latest Test Build)" --notes "$notes"
   # Starts the APK on an Android emulator: installs, opens, waits, and fails on a crash or a page that never drew.
