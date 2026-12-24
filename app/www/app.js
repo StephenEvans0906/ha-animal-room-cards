@@ -1183,8 +1183,8 @@
         // not saved (storage full, a failed write): back on the widget's list, ticked, to log on the next open
         let kept = false;
         if (retry.length && P.SiphonWidget.putBack) { try { await P.SiphonWidget.putBack({ queue: JSON.stringify(retry) }); kept = true; } catch (e) {} }
-        const from = q.every((it) => it && it.from === "siri") ? "Siri" : "Widget"; // (Siri: a Siphon Pro "Mark Done" on iPhone)
-        const okMsg = done.length ? `✅ Logged From ${from}: ${done.join(" · ")}` : "";
+        const siri = q.every((it) => it && it.from === "siri"); // (a Siphon Pro "Mark Done" said to Siri on iPhone)
+        const okMsg = !done.length ? "" : siri ? `✅ Logged From Siri: ${done.join(" · ")}` : `✅ Logged From Widget: ${done.join(" · ")}`;
         if (bad.length) {
           toast({ message: `${okMsg ? `${okMsg} · ` : ""}⚠️ Not Logged: ${bad.join(" · ")}${kept ? " · Still Waiting On The Widget: Siphon Tries Again Next Time It Opens" : ""}` });
           if (ids.length && card._toastUndo) setTimeout(() => card._toastUndo(okMsg, "todo.fish_log", ids), 6000); // Undo for the ones that did log
