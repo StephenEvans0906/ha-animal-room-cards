@@ -1,0 +1,11 @@
+name: mac-probe
+# Temporary: which Mac runners does GitHub give this repo? (removed once ios.yml has one)
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  probe:
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-latest, macos-15, macos-14] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - run: sw_vers; ls -d /Applications/Xcode*.app; xcrun simctl list runtimes | grep iOS
