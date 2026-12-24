@@ -142,4 +142,24 @@ final class SiphonUITests: XCTestCase {
         XCTAssertTrue(app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Logged From Widget'")).firstMatch.waitForExistence(timeout: 20), "Siphon logs it when it opens")
         shot("app-11-logged-from-widget")
     }
+
+    /// The App Store's pictures (app/ios/scripts/store.sh only): store-page.js sets each screen up in the page and says when it is
+    /// ready through a file in the pictures' folder; this takes the picture and answers the same way.
+    func test6StorePictures() throws {
+        guard env["SIPHON_STORE"] == "1", let dir = env["SHOTS_DIR"] else { throw XCTSkip("only for the App Store pictures") }
+        let fm = FileManager.default, at = { (n: String) in URL(fileURLWithPath: dir).appendingPathComponent(n) }
+        try fm.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        app.launch()
+        for name in ["pro-sheet", "1-tanks", "2-tank", "4-today", "5-log-several", "6-share", "7-will-it-fit", "8-money"] {
+            let end = Date().addingTimeInterval(120)
+            while !fm.fileExists(atPath: at("ready-\(name)").path) {
+                if let why = try? String(contentsOf: at("failed"), encoding: .utf8) { shot("failed"); XCTFail("the page couldn't set up \(why)"); return }
+                if Date() > end { shot("late-\(name)"); XCTFail("\(name) was never ready"); return }
+                usleep(300_000)
+            }
+            usleep(500_000)
+            shot(name)
+            try Data("ok".utf8).write(to: at("go-\(name)"))
+        }
+    }
 }

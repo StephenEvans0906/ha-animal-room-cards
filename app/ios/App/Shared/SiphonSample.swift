@@ -28,7 +28,7 @@ enum Sample {
         let list = [
             row("wc|pc", "pc", "wc", "30% Water Change", "Planted Community", "Planted", "Water Change", "Water Change", 3),
             row("gear|pc|canister filter", "pc", "gear", "Clean Canister Filter", "Planted Community", "Planted", "Gear", "Canister Filter", 1),
-            row("dose|pc|easy green", "pc", "dose", "Dose Easy Green", "Planted Community", "Planted", "Dose", "Easy Green", 0, amt: "4 ml"),
+            row("dose|pc|easy green", "pc", "dose", "Dose Easy Green", "Planted Community", "Planted", "Dose", "Easy Green", 0, amt: "4 mL"),
             row("feed|qt", "qt", "feed", "Feed Frozen Brine Shrimp", "Quarantine", "QT", "Feed", "Feed Frozen Brine Shrimp", 0),
             row("test|qt", "qt", "test", "Water Test", "Quarantine", "QT", "Test", "Water Test", 0, open: "test"),
         ]

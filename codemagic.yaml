@@ -24,6 +24,21 @@ workflows:
       - shots/**/*.png
       - sheets/*.jpg
       - "*.log"
+  siphon-store-pictures:
+    name: Siphon App Store Pictures
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      xcode: latest
+      node: 24
+    scripts:
+      - name: Web files, stamped as the App Store build (Siphon Pro is bought)
+        script: app/ios/scripts/web.sh "$PROJECT_BUILD_NUMBER" "$CM_COMMIT" false
+      - name: Build, then take the pictures on the biggest iPhone
+        script: app/ios/scripts/store.sh
+    artifacts:
+      - shots/**/*.png
+      - "*.log"
   siphon-testflight:
     name: Siphon To TestFlight
     instance_type: mac_mini_m2
