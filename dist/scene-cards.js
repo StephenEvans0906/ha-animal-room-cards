@@ -456,7 +456,9 @@ img.src = pre.src; img.hidden = false; b.classList.toggle("old", old); b.querySe
 pre.onerror = () => { if (next) next(); else if (b._key === key) { img.hidden = true; b.classList.remove("old"); b.querySelector("em").textContent = "No Picture"; } };
 pre.src = `${url}${url.includes("?") ? "&" : "?"}t=${tick}`;
 };
-load(pic, st.last_changed, evPic ? () => load(evPic, ev.state) : null);
+const live = [pic, st.last_changed], shot = evPic && [evPic, ev.state];
+const [first, second] = shot && st.state !== "streaming" && Date.parse(shot[1]) > Date.parse(live[1]) ? [shot, live] : [live, shot];
+load(...first, second ? () => load(...second) : null);
 });
 }
 getCardSize() { return 4; }

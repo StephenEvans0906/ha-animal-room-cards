@@ -494,7 +494,10 @@ em{position:absolute;right:10px;top:10px;font-size:13px;font-style:normal;paddin
         pre.onerror = () => { if (next) next(); else if (b._key === key) { img.hidden = true; b.classList.remove("old"); b.querySelector("em").textContent = "No Picture"; } };
         pre.src = `${url}${url.includes("?") ? "&" : "?"}t=${tick}`;
       };
-      load(pic, st.last_changed, evPic ? () => load(evPic, ev.state) : null);
+      // Live view and motion each leave their own picture: show the newer one, the other only if it won't load
+      const live = [pic, st.last_changed], shot = evPic && [evPic, ev.state];
+      const [first, second] = shot && st.state !== "streaming" && Date.parse(shot[1]) > Date.parse(live[1]) ? [shot, live] : [live, shot];
+      load(...first, second ? () => load(...second) : null);
     });
   }
   getCardSize() { return 4; }
