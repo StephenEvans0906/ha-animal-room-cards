@@ -726,7 +726,7 @@ class IsopodRoomCard extends RoomCardBase {
   }
   _edSig() {
     const r = this.shadowRoot, m = r.querySelector(".modal"); if (!m) return "";
-    if (String(this._edKey || "").startsWith("bin:")) return ["qty", "fnote", "fsplitnew", "odoa"].map((id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "")).filter(Boolean).join("\u0001");
+    if (String(this._edKey || "").startsWith("bin:")) return ["qty", "fnote", "fsplitnew", "odoa", "oalive"].map((id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "")).filter(Boolean).join("\u0001");
     return JSON.stringify([...m.querySelectorAll("input, textarea, select")].map((el) => (el.type === "checkbox" ? el.checked : el.value)));
   }
   _edPut() {
@@ -965,7 +965,8 @@ class IsopodRoomCard extends RoomCardBase {
         this._toast(back ? `⚠️ Not Added: The Purchase Didn't Save (${lr.error}). Nothing Changed.` : `⚠️ Added ${species}, But The Purchase Didn't Save (${lr.error})`);
         return false;
       }
-      this._toastUndo((order ? `✅ Added ${species} From The Purchase (${fmtMoney(price)}) · 📦 On Order: The Count Waits Until It Arrives. Care Research Is Running.` : `✅ Added ${species} With ${qty ? `${fmtCount(qty)} ` : ""}From The Purchase (${fmtMoney(price)}). Care Research Is Running.`), I_LOG, lr.id, async () => ((await this._undoAdd(species, true)) ? ` · ${species} Removed` : ` · ${species} Kept (It Has Entries Now: Archive It Instead)`));
+      const rs = this._config && this._config.research === false ? "" : " Care Research Is Running.";
+      this._toastUndo((order ? `✅ Added ${species} From The Purchase (${fmtMoney(price)}) · 📦 On Order: The Count Waits Until It Arrives.${rs}` : `✅ Added ${species} With ${qty ? `${fmtCount(qty)} ` : ""}From The Purchase (${fmtMoney(price)}).${rs}`), I_LOG, lr.id, async () => ((await this._undoAdd(species, true)) ? ` · ${species} Removed` : ` · ${species} Kept (It Has Entries Now: Archive It Instead)`));
       return true;
     } finally { s.busy = null; this._render(); }
   }

@@ -104,7 +104,7 @@
     const probs = c.live.filter((b) => String(b._d.problem || "").trim());
     if (probs.length) cards.push(`<div class="iso-card"><h2>⚠️ Problems (${probs.length})</h2>${probs.map((b) => `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}<small>${esc(b._d.problem)}</small></button><button class="go" data-qlog="Problem Cleared" data-bin="${esc(b.summary)}">✅ Cleared</button></div>`).join("")}</div>`);
     const orders = card._openOrders ? card._openOrders() : [];
-    if (orders.length) cards.push(`<div class="iso-card"><h2>📦 On Order (${orders.length})</h2>${orders.map((o) => { const d = o._d || {}; const to = d.species || ""; return `<div class="iso-row"><span class="nm">${esc(d.what || to || "Order")}<small>${esc([to, d.date].filter(Boolean).join(" · "))}</small></span>${to ? `<button class="go" data-open="${esc(to)}">Open</button>` : ""}</div>`; }).join("")}</div>`);
+    if (orders.length) cards.push(`<div class="iso-card"><h2>📦 On Order (${orders.length})</h2>${orders.map((o) => { const d = (o.item && o.item._d) || o._d || {}; const to = d.species || o.species || ""; return `<div class="iso-row"><span class="nm">${esc(d.what || to || "Order")}<small>${esc([to, d.date ? (ARC.prettyShort ? ARC.prettyShort(d.date) : d.date) : ""].filter(Boolean).join(" · "))}</small></span>${to ? `<button class="go" data-open="${esc(to)}">Open</button>` : ""}</div>`; }).join("")}</div>`);
     const sup = card._supplies ? card._supplies().filter((x) => card._supLow(x) || card._supExp(x)) : [];
     if (sup.length) cards.push(`<div class="iso-card"><h2>🧺 Supplies (${sup.length})</h2>${sup.map((x) => `<div class="iso-row"><span class="nm">${esc(x.summary)}<small>${card._supLow(x) ? "Running Low" : "Expiring Soon"}</small></span><button class="go" data-supedit="${esc(x.uid)}">Edit</button></div>`).join("")}</div>`);
     let next = [];
@@ -185,11 +185,13 @@
 
   function go(card, t) {
     const s = st(card);
-    if (card._cancelOk) card._cancelOk(); // (an edit left open says "Discarded Changes", as closing it does)
+    const lost = !!s.editLog && editTyped(card);
+    if (!s.editLog && card._cancelOk) card._cancelOk(); // (an edit left open says "Discarded Changes", as closing it does)
     Object.assign(s, { tab: t, isoSheet: false, open: null, modal: null, editing: null, editLog: null, confirmDel: null });
     card._render();
     try { W.scrollTo(0, 0); } catch (e) { /* jsdom */ }
     if (app() && app().tabChanged) app().tabChanged(t);
+    if (lost) card._toast("Discarded Changes");
   }
 
   function bind(card) {
@@ -218,12 +220,18 @@
     if (ver) ver.addEventListener("click", () => { s.isoVerTaps = (s.isoVerTaps || 0) + 1; if (s.isoVerTaps >= 7) { s.isoVerTaps = 0; const A = app(); if (A && A.action) A.action("owner", card); } });
   }
 
+  // an entry edited in the Log tab (not in a popup, so the card's own check doesn't see it): leaving it says so if anything typed is dropped
+  function editTyped(card) {
+    const box = card.shadowRoot.querySelector(".logedit");
+    return !!box && [...box.querySelectorAll("input, textarea, select")].some((el) => (el.type === "checkbox" ? el.checked !== el.defaultChecked : el.tagName === "SELECT" ? [...el.options].some((o) => o.selected !== o.defaultSelected) : el.value !== el.defaultValue));
+  }
+  function dropEdit(card) { if (editTyped(card)) card._toast("Discarded Changes"); }
   // Android Back: the Log sheet, then any other page back to Colonies. true when it did something.
   function back(card) {
     const s = st(card);
     if (s.isoSheet) { s.isoSheet = false; card._render(); return true; }
     // an entry being edited in a list: Back closes the edit (saying so if something typed is dropped), not the page
-    if (s.editLog && !s.open && !s.modal) { if (card._cancelOk) card._cancelOk(); s.editLog = null; card._render(); return true; }
+    if (s.editLog && !s.open && !s.modal) { dropEdit(card); s.editLog = null; card._render(); return true; }
     if (!s.open && !s.modal && tab(card) !== "colonies") { go(card, "colonies"); return true; }
     return false;
   }

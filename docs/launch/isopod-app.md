@@ -54,7 +54,7 @@ ready for iPhone, with a phone layout like Siphon's. Working name **Isopod Grove
   - Online orders, and supplies that are low or expiring.
   - A "Coming Up" week.
   - Tend All in the top bar. "All Caught Up" when nothing is due.
-- **Log:** every entry, newest first, with ✏️ edit and tap-twice delete (the card's rules: counts, `fx` and Undo). Show More pages through older entries.
+- **Log:** every entry, newest first, with ✏️ edit and tap-twice delete (the card's rules: the colony is put back from `fx`). Show More pages through older entries.
 - **Money:** the month and year tile, Purchase and Sale / Trade, the latest 8 entries, and See All Money (the card's full Money sheet).
 - **More:**
   - Pro.
@@ -80,7 +80,7 @@ ready for iPhone, with a phone layout like Siphon's. Working name **Isopod Grove
 - **Store pack:** `apps/isopod/store/`: icon 512, feature graphic 1024×500, and 7 captioned 1080×1920 screenshots from the real app with sample data (`make-store.js` makes them again after a rename). Privacy page: `site/isopod/privacy.html`, its own page so Siphon's stays as it is (noindex until release).
 - **Rules followed:** toasts on every action, Title Case labels (test955 checks the app's own), US units, safe areas on all four sides, 48 px or larger tap targets, sizes in em so 130% text wraps instead of clipping, and the Isopod Grove theme (`I_THEME`) kept as is.
 
-## Tests (test950-test958, all passing locally)
+## Tests (test950-test960, all passing locally)
 
 `test/iso-boot.js` boots the real app page in jsdom with the phone's files in memory.
 
@@ -95,6 +95,8 @@ ready for iPhone, with a phone layout like Siphon's. Working name **Isopod Grove
 - **955:** reminders (on, time, redone, off, blocked), layout rules, Title Case.
 - **956:** the toast never covers a sheet; photos in the backup file and back.
 - **958:** fixes from the first code review (below).
+- **960:** fixes from test round 2: Today's On Order rows, typed edits never dropped silently, no research promised.
+- **959:** the colony follows its log on the phone: Undo, delete and Edit Entry recount; a deleted Split puts both colonies back; a negative rough count is refused.
 - **957:** store billing with a fake Google Play: prices, trial, cancel, buy, restore; nothing loaded when not on sale or in test builds.
 
 ## Code review round 1 (Sonnet reviewer, all fixed with tests in test958)
@@ -113,6 +115,31 @@ ready for iPhone, with a phone layout like Siphon's. Working name **Isopod Grove
 12. **COSM:** the backup file name used the UTC date. It now uses the phone's date.
 
 Also: on the colony page, the Misted + Fed button lit up as done while its row said overdue. It now follows the misting schedule, like the tiles. This is in the card, so the dashboard gets the same fix.
+
+## Careless-user test round 1 (Sonnet tester, Playwright on the browser preview)
+
+1. **DATA (fixed, test959):** on the phone, Undo, delete and Edit Entry never put the colony back (count, dates, tended, problem), though the toasts said they did. The card reads fresh lists through `todo.get_items`, which the app's Home Assistant stand-in didn't answer. It does now. This was a release blocker; nothing had shipped beyond the test APK.
+2. **DATA (fixed):** Add Species accepted a negative rough count ("-5"). Now it's refused, as Edit and Count Update refuse it. "lots" is still allowed by design and shows as Not Counted.
+3. **COSM (fixed):** "All 1 Colonies Tended" now reads "Your Colony Is Tended". The Added line no longer shows "~~40".
+4. **Not changed (shared card behavior, same on the dashboard):**
+   - A Count Update backdated to before the colony was added still replaces the count. This is the shared isopod rules (`isopodlogic.js`, kept in step with the HA script), so a change belongs there for both.
+   - Loss or Sale with How Many blank logs without changing the count, and doesn't say so.
+   - A trade with a fee and no price warns "Fees more than the price?". That text is in `shared.js` and isn't Title Case.
+   - Deleting a log entry is tap-twice, with no Undo.
+   - ✕ after renaming a colony went to `about:blank` in the browser preview (history). In the app there's no earlier page, so it shouldn't leave; check on a phone.
+
+## Test round 2 (Sonnet tester: orders, free limit, reminders, CSV, restore, Back)
+
+1. **BROKEN (fixed):** Today's On Order rows were blank. They now show the item, colony, date and Open.
+2. **BROKEN (fixed):** Back or a tab change from an entry edited on the Log tab dropped the typing silently. It now says "Discarded Changes".
+3. **BROKEN (fixed, in the card):** a typed Arrived Alive number wasn't counted as typed, so closing didn't warn.
+4. **CONF (fixed, in the card):** Purchase → New Bin said "Care Research Is Running" where research is off (the app).
+5. **Not changed (shared card behavior):**
+   - Undo of an all-dead arrival into a new bin leaves the count at 0 instead of blank.
+   - Back on Money's period picker closes the whole Money sheet.
+   - A new springtail culture is due for misting at once, and its Added date shows as YYYY-MM-DD.
+6. **Decision for Stephen:** restoring a backup with more colonies than the free limit is allowed. It shows "5 of 3 free colonies used" and new ones are refused. Nothing is ever hidden or locked.
+- **Worked:** orders (arrive with DOA, cancel, undo), every free-limit path, reminders and widget after archive, CSV contents (with formula guarding), backup → restore → Undo Last Restore with supplies and photos, Back in every sheet, treatments and problems.
 
 ## Decisions for Stephen
 
