@@ -504,7 +504,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   const ib = (id, icon, label, extra = "") => `<button class="ib" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon)}</button>`;
   // an overflow menu: items [{id, icon, label, attrs, danger}], with an invisible backdrop that closes it
   const menu = (items) => `<button class="amenu-back" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu" role="menu">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="${x.danger ? "danger" : ""}">${ic(x.icon, 22)}<span>${esc(x.label)}</span></button>`).join("")}</div>`;
-  const KIND_ICON = { wc: "drop", feed: "food", test: "flask", gear: "wrench", filter: "cycle", dose: "dropper", treat: "pill", quar: "health", trim: "scissors", note: "note", added: "fish", photo: "camera", expense: "receipt", sale: "dollar" };
+  const KIND_ICON = { wc: "drop", feed: "food", test: "flask", gear: "wrench", filter: "cycle", dose: "dropper", treat: "pill", quar: "health", trim: "scissors", note: "note", added: "fish", loss: "health", photo: "camera", expense: "receipt", sale: "dollar" };
   const GROUP_SHOW = { Invert: "Invertebrates" };
   // a tank with no photo: its frame shows water tinted by the tank's group, a waterline and a few bubbles (drawn, never a fake photo)
   const GROUP_ART = { Fish: { cls: "g-fish", icon: "fish", label: "Fish" }, Amphibian: { cls: "g-amphibian", icon: "newt", label: "Amphibian" }, Shrimp: { cls: "g-shrimp", icon: "shrimp", label: "Shrimp" }, Invert: { cls: "g-invert", icon: "shrimp", label: "Invertebrates" }, Other: { cls: "g-other", icon: "tank", label: "Tank" } };
@@ -695,7 +695,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   }
 
   // ---------- Log sheet ----------
-  const KINDS = [["wc", "Water Change"], ["feed", "Fed"], ["test", "Test"], ["filter", "Filter"], ["trim", "Trim"], ["treat", "Treat"], ["dose", "Dosed"], ["note", "Note"], ["added", "Livestock"], ["photo", "Photo"], ["expense", "Purchase"], ["sale", "Sale"]];
+  const KINDS = [["wc", "Water Change"], ["feed", "Fed"], ["test", "Test"], ["filter", "Filter"], ["trim", "Trim"], ["treat", "Treat"], ["dose", "Dosed"], ["note", "Note"], ["added", "Livestock"], ["loss", "Loss"], ["photo", "Photo"], ["expense", "Purchase"], ["sale", "Sale"]];
   // what can be logged for several tanks at once (a water test's values differ per tank; livestock, photos and money are one tank's)
   const MULTI_KINDS = ["wc", "feed", "dose", "note", "filter", "trim", "treat"];
   function logSheet(card, tanksIn) {

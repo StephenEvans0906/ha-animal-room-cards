@@ -418,6 +418,8 @@
     $("moreback").classList.toggle("hidden", !moreGrp);
     $("datatitle").textContent = moreGrp ? MORE_TITLES[moreGrp] || "More" : "More";
     $("morehome").classList.toggle("hidden", !!moreGrp);
+    // More → Siphon Pro asked for by name: the card shows even before the first tank (it was a blank page)
+    if (moreGrp === "pro" && $("procard")) $("procard").classList.remove("hidden");
     if (!moreGrp) moreRows();
     window.scrollTo(0, 0);
     if (focus) try { $("datatitle").focus({ preventScroll: true }); } catch (e) {}
