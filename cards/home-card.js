@@ -363,6 +363,8 @@ const CHAMELEON =
   `<g fill="#e3cda0" stroke="#6b5233" stroke-width=".7" stroke-linejoin="round"><path d="M31 -30Q42 -32 53 -42Q46 -29 33 -26Z"/><path d="M35 -27Q48 -28 61 -36Q51 -23 37 -22.5Z"/><path d="M39 -20.5Q52 -20 65 -26Q54 -15.5 41 -16Z"/></g>` +
   `<path d="M42 -16Q32 -13 23 -15" stroke="#3f6d1f" stroke-width="1.2" fill="none"/><circle cx="26" cy="-23" r="6" fill="#b8e272"/><circle cx="26" cy="-23" r="3.6" fill="#8ed043"/><circle class="look" cx="27.5" cy="-23" r="1.9" fill="#14210f"/><g data-h="cham" transform="translate(18 -33) rotate(-6) scale(.62)"></g></g></g>` +
   `<g class="fly"><circle cx="228" cy="86" r="2.2" fill="#20271c"/><ellipse cx="226" cy="83" rx="2.8" ry="1.5" fill="#e9f3e2" opacity=".85"/><ellipse cx="230.5" cy="83" rx="2.8" ry="1.5" fill="#e9f3e2" opacity=".85"/></g>`;
+// Drawn over the near hill and the holiday ground pieces, under the animals; same place as .plant.
+const POT = `<g class="pot" transform="translate(40 4)"><ellipse cx="200" cy="186" rx="19" ry="3" fill="#1c2b17" opacity=".45"/><path d="M182 166H218L213 186H187Z" fill="#c8714a"/><rect x="179" y="162" width="42" height="7" rx="2" fill="#dd8759"/></g>`;
 const TERRARIUM = () =>
   `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4736"/><stop offset=".62" stop-color="#5d8f61"/><stop offset="1" stop-color="#b9c77c"/></linearGradient><radialGradient id="sun" cx=".64" cy=".3" r=".55"><stop offset="0" stop-color="#f6eeb4" stop-opacity=".75"/><stop offset="1" stop-color="#f6eeb4" stop-opacity="0"/></radialGradient></defs>` +
   `<rect width="400" height="200" fill="url(#sky)"/><rect width="400" height="200" fill="url(#sun)"/><g data-h="back"></g>` +
@@ -370,11 +372,11 @@ const TERRARIUM = () =>
   `<path d="M0 168Q60 140 130 160T270 156T400 160V200H0Z" fill="#2f5a34"/>` +
   frond(338, 172, 330, 104, 288, 82, 26, "#2f7a45") + frond(344, 172, 360, 104, 398, 96, 28, "#37884d") + frond(341, 172, 346, 96, 344, 58, 24, "#3f9656") +
   `<g data-h="ferns"></g>` +
-  `<g class="plant" transform="translate(40 0)"></g>` +
+  `<g class="plant" transform="translate(40 4)"></g>` +
   `<path d="M0 178Q50 160 104 174T220 172T322 174T400 168V200H0Z" fill="#3f7a3a"/><g fill="#5c9a48"><ellipse cx="42" cy="176" rx="34" ry="9"/><ellipse cx="258" cy="178" rx="42" ry="9"/><ellipse cx="376" cy="176" rx="30" ry="9"/></g>` +
   `<g><path d="M268 178Q300 168 352 174Q360 182 352 189Q306 186 268 190Z" fill="#6f4c31"/><ellipse cx="268" cy="184" rx="5" ry="6.5" fill="#b98d5e"/><ellipse cx="268" cy="184" rx="2.6" ry="3.6" fill="#8c6440"/><path d="M284 180Q312 174 344 179M290 185Q316 181 340 184" stroke="#56391f" stroke-width="1.3" fill="none"/></g>` +
   `<g><path d="M66 180V166M78 181V172" stroke="#f3e6cd" stroke-width="4" stroke-linecap="round"/><path d="M55 167Q66 151 77 167Z" fill="#d9634c"/><path d="M71 173Q78 163 85 173Z" fill="#d9634c"/><g fill="#fbeee0"><circle cx="62" cy="163" r="1.6"/><circle cx="68" cy="159" r="1.7"/><circle cx="72" cy="164" r="1.2"/><circle cx="78" cy="169" r="1.2"/></g></g>` +
-  CHAMELEON + `<g data-h="branch"></g><g data-h="ground"></g>` + frog(322, 176, 1.05, "#62c04c", "#f4f2dc", "#e0392f", "#1b0b08", "#f08c2e", "#3f7fd0") + frog(104, 183, 0.72, "#2f7fe0", "#1f5fb8", "#0f1626", "#cfe3ff", "#1d58ad", "#2f7fe0", "#101c33") +
+  CHAMELEON + `<g data-h="branch"></g><g data-h="ground"></g>` + POT + frog(322, 176, 1.05, "#62c04c", "#f4f2dc", "#e0392f", "#1b0b08", "#f08c2e", "#3f7fd0") + frog(104, 183, 0.72, "#2f7fe0", "#1f5fb8", "#0f1626", "#cfe3ff", "#1d58ad", "#2f7fe0", "#101c33") +
   `<path d="M0 190Q100 182 200 189T400 187V200H0Z" fill="#3b2a1c"/>` +
   isopod("i1", 189, 1.25, "#fdf1e8", "#c9707e", "", "#f0929f") + isopod("i2", 192, 1.2, "#efe9dc", "#8b8375", "#2b2723") + isopod("i3", 195, 0.85, "#fdf1e8", "#c9707e", "", "#f0929f") +
   monstera(-4, 66, 118, 0.86, "#1f5a39", "#3f8658", "sway") + monstera(26, -10, 158, 0.72, "#28704a", "#4f9a6c", "sway") + monstera(404, 44, -112, 0.8, "#1f5a39", "#3f8658", "sway") + monstera(372, -12, -166, 0.6, "#28704a", "#4f9a6c", "sway") + `<g data-h="front"></g></svg>`;
@@ -384,7 +386,30 @@ const plantSvg = (done, open) => {
   const leaves = PLANT_LEAVES.slice(0, n).map(([rot, k, up]) => `<path d="M200 168Q200 ${168 + up / 2} ${200 + rot / 3.2} ${168 + up}" stroke="#2f7a45" stroke-width="2.6" fill="none"/>` + monstera(200 + rot / 3.2, 168 + up, rot, k, "#49a862", "#8fd693", "leaf")).join("");
   const sprout = n ? "" : `<path d="M200 170V148" stroke="#5fb56f" stroke-width="3" stroke-linecap="round"/><path d="M200 150Q184 150 182 136Q198 135 200 150ZM200 152Q214 150 217 139Q203 137 200 152Z" fill="#7fce80"/>`;
   const bloom = done && !open ? `<g class="leaf" transform="translate(200 ${168 - h - 34})"><path d="M0 ${h + 34}Q-5 ${(h + 34) / 2} 0 4" fill="none" stroke="#2f7a45" stroke-width="2.6"/><g fill="#f7b7c8">${[0, 72, 144, 216, 288].map((a) => `<ellipse cy="-9" rx="6" ry="9" transform="rotate(${a})"/>`).join("")}</g><circle r="4.5" fill="#f6d365"/></g>` : "";
-  return leaves + sprout + bloom + `<path d="M182 166H218L213 186H187Z" fill="#c8714a"/><rect x="179" y="162" width="42" height="7" rx="2" fill="#dd8759"/>`;
+  return leaves + sprout + bloom;
+};
+
+// Sun tasks first, then moon tasks, then the rest (the sort is stable).
+const dayPart = (it) => {
+  const t = String((it && it.summary) || "").trim();
+  return t.startsWith("\u2600") ? 0 : t.startsWith("\u{1F319}") ? 1 : 2;
+};
+
+// Drops a date from the END of a row's text when it repeats the date shown at the right. Only "on <date>",
+// "(<date>)" and "- <date>" forms, and only when what is left still reads right; otherwise the text stays.
+const END_DATE = /(\s+on\s+|\s*\(\s*(?:on\s+)?|\s+[-\u2013\u2014\u00b7|]\s*)(?:(sun|mon|tue(?:s)?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?)(?:day)?\.?,?\s+)?(?:(\d{1,2})\/(\d{1,2})|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?)(\s*\))?\s*\.?\s*$/i;
+const DANGLING = /(?:\b(?:is|are|was|be|been|due|held|moved|starts?|begins?|resumes?|returns?|ends?|closes?|opens?|until|from|to|and|or|not|but|only|again|early|back|rescheduled|scheduled|postponed)|[-\u2013\u2014:,&\/(]|\d|\b(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|satur|sun)(?:day)?)$/i;
+const dropRowDate = (text, y, m, d) => {
+  const t = String(text ?? "");
+  const x = END_DATE.exec(t);
+  if (!x) return t;
+  const [, lead, wd, mm, dd, mon, monDay, close] = x;
+  if (lead.includes("(") !== Boolean(close)) return t;
+  const month = mm ? Number(mm) : MONTHS_SHORT.findIndex((n) => n.toLowerCase() === mon.toLowerCase()) + 1;
+  if (month !== m || Number(dd || monDay) !== d) return t;
+  if (wd && DAYS_SHORT[new Date(y, m - 1, d).getDay()].toLowerCase() !== wd.slice(0, 3).toLowerCase()) return t;
+  const rest = t.slice(0, x.index).trim();
+  return rest && !DANGLING.test(rest) ? rest : t;
 };
 
 class HomeCard extends HTMLElement {
@@ -437,6 +462,7 @@ class HomeCard extends HTMLElement {
     this._askHostEl = null;
     this._sectionHosts = [];
     this._wrapEl = null;
+    this._duoEl = null;
     this._modalRootEl = null;
   }
 
@@ -1073,6 +1099,14 @@ class HomeCard extends HTMLElement {
       this._askHostEl.hidden = true;
     }
     this._wrapEl.appendChild(this._askHostEl);
+
+    // Terrarium: sections sit in their own box so a wide screen can flow them into two even columns.
+    this._duoEl = null;
+    if (this._config.theme === "terrarium") {
+      this._duoEl = document.createElement("div");
+      this._duoEl.className = "duo";
+      this._wrapEl.appendChild(this._duoEl);
+    }
 
     for (let i = 0; i < this._config.sections.length; i++) {
       const sec = this._config.sections[i];
@@ -1947,6 +1981,7 @@ class HomeCard extends HTMLElement {
     const today = key(now);
     const open = all.filter((it) => it && it.status !== "completed");
     if (sec.sort === "due") open.sort((a, b) => String(a.due || "9999").localeCompare(String(b.due || "9999")));
+    if (this._sceneEl) open.sort((a, b) => dayPart(a) - dayPart(b));
     const done = canCheck ? all.filter((it) => it && it.status === "completed") : [];
     const max = Number(sec.max) > 0 ? Number(sec.max) : 8;
     const line = (it, isDone) => {
@@ -1954,17 +1989,19 @@ class HomeCard extends HTMLElement {
       const day = due.slice(0, 10);
       let tag = "";
       let late = false;
+      let what = it.summary;
       if (!isDone && /^\d{4}-\d{2}-\d{2}$/.test(day)) {
         const [y, m, d] = day.split("-").map(Number);
         const t = /T(\d{2}):(\d{2})/.exec(due);
         const clock = t ? `${Number(t[1]) % 12 || 12}${t[2] === "00" ? "" : ":" + t[2]} ${Number(t[1]) < 12 ? "AM" : "PM"}` : "";
         late = day < today;
         tag = late ? "Late" : day === today ? clock || "Today" : `${DAYS_FULL[new Date(y, m - 1, d).getDay()].slice(0, 3)} ${m}/${d}`;
+        if (this._sceneEl && !late && day !== today) what = dropRowDate(what, y, m, d);
       }
       const act = canCheck && it.uid ? this._regAction(null, null, () => this._toggleTodo(sec.entity, it)) : "";
       const box = canCheck ? `<ha-icon class="box" icon="${isDone ? (this._sceneEl ? "mdi:leaf-circle" : "mdi:check-circle") : "mdi:circle-outline"}"></ha-icon>` : "";
       const aria = act ? ` aria-pressed="${isDone}"` : "";
-      return `<div class="li todo${isDone ? " done" : ""}${late ? " late" : ""}"${act}${aria}>${box}<span class="what">${esc(it.summary)}</span>${tag ? `<span class="tag">${esc(tag)}</span>` : ""}</div>`;
+      return `<div class="li todo${isDone ? " done" : ""}${late ? " late" : ""}"${act}${aria}>${box}<span class="what">${esc(what)}</span>${tag ? `<span class="tag">${esc(tag)}</span>` : ""}</div>`;
     };
     const shown = open.slice(0, max);
     const rest = open.length - shown.length;
@@ -2337,20 +2374,21 @@ class HomeCard extends HTMLElement {
     this._renderHero();
     this._syncAskBox();
 
-    let prevNode = this._askHostEl;
+    const parent = this._duoEl || this._wrapEl;
+    let prevNode = this._duoEl ? null : this._askHostEl;
     for (let i = 0; i < this._config.sections.length; i++) {
       const sec = this._config.sections[i];
       const host = this._sectionHosts[i];
       if (!sec || !host) continue;
       if (!this._isShown(sec)) {
-        if (host.el.parentNode === this._wrapEl) {
-          this._wrapEl.removeChild(host.el);
+        if (host.el.parentNode === parent) {
+          parent.removeChild(host.el);
         }
         continue;
       }
       host.el.hidden = false;
-      if (host.el.parentNode !== this._wrapEl || host.el.previousSibling !== prevNode) {
-        this._wrapEl.insertBefore(host.el, prevNode ? prevNode.nextSibling : null);
+      if (host.el.parentNode !== parent || host.el.previousSibling !== prevNode) {
+        parent.insertBefore(host.el, prevNode ? prevNode.nextSibling : parent.firstChild);
       }
       prevNode = host.el;
       if (sec.type === "packages") {
@@ -2442,8 +2480,22 @@ h2 > ha-icon { --mdc-icon-size: 18px; width: 18px; height: 18px; display: inline
 :host(.terrarium) h2 { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--text); }
 :host(.terrarium) .hero { background: radial-gradient(120% 140% at 0% 0%, #234632 0%, var(--surface) 62%); }
 :host(.terrarium) .eyebrow { letter-spacing: 0; text-transform: none; font-size: 13px; }
+:host(.terrarium) .big { text-wrap: balance; }
+@media (max-width: 479px) { :host(.terrarium) .big:not(.one) { font-size: clamp(22px, 6.2vw, 30px); } }
+:host(.terrarium) .duo { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (min-width: 720px) {
+  :host(.terrarium) .duo { display: block; columns: 2; column-gap: 14px; }
+  :host(.terrarium) .duo > * { break-inside: avoid; margin: 0 0 14px; }
+}
+:host(.terrarium) :is(.li.todo, .pkg-summary .li) .what { -webkit-line-clamp: 3; line-clamp: 3; }
+:host(.terrarium) .tg { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+:host(.terrarium) .t .tx b { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+:host(.terrarium) .chip[data-act] { min-height: 44px; padding-left: 14px; padding-right: 14px; align-content: center; border-radius: 22px; }
+:host(.terrarium) [data-act] { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s, filter .12s; }
+:host(.terrarium) [data-act]:active { transform: scale(.97); filter: brightness(1.3); }
+@media (prefers-reduced-motion: reduce) { :host(.terrarium) [data-act] { transition: none; } :host(.terrarium) [data-act]:active { transform: none; } }
 .scene { border-radius: 24px; overflow: hidden; border: 1px solid var(--line); line-height: 0; }
-.scene svg { display: block; width: 100%; height: clamp(180px, 48vw, 320px); }
+.scene svg { display: block; width: 100%; height: auto; aspect-ratio: 400 / 150; min-height: 180px; }
 .sway { animation: sway 9s ease-in-out infinite alternate; }
 .leaf { animation: grow .7s ease-out; }
 .iso { cursor: pointer; animation: crawl 74s linear infinite; }
