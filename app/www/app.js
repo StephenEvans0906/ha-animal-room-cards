@@ -8,6 +8,9 @@
 
   // the iPhone build (ios.js; undefined everywhere else): its own names for things, and what an iPhone does its own way
   const IOS = window.SiphonIOS || null, os = IOS ? IOS.text : (t) => t;
+  // The phone's own safety files (Undo Last Import, Undo Last Sync). sync.js names them; the iPhone bundle leaves out
+  // sync.js and haauth.js (no Home Assistant there), so the same names are kept here too. test835 checks they match.
+  const SyncFiles = window.FishSync || { STATE_FILE: "sync-state.json", SNAPSHOT_FILE: "before-last-sync.json", IMPORT_FILE: "before-import.json" };
   if (IOS) IOS.page(document);
 
   const store = new FishStore.Store(FishStore.defaultBackend(window));
@@ -745,21 +748,21 @@
   // Import is put back as it was if it fails, and the sync memory is only changed once the import has worked.
   async function replaceEverything(parsed) {
     let oldCopy = null, copied = false, saved = false;
-    if (window.FishSync) {
-      oldCopy = await store.backend.read(FishSync.IMPORT_FILE).catch(() => null);
+    {
+      oldCopy = await store.backend.read(SyncFiles.IMPORT_FILE).catch(() => null);
       // keep a copy of what's on the phone first, so the import can be undone (Phone Data → Undo Last Import). But when
       // the phone is exactly what the last import or restore made (nothing logged since), the copy from before that one
       // is kept: restoring twice must not swap the older, real data for the first restore's
       let old = null; try { old = oldCopy ? JSON.parse(oldCopy) : null; } catch (e) { old = null; }
       const same = !!(old && old.phone && old.result && old.result === listsPrint(store.lists));
-      if (!same) await store.backend.write(FishSync.IMPORT_FILE, store.isEmpty() ? "" : JSON.stringify({ at: Date.now(), phone: store.lists, why: "import" }));
+      if (!same) await store.backend.write(SyncFiles.IMPORT_FILE, store.isEmpty() ? "" : JSON.stringify({ at: Date.now(), phone: store.lists, why: "import" }));
       copied = true; saved = same || !store.isEmpty();
     }
     let counts;
     try { counts = await store.importBackup(parsed); }
-    catch (e) { if (copied) await store.backend.write(FishSync.IMPORT_FILE, oldCopy || "").catch(() => {}); throw e; }
+    catch (e) { if (copied) await store.backend.write(SyncFiles.IMPORT_FILE, oldCopy || "").catch(() => {}); throw e; }
     // the phone is what's right now: the next sync (which asks first) makes Home Assistant match it
-    if (window.FishSync) await store.backend.write(FishSync.STATE_FILE, JSON.stringify({ phoneWins: true, at: Date.now() })).catch(() => store.backend.write(FishSync.STATE_FILE, "").catch(() => {}));
+    await store.backend.write(SyncFiles.STATE_FILE, JSON.stringify({ phoneWins: true, at: Date.now() })).catch(() => store.backend.write(SyncFiles.STATE_FILE, "").catch(() => {}));
     await store.backend.write("recount-owed.json", "").catch(() => {}); // a recount owed for the old data means nothing for the new
     await store.load();
     const limited = await enforceFreeLimit().catch(() => 0);
@@ -770,10 +773,9 @@
   // fingerprint of the phone's lists, and "what the last import / restore made" kept with the undo copy
   const listsPrint = (l) => FishStore.hashText(JSON.stringify([l.tanks, l.log, l.supplies, l.deleted]));
   async function markResult() {
-    if (!window.FishSync) return;
     try {
-      const t = await store.backend.read(FishSync.IMPORT_FILE); const d = t ? JSON.parse(t) : null;
-      if (d && d.phone) await store.backend.write(FishSync.IMPORT_FILE, JSON.stringify({ ...d, result: listsPrint(store.lists) }));
+      const t = await store.backend.read(SyncFiles.IMPORT_FILE); const d = t ? JSON.parse(t) : null;
+      if (d && d.phone) await store.backend.write(SyncFiles.IMPORT_FILE, JSON.stringify({ ...d, result: listsPrint(store.lists) }));
     } catch (e) { /* without it the next import saves a fresh copy, as before */ }
   }
   $("pcancel").addEventListener("click", () => { pending = null; $("preview").classList.add("hidden"); say("Import cancelled. Nothing changed.", "ok"); });
@@ -802,7 +804,7 @@
       say(`✅ Imported ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")} and ${plural(c.supplies, "supply", "supplies")}.${limitNote(limited)}${photoNote}${saved ? " Changed your mind? Undo Last Import is on this page." : ""}`, "ok");
       limitToast(limited);
       tipsAfterRestore(c);
-      if (window.FishSync) showRestore();
+      showRestore();
       if (fromCloud) fbRestored().catch(() => {});
     } catch (e) {
       // part of it may have been written: read back what's really saved, so the card and the phone agree
@@ -1608,7 +1610,7 @@
       else if (e && e.code === "rejected") {
         await saveAuth(null).catch(() => {});
         // the next sign-in may be a different or rebuilt Home Assistant: it must show its plan first
-        if (window.FishSync) await lockRun(() => store.backend.write(FishSync.STATE_FILE, "")).catch(() => {});
+        if (window.FishSync) await lockRun(() => store.backend.write(SyncFiles.STATE_FILE, "")).catch(() => {});
         haView("out"); syncLine("⚠️ Signed Out Of Home Assistant (Tap Here)");
         say(`⚠️ ${e.message}`, "bad");
       } else if (e && e.code === "unreadable") {
@@ -1663,7 +1665,7 @@
       // after any sync or save that's in the middle of writing
       await lockRun(async () => {
         await saveAuth(null);
-        if (window.FishSync) await store.backend.write(FishSync.STATE_FILE, "");
+        if (window.FishSync) await store.backend.write(SyncFiles.STATE_FILE, "");
       });
       syncLine(""); $("sync_plan").classList.add("hidden");
       haView("out");
@@ -1710,7 +1712,7 @@
       // says belongs to some earlier link, so the first sync shows its plan
       const fresh = !auth;
       await saveAuth(tokens);
-      if (fresh && window.FishSync) await lockRun(() => store.backend.write(FishSync.STATE_FILE, ""));
+      if (fresh && window.FishSync) await lockRun(() => store.backend.write(SyncFiles.STATE_FILE, ""));
       say("✅ Signed in to Home Assistant.", "ok");
       await haSync();
     } catch (e) { haView("out"); say(`⚠️ ${(e && e.message) || e}`, "bad"); }
@@ -1808,15 +1810,15 @@
   const restoreLabel = () => (restoreWhy === "undo" ? "↩️ Put Back Before Undo" : restoreWhy === "import" ? "↩️ Undo Last Import" : "↩️ Undo Last Sync On This Phone");
   async function showRestore() {
     // the copy from before the last import has its own file, so a sync can't replace it (older copies kept it in the sync file)
-    let snap = await readJson(FishSync.IMPORT_FILE).catch(() => null);
-    restoreFile = FishSync.IMPORT_FILE;
+    let snap = await readJson(SyncFiles.IMPORT_FILE).catch(() => null);
+    restoreFile = SyncFiles.IMPORT_FILE;
     // a safety copy from an undo gives way to a newer sync's copy (it stays in its file until replaced)
     if (!(snap && snap.phone && snap.at) || snap.why === "undo") {
-      const s2 = await readJson(FishSync.SNAPSHOT_FILE).catch(() => null);
-      if (s2 && s2.phone && s2.at && !(snap && snap.phone && snap.at && snap.at >= s2.at)) { snap = s2; restoreFile = FishSync.SNAPSHOT_FILE; }
+      const s2 = await readJson(SyncFiles.SNAPSHOT_FILE).catch(() => null);
+      if (s2 && s2.phone && s2.at && !(snap && snap.phone && snap.at && snap.at >= s2.at)) { snap = s2; restoreFile = SyncFiles.SNAPSHOT_FILE; }
     }
     const ok = !!(snap && snap.phone && snap.at);
-    restoreWhy = ok && snap.why === "undo" && restoreFile === FishSync.IMPORT_FILE ? "undo" : ok && (snap.why === "import" || restoreFile === FishSync.IMPORT_FILE) ? "import" : "sync";
+    restoreWhy = ok && snap.why === "undo" && restoreFile === SyncFiles.IMPORT_FILE ? "undo" : ok && (snap.why === "import" || restoreFile === SyncFiles.IMPORT_FILE) ? "import" : "sync";
     $("restore").classList.toggle("hidden", !ok);
     $("restore_hint").classList.toggle("hidden", !ok);
     if (!confirmRestore) $("restore").textContent = restoreLabel();
@@ -1852,17 +1854,17 @@
       const c = await lockRun(async () => {
         // a safety copy of the phone first (anything logged since the copy would otherwise be gone): ↩️ Put Back Before Undo
         const safety = store.isEmpty() ? null : JSON.stringify({ at: Date.now(), phone: store.lists, why: "undo" });
-        if (safety) await store.backend.write(FishSync.IMPORT_FILE, safety);
+        if (safety) await store.backend.write(SyncFiles.IMPORT_FILE, safety);
         let n;
         try { n = await store.restoreLists(snap.phone); }
-        catch (e) { if (safety && restoreFile === FishSync.IMPORT_FILE) await store.backend.write(FishSync.IMPORT_FILE, JSON.stringify(snap)).catch(() => {}); throw e; }
+        catch (e) { if (safety && restoreFile === SyncFiles.IMPORT_FILE) await store.backend.write(SyncFiles.IMPORT_FILE, JSON.stringify(snap)).catch(() => {}); throw e; }
         if (why !== "sync") limited = await enforceFreeLimit().catch(() => 0);
         // Undo Last Import: the restored phone is what's right, so the next sync (which asks first) makes Home Assistant match it.
         // Undo Last Sync: forget the last sync, so the next one shows its plan first. Written only after the restore worked.
         const state = why !== "sync" ? JSON.stringify({ phoneWins: true, at: Date.now() }) : "";
-        await store.backend.write(FishSync.STATE_FILE, state).catch(() => store.backend.write(FishSync.STATE_FILE, "").catch(() => {}));
+        await store.backend.write(SyncFiles.STATE_FILE, state).catch(() => store.backend.write(SyncFiles.STATE_FILE, "").catch(() => {}));
         // used: an older copy kept in the sync file is cleared; the import file now holds the safety copy (or nothing)
-        if (why !== "sync" && (!safety || restoreFile !== FishSync.IMPORT_FILE)) await store.backend.write(restoreFile, "");
+        if (why !== "sync" && (!safety || restoreFile !== SyncFiles.IMPORT_FILE)) await store.backend.write(restoreFile, "");
         if (safety) await markResult();
         dataDamaged = false;
         return n;
@@ -1884,12 +1886,14 @@
     return store.lists.log.filter((it) => { const i = idOf(it); return i && !had.has(i); }).length;
   }
 
+  // iPhone: no Home Assistant code is loaded (haauth.js and sync.js aren't in the bundle), only the phone's own parts of haStart
+  async function phoneStart() { await showRestore(); owedRecount().catch(() => {}); }
   async function haStart() {
     const saved = await loadAuth();
     if (!auth) auth = saved;
     const pend = await readJson(HAAuth.PENDING_FILE);
     $("ha_url").value = (auth && auth.base) || (pend && pend.base) || "";
-    if (window.FishSync) showRestore();
+    showRestore();
     if (auth && !owner) await setOwner(true); // signed in before the link was hidden: it stays
     if (auth) { haView("in"); haSync(); } else { haView(pend && canSignIn && Date.now() - pend.at < 15 * 60000 ? "wait" : "out"); owedRecount().catch(() => {}); }
     // the app may have been closed while the browser was open: pick up the link it was opened with
@@ -2223,7 +2227,7 @@
       say(`✅ Restored the automatic backup from ${when(a.iso)}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}.${limitNote(limited)}`, "ok");
       limitToast(limited);
       tipsAfterRestore(c);
-      if (window.FishSync) showRestore();
+      showRestore();
     } catch (e) {
       try { await lockRun(() => store.load()); if (local) local.notify(); render(); } catch (e2) {}
       say(`⚠️ Couldn't restore the automatic backup: ${String((e && e.message) || e).replace(/[.\s]+$/, "")}. Try again.`, "bad");
@@ -2918,5 +2922,5 @@
       });
     } catch (e) { /* a screen that can't come back starts fresh */ }
   }
-  store.load().finally(() => { probStart().catch(() => {}); }).then(async () => { await loadOwner(); render(); navBuild(); setTimeout(keepRestore, 0); show("card"); setTimeout(maybeTips, 600); setTimeout(() => { try { widgetTake(); } catch (e) {} }, 300); started = window.HAAuth ? haStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); fbStart().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
+  store.load().finally(() => { probStart().catch(() => {}); }).then(async () => { await loadOwner(); render(); navBuild(); setTimeout(keepRestore, 0); show("card"); setTimeout(maybeTips, 600); setTimeout(() => { try { widgetTake(); } catch (e) {} }, 300); started = window.HAAuth && !IOS ? haStart() : IOS ? phoneStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); fbStart().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
 })();
