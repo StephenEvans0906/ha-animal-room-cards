@@ -624,6 +624,29 @@ def navigation():
                 break
             back()
             time.sleep(1)
+    # several tanks at once: + Log, Several Tanks, two more tanks, Water Change, Log For 3 Tanks: one toast for all three
+    fab = wait_for("Log Something", 10)
+    if fab is not None:
+        tap(fab)
+        if wait_for("Logging for", 15) is not None and tap_text("Several Tanks", 10, exact=True):
+            time.sleep(1)
+            tap_text("Clear", 5, exact=True); time.sleep(0.6)  # (then exactly three)
+            onscreen = [t for t, n in (screen() or []) if t in names and n.box()[3] > n.box()[1]]
+            for nm in onscreen[:3]:
+                tap_text(nm, 5, exact=True); time.sleep(0.6)
+            go = wait_for("Log For ", 10) if tap_text("Water Change", 10, exact=True) else None
+            ok = go is not None and "3 Tanks" in go.text
+            if ok:
+                tap(go)
+                t = toast_wait(" Tanks", 20)
+                expect(t is not None and "Water Change 30%" in t and "3 Tanks" in t, "a water change logged for 3 tanks at once, one toast", (t or "")[:100])
+                shot("log-several-tanks")
+            else:
+                expect(False, "the Log sheet logs for several tanks", "couldn't pick 3 tanks and Water Change")
+        for _ in range(3):
+            if wait_for("Add A Tank", 2) is not None:
+                break
+            back(); time.sleep(1)
     # A real tap on the middle of a tank card that is on screen (a card's text is "Name, 40 gal, ..."; one below
     # the fold has empty bounds, and the bottom 12% is the nav bar), logged with its bounds and shots either side
     t, nm = None, ""

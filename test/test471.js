@@ -91,7 +91,7 @@ const T = require("./fit-tanks.js");
     assert.ok(!h.q("img") && !h.w.__x, "no markup from names");
     assert.ok(h.modal().includes(`Fish ${evil}`) && h.modal().includes(`Who ${evil}`), "names shown as text");
     const temp = h.qa(".fitwr").map(txt)[0];
-    assert.ok(/°C/.test(temp) && !/°F/.test(temp), "°C on this phone: " + temp);
+    assert.ok(/°F/.test(temp) && !/°C/.test(temp), "°F only, even with an old °C choice saved: " + temp);
     h.$("close").click(); await tick(); await h.close();
     await h.open("Old"); assert.ok(!h.$("fitbtn"), "archived: no Will It Fit?"); await h.close();
     await h.open("Plan"); assert.ok(h.$("fitbtn"), "planned tank: yes"); h.$("fitbtn").click(); await tick();

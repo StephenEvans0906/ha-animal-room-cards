@@ -8,8 +8,10 @@
 // from, the last one used, else the first), so the kinds are never shown off.
 const assert = require("assert");
 const { boot, seed } = require("./app-boot.js");
+let recsLog = () => [];
 (async () => {
   const h = await boot({ pro: true }); await seed(h);
+  recsLog = () => h.recs("log");
   const { R, RA, card, w } = h;
   await h.tap(h.$("nav_tanks"));
   const rose = card()._model().tanks.find((t) => t.name === "Black Rose");
@@ -86,6 +88,44 @@ const { boot, seed } = require("./app-boot.js");
     assert.ok(!toasts.some((m) => /Pick A Tank First/.test(m)), `${tab}: one tap, no "Pick A Tank First" (${toasts.join(" | ")})`);
     assert.ok(!R("#sheetov") && card()._state.open === shown && card()._state.ttab === "log" && R("#ev").value === "wc", `${tab}: Water Change opens for the tank the sheet showed`);
   }
+  // log for several tanks: Several Tanks → checkboxes, Select All, a kind that fits (not Test), its one value, one entry
+  // per tank, one toast ("Water Change 25% · N Tanks") whose Undo takes all of them back
+  await h.tap("#close"); await h.tap(h.$("nav_tanks"));
+  card()._state.logTank = null; card()._state.open = null; await h.render();
+  await h.tap("#appfab"); await h.tap("#logmulti");
+  assert.ok(RA("[data-logsel]").length >= 3 && RA('[data-logsel][role="checkbox"]').length === RA("[data-logsel]").length, "the tank chips are checkboxes");
+  assert.strictEqual(RA('[data-logsel][aria-checked="true"]').length, 1, "the tank that was picked stays picked");
+  await h.tap("#logall");
+  const all = RA("[data-logsel]").length;
+  assert.strictEqual(RA('[data-logsel][aria-checked="true"]').length, all, "Select All");
+  assert.ok(R('[data-logkind="test"]').disabled && !R('[data-logkind="wc"]').disabled && !R('[data-logkind="feed"]').disabled, "a water test is one tank at a time");
+  const before = recsLog().length;
+  await h.tap('[data-logkind="wc"]');
+  assert.strictEqual(R("#lm_pct").value, "30", "a water change asks its %");
+  await h.tap('[data-lmpct="25"]'); await h.tap("#lmgo", 300);
+  const made = recsLog().slice(before);
+  assert.strictEqual(made.length, all, "one entry per tank");
+  assert.ok(made.every((x) => x.d.type === "wc" && x.d.pct === 25), "each a 25% water change");
+  assert.strictEqual(new Set(made.map((x) => x.d.tankId)).size, all, "each for its own tank");
+  assert.strictEqual(h.toast().trim(), `✅ Logged: Water Change 25% · ${all} Tanks`, "one toast for all of them");
+  assert.ok(!R("#sheetov"), "the sheet closes");
+  await h.tap(h.$("toastact"), 300);
+  assert.strictEqual(recsLog().length, before, "Undo takes all of them back");
+  // a note for two tanks: it needs its text
+  await h.tap("#appfab"); await h.tap("#logmulti"); await h.tap("#lognone");
+  assert.ok(R('[data-logkind="wc"]').disabled, "nothing picked: nothing to log");
+  const two = RA("[data-logsel]").slice(0, 2).map((x) => x.dataset.logsel);
+  for (const u of two) await h.tap(`[data-logsel="${u}"]`);
+  await h.tap('[data-logkind="note"]'); await h.tap("#lmgo");
+  assert.ok(/Write The Note First/.test(h.toast()), "an empty note is refused");
+  R("#lm_note").value = "Topped off"; R("#lm_note").dispatchEvent(new h.w.Event("input")); await h.tap("#lmgo", 300);
+  const notes = recsLog().filter((x) => x.d.type === "note" && x.d.note === "Topped off");
+  assert.strictEqual(notes.length, 2, "the note on both tanks");
+  // Back from the one-value form goes back to the tanks, not out of the sheet
+  await h.tap("#appfab"); await h.tap("#logmulti"); await h.tap('[data-logkind="dose"]');
+  assert.ok(R("#lm_what")); await h.back();
+  assert.ok(R("#sheetov") && R("[data-logsel]"), "Back: the tanks again");
+  await h.back(); assert.ok(!R("#sheetov"), "Back again closes the sheet");
   console.log("test513 ok");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

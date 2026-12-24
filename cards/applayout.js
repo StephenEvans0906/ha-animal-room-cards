@@ -391,6 +391,21 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .kgrid button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 2px; background: none; border: 0; color: var(--a-tx); font: inherit; font-size: var(--fs-c); font-weight: 500; text-align: center; cursor: pointer; border-radius: var(--r2); min-width: 0; overflow-wrap: break-word; }
 .kgrid button .c { width: 56px; height: 56px; border-radius: 18px; background: var(--a-s2); display: grid; place-items: center; color: var(--a-ac); }
 .kgrid button:disabled { opacity: .45; }
+.lsrow { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px; }
+.lmsearch { display: flex; align-items: center; gap: 8px; margin: 0 12px 8px; padding: 0 12px; min-height: 48px; border-radius: 12px; background: var(--a-s2); color: var(--a-mu); }
+.lmsearch input { flex: 1; min-width: 0; border: 0; background: none; color: var(--a-tx); font: inherit; min-height: 44px; }
+.tanks.multi { flex-wrap: wrap; overflow-x: visible; max-height: 40vh; overflow-y: auto; }
+.lmform { display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 8px; }
+.lmf { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-c); color: var(--a-mu); }
+.lmf input, .lmf select, .lmf textarea { min-height: 48px; font-size: var(--fs-b); }
+.lmchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lmbtns { display: flex; gap: 8px; justify-content: space-between; padding: 8px 16px 12px; }
+.lmbtns button { min-height: 48px; display: inline-flex; align-items: center; gap: 6px; }
+/* Today: a group of the same task */
+.tgroup .gchev { margin-left: auto; color: var(--a-mu); display: flex; transform: rotate(90deg); transition: transform .15s; }
+.tgroup.open .gchev { transform: rotate(-90deg); }
+.tgkids { margin-left: 20px; border-left: 2px solid var(--a-line); padding-left: 6px; }
+
 /* Edit Tank: sections that open and close; a water value, its min and max on one row */
 details.esect { background: var(--a-s1); border-radius: var(--r2); margin-top: var(--sp3); padding: 0 var(--sp3); }
 details.esect > summary { min-height: 56px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: var(--fs-b); list-style: none; cursor: pointer; }
@@ -447,6 +462,24 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   const WATER_ART = '<svg class="art" viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true"><path class="wv2" d="M0 58c40-10 80-10 120 0s80 10 120 0 60-8 80-4V200H0z"/><path class="wv" d="M0 58c40-10 80-10 120 0s80 10 120 0 60-8 80-4"/><path class="wv" style="opacity:.45" d="M0 68c40-8 80-8 120 0s80 8 120 0 60-6 80-3"/><circle class="bb" cx="252" cy="150" r="6"/><circle class="bb" cx="266" cy="122" r="4"/><circle class="bb" cx="258" cy="98" r="2.5"/><circle class="bb" cx="60" cy="120" r="3"/></svg>';
 
   // ---------- Today ----------
+  // Today: the same task due on many tanks is one row ("Feed · 24 Tanks", "Water Change · 9 Tanks Overdue") that opens
+  // to each tank's row; two or more alike make a group (water changes, feedings and tests by kind; others by the task)
+  const GROUP_WORD = { wc: "Water Change", feed: "Feed", test: "Water Test" };
+  const gkeyOf = (r) => `${GROUP_WORD[r.kind] ? r.kind : `${r.kind}|${r.title}`}|${r.late > 0 ? "late" : "due"}`;
+  function todayGroups(rows) {
+    const by = new Map();
+    for (const r of rows) { const k = gkeyOf(r); if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
+    const out = [], seen = new Set();
+    for (const r of rows) {
+      const gkey = gkeyOf(r), g = by.get(gkey);
+      if (g.length < 2) { out.push({ row: r }); continue; }
+      if (seen.has(gkey)) continue;
+      seen.add(gkey);
+      const word = GROUP_WORD[r.kind] || r.title;
+      out.push({ gkey, rows: g, kind: r.kind, late: r.late > 0, title: `${word} · ${g.length} Tanks${r.late > 0 ? " Overdue" : ""}`, log: g.every((x) => x.log) });
+    }
+    return out;
+  }
   function todayHtml(card) {
     const s = card._state, d = card._appToday(), pro = card._pro();
     const total = d.due.length + d.done.length, doneN = d.done.length;
@@ -461,13 +494,23 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       return `<div class="task" data-taskkey="${esc(r.key)}"><button class="trow" data-todayopen="${esc(r.key)}" aria-label="${said}"><span class="ti">${ic(KIND_ICON[r.kind] || "note", 22)}</span><span class="tx"><span class="t">${esc(r.title)}</span><span class="s">${sub}</span></span></button>${check}</div>`;
     };
     const doneHtml = (r) => `<div class="task done"><button class="trow" data-todaydone="${esc(r.tank)}" aria-label="Done: ${esc(r.title)}, ${esc(r.sub)}"><span class="ti">${ic(KIND_ICON[r.kind] || "note", 22)}</span><span class="tx"><span class="t">${esc(r.title)}</span><span class="s">${esc(r.sub)}</span></span></button><span class="ck on" role="img" aria-label="Done"><i>${ic("check", 18)}</i></span></div>`;
+    const groupHtml = (g) => {
+      const open = !!(s.todayOpen && s.todayOpen[g.gkey]), key = `g:${g.gkey}`;
+      const armed = s.todayArm && s.todayArm.key === key && performance.now() - s.todayArm.at < 5000;
+      const busy = s.busy === "today" && s.todayArm && s.todayArm.key === key;
+      const names = g.rows.map((r) => r.sub), peek = names.slice(0, 3).join(", ") + (names.length > 3 ? ` +${names.length - 3}` : "");
+      const sub = armed ? `<span class="arm">Tap Again To Log All ${g.rows.length}</span>` : esc(peek);
+      const check = !g.log || !pro ? "" : `<button class="ck${armed ? " armed" : ""}" data-todaygcheck="${esc(g.gkey)}" aria-label="${armed ? "Tap Again To Log All" : "Log All"}: ${esc(g.title)}" ${busy ? "disabled" : ""}><i>${armed ? ic("check", 18) : ""}</i></button>`;
+      return `<div class="task tgroup${open ? " open" : ""}"><button class="trow" data-tgopen="${esc(g.gkey)}" aria-expanded="${open}" aria-label="${esc(g.title)}: ${esc(names.join(", "))}${armed ? ", Tap Again To Log All" : ""}"><span class="ti">${ic(KIND_ICON[g.kind] || "note", 22)}</span><span class="tx"><span class="t">${esc(g.title)}</span><span class="s">${sub}</span></span><span class="gchev" aria-hidden="true">${ic("chev", 20)}</span></button>${check}</div>${open ? `<div class="tgkids" role="group" aria-label="${esc(g.title)}">${g.rows.map(rowHtml).join("")}</div>` : ""}`;
+    };
+    const listHtml = (rows) => todayGroups(rows).map((x) => (x.row ? rowHtml(x.row) : groupHtml(x))).join("");
     const dueNow = d.due.filter((r) => r.kind !== "feed"), feeding = d.due.filter((r) => r.kind === "feed");
     const grp = (title, html, id) => (html ? `<section aria-labelledby="${id}"><h2 class="gh" id="${id}">${esc(title)}</h2>${html}</section>` : "");
     const upcoming = d.upcoming.map((g) => `<h3 class="gh" style="font-weight:500;margin-top:12px">${esc(g.label)}</h3>${g.rows.map((r) => `<div class="task"><button class="trow" data-todayopen="${esc(r.key)}" data-upcoming="1" aria-label="${esc(g.label)}: ${esc(r.title)}, ${esc(r.sub)}"><span class="ti">${ic(KIND_ICON[r.kind] || "note", 22)}</span><span class="tx"><span class="t">${esc(r.title)}</span><span class="s">${esc(r.sub)}</span></span></button></div>`).join("")}`).join("");
     const body = !total && !d.upcoming.length
       ? `<div class="tempty">${ic("check")}<b>All Caught Up</b>Nothing is due in the next week.</div>`
       : `${total ? `<div class="prog"><div class="bar" role="progressbar" aria-label="Done Today" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${doneN}" aria-valuetext="${doneN} Of ${total} Done"><i style="width:${total ? Math.round((100 * doneN) / total) : 0}%"></i></div><span>${doneN} Of ${total} Done</span></div>` : `<div class="tempty" style="margin-top:8px">${ic("check")}<b>Nothing Due Today</b></div>`}
-        ${grp("Due Now", dueNow.map(rowHtml).join(""), "tdue")}${grp("Feeding", feeding.map(rowHtml).join(""), "tfeed")}${grp("Done Today", d.done.map(doneHtml).join(""), "tdone")}
+        ${grp("Due Now", listHtml(dueNow), "tdue")}${grp("Feeding", listHtml(feeding), "tfeed")}${grp("Done Today", d.done.map(doneHtml).join(""), "tdone")}
         ${!pro && d.due.some((r) => !r.open) ? `<div class="todayfoot"><button class="primary alt" id="todaypro">${ic("star", 20)}Log These From Here With Siphon Pro</button></div>` : ""}
         ${grp("Upcoming", upcoming, "tup")}`;
     return `${appBar("Today", ib("searchbtn", "search", "Search"), { large: true, date: d.dateLong })}<div class="apage" id="today">${body}</div>`;
@@ -603,18 +646,222 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
 
   // ---------- Log sheet ----------
   const KINDS = [["wc", "Water Change"], ["feed", "Fed"], ["test", "Test"], ["filter", "Filter"], ["trim", "Trim"], ["treat", "Treat"], ["dose", "Dosed"], ["note", "Note"], ["added", "Livestock"], ["photo", "Photo"], ["expense", "Purchase"], ["sale", "Sale"]];
-  function logSheet(card, tanks) {
+  // what can be logged for several tanks at once (a water test's values differ per tank; livestock, photos and money are one tank's)
+  const MULTI_KINDS = ["wc", "feed", "dose", "note", "filter", "trim", "treat"];
+  function logSheet(card, tanksIn) {
+    const tanks = sortTanks(tanksIn, sortPref()); // (the chips in the Tanks screen's order)
     const s = card._state, pick = tanks.some((t) => t.uid === s.logTank) ? s.logTank : tanks.length ? tanks[0].uid : ""; // (always one picked: the tank you came from, the last one used, else the first)
+    if (s.logMulti) return logSheetMulti(card, tanks, pick);
     s.logTank = pick || null; // (the tank shown as picked is the one a kind logs for: no "Pick A Tank First" after the sheet said which)
     const photosOn = W.ARC.photos && W.ARC.photos.available();
     return `<div class="overlay bsheet" id="sheetov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="logsheett"><div class="handle" aria-hidden="true"></div>
       <div class="mhead"><div class="mtitle" id="logsheett" tabindex="-1" role="heading" aria-level="2">Log</div><button class="x" id="sheetclose" aria-label="Close">${ic("close")}</button></div>
       ${(() => { const t = tanks.find((x) => x.uid === pick), sz = t && card._appCardFacts ? card._appCardFacts(t).size : ""; return t ? `<div class="bsm bpick" aria-live="polite">Logging for <b>${esc(t.name)}</b>${sz ? ` · ${esc(sz)}` : ""}</div>` : `<div class="bsm">Pick a tank, then what you did.</div>`; })()}
+      ${tanks.length > 1 ? `<div class="lsrow"><button class="fc" id="logmulti" aria-pressed="false">${ic("tank", 18)}Several Tanks</button></div>` : ""}
       <div class="tanks" role="radiogroup" aria-label="Tank">${tanks.map((t) => `<button class="fc" role="radio" data-logtank="${esc(t.uid)}" aria-checked="${t.uid === pick}" tabindex="${t.uid === pick || (!pick && t === tanks[0]) ? 0 : -1}">${t.uid === pick ? ic("check", 18) : ""}${esc(t.name)}</button>`).join("")}</div>
       <div class="kgrid" role="group" aria-label="What You Did">${KINDS.filter(([k]) => k !== "photo" || photosOn).map(([k, n]) => `<button data-logkind="${k}" ${pick ? "" : 'disabled aria-disabled="true"'}><span class="c">${ic(KIND_ICON[k], 24)}</span>${n}</button>`).join("")}</div>
       ${tanks.length ? "" : `<div class="bsm" style="margin-bottom:12px">Add a tank first.</div>`}
     </div></div>`;
   }
 
-  ARC.APP = { xfab, ic, PATHS, EMOJI, deEmoji, iconize, toastIcon, CSS, appBar, ib, menu, todayHtml, tanksHtml, tankCard, tankRow, tankPage, logSheet, sortSheet, sortPref, sortSave, sortTanks, SORTS, SORT_TOAST, KINDS, KIND_ICON, GROUP_SHOW };
+  function logSheetMulti(card, tanks, pick) {
+    const s = card._state;
+    if (!Array.isArray(s.logSel)) s.logSel = pick ? [pick] : [];
+    s.logSel = s.logSel.filter((u) => tanks.some((t) => t.uid === u));
+    const q = String(s.logQ || "").trim().toLowerCase(), n = s.logSel.length;
+    const shown = q ? tanks.filter((t) => String(t.name).toLowerCase().includes(q)) : tanks;
+    const photosOn = W.ARC.photos && W.ARC.photos.available();
+    const mk = MULTI_KINDS.includes(s.logMk) ? s.logMk : null, v = s.logMv || {};
+    const head = `<div class="handle" aria-hidden="true"></div><div class="mhead"><div class="mtitle" id="logsheett" tabindex="-1" role="heading" aria-level="2">Log</div><button class="x" id="sheetclose" aria-label="Close">${ic("close")}</button></div>`;
+    let body;
+    if (mk) { // what was done, for all of them: the one value it needs
+      const name = KINDS.find(([k]) => k === mk)[1];
+      const f = {
+        wc: `<label class="lmf">Percent Changed<input id="lm_pct" inputmode="numeric" maxlength="3" value="${esc(v.pct || "30")}"></label><div class="lmchips">${[10, 25, 30, 50].map((x) => `<button class="fc" data-lmpct="${x}" aria-pressed="${String(v.pct || "30") === String(x)}">${x}%</button>`).join("")}</div>`,
+        dose: `<label class="lmf">What<input id="lm_what" maxlength="80" value="${esc(v.what || "")}" placeholder="e.g. Prime"></label><label class="lmf">Amount (Optional)<input id="lm_amt" inputmode="decimal" maxlength="10" value="${esc(v.amt || "")}"></label><label class="lmf">Unit<select id="lm_unit">${["mL", "drops", "pumps", "capfuls", "tsp", "tablets"].map((u) => `<option ${u === (v.unit || "mL") ? "selected" : ""}>${u}</option>`).join("")}</select></label>`,
+        note: `<label class="lmf">Note<textarea id="lm_note" maxlength="500" rows="3">${esc(v.note || "")}</textarea></label>`,
+        filter: `<label class="lmf">Which Filter (Optional)<input id="lm_what" maxlength="80" value="${esc(v.what || "")}"></label>`,
+        treat: `<label class="lmf">Medication<input id="lm_what" maxlength="80" value="${esc(v.what || "")}"></label>`,
+      }[mk] || "";
+      body = `<div class="bsm bpick" aria-live="polite">${esc(name)} for <b>${n} Tank${n === 1 ? "" : "s"}</b></div><div class="lmform">${f}</div>
+        <div class="lmbtns"><button id="lmback">${ic("back", 18)}Back</button><button class="primary" id="lmgo" ${n ? "" : "disabled"}>${ic("check", 18)}Log For ${n} Tank${n === 1 ? "" : "s"}</button></div>`;
+    } else {
+      body = `<div class="bsm bpick" aria-live="polite">${n ? `Logging for <b>${n} Tank${n === 1 ? "" : "s"}</b>` : "Pick the tanks, then what you did."}</div>
+        <div class="lsrow"><button class="fc" id="logmulti" aria-pressed="true">${ic("check", 18)}Several Tanks</button><button class="fc" id="logall">Select All</button><button class="fc" id="lognone" ${n ? "" : "disabled"}>Clear</button></div>
+        ${tanks.length > 8 ? `<label class="lmsearch"><span class="vh">Find A Tank</span>${ic("search", 18)}<input id="logq" type="search" maxlength="40" placeholder="Find A Tank" value="${esc(s.logQ || "")}"></label>` : ""}
+        <div class="tanks multi" role="group" aria-label="Tanks">${shown.map((t) => { const on = s.logSel.includes(t.uid); return `<button class="fc" role="checkbox" data-logsel="${esc(t.uid)}" aria-checked="${on}">${on ? ic("check", 18) : ""}${esc(t.name)}</button>`; }).join("")}${shown.length ? "" : `<span class="bsm">No tank matches.</span>`}</div>
+        <div class="kgrid" role="group" aria-label="What You Did">${KINDS.filter(([k]) => k !== "photo" || photosOn).map(([k, nm]) => { const ok = MULTI_KINDS.includes(k) && n > 0; return `<button data-logkind="${k}" ${ok ? "" : 'disabled aria-disabled="true"'}><span class="c">${ic(KIND_ICON[k], 24)}</span>${nm}</button>`; }).join("")}</div>
+        ${n ? `<div class="bsm" style="margin-bottom:8px">Water tests, livestock, photos and money are logged one tank at a time.</div>` : ""}`;
+    }
+    return `<div class="overlay bsheet" id="sheetov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="logsheett">${head}${body}</div></div>`;
+  }
+  // ---- app-only card behaviour (kept out of the dashboard bundle): sort, several tanks, Today's groups, chip rows ----
+  function sortBind(card) {
+    const r = card.shadowRoot, s = card._state, APP = window.ARC.APP;
+    r.getElementById("sortopen")?.addEventListener("click", () => { s.appMenu = null; s.sortSheet = true; card._render(); card._appFocus = "#sortsheett"; card._appDoFocus(); });
+    if (!s.sortSheet) return;
+    const close = () => { s.sortSheet = false; card._render(); card._appFocus = "#appmenu"; card._appDoFocus(); };
+    r.getElementById("sortclose")?.addEventListener("click", close);
+    const ov = r.getElementById("sortov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
+    const live = () => card._model().tanks.filter((x) => !x.archived && !x.planned && !x.broken && !card._appIsKit(x));
+    const save = (next, msg) => {
+      if (!APP.sortSave(next)) { card._toast("⚠️ Couldn't Save That Choice On This Device"); return false; }
+      if (msg) card._toast(msg);
+      card._render(); return true;
+    };
+    const pick = (k) => {
+      const pref = APP.sortPref(); if (pref.mode === k) return;
+      const order = k === "custom" && !pref.order.length ? APP.sortTanks(live(), { mode: "photos", order: [] }).map((t) => String(t.uid)) : pref.order; // (Custom starts from the order you see)
+      if (save({ mode: k, order }, `✅ ${APP.SORT_TOAST[k]}`)) { card._appFocus = `[data-sort="${k}"]`; card._appDoFocus(); }
+    };
+    const radios = [...r.querySelectorAll("[data-sort]")];
+    radios.forEach((el) => {
+      el.addEventListener("click", () => pick(el.dataset.sort));
+      el.addEventListener("keydown", (e) => {
+        if (!/^Arrow(Down|Up|Right|Left)$/.test(e.key)) return;
+        e.preventDefault(); const i = radios.indexOf(el); pick(radios[(i + (/Down|Right/.test(e.key) ? 1 : radios.length - 1)) % radios.length].dataset.sort);
+      });
+    });
+    const orderNow = () => [...r.querySelectorAll("[data-cuid]")].map((x) => x.dataset.cuid);
+    r.querySelectorAll("[data-cmove]").forEach((b) => b.addEventListener("click", () => {
+      const li = b.closest("[data-cuid]"), o = orderNow(), i = o.indexOf(li.dataset.cuid), j = i + +b.dataset.cmove;
+      if (j < 0 || j >= o.length) return;
+      [o[i], o[j]] = [o[j], o[i]];
+      const name = (li.querySelector(".con") || {}).textContent || "Tank";
+      if (save({ mode: "custom", order: o }, `✅ Moved ${name} ${+b.dataset.cmove < 0 ? "Up" : "Down"}`)) { card._appFocus = `[data-cuid="${String(li.dataset.cuid).replace(/["\\]/g, "\\$&")}"] [data-cmove="${b.dataset.cmove}"]:not([disabled]), [data-cuid="${String(li.dataset.cuid).replace(/["\\]/g, "\\$&")}"] .cmove:not([disabled])`; card._appDoFocus(); }
+    }));
+    // drag by the handle (touch or mouse): the row follows the finger; let go to keep the new place
+    const list = r.querySelector(".corder");
+    r.querySelectorAll(".co .grip").forEach((g) => g.addEventListener("pointerdown", (e) => {
+      const li = g.closest(".co"); if (!li || !list) return;
+      e.preventDefault(); const pid = e.pointerId; // (followed on the window: moving the row in the page would drop a pointer capture)
+      li.classList.add("dragging");
+      let base = e.clientY; const before = orderNow().join("|");
+      const move = (ev) => {
+        if (ev.pointerId !== pid) return;
+        li.style.transform = "";
+        const top0 = li.getBoundingClientRect().top;
+        const at = [...list.children].filter((x) => x !== li).find((x) => { const b = x.getBoundingClientRect(); return ev.clientY < b.top + b.height / 2; });
+        if (at) { if (at !== li.nextSibling) list.insertBefore(li, at); } else if (list.lastChild !== li) list.appendChild(li);
+        base += li.getBoundingClientRect().top - top0; // (moved in the list: the finger's offset is from its new place)
+        li.style.transform = `translateY(${ev.clientY - base}px)`;
+      };
+      const up = (ev) => {
+        if (ev && ev.pointerId !== pid) return;
+        window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
+        li.classList.remove("dragging"); li.style.transform = "";
+        const o = orderNow();
+        if (o.join("|") !== before) save({ mode: "custom", order: o }, `✅ Moved ${(li.querySelector(".con") || {}).textContent || "Tank"}`);
+      };
+      window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+    }));
+  }
+  async function logMulti(card, k, v) {
+    const s = card._state, A = window.ARC.APP;
+    if (card._multiBusy || !A.MULTI_KINDS.includes(k)) return;
+    const tanks = card._model().tanks.filter((t) => (s.logSel || []).includes(t.uid) && !t.archived && !t.broken && t.id);
+    if (!tanks.length) { card._toast("⚠️ Pick The Tanks First"); return; }
+    const what = String(v.what || "").trim(), note = String(v.note || "").trim();
+    let data, label;
+    if (k === "wc") {
+      const pct = Math.round(+String(v.pct || "30").replace(/[^\d.]/g, ""));
+      if (!(pct >= 1 && pct <= 100)) { card._toast("⚠️ Percent Changed Must Be 1 To 100"); return; }
+      data = { type: "wc", pct }; label = `Water Change ${pct}%`;
+    } else if (k === "dose") {
+      if (!what) { card._toast("⚠️ Say What Was Dosed"); return; }
+      const amt = String(v.amt || "").trim();
+      if (amt && !(+amt > 0)) { card._toast("⚠️ Amount Must Be A Number Above 0"); return; }
+      data = { type: "dose", what, ...(amt ? { amount: +amt, unit: v.unit || "mL" } : {}) }; label = `Dosed ${card._appTitle(what)}`;
+    } else if (k === "note") {
+      if (!note) { card._toast("⚠️ Write The Note First"); return; }
+      data = { type: "note", note }; label = "Note";
+    } else if (k === "treat") {
+      if (!what) { card._toast("⚠️ Say Which Medication"); return; }
+      data = { type: "treat", what }; label = `Treat ${card._appTitle(what)}`;
+    } else if (k === "filter") { data = { type: "filter", ...(what ? { what } : {}) }; label = what ? `Filter ${card._appTitle(what)}` : "Filter"; }
+    else if (k === "trim") { data = { type: "trim" }; label = "Trim"; }
+    else { data = { type: "feed" }; label = "Fed"; }
+    card._multiBusy = true; s.busy = "multi";
+    const ids = [], bad = [];
+    try {
+      for (const t of tanks) {
+        const d = k === "feed" && t.food ? { ...data, what: t.food } : data;
+        let r; try { r = await card._script("fish_log", { ...d, tank: t.id }); } catch (e) { r = { ok: false, error: e.message }; }
+        if (r && r.ok && r.id) ids.push(r.id); else bad.push(`${t.name}${r && r.error ? ` (${r.error})` : ""}`);
+      }
+    } finally { card._multiBusy = false; s.busy = null; }
+    Object.assign(s, { logSheet: false, logMulti: false, logMk: null, logMv: {}, logQ: "" });
+    card._render();
+    const n = ids.length, msg = bad.length
+      ? `⚠️ Logged ${label} For ${n} Of ${tanks.length} Tanks · Not Logged: ${bad.join(", ")}`
+      : `✅ Logged: ${label} · ${n} Tank${n === 1 ? "" : "s"}`;
+    if (n) card._toastUndo(msg, card._appFLog(), ids); else card._toast(msg);
+  }
+  async function checkGroup(card, gkey) {
+    const s = card._state, A = window.ARC.APP, key = `g:${gkey}`;
+    const d = card._appToday(), g = A.todayGroups(d.due).find((x) => x.gkey === gkey);
+    if (!g || !g.log) { s.todayArm = null; card._render(); return; }
+    if (!card._pro()) { card._getPro("widget"); return; }
+    const a = s.todayArm, now = performance.now();
+    if (a && a.key === key && now - a.at < 5000) {
+      if (now - a.at < 350) return; // the rest of a double tap is not the confirm
+      s.busy = "today"; card._render();
+      const ids = [], bad = [];
+      for (const r of g.rows) { let x; try { x = await card._script("fish_log", { ...r.log, tank: r.tank }); } catch (e) { x = { ok: false, error: e.message }; } if (x && x.ok && x.id) ids.push(x.id); else bad.push(r.sub); }
+      s.busy = null; s.todayArm = null; card._render();
+      const word = g.title.replace(/ · \d+ Tanks( Overdue)?$/, "");
+      const msg = bad.length ? `⚠️ Logged ${word} For ${ids.length} Of ${g.rows.length} Tanks · Not Logged: ${bad.join(", ")}` : `✅ Logged: ${word} · ${ids.length} Tanks`;
+      if (ids.length) card._toastUndo(msg, card._appFLog(), ids); else card._toast(msg);
+      return;
+    }
+    s.todayArm = { key, at: now };
+    card._render();
+    card._toast(`Tap Again To Log: ${g.title}`);
+    clearTimeout(card._armT); card._armT = setTimeout(() => { if (card._state.todayArm && card._state.todayArm.key === key) { card._state.todayArm = null; card._render(); } }, 5000);
+  }
+  function scrollKeep(card) {
+    const out = [], seen = Object.create(null);
+    card.shadowRoot.querySelectorAll("*").forEach((e) => {
+      if (!(e.scrollLeft > 0)) return;
+      const base = e.id ? `#${e.id}` : `${e.tagName}.${typeof e.className === "string" ? e.className : ""}|${e.getAttribute("role") || ""}|${e.getAttribute("aria-label") || ""}`;
+      const n = seen[base] = (seen[base] || 0) + 1;
+      out.push([base, n, e.scrollLeft]);
+    });
+    return out;
+  }
+  function scrollPut(card, list) {
+    if (!list || !list.length) return;
+    const count = Object.create(null);
+    card.shadowRoot.querySelectorAll("*").forEach((e) => {
+      const base = e.id ? `#${e.id}` : `${e.tagName}.${typeof e.className === "string" ? e.className : ""}|${e.getAttribute("role") || ""}|${e.getAttribute("aria-label") || ""}`;
+      if (!list.some((x) => x[0] === base)) return;
+      const n = count[base] = (count[base] || 0) + 1, hit = list.find((x) => x[0] === base && x[1] === n);
+      if (hit) e.scrollLeft = hit[2];
+    });
+  }
+  function chipInView(card) {
+    const r = card.shadowRoot, row = r.querySelector("#sheetov .tanks"), chip = row && row.querySelector('[data-logtank][aria-checked="true"]');
+    if (!chip) return;
+    const a = chip.offsetLeft - row.offsetLeft, w = chip.offsetWidth, v = row.clientWidth, x = row.scrollLeft;
+    if (!(v > 0) || (a >= x && a + w <= x + v)) return;
+    const left = Math.max(0, a - (v - w) / 2);
+    if (typeof row.scrollTo === "function") { try { row.scrollTo({ left, behavior: "smooth" }); return; } catch (e) { /* older WebView */ } }
+    row.scrollLeft = left;
+  }
+  function multiBind(card, r, s) {
+    // several tanks at once: the toggle, the checkboxes, Select All / Clear, Find, and the one-value form
+    r.getElementById("logmulti")?.addEventListener("click", () => { s.logMulti = !s.logMulti; s.logMk = null; s.logSel = s.logMulti ? (s.logTank ? [s.logTank] : []) : s.logSel; card._render(); card._appFocus = "#logmulti"; card._appDoFocus(); });
+    r.querySelectorAll("[data-logsel]").forEach((el) => el.addEventListener("click", () => { const u = el.dataset.logsel, a = new Set(s.logSel || []); if (a.has(u)) a.delete(u); else a.add(u); s.logSel = [...a]; card._render(); card._appFocus = `[data-logsel="${String(u).replace(/["\\]/g, "\\$&")}"]`; card._appDoFocus(); }));
+    r.getElementById("logall")?.addEventListener("click", () => { s.logSel = [...new Set([...(s.logSel || []), ...[...r.querySelectorAll("[data-logsel]")].map((x) => x.dataset.logsel)])]; card._render(); card._toast(`✅ ${s.logSel.length} Tanks Picked`); }); // (every tank shown: the search narrows it)
+    r.getElementById("lognone")?.addEventListener("click", () => { s.logSel = []; card._render(); card._appFocus = "#logall"; card._appDoFocus(); });
+    const lq = r.getElementById("logq"); if (lq) lq.addEventListener("input", () => { s.logQ = lq.value; const at = lq.selectionStart; card._render(); const n = card.shadowRoot.getElementById("logq"); if (n) { n.focus(); try { n.setSelectionRange(at, at); } catch (e) { /* no caret */ } } });
+    ["lm_pct", "lm_what", "lm_amt", "lm_unit", "lm_note"].forEach((id) => { const e = r.getElementById(id); if (e) e.addEventListener("input", () => { const k = id.slice(3); (s.logMv = s.logMv || {})[k] = e.value; }); if (e && e.tagName === "SELECT") e.addEventListener("change", () => { (s.logMv = s.logMv || {}).unit = e.value; }); });
+    r.querySelectorAll("[data-lmpct]").forEach((el) => el.addEventListener("click", () => { (s.logMv = s.logMv || {}).pct = el.dataset.lmpct; card._render(); card._appFocus = `[data-lmpct="${el.dataset.lmpct}"]`; card._appDoFocus(); }));
+    r.getElementById("lmback")?.addEventListener("click", () => { s.logMk = null; card._render(); card._appFocus = "#logsheett"; card._appDoFocus(); });
+    r.getElementById("lmgo")?.addEventListener("click", () => card._appLogMulti(s.logMk, s.logMv || {}));
+    // Today: a group opens to each tank's row; its circle logs all of them (tap twice, as one row)
+    r.querySelectorAll("[data-tgopen]").forEach((el) => el.addEventListener("click", () => { const g = el.dataset.tgopen; s.todayOpen = { ...(s.todayOpen || {}), [g]: !(s.todayOpen && s.todayOpen[g]) }; card._render(); card._appFocus = `[data-tgopen="${String(g).replace(/["\\]/g, "\\$&")}"]`; card._appDoFocus(); }));
+    r.querySelectorAll("[data-todaygcheck]").forEach((el) => el.addEventListener("click", () => card._appCheckGroup(el.dataset.todaygcheck)));
+  }
+  ARC.APP = { multiBind, sortBind, logMulti, checkGroup, scrollKeep, scrollPut, chipInView, todayGroups, MULTI_KINDS, xfab, ic, PATHS, EMOJI, deEmoji, iconize, toastIcon, CSS, appBar, ib, menu, todayHtml, tanksHtml, tankCard, tankRow, tankPage, logSheet, sortSheet, sortPref, sortSave, sortTanks, SORTS, SORT_TOAST, KINDS, KIND_ICON, GROUP_SHOW };
 })();

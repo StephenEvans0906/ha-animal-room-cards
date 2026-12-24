@@ -36,8 +36,8 @@ const { boot, seed } = require("./app-boot.js");
   assert.ok(await h.back()); assert.ok(tab() === "today" && !R("#ov"), "→ Today");
   assert.ok(await h.back()); assert.ok(tab() === "tanks" && R("#tanks"), "Today → Tanks");
   // More: a screen → the list → Tanks
-  await h.tap($("nav_more")); await h.tap($("morehome").querySelector('[data-more="units"]'));
-  assert.strictEqual($("dataview").getAttribute("data-grp"), "units");
+  await h.tap($("nav_more")); await h.tap($("morehome").querySelector('[data-more="about"]')); // (Units & Display went: US units only)
+  assert.strictEqual($("dataview").getAttribute("data-grp"), "about");
   assert.ok(await h.back()); assert.ok(!$("dataview").hasAttribute("data-grp") && !$("dataview").classList.contains("hidden"), "→ More's list");
   assert.ok(await h.back()); assert.ok(tab() === "tanks" && !$("cardview").classList.contains("hidden"), "→ Tanks");
   // the Pro sheet and Quick Tips close first, over a tank page

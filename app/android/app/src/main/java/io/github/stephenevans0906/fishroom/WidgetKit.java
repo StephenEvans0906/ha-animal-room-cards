@@ -324,17 +324,25 @@ final class WidgetKit {
             o.inSampleSize = sample;
             android.graphics.Bitmap src = android.graphics.BitmapFactory.decodeFile(f.getPath(), o);
             if (src == null) return null;
-            // centre crop to the space's shape
-            float sw = src.getWidth(), sh = src.getHeight(), want = outW / (float) outH;
-            float cw = sw / sh > want ? sh * want : sw, ch = sw / sh > want ? sh : sw / want;
-            android.graphics.Rect from = new android.graphics.Rect(Math.round((sw - cw) / 2), Math.round((sh - ch) / 2), Math.round((sw + cw) / 2), Math.round((sh + ch) / 2));
+            // never cropped (the app's rule): the whole photo fitted inside the space, on a blurred, darkened copy of
+            // itself stretched to fill it (the blur: scaled down to a few pixels, then up with filtering)
+            float sw = src.getWidth(), sh = src.getHeight();
+            float fit = Math.min(outW / sw, outH / sh), dw = sw * fit, dh = sh * fit;
+            android.graphics.RectF whole = new android.graphics.RectF((outW - dw) / 2f, (outH - dh) / 2f, (outW + dw) / 2f, (outH + dh) / 2f);
             android.graphics.Bitmap out = android.graphics.Bitmap.createBitmap(outW, outH, android.graphics.Bitmap.Config.ARGB_8888);
             android.graphics.Canvas c = new android.graphics.Canvas(out);
             android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
             float r = radiusDp * dens * k;
             c.drawRoundRect(new android.graphics.RectF(0, 0, outW, outH), r, r, p);
             p.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_IN));
-            c.drawBitmap(src, from, new android.graphics.Rect(0, 0, outW, outH), p);
+            int tw = Math.max(2, Math.min(16, Math.round(sw))), th = Math.max(2, Math.round(tw * sh / sw));
+            android.graphics.Bitmap tiny = android.graphics.Bitmap.createScaledBitmap(src, tw, th, true);
+            c.drawBitmap(tiny, null, new android.graphics.Rect(0, 0, outW, outH), p); // the fill: the same photo, stretched and soft
+            tiny.recycle();
+            p.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP));
+            p.setColor(0x8C000000); c.drawRect(0, 0, outW, outH, p); // darkened
+            p.setColor(0xFF000000);
+            c.drawBitmap(src, null, whole, p); // the whole photo
             src.recycle();
             return out;
         } catch (Throwable e) { return null; } // (out of memory included: the widget draws without the photo)

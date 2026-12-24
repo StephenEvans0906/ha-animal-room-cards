@@ -54,26 +54,33 @@ async function boot(lists, { without = [] } = {}) {
   return h;
 }
 (async () => {
-  // a new tank: volume in liters kept as typed, dimensions in cm, the readable size on the tile
+  // US units only (Stephen, 24 Dec 2026): a new tank in gallons and inches, no metric choice; the readable size on the tile
   {
-    const h = await boot({ tanks: [rec("Old", { id: "o", name: "Old", group: "Fish", size: "20g" }), rec("Odd", { id: "d", name: "Odd", group: "Fish", size: "the big one" })] });
+    const h = await boot({ tanks: [rec("Metric", { id: "m", name: "Metric", group: "Fish", volume: 64.8, volumeUnit: "L", dimL: 60, dimW: 30, dimH: 36, dimUnit: "cm", size: "64.8 L · 60 × 30 × 36 cm" })] });
     h.$("addtankbtn").click(); await tick();
+    assert.ok(!h.$("ed_volumeUnit") && !h.$("ed_dimUnit"), "no unit choice: gallons and inches only");
     h.set("ed_name", "Test Tank 1");
-    h.set("ed_dimL", "60"); h.set("ed_dimW", "30"); h.set("ed_dimH", "36"); h.set("ed_dimUnit", "cm", "change"); h.set("ed_volumeUnit", "L", "change"); await tick();
-    assert.strictEqual(h.$("ed_volcalc").textContent.trim(), "≈ 64.8 L From Dimensions Use", "60 x 30 x 36 cm is 64.8 L");
-    h.set("ed_volumeUnit", "gal", "change"); await tick();
-    assert.ok(h.$("ed_volcalc").textContent.startsWith("≈ 17.1 gal From Dimensions"), h.$("ed_volcalc").textContent);
-    h.set("ed_volumeUnit", "L", "change"); await tick();
+    h.set("ed_dimL", "24"); h.set("ed_dimW", "12"); h.set("ed_dimH", "16"); await tick();
+    assert.ok(h.$("ed_volcalc").textContent.startsWith("≈ 19.9 gal From Dimensions"), h.$("ed_volcalc").textContent);
     h.$("ed_usevol").click(); await tick();
-    assert.strictEqual(h.$("ed_volume").value, "64.8", "Use fills Volume"); assert.ok(!h.$("ed_usevol"), "no Use once Volume matches");
-    h.set("ed_volume", "70"); await tick(); assert.ok(h.$("ed_usevol"), "Use is back when Volume differs");
+    assert.strictEqual(h.$("ed_volume").value, "19.9", "Use fills Volume"); assert.ok(!h.$("ed_usevol"), "no Use once Volume matches");
+    h.set("ed_volume", "21"); await tick(); assert.ok(h.$("ed_usevol"), "Use is back when Volume differs");
     // a "change" from leaving a box keeps the same Use button, so the tap lands on the first try
     const use1 = h.$("ed_usevol"); h.$("ed_dimH").dispatchEvent(new h.w.Event("change", { bubbles: true })); assert.strictEqual(h.$("ed_usevol"), use1);
-    h.$("ed_usevol").click(); await tick(); assert.strictEqual(h.$("ed_volume").value, "64.8");
+    h.$("ed_usevol").click(); await tick(); assert.strictEqual(h.$("ed_volume").value, "19.9");
     h.$("edsave").click(); await tick(80);
     const t = h.tankByName("Test Tank 1");
-    assert.deepStrictEqual([t.volume, t.volumeUnit, t.dimL, t.dimW, t.dimH, t.dimUnit, t.size], [64.8, "L", 60, 30, 36, "cm", "64.8 L · 60 × 30 × 36 cm"]);
-    assert.ok([...h.R.querySelectorAll(".tile")].some((x) => x.textContent.includes("64.8 L · 60 × 30 × 36 cm")), "the tile shows the size");
+    assert.deepStrictEqual([t.volume, t.volumeUnit, t.dimL, t.dimW, t.dimH, t.dimUnit, t.size], [19.9, "gal", 24, 12, 16, "in", "19.9 gal · 24 × 12 × 16 in"]);
+    assert.ok([...h.R.querySelectorAll(".tile")].some((x) => x.textContent.includes("19.9 gal · 24 × 12 × 16 in")), "the tile shows the size");
+    // a tank saved earlier in liters and centimeters reads in gallons and inches (to 0.1), and saves that way
+    const m = h.card._model().tanks.find((x) => x.name === "Metric");
+    assert.deepStrictEqual([m.volume, m.volumeUnit, m.dimL, m.dimW, m.dimH, m.dimUnit], [17.1, "gal", 23.6, 11.8, 14.2, "in"], "L / cm read as gal / in");
+    await h.open("Metric"); h.$("editbtn").click(); await tick();
+    assert.strictEqual(h.$("ed_volume").value, "17.1"); assert.strictEqual(h.$("ed_dimL").value, "23.6");
+    h.set("ed_line", "x"); h.$("edsave").click(); await tick(80);
+    const ms = h.tankByName("Metric");
+    assert.deepStrictEqual([ms.volume, ms.volumeUnit, ms.dimL, ms.dimUnit], [17.1, "gal", 23.6, "in"], "saved in US units");
+    h.R.getElementById("close")?.click(); await tick();
   }
   // only dimensions (inches): the size shows the calculated gallons; only a volume: just that; neither: no size
   {
@@ -94,10 +101,10 @@ async function boot(lists, { without = [] } = {}) {
   {
     const h = await boot({ tanks: [rec("Old", { id: "o", name: "Old", group: "Fish", size: "20g" }), rec("Odd", { id: "d", name: "Odd", group: "Fish", size: "the big one" }), rec("Box", { id: "b", name: "Box", group: "Fish", size: "24 x 12 x 16\"" })] });
     const edit = async (name) => { await h.open(name); h.$("editbtn").click(); await tick(); };
-    await edit("Old"); assert.strictEqual(h.$("ed_volume").value, "20"); assert.strictEqual(h.$("ed_volumeUnit").value, "gal");
+    await edit("Old"); assert.strictEqual(h.$("ed_volume").value, "20"); assert.ok(!h.$("ed_volumeUnit"), "gallons (the only unit)");
     h.$("edsave").click(); await tick(80); assert.strictEqual(h.tankByName("Old").size, "20 gal"); assert.strictEqual(h.tankByName("Old").volume, 20);
     h.R.getElementById("close")?.click(); await tick();
-    await edit("Box"); assert.deepStrictEqual([h.$("ed_dimL").value, h.$("ed_dimW").value, h.$("ed_dimH").value, h.$("ed_dimUnit").value], ["24", "12", "16", "in"]);
+    await edit("Box"); assert.deepStrictEqual([h.$("ed_dimL").value, h.$("ed_dimW").value, h.$("ed_dimH").value], ["24", "12", "16"]);
     h.R.getElementById("edcancel").click(); await tick(); h.R.getElementById("close")?.click(); await tick();
     await edit("Odd"); assert.ok(h.R.querySelector(".modal").textContent.includes("Size Before: the big one"));
     h.set("ed_line", "x"); h.$("edsave").click(); await tick(80); assert.strictEqual(h.tankByName("Odd").size, "the big one", "kept while Volume and Dimensions are empty");

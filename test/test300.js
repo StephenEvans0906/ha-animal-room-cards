@@ -71,18 +71,19 @@ const { boot, tick, titleCaseBad } = require("./onb-boot");
   assert.ok(d.volume == null && !d.size, "skipped: no size"); assert.strictEqual(d.group, "Fish");
   assert.ok(/My Tank Is Ready/.test(R("ov").textContent));
   assert.ok(/None/.test(R("ov").textContent) && /No Reminders/.test(R("ov").textContent) && /Not Set/.test(R("ov").textContent));
-  // a name from what lives in it: Shrimp, liters, every 2 weeks (suggested for shrimp); and a name taken is refused
+  // a name from what lives in it: Shrimp, gallons, every 2 weeks (suggested for shrimp); and a name taken is refused
   R("gdanother").click(); await tick();
   R("gdnext").click(); await tick();
   e.root().querySelector('[data-gdkind="shrimp"]').click(); await tick(); R("gdnext").click(); await tick();
   assert.strictEqual(e.root().querySelector('[data-gdwc="14"]').getAttribute("aria-pressed"), "true", "every 2 weeks suggested for shrimp");
   R("gd_vol").value = "38"; R("gd_vol").dispatchEvent(new e.w.Event("input"));
-  R("gd_unit").value = "L"; R("gd_unit").dispatchEvent(new e.w.Event("change")); await tick();
-  assert.strictEqual(R("gd_vol").value, "38", "the size kept across the unit change");
+  // US units only (Stephen, 24 Dec 2026): gallons, no liters
+  assert.deepStrictEqual([...R("gd_unit").options].map((o) => o.value), ["gal"], "the size is in gallons only");
+  assert.strictEqual(R("gd_vol").value, "38");
   R("gdnext").click(); await tick(300);
   t = e.recs("tanks"); d = t[2].d;
-  assert.strictEqual(t[2].summary, "Shrimp 38 L"); assert.strictEqual(d.group, "Shrimp"); assert.strictEqual(d.waterPreset, "neo");
-  assert.strictEqual(d.volume, 38); assert.strictEqual(d.volumeUnit, "L"); assert.strictEqual(d.wcDays, 14);
+  assert.strictEqual(t[2].summary, "Shrimp 38"); assert.strictEqual(d.group, "Shrimp"); assert.strictEqual(d.waterPreset, "neo");
+  assert.strictEqual(d.volume, 38); assert.strictEqual(d.volumeUnit, "gal"); assert.strictEqual(d.wcDays, 14);
   assert.ok(d.waterParams.some((p) => p.k === "tds" && p.lo === 150 && p.hi === 300), "neo targets with TDS");
   // the species guide: pick Neon Tetra and Cherry Shrimp, no kind. Targets from what they share, rows linked, not counted
   e.w.SiphonPro.active = true;

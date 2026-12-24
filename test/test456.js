@@ -22,10 +22,10 @@ const pl = (id, name, o = {}) => ({ id, name, cells: ["bc"], tags: [], upd: 1, .
     await h.open("Warm");
     const tips = txt(h.q(".pgtips"));
     assert.ok(!tips.includes("CO2"), "CO2 found by its name (kind Other)");
-    assert.ok(/Temp target 30–31(\.\d)?°C is warmer than Monte Carlo likes \(20–26(\.\d)?°C\)\./.test(tips), tips);
-    assert.ok(!/°F/.test(tips), "no °F on a °C phone");
+    assert.ok(/Temp target 86–88°F is warmer than Monte Carlo likes \(68–79°F\)\./.test(tips), tips);
+    assert.ok(!/°C/.test(tips), "°F only, even with an old °C choice saved (US units only)");
     h.qa("[data-plhist]").find((b) => b.dataset.plhist === "a").click(); await tick();
-    const card = txt(h.q(".pgcard")); assert.ok(/°C/.test(card) && !/°F/.test(card), card);
+    const card = txt(h.q(".pgcard")); assert.ok(/°F/.test(card) && !/°C/.test(card), card);
     assert.ok(/\d In/.test(card), "height in inches");
   }
   // a row linked to an id this build doesn't know (a newer app synced it over): never offered a new match, so Yes

@@ -93,77 +93,18 @@ async function logTest(h, v) {
     assert.strictEqual(h3.tankByName("Ten").wcDays, 10, "can still type any number");
   }
 
-  // ---- 2. °F / °C ----
+  // ---- 2. °F only (US units only, Stephen 24 Dec 2026): an old °C choice on the phone changes nothing ----
   {
-    const h = await boot({ tanks: [tankRec()] }, { units: true, pref: "C" });
-    assert.strictEqual(h.card._tempUnit(), "C");
-    await h.open("Alpha");
-    await logTest(h, "25");
-    let t = logTemp(h); assert.strictEqual(t.length, 1); assert.strictEqual(t[0].p_temp, 77, "25 °C saved as 77 °F");
-    let m = txt(h.R.querySelector(".modal"));
-    assert.ok(m.includes("23.9–26.7°C"), "target shown in C: " + m.slice(0, 600));
-    assert.ok(m.includes("25°C") && !m.includes("77°F"), "result shown as 25 °C: " + m);
-    assert.ok(!/⚠️ Temp/.test(m), "25 C is in range 23.9-26.7");
-    // out of range in C
-    await logTest(h, "30");
-    t = logTemp(h); assert.ok(t.some((d) => d.p_temp === 86), "30 C saved as 86 F");
-    m = txt(h.R.querySelector(".modal")); assert.ok(m.includes("30°C") && m.includes("⚠️"), "out of range badge in C: " + m);
-    // range limit 0-49 C
-    h.R.querySelector("[data-test]").click(); await tick();
-    h.set("f_p_temp", "50"); h.$("logbtn").click(); await tick(40);
-    assert.ok(/Temp 50 Is Not Possible \(0 To 49\)/.test(h.last()), h.last());
-    h.set("f_p_temp", "-1"); h.$("logbtn").click(); await tick(40);
-    assert.ok(h.last().startsWith("⚠️"), h.last());
-    // graph shows C low/high
-    assert.ok(/Low 25°C · High 30°C/.test(txt(h.R.querySelector(".modal"))));
-    // edit entry shows C and saves F
-    h.R.querySelectorAll("#ov [data-editlog]")[0].click(); await tick();
-    const shown = h.$("le_p_temp").value;
-    assert.ok(shown === "25" || shown === "30", "edit entry shows C: " + shown);
-    h.set("le_p_temp", shown === "25" ? "26" : "31"); h.$("lesave").click(); await tick(60);
-    t = logTemp(h); assert.ok(t.some((d) => d.p_temp === (shown === "25" ? 78.8 : 87.8)), "edit saved in F: " + J(t.map((d) => d.p_temp)));
-    // Edit Tank: targets show C and an untouched save keeps the stored F
-    h.$("editbtn").click(); await tick();
-    const row = [...h.R.querySelectorAll("#rows_wp .erow")].find((r) => r.querySelector(".r-k").value === "temp");
-    assert.strictEqual(row.querySelector(".r-lo").value, "23.9"); assert.strictEqual(row.querySelector(".r-hi").value, "26.7");
-    h.$("edsave").click(); await tick(80);
-    let wp = h.tankByName("Alpha").waterParams.find((p) => p.k === "temp"); assert.deepStrictEqual([wp.lo, wp.hi], [75, 80], "untouched targets keep stored F");
-    await h.open("Alpha"); h.$("editbtn").click(); await tick();
-    const row2 = [...h.R.querySelectorAll("#rows_wp .erow")].find((r) => r.querySelector(".r-k").value === "temp");
-    row2.querySelector(".r-lo").value = "22"; row2.querySelector(".r-hi").value = "28"; h.$("edsave").click(); await tick(80);
-    wp = h.tankByName("Alpha").waterParams.find((p) => p.k === "temp"); assert.deepStrictEqual([wp.lo, wp.hi], [71.6, 82.4], "22-28 C saved as F");
-    // a preset fills C targets
-    await h.open("Alpha"); h.$("editbtn").click(); await tick();
-    h.set("ed_waterPreset", "tropical", "change"); await tick();
-    const prow = [...h.R.querySelectorAll("#rows_wp .erow")].find((r) => r.querySelector(".r-k").value === "temp");
-    assert.strictEqual(prow.querySelector(".r-lo").value, "23.9"); assert.strictEqual(prow.querySelector(".r-hi").value, "26.7");
-    // CSV stays F
-    const ex = h.card._exportData("log"); assert.ok(ex.text.includes("Temp (°F)"), "CSV column labelled F"); assert.ok(/,77,|,86,/.test(ex.text), "CSV values in F");
-    // switch back to F
-    h.w.localStorage.setItem("fishroom/pref.tempUnit", "F"); h.card._render(); await tick();
-    assert.strictEqual(h.card._tempUnit(), "F");
-  }
-  {
-    // a stored 80 F reads 26.7 C; back to F reads 80°F
     const log = rec("Test", { id: "l1", type: "test", tankId: "alpha", date: today(), sortKey: Date.now(), p_temp: 80 });
     const h = await boot({ tanks: [tankRec()], log: [log] }, { units: true, pref: "C" });
+    assert.strictEqual(h.card._tempUnit(), "F", "°F even with an old °C choice saved");
     await h.open("Alpha");
-    assert.ok(txt(h.R.querySelector(".modal")).includes("26.7°C"), "80 F shows 26.7 C");
-    h.w.localStorage.setItem("fishroom/pref.tempUnit", "F"); h.card._render(); await tick();
-    const m = txt(h.R.querySelector(".modal")); assert.ok(m.includes("80°F") && !m.includes("°C"), "F again: " + m);
+    const m = txt(h.R.querySelector(".modal")); assert.ok(m.includes("80°F") && !m.includes("°C"), "°F only: " + m);
+    await logTest(h, "78"); assert.ok(logTemp(h).some((d) => d.p_temp === 78), "typed and stored in °F");
   }
+  // ---- the app: the old °C choice is dropped on start; no °F / °C toggle ----
   {
-    // dashboard (no units_pref): the pref is ignored
-    const log = rec("Test", { id: "l1", type: "test", tankId: "alpha", date: today(), sortKey: Date.now(), p_temp: 80 });
-    const h = await boot({ tanks: [tankRec()], log: [log] }, { units: false, pref: "C" });
-    assert.strictEqual(h.card._tempUnit(), "F");
-    await h.open("Alpha");
-    const m = txt(h.R.querySelector(".modal")); assert.ok(m.includes("80°F") && !m.includes("°C"), "dashboard stays F: " + m);
-    await logTest(h, "78"); assert.ok(logTemp(h).some((d) => d.p_temp === 78), "typed as F");
-  }
-
-  // ---- Phone Data toggle ----
-  {
+    // (the old choice saved before the app starts)
     const files = { "fishroom/tanks.json": J([{ uid: "u1", summary: "A", status: "needs_action", description: J({ id: "t1", name: "A", group: "Fish" }) }]) };
     for (const k of ["log", "deleted", "supplies"]) files[`fishroom/${k}.json`] = "[]";
     const listeners = {};
@@ -172,15 +113,11 @@ async function logTest(h, v) {
     Object.defineProperty(w, "crypto", { value: require("crypto").webcrypto, configurable: true }); w.TextEncoder = TextEncoder; w.Uint8Array = Uint8Array;
     w.Capacitor = { isNativePlatform: () => true, Plugins: { Filesystem: { async readFile({ path: p }) { if (!(p in files)) throw new Error("File does not exist"); return { data: files[p] }; }, async writeFile({ path: p, data }) { files[p] = data; return { uri: p }; } }, Share: {}, Browser: {}, App: { addListener(n, f) { listeners[n] = f; }, async getLaunchUrl() { return null; } }, CapacitorHttp: { async request() { throw new Error("offline"); } } } };
     w.ARC_DEVICE_DATES = true; // as app/www/index.html sets it: the app follows the phone's clock
+    w.localStorage.setItem("fishroom/pref.tempUnit", "C");
     for (const f of ["cards/shared.js", "cards/animal-room-cards.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/app.js"]) w.eval(read(f));
     await tick(200);
-    const $ = (id) => w.document.getElementById(id), toastText = () => $("toasttext").textContent;
-    assert.strictEqual($("tempunit").textContent, "Temperature: °F");
-    $("tempunit").click(); await tick(520);
-    assert.strictEqual($("tempunit").textContent, "Temperature: °C"); assert.strictEqual(toastText(), "✅ Temperature In °C"); assert.strictEqual(w.localStorage.getItem("fishroom/pref.tempUnit"), "C");
-    assert.strictEqual(w.document.querySelector("fish-room-card")._tempUnit(), "C", "the app card follows the pref");
-    $("tempunit").click(); await tick(520);
-    assert.strictEqual($("tempunit").textContent, "Temperature: °F"); assert.strictEqual(toastText(), "✅ Temperature In °F"); assert.strictEqual(w.localStorage.getItem("fishroom/pref.tempUnit"), "F");
+    assert.strictEqual(w.localStorage.getItem("fishroom/pref.tempUnit"), null, "the old °C choice is gone");
+    assert.strictEqual(w.document.querySelector("fish-room-card")._tempUnit(), "F");
   }
   console.log("test67 ok");
   process.exit(0);

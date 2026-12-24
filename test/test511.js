@@ -33,11 +33,12 @@ const { boot, seed } = require("./app-boot.js");
   assert.ok(!$("dataview").classList.contains("hidden") && $("cardview").classList.contains("hidden"), "More shows Phone Data");
   assert.strictEqual($("datatitle").textContent, "More");
   const rows = [...$("morehome").querySelectorAll("[data-more]")].map((b) => b.dataset.more);
-  for (const k of ["pro", "backup", "units", "import", "journal", "calc", "tips", "help", "about"]) assert.ok(rows.includes(k), `More has ${k}`);
+  for (const k of ["pro", "backup", "import", "journal", "calc", "tips", "help", "about"]) assert.ok(rows.includes(k), `More has ${k}`);
+  assert.ok(!rows.includes("units"), "no Units & Display: US units only, nothing to choose");
   assert.ok(!rows.includes("sync"), "no Home Assistant row until unlocked");
   // every Phone Data card is on one screen
   const groups = new Set(rows.concat(["reminders", "sync"]));
-  [...$("dataview").querySelectorAll(":scope > section")].forEach((sct) => assert.ok(groups.has(sct.dataset.grp), `#${sct.id} belongs to a More screen (${sct.dataset.grp})`));
+  [...$("dataview").querySelectorAll(":scope > section")].filter((sct) => !sct.classList.contains("hidden")).forEach((sct) => assert.ok(groups.has(sct.dataset.grp), `#${sct.id} belongs to a More screen (${sct.dataset.grp})`)); // (Units' cards are hidden: nothing to choose)
   await h.tap($("morehome").querySelector('[data-more="backup"]'));
   assert.strictEqual($("dataview").getAttribute("data-grp"), "backup");
   assert.strictEqual($("datatitle").textContent, "Backup & Restore");

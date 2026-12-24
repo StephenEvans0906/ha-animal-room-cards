@@ -104,14 +104,14 @@ const wpRow = (h, k) => h.qa('#rows_wp .erow[data-row="wp"]').find((r) => r.quer
     assert.strictEqual(t.livestock.find((x) => x.name === "Blue Dream").count, 10);
     assert.ok(t.waterParams.some((p) => p.k === "gh" && p.lo != null), "targets saved with the tank");
   }
-  // °C phones: targets shown in °C, saved in °F
+  // an old °C choice on the phone: still °F (US units only, Stephen 24 Dec 2026), saved in °F
   {
     const h = await boot({ tanks: [tank({ livestock: [{ name: "Neons", count: 8, species: "neon-tetra" }] })] }, { config: { units_pref: true }, ls: { "fishroom/pref.tempUnit": "C" } });
     await h.open("Community"); h.$("editbtn").click(); await tick();
-    assert.ok(txt(h.$("spsug")).includes("21.1–26.1°C"), "°C: " + txt(h.$("spsug")));
+    assert.ok(txt(h.$("spsug")).includes("70–79°F") && !/°C/.test(txt(h.$("spsug"))), "°F only: " + txt(h.$("spsug")));
     h.$("spuse").click(); await tick(500);
     assert.deepStrictEqual(h.tank("Community").waterParams.find((p) => p.k === "temp"), { k: "temp", lo: 70, hi: 79 }, "stored in °F");
-    assert.strictEqual(wpRow(h, "temp").querySelector(".r-lo").value, "21.1");
+    assert.strictEqual(wpRow(h, "temp").querySelector(".r-lo").value, "70");
     h.$("edsave").click(); await tick(400);
     assert.deepStrictEqual(h.tank("Community").waterParams.find((p) => p.k === "temp"), { k: "temp", lo: 70, hi: 79 }, "the form's Save keeps the exact °F");
   }

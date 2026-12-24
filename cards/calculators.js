@@ -84,15 +84,11 @@ const bowL = (l, w, bow, h, du) => (+l * +w + (2 / 3) * +l * +bow) * +h * cube(d
 // [key, icon, short name on the tab, full name]
 const TABS = [["wc", "💧", "Water", "Water Change"], ["dose", "🧪", "Dosing", "Dosing"], ["med", "💊", "Meds", "Medication"], ["vol", "📐", "Volume", "Tank Volume"], ["units", "🔁", "Units", "Units"]];
 const SHAPES = [["rect", "Rectangle"], ["cyl", "Cylinder"], ["bow", "Bowfront"]];
-const VOLU = ["gal", "L"], DIMU = ["in", "cm"];
-// the converter's rows: [key, left unit, right unit, left → right, right → left, left check, right check, places left, places right]
+const VOLU = ["gal"], DIMU = ["in"]; // (US units only)
+// the converter's rows (no metric: temperature, volume, length and mg/L went, US units only): [key, left unit, right unit, left → right, right → left, left check, right check, places left, places right]
 const UNITS = [
-  ["temp", "°F", "°C", conv.f2c, conv.c2f, { neg: true, zero: true, min: -100, max: 300 }, { neg: true, zero: true, min: -73, max: 149 }, 1, 1, "Temperature"],
-  ["vol", "gal", "L", conv.gal2l, conv.l2gal, { zero: true, max: LIM.vol }, { zero: true, max: LIM.vol * 4 }, "q", "q", "Volume"],
   ["hard", "dKH / dGH", "ppm", conv.dh2ppm, conv.ppm2dh, { zero: true, max: 1000 }, { zero: true, max: 20000 }, 1, 0, "Hardness"],
-  ["ppm", "ppm", "mg/L", conv.ppm2mgl, conv.mgl2ppm, { zero: true, max: LIM.conc }, { zero: true, max: LIM.conc }, "q", "q", "Concentration"],
   ["sal", "SG", "ppt", conv.sg2ppt, conv.ppt2sg, { min: 1, max: 1.1 }, { zero: true, max: 130 }, 3, 1, "Salinity"],
-  ["len", "in", "cm", conv.in2cm, conv.cm2in, { zero: true, max: 10000 }, { zero: true, max: 25400 }, 1, 1, "Length"],
 ];
 const fmtPlaces = (v, p) => (p === "q" ? fmtQ(v) : fmtDp(v, p));
 
@@ -144,7 +140,7 @@ const STYLE = `
 const val = (ctx, id, dflt = "") => (ctx.v && ctx.v[id] != null ? ctx.v[id] : dflt);
 const tankOf = (ctx) => (ctx.tanks || []).find((t) => t.uid === ctx.tank) || null;
 const field = (ctx, id, label, o = {}) => {
-  const unit = o.units ? `<select id="${id}u" aria-label="${esc(label)} Unit">${o.units.map((u) => `<option value="${esc(u)}" ${u === val(ctx, `${id}u`, o.unitDef || o.units[0]) ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>` : "";
+  const unit = o.units && o.units.length === 1 ? `<span class="unitfix">${esc(o.units[0])}</span>` : o.units ? `<select id="${id}u" aria-label="${esc(label)} Unit">${o.units.map((u) => `<option value="${esc(u)}" ${u === val(ctx, `${id}u`, o.unitDef || o.units[0]) ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>` : "";
   const box = `<input id="${id}" inputmode="${o.text ? "text" : "decimal"}" ${o.list ? `list="${o.list}"` : ""} maxlength="${o.text ? 120 : 14}" autocomplete="off" ${o.ph ? `placeholder="${esc(o.ph)}"` : ""} value="${esc(val(ctx, id))}" ${o.aria ? `aria-label="${esc(o.aria)}"` : ""}>`;
   return `<label class="${o.wide ? "cxw" : ""}">${esc(label)}${unit ? `<span class="inu">${box}${unit}</span>` : box}<div class="cxerr" id="ce_${id}" role="alert"></div></label>`;
 };

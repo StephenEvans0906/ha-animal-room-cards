@@ -124,7 +124,7 @@ const sale = (id, date, price, tankId = "alpha") => rec(`${date} · Alpha · Sal
     assert.deepStrictEqual([...h.R.querySelectorAll(".tlname")].map((x) => x.textContent), ["Temp (°F)", "pH"]);
     const c = await boot({ tanks: [tk("alpha", { waterParams: [{ k: "temp" }] })] }, { units: true, pref: "C" });
     await c.open("Alpha"); c.R.querySelector("[data-test]").click(); await tick();
-    assert.deepStrictEqual([...c.R.querySelectorAll(".tlname")].map((x) => x.textContent), ["Temp (°C)"]);
+    assert.deepStrictEqual([...c.R.querySelectorAll(".tlname")].map((x) => x.textContent), ["Temp (°F)"], "°F even with an old °C choice saved (US units only)");
   }
   // ---- 6. Sale / Purchase wording and toast dates ----
   {

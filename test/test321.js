@@ -86,7 +86,7 @@ const tanks = () => [
     assert.ok(/Enter The Water Volume Above/.test(h.out("cr_wc")));
     // pick a tank: its volume goes in
     await h.pick("cx_tank", "u-reef");
-    assert.strictEqual(h.$("cx_vol").value, "20"); assert.strictEqual(h.$("cx_volu").value, "gal");
+    assert.strictEqual(h.$("cx_vol").value, "20"); assert.ok(!h.$("cx_volu") && /gal/.test(h.$("cx_vol").closest("label").textContent), "gallons (the only unit)");
     assert.strictEqual(h.out("cx_from"), "From Reef 20");
     assert.strictEqual(h.$("cx_wcpct").value, "25", "what was typed stays");
     assert.ok(/Remove 5 gal/.test(h.out("cr_wc")), h.out("cr_wc"));
@@ -98,7 +98,7 @@ const tanks = () => [
     // the conditioner for the new water: Dosing with New Water filled in
     await h.tap("#cx_todose");
     assert.strictEqual(h.R.querySelector("[data-cxtab].on").dataset.cxtab, "dose");
-    assert.strictEqual(h.$("cx_dnew").value, "5"); assert.strictEqual(h.$("cx_dnewu").value, "gal");
+    assert.strictEqual(h.$("cx_dnew").value, "5"); assert.ok(!h.$("cx_dnewu"), "gallons only");
     h.type("cx_damt", "5"); h.type("cx_dper", "50");
     assert.ok(/For 20 gal 2 mL.*New Water \(5 gal\) 0\.5 mL/.test(h.out("cr_dose")), h.out("cr_dose"));
     // two tabs later, still there
@@ -193,7 +193,7 @@ const tanks = () => [
     assert.strictEqual(h.out("cx_from"), "Bare <b>Tub</b> has no size yet. 📐 Tank Volume can work it out.");
     assert.strictEqual(h.$("cx_vol").value, "");
     await h.tap("[data-cxrate='0']");
-    assert.strictEqual(J(["cx_dprod", "cx_damt", "cx_dunit", "cx_dper", "cx_dperu"].map((id) => h.$(id).value)), J(["Prime", "10", "mL", "50", "gal"]));
+    assert.strictEqual(J(["cx_dprod", "cx_damt", "cx_dunit", "cx_dper"].map((id) => h.$(id).value)), J(["Prime", "10", "mL", "50"])); assert.ok(!h.$("cx_dperu"), "per gallons (the only unit)");
     await h.tap("#cx_savedose"); assert.strictEqual(h.last(), "⚠️ Enter The Water Volume");
     h.type("cx_vol", "5");
     await h.tap("#cx_savedose"); await tick(80);
@@ -235,14 +235,14 @@ const tanks = () => [
   {
     await h.tap("[data-cxtab='units']");
     assert.ok(!h.$("cx_tank"), "no tank picker on Units");
-    h.type("cu_temp_a", "77"); assert.strictEqual(h.$("cu_temp_b").value, "25");
-    h.type("cu_temp_b", "30"); assert.strictEqual(h.$("cu_temp_a").value, "86", "both ways");
+    assert.ok(!h.$("cu_temp_a") && !h.$("cu_vol_a") && !h.$("cu_len_a"), "no °C, liters or centimeters (US units only)");
     h.type("cu_hard_a", "4"); assert.strictEqual(h.$("cu_hard_b").value, "71");
+    h.type("cu_hard_b", "125"); assert.strictEqual(h.$("cu_hard_a").value, "7", "both ways");
     h.type("cu_sal_a", "1.025"); assert.strictEqual(h.$("cu_sal_b").value, "33.2");
     h.type("cu_sal_a", "2"); assert.strictEqual(h.out("ce_cu_sal"), "⚠️ Salinity In SG Looks Too Big (Over 1.1)"); assert.strictEqual(h.$("cu_sal_b").value, "");
     // the side typed last is kept across tabs
     await h.tap("[data-cxtab='wc']"); await h.tap("[data-cxtab='units']");
-    assert.strictEqual(J([h.$("cu_temp_a").value, h.$("cu_temp_b").value]), J(["86", "30"]));
+    assert.strictEqual(J([h.$("cu_hard_a").value, h.$("cu_hard_b").value]), J(["7", "125"]));
   }
   // ---- Title Case: every label, button, tab and aria-label word starts with a capital (units and examples aside) ----
   {

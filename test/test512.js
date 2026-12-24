@@ -10,6 +10,8 @@ const { boot, seed } = require("./app-boot.js");
   const h = await boot({ pro: true }); await seed(h);
   const { R, RA, card } = h;
   await h.tap(h.$("nav_today"));
+  // the same task on several tanks is one group row; opened, it holds each tank's row
+  for (const g of RA("[data-tgopen]")) await h.tap(`[data-tgopen="${g.dataset.tgopen}"]`);
   const rows = Array.from(card().widgetRows());
   const keys = RA("#today [data-taskkey]").map((e) => e.dataset.taskkey);
   assert.deepStrictEqual(keys.slice().sort(), rows.map((r) => r.key).sort(), "Today's rows are the widget's rows");
@@ -64,6 +66,32 @@ const { boot, seed } = require("./app-boot.js");
   const fr = f.card().widgetRows()[0];
   await f.tap(f.R(`.trow[data-todayopen="${fr.key}"]`));
   assert.ok(f.R("#ov .tpage"), "Free: a row opens its tank");
+  // the same task on several tanks: one group row ("Feed · N Tanks"), opened to each tank's row, its circle (tapped
+  // twice, Pro) logs all of them with one toast and one Undo
+  {
+    const g = await boot({ pro: true }); await seed(g);
+    await g.tap(g.$("nav_today"));
+    const grp = g.RA("[data-tgopen]")[0];
+    assert.ok(grp, "a group row");
+    const gkey = grp.dataset.tgopen, A = g.w.ARC.APP, model = A.todayGroups(g.card()._appToday().due).find((x) => x.gkey === gkey);
+    assert.ok(model && model.rows.length >= 2 && new RegExp(`· ${model.rows.length} Tanks( Overdue)?$`).test(model.title), model && model.title);
+    assert.strictEqual(g.sq(grp.querySelector(".t").textContent), model.title, "the group says how many tanks");
+    assert.strictEqual(grp.getAttribute("aria-expanded"), "false");
+    await g.tap(`[data-tgopen="${gkey}"]`);
+    assert.strictEqual(g.R(`[data-tgopen="${gkey}"]`).getAttribute("aria-expanded"), "true");
+    assert.strictEqual(g.RA(".tgkids [data-taskkey]").length, model.rows.length, "opened: each tank's row");
+    if (model.log) {
+      const before = g.recs("log").length;
+      await g.tap(`[data-todaygcheck="${gkey}"]`, 400);
+      assert.ok(/Tap Again To Log/.test(g.toast()), "the first tap asks");
+      assert.strictEqual(g.recs("log").length, before, "nothing logged yet");
+      await g.tap(`[data-todaygcheck="${gkey}"]`, 400);
+      assert.strictEqual(g.recs("log").length, before + model.rows.length, "one entry per tank");
+      assert.ok(/^✅ Logged: .+ · \d+ Tanks$/.test(g.toast().trim()), g.toast());
+      await g.tap(g.$("toastact"), 300);
+      assert.strictEqual(g.recs("log").length, before, "Undo takes all of them back");
+    }
+  }
   console.log("test512 ok");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

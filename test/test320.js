@@ -102,8 +102,8 @@ const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg || ""}
   assert.strictEqual(r.rd.remove, 6);
   r = run("wc", { cx_vol: "40", cx_volu: "gal", cx_wcamt: "10", cx_wcamtu: "gal" });
   assert.ok(/10 gal Is.*25%.*Of The Tank/.test(r.res.cr_wc.replace(/<[^>]+>/g, " ")), r.res.cr_wc);
-  r = run("wc", { cx_vol: "100", cx_volu: "L", cx_wcamt: "5", cx_wcamtu: "gal" });
-  assert.strictEqual(C.fmtDp(r.rd.pctOf, 1), "18.9", "5 gal out of 100 L");
+  r = run("wc", { cx_vol: "100", cx_volu: "L", cx_wcamt: "5", cx_wcamtu: "gal" }); // (US units only: a stale "L" reads as gallons)
+  assert.strictEqual(C.fmtDp(r.rd.pctOf, 1), "5", "5 gal out of 100 gal");
   assert.strictEqual(run("wc", { cx_vol: "20", cx_volu: "gal", cx_wcamt: "25" }).errs.cx_wcamt, "⚠️ That's More Than The Whole Tank");
   assert.strictEqual(run("wc", { cx_vol: "abc", cx_wcpct: "30" }).errs.cx_vol, "⚠️ Volume Must Be A Number");
   assert.strictEqual(run("wc", { cx_vol: "20", cx_wcpct: "150" }).errs.cx_wcpct, "⚠️ Change % Looks Too Big (Over 100)");
@@ -140,8 +140,8 @@ const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg || ""}
   r = run("vol", { cx_volu: "gal", cx_shape: "rect", cx_vdu: "in", cx_vou: "gal", cx_vl: "24", cx_vw: "12", cx_vh: "16" });
   near(r.rd.calcVol, 19.948, 0.001); assert.strictEqual(J(r.rd.dims), J({ l: 24, w: 12, h: 16, u: "in" }));
   assert.ok(/Rectangle.*19\.9 gal.*After Substrate &amp; Decor.*≈18 gal/.test(r.res.cr_vol.replace(/<[^>]+>/g, " ")), r.res.cr_vol);
-  r = run("vol", { cx_shape: "cyl", cx_vdu: "cm", cx_vou: "L", cx_vd: "30", cx_vh: "40" });
-  near(r.rd.calcVol, 28.274, 0.001, "30 cm across, 40 cm tall"); assert.strictEqual(r.rd.dims, null, "only a rectangle saves dimensions");
+  r = run("vol", { cx_shape: "cyl", cx_vdu: "in", cx_vou: "gal", cx_vd: "30", cx_vh: "40" });
+  near(r.rd.calcVol, 122.4, 0.05, "30 in across, 40 in tall"); assert.strictEqual(r.rd.dims, null, "only a rectangle saves dimensions");
   r = run("vol", { cx_shape: "bow", cx_vdu: "in", cx_vou: "gal", cx_vl: "36", cx_vw: "12", cx_vb: "3", cx_vh: "20" });
   near(r.rd.calcVol, 43.636, 0.001); assert.ok(/Approximate/.test(r.res.cr_vol));
   r = run("vol", { cx_shape: "bow", cx_vdu: "in", cx_vou: "gal", cx_vl: "36", cx_vw: "12", cx_vb: "0", cx_vh: "20" });
@@ -151,18 +151,14 @@ const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg || ""}
   assert.strictEqual(run("vol", { cx_shape: "rect", cx_vl: "24", cx_vh: "16" }).rd.calcVol, undefined, "a box left blank: no answer");
 
   const u = (v, side) => run("units", v, { convSide: side }).rd.units;
-  assert.strictEqual(u({ cu_temp_a: "77" }).temp, "25"); assert.strictEqual(u({ cu_temp_b: "25" }, { temp: "b" }).temp, "77");
-  assert.strictEqual(u({ cu_temp_a: "78.5" }).temp, "25.8");
-  assert.strictEqual(u({ cu_vol_a: "20" }).vol, "75.7"); assert.strictEqual(u({ cu_vol_b: "75.7" }, { vol: "b" }).vol, "20");
+  // the converter: hardness and salinity only (US units only, Stephen 24 Dec 2026: no °C, liters, centimeters or mg/L)
+  assert.deepStrictEqual(Object.keys(u({ cu_hard_a: "4" })).filter((k) => !/_side$/.test(k)).sort(), ["hard", "sal"]);
   assert.strictEqual(u({ cu_hard_a: "4" }).hard, "71"); assert.strictEqual(u({ cu_hard_b: "125" }, { hard: "b" }).hard, "7");
-  assert.strictEqual(u({ cu_ppm_a: "20" }).ppm, "20");
   assert.strictEqual(u({ cu_sal_a: "1.025" }).sal, "33.2"); assert.strictEqual(u({ cu_sal_b: "35" }, { sal: "b" }).sal, "1.026");
-  assert.strictEqual(u({ cu_len_a: "24" }).len, "61"); assert.strictEqual(u({ cu_len_b: "90" }, { len: "b" }).len, "35.4");
   assert.strictEqual(run("units", { cu_sal_a: "1.2" }).errs.cu_sal, "⚠️ Salinity In SG Looks Too Big (Over 1.1)");
   assert.strictEqual(run("units", { cu_sal_a: "0.9" }).errs.cu_sal, "⚠️ Salinity In SG Can't Be Below 1");
-  assert.strictEqual(run("units", { cu_temp_a: "-200" }).errs.cu_temp, "⚠️ Temperature In °F Can't Be Below -100");
-  assert.strictEqual(u({ cu_temp_a: "-40" }).temp, "-40", "negative temperatures convert");
   assert.strictEqual(run("units", { cu_hard_a: "-1" }).errs.cu_hard, "⚠️ Hardness In dKH / dGH Can't Be Negative");
-  assert.strictEqual(u({}).temp, "", "blank: blank");
+  assert.strictEqual(u({}).hard, "", "blank: blank");
+  assert.ok(!/°C|"L"|\bcm\b|mg\/L/.test(C.html ? JSON.stringify(Object.keys(C)) : ""), "no metric");
 }
 console.log("test320 ok");

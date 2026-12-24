@@ -222,11 +222,9 @@ function fakeHA(lists) {
     $("ha_check").click(); await tick(300);
     assert.strictEqual(recounts, 2, "nothing owed, nothing changed: no recount");
 
-    // P8: a double tap on the temperature toggle flips once
-    $("tempunit").click(); $("tempunit").click();
-    assert.strictEqual(t("tempunit"), "Temperature: °C");
-    await tick(600); $("tempunit").click();
-    assert.strictEqual(t("tempunit"), "Temperature: °F");
+    // P8: the old temperature toggle (hidden) does nothing: °F only (US units only, Stephen 24 Dec 2026)
+    $("tempunit").click(); $("tempunit").click(); await tick(600);
+    assert.strictEqual(t("tempunit"), "Temperature: °F"); assert.strictEqual(w.localStorage.getItem("fishroom/pref.tempUnit"), null);
 
     // P2: a double tap on Sign Out is not the confirmation
     $("ha_signout").click(); $("ha_signout").click(); await tick(100);

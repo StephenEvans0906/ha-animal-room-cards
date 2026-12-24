@@ -5719,15 +5719,11 @@ const bowL = (l, w, bow, h, du) => (+l * +w + (2 / 3) * +l * +bow) * +h * cube(d
 // [key, icon, short name on the tab, full name]
 const TABS = [["wc", "💧", "Water", "Water Change"], ["dose", "🧪", "Dosing", "Dosing"], ["med", "💊", "Meds", "Medication"], ["vol", "📐", "Volume", "Tank Volume"], ["units", "🔁", "Units", "Units"]];
 const SHAPES = [["rect", "Rectangle"], ["cyl", "Cylinder"], ["bow", "Bowfront"]];
-const VOLU = ["gal", "L"], DIMU = ["in", "cm"];
-// the converter's rows: [key, left unit, right unit, left → right, right → left, left check, right check, places left, places right]
+const VOLU = ["gal"], DIMU = ["in"]; // (US units only)
+// the converter's rows (no metric: temperature, volume, length and mg/L went, US units only): [key, left unit, right unit, left → right, right → left, left check, right check, places left, places right]
 const UNITS = [
-  ["temp", "°F", "°C", conv.f2c, conv.c2f, { neg: true, zero: true, min: -100, max: 300 }, { neg: true, zero: true, min: -73, max: 149 }, 1, 1, "Temperature"],
-  ["vol", "gal", "L", conv.gal2l, conv.l2gal, { zero: true, max: LIM.vol }, { zero: true, max: LIM.vol * 4 }, "q", "q", "Volume"],
   ["hard", "dKH / dGH", "ppm", conv.dh2ppm, conv.ppm2dh, { zero: true, max: 1000 }, { zero: true, max: 20000 }, 1, 0, "Hardness"],
-  ["ppm", "ppm", "mg/L", conv.ppm2mgl, conv.mgl2ppm, { zero: true, max: LIM.conc }, { zero: true, max: LIM.conc }, "q", "q", "Concentration"],
   ["sal", "SG", "ppt", conv.sg2ppt, conv.ppt2sg, { min: 1, max: 1.1 }, { zero: true, max: 130 }, 3, 1, "Salinity"],
-  ["len", "in", "cm", conv.in2cm, conv.cm2in, { zero: true, max: 10000 }, { zero: true, max: 25400 }, 1, 1, "Length"],
 ];
 const fmtPlaces = (v, p) => (p === "q" ? fmtQ(v) : fmtDp(v, p));
 
@@ -5779,7 +5775,7 @@ const STYLE = `
 const val = (ctx, id, dflt = "") => (ctx.v && ctx.v[id] != null ? ctx.v[id] : dflt);
 const tankOf = (ctx) => (ctx.tanks || []).find((t) => t.uid === ctx.tank) || null;
 const field = (ctx, id, label, o = {}) => {
-  const unit = o.units ? `<select id="${id}u" aria-label="${esc(label)} Unit">${o.units.map((u) => `<option value="${esc(u)}" ${u === val(ctx, `${id}u`, o.unitDef || o.units[0]) ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>` : "";
+  const unit = o.units && o.units.length === 1 ? `<span class="unitfix">${esc(o.units[0])}</span>` : o.units ? `<select id="${id}u" aria-label="${esc(label)} Unit">${o.units.map((u) => `<option value="${esc(u)}" ${u === val(ctx, `${id}u`, o.unitDef || o.units[0]) ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>` : "";
   const box = `<input id="${id}" inputmode="${o.text ? "text" : "decimal"}" ${o.list ? `list="${o.list}"` : ""} maxlength="${o.text ? 120 : 14}" autocomplete="off" ${o.ph ? `placeholder="${esc(o.ph)}"` : ""} value="${esc(val(ctx, id))}" ${o.aria ? `aria-label="${esc(o.aria)}"` : ""}>`;
   return `<label class="${o.wide ? "cxw" : ""}">${esc(label)}${unit ? `<span class="inu">${box}${unit}</span>` : box}<div class="cxerr" id="ce_${id}" role="alert"></div></label>`;
 };
@@ -6824,7 +6820,7 @@ const stockLine = (t) => {
   if (!ls.length) return "No Livestock Listed";
   return topOf(ls);
 };
-const DOSE_UNITS = ["mL", "drops", "pumps", "capfuls", "tsp", "g", "tablets"];
+const DOSE_UNITS = ["mL", "drops", "pumps", "capfuls", "tsp", "tablets"]; // (US units; mL is the one metric unit kept, for doses)
 // common fertilisers, offered in the dose Product list after the tank's own doses
 const FERTS = ["Easy Green", "Thrive", "Flourish", "Flourish Excel", "Root Tabs", "Iron", "Potassium"];
 // values whose last three readings going up (with no water change between) show "📈 <Name> Rising"
@@ -6885,7 +6881,7 @@ const wpUnit = (p) => (p.unit != null ? p.unit : p.k === "temp" && TU === "C" ? 
 const wpNameByKey = (k) => (WP[k] ? WP[k].n : k.replace(/^c_/, "").replace(/_/g, " "));
 const fmtNum = (v) => (v == null || v === "" || typeof v === "object" || !isFinite(+v) ? "" : String(+(+v).toFixed(3)));
 // ---- tank size: an optional volume (gal or L, kept as typed) and optional dimensions L x W x H (in or cm) ----
-const VOL_UNITS = ["gal", "L"], DIM_UNITS = ["in", "cm"];
+const VOL_UNITS = ["gal"], DIM_UNITS = ["in"]; // (US units only: a tank saved in L / cm is read as gal / in, cleanTank)
 const sizeNum = (v) => (v === "" || v == null || typeof v === "object" || typeof v === "boolean" || !isFinite(+v) || +v <= 0 ? null : +v);
 // the volume three dimensions make, in volUnit (null unless all three are there)
 const calcVol = (l, w, h, dimUnit, volUnit) => {
@@ -6906,9 +6902,9 @@ const sizeText = (t) => {
 const parseOldSize = (text) => {
   const s = String(text || "").trim();
   let m = s.match(/^(\d+(?:\.\d+)?)\s*(g|gal|gals|gallons?|l|ltr|liters?|litres?)\.?$/i);
-  if (m) return { volume: +m[1], volumeUnit: /^l/i.test(m[2]) ? "L" : "gal" };
+  if (m) return /^l/i.test(m[2]) ? { volume: +(+m[1] / 3.785411784).toFixed(1), volumeUnit: "gal" } : { volume: +m[1], volumeUnit: "gal" };
   m = s.match(/^(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*(in|inch|inches|"|cm)?\.?$/i);
-  if (m) return { dimL: +m[1], dimW: +m[2], dimH: +m[3], dimUnit: m[4] && /cm/i.test(m[4]) ? "cm" : "in" };
+  if (m) { const k = m[4] && /cm/i.test(m[4]) ? 1 / 2.54 : 1, r = (x) => +(+x * k).toFixed(1); return { dimL: r(m[1]), dimW: r(m[2]), dimH: r(m[3]), dimUnit: "in" }; }
   return null;
 };
 // "1 jar", "2 jars": a plural unit loses its s for exactly one
@@ -6923,6 +6919,9 @@ const cleanTank = (raw, summary) => {
   ["size", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes", "food", "waterPreset", "plantLight"].forEach((k) => { if (t[k] != null && typeof t[k] !== "string") t[k] = txt(t[k]); });
   if (t.founders != null && typeof t.founders === "object") t.founders = "";
   ["volume", "dimL", "dimW", "dimH"].forEach((k) => { if (t[k] != null && t[k] !== "") t[k] = sizeNum(t[k]) ?? ""; });
+  // US units only (Stephen, 24 Dec 2026): a size saved in liters / centimeters reads as gallons / inches, to 0.1
+  if (t.volumeUnit === "L") { if (t.volume !== "" && t.volume != null) t.volume = +(+t.volume / 3.785411784).toFixed(1); t.volumeUnit = "gal"; }
+  if (t.dimUnit === "cm") { ["dimL", "dimW", "dimH"].forEach((k) => { if (t[k] !== "" && t[k] != null) t[k] = +(+t[k] / 2.54).toFixed(1); }); t.dimUnit = "in"; }
   if (!VOL_UNITS.includes(t.volumeUnit)) t.volumeUnit = "gal";
   if (!DIM_UNITS.includes(t.dimUnit)) t.dimUnit = "in";
   const days = (v) => { const n = numOrNull(v); return n != null && n > 0 ? Math.min(MAX_DAYS, Math.max(1, Math.round(n))) : null; };
@@ -7915,97 +7914,12 @@ class FishRoomCard extends RoomCardBase {
     return true;
   }
   // Tanks: Sort Tanks (⋮), its sheet, and Custom Order (arrows, or drag by the handle); the choice is kept on this phone
-  _appSortBind() {
-    const r = this.shadowRoot, s = this._state, APP = window.ARC.APP;
-    r.getElementById("sortopen")?.addEventListener("click", () => { s.appMenu = null; s.sortSheet = true; this._render(); this._appFocus = "#sortsheett"; this._appDoFocus(); });
-    if (!s.sortSheet) return;
-    const close = () => { s.sortSheet = false; this._render(); this._appFocus = "#appmenu"; this._appDoFocus(); };
-    r.getElementById("sortclose")?.addEventListener("click", close);
-    const ov = r.getElementById("sortov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
-    const live = () => this._model().tanks.filter((x) => !x.archived && !x.planned && !x.broken && !isKitT(x));
-    const save = (next, msg) => {
-      if (!APP.sortSave(next)) { this._toast("⚠️ Couldn't Save That Choice On This Device"); return false; }
-      if (msg) this._toast(msg);
-      this._render(); return true;
-    };
-    const pick = (k) => {
-      const pref = APP.sortPref(); if (pref.mode === k) return;
-      const order = k === "custom" && !pref.order.length ? APP.sortTanks(live(), { mode: "photos", order: [] }).map((t) => String(t.uid)) : pref.order; // (Custom starts from the order you see)
-      if (save({ mode: k, order }, `✅ ${APP.SORT_TOAST[k]}`)) { this._appFocus = `[data-sort="${k}"]`; this._appDoFocus(); }
-    };
-    const radios = [...r.querySelectorAll("[data-sort]")];
-    radios.forEach((el) => {
-      el.addEventListener("click", () => pick(el.dataset.sort));
-      el.addEventListener("keydown", (e) => {
-        if (!/^Arrow(Down|Up|Right|Left)$/.test(e.key)) return;
-        e.preventDefault(); const i = radios.indexOf(el); pick(radios[(i + (/Down|Right/.test(e.key) ? 1 : radios.length - 1)) % radios.length].dataset.sort);
-      });
-    });
-    const orderNow = () => [...r.querySelectorAll("[data-cuid]")].map((x) => x.dataset.cuid);
-    r.querySelectorAll("[data-cmove]").forEach((b) => b.addEventListener("click", () => {
-      const li = b.closest("[data-cuid]"), o = orderNow(), i = o.indexOf(li.dataset.cuid), j = i + +b.dataset.cmove;
-      if (j < 0 || j >= o.length) return;
-      [o[i], o[j]] = [o[j], o[i]];
-      const name = (li.querySelector(".con") || {}).textContent || "Tank";
-      if (save({ mode: "custom", order: o }, `✅ Moved ${name} ${+b.dataset.cmove < 0 ? "Up" : "Down"}`)) { this._appFocus = `[data-cuid="${String(li.dataset.cuid).replace(/["\\]/g, "\\$&")}"] [data-cmove="${b.dataset.cmove}"]:not([disabled]), [data-cuid="${String(li.dataset.cuid).replace(/["\\]/g, "\\$&")}"] .cmove:not([disabled])`; this._appDoFocus(); }
-    }));
-    // drag by the handle (touch or mouse): the row follows the finger; let go to keep the new place
-    const list = r.querySelector(".corder");
-    r.querySelectorAll(".co .grip").forEach((g) => g.addEventListener("pointerdown", (e) => {
-      const li = g.closest(".co"); if (!li || !list) return;
-      e.preventDefault(); const pid = e.pointerId; // (followed on the window: moving the row in the page would drop a pointer capture)
-      li.classList.add("dragging");
-      let base = e.clientY; const before = orderNow().join("|");
-      const move = (ev) => {
-        if (ev.pointerId !== pid) return;
-        li.style.transform = "";
-        const top0 = li.getBoundingClientRect().top;
-        const at = [...list.children].filter((x) => x !== li).find((x) => { const b = x.getBoundingClientRect(); return ev.clientY < b.top + b.height / 2; });
-        if (at) { if (at !== li.nextSibling) list.insertBefore(li, at); } else if (list.lastChild !== li) list.appendChild(li);
-        base += li.getBoundingClientRect().top - top0; // (moved in the list: the finger's offset is from its new place)
-        li.style.transform = `translateY(${ev.clientY - base}px)`;
-      };
-      const up = (ev) => {
-        if (ev && ev.pointerId !== pid) return;
-        window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
-        li.classList.remove("dragging"); li.style.transform = "";
-        const o = orderNow();
-        if (o.join("|") !== before) save({ mode: "custom", order: o }, `✅ Moved ${(li.querySelector(".con") || {}).textContent || "Tank"}`);
-      };
-      window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
-    }));
-  }
+  _appSortBind() { window.ARC.APP.sortBind(this); }
   // chip rows and tabs that scroll sideways: where each was scrolled to, put back after a redraw
-  _appScrollKeep() {
-    const out = [], seen = Object.create(null);
-    this.shadowRoot.querySelectorAll("*").forEach((e) => {
-      if (!(e.scrollLeft > 0)) return;
-      const base = e.id ? `#${e.id}` : `${e.tagName}.${typeof e.className === "string" ? e.className : ""}|${e.getAttribute("role") || ""}|${e.getAttribute("aria-label") || ""}`;
-      const n = seen[base] = (seen[base] || 0) + 1;
-      out.push([base, n, e.scrollLeft]);
-    });
-    return out;
-  }
-  _appScrollPut(list) {
-    if (!list || !list.length) return;
-    const count = Object.create(null);
-    this.shadowRoot.querySelectorAll("*").forEach((e) => {
-      const base = e.id ? `#${e.id}` : `${e.tagName}.${typeof e.className === "string" ? e.className : ""}|${e.getAttribute("role") || ""}|${e.getAttribute("aria-label") || ""}`;
-      if (!list.some((x) => x[0] === base)) return;
-      const n = count[base] = (count[base] || 0) + 1, hit = list.find((x) => x[0] === base && x[1] === n);
-      if (hit) e.scrollLeft = hit[2];
-    });
-  }
+  _appScrollKeep() { return window.ARC.APP.scrollKeep(this); }
+  _appScrollPut(list) { window.ARC.APP.scrollPut(this, list); }
   // the Log sheet's picked tank is always in sight in its chip row (centered when it was out of view)
-  _appChipInView() {
-    const r = this.shadowRoot, row = r.querySelector("#sheetov .tanks"), chip = row && row.querySelector('[data-logtank][aria-checked="true"]');
-    if (!chip) return;
-    const a = chip.offsetLeft - row.offsetLeft, w = chip.offsetWidth, v = row.clientWidth, x = row.scrollLeft;
-    if (!(v > 0) || (a >= x && a + w <= x + v)) return;
-    const left = Math.max(0, a - (v - w) / 2);
-    if (typeof row.scrollTo === "function") { try { row.scrollTo({ left, behavior: "smooth" }); return; } catch (e) { /* older WebView */ } }
-    row.scrollLeft = left;
-  }
+  _appChipInView() { window.ARC.APP.chipInView(this); }
   // the main button shrinks to its icon while the page scrolls down, and says its word again scrolling up or at rest
   _appFabScroll() {
     const r = this.shadowRoot, ov = r.getElementById("ov");
@@ -8021,6 +7935,7 @@ class FishRoomCard extends RoomCardBase {
     if (ov) { const box = ov; box.addEventListener("scroll", watch(box, () => box.scrollTop), { passive: true }); }
     if (!this._fabWin) { this._fabWin = watch(window, () => window.scrollY || 0); window.addEventListener("scroll", () => { if (this.isConnected && !this.shadowRoot.getElementById("ov")) this._fabWin(); }, { passive: true }); }
   }
+  _appFLog() { return F_LOG; } _appIsKit(t) { return isKitT(t); } _appTitle(x) { return titleName(x); }
   _appTell() {
     const s = this._state, R = this.shadowRoot, ov = R && R.getElementById("ov");
     const cover = !!((ov && !ov.classList.contains("apptab")) || s.logSheet || s.sortSheet);
@@ -8037,7 +7952,8 @@ class FishRoomCard extends RoomCardBase {
     const s = this._state;
     if (step === 1) {
       if (s.appMenu) { const m = s.appMenu; s.appMenu = null; this._render(); this._appFocus = m === "tank" ? "#tpmenu" : m === "money" ? "#moneyadd" : "#appmenu"; this._appDoFocus(); return true; }
-      if (s.logSheet) { s.logSheet = false; this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab"; this._appDoFocus(); return true; }
+      if (s.logSheet && s.logMk) { s.logMk = null; this._render(); this._appFocus = "#logsheett"; this._appDoFocus(); return true; } // (Back from the several-tanks form: back to the tanks)
+      if (s.logSheet) { Object.assign(s, { logSheet: false, logMulti: false, logMk: null, logQ: "" }); this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab"; this._appDoFocus(); return true; }
       if (s.sortSheet) { s.sortSheet = false; this._render(); this._appFocus = "#appmenu"; this._appDoFocus(); return true; }
       return false;
     }
@@ -8058,7 +7974,13 @@ class FishRoomCard extends RoomCardBase {
   }
   // the Log sheet's "what you did": the tank's own form for it (Purchase and Sale: their forms with the tank picked)
   _appLogKind(k) {
-    const s = this._state, t = this._model().tanks.find((x) => x.uid === s.logTank && !x.archived && !x.broken);
+    const s = this._state;
+    if (s.logMulti) {
+      if (!window.ARC.APP.MULTI_KINDS.includes(k) || !(s.logSel || []).length) return;
+      if (k === "feed" || k === "trim") { this._appLogMulti(k, {}); return; }
+      s.logMk = k; s.logMv = s.logMv || {}; this._render(); this._appFocus = "#lm_pct, #lm_what, #lm_note"; this._appDoFocus(); return;
+    }
+    const t = this._model().tanks.find((x) => x.uid === s.logTank && !x.archived && !x.broken);
     if (!t) { this._toast("⚠️ Pick A Tank First"); return; }
     if ((s.open || (s.modal && s.modal !== "money") || s.editLog) && !this._backdropClose("x")) return; // a typed form asks first (tap again to discard)
     s.logSheet = false;
@@ -8090,6 +8012,10 @@ class FishRoomCard extends RoomCardBase {
     this._toast(`Tap Again To Log: ${row.title} · ${row.sub}`);
     clearTimeout(this._armT); this._armT = setTimeout(() => { if (this._state.todayArm && this._state.todayArm.key === key) { this._state.todayArm = null; this._render(); } }, 5000);
   }
+  // Log for several tanks: one entry per tank, one toast whose Undo takes all of them back
+  _appLogMulti(k, v) { return window.ARC.APP.logMulti(this, k, v); }
+  // Today: a group's circle, tapped twice, logs the task for every tank in it (Siphon Pro, as one row)
+  _appCheckGroup(gkey) { return window.ARC.APP.checkGroup(this, gkey); }
   _appOpenRow(key, upcoming) {
     const s = this._state, d = this._appToday();
     const row = d.due.find((r) => r.key === key) || d.upcoming.flatMap((g) => g.rows).find((r) => r.key === key);
@@ -8156,7 +8082,7 @@ class FishRoomCard extends RoomCardBase {
     const openSheet = () => { s.logSheet = true; if (s.open) s.logTank = s.open; this._render(); this._appFocus = "#logsheett"; this._appDoFocus(); };
     r.getElementById("tpfab")?.addEventListener("click", openSheet);
     r.getElementById("appfab")?.addEventListener("click", openSheet);
-    const closeSheet = () => { s.logSheet = false; this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab"; this._appDoFocus(); };
+    const closeSheet = () => { Object.assign(s, { logSheet: false, logMulti: false, logMk: null, logQ: "" }); this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab"; this._appDoFocus(); };
     r.getElementById("sheetclose")?.addEventListener("click", closeSheet);
     const sov = r.getElementById("sheetov"); if (sov) sov.addEventListener("click", (e) => { if (e.target === sov) closeSheet(); });
     r.querySelectorAll("[data-logtank]").forEach((el) => el.addEventListener("click", () => { s.logTank = el.dataset.logtank; this._render(); this._appFocus = `[data-logtank="${String(s.logTank).replace(/["\\]/g, "\\$&")}"]`; this._appDoFocus(); }));
@@ -8167,6 +8093,7 @@ class FishRoomCard extends RoomCardBase {
       s.logTank = n.dataset.logtank; this._render(); this._appFocus = `[data-logtank="${String(s.logTank).replace(/["\\]/g, "\\$&")}"]`; this._appDoFocus();
     }));
     r.querySelectorAll("[data-logkind]").forEach((el) => el.addEventListener("click", () => this._appLogKind(el.dataset.logkind)));
+    window.ARC.APP.multiBind(this, r, s); // (several tanks at once; Today's groups)
     r.querySelectorAll("[data-todaycheck]").forEach((el) => el.addEventListener("click", () => this._appCheck(el.dataset.todaycheck)));
     r.querySelectorAll("[data-todayopen]").forEach((el) => el.addEventListener("click", () => this._appOpenRow(el.dataset.todayopen, !!el.dataset.upcoming)));
     r.querySelectorAll("[data-todaydone]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { modal: null, open: el.dataset.todaydone, ttab: "log", ttabKeep: true }); this._render(); }));
@@ -8942,6 +8869,7 @@ class FishRoomCard extends RoomCardBase {
   _editShown(k, d) { return k === "into" ? "" : k === "cat" && (d.cat == null || d.cat === "") ? "Other" : super._editShown(k, d); }
   // °C only in the phone app (config units_pref) with the per-phone pref set; the dashboard is always °F
   _tempUnit() {
+    return "F"; // US units only (Stephen, 24 Dec 2026): temperatures are °F everywhere (stored °F, as before)
     if (!(this._config && this._config.units_pref)) return "F";
     try { return window.localStorage.getItem("fishroom/pref.tempUnit") === "C" ? "C" : "F"; } catch (e) { return "F"; }
   }
@@ -9210,7 +9138,7 @@ class FishRoomCard extends RoomCardBase {
     const old = !has && t.size ? parseOldSize(t.size) : null;
     const z = { volumeUnit: "gal", dimUnit: "in", ...t, ...(old || {}) };
     const num = (k) => (sizeNum(z[k]) != null ? esc(fmtNum(z[k])) : "");
-    const sel = (id, list, cur) => `<select id="ed_${id}" aria-label="${id === "volumeUnit" ? "Volume Unit" : "Dimension Unit"}">${list.map((u) => `<option value="${u}" ${u === cur ? "selected" : ""}>${u}</option>`).join("")}</select>`;
+    const sel = (id, list, cur) => list.length === 1 ? `<span class="unitfix" id="ed_${id}u">${list[0]}</span>` : `<select id="ed_${id}" aria-label="${id === "volumeUnit" ? "Volume Unit" : "Dimension Unit"}">${list.map((u) => `<option value="${u}" ${u === cur ? "selected" : ""}>${u}</option>`).join("")}</select>`;
     const dim = (k, ph, name) => `<input id="ed_${k}" inputmode="decimal" placeholder="${ph}" aria-label="${name}" value="${num(k)}">`;
     return `<div class="esec"><div class="elabel">Size (Optional)</div><label>Volume<span class="inu"><input id="ed_volume" inputmode="decimal" value="${num("volume")}">${sel("volumeUnit", VOL_UNITS, z.volumeUnit)}</span></label>
       <label>Dimensions (L × W × H)</label><div class="dims">${dim("dimL", "L", "Length")}${dim("dimW", "W", "Width")}${dim("dimH", "H", "Height")}${sel("dimUnit", DIM_UNITS, z.dimUnit)}</div>

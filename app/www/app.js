@@ -173,10 +173,13 @@
   }
   // Units: Temperature °F / °C is a per-phone choice (the data stays °F); the card reads the pref on every render
   const TEMP_UNIT = "fishroom/pref.tempUnit";
-  const tempUnit = () => { try { return window.localStorage.getItem(TEMP_UNIT) === "C" ? "C" : "F"; } catch (e) { return "F"; } };
+  // US units only (Stephen, 24 Dec 2026): °F everywhere; an old °C choice is dropped once
+  try { window.localStorage.removeItem(TEMP_UNIT); } catch (e) { /* nothing saved */ }
+  const tempUnit = () => "F";
   const showTempUnit = () => { $("tempunit").textContent = `Temperature: °${tempUnit()}`; };
   showTempUnit();
   $("tempunit").addEventListener("click", () => {
+    return; // (US units only: no °C; the button is hidden and does nothing)
     if (tooSoon("tempunit")) return;
     const next = tempUnit() === "C" ? "F" : "C";
     try { window.localStorage.setItem(TEMP_UNIT, next); } catch (e) { toast({ message: "⚠️ Couldn't Save That Choice On This Phone" }); return; }
@@ -295,6 +298,7 @@
     navFit();
     shellIconsWatch();
     $("moneytilecard")?.classList.add("hidden"); // (the app's Tanks has no money tile: this choice did nothing here)
+    $("unitcard")?.classList.add("hidden"); // (US units only: no °F / °C choice)
     window.addEventListener("resize", navFit);
     window.addEventListener("orientationchange", navFit); // (and a phone unfolding: no size is kept from before)
     if (window.visualViewport) window.visualViewport.addEventListener("resize", navFit);
@@ -368,7 +372,7 @@
     $("morehome").innerHTML = `<button class="morepro" data-more="pro"><span class="c">${A.ic("star", 28)}</span><span class="tx"><span class="t">Siphon Pro</span><span class="s">${esc(P.active ? "Unlocked: Thank You!" : "Unlimited Tanks, Reminders, Cloud Backup")}</span></span><span class="ch">${A.ic("chev", 22)}</span></button>
       ${row("backup", "cloud", "Backup & Restore", backupSub)}
       ${$("remcard").classList.contains("hidden") ? "" : row("reminders", "bell", "Phone Reminders", rem)}
-      ${row("units", "ruler", "Units & Display", `Temperature °${tempUnit()}`)}
+
       ${row("import", "upload", "Import From A Spreadsheet", "")}
       ${row("journal", "journal", "Tank Journal", "", P.active ? "" : '<span class="pro">PRO</span>')}
       ${row("calc", "calc", "Calculators", "Water Change, Dosing, Volume")}
