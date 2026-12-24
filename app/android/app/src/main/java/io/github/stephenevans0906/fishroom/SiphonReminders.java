@@ -11,7 +11,6 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Build;
 import android.service.notification.StatusBarNotification;
-import java.util.Calendar;
 import java.util.HashSet;
 import java.util.Set;
 import org.json.JSONArray;
@@ -113,6 +112,12 @@ public class SiphonReminders {
 
     // ---- the alarm ----
 
+    /** When a day's reminder posts: the instant the app sent, or, once the phone is in another time zone than the plan
+     *  was made in, the date at the plan's time in the zone it has now (ReminderClock.dayAt). */
+    static long at(JSONObject p, JSONObject d) {
+        return d == null ? 0 : ReminderClock.dayAt(d.optString("date"), p.optString("time", ""), d.optLong("at", 0), p.optString("zone", ""), java.util.TimeZone.getDefault());
+    }
+
     /** Sets the one alarm for the next thing to post (a day's reminder or a snooze); returns its time, or 0 for none. */
     static long arm(Context ctx) {
         long now = System.currentTimeMillis();
@@ -122,7 +127,7 @@ public class SiphonReminders {
         JSONObject day = nextDay(p, today, sp.getString("posted", ""), sp.getString("armed", ""), now);
         long next = nextAt(p, snoozes(ctx), today, sp.getString("posted", ""), sp.getString("armed", ""), now);
         // the day this alarm promises: its reminder still comes if the alarm is late or the phone was off at the time
-        if (day != null && day.optLong("at", 0) == next) sp.edit().putString("armed", day.optString("date")).commit();
+        if (day != null && at(p, day) == next) sp.edit().putString("armed", day.optString("date")).commit();
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         PendingIntent pi = PendingIntent.getBroadcast(ctx, RC_ALARM, new Intent(ctx, ReminderReceiver.class).setAction(ACTION_ALARM), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         if (am == null) return 0;
@@ -148,10 +153,10 @@ public class SiphonReminders {
             JSONObject d = days.optJSONObject(i);
             if (d == null || !d.optBoolean("remind", false)) continue;
             String date = d.optString("date");
-            long at = d.optLong("at", 0);
+            long at = at(p, d);
             if (at <= 0 || date.compareTo(today) < 0 || date.equals(posted)) continue;
             if (at <= now && !(date.equals(today) && date.equals(armed))) continue;
-            if (best == null || at < best.optLong("at", 0)) best = d;
+            if (best == null || at < at(p, best)) best = d;
         }
         return best;
     }
@@ -160,7 +165,7 @@ public class SiphonReminders {
     static long nextAt(JSONObject p, JSONArray snoozes, String today, String posted, String armed, long now) {
         if (!p.optBoolean("pro", false)) return 0;
         JSONObject d = nextDay(p, today, posted, armed, now);
-        long next = d == null ? 0 : d.optLong("at", 0);
+        long next = d == null ? 0 : at(p, d);
         if (snoozes != null) for (int i = 0; i < snoozes.length(); i++) { JSONObject o = snoozes.optJSONObject(i); long at = o == null ? 0 : o.optLong("at", 0); if (at > 0 && (next == 0 || at < next)) next = at; }
         return next;
     }
@@ -178,7 +183,8 @@ public class SiphonReminders {
         if (p.optBoolean("pro", false)) {
             JSONObject d = dayOf(p, today);
             // today's reminder: due now, not posted yet, and promised by an alarm (never one at once for a time already past)
-            if (d != null && d.optBoolean("remind", false) && d.optLong("at", 0) <= now + 60000 && !today.equals(sp.getString("posted", "")) && (d.optLong("at", 0) > now - 60000 || today.equals(sp.getString("armed", "")))) {
+            long dAt = at(p, d);
+            if (d != null && d.optBoolean("remind", false) && dAt > 0 && dAt <= now + 60000 && !today.equals(sp.getString("posted", "")) && (dAt > now - 60000 || today.equals(sp.getString("armed", "")))) {
                 sp.edit().putString("posted", today).commit();
                 postDay(ctx, p, d);
             }
@@ -377,17 +383,10 @@ public class SiphonReminders {
         } catch (Exception e) { /* left as it is */ }
     }
 
-    /** A snooze: "later" is 2 hours from now, "tomorrow" is tomorrow at the reminder time (09:00 when unset). */
+    /** A snooze: "later" is 2 hours from now (the next reminder time instead when that would ring in the night, 10 PM to
+     *  7 AM), "tomorrow" is tomorrow at the reminder time (09:00 when unset). ReminderClock, in the phone's zone. */
     static long snoozeAt(JSONObject plan, String when, long now) {
-        if (!"tomorrow".equals(when)) return now + LATER_MS;
-        String t = plan.optString("time", "09:00");
-        int hh = 9, mm = 0;
-        try { hh = Integer.parseInt(t.substring(0, 2)); mm = Integer.parseInt(t.substring(3, 5)); } catch (Exception e) { /* 09:00 */ }
-        Calendar c = Calendar.getInstance();
-        c.setTimeInMillis(now);
-        c.add(Calendar.DAY_OF_YEAR, 1);
-        c.set(Calendar.HOUR_OF_DAY, hh); c.set(Calendar.MINUTE, mm); c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0);
-        return c.getTimeInMillis();
+        return ReminderClock.snoozeAt(plan.optString("time", "09:00"), when, now, java.util.TimeZone.getDefault());
     }
 
     /**

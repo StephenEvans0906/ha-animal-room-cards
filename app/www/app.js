@@ -983,7 +983,10 @@
         break;
       }
     }
-    return { v: 1, pro: true, single: o.single, time: p.time, made: now, days: days.filter((d) => d.lines.length || d.tasks.length).sort((a, b) => (a.date < b.date ? -1 : 1)) };
+    // zone: the time zone these "at"s were worked out in; on a phone that has since moved to another one (a trip), the
+    // native side reads each date at this time in its new zone until the app sends a new plan (ReminderClock.dayAt)
+    let zone = ""; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { zone = ""; }
+    return { v: 1, pro: true, single: o.single, time: p.time, zone, made: now, days: days.filter((d) => d.lines.length || d.tasks.length).sort((a, b) => (a.date < b.date ? -1 : 1)) };
   }
   function remOptsShow() {
     if (!RN) return;
@@ -1202,9 +1205,16 @@
   window.SiphonWidgetTake = widgetTake; // (tests)
   // iPhone: a tap on a widget or a notification can arrive just after the app is back in front (once the take running now is done)
   if (IOS && P.SiphonWidget && P.SiphonWidget.addListener) P.SiphonWidget.addListener("widgetOpen", () => { Promise.resolve(widgetTaking).then(widgetTake, widgetTake); });
-  function widgetLater() { if (!native) return; clearTimeout(widgetTimer); widgetTimer = setTimeout(() => { widgetWrite(); }, 1500); }
+  function widgetLater() { if (!native) return; clearTimeout(widgetTimer); widgetTimer = setTimeout(() => { widgetTimer = null; widgetWrite(); }, 1500); }
   window.SiphonWidgetWrite = widgetWrite; // (tests)
-  function remLater() { try { widgetLater(); } catch (e) {} if (!LN) return; clearTimeout(remTimer); remTimer = setTimeout(() => remApply(false), 2000); }
+  function remLater() { try { widgetLater(); } catch (e) {} if (!LN) return; clearTimeout(remTimer); remTimer = setTimeout(() => { remTimer = null; remApply(false); }, 2000); }
+  // Siphon going to the background (or swiped away) with a change not handed over yet: hand it over now, so a water
+  // change logged just before closing doesn't still ring tonight (and the widget shows it ticked)
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) return;
+    if (widgetTimer) { clearTimeout(widgetTimer); widgetTimer = null; Promise.resolve().then(widgetWrite).catch(() => {}); }
+    if (remTimer) { clearTimeout(remTimer); remTimer = null; remApply(false); }
+  });
   if (LN) {
     remShow();
     $("remtoggle").addEventListener("click", async () => {

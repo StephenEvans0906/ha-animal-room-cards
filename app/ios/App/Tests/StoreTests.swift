@@ -135,6 +135,23 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(Calendar.current.component(.minute, from: t), 30)
     }
 
+    func testTimeZoneTripAndNightSnooze() {
+        let phx = TimeZone(identifier: "America/Phoenix")!, la = TimeZone(identifier: "America/Los_Angeles")!
+        let sent = Date(timeIntervalSince1970: 1_798_300_800) // 2026-12-26 16:00 UTC: 9:00 AM in Phoenix
+        XCTAssertEqual(ReminderSchedule.dayAt(date: "2026-12-26", time: "09:00", sent: sent, zone: "America/Phoenix", tz: phx), sent, "same zone: as the app sent it")
+        XCTAssertEqual(ReminderSchedule.dayAt(date: "2026-12-26", time: "09:00", sent: sent, zone: nil, tz: la), sent, "an older plan without a zone")
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = la
+        let t = ReminderSchedule.dayAt(date: "2026-12-26", time: "09:00", sent: sent, zone: "America/Phoenix", tz: la)
+        XCTAssertEqual([cal.component(.day, from: t), cal.component(.hour, from: t), cal.component(.minute, from: t)], [26, 9, 0], "a trip: 9:00 AM where the iPhone is now")
+        let p: [String: Any] = ["time": "09:30"]
+        XCTAssertEqual(ReminderSchedule.snoozeTime(p, tomorrow: false, now: now), now.addingTimeInterval(7200), "daytime: in 2 hours")
+        let evening = Calendar.current.date(bySettingHour: 21, minute: 0, second: 0, of: now)!
+        let s = ReminderSchedule.snoozeTime(p, tomorrow: false, now: evening)
+        XCTAssertEqual(Day.string(s), Day.string(now, plus: 1), "never in the night: tomorrow")
+        XCTAssertEqual([Calendar.current.component(.hour, from: s), Calendar.current.component(.minute, from: s)], [9, 30], "at the reminder time")
+    }
+
     func testLogItIsNeverTwice() throws {
         let row: [String: Any] = ["key": "wc|pc", "due": Day.string(now, plus: -3)]
         XCTAssertTrue(try SiphonNotifications.queue("wc|pc", row, in: store, now: now))

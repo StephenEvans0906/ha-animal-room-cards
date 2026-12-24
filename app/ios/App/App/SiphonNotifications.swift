@@ -26,6 +26,11 @@ final class SiphonNotifications: NSObject, UNUserNotificationCenterDelegate {
             UNNotificationCategory(identifier: ReminderSchedule.openCategory, actions: [act("open", "Open", .foreground)] + snooze, intentIdentifiers: []),
             UNNotificationCategory(identifier: ReminderSchedule.loggedCategory, actions: [act("undo", "Undo")], intentIdentifiers: []),
         ])
+        // a new time zone (a trip), the clock changed, a daylight saving change or midnight while Siphon is running: book
+        // everything again, so each reminder is at the person's time where the iPhone is now
+        _ = NotificationCenter.default.addObserver(forName: UIApplication.significantTimeChangeNotification, object: nil, queue: .main) { _ in
+            Task { await ReminderSchedule.rebuild() }
+        }
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent n: UNNotification, withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) {
