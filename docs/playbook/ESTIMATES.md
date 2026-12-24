@@ -23,6 +23,7 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-23 | Audit fixes + metric + Log For Several Tanks (quoted 9:45-10:30 PM AZ) | 01:55 | 1h50m-2h35m | 2h03m (8:58 PM AZ, build 178) | 0.85 | one emulator re-run; new apk.yml test gate worked |
 | 2026-12-23 | Store + website refresh for build 178 (quoted 9:45-10:15 PM AZ) | 03:58 | 45m-1h15m | 25m (9:23 PM AZ) | 0.5 | docs/site only; overestimated |
 | 2026-12-23 | Swap Betta Sorority example out of store/site (quoted 9:45-9:55 PM AZ) | 04:30 | 15-25m | 14m (9:44 PM AZ) | 0.8 | |
+| 2026-12-23 | Desert Home and x-ray Truck pages (quoted ~10:35 PM AZ) | 04:43 | 30-45m | 24m (10:07 PM AZ) | 0.6 | separate small file; CI ~6m; written without a helper |
 
 ## Calibration so far
 - Docs-only or mockup jobs: ~15 minutes. Don't quote human time.
