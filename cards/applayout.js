@@ -573,6 +573,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   const KINDS = [["wc", "Water Change"], ["feed", "Fed"], ["test", "Test"], ["filter", "Filter"], ["trim", "Trim"], ["treat", "Treat"], ["dose", "Dosed"], ["note", "Note"], ["added", "Livestock"], ["photo", "Photo"], ["expense", "Purchase"], ["sale", "Sale"]];
   function logSheet(card, tanks) {
     const s = card._state, pick = tanks.some((t) => t.uid === s.logTank) ? s.logTank : tanks.length ? tanks[0].uid : ""; // (always one picked: the tank you came from, the last one used, else the first)
+    s.logTank = pick || null; // (the tank shown as picked is the one a kind logs for: no "Pick A Tank First" after the sheet said which)
     const photosOn = W.ARC.photos && W.ARC.photos.available();
     return `<div class="overlay bsheet" id="sheetov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="logsheett"><div class="handle" aria-hidden="true"></div>
       <div class="mhead"><div class="mtitle" id="logsheett" tabindex="-1" role="heading" aria-level="2">Log</div><button class="x" id="sheetclose" aria-label="Close">${ic("close")}</button></div>

@@ -73,6 +73,19 @@ const { boot, seed } = require("./app-boot.js");
   await h.tap("#close");
   await h.tap("#appfab"); await h.tap('[data-logkind="sale"]');
   assert.strictEqual(card()._state.modal, "sale"); assert.strictEqual(card()._state.saleFor, String(bowl.id));
+  // the audit's P1: the sheet opened from Tanks or Today with nothing used yet shows a tank as picked, and ONE tap on a
+  // kind logs for it (it said "Pick A Tank First" because the shown pick wasn't the real one)
+  const toasts = []; h.w.document.addEventListener("hass-notification", (e) => toasts.push(String(e.detail && e.detail.message)));
+  for (const tab of ["nav_tanks", "nav_today"]) {
+    await h.tap("#close"); await h.tap(h.$(tab));
+    card()._state.logTank = null; card()._state.open = null; await h.render();
+    await h.tap("#appfab");
+    const shown = RA("[data-logtank]").find((x) => x.getAttribute("aria-checked") === "true").dataset.logtank;
+    toasts.length = 0;
+    await h.tap('[data-logkind="wc"]');
+    assert.ok(!toasts.some((m) => /Pick A Tank First/.test(m)), `${tab}: one tap, no "Pick A Tank First" (${toasts.join(" | ")})`);
+    assert.ok(!R("#sheetov") && card()._state.open === shown && card()._state.ttab === "log" && R("#ev").value === "wc", `${tab}: Water Change opens for the tank the sheet showed`);
+  }
   console.log("test513 ok");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -610,6 +610,20 @@ def navigation():
         expect(any(t == tab or t.startswith(tab + ",") for t in seen), f"the bottom bar has {tab}")
     if not expect(nav_tab("Tanks"), "Tanks opens"):
         return False
+    # + Log on Tanks, then one tap on Water Change: the tank the sheet shows is the one it logs for (no "Pick A Tank First")
+    fab = wait_for("Log Something", 10)  # (on Tanks the only "Log Something" is + Log)
+    if expect(fab is not None, "Tanks has + Log"):
+        tap(fab)
+        if expect(wait_for("Logging for", 15) is not None, "+ Log opens the Log sheet with a tank picked"):
+            tap_text("Water Change", 10, exact=True)
+            bad = wait_for("Pick A Tank First", 3)
+            expect(bad is None and wait_for("Overview", 15, exact=True) is not None, "one tap on Water Change opens that tank's form", bad.text[:80] if bad is not None else "")
+            shot("log-sheet-wc")
+        for _ in range(4):  # back to Tanks
+            if wait_for("Add A Tank", 2) is not None:
+                break
+            back()
+            time.sleep(1)
     # A real tap on the middle of a tank card that is on screen (a card's text is "Name, 40 gal, ..."; one below
     # the fold has empty bounds, and the bottom 12% is the nav bar), logged with its bounds and shots either side
     t, nm = None, ""
