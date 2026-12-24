@@ -269,6 +269,15 @@ def tap_text(sub, timeout=30, exact=False):
     """Taps the text, scrolling it into view first: the page's accessibility tree also lists what's below the fold
     (a new section above a button once pushed Import File off screen, and the tap hit nothing)."""
     n = wait_for(sub, timeout, exact=exact)
+    # a long page (Backup & Restore grew a photos note and Cloud Backup) can leave the text out of the WebView's tree
+    # until it's nearer the screen: scroll down a few times and look again
+    for _ in range(5):
+        if n is not None:
+            break
+        h = screen_h()
+        sh(f"input swipe 540 {int(h * 0.75)} 540 {int(h * 0.3)} 400")
+        time.sleep(0.8)
+        n = wait_for(sub, 4, exact=exact)
     for _ in range(6):
         if n is None:
             return False
