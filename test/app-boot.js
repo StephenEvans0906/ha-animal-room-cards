@@ -8,7 +8,7 @@ const { JSDOM } = require("jsdom");
 const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
 const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
 const NOW = "2026-12-20T10:00:00";
-async function boot({ files = {}, pro = true, tipsSeen = true, layout = true, now = NOW, widgetOpen = "" } = {}) {
+async function boot({ files = {}, pro = true, tipsSeen = true, layout = true, now = NOW, widgetOpen = "", before = null, extra = [] } = {}) {
   for (const k of ["tanks", "log", "deleted", "supplies"]) if (!(`fishroom/${k}.json` in files)) files[`fishroom/${k}.json`] = "[]";
   const dom = new JSDOM(read("app/www/index.html").replace(/<script src="[^"]+"><\/script>/g, ""), { runScripts: "outside-only", url: "https://localhost/", pretendToBeVisual: true });
   const w = dom.window; w.fetch = async () => { throw new Error("x"); }; w.Element.prototype.scrollIntoView = () => {}; w.scrollTo = () => {};
@@ -27,6 +27,8 @@ async function boot({ files = {}, pro = true, tipsSeen = true, layout = true, no
     CapacitorHttp: { async request() { throw new Error("offline"); } } } };
   w.ARC_DEVICE_DATES = true;
   const list = ["cards/shared.js", "cards/calculators.js", ...(layout ? ["cards/applayout.js"] : []), "cards/animal-room-cards.js", "app/www/species-data.js", "app/www/species.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/app.js"];
+  if (before) before(w); // (a test's own additions: an IndexedDB, more of the Filesystem, ...)
+  list.splice(list.indexOf("app/www/app.js"), 0, ...extra); // (and more of the app's scripts, before app.js)
   for (const f of list) if (fs.existsSync(path.join(__dirname, "..", f))) w.eval(read(f));
   await tick(250);
   w.SiphonPro.active = pro;

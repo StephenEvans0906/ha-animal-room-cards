@@ -887,10 +887,16 @@
   // Copy in the card: the WebView's clipboard needs focus and permission, Android's own clipboard doesn't
   if (native && P.Clipboard) { window.ARC = window.ARC || {}; window.ARC.copyText = (t) => P.Clipboard.write({ string: String(t) }); }
 
-  // iPhone: every photo also has a file of its own, so the iPhone's backup has it (ios.js)
-  if (IOS && P.Filesystem && window.ARC && window.ARC.photos && window.ARC.photos.available()) {
-    IOS.keeper = IOS.photoKeeper({ fs: P.Filesystem, photos: window.ARC.photos, onRestored: () => { if (card && card._render) card._render(); widgetLater(); } });
-    IOS.keeper.start().catch((e) => noteProblem(`Error: Photo files: ${(e && e.message) || e}`));
+  // Android and iPhone: every photo also has a file of its own (photokeeper.js), so it outlives the page's storage: the
+  // iPhone's backup has it, and moving to a new Android phone brings it (Google's cloud backup leaves photos out: 25 MB limit)
+  // Backup & Restore says which backups have the photos (an iPhone's iCloud Backup card says it there: ios.js)
+  if (native && !IOS) $("bk_photos")?.classList.remove("hidden");
+  const PK = window.SiphonPhotoKeeper;
+  if (native && PK && P.Filesystem && window.ARC && window.ARC.photos && window.ARC.photos.available()) {
+    const keeper = PK.photoKeeper({ fs: P.Filesystem, photos: window.ARC.photos, firstWait: 8000, onRestored: (n) => { if (card && card._render) card._render(); widgetLater(); toast({ message: `✅ ${plural(n, "Photo")} Put Back From This Phone's Photo Files` }); }, onError: (e) => noteProblem(`Error: Photo files: ${(e && e.message) || e}`) });
+    if (IOS) IOS.keeper = keeper;
+    window.SiphonPhotoFiles = keeper; // (tests)
+    keeper.started = keeper.start().catch((e) => noteProblem(`Error: Photo files: ${(e && e.message) || e}`));
   }
 
   showPro();

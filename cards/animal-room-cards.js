@@ -3904,6 +3904,17 @@ class FishRoomCard extends RoomCardBase {
       });
     });
   }
+  // Export popup (the app): how big each backup file is, with and without photos (photos are read without their data)
+  async _exSizes() {
+    const r = this.shadowRoot, a = r.getElementById("ex_json_sz"), b = r.getElementById("ex_jsonnp_sz");
+    if (!a && !b) return;
+    let base = 0, ph = { n: 0, size: 0 };
+    try { base = this._exportData("json").text.length; } catch (e) { return; }
+    try { const P = window.ARC.photos; if (P.available()) { const l = await (P.index ? P.index() : P.all()); ph = { n: l.length, size: l.reduce((n, x) => n + (x.size != null ? x.size : String(x.data || "").length) + 60, 0) }; } } catch (e) { ph = null; }
+    const mb = (n) => (n < 1048576 ? "Under 1 MB" : `About ${Math.round(n / 1048576)} MB`);
+    if (a && a.isConnected) a.textContent = ph ? ` · ${ph.n ? `${ph.n} Photo${ph.n === 1 ? "" : "s"} · ` : ""}${mb(base + ph.size)}` : "";
+    if (b && b.isConnected) b.textContent = ` · ${mb(base)}`;
+  }
   // Full Backup: the file plus this device's photos (base64). Over 50 MB: asks first.
   async _backupWithPhotos(file) {
     const P = window.ARC.photos;
@@ -3994,7 +4005,7 @@ class FishRoomCard extends RoomCardBase {
       <div class="msub">Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers.</div>
       ${row("Full Log", `Every Entry, One Row Each (${logs.length})`, "ex_log")}
       ${row("Sales &amp; Purchases", "One Year, For Taxes", "ex_money", `<select id="ex_year" aria-label="Year">${years.map((y) => `<option ${y === yr ? "selected" : ""}>${y}</option>`).join("")}</select>`)}
-      ${row("Full Backup", this._hass && this._hass.local ? "Tanks, Log, Supplies And Photos (Backup File)" : "Tanks, Log, Supplies And Page Settings (Backup File)", "ex_json")}
+      ${row("Full Backup", this._hass && this._hass.local ? `Tanks, Log, Supplies And Photos (Backup File)${app ? `<span id="ex_json_sz"></span>` : ""}` : "Tanks, Log, Supplies And Page Settings (Backup File)", "ex_json")}${app && this._hass && this._hass.local && window.ARC.photos.available() ? row("Backup Without Photos", `Tanks, Log And Supplies (Backup File)<span id="ex_jsonnp_sz"></span>`, "ex_jsonnp") : ""}
       ${window.ARC.photos.available() ? `<div class="muted small" style="margin-top:10px">Photos stay on this device (included in exported backups)</div><div id="phorph" aria-live="polite"></div>` : ""}
       ${app ? "" : `<div class="muted small" style="margin-top:10px">If a download doesn't start in the Home Assistant app, tap Copy and paste it into a note or email.</div>`}
     </div></div>`;
@@ -4709,12 +4720,13 @@ class FishRoomCard extends RoomCardBase {
     if (s.modal === "export") {
       const yr = () => r.getElementById("ex_year")?.value || todayStr().slice(0, 4);
       r.getElementById("ex_year")?.addEventListener("change", (e) => { s.exYear = e.target.value; });
-      [["ex_log", "log"], ["ex_money", "money"], ["ex_json", "json"]].forEach(([id, kind]) => {
-        const make = async () => { const f = this._exportData(kind, yr()); return kind === "json" ? this._backupWithPhotos(f) : f; };
+      [["ex_log", "log"], ["ex_money", "money"], ["ex_json", "json"], ["ex_jsonnp", "jsonnp"]].forEach(([id, kind]) => {
+        const make = async () => { const f = this._exportData(kind === "jsonnp" ? "json" : kind, yr()); return kind === "json" ? this._backupWithPhotos(f) : f; };
         r.getElementById(id)?.addEventListener("click", async () => this._download(await make()));
         r.getElementById(`${id}_c`)?.addEventListener("click", async () => this._copy(await make()));
       });
       this._phOrphanShow();
+      this._exSizes();
     }
     r.getElementById("rackwc")?.addEventListener("click", () => { s.open = null; s.modal = "rackwc"; this._render(); });
     r.getElementById("rwccancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.modal = null; this._render(); });
