@@ -278,10 +278,18 @@ def tap_text(sub, timeout=30, exact=False):
         sh(f"input swipe 540 {int(h * 0.75)} 540 {int(h * 0.3)} 400")
         time.sleep(0.8)
         n = wait_for(sub, 4, exact=exact)
-    for _ in range(6):
+    for _ in range(8):
         if n is None:
             return False
         y, h = n.center()[1], screen_h()
+        x1, y1, x2, y2 = n.box()
+        if y2 - y1 <= 0:
+            # Android WebView gives a node below the fold empty bounds ([0,0][0,0]): its y of 0 read as "above the
+            # screen" and scrolled the page up, away from it (Import File, under the new Cloud Backup card). Scroll down.
+            sh(f"input swipe 540 {int(h * 0.75)} 540 {int(h * 0.3)} 400")
+            time.sleep(0.8)
+            n = wait_for(sub, 5, exact=exact)
+            continue
         if 0.08 * h < y < 0.88 * h:
             tap(n)
             return True
