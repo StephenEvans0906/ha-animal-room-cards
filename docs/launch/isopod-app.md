@@ -115,7 +115,7 @@ ready for iPhone, with a phone layout like Siphon's. Working name **Isopod Grove
   - `apps/isopod/store/listing.md` is drafted.
   - Still needed: privacy page, feature graphic, 7 screenshots with demo data (`capture.js` is a start), Play Console app and upload key (`scripts/make-upload-key.sh` on the HA box).
   - The closed test with 12 testers.
-- **Test rounds** (TESTING.md: A users and careless input, C code review) and a visual audit on a real phone. Nothing here was checked on a physical device; the emulator job is the only real-Android check.
+- **Test rounds** (TESTING.md: A users and careless input, C code review) and a visual audit on a real phone. Nothing here was checked on a physical device. The emulator job passed (Android 15 Pixel 6: installs, opens, no crash, no page errors). Its screenshots are in the run's `isopod-emulator-shots` artifact; they weren't viewed from the cloud session.
 - **Smaller items:**
   - Quick Tips tour.
   - Widget tap-to-log (Siphon's widget queue).
