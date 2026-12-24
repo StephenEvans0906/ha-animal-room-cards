@@ -4004,8 +4004,7 @@ class FishRoomCard extends RoomCardBase {
       <div class="msub">Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers.</div>
       ${row("Full Log", `Every Entry, One Row Each (${logs.length})`, "ex_log")}
       ${row("Sales &amp; Purchases", "One Year, For Taxes", "ex_money", `<select id="ex_year" aria-label="Year">${years.map((y) => `<option ${y === yr ? "selected" : ""}>${y}</option>`).join("")}</select>`)}
-      ${row("Full Backup", this._hass && this._hass.local ? `Tanks, Log, Supplies And Photos (Backup File)<span id="ex_json_sz"></span>` : "Tanks, Log, Supplies And Page Settings (Backup File)", "ex_json")}
-      ${this._hass && this._hass.local && window.ARC.photos.available() ? row("Backup Without Photos", `Tanks, Log And Supplies (Backup File)<span id="ex_jsonnp_sz"></span>`, "ex_jsonnp") : ""}
+      ${row("Full Backup", this._hass && this._hass.local ? `Tanks, Log, Supplies And Photos (Backup File)${app ? `<span id="ex_json_sz"></span>` : ""}` : "Tanks, Log, Supplies And Page Settings (Backup File)", "ex_json")}${app && this._hass && this._hass.local && window.ARC.photos.available() ? row("Backup Without Photos", `Tanks, Log And Supplies (Backup File)<span id="ex_jsonnp_sz"></span>`, "ex_jsonnp") : ""}
       ${window.ARC.photos.available() ? `<div class="muted small" style="margin-top:10px">Photos stay on this device (included in exported backups)</div><div id="phorph" aria-live="polite"></div>` : ""}
       ${app ? "" : `<div class="muted small" style="margin-top:10px">If a download doesn't start in the Home Assistant app, tap Copy and paste it into a note or email.</div>`}
     </div></div>`;
