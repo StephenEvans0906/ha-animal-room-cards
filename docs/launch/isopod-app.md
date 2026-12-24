@@ -1,4 +1,4 @@
-# Isopod Grove App: First Version (24 Dec 2026)
+# Corkbark (The Isopod App): First Version (24 Dec 2026)
 
 Branch `claude/app-isopod`. The Isopod Grove Home Assistant card turned into its own offline phone app, Android first and
 ready for iPhone, with a phone layout like Siphon's. Working name **Isopod Grove**, placeholder ID `app.onemoretank.isopods`.
@@ -80,7 +80,7 @@ ready for iPhone, with a phone layout like Siphon's. Working name **Isopod Grove
 - **Store pack:** `apps/isopod/store/`: icon 512, feature graphic 1024×500, and 7 captioned 1080×1920 screenshots from the real app with sample data (`make-store.js` makes them again after a rename). Privacy page: `site/isopod/privacy.html`, its own page so Siphon's stays as it is (noindex until release).
 - **Rules followed:** toasts on every action, Title Case labels (test955 checks the app's own), US units, safe areas on all four sides, 48 px or larger tap targets, sizes in em so 130% text wraps instead of clipping, and the Isopod Grove theme (`I_THEME`) kept as is.
 
-## Tests (test950-test960, all passing locally)
+## Tests (test950-test961, all passing locally)
 
 `test/iso-boot.js` boots the real app page in jsdom with the phone's files in memory.
 
@@ -95,6 +95,7 @@ ready for iPhone, with a phone layout like Siphon's. Working name **Isopod Grove
 - **955:** reminders (on, time, redone, off, blocked), layout rules, Title Case.
 - **956:** the toast never covers a sheet; photos in the backup file and back.
 - **958:** fixes from the first code review (below).
+- **961:** the two shared-rule fixes (below), checked in the rules and through the card in the app.
 - **960:** fixes from test round 2: Today's On Order rows, typed edits never dropped silently, no research promised.
 - **959:** the colony follows its log on the phone: Undo, delete and Edit Entry recount; a deleted Split puts both colonies back; a negative rough count is refused.
 - **957:** store billing with a fake Google Play: prices, trial, cancel, buy, restore; nothing loaded when not on sale or in test builds.
@@ -141,9 +142,28 @@ Also: on the colony page, the Misted + Fed button lit up as done while its row s
 6. **Decision for Stephen:** restoring a backup with more colonies than the free limit is allowed. It shows "5 of 3 free colonies used" and new ones are refused. Nothing is ever hidden or locked.
 - **Worked:** orders (arrive with DOA, cancel, undo), every free-limit path, reminders and widget after archive, CSV contents (with formula guarding), backup → restore → Undo Last Restore with supplies and photos, Back in every sheet, treatments and problems.
 
+## Renamed To Corkbark (Stephen, 24 Dec 2026)
+
+- **Changed to Corkbark:**
+  - App name "Corkbark" and test build "Corkbark Test".
+  - Store title "Corkbark: Isopod Keeper", the listing, and the privacy page.
+  - Store images, made again with `make-store.js`.
+  - Backup file name `corkbark-backup-<date>.json`.
+  - APK `corkbark.apk`. The release tag is still `isopod-latest`, so the new link is https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/isopod-latest/corkbark.apk. The old `isopod-grove.apk` link stops working once the next build publishes, and stays dead.
+- **Unchanged:** the app ID `app.onemoretank.isopods`, the folder `apps/isopod`, the backup format name `isopod-backup`, and the dashboard card (Isopod Grove).
+
+## Shared Isopod Rules: Two Fixes (Dashboard And Corkbark, test961)
+
+1. **A Count Update dated before the colony was added no longer replaces its count.** The colony's "Added" entry (with its rough count) now counts as a known count in `IsoLogic.adjust`. Older colonies without an Added entry behave as before.
+2. **Undo of an arrival with 0 alive into a new, uncounted colony leaves it uncounted (blank), not 0.**
+
+- **Still open (Home Assistant side):** `script.isopod_log` itself still writes a backdated Count Update's number. The card puts the colony right at its next save for that colony.
+  - `isoLog` (the JS copy) was left as is so the parity test (test258) still matches the live script.
+  - To fix the script too, it would skip a Count Update dated before the bin's `added` date; then update `isoLog` and test258's recorded results together.
+
 ## Decisions for Stephen
 
-1. **The name.** See `docs/launch/isopod-app-names.md` (20 names, checked with web searches only).
+1. **The name: decided, Corkbark.** (`docs/launch/isopod-app-names.md` has the other ideas.)
    - Top 3: **Corkbark**, **Litterfall**, **Isopod Grove**.
    - Pillbug, Burrow, Understory, Lichen and PodKeeper are taken.
    - The ID `app.onemoretank.isopods` doesn't contain the name, so it can stay whatever the name is.

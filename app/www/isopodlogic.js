@@ -81,7 +81,8 @@ const IsoLogic = {
   adjust(base, d, ents, sign) {
     if (!CNT_EV.includes(d.event) || evSk(d) > base.at) return { base };
     const between = ents.filter((x) => x.d.id !== d.id && evSk(x.d) > evSk(d) && evSk(x.d) <= base.at);
-    if (between.some((x) => x.d.event === "Count Update" && String(x.d.qty ?? "").trim() !== "")) return { base, covered: true };
+    // (the bin's "Added" entry with a rough count is a count too: a Count Update dated before the bin was added is older news)
+    if (between.some((x) => (x.d.event === "Count Update" || x.d.event === "Added") && String(x.d.qty ?? "").trim() !== "")) return { base, covered: true };
     if (d.event === "Count Update") {
       if (sign < 0) return { base, kept: true }; // the number before an old count isn't known: the count stays
       const c = between.reduce((acc, x) => IsoLogic.step(acc, x.d), IsoLogic.step({ n: null, text: "" }, d));
@@ -90,7 +91,8 @@ const IsoLogic = {
     const q = subQty(d);
     if (["Split", "Split In", "Arrived"].includes(d.event) && !fxCounted(d)) return { base };
     // taking back the entry that gave an uncounted bin its first number: the bin is uncounted again (not 0)
-    if (sign < 0 && ["Bought", "Split In", "Arrived"].includes(d.event) && d.fx && "count" in d.fx && String(d.fx.count ?? "") === "" && q != null && (base.n || 0) - q <= 0) return { base: { ...base, n: null, text: "" } };
+    // (an arrival of 0 alive is saved with no How Many: it gave the bin its 0)
+    if (sign < 0 && ["Bought", "Split In", "Arrived"].includes(d.event) && d.fx && "count" in d.fx && String(d.fx.count ?? "") === "" && (q != null || d.event === "Arrived") && (base.n || 0) - (q || 0) <= 0) return { base: { ...base, n: null, text: "" } };
     if (["Split In", "Arrived"].includes(d.event)) {
       if (q == null) return { base };
       return { base: { ...base, n: sign > 0 ? (base.n == null ? 0 : base.n) + q : Math.max(0, (base.n || 0) - q), text: "" } };
