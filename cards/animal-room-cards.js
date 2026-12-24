@@ -92,7 +92,7 @@ const WPRESETS = [
   ["coldwater", "Goldfish / Coldwater", { temp: [65, 72], ph: [7.0, 8.0], ...N3, no3: [0, 20], gh: [6, 18], kh: [4, 10] }],
   ["axolotl", "Axolotl", { temp: [60, 66], ph: [7.0, 8.0], ...N3, no3: [0, 20], gh: [7, 14], kh: [3, 8] }],
   ["brackish", "Brackish", { temp: [75, 80], ph: [7.5, 8.5], ...N3, no3: [0, 20], sg: [1.005, 1.015] }],
-  ["marine", "Saltwater (Fish Only / Reef)", { temp: [76, 80], ph: [8.0, 8.4], ...N3, no3: [0, 10], alk: [7, 11], sg: [1.024, 1.026], ca: [400, 450], mg: [1250, 1400] }],
+  ["marine", "Saltwater (Fish Only / Reef)", { temp: [76, 80], ph: [8.0, 8.4], ...N3, no3: [0, 10], alk: [7, 11], sg: [1.024, 1.026], ca: [400, 450], mg: [1250, 1400], po4: [0, 0.1] }],
   ["custom", "Custom", { temp: null, ph: null, ...N3, no3: [0, 20] }],
 ];
 const presetParams = (key) => { const p = WPRESETS.find((x) => x[0] === key); return p ? Object.entries(p[2]).map(([k, r]) => (r ? { k, lo: r[0], hi: r[1] } : { k })) : []; };
@@ -766,7 +766,7 @@ class FishRoomCard extends RoomCardBase {
   _proLimitHtml() {
     const n = this._freeTanks(), have = this._activeTankCount(), planned = this._tanksForLimit().filter((it) => (parse(it.description) || {}).planned).length;
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">⭐ Siphon Pro</div><button class="x" id="close" aria-label="Close">✕</button></div>
-      <div>Siphon Free covers ${n} tanks, and you have ${have} active${planned ? ` (${planned} planned)` : ""}. Siphon Pro unlocks unlimited tanks, past years in Money and phone reminders, for one payment.</div>
+      <div>Siphon Free covers ${n} tanks, and you have ${have} active${planned ? ` (${planned} planned)` : ""}. Siphon Pro unlocks unlimited tanks, past years in Money and phone reminders.</div>
       <div class="muted small" style="margin-top:8px">Or archive a tank you no longer use to free a slot: open the tank and ${this._app && this._app() ? "choose Archive Tank in its ⋮ menu" : "tap Archive at the bottom"}. Archived tanks keep all their history.</div>
       <button class="primary wide" id="getpro" style="margin-top:12px">⭐ Get Siphon Pro</button>
       <button class="link wide" id="gotanks" style="margin-top:6px">🗄️ Go To My Tanks</button></div></div>`;
@@ -1216,7 +1216,7 @@ class FishRoomCard extends RoomCardBase {
       if (title) done.push({ kind: { filter: "gear" }[d.type] || d.type, title, sub: t.name, tank: t.uid });
     }
     const seen = new Set(due.map((r) => r.key)), upcoming = [];
-    for (let i = 1; i <= 6; i++) {
+    for (let i = 1; i <= 7; i++) { // the next 7 days: a weekly water change logged today shows as next week's
       const d = addDays(today, i); if (!d) continue;
       const rows = this.widgetRows(d, { kit: true }).filter((r) => !seen.has(r.key)); rows.forEach((r) => seen.add(r.key));
       if (rows.length) upcoming.push({ date: d, label: i === 1 ? "Tomorrow" : pretty(d), rows });
@@ -2669,6 +2669,7 @@ class FishRoomCard extends RoomCardBase {
       <div id="ed_lineWrap" ${t.group === "Shrimp" || String(t.line || "").trim() ? "" : "hidden"}>${inp("line", "Strain / Line")}</div><div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>
       `)}
       ${sec("schedule", "Schedules", `
+      ${window.ARC && window.ARC.APP ? `<div class="muted small" id="ed_remhint">${this._pro() ? "Due tasks show on Today. For phone notifications, turn on More → Phone Reminders." : "Due tasks show on Today. Phone notifications come with Siphon Pro."}</div>` : ""}
       ${isNew ? `<div class="esec" id="wcq"><div class="elabel">Water Change Reminders?</div><div class="quick"><button type="button" class="qb segb ${this._state.wcPick === 7 ? "on" : ""}" id="wcq7" aria-pressed="${this._state.wcPick === 7}">🔔 Remind Me Every 7 Days</button><button type="button" class="qb segb ${this._state.wcPick === 0 ? "on" : ""}" id="wcq0" aria-pressed="${this._state.wcPick === 0}">📋 Just Track</button></div></div>` : ""}
       <label>Water Change Every (Days)<input id="ed_wcDays" inputmode="numeric" placeholder="Off" value="${v("wcDays")}"></label>
       <label>Test Every (Days)<input id="ed_testDays" inputmode="numeric" placeholder="Off" value="${v("testDays")}"></label>
@@ -4459,13 +4460,13 @@ class FishRoomCard extends RoomCardBase {
         : "";
       const qLine = (x) => { const q = t.quar.find((y) => y.name === x.name); return !q || !q.since || zeroRow(x) || t.archived ? "" : `<br><span class="small ${q.done ? "muted" : "warnc"}">${q.done ? "✅ Quarantine Done" : `🩺 Clear On ${esc(pretty(q.clear))}`}</span><br><span class="muted small">In Since ${esc(pretty(q.since))}${q.done ? "" : ` · Day ${q.day} Of ${t.qDays}`}</span>`; };
       // a row at 0 (every one moved or sold) stays in the data, so a later Added / Count lands on it, but isn't in the list:
-      // "▸ N Moved / Sold Out" at the bottom shows them (while the popup is open; Edit Tank still lists them to remove)
-      const lsRow0 = (x) => { const pk = window.ARC.photos.rowKey(t.id, this._phRid(t, x)); const hi = s.hiLs && ((x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name)); const nm = `<span class="lsname">${this._phThumb(pk, "", x.name)}<span class="lsn">${esc(x.name)}${this._spChip(t, x)}</span></span>`; return zeroRow(x) ? `<div class="kv lsrow muted${hi ? " hirow" : ""}">${nm}<span>0 · Moved / Sold Out ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv lsrow${hi ? " hirow" : ""}"${hi ? ' aria-current="true"' : ""}>${nm}<span><span class="lscnt">${x.count == null ? `<span class="muted">Not Counted</span>` : esc(fmtCount(x.count))} ${this._phBtn(pk, x.name)}</span>${qLine(x)}</span></div>`; };
+      // "▸ N Moved, Sold Or Lost" at the bottom shows them (while the popup is open; Edit Tank still lists them to remove)
+      const lsRow0 = (x) => { const pk = window.ARC.photos.rowKey(t.id, this._phRid(t, x)); const hi = s.hiLs && ((x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name)); const nm = `<span class="lsname">${this._phThumb(pk, "", x.name)}<span class="lsn">${esc(x.name)}${this._spChip(t, x)}</span></span>`; return zeroRow(x) ? `<div class="kv lsrow muted${hi ? " hirow" : ""}">${nm}<span>0 · Moved, Sold Or Lost ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv lsrow${hi ? " hirow" : ""}"${hi ? ' aria-current="true"' : ""}>${nm}<span><span class="lscnt">${x.count == null ? `<span class="muted">Not Counted</span>` : esc(fmtCount(x.count))} ${this._phBtn(pk, x.name)}</span>${qLine(x)}</span></div>`; };
       const lsRow = (x) => lsRow0(x) + this._spFindHtml(t, x);
       const lsOn = t.livestock.filter((x) => !zeroRow(x)), lsOut = t.livestock.filter((x) => zeroRow(x));
       const hiOut = s.hiLs && lsOut.some((x) => (x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name));
       const outOpen = hiOut || s.lsGone === t.uid;
-      const outHtml = lsOut.length ? `<button class="link small lsgone" id="lsgone" aria-expanded="${outOpen}" aria-controls="lsgonelist">${outOpen ? "▾" : "▸"} ${lsOut.length} Moved / Sold Out</button>${outOpen ? `<div id="lsgonelist">${lsOut.map(lsRow).join("")}</div>` : ""}` : "";
+      const outHtml = lsOut.length ? `<button class="link small lsgone" id="lsgone" aria-expanded="${outOpen}" aria-controls="lsgonelist">${outOpen ? "▾" : "▸"} ${lsOut.length} Moved, Sold Or Lost</button>${outOpen ? `<div id="lsgonelist">${lsOut.map(lsRow).join("")}</div>` : ""}` : "";
       const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? lsOn.map(lsRow).join("") + (lsOn.length ? "" : `<div class="muted small">None Here Now.</div>`) + outHtml : t.archived ? `<div class="muted small">No Livestock Yet.</div>` : this._onbEmpty("No Livestock Yet. Add the fish, shrimp or snails that live here.", `<button class="primary alt small" data-onbfix="added">➕ Add Livestock</button>`)) + this._spTipsHtml(t) + this._fitEntryHtml(t);
       // every piece has its ✓ buttons (one with no schedule too: it just has no Due line); the line says each button's last date
       // (or the piece's date), all from the same date as Due and Last Filter Clean (g.eff, see the model)
@@ -4744,7 +4745,7 @@ class FishRoomCard extends RoomCardBase {
       r.getElementById("edsave2")?.addEventListener("click", () => this._spSave(null));
     }
     r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, recentFocus: null, fromSearch: false, fcatSet: false, plHist: null, trimSel: [], hiLs: null, hiScroll: false, lsGone: null }); this._render(); }));
-    // the tank popup's "▸ N Moved / Sold Out": shows or hides its rows at 0
+    // the tank popup's "▸ N Moved, Sold Or Lost": shows or hides its rows at 0
     r.getElementById("lsinfo")?.addEventListener("click", () => { s.lsInfo = !s.lsInfo; this._render(); });
     r.getElementById("lsgone")?.addEventListener("click", () => { s.lsGone = s.lsGone === s.open ? null : s.open; if (s.lsGone === null) s.hiLs = null; this._render(); });
     r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
@@ -5333,11 +5334,12 @@ class FishRoomCard extends RoomCardBase {
   _spCardHtml(sp) {
     const u = new Set(Array.isArray(sp.unc) ? sp.unc : []), ab = (k) => (u.has(k) ? "≈ " : "");
     const R = (k) => (Array.isArray(sp[k]) ? `${ab(k)}${this._spRange(k, sp[k])}` : "");
-    const school = +sp.school > 1 ? `Groups Of ${sp.school}+` : "Fine Alone Or In Pairs";
+    const school = +sp.school > 1 ? `Groups Of ${sp.school}+` : sp.temp && sp.temp !== "peaceful" ? "Fine Alone" : "Fine Alone Or In Pairs"; // (a betta: "Fine Alone", never "In Pairs" beside "one male per tank")
+    const FOOD = { Carnivore: "Carnivore: Meaty Pellets, Frozen Or Live Foods", Omnivore: "Omnivore: Flakes, Pellets And Some Frozen", Herbivore: "Herbivore: Algae Wafers And Veggies", "Algae Grazer": "Algae Grazer: Algae, Plus Wafers", Insectivore: "Insectivore: Small Insects And Live Foods", Planktivore: "Planktivore: Small Frozen Or Live Foods", Detritivore: "Detritivore: Leftovers, Wafers And Biofilm" };
     const water = { fresh: "Freshwater", brackish: "Brackish", salt: "Saltwater" }[sp.w] || "Freshwater";
     const tc = (v) => String(v || "").replace(/(^|[\s-])([a-z])/g, (m, a, c) => a + c.toUpperCase());
     const flags = [sp.nip ? "Nips Fins" : "", sp.lf ? "Long Fins (Keep Away From Fin-Nippers)" : "", sp.pred ? "Eats Small Fish Or Shrimp" : "", sp.tiny ? "Small Enough To Be Eaten" : ""].filter(Boolean);
-    const rows = [["Water", water], ["Temp", R("t")], ["pH", R("ph")], ["GH", R("gh")], ["KH", R("kh")], ["Salinity", R("sg")], ["Adult Size", sp.sz ? `${ab("sz")}${fmtNum(sp.sz)} In` : ""], ["Smallest Tank", sp.tank ? `${ab("tank")}${fmtNum(sp.tank)} Gal` : ""], ["Temperament", tc(sp.temp)], ["Group", school], ["Diet", sp.diet], ["Care", sp.care], ["Watch For", flags.join(" · ")]];
+    const rows = [["Water", water], ["Temp", R("t")], ["pH", R("ph")], ["GH", R("gh")], ["KH", R("kh")], ["Salinity", R("sg")], ["Adult Size", sp.sz ? `${ab("sz")}${fmtNum(sp.sz)} In` : ""], ["Smallest Tank", sp.tank ? `${ab("tank")}${fmtNum(sp.tank)} Gal` : ""], ["Temperament", tc(sp.temp)], ["Group", school], ["Diet", FOOD[sp.diet] || sp.diet], ["Care", sp.care], ["Watch For", flags.join(" · ")]];
     return `<div class="spcard" role="region" aria-label="Care Card: ${esc(sp.n)}"><div class="plhh"><span><b>${esc(sp.n)}</b><br><i class="muted small">${esc(sp.sci || "")}</i></span><button type="button" class="link" id="spclose">Close</button></div>
       ${sp.note ? `<div class="spnote">${esc(sp.note)}</div>` : ""}
       <div class="spgrid">${rows.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("")}</div>
@@ -6199,7 +6201,7 @@ Object.assign(FishRoomCard.prototype, {
       body = `<div class="onbq" id="gdq">How Big Is It?</div>
         <div class="onbchips sizes" role="group" aria-label="Tank Size">${ONB_SIZES.map((n) => `<button type="button" class="onbchip${String(g.vol) === String(n) && g.unit === "gal" ? " on" : ""}" data-gdvol="${n}" aria-pressed="${String(g.vol) === String(n) && g.unit === "gal"}"><b>${n} gal</b></button>`).join("")}</div>
         <div class="onbsize"><input id="gd_vol" inputmode="decimal" value="${esc(g.vol)}" placeholder="Other Size" aria-label="Tank Size"><select id="gd_unit" aria-label="Unit">${VOL_UNITS.map((u) => `<option value="${u}" ${u === g.unit ? "selected" : ""}>${u}</option>`).join("")}</select></div>
-        <div class="onbq" style="margin-top:16px">How Often Do You Change Water?</div><div class="muted small onbhint">Siphon reminds you when it's due.</div>
+        <div class="onbq" style="margin-top:16px">How Often Do You Change Water?</div><div class="muted small onbhint">${this._pro() ? "Siphon shows it on Today when it's due, and Phone Reminders can notify you." : "Siphon shows it on Today when it's due."}</div>
         <div class="onbchips" role="group" aria-label="Water Changes">${ONB_WC.map(([n, label]) => `<button type="button" class="onbchip${wc === n ? " on" : ""}" data-gdwc="${n}" aria-pressed="${wc === n}"><b>${label}</b>${n === sug ? "<span>Suggested</span>" : n === 0 ? "<span>Just Track</span>" : ""}</button>`).join("")}</div>${nav("Create Tank", g.vol || g.wc != null ? "" : "Skip And Create")}`;
     }
     return `<div class="overlay" id="ov"><div class="modal onbmodal" role="dialog" aria-modal="true" aria-labelledby="mtitle">${head}${steps}${body}</div></div>`;
@@ -6364,7 +6366,10 @@ Object.assign(FishRoomCard.prototype, {
         s.editing = t.uid; this._render();
         const R = this.shadowRoot;
         if (k === "plants") { R.getElementById("rows_pl")?.scrollIntoView?.({ block: "start" }); R.getElementById("pl_add")?.focus?.(); }
-        else { const a = R.querySelector('[data-addrow="gear"]'); a?.scrollIntoView?.({ block: "center" }); a?.focus?.(); }
+        else { // Equipment's section opens (it was closed on an existing tank) with a first empty row to fill
+          const a = R.querySelector('[data-addrow="gear"]'), sec = a && a.closest && a.closest("details.esect"); if (sec) sec.open = true;
+          if (a && !R.querySelector('#ov [data-row="gear"]')) a.click();
+          const n = R.querySelector('#ov [data-row="gear"] .r-name'); (n || a)?.scrollIntoView?.({ block: "center" }); (n || a)?.focus?.(); }
       }
     }));
     // a search that found nothing: clear it (the results are drawn again in place, so the button is found through the list)
