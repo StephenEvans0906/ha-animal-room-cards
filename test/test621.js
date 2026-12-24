@@ -51,6 +51,12 @@ const txt = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
   const eye = async (m) => { const b = w.document.createElement("budget-card"); b.setConfig({}); w.document.body.appendChild(b); b.hass = { states: st(m), callWS: async () => ({ items: [] }) }; await wait(); return txt(b.shadowRoot); };
   now = Date.UTC(2027, 0, 1, 15); let t = await eye("2026-12"); assert.ok(t.includes("December") && t.includes("Month Ended") && !t.includes("Days Left"));
   t = await eye("2027-01"); assert.ok(t.includes("January") && t.includes("30 Days Left"));
+  // Payday chip: left or short before payday, hidden after it, when unknown, or without a date
+  const pc = async (state, payday) => { const b = w.document.createElement("budget-card"); b.setConfig({}); w.document.body.appendChild(b);
+    b.hass = { states: { ...st("2027-01"), "sensor.budget_until_payday": { state, attributes: { payday } } }, callWS: async () => ({ items: [] }) }; await wait();
+    return [...b.shadowRoot.querySelectorAll(".chip")].filter((c) => txt(c).includes("Payday")).map((c) => txt(c) + (c.classList.contains("warn") ? "!" : "")).join(); };
+  assert.strictEqual(await pc("412.4", "2027-01-08"), "$412 Until Payday Fri, Jan 8"); assert.strictEqual(await pc("-90", "2027-01-01"), "$90 Short Before Payday Fri, Jan 1!");
+  assert.strictEqual(await pc("412", "2026-12-31") + await pc("unavailable", "2027-01-08") + await pc("5", "") + await pc("unknown", "2027-01-08"), "");
   // Year in review: totals from the store, stats by source, January looks back, nothing breaks when a source fails
   const T = (y, mo, d, h) => new Date(y, mo, d, h).getTime() / 1000;
   const J = (summary, o) => ({ summary: String(summary), description: JSON.stringify(o) });

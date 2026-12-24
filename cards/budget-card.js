@@ -35,6 +35,7 @@ const CATEGORIES = [
 ];
 
 const TOTAL_ENTITY = "sensor.budget_variable_total";
+const PAYDAY_ENTITY = "sensor.budget_until_payday";
 const SNAPSHOT_ENTITY = "sensor.budget_snapshot";
 const TX_LIST_ENTITY = "todo.budget_snapshot";
 const BRIEF_LIST_ENTITY = "todo.morning_brief";
@@ -587,6 +588,8 @@ class BudgetCard extends HTMLElement {
     const parts = [dayKey, snapRaw, snap ? `${snap.stale ? 1 : 0}:${snap.label}` : ""];
     parts.push("B:" + staleBanks(snapSt).map((b) => b.text).join(","));
 
+    parts.push("P:" + (paydayChip(states[PAYDAY_ENTITY], nowPhx) || ""));
+
     const tot = states[TOTAL_ENTITY];
     if (isAvail(tot)) {
       const a = tot.attributes || {};
@@ -876,6 +879,11 @@ class BudgetCard extends HTMLElement {
     for (const b of staleBanks(states[SNAPSHOT_ENTITY])) {
       chips.push(`<span class="chip warn"><ha-icon icon="mdi:bank-off-outline"></ha-icon>${esc(b.text)}</span>`);
     }
+    const pay = paydayChip(states[PAYDAY_ENTITY], nowPhx);
+    if (pay) {
+      const neg = Number(states[PAYDAY_ENTITY].state) < 0;
+      chips.push(`<span class="chip${neg ? " warn" : ""}"><ha-icon icon="mdi:cash-clock"></ha-icon>${esc(pay)}</span>`);
+    }
     if (over.length > 0) {
       chips.push(
         `<span class="chip"><ha-icon class="bad-ico" icon="mdi:alert-circle-outline"></ha-icon>${over.length} Over Cap</span>`
@@ -930,6 +938,18 @@ class BudgetCard extends HTMLElement {
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="wrap">${html}</div>${this._renderModal(items, states)}${toastHtml}`;
   }
 }
+
+// "$412 Until Payday Fri, Jan 8": cash minus the payments due by then. Hidden once payday has passed.
+const paydayChip = (st, nowPhx) => {
+  if (!isAvail(st) || !Number.isFinite(Number(st.state))) return "";
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String((st.attributes || {}).payday || ""));
+  if (!m) return "";
+  const day = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  if (day < Date.UTC(nowPhx.getUTCFullYear(), nowPhx.getUTCMonth(), nowPhx.getUTCDate())) return "";
+  const n = Number(st.state);
+  const when = new Date(day).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+  return `${fmtMoney(Math.abs(n))} ${n < 0 ? "Short Before" : "Until"} Payday ${when}`;
+};
 
 const staleBanks = (snapSt) => {
   const d = snapSt && snapSt.attributes && snapSt.attributes.data;
