@@ -16,61 +16,62 @@ Siphon keeps the whole fish room in one place: every tank, rack and tub, what li
 
 New to it? Set Up My First Tank takes about a minute, or explore a sample tank first and remove it with one tap.
 
+Tanks, Today, Money
+• Tanks: every tank at a glance, with photo cards, its next task and any warning. Sort Tanks by photos, name, next due, size, newest or your own order
+• Today: everything due across all your tanks, with the same job on several tanks grouped into one row
+• + Log from anywhere, and Log For Several Tanks: one water change, feeding or filter clean for a whole rack at once
+
 For Every Tank
 • One-tap logs: water changes, feeding, filter cleans, trims and doses
-• Days since the last water change on every tank, with optional phone reminders when one is due (Siphon Pro)
-• Reminders you can act on (Siphon Pro): Log It, In 2 Hours or Tomorrow, right from the notification
-• Learns your usual rhythm from your log, with zero setup: "You usually change this tank's water every 6 days. It's been 9." Set a schedule from it in one tap (phone nudges with Siphon Pro)
-• Calculators: water change, dosing, medication course, tank volume and a unit converter
-• Water test results with targets, out-of-range warnings and a graph per value
+• Learns your usual rhythm from your log: "You usually change this tank's water every 6 days. It's been 9." Set a schedule from it in one tap
+• Phone reminders you can act on (Siphon Pro): Log It, In 2 Hours or Tomorrow, right from the notification
+• Water tests with targets, out-of-range warnings and a graph per value
 • Warnings when KH, pH or GH keeps falling, or pH or temperature swings between tests
-• Water insights (Siphon Pro): how fast nitrate builds after a water change, when it reaches your target, and how often to change water to stay under it
+• Water insights (Siphon Pro): how fast nitrate builds and how often to change water to stay under your target
 • Equipment with cleaning schedules: canisters, sponges, CO2, wavemakers
-• Size by volume (gallons or liters) and dimensions, with the volume worked out for you
+• Calculators: water change, dosing, medication course, tank volume, hardness and salinity
+• US units throughout: gallons, inches and °F, with the volume worked out from the dimensions
 
 Livestock That Stays Right
 • Counts that follow what you log: added, born, sold, lost, recounted
-• Shrimp colony estimates from your last count
-• Molts, berried females and breeding notes
+• Shrimp colony estimates, molts, berried females and breeding notes
 • A built-in guide to 290 fish, shrimp, snails, crabs and more: care cards, tips and suggested water targets you can use in one tap
 • Will It Fit? Check a fish against your tank before you buy: tank size, water, group size and every tankmate it would bully, nip or eat (or that would eat it)
-• Undo or delete entries: the counts follow, and when a later count sets the number, it says so
+• Undo or delete entries: the counts follow
 
 On Your Home Screen
-• A Today widget with every water change, feeding, dose and filter clean that's due
-• Next Up (the one task most overdue), a Tank widget for one tank, and a Water Tests widget with its targets and warnings
+• A Today widget with everything that's due, plus Next Up, Tank and Water Tests widgets
 • Log tasks right from the widget (Siphon Pro): tap, tap again to confirm, tap once more to undo
 
 Photos, Plants And Care
-• Add photos to a tank, a livestock row or a plant, and see them in a viewer
-• A plant list and tank map, quarantine countdowns and treatment courses
+• Photos for a tank, a livestock row or a plant
 • A Plant Guide to 167 aquarium plants: care cards with light, CO2, growth and height, and gentle Plant Tips for your tank
+• A plant list and tank map, quarantine countdowns and treatment courses
 • Supplies with low-stock flags, and Search across tanks, livestock, plants and notes
-• Share Tank: a picture of your tank with its stock, plants and gear, ready to post (Square, Story or Landscape)
-• Tank Journal (Siphon Pro): a printable PDF of a tank's year, with its livestock, water charts, maintenance and photos
+• Share Tank: a picture of your tank with its stock, plants and gear, ready to post
+• Tank Journal (Siphon Pro): a printable PDF of a tank's year, with livestock, water charts, maintenance and photos
 
 Sales And Spending (Optional)
-• Purchases and sales by tank and category for this year (past years with Siphon Pro)
-• Buyers, net, and what each tank has cost and earned
-• Stays a small Money line until you sell something
+• Its own Money tab: purchases and sales by tank and category, in, spent and net, with a chart
+• This year on Free; past years with Siphon Pro
 
 Free, With An Optional Siphon Pro
-• Siphon Free covers up to 3 active tanks and this year in Money
-• Siphon Pro is one payment through Google Play, no subscription: unlimited tanks, Cloud Backup to Google Drive, logging tasks from the home screen widget, water insights, phone reminders, the Tank Journal, Will It Fit? across all your tanks and past years in Money
+• Siphon Free covers up to 3 active tanks
+• Siphon Pro is one payment through Google Play, no subscription: unlimited tanks, past years in Money, phone reminders, logging from the widget and right on Today (tap a task's circle twice), water insights, Cloud Backup, the Tank Journal, Will It Fit? across all your tanks, no Made With Siphon mark on Share Tank pictures, and bringing back archived tanks
 
 Your Data Stays Yours
 • Everything is kept on your phone. No account, no ads, no tracking
-• Back up and restore with one file; export spreadsheets (CSV) for Excel or Sheets
-• Cloud Backup (Siphon Pro): every night and after changes, Siphon backs up your tanks, log and photos to Google Drive or a folder you pick. Lose your phone and a new one restores from it. No account, and Siphon only sees that one backup file or folder
-• Bring your history from a spreadsheet or another app: import water tests, water changes, livestock and purchases from CSV or Excel (free)
-• An automatic weekly backup on the phone, ready to restore or share
+• Back up and restore with one file; export spreadsheets (CSV)
+• Cloud Backup (Siphon Pro): every night and after changes, to Google Drive or a folder you pick. Siphon only sees that one file or folder, and restoring is free
+• Import water tests, water changes, livestock and purchases from a spreadsheet or another app (CSV or Excel, free)
+• An automatic weekly backup on the phone
 
 Made by a fish keeper with a room full of shrimp racks, for anyone with more than one tank.
 
 ## Graphics In This Folder
 - icon-512.png (512×512, app icon)
 - feature-graphic.png (1024×500), rendered by `node scripts/feature-graphic.js` from `scripts/feature-graphic.html`; the previous one is kept as feature-graphic-old.png
-- Phone screenshots (1080×1920), in `store/screenshots/`: 1-tank, 2-share, 3-widget, 4-water-insights, 5-species, 6-livestock, 7-calculators, 8-money (made by `node scripts/store-shots.js` with Stephen's own tank photos from store/photos; 3-widget is the real widget, captured on an Android emulator by the emulator workflow, see TESTING.md)
+- Phone screenshots (1080×1920), in `store/screenshots/`: 1-tanks, 2-tank, 3-widget, 4-today, 5-log-several, 6-share, 7-will-it-fit, 8-money (made by `node scripts/store-shots.js` from the build 178 app, with Stephen's own tank photos from store/photos; 3-widget is drawn from the app's own widget rows and layouts, or replaced by the real emulator capture when DEVICE_SHOTS is set, see TESTING.md). Contact sheet: `docs/launch/store-screenshots-contact-sheet.png`
 
 ## Data Safety Form (Answers)
 Full answers, code evidence and the permission list: `docs/launch/data-safety.md` (re-derived 2026-12-23; answers unchanged).
@@ -89,6 +90,6 @@ At least 12 testers opted in for 14 days in a row. Testers join the Google Group
 opt in with the link from Testing → Closed testing → Testers. Tester kit and 14-day plan: `docs/launch/testers.md`.
 
 ## Pending Features (Not In The Listing Yet)
-None as of 2026-12-23: everything the other chats were building has shipped and is in the description (Cloud Backup,
+None as of 2026-12-24 (build 178): everything the other chats were building has shipped and is in the description (Cloud Backup,
 the Next Up / Tank / Water Tests widgets, Share Tank, guided first tank with a sample tank, spreadsheet and app import,
-the species guide, the Plant Guide, reminders with Log It, calculators). Add a line here for anything new that isn't on `main` yet.
+the species guide, the Plant Guide, Will It Fit?, reminders with Log It, calculators, and the build 178 layout: Tanks / Today / Money / More, + Log, Log For Several Tanks, Sort Tanks). Add a line here for anything new that isn't on `main` yet.

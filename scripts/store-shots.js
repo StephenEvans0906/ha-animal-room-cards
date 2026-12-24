@@ -24,17 +24,16 @@ const SCALE = (PHONE.width - 2 * PHONE.bezel) / 412;
 const VIEW = { width: 412, height: Math.floor((PHONE.height - 2 * PHONE.bezel) / SCALE) - STATUS - NAV }, DPR = 2.5;
 const FRAME = { width: 1080, height: 1920, capHeight: 280 };
 
-// One idea per shot, visuals first, nothing cut at the edges. Slots still waiting on features (see DECISIONS.md
-// 2026-12-23 "Store screenshots"): photos on the main page's tiles (shot 1 shows the tank page with its photo until then).
-// shotQuick (a water change) and shotEquipment (maintenance) are kept for when the set changes again.
+// One idea per shot, visuals first, nothing cut at the edges (the app as of build 178: Tanks / Today / Money / More).
+// shotGraph, shotSpecies, shotLivestock, shotCalc, shotQuick and shotEquipment are kept for when the set changes again.
 const SHOTS = [
-  { file: "1-tank.png", caption: "Every Tank, Its Whole Story", run: shotHero },
-  { file: "2-share.png", caption: "Show Off Your Tank", run: shotShare },
+  { file: "1-tanks.png", caption: "All Your Tanks At A Glance", run: shotTanks, noPhoto: ["Blue Crayfish", "Guppy Tank", "Bichir Planted", "Axolotl Tank", "Cory Tank"] },
+  { file: "2-tank.png", caption: "Every Tank, Its Whole Story", run: shotHero },
   { file: "3-widget.png", caption: "Log Today's Tasks From Your Home Screen", run: shotWidget, device: true },
-  { file: "4-water-insights.png", caption: "Spot Water Trouble Early", run: shotGraph },
-  { file: "5-species.png", caption: "Care Tips For Every Species", run: shotSpecies },
-  { file: "6-livestock.png", caption: "Know What's In Every Tank", run: shotLivestock },
-  { file: "7-calculators.png", caption: "Water Change Math, Done For You", run: shotCalc },
+  { file: "4-today.png", caption: "Today's Tasks, Grouped For You", run: shotToday },
+  { file: "5-log-several.png", caption: "Log Several Tanks At Once", run: shotLogSeveral },
+  { file: "6-share.png", caption: "Show Off Your Tank", run: shotShare },
+  { file: "7-will-it-fit.png", caption: "Will It Fit? Check Before You Buy", run: shotFit },
   { file: "8-money.png", caption: "Know What The Hobby Costs", run: shotMoney },
 ];
 
@@ -182,9 +181,9 @@ function serve() {
 // ---------- the phone ----------
 // Stephen's tank photos (store/photos) into the app's own photo store, as the 📷 button saves them: each tank's photo,
 // and for one livestock row per tank a crop of it showing that animal
-async function addPhotos(page) {
+async function addPhotos(page, skip = []) {
   const DIR = path.join(ROOT, "store", "photos");
-  const list = Object.entries(PHOTOS).map(([tank, p]) => ({ tank, rows: p.rows, src: "data:image/jpeg;base64," + fs.readFileSync(path.join(DIR, p.file)).toString("base64") }));
+  const list = Object.entries(PHOTOS).filter(([tank]) => !skip.includes(tank)).map(([tank, p]) => ({ tank, rows: p.rows, src: "data:image/jpeg;base64," + fs.readFileSync(path.join(DIR, p.file)).toString("base64") }));
   const bad = await page.evaluate(async (list) => {
     const c = document.querySelector("fish-room-card"), P = window.ARC.photos, bad = [];
     const files = window.__files, key = Object.keys(files).find((k) => /(^|\/)tanks\.json$/.test(k));
@@ -208,7 +207,7 @@ async function addPhotos(page) {
   if (bad.length) throw new Error("Photos: " + bad.join("; "));
 }
 
-async function openApp(browser, url, { photos = true } = {}) {
+async function openApp(browser, url, { photos = true, noPhoto = [] } = {}) {
   const ctx = await browser.newContext({ viewport: VIEW, deviceScaleFactor: DPR, hasTouch: true, isMobile: true, timezoneId: TZ, colorScheme: "dark", locale: "en-US" });
   // a pretend Capacitor shell, just enough for the app to start (no network, no Home Assistant)
   await ctx.addInitScript(() => {
@@ -243,14 +242,14 @@ async function openApp(browser, url, { photos = true } = {}) {
     return bad;
   }, steps());
   if (fails.length) throw new Error("Seeding failed:\n" + fails.join("\n"));
-  if (photos) await addPhotos(page);
+  if (photos) await addPhotos(page, noPhoto);
   await page.waitForTimeout(600);
   const R = (sel) => page.locator("fish-room-card").locator(sel);
   return { ctx, page, R, wait: (ms) => page.waitForTimeout(ms) };
 }
 
 // a button dump of what's visible (DEBUG)
-const dump = (page) => page.evaluate(() => { const c = document.querySelector("fish-room-card"); const R = c.shadowRoot;
+const dump = (page) => page.evaluate(() => { const c = document.querySelector("fish-room-card"); if (!c) return ""; const R = c.shadowRoot;
   return [...R.querySelectorAll("button,input,select,textarea,[data-open],[id]")].filter((e) => e.offsetParent !== null).map((e) => `${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}${e.className && typeof e.className === "string" ? "." + e.className.split(" ").join(".") : ""}${[...e.attributes].filter((a) => a.name.startsWith("data-")).map((a) => `[${a.name}=${a.value}]`).join("")} "${(e.textContent || e.placeholder || "").trim().replace(/\s+/g, " ").slice(0, 50)}"`).join("\n"); });
 
 // the popup's scroll box (the modal), scrolled so `sel` sits `top` px below the top of the screen
@@ -328,6 +327,26 @@ async function cleanEdges(h) {
   await h.wait(200);
 }
 
+// a side-scrolling row (filter chips, quick buttons) ends on its last whole chip: the ones cut at the edge are hidden
+async function trimRows(h) {
+  await h.page.evaluate(() => { const c = document.querySelector("fish-room-card"); if (!c) return;
+    const all = [...c.shadowRoot.querySelectorAll("*"), ...document.body.querySelectorAll("*")];
+    for (const e of all) { if (!e.getClientRects().length || e.scrollWidth <= e.clientWidth + 2 || !/auto|scroll/.test(getComputedStyle(e).overflowX)) continue;
+      e.scrollLeft = 0; const r = e.getBoundingClientRect();
+      [...e.children].forEach((k) => { if (k.getBoundingClientRect().right > Math.min(r.right, window.innerWidth) + 1) k.style.visibility = "hidden"; }); } });
+  await h.wait(100);
+}
+
+// hides the block holding the visible text `text` (its ancestor just under `stop`) and every block after it
+async function hideFrom(h, text, stop) {
+  await h.page.evaluate(([text, stop]) => { const R = document.querySelector("fish-room-card").shadowRoot, want = text.toLowerCase();
+    const el = [...R.querySelectorAll("*")].find((e) => e.offsetParent !== null && e.textContent.trim().toLowerCase() === want && ![...e.children].some((c) => c.textContent.trim().toLowerCase() === want));
+    if (!el) throw new Error("not found: " + text);
+    let x = el; while (x.parentElement && !x.parentElement.matches(stop)) x = x.parentElement;
+    for (let n = x; n; n = n.nextElementSibling) n.style.display = "none"; }, [text, stop]);
+  await h.wait(150);
+}
+
 // ---------- the shots ----------
 // a touch marker (like Android's "Show Taps"), so the shot shows which button was tapped
 async function touchMark(h, sel) {
@@ -371,7 +390,14 @@ async function only(h, { head = true, quick = false, sect, drop = "" }) {
   }, { head, quick, sect, drop });
   await h.wait(250);
 }
-async function shotHero(h) { await openTank(h, BS); }
+async function shotHero(h) {
+  await openTank(h, BS);
+  await h.page.evaluate(() => { const R = document.querySelector("fish-room-card").shadowRoot;
+    const el = [...R.querySelectorAll("#ov *")].find((e) => e.offsetParent !== null && e.textContent.trim() === "Equipment" && !e.children.length);
+    let x = el; while (x && x.parentElement && !x.parentElement.id?.startsWith("tp-")) x = x.parentElement;
+    for (let n = x; n; n = n.nextElementSibling) n.style.display = "none"; });
+  h.noClean = true; await h.wait(200);
+}
 async function shotShare(h) { await openTank(h, BS); await h.R("#sharebtn").first().click(); await h.wait(1500); await hideAfter(h, ".shthemes"); }
 async function shotQuick(h) { // its WC is due today: the tapped button and the "Logged" toast, over the tank's status
   await openTank(h, GT); await h.R("[data-wc=\"50\"]").click(); await h.wait(700);
@@ -417,8 +443,44 @@ async function shotCalc(h) {
 }
 async function shotEquipment(h) { await openTank(h, BP); await tankTab(h, "overview"); }
 async function shotMoney(h) { if (await h.page.locator("#nav_money").isVisible().catch(() => false)) await h.page.click("#nav_money"); else await h.R("#moneyopen").click(); await h.wait(500); }
-// Today (Redesign B): the widget's list in the app
-async function shotToday(h) { await h.page.click("#nav_today"); await h.wait(400); }
+// Tanks: photo cards, then compact rows for the tanks with no photo yet
+async function shotTanks(h) {
+  await h.page.click("#nav_tanks"); await h.wait(500);
+  await h.page.evaluate(() => { const R = document.querySelector("fish-room-card").shadowRoot, foot = innerHeight - 64; // the bottom nav
+    R.querySelectorAll(".trw").forEach((e) => { if (e.getBoundingClientRect().bottom > foot) e.style.display = "none"; });
+    for (let x = R.querySelector(".trows"); x && x.id !== "root"; x = x.parentElement) for (let n = x.nextElementSibling; n; n = n.nextElementSibling) if (n.getBoundingClientRect().top < innerHeight && !n.matches(".xfab, #appfab") && !n.querySelector(".xfab, #appfab")) n.style.visibility = "hidden"; });
+  h.noClean = true;
+}
+// Today: what's due, the same job across several tanks in one group (opened)
+async function shotToday(h) {
+  await h.page.click("#nav_today"); await h.wait(400);
+  await h.page.evaluate(() => { const R = document.querySelector("fish-room-card").shadowRoot;
+    const el = [...R.querySelectorAll("*")].find((e) => e.offsetParent !== null && e.textContent.trim() === "Upcoming" && !e.children.length);
+    if (el) { el.setAttribute("data-upc", "1"); let x = el; while (x.nextElementSibling === null && x.parentElement) x = x.parentElement; } });
+  const up = h.R("[data-upc]"); if (await up.count()) await h.page.evaluate(() => { const R = document.querySelector("fish-room-card").shadowRoot, el = R.querySelector("[data-upc]");
+    for (let n = el; n; n = n.nextElementSibling) n.style.display = "none"; });
+  h.noClean = true; await h.wait(150);
+}
+// the + Log sheet in Several Tanks mode, three tanks picked, on Water Change
+async function shotLogSeveral(h) {
+  await h.page.click("#nav_tanks"); await h.wait(400);
+  await h.R("#appfab").click(); await h.wait(300); await h.R("#logmulti").click(); await h.wait(200);
+  for (const c of (await h.R("[data-logsel]").all()).slice(1, 3)) { await c.click(); await h.wait(120); }
+  h.noClean = true;
+}
+// Will It Fit? from a tank: a fish picked, what it would meet there
+async function shotFit(h) {
+  await openTank(h, BS); await tankTab(h, "livestock");
+  await h.R("#spreview").click(); await h.wait(500); // the tank's stock linked to the species guide first (each Yes)
+  for (let i = 0; i < 10; i++) { const y = h.R("button").filter({ hasText: /^✓ Yes$/ }).first(); if (!(await y.count())) break; await y.click(); await h.wait(350); }
+  await tankTab(h, "livestock");
+  await h.R("#fitbtn").click(); await h.wait(400);
+  await h.R("#fitq").fill(process.env.FIT_Q || "Neon Tetra"); await h.wait(300);
+  await h.R("[data-fitsp]").first().click(); await h.wait(500);
+  await hideFrom(h, "Shared Water With Tankmates", "#fitout");
+  await h.page.evaluate(() => { const ov = document.querySelector("fish-room-card").shadowRoot.getElementById("ov"); if (ov) ov.scrollTop = 0; });
+  h.noClean = true;
+}
 
 // the home screen widget, drawn from the app's own widget rows (card.widgetRows(), what widget.json holds) with the
 // widget's colours, sizes and icons (res/layout/widget_*.xml, res/drawable/ic_w_*.xml); the first row shown ticked off
@@ -499,7 +561,7 @@ function frameHtml(caption, img) {
 
 // A shot taken on a real Android emulator (scripts/emulator/device_check.py, CI artifact "emulator-shots") replaces the
 // browser-made one when DEVICE_SHOTS names a folder holding raw/<file>: a 1080 px wide screen grab with no status bar,
-// laid out 412 x 817 dp like VIEW, framed the same way. Today that's the home screen widget (3-widget.png).
+// laid out 412 x 817 dp like VIEW, framed the same way. Today that's the home screen widget (3-widget.png, slot 3).
 const DEVICE = process.env.DEVICE_SHOTS ? path.resolve(process.env.DEVICE_SHOTS) : "";
 const deviceRaw = (s) => { if (!DEVICE) return null; const f = path.join(DEVICE, "raw", s.file); return fs.existsSync(f) ? fs.readFileSync(f) : null; };
 
@@ -517,10 +579,11 @@ async function main() {
       let raw = deviceRaw(s), from = "the emulator";
       if (!raw) {
         from = "the browser";
-        const h = await openApp(browser, url);
+        const h = await openApp(browser, url, { noPhoto: s.noPhoto || [] });
         await s.run(h);
         await h.wait(300);
         if (!h.noClean) await cleanEdges(h);
+        if (!s.device) await trimRows(h);
         raw = await h.page.screenshot();
         if (DEBUG) { fs.writeFileSync(path.join(DBG, s.file), raw); fs.writeFileSync(path.join(DBG, s.file + ".txt"), await dump(h.page)); }
         await h.ctx.close();

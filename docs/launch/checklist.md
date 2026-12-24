@@ -2,7 +2,7 @@
 
 Everything Stephen clicks, in order, with what to paste. Background for each step is in `store/PLAY_CONSOLE.md`; texts come
 from `store/listing.md`, `docs/launch/data-safety.md`, `docs/launch/release-notes.md` and `docs/launch/testers.md`.
-Written 2026-12-23. Tick each box as you go. Steps already done are marked ✅.
+Written 2026-12-23, refreshed 2026-12-24 for build 178 (Tanks / Today / Money / More layout, US units only). Tick each box as you go. Steps already done are marked ✅.
 
 ## A. Account (Once; Each Can Take Days, So Start Early)
 
@@ -18,6 +18,9 @@ Written 2026-12-23. Tick each box as you go. Steps already done are marked ✅.
 ## B. Before Building: Fix What Only Code Can Fix
 
 - [x] ✅ Privacy policy covers Cloud Backup (website chat, `d13e783`). Google compares it with the Data safety answers.
+- [x] ✅ Website, help page, press kit, listing and store screenshots match build 178 (2026-12-24): no Backup & Phone Data or
+      main page paths, 290 species, Plant Guide (167), Will It Fit?, US units, Pro list same as the app's Pro sheet.
+      The privacy policy's Report A Problem point now says the log is cleared from More → Help & Feedback → Report A Problem.
 - [ ] Nice to have: one line on Share Tank in `site/privacy.html` (the website chat's file), e.g. *"Share Tank draws the
       picture of a tank on your phone; it leaves the phone only when you share it or save it to your Photos."* Its general
       "exports leave the phone only when you tap Share" already covers it, so this doesn't block launch.
@@ -33,8 +36,8 @@ Written 2026-12-23. Tick each box as you go. Steps already done are marked ✅.
       or a `<uses-permission>` (ask a chat: "re-run the permission check in docs/launch/data-safety.md section 5 on the latest
       APK"). Expected permissions today: INTERNET, ACCESS_NETWORK_STATE, BILLING, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED,
       WAKE_LOCK and AndroidX's internal one (FOREGROUND_SERVICE is removed in the manifest). Anything else: stop and check.
-- [ ] **C2. Owner sync is off:** after the first install from the test track, open Backup & Phone Data and tap the build
-      line 10 times. Nothing should appear. (Why it's off: `docs/launch/data-safety.md` section 4.)
+- [ ] **C2. Owner sync is off:** after the first install from the test track, open More → About and tap the build line
+      (at the bottom) 10 times. Nothing should appear. (Why it's off: `docs/launch/data-safety.md` section 4.)
 
 ## D. Create The App And App Content (Policy And Programs → App Content)
 
@@ -59,11 +62,13 @@ Written 2026-12-23. Tick each box as you go. Steps already done are marked ✅.
 - [ ] **App name:** `Siphon: Aquarium & Fish Tank`
 - [ ] **Short description:** `Log water changes, tests, livestock and sales for every tank in your fish room.`
 - [ ] **Full description:** the whole "Full Description" block from `store/listing.md` (from "Siphon keeps the whole fish
-      room…" to "…more than one tank."). About 3,400 of 4,000 characters.
+      room…" to "…more than one tank."). 3,924 of 4,000 characters (2026-12-24); short description 79 of 80.
 - [ ] **App icon:** `store/icon-512.png`.
 - [ ] **Feature graphic:** `store/feature-graphic.png` (new, 1024×500; the old one is `feature-graphic-old.png` for
       comparison, don't upload it).
-- [ ] **Phone screenshots:** the eight in `store/screenshots/`, in order 1 to 8.
+- [ ] **Phone screenshots:** the eight in `store/screenshots/`, in order 1 to 8: 1-tanks, 2-tank, 3-widget, 4-today,
+      5-log-several, 6-share, 7-will-it-fit, 8-money (remade 2026-12-24 from build 178; one-page view:
+      `docs/launch/store-screenshots-contact-sheet.png`).
 - [ ] **Video:** leave empty until the promo is made (`docs/launch/promo-video.md`), then paste the YouTube link.
 - [ ] **Store settings:** Category Lifestyle; tags aquarium, fish, pets; email siphon.app.help@gmail.com; website
       `https://stephenevans0906.github.io/ha-animal-room-cards/`.
@@ -77,7 +82,7 @@ Written 2026-12-23. Tick each box as you go. Steps already done are marked ✅.
 - [ ] Needs a billing bundle uploaded first: upload a **Pro-for-everyone-unticked** bundle to **Internal testing** (it
       doesn't need review).
 - [ ] Create one-time product: ID `siphon_pro`, name `Siphon Pro`, description `Unlimited tanks, Cloud Backup, logging from
-      the widget, water insights, reminders and past years in Money. One payment, no subscription.` (if Play limits
+      the widget and Today, water insights, reminders and past years in Money. One payment, no subscription.` (if Play limits
       the length, shorten "past years in Money" first), price **$6.99**, Buy option, backward compatible.
 - [ ] **Activate** it.
 - [ ] Settings → **License testing**: add your Gmail; try Buy / Cancel / Restore (`store/PLAY_CONSOLE.md` section 3b).

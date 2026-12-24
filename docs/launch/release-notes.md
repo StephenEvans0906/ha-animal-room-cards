@@ -7,7 +7,7 @@ the end).
 
 ## What's New (Paste Into Play Console, Max 500 Characters)
 
-Paste between `<en-US>` and `</en-US>`. 499 characters.
+Paste between `<en-US>` and `</en-US>`. 496 characters.
 
 ```
 New in this build:
@@ -19,7 +19,7 @@ New in this build:
 • Reminders (Pro): Log It from the notification
 • Tank Journal (Pro): a printable PDF of a tank's year
 • Report A Problem: you see it all before sending
-Testers get Pro free. Please open Siphon every day or two; Send Feedback is in Backup & Phone Data.
+Testers get Pro free. Please open Siphon every day or two; Send Feedback: More, Help & Feedback.
 ```
 
 ## Tester Changelog (Fuller, For The Google Group Post)
@@ -27,7 +27,7 @@ Testers get Pro free. Please open Siphon every day or two; Send Feedback is in B
 **Siphon closed test, build of December 23, 2026**
 
 Backup
-- **Cloud Backup (Siphon Pro).** In Backup & Phone Data, choose Google Drive (one backup file, kept up to date; Drive keeps
+- **Cloud Backup (Siphon Pro).** In More, Backup & Restore, choose Google Drive (one backup file, kept up to date; Drive keeps
   older versions) or any folder (dated copies: the last 7 days and 4 weeks). It runs every night and shortly after you log
   things. No Google sign-in: you pick the place in Android's own file picker, and Siphon can only see that one file or folder.
 - **Restore on a new phone.** Restoring is free (not Pro): pick the backup and Siphon shows what it will bring back before it
@@ -57,7 +57,7 @@ Share Tank
 Getting started
 - **Set Up My First Tank**: a guided setup, about a minute, skip any step. Or **Explore With A Sample Tank** first (it's
   never counted, never backed up, and Remove Sample Tank clears it).
-- **Import From Spreadsheet Or App** (free, in Backup & Phone Data): bring water tests, water changes, livestock and purchases over from CSV or Excel
+- **Import From Spreadsheet Or App** (free, in More): bring water tests, water changes, livestock and purchases over from CSV or Excel
   (Google Sheets and Excel exports work). Siphon shows a preview first, and Undo puts it back.
 - **Faster first tank:** pick your fish from Popular Picks for the kind of tank (or search the species guide) and type
   How Many right there; Siphon logs them so the counts are right from day one. A first-time app shows just the welcome,
