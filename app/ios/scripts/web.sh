@@ -7,3 +7,4 @@ npm ci
 printf '{"number": %s, "commit": "%s", "date": "%s", "store": "ios", "proForAll": %s}\n' "$1" "$2" "$(date -u +%Y-%m-%d)" "$3" | tee www/build.json
 npm run card
 npx cap sync ios
+node ios/scripts/strip-ha.js # no Home Assistant sign-in or sync code on an iPhone

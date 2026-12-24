@@ -10,7 +10,7 @@ FileUtils.rm_rf(path)
 pr = Xcodeproj::Project.new(path, false, 60)
 pr.root_object.attributes = { "LastUpgradeCheck" => "2600", "LastSwiftUpdateCheck" => "2600", "TargetAttributes" => {} }
 pr.build_configurations.each do |c|
-  c.build_settings.merge!("IPHONEOS_DEPLOYMENT_TARGET" => "16.0", "SWIFT_VERSION" => "5.0", "TARGETED_DEVICE_FAMILY" => "1", "MARKETING_VERSION" => "1.0",
+  c.build_settings.merge!("IPHONEOS_DEPLOYMENT_TARGET" => "16.0", "SWIFT_VERSION" => "5.0", "TARGETED_DEVICE_FAMILY" => "1", "MARKETING_VERSION" => "1.0.1",
     "CURRENT_PROJECT_VERSION" => "1", "CODE_SIGN_STYLE" => "Automatic", "SIPHON_APP_STORE_ID" => "", "ENABLE_USER_SCRIPT_SANDBOXING" => "YES", "CLANG_ENABLE_MODULES" => "YES")
   c.build_settings["SWIFT_ACTIVE_COMPILATION_CONDITIONS"] = "DEBUG" if c.name == "Debug"
 end
