@@ -1,5 +1,5 @@
 // Renders scripts/reptile-feature-graphic.html to the Reptile app's store art:
-//   store/reptile/feature-graphic.png (1024x500) and store/reptile/icon-512.png (512x512, placeholder icon).
+//   store/reptile/feature-graphic.png (1024x500) and store/reptile/icon-512.png (512x512, the app icon).
 // Usage: node scripts/reptile-feature-graphic.js. Both pages are fully opaque, so the PNGs have no see-through pixels
 // (Play wants 24-bit PNG without alpha for the feature graphic; check with `file`).
 const path = require("path");

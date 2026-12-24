@@ -10,7 +10,7 @@ Assistant dashboard card). Items marked **TBD** are still open. Checked against 
 **Developer:** One More Tank Studio
 **Contains ads:** No · **In-app purchases:** Yes: Corkbark Pro, optional, through Google Play Billing
 (`reptile_pro_sub` with monthly and yearly base plans, `reptile_pro` one-time Lifetime; ids from `apps/reptile/www/rbilling.js`).
-Prices TBD.
+Prices (Stephen, 24 Dec 2026): $3.99/month, $29.99/year with a 7-day free trial for new customers, $69.99 Lifetime.
 **Contact email:** siphon.app.help@gmail.com
 **Countries:** United States only · **Language:** English (United States)
 
@@ -66,7 +66,7 @@ Reminders And Widget
 
 Free, With An Optional Corkbark Pro
 • Corkbark Free has every feature for up to 5 active animals (archived animals don't count)
-• Corkbark Pro is optional and removes the limit
+• Corkbark Pro is optional and removes the limit: $3.99/month or $29.99/year, with a 7-day free trial on yearly for new customers, or a one-time $69.99 lifetime unlock
 • If Pro ends, nothing is deleted or locked: you just can't add animals past 5 active until you upgrade again
 
 Your Data Stays Yours
