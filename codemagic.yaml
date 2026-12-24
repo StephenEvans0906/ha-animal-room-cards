@@ -65,7 +65,7 @@ workflows:
       xcode: latest
       node: 24
       vars:
-        SWEEP_ONLY: "" # "scene scene ..." (names in app/ios/scripts/sweep-page.js) for a shorter run
+        SWEEP_ONLY: "all" # or "scene scene ..." (names in app/ios/scripts/sweep-page.js) for a shorter run
         SWEEP_PASSES: "se-default se-ax3 max-default max-ax3 old-default"
     scripts:
       - name: Web files, stamped as the App Store build (Siphon Pro is bought)
