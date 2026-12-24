@@ -21,6 +21,14 @@ const bad = Object.entries(cases).filter(([q, id]) => m(q) !== id).map(([q, id])
 assert.deepStrictEqual(bad, [], "matches:\n" + bad.join("\n"));
 // vague or not a species: no suggestion
 for (const q of ["Tetra", "Shrimp", "Snails", "Cory Cats", "Blue", "Tiger", "Electric Blue", "Blue Shrimp", "Java Fern", "Plants", "", "   ", "Yellow Gourami Shrimp", "Mbuna"]) assert.strictEqual(m(q), null, `"${q}" suggests nothing (got ${m(q)})`);
+// a nickname in brackets isn't part of the name; a one-word name ("Bichir") with a word no species has is never the match
+assert.strictEqual(m("Neon Tetra (from Petco)"), "neon-tetra"); assert.strictEqual(m("Senegal Bichir (Bob)"), "senegal-bichir"); assert.strictEqual(m("Halfmoon Betta [Blue]"), "betta");
+assert.strictEqual(m("(Bob)"), null, "only a nickname: nothing");
+assert.notStrictEqual(m("Endlicher's Bichir (Linguine)"), "senegal-bichir", "Endlicher's Bichir is not the Senegal Bichir");
+assert.notStrictEqual(m("Endlicher's Bichir"), "senegal-bichir");
+const endl = S.list.find((x) => /endlicher/i.test(x.n)); // (once the guide has it, the nickname doesn't get in the way)
+if (endl) assert.strictEqual(m("Endlicher's Bichir (Linguine)"), endl.id);
+assert.ok(S.search("Endlicher's Bichir (Linguine)", 6).some((x) => /bichir/i.test(x.n)), "the picker still lists bichirs for it");
 // a kind word the species doesn't have rules it out
 assert.notStrictEqual(m("Yellow Gourami"), "neocaridina-shrimp", "Yellow Gourami is not the yellow shrimp");
 // search lists several, best first, with the name that matched

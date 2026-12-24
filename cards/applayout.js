@@ -241,6 +241,24 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 /* Calculators' five tabs: each as wide as its name, onto a second row when they don't fit (never "Volu…") */
 .calc .cxtabs { display: flex !important; flex-wrap: wrap; gap: 6px; } .calc .cxtabs .segb { flex: 1 0 auto; min-width: 56px; padding: 6px 8px; }
 .calc .cxtn { overflow: visible; text-overflow: clip; }
+/* Edit Tank's repeating rows (equipment, doses, water values): the first field and its ✕ share the first line, the other
+   fields go under it side by side while they fit and wrap when they don't (by their own text, so big text wraps them);
+   every field ends on the same line (one-line labels), every control is 48px, nothing past the card's edge */
+.erow[data-row="gear"]:not(.rhead), .erow[data-row="dose"]:not(.rhead), .erow[data-row="wp"]:not(.rhead) { display: flex !important; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.erow[data-row="gear"]:not(.rhead) > *, .erow[data-row="dose"]:not(.rhead) > *, .erow[data-row="wp"]:not(.rhead) > * { grid-column: auto !important; grid-row: auto !important; order: 3; flex: 1 1 max-content; min-width: 0; }
+.erow[data-row="gear"]:not(.rhead) > :first-child, .erow[data-row="dose"]:not(.rhead) > :first-child, .erow[data-row="wp"]:not(.rhead) > :first-child { order: 1; flex: 1 1 calc(100% - 56px); }
+.erow[data-row]:not(.rhead) > .rx { order: 2 !important; flex: 0 0 48px !important; width: 48px; height: 48px; min-height: 48px; padding: 0; margin: 0; }
+.erow[data-row="gear"] > .gacts, .erow[data-row="wp"] > .cust { order: 4 !important; flex: 1 1 100% !important; }
+.erow .rfl { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.erow input, .erow select { height: auto; min-height: 48px; padding-top: 10px; padding-bottom: 10px; line-height: 1.25; box-sizing: border-box; margin: 0; } /* (inputs and selects the same height: 48px, more for big text) */
+.erow .r-every, .erow .r-amt { width: 4.5em; flex: 0 0 auto; } .erow .r-lo, .erow .r-hi { width: 100%; }
+.erow[data-row="wp"]:not(.rhead) > .rf:not(:first-child) { flex: 1 1 6em; } /* (Min and Max side by side) */
+.erow .rsfx { gap: 8px; } .erow .rsfxu { font-size: var(--fs-l); color: var(--a-mu); }
+.row2 { align-items: end; }
+/* a livestock row's ✕ column is 48px too (the card's 44px, in the same three widths) */
+.erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) max(72px, calc(6ch + 26px)) 48px; align-items: end; }
+@container (max-width: 40ch) { .erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) calc(6ch + 26px) 48px; } }
+@container (max-width: 26ch) { .erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) 48px; } }
 /* popup headers stay on one line with big text: the title takes what's left (and wraps inside its own box), ✕ and Save keep their place */
 .modal > .mhead { flex-wrap: nowrap !important; }
 .modal > .mhead > .mtitle { flex: 1 1 0 !important; min-width: 0; overflow-wrap: break-word; }
@@ -884,5 +902,55 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     r.querySelectorAll("[data-tgopen]").forEach((el) => el.addEventListener("click", () => { const g = el.dataset.tgopen; s.todayOpen = { ...(s.todayOpen || {}), [g]: !(s.todayOpen && s.todayOpen[g]) }; card._render(); card._appFocus = `[data-tgopen="${String(g).replace(/["\\]/g, "\\$&")}"]`; card._appDoFocus(); }));
     r.querySelectorAll("[data-todaygcheck]").forEach((el) => el.addEventListener("click", () => card._appCheckGroup(el.dataset.todaygcheck)));
   }
-  ARC.APP = { multiBind, sortBind, logMulti, checkGroup, scrollKeep, scrollPut, chipInView, todayGroups, MULTI_KINDS, xfab, ic, PATHS, EMOJI, deEmoji, iconize, toastIcon, CSS, appBar, ib, menu, todayHtml, tanksHtml, tankCard, tankRow, tankPage, logSheet, sortSheet, sortPref, sortSave, sortTanks, SORTS, SORT_TOAST, KINDS, KIND_ICON, GROUP_SHOW };
+  // ---- equipment saved before names were Title Cased ("Sponge filter"): renamed once per start as Edit Tank would
+  // ("Sponge Filter", acronyms such as CO2 / HOB in capitals), its Filter Clean entries following (renamedFrom) ----
+  async function gearTitleOnce(card) {
+    if (card._gearTitled || !card._hass || card._state.busy) return;
+    const items = card._items("todo.fish_tanks"); if (!items.length) return; // (nothing loaded yet: again after the next draw)
+    card._gearTitled = true;
+    let n = 0;
+    for (const it of items) {
+      let raw = null; try { raw = JSON.parse(it.description || "{}"); } catch (e) { continue; }
+      const list = raw && Array.isArray(raw.equipmentList) ? raw.equipmentList : null; if (!list || !raw.id) continue;
+      const taken = new Set(list.filter((g) => g && typeof g.name === "string").map((g) => g.name.trim().toLowerCase()));
+      let changed = false;
+      const next = list.map((g) => {
+        if (!g || typeof g !== "object" || typeof g.name !== "string") return g;
+        const nm = card._gearName(g.name); if (!nm || nm === g.name) return g;
+        if (nm.toLowerCase() !== g.name.trim().toLowerCase() && taken.has(nm.toLowerCase())) return g; // (another row has that name)
+        changed = true; return { ...g, name: nm, renamedFrom: g.name };
+      });
+      if (!changed) continue;
+      const res = await card._script("fish_tank_update", { tank: raw.id, changes: { equipmentList: next } });
+      if (res && res.ok) n++;
+    }
+    if (n) card._render();
+  }
+  // ---- 🔎 Find Species: under an unlinked livestock row on the tank page (also one answered Not This), the species search;
+  // a pick links the row (with Undo, as Yes does) ----
+  function spFindRes(card, t, q) {
+    if (!String(q || "").trim()) return `<div class="muted small">Type a name, like Neon Tetra or Blue Dream</div>`;
+    const res = card.speciesSearch(q, 6, { w: card._spWater(t) });
+    if (!res.length) return `<div class="muted small">Not In The Guide</div>`;
+    return res.map((y) => `<button type="button" class="spopt" data-spfset="${esc(y.id)}"><b>${esc(y.n)}</b> <i class="muted small">${esc(y.sci)}</i>${y.via !== y.n && y.via !== y.sci ? `<span class="muted small"> · ${esc(y.via)}</span>` : ""}</button>`).join("");
+  }
+  function spFindHtml(card, t, x) {
+    const f = card._state.spFind; if (!f || f.uid !== t.uid || f.name !== x.name) return "";
+    const q = f.q != null ? f.q : String(x.name || "").replace(/\([^()]*\)/g, " ").replace(/\s+/g, " ").trim();
+    return `<div class="sppick spfindbox" role="group" aria-label="Pick A Species For ${esc(x.name)}"><input class="spq" id="spfq" maxlength="80" placeholder="Search The Species Guide" value="${esc(q)}" aria-label="Search The Species Guide"><div class="spres" id="spfres">${spFindRes(card, t, q)}</div><div class="spacts"><button type="button" class="link small" id="spfclose">Close</button></div></div>`;
+  }
+  function spFindBind(card, t) {
+    const r = card.shadowRoot, s = card._state, host = r.querySelector(".modal"); if (!host) return;
+    host.querySelectorAll("[data-spfind]").forEach((b) => b.addEventListener("click", () => {
+      const f = s.spFind, on = f && f.uid === t.uid && f.name === b.dataset.spfind;
+      s.spFind = on ? null : { uid: t.uid, name: b.dataset.spfind, q: null }; card._render();
+      if (!on) { const q = card.shadowRoot.getElementById("spfq"); if (q) { try { q.focus({ preventScroll: true }); } catch (e) { /* no focus */ } } }
+    }));
+    r.getElementById("spfclose")?.addEventListener("click", () => { const nm = s.spFind && s.spFind.name; s.spFind = null; card._render(); const b = [...card.shadowRoot.querySelectorAll("[data-spfind]")].find((x) => x.dataset.spfind === nm); if (b) b.focus(); });
+    const fq = r.getElementById("spfq"), fres = r.getElementById("spfres");
+    const bindF = () => fres && fres.querySelectorAll("[data-spfset]").forEach((b) => b.addEventListener("click", card._once(`${t.uid}|spfset|${b.dataset.spfset}`, () => { const nm = s.spFind && s.spFind.name; s.spFind = null; if (nm) card._spLink(t, [[nm, b.dataset.spfset]]); })));
+    fq?.addEventListener("input", () => { if (s.spFind) s.spFind.q = fq.value; if (fres) { fres.innerHTML = spFindRes(card, t, fq.value); bindF(); } });
+    bindF();
+  }
+  ARC.APP = { gearTitleOnce, spFindHtml, spFindBind, multiBind, sortBind, logMulti, checkGroup, scrollKeep, scrollPut, chipInView, todayGroups, MULTI_KINDS, xfab, ic, PATHS, EMOJI, deEmoji, iconize, toastIcon, CSS, appBar, ib, menu, todayHtml, tanksHtml, tankCard, tankRow, tankPage, logSheet, sortSheet, sortPref, sortSave, sortTanks, SORTS, SORT_TOAST, KINDS, KIND_ICON, GROUP_SHOW };
 })();

@@ -7,6 +7,7 @@
 // - The status line by urgency: overdue red, due today or tomorrow amber, anything else muted with a hollow dot; as
 //   needed (no schedule): "Last Water Change 5d Ago" or "No Water Changes Logged".
 // - Tanks' title: the Siphon mark (an image a screen reader skips) and wordmark, heard as "Siphon: Tanks".
+// - 🔎 Find Species: an unlinked row (also after Not This) opens a species search under it; a pick links it, with Undo.
 // - Chips at font scale 1.3 (test/chip-audit.js; 2.0 runs in test522): every chip group sized to its text, none overlapping, none cut.
 const assert = require("assert");
 let S, chromium;
@@ -88,6 +89,25 @@ try { ({ chromium } = require("playwright")); S = require("../scripts/store-shot
     if (css.out.due) assert.strictEqual(css.out.due.color, rgb(css.warn), "due soon: amber");
     if (css.out.late) assert.strictEqual(css.out.late.color, rgb(css.late), "overdue: the late color");
     assert.ok(css.out.late && css.out.muted, "both an overdue and a quiet line on Tanks");
+    // 🔎 Find Species on the tank page's Livestock tab: an unlinked row (even one whose suggestion was answered Not This)
+    // can still be linked by hand: the chip opens a species search under the row, a pick links it (with Undo)
+    await p.click("#nav_tanks"); await h.wait(300);
+    await R(".tr, .tc").filter({ hasText: "Bichir Planted" }).first().click(); await h.wait(500);
+    await R("#tt-livestock").click(); await h.wait(300);
+    const firstRow = (await R(".lsrow .lsn").first().textContent()).replace(/🔎 Find Species|ⓘ.*/g, "").trim();
+    await R("#spreview").click(); await h.wait(300);
+    const no = R(`[data-spno="${firstRow}"]`); assert.ok(await no.count(), `${firstRow} has a suggestion to answer`);
+    await no.click(); await h.wait(300);
+    const chip = R(`[data-spfind="${firstRow}"]`);
+    assert.ok(await chip.count(), "Not This leaves 🔎 Find Species on the row");
+    await chip.click(); await h.wait(300);
+    assert.ok(await R("#spfq").count() && (await R("#spfres [data-spfset]").count()) > 0, "the species search opens under the row, with results");
+    await R("#spfq").fill("senegal bichir"); await h.wait(250);
+    await R("#spfres [data-spfset]").first().click(); await h.wait(900);
+    const toast = await p.locator("#toast").textContent();
+    assert.ok(/Linked To The Species Guide/.test(toast) && /Undo/.test(toast), `linked, with Undo (${toast})`);
+    assert.ok((await R(".lsrow").filter({ hasText: firstRow }).first().locator("[data-spinfo]").count()) === 1, "the row now has its ⓘ chip");
+    await p.keyboard.press("Escape"); await h.wait(300);
     // chips at 360 wide with the phone's text 1.3× (test/chip-audit.js): each sized to its text, none overlapping or cut
     const chips = await require("./chip-audit.js").audit(S, b, url, 1.3);
     assert.deepStrictEqual(chips, [], "chips at font scale 1.3:\n" + chips.join("\n"));

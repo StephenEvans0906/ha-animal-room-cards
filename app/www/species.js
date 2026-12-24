@@ -52,7 +52,7 @@
   // two words the same, or one typo apart in a longer word: 0 exact, 1 near, -1 no
   const tokEq = (a, b) => (a === b ? 0 : Math.min(a.length, b.length) >= 5 && dist(a, b, 2) <= (Math.min(a.length, b.length) >= 10 ? 2 : 1) ? 1 : -1);
 
-  let LIST = [], BY = new Map(), IDX = [], KIND = new Set(), VOCAB = [], CACHE = new Map();
+  let LIST = [], BY = new Map(), IDX = [], KIND = new Set(), VOCAB = [], VSET = new Set(), CACHE = new Map();
   const load = (data) => {
     LIST = (Array.isArray(data) ? data : []).filter((s) => s && typeof s === "object" && s.id && s.n);
     BY = new Map(LIST.map((s) => [s.id, s]));
@@ -74,7 +74,7 @@
     }
     for (const [w, c] of lastN) if (c >= 2) KIND.add(w); // (a word ending two or more names: "Crystal Red Shrimp" alone doesn't make "red" a kind)
     ["cory", "pleco", "cichlid", "tetra", "barb", "danio", "rasbora", "gourami", "loach", "goby", "betta", "guppy", "molly", "platy", "swordtail", "puffer", "angelfish", "angel", "discus", "oscar", "catfish", "eel", "tang", "wrasse", "clownfish", "clown", "damsel", "blenny", "snail", "shrimp", "crab", "crayfish", "frog", "axolotl", "killifish", "rainbowfish", "rainbow", "minnow", "goldfish", "koi", "shark", "knifefish", "knife", "hatchetfish", "pencilfish", "otocinclus", "oto", "urchin", "star", "anemone", "chromis", "cardinal", "gramma", "dottyback", "hawkfish", "lionfish", "trigger", "foxface", "bass", "arowana", "gar", "stingray", "tilapia", "perch", "pike", "trout", "sunfish", "bluegill", "tetra"].forEach((w) => KIND.add(w));
-    VOCAB = [...voc].map((w) => ({ w, m: mask(w) }));
+    VOCAB = [...voc].map((w) => ({ w, m: mask(w) })); VSET = voc;
     KIND.delete("fish"); KIND.delete("shrimp"); KIND.delete("snail"); KIND.delete("crab"); KIND.delete("crayfish"); KIND.delete("frog");
   };
   // how well a typed name fits one of a species' names: 0-100
@@ -101,6 +101,9 @@
     if (hit === nt.length) {
       const extra = qc.length - hit;
       best = Math.max(best, 95 - 6 * extra - 3 * fz + 2 * hit - (nt.length === 1 && extra ? 8 : 0));
+      // a one-word name ("Bichir") met with a word no species in the guide has ("Endlicher's Bichir"): most likely another
+      // species the guide doesn't know, so it's only offered, never the match (under 70)
+      if (nt.length === 1 && extra && qc.some((w, i) => !used.has(i) && !VSET.has(w) && !(near.get(w) || new Set()).size)) best = Math.min(best, 69);
     } else if (hit === qc.length && hit > 0) {
       // what was typed is all inside the species' name ("Bristlenose" → Bristlenose Pleco)
       best = Math.max(best, 60 + Math.round(25 * hit / nt.length) - 3 * fz);

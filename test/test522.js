@@ -3,6 +3,7 @@
 // no photos at all, only rows). Sort Tanks (⋮) offers Photos First (default), Name A–Z, Next Due First, Biggest First,
 // Newest First and Custom Order (Move Up / Move Down, kept on this phone), each with a toast, and every one keeps the
 // split. A row opens its tank; a row's Add Photo opens the photo picker for that tank, not the tank.
+// - Equipment saved with lower-case names is renamed once on start (Title Case, acronyms such as CO2 / HOB in capitals).
 // - Chips at font scale 2.0 (test/chip-audit.js; 1.3 runs in test523).
 const assert = require("assert");
 let S, chromium;
@@ -92,6 +93,24 @@ const PHOTO_TANKS = ["Guppy Tank", "Cory Tank"];
     assert.strictEqual(r.label, `Add Photo For ${r.name}`);
     await R(`.tr[data-open="${r.uid}"]`).click(); await h.wait(500);
     assert.strictEqual(await p.evaluate(() => document.querySelector("fish-room-card")._state.open), r.uid, "a row opens its tank");
+    // equipment saved before names were Title Cased: renamed once on start ("sponge filter" → "Sponge Filter", acronyms in
+    // capitals, "HOB Filter" kept), its Filter Clean entry following
+    const gt = await p.evaluate(async () => {
+      const c = document.querySelector("fish-room-card"), call = (service, data) => c._hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service, service_data: data, return_response: true });
+      c._gearTitled = true; // (held back while the old names are written)
+      await call("fish_tank_update", { add: true, tank: "Old Names", changes: { group: "Fish", volume: 20, volumeUnit: "gal", equipmentList: [{ name: "sponge filter", kind: "sponge", every: 30 }, { name: "co2 diffuser", kind: "co2", every: 60 }, { name: "HOB Filter", kind: "hob", every: 30 }] } });
+      const raw0 = c._items("todo.fish_tanks").map((it) => ({ n: it.summary, d: JSON.parse(it.description) })).find((x) => x.n === "Old Names");
+      await call("fish_tank_update", { tank: raw0.d.id, changes: { equipmentList: raw0.d.equipmentList.map((g) => ({ ...g })) } }); // (as saved by an older build: no renaming on the way in)
+      await call("fish_log", { tank: "Old Names", type: "filter", what: "sponge filter", extra: { act: "Cleaned" } });
+      const before = c._items("todo.fish_tanks").map((it) => ({ n: it.summary, d: JSON.parse(it.description) })).find((x) => x.n === "Old Names").d.equipmentList.map((g) => g.name);
+      c._gearTitled = false; await window.ARC.APP.gearTitleOnce(c);
+      const after = c._items("todo.fish_tanks").map((it) => ({ n: it.summary, d: JSON.parse(it.description) })).find((x) => x.n === "Old Names").d.equipmentList.map((g) => g.name);
+      const log = c._items("todo.fish_log").map((it) => JSON.parse(it.description || "{}")).filter((e) => e.type === "filter").map((e) => e.what);
+      return { before, after, log };
+    });
+    assert.deepStrictEqual(gt.before, ["sponge filter", "co2 diffuser", "HOB Filter"], "the old names are in place first: " + JSON.stringify(gt));
+    assert.deepStrictEqual(gt.after, ["Sponge Filter", "CO2 Diffuser", "HOB Filter"], JSON.stringify(gt));
+    assert.ok(gt.log.includes("Sponge Filter") && !gt.log.includes("sponge filter"), `its Filter Clean entry follows: ${JSON.stringify(gt)}`);
     // chips at 360 wide with the phone's text 2× (test/chip-audit.js): each sized to its text, none overlapping or cut
     const chips = await require("./chip-audit.js").audit(S, b, url, 2);
     assert.deepStrictEqual(chips, [], "chips at font scale 2:\n" + chips.join("\n"));

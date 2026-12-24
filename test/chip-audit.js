@@ -22,8 +22,8 @@ async function scaleText(page, k) {
 }
 
 // what's wrong with the chips on screen now; `where` names the screen
-async function check(page, where) {
-  return page.evaluate(({ where, CHIPS }) => {
+async function check(page, where, k = 1) {
+  return page.evaluate(({ where, CHIPS, k }) => {
     const roots = [document, document.querySelector("fish-room-card")?.shadowRoot].filter(Boolean);
     const vis = (e) => { const r = e.getBoundingClientRect(); if (!r.width || !r.height) return false; const cs = getComputedStyle(e); return cs.visibility !== "hidden" && cs.display !== "none" && !e.closest(".hidden,[hidden]"); };
     // the open sheet or popup is what shows: chips behind it don't count
@@ -53,9 +53,31 @@ async function check(page, where) {
       const a = list[i].getBoundingClientRect(), c = list[j].getBoundingClientRect();
       if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) out.push(`${where}: "${label(list[i])}" overlaps "${label(list[j])}"`);
     }
+    // Edit Tank's repeating rows (livestock, equipment, doses, water values): the inputs and selects on one line share their
+    // top and bottom (within 1px), nothing (✕ included) sits past the card's edge, and (up to 1.3×) no value or placeholder
+    // is cut off in its box
+    const cv = document.createElement("canvas").getContext("2d");
+    for (const row of [...(top || document).querySelectorAll(".erow:not(.rhead)")].filter(vis)) {
+      const ctl = [...row.querySelectorAll("input:not([type=hidden]):not([type=checkbox]), select")].filter(vis), card = row.closest(".esect, .esec, .modal");
+      const nm = (e) => e.getAttribute("aria-label") || e.className;
+      const lines = [];
+      for (const e of ctl.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)) {
+        const r = e.getBoundingClientRect(), ln = lines.find((l) => Math.min(l.r.bottom, r.bottom) - Math.max(l.r.top, r.top) > Math.min(l.r.height, r.height) / 2);
+        if (ln) ln.items.push(e); else lines.push({ r, items: [e] });
+      }
+      for (const l of lines) for (const e of l.items.slice(1)) { const a = l.items[0].getBoundingClientRect(), b = e.getBoundingClientRect();
+        if (Math.abs(a.top - b.top) > 1 || Math.abs(a.bottom - b.bottom) > 1) out.push(`${where}: "${nm(l.items[0])}" and "${nm(e)}" don't line up (${a.top.toFixed(0)}-${a.bottom.toFixed(0)} vs ${b.top.toFixed(0)}-${b.bottom.toFixed(0)})`); }
+      if (card) { const c = card.getBoundingClientRect(); for (const e of [...ctl, ...row.querySelectorAll(".rx")].filter(vis)) { const r = e.getBoundingClientRect(); if (r.right > c.right + 1 || r.left < c.left - 1) out.push(`${where}: "${nm(e)}" sticks out of its card (${row.dataset.row}: ${r.left.toFixed(0)}-${r.right.toFixed(0)} vs ${card.className} ${c.left.toFixed(0)}-${c.right.toFixed(0)})`); } }
+      if (k <= 1.3) for (const e of ctl) {
+        const cs = getComputedStyle(e), txt = e.tagName === "SELECT" ? (e.options[e.selectedIndex] || {}).text || "" : e.value || e.placeholder || ""; if (!txt || e.type === "date") continue;
+        cv.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const room = e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (e.tagName === "SELECT" && cs.appearance !== "none" ? 20 : 0);
+        if (cv.measureText(txt).width > room + 1) out.push(`${where}: "${txt}" is cut off in "${nm(e)}" (${cv.measureText(txt).width.toFixed(0)} > ${room.toFixed(0)})`);
+      }
+    }
     if (globalThis.__sideLog.size) out.push(...[...globalThis.__sideLog].map((c) => `${where}: a row scrolls sideways (${c})`));
     return out;
-  }, { where, CHIPS });
+  }, { where, CHIPS, k });
 }
 
 // walks the screens; returns every problem found at font scale k
@@ -70,7 +92,7 @@ async function audit(S, browser, url, k) {
     await scaleText(p, k);
     const boxes = await p.evaluate(() => { const R = document.querySelector("fish-room-card").shadowRoot; const m = [...R.querySelectorAll(".overlay")].pop(); return m ? 1 : 0; });
     for (let y = 0, n = 0; n < 12; n++) {
-      out.push(...await check(p, where));
+      out.push(...await check(p, where, k));
       const more = await p.evaluate((boxes) => {
         const R = document.querySelector("fish-room-card").shadowRoot;
         const box = (boxes && [...R.querySelectorAll(".overlay")].pop()) || document.scrollingElement;
@@ -94,7 +116,9 @@ async function audit(S, browser, url, k) {
     await step("Sort Tanks", async () => { await C("#appmenu"); await h.wait(200); await C("#sortopen"); });
     await esc();
     for (const t of ["overview", "water", "livestock", "log"]) await step(`Tank Page: ${t}`, async () => { if (!(await has("#tt-" + t))) await openTank(); await tab(t); });
-    await step("Edit Tank", async () => { await C("#editbtn"); await h.wait(400); await p.evaluate(() => document.querySelector("fish-room-card").shadowRoot.querySelectorAll("#ov details").forEach((d) => { d.open = true; })); });
+    await step("Edit Tank", async () => { await C("#editbtn"); await h.wait(400); await p.evaluate(() => { const R = document.querySelector("fish-room-card").shadowRoot; R.querySelectorAll("#ov details").forEach((d) => { d.open = true; });
+      R.querySelector('[data-addrow="dose"]')?.click(); const row = [...R.querySelectorAll('#rows_dose .erow')].pop(); // (a dose row, as Stephen has: Product / Amount / Unit / Every)
+      if (!row) throw new Error("no dose row"); { row.querySelector(".r-name").value = "Easy Green"; row.querySelector(".r-amt").value = "5"; const u = row.querySelector(".r-unit"); if (u && u.options.length > 1) u.selectedIndex = 1; row.querySelector(".r-every").value = "7"; } }); });
     await esc(); await p.evaluate(() => { const c = document.querySelector("fish-room-card"); c._state.open = null; c._state.editing = null; c._render(); });
     await step("Add A Tank", async () => { await C("#nav_tanks"); await h.wait(200); await C("#addtankbtn"); await h.wait(400); await p.evaluate(() => document.querySelector("fish-room-card").shadowRoot.querySelectorAll("#ov details").forEach((d) => { d.open = true; })); });
     await esc(); await p.evaluate(() => { const c = document.querySelector("fish-room-card"); c._state.open = null; c._state.editing = null; c._state.adding = false; c._render(); });
