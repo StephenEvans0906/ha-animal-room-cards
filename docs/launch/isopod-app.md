@@ -170,7 +170,7 @@ Briefly called Corkbark; Stephen then swapped the names: the reptile app takes C
    - The ID `app.onemoretank.isopods` doesn't contain the name, so it can stay whatever the name is.
 2. **The ID itself.** Confirm `app.onemoretank.isopods` (or e.g. `app.onemoretank.grove`) before the first upload.
 3. **Free limit and price.**
-   - Placeholder: 3 active colonies, with Siphon's prices shown ($4.99 a month, $39.99 a year with a 7-day trial, $99.99 lifetime).
+   - 3 active colonies free. Prices decided (Stephen, 24 Dec 2026; see docs/launch/bundle-pricing.md on main): Leaflitter Pro $2.99 a month, $19.99 a year with a 7-day trial, $44.99 lifetime. Set the same prices on the Play and App Store products.
    - `proOnSale` is false: store builds show the limit with no way to buy yet. Billing is wired: create the products named in `app.config.json` → `products` (or rename them there), then set `proOnSale: true`.
 4. **Icon.** A simple gold isopod on moss green (vector, in `native/android/res/drawable/iso_launcher_fg.xml`). It's a placeholder.
 5. **Feedback address.** It's `siphon.app.help@gmail.com` for now. Use a studio-wide address if you set one up (it's in `app.config.json`).

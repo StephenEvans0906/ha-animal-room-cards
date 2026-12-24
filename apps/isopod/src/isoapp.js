@@ -219,7 +219,7 @@
     // prices: from the store when it sells Pro; the planned prices otherwise (test builds, not on sale yet)
     const pr = (BILL && BILL.state.prices) || {}, store = !!BILL;
     if (store && !pricesAsked) { pricesAsked = true; BILL.loadPrices(); }
-    const plans = [["yearly", "Yearly", "$39.99 / Year", "7-Day Free Trial"], ["monthly", "Monthly", "$4.99 / Month", ""], ["lifetime", "Lifetime", "$99.99 Once", ""]]
+    const plans = [["yearly", "Yearly", "$19.99 / Year", "7-Day Free Trial"], ["monthly", "Monthly", "$2.99 / Month", ""], ["lifetime", "Lifetime", "$44.99 Once", ""]]
       .map(([k, a, b, c]) => [k, a, store ? (pr[k] ? pr[k].price + (k === "yearly" ? " / Year" : k === "monthly" ? " / Month" : " Once") : "") : b, store ? (pr[k] && pr[k].trial ? "7-Day Free Trial" : "") : c]);
     const owned = store && BILL.owned, busy = store && BILL.state.busy;
     const status = test ? (PRO.active ? "⭐ Pro is unlocked on this test build." : "Showing the free version on this test build.")
