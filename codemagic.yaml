@@ -19,17 +19,10 @@ workflows:
       - name: Web files, stamped as an iPhone build
         script: app/ios/scripts/web.sh "$PROJECT_BUILD_NUMBER" "$CM_COMMIT" true
       - name: Build, then draw every widget and drive the app
-        script: |
-          app/ios/scripts/sim.sh > sim.env; set -a; . <(sed 's/=\(.*\)/="\1"/' sim.env); set +a
-          app/ios/scripts/build.sh
-          node app/ios/scripts/seed.js "$PWD/seed.js"
-          export TEST_RUNNER_SIPHON_PHOTO="$PWD/store/photos/1-betta-planted.jpg" TEST_RUNNER_SIPHON_SEED="$PWD/scripts/emulator/seed-backup.json" TEST_RUNNER_SIPHON_SEED_JS="$PWD/seed.js"
-          bad=0
-          TEST_RUNNER_SHOTS_DIR="$PWD/shots/widgets" app/ios/scripts/test.sh SiphonTests || bad=1
-          TEST_RUNNER_SHOTS_DIR="$PWD/shots/app" app/ios/scripts/test.sh SiphonUITests || bad=1
-          exit $bad
+        script: app/ios/scripts/check.sh
     artifacts:
       - shots/**/*.png
+      - sheets/*.jpg
       - "*.log"
   siphon-testflight:
     name: Siphon To TestFlight
