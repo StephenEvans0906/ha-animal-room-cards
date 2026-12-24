@@ -65,6 +65,8 @@ const fmtSigned = (n) => (n < 0 ? `−${fmtMoney(Math.abs(n))}` : fmtMoney(n));
 const rTxt = (v) => (typeof v === "string" ? v : typeof v === "number" && isFinite(v) ? String(v) : "");
 const rNum = (v) => (v == null || v === "" || typeof v === "object" || typeof v === "boolean" || !isFinite(+v) ? null : +v);
 const R_TEXT = ["species", "sex", "prey", "freezerItem", "tempDay", "tempNight", "humidity", "enclosure", "morph", "hets", "lineage", "source", "acquired", "notes", "haTemp", "haRh", "encType", "encSize", "qSince"];
+// no feeder sizes yet: the card has no form for them (they live in todo.reptile_freezer)
+const R_FZ_EMPTY = "No Feeder Sizes Yet. Sizes are added to the Reptile Freezer list in Home Assistant.";
 const R_BROKEN = "⚠️ Can't Show This Record";
 const cleanAnimal = (raw, it) => {
   const a = raw && typeof raw === "object" && !Array.isArray(raw) ? { ...raw } : {};
@@ -88,7 +90,7 @@ const cleanRLog = (raw) => {
 };
 
 class ReptileRoomCard extends RoomCardBase {
-  constructor() { super(); this.LISTS = [R_ANIMALS, R_LOG, R_FREEZER, "todo.reptile_briefing", R_SUP]; this.SYNC_LISTS = { [R_ANIMALS]: "animals", [R_LOG]: "log", [R_FREEZER]: "freezer", [R_SUP]: "supplies" }; this.DELETED_LIST = R_DEL; this.SETTINGS_LIST = "todo.reptile_briefing"; this.PAGE = "reptile"; this.ACCENTS = { amber: "#e39b3f", jade: "#4fb38a", crimson: "#d0574b", violet: "#9b7be0", slate: "#8aa0b4" }; this._wantsLive = true; this.THEME = R_THEME; }
+  constructor() { super(); this.LISTS = [R_ANIMALS, R_LOG, R_FREEZER, "todo.reptile_briefing", R_SUP]; this.SYNC_LISTS = { [R_ANIMALS]: "animals", [R_LOG]: "log", [R_FREEZER]: "freezer", [R_SUP]: "supplies" }; this.DELETED_LIST = R_DEL; this.SETTINGS_LIST = "todo.reptile_briefing"; this.PAGE = "reptile"; this.SECT_NAMES = { feedlist: "Feeding", spending: "Money" }; this.ACCENTS = { amber: "#e39b3f", jade: "#4fb38a", crimson: "#d0574b", violet: "#9b7be0", slate: "#8aa0b4" }; this._wantsLive = true; this.THEME = R_THEME; }
 
   // the model is worked out again only when a list, the feeding schedule, the settings, the day or the minute changes
   _model() {
@@ -1203,7 +1205,7 @@ class ReptileRoomCard extends RoomCardBase {
     const offBig = offT.filter(bigOff), offSmall = offT.filter((x) => !bigOff(x));
     const todayDue = this.dueSchedule(1)[0].items.filter((x) => x.kind !== "feed");
     const sups = this._supplies(), supLow = sups.filter((x) => x.isLow).length, supExp = sups.filter((x) => x.expiring).length;
-    const summary = [due.length ? `${due.length} To Feed` : "Nobody Due To Feed", todayDue.length ? `${todayDue.length} Care Due` : "", offBig.length ? `${offBig.length} Off Target` : "", alertN ? `${alertN} Alert${alertN > 1 ? "s" : ""}` : "", lowN ? `${lowN} Freezer Item${lowN > 1 ? "s" : ""} Low` : "", supLow ? `${supLow} Suppl${supLow > 1 ? "ies" : "y"} Low` : "", supExp ? `${supExp} Suppl${supExp > 1 ? "ies" : "y"} Expiring` : ""].filter(Boolean).join(" · ");
+    const summary = [due.length ? `${due.length} To Feed` : live.length ? "Nobody Due To Feed" : "No Animals Yet", todayDue.length ? `${todayDue.length} Care Due` : "", offBig.length ? `${offBig.length} Off Target` : "", alertN ? `${alertN} Alert${alertN > 1 ? "s" : ""}` : "", lowN ? `${lowN} Freezer Item${lowN > 1 ? "s" : ""} Low` : "", supLow ? `${supLow} Suppl${supLow > 1 ? "ies" : "y"} Low` : "", supExp ? `${supExp} Suppl${supExp > 1 ? "ies" : "y"} Expiring` : ""].filter(Boolean).join(" · ");
     const fC = (f) => `${f.toFixed(1)}°F`;
     const slightHtml = offSmall.length ? `<div class="offslight muted small">Slightly Off: ${offSmall.map(({ a }) => `<span class="offname" role="button" tabindex="0" data-open="${esc(a.uid)}">${esc(a.name)}</span>`).join(", ")}</div>` : "";
     const offHtml = (offBig.length ? `<div class="offt">${offBig.map(({ a, r }) => {
@@ -1306,7 +1308,7 @@ class ReptileRoomCard extends RoomCardBase {
     if (s.modal === "freezer") {
       const nFz = (s.more || {}).fz || 12, fzAll = logs.filter((l) => l._d.type === "freezer").slice().reverse(), fzLogs = fzAll.slice(0, nFz);
       modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Freezer</div><button class="x" id="close" aria-label="Close">✕</button></div>
-        <label>Item<select id="fzitem">${fz.map((f) => `<option value="${esc(f.id)}" ${f.id === s.fzItem ? "selected" : ""}>${esc(f.name)} (${f.count} On Hand)</option>`).join("")}</select></label>
+        ${fz.length ? "" : `<div class="muted">${R_FZ_EMPTY}</div></div></div>`}${!fz.length ? "" : `<label>Item<select id="fzitem">${fz.map((f) => `<option value="${esc(f.id)}" ${f.id === s.fzItem ? "selected" : ""}>${esc(f.name)} (${f.count} On Hand)</option>`).join("")}</select></label>
         <label>How Many<input id="fzqty" inputmode="numeric"></label>
         <label>Total Paid $ (Optional, Bought Only)<input id="fzprice" inputmode="decimal" placeholder="Incl. Shipping / Tax"></label>
         <label>Note (Optional)<input id="fznote"></label>
@@ -1314,7 +1316,7 @@ class ReptileRoomCard extends RoomCardBase {
         <label class="chk"><input type="checkbox" id="fzorder">Not Arrived Yet (Online Order)</label>
         ${(() => { const open = fz.flatMap((f) => f.orders.map((l) => ({ f, l }))); return open.length ? `${this._sect(`📦 On Order (${open.length})`)}${open.map(({ f, l }) => `<div class="kv order"><span>${esc(`${l._d.qty} ${f.name}`)}<div class="muted small">Ordered ${esc(prettyIn(l._d.date))}${l._d.price != null ? ` · ${fmtMoney(l._d.price)}` : ""}</div></span><span><button class="small" data-arrived="${esc(l.uid)}" aria-label="Arrived: ${esc(`${l._d.qty} ${f.name}`)}">📦 Arrived</button> <button class="small" data-ocancel="${esc(l.uid)}" aria-label="Cancel Order: ${esc(`${l._d.qty} ${f.name}`)}">${s.confirmCancel === l.uid ? "Tap Again To Cancel" : "Cancel Order"}</button></span></div>`).join("")}` : ""; })()}
         <div class="row2"><button class="primary" id="fzbuy" ${s.busy ? "disabled" : ""}>➕ Bought</button><button class="primary alt" id="fzcount" ${s.busy ? "disabled" : ""}>🔢 Recount</button></div>
-        ${fzLogs.length ? `${this._sect("Freezer History")}${this._logList(R_LOG, fzLogs)}${this._rMore("fz", nFz, fzAll.length)}` : ""}</div></div>`;
+        ${fzLogs.length ? `${this._sect("Freezer History")}${this._logList(R_LOG, fzLogs)}${this._rMore("fz", nFz, fzAll.length)}` : ""}</div></div>`}`;
     }
     const a0 = s.open && animals.find((x) => x.uid === s.open);
     const a = a0 && !a0.broken ? a0 : null;
@@ -1430,12 +1432,12 @@ class ReptileRoomCard extends RoomCardBase {
         extraBtn: `<button class="primary alt" id="searchbtn" aria-label="Search">🔍</button><button class="primary alt" id="addanimal">${esc(this._lbl("addanimal", "➕ Animal"))}</button>`,
       })}
       ${offHtml}
-      ${this._askHtml("Log or ask anything…")}
+      ${this._askHtml("Log Or Ask Anything…")}
       ${this._sections([
         ...(feedHtml ? [["feedlist", feedHtml]] : []),
         ...(this._careSectHtml(live, todayDue) ? [["care", this._careSectHtml(live, todayDue)]] : []),
-        ["animals", `<div class="grid">${tiles}</div>`],
-        ["freezer", `${this._sect(this._lbl("freezer", "🧊 Freezer"), { major: true, sub: costMo ? `· Food ≈ $${costMo.toFixed(2)}/mo ($${(costMo * 12).toFixed(0)}/yr)` : "", right: `<span class="fzhb"><button class="primary alt small" id="supopen">📦 Supplies</button><button class="primary small" id="fzopen">🧊 Update</button></span>` })}<div class="fzgrid">${fzRows}</div>`],
+        ["animals", live.length ? `<div class="grid">${tiles}</div>` : `<div class="muted" style="margin:8px 0 14px">${archived.length ? "No Active Animals" : "No Animals Yet"}. Tap ${esc(this._lbl("addanimal", "➕ Animal"))} to add one.</div>`],
+        ["freezer", `${this._sect(this._lbl("freezer", "🧊 Freezer"), { major: true, sub: costMo ? `· Food ≈ $${costMo.toFixed(2)}/mo ($${(costMo * 12).toFixed(0)}/yr)` : "", right: `<span class="fzhb"><button class="primary alt small" id="supopen">📦 Supplies</button><button class="primary small" id="fzopen">🧊 Update</button></span>` })}${fz.length ? `<div class="fzgrid">${fzRows}</div>` : `<div class="muted" style="margin:8px 0 14px">${R_FZ_EMPTY}</div>`}`],
         ...(sups.length ? [["supplies", `${this._sect(this._lbl("supplies", "📦 Supplies"), { major: true })}${sups.filter((x) => x.isLow || x.expiring).map((x) => `<div class="kv"><span>${esc(x.name)}</span><span class="warnc">${x.isLow ? `Low: ${fmtCount(x.qty)}${x.unit ? ` ${esc(x.unit)}` : ""}` : ""}${x.isLow && x.expiring ? " · " : ""}${x.expiring ? `${x.expires < todayStr() ? "Expired" : "Expires"} ${esc(prettyIn(x.expires))}` : ""}</span></div>`).join("") || `<div class="muted small">${sups.length} Supplies, None Low</div>`}<button class="link" id="supopen2">📦 All Supplies ›</button>`]] : []),
         ["spending", moneyTile],
         ["archived", this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name })))],

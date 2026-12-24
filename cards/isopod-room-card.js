@@ -108,6 +108,7 @@ class IsopodRoomCard extends RoomCardBase {
     this.LISTS = [I_BINS, I_LOG, I_NOTES, I_SUP];
     this.SETTINGS_LIST = I_NOTES;
     this.PAGE = "isopod";
+    this.SECT_NAMES = { bins: "Colonies" };
     this.ACCENTS = { moss: "#7a9a5b", amber: "#c9973f", plum: "#8e5f86", rust: "#b4643c", gold: "#c8a951" };
     this.THEME = I_THEME + I_EXTRA;
     // sync-ready (for the app later): every write stamps updated / v, every delete leaves a marker in todo.isopod_deleted
@@ -1693,7 +1694,7 @@ class IsopodRoomCard extends RoomCardBase {
       })}
       ${this._askHtml("Log Or Ask Anything…")}
       ${this._sections([
-        ["bins", `<div class="grid">${tiles}</div>`],
+        ["bins", live.length ? `<div class="grid">${tiles}</div>` : `<div class="muted" style="margin:8px 0 14px">${archived.length ? "No Active Colonies" : "No Colonies Yet"}. Tap ${esc(this._lbl("add", "🌱 Species"))} to add one.</div>`],
         ["money", moneyTile],
         ["supplies", this._suppliesHtml()],
         ["archived", this._archivedHtml(archived.map((x) => ({ key: x.summary, name: x.summary })))],

@@ -475,7 +475,7 @@ async function run() {
   await tick();
   assert.strictEqual(txt(iso.querySelector(".title")), "Bug Den", "Isopod label override works");
   assert.strictEqual(iso.getElementById("moneyopen"), null, "Isopod hide:['money'] hides money tile");
-  assert.ok(txt(iso.querySelector("ha-card")).includes("Hidden: money"), "Hidden section note shown");
+  assert.ok(txt(iso.querySelector("ha-card")).includes("Hidden: Money. Ask the box to show them."), "Hidden section note shown");
   const tileTxt = txt(iso.querySelector(".grid .tile"));
   assert.ok(tileTxt.includes("Needs Tending"), "Isopod tile:['status'] keeps status");
   assert.ok(!tileTxt.includes("Moderate") && !tileTxt.includes("About 30") && !tileTxt.includes("2×/week"), "Isopod tile:['status'] hides care, count, flags");

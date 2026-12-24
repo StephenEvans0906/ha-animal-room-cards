@@ -176,6 +176,9 @@ The "Log or ask anything…" box lets Gemini change a whitelisted set of layout 
 `Page Settings` item (`todo.reptile_briefing`, `todo.fish_notes`, `todo.isopod_notes`): labels, hide,
 order, tile, density (roomy/compact), accent (preset names), and reptile freezer thresholds. Cards read
 them with `_st()`. Don't bypass this or let any setting inject raw HTML/CSS.
+Hidden sections are listed by name under the page (`_sectName`: the card's `SECT_NAMES`, else the key with a capital;
+Reptiles `feedlist` = Feeding, `spending` = Money; Isopods `bins` = Colonies): "Hidden: Care, Money. Ask the box to show them."
+(the second sentence only when the Ask box is on; test760). Keys the cards read, for the script's whitelist: `docs/playbook/HA-followups.md`.
 
 ## The Android app (Siphon)
 - Name **Siphon** (store title "Siphon: Aquarium & Fish Tank"), app ID `app.siphon.tanks`, sign-in link `app.siphon.tanks://auth-callback`. Test builds (`apk.yml`, debug) install beside it as `app.siphon.tanks.test`, named "Siphon Test" (`app/android/app/src/debug/res/values/strings.xml`). The HA dashboard card keeps the name "Fish Room"; the app passes `title: "Siphon"` in the card config.
