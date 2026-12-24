@@ -49,7 +49,7 @@
   const ICLOUD = `<h2>iCloud Backup</h2>
     <div class="muted">Your tanks, log and photos are part of this iPhone's own iCloud Backup when it's turned on: a new iPhone set up from that backup has them (Phone Reminders are turned on again by hand). Siphon can't see or change that setting.</div>
     <div class="muted" style="margin-top:8px">Check it in Settings › your name › iCloud › iCloud Backup.</div>
-    <div class="muted" style="margin-top:8px">To keep a copy of your own, tap Export A Backup File above, then Save To Files. A backup file also moves your tanks between an iPhone and an Android phone.</div>`;
+    <div class="muted" style="margin-top:8px">To keep a copy of your own, tap Export A Backup File above, then Save To Files. A backup file also moves your tanks to another phone.</div>`;
 
   function page(doc) {
     const $ = (id) => doc.getElementById(id);

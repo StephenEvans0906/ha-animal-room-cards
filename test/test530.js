@@ -89,7 +89,7 @@ async function boot({ build = BUILD, platform = "ios", files = {}, plugin, ls = 
     const h = await boot({ plugin: store() });
     h.$("proget").click(); await tick(60);
     const text = [...h.w.document.querySelectorAll("#dataview, #prosheet")].map((e) => { const c = e.cloneNode(true); c.querySelectorAll("#fbk, #hacard, script").forEach((x) => x.remove()); return c.textContent; }).join("\n");
-    const left = text.replace("an iPhone and an Android phone", "").replace("Google Sheets", "").match(/.{0,40}(Android|Google|Play Store).{0,30}/g);
+    const left = text.replace("Google Sheets", "").match(/.{0,40}(Android|Google|Play Store).{0,30}/g);
     assert.deepStrictEqual(left, null, "no Android or Google words");
     assert.ok(h.hidden("fbk") && !h.hidden("icloudcard"), "iCloud Backup in place of Cloud Backup");
     assert.strictEqual(h.$("icloudcard").getAttribute("data-grp"), "backup");
