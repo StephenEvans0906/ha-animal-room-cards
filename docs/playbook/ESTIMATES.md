@@ -18,6 +18,9 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-23 | Fold, bar overlap, no-photo cards (quoted 1:20 PM AZ, re-quoted 1:50) | 20:20 | 55-85m then 2:45-3:15 PM AZ | 1h42m (3:02 PM AZ, build 171) | 1.2 | landed inside the re-quoted window |
 | 2026-12-23 | System-bar insets + Tanks compact rows and Sort (quoted 3:55-4:25, then 4:45-5:15 PM AZ) | 22:10 | 45-60m, then +60m | 1h12m (4:22 PM AZ, build 173) | 0.6 | finished ~25m before the window; sort job was faster than quoted |
 | 2026-12-23 | Log picker, sale toast, branding, status colors, one main button (quoted 5:05-5:30, then 5:20-5:45 PM AZ) | 23:26 | 40m + additions | 1h18m (5:44 PM AZ, build 175) | 1.1 | one emulator round caught a real accessibility bug in the new button |
+| 2026-12-23 | Full audit, 6 parallel auditors (quoted 6:20-6:40 PM AZ) | 00:47 | 30-40m | 40m (6:27 PM AZ report) | 1.0 | on time |
+| 2026-12-23 | Audit hotfix: Log sheet first tap (quoted 7:00-7:15 PM AZ) | 01:28 | 20-35m | 23m (6:51 PM AZ, build 176) | 0.8 | |
+| 2026-12-23 | Audit fixes + metric + Log For Several Tanks (quoted 9:45-10:30 PM AZ) | 01:55 | 1h50m-2h35m | 2h03m (8:58 PM AZ, build 178) | 0.85 | one emulator re-run; new apk.yml test gate worked |
 
 ## Calibration so far
 - Docs-only or mockup jobs: ~15 minutes. Don't quote human time.
