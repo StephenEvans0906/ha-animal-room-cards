@@ -228,7 +228,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .xfab { position: fixed; right: max(16px, calc(var(--ir) + 16px)); bottom: calc(var(--navh, 80px) + 16px); z-index: 995; min-width: 56px; height: 56px; padding: 0 20px 0 16px; border: 0; border-radius: 16px; background: var(--a-ac); color: var(--a-on); display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: var(--fs-b); font-weight: 600; box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; transition: padding .15s ease; }
 .xfab .ic { width: 24px; height: 24px; flex: none; }
 .xfab.mini { padding: 0; width: 56px; } .xfab.mini .xl { display: none; }
-.xfab.tpx { bottom: calc(16px + var(--ib)); } /* (a tank page has no bottom bar) */
+.xfab.tpx { bottom: calc(16px + var(--ib)); z-index: 999; } /* (a tank page has no bottom bar; over the page, under a sheet that comes after it) */
 .amenu.up { top: auto; bottom: calc(var(--navh, 80px) + 80px); right: max(16px, calc(var(--ir) + 16px)); }
 .overlay.apptab .mhbtns #moneybuy, .overlay.apptab .mhbtns #moneysale { display: none; } /* (Money's + Add opens them) */
 /* Tanks */
@@ -566,8 +566,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       <div class="tph"><h1 class="mtitle" id="mtitle" tabindex="-1">${esc(t.name)}</h1>${meta ? `<div class="m">${esc(meta)}</div>` : ""}${facts.status ? `<div class="msub due lv-${facts.level}"><i></i>${esc(facts.status)}</div>` : ""}</div>
       <div class="ttabs" role="tablist" aria-label="Tank Sections">${TABS.map(([k, n]) => `<button class="ttab" role="tab" id="tt-${k}" data-ttab="${k}" aria-selected="${k === tab}" aria-controls="tp-${k}" tabindex="${k === tab ? 0 : -1}">${n}</button>`).join("")}</div>
       ${panel("overview", overview)}${panel("water", water)}${panel("livestock", `${p.lsBlock}${p.mapHtml}`)}${panel("log", `${card._sect("Log Something")}${p.logFormHtml}${card._sect("Recent")}${p.recentHtml}`)}
-      ${t.archived ? "" : xfab("tpfab", "plus", "Log", `Log Something For ${t.name}`, "tpx")}
-    </div></div>${m}`;
+    </div></div>${t.archived ? "" : xfab("tpfab", "plus", "Log", `Log Something For ${t.name}`, "tpx")}${m}`; // (outside the page's scroll box: Android gives a fixed button inside one no place on screen for TalkBack)
   }
 
   // ---------- Log sheet ----------

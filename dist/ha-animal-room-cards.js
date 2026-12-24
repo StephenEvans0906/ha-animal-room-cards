@@ -8172,6 +8172,7 @@ class FishRoomCard extends RoomCardBase {
     this._appSortBind();
     if (s.logSheet) this._appChipInView();
     if (ov) { if (s.logSheet) ov.setAttribute("inert", ""); else ov.removeAttribute("inert"); }
+    const tpf = r.getElementById("tpfab"); if (tpf) { if (s.logSheet || s.sortSheet) tpf.setAttribute("inert", ""); else tpf.removeAttribute("inert"); }
     this._appTell();
     this._appDoFocus();
   }

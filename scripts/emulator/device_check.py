@@ -639,6 +639,7 @@ def navigation():
     expect(wait_for("30% Water Change", 15) is not None and foreground(), "Back on Water goes to Overview")
     log_btn = wait_for("Log Something For", 10)
     if expect(log_btn is not None, "the tank page has the Log button"):
+        log(f"     Log button at {log_btn.center()} (bounds {log_btn.get('bounds')}, screen {screen_h()} high)")
         tap(log_btn)
         expect(wait_for("Logging for", 15) is not None, "the Log sheet opens")
         shot("log-sheet")
