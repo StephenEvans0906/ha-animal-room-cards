@@ -42,10 +42,29 @@ public class IsoWidget extends AppWidgetProvider {
         for (int id : ids) mgr.updateAppWidget(id, v);
     }
 
+    // What the app saved, for today by this phone's clock: the app sends the next 7 days ("days": {"YYYY-MM-DD": {sub, rows,
+    // empty}}), so the widget is right on later days too without the app open. Past those days it asks to open the app.
     static JSONObject read(Context ctx) {
         try {
             String s = prefs(ctx).getString(KEY, null);
-            return s == null ? null : new JSONObject(s);
+            if (s == null) return null;
+            JSONObject j = new JSONObject(s);
+            JSONObject days = j.optJSONObject("days");
+            if (days == null) return j;
+            String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+            JSONObject d = days.optJSONObject(today);
+            JSONObject out = new JSONObject();
+            out.put("title", j.optString("title", ""));
+            if (d == null) {
+                out.put("sub", "");
+                out.put("rows", new JSONArray());
+                out.put("empty", "Open " + ctx.getString(R.string.app_name) + " to update");
+            } else {
+                out.put("sub", d.optString("sub", ""));
+                out.put("rows", d.optJSONArray("rows") == null ? new JSONArray() : d.optJSONArray("rows"));
+                out.put("empty", d.optString("empty", ""));
+            }
+            return out;
         } catch (Exception e) { return null; }
     }
 

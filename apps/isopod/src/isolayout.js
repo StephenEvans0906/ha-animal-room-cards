@@ -148,13 +148,14 @@
     const pro = info.pro ? "" : `<div class="iso-card iso-more iso-pro">${row('data-app="pro"', "⭐", info.proName || "Pro", info.limitText || "")}</div>`;
     return bar(card, "More", "") + `<div class="iso-wrap">
       ${pro}
-      <div class="iso-card"><h2>🧺 Supplies</h2>${sup.n ? card._suppliesHtml() : `<div class="muted">Keep leaf litter, substrate, moss, calcium and food here, with a low mark.</div>`}<div class="iso-btns"><button class="iso-btn" id="supadd">➕ Add Supply</button></div></div>
+      <div class="iso-card"><h2>🧺 Supplies</h2>${sup.n ? card._suppliesHtml() : `<div class="muted">Keep leaf litter, substrate, moss, calcium and food here, with a low mark.</div>`}${sup.n ? "" : `<div class="iso-btns"><button class="iso-btn" id="supadd">➕ Add Supply</button></div>`}</div>
       ${A ? `<div class="iso-card iso-more">${row('data-app="reminders"', "🔔", "Daily Reminder", info.reminders || "")}</div>` : ""}
       <div class="iso-card iso-more"><h2>Your Data</h2>
         ${row('id="exportopen"', "⬇️", "Export", "CSV of colonies, log and money, or a full backup")}
         ${A ? row('data-app="backup"', "💾", "Save A Backup File", "Everything on this phone, in one file") : ""}
         ${A ? row('data-app="restore"', "📂", "Restore From A Backup", "Replaces what's on this phone") : ""}
         ${A ? row('data-app="storage"', "📱", "Phone Data", info.counts || "") : ""}
+        ${A && info.restoredAt ? row('data-app="undorestore"', "↩️", "Undo Last Restore", `Puts back what was here before the restore on ${new Date(info.restoredAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`) : ""}
       </div>
       <div class="iso-card iso-more"><h2>Help</h2>
         ${A ? row('data-app="feedback"', "✉️", "Send Feedback", "Ideas, questions or something that went wrong") : ""}
@@ -184,6 +185,7 @@
 
   function go(card, t) {
     const s = st(card);
+    if (card._cancelOk) card._cancelOk(); // (an edit left open says "Discarded Changes", as closing it does)
     Object.assign(s, { tab: t, isoSheet: false, open: null, modal: null, editing: null, editLog: null, confirmDel: null });
     card._render();
     try { W.scrollTo(0, 0); } catch (e) { /* jsdom */ }
@@ -220,6 +222,8 @@
   function back(card) {
     const s = st(card);
     if (s.isoSheet) { s.isoSheet = false; card._render(); return true; }
+    // an entry being edited in a list: Back closes the edit (saying so if something typed is dropped), not the page
+    if (s.editLog && !s.open && !s.modal) { if (card._cancelOk) card._cancelOk(); s.editLog = null; card._render(); return true; }
     if (!s.open && !s.modal && tab(card) !== "colonies") { go(card, "colonies"); return true; }
     return false;
   }

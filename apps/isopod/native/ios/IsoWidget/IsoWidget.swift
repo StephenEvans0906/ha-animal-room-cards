@@ -15,8 +15,14 @@ struct DueProvider: TimelineProvider {
     static let group = "__GROUP__"
     func read() -> DueEntry {
         let raw = UserDefaults(suiteName: DueProvider.group)?.string(forKey: "isowidget") ?? ""
-        guard let data = raw.data(using: .utf8), let o = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+        guard let data = raw.data(using: .utf8), var o = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
             return DueEntry(date: Date(), title: "Due Today", sub: "", rows: [], empty: "Open __NAME__ to see what's due")
+        }
+        // the app sends the next 7 days ("days": {"YYYY-MM-DD": {sub, rows, empty}}): today's, by this iPhone's clock
+        if let days = o["days"] as? [String: Any] {
+            let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+            if let d = days[f.string(from: Date())] as? [String: Any] { o["sub"] = d["sub"]; o["rows"] = d["rows"]; o["empty"] = d["empty"] }
+            else { o["sub"] = ""; o["rows"] = []; o["empty"] = "Open __NAME__ to update" }
         }
         let rows = (o["rows"] as? [[String: Any]] ?? []).prefix(5).map { (($0["name"] as? String) ?? "", ($0["what"] as? String) ?? "") }
         return DueEntry(date: Date(), title: (o["title"] as? String) ?? "Due Today", sub: (o["sub"] as? String) ?? "", rows: Array(rows), empty: (o["empty"] as? String) ?? "")

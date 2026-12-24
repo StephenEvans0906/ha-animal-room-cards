@@ -1619,7 +1619,7 @@ class IsopodRoomCard extends RoomCardBase {
       if (d.problem) alerts.push(d.problem);
       if (care.error) alerts.push(care.error);
       const quickHtml = `<div class="quick two">
-        <button class="qb ${b.status === "completed" ? "on" : ""}" data-q="Misted & Fed" ${busy ? "disabled" : ""}>💧 Misted + Fed</button>
+        <button class="qb ${!(this._mistDue ? this._mistDue(b) : b.status !== "completed") ? "on" : ""}" data-q="Misted & Fed" ${busy ? "disabled" : ""}>💧 Misted + Fed</button>
         <button class="qb" data-q="Protein" ${busy ? "disabled" : ""}>🍤 Protein</button>
         <button class="qb" data-q="Calcium" ${busy ? "disabled" : ""}>🦴 Calcium</button>
         <button class="qb" id="binsold" ${busy ? "disabled" : ""}>💵 Sale</button>

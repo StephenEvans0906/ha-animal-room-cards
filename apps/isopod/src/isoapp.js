@@ -10,6 +10,7 @@
   const CAP = window.Capacitor || null, P = (CAP && CAP.Plugins) || {};
   const native = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
   const LS = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+  const localDay = (t = new Date()) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   const pref = (k, v) => { try { if (v === undefined) return LS ? LS.getItem(`isopod/${k}`) : null; if (LS) { if (v === null) LS.removeItem(`isopod/${k}`); else LS.setItem(`isopod/${k}`, v); } } catch (e) { /* no storage */ } return null; };
 
   if (window.customElements && !customElements.get("ha-card")) {
@@ -72,6 +73,9 @@
     wrap("_split", (b, qty, into, newName) => !(into === "\u0001new" || (newName && !store.lists.tanks.some((x) => x.summary === newName))) || PRO.canAdd());
     // unarchiving one brings a colony back
     wrap("_archiveBin", (b) => !(b && b._d && b._d.archived) || PRO.canAdd());
+    // Undo on "Archived …" brings the colony back: the same gate
+    const act0 = c._toastAct;
+    c._toastAct = function (message, fn) { return act0.call(this, message, /^✅ Archived /.test(String(message)) ? () => (PRO.canAdd() ? fn() : PRO.refuse()) : fn); };
     // the card's Download buttons: on the phone, the share sheet (Save To Files, Drive, email)
     c._exDownload = function (k) { if (!["bins", "log", "money"].includes(k)) return action("backup"); const x = this._exportData(k); return shareFile(x.name, x.csv ? "\uFEFF" + x.text : x.text, x.csv ? "text/csv" : "application/json"); };
   }
@@ -102,7 +106,7 @@
     return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks, log: l.log, supplies: l.supplies, deleted: l.deleted, notes: [] } };
   }
   // the backup file: the lists plus every photo on this phone (photos stay on the phone otherwise, never synced)
-  const PHOTO_KEY = /^tank:iso-[^:]+$/, PHOTO_DATA = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+  const PHOTO_KEY = /^(tank:iso-[^:]+|row:iso-[^:]+:[^:]+)$/, PHOTO_DATA = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
   async function backupFile() {
     const doc = backupDoc();
     try { const ph = ARC.photos; if (ph && ph.available()) doc.photos = (await ph.all()).filter((x) => PHOTO_KEY.test(x.key)).map((x) => ({ key: x.key, at: x.at, data: x.data })); }
@@ -110,15 +114,19 @@
     return doc;
   }
   // → {ok, parsed (FishStore.parseBackup's result), counts} or {ok:false, error}
-  function readBackup(text) {
+  function readBackup(text, opts = {}) {
     let doc; try { doc = JSON.parse(String(text || "").replace(/^\uFEFF/, "")); } catch (e) { return { ok: false, error: "That file isn't an Isopod Grove backup (it can't be read)." }; }
     if (!doc || typeof doc !== "object" || doc.format !== "isopod-backup" || !doc.lists || typeof doc.lists !== "object") return { ok: false, error: "That file isn't an Isopod Grove backup. Use More → Save A Backup File." };
     if (typeof doc.v === "number" && doc.v > 1) return { ok: false, error: "This backup was made by a newer version. Update the app first." };
     const lists = {};
-    for (const [k, n] of Object.entries(LIST_OF)) { if (doc.lists[k] != null && !Array.isArray(doc.lists[k])) return { ok: false, error: `The backup's ${k} list is damaged.` }; lists[n] = doc.lists[k] || []; }
+    // (the card's own Full Backup, on the dashboard or here, keeps each record's JSON as `data`; the app's as `description`)
+    const asItem = (x) => (x && typeof x === "object" && typeof x.description !== "string" && x.data && typeof x.data === "object" ? { summary: x.summary, status: x.status, description: JSON.stringify(x.data) } : x);
+    for (const [k, n] of Object.entries(LIST_OF)) { if (doc.lists[k] != null && !Array.isArray(doc.lists[k])) return { ok: false, error: `The backup's ${k} list is damaged.` }; lists[n] = (doc.lists[k] || []).map(asItem); }
     // the Store's own checks (ids, dates, damaged records): it reads its own format, so the lists are handed over in it
     const parsed = FishStore.parseBackup(JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: 1, exported: doc.made || null, lists }));
     if (!parsed.ok) return { ok: false, error: parsed.error };
+    // a file with nothing usable never replaces what's on the phone
+    if (!opts.allowEmpty && !parsed.counts.tanks && !parsed.counts.log && !parsed.counts.supplies) return { ok: false, error: parsed.skipped.length ? `None of the backup's ${parsed.skipped.length} records could be read, so nothing was changed.` : "That backup has no colonies, log or supplies in it, so nothing was changed." };
     const photos = Array.isArray(doc.photos) ? doc.photos.filter((x) => x && typeof x === "object" && typeof x.key === "string" && PHOTO_KEY.test(x.key) && typeof x.data === "string" && PHOTO_DATA.test(x.data) && Number.isFinite(+x.at)).map((x) => ({ key: x.key, at: +x.at, data: x.data })) : [];
     return { ok: true, parsed, photos };
   }
@@ -147,6 +155,7 @@
           catch (e) { phNote = ` · ⚠️ Photos Not Restored: ${(e && e.message) || e}`; }
         }
         local.notify(); closeSheet();
+        pref("restoredAt", String(Date.now()));
         toast({ message: `✅ Restored: ${c.tanks} ${c.tanks === 1 ? "Colony" : "Colonies"}, ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}${phNote}`, duration: 12000, action: { text: "Undo Restore", action: undoRestore } });
       } catch (e) { $("rgo").disabled = false; toast(`⚠️ Not Restored: ${(e && e.message) || e}`); }
     };
@@ -154,21 +163,27 @@
   }
   async function undoRestore() {
     let t = null; try { t = await store.backend.read("before-restore.json"); } catch (e) { t = null; }
-    const r = t ? readBackup(t) : { ok: false, error: "There's no copy from before the restore." };
+    const r = t ? readBackup(t, { allowEmpty: true }) : { ok: false, error: "There's no copy from before the restore." };
     if (!r.ok) { toast(`⚠️ Couldn't Undo: ${r.error}`); return; }
-    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); local.notify(); toast("↩️ Undone: Your Data Is Back As It Was"); }
+    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); pref("restoredAt", null); local.notify(); toast("↩️ Undone: Your Data Is Back As It Was"); }
     catch (e) { toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
   }
   $("file").addEventListener("change", (e) => {
     const f = e.target.files && e.target.files[0]; e.target.value = "";
     if (!f) return;
-    if (f.size > 50 * 1024 * 1024) { toast("⚠️ That File Is Too Big For A Backup"); return; }
+    if (f.size > 400 * 1024 * 1024) { toast("⚠️ That File Is Too Big For A Backup"); return; }
     const rd = new FileReader(); rd.onload = () => restore(rd.result); rd.onerror = () => toast("⚠️ Couldn't Read That File"); rd.readAsText(f);
   });
 
   // ---------- sample colonies (an empty grove can try the app) ----------
+  let samplesBusy = false;
   async function samples() {
+    if (samplesBusy) return;
     if (store.lists.tanks.length) { toast("Samples Are Only For An Empty Grove"); return; }
+    samplesBusy = true;
+    try { await addSamples(); } finally { samplesBusy = false; }
+  }
+  async function addSamples() {
     const run = (s, d) => IsoScripts.runScript(store, s, d);
     const add = [["Rubber Ducky", "24"], ["Dairy Cow", "60"], ["Powder Orange", "20-30"]];
     try {
@@ -241,13 +256,14 @@
     if (window.__openUrl) window.__openUrl(url); else window.location.href = url;
   }
   function action(name) {
-    if (name === "backup") return backupFile().then((doc) => shareFile(`isopod-grove-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(doc, null, 1), "application/json"));
+    if (name === "backup") return backupFile().then((doc) => { if (!doc.photosError) return doc; toast(`⚠️ Photos Couldn't Be Read (${doc.photosError}): The Backup Has Everything Else`); return new Promise((r) => setTimeout(() => r(doc), 2500)); }).then((doc) => shareFile(`isopod-grove-backup-${localDay()}.json`, JSON.stringify(doc, null, 1), "application/json"));
     if (name === "restore") return $("file").click();
     if (name === "pro") return proSheet();
     if (name === "storage") return dataSheet();
     if (name === "privacy") return privacySheet();
     if (name === "feedback") return feedback();
     if (name === "samples") return samples();
+    if (name === "undorestore") return undoRestore();
     if (name === "reminders") return remSheet();
     if (name === "owner") return toast("The Home Assistant Link Isn't In This Build");
   }
@@ -257,6 +273,7 @@
       version: `${CFG.appName} · Build ${b.number || "Local"}${b.commit ? ` (${b.commit})` : ""}`,
       pro: false, proName: PRO.active ? (TEST ? "Pro (Unlocked On This Test Build)" : "Pro (Unlocked)") : "Pro",
       limitText: PRO.active ? "Unlimited colonies" : `${PRO.activeCount()} of ${PRO.limit} free colonies used`,
+      restoredAt: +pref("restoredAt") || 0,
       reminders: remOn() ? `On · ${hourLabel(remAt())}` : "Off",
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
@@ -265,16 +282,30 @@
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
+  // what is due on each of the next n days: the card's schedule, with anything due today (or overdue) carried to the days
+  // after until it's logged (the card puts overdue care on today only; the plan is worked out again after every save)
+  function dueByDay(n) {
+    let days = []; try { days = card.dueSchedule(n); } catch (e) { return []; }
+    const carry = days.length ? days[0].items.slice() : [];
+    return days.map((d, i) => {
+      const items = d.items.slice();
+      if (i > 0) for (const it of carry) if (!items.some((x) => x.bin === it.bin && x.kind === it.kind)) items.push(it);
+      const by = {}; items.forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); });
+      return { date: d.date, items, named: Object.entries(by).map(([k, v]) => `${k}: ${v.join(", ")}`) };
+    });
+  }
   function widgetJson() {
     if (!card) return null;
     const live = card._model().bins.filter((b) => !b._d.archived);
-    const rows = [];
-    try {
-      const day = card.dueSchedule(1)[0] || { items: [] };
-      const by = {}; day.items.forEach((it) => { (by[it.bin] = by[it.bin] || []).push(it.kind); });
-      Object.entries(by).forEach(([n, k]) => rows.push({ name: n, what: k.join(", ") }));
-    } catch (e) { /* no schedule: nothing listed */ }
-    return { title: "Due Today", sub: live.length ? (rows.length ? `${rows.length} Of ${live.length} ${live.length === 1 ? "Colony" : "Colonies"}` : "All Caught Up 🌿") : "No Colonies Yet", rows: rows.slice(0, 5), empty: live.length ? "Every colony is tended" : `Open ${CFG.appName} to add one`, updated: Date.now() };
+    // today, and the next 6 days for the widget to show by its own clock when the app isn't open
+    const dayOf = (d) => {
+      const by = {}; ((d && d.items) || []).forEach((it) => { (by[it.bin] = by[it.bin] || []).push(it.kind); });
+      const rows = Object.entries(by).map(([n, k]) => ({ name: n, what: k.join(", ") }));
+      return { sub: live.length ? (rows.length ? `${rows.length} Of ${live.length} ${live.length === 1 ? "Colony" : "Colonies"}` : "All Caught Up 🌿") : "No Colonies Yet", rows: rows.slice(0, 5), empty: live.length ? "Every colony is tended" : `Open ${CFG.appName} to add one` };
+    };
+    const plan = dueByDay(7), today = dayOf(plan[0]), days = {};
+    plan.forEach((d) => { days[d.date] = dayOf(d); });
+    return { title: "Due Today", ...today, days, updated: Date.now() };
   }
   function widgetSoon() {
     clearTimeout(widgetTimer);
@@ -288,7 +319,7 @@
   function remPlan() {
     if (!card) return [];
     const [hh, mm] = remAt().split(":").map(Number), now = Date.now(), out = [];
-    let days = []; try { days = card.dueSchedule(14); } catch (e) { days = []; }
+    const days = dueByDay(14);
     days.forEach((d, i) => {
       if (!d.items.length) return;
       const [y, m, dd] = d.date.split("-").map(Number), at = new Date(y, m - 1, dd, hh, mm, 0, 0);
