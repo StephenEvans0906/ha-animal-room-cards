@@ -65,7 +65,7 @@ for (const f of PAGES) {
     let text = (el.getAttribute("aria-label") && !el.textContent.trim() ? el.getAttribute("aria-label") : el.textContent).replace(/\S+@\S+/g, "").trim();
     if (el.matches(".compare tbody th")) continue; // row labels read as sentences (checked below)
     for (const w of text.split(/[\s/(–-]+/)) {
-      if (!/^[a-z]/.test(w)) continue;
+      if (!/^[a-z]/.test(w) || /^iPhones?$/.test(w)) continue; // (iPhone is spelled so)
       assert.fail(`${f}: "${text}" isn't Title Case ("${w}")`);
     }
   }

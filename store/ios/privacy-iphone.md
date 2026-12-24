@@ -1,4 +1,4 @@
-# Privacy Policy: Proposed iPhone Wording (Not Published)
+# Privacy Policy: iPhone Wording (Published 2026-12-24, Approved By Stephen)
 
 `site/privacy.html` says "Siphon … is an Android app" and names Google Play and Android's backup. App Review reads that page, so it has to
 cover the iPhone app too. The Android points stay word for word (`test/test171.js` checks them); this only changes the first sentence
