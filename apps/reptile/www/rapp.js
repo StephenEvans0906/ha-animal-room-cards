@@ -1,0 +1,578 @@
+// Reptile Room app: the screens. Bottom tabs Animals · Today · Log · Money · More, a full-screen page per animal,
+// bottom sheets for every form, a toast with Undo after every save. Rules live elsewhere: ReptileLogic (the Home
+// Assistant scripts' copy) makes every record, ReptileModel works out what the screens show, ReptileStore saves.
+(function () {
+  "use strict";
+  const W = window, D = document;
+  const CFG = Object.assign({ appName: "Reptile Room", proName: "Reptile Room Pro", freeAnimalLimit: 5, feedbackEmail: "" }, W.REPTILE_CONFIG || {});
+  const L = W.ReptileLogic, M = W.ReptileModel, S = W.ReptileStore;
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const $ = (id) => D.getElementById(id);
+  const now = () => (W.__now ? W.__now() : Date.now());
+  const today = () => M.localToday(new Date(now()));
+
+  // ---------- the free / Pro gate: the ONE place that decides (limit from app.config.json, placeholder) ----------
+  const Gate = {
+    limit: +CFG.freeAnimalLimit || 5,
+    isPro: () => !!(db && db.settings.pro),
+    canAddActive: (m) => Gate.isPro() || m.active.length < Gate.limit,
+  };
+  W.ReptileGate = Gate;
+
+  let db = null, model = null, build = null;
+  const ui = { tab: "animals", animal: null, atab: "overview", more: null, logFilter: "all", logShow: 60, moneyShow: 40, sheet: null, open: null };
+  const photos = Object.create(null); // id -> data URL (loaded once)
+
+  const refresh = () => { model = M.build(db.lists, { today: today(), settings: db.settings }); return model; };
+
+  // ---------- toast ----------
+  let toastT = null, undoFn = null;
+  function toast(msg, undo) {
+    $("toastmsg").textContent = msg; undoFn = undo || null;
+    $("toastact").classList.toggle("hidden", !undo);
+    $("toast").classList.remove("hidden");
+    clearTimeout(toastT); toastT = setTimeout(() => { $("toast").classList.add("hidden"); undoFn = null; }, undo ? 7000 : 3500);
+  }
+
+  // ---------- saving: one at a time; a failed save puts everything back ----------
+  let busy = false;
+  // run(fn): fn changes db.lists (returns {msg} or {error}); saved, then the screen redraws and the toast offers Undo
+  async function run(fn, opts = {}) {
+    if (busy) return false;
+    busy = true;
+    const before = db.snapshot();
+    try {
+      const r = fn();
+      if (!r || r.error) { db.restore(before); toast(`⚠️ ${r ? r.error : "Not Saved"}`); return false; }
+      await db.save();
+      refresh(); render(); pushWidget();
+      if (opts.close !== false) closeSheet();
+      const after = db.snapshot();
+      toast(`✅ ${r.msg}`, opts.noUndo ? null : async () => {
+        if (db.snapshot() !== after) { toast("⚠️ Can't Undo: Something Changed Since"); return; }
+        db.restore(before);
+        try { await db.save(); toast("↩️ Undone"); } catch (e) { db.restore(after); toast("⚠️ Couldn't Undo: The Phone Didn't Save"); }
+        refresh(); render(); pushWidget();
+      });
+      return true;
+    } catch (e) {
+      db.restore(before); refresh(); render();
+      toast(`⚠️ Not Saved: ${e && e.message ? e.message : "The Phone Didn't Save"}`);
+      return false;
+    } finally { busy = false; }
+  }
+  // ReptileLogic's records, with the app's own ids ("app-…") so they never clash with Home Assistant's ("ha-…")
+  const appIds = (plan) => { [...plan.adds, ...plan.updates].forEach((o) => { if (o.entity_id === "todo.reptile_log") { const d = JSON.parse(o.description); if (/^ha-/.test(d.id)) d.id = "app-" + d.id.slice(3); o.description = JSON.stringify(d); } }); return plan; };
+  let tick = 0;
+  const stamp = () => { const t = now(); tick = Math.max(tick + 1, t); return tick; };
+  function logEntry(x) {
+    const plan = appIds(L.log(db.forLogic(), { source: "app", ...x }, stamp()));
+    if (!plan.result.ok) return plan.result;
+    db.apply(plan); return plan.result;
+  }
+
+  // ---------- widget (Android home screen; the native side keeps the last rows) ----------
+  function pushWidget() {
+    try {
+      const P = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.ReptileWidget;
+      const data = JSON.stringify(M.widgetData(model));
+      W.__widget = data;
+      if (P && P.update) P.update({ data }).catch(() => {});
+    } catch (e) { /* the widget is optional */ }
+  }
+
+  // ---------- helpers for screens ----------
+  const statusCls = (a) => ({ ok: "ok", due: "warn", late: "late", blue: "blue" }[a.status] || "muted");
+  const nameOf = (id) => (model.byId[id] ? model.byId[id].name : "");
+  const fzName = (id) => { const f = model.allFreezer.find((x) => x.id === id); return f ? f.name : ""; };
+  const photoHtml = (a, big) => {
+    const p = photos[a.id];
+    return `<div class="ph">${p ? `<div class="bgb" style="background-image:url('${p}')"></div><img src="${p}" alt="${esc(a.name)}">` : `<div class="noph" aria-hidden="true">${a.species && /snake|python|boa|colubrid/i.test(a.species) ? "🐍" : a.species && /turtle|tortoise/i.test(a.species) ? "🐢" : "🦎"}</div>`}${big ? "" : ""}</div>`;
+  };
+  const entryText = (l) => {
+    const d = l.d, k = d.type, bits = [];
+    if (k === "feed" || k === "refuse") { if (d.prey) bits.push(d.prey); if (d.preyG) bits.push(`${M.fmtG(d.preyG)} g`); if (d.live) bits.push("Live"); }
+    if (k === "weight" && d.grams) bits.push(M.fmtWeight(d.grams));
+    if (k === "shed" && d.quality) bits.push(M.QUALITY[d.quality] || M.titleCase(d.quality));
+    if (k === "care") bits.push(d.what || "Care");
+    if (k === "freezer") bits.push(`${d.kind === "count" ? "Recount" : d.kind === "pull" ? "Pulled" : "Bought"} ${d.qty} ${fzName(d.item)}`);
+    if (["expense", "sale", "med", "pair", "move"].includes(k) && d.what) bits.push(d.what);
+    if (k === "clutch" && d.count != null) bits.push(`${d.count} ${+d.count === 1 ? "Egg" : "Eggs"}`);
+    if (k === "sale" && d.buyer) bits.push(`To ${d.buyer}`);
+    return bits.join(" · ");
+  };
+  const kindLabel = (l) => (l.d.type === "care" ? "Care" : M.LABEL[l.d.type] || M.titleCase(l.d.type));
+  const FILTERS = [["all", "All"], ["feed", "Feeds"], ["shed", "Sheds"], ["weight", "Weights"], ["care", "Care"], ["health", "Health"], ["breed", "Breeding"], ["freezer", "Freezer"]];
+  const inFilter = (l, f) => f === "all" || (f === "feed" ? ["feed", "refuse"].includes(l.d.type) : f === "shed" ? ["shed", "blue"].includes(l.d.type) : f === "health" ? ["vet", "med", "dose", "waste"].includes(l.d.type) : f === "breed" ? ["pair", "clutch", "hatch"].includes(l.d.type) : f === "care" ? ["care", "clean", "handle"].includes(l.d.type) : l.d.type === f);
+  function logRows(list, opts = {}) {
+    if (!list.length) return `<p class="muted">${esc(opts.empty || "Nothing Logged Yet")}</p>`;
+    let html = "", day = null;
+    list.forEach((l) => {
+      if (l.d.date !== day) { if (day !== null) html += "</div>"; day = l.d.date; html += `<div class="lday">${esc(M.pretty(day, model.today) || "No Date")}</div><div class="list">`; }
+      const amt = l.d.price != null && ["expense", "sale", "freezer"].includes(l.d.type) ? `<span class="amt ${l.d.type === "sale" ? "ok" : "warn"}">${l.d.type === "sale" ? "+" : "−"}${M.money(l.d.price)}</span>` : "";
+      const armed = ui.open === "del:" + l.uid;
+      html += `<div class="lrow"><div class="lt"><span class="lk">${opts.noAnimal || !l.d.animalId ? "" : esc(nameOf(l.d.animalId)) + " · "}${esc(kindLabel(l))}</span>${entryText(l) ? ` <span class="ln">· ${esc(entryText(l))}</span>` : ""}${l.d.note ? `<div class="ln">📝 ${esc(l.d.note)}</div>` : ""}</div>${amt}<button type="button" class="qb ${armed ? "arm" : ""}" data-act="dellog" data-uid="${esc(l.uid)}" aria-label="${armed ? "Tap Again To Delete" : "Delete Entry"}">${armed ? "Tap Again" : "✕"}</button></div>`;
+    });
+    return html + "</div>";
+  }
+
+  // ---------- screens ----------
+  function appbar(title, acts = "", back = false) {
+    return `<header class="appbar">${back ? `<button type="button" class="tbtn icon" data-act="back" aria-label="Back">←</button>` : ""}<h1 id="ptitle" tabindex="-1">${esc(title)}</h1><div class="acts">${acts}</div></header>`;
+  }
+  function animalsScreen() {
+    const m = model;
+    if (!m.animals.length) return appbar(CFG.appName) + `<main><div class="empty"><div class="ei">🦎</div><h2>No Animals Yet</h2><p>Add your first reptile to track feedings, sheds, weights and the freezer.</p><button type="button" class="btn acc" data-act="addanimal">➕ Add An Animal</button><div><button type="button" class="link" data-act="more:backup">Restore From A Backup</button></div></div></main>`;
+    const cards = m.active.map((a) => `<button type="button" class="acard st-${a.status}" data-act="animal" data-id="${esc(a.id)}">${photoHtml(a)}<div class="ab"><div class="an">${esc(a.name)}</div>${a.species || a.morph ? `<div class="as">${esc([a.species, a.morph].filter(Boolean).join(" · "))}</div>` : ""}<div class="ast ${statusCls(a)}">${esc(a.statusText)}</div><div class="chips">${a.lastW ? `<span class="chip">⚖️ ${esc(M.fmtWeight(a.lastW.g))}</span>` : ""}${a.shedSoon ? `<span class="chip">🐍 ${esc(a.shedSoon)}</span>` : ""}${a.alerts.map((x) => `<span class="chip warn">⚠️ ${esc(x.text)}</span>`).join("")}</div></div></button>`).join("");
+    const arch = m.archived.length ? `<div class="foot"><button type="button" data-act="more:archived">Archived (${m.archived.length}) ›</button></div>` : "";
+    return appbar(CFG.appName, `<button type="button" class="tbtn" data-act="addanimal">➕ Animal</button>`) + `<main>${m.active.length ? `<div class="grid">${cards}</div>` : `<div class="empty"><div class="ei">🗃️</div><h2>Every Animal Is Archived</h2><p>Archived animals keep their history.</p><button type="button" class="btn acc" data-act="addanimal">➕ Add An Animal</button></div>`}${arch}</main><button type="button" class="fab" data-act="log" aria-label="Log Something">✏️ Log</button>`;
+  }
+  function todayScreen() {
+    const m = model;
+    const rowBtns = (r) => {
+      if (r.kind === "feed") return `<button type="button" class="qb acc" data-act="quickfeed" data-id="${esc(r.a.id)}">Fed</button><button type="button" class="qb" data-act="log" data-id="${esc(r.a.id)}" data-kind="refuse">Refused</button>`;
+      if (r.kind === "care") return `<button type="button" class="qb acc" data-act="caredone" data-id="${esc(r.a.id)}" data-care="${esc(r.care.k)}">Done</button>`;
+      if (r.kind === "freezer") return `<button type="button" class="qb" data-act="fzbuy" data-id="${esc(r.f.id)}">Bought</button>`;
+      if (r.kind === "shed") return `<button type="button" class="qb" data-act="log" data-id="${esc(r.a.id)}" data-kind="shed">Log Shed</button>`;
+      return "";
+    };
+    const rows = m.todayRows.map((r) => `<div class="trow s-${r.state}"><button type="button" class="tt" ${r.a ? `data-act="animal" data-id="${esc(r.a.id)}"` : `data-act="more:freezer"`}><div class="tn">${esc(r.a ? r.a.name : "Freezer")}</div><div class="tx">${esc(r.text)}</div></button><div class="tdo">${rowBtns(r)}</div></div>`).join("");
+    const up = m.upcoming.map((a) => `<div class="trow s-ok"><button type="button" class="tt" data-act="animal" data-id="${esc(a.id)}"><div class="tn">${esc(a.name)}</div><div class="tx">${esc(a.statusText)}</div></button></div>`).join("");
+    const fz = m.freezer.length ? `<button type="button" class="card" style="display:block;width:100%;text-align:left" data-act="more:freezer"><div class="small muted">Freezer</div><div class="chips">${m.freezer.map((f) => `<span class="chip ${f.empty ? "late" : f.low ? "warn" : ""}">${esc(f.count)} ${esc(f.name)}</span>`).join("")}</div></button>` : "";
+    const body = !m.active.length ? `<div class="empty"><div class="ei">📅</div><h2>Nothing To Do Yet</h2><p>Feeds, care and freezer reminders show here once you add an animal.</p><button type="button" class="btn acc" data-act="addanimal">➕ Add An Animal</button></div>`
+      : `${rows ? `<div class="sect">Needs Doing</div>${rows}` : `<div class="empty"><div class="ei">✅</div><h2>All Caught Up</h2><p>Nothing is due today.</p></div>`}${up ? `<div class="sect">Coming Up This Week</div>${up}` : ""}${fz ? `<div class="sect">Freezer</div>${fz}` : ""}`;
+    return appbar("Today", `<button type="button" class="tbtn" data-act="log">✏️ Log</button>`) + `<main>${body}</main>`;
+  }
+  function logScreen() {
+    const list = model.logs.filter((l) => inFilter(l, ui.logFilter)).slice().reverse();
+    const shown = list.slice(0, ui.logShow);
+    return appbar("Log", `<button type="button" class="tbtn acc" data-act="log">➕ Log</button>`) + `<main><div class="fchips" role="group" aria-label="Show">${FILTERS.map(([k, t]) => `<button type="button" data-act="lfilter" data-f="${k}" aria-pressed="${ui.logFilter === k}">${t}</button>`).join("")}</div>${!model.logs.length ? `<div class="empty"><div class="ei">📓</div><h2>Nothing Logged Yet</h2><p>Feeds, sheds, weights and care you log show here, newest first.</p><button type="button" class="btn acc" data-act="log">✏️ Log Something</button></div>` : logRows(shown, { empty: "Nothing Logged Of This Kind Yet" })}${list.length > shown.length ? `<button type="button" class="btn wide" data-act="logmore">Show More (${list.length - shown.length})</button>` : ""}</main>`;
+  }
+  function moneyScreen() {
+    const mo = model.money, yr = model.today.slice(0, 4);
+    const box = (t, p) => `<div class="card"><div class="small muted">${t}</div><div class="stat3"><div><b class="ok">${M.money(p.in)}</b><span>In</span></div><div><b class="warn">${M.money(p.out)}</b><span>Spent</span></div><div><b class="${p.net >= 0 ? "ok" : "late"}">${p.net > 0 ? "+" : ""}${M.money(p.net)}</b><span>Net</span></div></div></div>`;
+    const all = mo.spends.concat(mo.sales).sort((a, b) => (b.d.sortKey || 0) - (a.d.sortKey || 0));
+    const shown = all.slice(0, ui.moneyShow);
+    return appbar("Money", `<button type="button" class="tbtn" data-act="purchase">🧾 Purchase</button><button type="button" class="tbtn" data-act="sale">💵 Sale</button>`) + `<main>${box("This Month", mo.month)}${box(`This Year (${yr})`, mo.year)}${box("All Time", mo.all)}<div class="sect">Transactions</div>${all.length ? logRows(shown) : `<div class="empty"><div class="ei">💵</div><h2>No Money Logged Yet</h2><p>Log what you buy and sell to see where the money goes. Freezer purchases with a price count here too.</p></div>`}${all.length > shown.length ? `<button type="button" class="btn wide" data-act="moneymore">Show More (${all.length - shown.length})</button>` : ""}</main>`;
+  }
+  function moreScreen() {
+    if (ui.more === "freezer") return freezerScreen();
+    if (ui.more === "archived") return archivedScreen();
+    if (ui.more === "settings") return settingsScreen();
+    if (ui.more === "backup") return backupScreen();
+    const item = (k, i, t, s) => `<button type="button" data-act="more:${k}"><span class="mi" aria-hidden="true">${i}</span><span class="mt">${t}${s ? `<span class="ms">${esc(s)}</span>` : ""}</span><span class="chev" aria-hidden="true">›</span></button>`;
+    const fzs = model.freezer.length ? model.freezer.map((f) => `${f.count} ${f.name}`).join(" · ") : "No Feeder Sizes Yet";
+    return appbar("More") + `<main><div class="card mlist" style="padding:0 4px">${item("freezer", "🧊", "Freezer", fzs)}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}${item("settings", "⚙️", "Settings", "Feeding Day, Retry After A Refusal")}${item("backup", "💾", "Backup & Restore", "Save a copy of everything to a file")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : `Free: Up To ${Gate.limit} Active Animals`)}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
+  }
+  function freezerScreen() {
+    const rows = model.freezer.map((f) => `<div class="card"><div class="frow"><div class="fc ${f.empty ? "late" : f.low ? "warn" : ""}">${esc(f.count)}</div><div class="fn"><b>${esc(f.name)}</b><span class="muted small">${f.weeks != null ? `About ${Math.max(0, Math.floor(f.weeks))} ${Math.floor(f.weeks) === 1 ? "Week" : "Weeks"} Left` : "No Animal Eats These Yet"}${f.eaters.length ? ` · ${esc(f.eaters.map((a) => a.name).join(", "))}` : ""}${f.unitCost ? ` · ${M.money(f.unitCost)} Each` : ""}</span></div></div><div class="chips" style="margin-top:10px"><button type="button" class="qb acc" data-act="fzbuy" data-id="${esc(f.id)}">Bought</button><button type="button" class="qb" data-act="fzcount" data-id="${esc(f.id)}">Recount</button><button type="button" class="qb" data-act="fzedit" data-id="${esc(f.id)}">Edit</button></div></div>`).join("");
+    return appbar("Freezer", `<button type="button" class="tbtn" data-act="fzadd">➕ Size</button>`, true) + `<main>${rows || `<div class="empty"><div class="ei">🧊</div><h2>No Feeder Sizes Yet</h2><p>Add the frozen feeders you keep (Small Mice, Weaned Rats…) to count them and get a warning before you run out.</p><button type="button" class="btn acc" data-act="fzadd">➕ Add A Feeder Size</button></div>`}${rows ? `<div class="sect">History</div>${logRows(model.logs.filter((l) => l.d.type === "freezer").slice().reverse().slice(0, 40), { empty: "Nothing Logged Yet" })}` : ""}</main>`;
+  }
+  function archivedScreen() {
+    const rows = model.archived.map((a) => `<div class="trow"><button type="button" class="tt" data-act="animal" data-id="${esc(a.id)}"><div class="tn">${esc(a.name)}</div><div class="tx">${esc(a.species || "")}</div></button><div class="tdo"><button type="button" class="qb" data-act="unarchive" data-id="${esc(a.id)}">Bring Back</button></div></div>`).join("");
+    return appbar("Archived Animals", "", true) + `<main>${rows || `<div class="empty"><div class="ei">🗃️</div><h2>Nothing Archived</h2><p>An animal you archive (sold, rehomed or passed away) keeps its history here.</p></div>`}</main>`;
+  }
+  function settingsScreen() {
+    const fd = Number.isInteger(+db.settings.feedDay) ? +db.settings.feedDay : -1, rd = +db.settings.retryDays || 4;
+    return appbar("Settings", "", true) + `<main><div class="card"><div class="sect" style="margin-top:0">Feeding Day</div><p class="muted small">Feed on one day of the week? Next feeds move to that day.</p><div class="fchips">${[[-1, "Any Day"]].concat(M.WEEKDAYS.map((d, i) => [i, d])).map(([v, t]) => `<button type="button" data-act="setfd" data-v="${v}" aria-pressed="${fd === v}">${t}</button>`).join("")}</div></div><div class="card"><div class="sect" style="margin-top:0">After A Refusal</div><p class="muted small">Offer food again after this many days.</p><div class="fchips">${[2, 3, 4, 5, 7].map((v) => `<button type="button" data-act="setrd" data-v="${v}" aria-pressed="${rd === v}">${v} Days</button>`).join("")}</div></div><div class="card"><div class="sect" style="margin-top:0">Units</div><p class="muted small">Weights in grams with ounces beside them, temperatures in °F, doses in mL.</p></div></main>`;
+  }
+  function backupScreen() {
+    return appbar("Backup & Restore", "", true) + `<main><div class="card"><div class="sect" style="margin-top:0">Save A Backup</div><p class="muted small">One file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as Google Drive or email.</p><button type="button" class="btn acc wide" data-act="export">⬇️ Save Backup File</button></div><div class="card"><div class="sect" style="margin-top:0">Restore</div><p class="muted small">Replaces everything on this phone with the backup's content.</p><button type="button" class="btn wide" data-act="import">📂 Restore From A File</button></div></main>`;
+  }
+  function animalPage() {
+    const a = model.byId[ui.animal];
+    if (!a) { ui.animal = null; return null; }
+    const q = (k, i, t) => `<button type="button" data-act="${k === "fed" ? "quickfeed" : "log"}" data-id="${esc(a.id)}" data-kind="${k}"><span class="qi" aria-hidden="true">${i}</span>${t}</button>`;
+    const quick = a.archived ? "" : `<div class="qgrid">${q("fed", "🍽️", "Fed")}${q("refuse", "🙅", "Refused")}${q("weight", "⚖️", "Weigh")}${q("shed", "🐍", "Shed")}${q("blue", "🔵", "In Blue")}${q("care", "💦", "Care")}${q("note", "📝", "Note")}${q("more", "➕", "More")}</div>`;
+    const tabs = `<div class="tabs" role="tablist">${[["overview", "Overview"], ["history", "History"], ["details", "Details"]].map(([k, t]) => `<button type="button" role="tab" aria-selected="${ui.atab === k}" data-act="atab" data-t="${k}">${t}</button>`).join("")}</div>`;
+    let body = "";
+    if (ui.atab === "overview") {
+      const lf = a.lastFeed, ls = a.lastShed;
+      body += `<div class="card"><div class="kv"><span>Last Fed</span><span>${lf ? `${esc(M.ago(lf.d.date, model.today))}${lf.d.prey ? ` · ${esc(lf.d.prey)}` : ""}` : "Not Yet"}</span><span>Feeds Every</span><span>${a.noFeedTracking ? "No Schedule" : `${a.feedDays || 7} Days`}</span><span>Last Shed</span><span>${ls ? `${esc(M.ago(ls.d.date, model.today))}${a.shedAvg ? ` · Every ~${a.shedAvg} Days` : ""}` : "Not Yet"}</span><span>Weight</span><span>${a.lastW ? `${esc(M.fmtWeight(a.lastW.g))} · ${esc(M.ago(a.lastW.date, model.today))}` : "Not Weighed Yet"}</span>${a.freezerItem ? `<span>Feeder</span><span>${esc(fzName(a.freezerItem))}</span>` : ""}</div></div>`;
+      if (a.alerts.length) body += a.alerts.map((x) => `<div class="trow s-warn"><div class="tt"><div class="tn warn">⚠️ ${esc(x.text)}</div></div></div>`).join("");
+      if (a.weights.length >= 2) body += `<div class="sect">Weight</div><div class="card">${weightChart(a.weights)}</div>`;
+      if (a.careDue.length) body += `<div class="sect">Care Schedule</div>` + a.careDue.map((c) => `<div class="trow s-${c.isDue ? (c.late > 0 ? "late" : "due") : "ok"}"><div class="tt"><div class="tn">${esc(c.name)}</div><div class="tx">Every ${c.every} ${c.every === 1 ? "Day" : "Days"} · ${c.isDue ? (c.late > 0 ? `${c.late} ${c.late === 1 ? "Day" : "Days"} Late` : "Due Today") : `Next ${esc(M.pretty(c.due, model.today))}`}</div></div>${a.archived ? "" : `<div class="tdo"><button type="button" class="qb ${c.isDue ? "acc" : ""}" data-act="caredone" data-id="${esc(a.id)}" data-care="${esc(c.k)}">Done</button></div>`}</div>`).join("");
+    } else if (ui.atab === "history") {
+      body += logRows(a.logs.slice().reverse().slice(0, 200), { noAnimal: true, empty: "Nothing Logged Yet For This Animal" });
+    } else {
+      const rows = [["Species", a.species], ["Sex", a.sex], ["Morph", a.morph], ["Hets", a.hets], ["Prey", a.prey], ["Freezer Feeder", fzName(a.freezerItem)], ["Feeds Every", a.noFeedTracking ? "No Schedule" : `${a.feedDays || 7} Days`], ["Enclosure", a.enclosure], ["Acquired", M.realDate(a.acquired) ? M.pretty(a.acquired) + ", " + a.acquired.slice(0, 4) : a.acquired], ["Breeder / Source", a.source], ["Notes", a.notes]].filter((r) => r[1]);
+      body += `<div class="card"><div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${esc(v)}</span>`).join("")}</div></div><button type="button" class="btn wide" data-act="editanimal" data-id="${esc(a.id)}">✏️ Edit Details</button><button type="button" class="btn wide" data-act="photo" data-id="${esc(a.id)}">📷 ${photos[a.id] ? "Change Photo" : "Add A Photo"}</button>${a.archived ? `<button type="button" class="btn wide" data-act="unarchive" data-id="${esc(a.id)}">Bring Back From Archive</button>` : `<button type="button" class="btn wide ${ui.open === "arch:" + a.id ? "arm" : ""}" data-act="archive" data-id="${esc(a.id)}">${ui.open === "arch:" + a.id ? "Tap Again To Archive" : "🗃️ Archive"}</button>`}<button type="button" class="btn wide ${ui.open === "delanimal:" + a.id ? "arm" : "danger"}" data-act="delanimal" data-id="${esc(a.id)}">${ui.open === "delanimal:" + a.id ? `Tap Again: Delete ${esc(a.name)} And Its History` : "🗑️ Delete Animal"}</button>`;
+    }
+    return `<div class="apage">${appbar(a.name, a.archived ? "" : `<button type="button" class="tbtn" data-act="editanimal" data-id="${esc(a.id)}" aria-label="Edit ${esc(a.name)}">✏️</button>`, true)}<main><div class="hero">${photoHtml(a, true)}</div><div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}${quick}${tabs}${body}</main></div>`;
+  }
+  function weightChart(ws) {
+    const pts = ws.slice(-24), w = 320, h = 120, pad = 18;
+    const gs = pts.map((p) => p.g), lo = Math.min(...gs), hi = Math.max(...gs), span = hi - lo || 1;
+    const t0 = M.dnum(pts[0].date), t1 = M.dnum(pts[pts.length - 1].date), ts = t1 - t0 || 1;
+    const xy = pts.map((p) => [pad + ((M.dnum(p.date) - t0) / ts) * (w - pad * 2), h - pad - ((p.g - lo) / span) * (h - pad * 2)]);
+    return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Weight from ${M.fmtG(pts[0].g)} g to ${M.fmtG(pts[pts.length - 1].g)} g"><polyline fill="none" stroke="#e39b3f" stroke-width="2.5" stroke-linejoin="round" points="${xy.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ")}"/>${xy.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="#dcbc82"/>`).join("")}<text x="${pad}" y="12" fill="#a9997f" font-size="11">${M.fmtG(hi)} g</text><text x="${pad}" y="${h - 3}" fill="#a9997f" font-size="11">${M.fmtG(lo)} g</text></svg>`;
+  }
+
+  const TABS = [["animals", "🦎", "Animals"], ["today", "📅", "Today"], ["log", "📓", "Log"], ["money", "💵", "Money"], ["more", "☰", "More"]];
+  function render() {
+    if (!model) return;
+    const scr = ui.animal ? animalPage() : null;
+    const html = scr || (ui.tab === "today" ? todayScreen() : ui.tab === "log" ? logScreen() : ui.tab === "money" ? moneyScreen() : ui.tab === "more" ? moreScreen() : animalsScreen());
+    const nav = `<nav class="nav" aria-label="Sections">${TABS.map(([k, i, t]) => `<button type="button" data-act="tab" data-t="${k}" ${!ui.animal && ui.tab === k ? 'aria-current="page"' : ""}><span class="ni" aria-hidden="true">${i}</span><span>${t}${k === "today" && model.dueCount ? `<span class="badge" aria-label="${model.dueCount} due">${model.dueCount}</span>` : ""}</span></button>`).join("")}</nav>`;
+    const next = html + nav;
+    const app = $("app");
+    if (app.__html !== next) { app.innerHTML = next; app.__html = next; }
+  }
+  function go(fn) { ui.open = null; fn(); render(); const t = $("ptitle"); if (t) t.focus({ preventScroll: true }); W.scrollTo(0, 0); }
+
+  // ---------- sheets ----------
+  function openSheet(kind, data = {}) {
+    ui.sheet = { kind, ...data };
+    const html = sheetHtml(ui.sheet);
+    $("sheethost").innerHTML = `<div class="overlay" data-act="sheetbg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shtitle"><div class="grab" aria-hidden="true"></div>${html}</div></div>`;
+    const first = $("sheethost").querySelector("[autofocus]") || $("shtitle"); if (first) first.focus({ preventScroll: true });
+    bindSheet();
+  }
+  function closeSheet() { ui.sheet = null; $("sheethost").innerHTML = ""; }
+  const sh = (title) => `<div class="sh"><h2 id="shtitle" tabindex="-1">${esc(title)}</h2><button type="button" class="tbtn icon" data-act="close" aria-label="Close">✕</button></div>`;
+  const acts = (save) => `<div class="err hidden" id="sherr" role="alert"></div><div class="acts"><button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn acc" data-act="save">${esc(save)}</button></div>`;
+  const animalOpts = (sel, any) => (any ? `<option value="">${esc(any)}</option>` : "") + model.active.map((a) => `<option value="${esc(a.id)}" ${a.id === sel ? "selected" : ""}>${esc(a.name)}</option>`).join("");
+  const KINDS = [["feed", "Fed"], ["refuse", "Refused"], ["weight", "Weight"], ["shed", "Shed"], ["blue", "In Blue"], ["care", "Care"], ["waste", "Waste"], ["handle", "Handled"], ["clean", "Cleaned"], ["vet", "Vet"], ["med", "Medication"], ["pair", "Paired"], ["clutch", "Clutch Laid"], ["note", "Note"]];
+  function sheetHtml(s) {
+    const td = today();
+    if (s.kind === "log") {
+      const a = model.byId[s.id] || model.active[0], k = s.type || "feed";
+      const fzSel = (cur) => `<option value="">Not From The Freezer</option>${model.freezer.map((f) => `<option value="${esc(f.id)}" ${f.id === cur ? "selected" : ""}>${esc(f.name)} (${f.count} Left)</option>`).join("")}<option value="__live" ${cur === "__live" ? "selected" : ""}>Live</option>`;
+      let extra = "";
+      if (k === "feed" || k === "refuse") extra = `<label>Feeder<select id="f_fz">${fzSel(a && a.freezerItem)}</select></label><div class="row2"><label>Prey <span class="opt">(Optional)</span><input id="f_prey" value="${esc(a ? a.prey : "")}" autocomplete="off"></label><label>Prey Weight (g) <span class="opt">(Optional)</span><input id="f_preyg" inputmode="decimal"></label></div><label class="check"><input type="checkbox" id="f_pull" ${a && a.freezerItem ? "checked" : ""}> Take One Out Of The Freezer Count</label>`;
+      if (k === "weight") extra = `<label>Weight (g)<input id="f_g" inputmode="decimal" autofocus aria-describedby="f_oz"></label><div class="hint" id="f_oz">${a && a.lastW ? `Last: ${esc(M.fmtWeight(a.lastW.g))}` : ""}</div>`;
+      if (k === "shed") extra = `<label>Shed</label><div class="pick" role="radiogroup">${Object.entries(M.QUALITY).map(([q, t], i) => `<button type="button" role="radio" data-act="pickq" data-v="${q}" aria-pressed="${i === 0}" aria-checked="${i === 0}">${t}</button>`).join("")}</div>`;
+      if (k === "care") extra = `<label>What<select id="f_care">${M.CARE.map(([c, n]) => `<option value="${c}" ${c === s.care ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`;
+      if (k === "med") extra = `<div class="row2"><label>Medication<input id="f_what" autocomplete="off"></label><label>Dose (mL) <span class="opt">(Optional)</span><input id="f_dose" inputmode="decimal"></label></div>`;
+      if (k === "pair") extra = `<label>Paired With<input id="f_what" autocomplete="off"></label>`;
+      if (k === "clutch") extra = `<label>Eggs<input id="f_count" inputmode="numeric"></label>`;
+      if (!a) return sh("Log") + `<p class="muted">Add an animal first.</p><div class="acts"><button type="button" class="btn acc" data-act="addanimal">➕ Add An Animal</button></div>`;
+      return sh(`Log For ${a.name}`) + `<label>Animal<select id="f_animal">${animalOpts(a.id)}</select></label><label>What Happened</label><div class="pick" role="radiogroup">${KINDS.map(([v, t]) => `<button type="button" role="radio" data-act="pickk" data-v="${v}" aria-pressed="${v === k}" aria-checked="${v === k}">${t}</button>`).join("")}</div>${extra}<div class="row2"><label>Date<input id="f_date" type="date" value="${esc(s.date || td)}" max="${td}"></label><div></div></div><label>Note <span class="opt">(Optional)</span><textarea id="f_note" maxlength="500"></textarea></label>` + acts("Save");
+    }
+    if (s.kind === "animal") {
+      const a = s.id ? model.byId[s.id] : null, v = (k) => esc(a ? (a[k] == null ? "" : a[k]) : "");
+      const care = (a && a.care) || {};
+      return sh(a ? `Edit ${a.name}` : "Add An Animal") + `<label>Name<input id="a_name" value="${v("name")}" autocomplete="off" maxlength="60" ${a ? "" : "autofocus"}></label><div class="row2"><label>Species <span class="opt">(Optional)</span><input id="a_species" value="${v("species")}" autocomplete="off" placeholder="Ball Python"></label><label>Morph <span class="opt">(Optional)</span><input id="a_morph" value="${v("morph")}" autocomplete="off"></label></div><label>Sex</label><div class="pick" role="radiogroup">${["Male", "Female", "Unknown"].map((x) => `<button type="button" role="radio" data-act="picks" data-v="${x}" aria-pressed="${(a ? a.sex : "") === x}" aria-checked="${(a ? a.sex : "") === x}">${x}</button>`).join("")}</div><div class="row2"><label>Feeds Every (Days)<input id="a_feed" inputmode="numeric" value="${a ? (a.noFeedTracking ? "0" : a.feedDays || "") : "7"}"></label><label>Prey <span class="opt">(Optional)</span><input id="a_prey" value="${v("prey")}" autocomplete="off" placeholder="Small Rat"></label></div><div class="hint">0 means no feeding schedule.</div><label>Freezer Feeder <span class="opt">(Optional)</span><select id="a_fz"><option value="">None</option>${model.freezer.map((f) => `<option value="${esc(f.id)}" ${a && a.freezerItem === f.id ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>${model.freezer.length ? "" : `<div class="hint">Add feeder sizes under More → Freezer.</div>`}<div class="row2"><label>Acquired <span class="opt">(Optional)</span><input id="a_acq" type="date" value="${v("acquired")}" max="${td}"></label>${a ? "<div></div>" : `<label>Paid $ <span class="opt">(Optional)</span><input id="a_paid" inputmode="decimal"></label>`}</div><label>Enclosure <span class="opt">(Optional)</span><input id="a_enc" value="${v("enclosure")}" autocomplete="off"></label><label>Breeder / Source <span class="opt">(Optional)</span><input id="a_src" value="${v("source")}" autocomplete="off"></label><div class="sect">Care Schedule <span class="muted small">(Every N Days, Optional)</span></div><div class="row2">${M.CARE.map(([k, n]) => `<label>${esc(n)}<input id="a_care_${k}" inputmode="numeric" value="${esc(care[k] || "")}"></label>`).join("")}</div><label>Notes <span class="opt">(Optional)</span><textarea id="a_notes" maxlength="2000">${v("notes")}</textarea></label>` + acts(a ? "Save Changes" : "Add Animal");
+    }
+    if (s.kind === "money") {
+      const sale = s.sale;
+      return sh(sale ? "Log A Sale" : "Log A Purchase") + `<label>What<input id="m_what" autocomplete="off" maxlength="120" autofocus></label><div class="row2"><label>${sale ? "Price $" : "Cost $"}<input id="m_price" inputmode="decimal"></label><label>How Many <span class="opt">(Optional)</span><input id="m_count" inputmode="numeric"></label></div>${sale ? `<div class="row2"><label>Buyer <span class="opt">(Optional)</span><input id="m_buyer" autocomplete="off"></label><label>Fees $ <span class="opt">(Optional)</span><input id="m_fee" inputmode="decimal"></label></div>` : ""}<label>Category</label><div class="pick" role="radiogroup">${(sale ? ["Animal", "Feeders", "Supplies", "Other"] : ["Supplies", "Food", "Enclosure", "Heat / Light", "Vet", "Animal", "Other"]).map((c, i) => `<button type="button" role="radio" data-act="pickc" data-v="${esc(c)}" aria-pressed="${i === 0}" aria-checked="${i === 0}">${esc(c)}</button>`).join("")}</div><label>For <span class="opt">(Optional)</span><select id="m_animal">${animalOpts("", "General")}</select></label><div class="row2"><label>Date<input id="m_date" type="date" value="${td}" max="${td}"></label><div></div></div><label>Note <span class="opt">(Optional)</span><textarea id="m_note" maxlength="500"></textarea></label>` + acts("Save");
+    }
+    if (s.kind === "fzitem") {
+      const f = s.id ? model.allFreezer.find((x) => x.id === s.id) : null;
+      return sh(f ? `Edit ${f.name}` : "Add A Feeder Size") + `<label>Name<input id="z_name" value="${esc(f ? f.name : "")}" autocomplete="off" maxlength="60" placeholder="Small Rats" ${f ? "" : "autofocus"}></label><div class="row2"><label>Warn At <span class="opt">(Optional)</span><input id="z_low" inputmode="numeric" value="${esc(f && f.low != null ? f.low : "")}"></label>${f ? "<div></div>" : `<label>How Many Now <span class="opt">(Optional)</span><input id="z_qty" inputmode="numeric"></label>`}</div><div class="hint">A warning shows when the count reaches this, or when less than two weeks are left.</div>${f ? `<label class="check"><input type="checkbox" id="z_unused" ${f.unused ? "checked" : ""}> No Longer Used (Hide It)</label>` : ""}` + acts(f ? "Save Changes" : "Add Size");
+    }
+    if (s.kind === "fzbuy" || s.kind === "fzcount") {
+      const f = model.freezer.find((x) => x.id === s.id); if (!f) return sh("Freezer") + `<p class="muted">This size is gone.</p>`;
+      return sh(s.kind === "fzbuy" ? `Bought ${f.name}` : `Recount ${f.name}`) + `<div class="row2"><label>${s.kind === "fzbuy" ? "How Many" : "How Many Are In The Freezer"}<input id="z_qty" inputmode="numeric" autofocus></label>${s.kind === "fzbuy" ? `<label>Total Paid $ <span class="opt">(Optional)</span><input id="z_price" inputmode="decimal"></label>` : "<div></div>"}</div><div class="hint">Now: ${esc(f.count)}</div><div class="row2"><label>Date<input id="z_date" type="date" value="${today()}" max="${today()}"></label><div></div></div>` + acts("Save");
+    }
+    if (s.kind === "pro") {
+      return sh(CFG.proName) + `<p>Free keeps up to <b>${Gate.limit} active animals</b> with everything else included. ${esc(CFG.proName)} removes the limit.</p><p class="muted small">Prices and purchase come with the store release. Archived animals don't count toward the limit.</p>${Gate.isPro() ? `<p class="ok"><b>✅ Unlocked On This Phone</b></p>` : ""}<div class="acts"><button type="button" class="btn" data-act="close">Not Now</button>${build ? `<button type="button" class="btn acc" data-act="protest">${Gate.isPro() ? "Turn Off (Test Build)" : "Unlock (Test Build)"}</button>` : ""}</div>`;
+    }
+    if (s.kind === "restore") {
+      return sh("Restore This Backup?") + `<p>${esc(s.info.counts.animals)} ${s.info.counts.animals === 1 ? "Animal" : "Animals"}, ${esc(s.info.counts.log)} Log Entries, ${esc(s.info.counts.freezer)} Feeder Sizes.</p><p class="warn">Everything on this phone now is replaced.</p>` + acts("Restore");
+    }
+    return sh("");
+  }
+  const val = (id) => { const e = $(id); return e ? String(e.value || "").trim() : ""; };
+  const pressed = (act) => { const b = $("sheethost").querySelector(`[data-act="${act}"][aria-pressed="true"]`); return b ? b.dataset.v : ""; };
+  const sheetErr = (msg, focusId) => { const e = $("sherr"); e.textContent = `⚠️ ${msg}`; e.classList.remove("hidden"); if (focusId && $(focusId)) $(focusId).focus(); return false; };
+  const numIn = (id, label, { min = 0, max = 1e6, int = false, req = false } = {}) => {
+    const raw = val(id).replace(/[$,\s]/g, "");
+    if (!raw) return req ? { err: `${label}: Enter A Number` } : { v: null };
+    const n = +raw;
+    if (!isFinite(n) || n < min || n > max || (int && n !== Math.trunc(n))) return { err: `${label}: Enter ${int ? "A Whole Number" : "A Number"}${min > 0 ? ` Above ${min === 0.01 ? 0 : min - (int ? 1 : 0)}` : ""}` };
+    return { v: n };
+  };
+  const dateIn = (id) => { const d = val(id) || today(); if (!M.realDate(d)) return { err: "Date: Pick A Real Date" }; if (d > today()) return { err: "Date: Can't Be In The Future" }; return { v: d }; };
+  function bindSheet() {
+    const g = $("f_g"); if (g) g.addEventListener("input", () => { const n = +g.value.replace(/,/g, ""); $("f_oz").textContent = n > 0 ? `= ${M.g2oz(n)} oz` : ""; });
+    const an = $("f_animal"); if (an) an.addEventListener("change", () => openSheet("log", { id: an.value, type: pressed("pickk") || "feed", date: val("f_date") }));
+  }
+  function saveSheet() {
+    const s = ui.sheet; if (!s) return;
+    if (s.kind === "log") {
+      const a = model.byId[val("f_animal")]; if (!a) return sheetErr("Pick An Animal");
+      const type = pressed("pickk") || "feed", dt = dateIn("f_date"); if (dt.err) return sheetErr(dt.err, "f_date");
+      const x = { type, animal: a.name, date: dt.v, note: val("f_note") || undefined };
+      let pull = null;
+      if (type === "feed" || type === "refuse") {
+        const fz = val("f_fz"), pg = numIn("f_preyg", "Prey Weight", { min: 0.01, max: 100000 }); if (pg.err) return sheetErr(pg.err, "f_preyg");
+        if (fz === "__live") x.live = true; else if (fz) x.freezer_item = fz; else x.from_shop = true;
+        if (val("f_prey")) x.prey = val("f_prey");
+        if (pg.v != null) x.grams = pg.v;
+        if (fz && fz !== "__live" && $("f_pull") && $("f_pull").checked) pull = fz;
+      }
+      if (type === "weight") { const w = numIn("f_g", "Weight", { min: 0.01, max: 100000, req: true }); if (w.err) return sheetErr(w.err, "f_g"); x.grams = w.v; }
+      if (type === "shed") x.quality = pressed("pickq") || "clean";
+      if (type === "care") { const c = M.CARE.find((r) => r[0] === val("f_care")) || M.CARE[0]; x.what = c[2]; x.extra = { care: c[0] }; }
+      if (type === "med") { if (!val("f_what")) return sheetErr("Medication: Enter Its Name", "f_what"); x.what = val("f_what"); const d = numIn("f_dose", "Dose", { min: 0.001, max: 1000 }); if (d.err) return sheetErr(d.err, "f_dose"); if (d.v != null) x.extra = { doseMl: d.v }; }
+      if (type === "pair") { if (!val("f_what")) return sheetErr("Paired With: Enter A Name", "f_what"); x.what = val("f_what"); }
+      if (type === "clutch") { const c = numIn("f_count", "Eggs", { min: 0, max: 500, int: true, req: true }); if (c.err) return sheetErr(c.err, "f_count"); x.count = c.v; }
+      const label = type === "weight" ? `Weighed ${M.fmtWeight(x.grams)}` : type === "care" ? x.what : type === "shed" ? `Shed (${M.QUALITY[x.quality]})` : M.LABEL[type] || KINDS.find((k) => k[0] === type)[1];
+      return run(() => {
+        const r = logEntry(x); if (!r.ok) return { error: r.error };
+        if (pull) { const r2 = logEntry({ type: "freezer", item: pull, kind: "pull", qty: 1, animal: a.name, date: dt.v }); if (!r2.ok) return { error: r2.error }; }
+        return { msg: `Logged: ${a.name} ${label}${pull ? ` · ${fzName(pull)} Taken From The Freezer` : ""}` };
+      });
+    }
+    if (s.kind === "animal") {
+      const a = s.id ? model.byId[s.id] : null, name = M.titleCase(val("a_name").replace(/\s+/g, " "));
+      if (!name) return sheetErr("Name: Give The Animal A Name", "a_name");
+      if (model.animals.some((o) => o.name.toLowerCase() === name.toLowerCase() && (!a || o.id !== a.id))) return sheetErr(`Name: ${name} Already Exists`, "a_name");
+      const fd = numIn("a_feed", "Feeds Every", { min: 0, max: 3650, int: true }); if (fd.err) return sheetErr(fd.err, "a_feed");
+      const care = {}; for (const [k, n] of M.CARE) { const c = numIn(`a_care_${k}`, n, { min: 0, max: 3650, int: true }); if (c.err) return sheetErr(c.err, `a_care_${k}`); if (c.v) care[k] = c.v; }
+      const acq = val("a_acq"); if (acq && (!M.realDate(acq) || acq > today())) return sheetErr("Acquired: Pick A Past Date", "a_acq");
+      const paid = a ? { v: null } : numIn("a_paid", "Paid", { min: 0, max: 1e6 }); if (paid.err) return sheetErr(paid.err, "a_paid");
+      const ch = { species: M.titleCase(val("a_species")), morph: M.titleCase(val("a_morph")), sex: pressed("picks"), prey: M.titleCase(val("a_prey")), freezerItem: val("a_fz"), acquired: acq, enclosure: val("a_enc"), source: val("a_src"), notes: val("a_notes"), care, noFeedTracking: fd.v === 0, feedDays: fd.v ? fd.v : fd.v === 0 ? "" : 7 };
+      if (!a && !Gate.canAddActive(model)) { closeSheet(); openSheet("pro"); return false; }
+      return run(() => {
+        if (a) {
+          if (name !== a.name) ch.name = name;
+          const plan = L.update(db.forLogic(), { animal: a.name, changes: ch }, stamp());
+          // ReptileLogic matches by name; with two names that start alike, pick this record by its uid
+          if (!plan.result.ok) return { error: plan.result.error };
+          if (plan.updates[0]) plan.updates[0].item = a.uid;
+          db.apply(plan); return { msg: `Saved ${name}` };
+        }
+        const plan = L.update(db.forLogic(), { animal: name, add: true, changes: { ...ch, acquired: acq || today() } }, stamp());
+        if (!plan.result.ok) return { error: plan.result.error };
+        db.apply(plan);
+        if (paid.v != null) { const r = logEntry({ type: "expense", what: name, price: paid.v, cat: "Animal", animal: name, date: acq || today() }); if (!r.ok) return { error: r.error }; }
+        return { msg: `Added ${name}` };
+      });
+    }
+    if (s.kind === "money") {
+      const what = M.titleCase(val("m_what")); if (!what) return sheetErr("What: Enter What It Was", "m_what");
+      const p = numIn("m_price", s.sale ? "Price" : "Cost", { min: 0, max: 1e7, req: true }); if (p.err) return sheetErr(p.err, "m_price");
+      const c = numIn("m_count", "How Many", { min: 1, max: 1e6, int: true }); if (c.err) return sheetErr(c.err, "m_count");
+      const fee = s.sale ? numIn("m_fee", "Fees", { min: 0, max: 1e7 }) : { v: null }; if (fee.err) return sheetErr(fee.err, "m_fee");
+      const dt = dateIn("m_date"); if (dt.err) return sheetErr(dt.err, "m_date");
+      const an = model.byId[val("m_animal")];
+      const x = { type: s.sale ? "sale" : "expense", what, price: p.v, cat: pressed("pickc") || "Other", date: dt.v, note: val("m_note") || undefined };
+      if (an) x.animal = an.name;
+      if (c.v != null) x.count = c.v;
+      if (s.sale && val("m_buyer")) x.buyer = val("m_buyer");
+      if (fee.v) x.extra = { fee: fee.v };
+      return run(() => { const r = logEntry(x); return r.ok ? { msg: `${s.sale ? "Sale" : "Purchase"} Logged: ${what} ${M.money(p.v)}` } : { error: r.error }; });
+    }
+    if (s.kind === "fzitem") {
+      const name = M.titleCase(val("z_name").replace(/\s+/g, " ")); if (!name) return sheetErr("Name: Enter The Feeder Size", "z_name");
+      const f = s.id ? model.allFreezer.find((x) => x.id === s.id) : null;
+      if (model.allFreezer.some((o) => o.name.toLowerCase() === name.toLowerCase() && (!f || o.id !== f.id))) return sheetErr(`Name: ${name} Already Exists`, "z_name");
+      const low = numIn("z_low", "Warn At", { min: 0, max: 100000, int: true }); if (low.err) return sheetErr(low.err, "z_low");
+      const qty = f ? { v: null } : numIn("z_qty", "How Many", { min: 0, max: 100000, int: true }); if (qty.err) return sheetErr(qty.err, "z_qty");
+      return run(() => {
+        if (f) {
+          const it = db.lists.freezer.find((x) => x.uid === f.uid); const d = M.P(it.description);
+          Object.assign(d, { name, low: low.v, unused: !!($("z_unused") && $("z_unused").checked), updated: now(), v: 1 }); it.description = JSON.stringify(d); it.summary = name;
+          return { msg: `Saved ${name}` };
+        }
+        let id = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "feeder";
+        if (db.lists.freezer.some((x) => M.P(x.description).id === id)) id += "_" + Math.floor(now() / 1000);
+        db.lists.freezer.push({ uid: S.newUid(), summary: name, status: "needs_action", description: JSON.stringify({ id, name, low: low.v, updated: now(), v: 1 }) });
+        if (qty.v != null) { const r = logEntry({ type: "freezer", item: id, kind: "count", qty: qty.v, date: today() }); if (!r.ok) return { error: r.error }; }
+        return { msg: `Added ${name}` };
+      });
+    }
+    if (s.kind === "fzbuy" || s.kind === "fzcount") {
+      const f = model.freezer.find((x) => x.id === s.id); if (!f) return closeSheet();
+      const q = numIn("z_qty", "How Many", { min: s.kind === "fzbuy" ? 1 : 0, max: 100000, int: true, req: true }); if (q.err) return sheetErr(q.err, "z_qty");
+      const pr = s.kind === "fzbuy" ? numIn("z_price", "Total Paid", { min: 0, max: 1e7 }) : { v: null }; if (pr.err) return sheetErr(pr.err, "z_price");
+      const dt = dateIn("z_date"); if (dt.err) return sheetErr(dt.err, "z_date");
+      return run(() => {
+        const x = { type: "freezer", item: f.id, kind: s.kind === "fzbuy" ? "buy" : "count", qty: q.v, date: dt.v }; if (pr.v != null) x.price = pr.v;
+        const r = logEntry(x); return r.ok ? { msg: s.kind === "fzbuy" ? `Bought ${q.v} ${f.name}` : `${f.name} Recounted: ${q.v}` } : { error: r.error };
+      });
+    }
+    if (s.kind === "restore") return doRestore(s.info);
+  }
+
+  // ---------- actions ----------
+  const animalById = (id) => model.byId[id];
+  function quickFeed(id) {
+    const a = animalById(id); if (!a) return;
+    const fz = a.freezerItem && model.freezer.find((f) => f.id === a.freezerItem);
+    run(() => {
+      const x = { type: "feed", animal: a.name, date: today() }; if (a.prey) x.prey = a.prey;
+      if (fz) x.freezer_item = fz.id; else x.from_shop = true;
+      const r = logEntry(x); if (!r.ok) return { error: r.error };
+      if (fz) { const r2 = logEntry({ type: "freezer", item: fz.id, kind: "pull", qty: 1, animal: a.name, date: today() }); if (!r2.ok) return { error: r2.error }; }
+      return { msg: `Logged: ${a.name} Fed${fz ? ` · ${fz.name} Taken From The Freezer (${fz.count - 1} Left)` : ""}` };
+    });
+  }
+  function careDone(id, k) {
+    const a = animalById(id), c = M.CARE.find((r) => r[0] === k); if (!a || !c) return;
+    run(() => { const r = logEntry({ type: "care", animal: a.name, what: c[2], date: today(), extra: { care: k } }); return r.ok ? { msg: `Logged: ${a.name} ${c[2]}` } : { error: r.error }; });
+  }
+  function setAnimal(id, changes, msg) {
+    const a = animalById(id); if (!a) return;
+    run(() => { const plan = L.update(db.forLogic(), { animal: a.name, changes }, stamp()); if (!plan.result.ok) return { error: plan.result.error }; if (plan.updates[0]) plan.updates[0].item = a.uid; db.apply(plan); return { msg }; });
+  }
+  function deleteAnimal(id) {
+    const a = animalById(id); if (!a) return;
+    run(() => {
+      db.lists.log.filter((l) => M.P(l.description).animalId === a.id).map((l) => l.uid).forEach((uid) => db.remove("log", uid, now()));
+      db.remove("animals", a.uid, now());
+      ui.animal = null; return { msg: `Deleted ${a.name}` };
+    }).then(async (ok) => { if (ok && photos[a.id]) { /* the photo file goes only once Undo is no longer possible: keep it */ } });
+  }
+  function deleteLog(uid) {
+    const it = db.lists.log.find((x) => x.uid === uid); if (!it) return;
+    const d = M.P(it.description);
+    run(() => {
+      db.remove("log", uid, now());
+      // a feed taken from the freezer: its pull goes with it (logged in the same tap, same animal, same day, 1 ms later)
+      let linked = 0;
+      if (["feed", "refuse"].includes(d.type) && d.freezerItem) {
+        const p = db.lists.log.find((x) => { const e = M.P(x.description); return e.type === "freezer" && e.kind === "pull" && e.item === d.freezerItem && e.animalId === d.animalId && e.date === d.date && Math.abs((e.ts || 0) - (d.ts || 0)) <= 5; });
+        if (p) { db.remove("log", p.uid, now()); linked = 1; }
+      }
+      return { msg: `Deleted: ${d.animalId ? nameOf(d.animalId) + " " : ""}${M.LABEL[d.type] || "Entry"}${linked ? " (And Its Freezer Pull)" : ""}` };
+    }, { close: false });
+  }
+  async function pickPhoto(id) {
+    const inp = $("photofile"); inp.value = "";
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      try {
+        const url = await shrink(f);
+        await db.setPhoto(id, url); photos[id] = url; render(); toast("✅ Photo Saved");
+      } catch (e) { toast("⚠️ Couldn't Use That Photo"); }
+    };
+    inp.click();
+  }
+  // a photo kept whole (never cropped), at most 1600 px on its longest side
+  function shrink(file) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onerror = () => rej(new Error("read"));
+      r.onload = () => {
+        const img = new Image();
+        img.onerror = () => rej(new Error("image"));
+        img.onload = () => {
+          const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = D.createElement("canvas");
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          res(c.toDataURL("image/jpeg", 0.85));
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+  async function doExport() {
+    try {
+      const text = await db.exportBackup(new Date(now())), name = `reptile-room-backup-${today()}.json`;
+      const C = W.Capacitor, FS = C && C.Plugins && C.Plugins.Filesystem, SH = C && C.Plugins && C.Plugins.Share;
+      if (C && C.isNativePlatform && C.isNativePlatform() && FS && SH) {
+        const w = await FS.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" });
+        await SH.share({ title: "Reptile Room Backup", files: [w.uri], dialogTitle: "Save Backup File" });
+        toast("✅ Backup Ready: Pick Where To Keep It");
+      } else {
+        const a = D.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name;
+        W.__lastDownload = { name, text };
+        if (!W.__noDownload) a.click();
+        toast("✅ Backup File Saved");
+      }
+    } catch (e) { toast(e && /cancel/i.test(String(e.message)) ? "Backup Not Shared" : "⚠️ Couldn't Make The Backup File"); }
+  }
+  function doImport() {
+    const inp = $("backupfile"); inp.value = "";
+    inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => importText(String(r.result)); r.onerror = () => toast("⚠️ Couldn't Read That File"); r.readAsText(f); };
+    inp.click();
+  }
+  function importText(text) {
+    const info = S.readBackup(text);
+    if (!info.ok) return toast(`⚠️ ${info.error}`);
+    openSheet("restore", { info });
+  }
+  async function doRestore(info) {
+    const ok = await run(() => { db.lists = info.lists; db.settings = info.settings; return { msg: `Restored ${info.counts.animals} ${info.counts.animals === 1 ? "Animal" : "Animals"} And ${info.counts.log} Log Entries` }; }, { noUndo: true });
+    if (ok) { for (const [id, p] of Object.entries(info.photos)) { try { await db.setPhoto(id, p); photos[id] = p; } catch (e) { /* the lists are what matter */ } } ui.more = null; ui.tab = "animals"; render(); }
+  }
+  let buildTaps = 0;
+
+  D.addEventListener("click", (ev) => {
+    const el = ev.target.closest("[data-act]"); if (!el) return;
+    const act = el.dataset.act, id = el.dataset.id;
+    if (act === "sheetbg") { if (ev.target === el) closeSheet(); return; }
+    // tap-twice actions: the first tap arms, a tap elsewhere disarms
+    const armKey = act === "dellog" ? "del:" + el.dataset.uid : act === "archive" ? "arch:" + id : act === "delanimal" ? "delanimal:" + id : null;
+    if (armKey) {
+      if (ui.open !== armKey) { ui.open = armKey; render(); return; }
+      ui.open = null;
+      if (act === "dellog") deleteLog(el.dataset.uid); else if (act === "archive") setAnimal(id, { archived: true }, `Archived ${animalById(id).name}`); else deleteAnimal(id);
+      return;
+    }
+    if (ui.open && !el.closest(".sheet")) { ui.open = null; }
+    switch (act) {
+      case "tab": go(() => { ui.tab = el.dataset.t; ui.animal = null; ui.more = null; }); break;
+      case "animal": go(() => { ui.animal = id; ui.atab = "overview"; }); break;
+      case "back": back(); break;
+      case "atab": ui.atab = el.dataset.t; render(); break;
+      case "addanimal": if (!Gate.canAddActive(model)) openSheet("pro"); else openSheet("animal"); break;
+      case "editanimal": openSheet("animal", { id }); break;
+      case "log": { const k = el.dataset.kind; openSheet("log", { id: id || (ui.animal || ""), type: k && k !== "more" ? k : "feed" }); break; }
+      case "quickfeed": quickFeed(id); break;
+      case "caredone": careDone(id, el.dataset.care); break;
+      case "unarchive": if (!Gate.canAddActive(model)) openSheet("pro"); else setAnimal(id, { archived: false }, `${animalById(id).name} Is Back`); break;
+      case "photo": pickPhoto(id); break;
+      case "purchase": openSheet("money", { sale: false }); break;
+      case "sale": openSheet("money", { sale: true }); break;
+      case "lfilter": ui.logFilter = el.dataset.f; ui.logShow = 60; render(); break;
+      case "logmore": ui.logShow += 100; render(); break;
+      case "moneymore": ui.moneyShow += 100; render(); break;
+      case "fzadd": openSheet("fzitem"); break;
+      case "fzedit": openSheet("fzitem", { id }); break;
+      case "fzbuy": openSheet("fzbuy", { id }); break;
+      case "fzcount": openSheet("fzcount", { id }); break;
+      case "setfd": db.settings.feedDay = +el.dataset.v; run(() => ({ msg: `Feeding Day: ${+el.dataset.v < 0 ? "Any Day" : M.WEEKDAYS[+el.dataset.v]}` }), { close: false }); break;
+      case "setrd": db.settings.retryDays = +el.dataset.v; run(() => ({ msg: `After A Refusal: ${el.dataset.v} Days` }), { close: false }); break;
+      case "export": doExport(); break;
+      case "import": doImport(); break;
+      case "protest": db.settings.pro = !Gate.isPro(); run(() => ({ msg: Gate.isPro() ? `${CFG.proName} Unlocked (Test Build)` : `${CFG.proName} Off (Test Build)` }), { noUndo: true }); break;
+      case "buildline": if (++buildTaps >= 7) { buildTaps = 0; toast("Home Assistant Link Isn't In This Version Yet"); } break;
+      case "close": closeSheet(); break;
+      case "save": saveSheet(); break;
+      case "pickk": openSheet("log", { id: val("f_animal"), type: el.dataset.v, date: val("f_date") }); break;
+      case "pickq": case "picks": case "pickc": el.parentNode.querySelectorAll("button").forEach((b) => { const on = b === el; b.setAttribute("aria-pressed", on); b.setAttribute("aria-checked", on); }); break;
+      default:
+        if (act.startsWith("more:")) {
+          const k = act.slice(5);
+          if (k === "pro") openSheet("pro");
+          else if (k === "feedback") { const u = `mailto:${CFG.feedbackEmail}?subject=${encodeURIComponent(`${CFG.appName} Feedback`)}&body=${encodeURIComponent(`\n\n— ${CFG.appName} ${build ? `test build ${build.number}` : "1.0"}, ${navigator.userAgent}`)}`; W.__lastMail = u; if (!W.__noDownload) W.location.href = u; toast("✉️ Opening Your Email App"); }
+          else go(() => { ui.tab = "more"; ui.animal = null; ui.more = k; });
+        }
+    }
+  });
+  D.addEventListener("keydown", (e) => { if (e.key === "Escape") back(); });
+  // Android Back: sheet → animal page → More screen → Animals → leave
+  function back() {
+    if (ui.sheet) { closeSheet(); return true; }
+    if (ui.animal) { go(() => { ui.animal = null; }); return true; }
+    if (ui.more) { go(() => { ui.more = null; }); return true; }
+    if (ui.tab !== "animals") { go(() => { ui.tab = "animals"; }); return true; }
+    return false;
+  }
+  W.__reptileBack = back;
+  $("toastact").addEventListener("click", () => { const f = undoFn; undoFn = null; $("toast").classList.add("hidden"); if (f) f(); });
+
+  async function start(backend) {
+    db = await S.open(backend);
+    for (const it of db.lists.animals) { const id = M.P(it.description).id; if (id) { const p = await db.photo(id); if (p) photos[id] = p; } }
+    refresh();
+    try { if (location.protocol === "file:") throw 0; const r = await fetch("build.json", { cache: "no-store" }); if (r.ok) build = await r.json(); } catch (e) { build = null; }
+    render(); pushWidget();
+    const C = W.Capacitor, App = C && C.Plugins && C.Plugins.App;
+    if (App && App.addListener) {
+      App.addListener("backButton", () => { if (!back()) App.exitApp(); });
+      App.addListener("resume", () => { refresh(); render(); pushWidget(); });
+    }
+    // the day changes at midnight: redraw so "Today" moves on
+    setInterval(() => { if (model && model.today !== today()) { refresh(); render(); pushWidget(); } }, 60000);
+    W.__reptile = { db, ui, get model() { return model; }, render, refresh, importText, Gate, start };
+  }
+  W.__reptileStart = start;
+  if (!W.__reptileManualStart) start().catch((e) => { $("app").innerHTML = `<main><div class="empty"><div class="ei">⚠️</div><h2>Couldn't Open Your Data</h2><p>${esc(e && e.message)}</p></div></main>`; });
+})();
