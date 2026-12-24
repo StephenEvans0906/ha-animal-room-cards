@@ -1183,7 +1183,8 @@
         // not saved (storage full, a failed write): back on the widget's list, ticked, to log on the next open
         let kept = false;
         if (retry.length && P.SiphonWidget.putBack) { try { await P.SiphonWidget.putBack({ queue: JSON.stringify(retry) }); kept = true; } catch (e) {} }
-        const okMsg = done.length ? `✅ Logged From Widget: ${done.join(" · ")}` : "";
+        const from = q.every((it) => it && it.from === "siri") ? "Siri" : "Widget"; // (Siri: a Siphon Pro "Mark Done" on iPhone)
+        const okMsg = done.length ? `✅ Logged From ${from}: ${done.join(" · ")}` : "";
         if (bad.length) {
           toast({ message: `${okMsg ? `${okMsg} · ` : ""}⚠️ Not Logged: ${bad.join(" · ")}${kept ? " · Still Waiting On The Widget: Siphon Tries Again Next Time It Opens" : ""}` });
           if (ids.length && card._toastUndo) setTimeout(() => card._toastUndo(okMsg, "todo.fish_log", ids), 6000); // Undo for the ones that did log
@@ -1192,14 +1193,26 @@
         else if (okMsg) toast({ message: okMsg });
         if (card._render) card._render();
       }
-      if (open && open.today === true && APPL) navGo("today"); // the Today widget's header, Next Up or a reminder: Today
-      if (open && open.pro === true && !window.SiphonPro.active) { try { show("card"); } catch (e) {} proSheetOpen(); } // the Free widget's footer
+      if (open && typeof open.shortcut === "string") shortcutGo(open); // a home screen shortcut, quick action or Siri
+      else if (open && open.today === true && APPL) navGo("today"); // the Today widget's header, Next Up or a reminder: Today
+      if (open && typeof open.shortcut === "string") { /* (a shortcut opens only its own place) */ }
+      else if (open && open.pro === true && !window.SiphonPro.active) { try { show("card"); } catch (e) {} proSheetOpen(); } // the Free widget's footer
       else if (open && open.tank && card.widgetOpen) { try { show("card"); } catch (e) {} card.widgetOpen(open.tank, open.open); }
       widgetLater();
     })().finally(() => { widgetTaking = null; });
     return widgetTaking;
   }
   window.SiphonWidgetTake = widgetTake; // (tests)
+  // Shortcuts (tests 880-889): Android's long-press shortcuts, iPhone quick actions and Siri leave the widget's open note
+  // as {shortcut: "wc" | "feed" | "test" | "today", tank?}; anything else is dropped with a toast, never guessed at.
+  function shortcutGo(o) {
+    const kind = String(o.shortcut || "").slice(0, 12), tank = typeof o.tank === "string" && /^[\w.:-]{1,80}$/.test(o.tank) ? o.tank : "";
+    try { show("card"); } catch (e) {}
+    if (kind === "today") { if (APPL) navGo("today"); return { ok: true, how: "today" }; }
+    if (!startCard() || !card.shortcutOpen) return { ok: false, error: "Not Ready" };
+    try { return card.shortcutOpen(kind, tank); } catch (e) { toast({ message: `⚠️ Couldn't Open That Shortcut: ${(e && e.message) || e}` }); return { ok: false, error: String((e && e.message) || e) }; }
+  }
+  window.SiphonShortcutGo = shortcutGo; // (tests)
   // iPhone: a tap on a widget or a notification can arrive just after the app is back in front (once the take running now is done)
   if (IOS && P.SiphonWidget && P.SiphonWidget.addListener) P.SiphonWidget.addListener("widgetOpen", () => { Promise.resolve(widgetTaking).then(widgetTake, widgetTake); });
   function widgetLater() { if (!native) return; clearTimeout(widgetTimer); widgetTimer = setTimeout(() => { widgetWrite(); }, 1500); }
