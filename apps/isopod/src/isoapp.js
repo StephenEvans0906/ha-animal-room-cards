@@ -209,6 +209,8 @@
   function closeSheet() { $("appsheet").classList.add("hidden"); $("sheetbody").innerHTML = ""; try { if (sheetFrom && sheetFrom.focus) sheetFrom.focus(); } catch (e) { /* gone */ } }
   $("sheetx").addEventListener("click", closeSheet);
   $("appsheet").addEventListener("click", (e) => { if (e.target.id === "appsheet") closeSheet(); });
+  // a tap in the app's sheet (Replace Everything, Pro) that lands on the bottom bar as the sheet closes isn't a tab change
+  $("appsheet").addEventListener("click", () => { window.__isoSheetTapAt = Date.now(); }, true);
   const sheetOpen = () => !$("appsheet").classList.contains("hidden");
 
   let pricesAsked = false;
@@ -361,6 +363,34 @@
 
   function changed() { widgetSoon(); remSoon(); }
 
+  // ---------- the Monday reset (Home Assistant's weekly automation, which the phone has no other stand-in for) ----------
+  // isopod_add checks a new bin off "until next Monday", and Home Assistant unchecks bins each Monday. Without that, a bin
+  // that was never misted stayed "Tended" for ever. So: a bin checked off with no misting on record, added before this
+  // week's Monday, is unchecked (due), as Monday's reset would have left it. Bins with a misting date follow their schedule.
+  const isoAdded = (v) => {
+    const t = String(v || "").trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+    const m = t.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4})$/); if (!m) return "";
+    const mo = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(m[1].toLowerCase());
+    return mo < 0 ? "" : `${m[3]}-${String(mo + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}`;
+  };
+  let resetting = false;
+  async function weeklyReset() {
+    if (resetting || !window.IsopodLogic || !IsopodLogic.weekStartOf) return 0;
+    const wk = IsopodLogic.weekStartOf(localDay()), ops = [];
+    for (const it of store.lists.tanks) {
+      if (it.status !== "completed") continue;
+      let d; try { d = JSON.parse(it.description || "{}"); } catch (e) { continue; }
+      if (d.archived || String(d.last_care || "").trim()) continue;
+      const add = isoAdded(d.added);
+      if (add && add < wk) ops.push({ op: "update", list: "tanks", uid: it.uid, description: it.description, status: "needs_action" });
+    }
+    if (!ops.length) return 0;
+    resetting = true;
+    try { await local.run(async () => { await store.applyOps(ops); }); local.notify(); } catch (e) { /* tried again at the next start or new day */ } finally { resetting = false; }
+    return ops.length;
+  }
+  window.IsoApp.weeklyReset = weeklyReset;
+
   // ---------- start ----------
   function render() { if (card) card._render(); }
   function startCard() {
@@ -371,7 +401,7 @@
     card.hass = local.hass;
     fitToast();
     $("boot").classList.add("hidden");
-    widgetSoon(); remSoon();
+    widgetSoon(); remSoon(); weeklyReset();
     if (BILL) BILL.start().then(() => render(), () => {});
   }
   // Android Back: the app's sheet, then a card popup (its own Back history), then the Log sheet / other tabs, then leave
@@ -383,11 +413,11 @@
       if (card && ARC.ISOAPP.back(card)) return;
       if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp();
     });
-    P.App.addListener("resume", () => { render(); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); });
+    P.App.addListener("resume", () => { weeklyReset(); render(); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); });
   }
   // a new day while the app stays open: Today and the widget follow
   let day = new Date().toDateString();
-  setInterval(() => { const d = new Date().toDateString(); if (d !== day) { day = d; render(); widgetSoon(); remSoon(); } }, 60000);
+  setInterval(() => { const d = new Date().toDateString(); if (d !== day) { day = d; weeklyReset(); render(); widgetSoon(); remSoon(); } }, 60000);
 
   (async () => {
     try { await store.load(); }

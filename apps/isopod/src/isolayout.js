@@ -110,6 +110,13 @@ select, input, textarea { background: #0d1f13; border-color: var(--iso-line); }
 .modal .x { min-width: 48px; min-height: 48px; }
 .iso-sheet .modal { padding-top: 10px; }
 .iso-sheet .sect2 { margin: 14px 0 4px; }
+.iso-sheet .sect2 + .iso-row { border-top: 0; }
+.iso-sheet .mtitle:focus { outline: none; }
+.iso-app[data-page=colonies] { padding-bottom: calc(var(--ib, 0px) + 160px); }
+/* 48 px tap targets on the card's own small buttons (the dashboard keeps its sizes) */
+.qb, .modal button.link, .lbtns button, .mchip, .segb, .modal .iso-chips button, summary { min-height: 48px; }
+.lbtns button { min-width: 48px; }
+.modal button.link { padding: 0 8px; }
 `;
 
   const st = (card) => card._state;
@@ -185,7 +192,7 @@ select, input, textarea { background: #0d1f13; border-color: var(--iso-line); }
       const test = filterOf(card, c), counts = Object.fromEntries(FILTERS.map(([k]) => [k, c.live.filter(test[k]).length]));
       let f = s.isoFilter && counts[s.isoFilter] ? s.isoFilter : "all";
       const shown = c.live.filter(test[f]);
-      const chips = c.live.length >= 4 ? `<div class="iso-chips iso-filter" role="group" aria-label="Show">${FILTERS.filter(([k]) => k === "all" || counts[k]).map(([k, n]) => `<button data-isofilter="${k}" class="${k === f ? "on" : ""}" aria-pressed="${k === f}">${n} ${counts[k]}</button>`).join("")}</div>` : "";
+      const chips = c.live.length >= 4 && FILTERS.some(([k]) => k !== "all" && counts[k]) ? `<div class="iso-chips iso-filter" role="group" aria-label="Show">${FILTERS.filter(([k]) => k === "all" || counts[k]).map(([k, n]) => `<button data-isofilter="${k}" class="${k === f ? "on" : ""}" aria-pressed="${k === f}">${n} ${counts[k]}</button>`).join("")}</div>` : "";
       const Bt = B(); let tot = 0, anyCount = false;
       if (Bt) for (const b of c.live) { const x = Bt.countOf(b); if (x.n != null) { tot += x.n; anyCount = true; } }
       const due = dueCount(card, c), probs = counts.problem;
@@ -239,7 +246,7 @@ select, input, textarea { background: #0d1f13; border-color: var(--iso-line); }
   function money(card, c) {
     const m = c.money || { sales: [], spends: [] };
     const has = m.sales.length || m.spends.length;
-    const recent = [...m.sales.map((e) => ({ ...e, _in: true })), ...m.spends].sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 8);
+    const recent = [...m.sales.map((e) => ({ ...e, _in: true })), ...m.spends].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (+b.sortKey || 0) - (+a.sortKey || 0) || ((b.item && b.item._idx) || 0) - ((a.item && a.item._idx) || 0)).slice(0, 8);
     const fm = ARC.fmtMoney || ((v) => `$${(+v || 0).toFixed(2)}`);
     const body = `${card._moneyTileHtml({ sales: m.sales, spends: m.spends, slim: false })}
       <div class="iso-btns" style="margin:12px 0"><button class="iso-btn" id="buyopen">🧾 Purchase</button><button class="iso-btn" id="saleopen">💵 Sale / Trade</button></div>
@@ -297,9 +304,19 @@ select, input, textarea { background: #0d1f13; border-color: var(--iso-line); }
     return `<div class="iso-app" data-page="${t}">${html}</div>${nav(card, c)}${sheet}${tool}`;
   }
 
+  // a tap that lands on the bottom bar right after a tap in a sheet or popup (a double tap on Save as it closes) is the same
+  // tap, not a tab change: it would hide the save's toast and Undo, or drop what's typed
+  const TAP_THROUGH_MS = 600;
+  // (tests that tap faster than a person set W.__isoTapGuardMs; test1042 checks the guard itself)
+  function tappedThrough(card) { const at = Math.max(card._isoSheetTapAt || 0, W.__isoSheetTapAt || 0); return Date.now() - at < (W.__isoTapGuardMs != null ? W.__isoTapGuardMs : TAP_THROUGH_MS); }
+  // something typed in the card's open popup (a note, a count): leaving by a tab says Discarded Changes, as ✕ does
+  function ovTyped(card) {
+    const ov = card.shadowRoot.getElementById("ov"); if (!ov) return false;
+    return [...ov.querySelectorAll("input, textarea")].some((el) => !["date", "checkbox", "radio", "hidden", "file"].includes(el.type) && el.value.trim() !== "" && el.value !== el.defaultValue);
+  }
   function go(card, t) {
     const s = st(card);
-    const lost = !!s.editLog && editTyped(card);
+    const lost = (!!s.editLog && editTyped(card)) || ovTyped(card);
     if (!s.editLog && card._cancelOk) card._cancelOk(); // (an edit left open says "Discarded Changes", as closing it does)
     const lostTool = !!(s.isoTool && B() && B().typed(card));
     Object.assign(s, { tab: t, isoSheet: false, isoTool: null, isoBulk: null, isoSplit: null, isoCull: null, open: null, modal: null, editing: null, editLog: null, confirmDel: null });
@@ -313,7 +330,17 @@ select, input, textarea { background: #0d1f13; border-color: var(--iso-line); }
     const r = card.shadowRoot, s = st(card);
     // a colony opened from the Log sheet closes the sheet
     if (s.open && s.isoSheet) s.isoSheet = false;
-    r.querySelectorAll("[data-tab]").forEach((el) => el.addEventListener("click", () => go(card, el.dataset.tab)));
+    r.querySelectorAll("[data-tab]").forEach((el) => el.addEventListener("click", () => { if (el.closest(".iso-nav") && tappedThrough(card)) return; go(card, el.dataset.tab); }));
+    // (once per card: taps in any popup or sheet are noted for the tap-through guard above)
+    if (!card._isoTapWatch) { card._isoTapWatch = true; r.addEventListener("click", (e) => { const t = e.target; if (t && t.closest && t.closest(".overlay, .modal") && !t.closest(".iso-nav")) card._isoSheetTapAt = Date.now(); }, true); }
+    // Split's Into box starts on ➕ New Bin (it started on another colony, so a typed new name was ignored); a choice is kept
+    const fsp = r.getElementById("fsplit");
+    if (fsp) {
+      const want = s.isoFsplit && s.isoFsplit.bin === s.open ? s.isoFsplit.v : "\u0001new";
+      if ([...fsp.options].some((o) => o.value === want)) fsp.value = want;
+      fsp.addEventListener("change", () => { s.isoFsplit = { bin: s.open, v: fsp.value }; });
+      r.getElementById("fsplitnew")?.addEventListener("input", (e) => { if (e.target.value.trim()) { fsp.value = "\u0001new"; s.isoFsplit = { bin: s.open, v: fsp.value }; } });
+    }
     const openSheet = () => { s.isoSheet = true; card._render(); setTimeout(() => r.getElementById("isosheett")?.focus(), 30); };
     ["isofab", "isofab2", "isofab3"].forEach((id) => r.getElementById(id)?.addEventListener("click", openSheet));
     const closeSheet = () => { s.isoSheet = false; card._render(); };
@@ -327,8 +354,11 @@ select, input, textarea { background: #0d1f13; border-color: var(--iso-line); }
     r.getElementById("isotend")?.addEventListener("click", card._once("tendall", () => { s.isoSheet = false; return card._tendAll(); }));
     r.getElementById("isologmore")?.addEventListener("click", () => { s.isoLogN = Math.max(30, +s.isoLogN || 30) + 30; card._render(); });
     r.getElementById("moneyopen2")?.addEventListener("click", () => { Object.assign(s, { modal: "money", open: null, editing: null, editLog: null, confirmDel: null }, card._moneyOpenState ? card._moneyOpenState() : {}); card._render(); });
-    r.querySelectorAll("[data-tend]").forEach((el) => el.addEventListener("click", card._once(`q:${el.dataset.tend}:Misted & Fed`, () => card._tendBin(el.dataset.tend, true))));
-    r.querySelectorAll("[data-qlog]").forEach((el) => el.addEventListener("click", card._once(`q:${el.dataset.bin}:${el.dataset.qlog}`, () => card._logVia("isopod_log", { species: el.dataset.bin, event: el.dataset.qlog }, el.dataset.bin, I_LOG))));
+    // Today's Done buttons: a second tap within a moment of one is the same double tap (the list moves up under the finger,
+    // so it would land on the next colony's Done and log that one too)
+    const doneGuard = (fn) => (e) => { const now = Date.now(); if (now - (card._isoDoneAt || 0) < (W.__isoTapGuardMs != null ? W.__isoTapGuardMs : 900)) return; card._isoDoneAt = now; return fn(e); };
+    r.querySelectorAll("[data-tend]").forEach((el) => el.addEventListener("click", doneGuard(card._once(`q:${el.dataset.tend}:Misted & Fed`, () => card._tendBin(el.dataset.tend, true)))));
+    r.querySelectorAll("[data-qlog]").forEach((el) => el.addEventListener("click", doneGuard(card._once(`q:${el.dataset.bin}:${el.dataset.qlog}`, () => card._logVia("isopod_log", { species: el.dataset.bin, event: el.dataset.qlog }, el.dataset.bin, I_LOG)))));
     // breeder tools (isobreed.js): from Colonies' ⋯, the Log sheet and the first-run card
     r.querySelectorAll("[data-isotool]").forEach((el) => { if (!el.closest("#isotoolov") && el.dataset.isotool && B()) el.addEventListener("click", () => B().open(card, el.dataset.isotool)); });
     if (B()) B().bind(card);
