@@ -103,6 +103,7 @@ const check = (p, where) => p.evaluate((where) => {
         await p.evaluate((t) => document.querySelector("fish-room-card").shadowRoot.querySelector(`[data-ttab="${t}"]`).click(), tab); await h.wait(400);
         const r = await ends(`tank page ${tab}`); bad.push(...r.out); assert.ok(r.last, `tank page ${tab}: controls`);
       }
+      await p.evaluate(() => document.querySelector("fish-room-card").shadowRoot.querySelector('[data-ttab="overview"]').click()); await h.wait(400); // (the Log tab has its own form, no + Log)
       await p.evaluate(() => document.querySelector("fish-room-card").shadowRoot.getElementById("tpfab").click()); await h.wait(500);
       const sheet = await p.evaluate((H) => { const R = document.querySelector("fish-room-card").shadowRoot; const live = [...R.querySelectorAll(".bsheet button")].filter((e) => e.getClientRects().length); const b = Math.max(...live.map((e) => e.getBoundingClientRect().bottom)); return { n: live.length, b }; }, H);
       assert.ok(sheet.n > 0, "the Log sheet opened");

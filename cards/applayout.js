@@ -687,7 +687,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       <div class="tph"><h1 class="mtitle" id="mtitle" tabindex="-1">${esc(t.name)}</h1>${meta ? `<div class="m">${esc(meta)}</div>` : ""}${facts.status ? `<div class="msub due lv-${facts.level}"><i></i>${esc(facts.status)}</div>` : ""}</div>
       <div class="ttabs" role="tablist" aria-label="Tank Sections">${TABS.map(([k, n]) => `<button class="ttab" role="tab" id="tt-${k}" data-ttab="${k}" aria-selected="${k === tab}" aria-controls="tp-${k}" tabindex="${k === tab ? 0 : -1}">${n}</button>`).join("")}</div>
       ${panel("overview", overview)}${panel("water", water)}${panel("livestock", `${p.lsBlock}${p.mapHtml}`)}${panel("log", `${card._sect("Log Something")}${p.logFormHtml}${card._sect("Recent")}${p.recentHtml}`)}
-    </div></div>${t.archived || card._isPaused(t) ? "" : xfab("tpfab", "plus", "Log", `Log Something For ${t.name}`, "tpx")}${m}`; // (outside the page's scroll box: Android gives a fixed button inside one no place on screen for TalkBack)
+    </div></div>${t.archived || card._isPaused(t) || tab === "log" ? "" : xfab("tpfab", "plus", "Log", `Log Something For ${t.name}`, "tpx")}${m}`; // (outside the page's scroll box: Android gives a fixed button inside one no place on screen for TalkBack; none on the Log tab, whose own form it would cover on a small phone)
   }
 
   // ---------- Log sheet ----------
