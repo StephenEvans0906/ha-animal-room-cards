@@ -2649,6 +2649,13 @@ class FishRoomCard extends RoomCardBase {
     this._toast(res.ok ? `✅ Restored ${txt(p.name)}` : `⚠️ Not Saved: ${res.error}`);
     this._render();
   }
+  // Water Preset's "Same As Another Tank" group (test851): every other tank that tracks water values, so a custom value
+  // (Copper, Silicate…) or hand-typed targets go to a second tank without typing them again
+  _wpCopyOpts(t) {
+    const others = this._model().tanks.filter((x) => x.uid !== (t && t.uid) && Array.isArray(x.waterParams) && x.waterParams.length);
+    if (!others.length) return "";
+    return `<optgroup label="Same As Another Tank">${others.map((x) => `<option value="tank:${esc(x.uid)}">${esc(titleName(x.name))} (${x.waterParams.length} Value${x.waterParams.length === 1 ? "" : "s"})</option>`).join("")}</optgroup>`;
+  }
   _editTankHtml(t, isNew = false) {
     const v = (k) => esc(t[k] ?? "");
     const inp = (id, label, ph) => `<label>${label}<input id="ed_${id}" maxlength="200" value="${v(id)}" placeholder="${esc(ph || "")}"></label>`;
@@ -2684,7 +2691,7 @@ class FishRoomCard extends RoomCardBase {
       `)}
       ${sec("water", "Water Targets", `
       ${this._spEdHtml()}
-      <label>Water Preset<select id="ed_waterPreset"><option value="">None (No Targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+      <label>Water Preset<select id="ed_waterPreset"><option value="">None (No Targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}${this._wpCopyOpts(t)}</select></label>
       ${rowsBlock("wp", "Water Values To Track", Array.isArray(t.waterParams) ? t.waterParams : [])}
       `)}
       ${sec("doses", "Regular Doses", `
@@ -2712,7 +2719,7 @@ class FishRoomCard extends RoomCardBase {
       ${rowsBlock("ls", "Livestock", t.livestock)}
       ${rowsBlock("gear", "Equipment To Maintain", t.gear)}
       ${this._spEdHtml()}
-      <label>Water Preset<select id="ed_waterPreset"><option value="">None (No Targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+      <label>Water Preset<select id="ed_waterPreset"><option value="">None (No Targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}${this._wpCopyOpts(t)}</select></label>
       ${rowsBlock("wp", "Water Values To Track", Array.isArray(t.waterParams) ? t.waterParams : [])}
       <div class="row2"><label>Feed Every (Days)<input id="ed_feedDays" inputmode="numeric" placeholder="Off" value="${+t.feedDays > 0 ? esc(t.feedDays) : ""}"></label>${inp("food", "Usual Food", "e.g. pellets")}</div>
       <div class="esec fastsec"><div class="elabel">Fasting Days</div><div class="days" id="ed_fast">${WDAYS.map((d) => `<label class="day"><input type="checkbox" value="${d}" ${(t.fastDays || []).includes(d) ? "checked" : ""}><span>${d}</span></label>`).join("")}</div></div>
@@ -4741,6 +4748,14 @@ class FishRoomCard extends RoomCardBase {
     // editor rows and presets: the same for a new tank (t is null) and an existing one
     r.getElementById("ed_waterPreset")?.addEventListener("change", (e) => {
       const box = r.getElementById("rows_wp"); if (!box) return;
+      const from = e.target.value.startsWith("tank:") ? this._model().tanks.find((x) => `tank:${x.uid}` === e.target.value) : null;
+      if (from) { // Same As Another Tank (test851): its values, targets and custom values; its preset when it has one
+        const list = Array.isArray(from.waterParams) ? from.waterParams : [];
+        box.innerHTML = list.map(ROWS.wp.html).join("");
+        e.target.value = WPRESETS.some((x) => x[0] === from.waterPreset) ? from.waterPreset : "";
+        this._toast(`✅ Copied ${list.length} Water Value${list.length === 1 ? "" : "s"} From ${titleName(from.name)}: Change Any Target, Then Save`);
+        return;
+      }
       if (e.target.value) { box.innerHTML = presetParams(e.target.value).map(ROWS.wp.html).join(""); this._toast(`Filled in ${presetParams(e.target.value).length} water values. Change any target, then save.`); }
       else this._toast("Preset Cleared, Rows Kept"); // the rows may hold targets typed by hand
     });
