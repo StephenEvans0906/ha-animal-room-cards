@@ -2,6 +2,8 @@
 
 Branch `claude/isopod-polish` (from `claude/app-isopod`, with the approved icons from main). The same treatment Siphon got:
 a design review with fixes, two careless-user test rounds, breeder features, and the studio row. Tests test1040-test1043.
+
+**Theme (Stephen, 24 Dec 2026):** Leaflitter is leaf-litter brown with a slate-gray isopod (icon v3 on main, `docs/design/icons/leaflitter.svg`, the long side view; it replaced the top-down v2 the same evening). Every icon was made again from it with `apps/isopod/scripts/make-icons.js` (adaptive foreground and background, legacy mipmaps, iOS 1024 without alpha, store icon, privacy page icon), plus the studio row icons and the store images (`make-store.js`: feature graphic and 7 screenshots). There's no monochrome layer in the project to make.
 Only `apps/isopod/src/`, `test/` and docs changed: the dashboard card (`cards/`), Siphon (`app/`), the reptile app and the
 launcher icon files are untouched.
 
@@ -10,9 +12,12 @@ launcher icon files are untouched.
 
 ## Design Review: What Changed
 
-- **Theme from the new icon.** Moss green (#1d4227 → #07130a), gold #e2b65a, leaf #bdeca4 in the app only, through the
-  card's own color variables, so the isopod theme's feel (serif headings, parchment care card, gold accents) stays.
-  Backgrounds, cards, sheets, inputs, quick buttons, the toast and the app's own sheets all moved to the icon's greens.
+- **Theme from the new icon: leaf-litter brown.** Background #140b06, surfaces #22160d / #2e1f14, lines #4a3423, the
+  icon's leaf green #b9eaa0 as the accent (headings, current tab, primary buttons with dark text; 14:1 on the background,
+  12:1 for the dark text on it, both well past WCAG AA) and warm amber #e3a857 for what's due. App only, through the
+  card's own color variables, so the isopod theme's feel (serif headings, parchment care card) stays and the dashboard
+  keeps Isopod Grove's colors. Also the app's own sheets and toast, the splash and launcher background (`app.config.json`
+  colors), the Due Today widget (Android and iPhone), the iPhone view background and the privacy page.
 - **Top bar.** The Leaflitter icon beside "Colonies" (as Siphon shows its icon on Tanks), plus a ⋯ Colony Tools button.
 - **Bottom bar.** Line icons like Siphon's instead of emoji, a gold pill on the current tab, and a **badge on Today** with
   how many things Today lists (misting, protein / calcium / top-up, problems).
@@ -64,6 +69,30 @@ Left as they are (shared card behavior, the same on the dashboard; not changed h
 - "Bin" and "Colony" are both used in the card's wording; a Loss with blank How Many still says "Count Now".
 - "$10.1" in some card toasts; "Fees more than the price?" isn't Title Case (shared.js).
 
-## Test Round 2
+## Test Round 2 (Sonnet: breeder tools and the round 1 fixes)
 
-(see below)
+Fixed (test1043):
+1. **BROKEN:** a double tap on a tool's Save (or the list view's 💧) fell through onto the colony behind once the sheet
+   closed. A page tap right after a sheet tap or a row-moving tap is now ignored for 0.6 s.
+2. **DATA:** a split of a springtail culture made isopod bins, and Add Several Bins had no Kind. Splits keep the kind and
+   care card; Add Several Bins has Kind (Isopods / Springtails).
+3. **DATA:** Undo of a sell-out with Archive left the colony due. It's put back tended, as it was.
+4. **DATA:** Add Several Bins took any rough count ("abc", "1e9", "12.7"). It now takes whole numbers up to 100,000 (20,
+   ~20, 20-30, 1.5k).
+5. **CONF:** the Sales Log counted gifts and trades as Sold. Sales only now, with trades and gifts on their own line;
+   All Time rows from another year show the year.
+6. **CONF:** the Due box counted problems (they have their own box). A $0 sale is logged as a gift, since the log script
+   keeps no $0 price (it read "No Price").
+
+Left (shared card behavior): Undo of a sale on a "20-30" count comes back as 25; Add Species accepts "·" in a name; the
+card's long split Undo toast.
+
+Worked: input checks in Split and Cull, emoji and HTML shown as text, every Undo, numbering, list view after reload,
+filters, Sales Log totals against the raw data across two years, the free limit, a 49-colony backup and restore, the
+round 1 fixes.
+
+## Tests
+
+`npm test`: test1040-test1043 added; the app tests (test950-961, 1040-1043) pass. APK test build 19 (from 4562c10) built and passed the emulator check on GitHub. test1040: the breeder tools; test1041: badge, stats,
+filters, list view, studio row, theme, Title Case on the new sheets; test1042 and test1043: the two rounds' fixes.
+`test/iso-boot.js` loads `isobreed.js` and turns the double-tap guards off for scripted taps (`guards: true` turns them on).
