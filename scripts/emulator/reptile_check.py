@@ -209,6 +209,37 @@ def nav_tab(name, timeout=30):
     return False
 
 
+SCREEN_H = [0]
+
+
+def screen_h():
+    if not SCREEN_H[0]:
+        m = re.search(r"(\d+)x(\d+)\s*$", sh("wm size").strip())
+        SCREEN_H[0] = int(m.group(2)) if m else 2400
+    return SCREEN_H[0]
+
+
+def tap_in_view(sub, exact=False, timeout=15):
+    """Taps the text once it's on screen, swiping it into view first (the WebView lists what's below the fold too,
+    with bounds off the screen or empty, and a tap there hits nothing)."""
+    h = screen_h()
+    for i in range(8):
+        n = wait_for(sub, timeout if i == 0 else 5, exact=exact)
+        if n is None:
+            return False
+        x1, y1, x2, y2 = n.box()
+        log(f"     {sub!r} at {n.box()}")
+        if y2 > y1 and 0.08 * h < (y1 + y2) // 2 < 0.9 * h:
+            tap(n)
+            time.sleep(1)
+            return True
+        # below the fold (or no position yet): swipe the page up; above it: down
+        up = y1 >= 0.5 * h or y2 <= y1
+        sh(f"input swipe 540 {int(h * (0.75 if up else 0.35))} 540 {int(h * (0.35 if up else 0.75))} 400")
+        time.sleep(0.8)
+    return False
+
+
 def pid():
     return sh(f"pidof {PKG}").strip()
 
@@ -293,10 +324,8 @@ def add_animal():
     have = type_into("Noodle")
     expect(have == "Noodle", "\"Noodle\" typed into Name", f"the field says {have!r}")
     shot("name-typed")
-    save = wait_for("Add Animal", 10, exact=True)
-    if save is None:
-        return expect(False, "\"Add Animal\" still on the sheet after typing")
-    tap(save)
+    if not expect(tap_in_view("Add Animal", exact=True), "the sheet's \"Add Animal\" button is tapped (scrolled into view)"):
+        return False
     closed = wait_for("Add Animal", 20, gone=True, exact=True)
     expect(closed is True, "the sheet closes after Add Animal")
     n = wait_for("Noodle", 20)
