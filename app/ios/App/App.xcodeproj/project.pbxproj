@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		100C661202239BE11B7963F198ADDC52 /* SiphonReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A4178D4BB6ECB8E2B0C22E48AF1B779 /* SiphonReminders.swift */; };
 		1C59523F0B7EB1DE5C7C8BF7C5F8E9CB /* SiphonSeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5FC7A3017253EB009A9296DA65C074C /* SiphonSeed.swift */; };
+		5C0A7E1F2D3B4A5968778899AABBCC01 /* SiphonShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0A7E1F2D3B4A5968778899AABBCC02 /* SiphonShortcuts.swift */; };
 		29304CA6F31D565B8BF47FA2379A2ABA /* SiphonStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9B9CD4A66777BB743F11581E7910CB7 /* SiphonStore.swift */; };
 		32E1A884660C5DA1C809CE7FD9BE198C /* SiphonSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EDF9493126680211E9F4631E3AA5F58 /* SiphonSample.swift */; };
 		349C28837E021665A877652FCFEDD8A2 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E329CADAE50945F4A4FC261FA56EC8A /* CapacitorView.swift */; };
@@ -104,6 +105,7 @@
 		A356E125485907BD6D28D490B329E9A3 /* SiphonCrash.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiphonCrash.swift; sourceTree = "<group>"; };
 		BFE3273D9DD5B099066B0FE0671BC77B /* SiphonLook.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiphonLook.swift; sourceTree = "<group>"; };
 		C5FC7A3017253EB009A9296DA65C074C /* SiphonSeed.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiphonSeed.swift; sourceTree = "<group>"; };
+		5C0A7E1F2D3B4A5968778899AABBCC02 /* SiphonShortcuts.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiphonShortcuts.swift; sourceTree = "<group>"; };
 		CB56202D6CB23BF9232F274018AA7964 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		D4CED7F777D14C402DEF5DD410562C78 /* SiphonWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiphonWidgets.swift; sourceTree = "<group>"; };
 		DBD708F6C7C27102FD8DDAA27E7BB4A4 /* SiphonWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SiphonWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -227,6 +229,7 @@
 				A356E125485907BD6D28D490B329E9A3 /* SiphonCrash.swift */,
 				2505E7FDE6B0FB894760129FEEF0389E /* SiphonNotifications.swift */,
 				C5FC7A3017253EB009A9296DA65C074C /* SiphonSeed.swift */,
+				5C0A7E1F2D3B4A5968778899AABBCC02 /* SiphonShortcuts.swift */,
 				F49A8B5D5C9FD3EC816F33CE4D856EB3 /* Info.plist */,
 				6181D68A5774A2B9C9CE74934F0B3BB3 /* Siphon.entitlements */,
 				1024EB814839C47324F559FA321B0486 /* Assets.xcassets */,
@@ -469,6 +472,7 @@
 				DCE606CEA371A5430AA222232675077A /* SiphonCrash.swift in Sources */,
 				C6678DAF422E8489EF82A26CF2B5D20F /* SiphonNotifications.swift in Sources */,
 				1C59523F0B7EB1DE5C7C8BF7C5F8E9CB /* SiphonSeed.swift in Sources */,
+				5C0A7E1F2D3B4A5968778899AABBCC01 /* SiphonShortcuts.swift in Sources */,
 				E41E69E6031944B3870466338E6FFD81 /* SiphonIntents.swift in Sources */,
 				9BB421C778EE7EB39DD76F4A30779BA2 /* SiphonLook.swift in Sources */,
 				4089208D80BF137A121D753BD2E7FA75 /* SiphonReminders.swift in Sources */,

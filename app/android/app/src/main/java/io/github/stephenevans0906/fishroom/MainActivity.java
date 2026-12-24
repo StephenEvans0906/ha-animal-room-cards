@@ -29,6 +29,7 @@ public class MainActivity extends BridgeActivity {
         SiphonCrash.install(this); // (also done in SiphonApp; here too in case an older manifest starts without it)
         super.onCreate(savedInstanceState);
         densityDpi = getResources().getConfiguration().densityDpi;
+        SiphonShortcuts.publish(this); // long-press shortcuts on the icon: Log Water Change, Log Feeding, Log Water Test, Today
         // Siphon is always dark: light status/nav icons on transparent bars, and a dark window behind them,
         // so light mode never shows a white bar above the page (Android 15+ edge-to-edge).
         EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));

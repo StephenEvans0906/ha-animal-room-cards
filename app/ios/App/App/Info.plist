@@ -55,5 +55,40 @@
 	<string>Dark</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>app.siphon.wc</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Log Water Change</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>drop.fill</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>app.siphon.feed</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Log Feeding</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>fork.knife</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>app.siphon.test</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Log Water Test</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>testtube.2</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>app.siphon.today</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>What’s Due Today</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>checklist</string>
+		</dict>
+	</array>
 </dict>
 </plist>
