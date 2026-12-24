@@ -867,6 +867,11 @@
   };
   $("promanage").addEventListener("click", () => {
     if (tooSoon("promanage")) return;
+    // iPhone: Apple's own Manage Subscription screen, over the app; what changed there is asked for once it closes
+    if (IOS && P.NativePurchases && P.NativePurchases.manageSubscriptions) {
+      P.NativePurchases.manageSubscriptions().then(() => { if (billing) billing.check("manage"); }, (e) => toast({ message: `⚠️ Couldn't Open Subscriptions: ${(e && e.message) || e}. Open Settings, tap your name, then Subscriptions.` }));
+      return;
+    }
     const url = SiphonBilling.MANAGE(PRO_PKG); // Google Play's own subscription page for Siphon
     try { (window.__openUrl || ((u) => { window.location.href = u; }))(url); toast({ message: os("Opening Google Play: Subscriptions…") }); } catch (e) { toast({ message: `⚠️ Couldn't Open Google Play: ${(e && e.message) || e}` }); }
   });

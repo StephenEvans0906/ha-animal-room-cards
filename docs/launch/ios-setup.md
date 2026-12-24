@@ -73,10 +73,26 @@ From then on, every change to the app sends a new build by itself. Those builds 
 People outside your account (**External Testing**) need a short review by Apple for the first build.
 
 ## 9. Before Siphon Pro Can Be Bought
-Buying fails until all of this is done, in TestFlight too. Nobody is charged in TestFlight.
+Buying fails until all of this is done, in TestFlight too. Nobody is charged in TestFlight. The ids can't be changed or used again later,
+so copy them exactly. Prices are only set here: the app shows whatever Apple has.
 1. App Store Connect → **Business**: accept the **Paid Apps Agreement**, then add your bank account and tax forms. Wait until it says **Active**.
-2. Your app → **Monetization** → **In-App Purchases** → **+** → **Non-Consumable**. Reference name `Siphon Pro`, Product ID `siphon_pro` (exactly).
-3. Set the price, and add a display name `Siphon Pro` and a description. For the App Store review it also needs a screenshot of the Siphon Pro sheet.
+2. **Lifetime ($99.99 once):** your app → **Monetization** → **In-App Purchases** → **+** → **Non-Consumable**. Reference name `Siphon Pro Lifetime`,
+   Product ID `siphon_pro`. Set the price to $99.99 and add the display name `Siphon Pro Lifetime` and a short description.
+3. **The subscription group:** **Monetization** → **Subscriptions** → **+** beside Subscription Groups. Reference name `Siphon Pro`. Add a
+   localization with the display name `Siphon Pro`.
+4. In that group, **Create** two subscriptions:
+
+   | Reference name | Product ID | Duration | Price |
+   |---|---|---|---|
+   | `Siphon Pro Yearly` | `siphon_pro_yearly` | 1 Year | $39.99 |
+   | `Siphon Pro Monthly` | `siphon_pro_monthly` | 1 Month | $4.99 |
+
+   Give each a display name (`Yearly`, `Monthly`) and a short description. Keep both on the same level (Level 1): they unlock the same things.
+5. **The 7-day free trial, on Yearly only:** open `Siphon Pro Yearly` → **Subscription Prices** → **+** → **Create Introductory Offer**. All countries you
+   sell in, no end date, type **Free**, duration **1 Week**. Apple gives it once per person, and the app only mentions it to people who can have it.
+6. **Grace period:** on the Subscriptions page, turn on **Billing Grace Period** (16 days). Someone whose card fails then keeps Pro while Apple tries again.
+7. For the App Store review each product also needs a screenshot of the Siphon Pro sheet, and the app's description needs a link to the
+   Terms Of Use: `https://stephenevans0906.github.io/ha-animal-room-cards/terms.html`.
 
 ## 10. Later: The App Store Itself
 The listing needs screenshots, a description, the App Privacy answers and a review by Apple. Once the app has a page, put its number

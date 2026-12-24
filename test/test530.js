@@ -141,6 +141,41 @@ async function boot({ build = BUILD, platform = "ios", files = {}, plugin, ls = 
     m.restoreFail = new Error("The request was cancelled"); await b.restore();
     assert.ok(b.owned && /^Restore Cancelled/.test(said.pop()));
   }
+  // the three plans: two subscription products, the trial only for someone who can have it, grace, billing retry, the end
+  {
+    const week = { paymentMode: 0, numberOfPeriods: 1, subscriptionPeriod: { numberOfUnits: 1, unit: 1 } };
+    const LIST = [{ identifier: "siphon_pro", priceString: "$99.99", price: 99.99 }, { identifier: "siphon_pro_monthly", priceString: "$4.99", price: 4.99 }, { identifier: "siphon_pro_yearly", priceString: "$39.99", price: 39.99, introductoryPrice: week, introEligibility: 2 }];
+    const YEAR = { productIdentifier: "siphon_pro_yearly", transactionId: "9", productType: "subs", expirationDate: "2027-12-24T00:00:00Z", isActive: true, willCancel: false, subscriptionState: "subscribed" };
+    const m = store(), said = [], b = Billing.create({ plugin: m, ios: true, toast: (t) => said.push(IOS.text(t)) }); let bought = null;
+    m.getProducts = async (a) => { assert.strictEqual([...a.productIdentifiers].sort().join(), "siphon_pro,siphon_pro_monthly,siphon_pro_yearly"); return { products: LIST }; };
+    m.purchaseProduct = async (a) => { bought = a; m.owned = [YEAR]; return YEAR; };
+    await b.start(); await b.loadPrices();
+    assert.deepStrictEqual([b.state.prices.yearly, b.state.prices.monthly.trial, b.state.prices.lifetime.price, b.savings()], [{ price: "$39.99", amount: 39.99, trial: true }, false, "$99.99", 33]);
+    for (const [o, e] of [[week, 1], [null, 0], [{ ...week, paymentMode: 2 }, 2], [{ ...week, subscriptionPeriod: { numberOfUnits: 3, unit: 0 } }, 2]]) {
+      LIST[2] = { ...LIST[2], introductoryPrice: o, introEligibility: e }; await b.loadPrices(); assert.strictEqual(b.state.prices.yearly.trial, false, "no trial promised: " + J([o, e]));
+    }
+    LIST[2] = { ...LIST[2], introductoryPrice: { ...week, subscriptionPeriod: { numberOfUnits: 7, unit: 0 } }, introEligibility: 2 }; await b.loadPrices(); assert.ok(b.state.prices.yearly.trial);
+    await b.buy("yearly");
+    assert.deepStrictEqual(bought, { productIdentifier: "siphon_pro_yearly", productType: "subs", autoAcknowledgePurchases: false }, "no Android plan or offer fields");
+    assert.ok(b.owned && !b.lifetime && b.sub.plan === "yearly" && b.sub.renews === YEAR.expirationDate, J(b.sub));
+    // the payment failed: Pro stays through Apple's grace period (also when its state can't be read), not through billing retry
+    m.owned = [{ ...YEAR, isActive: false, subscriptionState: "inGracePeriod" }]; await b.check("resume"); assert.ok(b.owned && b.sub.grace);
+    m.owned = [{ ...YEAR, isActive: false, subscriptionState: undefined }]; await b.check("resume"); assert.ok(b.owned, "in Apple's list of what gives access");
+    assert.strictEqual(Billing.givesPro({ ...YEAR, isActive: false, subscriptionState: undefined }, true), "none", "but not from an old update alone");
+    m.owned = [{ ...YEAR, isActive: false, subscriptionState: "inBillingRetryPeriod" }]; await b.check("resume"); assert.ok(!b.owned);
+    assert.ok(/Has Ended On This Apple Account/.test(said.pop()));
+    m.owned = [{ ...YEAR, productIdentifier: "siphon_pro_monthly" }, BOUGHT]; await b.check("resume"); assert.ok(b.lifetime && b.sub.plan === "monthly", "both at once");
+    // the sheet: price, period, renewal and where to cancel, links, and Apple's own Manage Subscription
+    m.owned = []; LIST[2].introEligibility = 2; let managed = 0; m.manageSubscriptions = async () => { managed++; };
+    const h = await boot({ plugin: m }); h.$("proget").click(); await tick(80);
+    assert.strictEqual(h.$("probuy").textContent, "Start 7-Day Free Trial");
+    const terms = h.$("prodisclose").textContent;
+    assert.ok(/Free for 7 days, then \$39\.99 per year/.test(terms) && /Renews automatically/.test(terms) && /Settings › your name › Subscriptions/.test(terms) && !/Google/.test(terms), terms);
+    assert.ok(!h.hidden("proterms") && !h.hidden("proprivacy") && h.hidden("promanage"));
+    m.owned = [YEAR]; h.w.dispatchEvent(new h.w.Event("online")); await tick(80); h.$("proget").click(); await tick(60);
+    assert.ok(h.w.SiphonPro.active && !h.hidden("promanage"), "a subscriber can manage it");
+    h.$("promanage").click(); await tick(60); assert.strictEqual(managed, 1);
+  }
   {
     const mem = {}, ls = { getItem: (k) => mem[k] || null, setItem: (k, v) => { mem[k] = v; } }, m = store({ buy: new Error("Transaction pending") });
     const b = Billing.create({ plugin: m, ios: true, storage: ls });

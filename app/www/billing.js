@@ -18,6 +18,13 @@
     monthly: { productId: SUB, planId: "monthly", type: "subs", months: 1 },
     lifetime: { productId: PRODUCT, type: "inapp" },
   };
+  // iPhone: the App Store has no base plans, so monthly and yearly are two products in one subscription group ("Siphon Pro"); the
+  // yearly one has a 7-day free introductory offer, which StoreKit applies by itself for someone who can still have it
+  const IOS_PLANS = {
+    yearly: { productId: "siphon_pro_yearly", type: "subs", months: 12 },
+    monthly: { productId: "siphon_pro_monthly", type: "subs", months: 1 },
+    lifetime: { productId: PRODUCT, type: "inapp" },
+  };
   const ORDER = ["yearly", "monthly", "lifetime"];
   const CACHE = "fishroom/pro.play";
   const msgOf = (e) => String((e && (e.message || e.errorMessage)) || e || "unknown error");
@@ -31,8 +38,9 @@
   const ASK_MS = 24 * 3600000; // iPhone: Ask To Buy waits at most a day for a parent's answer
   // which product a purchase is ("lifetime" | "sub" | ""), and a subscription's plan when the store says (Google Play's
   // purchase doesn't name the base plan; StoreKit's product id does)
-  const kindOf = (t) => { const id = t && t.productIdentifier; for (const k of ORDER) if (PLANS[k].productId === id) return PLANS[k].type === "subs" ? "sub" : "lifetime"; return ""; };
-  const planOf = (t) => { const k = kindOf(t); if (k !== "sub") return k; const pid = t && t.planIdentifier; return ORDER.find((x) => PLANS[x].type === "subs" && (PLANS[x].planId === pid || (PLANS[x].productId === t.productIdentifier && PLANS[x].productId !== SUB))) || ""; };
+  const iosPlan = (id) => ORDER.find((k) => IOS_PLANS[k].productId === id && IOS_PLANS[k].type === "subs") || "";
+  const kindOf = (t) => { const id = t && t.productIdentifier; if (iosPlan(id)) return "sub"; for (const k of ORDER) if (PLANS[k].productId === id) return PLANS[k].type === "subs" ? "sub" : "lifetime"; return ""; };
+  const planOf = (t) => { const k = kindOf(t); if (k !== "sub") return k; const ip = iosPlan(t.productIdentifier); if (ip) return ip; const pid = t && t.planIdentifier; return ORDER.find((x) => PLANS[x].type === "subs" && (PLANS[x].planId === pid || (PLANS[x].productId === t.productIdentifier && PLANS[x].productId !== SUB))) || ""; };
   // does this purchase give Pro? one place, so an iPhone build can branch it ("pending" while a payment waits)
   function givesPro(t, ios) {
     if (!t) return "none";
@@ -46,7 +54,7 @@
     // a subscription: Google Play lists it only while it gives access (active, or in its grace period); a store that
     // reports a state (StoreKit) is read as it says
     if (t.subscriptionState) return ["subscribed", "inGracePeriod"].includes(t.subscriptionState) ? "pro" : "none";
-    if (ios && t.isActive === false && !t.isInGracePeriod) return "none";
+    if (ios && t.isActive === false && !t.isInGracePeriod && !t.entitled) return "none"; // (entitled: it is in the App Store's own list of what gives access now, which keeps one in its grace period)
     return "pro";
   }
   // "Save 33%": a year of the monthly price against the yearly price, from the store's numbers (null when unknown or no saving)
@@ -61,6 +69,7 @@
     const plugin = opts.plugin, storage = opts.storage || null;
     const toast = opts.toast || (() => {}), onChange = opts.onChange || (() => {});
     const ios = !!opts.ios; // StoreKit 2 (the App Store) instead of Google Play Billing, through the same plugin
+    const plans = ios ? IOS_PLANS : PLANS;
     const now = opts.now || (() => Date.now());
     const read = () => {
       try {
@@ -114,7 +123,10 @@
       if (!plugin) return { ok: false, error: "Google Play Billing isn't available on this phone" };
       let list = [];
       try {
-        if (ios) list = ((await plugin.getPurchases({ productType: "inapp", onlyCurrentEntitlements: true })) || {}).purchases;
+        if (ios) { // (one list: the lifetime purchase and the subscription, only what gives access now)
+          list = ((await plugin.getPurchases({ productType: "inapp", onlyCurrentEntitlements: true })) || {}).purchases;
+          if (Array.isArray(list)) list = list.filter(Boolean).map((t) => ({ ...t, entitled: true }));
+        }
         else {
           const a = ((await plugin.getPurchases({ productType: "inapp" })) || {}).purchases;
           const b = ((await plugin.getPurchases({ productType: "subs" })) || {}).purchases;
@@ -150,6 +162,24 @@
       return queue(async () => {
         if (!plugin) { st.priceErr = "Google Play Billing isn't available on this phone"; return null; }
         const prices = {};
+        if (ios) {
+          let err = "";
+          try {
+            const r = await plugin.getProducts({ productIdentifiers: ORDER.map((k) => plans[k].productId), productType: "subs" });
+            for (const p of ((r && r.products) || [])) {
+              const plan = p && ORDER.find((k) => plans[k].productId === p.identifier);
+              if (!plan || !p.priceString) continue;
+              prices[plan] = { price: String(p.priceString), amount: +p.price || 0 };
+              // the trial, only when Apple says this account can have it (2) and it is what the sheet says: free, 7 days
+              const o = p.introductoryPrice, d = (o && o.subscriptionPeriod) || {}, days = d.unit === 0 ? d.numberOfUnits : d.unit === 1 ? 7 * d.numberOfUnits : 0;
+              if (plan !== "lifetime") prices[plan].trial = p.introEligibility === 2 && !!o && o.paymentMode === 0 && days * (o.numberOfPeriods || 1) === 7;
+            }
+          } catch (e) { err = msgOf(e); }
+          st.prices = prices;
+          st.priceErr = Object.keys(prices).length ? "" : err || "Siphon Pro isn't listed in Google Play yet";
+          onChange();
+          return prices;
+        }
         try {
           const r1 = await plugin.getProducts({ productIdentifiers: [PRODUCT], productType: "inapp" });
           const p = ((r1 && r1.products) || []).find((x) => x && (x.identifier === PRODUCT || x.planIdentifier === PRODUCT));
@@ -174,19 +204,19 @@
       });
     }
     function buy(plan) {
-      plan = PLANS[plan] ? plan : "lifetime"; // (no plan named: the one-time product, as before there were plans)
+      plan = plans[plan] ? plan : "lifetime"; // (no plan named: the one-time product, as before there were plans)
       if (st.busy) return Promise.resolve({ ok: false, state: "busy" });
       st.busy = true; onChange();
       return queue(async () => {
         try {
           if (!plugin) { toast("⚠️ Couldn't Buy Siphon Pro: Google Play Billing Isn't Available On This Phone"); return { ok: false }; }
-          const P = PLANS[plan], pr = st.prices[plan] || {};
+          const P = plans[plan], pr = st.prices[plan] || {};
           if (P.type === "subs" && !pr.price) { toast("⚠️ Siphon Pro Isn't Listed In Google Play Yet: Try Again Later"); return { ok: false, state: "error" }; }
           let t;
           try {
             // acknowledged here, not by the plugin, so the app knows it happened
             t = await plugin.purchaseProduct(P.type === "subs"
-              ? { productIdentifier: P.productId, planIdentifier: P.planId, ...(pr.trial && pr.trialToken ? { offerToken: pr.trialToken } : pr.token ? { offerToken: pr.token } : {}), productType: "subs", autoAcknowledgePurchases: false }
+              ? { productIdentifier: P.productId, ...(P.planId ? { planIdentifier: P.planId } : {}), ...(pr.trial && pr.trialToken ? { offerToken: pr.trialToken } : pr.token ? { offerToken: pr.token } : {}), productType: "subs", autoAcknowledgePurchases: false }
               : { productIdentifier: P.productId, productType: "inapp", autoAcknowledgePurchases: false });
           } catch (e) {
             if (cancelled(e)) { toast("Purchase Cancelled: Nothing Was Charged"); return { ok: false, state: "cancelled" }; }
@@ -231,13 +261,13 @@
       return check("start");
     }
     return {
-      PRODUCT, SUB, PLANS, ORDER, state: st, check, loadPrices, loadPrice: loadPrices, buy, restore, start,
+      PRODUCT, SUB, PLANS: plans, ORDER, state: st, check, loadPrices, loadPrice: loadPrices, buy, restore, start,
       savings: () => savings(st.prices),
       get owned() { return active(); }, get lifetime() { return st.owned; }, get sub() { return st.sub; }, get pending() { return st.pending; },
     };
   }
   const MANAGE = (pkg) => `https://play.google.com/store/account/subscriptions?sku=${SUB}&package=${encodeURIComponent(pkg)}`;
-  const api = { create, PRODUCT, SUB, PLANS, ORDER, CACHE, givesPro, savings, MANAGE, stateOf, kindOf };
+  const api = { create, PRODUCT, SUB, PLANS, IOS_PLANS, ORDER, CACHE, givesPro, savings, MANAGE, stateOf, kindOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.SiphonBilling = api;
 })(typeof window !== "undefined" ? window : null);
