@@ -5,7 +5,7 @@ import WidgetKit
 /// iOS 16: the same widgets, read-only, showing the first tank (Water: the first tank with a test).
 @main
 enum SiphonWidgetsMain {
-    static func main() {
+    @MainActor static func main() {
         if #available(iOS 17.0, *) { SiphonWidgets.main() } else { SiphonWidgets16.main() }
     }
 }
