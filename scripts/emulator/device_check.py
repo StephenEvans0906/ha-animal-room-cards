@@ -620,7 +620,7 @@ def navigation():
             expect(bad is None and wait_for("Overview", 15, exact=True) is not None, "one tap on Water Change opens that tank's form", bad.text[:80] if bad is not None else "")
             shot("log-sheet-wc")
         for _ in range(4):  # back to Tanks
-            if wait_for("Add A Tank", 2) is not None:
+            if on_tanks():
                 break
             back()
             time.sleep(1)
@@ -644,7 +644,7 @@ def navigation():
             else:
                 expect(False, "the Log sheet logs for several tanks", "couldn't pick 3 tanks and Water Change")
         for _ in range(3):
-            if wait_for("Add A Tank", 2) is not None:
+            if on_tanks():
                 break
             back(); time.sleep(1)
     # A real tap on the middle of a tank card that is on screen (a card's text is "Name, 40 gal, ..."; one below
@@ -700,6 +700,14 @@ def navigation():
     time.sleep(2)
     expect(not foreground(), "Back on Tanks leaves Siphon")
     return True
+
+
+def on_tanks():
+    """Tanks is showing on its own: its + Add A Tank is there and no tank page (Overview) or sheet covers it (the page
+    behind a tank page is still in the accessibility tree, so "Add A Tank" alone doesn't say Tanks is in front)."""
+    time.sleep(1)
+    nodes = screen() or []
+    return find(nodes, "Add A Tank") is not None and find(nodes, "Overview", exact=True) is None and find(nodes, "Logging for") is None
 
 
 # ---------- G. unfolding (a Galaxy Fold: the screen changes size and density while Siphon is open) ----------
@@ -768,7 +776,7 @@ def fold():
             expect(back_ok, "after the new density, the tank page and the typed text are back")
             shot("fold-form-kept")
             for _ in range(4):
-                if wait_for("Add A Tank", 2) is not None:
+                if on_tanks():
                     break
                 back(); time.sleep(1)
         nav_tab("Money")
