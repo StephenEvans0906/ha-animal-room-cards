@@ -74,41 +74,9 @@
   }
 
   // The photos are kept in the page's own storage, which iOS may leave out of the iPhone's backup (and may clear when space
-  // runs very low). So each one also has a file beside the tanks' lists (photos/ in the app's folder): written after a change,
-  // removed with the photo, and put back when the page's storage comes up empty.
-  function photoKeeper({ fs, photos, onRestored = () => {}, wait = 1500 }) {
-    const DIR = "photos", at = (name) => ({ path: name ? `${DIR}/${name}` : DIR, directory: "DATA" });
-    const nameOf = (x) => `p_${encodeURIComponent(x.key).replace(/%/g, "=")}_${+x.at}.json`;
-    const names = async () => { try { return ((await fs.readdir(at())).files || []).map((f) => (typeof f === "string" ? f : f.name)).filter((n) => /^p_.+\.json$/.test(n)); } catch (e) { return []; } };
-    let chain = Promise.resolve(), timer = null, ready = false;
-    const run = (fn) => { const p = chain.then(fn, fn); chain = p.catch(() => {}); return p; };
-    const sync = () => run(async () => {
-      if (!ready) return null; // (never before the files had their chance to be put back)
-      const list = await photos.all(), have = new Set(await names()), want = new Set();
-      let wrote = 0, gone = 0;
-      for (const x of list) {
-        const n = nameOf(x); want.add(n);
-        if (!have.has(n)) { await fs.writeFile({ ...at(n), data: JSON.stringify({ key: x.key, at: x.at, data: x.data }), encoding: "utf8", recursive: true }); wrote++; }
-      }
-      for (const n of have) if (!want.has(n)) { await fs.deleteFile(at(n)); gone++; }
-      return { wrote, gone };
-    });
-    const later = () => { clearTimeout(timer); timer = setTimeout(() => { sync().catch(() => {}); }, wait); };
-    const start = () => run(async () => {
-      let n = 0;
-      if ((await photos.count()) === 0) {
-        const back = [];
-        for (const f of await names()) { try { const r = await fs.readFile({ ...at(f), encoding: "utf8" }); back.push(JSON.parse(r.data)); } catch (e) { /* one unreadable file never stops the rest */ } }
-        if (back.length) n = await photos.restore(back);
-      }
-      ready = true;
-      for (const k of ["add", "remove", "removeMany", "rekey", "restore"]) { const was = photos[k]; if (typeof was === "function") photos[k] = async (...a) => { const r = await was.apply(photos, a); later(); return r; }; }
-      if (n) onRestored(n);
-      later();
-      return n;
-    });
-    return { start, sync, later };
-  }
+  // runs very low). So each one also has a file beside the tanks' lists (photos/ in the app's folder). Android does the
+  // same now, so the rules are shared: photokeeper.js.
+  const photoKeeper = (o) => ((root && root.SiphonPhotoKeeper) || require("./photokeeper.js")).photoKeeper(o);
 
   const api = { photoKeeper, text, phone, page, RULES, widgetTip: "Hold an empty spot on your home screen, tap Edit, then Add Widget, and pick Siphon: it shows what's due today, at a glance." };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

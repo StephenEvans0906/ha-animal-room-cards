@@ -10,4 +10,11 @@
     <exclude domain="sharedpref" path="siphon_backup.xml" />
     <!-- the on-phone problem log and crash note: never in a backup, never moved to another phone -->
     <exclude domain="file" path="problems" />
+    <!-- photos stay out (the 25 MB limit: past it nothing is backed up), as in data_extraction_rules.xml's cloud backup -->
+    <exclude domain="root" path="app_webview/Default/IndexedDB" />
+    <exclude domain="root" path="app_webview/IndexedDB" />
+    <exclude domain="file" path="photos" />
+    <exclude domain="file" path="widget" />
+    <exclude domain="file" path="fishroom/auto-backup.prev.json" />
+    <exclude domain="file" path="fishroom/auto-backup.json.new" />
 </full-backup-content>

@@ -2248,6 +2248,17 @@ const PHOTOS = (() => {
     // every photo on this device (for a backup)
     async all() { return (await tx("readonly", (st) => reqP(st.getAll()))).filter((x) => x && validData(x.data)).sort(newestFirst); },
     async count() { return (await tx("readonly", (st) => reqP(st.count()))); },
+    // what is stored, without the photos' data: [{id, key, at, size (characters of its data)}], read one photo at a time so
+    // a big collection is never held in memory at once (the app's photo files and backup sizes use it)
+    async index() {
+      return tx("readonly", (st) => new Promise((res, rej) => {
+        const out = [], c = st.openCursor();
+        c.onerror = () => rej(c.error || new Error("storage error"));
+        c.onsuccess = () => { const cur = c.result; if (!cur) { res(out.sort(newestFirst)); return; } const v = cur.value; if (v && validKey(v.key) && typeof v.data === "string" && v.data.startsWith("data:image/")) out.push({ id: v.id, key: v.key, at: v.at, size: v.data.length }); cur.continue(); };
+      }));
+    },
+    // one photo by its id ({id, key, data, at}), or null
+    async get(id) { const x = await tx("readonly", (st) => reqP(st.get(id))); return x && validKey(x.key) && validData(x.data) ? x : null; },
     // puts photos from a backup back. It only adds: ones already here (same key and time) are skipped, and nothing on
     // this device is ever removed (the 12-per-key limit is for new photos taken, not restores). Only base64 image data is
     // accepted; a photo bigger than MAX_DATA is shrunk first (left out if this device can't). Returns how many were added;

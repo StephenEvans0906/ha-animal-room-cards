@@ -309,6 +309,7 @@
     <button id="autoprev" class="hidden">↩️ Restore Older Automatic Backup</button>
     <button id="autoshare" class="hidden">📤 Share Automatic Backup</button>
     <button id="moreexport" class="hidden">⬇️ Export A Backup File</button>
+    <div class="muted small hidden" id="bk_photos" style="margin-top:10px">Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photos (setting up a new phone straight from the old one brings them too).</div>
   </section>
 
   <section class="card hidden" id="fbk" data-grp="backup">
@@ -529,6 +530,7 @@
 <!-- card/ is copied from ../../cards by `npm run card` (and in the APK build); it's the same code the HA dashboard runs -->
 <script>window.ARC_DEVICE_DATES = true; // dates follow this phone's clock, like app/www/fishlogic.js
 window.SIPHON_FEEDBACK_EMAIL = "siphon.app.help@gmail.com"; // Send Feedback on the Phone Data page</script>
+<script src="photokeeper.js"></script>
 <script src="ios.js"></script>
 <script src="card/shared.js"></script>
 <script src="card/share-card.js"></script>

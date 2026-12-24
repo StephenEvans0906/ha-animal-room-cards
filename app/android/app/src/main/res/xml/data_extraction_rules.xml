@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+: cloud backup and device transfer keep the tank data, never the Home Assistant sign-in or the sync memory (so signing in again starts with a first-sync plan) -->
+<!-- Android 12+: cloud backup and device transfer keep the tank data (cloud backup without photos, see below), never the Home Assistant sign-in or the sync memory (so signing in again starts with a first-sync plan) -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="fishroom/ha-auth.json" />
@@ -11,6 +11,17 @@
         <exclude domain="sharedpref" path="siphon_backup.xml" />
         <!-- the on-phone problem log and crash note: never in a backup, never moved to another phone -->
         <exclude domain="file" path="problems" />
+        <!-- Google's cloud backup stops at 25 MB per app, and past that NOTHING is backed up (tanks and log too). So photos
+             stay out of it: the page's storage (IndexedDB, under app_webview) and the photo files (files/photos), the
+             widget's photo copies (made again when Siphon opens) and the spare weekly copies. What's left (the lists, their
+             spare .new copies, the latest weekly copy) is about 8 MB even for 26 tanks with 2 years of log. Photos go in
+             Cloud Backup and backup files instead (docs/launch/photos-backup.md). -->
+        <exclude domain="root" path="app_webview/Default/IndexedDB" />
+        <exclude domain="root" path="app_webview/IndexedDB" />
+        <exclude domain="file" path="photos" />
+        <exclude domain="file" path="widget" />
+        <exclude domain="file" path="fishroom/auto-backup.prev.json" />
+        <exclude domain="file" path="fishroom/auto-backup.json.new" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="fishroom/ha-auth.json" />
@@ -22,5 +33,6 @@
         <exclude domain="sharedpref" path="siphon_backup.xml" />
         <!-- the on-phone problem log and crash note: never in a backup, never moved to another phone -->
         <exclude domain="file" path="problems" />
+        <!-- (phone-to-phone transfer has no 25 MB limit: photos come along, both their files and the page's storage) -->
     </device-transfer>
 </data-extraction-rules>
