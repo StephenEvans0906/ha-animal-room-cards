@@ -238,18 +238,36 @@ def tap_in_view(sub, exact=False, timeout=15):
             tap(seen[0])
             time.sleep(1)
             return True
-        if i < 14:
+        hide_keyboard()
+        if i < 10:
+            # swipe inside the sheet (the dialog's box), at its left edge so no text box takes the drag
+            dlg = next((m for _, m in (screen() or []) if m.get("class") == "android.app.Dialog"), None)
+            top, bot = (dlg.box()[1], dlg.box()[3]) if dlg is not None else (int(h * 0.2), int(h * 0.65))
+            sh(f"input swipe 30 {int(top + 0.8 * (bot - top))} 30 {int(top + 0.25 * (bot - top))} 500")
+        else:
             for _ in range(3):
                 sh("input keyevent 61")  # Tab
                 time.sleep(0.2)
-        else:
-            sh(f"input swipe 30 {int(h * 0.75)} 30 {int(h * 0.3)} 500")
         time.sleep(0.6)
     log(f"     {sub!r} never got a place on screen (bounds {n.box() if n else None}); what's on screen:")
     for t, m in screen() or []:
         if t:
             log(f"       {m.get('class')} {m.box()} focused={m.get('focused')} {t[:50]!r}")
     return False
+
+
+def keyboard_shown():
+    return "mInputShown=true" in sh("dumpsys input_method | grep -m1 mInputShown")
+
+
+def hide_keyboard():
+    """An on-screen keyboard that came up anyway (it shrinks the page and turns swipes into gesture typing): Back hides
+    it (Android gives that Back to the keyboard, not the app)."""
+    if keyboard_shown():
+        log("     an on-screen keyboard is up: Back hides it")
+        notes.append("an on-screen keyboard came up while typing (hidden with Back)")
+        sh("input keyevent 4")
+        time.sleep(1)
 
 
 def pid():
@@ -289,8 +307,10 @@ def setup():
     time.sleep(2)
     screen()  # answers a dialog left from boot
     sh("settings put system screen_off_timeout 1800000; svc power stayon true")
+    log("on-screen keyboards: " + (" ".join(sh("ime list -s").split()) or "none"))
     for ime in sh("ime list -s").split():  # typed keys go straight to the page, nothing covers the screenshots
         sh(f"ime disable {ime}")
+    log("on-screen keyboards left: " + (" ".join(sh("ime list -s").split()) or "none"))
     adb("logcat", "-G", "16M", check=False)
     adb("logcat", "-c", check=False)
     adb("logcat", "-b", "crash", "-c", check=False)
