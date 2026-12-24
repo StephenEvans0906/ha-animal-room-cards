@@ -475,14 +475,35 @@
       ${row("tips", "sparkle", "Quick Tips", "")}
       ${row("help", "help", "Help & Feedback", "Report A Problem, Send An Idea")}
       ${row("about", "info", "About", txt("build"))}
-      ${owner ? row("sync", "cycle", "Home Assistant", txt("ha_status")) : ""}`;
+      ${owner ? row("sync", "cycle", "Home Assistant", txt("ha_status")) : ""}
+      ${studioRows(A)}`;
     $("morehome").querySelectorAll("[data-more]").forEach((b) => b.addEventListener("click", () => moreAct(b.dataset.more)));
+  }
+  // More From One More Tank Studio: Siphon's sister apps (icons ship in www/studio, so nothing is missing offline)
+  const STUDIO_URL = "https://stephenevans0906.github.io/ha-animal-room-cards/studio.html";
+  const STUDIO_APPS = [
+    { id: "corkbark", name: "Corkbark", sub: "For Reptiles And Amphibians" },
+    { id: "leaflitter", name: "Leaflitter", sub: "For Isopod Colonies" },
+  ];
+  function studioRows(A) {
+    const apps = STUDIO_APPS.map((a) => `<li class="mrow msis" id="studio_${a.id}"><img class="c" src="studio/${a.id}-128.png" width="40" height="40" alt=""><span class="tx"><span class="t">${esc(a.name)}</span><span class="s">${esc(a.sub)}</span></span><span class="soon">Coming Soon</span></li>`).join("");
+    return `<h2 class="mgh" id="studiohead">More From One More Tank Studio</h2><ul class="mstudio" aria-labelledby="studiohead">${apps}</ul>
+      <button class="mrow" data-more="studio" id="studioopen"><span class="c">${A.ic("leaf")}</span><span class="tx"><span class="t">Visit One More Tank Studio</span><span class="s">Our Apps On The Web</span></span><span class="ch">${A.ic("chev", 22)}</span></button>`;
+  }
+  async function studioOpen() {
+    if (tooSoon("studioopen")) return;
+    if (navigator.onLine === false) { toast({ message: "📡 You're Offline: The Studio Page Opens Once You're Back Online" }); return; }
+    try {
+      if (P.Browser && P.Browser.open) await P.Browser.open({ url: STUDIO_URL });
+      else (window.__openUrl || ((u) => { window.open(u, "_blank", "noopener"); }))(STUDIO_URL);
+    } catch (e) { toast({ message: `⚠️ Couldn't Open The Studio Page: ${(e && e.message) || e}` }); }
   }
   const fmtTime = (hm) => { const [h, m] = String(hm).split(":").map(Number); if (!isFinite(h)) return hm; return `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
   let moreBack = null; // a More row that opened one of the card's pages (Calculators, Tank Journal, Export): Back returns to More
   function moreAct(k) {
     if (k === "calc") { navGo("tanks"); if (card && card._calcOpen) card._calcOpen(null, null); moreBack = { grp: "", modal: "calc" }; return; }
     if (k === "tips") { $("tipsopen").click(); return; }
+    if (k === "studio") { studioOpen(); return; }
     if (k === "journal") { $("jnopen").click(); moreBack = { grp: "", modal: "journal" }; return; }
     moreGo(k);
   }

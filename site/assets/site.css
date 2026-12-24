@@ -259,3 +259,27 @@ details.faq > div strong, details.faq > div b { color: var(--text); }
 .journal-pics img { background: #fff; }
 #journal { border-top: 1px solid var(--line); }
 @media (max-width: 860px) { .journal-wrap .share-text { order: -1; } }
+
+/* One More Tank Studio (studio.html): the three apps as one family */
+.brand-trio { display: inline-flex; }
+.brand-trio img + img { margin-left: -10px; box-shadow: 0 0 0 2px var(--bg); }
+@media (max-width: 400px) { .brand-trio img:not(:first-child) { display: none; } }
+.studio-hero .wrap { grid-template-columns: 1.2fr .8fr; }
+.studio-icons { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.studio-icons img { width: clamp(84px, 12vw, 128px); height: auto; border-radius: 26%; box-shadow: var(--shadow); }
+.studio-icons img:nth-child(2) { transform: translateY(-18px); }
+@media (max-width: 860px) { .studio-hero .wrap { grid-template-columns: 1fr; } .studio-icons { justify-content: flex-start; } .studio-icons img:nth-child(2) { transform: none; } }
+.apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 18px; align-items: stretch; }
+.app-card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+.app-card .app-icon { width: 88px; height: 88px; border-radius: 22px; box-shadow: var(--shadow); margin-bottom: 16px; }
+.app-card h3 { font-size: 1.45rem; margin-bottom: 6px; }
+.app-card .status { align-self: flex-start; font-size: .82rem; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; margin-bottom: 14px; }
+.app-card .status.live { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+.app-card .pitch { font-size: 1.05rem; }
+.app-card .who { color: var(--muted); }
+.app-card .who strong { color: var(--text); }
+.app-card .small-note { font-size: .93rem; }
+.app-card .cta-row { margin-top: auto; padding-top: 6px; }
+.app-card .play { min-height: 52px; }
+.app-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 14px 0 0; font-size: .95rem; }
+.app-links a { display: inline-flex; align-items: center; min-height: 48px; }

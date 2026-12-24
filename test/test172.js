@@ -8,7 +8,7 @@ const { spawnSync } = require("child_process");
 const { JSDOM } = require("jsdom");
 
 const SITE = path.join(__dirname, "..", "site");
-const PAGES = ["index.html", "help/index.html", "press/index.html", "changelog/index.html", "privacy.html", "404.html"];
+const PAGES = ["index.html", "help/index.html", "press/index.html", "changelog/index.html", "privacy.html", "studio.html", "404.html"];
 const css = fs.readFileSync(path.join(SITE, "assets/site.css"), "utf8");
 
 // ---- per page ----
