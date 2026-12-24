@@ -229,6 +229,18 @@
   #appnav button[aria-selected=true] .npill { background: var(--a-acc); color: var(--a-ac); }
   #appnav .nbadge { position: absolute; top: 6px; left: calc(50% + 10px); min-width: 18px; height: 18px; border-radius: 9px; background: #ff8a7a; color: #2a0600; font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 5px; box-sizing: border-box; }
   body.app.navcover #appnav { visibility: hidden; }
+  /* Fold inner screen / tablet sideways (840px+ wide and 500px+ tall; app.js WIDE, applayout.js): the bar is a rail on the
+     left, the pages move over by its width (--navw), and --navh is 0 (app.js navFit) so nothing leaves room at the bottom */
+  @media (min-width: 840px) and (min-height: 500px) {
+    body.app { --navw: calc(88px + var(--il)); }
+    body.app #cardview, body.app #syncline, body.app #update { margin-left: var(--navw); }
+    html body.app main#dataview { margin-left: max(var(--navw), calc(var(--navw) + (100% - var(--navw) - 640px) / 2)); margin-right: 0; }
+    #appnav { right: auto; top: 0; width: var(--navw); box-sizing: border-box; padding: calc(var(--it) + 16px) 0 var(--ib) var(--il); border-top: 0; border-right: 1px solid var(--a-line); overflow-y: auto; }
+    #appnav [role=tablist] { flex-direction: column; gap: 4px; max-width: none; }
+    #appnav button { flex: none; min-height: 72px; padding: 6px 2px 8px; }
+    #appnav .npill { width: 56px; }
+    body.app .toast { left: calc(var(--navw) + 12px); }
+  }
   /* the snackbar: above the bottom bar (or the screen's foot on a full-screen page), light on dark */
   /* the toast never takes a tap meant for what's under it: only its button (Undo, Report) answers */
   body.app #probclear, body.app #privacy { min-height: 48px; }
