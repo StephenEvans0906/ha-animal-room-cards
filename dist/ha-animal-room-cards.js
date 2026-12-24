@@ -11425,7 +11425,7 @@ class FishRoomCard extends RoomCardBase {
         <div class="kv"><span>Last Filter Clean</span><span>${t.filterLast ? `${pretty(t.filterLast.date)}${t.filterLast.what ? ` · ${esc(t.filterLast.what)}` : ""}` : "—"}</span></div>
         <div class="kv"><span>Last Tested</span><span>${t.lastTest ? `${pretty(t.lastTest._d.date)} (${esc(agoT(t.lastTest._d.date))})` : "—"}</span></div>
         <div class="kv"><span>Last Fed</span><span>${t.lastFed ? `${pretty(t.lastFed._d.date)}${t.lastFed._d.what ? ` · ${esc(t.lastFed._d.what)}` : ""}` : t.feedStatus ? "" : "—"}${t.feedStatus ? `${t.lastFed ? "<br>" : ""}<span class="small ${t.feedStatus === "late" ? "neg" : t.feedStatus === "due" ? "warnc" : "muted"}">${esc(t.feedText)}${t.nextFeed && t.feedStatus === "ok" && t.feedText !== "Fast Day" ? ` · ${pretty(t.nextFeed)}` : ""}</span>` : ""}</span></div>
-        <div class="kv"><span>Started</span><span>${t.started ? `${esc(sinceTxt(t.started))}${t.startedNote ? `<br><span class="muted small">${esc(t.startedNote)}</span>` : ""}` : `<span class="muted">Not Recorded</span>`}</span></div>
+        <div class="kv"><span>Started</span><span>${t.started ? `${esc(sinceTxt(t.started))}${t.startedNote ? `<br><span class="muted small">${esc(t.startedNote)}</span>` : ""}` : APP && !t.archived ? `<button type="button" class="link small startadd" id="startadd" aria-label="Add The Date This Tank Started">＋ Add Date</button>` : `<span class="muted">Not Recorded</span>`}</span></div>
         ${popHtml}${moltHtml}${this._habPopHtml(t, busy)}`;
       const sel = t.wp.find((p) => p.k === s.wparam) || (t.outRange[0] && t.outRange[0].p) || t.wp.find((p) => t.latest[p.k]) || t.wp[0];
       const pv = (l, k) => { const x = l._d[`p_${k}`]; return x != null && x !== "" && !isNaN(+x) ? +x : null; };
@@ -11744,6 +11744,11 @@ class FishRoomCard extends RoomCardBase {
       s.busy = null; this._toast(res.ok ? `✅ Started ${t.name}` : `⚠️ Not Saved: ${res.error}`); this._render();
     });
     if (t) this._shareWire(t); // 📸 Share Tank (its own block, see _shareHtml)
+    // (the app: Started not recorded → Edit Tank, at its Started box)
+    r.getElementById("startadd")?.addEventListener("click", () => { s.editing = t.uid; this._render(); const b = this.shadowRoot.getElementById("ed_started"); if (b) { try { b.scrollIntoView({ block: "center" }); b.focus({ preventScroll: true }); } catch (e) { /* no layout */ } } });
+    r.getElementById("tdadd")?.addEventListener("click", () => { s.editing = t.uid; this._render(); const R = this.shadowRoot, d = R.querySelector("#ov details.morenotes"); if (d) { d.open = true; const sec = d.closest("details.esect"); if (sec) sec.open = true; try { d.scrollIntoView({ block: "start" }); } catch (e) { /* no layout */ } } });
+    { const acts = r.querySelector(".tpacts"); // (two equal buttons side by side; one under the other when their words don't fit: big text)
+      if (acts && typeof ResizeObserver === "function") { const fit = () => { acts.classList.remove("stack"); if ([...acts.children].some((b) => b.scrollWidth > b.clientWidth + 1)) acts.classList.add("stack"); }; fit(); new ResizeObserver(fit).observe(acts); } }
     r.getElementById("movebtn")?.addEventListener("click", () => {
       if (!t.livestock.length) { this._refuse("No Livestock To Move"); return; }
       if (!tanks.some((x) => !x.archived && x.uid !== t.uid)) { this._refuse("No Other Tank To Move To"); return; }

@@ -381,7 +381,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tc .phfill:empty + .noph { display: block; }
 .tc .phfill:not(:empty) + .noph { display: none; }
 /* tank page */
-.tpage { padding: 0 0 calc(120px + var(--ib)) !important; }
+.tpage { padding: 0 0 calc(88px + var(--ib)) !important; } /* (the end clears the floating + Log: 16px + 56px + 16px) */
 .tpbar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 2px; min-height: 64px; padding: var(--it) 4px 0; background: var(--a-bg); }
 .tpbar .tpname { flex: 1; min-width: 0; font-size: var(--fs-h); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
 .tph { padding: var(--sp4) var(--sp5) 0; }
@@ -411,10 +411,15 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tpanel .wchart2 { height: auto; aspect-ratio: 300 / 180; border-radius: 8px; }
 .tpanel .graph { background: var(--a-s1); border-radius: var(--r2); padding: 4px 12px 12px; margin-top: 12px; }
 .tpanel .insight { background: var(--a-acc); border-radius: var(--r2); padding: 12px 14px; color: var(--a-tx); }
-.addphoto { display: flex; gap: 8px; flex-wrap: wrap; margin-top: var(--sp3); }
-.addphoto .phbtn { display: inline-flex; align-items: center; gap: 8px; width: auto; padding: 0 16px; border-radius: 24px; background: var(--a-s2); color: var(--a-tx); border: 0; font: inherit; }
-.tpacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--sp5); }
-.tpacts > button { display: inline-flex; align-items: center; gap: 8px; }
+.addphoto { display: flex; gap: 8px; flex-wrap: wrap; margin-top: var(--sp5); }
+.addphoto .phbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 16px; border-radius: 24px; background: var(--a-s2); color: var(--a-tx); border: 0; font: inherit; }
+/* Edit Tank / Move Livestock: two equal buttons side by side, one under the other (both full width) when their words
+   don't fit (the card adds .stack); 48px, inside the page's side padding, a section's gap above */
+.tpacts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: var(--sp5); } .tpacts.stack, .tpacts:has(> :only-child) { grid-template-columns: 1fr; }
+.tpacts > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; min-width: 0; padding: 0 12px; white-space: nowrap; overflow: hidden; }
+.tpacts.stack > button { white-space: normal; }
+.tdnone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.startadd { padding: 0 4px; min-height: 48px; }
 /* Log sheet: a bottom sheet over everything */
 .overlay.bsheet { background: rgba(0,0,0,.62) !important; align-items: flex-start !important; flex-direction: column; z-index: 1000; }
 .bsheet .modal { margin-top: auto !important; min-height: 0; max-width: 640px !important; margin: 0 auto; border-radius: var(--r4) var(--r4) 0 0 !important; background: var(--a-s1) !important; padding: 0 0 calc(16px + var(--ib) + var(--toastlift, 0px)) !important; }
@@ -661,7 +666,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const addPh = photosOn && !t.archived ? `<div class="addphoto" data-noph="1">${card._phBtn(W.ARC.photos.tankKey(t.id), t.name, `${ic("camera", 20)}Add Photo`)}</div>` : "";
     const overview = `${p.alerts.map((x) => `<div class="banner">${ic("warn", 20)}<span>${esc(x)}</span></div>`).join("")}${nexts}${p.quickHtml}${p.ordHtml}${p.doseHist}${p.gearBlock}
       ${card._sect("Status")}<div class="lcard">${p.statusHtml}</div>
-      ${p.info ? `<details class="tdetails"><summary class="sect">Tank Details</summary><div class="lcard">${p.info}</div></details>` : ""}${addPh}
+      ${card._sect("Tank Details")}${p.info ? `<div class="lcard">${p.info}</div>` : `<div class="lcard tdnone"><span class="muted">No details yet.</span><button type="button" class="link small" id="tdadd">Add Details</button></div>`}${addPh}
       <div class="tpacts"><button class="primary alt" id="editbtn">${ic("edit", 20)}Edit Tank</button>${!t.archived ? `<button class="primary alt" id="movebtn">${ic("move", 20)}Move Livestock</button>` : ""}</div>`;
     const water = p.waterHtml ? p.waterHtml.replace(/<details class="graph"(?![^>]*\bopen\b)/, '<details class="graph" open') : `<div class="muted" style="padding:16px 4px">Planned tanks have no water tests yet.</div>`;
     const m = s.appMenu === "tank" ? menu([

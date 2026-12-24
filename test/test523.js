@@ -8,6 +8,7 @@
 //   needed (no schedule): "Last Water Change 5d Ago" or "No Water Changes Logged".
 // - Tanks' title: the Siphon mark (an image a screen reader skips) and wordmark, heard as "Siphon: Tanks".
 // - 🔎 Find Species: an unlinked row (also after Not This) opens a species search under it; a pick links it, with Undo.
+// - Overview (full details / bare tank, 1.0 and 1.3): Tank Details never empty, equal 48px action buttons, 88px end, Add Date.
 // - Chips at font scale 1.3 (test/chip-audit.js; 2.0 runs in test522): every chip group sized to its text, none overlapping, none cut.
 const assert = require("assert");
 let S, chromium;
@@ -108,6 +109,36 @@ try { ({ chromium } = require("playwright")); S = require("../scripts/store-shot
     assert.ok(/Linked To The Species Guide/.test(toast) && /Undo/.test(toast), `linked, with Undo (${toast})`);
     assert.ok((await R(".lsrow").filter({ hasText: firstRow }).first().locator("[data-spinfo]").count()) === 1, "the row now has its ⓘ chip");
     await p.keyboard.press("Escape"); await h.wait(300);
+    // the tank page's Overview, a tank with full details and a bare one, at font scale 1.0 and 1.3: Tank Details is never
+    // an empty heading, Edit Tank / Move Livestock are equal 48px buttons inside the side padding, the page ends just past
+    // the floating + Log (88px), and a bare tank's Started is an "Add Date" that opens Edit Tank at its Started box
+    const A = require("./chip-audit.js");
+    await p.evaluate(() => document.querySelector("fish-room-card")._hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "fish_tank_update", service_data: { add: true, tank: "Bare Tank", changes: { group: "Fish" } }, return_response: true }));
+    for (const k of [1, 1.3]) for (const name of ["Bichir Planted", "Bare Tank"]) {
+      await p.evaluate(() => { const c = document.querySelector("fish-room-card"); c._state.open = null; c._state.editing = null; c._render(); });
+      await p.click("#nav_tanks"); await h.wait(250);
+      await p.evaluate((n) => [...document.querySelector("fish-room-card").shadowRoot.querySelectorAll("[data-open]")].find((x) => x.textContent.includes(n)).click(), name); await h.wait(400);
+      await A.scaleText(p, k);
+      const o = await p.evaluate(() => {
+        const R = document.querySelector("fish-room-card").shadowRoot, pg = R.querySelector("#tp-overview");
+        const head = [...pg.querySelectorAll(".sect")].find((e) => e.textContent.trim() === "Tank Details"), after = head && head.nextElementSibling;
+        const bs = [...pg.querySelectorAll(".tpacts > button")].map((b) => b.getBoundingClientRect());
+        return { head: !!head, body: after ? after.getBoundingClientRect().height : 0, bodyText: after ? after.textContent.trim().length : 0, bs: bs.map((r) => [r.left, r.right, r.width, r.height]), vw: innerWidth, pad: getComputedStyle(R.querySelector(".tpage")).paddingBottom, add: !!R.getElementById("startadd") };
+      });
+      const where = `${name} at ${k}×`;
+      assert.ok(o.head && o.body > 30 && o.bodyText > 0, `${where}: Tank Details has something under it ${JSON.stringify(o)}`);
+      assert.strictEqual(o.bs.length, 2, `${where}: Edit Tank and Move Livestock`);
+      assert.ok(Math.abs(o.bs[0][2] - o.bs[1][2]) <= 1 && o.bs.every((b) => b[3] >= 48 && b[0] >= 12 && b[1] <= o.vw - 12), `${where}: equal 48px buttons inside the side padding ${JSON.stringify(o.bs)}`);
+      assert.strictEqual(o.pad, "88px", `${where}: the page ends just past the floating + Log`);
+      assert.strictEqual(o.add, name === "Bare Tank", `${where}: Started not recorded is an Add Date`);
+      if (name === "Bare Tank" && k === 1) {
+        await R("#startadd").click(); await h.wait(400);
+        assert.ok(await p.evaluate(() => { const R = document.querySelector("fish-room-card").shadowRoot; return !!R.getElementById("ed_started") && R.activeElement === R.getElementById("ed_started"); }), "Add Date opens Edit Tank at its Started box");
+        await p.keyboard.press("Escape"); await h.wait(300);
+      }
+    }
+    await A.scaleText(p, 1);
+    await p.evaluate(() => { const c = document.querySelector("fish-room-card"); c._state.open = null; c._state.editing = null; c._render(); });
     // chips at 360 wide with the phone's text 1.3× (test/chip-audit.js): each sized to its text, none overlapping or cut
     const chips = await require("./chip-audit.js").audit(S, b, url, 1.3);
     assert.deepStrictEqual(chips, [], "chips at font scale 1.3:\n" + chips.join("\n"));
