@@ -1,7 +1,7 @@
 name: isopod-apk
-# Builds the Corkbark Test Android app (the Isopod app) (app ID from apps/isopod/app.config.json, + ".test") and publishes it to the
+# Builds the Leaflitter Test Android app (the Isopod app) (app ID from apps/isopod/app.config.json, + ".test") and publishes it to the
 # "isopod-latest" prerelease, so the newest APK is always at:
-# https://github.com/<owner>/<repo>/releases/download/isopod-latest/corkbark.apk
+# https://github.com/<owner>/<repo>/releases/download/isopod-latest/leaflitter.apk
 # The Android project is generated here (scripts/android.js: cap add android + the overlay in native/android).
 on:
   push:
@@ -67,15 +67,15 @@ jobs:
         run: |
           TAG=$(node -p "require('./app.config.json').releaseTag")
           if [ "$TAG" != "isopod-latest" ]; then echo "releaseTag is $TAG: this workflow only publishes to isopod-latest"; exit 1; fi
-          notes="Corkbark test build ${{ github.run_number }} from ${GITHUB_SHA::7} ($(date -u +%Y-%m-%d)). Install $APK on your phone; it updates the app in place."
+          notes="Leaflitter test build ${{ github.run_number }} from ${GITHUB_SHA::7} ($(date -u +%Y-%m-%d)). Install $APK on your phone; it updates the app in place."
           if ! gh release view isopod-latest >/dev/null 2>&1; then
-            gh release create isopod-latest --prerelease --title "Corkbark Test App (Latest Test Build)" --notes "Uploading…" --target "$GITHUB_SHA"
+            gh release create isopod-latest --prerelease --title "Leaflitter Test App (Latest Test Build)" --notes "Uploading…" --target "$GITHUB_SHA"
           fi
           gh release upload isopod-latest "$APK" --clobber
           # an APK under an older name (the app was renamed) goes, so nobody installs a stale build
           for old in $(gh release view isopod-latest --json assets --jq '.assets[].name' | grep -E "\.apk$" | grep -vx "$APK" || true); do gh release delete-asset isopod-latest "$old" -y || true; done
           # an update check can read "test build N" from these notes: change them only after the APK is up
-          gh release edit isopod-latest --title "Corkbark Test App (Latest Test Build)" --notes "$notes"
+          gh release edit isopod-latest --title "Leaflitter Test App (Latest Test Build)" --notes "$notes"
   # Starts the APK on an Android emulator: installs, opens, waits, and fails on a crash or a page that never drew.
   # Screenshots go to the isopod-emulator-shots artifact.
   emulator:

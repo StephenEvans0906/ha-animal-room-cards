@@ -4,8 +4,8 @@
 // share sheet, sample colonies, Send Feedback, Phone Data, the home-screen widget. No Home Assistant link in this build.
 (function () {
   "use strict";
-  const CFG = window.ISO_CONFIG || { appName: "Corkbark", freeColonies: 3, build: { number: 0, test: true } };
-  const BRAND = String(CFG.appName || "Corkbark").replace(/ Test$/, ""); // the app's name without "Test"
+  const CFG = window.ISO_CONFIG || { appName: "Leaflitter", freeColonies: 3, build: { number: 0, test: true } };
+  const BRAND = String(CFG.appName || "Leaflitter").replace(/ Test$/, ""); // the app's name without "Test"
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const CAP = window.Capacitor || null, P = (CAP && CAP.Plugins) || {};

@@ -1,8 +1,8 @@
-# Corkbark: Google Play Listing
+# Leaflitter: Google Play Listing
 
-Draft for 1.0. Name: Corkbark (Stephen, 24 Dec 2026; store title "Corkbark: Isopod Keeper"). The app is still being built: **check every feature below against the finished build before pasting this into Play Console** (see "Before Upload").
+Draft for 1.0. Name: Leaflitter (Stephen, 24 Dec 2026; store title "Leaflitter: Isopod Keeper"). The app is still being built: **check every feature below against the finished build before pasting this into Play Console** (see "Before Upload").
 
-**App name (title, max 30):** Corkbark: Isopod Keeper (23 characters)
+**App name (title, max 30):** Leaflitter: Isopod Keeper (25 characters)
 **Developer:** One More Tank Studio
 **Package (permanent):** app.onemoretank.isopods (placeholder until Stephen confirms)
 **Category:** Lifestyle (recommended: it is a pet keeping app, the same shelf as Siphon; Productivity would put it among to-do and office apps) · **Tags:** pets, isopods, hobby
@@ -16,7 +16,7 @@ Track isopod colonies, misting, feeding, splits and sales. Works offline.
 (73 characters)
 
 ## Full Description (Max 4000)
-Corkbark keeps your isopod and springtail colonies in one place: every bin, what lives in it, and what you did to it.
+Leaflitter keeps your isopod and springtail colonies in one place: every bin, what lives in it, and what you did to it.
 
 Colonies, Today, Money
 • Colonies: a bin for each culture, by species, with its count and anything that needs attention
@@ -56,7 +56,7 @@ Free, With An Optional Pro
 From One More Tank Studio, the makers of Siphon for aquariums.
 
 ## What's New (1.0, Max 500)
-The first release of Corkbark: colonies and bins, care schedules, a Today list and widget, splits, orders, sales and Money totals, supplies, photos, CSV export and backup. Everything stays on your phone.
+The first release of Leaflitter: colonies and bins, care schedules, a Today list and widget, splits, orders, sales and Money totals, supplies, photos, CSV export and backup. Everything stays on your phone.
 
 ## Screenshot Captions
 1. **Colonies:** Every Colony At A Glance
@@ -84,7 +84,7 @@ To be re-checked against the built app's code, permissions and libraries, as was
 
 ## Before Upload
 - [ ] Each feature in the description works in the build (photos, search, orders, supplies, quarantine, widget, backup restore in particular).
-- [x] Name: Corkbark. App ID `app.onemoretank.isopods` kept.
+- [x] Name: Leaflitter. App ID `app.onemoretank.isopods` kept.
 - [ ] Free limit confirmed (3 is the placeholder in `app.config.json`).
 - [ ] Price decided. If Pro is not on sale at release, delete the "Free, With An Optional Pro" block.
 - [x] Privacy policy written (`site/isopod/privacy.html`); published when main deploys the site.

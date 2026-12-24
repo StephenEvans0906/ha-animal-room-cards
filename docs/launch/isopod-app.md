@@ -1,4 +1,4 @@
-# Corkbark (The Isopod App): First Version (24 Dec 2026)
+# Leaflitter (The Isopod App): First Version (24 Dec 2026)
 
 Branch `claude/app-isopod`. The Isopod Grove Home Assistant card turned into its own offline phone app, Android first and
 ready for iPhone, with a phone layout like Siphon's. Working name **Isopod Grove**, placeholder ID `app.onemoretank.isopods`.
@@ -142,17 +142,19 @@ Also: on the colony page, the Misted + Fed button lit up as done while its row s
 6. **Decision for Stephen:** restoring a backup with more colonies than the free limit is allowed. It shows "5 of 3 free colonies used" and new ones are refused. Nothing is ever hidden or locked.
 - **Worked:** orders (arrive with DOA, cancel, undo), every free-limit path, reminders and widget after archive, CSV contents (with formula guarding), backup → restore → Undo Last Restore with supplies and photos, Back in every sheet, treatments and problems.
 
-## Renamed To Corkbark (Stephen, 24 Dec 2026)
+## Renamed To Leaflitter (Stephen, 24 Dec 2026)
 
-- **Changed to Corkbark:**
-  - App name "Corkbark" and test build "Corkbark Test".
-  - Store title "Corkbark: Isopod Keeper", the listing, and the privacy page.
+Briefly called Corkbark; Stephen then swapped the names: the reptile app takes Corkbark, and this app is **Leaflitter**.
+
+- **Changed to Leaflitter:**
+  - App name "Leaflitter" and test build "Leaflitter Test".
+  - Store title "Leaflitter: Isopod Keeper" (25 of 30 characters), the listing, the privacy page, and the Pro name.
   - Store images, made again with `make-store.js`.
-  - Backup file name `corkbark-backup-<date>.json`.
-  - APK `corkbark.apk`. The release tag is still `isopod-latest`, so the new link is https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/isopod-latest/corkbark.apk. The old `isopod-grove.apk` link stops working once the next build publishes, and stays dead.
+  - Backup file name `leaflitter-backup-<date>.json`, and the feedback subject.
+  - APK `leaflitter.apk` on the same `isopod-latest` tag: https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/isopod-latest/leaflitter.apk. The workflow removes the old `corkbark.apk` from that release, so nothing on the isopod side says Corkbark.
 - **Unchanged:** the app ID `app.onemoretank.isopods`, the folder `apps/isopod`, the backup format name `isopod-backup`, and the dashboard card (Isopod Grove).
 
-## Shared Isopod Rules: Two Fixes (Dashboard And Corkbark, test961)
+## Shared Isopod Rules: Two Fixes (Dashboard And Leaflitter, test961)
 
 1. **A Count Update dated before the colony was added no longer replaces its count.** The colony's "Added" entry (with its rough count) now counts as a known count in `IsoLogic.adjust`. Older colonies without an Added entry behave as before.
 2. **Undo of an arrival with 0 alive into a new, uncounted colony leaves it uncounted (blank), not 0.**
@@ -163,8 +165,7 @@ Also: on the colony page, the Misted + Fed button lit up as done while its row s
 
 ## Decisions for Stephen
 
-1. **The name: decided, Corkbark.** (`docs/launch/isopod-app-names.md` has the other ideas.)
-   - Top 3: **Corkbark**, **Litterfall**, **Isopod Grove**.
+1. **The name: decided, Leaflitter** (Corkbark went to the reptile app). (`docs/launch/isopod-app-names.md` has the other ideas.)
    - Pillbug, Burrow, Understory, Lichen and PodKeeper are taken.
    - The ID `app.onemoretank.isopods` doesn't contain the name, so it can stay whatever the name is.
 2. **The ID itself.** Confirm `app.onemoretank.isopods` (or e.g. `app.onemoretank.grove`) before the first upload.

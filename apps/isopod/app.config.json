@@ -1,8 +1,8 @@
 {
   "_note": "The ONE place for the Isopod app's name, app ID and free-tier limit. Rename here before the first Play upload: an app ID can never change after that. scripts/build.js writes capacitor.config.json and www/appconfig.js from this file.",
   "appId": "app.onemoretank.isopods",
-  "appName": "Corkbark",
-  "testName": "Corkbark Test",
+  "appName": "Leaflitter",
+  "testName": "Leaflitter Test",
   "developer": "One More Tank Studio",
   "feedbackEmail": "siphon.app.help@gmail.com",
   "freeColonies": 3,
@@ -15,7 +15,7 @@
   },
   "releaseRepo": "StephenEvans0906/ha-animal-room-cards",
   "releaseTag": "isopod-latest",
-  "apkName": "corkbark.apk",
+  "apkName": "leaflitter.apk",
   "products": {
     "_note": "Product ids to create in Play Console / App Store Connect (placeholders until Stephen creates them). Play: lifetime = one-time product; sub = subscription with base plans monthly and yearly (offer yearly-trial). iPhone: iosMonthly and iosYearly in one subscription group, lifetime as a non-consumable.",
     "lifetime": "isopod_pro",

@@ -1,5 +1,7 @@
 # Isopod App: Name Ideas
 
+**Decided (Stephen, 24 Dec 2026): Leaflitter** (store title "Leaflitter: Isopod Keeper"). Corkbark went to the reptile app.
+
 Checked 2026-12-24 with web searches (US). **Limits:** this is a web search index, not the search box inside Google Play or the App Store, so "none found" means only that none turned up. No trademark (USPTO), domain or social handle search was done. Before the first upload, search the chosen name in both stores on a phone and at tmsearch.uspto.gov.
 
 Developer: One More Tank Studio. Sister app: Siphon (aquariums). Working name in `apps/isopod/app.config.json`: Isopod Grove.

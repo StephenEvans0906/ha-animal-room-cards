@@ -177,7 +177,7 @@
     const s = st(card), t = tab(card);
     const fn = { colonies, today, log: logPage, money, more }[t];
     let html;
-    try { html = fn(card, c); } catch (e) { html = bar(card, (W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Corkbark", "") + `<div class="iso-wrap">${emptyHtml("⚠️", "Can't Show This Page", String((e && e.message) || e))}</div>`; }
+    try { html = fn(card, c); } catch (e) { html = bar(card, (W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter", "") + `<div class="iso-wrap">${emptyHtml("⚠️", "Can't Show This Page", String((e && e.message) || e))}</div>`; }
     // the Log sheet only when the card has nothing open itself
     const sheet = s.isoSheet && !s.open && !s.modal && c.live.length ? logSheet(card, c) : "";
     return `<div class="iso-app" data-page="${t}">${html}</div>${nav(card)}${sheet}`;

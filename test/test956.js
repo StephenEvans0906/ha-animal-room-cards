@@ -31,11 +31,11 @@ const fakePhotos = (w, start = []) => {
   fakePhotos(a.w, [{ id: 1, key, at: 1798100000000, data: IMG }, { id: 2, key: "tank:fish-1", at: 1, data: IMG }]);
   a.shared.length = 0;
   await a.w.IsoApp.action("backup"); await tick(120);
-  const f = a.shared.find((x) => x.name && /corkbark-backup/.test(x.name)), doc = JSON.parse(f.data);
+  const f = a.shared.find((x) => x.name && /leaflitter-backup/.test(x.name)), doc = JSON.parse(f.data);
   check(Array.isArray(doc.photos) && doc.photos.length === 1 && doc.photos[0].key === key && doc.photos[0].data === IMG, "backup file holds the colony photos");
   // the card's Full Backup export goes the same way
   a.shared.length = 0; a.card._exDownload("backup"); await tick(120);
-  check(a.shared.some((x) => x.name && /corkbark-backup/.test(x.name) && JSON.parse(x.data).photos.length === 1), "the card's Full Backup includes photos too");
+  check(a.shared.some((x) => x.name && /leaflitter-backup/.test(x.name) && JSON.parse(x.data).photos.length === 1), "the card's Full Backup includes photos too");
 
   const b = await boot(); const ph = fakePhotos(b.w);
   const bad = { ...doc, photos: [...doc.photos, { key: "tank:iso-x", at: 5, data: "javascript:alert(1)" }, { key: "row:1:2", at: 6, data: IMG }, { key: "tank:iso-y", data: IMG }] };

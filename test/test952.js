@@ -59,7 +59,7 @@ const { boot, check, done, tick } = require("./iso-boot.js");
   for (const k of ["backup", "restore", "storage", "feedback", "privacy"]) check(!!a.$(`[data-app="${k}"]`), `More has ${k}`);
   check(/Build 7 \(abc1234\)/.test(a.$("#isover").textContent), "build line");
   await a.click('[data-app="feedback"]');
-  check(a.opened.length === 1 && /^mailto:help@example\.com\?subject=Corkbark%20Feedback/.test(a.opened[0]) && /build%207/.test(a.opened[0]), "Send Feedback opens an email with the build");
+  check(a.opened.length === 1 && /^mailto:help@example\.com\?subject=Leaflitter%20Feedback/.test(a.opened[0]) && /build%207/.test(a.opened[0]), "Send Feedback opens an email with the build");
   for (let i = 0; i < 7; i++) await a.click("#isover", 5);
   check(/Home Assistant Link Isn't In This Build/.test(a.toast()), "7 taps: no Home Assistant link in this build");
   done("test952");

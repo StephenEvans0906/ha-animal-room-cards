@@ -1,4 +1,4 @@
-// Isopod rules (test961, dashboard and Corkbark alike: app/www/isopodlogic.js): a Count Update dated before the bin was added
+// Isopod rules (test961, dashboard and Leaflitter alike: app/www/isopodlogic.js): a Count Update dated before the bin was added
 // (its "Added" entry carries the rough count) is older news and doesn't replace the count; taking back an arrival of 0 alive
 // into a new, uncounted bin leaves it uncounted (blank), not 0.
 const { boot, check, done, tick } = require("./iso-boot.js");
