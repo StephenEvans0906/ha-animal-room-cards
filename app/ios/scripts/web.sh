@@ -4,6 +4,6 @@ set -euo pipefail
 case "$3" in true|false) ;; *) echo "pro for everyone must be true or false"; exit 1;; esac
 cd "$(dirname "$0")/../.."
 npm ci
-printf '{"number": %s, "commit": "%s", "date": "%s", "store": "ios", "proForAll": %s}\n' "$1" "$2" "$(date -u +%Y-%m-%d)" "$3" > www/build.json
+printf '{"number": %s, "commit": "%s", "date": "%s", "store": "ios", "proForAll": %s}\n' "$1" "$2" "$(date -u +%Y-%m-%d)" "$3" | tee www/build.json
 npm run card
 npx cap sync ios
