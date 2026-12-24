@@ -22,7 +22,7 @@ assert.ok(cfg.freeAnimalLimit > 0);
 cp.execFileSync(process.execPath, [path.join(__dirname, "../apps/reptile/scripts/configure.js")], { stdio: "ignore" });
 const cap = JSON.parse(R("apps/reptile/capacitor.config.json"));
 assert.strictEqual(cap.appId, cfg.appId); assert.strictEqual(cap.appName, cfg.appName); assert.strictEqual(cap.webDir, "www");
-const pub = { ...cfg }; delete pub._note;
+const pub = Object.fromEntries(Object.entries(cfg).filter(([k]) => !k.startsWith("_"))); // ("_" keys are notes)
 assert.strictEqual(R("apps/reptile/www/config.js"), "window.REPTILE_CONFIG = " + JSON.stringify(pub, null, 2) + ";\n", "www/config.js matches app.config.json (run apps/reptile/scripts/configure.js)");
 assert.strictEqual(R("apps/reptile/www/reptilelogic.js"), R("app/www/reptilelogic.js"), "the app runs the same rules as the dashboard card");
 const gradle = R("apps/reptile/android/app/build.gradle");
@@ -36,5 +36,8 @@ assert.ok(!/app-latest|play-latest/.test(wf), "never touches Siphon's releases")
 // the web app loads only its own files
 const html = R("apps/reptile/www/index.html");
 const srcs = [...html.matchAll(/src="([^"]+)"/g)].map((m) => m[1]);
-assert.deepStrictEqual(srcs, ["config.js", "reptilelogic.js", "rmodel.js", "rstore.js", "rapp.js"]);
+assert.deepStrictEqual(srcs, ["config.js", "reptilelogic.js", "rmodel.js", "rstore.js", "rbilling.js", "rapp.js"]);
+// billing: a copy of Siphon's rules with ids from app.config.json; Siphon's own file is untouched
+assert.ok(!/siphon_pro|Siphon/.test(R("apps/reptile/www/rbilling.js").replace(/^\s*\/\/.*$/gm, "")), "no Siphon product or name in the Reptile billing code");
+assert.ok(cfg.products && cfg.products.lifetime && cfg.products.sub);
 console.log("test902 ok");

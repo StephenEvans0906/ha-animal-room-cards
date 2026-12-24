@@ -24,7 +24,7 @@ console.log(`capacitor.config.json: ${cap.appId} "${cap.appName}"`);
 
 // www/config.js: the same identity for the web app (window.REPTILE_CONFIG), committed so it can be checked
 const pub = Object.assign({}, cfg);
-delete pub._note;
+Object.keys(pub).forEach((k) => { if (k.startsWith('_')) delete pub[k]; }); // ("_" keys are notes)
 fs.mkdirSync(path.join(root, 'www'), { recursive: true });
 const js = 'window.REPTILE_CONFIG = ' + JSON.stringify(pub, null, 2) + ';\n';
 const cfgPath = path.join(root, 'www', 'config.js');
@@ -38,4 +38,20 @@ if (fs.existsSync(src)) {
   console.log('www/reptilelogic.js copied from app/www/reptilelogic.js');
 } else {
   console.error('app/www/reptilelogic.js not found'); process.exit(1);
+}
+
+// ios/App/Reptile.xcconfig: the same identity for the Xcode project (gitignored, made again on every run). The project
+// reads $(REPTILE_BUNDLE_ID), $(REPTILE_APP_NAME) and $(REPTILE_APP_GROUP) from it; no iOS file repeats them.
+const iosApp = path.join(root, 'ios', 'App');
+if (fs.existsSync(iosApp)) {
+  const xc = [
+    '// Made by apps/reptile/scripts/configure.js from app.config.json. Do not edit: change app.config.json and run it again.',
+    'REPTILE_BUNDLE_ID = ' + cfg.appId,
+    'REPTILE_APP_NAME = ' + cfg.appName,
+    'REPTILE_APP_GROUP = group.$(REPTILE_BUNDLE_ID)',
+    ''
+  ].join('\n');
+  const xcPath = path.join(iosApp, 'Reptile.xcconfig');
+  if (!fs.existsSync(xcPath) || fs.readFileSync(xcPath, 'utf8') !== xc) fs.writeFileSync(xcPath, xc);
+  console.log(`ios/App/Reptile.xcconfig: ${cfg.appId} "${cfg.appName}"`);
 }

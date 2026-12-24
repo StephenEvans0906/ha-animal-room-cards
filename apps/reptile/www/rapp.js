@@ -12,14 +12,22 @@
   const today = () => M.localToday(new Date(now()));
 
   // ---------- the free / Pro gate: the ONE place that decides (limit from app.config.json, placeholder) ----------
+  // Pro: a store build (build.json "store": "play" | "ios") asks the store (rbilling.js); a test build has a switch
   const Gate = {
     limit: +CFG.freeAnimalLimit || 5,
-    isPro: () => !!(db && db.settings.pro),
+    isPro: () => (billing ? billing.owned : !storeBuild() && !!(db && db.settings.pro)),
     canAddActive: (m) => Gate.isPro() || m.active.length < Gate.limit,
   };
   W.ReptileGate = Gate;
 
-  let db = null, model = null, build = null;
+  let db = null, model = null, build = null, billing = null;
+  const storeBuild = () => !!(build && (build.store === "play" || build.store === "ios"));
+  function startBilling() {
+    const NP = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.NativePurchases;
+    if (!storeBuild() || billing || !W.ReptileBilling) return;
+    billing = W.ReptileBilling.create({ plugin: NP || null, storage: W.localStorage, ios: build.store === "ios", name: CFG.proName, freeName: `${CFG.appName} Free`, products: CFG.products, toast: (m) => toast(m), onChange: () => { render(); if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro"); } });
+    billing.start().catch(() => {});
+  }
   const ui = { tab: "animals", animal: null, atab: "overview", more: null, logFilter: "all", logShow: 60, moneyShow: 40, sheet: null, open: null };
   const photos = Object.create(null); // id -> data URL (loaded once)
 
@@ -331,6 +339,15 @@
     if (s.kind === "fzbuy" || s.kind === "fzcount") {
       const f = model.freezer.find((x) => x.id === s.id); if (!f) return sh("Freezer") + `<p class="muted">This size is gone.</p>`;
       return sh(s.kind === "fzbuy" ? `Bought ${f.name}` : `Recount ${f.name}`) + `<div class="row2"><label>${s.kind === "fzbuy" ? "How Many" : "How Many Are In The Freezer"}<input id="z_qty" inputmode="numeric" autofocus></label>${s.kind === "fzbuy" ? `<label>Total Paid $ <span class="opt">(Optional)</span><input id="z_price" inputmode="decimal"></label>` : "<div></div>"}</div><div class="hint">Now: ${esc(f.count)}</div><div class="row2"><label>Date<input id="z_date" type="date" value="${today()}" max="${today()}"></label><div></div></div>` + acts("Save");
+    }
+    if (s.kind === "pro" && billing) {
+      const st = billing.state, pr = st.prices || {}, save = billing.savings(), ios = build.store === "ios", store = ios ? "The App Store" : "Google Play";
+      const plan = (k, t, sub) => pr[k] ? `<button type="button" class="btn wide ${k === "yearly" ? "acc" : ""}" data-act="probuy" data-v="${k}" ${st.busy ? "disabled" : ""}>${t}: ${esc(pr[k].price)}${sub ? ` ${sub}` : ""}${k === "yearly" && pr[k].trial ? " · 7 Days Free" : ""}${k === "yearly" && save ? ` · Save ${save}%` : ""}</button>` : "";
+      const plans = Gate.isPro() ? `<p class="ok"><b>⭐ ${esc(CFG.proName)} Is Unlocked. Thank You!</b></p>${st.sub ? `<p class="muted small">${st.sub.willCancel ? "Ends" : "Renews"} ${esc(String(st.sub.renews || "").slice(0, 10))}.</p><button type="button" class="btn wide" data-act="promanage">Manage Subscription</button>` : ""}`
+        : billing.pending ? `<p class="warn">⏳ Purchase pending: it unlocks as soon as ${store} confirms the payment.</p>`
+        : Object.keys(pr).length ? plan("yearly", "Yearly", "/ Year") + plan("monthly", "Monthly", "/ Month") + plan("lifetime", "Lifetime", "Once") + `<p class="muted small">Subscriptions renew until cancelled in ${store}. Cancel at least 24 hours before the end of a period to avoid the next charge.</p>`
+        : `<p class="muted">${esc(st.priceErr || `Loading prices from ${store}…`)}</p>`;
+      return sh(CFG.proName) + `<p>Free keeps up to <b>${Gate.limit} active animals</b> with everything else included. ${esc(CFG.proName)} removes the limit. Archived animals don't count.</p>${plans}<div class="acts"><button type="button" class="btn" data-act="close">Not Now</button><button type="button" class="btn" data-act="prorestore">Restore Purchase</button></div>`;
     }
     if (s.kind === "pro") {
       return sh(CFG.proName) + `<p>Free keeps up to <b>${Gate.limit} active animals</b> with everything else included. ${esc(CFG.proName)} removes the limit.</p><p class="muted small">Prices and purchase come with the store release. Archived animals don't count toward the limit.</p>${Gate.isPro() ? `<p class="ok"><b>✅ Unlocked On This Phone</b></p>` : ""}<div class="acts"><button type="button" class="btn" data-act="close">Not Now</button>${build ? `<button type="button" class="btn acc" data-act="protest">${Gate.isPro() ? "Turn Off (Test Build)" : "Unlock (Test Build)"}</button>` : ""}</div>`;
@@ -721,7 +738,7 @@
       case "animal": go(() => { ui.animal = id; ui.atab = "overview"; }); break;
       case "back": back(); break;
       case "atab": ui.atab = el.dataset.t; render(); break;
-      case "addanimal": if (!Gate.canAddActive(model)) openSheet("pro"); else openSheet("animal"); break;
+      case "addanimal": if (!Gate.canAddActive(model)) { openSheet("pro"); if (billing) billing.loadPrices().catch(() => {}); } else openSheet("animal"); break;
       case "editanimal": openSheet("animal", { id }); break;
       case "log": { const k = el.dataset.kind; openSheet("log", { id: id || (ui.animal || ""), type: k && k !== "more" ? k : "feed" }); break; }
       case "quickfeed": quickFeed(id); break;
@@ -741,6 +758,9 @@
       case "setrd": db.settings.retryDays = +el.dataset.v; run(() => ({ msg: `After A Refusal: ${el.dataset.v} Days` }), { close: false }); break;
       case "export": doExport(); break;
       case "import": doImport(); break;
+      case "probuy": if (billing) billing.buy(el.dataset.v).then(() => { if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro"); }); break;
+      case "prorestore": if (billing) billing.restore().then(() => { if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro"); }); break;
+      case "promanage": { const NP = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.NativePurchases; if (build.store === "ios" && NP && NP.manageSubscriptions) NP.manageSubscriptions().catch(() => toast("⚠️ Couldn't Open Subscriptions: Open Settings, Tap Your Name, Then Subscriptions")); else { const u = W.ReptileBilling.MANAGE(CFG.appId, (CFG.products || {}).sub); W.__lastOpen = u; if (!W.__noDownload) W.open(u, "_system"); } break; }
       case "protest": db.settings.pro = !Gate.isPro(); run(() => ({ msg: Gate.isPro() ? `${CFG.proName} Unlocked (Test Build)` : `${CFG.proName} Off (Test Build)` }), { noUndo: true }); break;
       case "buildline": if (++buildTaps >= 7) { buildTaps = 0; toast("Home Assistant Link Isn't In This Version Yet"); } break;
       case "dosegiven": doseGiven(id); break;
@@ -764,7 +784,7 @@
       default:
         if (act.startsWith("more:")) {
           const k = act.slice(5);
-          if (k === "pro") openSheet("pro");
+          if (k === "pro") { openSheet("pro"); if (billing) billing.loadPrices().catch(() => {}); }
           else if (k === "feedback") { const u = `mailto:${CFG.feedbackEmail}?subject=${encodeURIComponent(`${CFG.appName} Feedback`)}&body=${encodeURIComponent(`\n\n— ${CFG.appName} ${build ? `test build ${build.number}` : "1.0"}, ${navigator.userAgent}`)}`; W.__lastMail = u; if (!W.__noDownload) W.location.href = u; toast("✉️ Opening Your Email App"); }
           else go(() => { ui.tab = "more"; ui.animal = null; ui.more = k; });
         }
@@ -787,18 +807,19 @@
     for (const it of db.lists.animals) { const id = M.P(it.description).id; if (id) { const p = await db.photo(id); if (p) photos[id] = p; } }
     refresh();
     try { if (location.protocol === "file:") throw 0; const r = await fetch("build.json", { cache: "no-store" }); if (r.ok) build = await r.json(); } catch (e) { build = null; }
+    startBilling();
     render(); pushWidget();
     const C = W.Capacitor, App = C && C.Plugins && C.Plugins.App;
     if (App && App.addListener) {
       App.addListener("backButton", () => { if (!back()) App.exitApp(); });
-      App.addListener("resume", () => { refresh(); render(); pushWidget(); scheduleReminders(); });
+      App.addListener("resume", () => { refresh(); render(); pushWidget(); scheduleReminders(); if (billing) billing.check("resume"); });
     }
     const LN = C && C.Plugins && C.Plugins.LocalNotifications;
     if (LN && LN.addListener) LN.addListener("localNotificationActionPerformed", () => { closeSheet(); go(() => { ui.tab = "today"; ui.animal = null; ui.more = null; }); });
     scheduleReminders();
     // the day changes at midnight: redraw so "Today" moves on
     setInterval(() => { if (model && model.today !== today()) { refresh(); render(); pushWidget(); scheduleReminders(); } }, 60000);
-    W.__reptile = { db, ui, csvOf, searchResults, scheduleReminders, reminderPlan, get model() { return model; }, render, refresh, importText, Gate, start };
+    W.__reptile = { get billing() { return billing; }, db, ui, csvOf, searchResults, scheduleReminders, reminderPlan, get model() { return model; }, render, refresh, importText, Gate, start };
   }
   W.__reptileStart = start;
   if (!W.__reptileManualStart) start().catch((e) => { $("app").innerHTML = `<main><div class="empty"><div class="ei">⚠️</div><h2>Couldn't Open Your Data</h2><p>${esc(e && e.message)}</p></div></main>`; });
