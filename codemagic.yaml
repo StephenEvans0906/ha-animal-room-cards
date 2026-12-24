@@ -39,6 +39,23 @@ workflows:
     artifacts:
       - shots/**/*.png
       - "*.log"
+  siphon-store-preview:
+    name: Siphon App Store Preview Video
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+      node: 24
+    scripts:
+      - name: Web files, stamped as the App Store build (Siphon Pro is bought)
+        script: app/ios/scripts/web.sh "$PROJECT_BUILD_NUMBER" "$CM_COMMIT" false
+      - name: Build, then record the walk through on the biggest iPhone
+        script: app/ios/scripts/preview.sh
+    artifacts:
+      - shots/preview/*.mov
+      - shots/preview/*.png
+      - shots/preview/*.log
+      - "*.log"
   siphon-testflight:
     name: Siphon To TestFlight
     instance_type: mac_mini_m2
