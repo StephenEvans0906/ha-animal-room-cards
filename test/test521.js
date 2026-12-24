@@ -1,7 +1,8 @@
 // Redesign B (test521), in Chromium: a phone that unfolds (or turns) while Siphon is open. The window goes from 412x915
 // to 900x1000 and back, on Tanks, Money and an open tank page; after each change the bottom bar sits at the bottom of
 // the new window (Tanks, Money), the page reaches down to it (nothing is laid out at the old size), and the bar's
-// measured height still matches what the pages leave for it.
+// measured height still matches what the pages leave for it. Unfolded (840+ wide, 500+ tall) the bar is a rail on the
+// left instead (docs/launch/fold-tablet.md): the pages sit beside it and reach the bottom.
 const assert = require("assert");
 let S, chromium;
 try { ({ chromium } = require("playwright")); S = require("../scripts/store-shots.js"); } catch (e) { console.log("test521 skipped: no Playwright"); process.exit(0); }
@@ -23,6 +24,12 @@ try { ({ chromium } = require("playwright")); S = require("../scripts/store-shot
     }, where);
     const ok = (s, w, hgt, tab) => {
       assert.strictEqual(s.vw, w); assert.strictEqual(s.vh, hgt);
+      if (w >= 840 && hgt >= 500) { // (unfolded: the rail on the left, nothing kept at the bottom; a tank page beside the list: test821)
+        assert.ok(s.navShown && s.navReal === hgt && s.navW >= 80 && s.navW <= 100 && s.navh === 0, `${s.where}: the rail (${JSON.stringify(s)})`);
+        if (s.ov) assert.ok(Math.abs(s.ov[1] - hgt) <= 1 && s.ov[2] >= 300 && s.ov[2] <= w - s.navW, `${s.where}: the page beside the rail, down to the bottom (${JSON.stringify(s)})`);
+        else assert.ok(s.cardH >= hgt - 1 && s.cardW === w - s.navW, `${s.where}: the page fills the window beside the rail (${JSON.stringify(s)})`);
+        return;
+      }
       if (tab) {
         assert.ok(s.navShown && Math.abs(s.navBottom - hgt) <= 1 && s.navW === w, `${s.where}: the bar at the bottom, full width (${JSON.stringify(s)})`);
         assert.ok(Math.abs(s.navh - s.navReal) <= 1, `${s.where}: the bar's height is measured again (${s.navh} vs ${s.navReal})`);

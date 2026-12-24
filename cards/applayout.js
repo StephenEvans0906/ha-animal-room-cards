@@ -488,6 +488,35 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   .esbody .erow[data-row="wp"] > .cust { grid-column: 1 / -1 !important; }
 }
 .savebar { position: sticky; bottom: 0; background: var(--a-bg); padding: var(--sp3) 0 calc(var(--sp3) + var(--ib)); z-index: 3; }
+/* ---- Fold and tablet (docs/launch/fold-tablet.md, test820-823). Phone sizes are untouched: everything here sits behind a
+   width AND height query, so a phone held sideways (under 500px tall) keeps its phone layout. ----
+   Medium (600px+ wide, 500px+ tall: a Fold's inner screen held upright, a tablet upright): the Log and Sort sheets and the
+   full-screen forms become centered dialogs with a readable width; Money keeps a readable width. */
+@media (min-width: 600px) and (min-height: 500px) {
+  .overlay.bsheet { align-items: center !important; justify-content: center; padding: var(--sp5) !important; }
+  .bsheet .modal { margin: auto !important; width: 100%; max-width: 560px !important; max-height: calc(100% - 2 * var(--sp5)); overflow-y: auto; border-radius: var(--r4) !important; padding-bottom: var(--sp4) !important; }
+  .bsheet .handle { visibility: hidden; }
+  .overlay:not(.apptab):not(.bsheet):not(.adlg):not(:has(> .tpage)) { background: rgba(0,0,0,.62) !important; padding: var(--sp5) var(--sp5) 0 !important; }
+  .overlay:not(.apptab):not(.bsheet):not(.adlg):not(:has(> .tpage)) > .modal { max-width: 720px !important; min-height: 0; margin: 0 auto var(--sp5) !important; border-radius: var(--r4) !important; border: 1px solid var(--a-line) !important; }
+  .overlay:not(.apptab):not(.bsheet):not(.adlg):not(:has(> .tpage)) > .modal > .mhead { border-radius: var(--r4) var(--r4) 0 0; }
+  .overlay.apptab > .modal { max-width: 880px !important; margin: 0 auto; }
+}
+/* Expanded (840px+ wide, 500px+ tall: a Fold's inner screen sideways, a tablet sideways): the bottom bar is a rail on the
+   left (index.html; --navw is its width, --navh is then 0), the screens keep a readable width with their headers lined up,
+   Tanks gets more columns, and a tank opens as list + detail: the list stays on the left, the tank on the right. */
+@media (min-width: 840px) and (min-height: 500px) {
+  .overlay.apptab { left: var(--navw, 0px) !important; }
+  ha-card.app > .appbar, ha-card.app > .lt { max-width: 760px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+  ha-card.app > .appbar:has(~ #tanks), ha-card.app > #tanks { max-width: 1180px; }
+  #tanks .tcards { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); } /* (3 on the Fold, 4 on a tablet) */
+  #tanks .trows { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  ha-card.app:has(~ #ov > .tpage) { --lpw: clamp(300px, 32vw, 400px); width: var(--lpw); max-width: var(--lpw); }
+  ha-card.app:has(~ #ov > .tpage) > * { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; }
+  ha-card.app:has(~ #ov > .tpage) .tcards, ha-card.app:has(~ #ov > .tpage) .trows { grid-template-columns: 1fr !important; }
+  ha-card.app:has(~ #ov > .tpage) > .xfab { display: none; }
+  #ov:has(> .tpage) { left: calc(var(--navw, 0px) + clamp(300px, 32vw, 400px)) !important; border-left: 1px solid var(--a-line); }
+  #ov > .tpage .phthumb.phfill.phhero img.phfg { max-height: min(40vh, 420px); }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 `;
 

@@ -337,6 +337,11 @@
   // Tanks first, and Siphon opens on it (Stephen, 2026-12-23: the showcase page); Today keeps its count of tasks due
   const navTabs = [["tanks", "Tanks", "tank"], ["today", "Today", "today"], ["money", "Money", "wallet"], ["more", "More", "menu"]];
   let navTab = "tanks", moreGrp = "";
+  // Fold inner screen / tablet sideways (index.html and applayout.js use the same query): the bottom bar becomes a rail on
+  // the left and a tank opens beside the list, so the rail stays usable then (docs/launch/fold-tablet.md)
+  const WIDE = "(min-width: 840px) and (min-height: 500px)";
+  const wideMq = window.matchMedia ? window.matchMedia(WIDE) : null;
+  const isWide = () => !!(wideMq && wideMq.matches);
   const MORE_TITLES = { backup: "Backup & Restore", pro: "Siphon Pro", reminders: "Phone Reminders", units: "Units & Display", import: "Import From A Spreadsheet", journal: "Tank Journal", help: "Help & Feedback", about: "About", sync: "Home Assistant" };
   function navBuild() {
     if (!APPL) return;
@@ -348,8 +353,8 @@
     btns.forEach((b) => {
       b.addEventListener("click", () => navGo(b.dataset.nav, true));
       b.addEventListener("keydown", (e) => {
-        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-        e.preventDefault(); const i = btns.indexOf(b), n = btns[(i + (e.key === "ArrowRight" ? 1 : btns.length - 1)) % btns.length]; n.focus(); navGo(n.dataset.nav, false);
+        if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(e.key)) return; // (the rail goes up and down)
+        e.preventDefault(); const i = btns.indexOf(b), n = btns[(i + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : btns.length - 1)) % btns.length]; n.focus(); navGo(n.dataset.nav, false);
       });
     });
     $("moreback").innerHTML = A.ic("back");
@@ -366,6 +371,33 @@
     if (window.visualViewport) window.visualViewport.addEventListener("resize", navFit);
     // (and whenever the bar itself changes height: Android's bottom inset can arrive after the first draw, and text size)
     if (window.ResizeObserver) new ResizeObserver(() => navFit()).observe($("appnav"), { box: "border-box" });
+    if (wideMq) { const ch = () => { navFit(); navCover(); }; if (wideMq.addEventListener) wideMq.addEventListener("change", ch); else if (wideMq.addListener) wideMq.addListener(ch); }
+    keepPlace();
+  }
+  // unfolding (or folding) with the app open: the same thing stays at the top of the screen, not the same pixel offset
+  // (the cards reflow to more or fewer columns, so the old scrollY would land somewhere else)
+  function keepPlace() {
+    let pin = null, w = window.innerWidth, busy = false;
+    const note = () => {
+      if (busy || !card || !card.shadowRoot || window.scrollY < 8) { if (!busy) pin = null; return; }
+      const R = card.shadowRoot, x = Math.round(window.innerWidth / 2), y = Math.min(window.innerHeight - 1, 96);
+      let el = R.elementFromPoint ? R.elementFromPoint(x, y) : null;
+      if (el && el.closest) el = el.closest(".tcw, .trw, li, .kv, .mrow") || el;
+      if (!el || el === card || !card.shadowRoot.contains(el) || el.closest("#ov, #sheetov")) { pin = null; return; }
+      pin = { el, top: el.getBoundingClientRect().top };
+    };
+    let t = 0;
+    window.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(note, 120); }, { passive: true });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth === w) return; // (height only: the keyboard, the address bar)
+      w = window.innerWidth;
+      const p = pin; if (!p || !p.el.isConnected) return;
+      busy = true;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (p.el.isConnected) window.scrollBy(0, p.el.getBoundingClientRect().top - p.top);
+        setTimeout(() => { busy = false; note(); }, 200);
+      }));
+    });
   }
   // the bottom bar's real height (it grows with Android's font size): the card's pages and the snackbar end above it
   // the app shell's own screens (More, the Pro and Report sheets, Quick Tips): a leading emoji shows as its line icon,
@@ -390,7 +422,7 @@
   }
   function navFit() {
     if (!APPL) return;
-    const h = Math.max(64, Math.ceil($("appnav").getBoundingClientRect().height || 80));
+    const h = isWide() ? 0 : Math.max(64, Math.ceil($("appnav").getBoundingClientRect().height || 80)); // (a rail takes no height)
     document.body.style.setProperty("--navh", `${h}px`);
     if (card) card.style.setProperty("--navh", `${h}px`);
   }
@@ -453,11 +485,19 @@
     moreGo(k);
   }
   // the card tells which tab it shows, how many tasks are due today, and when a full-screen page covers the bottom bar
+  let told = {};
+  // whether the card's page covers the bar: a tank page doesn't on a wide screen (it opens beside the list, the rail stays)
+  function navCover() {
+    if (!APPL) return;
+    const cover = !!told.cover && !(told.tpage && isWide());
+    document.body.classList.toggle("navcover", cover && navTab !== "more");
+    if (cover) $("appnav").setAttribute("inert", ""); else $("appnav").removeAttribute("inert");
+  }
   document.addEventListener("siphon-apptab", (e) => {
     const d = e.detail || {};
+    told = d;
     if (navTab !== "more" && d.tab && d.tab !== navTab) { navTab = d.tab; navMark(); }
-    document.body.classList.toggle("navcover", !!d.cover && navTab !== "more");
-    if (d.cover) $("appnav").setAttribute("inert", ""); else $("appnav").removeAttribute("inert");
+    navCover();
     const b = $("navdue"); if (b) { b.textContent = d.due > 99 ? "99+" : String(d.due || ""); b.classList.toggle("hidden", !d.due); }
     const t = $("nav_today"); if (t) t.setAttribute("aria-label", d.due ? `Today, ${d.due} Due` : "Today");
   });

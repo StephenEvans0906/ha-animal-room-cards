@@ -2,7 +2,7 @@
 // Money and More (and More's Phone Reminders screen), at 360, 412 and 900 wide (an unfolded Galaxy Fold), at 1.0x and
 // 1.3x text, with and without Android's bottom inset arriving after the first draw (48px): scrolled to the end, the bar is the
 // top-most element at points along its middle, and no content's visible box (clipped by its scroll box) reaches into
-// it. A tank page covers the bar (hidden). With Android's own insets (--sat/--sab from MainActivity: a 24px status bar, a
+// it. A tank page covers the bar (hidden); at 900x760 the bar is the rail (docs/launch/fold-tablet.md) and stays. With Android's own insets (--sat/--sab from MainActivity: a 24px status bar, a
 // 48px Samsung taskbar), a tank page's tabs and the Log sheet end above the taskbar and a solid bar sits under the status bar. Also the Tanks cards: every card's photo frame is the same 16:10 shape, a
 // card without a photo shows drawn water and an Add Photo button (which opens the photo picker for that tank), a card
 // in a row isn't stretched to its neighbor, and 900 wide shows 3 columns (2 at 640, 1 at 360).
@@ -24,7 +24,8 @@ const check = (p, where) => p.evaluate((where) => {
   if (getComputedStyle(nav).visibility === "hidden" || nav.classList.contains("hidden")) return { bad, hidden: true };
   const n = nav.getBoundingClientRect();
   const deep = (x, y) => { let e = document.elementFromPoint(x, y); while (e && e.shadowRoot) { const i = e.shadowRoot.elementFromPoint(x, y); if (!i || i === e) break; e = i; } return e; };
-  for (const fx of [0.05, 0.3, 0.5, 0.7, 0.95]) { const e = deep(n.left + n.width * fx, n.top + n.height / 2); if (!e || !nav.contains(e)) bad.push(`${where}: on top of the bar at ${Math.round(fx * 100)}%: ${e && (e.tagName + "#" + e.id + "." + e.className)}`); }
+  const rail = n.height > n.width; // (unfolded: the bar is a rail on the left; points down its middle, content kept right of it)
+  for (const fx of [0.05, 0.3, 0.5, 0.7, 0.95]) { const e = rail ? deep(n.left + n.width / 2, n.top + n.height * fx) : deep(n.left + n.width * fx, n.top + n.height / 2); if (!e || !nav.contains(e)) bad.push(`${where}: on top of the bar at ${Math.round(fx * 100)}%: ${e && (e.tagName + "#" + e.id + "." + e.className)}`); }
   const up = (e) => e.parentElement || (e.getRootNode && e.getRootNode().host) || null;
   const vis = (e) => { // its box, cut by every ancestor that clips
     let r = e.getBoundingClientRect(), t = r.top, b = r.bottom, l = r.left, rr = r.right;
@@ -33,7 +34,7 @@ const check = (p, where) => p.evaluate((where) => {
       if (cs.overflowY !== "visible" || cs.overflowX !== "visible") { const q = a.getBoundingClientRect(); t = Math.max(t, q.top); b = Math.min(b, q.bottom); l = Math.max(l, q.left); rr = Math.min(rr, q.right); }
       if (cs.position === "fixed") break;
     }
-    return { t, b: Math.min(b, innerHeight), w: rr - l };
+    return { t, b: Math.min(b, innerHeight), w: rr - l, l, r: rr };
   };
   const R = document.querySelector("fish-room-card").shadowRoot;
   const roots = [R, document.getElementById("dataview")];
@@ -43,7 +44,7 @@ const check = (p, where) => p.evaluate((where) => {
     const cs = getComputedStyle(e); if (cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) continue;
     if (!e.getClientRects().length) continue;
     const v = vis(e); if (v.w <= 0 || v.b - v.t <= 0.5) continue;
-    if (v.b > n.top + 0.5 && v.t < n.bottom) bad.push(`${where}: ${e.tagName}.${typeof e.className === "string" ? e.className : ""} "${(e.textContent || "").trim().slice(0, 30)}" reaches into the bar (${Math.round(v.t)}-${Math.round(v.b)} vs ${Math.round(n.top)})`);
+    if (v.b > n.top + 0.5 && v.t < n.bottom && v.r > n.left + 0.5 && v.l < n.right - 0.5) bad.push(`${where}: ${e.tagName}.${typeof e.className === "string" ? e.className : ""} "${(e.textContent || "").trim().slice(0, 30)}" reaches into the bar (${Math.round(v.t)}-${Math.round(v.b)} vs ${Math.round(n.top)})`);
   }
   return { bad, hidden: false };
 }, where);
@@ -69,7 +70,7 @@ const check = (p, where) => p.evaluate((where) => {
       await p.evaluate(() => document.querySelector("fish-room-card").shadowRoot.querySelector("[data-open]").click()); await h.wait(600);
       await toEnd(p); await h.wait(200);
       const c = await check(p, `${tag} tank page`); bad.push(...c.bad);
-      assert.ok(c.hidden, `${tag}: a tank page covers the bar`);
+      assert.ok(w >= 840 ? !c.hidden : c.hidden, `${tag}: a tank page covers the bar (unfolded: it opens beside the list, the rail stays)`);
       await h.ctx.close();
     }
     assert.deepStrictEqual(bad, []);
