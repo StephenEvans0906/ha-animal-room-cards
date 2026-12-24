@@ -1768,7 +1768,7 @@
     $("hacard").classList.toggle("hidden", !owner);
     $("imp_title").textContent = owner ? "Import From Home Assistant" : "Restore A Backup";
     $("imp_text").textContent = owner ? "On the Siphon page in Home Assistant, tap Export, then Full Backup. Download it, or tap Copy and paste it here."
-      : "Have a backup? Choose the file, or paste its text here. To make one, open Siphon and tap Export, then Share.";
+      : "Have a backup? Choose the file, or paste its text here. To make one, open Siphon on the other phone and tap Export in More → Backup & Restore.";
     if (!owner) $("syncline").classList.add("hidden");
   }
   // (an iPhone build never has the Home Assistant link, whatever a file restored from somewhere else says)
@@ -2089,7 +2089,7 @@
       });
       local.notify();
       kitUndo = null;
-      toast({ message: err ? `⚠️ Sample Not Added: ${err}` : `✅ Sample Tank Added: Try anything on it, then tap Remove Sample Tank` });
+      toast({ message: err ? `⚠️ Sample Not Added: ${err}` : `✅ Sample Tank Added: Try anything on it, then tap Remove Sample Tank.` });
       if (!err) { tipsDue = true; kitLook = true; } // Quick Tips once the sample has been looked at: when its popup closes
       if (!err && APPL) navGo("tanks"); // (the app layout: the sample is on Tanks; Today leaves the sample tank out)
     } catch (e) { toast({ message: `⚠️ Sample Not Added: ${(e && e.message) || e}` }); }

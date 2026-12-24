@@ -533,7 +533,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       const busy = s.busy === "today" && s.todayArm && s.todayArm.key === r.key;
       const late = r.late > 0 ? ` · <b>${r.late}d Overdue</b>` : "";
       const sub = armed ? `<span class="arm">Tap Again To Log</span>` : `${esc(r.sub)}${r.extra ? ` · ${esc(r.extra)}` : ""}${late}`;
-      const said = `${esc(r.title)}, ${esc(r.sub)}${r.extra ? `, ${esc(r.extra)}` : ""}${r.late > 0 ? `, ${r.late} Days Overdue` : ""}${armed ? ", Tap Again To Log" : ""}`;
+      const said = `${esc(r.title)}, ${esc(r.sub)}${r.extra ? `, ${esc(r.extra)}` : ""}${r.late > 0 ? `, ${r.late} ${r.late === 1 ? "Day" : "Days"} Overdue` : ""}${armed ? ", Tap Again To Log" : ""}`;
       const check = r.open || !pro ? `<button class="ck" data-todayopen="${esc(r.key)}" aria-label="Open ${esc(r.sub)}: ${esc(r.title)}">${ic("chev", 22)}</button>`
         : `<button class="ck${armed ? " armed" : ""}" data-todaycheck="${esc(r.key)}" aria-label="${armed ? "Tap Again To Log" : "Log"}: ${esc(r.title)}, ${esc(r.sub)}" ${busy ? "disabled" : ""}><i>${armed ? ic("check", 18) : ""}</i></button>`;
       return `<div class="task" data-taskkey="${esc(r.key)}"><button class="trow" data-todayopen="${esc(r.key)}" aria-label="${said}"><span class="ti">${ic(KIND_ICON[r.kind] || "note", 22)}</span><span class="tx"><span class="t">${esc(r.title)}</span><span class="s">${sub}</span></span></button>${check}</div>`;
@@ -757,7 +757,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       card._render(); return true;
     };
     const pick = (k) => {
-      const pref = APP.sortPref(); if (pref.mode === k) return;
+      const pref = APP.sortPref(); if (pref.mode === k) { card._toast(`✅ ${APP.SORT_TOAST[k]}`); return; }
       const order = k === "custom" && !pref.order.length ? APP.sortTanks(live(), { mode: "photos", order: [] }).map((t) => String(t.uid)) : pref.order; // (Custom starts from the order you see)
       if (save({ mode: k, order }, `✅ ${APP.SORT_TOAST[k]}`)) { card._appFocus = `[data-sort="${k}"]`; card._appDoFocus(); }
     };
