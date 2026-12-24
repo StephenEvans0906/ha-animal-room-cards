@@ -44,7 +44,7 @@ apply.seq = 0;
 
 // one random data set: tanks (some archived, some with plants, gear, doses, water values, custom fields), log entries of every
 // kind through fishLog, some removed (deletion records), supplies, money, settings-like extras
-function dataSet(seed, size = 1) {
+function dataSet(seed, size = 1, FishLogic = require("../app/www/fishlogic.js")) {
   const r = rng(seed);
   const lists = { tanks: [], log: [], supplies: [], deleted: [] };
   let now = Date.UTC(2026, 0, 1) + r.int(0, 300) * 864e5;
