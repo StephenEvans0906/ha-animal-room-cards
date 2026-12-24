@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Emulator check of the Reptile Room test APK (run by .github/workflows/reptile-emulator.yml).
+"""Emulator check of the Corkbark (Reptile Room app) test APK (run by .github/workflows/reptile-emulator.yml).
 
-Usage: reptile_check.py --apk reptile-room.apk [--host widget-host.apk] [--out DIR]
+Usage: reptile_check.py --apk corkbark.apk [--host widget-host.apk] [--out DIR]
 
 Checks, in order (each log line is "ok", "FAIL" or "warn"; any FAIL fails the job, a warn doesn't):
   1. The app installs, opens and stays alive; the Android log has no FATAL EXCEPTION / crash for its package.
@@ -137,7 +137,7 @@ def answer_dialogs(nodes):
     notes.append(f"system dialog: {who} {m.group(2)}")
     log(f"     system dialog: {who} {m.group(2)}")
     if "Reptile" in who:
-        results.append((step_name, "FAIL", f"Reptile Room showed \"{m.group(2)}\"", ""))
+        results.append((step_name, "FAIL", f"Corkbark showed \"{m.group(2)}\"", ""))
     for label in (("Wait",) if "responding" in m.group(2) else ()) + ("Close app", "OK", "Close"):
         hit = [n for t, n in nodes if t == label]
         if hit:
@@ -465,7 +465,7 @@ def final_checks():
 def summary():
     bad = [r for r in results if r[1] == "FAIL"]
     icon = {"ok": "✅", "FAIL": "❌", "warn": "⚠️"}
-    lines = [f"## Reptile Room emulator: {'all ' + str(len(results)) + ' checks passed' if not bad else str(len(bad)) + ' of ' + str(len(results)) + ' checks failed'}",
+    lines = [f"## Corkbark emulator: {'all ' + str(len(results)) + ' checks passed' if not bad else str(len(bad)) + ' of ' + str(len(results)) + ' checks failed'}",
              f"Package `{PKG}` · {(time.time() - started) / 60:.1f} min", "", "| | Step | Check | Detail |", "|---|---|---|---|"]
     for s, lvl, what, d in results:
         lines.append(f"| {icon[lvl]} | {s} | {what} | {d.replace('|', '/')[:140]} |")

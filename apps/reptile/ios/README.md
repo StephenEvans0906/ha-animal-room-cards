@@ -1,4 +1,4 @@
-# Reptile Room for iPhone
+# Corkbark (The Reptile Room App) For iPhone
 
 The same web app as Android (`apps/reptile/www`) in Capacitor 9's iOS shell (Swift Package Manager, no CocoaPods), plus a
 "Due Today" home screen widget. Nothing here has been built yet: it was written and checked by reading it (`test/test907.js`),

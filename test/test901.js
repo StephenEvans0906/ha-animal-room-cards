@@ -93,7 +93,7 @@ async function boot(store = {}, nowMs = Date.parse("2026-12-24T15:00:00")) {
   assert.strictEqual(t.R.model.money.month.in, 40); assert.strictEqual(t.R.model.money.month.out, 155);
   // the free limit: 5 active animals, the 6th opens the Pro sheet; archived ones don't count
   for (const n of ["Bo", "Cy", "Di", "Ed"]) { await t.click('[data-act="tab"][data-t="animals"]'); await t.click('.appbar [data-act="addanimal"]'); t.fill("a_name", n); await t.click('[data-act="save"]'); assert.strictEqual(t.toast(), `✅ Added ${n}`); }
-  await t.click('.appbar [data-act="addanimal"]'); assert.ok(/Reptile Room Pro/.test(t.$(".sheet h2").textContent)); assert.ok(/Up To 5 Active Animals/i.test(t.$(".sheet").textContent));
+  await t.click('.appbar [data-act="addanimal"]'); assert.ok(/Corkbark Pro/.test(t.$(".sheet h2").textContent)); assert.ok(/Up To 5 Active Animals/i.test(t.$(".sheet").textContent));
   await t.click('[data-act="close"]');
   await t.click(t.$$('[data-act="animal"]').find((b) => /Ed/.test(b.textContent))); await t.click('[data-act="atab"][data-t="details"]');
   await t.click('[data-act="archive"]'); await t.click('[data-act="archive"]'); assert.strictEqual(t.toast(), "✅ Archived Ed");
@@ -114,9 +114,10 @@ async function boot(store = {}, nowMs = Date.parse("2026-12-24T15:00:00")) {
   // backup round trip into an empty phone
   await t.click('[data-act="tab"][data-t="more"]'); await t.click('[data-act="more:backup"]'); await t.click('[data-act="export"]');
   assert.strictEqual(t.toast(), "✅ Backup File Saved");
+  assert.ok(/^corkbark-backup-2026-12-24\.json$/.test(t.w.__lastDownload.name), t.w.__lastDownload.name);
   const file = t.w.__lastDownload.text;
   const t2 = await boot();
-  t2.R.importText("{not a backup"); assert.strictEqual(t2.toast(), "⚠️ This Isn't A Reptile Room Backup File");
+  t2.R.importText("{not a backup"); assert.strictEqual(t2.toast(), "⚠️ This Isn't A Corkbark Backup File");
   t2.R.importText(file); assert.ok(/Restore This Backup/.test(t2.$(".sheet h2").textContent)); await t2.click('[data-act="save"]'); await sleep(50);
   assert.ok(/Restored 5 Animals/.test(t2.toast()), t2.toast()); assert.strictEqual(t2.R.model.logs.length, t.R.model.logs.length);
   // the Home Assistant link stays hidden: nothing in the app names it but the 7-tap note

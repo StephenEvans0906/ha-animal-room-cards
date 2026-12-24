@@ -1,5 +1,5 @@
 name: reptile-emulator
-# The Reptile Room test APK on an Android 15 (API 35) emulator (scripts/emulator/reptile_check.py): it opens and stays
+# The Corkbark (Reptile Room app) test APK on an Android 15 (API 35) emulator (scripts/emulator/reptile_check.py): it opens and stays
 # alive with no crash in the Android log, the first-run screen and bottom tabs show, adding "Noodle" works, Back from
 # Today returns to Animals, and (a warning only) the Due Today widget draws in the test home screen
 # (scripts/emulator/widget-host). Screenshots and the Android log are kept as the "reptile-emulator" artifact.
@@ -41,7 +41,7 @@ jobs:
             id=$(gh api "repos/${{ github.repository }}/actions/workflows/reptile-apk.yml/runs?branch=claude/app-reptile&status=success&per_page=1" --jq '.workflow_runs[0].id')
           fi
           echo "reptile-apk run: $id"
-          gh run download "$id" -R "${{ github.repository }}" -n reptile-room-apk -D apk
+          gh run download "$id" -R "${{ github.repository }}" -n corkbark-apk -D apk
           ls -la apk
       - name: Build the test home screen that holds the widget
         run: scripts/emulator/widget-host/build.sh "$PWD/widget-host.apk"
@@ -82,7 +82,7 @@ jobs:
           force-avd-creation: false
           disable-animations: true
           emulator-options: -no-snapshot-save ${{ env.EMU_OPTS }}
-          script: python3 scripts/emulator/reptile_check.py --apk apk/reptile-room.apk --host widget-host.apk --out reptile-emulator
+          script: python3 scripts/emulator/reptile_check.py --apk apk/corkbark.apk --host widget-host.apk --out reptile-emulator
       - uses: actions/upload-artifact@v4
         if: always()
         with:

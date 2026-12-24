@@ -1,9 +1,12 @@
-# Reptile Room App: First Version (2026-12-24)
+# Corkbark (The Reptile Room App): First Version (2026-12-24)
 
-Branch `claude/app-reptile`. Working name **Reptile Room**, placeholder ID `app.onemoretank.reptiles` (test builds add
-`.test`, named "Reptile Room Test"). Tests: test900–test902.
+Branch `claude/app-reptile`. Name **Corkbark** (Stephen, 24 Dec 2026; the working name was "Reptile Room", which stays
+the name of the Home Assistant dashboard card). App ID `app.onemoretank.reptiles` (test builds add `.test`, named
+"Corkbark Test"). Store title "Corkbark: Reptile Keeper". The folder `apps/reptile` and the data formats (including the
+backup format `reptile-room-backup`) didn't change; backup files are now named `corkbark-backup-<date>.json`.
+Tests: test900–test908.
 
-Test APK: https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/reptile-latest/reptile-room.apk
+Test APK: https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/reptile-latest/corkbark.apk
 (Test build 3, from c53d0b8; the later commits change only docs and the emulator check). Screenshots: `docs/design/reptile-app/`.
 
 ## How It's Built
@@ -85,7 +88,7 @@ Test APK: https://github.com/StephenEvans0906/ha-animal-room-cards/releases/down
 - **Money**: This Month, This Year and All Time (In / Spent / Net; sale fees count as spent).
   - Purchase and Sale sheets with categories.
   - The price paid for a new animal is logged as a purchase.
-- **More**: Freezer, Archived Animals, Settings, Backup & Restore, Reptile Room Pro, Send Feedback (email), and the
+- **More**: Freezer, Archived Animals, Settings, Backup & Restore, Corkbark Pro, Send Feedback (email), and the
   build line.
 - **Backup & Restore**:
   - One JSON file (`reptile-room-backup`) with photos.
@@ -105,8 +108,7 @@ Test APK: https://github.com/StephenEvans0906/ha-animal-room-cards/releases/down
 
 ## Decisions For Stephen
 
-1. **Name**: see `docs/launch/reptile-names.md` (20 checked ideas). The top 3 are **Basker**, **Tongs** and **Sunspot**.
-   Avoid Scute (an offline reptile tracker already uses it) and Brumate (a drinkware brand).
+1. **Name**: decided: Corkbark.
 2. **Free limit and price**: the placeholder is 5 active animals free (archived animals don't count). Change it with
    `freeAnimalLimit` in `app.config.json`; the gate is `Gate` in `rapp.js`.
    - Pro prices are not set. Siphon's would be $4.99/month, $39.99/year or $99.99 lifetime.

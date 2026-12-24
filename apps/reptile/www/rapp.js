@@ -1,10 +1,12 @@
-// Reptile Room app: the screens. Bottom tabs Animals · Today · Log · Money · More, a full-screen page per animal,
+// Corkbark (the Reptile Room app): the screens. Bottom tabs Animals · Today · Log · Money · More, a full-screen page per animal,
 // bottom sheets for every form, a toast with Undo after every save. Rules live elsewhere: ReptileLogic (the Home
 // Assistant scripts' copy) makes every record, ReptileModel works out what the screens show, ReptileStore saves.
 (function () {
   "use strict";
   const W = window, D = document;
-  const CFG = Object.assign({ appName: "Reptile Room", proName: "Reptile Room Pro", freeAnimalLimit: 5, feedbackEmail: "" }, W.REPTILE_CONFIG || {});
+  const CFG = Object.assign({ appName: "Corkbark", proName: "Corkbark Pro", freeAnimalLimit: 5, feedbackEmail: "" }, W.REPTILE_CONFIG || {});
+  // file names start with the app's name: "corkbark-backup-2026-12-24.json"
+  const SLUG = String(CFG.appName).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "reptiles";
   const L = W.ReptileLogic, M = W.ReptileModel, S = W.ReptileStore;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const $ = (id) => D.getElementById(id);
@@ -686,7 +688,7 @@
   async function doCsv(kind) {
     const label = { animals: "Animals", log: "Log", money: "Money" }[kind];
     try {
-      const how = await shareFile(`reptile-room-${kind}-${today()}.csv`, csvOf(kind), "text/csv", `Reptile Room ${label}`);
+      const how = await shareFile(`${SLUG}-${kind}-${today()}.csv`, csvOf(kind), "text/csv", `${CFG.appName} ${label}`);
       toast(how === "shared" ? `✅ ${label} Spreadsheet Ready: Pick Where To Send It` : `✅ ${label} Spreadsheet Saved`);
     } catch (e) { toast(e && /cancel/i.test(String(e.message)) ? "Spreadsheet Not Shared" : "⚠️ Couldn't Make The Spreadsheet"); }
   }
@@ -694,7 +696,7 @@
   async function doExport() {
     try {
       const text = await db.exportBackup(new Date(now()));
-      const how = await shareFile(`reptile-room-backup-${today()}.json`, text, "application/json", "Reptile Room Backup");
+      const how = await shareFile(`${SLUG}-backup-${today()}.json`, text, "application/json", `${CFG.appName} Backup`);
       toast(how === "shared" ? "✅ Backup Ready: Pick Where To Keep It" : "✅ Backup File Saved");
     } catch (e) { toast(e && /cancel/i.test(String(e.message)) ? "Backup Not Shared" : "⚠️ Couldn't Make The Backup File"); }
   }
@@ -803,6 +805,7 @@
   $("toastact").addEventListener("click", () => { const f = undoFn; undoFn = null; $("toast").classList.add("hidden"); if (f) f(); });
 
   async function start(backend) {
+    D.title = CFG.appName;
     db = await S.open(backend);
     for (const it of db.lists.animals) { const id = M.P(it.description).id; if (id) { const p = await db.photo(id); if (p) photos[id] = p; } }
     refresh();

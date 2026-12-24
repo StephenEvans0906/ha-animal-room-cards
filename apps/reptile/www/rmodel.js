@@ -1,4 +1,4 @@
-// Reptile Room app: the model. Pure functions that turn the saved lists (Home Assistant todo-item shape:
+// Corkbark (the Reptile Room app): the model. Pure functions that turn the saved lists (Home Assistant todo-item shape:
 // {uid, summary, description: JSON}) into what the screens show: each animal's feeding status and next feed, shed
 // rhythm, weight trend, alerts, care schedules due, the freezer's counts, the Today list, money totals and the
 // widget's rows. Nothing here writes; writes go through ReptileLogic (app/www/reptilelogic.js, the same rules as the

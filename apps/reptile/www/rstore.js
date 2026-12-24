@@ -1,4 +1,4 @@
-// Reptile Room app: the phone database. Lists are kept in Home Assistant's todo-item shape ({uid, summary, status,
+// Corkbark (the Reptile Room app): the phone database. Lists are kept in Home Assistant's todo-item shape ({uid, summary, status,
 // description: JSON}) so the same records can be synced with the Reptile Room dashboard card later. Every save writes
 // the new copy and keeps the one before it (<name>.bak); start-up reads the newest copy that parses.
 // Backends: the app's private data folder (Capacitor Filesystem) on a phone, localStorage in a browser or a test.
@@ -9,7 +9,8 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   const LISTS = ["animals", "log", "freezer", "supplies", "deleted"];
-  const FORMAT = "reptile-room-backup", VERSION = 1;
+  const FORMAT = "reptile-room-backup", VERSION = 1; // (the file format's name: never changes with the app's name)
+  const APP = () => (typeof window !== "undefined" && window.REPTILE_CONFIG && window.REPTILE_CONFIG.appName) || "Corkbark";
   const parse = (t) => { try { return JSON.parse(t); } catch (e) { return undefined; } };
   const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
   const goodItem = (x) => isObj(x) && typeof x.description === "string" && typeof x.summary === "string";
@@ -82,7 +83,7 @@
   // a backup file's content, checked: { ok, lists, settings, photos, counts } or { ok: false, error }
   function readBackup(text) {
     const b = parse(String(text || "").replace(/^\uFEFF/, ""));
-    if (!isObj(b) || b.format !== FORMAT) return { ok: false, error: "This Isn't A Reptile Room Backup File" };
+    if (!isObj(b) || b.format !== FORMAT) return { ok: false, error: `This Isn't A ${APP()} Backup File` };
     if (!(b.version <= VERSION)) return { ok: false, error: "This Backup Is From A Newer Version: Update The App First" };
     const lists = {};
     for (const l of LISTS) lists[l] = Array.isArray(b.lists && b.lists[l]) ? b.lists[l].filter(goodItem).map((x) => ({ uid: typeof x.uid === "string" && x.uid ? x.uid : newUid(), summary: x.summary.slice(0, 2000), status: "needs_action", description: x.description })) : [];

@@ -1,7 +1,7 @@
 {
-  "name": "reptile-room-app",
+  "name": "corkbark-app",
   "private": true,
-  "description": "Reptile Room phone app (Capacitor shell). Identity (app ID, names, colors) lives in app.config.json only.",
+  "description": "Corkbark (Reptile Room) phone app (Capacitor shell). Identity (app ID, names, colors) lives in app.config.json only.",
   "scripts": {
     "configure": "node scripts/configure.js",
     "sync": "node scripts/configure.js && cap sync android"

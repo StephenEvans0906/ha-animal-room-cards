@@ -1,4 +1,4 @@
-/* Reptile Room app: warm "terrarium" dark style (the dashboard card's R_THEME colors), phone first.
+/* Corkbark (the Reptile Room app): warm "terrarium" dark style (the dashboard card's R_THEME colors), phone first.
    Sizes in rem so Android's text size (130% and more) scales everything; rows wrap instead of cutting off. */
 :root {
   --it: max(env(safe-area-inset-top, 0px), var(--sat, 0px)); --ib: max(env(safe-area-inset-bottom, 0px), var(--sab, 0px));

@@ -28,7 +28,7 @@ const storeBoot = (np) => boot({}, Date.parse("2026-12-24T15:00:00"), (w) => {
   assert.strictEqual(t.R.model.active.length, 5);
   await t.click('.appbar [data-act="addanimal"]'); await t.sleep(40);
   const sheet = () => t.$(".sheet").textContent;
-  assert.ok(/Reptile Room Pro/.test(sheet()));
+  assert.ok(/Corkbark Pro/.test(sheet()));
   assert.ok(/Yearly: \$24\.99 \/ Year · 7 Days Free · Save 30%/.test(sheet()), sheet());
   assert.ok(/Monthly: \$2\.99 \/ Month/.test(sheet()) && /Lifetime: \$59\.99 Once/.test(sheet()));
   assert.ok(!t.$('[data-act="protest"]'), "no test switch in a store build");
@@ -37,7 +37,7 @@ const storeBoot = (np) => boot({}, Date.parse("2026-12-24T15:00:00"), (w) => {
   assert.strictEqual(t.toast(), "Purchase Cancelled: Nothing Was Charged"); assert.strictEqual(t.R.Gate.isPro(), false);
   await t.click('[data-act="probuy"][data-v="yearly"]'); await t.sleep(40);
   assert.strictEqual(np.buys[1].offerToken, "yt", "the trial offer"); assert.strictEqual(np.buys[1].productIdentifier, CFG.products.sub);
-  assert.strictEqual(t.toast(), "⭐ Reptile Room Pro Unlocked: Thank You!"); assert.ok(t.R.Gate.isPro());
+  assert.strictEqual(t.toast(), "⭐ Corkbark Pro Unlocked: Thank You!"); assert.ok(t.R.Gate.isPro());
   assert.deepStrictEqual(np.acks, ["tok2"], "acknowledged");
   assert.ok(/Is Unlocked/.test(sheet()));
   await t.click('[data-act="close"]'); await t.click('.appbar [data-act="addanimal"]'); assert.ok(t.$("#a_name"), "the sixth animal can be added");
@@ -47,9 +47,9 @@ const storeBoot = (np) => boot({}, Date.parse("2026-12-24T15:00:00"), (w) => {
   const t2 = await storeBoot(np2); await t2.sleep(40);
   assert.ok(t2.R.Gate.isPro(), "checked at start");
   np2.owned = []; await t2.click('[data-act="tab"][data-t="more"]'); await t2.click('[data-act="more:pro"]'); await t2.click('[data-act="prorestore"]'); await t2.sleep(50);
-  assert.ok(/Reptile Room Pro Has Ended|No Reptile Room Pro Found/.test(t2.toast()), t2.toast()); assert.strictEqual(t2.R.Gate.isPro(), false);
+  assert.ok(/Corkbark Pro Has Ended|No Corkbark Pro Found/.test(t2.toast()), t2.toast()); assert.strictEqual(t2.R.Gate.isPro(), false);
   np2.owned = [{ productIdentifier: CFG.products.lifetime, purchaseState: "1", purchaseToken: "L", isAcknowledged: true }];
-  await t2.click('[data-act="prorestore"]'); await t2.sleep(50); assert.strictEqual(t2.toast(), "⭐ Reptile Room Pro Restored");
+  await t2.click('[data-act="prorestore"]'); await t2.sleep(50); assert.strictEqual(t2.toast(), "⭐ Corkbark Pro Restored");
   // a test build: no billing, the switch works
   const t3 = await boot({}, Date.parse("2026-12-24T15:00:00"), (w) => { w.fetch = async () => ({ ok: true, json: async () => ({ number: 9, commit: "abc" }) }); });
   assert.strictEqual(t3.R.billing, null);

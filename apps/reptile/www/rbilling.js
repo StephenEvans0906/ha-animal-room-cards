@@ -1,4 +1,4 @@
-// Reptile Room Pro through Google Play Billing / the App Store: a copy of Siphon's app/www/billing.js (same rules, same
+// Corkbark Pro (the Reptile Room app) through Google Play Billing / the App Store: a copy of Siphon's app/www/billing.js (same rules, same
 // plugin @capgo/native-purchases), with the product ids, the Pro name and the cache key passed in by create(opts) from
 // app.config.json instead of written here. Only store builds use it (build.json "store": "play" | "ios"); test builds
 // keep the "Unlock (Test Build)" switch. Every price comes from the store. Keep in step with app/www/billing.js.
@@ -67,7 +67,7 @@
     if (pr0.sub) SUB = pr0.sub;
     PLANS = { yearly: { productId: SUB, planId: "yearly", type: "subs", trialOffer: "yearly-trial", months: 12 }, monthly: { productId: SUB, planId: "monthly", type: "subs", months: 1 }, lifetime: { productId: PRODUCT, type: "inapp" } };
     IOS_PLANS = { yearly: { productId: pr0.iosYearly || "reptile_pro_yearly", type: "subs", months: 12 }, monthly: { productId: pr0.iosMonthly || "reptile_pro_monthly", type: "subs", months: 1 }, lifetime: { productId: PRODUCT, type: "inapp" } };
-    const NAME = opts.name || "Reptile Room Pro", FREE = opts.freeName || "Reptile Room Free";
+    const NAME = opts.name || "Pro", FREE = opts.freeName || "Free";
     const plugin = opts.plugin, storage = opts.storage || null;
     const toast = opts.toast || (() => {}), onChange = opts.onChange || (() => {});
     const ios = !!opts.ios; // StoreKit 2 (the App Store) instead of Google Play Billing, through the same plugin

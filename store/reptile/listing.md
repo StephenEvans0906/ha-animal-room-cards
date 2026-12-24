@@ -1,14 +1,14 @@
-# Reptile Room: Google Play listing
+# Corkbark: Google Play listing
 
-Working name "Reptile Room" throughout; swap it (and "Reptile Room Pro") for the chosen name from
-`docs/launch/reptile-names.md`. Items marked **TBD** are still open. Checked against the app (`apps/reptile/www`) on
+Name: **Corkbark** (Stephen, 24 Dec 2026; was the working name "Corkbark", which stays the name of the Home
+Assistant dashboard card). Items marked **TBD** are still open. Checked against the app (`apps/reptile/www`) on
 24 Dec 2026: every feature line below is in the app.
 
-**App name (title, max 30):** Reptile Room: Reptile Tracker (29)
+**App name (title, max 30):** Corkbark: Reptile Keeper (24)
 **Package (permanent):** `app.onemoretank.reptiles` (from `apps/reptile/app.config.json`; it can never change after the first upload)
 **Category:** Lifestyle · **Tags:** reptiles, pets, snakes
 **Developer:** One More Tank Studio
-**Contains ads:** No · **In-app purchases:** Yes: Reptile Room Pro, optional, through Google Play Billing
+**Contains ads:** No · **In-app purchases:** Yes: Corkbark Pro, optional, through Google Play Billing
 (`reptile_pro_sub` with monthly and yearly base plans, `reptile_pro` one-time Lifetime; ids from `apps/reptile/www/rbilling.js`).
 Prices TBD.
 **Contact email:** siphon.app.help@gmail.com
@@ -21,7 +21,7 @@ Prices TBD.
 Feedings, sheds, weights and frozen feeders for every snake, gecko and lizard.
 
 ## Full Description (Max 4000)
-Reptile Room keeps your whole collection in one place: every snake, gecko, chameleon and lizard, when it last ate, shed
+Corkbark keeps your whole collection in one place: every snake, gecko, chameleon and lizard, when it last ate, shed
 and was weighed, and how many feeders are left in the freezer.
 
 Animals, Today, Log, Money
@@ -64,9 +64,9 @@ Reminders And Widget
 • An optional daily reminder on days something is due, at the time you pick (never at night)
 • A home screen widget with what's due today
 
-Free, With An Optional Reptile Room Pro
-• Reptile Room Free has every feature for up to 5 active animals (archived animals don't count)
-• Reptile Room Pro is optional and removes the limit
+Free, With An Optional Corkbark Pro
+• Corkbark Free has every feature for up to 5 active animals (archived animals don't count)
+• Corkbark Pro is optional and removes the limit
 • If Pro ends, nothing is deleted or locked: you just can't add animals past 5 active until you upgrade again
 
 Your Data Stays Yours
@@ -103,7 +103,7 @@ app's only network use is Google Play Billing; it has no analytics, crash report
   CSV files go only where the user saves or sends them; the app sends nothing to the developer or anyone else.
 - No ads, no analytics, no crash reporting SDKs, no advertising ID, no location.
 - Send Feedback opens the user's own email app; nothing is sent unless they send it (user-initiated, not collection).
-- Reptile Room Pro: Google Play's billing system handles the payment; data the payment service collects isn't declared.
+- Corkbark Pro: Google Play's billing system handles the payment; data the payment service collects isn't declared.
   Fallback only if Google asks: Financial info → Purchase history, collected, not shared, required, App functionality.
 - Account creation: **My app does not allow users to create an account.**
 - Encryption in transit and deletion questions disappear after answering No. Deletion: uninstalling deletes all data.
@@ -117,7 +117,7 @@ Questionnaire category: All Other App Types (utility). Email: siphon.app.help@gm
 - Do users interact or exchange content with other users? **No.** Exports and backups go to an app the user picks;
   there is no in-app sharing, feed or messaging.
 - Does the app share the user's location? **No.** It never reads location.
-- Can users purchase digital goods? **Yes** (Reptile Room Pro, through Google Play). Randomized items or loot boxes: **No**.
+- Can users purchase digital goods? **Yes** (Corkbark Pro, through Google Play). Randomized items or loot boxes: **No**.
 - Unrestricted internet access (a web browser)? **No.**
 - Expected result: **Everyone** / ESRB Everyone / PEGI 3, with the "In-App Purchases" note.
 

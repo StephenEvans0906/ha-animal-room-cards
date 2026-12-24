@@ -1,7 +1,7 @@
 name: reptile-apk
-# Builds the Reptile Room test app (applicationId from apps/reptile/app.config.json + ".test") and publishes it to the
+# Builds the Corkbark test app (the Reptile Room app) (applicationId from apps/reptile/app.config.json + ".test") and publishes it to the
 # "reptile-latest" prerelease (never any other release), so the newest APK is always at:
-# https://github.com/<owner>/<repo>/releases/download/reptile-latest/reptile-room.apk
+# https://github.com/<owner>/<repo>/releases/download/reptile-latest/corkbark.apk
 on:
   push:
     branches: [claude/app-reptile]
@@ -45,18 +45,20 @@ jobs:
         env:
           VERSION_CODE: ${{ github.run_number }}
         run: ./gradlew --no-daemon assembleDebug
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk reptile-room.apk
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk corkbark.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: reptile-room-apk
-          path: apps/reptile/reptile-room.apk
+          name: corkbark-apk
+          path: apps/reptile/corkbark.apk
       - name: Publish to the reptile-latest prerelease
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          notes="Test build ${{ github.run_number }} from ${GITHUB_SHA::7} ($(date -u +%Y-%m-%d)). Install reptile-room.apk on your phone; it updates the app in place."
+          notes="Test build ${{ github.run_number }} from ${GITHUB_SHA::7} ($(date -u +%Y-%m-%d)). Install corkbark.apk on your phone; it updates the app in place."
           if ! gh release view reptile-latest >/dev/null 2>&1; then
-            gh release create reptile-latest --prerelease --latest=false --title "Reptile Room Test App (Latest Test Build)" --notes "Uploading…" --target "$GITHUB_SHA"
+            gh release create reptile-latest --prerelease --latest=false --title "Corkbark Test App (Latest Test Build)" --notes "Uploading…" --target "$GITHUB_SHA"
           fi
-          gh release upload reptile-latest reptile-room.apk --clobber
-          gh release edit reptile-latest --prerelease --title "Reptile Room Test App (Latest Test Build)" --notes "$notes"
+          gh release upload reptile-latest corkbark.apk --clobber
+          # (the app was called Reptile Room until 2026-12-24: no stale APK under the old name)
+          gh release delete-asset reptile-latest reptile-room.apk -y 2>/dev/null || true
+          gh release edit reptile-latest --prerelease --title "Corkbark Test App (Latest Test Build)" --notes "$notes"
