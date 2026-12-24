@@ -28,7 +28,7 @@
     ["As Soon As Google Play Confirms", "As Soon As The App Store Confirms"],
     ["The Prices From Google Play", "The Prices From The App Store"],
     ["In Google Play Yet", "In The App Store Yet"],
-    ["Cancel anytime in Google Play: Subscriptions.", "Cancel anytime in Settings › your name › Subscriptions."],
+    ["Cancel anytime in Google Play: Subscriptions.", "Payment is charged to your Apple Account. Cancel at least 24 hours before it renews, in Settings › your name › Subscriptions."],
     ["cancel it in Google Play so it doesn't renew", "cancel it in Settings › your name › Subscriptions so it doesn't renew"],
     ["cancel it in Google Play afterwards", "cancel it in Settings › your name › Subscriptions afterwards"],
     ["Google Play couldn't take the last payment: update it in Google Play to keep Siphon Pro.", "The App Store couldn't take the last payment: update it in Settings › your name › Payment to keep Siphon Pro."],

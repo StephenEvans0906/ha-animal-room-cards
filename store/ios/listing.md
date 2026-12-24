@@ -54,7 +54,7 @@ LIVESTOCK THAT STAYS RIGHT
 • Will It Fit? Check a fish against your tank before you buy: tank size, water, group size and tankmates
 
 ON YOUR HOME SCREEN
-• Today, Next Up, Tank and Water Tests widgets
+• Due Today, Next Up, Tank and Water Tests widgets
 • Log tasks right from the widget (Siphon Pro, iOS 17 or later): tap, tap again to confirm
 
 PHOTOS, PLANTS AND CARE
