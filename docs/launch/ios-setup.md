@@ -125,8 +125,8 @@ These steps haven't been tried yet, and its buttons may be named a little differ
 ## Status (2026-12-24, done by Stephen in App Store Connect)
 - Developer Program approved (Individual). Free and Paid Apps agreements, bank account, W-9 and DSA: all Active.
 - Identifiers registered (app, widgets, App Group). API key `GitHub` (Admin) made; the four values saved as Secure
-  variables in Codemagic, group `apple`. GitHub Secrets: pending.
-- App record created. Price Free, availability **United States only**, Apple silicon Mac and Vision Pro **off** (untested there).
+  variables in Codemagic, group `apple`. GitHub Secrets: saved too.
+- App Privacy: "Data Not Collected". App record created. Price Free, availability **United States only**, Apple silicon Mac and Vision Pro **off** (untested there).
 - Products created: `siphon_pro` (Non-Consumable, $99.99, Family Sharing off), group `Siphon Pro` with `siphon_pro_yearly`
   ($39.99, 7-day Free introductory offer, level 1) and `siphon_pro_monthly` ($4.99, level 2: Monthly → Yearly is an
   immediate upgrade). Billing Grace Period 16 days, all renewals, **production and sandbox**.
