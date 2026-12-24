@@ -31,7 +31,7 @@ const T = "2026-12-24"; // a Thursday
   assert.strictEqual(m.animals[0].due, "2026-12-21"); assert.strictEqual(m.animals[0].status, "late");
   // never fed / no schedule
   m = M.build(lists([a, it("Rex", { id: "rex", noFeedTracking: true })], []), { today: T });
-  assert.strictEqual(m.animals[0].statusText, "No Feeds Logged Yet"); assert.strictEqual(m.animals[1].statusText, "No Feeding Schedule");
+  assert.strictEqual(m.animals[0].statusText, "No Feeds Logged Yet"); assert.strictEqual(m.animals[1].statusText, "Feeding Not Tracked");
   assert.strictEqual(m.dueCount, 0);
 }
 // 2. freezer: recount 10, bought 20, pulled 3 → 27; a recount after resets; low by threshold and by weeks left

@@ -49,7 +49,29 @@
 
   const CARE = [["mist", "Misting", "Misted"], ["water", "Fresh Water", "Water Changed"], ["spot", "Spot Clean", "Spot Cleaned"], ["substrate", "Substrate Change", "Substrate Changed"], ["dust", "Calcium / Vitamins", "Dusted"], ["soak", "Soak", "Soaked"]];
   const GEAR_MAX = 3;
-  const LABEL = { feed: "Fed", refuse: "Refused", blue: "In Blue", shed: "Shed", weight: "Weighed", waste: "Waste", handle: "Handled", clean: "Cleaned", vet: "Vet", note: "Note", reading: "Temp / RH", freezer: "Freezer", expense: "Purchase", sale: "Sale", med: "Medication", dose: "Dose Given", move: "Moved", pair: "Paired", clutch: "Clutch Laid", hatch: "Hatched", care: "Care", gear: "Gear" };
+  // animal types: [key, plural (filter chip), singular (the Type pick), emoji]
+  const GROUPS = [["snake", "Snakes", "Snake", "🐍"], ["lizard", "Lizards", "Lizard", "🦎"], ["amphibian", "Amphibians", "Amphibian", "🐸"], ["turtle", "Turtles", "Turtle / Tortoise", "🐢"], ["other", "Other", "Other", "🐾"]];
+  const GROUP_KEYS = GROUPS.map((g) => g[0]);
+  // a type from the species when the keeper didn't pick one (frog, toad, salamander, newt, axolotl… are amphibians)
+  const guessGroup = (sp) => {
+    const t = String(sp || "").toLowerCase();
+    if (!t) return "other";
+    if (/frog|toad|salamander|newt|axolotl|caecilian|mantella|siren|amphiuma|bombina|ceratophrys|dendrobates|ranitomeya|phyllobates|hyla|litoria|pacman|tiger sal/.test(t)) return "amphibian";
+    if (/turtle|tortoise|terrapin|slider|cooter|box turtle|musk|mud turtle/.test(t)) return "turtle";
+    if (/snake|python|boa\b|boa$|^boa|colubrid|viper|adder|garter|racer|hognose|kingsnake|milksnake|rattle|mamba|cobra/.test(t)) return "snake";
+    if (/gecko|lizard|chameleon|dragon|skink|monitor|tegu|iguana|anole|uromastyx|agama|basilisk|chuckwalla|swift|whiptail|tokay|leachie|crested|bearded/.test(t)) return "lizard";
+    return "other";
+  };
+  const groupOf = (a) => (GROUP_KEYS.includes(a && a.group) ? a.group : guessGroup(a && a.species));
+  // feeding: "schedule" (every N days, due dates), "log" (fed entries kept, no due dates or reminders), "none" (not tracked)
+  const FEED_MODES = ["schedule", "log", "none"];
+  const feedModeOf = (a) => (FEED_MODES.includes(a && a.feedMode) ? a.feedMode : a && a.noFeedTracking ? "none" : "schedule");
+  // weights: tracked for reptiles; amphibians only when the keeper turns it on (or already logged weights)
+  const tracksWeight = (a, hasWeights) => a.trackWeight === true || (a.trackWeight !== false && (groupOf(a) !== "amphibian" || !!hasWeights));
+  // targets, the dashboard's shape: tDay / tNight (°F), rhDay / rhNight (%), each [min, max]
+  const TGT = [["rhDay", "Day Humidity", "%"], ["rhNight", "Night Humidity", "%"], ["tDay", "Day Temp", "°F"], ["tNight", "Night Temp", "°F"]];
+  const rangeOf = (tgt, k) => { const v = tgt && typeof tgt === "object" ? tgt[k] : null; return Array.isArray(v) && v.length === 2 && num(v[0]) != null && num(v[1]) != null && +v[0] <= +v[1] ? [+v[0], +v[1]] : null; };
+  const LABEL = { feed: "Fed", refuse: "Refused", blue: "In Blue", shed: "Shed", weight: "Weighed", waste: "Waste", handle: "Handled", clean: "Cleaned", vet: "Vet", note: "Note", reading: "Temp / Humidity", freezer: "Freezer", expense: "Purchase", sale: "Sale", med: "Medication", dose: "Dose Given", move: "Moved", pair: "Paired", clutch: "Clutch Laid", hatch: "Hatched", care: "Care", gear: "Gear" };
   const QUALITY = { clean: "Clean (One Piece)", pieces: "In Pieces", retained: "Retained" };
 
   const cleanLog = (raw) => {
@@ -67,6 +89,8 @@
     a.id = txt(a.id) || `uid:${it.uid}`;
     const fd = num(a.feedDays); a.feedDays = fd != null && fd > 0 && fd <= 3650 ? Math.round(fd) : "";
     a.archived = !!a.archived; a.noFeedTracking = !!a.noFeedTracking;
+    a.group = groupOf(a); a.feedMode = feedModeOf(a); if (a.feedMode === "none") a.noFeedTracking = true;
+    a.tgt = a.tgt && typeof a.tgt === "object" && !Array.isArray(a.tgt) ? a.tgt : {};
     a.care = a.care && typeof a.care === "object" && !Array.isArray(a.care) ? a.care : {};
     return a;
   };
@@ -88,7 +112,8 @@
       let due = null, status = "none", statusText = "";
       const roundUp = (s) => (feedDay >= 0 ? onOrAfterWeekday(s, feedDay) : s);
       const every = a.feedDays || 7;
-      if (a.noFeedTracking) statusText = "No Feeding Schedule";
+      if (a.feedMode === "none") statusText = "Feeding Not Tracked";
+      else if (a.feedMode === "log") { status = "log"; statusText = lastFeed ? `Last Fed ${ago(lastFeed.d.date, today)}` : "No Feeds Logged Yet"; }
       else if (lastBlue && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey) && !(lastShed && lastShed.d.sortKey > lastBlue.d.sortKey)) { status = "blue"; statusText = "In Blue, Feeding Paused"; }
       else {
         if (lastBlue && lastShed && lastShed.d.sortKey > lastBlue.d.sortKey && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey)) due = roundUp(addDays(lastShed.d.date, 1));
@@ -102,7 +127,8 @@
       let streak = 0; for (let i = mine.length - 1; i >= 0; i--) { const t = mine[i].d.type; if (t === "refuse") streak++; else if (t === "feed") break; }
       if (streak >= 3) alerts.push({ k: "refuse", text: `${streak} Refusals In A Row` });
       let down = 0; for (let i = weights.length - 1; i > 0 && weights[i].g < weights[i - 1].g; i--) down++;
-      if (down >= 2) alerts.push({ k: "weight", text: `Losing Weight: −${fmtG(weights[weights.length - 1 - down].g - weights[weights.length - 1].g)} g Over ${down + 1} Weighings` });
+      const trackW = tracksWeight(a, weights.length > 0);
+      if (down >= 2 && trackW) alerts.push({ k: "weight", text: `Losing Weight: −${fmtG(weights[weights.length - 1 - down].g - weights[weights.length - 1].g)} g Over ${down + 1} Weighings` });
       const sheds = mine.filter((l) => l.d.type === "shed" && l.d.date).map((l) => ({ date: l.d.date, quality: l.d.quality || "", uid: l.uid }));
       sheds.forEach((x, i) => { x.gap = i ? daysBetween(sheds[i - 1].date, x.date) : null; });
       const gaps = sheds.map((x) => x.gap).filter((g) => g > 0).slice(-5);
@@ -120,6 +146,17 @@
         return { k, name, done, every: ev, last: lastD, due: dueD, late, isDue: late >= 0 };
       }).filter(Boolean);
       const lastW = weights.length ? weights[weights.length - 1] : null;
+      // the newest Temp / Humidity reading, checked against the day or night target it was taken for
+      let lastReading = null;
+      for (let i = mine.length - 1; i >= 0; i--) { const e = mine[i].d; if (e.type === "reading" && (num(e.rh) != null || num(e.tempF) != null)) { lastReading = { date: e.date, rh: num(e.rh), tempF: num(e.tempF), night: !!e.night, uid: mine[i].uid }; break; } }
+      const targets = TGT.map(([k, label, unit]) => { const r = rangeOf(a.tgt, k); return r ? { k, label, unit, min: r[0], max: r[1] } : null; }).filter(Boolean);
+      if (a.group !== "amphibian") targets.sort((x, y) => (x.unit === "°F" ? 0 : 1) - (y.unit === "°F" ? 0 : 1)); // humidity first for amphibians, temperature first for reptiles
+      if (lastReading && realDate(lastReading.date) && daysBetween(lastReading.date, today) <= 3) {
+        const tod = lastReading.night ? "Night" : "Day";
+        const rr = rangeOf(a.tgt, "rh" + tod), tr = rangeOf(a.tgt, "t" + tod);
+        if (rr && lastReading.rh != null && (lastReading.rh < rr[0] || lastReading.rh > rr[1])) alerts.push({ k: "rh", text: `Humidity ${lastReading.rh < rr[0] ? "Low" : "High"}: ${fmtG(lastReading.rh)}% (${tod} Target ${rr[0]}–${rr[1]}%)` });
+        if (tr && lastReading.tempF != null && (lastReading.tempF < tr[0] || lastReading.tempF > tr[1])) alerts.push({ k: "temp", text: `${lastReading.tempF < tr[0] ? "Too Cool" : "Too Warm"}: ${fmtG(lastReading.tempF)}°F (${tod} Target ${tr[0]}–${tr[1]}°F)` });
+      }
       // a medication course: the newest Medication entry with a number of days, from its date; a dose a day
       let course = null;
       for (let i = mine.length - 1; i >= 0; i--) { const e = mine[i].d; if (e.type === "med" && num(e.days) > 0 && realDate(e.date)) { course = e; break; } }
@@ -143,7 +180,7 @@
         const dueD = every && lastD ? addDays(lastD, every) : "", late = dueD ? daysBetween(dueD, today) : null;
         return { name, every, last: lastD, due: dueD, late, isDue: late != null && late >= 0 };
       });
-      return { ...a, logs: mine, lastFeed, lastOffer, lastShed, weights, lastW, due, status, statusText, alerts, streak, sheds, shedAvg, sinceShed, shedSoon, careDue, course, quarantine, gearList: gear };
+      return { ...a, trackWeight: trackW, lastReading, targets, logs: mine, lastFeed, lastOffer, lastShed, weights, lastW, due, status, statusText, alerts, streak, sheds, shedAvg, sinceShed, shedSoon, careDue, course, quarantine, gearList: gear };
     });
     const byId = Object.create(null); animals.forEach((a) => { byId[a.id] = a; });
     const active = animals.filter((a) => !a.archived);
@@ -154,8 +191,8 @@
       const bought = fl.filter((l) => l.d.kind === "buy" && l.d.sortKey > bk).reduce((n, l) => n + (+l.d.qty || 0), 0);
       const used = fl.filter((l) => l.d.kind === "pull" && l.d.sortKey > bk).reduce((n, l) => n + (+l.d.qty || 1), 0);
       const count = (base ? +base.d.qty || 0 : 0) + bought - used;
-      const eaters = active.filter((a) => !a.noFeedTracking && a.freezerItem === f.id);
-      const perWeek = eaters.reduce((s, a) => s + 7 / (a.feedDays || 7), 0);
+      const eaters = active.filter((a) => a.feedMode !== "none" && a.freezerItem === f.id);
+      const perWeek = eaters.filter((a) => a.feedMode === "schedule").reduce((s, a) => s + 7 / (a.feedDays || 7), 0);
       const weeks = perWeek ? count / perWeek : null;
       const low = (f.low != null && count <= f.low) || (weeks != null && weeks < 2);
       const lastBuy = fl.filter((l) => l.d.kind === "buy").pop();
@@ -202,5 +239,5 @@
     return { header: n ? `${n} Due Today` : "Nothing Due Today", rows, empty: m.active.length ? "All Caught Up" : "Add Your First Animal", stamp: Date.now() };
   }
 
-  return { GEAR_MAX, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, LABEL, QUALITY, WEEKDAYS, dnum };
+  return { GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, LABEL, QUALITY, WEEKDAYS, dnum };
 });

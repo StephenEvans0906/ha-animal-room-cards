@@ -17,7 +17,7 @@ const cap = {
   backgroundColor: cfg.background,
   android: { allowMixedContent: false, backgroundColor: cfg.background },
   ios: { backgroundColor: cfg.background },
-  plugins: { LocalNotifications: { smallIcon: 'ic_stat_reptile', iconColor: cfg.accent || '#e39b3f' } }
+  plugins: { LocalNotifications: { smallIcon: 'ic_stat_reptile', iconColor: cfg.accent || '#f0a344' } }
 };
 fs.writeFileSync(path.join(root, 'capacitor.config.json'), JSON.stringify(cap, null, 2) + '\n');
 console.log(`capacitor.config.json: ${cap.appId} "${cap.appName}"`);

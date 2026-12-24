@@ -81,10 +81,10 @@ async function boot(store = {}, nowMs = Date.parse("2026-12-24T15:00:00")) {
   await t.click('[data-act="back"]');
   t.R.db.lists.log.push({ uid: "old", summary: "x", description: JSON.stringify({ id: "app-1", type: "feed", animalId: "noodle", date: "2026-12-16", sortKey: 1, ts: 1 }) });
   t.R.refresh(); await t.click('[data-act="tab"][data-t="today"]');
-  assert.ok(/Feed Overdue Since Yesterday/.test(t.$("main").textContent)); assert.ok(t.$(".nav .badge"));
+  assert.ok(/Feed 1 Day Late/.test(t.$("main").textContent)); assert.ok(t.$(".nav .badge"));
   assert.ok(JSON.parse(t.w.__widget).header, "widget rows pushed");
   await t.click('main [data-act="quickfeed"]'); assert.ok(/Noodle Fed/.test(t.toast()));
-  assert.ok(!/Feed Overdue/.test(t.$("main").textContent)); assert.ok(/Coming Up This Week/.test(t.$("main").textContent));
+  assert.ok(!/Day Late/.test(t.$("main").textContent)); assert.ok(/Coming Up This Week/.test(t.$("main").textContent));
   // Money: a sale with fees; summary
   await t.click('[data-act="tab"][data-t="money"]'); await t.click('[data-act="sale"]');
   t.fill("m_what", "hides"); t.fill("m_price", "abc"); await t.click('[data-act="save"]'); assert.ok(/Price: Enter A Number/.test(t.$("#sherr").textContent));

@@ -30,7 +30,7 @@
     billing = W.ReptileBilling.create({ plugin: NP || null, storage: W.localStorage, ios: build.store === "ios", name: CFG.proName, freeName: `${CFG.appName} Free`, products: CFG.products, toast: (m) => toast(m), onChange: () => { render(); if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro"); } });
     billing.start().catch(() => {});
   }
-  const ui = { tab: "animals", animal: null, atab: "overview", more: null, logFilter: "all", logShow: 60, moneyShow: 40, sheet: null, open: null };
+  const ui = { tab: "animals", group: "all", animal: null, atab: "overview", more: null, logFilter: "all", logShow: 60, moneyShow: 40, sheet: null, open: null };
   const photos = Object.create(null); // id -> data URL (loaded once)
 
   const refresh = () => { model = M.build(db.lists, { today: today(), settings: db.settings }); return model; };
@@ -145,14 +145,21 @@
   const statusCls = (a) => ({ ok: "ok", due: "warn", late: "late", blue: "blue" }[a.status] || "muted");
   const nameOf = (id) => (model.byId[id] ? model.byId[id].name : "");
   const fzName = (id) => { const f = model.allFreezer.find((x) => x.id === id); return f ? f.name : ""; };
+  const emoji = (a) => (M.GROUPS.find((g) => g[0] === M.groupOf(a)) || M.GROUPS[4])[3];
   const photoHtml = (a, big) => {
     const p = photos[a.id];
-    if (!p && !big) return `<div class="ph none"><div class="noph" aria-hidden="true">${a.species && /snake|python|boa|colubrid/i.test(a.species) ? "🐍" : a.species && /turtle|tortoise/i.test(a.species) ? "🐢" : "🦎"}</div></div>`;
-    return `<div class="ph">${p ? `<div class="bgb" style="background-image:url('${p}')"></div><img src="${p}" alt="${esc(a.name)}">` : `<div class="noph" aria-hidden="true">${a.species && /snake|python|boa|colubrid/i.test(a.species) ? "🐍" : a.species && /turtle|tortoise/i.test(a.species) ? "🐢" : "🦎"}</div>`}${big ? "" : ""}</div>`;
+    if (!p && !big) return `<div class="ph none"><div class="noph" aria-hidden="true">${emoji(a)}</div></div>`;
+    return `<div class="ph">${p ? `<div class="bgb" style="background-image:url('${p}')"></div><img src="${p}" alt="${esc(a.name)}">` : `<div class="noph" aria-hidden="true">${emoji(a)}</div>`}</div>`;
   };
+  // what each kind of animal gets: In Blue is for snakes, sheds for snakes and lizards (or once one is logged)
+  const hasShed = (a) => ["snake", "lizard"].includes(a.group) || (a.sheds && a.sheds.length > 0);
+  const hasBlue = (a) => a.group === "snake";
+  const fmtRange = (t) => `${M.fmtG(t.min)}–${M.fmtG(t.max)}${t.unit}`;
+  const readingText = (r) => [r.rh != null ? `${M.fmtG(r.rh)}% Humidity` : "", r.tempF != null ? `${M.fmtG(r.tempF)}°F` : ""].filter(Boolean).join(" · ") + (r.night ? " (Night)" : "");
   const entryText = (l) => {
     const d = l.d, k = d.type, bits = [];
-    if (k === "feed" || k === "refuse") { if (d.prey) bits.push(d.prey); if (d.preyG) bits.push(`${M.fmtG(d.preyG)} g`); if (d.live) bits.push("Live"); }
+    if (k === "feed" || k === "refuse") { if (d.prey) bits.push(d.count != null && k === "feed" ? `${d.count} ${d.prey}` : d.prey); else if (d.count != null && k === "feed") bits.push(`${d.count} Fed`); if (d.preyG) bits.push(`${M.fmtG(d.preyG)} g`); if (d.live) bits.push("Live"); if (d.dusted) bits.push("Dusted"); }
+    if (k === "reading") { const t = readingText({ rh: M.num(d.rh), tempF: M.num(d.tempF), night: !!d.night }); if (t) bits.push(t); }
     if (k === "weight" && d.grams) bits.push(M.fmtWeight(d.grams));
     if (k === "shed" && d.quality) bits.push(M.QUALITY[d.quality] || M.titleCase(d.quality));
     if (k === "care") bits.push(d.what || "Care");
@@ -180,15 +187,37 @@
   }
 
   // ---------- screens ----------
-  function appbar(title, acts = "", back = false) {
-    return `<header class="appbar">${back ? `<button type="button" class="tbtn icon" data-act="back" aria-label="Back">←</button>` : ""}<h1 id="ptitle" tabindex="-1">${esc(title)}</h1><div class="acts">${acts}</div></header>`;
+  function appbar(title, acts = "", back = false, lead = "") {
+    return `<header class="appbar">${back ? `<button type="button" class="tbtn icon" data-act="back" aria-label="Back">←</button>` : ""}${lead}<h1 id="ptitle" tabindex="-1">${esc(title)}</h1><div class="acts">${acts}</div></header>`;
+  }
+  const logo = `<img class="logo" src="img/corkbark.png" alt="" aria-hidden="true">`;
+  function animalCard(a) {
+    const chips = [
+      a.lastW && a.trackWeight ? `<span class="chip">⚖️ ${esc(M.fmtWeight(a.lastW.g))}</span>` : "",
+      a.lastReading && a.lastReading.rh != null && a.group === "amphibian" ? `<span class="chip">💧 ${esc(M.fmtG(a.lastReading.rh))}%</span>` : "",
+      a.shedSoon ? `<span class="chip">🐍 ${esc(a.shedSoon)}</span>` : "",
+      a.course ? `<span class="chip ${a.course.dosed ? "" : "warn"}">💊 ${esc(a.course.what)} Day ${a.course.day} Of ${a.course.days}</span>` : "",
+      a.quarantine ? `<span class="chip">🚧 ${a.quarantine.done ? "Quarantine Done" : `Quarantine Day ${a.quarantine.day} Of ${a.quarantine.days}`}</span>` : "",
+      ...a.alerts.map((x) => `<span class="chip warn">⚠️ ${esc(x.text)}</span>`),
+    ].join("");
+    return `<button type="button" class="acard st-${a.status}" data-act="animal" data-id="${esc(a.id)}">${photoHtml(a)}<div class="ab"><div class="an">${esc(a.name)}</div>${a.species || a.morph ? `<div class="as">${esc([a.species, a.morph].filter(Boolean).join(" · "))}</div>` : ""}<div class="ast ${statusCls(a)}">${esc(a.statusText)}</div>${chips ? `<div class="chips">${chips}</div>` : ""}</div><span class="chev" aria-hidden="true">›</span></button>`;
   }
   function animalsScreen() {
     const m = model;
-    if (!m.animals.length) return appbar(CFG.appName) + `<main><div class="empty"><div class="ei">🦎</div><h2>No Animals Yet</h2><p>Add your first reptile to track feedings, sheds, weights and the freezer.</p><button type="button" class="btn acc" data-act="addanimal">➕ Add An Animal</button><div><button type="button" class="link" data-act="more:backup">Restore From A Backup</button></div></div></main>`;
-    const cards = m.active.map((a) => `<button type="button" class="acard st-${a.status}" data-act="animal" data-id="${esc(a.id)}">${photoHtml(a)}<div class="ab"><div class="an">${esc(a.name)}</div>${a.species || a.morph ? `<div class="as">${esc([a.species, a.morph].filter(Boolean).join(" · "))}</div>` : ""}<div class="ast ${statusCls(a)}">${esc(a.statusText)}</div><div class="chips">${a.lastW ? `<span class="chip">⚖️ ${esc(M.fmtWeight(a.lastW.g))}</span>` : ""}${a.shedSoon ? `<span class="chip">🐍 ${esc(a.shedSoon)}</span>` : ""}${a.course ? `<span class="chip ${a.course.dosed ? "" : "warn"}">💊 ${esc(a.course.what)} Day ${a.course.day} Of ${a.course.days}</span>` : ""}${a.quarantine ? `<span class="chip">🚧 ${a.quarantine.done ? "Quarantine Done" : `Quarantine Day ${a.quarantine.day} Of ${a.quarantine.days}`}</span>` : ""}${a.alerts.map((x) => `<span class="chip warn">⚠️ ${esc(x.text)}</span>`).join("")}</div></div></button>`).join("");
+    if (!m.animals.length) return appbar(CFG.appName, "", false, logo) + `<main><div class="empty first"><img class="hero-logo" src="img/corkbark.png" alt=""><h2>No Animals Yet</h2><p>Snakes, lizards, frogs and more: track feedings, sheds, weights, humidity and the freezer in one place.</p><button type="button" class="btn acc" data-act="addanimal">➕ Add An Animal</button><div><button type="button" class="link" data-act="more:backup">Restore From A Backup</button></div><ul class="firsthow"><li><b>1.</b> Add an animal: a name is all it needs.</li><li><b>2.</b> Tap Fed, Shed or Weigh on its page.</li><li><b>3.</b> Today shows what's due. Nothing leaves this phone.</li></ul></div></main>`;
+    const acts = `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button><button type="button" class="tbtn" data-act="addanimal">➕ Animal</button>`;
     const arch = m.archived.length ? `<div class="foot"><button type="button" data-act="more:archived">Archived (${m.archived.length}) ›</button></div>` : "";
-    return appbar(CFG.appName, `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button><button type="button" class="tbtn" data-act="addanimal">➕ Animal</button>`) + `<main>${m.active.length ? `<div class="grid">${cards}</div>` : `<div class="empty"><div class="ei">🗃️</div><h2>Every Animal Is Archived</h2><p>Archived animals keep their history.</p><button type="button" class="btn acc" data-act="addanimal">➕ Add An Animal</button></div>`}${arch}</main><button type="button" class="fab" data-act="log" aria-label="Log Something">✏️ Log</button>`;
+    if (!m.active.length) return appbar(CFG.appName, acts, false, logo) + `<main><div class="empty"><div class="ei">🗃️</div><h2>Every Animal Is Archived</h2><p>Archived animals keep their history.</p><button type="button" class="btn acc" data-act="addanimal">➕ Add An Animal</button></div>${arch}</main>`;
+    // the type chips (only with more than one type), then the animals grouped by type under "All"
+    const present = M.GROUPS.filter((g) => m.active.some((a) => a.group === g[0]));
+    if (ui.group !== "all" && !present.some((g) => g[0] === ui.group)) ui.group = "all";
+    const chips = present.length > 1 ? `<div class="fchips" role="group" aria-label="Show">${[["all", "All", m.active.length]].concat(present.map((g) => [g[0], g[1], m.active.filter((a) => a.group === g[0]).length])).map(([k, t, n]) => `<button type="button" data-act="agroup" data-g="${k}" aria-pressed="${ui.group === k}">${esc(t)} <span class="cnt">${n}</span></button>`).join("")}</div>` : "";
+    const looks = m.active.filter((a) => a.alerts.length).length, feeds = m.todayRows.filter((r) => r.kind === "feed").length;
+    const summary = `<button type="button" class="summary" data-act="tab" data-t="today"><span><b>${m.active.length}</b> ${m.active.length === 1 ? "Animal" : "Animals"}</span>${feeds ? `<span class="warn"><b>${feeds}</b> ${feeds === 1 ? "Feed" : "Feeds"} Due</span>` : ""}${m.dueCount - feeds > 0 ? `<span class="warn"><b>${m.dueCount - feeds}</b> Care Due</span>` : ""}${looks ? `<span class="late"><b>${looks}</b> Need A Look</span>` : ""}${!m.dueCount && !looks ? `<span class="ok">All Caught Up</span>` : ""}<span class="chev" aria-hidden="true">›</span></button>`;
+    let body = "";
+    if (ui.group === "all" && present.length > 1) body = present.map((g) => `<div class="sect gsect">${g[3]} ${esc(g[1])}</div><div class="grid">${m.active.filter((a) => a.group === g[0]).map(animalCard).join("")}</div>`).join("");
+    else body = `<div class="grid">${m.active.filter((a) => ui.group === "all" || a.group === ui.group).map(animalCard).join("")}</div>`;
+    return appbar(CFG.appName, acts, false, logo) + `<main>${summary}${chips}${body}${arch}</main><button type="button" class="fab" data-act="log" aria-label="Log Something">✏️ Log</button>`;
   }
   function todayScreen() {
     const m = model;
@@ -203,7 +232,7 @@
       if (r.kind === "shed") return `<button type="button" class="qb" data-act="log" data-id="${esc(r.a.id)}" data-kind="shed">Log Shed</button>`;
       return "";
     };
-    const rows = m.todayRows.map((r) => `<div class="trow s-${r.state}"><button type="button" class="tt" ${r.a ? `data-act="animal" data-id="${esc(r.a.id)}"` : r.sup ? `data-act="more:supplies"` : `data-act="more:freezer"`}><div class="tn">${esc(r.a ? r.a.name : r.sup ? "Supplies" : "Freezer")}</div><div class="tx">${esc(r.text)}</div></button><div class="tdo">${rowBtns(r)}</div></div>`).join("");
+    const rows = m.todayRows.map((r) => `<div class="trow s-${r.state}"><button type="button" class="tt" ${r.a ? `data-act="animal" data-id="${esc(r.a.id)}"` : r.sup ? `data-act="more:supplies"` : `data-act="more:freezer"`}><div class="tn">${esc(r.a ? r.a.name : r.sup ? "Supplies" : "Freezer")}</div><div class="tx">${esc(r.kind === "feed" && r.state === "late" ? `Feed ${r.late} ${r.late === 1 ? "Day" : "Days"} Late` : r.text)}</div></button><div class="tdo">${rowBtns(r)}</div></div>`).join("");
     const up = m.upcoming.map((a) => `<div class="trow s-ok"><button type="button" class="tt" data-act="animal" data-id="${esc(a.id)}"><div class="tn">${esc(a.name)}</div><div class="tx">${esc(a.statusText)}</div></button></div>`).join("");
     const fz = m.freezer.length ? `<button type="button" class="card" style="display:block;width:100%;text-align:left" data-act="more:freezer"><div class="small muted">Freezer</div><div class="chips">${m.freezer.map((f) => `<span class="chip ${f.empty ? "late" : f.low ? "warn" : ""}">${esc(f.count)} ${esc(f.name)}</span>`).join("")}</div></button>` : "";
     const body = !m.active.length ? `<div class="empty"><div class="ei">📅</div><h2>Nothing To Do Yet</h2><p>Feeds, care and freezer reminders show here once you add an animal.</p><button type="button" class="btn acc" data-act="addanimal">➕ Add An Animal</button></div>`
@@ -230,7 +259,18 @@
     if (ui.more === "supplies") return suppliesScreen();
     const item = (k, i, t, s) => `<button type="button" data-act="more:${k}"><span class="mi" aria-hidden="true">${i}</span><span class="mt">${t}${s ? `<span class="ms">${esc(s)}</span>` : ""}</span><span class="chev" aria-hidden="true">›</span></button>`;
     const fzs = model.freezer.length ? model.freezer.map((f) => `${f.count} ${f.name}`).join(" · ") : "No Feeder Sizes Yet";
-    return appbar("More") + `<main><div class="card mlist" style="padding:0 4px">${item("freezer", "🧊", "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, feeder insects…")}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}${item("settings", "⚙️", "Settings", "Feeding Day, Retry After A Refusal")}${item("backup", "💾", "Backup & Restore", "Backup file and spreadsheets")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : `Free: Up To ${Gate.limit} Active Animals`)}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
+    return appbar("More") + `<main><div class="card mlist" style="padding:0 4px">${item("freezer", "🧊", "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, feeder insects…")}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}${item("settings", "⚙️", "Settings", "Feeding Day, After A Refusal, Daily Reminder")}${item("backup", "💾", "Backup & Restore", "Backup file and spreadsheets")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : `Free: Up To ${Gate.limit} Active Animals`)}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}</div><div class="sect">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${x.url ? `<span class="sbadge">Google Play ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
+  }
+  // the studio's other apps (a store link once one ships; until then "Coming Soon")
+  const STUDIO = [
+    { id: "siphon", name: "Siphon", what: "Aquarium & Fish Tank Tracker", icon: "img/siphon.png", url: "https://play.google.com/store/apps/details?id=app.siphon.tanks" },
+    { id: "leaflitter", name: "Leaflitter", what: "Isopod Colony Keeper", icon: "img/leaflitter.png", url: "", later: "https://play.google.com/store/apps/details?id=app.onemoretank.isopods" },
+  ];
+  function openStudio(id) {
+    const x = STUDIO.find((y) => y.id === id); if (!x) return;
+    if (!x.url) { toast(`🌱 ${x.name} Is Coming Soon`); return; }
+    try { W.__lastOpen = x.url; if (!W.__noDownload) W.open(x.url, "_system"); toast(`⭐ Opening ${x.name} On Google Play…`); }
+    catch (e) { toast(`⚠️ Couldn't Open Google Play: ${(e && e.message) || e}`); }
   }
   function freezerScreen() {
     const rows = model.freezer.map((f) => `<div class="card"><div class="frow"><div class="fc ${f.empty ? "late" : f.low ? "warn" : ""}">${esc(f.count)}</div><div class="fn"><b>${esc(f.name)}</b><span class="muted small">${f.weeks != null ? `About ${Math.max(0, Math.floor(f.weeks))} ${Math.floor(f.weeks) === 1 ? "Week" : "Weeks"} Left` : "No Animal Eats These Yet"}${f.eaters.length ? ` · ${esc(f.eaters.map((a) => a.name).join(", "))}` : ""}${f.unitCost ? ` · ${M.money(f.unitCost)} Each` : ""}</span></div></div><div class="chips" style="margin-top:10px"><button type="button" class="qb acc" data-act="fzbuy" data-id="${esc(f.id)}">Bought</button><button type="button" class="qb" data-act="fzcount" data-id="${esc(f.id)}">Recount</button><button type="button" class="qb" data-act="fzedit" data-id="${esc(f.id)}">Edit</button></div></div>`).join("");
@@ -256,32 +296,46 @@
     const a = model.byId[ui.animal];
     if (!a) { ui.animal = null; return null; }
     const q = (k, i, t) => `<button type="button" data-act="${k === "fed" ? "quickfeed" : "log"}" data-id="${esc(a.id)}" data-kind="${k}"><span class="qi" aria-hidden="true">${i}</span>${t}</button>`;
-    const quick = a.archived ? "" : `<div class="qgrid">${q("fed", "🍽️", "Fed")}${q("refuse", "🙅", "Refused")}${q("weight", "⚖️", "Weigh")}${q("shed", "🐍", "Shed")}${q("blue", "🔵", "In Blue")}${q("care", "💦", "Care")}${q("note", "📝", "Note")}${q("more", "➕", "More")}</div>`;
+    // the quick buttons fit the animal: no feeding buttons when feeding isn't tracked, In Blue for snakes, sheds for
+    // snakes and lizards, a humidity reading near the front for amphibians, Weigh only when weights are tracked
+    const feeds = a.feedMode !== "none", amph = a.group === "amphibian";
+    const qs = [feeds && q("fed", "🍽️", "Fed"), feeds && !amph && q("refuse", "🙅", "Refused"), amph && q("reading", "💧", "Humidity"), a.trackWeight && q("weight", "⚖️", "Weigh"), hasShed(a) && q("shed", "🐍", "Shed"), hasBlue(a) && q("blue", "🔵", "In Blue"), q("care", "💦", "Care"), !amph && !hasBlue(a) && q("reading", "🌡️", "Temp / RH"), q("note", "📝", "Note"), q("more", "➕", "More")].filter(Boolean);
+    const quick = a.archived ? "" : `<div class="qgrid" style="--cols:${qs.length <= 5 ? qs.length : Math.ceil(qs.length / 2)}">${qs.join("")}</div>`;
     const tabs = `<div class="tabs" role="tablist">${[["overview", "Overview"], ["history", "History"], ["details", "Details"]].map(([k, t]) => `<button type="button" role="tab" aria-selected="${ui.atab === k}" data-act="atab" data-t="${k}">${t}</button>`).join("")}</div>`;
     let body = "";
     if (ui.atab === "overview") {
       const lf = a.lastFeed, ls = a.lastShed;
-      body += `<div class="card"><div class="kv"><span>Last Fed</span><span>${lf ? `${esc(M.ago(lf.d.date, model.today))}${lf.d.prey ? ` · ${esc(lf.d.prey)}` : ""}` : "Not Yet"}</span><span>Feeds Every</span><span>${a.noFeedTracking ? "No Schedule" : `${a.feedDays || 7} Days`}</span><span>Last Shed</span><span>${ls ? `${esc(M.ago(ls.d.date, model.today))}${a.shedAvg ? ` · Every ~${a.shedAvg} Days` : ""}` : "Not Yet"}</span><span>Weight</span><span>${a.lastW ? `${esc(M.fmtWeight(a.lastW.g))} · ${esc(M.ago(a.lastW.date, model.today))}` : "Not Weighed Yet"}</span>${a.freezerItem ? `<span>Feeder</span><span>${esc(fzName(a.freezerItem))}</span>` : ""}</div></div>`;
+      const kv = [];
+      if (a.feedMode !== "none") kv.push(["Last Fed", lf ? `${M.ago(lf.d.date, model.today)}${lf.d.prey ? ` · ${lf.d.prey}` : ""}` : "Not Yet"]);
+      kv.push(["Feeding", a.feedMode === "none" ? "Not Tracked" : a.feedMode === "log" ? "Logged, No Schedule" : `Every ${a.feedDays || 7} Days`]);
+      if (hasShed(a)) kv.push(["Last Shed", ls ? `${M.ago(ls.d.date, model.today)}${a.shedAvg ? ` · Every ~${a.shedAvg} Days` : ""}` : "Not Yet"]);
+      if (a.trackWeight) kv.push(["Weight", a.lastW ? `${M.fmtWeight(a.lastW.g)} · ${M.ago(a.lastW.date, model.today)}` : "Not Weighed Yet"]);
+      if (a.freezerItem && a.feedMode !== "none") kv.push(["Feeder", fzName(a.freezerItem)]);
+      a.targets.forEach((t) => kv.push([t.label, fmtRange(t)]));
+      if (a.lastReading) kv.push(["Last Reading", `${readingText(a.lastReading)} · ${M.ago(a.lastReading.date, model.today)}`]);
+      else if (a.targets.length) kv.push(["Last Reading", "None Yet"]);
+      body += `<div class="card"><div class="kv">${kv.map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join("")}</div></div>`;
       if (a.course) body += `<div class="trow s-${a.course.dosed ? "ok" : "due"}"><div class="tt"><div class="tn">💊 ${esc(a.course.what)}${a.course.doseMl ? ` · ${a.course.doseMl} mL` : ""}</div><div class="tx">Day ${a.course.day} Of ${a.course.days} · ${a.course.dosed ? "Dose Given Today" : "Dose Due Today"} · ${a.course.done} ${a.course.done === 1 ? "Dose" : "Doses"} So Far</div></div>${a.course.dosed || a.archived ? "" : `<div class="tdo"><button type="button" class="qb acc" data-act="dosegiven" data-id="${esc(a.id)}">Dose Given</button></div>`}</div>`;
       if (a.quarantine) body += `<div class="trow s-${a.quarantine.done ? "ok" : "soon"}"><div class="tt"><div class="tn">🚧 ${a.quarantine.done ? "Quarantine Done" : `Quarantine: Day ${a.quarantine.day} Of ${a.quarantine.days}`}</div><div class="tx">${a.quarantine.done ? `Ended ${esc(M.pretty(a.quarantine.ends, model.today))}` : `Ends ${esc(M.pretty(a.quarantine.ends, model.today))}`}</div></div>${a.archived ? "" : `<div class="tdo"><button type="button" class="qb" data-act="qend" data-id="${esc(a.id)}">End Quarantine</button></div>`}</div>`;
+      if (a.group === "amphibian" && !a.targets.length && !a.archived) body += `<div class="trow s-soon"><div class="tt"><div class="tn">💧 Humidity Targets</div><div class="tx">Set day and night humidity to get a warning when a reading is off.</div></div><div class="tdo"><button type="button" class="qb" data-act="editanimal" data-id="${esc(a.id)}">Set Targets</button></div></div>`;
       if (a.alerts.length) body += a.alerts.map((x) => `<div class="trow s-warn"><div class="tt"><div class="tn warn">⚠️ ${esc(x.text)}</div></div></div>`).join("");
-      if (a.weights.length >= 2) body += `<div class="sect">Weight</div><div class="card">${weightChart(a.weights)}</div>`;
+      if (a.trackWeight && a.weights.length >= 2) body += `<div class="sect">Weight</div><div class="card">${weightChart(a.weights)}</div>`;
       if (a.careDue.length) body += `<div class="sect">Care Schedule</div>` + a.careDue.map((c) => `<div class="trow s-${c.isDue ? (c.late > 0 ? "late" : "due") : "ok"}"><div class="tt"><div class="tn">${esc(c.name)}</div><div class="tx">Every ${c.every} ${c.every === 1 ? "Day" : "Days"} · ${c.isDue ? (c.late > 0 ? `${c.late} ${c.late === 1 ? "Day" : "Days"} Late` : "Due Today") : `Next ${esc(M.pretty(c.due, model.today))}`}</div></div>${a.archived ? "" : `<div class="tdo"><button type="button" class="qb ${c.isDue ? "acc" : ""}" data-act="caredone" data-id="${esc(a.id)}" data-care="${esc(c.k)}">Done</button></div>`}</div>`).join("");
       if (a.gearList.length) body += `<div class="sect">Gear</div>` + a.gearList.map((g) => `<div class="trow s-${g.isDue ? (g.late > 0 ? "late" : "due") : "ok"}"><div class="tt"><div class="tn">${esc(g.name)}</div><div class="tx">${g.every ? `Every ${g.every} Days · ` : ""}${g.last ? `Last ${esc(M.pretty(g.last, model.today))}` : "Not Logged Yet"}${g.due ? ` · ${g.isDue ? (g.late > 0 ? `${g.late} ${g.late === 1 ? "Day" : "Days"} Late` : "Due Today") : `Next ${esc(M.pretty(g.due, model.today))}`}` : ""}</div></div>${a.archived ? "" : `<div class="tdo"><button type="button" class="qb ${g.isDue ? "acc" : ""}" data-act="gearrep" data-id="${esc(a.id)}" data-g="${esc(g.name)}">Replaced</button></div>`}</div>`).join("");
     } else if (ui.atab === "history") {
       body += logRows(a.logs.slice().reverse().slice(0, 200), { noAnimal: true, empty: "Nothing Logged Yet For This Animal" });
     } else {
-      const rows = [["Species", a.species], ["Sex", a.sex], ["Morph", a.morph], ["Hets", a.hets], ["Prey", a.prey], ["Freezer Feeder", fzName(a.freezerItem)], ["Feeds Every", a.noFeedTracking ? "No Schedule" : `${a.feedDays || 7} Days`], ["Enclosure", a.enclosure], ["Acquired", M.realDate(a.acquired) ? M.pretty(a.acquired) + ", " + a.acquired.slice(0, 4) : a.acquired], ["Breeder / Source", a.source], ["Quarantine", a.qSince ? `Since ${M.pretty(a.qSince)}, ${a.qSince.slice(0, 4)} (${a.qDays || 60} Days)${a.qEnded ? ", Ended" : ""}` : ""], ["Gear", (a.gear || []).map((g) => g.name + (g.every ? ` (Every ${g.every} Days)` : "")).join(", ")], ["Notes", a.notes]].filter((r) => r[1]);
+      const rows = [["Species", a.species], ["Sex", a.sex], ["Morph", a.morph], ["Hets", a.hets], ["Prey", a.prey], ["Freezer Feeder", fzName(a.freezerItem)], ["Type", (M.GROUPS.find((g) => g[0] === a.group) || M.GROUPS[4])[2]], ["Feeding", a.feedMode === "none" ? "Not Tracked" : a.feedMode === "log" ? "Logged, No Schedule" : `Every ${a.feedDays || 7} Days`], ["Weight", a.trackWeight ? "Tracked" : "Not Tracked"], ...a.targets.map((t) => [t.label, fmtRange(t)]), ["Enclosure", a.enclosure], ["Acquired", M.realDate(a.acquired) ? M.pretty(a.acquired) + ", " + a.acquired.slice(0, 4) : a.acquired], ["Breeder / Source", a.source], ["Quarantine", a.qSince ? `Since ${M.pretty(a.qSince)}, ${a.qSince.slice(0, 4)} (${a.qDays || 60} Days)${a.qEnded ? ", Ended" : ""}` : ""], ["Gear", (a.gear || []).map((g) => g.name + (g.every ? ` (Every ${g.every} Days)` : "")).join(", ")], ["Notes", a.notes]].filter((r) => r[1]);
       body += `<div class="card"><div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${esc(v)}</span>`).join("")}</div></div><button type="button" class="btn wide" data-act="editanimal" data-id="${esc(a.id)}">✏️ Edit Details</button><button type="button" class="btn wide" data-act="photo" data-id="${esc(a.id)}">📷 ${photos[a.id] ? "Change Photo" : "Add A Photo"}</button>${a.archived ? `<button type="button" class="btn wide" data-act="unarchive" data-id="${esc(a.id)}">Bring Back From Archive</button>` : `<button type="button" class="btn wide ${ui.open === "arch:" + a.id ? "arm" : ""}" data-act="archive" data-id="${esc(a.id)}">${ui.open === "arch:" + a.id ? "Tap Again To Archive" : "🗃️ Archive"}</button>`}<button type="button" class="btn wide ${ui.open === "delanimal:" + a.id ? "arm" : "danger"}" data-act="delanimal" data-id="${esc(a.id)}">${ui.open === "delanimal:" + a.id ? `Tap Again: Delete ${esc(a.name)} And Its History` : "🗑️ Delete Animal"}</button>`;
     }
-    return `<div class="apage">${appbar(a.name, a.archived ? "" : `<button type="button" class="tbtn" data-act="editanimal" data-id="${esc(a.id)}" aria-label="Edit ${esc(a.name)}">✏️</button>`, true)}<main>${photos[a.id] ? `<div class="hero">${photoHtml(a, true)}</div>` : `<div class="hero nophoto"><span class="noph" aria-hidden="true">${a.species && /snake|python|boa|colubrid/i.test(a.species) ? "🐍" : a.species && /turtle|tortoise/i.test(a.species) ? "🐢" : "🦎"}</span>${a.archived ? "" : `<button type="button" class="btn" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`}</div>`}<div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}${quick}${tabs}${body}</main></div>`;
+    return `<div class="apage">${appbar(a.name, a.archived ? "" : `<button type="button" class="tbtn" data-act="editanimal" data-id="${esc(a.id)}" aria-label="Edit ${esc(a.name)}">✏️</button>`, true)}<main>${photos[a.id] ? `<div class="hero">${photoHtml(a, true)}</div>` : `<div class="hero nophoto"><span class="noph" aria-hidden="true">${emoji(a)}</span>${a.archived ? "" : `<button type="button" class="btn" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`}</div>`}<div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}${quick}${tabs}${body}</main></div>`;
   }
   function weightChart(ws) {
     const pts = ws.slice(-24), w = 320, h = 120, pad = 18;
     const gs = pts.map((p) => p.g), lo = Math.min(...gs), hi = Math.max(...gs), span = hi - lo || 1;
     const t0 = M.dnum(pts[0].date), t1 = M.dnum(pts[pts.length - 1].date), ts = t1 - t0 || 1;
     const xy = pts.map((p) => [pad + ((M.dnum(p.date) - t0) / ts) * (w - pad * 2), h - pad - ((p.g - lo) / span) * (h - pad * 2)]);
-    return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Weight from ${M.fmtG(pts[0].g)} g to ${M.fmtG(pts[pts.length - 1].g)} g"><polyline fill="none" stroke="#e39b3f" stroke-width="2.5" stroke-linejoin="round" points="${xy.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ")}"/>${xy.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="#dcbc82"/>`).join("")}<text x="${pad}" y="12" fill="#a9997f" font-size="11">${M.fmtG(hi)} g</text><text x="${pad}" y="${h - 3}" fill="#a9997f" font-size="11">${M.fmtG(lo)} g</text></svg>`;
+    return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Weight from ${M.fmtG(pts[0].g)} g to ${M.fmtG(pts[pts.length - 1].g)} g"><polyline fill="none" stroke="#f0a344" stroke-width="2.5" stroke-linejoin="round" points="${xy.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ")}"/>${xy.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="#ecc58c"/>`).join("")}<text x="${pad}" y="12" fill="#b59c80" font-size="11">${M.fmtG(hi)} g</text><text x="${pad}" y="${h - 3}" fill="#b59c80" font-size="11">${M.fmtG(lo)} g</text></svg>`;
   }
 
   const TABS = [["animals", "🦎", "Animals"], ["today", "📅", "Today"], ["log", "📓", "Log"], ["money", "💵", "Money"], ["more", "☰", "More"]];
@@ -308,14 +362,29 @@
   const sh = (title) => `<div class="sh"><h2 id="shtitle" tabindex="-1">${esc(title)}</h2><button type="button" class="tbtn icon" data-act="close" aria-label="Close">✕</button></div>`;
   const acts = (save) => `<div class="err hidden" id="sherr" role="alert"></div><div class="acts"><button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn acc" data-act="save">${esc(save)}</button></div>`;
   const animalOpts = (sel, any) => (any ? `<option value="">${esc(any)}</option>` : "") + model.active.map((a) => `<option value="${esc(a.id)}" ${a.id === sel ? "selected" : ""}>${esc(a.name)}</option>`).join("");
-  const KINDS = [["feed", "Fed"], ["refuse", "Refused"], ["weight", "Weight"], ["shed", "Shed"], ["blue", "In Blue"], ["care", "Care"], ["waste", "Waste"], ["handle", "Handled"], ["clean", "Cleaned"], ["vet", "Vet"], ["med", "Medication"], ["pair", "Paired"], ["clutch", "Clutch Laid"], ["note", "Note"]];
+  const KINDS = [["feed", "Fed"], ["refuse", "Refused"], ["weight", "Weight"], ["shed", "Shed"], ["blue", "In Blue"], ["care", "Care"], ["waste", "Waste"], ["handle", "Handled"], ["clean", "Cleaned"], ["vet", "Vet"], ["med", "Medication"], ["pair", "Paired"], ["clutch", "Clutch Laid"], ["reading", "Temp / Humidity"], ["note", "Note"]];
+  // the kinds offered for this animal (an entry already of another kind keeps its button)
+  const kindsFor = (a, cur) => KINDS.filter(([v]) => v === cur || !a || ((v !== "blue" || hasBlue(a)) && (v !== "shed" || hasShed(a)) && (v !== "weight" || a.trackWeight) && (!["feed", "refuse"].includes(v) || a.feedMode !== "none")));
+  // feeder insects and other live food, one tap fills Prey (amphibians and insect eaters)
+  const INSECTS = ["Fruit Flies", "Springtails", "Crickets", "Dubia Roaches", "Black Soldier Fly Larvae", "Mealworms", "Isopods", "Nightcrawlers", "Fruit Diet"];
+  const eatsInsects = (a) => a.group === "amphibian" || (!a.freezerItem && /fl(y|ies)|cricket|roach|dubia|worm|larva|springtail|isopod|insect|hopper(?!s? mouse)|locust|fruit|snail/i.test(a.prey || ""));
+  // the Targets boxes, as the dashboard keeps them (tgt.rhDay = [min, max] …); humidity first for amphibians
+  function tgtRows(a, group) {
+    const g = group || (a ? a.group : ""), T = (a && a.tgt) || {};
+    const keys = g === "amphibian" ? M.TGT : M.TGT.slice(2).concat(M.TGT.slice(0, 2));
+    return keys.map(([k, label, unit]) => { const r = Array.isArray(T[k]) ? T[k] : ["", ""]; return `<div class="row2"><label>${esc(label)} Min (${unit})<input id="a_t_${k}_0" inputmode="decimal" value="${esc(r[0] == null ? "" : r[0])}"></label><label>Max (${unit})<input id="a_t_${k}_1" inputmode="decimal" value="${esc(r[1] == null ? "" : r[1])}"></label></div>`; }).join("");
+  }
   function sheetHtml(s) {
     const td = today();
     if (s.kind === "log") {
-      const a = model.byId[s.id] || model.active[0], k = s.type || "feed";
+      const a = model.byId[s.id] || model.active[0];
+      let k = s.type || (a && a.feedMode === "none" ? "care" : "feed");
+      if (a && !kindsFor(a, "").some(([v]) => v === k)) k = a.feedMode === "none" ? "care" : "feed";
       const fzSel = (cur) => `<option value="">Not From The Freezer</option>${model.freezer.map((f) => `<option value="${esc(f.id)}" ${f.id === cur ? "selected" : ""}>${esc(f.name)} (${f.count} Left)</option>`).join("")}<option value="__live" ${cur === "__live" ? "selected" : ""}>Live</option>`;
       let extra = "";
-      if (k === "feed" || k === "refuse") extra = `<label>Feeder<select id="f_fz">${fzSel(a && a.freezerItem)}</select></label><div class="row2"><label>Prey <span class="opt">(Optional)</span><input id="f_prey" value="${esc(a ? a.prey : "")}" autocomplete="off"></label><label>Prey Weight (g) <span class="opt">(Optional)</span><input id="f_preyg" inputmode="decimal"></label></div><label class="check"><input type="checkbox" id="f_pull" ${a && a.freezerItem ? "checked" : ""}> Take One Out Of The Freezer Count</label>`;
+      if ((k === "feed" || k === "refuse") && a && eatsInsects(a)) extra = `<label for="f_prey">Food <span class="opt">(Optional)</span></label><div class="pick" role="group" aria-label="Pick A Food">${INSECTS.map((n) => `<button type="button" data-act="pickprey" data-v="${esc(n)}" aria-pressed="${fold(a.prey) === fold(n)}">${esc(n)}</button>`).join("")}</div><input id="f_prey" value="${esc(a.prey || "")}" autocomplete="off" aria-label="Food" placeholder="Or type what you fed">${k === "feed" ? `<div class="row2"><label>How Many <span class="opt">(Optional)</span><input id="f_cnt" inputmode="numeric"></label><div></div></div><label class="check"><input type="checkbox" id="f_dust"> Dusted (Calcium / Vitamins)</label>` : ""}`;
+      else if (k === "feed" || k === "refuse") extra = `${model.freezer.length ? `<label>Feeder<select id="f_fz">${fzSel(a && a.freezerItem)}</select></label>` : ""}<div class="row2"><label>Prey <span class="opt">(Optional)</span><input id="f_prey" value="${esc(a ? a.prey : "")}" autocomplete="off"></label><label>Prey Weight (g) <span class="opt">(Optional)</span><input id="f_preyg" inputmode="decimal"></label></div>${model.freezer.length ? `<label class="check"><input type="checkbox" id="f_pull" ${a && a.freezerItem ? "checked" : ""}> Take One Out Of The Freezer Count</label>` : ""}`;
+      if (k === "reading") { const rr = (key) => a && M.rangeOf(a.tgt, key); const night = s.night != null ? s.night : new Date(now()).getHours() >= 19 || new Date(now()).getHours() < 7; const hum = `<label>Humidity (%) <span class="opt">(Optional)</span><input id="f_rh" inputmode="decimal"></label>`, tmp = `<label>Temp (°F) <span class="opt">(Optional)</span><input id="f_tf" inputmode="decimal"></label>`; extra = `<label>Taken</label><div class="pick" role="radiogroup">${[["0", "Day"], ["1", "Night"]].map(([v, t]) => `<button type="button" role="radio" data-act="pickn" data-v="${v}" aria-pressed="${(v === "1") === night}" aria-checked="${(v === "1") === night}">${t}</button>`).join("")}</div><div class="row2">${a && a.group === "amphibian" ? hum + tmp : tmp + hum}</div>${a && a.targets.length ? `<div class="hint">Targets: ${esc(a.targets.map((t) => `${t.label} ${fmtRange(t)}`).join(" · "))}</div>` : `<div class="hint">Set targets in Edit to get a warning when a reading is off.</div>`}`; }
       if (k === "weight") extra = `<label>Weight (g)<input id="f_g" inputmode="decimal" autofocus aria-describedby="f_oz"></label><div class="hint" id="f_oz">${a && a.lastW ? `Last: ${esc(M.fmtWeight(a.lastW.g))}` : ""}</div>`;
       if (k === "shed") extra = `<label>Shed</label><div class="pick" role="radiogroup">${Object.entries(M.QUALITY).map(([q, t], i) => `<button type="button" role="radio" data-act="pickq" data-v="${q}" aria-pressed="${i === 0}" aria-checked="${i === 0}">${t}</button>`).join("")}</div>`;
       if (k === "care") extra = `<label>What<select id="f_care">${M.CARE.map(([c, n]) => `<option value="${c}" ${c === s.care ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`;
@@ -323,12 +392,12 @@
       if (k === "pair") extra = `<label>Paired With<input id="f_what" autocomplete="off"></label>`;
       if (k === "clutch") extra = `<label>Eggs<input id="f_count" inputmode="numeric"></label>`;
       if (!a) return sh("Log") + `<p class="muted">Add an animal first.</p><div class="acts"><button type="button" class="btn acc" data-act="addanimal">➕ Add An Animal</button></div>`;
-      return sh(`Log For ${a.name}`) + `<label>Animal<select id="f_animal">${animalOpts(a.id)}</select></label><label>What Happened</label><div class="pick" role="radiogroup">${KINDS.map(([v, t]) => `<button type="button" role="radio" data-act="pickk" data-v="${v}" aria-pressed="${v === k}" aria-checked="${v === k}">${t}</button>`).join("")}</div>${extra}<div class="row2"><label>Date<input id="f_date" type="date" value="${esc(s.date || td)}" max="${td}"></label><div></div></div><label>Note <span class="opt">(Optional)</span><textarea id="f_note" maxlength="500"></textarea></label>` + acts("Save");
+      return sh(`Log For ${a.name}`) + `<label>Animal<select id="f_animal">${animalOpts(a.id)}</select></label><label>What Happened</label><div class="pick" role="radiogroup">${kindsFor(a, k).map(([v, t]) => `<button type="button" role="radio" data-act="pickk" data-v="${v}" aria-pressed="${v === k}" aria-checked="${v === k}">${t}</button>`).join("")}</div>${extra}<div class="row2"><label>Date<input id="f_date" type="date" value="${esc(s.date || td)}" max="${td}"></label><div></div></div><label>Note <span class="opt">(Optional)</span><textarea id="f_note" maxlength="500"></textarea></label>` + acts("Save");
     }
     if (s.kind === "animal") {
       const a = s.id ? model.byId[s.id] : null, v = (k) => esc(a ? (a[k] == null ? "" : a[k]) : "");
       const care = (a && a.care) || {};
-      return sh(a ? `Edit ${a.name}` : "Add An Animal") + `<label>Name<input id="a_name" value="${v("name")}" autocomplete="off" maxlength="60" ${a ? "" : "autofocus"}></label><div class="row2"><label>Species <span class="opt">(Optional)</span><input id="a_species" value="${v("species")}" autocomplete="off" placeholder="Ball Python"></label><label>Morph <span class="opt">(Optional)</span><input id="a_morph" value="${v("morph")}" autocomplete="off"></label></div><label>Sex</label><div class="pick" role="radiogroup">${["Male", "Female", "Unknown"].map((x) => `<button type="button" role="radio" data-act="picks" data-v="${x}" aria-pressed="${(a ? a.sex : "") === x}" aria-checked="${(a ? a.sex : "") === x}">${x}</button>`).join("")}</div><div class="row2"><label>Feeds Every (Days)<input id="a_feed" inputmode="numeric" value="${a ? (a.noFeedTracking ? "0" : a.feedDays || "") : "7"}"></label><label>Prey <span class="opt">(Optional)</span><input id="a_prey" value="${v("prey")}" autocomplete="off" placeholder="Small Rat"></label></div><div class="hint">0 means no feeding schedule.</div><label>Freezer Feeder <span class="opt">(Optional)</span><select id="a_fz"><option value="">None</option>${model.freezer.map((f) => `<option value="${esc(f.id)}" ${a && a.freezerItem === f.id ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>${model.freezer.length ? "" : `<div class="hint">Add feeder sizes under More → Freezer.</div>`}<div class="row2"><label>Acquired <span class="opt">(Optional)</span><input id="a_acq" type="date" value="${v("acquired")}" max="${td}"></label>${a ? "<div></div>" : `<label>Paid $ <span class="opt">(Optional)</span><input id="a_paid" inputmode="decimal"></label>`}</div><label>Enclosure <span class="opt">(Optional)</span><input id="a_enc" value="${v("enclosure")}" autocomplete="off"></label><label>Breeder / Source <span class="opt">(Optional)</span><input id="a_src" value="${v("source")}" autocomplete="off"></label><div class="sect">Care Schedule <span class="muted small">(Every N Days, Optional)</span></div><div class="row2">${M.CARE.map(([k, n]) => `<label>${esc(n)}<input id="a_care_${k}" inputmode="numeric" value="${esc(care[k] || "")}"></label>`).join("")}</div><div class="sect">Gear <span class="muted small">(Optional)</span></div>${[0, 1, 2].map((i) => { const g = ((a && a.gear) || [])[i] || {}; return `<div class="row2"><label>Item ${i + 1}<input id="a_gear${i}" value="${esc(g.name || "")}" autocomplete="off" placeholder="${i === 0 ? "UVB Bulb" : ""}"></label><label>Replace Every (Days)<input id="a_gevery${i}" inputmode="numeric" value="${esc(g.every || "")}"></label></div>`; }).join("")}<div class="sect">Quarantine <span class="muted small">(Optional)</span></div><div class="row2"><label>Since<input id="a_qsince" type="date" value="${v("qSince")}" max="${td}"></label><label>For (Days)<input id="a_qdays" inputmode="numeric" value="${v("qDays")}" placeholder="60"></label></div><label>Notes <span class="opt">(Optional)</span><textarea id="a_notes" maxlength="2000">${v("notes")}</textarea></label>` + acts(a ? "Save Changes" : "Add Animal");
+      return sh(a ? `Edit ${a.name}` : "Add An Animal") + `<label>Name<input id="a_name" value="${v("name")}" autocomplete="off" maxlength="60" ${a ? "" : "autofocus"}></label><div class="row2"><label>Species <span class="opt">(Optional)</span><input id="a_species" value="${v("species")}" autocomplete="off" placeholder="Ball Python"></label><label>Morph <span class="opt">(Optional)</span><input id="a_morph" value="${v("morph")}" autocomplete="off"></label></div><label>Sex</label><div class="pick" role="radiogroup">${["Male", "Female", "Unknown"].map((x) => `<button type="button" role="radio" data-act="picks" data-v="${x}" aria-pressed="${(a ? a.sex : "") === x}" aria-checked="${(a ? a.sex : "") === x}">${x}</button>`).join("")}</div><label>Type <span class="opt">(Optional: guessed from the species)</span></label><div class="pick" role="radiogroup">${M.GROUPS.map(([g, , t, e]) => `<button type="button" role="radio" data-act="pickt" data-v="${g}" aria-pressed="${!!a && a.group === g}" aria-checked="${!!a && a.group === g}">${e} ${esc(t)}</button>`).join("")}</div><label>Feeding</label><div class="pick" role="radiogroup">${[["schedule", "Every N Days"], ["log", "Log Only, No Reminders"], ["none", "Don't Track Feeding"]].map(([m, t]) => `<button type="button" role="radio" data-act="pickf" data-v="${m}" aria-pressed="${(a ? a.feedMode : "schedule") === m}" aria-checked="${(a ? a.feedMode : "schedule") === m}">${t}</button>`).join("")}</div><div class="row2"><label>Feeds Every (Days)<input id="a_feed" inputmode="numeric" value="${a ? (a.feedMode === "none" ? "" : a.feedDays || "") : "7"}"></label><label>Prey <span class="opt">(Optional)</span><input id="a_prey" value="${v("prey")}" autocomplete="off" placeholder="Small Rat"></label></div><div class="hint">Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).</div><label class="check"><input type="checkbox" id="a_tw" ${a ? (a.trackWeight ? "checked" : "") : "checked"}> Track Weight</label><label>Freezer Feeder <span class="opt">(Optional)</span><select id="a_fz"><option value="">None</option>${model.freezer.map((f) => `<option value="${esc(f.id)}" ${a && a.freezerItem === f.id ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>${model.freezer.length ? "" : `<div class="hint">Add feeder sizes under More → Freezer.</div>`}<div class="row2"><label>Acquired <span class="opt">(Optional)</span><input id="a_acq" type="date" value="${v("acquired")}" max="${td}"></label>${a ? "<div></div>" : `<label>Paid $ <span class="opt">(Optional)</span><input id="a_paid" inputmode="decimal"></label>`}</div><label>Enclosure <span class="opt">(Optional)</span><input id="a_enc" value="${v("enclosure")}" autocomplete="off"></label><label>Breeder / Source <span class="opt">(Optional)</span><input id="a_src" value="${v("source")}" autocomplete="off"></label><div class="sect">Care Schedule <span class="muted small">(Every N Days, Optional)</span></div><div class="row2">${M.CARE.map(([k, n]) => `<label>${esc(n)}<input id="a_care_${k}" inputmode="numeric" value="${esc(care[k] || "")}"></label>`).join("")}</div><div class="sect">Targets <span class="muted small">(Optional)</span></div><div class="hint">A Temp / Humidity reading outside these shows a warning. Chameleons: dry days, humid nights.</div><div id="a_tgts">${tgtRows(a)}</div><div class="sect">Gear <span class="muted small">(Optional)</span></div>${[0, 1, 2].map((i) => { const g = ((a && a.gear) || [])[i] || {}; return `<div class="row2"><label>Item ${i + 1}<input id="a_gear${i}" value="${esc(g.name || "")}" autocomplete="off" placeholder="${i === 0 ? "UVB Bulb" : ""}"></label><label>Replace Every (Days)<input id="a_gevery${i}" inputmode="numeric" value="${esc(g.every || "")}"></label></div>`; }).join("")}<div class="sect">Quarantine <span class="muted small">(Optional)</span></div><div class="row2"><label>Since<input id="a_qsince" type="date" value="${v("qSince")}" max="${td}"></label><label>For (Days)<input id="a_qdays" inputmode="numeric" value="${v("qDays")}" placeholder="60"></label></div><label>Notes <span class="opt">(Optional)</span><textarea id="a_notes" maxlength="2000">${v("notes")}</textarea></label>` + acts(a ? "Save Changes" : "Add Animal");
     }
     if (s.kind === "money") {
       const sale = s.sale;
@@ -408,7 +477,16 @@
     const ls = r.logs.slice(0, 50).map((l) => `<div class="trow"><button type="button" class="tt" data-act="srlog" data-uid="${esc(l.uid)}"><div class="tn">${esc(M.pretty(l.d.date, model.today))} · ${l.d.animalId ? esc(nameOf(l.d.animalId)) + " · " : ""}${esc(kindLabel(l))}</div><div class="tx">${esc([entryText(l), l.d.note ? "📝 " + l.d.note : ""].filter(Boolean).join(" · "))}</div></button></div>`).join("");
     return `${as ? `<div class="sect">Animals (${r.animals.length})</div>${as}` : ""}${ls ? `<div class="sect">Log (${r.logs.length}${r.logs.length > 50 ? ", Newest 50 Shown" : ""})</div>${ls}` : ""}`;
   }
+  // a new animal's type sets its defaults: an amphibian is fed Log Only with no weights (unless the keeper already chose)
+  function typeDefaults(g) {
+    const s = ui.sheet; if (!s || s.kind !== "animal") return;
+    if (!s.id && !s.fedTouched) { const fb = $("sheethost").querySelector(`[data-act="pickf"][data-v="${g === "amphibian" ? "log" : "schedule"}"]`); if (fb) fb.parentNode.querySelectorAll("button").forEach((b) => { const on = b === fb; b.setAttribute("aria-pressed", on); b.setAttribute("aria-checked", on); }); }
+    if (!s.id && !s.twTouched && $("a_tw")) $("a_tw").checked = g !== "amphibian";
+    const box = $("a_tgts"); if (box && ![...box.querySelectorAll("input")].some((i) => i.value)) box.innerHTML = tgtRows(null, g);
+  }
   function bindSheet() {
+    const tw = $("a_tw"); if (tw) tw.addEventListener("change", () => { if (ui.sheet) ui.sheet.twTouched = true; });
+    const sp = $("a_species"); if (sp) sp.addEventListener("change", () => { if (ui.sheet && !ui.sheet.id && !pressed("pickt")) typeDefaults(M.guessGroup(sp.value)); });
     const q = $("q_text"); if (q) q.addEventListener("input", () => { ui.sheet.q = q.value; $("q_res").innerHTML = searchHtml(q.value); });
     const g = $("f_g"); if (g) g.addEventListener("input", () => { const n = +g.value.replace(/,/g, ""); $("f_oz").textContent = n > 0 ? `= ${M.g2oz(n)} oz` : ""; });
     const an = $("f_animal"); if (an) an.addEventListener("change", () => openSheet("log", { id: an.value, type: pressed("pickk") || "feed", date: val("f_date") }));
@@ -426,6 +504,15 @@
         if (val("f_prey")) x.prey = val("f_prey");
         if (pg.v != null) x.grams = pg.v;
         if (fz && fz !== "__live" && $("f_pull") && $("f_pull").checked) pull = fz;
+        if ($("f_cnt")) { const c = numIn("f_cnt", "How Many", { min: 1, max: 100000, int: true }); if (c.err) return sheetErr(c.err, "f_cnt"); if (c.v != null) x.count = c.v; }
+        if (x.prey) x.prey = M.titleCase(x.prey);
+        if ($("f_dust") && $("f_dust").checked) x.extra = { dusted: true };
+      }
+      if (type === "reading") {
+        const rh = numIn("f_rh", "Humidity", { min: 0, max: 100 }); if (rh.err) return sheetErr(rh.err, "f_rh");
+        const tf = numIn("f_tf", "Temp", { min: -40, max: 150 }); if (tf.err) return sheetErr(tf.err, "f_tf");
+        if (rh.v == null && tf.v == null) return sheetErr("Enter The Humidity, The Temperature, Or Both", "f_rh");
+        x.extra = { night: pressed("pickn") === "1" }; if (rh.v != null) x.extra.rh = rh.v; if (tf.v != null) x.extra.tempF = tf.v;
       }
       if (type === "weight") { const w = numIn("f_g", "Weight", { min: 0.01, max: 100000, req: true }); if (w.err) return sheetErr(w.err, "f_g"); x.grams = w.v; }
       if (type === "shed") x.quality = pressed("pickq") || "clean";
@@ -433,7 +520,7 @@
       if (type === "med") { if (!val("f_what")) return sheetErr("Medication: Enter Its Name", "f_what"); x.what = val("f_what"); const d = numIn("f_dose", "Dose", { min: 0.001, max: 1000 }); if (d.err) return sheetErr(d.err, "f_dose"); const cd = numIn("f_days", "Course", { min: 1, max: 365, int: true }); if (cd.err) return sheetErr(cd.err, "f_days"); x.extra = {}; if (d.v != null) x.extra.doseMl = d.v; if (cd.v) x.extra.days = cd.v; }
       if (type === "pair") { if (!val("f_what")) return sheetErr("Paired With: Enter A Name", "f_what"); x.what = val("f_what"); }
       if (type === "clutch") { const c = numIn("f_count", "Eggs", { min: 0, max: 500, int: true, req: true }); if (c.err) return sheetErr(c.err, "f_count"); x.count = c.v; }
-      const label = type === "weight" ? `Weighed ${M.fmtWeight(x.grams)}` : type === "care" ? x.what : type === "shed" ? `Shed (${M.QUALITY[x.quality]})` : M.LABEL[type] || KINDS.find((k) => k[0] === type)[1];
+      const label = type === "reading" ? `${readingText({ rh: x.extra.rh != null ? x.extra.rh : null, tempF: x.extra.tempF != null ? x.extra.tempF : null, night: x.extra.night })}` : type === "weight" ? `Weighed ${M.fmtWeight(x.grams)}` : type === "care" ? x.what : type === "shed" ? `Shed (${M.QUALITY[x.quality]})` : M.LABEL[type] || KINDS.find((k) => k[0] === type)[1];
       return run(() => {
         const r = logEntry(x); if (!r.ok) return { error: r.error };
         if (pull) { const r2 = logEntry({ type: "freezer", item: pull, kind: "pull", qty: 1, animal: a.name, date: dt.v }); if (!r2.ok) return { error: r2.error }; }
@@ -449,7 +536,20 @@
       const care = {}; for (const [k, n] of M.CARE) { const c = numIn(`a_care_${k}`, n, { min: 0, max: 3650, int: true }); if (c.err) return sheetErr(c.err, `a_care_${k}`); if (c.v) care[k] = c.v; }
       const acq = val("a_acq"); if (acq && (!M.realDate(acq) || acq > today())) return sheetErr("Acquired: Pick A Past Date", "a_acq");
       const paid = a ? { v: null } : numIn("a_paid", "Paid", { min: 0, max: 1e6 }); if (paid.err) return sheetErr(paid.err, "a_paid");
-      const ch = { species: M.titleCase(val("a_species")), morph: M.titleCase(val("a_morph")), sex: pressed("picks"), prey: M.titleCase(val("a_prey")), freezerItem: val("a_fz"), acquired: acq, enclosure: val("a_enc"), source: val("a_src"), notes: val("a_notes"), care, noFeedTracking: fd.v === 0, feedDays: fd.v ? fd.v : fd.v === 0 ? "" : 7 };
+      // feeding: the pick, or 0 typed in Feeds Every (the old way to say no schedule)
+      let fmode = pressed("pickf") || "schedule"; if (fmode === "schedule" && fd.v === 0) fmode = "none";
+      const species = M.titleCase(val("a_species")), group = pressed("pickt") || M.guessGroup(species);
+      const tgt = {}, T0 = (a && a.tgt) || {};
+      for (const [k, label, unit] of M.TGT) {
+        const max = unit === "%" ? 100 : 150, lo = numIn(`a_t_${k}_0`, `${label} Min`, { min: unit === "%" ? 0 : -40, max }), hi = numIn(`a_t_${k}_1`, `${label} Max`, { min: unit === "%" ? 0 : -40, max });
+        if (lo.err) return sheetErr(lo.err, `a_t_${k}_0`); if (hi.err) return sheetErr(hi.err, `a_t_${k}_1`);
+        if (lo.v == null && hi.v == null) { if (T0[k] != null) tgt[k] = null; continue; }
+        if (lo.v == null || hi.v == null) return sheetErr(`${label}: Enter Both Min And Max (Or Clear Both)`, lo.v == null ? `a_t_${k}_0` : `a_t_${k}_1`);
+        if (lo.v > hi.v) return sheetErr(`${label}: Min Is More Than Max`, `a_t_${k}_0`);
+        tgt[k] = [lo.v, hi.v];
+      }
+      const ch = { species, group, morph: M.titleCase(val("a_morph")), sex: pressed("picks"), prey: M.titleCase(val("a_prey")), freezerItem: val("a_fz"), acquired: acq, enclosure: val("a_enc"), source: val("a_src"), notes: val("a_notes"), care, feedMode: fmode, noFeedTracking: fmode === "none", feedDays: fmode === "schedule" ? fd.v || 7 : fd.v || "", trackWeight: !!($("a_tw") && $("a_tw").checked) };
+      if (Object.keys(tgt).length) ch.tgt = tgt;
       const gear = [];
       for (const i of [0, 1, 2]) { const n = M.titleCase(val(`a_gear${i}`)); const e = numIn(`a_gevery${i}`, "Replace Every", { min: 1, max: 3650, int: true }); if (e.err) return sheetErr(e.err, `a_gevery${i}`); if (n) { const old = ((a && a.gear) || []).find((g) => g && String(g.name).toLowerCase() === n.toLowerCase()); gear.push({ name: n, every: e.v || 0, last: old && old.last ? old.last : today() }); } }
       ch.gear = gear;
@@ -740,6 +840,8 @@
       case "animal": go(() => { ui.animal = id; ui.atab = "overview"; }); break;
       case "back": back(); break;
       case "atab": ui.atab = el.dataset.t; render(); break;
+      case "agroup": ui.group = el.dataset.g; render(); break;
+      case "studio": openStudio(id); break;
       case "addanimal": if (!Gate.canAddActive(model)) { openSheet("pro"); if (billing) billing.loadPrices().catch(() => {}); } else openSheet("animal"); break;
       case "editanimal": openSheet("animal", { id }); break;
       case "log": { const k = el.dataset.kind; openSheet("log", { id: id || (ui.animal || ""), type: k && k !== "more" ? k : "feed" }); break; }
@@ -782,7 +884,15 @@
       case "close": closeSheet(); break;
       case "save": saveSheet(); break;
       case "pickk": openSheet("log", { id: val("f_animal"), type: el.dataset.v, date: val("f_date") }); break;
-      case "pickq": case "picks": case "pickc": el.parentNode.querySelectorAll("button").forEach((b) => { const on = b === el; b.setAttribute("aria-pressed", on); b.setAttribute("aria-checked", on); }); break;
+      case "pickprey": { const inp = $("f_prey"); if (inp) inp.value = el.dataset.v; el.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === el)); break; }
+      case "pickt": case "pickf": {
+        el.parentNode.querySelectorAll("button").forEach((b) => { const on = b === el; b.setAttribute("aria-pressed", on); b.setAttribute("aria-checked", on); });
+        const s = ui.sheet; if (!s || s.kind !== "animal") break;
+        if (act === "pickf") { s.fedTouched = true; break; }
+        typeDefaults(el.dataset.v);
+        break;
+      }
+      case "pickq": case "picks": case "pickc": case "pickn": el.parentNode.querySelectorAll("button").forEach((b) => { const on = b === el; b.setAttribute("aria-pressed", on); b.setAttribute("aria-checked", on); }); break;
       default:
         if (act.startsWith("more:")) {
           const k = act.slice(5);
