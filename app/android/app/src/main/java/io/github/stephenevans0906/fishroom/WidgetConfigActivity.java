@@ -44,10 +44,11 @@ public class WidgetConfigActivity extends Activity {
         if (it != null) widgetId = it.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) { finish(); return; }
         String kind = "Tank";
-        try {
-            AppWidgetProviderInfo info = AppWidgetManager.getInstance(this).getAppWidgetInfo(widgetId);
-            if (info != null && info.provider != null && info.provider.getClassName().endsWith("SiphonWaterWidget")) kind = "Water";
-        } catch (Exception e) { /* the title just says Tank */ }
+        AppWidgetProviderInfo info = null;
+        try { info = AppWidgetManager.getInstance(this).getAppWidgetInfo(widgetId); } catch (Exception e) { /* checked below */ }
+        // exported (the launcher starts it): only for one of Siphon's own Tank or Water widgets, never an id another app made up
+        if (info == null || info.provider == null || !getPackageName().equals(info.provider.getPackageName())) { finish(); return; }
+        if (info.provider.getClassName().endsWith("SiphonWaterWidget")) kind = "Water";
         build(kind);
     }
 
