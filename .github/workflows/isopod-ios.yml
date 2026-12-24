@@ -1,0 +1,62 @@
+name: isopod-ios
+# The Isopod app on iPhone, compile check only: on GitHub's Macs (not Codemagic), generate the iOS project (scripts/ios.js:
+# cap add ios + the app's view controller, IsoWidget plugin and "Due Today" widget extension), build app and widget for the
+# simulator unsigned, start it, and keep a screenshot (artifact isopod-ios-shots). No signing, no TestFlight.
+on:
+  push:
+    branches: [claude/app-isopod]
+    paths: ["apps/isopod/**", "cards/shared.js", "cards/isopod-room-card.js", "app/www/isopodlogic.js", "app/www/store.js", ".github/workflows/isopod-ios.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: isopod-ios
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/isopod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: The newest Xcode here
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$X"; xcodebuild -version
+      - run: npm ci
+      - run: gem install xcodeproj --no-document || sudo gem install xcodeproj --no-document
+      - name: Web app and iOS project
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: node scripts/build.js && node scripts/ios.js
+      - name: An iPhone simulator
+        run: |
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys,re; d=json.load(sys.stdin)['devices']; c=[(tuple(map(int,re.findall(r'iOS-(\d+)-(\d+)',k)[0])),x['udid']) for k,v in d.items() if re.search(r'iOS-\d+-\d+',k) for x in v if re.fullmatch(r'iPhone \d+( Pro)?',x['name'])]; print(sorted(c)[-1][1])")
+          echo "SIM=$SIM" >> "$GITHUB_ENV"; xcrun simctl boot "$SIM" || true
+      - name: Build app and widget (simulator, unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild build -project ios/App/App.xcodeproj -scheme App -destination "id=$SIM" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" > build.log 2>&1 || { grep -E "error:|fatal" build.log | sort -u | head -80; tail -40 build.log; exit 1; }
+          APPP=$(ls -d dd/Build/Products/Debug-iphonesimulator/App.app); ls "$APPP/PlugIns" || { echo "::error::the widget isn't embedded"; exit 1; }
+          echo "APPP=$APPP" >> "$GITHUB_ENV"
+      - name: Start it
+        run: |
+          mkdir -p shots
+          xcrun simctl install "$SIM" "$APPP"
+          ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APPP/Info.plist"); echo "bundle: $ID"
+          xcrun simctl launch "$SIM" "$ID"
+          sleep 25
+          xcrun simctl io "$SIM" screenshot shots/1-start.png
+          xcrun simctl spawn "$SIM" launchctl list | grep -q "$ID" || { echo "::error::the app isn't running"; exit 1; }
+          echo "started fine"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isopod-ios-shots
+          path: |
+            apps/isopod/shots
+            apps/isopod/build.log
