@@ -56,7 +56,7 @@
     if (count) e.qty = count;
     const ops = [
       { op: "add", list: "tanks", summary: sp, description: JSON.stringify(d), status: "completed" },
-      { op: "add", list: "log", summary: `${MON[+t.slice(5, 7) - 1]} ${+t.slice(8, 10)} · ${sp} · Added${count ? ` · ~${count}` : ""}`, description: JSON.stringify(e) },
+      { op: "add", list: "log", summary: `${MON[+t.slice(5, 7) - 1]} ${+t.slice(8, 10)} · ${sp} · Added${count ? ` · ~${count.replace(/^~\s*/, "")}` : ""}`, description: JSON.stringify(e) },
     ];
     return { result: { ok: true, summary: `Added ${sp}.`, id: d.id }, ops };
   }

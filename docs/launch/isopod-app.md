@@ -80,7 +80,7 @@ ready for iPhone, with a phone layout like Siphon's. Working name **Isopod Grove
 - **Store pack:** `apps/isopod/store/`: icon 512, feature graphic 1024×500, and 7 captioned 1080×1920 screenshots from the real app with sample data (`make-store.js` makes them again after a rename). Privacy page: `site/isopod/privacy.html`, its own page so Siphon's stays as it is (noindex until release).
 - **Rules followed:** toasts on every action, Title Case labels (test955 checks the app's own), US units, safe areas on all four sides, 48 px or larger tap targets, sizes in em so 130% text wraps instead of clipping, and the Isopod Grove theme (`I_THEME`) kept as is.
 
-## Tests (test950-test957, all passing locally)
+## Tests (test950-test958, all passing locally)
 
 `test/iso-boot.js` boots the real app page in jsdom with the phone's files in memory.
 
@@ -94,7 +94,25 @@ ready for iPhone, with a phone layout like Siphon's. Working name **Isopod Grove
 - **954:** backup to restore round trip, Undo Restore, bad files refused, CSV through the share sheet, widget data.
 - **955:** reminders (on, time, redone, off, blocked), layout rules, Title Case.
 - **956:** the toast never covers a sheet; photos in the backup file and back.
+- **958:** fixes from the first code review (below).
 - **957:** store billing with a fake Google Play: prices, trial, cancel, buy, restore; nothing loaded when not on sale or in test builds.
+
+## Code review round 1 (Sonnet reviewer, all fixed with tests in test958)
+
+1. **DATA:** a Full Backup from the card's own Export (records saved as `data`) read as all-damaged, and Replace Everything then emptied the phone. Now that format restores, and a backup with nothing usable is refused with nothing changed.
+2. **DATA:** photos of log entries (`row:iso-…`) were left out of the backup. They're included now.
+3. **DATA:** the restore size limit was 50 MB, smaller than a photo-heavy backup. Raised to 400 MB.
+4. **DATA (minor):** a photo read failure during backup was silent. It now says so before sharing.
+5. **BROKEN:** two Add Supply buttons once a supply existed, and the big one did nothing. Now there's one.
+6. **BROKEN (Pro gate):** Undo on "Archived …" could bring a 4th active colony into the free version. Now it's gated.
+7. **BROKEN:** a colony overdue after the reminder time got no reminder until its next due day. Overdue care now carries to the following days.
+8. **BROKEN:** the widget only knew "today" from when the app last ran. The app now sends 7 days, and the widget (Android and iPhone) picks today's by its own clock.
+9. **CONF:** Undo Restore was only in a 12-second toast. It now stays in More as Undo Last Restore.
+10. **CONF:** Back or a tab change silently dropped an entry being edited. Back now closes the edit and says "Discarded Changes".
+11. **CONF:** a double tap on Try Sample Colonies warned "already a bin". Samples are now added once.
+12. **COSM:** the backup file name used the UTC date. It now uses the phone's date.
+
+Also: on the colony page, the Misted + Fed button lit up as done while its row said overdue. It now follows the misting schedule, like the tiles. This is in the card, so the dashboard gets the same fix.
 
 ## Decisions for Stephen
 
@@ -113,7 +131,8 @@ ready for iPhone, with a phone layout like Siphon's. Working name **Isopod Grove
 
 - **Billing:** Stephen creates the Play products (and App Store ones for iPhone) and sets `proOnSale: true`. Then a real purchase test in the closed test.
 - **iPhone:**
-  - Signing, App Group and TestFlight (Codemagic or a Mac with the Apple account). Only the simulator compile check runs today.
+  - **Not compiled yet:** GitHub's Macs assigned no machine today. Siphon's own iOS runs were all cancelled with no runner too, probably the month's macOS minutes. `isopod-ios.yml` is ready (dispatch it with a runner choice). The Xcode project step (`add-widget.rb`) was run locally and adds and embeds the widget target; the Swift itself is unverified.
+  - Signing, App Group and TestFlight (Codemagic or a Mac with the Apple account).
   - Siphon's extra iPhone polish (`ios.js`: text size, status bar) wasn't copied; safe areas come from CSS `env()`.
 - **Owner Home Assistant sync:** port `sync.js` and `haauth.js` with the isopod lists (7 taps plus a password, off in store builds).
 - **Store pack:** Play Console app, upload key (`scripts/make-upload-key.sh` on the HA box), data-safety form, the closed test with 12 testers. The images need making again after a rename (`make-store.js`).

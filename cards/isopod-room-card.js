@@ -1426,7 +1426,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (this._items(I_BINS).some((b) => String(b.summary || "").toLowerCase() === species.toLowerCase())) { this._toast(`⚠️ ${species} Is Already A Bin`); return; }
     const sz = readNum(sizeRaw, "count", "Starter Size"); if (sz.err) { this._toast(sz.err); return; }
     const pr = readNum(priceRaw, "money", "Starter Price"); if (pr.err) { this._toast(pr.err); return; }
-    if (countParse(count).n > 100000) { this._refuse("Rough Count Must Be 0 To 100,000"); return; }
+    if (countParse(count).n > 100000 || /^(~|≈|about\s*|approx\.?\s*)?\s*-\s*\d/i.test(count)) { this._refuse("Rough Count Must Be 0 To 100,000"); return; }
     const data = { species, count: count || (sz.v ? String(sz.v) : "") };
     if ((r.getElementById("newkind") || {}).value === "springtail") return this._addCulture(species, data, pr.v, sz.v);
     if (sz.v != null) data.starterSize = sz.v;
@@ -1563,7 +1563,7 @@ class IsopodRoomCard extends RoomCardBase {
     const sched = this._dueNow(live), probs = live.filter((b) => String(b._d.problem || "").trim()).length;
     const nOrd = this._openOrders().length, sup = this._supplyState();
     const extra = [nOrd ? `📦 ${nOrd} On Order` : "", sup.low ? `${sup.low} Suppl${sup.low === 1 ? "y" : "ies"} Low` : "", sup.exp ? `${sup.exp} Suppl${sup.exp === 1 ? "y" : "ies"} Expiring` : "", ...["protein", "calcium", "topup"].map((k) => (sched[k].length ? `${sched[k].length} ${SCHED.find((x) => x[0] === k)[2]} Due` : "")), probs ? `⚠️ ${probs} Problem${probs === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ");
-    const summary = (live.length === 0 ? "The Grove Is Empty For Now" : left === 0 ? `All ${live.length} Colonies Tended 🌿` : `${left} Of ${live.length} Colonies Need Tending`) + (extra ? ` · ${extra}` : "");
+    const summary = (live.length === 0 ? "The Grove Is Empty For Now" : left === 0 ? (live.length === 1 ? "Your Colony Is Tended 🌿" : `All ${live.length} Colonies Tended 🌿`) : `${left} Of ${live.length} Colonies Need Tending`) + (extra ? ` · ${extra}` : "");
 
     const mPref = this._moneyPref(), yr0 = todayStr().slice(0, 4), soldIn = (y) => money.sales.some((e) => String(e.date).startsWith(y));
     const bigMoney = mPref === "show" || (mPref === "auto" && (soldIn(yr0) || (todayStr().slice(5, 7) === "01" && soldIn(String(+yr0 - 1)))));

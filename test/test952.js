@@ -39,7 +39,7 @@ const { boot, check, done, tick } = require("./iso-boot.js");
   // Today: a misting that's due, with Done
   a.w.IsoApp.store.lists; // (backdate the misting so it's due)
   await a.w.IsoApp.local.hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "isopod_log", service_data: { species: "Rubber Ducky", event: "Misted & Fed", date: "2026-12-10" } });
-  await a.card._fixBin && a.card._fixBin("Rubber Ducky"); await tick(150);
+  await a.card._fixBin && a.card._fixBin("Rubber Ducky", {}); await tick(150);
   await a.tab("today");
   const tendBtn = a.$('[data-tend="Rubber Ducky"]');
   if (tendBtn) {

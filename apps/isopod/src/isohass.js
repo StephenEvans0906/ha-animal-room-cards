@@ -62,6 +62,16 @@
             return { context: { id: "local" }, response };
           });
         }
+        // todo.get_items: a fresh read of a list (the isopod card reads the bin and its log this way before putting a bin
+        // back after an Undo, delete or edit). Waits for writes in line, so it sees every change made before it.
+        if (msg && msg.type === "call_service" && msg.domain === "todo" && msg.service === "get_items") {
+          return serial(async () => {
+            const eid = msg.target && msg.target.entity_id;
+            const n = ENTITY[eid];
+            const items = n ? store.lists[n].map((x) => ({ ...x })) : [];
+            return { context: { id: "local" }, response: { [eid]: { items } } };
+          });
+        }
         return Promise.reject(new Error(`The app doesn't support ${msg && msg.type}`));
       },
     };
