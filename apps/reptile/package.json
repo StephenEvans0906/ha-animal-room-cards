@@ -1,0 +1,20 @@
+{
+  "name": "reptile-room-app",
+  "private": true,
+  "description": "Reptile Room phone app (Capacitor shell). Identity (app ID, names, colors) lives in app.config.json only.",
+  "scripts": {
+    "configure": "node scripts/configure.js",
+    "sync": "node scripts/configure.js && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "9.2.0",
+    "@capacitor/share": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}

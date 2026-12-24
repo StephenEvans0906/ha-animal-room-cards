@@ -1,0 +1,13 @@
+{
+  "appId": "app.onemoretank.reptiles",
+  "appName": "Reptile Room",
+  "webDir": "www",
+  "backgroundColor": "#161310",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#161310"
+  },
+  "ios": {
+    "backgroundColor": "#161310"
+  }
+}

@@ -1,0 +1,3 @@
+node_modules/
+# copied from ../../app/www/reptilelogic.js by scripts/configure.js
+www/reptilelogic.js
