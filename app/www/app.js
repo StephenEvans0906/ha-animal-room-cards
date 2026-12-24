@@ -756,8 +756,16 @@
       copied = true; saved = same || !store.isEmpty();
     }
     let counts;
+    const pre = listsPrint(store.lists);
     try { counts = await store.importBackup(parsed); }
-    catch (e) { if (copied) await store.backend.write(FishSync.IMPORT_FILE, oldCopy || "").catch(() => {}); throw e; }
+    catch (e) {
+      // the import's lists may already be saved (only reading them back failed): then the copy just made is the only copy of
+      // what the phone held, so it stays for Undo Last Import. Only an import that changed nothing puts the old copy back.
+      // (Putting it back after a saved import lost the phone's earlier data for good: data safety test782.)
+      if (listsPrint(store.lists) !== pre) { if (copied && saved && e instanceof Error) e.message = `${e.message}. What was on the phone before is kept: Undo Last Import puts it back`; throw e; }
+      if (copied) await store.backend.write(FishSync.IMPORT_FILE, oldCopy || "").catch(() => {});
+      throw e;
+    }
     // the phone is what's right now: the next sync (which asks first) makes Home Assistant match it
     if (window.FishSync) await store.backend.write(FishSync.STATE_FILE, JSON.stringify({ phoneWins: true, at: Date.now() })).catch(() => store.backend.write(FishSync.STATE_FILE, "").catch(() => {}));
     await store.backend.write("recount-owed.json", "").catch(() => {}); // a recount owed for the old data means nothing for the new
@@ -773,8 +781,21 @@
     if (!window.FishSync) return;
     try {
       const t = await store.backend.read(FishSync.IMPORT_FILE); const d = t ? JSON.parse(t) : null;
-      if (d && d.phone) await store.backend.write(FishSync.IMPORT_FILE, JSON.stringify({ ...d, result: listsPrint(store.lists) }));
+      if (d && d.phone) { const { undoOf, ...keep } = d; await store.backend.write(FishSync.IMPORT_FILE, JSON.stringify({ ...keep, result: listsPrint(store.lists) })); }
     } catch (e) { /* without it the next import saves a fresh copy, as before */ }
+  }
+  // Undo Last Import writes its safety copy over Undo Last Import's own file before the restore is saved, so it carries the
+  // copy being undone to (`undoOf`) until then: an app stopped part-way would otherwise have lost it for good (test782).
+  // At start-up: an Undo Last Import that was stopped part-way (its safety copy written, the restore not saved, so the phone is
+  // still what the safety copy holds) gets its copy back, so Undo Last Import can still put the older data back. An undo that
+  // was saved but not tidied up drops the extra copy. A phone that matches neither is left alone (both copies stay).
+  async function fixUndoCopy() {
+    if (!window.FishSync) return;
+    let d = null; try { const t = await store.backend.read(FishSync.IMPORT_FILE); d = t ? JSON.parse(t) : null; } catch (e) { return; }
+    if (!(d && d.why === "undo" && d.undoOf && d.undoOf.phone && d.phone)) return;
+    const now = listsPrint(store.lists);
+    if (now === listsPrint(d.phone)) await store.backend.write(FishSync.IMPORT_FILE, JSON.stringify(d.undoOf));
+    else if (now === listsPrint(d.undoOf.phone)) { const { undoOf, ...keep } = d; await store.backend.write(FishSync.IMPORT_FILE, JSON.stringify({ ...keep, result: now })); }
   }
   $("pcancel").addEventListener("click", () => { pending = null; $("preview").classList.add("hidden"); say("Import cancelled. Nothing changed.", "ok"); });
   $("pgo").addEventListener("click", async () => {
@@ -808,6 +829,7 @@
       // part of it may have been written: read back what's really saved, so the card and the phone agree
       let reread = true;
       try { await lockRun(() => store.load()); if (local) local.notify(); render(); } catch (e2) { reread = false; }
+      if (window.FishSync) showRestore().catch(() => {}); // (the copy for Undo Last Import may be there now)
       say(`⚠️ Import didn't finish: ${e.message || e}. ${reread ? "Check the numbers above, then try again." : "Close the app, open it again, then try again."}`, "bad");
     }
     $("pgo").disabled = false;
@@ -1851,7 +1873,8 @@
       const why = restoreWhy;
       const c = await lockRun(async () => {
         // a safety copy of the phone first (anything logged since the copy would otherwise be gone): ↩️ Put Back Before Undo
-        const safety = store.isEmpty() ? null : JSON.stringify({ at: Date.now(), phone: store.lists, why: "undo" });
+        // (with the copy being undone to as `undoOf` until the restore is saved: see fixUndoCopy)
+        const safety = store.isEmpty() ? null : JSON.stringify({ at: Date.now(), phone: store.lists, why: "undo", ...(restoreFile === FishSync.IMPORT_FILE ? { undoOf: snap } : {}) });
         if (safety) await store.backend.write(FishSync.IMPORT_FILE, safety);
         let n;
         try { n = await store.restoreLists(snap.phone); }
@@ -1889,7 +1912,7 @@
     if (!auth) auth = saved;
     const pend = await readJson(HAAuth.PENDING_FILE);
     $("ha_url").value = (auth && auth.base) || (pend && pend.base) || "";
-    if (window.FishSync) showRestore();
+    if (window.FishSync) { await lockRun(fixUndoCopy).catch(() => {}); showRestore(); }
     if (auth && !owner) await setOwner(true); // signed in before the link was hidden: it stays
     if (auth) { haView("in"); haSync(); } else { haView(pend && canSignIn && Date.now() - pend.at < 15 * 60000 ? "wait" : "out"); owedRecount().catch(() => {}); }
     // the app may have been closed while the browser was open: pick up the link it was opened with
