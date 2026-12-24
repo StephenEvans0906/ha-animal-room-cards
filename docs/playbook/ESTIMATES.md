@@ -21,6 +21,7 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-23 | Full audit, 6 parallel auditors (quoted 6:20-6:40 PM AZ) | 00:47 | 30-40m | 40m (6:27 PM AZ report) | 1.0 | on time |
 | 2026-12-23 | Audit hotfix: Log sheet first tap (quoted 7:00-7:15 PM AZ) | 01:28 | 20-35m | 23m (6:51 PM AZ, build 176) | 0.8 | |
 | 2026-12-23 | Audit fixes + metric + Log For Several Tanks (quoted 9:45-10:30 PM AZ) | 01:55 | 1h50m-2h35m | 2h03m (8:58 PM AZ, build 178) | 0.85 | one emulator re-run; new apk.yml test gate worked |
+| 2026-12-23 | Store + website refresh for build 178 (quoted 9:45-10:15 PM AZ) | 03:58 | 45m-1h15m | 25m (9:23 PM AZ) | 0.5 | docs/site only; overestimated |
 
 ## Calibration so far
 - Docs-only or mockup jobs: ~15 minutes. Don't quote human time.
