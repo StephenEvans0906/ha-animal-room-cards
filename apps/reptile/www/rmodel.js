@@ -43,7 +43,9 @@
   const g2oz = (g) => (+g / 28.3495).toFixed(+g >= 283 ? 1 : 2).replace(/\.?0+$/, "");
   const fmtWeight = (g) => (g == null || g === "" ? "" : `${fmtG(g)} g (${g2oz(g)} oz)`);
   const money = (n) => { const v = Math.abs(+n || 0); const s = v.toLocaleString("en-US", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); return `${+n < 0 ? "−" : ""}$${s}`; };
-  const titleCase = (s) => String(s || "").replace(/(^|[\s(/-])([a-z])/g, (m, a, c) => a + c.toUpperCase());
+  // Title Case for names; keeper acronyms stay capitals (UVB Bulb, LED, CHE, Calcium With D3)
+  const ACRO = { uvb: "UVB", uva: "UVA", uv: "UV", led: "LED", che: "CHE", dhp: "DHP", d3: "D3", diy: "DIY", rh: "RH" };
+  const titleCase = (s) => String(s || "").replace(/(^|[\s(/-])([a-z])/g, (m, a, c) => a + c.toUpperCase()).replace(/\b[A-Za-z]+\d?\b/g, (w) => ACRO[w.toLowerCase()] || w);
 
   const CARE = [["mist", "Misting", "Misted"], ["water", "Fresh Water", "Water Changed"], ["spot", "Spot Clean", "Spot Cleaned"], ["substrate", "Substrate Change", "Substrate Changed"], ["dust", "Calcium / Vitamins", "Dusted"], ["soak", "Soak", "Soaked"]];
   const GEAR_MAX = 3;

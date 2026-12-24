@@ -74,4 +74,5 @@ const T = "2026-12-24"; // a Thursday
 // 5. units: grams with ounces; money
 assert.strictEqual(M.fmtWeight(412), "412 g (14.5 oz)"); assert.strictEqual(M.fmtWeight(35.25), "35.3 g (1.24 oz)");
 assert.strictEqual(M.money(1250.5), "$1,250.50"); assert.strictEqual(M.money(-3), "−$3");
+assert.strictEqual(M.titleCase("uvb bulb"), "UVB Bulb"); assert.strictEqual(M.titleCase("calcium with d3"), "Calcium With D3"); assert.strictEqual(M.titleCase("small rats"), "Small Rats");
 console.log("test900 ok");

@@ -9,7 +9,7 @@ const DAY = 86400000, T0 = new Date(2026, 11, 24, 10, 0).getTime();
   const t = await boot({}, T0);
   await t.addAnimal("Noodle", { a_gear0: "uvb bulb", a_gevery0: "2", a_qsince: "2026-12-20", a_qdays: "5" });
   let a = t.R.model.animals[0];
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(a.gear)), [{ name: "Uvb Bulb", every: 2, last: "2026-12-24" }]);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(a.gear)), [{ name: "UVB Bulb", every: 2, last: "2026-12-24" }]);
   assert.strictEqual(a.quarantine.day, 5); assert.strictEqual(a.quarantine.done, false);
   assert.ok(/Quarantine Day 5 Of 5/.test(t.$(".acard").textContent));
   // a 3-day course of Baytril: the Medication entry is the first dose
@@ -23,7 +23,7 @@ const DAY = 86400000, T0 = new Date(2026, 11, 24, 10, 0).getTime();
   // next day: dose due on Today, gear due (every 2 days from the 24th → the 26th, not yet), quarantine done
   t.setNow(T0 + DAY); t.R.refresh(); await t.click('[data-act="back"]'); await t.click('[data-act="tab"][data-t="today"]');
   let main = t.$("main").textContent;
-  assert.ok(/Baytril: Day 2 Of 3, Dose Due/.test(main), main); assert.ok(/Quarantine Done/.test(main)); assert.ok(!/Uvb Bulb: Replace/.test(main));
+  assert.ok(/Baytril: Day 2 Of 3, Dose Due/.test(main), main); assert.ok(/Quarantine Done/.test(main)); assert.ok(!/UVB Bulb: Replace/.test(main));
   await t.click('[data-act="dosegiven"]'); assert.strictEqual(t.toast(), "✅ Logged: Noodle Baytril Dose (Day 2 Of 3)");
   assert.ok(!/Dose Due/.test(t.$("main").textContent));
   const dose = t.R.model.logs.find((l) => l.d.type === "dose"); assert.strictEqual(dose.d.what, "Baytril"); assert.strictEqual(dose.d.doseMl, 0.2);
@@ -32,8 +32,8 @@ const DAY = 86400000, T0 = new Date(2026, 11, 24, 10, 0).getTime();
   t.setNow(T0 + 3 * DAY); t.R.refresh(); t.R.render();
   main = t.$("main").textContent;
   assert.ok(!/Baytril/.test(main), "course ended"); assert.strictEqual(t.R.model.animals[0].course, null);
-  assert.ok(/Uvb Bulb: Replace \(1 Day Late\)/.test(main), main);
-  await t.click('[data-act="gearrep"]'); assert.strictEqual(t.toast(), "✅ Logged: Noodle Uvb Bulb Replaced");
+  assert.ok(/UVB Bulb: Replace \(1 Day Late\)/.test(main), main);
+  await t.click('[data-act="gearrep"]'); assert.strictEqual(t.toast(), "✅ Logged: Noodle UVB Bulb Replaced");
   assert.strictEqual(t.R.model.animals[0].gearList[0].due, "2026-12-29");
   // supplies
   await t.click('[data-act="tab"][data-t="more"]'); await t.click('[data-act="more:supplies"]'); assert.ok(/No Supplies Yet/.test(t.$("main").textContent));
