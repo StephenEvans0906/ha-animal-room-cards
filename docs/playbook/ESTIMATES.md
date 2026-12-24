@@ -29,6 +29,7 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-24 | Edit Tank rows + equipment names + Find Species (quoted 12:00-12:30 AM AZ) | 06:25 | 30-60m | 1h09m (12:34 AM AZ, build 182) | 1.2 | |
 | 2026-12-24 | Tank page Overview spacing (quoted 1:00-1:15 AM AZ) | 07:35 | 25-40m | 34m (1:09 AM AZ, build 183) | 1.0 | |
 | 2026-12-24 | Subscriptions + paused tanks (quoted 3:00-4:15 AM AZ) | 08:09 | 2h50m-4h05m | 1h18m (2:27 AM AZ, build 184) | 0.4 | overestimated; one harness-only emulator rerun |
+| 2026-12-24 | iPhone first compile to TestFlight on Codemagic (quoted 7:30-8:45 AM, revised 8:30-9:30 AM AZ) | 13:30 | 1-2h | 2h17m (8:47 AM AZ, build 5008; 6 check rounds + 1 key fix) | 1.4 | first quote low; GitHub Macs unavailable all night before this |
 
 ## Calibration so far
 - Docs-only or mockup jobs: ~15 minutes. Don't quote human time.
