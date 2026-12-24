@@ -176,8 +176,9 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .overlay.apptab .modal { padding-bottom: 104px !important; } /* (the last row scrolls clear of + Add) */
 /* Money's rows of tabs never cut a word: at large text they scroll sideways (audit: "Categ…") */
 .msubtabs { overflow-x: auto; scrollbar-width: none; }
-.msubtabs.mseg { flex-wrap: nowrap !important; overflow-x: auto !important; }
-.msubtabs.mseg > .mchip { flex: 1 0 auto !important; min-width: max-content; overflow: visible !important; text-overflow: clip !important; padding: 0 14px !important; min-height: 48px; font-size: var(--fs-l); border-bottom: 0 !important; }
+/* Group By (Category / Tank / Item / Who / Platform): separate chips that wrap onto a second row, never one cut at the edge */
+.msubtabs.mseg { flex-wrap: wrap !important; overflow: visible !important; gap: 8px !important; border: 0 !important; border-radius: 0 !important; }
+.msubtabs.mseg > .mchip { flex: 0 0 auto !important; min-width: max-content; overflow: visible !important; text-overflow: clip !important; white-space: nowrap; padding: 0 14px !important; min-height: 48px; font-size: var(--fs-l); border: 1px solid rgba(163,187,193,.4) !important; border-radius: 12px !important; }
 /* top app bar */
 .appbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: var(--it) calc(4px + var(--ir)) 0 calc(var(--sp4) + var(--il)); background: var(--a-bg); }
 .appbar h1 { flex: 1; margin: 0; font-size: var(--fs-t); font-weight: 600; min-width: 0; overflow-wrap: break-word; }
@@ -231,8 +232,26 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 /* every tap target 48px (the audit's list; the app only: the dashboard keeps its sizes) */
 .del, .rx, .lbtns .del, .mstep, .mperbtn, .mchip.segb, .shchips .segb, .shtheme, .shlayouts .segb, button.small, .qb.small, .spchip, .link.small, .days .day, .seg .segb { min-height: 48px; }
 .del, .rx, .lbtns .del, .mstep { min-width: 48px; }
-.days { gap: 6px; } .days .day { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; }
-.seg .segb + .segb { margin-left: 6px; }
+/* chips size to their text, with a real gap, and a row that can't fit wraps (Android's big text: test523 chip audit).
+   No equal-width split: a longer word ("Medium") gets the room it needs. */
+.seg:not(.shlayouts), .shchips, .msubtabs, .mviews, .days { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg:not(.shlayouts) > .segb, .shchips > .segb, .msubtabs:not(.mseg) > .mchip, .mviews > .mchip, .days > .day { flex: 1 0 auto; min-width: 48px; white-space: nowrap; padding-left: 14px; padding-right: 14px; margin: 0 !important; box-sizing: border-box; }
+.days .day { display: inline-flex; align-items: center; justify-content: center; }
+#wcq { margin-bottom: var(--sp3); } #wcq .quick { gap: 8px; } /* (Add A Tank's two reminder choices: room under them when big text wraps them) */
+/* Calculators' five tabs: each as wide as its name, onto a second row when they don't fit (never "Volu…") */
+.calc .cxtabs { display: flex !important; flex-wrap: wrap; gap: 6px; } .calc .cxtabs .segb { flex: 1 0 auto; min-width: 56px; padding: 6px 8px; }
+.calc .cxtn { overflow: visible; text-overflow: clip; }
+/* popup headers stay on one line with big text: the title takes what's left (and wraps inside its own box), ✕ and Save keep their place */
+.modal > .mhead { flex-wrap: nowrap !important; }
+.modal > .mhead > .mtitle { flex: 1 1 0 !important; min-width: 0; overflow-wrap: break-word; }
+.modal > .mhead > .edtop { order: 3 !important; margin-left: auto !important; flex: none; }
+/* a livestock row stacked for big text (name, then count under it): the shared header row can't sit over the count,
+   so each row labels its own count */
+@container (max-width: 26ch) {
+  .erow.rhead[data-row="ls"] > span:nth-child(2) { display: none; }
+  .erow[data-row="ls"]:not(.rhead)::before { content: "Count"; grid-column: 1; grid-row: 2; font-size: var(--fs-c); color: var(--a-mu); }
+  .erow[data-row="ls"]:not(.rhead) > .r-count { grid-row: 3; }
+}
 .tpage:has(.phhero .phfg) .addphoto { display: none; } /* (Add Photo on Overview only while the tank has none; ⋮ adds more) */
 /* Share Tank's layout cards wrap onto more rows when the words don't fit (big text) */
 .seg.shlayouts { display: flex; flex-wrap: wrap; gap: 6px; } .seg.shlayouts .segb { flex: 1 1 7.5em; margin-left: 0 !important; overflow-wrap: normal; word-break: normal; hyphens: manual; }
@@ -351,12 +370,12 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tph h1 { color: var(--a-tx); margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -.3px; line-height: 1.2; overflow-wrap: break-word; }
 .tph .m { color: var(--a-mu); font-size: var(--fs-l); margin-top: 4px; }
 .tph .msub { margin-top: 2px; font-size: var(--fs-l); }
-.ttabs { position: sticky; top: calc(64px + var(--it)); z-index: 5; background: var(--a-bg); display: flex; padding: 0 8px; border-bottom: 1px solid var(--a-line); margin-top: var(--sp3); overflow-x: auto; scrollbar-width: none; }
-.ttab { flex: 1 0 auto; min-height: 48px; padding: 0 14px; background: none; border: 0; color: var(--a-mu); font: inherit; font-size: var(--fs-l); font-weight: 500; position: relative; cursor: pointer; white-space: nowrap; }
+.ttabs { position: sticky; top: calc(64px + var(--it)); z-index: 5; background: var(--a-bg); display: flex; padding: 0 8px; border-bottom: 1px solid var(--a-line); margin-top: var(--sp3); flex-wrap: wrap; } /* (big text: a second row of tabs, never one cut at the edge) */
+.ttab { flex: 1 0 auto; min-height: 48px; padding: 0 10px; background: none; border: 0; color: var(--a-mu); font: inherit; font-size: var(--fs-l); font-weight: 500; position: relative; cursor: pointer; white-space: nowrap; }
 .ttab[aria-selected=true] { color: var(--a-ac); }
 .ttab[aria-selected=true]::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--a-ac); }
 .tpanel { padding: var(--sp3) var(--sp4) 0; }
-.tpanel * { scroll-margin-top: calc(124px + var(--it)); } /* (scrolled to, a button stays clear of the sticky bar and tabs: the tour's ring) */
+.tpanel * { scroll-margin-top: calc(64px + var(--tth, 52px) + 8px + var(--it)); } /* (scrolled to, a button stays clear of the sticky bar and tabs: the tour's ring) */
 .tpanel > .banner { margin-bottom: 8px; }
 .nexts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 4px; }
 .nc { border-radius: var(--r2); background: var(--a-s1); padding: 12px 14px; min-width: 0; }
@@ -386,7 +405,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .bsheet .mhead > .x { order: 2 !important; }
 .bsheet .bsm { margin: 0 var(--sp5); color: var(--a-mu); font-size: var(--fs-l); }
 .bsheet .tanks { display: flex; gap: 8px; overflow-x: auto; padding: var(--sp3) var(--sp5) var(--sp2); scrollbar-width: none; }
-.kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(76px, 6.2em), 1fr)); gap: 4px; padding: 4px 12px 8px; } /* (columns by text size: big text gets fewer, wider ones) */
+.kgrid { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 12px 8px; } .kgrid > button { flex: 1 0 max(76px, 6.2em); min-width: min-content !important; } /* (as many to a row as fit; a kind never narrower than its own name: big text gets fewer, wider ones) */
 .kgrid button { overflow-wrap: normal; hyphens: manual; word-break: normal; min-width: 0; }
 .kgrid button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 2px; background: none; border: 0; color: var(--a-tx); font: inherit; font-size: var(--fs-c); font-weight: 500; text-align: center; cursor: pointer; border-radius: var(--r2); min-width: 0; overflow-wrap: break-word; }
 .kgrid button .c { width: 56px; height: 56px; border-radius: 18px; background: var(--a-s2); display: grid; place-items: center; color: var(--a-ac); }
@@ -416,6 +435,8 @@ details.esect[open] > summary::after { transform: rotate(-135deg); }
 details.morenotes { background: var(--a-s1); border-radius: var(--r2); margin-top: var(--sp3); padding: 0 var(--sp3); }
 details.morenotes > summary { min-height: 56px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: var(--fs-b); list-style: none; cursor: pointer; }
 details.morenotes > summary::-webkit-details-marker { display: none; }
+details.morenotes .mnt { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; padding: 8px 0; }
+details.morenotes .mnh { color: var(--a-mu); font-size: var(--fs-c); font-weight: 400; }
 details.morenotes > summary::after { content: ""; width: 9px; height: 9px; margin: 0 8px 0 auto; border-right: 2px solid var(--a-mu); border-bottom: 2px solid var(--a-mu); transform: rotate(45deg); transition: transform .15s; }
 details.morenotes[open] > summary::after { transform: rotate(-135deg); }
 /* Money's breakdown rows: the app's chevron instead of a text triangle */

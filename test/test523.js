@@ -7,6 +7,7 @@
 // - The status line by urgency: overdue red, due today or tomorrow amber, anything else muted with a hollow dot; as
 //   needed (no schedule): "Last Water Change 5d Ago" or "No Water Changes Logged".
 // - Tanks' title: the Siphon mark (an image a screen reader skips) and wordmark, heard as "Siphon: Tanks".
+// - Chips at font scale 1.3 (test/chip-audit.js; 2.0 runs in test522): every chip group sized to its text, none overlapping, none cut.
 const assert = require("assert");
 let S, chromium;
 try { ({ chromium } = require("playwright")); S = require("../scripts/store-shots.js"); } catch (e) { console.log("test523 skipped: no Playwright"); process.exit(0); }
@@ -87,6 +88,9 @@ try { ({ chromium } = require("playwright")); S = require("../scripts/store-shot
     if (css.out.due) assert.strictEqual(css.out.due.color, rgb(css.warn), "due soon: amber");
     if (css.out.late) assert.strictEqual(css.out.late.color, rgb(css.late), "overdue: the late color");
     assert.ok(css.out.late && css.out.muted, "both an overdue and a quiet line on Tanks");
+    // chips at 360 wide with the phone's text 1.3× (test/chip-audit.js): each sized to its text, none overlapping or cut
+    const chips = await require("./chip-audit.js").audit(S, b, url, 1.3);
+    assert.deepStrictEqual(chips, [], "chips at font scale 1.3:\n" + chips.join("\n"));
     console.log("test523 ok");
   } finally { await b.close(); srv.close(); }
   process.exit(0);

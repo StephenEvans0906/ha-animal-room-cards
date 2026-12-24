@@ -3,6 +3,7 @@
 // no photos at all, only rows). Sort Tanks (⋮) offers Photos First (default), Name A–Z, Next Due First, Biggest First,
 // Newest First and Custom Order (Move Up / Move Down, kept on this phone), each with a toast, and every one keeps the
 // split. A row opens its tank; a row's Add Photo opens the photo picker for that tank, not the tank.
+// - Chips at font scale 2.0 (test/chip-audit.js; 1.3 runs in test523).
 const assert = require("assert");
 let S, chromium;
 try { ({ chromium } = require("playwright")); S = require("../scripts/store-shots.js"); } catch (e) { console.log("test522 skipped: no Playwright"); process.exit(0); }
@@ -91,6 +92,9 @@ const PHOTO_TANKS = ["Guppy Tank", "Cory Tank"];
     assert.strictEqual(r.label, `Add Photo For ${r.name}`);
     await R(`.tr[data-open="${r.uid}"]`).click(); await h.wait(500);
     assert.strictEqual(await p.evaluate(() => document.querySelector("fish-room-card")._state.open), r.uid, "a row opens its tank");
+    // chips at 360 wide with the phone's text 2× (test/chip-audit.js): each sized to its text, none overlapping or cut
+    const chips = await require("./chip-audit.js").audit(S, b, url, 2);
+    assert.deepStrictEqual(chips, [], "chips at font scale 2:\n" + chips.join("\n"));
     console.log("test522 ok");
   } finally { await b.close(); srv.close(); }
   process.exit(0);

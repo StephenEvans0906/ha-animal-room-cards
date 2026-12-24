@@ -8071,6 +8071,8 @@ class FishRoomCard extends RoomCardBase {
     });
     // tank page tabs (arrow keys move between them, as a tab list does)
     const tabs = [...r.querySelectorAll("[data-ttab]")];
+    const tbar = r.querySelector(".ttabs"); // (big text wraps the tabs onto two rows: what's scrolled to stays clear of all of them)
+    if (tbar && typeof ResizeObserver === "function") { const put = () => { const pg = tbar.closest(".tpage") || tbar.parentElement; if (pg) pg.style.setProperty("--tth", tbar.offsetHeight + "px"); }; put(); new ResizeObserver(put).observe(tbar); }
     tabs.forEach((el) => {
       el.addEventListener("click", () => { s.ttab = el.dataset.ttab; this._render(); this._appFocus = `#tt-${s.ttab}`; this._appDoFocus(); });
       el.addEventListener("keydown", (e) => {
@@ -9365,7 +9367,7 @@ class FishRoomCard extends RoomCardBase {
       ${sec("plants", "Plants", `
       ${this._plantsEdHtml(t, isNew)}
       `)}
-      <details class="morenotes" ${["stock", "equipment", "lights", "notes", ...(oldPl ? ["plants"] : [])].some((k) => String(t[k] || "").trim()) ? "open" : ""}><summary>More Notes (Stock, Equipment, Lights, Notes)</summary>
+      <details class="morenotes" ${["stock", "equipment", "lights", "notes", ...(oldPl ? ["plants"] : [])].some((k) => String(t[k] || "").trim()) ? "open" : ""}><summary><span class="mnt"><span>Other Notes</span><span class="mnh">Stock, equipment, lights or anything else</span></span></summary>
       ${ta("stock", "Stock Notes", 2)}${ta("equipment", "Equipment Notes", 2)}${ta("lights", "Lights", 2)}${ta("notes", "Notes", 4)}${oldPl ? ta("plants", "Old Plants Note", 3) + `<div class="muted small">From before the plant list. Change it or clear it; the plant list above is what the tank uses.</div>` : ""}</details>
       <div class="row2 savebar"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button></div>
     </div></div>`;
@@ -9390,7 +9392,7 @@ class FishRoomCard extends RoomCardBase {
       <div class="esec fastsec"><div class="elabel">Fasting Days</div><div class="days" id="ed_fast">${WDAYS.map((d) => `<label class="day"><input type="checkbox" value="${d}" ${(t.fastDays || []).includes(d) ? "checked" : ""}><span>${d}</span></label>`).join("")}</div></div>
       ${rowsBlock("dose", "Regular Doses", t.doses || [])}
       ${this._plantsEdHtml(t, isNew)}
-      <details class="morenotes" ${["stock", "equipment", "lights", "notes", ...(oldPl ? ["plants"] : [])].some((k) => String(t[k] || "").trim()) ? "open" : ""}><summary>More Notes (Stock, Equipment, Lights, Notes)</summary>
+      <details class="morenotes" ${["stock", "equipment", "lights", "notes", ...(oldPl ? ["plants"] : [])].some((k) => String(t[k] || "").trim()) ? "open" : ""}><summary><span class="mnt"><span>Other Notes</span><span class="mnh">Stock, equipment, lights or anything else</span></span></summary>
       ${ta("stock", "Stock Notes", 2)}${ta("equipment", "Equipment Notes", 2)}${ta("lights", "Lights", 2)}${ta("notes", "Notes", 4)}${oldPl ? ta("plants", "Old Plants Note", 3) + `<div class="muted small">From before the plant list. Change it or clear it; the plant list above is what the tank uses.</div>` : ""}</details>
       <div class="row2 savebar"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button></div>
     </div></div>`;
@@ -12332,6 +12334,7 @@ details.morenotes { margin: 12px 0 4px; }
 .plhh { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .trimwhat { display: block; }
 details.morenotes > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+details.morenotes .mnh { display: block; font-weight: 400; font-size: .85em; color: var(--t-soft); }
 .savebar { margin-top: 12px; }
 .erow .rpaid { grid-column: 1 / 3; }
 .modal:not(.newtank) .erow:not([data-orig=""]) .rpaid { display: none; }
@@ -13035,6 +13038,7 @@ Object.assign(FishRoomCard.prototype, {
     if (this._coachScrolled !== s.coach) {
       this._coachScrolled = s.coach;
       try {
+        const tb = r.querySelector("#ov .ttabs"); if (tb) (tb.closest(".tpage") || tb.parentElement).style.setProperty("--tth", tb.offsetHeight + "px"); // (the tabs' height now: big text wraps them)
         if (el && el.scrollIntoView) el.scrollIntoView({ block: tall ? "start" : "center" });
         const ovs = r.getElementById("ov"); if (tall && el && ovs) { const top = el.getBoundingClientRect().top; if (top < 20) ovs.scrollTop -= 20 - top; } // (room for the ring)
       } catch (e) { /* no layout */ }

@@ -20,6 +20,9 @@ What it proves, in order (each line in the log is "ok" or "FAIL"; any FAIL fails
   F. Navigation and Back (Redesign B): the bottom bar has Tanks / Today / Money / More and Siphon opens on Tanks; a tank
      opens as a full-screen page; Back walks back one step at a time (Water tab → Overview → the Tanks list), closes the
      Log sheet and a More screen first, Today and More go back to Tanks, and only Back on Tanks leaves Siphon.
+  G. Unfolding and H. System Bars: see fold() and system_bars().
+  I. Big Text: with Android's font scale at 1.3, Edit Tank → Plants shows Light For Plants with its Low / Medium / High
+     chips side by side or wrapped, never overlapping (bounds from the accessibility tree); the scale goes back to 1.0.
   Then: no crash, ANR or uncaught JavaScript error from Siphon in the Android log.
 
 The emulator's clock is set to Sun Dec 20 2026 09:58 (in its own time zone), the morning the made-up backup is dated for
@@ -884,6 +887,87 @@ def system_bars():
     return True
 
 
+# ---------- I. big text (Android's font scale 1.3): Edit Tank's chips size to their text ----------
+def big_text():
+    """Stephen's phone has large system text: the Light For Plants chips (Low / Medium / High) overlapped. At font scale
+    1.3 the three must sit side by side or wrap, never overlapping (their bounds in the accessibility tree)."""
+    step("I. Big Text")
+    sh("settings put system font_scale 1.3")
+    try:
+        sh(f"am force-stop {PKG}")
+        time.sleep(1)
+        launch()
+        time.sleep(4)
+        SCREEN_H[0] = 0
+        w, h = screen_wh()
+        if not expect(nav_tab("Tanks"), "Tanks opens with big text"):
+            return False
+        card = next((n for t, n in (screen() or []) if "," in t and " gal" in t and n.box()[3] > n.box()[1] and 0.12 * h < n.center()[1] < 0.86 * h), None)
+        if not expect(card is not None, "a tank card to open"):
+            return False
+        tap(card)
+        if not expect(wait_for("Overview", 20, exact=True) is not None, "the tank opens"):
+            return False
+        edit = None
+        for _ in range(16):  # Edit Tank is at the end of the page
+            edit = next((n for t, n in (screen() or []) if t == "Edit Tank" and n.box()[3] > n.box()[1] and n.center()[1] < 0.86 * h), None)
+            if edit is not None:
+                break
+            sh(f"input swipe {w // 2} {int(h * 0.7)} {w // 2} {int(h * 0.3)} 250")
+            time.sleep(0.8)
+        if not expect(edit is not None, "Edit Tank is on the tank page"):
+            return False
+        tap(edit)
+        if not expect(wait_any(["Basics", "Save"], 15)[0] is not None, "Edit Tank opens"):
+            return False
+        time.sleep(1)
+        # the Plants section (closed until tapped), then its Light For Plants row in the middle of the screen
+        label = None
+        for _ in range(16):
+            nodes = screen() or []
+            label = next((n for t, n in nodes if t == "Light For Plants" and n.box()[3] > n.box()[1]), None)
+            if label is not None and 0.2 * h < label.center()[1] < 0.7 * h:
+                break
+            if label is None:
+                sec = next((n for t, n in nodes if t == "Plants" and n.box()[3] > n.box()[1] and 0.12 * h < n.center()[1] < 0.86 * h), None)
+                if sec is not None:
+                    tap(sec)
+                    time.sleep(1.2)
+                    continue
+                sh(f"input swipe {w // 2} {int(h * 0.7)} {w // 2} {int(h * 0.35)} 300")
+            else:
+                dy = label.center()[1] - int(h * 0.4)
+                sh(f"input swipe {w // 2} {h // 2 + dy // 2} {w // 2} {h // 2 - dy // 2} 400")
+            time.sleep(0.9)
+        if not expect(label is not None, "Edit Tank → Plants shows Light For Plants"):
+            return False
+        nodes = screen() or []
+        ly = label.box()[3]
+        chips = {}
+        for name in ("Low", "Medium", "High"):
+            near = [n for t, n in nodes if t == name and n.box()[3] > n.box()[1] and ly - 10 < n.box()[1] < ly + 0.25 * h]
+            if near:
+                chips[name] = min(near, key=lambda n: n.box()[1])
+        shot("big-text-plants")
+        if not expect(len(chips) == 3, "the three Light For Plants chips are there", ", ".join(sorted(chips))):
+            return False
+        boxes = {k: n.box() for k, n in chips.items()}
+        over = [f"{a}/{b}" for i, a in enumerate(boxes) for b in list(boxes)[i + 1:]
+                if boxes[a][0] < boxes[b][2] - 2 and boxes[b][0] < boxes[a][2] - 2 and boxes[a][1] < boxes[b][3] - 2 and boxes[b][1] < boxes[a][3] - 2]
+        expect(not over, "at font scale 1.3 the Low / Medium / High chips don't overlap", " ".join(f"{k} {v}" for k, v in boxes.items()) + (f"; overlap {over}" if over else ""))
+        expect(all(b[2] <= w + 1 and b[0] >= 0 for b in boxes.values()), "and none runs off the screen", str(boxes))
+        back()
+        time.sleep(1)
+        back()
+        time.sleep(1)
+    finally:
+        sh("settings put system font_scale 1.0")
+        sh(f"am force-stop {PKG}")
+        time.sleep(1)
+        SCREEN_H[0] = 0
+    return True
+
+
 # ---------- D. the home screen widget ----------
 INFLATE = re.compile(r"(Error inflating RemoteViews|Failed to inflate|Can't load widget|Problem loading widget|RemoteViews\$ActionException|"
                      r"Couldn't add widget|AppWidgetHostView.*(Exception|Error)|Error in onUpdate|ActionException)", re.I)
@@ -1134,6 +1218,7 @@ def main():
                 navigation()
                 fold()
                 system_bars()
+                big_text()
     except SystemExit as e:
         results.append((step_name, False, f"stopped: {e}", ""))
     except Exception as e:  # a bug in this script is a failure too, with the screen kept
