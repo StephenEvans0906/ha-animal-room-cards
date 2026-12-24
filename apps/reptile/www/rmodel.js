@@ -39,7 +39,7 @@
   };
   // the first date on or after s that falls on weekday wd (0 = Sunday)
   const onOrAfterWeekday = (s, wd) => { const d = new Date(dnum(s)).getUTCDay(); return addDays(s, (wd - d + 7) % 7); };
-  const fmtG = (g) => { const n = +g; return n >= 100 ? String(Math.round(n)) : String(+n.toFixed(1)); };
+  const fmtG = (g) => String(+(+g).toFixed(1)); // as typed, to one decimal
   const g2oz = (g) => (+g / 28.3495).toFixed(+g >= 283 ? 1 : 2).replace(/\.?0+$/, "");
   const fmtWeight = (g) => (g == null || g === "" ? "" : `${fmtG(g)} g (${g2oz(g)} oz)`);
   const money = (n) => { const v = Math.abs(+n || 0); const s = v.toLocaleString("en-US", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); return `${+n < 0 ? "−" : ""}$${s}`; };

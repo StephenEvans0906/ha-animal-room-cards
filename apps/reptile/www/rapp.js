@@ -112,7 +112,7 @@
       if (l.d.date !== day) { if (day !== null) html += "</div>"; day = l.d.date; html += `<div class="lday">${esc(M.pretty(day, model.today) || "No Date")}</div><div class="list">`; }
       const amt = l.d.price != null && ["expense", "sale", "freezer"].includes(l.d.type) ? `<span class="amt ${l.d.type === "sale" ? "ok" : "warn"}">${l.d.type === "sale" ? "+" : "−"}${M.money(l.d.price)}</span>` : "";
       const armed = ui.open === "del:" + l.uid;
-      html += `<div class="lrow"><div class="lt"><span class="lk">${opts.noAnimal || !l.d.animalId ? "" : esc(nameOf(l.d.animalId)) + " · "}${esc(kindLabel(l))}</span>${entryText(l) ? ` <span class="ln">· ${esc(entryText(l))}</span>` : ""}${l.d.note ? `<div class="ln">📝 ${esc(l.d.note)}</div>` : ""}</div>${amt}<button type="button" class="qb ${armed ? "arm" : ""}" data-act="dellog" data-uid="${esc(l.uid)}" aria-label="${armed ? "Tap Again To Delete" : "Delete Entry"}">${armed ? "Tap Again" : "✕"}</button></div>`;
+      html += `<div class="lrow"><div class="lt"><span class="lk">${opts.noAnimal || !l.d.animalId ? "" : esc(nameOf(l.d.animalId)) + " · "}${esc(kindLabel(l))}</span>${entryText(l) ? ` <span class="ln">· ${esc(entryText(l))}</span>` : ""}${l.d.note ? `<div class="ln">📝 ${esc(l.d.note)}</div>` : ""}</div>${amt}<button type="button" class="qb" data-act="editlog" data-uid="${esc(l.uid)}" aria-label="Edit Entry">✏️</button><button type="button" class="qb ${armed ? "arm" : ""}" data-act="dellog" data-uid="${esc(l.uid)}" aria-label="${armed ? "Tap Again To Delete" : "Delete Entry"}">${armed ? "Tap Again" : "✕"}</button></div>`;
     });
     return html + "</div>";
   }
@@ -270,6 +270,21 @@
     if (s.kind === "pro") {
       return sh(CFG.proName) + `<p>Free keeps up to <b>${Gate.limit} active animals</b> with everything else included. ${esc(CFG.proName)} removes the limit.</p><p class="muted small">Prices and purchase come with the store release. Archived animals don't count toward the limit.</p>${Gate.isPro() ? `<p class="ok"><b>✅ Unlocked On This Phone</b></p>` : ""}<div class="acts"><button type="button" class="btn" data-act="close">Not Now</button>${build ? `<button type="button" class="btn acc" data-act="protest">${Gate.isPro() ? "Turn Off (Test Build)" : "Unlock (Test Build)"}</button>` : ""}</div>`;
     }
+    if (s.kind === "editlog") {
+      const it = db.lists.log.find((x) => x.uid === s.uid); if (!it) return sh("Edit Entry") + `<p class="muted">This entry is gone.</p>`;
+      const d = M.P(it.description), k = d.type, v = (x) => esc(x == null ? "" : x), an = model.byId[d.animalId];
+      let f = "";
+      if (k === "feed" || k === "refuse") f = `<label>Result</label><div class="pick" role="radiogroup">${[["feed", "Fed"], ["refuse", "Refused"]].map(([t, n]) => `<button type="button" role="radio" data-act="pickr" data-v="${t}" aria-pressed="${k === t}" aria-checked="${k === t}">${n}</button>`).join("")}</div><div class="row2"><label>Prey <span class="opt">(Optional)</span><input id="e_prey" value="${v(d.prey)}" autocomplete="off"></label><label>Prey Weight (g) <span class="opt">(Optional)</span><input id="e_preyg" inputmode="decimal" value="${v(d.preyG)}"></label></div>`;
+      if (k === "weight") f = `<label>Weight (g)<input id="e_g" inputmode="decimal" value="${v(d.grams)}"></label>`;
+      if (k === "shed") f = `<label>Shed</label><div class="pick" role="radiogroup">${Object.entries(M.QUALITY).map(([q, t]) => `<button type="button" role="radio" data-act="pickq" data-v="${q}" aria-pressed="${(d.quality || "clean") === q}" aria-checked="${(d.quality || "clean") === q}">${t}</button>`).join("")}</div>`;
+      if (["med", "pair", "expense", "sale"].includes(k)) f = `<label>${k === "med" ? "Medication" : k === "pair" ? "Paired With" : "What"}<input id="e_what" value="${v(d.what)}" autocomplete="off"></label>`;
+      if (k === "med") f += `<label>Dose (mL) <span class="opt">(Optional)</span><input id="e_dose" inputmode="decimal" value="${v(d.doseMl)}"></label>`;
+      if (k === "clutch") f = `<label>Eggs<input id="e_count" inputmode="numeric" value="${v(d.count)}"></label>`;
+      if (k === "expense" || k === "sale") f += `<div class="row2"><label>${k === "sale" ? "Price $" : "Cost $"}<input id="e_price" inputmode="decimal" value="${v(d.price)}"></label><label>How Many <span class="opt">(Optional)</span><input id="e_count" inputmode="numeric" value="${v(d.count)}"></label></div>${k === "sale" ? `<div class="row2"><label>Buyer <span class="opt">(Optional)</span><input id="e_buyer" value="${v(d.buyer)}" autocomplete="off"></label><label>Fees $ <span class="opt">(Optional)</span><input id="e_fee" inputmode="decimal" value="${v(d.fee)}"></label></div>` : ""}`;
+      if (k === "freezer") f = `<div class="row2"><label>How Many<input id="e_qty" inputmode="numeric" value="${v(d.qty)}"></label>${d.kind === "buy" ? `<label>Total Paid $ <span class="opt">(Optional)</span><input id="e_price" inputmode="decimal" value="${v(d.price)}"></label>` : "<div></div>"}</div>`;
+      const title = `Edit ${an ? an.name + " · " : ""}${k === "freezer" ? `Freezer · ${fzName(d.item)}` : M.LABEL[k] || "Entry"}`;
+      return sh(title) + f + `<div class="row2"><label>Date<input id="e_date" type="date" value="${v(d.date)}" max="${td}"></label><div></div></div><label>Note <span class="opt">(Optional)</span><textarea id="e_note" maxlength="500">${v(d.note)}</textarea></label>` + acts("Save Changes");
+    }
     if (s.kind === "restore") {
       return sh("Restore This Backup?") + `<p>${esc(s.info.counts.animals)} ${s.info.counts.animals === 1 ? "Animal" : "Animals"}, ${esc(s.info.counts.log)} Log Entries, ${esc(s.info.counts.freezer)} Feeder Sizes.</p><p class="warn">Everything on this phone now is replaced.</p>` + acts("Restore");
     }
@@ -389,7 +404,52 @@
         const r = logEntry(x); return r.ok ? { msg: s.kind === "fzbuy" ? `Bought ${q.v} ${f.name}` : `${f.name} Recounted: ${q.v}` } : { error: r.error };
       });
     }
+    if (s.kind === "editlog") return saveEditLog(s.uid);
     if (s.kind === "restore") return doRestore(s.info);
+  }
+
+  // Edit Entry: the changed fields are written into the same record (same id and time, so sync and Undo still match it),
+  // stamped updated / v; the line is made again by ReptileLogic. A feed's freezer pull moves with it to the new date.
+  function saveEditLog(uid) {
+    const it = db.lists.log.find((x) => x.uid === uid); if (!it) return closeSheet();
+    const d = M.P(it.description), k = d.type, dt = dateIn("e_date"); if (dt.err) return sheetErr(dt.err, "e_date");
+    const nd = { ...d, date: dt.v };
+    const setOpt = (key, v) => { if (v == null || v === "") delete nd[key]; else nd[key] = v; };
+    setOpt("note", val("e_note"));
+    if (k === "feed" || k === "refuse") { nd.type = pressed("pickr") || k; setOpt("prey", val("e_prey")); const pg = numIn("e_preyg", "Prey Weight", { min: 0.01, max: 100000 }); if (pg.err) return sheetErr(pg.err, "e_preyg"); setOpt("preyG", pg.v); }
+    if (k === "weight") { const w = numIn("e_g", "Weight", { min: 0.01, max: 100000, req: true }); if (w.err) return sheetErr(w.err, "e_g"); nd.grams = w.v; }
+    if (k === "shed") nd.quality = pressed("pickq") || "clean";
+    if (["med", "pair", "expense", "sale"].includes(k)) { const w = k === "expense" || k === "sale" ? M.titleCase(val("e_what")) : val("e_what"); if (!w) return sheetErr("Enter What It Was", "e_what"); nd.what = w; }
+    if (k === "med") { const ds = numIn("e_dose", "Dose", { min: 0.001, max: 1000 }); if (ds.err) return sheetErr(ds.err, "e_dose"); setOpt("doseMl", ds.v); }
+    if (k === "clutch") { const c = numIn("e_count", "Eggs", { min: 0, max: 500, int: true, req: true }); if (c.err) return sheetErr(c.err, "e_count"); nd.count = c.v; }
+    if (k === "expense" || k === "sale") {
+      const p = numIn("e_price", "Price", { min: 0, max: 1e7, req: true }); if (p.err) return sheetErr(p.err, "e_price"); nd.price = p.v;
+      const c = numIn("e_count", "How Many", { min: 1, max: 1e6, int: true }); if (c.err) return sheetErr(c.err, "e_count"); setOpt("count", c.v);
+      if (k === "sale") { setOpt("buyer", val("e_buyer")); const fe = numIn("e_fee", "Fees", { min: 0, max: 1e7 }); if (fe.err) return sheetErr(fe.err, "e_fee"); setOpt("fee", fe.v || null); }
+    }
+    if (k === "freezer") {
+      const q = numIn("e_qty", "How Many", { min: d.kind === "count" ? 0 : 1, max: 100000, int: true, req: true }); if (q.err) return sheetErr(q.err, "e_qty"); nd.qty = q.v;
+      if (d.kind === "buy") { const p = numIn("e_price", "Total Paid", { min: 0, max: 1e7 }); if (p.err) return sheetErr(p.err, "e_price"); setOpt("price", p.v); }
+    }
+    // the same time of day on the new date (ReptileLogic's sort key), the line made again from the new fields
+    const shift = dt.v !== d.date && M.realDate(d.date) ? M.dnum(dt.v) - M.dnum(d.date) : 0;
+    if (shift) nd.sortKey = (+d.sortKey || M.dnum(d.date)) + shift;
+    const an = model.byId[d.animalId];
+    const x = { type: nd.type, date: nd.date, note: nd.note, prey: nd.prey, quality: nd.quality, what: nd.what, buyer: nd.buyer, count: nd.count, price: nd.price, cat: nd.cat, item: nd.item, kind: nd.kind, qty: nd.qty, live: nd.live, from_shop: nd.fromShop, freezer_item: nd.freezerItem };
+    if (nd.type === "weight") x.grams = nd.grams; else if (nd.preyG != null) x.grams = nd.preyG;
+    if (an) x.animal = an.name;
+    const plan = L.log(db.forLogic(), x, +d.ts || now());
+    return run(() => {
+      if (!db.lists.log.includes(it)) return { error: "This Entry Was Deleted" };
+      nd.updated = now(); nd.v = (+d.v || 1) + 1;
+      it.description = JSON.stringify(nd);
+      if (plan.result.ok) it.summary = plan.result.summary;
+      if (shift && ["feed", "refuse"].includes(d.type) && d.freezerItem) {
+        const p = db.lists.log.find((y) => { const e = M.P(y.description); return e.type === "freezer" && e.kind === "pull" && e.item === d.freezerItem && e.animalId === d.animalId && e.date === d.date && Math.abs((e.ts || 0) - (d.ts || 0)) <= 5; });
+        if (p) { const e = M.P(p.description); e.date = dt.v; e.sortKey = (+e.sortKey || M.dnum(d.date)) + shift; e.updated = now(); e.v = (+e.v || 1) + 1; p.description = JSON.stringify(e); p.summary = p.summary.replace(d.date, dt.v); }
+      }
+      return { msg: `Saved: ${an ? an.name + " " : ""}${M.LABEL[nd.type] || "Entry"}` };
+    });
   }
 
   // ---------- actions ----------
@@ -536,6 +596,8 @@
       case "import": doImport(); break;
       case "protest": db.settings.pro = !Gate.isPro(); run(() => ({ msg: Gate.isPro() ? `${CFG.proName} Unlocked (Test Build)` : `${CFG.proName} Off (Test Build)` }), { noUndo: true }); break;
       case "buildline": if (++buildTaps >= 7) { buildTaps = 0; toast("Home Assistant Link Isn't In This Version Yet"); } break;
+      case "editlog": openSheet("editlog", { uid: el.dataset.uid }); break;
+      case "pickr": el.parentNode.querySelectorAll("button").forEach((b) => { const on = b === el; b.setAttribute("aria-pressed", on); b.setAttribute("aria-checked", on); }); break;
       case "close": closeSheet(); break;
       case "save": saveSheet(); break;
       case "pickk": openSheet("log", { id: val("f_animal"), type: el.dataset.v, date: val("f_date") }); break;
