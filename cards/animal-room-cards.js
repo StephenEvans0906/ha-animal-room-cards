@@ -2694,6 +2694,46 @@ class FishRoomCard extends RoomCardBase {
     this._toast(res.ok ? `✅ Restored ${txt(p.name)}` : `⚠️ Not Saved: ${res.error}`);
     this._render();
   }
+  // Test Timer (test852): on the Water Test form, 1 / 3 / 5 minute countdowns for a liquid test kit's wait. Kept in
+  // _state.testTimer {end, mins} (ms), so a redraw or the app coming back to the front shows the right time left; one
+  // ticker for the card; Time's Up toasts (and buzzes where the phone can) even if the form was closed.
+  _testTimerHtml() {
+    const tt = this._state.testTimer, left = tt ? Math.max(0, Math.ceil((tt.end - Date.now()) / 1000)) : 0;
+    if (tt && left > 0) return `<span class="ttleft" id="ttleft" role="timer" aria-live="off" style="font-weight:700;font-variant-numeric:tabular-nums;min-width:4.5em">⏱️ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}</span><button type="button" class="qb" id="ttstop">Stop Timer</button>`;
+    return `<span class="muted small">Test Timer</span>${[1, 3, 5].map((m) => `<button type="button" class="qb" data-ttmin="${m}">${m} Min</button>`).join("")}`;
+  }
+  _testTimer(mins) {
+    const s = this._state;
+    if (!mins) { if (s.testTimer) { s.testTimer = null; this._toast("Timer Stopped"); } }
+    else { s.testTimer = { end: Date.now() + mins * 60000, mins }; this._toast(`⏱️ Timer Started: ${mins} Min`); }
+    this._testTimerTick();
+  }
+  _testTimerTick() {
+    const box = () => this.shadowRoot && this.shadowRoot.getElementById("ttimer");
+    const draw = () => { const b = box(); if (b) b.innerHTML = this._testTimerHtml(); };
+    draw();
+    if (!this._state.testTimer) { if (this._ttIv) { clearInterval(this._ttIv); this._ttIv = null; } return; }
+    if (this._ttIv) return;
+    this._ttIv = setInterval(() => {
+      const tt = this._state.testTimer;
+      if (!tt || !this.isConnected) { clearInterval(this._ttIv); this._ttIv = null; return; }
+      if (Date.now() >= tt.end) {
+        this._state.testTimer = null; clearInterval(this._ttIv); this._ttIv = null; draw();
+        this._toast(`⏱️ Time's Up: Read Your Test (${tt.mins} Min)`);
+        try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) { /* no buzz */ }
+        return;
+      }
+      const l = this.shadowRoot && this.shadowRoot.getElementById("ttleft");
+      if (l) { const left = Math.max(0, Math.ceil((tt.end - Date.now()) / 1000)); l.textContent = `⏱️ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; } else draw();
+    }, 1000);
+  }
+  // Water Preset's "Same As Another Tank" group (test851): every other tank that tracks water values, so a custom value
+  // (Copper, Silicate…) or hand-typed targets go to a second tank without typing them again
+  _wpCopyOpts(t) {
+    const others = this._model().tanks.filter((x) => x.uid !== (t && t.uid) && Array.isArray(x.waterParams) && x.waterParams.length);
+    if (!others.length) return "";
+    return `<optgroup label="Same As Another Tank">${others.map((x) => `<option value="tank:${esc(x.uid)}">${esc(titleName(x.name))} (${x.waterParams.length} Value${x.waterParams.length === 1 ? "" : "s"})</option>`).join("")}</optgroup>`;
+  }
   _editTankHtml(t, isNew = false) {
     const v = (k) => esc(t[k] ?? "");
     const inp = (id, label, ph) => `<label>${label}<input id="ed_${id}" maxlength="200" value="${v(id)}" placeholder="${esc(ph || "")}"></label>`;
@@ -2730,7 +2770,7 @@ class FishRoomCard extends RoomCardBase {
       `)}
       ${sec("water", "Water Targets", `
       ${this._spEdHtml()}
-      <label>Water Preset<select id="ed_waterPreset"><option value="">None (No Targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+      <label>Water Preset<select id="ed_waterPreset"><option value="">None (No Targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}${this._wpCopyOpts(t)}</select></label>
       ${rowsBlock("wp", "Water Values To Track", Array.isArray(t.waterParams) ? t.waterParams : [])}
       `)}
       ${sec("doses", "Regular Doses", `
@@ -2758,7 +2798,7 @@ class FishRoomCard extends RoomCardBase {
       ${rowsBlock("ls", "Livestock", t.livestock)}
       ${rowsBlock("gear", "Equipment To Maintain", t.gear)}
       ${this._spEdHtml()}
-      <label>Water Preset<select id="ed_waterPreset"><option value="">None (No Targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+      <label>Water Preset<select id="ed_waterPreset"><option value="">None (No Targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}${this._wpCopyOpts(t)}</select></label>
       ${rowsBlock("wp", "Water Values To Track", Array.isArray(t.waterParams) ? t.waterParams : [])}
       <div class="row2"><label>Feed Every (Days)<input id="ed_feedDays" inputmode="numeric" placeholder="Off" value="${+t.feedDays > 0 ? esc(t.feedDays) : ""}"></label>${inp("food", "Usual Food", "e.g. pellets")}</div>
       <div class="esec fastsec"><div class="elabel">Fasting Days</div><div class="days" id="ed_fast">${WDAYS.map((d) => `<label class="day"><input type="checkbox" value="${d}" ${(t.fastDays || []).includes(d) ? "checked" : ""}><span>${d}</span></label>`).join("")}</div></div>
@@ -4493,7 +4533,7 @@ class FishRoomCard extends RoomCardBase {
         if (pr) { done.add(pr[1]); return `<div class="row2">${box(pr[0])}${box(pr[1])}</div>`; }
         return box(f);
       }).join("")
-        + (ev === "test" ? `<div class="inputs">${t.wp.map((p) => { const u = p.k === "temp" && p.unit == null ? `°${this._tempUnit()}` : wpUnit(p); return `<label class="tlab"><span class="tlname">${esc(wpName(p))}${u ? ` (${esc(u)})` : ""}</span><input id="f_p_${esc(p.k)}" inputmode="decimal" aria-label="${esc(wpName(p))}" placeholder="${esc(wpName(p))}${hasRange(p) ? ` (${esc(rangeTxt(p))})` : ""}"></label>`; }).join("")}</div>` : "")
+        + (ev === "test" ? `<div class="inputs">${t.wp.map((p) => { const u = p.k === "temp" && p.unit == null ? `°${this._tempUnit()}` : wpUnit(p); return `<label class="tlab"><span class="tlname">${esc(wpName(p))}${u ? ` (${esc(u)})` : ""}</span><input id="f_p_${esc(p.k)}" inputmode="decimal" aria-label="${esc(wpName(p))}" placeholder="${esc(wpName(p))}${hasRange(p) ? ` (${esc(rangeTxt(p))})` : ""}"></label>`; }).join("")}</div><div class="ttimer" id="ttimer" role="group" aria-label="Test Timer" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0">${this._testTimerHtml()}</div>` : "")
         + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : ev === "trim" ? actPl.map((p) => p.name) : ev === "dose" ? [...new Set(t.doses.map((d) => d.what).concat(FERTS))] : ev === "treat" ? [...new Set(t.logs.filter((l) => l._d.type === "treat" && l._d.what).map((l) => l._d.what))] : ev === "feed" ? [t.food].filter(Boolean) : lsNames).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
       const logFormHtml = `<select id="ev" aria-label="What To Log">${Object.keys(F_LABEL).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
         ${fieldHtml}${(ev === "added" || ev === "expense") && this._fitOn() ? `<div class="fitin" id="fitinline" role="status"></div>` : ""}${ev === "treat" ? `<label class="chk"><input type="checkbox" id="f_tdosed" ${s.tDosed === false ? "" : "checked"}> <span id="f_tdosedl">✅ Dosed Today</span></label>` : ""}<label class="lf">${ev === "note" ? "Note" : "Note (Optional)"}<input id="fnote"${ev === "trim" ? ' placeholder="e.g. 20 stems, 10 sold"' : ""}></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
@@ -4817,6 +4857,14 @@ class FishRoomCard extends RoomCardBase {
     // editor rows and presets: the same for a new tank (t is null) and an existing one
     r.getElementById("ed_waterPreset")?.addEventListener("change", (e) => {
       const box = r.getElementById("rows_wp"); if (!box) return;
+      const from = e.target.value.startsWith("tank:") ? this._model().tanks.find((x) => `tank:${x.uid}` === e.target.value) : null;
+      if (from) { // Same As Another Tank (test851): its values, targets and custom values; its preset when it has one
+        const list = Array.isArray(from.waterParams) ? from.waterParams : [];
+        box.innerHTML = list.map(ROWS.wp.html).join("");
+        e.target.value = WPRESETS.some((x) => x[0] === from.waterPreset) ? from.waterPreset : "";
+        this._toast(`✅ Copied ${list.length} Water Value${list.length === 1 ? "" : "s"} From ${titleName(from.name)}: Change Any Target, Then Save`);
+        return;
+      }
       if (e.target.value) { box.innerHTML = presetParams(e.target.value).map(ROWS.wp.html).join(""); this._toast(`Filled in ${presetParams(e.target.value).length} water values. Change any target, then save.`); }
       else this._toast("Preset Cleared, Rows Kept"); // the rows may hold targets typed by hand
     });
@@ -5048,6 +5096,7 @@ class FishRoomCard extends RoomCardBase {
     };
     const logSig = () => JSON.stringify([...this.shadowRoot.querySelectorAll("#ev, [id^=f_], #fnote, #fdate")].map((el) => [el.id, el.value]).concat([["trim", s.trimSel || []]]));
     r.getElementById("logbtn")?.addEventListener("click", this._once(`${key}|log`, () => submitLog(), logSig));
+    r.getElementById("ttimer")?.addEventListener("click", (e) => { const b = e.target.closest("[data-ttmin], #ttstop"); if (b) this._testTimer(b.id === "ttstop" ? 0 : +b.dataset.ttmin); });
     // a Treatment back-dated: its tick box says "Dosed That Day" (the dose counts on the course's first day, not today)
     const tdLbl = () => { const l = r.getElementById("f_tdosedl"), dv = r.getElementById("fdate"); if (l && dv) l.textContent = !dv.value || dv.value === todayStr() ? "✅ Dosed Today" : "✅ Dosed That Day"; };
     ["change", "input"].forEach((evn) => r.getElementById("fdate")?.addEventListener(evn, tdLbl)); tdLbl();
@@ -6651,6 +6700,12 @@ Object.assign(FishRoomCard.prototype, {
       case "size":
         if (x.lv === "good") return `Room to grow: needs ${x.need ? `${A(x.about)}${fmtNum(x.need)}+ gal` : "little space"}, and this tank is ${oneDec(x.gal)} gal${x.sz ? `. Grows to ${inch(x.sz, x.aboutSz)}` : ""}.`;
         return `${P} need ${A(x.about)}${fmtNum(x.need)}+ gal; this tank is ${oneDec(x.gal)} gal${x.sz ? `. Grows to ${inch(x.sz, x.aboutSz)}` : ""}.`;
+      case "crowd": {
+        const who = `${fmtCount(x.total)} ${x.total === 1 ? s.n : P}${x.others ? ` with your ${fmtCount(x.others)} other fish` : ""}`;
+        if (x.already) return `This tank is already heavily stocked: its fish suit ${A(x.about)}${fmtNum(x.need)}+ gal, and it is ${oneDec(x.gal)} gal.`;
+        if (x.lv === "bad") return `Too many fish for this tank: ${who} suit ${A(x.about)}${fmtNum(x.need)}+ gal; it is ${oneDec(x.gal)} gal.`;
+        return `A heavy load: ${who} suit ${A(x.about)}${fmtNum(x.need)}+ gal; it is ${oneDec(x.gal)} gal. Plan on strong filtration and more water changes.`;
+      }
       case "nosize": return `Add this tank's size in ✏️ Edit to check space${x.need ? ` (${P} need ${A(x.about)}${fmtNum(x.need)}+ gal)` : ""}.`;
       case "school": {
         const grp = `${A(x.about)}${x.need}+`;
