@@ -216,7 +216,7 @@ extension EnvironmentValues {
 struct Line: View {
     let text: String, size: CGFloat, color: Color, medium: Bool
     init(_ t: String, _ s: CGFloat, _ c: Color, _ m: Bool = false) { text = t; size = s; color = c; medium = m }
-    var body: some View { Text(text).font(.system(size: size, weight: medium ? .semibold : .regular)).foregroundColor(color).lineLimit(1).minimumScaleFactor(0.7) } // (never "7…": a line that is still too wide gets smaller)
+    var body: some View { Text(text).font(.system(size: size, weight: medium ? .semibold : .regular)).foregroundColor(color).lineLimit(1).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true) } // (never "7…": a line still too wide gets smaller; one short of height doesn't)
 }
 
 /// The Siphon badge: the white fish on a teal gradient circle.
