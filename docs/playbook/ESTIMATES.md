@@ -24,6 +24,8 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-23 | Store + website refresh for build 178 (quoted 9:45-10:15 PM AZ) | 03:58 | 45m-1h15m | 25m (9:23 PM AZ) | 0.5 | docs/site only; overestimated |
 | 2026-12-23 | Swap Betta Sorority example out of store/site (quoted 9:45-9:55 PM AZ) | 04:30 | 15-25m | 14m (9:44 PM AZ) | 0.8 | |
 | 2026-12-23 | Desert Home and x-ray Truck pages (quoted ~10:35 PM AZ) | 04:43 | 30-45m | 24m (10:07 PM AZ) | 0.6 | separate small file; CI ~6m; written without a helper |
+| 2026-12-23 | Chip overlap fix (quoted 10:50-11:10 PM AZ) | 05:02 | 50m-1h10m | 1h20m (11:22 PM AZ, build 180) | 1.2 | grew to 7 extra large-font fixes |
+| 2026-12-23 | Species guide coverage 290->554 (quoted 1:45-3:15 AM AZ) | 06:12 | 2h30m-4h | 38m push, 58m with emulator (12:10 AM AZ, build 181) | 0.25 | way overestimated a data-only job |
 
 ## Calibration so far
 - Docs-only or mockup jobs: ~15 minutes. Don't quote human time.
