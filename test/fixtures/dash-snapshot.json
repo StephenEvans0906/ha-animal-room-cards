@@ -1,6 +1,6 @@
 {
  "ref": "HEAD",
- "sha": "6eee7c0c09fd32e81d6adb0d2e5b1617e0286530",
+ "sha": "bd2d569d11e66f615b52e71baedb5f5c3dbc8678",
  "screens": {
   "main": "76fc323f92a46ed6",
   "tank:Black Rose": "4e719e59ef1c4134",
@@ -14,8 +14,8 @@
   "edit:Black Rose": "ed859e60b75475c1",
   "modal:money": "653fbae21a6db5ce",
   "modal:buy": "ef4cbbd9614b8e82",
-  "modal:sale": "2531b855c8df0966",
-  "modal:addtank": "36c8e0bd6e2df3e0",
+  "modal:sale": "4125022d6240a3d6",
+  "modal:addtank": "5e0e6490d8015e56",
   "modal:search": "c79bcb701aa1cff3",
   "modal:export": "4ee179fdce7668e7",
   "modal:calc": "fe25ad8fd3c905a0"
