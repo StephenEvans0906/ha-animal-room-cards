@@ -1,0 +1,76 @@
+name: isopod-apk
+# Builds the Isopod Grove Test Android app (app ID from apps/isopod/app.config.json, + ".test") and publishes it to the
+# "isopod-latest" prerelease, so the newest APK is always at:
+# https://github.com/<owner>/<repo>/releases/download/isopod-latest/isopod-grove.apk
+# The Android project is generated here (scripts/android.js: cap add android + the overlay in native/android).
+on:
+  push:
+    branches: [claude/app-isopod]
+    paths:
+      - "apps/isopod/**"
+      - "cards/shared.js"
+      - "cards/isopod-room-card.js"
+      - "app/www/isopodlogic.js"
+      - "app/www/store.js"
+      - ".github/workflows/isopod-apk.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: isopod-apk
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/isopod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Android SDK platform (the runner image has the SDK; add the platform this app targets)
+        run: |
+          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes 2>/dev/null | "$SDKM" --licenses > /dev/null || true
+          LIST=$("$SDKM" --list 2>/dev/null)
+          PKG=$(echo "$LIST" | grep -oE 'platforms;android-37(\.[0-9]+)?\b' | sort -u | head -1)
+          if [ -z "$PKG" ]; then echo "No android-37 platform found. Available:"; echo "$LIST" | grep -oE 'platforms;android-[0-9.A-Za-z-]+' | sort -u | tail -8; exit 1; fi
+          echo "Installing $PKG"
+          "$SDKM" --install "$PKG" > /dev/null
+      - run: npm ci
+      - name: Build the web app (stamped with the build number)
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: node scripts/build.js
+      - name: Make the Android project (cap add android + overlay + cap sync)
+        run: node scripts/android.js
+      - name: Build the APK
+        working-directory: apps/isopod/android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Copy the APK
+        run: |
+          APK=$(node -p "require('./app.config.json').apkName")
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$APK"
+          echo "APK=$APK" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: isopod-grove-apk
+          path: apps/isopod/${{ env.APK }}
+      - name: Publish to the isopod-latest prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(node -p "require('./app.config.json').releaseTag")
+          if [ "$TAG" != "isopod-latest" ]; then echo "releaseTag is $TAG: this workflow only publishes to isopod-latest"; exit 1; fi
+          notes="Isopod Grove test build ${{ github.run_number }} from ${GITHUB_SHA::7} ($(date -u +%Y-%m-%d)). Install $APK on your phone; it updates the app in place."
+          if ! gh release view isopod-latest >/dev/null 2>&1; then
+            gh release create isopod-latest --prerelease --title "Isopod Grove Test App (Latest Test Build)" --notes "Uploading…" --target "$GITHUB_SHA"
+          fi
+          gh release upload isopod-latest "$APK" --clobber
+          # an update check can read "test build N" from these notes: change them only after the APK is up
+          gh release edit isopod-latest --title "Isopod Grove Test App (Latest Test Build)" --notes "$notes"

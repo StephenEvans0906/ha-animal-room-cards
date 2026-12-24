@@ -1,0 +1,263 @@
+// Isopod app shell: the phone Store (app/www/store.js, Siphon's, as it is), the Home Assistant stand-in (isohass.js) running
+// the card's scripts on the phone (isoscripts.js), the Isopod Grove card in its app layout (isolayout.js), and the phone
+// parts: toasts with Undo, Android Back, the free-tier gate (one place: PRO below), backup and restore, export through the
+// share sheet, sample colonies, Send Feedback, Phone Data, the home-screen widget. No Home Assistant link in this build.
+(function () {
+  "use strict";
+  const CFG = window.ISO_CONFIG || { appName: "Isopod Grove", freeColonies: 3, build: { number: 0, test: true } };
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const CAP = window.Capacitor || null, P = (CAP && CAP.Plugins) || {};
+  const native = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+  const LS = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+  const pref = (k, v) => { try { if (v === undefined) return LS ? LS.getItem(`isopod/${k}`) : null; if (LS) { if (v === null) LS.removeItem(`isopod/${k}`); else LS.setItem(`isopod/${k}`, v); } } catch (e) { /* no storage */ } return null; };
+
+  if (window.customElements && !customElements.get("ha-card")) {
+    customElements.define("ha-card", class extends HTMLElement { constructor() { super(); this.attachShadow({ mode: "open" }).innerHTML = "<style>:host { display: block; }</style><slot></slot>"; } });
+  }
+  const store = new FishStore.Store(FishStore.defaultBackend(window));
+  const local = IsoHass.createLocalHass(store, IsoScripts, { onChange: () => changed() });
+  let card = null;
+
+  // ---------- toast (the card's "hass-notification" messages, with Undo) ----------
+  let toastTimer = null;
+  function toast(d) {
+    const t = $("toast"), m = typeof d === "string" ? { message: d } : d || {};
+    $("toastmsg").textContent = String(m.message || "");
+    const act = $("toastact");
+    if (m.action && m.action.text) { act.textContent = m.action.text; act.onclick = () => { hideToast(); try { m.action.action(); } catch (e) { /* the card says why */ } }; act.classList.remove("hidden"); }
+    else { act.onclick = null; act.classList.add("hidden"); }
+    t.classList.remove("hidden");
+    clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, Math.max(3000, +m.duration || 4500));
+  }
+  function hideToast() { $("toast").classList.add("hidden"); }
+  document.addEventListener("hass-notification", (e) => toast(e.detail || {}));
+
+  // ---------- Pro: the free-tier gate, in this one place ----------
+  // Free: CFG.freeColonies active (not archived) colonies. Test builds are Pro for everyone ("Preview Free" shows the limit).
+  // Store builds: Pro isn't on sale yet (CFG.proOnSale false), so the limit applies with no way past it: a decision for Stephen.
+  const PRO = {
+    limit: +CFG.freeColonies > 0 ? +CFG.freeColonies : Infinity,
+    get active() { return !!(CFG.build && CFG.build.test) && pref("previewFree") !== "1"; },
+    activeCount() { return store.lists.tanks.filter((x) => { try { return !JSON.parse(x.description || "{}").archived; } catch (e) { return true; } }).length; },
+    canAdd(n = 1) { return PRO.active || PRO.activeCount() + n <= PRO.limit; },
+    refuse() { toast(`⭐ The Free Version Keeps ${PRO.limit} Active Colonies: Archive One, Or See Pro In More`); },
+  };
+  window.IsoPro = PRO;
+
+  function guardCard(c) {
+    const wrap = (name, test) => { const orig = c[name]; if (typeof orig !== "function") return; c[name] = function (...a) { if (!test.apply(this, a)) { PRO.refuse(); return Promise.resolve(false); } return orig.apply(this, a); }; };
+    wrap("_add", () => PRO.canAdd());
+    wrap("_buyNewBin", () => PRO.canAdd());
+    // a split into a new bin makes one more colony
+    wrap("_split", (b, qty, into, newName) => !(into === "\u0001new" || (newName && !store.lists.tanks.some((x) => x.summary === newName))) || PRO.canAdd());
+    // unarchiving one brings a colony back
+    wrap("_archiveBin", (b) => !(b && b._d && b._d.archived) || PRO.canAdd());
+    // the card's Download buttons: on the phone, the share sheet (Save To Files, Drive, email)
+    c._exDownload = function (k) { const x = this._exportData(k); return shareFile(x.name, x.csv ? "\uFEFF" + x.text : x.text, x.csv ? "text/csv" : "application/json"); };
+  }
+
+  // ---------- files: share sheet (phone) or download (browser preview) ----------
+  async function shareFile(name, text, mime) {
+    try {
+      if (native && P.Filesystem && P.Share) {
+        const w = await P.Filesystem.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" });
+        await P.Share.share({ title: name, files: [w.uri], dialogTitle: "Save Or Send" });
+        toast(`✅ Ready To Save: ${name}`);
+      } else {
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.style.display = "none";
+        document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        toast(`✅ Downloaded ${name}`);
+      }
+      return true;
+    } catch (e) {
+      if (/cancel/i.test(String((e && e.message) || e))) { toast("Not Saved: The Share Was Cancelled"); return false; }
+      toast(`⚠️ Couldn't Save The File: ${(e && e.message) || e}`); return false;
+    }
+  }
+
+  // ---------- backup and restore (the card's Full Backup format, "isopod-backup") ----------
+  const LIST_OF = { bins: "tanks", log: "log", supplies: "supplies", deleted: "deleted" };
+  function backupDoc() {
+    const l = store.lists;
+    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks, log: l.log, supplies: l.supplies, deleted: l.deleted, notes: [] } };
+  }
+  // → {ok, parsed (FishStore.parseBackup's result), counts} or {ok:false, error}
+  function readBackup(text) {
+    let doc; try { doc = JSON.parse(String(text || "").replace(/^\uFEFF/, "")); } catch (e) { return { ok: false, error: "That file isn't an Isopod Grove backup (it can't be read)." }; }
+    if (!doc || typeof doc !== "object" || doc.format !== "isopod-backup" || !doc.lists || typeof doc.lists !== "object") return { ok: false, error: "That file isn't an Isopod Grove backup. Use More → Save A Backup File." };
+    if (typeof doc.v === "number" && doc.v > 1) return { ok: false, error: "This backup was made by a newer version. Update the app first." };
+    const lists = {};
+    for (const [k, n] of Object.entries(LIST_OF)) { if (doc.lists[k] != null && !Array.isArray(doc.lists[k])) return { ok: false, error: `The backup's ${k} list is damaged.` }; lists[n] = doc.lists[k] || []; }
+    // the Store's own checks (ids, dates, damaged records): it reads its own format, so the lists are handed over in it
+    const parsed = FishStore.parseBackup(JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: 1, exported: doc.made || null, lists }));
+    if (!parsed.ok) return { ok: false, error: parsed.error };
+    return { ok: true, parsed };
+  }
+  async function restore(text) {
+    const r = readBackup(text);
+    if (!r.ok) { toast(`⚠️ ${r.error}`); return false; }
+    const c = r.parsed.counts, skipped = r.parsed.skipped.length;
+    sheet("Restore This Backup?", `<p>It has <b>${c.tanks}</b> ${c.tanks === 1 ? "colony" : "colonies"}, <b>${c.log}</b> log ${c.log === 1 ? "entry" : "entries"} and <b>${c.supplies}</b> ${c.supplies === 1 ? "supply" : "supplies"}${skipped ? ` (${skipped} damaged ${skipped === 1 ? "record" : "records"} left out)` : ""}.</p>
+      <p>Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back.</p>
+      <button class="btn danger" id="rgo">Replace Everything</button><button class="btn" id="rno">Cancel</button>`);
+    $("rno").onclick = closeSheet;
+    $("rgo").onclick = async () => {
+      $("rgo").disabled = true;
+      try {
+        await local.run(async () => {
+          try { await store.backend.write("before-restore.json", JSON.stringify(backupDoc())); } catch (e) { throw new Error(`the copy of this phone's data couldn't be kept, so nothing changed (${e.message || e})`); }
+          await store.importBackup(r.parsed);
+          await store.load();
+        });
+        if (card && card._dropUndos) card._dropUndos();
+        local.notify(); closeSheet();
+        toast({ message: `✅ Restored: ${c.tanks} ${c.tanks === 1 ? "Colony" : "Colonies"}, ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`, duration: 12000, action: { text: "Undo Restore", action: undoRestore } });
+      } catch (e) { $("rgo").disabled = false; toast(`⚠️ Not Restored: ${(e && e.message) || e}`); }
+    };
+    return true;
+  }
+  async function undoRestore() {
+    let t = null; try { t = await store.backend.read("before-restore.json"); } catch (e) { t = null; }
+    const r = t ? readBackup(t) : { ok: false, error: "There's no copy from before the restore." };
+    if (!r.ok) { toast(`⚠️ Couldn't Undo: ${r.error}`); return; }
+    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); local.notify(); toast("↩️ Undone: Your Data Is Back As It Was"); }
+    catch (e) { toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
+  }
+  $("file").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    if (f.size > 50 * 1024 * 1024) { toast("⚠️ That File Is Too Big For A Backup"); return; }
+    const rd = new FileReader(); rd.onload = () => restore(rd.result); rd.onerror = () => toast("⚠️ Couldn't Read That File"); rd.readAsText(f);
+  });
+
+  // ---------- sample colonies (an empty grove can try the app) ----------
+  async function samples() {
+    if (store.lists.tanks.length) { toast("Samples Are Only For An Empty Grove"); return; }
+    const run = (s, d) => IsoScripts.runScript(store, s, d);
+    const add = [["Rubber Ducky", "24"], ["Dairy Cow", "60"], ["Powder Orange", "20-30"]];
+    try {
+      await local.run(async () => {
+        for (const [n, c] of add) { const r = await run("isopod_add", { species: n, count: c }); if (!r.ok) throw new Error(r.error); }
+        for (const d of [{ species: "Dairy Cow", event: "Mancae Spotted" }, { species: "Dairy Cow", event: "Protein" }, { species: "Powder Orange", event: "Calcium" }, { species: "", event: "Bought", what: "Leaf Litter", price: "12.99", cat: "Supplies" }, { species: "Dairy Cow", event: "Sold", quantity: "10", price: "35", buyer: "Local Expo", cat: "Isopods" }]) {
+          const r = await run("isopod_log", d); if (!r.ok) throw new Error(r.error);
+        }
+      });
+      local.notify();
+      toast("✅ Added 3 Sample Colonies: Archive Or Edit Them Any Time");
+    } catch (e) { local.notify(); toast(`⚠️ Samples Not Added: ${(e && e.message) || e}`); }
+  }
+
+  // ---------- the app's own sheets ----------
+  let sheetFrom = null;
+  function sheet(title, html) {
+    sheetFrom = document.activeElement;
+    $("sheett").textContent = title; $("sheetbody").innerHTML = html; $("appsheet").classList.remove("hidden");
+    setTimeout(() => $("sheett").focus(), 30);
+  }
+  function closeSheet() { $("appsheet").classList.add("hidden"); $("sheetbody").innerHTML = ""; try { if (sheetFrom && sheetFrom.focus) sheetFrom.focus(); } catch (e) { /* gone */ } }
+  $("sheetx").addEventListener("click", closeSheet);
+  $("appsheet").addEventListener("click", (e) => { if (e.target.id === "appsheet") closeSheet(); });
+  const sheetOpen = () => !$("appsheet").classList.contains("hidden");
+
+  function proSheet() {
+    const test = !!(CFG.build && CFG.build.test), n = PRO.activeCount();
+    const plans = [["Yearly", "$39.99 / Year", "7-Day Free Trial"], ["Monthly", "$4.99 / Month", ""], ["Lifetime", "$99.99 Once", ""]];
+    sheet("⭐ Pro", `<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else included. Pro is for bigger groves: unlimited colonies.</p>
+      <div class="muted">You have ${n} active ${n === 1 ? "colony" : "colonies"}.</div>
+      ${plans.map(([a, b, c]) => `<div class="plan"><b>${a}</b><span>${b}${c ? ` · ${c}` : ""}</span></div>`).join("")}
+      <p class="muted">${test ? (PRO.active ? "⭐ Pro is unlocked on this test build." : "Showing the free version on this test build.") : CFG.proOnSale ? "" : "Pro isn't on sale yet. Thanks for being an early grower!"}</p>
+      ${test ? `<button class="btn" id="pfree">${PRO.active ? "Preview Free Version" : "Show Pro Again"}</button>` : ""}`);
+    const b = $("pfree"); if (b) b.onclick = () => { pref("previewFree", PRO.active ? "1" : null); closeSheet(); render(); toast(PRO.active ? "⭐ Pro On (Test Build)" : `Free Version: ${PRO.limit} Active Colonies`); };
+  }
+  function dataSheet() {
+    const c = store.counts();
+    sheet("📱 Phone Data", `<div class="kv"><span>Colonies</span><b>${c.activeTanks} Active${c.archivedTanks ? `, ${c.archivedTanks} Archived` : ""}</b></div>
+      <div class="kv"><span>Log Entries</span><b>${c.log}</b></div><div class="kv"><span>Supplies</span><b>${c.supplies}</b></div>
+      <p class="muted">${esc(store.backend.label || "")}. Nothing is sent anywhere. Uninstalling the app deletes it, so save a backup file now and then.</p>
+      ${store.problems && store.problems.length ? `<p class="muted">⚠️ At start-up: ${esc(store.problems.join("; "))}</p>` : ""}
+      <button class="btn primary" id="dbak">💾 Save A Backup File</button>`);
+    $("dbak").onclick = () => { closeSheet(); action("backup"); };
+  }
+  function privacySheet() {
+    sheet("🔒 Privacy", `<p>${esc(CFG.appName)} has no account, no ads and no tracking. Your colonies, log, money and photos are kept on this phone only.</p>
+      <p>Nothing leaves the phone unless you send it: a backup or export you share, or feedback you email.</p>`);
+  }
+  function feedback() {
+    const b = CFG.build || {};
+    const body = `\n\n—\n${CFG.appName} build ${b.number || "?"} (${b.commit || "local"}) · ${navigator.userAgent}`;
+    const url = `mailto:${CFG.feedbackEmail}?subject=${encodeURIComponent(`${CFG.appName} Feedback`)}&body=${encodeURIComponent(body)}`;
+    if (window.__openUrl) window.__openUrl(url); else window.location.href = url;
+  }
+  function action(name) {
+    if (name === "backup") return shareFile(`isopod-grove-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(backupDoc(), null, 1), "application/json");
+    if (name === "restore") return $("file").click();
+    if (name === "pro") return proSheet();
+    if (name === "storage") return dataSheet();
+    if (name === "privacy") return privacySheet();
+    if (name === "feedback") return feedback();
+    if (name === "samples") return samples();
+    if (name === "owner") return toast("The Home Assistant Link Isn't In This Build");
+  }
+  function info() {
+    const b = CFG.build || {}, c = store.counts();
+    return {
+      version: `${CFG.appName} · Build ${b.number || "Local"}${b.commit ? ` (${b.commit})` : ""}`,
+      pro: PRO.active && !(b && b.test), proName: PRO.active ? "Pro (Unlocked On This Test Build)" : "Pro",
+      limitText: PRO.active ? "Unlimited colonies" : `${PRO.activeCount()} of ${PRO.limit} free colonies used`,
+      counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
+    };
+  }
+  window.IsoApp = { action, info, restore, readBackup, backupDoc, samples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+
+  // ---------- the home-screen widget: what's due today ----------
+  let widgetTimer = null;
+  function widgetJson() {
+    if (!card) return null;
+    const live = card._model().bins.filter((b) => !b._d.archived);
+    const rows = [];
+    try {
+      const day = card.dueSchedule(1)[0] || { items: [] };
+      const by = {}; day.items.forEach((it) => { (by[it.bin] = by[it.bin] || []).push(it.kind); });
+      Object.entries(by).forEach(([n, k]) => rows.push({ name: n, what: k.join(", ") }));
+    } catch (e) { /* no schedule: nothing listed */ }
+    return { title: "Due Today", sub: live.length ? (rows.length ? `${rows.length} Of ${live.length} ${live.length === 1 ? "Colony" : "Colonies"}` : "All Caught Up 🌿") : "No Colonies Yet", rows: rows.slice(0, 5), empty: live.length ? "Every colony is tended" : `Open ${CFG.appName} to add one`, updated: Date.now() };
+  }
+  function widgetSoon() {
+    clearTimeout(widgetTimer);
+    widgetTimer = setTimeout(() => { const j = widgetJson(); if (j && P.IsoWidget && P.IsoWidget.update) P.IsoWidget.update({ json: JSON.stringify(j) }).catch(() => {}); }, 400);
+  }
+  function changed() { widgetSoon(); }
+
+  // ---------- start ----------
+  function render() { if (card) card._render(); }
+  function startCard() {
+    card = document.createElement("isopod-room-card");
+    card.setConfig({ type: "custom:isopod-room-card", layout: "app", ask: false, research: false, title: CFG.appName });
+    guardCard(card);
+    $("host").appendChild(card);
+    card.hass = local.hass;
+    $("boot").classList.add("hidden");
+    widgetSoon();
+  }
+  // Android Back: the app's sheet, then a card popup (its own Back history), then the Log sheet / other tabs, then leave
+  if (P.App && P.App.addListener) {
+    P.App.addListener("backButton", (e) => {
+      if (sheetOpen()) { closeSheet(); return; }
+      const s = card && card._state;
+      if (s && (s.open || s.modal)) { if (e && e.canGoBack) history.back(); else if (card._closeAll) card._closeAll(); return; }
+      if (card && ARC.ISOAPP.back(card)) return;
+      if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp();
+    });
+    P.App.addListener("resume", () => { render(); widgetSoon(); });
+  }
+  // a new day while the app stays open: Today and the widget follow
+  let day = new Date().toDateString();
+  setInterval(() => { const d = new Date().toDateString(); if (d !== day) { day = d; render(); widgetSoon(); } }, 60000);
+
+  (async () => {
+    try { await store.load(); }
+    catch (e) { $("boot").textContent = `⚠️ Couldn't open the data on this phone: ${(e && e.message) || e}`; return; }
+    startCard();
+  })();
+})();

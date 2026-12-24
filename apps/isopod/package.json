@@ -1,0 +1,20 @@
+{
+  "name": "isopod-grove-app",
+  "private": true,
+  "description": "Isopod Grove phone app (Capacitor shell around the Isopod card)",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "android": "node scripts/build.js && node scripts/android.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "9.2.0",
+    "@capacitor/share": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}

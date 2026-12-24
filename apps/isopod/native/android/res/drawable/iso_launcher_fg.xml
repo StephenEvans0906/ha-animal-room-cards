@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon foreground: a gold isopod from above (segmented oval body, two antennae, two tail points).
+     108dp canvas; everything sits inside the 66dp safe zone so any launcher mask keeps it whole. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:strokeColor="#FFC9A45C"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M49,31 Q44,24 38,23 M59,31 Q64,24 70,23 M50,82 L46,87 M58,82 L62,87" />
+    <path
+        android:fillColor="#FFC9A45C"
+        android:pathData="M34,56 A20,28 0 1,0 74,56 A20,28 0 1,0 34,56 Z" />
+    <path
+        android:strokeColor="#FF1B241D"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M39.9,37 Q54,41 68.1,37 M36.9,43 Q54,47 71.1,43 M35.2,49 Q54,53 72.8,49 M34.6,55 Q54,59 73.4,55 M34.9,61 Q54,65 73.1,61 M36.2,67 Q54,71 71.8,67 M38.7,73 Q54,77 69.3,73" />
+</vector>

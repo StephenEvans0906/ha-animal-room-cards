@@ -1,0 +1,14 @@
+{
+  "_note": "The ONE place for the Isopod app's name, app ID and free-tier limit. Rename here before the first Play upload: an app ID can never change after that. scripts/build.js writes capacitor.config.json and www/appconfig.js from this file.",
+  "appId": "app.onemoretank.isopods",
+  "appName": "Isopod Grove",
+  "testName": "Isopod Grove Test",
+  "developer": "One More Tank Studio",
+  "feedbackEmail": "siphon.app.help@gmail.com",
+  "freeColonies": 3,
+  "proOnSale": false,
+  "colors": { "bg": "#1b241d", "bar": "#141b15", "accent": "#c9a45c", "leaf": "#8fae6b" },
+  "releaseRepo": "StephenEvans0906/ha-animal-room-cards",
+  "releaseTag": "isopod-latest",
+  "apkName": "isopod-grove.apk"
+}
