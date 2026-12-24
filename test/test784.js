@@ -1,4 +1,4 @@
-// Data safety 5 (docs/launch/data-safety.md): the weekly automatic backup on the phone really runs, keeps two generations,
+// Data safety 5 (docs/launch/data-safety-stress-test.md): the weekly automatic backup on the phone really runs, keeps two generations,
 // restores exactly, and never replaces a good copy with a bad one:
 //   - first start with data writes it; a start or resume under a week later leaves it; a week later the old one becomes the
 //     older copy (two generations, the third is dropped)

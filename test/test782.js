@@ -1,4 +1,4 @@
-// Data safety 3 (docs/launch/data-safety.md): Replace Everything and Undo Last Import never lose the phone's data.
+// Data safety 3 (docs/launch/data-safety-stress-test.md): Replace Everything and Undo Last Import never lose the phone's data.
 //  1. a write that fails part-way through Replace Everything: the phone, its files and the Undo Last Import copy are as before
 //  2. the import is saved but reading it back fails (a storage read error): the copy of what the phone held stays for Undo Last
 //     Import (it used to be put back to the older copy, or emptied, so the phone's earlier data was gone for good)

@@ -1,4 +1,4 @@
-// Data safety 6 (docs/launch/data-safety.md): Siphon's own Export → Log CSV, read by Import From Spreadsheet Or App on another
+// Data safety 6 (docs/launch/data-safety-stress-test.md): Siphon's own Export → Log CSV, read by Import From Spreadsheet Or App on another
 // phone: every entry either comes in or is named as a skipped row (none dropped without a word), the same file again brings
 // in nothing (all named as duplicates), and a file with one new row brings in just that row. The text of every entry is kept
 // (the CSV's Type column is not read as the kind yet: see the report). Random data sets with odd characters, new lines and

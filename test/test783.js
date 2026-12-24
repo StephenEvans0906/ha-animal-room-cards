@@ -1,4 +1,4 @@
-// Data safety 4 (docs/launch/data-safety.md): saves that fail or are cut off, at random, on realistic data. Each round makes
+// Data safety 4 (docs/launch/data-safety-stress-test.md): saves that fail or are cut off, at random, on realistic data. Each round makes
 // changes through the app's own scripts (log entries that change a tank, deletes, tank edits, Replace Everything, Undo Last
 // Import) while storage misbehaves at random: a write that throws before writing, one that writes half the file and throws,
 // one that writes it all and still reports an error, storage full for a while; and the app is stopped at random points

@@ -1,4 +1,4 @@
-// Data safety 2 (docs/launch/data-safety.md): a bad backup file either restores fully or is refused with a clear message.
+// Data safety 2 (docs/launch/data-safety-stress-test.md): a bad backup file either restores fully or is refused with a clear message.
 // Corrupted (random bytes changed), cut off at every length, empty, another app's or page's backup, a newer version, a
 // version that isn't a number, a spreadsheet; never a crash, never a silent drop: every record is either restored or named
 // in the skipped list. Backups from older Siphon builds (made with those builds' own scripts, test/fixtures/old-backups) and

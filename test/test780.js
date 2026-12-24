@@ -1,4 +1,4 @@
-// Data safety 1 (docs/launch/data-safety.md): thousands of random but valid data sets (tanks with odd characters, emoji and
+// Data safety 1 (docs/launch/data-safety-stress-test.md): thousands of random but valid data sets (tanks with odd characters, emoji and
 // 200-character names, archived and paused tanks, plants, gear, doses, custom water values; log entries of every kind through
 // the app's own scripts, deleted entries with their deletion records, supplies, money) survive Export → Full Backup → wipe →
 // restore exactly: every list, every record's line, status and record text, in order. The sync's cleaner leaves them alone too.
