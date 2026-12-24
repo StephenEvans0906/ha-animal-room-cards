@@ -122,8 +122,9 @@
     }
     say("plan_yearly_badge", save ? `Best Value · Save ${save}%` : "");
     $("plan_yearly_trial").classList.toggle("hidden", !(pr.yearly && pr.yearly.trial));
-    // what this phone has now
-    const have = !play ? "" : life ? "" : sub ? [`Siphon Pro${sub.plan ? ` · ${sub.plan === "yearly" ? "Yearly" : "Monthly"}` : ""}`, sub.grace ? "Google Play couldn't take the last payment: update it in Google Play to keep Siphon Pro." : sub.willCancel ? (fmtDay(sub.renews) ? `Ends on ${fmtDay(sub.renews)}. It won't renew.` : "It won't renew.") : fmtDay(sub.renews) ? `Renews on ${fmtDay(sub.renews)}.` : "Renews automatically until you cancel."].join("\n") : "";
+    // what this phone has now (Android: Google Play's purchase carries no renewal date, cancel or grace flag, so with no
+    // date the line says only what is always true; Play itself emails and notifies about cancels and failed payments)
+    const have = !play ? "" : life ? "" : sub ? [`Siphon Pro${sub.plan ? ` · ${sub.plan === "yearly" ? "Yearly" : "Monthly"}` : ""}`, sub.grace ? "Google Play couldn't take the last payment: update it in Google Play to keep Siphon Pro." : sub.willCancel ? (fmtDay(sub.renews) ? `Ends on ${fmtDay(sub.renews)}. It won't renew.` : "It won't renew.") : fmtDay(sub.renews) ? `Renews on ${fmtDay(sub.renews)}.` : IOS ? "Renews automatically until you cancel." : "Cancel anytime in Google Play: Subscriptions."].join("\n") : "";
     say("prohave", have);
     say("proprice", !play ? "" : life ? "⭐ You have Siphon Pro for life. Thank you!" : sub ? "⭐ You have Siphon Pro. Thank you!" : st.pending ? "⏳ Purchase Pending" : shown.length || st.priceErr ? "" : "Getting The Prices From Google Play…");
     say("pronote", play ? (st.pending && !life && !sub ? "Siphon Pro unlocks as soon as Google Play confirms the payment."
