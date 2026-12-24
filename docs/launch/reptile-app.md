@@ -4,7 +4,7 @@ Branch `claude/app-reptile`. Working name **Reptile Room**, placeholder ID `app.
 `.test`, named "Reptile Room Test"). Tests: test900–test902.
 
 Test APK: https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/reptile-latest/reptile-room.apk
-(the build number is in the `reptile-latest` release notes). Screenshots: `docs/design/reptile-app/`.
+(Test build 3, from c53d0b8; the later commits change only docs and the emulator check). Screenshots: `docs/design/reptile-app/`.
 
 ## How It's Built
 
@@ -33,7 +33,15 @@ Test APK: https://github.com/StephenEvans0906/ha-animal-room-cards/releases/down
 - **Due Today widget**: the `ReptileWidget` plugin, which takes `update({data})`.
 - **CI**: `.github/workflows/reptile-apk.yml` runs on pushes to `claude/app-reptile` only. It builds the debug APK and
   publishes it to the `reptile-latest` prerelease; it never touches `app-latest` or `play-latest`.
-  - The emulator check is `reptile-emulator.yml`, if the helper finished it; see the final message.
+  - `.github/workflows/reptile-emulator.yml` with `scripts/emulator/reptile_check.py` checks the real APK on an API 35
+    emulator. It fails the job on any of these:
+    - the app crashes or its process dies;
+    - the first-run screen or the 5 tabs are missing;
+    - adding an animal named Noodle doesn't show its card;
+    - Android Back from Today doesn't return to Animals.
+  - The same check binds the widget, which drew "Nothing Due Today". A widget failure is only a warning.
+  - Green: https://github.com/StephenEvans0906/ha-animal-room-cards/actions/runs/51665739425
+  - Its `workflow_run` trigger only starts from the default branch, so it runs after reptile-apk only once it's on main.
   - **After merging to main, change its `branches:` to `[main]`,** or it won't build any more.
 
 ## What Works
