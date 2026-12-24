@@ -78,6 +78,12 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   // 48 px targets on the new parts
   const css = read("apps/isopod/src/isolayout.js");
   check(/\.iso-chips button \{[^}]*min-height: 48px/.test(css) && /\.iso-check \{[^}]*min-height: 48px/.test(css), "chips and the Archive check are 48 px tall");
+  // Leaflitter's brown theme (Stephen, 24 Dec 2026): from the icon, in the app, its sheets, the config (splash, launcher
+  // background), the widget and the privacy page; none of the earlier moss green or gold is left
+  const cfg = JSON.parse(read("apps/isopod/app.config.json"));
+  check(/--w-bg1: #140b06/.test(css) && /--w-gold: #b9eaa0/.test(css) && cfg.colors.bg === "#140b06" && cfg.colors.accent === "#b9eaa0", "brown background, leaf-green accent");
+  const themed = ["apps/isopod/src/isolayout.js", "apps/isopod/src/index.html", "site/isopod/privacy.html", "apps/isopod/native/android/res/drawable/iso_widget_bg.xml", "apps/isopod/native/android/res/values/iso_colors.xml", "apps/isopod/native/ios/IsoWidget/IsoWidget.swift"].map(read).join("\n");
+  check(!/#(1d4227|07130a|e2b65a|1b241d|c9a45c)\b|C9A45C|1B241D/i.test(themed), "no moss green or old gold left in the app's own files");
   // the dashboard never loads the breeder tools
   check(!read("build/build.js").includes("isobreed") && !read("cards/isopod-room-card.js").includes("ISOBREED"), "the dashboard bundle has no breeder tools");
   done("test1041");

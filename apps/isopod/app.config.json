@@ -8,10 +8,10 @@
   "freeColonies": 3,
   "proOnSale": false,
   "colors": {
-    "bg": "#1b241d",
-    "bar": "#141b15",
-    "accent": "#c9a45c",
-    "leaf": "#8fae6b"
+    "bg": "#140b06",
+    "bar": "#140b06",
+    "accent": "#b9eaa0",
+    "leaf": "#b9eaa0"
   },
   "releaseRepo": "StephenEvans0906/ha-animal-room-cards",
   "releaseTag": "isopod-latest",

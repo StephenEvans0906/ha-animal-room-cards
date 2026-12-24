@@ -38,7 +38,7 @@ struct DueProvider: TimelineProvider {
 struct DueView: View {
     var entry: DueEntry
     @Environment(\.widgetFamily) var family
-    static let gold = Color(red: 0xC9 / 255, green: 0xA4 / 255, blue: 0x5C / 255)
+    static let gold = Color(red: 0xB9 / 255, green: 0xEA / 255, blue: 0xA0 / 255) // leaf green, the accent
     static let parch = Color(red: 0xEF / 255, green: 0xE6 / 255, blue: 0xD0 / 255)
     static let soft = Color(red: 0xB3 / 255, green: 0xAB / 255, blue: 0x94 / 255)
     var body: some View {
@@ -78,9 +78,9 @@ struct IsoWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "IsoDueToday", provider: DueProvider()) { entry in
             if #available(iOS 17.0, *) {
-                DueView(entry: entry).containerBackground(Color(red: 0x1B / 255, green: 0x24 / 255, blue: 0x1D / 255), for: .widget)
+                DueView(entry: entry).containerBackground(Color(red: 0x22 / 255, green: 0x16 / 255, blue: 0x0D / 255), for: .widget)
             } else {
-                DueView(entry: entry).padding().background(Color(red: 0x1B / 255, green: 0x24 / 255, blue: 0x1D / 255))
+                DueView(entry: entry).padding().background(Color(red: 0x22 / 255, green: 0x16 / 255, blue: 0x0D / 255))
             }
         }
         .configurationDisplayName("Due Today")

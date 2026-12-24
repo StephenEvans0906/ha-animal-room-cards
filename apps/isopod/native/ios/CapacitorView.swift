@@ -11,7 +11,7 @@ public struct CapacitorView: UIViewControllerRepresentable {
 }
 
 public final class IsoViewController: CAPBridgeViewController {
-    static let background = UIColor(red: 0x1B / 255, green: 0x24 / 255, blue: 0x1D / 255, alpha: 1)
+    static let background = UIColor(red: 0x14 / 255, green: 0x0B / 255, blue: 0x06 / 255, alpha: 1)
     override public func capacitorDidLoad() {
         bridge?.registerPluginInstance(IsoWidgetPlugin())
     }
