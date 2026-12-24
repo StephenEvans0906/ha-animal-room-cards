@@ -154,6 +154,7 @@ const calledBilling = (m) => m.calls.filter((c) => c[0] !== "addListener");
     h.card()._getPro("years"); await tick(80);
     assert.ok(h.sheetOpen());
     assert.ok(/Siphon Pro · Yearly/.test(h.$("prohave").textContent) && /Renews on January 23, 2027/.test(h.$("prohave").textContent), h.$("prohave").textContent);
+    assert.ok(/Siphon Pro · Yearly\nRenews on/.test(h.$("prohave").textContent) && /#prohave \{ white-space: pre-line/.test(read("app/www/index.html")), "plan and renewal on their own lines");
     assert.ok(vis(h, "promanage"), "Manage Subscription");
     let opened = ""; h.w.__openUrl = (u) => { opened = u; };
     h.$("promanage").click();
@@ -394,7 +395,17 @@ const calledBilling = (m) => m.calls.filter((c) => c[0] !== "addListener");
     const R = card.shadowRoot;
     assert.ok(R.querySelector(".pausedban") && R.getElementById("pausedpro") && R.getElementById("activesopen"), "paused banner with Get Siphon Pro / Change Active Tanks");
     assert.ok(!R.querySelector("[data-wc]") && !R.getElementById("tpfab") && !R.getElementById("editbtn"), "nothing to log or edit");
-    assert.ok(R.querySelector(".ptag") || true);
+    assert.ok(!R.querySelector(".nexts"), "no Water Change / Feeding cards on a paused tank's page");
+    // nothing is due on a paused tank: no due or medicine chips on its Tanks card, no status cards; an active tank keeps them
+    const tk = (n) => card._model().tanks.find((t) => t.name === n);
+    assert.strictEqual(card._appCardFacts(tk("Tank 1")).chips.length, 0, "paused card: no chips " + J(card._appCardFacts(tk("Tank 1")).chips));
+    assert.strictEqual(card._appCardFacts(tk("Tank 1")).status, "Paused: Read-Only");
+    assert.strictEqual(card._appStatusCards(tk("Tank 1")).length, 0, "paused: no status cards");
+    assert.ok(card._appCardFacts(tk("Tank 5")).chips.some((c) => c.icon === "food") && card._appStatusCards(tk("Tank 5")).length, "an active tank still shows Feed Due and its status cards");
+    assert.ok(card.widgetTanks().every((x) => !pausedNames().includes(x.name)) && card.widgetTanks().length === 3, "the widgets' tank list: only the 3 active tanks");
+    S.tab = "tanks"; S.open = null; card._render(); await tick(60);
+    const tc = [...R.querySelectorAll("[data-open]")].find((e) => /Tank 1\b/.test(e.getAttribute("aria-label") || ""));
+    assert.ok(tc && /Pro Ended/.test(tc.textContent) && !/Feed|Due Today/.test(tc.querySelector(".chips") ? tc.querySelector(".chips").textContent : ""), "the Tanks card: Pro Ended, no Feed Due chip");
     S.open = null; card._render();
     // Today and the widget leave paused tanks out
     const pausedIds = card._model().tanks.filter((t) => card._isPaused(t)).map((t) => t.id);

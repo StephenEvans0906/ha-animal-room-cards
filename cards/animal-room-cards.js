@@ -1158,8 +1158,8 @@ class FishRoomCard extends RoomCardBase {
     }
     const tp = (t.wp || []).find((p) => p.k === "temp"), L = t.latest && t.latest.temp;
     const temp = tp && L && !t.planned ? fmtVal(tp, L.v) : "";
-    const chips = [], warnOn = this._show("alerts");
-    if (!t.planned && !t.archived) {
+    const chips = [], warnOn = this._show("alerts"), paused = this._isPaused(t); // a paused tank (Siphon Pro ended): nothing is due, so no due or medicine chips
+    if (!t.planned && !t.archived && !paused) {
       (t.treatRun || []).forEach((x) => chips.push({ icon: "pill", text: `${titleName(x.what)} Day ${x.day} Of ${x.days}`, warn: !x.dosedToday }));
       (t.quarDone || []).forEach((x) => chips.push({ icon: "health", text: `${x.name}: Quarantine Done`, warn: true }));
       if (t.quarNext) chips.push({ icon: "health", text: `${t.quarNext.name}: ${t.quarLeft} Day${t.quarLeft === 1 ? "" : "s"} Left` });
@@ -1179,12 +1179,12 @@ class FishRoomCard extends RoomCardBase {
     const shown = chips.length > 4 ? chips.slice(0, 3).concat([{ icon: "plus", text: `${chips.length - 3} More` }]) : chips;
     const since = realDate(t.started) ? `Since ${new Date(`${t.started}T12:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" })}` : "";
     // Smart Reminders: the tile's one line (a task past its usual), when the status line is shown
-    const hab = !t.planned && !t.archived && this._show("status") && this._habTileHtml ? this._habTileHtml(t) : "";
+    const hab = !t.planned && !t.archived && !paused && this._show("status") && this._habTileHtml ? this._habTileHtml(t) : "";
     return { size, level, status, temp, chips: shown, badge: this._onbBadge(t), since, hab };
   }
   // the tank page's four "what's next" cards: water change, feeding, last test, the next gear
   _appStatusCards(t) {
-    if (t.planned || t.archived || t.broken) return [];
+    if (t.planned || t.archived || t.broken || this._isPaused(t)) return []; // (paused: read-only, nothing is due)
     const today = todayStr(), out = [];
     const inDays = (n) => (n < 0 ? `Overdue ${-n}d` : n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n}d`);
     const lastWc = t.lastWc ? `Last ${prettyShort(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}` : "None Logged Yet";
