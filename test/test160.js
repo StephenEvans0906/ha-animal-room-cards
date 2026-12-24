@@ -55,7 +55,7 @@ assert.ok(parsed && parsed.ok !== false && parsed.lists, "the app refuses seed-b
 assert.strictEqual(parsed.lists.tanks.length, 6);
 assert.ok(parsed.lists.log.length >= 50, "seed log too short");
 const names = seed.lists.tanks.map((t) => t.summary).sort();
-assert.deepStrictEqual(names, ["Axolotl Tank", "Betta Sorority", "Bichir Planted", "Blue Crayfish", "Cory Tank", "Guppy Tank"]); // Stephen's six tanks (store/photos)
+assert.deepStrictEqual(names, ["Axolotl Tank", "Bichir Planted", "Blue Crayfish", "Cory Tank", "Guppy Tank", "Planted Community"]); // Stephen's six tanks (store/photos)
 const text = JSON.stringify(seed);
 assert.ok(!/stephen|evans|@gmail|nabu\.casa|token/i.test(text), "the seed backup holds something that isn't made up");
 // the widget check ticks off a water change: the Guppy Tank's is due on Dec 20 (last one 8 days before, every 7)

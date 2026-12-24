@@ -52,7 +52,7 @@ a tank and a water change and reopening, Phone Data showed "Automatic Backup: No
 - **Photos:** the photo already big on the cover isn't repeated; with three photos or fewer the first gets a row of its
   own; a row that would sit alone on a new page is drawn a bit smaller to stay on the page. Never cropped.
 - Doses And Feeding columns no longer touch; All Tanks says "Oldest Started Aug 1, 2024".
-- Result: Betta Sorority's journal went from 5 pages to 4. Samples re-made: `docs/playbook/journal-samples/`.
+- Result: the sample tank's journal went from 5 pages to 4. Samples re-made: `docs/playbook/journal-samples/`.
 
 ### 3. App screens
 | Before | After |

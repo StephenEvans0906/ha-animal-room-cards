@@ -41,11 +41,11 @@ const SHOTS = [
 const day = (n) => { const d = new Date(NOW); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const on = (md) => `2026-${md}`; // "07-14" -> 2026-07-14
 // Stephen's own six tanks (store/photos, his photos; README there), with made-up logs around them
-const BS = "Betta Sorority", BC = "Blue Crayfish", GT = "Guppy Tank", BP = "Bichir Planted", AX = "Axolotl Tank", CT = "Cory Tank";
+const BS = "Planted Community", BC = "Blue Crayfish", GT = "Guppy Tank", BP = "Bichir Planted", AX = "Axolotl Tank", CT = "Cory Tank";
 const MED = "Ich Medicine";
 // tank photo per tank, and a crop of it for one livestock row's thumbnail ([x, y, w, h] as fractions of the photo)
 const PHOTOS = {
-  [BS]: { file: "1-betta-planted.jpg", rows: { "Female Bettas": [0.22, 0.48, 0.16, 0.3] } },
+  [BS]: { file: "1-betta-planted.jpg", rows: {} }, // (no row thumbnail: the fish in this photo aren't the tank's made-up stock)
   [BC]: { file: "2-blue-crayfish.jpg", rows: { "Blue Crayfish": [0.4, 0.62, 0.14, 0.32] } },
   [GT]: { file: "3-guppy-driftwood.jpg", rows: { "Endler Guppies": [0.74, 0.46, 0.13, 0.3] } },
   [BP]: { file: "4-bichir-planted.jpg", rows: { "Albino Senegal Bichir": [0.48, 0.24, 0.22, 0.26] } },
@@ -83,8 +83,8 @@ function steps() {
     tank(CT, { group: "Fish", started: "2026-04-18", ...water("tropical"), size: "40 gal", volume: 40, volumeUnit: "gal", wcDays: 7, feedDays: 1, food: "Sinking Wafers", livestock: [],
       equipmentList: [gear("Sponge Filters", "sponge", 30, day(9))] }),
 
-    // Betta Sorority: a full, varied stock; nitrate crept up while water changes were missed in November, then came back down
-    added(BS, "Female Bettas", 5, 60, "Fish", on("03-20")),
+    // Planted Community: a full, varied stock; nitrate crept up while water changes were missed in November, then came back down
+    added(BS, "Harlequin Rasboras", 10, 40, "Fish", on("03-20")),
     added(BS, "Ember Tetras", 12, 30, "Fish", on("04-11")),
     added(BS, "Pygmy Corydoras", 8, 32, "Fish", on("06-06")),
     added(BS, "Otocinclus", 4, 16, "Fish", on("07-02")),
@@ -412,7 +412,7 @@ async function shotGraph(h) { // the warning, the 💡 insight and a big nitrate
   await h.wait(200);
 }
 async function shotLivestock(h) { await openTank(h, BS); await tankTab(h, "livestock"); }
-// the Betta's care card under the tank's stock, its rows linked to the species guide (the Yes on each match, as a
+// the first fish's care card under the tank's stock, its rows linked to the species guide (the Yes on each match, as a
 // person taps it); the Species Tips box is left out (it's about this tank's mix, not the species)
 async function shotSpecies(h) {
   await openTank(h, BS); await tankTab(h, "livestock");
@@ -422,7 +422,7 @@ async function shotSpecies(h) {
   await tankTab(h, "livestock", { hero: false });
   await h.page.evaluate(() => {
     const R = document.querySelector("fish-room-card").shadowRoot, p = R.querySelector("#tp-livestock");
-    [...p.querySelectorAll(".lsrow")].slice(1).forEach((e) => { e.style.display = "none"; }); // the Betta row, then its card
+    [...p.querySelectorAll(".lsrow")].slice(1).forEach((e) => { e.style.display = "none"; }); // the first row, then its card
     p.querySelectorAll(".sptips, .sect").forEach((e) => { e.style.display = "none"; });
   });
   await h.wait(200);

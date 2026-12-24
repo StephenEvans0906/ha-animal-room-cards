@@ -9,7 +9,7 @@ const { serve, openApp } = require("./store-shots.js");
 
 const OUT = path.join(__dirname, "..", "docs", "playbook", "journal-samples");
 const SAMPLES = [
-  { file: "betta-sorority-this-year", tank: "Betta Sorority", pref: { period: "year", keptBy: "Stephen" } },
+  { file: "planted-community-this-year", tank: "Planted Community", pref: { period: "year", keptBy: "Stephen" } },
   { file: "all-tanks-all-time", tank: "all", pref: { period: "all", keptBy: "" } },
 ];
 

@@ -24,8 +24,8 @@ exports.huge = {
 };
 // the playbook samples, on Stephen's photos in store/photos/ (stock and dates are sample data)
 exports.samples = {
-  betta: { name: "Betta Sorority", group: "Fish", volume: 40, volumeUnit: "gal", dims: "36 × 18 × 16 in", started: "2024-06-14", today: "2026-12-23",
-    livestock: [{ name: "Female Betta", count: 8 }, { name: "Otocinclus", count: 5 }, { name: "Nerite Snail", count: 3 }],
+  betta: { name: "Planted Community", group: "Fish", volume: 40, volumeUnit: "gal", dims: "36 × 18 × 16 in", started: "2024-06-14", today: "2026-12-23",
+    livestock: [{ name: "Harlequin Rasbora", count: 8 }, { name: "Otocinclus", count: 5 }, { name: "Nerite Snail", count: 3 }],
     plants: ["Rotala Rotundifolia", "Ludwigia Repens", "Hygrophila Polysperma", "Staurogyne Repens", "Alternanthera Reineckii", "Water Sprite"],
     gear: [{ name: "Fluval Plant 3.0", kind: "light" }, { name: "Aquaclear 70", kind: "hob" }], births: 0, wcs: 96 },
   crayfish: { name: "Blue Lobster Lair", group: "Invert", volume: 40, volumeUnit: "gal", dims: "36 × 18 × 16 in", started: "2025-02-08", today: "2026-12-23",

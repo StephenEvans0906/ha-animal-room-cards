@@ -68,7 +68,7 @@ try { ({ chromium } = require("playwright")); S = require("../scripts/store-shot
       const c = document.querySelector("fish-room-card"), T = c._model().tanks, f = (t) => c._appCardFacts(t);
       const by = (n) => T.find((t) => t.name === n);
       const asNeeded = { ...by("Axolotl Tank"), wcDays: "0", nextWc: null, testInfo: null };
-      return { guppy: f(by("Guppy Tank")), betta: f(by("Betta Sorority")), axo: f(by("Axolotl Tank")), need: f(asNeeded), never: f({ ...asNeeded, lastWc: null }) };
+      return { guppy: f(by("Guppy Tank")), betta: f(by("Planted Community")), axo: f(by("Axolotl Tank")), need: f(asNeeded), never: f({ ...asNeeded, lastWc: null }) };
     });
     assert.strictEqual(st.guppy.level, "late", JSON.stringify(st.guppy)); assert.ok(/Overdue/.test(st.guppy.status));
     assert.strictEqual(st.betta.level, "due", `due in 1 day is amber (${st.betta.status})`);
