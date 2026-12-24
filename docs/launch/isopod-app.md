@@ -73,9 +73,14 @@ ready for iPhone, with a phone layout like Siphon's. Working name **Isopod Grove
   - Archiving a colony frees a place.
   - Test builds are Pro for everyone, with "Preview Free Version" to try the limit (as in Siphon).
 - **Owner-only Home Assistant link:** stays off. Seven taps on the build line only says it isn't in this build. There's no password or HA code in the app (test950).
+- **Toasts never cover a sheet** (as Siphon): sheets and the app's own sheets end above the toast, the Log button rises over it, and a tap puts it away (Undo still works).
+- **Photos in the backup file:** Save A Backup File (and the card's Full Backup) holds every colony photo. Restore adds them back: valid images on colony keys only, nothing on the phone removed. If photos can't be kept, the data still restores and the toast says so.
+- **Pro billing behind `IsoPro`:** `apps/isopod/src/isobilling.js` is a copy of Siphon's `billing.js` (Siphon's file is unchanged), with the product IDs from `app.config.json` → `products` (placeholders: `isopod_pro`, `isopod_pro_sub` with base plans `monthly`/`yearly` and offer `yearly-trial`; iPhone `isopod_pro_monthly`/`isopod_pro_yearly`). It loads only in store builds with `proOnSale: true`; test builds never touch it. The Pro sheet then shows the store's prices, Buy, Restore Purchase and Manage Subscription. With `proOnSale: false` (now), store builds show the limit and "isn't on sale yet".
+- **iPhone project:** generated in CI (`scripts/ios.js`: `cap add ios`) with the app's view controller, the IsoWidget plugin (same JS call as Android) and a WidgetKit "Due Today" widget (small, medium, large, Lock Screen), added to the Xcode project by `native/ios/add-widget.rb` and sharing App Group `group.<appId>`. `.github/workflows/isopod-ios.yml` compiles app and widget for the simulator on GitHub's Macs (unsigned, no Codemagic) and launches it.
+- **Store pack:** `apps/isopod/store/`: icon 512, feature graphic 1024×500, and 7 captioned 1080×1920 screenshots from the real app with sample data (`make-store.js` makes them again after a rename). Privacy page: `site/isopod/privacy.html`, its own page so Siphon's stays as it is (noindex until release).
 - **Rules followed:** toasts on every action, Title Case labels (test955 checks the app's own), US units, safe areas on all four sides, 48 px or larger tap targets, sizes in em so 130% text wraps instead of clipping, and the Isopod Grove theme (`I_THEME`) kept as is.
 
-## Tests (test950-test955, all passing locally)
+## Tests (test950-test957, all passing locally)
 
 `test/iso-boot.js` boots the real app page in jsdom with the phone's files in memory.
 
@@ -88,6 +93,8 @@ ready for iPhone, with a phone layout like Siphon's. Working name **Isopod Grove
 - **953:** the Pro gate on every path.
 - **954:** backup to restore round trip, Undo Restore, bad files refused, CSV through the share sheet, widget data.
 - **955:** reminders (on, time, redone, off, blocked), layout rules, Title Case.
+- **956:** the toast never covers a sheet; photos in the backup file and back.
+- **957:** store billing with a fake Google Play: prices, trial, cancel, buy, restore; nothing loaded when not on sale or in test builds.
 
 ## Decisions for Stephen
 
@@ -98,23 +105,18 @@ ready for iPhone, with a phone layout like Siphon's. Working name **Isopod Grove
 2. **The ID itself.** Confirm `app.onemoretank.isopods` (or e.g. `app.onemoretank.grove`) before the first upload.
 3. **Free limit and price.**
    - Placeholder: 3 active colonies, with Siphon's prices shown ($4.99 a month, $39.99 a year with a 7-day trial, $99.99 lifetime).
-   - `proOnSale` is false: store builds show the limit with no way to buy yet. Billing (Siphon's `billing.js`) isn't wired in.
+   - `proOnSale` is false: store builds show the limit with no way to buy yet. Billing is wired: create the products named in `app.config.json` → `products` (or rename them there), then set `proOnSale: true`.
 4. **Icon.** A simple gold isopod on moss green (vector, in `native/android/res/drawable/iso_launcher_fg.xml`). It's a placeholder.
 5. **Feedback address.** It's `siphon.app.help@gmail.com` for now. Use a studio-wide address if you set one up (it's in `app.config.json`).
 
 ## What's left
 
-- **Billing:** Play products, then wire `billing.js` (or a copy) to `IsoPro`.
+- **Billing:** Stephen creates the Play products (and App Store ones for iPhone) and sets `proOnSale: true`. Then a real purchase test in the closed test.
 - **iPhone:**
-  - `npx cap add ios` on Codemagic or a Mac, with the same safe-area handling as Siphon's `ios.js`.
-  - The iPhone widget.
-  - The Codemagic workflow. Nothing was started.
+  - Signing, App Group and TestFlight (Codemagic or a Mac with the Apple account). Only the simulator compile check runs today.
+  - Siphon's extra iPhone polish (`ios.js`: text size, status bar) wasn't copied; safe areas come from CSS `env()`.
 - **Owner Home Assistant sync:** port `sync.js` and `haauth.js` with the isopod lists (7 taps plus a password, off in store builds).
-- **Photos:** photos are kept on the phone (the card's IndexedDB), but they aren't in the backup file yet.
-- **Store pack:**
-  - `apps/isopod/store/listing.md` is drafted.
-  - Still needed: privacy page, feature graphic, 7 screenshots with demo data (`capture.js` is a start), Play Console app and upload key (`scripts/make-upload-key.sh` on the HA box).
-  - The closed test with 12 testers.
+- **Store pack:** Play Console app, upload key (`scripts/make-upload-key.sh` on the HA box), data-safety form, the closed test with 12 testers. The images need making again after a rename (`make-store.js`).
 - **Test rounds** (TESTING.md: A users and careless input, C code review) and a visual audit on a real phone. Nothing here was checked on a physical device. The emulator job passed (Android 15 Pixel 6: installs, opens, no crash, no page errors). Its screenshots are in the run's `isopod-emulator-shots` artifact; they weren't viewed from the cloud session.
 - **Smaller items:**
   - Quick Tips tour.
@@ -126,7 +128,8 @@ ready for iPhone, with a phone layout like Siphon's. Working name **Isopod Grove
 
 - `cards/isopod-room-card.js`: the app-layout hook in `_render` and the research-off tile text. The dashboard output is unchanged (test950).
 - `dist/ha-animal-room-cards.js`: rebuilt.
-- `test/run.js`: test950-955 appended.
+- `test/run.js`: test950-957 appended.
+- New site page `site/isopod/privacy.html` (Siphon's `site/privacy.html` untouched).
 
 Everything else is new: `apps/isopod/**`, `test/iso-boot.js`, `test/test950-955.js`, `.github/workflows/isopod-apk.yml`,
 `docs/design/isopod-app/`, `docs/launch/isopod-app*.md`.
