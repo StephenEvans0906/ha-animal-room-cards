@@ -36,7 +36,7 @@ const IMG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP8=";
   // 12. file named by the phone's date
   a.shared.length = 0; await a.w.IsoApp.action("backup"); await tick(120);
   const d = new a.w.Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  check(a.shared.some((x) => x.name === `isopod-grove-backup-${day}.json`), "backup file named by the phone's own date");
+  check(a.shared.some((x) => x.name === `corkbark-backup-${day}.json`), "backup file named by the phone's own date");
 
   // 5. one Add Supply button, and it opens the form
   await a.tab("more");

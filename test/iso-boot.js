@@ -26,7 +26,7 @@ async function boot({ files = {}, now = NOW, test = true, freeColonies = 3, prev
     ...(store ? { NativePurchases: store } : {}),
     App: { addListener(ev, fn) { if (ev === "backButton") backs.push(fn); return { remove() {} }; }, async minimizeApp() { left.n++; } } } };
   w.ARC_DEVICE_DATES = true;
-  w.ISO_CONFIG = { appId: "app.onemoretank.isopods", appName: "Isopod Grove", developer: "One More Tank Studio", feedbackEmail: "help@example.com", freeColonies, proOnSale, products: { lifetime: "isopod_pro", sub: "isopod_pro_sub" }, build: { number: 7, commit: "abc1234", date: "2026-12-24", test } };
+  w.ISO_CONFIG = { appId: "app.onemoretank.isopods", appName: "Corkbark", developer: "One More Tank Studio", feedbackEmail: "help@example.com", freeColonies, proOnSale, products: { lifetime: "isopod_pro", sub: "isopod_pro_sub" }, build: { number: 7, commit: "abc1234", date: "2026-12-24", test } };
   for (const f of SCRIPTS) w.eval(read(f));
   for (let i = 0; i < 40 && !w.document.querySelector("isopod-room-card"); i++) await tick(20);
   await tick(80);

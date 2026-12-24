@@ -4,7 +4,8 @@
 // share sheet, sample colonies, Send Feedback, Phone Data, the home-screen widget. No Home Assistant link in this build.
 (function () {
   "use strict";
-  const CFG = window.ISO_CONFIG || { appName: "Isopod Grove", freeColonies: 3, build: { number: 0, test: true } };
+  const CFG = window.ISO_CONFIG || { appName: "Corkbark", freeColonies: 3, build: { number: 0, test: true } };
+  const BRAND = String(CFG.appName || "Corkbark").replace(/ Test$/, ""); // the app's name without "Test"
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const CAP = window.Capacitor || null, P = (CAP && CAP.Plugins) || {};
@@ -115,8 +116,8 @@
   }
   // → {ok, parsed (FishStore.parseBackup's result), counts} or {ok:false, error}
   function readBackup(text, opts = {}) {
-    let doc; try { doc = JSON.parse(String(text || "").replace(/^\uFEFF/, "")); } catch (e) { return { ok: false, error: "That file isn't an Isopod Grove backup (it can't be read)." }; }
-    if (!doc || typeof doc !== "object" || doc.format !== "isopod-backup" || !doc.lists || typeof doc.lists !== "object") return { ok: false, error: "That file isn't an Isopod Grove backup. Use More → Save A Backup File." };
+    let doc; try { doc = JSON.parse(String(text || "").replace(/^\uFEFF/, "")); } catch (e) { return { ok: false, error: `That file isn't a ${BRAND} backup (it can't be read).` }; }
+    if (!doc || typeof doc !== "object" || doc.format !== "isopod-backup" || !doc.lists || typeof doc.lists !== "object") return { ok: false, error: `That file isn't a ${BRAND} backup. Use More → Save A Backup File.` };
     if (typeof doc.v === "number" && doc.v > 1) return { ok: false, error: "This backup was made by a newer version. Update the app first." };
     const lists = {};
     // (the card's own Full Backup, on the dashboard or here, keeps each record's JSON as `data`; the app's as `description`)
@@ -246,17 +247,17 @@
     $("dbak").onclick = () => { closeSheet(); action("backup"); };
   }
   function privacySheet() {
-    sheet("🔒 Privacy", `<p>${esc(CFG.appName)} has no account, no ads and no tracking. Your colonies, log, money and photos are kept on this phone only.</p>
+    sheet("🔒 Privacy", `<p>${esc(BRAND)} has no account, no ads and no tracking. Your colonies, log, money and photos are kept on this phone only.</p>
       <p>Nothing leaves the phone unless you send it: a backup or export you share, or feedback you email.</p>`);
   }
   function feedback() {
     const b = CFG.build || {};
     const body = `\n\n—\n${CFG.appName} build ${b.number || "?"} (${b.commit || "local"}) · ${navigator.userAgent}`;
-    const url = `mailto:${CFG.feedbackEmail}?subject=${encodeURIComponent(`${CFG.appName} Feedback`)}&body=${encodeURIComponent(body)}`;
+    const url = `mailto:${CFG.feedbackEmail}?subject=${encodeURIComponent(`${BRAND} Feedback`)}&body=${encodeURIComponent(body)}`;
     if (window.__openUrl) window.__openUrl(url); else window.location.href = url;
   }
   function action(name) {
-    if (name === "backup") return backupFile().then((doc) => { if (!doc.photosError) return doc; toast(`⚠️ Photos Couldn't Be Read (${doc.photosError}): The Backup Has Everything Else`); return new Promise((r) => setTimeout(() => r(doc), 2500)); }).then((doc) => shareFile(`isopod-grove-backup-${localDay()}.json`, JSON.stringify(doc, null, 1), "application/json"));
+    if (name === "backup") return backupFile().then((doc) => { if (!doc.photosError) return doc; toast(`⚠️ Photos Couldn't Be Read (${doc.photosError}): The Backup Has Everything Else`); return new Promise((r) => setTimeout(() => r(doc), 2500)); }).then((doc) => shareFile(`${BRAND.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-backup-${localDay()}.json`, JSON.stringify(doc, null, 1), "application/json"));
     if (name === "restore") return $("file").click();
     if (name === "pro") return proSheet();
     if (name === "storage") return dataSheet();

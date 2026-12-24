@@ -1,7 +1,7 @@
 {
   "name": "isopod-grove-app",
   "private": true,
-  "description": "Isopod Grove phone app (Capacitor shell around the Isopod card)",
+  "description": "Corkbark phone app (Capacitor shell around the Isopod card)",
   "scripts": {
     "build": "node scripts/build.js",
     "android": "node scripts/build.js && node scripts/android.js"

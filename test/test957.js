@@ -31,7 +31,7 @@ const addVia = async (a, name) => { await a.click("#addbtn", 60); a.type("#newna
   st.cancel = false; body().querySelector('[data-buy="yearly"]').click(); await tick(200);
   const buy = st.calls.filter((c) => c[0] === "buy").pop();
   check(buy[1] === "isopod_pro_sub" && buy[2] === "yearly" && buy[3] === "yt", "yearly bought with the trial offer, Isopod product ids");
-  check(a.w.IsoPro.active === true && /Pro Unlocked: Thank You/.test(a.toast()) && /Isopod Grove Pro/.test(a.toast()) && st.calls.some((c) => c[0] === "ack"), "Pro on, acknowledged, thanked by name");
+  check(a.w.IsoPro.active === true && /Pro Unlocked: Thank You/.test(a.toast()) && /Corkbark Pro/.test(a.toast()) && st.calls.some((c) => c[0] === "ack"), "Pro on, acknowledged, thanked by name");
   a.w.document.getElementById("sheetx").click(); await tick(30);
   await a.tab("colonies"); await addVia(a, "D Four");
   check(a.bins().length === 4, "Pro: a 4th colony fits");

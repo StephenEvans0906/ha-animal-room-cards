@@ -1,4 +1,4 @@
-# Isopod Grove app (working name)
+# Corkbark (the Isopod app)
 
 A phone app made from the Isopod Grove Home Assistant card: works fully offline, no account. Separate from Siphon
 (`app/`), which this folder never changes (test950).
@@ -14,7 +14,7 @@ A phone app made from the Isopod Grove Home Assistant card: works fully offline,
 - `scripts/android.js` + `native/android/`: the Android project is generated (`cap add android`) and this overlay applied
   (MainActivity with safe-area insets, the Due Today widget, icon, test-build name and signing).
 - CI: `.github/workflows/isopod-apk.yml` builds the debug APK and an emulator start check on pushes to
-  `claude/app-isopod`; newest APK: https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/isopod-latest/isopod-grove.apk
+  `claude/app-isopod`; newest APK: https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/isopod-latest/corkbark.apk
 - Tests: test950-954 (`test/iso-boot.js` boots the app in jsdom). Screenshots: `docs/design/isopod-app/capture.js`.
 
 Local preview: `node apps/isopod/scripts/build.js`, then open `apps/isopod/www/index.html` in a browser (data in

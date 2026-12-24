@@ -15,7 +15,7 @@
 // There's no server-side check (there's no server): a rooted phone could fake the cached flag. Accepted for a hobby app.
 (function (root) {
   const CFGP = (root && root.ISO_CONFIG && root.ISO_CONFIG.products) || {};
-  const PRO = `${(root && root.ISO_CONFIG && root.ISO_CONFIG.appName) || "Isopod Grove"} Pro`.replace(/ Test Pro$/, " Pro");
+  const PRO = `${(root && root.ISO_CONFIG && root.ISO_CONFIG.appName) || "Corkbark"} Pro`.replace(/ Test Pro$/, " Pro");
   const PRODUCT = CFGP.lifetime || "isopod_pro"; // lifetime (the one-time product)
   const SUB = CFGP.sub || "isopod_pro_sub"; // monthly and yearly
   // plan -> how the store sells it (an iPhone build puts its own product ids here: separate products, no base plans)
