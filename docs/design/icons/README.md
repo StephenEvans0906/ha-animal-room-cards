@@ -1,6 +1,6 @@
 # App icon set (Siphon, Leaflitter, Corkbark)
 
-Stephen approved these on 24 Dec 2026 (revised the same evening): Leaflitter = slate-gray isopod seen from above (#a3afb8, dark #6b7780) on brown with light-green leaves (#b9eaa0); Corkbark = orange chameleon (#f0a344, dark #b8701f, sun #ffd27a) on forest green, stripes clipped to the body.
+Stephen approved these on 24 Dec 2026 (revised the same evening): Leaflitter = slate-gray isopod in a long, low side view (overlapping plates, legs, antennae, tail points) (#a3afb8, dark #6b7780) on brown with light-green leaves (#b9eaa0); Corkbark = orange chameleon (#f0a344, dark #b8701f, sun #ffd27a) on forest green, stripes clipped to the body.
 They follow Siphon's icon formula so the three read as one bundle:
 
 - Dark radial background lit from the top-left, one color per app (Siphon teal, Leaflitter leaf-litter brown #4a3020 → #140b06, Corkbark forest green #1f4a2a → #06140a).
