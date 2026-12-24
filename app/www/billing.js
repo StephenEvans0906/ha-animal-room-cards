@@ -32,7 +32,9 @@
   const cancelled = (e) => codeOf(e) === "USER_CANCELED" || /cancel/i.test(msgOf(e));
   const pendingErr = (e) => codeOf(e) === "PURCHASE_PENDING" || /pending/i.test(msgOf(e));
   const ownedErr = (e) => codeOf(e) === "ITEM_ALREADY_OWNED" || /already owned/i.test(msgOf(e));
-  // Android: "1" purchased, "0" pending. A purchase without the field (older plugin builds) came back from a finished buy.
+  // Android: "1" purchased, "2" pending (the Billing Library's Purchase.PurchaseState, which the plugin passes on as it is;
+  // its docs say "0", which is UNSPECIFIED_STATE: read as pending too, never as Pro). A purchase without the field (older
+  // plugin builds) came back from a finished buy.
   // iPhone (StoreKit 2): no such field, a refunded or revoked purchase carries its revocationDate and counts as not owned.
   const stateOf = (t) => (t && t.revocationDate ? "revoked" : t && t.purchaseState != null ? String(t.purchaseState) : "1");
   const ASK_MS = 24 * 3600000; // iPhone: Ask To Buy waits at most a day for a parent's answer
@@ -48,7 +50,7 @@
     if (!kind) return "none";
     const s = stateOf(t);
     if (s === "revoked") return "none";
-    if (s === "0") return "pending";
+    if (s === "2" || s === "0") return "pending";
     if (s !== "1") return "none";
     if (kind === "lifetime") return "pro";
     // a subscription: Google Play lists it only while it gives access (active, or in its grace period); a store that
@@ -101,7 +103,7 @@
 
     // what the store says this account has (a check, a restore, or a purchase finishing while the app runs)
     async function apply(list, why) {
-      const was = active(), wasPending = st.pending;
+      const was = active(), wasPending = st.pending, wasSub = !!st.sub && !st.owned;
       let owned = false, sub = null, pending = false;
       for (const t of list) {
         const g = givesPro(t, ios);
@@ -115,7 +117,8 @@
       const is = active();
       if (is && !was && why !== "restore" && (why === "buy" || why === "update" || wasPending)) toast(thanks[owned ? "lifetime" : (sub && sub.plan) || "monthly"]);
       // Pro ended (a subscription ran out or was refunded, or a refund took the lifetime purchase back)
-      if (was && !is && why !== "buy") toast("⚠️ Siphon Pro Has Ended On This Google Account: Back To Siphon Free (Nothing Is Deleted)");
+      // (a subscription: Google Play stops listing it on account hold too, when a renewal payment keeps failing)
+      if (was && !is && why !== "buy") toast(`⚠️ Siphon Pro Has Ended On This Google Account: Back To Siphon Free (Nothing Is Deleted)${wasSub ? ". If A Payment Failed, Update Your Payment Method, Then Tap Restore Purchase" : ""}`);
       return is ? "owned" : st.pending ? "pending" : "none";
     }
     // ask the store what this account has (run inside the queue): the one-time product and the subscription
