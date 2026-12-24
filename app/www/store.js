@@ -11,7 +11,12 @@
   const JOURNAL = "journal.json";
   const BACKUP_FORMAT = "fish-room-backup";
   const BACKUP_VERSION = 1;
-  const NAME_MAX = 200; // longest name kept (a tank, a log line, a supply)
+  const NAME_MAX = 200; // longest name kept (a tank, a supply, a livestock row)
+  // A log entry's line is built from its date, tank name, kind, what (each up to 200) and count / percent / price, so it can
+  // be longer than a name: cutting it at 200 made a restored entry lose its count and price from the line (data safety
+  // round trip, test780). It is still capped, so a crafted file can't bring in a huge line.
+  const LINE_MAX = 2000;
+  const capOf = (list) => (list === "log" || list === "deleted" ? LINE_MAX : NAME_MAX);
   const LOST_FILE = "lost.json"; // lists whose files were missing at start-up, until a sync has dealt with them
   const STATE_FILE = "sync-state.json";
 
@@ -130,7 +135,7 @@
         const before = sc.dropped ? "" : JSON.stringify(d);
         cleanRecord(name, d);
         const after = JSON.stringify(d);
-        out.push({ uid: newUid(), summary: it.summary.length > NAME_MAX ? it.summary.slice(0, NAME_MAX) : it.summary, status: it.status === "completed" ? "completed" : "needs_action", description: after === before ? it.description : after });
+        out.push({ uid: newUid(), summary: it.summary.length > capOf(name) ? it.summary.slice(0, capOf(name)) : it.summary, status: it.status === "completed" ? "completed" : "needs_action", description: after === before ? it.description : after });
       }
       lists[name] = out;
     }
@@ -188,7 +193,7 @@
     if (sc.bad) return { summary, description: it.description, changed: false, bad: sc.bad };
     const before = sc.dropped ? "" : JSON.stringify(d);
     cleanRecord(list, d);
-    if (summary.length > NAME_MAX) summary = summary.slice(0, NAME_MAX);
+    if (summary.length > capOf(list)) summary = summary.slice(0, capOf(list));
     const after = JSON.stringify(d);
     const changed = after !== before || summary !== it.summary;
     return { summary, description: after === before ? it.description : after, changed, bad: null };
@@ -513,5 +518,5 @@
     return localStorageBackend(g.localStorage);
   }
 
-  return { Store, LISTS, JOURNAL, parseBackup, cleanItem, NAME_MAX, countsOf, validDate, hashText, memoryBackend, capacitorBackend, localStorageBackend, defaultBackend, BACKUP_FORMAT, BACKUP_VERSION };
+  return { Store, LISTS, JOURNAL, parseBackup, cleanItem, NAME_MAX, countsOf, validDate, hashText, memoryBackend, capacitorBackend, localStorageBackend, defaultBackend, BACKUP_FORMAT, BACKUP_VERSION, LINE_MAX };
 });
