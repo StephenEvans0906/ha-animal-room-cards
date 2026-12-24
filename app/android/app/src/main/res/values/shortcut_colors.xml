@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the long-press shortcut icons' background (SiphonShortcuts): the widget icon circle's colour -->
+    <color name="sc_bg">#1E3D47</color>
+</resources>

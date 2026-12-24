@@ -1026,6 +1026,42 @@ class FishRoomCard extends RoomCardBase {
     // (at: when it was ticked, so the day's list keeps it in time order)
     return this._script("fish_log", { ...row.log, tank: t.id, ...(realDate(date) && date <= todayStr() ? { date, ...(Number(at) > 0 ? { at: Number(at) } : {}) } : {}) });
   }
+  // A home screen shortcut, an iPhone quick action or Siri (tests 880-889; the app, through the widget's open note):
+  // kind wc / feed / test opens that log form. The tank: the one named (a Siri tank), else the only one, else the one
+  // with that task most overdue today, else the Log sheet asks (the kind's button in focus). Opening a form is free (the
+  // save is the same as a tap in the app); logging without opening Siphon is the widget's Siphon Pro rule (Swift).
+  // Returns {ok, tank?, how: "form" | "sheet"} or {ok: false, error}.
+  shortcutOpen(kind, tankId) {
+    const NAMES = { wc: "Water Change", feed: "Feeding", test: "Water Test" };
+    if (!Object.prototype.hasOwnProperty.call(NAMES, kind)) { this._toast("⚠️ Siphon Doesn't Know That Shortcut"); return { ok: false, error: "Unknown Shortcut" }; }
+    const s = this._state, tanks = this._model().tanks || [], app = this._app();
+    const live = tanks.filter((x) => x && x.id && !x.archived && !x.planned && !x.broken);
+    const ok = live.filter((x) => !this._isPaused(x));
+    let t = null;
+    const named = typeof tankId === "string" && tankId ? tankId.slice(0, 80) : "";
+    if (named) {
+      const pt = live.find((x) => x.id === named);
+      if (pt && this._isPaused(pt)) { Object.assign(s, { modal: null, open: null, logSheet: false }); this._pausedInfo(pt); return { ok: false, error: "Paused" }; }
+      t = pt || null;
+      if (!t) this._toast("⚠️ That Tank Is Gone Or Archived · Pick A Tank");
+    }
+    if (!ok.length) { this._toast("⚠️ Add A Tank First, Then Log From Here"); return { ok: false, error: "No Tanks" }; }
+    if (!t && ok.length === 1) t = ok[0];
+    if (!t) {
+      const rows = (() => { try { return this.widgetRows() || []; } catch (e) { return []; } })().filter((r) => r.kind === kind && ok.some((x) => x.id === r.tank));
+      const top = rows.sort((a, b) => (b.late || 0) - (a.late || 0))[0];
+      if (top) t = ok.find((x) => x.id === top.tank);
+    }
+    if (!t && app) { // several tanks, none due: the Log sheet, that kind's button ready
+      Object.assign(s, { modal: null, open: null, editing: null, editLog: null, confirmDel: null, logSheet: true, logMulti: false, logMk: null, logQ: "" });
+      this._render(); this._appFocus = `[data-logkind="${kind}"]`; this._appDoFocus();
+      return { ok: true, how: "sheet" };
+    }
+    if (!t) t = ok[0];
+    if (app) { s.modal = null; s.open = null; s.logTank = t.uid; this._appLogKind(kind); }
+    else { Object.assign(s, { modal: null, open: t.uid, sharing: null, ev: kind, whatSel: null }); this._skipIds = F_NEW_EV; this._render(); }
+    return { ok: true, tank: t.id, how: "form" };
+  }
   // ---- Smart Reminders (tests 480-489): each tank's usual rhythm, learned from its log (the math and the wording are in
   // app/www/habits.js, window.SiphonHabits; without it nothing shows). Tasks: water changes, each gear piece (each of its
   // buttons' words), water tests, each dose (not a treatment course's), feedings. A task with a fixed schedule never nudges

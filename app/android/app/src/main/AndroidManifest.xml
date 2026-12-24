@@ -103,6 +103,14 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+        <!-- the long-press shortcuts on the icon (SiphonShortcuts): leaves the open note, opens Siphon -->
+        <activity
+            android:name=".ShortcutOpenActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity
             android:name=".ReminderOpenActivity"
             android:exported="false"

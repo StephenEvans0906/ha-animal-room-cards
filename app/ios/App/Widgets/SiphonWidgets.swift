@@ -12,15 +12,15 @@ enum SiphonWidgetsMain {
 
 @available(iOS 17.0, *)
 struct SiphonWidgets: WidgetBundle {
-    var body: some Widget { TodayWidget(); NextUpWidget(); TankWidget(); WaterWidget() }
+    var body: some Widget { TodayWidget(); NextUpWidget(); TankWidget(); WaterWidget(); LockWidget() }
 }
 
 struct SiphonWidgets16: WidgetBundle {
-    var body: some Widget { TodayWidget(); NextUpWidget(); TankWidget16(); WaterWidget16() }
+    var body: some Widget { TodayWidget(); NextUpWidget(); TankWidget16(); WaterWidget16(); LockWidget() }
 }
 
 enum Kind {
-    static let today = "SiphonToday", nextUp = "SiphonNextUp", tank = "SiphonTank", water = "SiphonWater"
+    static let today = "SiphonToday", nextUp = "SiphonNextUp", tank = "SiphonTank", water = "SiphonWater", lock = "SiphonLock"
 }
 
 // MARK: - timelines
@@ -139,5 +139,89 @@ struct WaterWidget16: Widget {
         StaticConfiguration(kind: Kind.water, provider: PlainProvider(water: true)) { WaterView(m: $0.moment) }
             .configurationDisplayName("Water Tests").description(waterText)
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge]).contentMarginsDisabled()
+    }
+}
+
+// MARK: - Lock Screen (tests 880-889; iOS 16): how many are due today and the next task. A tap opens Today.
+
+struct LockWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: Kind.lock, provider: PlainProvider()) { LockView(m: $0.moment) }
+            .configurationDisplayName("Due Today")
+            .description("How many tasks are due today and the next one, on your Lock Screen.")
+            .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+/// What the Lock Screen shows: tasks still to do today (one logged on the widget or by Siri is done) and the most
+/// overdue. Before Siphon has written today's rows, only the count from the 14-day list.
+struct LockFacts {
+    var due = 0, next: Row?, blocker: String?
+
+    init(_ m: Moment) {
+        if let b = m.blocker { blocker = b.short; return }
+        guard let snap = m.snap else { return }
+        if snap.rowsAreFor(m.now) {
+            let rows = snap.rows(on: m.now).filter { !m.state.covers($0.raw, on: m.today) }
+            due = rows.count
+            next = rows.max { $0.late < $1.late }
+        } else { due = snap.dueCount(m.today) }
+    }
+
+    var headline: String { due == 0 ? "All Caught Up" : "\(due) Due Today" }
+    func late(_ r: Row) -> String { r.late > 0 ? " · \(r.late)d Late" : "" }
+}
+
+struct LockView: View {
+    let m: Moment
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        let f = LockFacts(m)
+        content(f)
+            .widgetURL(Goto.today.url)
+            .modifier(LockBackground())
+    }
+
+    @ViewBuilder private func content(_ f: LockFacts) -> some View {
+        switch family {
+        case .accessoryCircular:
+            ZStack {
+                AccessoryWidgetBackground()
+                if f.blocker != nil {
+                    Image(systemName: "drop.fill").font(.title2)
+                } else if f.due == 0 {
+                    VStack(spacing: 0) { Image(systemName: "checkmark").font(.title3.weight(.bold)); Text("Done").font(.caption2) }
+                } else {
+                    VStack(spacing: -2) { Text("\(f.due)").font(.title2.weight(.bold)).minimumScaleFactor(0.6); Text("Due").font(.caption2) }
+                }
+            }
+            .accessibilityLabel(f.blocker ?? (f.due == 0 ? "Siphon: All Caught Up" : "Siphon: \(f.due) Due Today"))
+        case .accessoryInline:
+            if let b = f.blocker { Label("Siphon: \(b)", systemImage: "drop.fill") }
+            else if let n = f.next { Label("\(f.due) Due · \(n.name)", systemImage: "drop.fill") }
+            else { Label(f.due == 0 ? "Siphon: All Caught Up" : "Siphon: \(f.due) Due Today", systemImage: "drop.fill") }
+        default:
+            VStack(alignment: .leading, spacing: 1) {
+                Label(f.blocker == nil ? f.headline : "Siphon", systemImage: f.due == 0 && f.blocker == nil ? "checkmark.circle.fill" : "drop.fill")
+                    .font(.headline).widgetAccentable().lineLimit(1)
+                if let b = f.blocker {
+                    Text(b).lineLimit(1)
+                } else if let n = f.next {
+                    Text(n.name).lineLimit(1)
+                    Text("\(n.tankShort)\(f.late(n))").foregroundStyle(.secondary).lineLimit(1)
+                } else {
+                    Text(f.due == 0 ? "Nothing Due Today" : "Open Siphon to see them").lineLimit(2)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// iOS 17 asks every widget for a container background; the Lock Screen's is the system's own.
+private struct LockBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 17.0, *) { content.containerBackground(for: .widget) { Color.clear } } else { content }
     }
 }

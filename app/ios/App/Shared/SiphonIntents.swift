@@ -12,12 +12,20 @@ extension Notification.Name {
 enum Goto: Equatable {
     case today, pro
     case tank(String, form: String)
+    /// A quick action or Siri (tests 880-889): the log form for wc / feed / test (that tank, or the most due), or Today.
+    case shortcut(String, tank: String)
+
+    /// The kinds the app's shortcutGo knows; anything else is never passed on.
+    static let shortcutKinds: Set<String> = ["wc", "feed", "test", "today"]
 
     var note: [String: Any] {
         switch self {
         case .today: return ["today": true]
         case .pro: return ["pro": true]
         case let .tank(id, form): return ["tank": id, "open": form == "test" ? "test" : "tank"]
+        case let .shortcut(kind, tank):
+            let k = Goto.shortcutKinds.contains(kind) ? kind : "today"
+            return tank.isEmpty || k == "today" ? ["shortcut": k] : ["shortcut": k, "tank": tank]
         }
     }
 
@@ -30,6 +38,9 @@ enum Goto: Equatable {
         case let .tank(id, form):
             c.host = "tank"
             c.queryItems = [URLQueryItem(name: "id", value: id), URLQueryItem(name: "form", value: form)]
+        case let .shortcut(kind, tank):
+            c.host = "shortcut"
+            c.queryItems = [URLQueryItem(name: "kind", value: kind)] + (tank.isEmpty ? [] : [URLQueryItem(name: "tank", value: tank)])
         }
         return c.url!
     }
@@ -44,6 +55,7 @@ enum Goto: Equatable {
         case "today": self = .today
         case "pro": self = .pro
         case "tank" where !q("id").isEmpty: self = .tank(q("id"), form: q("form"))
+        case "shortcut" where Goto.shortcutKinds.contains(q("kind")): self = .shortcut(q("kind"), tank: q("tank"))
         default: return nil
         }
     }
@@ -95,9 +107,9 @@ struct OpenSiphonIntent: AppIntent {
     }
 }
 
-// MARK: - the tank a Tank or Water widget shows (hold the widget, Edit Widget)
+// MARK: - the tank a Tank or Water widget shows (hold the widget, Edit Widget), and Siri's tank (iOS 16)
 
-@available(iOS 17.0, *)
+@available(iOS 16.0, *)
 struct TankEntity: AppEntity {
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "Tank"
     static var defaultQuery = TankQuery()
@@ -114,7 +126,7 @@ struct TankEntity: AppEntity {
     }
 }
 
-@available(iOS 17.0, *)
+@available(iOS 16.0, *)
 struct TankQuery: EntityQuery {
     func entities(for ids: [String]) async throws -> [TankEntity] {
         let all = SiphonStore.shared.snapshot()?.tanks ?? []
