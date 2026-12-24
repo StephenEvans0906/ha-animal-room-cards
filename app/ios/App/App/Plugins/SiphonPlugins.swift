@@ -43,7 +43,7 @@ final class SiphonWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
     /// Hands over (and clears) the rows logged on a widget or a reminder, and what Siphon should open on.
     @objc func takeQueue(_ call: CAPPluginCall) {
         do {
-            let r = try SiphonStore.shared.take()
+            let r = try SiphonStore.shared.handOver()
             call.resolve(["queue": json(r.queue) ?? "[]", "open": r.open.flatMap(json) ?? ""])
         } catch { call.reject("Couldn't read the widget's taps: \(error.localizedDescription)") }
     }

@@ -24,7 +24,7 @@ final class WidgetSnapshots: XCTestCase {
     private func draw<V: View>(_ name: String, _ family: WidgetFamily, _ view: V, type: DynamicTypeSize = .large, mode: WidgetRenderingMode = .fullColor) throws {
         for (device, table) in sizes {
             let size = table[family]!
-            let v = view.environment(\.widgetFamily, family).environment(\.widgetRenderingMode, mode).environment(\.siphonStandalone, true)
+            let v = view.environment(\.testFamily, family).environment(\.testMode, mode).environment(\.siphonStandalone, true)
                 .environment(\.dynamicTypeSize, type).environment(\.colorScheme, .dark)
                 .frame(width: size.width, height: size.height).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             let r = ImageRenderer(content: v)
@@ -48,9 +48,16 @@ final class WidgetSnapshots: XCTestCase {
         guard let cg = i.cgImage else { return 0 }
         let n = 64
         var px = [UInt8](repeating: 0, count: n * n * 4)
-        let c = CGContext(data: &px, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-        c?.draw(cg, in: CGRect(x: 0, y: 0, width: n, height: n))
-        return Set((0..<(n * n)).map { Int(px[$0 * 4]) >> 3 << 10 | Int(px[$0 * 4 + 1]) >> 3 << 5 | Int(px[$0 * 4 + 2]) >> 3 }).count
+        px.withUnsafeMutableBytes { buf in
+            let c = CGContext(data: buf.baseAddress, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            c?.draw(cg, in: CGRect(x: 0, y: 0, width: n, height: n))
+        }
+        var seen = Set<Int>()
+        for i in 0..<(n * n) {
+            let r = Int(px[i * 4]) / 8, g = Int(px[i * 4 + 1]) / 8, b = Int(px[i * 4 + 2]) / 8
+            seen.insert(r * 1024 + g * 32 + b)
+        }
+        return seen.count
     }
 
     private let all: [WidgetFamily] = [.systemSmall, .systemMedium, .systemLarge]

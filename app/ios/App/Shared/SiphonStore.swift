@@ -163,7 +163,8 @@ final class SiphonStore {
     func setOpen(_ note: [String: Any]) { try? change { $0.open = note } }
 
     /// Hands the queue and the open note to the app, and clears them.
-    func take() throws -> (queue: [[String: Any]], open: [String: Any]?) {
+    /// (not "take": Swift's optionals have a take() of their own)
+    func handOver() throws -> (queue: [[String: Any]], open: [String: Any]?) {
         try change { s in
             let r = (s.queue, s.open)
             s.queue = []; s.open = nil; s.armed = ""

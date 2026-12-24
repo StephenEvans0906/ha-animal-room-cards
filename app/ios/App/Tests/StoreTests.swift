@@ -46,7 +46,7 @@ final class StoreTests: XCTestCase {
     func testTakeAndPutBack() throws {
         try store.tap("wc|pc", now: now); try store.tap("wc|pc", now: now)
         store.setOpen(Goto.pro.note)
-        let r = try store.take()
+        let r = try store.handOver()
         XCTAssertEqual(r.queue.count, 1)
         XCTAssertEqual(r.open?["pro"] as? Bool, true)
         XCTAssertTrue(store.state().queue.isEmpty)

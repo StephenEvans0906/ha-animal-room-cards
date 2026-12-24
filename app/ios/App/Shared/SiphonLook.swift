@@ -186,6 +186,29 @@ enum PathData {
     }
 }
 
+// MARK: - the widget's size and drawing mode: iOS's own, or what a snapshot test asks for (iOS lets nobody set its own)
+
+private struct TestFamilyKey: EnvironmentKey { static let defaultValue: WidgetFamily? = nil }
+private struct TestModeKey: EnvironmentKey { static let defaultValue: WidgetRenderingMode? = nil }
+extension EnvironmentValues {
+    var testFamily: WidgetFamily? { get { self[TestFamilyKey.self] } set { self[TestFamilyKey.self] = newValue } }
+    var testMode: WidgetRenderingMode? { get { self[TestModeKey.self] } set { self[TestModeKey.self] = newValue } }
+}
+
+@propertyWrapper struct Family: DynamicProperty {
+    @Environment(\.widgetFamily) private var real
+    @Environment(\.testFamily) private var test
+    init() {}
+    var wrappedValue: WidgetFamily { test ?? real }
+}
+
+@propertyWrapper struct RenderMode: DynamicProperty {
+    @Environment(\.widgetRenderingMode) private var real
+    @Environment(\.testMode) private var test
+    init() {}
+    var wrappedValue: WidgetRenderingMode { test ?? real }
+}
+
 // MARK: - pieces every widget uses
 
 /// One line of text at a fixed size (its form was already picked to fit).
@@ -198,7 +221,7 @@ struct Line: View {
 /// The Siphon badge: the white fish on a teal gradient circle.
 struct Badge: View {
     let size: CGFloat
-    @Environment(\.widgetRenderingMode) private var mode
+    @RenderMode private var mode
     var body: some View {
         ZStack {
             if mode == .fullColor {
@@ -216,7 +239,7 @@ struct Badge: View {
 struct Disc: View {
     let icon: Icon, size: CGFloat, color: Color, fill: Color
     init(_ i: Icon, _ s: CGFloat, _ c: Color = Look.teal, _ f: Color = Look.iconBg) { icon = i; size = s; color = c; fill = f }
-    @Environment(\.widgetRenderingMode) private var mode
+    @RenderMode private var mode
     var body: some View {
         ZStack {
             Circle().fill(mode == .fullColor ? fill : Color.white.opacity(0.14))
@@ -232,7 +255,7 @@ enum Check { case none, ring, armed, done, open }
 /// The round check on the right: an empty ring, amber once tapped, green once logged; a row that opens its tank shows ›.
 struct CheckView: View {
     let check: Check, size: CGFloat
-    @Environment(\.widgetRenderingMode) private var mode
+    @RenderMode private var mode
     var body: some View {
         Group {
             switch check {

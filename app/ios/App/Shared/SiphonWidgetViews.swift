@@ -75,7 +75,7 @@ struct Shell<Content: View>: View {
 struct Opens<Content: View>: View {
     let to: Goto
     @ViewBuilder let content: Content
-    @Environment(\.widgetFamily) private var family
+    @Family private var family
     var body: some View {
         if family == .systemSmall {
             if #available(iOS 17.0, *) { Button(intent: OpenSiphonIntent(to)) { content }.buttonStyle(.plain) } else { content }
@@ -181,7 +181,7 @@ struct Message: View {
 
 struct TodayView: View {
     let m: Moment
-    @Environment(\.widgetFamily) private var family
+    @Family private var family
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
@@ -244,7 +244,7 @@ struct TodayView: View {
 
 struct NextUpView: View {
     let m: Moment
-    @Environment(\.widgetFamily) private var family
+    @Family private var family
     @Environment(\.dynamicTypeSize) private var type
 
     private struct Face {
@@ -395,7 +395,7 @@ private struct NoTank: View {
 
 struct TankView: View {
     let m: Moment
-    @Environment(\.widgetFamily) private var family
+    @Family private var family
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
@@ -520,7 +520,7 @@ struct TankView: View {
 
 struct WaterView: View {
     let m: Moment
-    @Environment(\.widgetFamily) private var family
+    @Family private var family
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
