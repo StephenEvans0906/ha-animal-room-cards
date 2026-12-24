@@ -68,6 +68,23 @@ const txt = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : ""), tick
   assert.deepStrictEqual(more, ["camera.a"]);
   $("#hero img").dispatchEvent(new w.Event("error"));
   assert.ok(!$("#hero img"), "a missing photo shows the placeholder");
+  // Tiles say when the picture was taken, and use the event photo when the still fails
+  const Real = w.Image, made = [];
+  w.Image = function () { const i = {}; made.push(i); return i; };
+  const s = w.document.createElement("swipe-cams-card"), chip = () => txt(s.shadowRoot.querySelector("em")), last = () => made[made.length - 1];
+  s.setConfig({ grid: true, items: [{ name: "Front", entity: "camera.a", fallback: "image.a" }] });
+  s.hass = { states: { "camera.a": { state: "idle", last_changed: new Date(2027, 0, 14, 5, 7).toISOString(), attributes: { entity_picture: "/still?token=1" } }, "image.a": { state: new Date(2027, 0, 13, 9).toISOString(), attributes: { entity_picture: "/event" } } } };
+  assert.ok(last().src.startsWith("/still?token=1&t="));
+  last().onload();
+  assert.strictEqual(chip(), "5:07 AM");
+  last().onerror();
+  assert.ok(last().src.startsWith("/event?t="));
+  last().onload();
+  assert.strictEqual(chip(), "Wed, Jan 13");
+  last().onerror();
+  assert.strictEqual(chip(), "No Picture");
+  assert.ok(s.shadowRoot.querySelector("img").hidden);
+  w.Image = Real;
   // Someone is here
   const S = (o) => { hass.states = { ...hass.states, ...o }; c.hass = { ...hass }; };
   S({

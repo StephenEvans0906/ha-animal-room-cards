@@ -279,6 +279,12 @@ const define = (Base) => {
 };
 
 // Cameras you swipe sideways. Pictures are swapped in place, so an update never moves the swipe.
+const seenAt = (iso) => {
+  const d = new Date(iso);
+  if (!Number.isFinite(+d)) return "";
+  const t = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return d.toDateString() === new Date(Date.now()).toDateString() ? t : `${d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}`;
+};
 class SwipeCams extends HTMLElement {
   setConfig(c) {
     if (!c || !Array.isArray(c.items)) throw new Error("swipe-cams-card: items must be an array");
@@ -287,8 +293,9 @@ class SwipeCams extends HTMLElement {
     this.shadowRoot.innerHTML = `<style>:host{display:block}.s{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:26px}.s::-webkit-scrollbar{display:none}
 button{flex:0 0 90%;scroll-snap-align:start;position:relative;aspect-ratio:16/10;border:0;padding:0;border-radius:26px;overflow:hidden;background:var(--in,#222);color:#fff;font:700 16px var(--font,sans-serif);cursor:pointer}button:only-child{flex-basis:100%}@media(min-width:720px){button{flex-basis:100%}}
 img{width:100%;height:100%;object-fit:cover;display:block}img[hidden]{display:none}span{position:absolute;inset:auto 0 0;padding:34px 18px 14px;text-align:left;background:linear-gradient(transparent,#000a)}
+em{position:absolute;right:10px;top:10px;font-size:13px;font-style:normal;padding:3px 9px;border-radius:10px;background:#000a}em:empty{display:none}
 .s.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible;border-radius:0}.g button{border-radius:16px}.g span{padding:24px 12px 8px;font-size:14px}.g+.d{display:none}
-.d{display:flex;justify-content:center;gap:2px;margin-top:4px}.d i{width:8px;height:8px;margin:6px 4px;border-radius:9px;background:var(--muted,#888);opacity:.4;transition:width .2s}.d i.on{width:22px;opacity:1;background:var(--acc,#fff)}:focus-visible{outline:3px solid var(--acc,#fff);outline-offset:-3px}</style><div class="s${c.grid ? " g" : ""}" role="group" aria-label="Cameras">${c.items.map((i, n) => `<button type="button" data-n="${n}"><img alt="" hidden><span></span></button>`).join("")}</div><div class="d" aria-hidden="true">${c.items.map((_, n) => `<i class="${n ? "" : "on"}"></i>`).join("")}</div>`;
+.d{display:flex;justify-content:center;gap:2px;margin-top:4px}.d i{width:8px;height:8px;margin:6px 4px;border-radius:9px;background:var(--muted,#888);opacity:.4;transition:width .2s}.d i.on{width:22px;opacity:1;background:var(--acc,#fff)}:focus-visible{outline:3px solid var(--acc,#fff);outline-offset:-3px}</style><div class="s${c.grid ? " g" : ""}" role="group" aria-label="Cameras">${c.items.map((i, n) => `<button type="button" data-n="${n}"><img alt="" hidden><span></span><em></em></button>`).join("")}</div><div class="d" aria-hidden="true">${c.items.map((_, n) => `<i class="${n ? "" : "on"}"></i>`).join("")}</div>`;
     const s = this.shadowRoot.querySelector(".s"), dots = [...this.shadowRoot.querySelectorAll(".d i")];
     s.addEventListener("scroll", () => { const w = s.firstElementChild ? s.firstElementChild.offsetWidth + 10 : 1, end = s.scrollLeft + s.clientWidth >= s.scrollWidth - 4; const at = end ? dots.length - 1 : Math.round(s.scrollLeft / w); dots.forEach((d, i) => d.classList.toggle("on", i === at)); }, { passive: true });
     s.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: c.items[b.dataset.n].entity }, bubbles: true, composed: true })); });
@@ -305,13 +312,19 @@ img{width:100%;height:100%;object-fit:cover;display:block}img[hidden]{display:no
       const it = this._c.items[n], st = (this._h.states || {})[it.entity], pic = st && st.state !== "unavailable" && st.attributes && st.attributes.entity_picture;
       const img = b.querySelector("img"), label = pic ? it.name : `${it.name} · Offline`, cap = b.querySelector("span");
       if (cap.textContent !== label) cap.textContent = label;
-      if (!pic) { img.hidden = true; b._key = ""; return; }
-      const key = `${pic}|${tick}`;
+      if (!pic) { img.hidden = true; b._key = ""; b.querySelector("em").textContent = ""; return; }
+      const ev = it.fallback && (this._h.states || {})[it.fallback], evPic = ev && ev.state !== "unavailable" && ev.attributes && ev.attributes.entity_picture;
+      const key = `${pic}|${evPic || ""}|${tick}`;
       if (b._key === key) return;
       b._key = key;
-      const pre = new Image();
-      pre.onload = () => { if (b._key === key || img.hidden) { img.src = pre.src; img.hidden = false; } };
-      pre.src = `${pic}${pic.includes("?") ? "&" : "?"}t=${tick}`;
+      // A battery camera only has the last still it took, so the tile says when that was
+      const load = (url, when, next) => {
+        const pre = new Image();
+        pre.onload = () => { if (b._key === key || img.hidden) { img.src = pre.src; img.hidden = false; b.querySelector("em").textContent = seenAt(when); } };
+        pre.onerror = () => { if (next) next(); else if (b._key === key) { img.hidden = true; b.querySelector("em").textContent = "No Picture"; } };
+        pre.src = `${url}${url.includes("?") ? "&" : "?"}t=${tick}`;
+      };
+      load(pic, st.last_changed, evPic ? () => load(evPic, ev.state) : null);
     });
   }
   getCardSize() { return 4; }
@@ -485,7 +498,7 @@ class MonthCard extends HTMLElement {
 .key{display:flex;flex-wrap:wrap;gap:0 2px;margin-top:8px;font-size:14px}.key>*{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;border-radius:14px}.key i{width:11px;height:11px;border-radius:4px}.key button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
 .r{width:100%;display:grid;grid-template-columns:88px 1fr;gap:12px;padding:12px 4px;border-top:1px solid var(--line);text-align:left;font-weight:700;align-items:baseline;overflow-wrap:anywhere}h2+.r{border:0}.r .w{color:var(--acc);font-weight:800}.r span i{display:inline-block;width:9px;height:9px;border-radius:9px;margin-right:8px}.r small{display:block;font-size:14px;font-weight:600;color:var(--muted)}.r .full{white-space:pre-line;margin-top:4px}.r.past{opacity:.55}
 p{margin:0;padding:6px 4px;color:var(--muted)}.err{color:var(--bad)}.mo{min-height:44px;color:var(--acc);font-weight:700;padding:0 4px}
-@media(min-width:720px){.all{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}.m{grid-row:span 2}.d{height:116px;padding:5px 4px}.d em{position:absolute;right:6px;top:5px}.d{position:relative;justify-content:flex-start;gap:3px}.dots{display:none}.names{display:block;font-size:13px;line-height:1.3}.names s{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;text-decoration:none;overflow:hidden;line-height:1.15;margin-bottom:4px;overflow-wrap:anywhere;hyphens:auto;border-left:3px solid var(--e);padding-left:4px}.r{grid-template-columns:78px 1fr}}
+@media(min-width:720px){.all{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.m{grid-column:span 2}.d{height:116px;padding:5px 4px}.d em{position:absolute;right:6px;top:5px}.d{position:relative;justify-content:flex-start;gap:3px}.dots{display:none}.names{display:block;font-size:13px;line-height:1.3}.names s{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-decoration:none;overflow:hidden;line-height:1.15;margin-bottom:4px;overflow-wrap:break-word;border-left:3px solid var(--e);padding-left:4px}.r{grid-template-columns:78px 1fr}}
 </style><div class="all"><section class="m"><div class="nav"><h2>${esc(month)}</h2>${this._off ? `<button type="button" id="n0" data-go="0">Today</button>` : ""}<button type="button" id="np" data-go="-1" aria-label="Month before"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="nn" data-go="1" aria-label="Month after"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="g">${["S", "M", "T", "W", "T", "F", "S"].map((x) => `<span class="h" aria-hidden="true">${x}</span>`).join("")}${cells.join("")}</div>
 <div class="key">${shade ? `<span><i style="background:color-mix(in srgb,var(--info) 60%,var(--surface))"></i>${esc(c.shade.name)}</span>` : ""}${c.calendars.map((x, i) => `<button type="button" id="c${i}" data-cal="${i}" aria-pressed="${!this._hide.has(i)}"><i style="background:${this._col(i)}"></i>${esc(x.name)}</button>`).join("")}</div>${this._err && this._ev ? `<p class="err">${esc(this._err)}</p>` : ""}</section>
 <section><h2>${isToday ? "Today" : esc(full)}${isToday ? `<span>${esc(full)}</span>` : ""}</h2>${wait || this._rows(dayEv) || "<p>Nothing Planned</p>"}</section>
