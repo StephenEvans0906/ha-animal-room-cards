@@ -2249,6 +2249,17 @@ const PHOTOS = (() => {
     // every photo on this device (for a backup)
     async all() { return (await tx("readonly", (st) => reqP(st.getAll()))).filter((x) => x && validData(x.data)).sort(newestFirst); },
     async count() { return (await tx("readonly", (st) => reqP(st.count()))); },
+    // what is stored, without the photos' data: [{id, key, at, size (characters of its data)}], read one photo at a time so
+    // a big collection is never held in memory at once (the app's photo files and backup sizes use it)
+    async index() {
+      return tx("readonly", (st) => new Promise((res, rej) => {
+        const out = [], c = st.openCursor();
+        c.onerror = () => rej(c.error || new Error("storage error"));
+        c.onsuccess = () => { const cur = c.result; if (!cur) { res(out.sort(newestFirst)); return; } const v = cur.value; if (v && validKey(v.key) && typeof v.data === "string" && v.data.startsWith("data:image/")) out.push({ id: v.id, key: v.key, at: v.at, size: v.data.length }); cur.continue(); };
+      }));
+    },
+    // one photo by its id ({id, key, data, at}), or null
+    async get(id) { const x = await tx("readonly", (st) => reqP(st.get(id))); return x && validKey(x.key) && validData(x.data) ? x : null; },
     // puts photos from a backup back. It only adds: ones already here (same key and time) are skipped, and nothing on
     // this device is ever removed (the 12-per-key limit is for new photos taken, not restores). Only base64 image data is
     // accepted; a photo bigger than MAX_DATA is shrunk first (left out if this device can't). Returns how many were added;
@@ -10967,6 +10978,17 @@ class FishRoomCard extends RoomCardBase {
       });
     });
   }
+  // Export popup (the app): how big each backup file is, with and without photos (photos are read without their data)
+  async _exSizes() {
+    const r = this.shadowRoot, a = r.getElementById("ex_json_sz"), b = r.getElementById("ex_jsonnp_sz");
+    if (!a && !b) return;
+    let base = 0, ph = { n: 0, size: 0 };
+    try { base = this._exportData("json").text.length; } catch (e) { return; }
+    try { const P = window.ARC.photos; if (P.available()) { const l = await (P.index ? P.index() : P.all()); ph = { n: l.length, size: l.reduce((n, x) => n + (x.size != null ? x.size : String(x.data || "").length) + 60, 0) }; } } catch (e) { ph = null; }
+    const mb = (n) => (n < 1048576 ? "Under 1 MB" : `About ${Math.round(n / 1048576)} MB`);
+    if (a && a.isConnected) a.textContent = ph ? ` · ${ph.n ? `${ph.n} Photo${ph.n === 1 ? "" : "s"} · ` : ""}${mb(base + ph.size)}` : "";
+    if (b && b.isConnected) b.textContent = ` · ${mb(base)}`;
+  }
   // Full Backup: the file plus this device's photos (base64). Over 50 MB: asks first.
   async _backupWithPhotos(file) {
     const P = window.ARC.photos;
@@ -11057,7 +11079,8 @@ class FishRoomCard extends RoomCardBase {
       <div class="msub">Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers.</div>
       ${row("Full Log", `Every Entry, One Row Each (${logs.length})`, "ex_log")}
       ${row("Sales &amp; Purchases", "One Year, For Taxes", "ex_money", `<select id="ex_year" aria-label="Year">${years.map((y) => `<option ${y === yr ? "selected" : ""}>${y}</option>`).join("")}</select>`)}
-      ${row("Full Backup", this._hass && this._hass.local ? "Tanks, Log, Supplies And Photos (Backup File)" : "Tanks, Log, Supplies And Page Settings (Backup File)", "ex_json")}
+      ${row("Full Backup", this._hass && this._hass.local ? `Tanks, Log, Supplies And Photos (Backup File)<span id="ex_json_sz"></span>` : "Tanks, Log, Supplies And Page Settings (Backup File)", "ex_json")}
+      ${this._hass && this._hass.local && window.ARC.photos.available() ? row("Backup Without Photos", `Tanks, Log And Supplies (Backup File)<span id="ex_jsonnp_sz"></span>`, "ex_jsonnp") : ""}
       ${window.ARC.photos.available() ? `<div class="muted small" style="margin-top:10px">Photos stay on this device (included in exported backups)</div><div id="phorph" aria-live="polite"></div>` : ""}
       ${app ? "" : `<div class="muted small" style="margin-top:10px">If a download doesn't start in the Home Assistant app, tap Copy and paste it into a note or email.</div>`}
     </div></div>`;
@@ -11772,12 +11795,13 @@ class FishRoomCard extends RoomCardBase {
     if (s.modal === "export") {
       const yr = () => r.getElementById("ex_year")?.value || todayStr().slice(0, 4);
       r.getElementById("ex_year")?.addEventListener("change", (e) => { s.exYear = e.target.value; });
-      [["ex_log", "log"], ["ex_money", "money"], ["ex_json", "json"]].forEach(([id, kind]) => {
-        const make = async () => { const f = this._exportData(kind, yr()); return kind === "json" ? this._backupWithPhotos(f) : f; };
+      [["ex_log", "log"], ["ex_money", "money"], ["ex_json", "json"], ["ex_jsonnp", "jsonnp"]].forEach(([id, kind]) => {
+        const make = async () => { const f = this._exportData(kind === "jsonnp" ? "json" : kind, yr()); return kind === "json" ? this._backupWithPhotos(f) : f; };
         r.getElementById(id)?.addEventListener("click", async () => this._download(await make()));
         r.getElementById(`${id}_c`)?.addEventListener("click", async () => this._copy(await make()));
       });
       this._phOrphanShow();
+      this._exSizes();
     }
     r.getElementById("rackwc")?.addEventListener("click", () => { s.open = null; s.modal = "rackwc"; this._render(); });
     r.getElementById("rwccancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.modal = null; this._render(); });

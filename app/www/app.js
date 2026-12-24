@@ -833,7 +833,7 @@
     const keeper = PK.photoKeeper({ fs: P.Filesystem, photos: window.ARC.photos, firstWait: 8000, onRestored: (n) => { if (card && card._render) card._render(); widgetLater(); toast({ message: `✅ ${plural(n, "Photo")} Put Back From This Phone's Photo Files` }); }, onError: (e) => noteProblem(`Error: Photo files: ${(e && e.message) || e}`) });
     if (IOS) IOS.keeper = keeper;
     window.SiphonPhotoFiles = keeper; // (tests)
-    keeper.start().catch((e) => noteProblem(`Error: Photo files: ${(e && e.message) || e}`));
+    keeper.started = keeper.start().catch((e) => noteProblem(`Error: Photo files: ${(e && e.message) || e}`));
   }
 
   showPro();

@@ -38,7 +38,9 @@
       }
       return { wrote, gone: 0 };
     });
-    const later = (ms = wait) => { clearTimeout(timer); timer = setTimeout(() => { sync().catch((e) => onError(e)); }, ms); };
+    // (a tidy-up that failed, a full disk say, is tried again with the next change)
+    let behind = false;
+    const later = (ms = wait) => { clearTimeout(timer); timer = setTimeout(() => { sync().then(() => { behind = false; }, (e) => { behind = true; onError(e); }); }, ms); };
     const gone = (list) => run(async () => {
       let n = 0;
       for (const name of list) { try { await fs.deleteFile(at(name)); n++; if (files) files.delete(name); } catch (e) { /* already gone */ } }
@@ -61,6 +63,7 @@
         // the new photo's file right away
         if (Number.isFinite(+r) && typeof data === "string") run(async () => { const n = nameOf({ key, at: +r }); if (!files || !files.has(n)) { await write({ key, at: +r, data }); if (files) files.add(n); } }).catch(() => later());
         else later();
+        if (behind) later();
         if (before) { const now = new Set(await namesOfKey(key).catch(() => before)); await gone(before.filter((n) => !now.has(n))); }
         return r;
       };
