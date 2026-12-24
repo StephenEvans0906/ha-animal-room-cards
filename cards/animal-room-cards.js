@@ -2649,6 +2649,39 @@ class FishRoomCard extends RoomCardBase {
     this._toast(res.ok ? `✅ Restored ${txt(p.name)}` : `⚠️ Not Saved: ${res.error}`);
     this._render();
   }
+  // Test Timer (test852): on the Water Test form, 1 / 3 / 5 minute countdowns for a liquid test kit's wait. Kept in
+  // _state.testTimer {end, mins} (ms), so a redraw or the app coming back to the front shows the right time left; one
+  // ticker for the card; Time's Up toasts (and buzzes where the phone can) even if the form was closed.
+  _testTimerHtml() {
+    const tt = this._state.testTimer, left = tt ? Math.max(0, Math.ceil((tt.end - Date.now()) / 1000)) : 0;
+    if (tt && left > 0) return `<span class="ttleft" id="ttleft" role="timer" aria-live="off" style="font-weight:700;font-variant-numeric:tabular-nums;min-width:4.5em">⏱️ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}</span><button type="button" class="qb" id="ttstop">Stop Timer</button>`;
+    return `<span class="muted small">Test Timer</span>${[1, 3, 5].map((m) => `<button type="button" class="qb" data-ttmin="${m}">${m} Min</button>`).join("")}`;
+  }
+  _testTimer(mins) {
+    const s = this._state;
+    if (!mins) { if (s.testTimer) { s.testTimer = null; this._toast("Timer Stopped"); } }
+    else { s.testTimer = { end: Date.now() + mins * 60000, mins }; this._toast(`⏱️ Timer Started: ${mins} Min`); }
+    this._testTimerTick();
+  }
+  _testTimerTick() {
+    const box = () => this.shadowRoot && this.shadowRoot.getElementById("ttimer");
+    const draw = () => { const b = box(); if (b) b.innerHTML = this._testTimerHtml(); };
+    draw();
+    if (!this._state.testTimer) { if (this._ttIv) { clearInterval(this._ttIv); this._ttIv = null; } return; }
+    if (this._ttIv) return;
+    this._ttIv = setInterval(() => {
+      const tt = this._state.testTimer;
+      if (!tt || !this.isConnected) { clearInterval(this._ttIv); this._ttIv = null; return; }
+      if (Date.now() >= tt.end) {
+        this._state.testTimer = null; clearInterval(this._ttIv); this._ttIv = null; draw();
+        this._toast(`⏱️ Time's Up: Read Your Test (${tt.mins} Min)`);
+        try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) { /* no buzz */ }
+        return;
+      }
+      const l = this.shadowRoot && this.shadowRoot.getElementById("ttleft");
+      if (l) { const left = Math.max(0, Math.ceil((tt.end - Date.now()) / 1000)); l.textContent = `⏱️ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; } else draw();
+    }, 1000);
+  }
   // Water Preset's "Same As Another Tank" group (test851): every other tank that tracks water values, so a custom value
   // (Copper, Silicate…) or hand-typed targets go to a second tank without typing them again
   _wpCopyOpts(t) {
@@ -4425,7 +4458,7 @@ class FishRoomCard extends RoomCardBase {
         if (pr) { done.add(pr[1]); return `<div class="row2">${box(pr[0])}${box(pr[1])}</div>`; }
         return box(f);
       }).join("")
-        + (ev === "test" ? `<div class="inputs">${t.wp.map((p) => { const u = p.k === "temp" && p.unit == null ? `°${this._tempUnit()}` : wpUnit(p); return `<label class="tlab"><span class="tlname">${esc(wpName(p))}${u ? ` (${esc(u)})` : ""}</span><input id="f_p_${esc(p.k)}" inputmode="decimal" aria-label="${esc(wpName(p))}" placeholder="${esc(wpName(p))}${hasRange(p) ? ` (${esc(rangeTxt(p))})` : ""}"></label>`; }).join("")}</div>` : "")
+        + (ev === "test" ? `<div class="inputs">${t.wp.map((p) => { const u = p.k === "temp" && p.unit == null ? `°${this._tempUnit()}` : wpUnit(p); return `<label class="tlab"><span class="tlname">${esc(wpName(p))}${u ? ` (${esc(u)})` : ""}</span><input id="f_p_${esc(p.k)}" inputmode="decimal" aria-label="${esc(wpName(p))}" placeholder="${esc(wpName(p))}${hasRange(p) ? ` (${esc(rangeTxt(p))})` : ""}"></label>`; }).join("")}</div><div class="ttimer" id="ttimer" role="group" aria-label="Test Timer" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0">${this._testTimerHtml()}</div>` : "")
         + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : ev === "trim" ? actPl.map((p) => p.name) : ev === "dose" ? [...new Set(t.doses.map((d) => d.what).concat(FERTS))] : ev === "treat" ? [...new Set(t.logs.filter((l) => l._d.type === "treat" && l._d.what).map((l) => l._d.what))] : ev === "feed" ? [t.food].filter(Boolean) : lsNames).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
       const logFormHtml = `<select id="ev" aria-label="What To Log">${Object.keys(F_LABEL).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
         ${fieldHtml}${(ev === "added" || ev === "expense") && this._fitOn() ? `<div class="fitin" id="fitinline" role="status"></div>` : ""}${ev === "treat" ? `<label class="chk"><input type="checkbox" id="f_tdosed" ${s.tDosed === false ? "" : "checked"}> <span id="f_tdosedl">✅ Dosed Today</span></label>` : ""}<label class="lf">${ev === "note" ? "Note" : "Note (Optional)"}<input id="fnote"${ev === "trim" ? ' placeholder="e.g. 20 stems, 10 sold"' : ""}></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
@@ -4987,6 +5020,7 @@ class FishRoomCard extends RoomCardBase {
     };
     const logSig = () => JSON.stringify([...this.shadowRoot.querySelectorAll("#ev, [id^=f_], #fnote, #fdate")].map((el) => [el.id, el.value]).concat([["trim", s.trimSel || []]]));
     r.getElementById("logbtn")?.addEventListener("click", this._once(`${key}|log`, () => submitLog(), logSig));
+    r.getElementById("ttimer")?.addEventListener("click", (e) => { const b = e.target.closest("[data-ttmin], #ttstop"); if (b) this._testTimer(b.id === "ttstop" ? 0 : +b.dataset.ttmin); });
     // a Treatment back-dated: its tick box says "Dosed That Day" (the dose counts on the course's first day, not today)
     const tdLbl = () => { const l = r.getElementById("f_tdosedl"), dv = r.getElementById("fdate"); if (l && dv) l.textContent = !dv.value || dv.value === todayStr() ? "✅ Dosed Today" : "✅ Dosed That Day"; };
     ["change", "input"].forEach((evn) => r.getElementById("fdate")?.addEventListener(evn, tdLbl)); tdLbl();
