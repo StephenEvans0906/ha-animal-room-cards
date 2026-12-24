@@ -1007,7 +1007,7 @@ def pro_ended():
             tap(hits[0])
             expect(wait_for("Paused: Siphon Pro ended", 15) is not None, "a paused tank says why it's read-only")
             if expect(tap_text("Get Siphon Pro", 15), "its Get Siphon Pro"):
-                expect(wait_for("Yearly", 15, exact=True) is not None, "the Pro sheet opens on its plans")
+                expect(wait_for("Choose A Plan", 15) is not None, "the Pro sheet opens on its plans")
                 nodes = screen() or []
                 plans = [p for p in ("Yearly", "Monthly", "Lifetime") if find(nodes, p) is not None]
                 expect(len(plans) == 3, "three plans: Yearly, Monthly, Lifetime", ", ".join(plans))
