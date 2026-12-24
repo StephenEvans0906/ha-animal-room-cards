@@ -131,3 +131,6 @@ These steps haven't been tried yet, and its buttons may be named a little differ
   ($39.99, 7-day Free introductory offer, level 1) and `siphon_pro_monthly` ($4.99, level 2: Monthly → Yearly is an
   immediate upgrade). Billing Grace Period 16 days, all renewals, **production and sandbox**.
 - Before App Review: replace the products' review screenshot (currently the Android Pro sheet resized) with an iPhone one.
+- 2026-12-24: TestFlight build 5008 (Pro for everyone) installed on Stephen's iPhone. Checked by Stephen on the real phone:
+  the app runs, the Today widget shows his tanks and logs with two taps, the test reminder arrives with the app closed,
+  and iCloud backup succeeds. Not yet checked on a real device: buying Pro and the 7-day trial (needs a paid build), iOS 16.
