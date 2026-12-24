@@ -13,7 +13,7 @@ const url = (f) => "data:image/png;base64," + fs.readFileSync(f).toString("base6
 const widget = (n) => url(path.join(SRC, "widgets", n + "-17.png"));
 const STATUS = `<svg viewBox="0 0 80 14" width="80" height="14" fill="#fff"><path d="M0 9h3v4H0zM5 7h3v6H5zM10 4h3v9h-3zM15 1h3v12h-3z"/><path d="M34 13l-3-3.2a4.4 4.4 0 0 1 6 0zM29 7.9a7.4 7.4 0 0 1 10 0l1.7-1.9a10 10 0 0 0-13.4 0zM25.7 4.4a12.3 12.3 0 0 1 16.6 0L44 2.5a15 15 0 0 0-20 0z"/><rect x="50" y="1" width="24" height="12" rx="3.6" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="52" y="3" width="20" height="8" rx="2"/><path d="M75.5 5v4c1-.3 1.6-1.1 1.6-2s-.6-1.700-1.600-2z" opacity=".5"/></svg>`;
 // the home screen, in points (440 x 956): one large and two small widgets, as iOS lays them out
-const home = () => `<div class="home"><div class="st"><b>9:41</b>${STATUS}</div>
+const home = () => `<div class="home"><div class="st"><b>09:41</b>${STATUS}</div>
   <div class="g"><div class="w l"><img src="${widget("today-taps-large")}"><p>Siphon</p></div>
   <div class="w"><img src="${widget("water-pro-small")}"><p>Siphon</p></div><div class="w"><img src="${widget("nextup-logged-small")}"><p>Siphon</p></div></div></div>`;
 const html = (name, caption) => `<!doctype html><meta charset="utf-8"><style>
