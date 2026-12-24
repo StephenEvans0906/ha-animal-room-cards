@@ -61,7 +61,7 @@
   const SYN = [
     ["date", ["date", "day", "test date", "date tested", "tested", "tested on", "when", "datetime", "date time", "timestamp", "logged", "measured", "date measured", "reading date", "sample date", "created", "created at", "recorded", "recorded at"]],
     ["time", ["time", "time of day", "hour", "test time"]],
-    ["tank", ["tank", "aquarium", "tank name", "aquarium name", "system", "display", "tank aquarium", "tank id"]],
+    ["tank", ["tank", "aquarium", "tank name", "aquarium name", "system", "display", "tank aquarium", "tank id", "tub", "tub name", "tub id", "bin", "bin name"]],
     ["wp:temp", ["temp", "temperature", "water temp", "water temperature", "f", "c", "deg f", "deg c", "degrees", "tmp"]],
     ["wp:ph", ["ph", "p h", "ph level", "ph value"]],
     ["wp:nh3", ["ammonia", "nh3", "nh4", "nh3 nh4", "nh4 nh3", "nh4+", "total ammonia", "ammonium", "free ammonia", "ammonia nh3"]],
@@ -79,7 +79,7 @@
     ["wcgal", ["gallons changed", "gal changed", "water change gal", "wc gal", "water change gallons", "gallons", "gal"]],
     ["fed", ["fed", "feeding", "food", "fed today", "fed?", "feed", "fed food"]],
     ["note", ["notes", "note", "comments", "comment", "remarks", "observations", "journal", "details", "memo", "log", "what i did", "maintenance", "action", "actions", "description", "tank size", "size", "volume", "tank volume", "capacity", "gallons total"]],
-    ["live", ["livestock", "species", "fish", "animal", "animals", "inhabitant", "inhabitants", "stock", "common name", "fish name", "species name", "critter"]],
+    ["live", ["livestock", "species", "fish", "animal", "animals", "inhabitant", "inhabitants", "stock", "common name", "fish name", "species name", "critter", "strain", "shrimp", "morph"]],
     ["count", ["count", "qty", "quantity", "how many", "number", "no", "#", "amount of", "pcs", "units bought"]],
     ["item", ["item", "product", "purchase", "purchased", "bought", "what", "what i bought", "item bought", "what bought", "purchased item", "item name", "product name", "thing"]],
     ["price", ["price", "cost", "paid", "total", "$", "spent", "amount", "amount paid", "price paid", "total cost", "usd", "dollars"]],
