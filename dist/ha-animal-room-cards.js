@@ -3239,7 +3239,10 @@ window.harPrivatePhotos = { attr, watch, resolve };
     let ts = now;
     while (tsTaken.has(ts)) ts++;
 
-    let e = { id, tankId: t ? t.id : null, type: ev, date: d, sortKey: sortKeyFor(d, ts, opts.tz), ts, source: opts.source || "app", updated: now, v: DATA_VERSION };
+    // `at`: when it was really done (a widget or notification tick, logged when Siphon next opens): its time of day orders the
+    // day's list, so an evening tick taken next morning isn't shown before that day's noon entries (ts stays the order logged)
+    const at = Number(a.at), sk = Number.isFinite(at) && at > 0 && at <= now && localDate(at, opts.tz) === d ? sortKeyFor(d, at, opts.tz) : sortKeyFor(d, ts, opts.tz);
+    let e = { id, tankId: t ? t.id : null, type: ev, date: d, sortKey: sk, ts, source: opts.source || "app", updated: now, v: DATA_VERSION };
     if (a.what) e.what = a.what;
     if (given(a.count)) e.count = toInt(a.count);
     if (given(a.pct)) e.pct = toInt(a.pct);
@@ -8074,12 +8077,13 @@ class FishRoomCard extends RoomCardBase {
     this._render(); return true;
   }
   // Log one widget row (the app, after the widget queued it). date: the day it was ticked. Returns the script's result.
-  async widgetLog(row, date) {
+  async widgetLog(row, date, at) {
     const t = row && this._model().tanks.find((x) => x.id === row.tank && !x.archived);
     // refused: logging it again later can't work, so the app doesn't keep it on the widget
     if (!t) return { ok: false, refused: true, error: "That Tank Is Gone Or Archived" };
     if (!row.log || typeof row.log !== "object" || !["wc", "feed", "filter", "dose"].includes(row.log.type)) return { ok: false, refused: true, error: "Nothing To Log" };
-    return this._script("fish_log", { ...row.log, tank: t.id, ...(realDate(date) && date <= todayStr() ? { date } : {}) });
+    // (at: when it was ticked, so the day's list keeps it in time order)
+    return this._script("fish_log", { ...row.log, tank: t.id, ...(realDate(date) && date <= todayStr() ? { date, ...(Number(at) > 0 ? { at: Number(at) } : {}) } : {}) });
   }
   // ---- Smart Reminders (tests 480-489): each tank's usual rhythm, learned from its log (the math and the wording are in
   // app/www/habits.js, window.SiphonHabits; without it nothing shows). Tasks: water changes, each gear piece (each of its

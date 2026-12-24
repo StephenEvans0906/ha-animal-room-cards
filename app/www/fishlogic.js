@@ -188,7 +188,10 @@
     let ts = now;
     while (tsTaken.has(ts)) ts++;
 
-    let e = { id, tankId: t ? t.id : null, type: ev, date: d, sortKey: sortKeyFor(d, ts, opts.tz), ts, source: opts.source || "app", updated: now, v: DATA_VERSION };
+    // `at`: when it was really done (a widget or notification tick, logged when Siphon next opens): its time of day orders the
+    // day's list, so an evening tick taken next morning isn't shown before that day's noon entries (ts stays the order logged)
+    const at = Number(a.at), sk = Number.isFinite(at) && at > 0 && at <= now && localDate(at, opts.tz) === d ? sortKeyFor(d, at, opts.tz) : sortKeyFor(d, ts, opts.tz);
+    let e = { id, tankId: t ? t.id : null, type: ev, date: d, sortKey: sk, ts, source: opts.source || "app", updated: now, v: DATA_VERSION };
     if (a.what) e.what = a.what;
     if (given(a.count)) e.count = toInt(a.count);
     if (given(a.pct)) e.pct = toInt(a.pct);

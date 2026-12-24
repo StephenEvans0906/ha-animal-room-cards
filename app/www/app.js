@@ -1152,7 +1152,7 @@
         const ids = [], done = [], bad = [], retry = [];
         for (const it of q) {
           const row = (it && it.row) || {}, what = String(row.title ? `${row.sub ? `${row.sub} · ` : ""}${row.title}` : row.text || "Widget Task");
-          let r; try { r = await card.widgetLog(row, it && it.date); } catch (e) { r = { ok: false, error: (e && e.message) || String(e) }; }
+          let r; try { r = await card.widgetLog(row, it && it.date, it && it.at); } catch (e) { r = { ok: false, error: (e && e.message) || String(e) }; }
           if (r && r.ok) { if (r.id) ids.push(r.id); done.push(what); }
           else { bad.push(`${what} (${(r && r.error) || "Not Saved"})`); if (!r || !r.refused) retry.push(it); }
         }
