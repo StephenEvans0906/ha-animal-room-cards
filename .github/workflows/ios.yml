@@ -31,8 +31,8 @@ env:
   APP: app/ios/App
 jobs:
   check:
-    runs-on: macos-15 # (Xcode 26 is on it, which Apple requires for uploads; macos-26 had no free machines, 2026-12-24)
-    timeout-minutes: 60
+    runs-on: macos-15-intel # (Xcode 26 is on it, which Apple requires for uploads; the Apple silicon pools had no free machines, 2026-12-24)
+    timeout-minutes: 120
     outputs:
       signing: ${{ steps.keys.outputs.have }}
     steps:
@@ -110,7 +110,7 @@ jobs:
   testflight:
     needs: check
     if: needs.check.outputs.signing == '1' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.testflight)
-    runs-on: macos-15 # (Xcode 26 is on it, which Apple requires for uploads; macos-26 had no free machines, 2026-12-24)
+    runs-on: macos-15-intel # (Xcode 26 is on it, which Apple requires for uploads; the Apple silicon pools had no free machines, 2026-12-24)
     timeout-minutes: 90
     steps:
       # Testers only get a build whose tests passed: the same wait as apk.yml
