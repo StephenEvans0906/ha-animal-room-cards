@@ -230,7 +230,9 @@ def tap_in_view(sub, exact=False, timeout=15):
             return False
         s = sub.lower()
         hits = [m for t, m in (screen() or []) if (t.lower() == s if exact else s in t.lower())]
-        seen = [m for m in hits if m.box()[3] > m.box()[1] and 0.08 * h < m.center()[1] < 0.9 * h]
+        wv = next((m for _, m in (screen() or []) if m.get("class") == "android.webkit.WebView"), None)
+        lo, hi = (wv.box()[1], wv.box()[3]) if wv is not None else (int(0.08 * h), int(0.9 * h))
+        seen = [m for m in hits if m.box()[3] > m.box()[1] and lo < m.center()[1] < hi - 10]
         if i in (0, 13):
             log(f"     {sub!r} matches: " + ", ".join(f"{m.get('class')} {m.box()}" for m in hits))
         if seen:
@@ -310,6 +312,10 @@ def setup():
     log("on-screen keyboards: " + (" ".join(sh("ime list -s").split()) or "none"))
     for ime in sh("ime list -s").split():  # typed keys go straight to the page, nothing covers the screenshots
         sh(f"ime disable {ime}")
+    # Gboard can't be switched off with `ime disable` (Android keeps one keyboard), so the app is switched off; `input
+    # text` still types into the page (key events go to the focused window)
+    for kb in ("com.google.android.inputmethod.latin", "com.android.inputmethod.latin"):
+        sh(f"pm disable-user --user 0 {kb} 2>&1")
     log("on-screen keyboards left: " + (" ".join(sh("ime list -s").split()) or "none"))
     adb("logcat", "-G", "16M", check=False)
     adb("logcat", "-c", check=False)
