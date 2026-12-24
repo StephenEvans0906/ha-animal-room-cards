@@ -225,7 +225,7 @@ async function main() {
   // Count badge: ask-1, ask-2, due-1, due-fail, stale-1, stale-2, stale-3, sugg-1, sugg-2 = 9 open (queued-1 excluded, done excluded)
   const badgeBtn = r.querySelector("[data-jump-open]");
   assert.ok(badgeBtn && badgeBtn.tagName === "BUTTON");
-  assert.strictEqual(txt(badgeBtn), "9 to answer");
+  assert.strictEqual(txt(badgeBtn), "9 To Answer");
   assert.strictEqual(r.querySelector("[data-jump-needs]"), null, "No needs badge when no needs section");
   assert.strictEqual(r.querySelector(".all-answered"), null, "All answered hidden when open actions exist");
 
@@ -351,7 +351,7 @@ async function main() {
   expectCall({ kind: "sugg_no", ref: "sugg-2", value: "", label: "Move water change to Friday · Skip" }, "sugg-2");
 
   // Count badge now shows "1 to answer" (only due-fail remains)
-  assert.strictEqual(txt(r.querySelector("[data-jump-open]")), "1 to answer");
+  assert.strictEqual(txt(r.querySelector("[data-jump-open]")), "1 To Answer");
 
   // 12. Note box: empty, Send button, Enter key
   const callsBeforeEmpty = calls.length;
@@ -613,8 +613,8 @@ async function main() {
   assert.strictEqual(moneyTile.querySelector(".purchases-list"), null);
 
   // Jump badges: BOTH "1 to answer" (purchase rows don't count) AND "1 needs you" show (singular grammar), no "All answered"
-  assert.strictEqual(txt(rr.querySelector("[data-jump-open]")), "1 to answer");
-  assert.strictEqual(txt(rr.querySelector("[data-jump-needs]")), "1 needs you");
+  assert.strictEqual(txt(rr.querySelector("[data-jump-open]")), "1 To Answer");
+  assert.strictEqual(txt(rr.querySelector("[data-jump-needs]")), "1 Needs You");
   assert.strictEqual(rr.querySelector(".all-answered"), null);
 
   // Clicking "1 needs you" scrolls to + highlights Needs You tile
@@ -722,7 +722,7 @@ async function main() {
   rr.querySelector('[data-line-id="sch-open"] [data-kind="sugg_yes"]').click();
   await tick();
   assert.strictEqual(rr.querySelector("[data-jump-open]"), null);
-  assert.strictEqual(txt(rr.querySelector("[data-jump-needs]")), "1 needs you");
+  assert.strictEqual(txt(rr.querySelector("[data-jump-needs]")), "1 Needs You");
   assert.strictEqual(rr.querySelector(".all-answered"), null, "All answered must NOT show while needs > 0");
 
   // Escaping check across ALL tiles in richBrief: zero <b> or <i> elements anywhere
@@ -944,15 +944,15 @@ async function main() {
   assert.strictEqual(txt(mixTruckRows[0].querySelector(".ltext")), "Plugged in · 12V battery low (68%)");
 
   // 5f. Banner badges: A=1, N=2 (done line in needs excluded) -> "1 to answer" + "2 need you", no "All answered"
-  assert.strictEqual(txt(rm.querySelector("[data-jump-open]")), "1 to answer");
-  assert.strictEqual(txt(rm.querySelector("[data-jump-needs]")), "2 need you");
+  assert.strictEqual(txt(rm.querySelector("[data-jump-open]")), "1 To Answer");
+  assert.strictEqual(txt(rm.querySelector("[data-jump-needs]")), "2 Need You");
   assert.strictEqual(rm.querySelector(".all-answered"), null);
 
   // Tap m-ask-open -> A=0, N=2 -> only "2 need you", still NO "All answered"
   rm.querySelector('[data-line-id="m-ask-open"] [data-kind="ask_ok"]').click();
   await tick();
   assert.strictEqual(rm.querySelector("[data-jump-open]"), null);
-  assert.strictEqual(txt(rm.querySelector("[data-jump-needs]")), "2 need you");
+  assert.strictEqual(txt(rm.querySelector("[data-jump-needs]")), "2 Need You");
   assert.strictEqual(rm.querySelector(".all-answered"), null);
 
   // Push brief with A=0 (only no-action lines in ask) and N=0 (all needs done) -> Needs a Tap hidden + "All answered" shows!
@@ -978,7 +978,7 @@ async function main() {
   assert.ok(rm.querySelector('[data-tile="ask"]'), "No-action Ask Me line still renders as Ask Me tile");
   assert.strictEqual(rm.querySelector("[data-jump-open]"), null);
   assert.strictEqual(rm.querySelector("[data-jump-needs]"), null);
-  assert.strictEqual(txt(rm.querySelector(".all-answered")), "All answered");
+  assert.strictEqual(txt(rm.querySelector(".all-answered")), "All Answered");
 
   // Stale banner checks (yesterday, null, now) + missing / bad JSON
   const yesterdayIso = new RealDate(mockNowMs - 30 * 3600 * 1000).toISOString();

@@ -621,7 +621,7 @@ class BudgetCard extends HTMLElement {
       `<div class="amt num"><b>${esc(fmtMoney(c.left))}</b><span>${c.over ? "Over" : "Left"}</span></div>` +
       `<span class="chev" aria-hidden="true">›</span>` +
       `</div>` +
-      `<div class="track"><div class="fill" style="width:${width}%${c.over ? `;background:linear-gradient(90deg, color-mix(in srgb, var(--bad) 38%, transparent) ${(10000 / c.pct).toFixed(1)}%, var(--bad) ${(10000 / c.pct).toFixed(1)}%)` : ""}"></div></div>` +
+      `<div class="track"><div class="fill" style="width:${width}%${c.over ? `;background:linear-gradient(90deg, var(--muted) ${(10000 / c.pct).toFixed(1)}%, var(--surface) 0 calc(${(10000 / c.pct).toFixed(1)}% + 3px), var(--bad) 0)` : ""}"></div></div>` +
       `<div class="foot num"><span>${esc(fmtMoney(c.spent))} spent</span><span>of ${esc(fmtMoney(c.cap))}</span></div>` +
       `</div>`
     );

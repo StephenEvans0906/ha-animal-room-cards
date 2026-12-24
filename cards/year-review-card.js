@@ -85,7 +85,8 @@ class YearReviewCard extends HTMLElement {
     const { year, years, store, cat, visits, miles, kwh } = this._data, c = this._c;
     const months = Object.values(store.m || {});
     const sum = (k) => months.reduce((n, m) => n + (Number(m[k]) || 0), 0);
-    const fact = (label, text) => (text ? `<div class="fact"><span>${esc(label)}</span><b>${esc(text)}</b></div>` : "");
+    // best: the day drawn in gold in the bars above
+    const fact = (label, text, best) => (text ? `<div class="fact${best ? " best" : ""}"><span>${esc(label)}</span><b>${esc(text)}</b></div>` : "");
     const big = (n, unit) => `<div class="n"><b>${esc(n)}</b> <span>${esc(unit)}</span></div>`;
     const total = (rows) => rows.reduce((n, r) => n + r.v, 0);
     const top = (rows) => rows.reduce((a, r) => (!a || r.v > a.v ? r : a), null);
@@ -124,13 +125,13 @@ class YearReviewCard extends HTMLElement {
       const ck = sum("tk"), cost = sum("tc");
       parts.push(`<section><h2>Truck<span>${esc(since(miles))}</span></h2>${big(num(mi), "Miles")}` +
         (trip ? `<p>Far enough to reach ${esc(trip[0])} (${num(trip[1])} mi)</p>` : "") + this._bars(miles, "#6aa9e8") +
-        fact("Longest Day", far && `${num(far.v)} mi · ${day(far.d)}`) + fact("Home Charging", ck ? `${num(ck)} kWh · $${num(cost, 2)}` : "") + `</section>`);
+        fact("Longest Day", far && `${num(far.v)} mi · ${day(far.d)}`, true) + fact("Home Charging", ck ? `${num(ck)} kWh · $${num(cost, 2)}` : "") + `</section>`);
     }
 
     const used = total(kwh), hot = top(kwh);
     if (used > 0) {
       parts.push(`<section><h2>House Power<span>${esc(since(kwh))}</span></h2>${big(num(used), "kWh")}` + this._bars(kwh, "#b48ead") +
-        fact("Average Day", `${num(used / kwh.length)} kWh`) + fact("Biggest Day", hot && `${num(hot.v)} kWh · ${day(hot.d)}`) + `</section>`);
+        fact("Average Day", `${num(used / kwh.length)} kWh`) + fact("Biggest Day", hot && `${num(hot.v)} kWh · ${day(hot.d)}`, true) + `</section>`);
     }
 
     const over = new Date(Date.now()).getFullYear() > year;
@@ -178,7 +179,7 @@ em.bad { color: #e86a62; }
 .ax { display: flex; justify-content: space-between; margin: 6px 0 10px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .fact { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .fact span { color: var(--muted); font-weight: 600; }
-.fact b { text-align: right; }
+.fact b { text-align: right; } .best b { color: var(--gold); }
 @media (min-width: 720px) { .wrap { grid-template-columns: 1fr 1fr; } header { grid-column: 1 / -1; } .cat { grid-row: span 2; } section:nth-of-type(4) { grid-column: 1 / -1; } }
 `;
 customElements.define("year-review-card", YearReviewCard);

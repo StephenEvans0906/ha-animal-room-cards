@@ -397,17 +397,17 @@ async function main() {
   assert.strictEqual(r3.querySelector(".weather-sub"), null);
 
   // Top banner "<n> to answer" counts the 9 open lines inside collapsed Weekly!
-  assert.strictEqual(txt(r3.querySelector("[data-jump-open]")), "9 to answer");
+  assert.strictEqual(txt(r3.querySelector("[data-jump-week]")), "9 In This Week");
 
   // Verify collapsed button semantics and "<n> open" count
   const toggleBtn = wb3.querySelector("[data-weekly-toggle]");
   assert.strictEqual(toggleBtn.tagName, "BUTTON");
   assert.strictEqual(toggleBtn.getAttribute("aria-expanded"), "false");
-  assert.strictEqual(txt(toggleBtn), "This Week · Written Mon Dec 7 · 9 open");
+  assert.strictEqual(txt(toggleBtn), "This Week · Written Mon Dec 7 · 9 Open");
   assert.strictEqual(wb3.querySelector(".sub-sec"), null);
 
   // Clicking top banner "9 to answer" expands collapsed Weekly and highlights w-paid-1!
-  r3.querySelector("[data-jump-open]").click();
+  r3.querySelector("[data-jump-week]").click();
   await tick();
   wb3 = r3.querySelector(".weekly-block");
   assert.ok(wb3.classList.contains("expanded"), "Jump badge must expand collapsed Weekly tile");
@@ -443,7 +443,7 @@ async function main() {
   await tick();
   wb3 = r3.querySelector(".weekly-block");
   assert.ok(wb3.classList.contains("collapsed"));
-  assert.strictEqual(txt(wb3.querySelector("[data-weekly-toggle]")), "This Week · Written Mon Dec 7 · 8 open");
+  assert.strictEqual(txt(wb3.querySelector("[data-weekly-toggle]")), "This Week · Written Mon Dec 7 · 8 Open");
 
   // Test "Nothing open" when 0 open lines remain
   const zeroOpenWeekly = {
@@ -468,8 +468,8 @@ async function main() {
     { uid: "w3", summary: "Weekly", description: J(zeroOpenWeekly) },
   ]);
   await tick();
-  assert.strictEqual(txt(r3.querySelector(".weekly-block [data-weekly-toggle]")), "This Week · Written Mon Dec 7 · Nothing open");
-  assert.strictEqual(txt(r3.querySelector(".all-answered")), "All answered", "All answered shows when Weekly open = 0 and daily needs = 0");
+  assert.strictEqual(txt(r3.querySelector(".weekly-block [data-weekly-toggle]")), "This Week · Written Mon Dec 7 · Nothing Open");
+  assert.strictEqual(txt(r3.querySelector(".all-answered")), "All Answered", "All answered shows when Weekly open = 0 and daily needs = 0");
 
   // Combined Weekly open + Daily needs badge check: both show together, and All answered hidden
   const wedDailyWithNeeds = {
@@ -481,8 +481,8 @@ async function main() {
     { uid: "w3", summary: "Weekly", description: J(monWeekly) },
   ]);
   await tick();
-  assert.strictEqual(txt(r3.querySelector("[data-jump-open]")), "8 to answer");
-  assert.strictEqual(txt(r3.querySelector("[data-jump-needs]")), "1 needs you");
+  assert.strictEqual(txt(r3.querySelector("[data-jump-week]")), "8 In This Week");
+  assert.strictEqual(txt(r3.querySelector("[data-jump-needs]")), "1 Needs You");
   assert.strictEqual(r3.querySelector(".all-answered"), null);
 
   push3("todo.morning_brief", [
@@ -490,8 +490,8 @@ async function main() {
     { uid: "w3", summary: "Weekly", description: J(zeroOpenWeekly) },
   ]);
   await tick();
-  assert.strictEqual(r3.querySelector("[data-jump-open]"), null);
-  assert.strictEqual(txt(r3.querySelector("[data-jump-needs]")), "1 needs you");
+  assert.strictEqual(r3.querySelector("[data-jump-open]"), null); assert.strictEqual(r3.querySelector("[data-jump-week]"), null);
+  assert.strictEqual(txt(r3.querySelector("[data-jump-needs]")), "1 Needs You");
   assert.strictEqual(r3.querySelector(".all-answered"), null, "All answered must stay hidden while daily needs > 0");
 
   // 4. Visibility rules: hidden when written is null, unparseable, or 9 days old; visible at 8 days old

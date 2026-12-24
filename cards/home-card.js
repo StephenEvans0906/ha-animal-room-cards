@@ -155,7 +155,7 @@ const fmtChartTime = (ms, hours) => {
   const ampm = h >= 12 ? "PM" : "AM";
   const h12 = h % 12 || 12;
   const timeStr = `${h12} ${ampm}`;
-  return hours > 48 ? `${DAYS_SHORT[d.getDay()]} ${timeStr}` : timeStr;
+  return hours > 24 ? `${DAYS_SHORT[d.getDay()]} ${timeStr}` : timeStr;
 };
 
 const fmtChartVal = (val, unit) => {
@@ -2324,7 +2324,7 @@ class HomeCard extends HTMLElement {
     const thereDays = hours.filter((h) => h > 0.05);
     const daysThere = thereDays.length;
     const avg = daysThere > 0 ? thereDays.reduce((a, b) => a + b, 0) / daysThere : 0;
-    const subHtml = `<div class="daybar-sub num">${esc(`Avg ${fmtChartVal(avg, "")} h On Days There · ${daysThere} Of ${days} Days`)}</div>`;
+    const subHtml = `<div class="daybar-sub num">${esc(`Avg ${fmtChartVal(avg, "")} hr On Days There · ${daysThere} Of ${days} Days`)}</div>`;
 
     return head + svgHtml + subHtml;
   }

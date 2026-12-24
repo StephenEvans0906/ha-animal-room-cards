@@ -18,8 +18,8 @@ const hass = { states: {}, user: { name: "Test" }, connection: {
 const c = w.document.createElement("morning-brief-card"); c.setConfig({}); w.document.body.appendChild(c); c.hass = hass;
 setTimeout(() => {
   const txt = c.shadowRoot.textContent.replace(/\s+/g, " ");
-  assert.ok(!/\d+ to answer/.test(txt), "purchase rows must not create a 'to answer' badge: " + txt.slice(0, 200));
-  assert.ok(/All answered/.test(txt), "with only purchase rows open, the banner says All answered");
+  assert.ok(!/\d+ To Answer/.test(txt), "purchase rows must not create a 'to answer' badge: " + txt.slice(0, 200));
+  assert.ok(/All Answered/.test(txt), "with only purchase rows open, the banner says All answered");
   assert.ok(/Yesterday's Purchases/.test(txt), "purchases list still renders");
   // A real Ask Me question still counts.
   brief.sections.push({ key: "ask", title: "Ask Me", lines: [{ text: "Was this a gift?", id: "a1", actions: [{ kind: "ask_ok", label: "Yes" }] }] });
@@ -27,7 +27,7 @@ setTimeout(() => {
   c._subs = null; c.disconnectedCallback && c.disconnectedCallback(); c.connectedCallback && c.connectedCallback();
   setTimeout(() => {
     const t2 = c.shadowRoot.textContent.replace(/\s+/g, " ");
-    assert.ok(/1 to answer/.test(t2), "an Ask Me question still counts: " + t2.slice(0, 200));
+    assert.ok(/1 To Answer/.test(t2), "an Ask Me question still counts: " + t2.slice(0, 200));
     console.log("purchases badge ok");
     c.remove();
   }, 50);
