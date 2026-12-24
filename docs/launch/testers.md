@@ -36,7 +36,7 @@ apply for production. Someone who leaves early doesn't count, so aim for 15 or m
 > 2. On your phone, open this link while signed in to the **same Google account** you used to join this group:
 >    https://play.google.com/apps/testing/app.siphon.tanks
 > 3. Tap **Become a tester**. You should see "You are a tester".
-> 4. Tap **Download it on Google Play** (or search the Play Store for "Siphon: Aquarium & Fish Tank"), then **Install**.
+> 4. Tap **Download it on Google Play**, then **Install**.
 > 5. Open Siphon. Tap **Set Up My First Tank**, or **Explore With A Sample Tank** first.
 >
 > Stuck? Reply to this post or email siphon.app.help@gmail.com and I'll help.
@@ -58,8 +58,9 @@ States.
    - If it asks you to sign in, use the same account as step 1.
    - Tap **Become a tester**. The page changes to "You are a tester".
    - If it says the app isn't available, wait an hour and try again (new testers can take a while to show up).
-4. **Install Siphon.** On the same page tap **Download it on Google Play**, then **Install**. It's free. (You can also
-   search the Play Store for "Siphon: Aquarium & Fish Tank"; it shows "(Early access)" or "Tester" on its page.)
+4. **Install Siphon.** On the same page tap **Download it on Google Play**, then **Install**. It's free. (A closed test never shows
+   up in Play Store search; use the link. If Play says "Item not found" right after you became a tester, that's normal:
+   wait 30-60 minutes and tap the link again.)
 5. **Open Siphon** from your home screen. Allow notifications only if you want phone reminders (you can change it later).
 6. **Stay in for 14 days.** Don't uninstall, and don't tap "Leave the program" on the testing page. Updates arrive through
    the Play Store like any app.
