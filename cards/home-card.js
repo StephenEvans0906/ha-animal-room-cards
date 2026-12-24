@@ -350,7 +350,12 @@ const frog = (x, y, k, skin, belly, eye, pupil, feet, side, spots) =>
   `${spots ? `<g fill="${spots}"><circle cx="-5" cy="-17" r="1.8"/><circle cx="3" cy="-18" r="1.5"/><circle cx="7" cy="-14" r="1.7"/><circle cx="-16" cy="-6" r="1.8"/><circle cx="16" cy="-6" r="1.7"/></g>` : ""}` +
   `<path d="M-6 -5L-9 1M6 -5L9 1" stroke="${skin}" stroke-width="3.6" stroke-linecap="round"/><path d="M-9 0L-13 2M-9 0L-9 3M-9 0L-5.5 2M9 0L13 2M9 0L9 3M9 0L5.5 2M-17 0L-21 2M17 0L21 2" stroke="${feet}" stroke-width="2" stroke-linecap="round"/>` +
   `<g class="eyes"><circle cx="-9" cy="-20" r="5.4" fill="${skin}"/><circle cx="9" cy="-20" r="5.4" fill="${skin}"/><circle cx="-9.5" cy="-20" r="4.3" fill="${eye}"/><circle cx="9.5" cy="-20" r="4.3" fill="${eye}"/><ellipse cx="-9.5" cy="-20" rx="1.3" ry="3.2" fill="${pupil}"/><ellipse cx="9.5" cy="-20" rx="1.3" ry="3.2" fill="${pupil}"/></g>` +
-  `<path d="M-9 -12Q0 -7.5 9 -12" stroke="#17301f" stroke-width="1.1" fill="none" stroke-linecap="round"/></g></g>`;
+  `<path d="M-9 -12Q0 -7.5 9 -12" stroke="#17301f" stroke-width="1.1" fill="none" stroke-linecap="round"/>${spots ? "" : `<g class="xm" transform="translate(1 -25.5) rotate(4) scale(.6)"><path d="M-13 0C-11 -17 3 -24 19 -13L14 -8C10 -10 10 -6 12 0Z" fill="#d8323c"/><rect x="-16" y="-3" width="31" height="7" rx="3.5" fill="#fff"/><circle cx="18" cy="-10" r="4.5" fill="#fff"/></g>`}</g></g>`;
+// Parts with class xm show only in the holidays (_decorate). bulbs(): lights along a curve from a to b, bent toward c.
+const bulbs = (a, c, b, n) => `<g class="xm bulbs">${Array.from({ length: n }, (_, i) => {
+  const t = (i + 0.5) / n, at = (k) => ((1 - t) ** 2 * a[k] + 2 * t * (1 - t) * c[k] + t * t * b[k]).toFixed(1);
+  return `<circle cx="${at(0)}" cy="${at(1)}" r="2.6" fill="${["#ff6b6b", "#ffd86b", "#6bd0ff", "#ff9be0"][i % 4]}"/>`;
+}).join("")}</g>`;
 const CHAMELEON =
   `<path d="M-10 128Q70 126 120 116T206 104" stroke="#5b3f28" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M204 104Q212 92 222 96Q218 108 204 104Z" fill="#4e9c58"/>` +
   `<g transform="translate(128 112) rotate(-8)"><g class="cham" data-pet="zap"><rect x="-50" y="-42" width="96" height="58" fill="transparent"/>` +
@@ -368,11 +373,12 @@ const TERRARIUM = () =>
   `<g opacity=".55">${frond(120, 180, 96, 90, 40, 62, 30, "#3c7650")}${frond(128, 180, 140, 84, 178, 48, 28, "#3c7650")}${frond(292, 180, 270, 100, 232, 78, 26, "#3c7650")}${frond(300, 180, 316, 88, 366, 60, 32, "#3c7650")}</g>` +
   `<path d="M0 168Q60 140 130 160T270 156T400 160V200H0Z" fill="#2f5a34"/>` +
   frond(338, 172, 330, 104, 288, 82, 26, "#2f7a45") + frond(344, 172, 360, 104, 398, 96, 28, "#37884d") + frond(341, 172, 346, 96, 344, 58, 24, "#3f9656") +
+  bulbs([338, 172], [330, 104], [288, 82], 7) + bulbs([344, 172], [360, 104], [398, 96], 7) + bulbs([341, 172], [346, 96], [344, 58], 8) +
   `<g class="plant" transform="translate(40 0)"></g>` +
   `<path d="M0 178Q50 160 104 174T220 172T322 174T400 168V200H0Z" fill="#3f7a3a"/><g fill="#5c9a48"><ellipse cx="42" cy="176" rx="34" ry="9"/><ellipse cx="258" cy="178" rx="42" ry="9"/><ellipse cx="376" cy="176" rx="30" ry="9"/></g>` +
   `<g><path d="M268 178Q300 168 352 174Q360 182 352 189Q306 186 268 190Z" fill="#6f4c31"/><ellipse cx="268" cy="184" rx="5" ry="6.5" fill="#b98d5e"/><ellipse cx="268" cy="184" rx="2.6" ry="3.6" fill="#8c6440"/><path d="M284 180Q312 174 344 179M290 185Q316 181 340 184" stroke="#56391f" stroke-width="1.3" fill="none"/></g>` +
   `<g><path d="M66 180V166M78 181V172" stroke="#f3e6cd" stroke-width="4" stroke-linecap="round"/><path d="M55 167Q66 151 77 167Z" fill="#d9634c"/><path d="M71 173Q78 163 85 173Z" fill="#d9634c"/><g fill="#fbeee0"><circle cx="62" cy="163" r="1.6"/><circle cx="68" cy="159" r="1.7"/><circle cx="72" cy="164" r="1.2"/><circle cx="78" cy="169" r="1.2"/></g></g>` +
-  CHAMELEON + frog(322, 176, 1.05, "#62c04c", "#f4f2dc", "#e0392f", "#1b0b08", "#f08c2e", "#3f7fd0") + frog(104, 183, 0.72, "#2f7fe0", "#1f5fb8", "#0f1626", "#cfe3ff", "#1d58ad", "#2f7fe0", "#101c33") +
+  CHAMELEON + bulbs([4, 131], [96, 127], [200, 108], 9) + frog(322, 176, 1.05, "#62c04c", "#f4f2dc", "#e0392f", "#1b0b08", "#f08c2e", "#3f7fd0") + frog(104, 183, 0.72, "#2f7fe0", "#1f5fb8", "#0f1626", "#cfe3ff", "#1d58ad", "#2f7fe0", "#101c33") +
   `<path d="M0 190Q100 182 200 189T400 187V200H0Z" fill="#3b2a1c"/>` +
   isopod("i1", 189, 1.25, "#fdf1e8", "#c9707e", "", "#f0929f") + isopod("i2", 192, 1.2, "#efe9dc", "#8b8375", "#2b2723") + isopod("i3", 195, 0.85, "#fdf1e8", "#c9707e", "", "#f0929f") +
   monstera(-4, 66, 118, 0.86, "#1f5a39", "#3f8658", "sway") + monstera(26, -10, 158, 0.72, "#28704a", "#4f9a6c", "sway") + monstera(404, 44, -112, 0.8, "#1f5a39", "#3f8658", "sway") + monstera(372, -12, -166, 0.6, "#28704a", "#4f9a6c", "sway") + `</svg>`;
@@ -1923,8 +1929,15 @@ class HomeCard extends HTMLElement {
     return this._sectionHeader(sec) + mainRow + probRows + probMore + chipsHtml;
   }
 
+  // December 1 through New Year's Day; config holiday: "off" or "christmas" overrides the date.
+  _decorate() {
+    const d = new Date(Date.now()), h = this._config.holiday;
+    this._sceneEl.classList.toggle("xmas", h ? h === "christmas" : d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() === 1));
+  }
+
   _renderPlant() {
     if (!this._sceneEl) return;
+    this._decorate();
     const sec = this._config.sections.find((x) => x && x.type === "todo" && x.check !== false);
     const all = (sec && this._pkgItems[sec.entity]) || [];
     const done = all.filter((it) => it && it.status === "completed").length;
@@ -2450,6 +2463,11 @@ h2 > ha-icon { --mdc-icon-size: 18px; width: 18px; height: 18px; display: inline
 .curled { animation-play-state: paused; }
 .curled .walk { display: none; }
 .curled .ball { display: block; animation: wobble .6s ease-out; transform-origin: 0 -8px; }
+.xm { display: none; pointer-events: none; }
+.xmas .xm { display: inline; }
+.xmas .bulbs circle { animation: bulb 1.4s ease-in-out infinite alternate; }
+.xmas .bulbs circle:nth-child(even) { animation-delay: -1.4s; }
+@keyframes bulb { from { opacity: .45; } }
 [data-pet] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cham { transition: filter 1.2s; }
 .tongue { transform: scaleX(0); transform-origin: 40px -15px; }
@@ -2469,7 +2487,7 @@ h2 > ha-icon { --mdc-icon-size: 18px; width: 18px; height: 18px; display: inline
 @keyframes crawl { from { transform: translateX(-30px); } to { transform: translateX(430px); } }
 @keyframes legs { to { transform: skewX(14deg); } }
 @keyframes wobble { from { transform: rotate(-70deg); } 60% { transform: rotate(14deg); } }
-@media (prefers-reduced-motion: reduce) { .sway, .leaf, .legs, .curled .ball, .fly, .look, .eyes, .hop { animation: none; } .iso { animation-play-state: paused; } }
+@media (prefers-reduced-motion: reduce) { .sway, .leaf, .legs, .curled .ball, .fly, .look, .eyes, .hop, .xmas .bulbs circle { animation: none; } .iso { animation-play-state: paused; } }
 .card {
   background: var(--surface);
   border: 1px solid var(--line);

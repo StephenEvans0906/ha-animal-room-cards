@@ -66,6 +66,14 @@ const $ = (el, s) => el.shadowRoot.querySelector(s), $$ = (el, s) => [...el.shad
     assert.strictEqual(upd.length, before, "playing never touches the lights or chores");
   }
 
+  // Christmas: by date (Dec 1 to Jan 1), or forced / off in config
+  for (const [when, holiday, want] of [["2030-12-01", undefined, true], ["2031-01-01", undefined, true], ["2031-01-02", undefined, false], ["2030-11-30", undefined, false], ["2030-07-04", "christmas", true], ["2030-12-25", "off", false]]) {
+    const R = w.Date, at = new R(`${when}T12:00:00`).getTime(); w.Date = class extends R { constructor(...a) { super(...(a.length ? a : [at])); } static now() { return at; } };
+    const k = await make("kid-lights-card", { ...cfg, theme: "dino", kid: "Zee", holiday }, H(light("off"))), h = await make("home-card", { theme: "terrarium", holiday, sections: [] }, { states: {}, connection: { subscribeMessage: async () => () => {} } });
+    w.Date = R;
+    for (const [n, el] of [["kid", k], ["home", h]]) assert.strictEqual(Boolean($(el, ".xmas")), want, `${n} ${when} ${holiday}`);
+  }
+
   // Visitors filters
   const now = Math.floor(Date.now() / 1000);
   const visit = (desc, i) => ({ summary: "v", description: JSON.stringify({ t: now - i * 60, m: 3, n: 2, cams: "Carport", desc }) });
