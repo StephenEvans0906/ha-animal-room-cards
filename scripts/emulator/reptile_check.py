@@ -26,7 +26,8 @@ HOST_PKG = "app.siphon.widgethost"
 LAUNCHERS = ("com.google.android.apps.nexuslauncher", "com.android.launcher3")
 WIDGET_CLS = "app.onemoretank.reptileroom.ReptileWidget"  # apps/reptile/android/app/src/main/AndroidManifest.xml
 TABS = ("Animals", "Today", "Log", "Money", "More")
-TODAY_MARKS = ("Needs Doing", "All Caught Up", "Coming Up This Week", "Nothing To Do Yet")
+# Today-only text: "All Caught Up" alone isn't enough, the Animals summary bar says it too
+TODAY_MARKS = ("Needs Doing", "Nothing is due today", "Coming Up This Week", "Nothing To Do Yet")
 results, notes, started = [], [], time.time()
 step_name = "Setup"
 
