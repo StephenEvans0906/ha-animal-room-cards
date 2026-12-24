@@ -174,7 +174,7 @@
     if (!m.animals.length) return appbar(CFG.appName) + `<main><div class="empty"><div class="ei">🦎</div><h2>No Animals Yet</h2><p>Add your first reptile to track feedings, sheds, weights and the freezer.</p><button type="button" class="btn acc" data-act="addanimal">➕ Add An Animal</button><div><button type="button" class="link" data-act="more:backup">Restore From A Backup</button></div></div></main>`;
     const cards = m.active.map((a) => `<button type="button" class="acard st-${a.status}" data-act="animal" data-id="${esc(a.id)}">${photoHtml(a)}<div class="ab"><div class="an">${esc(a.name)}</div>${a.species || a.morph ? `<div class="as">${esc([a.species, a.morph].filter(Boolean).join(" · "))}</div>` : ""}<div class="ast ${statusCls(a)}">${esc(a.statusText)}</div><div class="chips">${a.lastW ? `<span class="chip">⚖️ ${esc(M.fmtWeight(a.lastW.g))}</span>` : ""}${a.shedSoon ? `<span class="chip">🐍 ${esc(a.shedSoon)}</span>` : ""}${a.alerts.map((x) => `<span class="chip warn">⚠️ ${esc(x.text)}</span>`).join("")}</div></div></button>`).join("");
     const arch = m.archived.length ? `<div class="foot"><button type="button" data-act="more:archived">Archived (${m.archived.length}) ›</button></div>` : "";
-    return appbar(CFG.appName, `<button type="button" class="tbtn" data-act="addanimal">➕ Animal</button>`) + `<main>${m.active.length ? `<div class="grid">${cards}</div>` : `<div class="empty"><div class="ei">🗃️</div><h2>Every Animal Is Archived</h2><p>Archived animals keep their history.</p><button type="button" class="btn acc" data-act="addanimal">➕ Add An Animal</button></div>`}${arch}</main><button type="button" class="fab" data-act="log" aria-label="Log Something">✏️ Log</button>`;
+    return appbar(CFG.appName, `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button><button type="button" class="tbtn" data-act="addanimal">➕ Animal</button>`) + `<main>${m.active.length ? `<div class="grid">${cards}</div>` : `<div class="empty"><div class="ei">🗃️</div><h2>Every Animal Is Archived</h2><p>Archived animals keep their history.</p><button type="button" class="btn acc" data-act="addanimal">➕ Add An Animal</button></div>`}${arch}</main><button type="button" class="fab" data-act="log" aria-label="Log Something">✏️ Log</button>`;
   }
   function todayScreen() {
     const m = model;
@@ -195,7 +195,7 @@
   function logScreen() {
     const list = model.logs.filter((l) => inFilter(l, ui.logFilter)).slice().reverse();
     const shown = list.slice(0, ui.logShow);
-    return appbar("Log", `<button type="button" class="tbtn acc" data-act="log">➕ Log</button>`) + `<main><div class="fchips" role="group" aria-label="Show">${FILTERS.map(([k, t]) => `<button type="button" data-act="lfilter" data-f="${k}" aria-pressed="${ui.logFilter === k}">${t}</button>`).join("")}</div>${!model.logs.length ? `<div class="empty"><div class="ei">📓</div><h2>Nothing Logged Yet</h2><p>Feeds, sheds, weights and care you log show here, newest first.</p><button type="button" class="btn acc" data-act="log">✏️ Log Something</button></div>` : logRows(shown, { empty: "Nothing Logged Of This Kind Yet" })}${list.length > shown.length ? `<button type="button" class="btn wide" data-act="logmore">Show More (${list.length - shown.length})</button>` : ""}</main>`;
+    return appbar("Log", `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button><button type="button" class="tbtn acc" data-act="log">➕ Log</button>`) + `<main><div class="fchips" role="group" aria-label="Show">${FILTERS.map(([k, t]) => `<button type="button" data-act="lfilter" data-f="${k}" aria-pressed="${ui.logFilter === k}">${t}</button>`).join("")}</div>${!model.logs.length ? `<div class="empty"><div class="ei">📓</div><h2>Nothing Logged Yet</h2><p>Feeds, sheds, weights and care you log show here, newest first.</p><button type="button" class="btn acc" data-act="log">✏️ Log Something</button></div>` : logRows(shown, { empty: "Nothing Logged Of This Kind Yet" })}${list.length > shown.length ? `<button type="button" class="btn wide" data-act="logmore">Show More (${list.length - shown.length})</button>` : ""}</main>`;
   }
   function moneyScreen() {
     const mo = model.money, yr = model.today.slice(0, 4);
@@ -211,7 +211,7 @@
     if (ui.more === "backup") return backupScreen();
     const item = (k, i, t, s) => `<button type="button" data-act="more:${k}"><span class="mi" aria-hidden="true">${i}</span><span class="mt">${t}${s ? `<span class="ms">${esc(s)}</span>` : ""}</span><span class="chev" aria-hidden="true">›</span></button>`;
     const fzs = model.freezer.length ? model.freezer.map((f) => `${f.count} ${f.name}`).join(" · ") : "No Feeder Sizes Yet";
-    return appbar("More") + `<main><div class="card mlist" style="padding:0 4px">${item("freezer", "🧊", "Freezer", fzs)}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}${item("settings", "⚙️", "Settings", "Feeding Day, Retry After A Refusal")}${item("backup", "💾", "Backup & Restore", "Save a copy of everything to a file")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : `Free: Up To ${Gate.limit} Active Animals`)}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
+    return appbar("More") + `<main><div class="card mlist" style="padding:0 4px">${item("freezer", "🧊", "Freezer", fzs)}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}${item("settings", "⚙️", "Settings", "Feeding Day, Retry After A Refusal")}${item("backup", "💾", "Backup & Restore", "Backup file and spreadsheets")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : `Free: Up To ${Gate.limit} Active Animals`)}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
   }
   function freezerScreen() {
     const rows = model.freezer.map((f) => `<div class="card"><div class="frow"><div class="fc ${f.empty ? "late" : f.low ? "warn" : ""}">${esc(f.count)}</div><div class="fn"><b>${esc(f.name)}</b><span class="muted small">${f.weeks != null ? `About ${Math.max(0, Math.floor(f.weeks))} ${Math.floor(f.weeks) === 1 ? "Week" : "Weeks"} Left` : "No Animal Eats These Yet"}${f.eaters.length ? ` · ${esc(f.eaters.map((a) => a.name).join(", "))}` : ""}${f.unitCost ? ` · ${M.money(f.unitCost)} Each` : ""}</span></div></div><div class="chips" style="margin-top:10px"><button type="button" class="qb acc" data-act="fzbuy" data-id="${esc(f.id)}">Bought</button><button type="button" class="qb" data-act="fzcount" data-id="${esc(f.id)}">Recount</button><button type="button" class="qb" data-act="fzedit" data-id="${esc(f.id)}">Edit</button></div></div>`).join("");
@@ -226,7 +226,7 @@
     return appbar("Settings", "", true) + `<main><div class="card"><div class="sect" style="margin-top:0">Feeding Day</div><p class="muted small">Feed on one day of the week? Next feeds move to that day.</p><div class="fchips">${[[-1, "Any Day"]].concat(M.WEEKDAYS.map((d, i) => [i, d])).map(([v, t]) => `<button type="button" data-act="setfd" data-v="${v}" aria-pressed="${fd === v}">${t}</button>`).join("")}</div></div><div class="card"><div class="sect" style="margin-top:0">After A Refusal</div><p class="muted small">Offer food again after this many days.</p><div class="fchips">${[2, 3, 4, 5, 7].map((v) => `<button type="button" data-act="setrd" data-v="${v}" aria-pressed="${rd === v}">${v} Days</button>`).join("")}</div></div><div class="card"><div class="sect" style="margin-top:0">Daily Reminder</div><p class="muted small">A phone notification on days when a feed or care is due. Never between 10 PM and 7 AM.</p><div class="fchips"><button type="button" data-act="remon" data-v="0" aria-pressed="${!(db.settings.remind || {}).on}">Off</button><button type="button" data-act="remon" data-v="1" aria-pressed="${!!(db.settings.remind || {}).on}">On</button></div>${(db.settings.remind || {}).on ? `<div class="fchips" role="group" aria-label="Time">${[7, 8, 9, 12, 17, 19, 21].map((h) => `<button type="button" data-act="remhour" data-v="${h}" aria-pressed="${remHour() === h}">${hourLabel(h)}</button>`).join("")}</div>` : ""}</div><div class="card"><div class="sect" style="margin-top:0">Units</div><p class="muted small">Weights in grams with ounces beside them, temperatures in °F, doses in mL.</p></div></main>`;
   }
   function backupScreen() {
-    return appbar("Backup & Restore", "", true) + `<main><div class="card"><div class="sect" style="margin-top:0">Save A Backup</div><p class="muted small">One file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as Google Drive or email.</p><button type="button" class="btn acc wide" data-act="export">⬇️ Save Backup File</button></div><div class="card"><div class="sect" style="margin-top:0">Restore</div><p class="muted small">Replaces everything on this phone with the backup's content.</p><button type="button" class="btn wide" data-act="import">📂 Restore From A File</button></div></main>`;
+    return appbar("Backup & Restore", "", true) + `<main><div class="card"><div class="sect" style="margin-top:0">Save A Backup</div><p class="muted small">One file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as Google Drive or email.</p><button type="button" class="btn acc wide" data-act="export">⬇️ Save Backup File</button></div><div class="card"><div class="sect" style="margin-top:0">Spreadsheets</div><p class="muted small">CSV files that open in Google Sheets, Excel or Numbers. For reading only: restore needs the backup file.</p><div class="chips"><button type="button" class="qb" data-act="csv" data-v="animals">📄 Animals</button><button type="button" class="qb" data-act="csv" data-v="log">📄 Log</button><button type="button" class="qb" data-act="csv" data-v="money">📄 Money</button></div></div><div class="card"><div class="sect" style="margin-top:0">Restore</div><p class="muted small">Replaces everything on this phone with the backup's content.</p><button type="button" class="btn wide" data-act="import">📂 Restore From A File</button></div></main>`;
   }
   function animalPage() {
     const a = model.byId[ui.animal];
@@ -318,6 +318,9 @@
     if (s.kind === "pro") {
       return sh(CFG.proName) + `<p>Free keeps up to <b>${Gate.limit} active animals</b> with everything else included. ${esc(CFG.proName)} removes the limit.</p><p class="muted small">Prices and purchase come with the store release. Archived animals don't count toward the limit.</p>${Gate.isPro() ? `<p class="ok"><b>✅ Unlocked On This Phone</b></p>` : ""}<div class="acts"><button type="button" class="btn" data-act="close">Not Now</button>${build ? `<button type="button" class="btn acc" data-act="protest">${Gate.isPro() ? "Turn Off (Test Build)" : "Unlock (Test Build)"}</button>` : ""}</div>`;
     }
+    if (s.kind === "search") {
+      return sh("Search") + `<label class="vh" for="q_text">Search</label><input id="q_text" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" autofocus><div id="q_res" aria-live="polite"><p class="muted small">Animals, log entries, notes, prey, morphs, buyers.</p></div>`;
+    }
     if (s.kind === "editlog") {
       const it = db.lists.log.find((x) => x.uid === s.uid); if (!it) return sh("Edit Entry") + `<p class="muted">This entry is gone.</p>`;
       const d = M.P(it.description), k = d.type, v = (x) => esc(x == null ? "" : x), an = model.byId[d.animalId];
@@ -349,7 +352,24 @@
     return { v: n };
   };
   const dateIn = (id) => { const d = val(id) || today(); if (!M.realDate(d)) return { err: "Date: Pick A Real Date" }; if (d > today()) return { err: "Date: Can't Be In The Future" }; return { v: d }; };
+  // search: case and accents ignored, every word must match somewhere in the record
+  const fold = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  function searchResults(q) {
+    const words = fold(q).split(/\s+/).filter(Boolean); if (!words.length) return null;
+    const hit = (hay) => { const h = fold(hay); return words.every((w) => h.includes(w)); };
+    const animals = model.animals.filter((a) => hit([a.name, a.species, a.morph, a.hets, a.sex, a.prey, a.enclosure, a.source, a.notes].join(" ")));
+    const logs = model.logs.filter((l) => hit([nameOf(l.d.animalId), kindLabel(l), entryText(l), l.d.note, l.d.what, l.d.prey, l.d.buyer, l.d.cat, l.d.date, M.pretty(l.d.date)].join(" "))).reverse();
+    return { animals, logs };
+  }
+  function searchHtml(q) {
+    const r = searchResults(q); if (!r) return `<p class="muted small">Animals, log entries, notes, prey, morphs, buyers.</p>`;
+    if (!r.animals.length && !r.logs.length) return `<p class="muted">Nothing Matches “${esc(q)}”</p>`;
+    const as = r.animals.map((a) => `<div class="trow s-${a.archived ? "ok" : a.status}"><button type="button" class="tt" data-act="srani" data-id="${esc(a.id)}"><div class="tn">${esc(a.name)}${a.archived ? " (Archived)" : ""}</div><div class="tx">${esc([a.species, a.morph].filter(Boolean).join(" · ") || a.statusText)}</div></button></div>`).join("");
+    const ls = r.logs.slice(0, 50).map((l) => `<div class="trow"><button type="button" class="tt" data-act="srlog" data-uid="${esc(l.uid)}"><div class="tn">${esc(M.pretty(l.d.date, model.today))} · ${l.d.animalId ? esc(nameOf(l.d.animalId)) + " · " : ""}${esc(kindLabel(l))}</div><div class="tx">${esc([entryText(l), l.d.note ? "📝 " + l.d.note : ""].filter(Boolean).join(" · "))}</div></button></div>`).join("");
+    return `${as ? `<div class="sect">Animals (${r.animals.length})</div>${as}` : ""}${ls ? `<div class="sect">Log (${r.logs.length}${r.logs.length > 50 ? ", Newest 50 Shown" : ""})</div>${ls}` : ""}`;
+  }
   function bindSheet() {
+    const q = $("q_text"); if (q) q.addEventListener("input", () => { ui.sheet.q = q.value; $("q_res").innerHTML = searchHtml(q.value); });
     const g = $("f_g"); if (g) g.addEventListener("input", () => { const n = +g.value.replace(/,/g, ""); $("f_oz").textContent = n > 0 ? `= ${M.g2oz(n)} oz` : ""; });
     const an = $("f_animal"); if (an) an.addEventListener("change", () => openSheet("log", { id: an.value, type: pressed("pickk") || "feed", date: val("f_date") }));
   }
@@ -573,19 +593,41 @@
       r.readAsDataURL(file);
     });
   }
+  // ---------- spreadsheets (CSV) ----------
+  // a cell that starts like a formula (= + - @) gets a leading ' so a spreadsheet shows it as text, never runs it
+  const cell = (v) => { let t = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t)) t = "'" + t; return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const toCsv = (rows) => "\uFEFF" + rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
+  function csvOf(kind) {
+    const m = model;
+    if (kind === "animals") return toCsv([["Name", "Species", "Morph", "Sex", "Hets", "Acquired", "Feeds Every (Days)", "Prey", "Freezer Feeder", "Enclosure", "Breeder / Source", "Last Fed", "Last Shed", "Weight (g)", "Weight (oz)", "Archived", "Notes"]].concat(m.animals.map((a) => [a.name, a.species, a.morph, a.sex, a.hets, a.acquired, a.noFeedTracking ? "" : a.feedDays || 7, a.prey, fzName(a.freezerItem), a.enclosure, a.source, a.lastFeed ? a.lastFeed.d.date : "", a.lastShed ? a.lastShed.d.date : "", a.lastW ? a.lastW.g : "", a.lastW ? M.g2oz(a.lastW.g) : "", a.archived ? "Yes" : "", a.notes])));
+    if (kind === "log") return toCsv([["Date", "Animal", "What", "Details", "Weight (g)", "Prey", "Prey Weight (g)", "Shed", "Freezer Item", "Quantity", "Note"]].concat(m.logs.slice().reverse().map((l) => [l.d.date, nameOf(l.d.animalId), kindLabel(l), entryText(l), l.d.type === "weight" ? l.d.grams : "", l.d.prey, l.d.preyG, l.d.type === "shed" ? M.QUALITY[l.d.quality] || l.d.quality : "", l.d.item ? fzName(l.d.item) : l.d.freezerItem ? fzName(l.d.freezerItem) : "", l.d.qty != null ? l.d.qty : l.d.count, l.d.note])));
+    const rows = m.money.spends.concat(m.money.sales).sort((a, b) => (b.d.sortKey || 0) - (a.d.sortKey || 0));
+    return toCsv([["Date", "Type", "What", "Category", "Animal", "How Many", "Amount ($)", "Fees ($)", "Buyer", "Note"]].concat(rows.map((l) => [l.d.date, l.d.type === "sale" ? "Sale" : "Purchase", l.d.what || (l.d.type === "freezer" ? fzName(l.d.item) : ""), l.d.type === "freezer" ? "Food" : l.d.cat, nameOf(l.d.animalId), l.d.type === "freezer" ? l.d.qty : l.d.count, (+l.d.price).toFixed(2), l.d.fee ? (+l.d.fee).toFixed(2) : "", l.d.buyer, l.d.note])));
+  }
+  async function shareFile(name, text, mime, title) {
+    const C = W.Capacitor, FS = C && C.Plugins && C.Plugins.Filesystem, SH = C && C.Plugins && C.Plugins.Share;
+    W.__lastDownload = { name, text };
+    if (C && C.isNativePlatform && C.isNativePlatform() && FS && SH) {
+      const w = await FS.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" });
+      await SH.share({ title, files: [w.uri], dialogTitle: title });
+      return "shared";
+    }
+    if (!W.__noDownload) { const a = D.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click(); }
+    return "saved";
+  }
+  async function doCsv(kind) {
+    const label = { animals: "Animals", log: "Log", money: "Money" }[kind];
+    try {
+      const how = await shareFile(`reptile-room-${kind}-${today()}.csv`, csvOf(kind), "text/csv", `Reptile Room ${label}`);
+      toast(how === "shared" ? `✅ ${label} Spreadsheet Ready: Pick Where To Send It` : `✅ ${label} Spreadsheet Saved`);
+    } catch (e) { toast(e && /cancel/i.test(String(e.message)) ? "Spreadsheet Not Shared" : "⚠️ Couldn't Make The Spreadsheet"); }
+  }
+
   async function doExport() {
     try {
-      const text = await db.exportBackup(new Date(now())), name = `reptile-room-backup-${today()}.json`;
-      const C = W.Capacitor, FS = C && C.Plugins && C.Plugins.Filesystem, SH = C && C.Plugins && C.Plugins.Share;
-      if (C && C.isNativePlatform && C.isNativePlatform() && FS && SH) {
-        const w = await FS.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" });
-        await SH.share({ title: "Reptile Room Backup", files: [w.uri], dialogTitle: "Save Backup File" });
-        toast("✅ Backup Ready: Pick Where To Keep It");
-      } else {
-        W.__lastDownload = { name, text };
-        if (!W.__noDownload) { const a = D.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; a.click(); }
-        toast("✅ Backup File Saved");
-      }
+      const text = await db.exportBackup(new Date(now()));
+      const how = await shareFile(`reptile-room-backup-${today()}.json`, text, "application/json", "Reptile Room Backup");
+      toast(how === "shared" ? "✅ Backup Ready: Pick Where To Keep It" : "✅ Backup File Saved");
     } catch (e) { toast(e && /cancel/i.test(String(e.message)) ? "Backup Not Shared" : "⚠️ Couldn't Make The Backup File"); }
   }
   function doImport() {
@@ -644,6 +686,10 @@
       case "import": doImport(); break;
       case "protest": db.settings.pro = !Gate.isPro(); run(() => ({ msg: Gate.isPro() ? `${CFG.proName} Unlocked (Test Build)` : `${CFG.proName} Off (Test Build)` }), { noUndo: true }); break;
       case "buildline": if (++buildTaps >= 7) { buildTaps = 0; toast("Home Assistant Link Isn't In This Version Yet"); } break;
+      case "csv": doCsv(el.dataset.v); break;
+      case "search": openSheet("search"); break;
+      case "srani": closeSheet(); go(() => { ui.animal = id; ui.atab = "overview"; }); break;
+      case "srlog": openSheet("editlog", { uid: el.dataset.uid }); break;
       case "remon": setReminder(el.dataset.v === "1"); break;
       case "remhour": setReminder(true, +el.dataset.v); break;
       case "editlog": openSheet("editlog", { uid: el.dataset.uid }); break;
@@ -689,7 +735,7 @@
     scheduleReminders();
     // the day changes at midnight: redraw so "Today" moves on
     setInterval(() => { if (model && model.today !== today()) { refresh(); render(); pushWidget(); scheduleReminders(); } }, 60000);
-    W.__reptile = { db, ui, scheduleReminders, reminderPlan, get model() { return model; }, render, refresh, importText, Gate, start };
+    W.__reptile = { db, ui, csvOf, searchResults, scheduleReminders, reminderPlan, get model() { return model; }, render, refresh, importText, Gate, start };
   }
   W.__reptileStart = start;
   if (!W.__reptileManualStart) start().catch((e) => { $("app").innerHTML = `<main><div class="empty"><div class="ei">⚠️</div><h2>Couldn't Open Your Data</h2><p>${esc(e && e.message)}</p></div></main>`; });
