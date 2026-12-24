@@ -16,19 +16,21 @@ if not rts: sys.exit("no iOS runtime")
 if kind == "old":
     rts = [r for r in rts if int(r["version"].split(".")[0]) <= 18]
     if not rts: sys.exit(0)
-newest = rts[-1] if kind != "old" else rts[0]
-devs = j["devices"].get(newest["identifier"], [])
+rts = [r for r in rts if not re.search(r"-iPhone\d|-iPad\d", r["identifier"])] or rts # (not a runtime made for one model)
 want = (lambda n: re.fullmatch(r"iPhone (\d+) Pro Max", n)) if kind == "max" else (lambda n: n.startswith("iPhone SE"))
-have = sorted([d for d in devs if d.get("isAvailable") and want(d["name"])], key=lambda d: d["name"])
-if have: print(have[-1]["udid"] + " " + have[-1]["name"] + " iOS " + newest["version"]); sys.exit(0)
-types = [t for t in newest.get("supportedDeviceTypes", []) if want(t["name"])]
-types.sort(key=lambda t: t["name"])
-if kind != "max" and not types: # no SE for this iOS: the narrowest iPhone it has
-    types = [t for t in newest.get("supportedDeviceTypes", []) if re.search(r"mini|\de$|SE", t["name"])] or [t for t in newest.get("supportedDeviceTypes", []) if t["name"].startswith("iPhone")]
-if not types: sys.exit("no device type")
-t = types[-1]
-u = subprocess.check_output(["xcrun", "simctl", "create", "Sweep " + t["name"], t["identifier"], newest["identifier"]]).decode().strip()
-print(u + " " + t["name"] + " iOS " + newest["version"])
+order = rts[::-1] if kind != "old" else rts
+for newest in order: # an existing simulator of that kind first, on the newest iOS that has one
+    have = sorted([d for d in j["devices"].get(newest["identifier"], []) if d.get("isAvailable") and want(d["name"])], key=lambda d: d["name"])
+    if have: print(have[-1]["udid"] + " " + have[-1]["name"] + " iOS " + newest["version"]); sys.exit(0)
+for newest in order: # else make one
+    types = sorted([t for t in newest.get("supportedDeviceTypes", []) if want(t["name"])], key=lambda t: t["name"])
+    if kind != "max" and not types: # no SE for this iOS: the narrowest iPhone it has
+        types = [t for t in newest.get("supportedDeviceTypes", []) if re.search(r"mini|\de$|SE", t["name"])]
+    if not types: continue
+    t = types[-1]
+    u = subprocess.check_output(["xcrun", "simctl", "create", "Sweep " + t["name"], t["identifier"], newest["identifier"]]).decode().strip()
+    print(u + " " + t["name"] + " iOS " + newest["version"]); sys.exit(0)
+sys.exit("no device type")
 PY
 }
 prep() { # prep <udid>: booted, US English, the clock at 9:41
@@ -38,7 +40,7 @@ prep() { # prep <udid>: booted, US English, the clock at 9:41
   xcrun simctl status_bar "$1" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100 || true
 }
 SMALL=$(pick small) || exit 1; MAX=$(pick max) || exit 1; OLD=$(pick old || true)
-echo "small: $SMALL"; echo "max: $MAX"; echo "old: ${OLD:-none}"
+echo "passes: ${SWEEP_PASSES:-all}"; echo "small: $SMALL"; echo "max: $MAX"; echo "old: ${OLD:-none}"
 export SIM="${SMALL%% *}"
 prep "$SIM"
 app/ios/scripts/build.sh || exit 1
