@@ -240,7 +240,7 @@ const histChartHtml = ({ haTemp, haRh, tgt, hrs = 24, hist, now = Date.now(), bu
     const vals = pts.map((p) => p[1]), lo = Math.min(...vals), hi = Math.max(...vals);
     const inR = (p) => { const r = rangeAt(p[0], k); return !r || (p[1] >= r[0] && p[1] <= r[1]); };
     const pctIn = Math.round((pts.filter(inR).length / pts.length) * 100);
-    return `<svg class="hist" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band}<polyline points="${line}" fill="none" stroke="var(--primary-color, #03a9f4)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+    return `<svg class="hist" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${band}<polyline points="${line}" fill="none" stroke="var(--primary-color, #03a9f4)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
       <div class="muted small">Low ${fmt(lo)} · high ${fmt(hi)}${dayR || nightR ? ` · ${pctIn}% of readings in the green target band` : ""}</div>`;
   };
   const fF = (v) => `${v.toFixed(1)}°F`, fH = (v) => `${Math.round(v)}%`;

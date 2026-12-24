@@ -323,6 +323,9 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .trw .addmini { position: absolute; left: 38px; top: calc(50% - 4px); width: 40px !important; height: 40px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 20px; box-sizing: border-box; z-index: 1; background: radial-gradient(circle, var(--a-s2) 0 12px, var(--a-s1) 12.5px 14px, transparent 14.5px) !important; background: var(--a-s2); color: var(--a-tx); display: grid; place-items: center; cursor: pointer; }
 .trw .addmini .ic { width: 16px; height: 16px; }
 .trw .addmini::before { content: ""; position: absolute; inset: -4px; } /* (a small camera on the thumbnail's corner, 48px to tap) */
+/* 48px to tap where the card's own rules draw a control smaller (Share Tank's chips and buttons, the guide's Yes / Not This): the look stays the same */
+.shmodal .shchips .segb, .shmodal .shtheme, .shmodal #shgo, .spacts .qb.small, .spacts .primary.small { position: relative; } .spacts .qb.small { overflow: visible; }
+.shmodal .shchips .segb::before, .shmodal .shtheme::before, .shmodal #shgo::before, .spacts .qb.small::before, .spacts .primary.small::before { content: ""; position: absolute; inset: -4px 0; }
 /* Sort Tanks */
 .sorts { display: flex; flex-direction: column; padding: 0 var(--sp2) var(--sp2); }
 .srt { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 var(--sp3); border: 0; background: none; color: var(--a-tx); font: inherit; text-align: left; border-radius: 12px; cursor: pointer; }
@@ -960,5 +963,19 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     fq?.addEventListener("input", () => { if (s.spFind) s.spFind.q = fq.value; if (fres) { fres.innerHTML = spFindRes(card, t, fq.value); bindF(); } });
     bindF();
   }
-  ARC.APP = { gearTitleOnce, spFindHtml, spFindBind, multiBind, sortBind, logMulti, checkGroup, scrollKeep, scrollPut, chipInView, todayGroups, MULTI_KINDS, xfab, ic, PATHS, EMOJI, deEmoji, iconize, toastIcon, CSS, appBar, ib, menu, todayHtml, tanksHtml, tankCard, tankRow, tankPage, logSheet, sortSheet, sortPref, sortSave, sortTanks, SORTS, SORT_TOAST, KINDS, KIND_ICON, GROUP_SHOW };
+  // Headings follow the screen: a section is one level under the title of the screen or sheet it is in (the card's own
+  // levels, 3 and 4, are the dashboard's, where the page title is level 2). TalkBack and VoiceOver list them in order.
+  function headLevels(root) {
+    if (!root || !root.querySelectorAll) return;
+    const lvl = (el) => { if (!el) return 1; const m = /^H([1-6])$/.exec(el.tagName); if (m) return +m[1]; const a = +el.getAttribute("aria-level"); return a >= 1 && a <= 6 ? a : 1; };
+    root.querySelectorAll('.sect2[role="heading"], .sect[role="heading"]').forEach((h) => {
+      const box = h.closest('[role="dialog"]') || h.closest("ha-card") || root;
+      const id = box.getAttribute && box.getAttribute("aria-labelledby");
+      const title = (id && root.getElementById && root.getElementById(id)) || (box.querySelector && box.querySelector("h1"));
+      const base = lvl(title), major = h.classList.contains("sect2");
+      const n = Math.min(6, base + (major || !box.querySelector(".sect2") ? 1 : 2));
+      if (h.getAttribute("aria-level") !== String(n)) h.setAttribute("aria-level", String(n));
+    });
+  }
+  ARC.APP = { gearTitleOnce, headLevels, spFindHtml, spFindBind, multiBind, sortBind, logMulti, checkGroup, scrollKeep, scrollPut, chipInView, todayGroups, MULTI_KINDS, xfab, ic, PATHS, EMOJI, deEmoji, iconize, toastIcon, CSS, appBar, ib, menu, todayHtml, tanksHtml, tankCard, tankRow, tankPage, logSheet, sortSheet, sortPref, sortSave, sortTanks, SORTS, SORT_TOAST, KINDS, KIND_ICON, GROUP_SHOW };
 })();

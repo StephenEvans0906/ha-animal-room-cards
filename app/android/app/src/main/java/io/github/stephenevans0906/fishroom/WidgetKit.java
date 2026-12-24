@@ -290,6 +290,13 @@ final class WidgetKit {
     /** The full water change fact (see wcFacts). */
     static String wcFact(JSONObject t, String today, int[] color) { return wcFacts(t, today, color)[0]; }
 
+    /** What TalkBack reads for a widget row or tile: the non-empty parts, joined with ", " ("Water Change, Black Rose, 6 Days Late, Tap Twice To Log"). */
+    static String said(String... parts) {
+        StringBuilder b = new StringBuilder();
+        for (String p : parts) { if (p == null) continue; String t = p.replaceFirst("^\\s*·\\s*", "").trim(); if (t.isEmpty()) continue; if (b.length() > 0) b.append(", "); b.append(t); }
+        return b.toString();
+    }
+
     /** A string field, "" when missing or JSON null (optString gives "null" for a null). */
     static String str(JSONObject o, String k) { return o == null || o.isNull(k) ? "" : o.optString(k, ""); }
 

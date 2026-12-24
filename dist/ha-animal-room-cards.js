@@ -241,7 +241,7 @@ const histChartHtml = ({ haTemp, haRh, tgt, hrs = 24, hist, now = Date.now(), bu
     const vals = pts.map((p) => p[1]), lo = Math.min(...vals), hi = Math.max(...vals);
     const inR = (p) => { const r = rangeAt(p[0], k); return !r || (p[1] >= r[0] && p[1] <= r[1]); };
     const pctIn = Math.round((pts.filter(inR).length / pts.length) * 100);
-    return `<svg class="hist" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band}<polyline points="${line}" fill="none" stroke="var(--primary-color, #03a9f4)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+    return `<svg class="hist" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${band}<polyline points="${line}" fill="none" stroke="var(--primary-color, #03a9f4)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
       <div class="muted small">Low ${fmt(lo)} · high ${fmt(hi)}${dayR || nightR ? ` · ${pctIn}% of readings in the green target band` : ""}</div>`;
   };
   const fF = (v) => `${v.toFixed(1)}°F`, fH = (v) => `${Math.round(v)}%`;
@@ -8505,6 +8505,7 @@ class FishRoomCard extends RoomCardBase {
     if (!this._escDoc) { this._escDoc = true; document.addEventListener("keydown", (e) => { const st = this._state; if (e.key !== "Escape" || e.defaultPrevented || !this.isConnected || !this._app() || document.activeElement === this || !(st.appMenu || st.logSheet || st.sortSheet)) return; e.preventDefault(); this._appBack(1); }); }
     if (ov) { if (s.logSheet) ov.setAttribute("inert", ""); else ov.removeAttribute("inert"); }
     const tpf = r.getElementById("tpfab"); if (tpf) { if (s.logSheet || s.sortSheet) tpf.setAttribute("inert", ""); else tpf.removeAttribute("inert"); }
+    window.ARC.APP.headLevels(r);
     this._appTell();
     this._appDoFocus();
   }

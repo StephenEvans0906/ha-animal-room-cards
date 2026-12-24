@@ -87,6 +87,8 @@ public class SiphonWidgetService extends RemoteViewsService {
                 v.setTextColor(R.id.r_check, 0xFFFFFFFF);
             }
             v.setViewVisibility(R.id.r_div, i == rows.size() - 1 ? android.view.View.GONE : android.view.View.VISIBLE);
+            // TalkBack reads the row as one: the task, its tank, how late, and what a tap does now (the round check is only a picture)
+            v.setContentDescription(R.id.r_root, WidgetKit.said(title, done ? "Logged" : sub, showLate ? late + " Days Late" : "", done ? "Tap To Undo" : arm ? "Tap Again To Log" : !pro ? "" : open ? "Tap To Open" : "Tap Twice To Log"));
             v.setOnClickFillInIntent(R.id.r_root, new Intent().putExtra("key", key));
             return v;
         }
