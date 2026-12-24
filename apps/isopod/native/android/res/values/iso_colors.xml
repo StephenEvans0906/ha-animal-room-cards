@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Isopod Grove: moss, gold, parchment (the launcher icon and the Due Today widget) -->
-    <color name="iso_launcher_bg">#FF__BG__</color>
+    <!-- Leaflitter: moss, gold, parchment (the Due Today widget; the launcher icon is PNGs from scripts/make-icons.js) -->
     <color name="iso_gold">#FFC9A45C</color>
     <color name="iso_parchment">#FFEFE6D0</color>
     <color name="iso_parchment_dim">#B3EFE6D0</color>

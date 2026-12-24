@@ -7,7 +7,7 @@ const fs = require("fs"), path = require("path");
 const here = __dirname, www = path.join(here, "..", "www", "index.html");
 const cfg = JSON.parse(fs.readFileSync(path.join(here, "..", "app.config.json"), "utf8"));
 const NAME = cfg.appName;
-const ISOPOD = (fg = "#c9a45c", bg = "#1b241d") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 18 68 74"><g fill="none" stroke="${fg}" stroke-width="2" stroke-linecap="round"><path d="M49,31 Q44,24 38,23 M59,31 Q64,24 70,23 M50,82 L46,87 M58,82 L62,87"/></g><path fill="${fg}" d="M34,56 A20,28 0 1,0 74,56 A20,28 0 1,0 34,56 Z"/><path fill="none" stroke="${bg}" stroke-width="1.6" stroke-linecap="round" d="M39.9,37 Q54,41 68.1,37 M36.9,43 Q54,47 71.1,43 M35.2,49 Q54,53 72.8,49 M34.6,55 Q54,59 73.4,55 M34.9,61 Q54,65 73.1,61 M36.2,67 Q54,71 71.8,67 M38.7,73 Q54,77 69.3,73"/></svg>`;
+const ICON = fs.readFileSync(path.join(here, "..", "native", "icon", "leaflitter.svg"), "utf8").replace("<svg ", '<svg style="display:block;width:100%;height:100%" '); // the app icon (scripts/make-icons.js uses the same file)
 const CAPS = [
   ["Every Colony At A Glance", "colonies"],
   ["Counts, Care And History For Each Bin", "bin"],
@@ -22,11 +22,11 @@ const CAPS = [
   fs.mkdirSync(path.join(here, "screenshots"), { recursive: true });
   // icon and feature graphic
   const p = await b.newPage({ viewport: { width: 512, height: 512 } });
-  await p.setContent(`<body style="margin:0;background:radial-gradient(circle at 30% 25%,#3f5a3a,#1b241d 75%);width:512px;height:512px;display:flex;align-items:center;justify-content:center"><div style="width:330px;height:330px">${ISOPOD()}</div></body>`);
+  await p.setContent(`<body style="margin:0;width:512px;height:512px">${ICON}</body>`);
   await p.screenshot({ path: path.join(here, "icon-512.png") });
   await p.setViewportSize({ width: 1024, height: 500 });
   await p.setContent(`<body style="margin:0;width:1024px;height:500px;background:radial-gradient(ellipse at 20% 30%,#3f5a3a 0%,#1b241d 70%);display:flex;align-items:center;gap:44px;padding:0 70px;box-sizing:border-box;font-family:Georgia,serif;color:#efe6d0">
-    <div style="flex:0 0 250px;height:250px;border-radius:56px;background:#1b241d;border:3px solid #c9a45c;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 40px rgba(0,0,0,.5)"><div style="width:170px;height:170px">${ISOPOD()}</div></div>
+    <div style="flex:0 0 250px;height:250px;border-radius:56px;overflow:hidden;border:3px solid #c9a45c;box-shadow:0 12px 40px rgba(0,0,0,.5)">${ICON}</div>
     <div><div style="font-size:72px;font-weight:600;color:#c9a45c;line-height:1.05">${NAME}</div>
     <div style="font-size:30px;font-style:italic;margin-top:18px;line-height:1.35">Colonies, counts, care and sales.<br>Kept on your phone.</div></div></body>`);
   await p.screenshot({ path: path.join(here, "feature-graphic.png") });

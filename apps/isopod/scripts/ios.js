@@ -19,6 +19,11 @@ for (const f of fs.readdirSync(path.join(nat, "IsoWidget"))) fs.writeFileSync(pa
 let ruby = false; try { cp.execSync("ruby -e 'require \"xcodeproj\"'", { stdio: "ignore" }); ruby = true; } catch (e) { ruby = false; }
 if (ruby) run(`ruby "${path.join(nat, "add-widget.rb")}" "${path.join(here, "ios", "App", "App.xcodeproj")}" "${cfg.appId}"`);
 else console.log("(no Ruby xcodeproj gem here: the widget target was not added; on a Mac run `gem install xcodeproj` first)");
+// the app icon (1024 px, no alpha, from scripts/make-icons.js): the one size Xcode needs
+const iconSet = path.join(appDir, "Assets.xcassets", "AppIcon.appiconset");
+fs.mkdirSync(iconSet, { recursive: true });
+fs.copyFileSync(path.join(nat, "AppIcon-1024.png"), path.join(iconSet, "AppIcon-512@2x.png"));
+fs.writeFileSync(path.join(iconSet, "Contents.json"), JSON.stringify({ images: [{ filename: "AppIcon-512@2x.png", idiom: "universal", platform: "ios", size: "1024x1024" }], info: { author: "xcode", version: 1 } }, null, 2) + "\n");
 // the app's display name: the test name in test builds (www/appconfig.js says which)
 const plist = path.join(appDir, "Info.plist");
 const name = /"test": true/.test(fs.readFileSync(path.join(here, "www", "appconfig.js"), "utf8")) ? cfg.testName : cfg.appName;

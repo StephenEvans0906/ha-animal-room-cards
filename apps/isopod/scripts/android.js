@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Makes the Isopod Grove Android project: `npx cap add android` (once), then the overlay in native/android/
-// (MainActivity, the Due Today widget, the launcher icon), the test key, version and SDK levels, then `npx cap sync android`.
+// (MainActivity, the Due Today widget, the launcher icon PNGs from scripts/make-icons.js), the test key, version and SDK levels, then `npx cap sync android`.
 // Safe to run again and again. Run `node scripts/build.js` first (it writes www/ and capacitor.config.json).
 // No dependencies; CI runs it in .github/workflows/isopod-apk.yml.
 'use strict';
@@ -51,6 +51,11 @@ for (const f of fs.readdirSync(path.join(OVERLAY, 'java'))) {
     else { fs.mkdirSync(path.dirname(b), { recursive: true }); fs.copyFileSync(a, b); }
   }
 })(path.join(OVERLAY, 'res'), path.join(APP, 'src', 'main', 'res'));
+// the launcher icon used to be a vector (drawable/iso_launcher_fg.xml); it is PNGs now, and both can't share a name
+for (const f of ['drawable/iso_launcher_fg.xml']) {
+  const p = path.join(APP, 'src', 'main', 'res', f);
+  if (fs.existsSync(p)) { fs.unlinkSync(p); console.log('  removed ' + path.relative(ROOT, p)); }
+}
 
 // 3. names: the Play build is appName, test builds (debug, app ID + ".test") are testName
 const stringsFile = path.join(APP, 'src', 'main', 'res', 'values', 'strings.xml');
