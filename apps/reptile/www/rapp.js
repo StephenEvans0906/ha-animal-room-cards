@@ -87,6 +87,7 @@
   const fzName = (id) => { const f = model.allFreezer.find((x) => x.id === id); return f ? f.name : ""; };
   const photoHtml = (a, big) => {
     const p = photos[a.id];
+    if (!p && !big) return `<div class="ph none"><div class="noph" aria-hidden="true">${a.species && /snake|python|boa|colubrid/i.test(a.species) ? "🐍" : a.species && /turtle|tortoise/i.test(a.species) ? "🐢" : "🦎"}</div></div>`;
     return `<div class="ph">${p ? `<div class="bgb" style="background-image:url('${p}')"></div><img src="${p}" alt="${esc(a.name)}">` : `<div class="noph" aria-hidden="true">${a.species && /snake|python|boa|colubrid/i.test(a.species) ? "🐍" : a.species && /turtle|tortoise/i.test(a.species) ? "🐢" : "🦎"}</div>`}${big ? "" : ""}</div>`;
   };
   const entryText = (l) => {
@@ -198,7 +199,7 @@
       const rows = [["Species", a.species], ["Sex", a.sex], ["Morph", a.morph], ["Hets", a.hets], ["Prey", a.prey], ["Freezer Feeder", fzName(a.freezerItem)], ["Feeds Every", a.noFeedTracking ? "No Schedule" : `${a.feedDays || 7} Days`], ["Enclosure", a.enclosure], ["Acquired", M.realDate(a.acquired) ? M.pretty(a.acquired) + ", " + a.acquired.slice(0, 4) : a.acquired], ["Breeder / Source", a.source], ["Notes", a.notes]].filter((r) => r[1]);
       body += `<div class="card"><div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${esc(v)}</span>`).join("")}</div></div><button type="button" class="btn wide" data-act="editanimal" data-id="${esc(a.id)}">✏️ Edit Details</button><button type="button" class="btn wide" data-act="photo" data-id="${esc(a.id)}">📷 ${photos[a.id] ? "Change Photo" : "Add A Photo"}</button>${a.archived ? `<button type="button" class="btn wide" data-act="unarchive" data-id="${esc(a.id)}">Bring Back From Archive</button>` : `<button type="button" class="btn wide ${ui.open === "arch:" + a.id ? "arm" : ""}" data-act="archive" data-id="${esc(a.id)}">${ui.open === "arch:" + a.id ? "Tap Again To Archive" : "🗃️ Archive"}</button>`}<button type="button" class="btn wide ${ui.open === "delanimal:" + a.id ? "arm" : "danger"}" data-act="delanimal" data-id="${esc(a.id)}">${ui.open === "delanimal:" + a.id ? `Tap Again: Delete ${esc(a.name)} And Its History` : "🗑️ Delete Animal"}</button>`;
     }
-    return `<div class="apage">${appbar(a.name, a.archived ? "" : `<button type="button" class="tbtn" data-act="editanimal" data-id="${esc(a.id)}" aria-label="Edit ${esc(a.name)}">✏️</button>`, true)}<main><div class="hero">${photoHtml(a, true)}</div><div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}${quick}${tabs}${body}</main></div>`;
+    return `<div class="apage">${appbar(a.name, a.archived ? "" : `<button type="button" class="tbtn" data-act="editanimal" data-id="${esc(a.id)}" aria-label="Edit ${esc(a.name)}">✏️</button>`, true)}<main>${photos[a.id] ? `<div class="hero">${photoHtml(a, true)}</div>` : `<div class="hero nophoto"><span class="noph" aria-hidden="true">${a.species && /snake|python|boa|colubrid/i.test(a.species) ? "🐍" : a.species && /turtle|tortoise/i.test(a.species) ? "🐢" : "🦎"}</span>${a.archived ? "" : `<button type="button" class="btn" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`}</div>`}<div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}${quick}${tabs}${body}</main></div>`;
   }
   function weightChart(ws) {
     const pts = ws.slice(-24), w = 320, h = 120, pad = 18;
@@ -319,12 +320,15 @@
     if (s.kind === "animal") {
       const a = s.id ? model.byId[s.id] : null, name = M.titleCase(val("a_name").replace(/\s+/g, " "));
       if (!name) return sheetErr("Name: Give The Animal A Name", "a_name");
-      if (model.animals.some((o) => o.name.toLowerCase() === name.toLowerCase() && (!a || o.id !== a.id))) return sheetErr(`Name: ${name} Already Exists`, "a_name");
+      const dup = model.animals.find((o) => o.name.toLowerCase() === name.toLowerCase() && (!a || o.id !== a.id));
+      if (dup) return sheetErr(`Name: ${dup.name} Already Exists${dup.archived ? " (Archived)" : ""}`, "a_name");
       const fd = numIn("a_feed", "Feeds Every", { min: 0, max: 3650, int: true }); if (fd.err) return sheetErr(fd.err, "a_feed");
       const care = {}; for (const [k, n] of M.CARE) { const c = numIn(`a_care_${k}`, n, { min: 0, max: 3650, int: true }); if (c.err) return sheetErr(c.err, `a_care_${k}`); if (c.v) care[k] = c.v; }
       const acq = val("a_acq"); if (acq && (!M.realDate(acq) || acq > today())) return sheetErr("Acquired: Pick A Past Date", "a_acq");
       const paid = a ? { v: null } : numIn("a_paid", "Paid", { min: 0, max: 1e6 }); if (paid.err) return sheetErr(paid.err, "a_paid");
       const ch = { species: M.titleCase(val("a_species")), morph: M.titleCase(val("a_morph")), sex: pressed("picks"), prey: M.titleCase(val("a_prey")), freezerItem: val("a_fz"), acquired: acq, enclosure: val("a_enc"), source: val("a_src"), notes: val("a_notes"), care, noFeedTracking: fd.v === 0, feedDays: fd.v ? fd.v : fd.v === 0 ? "" : 7 };
+      // a schedule counts from the day it was set (or changed)
+      const careSet = { ...((a && a.careSet) || {}) }; Object.keys(care).forEach((k) => { if (!a || +((a.care || {})[k]) !== care[k]) careSet[k] = today(); }); ch.careSet = careSet;
       if (!a && !Gate.canAddActive(model)) { closeSheet(); openSheet("pro"); return false; }
       return run(() => {
         if (a) {
@@ -470,9 +474,8 @@
         await SH.share({ title: "Reptile Room Backup", files: [w.uri], dialogTitle: "Save Backup File" });
         toast("✅ Backup Ready: Pick Where To Keep It");
       } else {
-        const a = D.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name;
         W.__lastDownload = { name, text };
-        if (!W.__noDownload) a.click();
+        if (!W.__noDownload) { const a = D.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; a.click(); }
         toast("✅ Backup File Saved");
       }
     } catch (e) { toast(e && /cancel/i.test(String(e.message)) ? "Backup Not Shared" : "⚠️ Couldn't Make The Backup File"); }

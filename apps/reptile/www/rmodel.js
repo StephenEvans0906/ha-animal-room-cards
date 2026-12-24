@@ -110,8 +110,10 @@
       const careDue = CARE.map(([k, name, done]) => {
         const ev = num(a.care[k]); if (!(ev > 0)) return null;
         let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "care" && mine[i].d.care === k) { le = mine[i]; break; }
-        const lastD = le ? le.d.date : "", from = lastD || (realDate(a.acquired) ? a.acquired : today);
-        const dueD = addDays(from, ev), late = daysBetween(dueD, today);
+        // from the last time it was done, else from the day the schedule was set; never done and no start: due today
+        const set = a.careSet && typeof a.careSet === "object" && realDate(a.careSet[k]) ? a.careSet[k] : "";
+        const lastD = le ? le.d.date : "", from = lastD || set;
+        const dueD = from ? addDays(from, ev) : today, late = daysBetween(dueD, today);
         return { k, name, done, every: ev, last: lastD, due: dueD, late, isDue: late >= 0 };
       }).filter(Boolean);
       const lastW = weights.length ? weights[weights.length - 1] : null;
