@@ -6,7 +6,7 @@ const { boot, check, done, tick } = require("./iso-boot.js");
   const a = await boot();
   check(a.$(".iso-app").dataset.page === "colonies" && a.$(".iso-bar h1").textContent === "Colonies", "starts on Colonies");
   check(a.$$(".iso-nav .tl").map((b) => b.textContent).join(",") === "Colonies,Today,Log,Money,More", "five tabs in order");
-  check(a.$(".iso-empty") && /Start Your Grove/.test(a.$(".iso-empty").textContent) && a.$("#addbtn") && a.$('[data-app="samples"]'), "empty Colonies: what it's for, Add Species, Try Samples");
+  check(a.$(".iso-empty") && /Welcome To Leaflitter/.test(a.$(".iso-empty").textContent) && a.$("#addbtn") && a.$('[data-app="samples"]'), "empty Colonies: what it's for, Add Species, Try Samples");
   check(!a.$("#isofab"), "no Log button with no colonies");
   for (const t of ["today", "log", "money"]) { await a.tab(t); check(!!a.$(".iso-empty"), `empty ${t} page explains itself`); }
   await a.tab("colonies");

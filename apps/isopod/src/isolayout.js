@@ -10,84 +10,191 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const I_LOG = "todo.isopod_log";
   const TABS = [["colonies", "Colonies", "🪲"], ["today", "Today", "📅"], ["log", "Log", "📝"], ["money", "Money", "💰"], ["more", "More", "☰"]];
+  // line icons for the bottom bar (as Siphon's): an isopod, a calendar with a check, a list, a wallet, a menu
+  const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICONS = {
+    colonies: svg('<path d="M5 13c0-4 3.1-7 7-7s7 3 7 7c0 2.8-3.1 5-7 5s-7-2.2-7-5z"/><path d="M8 8.6v8.6M12 6v12M16 8.6v8.6"/><path d="M9.5 5.5 8 3M14.5 5.5 16 3"/>'),
+    today: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="m9 14.5 2.2 2.2 4-4"/>'),
+    log: svg('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'),
+    money: svg('<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16.5" height="11" rx="2.5"/><path d="M16 13.5h1.5"/>'),
+    more: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+  };
+  const B = () => ARC.ISOBREED || null;
+  const SIPHON_URL = "https://play.google.com/store/apps/details?id=app.siphon.tanks";
+  const LS = () => { try { return W.localStorage; } catch (e) { return null; } };
   const SCHED_WORD = { protein: ["🍤", "Protein"], calcium: ["🦴", "Calcium"], topup: ["🍂", "Litter / Substrate Top-Up"] };
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many || `${one}s`}`;
   const app = () => W.IsoApp || null;
 
   const css = `
-:host { display: block; }
-.iso-app { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: calc(var(--it, 0px) + 60px) calc(12px + var(--ir, 0px)) calc(var(--ib, 0px) + 88px) calc(12px + var(--il, 0px)); background: radial-gradient(ellipse at top left, #2f4029 0%, var(--w-bg1) 60%), var(--w-bg1); color: var(--w-ink); }
+/* Leaflitter's palette, from its icon (moss #1d4227 → #07130a, gold #e2b65a, leaf #bdeca4): the app only; the dashboard keeps Isopod Grove's */
+:host { display: block; --w-bg1: #0a170d; --w-moss: #2a5233; --w-leaf: #bdeca4; --w-gold: #e2b65a; --t-accent: #e2b65a; --iso-line: #2c4d33; --iso-card: #13261a; --iso-card2: #0e1d13; }
+.iso-app { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: calc(var(--it, 0px) + 60px) calc(12px + var(--ir, 0px)) calc(var(--ib, 0px) + 88px) calc(12px + var(--il, 0px)); background: radial-gradient(ellipse 120% 70% at top left, #1d4227 0%, #0c1d11 55%, #07130a 100%) fixed, #07130a; color: var(--w-ink); }
 .iso-wrap { max-width: 760px; margin: 0 auto; padding-top: 10px; }
-.iso-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 6px; padding: calc(var(--it, 0px) + 6px) calc(10px + var(--ir, 0px)) 6px calc(16px + var(--il, 0px)); background: rgba(20,27,21,.94); border-bottom: 1px solid #36452f; backdrop-filter: blur(6px); }
+.iso-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 6px; padding: calc(var(--it, 0px) + 6px) calc(10px + var(--ir, 0px)) 6px calc(16px + var(--il, 0px)); background: rgba(8,20,11,.94); border-bottom: 1px solid var(--iso-line); backdrop-filter: blur(6px); }
+.iso-bar .iso-logo { width: 36px; height: 36px; border-radius: 10px; flex: 0 0 auto; box-shadow: 0 1px 6px rgba(0,0,0,.5); }
 .iso-bar h1 { flex: 1; min-width: 0; margin: 0; line-height: 48px; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.45em; font-weight: 600; color: var(--w-gold); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.iso-bar .ib { min-width: 48px; min-height: 48px; padding: 0 12px; border-radius: 24px; border: 1px solid #4b5f40; background: rgba(63,90,58,.28); color: var(--w-parch); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.iso-bar .ib { min-width: 48px; min-height: 48px; padding: 0 12px; border-radius: 24px; border: 1px solid var(--iso-line); background: rgba(29,66,39,.45); color: var(--w-parch); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .iso-bar .ib:disabled { opacity: .55; }
 .iso-sum { font-family: Georgia, serif; font-style: italic; color: var(--w-parch); font-size: 1.08em; margin: 6px 2px 12px; overflow-wrap: anywhere; }
+.iso-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 2px 0 12px; }
+.iso-stats > div { background: linear-gradient(160deg, var(--iso-card), var(--iso-card2)); border: 1px solid var(--iso-line); border-radius: 14px; padding: 8px 6px; text-align: center; min-width: 0; }
+.iso-stats b { display: block; font-family: Georgia, serif; font-size: 1.3em; color: var(--w-parch); font-weight: 600; overflow-wrap: anywhere; line-height: 1.2; }
+.iso-stats b.warn { color: #f0b36a; } .iso-stats b.leaf { color: var(--w-leaf); }
+.iso-stats span { display: block; color: var(--w-soft); font-size: .78em; overflow-wrap: anywhere; }
+@media (max-width: 359px) { .iso-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .iso-app .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 600px) { .iso-app .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 900px) { .iso-app .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.iso-app .tile { min-height: 120px; min-width: 0; overflow-wrap: anywhere; }
+.iso-app .tile { min-height: 120px; min-width: 0; overflow-wrap: anywhere; background: linear-gradient(160deg, #1a3321, #0e1d13); border-color: var(--iso-line); border-radius: 16px; }
+.iso-app .tile.done { border-color: var(--iso-line); border-left-color: var(--w-leaf); }
+.iso-app .tile.due { border-color: #6b5233; border-left-color: #e08a4f; }
 .iso-app .tname { overflow-wrap: anywhere; }
-.iso-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; background: rgba(20,27,21,.97); border-top: 1px solid #36452f; padding: 4px calc(4px + var(--ir, 0px)) calc(var(--ib, 0px) + 4px) calc(4px + var(--il, 0px)); }
+.iso-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; background: rgba(8,20,11,.97); border-top: 1px solid var(--iso-line); padding: 4px calc(4px + var(--ir, 0px)) calc(var(--ib, 0px) + 4px) calc(4px + var(--il, 0px)); }
 .iso-nav .in { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; max-width: 760px; }
-.iso-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 60px; min-width: 0; padding: 4px 2px; border: 0; border-radius: 14px; background: transparent; color: var(--w-soft); font: inherit; font-size: .78em; cursor: pointer; }
-.iso-nav button .ic { font-size: 1.45em; line-height: 1.1; filter: saturate(.8); }
+.iso-nav button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 60px; min-width: 0; padding: 4px 2px; border: 0; border-radius: 14px; background: transparent; color: var(--w-soft); font: inherit; font-size: .78em; cursor: pointer; }
+.iso-nav button .ic { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 28px; border-radius: 14px; line-height: 1; }
+.iso-nav button .ic svg { width: 22px; height: 22px; }
 .iso-nav button .tl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.iso-nav button[aria-current=page] { color: var(--w-gold); background: rgba(201,164,92,.12); font-weight: 700; }
-.iso-fab { position: fixed; z-index: 21; right: calc(16px + var(--ir, 0px)); bottom: calc(var(--ib, 0px) + 84px + var(--toastlift, 0px)); min-height: 56px; padding: 0 22px; border-radius: 28px; border: 1px solid var(--w-gold); background: var(--w-moss); color: var(--w-parch); font: inherit; font-weight: 700; font-size: 1.05em; box-shadow: 0 6px 18px rgba(0,0,0,.5); cursor: pointer; }
-.iso-card { background: linear-gradient(160deg, #2b3826, #202a1e); border: 1px solid #4b5f40; border-radius: 16px; padding: 12px 14px; margin: 0 0 12px; }
+.iso-nav button[aria-current=page] { color: var(--w-gold); font-weight: 700; }
+.iso-nav button[aria-current=page] .ic { background: rgba(226,182,90,.18); }
+.iso-nav .nb { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: #e08a4f; color: #1a0f05; font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; }
+.iso-fab { position: fixed; z-index: 21; right: calc(16px + var(--ir, 0px)); bottom: calc(var(--ib, 0px) + 84px + var(--toastlift, 0px)); min-height: 56px; padding: 0 24px; border-radius: 28px; border: 0; background: var(--w-gold); color: #1a1406; font: inherit; font-weight: 800; font-size: 1.05em; box-shadow: 0 6px 18px rgba(0,0,0,.55); cursor: pointer; }
+.iso-card { background: linear-gradient(160deg, var(--iso-card), var(--iso-card2)); border: 1px solid var(--iso-line); border-radius: 16px; padding: 12px 14px; margin: 0 0 12px; }
 .iso-card h2 { margin: 0 0 6px; font-family: Georgia, serif; color: var(--w-gold); font-size: 1.1em; font-weight: 600; }
-.iso-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #36452f; min-height: 48px; }
+.iso-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--iso-line); min-height: 48px; }
 .iso-row:first-of-type { border-top: 0; }
 .iso-row .nm { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .iso-row .nm small, .iso-row .nmb small { display: block; color: var(--w-soft); font-size: .88em; }
-.iso-row .go, .iso-btn { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid #5c6e4e; background: rgba(63,90,58,.35); color: var(--w-parch); font: inherit; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
+.iso-row .go, .iso-btn { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--iso-line); background: rgba(42,82,51,.45); color: var(--w-parch); font: inherit; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
+.iso-btn.gold { background: var(--w-gold); color: #1a1406; border-color: var(--w-gold); font-weight: 800; }
 .iso-row button.nmb { flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 0; cursor: pointer; min-height: 44px; }
 .iso-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
 .iso-btn.wide { width: 100%; }
 .iso-empty { text-align: center; padding: 28px 14px; }
 .iso-empty .big { font-size: 2.6em; font-style: normal; }
+.iso-empty .hero { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 6px 22px rgba(0,0,0,.55); }
 .iso-empty h2 { font-family: Georgia, serif; color: var(--w-gold); margin: 8px 0 4px; font-weight: 600; }
 .iso-empty p { color: var(--w-soft); margin: 0 auto 14px; max-width: 34ch; }
+.iso-steps { text-align: left; max-width: 34ch; margin: 0 auto 14px; padding: 0; list-style: none; color: var(--w-ink); }
+.iso-steps li { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; }
+.iso-steps li span { flex: 0 0 auto; }
 .iso-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.iso-chips button { min-height: 48px; padding: 0 16px; border-radius: 24px; border: 1px solid #4b5f40; background: #2e3b29; color: var(--w-parch); font: inherit; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
-.iso-more button.iso-row { width: 100%; background: none; border: 0; border-top: 1px solid #36452f; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.iso-chips button { min-height: 48px; padding: 0 16px; border-radius: 24px; border: 1px solid var(--iso-line); background: #13281a; color: var(--w-parch); font: inherit; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+.iso-chips button.on { background: rgba(226,182,90,.2); border-color: var(--w-gold); color: var(--w-gold); font-weight: 700; }
+.iso-filter { margin: 0 0 12px; }
+.iso-group { margin: 0 0 12px; }
+.iso-group h3 { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 0 4px; font-family: Georgia, serif; color: var(--w-gold); font-size: 1.05em; font-weight: 600; }
+.iso-group h3 small { color: var(--w-soft); font-family: system-ui, sans-serif; font-weight: 400; font-size: .82em; }
+.iso-row .st-due { color: #f0b36a; } .iso-row .st-ok { color: var(--w-leaf); }
+.iso-more button.iso-row { width: 100%; background: none; border: 0; border-top: 1px solid var(--iso-line); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .iso-more button.iso-row:first-of-type { border-top: 0; }
+.iso-more button.iso-row:disabled { opacity: .5; }
 .iso-more .chev { color: var(--w-soft); }
+.iso-more .ico { width: 44px; height: 44px; border-radius: 11px; flex: 0 0 auto; }
+.iso-more .soon { flex: 0 0 auto; padding: 4px 10px; border-radius: 12px; border: 1px solid var(--iso-line); color: var(--w-soft); font-size: .82em; white-space: nowrap; }
+.iso-check { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+.iso-check input { width: 24px; height: 24px; min-height: 24px; }
 .iso-ver { text-align: center; color: var(--w-soft); font-size: .85em; margin: 16px 0 4px; min-height: 44px; display: flex; align-items: center; justify-content: center; user-select: none; }
 .iso-pro { border-color: var(--w-gold); }
+/* the card's own parts in Leaflitter's colors (buttons, boxes, rows): the same layout, the icon's greens */
+.qb { background: #15301d; border-color: var(--iso-line); }
+select, input, textarea { background: #0d1f13; border-color: var(--iso-line); }
+.kv { border-color: var(--iso-line); }
 /* the card's popups are bottom sheets on the phone, clear of the notch and the gesture bar */
 .overlay { align-items: flex-end; padding: calc(var(--it, 0px) + 12px) 0 0; bottom: var(--arc-overlay-bottom, 0px); z-index: 30; box-sizing: border-box; }
-.modal, .modal.small { max-width: 760px; width: 100%; box-sizing: border-box; border-radius: 22px 22px 0 0; border-bottom: 0; transition: margin-bottom .15s; padding: 10px 16px calc(var(--ib, 0px) + 24px); margin-top: auto; min-width: 0; }
-.modal::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: #5c6e4e; margin: 0 auto 8px; }
+.modal, .modal.small { max-width: 760px; width: 100%; box-sizing: border-box; border-radius: 22px 22px 0 0; border-bottom: 0; transition: margin-bottom .15s; padding: 10px 16px calc(var(--ib, 0px) + 24px); margin-top: auto; min-width: 0; background: linear-gradient(170deg, #17301f, #0a170d); }
+.modal::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: #3d6b45; margin: 0 auto 8px; }
 .modal input, .modal select, .modal textarea { min-height: 48px; font-size: 16px; max-width: 100%; box-sizing: border-box; }
 .modal button.primary { min-height: 48px; }
 .modal .x { min-width: 48px; min-height: 48px; }
 .iso-sheet .modal { padding-top: 10px; }
+.iso-sheet .sect2 { margin: 14px 0 4px; }
 `;
 
   const st = (card) => card._state;
   const tab = (card) => (TABS.some((t) => t[0] === st(card).tab) ? st(card).tab : "colonies");
 
-  function bar(card, title, btns) {
-    return `<div class="iso-bar"><h1 role="heading" aria-level="1">${esc(title)}</h1>${btns}</div>`;
+  function bar(card, title, btns, logo) {
+    return `<div class="iso-bar">${logo ? `<img class="iso-logo" src="icon-leaflitter.png" alt="" aria-hidden="true">` : ""}<h1 role="heading" aria-level="1">${esc(title)}</h1>${btns}</div>`;
   }
-  function nav(card) {
-    const t = tab(card);
-    return `<nav class="iso-nav" aria-label="Pages"><div class="in">${TABS.map(([k, n, i]) => `<button data-tab="${k}" ${k === t ? 'aria-current="page"' : ""} aria-label="${n}"><span class="ic" aria-hidden="true">${i}</span><span class="tl">${n}</span></button>`).join("")}</div></nav>`;
+  // how many things Today lists as due (misting, protein / calcium / top-up, problems): the Today tab's badge
+  function dueCount(card, c) {
+    const mist = c.live.filter((b) => (card._mistDue ? card._mistDue(b) : b.status !== "completed")).length;
+    const sched = ["protein", "calcium", "topup"].reduce((a, k) => a + (((c.sched || {})[k] || []).length), 0);
+    const probs = c.live.filter((b) => String(b._d.problem || "").trim()).length;
+    return mist + sched + probs;
+  }
+  function nav(card, c) {
+    const t = tab(card), n = c ? dueCount(card, c) : 0;
+    return `<nav class="iso-nav" aria-label="Pages"><div class="in">${TABS.map(([k, nm]) => `<button data-tab="${k}" ${k === t ? 'aria-current="page"' : ""} aria-label="${nm}${k === "today" && n ? `, ${n} Due` : ""}"><span class="ic" aria-hidden="true">${ICONS[k]}</span><span class="tl">${nm}</span>${k === "today" && n ? `<span class="nb" aria-hidden="true">${n > 99 ? "99+" : n}</span>` : ""}</button>`).join("")}</div></nav>`;
   }
   const emptyHtml = (icon, title, text, btn = "") => `<div class="iso-card iso-empty"><div class="big" aria-hidden="true">${icon}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${btn}</div>`;
 
+  // the filters a big collection needs (only those with something in them, from 4 colonies up)
+  const FILTERS = [["all", "All"], ["due", "Needs Care"], ["problem", "Problems"], ["springtail", "Springtails"], ["quarantine", "Quarantine"]];
+  function filterOf(card, c) {
+    const sched = c.sched || {}, dueNames = new Set(["protein", "calcium", "topup"].flatMap((k) => sched[k] || []));
+    const test = {
+      all: () => true,
+      due: (b) => (card._mistDue ? card._mistDue(b) : b.status !== "completed") || dueNames.has(b.summary),
+      problem: (b) => !!String(b._d.problem || "").trim(),
+      springtail: (b) => b._d.kind === "springtail",
+      quarantine: (b) => !!(b._d.quarantine && b._d.quarantine.since),
+    };
+    return test;
+  }
+  function weekBounds() {
+    const t = ARC.todayStr ? ARC.todayStr() : new Date().toISOString().slice(0, 10);
+    const d = new Date(`${t}T12:00:00Z`), back = (d.getUTCDay() + 6) % 7;
+    const ws = new Date(d.getTime() - back * 864e5).toISOString().slice(0, 10), we = new Date(d.getTime() + (6 - back) * 864e5).toISOString().slice(0, 10);
+    return [ws, we];
+  }
+  function colonyTiles(card, list) {
+    const [ws, we] = weekBounds();
+    return list.map((b) => { try { return card._tileHtml(b, ws, we); } catch (e) { return `<button class="tile due" data-open="${esc(b.summary)}"><div class="tname">${esc(b.summary)}</div><div class="tsub">⚠️ Can't Show This Bin</div></button>`; } }).join("");
+  }
+  // the list view: grouped by species ("Dairy Cow (Line B) #3" goes under Dairy Cow), each with its count and a quick Misted + Fed
+  function colonyList(card, list) {
+    const Bt = B(), groups = new Map();
+    for (const b of list) { const k = Bt ? Bt.speciesOf(b.summary) : b.summary; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
+    return [...groups.entries()].sort((x, y) => x[0].localeCompare(y[0])).map(([sp, bs]) => {
+      let tot = 0, any = false;
+      const rows = bs.map((b) => {
+        const cn = Bt ? Bt.countOf(b) : { n: null }; if (cn.n != null) { tot += cn.n; any = true; }
+        const due = card._mistDue ? card._mistDue(b) : b.status !== "completed";
+        const bits = [cn.n != null ? `About ${cn.n.toLocaleString("en-US")}` : "Not Counted", b._d.kind === "springtail" ? "🌀 Springtails" : "", String(b._d.problem || "").trim() ? `⚠️ ${String(b._d.problem).split(":")[0]}` : ""].filter(Boolean);
+        return `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}<small><span class="${due ? "st-due" : "st-ok"}">${due ? "🕯️ Needs Tending" : "🌿 Tended"}</span> · ${esc(bits.join(" · "))}</small></button>${due ? `<button class="go" data-tend="${esc(b.summary)}" aria-label="Misted + Fed: ${esc(b.summary)}">💧</button>` : ""}</div>`;
+      }).join("");
+      return `<div class="iso-card iso-group"><h3>${esc(sp)}<small>${bs.length} ${bs.length === 1 ? "Bin" : "Bins"}${any ? ` · About ${tot.toLocaleString("en-US")}` : ""}</small></h3>${rows}</div>`;
+    }).join("");
+  }
   function colonies(card, c) {
     const s = st(card);
+    if (s.isoView == null) { const v = LS() && LS().getItem("isopod/view"); s.isoView = v === "list" ? "list" : "tiles"; }
     let body;
     if (!c.live.length) {
-      body = emptyHtml("🪲", c.archived.length ? "No Active Colonies" : "Start Your Grove", c.archived.length ? "Every colony is archived. Add a species or open an archived one below." : "Add your first species to keep its count, care schedule, splits and sales in one place. Everything stays on this phone.",
-        `<div class="iso-btns"><button class="iso-btn" id="addbtn">🌱 Add Species</button>${c.live.length || c.archived.length || !app() ? "" : `<button class="iso-btn" data-app="samples">🧪 Try Sample Colonies</button>`}</div>`);
-    } else body = `<div class="iso-sum">${esc(c.summary)}</div><div class="grid">${c.tiles}</div>`;
-    return bar(card, "Colonies", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="addbtn" aria-label="Add Species">🌱 Add</button>` : ""}`)
+      const first = !c.archived.length;
+      body = first
+        ? `<div class="iso-card iso-empty"><img class="hero" src="icon-leaflitter.png" alt=""><h2>Welcome To ${esc(((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, ""))}</h2><p>Your isopod colonies, their care and their sales, kept on this phone.</p>
+          <ul class="iso-steps"><li><span aria-hidden="true">🌱</span>Add a species, or several bins at once</li><li><span aria-hidden="true">💧</span>Tap Misted + Fed when you tend them</li><li><span aria-hidden="true">📅</span>Today shows what's due, every day</li></ul>
+          <div class="iso-btns"><button class="iso-btn gold" id="addbtn">🌱 Add Species</button>${app() ? `<button class="iso-btn" data-app="samples">🧪 Try Sample Colonies</button>` : ""}</div>
+          <button class="iso-btn wide" data-isotool="bulk" style="margin-top:8px">📦 Add Several Bins</button></div>`
+        : emptyHtml("🪲", "No Active Colonies", "Every colony is archived. Add a species or open an archived one below.", `<div class="iso-btns"><button class="iso-btn" id="addbtn">🌱 Add Species</button></div>`);
+    } else {
+      const test = filterOf(card, c), counts = Object.fromEntries(FILTERS.map(([k]) => [k, c.live.filter(test[k]).length]));
+      let f = s.isoFilter && counts[s.isoFilter] ? s.isoFilter : "all";
+      const shown = c.live.filter(test[f]);
+      const chips = c.live.length >= 4 ? `<div class="iso-chips iso-filter" role="group" aria-label="Show">${FILTERS.filter(([k]) => k === "all" || counts[k]).map(([k, n]) => `<button data-isofilter="${k}" class="${k === f ? "on" : ""}" aria-pressed="${k === f}">${n} ${counts[k]}</button>`).join("")}</div>` : "";
+      const Bt = B(); let tot = 0, anyCount = false;
+      if (Bt) for (const b of c.live) { const x = Bt.countOf(b); if (x.n != null) { tot += x.n; anyCount = true; } }
+      const due = dueCount(card, c), probs = counts.problem;
+      const stats = `<div class="iso-stats"><div><b>${c.live.length}</b><span>${c.live.length === 1 ? "Colony" : "Colonies"}</span></div><div><b class="leaf">${anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—"}</b><span>Isopods</span></div><div><b class="${due ? "warn" : ""}">${due}</b><span>Due</span></div><div><b class="${probs ? "warn" : ""}">${probs}</b><span>${probs === 1 ? "Problem" : "Problems"}</span></div></div>`;
+      body = `${stats}<div class="iso-sum">${esc(c.summary)}</div>${chips}${s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;
+    }
+    return bar(card, "Colonies", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="addbtn" aria-label="Add Species">🌱 Add</button>` : ""}<button class="ib" data-isotool="tools" aria-label="Colony Tools">⋯</button>`, true)
       + `<div class="iso-wrap">${body}${card._archivedHtml(c.archived.map((x) => ({ key: x.summary, name: x.summary })))}</div>`
-      + (c.live.length && !s.open && !s.modal ? `<button class="iso-fab" id="isofab" aria-label="Log Something">📝 Log</button>` : "");
+      + (c.live.length && !s.open && !s.modal && !s.isoTool ? `<button class="iso-fab" id="isofab" aria-label="Log Something">＋ Log</button>` : "");
   }
 
   function today(card, c) {
@@ -161,6 +268,10 @@
         ${A ? row('data-app="feedback"', "✉️", "Send Feedback", "Ideas, questions or something that went wrong") : ""}
         ${A ? row('data-app="privacy"', "🔒", "Privacy", "No account, no tracking: your data stays on this phone") : ""}
       </div>
+      <div class="iso-card iso-more"><h2>More From One More Tank Studio</h2>
+        <button class="iso-row" id="isosiphon" aria-label="Siphon: Aquarium Keeper, On Google Play"><img class="ico" src="icon-siphon.png" alt=""><span class="nm">Siphon<small>Aquarium keeper: tanks, water tests and livestock</small></span><span class="chev" aria-hidden="true">›</span></button>
+        <button class="iso-row" id="isocorkbark" aria-label="Corkbark: Reptile Keeper, Coming Soon"><img class="ico" src="icon-corkbark.png" alt=""><span class="nm">Corkbark<small>Reptile keeper: feeding, sheds and weights</small></span><span class="soon">Coming Soon</span></button>
+      </div>
       <div class="iso-ver" id="isover">${esc(info.version || "")}</div>
     </div>`;
   }
@@ -169,7 +280,7 @@
     return `<div class="overlay iso-sheet" id="isosheetov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="isosheett"><div class="mhead"><div class="mtitle" id="isosheett" tabindex="-1">What Happened?</div><button class="x" id="isosheetx" aria-label="Close">✕</button></div>
       <div class="muted" style="margin:2px 0 8px">Pick a colony to mist, feed, count, split or note something.</div>
       <div class="iso-chips">${c.live.map((b) => `<button data-open="${esc(b.summary)}">${esc(b.summary)}</button>`).join("")}</div>
-      <div class="iso-btns" style="margin-top:14px"><button class="iso-btn" id="isobuy">🧾 Purchase</button><button class="iso-btn" id="isosale">💵 Sale / Trade</button><button class="iso-btn" id="isotend" ${st(card).tendingAll ? "disabled" : ""}>💧 Tend All</button><button class="iso-btn" id="isoadd">🌱 Add Species</button></div>
+      <div class="iso-btns" style="margin-top:14px"><button class="iso-btn" id="isobuy">🧾 Purchase</button><button class="iso-btn" id="isosale">💵 Sale / Trade</button><button class="iso-btn" id="isotend" ${st(card).tendingAll ? "disabled" : ""}>💧 Tend All</button><button class="iso-btn" id="isoadd">🌱 Add Species</button><button class="iso-btn" data-isotool="cull">🧮 Cull Or Sell Out</button><button class="iso-btn" data-isotool="split">✂️ Split Into New Bins</button></div>
     </div></div>`;
   }
 
@@ -180,18 +291,22 @@
     try { html = fn(card, c); } catch (e) { html = bar(card, (W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter", "") + `<div class="iso-wrap">${emptyHtml("⚠️", "Can't Show This Page", String((e && e.message) || e))}</div>`; }
     // the Log sheet only when the card has nothing open itself
     const sheet = s.isoSheet && !s.open && !s.modal && c.live.length ? logSheet(card, c) : "";
-    return `<div class="iso-app" data-page="${t}">${html}</div>${nav(card)}${sheet}`;
+    // a breeder tool (isobreed.js), likewise only when the card has nothing open
+    const tool = s.isoTool && !s.open && !s.modal && B() ? B().sheetHtml(card, c) : "";
+    if (s.isoTool && (s.open || s.modal)) s.isoTool = null;
+    return `<div class="iso-app" data-page="${t}">${html}</div>${nav(card, c)}${sheet}${tool}`;
   }
 
   function go(card, t) {
     const s = st(card);
     const lost = !!s.editLog && editTyped(card);
     if (!s.editLog && card._cancelOk) card._cancelOk(); // (an edit left open says "Discarded Changes", as closing it does)
-    Object.assign(s, { tab: t, isoSheet: false, open: null, modal: null, editing: null, editLog: null, confirmDel: null });
+    const lostTool = !!(s.isoTool && B() && B().typed(card));
+    Object.assign(s, { tab: t, isoSheet: false, isoTool: null, isoBulk: null, isoSplit: null, isoCull: null, open: null, modal: null, editing: null, editLog: null, confirmDel: null });
     card._render();
     try { W.scrollTo(0, 0); } catch (e) { /* jsdom */ }
     if (app() && app().tabChanged) app().tabChanged(t);
-    if (lost) card._toast("Discarded Changes");
+    if (lost || lostTool) card._toast("Discarded Changes");
   }
 
   function bind(card) {
@@ -214,6 +329,16 @@
     r.getElementById("moneyopen2")?.addEventListener("click", () => { Object.assign(s, { modal: "money", open: null, editing: null, editLog: null, confirmDel: null }, card._moneyOpenState ? card._moneyOpenState() : {}); card._render(); });
     r.querySelectorAll("[data-tend]").forEach((el) => el.addEventListener("click", card._once(`q:${el.dataset.tend}:Misted & Fed`, () => card._tendBin(el.dataset.tend, true))));
     r.querySelectorAll("[data-qlog]").forEach((el) => el.addEventListener("click", card._once(`q:${el.dataset.bin}:${el.dataset.qlog}`, () => card._logVia("isopod_log", { species: el.dataset.bin, event: el.dataset.qlog }, el.dataset.bin, I_LOG))));
+    // breeder tools (isobreed.js): from Colonies' ⋯, the Log sheet and the first-run card
+    r.querySelectorAll("[data-isotool]").forEach((el) => { if (!el.closest("#isotoolov") && el.dataset.isotool && B()) el.addEventListener("click", () => B().open(card, el.dataset.isotool)); });
+    if (B()) B().bind(card);
+    r.querySelectorAll("[data-isofilter]").forEach((el) => el.addEventListener("click", () => { s.isoFilter = el.dataset.isofilter; card._render(); }));
+    // More From One More Tank Studio
+    r.getElementById("isosiphon")?.addEventListener("click", () => {
+      try { (W.__openUrl || ((u) => { W.open(u, "_blank", "noopener"); }))(SIPHON_URL); card._toast("Opening Siphon On Google Play…"); }
+      catch (e) { card._toast(`⚠️ Couldn't Open Google Play: ${(e && e.message) || e}`); }
+    });
+    r.getElementById("isocorkbark")?.addEventListener("click", () => card._toast("🦎 Corkbark Is Coming Soon: Watch For It On Google Play"));
     r.querySelectorAll("[data-app]").forEach((el) => el.addEventListener("click", () => { const A = app(); if (A && A.action) A.action(el.dataset.app, card); }));
     // the build line: tapped 7 times it tells the app (the owner-only Home Assistant link, when the app has one)
     const ver = r.getElementById("isover");
@@ -230,6 +355,8 @@
   function back(card) {
     const s = st(card);
     if (s.isoSheet) { s.isoSheet = false; card._render(); return true; }
+    // a breeder tool: back to Colony Tools from one of its forms, then closed
+    if (s.isoTool) { const lost = B() && B().typed(card); s.isoTool = s.isoTool !== "tools" && s.isoToolFrom === "tools" ? "tools" : null; s.isoBulk = s.isoSplit = s.isoCull = null; card._render(); if (lost) card._toast("Discarded Changes"); return true; }
     // an entry being edited in a list: Back closes the edit (saying so if something typed is dropped), not the page
     if (s.editLog && !s.open && !s.modal) { dropEdit(card); s.editLog = null; card._render(); return true; }
     if (!s.open && !s.modal && tab(card) !== "colonies") { go(card, "colonies"); return true; }
