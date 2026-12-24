@@ -1,0 +1,12 @@
+{
+  "_note": "The ONE place for the Reptile app's identity. Rename here before the first store upload (an app ID can never change after it). scripts/configure.js writes capacitor.config.json from this; android/app/build.gradle reads it directly.",
+  "appId": "app.onemoretank.reptiles",
+  "appName": "Reptile Room",
+  "testName": "Reptile Room Test",
+  "developer": "One More Tank Studio",
+  "freeAnimalLimit": 5,
+  "proName": "Reptile Room Pro",
+  "background": "#161310",
+  "accent": "#e39b3f",
+  "feedbackEmail": "siphon.app.help@gmail.com"
+}
