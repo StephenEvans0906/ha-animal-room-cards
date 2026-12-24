@@ -60,6 +60,23 @@
     // the app puts focus on a form's first control; on an iPhone that would pop a menu open over the form, so a menu opens by tap only
     const W = doc.defaultView;
     if (W && W.HTMLSelectElement) W.HTMLSelectElement.prototype.focus = function () {};
+    // the keyboard: iOS doesn't make the page shorter, so a sheet that sits at the bottom (Log, Sort, Find Species) stayed
+    // behind it with the box being typed in (the screen sweep, iPhone SE and Pro Max). --kb is how much of the page's
+    // bottom the keyboard covers; a bottom sheet lifts by that much (applayout.js), and the box is brought into view.
+    const vv = W && W.visualViewport;
+    if (vv && !W.__siphonKb) {
+      W.__siphonKb = true;
+      let last = -1;
+      const kb = () => {
+        const k = Math.max(0, Math.round(W.innerHeight - vv.height - vv.offsetTop)), v = k > 60 ? k : 0;
+        if (v === last) return; last = v;
+        doc.documentElement.style.setProperty("--kb", `${v}px`);
+        if (!v) return;
+        let a = doc.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
+        if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) W.requestAnimationFrame(() => a.scrollIntoView({ block: "nearest" }));
+      };
+      vv.addEventListener("resize", kb); vv.addEventListener("scroll", kb);
+    }
     if ($("fbk") && !$("icloudcard")) {
       const c = doc.createElement("section");
       c.className = "card"; c.id = "icloudcard"; c.setAttribute("data-grp", "backup"); c.innerHTML = ICLOUD;
