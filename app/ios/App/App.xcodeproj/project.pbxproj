@@ -1,0 +1,837 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		100C661202239BE11B7963F198ADDC52 /* SiphonReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A4178D4BB6ECB8E2B0C22E48AF1B779 /* SiphonReminders.swift */; };
+		1C59523F0B7EB1DE5C7C8BF7C5F8E9CB /* SiphonSeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5FC7A3017253EB009A9296DA65C074C /* SiphonSeed.swift */; };
+		29304CA6F31D565B8BF47FA2379A2ABA /* SiphonStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9B9CD4A66777BB743F11581E7910CB7 /* SiphonStore.swift */; };
+		32E1A884660C5DA1C809CE7FD9BE198C /* SiphonSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EDF9493126680211E9F4631E3AA5F58 /* SiphonSample.swift */; };
+		349C28837E021665A877652FCFEDD8A2 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E329CADAE50945F4A4FC261FA56EC8A /* CapacitorView.swift */; };
+		354F62C5A1EBD8DCC4AFB8E5BD3838A4 /* StoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3A0D97EC1F3A89312A0B913339A5DC1 /* StoreTests.swift */; };
+		35E522558B05EB3721721920076550D5 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 915D2E6CC39C39D82245D17684506A55 /* SceneDelegate.swift */; };
+		4089208D80BF137A121D753BD2E7FA75 /* SiphonReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A4178D4BB6ECB8E2B0C22E48AF1B779 /* SiphonReminders.swift */; };
+		43643293045768F43AA23BE42DF18E00 /* SiphonWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DBD708F6C7C27102FD8DDAA27E7BB4A4 /* SiphonWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		4C30DA9304C7CC41A3037093E800ACE3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1024EB814839C47324F559FA321B0486 /* Assets.xcassets */; };
+		50AB44C44B9108A1EE3A77CCA78BC97E /* WidgetSnapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 579A160727EAF864819E242E399E31BF /* WidgetSnapshots.swift */; };
+		536D4A8970ED434140B29EEEA81D92EC /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1303CD27AF9295136AB7ADE00D106093 /* AppDelegate.swift */; };
+		57D1DC2944DCAAF98520407E3BECD77F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E5E05B28A4060A981B8A201A54432659 /* PrivacyInfo.xcprivacy */; };
+		69ABDF253A6E62B55379F14537AE8E45 /* SiphonIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A13FE3F1F7D6A4824F57F96E2291EDA7 /* SiphonIntents.swift */; };
+		7A18AB7D5A363A39780280ECB6FB968B /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 7EE2FBD5A4C5C59E178470DA43464323 /* CapApp-SPM */; };
+		80DB02EB39084D65CAFB6866A1A6E6DC /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4D8EFF92BFE65F0057F1390E5C3ED37 /* App.swift */; };
+		9404ABFE9C730464BC5D11AA5092D4D2 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 5660250A5DD0A21739B1FB0013EB6CF4 /* config.xml */; };
+		94B627577F51E33EA76A2C60442C43A4 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E5E05B28A4060A981B8A201A54432659 /* PrivacyInfo.xcprivacy */; };
+		9BB421C778EE7EB39DD76F4A30779BA2 /* SiphonLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFE3273D9DD5B099066B0FE0671BC77B /* SiphonLook.swift */; };
+		A3E96ABBEA10564052C02A77DF497344 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 0F4D2F4192038ED428F2413992646559 /* LaunchScreen.storyboard */; };
+		A53A08BA0777C705D5B3E42FD6F3D795 /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 4D120A2D41B2687C5140E3C3EB313F68 /* capacitor.config.json */; };
+		BEF3983D4ADD04DD227C3782897CD72B /* SiphonSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EDF9493126680211E9F4631E3AA5F58 /* SiphonSample.swift */; };
+		C6678DAF422E8489EF82A26CF2B5D20F /* SiphonNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2505E7FDE6B0FB894760129FEEF0389E /* SiphonNotifications.swift */; };
+		C69415FBC4529F039F753E734897293D /* SiphonLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFE3273D9DD5B099066B0FE0671BC77B /* SiphonLook.swift */; };
+		D567AF335F6D2262721446EF4BD10BBD /* SiphonPlugins.swift in Sources */ = {isa = PBXBuildFile; fileRef = E120C1DF4F11BF049559F9BE0E6F00D5 /* SiphonPlugins.swift */; };
+		DA37818DEE62832950B42996E083318F /* SiphonUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 403C991604381A498AC444B286236061 /* SiphonUITests.swift */; };
+		DB51C70872A61826B07B0B101B627B14 /* SiphonWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39074C02BA815AE7D3B57C12732164AD /* SiphonWidgetViews.swift */; };
+		DCE606CEA371A5430AA222232675077A /* SiphonCrash.swift in Sources */ = {isa = PBXBuildFile; fileRef = A356E125485907BD6D28D490B329E9A3 /* SiphonCrash.swift */; };
+		E3E6E63CFE60A9B824A92A42FB482C34 /* SiphonWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39074C02BA815AE7D3B57C12732164AD /* SiphonWidgetViews.swift */; };
+		E41E69E6031944B3870466338E6FFD81 /* SiphonIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A13FE3F1F7D6A4824F57F96E2291EDA7 /* SiphonIntents.swift */; };
+		E6D8B12909C1E14D81120FEF83B34A78 /* public in Resources */ = {isa = PBXBuildFile; fileRef = EEDA6EAA9D7412132DE084074A534E7A /* public */; };
+		F2A4C7C5B3326F98441BFBBCB248A071 /* SiphonStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9B9CD4A66777BB743F11581E7910CB7 /* SiphonStore.swift */; };
+		FD800F4484D6A93E96CD31898CE288A7 /* SiphonWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4CED7F777D14C402DEF5DD410562C78 /* SiphonWidgets.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0843B76F9C43B879B0F1376302099183 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0CA3007D900A678C2B4D53418799EE3D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 15EF2FD7D5F4EAE9E52988CA81BA1C0D;
+			remoteInfo = App;
+		};
+		75766409586C44A35070E7DDFE02F833 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0CA3007D900A678C2B4D53418799EE3D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3EEC43BFC20C92A1328243D176C65D8C;
+			remoteInfo = SiphonWidgets;
+		};
+		DD3D72815C4AF92AB4D038513F73D7E6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0CA3007D900A678C2B4D53418799EE3D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 15EF2FD7D5F4EAE9E52988CA81BA1C0D;
+			remoteInfo = App;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		2CFB19932820D0E16EB2CFCB83A13335 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				43643293045768F43AA23BE42DF18E00 /* SiphonWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		035DBE971773519EB15F66ECE6121013 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		1024EB814839C47324F559FA321B0486 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1303CD27AF9295136AB7ADE00D106093 /* AppDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		1D9D306133FC0B2FD85F290C928C5D56 /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2505E7FDE6B0FB894760129FEEF0389E /* SiphonNotifications.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiphonNotifications.swift; sourceTree = "<group>"; };
+		32C60A40EF638BEBD4A86DBECC830729 /* SiphonWidgets.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = SiphonWidgets.entitlements; sourceTree = "<group>"; };
+		39074C02BA815AE7D3B57C12732164AD /* SiphonWidgetViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiphonWidgetViews.swift; sourceTree = "<group>"; };
+		3A4178D4BB6ECB8E2B0C22E48AF1B779 /* SiphonReminders.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiphonReminders.swift; sourceTree = "<group>"; };
+		403C991604381A498AC444B286236061 /* SiphonUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiphonUITests.swift; sourceTree = "<group>"; };
+		40E94F5195B53D3BC602373509C43ABC /* SiphonTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SiphonTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		43891651D1B93B0384BD46AD34D54415 /* SiphonUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SiphonUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D120A2D41B2687C5140E3C3EB313F68 /* capacitor.config.json */ = {isa = PBXFileReference; includeInIndex = 1; path = capacitor.config.json; sourceTree = "<group>"; };
+		4EDF9493126680211E9F4631E3AA5F58 /* SiphonSample.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiphonSample.swift; sourceTree = "<group>"; };
+		5660250A5DD0A21739B1FB0013EB6CF4 /* config.xml */ = {isa = PBXFileReference; includeInIndex = 1; path = config.xml; sourceTree = "<group>"; };
+		579A160727EAF864819E242E399E31BF /* WidgetSnapshots.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetSnapshots.swift; sourceTree = "<group>"; };
+		6181D68A5774A2B9C9CE74934F0B3BB3 /* Siphon.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Siphon.entitlements; sourceTree = "<group>"; };
+		72D637A9E1585AA87605D613630BD915 /* Base */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		915D2E6CC39C39D82245D17684506A55 /* SceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		9E329CADAE50945F4A4FC261FA56EC8A /* CapacitorView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CapacitorView.swift; sourceTree = "<group>"; };
+		A13FE3F1F7D6A4824F57F96E2291EDA7 /* SiphonIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiphonIntents.swift; sourceTree = "<group>"; };
+		A356E125485907BD6D28D490B329E9A3 /* SiphonCrash.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiphonCrash.swift; sourceTree = "<group>"; };
+		BFE3273D9DD5B099066B0FE0671BC77B /* SiphonLook.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiphonLook.swift; sourceTree = "<group>"; };
+		C5FC7A3017253EB009A9296DA65C074C /* SiphonSeed.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiphonSeed.swift; sourceTree = "<group>"; };
+		CB56202D6CB23BF9232F274018AA7964 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		D4CED7F777D14C402DEF5DD410562C78 /* SiphonWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiphonWidgets.swift; sourceTree = "<group>"; };
+		DBD708F6C7C27102FD8DDAA27E7BB4A4 /* SiphonWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SiphonWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E120C1DF4F11BF049559F9BE0E6F00D5 /* SiphonPlugins.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiphonPlugins.swift; sourceTree = "<group>"; };
+		E3A0D97EC1F3A89312A0B913339A5DC1 /* StoreTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StoreTests.swift; sourceTree = "<group>"; };
+		E4D8EFF92BFE65F0057F1390E5C3ED37 /* App.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		E5E05B28A4060A981B8A201A54432659 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		EEDA6EAA9D7412132DE084074A534E7A /* public */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
+		F49A8B5D5C9FD3EC816F33CE4D856EB3 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F9B9CD4A66777BB743F11581E7910CB7 /* SiphonStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiphonStore.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		45A77D877EEFB089744D410AC53E422B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A18AB7D5A363A39780280ECB6FB968B /* CapApp-SPM in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4650EFCC94A7DACBC146580BA7BCF66C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D8E0E8D659F31881657326B5B84BA53A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E18E1F365096D2F6C7CE18269D5518EC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		02BA878EC7B0851A6BA43B0111A1E34E /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				403C991604381A498AC444B286236061 /* SiphonUITests.swift */,
+			);
+			name = UITests;
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		093176B7DD6D9A8743D5290DAEC05F45 = {
+			isa = PBXGroup;
+			children = (
+				34D9F331AD8D6A81D6A8B936F573085E /* Products */,
+				BF7937F5C3DE976627D216FDA898BEC5 /* Frameworks */,
+				938A533CFCFB32DC6A69E752C84CE1AE /* App */,
+				223263214FDAE42F41710D1C5FDF8C1E /* Shared */,
+				A7E7BE0BA252CC6F3063054945BE4EAC /* Widgets */,
+				32D8B346DE6925A983482ACE2EFC87F6 /* Tests */,
+				02BA878EC7B0851A6BA43B0111A1E34E /* UITests */,
+			);
+			sourceTree = "<group>";
+		};
+		223263214FDAE42F41710D1C5FDF8C1E /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				A13FE3F1F7D6A4824F57F96E2291EDA7 /* SiphonIntents.swift */,
+				BFE3273D9DD5B099066B0FE0671BC77B /* SiphonLook.swift */,
+				3A4178D4BB6ECB8E2B0C22E48AF1B779 /* SiphonReminders.swift */,
+				4EDF9493126680211E9F4631E3AA5F58 /* SiphonSample.swift */,
+				F9B9CD4A66777BB743F11581E7910CB7 /* SiphonStore.swift */,
+				39074C02BA815AE7D3B57C12732164AD /* SiphonWidgetViews.swift */,
+				E5E05B28A4060A981B8A201A54432659 /* PrivacyInfo.xcprivacy */,
+			);
+			name = Shared;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		32D8B346DE6925A983482ACE2EFC87F6 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				E3A0D97EC1F3A89312A0B913339A5DC1 /* StoreTests.swift */,
+				579A160727EAF864819E242E399E31BF /* WidgetSnapshots.swift */,
+			);
+			name = Tests;
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		34D9F331AD8D6A81D6A8B936F573085E /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1D9D306133FC0B2FD85F290C928C5D56 /* App.app */,
+				DBD708F6C7C27102FD8DDAA27E7BB4A4 /* SiphonWidgets.appex */,
+				40E94F5195B53D3BC602373509C43ABC /* SiphonTests.xctest */,
+				43891651D1B93B0384BD46AD34D54415 /* SiphonUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		82C11429E120DF1CE78BA678AFE502F0 /* Plugins */ = {
+			isa = PBXGroup;
+			children = (
+				E120C1DF4F11BF049559F9BE0E6F00D5 /* SiphonPlugins.swift */,
+			);
+			name = Plugins;
+			path = Plugins;
+			sourceTree = "<group>";
+		};
+		938A533CFCFB32DC6A69E752C84CE1AE /* App */ = {
+			isa = PBXGroup;
+			children = (
+				E4D8EFF92BFE65F0057F1390E5C3ED37 /* App.swift */,
+				1303CD27AF9295136AB7ADE00D106093 /* AppDelegate.swift */,
+				9E329CADAE50945F4A4FC261FA56EC8A /* CapacitorView.swift */,
+				82C11429E120DF1CE78BA678AFE502F0 /* Plugins */,
+				915D2E6CC39C39D82245D17684506A55 /* SceneDelegate.swift */,
+				A356E125485907BD6D28D490B329E9A3 /* SiphonCrash.swift */,
+				2505E7FDE6B0FB894760129FEEF0389E /* SiphonNotifications.swift */,
+				C5FC7A3017253EB009A9296DA65C074C /* SiphonSeed.swift */,
+				F49A8B5D5C9FD3EC816F33CE4D856EB3 /* Info.plist */,
+				6181D68A5774A2B9C9CE74934F0B3BB3 /* Siphon.entitlements */,
+				1024EB814839C47324F559FA321B0486 /* Assets.xcassets */,
+				4D120A2D41B2687C5140E3C3EB313F68 /* capacitor.config.json */,
+				5660250A5DD0A21739B1FB0013EB6CF4 /* config.xml */,
+				EEDA6EAA9D7412132DE084074A534E7A /* public */,
+				0F4D2F4192038ED428F2413992646559 /* LaunchScreen.storyboard */,
+			);
+			name = App;
+			path = App;
+			sourceTree = "<group>";
+		};
+		9C4DA23B8F46126BB620DAE4B7E7FBD2 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				035DBE971773519EB15F66ECE6121013 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		A7E7BE0BA252CC6F3063054945BE4EAC /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				D4CED7F777D14C402DEF5DD410562C78 /* SiphonWidgets.swift */,
+				CB56202D6CB23BF9232F274018AA7964 /* Info.plist */,
+				32C60A40EF638BEBD4A86DBECC830729 /* SiphonWidgets.entitlements */,
+			);
+			name = Widgets;
+			path = Widgets;
+			sourceTree = "<group>";
+		};
+		BF7937F5C3DE976627D216FDA898BEC5 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				9C4DA23B8F46126BB620DAE4B7E7FBD2 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1410A56468FA263D08EAA316342F5834 /* SiphonUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 394A427491214EE7CD3DD4A97514170D /* Build configuration list for PBXNativeTarget "SiphonUITests" */;
+			buildPhases = (
+				0A4FC709A0346A657D44BFD03CE9E895 /* Sources */,
+				D8E0E8D659F31881657326B5B84BA53A /* Frameworks */,
+				9B52940E3DB17141ED735FAB6935EB4B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3531E80A35AD70E123E0045E85FD0501 /* PBXTargetDependency */,
+			);
+			name = SiphonUITests;
+			productName = SiphonUITests;
+			productReference = 43891651D1B93B0384BD46AD34D54415 /* SiphonUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		15EF2FD7D5F4EAE9E52988CA81BA1C0D /* App */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1D2CA324380A39EE49F36905AAD4FFC /* Build configuration list for PBXNativeTarget "App" */;
+			buildPhases = (
+				F7A72603B1A750428E53E895DDFBF197 /* Sources */,
+				45A77D877EEFB089744D410AC53E422B /* Frameworks */,
+				7D5FDE65FBC32F4E2D73807CB3963A92 /* Resources */,
+				2CFB19932820D0E16EB2CFCB83A13335 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				06A5E718F4F2427AA7B5431CD2B0C34F /* PBXTargetDependency */,
+			);
+			name = App;
+			packageProductDependencies = (
+				7EE2FBD5A4C5C59E178470DA43464323 /* CapApp-SPM */,
+			);
+			productName = App;
+			productReference = 1D9D306133FC0B2FD85F290C928C5D56 /* App.app */;
+			productType = "com.apple.product-type.application";
+		};
+		3EEC43BFC20C92A1328243D176C65D8C /* SiphonWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4115C3328A2B8FBAD1CE37886040F75A /* Build configuration list for PBXNativeTarget "SiphonWidgets" */;
+			buildPhases = (
+				358CEE2A59071C175A93ECF5D4C9C079 /* Sources */,
+				4650EFCC94A7DACBC146580BA7BCF66C /* Frameworks */,
+				7B73BE1AA79002515D516EDD8B7219F7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SiphonWidgets;
+			productName = SiphonWidgets;
+			productReference = DBD708F6C7C27102FD8DDAA27E7BB4A4 /* SiphonWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		B467027BA1E5DE3FAD24EB3C039C1483 /* SiphonTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EE272F024C506908BF61528DC4B81DE7 /* Build configuration list for PBXNativeTarget "SiphonTests" */;
+			buildPhases = (
+				A63BD1D82472CE44FD31C03684905FE3 /* Sources */,
+				E18E1F365096D2F6C7CE18269D5518EC /* Frameworks */,
+				72EF44A7DD5B81DFD5019B1B132DB938 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				02B9F32F9B518C0D48FD6BE34679FF43 /* PBXTargetDependency */,
+			);
+			name = SiphonTests;
+			productName = SiphonTests;
+			productReference = 40E94F5195B53D3BC602373509C43ABC /* SiphonTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0CA3007D900A678C2B4D53418799EE3D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					1410A56468FA263D08EAA316342F5834 = {
+						TestTargetID = 15EF2FD7D5F4EAE9E52988CA81BA1C0D;
+					};
+					B467027BA1E5DE3FAD24EB3C039C1483 = {
+						TestTargetID = 15EF2FD7D5F4EAE9E52988CA81BA1C0D;
+					};
+				};
+			};
+			buildConfigurationList = 229D25C49F4E967CFA10342DCE6A944D /* Build configuration list for PBXProject "App" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 093176B7DD6D9A8743D5290DAEC05F45;
+			minimizedProjectReferenceProxies = 0;
+			packageReferences = (
+				6CB501A3D02E02BAF4CEDEBBF92FD821 /* XCLocalSwiftPackageReference "CapApp-SPM" */,
+			);
+			preferredProjectObjectVersion = 100;
+			productRefGroup = 34D9F331AD8D6A81D6A8B936F573085E /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				15EF2FD7D5F4EAE9E52988CA81BA1C0D /* App */,
+				3EEC43BFC20C92A1328243D176C65D8C /* SiphonWidgets */,
+				B467027BA1E5DE3FAD24EB3C039C1483 /* SiphonTests */,
+				1410A56468FA263D08EAA316342F5834 /* SiphonUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		72EF44A7DD5B81DFD5019B1B132DB938 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7B73BE1AA79002515D516EDD8B7219F7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				94B627577F51E33EA76A2C60442C43A4 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7D5FDE65FBC32F4E2D73807CB3963A92 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4C30DA9304C7CC41A3037093E800ACE3 /* Assets.xcassets in Resources */,
+				A53A08BA0777C705D5B3E42FD6F3D795 /* capacitor.config.json in Resources */,
+				9404ABFE9C730464BC5D11AA5092D4D2 /* config.xml in Resources */,
+				E6D8B12909C1E14D81120FEF83B34A78 /* public in Resources */,
+				A3E96ABBEA10564052C02A77DF497344 /* LaunchScreen.storyboard in Resources */,
+				57D1DC2944DCAAF98520407E3BECD77F /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9B52940E3DB17141ED735FAB6935EB4B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0A4FC709A0346A657D44BFD03CE9E895 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DA37818DEE62832950B42996E083318F /* SiphonUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		358CEE2A59071C175A93ECF5D4C9C079 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				69ABDF253A6E62B55379F14537AE8E45 /* SiphonIntents.swift in Sources */,
+				C69415FBC4529F039F753E734897293D /* SiphonLook.swift in Sources */,
+				100C661202239BE11B7963F198ADDC52 /* SiphonReminders.swift in Sources */,
+				BEF3983D4ADD04DD227C3782897CD72B /* SiphonSample.swift in Sources */,
+				29304CA6F31D565B8BF47FA2379A2ABA /* SiphonStore.swift in Sources */,
+				E3E6E63CFE60A9B824A92A42FB482C34 /* SiphonWidgetViews.swift in Sources */,
+				FD800F4484D6A93E96CD31898CE288A7 /* SiphonWidgets.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A63BD1D82472CE44FD31C03684905FE3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				354F62C5A1EBD8DCC4AFB8E5BD3838A4 /* StoreTests.swift in Sources */,
+				50AB44C44B9108A1EE3A77CCA78BC97E /* WidgetSnapshots.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F7A72603B1A750428E53E895DDFBF197 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				80DB02EB39084D65CAFB6866A1A6E6DC /* App.swift in Sources */,
+				536D4A8970ED434140B29EEEA81D92EC /* AppDelegate.swift in Sources */,
+				349C28837E021665A877652FCFEDD8A2 /* CapacitorView.swift in Sources */,
+				D567AF335F6D2262721446EF4BD10BBD /* SiphonPlugins.swift in Sources */,
+				35E522558B05EB3721721920076550D5 /* SceneDelegate.swift in Sources */,
+				DCE606CEA371A5430AA222232675077A /* SiphonCrash.swift in Sources */,
+				C6678DAF422E8489EF82A26CF2B5D20F /* SiphonNotifications.swift in Sources */,
+				1C59523F0B7EB1DE5C7C8BF7C5F8E9CB /* SiphonSeed.swift in Sources */,
+				E41E69E6031944B3870466338E6FFD81 /* SiphonIntents.swift in Sources */,
+				9BB421C778EE7EB39DD76F4A30779BA2 /* SiphonLook.swift in Sources */,
+				4089208D80BF137A121D753BD2E7FA75 /* SiphonReminders.swift in Sources */,
+				32E1A884660C5DA1C809CE7FD9BE198C /* SiphonSample.swift in Sources */,
+				F2A4C7C5B3326F98441BFBBCB248A071 /* SiphonStore.swift in Sources */,
+				DB51C70872A61826B07B0B101B627B14 /* SiphonWidgetViews.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		02B9F32F9B518C0D48FD6BE34679FF43 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = App;
+			target = 15EF2FD7D5F4EAE9E52988CA81BA1C0D /* App */;
+			targetProxy = DD3D72815C4AF92AB4D038513F73D7E6 /* PBXContainerItemProxy */;
+		};
+		06A5E718F4F2427AA7B5431CD2B0C34F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = SiphonWidgets;
+			target = 3EEC43BFC20C92A1328243D176C65D8C /* SiphonWidgets */;
+			targetProxy = 75766409586C44A35070E7DDFE02F833 /* PBXContainerItemProxy */;
+		};
+		3531E80A35AD70E123E0045E85FD0501 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = App;
+			target = 15EF2FD7D5F4EAE9E52988CA81BA1C0D /* App */;
+			targetProxy = 0843B76F9C43B879B0F1376302099183 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		0F4D2F4192038ED428F2413992646559 /* LaunchScreen.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				72D637A9E1585AA87605D613630BD915 /* Base */,
+			);
+			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		01B5985C7A64267EDBEB283072AB3DF5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/Siphon.entitlements;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.siphon.tanks;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		4183837CFF234D0D38FA98A9C007A92A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.siphon.tanks.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				TEST_TARGET_NAME = App;
+			};
+			name = Debug;
+		};
+		5C1F3035AF83CA342C755F54B995CF1D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.siphon.tanks.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/App.app/App";
+			};
+			name = Debug;
+		};
+		66E0883D952EFBC4CB7DAC99D7F9BB08 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SIPHON_APP_STORE_ID = "";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		6C05F80A8863492931B09577A7B7B3C1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/Siphon.entitlements;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.siphon.tanks;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		98AD1EFB0CCE534C1E5747FFD1EB526C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.siphon.tanks.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				TEST_TARGET_NAME = App;
+			};
+			name = Release;
+		};
+		9E3B6B22548B75A6D54ABBBF52A380C4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widgets/SiphonWidgets.entitlements;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.siphon.tanks.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		A7F0B302FCA9D2179697483C0271DBF9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SIPHON_APP_STORE_ID = "";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		CFDAAFBB3349421729B176333239C929 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widgets/SiphonWidgets.entitlements;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.siphon.tanks.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		F1852D6AFF556F9391BFB433EDA247FB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.siphon.tanks.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/App.app/App";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		229D25C49F4E967CFA10342DCE6A944D /* Build configuration list for PBXProject "App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A7F0B302FCA9D2179697483C0271DBF9 /* Debug */,
+				66E0883D952EFBC4CB7DAC99D7F9BB08 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		394A427491214EE7CD3DD4A97514170D /* Build configuration list for PBXNativeTarget "SiphonUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				98AD1EFB0CCE534C1E5747FFD1EB526C /* Release */,
+				4183837CFF234D0D38FA98A9C007A92A /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4115C3328A2B8FBAD1CE37886040F75A /* Build configuration list for PBXNativeTarget "SiphonWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9E3B6B22548B75A6D54ABBBF52A380C4 /* Release */,
+				CFDAAFBB3349421729B176333239C929 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B1D2CA324380A39EE49F36905AAD4FFC /* Build configuration list for PBXNativeTarget "App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				01B5985C7A64267EDBEB283072AB3DF5 /* Release */,
+				6C05F80A8863492931B09577A7B7B3C1 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EE272F024C506908BF61528DC4B81DE7 /* Build configuration list for PBXNativeTarget "SiphonTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F1852D6AFF556F9391BFB433EDA247FB /* Release */,
+				5C1F3035AF83CA342C755F54B995CF1D /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		6CB501A3D02E02BAF4CEDEBBF92FD821 /* XCLocalSwiftPackageReference "CapApp-SPM" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "CapApp-SPM";
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		7EE2FBD5A4C5C59E178470DA43464323 /* CapApp-SPM */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6CB501A3D02E02BAF4CEDEBBF92FD821 /* XCLocalSwiftPackageReference "CapApp-SPM" */;
+			productName = "CapApp-SPM";
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 0CA3007D900A678C2B4D53418799EE3D /* Project object */;
+}

@@ -12634,7 +12634,7 @@ const ONB_STEPS = 3; // name, what lives in it, size and water changes (then the
 const ONB_TOUR = [
   ['[data-wc="30"]', "One-Tap Water Change", "Changed water today? Tap 💧 30% Water Change now to log it (or 10% / 50%). Every entry has Undo, and the next reminder counts from today."],
   ["[data-test]", "Log A Water Test", "Tap 📊 Test and type what your test kit shows. Anything outside this tank's targets is flagged."],
-  [null, "Add The Home Screen Widget", "Long-press an empty spot on your home screen, tap Widgets and drag Siphon out: it shows what's due today, at a glance."],
+  [null, "Add The Home Screen Widget", (window.SiphonIOS && window.SiphonIOS.widgetTip) || "Long-press an empty spot on your home screen, tap Widgets and drag Siphon out: it shows what's due today, at a glance."],
 ];
 const onbKind = (k) => ONB_KINDS.find((x) => x[0] === k) || null;
 const onbPreset = (k) => WPRESETS.find((x) => x[0] === k) || null;

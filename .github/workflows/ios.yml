@@ -1,0 +1,172 @@
+name: ios
+# The iPhone app (app/ios), on GitHub's Macs. Every push that touches the app: build it for the simulator, draw every widget at
+# every size, drive the app (and the real widget on the real home screen), and keep the screenshots (docs/design/ios).
+# Once the Apple secrets are there (docs/launch/ios-setup.md) it also builds the signed app and sends it to TestFlight:
+#   APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID   from App Store Connect → Users And Access → Integrations
+#   APP_STORE_CONNECT_KEY_P8                                 the whole text of the .p8 key file
+#   APPLE_TEAM_ID                                            the 10 letters and digits on developer.apple.com → Membership
+# Optional repository variable APP_STORE_APP_ID: the app's number in the App Store, for the "Rate Siphon" button.
+on:
+  push:
+    branches: [main]
+    # the same as apk.yml, without the Android project
+    paths: ["app/**", "!app/android/**", "cards/shared.js", "cards/share-card.js", "cards/calculators.js", "cards/journal.js", "cards/applayout.js", "cards/animal-room-cards.js", "test/test530.js", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+    inputs:
+      pro_for_all:
+        description: "Pro for everyone: tick ONLY for TestFlight testers. Never for the App Store."
+        type: boolean
+        default: false
+      testflight:
+        description: "Send it to TestFlight (needs the Apple secrets)"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  APP: app/ios/App
+jobs:
+  check:
+    runs-on: macos-26
+    timeout-minutes: 60
+    outputs:
+      signing: ${{ steps.keys.outputs.have }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: The newest Xcode here
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$X"; xcodebuild -version; xcrun simctl list runtimes | grep iOS
+      - name: Are the Apple secrets there?
+        id: keys
+        env:
+          A: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          B: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          C: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          D: ${{ secrets.APPLE_TEAM_ID }}
+        run: if [ -n "$A" ] && [ -n "$B" ] && [ -n "$C" ] && [ -n "$D" ]; then echo "have=1" >> "$GITHUB_OUTPUT"; else echo "No Apple secrets yet (docs/launch/ios-setup.md), so nothing goes to TestFlight"; fi
+      - name: The web side's iPhone checks
+        run: npm install --no-audit --no-fund && node test/test530.js
+      - name: Web files, stamped as an iPhone build
+        working-directory: app
+        run: |
+          npm ci
+          printf '{"number": %s, "commit": "%s", "date": "%s", "store": "ios", "proForAll": true}\n' "${{ github.run_number }}" "${{ github.sha }}" "$(date -u +%Y-%m-%d)" > www/build.json
+          npm run card
+          npx cap sync ios
+          git diff --exit-code -- ios || { echo "::error::Run npx cap sync ios in app/ and commit app/ios"; exit 1; }
+      - name: A Dynamic Island iPhone
+        run: |
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json, re, subprocess
+          d = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"]
+          best = None
+          for rt, devs in d.items():
+              v = re.search(r"iOS-(\d+)-(\d+)", rt)
+              for x in devs if v else []:
+                  n = re.fullmatch(r"iPhone (\d+)(?: Pro)?", x["name"])
+                  if n:
+                      k = (int(v[1]), int(v[2]), int(n[1]), x["name"].endswith("Pro"))
+                      if not best or k > best[0]: best = (k, x["udid"], x["name"])
+          print("SIM=" + best[1]); print("SIM_NAME=" + best[2] + " iOS %d.%d" % best[0][:2])
+          PY
+          grep SIM_NAME "$GITHUB_ENV"
+          xcrun simctl boot "$SIM" 2>/dev/null || true
+      - name: Build (unsigned, for the simulator)
+        run: |
+          xcrun simctl boot "$SIM" || true
+          set -o pipefail
+          xcodebuild build-for-testing -project $APP/App.xcodeproj -scheme Siphon -destination "id=$SIM" -derivedDataPath dd CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM="" > build.log 2>&1 \
+            || { grep -E "error:|error |fatal" build.log | sort -u | head -80; tail -30 build.log; exit 1; }
+          grep -E "\.swift:[0-9]+:[0-9]+: warning" build.log | grep "$APP" | sort -u | head -30 || true
+      - name: Made-up tanks and photos for the simulator
+        run: node app/ios/scripts/seed.js "$RUNNER_TEMP/seed.js"
+      - name: Rules, and every widget at every size
+        env:
+          TEST_RUNNER_SHOTS_DIR: ${{ github.workspace }}/shots/widgets
+          TEST_RUNNER_SIPHON_PHOTO: ${{ github.workspace }}/store/photos/1-betta-planted.jpg
+        run: app/ios/scripts/test.sh SiphonTests
+      - name: Drive the app and the home screen
+        if: always() && steps.keys.outcome == 'success'
+        env:
+          TEST_RUNNER_SHOTS_DIR: ${{ github.workspace }}/shots/app
+          TEST_RUNNER_SIPHON_SEED: ${{ github.workspace }}/scripts/emulator/seed-backup.json
+          TEST_RUNNER_SIPHON_SEED_JS: ${{ runner.temp }}/seed.js
+        run: |
+          xcrun simctl status_bar "$SIM" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+          app/ios/scripts/test.sh SiphonUITests
+      - name: Contact sheets
+        if: always() && steps.keys.outcome == 'success'
+        run: python3 -m pip install --quiet --break-system-packages pillow && python3 app/ios/scripts/sheet.py shots sheets
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-shots
+          path: |
+            shots
+            sheets
+            *.log
+  sheet:
+    # green on main: the contact sheets go into the repo (made by this workflow, so no other workflow starts)
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ios-shots, path: got }
+      - run: |
+          mkdir -p docs/design/ios && cp got/sheets/*.jpg docs/design/ios/
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/design/ios
+          git diff --cached --quiet && exit 0
+          git commit -q -m "iPhone screenshots from build ${{ github.run_number }} [skip ci]"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          exit 1
+  testflight:
+    needs: check
+    if: needs.check.outputs.signing == '1' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.testflight)
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      # Testers only get a build whose tests passed: the same wait as apk.yml
+      - name: Wait for the tests of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 90); do
+            r=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${GITHUB_SHA}&event=push&per_page=50" --jq '[.workflow_runs[] | select(.name=="test")] | sort_by(.created_at) | last | "\(.status) \(.conclusion)"' 2>/dev/null || true)
+            case "$r" in
+              "completed success") echo "tests passed"; exit 0 ;;
+              completed*) echo "the tests didn't pass ($r): not uploading"; exit 1 ;;
+            esac
+            echo "tests: ${r:-not started} (check $i)"; sleep 30
+          done
+          echo "no finished test run after 45 minutes: not uploading"; exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: The newest Xcode here
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"; xcodebuild -version
+      - name: Web files, stamped as an iPhone build
+        working-directory: app
+        run: |
+          npm ci
+          printf '{"number": %s, "commit": "%s", "date": "%s", "store": "ios", "proForAll": %s}\n' "${{ github.run_number }}" "${{ github.sha }}" "$(date -u +%Y-%m-%d)" "${{ inputs.pro_for_all && 'true' || 'false' }}" > www/build.json
+          npm run card && npx cap sync ios
+      - name: Sign, build and send to TestFlight
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          STORE_APP_ID: ${{ vars.APP_STORE_APP_ID }}
+        run: app/ios/scripts/testflight.sh "${{ github.run_number }}"

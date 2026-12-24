@@ -7,7 +7,8 @@ on:
     branches: [main]
     # Only what goes into the app: app/ plus the card files app/scripts/copy-card.js copies. Not dist/ (the HA
     # dashboard bundle, which also holds the Reptile, Isopod and other dashboard-only cards). Keep in step with copy-card.js.
-    paths: ["app/**", "cards/shared.js", "cards/share-card.js", "cards/calculators.js", "cards/journal.js", "cards/applayout.js", "cards/animal-room-cards.js"]
+    # (app/ios is the iPhone project: ios.yml builds that, and no APK is needed for it)
+    paths: ["app/**", "!app/ios/**", "cards/shared.js", "cards/share-card.js", "cards/calculators.js", "cards/journal.js", "cards/applayout.js", "cards/animal-room-cards.js"]
   workflow_dispatch:
 permissions:
   contents: write

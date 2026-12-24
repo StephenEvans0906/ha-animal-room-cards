@@ -166,7 +166,7 @@
   function create(opts = {}) {
     const now = opts.now || (() => Date.now());
     const storage = opts.storage || null;
-    let env = { build: "", commit: "", store: "", android: "", sdk: "", model: "", ...(opts.env || {}) };
+    let env = { build: "", commit: "", store: "", os: "", android: "", sdk: "", model: "", ...(opts.env || {}) };
     let list = [], loaded = false, cleared = false, dirty = false, timer = null, writing = Promise.resolve(), minute = 0, inMinute = 0, dropped = 0;
     const listeners = [];
     const dict = () => { try { return (opts.dict && opts.dict()) || []; } catch (e) { return []; } };
@@ -246,8 +246,9 @@
     // the report: exactly the text that is sent (scrubbed once more with today's data)
     function report({ what = "", email = "" } = {}) {
       let d; try { d = opts.freshDict ? opts.freshDict() : dict(); } catch (e) { d = dict(); }
-      const b = env.build ? `Build ${env.build}${env.commit ? ` (${String(env.commit).slice(0, 7)}${env.store === "play" ? ", Google Play" : ", Test Build"})` : ""}` : "Build Unknown";
-      const phone = `Android ${env.android || "?"}${env.sdk ? ` (SDK ${env.sdk})` : ""} · ${model(env.model) || "Unknown Phone"}`;
+      const b = env.build ? `Build ${env.build}${env.commit ? ` (${String(env.commit).slice(0, 7)}${env.store === "play" ? ", Google Play" : env.store === "ios" ? ", iPhone" : ", Test Build"})` : ""}` : "Build Unknown";
+      const osName = env.os === "iOS" ? "iOS" : "Android";
+      const phone = `${osName} ${env.android || "?"}${env.sdk ? ` (SDK ${env.sdk})` : ""} · ${model(env.model) || "Unknown Phone"}`;
       const lines = ["Siphon Problem Report", ""];
       const w = String(what || "").trim().slice(0, 1000);
       lines.push("What Happened:", w || "(Not Filled In)", "");
@@ -257,8 +258,8 @@
       else {
         lines.push(`Problem Log (Newest First, ${shown.length} Of The Last ${MAX} Kept${dropped ? `; ${dropped} More Skipped As Too Many At Once` : ""}):`);
         for (const e of shown) {
-          const extra = [e.v && e.v !== String(env.build) ? `Build ${e.v}` : "", e.a && e.a !== env.android ? `Android ${e.a}` : ""].filter(Boolean).join(" · ");
-          lines.push(`${stamp(e.t)} · ${KINDS[e.k] || "Note"}${e.n > 1 ? ` ×${e.n}` : ""}${extra ? ` · ${extra}` : ""}`);
+          const extra = [e.v && e.v !== String(env.build) ? `Build ${e.v}` : "", e.a && e.a !== env.android ? `${osName} ${e.a}` : ""].filter(Boolean).join(" · ");
+          lines.push(`${stamp(e.t)} · ${(KINDS[e.k] || "Note").replace("Android", osName)}${e.n > 1 ? ` ×${e.n}` : ""}${extra ? ` · ${extra}` : ""}`);
           lines.push(`  ${scrub(e.m, d)}`);
           if (e.s) for (const l of scrubStack(e.s, d).split("\n")) lines.push(`    ${l}`);
         }

@@ -6,6 +6,10 @@
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
   const when = (iso) => { if (!iso) return ""; const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }); };
 
+  // the iPhone build (ios.js; undefined everywhere else): its own names for things, and what an iPhone does its own way
+  const IOS = window.SiphonIOS || null, os = IOS ? IOS.text : (t) => t;
+  if (IOS) IOS.page(document);
+
   const store = new FishStore.Store(FishStore.defaultBackend(window));
   const APPL = !!(window.ARC && window.ARC.APP); // Redesign B's layout (card/applayout.js): bottom bar, Today, More
   let pending = null;
@@ -39,7 +43,7 @@
     // fails closed: only a build.json with no store (or "test") is a test build, only a play one stamped exactly `true` is beta
     // ([] or {} is no build stamp: a test build has a build number, as apk.yml writes it)
     const stamped = !!b && typeof b === "object" && !Array.isArray(b) && Number.isFinite(b.number) && b.number > 0;
-    const byBuild = !stamped ? "" : b.store === undefined || b.store === "test" ? "test" : b.store === "play" ? (b.proForAll === true ? "beta" : "play") : "";
+    const byBuild = !stamped || (IOS && b.store !== "ios") ? "" : b.store === undefined || b.store === "test" ? "test" : b.store === "play" || b.store === "ios" ? (b.proForAll === true ? "beta" : "play") : "";
     if (byBuild === "play") startBilling();
     const was = window.SiphonPro.active;
     window.SiphonPro.active = byBuild === "play" ? !!(billing && billing.owned) : !!byBuild && !(byBuild === "test" && previewFree());
@@ -63,7 +67,7 @@
     if (billing || !window.SiphonBilling) return;
     const C = window.Capacitor, plugin = (C && C.Plugins && C.Plugins.NativePurchases) || null;
     let storage = null; try { storage = window.localStorage; } catch (e) {}
-    billing = SiphonBilling.create({ plugin, storage, toast: (m) => toast({ message: m }), onChange: () => setPro(buildInfo) });
+    billing = SiphonBilling.create({ plugin, storage, ios: !!IOS, toast: (m) => toast({ message: m }), onChange: () => setPro(buildInfo) });
     billing.start().catch(() => {});
   }
   // the "Unlock Siphon Pro" sheet: what Pro includes, the price from Google Play, Buy and Restore Purchase
@@ -72,7 +76,7 @@
     const sh = $("prosheet");
     if (!sh || sh.classList.contains("hidden")) return;
     const Pr = window.SiphonPro, play = Pr.reason === "play" && !!billing, st = billing ? billing.state : {};
-    const say = (id, t) => { $(id).textContent = t; $(id).classList.toggle("hidden", !t); };
+    const say = (id, t) => { $(id).textContent = os(t); $(id).classList.toggle("hidden", !t); };
     say("proprice", !play ? "" : st.owned ? "⭐ You have Siphon Pro. Thank you!" : st.pending ? "⏳ Purchase Pending" : st.price ? `Price: ${st.price}` : st.priceErr ? "" : "Getting The Price From Google Play…");
     say("pronote", play ? (st.pending && !st.owned ? "Siphon Pro unlocks as soon as Google Play confirms the payment." : !st.owned && !st.price && st.priceErr ? `⚠️ Couldn't Get The Price From Google Play: ${st.priceErr}` : "")
       : Pr.reason === "beta" ? "Siphon Pro is unlocked for every beta tester. Thank you for testing!"
@@ -81,7 +85,7 @@
     const canBuy = play && !st.owned;
     $("probuy").classList.toggle("hidden", !canBuy);
     $("probuy").disabled = !!st.busy || !!st.pending;
-    $("probuy").textContent = st.busy ? "Opening Google Play…" : st.price ? `Buy Siphon Pro For ${st.price}` : "Buy Siphon Pro";
+    $("probuy").textContent = st.busy ? os("Opening Google Play…") : st.price ? `Buy Siphon Pro For ${st.price}` : "Buy Siphon Pro";
     $("prorestore").classList.toggle("hidden", !canBuy);
     $("propaid").classList.toggle("hidden", !play);
   }
@@ -126,7 +130,7 @@
     $("prostatus").textContent = P.active ? (P.reason === "beta" ? "⭐ Pro: unlocked for beta testers. Thank you for testing!" : "⭐ Pro: unlocked on this test build.") : test ? `Showing the free version (${FREE_TANKS} tanks, this year in Money, no phone reminders) as a preview.` : `Siphon Free: up to ${FREE_TANKS} tanks and this year in Money. Phone reminders come with Siphon Pro.`;
     $("propreview").classList.toggle("hidden", !test);
     $("proget").classList.toggle("hidden", P.reason !== "play" || P.active);
-    if (P.reason === "play") $("prostatus").textContent = P.active ? "⭐ Siphon Pro: unlocked. Thank you for supporting Siphon!" : billing && billing.pending ? "⏳ Purchase pending: Siphon Pro unlocks as soon as Google Play confirms the payment." : `Siphon Free: up to ${FREE_TANKS} tanks and this year in Money. Phone reminders come with Siphon Pro.`;
+    if (P.reason === "play") $("prostatus").textContent = P.active ? "⭐ Siphon Pro: unlocked. Thank you for supporting Siphon!" : billing && billing.pending ? os("⏳ Purchase pending: Siphon Pro unlocks as soon as Google Play confirms the payment.") : `Siphon Free: up to ${FREE_TANKS} tanks and this year in Money. Phone reminders come with Siphon Pro.`;
     $("propreview").textContent = previewFree() ? "Show Pro Again" : "Preview Free Version";
   }
   function startCard() {
@@ -369,7 +373,7 @@
     const row = (k, icon, title, sub, extra = "") => `<button class="mrow" data-more="${k}"><span class="c">${A.ic(icon)}</span><span class="tx"><span class="t">${esc(title)}</span>${sub ? `<span class="s">${esc(sub)}</span>` : ""}</span>${extra}<span class="ch">${A.ic("chev", 22)}</span></button>`;
     const rem = (() => { try { const r = JSON.parse(window.localStorage.getItem("fishroom/pref.reminders") || "null"); return r && r.on ? `On · ${fmtTime(r.time || "09:00")}` : "Off"; } catch (e) { return ""; } })();
     const backupSub = txt("fbk_title") && !/Checking/.test(txt("fbk_title")) ? txt("fbk_title") : txt("auto_info").split("\n")[0];
-    $("morehome").innerHTML = `<button class="morepro" data-more="pro"><span class="c">${A.ic("star", 28)}</span><span class="tx"><span class="t">Siphon Pro</span><span class="s">${esc(P.active ? "Unlocked: Thank You!" : "Unlimited Tanks, Reminders, Cloud Backup")}</span></span><span class="ch">${A.ic("chev", 22)}</span></button>
+    $("morehome").innerHTML = `<button class="morepro" data-more="pro"><span class="c">${A.ic("star", 28)}</span><span class="tx"><span class="t">Siphon Pro</span><span class="s">${esc(P.active ? "Unlocked: Thank You!" : IOS ? "Unlimited Tanks, Reminders, Widgets" : "Unlimited Tanks, Reminders, Cloud Backup")}</span></span><span class="ch">${A.ic("chev", 22)}</span></button>
       ${row("backup", "cloud", "Backup & Restore", backupSub)}
       ${$("remcard").classList.contains("hidden") ? "" : row("reminders", "bell", "Phone Reminders", rem)}
 
@@ -465,6 +469,7 @@
     window.addEventListener("unhandledrejection", (e) => noteProblem(`Error: ${(e && e.reason && e.reason.message) || (e && e.reason) || "a task failed"}`));
   }
   function toast({ message, duration, action }) {
+    message = message && os(message);
     if (/^⚠️/.test(String(message || ""))) noteProblem(message);
     $("toasttext").textContent = message || "";
     // (the app layout: a leading emoji shows as its line icon; the words stay the same for a screen reader and tests)
@@ -479,7 +484,7 @@
     fitToast();
   }
   document.addEventListener("hass-notification", () => setTimeout(maybeTips, 400)); // (a tank was just added: the tour)
-  document.addEventListener("hass-notification", (e) => { const d = e.detail || {}; toast(typeof d.message === "string" && /^✅ Not Shared$/.test(d.message) ? { ...d, message: "Not Shared" } : d); });
+  document.addEventListener("hass-notification", (e) => { const d = e.detail || {}; toast(typeof d.message === "string" && /^✅ Not (Shared|Saved)$/.test(d.message) ? { ...d, message: d.message.slice(2) } : d); });
   $("toast").addEventListener("click", (e) => { if (e.target !== $("toastact")) hideToast(); });
 
   // Export in the card: a WebView can't download, so save the file and open Android's share sheet.
@@ -517,8 +522,9 @@
       if (mode === "save") {
         const PH = cap.Plugins.SiphonPhotos;
         if (!PH || !PH.save) throw new Error("This version can't save files. Use Share instead");
-        await PH.save({ data: base64, name: file, mime: "application/pdf" });
-        return `Saved To Downloads (Siphon/${file})`;
+        // (an iPhone asks where in Files it goes; closing that is no failure)
+        try { await PH.save({ data: base64, name: file, mime: "application/pdf" }); } catch (e) { if (IOS && /cancel/i.test(String((e && e.message) || e))) return "Not Saved"; throw e; }
+        return IOS ? `Saved To Files (${file})` : `Saved To Downloads (Siphon/${file})`;
       }
       const w = await cap.Plugins.Filesystem.writeFile({ path: `share/${file}`, data: base64, directory: "CACHE", recursive: true });
       try { await cap.Plugins.Share.share({ title: title || file, files: [w.uri], dialogTitle: "Share Tank Journal" }); }
@@ -753,15 +759,21 @@
   });
 
   $("storage").textContent = store.backend.label;
-  let buildNo = null, playBuild = false; // a Google Play build never looks for test builds on GitHub
+  let buildNo = null, playBuild = !!IOS; // a store build (Google Play, or any iPhone build) never looks for test builds on GitHub
   // "2026-12-20" (as apk.yml / play.yml write it) shows as "Dec 20, 2026"; anything else as it is
   const buildDate = (d) => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(d || "")); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : String(d == null ? "" : d); };
-  fetch("build.json").then((r) => r.json()).then((b) => { buildNo = Number(b.number) || null; playBuild = b.store === "play"; buildInfo = b; probEnv(b); setPro(b); $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${buildDate(b.date)}`; checkUpdate(); }).catch(() => { setPro({ store: "unknown" }); });
+  fetch("build.json").then((r) => r.json()).then((b) => { buildNo = Number(b.number) || null; playBuild = !!IOS || b.store === "play" || b.store === "ios"; buildInfo = b; probEnv(b); setPro(b); $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${buildDate(b.date)}`; checkUpdate(); }).catch(() => { setPro({ store: "unknown" }); });
   // ---- Home Assistant sign-in (step 5) ----
   const P = (cap && cap.Plugins) || {};
   const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
   // Copy in the card: the WebView's clipboard needs focus and permission, Android's own clipboard doesn't
   if (native && P.Clipboard) { window.ARC = window.ARC || {}; window.ARC.copyText = (t) => P.Clipboard.write({ string: String(t) }); }
+
+  // iPhone: every photo also has a file of its own, so the iPhone's backup has it (ios.js)
+  if (IOS && P.Filesystem && window.ARC && window.ARC.photos && window.ARC.photos.available()) {
+    IOS.keeper = IOS.photoKeeper({ fs: P.Filesystem, photos: window.ARC.photos, onRestored: () => { if (card && card._render) card._render(); widgetLater(); } });
+    IOS.keeper.start().catch((e) => noteProblem(`Error: Photo files: ${(e && e.message) || e}`));
+  }
 
   showPro();
   $("propreview").addEventListener("click", () => {
@@ -900,7 +912,7 @@
   async function remStatus() {
     if (!LN) return;
     const p = remPref(), el = $("remstatus"), on = p.on && window.SiphonPro.active;
-    const say = (t) => { el.textContent = t; el.classList.toggle("hidden", !t); };
+    const say = (t) => { el.textContent = os(t); el.classList.toggle("hidden", !t); };
     if (!on) {
       remBlocked = false;
       // turned on, refused by Android, and allowed in Android settings since: they wanted them, so they're turned on now
@@ -1088,6 +1100,8 @@
     return widgetTaking;
   }
   window.SiphonWidgetTake = widgetTake; // (tests)
+  // iPhone: a tap on a widget or a notification can arrive just after the app is back in front (once the take running now is done)
+  if (IOS && P.SiphonWidget && P.SiphonWidget.addListener) P.SiphonWidget.addListener("widgetOpen", () => { Promise.resolve(widgetTaking).then(widgetTake, widgetTake); });
   function widgetLater() { if (!native) return; clearTimeout(widgetTimer); widgetTimer = setTimeout(() => { widgetWrite(); }, 1500); }
   window.SiphonWidgetWrite = widgetWrite; // (tests)
   function remLater() { try { widgetLater(); } catch (e) {} if (!LN) return; clearTimeout(remTimer); remTimer = setTimeout(() => remApply(false), 2000); }
@@ -1186,9 +1200,9 @@
     if (performance.now() - fbAt < 3000) return; // a double tap opens the email app once
     fbAt = performance.now();
     const ua = navigator.userAgent || "", android = (/Android ([\d.]+)/.exec(ua) || [])[1] || "?", model = (/Android [\d.]+; ([^;)]+)/.exec(ua) || [])[1] || "?";
-    const b = buildInfo ? `Build ${buildInfo.number} (${String(buildInfo.commit).slice(0, 7)}${buildInfo.store === "play" ? ", Google Play" : ", test build"})` : "Build: unknown";
+    const b = buildInfo ? `Build ${buildInfo.number} (${String(buildInfo.commit).slice(0, 7)}${buildInfo.store === "play" ? ", Google Play" : IOS ? ", iPhone" : ", test build"})` : "Build: unknown";
     const pr = problems().slice(-10);
-    const body = `What happened, or what would you like?\n\n\n---\nSiphon ${b}\nAndroid ${android} · ${model}\n${plural(store.counts().tanks, "tank")} · ${plural(store.counts().log, "log entry", "log entries")}${pr.length ? `\n\nRecent problems on this phone (delete these lines if you'd rather not send them):\n${pr.map((x) => `${x.t} · ${x.m}`).join("\n")}` : ""}`;
+    const body = `What happened, or what would you like?\n\n\n---\nSiphon ${b}\n${IOS ? IOS.phone(ua) : `Android ${android} · ${model}`}\n${plural(store.counts().tanks, "tank")} · ${plural(store.counts().log, "log entry", "log entries")}${pr.length ? `\n\nRecent problems on this phone (delete these lines if you'd rather not send them):\n${pr.map((x) => `${x.t} · ${x.m}`).join("\n")}` : ""}`;
     const url = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(`Siphon Feedback (${buildInfo ? `Build ${buildInfo.number}` : "Build ?"})`)}&body=${encodeURIComponent(body)}`;
     window.__lastMailto = url;
     try { (window.__openUrl || ((u) => { window.location.href = u; }))(url); toast({ message: "✉️ Opening Your Email App…" }); }
@@ -1199,7 +1213,7 @@
   // app or Android's share sheet (nothing is ever sent by the app itself); the one-time "closed unexpectedly" toast ----
   function probEnv(b) {
     if (!probLog || !b || typeof b !== "object") return;
-    probLog.env({ build: Number.isFinite(+b.number) && +b.number > 0 ? String(+b.number) : "", commit: String(b.commit || ""), store: b.store === "play" ? "play" : "test" });
+    probLog.env({ build: Number.isFinite(+b.number) && +b.number > 0 ? String(+b.number) : "", commit: String(b.commit || ""), store: b.store === "play" ? "play" : IOS || b.store === "ios" ? "ios" : "test" });
   }
   if (probLog) {
     probForm = PR.mountForm({
@@ -1248,7 +1262,7 @@
     probLog.migrate(window.localStorage);
     const PS = P.SiphonProblems;
     try {
-      if (PS && PS.info) { const i = await PS.info(); probLog.env({ android: String((i && i.android) || ""), sdk: String((i && i.sdk) || ""), model: String((i && i.model) || "") }); }
+      if (PS && PS.info) { const i = await PS.info(); probLog.env({ os: String((i && i.os) || ""), android: String((i && i.android) || ""), sdk: String((i && i.sdk) || ""), model: String((i && i.model) || "") }); }
       else { const ua = navigator.userAgent || ""; probLog.env({ android: (/Android ([\d.]+)/.exec(ua) || [])[1] || "", model: (/Android [\d.]+; ([^;)]+)/.exec(ua) || [])[1] || "" }); }
     } catch (e) {}
     let crash = null;
@@ -1258,7 +1272,7 @@
     } catch (e) { crash = null; }
     const c = PR.crashEntry(crash);
     if (c) probLog.note("native", c.msg, c.stack, { t: c.t, v: c.version });
-    else if (probLeft) probLog.note("stopped", "Siphon Stopped While It Was Open (No Details From Android)");
+    else if (probLeft) probLog.note("stopped", os("Siphon Stopped While It Was Open (No Details From Android)"));
     probAlive();
     if (c || probLeft) setTimeout(() => probOffer(0), 2500); // after the start-up messages and Quick Tips had their turn
   }
@@ -1303,7 +1317,7 @@
     if (P.Browser) P.Browser.open({ url: APK_URL }).catch((e) => toast({ message: `⚠️ Couldn't open the download: ${(e && e.message) || e}` }));
     toast({ message: "Downloading the update. Open it from the notification to install." });
   });
-  const canSignIn = !!(native && window.HAAuth && P.Browser && P.App && P.CapacitorHttp);
+  const canSignIn = !!(native && !IOS && window.HAAuth && P.Browser && P.App && P.CapacitorHttp);
   // Native requests have a timeout of their own (connect and read), and this one backs it up: a request that never
   // answers ends with a clear message, so a sync can't stay "busy" until the app is restarted.
   const http = async ({ url, method, form }) => {
@@ -1662,6 +1676,12 @@
     });
   }
 
+  // iPhone: a swipe from the left edge is Back, step by step like Android's (it never leaves the app)
+  if (IOS && P.App && P.App.toggleEdgeGestureHandler) {
+    P.App.toggleEdgeGestureHandler({ enabled: true }).catch(() => {});
+    P.App.addListener("edgeGesture", (g) => { if (g && g.phase === "commit" && g.swipeEdge === "left" && g.progress > 0.25) goBack(); });
+  }
+
   // ---- the Home Assistant link is the owner's feature: hidden until 7 taps on the build line (signing in still needs
   // the owner's own Home Assistant login, which is what protects the data) ----
   const OWNER_FILE = "owner.json";
@@ -1672,8 +1692,9 @@
       : "Have a backup? Choose the file, or paste its text here. To make one, open Siphon and tap Export, then Share.";
     if (!owner) $("syncline").classList.add("hidden");
   }
-  async function loadOwner() { const o = await readJson(OWNER_FILE).catch(() => null); owner = !!(o && o.unlocked); showOwner(); }
-  async function setOwner(on) { await store.backend.write(OWNER_FILE, on ? JSON.stringify({ unlocked: true }) : ""); owner = on; showOwner(); }
+  // (an iPhone build never has the Home Assistant link, whatever a file restored from somewhere else says)
+  async function loadOwner() { const o = IOS ? null : await readJson(OWNER_FILE).catch(() => null); owner = !!(o && o.unlocked); showOwner(); }
+  async function setOwner(on) { if (IOS) return; await store.backend.write(OWNER_FILE, on ? JSON.stringify({ unlocked: true }) : ""); owner = on; showOwner(); }
   let taps = 0, tapTimer = null;
   $("build").addEventListener("click", () => {
     // Google Play builds don't offer it (Stephen, 2026-12-22): a Play phone already linked keeps its link and sync
@@ -2713,7 +2734,7 @@
   rvOpened();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { rvLaunched = Date.now(); rvOpened(); } });
   const RVP = () => (P && P.SiphonReview) || null;
-  if (native && RVP() && RVP().installedAt) RVP().installedAt().then((r) => { rvInstalled = +(r && r.firstInstall) || 0; }).catch(() => {});
+  if (native && RVP() && RVP().installedAt) RVP().installedAt().then((r) => { rvInstalled = +(r && r.firstInstall) || 0; if (IOS && r && r.listing) $("ratecard").classList.remove("hidden"); }).catch(() => {});
   // mid-form: a field being typed in, a sheet over the card, Phone Data, or a card form (add / edit / move / log entry)
   function rvBusy() {
     try {

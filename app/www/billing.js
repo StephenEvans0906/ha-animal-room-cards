@@ -13,19 +13,26 @@
   const pendingErr = (e) => codeOf(e) === "PURCHASE_PENDING" || /pending/i.test(msgOf(e));
   const ownedErr = (e) => codeOf(e) === "ITEM_ALREADY_OWNED" || /already owned/i.test(msgOf(e));
   // Android: "1" purchased, "0" pending. A purchase without the field (older plugin builds) came back from a finished buy.
-  const stateOf = (t) => (t && t.purchaseState != null ? String(t.purchaseState) : "1");
+  // iPhone (StoreKit 2): no such field, a refunded or revoked purchase carries its revocationDate and counts as not owned.
+  const stateOf = (t) => (t && t.revocationDate ? "revoked" : t && t.purchaseState != null ? String(t.purchaseState) : "1");
+  const ASK_MS = 24 * 3600000; // iPhone: Ask To Buy waits at most a day for a parent's answer
 
   function create(opts) {
     const plugin = opts.plugin, storage = opts.storage || null;
     const toast = opts.toast || (() => {}), onChange = opts.onChange || (() => {});
-    const read = () => { try { const v = JSON.parse((storage && storage.getItem(CACHE)) || "null") || {}; return { owned: v.owned === true, pending: v.pending === true, checked: Number(v.checked) || 0 }; } catch (e) { return { owned: false, pending: false, checked: 0 }; } };
+    const ios = !!opts.ios; // StoreKit 2 (the App Store) instead of Google Play Billing, through the same plugin
+    const read = () => { try { const v = JSON.parse((storage && storage.getItem(CACHE)) || "null") || {}; return { owned: v.owned === true, pending: v.pending === true, checked: Number(v.checked) || 0, ...(ios ? { asked: Number(v.asked) || 0 } : {}) }; } catch (e) { return { owned: false, pending: false, checked: 0 }; } };
     const st = { ...read(), price: "", priceErr: "", busy: false };
-    const save = () => { try { if (storage) storage.setItem(CACHE, JSON.stringify({ owned: st.owned, pending: st.pending, checked: st.checked })); } catch (e) {} };
+    const save = () => { try { if (storage) storage.setItem(CACHE, JSON.stringify({ owned: st.owned, pending: st.pending, checked: st.checked, ...(ios ? { asked: st.asked } : {}) })); } catch (e) {} };
     // one billing call at a time (the plugin's product query isn't safe to run twice at once)
     let chain = Promise.resolve();
     const queue = (fn) => { const p = chain.then(fn, fn); chain = p.catch(() => {}); return p; };
     const set = (owned, pending) => { st.owned = owned; st.pending = !owned && pending; save(); onChange(); };
     const ack = async (t) => {
+      if (ios) { // a purchase Siphon has seen is finished with the App Store, or it is handed over again at every start
+        if (!t || !t.transactionId) return true;
+        try { await plugin.acknowledgePurchase({ purchaseToken: String(t.transactionId) }); return true; } catch (e) { return false; }
+      }
       if (!t || t.isAcknowledged === true || !t.purchaseToken) return true;
       // Play refunds a purchase that isn't acknowledged within 3 days; a failure here is tried again on the next check
       try { await plugin.acknowledgePurchase({ purchaseToken: t.purchaseToken }); return true; } catch (e) { return false; }
@@ -49,13 +56,15 @@
     async function checkNow(why) {
       if (!plugin) return { ok: false, error: "Google Play Billing isn't available on this phone" };
       let list;
-      try { list = ((await plugin.getPurchases({ productType: "inapp" })) || {}).purchases; } catch (e) { return { ok: false, error: msgOf(e) }; }
+      try { list = ((await plugin.getPurchases({ productType: "inapp", ...(ios ? { onlyCurrentEntitlements: true } : {}) })) || {}).purchases; } catch (e) { return { ok: false, error: msgOf(e) }; }
       if (!Array.isArray(list)) return { ok: false, error: "Google Play sent an answer Siphon can't read" };
       st.checked = Date.now();
       const mine = list.filter((t) => t && t.productIdentifier === PRODUCT);
       const t = mine.find((x) => stateOf(x) === "1") || mine.find((x) => stateOf(x) === "0");
       if (t) return { ok: true, state: await take(t, why) };
       const was = st.owned;
+      // iPhone: a purchase waiting for a parent isn't in the list, so it stays pending until it's bought or a day has gone by
+      if (ios && st.pending && !was && Date.now() - st.asked < ASK_MS) { save(); return { ok: true, state: "pending" }; }
       set(false, false);
       // refunded or revoked: say so once
       if (was) toast("⚠️ Siphon Pro Isn't On This Google Account Any More (Refunded Or Removed): Back To Siphon Free");
@@ -93,7 +102,7 @@
             t = await plugin.purchaseProduct({ productIdentifier: PRODUCT, productType: "inapp", autoAcknowledgePurchases: false });
           } catch (e) {
             if (cancelled(e)) { toast("Purchase Cancelled: Nothing Was Charged"); return { ok: false, state: "cancelled" }; }
-            if (pendingErr(e)) { set(false, true); toast(pendingMsg); return { ok: true, state: "pending" }; }
+            if (pendingErr(e)) { st.asked = Date.now(); set(false, true); toast(pendingMsg); return { ok: true, state: "pending" }; }
             if (ownedErr(e)) return restoreSay(await checkNow("restore"));
             toast(`⚠️ Couldn't Buy Siphon Pro: ${msgOf(e)}`); return { ok: false, state: "error" };
           }
@@ -104,13 +113,20 @@
         } finally { st.busy = false; onChange(); }
       });
     }
-    const restore = async () => restoreSay(await check("restore"));
+    const restore = async () => {
+      // iPhone: ask the App Store afresh first (Apple's rule for Restore; it may ask for the Apple Account's password)
+      if (ios && plugin && plugin.restorePurchases) {
+        const e = await queue(() => plugin.restorePurchases().then(() => null, (x) => x || new Error("unknown error")));
+        if (e) { if (cancelled(e)) toast("Restore Cancelled: Nothing Changed"); else restoreSay({ ok: false, error: msgOf(e) }); return { ok: false }; }
+      }
+      return restoreSay(await check("restore"));
+    };
     // a pending purchase that completes while the app is open arrives here
     let listening = false;
     async function start() {
       if (plugin && !listening && plugin.addListener) {
         listening = true;
-        try { await plugin.addListener("transactionUpdated", (t) => { if (t && t.productIdentifier === PRODUCT) queue(() => take(t, "update")); }); } catch (e) {}
+        try { await plugin.addListener("transactionUpdated", (t) => { if (t && t.productIdentifier === PRODUCT) queue(() => (stateOf(t) === "revoked" ? checkNow("update") : take(t, "update"))); }); } catch (e) {}
       }
       return check("start");
     }

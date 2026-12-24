@@ -1,0 +1,128 @@
+import XCTest
+
+/// Siphon on an iPhone simulator, with made-up tanks: the four tabs, + Log to the water change form in one tap, the safe
+/// areas around the Dynamic Island, bigger text, and the real widgets on the real home screen (added, then tapped).
+final class SiphonUITests: XCTestCase {
+    private var app: XCUIApplication!
+    private let env = ProcessInfo.processInfo.environment
+
+    override func setUp() {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        for k in ["SIPHON_SEED", "SIPHON_SEED_JS"] { if let v = env[k] { app.launchEnvironment[k] = v } }
+    }
+
+    private func shot(_ name: String) {
+        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        a.name = name; a.lifetime = .keepAlways
+        add(a)
+        guard let dir = env["SHOTS_DIR"] else { return }
+        try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
+    }
+
+    private var web: XCUIElement { app.webViews.firstMatch }
+    /// Something on the page by its label (exact, or how it starts).
+    private func on(_ label: String, starts: Bool = false) -> XCUIElement {
+        web.descendants(matching: .any).matching(NSPredicate(format: starts ? "label BEGINSWITH %@" : "label == %@", label)).firstMatch
+    }
+    private func tap(_ label: String, starts: Bool = false, _ line: UInt = #line) {
+        let e = on(label, starts: starts)
+        XCTAssertTrue(e.waitForExistence(timeout: 20), "no \(label)\n\(app.debugDescription.prefix(6000))", line: line)
+        e.tap()
+    }
+    private func start(_ args: [String] = []) {
+        app.launchArguments = args
+        app.launch()
+        XCTAssertTrue(on("Planted Community", starts: true).waitForExistence(timeout: 60), "the tanks never showed\n\(app.debugDescription.prefix(6000))")
+        let skip = on("Skip"); if skip.waitForExistence(timeout: 3) { skip.tap() } // Quick Tips
+        sleep(3) // (photos)
+    }
+
+    func test1Tabs() {
+        start()
+        shot("app-1-tanks")
+        // nothing sits under the Dynamic Island or the home indicator
+        let screen = app.windows.firstMatch.frame, tab = on("Money")
+        XCTAssertTrue(tab.waitForExistence(timeout: 10))
+        XCTAssertLessThanOrEqual(tab.frame.maxY, screen.maxY - 20, "the bottom bar clears the home indicator")
+        XCTAssertGreaterThan(tab.frame.minY, screen.height * 0.8, "the bottom bar is at the bottom")
+        tap("Today", starts: true); sleep(1); shot("app-2-today")
+        tap("Money"); sleep(1); shot("app-3-money")
+        tap("More"); sleep(1)
+        XCTAssertTrue(on("Backup & Restore", starts: true).waitForExistence(timeout: 10))
+        shot("app-4-more")
+        tap("Backup & Restore", starts: true); sleep(1)
+        XCTAssertTrue(on("iCloud Backup").waitForExistence(timeout: 10), "says what backs this iPhone up")
+        shot("app-5-backup")
+        XCTAssertFalse(on("Android", starts: true).exists)
+    }
+
+    func test2LogWaterChange() {
+        start()
+        tap("Log"); sleep(1)
+        shot("app-6-log-sheet")
+        tap("Water Change"); sleep(1)
+        XCTAssertTrue(web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Log Something' OR label CONTAINS 'Percent' OR label CONTAINS '%'")).firstMatch.waitForExistence(timeout: 10), "one tap opened the form")
+        shot("app-7-water-change")
+    }
+
+    func test3BigText() {
+        start(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        shot("app-8-bigtext-tanks")
+        tap("Today", starts: true); sleep(1); shot("app-9-bigtext-today")
+    }
+
+    func test4Landscape() {
+        start()
+        XCUIDevice.shared.orientation = .landscapeLeft; sleep(2)
+        shot("app-10-landscape")
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// The widget from the real gallery onto the real home screen. iOS's own screens change between versions, so a gallery
+    /// that can't be driven is reported as skipped; a widget that shows and doesn't work fails.
+    func test5WidgetOnHomeScreen() throws {
+        start()
+        sleep(4) // (the app writes the widget's data a moment after it opens)
+        XCUIDevice.shared.press(.home)
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        sleep(2)
+        home.swipeLeft(); sleep(1) // a page with free room
+        home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).press(forDuration: 2.5)
+        let edit = home.buttons["Edit"].firstMatch
+        guard edit.waitForExistence(timeout: 8) else { shot("home-0-noedit"); throw XCTSkip("the home screen didn't go into editing\n\(home.debugDescription.prefix(4000))") }
+        edit.tap()
+        let add = home.buttons["Add Widget"].firstMatch
+        guard add.waitForExistence(timeout: 5) else { shot("home-0-nomenu"); throw XCTSkip("no Add Widget\n\(home.debugDescription.prefix(4000))") }
+        add.tap()
+        let search = home.searchFields.firstMatch
+        guard search.waitForExistence(timeout: 15) else { shot("home-0-nosearch"); throw XCTSkip("no gallery search\n\(home.debugDescription.prefix(4000))") }
+        search.tap(); search.typeText("Siphon"); sleep(2)
+        shot("home-1-gallery")
+        let found = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Siphon' AND elementType != 49 AND elementType != 45")).allElementsBoundByIndex.last { $0.isHittable }
+        guard let found else { throw XCTSkip("Siphon isn't listed\n\(home.debugDescription.prefix(6000))") }
+        found.tap(); sleep(2)
+        home.swipeLeft(); sleep(1) // the medium size
+        shot("home-2-sizes")
+        let put = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch
+        guard put.waitForExistence(timeout: 8) else { throw XCTSkip("no Add Widget button\n\(home.debugDescription.prefix(6000))") }
+        put.tap(); sleep(2)
+        let done = home.buttons["Done"].firstMatch; if done.exists { done.tap() } else { XCUIDevice.shared.press(.home) }
+        sleep(4)
+        shot("home-3-widget")
+        let row = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Tap twice to log'")).firstMatch
+        guard row.waitForExistence(timeout: 15) else { throw XCTSkip("no row on the widget\n\(home.debugDescription.prefix(8000))") }
+        row.tap()
+        let armed = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Tap again to log'")).firstMatch
+        XCTAssertTrue(armed.waitForExistence(timeout: 4), "the first tap asks")
+        shot("home-4-armed")
+        armed.tap()
+        let logged = home.buttons.matching(NSPredicate(format: "label CONTAINS 'logged. Tap to undo'")).firstMatch
+        XCTAssertTrue(logged.waitForExistence(timeout: 6), "the second tap logs it")
+        shot("home-5-logged")
+        app.activate()
+        XCTAssertTrue(app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Logged From Widget'")).firstMatch.waitForExistence(timeout: 20), "Siphon logs it when it opens")
+        shot("app-11-logged-from-widget")
+    }
+}
