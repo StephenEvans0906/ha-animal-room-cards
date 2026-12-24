@@ -184,8 +184,7 @@ final class SiphonUITests: XCTestCase {
         guard until("ready-setup") else { return }
         sleep(3) // (the app writes the widget's data a moment after it opens)
         let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        XCUIDevice.shared.press(.home); sleep(2)
-        home.swipeLeft(); sleep(1) // a page with free room
+        XCUIDevice.shared.press(.home); sleep(2) // (a new simulator has one page, with room below its apps: no swipe, which would open the App Library)
         var widget = false
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).press(forDuration: 2.5)
         if home.buttons["Edit"].firstMatch.waitForExistence(timeout: 8) {
@@ -216,7 +215,6 @@ final class SiphonUITests: XCTestCase {
         guard until("ready-home") else { return }
         XCUIDevice.shared.press(.home); sleep(2)
         let row = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Tap twice to log'")).firstMatch
-        if widget, !row.isHittable { home.swipeLeft(); usleep(800_000) }
         if widget, row.waitForExistence(timeout: 5) {
             let logged = home.buttons.matching(NSPredicate(format: "label CONTAINS 'logged. Tap to undo'")).firstMatch
             let f = row.frame, spot = home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY))

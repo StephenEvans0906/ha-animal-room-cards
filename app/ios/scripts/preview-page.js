@@ -39,6 +39,7 @@
     try {
       for (var i = 0; ; i++) { var c = card(); if (c && c._model && c._model().tanks.length >= 6 && window.ARC.photos && (await window.ARC.photos.count()) >= 6 && window.SiphonPro.reason === "play") break; if (i > 120) throw new Error("the tanks never showed"); await wait(500); }
       if (P.NativePurchases) for (var k in stand) (function (f) { P.NativePurchases[k] = async function () { return f(); }; })(stand[k]);
+      try { var css = new CSSStyleSheet(); css.replaceSync("*:focus, *:focus-visible { outline: none !important; }"); root().adoptedStyleSheets = root().adoptedStyleSheets.concat(css); } catch (e) { /* the rings then show */ } // no focus rings on camera
       owned = true; window.dispatchEvent(new Event("online")); for (var j = 0; j < 50 && !window.SiphonPro.active; j++) await wait(200);
       await wait(1500); clear(); await nav("nav_tanks"); clear();
       name = "setup"; await step("setup"); // the test puts the widget on the home screen, off camera, and comes back
@@ -52,7 +53,7 @@
       await click('[data-logkind="wc"]', null, 1200);
       var pct = root().getElementById("f_pct"); if (pct) { await glideTo(pct, 600, 260); pct.value = ""; for (var ch of "30") { pct.value += ch; pct.dispatchEvent(new Event("input", { bubbles: true })); await wait(260); } }
       await wait(600); var lb = await find("#logbtn"); await glideTo(lb, 500); await wait(300); lb.click(); await wait(2300);
-      name = "today"; mark("PREVIEW TODAY"); await nav("nav_today"); await wait(2400); // 4. Today
+      name = "today"; mark("PREVIEW TODAY"); $("toast").classList.add("hidden"); await nav("nav_today"); await wait(2400); // 4. Today
       await glide(300, 1100); await wait(800);
       name = "home"; mark("PREVIEW HOME"); await step("home");                 // 5. the test: home screen, the widget logs a task, back
       await wait(1800);
