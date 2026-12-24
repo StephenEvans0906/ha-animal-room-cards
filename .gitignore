@@ -6,3 +6,4 @@ siphon-upload-password.txt
 .claude/worktrees/
 _site
 __pycache__/
+docs/launch/out/
