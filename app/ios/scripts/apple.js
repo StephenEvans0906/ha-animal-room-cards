@@ -27,8 +27,19 @@ async function get(path) {
 }
 const record = async () => (await get(`apps?filter[bundleId]=${APP}&fields[apps]=name,bundleId`)).data.find(a => a.attributes.bundleId === APP);
 
+// do the values have the right shape? (says which one is wrong, never what it holds)
+function shapes() {
+  const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i, ten = /^[A-Z0-9]{10}$/, out = [];
+  if (!ten.test(env("KEY_ID"))) out.push("APP_STORE_CONNECT_KEY_ID isn't 10 capital letters and digits" + (uuid.test(env("KEY_ID")) ? " (it looks like the Issuer ID)." : "."));
+  if (!uuid.test(env("ISSUER"))) out.push("APP_STORE_CONNECT_ISSUER_ID isn't a long ID with dashes (8-4-4-4-12)" + (ten.test(env("ISSUER")) ? " (it looks like a Key ID or Team ID)." : "."));
+  if (!ten.test(env("TEAM"))) out.push("APPLE_TEAM_ID isn't 10 capital letters and digits.");
+  if (env("KEY_ID") && env("KEY_ID") === env("TEAM")) out.push("APP_STORE_CONNECT_KEY_ID and APPLE_TEAM_ID hold the same value.");
+  return out;
+}
 async function check() {
-  const bad = [];
+  const bad = [], odd = shapes();
+  if (odd.length) throw new Error("A saved value has the wrong shape:\n- " + odd.join("\n- "));
+  console.log("The four values have the right shape");
   let ids;
   try { ids = await get(`bundleIds?filter[identifier]=${APP}&include=bundleIdCapabilities&limit=50`); }
   catch (e) {
@@ -67,5 +78,5 @@ const [what, arg] = process.argv.slice(2);
   if (what === "key") fs.writeFileSync(arg, pem(process.env.KEY_P8 || ""), { mode: 0o600 });
   else if (what === "check") await check();
   else if (what === "wait") await wait(arg);
-  else throw new Error("apple.js key|check|wait");
+  else if (require.main === module) throw new Error("apple.js key|check|wait");
 })().catch(e => { console.log("::error::" + e.message); process.exit(1); });
