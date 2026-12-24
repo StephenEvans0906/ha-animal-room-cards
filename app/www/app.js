@@ -57,9 +57,27 @@
       if (card && card._state && card._state.modal === "prolimit") card._state.modal = null;
     }
     if (card && card._render) card._render();
+    proFollow();
     try { remShow(); remLater(); } catch (e) {}
     // Pro came or went: the nightly folder backup follows (its folder is kept either way)
     try { if (folder && folder.status && folder.status.uri && folder.status.pro !== window.SiphonPro.active) fbStart().catch(() => {}); else if (folder) fbShow(); } catch (e) {}
+  }
+  // Siphon Pro ended with more than the free tanks (a store build that had Pro on this phone; a test build's Preview Free):
+  // the card asks which 3 stay fully usable and pauses the rest; Pro back: every tank active again. Never on "Pro for everyone".
+  const PRO_HAD = "fishroom/pro.had";
+  let proFollowing = false;
+  function proFollow() {
+    const P = window.SiphonPro, r = P.reason;
+    if (!r || r === "beta") return;
+    let had = false; try { if (r === "play" && P.active) window.localStorage.setItem(PRO_HAD, "1"); had = window.localStorage.getItem(PRO_HAD) === "1"; } catch (e) {}
+    if (!card || !card._proEnded || proFollowing) return;
+    proFollowing = true;
+    setTimeout(async () => {
+      try {
+        if (P.active) await card._proBack();
+        else if ((r === "test" || had) && card._proEnded() && $("cardview").classList.contains("hidden")) show("card"); // (the sheet is the card's: brought to the front)
+      } catch (e) { /* tried again at the next check */ } finally { proFollowing = false; }
+    }, 0);
   }
   // ---- Google Play Billing (Play builds without proForAll only) ----
   let billing = null;
@@ -70,23 +88,58 @@
     billing = SiphonBilling.create({ plugin, storage, ios: !!IOS, toast: (m) => toast({ message: m }), onChange: () => setPro(buildInfo) });
     billing.start().catch(() => {});
   }
-  // the "Unlock Siphon Pro" sheet: what Pro includes, the price from Google Play, Buy and Restore Purchase
-  let proFocus = null;
+  // the Siphon Pro sheet: three plans (Yearly, Monthly, Lifetime) with the store's own prices, what Pro includes, a Buy
+  // button for the picked plan with the store's subscription terms under it, Manage Subscription and Restore Purchase
+  let proFocus = null, proPlan = "yearly";
+  const PRO_PKG = "app.siphon.tanks";
+  const fmtDay = (iso) => { const d = iso ? new Date(/^\d+$/.test(String(iso)) ? +iso : iso) : null; return d && !isNaN(d) ? d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : ""; };
+  // the sheet's words for the picked plan (prices: the store's, never written here)
+  function proWords(plan, pr, save) {
+    const p = pr[plan] || {};
+    if (plan === "lifetime") return { buy: `Buy Lifetime For ${p.price}`, terms: `One payment of ${p.price}. Yours to keep: no renewal.` };
+    const per = plan === "yearly" ? "year" : "month", Per = plan === "yearly" ? "Year" : "Month";
+    const base = `${p.price} per ${per}. Renews automatically until you cancel. Cancel anytime in Google Play: Subscriptions.`;
+    if (plan === "yearly" && p.trial) return { buy: "Start 7-Day Free Trial", terms: `Free for 7 days, then ${p.price} per year unless you cancel before the trial ends. ${base}` };
+    return { buy: `Subscribe For ${p.price} / ${Per}`, terms: base };
+  }
   function proSheetShow() {
     const sh = $("prosheet");
     if (!sh || sh.classList.contains("hidden")) return;
     const Pr = window.SiphonPro, play = Pr.reason === "play" && !!billing, st = billing ? billing.state : {};
     const say = (id, t) => { $(id).textContent = os(t); $(id).classList.toggle("hidden", !t); };
-    say("proprice", !play ? "" : st.owned ? "⭐ You have Siphon Pro. Thank you!" : st.pending ? "⏳ Purchase Pending" : st.price ? `Price: ${st.price}` : st.priceErr ? "" : "Getting The Price From Google Play…");
-    say("pronote", play ? (st.pending && !st.owned ? "Siphon Pro unlocks as soon as Google Play confirms the payment." : !st.owned && !st.price && st.priceErr ? `⚠️ Couldn't Get The Price From Google Play: ${st.priceErr}` : "")
+    const pr = st.prices || {}, save = billing ? billing.savings() : null, sub = st.sub || null, life = !!st.owned;
+    // which plans can be bought now: none while Pro is on (except Lifetime over a subscription), only those the store lists
+    const can = !play || life ? [] : sub ? ["lifetime"] : ["yearly", "monthly", "lifetime"];
+    // a test or beta build shows the three plans as they look, with no prices (only the store has those) and Buy greyed out
+    const preview = !play && (Pr.reason === "test" || Pr.reason === "beta");
+    const shown = preview ? ["yearly", "monthly", "lifetime"] : can.filter((k) => pr[k] && pr[k].price);
+    if (shown.length && !shown.includes(proPlan)) proPlan = shown[0];
+    $("proplans").classList.toggle("hidden", !shown.length);
+    for (const k of ["yearly", "monthly", "lifetime"]) {
+      const b = $(`plan_${k}`); b.classList.toggle("hidden", !shown.includes(k)); b.setAttribute("aria-checked", String(k === proPlan));
+      if (pr[k]) $(`plan_${k}_price`).textContent = k === "lifetime" ? pr[k].price : `${pr[k].price} / ${k === "yearly" ? "Year" : "Month"}`;
+      else if (preview) $(`plan_${k}_price`).textContent = "—";
+    }
+    say("plan_yearly_badge", save ? `Best Value · Save ${save}%` : "");
+    $("plan_yearly_trial").classList.toggle("hidden", !(pr.yearly && pr.yearly.trial));
+    // what this phone has now
+    const have = !play ? "" : life ? "" : sub ? [`Siphon Pro${sub.plan ? ` · ${sub.plan === "yearly" ? "Yearly" : "Monthly"}` : ""}`, sub.grace ? "Google Play couldn't take the last payment: update it in Google Play to keep Siphon Pro." : sub.willCancel ? (fmtDay(sub.renews) ? `Ends on ${fmtDay(sub.renews)}. It won't renew.` : "It won't renew.") : fmtDay(sub.renews) ? `Renews on ${fmtDay(sub.renews)}.` : "Renews automatically until you cancel."].join("\n") : "";
+    say("prohave", have);
+    say("proprice", !play ? "" : life ? "⭐ You have Siphon Pro for life. Thank you!" : sub ? "⭐ You have Siphon Pro. Thank you!" : st.pending ? "⏳ Purchase Pending" : shown.length || st.priceErr ? "" : "Getting The Prices From Google Play…");
+    say("pronote", play ? (st.pending && !life && !sub ? "Siphon Pro unlocks as soon as Google Play confirms the payment."
+        : life && sub ? "You also have a subscription: cancel it in Google Play so it doesn't renew."
+        : sub && shown.includes("lifetime") ? "Buying Lifetime doesn't stop your subscription: cancel it in Google Play afterwards."
+        : !life && !sub && !shown.length && st.priceErr ? `⚠️ Siphon Pro isn't listed in Google Play yet. ${/listed/.test(st.priceErr) ? "" : st.priceErr}`.trim() : "")
       : Pr.reason === "beta" ? "Siphon Pro is unlocked for every beta tester. Thank you for testing!"
-      : Pr.reason === "test" ? (Pr.active ? "This test build already has Siphon Pro. Buying works in the Google Play version." : "You're previewing the free version of this test build: tap Show Pro Again in " + (APPL ? "More → Siphon Pro" : "Backup & Phone Data") + " to turn Pro back on. Buying works in the Google Play version.")
+      : Pr.reason === "test" ? (Pr.active ? "This test build already has Siphon Pro. Buying works in the Google Play version." : "You're previewing the free version of this test build: tap Show Pro Again in " + (APPL ? "More → Siphon Pro" : "Backup & Phone Data → Siphon Pro") + " to switch back.")
       : "Siphon Pro can be bought in the version of Siphon from Google Play.");
-    const canBuy = play && !st.owned;
+    const canBuy = shown.length > 0, w = canBuy && !preview ? proWords(proPlan, pr, save) : null;
     $("probuy").classList.toggle("hidden", !canBuy);
-    $("probuy").disabled = !!st.busy || !!st.pending;
-    $("probuy").textContent = st.busy ? os("Opening Google Play…") : st.price ? `Buy Siphon Pro For ${st.price}` : "Buy Siphon Pro";
-    $("prorestore").classList.toggle("hidden", !canBuy);
+    $("probuy").disabled = preview || !!st.busy || !!st.pending;
+    $("probuy").textContent = st.busy ? os("Opening Google Play…") : w ? w.buy : "Get Siphon Pro";
+    say("prodisclose", w ? w.terms : "");
+    $("promanage").classList.toggle("hidden", !(play && sub));
+    $("prorestore").classList.toggle("hidden", !play || life);
     $("propaid").classList.toggle("hidden", !play);
   }
   // while Quick Tips or the Pro sheet is open, the page behind it can't be reached with Tab or a screen reader
@@ -108,7 +161,7 @@
     overlayInert();
     proSheetShow();
     try { $("protitle").focus(); } catch (e) {}
-    if (billing && window.SiphonPro.reason === "play" && !billing.state.price) billing.loadPrice().then(proSheetShow, proSheetShow);
+    if (billing && window.SiphonPro.reason === "play") billing.loadPrices().then(proSheetShow, proSheetShow); // (fresh prices, and the trial only if this account can still have it)
   }
   function proSheetClose() {
     $("prosheet").classList.add("hidden");
@@ -142,6 +195,7 @@
     if (APPL) card.style.setProperty("--navh", document.body.style.getPropertyValue("--navh") || "80px");
     $("cardhost").appendChild(card);
     card.hass = local.hass;
+    setTimeout(proFollow, 600); // (Pro ended while the app was closed: asked once the tanks are drawn)
     return true;
   }
   let keepMsg = false; // a notice the user hasn't seen yet stays when Phone Data opens
@@ -801,9 +855,26 @@
   $("proclose").addEventListener("click", () => proSheetClose());
   $("prosheet").addEventListener("click", (e) => { if (e.target === $("prosheet")) proSheetClose(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("prosheet").classList.contains("hidden")) proSheetClose(); });
+  ["yearly", "monthly", "lifetime"].forEach((k) => $(`plan_${k}`).addEventListener("click", () => { proPlan = k; proSheetShow(); }));
+  $("proplans").addEventListener("keydown", (e) => { // (a radio group: arrow keys move the pick)
+    if (!["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"].includes(e.key)) return;
+    const vis = ["yearly", "monthly", "lifetime"].filter((k) => !$(`plan_${k}`).classList.contains("hidden")), i = vis.indexOf(proPlan);
+    if (i < 0) return; e.preventDefault(); proPlan = vis[(i + (e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : vis.length - 1)) % vis.length]; proSheetShow(); $(`plan_${proPlan}`).focus();
+  });
+  const openOut = async (url, what) => {
+    try { if (P.Browser && P.Browser.open) await P.Browser.open({ url }); else (window.__openUrl || ((u) => { window.open(u, "_blank", "noopener"); }))(url); }
+    catch (e) { toast({ message: `⚠️ Couldn't Open ${what}: ${(e && e.message) || e}` }); }
+  };
+  $("promanage").addEventListener("click", () => {
+    if (tooSoon("promanage")) return;
+    const url = SiphonBilling.MANAGE(PRO_PKG); // Google Play's own subscription page for Siphon
+    try { (window.__openUrl || ((u) => { window.location.href = u; }))(url); toast({ message: os("Opening Google Play: Subscriptions…") }); } catch (e) { toast({ message: `⚠️ Couldn't Open Google Play: ${(e && e.message) || e}` }); }
+  });
+  $("proterms").addEventListener("click", () => { if (!tooSoon("proterms")) openOut(TERMS_URL, "The Terms Of Use"); });
+  $("proprivacy").addEventListener("click", () => { if (!tooSoon("proprivacy")) openOut(PRIVACY_URL, "The Privacy Policy"); });
   $("probuy").addEventListener("click", async () => {
     if (tooSoon("probuy") || !billing) return;
-    await billing.buy(); proSheetShow();
+    await billing.buy(proPlan); proSheetShow();
   });
   $("prorestore").addEventListener("click", async () => {
     if (tooSoon("prorestore") || !billing) return;
@@ -1285,6 +1356,7 @@
 
   // ---- Privacy Policy (Phone Data footer): the same page the Play listing links to, in the in-app browser ----
   const PRIVACY_URL = "https://stephenevans0906.github.io/ha-animal-room-cards/privacy.html";
+  const TERMS_URL = "https://stephenevans0906.github.io/ha-animal-room-cards/terms.html";
   $("privacy").addEventListener("click", async () => {
     if (tooSoon("privacy")) return;
     try {

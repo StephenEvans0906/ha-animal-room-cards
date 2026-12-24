@@ -80,6 +80,21 @@
   #proshot img { display: block; width: 62%; max-width: 260px; aspect-ratio: 612 / 792; margin: 0 auto; border-radius: 6px; background: #fff; filter: blur(5px); box-shadow: 0 4px 16px rgba(0,0,0,.4); }
   #proshot figcaption { margin-top: 10px; }
   #proprice { font-size: 18px; font-weight: 700; margin-top: 10px; }
+  #proprice:empty { display: none; }
+  /* the three plans: Yearly first and marked; the picked one has the accent ring */
+  #proplans { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 6px; }
+  #proplans .plan { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; width: 100%; margin: 0; min-height: 64px; padding: 10px 14px; text-align: left; border: 1.5px solid var(--line); border-radius: 16px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  #proplans .plan[aria-checked=true] { border-color: var(--accent); background: rgba(95,224,208,.08); box-shadow: 0 0 0 1px var(--accent) inset; }
+  #proplans .plan.hidden { display: none; }
+  #proplans .pbadge { grid-column: 1 / -1; justify-self: start; font-size: 12px; font-weight: 700; color: #062124; background: var(--accent); border-radius: 10px; padding: 2px 8px; margin-bottom: 2px; }
+  #proplans .pt { font-weight: 700; font-size: 17px; }
+  #proplans .pp { font-weight: 700; font-size: 16px; text-align: right; }
+  #proplans .ps { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
+  #prohave { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; }
+  #prodisclose { margin: 6px 2px 0; line-height: 1.35; }
+  #promanage, #prorestore { width: 100%; }
+  .prolinks { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 6px; }
+  .prolinks .link { min-height: 48px; padding: 0 6px; background: transparent; border: 0; color: var(--accent); }
   /* Quick Tips: a short first-run tour (app only), shown once; Backup & Phone Data → Show Quick Tips opens it again */
   #tips { position: fixed; inset: 0; z-index: 1001; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
   #tips .sheet { width: 100%; max-width: 420px; box-sizing: border-box; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 18px 16px; touch-action: pan-y; }
@@ -451,7 +466,13 @@
 </main>
 <div id="prosheet" class="hidden"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="protitle">
   <div class="shead"><h2 id="protitle" tabindex="-1">⭐ Siphon Pro</h2><button id="proclose" aria-label="Close">✕</button></div>
-  <div class="muted">One payment, yours to keep. No subscription, no account.</div>
+  <div class="muted" id="prolead">Everything in Siphon, for every tank. No account, no ads.</div>
+  <div id="proplans" class="hidden" role="radiogroup" aria-label="Choose A Plan">
+    <button type="button" class="plan" id="plan_yearly" data-plan="yearly" role="radio" aria-checked="true"><span class="pbadge hidden" id="plan_yearly_badge"></span><span class="pt">Yearly</span><span class="pp" id="plan_yearly_price"></span><span class="ps hidden" id="plan_yearly_trial">7-Day Free Trial</span></button>
+    <button type="button" class="plan" id="plan_monthly" data-plan="monthly" role="radio" aria-checked="false"><span class="pt">Monthly</span><span class="pp" id="plan_monthly_price"></span></button>
+    <button type="button" class="plan" id="plan_lifetime" data-plan="lifetime" role="radio" aria-checked="false"><span class="pt">Lifetime</span><span class="pp" id="plan_lifetime_price"></span><span class="ps">One Payment</span></button>
+  </div>
+  <div class="hidden" id="prohave" role="status"></div>
   <figure id="proshot" class="hidden"><img id="proshotimg" alt="Tank Journal Page 1, Blurred"><figcaption class="muted small" id="proshotcap"></figcaption></figure>
   <ul id="profeats">
     <li>Unlimited tanks (Siphon Free covers 3 active tanks)</li>
@@ -468,9 +489,12 @@
   </ul>
   <div class="profoot"><div id="proprice" role="status"></div>
   <div class="muted hidden" id="pronote" role="status"></div>
-  <button class="primary hidden" id="probuy">Buy Siphon Pro</button>
-  <button class="hidden" id="prorestore">Restore Purchase</button></div>
-  <div class="muted small hidden" id="propaid">Paid through Google Play. Siphon gets no payment details: Google Play only tells the app whether your Google account owns Siphon Pro.</div>
+  <button class="primary hidden" id="probuy">Get Siphon Pro</button>
+  <div class="muted small hidden" id="prodisclose"></div>
+  <button class="hidden" id="promanage">Manage Subscription</button>
+  <button class="hidden" id="prorestore">Restore Purchase</button>
+  <div class="prolinks small"><button type="button" class="link" id="proterms">Terms Of Use</button><span aria-hidden="true">·</span><button type="button" class="link" id="proprivacy">Privacy Policy</button></div></div>
+  <div class="muted small hidden" id="propaid">Paid through Google Play. Siphon gets no payment details: Google Play only tells the app whether your Google account has Siphon Pro.</div>
 </div></div>
 <div id="tips" class="hidden"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tiptitle" aria-describedby="tiptext">
   <div class="muted small" id="tipstep"></div>

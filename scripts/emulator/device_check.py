@@ -23,6 +23,9 @@ What it proves, in order (each line in the log is "ok" or "FAIL"; any FAIL fails
   G. Unfolding and H. System Bars: see fold() and system_bars().
   I. Big Text: with Android's font scale at 1.3, Edit Tank → Plants shows Light For Plants with its Low / Medium / High
      chips side by side or wrapped, never overlapping (bounds from the accessibility tree); the scale goes back to 1.0.
+  J. Siphon Pro Ended (Preview Free stands in for a lapsed subscription): "Siphon Pro Ended" asks which tanks stay, the rest
+     show "Paused: Read-Only" on Tanks, a paused tank's Get Siphon Pro opens the Pro sheet with Yearly / Monthly / Lifetime
+     and the Buy button in sight; Show Pro Again brings every tank back.
   Then: no crash, ANR or uncaught JavaScript error from Siphon in the Android log.
 
 The emulator's clock is set to Sun Dec 20 2026 09:58 (in its own time zone), the morning the made-up backup is dated for
@@ -968,6 +971,69 @@ def big_text():
     return True
 
 
+# ---------- J. Siphon Pro ended (a test build's Preview Free stands in for a lapsed subscription) ----------
+def pro_ended():
+    """With more than 3 tanks and Pro gone: the app asks which 3 stay (Siphon Pro Ended, the most used picked), the rest are
+    paused (still on Tanks, read-only), a paused tank's Get Siphon Pro opens the Pro sheet with its three plans and the
+    Buy button in sight; Show Pro Again makes every tank active again."""
+    step("J. Siphon Pro Ended")
+    launch()
+    time.sleep(3)
+    SCREEN_H[0] = 0
+    w, h = screen_wh()
+    try:
+        if not expect(nav_tab("More"), "More opens"):
+            return False
+        if not expect(tap_text("Siphon Pro", 15), "More: Siphon Pro"):
+            return False
+        time.sleep(1)
+        if not expect(tap_text("Preview Free Version", 15, exact=True), "Preview Free Version (a stand-in for Pro ending)"):
+            return False
+        if not expect(wait_for("Siphon Pro Ended", 20) is not None, "Siphon Pro Ended asks which tanks stay"):
+            shot("pro-ended-missing")
+            return False
+        shot("pro-ended-pick")
+        if not expect(tap_text("Keep These", 15), "Keep These 3"):
+            return False
+        expect(toast_wait("Active Tanks: ") is not None, "the toast names the active tanks")
+        nav_tab("Tanks")
+        paused = wait_for("Paused: Read-Only", 15)
+        if not expect(paused is not None, "paused tanks stay on Tanks"):
+            shot("pro-ended-tanks")
+            return False
+        shot("pro-ended-tanks")
+        hits = [n for t, n in (screen() or []) if "Paused: Read-Only" in t and n.box()[3] > n.box()[1] and 0.12 * h < n.center()[1] < 0.86 * h]
+        if hits:
+            tap(hits[0])
+            expect(wait_for("Paused: Siphon Pro ended", 15) is not None, "a paused tank says why it's read-only")
+            if expect(tap_text("Get Siphon Pro", 15), "its Get Siphon Pro"):
+                expect(wait_for("Yearly", 15, exact=True) is not None, "the Pro sheet opens on its plans")
+                nodes = screen() or []
+                plans = [p for p in ("Yearly", "Monthly", "Lifetime") if find(nodes, p) is not None]
+                expect(len(plans) == 3, "three plans: Yearly, Monthly, Lifetime", ", ".join(plans))
+                buy = [n for t, n in nodes if t == "Get Siphon Pro" and n.box()[3] > n.box()[1] and n.get("class") == "android.widget.Button"] or [n for t, n in nodes if t == "Get Siphon Pro" and n.box()[3] > n.box()[1]]
+                b = max(buy, key=lambda n: n.center()[1]) if buy else None
+                expect(b is not None and b.box()[3] <= h and b.box()[1] > h * 0.4, "the Buy button is in sight at the bottom", b.get("bounds") if b is not None else "none")
+                shot("pro-sheet-plans")
+                back()
+                time.sleep(1)
+            back()
+            time.sleep(1)
+    finally:
+        # Pro back for the rest (and for the next build's update check): every tank active again
+        try:
+            nav_tab("More")
+            if tap_text("Siphon Pro", 10):
+                time.sleep(1)
+                tap_text("Show Pro Again", 10, exact=True)
+                time.sleep(2)
+            nav_tab("Tanks")
+            expect(wait_for("Paused: Read-Only", 15, gone=True) is True, "Show Pro Again: every tank active again")
+        except Exception as e:
+            notes.append(f"pro_ended cleanup: {e}")
+    return True
+
+
 # ---------- D. the home screen widget ----------
 INFLATE = re.compile(r"(Error inflating RemoteViews|Failed to inflate|Can't load widget|Problem loading widget|RemoteViews\$ActionException|"
                      r"Couldn't add widget|AppWidgetHostView.*(Exception|Error)|Error in onUpdate|ActionException)", re.I)
@@ -1219,6 +1285,7 @@ def main():
                 fold()
                 system_bars()
                 big_text()
+                pro_ended()
     except SystemExit as e:
         results.append((step_name, False, f"stopped: {e}", ""))
     except Exception as e:  # a bug in this script is a failure too, with the screen kept

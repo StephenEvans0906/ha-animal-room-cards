@@ -3,7 +3,7 @@
 **App name (title, max 30):** Siphon: Aquarium & Fish Tank
 **Package (permanent):** app.siphon.tanks
 **Category:** Lifestyle (or Tools) · **Tags:** aquarium, fish, pets
-**Contains ads:** No · **In-app purchases:** Yes: one optional one-time purchase, Siphon Pro (product id `siphon_pro`, Google Play Billing; no subscription). Play shows "In-app purchases" on the listing by itself once the product is active. Closed-test bundles built with "Pro for everyone" unlock Pro for every tester and never ask Google Play.
+**Contains ads:** No · **In-app purchases:** Yes: Siphon Pro, optional, through Google Play Billing: a subscription `siphon_pro_sub` (base plans `monthly` $4.99 and `yearly` $39.99, the yearly one with a 7-day free trial for new customers, offer `yearly-trial`) or the one-time Lifetime unlock `siphon_pro` ($99.99; everyone who bought it before keeps it). Play shows "In-app purchases" on the listing by itself once a product is active. Closed-test bundles built with "Pro for everyone" unlock Pro for every tester and never ask Google Play.
 **Contact email:** siphon.app.help@gmail.com
 
 **Privacy policy:** https://stephenevans0906.github.io/ha-animal-room-cards/privacy.html
@@ -23,7 +23,7 @@ Tanks, Today, Money
 
 For Every Tank
 • One-tap logs: water changes, feeding, filter cleans, trims and doses
-• Learns your usual rhythm from your log: "You usually change this tank's water every 6 days. It's been 9." Set a schedule from it in one tap
+• Learns your usual rhythm from your log and offers a schedule in one tap
 • Phone reminders you can act on (Siphon Pro): Log It, In 2 Hours or Tomorrow, right from the notification
 • Water tests with targets, out-of-range warnings and a graph per value
 • Warnings when KH, pH or GH keeps falling, or pH or temperature swings between tests
@@ -36,7 +36,7 @@ Livestock That Stays Right
 • Counts that follow what you log: added, born, sold, lost, recounted
 • Shrimp colony estimates, molts, berried females and breeding notes
 • A built-in guide to 554 fish, shrimp, snails, crabs and more: care cards, tips and suggested water targets you can use in one tap
-• Will It Fit? Check a fish against your tank before you buy: tank size, water, group size and every tankmate it would bully, nip or eat (or that would eat it)
+• Will It Fit? Check a fish against your tank before you buy: tank size, water, group size and tankmates
 • Undo or delete entries: the counts follow
 
 On Your Home Screen
@@ -49,7 +49,7 @@ Photos, Plants And Care
 • A plant list and tank map, quarantine countdowns and treatment courses
 • Supplies with low-stock flags, and Search across tanks, livestock, plants and notes
 • Share Tank: a picture of your tank with its stock, plants and gear, ready to post
-• Tank Journal (Siphon Pro): a printable PDF of a tank's year, with livestock, water charts, maintenance and photos
+• Tank Journal (Siphon Pro): a printable PDF of a tank's year
 
 Sales And Spending (Optional)
 • Its own Money tab: purchases and sales by tank and category, in, spent and net, with a chart
@@ -57,7 +57,8 @@ Sales And Spending (Optional)
 
 Free, With An Optional Siphon Pro
 • Siphon Free covers up to 3 active tanks
-• Siphon Pro is one payment through Google Play, no subscription: unlimited tanks, past years in Money, phone reminders, logging from the widget and right on Today (tap a task's circle twice), water insights, Cloud Backup, the Tank Journal, Will It Fit? across all your tanks, no Made With Siphon mark on Share Tank pictures, and bringing back archived tanks
+• Siphon Pro is an optional subscription ($4.99/month or $39.99/year, with a 7-day free trial on yearly for new customers) or a one-time $99.99 lifetime unlock: unlimited tanks, past years in Money, phone reminders, logging from the widget and right on Today, water insights, Cloud Backup, the Tank Journal, Will It Fit? across all your tanks, and no Made With Siphon mark on Share Tank pictures
+• Subscriptions renew until you cancel, anytime in Google Play. If one ends, nothing is deleted: you keep 3 tanks active and the rest are paused, read-only, until you subscribe again
 
 Your Data Stays Yours
 • Everything is kept on your phone. No account, no ads, no tracking

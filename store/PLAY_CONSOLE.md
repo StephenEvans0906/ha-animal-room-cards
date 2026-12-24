@@ -2,7 +2,7 @@
 
 The ordered click-by-click list for launch is `docs/launch/checklist.md`; this page explains each step. Everything below is done on a computer at https://play.google.com/console. Menu names change now and then; if one differs slightly, look for the nearest match. Texts to paste come from `store/listing.md`.
 
-Key facts: app "Siphon: Aquarium & Fish Tank" (shows as "Siphon" on phones), package `app.siphon.tanks` (permanent), free to download with one optional in-app purchase (Siphon Pro, product id `siphon_pro`, one-time, no subscription), no ads, no accounts, all data stays on the phone.
+Key facts: app "Siphon: Aquarium & Fish Tank" (shows as "Siphon" on phones), package `app.siphon.tanks` (permanent), free to download with optional in-app purchases (Siphon Pro: subscription `siphon_pro_sub` with base plans `monthly` and `yearly`, or the one-time Lifetime `siphon_pro`), no ads, no accounts, all data stays on the phone.
 
 ## 0. Before You Start
 
@@ -37,7 +37,7 @@ The dashboard shows a "Set up your app" task list (also under Policy and program
    - Violence, fear, sexuality, nudity, crude humor, language, drugs, alcohol, tobacco, gambling or simulated gambling: **No** to every one.
    - Does the app let users interact or exchange content with other users (chat, posting, user profiles)? **No.** The share sheet (exports, and the shareable tank card when it ships) hands a file to another app the user picks; Siphon has no in-app sharing between users, no feed and no messaging.
    - Does the app share the user's location with other users? **No.** (Siphon never reads location.)
-   - Can users purchase digital goods? **Yes** (Siphon Pro, a one-time unlock through Google Play). Randomized items / loot boxes: **No**.
+   - Can users purchase digital goods? **Yes** (Siphon Pro: a subscription or a Lifetime unlock, through Google Play). Randomized items / loot boxes: **No**.
    - Unrestricted internet access (a web browser)? **No.** (The privacy link opens one fixed page.)
    - Expected result: **Everyone** / ESRB Everyone / PEGI 3, with the "In-App Purchases" note. Redo the questionnaire if a later feature adds user-to-user content.
 5. **Target audience and content:** choose 18 and over (safest for an app not made for children; the app is not aimed at kids). Answer No to "appeals to children".
@@ -70,35 +70,51 @@ Open **Grow users**, then **Store presence**, then **Main store listing**.
 - Under **Store settings** (or in the listing page): **Category:** Lifestyle (Tools is also fine); **Tags:** aquarium, fish, pets. **Contact details:** siphon.app.help@gmail.com (required), website optional.
 - Choose **Save**.
 
-## 3b. Siphon Pro (In-App Product)
+## 3b. Siphon Pro (Subscriptions And Lifetime)
 
-The app sells one thing: **Siphon Pro**, a one-time, non-consumable product (unlimited tanks, Cloud Backup, logging from the widget, water insights, phone reminders, the Tank Journal, hiding the Share Tank mark, past years in Money, unarchiving past the free limit). The app looks for the product id **`siphon_pro`**; it must be exactly that.
+Siphon Pro (unlimited tanks, Cloud Backup, logging from the widget and on Today, water insights, phone reminders, the Tank Journal, Will It Fit? across all tanks, hiding the Share Tank mark, past years in Money) is sold three ways (Stephen, 24 Dec 2026). The app looks for these exact ids (`app/www/billing.js`), and shows Play's own localized prices, never its own:
 
-1. **Payments profile first.** ⚠️ Read section 0 first: once a personal account sells something, Google shows your full name and address on the listing. Play Console asks for a payments (merchant) profile before you can sell anything: **Settings** (or **Setup**), then **Payments profile**, and follow the steps (bank account, tax info). Google pays out monthly and keeps its service fee (see the fee page in Play Console; a lower rate applies to a developer's first $1M a year).
-2. **A bundle with billing must be uploaded first.** Play only lets you create products once a bundle that uses Play Billing is uploaded to any track. Run the **play** workflow (Pro for everyone unticked is fine) and upload it to **Internal testing** (Test and release, Testing, Internal testing, Create new release). It doesn't need to be reviewed or rolled out for this.
-3. Open **Monetize with Play**, then **Products**, then **One-time products** (older layouts: **In-app products**). Choose **Create one-time product**.
-   - **Product ID:** `siphon_pro` (permanent; an id can never be reused, even after deleting it).
-   - **Name:** `Siphon Pro`
-   - **Description:** `Unlimited tanks, past years in Money and phone reminders. One payment, no subscription.`
-   - **Price / purchase option:** if asked for a purchase option, create one buy option (for example id `buy`, type Buy, not a rental) and leave it backward compatible. Set your price in your own currency and let Play convert it for other countries (the app shows Play's localized price, so nothing in the app needs changing when you change the price).
-   - Tax category: digital app / software (the default).
-4. **Save**, then **Activate** the product. An inactive product can't be bought, and the app's Pro sheet says "Siphon Pro isn't listed in Google Play yet".
-5. The listing then shows "In-app purchases" by itself. Nothing else in the store listing changes.
+| Plan | Play product | Id | Price (US) |
+| --- | --- | --- | --- |
+| Yearly | Subscription, base plan | `siphon_pro_sub` / `yearly` (P1Y, auto-renewing) | $39.99, with offer `yearly-trial` (7 days free, new customers) |
+| Monthly | Subscription, base plan | `siphon_pro_sub` / `monthly` (P1M, auto-renewing) | $4.99 |
+| Lifetime | One-time product | `siphon_pro` (non-consumable; anyone who bought it before keeps it) | $99.99 |
+
+No launch or introductory discount besides the yearly trial. Free stays 3 active tanks.
+
+1. **Payments profile first.** ⚠️ Read section 0 first: once a personal account sells something, Google shows your full name and address on the listing. Play Console asks for a payments (merchant) profile before you can sell anything: **Settings** (or **Setup**), then **Payments profile**, and follow the steps.
+2. **A bundle with billing must be uploaded first.** Play only lets you create products once a bundle that uses Play Billing is uploaded to any track. Run the **play** workflow (Pro for everyone unticked) and upload it to **Internal testing** (Test and release, Testing, Internal testing, Create new release). It doesn't need review.
+3. **Lifetime (one-time product).** **Monetize with Play** → **Products** → **One-time products** → **Create one-time product**.
+   - **Product ID:** `siphon_pro` (permanent; an id can never be reused). If it already exists from an earlier setup, keep it and only change the price.
+   - **Name:** `Siphon Pro Lifetime` · **Description:** `Siphon Pro for life: unlimited tanks, Cloud Backup, reminders and more. One payment.`
+   - **Purchase option:** one Buy option (for example id `buy`), backward compatible. **Price:** $99.99 (let Play convert it for other countries). Tax category: digital app / software.
+   - **Save**, then **Activate**.
+4. **The subscription.** **Monetize with Play** → **Products** → **Subscriptions** → **Create subscription**.
+   - **Product ID:** `siphon_pro_sub` (permanent) · **Name:** `Siphon Pro`.
+   - **Benefits** (shown by Play; up to 4): `Unlimited tanks` · `Cloud Backup` · `Phone reminders` · `Past years in Money`. **Description:** `Every Siphon Pro feature for every tank.`
+   - **Save**.
+5. **Base plan `monthly`.** In the subscription, **Add base plan**: **Base plan ID** `monthly`, type **Auto-renewing**, **Billing period** 1 month, **Grace period** 7 days, **Account hold** on (Play's default length), **Resubscribe** allowed, **Tags** none. **Set prices**: $4.99 (United States), then **Update prices** for other countries from it. **Save**, then **Activate**.
+6. **Base plan `yearly`.** **Add base plan** again: **Base plan ID** `yearly`, **Auto-renewing**, **Billing period** 1 year, **Grace period** 7 days, **Account hold** on, price $39.99 (US), converted for the rest. **Save**, **Activate**.
+7. **The trial offer.** On the `yearly` base plan, **Add offer**: **Offer ID** `yearly-trial`, **Eligibility** "New customer acquisition" → "Never had this subscription", **Phases**: one **Free trial** phase, **Duration** 7 days. No other phases (it then renews at the base price). **Save**, **Activate**. Play only returns this offer to someone who can still have it, and the app shows "7-Day Free Trial" only then.
+8. Don't add an offer on `monthly`, and don't create any other products: the app ignores anything else.
+9. **Subscription settings** (Monetize with Play → Subscriptions → settings, older layouts: in each base plan): keep **Grace period 7 days** and **Account hold on** as above; leave **Pause** off.
+10. The listing then shows "In-app purchases" by itself. Nothing else in the store listing changes.
 
 ### Testing a purchase without paying
 
 - **License testers:** in Play Console go to **Settings** (All apps, not inside Siphon), then **License testing**, add the Gmail addresses (you and anyone testing purchases), set **License response** to RESPOND_NORMALLY, and Save. These accounts get test cards in the purchase screen: "Test card, always approves", "Test card, always declines", and "Slow test card, approves after a few minutes" (that one shows Siphon's Purchase Pending, then unlocks Pro by itself; reopen the app if it was in the background).
 - **Internal testing for buying, closed testing for everyone else: keep the lists apart.** Put license testers on the **Internal testing** list only, and the closed testers on the **Closed testing** list only. A phone on both gets whichever bundle has the higher version code, and every play run has a higher one than the last. So when you test buying, upload the Pro-unticked bundle to Internal testing **last** (after any Pro-for-everyone bundle you sent to Closed testing); otherwise the tester gets the Pro-for-everyone build and can't buy.
 - **Install from Play, not GitHub.** Purchases only work in a build installed from Google Play (internal or closed test track) whose version is uploaded there. The GitHub test APK (`app.siphon.tanks.test`) never asks Google Play (testers just get Pro), and a play build made with **Pro for everyone** ticked never asks either. To test buying, run **play** with Pro for everyone **unticked** and use the internal testing track, with the tester's account on its testers list.
-- **Try:** Buy (approves) → "⭐ Siphon Pro unlocked — thank you!"; Cancel in the purchase screen → "Purchase Cancelled: Nothing Was Charged"; uninstall, reinstall, then More → Siphon Pro → Restore Purchase → "⭐ Siphon Pro Restored". Refund a test order in **Order management** (choose Refund and tick Remove entitlement): the next time the app opens online it says Pro isn't on the account any more and goes back to Free.
+- **Try:** each plan: Yearly ("Start 7-Day Free Trial" for a new tester, then "⭐ Siphon Pro Unlocked: Thank You!"), Monthly, Lifetime ("⭐ Siphon Pro Unlocked For Life: Thank You!"). Cancel in the purchase screen → "Purchase Cancelled: Nothing Was Charged"; uninstall, reinstall, then More → Siphon Pro → Restore Purchase → "⭐ Siphon Pro Restored". With a subscription: the sheet shows the plan and the renewal date, and Manage Subscription opens Play's subscription page. License testers' subscriptions renew fast (a month is about 5 minutes, a year about 30) and cancel after 6 renewals: watch it lapse to see "Siphon Pro Ended" (pick 3 tanks; the rest are paused). Refund a test order in **Order management** (choose Refund and tick Remove entitlement): the next time the app opens online it goes back to Free.
 - Test purchases are free. To buy again with the same account, refund the test order with Remove entitlement in Order management.
 
 ### How Pro is checked (and the trade-off)
 
 - The app asks Google Play which products this Google account owns when it starts, when it comes back into view, when the phone comes back online, and on Restore Purchase. It acknowledges each purchase straight away (Play refunds purchases not acknowledged within 3 days; if acknowledging fails it tries again on the next check).
 - The last answer is kept on the phone, so Pro keeps working offline. A refund or a removed entitlement takes Pro away at the next check that reaches Google Play.
-- There is no server checking purchases (Siphon has no server and no accounts, by design). Someone with a rooted phone could fake the saved answer. That's accepted for a one-time unlock; Play's own purchase screen and signatures still protect the payment itself.
-- Family Library: off by default for in-app products; leave it off.
+- There is no server checking purchases (Siphon has no server and no accounts, by design). Someone with a rooted phone could fake the saved answer. That's accepted for a hobby app; Play's own purchase screen and signatures still protect the payment itself.
+- A subscription gives Pro while Google Play lists it: active, or in its grace period. On account hold, paused, expired or refunded it isn't listed, and the app goes back to Free (and asks which 3 tanks stay; the rest are paused, read-only, never deleted).
+- Family Library: off by default; leave it off.
 
 ## 4. Closed Testing Track
 

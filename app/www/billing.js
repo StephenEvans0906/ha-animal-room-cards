@@ -1,11 +1,24 @@
 // Siphon Pro through Google Play Billing (Play builds only; test builds and "Pro for everyone" builds never load it).
-// One non-consumable one-time product, `siphon_pro`. The plugin (@capgo/native-purchases) talks straight to the Google
-// Play Billing Library on the phone: no server, no account, nothing sent anywhere but Google Play.
-// Source of truth: Play's owned purchases, asked on start and on resume. The last answer is kept in localStorage so Pro
-// works offline; a failed ask (offline, Play busy) keeps the last answer. There's no server-side check (there's no server):
-// a rooted phone could fake the cached flag. Accepted for a one-time hobby-app unlock.
+// Three ways to have Pro (Stephen, 24 Dec 2026), every price from the store, never written here:
+//   lifetime  the one-time product `siphon_pro` (non-consumable; everyone who bought it before keeps it)
+//   monthly   the subscription `siphon_pro_sub`, base plan `monthly` (P1M)
+//   yearly    the subscription `siphon_pro_sub`, base plan `yearly` (P1Y), with the offer `yearly-trial` (7 days free,
+//             new customers only: Google Play returns the offer only to someone who can still have it)
+// Pro = owns `siphon_pro`, or has the subscription active or in its grace period (Google Play lists a subscription only
+// while it gives access: on hold, paused, expired or refunded it isn't in the list). The plugin (@capgo/native-purchases)
+// talks straight to the Billing Library on the phone: no server, no account, nothing sent anywhere but the store.
+// The last answer is kept in localStorage so Pro works offline; a failed ask (offline, Play busy) keeps the last answer.
+// There's no server-side check (there's no server): a rooted phone could fake the cached flag. Accepted for a hobby app.
 (function (root) {
-  const PRODUCT = "siphon_pro";
+  const PRODUCT = "siphon_pro"; // lifetime (the one-time product)
+  const SUB = "siphon_pro_sub"; // monthly and yearly
+  // plan -> how the store sells it (an iPhone build puts its own product ids here: separate products, no base plans)
+  const PLANS = {
+    yearly: { productId: SUB, planId: "yearly", type: "subs", trialOffer: "yearly-trial", months: 12 },
+    monthly: { productId: SUB, planId: "monthly", type: "subs", months: 1 },
+    lifetime: { productId: PRODUCT, type: "inapp" },
+  };
+  const ORDER = ["yearly", "monthly", "lifetime"];
   const CACHE = "fishroom/pro.play";
   const msgOf = (e) => String((e && (e.message || e.errorMessage)) || e || "unknown error");
   const codeOf = (e) => String((e && (e.code || (e.data && e.data.code))) || "");
@@ -16,18 +29,54 @@
   // iPhone (StoreKit 2): no such field, a refunded or revoked purchase carries its revocationDate and counts as not owned.
   const stateOf = (t) => (t && t.revocationDate ? "revoked" : t && t.purchaseState != null ? String(t.purchaseState) : "1");
   const ASK_MS = 24 * 3600000; // iPhone: Ask To Buy waits at most a day for a parent's answer
+  // which product a purchase is ("lifetime" | "sub" | ""), and a subscription's plan when the store says (Google Play's
+  // purchase doesn't name the base plan; StoreKit's product id does)
+  const kindOf = (t) => { const id = t && t.productIdentifier; for (const k of ORDER) if (PLANS[k].productId === id) return PLANS[k].type === "subs" ? "sub" : "lifetime"; return ""; };
+  const planOf = (t) => { const k = kindOf(t); if (k !== "sub") return k; const pid = t && t.planIdentifier; return ORDER.find((x) => PLANS[x].type === "subs" && (PLANS[x].planId === pid || (PLANS[x].productId === t.productIdentifier && PLANS[x].productId !== SUB))) || ""; };
+  // does this purchase give Pro? one place, so an iPhone build can branch it ("pending" while a payment waits)
+  function givesPro(t, ios) {
+    if (!t) return "none";
+    const kind = kindOf(t);
+    if (!kind) return "none";
+    const s = stateOf(t);
+    if (s === "revoked") return "none";
+    if (s === "0") return "pending";
+    if (s !== "1") return "none";
+    if (kind === "lifetime") return "pro";
+    // a subscription: Google Play lists it only while it gives access (active, or in its grace period); a store that
+    // reports a state (StoreKit) is read as it says
+    if (t.subscriptionState) return ["subscribed", "inGracePeriod"].includes(t.subscriptionState) ? "pro" : "none";
+    if (ios && t.isActive === false && !t.isInGracePeriod) return "none";
+    return "pro";
+  }
+  // "Save 33%": a year of the monthly price against the yearly price, from the store's numbers (null when unknown or no saving)
+  function savings(prices) {
+    const m = prices && prices.monthly && +prices.monthly.amount, y = prices && prices.yearly && +prices.yearly.amount;
+    if (!(m > 0) || !(y > 0)) return null;
+    const pct = Math.round((1 - y / (m * 12)) * 100);
+    return pct >= 1 ? pct : null;
+  }
 
   function create(opts) {
     const plugin = opts.plugin, storage = opts.storage || null;
     const toast = opts.toast || (() => {}), onChange = opts.onChange || (() => {});
     const ios = !!opts.ios; // StoreKit 2 (the App Store) instead of Google Play Billing, through the same plugin
-    const read = () => { try { const v = JSON.parse((storage && storage.getItem(CACHE)) || "null") || {}; return { owned: v.owned === true, pending: v.pending === true, checked: Number(v.checked) || 0, ...(ios ? { asked: Number(v.asked) || 0 } : {}) }; } catch (e) { return { owned: false, pending: false, checked: 0 }; } };
-    const st = { ...read(), price: "", priceErr: "", busy: false };
-    const save = () => { try { if (storage) storage.setItem(CACHE, JSON.stringify({ owned: st.owned, pending: st.pending, checked: st.checked, ...(ios ? { asked: st.asked } : {}) })); } catch (e) {} };
+    const now = opts.now || (() => Date.now());
+    const read = () => {
+      try {
+        const v = JSON.parse((storage && storage.getItem(CACHE)) || "null") || {};
+        const sub = v.sub && typeof v.sub === "object" ? { plan: String(v.sub.plan || ""), renews: String(v.sub.renews || ""), willCancel: v.sub.willCancel === true, grace: v.sub.grace === true, token: String(v.sub.token || "") } : null;
+        return { owned: v.owned === true, sub, pending: v.pending === true, checked: Number(v.checked) || 0, ...(ios ? { asked: Number(v.asked) || 0 } : {}) };
+      } catch (e) { return { owned: false, sub: null, pending: false, checked: 0, ...(ios ? { asked: 0 } : {}) }; }
+    };
+    // owned: lifetime; sub: the subscription giving Pro now ({plan, renews, willCancel, grace}) or null
+    const st = { ...read(), prices: {}, priceErr: "", busy: false };
+    const save = () => { try { if (storage) storage.setItem(CACHE, JSON.stringify({ owned: st.owned, sub: st.sub, pending: st.pending, checked: st.checked, ...(ios ? { asked: st.asked } : {}) })); } catch (e) {} };
+    const active = () => st.owned || !!st.sub;
     // one billing call at a time (the plugin's product query isn't safe to run twice at once)
     let chain = Promise.resolve();
     const queue = (fn) => { const p = chain.then(fn, fn); chain = p.catch(() => {}); return p; };
-    const set = (owned, pending) => { st.owned = owned; st.pending = !owned && pending; save(); onChange(); };
+    const changed = () => { save(); onChange(); };
     const ack = async (t) => {
       if (ios) { // a purchase Siphon has seen is finished with the App Store, or it is handed over again at every start
         if (!t || !t.transactionId) return true;
@@ -37,79 +86,126 @@
       // Play refunds a purchase that isn't acknowledged within 3 days; a failure here is tried again on the next check
       try { await plugin.acknowledgePurchase({ purchaseToken: t.purchaseToken }); return true; } catch (e) { return false; }
     };
-    const unlocked = () => toast("⭐ Siphon Pro unlocked — thank you!");
+    const thanks = { lifetime: "⭐ Siphon Pro Unlocked For Life: Thank You!", monthly: "⭐ Siphon Pro Unlocked: Thank You!", yearly: "⭐ Siphon Pro Unlocked: Thank You!" };
     const pendingMsg = "⏳ Purchase Pending: Siphon Pro Unlocks As Soon As Google Play Confirms The Payment";
+    const subOf = (t) => ({ plan: planOf(t) || st.lastPlan || (st.sub && st.sub.plan) || "", renews: String(t.expirationDate || ""), willCancel: t.willCancel === true, grace: t.isInGracePeriod === true || t.subscriptionState === "inGracePeriod", token: String(t.purchaseToken || "") });
 
-    // a purchase Play reports (a check, a restore, or a pending one completing while the app runs)
-    async function take(t, why) {
-      if (stateOf(t) === "1") {
-        const was = st.owned, wasPending = st.pending;
-        await ack(t);
-        set(true, false);
-        if (!was && why !== "restore" && (why === "buy" || why === "update" || wasPending)) unlocked();
-        return "owned";
+    // what the store says this account has (a check, a restore, or a purchase finishing while the app runs)
+    async function apply(list, why) {
+      const was = active(), wasPending = st.pending;
+      let owned = false, sub = null, pending = false;
+      for (const t of list) {
+        const g = givesPro(t, ios);
+        if (g === "pro") { await ack(t); if (kindOf(t) === "sub") sub = subOf(t); else owned = true; }
+        else if (g === "pending") pending = true;
       }
-      if (stateOf(t) === "0") { set(false, true); return "pending"; }
-      return "none";
+      // iPhone: a purchase waiting for a parent isn't in the list, so it stays pending until it's bought or a day has gone by
+      if (!owned && !sub && ios && st.pending && now() - (st.asked || 0) < ASK_MS) pending = true;
+      st.owned = owned; st.sub = sub; st.pending = !owned && !sub && pending; st.checked = now();
+      changed();
+      const is = active();
+      if (is && !was && why !== "restore" && (why === "buy" || why === "update" || wasPending)) toast(thanks[owned ? "lifetime" : (sub && sub.plan) || "monthly"]);
+      // Pro ended (a subscription ran out or was refunded, or a refund took the lifetime purchase back)
+      if (was && !is && why !== "buy") toast("⚠️ Siphon Pro Has Ended On This Google Account: Back To Siphon Free (Nothing Is Deleted)");
+      return is ? "owned" : st.pending ? "pending" : "none";
     }
-    // ask Play what this Google account owns (run inside the queue)
+    // ask the store what this account has (run inside the queue): the one-time product and the subscription
     async function checkNow(why) {
       if (!plugin) return { ok: false, error: "Google Play Billing isn't available on this phone" };
-      let list;
-      try { list = ((await plugin.getPurchases({ productType: "inapp", ...(ios ? { onlyCurrentEntitlements: true } : {}) })) || {}).purchases; } catch (e) { return { ok: false, error: msgOf(e) }; }
+      let list = [];
+      try {
+        if (ios) list = ((await plugin.getPurchases({ productType: "inapp", onlyCurrentEntitlements: true })) || {}).purchases;
+        else {
+          const a = ((await plugin.getPurchases({ productType: "inapp" })) || {}).purchases;
+          const b = ((await plugin.getPurchases({ productType: "subs" })) || {}).purchases;
+          if (!Array.isArray(a) || !Array.isArray(b)) list = null; else list = a.concat(b);
+        }
+      } catch (e) { return { ok: false, error: msgOf(e) }; }
       if (!Array.isArray(list)) return { ok: false, error: "Google Play sent an answer Siphon can't read" };
-      st.checked = Date.now();
-      const mine = list.filter((t) => t && t.productIdentifier === PRODUCT);
-      const t = mine.find((x) => stateOf(x) === "1") || mine.find((x) => stateOf(x) === "0");
-      if (t) return { ok: true, state: await take(t, why) };
-      const was = st.owned;
-      // iPhone: a purchase waiting for a parent isn't in the list, so it stays pending until it's bought or a day has gone by
-      if (ios && st.pending && !was && Date.now() - st.asked < ASK_MS) { save(); return { ok: true, state: "pending" }; }
-      set(false, false);
-      // refunded or revoked: say so once
-      if (was) toast("⚠️ Siphon Pro Isn't On This Google Account Any More (Refunded Or Removed): Back To Siphon Free");
-      return { ok: true, state: "none" };
+      return { ok: true, state: await apply(list.filter((t) => kindOf(t)), why) };
     }
     const check = (why) => queue(() => checkNow(why));
+    // one purchase the store hands over while the app runs (run inside the queue)
+    async function takeOne(t) {
+      const g = givesPro(t, ios);
+      if (g === "pro") {
+        const was = active(), wasPending = st.pending; await ack(t);
+        if (kindOf(t) === "sub") st.sub = subOf(t); else st.owned = true;
+        st.pending = false; changed();
+        if (!was && wasPending !== undefined) toast(thanks[st.owned ? "lifetime" : (st.sub && st.sub.plan) || "monthly"]);
+        return "owned";
+      }
+      if (g === "pending") { st.pending = !active(); changed(); return "pending"; }
+      return (await checkNow("update")).state;
+    }
     const restoreSay = (r) => {
       if (!r.ok) toast(`⚠️ Couldn't Reach Google Play: ${r.error}. Try again when you're online.`);
-      else if (r.state === "owned") toast("⭐ Siphon Pro Restored");
+      else if (r.state === "owned") toast(st.owned ? "⭐ Siphon Pro Restored" : "⭐ Siphon Pro Restored: Your Subscription Is Active");
       else if (r.state === "pending") toast(pendingMsg);
-      else toast("No Siphon Pro Purchase Found For This Google Account: Check The Play Store Uses The Account You Bought It With");
+      else toast("No Siphon Pro Found For This Google Account: Check The Play Store Uses The Account You Bought It With");
       return r;
     };
-    function loadPrice() {
+    // the prices (and the trial, when this account can still have it), from the store
+    function loadPrices() {
       return queue(async () => {
         if (!plugin) { st.priceErr = "Google Play Billing isn't available on this phone"; return null; }
+        const prices = {};
         try {
-          const r = await plugin.getProducts({ productIdentifiers: [PRODUCT], productType: "inapp" });
-          const p = ((r && r.products) || []).find((x) => x && (x.identifier === PRODUCT || x.planIdentifier === PRODUCT)) || ((r && r.products) || [])[0];
-          if (!p || !p.priceString) throw new Error("Siphon Pro isn't listed in Google Play yet");
-          st.price = String(p.priceString); st.priceErr = "";
-          return st.price;
-        } catch (e) { st.priceErr = msgOf(e); return null; }
+          const r1 = await plugin.getProducts({ productIdentifiers: [PRODUCT], productType: "inapp" });
+          const p = ((r1 && r1.products) || []).find((x) => x && (x.identifier === PRODUCT || x.planIdentifier === PRODUCT));
+          if (p && p.priceString) prices.lifetime = { price: String(p.priceString), amount: +p.price || 0 };
+        } catch (e) { /* not listed (yet) */ }
+        try {
+          const r2 = await plugin.getProducts({ productIdentifiers: [SUB], productType: "subs" });
+          for (const p of ((r2 && r2.products) || [])) {
+            if (!p || !p.priceString) continue;
+            const plan = ["monthly", "yearly"].find((k) => PLANS[k].planId === p.identifier);
+            if (!plan) continue;
+            const e = prices[plan] || (prices[plan] = { price: "", amount: 0, token: "", trial: false, trialToken: "" });
+            if (!p.offerId) { e.price = String(p.priceString); e.amount = +p.price || 0; e.token = String(p.offerToken || ""); }
+            else if (p.offerId === PLANS[plan].trialOffer) { e.trial = true; e.trialToken = String(p.offerToken || ""); if (!e.price) { e.price = String(p.priceString); e.amount = +p.price || 0; } }
+          }
+          for (const k of ["monthly", "yearly"]) if (prices[k] && !prices[k].price) delete prices[k];
+        } catch (e) { /* not listed (yet) */ }
+        st.prices = prices;
+        st.priceErr = Object.keys(prices).length ? "" : "Siphon Pro isn't listed in Google Play yet";
+        onChange();
+        return prices;
       });
     }
-    function buy() {
+    function buy(plan) {
+      plan = PLANS[plan] ? plan : "lifetime"; // (no plan named: the one-time product, as before there were plans)
       if (st.busy) return Promise.resolve({ ok: false, state: "busy" });
       st.busy = true; onChange();
       return queue(async () => {
         try {
           if (!plugin) { toast("⚠️ Couldn't Buy Siphon Pro: Google Play Billing Isn't Available On This Phone"); return { ok: false }; }
+          const P = PLANS[plan], pr = st.prices[plan] || {};
+          if (P.type === "subs" && !pr.price) { toast("⚠️ Siphon Pro Isn't Listed In Google Play Yet: Try Again Later"); return { ok: false, state: "error" }; }
           let t;
           try {
             // acknowledged here, not by the plugin, so the app knows it happened
-            t = await plugin.purchaseProduct({ productIdentifier: PRODUCT, productType: "inapp", autoAcknowledgePurchases: false });
+            t = await plugin.purchaseProduct(P.type === "subs"
+              ? { productIdentifier: P.productId, planIdentifier: P.planId, ...(pr.trial && pr.trialToken ? { offerToken: pr.trialToken } : pr.token ? { offerToken: pr.token } : {}), productType: "subs", autoAcknowledgePurchases: false }
+              : { productIdentifier: P.productId, productType: "inapp", autoAcknowledgePurchases: false });
           } catch (e) {
             if (cancelled(e)) { toast("Purchase Cancelled: Nothing Was Charged"); return { ok: false, state: "cancelled" }; }
-            if (pendingErr(e)) { st.asked = Date.now(); set(false, true); toast(pendingMsg); return { ok: true, state: "pending" }; }
+            if (pendingErr(e)) { st.asked = now(); st.pending = !active(); changed(); toast(pendingMsg); return { ok: true, state: "pending" }; }
             if (ownedErr(e)) return restoreSay(await checkNow("restore"));
             toast(`⚠️ Couldn't Buy Siphon Pro: ${msgOf(e)}`); return { ok: false, state: "error" };
           }
-          if (!t || (t.productIdentifier && t.productIdentifier !== PRODUCT)) { toast("⚠️ Couldn't Buy Siphon Pro: Google Play Didn't Confirm The Purchase"); return { ok: false, state: "error" }; }
-          const s = await take(t, "buy");
-          if (s === "pending") toast(pendingMsg);
-          return { ok: true, state: s };
+          if (!t || (t.productIdentifier && t.productIdentifier !== P.productId)) { toast("⚠️ Couldn't Buy Siphon Pro: Google Play Didn't Confirm The Purchase"); return { ok: false, state: "error" }; }
+          st.lastPlan = plan;
+          const was = active(), g = givesPro(t, ios);
+          if (g === "pro") {
+            await ack(t);
+            if (P.type === "subs") st.sub = subOf({ ...t, planIdentifier: P.planId }); else st.owned = true;
+            st.pending = false; changed();
+            if (!was || plan === "lifetime") toast(thanks[plan]);
+            return { ok: true, state: "owned", plan };
+          }
+          if (g === "pending") { st.pending = !active(); changed(); toast(pendingMsg); return { ok: true, state: "pending" }; }
+          toast("⚠️ Couldn't Buy Siphon Pro: Google Play Didn't Confirm The Purchase"); return { ok: false, state: "error" };
         } finally { st.busy = false; onChange(); }
       });
     }
@@ -121,18 +217,27 @@
       }
       return restoreSay(await check("restore"));
     };
-    // a pending purchase that completes while the app is open arrives here
+    // a pending purchase that completes, a renewal or a refund while the app is open arrives here
     let listening = false;
     async function start() {
       if (plugin && !listening && plugin.addListener) {
         listening = true;
-        try { await plugin.addListener("transactionUpdated", (t) => { if (t && t.productIdentifier === PRODUCT) queue(() => (stateOf(t) === "revoked" ? checkNow("update") : take(t, "update"))); }); } catch (e) {}
+        try {
+          await plugin.addListener("transactionUpdated", (t) => {
+            if (kindOf(t)) queue(() => takeOne(t)); // (a pending payment going through, a renewal; a refund or revoke asks the store again)
+          });
+        } catch (e) {}
       }
       return check("start");
     }
-    return { PRODUCT, state: st, check, loadPrice, buy, restore, start, get owned() { return st.owned; }, get pending() { return st.pending; } };
+    return {
+      PRODUCT, SUB, PLANS, ORDER, state: st, check, loadPrices, loadPrice: loadPrices, buy, restore, start,
+      savings: () => savings(st.prices),
+      get owned() { return active(); }, get lifetime() { return st.owned; }, get sub() { return st.sub; }, get pending() { return st.pending; },
+    };
   }
-  const api = { create, PRODUCT, CACHE };
+  const MANAGE = (pkg) => `https://play.google.com/store/account/subscriptions?sku=${SUB}&package=${encodeURIComponent(pkg)}`;
+  const api = { create, PRODUCT, SUB, PLANS, ORDER, CACHE, givesPro, savings, MANAGE, stateOf, kindOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.SiphonBilling = api;
 })(typeof window !== "undefined" ? window : null);

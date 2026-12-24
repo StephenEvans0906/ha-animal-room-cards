@@ -7716,17 +7716,112 @@ class FishRoomCard extends RoomCardBase {
   // sample tanks never count while they are still the untouched samples; a renamed one, or one with a real entry, counts
   // like any tank. An unreadable record is not a tank: it can't be archived, so it must not use up a slot.
   _activeTankCount() { return this._tanksForLimit().length; }
-  _tanksForLimit() {
+  _tanksForLimit(withPaused = false) {
     const logs = this._items(F_LOG).map((l) => parse(l.description) || {});
     return this._items(F_TANKS).filter((it) => {
       const d = parse(it.description);
       if (!d || !d.id || d.archived) return false; // (no id: unreadable, and Archive can't find it)
+      if (!withPaused && d.paused === true && !this._pro()) return false; // (paused: Siphon Pro ended, not one of the free tanks)
       if (d.sampleKit && /^Sample: /.test(String(it.summary || ""))) return false; // the sample tank (Explore With A Sample Tank) never counts, whatever is logged on it
       if (d.sample !== true) return true;
       return !/^Sample: /.test(String(it.summary || "")) || logs.some((x) => x.tankId === d.id && x.sample !== true);
     });
   }
   _atTankLimit() { return !this._pro() && this._activeTankCount() >= this._freeTanks(); }
+  // ---- Siphon Pro ended (Stephen, 24 Dec 2026): with more than the free tanks, the person keeps 3 fully usable and the
+  // rest are PAUSED (record field `paused: true`): still on Tanks with a "Pro Ended" tag, readable, shareable and exportable,
+  // but nothing new is logged or edited on them, and Today, the widgets and reminders skip them. Siphon Pro back: all active.
+  // Which tanks are active changes at most once in 30 days (`swapAt`: when a tank came in or went out in a change; the
+  // newest is the last change). A clock set back before the last change is refused too. Lifetime never pauses. ----
+  _isPaused(t) { return !!(t && t.paused === true && !this._pro()); }
+  _swapLast() { let last = 0; for (const it of this._items(F_TANKS)) { const d = parse(it.description); const a = d && Number(d.swapAt); if (a > last) last = a; } return last; }
+  // null when a change is allowed now, else { until (ms), clock (the phone's clock is before the last change) }
+  _swapBlock(now = Date.now()) {
+    const last = this._swapLast(); if (!last) return null;
+    if (now < last - 5 * 60000) return { until: last + 30 * 864e5, clock: true };
+    return now - last < 30 * 864e5 ? { until: last + 30 * 864e5, clock: false } : null;
+  }
+  // does the 30-day rule apply? on Free, once there are more tanks (archived and paused included) than the free slots
+  _swapRuled() {
+    if (this._pro()) return false;
+    const all = this._items(F_TANKS).filter((it) => { const d = parse(it.description); return d && d.id && !(d.sampleKit && /^Sample: /.test(String(it.summary || ""))) && !(d.sample === true && /^Sample: /.test(String(it.summary || ""))); });
+    return all.length > this._freeTanks();
+  }
+  _pausedHtml(t) {
+    return `<div class="banner pausedban">⏸️ <span>Paused: Siphon Pro ended. You can look at ${esc(t.name)}, share it and export it, but nothing new is logged on it.</span></div><div class="quick pausedacts"><button class="primary" id="pausedpro">⭐ Get Siphon Pro</button><button class="primary alt" id="activesopen">Change Active Tanks</button></div>`;
+  }
+  // the tanks that take the free slots or wait paused (archived ones aren't offered here: Unarchive brings one back)
+  _activesList() { const u = new Set(this._tanksForLimit(true).map((it) => it.uid)); return (this._model().tanks || []).filter((x) => u.has(x.uid) && !x.broken); }
+  // the app: Siphon Pro just ended (or ended while the app was closed) with more tanks than the free slots: pick which stay
+  _proEnded() {
+    if (this._pro() || this._state.modal === "actives") return false;
+    const live = this._activesList().filter((t) => t.paused !== true);
+    if (live.length <= this._freeTanks()) return false;
+    this._activesOpen("ended"); return true;
+  }
+  // the app: Siphon Pro is back (subscribed again, or Lifetime): every paused tank is active again and the 30 days are cleared
+  async _proBack() {
+    let k = 0;
+    for (const it of this._items(F_TANKS)) {
+      const d = parse(it.description); if (!d || !d.id || !(d.paused === true || d.swapAt)) continue;
+      const res = await this._script("fish_tank_update", { tank: d.id, changes: { paused: null, pausedWhy: null, swapAt: null } });
+      if (res && res.ok) k++;
+    }
+    if (this._state.modal === "actives" || this._state.modal === "pausedinfo") this._state.modal = null;
+    if (k) { this._toast("⭐ Siphon Pro Is Back: Every Tank Is Active Again"); this._render(); }
+    return k;
+  }
+  // "Siphon Pro Ended" (first pick, `ended`) or Change Active Tanks: pick up to the free number to keep fully usable
+  _activesHtml() {
+    const s = this._state, n = this._freeTanks(), list = this._activesList(), sel = new Set(s.actSel || []), ended = s.actMode === "ended";
+    const b = !ended && this._swapRuled() ? this._swapBlock() : null;
+    const head = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${ended ? "Siphon Pro Ended" : "Change Active Tanks"}</div>${ended ? "" : `<button class="x" id="close" aria-label="Close">✕</button>`}</div>`;
+    const lead = ended ? `<p>Everything stays on your phone. Pick the ${n} tanks you want to keep using; the rest are paused, read-only, until you subscribe again. You can change your ${n} once every 30 days.</p>`
+      : `<p>Pick the ${n} tanks to keep using. The others stay paused, read-only.${b ? "" : " You can change them once every 30 days."}</p>`;
+    const rows = list.map((t) => { const on = sel.has(t.uid); return `<button type="button" class="actrow${on ? " on" : ""}" role="checkbox" aria-checked="${on}" data-actsel="${esc(t.uid)}" ${!on && sel.size >= n ? "disabled" : ""}><span class="actbox" aria-hidden="true">${on ? "✓" : ""}</span><span class="actn">${esc(t.name)}</span>${t.paused === true && !on ? `<span class="muted small">Paused</span>` : ""}</button>`; }).join("");
+    return `${head}${lead}<div class="actlist" role="group" aria-label="Active Tanks">${rows}</div><div class="muted small" role="status">${sel.size} Of ${n} Picked</div>${b ? `<div class="banner">⏳ <span>${esc(this._swapWhen(b))}</span></div>` : ""}<div class="lbtns2"><button class="primary" id="actsave" ${sel.size === 0 || (b && !ended) ? "disabled" : ""}>${ended ? `Keep These ${sel.size}` : "Save"}</button>${ended ? "" : `<button class="primary alt" id="actcancel">Cancel</button>`}</div></div></div>`;
+  }
+  _activesOpen(mode) {
+    const s = this._state, list = this._activesList(), n = this._freeTanks();
+    const keep = list.filter((t) => t.paused !== true).map((t) => t.uid);
+    s.actSel = mode === "ended" ? this._mostUsed(list, n).map((t) => t.uid) : keep.slice(0, n);
+    s.actMode = mode; s.open = null; s.modal = "actives"; this._render();
+  }
+  // the most used tanks first (log entries in the last 90 days, then the newest entry, then all entries), as the free limit picks
+  _mostUsed(list, n) {
+    const since = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10), use = new Map();
+    for (const l of this._items(F_LOG)) { const d = parse(l.description) || {}; if (!d.tankId) continue; const u = use.get(d.tankId) || { n: 0, r: 0, last: "" }; u.n++; if ((d.date || "") >= since) u.r++; if ((d.date || "") > u.last) u.last = d.date || ""; use.set(d.tankId, u); }
+    const z = { n: 0, r: 0, last: "" };
+    return list.map((t, i) => ({ t, i, u: use.get(t.id) || z })).sort((a, b) => b.u.r - a.u.r || (a.u.last < b.u.last ? 1 : a.u.last > b.u.last ? -1 : 0) || b.u.n - a.u.n || a.i - b.i).slice(0, n).map((x) => x.t);
+  }
+  async _activesSave() {
+    const s = this._state, ended = s.actMode === "ended", sel = new Set(s.actSel || []), now = Date.now();
+    const list = this._activesList(), change = list.filter((t) => sel.has(t.uid) === (t.paused === true));
+    const bringsBack = change.some((t) => t.paused === true);
+    if (!ended && bringsBack && this._swapRuled()) { const b = this._swapBlock(now); if (b) { this._refuse(this._swapWhen(b)); return; } }
+    s.busy = "actives"; this._render();
+    let bad = "";
+    for (const t of change) {
+      const res = await this._script("fish_tank_update", { tank: t.id, changes: t.paused === true ? { paused: null, pausedWhy: null, ...(ended ? {} : { swapAt: now }) } : { paused: true, pausedWhy: "pro", ...(ended ? {} : { swapAt: now }) } });
+      if (!res.ok) { bad = res.error; break; }
+    }
+    s.busy = null;
+    if (bad) { this._toast(`⚠️ Not Saved: ${bad}`); this._render(); return; }
+    const names = list.filter((t) => sel.has(t.uid)).map((t) => t.name);
+    s.modal = null; s.actSel = null; s.actMode = null;
+    this._toast(change.length ? `✅ Active Tanks: ${names.join(", ")}` : "✅ Nothing Changed");
+    this._render();
+  }
+  // a log action on a paused tank: why it can't, and the two ways forward
+  _pausedInfoHtml() {
+    const s = this._state, t = (this._model().tanks || []).find((x) => x.uid === s.pausedFor), b = this._swapRuled() ? this._swapBlock() : null;
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">⏸️ ${esc(t ? t.name : "Tank")} Is Paused</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      <p>This tank is paused because Siphon Pro ended. Re-subscribe, or change your active tanks (${b ? `next change available ${esc(this._usDay(b.until))}` : "you can change them now"}).</p>
+      <div class="lbtns2"><button class="primary" id="pausedpro">⭐ Get Siphon Pro</button><button class="primary alt" id="activesopen">Change Active Tanks</button></div></div></div>`;
+  }
+  _pausedInfo(t) { const s = this._state; s.pausedFor = t.uid; s.modal = "pausedinfo"; this._render(); }
+  _usDay(ms) { const d = new Date(ms), y = new Date().getFullYear(); return d.toLocaleDateString("en-US", { month: "long", day: "numeric", ...(d.getFullYear() !== y ? { year: "numeric" } : {}) }); }
+  _swapWhen(b) { return b.clock ? `Your phone's clock is earlier than your last change. You can change your active tanks again on ${this._usDay(b.until)}.` : `You can change your active tanks again on ${this._usDay(b.until)}.`; }
   _proLimitHtml() {
     const n = this._freeTanks(), have = this._activeTankCount(), planned = this._tanksForLimit().filter((it) => (parse(it.description) || {}).planned).length;
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">⭐ Siphon Pro</div><button class="x" id="close" aria-label="Close">✕</button></div>
@@ -7830,7 +7925,7 @@ class FishRoomCard extends RoomCardBase {
   // Overdue things keep counting; supplies low only on today's entry. Returns [{ date, text }], only days with something due.
   dueSchedule(days = 14) {
     const { tanks, supplies } = this._model();
-    const today = todayStr(), live = tanks.filter((t) => !t.archived && !t.planned && !isKitT(t)), out = [], alertsOn = this._show("alerts"); // (no phone reminders for the sample tank)
+    const today = todayStr(), live = tanks.filter((t) => !t.archived && !t.planned && !isKitT(t) && !this._isPaused(t)), out = [], alertsOn = this._show("alerts"); // (no phone reminders for the sample tank)
     for (let i = 0; i < days; i++) {
       const d = addDays(today, i); if (!d) continue;
       const wcT = live.filter((t) => t.nextWc && t.nextWc <= d);
@@ -7870,7 +7965,7 @@ class FishRoomCard extends RoomCardBase {
     const VERB = { Cleaned: "Clean", Refilled: "Refill", Replaced: "Replace", Changed: "Change", Checked: "Check", Serviced: "Service" };
     const add = (r) => { r.sub = titleName(r.sub); r.text = `${r.sub} · ${r.title}${r.late ? ` · Overdue ${r.late}d` : ""}`; out.push(r); };
     const kit = !!(opts && opts.kit); // (Today shows the sample tank's tasks too, so it agrees with its card; the widget and reminders don't)
-    for (const t of tanks.filter((x) => !x.archived && !x.planned && x.id && (kit || !isKitT(x)))) { // (the sample tank stays off the widget)
+    for (const t of tanks.filter((x) => !x.archived && !x.planned && x.id && (kit || !isKitT(x)) && !this._isPaused(x))) { // (the sample tank stays off the widget)
       if (t.nextWc && t.nextWc <= d) {
         const pct = t.lastWc && +t.lastWc._d.pct > 0 && +t.lastWc._d.pct <= 100 ? +t.lastWc._d.pct : 30;
         add({ key: `wc|${t.id}`, tank: t.id, kind: "wc", title: `${pct}% Water Change`, sub: t.name, late: lateOf(daysBetween(d, t.nextWc)), log: { type: "wc", pct } });
@@ -7933,7 +8028,7 @@ class FishRoomCard extends RoomCardBase {
     const { tanks } = this._model(), pro = this._pro(), out = [];
     const unitOf = (p) => { const u = wpUnit(p); return /^°[FC]$/.test(u) ? u : u ? ` ${u}` : ""; };
     const num = (p, v) => fmtNum(dispV(p.k, v));
-    for (const t of tanks.filter((x) => !x.archived && !x.planned && x.id && !x.broken && !isKitT(x))) try { // (onboarding: never the sample tank)
+    for (const t of tanks.filter((x) => !x.archived && !x.planned && x.id && !x.broken && !isKitT(x) && !this._isPaused(x))) try { // (onboarding: never the sample tank)
       const tests = (t.wp || []).filter((p) => t.latest[p.k]).map((p) => {
         const L = t.latest[p.k], lo = p.lo != null && p.lo !== "" && isFinite(+p.lo) ? +p.lo : null, hi = p.hi != null && p.hi !== "" && isFinite(+p.hi) ? +p.hi : null;
         const range = lo != null && hi != null ? `${num(p, lo)}–${num(p, hi)}` : hi != null ? `≤ ${num(p, hi)}` : lo != null ? `≥ ${num(p, lo)}` : "";
@@ -8104,8 +8199,8 @@ class FishRoomCard extends RoomCardBase {
     const size = this._show("size") && t.size ? String(t.size) : "";
     // the status line by urgency: overdue (late, red), today or tomorrow (due, amber), anything else is quiet (muted):
     // the soonest scheduled water change or water test, else when the last water change was
-    let level = "muted", status = t.planned ? "Planned" : t.archived ? "Archived" : String(t.statusText || "");
-    if (!t.planned && !t.archived && !t.broken) {
+    let level = "muted", status = t.planned ? "Planned" : t.archived ? "Archived" : this._isPaused(t) ? "Paused: Read-Only" : String(t.statusText || "");
+    if (!t.planned && !t.archived && !t.broken && !this._isPaused(t)) {
       const today = todayStr(), next = [];
       if (t.nextWc && String(t.wcDays) !== "0") next.push({ d: t.nextWc, text: String(t.statusText || "") });
       if (t.testInfo && t.testInfo.next) next.push({ d: t.testInfo.next, label: "Water Test" });
@@ -8169,7 +8264,7 @@ class FishRoomCard extends RoomCardBase {
   // Today: exactly the widget's rows (widgetRows), what was logged today, and the next six days
   _appToday() {
     const today = todayStr(), { tanks } = this._model();
-    const live = tanks.filter((x) => !x.archived && !x.planned && x.id && !x.broken && !isKitT(x));
+    const live = tanks.filter((x) => !x.archived && !x.planned && x.id && !x.broken && !isKitT(x) && !this._isPaused(x));
     const due = this.widgetRows(undefined, { kit: true });
     const done = [];
     for (const t of live) for (const l of t.logs || []) {
@@ -8375,7 +8470,7 @@ class FishRoomCard extends RoomCardBase {
     const closeSheet = () => { Object.assign(s, { logSheet: false, logMulti: false, logMk: null, logQ: "" }); this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab"; this._appDoFocus(); };
     r.getElementById("sheetclose")?.addEventListener("click", closeSheet);
     const sov = r.getElementById("sheetov"); if (sov) sov.addEventListener("click", (e) => { if (e.target === sov) closeSheet(); });
-    r.querySelectorAll("[data-logtank]").forEach((el) => el.addEventListener("click", () => { s.logTank = el.dataset.logtank; this._render(); this._appFocus = `[data-logtank="${String(s.logTank).replace(/["\\]/g, "\\$&")}"]`; this._appDoFocus(); }));
+    r.querySelectorAll("[data-logtank]").forEach((el) => el.addEventListener("click", () => { const pt = (this._model().tanks || []).find((x) => x.uid === el.dataset.logtank); if (pt && this._isPaused(pt)) { s.logSheet = false; this._pausedInfo(pt); return; } s.logTank = el.dataset.logtank; this._render(); this._appFocus = `[data-logtank="${String(s.logTank).replace(/["\\]/g, "\\$&")}"]`; this._appDoFocus(); }));
     const chips = [...r.querySelectorAll("[data-logtank]")];
     chips.forEach((el) => el.addEventListener("keydown", (e) => {
       if (!/^Arrow(Right|Left|Down|Up)$/.test(e.key)) return;
@@ -11308,6 +11403,10 @@ class FishRoomCard extends RoomCardBase {
       modal = this._searchHtml();
     } else if (s.modal === "prolimit") {
       modal = this._proLimitHtml();
+    } else if (s.modal === "actives") {
+      modal = this._activesHtml(); // Siphon Pro Ended / Change Active Tanks
+    } else if (s.modal === "pausedinfo") {
+      modal = this._pausedInfoHtml(); // a log action on a paused tank
     } else if (s.modal === "guide") {
       modal = this._guideHtml();
     } else if (s.modal === "addtank") {
@@ -11417,7 +11516,8 @@ class FishRoomCard extends RoomCardBase {
         <div class="row2">${x.dosedToday ? `<div class="pos" style="align-self:center">✅ Dosed Today</div>` : `<button class="primary small" data-tdose="${esc(x.id)}" ${busy ? "disabled" : ""}>💊 Dosed Today</button>`}<button class="primary alt small" data-tend="${esc(x.id)}" ${busy ? "disabled" : ""}>End Course</button></div>`).join("")}${treatDoneHtml}</div>`
         : treatDoneHtml ? `<div class="treat">${this._sect("Treatment")}${treatDoneHtml}</div>` : "";
       // archived: says so, with Unarchive up top instead of the log buttons; planned: a Start button
-      const quickHtml = t.archived ? `<div class="banner">🗄️ Archived. Its history is kept.</div>${t.archivedWhy === "limit" ? `<div class="muted small">Archived: Past the free limit of ${this._freeTanks()} tanks (Siphon Free)</div>` : ""}<button class="primary wide" id="archbtn" data-unarch="1">♻️ Unarchive</button>`
+      if (this._isPaused(t)) alerts.length = 0; // (a paused tank asks for nothing)
+      const quickHtml = this._isPaused(t) ? this._pausedHtml(t) : t.archived ? `<div class="banner">🗄️ Archived. Its history is kept.</div>${t.archivedWhy === "limit" ? `<div class="muted small">Archived: Past the free limit of ${this._freeTanks()} tanks (Siphon Free)</div>` : ""}<button class="primary wide" id="archbtn" data-unarch="1">♻️ Unarchive</button>`
         : t.planned ? `<button class="primary wide" data-start="1" ${busy ? "disabled" : ""}>▶️ Start This Tank</button>`
         : `<div class="quick three">${[10, 30, 50].map((p) => `<button class="qb" data-wc="${p}" aria-label="${p}% Water Change" ${busy ? "disabled" : ""}><span class="qwc">💧 ${p}%</span> <span class="qwc">Water Change</span></button>`).join("")}</div>
         <div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button>${actPl.length ? `<button class="qb" data-trimform="1">✂️ Trim</button>` : `<button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>`}<button class="qb" data-treat="1">💊 Treat</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}><span class="qbt">🧪 ${esc(d.what)}</span></button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-doseform="1">🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}><span class="qbt">🦐 ${molters.length === 1 ? "Molted" : esc(w)}</span></button>`).join("")}</div>${treatHtml}`;
@@ -11466,7 +11566,7 @@ class FishRoomCard extends RoomCardBase {
       const blocksHtml = `${ordHtml}${lsBlock}${mapHtml}${waterHtml}${doseHist}${gearBlock}`;
       const subtitle = t.archived ? "Archived" : `${t.statusText}${t.nextWc && t.nextWc > todayStr() ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`;
       if (APP) modal = APP.tankPage(this, t, { alerts, subtitle, quickHtml, statusHtml, ordHtml, lsBlock, mapHtml, waterHtml: waterApp, doseHist, gearBlock, info,
-        logFormHtml: t.archived ? `<div class="muted small">Archived: Unarchive To Log</div>` : logFormHtml,
+        logFormHtml: t.archived ? `<div class="muted small">Archived: Unarchive To Log</div>` : this._isPaused(t) ? `<div class="muted small">Paused: Siphon Pro Ended</div>` : logFormHtml,
         recentHtml: this._logList(F_LOG, recent, { tanksById, hideTank: true }) + moreHtml });
       else modal = this._itemModalHtml({
         titleHtml: esc(t.name),
@@ -11475,7 +11575,7 @@ class FishRoomCard extends RoomCardBase {
         quickHtml: (window.ARC.photos.available() || this._shareOn() || this._jnOn() ? `<div class="phrow">${window.ARC.photos.available() ? `${this._phThumb(window.ARC.photos.tankKey(t.id), "phbanner", t.name)}${this._phBtn(window.ARC.photos.tankKey(t.id), t.name, "📷 Add Photo")}` : ""}${this._shareOn() ? `<button class="phbtn shbtn" id="sharebtn">📸 Share Tank</button>` : ""}${this._jnOn() ? `<button class="phbtn shbtn" id="jnbtn">📖 Tank Journal</button>` : ""}</div>` : "") + quickHtml,
         statusHtml,
         blocksHtml,
-        logFormHtml: t.archived ? `<div class="muted small">Archived: Unarchive To Log</div>` : logFormHtml,
+        logFormHtml: t.archived ? `<div class="muted small">Archived: Unarchive To Log</div>` : this._isPaused(t) ? `<div class="muted small">Paused: Siphon Pro Ended</div>` : logFormHtml,
         recentHtml: this._logList(F_LOG, recent, { tanksById, hideTank: true }) + moreHtml,
         detailsTitle: "Tank Details",
         detailsHtml: info,
@@ -11561,6 +11661,18 @@ class FishRoomCard extends RoomCardBase {
     this._bindSale(saleCfg);
     r.getElementById("addtankbtn")?.addEventListener("click", () => { s.open = null; s.modal = this._atTankLimit() ? "prolimit" : "addtank"; s.wcPick = null; this._render(); });
     r.getElementById("getpro")?.addEventListener("click", () => this._getPro("tanks"));
+    // Siphon Pro ended: paused tanks, the active tanks sheet
+    r.getElementById("pausedpro")?.addEventListener("click", () => { if (s.modal === "pausedinfo") { s.modal = null; this._render(); } this._getPro("paused"); });
+    r.getElementById("activesopen")?.addEventListener("click", () => this._activesOpen("change"));
+    if (s.modal === "actives") {
+      r.querySelectorAll("[data-actsel]").forEach((b) => b.addEventListener("click", () => {
+        const sel = new Set(s.actSel || []), u = b.dataset.actsel;
+        if (sel.has(u)) sel.delete(u); else if (sel.size < this._freeTanks()) sel.add(u);
+        s.actSel = [...sel]; this._render(); const again = [...this.shadowRoot.querySelectorAll("[data-actsel]")].find((x) => x.dataset.actsel === u); if (again) again.focus();
+      }));
+      r.getElementById("actsave")?.addEventListener("click", this._once("actsave", () => this._activesSave()));
+      r.getElementById("actcancel")?.addEventListener("click", () => { s.modal = null; s.actSel = null; this._render(); });
+    }
     r.getElementById("searchbtn")?.addEventListener("click", () => { Object.assign(s, { open: null, modal: "search", q: "", editLog: null, confirmDel: null }); this._render(); });
     // Calculators: 🧮 in the header, and the links in a tank's popup (filled in from that tank)
     r.getElementById("calcopen")?.addEventListener("click", () => this._calcOpen(null, null));
@@ -11775,8 +11887,11 @@ class FishRoomCard extends RoomCardBase {
       }
       if (!t.archived && this._armFresh("arch")) return; // the second half of a double tap is not the confirm
       if (t.archived && this._atTankLimit()) { s.open = null; s.modal = "prolimit"; this._render(); return; }
+      // bringing a tank back into a free slot changes the active tanks: once in 30 days on Free with extra tanks (Siphon Pro ended)
+      const swap = t.archived && this._swapRuled(), blocked = swap && this._swapBlock();
+      if (blocked) { this._refuse(this._swapWhen(blocked)); return; }
       s.confirmArch = null;
-      const res = await this._script("fish_tank_update", { tank: t.id, changes: { archived: !t.archived, ...(t.archived && t.archivedWhy ? { archivedWhy: null } : {}) } });
+      const res = await this._script("fish_tank_update", { tank: t.id, changes: { archived: !t.archived, ...(t.archived && t.archivedWhy ? { archivedWhy: null } : {}), ...(swap ? { swapAt: Date.now() } : {}) } });
       if (res.ok) { this._toast(`✅ ${t.archived ? "Unarchived" : "Archived"} ${t.name}`); s.open = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
       this._render();
     });
@@ -12896,6 +13011,16 @@ details > summary { padding: 10px 0; }
 .pglight { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 2px 0 8px; }
 .pglight .pgll { color: var(--t-soft); font-size: .9em; }
 .pglight .seg { margin: 0; }
+.actlist { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.actrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid var(--t-line); border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.actrow.on { border-color: var(--t-accent); background: rgba(95,224,208,.08); }
+.actrow[disabled] { opacity: .5; cursor: default; }
+.actbox { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--t-soft); display: inline-flex; align-items: center; justify-content: center; flex: none; font-weight: 700; }
+.actrow.on .actbox { background: var(--t-accent); border-color: var(--t-accent); color: #04161c; }
+.actn { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lbtns2 { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .lbtns2 > button { flex: 1 1 auto; min-height: 48px; }
+.pausedacts { display: flex; flex-wrap: wrap; gap: 8px; } .pausedacts > button { flex: 1 1 auto; }
+.ptag { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 11px; background: rgba(242,177,76,.15); color: var(--t-warn, #f2b14c); font-size: .8em; font-weight: 600; }
 `;
 
 // ---- Onboarding (tests 300-309): the welcome screen, the guided first tank (Set Up My First Tank), the short tour after it,

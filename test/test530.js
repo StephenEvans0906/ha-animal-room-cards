@@ -94,7 +94,7 @@ async function boot({ build = BUILD, platform = "ios", files = {}, plugin, ls = 
     assert.strictEqual(h.$("icloudcard").getAttribute("data-grp"), "backup");
     assert.ok(!/Cloud Backup:/.test(h.$("profeats").textContent), "Siphon Pro doesn't promise a cloud backup here");
     assert.ok(!/Cloud Backup/.test(h.$("morehome").textContent));
-    assert.ok(/App Store/.test(h.$("propaid").textContent) && h.$("probuy").textContent === "Buy Siphon Pro For $4.99");
+    assert.ok(/App Store/.test(h.$("propaid").textContent) && h.$("probuy").textContent === "Buy Lifetime For $4.99"); // (only the lifetime product in this store mock)
     assert.ok(h.hidden("ratecard"), "no rating button before there is a listing");
     assert.ok(/maximum-scale=1/.test(h.w.document.querySelector("meta[name=viewport]").content));
     assert.strictEqual(h.got.edge, true, "swipe from the edge is Back");
@@ -128,7 +128,7 @@ async function boot({ build = BUILD, platform = "ios", files = {}, plugin, ls = 
     assert.strictEqual(b.owned, false);
     assert.ok(m.calls.some((c) => c[0] === "getPurchases" && c[1].onlyCurrentEntitlements === true), "only what is owned now, never old refunded ones");
     await b.buy();
-    assert.ok(b.owned && /unlocked/.test(said.pop()));
+    assert.ok(b.owned && /unlocked/i.test(said.pop()));
     assert.ok(m.calls.some((c) => c[0] === "acknowledgePurchase" && c[1].purchaseToken === "77"), "finished with the App Store");
     // refunded while the app is open: the update carries the date; Pro goes, once said
     m.owned = []; m.listeners.transactionUpdated({ ...BOUGHT, revocationDate: "2026-12-24T00:00:00Z" }); await tick();

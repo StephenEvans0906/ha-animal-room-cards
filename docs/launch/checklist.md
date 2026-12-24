@@ -77,15 +77,24 @@ Written 2026-12-23, refreshed 2026-12-24 for build 178 (Tanks / Today / Money / 
 **If a new feature ships later**, add one line for it to the matching section of the full description (only once it's on
 `main` and in the bundle you upload). Keep under 4,000 characters, and claim only what the code does.
 
-## F. Siphon Pro Product (Monetize With Play → Products → One-Time Products)
+## F. Siphon Pro Products (Monetize With Play → Products)
+
+Click by click with every field: `store/PLAY_CONSOLE.md` section 3b. Prices decided 2026-12-24: Monthly $4.99, Yearly $39.99
+(7-day free trial, new customers only), Lifetime $99.99; no other discount; Free stays 3 active tanks.
 
 - [ ] Needs a billing bundle uploaded first: upload a **Pro-for-everyone-unticked** bundle to **Internal testing** (it
       doesn't need review).
-- [ ] Create one-time product: ID `siphon_pro`, name `Siphon Pro`, description `Unlimited tanks, Cloud Backup, logging from
-      the widget and Today, water insights, reminders and past years in Money. One payment, no subscription.` (if Play limits
-      the length, shorten "past years in Money" first), price **$6.99**, Buy option, backward compatible.
-- [ ] **Activate** it.
-- [ ] Settings → **License testing**: add your Gmail; try Buy / Cancel / Restore (`store/PLAY_CONSOLE.md` section 3b).
+- [ ] **One-time products** → `siphon_pro` (keep it if it exists), name `Siphon Pro Lifetime`, Buy option, backward
+      compatible, price **$99.99**. **Activate**.
+- [ ] **Subscriptions** → **Create subscription** `siphon_pro_sub`, name `Siphon Pro`, 4 benefits (Unlimited tanks, Cloud
+      Backup, Phone reminders, Past years in Money).
+- [ ] Base plan **`monthly`**: auto-renewing, 1 month, **$4.99**, grace period **7 days**, account hold **on**. **Activate**.
+- [ ] Base plan **`yearly`**: auto-renewing, 1 year, **$39.99**, grace period **7 days**, account hold **on**. **Activate**.
+- [ ] Offer **`yearly-trial`** on `yearly`: new customers who never had the subscription, one free-trial phase of **7 days**.
+      **Activate**.
+- [ ] Settings → **License testing**: add your Gmail; try each plan, Cancel, Restore, Manage Subscription, and a lapse
+      (test subscriptions renew every few minutes and stop after 6: "Siphon Pro Ended" asks for 3 tanks)
+      (`store/PLAY_CONSOLE.md` section 3b).
 
 ## G. Closed Test (Test And Release → Testing → Closed Testing)
 

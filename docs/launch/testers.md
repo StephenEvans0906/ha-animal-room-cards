@@ -157,7 +157,7 @@ Description: *Takes about 2 minutes. Fill it in once a week, or any time somethi
 7. **What's missing that would make you use Siphon every week?** (Paragraph)
 8. **How easy is Siphon to use?** (Linear scale 1–5: 1 = Very hard, 5 = Very easy)
 9. **How likely are you to keep using Siphon after the test?** (Linear scale 1–5: 1 = Not at all, 5 = Definitely)
-10. **Would you pay a one-time $6.99 for Siphon Pro?** (Multiple choice: Yes · Maybe · No · Not at that price)
+10. **Which Siphon Pro would you pick?** (Multiple choice: Monthly $4.99 · Yearly $39.99 with a 7-day free trial · Lifetime $99.99 once · None at those prices)
 11. **What phone do you have?** (Short answer, e.g. "Pixel 8" or "Galaxy A15"; optional)
 12. **Anything else?** (Paragraph; optional)
 
@@ -247,8 +247,9 @@ If the count drops below 12 at any point, the 14 days restart from when it's bac
 **Post J (After the test, before the public release). Subject: Siphon Is Going Public: What Changes For You**
 > Siphon is about to go public on Google Play. When your phone updates to the public version, it becomes Siphon Free:
 > your tanks, log and photos all stay, and nothing is deleted or archived. On Free you can't add or unarchive a tank while
-> you have 3 or more active ones. Siphon Pro is then a one-time $6.99. Cloud Backup is part of Pro, so if you won't buy
-> it, export a Full Backup now and then from Backup & Phone Data. Thank you for making Siphon better.
+> you have 3 or more active ones. Siphon Pro is then $4.99 a month, $39.99 a year (7 days free to try) or $99.99 once for
+> Lifetime. Cloud Backup is part of Pro, so if you won't get it, export a backup now and then (More → Backup & Restore).
+> Thank you for making Siphon better.
 
 ## 7. What Google Asks When You Apply For Production
 

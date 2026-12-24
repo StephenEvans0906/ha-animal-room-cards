@@ -567,7 +567,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const g = GROUP_ART[t.group] || GROUP_ART.Other, P = W.ARC.photos;
     const add = !hasPhoto && ph && P && P.available() && !t.archived && card._phBtn ? card._phBtn(P.tankKey(t.id), t.name, `${ic("camera", 20)}Add Photo`).replace('class="phbtn"', 'class="phbtn addph"') : "";
     return `<div class="tcw">${add}<button class="tc" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}"><span class="fr">${ph}<span class="noph ${g.cls}" aria-hidden="true">${WATER_ART}<span class="gic">${ic(g.icon)}${esc(g.label)}</span></span></span>
-      <span class="bd"><span class="nm"><b>${esc(t.name)}</b>${f.size ? `<span class="sz">${esc(f.size)}</span>` : ""}${f.badge || ""}
+      <span class="bd"><span class="nm"><b>${esc(t.name)}</b>${f.size ? `<span class="sz">${esc(f.size)}</span>` : ""}${f.badge || ""}${card._isPaused(t) ? ` <span class="ptag">Pro Ended</span>` : ""}
       ${f.status ? `<span class="due lv-${f.level}"><i></i>${esc(f.status)}</span>` : ""}
       ${f.chips.length ? `<span class="chips">${f.chips.map((c) => `<span class="${c.warn ? "warn" : ""}">${ic(c.icon, 15)}${esc(c.text)}</span>`).join("")}</span>` : ""}${f.hab ? `<span class="habline">${f.hab}</span>` : ""}</span>
       ${f.temp ? `<span class="tchip">${ic("thermo", 16)}${esc(f.temp)}</span>` : ""}<span class="go">${ic("chev", 22)}</span></span></button></div>`;
@@ -577,7 +577,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const f = card._appCardFacts(t), g = GROUP_ART[t.group] || GROUP_ART.Other, P = W.ARC.photos;
     const add = P && P.available() && !t.archived && t.id && card._phBtn ? card._phBtn(P.tankKey(t.id), t.name, ic("camera", 20)).replace('class="phbtn"', 'class="phbtn addmini"').replace(/aria-label="Add Photo: /, 'aria-label="Add Photo For ') : "";
     return `<div class="trw${add ? " hasadd" : ""}"><button class="tr" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}"><span class="trth noph ${g.cls}" aria-hidden="true">${WATER_ART}${ic(g.icon, 22)}</span>
-      <span class="trtx"><span class="trnm"><b>${esc(t.name)}</b>${f.size ? `<span class="sz">${esc(f.size)}</span>` : ""}</span>${f.status ? `<span class="due lv-${f.level}"><i></i>${esc(f.status)}</span>` : ""}</span><span class="go">${ic("chev", 22)}</span></button>${add}</div>`;
+      <span class="trtx"><span class="trnm"><b>${esc(t.name)}</b>${f.size ? `<span class="sz">${esc(f.size)}</span>` : ""}${card._isPaused(t) ? ` <span class="ptag">Pro Ended</span>` : ""}</span>${f.status ? `<span class="due lv-${f.level}"><i></i>${esc(f.status)}</span>` : ""}</span><span class="go">${ic("chev", 22)}</span></button>${add}</div>`;
   }
   // ---------- Tanks: sort (a per-phone choice, like the app's other choices: fishroom/pref.tankSort) ----------
   const SORTS = [["photos", "Photos First"], ["name", "Name A–Z"], ["due", "Next Due First"], ["size", "Biggest First"], ["new", "Newest First"], ["custom", "Custom Order"]];
@@ -636,7 +636,8 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const pick = groups.includes(s.appGroup) ? s.appGroup : "all";
     const chip = (k, label, n) => `<button class="fc" data-appgroup="${esc(k)}" aria-pressed="${pick === k}">${pick === k ? ic("check", 18) : ""}${esc(label)} ${n}</button>`;
     const pref = sortPref(), has = photoState(card, live);
-    const shown = sortTanks(live.filter((t) => pick === "all" || (t.group || "Other") === pick), pref);
+    const shown0 = sortTanks(live.filter((t) => pick === "all" || (t.group || "Other") === pick), pref);
+    const shown = shown0.filter((t) => !card._isPaused(t)).concat(shown0.filter((t) => card._isPaused(t))); // (paused tanks after the active ones)
     const withPh = shown.filter((t) => !t.broken && has[t.uid]), noPh = shown.filter((t) => t.broken || !has[t.uid]);
     const acts = ib("searchbtn", "search", "Search") + (ctx.tanks.length ? ib("addtankbtn", "plus", "Add A Tank") : "") + ib("appmenu", "vmore", "More Options", `aria-haspopup="menu" aria-expanded="${s.appMenu === "tanks"}"`);
     const body = !ctx.tanks.length ? ctx.welcome
@@ -667,14 +668,14 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const overview = `${p.alerts.map((x) => `<div class="banner">${ic("warn", 20)}<span>${esc(x)}</span></div>`).join("")}${nexts}${p.quickHtml}${p.ordHtml}${p.doseHist}${p.gearBlock}
       ${card._sect("Status")}<div class="lcard">${p.statusHtml}</div>
       ${card._sect("Tank Details")}${p.info ? `<div class="lcard">${p.info}</div>` : `<div class="lcard tdnone"><span class="muted">No details yet.</span><button type="button" class="link small" id="tdadd">Add Details</button></div>`}${addPh}
-      <div class="tpacts"><button class="primary alt" id="editbtn">${ic("edit", 20)}Edit Tank</button>${!t.archived ? `<button class="primary alt" id="movebtn">${ic("move", 20)}Move Livestock</button>` : ""}</div>`;
+      ${card._isPaused(t) ? "" : `<div class="tpacts"><button class="primary alt" id="editbtn">${ic("edit", 20)}Edit Tank</button>${!t.archived ? `<button class="primary alt" id="movebtn">${ic("move", 20)}Move Livestock</button>` : ""}</div>`}`;
     const water = p.waterHtml ? p.waterHtml.replace(/<details class="graph"(?![^>]*\bopen\b)/, '<details class="graph" open') : `<div class="muted" style="padding:16px 4px">Planned tanks have no water tests yet.</div>`;
     const m = s.appMenu === "tank" ? menu([
-      { proxy: "editbtn", icon: "edit", label: "Edit Tank" },
+      card._isPaused(t) ? null : { proxy: "editbtn", icon: "edit", label: "Edit Tank" },
       photosOn && !t.archived ? { html: card._phBtn(W.ARC.photos.tankKey(t.id), t.name, `${ic("camera", 22)}<span>Add Photo</span>`).replace('class="phbtn"', 'class="phbtn" role="menuitem"') } : null,
       card._shareOn() && !t.archived ? { proxy: "sharebtn", icon: "share", label: "Share Tank" } : null,
       card._jnOn() ? { id: "jnbtn", icon: "journal", label: "Tank Journal" } : null,
-      !t.archived ? { proxy: "movebtn", icon: "move", label: "Move Livestock" } : null,
+      !t.archived && !card._isPaused(t) ? { proxy: "movebtn", icon: "move", label: "Move Livestock" } : null,
       card._calcOn() && !t.archived ? { attrs: 'data-calc=""', icon: "calc", label: "Calculators" } : null,
       !t.archived ? { id: "archbtn", icon: "archive", label: s.confirmArch === t.uid ? "Tap Again To Archive" : "Archive Tank", danger: true } : null,
     ]) : "";
@@ -685,7 +686,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       <div class="tph"><h1 class="mtitle" id="mtitle" tabindex="-1">${esc(t.name)}</h1>${meta ? `<div class="m">${esc(meta)}</div>` : ""}${facts.status ? `<div class="msub due lv-${facts.level}"><i></i>${esc(facts.status)}</div>` : ""}</div>
       <div class="ttabs" role="tablist" aria-label="Tank Sections">${TABS.map(([k, n]) => `<button class="ttab" role="tab" id="tt-${k}" data-ttab="${k}" aria-selected="${k === tab}" aria-controls="tp-${k}" tabindex="${k === tab ? 0 : -1}">${n}</button>`).join("")}</div>
       ${panel("overview", overview)}${panel("water", water)}${panel("livestock", `${p.lsBlock}${p.mapHtml}`)}${panel("log", `${card._sect("Log Something")}${p.logFormHtml}${card._sect("Recent")}${p.recentHtml}`)}
-    </div></div>${t.archived ? "" : xfab("tpfab", "plus", "Log", `Log Something For ${t.name}`, "tpx")}${m}`; // (outside the page's scroll box: Android gives a fixed button inside one no place on screen for TalkBack)
+    </div></div>${t.archived || card._isPaused(t) ? "" : xfab("tpfab", "plus", "Log", `Log Something For ${t.name}`, "tpx")}${m}`; // (outside the page's scroll box: Android gives a fixed button inside one no place on screen for TalkBack)
   }
 
   // ---------- Log sheet ----------
@@ -694,15 +695,16 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   const MULTI_KINDS = ["wc", "feed", "dose", "note", "filter", "trim", "treat"];
   function logSheet(card, tanksIn) {
     const tanks = sortTanks(tanksIn, sortPref()); // (the chips in the Tanks screen's order)
-    const s = card._state, pick = tanks.some((t) => t.uid === s.logTank) ? s.logTank : tanks.length ? tanks[0].uid : ""; // (always one picked: the tank you came from, the last one used, else the first)
-    if (s.logMulti) return logSheetMulti(card, tanks, pick);
+    const s = card._state, ok = tanks.filter((t) => !card._isPaused(t)); // (a paused tank is listed, never picked: tapping it says why)
+    const pick = ok.some((t) => t.uid === s.logTank) ? s.logTank : ok.length ? ok[0].uid : ""; // (always one picked: the tank you came from, the last one used, else the first)
+    if (s.logMulti) return logSheetMulti(card, ok, pick);
     s.logTank = pick || null; // (the tank shown as picked is the one a kind logs for: no "Pick A Tank First" after the sheet said which)
     const photosOn = W.ARC.photos && W.ARC.photos.available();
     return `<div class="overlay bsheet" id="sheetov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="logsheett"><div class="handle" aria-hidden="true"></div>
       <div class="mhead"><div class="mtitle" id="logsheett" tabindex="-1" role="heading" aria-level="2">Log</div><button class="x" id="sheetclose" aria-label="Close">${ic("close")}</button></div>
       ${(() => { const t = tanks.find((x) => x.uid === pick), sz = t && card._appCardFacts ? card._appCardFacts(t).size : ""; return t ? `<div class="bsm bpick" aria-live="polite">Logging for <b>${esc(t.name)}</b>${sz ? ` · ${esc(sz)}` : ""}</div>` : `<div class="bsm">Pick a tank, then what you did.</div>`; })()}
-      ${tanks.length > 1 ? `<div class="lsrow"><button class="fc" id="logmulti" aria-pressed="false">${ic("tank", 18)}Several Tanks</button></div>` : ""}
-      <div class="tanks" role="radiogroup" aria-label="Tank">${tanks.map((t) => `<button class="fc" role="radio" data-logtank="${esc(t.uid)}" aria-checked="${t.uid === pick}" tabindex="${t.uid === pick || (!pick && t === tanks[0]) ? 0 : -1}">${t.uid === pick ? ic("check", 18) : ""}${esc(t.name)}</button>`).join("")}</div>
+      ${ok.length > 1 ? `<div class="lsrow"><button class="fc" id="logmulti" aria-pressed="false">${ic("tank", 18)}Several Tanks</button></div>` : ""}
+      <div class="tanks" role="radiogroup" aria-label="Tank">${tanks.map((t) => card._isPaused(t) ? `<button class="fc fcpaused" data-logtank="${esc(t.uid)}" aria-checked="false" aria-label="${esc(t.name)}, Paused" tabindex="-1">⏸️ ${esc(t.name)}</button>` : `<button class="fc" role="radio" data-logtank="${esc(t.uid)}" aria-checked="${t.uid === pick}" tabindex="${t.uid === pick || (!pick && t === tanks[0]) ? 0 : -1}">${t.uid === pick ? ic("check", 18) : ""}${esc(t.name)}</button>`).join("")}</div>
       <div class="kgrid" role="group" aria-label="What You Did">${KINDS.filter(([k]) => k !== "photo" || photosOn).map(([k, n]) => `<button data-logkind="${k}" ${pick ? "" : 'disabled aria-disabled="true"'}><span class="c">${ic(KIND_ICON[k], 24)}</span>${n}</button>`).join("")}</div>
       ${tanks.length ? "" : `<div class="bsm" style="margin-bottom:12px">Add a tank first.</div>`}
     </div></div>`;
