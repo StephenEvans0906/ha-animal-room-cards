@@ -547,7 +547,14 @@ class RoomCardBase extends HTMLElement {
           this._state._askedSettings = null;
         }
       }
-      if (!this._holdPush) this._render();
+      if (this._holdPush) return;
+      // in the app, lists that arrive together (all of them at start, a change to a log entry and its tank) are drawn
+      // once, right after (a microtask: before any timer or the next frame), not once per list
+      if (this._hass && this._hass.local && typeof queueMicrotask === "function") {
+        if (this._pushDue) return;
+        this._pushDue = true;
+        queueMicrotask(() => { this._pushDue = false; if (!this._holdPush) this._render(); });
+      } else this._render();
     }, { type: "todo/item/subscribe", entity_id: eid }));
     // a list that doesn't exist (yet) just stays empty instead of throwing
     this._subs.forEach((p) => p && p.catch && p.catch(() => {}));
@@ -3092,6 +3099,15 @@ window.harPrivatePhotos = { attr, watch, resolve };
   const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
   const parse = (s) => { try { const v = JSON.parse(s); return isObj(v) ? v : null; } catch (e) { return null; } };
   const str = (x) => (x == null ? "" : String(x));
+  // a log entry's id and ts (what fishLog needs to keep new ones apart), kept per entry object while its text stays the same
+  const idTsMemo = new WeakMap();
+  const idTsOf = (it) => {
+    if (!isObj(it)) return {};
+    const m = idTsMemo.get(it); if (m && m.text === it.description) return m.v;
+    const o = parse(it.description) || {}, v = { id: o.id, ts: o.ts };
+    idTsMemo.set(it, { text: it.description, v });
+    return v;
+  };
   // A livestock name as saved: outer spaces off, runs of spaces made one, and the first letter of each word (at the start,
   // after a space or "(") made a capital; everything else as typed ("BN pleco" → "BN Pleco", "upside-down catfish" →
   // "Upside-down Catfish", "bichir (fettuccine)" → "Bichir (Fettuccine)"). Matching stays case-blind.
@@ -3241,7 +3257,7 @@ window.harPrivatePhotos = { attr, watch, resolve };
       if ((NAME_TYPES.includes(ev) && (ev !== "sale" || isRow || liveCat)) || (ev === "expense" && liveCat)) a = { ...a, what: titleName(a.what) };
     }
 
-    const logDs = items(lists, "log").map((it) => parse(it.description) || {});
+    const logDs = items(lists, "log").map(idTsOf); // (just each entry's id and ts, read once per entry: a big log isn't parsed again on every entry)
     const logIds = new Set(logDs.map((o) => o.id));
     const pre = opts.source === "ha" ? "ha" : "app"; // as the Home Assistant script names its entries
     let id = `${pre}-${now}`;
@@ -4445,7 +4461,40 @@ window.harPrivatePhotos = { attr, watch, resolve };
     return { result: { ok: true, changed, notes, summary: changed.length ? `Recounted ${changed.join(", ")}` : "Nothing To Recount" }, ops };
   }
 
-  const SCRIPTS = { fish_recount: fishRecount, fish_edit: fishEdit, fish_log: fishLog, fish_tank_update: fishTankUpdate, fish_log_remove: fishLogRemove, fish_move: fishMove };
+  // Several scripts as one change (app only; Log For Several Tanks): each is worked out on the lists as the ones before it
+  // left them, and all their changes are saved together, once (a big log is written once, not once per tank; a save cut
+  // off part-way undoes all of them). args.calls: [{ service, data }]. result.results: each call's own result, in order.
+  // A call that fails changes nothing and the others go ahead, as when they run one at a time. A batch where a later call
+  // would change an item an earlier one adds (it has no uid until saved) is refused with `oneByOne: true`: run them one
+  // at a time instead.
+  function fishBatch(lists, args = {}, opts = {}) {
+    const calls = Array.isArray(args && args.calls) ? args.calls : [];
+    if (!calls.length) return { result: { ok: false, error: "Nothing to log" }, ops: [] };
+    const PEND = "\u0000pending-";
+    let work = { ...lists }, n = 0;
+    const ops = [], results = [];
+    for (const c of calls) {
+      const fn = c && c.service !== "fish_batch" ? SCRIPTS[c.service] : null;
+      if (!fn) { results.push({ ok: false, error: `The app can't run ${c && c.service} yet` }); continue; }
+      let r; try { r = fn(work, c.data || {}, opts); } catch (e) { results.push({ ok: false, error: e && e.message ? e.message : String(e) }); continue; }
+      results.push(r.result);
+      if (!r.result || !r.result.ok || !r.ops || !r.ops.length) continue;
+      if (r.ops.some((op) => String(op.uid || "").startsWith(PEND))) return { result: { ok: false, oneByOne: true, error: "These have to be saved one at a time" }, ops: [] };
+      // the change on the working copy, as Store.applyOps makes it (an added item gets a stand-in uid until it is saved)
+      const next = { ...work }, own = {};
+      const get = (name) => { if (!Array.isArray(next[name])) throw new Error(`Unknown list ${name}`); return own[name] || (own[name] = next[name] = next[name].slice()); };
+      for (const op of r.ops) {
+        const arr = get(op.list);
+        if (op.op === "add") arr.push({ uid: PEND + ++n, summary: op.summary, status: op.status === "completed" ? "completed" : "needs_action", description: op.description == null ? "" : String(op.description) });
+        else { const i = arr.findIndex((x) => x.uid === op.uid); if (i < 0) continue; if (op.op === "remove") arr.splice(i, 1); else arr[i] = { ...arr[i], ...(op.rename != null ? { summary: String(op.rename) } : {}), ...(op.description != null ? { description: String(op.description) } : {}), ...(op.status ? { status: op.status === "completed" ? "completed" : "needs_action" } : {}) }; }
+      }
+      work = next; ops.push(...r.ops);
+    }
+    const okN = results.filter((x) => x && x.ok).length;
+    return { result: { ok: okN > 0, results, summary: `${okN} Of ${calls.length} Saved`, ...(okN ? {} : { error: (results.find((x) => x && x.error) || {}).error || "Nothing saved" }) }, ops };
+  }
+
+  const SCRIPTS = { fish_recount: fishRecount, fish_edit: fishEdit, fish_log: fishLog, fish_tank_update: fishTankUpdate, fish_log_remove: fishLogRemove, fish_move: fishMove, fish_batch: fishBatch };
 
   // Run a ported script against the phone Store: work out the changes, save them, return the script's result.
   // A failed save returns {ok:false, error} and leaves the phone data as it was.
@@ -4460,7 +4509,7 @@ window.harPrivatePhotos = { attr, watch, resolve };
     return result;
   }
 
-  return { titleName, editRowInfo, stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, moveIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
+  return { titleName, editRowInfo, stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, fishBatch, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, moveIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
 });
 
 // Reptile Room rules in one place (Phase R10): a JavaScript copy of Home Assistant's script.reptile_log and
@@ -7079,6 +7128,7 @@ ARC.CALC = { roundDose, num, fmtQ, fmtDp, fmtDose, withUnit, toL, fromL, conv, w
 const { realDate, readNum, readDate } = window.ARC;
 const { esc, parse, todayStr, dnum, DAY, addDays, daysBetween, nextSat, pretty, prettyShort, prettyIn, noteTxt, ago, fmtMoney, g2oz, fmtG, nameKey, nameMatch, readSensor, resolveTgt, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
 
+const SINCE = new Map(); // _appCardFacts' "Since Mon YYYY" by start date
 const F_TANKS = "todo.fish_tanks", F_LOG = "todo.fish_log", F_SUP = "todo.fish_supplies", F_DEL = "todo.fish_deleted";
 const F_LABEL = { wc: "Water Change", test: "Test", feed: "Fed", loss: "Loss", birth: "Birth", berried: "Berried", molt: "Molt", filter: "Filter Clean", dose: "Dose", treat: "Treatment", sale: "Sale", expense: "Purchase", count: "Count", added: "Added", note: "Note", trim: "Trim" };
 const F_FIELDS = {
@@ -8031,7 +8081,9 @@ class FishRoomCard extends RoomCardBase {
     const n = titleName(name), len = (x) => Array.from(x).length; if (len(n) <= 8) return n;
     const words = n.split(" ").filter(Boolean), first = words[0] || n;
     if (words.length === 1) return n;
-    const clash = allNames.filter((x) => x !== n && titleName(x).split(" ")[0] === first).length > 0;
+    // (the names' first words are worked out once per list of names: the widget asks this for every row)
+    let fw = this._stFirst; if (!fw || fw.a !== allNames) { const m = new Map(); for (const x of allNames) { const k = titleName(x).split(" ")[0]; if (m.has(k)) m.get(k).push(x); else m.set(k, [x]); } fw = this._stFirst = { a: allNames, m }; }
+    const clash = (fw.m.get(first) || []).some((x) => x !== n);
     if (len(first) >= 3 && len(first) <= 8 && !clash) return first;
     const ini = words.map((w) => Array.from(w)[0]).slice(0, 3).join("").toUpperCase();
     return len(ini) >= 2 ? ini : first;
@@ -8213,6 +8265,8 @@ class FishRoomCard extends RoomCardBase {
   // a tank's photo for its card on the Tanks list (never cropped; not a viewer: the card opens the tank)
   _phThumbFill(t) { return window.ARC.photos && window.ARC.photos.available() && t.id ? `<span class="phthumb phfill phnoview" data-thumb="${esc(window.ARC.photos.tankKey(t.id))}"></span>` : ""; }
   _appCardFacts(t) {
+    // ("Since Mar 2025": the month name is worked out once per date, not per tank on every redraw)
+    const sinceOf = (d) => SINCE.get(d) || (SINCE.set(d, `Since ${new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" })}`), SINCE.get(d));
     const size = this._show("size") && t.size ? String(t.size) : "";
     // the status line by urgency: overdue (late, red), today or tomorrow (due, amber), anything else is quiet (muted):
     // the soonest scheduled water change or water test, else when the last water change was
@@ -8253,7 +8307,7 @@ class FishRoomCard extends RoomCardBase {
       (t.moltInfo || []).filter((m) => m.soft).forEach((m) => chips.push({ icon: "shrimp", text: `${m.who} Molted ${agoT(m.last)}`, warn: true }));
     }
     const shown = chips.length > 4 ? chips.slice(0, 3).concat([{ icon: "plus", text: `${chips.length - 3} More` }]) : chips;
-    const since = realDate(t.started) ? `Since ${new Date(`${t.started}T12:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" })}` : "";
+    const since = realDate(t.started) ? sinceOf(t.started) : "";
     // Smart Reminders: the tile's one line (a task past its usual), when the status line is shown
     const hab = !t.planned && !t.archived && !paused && this._show("status") && this._habTileHtml ? this._habTileHtml(t) : "";
     return { size, level, status, temp, chips: shown, badge: this._onbBadge(t), since, hab };
@@ -8528,7 +8582,10 @@ class FishRoomCard extends RoomCardBase {
   // The model only depends on the three lists and today's date, so it is rebuilt only when one of those changes
   // (a list that changes is always replaced by a new array, never edited in place).
   _model() {
-    const a = this._items(F_LOG), b = this._items(F_TANKS), c = this._items(F_SUP), today = todayStr(), tu = TU, k = this._modelKey; // TU (shown temperature unit) also changes the tests' in-range checks
+    // (an empty list is the same key whichever [] it is: a list not loaded yet is a new [] on every call, and would
+    // otherwise build the model again on every call)
+    const key = (e) => { const x = this._items(e); return Array.isArray(x) && !x.length ? "empty" : x; };
+    const a = key(F_LOG), b = key(F_TANKS), c = key(F_SUP), today = todayStr(), tu = TU, k = this._modelKey; // TU (shown temperature unit) also changes the tests' in-range checks
     if (k && k.a === a && k.b === b && k.c === c && k.today === today && k.tu === tu) return this._modelVal;
     this._modelVal = this._buildModel(); this._modelKey = { a, b, c, today, tu }; this._modelBuilds = (this._modelBuilds || 0) + 1;
     return this._modelVal;
@@ -11366,19 +11423,20 @@ class FishRoomCard extends RoomCardBase {
     const ordN = (this._model().openOrders || []).length;
     const dueTxt = [ordN ? `📦 ${ordN} On Order` : "", wcN ? `${wcN} Water Change${wcN > 1 ? "s" : ""} Due` : "", oorN ? `${oorN} Out Of Range` : "", riseN ? `${riseN} Rising` : "", trendN ? `${trendN} Water Warning${trendN > 1 ? "s" : ""}` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", expN ? `${expN} Suppl${expN > 1 ? "ies" : "y"} Expiring` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qDoneT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
     const groups = F_GROUPS.concat([...new Set(live.map((t) => t.group).filter((g) => !F_GROUPS.includes(g)))]);
-    const tankBody = groups.map((g) => {
+    const tankBodyOf = () => groups.map((g) => {
       const ts = live.filter((t) => (t.group || "Other") === g).sort((a, b) => (+a.order || 99) - (+b.order || 99));
       if (!ts.length) return "";
       const right = g === "Shrimp" ? `<button class="primary alt small" id="rackwc">${esc(this._lbl("rackwc", "💧 Change All Shrimp Tanks"))}</button>` : "";
       return `${this._sect(window.ARC.showLabel(g), { major: true, right })}<div class="grid">${ts.map((t) => this._tile(t)).join("")}</div>`;
     }).join("");
     // nothing saved at all: say what to do first
-    const body = tanks.length ? tankBody : this._welcomeHtml();
+    // (the app draws its own tank cards: the dashboard's tile grid isn't made there)
+    const body = !tanks.length ? this._welcomeHtml() : APP ? "" : tankBodyOf();
     // sample tanks (added by the app's Try Sample Tanks) get a slim banner with a way to clear them
     // open orders: a link to them in Money
     // (open orders: the header's "📦 N On Order" is the button to them in Money; no second link under the buttons)
     const sampleBanner = this._sampleKitBanner(tanks) + (tanks.some((t) => t.sample === true && !isKitT(t)) ? `<div class="banner" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>You're looking at sample tanks.</span><button class="primary alt small" id="clearsamples">Clear Samples</button></div>` : "");
-    const plannedHtml = planned.length ? `${this._sect("Planned", { major: true })}<div class="grid">${planned.map((t) => this._tile(t)).join("")}</div>` : "";
+    const plannedHtml = !APP && planned.length ? `${this._sect("Planned", { major: true })}<div class="grid">${planned.map((t) => this._tile(t)).join("")}</div>` : "";
     // the big money numbers: Auto = once anything has been sold; otherwise a slim Money line (the switch is in the Money popup)
     // (last year's totals as Money has them: Spent includes the sales' fees)
     const today = todayStr(), lastYr = String(+today.slice(0, 4) - 1), prevT = window.ARC.MONEY.totals(money.moneySales || [], money.moneySpends, { k: "year", a: lastYr });

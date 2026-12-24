@@ -868,13 +868,19 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     else { data = { type: "feed" }; label = "Fed"; }
     card._multiBusy = true; s.busy = "multi";
     const ids = [], bad = [];
+    const calls = tanks.map((t) => ({ service: "fish_log", data: { ...(k === "feed" && t.food ? { ...data, what: t.food } : data), tank: t.id } }));
+    const held = card._holdPush; card._holdPush = true; // (one redraw at the end, not one per tank)
     try {
-      for (const t of tanks) {
-        const d = k === "feed" && t.food ? { ...data, what: t.food } : data;
-        let r; try { r = await card._script("fish_log", { ...d, tank: t.id }); } catch (e) { r = { ok: false, error: e.message }; }
-        if (r && r.ok && r.id) ids.push(r.id); else bad.push(`${t.name}${r && r.error ? ` (${r.error})` : ""}`);
+      // the app saves them all at once (fish_batch: the log is written once, not once per tank); Home Assistant one by one
+      let res = null;
+      if (tanks.length > 1 && card._hass && card._hass.local && card._hass.services && card._hass.services.script && card._hass.services.script.fish_batch) {
+        const r = await card._script("fish_batch", { calls });
+        if (r && Array.isArray(r.results)) res = r.results;
+        else if (!(r && r.oneByOne)) res = calls.map(() => r || { ok: false, error: "No response" });
       }
-    } finally { card._multiBusy = false; s.busy = null; }
+      if (!res) { res = []; for (const c of calls) { let r; try { r = await card._script("fish_log", c.data); } catch (e) { r = { ok: false, error: e.message }; } res.push(r); } }
+      tanks.forEach((t, i) => { const r = res[i]; if (r && r.ok && r.id) ids.push(r.id); else bad.push(`${t.name}${r && r.error ? ` (${r.error})` : ""}`); });
+    } finally { card._multiBusy = false; s.busy = null; card._holdPush = held; }
     Object.assign(s, { logSheet: false, logMulti: false, logMk: null, logMv: {}, logQ: "" });
     card._render();
     const n = ids.length, msg = bad.length

@@ -2929,12 +2929,18 @@
   }
   // moment 1: a water change logged (the card's fish_log script, type wc) when the phone then holds 10 or more
   // (Try Sample Tanks' made-up water changes don't count)
-  const rvWcCount = () => store.lists.log.reduce((n, it) => { try { const d = JSON.parse(it.description); return n + (d.type === "wc" && !d.sample ? 1 : 0); } catch (e) { return n; } }, 0);
+  // (counts only as far as it needs to: a big log isn't read through on every water change)
+  const rvWcCount = () => { let n = 0; for (const it of store.lists.log) { if (n >= RV.wcMin) break; try { const d = JSON.parse(it.description); if (d.type === "wc" && !d.sample) n++; } catch (e) { /* not a log entry */ } } return n; };
   if (local && local.hass && local.hass.connection && local.hass.connection.sendMessagePromise) {
     const conn = local.hass.connection, send = conn.sendMessagePromise.bind(conn);
     conn.sendMessagePromise = async (msg) => {
       const r = await send(msg);
-      try { if (msg && msg.domain === "script" && msg.service === "fish_log" && msg.service_data && msg.service_data.type === "wc" && r && r.response && r.response.ok && rvWcCount() >= RV.wcMin) rvHappy("wc"); } catch (e) {}
+      try {
+        const d = msg && msg.domain === "script" && msg.service_data, ok = r && r.response && r.response.ok;
+        // (Log For Several Tanks saves its water changes as one fish_batch)
+        const wc = d && (msg.service === "fish_log" ? d.type === "wc" : msg.service === "fish_batch" && Array.isArray(d.calls) && d.calls.some((c, i) => c && c.service === "fish_log" && c.data && c.data.type === "wc" && r.response.results && r.response.results[i] && r.response.results[i].ok));
+        if (wc && ok && rvWcCount() >= RV.wcMin) rvHappy("wc");
+      } catch (e) {}
       return r;
     };
   }

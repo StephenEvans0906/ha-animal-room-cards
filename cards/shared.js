@@ -546,7 +546,14 @@ class RoomCardBase extends HTMLElement {
           this._state._askedSettings = null;
         }
       }
-      if (!this._holdPush) this._render();
+      if (this._holdPush) return;
+      // in the app, lists that arrive together (all of them at start, a change to a log entry and its tank) are drawn
+      // once, right after (a microtask: before any timer or the next frame), not once per list
+      if (this._hass && this._hass.local && typeof queueMicrotask === "function") {
+        if (this._pushDue) return;
+        this._pushDue = true;
+        queueMicrotask(() => { this._pushDue = false; if (!this._holdPush) this._render(); });
+      } else this._render();
     }, { type: "todo/item/subscribe", entity_id: eid }));
     // a list that doesn't exist (yet) just stays empty instead of throwing
     this._subs.forEach((p) => p && p.catch && p.catch(() => {}));
