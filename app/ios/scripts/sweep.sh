@@ -50,7 +50,8 @@ run() { # run <tag> <udid> <text size or "">
   case " ${SWEEP_PASSES:-$1} " in *" $1 "*) ;; *) return 0;; esac
   mkdir -p "$D"; rm -f "$D"/ready-* "$D"/go-* "$D"/find-* "$D"/kb-* "$D"/done "$D"/failed
   { cat seed.js; printf '\nwindow.__shotGo = "%s"; window.__shotHold = 60000;' "$D"; [ -n "${SWEEP_ONLY:-}" ] && [ "$SWEEP_ONLY" != all ] && printf ' window.__sweepOnly = "%s".split(" ");' "$SWEEP_ONLY"; printf '\n'; cat app/ios/scripts/sweep-page.js; } > "sweep-$tag.js"
-  SIM="$2" TEST_RUNNER_SIPHON_SWEEP_DIR="$D" TEST_RUNNER_SIPHON_SWEEP_TAG="$tag" TEST_RUNNER_SIPHON_SWEEP_TEXT="$3" TEST_RUNNER_SIPHON_SEED="$PWD/scripts/emulator/seed-backup.json" TEST_RUNNER_SIPHON_SEED_JS="$PWD/sweep-$tag.js" \
+  rm -rf test7Sweep.xcresult
+  SIM="$2" TEST_RUNNER_SHOTS_DIR="$D" TEST_RUNNER_SIPHON_SWEEP_DIR="$D" TEST_RUNNER_SIPHON_SWEEP_TAG="$tag" TEST_RUNNER_SIPHON_SWEEP_TEXT="$3" TEST_RUNNER_SIPHON_SEED="$PWD/scripts/emulator/seed-backup.json" TEST_RUNNER_SIPHON_SEED_JS="$PWD/sweep-$tag.js" \
     app/ios/scripts/test.sh SiphonUITests/SiphonUITests/test7Sweep || bad=1
   mv test7Sweep.log "sweep/$tag.log" 2> /dev/null || true
   python3 - "$D" "sweep/$tag.json" <<'PY'

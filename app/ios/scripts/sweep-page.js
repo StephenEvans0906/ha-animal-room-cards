@@ -152,7 +152,8 @@
       if (last) { var lr = last.getBoundingClientRect(); if (lr.bottom > Math.min(H - ins.b, vv.offsetTop + vv.height) + 1) out.push("last button can't be scrolled into view: " + label(last) + " (bottom " + Math.round(lr.bottom) + " of " + Math.round(H - ins.b) + ")"); }
       s.scrollTop = was;
     }
-    return { name: name, w: W, h: H, insets: ins, keyboard: kb, vvh: Math.round(vv.height), focused: a && a.tagName !== "BODY" ? label(a) : "", issues: out.filter(function (x, i) { return out.indexOf(x) === i; }) };
+    var where = a && /^(INPUT|TEXTAREA)$/.test(a.tagName) ? (function () { var fr = a.getBoundingClientRect(), sc = scroller(a.parentElement); return { field: [Math.round(fr.top), Math.round(fr.bottom)], vvTop: Math.round(vv.offsetTop), pageY: Math.round(window.scrollY), box: sc && sc !== document.scrollingElement ? Math.round(sc.scrollTop) : null }; })() : null;
+    return { name: name, w: W, h: H, insets: ins, keyboard: kb, vvh: Math.round(vv.height), where: where, focused: a && a.tagName !== "BODY" ? label(a) : "", issues: out.filter(function (x, i) { return out.indexOf(x) === i; }) };
   }
   function clear() { if (!$("tips").classList.contains("hidden") && !/quick-tips/.test(window.__sweepName || "")) { var sk = $("tipskip"); if (sk) sk.click(); } $("toast").classList.add("hidden"); }
   async function write(file, text) { if (GO) { try { await P.Filesystem.writeFile({ path: "file://" + GO + "/" + file, data: text, encoding: "utf8" }); } catch (e) { /* the test goes by time */ } } else { (window.__sweepFiles = window.__sweepFiles || {})[file] = text; } }
