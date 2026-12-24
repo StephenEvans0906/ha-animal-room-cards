@@ -8,8 +8,8 @@ const ROOT = path.join(__dirname, "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
 const NOW = "2026-12-24T10:00:00";
-const SCRIPTS = ["cards/shared.js", "app/www/isopodlogic.js", "apps/isopod/src/isolayout.js", "cards/isopod-room-card.js", "app/www/store.js", "apps/isopod/src/isoscripts.js", "apps/isopod/src/isohass.js", "apps/isopod/src/isoapp.js"];
-async function boot({ files = {}, now = NOW, test = true, freeColonies = 3, previewFree = false, native = true, notify = "granted" } = {}) {
+const SCRIPTS = ["cards/shared.js", "app/www/isopodlogic.js", "apps/isopod/src/isolayout.js", "apps/isopod/src/isoguide-data.js", "apps/isopod/src/isoguide.js", "cards/isopod-room-card.js", "app/www/store.js", "apps/isopod/src/isoscripts.js", "apps/isopod/src/isohass.js", "apps/isopod/src/isoapp.js"];
+async function boot({ files = {}, now = NOW, test = true, freeColonies = 3, previewFree = false, native = true, notify = "granted", skip = [] } = {}) {
   const dom = new JSDOM(read("apps/isopod/src/index.html").replace(/<script src="[^"]+"><\/script>/g, ""), { runScripts: "outside-only", url: "https://localhost/", pretendToBeVisual: true });
   const w = dom.window; w.fetch = async () => { throw new Error("offline"); }; w.Element.prototype.scrollIntoView = () => {}; w.scrollTo = () => {};
   const RD = w.Date, t0 = RD.now(), fixed = new RD(now).getTime();
@@ -26,7 +26,7 @@ async function boot({ files = {}, now = NOW, test = true, freeColonies = 3, prev
     App: { addListener(ev, fn) { if (ev === "backButton") backs.push(fn); return { remove() {} }; }, async minimizeApp() { left.n++; } } } };
   w.ARC_DEVICE_DATES = true;
   w.ISO_CONFIG = { appId: "app.onemoretank.isopods", appName: "Isopod Grove", developer: "One More Tank Studio", feedbackEmail: "help@example.com", freeColonies, proOnSale: false, build: { number: 7, commit: "abc1234", date: "2026-12-24", test } };
-  for (const f of SCRIPTS) w.eval(read(f));
+  for (const f of SCRIPTS) if (!skip.includes(f)) w.eval(read(f));
   for (let i = 0; i < 40 && !w.document.querySelector("isopod-room-card"); i++) await tick(20);
   await tick(80);
   const card = w.document.querySelector("isopod-room-card");
