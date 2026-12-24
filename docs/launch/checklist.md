@@ -117,3 +117,9 @@ Click by click with every field: `store/PLAY_CONSOLE.md` section 3b. Prices deci
 - [ ] Production → Create new release → upload → release notes → send for review.
 - [ ] When live: set `site/config.json` to `{"playLive": true}` and push (the website switches to the Get It On Google
       Play button).
+
+## Before The Production Release: App Access (Added 2026-12-24)
+- Play Console's App access ("Sign in details") now lists subscriptions under "restricted". The closed test answered **No**
+  because that bundle gives every tester Pro. For the production bundle (Pro behind a subscription), revisit: answer **Yes**
+  and give reviewers a way to reach the Pro features (they can't buy or use free trials), or confirm with Google that a free
+  core app with an optional subscription can stay **No**. Decide before sending the first production release for review.
