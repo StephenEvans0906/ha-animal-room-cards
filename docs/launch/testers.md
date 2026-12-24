@@ -260,3 +260,9 @@ readiness):
 - How engaged they were (the form's "days opened" answers, number of feedback emails).
 - What feedback you got and what you changed (keep a running list in the group's halfway and final posts).
 - Why the app is ready (the fixes, the real-device checks).
+
+## Paid Testers (Added 2026-12-24)
+Stephen bought Testers Community's Starter plan ($15, 15 testers, 16 days, starting about 4:20 PM AZ on 2026-12-24).
+Their group `testers-community@googlegroups.com` was added to Closed testing (Alpha) alongside `siphon-testers@googlegroups.com`,
+and the Alpha track was opened to all countries (production stays US-only). Expected finish: about 2027-01-09. Their final
+report includes suggested Production Access form answers: check every answer against Siphon's real numbers before using it.
