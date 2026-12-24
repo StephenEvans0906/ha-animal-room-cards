@@ -1444,6 +1444,7 @@ class FishRoomCard extends RoomCardBase {
     if (!this._escDoc) { this._escDoc = true; document.addEventListener("keydown", (e) => { const st = this._state; if (e.key !== "Escape" || e.defaultPrevented || !this.isConnected || !this._app() || document.activeElement === this || !(st.appMenu || st.logSheet || st.sortSheet)) return; e.preventDefault(); this._appBack(1); }); }
     if (ov) { if (s.logSheet) ov.setAttribute("inert", ""); else ov.removeAttribute("inert"); }
     const tpf = r.getElementById("tpfab"); if (tpf) { if (s.logSheet || s.sortSheet) tpf.setAttribute("inert", ""); else tpf.removeAttribute("inert"); }
+    window.ARC.APP.headLevels(r);
     this._appTell();
     this._appDoFocus();
   }
