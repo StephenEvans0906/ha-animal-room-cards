@@ -8,7 +8,7 @@ Draft for 1.0, using the working name (see `docs/launch/isopod-app-names.md`). T
 **Category:** Lifestyle (recommended: it is a pet keeping app, the same shelf as Siphon; Productivity would put it among to-do and office apps) · **Tags:** pets, isopods, hobby
 **Contains ads:** No · **In-app purchases:** No until a product is active (`proOnSale` is false). Then: Pro, optional, through Google Play Billing; proposed like Siphon: $4.99/month, $39.99/year with a 7-day free trial for new customers, or $99.99 lifetime (not decided)
 **Contact email:** siphon.app.help@gmail.com
-**Privacy policy:** TODO. It needs its own page or a version that names this app; Siphon's page does not cover it yet.
+**Privacy policy:** `site/isopod/privacy.html`, published by the Pages workflow at https://stephenevans0906.github.io/ha-animal-room-cards/isopod/privacy.html once merged to main (marked noindex until release; rename it with the app).
 
 ## Short Description (Max 80)
 Track isopod colonies, misting, feeding, splits and sales. Works offline.
@@ -86,5 +86,5 @@ To be re-checked against the built app's code, permissions and libraries, as was
 - [ ] Each feature in the description works in the build (photos, search, orders, supplies, quarantine, widget, backup restore in particular).
 - [ ] Name, app ID and free limit confirmed (3 is the placeholder in `app.config.json`).
 - [ ] Price decided. If Pro is not on sale at release, delete the "Free, With An Optional Pro" block.
-- [ ] Privacy policy published and its address added above.
-- [ ] Icon (512×512), feature graphic (1024×500) and the seven screenshots made.
+- [x] Privacy policy written (`site/isopod/privacy.html`); published when main deploys the site.
+- [x] Icon (512×512), feature graphic (1024×500) and the seven screenshots made: `apps/isopod/store/` (`make-store.js` makes them again from the real app; run it after a rename).
