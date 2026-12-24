@@ -17,7 +17,7 @@
   const css = `
 :host { display: block; }
 .iso-app { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: calc(var(--it, 0px) + 60px) calc(12px + var(--ir, 0px)) calc(var(--ib, 0px) + 88px) calc(12px + var(--il, 0px)); background: radial-gradient(ellipse at top left, #2f4029 0%, var(--w-bg1) 60%), var(--w-bg1); color: var(--w-ink); }
-.iso-wrap { max-width: 760px; margin: 0 auto; }
+.iso-wrap { max-width: 760px; margin: 0 auto; padding-top: 10px; }
 .iso-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 6px; padding: calc(var(--it, 0px) + 6px) calc(10px + var(--ir, 0px)) 6px calc(16px + var(--il, 0px)); background: rgba(20,27,21,.94); border-bottom: 1px solid #36452f; backdrop-filter: blur(6px); }
 .iso-bar h1 { flex: 1; min-width: 0; margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.45em; font-weight: 600; color: var(--w-gold); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .iso-bar .ib { min-width: 48px; min-height: 48px; padding: 0 12px; border-radius: 24px; border: 1px solid #4b5f40; background: rgba(63,90,58,.28); color: var(--w-parch); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
@@ -40,7 +40,7 @@
 .iso-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #36452f; min-height: 48px; }
 .iso-row:first-of-type { border-top: 0; }
 .iso-row .nm { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.iso-row .nm small { display: block; color: var(--w-soft); }
+.iso-row .nm small, .iso-row .nmb small { display: block; color: var(--w-soft); font-size: .88em; }
 .iso-row .go, .iso-btn { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid #5c6e4e; background: rgba(63,90,58,.35); color: var(--w-parch); font: inherit; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
 .iso-row button.nmb { flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 0; cursor: pointer; min-height: 44px; }
 .iso-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }

@@ -8,10 +8,17 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.IsoScripts = api;
 })(typeof self !== "undefined" ? self : this, function (root) {
-  const L = () => (root && root.IsopodLogic) || (typeof require === "function" ? require("./isopodlogic.js") : null);
+  const L = () => (root && root.IsopodLogic) || globalThis.IsopodLogic || (typeof require === "function" ? require("../../../app/www/isopodlogic.js") : null);
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const localToday = (now) => { const d = new Date(now); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const today = (opts) => opts.today || (root && root.ARC && root.ARC.todayStr ? root.ARC.todayStr() : localToday(opts.now != null ? opts.now : Date.now()));
+  // an id no record in these lists has yet: two saves in the same millisecond (samples, a split's two entries) must not share one
+  const freeId = (lists, base) => {
+    const used = new Set();
+    for (const n of ["tanks", "log"]) for (const it of lists[n] || []) { try { const id = JSON.parse(it.description || "{}").id; if (id != null) used.add(String(id)); } catch (e) { /* not JSON */ } }
+    if (!used.has(base)) return base;
+    for (let i = 2; ; i++) if (!used.has(`${base}-${i}`)) return `${base}-${i}`;
+  };
   const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
 
   // isopod_log: one entry on a bin (or a General purchase / sale) → {result:{ok, summary, id}, ops}
@@ -22,7 +29,7 @@
     const r = L().isoLog(bin, data || {}, { now, today: today(opts) });
     if (!r.ok) return { result: r, ops: [] };
     // ids made on the phone start with "app-" (the dashboard's with "ha-"), so the two never meet
-    const entry = { ...r.entry, id: String(r.entry.id).replace(/^ha-/, "app-") };
+    const entry = { ...r.entry, id: freeId(lists, String(r.entry.id).replace(/^ha-/, "app-")) };
     const ops = [{ op: "add", list: "log", summary: r.summary, description: JSON.stringify(entry) }];
     if (bin && r.next) {
       const desc = JSON.stringify(r.next);
@@ -40,12 +47,12 @@
     if (dup) return { result: { ok: false, error: `There is already a bin named ${dup.summary}.` }, ops: [] };
     const num = (v) => { const s = String(v == null ? "" : v).trim().replace("$", ""); return s === "" ? null : /^\d+(\.\d+)?$/.test(s) ? +s : s; };
     const count = String(data.count == null ? "" : data.count).trim();
-    const d = { id: `bin-app-${now}`, added: `${MON[+t.slice(5, 7) - 1]} ${+t.slice(8, 10)}, ${t.slice(0, 4)}`, count };
+    const d = { id: freeId(lists, `bin-app-${now}`), added: `${MON[+t.slice(5, 7) - 1]} ${+t.slice(8, 10)}, ${t.slice(0, 4)}`, count };
     const sz = num(data.starterSize), pr = num(data.starterPrice);
     if (sz != null) d.starterSize = sz;
     if (pr != null) d.starterPrice = pr;
     Object.assign(d, { updated: now, v: 1 });
-    const e = { type: "event", id: `app-${now}`, date: t, sortKey: now, species: sp, event: "Added", updated: now, v: 1 };
+    const e = { type: "event", id: freeId(lists, `app-${now}`), date: t, sortKey: now, species: sp, event: "Added", updated: now, v: 1 };
     if (count) e.qty = count;
     const ops = [
       { op: "add", list: "tanks", summary: sp, description: JSON.stringify(d), status: "completed" },
@@ -68,5 +75,5 @@
     return result;
   }
 
-  return { isopodLog, isopodAdd, runScript, SCRIPTS, parse };
+  return { isopodLog, isopodAdd, runScript, SCRIPTS, parse, freeId };
 });
