@@ -3285,7 +3285,22 @@ class FishRoomCard extends RoomCardBase {
   // The popup (s.sharing = the tank's uid) has a live preview, Layout, Colors, what to Show and Fun Stats; choices are kept per
   // device (localStorage fishroom/pref.share). Share / Save To Photos go through the app (window.ARC.sharePng, app.js); a browser
   // downloads the PNG (and offers the phone's share sheet when it can share files). Hiding "Made With Siphon" is Siphon Pro.
-  _shareOn() { return !!(window.ARC && window.ARC.shareCard); }
+  _shareOn() { return !!(window.ARC && (window.ARC.shareCard || this._lazyHas("share"))); }
+  // Dashboard bundle: Share Tank, Tank Journal, Calculators and the guide data are fetched on first use (build/lazy.js).
+  // In the Siphon app and the tests they are already loaded and ARC.chunk is not there. Resolves true when ready.
+  _lazyHas(name) { const L = window.ARC && window.ARC.chunk; return !!(L && L.has(name)); }
+  _need(name, label) {
+    const L = window.ARC && window.ARC.chunk, p = L && L(name);
+    if (!p) return Promise.resolve(true);
+    return p.then(() => true, () => { this._toast(`Couldn't load ${label}. Check your connection and try again.`); return false; });
+  }
+  // the guide data, asked for by the card itself while drawing: one toast however many cards asked, then a redraw
+  _lazyGuide() {
+    const L = window.ARC && window.ARC.chunk; if (!L || this._guideWait) return;
+    const p = L("guide", true); if (!p) return;
+    this._guideWait = true;
+    p.then(() => { this._guideWait = false; if (this.isConnected) this._render(); }, () => { this._guideWait = false; if (p.fresh && !L.toldGuide) { L.toldGuide = true; this._toast("Couldn't load the species and plant guide. Check your connection."); } });
+  }
   _sharePref() { try { const v = JSON.parse(window.localStorage.getItem("fishroom/pref.share") || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
   // (a phone that can't store it keeps the choice in memory until the card is reloaded)
   _shareSetPref(patch) {
@@ -3427,7 +3442,7 @@ class FishRoomCard extends RoomCardBase {
   // from _bind: the tank popup's 📸 Share Tank, and the Share popup's own controls
   _shareWire(t) {
     const s = this._state;
-    this.shadowRoot.getElementById("sharebtn")?.addEventListener("click", () => { s.sharing = t.uid; s.shGear = null; this._shPhoto = null; this._render(); });
+    this.shadowRoot.getElementById("sharebtn")?.addEventListener("click", async () => { if (!window.ARC.shareCard && !(await this._need("share", "Share Tank"))) return; s.sharing = t.uid; s.shGear = null; this._shPhoto = null; this._render(); });
     if (s.sharing === t.uid && this.shadowRoot.getElementById("shcanvas")) this._shareBind(t);
   }
   // makes the full-size PNG and shares, saves or downloads it; every way ends in a toast
@@ -3468,7 +3483,7 @@ class FishRoomCard extends RoomCardBase {
   // s.jn = {scope: tank uid | "all", back: tank uid | "money" | null, pg}), keeps the choices per device (localStorage
   // fishroom/pref.journal) and shares / saves (app: window.ARC.sharePdf) or opens / downloads the PDF (a browser).
   // Siphon Free: the 📖 button opens the Pro sheet with a blurred preview of page 1 (siphon-pro event, detail.preview).
-  _jnOn() { return !!(window.ARC && window.ARC.journal); }
+  _jnOn() { return !!(window.ARC && (window.ARC.journal || this._lazyHas("journal"))); }
   _jnPref() { try { const v = JSON.parse(window.localStorage.getItem("fishroom/pref.journal") || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? { ...v, ...(this._jnPrefMem || {}) } : { ...(this._jnPrefMem || {}) }; } catch (e) { return { ...(this._jnPrefMem || {}) }; } }
   _jnSetPref(patch) {
     const next = { ...this._jnPref(), ...patch };
@@ -3553,6 +3568,7 @@ class FishRoomCard extends RoomCardBase {
   async _jnOpen(scope, back) {
     const s = this._state;
     if (!this._jnOn()) return;
+    if (!window.ARC.journal && !(await this._need("journal", "Tank Journal"))) return;
     if (scope !== "all" && !this._model().tanks.some((t) => t.uid === scope)) scope = "all";
     if (!this._jnTanks(scope).length) { this._refuse("No Tanks To Put In A Journal"); return; }
     if ((s.editing || s.editLog) && !this._backdropClose("x")) return; // (an edit with unsaved typing asks first)
@@ -4055,7 +4071,7 @@ class FishRoomCard extends RoomCardBase {
 
   // ---- Calculators (free): cards/calculators.js (window.ARC.CALC) draws the popup and does the sums; this block gives it
   // the tanks, opens it (🧮 in the header, the links in a tank's popup) and saves what it works out. Tests: test320...329.
-  _calcOn() { return !!(window.ARC && window.ARC.CALC); }
+  _calcOn() { return !!(window.ARC && (window.ARC.CALC || this._lazyHas("calc"))); }
   // a tank's water: its Volume, else what its dimensions make (approx), in its volume unit
   _calcVolOf(t) {
     const unit = VOL_UNITS.includes(t.volumeUnit) ? t.volumeUnit : "gal", du = DIM_UNITS.includes(t.dimUnit) ? t.dimUnit : "in";
@@ -4109,6 +4125,7 @@ class FishRoomCard extends RoomCardBase {
   }
   // open on a tab; from a tank's popup (tankUid) it is filled in from that tank and ✕ goes back to it
   _calcOpen(tab, tankUid, back) {
+    if (!window.ARC.CALC) { this._need("calc", "Calculators").then((ok) => { if (ok && window.ARC.CALC) this._calcOpen(tab, tankUid, back); }); return; }
     const s = this._state, c = s.calc || (s.calc = { tab: "wc", tank: "", v: {} });
     if (tab) c.tab = tab;
     c.from = tankUid || null; c.back = tankUid && back ? back : null;
@@ -4980,7 +4997,7 @@ class FishRoomCard extends RoomCardBase {
   // A plant row (plants2) can carry `plant` (an id from the guide), set only when the user accepts a match or picks one;
   // its name is never changed. Linking stamps the row's `upd`, so a sync keeps the newer version of each plant.
   // Plant Tips, hidden tips and "Not This" answers are kept on this device only, like Species Tips.
-  _pg() { const P = typeof window !== "undefined" && window.PlantData; return P && typeof P.search === "function" && P.list.length ? P : null; }
+  _pg() { const P = typeof window !== "undefined" && window.PlantData; return P && typeof P.search === "function" && P.list.length ? P : (this._lazyGuide(), null); }
   // for onboarding and others: [{id, n, sci, type, score, via}] best first
   plantSearch(q, limit = 20) { const P = this._pg(); return P ? P.search(q, limit) : []; }
   plantInfo(id) { const P = this._pg(); return P ? P.byId(id) : null; }
@@ -5210,7 +5227,7 @@ class FishRoomCard extends RoomCardBase {
   // ---------- Species guide (app/www/species.js + app/www/species-data.js; tests 330-349) ----------
   // A livestock row can carry `species` (an id from the guide), set only when the user accepts a match or picks one;
   // its name is never changed. Tips (warnings) and "Not This" answers are kept on this device only.
-  _sp() { const S = typeof window !== "undefined" && window.SpeciesData; return S && typeof S.search === "function" && S.list.length ? S : null; }
+  _sp() { const S = typeof window !== "undefined" && window.SpeciesData; return S && typeof S.search === "function" && S.list.length ? S : (this._lazyGuide(), null); }
   // for onboarding and others: [{id, n, sci, g, w, score, via}] best first
   speciesSearch(q, limit = 20, opts) { const S = this._sp(); return S ? S.search(q, limit, opts) : []; }
   speciesInfo(id) { const S = this._sp(); return S ? S.byId(id) : null; }

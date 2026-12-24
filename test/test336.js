@@ -6,17 +6,18 @@ const path = require("path");
 const { JSDOM } = require("jsdom");
 const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
 (async () => {
-  const dist = read("dist/ha-animal-room-cards.js");
-  assert.ok(dist.includes("window.SPECIES_DATA = [") && dist.includes("root.SpeciesData = {"), "bundle has data and rules");
-  assert.ok(dist.indexOf("window.SPECIES_DATA = [") < dist.indexOf("root.SpeciesData = {"), "data before rules");
+  // the dashboard bundle has the rules; the data is its own chunk, fetched on first use (build/lazy.js, test890-test899)
+  const dist = read("dist/ha-animal-room-cards.js"), guide = read("dist/ha-animal-room-cards.guide.js");
+  assert.ok(dist.includes("root.SpeciesData={") && !dist.includes("window.SPECIES_DATA=["), "bundle has the rules, not the data");
+  assert.ok(guide.includes("window.SPECIES_DATA=[") && guide.includes("window.SpeciesData.load(window.SPECIES_DATA)"), "guide chunk has the data and loads it");
   const build = read("build/build.js");
-  assert.ok(build.indexOf("app/www/species-data.js") < build.indexOf("app/www/species.js") && build.indexOf("app/www/species.js") < build.indexOf("cards/animal-room-cards.js"), "build order");
+  assert.ok(build.indexOf("app/www/species.js") < build.indexOf("cards/animal-room-cards.js"), "build order");
   // the bundle runs in a browser and the card can search
   {
     const dom = new JSDOM("<!doctype html><body></body>", { runScripts: "outside-only", url: "https://localhost/" });
     const w = dom.window; w.Element.prototype.scrollIntoView = () => {}; w.scrollTo = () => {};
     w.customElements.define("ha-card", class extends w.HTMLElement {});
-    w.eval(dist);
+    w.eval(dist); w.eval(guide);
     assert.ok(w.SpeciesData && w.SpeciesData.list.length >= 250, "bundle: guide loaded");
     const c = w.document.createElement("fish-room-card"); c.setConfig({ type: "custom:fish-room-card" });
     assert.strictEqual(c.speciesSearch("neon tetra")[0].id, "neon-tetra", "bundle: card search");

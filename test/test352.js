@@ -83,7 +83,7 @@ const pngSize = (b) => ({ w: b.readUInt32BE(16), h: b.readUInt32BE(20), sig: b.s
       const ctx = await browser.newContext({ viewport: { width: W, height: 800 }, isMobile: true, hasTouch: true, acceptDownloads: true });
       const q = await ctx.newPage(); q.on("pageerror", (e) => errors.push(`${W}: ${e.message}`));
       await q.setContent(`<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html{-webkit-text-size-adjust:${Z}%;text-size-adjust:${Z}%} body{margin:0;font-family:sans-serif}</style></head><body></body></html>`);
-      await q.addScriptTag({ content: read("dist/ha-animal-room-cards.js") });
+      for (const f of ["", ".guide", ".share", ".journal", ".calc"]) await q.addScriptTag({ content: read(`dist/ha-animal-room-cards${f}.js`) }); // the bundle and its chunks (build/lazy.js)
       await q.evaluate((DATA) => { document.addEventListener("hass-notification", (e) => { window.__lastToast = e.detail.message; }); const c = document.createElement("fish-room-card"); c.setConfig({}); document.body.appendChild(c);
         c.hass = { states: {}, connection: { subscribeMessage: (cb, m) => { setTimeout(() => cb({ items: DATA[m.entity_id] || [] }), 0); return Promise.resolve(() => {}); }, sendMessagePromise: async () => ({ response: { ok: true } }) }, callService: async () => {} }; }, DATA);
       await q.waitForTimeout(250);
