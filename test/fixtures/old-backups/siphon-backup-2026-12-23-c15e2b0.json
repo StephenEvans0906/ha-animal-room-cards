@@ -1,0 +1,271 @@
+{
+  "format": "fish-room-backup",
+  "version": 1,
+  "exported": "2026-12-23T18:00:00.000Z",
+  "lists": {
+    "tanks": [
+      {
+        "summary": "}Axolotl Straße Axolotl Guppy",
+        "status": "needs_action",
+        "description": "{\"group\":\"Fish\",\"wcDays\":14,\"order\":50,\"size\":\"165 gal\",\"volume\":251,\"volumeUnit\":\"gal\",\"feedDays\":0,\"food\":\"Neon Bowl\",\"started\":\"2021-05-16\",\"waterPreset\":\"custom\",\"waterParams\":[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.6}],\"livestock\":[],\"equipmentList\":[{\"name\":\"Discus Guppy \\tBlue Angel\",\"kind\":\"hob\",\"every\":60}],\"doses\":[{\"what\":\"Java Java\",\"amt\":7,\"unit\":\"mL\",\"every\":7}],\"notes\":\"Axolotl Angel Bowl\\nline two\",\"plants2\":[{\"id\":\"p0\",\"name\":\"`Straße\",\"cells\":[\"fl\",\"mc\"],\"tags\":[\"wood\"],\"added\":\"2021-12-11\",\"gone\":\"2019-12-09\"}],\"archived\":true,\"id\":\"axolotl-stra-e-axolotl-guppy\",\"name\":\"}Axolotl Straße Axolotl Guppy\",\"updated\":1774828901930,\"v\":1,\"fat\":{\"group\":1774828802495,\"wcDays\":1774828802495,\"order\":1774828802495,\"size\":1774828802495,\"volume\":1774828802495,\"volumeUnit\":1774828802495,\"feedDays\":1774828802495,\"food\":1774828802495,\"started\":1774828802495,\"waterPreset\":1774828802495,\"waterParams\":1774828802495,\"equipmentList\":1774828802495,\"equipmentList:Discus Guppy \\tBlue Angel\":1774828802495,\"doses\":1774828802495,\"notes\":1774828802495,\"archived\":1774828802495,\"name\":1774828802495}}"
+      },
+      {
+        "summary": "Moss",
+        "status": "needs_action",
+        "description": "{\"group\":\"Plants\",\"wcDays\":0,\"order\":50,\"size\":\"202 gal\",\"volume\":267,\"volumeUnit\":\"gal\",\"feedDays\":1,\"food\":\"Tank Discus\",\"started\":\"2023-04-27\",\"waterPreset\":\"community\",\"waterParams\":[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.6},{\"k\":\"c_98\",\"name\":\"ñSnail &amp;Pleco \\\\Blue Guppy\",\"unit\":\"mg/L\",\"lo\":0,\"hi\":2}],\"livestock\":[{\"name\":\"Cherry Shrimp\",\"count\":49,\"base\":{\"rid\":\"r-moss-cherryshrimp\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}],\"equipmentList\":[{\"name\":\"Reef Angel Straße\",\"kind\":\"canister\",\"every\":14}],\"doses\":[{\"what\":\"💧Reef ½Angel Snail Pleco Planted ™Ünder Fern Cherry Nano Bl\",\"amt\":1,\"unit\":\"mL\",\"every\":7}],\"notes\":\"\",\"plants2\":[{\"id\":\"p1\",\"name\":\"Snail \\tGuppy Moss Straße Reef Neon 👨‍👩‍👧Big עבריתTank Moss ;Bowl 'Tank Corydo\",\"cells\":[\"fl\",\"mc\"],\"tags\":[],\"added\":\"2026-07-01\"}],\"id\":\"moss\",\"name\":\"Moss\",\"updated\":1774828892313,\"v\":1,\"fat\":{\"group\":1774828804658,\"wcDays\":1774828804658,\"order\":1774828804658,\"size\":1774828804658,\"volume\":1774828804658,\"volumeUnit\":1774828804658,\"feedDays\":1774828804658,\"food\":1774828804658,\"started\":1774828804658,\"waterPreset\":1774828804658,\"waterParams\":1774828804658,\"equipmentList\":1774828804658,\"equipmentList:Reef Angel Straße\":1774828804658,\"doses\":1774828804658,\"notes\":1774828804658,\"name\":1774828804658}}"
+      },
+      {
+        "summary": "Reef 🐟Axolotl",
+        "status": "needs_action",
+        "description": "{\"group\":\"Shrimp\",\"wcDays\":14,\"order\":50,\"size\":\"289 gal\",\"volume\":218,\"volumeUnit\":\"gal\",\"feedDays\":2,\"food\":\"\",\"started\":\"\",\"waterPreset\":\"custom\",\"waterParams\":[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.6}],\"livestock\":[],\"equipmentList\":[{\"name\":\"${x}Éclair\",\"kind\":\"canister\",\"every\":60}],\"doses\":[{\"what\":\"\\tFern Tetra\",\"amt\":16,\"unit\":\"mL\",\"every\":7}],\"notes\":\"\",\"id\":\"reef-axolotl\",\"name\":\"Reef 🐟Axolotl\",\"updated\":1774828805118,\"v\":1,\"fat\":{\"group\":1774828805118,\"wcDays\":1774828805118,\"order\":1774828805118,\"size\":1774828805118,\"volume\":1774828805118,\"volumeUnit\":1774828805118,\"feedDays\":1774828805118,\"food\":1774828805118,\"started\":1774828805118,\"waterPreset\":1774828805118,\"waterParams\":1774828805118,\"equipmentList\":1774828805118,\"equipmentList:${x}Éclair\":1774828805118,\"doses\":1774828805118,\"notes\":1774828805118,\"name\":1774828805118}}"
+      },
+      {
+        "summary": "Big",
+        "status": "needs_action",
+        "description": "{\"group\":\"Fish\",\"wcDays\":0,\"order\":50,\"size\":\"228 gal\",\"volume\":191,\"volumeUnit\":\"gal\",\"feedDays\":1,\"food\":\"Pleco Straße\",\"started\":\"2025-10-08\",\"waterPreset\":\"shrimp\",\"waterParams\":[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.6}],\"livestock\":[{\"name\":\"Cherry Shrimp\",\"count\":32,\"base\":{\"rid\":\"r-big-cherryshrimp\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}],\"equipmentList\":[],\"doses\":[{\"what\":\"🏳️‍🌈Cherry Moss\",\"amt\":10,\"unit\":\"mL\",\"every\":7}],\"notes\":\"\",\"archived\":true,\"archivedWhy\":\"limit\",\"id\":\"big\",\"name\":\"Big\",\"updated\":1774828843998,\"v\":1,\"fat\":{\"group\":1774828809530,\"wcDays\":1774828809530,\"order\":1774828809530,\"size\":1774828809530,\"volume\":1774828809530,\"volumeUnit\":1774828809530,\"feedDays\":1774828809530,\"food\":1774828809530,\"started\":1774828809530,\"waterPreset\":1774828809530,\"waterParams\":1774828809530,\"equipmentList\":1774828809530,\"doses\":1774828809530,\"notes\":1774828809530,\"archived\":1774828809530,\"archivedWhy\":1774828809530,\"name\":1774828809530}}"
+      },
+      {
+        "summary": "Snail Planted ΩShrimp Pleco Cherry Corydoras Shrimp Snail Discus ,Nano Tetra Bowl Moss Tank 🦐Straße 🐌Java Éclair Éclair Nano Ünder 日本Nano Angel Nano 🐌Nano Angel Nano [Big Straße Angel Corydoras `Be",
+        "status": "needs_action",
+        "description": "{\"group\":\"Fish\",\"wcDays\":7,\"order\":50,\"size\":\"175 gal\",\"volume\":23,\"volumeUnit\":\"gal\",\"feedDays\":1,\"food\":\"\\nCherry Cherry\",\"started\":\"2025-12-14\",\"waterPreset\":\"community\",\"waterParams\":[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.6},{\"k\":\"c_35\",\"name\":\"Fern Straße\",\"unit\":\"mg/L\",\"lo\":0,\"hi\":3}],\"livestock\":[],\"equipmentList\":[{\"name\":\"Betta Corydoras Blue\",\"kind\":\"sponge\",\"every\":14}],\"doses\":[{\"what\":\"Fern Java\",\"amt\":4,\"unit\":\"mL\",\"every\":7}],\"notes\":\"\",\"id\":\"snail-planted-shrimp-pleco-cherry-corydoras-shrimp-snail-discus-nano-tetra-bowl-moss-tank-stra-e-java-clair-clair-nano-nder-nano-angel-nano-nano-angel-nano-big-stra-e-angel-corydoras-be\",\"name\":\"Snail Planted ΩShrimp Pleco Cherry Corydoras Shrimp Snail Discus ,Nano Tetra Bowl Moss Tank 🦐Straße 🐌Java Éclair Éclair Nano Ünder 日本Nano Angel Nano 🐌Nano Angel Nano [Big Straße Angel Corydoras `Be\",\"updated\":1774828809846,\"v\":1,\"fat\":{\"group\":1774828809846,\"wcDays\":1774828809846,\"order\":1774828809846,\"size\":1774828809846,\"volume\":1774828809846,\"volumeUnit\":1774828809846,\"feedDays\":1774828809846,\"food\":1774828809846,\"started\":1774828809846,\"waterPreset\":1774828809846,\"waterParams\":1774828809846,\"equipmentList\":1774828809846,\"equipmentList:Betta Corydoras Blue\":1774828809846,\"doses\":1774828809846,\"notes\":1774828809846,\"name\":1774828809846}}"
+      },
+      {
+        "summary": "Betta #Fern Tank Big",
+        "status": "needs_action",
+        "description": "{\"group\":\"Invert\",\"wcDays\":7,\"order\":50,\"size\":\"107 gal\",\"volume\":234,\"volumeUnit\":\"gal\",\"feedDays\":0,\"food\":\"Big Axolotl\",\"started\":\"\",\"waterPreset\":\"planted\",\"waterParams\":[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.6}],\"livestock\":[{\"name\":\"Otocinclus\",\"count\":27,\"base\":{\"rid\":\"r-betta-fern-tank-big-otocinclus\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}],\"equipmentList\":[],\"doses\":[],\"notes\":\"\",\"id\":\"betta-fern-tank-big\",\"name\":\"Betta #Fern Tank Big\",\"updated\":1774828827400,\"v\":1,\"fat\":{\"group\":1774828809937,\"wcDays\":1774828809937,\"order\":1774828809937,\"size\":1774828809937,\"volume\":1774828809937,\"volumeUnit\":1774828809937,\"feedDays\":1774828809937,\"food\":1774828809937,\"started\":1774828809937,\"waterPreset\":1774828809937,\"waterParams\":1774828809937,\"equipmentList\":1774828809937,\"doses\":1774828809937,\"notes\":1774828809937,\"name\":1774828809937}}"
+      },
+      {
+        "summary": "™Betta",
+        "status": "needs_action",
+        "description": "{\"group\":\"Plants\",\"wcDays\":30,\"order\":50,\"size\":\"272 gal\",\"volume\":233,\"volumeUnit\":\"gal\",\"feedDays\":2,\"food\":\"Tetra Big Angel\",\"started\":\"\",\"waterPreset\":\"custom\",\"waterParams\":[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.6},{\"k\":\"c_97\",\"name\":\"Snail\",\"unit\":\"\",\"lo\":0,\"hi\":25}],\"livestock\":[{\"name\":\"Neon Tetra\",\"count\":26,\"base\":{\"rid\":\"r-betta-neontetra\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}],\"equipmentList\":[{\"name\":\"Cherry\",\"kind\":\"sponge\",\"every\":14,\"last\":\"2025-05-06\"}],\"doses\":[],\"notes\":\"\",\"plants2\":[{\"id\":\"p6\",\"name\":\"Discus Axolotl 🐌Éclair 한국Pleco\",\"cells\":[\"fl\",\"mc\"],\"tags\":[\"wood\"],\"added\":\"2025-04-16\",\"gone\":\"2026-11-06\"}],\"paused\":true,\"id\":\"betta\",\"name\":\"™Betta\",\"updated\":1774828850685,\"v\":1,\"fat\":{\"group\":1774828811002,\"wcDays\":1774828811002,\"order\":1774828811002,\"size\":1774828811002,\"volume\":1774828811002,\"volumeUnit\":1774828811002,\"feedDays\":1774828811002,\"food\":1774828811002,\"started\":1774828811002,\"waterPreset\":1774828811002,\"waterParams\":1774828811002,\"equipmentList\":1774828811002,\"equipmentList:Cherry\":1774828811002,\"doses\":1774828811002,\"notes\":1774828811002,\"paused\":1774828811002,\"name\":1774828811002}}"
+      },
+      {
+        "summary": "Straße",
+        "status": "needs_action",
+        "description": "{\"group\":\"Plants\",\"wcDays\":0,\"order\":50,\"size\":\"181 gal\",\"volume\":231,\"volumeUnit\":\"gal\",\"feedDays\":1,\"food\":\"Reef Tetra Fern\",\"started\":\"2026-05-22\",\"waterPreset\":\"shrimp\",\"waterParams\":[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.6},{\"k\":\"c_43\",\"name\":\"#Betta \\\"Angel Planted Tank\",\"unit\":\"mg/L\",\"lo\":0,\"hi\":22}],\"livestock\":[],\"equipmentList\":[{\"name\":\"Éclair Cherry\",\"kind\":\"canister\",\"every\":60}],\"doses\":[],\"notes\":\" Blue Nano Ünder Ünder\\nline two\",\"id\":\"stra-e\",\"name\":\"Straße\",\"updated\":1774828815637,\"v\":1,\"fat\":{\"group\":1774828815637,\"wcDays\":1774828815637,\"order\":1774828815637,\"size\":1774828815637,\"volume\":1774828815637,\"volumeUnit\":1774828815637,\"feedDays\":1774828815637,\"food\":1774828815637,\"started\":1774828815637,\"waterPreset\":1774828815637,\"waterParams\":1774828815637,\"equipmentList\":1774828815637,\"equipmentList:Éclair Cherry\":1774828815637,\"doses\":1774828815637,\"notes\":1774828815637,\"name\":1774828815637}}"
+      },
+      {
+        "summary": "Straße Planted Reef",
+        "status": "needs_action",
+        "description": "{\"group\":\"Amphibian\",\"wcDays\":30,\"order\":50,\"size\":\"226 gal\",\"volume\":207,\"volumeUnit\":\"gal\",\"feedDays\":2,\"food\":\"Neon 中文Planted Java\",\"started\":\"2019-11-14\",\"waterPreset\":\"shrimp\",\"waterParams\":[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.6}],\"livestock\":[],\"equipmentList\":[{\"name\":\"​Tank Java Reef Betta\",\"kind\":\"sponge\",\"every\":60,\"last\":\"2025-01-16\"}],\"doses\":[],\"notes\":\"\",\"id\":\"stra-e-planted-reef\",\"name\":\"Straße Planted Reef\",\"updated\":1774828816167,\"v\":1,\"fat\":{\"group\":1774828816167,\"wcDays\":1774828816167,\"order\":1774828816167,\"size\":1774828816167,\"volume\":1774828816167,\"volumeUnit\":1774828816167,\"feedDays\":1774828816167,\"food\":1774828816167,\"started\":1774828816167,\"waterPreset\":1774828816167,\"waterParams\":1774828816167,\"equipmentList\":1774828816167,\"equipmentList:​Tank Java Reef Betta\":1774828816167,\"doses\":1774828816167,\"notes\":1774828816167,\"name\":1774828816167}}"
+      },
+      {
+        "summary": "Betta",
+        "status": "needs_action",
+        "description": "{\"group\":\"Shrimp\",\"wcDays\":10,\"order\":50,\"size\":\"56 gal\",\"volume\":16,\"volumeUnit\":\"gal\",\"feedDays\":0,\"food\":\"\",\"started\":\"\",\"waterPreset\":\"shrimp\",\"waterParams\":[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.6},{\"k\":\"c_75\",\"name\":\"Angel Shrimp Snail Bowl\",\"unit\":\"\",\"lo\":0,\"hi\":24}],\"livestock\":[],\"equipmentList\":[{\"name\":\"🏳️‍🌈Moss Fern Bowl\",\"kind\":\"sponge\",\"every\":14}],\"doses\":[{\"what\":\"Tank 🏳️‍🌈Guppy\",\"amt\":6,\"unit\":\"mL\",\"every\":1}],\"notes\":\"=SUM(A1)\\nline two\",\"id\":\"betta-2\",\"name\":\"Betta\",\"updated\":1774828819160,\"v\":1,\"fat\":{\"group\":1774828819160,\"wcDays\":1774828819160,\"order\":1774828819160,\"size\":1774828819160,\"volume\":1774828819160,\"volumeUnit\":1774828819160,\"feedDays\":1774828819160,\"food\":1774828819160,\"started\":1774828819160,\"waterPreset\":1774828819160,\"waterParams\":1774828819160,\"equipmentList\":1774828819160,\"equipmentList:🏳️‍🌈Moss Fern Bowl\":1774828819160,\"doses\":1774828819160,\"notes\":1774828819160,\"name\":1774828819160}}"
+      },
+      {
+        "summary": "Guppy Reef Corydoras",
+        "status": "needs_action",
+        "description": "{\"group\":\"Plants\",\"wcDays\":30,\"order\":50,\"size\":\"292 gal\",\"volume\":247,\"volumeUnit\":\"gal\",\"feedDays\":1,\"food\":\"\",\"started\":\"2020-08-25\",\"waterPreset\":\"planted\",\"waterParams\":[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.6},{\"k\":\"c_39\",\"name\":\"Pleco 💧Planted Betta Cherry Nano Neon B\",\"unit\":\"ppm\",\"lo\":0,\"hi\":32}],\"livestock\":[],\"equipmentList\":[{\"name\":\"Ünder Java\",\"kind\":\"canister\",\"every\":14,\"last\":\"2025-01-09\"}],\"doses\":[],\"notes\":\"Reef\\nline two\",\"id\":\"guppy-reef-corydoras\",\"name\":\"Guppy Reef Corydoras\",\"updated\":1774828840669,\"v\":1,\"fat\":{\"group\":1774828822102,\"wcDays\":1774828822102,\"order\":1774828822102,\"size\":1774828822102,\"volume\":1774828822102,\"volumeUnit\":1774828822102,\"feedDays\":1774828822102,\"food\":1774828822102,\"started\":1774828822102,\"waterPreset\":1774828822102,\"waterParams\":1774828822102,\"equipmentList\":1774828840669,\"equipmentList:Ünder Java\":1774828840669,\"doses\":1774828822102,\"notes\":1774828822102,\"name\":1774828822102}}"
+      }
+    ],
+    "log": [
+      {
+        "summary": "2027-12-24 · Snail Planted ΩShrimp Pleco Cherry Corydoras Shrimp Snail Discus ,Nano Tetra Bowl Moss Tank 🦐Straße 🐌Java Éclair Éclair Nano Ünder 日本Nano Angel Nano 🐌Nano Angel Nano [Big Straße Angel Corydoras `Be · Water Change · 68%",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828826559\",\"tankId\":\"snail-planted-shrimp-pleco-cherry-corydoras-shrimp-snail-discus-nano-tetra-bowl-moss-tank-stra-e-java-clair-clair-nano-nder-nano-angel-nano-nano-angel-nano-big-stra-e-angel-corydoras-be\",\"type\":\"wc\",\"date\":\"2027-12-24\",\"sortKey\":1829606426559,\"ts\":1774828826559,\"source\":\"app\",\"updated\":1774828826559,\"v\":1,\"pct\":68,\"note\":\"Bowl /Straße\"}"
+      },
+      {
+        "summary": "2024-01-28 · Betta #Fern Tank Big · Added · Otocinclus · 27",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828827400\",\"tankId\":\"betta-fern-tank-big\",\"type\":\"added\",\"date\":\"2024-01-28\",\"sortKey\":null,\"ts\":1774828827400,\"source\":\"app\",\"updated\":1774828827400,\"v\":1,\"what\":\"Otocinclus\",\"count\":27,\"fx\":{\"row\":\"Otocinclus\",\"to\":27,\"made\":true,\"tank\":\"betta-fern-tank-big\"},\"row\":\"Otocinclus\",\"rid\":\"r-betta-fern-tank-big-otocinclus\"}"
+      },
+      {
+        "summary": "2021-10-27 · Guppy Reef Corydoras · Fed",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828830792\",\"tankId\":\"guppy-reef-corydoras\",\"type\":\"feed\",\"date\":\"2021-10-27\",\"sortKey\":null,\"ts\":1774828830792,\"source\":\"app\",\"updated\":1774828830792,\"v\":1,\"note\":\"Discus Cherry\"}"
+      },
+      {
+        "summary": "2020-12-17 · ™Betta · Added · Neon Tetra · 25",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828831865\",\"tankId\":\"betta\",\"type\":\"added\",\"date\":\"2020-12-17\",\"sortKey\":null,\"ts\":1774828831865,\"source\":\"app\",\"updated\":1774828831865,\"v\":1,\"what\":\"Neon Tetra\",\"count\":25,\"fx\":{\"row\":\"Neon Tetra\",\"to\":25,\"made\":true,\"tank\":\"betta\"},\"row\":\"Neon Tetra\",\"rid\":\"r-betta-neontetra\"}"
+      },
+      {
+        "summary": "2025-11-28 · Straße · Treatment",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828833366\",\"tankId\":\"stra-e\",\"type\":\"treat\",\"date\":\"2025-11-28\",\"sortKey\":null,\"ts\":1774828833366,\"source\":\"app\",\"updated\":1774828833366,\"v\":1}"
+      },
+      {
+        "summary": "2027-12-10 · General · Expense · $800.54",
+        "status": "needs_action",
+        "description": "{\"order\":\"cancelled\",\"seller\":\"Blue Guppy Angel\",\"fee\":13,\"id\":\"app-1774828835637\",\"tankId\":null,\"type\":\"expense\",\"date\":\"2027-12-10\",\"sortKey\":1828396835637,\"ts\":1774828835637,\"source\":\"app\",\"updated\":1774828835637,\"v\":1,\"price\":800.54,\"cat\":\"Food\",\"note\":\"Pleco\"}"
+      },
+      {
+        "summary": "2019-12-02 · ™Betta · Count · Otocinclus · 15",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828839069\",\"tankId\":\"betta\",\"type\":\"count\",\"date\":\"2019-12-02\",\"sortKey\":null,\"ts\":1774828839069,\"source\":\"app\",\"updated\":1774828839069,\"v\":1,\"what\":\"Otocinclus\",\"count\":15,\"fx\":{\"row\":\"Neon Tetra\",\"to\":40,\"from\":25,\"made\":true,\"tank\":\"betta\"},\"row\":\"Neon Tetra\",\"rid\":\"r-betta-neontetra\"}"
+      },
+      {
+        "summary": "2024-11-18 · }Axolotl Straße Axolotl Guppy · Test",
+        "status": "needs_action",
+        "description": "{\"p_ph\":7.3,\"p_temp\":87,\"id\":\"app-1774828840390\",\"tankId\":\"axolotl-stra-e-axolotl-guppy\",\"type\":\"test\",\"date\":\"2024-11-18\",\"sortKey\":1731888040390,\"ts\":1774828840390,\"source\":\"app\",\"updated\":1774828840390,\"v\":1}"
+      },
+      {
+        "summary": "2025-01-09 · Guppy Reef Corydoras · Filter Clean",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828840669\",\"tankId\":\"guppy-reef-corydoras\",\"type\":\"filter\",\"date\":\"2025-01-09\",\"sortKey\":null,\"ts\":1774828840669,\"source\":\"app\",\"updated\":1774828840669,\"v\":1,\"fx\":{\"gear\":{\"Ünder Java\":\"2024-10-18\"},\"on\":\"2025-01-09\",\"tank\":\"guppy-reef-corydoras\"}}"
+      },
+      {
+        "summary": "2027-05-27 · General · Trim",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828841430\",\"tankId\":null,\"type\":\"trim\",\"date\":\"2027-05-27\",\"sortKey\":null,\"ts\":1774828841430,\"source\":\"app\",\"updated\":1774828841430,\"v\":1}"
+      },
+      {
+        "summary": "2020-08-03 · Big · Added · Cherry Shrimp · 32 · $272.76",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828843998\",\"tankId\":\"big\",\"type\":\"added\",\"date\":\"2020-08-03\",\"sortKey\":null,\"ts\":1774828843998,\"source\":\"app\",\"updated\":1774828843998,\"v\":1,\"what\":\"Cherry Shrimp\",\"count\":32,\"price\":272.76,\"fx\":{\"row\":\"Cherry Shrimp\",\"to\":32,\"made\":true,\"tank\":\"big\"},\"row\":\"Cherry Shrimp\",\"rid\":\"r-big-cherryshrimp\"}"
+      },
+      {
+        "summary": "2021-01-21 · Reef 🐟Axolotl · Molt · Cherry Shrimp · 24",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828846785\",\"tankId\":\"reef-axolotl\",\"type\":\"molt\",\"date\":\"2021-01-21\",\"sortKey\":1611187246785,\"ts\":1774828846785,\"source\":\"app\",\"updated\":1774828846785,\"v\":1,\"what\":\"Cherry Shrimp\",\"count\":24,\"note\":\"Moss Planted العربيةÉclair\"}"
+      },
+      {
+        "summary": "2019-01-09 · Reef 🐟Axolotl · Dose",
+        "status": "needs_action",
+        "description": "{\"amount\":29,\"unit\":\"mL\",\"id\":\"app-1774828847126\",\"tankId\":\"reef-axolotl\",\"type\":\"dose\",\"date\":\"2019-01-09\",\"sortKey\":null,\"ts\":1774828847126,\"source\":\"app\",\"updated\":1774828847126,\"v\":1}"
+      },
+      {
+        "summary": "2023-01-05 · ™Betta · Loss · Otocinclus · 14",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828850685\",\"tankId\":\"betta\",\"type\":\"loss\",\"date\":\"2023-01-05\",\"sortKey\":null,\"ts\":1774828850685,\"source\":\"app\",\"updated\":1774828850685,\"v\":1,\"what\":\"Otocinclus\",\"count\":14,\"fx\":{\"row\":\"Neon Tetra\",\"to\":26,\"from\":40,\"made\":true,\"tank\":\"betta\"},\"row\":\"Neon Tetra\",\"rid\":\"r-betta-neontetra\"}"
+      },
+      {
+        "summary": "2019-10-14 · Moss · Molt · Mystery Snail · 33",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828853354\",\"tankId\":\"moss\",\"type\":\"molt\",\"date\":\"2019-10-14\",\"sortKey\":null,\"ts\":1774828853354,\"source\":\"app\",\"updated\":1774828853354,\"v\":1,\"what\":\"Mystery Snail\",\"count\":33,\"note\":\"Blue Guppy\"}"
+      },
+      {
+        "summary": "2024-09-21 · Snail Planted ΩShrimp Pleco Cherry Corydoras Shrimp Snail Discus ,Nano Tetra Bowl Moss Tank 🦐Straße 🐌Java Éclair Éclair Nano Ünder 日本Nano Angel Nano 🐌Nano Angel Nano [Big Straße Angel Corydoras `Be · Note",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828853837\",\"tankId\":\"snail-planted-shrimp-pleco-cherry-corydoras-shrimp-snail-discus-nano-tetra-bowl-moss-tank-stra-e-java-clair-clair-nano-nder-nano-angel-nano-nano-angel-nano-big-stra-e-angel-corydoras-be\",\"type\":\"note\",\"date\":\"2024-09-21\",\"sortKey\":null,\"ts\":1774828853837,\"source\":\"app\",\"updated\":1774828853837,\"v\":1}"
+      },
+      {
+        "summary": "2027-02-25 · Snail Planted ΩShrimp Pleco Cherry Corydoras Shrimp Snail Discus ,Nano Tetra Bowl Moss Tank 🦐Straße 🐌Java Éclair Éclair Nano Ünder 日本Nano Angel Nano 🐌Nano Angel Nano [Big Straße Angel Corydoras `Be · Trim",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828855365\",\"tankId\":\"snail-planted-shrimp-pleco-cherry-corydoras-shrimp-snail-discus-nano-tetra-bowl-moss-tank-stra-e-java-clair-clair-nano-nder-nano-angel-nano-nano-angel-nano-big-stra-e-angel-corydoras-be\",\"type\":\"trim\",\"date\":\"2027-02-25\",\"sortKey\":null,\"ts\":1774828855365,\"source\":\"app\",\"updated\":1774828855365,\"v\":1,\"note\":\"°Ünder Corydoras Axolotl\"}"
+      },
+      {
+        "summary": "2021-03-01 · ™Betta · Note",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828857632\",\"tankId\":\"betta\",\"type\":\"note\",\"date\":\"2021-03-01\",\"sortKey\":null,\"ts\":1774828857632,\"source\":\"app\",\"updated\":1774828857632,\"v\":1}"
+      },
+      {
+        "summary": "2025-02-23 · ™Betta · Test",
+        "status": "needs_action",
+        "description": "{\"p_ph\":7.9,\"p_temp\":89,\"p_no3\":70,\"id\":\"app-1774828857741\",\"tankId\":\"betta\",\"type\":\"test\",\"date\":\"2025-02-23\",\"sortKey\":null,\"ts\":1774828857741,\"source\":\"app\",\"updated\":1774828857741,\"v\":1,\"note\":\"Betta Bowl\"}"
+      },
+      {
+        "summary": "2020-09-25 · General · Dose",
+        "status": "needs_action",
+        "description": "{\"amount\":13,\"unit\":\"mL\",\"id\":\"app-1774828862806\",\"tankId\":null,\"type\":\"dose\",\"date\":\"2020-09-25\",\"sortKey\":null,\"ts\":1774828862806,\"source\":\"app\",\"updated\":1774828862806,\"v\":1}"
+      },
+      {
+        "summary": "2021-05-05 · Big · Dose",
+        "status": "needs_action",
+        "description": "{\"amount\":18,\"unit\":\"mL\",\"id\":\"app-1774828864711\",\"tankId\":\"big\",\"type\":\"dose\",\"date\":\"2021-05-05\",\"sortKey\":1620172864711,\"ts\":1774828864711,\"source\":\"app\",\"updated\":1774828864711,\"v\":1}"
+      },
+      {
+        "summary": "2021-05-19 · Guppy Reef Corydoras · Water Change · العربية · 81%",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828866585\",\"tankId\":\"guppy-reef-corydoras\",\"type\":\"wc\",\"date\":\"2021-05-19\",\"sortKey\":1621382466585,\"ts\":1774828866585,\"source\":\"app\",\"updated\":1774828866585,\"v\":1,\"what\":\"العربية\",\"pct\":81,\"note\":\"Tetra [Java Betta\"}"
+      },
+      {
+        "summary": "2026-01-09 · Guppy Reef Corydoras · Berried · Cherry Shrimp · 32",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828867486\",\"tankId\":\"guppy-reef-corydoras\",\"type\":\"berried\",\"date\":\"2026-01-09\",\"sortKey\":1767916867486,\"ts\":1774828867486,\"source\":\"app\",\"updated\":1774828867486,\"v\":1,\"what\":\"Cherry Shrimp\",\"count\":32}"
+      },
+      {
+        "summary": "2024-12-04 · Snail Planted ΩShrimp Pleco Cherry Corydoras Shrimp Snail Discus ,Nano Tetra Bowl Moss Tank 🦐Straße 🐌Java Éclair Éclair Nano Ünder 日本Nano Angel Nano 🐌Nano Angel Nano [Big Straße Angel Corydoras `Be · Test",
+        "status": "needs_action",
+        "description": "{\"p_ph\":7,\"p_temp\":73,\"id\":\"app-1774828870747\",\"tankId\":\"snail-planted-shrimp-pleco-cherry-corydoras-shrimp-snail-discus-nano-tetra-bowl-moss-tank-stra-e-java-clair-clair-nano-nder-nano-angel-nano-nano-angel-nano-big-stra-e-angel-corydoras-be\",\"type\":\"test\",\"date\":\"2024-12-04\",\"sortKey\":null,\"ts\":1774828870747,\"source\":\"app\",\"updated\":1774828870747,\"v\":1}"
+      },
+      {
+        "summary": "2025-12-14 · ™Betta · Test · é",
+        "status": "needs_action",
+        "description": "{\"p_ph\":5.6,\"p_temp\":83,\"p_no3\":76,\"id\":\"app-1774828879657\",\"tankId\":\"betta\",\"type\":\"test\",\"date\":\"2025-12-14\",\"sortKey\":1765670479657,\"ts\":1774828879657,\"source\":\"app\",\"updated\":1774828879657,\"v\":1,\"what\":\"é\"}"
+      },
+      {
+        "summary": "2019-03-28 · Big · Note",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828883736\",\"tankId\":\"big\",\"type\":\"note\",\"date\":\"2019-03-28\",\"sortKey\":null,\"ts\":1774828883736,\"source\":\"app\",\"updated\":1774828883736,\"v\":1,\"note\":\"Angel Bowl\"}"
+      },
+      {
+        "summary": "2021-04-20 · Snail Planted ΩShrimp Pleco Cherry Corydoras Shrimp Snail Discus ,Nano Tetra Bowl Moss Tank 🦐Straße 🐌Java Éclair Éclair Nano Ünder 日本Nano Angel Nano 🐌Nano Angel Nano [Big Straße Angel Corydoras `Be · Fed",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828886389\",\"tankId\":\"snail-planted-shrimp-pleco-cherry-corydoras-shrimp-snail-discus-nano-tetra-bowl-moss-tank-stra-e-java-clair-clair-nano-nder-nano-angel-nano-nano-angel-nano-big-stra-e-angel-corydoras-be\",\"type\":\"feed\",\"date\":\"2021-04-20\",\"sortKey\":null,\"ts\":1774828886389,\"source\":\"app\",\"updated\":1774828886389,\"v\":1}"
+      },
+      {
+        "summary": "2024-08-18 · Straße Planted Reef · Fed",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828888004\",\"tankId\":\"stra-e-planted-reef\",\"type\":\"feed\",\"date\":\"2024-08-18\",\"sortKey\":1723939288004,\"ts\":1774828888004,\"source\":\"app\",\"updated\":1774828888004,\"v\":1}"
+      },
+      {
+        "summary": "2020-07-14 · Moss · Count · Cherry Shrimp · 49",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828892313\",\"tankId\":\"moss\",\"type\":\"count\",\"date\":\"2020-07-14\",\"sortKey\":null,\"ts\":1774828892313,\"source\":\"app\",\"updated\":1774828892313,\"v\":1,\"what\":\"Cherry Shrimp\",\"count\":49,\"fx\":{\"row\":\"Cherry Shrimp\",\"to\":49,\"made\":true,\"tank\":\"moss\"},\"row\":\"Cherry Shrimp\",\"rid\":\"r-moss-cherryshrimp\"}"
+      },
+      {
+        "summary": "2022-10-13 · ™Betta · Treatment",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828896927\",\"tankId\":\"betta\",\"type\":\"treat\",\"date\":\"2022-10-13\",\"sortKey\":null,\"ts\":1774828896927,\"source\":\"app\",\"updated\":1774828896927,\"v\":1,\"note\":\"Tank\"}"
+      },
+      {
+        "summary": "2022-08-28 · Betta #Fern Tank Big · Molt · Mystery Snail · 39",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828900879\",\"tankId\":\"betta-fern-tank-big\",\"type\":\"molt\",\"date\":\"2022-08-28\",\"sortKey\":1661644900879,\"ts\":1774828900879,\"source\":\"app\",\"updated\":1774828900879,\"v\":1,\"what\":\"Mystery Snail\",\"count\":39}"
+      }
+    ],
+    "supplies": [
+      {
+        "summary": "Blue Moss",
+        "status": "needs_action",
+        "description": "{\"id\":\"sup-1774828907782-0\",\"name\":\"Angel Guppy Fern Tank Pleco Straße ½Reef ﻿Java Guppy +Big \\nÉclair Tetra Snail #Ünder 日本Big Shrimp Straße العربيةGuppy Planted Snail #Tank Reef\",\"kind\":\"med\",\"qty\":5,\"low\":1,\"price\":38,\"updated\":1774828907782,\"v\":1}"
+      },
+      {
+        "summary": "Planted Discus",
+        "status": "needs_action",
+        "description": "{\"id\":\"sup-1774828908782-1\",\"name\":\"'Corydoras [Big\",\"kind\":\"med\",\"qty\":2,\"low\":1,\"price\":56,\"updated\":1774828908782,\"v\":1}"
+      },
+      {
+        "summary": "Éclair",
+        "status": "completed",
+        "description": "{\"id\":\"sup-1774828909782-2\",\"name\":\"Discus\",\"kind\":\"med\",\"qty\":0,\"low\":3,\"price\":22,\"updated\":1774828909782,\"v\":1}"
+      },
+      {
+        "summary": "?Java Betta",
+        "status": "needs_action",
+        "description": "{\"id\":\"sup-1774828910782-3\",\"name\":\"Ünder Pleco 🐌Angel Fern\",\"kind\":\"food\",\"qty\":6,\"low\":1,\"price\":24,\"updated\":1774828910782,\"v\":1}"
+      },
+      {
+        "summary": "Big Fern",
+        "status": "completed",
+        "description": "{\"id\":\"sup-1774828911782-4\",\"name\":\"Neon ,Reef\",\"kind\":\"test\",\"qty\":1,\"low\":3,\"price\":1,\"updated\":1774828911782,\"v\":1}"
+      },
+      {
+        "summary": "Tetra Nano ·Bowl",
+        "status": "needs_action",
+        "description": "{\"id\":\"sup-1774828912782-5\",\"name\":\"Guppy\",\"kind\":\"food\",\"qty\":6,\"low\":2,\"price\":6,\"updated\":1774828912782,\"v\":1}"
+      },
+      {
+        "summary": "&amp;Reef",
+        "status": "completed",
+        "description": "{\"id\":\"sup-1774828913782-6\",\"name\":\"Tank #1\",\"kind\":\"test\",\"qty\":7,\"low\":1,\"price\":28,\"updated\":1774828913782,\"v\":1}"
+      }
+    ],
+    "notes": [],
+    "deleted": [
+      {
+        "summary": "app-1774828862551",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828862551\",\"list\":\"log\",\"deleted\":1774828901930,\"summary\":\"2024-05-23 · }Axolotl Straße Axolotl Guppy · Count · Cherry Shrimp · 28\",\"v\":1}"
+      },
+      {
+        "summary": "app-1774828874752",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1774828874752\",\"list\":\"log\",\"deleted\":1774828906782,\"summary\":\"2023-11-23 · Reef 🐟Axolotl · Sale · Neon Tetra · 7 · $321.30\",\"v\":1}"
+      }
+    ]
+  }
+}

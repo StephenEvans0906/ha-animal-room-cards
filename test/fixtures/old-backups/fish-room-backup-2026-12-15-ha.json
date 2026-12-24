@@ -1,0 +1,134 @@
+{
+  "format": "fish-room-backup",
+  "version": 1,
+  "exported": "2026-12-15T20:00:00.000Z",
+  "lists": {
+    "tanks": [
+      {
+        "summary": "Blue Dreams",
+        "status": "needs_action",
+        "description": "{\"equipmentList\":[{\"kind\":\"hob\",\"name\":\"Hang On Back\"}],\"id\":\"blue-dreams\",\"livestock\":[{\"count\":29,\"name\":\"Blue Dream Shrimp\"}],\"name\":\"Blue Dreams\"}"
+      },
+      {
+        "summary": "Murder Bowl 75g",
+        "status": "needs_action",
+        "description": "{\"equipmentList\":[{\"kind\":\"canister\",\"last\":\"2026-12-14\",\"name\":\"Fluval 407\"},{\"kind\":\"sponge\",\"name\":\"Air Sponge\",\"last\":\"2026-12-14\"},{\"kind\":\"heater\",\"name\":\"Heater\"}],\"id\":\"murder-bowl\",\"livestock\":[{\"count\":12,\"name\":\"Neon Tetra (Paracheirodon)\"},{\"count\":40,\"name\":\"Cherry Shrimp\"},{\"count\":null,\"name\":\"Otto\"}],\"name\":\"Murder Bowl 75g\"}"
+      },
+      {
+        "summary": "Axolotl 75g",
+        "status": "needs_action",
+        "description": "{\"id\":\"axolotl-75\",\"livestock\":[{\"count\":null,\"name\":\"Axolotl\"}],\"name\":\"Axolotl 75g\"}"
+      }
+    ],
+    "log": [
+      {
+        "summary": "2026-12-10 · Murder Bowl 75g · Water Change · 50%",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-0\",\"tankId\":\"murder-bowl\",\"type\":\"wc\",\"date\":\"2026-12-10\",\"sortKey\":1796918400123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1,\"pct\":50}"
+      },
+      {
+        "summary": "2026-12-11 · Blue Dreams · Sale · Blue Dream Shrimp · 3 · $12.50",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-1\",\"tankId\":\"blue-dreams\",\"type\":\"sale\",\"date\":\"2026-12-11\",\"sortKey\":1797004800123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1,\"what\":\"Blue Dream Shrimp\",\"count\":3,\"price\":12.5,\"buyer\":\"Bob\",\"cat\":\"Other\"}"
+      },
+      {
+        "summary": "2026-12-11 · Blue Dreams · Sale · Blue Dream Shrimp · 2 · $7",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-2\",\"tankId\":\"blue-dreams\",\"type\":\"sale\",\"date\":\"2026-12-11\",\"sortKey\":1797004800123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1,\"what\":\"Blue Dream Shrimp\",\"count\":2,\"price\":7,\"cat\":\"Shrimp\"}"
+      },
+      {
+        "summary": "2026-12-12 · Pluto's 20L · Test · pH 7.4 · Nitrate 20 ppm",
+        "status": "needs_action",
+        "description": "{\"p_ph\":7.4,\"p_no3\":20,\"id\":\"ha-1797350400123-3\",\"type\":\"test\",\"tankId\":\"pluto-20l\",\"date\":\"2026-12-12\",\"sortKey\":1797091200123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1}"
+      },
+      {
+        "summary": "2026-12-12 · Murder Bowl 75g · Loss · neon tetra · 2",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-4\",\"tankId\":\"murder-bowl\",\"type\":\"loss\",\"date\":\"2026-12-12\",\"sortKey\":1797091200123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1,\"what\":\"neon tetra\",\"count\":2,\"note\":\"ich\"}"
+      },
+      {
+        "summary": "2026-12-12 · Murder Bowl 75g · Added · Otocinclus · 5",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-5\",\"tankId\":\"murder-bowl\",\"type\":\"added\",\"date\":\"2026-12-12\",\"sortKey\":1797091200123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1,\"what\":\"Otocinclus\",\"count\":5}"
+      },
+      {
+        "summary": "2026-12-12 · Murder Bowl 75g · Added · otto · 4",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-6\",\"tankId\":\"murder-bowl\",\"type\":\"added\",\"date\":\"2026-12-12\",\"sortKey\":1797091200123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1,\"what\":\"otto\",\"count\":4}"
+      },
+      {
+        "summary": "2026-12-13 · Blue Dreams · Count · 25",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-7\",\"tankId\":\"blue-dreams\",\"type\":\"count\",\"date\":\"2026-12-13\",\"sortKey\":1797177600123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1,\"count\":25}"
+      },
+      {
+        "summary": "2026-12-13 · Blue Dreams · Birth · 6",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-8\",\"tankId\":\"blue-dreams\",\"type\":\"birth\",\"date\":\"2026-12-13\",\"sortKey\":1797177600123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1,\"count\":6}"
+      },
+      {
+        "summary": "2026-12-13 · Axolotl 75g · Birth · 3",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-9\",\"tankId\":\"axolotl-75\",\"type\":\"birth\",\"date\":\"2026-12-13\",\"sortKey\":1797177600123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1,\"count\":3}"
+      },
+      {
+        "summary": "2026-12-13 · Murder Bowl 75g · Filter Clean · fluval",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-10\",\"tankId\":\"murder-bowl\",\"type\":\"filter\",\"date\":\"2026-12-13\",\"sortKey\":1797177600123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1,\"what\":\"fluval\"}"
+      },
+      {
+        "summary": "2026-12-14 · Murder Bowl 75g · Filter Clean",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-11\",\"tankId\":\"murder-bowl\",\"type\":\"filter\",\"date\":\"2026-12-14\",\"sortKey\":1797264000123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1}"
+      },
+      {
+        "summary": "2026-12-14 · Blue Dreams · Filter Clean · hob",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-12\",\"tankId\":\"blue-dreams\",\"type\":\"filter\",\"date\":\"2026-12-14\",\"sortKey\":1797264000123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1,\"what\":\"hob\"}"
+      },
+      {
+        "summary": "2026-12-14 · General · Sale · Moss · 1 · $1234567",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-13\",\"tankId\":null,\"type\":\"sale\",\"date\":\"2026-12-14\",\"sortKey\":1797264000123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1,\"what\":\"Moss\",\"count\":1,\"price\":1234567,\"cat\":\"Other\"}"
+      },
+      {
+        "summary": "2026-12-14 · General · Expense · Food · $0.50",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-14\",\"tankId\":null,\"type\":\"expense\",\"date\":\"2026-12-14\",\"sortKey\":1797264000123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1,\"what\":\"Food\",\"price\":0.5,\"cat\":\"Other\"}"
+      },
+      {
+        "summary": "2026-12-15 · Prawn 75g · Water_top-Off",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-15\",\"tankId\":\"prawn-75\",\"type\":\"water_top-off\",\"date\":\"2026-12-15\",\"sortKey\":1797350400123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1}"
+      },
+      {
+        "summary": "2026-12-15 · Prawn 75g · Fed · Pellets",
+        "status": "needs_action",
+        "description": "{\"amount\":2,\"unit\":\"pinch\",\"id\":\"ha-1797350400123-16\",\"tankId\":\"prawn-75\",\"type\":\"feed\",\"date\":\"2026-12-15\",\"sortKey\":1797350400123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1,\"what\":\"Pellets\"}"
+      },
+      {
+        "summary": "2026-12-15 · Prawn 75g · Molt · prawn",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-17\",\"tankId\":\"prawn-75\",\"type\":\"molt\",\"date\":\"2026-12-15\",\"sortKey\":1797350400123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1,\"what\":\"prawn\"}"
+      },
+      {
+        "summary": "2026-12-15 · Blue Dreams · Loss · x",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-18\",\"tankId\":\"blue-dreams\",\"type\":\"loss\",\"date\":\"2026-12-15\",\"sortKey\":1797350400123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1,\"what\":\"x\",\"count\":0}"
+      },
+      {
+        "summary": "2026-01-02 · Blue Dreams · Sale · 1 · $0",
+        "status": "needs_action",
+        "description": "{\"id\":\"ha-1797350400123-19\",\"tankId\":\"blue-dreams\",\"type\":\"sale\",\"date\":\"2026-01-02\",\"sortKey\":1767369600123,\"ts\":1797350400123,\"source\":\"ha\",\"updated\":1797350400123,\"v\":1,\"count\":1,\"price\":0,\"cat\":\"Other\"}"
+      }
+    ],
+    "supplies": [],
+    "notes": [
+      {
+        "summary": "Order more food",
+        "status": "needs_action",
+        "description": ""
+      }
+    ]
+  }
+}

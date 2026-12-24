@@ -1,0 +1,350 @@
+{
+  "format": "fish-room-backup",
+  "version": 1,
+  "exported": "2026-12-18T18:00:00.000Z",
+  "lists": {
+    "tanks": [
+      {
+        "summary": "한국Betta",
+        "status": "needs_action",
+        "description": "{\"group\":\"Fish\",\"wcDays\":30,\"order\":50,\"size\":\"287 gal\",\"volume\":241,\"volumeUnit\":\"gal\",\"feedDays\":1,\"food\":\"Fern Discus Ünder Planted\",\"started\":\"2020-04-20\",\"waterPreset\":\"shrimp\",\"waterParams\":[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.6}],\"livestock\":[{\"name\":\"Neon Tetra\",\"count\":8,\"base\":{\"rid\":\"r-betta-neontetra\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}},{\"name\":\"Otocinclus\",\"count\":37,\"base\":{\"rid\":\"r-betta-otocinclus\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}},{\"name\":\"Fern  Fern Guppy Blue\",\"count\":15,\"base\":{\"rid\":\"r-betta-fernfernguppyblue\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}],\"equipmentList\":[{\"name\":\" · Nano\",\"kind\":\"sponge\",\"every\":30,\"last\":\"2025-04-21\"}],\"doses\":[],\"notes\":\"\",\"id\":\"betta\",\"name\":\"한국Betta\",\"updated\":1772064118381,\"v\":1}"
+      },
+      {
+        "summary": "Éclair Java %Bowl",
+        "status": "needs_action",
+        "description": "{\"group\":\"Fish\",\"wcDays\":14,\"order\":50,\"size\":\"95 gal\",\"volume\":229,\"volumeUnit\":\"gal\",\"feedDays\":1,\"food\":\"Big\",\"started\":\"2019-04-26\",\"waterPreset\":\"community\",\"waterParams\":[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.6}],\"livestock\":[{\"name\":\"Neon Tetra\",\"count\":11,\"base\":{\"rid\":\"r-clair-java-bowl-neontetra\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}],\"equipmentList\":[],\"doses\":[],\"notes\":\"Betta Discus 👨‍👩‍👧Corydoras\\nline two\",\"id\":\"clair-java-bowl\",\"name\":\"Éclair Java %Bowl\",\"updated\":1772064092255,\"v\":1}"
+      },
+      {
+        "summary": "™Axolotl Straße Ünder",
+        "status": "needs_action",
+        "description": "{\"group\":\"Shrimp\",\"wcDays\":0,\"order\":50,\"size\":\"203 gal\",\"volume\":100,\"volumeUnit\":\"gal\",\"feedDays\":2,\"food\":\"'Axolotl Planted\",\"started\":\"2019-10-23\",\"waterPreset\":\"community\",\"waterParams\":[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.6},{\"k\":\"c_66\",\"name\":\"Betta Angel Pleco Moss\",\"unit\":\"\",\"lo\":0,\"hi\":38}],\"livestock\":[{\"name\":\"Mystery Snail\",\"count\":11,\"base\":{\"rid\":\"r-axolotl-stra-e-nder-mysterysnail\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}},{\"name\":\"Cherry Shrimp\",\"count\":30,\"base\":{\"rid\":\"r-axolotl-stra-e-nder-cherryshrimp\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}],\"equipmentList\":[{\"name\":\"Bowl\",\"kind\":\"sponge\",\"every\":30,\"last\":\"2025-05-16\"}],\"doses\":[],\"notes\":\"\",\"id\":\"axolotl-stra-e-nder\",\"name\":\"™Axolotl Straße Ünder\",\"updated\":1772064072090,\"v\":1}"
+      }
+    ],
+    "log": [
+      {
+        "summary": "2021-06-17 · Éclair Java %Bowl · Berried · Cherry Shrimp",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064008403\",\"tankId\":\"clair-java-bowl\",\"type\":\"berried\",\"date\":\"2021-06-17\",\"sortKey\":1623888008403,\"ts\":1772064008403,\"source\":\"app\",\"updated\":1772064008403,\"v\":1,\"what\":\"Cherry Shrimp\"}"
+      },
+      {
+        "summary": "2025-05-16 · ™Axolotl Straße Ünder · Filter Clean",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064010093\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"filter\",\"date\":\"2025-05-16\",\"sortKey\":null,\"ts\":1772064010093,\"source\":\"app\",\"updated\":1772064010093,\"v\":1,\"note\":\"½Éclair Planted Neon\",\"fx\":{\"gear\":{\"Bowl\":\"2021-08-25\"},\"on\":\"2025-05-16\",\"tank\":\"axolotl-stra-e-nder\"}}"
+      },
+      {
+        "summary": "2020-04-11 · ™Axolotl Straße Ünder · Berried · Otocinclus · 8",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064014365\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"berried\",\"date\":\"2020-04-11\",\"sortKey\":null,\"ts\":1772064014365,\"source\":\"app\",\"updated\":1772064014365,\"v\":1,\"what\":\"Otocinclus\",\"count\":8}"
+      },
+      {
+        "summary": "2020-10-01 · Éclair Java %Bowl · Treat",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064014766\",\"tankId\":\"clair-java-bowl\",\"type\":\"treat\",\"date\":\"2020-10-01\",\"sortKey\":null,\"ts\":1772064014766,\"source\":\"app\",\"updated\":1772064014766,\"v\":1}"
+      },
+      {
+        "summary": "2022-01-11 · ™Axolotl Straße Ünder · Berried · Neon Tetra",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064018345\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"berried\",\"date\":\"2022-01-11\",\"sortKey\":null,\"ts\":1772064018345,\"source\":\"app\",\"updated\":1772064018345,\"v\":1,\"what\":\"Neon Tetra\",\"count\":0}"
+      },
+      {
+        "summary": "2022-11-15 · ™Axolotl Straße Ünder · Berried · éBlue Cherry Blue · 31",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064018657\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"berried\",\"date\":\"2022-11-15\",\"sortKey\":null,\"ts\":1772064018657,\"source\":\"app\",\"updated\":1772064018657,\"v\":1,\"what\":\"éBlue Cherry Blue\",\"count\":31,\"note\":\"العربيةNano °Cherry Neon\"}"
+      },
+      {
+        "summary": "2022-09-13 · 한국Betta · Count · Neon Tetra · 50",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064023219\",\"tankId\":\"betta\",\"type\":\"count\",\"date\":\"2022-09-13\",\"sortKey\":null,\"ts\":1772064023219,\"source\":\"app\",\"updated\":1772064023219,\"v\":1,\"what\":\"Neon Tetra\",\"count\":50,\"fx\":{\"row\":\"Neon Tetra\",\"to\":50,\"made\":true,\"tank\":\"betta\"},\"row\":\"Neon Tetra\",\"rid\":\"r-betta-neontetra\"}"
+      },
+      {
+        "summary": "2023-11-20 · 한국Betta · Sale · \"Blue · $461.96",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064026633\",\"tankId\":\"betta\",\"type\":\"sale\",\"date\":\"2023-11-20\",\"sortKey\":null,\"ts\":1772064026633,\"source\":\"app\",\"updated\":1772064026633,\"v\":1,\"what\":\"\\\"Blue\",\"price\":461.96,\"cat\":\"Fish\",\"note\":\"`Guppy\",\"fx\":{\"tank\":\"betta\"}}"
+      },
+      {
+        "summary": "2019-04-10 · ™Axolotl Straße Ünder · Birth · éÉclair Blue ﻿Cherry Straße · 32",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064031579\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"birth\",\"date\":\"2019-04-10\",\"sortKey\":1554854431579,\"ts\":1772064031579,\"source\":\"app\",\"updated\":1772064031579,\"v\":1,\"what\":\"éÉclair Blue ﻿Cherry Straße\",\"count\":32,\"fx\":{\"tank\":\"axolotl-stra-e-nder\"}}"
+      },
+      {
+        "summary": "2020-01-18 · ™Axolotl Straße Ünder · Count · Mystery Snail · 11",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064032277\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"count\",\"date\":\"2020-01-18\",\"sortKey\":null,\"ts\":1772064032277,\"source\":\"app\",\"updated\":1772064032277,\"v\":1,\"what\":\"Mystery Snail\",\"count\":11,\"note\":\"Planted Bowl Java\",\"fx\":{\"row\":\"Mystery Snail\",\"to\":11,\"made\":true,\"tank\":\"axolotl-stra-e-nder\"},\"row\":\"Mystery Snail\",\"rid\":\"r-axolotl-stra-e-nder-mysterysnail\"}"
+      },
+      {
+        "summary": "2021-04-06 · Éclair Java %Bowl · Treat",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064034154\",\"tankId\":\"clair-java-bowl\",\"type\":\"treat\",\"date\":\"2021-04-06\",\"sortKey\":null,\"ts\":1772064034154,\"source\":\"app\",\"updated\":1772064034154,\"v\":1}"
+      },
+      {
+        "summary": "2027-02-22 · 한국Betta · Loss · Cherry Shrimp · 12",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064037085\",\"tankId\":\"betta\",\"type\":\"loss\",\"date\":\"2027-02-22\",\"sortKey\":null,\"ts\":1772064037085,\"source\":\"app\",\"updated\":1772064037085,\"v\":1,\"what\":\"Cherry Shrimp\",\"count\":12,\"note\":\"Corydoras\",\"fx\":{\"row\":\"Neon Tetra\",\"to\":38,\"from\":50,\"made\":true,\"tank\":\"betta\"},\"row\":\"Neon Tetra\",\"rid\":\"r-betta-neontetra\"}"
+      },
+      {
+        "summary": "2024-06-17 · Éclair Java %Bowl · Berried · Otocinclus · 3",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064040138\",\"tankId\":\"clair-java-bowl\",\"type\":\"berried\",\"date\":\"2024-06-17\",\"sortKey\":null,\"ts\":1772064040138,\"source\":\"app\",\"updated\":1772064040138,\"v\":1,\"what\":\"Otocinclus\",\"count\":3,\"note\":\"Cherry\"}"
+      },
+      {
+        "summary": "2020-11-03 · ™Axolotl Straße Ünder · Berried · Neon Tetra · 15",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064044734\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"berried\",\"date\":\"2020-11-03\",\"sortKey\":null,\"ts\":1772064044734,\"source\":\"app\",\"updated\":1772064044734,\"v\":1,\"what\":\"Neon Tetra\",\"count\":15,\"note\":\"Cherry Java\"}"
+      },
+      {
+        "summary": "2027-11-18 · ™Axolotl Straße Ünder · Dose",
+        "status": "needs_action",
+        "description": "{\"amount\":18,\"unit\":\"mL\",\"id\":\"app-1772064049521\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"dose\",\"date\":\"2027-11-18\",\"sortKey\":null,\"ts\":1772064049521,\"source\":\"app\",\"updated\":1772064049521,\"v\":1}"
+      },
+      {
+        "summary": "2024-04-27 · Éclair Java %Bowl · Berried · Mystery Snail · 24",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064050865\",\"tankId\":\"clair-java-bowl\",\"type\":\"berried\",\"date\":\"2024-04-27\",\"sortKey\":null,\"ts\":1772064050865,\"source\":\"app\",\"updated\":1772064050865,\"v\":1,\"what\":\"Mystery Snail\",\"count\":24}"
+      },
+      {
+        "summary": "2019-05-03 · 한국Betta · Birth · Mystery Snail · 1",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064051642\",\"tankId\":\"betta\",\"type\":\"birth\",\"date\":\"2019-05-03\",\"sortKey\":null,\"ts\":1772064051642,\"source\":\"app\",\"updated\":1772064051642,\"v\":1,\"what\":\"Mystery Snail\",\"count\":1,\"fx\":{\"tank\":\"betta\"},\"row\":\"Neon Tetra\",\"rid\":\"r-betta-neontetra\"}"
+      },
+      {
+        "summary": "2021-11-03 · 한국Betta · Trim",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064053637\",\"tankId\":\"betta\",\"type\":\"trim\",\"date\":\"2021-11-03\",\"sortKey\":1635897653637,\"ts\":1772064053637,\"source\":\"app\",\"updated\":1772064053637,\"v\":1}"
+      },
+      {
+        "summary": "2026-12-04 · 한국Betta · Expense · $147",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064056742\",\"tankId\":\"betta\",\"type\":\"expense\",\"date\":\"2026-12-04\",\"sortKey\":null,\"ts\":1772064056742,\"source\":\"app\",\"updated\":1772064056742,\"v\":1,\"price\":147,\"cat\":\"Fish\"}"
+      },
+      {
+        "summary": "2021-09-19 · Éclair Java %Bowl · Test · ·",
+        "status": "needs_action",
+        "description": "{\"p_ph\":7.5,\"p_temp\":62,\"id\":\"app-1772064058080\",\"tankId\":\"clair-java-bowl\",\"type\":\"test\",\"date\":\"2021-09-19\",\"sortKey\":null,\"ts\":1772064058080,\"source\":\"app\",\"updated\":1772064058080,\"v\":1,\"what\":\"·\"}"
+      },
+      {
+        "summary": "2021-07-09 · ™Axolotl Straße Ünder · Fed",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064060151\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"feed\",\"date\":\"2021-07-09\",\"sortKey\":null,\"ts\":1772064060151,\"source\":\"app\",\"updated\":1772064060151,\"v\":1}"
+      },
+      {
+        "summary": "2023-02-03 · 한국Betta · Sale · Mystery Snail · 40 · $74",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064062472\",\"tankId\":\"betta\",\"type\":\"sale\",\"date\":\"2023-02-03\",\"sortKey\":null,\"ts\":1772064062472,\"source\":\"app\",\"updated\":1772064062472,\"v\":1,\"what\":\"Mystery Snail\",\"count\":40,\"price\":74,\"cat\":\"Fish\",\"fx\":{\"row\":\"Neon Tetra\",\"to\":0,\"from\":38,\"made\":true,\"tank\":\"betta\"},\"row\":\"Neon Tetra\",\"rid\":\"r-betta-neontetra\"}"
+      },
+      {
+        "summary": "2024-07-18 · General · Expense · $572.62",
+        "status": "needs_action",
+        "description": "{\"order\":\"arrived\",\"seller\":\"Pleco 한국Angel Angel Big\",\"fee\":14,\"id\":\"app-1772064064259\",\"tankId\":null,\"type\":\"expense\",\"date\":\"2024-07-18\",\"sortKey\":null,\"ts\":1772064064259,\"source\":\"app\",\"updated\":1772064064259,\"v\":1,\"price\":572.62,\"cat\":\"Other\",\"note\":\"Big Axolotl °Tetra Shrimp\"}"
+      },
+      {
+        "summary": "2021-12-01 · 한국Betta · Trim",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064068445\",\"tankId\":\"betta\",\"type\":\"trim\",\"date\":\"2021-12-01\",\"sortKey\":null,\"ts\":1772064068445,\"source\":\"app\",\"updated\":1772064068445,\"v\":1}"
+      },
+      {
+        "summary": "2019-10-12 · ™Axolotl Straße Ünder · Added · Cherry Shrimp · 30",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064072090\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"added\",\"date\":\"2019-10-12\",\"sortKey\":null,\"ts\":1772064072090,\"source\":\"app\",\"updated\":1772064072090,\"v\":1,\"what\":\"Cherry Shrimp\",\"count\":30,\"fx\":{\"row\":\"Cherry Shrimp\",\"to\":30,\"made\":true,\"tank\":\"axolotl-stra-e-nder\"},\"row\":\"Cherry Shrimp\",\"rid\":\"r-axolotl-stra-e-nder-cherryshrimp\"}"
+      },
+      {
+        "summary": "2020-09-27 · ™Axolotl Straße Ünder · Treat",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064073153\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"treat\",\"date\":\"2020-09-27\",\"sortKey\":null,\"ts\":1772064073153,\"source\":\"app\",\"updated\":1772064073153,\"v\":1}"
+      },
+      {
+        "summary": "2025-04-04 · ™Axolotl Straße Ünder · Treat",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064073406\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"treat\",\"date\":\"2025-04-04\",\"sortKey\":1743724873406,\"ts\":1772064073406,\"source\":\"app\",\"updated\":1772064073406,\"v\":1}"
+      },
+      {
+        "summary": "2022-06-07 · Éclair Java %Bowl · Test",
+        "status": "needs_action",
+        "description": "{\"p_ph\":7.4,\"p_temp\":88,\"id\":\"app-1772064073820\",\"tankId\":\"clair-java-bowl\",\"type\":\"test\",\"date\":\"2022-06-07\",\"sortKey\":null,\"ts\":1772064073820,\"source\":\"app\",\"updated\":1772064073820,\"v\":1}"
+      },
+      {
+        "summary": "2023-07-22 · 한국Betta · Birth · Guppy \nNeon Cherry Angel · 10",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064074238\",\"tankId\":\"betta\",\"type\":\"birth\",\"date\":\"2023-07-22\",\"sortKey\":null,\"ts\":1772064074238,\"source\":\"app\",\"updated\":1772064074238,\"v\":1,\"what\":\"Guppy \\nNeon Cherry Angel\",\"count\":10,\"note\":\"Pleco\",\"fx\":{\"row\":\"Neon Tetra\",\"to\":8,\"from\":0,\"made\":true,\"tank\":\"betta\"},\"row\":\"Neon Tetra\",\"rid\":\"r-betta-neontetra\"}"
+      },
+      {
+        "summary": "2025-01-07 · ™Axolotl Straße Ünder · Berried · Mystery Snail · 16",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064075190\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"berried\",\"date\":\"2025-01-07\",\"sortKey\":null,\"ts\":1772064075190,\"source\":\"app\",\"updated\":1772064075190,\"v\":1,\"what\":\"Mystery Snail\",\"count\":16}"
+      },
+      {
+        "summary": "2024-10-23 · Éclair Java %Bowl · Birth · Otocinclus · 11",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064078049\",\"tankId\":\"clair-java-bowl\",\"type\":\"birth\",\"date\":\"2024-10-23\",\"sortKey\":null,\"ts\":1772064078049,\"source\":\"app\",\"updated\":1772064078049,\"v\":1,\"what\":\"Otocinclus\",\"count\":11,\"fx\":{\"tank\":\"clair-java-bowl\"}}"
+      },
+      {
+        "summary": "2020-05-26 · Éclair Java %Bowl · Note",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064081835\",\"tankId\":\"clair-java-bowl\",\"type\":\"note\",\"date\":\"2020-05-26\",\"sortKey\":null,\"ts\":1772064081835,\"source\":\"app\",\"updated\":1772064081835,\"v\":1,\"note\":\"Discus Moss <b>Java Bowl Fern 💧Straße Big Guppy Bowl Éclair Java Blue 日本Axolotl Blue Betta 👨‍👩‍👧Angel Reef [Guppy [Pleco Shrimp Pleco Ünder Axolotl Axolotl Éclair עבריתBetta Snail Snail Nano Reef ™Fern Planted Pleco\"}"
+      },
+      {
+        "summary": "2019-04-14 · ™Axolotl Straße Ünder · Treat",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064086320\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"treat\",\"date\":\"2019-04-14\",\"sortKey\":null,\"ts\":1772064086320,\"source\":\"app\",\"updated\":1772064086320,\"v\":1,\"note\":\"Corydoras ™Nano Straße\"}"
+      },
+      {
+        "summary": "2020-08-20 · ™Axolotl Straße Ünder · Filter Clean",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064089798\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"filter\",\"date\":\"2020-08-20\",\"sortKey\":1597881689798,\"ts\":1772064089798,\"source\":\"app\",\"updated\":1772064089798,\"v\":1,\"fx\":{\"gear\":{\"Bowl\":\"\"},\"on\":\"2020-08-20\",\"tank\":\"axolotl-stra-e-nder\"}}"
+      },
+      {
+        "summary": "2019-08-12 · 한국Betta · Added · Otocinclus · 37 · $722.51",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064091133\",\"tankId\":\"betta\",\"type\":\"added\",\"date\":\"2019-08-12\",\"sortKey\":null,\"ts\":1772064091133,\"source\":\"app\",\"updated\":1772064091133,\"v\":1,\"what\":\"Otocinclus\",\"count\":37,\"price\":722.51,\"fx\":{\"row\":\"Otocinclus\",\"to\":37,\"made\":true,\"tank\":\"betta\"},\"row\":\"Otocinclus\",\"rid\":\"r-betta-otocinclus\"}"
+      },
+      {
+        "summary": "2020-03-26 · Éclair Java %Bowl · Added · Neon Tetra · 11",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064092255\",\"tankId\":\"clair-java-bowl\",\"type\":\"added\",\"date\":\"2020-03-26\",\"sortKey\":null,\"ts\":1772064092255,\"source\":\"app\",\"updated\":1772064092255,\"v\":1,\"what\":\"Neon Tetra\",\"count\":11,\"note\":\"🦐Guppy\",\"fx\":{\"row\":\"Neon Tetra\",\"to\":11,\"made\":true,\"tank\":\"clair-java-bowl\"},\"row\":\"Neon Tetra\",\"rid\":\"r-clair-java-bowl-neontetra\"}"
+      },
+      {
+        "summary": "2027-03-17 · Éclair Java %Bowl · Trim",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064095566\",\"tankId\":\"clair-java-bowl\",\"type\":\"trim\",\"date\":\"2027-03-17\",\"sortKey\":1805241695566,\"ts\":1772064095566,\"source\":\"app\",\"updated\":1772064095566,\"v\":1}"
+      },
+      {
+        "summary": "2020-04-03 · 한국Betta · Fed",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064096614\",\"tankId\":\"betta\",\"type\":\"feed\",\"date\":\"2020-04-03\",\"sortKey\":null,\"ts\":1772064096614,\"source\":\"app\",\"updated\":1772064096614,\"v\":1,\"note\":\"Bowl Moss\"}"
+      },
+      {
+        "summary": "2022-11-17 · 한국Betta · Trim",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064099042\",\"tankId\":\"betta\",\"type\":\"trim\",\"date\":\"2022-11-17\",\"sortKey\":null,\"ts\":1772064099042,\"source\":\"app\",\"updated\":1772064099042,\"v\":1}"
+      },
+      {
+        "summary": "2022-04-23 · 한국Betta · Count · Fern  Fern Guppy Blue · 15",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064099246\",\"tankId\":\"betta\",\"type\":\"count\",\"date\":\"2022-04-23\",\"sortKey\":null,\"ts\":1772064099246,\"source\":\"app\",\"updated\":1772064099246,\"v\":1,\"what\":\"Fern  Fern Guppy Blue\",\"count\":15,\"note\":\"½Big Pleco Tetra Tetra éCherry Straße Moss 'Éclair Angel Tank Éclair ​Blue  · Nano Big 🏳️‍🌈Betta Discus ﻿Pleco Fern Betta Tank Moss Tank %Angel Ünder Ünder Tetra Betta Reef Tank Corydoras Nano Planted Ünder\",\"fx\":{\"row\":\"Fern  Fern Guppy Blue\",\"to\":15,\"made\":true,\"tank\":\"betta\"},\"row\":\"Fern  Fern Guppy Blue\",\"rid\":\"r-betta-fernfernguppyblue\"}"
+      },
+      {
+        "summary": "2023-09-15 · ™Axolotl Straße Ünder · Water Change · 92%",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064102345\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"wc\",\"date\":\"2023-09-15\",\"sortKey\":1694736102345,\"ts\":1772064102345,\"source\":\"app\",\"updated\":1772064102345,\"v\":1,\"pct\":92}"
+      },
+      {
+        "summary": "2022-05-17 · Éclair Java %Bowl · Berried · ﻿Éclair · 38",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064106741\",\"tankId\":\"clair-java-bowl\",\"type\":\"berried\",\"date\":\"2022-05-17\",\"sortKey\":null,\"ts\":1772064106741,\"source\":\"app\",\"updated\":1772064106741,\"v\":1,\"what\":\"﻿Éclair\",\"count\":38,\"note\":\"Big עבריתÜnder Pleco Pleco\"}"
+      },
+      {
+        "summary": "2019-09-02 · Éclair Java %Bowl · Expense · $209.90",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064109608\",\"tankId\":\"clair-java-bowl\",\"type\":\"expense\",\"date\":\"2019-09-02\",\"sortKey\":null,\"ts\":1772064109608,\"source\":\"app\",\"updated\":1772064109608,\"v\":1,\"price\":209.9,\"cat\":\"Plants\"}"
+      },
+      {
+        "summary": "2021-05-03 · Éclair Java %Bowl · Filter Clean",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064112836\",\"tankId\":\"clair-java-bowl\",\"type\":\"filter\",\"date\":\"2021-05-03\",\"sortKey\":null,\"ts\":1772064112836,\"source\":\"app\",\"updated\":1772064112836,\"v\":1,\"fx\":{\"tank\":\"clair-java-bowl\"}}"
+      },
+      {
+        "summary": "2020-08-14 · ™Axolotl Straße Ünder · Dose",
+        "status": "needs_action",
+        "description": "{\"amount\":19,\"unit\":\"mL\",\"id\":\"app-1772064116120\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"dose\",\"date\":\"2020-08-14\",\"sortKey\":null,\"ts\":1772064116120,\"source\":\"app\",\"updated\":1772064116120,\"v\":1,\"note\":\"🐟🐟🐟\"}"
+      },
+      {
+        "summary": "2023-04-11 · 한국Betta · Trim · ​",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064116593\",\"tankId\":\"betta\",\"type\":\"trim\",\"date\":\"2023-04-11\",\"sortKey\":1681171316593,\"ts\":1772064116593,\"source\":\"app\",\"updated\":1772064116593,\"v\":1,\"what\":\"​\"}"
+      },
+      {
+        "summary": "2025-04-21 · 한국Betta · Filter Clean",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064118381\",\"tankId\":\"betta\",\"type\":\"filter\",\"date\":\"2025-04-21\",\"sortKey\":null,\"ts\":1772064118381,\"source\":\"app\",\"updated\":1772064118381,\"v\":1,\"fx\":{\"gear\":{\" · Nano\":\"\"},\"on\":\"2025-04-21\",\"tank\":\"betta\"}}"
+      },
+      {
+        "summary": "2027-11-23 · 한국Betta · Molt · Mystery Snail · 8",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064121906\",\"tankId\":\"betta\",\"type\":\"molt\",\"date\":\"2027-11-23\",\"sortKey\":null,\"ts\":1772064121906,\"source\":\"app\",\"updated\":1772064121906,\"v\":1,\"what\":\"Mystery Snail\",\"count\":8,\"note\":\"Shrimp\"}"
+      },
+      {
+        "summary": "2026-08-24 · General · Note",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064126080\",\"tankId\":null,\"type\":\"note\",\"date\":\"2026-08-24\",\"sortKey\":null,\"ts\":1772064126080,\"source\":\"app\",\"updated\":1772064126080,\"v\":1}"
+      },
+      {
+        "summary": "2025-11-24 · Éclair Java %Bowl · Fed · ${x}",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064127773\",\"tankId\":\"clair-java-bowl\",\"type\":\"feed\",\"date\":\"2025-11-24\",\"sortKey\":null,\"ts\":1772064127773,\"source\":\"app\",\"updated\":1772064127773,\"v\":1,\"what\":\"${x}\"}"
+      },
+      {
+        "summary": "2027-09-06 · General · Fed",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064130787\",\"tankId\":null,\"type\":\"feed\",\"date\":\"2027-09-06\",\"sortKey\":null,\"ts\":1772064130787,\"source\":\"app\",\"updated\":1772064130787,\"v\":1}"
+      },
+      {
+        "summary": "2026-06-01 · ™Axolotl Straße Ünder · Note",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1772064133722\",\"tankId\":\"axolotl-stra-e-nder\",\"type\":\"note\",\"date\":\"2026-06-01\",\"sortKey\":null,\"ts\":1772064133722,\"source\":\"app\",\"updated\":1772064133722,\"v\":1}"
+      },
+      {
+        "summary": "2025-02-06 · Éclair Java %Bowl · Dose",
+        "status": "needs_action",
+        "description": "{\"amount\":4,\"unit\":\"mL\",\"id\":\"app-1772064135693\",\"tankId\":\"clair-java-bowl\",\"type\":\"dose\",\"date\":\"2025-02-06\",\"sortKey\":null,\"ts\":1772064135693,\"source\":\"app\",\"updated\":1772064135693,\"v\":1,\"note\":\"Axolotl ñNano Planted Axolotl\"}"
+      }
+    ],
+    "supplies": [
+      {
+        "summary": "Moss ,Ünder Angel",
+        "status": "needs_action",
+        "description": "{\"id\":\"sup-1772064136693-0\",\"name\":\"Moss ™Fern 한국Ünder\",\"kind\":\"food\",\"qty\":5,\"low\":1,\"price\":53,\"updated\":1772064136693,\"v\":1}"
+      },
+      {
+        "summary": "Betta Neon Éclair Nano",
+        "status": "completed",
+        "description": "{\"id\":\"sup-1772064137693-1\",\"name\":\"Corydoras\",\"kind\":\"test\",\"qty\":0,\"low\":0,\"price\":25,\"updated\":1772064137693,\"v\":1}"
+      },
+      {
+        "summary": "Discus Straße Pleco",
+        "status": "needs_action",
+        "description": "{\"id\":\"sup-1772064138693-2\",\"name\":\"한국Ünder\",\"kind\":\"food\",\"qty\":1,\"low\":2,\"price\":27,\"updated\":1772064138693,\"v\":1}"
+      },
+      {
+        "summary": "·Angel",
+        "status": "needs_action",
+        "description": "{\"id\":\"sup-1772064139693-3\",\"name\":\"Blue ™Discus\",\"kind\":\"food\",\"qty\":2,\"low\":2,\"price\":26,\"updated\":1772064139693,\"v\":1}"
+      },
+      {
+        "summary": "Shrimp Bowl Shrimp",
+        "status": "needs_action",
+        "description": "{\"id\":\"sup-1772064140693-4\",\"name\":\"Nano 🦐Tetra \\tPlanted\",\"kind\":\"med\",\"qty\":8,\"low\":1,\"price\":50,\"updated\":1772064140693,\"v\":1}"
+      },
+      {
+        "summary": "Big",
+        "status": "completed",
+        "description": "{\"id\":\"sup-1772064141693-5\",\"name\":\"Planted Nano\",\"kind\":\"food\",\"qty\":8,\"low\":3,\"price\":41,\"updated\":1772064141693,\"v\":1}"
+      },
+      {
+        "summary": "Guppy Straße Guppy",
+        "status": "needs_action",
+        "description": "{\"id\":\"sup-1772064142693-6\",\"name\":\"Bowl Fern Ünder\",\"kind\":\"test\",\"qty\":3,\"low\":0,\"price\":37,\"updated\":1772064142693,\"v\":1}"
+      },
+      {
+        "summary": "Pleco Reef Axolotl Angel [Bowl Pleco Java Bowl Shrimp /Betta Betta Bowl Planted Discus Bowl Ünder Betta Betta Planted Cherry Axolotl }Java Shrimp %Planted",
+        "status": "needs_action",
+        "description": "{\"id\":\"sup-1772064143693-7\",\"name\":\"Nano\",\"kind\":\"test\",\"qty\":3,\"low\":3,\"price\":17,\"updated\":1772064143693,\"v\":1}"
+      },
+      {
+        "summary": "🦐Pleco",
+        "status": "needs_action",
+        "description": "{\"id\":\"sup-1772064144693-8\",\"name\":\"Bowl Moss\",\"kind\":\"med\",\"qty\":0,\"low\":2,\"price\":43,\"updated\":1772064144693,\"v\":1}"
+      },
+      {
+        "summary": "Snail Nano <b>Straße /Pleco",
+        "status": "completed",
+        "description": "{\"id\":\"sup-1772064145693-9\",\"name\":\"Java Fern\",\"kind\":\"test\",\"qty\":2,\"low\":0,\"price\":7,\"updated\":1772064145693,\"v\":1}"
+      },
+      {
+        "summary": "Tetra Tank",
+        "status": "needs_action",
+        "description": "{\"id\":\"sup-1772064146693-10\",\"name\":\"%Reef {Guppy\",\"kind\":\"food\",\"qty\":9,\"low\":1,\"price\":51,\"updated\":1772064146693,\"v\":1}"
+      }
+    ],
+    "notes": [],
+    "deleted": []
+  }
+}
