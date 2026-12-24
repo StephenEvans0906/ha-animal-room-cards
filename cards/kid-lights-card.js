@@ -16,7 +16,7 @@ const COLORS = [
 ];
 const THEMES = new Set(["space", "ocean", "jungle", "dino", "popstar"]);
 // The pictures are 2:1 and always shown whole. In a wider box the ground is mirrored out to the sides.
-const MIRROR = (id) => `<use href="#${id}" transform="matrix(-1 0 0 1 0 0)"/><use href="#${id}" transform="matrix(-1 0 0 1 840 0)"/>`;
+const MIRROR = (id) => `<use href="#${id}" transform="matrix(-1 0 0 1 1 0)"/><use href="#${id}" transform="matrix(-1 0 0 1 839 0)"/>`;
 // Dino theme: volcano, hills, a long-neck and a T. rex, drawn here so nothing has to load.
 // data-pet lists what a tap does (one class at a time, in turn). The .prog group follows the chores, see PROGRESS.
 // Holiday parts go in the data-h slots (cards/scene-holidays.js, cards/holiday-art.js).

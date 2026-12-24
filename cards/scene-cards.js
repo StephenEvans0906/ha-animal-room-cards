@@ -134,7 +134,7 @@ h2 { font-size:20px; font-weight:700; letter-spacing:0; text-transform:none; col
 :host([data-look=ember]) .ask-host { --ha-card-border-radius:14px; padding:20px 0; }
 :host([data-look=ember]) .dock { bottom:0; width:100%; padding:6px 0 calc(6px + env(safe-area-inset-bottom)); border-radius:0; background:var(--surface); color:var(--muted); box-shadow:0 0 0 100vmax var(--surface); clip-path:inset(0 -100vmax); } :host([data-look=ember]) .dock button[aria-current] { background:none; color:var(--acc); }
 @media (max-width:719px) { :host([data-look=ember]) { --bleed:0 -24px; } }
-:host([data-look=ember]) .xh b { font-weight:500; } :host([data-look=ember]) .sv b { font-weight:500; }
+:host([data-look=ember]) :is(.xh b,.sv b) { font-weight:500; font-variation-settings:"opsz" 30; }
 @media (min-width:1200px) { :host([data-look=ember][data-wide]) .wrap, :host([data-look=ember][data-wide]) .stage .hero { max-width:1240px; } }
 :host([data-look=ember]) .chip[data-act], :host([data-look=ember]) .btn, :host([data-look=ember]) .top [data-act] { min-height:44px; display:inline-flex; align-items:center; } :host([data-look=ember]) .top { align-items:center; min-height:44px; } :host([data-look=ember]) .btn { justify-content:center; } :host([data-look=ember]) .xs.btn { flex-direction:column; }
 :host([data-look=ember]) :is(.li .when,.li .tag,.stat span,.stat i,.photo-sub,.t span,.t small) { font-size:14px; } :host([data-look=ember]) .li .what { -webkit-line-clamp:4; line-clamp:4; } :host([data-look=ember]) .li .tag { max-width:55%; }
@@ -150,7 +150,7 @@ const SKINS = {
   "morning-brief-card": `${TOKENS}:host{--bg:#1b1512}.brief-root{max-width:none;padding:0;gap:0}.grid,.pair>.col{gap:0}.pair{gap:0 40px}
 .banner{background:none;border:0;border-radius:0;padding:18px 0 22px;gap:14px}.banner-eyebrow{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none}.banner-headline{font:400 clamp(36px,10vw,54px)/1.06 var(--hf);letter-spacing:-.02em;text-wrap:balance}.weather-now{font:400 34px/1 var(--hf)}.weather-temps,.run-status{font-size:14px}.shape{font-size:17px;color:var(--text)}
 .tile,.rest-card,.tomorrow-strip,.note-box,.weekly-block{${FLAT}}.tile.row{padding:13px 0}.weekly-block.collapsed{padding:0}.weekly-toggle{padding:18px 0}.tile-title,.tomorrow-title,.weekly-title,.note-title{${HEAD}}.row-title-row .tile-title{font:700 16px/1.3 var(--font)}.tile-icon,.row-ico .tile-icon{color:#e8915f}.row-ico{background:var(--surface)}.row-summary{font-size:14px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.line{font-size:16px}.sub-title,.tile-sub,.tile-meta,.due-lbl,.tl-time,.meta,.home-label,.picker-label,.muted-footer,.applied-title{font-size:14px}.chip,.pkg-chip,.pkg-badge,.count-pill,.stat-sub,.stat-lbl,.due-tag{font-size:13px}.stat-main{font:400 28px/1.15 var(--hf)}
+.line{font-size:16px}.sub-title,.tile-sub,.tile-meta,.due-lbl,.tl-time,.meta,.home-label,.picker-label,.muted-footer,.applied-title{font-size:14px}.muted-footer{padding:14px 0}.chip,.pkg-chip,.pkg-badge,.count-pill,.stat-sub,.stat-lbl,.due-tag{font-size:13px}.stat-main{font:400 28px/1.15 var(--hf)}
 .answer-badge,.action-card,.leave-box,.leave-chip,.purchases-toggle,.purchase-row,.act,.show-toggle,.picker,.note-row input,.line.highlight{background:var(--surface)}.chip,.pkg-chip,.pkg-badge,.chip.all-answered{background:none}.action-card{border:0;padding:16px}.action-card .act{background:var(--surface-alt)}
 .act,.show-toggle,.answer-badge,.icon-act,.purchases-toggle,.note-row input,.picker-note input{min-height:44px;font-size:15px}.act.primary{background:#e8915f;border-color:#e8915f;color:#1b1512}.chk{position:relative}.chk::after{content:"";position:absolute;inset:-12px}
 @container brief (min-width:600px){.action-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}}.tl-row.past,.leave-chip.past{opacity:.7}`,
@@ -161,11 +161,11 @@ const SKINS = {
 .card{background:none;border:0;border-radius:0;padding:14px 0;gap:10px}.card+.card{border-top:1px solid var(--line)}@media(min-width:720px){.card+.card{border:0}}.card.over::before{display:none}.card:hover{background:none}.name{font-size:17px;white-space:normal;line-height:1.25}.amt b{font:500 24px/1.1 var(--hf)}.amt span{font-size:13px;letter-spacing:0;text-transform:none}.foot{font-size:14px}.track{height:8px}
 .chips{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}.mini{border:0;border-radius:12px;min-height:52px}.mini .t b{font-size:15px;white-space:normal}.mini .t span{font-size:13px}`,
   "year-review-card": `${TOKENS}.wrap{display:block;max-width:none;padding:0}header{background:none;border:0;border-radius:0;padding:18px 0 22px;text-align:left}header>span{font-size:15px}h1{font:400 clamp(72px,24vw,120px)/1 var(--hf);color:#e8915f}nav{justify-content:flex-start}button.on{background:var(--surface-alt)}
-section{${FLAT}break-inside:avoid}h2{${HEAD}}h2 span,p{font:600 15px/1.4 var(--font)}.n b{font:400 52px/1.1 var(--hf)}figcaption b{font:500 20px/1.3 var(--hf)}figcaption span,.ax,.strip div,.kinds div{font-size:14px}em{font-size:14px}em.bad{color:var(--bad)}.kinds i,img{background:var(--surface)}.kinds div{grid-template-columns:90px 1fr 40px}.fact{font-size:16px}.strip{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+section{${FLAT}break-inside:avoid}h2{${HEAD}}h2 span,p{font:600 15px/1.4 var(--font)}.n b{font:400 52px/1.1 var(--hf)}figcaption b{font:500 20px/1.3 var(--hf)}figcaption span,.ax,.strip div,.kinds div{font-size:14px}em{font-size:14px}em.bad{color:var(--bad)}.kinds i,img{background:var(--surface)}.kinds u,.bars i{filter:saturate(.65)}.kinds div{grid-template-columns:90px 1fr 40px}.fact{font-size:16px}.strip{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 @media(min-width:720px){.wrap{columns:2;column-gap:40px}header,section:nth-of-type(4){column-span:all}}`,
-  "hall-log-card": `${TOKENS}.head,.head.flat{flex-direction:row;align-items:baseline;justify-content:space-between;padding:0;border:0;background:none;border-radius:0}.title,.head.flat .title{${HEAD}}.sub,.head.flat .sub{font-size:15px;font-weight:600}.chips .chip{min-height:44px;font-size:14px;background:none}.chip.on{background:var(--surface-alt);border-color:transparent}.tile{border:0;background:none;border-radius:0}.tile .thumb{border-radius:14px;overflow:hidden}
+  "hall-log-card": `${TOKENS}:host{border-top:1px solid var(--line);padding:20px 0}.info{padding:10px 0 12px}.cap{font-size:15px}.meta{font-size:13px}.sub{white-space:nowrap}.head,.head.flat{flex-direction:row;align-items:baseline;justify-content:space-between;padding:0;border:0;background:none;border-radius:0}.title,.head.flat .title{${HEAD}}.sub,.head.flat .sub{font-size:15px;font-weight:600}.chips .chip{min-height:44px;font-size:14px;background:none}.chip.on{background:var(--surface-alt);border-color:transparent}.tile{border:0;background:none;border-radius:0}.tile .thumb{border-radius:14px;overflow:hidden}
 @media(min-width:800px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}`,
-  "wildlife-log-card": `${TOKENS}.head,.head.flat{padding:0;border:0;background:none;border-radius:0}.title,.head .title,.head.flat .title,.ghead h2{${HEAD}}.sub{font-size:15px}.s-list,.tod-card,.sp-row{border:0}.s-title{font-size:16px}.s-cap{font-size:15px}.s-meta{font-size:14px}`,
+  "wildlife-log-card": `${TOKENS}:host{border-top:1px solid var(--line);padding:20px 0}.head,.head.flat{padding:0;border:0;background:none;border-radius:0}.title,.head .title,.head.flat .title,.ghead h2{${HEAD}}.sub,.stats,.head.flat .stats{font-size:15px;font-weight:600}.s-list,.tod-card,.sp-row{border:0}.s-title{font-size:16px}.s-cap{font-size:15px}.s-meta{font-size:14px}`,
 };
 const sheets = {};
 const skin = (el) => {
@@ -652,7 +652,9 @@ class MonthCard extends HTMLElement {
       if (d.getMonth() !== s.first.getMonth()) return "<span></span>";
       const k = kOf(d), evs = this._on(d), sh = this._shaded(d), marks = this._marks(d, evs), sec = d.getDay() === 0 || d.getDate() === 1;
       // a long event is named where it starts (and again each week); a line runs along the bottom of all its days
-      const longs = [...new Map(evs.filter((v) => v.long).reverse().map((v) => [`${v.title.replace(/^[^-–]{1,24}?\s+[-–]\s+/, "").toLowerCase()}|${+v.d1}`, v])).values()];
+      const base = (v) => v.title.replace(/^[^-–]{1,24}?\s+[-–]\s+/, ""), same = new Map();
+      for (const v of evs) if (v.long) { const k = `${base(v).toLowerCase()}|${+v.d1}`; same.set(k, same.has(k) ? { ...same.get(k), title: base(v) } : v); }
+      const longs = [...same.values()];
       const list = evs.filter((v) => !v.long || +v.d0 === +d), names = list.concat(sec ? longs.filter((v) => +v.d0 !== +d) : []);
       shade = shade || sh;
       const say = [d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }), sh ? c.shade.name : "", list.length ? `${list.length} ${list.length === 1 ? "event" : "events"}` : "", ...longs.filter((v) => +v.d0 !== +d).map((v) => v.title)].filter(Boolean).join(", ");
@@ -696,7 +698,8 @@ const DROP = /\b(deliver\w*|courier|mail ?(man|woman|carrier|truck)|postal|amazo
 const BEAST = /\b(cats?|kitty|kitten|dogs?|puppy|birds?|coyotes?|rabbits?|javelinas?|raccoons?|animals?)\b/i;
 const BLANK = /^(an? )?empty\b|\b(nobody|no one|no-one)\b|\b(corrupt\w*|garbled|unreadable)\b|no visible subject/i;
 const KIND = { people: ["People", "var(--acc)"], delivery: ["Deliveries", "var(--on)"], animals: ["Animals", "var(--good)"], other: ["Other", "var(--info)"], family: ["Likely Family", "var(--muted)"] };
-const stay = (m) => { const n = Math.round(m); return n < 1 ? "Under 1 min" : n < 60 ? `${n} min` : `${Math.floor(n / 60)} hr${n % 60 ? ` ${n % 60} min` : ""}`; };
+// (unbreakable spaces, so "48 min" never splits over two lines)
+const stay = (m) => { const n = Math.round(m); return (n < 1 ? "Under 1 min" : n < 60 ? `${n} min` : `${Math.floor(n / 60)} hr${n % 60 ? ` ${n % 60} min` : ""}`).replace(/ /g, "\u00a0"); };
 const secs = (st) => { const a = st && st.attributes && Number(st.attributes.timestamp), d = st && Date.parse(String(st.state).replace(" ", "T")); return a > 0 ? a : Number.isFinite(d) ? d / 1000 : 0; };
 class WhoCard extends HTMLElement {
   setConfig(c) {
@@ -801,7 +804,7 @@ dialog{border:0;padding:0;margin:auto;max-width:min(96vw,1200px);background:none
     if (!this._c || !this._h) return;
     const here = this._here(), all = (this._v || []).filter((v) => !v.blank), day = (this._v || []).filter((v) => this._ago(v) === this._back && !v.blank);
     const base = plus(new Date(Date.now()), -this._back), wait = this._v ? "" : this._err ? "Couldn't Load Visits" : "Loading…";
-    const today = (this._v || []).filter((x) => !this._ago(x) && !x.blank && x.kind !== "family").length, sky = here ? `Someone Here Now|${here.cams}` : this._v ? `${today || "No"} ${today === 1 ? "Visit" : "Visits"}|Today` : "";
+    const today = (this._v || []).filter((x) => !this._ago(x) && !x.blank && x.kind !== "family").length, sky = here ? `Someone Here Now|${here.cams.includes(",") ? `On ${here.cams.split(",").length} Cameras` : here.cams}` : this._v ? `${today || "No"} ${today === 1 ? "Visit" : "Visits"}|Today` : "";
     if (sky && sky !== this._sky && this.isConnected) { this._sky = sky; this.dispatchEvent(new CustomEvent("scene-title", { detail: sky, bubbles: true, composed: true })); }
     // Top: the one you tapped, someone here now, or the latest that is not likely family
     const v = (this._pick && (this._v || []).find((x) => x.t === this._pick)) || (!this._back && here) || (this._back ? day : all).find((x) => x.kind !== "family") || day[0] || (this._back ? null : all[0]);
