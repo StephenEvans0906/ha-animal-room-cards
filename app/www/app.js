@@ -2807,7 +2807,7 @@
     if (!k || !card || !(Math.abs(Date.now() - (+k.at || 0)) < 120000)) return;
     try {
       if (k.nav && k.nav !== navTab) navGo(k.nav, false);
-      Object.assign(card._state, k.st || {});
+      Object.assign(card._state, k.st || {}, k.st && k.st.open ? { ttabKeep: true } : {}); // (the tank page's tab as it was, not Overview)
       card._render();
       const R = card.shadowRoot;
       Object.entries(k.fields || {}).forEach(([id, f]) => {

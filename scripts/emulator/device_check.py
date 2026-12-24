@@ -638,7 +638,7 @@ def navigation():
             ok = go is not None and "3 Tanks" in go.text
             if ok:
                 tap(go)
-                t = toast_wait(" Tanks", 20)
+                t = toast_wait("Logged: ", 20)  # (the toast, not the app bar's "Siphon: Tanks")
                 expect(t is not None and "Water Change 30%" in t and "3 Tanks" in t, "a water change logged for 3 tanks at once, one toast", (t or "")[:100])
                 shot("log-several-tanks")
             else:
@@ -689,8 +689,8 @@ def navigation():
     back()
     expect(foreground() and wait_for("Add A Tank", 10) is not None, "Back on Today goes to Tanks")
     nav_tab("More")
-    tap_text("Units & Display", 15)
-    expect(wait_for("Temperature", 15) is not None, "a More screen opens")
+    tap_text("About", 15)  # (Units & Display went: US units only; the row reads "About Build …")
+    expect(wait_for("Privacy Policy", 15) is not None, "a More screen opens")
     back()
     expect(wait_for("Backup & Restore", 15) is not None, "Back goes to More's list")
     back()
