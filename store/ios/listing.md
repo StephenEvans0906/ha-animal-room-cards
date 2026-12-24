@@ -1,0 +1,100 @@
+# Siphon: App Store Listing (iPhone, Version 1.0)
+
+Paste-ready. US only, English (U.S.). Written 2026-12-24 from `store/listing.md`, adapted for the iPhone build
+(`app/www/ios.js`): no Cloud Backup on iPhone (the iPhone's own iCloud Backup covers Siphon), App Store wording, Terms link.
+
+## App Information
+- **Name (30):** Siphon: Aquarium & Fish Tank
+- **Subtitle (30):** Fish Room Log And Reminders
+- **Primary category:** Lifestyle · **Secondary:** Utilities
+- **Content rights:** "No, it does not contain, show, or access third-party content"
+- **Age rating:** answer **None** / **No** to every question (no violence, no user-generated content shared with others,
+  no unrestricted web access, no gambling, no contests). In-app purchases: Yes (that's declared by the products, not the
+  rating). Result should be **4+**.
+
+## Version 1.0
+- **Promotional text (170):**
+  Every tank, rack and tub in one place: water changes, tests, livestock and what's due today, plus home screen widgets. No account, no ads.
+- **Keywords (100, commas, no spaces):**
+  aquarium,fish tank,water change,shrimp,planted,reef,water test,nitrate,fishkeeping,tracker,log,betta
+- **Support URL:** https://stephenevans0906.github.io/ha-animal-room-cards/help/
+- **Marketing URL:** https://stephenevans0906.github.io/ha-animal-room-cards/
+- **Copyright:** 2026 Stephen Evans
+- **Version release:** Manually release this version
+- **Build:** the paid one (Pro for everyone OFF). Never build 5008.
+- **In-App Purchases and Subscriptions:** add `siphon_pro`, `siphon_pro_yearly`, `siphon_pro_monthly`
+
+## Description (4000)
+
+```
+Siphon keeps the whole fish room in one place: every tank, rack and tub, what lives in it, and what you did to it.
+
+New to it? Set Up My First Tank takes about a minute, or explore a sample tank first and remove it with one tap.
+
+TANKS, TODAY, MONEY
+• Tanks: every tank at a glance, with photo cards, its next task and any warning. Sort by photos, name, next due, size, newest or your own order
+• Today: everything due across all your tanks, with the same job on several tanks grouped into one row
+• + Log from anywhere, and Log For Several Tanks: one water change, feeding or filter clean for a whole rack at once
+
+FOR EVERY TANK
+• One-tap logs: water changes, feeding, filter cleans, trims and doses
+• Learns your usual rhythm from your log and offers a schedule in one tap
+• Phone reminders you can act on (Siphon Pro): Log It, In 2 Hours or Tomorrow, right from the notification
+• Water tests with targets, out-of-range warnings and a graph per value
+• Warnings when KH, pH or GH keeps falling, or pH or temperature swings between tests
+• Water insights (Siphon Pro): how fast nitrate builds and how often to change water to stay under your target
+• Equipment with cleaning schedules: canisters, sponges, CO2, wavemakers
+• Calculators: water change, dosing, medication course, tank volume, hardness and salinity
+• US units throughout: gallons, inches and °F, with the volume worked out from the dimensions
+
+LIVESTOCK THAT STAYS RIGHT
+• Counts that follow what you log: added, born, sold, lost, recounted
+• Shrimp colony estimates, molts, berried females and breeding notes
+• A built-in guide to 554 fish, shrimp, snails, crabs and more: care cards, tips and suggested water targets you can use in one tap
+• Will It Fit? Check a fish against your tank before you buy: tank size, water, group size and tankmates
+
+ON YOUR HOME SCREEN
+• Today, Next Up, Tank and Water Tests widgets
+• Log tasks right from the widget (Siphon Pro, iOS 17 or later): tap, tap again to confirm
+
+PHOTOS, PLANTS AND CARE
+• Photos for a tank, a livestock row or a plant
+• A Plant Guide to 167 aquarium plants with light, CO2, growth and height
+• A plant list and tank map, quarantine countdowns and treatment courses
+• Supplies with low-stock flags, and Search across tanks, livestock, plants and notes
+• Share Tank: a picture of your tank with its stock, plants and gear, ready to post
+• Tank Journal (Siphon Pro): a printable PDF of a tank's year
+
+SALES AND SPENDING (OPTIONAL)
+• Its own Money tab: purchases and sales by tank and category, with a chart
+• This year on Free; past years with Siphon Pro
+
+FREE, WITH AN OPTIONAL SIPHON PRO
+• Siphon Free covers up to 3 active tanks
+• Siphon Pro: unlimited tanks, past years in Money, phone reminders, logging from the widget, water insights, the Tank Journal, Will It Fit? across all your tanks, and no Made With Siphon mark on Share Tank pictures
+• Siphon Pro Monthly ($4.99) or Yearly ($39.99, with a 7-day free trial for new subscribers), or Lifetime ($99.99, one payment)
+• Payment is charged to your Apple Account. Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period; manage or cancel in Settings › your name › Subscriptions. If a subscription ends, nothing is deleted: you keep 3 tanks active and the rest are paused, read-only, until you subscribe again
+
+YOUR DATA STAYS YOURS
+• Everything is kept on your iPhone. No account, no ads, no tracking
+• Part of your iPhone's own iCloud Backup when it's turned on
+• Back up and restore with one file; export spreadsheets (CSV)
+• Import water tests, water changes, livestock and purchases from a spreadsheet or another app (CSV or Excel, free)
+
+Terms of Use: https://stephenevans0906.github.io/ha-animal-room-cards/terms.html
+Privacy Policy: https://stephenevans0906.github.io/ha-animal-room-cards/privacy.html
+
+Made by a fish keeper with a room full of shrimp racks, for anyone with more than one tank.
+```
+
+## App Review Information
+- **Sign-in required:** No (uncheck "Sign-in required")
+- **Contact:** Stephen Evans, siphon.app.help@gmail.com, your phone number (only Apple sees it)
+- **Notes:**
+
+```
+No account or sign-in. To try the app quickly, tap Explore With A Sample Tank on the first screen.
+Siphon Pro (Monthly, Yearly with a 7-day free trial, or Lifetime) is offered in More > Siphon Pro, and appears when adding a 4th tank. Free covers up to 3 active tanks; every other screen works without Pro.
+Widgets: long-press the Home Screen > + > Siphon. Logging from a widget needs Siphon Pro and iOS 17.
+All data stays on the device; the app makes no network requests of its own besides the App Store.
+```
