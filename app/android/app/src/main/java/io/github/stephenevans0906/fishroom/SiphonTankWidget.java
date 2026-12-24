@@ -262,6 +262,8 @@ public class SiphonTankWidget extends AppWidgetProvider {
             v.setTextColor(R.id.m_check, WidgetKit.WHITE);
         }
         WidgetKit.show(v, R.id.m_div, !last);
+        // TalkBack: the whole task, how late, and what a tap does now (the round check is only a picture)
+        v.setContentDescription(R.id.m_root, WidgetKit.said(full, done ? "Logged" : late > 0 ? late + " Days Late" : "Due Today", done ? "Tap To Undo" : arm ? "Tap Again To Log" : pro && !open ? "Tap Twice To Log" : "Tap To Open"));
         // Pro: tap twice to log (an open row opens its tank); Free: opens the tank in Siphon
         v.setOnClickPendingIntent(R.id.m_root, pro ? WidgetKit.tapRow(ctx, widgetId, key) : WidgetKit.openTank(ctx, widgetId, r.optString("tank"), "tank"));
         return v;

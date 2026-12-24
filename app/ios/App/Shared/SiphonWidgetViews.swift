@@ -148,11 +148,13 @@ struct TaskRow: View {
     }
 
     private func label(_ c: Check) -> String {
-        let what = [row.title, row.sub, row.late > 0 ? "\(row.late) days late" : "due today"].filter { !$0.isEmpty }.joined(separator: ", ")
+        // VoiceOver, like TalkBack on Android: "Water Change, Black Rose, 6 Days Late, Tap Twice To Log" (labels are Title Case)
+        let what = [row.title, row.sub, row.late > 0 ? "\(row.late) Days Late" : "Due Today"].filter { !$0.isEmpty }.joined(separator: ", ")
         switch c {
-        case .done: return "\(what), logged. Tap to undo."
-        case .armed: return "\(what). Tap again to log."
-        case .ring: return "\(what). Tap twice to log."
+        case .done: return "\(what), Logged, Tap To Undo"
+        case .armed: return "\(what), Tap Again To Log"
+        case .ring: return "\(what), Tap Twice To Log"
+        case .open: return "\(what), Tap To Open"
         default: return what
         }
     }
@@ -289,12 +291,18 @@ struct NextUpView: View {
         return f
     }
 
+    /// VoiceOver reads the whole Next Up face as one button (its lines are cut to fit; this says them in full).
+    private func said(_ f: Face) -> String {
+        let act = f.held ? "Tap To Undo" : f.check == .armed ? "Tap Again To Log" : f.check == .open ? "Tap To Open" : f.check == .ring ? "Tap Twice To Log" : ""
+        return ["Next Up", f.title, f.tank, f.held || f.check == .armed ? "" : f.late, f.held ? "Logged" : "", act].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
     var body: some View {
         let f = face(), k = Look.typeScale(type)
         // Siphon Free on a small widget has no room for a button of its own: the tap opens the Siphon Pro sheet
         let free = m.snap?.pro == false && f.row != nil
         Shell(url: free && family == .systemSmall ? Goto.pro.url : Goto.today.url) { size in
-            if let r = f.row, m.pro { RowTap(row: r, m: m, held: f.held) { inside(f, size, k, free).frame(width: size.width, height: size.height) } }
+            if let r = f.row, m.pro { RowTap(row: r, m: m, held: f.held) { inside(f, size, k, free).frame(width: size.width, height: size.height).accessibilityElement(children: .combine).accessibilityLabel(said(f)) } }
             else { inside(f, size, k, free) }
         }
     }
@@ -639,6 +647,6 @@ private struct Tile: View {
         .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(v.bad ? Look.rgb(0xFF8A7A, 0.13) : Color.white.opacity(0.08)))
         .overlay { if v.bad { RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Look.rgb(0xFF8A7A, 0.4), lineWidth: 1) } }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(v.name) \(v.value) \(v.unit)\(v.out == "hi" ? ", above target" : v.out == "lo" ? ", below target" : "")")
+        .accessibilityLabel("\(v.name), \(v.value) \(v.unit)\(v.out == "hi" ? ", Above Target" : v.out == "lo" ? ", Below Target" : "")\(v.range.isEmpty ? "" : ", Target \(v.range)")")
     }
 }

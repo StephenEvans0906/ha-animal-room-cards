@@ -173,6 +173,7 @@ public class WidgetConfigActivity extends Activity {
         check.setText(picked ? "✓" : "");
         row.addView(check, new LinearLayout.LayoutParams((int) dp(26), (int) dp(26)));
         row.setContentDescription(name);
+        row.setSelected(picked); // TalkBack says "Selected" for the picked tank
         final String tid = t.optString("id");
         checks.add(check); checkIds.add(tid);
         row.setOnClickListener(v -> select(tid, name));
@@ -186,6 +187,7 @@ public class WidgetConfigActivity extends Activity {
             boolean on = checkIds.get(i).equals(tankId);
             checks.get(i).setBackgroundResource(on ? R.drawable.widget_check_done : R.drawable.widget_check);
             checks.get(i).setText(on ? "✓" : "");
+            if (checks.get(i).getParent() instanceof View) ((View) checks.get(i).getParent()).setSelected(on);
         }
     }
 

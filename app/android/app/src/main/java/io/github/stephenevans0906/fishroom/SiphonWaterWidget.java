@@ -271,6 +271,9 @@ public class SiphonWaterWidget extends AppWidgetProvider {
         if (bad) c.setInt(R.id.c_root, "setBackgroundResource", R.drawable.widget_cell_bad);
         c.setTextViewText(R.id.c_range, WidgetKit.pick(ctx, 10f * s2, roomDp, false, range.isEmpty() ? "No Target" : range, range.replace(" ", ""), unit.isEmpty() ? "" : range.replace(unit, "").replace(" ", "").trim()));
         c.setViewVisibility(R.id.c_range, compact ? View.GONE : View.VISIBLE);
+        // TalkBack: "Nitrate, 25 ppm, High, Target ≤ 20 ppm" (the colour and the arrow say it on screen)
+        String said = x.optString("v") + (unit.isEmpty() ? "" : unit.startsWith("°") ? unit : " " + unit);
+        c.setContentDescription(R.id.c_root, WidgetKit.said(x.optString("name"), said, bad ? ("hi".equals(out) ? "High" : "Low") : out != null ? "In Range" : "", range.isEmpty() ? "No Target" : "Target " + range));
         return c;
     }
 

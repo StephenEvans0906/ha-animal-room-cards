@@ -148,6 +148,12 @@ public class SiphonNextUpWidget extends AppWidgetProvider {
         return f;
     }
 
+    /** What TalkBack reads for the whole widget (its words are cut to fit; this says them in full): "Next Up, Water Change, Black Rose, 6d Late, Tap Twice To Log". */
+    static String said(Face f) {
+        String act = !f.task ? "" : "Logged".equals(f.kind) ? "" : "Tap Again".equals(f.kind) ? "" : !f.pro ? "Siphon Pro Logs It From Here" : "›".equals(f.check) ? "Tap To Open" : "Tap Twice To Log";
+        return WidgetKit.said(f.task ? f.label : "", f.title, f.task ? f.tank : f.state, f.late, act);
+    }
+
     /** 1x1: icon + short kind, the big number, the tank, each the longest form that fits whole. */
     static RemoteViews small(Context ctx, Face f, int w, int h) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_nextup_small);
@@ -169,6 +175,7 @@ public class SiphonNextUpWidget extends AppWidgetProvider {
         // Free with a task showing: no room for a footer, so a tap opens the Siphon Pro sheet
         PendingIntent tap = f.tap != null ? f.tap : !f.pro && f.task ? WidgetKit.openPro(ctx) : WidgetKit.openToday(ctx);
         v.setOnClickPendingIntent(android.R.id.background, tap);
+        v.setContentDescription(android.R.id.background, said(f));
         return v;
     }
 
@@ -209,6 +216,7 @@ public class SiphonNextUpWidget extends AppWidgetProvider {
         }
         if (hasPill) v.setOnClickPendingIntent(R.id.n_pro, WidgetKit.openPro(ctx)); // Siphon Free: ticking off comes with Siphon Pro
         v.setOnClickPendingIntent(android.R.id.background, f.tap != null ? f.tap : WidgetKit.openToday(ctx));
+        v.setContentDescription(android.R.id.background, said(f));
         return v;
     }
 
