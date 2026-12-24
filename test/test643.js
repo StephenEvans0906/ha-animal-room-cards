@@ -78,6 +78,22 @@ const txt = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : ""), tick
   const o = w.document.createElement("scene-home-card");
   o.setConfig({ ...cfg, look: undefined });
   assert.strictEqual(o.dataset.look, undefined);
+  // sections sit in one box beside the dock; hiding and showing one keeps the order and a rebuild leaves one dock
+  {
+    const k = w.document.createElement("scene-home-card"), sec = (title, x) => ({ type: "rows", span: 6, now: true, title, rows: [{ lines_t: "l" }], ...x });
+    k.setConfig({ look: "ember", templates: { l: "x", s: "y" }, sections: [sec("One"), sec("Two", { show_t: "s" }), sec("Three", { more: "Room <i>" })], dock: [{ name: "Home", icon: "mdi:home", current: true }] });
+    w.document.body.appendChild(k);
+    k.hass = { user: { id: "u" }, states: {}, callService: async () => {}, connection: { subscribeMessage: async () => () => {}, addEventListener() {}, removeEventListener() {} } };
+    const heads = () => [...k.shadowRoot.querySelectorAll(".cols h2")].map((x) => x.firstChild.textContent).join();
+    Object.assign(k._tplVals, { l: "64°|Ann|Too Cold\n70°|Ben|OK||calm", s: "False" }); k._render();
+    assert.strictEqual(heads(), "One,Three");
+    k._tplVals.s = "True"; k._render();
+    assert.strictEqual(heads(), "One,Two,Three");
+    assert.strictEqual([...k.shadowRoot.querySelectorAll(".cols .card")[0].querySelectorAll(".nw > b")].map((x) => x.className).join(), ",calm");
+    assert.ok(txt(k.shadowRoot).includes("Room <i>") && k.shadowRoot.querySelector(".wrap > .dock:last-child"));
+    k._buildStructure(); k._render();
+    assert.strictEqual(k.shadowRoot.querySelectorAll(".dock").length + "," + k.shadowRoot.querySelectorAll(".cols").length + "," + heads(), "1,1,One,Two,Three");
+  }
   console.log("test643 ok");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });
