@@ -12,6 +12,8 @@ exports.make = (seed = {}, opts = {}) => {
   const w = dom.window;
   let NOW = opts.now || Date.parse("2026-12-21T19:00:00Z");
   w.Date.now = () => NOW;
+  // tap guards use the monotonic clock (a phone clock set back never holds a tap): it moves with advance() too
+  let MONO = 0; const perf0 = w.performance.now.bind(w.performance); w.performance.now = () => perf0() + MONO;
   const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
   w.eval(read("cards/shared.js"));
   w.eval(read("app/www/reptilelogic.js"));
@@ -127,7 +129,7 @@ exports.make = (seed = {}, opts = {}) => {
   rig.text = (el) => (el || card.shadowRoot.querySelector("ha-card")).textContent.replace(/\s+/g, " ");
   rig.modal = () => { const m = card.shadowRoot.querySelector(".modal"); return m ? m.textContent.replace(/\s+/g, " ") : ""; };
   rig.tick = (ms = 15) => new Promise((res) => setTimeout(res, ms));
-  rig.advance = (ms) => { NOW += ms; };
+  rig.advance = (ms) => { NOW += ms; MONO += ms; };
   rig.now = () => NOW;
   rig.today = today;
   rig.last = () => (toasts.length ? toasts[toasts.length - 1].message : "");

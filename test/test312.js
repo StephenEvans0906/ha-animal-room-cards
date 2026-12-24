@@ -120,7 +120,7 @@ const JAVA = "app/android/app/src/main/java/io/github/stephenevans0906/fishroom/
   assert.ok(/SiphonWidget\.updateAll\(ctx\)/.test(rcv), "the widget redraws");
   assert.ok(/optString\("open"\)\.isEmpty\(\)\) return/.test(rcv), "a test row is never queued");
   assert.ok(!/goAsync\(\)/.test(rcv), "no held broadcast (it would hold back the next button tap)");
-  assert.ok(/SiphonReminders\.queuedOn\(q, key, date\)/.test(rcv) && /queuedOn\(q, r\.optString\("key"\), d\.optString\("date"\)\)/.test(rem), "a tick counts for its own day only");
+  assert.ok(/SiphonReminders\.queuedOn\(q, key, date\)/.test(rcv) && /covered\(q, r, d\.optString\("date"\)\)/.test(rem) && /queuedOn\(q, key, date\) \|\| queuedSince\(q, key, row\.optString\("due"/.test(rem), "a tick counts for its own day, or since the task became due (no second entry from a later reminder)");
   assert.ok(/Not Logged \\u00B7 Tap To Open Siphon/.test(rcv) && /Already Logged In Siphon \\u00B7 Undo It There/.test(rcv), "a Log It or Undo that can't work says so");
   assert.ok(/synchronized \(SiphonWidget\.class\) \{ \/\/ a reminder/.test(read(`${JAVA}SiphonWidgetPlugin.java`)), "takeQueue can't lose a tick written at the same moment");
   assert.ok(/cancelAll\(ctx\);\n[\s\S]{0,40}int n = 0/.test(rem) || /a new day: yesterday's leftovers go/.test(rem), "a new day's reminder isn't a silent update");

@@ -308,7 +308,7 @@
     if (!APPL || !window.ARC || !window.ARC.APP || !root) return;
     const A = window.ARC.APP, w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), hits = [];
     for (let n = w.nextNode(); n; n = w.nextNode()) {
-      const p = n.parentElement; if (!p || p.closest("svg, script, style, input, textarea, select, .ic")) continue;
+      const p = n.parentElement; if (!p || p.closest("svg, script, style, input, textarea, select, .ic") || !p.closest("button, h1, h2, h3, summary, label, a")) continue;
       if (p.firstChild !== n && !(p.firstChild && p.firstChild.nodeType === 3 && !p.firstChild.textContent.trim())) continue;
       const ti = A.toastIcon(n.textContent.replace(/^\s+/, "")); if (ti.icon) hits.push([n, ti]);
     }
@@ -1177,7 +1177,7 @@
   let buildInfo = null;
   $("fbcard").classList.toggle("hidden", !FEEDBACK_EMAIL);
   $("fbaddr").textContent = FEEDBACK_EMAIL ? `No email app? Write to ${FEEDBACK_EMAIL}` : "";
-  let fbAt = 0;
+  let fbAt = -Infinity;
   $("feedback").addEventListener("click", () => {
     if (performance.now() - fbAt < 3000) return; // a double tap opens the email app once
     fbAt = performance.now();
@@ -1310,7 +1310,7 @@
       return { status: r.status, data: r.data };
     } finally { clearTimeout(timer); }
   };
-  let auth = null, haBusy = false, confirmOut = false, signoutArmed = 0, owner = false;
+  let auth = null, haBusy = false, confirmOut = false, signoutArmed = -Infinity, owner = false;
   const readJson = async (f) => { try { const t = await store.backend.read(f); return t ? JSON.parse(t) : null; } catch (e) { return null; } };
   // The sign-in is kept encrypted (Android Keystore) when that plugin is there; the plain file is only a fallback.
   const SS = native ? P.SecureStoragePlugin : null, SS_KEY = "ha-auth";
@@ -1699,7 +1699,7 @@
   setInterval(newDay, 60000);
 
   // ---- undo the last sync on this phone: put back the copy saved just before it ----
-  let confirmRestore = false, restoreArmed = 0, restoreTimer = null, restoreWhy = "sync", restoreFile = null;
+  let confirmRestore = false, restoreArmed = -Infinity, restoreTimer = null, restoreWhy = "sync", restoreFile = null;
   const restoreLabel = () => (restoreWhy === "undo" ? "↩️ Put Back Before Undo" : restoreWhy === "import" ? "↩️ Undo Last Import" : "↩️ Undo Last Sync On This Phone");
   async function showRestore() {
     // the copy from before the last import has its own file, so a sync can't replace it (older copies kept it in the sync file)
@@ -2089,7 +2089,7 @@
       return true;
     } finally { autoBusy = false; }
   }
-  let confirmAuto = null, autoArmed = 0, autoTimer = null;
+  let confirmAuto = null, autoArmed = -Infinity, autoTimer = null;
   async function autoRestore(which) {
     const btn = $(which === "older" ? "autoprev" : "autorestore");
     if (confirmAuto !== which) {
@@ -2150,7 +2150,7 @@
     plugin: FB, store, keep: (name) => kitOut(name), hashText: FishStore.hashText, photos: () => (window.ARC && window.ARC.photos) || null,
     isPro: () => !!window.SiphonPro.active, unsafe: () => autoUnsafe(null), note: noteProblem, onStatus: () => fbShow(),
   }) : null;
-  let fbBusy = false, fbPicking = false, fbChoosing = false, fbOffArmed = 0, fbOffTimer = null, fbWarned = "";
+  let fbBusy = false, fbPicking = false, fbChoosing = false, fbOffArmed = -Infinity, fbOffTimer = null, fbWarned = "";
   const fbIcon = { off: "☁️", pro: "⭐", ok: "✅", note: "⏳", warn: "⚠️", hold: "⏸️" };
   const fbErr = (e) => { const t = String((e && (e.message || e.errorMessage)) || e || "unknown error").replace(/^Couldn't [^:]+: /, "").replace(/[.\s]+$/, ""); return t.charAt(0).toUpperCase() + t.slice(1); };
   const fbCancelled = (e) => /cancel/i.test(String((e && (e.code || e.message)) || e));
@@ -2298,9 +2298,9 @@
     $("fbk_restore").addEventListener("click", () => { if (!tooSoon("fbrestore")) fbList(); });
     $("fbk_off").addEventListener("click", async () => {
       const pro = !!window.SiphonPro.active, file = folder.health().file;
-      if (performance.now() - fbOffArmed > 5000) { fbOffArmed = performance.now(); $("fbk_off").textContent = pro ? "Tap Again To Turn Off" : "Tap Again To Forget"; clearTimeout(fbOffTimer); fbOffTimer = setTimeout(() => { fbOffArmed = 0; fbShow(); }, 5000); return; }
+      if (performance.now() - fbOffArmed > 5000) { fbOffArmed = performance.now(); $("fbk_off").textContent = pro ? "Tap Again To Turn Off" : "Tap Again To Forget"; clearTimeout(fbOffTimer); fbOffTimer = setTimeout(() => { fbOffArmed = -Infinity; fbShow(); }, 5000); return; }
       if (performance.now() - fbOffArmed < 500) return; // a double tap is not the confirmation
-      fbOffArmed = 0; clearTimeout(fbOffTimer);
+      fbOffArmed = -Infinity; clearTimeout(fbOffTimer);
       try { await folder.forget(); toast({ message: pro ? `✅ Cloud Backup Off · The Backup${file ? " File" : "s"} Already There Stay` : `✅ ${file ? "File" : "Folder"} Forgotten · The Backups In It Stay` }); }
       catch (e) { toast({ message: `⚠️ Couldn't Turn Off Cloud Backup: ${fbErr(e)}` }); }
       fbClose(); fbShow();

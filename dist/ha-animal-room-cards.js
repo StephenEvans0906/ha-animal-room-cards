@@ -1710,7 +1710,7 @@ class RoomCardBase extends HTMLElement {
     (this._armAt = this._armAt || {})[name] = performance.now();
   }
   // a second tap within half a second of arming is the same double tap, not a confirm
-  _armFresh(name) { return !!(this._tapTrusted && this._armAt && performance.now() - (this._armAt[name] || 0) < 500); }
+  _armFresh(name) { return !!(this._tapTrusted && this._armAt && this._armAt[name] != null && performance.now() - this._armAt[name] < 500); }
   // the data-fit layouts (fitCls): each step's class on when the element is narrower than its need, in its own font's px
   // (which includes the phone's text size); again when the window is resized
   _moneyFit() {

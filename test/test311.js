@@ -67,7 +67,8 @@ const click = async (el, ms = 520) => { el.click(); await tick(ms); };
     const d0 = p.days.find((d) => d.date === today);
     assert.ok(d0 && d0.remind === true, `today reminds: ${J(d0)}`);
     const at = new Date(d0.at); assert.ok(at.getHours() === 23 && at.getMinutes() === 59, "at the reminder time");
-    assert.strictEqual(J(d0.tasks), J(h.card().widgetRows()), "today's tasks are exactly the widget's rows");
+    assert.strictEqual(J(d0.tasks.map(({ due, ...r }) => r)), J(h.card().widgetRows()), "today's tasks are exactly the widget's rows"); // (each also says the day it became due: a Log It since then covers it)
+    assert.ok(d0.tasks.every((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.due) && r.due <= today), "each task says when it became due");
     assert.ok(d0.tasks.some((r) => r.key === "wc|ta" && r.log.type === "wc" && r.log.pct === 25), "the usual %");
     assert.ok(d0.tasks.some((r) => r.key === "feed|ta"), "feeding");
     assert.ok(d0.lines.includes("Water Change Due: A") && d0.lines.some((l) => /^Supply Low: Flakes/.test(l)), `summary lines: ${J(d0.lines)}`);

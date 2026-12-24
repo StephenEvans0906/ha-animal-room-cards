@@ -282,9 +282,9 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tph .msub.lv-due { color: var(--a-warn); } .tph .msub.lv-due i { background: var(--a-warn); }
 .tph .msub.lv-late { color: var(--a-late); } .tph .msub.lv-late i { background: var(--a-late); }
 .tr .go { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); color: var(--a-mu); }
-.trw .addmini { position: absolute; left: 44px; top: calc(50% + 2px); width: 28px !important; height: 28px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 2px solid var(--a-s1); border-radius: 14px; box-sizing: border-box; z-index: 1; background: var(--a-s2); color: var(--a-tx); display: grid; place-items: center; cursor: pointer; }
+.trw .addmini { position: absolute; left: 38px; top: calc(50% - 4px); width: 40px !important; height: 40px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 20px; box-sizing: border-box; z-index: 1; background: radial-gradient(circle, var(--a-s2) 0 12px, var(--a-s1) 12.5px 14px, transparent 14.5px) !important; background: var(--a-s2); color: var(--a-tx); display: grid; place-items: center; cursor: pointer; }
 .trw .addmini .ic { width: 16px; height: 16px; }
-.trw .addmini::before { content: ""; position: absolute; inset: -9px; } /* (a small camera on the thumbnail's corner, 48px to tap) */
+.trw .addmini::before { content: ""; position: absolute; inset: -4px; } /* (a small camera on the thumbnail's corner, 48px to tap) */
 /* Sort Tanks */
 .sorts { display: flex; flex-direction: column; padding: 0 var(--sp2) var(--sp2); }
 .srt { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 var(--sp3); border: 0; background: none; color: var(--a-tx); font: inherit; text-align: left; border-radius: 12px; cursor: pointer; }

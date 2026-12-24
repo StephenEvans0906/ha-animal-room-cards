@@ -21,7 +21,7 @@ assert.strictEqual(c.status, 0, "device_check.py doesn't compile: " + c.stderr);
 // 2. every app text the script looks for is still in the app (tap_text / wait_for / toast_wait / exact matches)
 const used = new Set();
 for (const m of py.matchAll(/(?:tap_text|wait_for|toast_wait|wait_any|find\(\s*(?:screen\(\)|widget_nodes\(\)|nodes)\s*,)\(?\s*\[?\s*"([^"]+)"/g)) used.add(m[1]);
-const notApp = new Set(["30% Water Change", "Welcome To Siphon", "Added Living Room Tank", "siphon-backup", "Show roots", "Downloads", "Living Room Tank", "Emulator Tank", " Due", "Siphon", "Rhythm Tank", "Water Change: Every 6 Days"]); // (Smart Reminders step E: a made-up tank, and a line built in code: checked below) // the picker, made-up names, or partial
+const notApp = new Set(["unfold kept", "30% Water Change", "Welcome To Siphon", "Added Living Room Tank", "siphon-backup", "Show roots", "Downloads", "Living Room Tank", "Emulator Tank", " Due", "Siphon", "Rhythm Tank", "Water Change: Every 6 Days"]); // (Smart Reminders step E: a made-up tank, and a line built in code: checked below) // the picker, made-up names, or partial
 const appWords = [...used].filter((s) => !notApp.has(s));
 assert.ok(appWords.length >= 14, "fewer app texts found in device_check.py than expected: " + J(appWords));
 for (const s of appWords) {
