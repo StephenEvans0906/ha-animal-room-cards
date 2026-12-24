@@ -197,4 +197,70 @@ final class SiphonUITests: XCTestCase {
             try Data("ok".utf8).write(to: at("go-\(n)"))
         }
     }
+
+    /// The App Store's app preview (app/ios/scripts/preview.sh only): preview-page.js walks through Siphon while preview.sh records
+    /// the screen; this puts the widget on the home screen beforehand (off camera), starts and stops the recording through files
+    /// in the folder (rec-start, recording, rec-stop), and does the home screen part on camera: the widget logs a task.
+    func test7StorePreview() throws {
+        guard env["SIPHON_PREVIEW"] == "1", let dir = env["SHOTS_DIR"] else { throw XCTSkip("only for the App Store preview") }
+        let fm = FileManager.default, at = { (n: String) in URL(fileURLWithPath: dir).appendingPathComponent(n) }
+        try fm.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        func until(_ name: String, _ secs: Double = 240) -> Bool {
+            let end = Date().addingTimeInterval(secs)
+            while !fm.fileExists(atPath: at(name).path) {
+                if let why = try? String(contentsOf: at("failed"), encoding: .utf8) { shot("failed"); XCTFail("the page couldn't go on: \(why)"); return false }
+                if Date() > end { shot("late-\(name)"); XCTFail("never \(name)"); return false }
+                usleep(100_000)
+            }
+            return true
+        }
+        let go = { (n: String) in try? Data("ok".utf8).write(to: at("go-\(n)")) }
+        app.launch()
+        guard until("ready-setup") else { return }
+        sleep(3) // (the app writes the widget's data a moment after it opens)
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        XCUIDevice.shared.press(.home); sleep(2) // (a new simulator has one page, with room below its apps: no swipe, which would open the App Library)
+        var widget = false
+        home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).press(forDuration: 2.5)
+        if home.buttons["Edit"].firstMatch.waitForExistence(timeout: 8) {
+            home.buttons["Edit"].firstMatch.tap()
+            if home.buttons["Add Widget"].firstMatch.waitForExistence(timeout: 5) {
+                home.buttons["Add Widget"].firstMatch.tap()
+                let search = home.searchFields.firstMatch
+                if search.waitForExistence(timeout: 15) {
+                    search.tap(); search.typeText("Siphon"); sleep(2)
+                    if let found = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Siphon' AND elementType != 49 AND elementType != 45")).allElementsBoundByIndex.last(where: { $0.isHittable }) {
+                        found.tap(); sleep(2)
+                        home.swipeLeft(); sleep(1) // the medium size
+                        let put = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch
+                        if put.waitForExistence(timeout: 8) { put.tap(); sleep(2); widget = true }
+                    }
+                }
+            }
+        }
+        let done = home.buttons["Done"].firstMatch; if done.exists { done.tap() } else { XCUIDevice.shared.press(.home) }
+        sleep(3); shot("preview-0-widget")
+        app.activate(); sleep(2)
+        go("setup")
+        guard until("ready-rec") else { return }
+        try Data("ok".utf8).write(to: at("rec-start"))
+        guard until("recording", 30) else { return }
+        sleep(1) // (the recorder's first frames)
+        go("rec")
+        guard until("ready-home") else { return }
+        XCUIDevice.shared.press(.home); sleep(2)
+        let row = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Tap twice to log'")).firstMatch
+        if widget, row.waitForExistence(timeout: 5) {
+            let logged = home.buttons.matching(NSPredicate(format: "label CONTAINS 'logged. Tap to undo'")).firstMatch
+            let f = row.frame, spot = home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY))
+            sleep(1); spot.tap(); usleep(1_300_000); spot.tap()
+            _ = logged.waitForExistence(timeout: 6); sleep(2)
+        } else { try? Data("no widget".utf8).write(to: at("no-widget")); sleep(1) }
+        app.activate()
+        go("home")
+        guard until("ready-done", 120) else { return }
+        usleep(500_000)
+        try Data("ok".utf8).write(to: at("rec-stop"))
+        sleep(3)
+    }
 }
