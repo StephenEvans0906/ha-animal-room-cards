@@ -40,7 +40,7 @@ The dashboard shows a "Set up your app" task list (also under Policy and program
    - Can users purchase digital goods? **Yes** (Siphon Pro: a subscription or a Lifetime unlock, through Google Play). Randomized items / loot boxes: **No**.
    - Unrestricted internet access (a web browser)? **No.** (The privacy link opens one fixed page.)
    - Expected result: **Everyone** / ESRB Everyone / PEGI 3, with the "In-App Purchases" note. Redo the questionnaire if a later feature adds user-to-user content.
-5. **Target audience and content:** choose 18 and over (safest for an app not made for children; the app is not aimed at kids). Answer No to "appeals to children".
+5. **Target audience and content:** tick **13-15, 16-17 and 18 and over** (decided 2026-12-24: 18+ only can limit who sees the app, and teens keep fish; nothing under 13, which would bring in the Families program). Answer No to "appeals to children". No ads, no data collected and no user-to-user features, so the teen policies need nothing extra.
 6. **Data safety:** answers, code evidence and the full permission list are in `docs/launch/data-safety.md` (re-derived from the code 2026-12-23; unchanged from before).
    - Does your app collect or share any of the required user data types? **No.**
    - Account creation: **My app does not allow users to create an account.**
