@@ -9,14 +9,14 @@ Paste-ready. US only, English (U.S.). Written 2026-12-24 from `store/listing.md`
 - **Primary category:** Lifestyle · **Secondary:** Utilities
 - **Content rights:** "No, it does not contain, show, or access third-party content"
 - **Age rating:** answer **None** / **No** to every question (no violence, no user-generated content shared with others,
-  no unrestricted web access, no gambling, no contests). In-app purchases: Yes (that's declared by the products, not the
+  no unrestricted web access, no gambling, no contests). "Medical or treatment information" is **None**: the treatment log and dosing are for aquarium animals. In-app purchases: Yes (that's declared by the products, not the
   rating). Result should be **4+**.
 
 ## Version 1.0
 - **Promotional text (170):**
   Every tank, rack and tub in one place: water changes, tests, livestock and what's due today, plus home screen widgets. No account, no ads.
-- **Keywords (100, commas, no spaces):**
-  aquarium,fish tank,water change,shrimp,planted,reef,water test,nitrate,fishkeeping,tracker,log,betta
+- **Keywords (100, commas, no spaces; the name and subtitle are already searched, so they aren't repeated):**
+  shrimp,planted,nitrate,ph,parameters,maintenance,water change,tracker,betta,axolotl,guppy,snail
 - **Support URL:** https://stephenevans0906.github.io/ha-animal-room-cards/help/
 - **Marketing URL:** https://stephenevans0906.github.io/ha-animal-room-cards/
 - **Copyright:** 2026 Stephen Evans
@@ -95,6 +95,6 @@ Made by a fish keeper with a room full of shrimp racks, for anyone with more tha
 ```
 No account or sign-in. To try the app quickly, tap Explore With A Sample Tank on the first screen.
 Siphon Pro (Monthly, Yearly with a 7-day free trial, or Lifetime) is offered in More > Siphon Pro, and appears when adding a 4th tank. Free covers up to 3 active tanks; every other screen works without Pro.
-Widgets: long-press the Home Screen > + > Siphon. Logging from a widget needs Siphon Pro and iOS 17.
+Widgets: touch and hold the Home Screen > Edit > Add Widget > Siphon. Logging from a widget needs Siphon Pro and iOS 17.
 All data stays on the device; the app makes no network requests of its own besides the App Store.
 ```
