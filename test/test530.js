@@ -58,6 +58,7 @@ async function boot({ build = BUILD, platform = "ios", files = {}, plugin, ls = 
   {
     const h = await boot({ files: { "fishroom/owner.json": J({ unlocked: true }) } });
     assert.ok(h.w.SiphonIOS, "the iPhone module is on");
+    { const d = h.w.document, m = d.createElement("select"), i = d.createElement("input"); d.body.append(m, i); i.focus(); m.focus(); assert.strictEqual(d.activeElement, i, "focus from code never opens a menu; text boxes still get it"); m.remove(); i.remove(); }
     assert.ok(h.hidden("hacard"), "an owner.json from somewhere else doesn't show the link");
     for (let i = 0; i < 9; i++) h.$("build").click();
     await tick(80);

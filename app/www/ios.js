@@ -57,6 +57,9 @@
     // iOS zooms the page when a small text box is tapped; the page is already laid out for the phone
     const vp = doc.querySelector('meta[name="viewport"]');
     if (vp && !/maximum-scale/.test(vp.content)) vp.content += ", maximum-scale=1";
+    // the app puts focus on a form's first control; on an iPhone that would pop a menu open over the form, so a menu opens by tap only
+    const W = doc.defaultView;
+    if (W && W.HTMLSelectElement) W.HTMLSelectElement.prototype.focus = function () {};
     if ($("fbk") && !$("icloudcard")) {
       const c = doc.createElement("section");
       c.className = "card"; c.id = "icloudcard"; c.setAttribute("data-grp", "backup"); c.innerHTML = ICLOUD;

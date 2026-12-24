@@ -70,6 +70,7 @@ final class SiphonUITests: XCTestCase {
         XCTAssertTrue(on("Percent Changed", starts: true).waitForExistence(timeout: 10), "one tap opened the form\n\(app.debugDescription.prefix(9000))")
         XCTAssertFalse(on("Quick Tips", starts: true).exists)
         shot("app-7-water-change")
+        XCTAssertFalse(app.buttons["Berried"].exists, "the menu isn't open over the form")
     }
 
     func test3BigText() {
@@ -120,15 +121,22 @@ final class SiphonUITests: XCTestCase {
         guard row.waitForExistence(timeout: 15) else { throw XCTSkip("no row on the widget\n\(home.debugDescription.prefix(8000))") }
         let armed = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Tap again to log'")).firstMatch
         let logged = home.buttons.matching(NSPredicate(format: "label CONTAINS 'logged. Tap to undo'")).firstMatch
+        // the same spot on the screen each time: the row's words change after a tap, so it can't be looked up by them
+        let f = row.frame, spot = home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY))
         // once for the picture: asked, then left alone, the row goes back by itself
-        row.tap()
+        spot.tap()
         XCTAssertTrue(armed.waitForExistence(timeout: 5), "the first tap asks")
-        sleep(1); shot("home-4-armed")
+        shot("home-4-armed"); usleep(700_000); shot("home-4-armed-b")
         XCTAssertTrue(armed.waitForNonExistence(timeout: 20), "it stops asking after a few seconds")
-        // then for real: the second tap within its 5 seconds, straight at the same spot (finding the row again takes the test seconds)
-        let spot = row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        spot.tap(); usleep(1_200_000); spot.tap()
-        XCTAssertTrue(logged.waitForExistence(timeout: 8), "the second tap logs it")
+        // then for real: tap, see it ask, tap again within its 5 seconds (a slow simulator may need another go)
+        for _ in 1...3 where !logged.exists {
+            spot.tap()
+            guard armed.waitForExistence(timeout: 5) else { continue }
+            spot.tap()
+            if logged.waitForExistence(timeout: 6) { break }
+            _ = armed.waitForNonExistence(timeout: 10)
+        }
+        XCTAssertTrue(logged.exists, "the second tap logs it\n\(home.buttons.allElementsBoundByIndex.map(\.label))")
         sleep(1); shot("home-5-logged")
         app.activate()
         XCTAssertTrue(app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Logged From Widget'")).firstMatch.waitForExistence(timeout: 20), "Siphon logs it when it opens")

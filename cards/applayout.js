@@ -147,6 +147,7 @@ button.primary { background: var(--a-ac); color: var(--a-on); border: 0; box-sha
 button.primary.alt { background: var(--a-s2); color: var(--a-tx); border: 0; }
 button.link { color: var(--a-ac); }
 select, input, textarea { background: var(--a-s1); border: 1px solid #5f818b; color: var(--a-tx); border-radius: var(--r1); font-size: var(--fs-b); }
+@supports (-webkit-touch-callout: none) { input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; } input[type="date"]::-webkit-date-and-time-value { text-align: left; } } /* (iPhone only: its date boxes are wider than the form) */
 .qb { background: var(--a-s2); color: var(--a-tx); border: 0; border-radius: 24px; padding: 0 16px; font-weight: 500; }
 .qb .ie, button.primary.alt .ie, .tchip .ie { color: var(--a-ac); }
 .segb { background: none; color: var(--a-tx); border: 1px solid rgba(163,187,193,.4); border-radius: 12px; font-weight: 500; }
