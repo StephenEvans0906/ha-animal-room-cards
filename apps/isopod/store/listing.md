@@ -6,7 +6,7 @@ Draft for 1.0. Name: Leaflitter (Stephen, 24 Dec 2026; store title "Leaflitter: 
 **Developer:** One More Tank Studio
 **Package (permanent):** app.onemoretank.isopods (placeholder until Stephen confirms)
 **Category:** Lifestyle (recommended: it is a pet keeping app, the same shelf as Siphon; Productivity would put it among to-do and office apps) · **Tags:** pets, isopods, hobby
-**Contains ads:** No · **In-app purchases:** No until a product is active (`proOnSale` is false). Then: Pro, optional, through Google Play Billing; proposed like Siphon: $4.99/month, $39.99/year with a 7-day free trial for new customers, or $99.99 lifetime (not decided)
+**Contains ads:** No · **In-app purchases:** No until a product is active (`proOnSale` is false). Then: Pro, optional, through Google Play Billing; $2.99/month, $19.99/year with a 7-day free trial for new customers, or $44.99 lifetime (Stephen, 24 Dec 2026)
 **Contact email:** siphon.app.help@gmail.com
 **Privacy policy:** `site/isopod/privacy.html`, published by the Pages workflow at https://stephenevans0906.github.io/ha-animal-room-cards/isopod/privacy.html once merged to main (marked noindex until release; rename it with the app).
 
@@ -50,7 +50,7 @@ Your Data Stays Yours
 
 Free, With An Optional Pro
 • Free covers up to 3 active colonies
-• Pro unlocks unlimited colonies: $4.99/month or $39.99/year, with a 7-day free trial on yearly for new customers, or a one-time $99.99 lifetime unlock
+• Pro unlocks unlimited colonies: $2.99/month or $19.99/year, with a 7-day free trial on yearly for new customers, or a one-time $44.99 lifetime unlock
 • Subscriptions renew until you cancel, anytime in Google Play. If one ends, nothing is deleted
 
 From One More Tank Studio, the makers of Siphon for aquariums.
