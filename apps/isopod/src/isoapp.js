@@ -47,14 +47,22 @@
   // ---------- Pro: the free-tier gate, in this one place ----------
   // Free: CFG.freeColonies active (not archived) colonies. Test builds are Pro for everyone ("Preview Free" shows the limit).
   // Store builds: Pro isn't on sale yet (CFG.proOnSale false), so the limit applies with no way past it: a decision for Stephen.
+  // Store builds with Pro on sale (CFG.proOnSale): Google Play Billing / the App Store through isobilling.js (Siphon's rules,
+  // the products in app.config.json). Test builds never load it.
+  const TEST = !!(CFG.build && CFG.build.test), IOS = !!(CAP && CAP.getPlatform && CAP.getPlatform() === "ios");
+  let BILL = null;
   const PRO = {
     limit: +CFG.freeColonies > 0 ? +CFG.freeColonies : Infinity,
-    get active() { return !!(CFG.build && CFG.build.test) && pref("previewFree") !== "1"; },
+    get active() { return TEST ? pref("previewFree") !== "1" : !!(BILL && BILL.owned); },
     activeCount() { return store.lists.tanks.filter((x) => { try { return !JSON.parse(x.description || "{}").archived; } catch (e) { return true; } }).length; },
     canAdd(n = 1) { return PRO.active || PRO.activeCount() + n <= PRO.limit; },
     refuse() { toast(`⭐ The Free Version Keeps ${PRO.limit} Active Colonies: Archive One, Or See Pro In More`); },
   };
   window.IsoPro = PRO;
+  if (!TEST && CFG.proOnSale && window.IsoBilling && P.NativePurchases) {
+    BILL = IsoBilling.create({ plugin: P.NativePurchases, storage: LS, ios: IOS, toast: (m) => toast(m), onChange: () => { render(); if (sheetOpen() && $("sheett").textContent.includes("Pro")) proSheet(true); } });
+  }
+  PRO.billing = () => BILL;
 
   function guardCard(c) {
     const wrap = (name, test) => { const orig = c[name]; if (typeof orig !== "function") return; c[name] = function (...a) { if (!test.apply(this, a)) { PRO.refuse(); return Promise.resolve(false); } return orig.apply(this, a); }; };
@@ -187,15 +195,31 @@
   $("appsheet").addEventListener("click", (e) => { if (e.target.id === "appsheet") closeSheet(); });
   const sheetOpen = () => !$("appsheet").classList.contains("hidden");
 
-  function proSheet() {
-    const test = !!(CFG.build && CFG.build.test), n = PRO.activeCount();
-    const plans = [["Yearly", "$39.99 / Year", "7-Day Free Trial"], ["Monthly", "$4.99 / Month", ""], ["Lifetime", "$99.99 Once", ""]];
-    sheet("⭐ Pro", `<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else included. Pro is for bigger groves: unlimited colonies.</p>
+  let pricesAsked = false;
+  function proSheet(redraw) {
+    const test = TEST, n = PRO.activeCount();
+    // prices: from the store when it sells Pro; the planned prices otherwise (test builds, not on sale yet)
+    const pr = (BILL && BILL.state.prices) || {}, store = !!BILL;
+    if (store && !pricesAsked) { pricesAsked = true; BILL.loadPrices(); }
+    const plans = [["yearly", "Yearly", "$39.99 / Year", "7-Day Free Trial"], ["monthly", "Monthly", "$4.99 / Month", ""], ["lifetime", "Lifetime", "$99.99 Once", ""]]
+      .map(([k, a, b, c]) => [k, a, store ? (pr[k] ? pr[k].price + (k === "yearly" ? " / Year" : k === "monthly" ? " / Month" : " Once") : "") : b, store ? (pr[k] && pr[k].trial ? "7-Day Free Trial" : "") : c]);
+    const owned = store && BILL.owned, busy = store && BILL.state.busy;
+    const status = test ? (PRO.active ? "⭐ Pro is unlocked on this test build." : "Showing the free version on this test build.")
+      : owned ? (BILL.lifetime ? "⭐ Pro is yours for life. Thank you!" : "⭐ Pro is on. Thank you!")
+      : store && BILL.pending ? "⏳ Purchase pending: Pro unlocks as soon as the store confirms the payment."
+      : store ? (BILL.state.priceErr ? `⚠️ ${BILL.state.priceErr}` : "") : "Pro isn't on sale yet. Thanks for being an early grower!";
+    const html = `<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else included. Pro is for bigger groves: unlimited colonies.</p>
       <div class="muted">You have ${n} active ${n === 1 ? "colony" : "colonies"}.</div>
-      ${plans.map(([a, b, c]) => `<div class="plan"><b>${a}</b><span>${b}${c ? ` · ${c}` : ""}</span></div>`).join("")}
-      <p class="muted">${test ? (PRO.active ? "⭐ Pro is unlocked on this test build." : "Showing the free version on this test build.") : CFG.proOnSale ? "" : "Pro isn't on sale yet. Thanks for being an early grower!"}</p>
-      ${test ? `<button class="btn" id="pfree">${PRO.active ? "Preview Free Version" : "Show Pro Again"}</button>` : ""}`);
+      ${plans.map(([k, a, b, c]) => store && !owned ? `<button class="btn plan" data-buy="${k}" ${busy || !b ? "disabled" : ""}><b>${a}</b><span>${esc(b || "Not Listed Yet")}${c ? ` · ${c}` : ""}</span></button>` : `<div class="plan"><b>${a}</b><span>${esc(b)}${c ? ` · ${c}` : ""}</span></div>`).join("")}
+      <p class="muted" id="prostat">${esc(status)}</p>
+      ${test ? `<button class="btn" id="pfree">${PRO.active ? "Preview Free Version" : "Show Pro Again"}</button>` : ""}
+      ${store ? `<button class="btn" id="prestore" ${busy ? "disabled" : ""}>Restore Purchase</button>${!IOS && BILL.sub ? `<button class="btn" id="pmanage">Manage Subscription</button>` : ""}` : ""}
+      ${store ? `<p class="muted">Subscriptions renew until cancelled in your ${IOS ? "Apple Account settings" : "Google Play subscriptions"}. Payment is handled by ${IOS ? "Apple" : "Google"}.</p>` : ""}`;
+    if (redraw === true) { if (sheetOpen()) $("sheetbody").innerHTML = html; } else sheet("⭐ Pro", html);
     const b = $("pfree"); if (b) b.onclick = () => { pref("previewFree", PRO.active ? "1" : null); closeSheet(); render(); toast(PRO.active ? "⭐ Pro On (Test Build)" : `Free Version: ${PRO.limit} Active Colonies`); };
+    document.querySelectorAll("#sheetbody [data-buy]").forEach((el) => { el.onclick = () => BILL.buy(el.dataset.buy).then(() => proSheet(true)); });
+    const rs = $("prestore"); if (rs) rs.onclick = () => BILL.restore().then(() => proSheet(true));
+    const mg = $("pmanage"); if (mg) mg.onclick = () => { const u = IsoBilling.MANAGE(CFG.appId); if (window.__openUrl) window.__openUrl(u); else window.open(u, "_blank"); };
   }
   function dataSheet() {
     const c = store.counts();
@@ -231,7 +255,7 @@
     const b = CFG.build || {}, c = store.counts();
     return {
       version: `${CFG.appName} · Build ${b.number || "Local"}${b.commit ? ` (${b.commit})` : ""}`,
-      pro: PRO.active && !(b && b.test), proName: PRO.active ? "Pro (Unlocked On This Test Build)" : "Pro",
+      pro: false, proName: PRO.active ? (TEST ? "Pro (Unlocked On This Test Build)" : "Pro (Unlocked)") : "Pro",
       limitText: PRO.active ? "Unlimited colonies" : `${PRO.activeCount()} of ${PRO.limit} free colonies used`,
       reminders: remOn() ? `On · ${hourLabel(remAt())}` : "Off",
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
@@ -316,6 +340,7 @@
     fitToast();
     $("boot").classList.add("hidden");
     widgetSoon(); remSoon();
+    if (BILL) BILL.start().then(() => render(), () => {});
   }
   // Android Back: the app's sheet, then a card popup (its own Back history), then the Log sheet / other tabs, then leave
   if (P.App && P.App.addListener) {
@@ -326,7 +351,7 @@
       if (card && ARC.ISOAPP.back(card)) return;
       if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp();
     });
-    P.App.addListener("resume", () => { render(); widgetSoon(); remSoon(); });
+    P.App.addListener("resume", () => { render(); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); });
   }
   // a new day while the app stays open: Today and the widget follow
   let day = new Date().toDateString();

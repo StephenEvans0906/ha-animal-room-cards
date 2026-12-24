@@ -7,8 +7,20 @@
   "feedbackEmail": "siphon.app.help@gmail.com",
   "freeColonies": 3,
   "proOnSale": false,
-  "colors": { "bg": "#1b241d", "bar": "#141b15", "accent": "#c9a45c", "leaf": "#8fae6b" },
+  "colors": {
+    "bg": "#1b241d",
+    "bar": "#141b15",
+    "accent": "#c9a45c",
+    "leaf": "#8fae6b"
+  },
   "releaseRepo": "StephenEvans0906/ha-animal-room-cards",
   "releaseTag": "isopod-latest",
-  "apkName": "isopod-grove.apk"
+  "apkName": "isopod-grove.apk",
+  "products": {
+    "_note": "Product ids to create in Play Console / App Store Connect (placeholders until Stephen creates them). Play: lifetime = one-time product; sub = subscription with base plans monthly and yearly (offer yearly-trial). iPhone: iosMonthly and iosYearly in one subscription group, lifetime as a non-consumable.",
+    "lifetime": "isopod_pro",
+    "sub": "isopod_pro_sub",
+    "iosMonthly": "isopod_pro_monthly",
+    "iosYearly": "isopod_pro_yearly"
+  }
 }
