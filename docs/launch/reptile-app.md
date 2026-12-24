@@ -111,7 +111,8 @@ Test APK: https://github.com/StephenEvans0906/ha-animal-room-cards/releases/down
 1. **Name**: decided: Corkbark.
 2. **Free limit and price**: the placeholder is 5 active animals free (archived animals don't count). Change it with
    `freeAnimalLimit` in `app.config.json`; the gate is `Gate` in `rapp.js`.
-   - Pro prices are not set. Siphon's would be $4.99/month, $39.99/year or $99.99 lifetime.
+   - Prices decided (Stephen, 24 Dec 2026; see docs/launch/bundle-pricing.md on main): Corkbark Pro $3.99/month,
+     $29.99/year with a 7-day trial, $69.99 lifetime. Set the same prices on the Play and App Store products.
    - Billing isn't wired yet. Test builds have an "Unlock (Test Build)" button on the Pro sheet.
 3. **Icon**: the launcher icon is a placeholder gecko in amber on dark brown.
 4. **Grams vs ounces**: weights are typed in grams (what keepers use), and ounces are shown beside them. Say if you want
