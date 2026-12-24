@@ -17,7 +17,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* top app bar */
 .appbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; min-height: 56px;
   padding: calc(6px + var(--it)) calc(12px + var(--ir)) 6px calc(16px + var(--il)); background: rgba(22,19,16,.96); border-bottom: 1px solid var(--line); }
-.appbar h1 { flex: 1; min-width: 0; margin: 0; font: 600 1.35rem/1.2 Georgia, serif; color: var(--sand); overflow-wrap: anywhere; }
+.appbar { flex-wrap: wrap; }
+.appbar h1 { flex: 1 1 auto; min-width: min-content; margin: 0; font: 600 1.35rem/1.2 Georgia, serif; color: var(--sand); overflow-wrap: break-word; }
+.appbar .tbtn.icon + h1 { min-width: 0; }
 .appbar h1:focus { outline: none; }
 .appbar .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .tbtn { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-weight: 600; font-size: .95rem; }
@@ -33,7 +35,8 @@ main { max-width: 760px; margin: 0 auto; padding: 12px calc(14px + var(--ir)) ca
 .nav button .ni { font-size: 1.3rem; line-height: 1; filter: grayscale(1); opacity: .75; }
 .nav button[aria-current=page] { color: var(--accent); }
 .nav button[aria-current=page] .ni { filter: none; opacity: 1; }
-.nav .badge { display: inline-block; min-width: 1.3em; padding: 0 .35em; margin-left: 2px; border-radius: 999px; background: var(--late); color: #fff; font-size: .7rem; line-height: 1.4; }
+.nav button { position: relative; }
+.nav .badge { position: absolute; top: 6px; left: calc(50% + 6px); display: inline-block; min-width: 1.3em; padding: 0 .35em; margin-left: 2px; border-radius: 999px; background: var(--late); color: #fff; font-size: .7rem; line-height: 1.4; }
 
 /* floating Log button */
 .fab { position: fixed; z-index: 25; right: calc(18px + var(--ir)); bottom: calc(var(--navh) + 18px + var(--ib)); display: flex; align-items: center; gap: 8px;
@@ -84,7 +87,7 @@ main { max-width: 760px; margin: 0 auto; padding: 12px calc(14px + var(--ir)) ca
 .qb:disabled { opacity: .5; }
 .stat3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .stat3 > div { background: #1b1612; border: 1px solid var(--line); border-radius: 12px; padding: 8px; text-align: center; min-width: 0; }
-.stat3 b { display: block; font-size: 1.3rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat3 b { display: block; font-size: min(1.3rem, 4.6vw); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .stat3 span { display: block; color: var(--soft); font-size: .8rem; }
 
 /* empty states */
@@ -175,3 +178,5 @@ svg.chart { width: 100%; height: auto; display: block; }
 .toast.hidden { display: flex !important; position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; padding: 0; border: 0; pointer-events: none; }
 .apage .hero.nophoto { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 18px 16px; background: #120f0c; border-bottom: 1px solid var(--line); }
 .apage .hero.nophoto .noph { font-size: 2.6rem; line-height: 1; }
+/* a log row's amount and its ✏️ ✕ stay together on the right (they move under the text as one group when narrow) */
+.lrow .lacts { display: flex; align-items: center; gap: 8px; flex: none; margin-left: auto; }
