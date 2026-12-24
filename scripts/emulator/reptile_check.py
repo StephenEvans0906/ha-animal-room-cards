@@ -228,10 +228,14 @@ def tap_in_view(sub, exact=False, timeout=15):
         n = wait_for(sub, timeout if i == 0 else 5, exact=exact)
         if n is None:
             return False
-        x1, y1, x2, y2 = n.box()
-        if y2 > y1 and 0.08 * h < (y1 + y2) // 2 < 0.9 * h:
-            log(f"     {sub!r} at {n.box()} after {i} moves")
-            tap(n)
+        s = sub.lower()
+        hits = [m for t, m in (screen() or []) if (t.lower() == s if exact else s in t.lower())]
+        seen = [m for m in hits if m.box()[3] > m.box()[1] and 0.08 * h < m.center()[1] < 0.9 * h]
+        if i in (0, 13):
+            log(f"     {sub!r} matches: " + ", ".join(f"{m.get('class')} {m.box()}" for m in hits))
+        if seen:
+            log(f"     {sub!r} at {seen[0].box()} after {i} moves")
+            tap(seen[0])
             time.sleep(1)
             return True
         if i < 14:
@@ -241,7 +245,10 @@ def tap_in_view(sub, exact=False, timeout=15):
         else:
             sh(f"input swipe 30 {int(h * 0.75)} 30 {int(h * 0.3)} 500")
         time.sleep(0.6)
-    log(f"     {sub!r} never got a place on screen (bounds {n.box() if n else None})")
+    log(f"     {sub!r} never got a place on screen (bounds {n.box() if n else None}); what's on screen:")
+    for t, m in screen() or []:
+        if t:
+            log(f"       {m.get('class')} {m.box()} focused={m.get('focused')} {t[:50]!r}")
     return False
 
 
