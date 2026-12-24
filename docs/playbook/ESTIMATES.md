@@ -36,6 +36,7 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-24 | Reset-day batch 3: 5 Siphon helpers (competitors, security, reminders, shortcuts, card size) | 13:13 | 40-90m | 51m (competitors, 2:04 PM AZ) | 0.8 | inside range |
 | 2026-12-24 | Reptile + Isopod apps, first installable versions | 13:13 | 3-5h | 35m (isopod, build 4) and 54m (reptile, build 3) | 0.2 | big overestimate: app shell + playbook reuse is fast |
 | 2026-12-24 | Combined Siphon build of 19 branches (merge, tests, APK, pin) | 14:04 | quoted done 3:30-4 PM AZ | APK build 188 at ~2:35 PM AZ, dashboard pinned 2:50 PM AZ | 0.6 | one emulator check needed a harness fix |
+| 2026-12-24 | Name swap: isopod app → Leaflitter, reptile app → Corkbark (2 helpers) | 15:28 | 20-40m (3:50-4:10 PM AZ) | 10m (both green 3:38 PM AZ; Corkbark build 13, Leaflitter build 15) | 0.3 | renames on prepared config files are quick; quote 10-20m next time |
 
 ## Calibration so far
 - Docs-only or mockup jobs: ~15 minutes. Don't quote human time.
