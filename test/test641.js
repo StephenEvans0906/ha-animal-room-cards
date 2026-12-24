@@ -28,6 +28,8 @@ const txt = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : ""), tick
   assert.ok(day("14").classList.contains("now")); assert.ok(/14, Kid Here, 2 events/.test(day("14").getAttribute("aria-label")));
   assert.strictEqual(day("17").querySelectorAll(".dots u").length, 0, "ends at midnight: not on the next day");
   assert.ok(!$(".key").innerHTML.includes("red;x"));
+  assert.deepStrictEqual([...c.shadowRoot.querySelectorAll(".d:has(.lg)")].map((x) => +x.dataset.day.slice(8)), [11, 12, 13, 14, 15, 16, 17, 18, 19], "a long event runs along all its days");
+  assert.strictEqual(day("14").querySelectorAll(".lg u").length, 1, "the same break for two people is one line"); assert.ok(day("17").querySelector(".names").textContent.includes("Break"), "named again each week"); assert.ok(day("15").getAttribute("aria-label").includes("Ann - Break"));
   let t = txt(sec(1)); assert.ok(t.includes("Break · Ann, Ben") && t.includes("Thru Jan 19") && t.includes("4:30 PMDentist <b>"), t); assert.ok(sec(1).querySelector(".past") && !sec(1).querySelector("b b"));
   assert.strictEqual(titles.pop(), "Dentist <b>|Today · 4:30 PM");
   const det = [...sec(1).querySelectorAll("[data-ev]")].find((x) => txt(x).includes("Dentist")); assert.ok(txt(det).includes("Main Office") && !txt(det).includes("1 A St")); det.click();

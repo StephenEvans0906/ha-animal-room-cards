@@ -76,14 +76,17 @@ const txt = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : ""), tick
   s.hass = { states: { "camera.a": { state: "idle", last_changed: new Date(2027, 0, 14, 5, 7).toISOString(), attributes: { entity_picture: "/still?token=1" } }, "image.a": { state: new Date(2027, 0, 13, 9).toISOString(), attributes: { entity_picture: "/event" } } } };
   assert.ok(last().src.startsWith("/still?token=1&t="));
   last().onload();
-  assert.strictEqual(chip(), "5:07 AM");
+  assert.strictEqual(chip(), "Last Picture 5:07 AM"); assert.ok(s.shadowRoot.querySelector("button.old"), "an old picture is dimmed and says so");
   last().onerror();
   assert.ok(last().src.startsWith("/event?t="));
   last().onload();
-  assert.strictEqual(chip(), "Wed, Jan 13");
+  assert.strictEqual(chip(), "Last Picture Wed, Jan 13");
   last().onerror();
   assert.strictEqual(chip(), "No Picture");
   assert.ok(s.shadowRoot.querySelector("img").hidden);
+  assert.ok(!s.shadowRoot.querySelector("button.old"));
+  s.hass = { states: { "camera.a": { state: "idle", last_changed: new Date(w.Date.now() - 6e4).toISOString(), attributes: { entity_picture: "/new" } } } }; last().onload();
+  assert.ok(/^\d/.test(chip()) && !s.shadowRoot.querySelector("button.old"), "a new picture just shows its time");
   w.Image = Real;
   // Someone is here
   const S = (o) => { hass.states = { ...hass.states, ...o }; c.hass = { ...hass }; };

@@ -94,6 +94,22 @@ const txt = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : ""), tick
     k._buildStructure(); k._render();
     assert.strictEqual(k.shadowRoot.querySelectorAll(".dock").length + "," + k.shadowRoot.querySelectorAll(".cols").length + "," + heads(), "1,1,One,Two,Three");
   }
+  // An offline lamp never looks like one that is off
+  assert.ok($(".rm.gone ha-icon") && txt($(".rm.gone")).includes("Offline"));
+  // Page headline from the config, urgency colors, and embedded cards restyled once
+  {
+    w.CSSStyleSheet = class { constructor() { this.cssRules = []; } replaceSync(t) { this.cssRules = [t]; } };
+    w.eval(`customElements.define("budget-card", class extends HTMLElement { setConfig() { this.attachShadow({ mode: "open" }).adoptedStyleSheets = []; } })`);
+    const k = w.document.createElement("scene-home-card"), cfg2 = { look: "ember", wide: true, scene: { short: true }, hero: { title_t: "t" }, templates: { t: "x", l: "y" }, sections: [{ type: "card", card: { type: "custom:budget-card" } }, { type: "rows", now: true, rows: [{ lines_t: "l" }] }], dock: [] };
+    k.setConfig(cfg2); w.document.body.appendChild(k);
+    const h = { user: { id: "u" }, states: {}, callService: async () => {}, connection: { subscribeMessage: async () => () => {}, addEventListener() {}, removeEventListener() {} } };
+    k.hass = h; k.hass = { ...h }; await tick();
+    const b = k.shadowRoot.querySelector("budget-card");
+    assert.strictEqual(b.shadowRoot.adoptedStyleSheets.length, 1); assert.ok(b.shadowRoot.adoptedStyleSheets[0].cssRules[0].includes("--hf"));
+    Object.assign(k._tplVals, { t: "Plugged <i>|Waiting", l: "60°|Ann|Too Cold||bad\n70°|Ben|OK||\"x" }); k._render();
+    assert.strictEqual(k.shadowRoot.querySelector("h1").innerHTML, "Plugged &lt;i&gt;<br>Waiting"); assert.ok(k.hasAttribute("data-wide"));
+    assert.strictEqual([...k.shadowRoot.querySelectorAll(".nw > b")].map((x) => x.className).join(), "bad,calm");
+  }
   console.log("test643 ok");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });
