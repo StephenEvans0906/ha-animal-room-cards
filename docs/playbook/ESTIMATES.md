@@ -31,6 +31,11 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-24 | Subscriptions + paused tanks (quoted 3:00-4:15 AM AZ) | 08:09 | 2h50m-4h05m | 1h18m (2:27 AM AZ, build 184) | 0.4 | overestimated; one harness-only emulator rerun |
 | 2026-12-24 | iPhone first compile to TestFlight on Codemagic (quoted 7:30-8:45 AM, revised 8:30-9:30 AM AZ) | 13:30 | 1-2h | 2h17m (8:47 AM AZ, build 5008; 6 check rounds + 1 key fix) | 1.4 | first quote low; GitHub Macs unavailable all night before this |
 | 2026-12-24 | App Store prep: screenshots, listing, privacy page, paid build 5010 | 08:50 | 45m-1h15m | 34m to build uploaded (9:24 AM AZ), including approval waits | 0.6 | parallel work beat the quote |
+| 2026-12-24 | Reset-day batch 1: 7 helpers (review-proofing, iPhone sweep, Android paid, update 1, accessibility, marketing, reptile+isopod follow-ups) | 11:10 | 2-3.5h | 2h33m to last report (iPhone sweep, 12:43 PM AZ); most finished in ~25m | 0.7-1.0 | the sweep's Codemagic waits were the long pole |
+| 2026-12-24 | Reset-day batch 2: 7 helpers (photos/backup, data safety, performance, usability, Fold, preview video, iOS 1.0.1) | 12:36 | 40-90m | 1h00m (performance, 1:36 PM AZ) | 0.9 | first quote that landed inside its range |
+| 2026-12-24 | Reset-day batch 3: 5 Siphon helpers (competitors, security, reminders, shortcuts, card size) | 13:13 | 40-90m | 51m (competitors, 2:04 PM AZ) | 0.8 | inside range |
+| 2026-12-24 | Reptile + Isopod apps, first installable versions | 13:13 | 3-5h | 35m (isopod, build 4) and 54m (reptile, build 3) | 0.2 | big overestimate: app shell + playbook reuse is fast |
+| 2026-12-24 | Combined Siphon build of 19 branches (merge, tests, APK, pin) | 14:04 | quoted done 3:30-4 PM AZ | APK build 188 at ~2:35 PM AZ, dashboard pinned 2:50 PM AZ | 0.6 | one emulator check needed a harness fix |
 
 ## Calibration so far
 - Docs-only or mockup jobs: ~15 minutes. Don't quote human time.
