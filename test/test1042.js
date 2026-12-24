@@ -54,7 +54,7 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   check(e.lists().log.map((x) => JSON.parse(x.description)).filter((x) => x.event === "Misted & Fed" && x.date === "2026-12-24").length === 2, "a tap a second later is its own Done");
 
   // 4. a Save tap that lands on the bottom bar
-  await e.tab("colonies"); await tick(700);
+  await tick(700); await e.tab("colonies"); await tick(700);
   await e.click("#addbtn"); e.type("#newname", "Orange Cream");
   e.$("#addgo").click(); await tick(10);
   e.$('.iso-nav [data-tab="log"]').click(); await tick(400);

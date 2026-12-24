@@ -33,6 +33,19 @@
     const out = []; for (let i = hi + 1; out.length < n; i++) { const nm = `${base} #${i}`; if (!taken.has(nm.toLowerCase())) out.push(nm); }
     return out;
   }
+  // a new bin made a springtail culture (Add Several Bins with Kind Springtails, or a split of a culture): its kind, and the
+  // care card of the culture it came from (or of any culture already here). Returns "" or why it couldn't.
+  async function makeKind(card, name, fromBin) {
+    try {
+      const items = (await card._fresh(I_BINS)) || card._items(I_BINS), it = items.find((x) => x.summary === name);
+      if (!it) return `${name} Not Found`;
+      const src = fromBin || card._model().bins.find((b) => b._d.kind === "springtail" && b._d.care && typeof b._d.care === "object");
+      const d = { ...parse(it.description), kind: "springtail" };
+      if (src && src._d && src._d.care && typeof src._d.care === "object") d.care = { ...src._d.care };
+      await card._hass.callService("todo", "update_item", { entity_id: I_BINS, item: it.uid, description: JSON.stringify(card._stamp(I_BINS, d)) });
+      return "";
+    } catch (e) { return `${name} Isn't Marked As Springtails (${e.message || e})`; }
+  }
   const head = (id, title) => `<div class="mhead"><div class="mtitle" id="${id}t" tabindex="-1">${esc(title)}</div><button class="x" data-isotool="" aria-label="Close">✕</button></div>`;
   const wrap = (id, title, body) => `<div class="overlay iso-sheet" id="isotoolov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="${id}t">${head(id, title)}${body}</div></div>`;
   const liveBins = (card) => card._model().bins.filter((b) => !b._d.archived);
@@ -60,6 +73,7 @@
     const names = base && n >= 1 && n <= MAX_BINS ? nextNames(card, base, n) : [];
     const prev = names.length ? `Adds ${names.length === 1 ? names[0] : `${names[0]} To ${names[names.length - 1]}`}` : "Type a species and how many bins.";
     return wrap("isobulk", "Add Several Bins", `
+      <label>Kind<select id="bk_kind"><option value="">Isopods</option><option value="springtail" ${f.kind === "springtail" ? "selected" : ""}>Springtails (Culture)</option></select></label>
       <label>Species<input id="bk_sp" maxlength="60" list="bk_spl" placeholder="Dairy Cow" value="${esc(f.sp || "")}"></label>
       <datalist id="bk_spl">${species.map((x) => `<option value="${esc(x)}">`).join("")}</datalist>
       <label>Morph Or Line (Optional)<input id="bk_line" maxlength="40" placeholder="Line B, F2, High White" value="${esc(f.line || "")}"></label>
@@ -71,19 +85,29 @@
     const s = card._state, r = card.shadowRoot, g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
     if (s.isoBusy) return;
     const sp = titleName(g("bk_sp")), line = titleName(g("bk_line")), nT = g("bk_n"), cT = g("bk_c");
-    s.isoBulk = { sp: g("bk_sp"), line: g("bk_line"), n: nT, c: cT };
+    const kind = g("bk_kind");
+    s.isoBulk = { sp: g("bk_sp"), line: g("bk_line"), n: nT, c: cT, kind };
     if (!sp) { card._refuse("Type The Species First"); return; }
     if (/[·]/.test(sp + line)) { card._refuse("Leave Out The · In Names"); return; }
     const n = wholeNum(nT);
     if (!(n >= 1 && n <= MAX_BINS)) { card._refuse(`How Many Bins Must Be A Whole Number From 1 To ${MAX_BINS}`); return; }
-    if (cT) { const q = L().countParse ? L().countParse(cT) : { n: 0 }; if (/^\s*-/.test(cT) || (q.n != null && q.n < 0)) { card._refuse("Rough Count Can't Be Negative"); return; } }
+    if (cT) {
+      const q = L().countParse ? L().countParse(cT) : { n: null };
+      if (/^\s*-/.test(cT) || (q.n != null && q.n < 0)) { card._refuse("Rough Count Can't Be Negative"); return; }
+      // a set of bins is counted in numbers: 20, ~20, 20-30 or 1.5k (whole, up to 100,000)
+      if (q.n == null || !Number.isInteger(q.n) || q.n > 100000) { card._refuse("Rough Count Must Be A Whole Number From 0 To 100,000 (Like 20, 20-30 Or 1.5k)"); return; }
+    }
     const P = pro();
     if (P && !P.canAdd(n)) { const left = Math.max(0, P.limit - P.activeCount()); card._refuse(left ? `The Free Version Keeps ${P.limit} Active Colonies: Room For ${left} More` : `The Free Version Keeps ${P.limit} Active Colonies: Archive One, Or See Pro In More`); return; }
     const base = sp + (line ? ` (${line})` : ""), names = nextNames(card, base, n), made = [];
     s.isoBusy = true; card._render();
     let err = "";
     try {
-      for (const nm of names) { const res = await card._script("isopod_add", { species: nm, ...(cT ? { count: cT } : {}) }); if (!res.ok) { err = res.error || "Not Saved"; break; } made.push(nm); }
+      for (const nm of names) {
+        const res = await card._script("isopod_add", { species: nm, ...(cT ? { count: cT } : {}) }); if (!res.ok) { err = res.error || "Not Saved"; break; }
+        made.push(nm);
+        if (kind === "springtail") { const k = await makeKind(card, nm, null); if (k) { err = k; break; } }
+      }
     } finally { s.isoBusy = false; }
     if (!made.length) { card._toast(`⚠️ No Bins Added: ${err}`); card._render(); return; }
     Object.assign(s, { isoTool: null, isoBulk: null });
@@ -135,6 +159,7 @@
         const ar = await card._script("isopod_add", { species: nm });
         if (!ar.ok) { err = ar.error; break; }
         made.push(nm);
+        if (b._d.kind === "springtail") { const k = await makeKind(card, nm, b); if (k) { err = k; break; } }
         const pair = `split-${Date.now().toString(36)}-${made.length}`;
         const r1 = await card._script("isopod_log", { species: from, event: "Split", quantity: each, pair, note: `To ${nm}${note ? ` · ${note}` : ""}` });
         if (!r1.ok) { err = r1.error; await card._undoAdd(nm, true); made.pop(); break; }
@@ -179,7 +204,11 @@
     const s = card._state;
     if (s.isoBusy) return;
     cullKeep(card);
-    const f = s.isoCull, why = WHY.some((w) => w[0] === f.why) ? f.why : "Sold";
+    const f = s.isoCull;
+    let why = WHY.some((w) => w[0] === f.why) ? f.why : "Sold";
+    // a $0 sale is a gift (the log script keeps no $0 price, so it would read "No Price"): logged as Gave Away
+    const freeSale = why === "Sold" && !!f.price && /^\$?\s*0+(\.0+)?$/.test(String(f.price).trim());
+    if (freeSale) why = "Gave Away";
     const b = liveBins(card).find((x) => x.summary === f.bin);
     if (!b) { card._refuse("Pick The Colony"); return; }
     const q = wholeNum(f.qty || "");
@@ -200,6 +229,7 @@
       if (res.ok && res.id) fix = (await card._fixAfter(b.summary, res.id, pre, t0)) || {};
       const nowIt = res.ok ? ((await card._fresh(I_BINS)) || card._items(I_BINS)).find((x) => x.summary === b.summary) : null;
       const nowC = nowIt ? countOf({ _d: parse(nowIt.description) }) : { n: null };
+      s.isoCullWas = nowIt ? nowIt.status : null;
       if (res.ok && f.arch && nowIt && nowC.n === 0) {
         try {
           const d = parse(nowIt.description);
@@ -213,13 +243,14 @@
     Object.assign(s, { isoTool: null, isoCull: null });
     const verb = { Sold: "Sold", Culled: "Culled", "Gave Away": "Gave Away", Died: "Logged Loss Of" }[why];
     const now = s.isoCullNow;
-    const msg = `✅ ${verb} ${fmtN(q)} ${b.summary}${why === "Sold" && price ? ` · ${money(+price)}` : ""}${now != null ? ` · Count Now ${fmtN(now)}` : " · Count Not Changed (Not Counted Yet)"}${archived ? " · Archived" : ""}${archErr ? ` · ⚠️ Not Archived: ${archErr}` : ""}${fix.err ? ` · ⚠️ ${fix.err}` : ""}`;
+    const msg = `✅ ${verb} ${fmtN(q)} ${b.summary}${why === "Sold" && price ? ` · ${money(+price)}` : ""}${freeSale ? " (Free)" : ""}${now != null ? ` · Count Now ${fmtN(now)}` : " · Count Not Changed (Not Counted Yet)"}${archived ? " · Archived" : ""}${archErr ? ` · ⚠️ Not Archived: ${archErr}` : ""}${fix.err ? ` · ⚠️ ${fix.err}` : ""}`;
+    const wasStatus = s.isoCullWas || "completed";
     card._toastUndo(msg, I_LOG, res.id, archived ? async () => {
       try {
         const it = ((await card._fresh(I_BINS)) || card._items(I_BINS)).find((x) => x.summary === b.summary);
         if (!it) return "";
         const d = parse(it.description); delete d.archived;
-        await card._hass.callService("todo", "update_item", { entity_id: I_BINS, item: it.uid, description: JSON.stringify(card._stamp(I_BINS, d)), status: "needs_action" });
+        await card._hass.callService("todo", "update_item", { entity_id: I_BINS, item: it.uid, description: JSON.stringify(card._stamp(I_BINS, d)), status: wasStatus });
         return ` · ${b.summary} Unarchived`;
       } catch (e) { return ` · ⚠️ Still Archived: ${e.message || e}`; }
     } : undefined);
@@ -236,27 +267,30 @@
     const years = [...new Set(all.map((p) => String(p.date || "").slice(0, 4)).filter((y) => /^\d{4}$/.test(y)))].sort().reverse();
     const yr = years.includes(s.isoSalesYr) ? s.isoSalesYr : s.isoSalesYr === "all" ? "all" : years[0] || "all";
     const rows = yr === "all" ? all : all.filter((p) => String(p.date || "").startsWith(yr));
-    const sold = rows.reduce((a, p) => a + (p.qty || 0), 0), paid = rows.filter((p) => p.event === "Sold" && !p.noPrice);
+    // sold = sales only (a trade or gift is counted on its own line)
+    const sales = rows.filter((p) => p.event === "Sold"), trades = rows.filter((p) => p.event === "Traded");
+    const sold = sales.reduce((a, p) => a + (p.qty || 0), 0), traded = trades.reduce((a, p) => a + (p.qty || 0), 0), paid = sales.filter((p) => !p.noPrice);
     const takeIn = paid.reduce((a, p) => a + (+p.price || 0), 0), paidQty = paid.reduce((a, p) => a + (p.qty || 0), 0);
     const fees = rows.reduce((a, p) => a + (+p.fee || 0), 0);
     const by = {}; rows.forEach((p) => { const k = String(p.buyer || "").trim(); if (!k) return; const key = k.toLowerCase(); const x = (by[key] = by[key] || { name: k, n: 0, amt: 0, qty: 0 }); x.n++; x.amt += +p.price || 0; x.qty += p.qty || 0; });
     const top = Object.values(by).sort((a, b) => b.amt - a.amt || b.n - a.n).slice(0, 3);
-    const bySp = {}; rows.forEach((p) => { const k = speciesOf(p.species || p.what || "General"); const x = (bySp[k] = bySp[k] || { name: k, qty: 0, amt: 0 }); x.qty += p.qty || 0; x.amt += +p.price || 0; });
+    const bySp = {}; sales.forEach((p) => { const k = speciesOf(p.species || p.what || "General"); const x = (bySp[k] = bySp[k] || { name: k, qty: 0, amt: 0 }); x.qty += p.qty || 0; x.amt += +p.price || 0; });
     const topSp = Object.values(bySp).sort((a, b) => b.qty - a.qty).slice(0, 3);
     const n = Math.max(30, +s.isoSalesN || 30);
     const chips = years.length > 1 || (years.length && all.some((p) => !p.date)) ? `<div class="iso-chips" style="margin-bottom:10px">${[...years, "all"].map((y) => `<button data-isosyr="${y}" class="${y === yr ? "on" : ""}" aria-pressed="${y === yr}">${y === "all" ? "All Time" : y}</button>`).join("")}</div>` : "";
     const body = !all.length ? `<div class="iso-empty"><div class="big" aria-hidden="true">🧾</div><h2>No Sales Yet</h2><p>Sales and trades you log (from a colony, Money or Cull Or Sell Out) show here with buyers and totals.</p></div>`
       : `${chips}<div class="iso-stats">
-          <div><b>${fmtN(rows.length)}</b><span>${rows.length === 1 ? "Sale" : "Sales"}</span></div>
+          <div><b>${fmtN(sales.length)}</b><span>${sales.length === 1 ? "Sale" : "Sales"}</span></div>
           <div><b>${fmtN(sold)}</b><span>Sold</span></div>
           <div><b class="pos">${esc(money(takeIn))}</b><span>Taken In</span></div>
           <div><b>${paidQty ? esc(money(takeIn / paidQty)) : "—"}</b><span>Avg Each</span></div>
         </div>
+        ${trades.length ? `<div class="muted" style="margin:-4px 0 8px">Also ${trades.length} ${trades.length === 1 ? "Trade Or Gift" : "Trades Or Gifts"}${traded ? ` (${fmtN(traded)} Isopods)` : ""}, Not Counted As Sold</div>` : ""}
         ${fees ? `<div class="muted" style="margin:-4px 0 8px">Fees ${esc(money(fees))} · Kept ${esc(money(takeIn - fees))}</div>` : ""}
-        ${top.length ? `<div class="sect2">Top Buyers</div>${top.map((x) => `<div class="iso-row"><span class="nm">${esc(x.name)}<small>${x.n} ${x.n === 1 ? "Sale" : "Sales"}${x.qty ? ` · ${fmtN(x.qty)} Sold` : ""}</small></span><b class="pos">${esc(money(x.amt))}</b></div>`).join("")}` : ""}
+        ${top.length ? `<div class="sect2">Top Buyers</div>${top.map((x) => `<div class="iso-row"><span class="nm">${esc(x.name)}<small>${x.n} ${x.n === 1 ? "Entry" : "Entries"}${x.qty ? ` · ${fmtN(x.qty)} Isopods` : ""}</small></span><b class="pos">${esc(money(x.amt))}</b></div>`).join("")}` : ""}
         ${topSp.length > 1 ? `<div class="sect2">Best Sellers</div>${topSp.map((x) => `<div class="iso-row"><span class="nm">${esc(x.name)}</span><b>${fmtN(x.qty)} Sold</b></div>`).join("")}` : ""}
         <div class="sect2">${yr === "all" ? "All Sales" : `Sales In ${yr}`}</div>
-        ${rows.slice(0, n).map((p) => `<div class="iso-row"><span class="nm">${esc(p.species || p.what || "General")}${p.event === "Traded" ? " · Trade" : ""}<small>${esc([p.date ? pretty(p.date) : "", p.qty ? `${fmtN(p.qty)} ${p.event === "Traded" ? "Traded" : "Sold"}` : "", p.buyer ? `To ${p.buyer}` : ""].filter(Boolean).join(" · "))}</small></span><b class="${p.noPrice ? "" : "pos"}">${p.event === "Traded" && !(+p.price) ? "Trade" : p.noPrice ? "No Price" : esc(money(+p.price || 0))}</b></div>`).join("")}
+        ${rows.slice(0, n).map((p) => `<div class="iso-row"><span class="nm">${esc(p.species || p.what || "General")}${p.event === "Traded" ? " · Trade" : ""}<small>${esc([p.date ? (ARC.prettyIn ? ARC.prettyIn(p.date) : pretty(p.date)) : "", p.qty ? `${fmtN(p.qty)} ${p.event === "Traded" ? "Traded" : "Sold"}` : "", p.buyer ? `To ${p.buyer}` : ""].filter(Boolean).join(" · "))}</small></span><b class="${p.noPrice ? "" : "pos"}">${p.event === "Traded" && !(+p.price) ? "Trade" : p.noPrice ? "No Price" : !(+p.price) ? "Free" : esc(money(+p.price || 0))}</b></div>`).join("")}
         ${rows.length > n ? `<button class="iso-btn wide" id="isosalesmore">Show More (${rows.length - n} Older)</button>` : ""}
         <div class="iso-btns" style="margin-top:12px"><button class="iso-btn" id="isosalescsv">⬇️ Export Money CSV</button><button class="iso-btn" id="isosalesmoney">💰 Open Money</button></div>`;
     return wrap("isosales", "Sales Log", body);
@@ -292,12 +326,12 @@
     // live previews: only the preview line changes, so typing never loses focus
     const prevBulk = () => {
       const g = (id) => (r.getElementById(id) ? r.getElementById(id).value : "");
-      s.isoBulk = { sp: g("bk_sp"), line: g("bk_line"), n: g("bk_n"), c: g("bk_c") };
+      s.isoBulk = { sp: g("bk_sp"), line: g("bk_line"), n: g("bk_n"), c: g("bk_c"), kind: g("bk_kind") };
       const base = titleName(s.isoBulk.sp) + (titleName(s.isoBulk.line) ? ` (${titleName(s.isoBulk.line)})` : ""), n = wholeNum(s.isoBulk.n);
       const names = base && n >= 1 && n <= MAX_BINS ? nextNames(card, base, n) : [];
       const el = r.getElementById("bk_prev"); if (el) el.textContent = names.length ? `Adds ${names.length === 1 ? names[0] : `${names[0]} To ${names[names.length - 1]}`}` : n > MAX_BINS ? `Up To ${MAX_BINS} Bins At Once` : "Type a species and how many bins.";
     };
-    ["bk_sp", "bk_line", "bk_n", "bk_c"].forEach((id) => r.getElementById(id)?.addEventListener("input", prevBulk));
+    ["bk_sp", "bk_line", "bk_n", "bk_c", "bk_kind"].forEach((id) => r.getElementById(id)?.addEventListener("input", prevBulk));
     r.getElementById("bk_go")?.addEventListener("click", () => bulkSave(card));
     const prevSplit = () => {
       const g = (id) => (r.getElementById(id) ? r.getElementById(id).value : "");

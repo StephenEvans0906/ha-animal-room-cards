@@ -195,7 +195,7 @@ select, input, textarea { background: #0d1f13; border-color: var(--iso-line); }
       const chips = c.live.length >= 4 && FILTERS.some(([k]) => k !== "all" && counts[k]) ? `<div class="iso-chips iso-filter" role="group" aria-label="Show">${FILTERS.filter(([k]) => k === "all" || counts[k]).map(([k, n]) => `<button data-isofilter="${k}" class="${k === f ? "on" : ""}" aria-pressed="${k === f}">${n} ${counts[k]}</button>`).join("")}</div>` : "";
       const Bt = B(); let tot = 0, anyCount = false;
       if (Bt) for (const b of c.live) { const x = Bt.countOf(b); if (x.n != null) { tot += x.n; anyCount = true; } }
-      const due = dueCount(card, c), probs = counts.problem;
+      const probs = counts.problem, due = dueCount(card, c) - probs; // (problems have their own box)
       const stats = `<div class="iso-stats"><div><b>${c.live.length}</b><span>${c.live.length === 1 ? "Colony" : "Colonies"}</span></div><div><b class="leaf">${anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—"}</b><span>Isopods</span></div><div><b class="${due ? "warn" : ""}">${due}</b><span>Due</span></div><div><b class="${probs ? "warn" : ""}">${probs}</b><span>${probs === 1 ? "Problem" : "Problems"}</span></div></div>`;
       body = `${stats}<div class="iso-sum">${esc(c.summary)}</div>${chips}${s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;
     }
@@ -332,7 +332,17 @@ select, input, textarea { background: #0d1f13; border-color: var(--iso-line); }
     if (s.open && s.isoSheet) s.isoSheet = false;
     r.querySelectorAll("[data-tab]").forEach((el) => el.addEventListener("click", () => { if (el.closest(".iso-nav") && tappedThrough(card)) return; go(card, el.dataset.tab); }));
     // (once per card: taps in any popup or sheet are noted for the tap-through guard above)
-    if (!card._isoTapWatch) { card._isoTapWatch = true; r.addEventListener("click", (e) => { const t = e.target; if (t && t.closest && t.closest(".overlay, .modal") && !t.closest(".iso-nav")) card._isoSheetTapAt = Date.now(); }, true); }
+    // A tap on the page (not in a popup) right after one that closed a sheet or moved a row (Save, 💧, Done) is that same
+    // double tap: it's stopped, so it can't open the colony that slid under the finger or change tab.
+    if (!card._isoTapWatch) {
+      card._isoTapWatch = true;
+      r.addEventListener("click", (e) => {
+        const t = e.target; if (!t || !t.closest) return;
+        const inSheet = !!t.closest(".overlay, .modal") && !t.closest(".iso-nav");
+        if (!inSheet && !r.querySelector(".overlay") && tappedThrough(card)) { e.stopPropagation(); e.preventDefault(); return; }
+        if (inSheet || t.closest("[data-tend], [data-qlog]")) card._isoSheetTapAt = Date.now();
+      }, true);
+    }
     // Split's Into box starts on ➕ New Bin (it started on another colony, so a typed new name was ignored); a choice is kept
     const fsp = r.getElementById("fsplit");
     if (fsp) {
