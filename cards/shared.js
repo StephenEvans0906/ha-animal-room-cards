@@ -564,8 +564,10 @@ class RoomCardBase extends HTMLElement {
     const keys = defs.map((d) => d[0]); const map = Object.fromEntries(defs);
     const seq = order.filter((k) => keys.includes(k)).concat(keys.filter((k) => !order.includes(k)));
     const hidden = seq.filter((k) => hide.includes(k));
-    return seq.filter((k) => !hide.includes(k)).map((k) => map[k]).join("") + (hidden.length ? `<div class="muted small" style="margin-top:10px">Hidden: ${hidden.join(", ")} (ask the box to show them)</div>` : "");
+    return seq.filter((k) => !hide.includes(k)).map((k) => map[k]).join("") + (hidden.length ? `<div class="muted small" style="margin-top:10px">Hidden: ${hidden.map((k) => esc(this._sectName(k))).join(", ")}.${this._config && this._config.ask === false ? "" : " Ask the box to show them."}</div>` : "");
   }
+  // a section key as people read it in the Hidden note: the card's SECT_NAMES, else the key with a capital ("money" → "Money")
+  _sectName(k) { const n = (this.SECT_NAMES || {})[k]; return n || String(k).replace(/^./, (c) => c.toUpperCase()); }
   _accentCss(a) {
     return `:host { --t-accent: ${a}; } button.primary { background: ${a}; } .sect { color: ${a}; } .qb:active, .segb.on { background: ${a}; border-color: ${a}; } .logedit { border-color: ${a}; }`;
   }
