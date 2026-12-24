@@ -208,3 +208,14 @@ svg.chart { width: 100%; height: auto; display: block; }
 .sheet .pick + input { margin-top: 8px; }
 /* with a sheet open the toast sits at the top, clear of the form's boxes and buttons */
 body:has(.overlay) .toast { bottom: auto; top: calc(12px + var(--it)); }
+/* care guide: search list rows, suggestions under Species, tappable chips */
+.grow { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 48px; padding: 10px 12px; text-align: left; background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,.06); color: inherit; font: inherit; }
+.grow b { font-weight: 700; }
+.sugg .card { margin: 8px 0; }
+.sugg .card .btn { margin-top: 8px; }
+button.chip { border: 0; min-height: 48px; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+#g_q { width: 100%; margin-bottom: 8px; }
+main input:not([type=checkbox]) { display: block; width: 100%; margin-top: 4px; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid #5e3d24; background: #0f0805; color: var(--ink); font: inherit; }
+main .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; } main .row2 label { display: block; }
+main .card .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+main .card .acts .btn { flex: 1 1 9rem; }
