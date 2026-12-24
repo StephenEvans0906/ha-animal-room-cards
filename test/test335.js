@@ -21,7 +21,7 @@ const wpRow = (h, k) => h.qa('#rows_wp .erow[data-row="wp"]').find((r) => r.quer
     // accept the match: in the form only, until Save
     neon.querySelector("[data-spset]").click(); await tick();
     assert.strictEqual(neon.dataset.sp, "neon-tetra");
-    assert.strictEqual(h.last(), "✅ Neons → Neon Tetra · Saved With The Tank");
+    assert.strictEqual(h.last(), "✅ Neons → Neon Tetra · Saves With The Tank");
     assert.ok(!("species" in h.tank("Community").livestock[0]), "not saved yet");
     assert.ok(h.card._edSig() !== h.card._edClean, "a link picked is a change (discard guard asks)");
     assert.ok(sec().includes("From 2 Linked Species") && sec().includes("⚠️ Discus want 82–86°F; Neon Tetras want 70–79°F"), "conflict named: " + sec());
@@ -40,7 +40,7 @@ const wpRow = (h, k) => h.qa('#rows_wp .erow[data-row="wp"]').find((r) => r.quer
     assert.strictEqual(lsRow(h, "Neons").dataset.sp, "cardinal-tetra"); assert.ok(!lsRow(h, "Neons").querySelector(".sppick"), "picker closed");
     lsRow(h, "Discus").querySelector("[data-sppick]").click(); await tick();
     h.btn("Not Linked", lsRow(h, "Discus")).click(); await tick();
-    assert.strictEqual(h.last(), "✅ Discus Not Linked · Saved With The Tank");
+    assert.strictEqual(h.last(), "✅ Discus Not Linked · Saves With The Tank");
     h.$("edsave").click(); await tick(400);
     const ls2 = h.tank("Community").livestock;
     assert.strictEqual(ls2.find((x) => x.name === "Neons").species, "cardinal-tetra"); assert.ok(!("species" in ls2.find((x) => x.name === "Discus")), "Discus unlinked");
@@ -96,7 +96,7 @@ const wpRow = (h, k) => h.qa('#rows_wp .erow[data-row="wp"]').find((r) => r.quer
     assert.ok(txt(row.querySelector(".spline")).includes("Link To Neocaridina Shrimp?"), txt(row.querySelector(".spline")));
     row.querySelector("[data-spset]").click(); await tick();
     h.$("spuse").click(); await tick();
-    assert.strictEqual(h.last(), "✅ Suggested Targets Filled In · Saved With The Tank");
+    assert.strictEqual(h.last(), "✅ Suggested Targets Filled In · Saves With The Tank");
     assert.ok(wpRow(h, "gh") && wpRow(h, "gh").querySelector(".r-lo").value !== "", "GH filled in the form");
     h.$("edsave").click(); await tick(600);
     const t = h.tank("Shrimp Box");

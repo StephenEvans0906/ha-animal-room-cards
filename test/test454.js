@@ -18,7 +18,7 @@ const { boot, rec, tick, txt } = require("./plant-boot.js");
   assert.ok(txt(h.$("pl_pg")).includes("Add Care Info?") && h.q("#pl_pg [data-pgset]").dataset.pgset === "dwarf-hairgrass", "follows the name");
   h.set("pl_name", "Monte Carlo"); await tick();
   h.q("#pl_pg [data-pgset]").click(); await tick();
-  assert.ok(/^✅ Monte Carlo: Care Info From Monte Carlo · Name Unchanged · Saved With The Tank$/.test(h.last()), h.last());
+  assert.ok(/^✅ Monte Carlo: Care Info From Monte Carlo · Name Unchanged · Saves With The Tank$/.test(h.last()), h.last());
   assert.ok(txt(h.$("pl_pg")).includes("✓ Care Info: Monte Carlo"));
   // the other plant: no match, Find opens the picker; search and pick
   h.$("pl_done").click(); await tick(); await open("b");
@@ -37,12 +37,12 @@ const { boot, rec, tick, txt } = require("./plant-boot.js");
   assert.ok(h.$("pl_name").value === "<b>x</b> Fern", "name kept as typed");
   h.q("#pl_pg [data-pgpick]").click(); await tick();
   h.q("#pl_pg [data-pgset='']").click(); await tick();
-  assert.ok(/No Care Info · Saved With The Tank$/.test(h.last()), h.last());
+  assert.ok(/No Care Info · Saves With The Tank$/.test(h.last()), h.last());
   h.$("pl_done").click(); await tick();
   // Light For Plants: High, then tap again clears, then Low
   const lb = (k) => h.q(`[data-pglight="${k}"]`);
-  lb("high").click(); await tick(); assert.strictEqual(h.last(), "✅ Light For Plants: High · Saved With The Tank");
-  lb("high").click(); await tick(); assert.strictEqual(h.last(), "✅ Light For Plants: Cleared · Saved With The Tank");
+  lb("high").click(); await tick(); assert.strictEqual(h.last(), "✅ Light For Plants: High · Saves With The Tank");
+  lb("high").click(); await tick(); assert.strictEqual(h.last(), "✅ Light For Plants: Cleared · Saves With The Tank");
   lb("low").click(); await tick(); assert.strictEqual(lb("low").getAttribute("aria-pressed"), "true");
   h.$("edsave").click(); await tick(200);
   const t = h.tank("Scape"), by = (id) => t.plants2.find((x) => x.id === id);

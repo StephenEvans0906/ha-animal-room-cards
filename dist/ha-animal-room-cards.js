@@ -1376,7 +1376,7 @@ class RoomCardBase extends HTMLElement {
       <label>Total Received $${isTrade ? " (Optional)" : ""}<input id="sprice" inputmode="decimal"></label></div>
       <div class="muted small meach" id="seach" aria-live="polite"></div>
       <label>${isTrade ? "Traded With" : "Buyer"} (Optional)<input id="sbuyer" maxlength="200" placeholder="${isTrade ? "Who you traded with" : "Who bought it"}"></label>
-      ${cfg.platforms ? this._suggestHtml("splatform", "Platform", "e.g. Facebook, AquaBid, Club Auction", cfg.platforms()) : ""}
+      ${cfg.platforms ? this._suggestHtml("splatform", "Platform", "e.g. Facebook, AquaBid", cfg.platforms()) : ""}
       ${cfg.fees ? `<label>Fees $ (Optional)<input id="sfee" inputmode="decimal" placeholder="Platform cut, shipping you paid"></label>` : ""}
       <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(showLabel(c))}</option>`).join("")}</select></label>
       ${cfg.whatOptions ? "" : forHtml}
@@ -2450,8 +2450,8 @@ window.harPrivatePhotos = { attr, watch, resolve };
     const group = str(d.group) || "Other", plants = (Array.isArray(d.plants) ? d.plants : []).map(str).filter(Boolean);
     // style words: the group as people say it, plus Planted for a tank with plants listed
     if (S.style) {
-      // the water from the tank's water preset (a reef or brackish Fish tank isn't Freshwater)
-      const water = { marine: "Saltwater", brackish: "Brackish" }[str(d.waterPreset)] || "Freshwater";
+      // the water: the card passes "salt" / "brackish" (from the preset, a salinity target or the species); older callers a preset
+      const water = { salt: "Saltwater", brackish: "Brackish" }[str(d.water)] || { marine: "Saltwater", brackish: "Brackish" }[str(d.waterPreset)] || "Freshwater";
       const g = { Fish: water, Shrimp: "Shrimp Tank", Invert: "Invertebrates", Amphibian: "Amphibian", Other: "" }[group];
       const words = [];
       if (plants.length >= 3 || (plants.length && group !== "Shrimp")) words.push("Planted");
@@ -3241,7 +3241,10 @@ window.harPrivatePhotos = { attr, watch, resolve };
     let ts = now;
     while (tsTaken.has(ts)) ts++;
 
-    let e = { id, tankId: t ? t.id : null, type: ev, date: d, sortKey: sortKeyFor(d, ts, opts.tz), ts, source: opts.source || "app", updated: now, v: DATA_VERSION };
+    // `at`: when it was really done (a widget or notification tick, logged when Siphon next opens): its time of day orders the
+    // day's list, so an evening tick taken next morning isn't shown before that day's noon entries (ts stays the order logged)
+    const at = Number(a.at), sk = Number.isFinite(at) && at > 0 && at <= now && localDate(at, opts.tz) === d ? sortKeyFor(d, at, opts.tz) : sortKeyFor(d, ts, opts.tz);
+    let e = { id, tankId: t ? t.id : null, type: ev, date: d, sortKey: sk, ts, source: opts.source || "app", updated: now, v: DATA_VERSION };
     if (a.what) e.what = a.what;
     if (given(a.count)) e.count = toInt(a.count);
     if (given(a.pct)) e.pct = toInt(a.pct);
@@ -8076,12 +8079,13 @@ class FishRoomCard extends RoomCardBase {
     this._render(); return true;
   }
   // Log one widget row (the app, after the widget queued it). date: the day it was ticked. Returns the script's result.
-  async widgetLog(row, date) {
+  async widgetLog(row, date, at) {
     const t = row && this._model().tanks.find((x) => x.id === row.tank && !x.archived);
     // refused: logging it again later can't work, so the app doesn't keep it on the widget
     if (!t) return { ok: false, refused: true, error: "That Tank Is Gone Or Archived" };
     if (!row.log || typeof row.log !== "object" || !["wc", "feed", "filter", "dose"].includes(row.log.type)) return { ok: false, refused: true, error: "Nothing To Log" };
-    return this._script("fish_log", { ...row.log, tank: t.id, ...(realDate(date) && date <= todayStr() ? { date } : {}) });
+    // (at: when it was ticked, so the day's list keeps it in time order)
+    return this._script("fish_log", { ...row.log, tank: t.id, ...(realDate(date) && date <= todayStr() ? { date, ...(Number(at) > 0 ? { at: Number(at) } : {}) } : {}) });
   }
   // ---- Smart Reminders (tests 480-489): each tank's usual rhythm, learned from its log (the math and the wording are in
   // app/www/habits.js, window.SiphonHabits; without it nothing shows). Tasks: water changes, each gear piece (each of its
@@ -9728,7 +9732,7 @@ class FishRoomCard extends RoomCardBase {
       <div id="ed_lineWrap" ${t.group === "Shrimp" || String(t.line || "").trim() ? "" : "hidden"}>${inp("line", "Strain / Line")}</div><div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>
       `)}
       ${sec("schedule", "Schedules", `
-      ${isNew ? `<div class="esec" id="wcq"><div class="elabel">Water Change Reminders?</div><div class="quick"><button type="button" class="qb segb ${this._state.wcPick === 7 ? "on" : ""}" id="wcq7" aria-pressed="${this._state.wcPick === 7}">🔔 Remind Me Every 7 Days</button><button type="button" class="qb segb ${this._state.wcPick === 0 ? "on" : ""}" id="wcq0" aria-pressed="${this._state.wcPick === 0}">📋 Just Track (No Reminders)</button></div></div>` : ""}
+      ${isNew ? `<div class="esec" id="wcq"><div class="elabel">Water Change Reminders?</div><div class="quick"><button type="button" class="qb segb ${this._state.wcPick === 7 ? "on" : ""}" id="wcq7" aria-pressed="${this._state.wcPick === 7}">🔔 Remind Me Every 7 Days</button><button type="button" class="qb segb ${this._state.wcPick === 0 ? "on" : ""}" id="wcq0" aria-pressed="${this._state.wcPick === 0}">📋 Just Track</button></div></div>` : ""}
       <label>Water Change Every (Days)<input id="ed_wcDays" inputmode="numeric" placeholder="Off" value="${v("wcDays")}"></label>
       <label>Test Every (Days)<input id="ed_testDays" inputmode="numeric" placeholder="Off" value="${v("testDays")}"></label>
       <div class="row2"><label>Feed Every (Days)<input id="ed_feedDays" inputmode="numeric" placeholder="Off" value="${+t.feedDays > 0 ? esc(t.feedDays) : ""}"></label>${inp("food", "Usual Food", "e.g. pellets")}</div>
@@ -9762,7 +9766,7 @@ class FishRoomCard extends RoomCardBase {
       ${inp("name", "Name")}
       <label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option value="${g}" ${g === (t.group || "Other") ? "selected" : ""}>${window.ARC.showLabel(g)}</option>`).join("")}</select></label>
       <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (Not Set Up Yet)</label>
-      ${isNew ? `<div class="esec" id="wcq"><div class="elabel">Water Change Reminders?</div><div class="quick"><button type="button" class="qb segb ${this._state.wcPick === 7 ? "on" : ""}" id="wcq7" aria-pressed="${this._state.wcPick === 7}">🔔 Remind Me Every 7 Days</button><button type="button" class="qb segb ${this._state.wcPick === 0 ? "on" : ""}" id="wcq0" aria-pressed="${this._state.wcPick === 0}">📋 Just Track (No Reminders)</button></div></div>` : ""}
+      ${isNew ? `<div class="esec" id="wcq"><div class="elabel">Water Change Reminders?</div><div class="quick"><button type="button" class="qb segb ${this._state.wcPick === 7 ? "on" : ""}" id="wcq7" aria-pressed="${this._state.wcPick === 7}">🔔 Remind Me Every 7 Days</button><button type="button" class="qb segb ${this._state.wcPick === 0 ? "on" : ""}" id="wcq0" aria-pressed="${this._state.wcPick === 0}">📋 Just Track</button></div></div>` : ""}
       <label>Water Change Every (Days)<input id="ed_wcDays" inputmode="numeric" placeholder="Off" value="${v("wcDays")}"></label>
       <label>Test Every (Days)<input id="ed_testDays" inputmode="numeric" placeholder="Off" value="${v("testDays")}"></label>
       <label class="chk"><input type="checkbox" id="ed_quarantine" ${t.quarantine === true ? "checked" : ""}> Quarantine Tank</label>
@@ -10374,6 +10378,7 @@ class FishRoomCard extends RoomCardBase {
     const logs = (t.logs || []).map((l) => l._d || {});
     return {
       name: t.name, group: t.group || "Other", line: t.line || "",
+      water: this._shWater(t), // "salt" | "brackish" | "" (the style words: a reef tank isn't Freshwater)
       volume: sizeNum(z.volume), volumeUnit: vu,
       calcVol: calcVol(z.dimL, z.dimW, z.dimH, du, vu),
       dims: dims.every((x) => x != null) ? `${dims.map((x) => oneDec(x)).join(" × ")} ${du}` : "",
@@ -10386,6 +10391,12 @@ class FishRoomCard extends RoomCardBase {
       wcs: logs.filter((d) => d.type === "wc" && realDate(d.date)).length,
       photo: this._shPhoto && this._shPhoto.uid === t.uid ? this._shPhoto.data : null,
     };
+  }
+  // the tank's water for Share Tank, as Will It Fit? reads it (_spWater: preset, salinity target, else its species); "" = freshwater or unknown
+  _shWater(t) {
+    let w = ""; try { w = this._spWater(t) || ""; } catch (e) { w = ""; }
+    if (!w) w = { marine: "salt", brackish: "brackish" }[t && t.waterPreset] || "";
+    return w === "salt" || w === "brackish" ? w : "";
   }
   _shareHtml(t) {
     const SC = window.ARC.shareCard, o = this._shareOpts(t), L = SC.LAYOUTS[o.layout], busy = !!this._shBusy;
@@ -12239,7 +12250,7 @@ class FishRoomCard extends RoomCardBase {
         const v = box.value === b.dataset.pglight ? "" : b.dataset.pglight;
         box.value = v;
         r.querySelectorAll("[data-pglight]").forEach((x) => { const on = x.dataset.pglight === v; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
-        this._toast(v ? `✅ Light For Plants: ${this._pgL(v)} · Saved With The Tank` : "✅ Light For Plants: Cleared · Saved With The Tank");
+        this._toast(v ? `✅ Light For Plants: ${this._pgL(v)} · Saves With The Tank` : "✅ Light For Plants: Cleared · Saves With The Tank");
         return;
       }
       if (b.id === "pgon") { if (this._spPrefSet("fishroom/pref.plantTips", true)) { this._toast("✅ Plant Tips On"); r.getElementById("pg_offline")?.remove(); } return; }
@@ -12256,7 +12267,7 @@ class FishRoomCard extends RoomCardBase {
         s.pgPick = null; s.pgQ = null;
         r.activeElement && r.activeElement.blur && r.activeElement.blur();
         this._pgEdRefresh();
-        this._toast(g ? `✅ ${nm}: Care Info From ${g.n} · Name Unchanged · Saved With The Tank` : `✅ ${nm}: No Care Info · Saved With The Tank`);
+        this._toast(g ? `✅ ${nm}: Care Info From ${g.n} · Name Unchanged · Saves With The Tank` : `✅ ${nm}: No Care Info · Saves With The Tank`);
       }
     });
   }
@@ -12521,7 +12532,7 @@ class FishRoomCard extends RoomCardBase {
       const before = this._spFormTargets(), K = { t: "temp", ph: "ph", gh: "gh", kh: "kh", sg: "sg" };
       this._spFormPut(sug.waterParams);
       this._spEdRefresh();
-      this._spUndoToast("✅ Suggested Targets Filled In · Saved With The Tank", () => { this._spFormPut(sug.waterParams.map((p) => { const b = Object.entries(before).find(([k]) => K[k] === p.k); return b ? { k: p.k, lo: b[1][0], hi: b[1][1] } : { k: p.k, lo: null, hi: null }; })); this._spEdRefresh(); this._toast("↩️ Undone: Targets Put Back"); });
+      this._spUndoToast("✅ Suggested Targets Filled In · Saves With The Tank", () => { this._spFormPut(sug.waterParams.map((p) => { const b = Object.entries(before).find(([k]) => K[k] === p.k); return b ? { k: p.k, lo: b[1][0], hi: b[1][1] } : { k: p.k, lo: null, hi: null }; })); this._spEdRefresh(); this._toast("↩️ Undone: Targets Put Back"); });
       return;
     }
     const raw = this._spRaw(uid), t = { ...raw, id: raw.id };
@@ -12662,7 +12673,7 @@ class FishRoomCard extends RoomCardBase {
         const id = b.dataset.spset, sp = id ? S.byId(id) : null, nm = (row.querySelector(".r-name") || {}).value || "This Row";
         row.dataset.sp = sp ? sp.id : "";
         s.spPick = null; s.spQ = null; this._spEdRows();
-        this._toast(sp ? `✅ ${titleName(nm)} → ${sp.n} · Saved With The Tank` : `✅ ${titleName(nm)} Not Linked · Saved With The Tank`);
+        this._toast(sp ? `✅ ${titleName(nm)} → ${sp.n} · Saves With The Tank` : `✅ ${titleName(nm)} Not Linked · Saves With The Tank`);
       }
     });
   }

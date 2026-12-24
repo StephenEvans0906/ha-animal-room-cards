@@ -69,8 +69,8 @@
     const group = str(d.group) || "Other", plants = (Array.isArray(d.plants) ? d.plants : []).map(str).filter(Boolean);
     // style words: the group as people say it, plus Planted for a tank with plants listed
     if (S.style) {
-      // the water from the tank's water preset (a reef or brackish Fish tank isn't Freshwater)
-      const water = { marine: "Saltwater", brackish: "Brackish" }[str(d.waterPreset)] || "Freshwater";
+      // the water: the card passes "salt" / "brackish" (from the preset, a salinity target or the species); older callers a preset
+      const water = { salt: "Saltwater", brackish: "Brackish" }[str(d.water)] || { marine: "Saltwater", brackish: "Brackish" }[str(d.waterPreset)] || "Freshwater";
       const g = { Fish: water, Shrimp: "Shrimp Tank", Invert: "Invertebrates", Amphibian: "Amphibian", Other: "" }[group];
       const words = [];
       if (plants.length >= 3 || (plants.length && group !== "Shrimp")) words.push("Planted");

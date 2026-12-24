@@ -67,7 +67,7 @@ async function logTest(h, v) {
     h.$("firsttank").click(); await tick();
     assert.ok(h.$("wcq"), "panel shows with no tanks");
     assert.ok(txt(h.$("wcq")).includes("Water Change Reminders?"), "question");
-    assert.ok(h.$("wcq7").textContent.includes("Remind Me Every 7 Days") && h.$("wcq0").textContent.includes("Just Track (No Reminders)"), "two buttons");
+    assert.ok(h.$("wcq7").textContent.includes("Remind Me Every 7 Days") && h.$("wcq0").textContent.includes("Just Track"), "two buttons");
     assert.strictEqual(h.$("wcq7").getAttribute("aria-pressed"), "false");
     h.$("wcq7").click(); await tick();
     assert.strictEqual(h.$("ed_wcDays").value, "7", "7 filled"); assert.strictEqual(h.$("wcq7").getAttribute("aria-pressed"), "true"); assert.strictEqual(h.$("wcq0").getAttribute("aria-pressed"), "false");

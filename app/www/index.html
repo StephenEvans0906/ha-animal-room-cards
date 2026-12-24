@@ -254,6 +254,9 @@
   body.app #dataview[data-grp="units"] > section:not([data-grp="units"]), body.app #dataview[data-grp="import"] > section:not([data-grp="import"]), body.app #dataview[data-grp="journal"] > section:not([data-grp="journal"]),
   body.app #dataview[data-grp="help"] > section:not([data-grp="help"]), body.app #dataview[data-grp="about"] > section:not([data-grp="about"]), body.app #dataview[data-grp="sync"] > section:not([data-grp="sync"]) { display: none !important; }
   body.app #dataview:not([data-grp="about"]) > footer { display: none; }
+  /* a More screen with one card: the card's heading would only repeat the screen's title (Siphon Pro / Siphon Pro, About / About) */
+  body.app #dataview[data-grp="import"] #sheetcard > h2, body.app #dataview[data-grp="pro"] #procard > h2, body.app #dataview[data-grp="reminders"] #remcard > h2,
+  body.app #dataview[data-grp="about"] #ratecard > h2, body.app #dataview[data-grp="journal"] #jncard > h2 { display: none; }
   body.app #dataview .card { background: var(--a-s1); border: 0; border-radius: 16px; }
   body.app #dataview h2 { font-size: 18px; font-weight: 600; }
   body.app #dataview .muted { color: var(--a-mu); }
@@ -356,7 +359,7 @@
 
   <section class="card" id="importcard" data-grp="backup">
     <h2 id="imp_title">Restore A Backup</h2>
-    <div class="muted" id="imp_text">Have a backup? Choose the file, or paste its text here. To make one, open Siphon and tap Export, then Share.</div>
+    <div class="muted" id="imp_text">Have a backup? Choose the file, or paste its text here. To make one, open Siphon on the other phone and tap Export in More → Backup &amp; Restore.</div>
     <div class="row">
       <label class="btn primary" for="file">📂 Import File</label>
       <button id="pasteopen">📋 Paste Backup</button>
@@ -406,7 +409,7 @@
   <section class="card hidden" id="remcard" data-grp="reminders">
     <h2>Phone Reminders</h2>
     <div class="muted">A notification when a water change, feeding, test, dose or gear clean is due, or a supply runs low, with Log It and Snooze on each task. It never needs the internet.</div>
-    <label class="muted" for="remtime">Remind Me At</label>
+    <label class="muted" for="remtime" style="display:block;margin-top:14px">Remind Me At</label>
     <input class="text" type="time" id="remtime" value="09:00" aria-label="Reminder Time">
     <button id="remtoggle">Turn On Phone Reminders</button>
     <div class="muted hidden" id="remstatus" role="status"></div>
@@ -445,7 +448,7 @@
 
   <section class="card hidden" id="fbcard" data-grp="help">
     <h2>Feedback</h2>
-    <div class="muted">Found a problem or have an idea? It goes straight to the developer, with your build number and phone model filled in.</div>
+    <div class="muted">Found a problem or have an idea? It opens your email app with a message to the developer, your build number and phone model already filled in.</div>
     <button id="feedback">✉️ Send Feedback</button>
     <div class="muted" id="fbaddr"></div>
   </section>
@@ -477,7 +480,7 @@
   <figure id="proshot" class="hidden"><img id="proshotimg" alt="Tank Journal Page 1, Blurred"><figcaption class="muted small" id="proshotcap"></figcaption></figure>
   <ul id="profeats">
     <li>Unlimited tanks (Siphon Free covers 3 active tanks)</li>
-    <li>Past years in Money: Last Year, All Time and every earlier month</li>
+    <li>Past years in Money: Last Year, All Time and each of their months</li>
     <li>Phone reminders when a water change, feeding, test, dose or gear clean is due, or a supply runs low</li>
     <li>Log tasks right from your home screen widget</li>
     <li>Water insights: how fast nitrate builds and how often to change water to stay under your target</li>

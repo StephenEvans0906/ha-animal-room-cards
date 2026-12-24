@@ -52,7 +52,7 @@ const { makeApp, fakePlugin, tick } = require("./folder-rig");
   assert.strictEqual($("fbk_title").textContent, "Siphon Can't Reach The Backup Folder");
   assert.strictEqual($("fbk_change").textContent, "📁 Choose Again");
   assert.ok($("fbk_change").classList.contains("primary"));
-  assert.ok(toasts.slice(t2).includes("⚠️ Cloud Backup Stopped: Siphon lost access to the backup folder. Choose it again in Backup & Phone Data"), toasts.slice(t2).join(" | "));
+  assert.ok(toasts.slice(t2).includes("⚠️ Cloud Backup Stopped: Siphon lost access to the backup folder. Choose it again in More → Backup & Restore"), toasts.slice(t2).join(" | "));
   // Back Up Now then fails and says why
   await click("fbk_now", 300);
   assert.strictEqual(toasts[toasts.length - 1], "⚠️ Backup Didn't Work: Siphon no longer has permission to use the backup folder. Nothing On This Phone Was Lost");
