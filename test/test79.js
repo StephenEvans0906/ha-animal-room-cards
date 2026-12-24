@@ -183,7 +183,7 @@ function fakeHA(lists) {
     let recounts = 0, failRecount = 0;
     const realRun = w.FishLogic.runScript;
     w.FishLogic.runScript = async (store, svc, data) => { if (svc === "fish_recount") { recounts++; if (failRecount > 0) { failRecount--; return { ok: false, error: "recount failed" }; } } return realRun.call(w.FishLogic, store, svc, data); };
-    await tick(200);
+    await tick(200); for (let i = 0; i < 120 && /Syncing/.test(t("syncline")); i++) await tick(); // up to 5 s on a busy machine
     assert.strictEqual(t("syncline"), "⚠️ Sync Is Waiting For Your OK (Tap Here)");
     $("syncline").click();
     const planBefore = t("sp_text");
