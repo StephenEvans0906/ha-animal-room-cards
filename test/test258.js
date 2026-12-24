@@ -62,5 +62,6 @@ assert.strictEqual(L.isoLog(null, { event: "Bought", price: "40", what: "Moss", 
 const card = fs.readFileSync(path.join(__dirname, "../cards/isopod-room-card.js"), "utf8");
 assert.ok(/= window\.IsopodLogic;/.test(card) && !/const countParse = /.test(card) && !/const IsoLogic = \{/.test(card), "the card has no copy of its own");
 const dist = fs.readFileSync(path.join(__dirname, "../dist/ha-animal-room-cards.js"), "utf8");
-assert.ok(dist.indexOf("root.IsopodLogic = api") > 0 && dist.indexOf("root.IsopodLogic = api") < dist.indexOf("class IsopodRoomCard"), "bundled before the card");
+const at = dist.search(/root\.IsopodLogic\s*=\s*api/); // the bundle is minified (build/build.js)
+assert.ok(at > 0 && at < dist.indexOf("class IsopodRoomCard"), "bundled before the card");
 console.log("test258 ok");

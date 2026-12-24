@@ -42,6 +42,6 @@ assert.ok(L.filter((p) => p.melt).length >= 10 && L.filter((p) => p.rhiz).length
 const src = fs.readFileSync(path.join(__dirname, "../docs/playbook/plant-sources.md"), "utf8");
 for (const p of L) assert.ok(src.includes(`- ${p.id}:`), `sources line for ${p.id}`);
 // the bundle and the app load it
-assert.ok(fs.readFileSync(path.join(__dirname, "../build/build.js"), "utf8").includes('"app/www/plant-data.js", "app/www/plants.js"'), "bundled");
+{ const b = fs.readFileSync(path.join(__dirname, "../build/build.js"), "utf8"); assert.ok(b.includes('guide: { files: ["app/www/species-data.js", "app/www/plant-data.js"]') && b.includes('"app/www/plants.js"'), "bundled: rules in the bundle, data in the guide chunk"); }
 assert.ok(/plant-data\.js[\s\S]*plants\.js/.test(fs.readFileSync(path.join(__dirname, "../app/www/index.html"), "utf8")), "the app loads it");
 console.log("test450 ok");

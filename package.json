@@ -8,6 +8,7 @@
     "preview": "node build/build.js && node test/preview.js"
   },
   "devDependencies": {
+    "esbuild": "0.24.2",
     "jsdom": "^24.0.0"
   }
 }

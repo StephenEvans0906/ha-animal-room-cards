@@ -228,11 +228,11 @@ const sq = (s) => String(s || "").replace(/\s+/g, " ").trim();
   // 7. the bundle and the app load the module before the card
   {
     const build = read("build/build.js");
-    assert.ok(build.indexOf('"cards/share-card.js"') > 0 && build.indexOf('"cards/share-card.js"') < build.indexOf('"cards/animal-room-cards.js"'));
+    assert.ok(build.includes('share: { files: ["cards/share-card.js"] }'), "the dashboard fetches it on first use (its own chunk, build/lazy.js)");
     const html = read("app/www/index.html");
     assert.ok(html.indexOf("card/share-card.js") > 0 && html.indexOf("card/share-card.js") < html.indexOf("card/animal-room-cards.js"));
     assert.ok(read("app/scripts/copy-card.js").includes('"share-card.js"'));
-    assert.ok(read("dist/ha-animal-room-cards.js").includes("ARC.shareCard = {"), "dist has the engine");
+    assert.ok(read("dist/ha-animal-room-cards.share.js").includes("ARC.shareCard={") && !read("dist/ha-animal-room-cards.js").includes("ARC.shareCard={"), "the share chunk has the engine");
     const java = read("app/android/app/src/main/java/io/github/stephenevans0906/fishroom/SiphonPhotosPlugin.java");
     assert.ok(/@CapacitorPlugin\(name = "SiphonPhotos"\)/.test(java) && /RELATIVE_PATH, Environment\.DIRECTORY_PICTURES \+ "\/Siphon"/.test(java) && /IS_PENDING, 0/.test(java), "Save To Photos plugin: Pictures/Siphon through MediaStore");
     assert.ok(read("app/android/app/src/main/java/io/github/stephenevans0906/fishroom/MainActivity.java").includes("registerPlugin(SiphonPhotosPlugin.class)"));
