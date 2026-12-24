@@ -6571,6 +6571,12 @@ Object.assign(FishRoomCard.prototype, {
       case "size":
         if (x.lv === "good") return `Room to grow: needs ${x.need ? `${A(x.about)}${fmtNum(x.need)}+ gal` : "little space"}, and this tank is ${oneDec(x.gal)} gal${x.sz ? `. Grows to ${inch(x.sz, x.aboutSz)}` : ""}.`;
         return `${P} need ${A(x.about)}${fmtNum(x.need)}+ gal; this tank is ${oneDec(x.gal)} gal${x.sz ? `. Grows to ${inch(x.sz, x.aboutSz)}` : ""}.`;
+      case "crowd": {
+        const who = `${fmtCount(x.total)} ${x.total === 1 ? s.n : P}${x.others ? ` with your ${fmtCount(x.others)} other fish` : ""}`;
+        if (x.already) return `This tank is already heavily stocked: its fish suit ${A(x.about)}${fmtNum(x.need)}+ gal, and it is ${oneDec(x.gal)} gal.`;
+        if (x.lv === "bad") return `Too many fish for this tank: ${who} suit ${A(x.about)}${fmtNum(x.need)}+ gal; it is ${oneDec(x.gal)} gal.`;
+        return `A heavy load: ${who} suit ${A(x.about)}${fmtNum(x.need)}+ gal; it is ${oneDec(x.gal)} gal. Plan on strong filtration and more water changes.`;
+      }
       case "nosize": return `Add this tank's size in ✏️ Edit to check space${x.need ? ` (${P} need ${A(x.about)}${fmtNum(x.need)}+ gal)` : ""}.`;
       case "school": {
         const grp = `${A(x.about)}${x.need}+`;

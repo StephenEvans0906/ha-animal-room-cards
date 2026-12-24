@@ -240,6 +240,28 @@
   const FIT_TOL = { t: 1, ph: 0.2, gh: 1, kh: 1, sg: 0.001 };
   const FIT_W = { fresh: "fresh", brackish: "brackish", salt: "salt" };
   const TEMPER = { peaceful: 0, "semi-aggressive": 1, aggressive: 2 };
+  // crowd(gal, s, cnt, ownCount, mates) → null (not a fish, no size or count) or {need, gal, total, others, about, ratio,
+  // before, already}: need = the largest guide tank among them + CROWD_K × length² (in) for every fish but the one (or the
+  // group of a schooling kind) that tank is for, rounded up to 5 gal; ratio = need / the tank, with the new fish (before: without them). More than
+  // CROWD_KNOW × the tank is worth knowing, more than CROWD_BAD a conflict, unless the tank was that full already and
+  // these fish add little (already: true, worth knowing). Tuned so a 55 gal with 2 Angelfish, 15 Rummy-Nose, 6
+  // Corydoras and a Bristlenose is fine, a pair of Oscars in 75 gal is worth knowing, and 7 Oscars in 75 gal or 30 Neons
+  // in 10 gal is too many.
+  const CROWD_K = 0.12, CROWD_KNOW = 1.15, CROWD_BAD = 1.5, CROWD_ADD = 0.15, finned = (x) => x.g === "Fish" || x.g === "Amphibian";
+  const crowdNeed = (groups) => {
+    if (!groups.length) return 0;
+    const big = groups.reduce((a, g) => (+g.s.tank > +a.s.tank ? g : a), groups[0]);
+    const inBase = Math.min(big.n, Math.max(1, +big.s.school || 0)); // (the guide's tank is for one, or for a group of a schooling kind)
+    return (+big.s.tank || 0) + groups.reduce((a, g) => a + g.n * CROWD_K * g.s.sz * g.s.sz, 0) - inBase * CROWD_K * big.s.sz * big.s.sz;
+  };
+  const crowd = (gal, s, cnt, ownCount, mates) => {
+    if (gal == null || cnt == null || !finned(s) || !(+s.sz > 0)) return null;
+    const rest = [];
+    for (const m of mates) if (finned(m.s) && +m.s.sz > 0) { const c = m.count == null || m.count === "" || !isFinite(+m.count) ? null : +m.count; if (c === 0) continue; rest.push({ s: m.s, n: c == null ? 1 : c, about: c == null }); }
+    const own = ownCount || 0, raw = crowdNeed([{ s, n: own + cnt }, ...rest]), was = crowdNeed(own ? [{ s, n: own }, ...rest] : rest);
+    const ratio = raw / gal, before = was / gal;
+    return { need: Math.ceil(raw / 5) * 5, gal, total: own + cnt, others: rest.reduce((a, g) => a + g.n, 0), about: ownCount == null || rest.some((g) => g.about), ratio, before, already: before > CROWD_KNOW && ratio - before < CROWD_ADD };
+  };
   const fit = (tank, rows, add) => {
     const T = tank || {}, s = byId(add && add.sp); if (!s) return null;
     const cnt = add.count == null || add.count === "" || !isFinite(+add.count) || +add.count <= 0 ? null : Math.round(+add.count);
@@ -267,6 +289,11 @@
     if (gal == null) push("know", "nosize", { need: +s.tank || null, about: unc.has("tank") });
     else if (wsz) push(gal < 0.8 * wsz.need ? "bad" : "know", "size", { need: wsz.need, gal, sz: +s.sz || null, about: unc.has("tank"), aboutSz: unc.has("sz") });
     else push("good", "size", { need: +s.tank || null, gal, sz: +s.sz || null, about: unc.has("tank"), aboutSz: unc.has("sz") });
+    // crowding (test850): every fish together, not just one of them (when the tank is too small for even one, only if
+    // a tank big enough for one would still be crowded). The biggest tank any of them needs, plus a share for
+    // each other fish that grows with its adult length squared. Fish only (shrimp and snail colonies live dense).
+    const cr = crowd(gal, s, cnt, ownCount, mates);
+    if (cr && cr.ratio > CROWD_KNOW && (!wsz || cr.need > wsz.need * CROWD_BAD)) push(cr.ratio > CROWD_BAD && !cr.already ? "bad" : "know", "crowd", cr);
     // the group: how many, with the ones already here
     const sch = +s.school > 1 ? +s.school : 0;
     if (sch) {
