@@ -26,6 +26,9 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-23 | Desert Home and x-ray Truck pages (quoted ~10:35 PM AZ) | 04:43 | 30-45m | 24m (10:07 PM AZ) | 0.6 | separate small file; CI ~6m; written without a helper |
 | 2026-12-23 | Chip overlap fix (quoted 10:50-11:10 PM AZ) | 05:02 | 50m-1h10m | 1h20m (11:22 PM AZ, build 180) | 1.2 | grew to 7 extra large-font fixes |
 | 2026-12-23 | Species guide coverage 290->554 (quoted 1:45-3:15 AM AZ) | 06:12 | 2h30m-4h | 38m push, 58m with emulator (12:10 AM AZ, build 181) | 0.25 | way overestimated a data-only job |
+| 2026-12-24 | Edit Tank rows + equipment names + Find Species (quoted 12:00-12:30 AM AZ) | 06:25 | 30-60m | 1h09m (12:34 AM AZ, build 182) | 1.2 | |
+| 2026-12-24 | Tank page Overview spacing (quoted 1:00-1:15 AM AZ) | 07:35 | 25-40m | 34m (1:09 AM AZ, build 183) | 1.0 | |
+| 2026-12-24 | Subscriptions + paused tanks (quoted 3:00-4:15 AM AZ) | 08:09 | 2h50m-4h05m | 1h18m (2:27 AM AZ, build 184) | 0.4 | overestimated; one harness-only emulator rerun |
 
 ## Calibration so far
 - Docs-only or mockup jobs: ~15 minutes. Don't quote human time.
