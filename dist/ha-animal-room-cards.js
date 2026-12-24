@@ -8329,10 +8329,11 @@ class FishRoomCard extends RoomCardBase {
     const s = this._state, R = this.shadowRoot, ov = R && R.getElementById("ov");
     const cover = !!((ov && !ov.classList.contains("apptab")) || s.logSheet || s.sortSheet);
     let due = 0; try { due = this.widgetRows(undefined, { kit: true }).length; } catch (e) { /* model not ready */ }
-    const key = `${s.appTab || "tanks"}|${cover}|${due}`;
+    const tpage = !!(ov && ov.querySelector(":scope > .tpage")); // (a wide screen shows a tank page beside the list: app.js)
+    const key = `${s.appTab || "tanks"}|${cover}|${tpage}|${due}`;
     if (key === this._appTold) return;
     this._appTold = key;
-    this.dispatchEvent(new CustomEvent("siphon-apptab", { bubbles: true, composed: true, detail: { tab: s.appTab || "tanks", cover, due } }));
+    this.dispatchEvent(new CustomEvent("siphon-apptab", { bubbles: true, composed: true, detail: { tab: s.appTab || "tanks", cover, tpage, due } }));
   }
   // Android Back inside the app layout. step 1 (before anything else): the overflow menu, then the Log sheet. step 2
   // (after the inline editors): a tank page on another tab goes to Overview first.

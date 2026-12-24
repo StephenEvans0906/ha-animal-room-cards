@@ -507,7 +507,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   .overlay.apptab { left: var(--navw, 0px) !important; }
   ha-card.app > .appbar, ha-card.app > .lt { max-width: 760px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
   ha-card.app > .appbar:has(~ #tanks), ha-card.app > #tanks { max-width: 1180px; }
-  #tanks .tcards { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  #tanks .tcards { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); } /* (3 on the Fold, 4 on a tablet) */
   #tanks .trows { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
   ha-card.app:has(~ #ov > .tpage) { --lpw: clamp(300px, 32vw, 400px); width: var(--lpw); max-width: var(--lpw); }
   ha-card.app:has(~ #ov > .tpage) > * { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; }
