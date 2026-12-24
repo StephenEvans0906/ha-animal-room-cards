@@ -4,6 +4,7 @@
 const { realDate, readNum, readDate } = window.ARC;
 const { esc, parse, todayStr, dnum, DAY, addDays, daysBetween, nextSat, pretty, prettyShort, prettyIn, noteTxt, ago, fmtMoney, g2oz, fmtG, nameKey, nameMatch, readSensor, resolveTgt, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
 
+const SINCE = new Map(); // _appCardFacts' "Since Mon YYYY" by start date
 const F_TANKS = "todo.fish_tanks", F_LOG = "todo.fish_log", F_SUP = "todo.fish_supplies", F_DEL = "todo.fish_deleted";
 const F_LABEL = { wc: "Water Change", test: "Test", feed: "Fed", loss: "Loss", birth: "Birth", berried: "Berried", molt: "Molt", filter: "Filter Clean", dose: "Dose", treat: "Treatment", sale: "Sale", expense: "Purchase", count: "Count", added: "Added", note: "Note", trim: "Trim" };
 const F_FIELDS = {
@@ -1140,6 +1141,8 @@ class FishRoomCard extends RoomCardBase {
   // a tank's photo for its card on the Tanks list (never cropped; not a viewer: the card opens the tank)
   _phThumbFill(t) { return window.ARC.photos && window.ARC.photos.available() && t.id ? `<span class="phthumb phfill phnoview" data-thumb="${esc(window.ARC.photos.tankKey(t.id))}"></span>` : ""; }
   _appCardFacts(t) {
+    // ("Since Mar 2025": the month name is worked out once per date, not per tank on every redraw)
+    const sinceOf = (d) => SINCE.get(d) || (SINCE.set(d, `Since ${new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" })}`), SINCE.get(d));
     const size = this._show("size") && t.size ? String(t.size) : "";
     // the status line by urgency: overdue (late, red), today or tomorrow (due, amber), anything else is quiet (muted):
     // the soonest scheduled water change or water test, else when the last water change was
@@ -1180,7 +1183,7 @@ class FishRoomCard extends RoomCardBase {
       (t.moltInfo || []).filter((m) => m.soft).forEach((m) => chips.push({ icon: "shrimp", text: `${m.who} Molted ${agoT(m.last)}`, warn: true }));
     }
     const shown = chips.length > 4 ? chips.slice(0, 3).concat([{ icon: "plus", text: `${chips.length - 3} More` }]) : chips;
-    const since = realDate(t.started) ? `Since ${new Date(`${t.started}T12:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" })}` : "";
+    const since = realDate(t.started) ? sinceOf(t.started) : "";
     // Smart Reminders: the tile's one line (a task past its usual), when the status line is shown
     const hab = !t.planned && !t.archived && !paused && this._show("status") && this._habTileHtml ? this._habTileHtml(t) : "";
     return { size, level, status, temp, chips: shown, badge: this._onbBadge(t), since, hab };

@@ -547,7 +547,14 @@ class RoomCardBase extends HTMLElement {
           this._state._askedSettings = null;
         }
       }
-      if (!this._holdPush) this._render();
+      if (this._holdPush) return;
+      // in the app, lists that arrive together (all of them at start, a change to a log entry and its tank) are drawn
+      // once, right after (a microtask: before any timer or the next frame), not once per list
+      if (this._hass && this._hass.local && typeof queueMicrotask === "function") {
+        if (this._pushDue) return;
+        this._pushDue = true;
+        queueMicrotask(() => { this._pushDue = false; if (!this._holdPush) this._render(); });
+      } else this._render();
     }, { type: "todo/item/subscribe", entity_id: eid }));
     // a list that doesn't exist (yet) just stays empty instead of throwing
     this._subs.forEach((p) => p && p.catch && p.catch(() => {}));
@@ -3081,6 +3088,15 @@ window.harPrivatePhotos = { attr, watch, resolve };
   const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
   const parse = (s) => { try { const v = JSON.parse(s); return isObj(v) ? v : null; } catch (e) { return null; } };
   const str = (x) => (x == null ? "" : String(x));
+  // a log entry's id and ts (what fishLog needs to keep new ones apart), kept per entry object while its text stays the same
+  const idTsMemo = new WeakMap();
+  const idTsOf = (it) => {
+    if (!isObj(it)) return {};
+    const m = idTsMemo.get(it); if (m && m.text === it.description) return m.v;
+    const o = parse(it.description) || {}, v = { id: o.id, ts: o.ts };
+    idTsMemo.set(it, { text: it.description, v });
+    return v;
+  };
   // A livestock name as saved: outer spaces off, runs of spaces made one, and the first letter of each word (at the start,
   // after a space or "(") made a capital; everything else as typed ("BN pleco" → "BN Pleco", "upside-down catfish" →
   // "Upside-down Catfish", "bichir (fettuccine)" → "Bichir (Fettuccine)"). Matching stays case-blind.
@@ -3230,7 +3246,7 @@ window.harPrivatePhotos = { attr, watch, resolve };
       if ((NAME_TYPES.includes(ev) && (ev !== "sale" || isRow || liveCat)) || (ev === "expense" && liveCat)) a = { ...a, what: titleName(a.what) };
     }
 
-    const logDs = items(lists, "log").map((it) => parse(it.description) || {});
+    const logDs = items(lists, "log").map(idTsOf); // (just each entry's id and ts, read once per entry: a big log isn't parsed again on every entry)
     const logIds = new Set(logDs.map((o) => o.id));
     const pre = opts.source === "ha" ? "ha" : "app"; // as the Home Assistant script names its entries
     let id = `${pre}-${now}`;
@@ -4434,7 +4450,40 @@ window.harPrivatePhotos = { attr, watch, resolve };
     return { result: { ok: true, changed, notes, summary: changed.length ? `Recounted ${changed.join(", ")}` : "Nothing To Recount" }, ops };
   }
 
-  const SCRIPTS = { fish_recount: fishRecount, fish_edit: fishEdit, fish_log: fishLog, fish_tank_update: fishTankUpdate, fish_log_remove: fishLogRemove, fish_move: fishMove };
+  // Several scripts as one change (app only; Log For Several Tanks): each is worked out on the lists as the ones before it
+  // left them, and all their changes are saved together, once (a big log is written once, not once per tank; a save cut
+  // off part-way undoes all of them). args.calls: [{ service, data }]. result.results: each call's own result, in order.
+  // A call that fails changes nothing and the others go ahead, as when they run one at a time. A batch where a later call
+  // would change an item an earlier one adds (it has no uid until saved) is refused with `oneByOne: true`: run them one
+  // at a time instead.
+  function fishBatch(lists, args = {}, opts = {}) {
+    const calls = Array.isArray(args && args.calls) ? args.calls : [];
+    if (!calls.length) return { result: { ok: false, error: "Nothing to log" }, ops: [] };
+    const PEND = "\u0000pending-";
+    let work = { ...lists }, n = 0;
+    const ops = [], results = [];
+    for (const c of calls) {
+      const fn = c && c.service !== "fish_batch" ? SCRIPTS[c.service] : null;
+      if (!fn) { results.push({ ok: false, error: `The app can't run ${c && c.service} yet` }); continue; }
+      let r; try { r = fn(work, c.data || {}, opts); } catch (e) { results.push({ ok: false, error: e && e.message ? e.message : String(e) }); continue; }
+      results.push(r.result);
+      if (!r.result || !r.result.ok || !r.ops || !r.ops.length) continue;
+      if (r.ops.some((op) => String(op.uid || "").startsWith(PEND))) return { result: { ok: false, oneByOne: true, error: "These have to be saved one at a time" }, ops: [] };
+      // the change on the working copy, as Store.applyOps makes it (an added item gets a stand-in uid until it is saved)
+      const next = { ...work }, own = {};
+      const get = (name) => { if (!Array.isArray(next[name])) throw new Error(`Unknown list ${name}`); return own[name] || (own[name] = next[name] = next[name].slice()); };
+      for (const op of r.ops) {
+        const arr = get(op.list);
+        if (op.op === "add") arr.push({ uid: PEND + ++n, summary: op.summary, status: op.status === "completed" ? "completed" : "needs_action", description: op.description == null ? "" : String(op.description) });
+        else { const i = arr.findIndex((x) => x.uid === op.uid); if (i < 0) continue; if (op.op === "remove") arr.splice(i, 1); else arr[i] = { ...arr[i], ...(op.rename != null ? { summary: String(op.rename) } : {}), ...(op.description != null ? { description: String(op.description) } : {}), ...(op.status ? { status: op.status === "completed" ? "completed" : "needs_action" } : {}) }; }
+      }
+      work = next; ops.push(...r.ops);
+    }
+    const okN = results.filter((x) => x && x.ok).length;
+    return { result: { ok: okN > 0, results, summary: `${okN} Of ${calls.length} Saved`, ...(okN ? {} : { error: (results.find((x) => x && x.error) || {}).error || "Nothing saved" }) }, ops };
+  }
+
+  const SCRIPTS = { fish_recount: fishRecount, fish_edit: fishEdit, fish_log: fishLog, fish_tank_update: fishTankUpdate, fish_log_remove: fishLogRemove, fish_move: fishMove, fish_batch: fishBatch };
 
   // Run a ported script against the phone Store: work out the changes, save them, return the script's result.
   // A failed save returns {ok:false, error} and leaves the phone data as it was.
@@ -4449,7 +4498,7 @@ window.harPrivatePhotos = { attr, watch, resolve };
     return result;
   }
 
-  return { titleName, editRowInfo, stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, moveIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
+  return { titleName, editRowInfo, stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, fishBatch, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, moveIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
 });
 
 // Reptile Room rules in one place (Phase R10): a JavaScript copy of Home Assistant's script.reptile_log and
@@ -8516,7 +8565,8 @@ class FishRoomCard extends RoomCardBase {
   // The model only depends on the three lists and today's date, so it is rebuilt only when one of those changes
   // (a list that changes is always replaced by a new array, never edited in place).
   _model() {
-    const a = this._items(F_LOG), b = this._items(F_TANKS), c = this._items(F_SUP), today = todayStr(), tu = TU, k = this._modelKey; // TU (shown temperature unit) also changes the tests' in-range checks
+    // (the lists themselves, not _items(): a list not loaded yet is a new [] on every call, and would rebuild the model each time)
+    const D = this._data || {}, a = D[F_LOG], b = D[F_TANKS], c = D[F_SUP], today = todayStr(), tu = TU, k = this._modelKey; // TU (shown temperature unit) also changes the tests' in-range checks
     if (k && k.a === a && k.b === b && k.c === c && k.today === today && k.tu === tu) return this._modelVal;
     this._modelVal = this._buildModel(); this._modelKey = { a, b, c, today, tu }; this._modelBuilds = (this._modelBuilds || 0) + 1;
     return this._modelVal;
