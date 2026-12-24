@@ -54,6 +54,10 @@ To turn the Reptile or Isopod card into an app, follow `docs/APP_PLAYBOOK.md`.
    start a fresh run with `gh workflow run <file> --ref main` and tell Stephen in one line. Also flag any run
    taking more than twice its usual time (test ~15 min, apk ~10 min, emulator ~6 min).
 
+8. Helper chats (Stephen, 24 Dec 2026): archive each helper session (`archive_session`) as soon as it has reported
+   back and you've passed its result on to Stephen. Rename it "✅ helper · <job> (done)" first. Never let finished
+   helpers pile up in his session list; keep only the ones still running.
+
 ## Boundaries
 - agy works only inside `/share/ha-animal-room-cards`. Never point it at `/config`, `/addon_configs`,
   or anything with secrets.
