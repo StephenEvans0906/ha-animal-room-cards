@@ -57,3 +57,22 @@ workflows:
         script: app/ios/scripts/web.sh "$((BUILD_BASE + PROJECT_BUILD_NUMBER))" "$CM_COMMIT" "$PRO_FOR_ALL"
       - name: Sign, build and send to TestFlight
         script: KEY_ID="$APP_STORE_CONNECT_KEY_ID" ISSUER="$APP_STORE_CONNECT_ISSUER_ID" KEY_P8="$APP_STORE_CONNECT_KEY_P8" TEAM="$APPLE_TEAM_ID" RUNNER_TEMP="${TMPDIR:-/tmp}" app/ios/scripts/testflight.sh "$((BUILD_BASE + PROJECT_BUILD_NUMBER))"
+  siphon-sweep:
+    name: Siphon iPhone Screen Sweep (No Apple Account Needed)
+    instance_type: mac_mini_m2
+    max_build_duration: 50
+    environment:
+      xcode: latest
+      node: 24
+      vars:
+        SWEEP_ONLY: "" # "scene scene ..." (names in app/ios/scripts/sweep-page.js) for a shorter run
+        SWEEP_PASSES: "se-default se-ax3 max-default max-ax3 old-default"
+    scripts:
+      - name: Web files, stamped as the App Store build (Siphon Pro is bought)
+        script: app/ios/scripts/web.sh "$PROJECT_BUILD_NUMBER" "$CM_COMMIT" false
+      - name: Every screen on the smallest and biggest iPhone, usual text and AX3, keyboard open on forms
+        script: app/ios/scripts/sweep.sh
+    artifacts:
+      - shots/**/*.png
+      - sweep/*
+      - "*.log"

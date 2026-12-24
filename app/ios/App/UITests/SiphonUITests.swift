@@ -162,4 +162,39 @@ final class SiphonUITests: XCTestCase {
             try Data("ok".utf8).write(to: at("go-\(name)"))
         }
     }
+
+    /// The screen sweep (app/ios/scripts/sweep.sh only): sweep-page.js sets up every screen and sheet in turn and writes
+    /// ready-<n> ({name, tap}); for a form it names a spot to tap, so iOS opens its real keyboard over the page. SIPHON_SWEEP_TEXT
+    /// is the text size (Settings › Accessibility › Larger Text), SIPHON_SWEEP_TAG goes in front of each picture's name.
+    func test7Sweep() throws {
+        guard let dir = env["SIPHON_SWEEP_DIR"] else { throw XCTSkip("only for the screen sweep") }
+        let fm = FileManager.default, at = { (n: String) in URL(fileURLWithPath: dir).appendingPathComponent(n) }
+        let tag = env["SIPHON_SWEEP_TAG"] ?? "sweep"
+        try fm.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        if let t = env["SIPHON_SWEEP_TEXT"], !t.isEmpty { app.launchArguments = ["-UIPreferredContentSizeCategoryName", t] }
+        app.launch()
+        for n in 0..<200 {
+            let end = Date().addingTimeInterval(n == 0 ? 150 : 60)
+            while !fm.fileExists(atPath: at("ready-\(n)").path) {
+                if fm.fileExists(atPath: at("done").path) { return }
+                if let why = try? String(contentsOf: at("failed"), encoding: .utf8) { shot("\(tag)-failed"); XCTFail("the page stopped: \(why)"); return }
+                if Date() > end { shot("\(tag)-late-\(n)"); XCTFail("scene \(n) was never ready"); return }
+                usleep(250_000)
+            }
+            usleep(300_000)
+            let info = (try? JSONSerialization.jsonObject(with: Data(contentsOf: at("ready-\(n)")))) as? [String: Any] ?? [:]
+            let name = info["name"] as? String ?? "scene"
+            var note = ""
+            if let p = info["tap"] as? [Double], p.count == 2 {
+                let f = web.frame
+                app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.minX + p[0], dy: f.minY + p[1])).tap()
+                let kb = app.keyboards.firstMatch
+                note = kb.waitForExistence(timeout: 4) ? "keyboard \(Int(kb.frame.minY))" : "no keyboard"
+                sleep(1)
+            }
+            shot(String(format: "%@-%02d-%@", tag, n, name))
+            try Data(note.utf8).write(to: at("kb-\(n)"))
+            try Data("ok".utf8).write(to: at("go-\(n)"))
+        }
+    }
 }
