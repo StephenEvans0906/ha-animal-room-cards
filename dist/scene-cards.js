@@ -46,6 +46,7 @@ const STYLE = `
 :host([data-t=night]) { --s1:#060b24; --s2:#23366b; --orb:#eef2ff; --cloud:#33447c; --far:#26386a; --mid:#18254c; --near:#0c1430; --bg:#090f26; --surface:#152044; --in:#22305c; --line:#22305c; --text:#edf1ff; --muted:#a5b2d8; --acc:#8fb8ff; --warn:#ffc27a; --bad:#ff8d84; --on:#ffd27a; }
 .stage { position:relative; height:clamp(390px,54vh,470px); overflow:hidden; }
 .stage > svg { position:absolute; inset:0; width:100%; height:100%; }
+.stage.short { height:250px; }
 .stars { opacity:0; } :host([data-t=night]) .stars { opacity:1; } :host([data-t=evening]) .stars { opacity:.5; }
 .stage .hero { position:relative; max-width:1040px; margin:0 auto; padding:22px 20px; background:none; border:0; border-radius:0; color:var(--stageink); gap:14px; }
 .stage .wx { text-align:right; flex:none; color:inherit; } .stage .wx b { display:block; font-size:40px; font-weight:800; line-height:1; color:inherit; } .stage .wx span { display:block; margin-top:6px; font-size:14px; font-weight:600; color:inherit; }
@@ -106,9 +107,10 @@ if (!this._wrapEl || !this._config) return;
 if (this._stageEl) this._stageEl.remove();
 this._stageEl = null;
 this._skyKey = "";
+if (!this._titleOn) { this._titleOn = true; this.shadowRoot.addEventListener("scene-title", (e) => { e.stopPropagation(); if (this._sky !== e.detail) { this._sky = e.detail; this._renderHero(); } }); }
 if (this._config.scene && this._heroEl) {
 this._stageEl = document.createElement("div");
-this._stageEl.className = "stage";
+this._stageEl.className = this._config.scene.short ? "stage short" : "stage";
 this._stageEl.appendChild(this._heroEl);
 this.shadowRoot.insertBefore(this._stageEl, this._wrapEl);
 }
@@ -172,8 +174,9 @@ const tap = p.tap ? { ...p.tap, entity: p.tap.entity || p.entity } : null;
 return `<span class="chip"${this._regAction(tap)}><span class="dot" style="--c:${(this._st(p.entity) || {}).state === "home" ? "var(--good)" : "var(--muted)"}"></span><b>${esc(p.name)}</b> ${esc(this._tv(p.text_t))}</span>`;
 });
 const chips = (h.chips || []).map((c) => this._renderChip(c)).filter(Boolean);
-const title = !items.length ? "All Good" : items.length === 1 ? items[0] : `${items.length} Things Need You`;
-this._heroEl.innerHTML = `<div class="htop"><div><div class="day">${esc(now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }))}</div><h1>${esc(title)}</h1></div>` +
+const [big, small] = this._config.scene.short ? String(this._sky || "|").split("|") : [];
+const title = big !== undefined ? big : !items.length ? "All Good" : items.length === 1 ? items[0] : `${items.length} Things Need You`;
+this._heroEl.innerHTML = `<div class="htop"><div><div class="day">${esc(now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }))}</div><h1>${esc(title)}</h1>${small ? `<div class="day" style="margin-top:8px">${esc(small)}</div>` : ""}</div>` +
 (wx ? `<div class="wx num"${this._regAction({ action: "more-info", entity: h.weather })}><b>${Number.isFinite(temp) ? Math.round(temp) + "°" : ""}</b><span>${esc(word)}</span></div>` : "") + `</div><div class="meta">${people.concat(chips).join("")}</div>`;
 }
 _renderRows(sec) {
@@ -319,6 +322,150 @@ this.shadowRoot.innerHTML = `<style>:host{display:block;background:var(--surface
 getCardSize() { return 3; }
 }
 if (!customElements.get("stat-bars-card")) customElements.define("stat-bars-card", StatBars);
+const dayOf = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const kOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const gap = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
+const rx = (t) => { try { return new RegExp(t, "i"); } catch (e) { return /$^/; } };
+const time = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const md = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const plain = (t) => String(t || "").replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "").replace(/<br\s*\/?>|<\/(p|div|li)>/gi, "\n").replace(/<\/?[a-z][^>]*>/gi, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 300);
+const LONG = 4;
+class MonthCard extends HTMLElement {
+setConfig(c) {
+if (!c || !Array.isArray(c.calendars) || !c.calendars.length) throw new Error("month-card: calendars must be a list");
+this._c = c;
+this._off = 0; this._sel = null; this._hide = new Set(); this._open = new Set(); this._more = false; this._ev = null; this._err = ""; this._key = "";
+if (!this.shadowRoot) {
+this.attachShadow({ mode: "open" }).addEventListener("click", (e) => this._tap(e));
+}
+this._draw();
+if (this._h) this._load();
+}
+set hass(h) { this._h = h; if (this._c && (!this._at || Date.now() - this._at > 300000 || this._day !== kOf(new Date(Date.now())))) this._load(); }
+connectedCallback() { this._timer = this._timer || setInterval(() => this._h && this._load(), 300000); if (this._c) this._draw(); }
+disconnectedCallback() { clearInterval(this._timer); this._timer = null; }
+getCardSize() { return 10; }
+_span() {
+const n = new Date(Date.now()), today = new Date(n.getFullYear(), n.getMonth(), n.getDate()), first = new Date(n.getFullYear(), n.getMonth() + this._off, 1);
+const from = plus(first, -first.getDay()), len = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+return { today, first, from, cells: Math.ceil((first.getDay() + len) / 7) * 7 };
+}
+async _load() {
+const seq = (this._seq = (this._seq || 0) + 1), s = this._span(), ahead = plus(s.today, (this._c.days || 14) + 1);
+this._at = Date.now(); this._day = kOf(s.today);
+const last = plus(s.from, s.cells), a = s.from < s.today ? s.from : s.today, b = last > ahead ? last : ahead;
+const q = `?start=${encodeURIComponent(plus(a, -7).toISOString())}&end=${encodeURIComponent(plus(b, 7).toISOString())}`;
+const got = await Promise.all(this._c.calendars.map(async (c) => { try { const r = await this._h.callApi("GET", `calendars/${c.entity}${q}`); return Array.isArray(r) ? r : null; } catch (e) { return null; } }));
+if (seq !== this._seq) return;
+const bad = this._c.calendars.filter((_, i) => !got[i]).map((c) => c.name);
+this._err = !bad.length ? "" : bad.length === got.length ? "Couldn't Load Calendars" : `Couldn't Load ${bad.join(", ")}`;
+if (bad.length < got.length) this._ev = this._parse(got);
+this._draw();
+}
+_parse(got) {
+const out = [], seen = new Map();
+got.forEach((list, ci) => (list || []).forEach((e) => {
+if (!e || !e.start) return;
+const all = !e.start.dateTime, st = all ? dayOf(e.start.date) : new Date(e.start.dateTime);
+if (!st || isNaN(st)) return;
+let en = all ? dayOf(e.end && e.end.date) : new Date((e.end && e.end.dateTime) || st);
+if (!en || isNaN(en) || en < st) en = all ? plus(st, 1) : st;
+const d0 = new Date(st.getFullYear(), st.getMonth(), st.getDate()), endDay = all ? plus(en, -1) : plus(new Date(en - 1 < st ? st : en - 1), 0);
+const v = { ci, all, st, en, d0, d1: endDay < d0 ? d0 : endDay, title: String(e.summary || "Busy").trim(), loc: String(e.location || "").trim(), desc: plain(e.description), cals: [ci] };
+const id = `${+st}|${+en}|${v.title.toLowerCase()}`, was = seen.get(id);
+if (was) { was.cals.push(ci); was.loc = was.loc || v.loc; was.desc = was.desc || v.desc; return; }
+seen.set(id, v); out.push(v);
+}));
+return out.map((v, i) => ({ ...v, id: String(i), long: v.all && gap(v.d0, v.d1) + 1 >= LONG })).sort((a, b) => a.d0 - b.d0 || b.all - a.all || a.st - b.st || a.title.localeCompare(b.title));
+}
+_on(d, hidden) { return (this._ev || []).filter((v) => v.d0 <= d && v.d1 >= d && (hidden || v.cals.some((c) => !this._hide.has(c)))); }
+_shaded(d) {
+const s = this._c.shade;
+if (!s || !this._ev || (s.from && kOf(d) < s.from)) return false;
+const has = (day, t) => t && this._on(day, true).some((v) => rx(t).test(v.title));
+if (has(d, s.yes)) return true;
+if (has(d, s.no)) return false;
+return (s.rules || []).some((r) => {
+if (!(r.days || []).includes(d.getDay())) return false;
+if (!r.unless) return true;
+const back = r.check === undefined ? 0 : (d.getDay() - r.check + 7) % 7;
+return !has(plus(d, -back), r.unless);
+});
+}
+_marks(d, evs) {
+const out = [];
+for (const m of this._c.marks || []) if ((m.date ? kOf(d).endsWith(m.date) : evs.some((v) => rx(m.match).test(v.title))) && !out.includes(m.text)) out.push(m.text);
+return out;
+}
+_rows(evs, when) {
+const list = [], by = new Map();
+for (const v of evs) {
+const m = v.long && /^([^-–]{1,24}?)\s+[-–]\s+(.+)$/.exec(v.title), k = m && `${m[2].toLowerCase()}|${+v.d1}`;
+if (k && by.has(k)) { by.get(k).who.push(m[1]); continue; }
+const r = { v, who: m ? [m[1]] : [], base: m ? m[2] : "" };
+if (k) by.set(k, r);
+list.push(r);
+}
+return list.map(({ v, who, base }) => {
+const open = this._open.has(v.id), more = v.loc || v.desc, name = who.length > 1 ? `${base} · ${who.join(", ")}` : v.title;
+const past = !v.all && v.en <= Date.now(), t = v.long ? `Thru ${md(v.d1)}` : v.all ? "All Day" : time(v.st);
+const sub = [when ? (v.long || v.all ? "" : t) : !v.all && v.en > v.st ? `Until ${time(v.en)}` : "", v.loc && !open ? v.loc.split(/[,\n]/)[0] : ""].filter(Boolean).join(" · ");
+return `<${more ? `button type="button" data-ev="${v.id}" aria-expanded="${open}"` : "div"} class="r${past ? " past" : ""}"><b class="w">${esc(when ? when(v) : t)}</b><span><i style="background:${this._col(v.ci)}"></i>${esc(name)}${sub ? `<small>${esc(sub)}</small>` : ""}${open ? `<small class="full">${esc([v.loc, v.desc].filter(Boolean).join("\n"))}</small>` : ""}</span></${more ? "button" : "div"}>`;
+}).join("");
+}
+_col(i) { const c = String((this._c.calendars[i] || {}).color || ""); return /^#[0-9a-f]{3,8}$/i.test(c) ? c : "var(--acc)"; }
+_tap(e) {
+const b = e.target.closest("button"); if (!b) return;
+const d = b.dataset;
+if (d.go !== undefined) { this._off = d.go === "0" ? 0 : this._off + Number(d.go); this._sel = null; this._load(); }
+else if (d.day) this._sel = this._sel === d.day ? null : d.day;
+else if (d.ev) this._open.has(d.ev) ? this._open.delete(d.ev) : this._open.add(d.ev);
+else if (d.cal) this._hide.has(+d.cal) ? this._hide.delete(+d.cal) : this._hide.add(+d.cal);
+else if (d.more) this._more = !this._more;
+this._draw(b.id);
+}
+_draw(focus) {
+if (!this._c || !this.shadowRoot) return;
+const s = this._span(), c = this._c, tk = kOf(s.today), month = s.first.toLocaleDateString("en-US", { month: "long", ...(s.first.getFullYear() === s.today.getFullYear() ? {} : { year: "numeric" }) });
+let shade = false;
+const cells = [...Array(s.cells)].map((_, i) => {
+const d = plus(s.from, i);
+if (d.getMonth() !== s.first.getMonth()) return "<span></span>";
+const k = kOf(d), evs = this._on(d), sh = this._shaded(d), marks = this._marks(d, evs), list = evs.filter((v) => !v.long || +v.d0 === +d);
+shade = shade || sh;
+const say = [d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }), sh ? c.shade.name : "", list.length ? `${list.length} ${list.length === 1 ? "event" : "events"}` : ""].filter(Boolean).join(", ");
+return `<button type="button" id="d${k}" data-day="${k}" class="d${sh ? " sh" : ""}${k === tk ? " now" : ""}${k < tk ? " old" : ""}" aria-label="${esc(say)}" aria-pressed="${this._sel === k}"><b>${d.getDate()}</b><em>${marks.slice(0, 2).map(esc).join("")}</em><i class="dots">${[...new Set(list.map((v) => v.cals.find((x) => !this._hide.has(x))))].slice(0, 4).map((x) => `<u style="background:${this._col(x)}"></u>`).join("")}</i><span class="names">${list.slice(0, 2).map((v) => `<s><u style="background:${this._col(v.ci)}"></u>${esc(v.title)}</s>`).join("")}${list.length > 2 ? `<s>+${list.length - 2}</s>` : ""}</span></button>`;
+});
+const sel = this._sel ? dayOf(this._sel) : s.today, dayEv = this._on(sel), soon = [];
+for (const v of this._ev || []) if (v.d0 > s.today && gap(s.today, v.d0) <= (c.days || 14) && v.cals.some((x) => !this._hide.has(x))) soon.push(v);
+const max = c.max || 6, show = this._more ? soon : soon.slice(0, max);
+const wait = this._ev ? "" : `<p>${esc(this._err || "Loading…")}</p>`, isToday = kOf(sel) === tk;
+const full = sel.toLocaleDateString("en-US", { weekday: isToday ? "short" : "long", month: "short", day: "numeric" });
+this.shadowRoot.innerHTML = `<style>
+:host{display:block;color:var(--text);font:600 16px/1.35 var(--font,system-ui,sans-serif)}*{box-sizing:border-box;min-width:0}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.all{display:grid;gap:20px}section{background:var(--surface);border-radius:26px;padding:16px}h2{margin:0 4px 8px;font-size:20px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:10px}h2 span{font-size:14px;font-weight:600;color:var(--muted)}
+.nav{display:flex;align-items:center;margin-bottom:6px}.nav h2{flex:1;margin:0 4px}.nav button{min-width:46px;height:46px;border-radius:16px;background:var(--in);margin-left:6px;padding:0 12px;font-weight:700;display:grid;place-items:center}.nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.g .h{text-align:center;font-size:13px;color:var(--muted);padding:4px 0}
+.d{background:var(--in);border-radius:12px;height:60px;padding:5px 6px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;font-size:14px}.d b{font-weight:700;line-height:1.1}.d em{font-style:normal;font-size:17px;line-height:1;height:18px;color:var(--warn);font-weight:800;white-space:nowrap}
+.d.old{opacity:.6}.d.sh{background:color-mix(in srgb,var(--info) 34%,var(--surface))}.d.now{box-shadow:inset 0 0 0 3px var(--acc);opacity:1}.d[aria-pressed=true]{background:var(--text);color:var(--bg);opacity:1}
+.dots{display:flex;gap:3px;height:6px}.dots u{width:6px;height:6px;border-radius:6px}.names{display:none}
+.key{display:flex;flex-wrap:wrap;gap:0 2px;margin-top:8px;font-size:14px}.key>*{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;border-radius:14px}.key i{width:11px;height:11px;border-radius:4px}.key button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.r{width:100%;display:grid;grid-template-columns:88px 1fr;gap:12px;padding:12px 4px;border-top:1px solid var(--line);text-align:left;font-weight:700;align-items:baseline;overflow-wrap:anywhere}h2+.r{border:0}.r .w{color:var(--acc);font-weight:800}.r span i{display:inline-block;width:9px;height:9px;border-radius:9px;margin-right:8px}.r small{display:block;font-size:14px;font-weight:600;color:var(--muted)}.r .full{white-space:pre-line;margin-top:4px}.r.past{opacity:.55}
+p{margin:0;padding:6px 4px;color:var(--muted)}.err{color:var(--bad)}.mo{min-height:44px;color:var(--acc);font-weight:700;padding:0 4px}
+@media(min-width:720px){.all{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}.m{grid-row:span 2}.d{height:104px}.d em{position:absolute;right:6px;top:5px}.d{position:relative;justify-content:flex-start;gap:3px}.dots{display:none}.names{display:block;font-size:13px;line-height:1.3}.names s{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-decoration:none;overflow:hidden;line-height:1.15;margin-bottom:3px;overflow-wrap:anywhere}.names u{display:inline-block;width:7px;height:7px;border-radius:7px;margin-right:4px}.r{grid-template-columns:78px 1fr}}
+</style><div class="all"><section class="m"><div class="nav"><h2>${esc(month)}</h2>${this._off ? `<button type="button" id="n0" data-go="0">Today</button>` : ""}<button type="button" id="np" data-go="-1" aria-label="Month before"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="nn" data-go="1" aria-label="Month after"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="g">${["S", "M", "T", "W", "T", "F", "S"].map((x) => `<span class="h" aria-hidden="true">${x}</span>`).join("")}${cells.join("")}</div>
+<div class="key">${shade ? `<span><i style="background:color-mix(in srgb,var(--info) 60%,var(--surface))"></i>${esc(c.shade.name)}</span>` : ""}${c.calendars.map((x, i) => `<button type="button" id="c${i}" data-cal="${i}" aria-pressed="${!this._hide.has(i)}"><i style="background:${this._col(i)}"></i>${esc(x.name)}</button>`).join("")}</div>${this._err && this._ev ? `<p class="err">${esc(this._err)}</p>` : ""}</section>
+<section><h2>${isToday ? "Today" : esc(full)}${isToday ? `<span>${esc(full)}</span>` : ""}</h2>${wait || this._rows(dayEv) || "<p>Nothing Planned</p>"}</section>
+<section><h2>Coming Up</h2>${wait || this._rows(show, (v) => v.d0.toLocaleDateString("en-US", gap(s.today, v.d0) < 7 ? { weekday: "short" } : { month: "short" }) + ` ${v.d0.getDate()}`) || "<p>Nothing Planned</p>"}${soon.length > max ? `<button type="button" class="mo" id="more" data-more="1">${this._more ? "Show Less" : `+${soon.length - max} More`}</button>` : ""}</section></div>`;
+const f = focus && this.shadowRoot.getElementById(focus);
+if (f) f.focus({ preventScroll: true });
+const next = this._on(s.today).find((v) => !v.all && v.st > Date.now()) || soon.find((v) => !v.long);
+const say = !this._ev ? "" : next ? `${next.title.replace(/\|/g, "/")}|${gap(s.today, next.d0) === 0 ? "Today" : gap(s.today, next.d0) === 1 ? "Tomorrow" : next.d0.toLocaleDateString("en-US", { weekday: "long" })}${next.all ? "" : ` · ${time(next.st)}`}` : "Nothing Planned|";
+if (say && this.isConnected) this.dispatchEvent(new CustomEvent("scene-title", { detail: say, bubbles: true, composed: true }));
+}
+}
+if (!customElements.get("month-card")) customElements.define("month-card", MonthCard);
 window.SceneCards = { timeOfDay, desert };
 const Home = customElements.get("home-card");
 if (Home) define(Home);
