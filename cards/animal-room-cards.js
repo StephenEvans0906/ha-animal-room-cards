@@ -956,7 +956,9 @@ class FishRoomCard extends RoomCardBase {
     const n = titleName(name), len = (x) => Array.from(x).length; if (len(n) <= 8) return n;
     const words = n.split(" ").filter(Boolean), first = words[0] || n;
     if (words.length === 1) return n;
-    const clash = allNames.filter((x) => x !== n && titleName(x).split(" ")[0] === first).length > 0;
+    // (the names' first words are worked out once per list of names: the widget asks this for every row)
+    let fw = this._stFirst; if (!fw || fw.a !== allNames) { const m = new Map(); for (const x of allNames) { const k = titleName(x).split(" ")[0]; if (m.has(k)) m.get(k).push(x); else m.set(k, [x]); } fw = this._stFirst = { a: allNames, m }; }
+    const clash = (fw.m.get(first) || []).some((x) => x !== n);
     if (len(first) >= 3 && len(first) <= 8 && !clash) return first;
     const ini = words.map((w) => Array.from(w)[0]).slice(0, 3).join("").toUpperCase();
     return len(ini) >= 2 ? ini : first;
@@ -1452,8 +1454,10 @@ class FishRoomCard extends RoomCardBase {
   // The model only depends on the three lists and today's date, so it is rebuilt only when one of those changes
   // (a list that changes is always replaced by a new array, never edited in place).
   _model() {
-    // (the lists themselves, not _items(): a list not loaded yet is a new [] on every call, and would rebuild the model each time)
-    const D = this._data || {}, a = D[F_LOG], b = D[F_TANKS], c = D[F_SUP], today = todayStr(), tu = TU, k = this._modelKey; // TU (shown temperature unit) also changes the tests' in-range checks
+    // (an empty list is the same key whichever [] it is: a list not loaded yet is a new [] on every call, and would
+    // otherwise build the model again on every call)
+    const key = (e) => { const x = this._items(e); return Array.isArray(x) && !x.length ? "empty" : x; };
+    const a = key(F_LOG), b = key(F_TANKS), c = key(F_SUP), today = todayStr(), tu = TU, k = this._modelKey; // TU (shown temperature unit) also changes the tests' in-range checks
     if (k && k.a === a && k.b === b && k.c === c && k.today === today && k.tu === tu) return this._modelVal;
     this._modelVal = this._buildModel(); this._modelKey = { a, b, c, today, tu }; this._modelBuilds = (this._modelBuilds || 0) + 1;
     return this._modelVal;
@@ -4279,19 +4283,20 @@ class FishRoomCard extends RoomCardBase {
     const ordN = (this._model().openOrders || []).length;
     const dueTxt = [ordN ? `📦 ${ordN} On Order` : "", wcN ? `${wcN} Water Change${wcN > 1 ? "s" : ""} Due` : "", oorN ? `${oorN} Out Of Range` : "", riseN ? `${riseN} Rising` : "", trendN ? `${trendN} Water Warning${trendN > 1 ? "s" : ""}` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", expN ? `${expN} Suppl${expN > 1 ? "ies" : "y"} Expiring` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qDoneT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
     const groups = F_GROUPS.concat([...new Set(live.map((t) => t.group).filter((g) => !F_GROUPS.includes(g)))]);
-    const tankBody = groups.map((g) => {
+    const tankBodyOf = () => groups.map((g) => {
       const ts = live.filter((t) => (t.group || "Other") === g).sort((a, b) => (+a.order || 99) - (+b.order || 99));
       if (!ts.length) return "";
       const right = g === "Shrimp" ? `<button class="primary alt small" id="rackwc">${esc(this._lbl("rackwc", "💧 Change All Shrimp Tanks"))}</button>` : "";
       return `${this._sect(window.ARC.showLabel(g), { major: true, right })}<div class="grid">${ts.map((t) => this._tile(t)).join("")}</div>`;
     }).join("");
     // nothing saved at all: say what to do first
-    const body = tanks.length ? tankBody : this._welcomeHtml();
+    // (the app draws its own tank cards: the dashboard's tile grid isn't made there)
+    const body = !tanks.length ? this._welcomeHtml() : APP ? "" : tankBodyOf();
     // sample tanks (added by the app's Try Sample Tanks) get a slim banner with a way to clear them
     // open orders: a link to them in Money
     // (open orders: the header's "📦 N On Order" is the button to them in Money; no second link under the buttons)
     const sampleBanner = this._sampleKitBanner(tanks) + (tanks.some((t) => t.sample === true && !isKitT(t)) ? `<div class="banner" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>You're looking at sample tanks.</span><button class="primary alt small" id="clearsamples">Clear Samples</button></div>` : "");
-    const plannedHtml = planned.length ? `${this._sect("Planned", { major: true })}<div class="grid">${planned.map((t) => this._tile(t)).join("")}</div>` : "";
+    const plannedHtml = !APP && planned.length ? `${this._sect("Planned", { major: true })}<div class="grid">${planned.map((t) => this._tile(t)).join("")}</div>` : "";
     // the big money numbers: Auto = once anything has been sold; otherwise a slim Money line (the switch is in the Money popup)
     // (last year's totals as Money has them: Spent includes the sales' fees)
     const today = todayStr(), lastYr = String(+today.slice(0, 4) - 1), prevT = window.ARC.MONEY.totals(money.moneySales || [], money.moneySpends, { k: "year", a: lastYr });
