@@ -110,14 +110,16 @@
       const lastOffer = last(["feed", "refuse"]), lastFeed = last(["feed"]), lastBlue = last(["blue"]), lastShed = last(["shed"]);
       const weights = mine.filter((l) => l.d.type === "weight" && num(l.d.grams) > 0).map((l) => ({ date: l.d.date, g: +l.d.grams, uid: l.uid }));
       let due = null, status = "none", statusText = "";
-      const roundUp = (s) => (feedDay >= 0 ? onOrAfterWeekday(s, feedDay) : s);
       const every = a.feedDays || 7;
+      // the Feeding Day only moves weekly-or-longer schedules (a frog fed every 2 days isn't pushed to Saturdays)
+      const fday = every >= 7 ? feedDay : -1;
+      const roundUp = (s) => (fday >= 0 ? onOrAfterWeekday(s, fday) : s);
       if (a.feedMode === "none") statusText = "Feeding Not Tracked";
       else if (a.feedMode === "log") { status = "log"; statusText = lastFeed ? `Last Fed ${ago(lastFeed.d.date, today)}` : "No Feeds Logged Yet"; }
       else if (lastBlue && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey) && !(lastShed && lastShed.d.sortKey > lastBlue.d.sortKey)) { status = "blue"; statusText = "In Blue, Feeding Paused"; }
       else {
         if (lastBlue && lastShed && lastShed.d.sortKey > lastBlue.d.sortKey && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey)) due = roundUp(addDays(lastShed.d.date, 1));
-        else if (lastOffer) due = lastOffer.d.type === "feed" ? roundUp(addDays(lastOffer.d.date, feedDay >= 0 ? Math.max(1, every - 3) : every)) : roundUp(addDays(lastOffer.d.date, Math.min(retryDays, every)));
+        else if (lastOffer) due = lastOffer.d.type === "feed" ? roundUp(addDays(lastOffer.d.date, fday >= 0 ? Math.max(1, every - 3) : every)) : roundUp(addDays(lastOffer.d.date, Math.min(retryDays, every)));
         if (!due) { status = "new"; statusText = "No Feeds Logged Yet"; }
         else if (due > today) { status = "ok"; statusText = `Next Feed ${pretty(due, today)}`; }
         else if (due === today) { status = "due"; statusText = "Feed Due Today"; }
@@ -147,15 +149,26 @@
       }).filter(Boolean);
       const lastW = weights.length ? weights[weights.length - 1] : null;
       // the newest Temp / Humidity reading, checked against the day or night target it was taken for
-      let lastReading = null;
-      for (let i = mine.length - 1; i >= 0; i--) { const e = mine[i].d; if (e.type === "reading" && (num(e.rh) != null || num(e.tempF) != null)) { lastReading = { date: e.date, rh: num(e.rh), tempF: num(e.tempF), night: !!e.night, uid: mine[i].uid }; break; } }
+      let lastReading = null, lastRh = null, lastT = null;
+      for (let i = mine.length - 1; i >= 0; i--) {
+        const e = mine[i].d; if (e.type !== "reading") continue;
+        const r = { date: e.date, rh: num(e.rh), tempF: num(e.tempF), night: !!e.night, uid: mine[i].uid };
+        if (!lastReading && (r.rh != null || r.tempF != null)) lastReading = r;
+        if (!lastRh && r.rh != null) lastRh = r;
+        if (!lastT && r.tempF != null) lastT = r;
+        if (lastRh && lastT) break;
+      }
       const targets = TGT.map(([k, label, unit]) => { const r = rangeOf(a.tgt, k); return r ? { k, label, unit, min: r[0], max: r[1] } : null; }).filter(Boolean);
       if (a.group !== "amphibian") targets.sort((x, y) => (x.unit === "°F" ? 0 : 1) - (y.unit === "°F" ? 0 : 1)); // humidity first for amphibians, temperature first for reptiles
-      if (lastReading && realDate(lastReading.date) && daysBetween(lastReading.date, today) <= 3) {
-        const tod = lastReading.night ? "Night" : "Day";
-        const rr = rangeOf(a.tgt, "rh" + tod), tr = rangeOf(a.tgt, "t" + tod);
-        if (rr && lastReading.rh != null && (lastReading.rh < rr[0] || lastReading.rh > rr[1])) alerts.push({ k: "rh", text: `Humidity ${lastReading.rh < rr[0] ? "Low" : "High"}: ${fmtG(lastReading.rh)}% (${tod} Target ${rr[0]}–${rr[1]}%)` });
-        if (tr && lastReading.tempF != null && (lastReading.tempF < tr[0] || lastReading.tempF > tr[1])) alerts.push({ k: "temp", text: `${lastReading.tempF < tr[0] ? "Too Cool" : "Too Warm"}: ${fmtG(lastReading.tempF)}°F (${tod} Target ${tr[0]}–${tr[1]}°F)` });
+      // each is checked on its own newest reading (a temperature-only reading doesn't clear a humidity warning)
+      const fresh = (r) => r && realDate(r.date) && daysBetween(r.date, today) <= 3;
+      if (fresh(lastRh)) {
+        const tod = lastRh.night ? "Night" : "Day", rr = rangeOf(a.tgt, "rh" + tod), v = lastRh.rh;
+        if (rr && (v < rr[0] || v > rr[1])) alerts.push({ k: "rh", text: `Humidity ${v < rr[0] ? "Low" : "High"}: ${fmtG(v)}% (${tod} Target ${rr[0]}–${rr[1]}%)` });
+      }
+      if (fresh(lastT)) {
+        const tod = lastT.night ? "Night" : "Day", tr = rangeOf(a.tgt, "t" + tod), v = lastT.tempF;
+        if (tr && (v < tr[0] || v > tr[1])) alerts.push({ k: "temp", text: `${v < tr[0] ? "Too Cool" : "Too Warm"}: ${fmtG(v)}°F (${tod} Target ${tr[0]}–${tr[1]}°F)` });
       }
       // a medication course: the newest Medication entry with a number of days, from its date; a dose a day
       let course = null;
@@ -196,7 +209,9 @@
       const weeks = perWeek ? count / perWeek : null;
       const low = (f.low != null && count <= f.low) || (weeks != null && weeks < 2);
       const lastBuy = fl.filter((l) => l.d.kind === "buy").pop();
-      return { ...f, count, eaters, perWeek, weeks, low, empty: count <= 0, unitCost: num(f.unitCost), lastBuy: lastBuy ? lastBuy.d.date : "" };
+      // cost each: from the newest buy with a price that's still in the log (an edited or deleted buy changes it)
+      const priced = fl.filter((l) => l.d.kind === "buy" && num(l.d.price) != null && +l.d.qty > 0).pop();
+      return { ...f, count, eaters, perWeek, weeks, low, empty: count <= 0, unitCost: priced ? Math.round((+priced.d.price / +priced.d.qty) * 100) / 100 : null, lastBuy: lastBuy ? lastBuy.d.date : "" };
     });
     // Today: what needs doing, the most urgent first
     const todayRows = [];

@@ -86,7 +86,7 @@ const quick = (t) => t.$$(".qgrid button").map((b) => b.lastChild.textContent.tr
   await t.click('[data-act="close"]');
   // a snake keeps every button
   await t.click('[data-act="back"]'); await t.click('.appbar [data-act="addanimal"]'); t.fill("a_name", "Pip"); t.change("a_species", "ball python"); await t.click('[data-act="save"]');
-  await t.click('[data-act="animal"][data-id="pip"]'); assert.deepStrictEqual(quick(t), ["Fed", "Refused", "Weigh", "Shed", "In Blue", "Care", "Note", "More"]);
+  await t.click('[data-act="animal"][data-id="pip"]'); assert.deepStrictEqual(quick(t), ["Fed", "Refused", "Weigh", "Shed", "In Blue", "Care", "Temp / RH", "Note", "More"]);
   // Animals: summary, type chips with counts, sections; a chip filters
   await t.click('[data-act="back"]');
   assert.deepStrictEqual(t.$$('[data-act="agroup"]').map((b) => b.textContent.replace(/\s+/g, " ").trim()), ["All 3", "Snakes 1", "Lizards 1", "Amphibians 1"]);

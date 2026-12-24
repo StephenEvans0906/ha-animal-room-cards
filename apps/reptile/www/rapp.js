@@ -299,7 +299,7 @@
     // the quick buttons fit the animal: no feeding buttons when feeding isn't tracked, In Blue for snakes, sheds for
     // snakes and lizards, a humidity reading near the front for amphibians, Weigh only when weights are tracked
     const feeds = a.feedMode !== "none", amph = a.group === "amphibian";
-    const qs = [feeds && q("fed", "🍽️", "Fed"), feeds && !amph && q("refuse", "🙅", "Refused"), amph && q("reading", "💧", "Humidity"), a.trackWeight && q("weight", "⚖️", "Weigh"), hasShed(a) && q("shed", "🐍", "Shed"), hasBlue(a) && q("blue", "🔵", "In Blue"), q("care", "💦", "Care"), !amph && !hasBlue(a) && q("reading", "🌡️", "Temp / RH"), q("note", "📝", "Note"), q("more", "➕", "More")].filter(Boolean);
+    const qs = [feeds && q("fed", "🍽️", "Fed"), feeds && !amph && q("refuse", "🙅", "Refused"), amph && q("reading", "💧", "Humidity"), a.trackWeight && q("weight", "⚖️", "Weigh"), hasShed(a) && q("shed", "🐍", "Shed"), hasBlue(a) && q("blue", "🔵", "In Blue"), q("care", "💦", "Care"), !amph && q("reading", "🌡️", "Temp / RH"), q("note", "📝", "Note"), q("more", "➕", "More")].filter(Boolean);
     const quick = a.archived ? "" : `<div class="qgrid" style="--cols:${qs.length <= 5 ? qs.length : Math.ceil(qs.length / 2)}">${qs.join("")}</div>`;
     const tabs = `<div class="tabs" role="tablist">${[["overview", "Overview"], ["history", "History"], ["details", "Details"]].map(([k, t]) => `<button type="button" role="tab" aria-selected="${ui.atab === k}" data-act="atab" data-t="${k}">${t}</button>`).join("")}</div>`;
     let body = "";
@@ -367,7 +367,7 @@
   const kindsFor = (a, cur) => KINDS.filter(([v]) => v === cur || !a || ((v !== "blue" || hasBlue(a)) && (v !== "shed" || hasShed(a)) && (v !== "weight" || a.trackWeight) && (!["feed", "refuse"].includes(v) || a.feedMode !== "none")));
   // feeder insects and other live food, one tap fills Prey (amphibians and insect eaters)
   const INSECTS = ["Fruit Flies", "Springtails", "Crickets", "Dubia Roaches", "Black Soldier Fly Larvae", "Mealworms", "Isopods", "Nightcrawlers", "Fruit Diet"];
-  const eatsInsects = (a) => a.group === "amphibian" || (!a.freezerItem && /fl(y|ies)|cricket|roach|dubia|worm|larva|springtail|isopod|insect|hopper(?!s? mouse)|locust|fruit|snail/i.test(a.prey || ""));
+  const eatsInsects = (a) => a.group === "amphibian" || (!a.freezerItem && /fl(y|ies)|cricket|roach|dubia|worm|larva|springtail|isopod|insect|locust|fruit|snail/i.test(a.prey || ""));
   // the Targets boxes, as the dashboard keeps them (tgt.rhDay = [min, max] …); humidity first for amphibians
   function tgtRows(a, group) {
     const g = group || (a ? a.group : ""), T = (a && a.tgt) || {};
@@ -435,6 +435,8 @@
       const d = M.P(it.description), k = d.type, v = (x) => esc(x == null ? "" : x), an = model.byId[d.animalId];
       let f = "";
       if (k === "feed" || k === "refuse") f = `<label>Result</label><div class="pick" role="radiogroup">${[["feed", "Fed"], ["refuse", "Refused"]].map(([t, n]) => `<button type="button" role="radio" data-act="pickr" data-v="${t}" aria-pressed="${k === t}" aria-checked="${k === t}">${n}</button>`).join("")}</div><div class="row2"><label>Prey <span class="opt">(Optional)</span><input id="e_prey" value="${v(d.prey)}" autocomplete="off"></label><label>Prey Weight (g) <span class="opt">(Optional)</span><input id="e_preyg" inputmode="decimal" value="${v(d.preyG)}"></label></div>`;
+      if (k === "feed" || k === "refuse") f += `<div class="row2"><label>How Many <span class="opt">(Optional)</span><input id="e_cnt" inputmode="numeric" value="${v(d.count)}"></label><div></div></div><label class="check"><input type="checkbox" id="e_dust" ${d.dusted ? "checked" : ""}> Dusted (Calcium / Vitamins)</label>`;
+      if (k === "reading") f = `<label>Taken</label><div class="pick" role="radiogroup">${[["0", "Day"], ["1", "Night"]].map(([n, t]) => `<button type="button" role="radio" data-act="pickn" data-v="${n}" aria-pressed="${(n === "1") === !!d.night}" aria-checked="${(n === "1") === !!d.night}">${t}</button>`).join("")}</div><div class="row2"><label>Humidity (%) <span class="opt">(Optional)</span><input id="e_rh" inputmode="decimal" value="${v(d.rh)}"></label><label>Temp (°F) <span class="opt">(Optional)</span><input id="e_tf" inputmode="decimal" value="${v(d.tempF)}"></label></div>`;
       if (k === "weight") f = `<label>Weight (g)<input id="e_g" inputmode="decimal" value="${v(d.grams)}"></label>`;
       if (k === "shed") f = `<label>Shed</label><div class="pick" role="radiogroup">${Object.entries(M.QUALITY).map(([q, t]) => `<button type="button" role="radio" data-act="pickq" data-v="${q}" aria-pressed="${(d.quality || "clean") === q}" aria-checked="${(d.quality || "clean") === q}">${t}</button>`).join("")}</div>`;
       if (["med", "pair", "expense", "sale"].includes(k)) f = `<label>${k === "med" ? "Medication" : k === "pair" ? "Paired With" : "What"}<input id="e_what" value="${v(d.what)}" autocomplete="off"></label>`;
@@ -489,6 +491,7 @@
     const sp = $("a_species"); if (sp) sp.addEventListener("change", () => { if (ui.sheet && !ui.sheet.id && !pressed("pickt")) typeDefaults(M.guessGroup(sp.value)); });
     const q = $("q_text"); if (q) q.addEventListener("input", () => { ui.sheet.q = q.value; $("q_res").innerHTML = searchHtml(q.value); });
     const g = $("f_g"); if (g) g.addEventListener("input", () => { const n = +g.value.replace(/,/g, ""); $("f_oz").textContent = n > 0 ? `= ${M.g2oz(n)} oz` : ""; });
+    const fzs = $("f_fz"), pb = $("f_pull"); if (fzs && pb) fzs.addEventListener("change", () => { pb.checked = !!fzs.value && fzs.value !== "__live"; });
     const an = $("f_animal"); if (an) an.addEventListener("change", () => openSheet("log", { id: an.value, type: pressed("pickk") || "feed", date: val("f_date") }));
   }
   function saveSheet() {
@@ -504,6 +507,7 @@
         if (val("f_prey")) x.prey = val("f_prey");
         if (pg.v != null) x.grams = pg.v;
         if (fz && fz !== "__live" && $("f_pull") && $("f_pull").checked) pull = fz;
+        const pf = pull && model.freezer.find((f) => f.id === pull); if (pf && pf.count <= 0) { pull = null; x.__none = pf.name; }
         if ($("f_cnt")) { const c = numIn("f_cnt", "How Many", { min: 1, max: 100000, int: true }); if (c.err) return sheetErr(c.err, "f_cnt"); if (c.v != null) x.count = c.v; }
         if (x.prey) x.prey = M.titleCase(x.prey);
         if ($("f_dust") && $("f_dust").checked) x.extra = { dusted: true };
@@ -521,10 +525,11 @@
       if (type === "pair") { if (!val("f_what")) return sheetErr("Paired With: Enter A Name", "f_what"); x.what = val("f_what"); }
       if (type === "clutch") { const c = numIn("f_count", "Eggs", { min: 0, max: 500, int: true, req: true }); if (c.err) return sheetErr(c.err, "f_count"); x.count = c.v; }
       const label = type === "reading" ? `${readingText({ rh: x.extra.rh != null ? x.extra.rh : null, tempF: x.extra.tempF != null ? x.extra.tempF : null, night: x.extra.night })}` : type === "weight" ? `Weighed ${M.fmtWeight(x.grams)}` : type === "care" ? x.what : type === "shed" ? `Shed (${M.QUALITY[x.quality]})` : M.LABEL[type] || KINDS.find((k) => k[0] === type)[1];
+      const none = x.__none; delete x.__none;
       return run(() => {
         const r = logEntry(x); if (!r.ok) return { error: r.error };
         if (pull) { const r2 = logEntry({ type: "freezer", item: pull, kind: "pull", qty: 1, animal: a.name, date: dt.v }); if (!r2.ok) return { error: r2.error }; }
-        return { msg: `Logged: ${a.name} ${label}${pull ? ` · ${fzName(pull)} Taken From The Freezer` : ""}` };
+        return { msg: `Logged: ${a.name} ${label}${pull ? ` · ${fzName(pull)} Taken From The Freezer` : none ? ` · The Freezer Shows No ${none} Left: Recount Or Log A Purchase` : ""}` };
       });
     }
     if (s.kind === "animal") {
@@ -643,6 +648,13 @@
     const setOpt = (key, v) => { if (v == null || v === "") delete nd[key]; else nd[key] = v; };
     setOpt("note", val("e_note"));
     if (k === "feed" || k === "refuse") { nd.type = pressed("pickr") || k; setOpt("prey", val("e_prey")); const pg = numIn("e_preyg", "Prey Weight", { min: 0.01, max: 100000 }); if (pg.err) return sheetErr(pg.err, "e_preyg"); setOpt("preyG", pg.v); }
+    if (k === "feed" || k === "refuse") { const c = numIn("e_cnt", "How Many", { min: 1, max: 100000, int: true }); if (c.err) return sheetErr(c.err, "e_cnt"); setOpt("count", c.v); setOpt("dusted", $("e_dust") && $("e_dust").checked ? true : null); }
+    if (k === "reading") {
+      const rh = numIn("e_rh", "Humidity", { min: 0, max: 100 }); if (rh.err) return sheetErr(rh.err, "e_rh");
+      const tf = numIn("e_tf", "Temp", { min: -40, max: 150 }); if (tf.err) return sheetErr(tf.err, "e_tf");
+      if (rh.v == null && tf.v == null) return sheetErr("Enter The Humidity, The Temperature, Or Both", "e_rh");
+      setOpt("rh", rh.v); setOpt("tempF", tf.v); nd.night = pressed("pickn") === "1";
+    }
     if (k === "weight") { const w = numIn("e_g", "Weight", { min: 0.01, max: 100000, req: true }); if (w.err) return sheetErr(w.err, "e_g"); nd.grams = w.v; }
     if (k === "shed") nd.quality = pressed("pickq") || "clean";
     if (["med", "pair", "expense", "sale"].includes(k)) { const w = k === "expense" || k === "sale" ? M.titleCase(val("e_what")) : val("e_what"); if (!w) return sheetErr("Enter What It Was", "e_what"); nd.what = w; }
@@ -687,8 +699,10 @@
       const x = { type: "feed", animal: a.name, date: today() }; if (a.prey) x.prey = a.prey;
       if (fz) x.freezer_item = fz.id; else x.from_shop = true;
       const r = logEntry(x); if (!r.ok) return { error: r.error };
-      if (fz) { const r2 = logEntry({ type: "freezer", item: fz.id, kind: "pull", qty: 1, animal: a.name, date: today() }); if (!r2.ok) return { error: r2.error }; }
-      return { msg: `Logged: ${a.name} Fed${fz ? ` · ${fz.name} Taken From The Freezer (${fz.count - 1} Left)` : ""}` };
+      // the freezer never goes below 0: with none counted, the feed is logged and the count is left for a Recount
+      const pull = fz && fz.count > 0;
+      if (pull) { const r2 = logEntry({ type: "freezer", item: fz.id, kind: "pull", qty: 1, animal: a.name, date: today() }); if (!r2.ok) return { error: r2.error }; }
+      return { msg: `Logged: ${a.name} Fed${pull ? ` · ${fz.name} Taken From The Freezer (${fz.count - 1} Left)` : fz ? ` · The Freezer Shows No ${fz.name} Left: Recount Or Log A Purchase` : ""}` };
     });
   }
   function careDone(id, k) {
@@ -714,7 +728,8 @@
   function deleteAnimal(id) {
     const a = animalById(id); if (!a) return;
     run(() => {
-      db.lists.log.filter((l) => M.P(l.description).animalId === a.id).map((l) => l.uid).forEach((uid) => db.remove("log", uid, now()));
+      // its own history goes; freezer pulls and purchases / sales stay, so feeder counts and money don't change
+      db.lists.log.filter((l) => { const e = M.P(l.description); return e.animalId === a.id && !["freezer", "expense", "sale"].includes(e.type); }).map((l) => l.uid).forEach((uid) => db.remove("log", uid, now()));
       db.remove("animals", a.uid, now());
       ui.animal = null; return { msg: `Deleted ${a.name}` };
     }).then(async (ok) => { if (ok && photos[a.id]) { /* the photo file goes only once Undo is no longer possible: keep it */ } });
@@ -769,7 +784,7 @@
   const toCsv = (rows) => "\uFEFF" + rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
   function csvOf(kind) {
     const m = model;
-    if (kind === "animals") return toCsv([["Name", "Species", "Morph", "Sex", "Hets", "Acquired", "Feeds Every (Days)", "Prey", "Freezer Feeder", "Enclosure", "Breeder / Source", "Last Fed", "Last Shed", "Weight (g)", "Weight (oz)", "Archived", "Notes"]].concat(m.animals.map((a) => [a.name, a.species, a.morph, a.sex, a.hets, a.acquired, a.noFeedTracking ? "" : a.feedDays || 7, a.prey, fzName(a.freezerItem), a.enclosure, a.source, a.lastFeed ? a.lastFeed.d.date : "", a.lastShed ? a.lastShed.d.date : "", a.lastW ? a.lastW.g : "", a.lastW ? M.g2oz(a.lastW.g) : "", a.archived ? "Yes" : "", a.notes])));
+    if (kind === "animals") return toCsv([["Name", "Species", "Morph", "Sex", "Hets", "Acquired", "Feeds Every (Days)", "Prey", "Freezer Feeder", "Enclosure", "Breeder / Source", "Last Fed", "Last Shed", "Weight (g)", "Weight (oz)", "Archived", "Notes"]].concat(m.animals.map((a) => [a.name, a.species, a.morph, a.sex, a.hets, a.acquired, a.feedMode === "schedule" ? a.feedDays || 7 : "", a.prey, fzName(a.freezerItem), a.enclosure, a.source, a.lastFeed ? a.lastFeed.d.date : "", a.lastShed ? a.lastShed.d.date : "", a.lastW ? a.lastW.g : "", a.lastW ? M.g2oz(a.lastW.g) : "", a.archived ? "Yes" : "", a.notes])));
     if (kind === "log") return toCsv([["Date", "Animal", "What", "Details", "Weight (g)", "Prey", "Prey Weight (g)", "Shed", "Freezer Item", "Quantity", "Note"]].concat(m.logs.slice().reverse().map((l) => [l.d.date, nameOf(l.d.animalId), kindLabel(l), entryText(l), l.d.type === "weight" ? l.d.grams : "", l.d.prey, l.d.preyG, l.d.type === "shed" ? M.QUALITY[l.d.quality] || l.d.quality : "", l.d.item ? fzName(l.d.item) : l.d.freezerItem ? fzName(l.d.freezerItem) : "", l.d.qty != null ? l.d.qty : l.d.count, l.d.note])));
     const rows = m.money.spends.concat(m.money.sales).sort((a, b) => (b.d.sortKey || 0) - (a.d.sortKey || 0));
     return toCsv([["Date", "Type", "What", "Category", "Animal", "How Many", "Amount ($)", "Fees ($)", "Buyer", "Note"]].concat(rows.map((l) => [l.d.date, l.d.type === "sale" ? "Sale" : "Purchase", l.d.what || (l.d.type === "freezer" ? fzName(l.d.item) : ""), l.d.type === "freezer" ? "Food" : l.d.cat, nameOf(l.d.animalId), l.d.type === "freezer" ? l.d.qty : l.d.count, (+l.d.price).toFixed(2), l.d.fee ? (+l.d.fee).toFixed(2) : "", l.d.buyer, l.d.note])));
