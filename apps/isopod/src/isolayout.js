@@ -34,7 +34,7 @@
 .iso-nav button .ic { font-size: 1.45em; line-height: 1.1; filter: saturate(.8); }
 .iso-nav button .tl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .iso-nav button[aria-current=page] { color: var(--w-gold); background: rgba(201,164,92,.12); font-weight: 700; }
-.iso-fab { position: fixed; z-index: 21; right: calc(16px + var(--ir, 0px)); bottom: calc(var(--ib, 0px) + 84px); min-height: 56px; padding: 0 22px; border-radius: 28px; border: 1px solid var(--w-gold); background: var(--w-moss); color: var(--w-parch); font: inherit; font-weight: 700; font-size: 1.05em; box-shadow: 0 6px 18px rgba(0,0,0,.5); cursor: pointer; }
+.iso-fab { position: fixed; z-index: 21; right: calc(16px + var(--ir, 0px)); bottom: calc(var(--ib, 0px) + 84px + var(--toastlift, 0px)); min-height: 56px; padding: 0 22px; border-radius: 28px; border: 1px solid var(--w-gold); background: var(--w-moss); color: var(--w-parch); font: inherit; font-weight: 700; font-size: 1.05em; box-shadow: 0 6px 18px rgba(0,0,0,.5); cursor: pointer; }
 .iso-card { background: linear-gradient(160deg, #2b3826, #202a1e); border: 1px solid #4b5f40; border-radius: 16px; padding: 12px 14px; margin: 0 0 12px; }
 .iso-card h2 { margin: 0 0 6px; font-family: Georgia, serif; color: var(--w-gold); font-size: 1.1em; font-weight: 600; }
 .iso-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #36452f; min-height: 48px; }
@@ -57,8 +57,8 @@
 .iso-ver { text-align: center; color: var(--w-soft); font-size: .85em; margin: 16px 0 4px; min-height: 44px; display: flex; align-items: center; justify-content: center; user-select: none; }
 .iso-pro { border-color: var(--w-gold); }
 /* the card's popups are bottom sheets on the phone, clear of the notch and the gesture bar */
-.overlay { align-items: flex-end; padding: calc(var(--it, 0px) + 12px) 0 0; z-index: 30; }
-.modal, .modal.small { max-width: 760px; width: 100%; box-sizing: border-box; border-radius: 22px 22px 0 0; border-bottom: 0; padding: 10px 16px calc(var(--ib, 0px) + 24px); margin-top: auto; min-width: 0; }
+.overlay { align-items: flex-end; padding: calc(var(--it, 0px) + 12px) 0 0; bottom: var(--arc-overlay-bottom, 0px); z-index: 30; box-sizing: border-box; }
+.modal, .modal.small { max-width: 760px; width: 100%; box-sizing: border-box; border-radius: 22px 22px 0 0; border-bottom: 0; transition: margin-bottom .15s; padding: 10px 16px calc(var(--ib, 0px) + 24px); margin-top: auto; min-width: 0; }
 .modal::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: #5c6e4e; margin: 0 auto 8px; }
 .modal input, .modal select, .modal textarea { min-height: 48px; font-size: 16px; max-width: 100%; box-sizing: border-box; }
 .modal button.primary { min-height: 48px; }

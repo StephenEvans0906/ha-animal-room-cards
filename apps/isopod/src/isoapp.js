@@ -29,8 +29,19 @@
     else { act.onclick = null; act.classList.add("hidden"); }
     t.classList.remove("hidden");
     clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, Math.max(3000, +m.duration || 4500));
+    fitToast();
   }
-  function hideToast() { $("toast").classList.add("hidden"); }
+  function hideToast() { clearTimeout(toastTimer); $("toast").classList.add("hidden"); fitToast(); }
+  // (as Siphon: popups and sheets end above the toast, however tall it is, and the Log button rises over it)
+  function fitToast() {
+    const t = $("toast"), shown = !t.classList.contains("hidden");
+    const h = shown ? Math.max(0, Math.ceil(window.innerHeight - t.getBoundingClientRect().top) + 8) : 0;
+    const lift = shown ? Math.ceil(t.getBoundingClientRect().height) + 8 : 0;
+    for (const el of [card, document.documentElement]) if (el) { el.style.setProperty("--arc-overlay-bottom", `${h}px`); el.style.setProperty("--toastlift", `${lift}px`); }
+  }
+  // a tap on the message (not its Undo) puts it away
+  $("toast").addEventListener("click", (e) => { if (e.target !== $("toastact")) hideToast(); });
+  window.addEventListener("resize", () => fitToast());
   document.addEventListener("hass-notification", (e) => toast(e.detail || {}));
 
   // ---------- Pro: the free-tier gate, in this one place ----------
@@ -54,7 +65,7 @@
     // unarchiving one brings a colony back
     wrap("_archiveBin", (b) => !(b && b._d && b._d.archived) || PRO.canAdd());
     // the card's Download buttons: on the phone, the share sheet (Save To Files, Drive, email)
-    c._exDownload = function (k) { const x = this._exportData(k); return shareFile(x.name, x.csv ? "\uFEFF" + x.text : x.text, x.csv ? "text/csv" : "application/json"); };
+    c._exDownload = function (k) { if (!["bins", "log", "money"].includes(k)) return action("backup"); const x = this._exportData(k); return shareFile(x.name, x.csv ? "\uFEFF" + x.text : x.text, x.csv ? "text/csv" : "application/json"); };
   }
 
   // ---------- files: share sheet (phone) or download (browser preview) ----------
@@ -82,6 +93,14 @@
     const l = store.lists;
     return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks, log: l.log, supplies: l.supplies, deleted: l.deleted, notes: [] } };
   }
+  // the backup file: the lists plus every photo on this phone (photos stay on the phone otherwise, never synced)
+  const PHOTO_KEY = /^tank:iso-[^:]+$/, PHOTO_DATA = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+  async function backupFile() {
+    const doc = backupDoc();
+    try { const ph = ARC.photos; if (ph && ph.available()) doc.photos = (await ph.all()).filter((x) => PHOTO_KEY.test(x.key)).map((x) => ({ key: x.key, at: x.at, data: x.data })); }
+    catch (e) { doc.photosError = String((e && e.message) || e); }
+    return doc;
+  }
   // → {ok, parsed (FishStore.parseBackup's result), counts} or {ok:false, error}
   function readBackup(text) {
     let doc; try { doc = JSON.parse(String(text || "").replace(/^\uFEFF/, "")); } catch (e) { return { ok: false, error: "That file isn't an Isopod Grove backup (it can't be read)." }; }
@@ -92,13 +111,15 @@
     // the Store's own checks (ids, dates, damaged records): it reads its own format, so the lists are handed over in it
     const parsed = FishStore.parseBackup(JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: 1, exported: doc.made || null, lists }));
     if (!parsed.ok) return { ok: false, error: parsed.error };
-    return { ok: true, parsed };
+    const photos = Array.isArray(doc.photos) ? doc.photos.filter((x) => x && typeof x === "object" && typeof x.key === "string" && PHOTO_KEY.test(x.key) && typeof x.data === "string" && PHOTO_DATA.test(x.data) && Number.isFinite(+x.at)).map((x) => ({ key: x.key, at: +x.at, data: x.data })) : [];
+    return { ok: true, parsed, photos };
   }
   async function restore(text) {
     const r = readBackup(text);
     if (!r.ok) { toast(`⚠️ ${r.error}`); return false; }
     const c = r.parsed.counts, skipped = r.parsed.skipped.length;
-    sheet("Restore This Backup?", `<p>It has <b>${c.tanks}</b> ${c.tanks === 1 ? "colony" : "colonies"}, <b>${c.log}</b> log ${c.log === 1 ? "entry" : "entries"} and <b>${c.supplies}</b> ${c.supplies === 1 ? "supply" : "supplies"}${skipped ? ` (${skipped} damaged ${skipped === 1 ? "record" : "records"} left out)` : ""}.</p>
+    const np = r.photos.length;
+    sheet("Restore This Backup?", `<p>It has <b>${c.tanks}</b> ${c.tanks === 1 ? "colony" : "colonies"}, <b>${c.log}</b> log ${c.log === 1 ? "entry" : "entries"}, <b>${c.supplies}</b> ${c.supplies === 1 ? "supply" : "supplies"}${np ? ` and <b>${np}</b> ${np === 1 ? "photo" : "photos"}` : ""}${skipped ? ` (${skipped} damaged ${skipped === 1 ? "record" : "records"} left out)` : ""}.</p>${np ? `<p class="muted">Photos are added to the ones on this phone; none are removed.</p>` : ""}
       <p>Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back.</p>
       <button class="btn danger" id="rgo">Replace Everything</button><button class="btn" id="rno">Cancel</button>`);
     $("rno").onclick = closeSheet;
@@ -111,8 +132,14 @@
           await store.load();
         });
         if (card && card._dropUndos) card._dropUndos();
+        // photos: added after the lists are safe; a photo that can't be kept doesn't undo the restore
+        let phNote = "";
+        if (np) {
+          try { const ph = ARC.photos; if (!ph || !ph.available()) throw new Error("this phone can't keep photos"); const n = await ph.restore(r.photos); phNote = ` · ${n} ${n === 1 ? "Photo" : "Photos"}`; if (card && card._phFill) card._phFill(); }
+          catch (e) { phNote = ` · ⚠️ Photos Not Restored: ${(e && e.message) || e}`; }
+        }
         local.notify(); closeSheet();
-        toast({ message: `✅ Restored: ${c.tanks} ${c.tanks === 1 ? "Colony" : "Colonies"}, ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`, duration: 12000, action: { text: "Undo Restore", action: undoRestore } });
+        toast({ message: `✅ Restored: ${c.tanks} ${c.tanks === 1 ? "Colony" : "Colonies"}, ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}${phNote}`, duration: 12000, action: { text: "Undo Restore", action: undoRestore } });
       } catch (e) { $("rgo").disabled = false; toast(`⚠️ Not Restored: ${(e && e.message) || e}`); }
     };
     return true;
@@ -190,7 +217,7 @@
     if (window.__openUrl) window.__openUrl(url); else window.location.href = url;
   }
   function action(name) {
-    if (name === "backup") return shareFile(`isopod-grove-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(backupDoc(), null, 1), "application/json");
+    if (name === "backup") return backupFile().then((doc) => shareFile(`isopod-grove-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(doc, null, 1), "application/json"));
     if (name === "restore") return $("file").click();
     if (name === "pro") return proSheet();
     if (name === "storage") return dataSheet();
@@ -210,7 +237,7 @@
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
   }
-  window.IsoApp = { remPlan: () => remPlan(), action, info, restore, readBackup, backupDoc, samples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+  window.IsoApp = { backupFile, remPlan: () => remPlan(), action, info, restore, readBackup, backupDoc, samples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
@@ -286,6 +313,7 @@
     guardCard(card);
     $("host").appendChild(card);
     card.hass = local.hass;
+    fitToast();
     $("boot").classList.add("hidden");
     widgetSoon(); remSoon();
   }
