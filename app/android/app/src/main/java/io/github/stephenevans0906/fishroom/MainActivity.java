@@ -80,7 +80,17 @@ public class MainActivity extends BridgeActivity {
         // A new density (a Galaxy Fold unfolding, or Display Size changed): Android's WebView keeps laying the page out
         // at the old one (the page drew in part of the screen with the bottom bar in the middle), so the screen is made
         // again. The page is paused first, so this is never taken for a crash.
-        if (c.densityDpi != densityDpi) { densityDpi = c.densityDpi; recreate(); return; }
+        if (c.densityDpi != densityDpi) {
+            densityDpi = c.densityDpi;
+            // the page keeps its place and what was typed first (window.__siphonSave), then the screen is made again
+            WebView w = getBridge() != null ? getBridge().getWebView() : null;
+            if (w == null) { recreate(); return; }
+            final boolean[] done = { false };
+            Runnable go = () -> { if (!done[0]) { done[0] = true; recreate(); } };
+            w.evaluateJavascript("window.__siphonSave && window.__siphonSave()", (r) -> go.run());
+            w.postDelayed(go, 800); // (a page that doesn't answer doesn't hold the new screen back)
+            return;
+        }
         if (getBridge() == null) return;
         final WebView wv = getBridge().getWebView();
         if (wv == null) return;

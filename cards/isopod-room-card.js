@@ -682,17 +682,17 @@ class IsopodRoomCard extends RoomCardBase {
   _once(key, fn, sig) {
     return async () => {
       const L = this._lastTap;
-      if (this._tapTrusted && L && L.k === key && L.warned && Date.now() - L.warned < 500 && (!sig || L.sig === sig())) return;
-      if (L && L.k === key && !L.warned && Date.now() - L.at < 1500 && (!sig || L.sig === sig())) {
-        this._lastTap = { k: key, warned: Date.now(), sig: L.sig }; const U = this._lastUndo;
+      if (this._tapTrusted && L && L.k === key && L.warned && performance.now() - L.warned < 500 && (!sig || L.sig === sig())) return;
+      if (L && L.k === key && !L.warned && performance.now() - L.at < 1500 && (!sig || L.sig === sig())) {
+        this._lastTap = { k: key, warned: performance.now(), sig: L.sig }; const U = this._lastUndo;
         if (U && U.at >= L.at - 5000) super._toastUndo(`Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, U.eid, U.id, U.more);
         else this._toast("Just Saved That. Tap Again To Save Another");
         return;
       }
-      if (await fn()) this._lastTap = { k: key, at: Date.now(), sig: sig ? sig() : null };
+      if (await fn()) this._lastTap = { k: key, at: performance.now(), sig: sig ? sig() : null };
     };
   }
-  _toastUndo(message, eid, id, more) { this._lastUndo = { m: message, eid, id, more, at: Date.now() }; super._toastUndo(message, eid, id, more); }
+  _toastUndo(message, eid, id, more) { this._lastUndo = { m: message, eid, id, more, at: performance.now() }; super._toastUndo(message, eid, id, more); }
   _undo(...a) { this._lastTap = null; this._lastUndo = null; return super._undo(...a); }
   // an entry of a bin with an id gets 📷 (and its photo) beside ✏️ / ✕
   _lineBtns(eid, l, conf) {
@@ -735,9 +735,9 @@ class IsopodRoomCard extends RoomCardBase {
   }
   _backdropClose(how) {
     if (!this._edKey || this._edSig() === this._edClean) return true;
-    if (this._tapTrusted && this._discardAt && Date.now() - this._discardAt < 500) return false; // the second half of a double tap
-    if (this._discardAt && Date.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Discarded Changes"); return true; }
-    this._discardAt = Date.now();
+    if (this._tapTrusted && this._discardAt && performance.now() - this._discardAt < 500) return false; // the second half of a double tap
+    if (this._discardAt && performance.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Discarded Changes"); return true; }
+    this._discardAt = performance.now();
     this._toast(how === "outside" ? "⚠️ Not Saved Yet. Tap Outside Again To Discard" : "⚠️ Not Saved Yet. Tap Again To Discard");
     return false;
   }

@@ -726,7 +726,29 @@ def fold():
         layout_ok("Tanks unfolded")
         nav_tab("Money")
         layout_ok("Money unfolded")
+        # a half-filled form survives the new density (the screen is made again; the page puts back where it was and what was typed)
+        nav_tab("Tanks"); time.sleep(1)
+        card = next((n for t, n in (screen() or []) if "," in t and " gal" in t and n.box()[3] > n.box()[1] and n.center()[1] < screen_wh()[1] * 0.85), None)
+        typed = False
+        if card is not None:
+            tap(card)
+            if wait_for("Overview", 15, exact=True) is not None and tap_text("Log", 10, exact=True):
+                time.sleep(1)
+                box = next((n for _, n in (screen() or []) if n.get("class") == "android.widget.EditText" and n.box()[3] > n.box()[1]), None)
+                if box is not None:
+                    tap(box); time.sleep(0.6); sh("input text 'unfold%skept'"); time.sleep(0.8)
+                    typed = find(screen(), "unfold kept") is not None
+        expect(typed, "a tank's Log form has typed text before the new density")
         sh("wm density 340")  # (an unfolded Fold also changes density)
+        if typed:
+            back_ok = wait_for("unfold kept", 20) is not None and find(screen(), "Overview", exact=True) is not None
+            expect(back_ok, "after the new density, the tank page and the typed text are back")
+            shot("fold-form-kept")
+            for _ in range(4):
+                if wait_for("Add A Tank", 2) is not None:
+                    break
+                back(); time.sleep(1)
+        nav_tab("Money")
         layout_ok("Money at a new density")
         nav_tab("Tanks")
         time.sleep(1)

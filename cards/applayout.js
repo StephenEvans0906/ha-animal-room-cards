@@ -88,7 +88,7 @@
     "🗄️": "archive", "♻️": "undo", "↪️": "move", "📈": "trendUp", "📉": "trendDown", "⚡": "bolt", "⚠️": "warn", "💡": "sparkle", "🩺": "health", "📦": "box",
     "🦐": "shrimp", "🐟": "fish", "🐠": "fish", "🌱": "leaf", "⬇️": "download", "🔔": "bell", "📋": "clip", "✅": "check", "▶️": "play", "🔢": "hash", "🗑️": "trash",
     "⭐": "star", "↩️": "undo", "☁️": "cloud", "📁": "folder", "📂": "folder", "📄": "note", "🐞": "bug", "✉️": "mail", "📤": "share", "🔒": "lock", "🔐": "lock",
-    "🔄": "cycle", "🥚": "egg", "📝": "note", "🗺️": "pin", "🚫": "warn", "📐": "ruler", "🔁": "cycle", "🧮": "calc", "🛒": "cart",
+    "🔄": "cycle", "🥚": "egg", "📝": "note", "🗺️": "pin", "🚫": "warn", "📐": "ruler", "🔁": "cycle", "🧮": "calc", "🛒": "cart", "🖼️": "download", "🖼": "download", "💾": "download", "🎉": "sparkle",
   };
   const EKEYS = Object.keys(EMOJI).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const ERE = new RegExp(`(<(?:button|summary|a|span|div|b|label)\\b[^>]*>\\s*)(${EKEYS.join("|")})\\uFE0F?\\s?`, "g");
@@ -179,7 +179,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .msubtabs.mseg { flex-wrap: nowrap !important; overflow-x: auto !important; }
 .msubtabs.mseg > .mchip { flex: 1 0 auto !important; min-width: max-content; overflow: visible !important; text-overflow: clip !important; padding: 0 14px !important; min-height: 48px; font-size: var(--fs-l); border-bottom: 0 !important; }
 /* top app bar */
-.appbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: var(--it) 4px 0 var(--sp4); background: var(--a-bg); }
+.appbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: var(--it) calc(4px + var(--ir)) 0 calc(var(--sp4) + var(--il)); background: var(--a-bg); }
 .appbar h1 { flex: 1; margin: 0; font-size: var(--fs-t); font-weight: 600; min-width: 0; overflow-wrap: break-word; }
 .appbar h1.brand { display: flex; align-items: center; gap: 10px; }
 .appbar h1.brand .mark { width: 30px; height: 30px; flex: none; }
@@ -187,7 +187,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .ib { width: 48px; height: 48px; min-width: 48px; display: grid; place-items: center; border-radius: 24px; background: none; border: 0; color: var(--a-tx); cursor: pointer; padding: 0; }
 .ib:active { background: var(--a-s2); }
-.lt { padding: 0 var(--sp5) var(--sp2); }
+.lt { padding: 0 calc(var(--sp5) + var(--ir)) var(--sp2) calc(var(--sp5) + var(--il)); }
 .lt .d { font-size: var(--fs-l); color: var(--a-mu); font-weight: 500; }
 .lt h1 { margin: 2px 0 0; font-size: var(--fs-d); font-weight: 600; letter-spacing: -.4px; line-height: 1.15; }
 .apage { max-width: 760px; margin: 0 auto; }
@@ -225,10 +225,25 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 /* FAB */
 .fab { position: fixed; right: max(16px, var(--ir)); bottom: calc(var(--navh, 80px) + 16px + var(--ib)); z-index: 4; width: 56px; height: 56px; padding: 0; justify-content: center; border-radius: 16px; border: 0; background: var(--a-ac); color: var(--a-on); display: flex; align-items: center; gap: 10px; font: inherit; font-weight: 600; font-size: var(--fs-b); box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; }
 .logpill { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; height: 48px; margin: 0 4px; padding: 0 18px 0 14px; border: 0; border-radius: 20px; background: var(--a-ac); color: var(--a-on); font: inherit; font-size: var(--fs-l); font-weight: 600; cursor: pointer; flex: none; position: relative; }
-.xfab { position: fixed; right: max(16px, calc(var(--ir) + 16px)); bottom: calc(var(--navh, 80px) + 16px); z-index: 995; min-width: 56px; height: 56px; padding: 0 20px 0 16px; border: 0; border-radius: 16px; background: var(--a-ac); color: var(--a-on); display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: var(--fs-b); font-weight: 600; box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; transition: padding .15s ease; }
+.xfab { position: fixed; right: max(16px, calc(var(--ir) + 16px)); bottom: calc(var(--navh, 80px) + 16px + var(--toastlift, 0px)); z-index: 995; transition: bottom .15s ease, padding .15s ease; min-width: 56px; height: 56px; padding: 0 20px 0 16px; border: 0; border-radius: 16px; background: var(--a-ac); color: var(--a-on); display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: var(--fs-b); font-weight: 600; box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; transition: padding .15s ease; }
 .xfab .ic { width: 24px; height: 24px; flex: none; }
 .xfab.mini { padding: 0; width: 56px; } .xfab.mini .xl { display: none; }
-.xfab.tpx { bottom: calc(16px + var(--ib)); z-index: 999; } /* (a tank page has no bottom bar; over the page, under a sheet that comes after it) */
+/* every tap target 48px (the audit's list; the app only: the dashboard keeps its sizes) */
+.del, .rx, .lbtns .del, .mstep, .mperbtn, .mchip.segb, .shchips .segb, .shtheme, .shlayouts .segb, button.small, .qb.small, .spchip, .link.small, .days .day, .seg .segb { min-height: 48px; }
+.del, .rx, .lbtns .del, .mstep { min-width: 48px; }
+.days { gap: 6px; } .days .day { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; }
+.seg .segb + .segb { margin-left: 6px; }
+.tpage:has(.phhero .phfg) .addphoto { display: none; } /* (Add Photo on Overview only while the tank has none; ⋮ adds more) */
+/* Share Tank's layout cards wrap onto more rows when the words don't fit (big text) */
+.seg.shlayouts { display: flex; flex-wrap: wrap; gap: 6px; } .seg.shlayouts .segb { flex: 1 1 7.5em; margin-left: 0 !important; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+.nc .v, .nc .s { overflow-wrap: break-word; word-break: normal; }
+.phthumb:not(.phfill):not(.phbanner) { position: relative; } .phthumb:not(.phfill):not(.phbanner)::after { content: ""; position: absolute; inset: -10px; } /* (a small photo, a 48px tap) */
+/* a short landscape screen: the main button is just its icon from the start, and steps aside while a form field is in use */
+@media (orientation: landscape) and (max-height: 600px) {
+  .xfab { padding: 0; width: 56px; } .xfab .xl { display: none; }
+  #ov:has(input:focus, textarea:focus, select:focus) ~ .xfab, ha-card.app:has(input:focus, textarea:focus, select:focus) .xfab { display: none; }
+}
+.xfab.tpx { bottom: calc(16px + var(--ib) + var(--toastlift, 0px)); z-index: 999; } /* (a tank page has no bottom bar; over the page, under a sheet that comes after it) */
 .amenu.up { top: auto; bottom: calc(var(--navh, 80px) + 80px); right: max(16px, calc(var(--ir) + 16px)); }
 .overlay.apptab .mhbtns #moneybuy, .overlay.apptab .mhbtns #moneysale { display: none; } /* (Money's + Add opens them) */
 /* Tanks */
@@ -247,7 +262,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 @media (min-width: 840px) { .trows { grid-template-columns: 1fr 1fr; } }
 .trw { position: relative; min-width: 0; }
 .tr { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 76px; padding: 10px 8px 10px 10px; border: 0; border-radius: var(--r3); background: var(--a-s1); color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.trw.hasadd .tr { padding-right: 92px; }
+.trw.hasadd .tr { padding-right: 36px; }
 .trw:not(.hasadd) .tr { padding-right: 36px; }
 .tr .trth { --w1: #1d5a66; --w2: #0f2f37; --w3: #0a1d23; --wl: rgba(150,230,225,.5); background: radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,.10), transparent 55%), linear-gradient(180deg, var(--w1) 0%, var(--w2) 58%, var(--w3) 100%); position: relative; flex: none; width: 56px; height: 46px; border-radius: 12px; overflow: hidden; display: grid; place-items: center; }
 .tr .trth .ic { position: relative; width: 22px; height: 22px; color: rgba(232,238,240,.85); }
@@ -267,9 +282,9 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tph .msub.lv-due { color: var(--a-warn); } .tph .msub.lv-due i { background: var(--a-warn); }
 .tph .msub.lv-late { color: var(--a-late); } .tph .msub.lv-late i { background: var(--a-late); }
 .tr .go { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); color: var(--a-mu); }
-.trw .addmini { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: var(--a-s2); color: var(--a-tx); display: grid; place-items: center; cursor: pointer; }
-.trw .addmini .ic { width: 22px; height: 22px; }
-.trw .addmini::before { content: ""; position: absolute; inset: -2px; } /* 48px to tap */
+.trw .addmini { position: absolute; left: 44px; top: calc(50% + 2px); width: 28px !important; height: 28px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 2px solid var(--a-s1); border-radius: 14px; box-sizing: border-box; z-index: 1; background: var(--a-s2); color: var(--a-tx); display: grid; place-items: center; cursor: pointer; }
+.trw .addmini .ic { width: 16px; height: 16px; }
+.trw .addmini::before { content: ""; position: absolute; inset: -9px; } /* (a small camera on the thumbnail's corner, 48px to tap) */
 /* Sort Tanks */
 .sorts { display: flex; flex-direction: column; padding: 0 var(--sp2) var(--sp2); }
 .srt { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 var(--sp3); border: 0; background: none; color: var(--a-tx); font: inherit; text-align: left; border-radius: 12px; cursor: pointer; }
@@ -365,14 +380,14 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tpacts > button { display: inline-flex; align-items: center; gap: 8px; }
 /* Log sheet: a bottom sheet over everything */
 .overlay.bsheet { background: rgba(0,0,0,.62) !important; align-items: flex-start !important; flex-direction: column; z-index: 1000; }
-.bsheet .modal { margin-top: auto !important; min-height: 0; max-width: 640px !important; margin: 0 auto; border-radius: var(--r4) var(--r4) 0 0 !important; background: var(--a-s1) !important; padding: 0 0 calc(16px + var(--ib)) !important; }
+.bsheet .modal { margin-top: auto !important; min-height: 0; max-width: 640px !important; margin: 0 auto; border-radius: var(--r4) var(--r4) 0 0 !important; background: var(--a-s1) !important; padding: 0 0 calc(16px + var(--ib) + var(--toastlift, 0px)) !important; }
 .bsheet .handle { width: 32px; height: 4px; border-radius: 2px; background: var(--a-mu); opacity: .5; margin: 10px auto 2px; }
 .bsheet .mhead { position: static !important; background: none !important; margin: 0 !important; padding: 0 4px 0 var(--sp5) !important; }
 .bsheet .mhead > .x { order: 2 !important; }
 .bsheet .bsm { margin: 0 var(--sp5); color: var(--a-mu); font-size: var(--fs-l); }
 .bsheet .tanks { display: flex; gap: 8px; overflow-x: auto; padding: var(--sp3) var(--sp5) var(--sp2); scrollbar-width: none; }
-.kgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px 12px 8px; }
-@media (max-width: 340px) { .kgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(76px, 6.2em), 1fr)); gap: 4px; padding: 4px 12px 8px; } /* (columns by text size: big text gets fewer, wider ones) */
+.kgrid button { overflow-wrap: normal; hyphens: manual; word-break: normal; min-width: 0; }
 .kgrid button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 2px; background: none; border: 0; color: var(--a-tx); font: inherit; font-size: var(--fs-c); font-weight: 500; text-align: center; cursor: pointer; border-radius: var(--r2); min-width: 0; overflow-wrap: break-word; }
 .kgrid button .c { width: 56px; height: 56px; border-radius: 18px; background: var(--a-s2); display: grid; place-items: center; color: var(--a-ac); }
 .kgrid button:disabled { opacity: .45; }
@@ -382,6 +397,23 @@ details.esect > summary { min-height: 56px; display: flex; align-items: center; 
 details.esect > summary::-webkit-details-marker { display: none; }
 details.esect > summary::after { content: ""; width: 9px; height: 9px; margin: 0 8px 0 auto; border-right: 2px solid var(--a-mu); border-bottom: 2px solid var(--a-mu); transform: rotate(45deg); transition: transform .15s; }
 details.esect[open] > summary::after { transform: rotate(-135deg); }
+/* More Notes: a section card like the others (no browser triangle) */
+details.morenotes { background: var(--a-s1); border-radius: var(--r2); margin-top: var(--sp3); padding: 0 var(--sp3); }
+details.morenotes > summary { min-height: 56px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: var(--fs-b); list-style: none; cursor: pointer; }
+details.morenotes > summary::-webkit-details-marker { display: none; }
+details.morenotes > summary::after { content: ""; width: 9px; height: 9px; margin: 0 8px 0 auto; border-right: 2px solid var(--a-mu); border-bottom: 2px solid var(--a-mu); transform: rotate(45deg); transition: transform .15s; }
+details.morenotes[open] > summary::after { transform: rotate(-135deg); }
+/* Money's breakdown rows: the app's chevron instead of a text triangle */
+.mrowbtn > .mname::before { content: ""; width: 7px; height: 7px; top: .45em; border-right: 2px solid var(--a-mu); border-bottom: 2px solid var(--a-mu); transform: rotate(-45deg); opacity: 1; }
+.mrowbtn[aria-expanded="true"] > .mname::before { content: ""; transform: rotate(45deg); }
+/* the Test form's value labels at the same size as every other form label */
+.inputs .tlab { font-size: var(--fs-c); color: var(--a-mu); }
+/* Money's Category / Tank / Item / Who / Platform: wraps rather than cutting the last one off on a narrow phone */
+@media (max-width: 400px) { .msubtabs { flex-wrap: wrap !important; } .msubtabs > .mchip { flex: 1 1 auto !important; } }
+/* money spent in its own quiet hue: amber and red mean due, late and warnings only */
+ha-card.app, .overlay, .bsheet { --a-spent: #a9b4ff; }
+.out, .outc { color: var(--a-spent, #a9b4ff) !important; }
+.mb-out, .mdot.out, .mdot2.out { background: var(--a-spent, #a9b4ff) !important; }
 details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-bottom: var(--sp2); }
 .esbody { padding-bottom: var(--sp3); }
 .esbody > .esec > .elabel { display: none; }
@@ -419,7 +451,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const s = card._state, d = card._appToday(), pro = card._pro();
     const total = d.due.length + d.done.length, doneN = d.done.length;
     const rowHtml = (r) => {
-      const armed = s.todayArm && s.todayArm.key === r.key && Date.now() - s.todayArm.at < 5000;
+      const armed = s.todayArm && s.todayArm.key === r.key && performance.now() - s.todayArm.at < 5000;
       const busy = s.busy === "today" && s.todayArm && s.todayArm.key === r.key;
       const late = r.late > 0 ? ` · <b>${r.late}d Overdue</b>` : "";
       const sub = armed ? `<span class="arm">Tap Again To Log</span>` : `${esc(r.sub)}${r.extra ? ` · ${esc(r.extra)}` : ""}${late}`;

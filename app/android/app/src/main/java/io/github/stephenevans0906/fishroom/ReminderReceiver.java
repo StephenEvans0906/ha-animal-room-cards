@@ -43,7 +43,7 @@ public class ReminderReceiver extends BroadcastReceiver {
             JSONArray q = SiphonWidget.queue(ctx);
             long now = System.currentTimeMillis();
             String date = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(now));
-            if (SiphonReminders.queuedOn(q, key, date)) return false; // ticked already today (the widget, or a second tap here)
+            if (SiphonReminders.queuedOn(q, key, date) || SiphonReminders.queuedSince(q, key, row.optString("due", ""))) return false; // ticked already (today, or since it became due: no second entry)
             JSONObject clean = new JSONObject(row.toString());
             clean.remove("snooze");
             q.put(new JSONObject().put("key", key).put("row", clean).put("at", now).put("date", date).put("from", "reminder"));

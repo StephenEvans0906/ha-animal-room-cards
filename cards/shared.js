@@ -513,6 +513,8 @@ class RoomCardBase extends HTMLElement {
     // Escape closes the top layer, in the same order as Android Back (the app's goBack)
     this.shadowRoot.addEventListener("keydown", (e) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
+      // Money's period panel first (as Back does), focus back on its button
+      if (this._state && this._state.modal === "money" && this._state.moneySheet) { e.preventDefault(); e.stopPropagation(); this._state.moneySheet = false; this._wantFocus = { sel: "#mperbtn", at: Date.now() }; this._render(); return; }
       const b = ["lecancel", "edcancel", "spcancel", "mvcancel", "plhistclose", "close"].map((id) => this.shadowRoot.getElementById(id)).find(Boolean);
       if (!b) return;
       e.preventDefault(); e.stopPropagation();
@@ -1704,10 +1706,10 @@ class RoomCardBase extends HTMLElement {
     const T = (this._armT = this._armT || {});
     clearTimeout(T[name]);
     T[name] = setTimeout(() => { if (still()) reset(); }, 5000);
-    (this._armAt = this._armAt || {})[name] = Date.now();
+    (this._armAt = this._armAt || {})[name] = performance.now();
   }
   // a second tap within half a second of arming is the same double tap, not a confirm
-  _armFresh(name) { return !!(this._tapTrusted && this._armAt && Date.now() - (this._armAt[name] || 0) < 500); }
+  _armFresh(name) { return !!(this._tapTrusted && this._armAt && performance.now() - (this._armAt[name] || 0) < 500); }
   // the data-fit layouts (fitCls): each step's class on when the element is narrower than its need, in its own font's px
   // (which includes the phone's text size); again when the window is resized
   _moneyFit() {

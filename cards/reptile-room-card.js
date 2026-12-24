@@ -957,7 +957,7 @@ class ReptileRoomCard extends RoomCardBase {
   _toastAct(message, undo) {
     const gen = this._undoGen || 0;
     const act = async () => { if (gen !== (this._undoGen || 0)) { this._toast("⚠️ That Undo Is Out Of Date: The Data Was Replaced. Nothing Changed."); return; } this._lastTap = null; this._lastUndo = null; await undo(); this._render(); };
-    this._lastUndo = { m: this._nice(message), act, at: Date.now() };
+    this._lastUndo = { m: this._nice(message), act, at: performance.now() };
     this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: this._nice(message), duration: 20000, action: { text: "Undo", action: act } }, bubbles: true, composed: true }));
   }
   // medication courses: a "med" entry is a course from its date for `days`; a "dose" of that medicine (case ignored) on a
@@ -1029,9 +1029,9 @@ class ReptileRoomCard extends RoomCardBase {
     if (!lw || !(lw.g > 0)) return true;
     const ch = (g - lw.g) / lw.g, key = `${a.uid}|${g}|${this._viewKey()}`, W = this._wOk;
     if (Math.abs(ch) <= 0.25) return true;
-    if (W && W.key === key && Date.now() - W.at >= 500 && Date.now() - W.at < 60000) { this._wOk = null; return true; }
-    if (W && W.key === key && Date.now() - W.at < 500) return false;
-    this._wOk = { key, at: Date.now() };
+    if (W && W.key === key && performance.now() - W.at >= 500 && performance.now() - W.at < 60000) { this._wOk = null; return true; }
+    if (W && W.key === key && performance.now() - W.at < 500) return false;
+    this._wOk = { key, at: performance.now() };
     this._toast(`⚠️ ${fmtG(g)} Is ${Math.round(Math.abs(ch) * 100)}% ${ch > 0 ? "More" : "Less"} Than The Last Weight (${fmtG(lw.g)}, ${prettyShort(lw.date)}). Tap ${btn} Again If Right`);
     return false;
   }
@@ -1041,7 +1041,7 @@ class ReptileRoomCard extends RoomCardBase {
   // toasts show dates in screen format ("Dec 21"; another year: "Dec 21, 2025")
   _nice(m) { return String(m == null ? "" : m).replace(/(?<![\w.-])\d{4}-\d{2}-\d{2}(?![\w.-])/g, (x) => (realDate(x) ? prettyIn(x) : x)); }
   _toast(message) { super._toast(this._nice(message)); }
-  _toastUndo(message, eid, id, more) { const m = this._nice(message); this._lastUndo = { m, eid, id, more, at: Date.now() }; super._toastUndo(m, eid, id, more); }
+  _toastUndo(message, eid, id, more) { const m = this._nice(message); this._lastUndo = { m, eid, id, more, at: performance.now() }; super._toastUndo(m, eid, id, more); }
   _undo(...a) { this._lastTap = null; this._lastUndo = null; return super._undo(...a); }
   // a button tapped again within 1.5 s of its own save is a double tap: the toast already confirmed it; a tap while a save
   // is still running is dropped. sig: what the form holds (a form filled in again is a new entry, not a double tap).
@@ -1049,15 +1049,15 @@ class ReptileRoomCard extends RoomCardBase {
     return async () => {
       if (this._state.busy) return;
       const L = this._lastTap;
-      if (this._tapTrusted && L && L.k === key && L.warned && Date.now() - L.warned < 500 && (!sig || L.sig === sig())) return;
-      if (L && L.k === key && !L.warned && Date.now() - L.at < 1500 && (!sig || L.sig === sig())) {
-        this._lastTap = { k: key, warned: Date.now(), sig: L.sig }; const U = this._lastUndo;
+      if (this._tapTrusted && L && L.k === key && L.warned && performance.now() - L.warned < 500 && (!sig || L.sig === sig())) return;
+      if (L && L.k === key && !L.warned && performance.now() - L.at < 1500 && (!sig || L.sig === sig())) {
+        this._lastTap = { k: key, warned: performance.now(), sig: L.sig }; const U = this._lastUndo;
         if (U && U.at >= L.at - 5000 && U.act) this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: `Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, duration: 20000, action: { text: "Undo", action: U.act } }, bubbles: true, composed: true }));
         else if (U && U.at >= L.at - 5000) super._toastUndo(`Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, U.eid, U.id, U.more);
         else this._toast("Just Saved That. Tap Again To Save Another");
         return;
       }
-      if (await fn()) this._lastTap = { k: key, at: Date.now(), sig: sig ? sig() : null };
+      if (await fn()) this._lastTap = { k: key, at: performance.now(), sig: sig ? sig() : null };
     };
   }
   // while a save runs, every button that saves is disabled where it is (no redraw before the save)
@@ -1099,9 +1099,9 @@ class ReptileRoomCard extends RoomCardBase {
   }
   _backdropClose(how) {
     if (!this._edKey || this._edSig() === this._edClean) return true;
-    if (this._tapTrusted && this._discardAt && Date.now() - this._discardAt < 500) return false;
-    if (this._discardAt && Date.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Discarded Changes"); return true; }
-    this._discardAt = Date.now();
+    if (this._tapTrusted && this._discardAt && performance.now() - this._discardAt < 500) return false;
+    if (this._discardAt && performance.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Discarded Changes"); return true; }
+    this._discardAt = performance.now();
     this._toast(how === "outside" ? "⚠️ Not Saved Yet. Tap Outside Again To Discard" : "⚠️ Not Saved Yet. Tap Again To Discard");
     return false;
   }

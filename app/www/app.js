@@ -23,7 +23,7 @@
   let soloQueue = Promise.resolve();
   // A second tap within 0.5 s of the first is a double tap, not a decision (like the card's _armFresh)
   const tapAt = {};
-  const tooSoon = (key) => { const n = Date.now(), t = tapAt[key]; if (t && n - t < 500) return true; tapAt[key] = n; return false; };
+  const tooSoon = (key) => { const n = performance.now(), t = tapAt[key]; if (t && n - t < 500) return true; tapAt[key] = n; return false; };
   const lockRun = (fn) => { if (local) return local.run(fn); const p = soloQueue.then(fn, fn); soloQueue = p.catch(() => {}); return p; };
   // ---- Siphon Pro: unlimited tanks, past years in Money, phone reminders. Test builds (GitHub) and Play builds stamped
   // proForAll (the closed test) are Pro for everyone and never touch Google Play Billing. "Preview Free" (test builds) shows
@@ -76,7 +76,7 @@
     say("proprice", !play ? "" : st.owned ? "⭐ You have Siphon Pro. Thank you!" : st.pending ? "⏳ Purchase Pending" : st.price ? `Price: ${st.price}` : st.priceErr ? "" : "Getting The Price From Google Play…");
     say("pronote", play ? (st.pending && !st.owned ? "Siphon Pro unlocks as soon as Google Play confirms the payment." : !st.owned && !st.price && st.priceErr ? `⚠️ Couldn't Get The Price From Google Play: ${st.priceErr}` : "")
       : Pr.reason === "beta" ? "Siphon Pro is unlocked for every beta tester. Thank you for testing!"
-      : Pr.reason === "test" ? (Pr.active ? "This test build already has Siphon Pro. Buying works in the Google Play version." : "You're previewing the free version of this test build: tap Show Pro Again in Backup & Phone Data to turn Pro back on. Buying works in the Google Play version.")
+      : Pr.reason === "test" ? (Pr.active ? "This test build already has Siphon Pro. Buying works in the Google Play version." : "You're previewing the free version of this test build: tap Show Pro Again in " + (APPL ? "More → Siphon Pro" : "Backup & Phone Data") + " to turn Pro back on. Buying works in the Google Play version.")
       : "Siphon Pro can be bought in the version of Siphon from Google Play.");
     const canBuy = play && !st.owned;
     $("probuy").classList.toggle("hidden", !canBuy);
@@ -293,6 +293,8 @@
     $("moreexport").classList.remove("hidden");
     $("moreexport").addEventListener("click", () => { navGo("tanks"); if (card) { Object.assign(card._state, { open: null, modal: "export" }); card._render(); moreBack = { grp: "backup", modal: "export" }; } });
     navFit();
+    shellIconsWatch();
+    $("moneytilecard")?.classList.add("hidden"); // (the app's Tanks has no money tile: this choice did nothing here)
     window.addEventListener("resize", navFit);
     window.addEventListener("orientationchange", navFit); // (and a phone unfolding: no size is kept from before)
     if (window.visualViewport) window.visualViewport.addEventListener("resize", navFit);
@@ -300,6 +302,26 @@
     if (window.ResizeObserver) new ResizeObserver(() => navFit()).observe($("appnav"), { box: "border-box" });
   }
   // the bottom bar's real height (it grows with Android's font size): the card's pages and the snackbar end above it
+  // the app shell's own screens (More, the Pro and Report sheets, Quick Tips): a leading emoji shows as its line icon,
+  // like the card's (the words stay; the picture is hidden from screen readers), also on text the app sets later
+  function shellIcons(root) {
+    if (!APPL || !window.ARC || !window.ARC.APP || !root) return;
+    const A = window.ARC.APP, w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), hits = [];
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const p = n.parentElement; if (!p || p.closest("svg, script, style, input, textarea, select, .ic")) continue;
+      if (p.firstChild !== n && !(p.firstChild && p.firstChild.nodeType === 3 && !p.firstChild.textContent.trim())) continue;
+      const ti = A.toastIcon(n.textContent.replace(/^\s+/, "")); if (ti.icon) hits.push([n, ti]);
+    }
+    hits.forEach(([n, ti]) => { const sp = document.createElement("span"); sp.className = "shic"; sp.setAttribute("aria-hidden", "true"); sp.innerHTML = A.ic(ti.icon, 20); n.parentNode.insertBefore(sp, n); n.textContent = ti.text; });
+  }
+  function shellIconsWatch() {
+    if (!APPL || !window.MutationObserver) return;
+    ["dataview", "prosheet", "probsheet", "tips"].forEach((id) => {
+      const el = $(id); if (!el) return;
+      shellIcons(el);
+      let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => shellIcons(el), 0); }).observe(el, { childList: true, subtree: true, characterData: true });
+    });
+  }
   function navFit() {
     if (!APPL) return;
     const h = Math.max(64, Math.ceil($("appnav").getBoundingClientRect().height || 80));
@@ -393,6 +415,9 @@
     if (!card) return;
     const t = $("toast"), h = t.classList.contains("hidden") ? 0 : Math.ceil(window.innerHeight - t.getBoundingClientRect().top) + 8;
     card.style.setProperty("--arc-overlay-bottom", `${Math.max(96, h)}px`);
+    // the main button and a sheet's last row rise above the toast while it shows (it no longer sits over + Log / + Add)
+    const lift = h ? Math.ceil(t.getBoundingClientRect().height) + 8 : 0;
+    card.style.setProperty("--toastlift", `${lift}px`);
   }
   const hideToast = () => { clearTimeout(toastTimer); $("toast").classList.add("hidden"); fitToast(); };
   // the phone's data is about to be replaced (import, Replace Everything, a restore): an Undo offered before can't apply
@@ -535,7 +560,7 @@
     store.undone = null; store.recovered = null; store.problems = []; store.full = false;
     if (note) {
       say(note[0], note[1]);
-      if ($("dataview").classList.contains("hidden")) { keepMsg = true; toast({ message: `${note[0]}${note[1] === "warn" ? " Details are under Backup & Phone Data." : ""}`, duration: 12000 }); }
+      if ($("dataview").classList.contains("hidden")) { keepMsg = true; toast({ message: `${note[0]}${note[1] === "warn" ? (APPL ? " Details are in More → Backup & Restore." : " Details are under Backup & Phone Data.") : ""}`, duration: 12000 }); }
     }
   }
 
@@ -811,6 +836,8 @@
       const at = atOf(date), lines = named.filter((l) => on(remLineKind(l)));
       let tasks = [];
       try { tasks = card.widgetRows ? card.widgetRows(date).filter((r) => on(remRowKind(r))).slice(0, 20) : []; } catch (e) { tasks = []; }
+      // the day each task became due: a Log It from an earlier day's reminder (queued, the app not opened yet) covers it
+      tasks = tasks.map((r) => { const late = +r.late > 0 ? +r.late : 0; if (!late) return { ...r, due: date }; const d0 = atOf(date); d0.setDate(d0.getDate() - late); return { ...r, due: ymd(d0) }; });
       // remind: today too when its time has passed: the native side posts it only if an alarm was set for it (late, or
       // the phone was off), never at once just because reminders were turned on after the time
       return { date, at: at.getTime(), remind: !o.quiet.includes(at.getDay()) && lines.length > 0, title: "Siphon", lines, tasks };
@@ -1152,8 +1179,8 @@
   $("fbaddr").textContent = FEEDBACK_EMAIL ? `No email app? Write to ${FEEDBACK_EMAIL}` : "";
   let fbAt = 0;
   $("feedback").addEventListener("click", () => {
-    if (Date.now() - fbAt < 3000) return; // a double tap opens the email app once
-    fbAt = Date.now();
+    if (performance.now() - fbAt < 3000) return; // a double tap opens the email app once
+    fbAt = performance.now();
     const ua = navigator.userAgent || "", android = (/Android ([\d.]+)/.exec(ua) || [])[1] || "?", model = (/Android [\d.]+; ([^;)]+)/.exec(ua) || [])[1] || "?";
     const b = buildInfo ? `Build ${buildInfo.number} (${String(buildInfo.commit).slice(0, 7)}${buildInfo.store === "play" ? ", Google Play" : ", test build"})` : "Build: unknown";
     const pr = problems().slice(-10);
@@ -1526,8 +1553,8 @@
   });
   $("ha_check").addEventListener("click", () => haSync({ manual: true }));
   $("ha_signout").addEventListener("click", async () => {
-    if (!confirmOut) { confirmOut = true; signoutArmed = Date.now(); $("ha_signout").textContent = "Tap Again To Sign Out"; return; }
-    if (Date.now() - signoutArmed < 500) return; // a double tap is not the confirmation
+    if (!confirmOut) { confirmOut = true; signoutArmed = performance.now(); $("ha_signout").textContent = "Tap Again To Sign Out"; return; }
+    if (performance.now() - signoutArmed < 500) return; // a double tap is not the confirmation
     const was = auth;
     $("ha_signout").disabled = true;
     try {
@@ -1697,7 +1724,7 @@
   }
   $("restore").addEventListener("click", async () => {
     if (!confirmRestore) {
-      confirmRestore = true; restoreArmed = Date.now(); $("restore").textContent = "Tap Again To Restore";
+      confirmRestore = true; restoreArmed = performance.now(); $("restore").textContent = "Tap Again To Restore";
       // say what goes before the second tap: entries logged since the copy, and (Undo Last Import past the free limit)
       // which tanks will be archived
       const snap = await readJson(restoreFile).catch(() => null);
@@ -1707,7 +1734,7 @@
       clearTimeout(restoreTimer); restoreTimer = setTimeout(() => { confirmRestore = false; $("restore").textContent = restoreLabel(); }, 5000);
       return;
     }
-    if (Date.now() - restoreArmed < 500) return; // a double tap is not the confirmation
+    if (performance.now() - restoreArmed < 500) return; // a double tap is not the confirmation
     confirmRestore = false; clearTimeout(restoreTimer);
     $("restore").textContent = restoreLabel();
     $("restore").disabled = true;
@@ -2067,7 +2094,7 @@
     const btn = $(which === "older" ? "autoprev" : "autorestore");
     if (confirmAuto !== which) {
       if (confirmAuto) $(confirmAuto === "older" ? "autoprev" : "autorestore").textContent = autoLabel(confirmAuto);
-      confirmAuto = which; autoArmed = Date.now(); btn.textContent = "Tap Again To Restore";
+      confirmAuto = which; autoArmed = performance.now(); btn.textContent = "Tap Again To Restore";
       const a = await autoStamp(which);
       let over = [];
       if (a) { try { const p = FishStore.parseBackup(a.text); if (p && p.ok) over = overLimitIn(p.lists); } catch (e) {} }
@@ -2075,7 +2102,7 @@
       clearTimeout(autoTimer); autoTimer = setTimeout(() => { confirmAuto = null; btn.textContent = autoLabel(which); }, 5000);
       return;
     }
-    if (Date.now() - autoArmed < 500) return; // a double tap is not the confirmation
+    if (performance.now() - autoArmed < 500) return; // a double tap is not the confirmation
     confirmAuto = null; clearTimeout(autoTimer);
     btn.textContent = autoLabel(which); btn.disabled = true;
     dropUndo();
@@ -2149,7 +2176,7 @@
     $("fbk_change").classList.toggle("primary", lost);
     $("fbk_restore").textContent = has ? (h.file ? "↩️ Restore From Backup File" : "↩️ Restore From Backup Folder") : "↩️ Restore From A Backup";
     fbHide("fbk_off", !has);
-    if (Date.now() - fbOffArmed > 5000) $("fbk_off").textContent = pro ? "Turn Off Cloud Backup" : `Forget This ${h.file ? "File" : "Folder"}`;
+    if (performance.now() - fbOffArmed > 5000) $("fbk_off").textContent = pro ? "Turn Off Cloud Backup" : `Forget This ${h.file ? "File" : "Folder"}`;
   }
   // kind: "file" (make a backup file: Google Drive is in Android's "save as"), "existing" (a backup file already there),
   // "tree" (a folder). then: "restore" (picked to restore from: held, nothing written)
@@ -2271,8 +2298,8 @@
     $("fbk_restore").addEventListener("click", () => { if (!tooSoon("fbrestore")) fbList(); });
     $("fbk_off").addEventListener("click", async () => {
       const pro = !!window.SiphonPro.active, file = folder.health().file;
-      if (Date.now() - fbOffArmed > 5000) { fbOffArmed = Date.now(); $("fbk_off").textContent = pro ? "Tap Again To Turn Off" : "Tap Again To Forget"; clearTimeout(fbOffTimer); fbOffTimer = setTimeout(() => { fbOffArmed = 0; fbShow(); }, 5000); return; }
-      if (Date.now() - fbOffArmed < 500) return; // a double tap is not the confirmation
+      if (performance.now() - fbOffArmed > 5000) { fbOffArmed = performance.now(); $("fbk_off").textContent = pro ? "Tap Again To Turn Off" : "Tap Again To Forget"; clearTimeout(fbOffTimer); fbOffTimer = setTimeout(() => { fbOffArmed = 0; fbShow(); }, 5000); return; }
+      if (performance.now() - fbOffArmed < 500) return; // a double tap is not the confirmation
       fbOffArmed = 0; clearTimeout(fbOffTimer);
       try { await folder.forget(); toast({ message: pro ? `✅ Cloud Backup Off · The Backup${file ? " File" : "s"} Already There Stay` : `✅ ${file ? "File" : "Folder"} Forgotten · The Backups In It Stay` }); }
       catch (e) { toast({ message: `⚠️ Couldn't Turn Off Cloud Backup: ${fbErr(e)}` }); }
@@ -2755,5 +2782,36 @@
 
   window.SiphonSheetImport = { open: (f) => siFile(f), back: () => (siOpen() ? siBack() : false), isOpen: siOpen };
 
-  store.load().finally(() => { probStart().catch(() => {}); }).then(async () => { await loadOwner(); render(); navBuild(); show("card"); setTimeout(maybeTips, 600); setTimeout(() => { try { widgetTake(); } catch (e) {} }, 300); started = window.HAAuth ? haStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); fbStart().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
+  // ---- a screen made again for a new density (a Galaxy Fold unfolding: MainActivity asks for this first, then
+  // recreates): the page, tab, open tank, open form and what was typed come back, for two minutes ----
+  const KEEP = "fishroom/keep.screen";
+  const KEEP_STATE = ["appTab", "open", "ttab", "ev", "modal", "logTank", "bfor", "saleFor", "saleType", "moneyTab", "appGroup", "sq", "edOpen"];
+  window.__siphonSave = () => {
+    try {
+      if (!card) return false;
+      const st = {}, s = card._state || {};
+      KEEP_STATE.forEach((k) => { if (s[k] != null && typeof s[k] !== "function") st[k] = s[k]; });
+      const fields = {};
+      card.shadowRoot.querySelectorAll("input[id], select[id], textarea[id]").forEach((e) => { if (e.type === "file" || e.type === "password") return; fields[e.id] = e.type === "checkbox" || e.type === "radio" ? { c: !!e.checked } : { v: e.value }; });
+      window.localStorage.setItem(KEEP, JSON.stringify({ at: Date.now(), nav: navTab, st, fields }));
+      return true;
+    } catch (e) { return false; }
+  };
+  function keepRestore() {
+    let k = null;
+    try { k = JSON.parse(window.localStorage.getItem(KEEP) || "null"); window.localStorage.removeItem(KEEP); } catch (e) { k = null; }
+    if (!k || !card || !(Math.abs(Date.now() - (+k.at || 0)) < 120000)) return;
+    try {
+      if (k.nav && k.nav !== navTab) navGo(k.nav, false);
+      Object.assign(card._state, k.st || {});
+      card._render();
+      const R = card.shadowRoot;
+      Object.entries(k.fields || {}).forEach(([id, f]) => {
+        const e = R.getElementById(id); if (!e || !f) return;
+        if ("c" in f) e.checked = !!f.c; else if (e.value !== f.v) e.value = f.v;
+        e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    } catch (e) { /* a screen that can't come back starts fresh */ }
+  }
+  store.load().finally(() => { probStart().catch(() => {}); }).then(async () => { await loadOwner(); render(); navBuild(); setTimeout(keepRestore, 0); show("card"); setTimeout(maybeTips, 600); setTimeout(() => { try { widgetTake(); } catch (e) {} }, 300); started = window.HAAuth ? haStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); fbStart().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
 })();

@@ -11,6 +11,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: apk
   cancel-in-progress: false
@@ -52,6 +53,22 @@ jobs:
         with:
           name: fish-room-apk
           path: app/fish-room.apk
+      # Testers only get a build whose tests passed: wait for this commit's "test" workflow run (pushed at the same
+      # time) and publish only if it succeeded. A failed or missing run (45 min) stops here; the APK stays an artifact.
+      - name: Wait for the tests of this commit
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 90); do
+            r=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${GITHUB_SHA}&event=push&per_page=50" --jq '[.workflow_runs[] | select(.name=="test")] | sort_by(.created_at) | last | "\(.status) \(.conclusion)"' 2>/dev/null || true)
+            case "$r" in
+              "completed success") echo "tests passed"; exit 0 ;;
+              completed*) echo "the tests didn't pass ($r): not publishing"; exit 1 ;;
+            esac
+            echo "tests: ${r:-not started} (check $i)"; sleep 30
+          done
+          echo "no finished test run after 45 minutes: not publishing"; exit 1
       - name: Publish to the app-latest release
         if: github.ref == 'refs/heads/main'
         env:

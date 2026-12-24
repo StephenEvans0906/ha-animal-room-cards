@@ -68,6 +68,25 @@ public class SiphonReminders {
         return false;
     }
 
+    /** A tick for this task is waiting on the queue from the day it became due or later (a Log It from yesterday's
+     *  reminder covers today's "1d Overdue" for the same task until the app takes the queue). due: yyyy-MM-dd. */
+    static boolean queuedSince(JSONArray q, String key, String due) {
+        if (due == null || due.isEmpty()) return false;
+        for (int i = 0; i < q.length(); i++) {
+            JSONObject o = q.optJSONObject(i);
+            if (o == null || !key.equals(o.optString("key"))) continue;
+            String d = o.optString("date");
+            if (d.isEmpty() || d.compareTo(due) >= 0) return true;
+        }
+        return false;
+    }
+
+    /** Ticked for this row: on that day, or since the row became due. */
+    static boolean covered(JSONArray q, JSONObject row, String date) {
+        String key = row.optString("key");
+        return queuedOn(q, key, date) || queuedSince(q, key, row.optString("due", ""));
+    }
+
     static NotificationManager nm(Context ctx) { return (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE); }
 
     static void channel(Context ctx) {
@@ -170,7 +189,7 @@ public class SiphonReminders {
                 if (o.optLong("at", 0) > now + 60000) { kept.put(o); continue; }
                 JSONObject row = taskToday(ctx, o.optString("key"));
                 // still due today, not ticked on the widget meanwhile, and not shown right now: post it again
-                if (row != null && !queuedOn(SiphonWidget.queue(ctx), row.optString("key"), today) && !showing(ctx, row.optString("key"))) postTask(ctx, p, row, true);
+                if (row != null && !covered(SiphonWidget.queue(ctx), row, today) && !showing(ctx, row.optString("key"))) postTask(ctx, p, row, true);
             }
             sp.edit().putString("snoozes", kept.toString()).commit();
         }
@@ -220,7 +239,7 @@ public class SiphonReminders {
             JSONArray q = SiphonWidget.queue(ctx);
             for (int i = 0; i < tasks.length(); i++) {
                 JSONObject r = tasks.optJSONObject(i);
-                if (r == null || queuedOn(q, r.optString("key"), d.optString("date"))) continue; // already ticked today
+                if (r == null || covered(q, r, d.optString("date"))) continue; // already ticked (today, or since it became due)
                 postTask(ctx, p, r, false); n++;
             }
         }

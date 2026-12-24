@@ -664,7 +664,7 @@ class FishRoomCard extends RoomCardBase {
     const n = this._freeTanks(), have = this._activeTankCount(), planned = this._tanksForLimit().filter((it) => (parse(it.description) || {}).planned).length;
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">⭐ Siphon Pro</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <div>Siphon Free covers ${n} tanks, and you have ${have} active${planned ? ` (${planned} planned)` : ""}. Siphon Pro unlocks unlimited tanks, past years in Money and phone reminders, for one payment.</div>
-      <div class="muted small" style="margin-top:8px">Or archive a tank you no longer use to free a slot: open the tank and tap Archive at the bottom. Archived tanks keep all their history.</div>
+      <div class="muted small" style="margin-top:8px">Or archive a tank you no longer use to free a slot: open the tank and ${this._app && this._app() ? "choose Archive Tank in its ⋮ menu" : "tap Archive at the bottom"}. Archived tanks keep all their history.</div>
       <button class="primary wide" id="getpro" style="margin-top:12px">⭐ Get Siphon Pro</button>
       <button class="link wide" id="gotanks" style="margin-top:6px">🗄️ Go To My Tanks</button></div></div>`;
   }
@@ -792,7 +792,7 @@ class FishRoomCard extends RoomCardBase {
   // The app's home screen widget (Siphon Pro): one row per thing due today on a live tank. A row with `log` can be ticked
   // off on the widget (tap twice); Siphon logs it when it next opens (widgetLog), the same entry the tank's button makes.
   // A row with `open` (a water test, which needs its values) opens that tank instead.
-  widgetRows(on) {
+  widgetRows(on, opts) {
     // each row: key, tank (id), kind (wc/feed/gear/dose/test: the widget's icon), title (the task), sub (the tank),
     // late (days overdue, 0 when due today), text (one line, for older widgets and tests), and log or open.
     // on (a later date, for the phone reminders): what would be due that day if nothing is logged before, by the same
@@ -802,7 +802,8 @@ class FishRoomCard extends RoomCardBase {
     const lateOf = (left) => (left != null && left < 0 ? -left : 0);
     const VERB = { Cleaned: "Clean", Refilled: "Refill", Replaced: "Replace", Changed: "Change", Checked: "Check", Serviced: "Service" };
     const add = (r) => { r.sub = titleName(r.sub); r.text = `${r.sub} · ${r.title}${r.late ? ` · Overdue ${r.late}d` : ""}`; out.push(r); };
-    for (const t of tanks.filter((x) => !x.archived && !x.planned && x.id && !isKitT(x))) { // (the sample tank stays off the widget)
+    const kit = !!(opts && opts.kit); // (Today shows the sample tank's tasks too, so it agrees with its card; the widget and reminders don't)
+    for (const t of tanks.filter((x) => !x.archived && !x.planned && x.id && (kit || !isKitT(x)))) { // (the sample tank stays off the widget)
       if (t.nextWc && t.nextWc <= d) {
         const pct = t.lastWc && +t.lastWc._d.pct > 0 && +t.lastWc._d.pct <= 100 ? +t.lastWc._d.pct : 30;
         add({ key: `wc|${t.id}`, tank: t.id, kind: "wc", title: `${pct}% Water Change`, sub: t.name, late: lateOf(daysBetween(d, t.nextWc)), log: { type: "wc", pct } });
@@ -1102,7 +1103,7 @@ class FishRoomCard extends RoomCardBase {
   _appToday() {
     const today = todayStr(), { tanks } = this._model();
     const live = tanks.filter((x) => !x.archived && !x.planned && x.id && !x.broken && !isKitT(x));
-    const due = this.widgetRows();
+    const due = this.widgetRows(undefined, { kit: true });
     const done = [];
     for (const t of live) for (const l of t.logs || []) {
       const d = l._d || {}; if (d.date !== today) continue;
@@ -1113,7 +1114,7 @@ class FishRoomCard extends RoomCardBase {
     const seen = new Set(due.map((r) => r.key)), upcoming = [];
     for (let i = 1; i <= 6; i++) {
       const d = addDays(today, i); if (!d) continue;
-      const rows = this.widgetRows(d).filter((r) => !seen.has(r.key)); rows.forEach((r) => seen.add(r.key));
+      const rows = this.widgetRows(d, { kit: true }).filter((r) => !seen.has(r.key)); rows.forEach((r) => seen.add(r.key));
       if (rows.length) upcoming.push({ date: d, label: i === 1 ? "Tomorrow" : pretty(d), rows });
     }
     const dateLong = new Date(`${today}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
@@ -1172,10 +1173,11 @@ class FishRoomCard extends RoomCardBase {
     const list = r.querySelector(".corder");
     r.querySelectorAll(".co .grip").forEach((g) => g.addEventListener("pointerdown", (e) => {
       const li = g.closest(".co"); if (!li || !list) return;
-      e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch (x) { /* older WebView */ }
+      e.preventDefault(); const pid = e.pointerId; // (followed on the window: moving the row in the page would drop a pointer capture)
       li.classList.add("dragging");
       let base = e.clientY; const before = orderNow().join("|");
       const move = (ev) => {
+        if (ev.pointerId !== pid) return;
         li.style.transform = "";
         const top0 = li.getBoundingClientRect().top;
         const at = [...list.children].filter((x) => x !== li).find((x) => { const b = x.getBoundingClientRect(); return ev.clientY < b.top + b.height / 2; });
@@ -1183,13 +1185,14 @@ class FishRoomCard extends RoomCardBase {
         base += li.getBoundingClientRect().top - top0; // (moved in the list: the finger's offset is from its new place)
         li.style.transform = `translateY(${ev.clientY - base}px)`;
       };
-      const up = () => {
-        g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up);
+      const up = (ev) => {
+        if (ev && ev.pointerId !== pid) return;
+        window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
         li.classList.remove("dragging"); li.style.transform = "";
         const o = orderNow();
         if (o.join("|") !== before) save({ mode: "custom", order: o }, `✅ Moved ${(li.querySelector(".con") || {}).textContent || "Tank"}`);
       };
-      g.addEventListener("pointermove", move); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
+      window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
     }));
   }
   // chip rows and tabs that scroll sideways: where each was scrolled to, put back after a redraw
@@ -1241,7 +1244,7 @@ class FishRoomCard extends RoomCardBase {
   _appTell() {
     const s = this._state, R = this.shadowRoot, ov = R && R.getElementById("ov");
     const cover = !!((ov && !ov.classList.contains("apptab")) || s.logSheet || s.sortSheet);
-    let due = 0; try { due = this.widgetRows().length; } catch (e) { /* model not ready */ }
+    let due = 0; try { due = this.widgetRows(undefined, { kit: true }).length; } catch (e) { /* model not ready */ }
     const key = `${s.appTab || "tanks"}|${cover}|${due}`;
     if (key === this._appTold) return;
     this._appTold = key;
@@ -1292,10 +1295,10 @@ class FishRoomCard extends RoomCardBase {
   // Today's check circle (Siphon Pro): the widget's rule, tap twice. The first tap arms it for 5 seconds ("Tap Again To Log"),
   // the second logs it through the tank's own button path, with Undo.
   async _appCheck(key) {
-    const s = this._state, row = this.widgetRows().find((r) => r.key === key);
+    const s = this._state, row = this.widgetRows(undefined, { kit: true }).find((r) => r.key === key);
     if (!row || !row.log) { s.todayArm = null; this._render(); return; }
     if (!this._pro()) { this._getPro("widget"); return; }
-    const a = s.todayArm, now = Date.now();
+    const a = s.todayArm, now = performance.now();
     if (a && a.key === key && now - a.at < 5000) {
       if (now - a.at < 350) return; // the rest of a double tap is not the confirm
       await this._logVia("fish_log", { ...row.log, tank: row.tank }, "today", F_LOG);
@@ -1357,7 +1360,7 @@ class FishRoomCard extends RoomCardBase {
     r.querySelectorAll("[data-proxy]").forEach((el) => el.addEventListener("click", () => { const b = r.getElementById(el.dataset.proxy); if (b) b.click(); }));
     r.querySelector(".amenu")?.addEventListener("keydown", (e) => {
       const items = [...r.querySelectorAll('.amenu [role="menuitem"]')], i = items.indexOf(r.activeElement);
-      if (e.key === "Escape") { s.appMenu = null; this._render(); this._appFocus = mb(); this._appDoFocus(); }
+      if (e.key === "Escape" || e.key === "Tab") { if (e.key === "Tab") e.preventDefault(); const m = s.appMenu; s.appMenu = null; this._render(); this._appFocus = m === "money" ? "#moneyadd" : mb(); this._appDoFocus(); } // (Tab leaves a menu by closing it, the menu pattern)
       else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]; if (n) n.focus(); }
     });
     // tank page tabs (arrow keys move between them, as a tab list does)
@@ -1395,6 +1398,17 @@ class FishRoomCard extends RoomCardBase {
     if (hc) { if (ov || s.logSheet || s.sortSheet) hc.setAttribute("inert", ""); else hc.removeAttribute("inert"); }
     this._appSortBind();
     if (s.logSheet) this._appChipInView();
+    // a sheet keeps Tab inside it (the last control wraps to the first)
+    const sheetEl = r.querySelector("#sheetov .modal, #sortov .modal");
+    if (sheetEl) sheetEl.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      const f = [...sheetEl.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((x) => x.getClientRects().length);
+      if (!f.length) return;
+      const a = r.activeElement, i = f.indexOf(a);
+      if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    });
+    // Escape still closes a menu or sheet when focus fell out of the card (onto the page itself)
+    if (!this._escDoc) { this._escDoc = true; document.addEventListener("keydown", (e) => { const st = this._state; if (e.key !== "Escape" || e.defaultPrevented || !this.isConnected || !this._app() || document.activeElement === this || !(st.appMenu || st.logSheet || st.sortSheet)) return; e.preventDefault(); this._appBack(1); }); }
     if (ov) { if (s.logSheet) ov.setAttribute("inert", ""); else ov.removeAttribute("inert"); }
     const tpf = r.getElementById("tpfab"); if (tpf) { if (s.logSheet || s.sortSheet) tpf.setAttribute("inert", ""); else tpf.removeAttribute("inert"); }
     this._appTell();
@@ -1996,7 +2010,7 @@ class FishRoomCard extends RoomCardBase {
   _nice(message) { const m = moneyTxt(message); return this._readable(this._app && this._app() ? shortLogged(m, todayStr()) : m); }
   _toast(message) { super._toast(this._nice(message)); }
   async _niceLog(fn) { this._niceDate = true; try { return await fn(); } finally { this._niceDate = false; } }
-  _toastUndo(message, eid, id, more) { const m = this._nice(message); this._lastUndo = { m, eid, id, more, at: Date.now() }; super._toastUndo(m, eid, id, more); }
+  _toastUndo(message, eid, id, more) { const m = this._nice(message); this._lastUndo = { m, eid, id, more, at: performance.now() }; super._toastUndo(m, eid, id, more); }
   // after an Undo the next tap is a fresh save, not a repeat
   _undo(...a) { this._lastTap = null; this._lastUndo = null; return super._undo(...a); }
   // a quick button (or Log) tapped again within 1.5 s of its own save is a double tap: the toast already confirmed it.
@@ -2005,15 +2019,15 @@ class FishRoomCard extends RoomCardBase {
     return async () => {
       const L = this._lastTap;
       // a third tap of the same quick burst (within 0.5 s of the "Already Saved" notice) is still the same tap
-      if (this._tapTrusted && L && L.k === key && L.warned && Date.now() - L.warned < 500 && (!sig || L.sig === sig())) return;
-      if (L && L.k === key && !L.warned && Date.now() - L.at < 1500 && (!sig || L.sig === sig())) {
+      if (this._tapTrusted && L && L.k === key && L.warned && performance.now() - L.warned < 500 && (!sig || L.sig === sig())) return;
+      if (L && L.k === key && !L.warned && performance.now() - L.at < 1500 && (!sig || L.sig === sig())) {
         // keep the Undo of the save this tap repeated
-        this._lastTap = { k: key, warned: Date.now(), sig: L.sig }; const U = this._lastUndo;
+        this._lastTap = { k: key, warned: performance.now(), sig: L.sig }; const U = this._lastUndo;
         if (U && U.at >= L.at - 5000) super._toastUndo(`Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, U.eid, U.id, U.more);
         else this._toast("Just saved that. Tap again to save another");
         return;
       }
-      if (await fn()) this._lastTap = { k: key, at: Date.now(), sig: sig ? sig() : null };
+      if (await fn()) this._lastTap = { k: key, at: performance.now(), sig: sig ? sig() : null };
     };
   }
   // typed numbers and dates follow ARC.readNum / ARC.readDate in every form; a refusal always starts with ⚠️
@@ -2073,13 +2087,13 @@ class FishRoomCard extends RoomCardBase {
       if (!g || g.done || this._state.busy) return true;
       this._gdRead();
       if (!(g.step > 0 || String(g.name || "").trim())) return true;
-      if (this._discardAt && Date.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Setup Closed: Nothing Was Saved"); return true; }
-      this._discardAt = Date.now(); this._toast("⚠️ Not saved yet. Tap ✕ again to close"); return false;
+      if (this._discardAt && performance.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Setup Closed: Nothing Was Saved"); return true; }
+      this._discardAt = performance.now(); this._toast("⚠️ Not saved yet. Tap ✕ again to close"); return false;
     }
     if (!this._edKey || this._edSig() === this._edClean) return true;
-    if (this._tapTrusted && this._discardAt && Date.now() - this._discardAt < 500) return false; // the second half of a double tap
-    if (this._discardAt && Date.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Discarded Changes"); return true; }
-    this._discardAt = Date.now();
+    if (this._tapTrusted && this._discardAt && performance.now() - this._discardAt < 500) return false; // the second half of a double tap
+    if (this._discardAt && performance.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Discarded Changes"); return true; }
+    this._discardAt = performance.now();
     this._toast(how === "outside" ? "⚠️ Not saved yet. Tap outside again to discard" : "⚠️ Not saved yet. Tap again to discard");
     return false;
   }
@@ -2117,7 +2131,7 @@ class FishRoomCard extends RoomCardBase {
     }
     if (s.editLog && ((s.open && !s.modal) || s.modal === "money" || s.modal === "search")) { s.editLog = null; this._render(); return true; }
     if (s.editing && !s.modal) { s.editing = null; this._render(); return true; }
-    if (s.sharing && s.sharing === s.open && !s.modal) { s.sharing = null; this._render(); return true; } // Share Tank: back to its tank
+    if (s.sharing && s.sharing === s.open && !s.modal) { s.sharing = null; this._render(); if (this._app()) { this._appFocus = "#sharebtn, #tpshare"; this._appDoFocus(); } return true; } // Share Tank: back to its tank (focus on Share)
     // a popup opened from a search result goes back to the search, the query kept
     if (s.fromSearch && (s.open || s.modal === "money")) { Object.assign(s, { open: null, modal: "search", fromSearch: false, editLog: null, confirmDel: null, plHist: null, recentFocus: null }); this._render(); return true; }
     return false;
@@ -2612,7 +2626,7 @@ class FishRoomCard extends RoomCardBase {
       return `<div class="overlay" id="ov"><div class="modal${isNew ? " newtank" : ""}" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${isNew ? "Add A Tank" : `Edit ${esc(t.name)}`}</div><button class="primary small edtop" id="edsave2" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button><button class="x" id="close" aria-label="Close">✕</button></div>
       ${sec("basics", "Basics", `
       ${inp("name", "Name")}
-      <label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option ${g === (t.group || "Other") ? "selected" : ""}>${g}</option>`).join("")}</select></label>
+      <label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option value="${g}" ${g === (t.group || "Other") ? "selected" : ""}>${window.ARC.showLabel ? window.ARC.showLabel(g) : g}</option>`).join("")}</select></label>
       <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (Not Set Up Yet)</label>
       ${this._sizeHtml(t)}
       <div id="ed_lineWrap" ${t.group === "Shrimp" || String(t.line || "").trim() ? "" : "hidden"}>${inp("line", "Strain / Line")}</div><div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>
@@ -3697,6 +3711,8 @@ class FishRoomCard extends RoomCardBase {
       }
       this._toast("✅ Photo Saved");
       await this._phRefresh(key);
+      // the app's Tanks: a tank's first photo moves it from the rows to the cards (and the photo cache knows it now)
+      if (this._app && this._app() && window.ARC.photos) { try { const l = await window.ARC.photos.list(key); this._phNewest[key] = l[0] || null; } catch (e) { /* drawn next time */ } this._render(); }
     } catch (e) { this._toast(`⚠️ Couldn't Save The Photo: ${(e && e.message) || e}`); }
   }
   // reload one key's newest photo and repaint (and the viewer, if it's showing this key)
