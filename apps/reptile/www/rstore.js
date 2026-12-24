@@ -8,7 +8,7 @@
   if (typeof window !== "undefined") window.ReptileStore = api;
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
-  const LISTS = ["animals", "log", "freezer", "deleted"];
+  const LISTS = ["animals", "log", "freezer", "supplies", "deleted"];
   const FORMAT = "reptile-room-backup", VERSION = 1;
   const parse = (t) => { try { return JSON.parse(t); } catch (e) { return undefined; } };
   const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
@@ -54,7 +54,7 @@
     // save every list (only the changed ones are rewritten); throws when the phone wouldn't save
     db.save = async () => { for (const l of LISTS) await writeJson(`${l}.json`, db.lists[l]); await writeJson("settings.json", db.settings); db.version++; };
     // apply ReptileLogic's plan ({adds, updates}) to the lists; entity ids map to list names
-    const listOf = (eid) => ({ "todo.reptiles": "animals", "todo.reptile_log": "log", "todo.reptile_freezer": "freezer", "todo.reptile_deleted": "deleted" }[eid]);
+    const listOf = (eid) => ({ "todo.reptiles": "animals", "todo.reptile_log": "log", "todo.reptile_freezer": "freezer", "todo.reptile_deleted": "deleted", "todo.reptile_supplies": "supplies" }[eid]);
     db.apply = (plan) => {
       (plan.adds || []).forEach((a) => { const l = listOf(a.entity_id); if (l) db.lists[l].push({ uid: newUid(), summary: a.item, status: "needs_action", description: a.description }); });
       (plan.updates || []).forEach((u) => { const l = listOf(u.entity_id); const it = l && db.lists[l].find((x) => x.uid === u.item); if (it) { it.description = u.description; if (u.rename) it.summary = u.rename; } });

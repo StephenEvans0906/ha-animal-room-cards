@@ -45,7 +45,8 @@
   const money = (n) => { const v = Math.abs(+n || 0); const s = v.toLocaleString("en-US", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); return `${+n < 0 ? "−" : ""}$${s}`; };
   const titleCase = (s) => String(s || "").replace(/(^|[\s(/-])([a-z])/g, (m, a, c) => a + c.toUpperCase());
 
-  const CARE = [["mist", "Misting", "Misted"], ["water", "Fresh Water", "Water Changed"], ["spot", "Spot Clean", "Spot Cleaned"], ["substrate", "Substrate Change", "Substrate Changed"], ["dust", "Calcium / Vitamins", "Dusted"], ["soak", "Soak", "Soaked"], ["uvb", "UVB Bulb Change", "UVB Bulb Changed"]];
+  const CARE = [["mist", "Misting", "Misted"], ["water", "Fresh Water", "Water Changed"], ["spot", "Spot Clean", "Spot Cleaned"], ["substrate", "Substrate Change", "Substrate Changed"], ["dust", "Calcium / Vitamins", "Dusted"], ["soak", "Soak", "Soaked"]];
+  const GEAR_MAX = 3;
   const LABEL = { feed: "Fed", refuse: "Refused", blue: "In Blue", shed: "Shed", weight: "Weighed", waste: "Waste", handle: "Handled", clean: "Cleaned", vet: "Vet", note: "Note", reading: "Temp / RH", freezer: "Freezer", expense: "Purchase", sale: "Sale", med: "Medication", dose: "Dose Given", move: "Moved", pair: "Paired", clutch: "Clutch Laid", hatch: "Hatched", care: "Care", gear: "Gear" };
   const QUALITY = { clean: "Clean (One Piece)", pieces: "In Pieces", retained: "Retained" };
 
@@ -117,7 +118,30 @@
         return { k, name, done, every: ev, last: lastD, due: dueD, late, isDue: late >= 0 };
       }).filter(Boolean);
       const lastW = weights.length ? weights[weights.length - 1] : null;
-      return { ...a, logs: mine, lastFeed, lastOffer, lastShed, weights, lastW, due, status, statusText, alerts, streak, sheds, shedAvg, sinceShed, shedSoon, careDue };
+      // a medication course: the newest Medication entry with a number of days, from its date; a dose a day
+      let course = null;
+      for (let i = mine.length - 1; i >= 0; i--) { const e = mine[i].d; if (e.type === "med" && num(e.days) > 0 && realDate(e.date)) { course = e; break; } }
+      if (course) {
+        const days = Math.round(num(course.days)), day = daysBetween(course.date, today) + 1, what = txt(course.what) || "Medication", f = what.toLowerCase();
+        const dosed = mine.some((l) => l.d.date === today && ((l.d.type === "dose" && txt(l.d.what).toLowerCase() === f) || l.d === course));
+        const done = mine.filter((l) => l.d.date >= course.date && ((l.d.type === "dose" && txt(l.d.what).toLowerCase() === f) || l.d === course)).length;
+        course = day >= 1 && day <= days && !a.archived ? { what, days, day, dosed, done, doseMl: num(course.doseMl) } : null;
+      }
+      // quarantine: from qSince for qDays (60 when not set); "Quarantine Done" once the days are up, until ended
+      let quarantine = null;
+      if (realDate(a.qSince) && !a.qEnded) {
+        const qd = num(a.qDays) > 0 ? Math.round(num(a.qDays)) : 60, day = daysBetween(a.qSince, today) + 1;
+        quarantine = { days: qd, day: Math.max(1, day), done: day > qd, ends: addDays(a.qSince, qd) };
+      }
+      // gear (up to 3): replace every N days, from the newest Gear entry with its name or the date typed in
+      const gear = (Array.isArray(a.gear) ? a.gear : []).filter((g) => g && typeof g === "object" && txt(g.name).trim()).slice(0, GEAR_MAX).map((g) => {
+        const name = txt(g.name).trim(), every = num(g.every) > 0 ? Math.round(num(g.every)) : 0, f = name.toLowerCase();
+        let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "gear" && txt(mine[i].d.what).toLowerCase() === f) { le = mine[i]; break; }
+        const lastD = [le ? le.d.date : "", realDate(g.last) ? g.last : ""].filter(Boolean).sort().pop() || "";
+        const dueD = every && lastD ? addDays(lastD, every) : "", late = dueD ? daysBetween(dueD, today) : null;
+        return { name, every, last: lastD, due: dueD, late, isDue: late != null && late >= 0 };
+      });
+      return { ...a, logs: mine, lastFeed, lastOffer, lastShed, weights, lastW, due, status, statusText, alerts, streak, sheds, shedAvg, sinceShed, shedSoon, careDue, course, quarantine, gearList: gear };
     });
     const byId = Object.create(null); animals.forEach((a) => { byId[a.id] = a; });
     const active = animals.filter((a) => !a.archived);
@@ -142,9 +166,19 @@
       else if (a.status === "due") todayRows.push({ kind: "feed", state: "due", a, text: a.statusText, rank: 1, late: 0 });
       a.careDue.filter((c) => c.isDue).forEach((c) => todayRows.push({ kind: "care", state: c.late > 0 ? "late" : "due", a, care: c, text: c.late > 0 ? `${c.name}: ${c.late} ${c.late === 1 ? "Day" : "Days"} Late` : `${c.name} Due Today`, rank: c.late > 0 ? 0 : 1, late: c.late }));
       a.alerts.forEach((al) => todayRows.push({ kind: "alert", state: "warn", a, text: al.text, rank: 2 }));
+      if (a.course && !a.course.dosed) todayRows.push({ kind: "dose", state: "due", a, text: `${a.course.what}: Day ${a.course.day} Of ${a.course.days}, Dose Due`, rank: 1 });
+      if (a.quarantine && a.quarantine.done) todayRows.push({ kind: "quarantine", state: "ok", a, text: "Quarantine Done", rank: 3 });
+      a.gearList.filter((g) => g.isDue).forEach((g) => todayRows.push({ kind: "gear", state: g.late > 0 ? "late" : "due", a, gear: g, text: `${g.name}: Replace${g.late > 0 ? ` (${g.late} ${g.late === 1 ? "Day" : "Days"} Late)` : " Today"}`, rank: g.late > 0 ? 0 : 1, late: g.late }));
       if (a.shedSoon && a.status !== "blue") todayRows.push({ kind: "shed", state: "soon", a, text: a.shedAvg ? `${a.shedSoon} (Every ~${a.shedAvg} Days)` : a.shedSoon, rank: 3 });
     });
     fz.filter((f) => f.low).forEach((f) => todayRows.push({ kind: "freezer", state: f.empty ? "late" : "warn", f, text: f.empty ? `${f.name}: None Left` : `${f.name}: ${f.count} Left${f.weeks != null ? ` (About ${Math.max(0, Math.floor(f.weeks))} ${Math.floor(f.weeks) === 1 ? "Week" : "Weeks"})` : ""}`, rank: 2 }));
+    // supplies: Low / Out, and anything expiring within 14 days (or expired)
+    const supplies = (lists.supplies || []).map((it) => { const d = P(it.description); return { ...d, uid: it.uid, id: txt(d.id) || `uid:${it.uid}`, name: titleCase(txt(d.name) || txt(it.summary) || "?"), level: ["ok", "low", "out"].includes(d.level) ? d.level : "ok", expires: realDate(d.expires) ? d.expires : "" }; })
+      .map((x) => ({ ...x, expIn: x.expires ? daysBetween(today, x.expires) : null })).sort((x, y) => x.name.localeCompare(y.name));
+    supplies.forEach((x) => {
+      if (x.level !== "ok") todayRows.push({ kind: "supply", state: x.level === "out" ? "late" : "warn", sup: x, text: x.level === "out" ? `${x.name}: Out` : `${x.name}: Running Low`, rank: 2 });
+      else if (x.expIn != null && x.expIn <= 14) todayRows.push({ kind: "supply", state: x.expIn < 0 ? "late" : "warn", sup: x, text: x.expIn < 0 ? `${x.name}: Expired ${pretty(x.expires, today)}` : `${x.name}: Expires ${pretty(x.expires, today)}`, rank: 2 });
+    });
     todayRows.sort((x, y) => x.rank - y.rank || (y.late || 0) - (x.late || 0));
     const upcoming = active.filter((a) => a.status === "ok" && a.due && daysBetween(today, a.due) <= 7).sort((x, y) => (x.due < y.due ? -1 : 1));
     // money: purchases (expense + freezer buys with a price) and sales
@@ -154,17 +188,17 @@
     const fees = (arr, pre) => arr.filter((l) => !pre || String(l.d.date).startsWith(pre)).reduce((t, l) => t + (num(l.d.fee) || 0), 0);
     const period = (pre) => { const i = sum(sales, pre), o = sum(spends, pre) + fees(sales, pre); return { in: i, out: o, net: i - o }; };
     const money = { month: period(today.slice(0, 7)), year: period(today.slice(0, 4)), all: period(""), spends, sales };
-    const dueCount = todayRows.filter((r) => r.kind === "feed" || r.kind === "care").length;
-    return { today, animals, active, archived: animals.filter((a) => a.archived), byId, logs, freezer: fz, allFreezer: freezer, todayRows, upcoming, money, dueCount };
+    const dueCount = todayRows.filter((r) => ["feed", "care", "dose", "gear"].includes(r.kind)).length;
+    return { today, supplies, animals, active, archived: animals.filter((a) => a.archived), byId, logs, freezer: fz, allFreezer: freezer, todayRows, upcoming, money, dueCount };
   }
 
   // the home-screen widget's rows (at most 6): late and due feeds and care, then the next feeds this week
   function widgetData(m) {
-    const rows = m.todayRows.filter((r) => r.kind === "feed" || r.kind === "care").slice(0, 6).map((r) => ({ name: r.a.name, text: r.kind === "feed" ? (r.state === "late" ? `Feed ${r.late} ${r.late === 1 ? "Day" : "Days"} Late` : "Feed Due Today") : r.text, state: r.state }));
+    const rows = m.todayRows.filter((r) => ["feed", "care", "dose", "gear"].includes(r.kind)).slice(0, 6).map((r) => ({ name: r.a.name, text: r.kind === "feed" ? (r.state === "late" ? `Feed ${r.late} ${r.late === 1 ? "Day" : "Days"} Late` : "Feed Due Today") : r.text, state: r.state }));
     m.upcoming.slice(0, Math.max(0, 6 - rows.length)).forEach((a) => rows.push({ name: a.name, text: `Feed ${pretty(a.due, m.today)}`, state: "ok" }));
     const n = m.dueCount;
     return { header: n ? `${n} Due Today` : "Nothing Due Today", rows, empty: m.active.length ? "All Caught Up" : "Add Your First Animal", stamp: Date.now() };
   }
 
-  return { build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, LABEL, QUALITY, WEEKDAYS, dnum };
+  return { GEAR_MAX, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, LABEL, QUALITY, WEEKDAYS, dnum };
 });
