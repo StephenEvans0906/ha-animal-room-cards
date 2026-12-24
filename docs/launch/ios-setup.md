@@ -121,3 +121,13 @@ These steps haven't been tried yet, and its buttons may be named a little differ
    If you want it, finish steps 1 to 5 above first. Then, in the app's **Environment variables** on Codemagic, add the same four names and
    values as in step 6, each with **Secure** ticked and the group `apple`. Start **Siphon To TestFlight**.
 5. Builds sent from Codemagic are numbered from 5000. If you go back to GitHub afterwards, tell Claude first: Apple only takes rising numbers.
+
+## Status (2026-12-24, done by Stephen in App Store Connect)
+- Developer Program approved (Individual). Free and Paid Apps agreements, bank account, W-9 and DSA: all Active.
+- Identifiers registered (app, widgets, App Group). API key `GitHub` (Admin) made; the four values saved as Secure
+  variables in Codemagic, group `apple`. GitHub Secrets: pending.
+- App record created. Price Free, availability **United States only**, Apple silicon Mac and Vision Pro **off** (untested there).
+- Products created: `siphon_pro` (Non-Consumable, $99.99, Family Sharing off), group `Siphon Pro` with `siphon_pro_yearly`
+  ($39.99, 7-day Free introductory offer, level 1) and `siphon_pro_monthly` ($4.99, level 2: Monthly → Yearly is an
+  immediate upgrade). Billing Grace Period 16 days, all renewals, **production and sandbox**.
+- Before App Review: replace the products' review screenshot (currently the Android Pro sheet resized) with an iPhone one.
