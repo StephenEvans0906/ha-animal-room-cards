@@ -127,9 +127,68 @@ Test APK: https://github.com/StephenEvans0906/ha-animal-room-cards/releases/down
   feature graphic, a privacy page, and an upload key and Play listing for the new app ID.
 - `store/reptile/listing.md` is a draft written from the brief; check its feature lines against the app before upload.
 
+
+## Evening Additions (2026-12-24, After The First Report)
+
+Tests test903–test908, all on this branch.
+
+- **Edit Entry** (test903): every log row has ✏️, which edits the same record in place.
+  - Its id and time stay the same, and `updated` / `v` are stamped for sync.
+  - The line is made again by ReptileLogic.
+  - A feed moved to another day takes its freezer pull with it.
+  - Undo works.
+- **Daily reminder** (test904): Settings → Daily Reminder, off by default.
+  - It uses `@capacitor/local-notifications`, and asks for permission.
+  - The next 7 days are worked out ahead from the same model; a day with nothing due gets no notification.
+  - The hour is chosen from 7 AM to 9 PM. Nothing is ever scheduled from 10 PM to 7 AM, even if a stored hour says so.
+  - Every save reschedules. Tapping the notification opens Today.
+  - No exact-alarm permission (Play limits it): the reminder is inexact, within a few minutes.
+- **Spreadsheets and Search** (test905):
+  - Backup & Restore → Animals / Log / Money CSV. Cells that start like a formula are made harmless.
+  - 🔍 on Animals and Log. Every word must match; case and accents are ignored.
+  - A result opens the animal, or Edit Entry for a log entry.
+- **Medication courses, quarantine, gear and supplies** (test906):
+  - Medication with Course (Days): Today asks "Day N Of M, Dose Due" with a Dose Given button. It ends by itself.
+  - Quarantine Since + days: a chip, then "Quarantine Done" with End Quarantine.
+  - Up to 3 gear items per animal, each with Replace Every N Days and a Replaced button. UVB moved from care
+    schedules to gear.
+  - More → Supplies: Plenty / Low / Out, an expiry date (warns within 14 days), Restocked. It is in the backup too.
+- **Billing** (test908): `www/rbilling.js` is Siphon's `billing.js` rules with the product ids and Pro name passed in.
+  `app.config.json` "products" holds `reptile_pro`, `reptile_pro_sub` (base plans monthly / yearly, offer
+  `yearly-trial`), and `reptile_pro_monthly` / `reptile_pro_yearly` for iOS.
+  - Only store builds use it, when CI stamps build.json with `"store": "play"` or `"ios"`. No workflow does that yet.
+  - Test builds keep "Unlock (Test Build)".
+  - The plugin is `@capgo/native-purchases` 9.0.1, the same as Siphon.
+- **iPhone project** (test907, by inspection only; nothing has been built): `apps/reptile/ios`.
+  - The bundle id comes from app.config.json through a generated, gitignored `ios/App/Reptile.xcconfig`. Run
+    configure.js before any build.
+  - It has a WidgetKit "ReptileWidget" extension through an App Group, and the native ReptileWidget plugin.
+  - The steps Stephen needs on a Mac / Codemagic are in `apps/reptile/ios/README.md`.
+  - Risk: the pbxproj was edited by hand. Icon and splash are still Capacitor defaults.
+- **Store pack**:
+  - `store/reptile/`: listing.md (checked against the app), 7 screenshots, feature graphic, placeholder icon-512.
+  - `scripts/reptile-store-shots.js` and `scripts/reptile-feature-graphic.*`.
+  - `site/reptile-privacy.html`, served once the branch is on main.
+- **Layout fixes**:
+  - Money amounts stay on one line.
+  - A log row's amount and buttons stay together.
+  - Titles don't break mid-word at 130% text.
+  - The Today badge sits on its icon.
+  - Keeper acronyms stay in capitals (UVB, LED, D3).
+
+### Still Left
+
+- A store-build workflow: stamp `"store": "play"`, add an upload key for the new ID, use a release build.
+- Creating the products in Play Console / App Store Connect.
+- A Mac build of the iPhone project.
+- The owner-only HA sync.
+- Test rounds per TESTING.md.
+- A real icon.
+- A widget screenshot for the listing.
+
 ## Shared Files Touched
 
-- `test/run.js`: appended test900, test901 and test902.
-- New files only: `apps/reptile/**`, `.github/workflows/reptile-apk.yml`, `test/test900-902.js`, `docs/launch/reptile-*.md`,
+- `test/run.js`: appended test900–test908.
+- New files only: `apps/reptile/**`, `.github/workflows/reptile-apk.yml`, `reptile-emulator.yml`, `scripts/emulator/reptile_check.py`, `scripts/reptile-*`, `site/reptile-privacy.html`, `test/test900-902.js`, `docs/launch/reptile-*.md`,
   `docs/design/reptile-app/`, `store/reptile/`.
 - No changes to `app/`, `cards/`, `dist/` or `app/www/reptilelogic.js`.
