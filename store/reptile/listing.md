@@ -1,94 +1,114 @@
-# Reptile Room: Google Play listing (draft)
+# Reptile Room: Google Play listing
 
 Working name "Reptile Room" throughout; swap it (and "Reptile Room Pro") for the chosen name from
-`docs/launch/reptile-names.md`. Items marked **TBD** are still open. Check every feature line against the app before
-uploading: this draft was written before the app was finished.
+`docs/launch/reptile-names.md`. Items marked **TBD** are still open. Checked against the app (`apps/reptile/www`) on
+24 Dec 2026: every feature line below is in the app.
 
-**App name (title, max 30):** Reptile Room: Reptile Tracker
-**Package (permanent):** TBD (format `app.onemoretank.<name>`)
-**Category:** Lifestyle (or Tools) · **Tags:** reptiles, pets, snakes
+**App name (title, max 30):** Reptile Room: Reptile Tracker (29)
+**Package (permanent):** `app.onemoretank.reptiles` (from `apps/reptile/app.config.json`; it can never change after the first upload)
+**Category:** Lifestyle · **Tags:** reptiles, pets, snakes
 **Developer:** One More Tank Studio
-**Contains ads:** No · **In-app purchases:** Yes: Reptile Room Pro, optional, through Google Play Billing. Product IDs
-and prices TBD (Siphon uses a monthly and a yearly base plan plus a one-time Lifetime unlock: $4.99, $39.99, $99.99).
+**Contains ads:** No · **In-app purchases:** Yes: Reptile Room Pro, optional, through Google Play Billing
+(`reptile_pro_sub` with monthly and yearly base plans, `reptile_pro` one-time Lifetime; ids from `apps/reptile/www/rbilling.js`).
+Prices TBD.
 **Contact email:** siphon.app.help@gmail.com
 **Countries:** United States only · **Language:** English (United States)
 
-**Privacy policy:** TBD (a reptile page next to Siphon's https://stephenevans0906.github.io/ha-animal-room-cards/privacy.html)
+**Privacy policy:** https://stephenevans0906.github.io/ha-animal-room-cards/reptile-privacy.html
+(`site/reptile-privacy.html`; live once it is on `main` and the Pages workflow has run)
 
 ## Short Description (Max 80)
 Feedings, sheds, weights and frozen feeders for every snake, gecko and lizard.
 
 ## Full Description (Max 4000)
 Reptile Room keeps your whole collection in one place: every snake, gecko, chameleon and lizard, when it last ate, shed
-and weighed in, and what's in the freezer.
+and was weighed, and how many feeders are left in the freezer.
 
-Animals, Today, Money
-• Animals: every animal at a glance, with a photo card, its next feeding and any warning
-• Today: everything due across your collection in one list, from feedings to misting and cleaning
-• Log from anywhere: a feeding, shed, weight or clean in a couple of taps
+Animals, Today, Log, Money
+• Animals: every animal at a glance, with its next feeding, latest weight and any warning
+• Today: everything due across your collection in one list, from feedings and misting to doses, gear and low supplies, each with a one-tap Done
+• Log: every entry, newest first, with filters for feeds, sheds, weights, care, health, breeding and the freezer
+• Log from anywhere: fed, refused, weight, shed, in blue, care, vet, medication, pairing, clutch or a note in a couple of taps
+• Undo after every save, and Edit on any log entry
 
 For Every Animal
-• Feeding Schedules: set how often each animal eats and see who is due, overdue or refused last time
-• Feeding Log: what was offered, the feeder size, eaten or refused
-• Sheds: log each shed and whether it came off in one piece, and see the gap between sheds
-• Weights: a weight history with a graph, so you spot a drop early
-• Care Log: cleans, substrate changes, misting, supplements and vet visits
-• Breeding Notes: pairings, locks, egg laying and hatch dates
-• Photos for every animal
+• Feeding Schedules: how often each animal eats, who is due or overdue, and a retry date after a refusal
+• Pick a feeding day of the week if you feed on one day
+• Sheds: log each shed and how it came off, see the usual gap between sheds and when the next one is likely
+• In Blue: pause feeding reminders while an animal is in shed
+• Weights: grams with ounces beside them, and a weight graph so you spot a drop early
+• Care Schedules: misting, fresh water, spot cleans, substrate changes, calcium and vitamins, soaks
+• Medication Courses: a dose a day on Today until the course ends
+• Quarantine: day count and end date for new arrivals
+• Gear: heat mats, UVB tubes and bulbs, with a reminder to replace each one every so many days
+• Details: species, morph, hets, sex, enclosure, breeder and date acquired, plus a photo
+• Archive an animal that's sold or rehomed: its history stays
 
 The Freezer
-• Freezer Count: how many frozen feeders you have, by type and size (pinkies, fuzzies, hoppers, adults, rats and more)
+• Count your frozen feeders by size (small rats, fuzzy mice, adults and more)
 • Logging a feeding takes the feeder out of the count for you
-• Low Stock warnings before you run out
+• About how many weeks each size will last, what each one cost, and a warning before you run out
 
-Gear
-• Gear Log: heat mats, bulbs, UVB tubes, thermostats and when each was changed
-• US units throughout: °F, inches and gallons
+Supplies
+• Substrate, calcium, vitamins, feeder insects and anything else that runs out
+• Mark each one Plenty, Low or Out, add an expiry date, and see what's low on Today
 
-On Your Home Screen
-• A Due Today widget with every animal that needs something today
+Money
+• What you spent on animals, feeders and gear, and what you sold, with in, spent and net for the month, the year and all time
 
-Purchases And Sales (Optional)
-• Its own Money tab: what you spent on animals, feeders and gear, and what you sold, with in, spent and net
+Search And Spreadsheets
+• Search every animal, log entry, note, prey, morph and buyer
+• Export your animals, log and money as CSV spreadsheets for Google Sheets or Excel
+
+Reminders And Widget
+• An optional daily reminder on days something is due, at the time you pick (never at night)
+• A home screen widget with what's due today
 
 Free, With An Optional Reptile Room Pro
-• Reptile Room Free covers up to 5 active animals
-• Reptile Room Pro is optional and unlocks unlimited animals. Price TBD
-• If Pro ends, nothing is deleted: you keep 5 animals active and the rest are paused, read-only, until you upgrade again
+• Reptile Room Free has every feature for up to 5 active animals (archived animals don't count)
+• Reptile Room Pro is optional and removes the limit
+• If Pro ends, nothing is deleted or locked: you just can't add animals past 5 active until you upgrade again
 
 Your Data Stays Yours
 • Everything is kept on your phone. No account, no ads, no tracking
 • Works offline, in the reptile room or anywhere else
-• Back up and restore with one file you save wherever you like
+• Back up and restore with one file (photos included) you save wherever you like
 
 Made by a keeper with a room full of animals, for anyone with more than one enclosure. From One More Tank Studio, the
 makers of Siphon for fish keepers.
 
-## Graphics (To Make)
-- icon-512.png (512×512, app icon)
-- feature-graphic.png (1024×500)
-- Phone screenshots (1080×1920), in `store/reptile/screenshots/`: 1-animals, 2-animal, 3-today, 4-log, 5-freezer,
-  6-money, 7-widget
+## Graphics
+Made by scripts in the repo; re-run after UI changes and look at every image.
+- `icon-512.png` (512×512): **PLACEHOLDER** gecko mark (accent on dark). Replace with the real app icon before launch,
+  and keep it in step with the launcher icon in `apps/reptile/android`. `node scripts/reptile-feature-graphic.js`
+- `feature-graphic.png` (1024×500): same script (`scripts/reptile-feature-graphic.html`; shows the app name)
+- Phone screenshots (1080×1920) in `store/reptile/screenshots/`: `node scripts/reptile-store-shots.js` (made-up
+  animals, fixed clock Sun Dec 20 2026, no photos: animals show the app's placeholder emoji)
 
 ## Screenshot Captions
-1. **Animals:** Every Snake, Gecko And Lizard At A Glance
-2. **Animal page:** Feedings, Sheds And Weights In One Place
-3. **Today:** See Who Needs Feeding Today
-4. **Log sheet:** Log A Feeding Or Shed In Two Taps
-5. **Freezer:** Know How Many Feeders Are Left
-6. **Money:** Track What You Spend And Sell
-7. **Widget:** Due Today, Right On Your Home Screen
+1. `1-animals.png`: Every Snake, Gecko And Lizard At A Glance
+2. `2-animal.png`: Feedings, Sheds And Weights In One Place
+3. `3-today.png`: Everything Due Today, In One List
+4. `4-log.png`: Log A Feeding In A Couple Of Taps
+5. `5-freezer.png`: Know How Many Feeders Are Left
+6. `6-money.png`: Track What You Spend And Sell
+7. `7-supplies.png`: Know When Supplies Run Low
+
+(No widget screenshot yet: it needs the emulator, like Siphon's `3-widget.png`.)
 
 ## Data Safety Form (Answers)
-Re-derive from the code before submitting, the way Siphon's were (`docs/launch/data-safety.md`).
-- Does the app collect or share any of the required user data types? **No.** Everything stays on the phone. The backup
-  file goes only where the user saves or sends it; the app sends nothing to the developer or anyone else.
-- No ads, no analytics, no crash reporting SDKs, no advertising ID.
+Re-derive from the code before submitting, the way Siphon's were (`docs/launch/data-safety.md`). As of 24 Dec 2026 the
+app's only network use is Google Play Billing; it has no analytics, crash reporting or ad SDKs.
+- Does the app collect or share any of the required user data types? **No.** Everything stays on the phone. Backup and
+  CSV files go only where the user saves or sends them; the app sends nothing to the developer or anyone else.
+- No ads, no analytics, no crash reporting SDKs, no advertising ID, no location.
+- Send Feedback opens the user's own email app; nothing is sent unless they send it (user-initiated, not collection).
 - Reptile Room Pro: Google Play's billing system handles the payment; data the payment service collects isn't declared.
   Fallback only if Google asks: Financial info → Purchase history, collected, not shared, required, App functionality.
 - Account creation: **My app does not allow users to create an account.**
 - Encryption in transit and deletion questions disappear after answering No. Deletion: uninstalling deletes all data.
-- Photos: picked with the system photo picker and kept in the app's own storage (no photo permission needed).
+- Photos: picked with the system picker and kept in the app's own storage (no photo permission needed).
+- Notifications: the daily reminder is a local notification (Android 13+ asks for notification permission when it's turned on).
 
 ## Content Rating
 Questionnaire category: All Other App Types (utility). Email: siphon.app.help@gmail.com.
