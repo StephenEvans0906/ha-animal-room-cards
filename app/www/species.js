@@ -9,7 +9,7 @@
   if (root.SpeciesData && root.SpeciesData._v) return; // loaded twice (bundle + app): keep the first
   const RANGE_KEYS = ["t", "ph", "gh", "kh", "sg"];
   // words that say what kind of animal or how many, not which species ("Betta Fish", "Cherry Shrimp Colony")
-  const GENERIC = new Set(["fish", "shrimp", "snail", "crab", "crayfish", "frog", "male", "female", "juvenile", "juvie", "baby", "babies", "adult", "pair", "trio", "group", "colony", "breeding", "breeder", "young", "tank", "bred", "small", "medium", "large", "big", "sexed", "unsexed", "the", "a", "an", "of", "and", "my", "school", "fry", "grade", "quality", "high", "aquarium", "freshwater", "saltwater", "marine", "tropical", "common", "m", "f", "cat"]);
+  const GENERIC = new Set(["fish", "shrimp", "snail", "crab", "crayfish", "frog", "male", "female", "juvenile", "juvie", "baby", "babies", "adult", "pair", "trio", "group", "colony", "breeding", "breeder", "young", "tank", "bred", "small", "medium", "large", "big", "sexed", "unsexed", "the", "a", "an", "of", "and", "my", "school", "fry", "grade", "quality", "high", "aquarium", "freshwater", "saltwater", "tropical", "common", "m", "f", "cat"]);
   // a typed animal word must fit the species' group ("Blue Shrimp" is not the Blue Crayfish)
   const ANIMAL = { fish: ["Fish"], shrimp: ["Shrimp"], snail: ["Snail"], crab: ["Crab"], crayfish: ["Crayfish"], frog: ["Amphibian"] };
   // words that name a marine angelfish ("Koran Angel", "Flame Angel"): never the freshwater angelfish (Pterophyllum)
@@ -45,6 +45,10 @@
     return p1[n];
   };
   const allow = (len) => (len < 5 ? 0 : len <= 8 ? 1 : len <= 14 ? 2 : 3);
+  // which letters a text has, as bits: one typo changes two of them at most, so texts whose letters differ more can't be
+  // that close (a quick skip before the slow dist; it never changes a result)
+  const mask = (s) => { let m = 0; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i) - 97; if (c >= 0 && c < 26) m |= 1 << c; } return m; };
+  const bits = (x) => { let n = 0; for (; x; x &= x - 1) n++; return n; };
   // two words the same, or one typo apart in a longer word: 0 exact, 1 near, -1 no
   const tokEq = (a, b) => (a === b ? 0 : Math.min(a.length, b.length) >= 5 && dist(a, b, 2) <= (Math.min(a.length, b.length) >= 10 ? 2 : 1) ? 1 : -1);
 
@@ -60,7 +64,8 @@
         const tk = tokens(label); if (!tk.length) continue;
         tk.forEach((w) => { own.add(w); voc.add(w); });
         const core = tk.filter((w) => !GENERIC.has(w));
-        IDX.push({ s, label, kind, str: tk.join(" "), core: core.length ? core : tk, dropped: core.length > 0 && tk.some((w) => ANIMAL[w]) });
+        const cr = core.length ? core : tk, cs = cr.join(" ");
+        IDX.push({ s, label, kind, str: tk.join(" "), core: cr, cs, mask: mask(cs), dropped: core.length > 0 && tk.some((w) => ANIMAL[w]) });
       }
       s._own = own;
       // the last word of a main name says the kind of animal (Tetra, Barb, Gourami...): a typed kind word the species
@@ -69,23 +74,23 @@
     }
     for (const [w, c] of lastN) if (c >= 2) KIND.add(w); // (a word ending two or more names: "Crystal Red Shrimp" alone doesn't make "red" a kind)
     ["cory", "pleco", "cichlid", "tetra", "barb", "danio", "rasbora", "gourami", "loach", "goby", "betta", "guppy", "molly", "platy", "swordtail", "puffer", "angelfish", "angel", "discus", "oscar", "catfish", "eel", "tang", "wrasse", "clownfish", "clown", "damsel", "blenny", "snail", "shrimp", "crab", "crayfish", "frog", "axolotl", "killifish", "rainbowfish", "rainbow", "minnow", "goldfish", "koi", "shark", "knifefish", "knife", "hatchetfish", "pencilfish", "otocinclus", "oto", "urchin", "star", "anemone", "chromis", "cardinal", "gramma", "dottyback", "hawkfish", "lionfish", "trigger", "foxface", "bass", "arowana", "gar", "stingray", "tilapia", "perch", "pike", "trout", "sunfish", "bluegill", "tetra"].forEach((w) => KIND.add(w));
-    VOCAB = [...voc];
+    VOCAB = [...voc].map((w) => ({ w, m: mask(w) }));
     KIND.delete("fish"); KIND.delete("shrimp"); KIND.delete("snail"); KIND.delete("crab"); KIND.delete("crayfish"); KIND.delete("frog");
   };
   // how well a typed name fits one of a species' names: 0-100
   // near: typed word -> the list's words one typo from it (worked out once per search)
-  const score1 = (qTok, qStr, e, near) => {
+  const score1 = (qTok, qStr, e, near, q) => {
     if (NOT[e.s.id] && qTok.some((w) => NOT[e.s.id].includes(w))) return 0;
     const tq = (a, b) => (a === b ? 0 : near.has(a) && near.get(a).has(b) ? 1 : -1);
     if (qStr === e.str) return 100;
-    const qc0 = qTok.filter((w) => !GENERIC.has(w)), qc = qc0.length ? qc0 : qTok;
-    const nt = e.core;
+    const qc = q.qc, nt = e.core;
     // a kind word typed that this species has nowhere in its names
     const alien = qc.some((w) => KIND.has(w) && !e.s._own.has(w) && ![...(near.get(w) || [])].some((o) => e.s._own.has(o)));
-    let best = qc.join(" ") === e.core.join(" ") ? 98 : 0;
+    const cs = q.cs, es = e.cs;
+    let best = cs === es ? 98 : 0;
     // whole-string typo ("Neon Tetre", "Corydras")
-    const cs = qc.join(" "), es = nt.join(" "), d = dist(cs, es, 3);
-    if (d <= allow(Math.min(cs.length, es.length))) best = Math.max(best, 92 - 8 * d);
+    const al = allow(Math.min(cs.length, es.length));
+    if (Math.abs(cs.length - es.length) <= al && bits(q.mask ^ e.mask) <= 2 * al) { const d = dist(cs, es, al); if (d <= al) best = Math.max(best, 92 - 8 * d); }
     // the species' name is all inside what was typed ("Halfmoon Betta Male", "Blue Dream Shrimp")
     const used = new Set(); let fz = 0, hit = 0;
     for (const w of nt) {
@@ -115,10 +120,11 @@
     const qStr = qTok.join(" "), best = new Map(), ck = `${qStr}|${limit}|${pw}`;
     if (CACHE.has(ck)) return CACHE.get(ck).map((x) => ({ ...x }));
     const near = new Map();
-    for (const w of new Set(qTok)) if (w.length >= 5) { const set = new Set(); for (const v of VOCAB) if (v !== w && tokEq(w, v) === 1) set.add(v); near.set(w, set); }
+    for (const w of new Set(qTok)) if (w.length >= 5) { const set = new Set(), wm = mask(w); for (const v of VOCAB) if (v.w !== w && bits(wm ^ v.m) <= 4 && tokEq(w, v.w) === 1) set.add(v.w); near.set(w, set); }
+    const qc0 = qTok.filter((w) => !GENERIC.has(w)), qc = qc0.length ? qc0 : qTok, qcs = qc.join(" "), qi = { qc, cs: qcs, mask: mask(qcs) };
     for (const e of IDX) {
       const ew = e.s.w || "fresh", far = pw && ew !== pw ? (pw === "salt" || ew === "salt" ? 30 : 4) : 0;
-      const sc = score1(qTok, qStr, e, near) - far; if (sc < 55) continue;
+      const sc = score1(qTok, qStr, e, near, qi) - far; if (sc < 55) continue;
       const b = best.get(e.s.id);
       if (!b || sc > b.score || (sc === b.score && e.kind === "n")) best.set(e.s.id, { score: sc, via: e.label, kind: e.kind });
     }
@@ -129,10 +135,20 @@
     return out.map((x) => ({ ...x }));
   };
   // the one species a livestock name most likely is, or null when nothing fits well or two different species fit alike
-  const match = (name, opts) => {
+  // (a species' own full name or synonym, typed exactly, wins over one that only comes close: "Flagfish")
+  const match1 = (name, opts) => {
     const r = search(name, 3, opts); if (!r.length || r[0].score < 70) return null;
-    if (r[1] && r[1].score > r[0].score - 6) return null;
+    if (r[1] && r[1].score > r[0].score - 6 && !(r[0].score >= 98 && r[1].score < 98)) return null;
     return { id: r[0].id, n: r[0].n, score: r[0].score, via: r[0].via };
+  };
+  // A name with a nickname in parentheses ("Endlicher's Bichir (Linguine)") is matched without it; when that fits nothing,
+  // with it ("Tetra (Neon)"), then by the part in parentheses alone ("Linguine (Endlicher's Bichir)").
+  const PAREN = /\([^()]*(?:\)|$)|\[[^\[\]]*(?:\]|$)/g;
+  const match = (name, opts) => {
+    const full = String(name == null ? "" : name), inner = full.match(PAREN);
+    if (!inner) return match1(full, opts);
+    const outer = full.replace(PAREN, " ");
+    return (tokens(outer).length ? match1(outer, opts) : null) || match1(full, opts) || match1(inner.join(" "), opts);
   };
   const byId = (id) => BY.get(String(id || "")) || null;
   // "Neon Tetra" → "Neon Tetras", "Molly" → "Mollies", "Discus" stays (a species can carry its own `pl`)

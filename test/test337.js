@@ -17,12 +17,12 @@ assert.strictEqual(m("Neon Tetra", "bogus"), "neon-tetra", "an unknown water is 
 // the card: a saltwater tank (Water Preset Saltwater) doesn't offer the freshwater angelfish; a freshwater one does
 (async () => {
   const { boot, rec, tick, txt } = require("./species-boot.js");
-  const tk = (id, name, extra) => rec(name, { id, name, group: "Fish", wcDays: 0, livestock: [{ name: "Angel", count: 1 }, { name: "Koran Angel", count: 1 }], ...extra });
-  const h = await boot({ tanks: [tk("r1", "Reef 40", { waterPreset: "marine" }), tk("f1", "Living Room 55", {})] });
+  const tk = (id, name, extra, angel = "Majestic Angel") => rec(name, { id, name, group: "Fish", wcDays: 0, livestock: [{ name: "Angel", count: 1 }, { name: angel, count: 1 }], ...extra });
+  const h = await boot({ tanks: [tk("r1", "Reef 40", { waterPreset: "marine" }, "Koran Angel"), tk("f1", "Living Room 55", {})] });
   await h.open("Reef 40");
-  assert.ok(!h.$("spreview"), "reef: no match offered: " + h.modal().slice(0, 200));
+  assert.strictEqual(txt(h.$("spreview")), "🔎 Is Koran Angel Koran Angelfish?", "reef: only the marine angel is offered, not Angel as the freshwater one");
   await h.close(); await h.open("Living Room 55");
-  assert.strictEqual(txt(h.$("spreview")), "🔎 Is Angel Angelfish?", "fresh: only Angel matches, not Koran Angel");
+  assert.strictEqual(txt(h.$("spreview")), "🔎 Is Angel Angelfish?", "fresh: only Angel matches, not the marine angel");
   // Edit Tank: choosing Saltwater in the form changes the offer at once
   await h.close(); await h.open("Living Room 55"); h.$("editbtn").click(); await tick();
   const row = () => h.qa('#rows_ls .erow[data-row="ls"]').find((r) => r.querySelector(".r-name").value === "Angel");

@@ -424,3 +424,7 @@ Checked entries were read via web search result summaries, not full page fetches
 - julii-cory syn → ["False Julii","False Julii Cory","Three Stripe Cory","Trilineatus Cory","Leopard Cory","Corydoras trilineatus","Julii"]: 'Julii' currently fuzzy-matches Julidochromis ('Julie'), a hard-water cichlid (tested).
 - green-neon-tetra syn → ["False Neon Tetra","Green Neon"]: 'Green Neon' currently matches the regular neon tetra (tested).
 - cardinal-tetra syn → ["Cardinal","Red Neon Tetra","Red Neon"]: 'Red Neon' currently matches neon tetra although 'Red Neon Tetra' is listed for cardinal (tested).
+
+## Added 2026-12-24 (coverage audit)
+
+264 species. Sources, the values found and what was skipped: [docs/species/coverage-2026-12-24.md](../species/coverage-2026-12-24.md).

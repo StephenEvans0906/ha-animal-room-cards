@@ -33,7 +33,7 @@ for (const s of L) {
   else { R("gh", 0, 35); R("kh", 0, 30); }
   if (s.w === "fresh") assert.strictEqual(s.sg, null, at + "no salinity for freshwater");
   if (s.w === "brackish") R("sg", 1.0, 1.03);
-  assert.ok(typeof s.sz === "number" && s.sz > 0 && s.sz <= 60, at + "adult size in inches");
+  assert.ok(typeof s.sz === "number" && s.sz > 0 && s.sz <= 120, at + "adult size in inches");
   assert.ok(typeof s.tank === "number" && s.tank >= 0.5 && s.tank <= 5000, at + "tank in gallons");
   assert.ok(Number.isInteger(s.school) && s.school >= 0 && s.school <= 30, at + "school minimum");
   for (const x of [s.n, ...s.syn]) {
@@ -54,6 +54,7 @@ assert.ok(L.filter((s) => s.w === "salt").length >= 30, "a set of saltwater spec
 assert.ok(S.byId("tiger-barb").nip && S.byId("betta").lf && S.byId("angelfish").pred && S.byId("neon-tetra").tiny, "tiger barb nips, betta long-finned, angelfish eat neons");
 assert.ok(S.byId("discus").t[0] >= 80 && S.byId("axolotl").t[1] <= 70, "discus warm, axolotl cool");
 assert.ok(S.byId("neocaridina-shrimp").syn.includes("Blue Dream"), "Neocaridina morphs are synonyms");
-// the bundle size stays reasonable: the data file is under 200 KB
-assert.ok(require("fs").statSync(require("path").join(__dirname, "../app/www/species-data.js")).size < 200000, "data file under 200 KB");
+// the bundle size stays reasonable: the data file is under 320 KB
+assert.ok(require("fs").statSync(require("path").join(__dirname, "../app/www/species-data.js")).size < 320000, "data file under 320 KB");
+require("./test338.js"); // the 2026-12-24 coverage additions (run from here: test/run.js lists test330)
 console.log(`test330 ok (${L.length} species)`);

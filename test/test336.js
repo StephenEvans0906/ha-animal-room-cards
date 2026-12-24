@@ -37,6 +37,6 @@ const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
     assert.ok(c.suggestTargets(["neon-tetra"]).ranges.temp, "app order: card reads the guide when needed");
   }
   // the bundle stays a sensible size with the data in it
-  assert.ok(Buffer.byteLength(dist) < 2.2e6, `bundle ${Buffer.byteLength(dist)} bytes`);
+  assert.ok(Buffer.byteLength(dist) < 2.5e6, `bundle ${Buffer.byteLength(dist)} bytes`);
   console.log("test336 ok");
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -20,7 +20,7 @@ const cases = {
 const bad = Object.entries(cases).filter(([q, id]) => m(q) !== id).map(([q, id]) => `${q}: ${m(q)} (want ${id})`);
 assert.deepStrictEqual(bad, [], "matches:\n" + bad.join("\n"));
 // vague or not a species: no suggestion
-for (const q of ["Tetra", "Shrimp", "Snails", "Cory Cats", "Blue", "Tiger", "Electric Blue", "Blue Shrimp", "Java Fern", "Plants", "", "   ", "Yellow Gourami Shrimp", "Peacock Bass", "Mbuna"]) assert.strictEqual(m(q), null, `"${q}" suggests nothing (got ${m(q)})`);
+for (const q of ["Tetra", "Shrimp", "Snails", "Cory Cats", "Blue", "Tiger", "Electric Blue", "Blue Shrimp", "Java Fern", "Plants", "", "   ", "Yellow Gourami Shrimp", "Mbuna"]) assert.strictEqual(m(q), null, `"${q}" suggests nothing (got ${m(q)})`);
 // a kind word the species doesn't have rules it out
 assert.notStrictEqual(m("Yellow Gourami"), "neocaridina-shrimp", "Yellow Gourami is not the yellow shrimp");
 // search lists several, best first, with the name that matched

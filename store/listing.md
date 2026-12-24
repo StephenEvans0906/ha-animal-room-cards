@@ -35,7 +35,7 @@ For Every Tank
 Livestock That Stays Right
 • Counts that follow what you log: added, born, sold, lost, recounted
 • Shrimp colony estimates, molts, berried females and breeding notes
-• A built-in guide to 290 fish, shrimp, snails, crabs and more: care cards, tips and suggested water targets you can use in one tap
+• A built-in guide to 554 fish, shrimp, snails, crabs and more: care cards, tips and suggested water targets you can use in one tap
 • Will It Fit? Check a fish against your tank before you buy: tank size, water, group size and every tankmate it would bully, nip or eat (or that would eat it)
 • Undo or delete entries: the counts follow
 

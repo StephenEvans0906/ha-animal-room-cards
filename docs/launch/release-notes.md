@@ -13,7 +13,7 @@ Paste between `<en-US>` and `</en-US>`. 496 characters.
 New in this build:
 • Guided first tank, or explore a sample tank
 • Import from a spreadsheet (CSV or Excel)
-• Guides: 290 species, 167 plants; Will It Fit?
+• Guides: 554 species, 167 plants; Will It Fit?
 • Calculators: water change, dosing and more
 • Cloud Backup (Pro), new widgets, Share Tank
 • Reminders (Pro): Log It from the notification
@@ -87,7 +87,7 @@ Calculators (free)
   answer to the tank's size or its doses, or start a treatment from it.
 
 Species guide
-- 290 built-in species (fish, shrimp, snails, crabs and more): Siphon suggests a match as you type livestock, shows a care
+- 554 built-in species (fish, shrimp, snails, crabs and more): Siphon suggests a match as you type livestock, shows a care
   card, warns about tankmates (Species Tips), and offers Suggested Targets for your water tests with Use These.
 - **Will It Fit? (check before you buy).** In any tank, tap 🛒 Will It Fit? under Livestock, search the guide and pick how
   many: Siphon shows Conflicts, Worth Knowing and Good To Go for that tank, naming each tankmate involved (fin nippers and

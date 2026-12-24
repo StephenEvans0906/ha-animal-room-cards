@@ -19,7 +19,7 @@ Written 2026-12-23, refreshed 2026-12-24 for build 178 (Tanks / Today / Money / 
 
 - [x] ✅ Privacy policy covers Cloud Backup (website chat, `d13e783`). Google compares it with the Data safety answers.
 - [x] ✅ Website, help page, press kit, listing and store screenshots match build 178 (2026-12-24): no Backup & Phone Data or
-      main page paths, 290 species, Plant Guide (167), Will It Fit?, US units, Pro list same as the app's Pro sheet.
+      main page paths, 554 species, Plant Guide (167), Will It Fit?, US units, Pro list same as the app's Pro sheet.
       The privacy policy's Report A Problem point now says the log is cleared from More → Help & Feedback → Report A Problem.
 - [ ] Nice to have: one line on Share Tank in `site/privacy.html` (the website chat's file), e.g. *"Share Tank draws the
       picture of a tank on your phone; it leaves the phone only when you share it or save it to your Photos."* Its general
