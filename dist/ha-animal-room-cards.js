@@ -17880,7 +17880,7 @@ class IsopodRoomCard extends RoomCardBase {
     const addedIso = iAddedIso(d.added);
     const isNew = !d.last_care && !!addedIso && addedIso >= weekStart && addedIso <= weekEnd;
     const care = d.care || {};
-    const researching = !d.care;
+    const researching = !d.care && !(this._config && this._config.research === false);
     const flagBits = [];
     if (this._show("flags") && /twice/i.test(care.mist_schedule || "")) flagBits.push("💧 2×/Week");
     const bc = binCount(d);
@@ -17897,7 +17897,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (this._openOrders(b.summary).length) flagBits.push(`📦 On Order`);
     if (this._show("flags") && d.problem) flagBits.push(`⚠️ ${esc(String(d.problem).split(":")[0])}`);
     const flags = flagBits.join(" · ");
-    const diff = researching ? "⏳ Researching Care…" : care.error ? "⚠️ Research Failed" : esc(care.looks || String(care.difficulty || "").split(/[;,.]/)[0]);
+    const diff = researching ? "⏳ Researching Care…" : !d.care ? "" : care.error ? "⚠️ Research Failed" : esc(care.looks || String(care.difficulty || "").split(/[;,.]/)[0]);
     return `<button class="tile ${ok ? "done" : "due"}" data-open="${esc(b.summary)}">
       <div class="temoji">${cute(b.summary)}</div>
       <div class="tname">${this._binKey(b) ? this._phThumb(this._binKey(b), "tthumb", b.summary) : ""}${esc(b.summary)}</div>
@@ -18057,6 +18057,15 @@ class IsopodRoomCard extends RoomCardBase {
       modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div><div class="note">⚠️ Can't Show This Bin</div></div></div>`;
     } }
 
+    // the Isopod phone app (apps/isopod) passes layout: "app" and loads its own screens (ARC.ISOAPP); the dashboard never does
+    const APP = this._config && this._config.layout === "app" && window.ARC.ISOAPP;
+    if (APP) {
+      this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}${APP.css}</style>${APP.page(this, { bins, live, archived, parsed, weeks, money, summary, tiles, moneyTile, sched, probs, left, done })}${this._undoHtml()}${modal}`;
+      this._restore(snap); this._edPut(); this._phBind(); this._phFill();
+      this._bind(b, buyCfg, saleCfg);
+      APP.bind(this);
+      return;
+    }
     this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
       ${this._headHtml({
         titleHtml: esc(this._lbl("title", (this._config && this._config.title) || "🌙 Jennie's Isopod Grove 🍄")),
