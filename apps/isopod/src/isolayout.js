@@ -19,7 +19,7 @@
 .iso-app { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: calc(var(--it, 0px) + 60px) calc(12px + var(--ir, 0px)) calc(var(--ib, 0px) + 88px) calc(12px + var(--il, 0px)); background: radial-gradient(ellipse at top left, #2f4029 0%, var(--w-bg1) 60%), var(--w-bg1); color: var(--w-ink); }
 .iso-wrap { max-width: 760px; margin: 0 auto; padding-top: 10px; }
 .iso-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 6px; padding: calc(var(--it, 0px) + 6px) calc(10px + var(--ir, 0px)) 6px calc(16px + var(--il, 0px)); background: rgba(20,27,21,.94); border-bottom: 1px solid #36452f; backdrop-filter: blur(6px); }
-.iso-bar h1 { flex: 1; min-width: 0; margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.45em; font-weight: 600; color: var(--w-gold); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iso-bar h1 { flex: 1; min-width: 0; margin: 0; line-height: 48px; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.45em; font-weight: 600; color: var(--w-gold); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .iso-bar .ib { min-width: 48px; min-height: 48px; padding: 0 12px; border-radius: 24px; border: 1px solid #4b5f40; background: rgba(63,90,58,.28); color: var(--w-parch); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .iso-bar .ib:disabled { opacity: .55; }
 .iso-sum { font-family: Georgia, serif; font-style: italic; color: var(--w-parch); font-size: 1.08em; margin: 6px 2px 12px; overflow-wrap: anywhere; }
@@ -149,6 +149,7 @@
     return bar(card, "More", "") + `<div class="iso-wrap">
       ${pro}
       <div class="iso-card"><h2>🧺 Supplies</h2>${sup.n ? card._suppliesHtml() : `<div class="muted">Keep leaf litter, substrate, moss, calcium and food here, with a low mark.</div>`}<div class="iso-btns"><button class="iso-btn" id="supadd">➕ Add Supply</button></div></div>
+      ${A ? `<div class="iso-card iso-more">${row('data-app="reminders"', "🔔", "Daily Reminder", info.reminders || "")}</div>` : ""}
       <div class="iso-card iso-more"><h2>Your Data</h2>
         ${row('id="exportopen"', "⬇️", "Export", "CSV of colonies, log and money, or a full backup")}
         ${A ? row('data-app="backup"', "💾", "Save A Backup File", "Everything on this phone, in one file") : ""}

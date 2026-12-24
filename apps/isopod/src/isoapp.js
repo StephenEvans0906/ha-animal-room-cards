@@ -197,6 +197,7 @@
     if (name === "privacy") return privacySheet();
     if (name === "feedback") return feedback();
     if (name === "samples") return samples();
+    if (name === "reminders") return remSheet();
     if (name === "owner") return toast("The Home Assistant Link Isn't In This Build");
   }
   function info() {
@@ -205,10 +206,11 @@
       version: `${CFG.appName} · Build ${b.number || "Local"}${b.commit ? ` (${b.commit})` : ""}`,
       pro: PRO.active && !(b && b.test), proName: PRO.active ? "Pro (Unlocked On This Test Build)" : "Pro",
       limitText: PRO.active ? "Unlimited colonies" : `${PRO.activeCount()} of ${PRO.limit} free colonies used`,
+      reminders: remOn() ? `On · ${hourLabel(remAt())}` : "Off",
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
   }
-  window.IsoApp = { action, info, restore, readBackup, backupDoc, samples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+  window.IsoApp = { remPlan: () => remPlan(), action, info, restore, readBackup, backupDoc, samples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
@@ -227,7 +229,54 @@
     clearTimeout(widgetTimer);
     widgetTimer = setTimeout(() => { const j = widgetJson(); if (j && P.IsoWidget && P.IsoWidget.update) P.IsoWidget.update({ json: JSON.stringify(j) }).catch(() => {}); }, 400);
   }
-  function changed() { widgetSoon(); }
+  // ---------- phone reminders: one a day at the chosen time, on days something is due (the next 14 days) ----------
+  const LN = P.LocalNotifications || null, REM_IDS = Array.from({ length: 14 }, (_, i) => 9100 + i);
+  const remOn = () => pref("remind") === "on", remAt = () => (/^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00");
+  const hourLabel = (hm) => { const h = +hm.slice(0, 2); return `${h % 12 || 12}:${hm.slice(3)} ${h < 12 ? "AM" : "PM"}`; };
+  let remTimer = null;
+  function remPlan() {
+    if (!card) return [];
+    const [hh, mm] = remAt().split(":").map(Number), now = Date.now(), out = [];
+    let days = []; try { days = card.dueSchedule(14); } catch (e) { days = []; }
+    days.forEach((d, i) => {
+      if (!d.items.length) return;
+      const [y, m, dd] = d.date.split("-").map(Number), at = new Date(y, m - 1, dd, hh, mm, 0, 0);
+      if (at.getTime() <= now + 60000) return;
+      const n = new Set(d.items.map((x) => x.bin)).size;
+      out.push({ id: REM_IDS[i], title: `🪲 ${n} ${n === 1 ? "Colony" : "Colonies"} To Tend Today`, body: d.named.join(" · ").slice(0, 240), schedule: { at, allowWhileIdle: true } });
+    });
+    return out;
+  }
+  async function remSchedule() {
+    if (!LN) return;
+    try {
+      await LN.cancel({ notifications: REM_IDS.map((id) => ({ id })) });
+      if (remOn()) { const list = remPlan(); if (list.length) await LN.schedule({ notifications: list }); }
+    } catch (e) { /* reminders stay as they were; the settings sheet says if they can't be set */ }
+  }
+  function remSoon() { clearTimeout(remTimer); remTimer = setTimeout(remSchedule, 800); }
+  function remSheet() {
+    const times = ["06:00", "07:00", "08:00", "09:00", "10:00", "12:00", "15:00", "18:00", "19:00", "20:00", "21:00"];
+    sheet("🔔 Daily Reminder", `<p>On days a colony needs misting, protein, calcium or a top-up, the phone reminds you once, at the time you pick.</p>
+      <button class="btn ${remOn() ? "" : "primary"}" id="remtog">${remOn() ? "Turn Reminders Off" : "Turn Reminders On"}</button>
+      <label class="muted" for="remtime" style="display:block;margin-top:14px">Time</label>
+      <select id="remtime" class="btn" style="text-align:left">${times.map((t) => `<option value="${t}" ${t === remAt() ? "selected" : ""}>${hourLabel(t)}</option>`).join("")}</select>
+      <p class="muted" id="remnext"></p>`);
+    const next = () => { const l = remOn() ? remPlan() : []; $("remnext").textContent = !remOn() ? "Reminders are off." : l.length ? `Next: ${l[0].schedule.at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} at ${hourLabel(remAt())}.` : "Nothing is due in the next two weeks."; };
+    next();
+    $("remtime").onchange = (e) => { pref("remindAt", e.target.value); remSchedule().then(next); toast(`✅ Reminder Time: ${hourLabel(e.target.value)}`); };
+    $("remtog").onclick = async () => {
+      if (remOn()) { pref("remind", null); await remSchedule(); closeSheet(); toast("🔕 Reminders Off"); return; }
+      if (!LN) { toast("⚠️ Reminders Need The Phone App"); return; }
+      try {
+        let p = await LN.checkPermissions(); if (p.display !== "granted") p = await LN.requestPermissions();
+        if (p.display !== "granted") { toast("⚠️ Reminders Are Blocked: Allow Notifications For This App In The Phone's Settings"); return; }
+        pref("remind", "on"); await remSchedule(); closeSheet(); toast(`🔔 Reminders On: ${hourLabel(remAt())} On Days Something Is Due`);
+      } catch (e) { toast(`⚠️ Couldn't Turn On Reminders: ${(e && e.message) || e}`); }
+    };
+  }
+
+  function changed() { widgetSoon(); remSoon(); }
 
   // ---------- start ----------
   function render() { if (card) card._render(); }
@@ -238,7 +287,7 @@
     $("host").appendChild(card);
     card.hass = local.hass;
     $("boot").classList.add("hidden");
-    widgetSoon();
+    widgetSoon(); remSoon();
   }
   // Android Back: the app's sheet, then a card popup (its own Back history), then the Log sheet / other tabs, then leave
   if (P.App && P.App.addListener) {
@@ -249,11 +298,11 @@
       if (card && ARC.ISOAPP.back(card)) return;
       if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp();
     });
-    P.App.addListener("resume", () => { render(); widgetSoon(); });
+    P.App.addListener("resume", () => { render(); widgetSoon(); remSoon(); });
   }
   // a new day while the app stays open: Today and the widget follow
   let day = new Date().toDateString();
-  setInterval(() => { const d = new Date().toDateString(); if (d !== day) { day = d; render(); widgetSoon(); } }, 60000);
+  setInterval(() => { const d = new Date().toDateString(); if (d !== day) { day = d; render(); widgetSoon(); remSoon(); } }, 60000);
 
   (async () => {
     try { await store.load(); }
