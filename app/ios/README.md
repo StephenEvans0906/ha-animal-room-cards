@@ -13,6 +13,7 @@ TestFlight: `docs/launch/ios-setup.md`. Pictures of the app and every widget: `d
   `SiphonReminders.swift` (what to book with iOS), `SiphonIntents.swift` (widget taps, the tank picker), `SiphonLook.swift`
   (colors, icons, text that fits), `SiphonWidgetViews.swift` (Today, Next Up, Tank, Water).
 - `Widgets/`: the widget extension (timelines and the list of widgets).
+- `../scripts/`: the Mac steps, shared by GitHub (`ios.yml`) and Plan B (`codemagic.yaml`).
 - `Tests/`, `UITests/`: rules and snapshots; driving the app and the real home screen.
 - After adding, renaming or removing a Swift file: `gem install xcodeproj && ruby app/ios/scripts/project.rb`.
 

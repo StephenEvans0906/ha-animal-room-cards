@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import UIKit
 import WidgetKit
@@ -103,8 +104,8 @@ struct TaskRow: View {
 
     var body: some View {
         let check = m.check(row), icon: CGFloat = height >= 40 ? 30 : 26, ring: CGFloat = height >= 40 ? 26 : 23
-        let text = room - (showIcon ? icon + 10 : 0) - (check == .none ? 0 : ring + 8)
-        let big = (height >= 40 ? 15 : 13.5) * k, small = (height >= 40 ? 12.5 : 11.5) * k
+        let text: CGFloat = room - (showIcon ? icon + 10 : 0) - (check == .none ? 0 : ring + 8)
+        let big: CGFloat = (height >= 40 ? 15 : 13.5) * k, small: CGFloat = (height >= 40 ? 12.5 : 11.5) * k
         let title = Look.pick(big, text, true, row.name, row.short)
         RowTap(row: row, m: m) {
             HStack(spacing: 0) {
@@ -218,8 +219,8 @@ struct TodayView: View {
     }
 
     @ViewBuilder private func list(_ rows: [Row], _ size: CGSize, _ k: CGFloat, _ small: Bool) -> some View {
-        let large = family == .systemLarge, rowH = (large ? 46 : small ? 38 : 37) * k, fs = 11.5 * k, foot = fs * 1.2 + 4
-        let room = size.height - ((large ? 21 : 17) + 12.5) * k * 1.2 - 5
+        let large = family == .systemLarge, rowH: CGFloat = (large ? 46 : small ? 38 : 37) * k, fs: CGFloat = 11.5 * k, foot: CGFloat = fs * 1.2 + 4
+        let titleH: CGFloat = large ? 21 : 17, room: CGFloat = size.height - (titleH + 12.5) * k * 1.2 - 5
         let free = m.snap?.pro == false
         let fitAll = Int(room / rowH), fitFoot = Int((room - foot) / rowH)
         // Siphon Free keeps its line; otherwise "+N More" shows only where it doesn't cost a row (the header has the count)
@@ -325,7 +326,7 @@ struct NextUpView: View {
     }
 
     private func wide(_ f: Face, _ size: CGSize, _ k: CGFloat, _ free: Bool) -> some View {
-        let disc: CGFloat = 52, w = size.width - disc - 14 - (f.check == .none ? 0 : 42)
+        let disc: CGFloat = 52, w: CGFloat = size.width - disc - 14 - (f.check == .none ? 0 : 42)
         let title = Look.pick(20 * k, w, true, f.title, f.row?.name ?? "", f.short)
         return VStack(alignment: .leading, spacing: 0) {
             HStack {
@@ -426,9 +427,9 @@ struct TankView: View {
         let known = m.snap?.rowsAreFor(m.now) ?? false
         let rows = m.inOrder((m.snap?.rows(on: m.now) ?? []).filter { $0.tank == t.id })
         let calm = known && rows.isEmpty
-        let headH = (16.5 + 12) * k * 1.2 + 1, chipH = 11.5 * k * 1.2 + 6 + 7
+        let headH: CGFloat = 28.5 * k * 1.2 + 1, chipH: CGFloat = 11.5 * k * 1.2 + 13
         let chips = pills(t, calm, w, k)
-        let room = size.height - headH - (chips.isEmpty ? 0 : chipH) - 4
+        let room: CGFloat = size.height - headH - (chips.isEmpty ? 0 : chipH) - 4
         VStack(alignment: .leading, spacing: 0) {
             TankHead(name: t.name, short: t.short, room: w, k: k, badge: badge, sub: [(whole ? f.full : f.short, f.color)], drop: !whole)
             if !chips.isEmpty { HStack(spacing: 5) { ForEach(chips, id: \.0) { Chip(text: $0.0, ok: $0.1, size: 11.5 * k) } }.padding(.top, 7) }
@@ -497,7 +498,7 @@ struct TankView: View {
     }
 
     @ViewBuilder private func tasks(_ t: Tank, _ rows: [Row], _ w: CGFloat, _ room: CGFloat, _ k: CGFloat) -> some View {
-        let rowH = 35 * k, fs = 11.5 * k, foot = fs * 1.2 + 3, free = m.snap?.pro == false
+        let rowH: CGFloat = 35 * k, fs: CGFloat = 11.5 * k, foot: CGFloat = fs * 1.2 + 3, free = m.snap?.pro == false
         let n0 = max(1, Int((room - (free ? foot : 0)) / rowH)), n = min(rows.count, n0), spare = room - CGFloat(n) * rowH
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(rows.prefix(n).enumerated()), id: \.element.id) { i, r in
@@ -562,17 +563,17 @@ struct WaterView: View {
     @ViewBuilder private func values(_ t: Tank, _ w: CGFloat, _ height: CGFloat, _ k: CGFloat) -> some View {
         let vals = t.testsBadFirst, cols = w >= 270 ? (family == .systemLarge ? 3 : min(5, max(3, vals.count))) : 2
         let warn = t.warnings, ins = m.pro ? t.insights : [], free = m.snap?.pro == false
-        let fs = 11.5 * k, foot = fs * 1.2 + 4, note = 20 * k, gap: CGFloat = 6
-        let tall = 58 * k, low = 43 * k, avail = height - 8
-        let needRows = (vals.count + cols - 1) / cols, keep = (warn.isEmpty ? 0 : note) + (free ? foot : 0)
+        let fs: CGFloat = 11.5 * k, foot: CGFloat = fs * 1.2 + 4, note: CGFloat = 20 * k, gap: CGFloat = 6
+        let tall: CGFloat = 58 * k, low: CGFloat = 43 * k, avail: CGFloat = height - 8
+        let needRows = (vals.count + cols - 1) / cols, keep: CGFloat = (warn.isEmpty ? 0 : note) + (free ? foot : 0)
         // full tiles (with the target under the value) when every value fits that way, else the compact ones
         let full = CGFloat(needRows) * (tall + gap) + keep <= avail || (family == .systemMedium && tall + gap + keep <= avail)
         let tile = full ? tall : low
         let gridRows = max(1, min(needRows, Int((avail - keep + gap) / (tile + gap))))
-        let shown = min(vals.count, gridRows * cols), rest = avail - CGFloat(gridRows) * (tile + gap) - (free ? foot : 0)
-        let nWarn = min(warn.count, max(0, Int(rest / note))), rest2 = rest - CGFloat(nWarn) * note
-        let two = rest2 >= 34 * k, nIns = ins.isEmpty ? 0 : min(ins.count, Int(rest2 / (two ? 34 * k : note)))
-        let rest3 = rest2 - CGFloat(nIns) * (two ? 34 * k : note), hidden = vals.count - shown
+        let shown = min(vals.count, gridRows * cols), rest: CGFloat = avail - CGFloat(gridRows) * (tile + gap) - (free ? foot : 0)
+        let nWarn = min(warn.count, max(0, Int(rest / note))), rest2: CGFloat = rest - CGFloat(nWarn) * note
+        let two = rest2 >= 34 * k, insH: CGFloat = two ? 34 * k : note, nIns = ins.isEmpty ? 0 : min(ins.count, max(0, Int(rest2 / insH)))
+        let rest3: CGFloat = rest2 - CGFloat(nIns) * insH, hidden = vals.count - shown
         VStack(alignment: .leading, spacing: gap) {
             ForEach(0..<gridRows, id: \.self) { r in
                 HStack(spacing: gap) {

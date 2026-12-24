@@ -54,37 +54,13 @@ jobs:
       - name: The web side's iPhone checks
         run: npm install --no-audit --no-fund && node test/test530.js
       - name: Web files, stamped as an iPhone build
-        working-directory: app
         run: |
-          npm ci
-          printf '{"number": %s, "commit": "%s", "date": "%s", "store": "ios", "proForAll": true}\n' "${{ github.run_number }}" "${{ github.sha }}" "$(date -u +%Y-%m-%d)" > www/build.json
-          npm run card
-          npx cap sync ios
-          git diff --exit-code -- ios || { echo "::error::Run npx cap sync ios in app/ and commit app/ios"; exit 1; }
+          app/ios/scripts/web.sh "${{ github.run_number }}" "${{ github.sha }}" true
+          git diff --exit-code -- app/ios || { echo "::error::Run npx cap sync ios in app/ and commit app/ios"; exit 1; }
       - name: A Dynamic Island iPhone
-        run: |
-          python3 - <<'PY' >> "$GITHUB_ENV"
-          import json, re, subprocess
-          d = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"]
-          best = None
-          for rt, devs in d.items():
-              v = re.search(r"iOS-(\d+)-(\d+)", rt)
-              for x in devs if v else []:
-                  n = re.fullmatch(r"iPhone (\d+)(?: Pro)?", x["name"])
-                  if n:
-                      k = (int(v[1]), int(v[2]), int(n[1]), x["name"].endswith("Pro"))
-                      if not best or k > best[0]: best = (k, x["udid"], x["name"])
-          print("SIM=" + best[1]); print("SIM_NAME=" + best[2] + " iOS %d.%d" % best[0][:2])
-          PY
-          grep SIM_NAME "$GITHUB_ENV"
-          xcrun simctl boot "$SIM" 2>/dev/null || true
+        run: app/ios/scripts/sim.sh >> "$GITHUB_ENV"; grep SIM_NAME "$GITHUB_ENV"
       - name: Build (unsigned, for the simulator)
-        run: |
-          xcrun simctl boot "$SIM" || true
-          set -o pipefail
-          xcodebuild build-for-testing -project $APP/App.xcodeproj -scheme Siphon -destination "id=$SIM" -derivedDataPath dd CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM="" > build.log 2>&1 \
-            || { grep -E "error:|error |fatal" build.log | sort -u | head -80; tail -30 build.log; exit 1; }
-          grep -E "\.swift:[0-9]+:[0-9]+: warning" build.log | grep "$APP" | sort -u | head -30 || true
+        run: app/ios/scripts/build.sh
       - name: Made-up tanks and photos for the simulator
         run: node app/ios/scripts/seed.js "$RUNNER_TEMP/seed.js"
       - name: Rules, and every widget at every size
@@ -157,11 +133,7 @@ jobs:
       - name: The newest Xcode here
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"; xcodebuild -version
       - name: Web files, stamped as an iPhone build
-        working-directory: app
-        run: |
-          npm ci
-          printf '{"number": %s, "commit": "%s", "date": "%s", "store": "ios", "proForAll": %s}\n' "${{ github.run_number }}" "${{ github.sha }}" "$(date -u +%Y-%m-%d)" "${{ inputs.pro_for_all && 'true' || 'false' }}" > www/build.json
-          npm run card && npx cap sync ios
+        run: app/ios/scripts/web.sh "${{ github.run_number }}" "${{ github.sha }}" "${{ inputs.pro_for_all && 'true' || 'false' }}"
       - name: Sign, build and send to TestFlight
         env:
           KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}

@@ -89,3 +89,19 @@ Open the red run on GitHub. The last step says what Apple answered. The usual on
 - **Agreement:** Apple has new terms. Accept them at https://developer.apple.com/account and run it again.
 - **Not allowed / 403:** the key's access isn't Admin. Make a new one (step 5) and replace the two key secrets.
 - **Isn't a whole .p8 file:** paste the file's text again with its BEGIN and END lines.
+
+## Plan B: Codemagic (Only If GitHub's Macs Stay Unavailable)
+Codemagic is a service that rents out Macs for building apps. The project is ready for it (`codemagic.yaml`), and nothing runs there until you start it.
+These steps haven't been tried yet, and its buttons may be named a little differently.
+
+- **Cost:** free for a personal account up to a monthly limit. Codemagic announced 250 Mac minutes a month from December 16, 2026 (it was 500).
+  Check the number on their pricing page when you sign up, and don't add a payment card.
+- **What it can see:** it asks for access to your GitHub. Give it this one repository only.
+
+1. Go to https://codemagic.io, sign up with GitHub, and stay on the personal account.
+2. Add an application → GitHub → `ha-animal-room-cards`. If it asks for a project type, choose the one that uses `codemagic.yaml`.
+3. Start a build: branch `main`, workflow **Siphon iPhone Check**. This needs no Apple account.
+4. For TestFlight you would also trust Codemagic with the Apple key, the one exception to "GitHub only" above. That is your choice: step 3 works without it.
+   If you want it, finish steps 1 to 5 above first. Then, in the app's **Environment variables** on Codemagic, add the same four names and
+   values as in step 6, each with **Secure** ticked and the group `apple`. Start **Siphon To TestFlight**.
+5. Builds sent from Codemagic are numbered from 5000. If you go back to GitHub afterwards, tell Claude first: Apple only takes rising numbers.

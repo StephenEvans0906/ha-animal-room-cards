@@ -25,11 +25,13 @@ final class SiphonViewController: CAPBridgeViewController {
         webView?.backgroundColor = SiphonViewController.background
         webView?.scrollView.backgroundColor = SiphonViewController.background
         loading = webView?.observe(\.isLoading) { [weak self] w, _ in 
-            guard !w.isLoading else { return }
-            self?.tellPage()
-            #if DEBUG
-            SiphonSeed.page(w)
-            #endif
+            DispatchQueue.main.async {
+                guard !w.isLoading else { return }
+                self?.tellPage()
+                #if DEBUG
+                SiphonSeed.page(w)
+                #endif
+            }
         }
         NotificationCenter.default.addObserver(self, selector: #selector(tellPage), name: UIContentSizeCategory.didChangeNotification, object: nil)
     }

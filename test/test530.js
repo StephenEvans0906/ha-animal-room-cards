@@ -200,7 +200,8 @@ async function boot({ build = BUILD, platform = "ios", files = {}, plugin, ls = 
   // 8. the iOS project and its workflow keep to the same rules
   {
     const yml = read(".github/workflows/ios.yml");
-    assert.ok(/"store": "ios"/.test(yml), "ios.yml stamps store ios");
+    const cm = read("codemagic.yaml"), web = read("app/ios/scripts/web.sh");
+    assert.ok(/"store": "ios"/.test(web) && [yml, cm].every((x) => x.includes("app/ios/scripts/web.sh")), "both Mac builders stamp store ios");
     const ent = ["app/ios/App/App/Siphon.entitlements", "app/ios/App/Widgets/SiphonWidgets.entitlements"].map(read);
     assert.ok(ent.every((e) => e.includes("group.app.siphon.tanks")) && read("app/ios/App/Shared/SiphonStore.swift").includes('"group.app.siphon.tanks"'), "one App Group");
     const swift = fs.readdirSync(path.join(__dirname, "../app/ios/App/Shared")).concat("../Widgets/SiphonWidgets.swift").filter((f) => /swift$/.test(f)).map((f) => read(`app/ios/App/Shared/${f}`)).join("\n");
