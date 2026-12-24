@@ -557,7 +557,11 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const grp = (title, html, id) => (html ? `<section aria-labelledby="${id}"><h2 class="gh" id="${id}">${esc(title)}</h2>${html}</section>` : "");
     const upcoming = d.upcoming.map((g) => `<h3 class="gh" style="font-weight:500;margin-top:12px">${esc(g.label)}</h3>${g.rows.map((r) => `<div class="task"><button class="trow" data-todayopen="${esc(r.key)}" data-upcoming="1" aria-label="${esc(g.label)}: ${esc(r.title)}, ${esc(r.sub)}"><span class="ti">${ic(KIND_ICON[r.kind] || "note", 22)}</span><span class="tx"><span class="t">${esc(r.title)}</span><span class="s">${esc(r.sub)}</span></span></button></div>`).join("")}`).join("");
     const body = !total && !d.upcoming.length
-      ? `<div class="tempty">${ic("check")}<b>All Caught Up</b>Nothing is due in the next week.</div>`
+      ? (() => { // no tank has a schedule ("No Reminders" at setup): say so, not "All Caught Up"
+        const live = card._model().tanks.filter((t) => !t.archived && !t.broken && !t.planned);
+        const sched = live.some((t) => +t.wcDays > 0 || +t.testDays > 0 || +t.feedDays > 0 || (t.gear || []).some((g) => +g.every > 0) || (Array.isArray(t.doses) && t.doses.length));
+        return live.length && !sched ? `<div class="tempty">${ic("check")}<b>Nothing Scheduled Yet</b>Set how often you change water in a tank's Edit Tank → Schedules, and it shows here when it's due.</div>`
+          : `<div class="tempty">${ic("check")}<b>All Caught Up</b>Nothing is due in the next week.</div>`; })()
       : `${total ? `<div class="prog"><div class="bar" role="progressbar" aria-label="Done Today" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${doneN}" aria-valuetext="${doneN} Of ${total} Done"><i style="width:${total ? Math.round((100 * doneN) / total) : 0}%"></i></div><span>${doneN} Of ${total} Done</span></div>` : `<div class="tempty" style="margin-top:8px">${ic("check")}<b>Nothing Due Today</b></div>`}
         ${grp("Due Now", listHtml(dueNow), "tdue")}${grp("Feeding", listHtml(feeding), "tfeed")}${grp("Done Today", d.done.map(doneHtml).join(""), "tdone")}
         ${!pro && d.due.some((r) => !r.open) ? `<div class="todayfoot"><button class="primary alt" id="todaypro">${ic("star", 20)}Log These From Here With Siphon Pro</button></div>` : ""}

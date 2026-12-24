@@ -8,6 +8,7 @@
 //   tank"), and Diet says what to feed
 // - the Saltwater preset tracks Phosphate
 // - Add Equipment on a tank with none opens Edit Tank with Equipment open and an empty row to fill
+// - Today with tanks but no schedules says "Nothing Scheduled Yet" and where to set one (not "All Caught Up")
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
@@ -85,6 +86,19 @@ const { boot } = require("./app-boot.js");
     const sec = R('details.esect[data-esec="gear"]');
     assert.ok(sec && sec.open, "Equipment's section open");
     assert.strictEqual(RA('#ov [data-row="gear"]').length, 1, "one empty row to fill");
+  }
+  // Today with tanks but no schedule at all ("No Reminders" at setup): "Nothing Scheduled Yet", not "All Caught Up"
+  {
+    const h2 = await boot({ pro: false });
+    ok(await h2.send("fish_tank_update", { add: true, tank: "B1", changes: { group: "Shrimp", wcDays: 0, livestock: [] } }));
+    await h2.tick(80); await h2.tap(h2.$("nav_today"));
+    const txt = () => h2.sq(h2.R("#today").textContent);
+    assert.ok(!+h2.card()._model().tanks[0].wcDays, "no water change schedule");
+    assert.ok(/Nothing Scheduled Yet/.test(txt()) && !/All Caught Up/.test(txt()), "no schedules: says so and where to set one");
+    ok(await h2.send("fish_log", { tank: "B1", type: "wc", pct: 30, date: h2.w.ARC.todayStr() }));
+    ok(await h2.send("fish_tank_update", { tank: "B1", changes: { wcDays: 30 } }));
+    await h2.tick(80); await h2.render();
+    assert.ok(!/Nothing Scheduled Yet/.test(txt()), "a schedule set: the usual Today");
   }
   console.log("ok test800");
   process.exit(0);

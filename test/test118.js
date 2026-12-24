@@ -1,4 +1,4 @@
-// Livestock list tidy-up and capitalized names (test118): rows at 0 hidden behind "▸ N Moved / Sold Out" (aria-expanded;
+// Livestock list tidy-up and capitalized names (test118): rows at 0 hidden behind "▸ N Moved, Sold Or Lost" (aria-expanded;
 // open only while the popup is; Edit Tank still lists them); a long name wraps under its first line (one block beside the
 // photo); livestock names saved capitalized everywhere (titleName: "BN pleco" → "BN Pleco"), plants and supplies not.
 const assert = require("assert");
@@ -60,7 +60,7 @@ const openTank = async (h, name) => { [...h.R.querySelectorAll("[data-open]")].f
 const lsRows = (h) => [...h.R.querySelectorAll(".modal .kv.lsrow")].map((x) => sq(x.querySelector(".lsn").textContent));
 
 (async () => {
-  // ---------- 1. rows at 0: hidden; "▸ N Moved / Sold Out" shows them; closing the popup hides them again ----------
+  // ---------- 1. rows at 0: hidden; "▸ N Moved, Sold Or Lost" shows them; closing the popup hides them again ----------
   {
     const T = rec("Essie's", { id: "es", name: "Essie's", group: "Fish", livestock: [{ name: "Spotted Congo Puffer (Essie)", count: 1 }, { name: "Congo Tetra", count: 0 }, { name: "Cherry Barbs", count: 0 }, { name: "Upside-down Catfish", count: 8 }] });
     const h = await boot({ tanks: [T] });
@@ -68,11 +68,11 @@ const lsRows = (h) => [...h.R.querySelectorAll(".modal .kv.lsrow")].map((x) => s
     await openTank(h, "Essie's");
     assert.deepStrictEqual(lsRows(h), ["Spotted Congo Puffer (Essie)", "Upside-down Catfish"]);
     const b = h.$("lsgone");
-    assert.strictEqual(sq(b.textContent), "▸ 2 Moved / Sold Out"); assert.strictEqual(b.getAttribute("aria-expanded"), "false");
+    assert.strictEqual(sq(b.textContent), "▸ 2 Moved, Sold Or Lost"); assert.strictEqual(b.getAttribute("aria-expanded"), "false");
     b.click(); await tick();
-    assert.strictEqual(h.$("lsgone").getAttribute("aria-expanded"), "true"); assert.strictEqual(sq(h.$("lsgone").textContent), "▾ 2 Moved / Sold Out");
+    assert.strictEqual(h.$("lsgone").getAttribute("aria-expanded"), "true"); assert.strictEqual(sq(h.$("lsgone").textContent), "▾ 2 Moved, Sold Or Lost");
     const out = [...h.R.querySelectorAll("#lsgonelist .kv")];
-    assert.deepStrictEqual(out.map((x) => sq(x.textContent)), ["Congo Tetra0 · Moved / Sold Out", "Cherry Barbs0 · Moved / Sold Out"]);
+    assert.deepStrictEqual(out.map((x) => sq(x.textContent)), ["Congo Tetra0 · Moved, Sold Or Lost", "Cherry Barbs0 · Moved, Sold Or Lost"]);
     assert.ok(out.every((x) => x.classList.contains("muted")), "muted, as before");
     h.$("lsgone").click(); await tick(); assert.ok(!h.$("lsgonelist"), "tap again hides");
     h.$("lsgone").click(); await tick(); h.$("close").click(); await tick(); await openTank(h, "Essie's");
@@ -84,7 +84,7 @@ const lsRows = (h) => [...h.R.querySelectorAll(".modal .kv.lsrow")].map((x) => s
     // the row stays in the data: a later Added lands on it
     await openTank(h, "Essie's"); h.set("ev", "added"); await tick(); h.set("f_what_sel", "Congo Tetra"); await tick(); h.$("f_count").value = "2"; await h.tap("#logbtn"); await tick(200);
     assert.strictEqual(tankOf(h, "es").livestock.find((x) => x.name === "Congo Tetra").count, 2);
-    assert.ok(lsRows(h).includes("Congo Tetra"), "back in the list"); assert.strictEqual(sq(h.$("lsgone").textContent), "▸ 1 Moved / Sold Out");
+    assert.ok(lsRows(h).includes("Congo Tetra"), "back in the list"); assert.strictEqual(sq(h.$("lsgone").textContent), "▸ 1 Moved, Sold Or Lost");
   }
   // ---------- 2. a long name is one block beside the photo, the count at the top right ----------
   {
