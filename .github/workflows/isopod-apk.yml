@@ -81,6 +81,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: apps/isopod/scripts }
       - uses: actions/download-artifact@v4
         with: { name: isopod-grove-apk, path: apk }
       - name: Let the emulator use hardware acceleration
@@ -96,20 +98,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: |
-            mkdir -p shots
-            adb install -r apk/*.apk
-            PKG=$(adb shell pm list packages | tr -d '\r' | sed -n 's/^package://p' | grep -E 'isopod' | head -1); echo "package: $PKG"; test -n "$PKG"
-            adb logcat -c
-            adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
-            sleep 25
-            adb exec-out screencap -p > shots/1-start.png
-            adb shell input tap 540 1150 || true; sleep 4; adb exec-out screencap -p > shots/2-tap.png
-            adb logcat -d > shots/logcat.txt
-            if grep -E "FATAL EXCEPTION|AndroidRuntime: Process: $PKG" shots/logcat.txt; then echo "the app crashed"; exit 1; fi
-            adb shell pidof "$PKG" || { echo "the app isn't running"; exit 1; }
-            if grep -E "Capacitor/Console.*Uncaught" shots/logcat.txt; then echo "page errors (see above)"; exit 1; fi
-            echo "started fine"
+          script: bash apps/isopod/scripts/emulator-check.sh apk shots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
