@@ -58,6 +58,8 @@ const fxCounted = (d) => !!d.fx && typeof d.fx === "object" && "count" in d.fx;
 // a Bought adds to the bin's count only when script.isopod_log counted it (its fx has the count it replaced); older Bought
 // entries never changed a count, and a new bin's starter culture is noCount
 const buyCounts = (d) => d.event === "Bought" && !d.noCount && !!d.fx && typeof d.fx === "object" && "count" in d.fx;
+// a Count Update dated before the bin was added says nothing about this bin: it stays in the log and the count is left alone
+const preAdded = (d, added) => d.event === "Count Update" && String(d.date || "") < careIso(added);
 const evSk = (d) => (isFinite(+d.sortKey) && +d.sortKey ? +d.sortKey : d.date ? dnum(d.date) : 0);
 const subQty = (d) => { const t = String(d.qty ?? "").trim(); return /^\d+$/.test(t) ? +t : null; };
 const IsoLogic = {
@@ -156,7 +158,9 @@ const IsoLogic = {
       else if (latest && remLast) next.problem = said(latest);
       else if (remLast && remLast.fx && "problem" in remLast.fx) next.problem = remLast.fx.problem;
     }
-    if (all.some((x) => CNT_EV.includes(x.event))) {
+    const counts = (d) => CNT_EV.includes(d.event) && !preAdded(d, b.added);
+    if (all.some(counts)) {
+      ents = ents.filter((x) => !preAdded(x.d, b.added)); removed = removed.filter(counts); added = added.filter(counts);
       const cb = b.countBase;
       let base = cb && typeof cb === "object" && isFinite(+cb.at) ? { n: cb.n == null ? null : +cb.n, text: cb.text || "", at: +cb.at, seen: Array.isArray(cb.seen) ? cb.seen.slice(-50) : [] } : null;
       if (!base) { const c = binCount(pre || b); base = { n: c.n, text: c.n == null ? c.text : "", at: (pre ? t0 : Date.now()) - 1, seen: [] }; }
@@ -227,7 +231,7 @@ const isoLog = (bin, input, opts = {}) => {
   let out = next;
   const fwd = (k) => { if (d > (careIso(old[k]) || "")) out = { ...out, [k]: d }; };
   if (ev === "Misted & Fed") fwd("last_care"); else if (ev === "Protein") fwd("protein"); else if (ev === "Calcium") fwd("calcium");
-  else if (ev === "Count Update" && q !== "") { out = nq != null ? { ...bare(), count: nq, ...(/^[\d,]+$/.test(q) ? {} : { countNote: q }) } : { ...bare(), count: q, countNote: q }; }
+  else if (ev === "Count Update" && q !== "" && !preAdded({ event: ev, date: d }, old.added)) { out = nq != null ? { ...bare(), count: nq, ...(/^[\d,]+$/.test(q) ? {} : { countNote: q }) } : { ...bare(), count: q, countNote: q }; }
   else if (["Sold", "Traded", "Loss"].includes(ev) && /^\d+$/.test(q) && have != null) out = { ...bare(), count: Math.max(0, have - +q) };
   else if (buy) out = { ...bare(), count: (have != null ? have : 0) + +q };
   else if (["Split In", "Arrived"].includes(ev) && /^\d+$/.test(q)) out = { ...bare(), count: (have != null ? have : 0) + +q };

@@ -1,6 +1,6 @@
 // Isopod Phase I9 (test258): app/www/isopodlogic.js. isoLog is a JavaScript copy of script.isopod_log: each case below is what
 // Home Assistant's script did with a throwaway bin on 2026-12-23 (recorded live), and isoLog must give the same entry, bin
-// and tended check. Also: the module loads in Node and in the bundle, and the card uses it (one copy of the rules).
+// and tended check (2b was recorded later, see there). Also: the module loads in Node and in the bundle, and the card uses it (one copy of the rules).
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
@@ -52,6 +52,49 @@ const steps = (start, list, status = "needs_action") => {
   assert.strictEqual(a.next.count, 15); assert.strictEqual(a.entry.pair, "p-test"); assert.strictEqual(b.next.count, 23);
   const [c] = steps({}, [[{ event: "Split In", quantity: "5", pair: "p-test" }, 4]]); assert.strictEqual(c.next.count, 5);
   const [t] = steps({}, [[{ event: "Litter / Substrate Top-Up" }, 5]]); assert.strictEqual(t.next.topup, TODAY);
+}
+// 2b. a Count Update dated before the bin's added date is logged and leaves the count alone (recorded 2026-12-24 from the script
+// itself, run in a separate Home Assistant with a made-up bin). null: the script didn't write to the bin.
+{
+  const rec = [
+    ["before added", {"count": 40, "countNote": "35-45", "added": "Dec 9, 2026"}, {"event": "Count Update", "quantity": "12", "date": "2026-12-08"},
+      "Dec 8 · Zz · Count Update 12", {"type": "event", "id": "ha-1797973200000", "date": "2026-12-08", "sortKey": 1796763600000, "species": "Zz", "event": "Count Update", "qty": 12, "fx": {"bin": "Zz", "at": 1797973200000, "count": 40, "countNote": "35-45"}, "updated": 1797973200000, "v": 1},
+      null],
+    ["range, ISO added", {"count": 40, "added": "2026-12-09"}, {"event": "Count Update", "quantity": "20-30", "date": "2025-12-31"},
+      "Dec 31 · Zz · Count Update 20-30", {"type": "event", "id": "ha-1797973200000", "date": "2025-12-31", "sortKey": 1767214800000, "species": "Zz", "event": "Count Update", "qty": "20-30", "fx": {"bin": "Zz", "at": 1797973200000, "count": 40, "countNote": ""}, "updated": 1797973200000, "v": 1},
+      null],
+    ["uncounted bin", {"added": "Dec 11, 2026"}, {"event": "Count Update", "quantity": "12", "date": "2026-12-10"},
+      "Dec 10 · Zz · Count Update 12", {"type": "event", "id": "ha-1797973200000", "date": "2026-12-10", "sortKey": 1796936400000, "species": "Zz", "event": "Count Update", "qty": 12, "fx": {"bin": "Zz", "at": 1797973200000, "count": "", "countNote": ""}, "updated": 1797973200000, "v": 1},
+      null],
+    ["on the added day", {"count": 40, "countNote": "35-45", "added": "Dec 9, 2026"}, {"event": "Count Update", "quantity": "12", "date": "2026-12-09"},
+      "Dec 9 · Zz · Count Update 12", {"type": "event", "id": "ha-1797973200000", "date": "2026-12-09", "sortKey": 1796850000000, "species": "Zz", "event": "Count Update", "qty": 12, "fx": {"bin": "Zz", "at": 1797973200000, "count": 40, "countNote": "35-45"}, "updated": 1797973200000, "v": 1},
+      {"count": 12, "added": "Dec 9, 2026", "updated": 1797973200000, "v": 1}],
+    ["after added", {"count": 40, "added": "Dec 9, 2026"}, {"event": "Count Update", "quantity": "12"},
+      "Dec 22 · Zz · Count Update 12", {"type": "event", "id": "ha-1797973200000", "date": "2026-12-22", "sortKey": 1797973200000, "species": "Zz", "event": "Count Update", "qty": 12, "fx": {"bin": "Zz", "at": 1797973200000, "count": 40, "countNote": ""}, "updated": 1797973200000, "v": 1},
+      {"count": 12, "added": "Dec 9, 2026", "updated": 1797973200000, "v": 1}],
+    ["no added date", {"count": 40}, {"event": "Count Update", "quantity": "12", "date": "2020-01-01"},
+      "Jan 1 · Zz · Count Update 12", {"type": "event", "id": "ha-1797973200000", "date": "2020-01-01", "sortKey": 1577912400000, "species": "Zz", "event": "Count Update", "qty": 12, "fx": {"bin": "Zz", "at": 1797973200000, "count": 40, "countNote": ""}, "updated": 1797973200000, "v": 1},
+      {"count": 12, "updated": 1797973200000, "v": 1}],
+    ["loss before added", {"count": 40, "added": "Dec 9, 2026"}, {"event": "Loss", "quantity": "3", "date": "2026-12-08"},
+      "Dec 8 · Zz · Loss 3", {"type": "event", "id": "ha-1797973200000", "date": "2026-12-08", "sortKey": 1796763600000, "species": "Zz", "event": "Loss", "qty": 3, "fx": {"bin": "Zz", "at": 1797973200000, "count": 40, "countNote": ""}, "updated": 1797973200000, "v": 1},
+      {"count": 37, "added": "Dec 9, 2026", "updated": 1797973200000, "v": 1}],
+  ];
+  for (const [name, start, input, summary, entry, after] of rec) {
+    const r = L.isoLog(bin(start), { species: "Zz", ...input }, { now: 1797973200000, today: TODAY });
+    assert.strictEqual(r.summary, summary, name);
+    assert.deepStrictEqual(r.entry, entry, name);
+    assert.deepStrictEqual(r.next, after || start, name);
+  }
+  // the card's recount after a save, an edit or a delete keeps to the same rule
+  const it = (id, date, qty, o) => ({ it: {}, d: { type: "event", id, species: "Zz", event: "Count Update", qty, date, sortKey: Date.parse(`${date}T19:00:00Z`), fx: { bin: "Zz", at: 5e12 }, ...o } });
+  const item = { ...bin({ id: "b", count: 40, added: "Dec 9, 2026" }), summary: "Zz" }, early = it("e", "2026-12-08", 12), t0 = Date.parse("2026-12-22T19:00:00Z");
+  const saved = L.IsoLogic.fix(item, [early], { added: [early.d], pre: { count: 40, added: "Dec 9, 2026" }, t0 }).next;
+  assert.strictEqual(saved.count, 40, "saving it");
+  assert.strictEqual(L.IsoLogic.fix(item, [], { removed: [early.d], t0 }).next.count, 40, "deleting it");
+  const moved = it("e", "2026-12-10", 12);
+  assert.strictEqual(L.IsoLogic.fix(item, [moved], { removed: [early.d], added: [moved.d], pre: { count: 40 }, t0 }).next.count, 12, "its date corrected to after the bin was added: it counts");
+  const loss = it("l", "2026-12-11", 3, { event: "Loss" });
+  assert.strictEqual(L.IsoLogic.fix(item, [early, loss], { added: [loss.d], pre: { count: 40 }, t0 }).next.count, 37, "a later entry doesn't bring it back");
 }
 // 3. refusals as the script gives them
 assert.strictEqual(J(L.isoLog(null, { species: "Nope", event: "Protein" }, { now: 1, today: TODAY })), J({ ok: false, error: "No bin named Nope" }));

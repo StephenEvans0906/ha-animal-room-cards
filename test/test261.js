@@ -96,7 +96,8 @@ const add = (h, u, name, d) => h.data["todo.isopods"].push({ uid: u, summary: na
   assert.strictEqual(h.bd("Zebra").count, undefined, "F");
   // moving an old Count Update to another bin says the source count was kept
   h = make(); await bin(h, { count: "30" }); h.script("isopod_add", { species: "Other", count: "10" }); await tick();
-  await h.log("Count Update", "Zebra", { quantity: 40, date: "2026-09-10" });
+  const born = h.today ? h.today() : null; assert.ok(born); h.addDays(5); // (dated after the bin was added: an earlier one is only a log line)
+  await h.log("Count Update", "Zebra", { quantity: 40, date: new Date(Date.parse(born) + 86400000).toISOString().slice(0, 10) });
   const r = await h.edit(uid(h, (d) => d.event === "Count Update"), { species: "Other" });
   assert.ok(/Zebra Count Kept/.test(r.note), J(r));
   // a backdated Split and Arrived recount from the log (a Count Update after them already says the number)
