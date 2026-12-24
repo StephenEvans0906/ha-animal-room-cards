@@ -40,7 +40,9 @@ To turn the Reptile or Isopod card into an app, follow `docs/APP_PLAYBOOK.md`.
    `title` like "🛠️ Workshop: done" / "🛠️ Workshop: needs you" and a one-line `message` (under ~90
    characters so it isn't cut off), plus `data: {channel: "Workshop", tag: "workshop"}`. When the job built a new APK, also add
    `clickAction` with the APK link to `data`, so tapping the ping downloads it. One ping per job,
-   not per step. Never send these to anyone else.
+   not per step. Never send these to anyone else. From 10 PM to 7 AM Arizona time (Stephen, 23 Dec 2026)
+   the ping must be silent: use `channel: "Workshop Quiet"` and add `importance: "low"` (same tag). Check the time with
+   `TZ=America/Phoenix date +%H` before sending. This covers "needs you" pings too.
 
 6. Time estimates (Stephen, 23 Dec 2026): every time a job starts, tell Stephen how long it should take
    (a range plus a clock time in Stephen's local time, Arizona: America/Phoenix, UTC-7, no daylight saving; never UTC). When it ends, log quoted vs actual in `docs/playbook/ESTIMATES.md`
