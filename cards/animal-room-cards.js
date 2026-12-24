@@ -1452,7 +1452,8 @@ class FishRoomCard extends RoomCardBase {
   // The model only depends on the three lists and today's date, so it is rebuilt only when one of those changes
   // (a list that changes is always replaced by a new array, never edited in place).
   _model() {
-    const a = this._items(F_LOG), b = this._items(F_TANKS), c = this._items(F_SUP), today = todayStr(), tu = TU, k = this._modelKey; // TU (shown temperature unit) also changes the tests' in-range checks
+    // (the lists themselves, not _items(): a list not loaded yet is a new [] on every call, and would rebuild the model each time)
+    const D = this._data || {}, a = D[F_LOG], b = D[F_TANKS], c = D[F_SUP], today = todayStr(), tu = TU, k = this._modelKey; // TU (shown temperature unit) also changes the tests' in-range checks
     if (k && k.a === a && k.b === b && k.c === c && k.today === today && k.tu === tu) return this._modelVal;
     this._modelVal = this._buildModel(); this._modelKey = { a, b, c, today, tu }; this._modelBuilds = (this._modelBuilds || 0) + 1;
     return this._modelVal;
