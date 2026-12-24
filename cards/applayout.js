@@ -423,6 +423,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .startadd { padding: 0 4px; min-height: 48px; }
 /* Log sheet: a bottom sheet over everything */
 .overlay.bsheet { background: rgba(0,0,0,.62) !important; align-items: flex-start !important; flex-direction: column; z-index: 1000; }
+.overlay.bsheet { padding-bottom: var(--kb, 0px) !important; } /* (iPhone: the sheet sits above the keyboard, which doesn't shorten the page; ios.js sets --kb) */
 .bsheet .modal { margin-top: auto !important; min-height: 0; max-width: 640px !important; margin: 0 auto; border-radius: var(--r4) var(--r4) 0 0 !important; background: var(--a-s1) !important; padding: 0 0 calc(16px + var(--ib) + var(--toastlift, 0px)) !important; }
 .bsheet .handle { width: 32px; height: 4px; border-radius: 2px; background: var(--a-mu); opacity: .5; margin: 10px auto 2px; }
 .bsheet .mhead { position: static !important; background: none !important; margin: 0 !important; padding: 0 4px 0 var(--sp5) !important; }
