@@ -21,7 +21,7 @@ enum ReminderSchedule {
     static func items(plan: [String: Any], state: SiphonStore.State, now: Date) -> [Item] {
         guard (plan["pro"] as? NSNumber)?.boolValue == true else { return [] }
         let today = Day.string(now), single = (plan["single"] as? NSNumber)?.boolValue ?? false
-        let all = (plan["days"] as? [[String: Any]] ?? []).compactMap { d -> PlanDay? in PlanDay(d) }
+        let all = (plan["days"] as? [[String: Any]] ?? []).compactMap { d -> PlanDay? in PlanDay(d, plan: plan) }
         let days = all.filter { $0.remind && $0.date >= today && $0.at > now }.sorted { $0.at < $1.at }
         var out = snoozed(all, state, now)
         var room = limit - out.count
@@ -42,10 +42,10 @@ enum ReminderSchedule {
 
     struct PlanDay {
         let date: String, at: Date, remind: Bool, title: String, lines: [String], tasks: [[String: Any]]
-        init?(_ d: [String: Any]) {
+        init?(_ d: [String: Any], plan: [String: Any] = [:]) {
             guard let date = d["date"] as? String, let ms = (d["at"] as? NSNumber)?.doubleValue, ms > 0 else { return nil }
             self.date = date
-            at = Date(timeIntervalSince1970: ms / 1000)
+            at = ReminderSchedule.dayAt(date: date, time: plan["time"] as? String, sent: Date(timeIntervalSince1970: ms / 1000), zone: plan["zone"] as? String, tz: .current)
             remind = (d["remind"] as? NSNumber)?.boolValue ?? false
             title = d["title"] as? String ?? "Siphon"
             lines = (d["lines"] as? [String] ?? []).filter { !$0.isEmpty }
@@ -64,6 +64,18 @@ enum ReminderSchedule {
         }
     }
 
+    /// When a day's reminder comes. The app worked "at" out in the time zone it names ("zone"): in that zone it stands
+    /// (daylight saving included); in another one (a trip) it is the date at the plan's time where the iPhone is now, as
+    /// Android does (ReminderClock.java). A plan without a zone (an older app) keeps "at".
+    static func dayAt(date: String, time: String?, sent: Date, zone: String?, tz: TimeZone) -> Date {
+        guard let zone, !zone.isEmpty, zone != tz.identifier else { return sent }
+        let t = (time ?? "").split(separator: ":").compactMap { Int($0) }, d = date.split(separator: "-").compactMap { Int($0) }
+        guard t.count == 2, d.count == 3, (0..<24).contains(t[0]), (0..<60).contains(t[1]) else { return sent }
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = tz
+        return cal.date(from: DateComponents(year: d[0], month: d[1], day: d[2], hour: t[0], minute: t[1])) ?? sent
+    }
+
     static func line(_ row: [String: Any]) -> String {
         let late = (row["late"] as? NSNumber)?.intValue ?? 0, sub = row["sub"] as? String ?? ""
         return [sub, late > 0 ? "\(late)d Overdue" : ""].filter { !$0.isEmpty }.joined(separator: " · ")
@@ -75,12 +87,22 @@ enum ReminderSchedule {
                     thread: thread, sound: sound, key: key, row: try? JSONSerialization.data(withJSONObject: row, options: .sortedKeys))
     }
 
-    /// "later" is 2 hours from now, "tomorrow" is tomorrow at the reminder time (9:00 AM when unset).
+    /// The quiet night: a 2-hour snooze that would come at 10 PM or later, or before 7 AM, waits for the reminder time.
+    static let nightFrom = 22, nightTo = 7
+
+    /// "later" is 2 hours from now (in the quiet night: the next reminder time instead), "tomorrow" is tomorrow at the
+    /// reminder time (9:00 AM when unset). Same rule as Android's ReminderClock.snoozeAt.
     static func snoozeTime(_ plan: [String: Any], tomorrow: Bool, now: Date) -> Date {
-        guard tomorrow else { return now.addingTimeInterval(laterSeconds) }
         let p = (plan["time"] as? String ?? "09:00").split(separator: ":").compactMap { Int($0) }, cal = Calendar.current
+        let hh = p.first ?? 9, mm = p.count > 1 ? p[1] : 0
+        if !tomorrow {
+            let later = now.addingTimeInterval(laterSeconds), h = cal.component(.hour, from: later)
+            if h < nightFrom, h >= nightTo, cal.isDate(later, inSameDayAs: now) { return later }
+            // just after midnight: today's reminder time, when it's still ahead
+            if cal.component(.hour, from: now) < nightTo, let s = cal.date(bySettingHour: hh, minute: mm, second: 0, of: now), s > later { return s }
+        }
         let d = cal.date(byAdding: .day, value: 1, to: now) ?? now
-        return cal.date(bySettingHour: p.first ?? 9, minute: p.count > 1 ? p[1] : 0, second: 0, of: d) ?? d
+        return cal.date(bySettingHour: hh, minute: mm, second: 0, of: d) ?? d
     }
 
     // MARK: booking
@@ -112,7 +134,7 @@ enum ReminderSchedule {
 
     private static func tidy(_ state: SiphonStore.State, _ now: Date) async {
         let center = UNUserNotificationCenter.current(), today = Day.string(now), pro = (state.plan["pro"] as? NSNumber)?.boolValue ?? false
-        let day = (state.plan["days"] as? [[String: Any]] ?? []).compactMap(PlanDay.init).first { $0.date == today }
+        let day = (state.plan["days"] as? [[String: Any]] ?? []).compactMap { PlanDay($0, plan: state.plan) }.first { $0.date == today }
         let due = Dictionary((day?.tasks ?? []).map { ($0["key"] as? String ?? "", $0) }, uniquingKeysWith: { a, _ in a })
         let gone = await center.deliveredNotifications().filter { n in
             let id = n.request.identifier
