@@ -17,43 +17,38 @@ const COLORS = [
 const THEMES = new Set(["space", "ocean", "jungle", "dino", "popstar"]);
 // Dino theme: volcano, hills, a long-neck and a T. rex, drawn here so nothing has to load.
 // data-pet lists what a tap does (one class at a time, in turn). The .prog group follows the chores, see PROGRESS.
-// Parts with class xm show only while the art has the xmas class (see _decorate).
-const HAT = `<path d="M-13 0C-11 -17 3 -24 19 -13L14 -8C10 -10 10 -6 12 0Z" fill="#d8323c"/><rect x="-16" y="-3" width="31" height="7" rx="3.5" fill="#fff"/><circle cx="18" cy="-10" r="4.5" fill="#fff"/>`;
-const SNOW = `<g class="xm snow" fill="#fff">${Array.from({ length: 20 }, (_, i) => `<circle cx="${(i * 97) % 418}" cy="-6" r="${1.6 + (i % 3) * 0.7}" style="--d:${-((i * i * 17 + i * 5) % 89) / 10}s"/>`).join("")}</g>`;
+// Holiday parts go in the data-h slots (cards/scene-holidays.js, cards/holiday-art.js).
 const DINO_ART =
-  `<svg class="art" viewBox="0 0 420 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">` +
+  `<svg class="art" viewBox="0 0 420 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g data-h="sky"></g>` +
   `<g data-pet="erupt" data-ms="3000"><path d="M150 170 L208 62 Q222 54 238 62 L300 170Z" fill="#5b3a2e"/>` +
   `<path class="flow" d="M214 70 Q206 104 192 130 T176 168 H196 Q206 140 216 118 L221 86 Q230 120 246 142 L256 168 H276 Q262 136 248 112 T236 70Z" fill="#ff5a1f"/>` +
   `<path d="M208 62 Q222 54 238 62 L246 80 Q238 90 232 78 Q226 104 218 80 Q210 92 202 74Z" fill="#ff7a2f"/>` +
   `<g class="lava">${[[-58, 40], [-34, 62], [-12, 50], [12, 66], [34, 52], [60, 38]].map(([x, y], i) => `<circle cx="222" cy="58" r="${5 + (i % 3)}" fill="${i % 2 ? "#ffd23f" : "#ff7a2f"}" style="--x:${x}px;--y:${-y}px;--f:${70 - y / 3}px"/>`).join("")}</g></g>` +
   `<g class="smoke" fill="#f3d9b0" opacity=".55"><circle cx="222" cy="42" r="11"/><circle cx="236" cy="28" r="14"/><circle cx="256" cy="16" r="11"/></g>` +
-  `<path d="M0 150 Q90 112 190 150 T420 140 V210 H0Z" fill="#2f6b3a"/><path class="xm" d="M0 151 Q90 113 190 151 T420 141" stroke="#fff" stroke-width="7" fill="none"/>` +
+  `<path d="M0 150 Q90 112 190 150 T420 140 V210 H0Z" fill="#2f6b3a"/><g data-h="mid"></g><g data-h="hill"></g>` +
   `<g data-pet="stomp">` +
   `<path d="M22 176 Q42 158 60 146 Q80 128 112 134 Q130 136 136 118 Q142 92 146 74 Q150 56 168 56 Q184 57 185 66 Q184 73 170 73 Q163 74 161 88 Q158 118 152 140 Q148 158 140 164 L140 192 H126 L124 168 Q104 174 88 168 L88 192 H74 L70 160 Q48 172 22 176Z" fill="#7ccf6b"/>` +
   `<circle cx="168" cy="63" r="2.6" fill="#12301a"/>` +
-  `<g fill="#58ad4d"><circle cx="86" cy="146" r="5"/><circle cx="102" cy="142" r="6"/><circle cx="118" cy="148" r="5"/></g><path class="xm" d="M140 100Q150 109 162 103L160 112Q157 114 154 114L160 133H150L146 114Q141 112 138 108Z" fill="#d8323c"/></g>` +
+  `<g fill="#58ad4d"><circle cx="86" cy="146" r="5"/><circle cx="102" cy="142" r="6"/><circle cx="118" cy="148" r="5"/></g><g data-h="neck"></g><g data-h="neckhat" transform="translate(163 58) rotate(-4) scale(.95)"></g></g>` +
   `<g data-pet="roar" data-ms="1900">` +
   `<path d="M404 176 Q380 166 366 146 Q352 128 330 126 Q318 124 318 112 Q318 100 306 94 Q290 86 270 92 Q258 96 260 106 L282 110 L262 114 Q266 124 284 124 Q292 126 292 138 L280 144 L284 149 L295 146 Q298 160 308 166 L304 184 L294 192 H316 L322 170 L338 168 L342 184 L334 192 H356 L354 160 Q378 176 404 176Z" fill="#ff9f43"/>` +
   `<circle cx="292" cy="99" r="3" fill="#3a1d05"/>` +
-  `<path d="M264 107 l4 5 l4 -4 l4 5 l4 -3Z" fill="#fff"/><g class="xm" transform="translate(291 92) rotate(8) scale(1.15)">${HAT}</g></g>` +
+  `<path d="M264 107 l4 5 l4 -4 l4 5 l4 -3Z" fill="#fff"/><g data-h="rex" transform="translate(291 92) rotate(8) scale(1.15)"></g></g>` +
   `<g class="say"><path d="M186 84 H246 Q254 84 254 92 V96 L264 102 L254 106 V110 Q254 118 246 118 H186 Q178 118 178 110 V92 Q178 84 186 84Z" fill="#fff"/><text x="216" y="107" text-anchor="middle" font-size="17" font-weight="800" fill="#7a2f1d">ROAR!</text></g>` +
-  `<path d="M0 188 Q110 172 220 188 T420 184 V210 H0Z" fill="#1f4d2a"/><path class="xm" d="M0 189 Q110 173 220 189 T420 185" stroke="#fff" stroke-width="6" fill="none"/>` +
-  `<g stroke="#3f8d47" stroke-width="5" stroke-linecap="round" fill="none"><path d="M210 200 Q206 178 192 170 M210 200 Q211 176 214 166 M210 200 Q216 180 232 174"/><path d="M400 204 Q396 186 386 180 M400 204 Q402 184 408 178"/></g><g class="prog"></g>${SNOW}` +
+  `<path d="M0 188 Q110 172 220 188 T420 184 V210 H0Z" fill="#1f4d2a"/><g data-h="ground"></g>` +
+  `<g stroke="#3f8d47" stroke-width="5" stroke-linecap="round" fill="none"><path d="M210 200 Q206 178 192 170 M210 200 Q211 176 214 166 M210 200 Q216 180 232 174"/><path d="M400 204 Q396 186 386 180 M400 204 Q402 184 408 178"/></g><g class="prog"></g><g data-h="front"></g>` +
   `</svg>`;
 
 // Pop star theme: a dancer in profile, up on his toes, hand on the fedora, gloved arm thrown back, in colored smoke.
 const FLOOR = [[168, 46, 178, 54], [178, 54, 191, 64.4], [191, 64.4, 210, 79.6]].map(([y, a, y2, b], k) => Array.from({ length: 10 }, (_, i) =>
   `<path d="M${210 + (i - 5) * a} ${y}H${210 + (i - 4) * a}L${210 + (i - 4) * b} ${y2}H${210 + (i - 5) * b}Z" fill="${(k === 1 ? ["#ff5fa2", "#a76bff", "#ff8a3a"] : ["#7dff9b", "#ffd23f", "#5ad1ff"])[i % 3]}" opacity="${(i + k) % 2 ? 0.5 : 0.95}"/>`).join("")).join("");
-const TREE = `<g class="xm"><path d="M56 170H68V184H56Z" fill="#6b4427"/><path d="M62 84L84 114H74L94 142H82L106 173H18L42 142H30L50 114H40Z" fill="#1f7a45"/><path d="M62 72L65 80L73 80L67 85L69 93L62 88L55 93L57 85L51 80L59 80Z" fill="#ffd23f"/>` +
-  `<g class="bulbs">${[[62, 102], [52, 122], [71, 125], [44, 148], [62, 142], [82, 150], [32, 166], [54, 164], [74, 165], [93, 167]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${["#ff5fa2", "#ffd23f", "#5ad1ff"][i % 3]}"/>`).join("")}</g>` +
-  `<path d="M92 168H116V188H92Z" fill="#d8323c"/><path d="M104 168V188M92 177H116" stroke="#fff" stroke-width="3"/><path d="M8 172H28V188H8Z" fill="#5a8fe6"/><path d="M18 172V188" stroke="#ffd23f" stroke-width="3"/></g>`;
 const POP_ART =
   `<svg class="art" viewBox="0 0 420 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">` +
   `<defs><linearGradient id="sm" x1="0" x2="1"><stop offset="0" stop-color="#e08a12"/><stop offset=".42" stop-color="#c58a86"/><stop offset=".6" stop-color="#5a8fe6"/><stop offset="1" stop-color="#0b46c4"/></linearGradient><radialGradient id="pf"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="dk"><stop offset="0" stop-color="#120b22" stop-opacity=".7"/><stop offset="1" stop-color="#120b22" stop-opacity="0"/></radialGradient></defs>` +
   `<rect width="420" height="210" fill="url(#sm)"/>` +
   `<g fill="url(#dk)"><ellipse cx="20" cy="30" rx="80" ry="50"/><ellipse cx="70" cy="125" rx="60" ry="34"/><ellipse cx="400" cy="20" rx="80" ry="46"/><ellipse cx="370" cy="150" rx="70" ry="30"/></g>` +
   `<g fill="url(#pf)"><ellipse cx="215" cy="90" rx="110" ry="90"/><ellipse cx="110" cy="70" rx="70" ry="40"/><ellipse cx="320" cy="85" rx="80" ry="46"/><ellipse cx="150" cy="160" rx="90" ry="30"/></g>` +
-  `<g class="floor" stroke="#120b22" stroke-width="2.5">${FLOOR}</g>${TREE}<g class="prog"></g>` +
+  `<g data-h="back"></g><g class="floor" stroke="#120b22" stroke-width="2.5">${FLOOR}</g><g data-h="floor"></g><g class="prog"></g>` +
   `<g class="dancer" data-pet="spin,glide,toes" data-ms="2600"><rect x="165" y="8" width="112" height="178" fill="transparent"/><ellipse cx="208" cy="184" rx="44" ry="6" fill="#fff" opacity=".6"/><g transform="translate(128 -64) scale(.178)">` +
   `<g transform="translate(62 -6)"><path d="M272 1084 L352 1092 Q398 1165 436 1236 L396 1262 Q336 1190 286 1146Z" fill="#07060c"/><path d="M394 1258 L436 1232 L456 1268 L416 1298Z" fill="#fff"/><path d="M410 1294 L456 1262 Q500 1262 512 1290 Q484 1326 468 1366 Q446 1392 408 1382 Q402 1334 410 1294Z" fill="#07060c"/></g><path d="M272 1084 L352 1092 Q398 1165 436 1236 L396 1262 Q336 1190 286 1146Z" fill="#07060c"/><path d="M394 1258 L436 1232 L456 1268 L416 1298Z" fill="#fff"/><path d="M410 1294 L456 1262 Q500 1262 512 1290 Q484 1326 468 1366 Q446 1392 408 1382 Q402 1334 410 1294Z" fill="#07060c"/>` +
   `<path d="M520 620 Q600 730 622 880 Q580 870 540 905Z" fill="#07060c"/>` +
@@ -67,7 +62,7 @@ const POP_ART =
   `<path d="M392 540 Q352 580 326 642 Q300 706 286 786 Q264 748 270 702 Q296 616 340 588 Q366 566 392 540Z" fill="#07060c"/>` +
   `<path d="M284 800 L286 768" stroke="#07060c" stroke-width="40" stroke-linecap="round"/>` +
   `</g></g>` +
-  `<g class="stars"><path d="M284 6 L285.8 12.2 L292 14 L285.8 15.8 L284 22 L282.2 15.8 L276 14 L282.2 12.2Z" fill="#fff"/><path d="M298 29 L299.1 32.9 L303 34 L299.1 35.1 L298 39 L296.9 35.1 L293 34 L296.9 32.9Z" fill="#fff"/><path d="M48 30 L49.3 34.7 L54 36 L49.3 37.3 L48 42 L46.7 37.3 L42 36 L46.7 34.7Z" fill="#fff"/><path d="M366 45 L367.5 50.5 L373 52 L367.5 53.5 L366 59 L364.5 53.5 L359 52 L364.5 50.5Z" fill="#fff"/><path d="M110 84 L110.9 87.1 L114 88 L110.9 88.9 L110 92 L109.1 88.9 L106 88 L109.1 87.1Z" fill="#fff"/></g>${SNOW}` +
+  `<g class="stars"><path d="M284 6 L285.8 12.2 L292 14 L285.8 15.8 L284 22 L282.2 15.8 L276 14 L282.2 12.2Z" fill="#fff"/><path d="M298 29 L299.1 32.9 L303 34 L299.1 35.1 L298 39 L296.9 35.1 L293 34 L296.9 32.9Z" fill="#fff"/><path d="M48 30 L49.3 34.7 L54 36 L49.3 37.3 L48 42 L46.7 37.3 L42 36 L46.7 34.7Z" fill="#fff"/><path d="M366 45 L367.5 50.5 L373 52 L367.5 53.5 L366 59 L364.5 53.5 L359 52 L364.5 50.5Z" fill="#fff"/><path d="M110 84 L110.9 87.1 L114 88 L110.9 88.9 L110 92 L109.1 88.9 L106 88 L109.1 87.1Z" fill="#fff"/></g><g data-h="front"></g>` +
   `</svg>`;
 
 const ART = { dino: DINO_ART, popstar: POP_ART };
@@ -320,12 +315,6 @@ class KidLightsCard extends HTMLElement {
     this.shadowRoot.querySelector(".art").classList.toggle("show", n > 0 && done >= n);
   }
 
-  // Christmas from December 1 through New Year's Day; config holiday: "off" or "christmas" overrides the date.
-  _decorate() {
-    const d = new Date(), art = this.shadowRoot.querySelector(".art"), h = this._config.holiday;
-    if (art) art.classList.toggle("xmas", h ? h === "christmas" : d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() === 1));
-  }
-
   _tapArt(el) {
     if (!el.dataset.pet) {
       // A dance floor tile: light runs outward from the one tapped (rows of 10).
@@ -363,7 +352,7 @@ class KidLightsCard extends HTMLElement {
 
   _renderDay() {
     const c = this._config;
-    if (this.shadowRoot) this._decorate();
+    if (this.shadowRoot && window.SceneHolidays) window.SceneHolidays(this.shadowRoot.querySelector(".art"), c.theme, c, this._hass);
     const box = this.shadowRoot && this.shadowRoot.querySelector("[data-day]");
     if (!box) return;
     if (!this._events) { box.innerHTML = this._calError ? `<section><h2>My Day</h2><div class="none">Couldn't Load The Calendar</div></section>` : ""; return; }
@@ -542,12 +531,7 @@ h2 span { font-size: 15px; font-weight: 700; opacity: .8; }
 .yay { margin-top: 14px; text-align: center; font-size: 20px; font-weight: 900; animation: yay 1s ease-in-out infinite alternate; }
 @keyframes yay { from { transform: scale(1); } to { transform: scale(1.06); } }
 [data-pet], .floor path { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.xm { display: none; pointer-events: none; }
-.xmas .xm { display: inline; }
-.snow circle, .glit rect { transform-box: fill-box; transform-origin: center; }
-.snow circle { animation: fall 9s linear var(--d) infinite; }
-.bulbs circle { animation: twinkle 1.2s ease-in-out infinite alternate; }
-.bulbs circle:nth-child(even) { animation-delay: -1.2s; }
+.glit rect { transform-box: fill-box; transform-origin: center; }
 .beam, .glit, .say, .stars, .smoke { pointer-events: none; }
 .say { opacity: 0; transform-origin: 264px 102px; }
 .roar { animation: lunge 1.9s ease-in-out; transform-origin: 325px 192px; }

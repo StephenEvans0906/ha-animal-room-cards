@@ -66,13 +66,23 @@ const $ = (el, s) => el.shadowRoot.querySelector(s), $$ = (el, s) => [...el.shad
     assert.strictEqual(upd.length, before, "playing never touches the lights or chores");
   }
 
-  // Christmas: by date (Dec 1 to Jan 1), or forced / off in config
-  for (const [when, holiday, want] of [["2030-12-01", undefined, true], ["2031-01-01", undefined, true], ["2031-01-02", undefined, false], ["2030-11-30", undefined, false], ["2030-07-04", "christmas", true], ["2030-12-25", "off", false]]) {
-    const R = w.Date, at = new R(`${when}T12:00:00`).getTime(); w.Date = class extends R { constructor(...a) { super(...(a.length ? a : [at])); } static now() { return at; } };
-    const k = await make("kid-lights-card", { ...cfg, theme: "dino", kid: "Zee", holiday }, H(light("off"))), h = await make("home-card", { theme: "terrarium", holiday, sections: [] }, { states: {}, connection: { subscribeMessage: async () => () => {} } });
-    w.Date = R;
-    for (const [n, el] of [["kid", k], ["home", h]]) assert.strictEqual(Boolean($(el, ".xmas")), want, `${n} ${when} ${holiday}`);
+  // Holidays: dates, art for every scene, birthdays, and a plain scene when the art file is missing
+  const plain = await make("kid-lights-card", { ...cfg, theme: "dino", holiday: "christmas" }, H(light("off")));
+  assert.ok($(plain, ".art") && !$(plain, "[data-h] *"), "no art file, no trouble");
+  w.eval(fs.readFileSync(path.join(__dirname, "../dist/holiday-art.js"), "utf8"));
+  const HA = w.SceneHolidayArt, on = (s) => HA.pick(D(s));
+  for (const [s, want] of Object.entries({ "2030-11-30": "", "2030-12-01": "christmas", "2030-12-30": "christmas", "2030-12-31": "newyear", "2031-01-01": "newyear", "2031-01-02": "", "2027-02-07": "", "2027-02-08": "valentine", "2027-02-15": "",
+    "2027-03-20": "", "2027-03-21": "easter", "2027-03-28": "easter", "2027-03-29": "", "2028-04-16": "easter", "2029-04-01": "easter", "2038-04-25": "easter", "2027-07-04": "july4", "2027-07-05": "", "2027-10-01": "halloween", "2027-11-01": "",
+    "2026-11-26": "thanksgiving", "2026-11-27": "", "2027-11-25": "thanksgiving", "2027-11-14": "", "2028-11-23": "thanksgiving", "2029-11-22": "thanksgiving", "2030-11-28": "thanksgiving", "2030-11-29": "" })) assert.strictEqual(on(s), want, s);
+  const terra = (o, h = {}) => make("home-card", { theme: "terrarium", sections: [], ...o }, { states: {}, connection: { subscribeMessage: async () => () => {} }, ...h });
+  const filled = (el) => $$(el, "[data-h]").filter((g) => g.innerHTML).map((g) => g.dataset.h).sort().join();
+  for (const holiday of HA.names) for (const [scene, el] of [["dino", await make("kid-lights-card", { ...cfg, theme: "dino", kid: "Zee", holiday }, H(light("off")))], ["popstar", await make("kid-lights-card", { ...cfg, theme: "popstar", kid: "Zee", holiday }, H(light("off")))], ["terrarium", await terra({ holiday })]]) {
+    assert.strictEqual(filled(el), Object.keys(HA.get(holiday, scene, new Date())).sort().join(), `${holiday} ${scene}: every piece has a place`);
+    assert.ok(!/undefined|NaN/.test($(el, "svg").innerHTML), `${holiday} ${scene}`);
   }
+  assert.strictEqual(filled(await terra({ holiday: "off" })), "");
+  const bday = (summary) => ({ callApi: async () => [{ summary }] });
+  for (const [s, want] of [["Zee's Birthday", true], ["Zee – Max's Birthday Party", false], ["Zee's Birthday Party", false]]) { const el = await terra({ calendar: "calendar.x" + s.length }, bday(s)); assert.strictEqual($(el, "svg").dataset.holiday === "birthday", want, s); }
 
   // Visitors filters
   const now = Math.floor(Date.now() / 1000);
