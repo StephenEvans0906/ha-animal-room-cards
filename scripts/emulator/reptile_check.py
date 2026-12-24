@@ -220,23 +220,28 @@ def screen_h():
 
 
 def tap_in_view(sub, exact=False, timeout=15):
-    """Taps the text once it's on screen, swiping it into view first (the WebView lists what's below the fold too,
-    with bounds off the screen or empty, and a tap there hits nothing)."""
+    """Taps the text once it's on screen. The WebView lists what's below the fold too, with empty bounds, and a tap there
+    hits nothing; so focus is moved on with Tab (the page scrolls the focused control into view) until it has a place
+    on screen, then (if Tab didn't get there) the sheet is swiped from its left edge, clear of the text boxes."""
     h = screen_h()
-    for i in range(8):
+    for i in range(20):
         n = wait_for(sub, timeout if i == 0 else 5, exact=exact)
         if n is None:
             return False
         x1, y1, x2, y2 = n.box()
-        log(f"     {sub!r} at {n.box()}")
         if y2 > y1 and 0.08 * h < (y1 + y2) // 2 < 0.9 * h:
+            log(f"     {sub!r} at {n.box()} after {i} moves")
             tap(n)
             time.sleep(1)
             return True
-        # below the fold (or no position yet): swipe the page up; above it: down
-        up = y1 >= 0.5 * h or y2 <= y1
-        sh(f"input swipe 540 {int(h * (0.75 if up else 0.35))} 540 {int(h * (0.35 if up else 0.75))} 400")
-        time.sleep(0.8)
+        if i < 14:
+            for _ in range(3):
+                sh("input keyevent 61")  # Tab
+                time.sleep(0.2)
+        else:
+            sh(f"input swipe 30 {int(h * 0.75)} 30 {int(h * 0.3)} 500")
+        time.sleep(0.6)
+    log(f"     {sub!r} never got a place on screen (bounds {n.box() if n else None})")
     return False
 
 
@@ -333,7 +338,7 @@ def add_animal():
     shot("noodle-added")
     nodes = screen() or []
     ok = n is not None and find(nodes, "No Animals Yet") is None
-    return expect(ok, "\"Noodle\" shows on the Animals screen (and \"No Animals Yet\" is gone)")
+    return expect(ok, "\"Noodle\" shows on the Animals screen (and \"No Animals Yet\" is gone)", f"card text: {n.text[:80]!r}" if n is not None else "")
 
 
 # ---------- 4: Back from Today ----------
