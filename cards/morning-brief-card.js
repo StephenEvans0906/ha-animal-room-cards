@@ -1843,7 +1843,7 @@ class MorningBriefCard extends HTMLElement {
       return { show: true, prominent: weeklyProminent, expanded: true, html };
     }
 
-    const openLabel = openCount > 0 ? `${openCount} open` : "Nothing open";
+    const openLabel = openCount > 0 ? `${openCount} Open` : "Nothing Open";
     const html = `<section class="tile tile-full weekly-block collapsed ${edgeCls}" data-tile="weekly" data-weekly-pos="below">
       <button class="weekly-toggle" type="button" data-weekly-toggle aria-expanded="false">
         <ha-icon class="tile-icon" icon="mdi:calendar-week"></ha-icon>
@@ -2016,7 +2016,7 @@ class MorningBriefCard extends HTMLElement {
         render: (order, row = false) => this._renderTileShell({
           tileId: "needs-a-tap",
           icon: "mdi:gesture-tap",
-          title: "Needs a Tap",
+          title: "Needs A Tap",
           edgeCls: edgeClassForLines(tapLines),
           bodyHtml: tapBody,
           extraCls: "tile-full",
@@ -2930,15 +2930,20 @@ class MorningBriefCard extends HTMLElement {
             : `${attentionTotal} Things Need You`;
 
       const badgeParts = [];
-      if (openTotal > 0) {
-        badgeParts.push(`<button class="answer-badge" type="button" data-jump-open>${openTotal} to answer</button>`);
+      // Answers waiting inside This Week are counted on their own, so the numbers match what is on the page
+      const weekOpen = allOpenTargets.filter((t) => t.weekly).length;
+      if (openTotal > weekOpen) {
+        badgeParts.push(`<button class="answer-badge" type="button" data-jump-open>${openTotal - weekOpen} To Answer</button>`);
       }
       if (needsTotal > 0) {
-        const needsLabel = needsTotal === 1 ? "1 needs you" : `${needsTotal} need you`;
+        const needsLabel = needsTotal === 1 ? "1 Needs You" : `${needsTotal} Need You`;
         badgeParts.push(`<button class="answer-badge needs-badge" type="button" data-jump-needs>${esc(needsLabel)}</button>`);
       }
+      if (weekOpen > 0) {
+        badgeParts.push(`<button class="answer-badge" type="button" data-jump-week>${weekOpen} In This Week</button>`);
+      }
       if (openTotal === 0 && needsTotal === 0) {
-        badgeParts.push(`<span class="chip all-answered">All answered</span>`);
+        badgeParts.push(`<span class="chip all-answered">All Answered</span>`);
       }
       const answerHtml = `<div class="banner-badges">${badgeParts.join("")}</div>`;
 
@@ -2999,7 +3004,11 @@ class MorningBriefCard extends HTMLElement {
 
     const jumpBtn = r.querySelector("[data-jump-open]");
     if (jumpBtn) {
-      jumpBtn.addEventListener("click", () => this._jumpToFirstOpen(allOpenTargets));
+      jumpBtn.addEventListener("click", () => this._jumpToFirstOpen(allOpenTargets.filter((t) => !t.weekly)));
+    }
+    const weekBtn = r.querySelector("[data-jump-week]");
+    if (weekBtn) {
+      weekBtn.addEventListener("click", () => this._jumpToFirstOpen(allOpenTargets.filter((t) => t.weekly)));
     }
 
     const needsJumpBtn = r.querySelector("[data-jump-needs]");

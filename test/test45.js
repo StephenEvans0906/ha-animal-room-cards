@@ -84,7 +84,7 @@ const hass = {
   assert.strictEqual(lines[0].querySelectorAll("button.act").length, 0, "info line has no buttons");
   const offer = r.querySelector('[data-line-id="9001"]');
   assert.deepStrictEqual([...offer.querySelectorAll("button.act")].map((b) => b.textContent), ["Do It", "No"]);
-  assert(/2 to answer/.test(r.querySelector(".answer-badge").textContent), "offers count as open answers");
+  assert(/2 To Answer/.test(r.querySelector(".answer-badge").textContent), "offers count as open answers");
 
   // Do It -> brief_reply task_yes with the Todoist task id as ref, and a toast.
   offer.querySelector('[data-kind="task_yes"]').click();

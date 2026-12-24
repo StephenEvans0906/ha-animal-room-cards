@@ -218,7 +218,7 @@ async function main() {
   assert.strictEqual(mDoneEl.querySelectorAll("button").length, 0, "Done line has no buttons");
 
   // (g) "to answer" badge counts monthly open suggestions (m-sugg-1 + m-fail = 2)
-  assert.strictEqual(txt(r2.querySelector("[data-jump-open]")), "2 to answer");
+  assert.strictEqual(txt(r2.querySelector("[data-jump-open]")), "2 To Answer");
 
   // (d) Suggestion line shows Yes & No; clicking Yes calls brief_reply with msugg_yes and queues
   const suggBtns = [...mb2.querySelectorAll('[data-line-id="m-sugg-1"] button')].map(txt);

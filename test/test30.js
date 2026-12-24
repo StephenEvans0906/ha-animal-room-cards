@@ -353,7 +353,7 @@ function makeConn() {
       // Summary line under chart
       assert.strictEqual(
         txt(sr.querySelector(".daybar-sub")),
-        "Avg 6 h On Days There · 3 Of 14 Days",
+        "Avg 6 hr On Days There · 3 Of 14 Days",
         "daybars summary line matches"
       );
 

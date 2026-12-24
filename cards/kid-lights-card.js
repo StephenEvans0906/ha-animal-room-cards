@@ -15,17 +15,19 @@ const COLORS = [
   { name: "Pink", rgb: [255, 70, 170] },
 ];
 const THEMES = new Set(["space", "ocean", "jungle", "dino", "popstar"]);
+// The pictures are 2:1 and always shown whole. In a wider box the ground is mirrored out to the sides.
+const MIRROR = (id) => `<use href="#${id}" transform="matrix(-1 0 0 1 0 0)"/><use href="#${id}" transform="matrix(-1 0 0 1 840 0)"/>`;
 // Dino theme: volcano, hills, a long-neck and a T. rex, drawn here so nothing has to load.
 // data-pet lists what a tap does (one class at a time, in turn). The .prog group follows the chores, see PROGRESS.
 // Holiday parts go in the data-h slots (cards/scene-holidays.js, cards/holiday-art.js).
 const DINO_ART =
-  `<svg class="art" viewBox="0 0 420 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g data-h="sky"></g>` +
+  `<svg class="art" viewBox="0 0 420 210" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g data-h="sky"></g>` +
   `<g data-pet="erupt" data-ms="3000"><path d="M150 170 L208 62 Q222 54 238 62 L300 170Z" fill="#5b3a2e"/>` +
   `<path class="flow" d="M214 70 Q206 104 192 130 T176 168 H196 Q206 140 216 118 L221 86 Q230 120 246 142 L256 168 H276 Q262 136 248 112 T236 70Z" fill="#ff5a1f"/>` +
   `<path d="M208 62 Q222 54 238 62 L246 80 Q238 90 232 78 Q226 104 218 80 Q210 92 202 74Z" fill="#ff7a2f"/>` +
   `<g class="lava">${[[-58, 40], [-34, 62], [-12, 50], [12, 66], [34, 52], [60, 38]].map(([x, y], i) => `<circle cx="222" cy="58" r="${5 + (i % 3)}" fill="${i % 2 ? "#ffd23f" : "#ff7a2f"}" style="--x:${x}px;--y:${-y}px;--f:${70 - y / 3}px"/>`).join("")}</g></g>` +
   `<g class="smoke" fill="#f3d9b0" opacity=".55"><circle cx="222" cy="42" r="11"/><circle cx="236" cy="28" r="14"/><circle cx="256" cy="16" r="11"/></g>` +
-  `<path d="M0 150 Q90 112 190 150 T420 140 V210 H0Z" fill="#2f6b3a"/><g data-h="mid"></g><g data-h="hill"></g>` +
+  `<g id="kl-hill"><path d="M0 150 Q90 112 190 150 T420 140 V210 H0Z" fill="#2f6b3a"/><g data-h="mid"></g><g data-h="hill"></g></g>${MIRROR("kl-hill")}` +
   `<g data-pet="stomp">` +
   `<path d="M22 176 Q42 158 60 146 Q80 128 112 134 Q130 136 136 118 Q142 92 146 74 Q150 56 168 56 Q184 57 185 66 Q184 73 170 73 Q163 74 161 88 Q158 118 152 140 Q148 158 140 164 L140 192 H126 L124 168 Q104 174 88 168 L88 192 H74 L70 160 Q48 172 22 176Z" fill="#7ccf6b"/>` +
   `<circle cx="168" cy="63" r="2.6" fill="#12301a"/>` +
@@ -35,20 +37,21 @@ const DINO_ART =
   `<circle cx="292" cy="99" r="3" fill="#3a1d05"/>` +
   `<path d="M264 107 l4 5 l4 -4 l4 5 l4 -3Z" fill="#fff"/><g data-h="rex" transform="translate(291 92) rotate(8) scale(1.15)"></g></g>` +
   `<g class="say"><path d="M186 84 H246 Q254 84 254 92 V96 L264 102 L254 106 V110 Q254 118 246 118 H186 Q178 118 178 110 V92 Q178 84 186 84Z" fill="#fff"/><text x="216" y="107" text-anchor="middle" font-size="17" font-weight="800" fill="#7a2f1d">ROAR!</text></g>` +
-  `<path d="M0 188 Q110 172 220 188 T420 184 V210 H0Z" fill="#1f4d2a"/><g data-h="ground"></g>` +
+  `<g id="kl-ground"><path d="M0 188 Q110 172 220 188 T420 184 V210 H0Z" fill="#1f4d2a"/><g data-h="ground"></g></g>${MIRROR("kl-ground")}` +
   `<g stroke="#3f8d47" stroke-width="5" stroke-linecap="round" fill="none"><path d="M210 200 Q206 178 192 170 M210 200 Q211 176 214 166 M210 200 Q216 180 232 174"/><path d="M400 204 Q396 186 386 180 M400 204 Q402 184 408 178"/></g><g class="prog"></g><g data-h="front"></g>` +
   `</svg>`;
 
 // Pop star theme: a dancer in profile, up on his toes, hand on the fedora, gloved arm thrown back, in colored smoke.
-const FLOOR = [[168, 46, 178, 54], [178, 54, 191, 64.4], [191, 64.4, 210, 79.6]].map(([y, a, y2, b], k) => Array.from({ length: 10 }, (_, i) =>
-  `<path d="M${210 + (i - 5) * a} ${y}H${210 + (i - 4) * a}L${210 + (i - 4) * b} ${y2}H${210 + (i - 5) * b}Z" fill="${(k === 1 ? ["#ff5fa2", "#a76bff", "#ff8a3a"] : ["#7dff9b", "#ffd23f", "#5ad1ff"])[i % 3]}" opacity="${(i + k) % 2 ? 0.5 : 0.95}"/>`).join("")).join("");
+const floorTiles = (cols) => [[168, 46, 178, 54], [178, 54, 191, 64.4], [191, 64.4, 210, 79.6]].map(([y, a, y2, b], k) => cols.map((i) =>
+  `<path d="M${210 + (i - 5) * a} ${y}H${210 + (i - 4) * a}L${210 + (i - 4) * b} ${y2}H${210 + (i - 5) * b}Z" fill="${(k === 1 ? ["#ff5fa2", "#a76bff", "#ff8a3a"] : ["#7dff9b", "#ffd23f", "#5ad1ff"])[(i + 12) % 3]}" opacity="${(i + k) % 2 ? 0.5 : 0.95}"/>`).join("")).join("");
+const FLOOR = floorTiles([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]), FLOOR_SIDES = floorTiles([-2, -1, 10, 11]);
 const POP_ART =
-  `<svg class="art" viewBox="0 0 420 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">` +
-  `<defs><linearGradient id="sm" x1="0" x2="1"><stop offset="0" stop-color="#e08a12"/><stop offset=".42" stop-color="#c58a86"/><stop offset=".6" stop-color="#5a8fe6"/><stop offset="1" stop-color="#0b46c4"/></linearGradient><radialGradient id="pf"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="dk"><stop offset="0" stop-color="#120b22" stop-opacity=".7"/><stop offset="1" stop-color="#120b22" stop-opacity="0"/></radialGradient></defs>` +
-  `<rect width="420" height="210" fill="url(#sm)"/>` +
+  `<svg class="art" viewBox="0 0 420 210" preserveAspectRatio="xMidYMax meet" aria-hidden="true">` +
+  `<defs><linearGradient id="sm" gradientUnits="userSpaceOnUse" x1="0" x2="420"><stop offset="0" stop-color="#e08a12"/><stop offset=".42" stop-color="#c58a86"/><stop offset=".6" stop-color="#5a8fe6"/><stop offset="1" stop-color="#0b46c4"/></linearGradient><radialGradient id="pf"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="dk"><stop offset="0" stop-color="#120b22" stop-opacity=".7"/><stop offset="1" stop-color="#120b22" stop-opacity="0"/></radialGradient></defs>` +
+  `<rect x="-120" width="660" height="210" fill="url(#sm)"/>` +
   `<g fill="url(#dk)"><ellipse cx="20" cy="30" rx="80" ry="50"/><ellipse cx="70" cy="125" rx="60" ry="34"/><ellipse cx="400" cy="20" rx="80" ry="46"/><ellipse cx="370" cy="150" rx="70" ry="30"/></g>` +
   `<g fill="url(#pf)"><ellipse cx="215" cy="90" rx="110" ry="90"/><ellipse cx="110" cy="70" rx="70" ry="40"/><ellipse cx="320" cy="85" rx="80" ry="46"/><ellipse cx="150" cy="160" rx="90" ry="30"/></g>` +
-  `<g data-h="back"></g><g class="floor" stroke="#120b22" stroke-width="2.5">${FLOOR}</g><g data-h="floor"></g><g class="prog"></g>` +
+  `<g data-h="back"></g><g class="floor" stroke="#120b22" stroke-width="2.5">${FLOOR}</g><g class="floor sides" stroke="#120b22" stroke-width="2.5">${FLOOR_SIDES}</g><g data-h="floor"></g><g class="prog"></g>` +
   `<g class="dancer" data-pet="spin,glide,toes" data-ms="2600"><rect x="165" y="8" width="112" height="178" fill="transparent"/><ellipse cx="208" cy="184" rx="44" ry="6" fill="#fff" opacity=".6"/><g transform="translate(128 -64) scale(.178)">` +
   `<g transform="translate(62 -6)"><path d="M272 1084 L352 1092 Q398 1165 436 1236 L396 1262 Q336 1190 286 1146Z" fill="#07060c"/><path d="M394 1258 L436 1232 L456 1268 L416 1298Z" fill="#fff"/><path d="M410 1294 L456 1262 Q500 1262 512 1290 Q484 1326 468 1366 Q446 1392 408 1382 Q402 1334 410 1294Z" fill="#07060c"/></g><path d="M272 1084 L352 1092 Q398 1165 436 1236 L396 1262 Q336 1190 286 1146Z" fill="#07060c"/><path d="M394 1258 L436 1232 L456 1268 L416 1298Z" fill="#fff"/><path d="M410 1294 L456 1262 Q500 1262 512 1290 Q484 1326 468 1366 Q446 1392 408 1382 Q402 1334 410 1294Z" fill="#07060c"/>` +
   `<path d="M520 620 Q600 730 622 880 Q580 870 540 905Z" fill="#07060c"/>` +
@@ -69,32 +72,55 @@ const ART = { dino: DINO_ART, popstar: POP_ART };
 // What the chores change in the scene: an egg that cracks and hatches, or one stage light per chore.
 const PROGRESS = {
   dino: (done, n) => {
+    // Lifted so the nest sits clear of the bottom edge and the rounded corners.
+    const up = (svg) => `<g transform="translate(0 -10)">${svg}</g>`;
     const step = n && done >= n ? 3 : done ? Math.min(2, Math.max(1, Math.floor((done / n) * 3))) : 0;
     const nest = `<path d="M136 202Q166 192 198 202Q194 210 167 210T136 202Z" fill="#8a5a2b"/><path d="M140 203L196 206M146 208L192 201M152 200L186 209" stroke="#b98a4a" stroke-width="2" stroke-linecap="round"/>`;
     const spots = `<g fill="#6fbf73"><circle cx="159" cy="192" r="3.2"/><circle cx="176" cy="196" r="2.6"/></g>`;
     if (step === 3) {
-      return `<g data-pet="hop">` + `<path d="M154 200Q150 174 166 172Q184 172 181 200Z" fill="#58c4dd"/><path d="M160 200Q160 184 167 183Q175 184 175 200Z" fill="#c9f1f7"/>` +
+      return up(`<g data-pet="hop">` + `<path d="M154 200Q150 174 166 172Q184 172 181 200Z" fill="#58c4dd"/><path d="M160 200Q160 184 167 183Q175 184 175 200Z" fill="#c9f1f7"/>` +
         `<path d="M150 164C148 146 184 144 186 162C187 174 178 178 167 178S151 175 150 164Z" fill="#58c4dd"/><circle cx="160" cy="162" r="5" fill="#fff"/><circle cx="176" cy="162" r="5" fill="#fff"/><circle cx="161" cy="162.5" r="2.7" fill="#12301a"/><circle cx="175" cy="162.5" r="2.7" fill="#12301a"/><path d="M161 171Q168 176 175 171" stroke="#12301a" stroke-width="1.6" fill="none" stroke-linecap="round"/>` +
         `<path d="M151 153C153 138 183 138 185 153L179 149L173 154L167 149L161 154L156 149Z" fill="#fff3d9"/><circle cx="171" cy="146" r="2.4" fill="#6fbf73"/></g>` +
-        `<path d="M147 190L153 195L159 190L165 196L171 190L177 195L186 189Q187 207 167 207T147 190Z" fill="#fff3d9"/>${spots}` + nest;
+        `<path d="M147 190L153 195L159 190L165 196L171 190L177 195L186 189Q187 207 167 207T147 190Z" fill="#fff3d9"/>${spots}` + nest);
     }
     const cracks = ["", "M160 172L166 178L162 183L169 188", "M150 184L157 180L162 186L168 179L174 186L183 181M166 179L163 171L168 166"][step];
-    return `<g data-pet="wiggle"><g class="${step === 2 ? "soon" : ""}"><path d="M167 160C179 160 187 178 187 189C187 201 178 206 167 206S147 201 147 189C147 178 155 160 167 160Z" fill="#fff3d9"/><g fill="#6fbf73"><circle cx="170" cy="169" r="3"/><circle cx="179" cy="190" r="3"/></g>${spots}` +
-      (cracks ? `<path d="${cracks}" stroke="#6b4a2a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : "") + `</g></g>` + nest;
+    return up(`<g data-pet="wiggle"><g class="${step === 2 ? "soon" : ""}"><path d="M167 160C179 160 187 178 187 189C187 201 178 206 167 206S147 201 147 189C147 178 155 160 167 160Z" fill="#fff3d9"/><g fill="#6fbf73"><circle cx="170" cy="169" r="3"/><circle cx="179" cy="190" r="3"/></g>${spots}` +
+      (cracks ? `<path d="${cracks}" stroke="#6b4a2a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : "") + `</g></g>` + nest);
   },
   popstar: (done, n) => {
     const count = Math.min(n, 6), col = ["#ffd23f", "#ff5fa2", "#5ad1ff", "#7dff9b", "#a76bff", "#ff8a3a"];
     let out = "";
     for (let i = 0; i < count; i++) {
       const x = 210 + (count > 1 ? (i / (count - 1) - 0.5) * 300 : 0), on = i < done, turn = Math.round((Math.atan2(x - 210, 178) * 180) / Math.PI);
-      out += (on ? `<g class="beam" style="--d:${i * -1.7}s;transform-origin:${x}px 4px"><path d="M${x - 5} 8L${170} 184H${250}L${x + 5} 8Z" fill="${col[i]}" opacity=".42"/></g>` : "") +
-        `<g transform="translate(${x} 0) rotate(${turn})"><path d="M-9 -4H9L7 12H-7Z" fill="#17101f"/><ellipse cy="12" rx="7" ry="3" fill="${on ? col[i] : "#4b4356"}"/></g>`;
+      out += (on ? `<g class="beam" style="--d:${i * -1.7}s;transform-origin:${x}px 14px"><path d="M${x - 5} 18L${170} 184H${250}L${x + 5} 18Z" fill="${col[i]}" opacity=".42"/></g>` : "") +
+        `<g transform="translate(${x} 10) rotate(${turn})"><path d="M-9 -4H9L7 12H-7Z" fill="#17101f"/><ellipse cy="12" rx="7" ry="3" fill="${on ? col[i] : "#4b4356"}"/></g>`;
     }
     if (n && done >= n) out += `<g class="glit">${Array.from({ length: 22 }, (_, i) => `<rect x="${(i * 67) % 414}" y="-8" width="5" height="8" rx="1" fill="${col[i % 6]}" style="--d:${-((i * i * 17 + i * 5) % 59) / 10}s"/>`).join("")}</g>`;
     return out;
   },
 };
 const safeColor = (c) => (/^#[0-9a-f]{3,8}$/i.test(String(c || "")) ? c : "#6aa9e8");
+
+// ---- Which light button is on. Judged from the light itself, never just from a tap.
+// After a tap the light gets this long to settle; what it shows then is what that button means.
+const SETTLE = 6000;
+const isParty = (s, party) => Boolean(s) && (/party/i.test(s.name || "") || (Boolean(party) && (s.service === party || (s.data || {}).entity_id === party)));
+const close = (a, b, tol) => Math.abs(Number(a ?? NaN) - Number(b)) <= tol;
+const kelvinOf = (a) => a.color_temp_kelvin ?? (a.color_temp ? 1e6 / a.color_temp : undefined);
+// What a button says it sets (`match` on the scene, or a light.turn_on's data) against the light; false when it says nothing.
+const sceneMatches = (s, a) => {
+  const t = s.match || (s.service === "light.turn_on" ? s.data : null) || {};
+  const checks = [];
+  const bri = t.brightness_pct !== undefined ? t.brightness_pct * 2.55 : t.brightness;
+  if (bri !== undefined) checks.push(close(a.brightness, bri, 8));
+  const k = t.color_temp_kelvin ?? t.kelvin ?? (t.color_temp ? 1e6 / t.color_temp : undefined);
+  if (k !== undefined) checks.push((!a.color_mode || a.color_mode === "color_temp") && close(kelvinOf(a), k, 150));
+  if (Array.isArray(t.rgb_color)) checks.push(a.color_mode !== "color_temp" && t.rgb_color.every((v, i) => close((a.rgb_color || [])[i], v, 25)));
+  return checks.length > 0 && checks.every(Boolean);
+};
+const lookOf = (a) => ({ bri: a.brightness ?? 0, temp: a.color_mode === "color_temp", k: kelvinOf(a) ?? 0, rgb: Array.isArray(a.rgb_color) ? a.rgb_color : [] });
+const sameLook = (p, q) => close(p.bri, q.bri, 8) && p.temp === q.temp &&
+  (p.temp ? close(p.k, q.k, 150) : p.rgb.length === q.rgb.length && p.rgb.every((v, i) => close(v, q.rgb[i], 25)));
 
 // ---- My Day, countdowns and day strip: read from a calendar. Every rule about a family comes from the card config.
 const DAY = 86400000;
@@ -195,6 +221,7 @@ class KidLightsCard extends HTMLElement {
     if (!config || !config.entity) throw new Error("kid-lights-card needs an entity");
     this._config = config;
     this._built = false;
+    this._tap = null;
     if (this._hass) this._update();
   }
 
@@ -217,12 +244,13 @@ class KidLightsCard extends HTMLElement {
     const [domain, name] = String(service).split(".");
     return Promise.resolve()
       .then(() => this._hass.callService(domain, name, data || {}))
-      .then(() => { if (okMsg) this._toast(okMsg); })
-      .catch((err) => this._toast("Failed: " + ((err && err.message) || err || "Unknown error")));
+      .then(() => { if (okMsg) this._toast(okMsg); return true; })
+      .catch((err) => { this._toast("Failed: " + ((err && err.message) || err || "Unknown error")); return false; });
   }
 
   // A picked color or brightness has to end the Party show first, or the show paints over it.
   _light(data, okMsg) {
+    this._tap = null;
     const party = this._config.party;
     const st = party && this._hass.states[party];
     const stop = st && st.state === "on"
@@ -232,6 +260,7 @@ class KidLightsCard extends HTMLElement {
   }
 
   _togglePower() {
+    this._tap = null;
     const st = this._hass.states[this._config.entity];
     const party = this._config.party;
     if (st && st.state === "on") {
@@ -240,6 +269,38 @@ class KidLightsCard extends HTMLElement {
       return stop.then(() => this._call("light.turn_off", { entity_id: this._config.entity }, "Lights Off"));
     }
     return this._call("light.turn_on", { entity_id: this._config.entity }, "Lights On");
+  }
+
+  _tapScene(s, i) {
+    // A button that says what it sets is judged by the light alone; the party by its script.
+    const tap = isParty(s, this._config.party) || s.match || s.service === "light.turn_on" ? null : { i, until: Date.now() + SETTLE, look: null };
+    this._tap = tap;
+    this._call(s.service, { ...(s.data || {}) }, s.name).then((ok) => {
+      if (!ok && tap && this._tap === tap) { this._tap = null; this._markScene(); }
+    });
+    this._markScene();
+  }
+
+  // The index of the scene button that is on right now, or -1.
+  _activeScene() {
+    const c = this._config, scenes = c.scenes || [];
+    const st = this._hass.states[c.entity], pst = c.party && this._hass.states[c.party];
+    if (pst && pst.state === "on") return scenes.findIndex((s) => isParty(s, c.party));
+    const on = Boolean(st && st.state === "on"), a = (st && st.attributes) || {};
+    const tap = this._tap;
+    if (tap) {
+      const settling = Date.now() < tap.until;
+      if (on && settling) { tap.look = lookOf(a); return tap.i; }
+      if (on && tap.look && sameLook(tap.look, lookOf(a))) return tap.i;
+      if (!settling) this._tap = null;
+    }
+    return on ? scenes.findIndex((s) => !isParty(s, c.party) && sceneMatches(s, a)) : -1;
+  }
+
+  _markScene() {
+    if (!this.shadowRoot || !this._hass) return;
+    const at = this._activeScene();
+    for (const b of this.shadowRoot.querySelectorAll("[data-scene]")) b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-scene")) === at));
   }
 
   _build() {
@@ -254,8 +315,9 @@ class KidLightsCard extends HTMLElement {
         if (t.hasAttribute("data-power")) this._togglePower();
         else if (t.hasAttribute("data-chore")) this._toggleChore(t.getAttribute("data-chore"));
         else if (t.hasAttribute("data-scene")) {
-          const s = (this._config.scenes || [])[Number(t.getAttribute("data-scene"))];
-          if (s && s.service) this._call(s.service, { ...(s.data || {}) }, s.name);
+          const i = Number(t.getAttribute("data-scene"));
+          const s = (this._config.scenes || [])[i];
+          if (s && s.service) this._tapScene(s, i);
         } else {
           const col = COLORS[Number(t.getAttribute("data-color"))];
           if (col) this._light({ rgb_color: col.rgb }, col.name);
@@ -276,8 +338,8 @@ class KidLightsCard extends HTMLElement {
     const theme = THEMES.has(c.theme) ? c.theme : "space";
     const scenes = (c.scenes || [])
       .map((s, i) =>
-        `<button type="button" class="scene" data-scene="${i}" style="--c:${safeColor(s.color)}">` +
-        `<ha-icon icon="${esc(s.icon || "mdi:lightbulb")}"></ha-icon><b>${esc(s.name || "")}</b></button>`)
+        `<button type="button" class="scene" data-scene="${i}" aria-pressed="false" style="--c:${safeColor(s.color)}">` +
+        `<ha-icon icon="${esc(s.icon || "mdi:lightbulb")}"></ha-icon><b>${esc(s.name || "")}</b><ha-icon class="chk" icon="mdi:check-bold" aria-hidden="true"></ha-icon></button>`)
       .join("");
     const colors = COLORS
       .map((col, i) => `<button type="button" class="sw" data-color="${i}" aria-label="${col.name}" style="--c:rgb(${col.rgb.join(",")})"></button>`)
@@ -287,10 +349,10 @@ class KidLightsCard extends HTMLElement {
       `<div class="top"><h1>${esc(c.name || "My")}<span>Room</span></h1>` +
       `<button type="button" class="orb" data-power aria-label="Lights On Or Off"><ha-icon icon="mdi:power"></ha-icon></button></div>` +
       (ART[theme] || "") +
-      (c.kid ? `<div class="info" data-day></div>` : "") +
-      (c.chores ? `<section data-chores hidden></section>` : "") +
       `<div class="status" role="status"></div>` +
       `<div class="scenes">${scenes}</div>` +
+      (c.kid ? `<div class="info" data-count></div><div class="info" data-day></div>` : "") +
+      (c.chores ? `<section data-chores hidden></section>` : "") +
       `<section><h2>Brightness<span class="pct"></span></h2><input type="range" min="1" max="100" step="1" data-bri aria-label="Brightness"></section>` +
       `<section><h2>Pick A Color</h2><div class="sws">${colors}</div></section>` +
       `</div></div>`;
@@ -360,11 +422,16 @@ class KidLightsCard extends HTMLElement {
     const [now, next] = myDay(this._events, c.kid, today, rx(c.hide));
     const rows = (list) => list.map((e) => `<div class="ev"><b>${esc(e.text)}</b>${e.time ? `<span>${esc(e.time)}</span>` : ""}</div>`).join("");
     const cds = countdowns(this._events, this._holidays || [], c, today);
+    const todayRows = rows(now), nextRows = rows(next);
+    const same = now.length > 0 && todayRows === nextRows;
+    this.shadowRoot.querySelector("[data-count]").innerHTML = cds.length
+      ? `<section><h2>Counting Down</h2><div class="cds">${cds.map((x, i) => `<div class="cd${i ? "" : " hero"}"><i>${x.icon}</i><b>${sleeps(x.n)}</b><span>${esc(x.name)}</span></div>`).join("")}</div></section>`
+      : "";
     box.innerHTML =
       `<section><h2>My Day<span>${DOW[today.getDay()]} ${MON[today.getMonth()]} ${today.getDate()}</span></h2>` +
-      (now.length ? rows(now) : `<div class="none">Nothing Planned. Have Fun!</div>`) +
-      (next.length ? `<div class="lbl">Tomorrow</div>${rows(next)}` : "") + this._strip(today) + `</section>` +
-      (cds.length ? `<section><h2>Counting Down</h2><div class="cds">${cds.map((x) => `<div class="cd"><i>${x.icon}</i><b>${sleeps(x.n)}</b><span>${esc(x.name)}</span></div>`).join("")}</div></section>` : "");
+      (same ? `<div class="lbl">Today And Tomorrow</div>` : "") +
+      (now.length ? todayRows : `<div class="none">Nothing Planned. Have Fun!</div>`) +
+      (next.length && !same ? `<div class="lbl">Tomorrow</div>${nextRows}` : "") + this._strip(today) + `</section>`;
   }
 
   // Colored days at the bottom of My Day. Shown only from its `from` date, and only when the events its rules depend on
@@ -449,6 +516,7 @@ class KidLightsCard extends HTMLElement {
       this._slider.value = String(bri || 1);
       this._slider.style.setProperty("--v", `${bri}%`);
     }
+    this._markScene();
   }
 }
 
@@ -481,14 +549,15 @@ const STYLE = `
 .popstar .art { background: linear-gradient(180deg, #1b1140, #4a1f86); }
 .dino .orb { width: 98px; height: 122px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; }
 .dino section { background: rgba(50, 18, 6, .5); }
-.art { display: block; width: 100%; max-width: 520px; margin: -4px auto 0; aspect-ratio: 2 / 1; border-radius: 26px; background: linear-gradient(180deg, #ffb35c, #ffd98f); box-shadow: 0 8px 22px rgba(0,0,0,.3); }
+.art { display: block; width: 100%; margin: -4px 0 0; aspect-ratio: 2 / 1; border-radius: 26px; background: linear-gradient(180deg, #ffb35c, #ffd98f); box-shadow: 0 8px 22px rgba(0,0,0,.3); }
 .wrap { position: relative; max-width: 760px; margin: 0 auto; padding: 24px 18px 32px; display: flex; flex-direction: column; gap: 20px; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 h1 { margin: 0; font-size: clamp(38px, 11vw, 60px); line-height: .95; font-weight: 900; letter-spacing: -.03em; min-width: 0; overflow-wrap: anywhere; }
 h1 span { display: block; font-size: .5em; font-weight: 700; letter-spacing: 0; opacity: .75; margin-top: 6px; }
 button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-button:active { transform: scale(.95); }
+button { transition: transform .12s, filter .12s; }
+button:active { transform: scale(.95); filter: brightness(.85); }
 .orb { width: 104px; height: 104px; flex: none; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); background: rgba(0,0,0,.3); display: grid; place-items: center; transition: box-shadow .3s, background .3s; }
 .orb ha-icon { --mdc-icon-size: 46px; width: 46px; height: 46px; display: inline-flex; }
 .on .orb { background: var(--glow); border-color: #fff; color: #1a1a1a; box-shadow: 0 0 48px 8px var(--glow); }
@@ -498,6 +567,10 @@ button:active { transform: scale(.95); }
   color: #1a1405; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c)); box-shadow: 0 8px 22px rgba(0,0,0,.3), inset 0 -5px 0 rgba(0,0,0,.16); }
 .scene ha-icon { --mdc-icon-size: 46px; width: 46px; height: 46px; display: inline-flex; }
 .scene b { font-size: 19px; font-weight: 800; }
+.scene { position: relative; }
+.scene[aria-pressed="true"] { box-shadow: 0 0 0 5px #fff, 0 8px 22px rgba(0,0,0,.3), inset 0 -5px 0 rgba(0,0,0,.16); }
+.scene .chk { display: none; position: absolute; top: 8px; right: 8px; --mdc-icon-size: 18px; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #1a1405; align-items: center; justify-content: center; }
+.scene[aria-pressed="true"] .chk { display: inline-flex; }
 section { background: rgba(0,0,0,.28); border-radius: 26px; padding: 18px; }
 h2 { margin: 0 0 14px; font-size: 18px; font-weight: 800; display: flex; justify-content: space-between; }
 .sws { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; justify-items: center; }
@@ -513,11 +586,15 @@ h2 span { font-size: 15px; font-weight: 700; opacity: .8; }
 .ev { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 5px 0; font-size: 18px; }
 .ev b { font-weight: 800; min-width: 0; overflow-wrap: anywhere; }
 .ev span { flex: none; font-weight: 700; color: #ffe08a; }
-.cds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.cd { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 12px 8px; border-radius: 20px; background: rgba(255,255,255,.12); }
+.cds { display: flex; flex-wrap: wrap; gap: 12px; }
+.cd { flex: 1 1 calc(50% - 6px); min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2px; padding: 12px 8px; border-radius: 20px; background: rgba(255,255,255,.12); }
 .cd i { font-style: normal; font-size: 30px; line-height: 1.2; }
 .cd b { font-size: 21px; font-weight: 900; }
-.cd span { font-size: 14px; font-weight: 700; opacity: .9; }
+.cd span { max-width: 100%; font-size: 14px; font-weight: 700; line-height: 1.3; opacity: .9; overflow-wrap: anywhere; text-wrap: balance; }
+.cd.hero { flex-basis: 100%; padding: 18px 12px; background: rgba(255,255,255,.2); }
+.cd.hero i { font-size: 64px; }
+.cd.hero b { font-size: 42px; }
+.cd.hero span { font-size: 21px; }
 .hs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 14px; }
 .hd { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; border-radius: 14px; color: #1a1405; }
 .hd span { font-size: 12px; font-weight: 700; } .hd b { font-size: 13px; font-weight: 800; }
@@ -530,6 +607,9 @@ h2 span { font-size: 15px; font-weight: 700; opacity: .8; }
 .chore.done { background: #3fae5a; border-color: #8df0a5; }
 .yay { margin-top: 14px; text-align: center; font-size: 20px; font-weight: 900; animation: yay 1s ease-in-out infinite alternate; }
 @keyframes yay { from { transform: scale(1); } to { transform: scale(1.06); } }
+/* holiday skies and tints are drawn 420 wide: stretch them over the side room too */
+.art [data-h] > rect[width="420"] { x: -120px; width: 660px; }
+.floor.sides { pointer-events: none; }
 [data-pet], .floor path { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .glit rect { transform-box: fill-box; transform-origin: center; }
 .beam, .glit, .say, .stars, .smoke { pointer-events: none; }
@@ -576,8 +656,8 @@ h2 span { font-size: 15px; font-weight: 700; opacity: .8; }
 @keyframes twinkle { from { opacity: .35; } }
 @keyframes beam { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 @keyframes fall { to { transform: translateY(230px) rotate(300deg); } }
-@media (prefers-reduced-motion: reduce) { .yay, .art, .art * { animation: none !important; } }
-@media (min-width: 640px) { .cds { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .yay, .art, .art * { animation: none !important; } button { transition: none; } button:active { transform: none; } }
+@media (min-width: 640px) { .art { aspect-ratio: 5 / 2; } .cd { flex-basis: calc(33.333% - 8px); } .cd.hero { flex-basis: 100%; } }
 @media (min-width: 640px) { .scenes { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sws { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 `;
 
