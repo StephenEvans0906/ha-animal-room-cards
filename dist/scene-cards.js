@@ -262,7 +262,8 @@ if (!this.shadowRoot) this.attachShadow({ mode: "open" });
 this.shadowRoot.innerHTML = `<style>:host{display:block}.s{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:26px}.s::-webkit-scrollbar{display:none}
 button{flex:0 0 90%;scroll-snap-align:start;position:relative;aspect-ratio:16/10;border:0;padding:0;border-radius:26px;overflow:hidden;background:var(--in,#222);color:#fff;font:700 16px var(--font,sans-serif);cursor:pointer}button:only-child{flex-basis:100%}@media(min-width:720px){button{flex-basis:100%}}
 img{width:100%;height:100%;object-fit:cover;display:block}img[hidden]{display:none}span{position:absolute;inset:auto 0 0;padding:34px 18px 14px;text-align:left;background:linear-gradient(transparent,#000a)}
-.d{display:flex;justify-content:center;gap:2px;margin-top:4px}.d i{width:8px;height:8px;margin:6px 4px;border-radius:9px;background:var(--muted,#888);opacity:.4;transition:width .2s}.d i.on{width:22px;opacity:1;background:var(--acc,#fff)}:focus-visible{outline:3px solid var(--acc,#fff);outline-offset:-3px}</style><div class="s" role="group" aria-label="Cameras">${c.items.map((i, n) => `<button type="button" data-n="${n}"><img alt="" hidden><span></span></button>`).join("")}</div><div class="d" aria-hidden="true">${c.items.map((_, n) => `<i class="${n ? "" : "on"}"></i>`).join("")}</div>`;
+.s.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible;border-radius:0}.g button{border-radius:16px}.g span{padding:24px 12px 8px;font-size:14px}.g+.d{display:none}
+.d{display:flex;justify-content:center;gap:2px;margin-top:4px}.d i{width:8px;height:8px;margin:6px 4px;border-radius:9px;background:var(--muted,#888);opacity:.4;transition:width .2s}.d i.on{width:22px;opacity:1;background:var(--acc,#fff)}:focus-visible{outline:3px solid var(--acc,#fff);outline-offset:-3px}</style><div class="s${c.grid ? " g" : ""}" role="group" aria-label="Cameras">${c.items.map((i, n) => `<button type="button" data-n="${n}"><img alt="" hidden><span></span></button>`).join("")}</div><div class="d" aria-hidden="true">${c.items.map((_, n) => `<i class="${n ? "" : "on"}"></i>`).join("")}</div>`;
 const s = this.shadowRoot.querySelector(".s"), dots = [...this.shadowRoot.querySelectorAll(".d i")];
 s.addEventListener("scroll", () => { const w = s.firstElementChild ? s.firstElementChild.offsetWidth + 10 : 1, end = s.scrollLeft + s.clientWidth >= s.scrollWidth - 4; const at = end ? dots.length - 1 : Math.round(s.scrollLeft / w); dots.forEach((d, i) => d.classList.toggle("on", i === at)); }, { passive: true });
 s.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: c.items[b.dataset.n].entity }, bubbles: true, composed: true })); });
@@ -435,7 +436,7 @@ if (d.getMonth() !== s.first.getMonth()) return "<span></span>";
 const k = kOf(d), evs = this._on(d), sh = this._shaded(d), marks = this._marks(d, evs), list = evs.filter((v) => !v.long || +v.d0 === +d);
 shade = shade || sh;
 const say = [d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }), sh ? c.shade.name : "", list.length ? `${list.length} ${list.length === 1 ? "event" : "events"}` : ""].filter(Boolean).join(", ");
-return `<button type="button" id="d${k}" data-day="${k}" class="d${sh ? " sh" : ""}${k === tk ? " now" : ""}${k < tk ? " old" : ""}" aria-label="${esc(say)}" aria-pressed="${this._sel === k}"><b>${d.getDate()}</b><em>${marks.slice(0, 2).map(esc).join("")}</em><i class="dots">${[...new Set(list.map((v) => v.cals.find((x) => !this._hide.has(x))))].slice(0, 4).map((x) => `<u style="background:${this._col(x)}"></u>`).join("")}</i><span class="names">${list.slice(0, 2).map((v) => `<s><u style="background:${this._col(v.ci)}"></u>${esc(v.title)}</s>`).join("")}${list.length > 2 ? `<s>+${list.length - 2}</s>` : ""}</span></button>`;
+return `<button type="button" id="d${k}" data-day="${k}" class="d${sh ? " sh" : ""}${k === tk ? " now" : ""}${k < tk ? " old" : ""}" aria-label="${esc(say)}" aria-pressed="${this._sel === k}"><b>${d.getDate()}</b><em>${marks.slice(0, 2).map(esc).join("")}</em><i class="dots">${[...new Set(list.map((v) => v.cals.find((x) => !this._hide.has(x))))].slice(0, 4).map((x) => `<u style="background:${this._col(x)}"></u>`).join("")}</i><span class="names" lang="en">${list.slice(0, 2).map((v) => `<s style="--e:${this._col(v.ci)}">${esc(v.title)}</s>`).join("")}${list.length > 2 ? `<s>+${list.length - 2}</s>` : ""}</span></button>`;
 });
 const sel = this._sel ? dayOf(this._sel) : s.today, dayEv = this._on(sel), soon = [];
 for (const v of this._ev || []) if (v.d0 > s.today && gap(s.today, v.d0) <= (c.days || 14) && v.cals.some((x) => !this._hide.has(x))) soon.push(v);
@@ -453,7 +454,7 @@ this.shadowRoot.innerHTML = `<style>
 .key{display:flex;flex-wrap:wrap;gap:0 2px;margin-top:8px;font-size:14px}.key>*{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;border-radius:14px}.key i{width:11px;height:11px;border-radius:4px}.key button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
 .r{width:100%;display:grid;grid-template-columns:88px 1fr;gap:12px;padding:12px 4px;border-top:1px solid var(--line);text-align:left;font-weight:700;align-items:baseline;overflow-wrap:anywhere}h2+.r{border:0}.r .w{color:var(--acc);font-weight:800}.r span i{display:inline-block;width:9px;height:9px;border-radius:9px;margin-right:8px}.r small{display:block;font-size:14px;font-weight:600;color:var(--muted)}.r .full{white-space:pre-line;margin-top:4px}.r.past{opacity:.55}
 p{margin:0;padding:6px 4px;color:var(--muted)}.err{color:var(--bad)}.mo{min-height:44px;color:var(--acc);font-weight:700;padding:0 4px}
-@media(min-width:720px){.all{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}.m{grid-row:span 2}.d{height:104px}.d em{position:absolute;right:6px;top:5px}.d{position:relative;justify-content:flex-start;gap:3px}.dots{display:none}.names{display:block;font-size:13px;line-height:1.3}.names s{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-decoration:none;overflow:hidden;line-height:1.15;margin-bottom:3px;overflow-wrap:anywhere}.names u{display:inline-block;width:7px;height:7px;border-radius:7px;margin-right:4px}.r{grid-template-columns:78px 1fr}}
+@media(min-width:720px){.all{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}.m{grid-row:span 2}.d{height:116px;padding:5px 4px}.d em{position:absolute;right:6px;top:5px}.d{position:relative;justify-content:flex-start;gap:3px}.dots{display:none}.names{display:block;font-size:13px;line-height:1.3}.names s{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;text-decoration:none;overflow:hidden;line-height:1.15;margin-bottom:4px;overflow-wrap:anywhere;hyphens:auto;border-left:3px solid var(--e);padding-left:4px}.r{grid-template-columns:78px 1fr}}
 </style><div class="all"><section class="m"><div class="nav"><h2>${esc(month)}</h2>${this._off ? `<button type="button" id="n0" data-go="0">Today</button>` : ""}<button type="button" id="np" data-go="-1" aria-label="Month before"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="nn" data-go="1" aria-label="Month after"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="g">${["S", "M", "T", "W", "T", "F", "S"].map((x) => `<span class="h" aria-hidden="true">${x}</span>`).join("")}${cells.join("")}</div>
 <div class="key">${shade ? `<span><i style="background:color-mix(in srgb,var(--info) 60%,var(--surface))"></i>${esc(c.shade.name)}</span>` : ""}${c.calendars.map((x, i) => `<button type="button" id="c${i}" data-cal="${i}" aria-pressed="${!this._hide.has(i)}"><i style="background:${this._col(i)}"></i>${esc(x.name)}</button>`).join("")}</div>${this._err && this._ev ? `<p class="err">${esc(this._err)}</p>` : ""}</section>
 <section><h2>${isToday ? "Today" : esc(full)}${isToday ? `<span>${esc(full)}</span>` : ""}</h2>${wait || this._rows(dayEv) || "<p>Nothing Planned</p>"}</section>
@@ -466,6 +467,138 @@ if (say && this.isConnected) this.dispatchEvent(new CustomEvent("scene-title", {
 }
 }
 if (!customElements.get("month-card")) customElements.define("month-card", MonthCard);
+const PEOPLE = /\b(m[ae]n|wom[ae]n|person|people|adults?|driver|kids?|child(ren)?|boys?|girls?|toddler|worker|someone|figure|neighbor)\b/i;
+const DROP = /\b(deliver\w*|courier|mail ?(man|woman|carrier|truck)|postal|amazon|ups|fedex|usps|dhl|package)\b/i;
+const BEAST = /\b(cats?|kitty|kitten|dogs?|puppy|birds?|coyotes?|rabbits?|javelinas?|raccoons?|animals?)\b/i;
+const BLANK = /^(an? )?empty\b|\b(nobody|no one|no-one)\b|\b(corrupt\w*|garbled|unreadable)\b|no visible subject/i;
+const KIND = { people: ["People", "var(--acc)"], delivery: ["Deliveries", "var(--on)"], animals: ["Animals", "var(--good)"], other: ["Other", "var(--info)"], family: ["Likely Family", "var(--muted)"] };
+const stay = (m) => { const n = Math.round(m); return n < 1 ? "Under 1 min" : n < 60 ? `${n} min` : `${Math.floor(n / 60)} hr${n % 60 ? ` ${n % 60} min` : ""}`; };
+const secs = (st) => { const a = st && st.attributes && Number(st.attributes.timestamp), d = st && Date.parse(String(st.state).replace(" ", "T")); return a > 0 ? a : Number.isFinite(d) ? d / 1000 : 0; };
+class WhoCard extends HTMLElement {
+setConfig(c) {
+if (!c || !c.entity) throw new Error("visits-day-card: entity is required");
+this._c = c; this._v = null; this._err = false; this._back = 0; this._pick = null; this._only = ""; this._n = c.max || 8; this._fam = false; this._blank = false; this._bad = new Set(); this._was = undefined;
+if (!this.shadowRoot) {
+const r = this.attachShadow({ mode: "open" });
+r.innerHTML = `<style>
+:host{display:block;color:var(--text);font:600 16px/1.35 var(--font,system-ui,sans-serif)}*{box-sizing:border-box;min-width:0}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.all{display:grid;gap:20px}section{background:var(--surface);border-radius:26px;padding:18px}h2{margin:0 0 12px;font-size:20px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:10px}h2 span{font-size:14px;color:var(--muted)}p{margin:0;color:var(--muted)}
+#top{padding:0;overflow:hidden}.ph{position:relative;display:block;width:100%;background:var(--in);overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}.ph svg{position:absolute;left:50%;top:42%;translate:-50% -50%;width:44px;fill:none;stroke:var(--muted);stroke-width:1.8}
+.hero{aspect-ratio:16/10}.cap{position:absolute;inset:auto 0 0;padding:70px 20px 16px;text-align:left;color:#fff;background:linear-gradient(transparent,#000d);font-size:15px}.cap b{display:block;font-size:20px;line-height:1.2;font-weight:800;margin-bottom:4px;text-wrap:pretty}.tag{position:absolute;left:14px;top:14px;background:var(--surface);color:var(--text);border-radius:14px;padding:6px 12px;font-size:14px;font-weight:700}.tag.live{background:var(--bad);color:var(--bg)}
+.nav{display:flex;align-items:center;margin-bottom:12px}.nav h2{flex:1;margin:0;display:block}.nav h2 span{display:block}.nav button{width:46px;height:46px;border-radius:16px;background:var(--in);margin-left:6px;display:grid;place-items:center}.nav button[disabled]{opacity:.35}.nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.rib{position:relative;height:72px;background:var(--in);border-radius:16px;padding:0 14px}.in{position:relative;height:100%}.in button{position:absolute;bottom:0;width:26px;margin-left:-13px;height:100%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px}.in u{width:12px;height:46px;border-radius:6px;background:var(--k)}.in .family u{height:16px;opacity:.7}.in [aria-pressed=true]{z-index:1}.in [aria-pressed=true] u{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--text)}.in>i{position:absolute;top:0;bottom:0;width:2px;background:var(--text);opacity:.35}
+.hr{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:6px 0 4px}.key{display:flex;flex-wrap:wrap;gap:0 2px;font-size:14px}.key button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 7px;border-radius:14px}.key i{width:11px;height:11px;border-radius:4px;background:var(--k)}.key [aria-pressed=true]{background:var(--in)}
+.dy{font-size:14px;color:var(--muted);margin:12px 0 2px}.v{width:100%;display:grid;grid-template-columns:112px 1fr;gap:14px;padding:10px 0;text-align:left;align-items:center;border-top:1px solid var(--line)}.dy+.v{border:0}.v .ph{aspect-ratio:16/11;border-radius:14px}.v .ph svg{width:28px;top:50%}.v b{display:block;font-weight:700;line-height:1.25;overflow-wrap:anywhere}.v small{display:block;font-size:14px;color:var(--muted);margin-top:2px}.v[aria-current=true] .ph{box-shadow:0 0 0 3px var(--acc)}
+.more{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.more button{min-height:46px;padding:0 16px;border-radius:16px;background:var(--in);font-weight:700}
+dialog{border:0;padding:0;margin:auto;max-width:min(96vw,1200px);background:none;color:#fff}dialog::backdrop{background:#000d}dialog img{display:block;max-width:100%;max-height:76vh;margin:auto;border-radius:16px}dialog p{color:#fff;padding:14px 4px}dialog button{display:block;margin:auto;min-height:48px;padding:0 28px;border-radius:16px;background:#fff;color:#111;font-weight:700}
+@media(min-width:720px){.all{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.left,.right{display:grid;gap:20px}}@media(max-width:719px){.left,.right{display:contents}}
+</style><div class="all"><div class="left"><section id="top"></section><section id="day"></section><section id="live"></section></div><div class="right"><section id="list"></section></div></div><dialog aria-label="Photo"></dialog>`;
+r.addEventListener("click", (e) => this._tap(e));
+r.addEventListener("error", (e) => { const i = e.target; if (i.tagName === "IMG" && i.closest(".ph")) { this._bad.add(i.dataset.k); i.remove(); } }, true);
+const watch = () => window.harPrivatePhotos && window.harPrivatePhotos.watch(r, () => this._h);
+if (window.harPrivatePhotos) watch(); else setTimeout(() => { watch(); this._draw(); }, 1500);
+}
+const live = this._$("live");
+live.innerHTML = ""; live.hidden = !(c.cameras || []).length;
+if (!live.hidden) {
+live.innerHTML = `<h2>Cameras <span>Tap For Live</span></h2>`;
+this._cams = document.createElement("swipe-cams-card"); this._cams.setConfig({ grid: true, items: c.cameras }); live.appendChild(this._cams);
+if (this._h) this._cams.hass = this._h;
+}
+this._draw();
+if (this._h) this.hass = this._h;
+}
+_$(id) { return this.shadowRoot.getElementById(id); }
+getCardSize() { return 12; }
+_s(k) { const st = this._c[k] && (this._h.states || {})[this._c[k]]; return st && !/^(unknown|unavailable|)$/.test(st.state) ? st : null; }
+set hass(h) {
+this._h = h;
+if (!this._c) return;
+if (this._cams) this._cams.hass = h;
+const st = (h.states || {})[this._c.entity], key = st ? `${st.state}|${st.last_updated}` : "";
+if (key !== this._was) { this._was = key; this._load(); }
+const now = JSON.stringify([this._here(), new Date(Date.now()).toDateString(), Math.floor(Date.now() / 6e5)]);
+if (now !== this._nowKey) { this._nowKey = now; this._draw(); }
+}
+_here() {
+const on = this._s("active"), last = secs(this._s("last"));
+if (!on || on.state !== "on" || Date.now() / 1000 - last > 600) return null;
+const t = (k) => (this._s(k) || {}).state || "", a = secs(this._s("start")) || last;
+return { live: true, t: a, e: last, m: (last - a) / 60, n: Number(t("count")) || 1, cams: t("cams"), desc: t("desc"), img: t("pic"), kind: t("family") ? "family" : this._kind(t("desc")) };
+}
+_kind(d) { return DROP.test(d) ? "delivery" : PEOPLE.test(d) ? "people" : BEAST.test(d) ? "animals" : "other"; }
+async _load() {
+const seq = (this._seq = (this._seq || 0) + 1);
+let items = null;
+try { items = (await this._h.callWS({ type: "todo/item/list", entity_id: this._c.entity })).items; } catch (e) {}
+if (seq !== this._seq) return;
+this._err = !Array.isArray(items);
+if (!this._err) {
+this._v = items.map((i) => { try { return JSON.parse(i.description); } catch (e) { return null; } }).filter((d) => d && Number(d.t) > 0).map((d) => {
+const t = Number(d.t), m = Math.max(0, Number(d.m) || 0), desc = String(d.desc || "").trim();
+return { t, e: Number(d.e) || t + m * 60, m, n: Math.max(1, Math.round(Number(d.n) || 1)), cams: String(d.cams || ""), desc, img: String(d.img || ""), kind: d.q === true ? "family" : this._kind(desc), blank: m <= 2 && BLANK.test(desc) && !PEOPLE.test(desc.replace(BLANK, "")) };
+}).sort((a, b) => b.t - a.t);
+if (!this._opened && Number(this._c.open)) { this._opened = true; const v = this._v.find((x) => x.t === Number(this._c.open)); if (v) { this._pick = v.t; this._back = this._ago(v); } }
+}
+this._draw();
+}
+_ago(v) { return gap(new Date(v.t * 1000), new Date(Date.now())); }
+_ph(v, cls) {
+const ok = v.img && !this._bad.has(v.img), src = !ok ? "" : window.harPrivatePhotos ? window.harPrivatePhotos.attr(v.img, esc) : /^\/media\//.test(v.img) ? "" : `src="${esc(v.img)}"`;
+return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>${src ? `<img ${src} data-k="${esc(v.img)}" alt="" ${cls ? "" : 'loading="lazy"'}>` : ""}`;
+}
+_line(v) { return [v.cams, v.n > 1 ? stay(v.m) : ""].filter(Boolean).join(" · "); }
+_dayName(ago, d) { return ago === 0 ? "Today" : ago === 1 ? "Yesterday" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); }
+_tap(e) {
+const b = e.target.closest("button"); if (!b) return;
+const d = b.dataset;
+if (d.close !== undefined) return void this.shadowRoot.querySelector("dialog").close();
+if (d.big !== undefined) return void this._big();
+if (d.v) { this._pick = Number(d.v); if (d.up) this._$("top").scrollIntoView({ block: "center", behavior: "smooth" }); }
+else if (d.go) { this._back = Math.max(0, this._back + Number(d.go)); this._pick = null; this._n = this._c.max || 8; }
+else if (d.kind) this._only = this._only === d.kind ? "" : d.kind;
+else if (d.act === "more") this._n += 20;
+else if (d.act === "fam") this._fam = !this._fam;
+else if (d.act === "blank") this._blank = !this._blank;
+else return;
+const id = b.id;
+this._draw();
+const f = id && this._$(id); if (f) f.focus({ preventScroll: true });
+}
+_big() {
+const v = this._shown, g = this.shadowRoot.querySelector("dialog");
+if (!v || !v.img || this._bad.has(v.img) || !g.showModal) return;
+const at = new Date(v.t * 1000);
+g.innerHTML = `<img ${window.harPrivatePhotos ? window.harPrivatePhotos.attr(v.img, esc) : ""} alt=""><p>${esc(v.desc)}<br>${esc(`${this._dayName(this._ago(v), at)} ${time(at)}${v.n > 1 && v.e > v.t ? ` to ${time(new Date(v.e * 1000))}` : ""} · ${v.cams}${v.n > 1 ? ` · ${v.n} Sightings` : ""}`)}</p><button type="button" data-close>Close</button>`;
+g.showModal();
+}
+_draw() {
+if (!this._c || !this._h) return;
+const here = this._here(), all = (this._v || []).filter((v) => !v.blank), day = (this._v || []).filter((v) => this._ago(v) === this._back && !v.blank);
+const base = plus(new Date(Date.now()), -this._back), wait = this._v ? "" : this._err ? "Couldn't Load Visits" : "Loading…";
+const today = (this._v || []).filter((x) => !this._ago(x) && !x.blank && x.kind !== "family").length, sky = here ? `Someone Here Now|${here.cams}` : this._v ? `${today || "No"} ${today === 1 ? "Visit" : "Visits"}|Today` : "";
+if (sky && sky !== this._sky && this.isConnected) { this._sky = sky; this.dispatchEvent(new CustomEvent("scene-title", { detail: sky, bubbles: true, composed: true })); }
+const v = (this._pick && (this._v || []).find((x) => x.t === this._pick)) || (!this._back && here) || (this._back ? day : all).find((x) => x.kind !== "family") || day[0] || (this._back ? null : all[0]);
+this._shown = v;
+const at = v && new Date(v.t * 1000), when = v && `${this._ago(v) ? `${this._dayName(this._ago(v), at)} ` : ""}${time(at)}`;
+this._put("top", !v ? `<div class="ph hero">${this._ph({})}<div class="cap"><b>${esc(wait || "No Visits")}</b></div></div>` : `<button type="button" class="ph hero" id="hero" data-big aria-label="Open photo: ${esc(v.desc || v.cams)}">${this._ph(v, 1)}${v.live ? `<span class="tag live">Here Now</span>` : v.kind === "family" ? `<span class="tag">Likely Family</span>` : ""}<div class="cap"><b>${esc(v.desc || "No Description")}</b>${esc(`${when} · ${this._line(v)}`)}</div></button>`);
+const hrs = day.map((x) => { const d = new Date(x.t * 1000); return d.getHours() + d.getMinutes() / 60; }), wide = hrs.some((h) => h < 6 || h > 22), h0 = wide ? 0 : 6, span = wide ? 24 : 16, X = (h) => (((h - h0) / span) * 100).toFixed(2);
+const count = (k) => day.filter((x) => x.kind === k).length, fams = count("family"), seen = day.length - fams, drops = count("delivery"), say = seen ? [`${seen} ${seen === 1 ? "Visit" : "Visits"}`, drops && `${drops} ${drops === 1 ? "Delivery" : "Deliveries"}`].filter(Boolean).join(" · ") : "";
+const nd = new Date(Date.now()), nh = nd.getHours() + nd.getMinutes() / 60, lab = [...Array(5)].map((_, i) => { const h = h0 + (i * span) / 4; return `<span>${(h % 24) % 12 || 12} ${h % 24 < 12 ? "AM" : "PM"}</span>`; }).join("");
+const oldest = this._v && this._v.length ? this._ago(this._v[this._v.length - 1]) : 0, arrow = (d) => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+this._put("day", `<div class="nav"><h2>${esc(this._dayName(this._back, base))}<span>${esc(wait || say || (fams ? "Likely Family Only" : "No Visits"))}</span></h2><button type="button" id="gp" data-go="1" aria-label="Day before"${this._back >= oldest ? " disabled" : ""}>${arrow("M15 5l-7 7 7 7")}</button><button type="button" id="gn" data-go="-1" aria-label="Day after"${this._back ? "" : " disabled"}>${arrow("M9 5l7 7-7 7")}</button></div>
+<div class="rib"><div class="in">${!this._back && nh >= h0 && nh <= h0 + span ? `<i style="left:${X(nh)}%"></i>` : ""}${day.map((x, i) => (!this._only || x.kind === this._only ? `<button type="button" id="m${x.t}" class="${x.kind}" data-v="${x.t}" style="left:${X(hrs[i])}%;--k:${KIND[x.kind][1]}" aria-pressed="${Boolean(v && v.t === x.t)}" aria-label="${esc(`${time(new Date(x.t * 1000))}, ${KIND[x.kind][0]}: ${x.desc}`)}"><u></u></button>` : "")).join("")}</div></div><div class="hr">${lab}</div>
+<div class="key">${Object.keys(KIND).map((k) => `<button type="button" id="k${k}" data-kind="${k}" style="--k:${KIND[k][1]}" aria-pressed="${this._only === k}"><i></i>${KIND[k][0]}</button>`).join("")}</div>`);
+const pool = (this._v || []).filter((x) => this._ago(x) >= this._back), want = pool.filter((x) => (this._only ? x.kind === this._only : x.kind !== "family" || this._fam) && (this._blank || !x.blank)), rows = want.slice(0, this._n);
+const fam = pool.filter((x) => x.kind === "family" && !x.blank).length, blank = pool.filter((x) => x.blank).length;
+let last = null;
+const html = rows.map((x) => { const a = this._ago(x), d = new Date(x.t * 1000), head = a === last ? "" : `<div class="dy">${esc(this._dayName(a, d))}</div>`; last = a; return `${head}<button type="button" class="v" id="v${x.t}" data-v="${x.t}" data-up="1" aria-current="${Boolean(v && v.t === x.t)}"><span class="ph">${this._ph(x)}</span><span><b>${esc(x.desc || "No Description")}</b><small>${esc(`${time(d)} · ${this._line(x)}`)}</small></span></button>`; }).join("");
+const btn = (a, t) => `<button type="button" id="b${a}" data-act="${a}">${t}</button>`;
+this._put("list", `<h2>${esc(this._only ? KIND[this._only][0] : "Visits")} <span>Newest First</span></h2>${wait || !rows.length ? `<p>${esc(wait || "Nothing Here")}</p>` : html}<div class="more">${want.length > rows.length ? btn("more", "Show More") : ""}${fam && !this._only ? btn("fam", this._fam ? "Hide Likely Family" : `${fam} Likely Family`) : ""}${blank ? btn("blank", this._blank ? "Hide Empty" : `${blank} Empty`) : ""}</div>${this._err && this._v ? "<p>Couldn't Refresh Visits</p>" : ""}`);
+}
+_put(id, html) { const el = this._$(id); if (el._html === html) return; el._html = html; el.innerHTML = html; }
+}
+if (!customElements.get("visits-day-card")) customElements.define("visits-day-card", WhoCard);
 window.SceneCards = { timeOfDay, desert };
 const Home = customElements.get("home-card");
 if (Home) define(Home);
