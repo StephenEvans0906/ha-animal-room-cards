@@ -45,14 +45,14 @@
       const r = fn();
       if (!r || r.error) { db.restore(before); toast(`⚠️ ${r ? r.error : "Not Saved"}`); return false; }
       await db.save();
-      refresh(); render(); pushWidget();
+      refresh(); render(); pushWidget(); scheduleReminders();
       if (opts.close !== false) closeSheet();
       const after = db.snapshot();
       toast(`✅ ${r.msg}`, opts.noUndo ? null : async () => {
         if (db.snapshot() !== after) { toast("⚠️ Can't Undo: Something Changed Since"); return; }
         db.restore(before);
         try { await db.save(); toast("↩️ Undone"); } catch (e) { db.restore(after); toast("⚠️ Couldn't Undo: The Phone Didn't Save"); }
-        refresh(); render(); pushWidget();
+        refresh(); render(); pushWidget(); scheduleReminders();
       });
       return true;
     } catch (e) {
@@ -79,6 +79,54 @@
       W.__widget = data;
       if (P && P.update) P.update({ data }).catch(() => {});
     } catch (e) { /* the widget is optional */ }
+  }
+
+  // ---------- daily reminder (phone notification) ----------
+  // One notification a day at the chosen hour, for the next 7 days, each with that day's due feeds, care and low
+  // feeders (worked out ahead from the same model); a day with nothing due gets none. Quiet hours: never 10 PM–7 AM.
+  const QUIET_FROM = 22, QUIET_TO = 7, REM_IDS = [7100, 7101, 7102, 7103, 7104, 7105, 7106];
+  const remHour = () => { const h = Math.round(+((db.settings.remind || {}).hour)); return h >= QUIET_TO && h < QUIET_FROM ? h : 8; };
+  const hourLabel = (h) => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
+  function reminderPlan() {
+    const r = db.settings.remind || {}; if (!r.on) return [];
+    const out = [], h = remHour(), t0 = today();
+    for (let i = 0; i < 7; i++) {
+      const day = M.addDays(t0, i), [y, mo, d] = day.split("-").map(Number), at = new Date(y, mo - 1, d, h, 0, 0);
+      if (at.getTime() <= now()) continue;
+      const m = M.build(db.lists, { today: day, settings: db.settings });
+      const rows = m.todayRows.filter((x) => x.kind === "feed" || x.kind === "care" || (x.kind === "freezer" && x.state === "late"));
+      if (!rows.length) continue;
+      const feeds = rows.filter((x) => x.kind === "feed").map((x) => x.a.name), care = rows.filter((x) => x.kind === "care"), fz = rows.filter((x) => x.kind === "freezer");
+      const parts = [];
+      if (feeds.length) parts.push(`Feed ${feeds.length > 2 ? `${feeds.slice(0, -1).join(", ")} and ${feeds[feeds.length - 1]}` : feeds.join(" and ")}.`);
+      care.slice(0, 4).forEach((c) => parts.push(`${c.care.name} for ${c.a.name}.`));
+      if (care.length > 4) parts.push(`${care.length - 4} more care tasks.`);
+      fz.forEach((f) => parts.push(`${f.f.name} are used up.`));
+      const n = feeds.length + care.length;
+      out.push({ id: REM_IDS[i], title: n ? `${n} ${n === 1 ? "Thing" : "Things"} Due Today` : "Freezer Needs Restocking", body: parts.join(" "), schedule: { at, allowWhileIdle: true }, extra: { tab: "today" }, smallIcon: "ic_stat_reptile" });
+    }
+    return out;
+  }
+  let remSeq = Promise.resolve();
+  function scheduleReminders() {
+    const plan = reminderPlan(); W.__reminders = plan;
+    const LN = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.LocalNotifications; if (!LN) return remSeq;
+    remSeq = remSeq.then(async () => {
+      try { await LN.cancel({ notifications: REM_IDS.map((id) => ({ id })) }); } catch (e) { /* none yet */ }
+      if (plan.length) await LN.schedule({ notifications: plan });
+    }).catch(() => {});
+    return remSeq;
+  }
+  async function setReminder(on, hour) {
+    const LN = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.LocalNotifications;
+    if (on && LN && LN.requestPermissions) {
+      let p = null; try { p = await LN.requestPermissions(); } catch (e) { p = null; }
+      if (!p || p.display !== "granted") { toast("⚠️ Notifications Are Off For This App: Turn Them On In Android Settings"); return; }
+    }
+    const h = hour != null ? hour : remHour();
+    if (h < QUIET_TO || h >= QUIET_FROM) { toast("⚠️ Reminders Don't Go Out Between 10 PM And 7 AM"); return; }
+    db.settings.remind = { on: !!on, hour: h };
+    run(() => ({ msg: on ? `Daily Reminder On: ${hourLabel(h)}` : "Daily Reminder Off" }), { close: false, noUndo: true });
   }
 
   // ---------- helpers for screens ----------
@@ -175,7 +223,7 @@
   }
   function settingsScreen() {
     const fd = Number.isInteger(+db.settings.feedDay) ? +db.settings.feedDay : -1, rd = +db.settings.retryDays || 4;
-    return appbar("Settings", "", true) + `<main><div class="card"><div class="sect" style="margin-top:0">Feeding Day</div><p class="muted small">Feed on one day of the week? Next feeds move to that day.</p><div class="fchips">${[[-1, "Any Day"]].concat(M.WEEKDAYS.map((d, i) => [i, d])).map(([v, t]) => `<button type="button" data-act="setfd" data-v="${v}" aria-pressed="${fd === v}">${t}</button>`).join("")}</div></div><div class="card"><div class="sect" style="margin-top:0">After A Refusal</div><p class="muted small">Offer food again after this many days.</p><div class="fchips">${[2, 3, 4, 5, 7].map((v) => `<button type="button" data-act="setrd" data-v="${v}" aria-pressed="${rd === v}">${v} Days</button>`).join("")}</div></div><div class="card"><div class="sect" style="margin-top:0">Units</div><p class="muted small">Weights in grams with ounces beside them, temperatures in °F, doses in mL.</p></div></main>`;
+    return appbar("Settings", "", true) + `<main><div class="card"><div class="sect" style="margin-top:0">Feeding Day</div><p class="muted small">Feed on one day of the week? Next feeds move to that day.</p><div class="fchips">${[[-1, "Any Day"]].concat(M.WEEKDAYS.map((d, i) => [i, d])).map(([v, t]) => `<button type="button" data-act="setfd" data-v="${v}" aria-pressed="${fd === v}">${t}</button>`).join("")}</div></div><div class="card"><div class="sect" style="margin-top:0">After A Refusal</div><p class="muted small">Offer food again after this many days.</p><div class="fchips">${[2, 3, 4, 5, 7].map((v) => `<button type="button" data-act="setrd" data-v="${v}" aria-pressed="${rd === v}">${v} Days</button>`).join("")}</div></div><div class="card"><div class="sect" style="margin-top:0">Daily Reminder</div><p class="muted small">A phone notification on days when a feed or care is due. Never between 10 PM and 7 AM.</p><div class="fchips"><button type="button" data-act="remon" data-v="0" aria-pressed="${!(db.settings.remind || {}).on}">Off</button><button type="button" data-act="remon" data-v="1" aria-pressed="${!!(db.settings.remind || {}).on}">On</button></div>${(db.settings.remind || {}).on ? `<div class="fchips" role="group" aria-label="Time">${[7, 8, 9, 12, 17, 19, 21].map((h) => `<button type="button" data-act="remhour" data-v="${h}" aria-pressed="${remHour() === h}">${hourLabel(h)}</button>`).join("")}</div>` : ""}</div><div class="card"><div class="sect" style="margin-top:0">Units</div><p class="muted small">Weights in grams with ounces beside them, temperatures in °F, doses in mL.</p></div></main>`;
   }
   function backupScreen() {
     return appbar("Backup & Restore", "", true) + `<main><div class="card"><div class="sect" style="margin-top:0">Save A Backup</div><p class="muted small">One file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as Google Drive or email.</p><button type="button" class="btn acc wide" data-act="export">⬇️ Save Backup File</button></div><div class="card"><div class="sect" style="margin-top:0">Restore</div><p class="muted small">Replaces everything on this phone with the backup's content.</p><button type="button" class="btn wide" data-act="import">📂 Restore From A File</button></div></main>`;
@@ -596,6 +644,8 @@
       case "import": doImport(); break;
       case "protest": db.settings.pro = !Gate.isPro(); run(() => ({ msg: Gate.isPro() ? `${CFG.proName} Unlocked (Test Build)` : `${CFG.proName} Off (Test Build)` }), { noUndo: true }); break;
       case "buildline": if (++buildTaps >= 7) { buildTaps = 0; toast("Home Assistant Link Isn't In This Version Yet"); } break;
+      case "remon": setReminder(el.dataset.v === "1"); break;
+      case "remhour": setReminder(true, +el.dataset.v); break;
       case "editlog": openSheet("editlog", { uid: el.dataset.uid }); break;
       case "pickr": el.parentNode.querySelectorAll("button").forEach((b) => { const on = b === el; b.setAttribute("aria-pressed", on); b.setAttribute("aria-checked", on); }); break;
       case "close": closeSheet(); break;
@@ -632,11 +682,14 @@
     const C = W.Capacitor, App = C && C.Plugins && C.Plugins.App;
     if (App && App.addListener) {
       App.addListener("backButton", () => { if (!back()) App.exitApp(); });
-      App.addListener("resume", () => { refresh(); render(); pushWidget(); });
+      App.addListener("resume", () => { refresh(); render(); pushWidget(); scheduleReminders(); });
     }
+    const LN = C && C.Plugins && C.Plugins.LocalNotifications;
+    if (LN && LN.addListener) LN.addListener("localNotificationActionPerformed", () => { closeSheet(); go(() => { ui.tab = "today"; ui.animal = null; ui.more = null; }); });
+    scheduleReminders();
     // the day changes at midnight: redraw so "Today" moves on
-    setInterval(() => { if (model && model.today !== today()) { refresh(); render(); pushWidget(); } }, 60000);
-    W.__reptile = { db, ui, get model() { return model; }, render, refresh, importText, Gate, start };
+    setInterval(() => { if (model && model.today !== today()) { refresh(); render(); pushWidget(); scheduleReminders(); } }, 60000);
+    W.__reptile = { db, ui, scheduleReminders, reminderPlan, get model() { return model; }, render, refresh, importText, Gate, start };
   }
   W.__reptileStart = start;
   if (!W.__reptileManualStart) start().catch((e) => { $("app").innerHTML = `<main><div class="empty"><div class="ei">⚠️</div><h2>Couldn't Open Your Data</h2><p>${esc(e && e.message)}</p></div></main>`; });

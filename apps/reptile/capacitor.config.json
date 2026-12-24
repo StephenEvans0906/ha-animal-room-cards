@@ -9,5 +9,11 @@
   },
   "ios": {
     "backgroundColor": "#161310"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_reptile",
+      "iconColor": "#e39b3f"
+    }
   }
 }
