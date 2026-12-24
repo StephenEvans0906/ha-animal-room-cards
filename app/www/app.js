@@ -879,10 +879,11 @@
   });
 
   $("storage").textContent = store.backend.label;
+  let buildRead = false; // build.json read (or failed): until then nobody knows if this is a Play build, so the owner taps wait
   let buildNo = null, playBuild = !!IOS; // a store build (Google Play, or any iPhone build) never looks for test builds on GitHub
   // "2026-12-20" (as apk.yml / play.yml write it) shows as "Dec 20, 2026"; anything else as it is
   const buildDate = (d) => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(d || "")); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : String(d == null ? "" : d); };
-  fetch("build.json").then((r) => r.json()).then((b) => { buildNo = Number(b.number) || null; playBuild = !!IOS || b.store === "play" || b.store === "ios"; buildInfo = b; probEnv(b); setPro(b); $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${buildDate(b.date)}`; checkUpdate(); }).catch(() => { setPro({ store: "unknown" }); });
+  fetch("build.json").then((r) => r.json()).then((b) => { buildNo = Number(b.number) || null; playBuild = !!IOS || b.store === "play" || b.store === "ios"; buildInfo = b; probEnv(b); setPro(b); $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${buildDate(b.date)}`; checkUpdate(); }).catch(() => { setPro({ store: "unknown" }); }).finally(() => { buildRead = true; });
   // ---- Home Assistant sign-in (step 5) ----
   const P = (cap && cap.Plugins) || {};
   const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
@@ -1849,7 +1850,7 @@
   let taps = 0, tapTimer = null;
   $("build").addEventListener("click", () => {
     // Google Play builds don't offer it (Stephen, 2026-12-22): a Play phone already linked keeps its link and sync
-    if (playBuild && !owner) return;
+    if ((playBuild || !buildRead) && !owner) return; // (taps before build.json is read count for nothing)
     clearTimeout(tapTimer); tapTimer = setTimeout(() => { taps = 0; }, 3000);
     if (++taps < 7) return;
     taps = 0;

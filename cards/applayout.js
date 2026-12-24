@@ -109,6 +109,8 @@
   // an element whose words were set after the page was drawn (its own tag counts, as in deEmoji): true when it changed
   function iconize(el) {
     const o = el.outerHTML, open = o.slice(0, o.indexOf(">") + 1), inner = el.innerHTML;
+    // (an older WebView writes < and > inside attribute values as they are: never re-parse such markup, a name could hide a tag)
+    if (/="[^"]*[<>]/.test(o)) return false;
     const d = deEmoji(open + inner);
     if (d === open + inner || !d.startsWith(open)) return false;
     el.innerHTML = d.slice(open.length); return true;
