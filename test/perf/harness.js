@@ -62,9 +62,9 @@ async function open({ lists, rate = 4, width = 412, height = 860, browser: given
   };
   // In the page: run `act` (a function body; R = the card's shadow root, C = the card), then wait until `until` is true
   // (checked each frame) and the screen has painted twice. Returns ms from the start of `act`.
-  h.time = (act, until = "true", limit = 60000) => page.evaluate(async ([act, until, limit]) => {
+  h.time = (act, until = "true", limit = Number(process.env.LIMIT || 60000)) => page.evaluate(async ([act, until, limit]) => {
     const C = document.querySelector("fish-room-card"), R = C && C.shadowRoot;
-    const A = new Function("R", "C", act), U = new Function("R", "C", "return (" + until + ")");
+    const A = new (Object.getPrototypeOf(async function () {}).constructor)("R", "C", act), U = new Function("R", "C", "return (" + until + ")");
     const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
     const t0 = performance.now();
     await A(R, C);
@@ -75,7 +75,7 @@ async function open({ lists, rate = 4, width = 412, height = 860, browser: given
   h.heap = async () => { const m = await cdp.send("Performance.getMetrics"); const g = (n) => (m.metrics.find((x) => x.name === n) || {}).value || 0; return { usedMB: +(g("JSHeapUsedSize") / 1048576).toFixed(1), totalMB: +(g("JSHeapTotalSize") / 1048576).toFixed(1), nodes: g("Nodes") }; };
   h.launch = async () => { // cold start: navigation to the Tanks screen showing tank cards
     await page.goto(base, { waitUntil: "commit" });
-    await page.waitForFunction(() => { const c = document.querySelector("fish-room-card"); return c && c.shadowRoot && (c.shadowRoot.querySelector(".tc") || c.shadowRoot.querySelector("#nav_tanks") || document.querySelector("#nav_tanks")); }, null, { timeout: 120000, polling: 50 });
+    await page.waitForFunction(() => { const c = document.querySelector("fish-room-card"); return c && c.shadowRoot && c.shadowRoot.querySelector("[data-open]"); }, null, { timeout: 120000, polling: 50 });
     return page.evaluate(() => Math.round(performance.now()));
   };
   return h;
