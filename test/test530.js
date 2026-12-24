@@ -98,6 +98,10 @@ async function boot({ build = BUILD, platform = "ios", files = {}, plugin, ls = 
     assert.ok(h.hidden("ratecard"), "no rating button before there is a listing");
     assert.ok(/maximum-scale=1/.test(h.w.document.querySelector("meta[name=viewport]").content));
     assert.strictEqual(h.got.edge, true, "swipe from the edge is Back");
+    // swiped away in the app switcher: put away, not a crash
+    assert.strictEqual(h.w.localStorage.getItem("siphon/problems.alive"), "1");
+    h.got.on.appStateChange({ isActive: false }); assert.notStrictEqual(h.w.localStorage.getItem("siphon/problems.alive"), "1");
+    h.got.on.appStateChange({ isActive: true }); assert.strictEqual(h.w.localStorage.getItem("siphon/problems.alive"), "1");
     // reminders refused: the iPhone's own words
     h.w.SiphonPro.active = true; h.got.perm = "denied"; await tick(520);
     h.$("remtoggle").click(); await tick(80);

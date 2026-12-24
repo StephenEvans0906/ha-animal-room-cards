@@ -1330,6 +1330,8 @@
   window.addEventListener("pagehide", probAway);
   // (Android pausing the app, e.g. the Activity going away for a fold or a restart, is put away, not a crash; resume shows again)
   if (native && P.App && P.App.addListener) { P.App.addListener("pause", probAway); P.App.addListener("resume", probAlive); }
+  // iPhone: swiping Siphon away in the app switcher ends it before it is ever in the background, so out of focus already counts as put away
+  if (IOS && P.App && P.App.addListener) P.App.addListener("appStateChange", (s) => { if (s && s.isActive === false) probAway(); else probAlive(); });
   let probStarted = false;
   async function probStart() {
     if (!probLog || probStarted) return;

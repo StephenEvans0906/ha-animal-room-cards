@@ -21,7 +21,8 @@ enum Look {
     // MARK: text that fits, measured as it will be drawn, so nothing is cut in the middle of a word
 
     static func width(_ s: String, _ size: CGFloat, _ medium: Bool = false) -> CGFloat {
-        ceil((s as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: medium ? .semibold : .regular)]).width)
+        // (a little over: SwiftUI draws some lines a touch wider than UIKit measures them)
+        ceil((s as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: medium ? .semibold : .regular)]).width * 1.02) + 1
     }
     static func fits(_ s: String, _ size: CGFloat, _ room: CGFloat, _ medium: Bool = false) -> Bool { width(s, size, medium) <= room }
 
@@ -215,7 +216,7 @@ extension EnvironmentValues {
 struct Line: View {
     let text: String, size: CGFloat, color: Color, medium: Bool
     init(_ t: String, _ s: CGFloat, _ c: Color, _ m: Bool = false) { text = t; size = s; color = c; medium = m }
-    var body: some View { Text(text).font(.system(size: size, weight: medium ? .semibold : .regular)).foregroundColor(color).lineLimit(1) }
+    var body: some View { Text(text).font(.system(size: size, weight: medium ? .semibold : .regular)).foregroundColor(color).lineLimit(1).minimumScaleFactor(0.7) } // (never "7…": a line that is still too wide gets smaller)
 }
 
 /// The Siphon badge: the white fish on a teal gradient circle.

@@ -12,6 +12,9 @@ final class SiphonUITests: XCTestCase {
         for k in ["SIPHON_SEED", "SIPHON_SEED_JS"] { if let v = env[k] { app.launchEnvironment[k] = v } }
     }
 
+    /// Put away as a person would (home first), so the next start doesn't think Siphon crashed.
+    override func tearDown() { XCUIDevice.shared.orientation = .portrait; XCUIDevice.shared.press(.home); sleep(1); app.terminate() }
+
     private func shot(_ name: String) {
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         a.name = name; a.lifetime = .keepAlways
@@ -56,15 +59,17 @@ final class SiphonUITests: XCTestCase {
         XCTAssertTrue(on("iCloud Backup").waitForExistence(timeout: 10), "says what backs this iPhone up")
         shot("app-5-backup")
         XCTAssertFalse(on("Android", starts: true).exists)
+        XCTAssertFalse(on("Siphon closed unexpectedly", starts: true).exists)
     }
 
     func test2LogWaterChange() {
         start()
-        tap("Log"); sleep(1)
+        tap("Log Something"); sleep(1)
         shot("app-6-log-sheet")
         tap("Water Change"); sleep(1)
-        XCTAssertTrue(web.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Log Something' OR label CONTAINS 'Percent' OR label CONTAINS '%'")).firstMatch.waitForExistence(timeout: 10), "one tap opened the form")
         shot("app-7-water-change")
+        XCTAssertTrue(on("Percent Changed", starts: true).waitForExistence(timeout: 10), "one tap opened the form\n\(app.debugDescription.prefix(9000))")
+        XCTAssertFalse(on("Quick Tips", starts: true).exists)
     }
 
     func test3BigText() {
@@ -116,10 +121,12 @@ final class SiphonUITests: XCTestCase {
         row.tap()
         let armed = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Tap again to log'")).firstMatch
         XCTAssertTrue(armed.waitForExistence(timeout: 4), "the first tap asks")
+        usleep(700_000) // (the new face fades in)
         shot("home-4-armed")
         armed.tap()
         let logged = home.buttons.matching(NSPredicate(format: "label CONTAINS 'logged. Tap to undo'")).firstMatch
         XCTAssertTrue(logged.waitForExistence(timeout: 6), "the second tap logs it")
+        usleep(700_000)
         shot("home-5-logged")
         app.activate()
         XCTAssertTrue(app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Logged From Widget'")).firstMatch.waitForExistence(timeout: 20), "Siphon logs it when it opens")

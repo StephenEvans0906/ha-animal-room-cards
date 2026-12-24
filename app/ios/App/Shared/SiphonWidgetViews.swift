@@ -616,21 +616,24 @@ struct WaterView: View {
 private struct Tile: View {
     let v: Value, full: Bool, room: CGFloat, height: CGFloat, k: CGFloat
     var body: some View {
-        let w = room - 16, unit = v.unit.hasPrefix("°") || (v.range.isEmpty && !v.unit.isEmpty) ? v.unit : ""
+        let w = room - 14, unit = v.unit.hasPrefix("°") || (v.range.isEmpty && !v.unit.isEmpty) ? v.unit : ""
         let vs = Look.size(v.value + v.arrow, 18 * k, 11, w - (unit.isEmpty ? 0 : Look.width(unit, 11 * k) + 1), true)
         VStack(alignment: .leading, spacing: 0) {
             Line(v.name, Look.size(v.name, 11 * k, 8, w, false), Look.muted)
             HStack(alignment: .firstTextBaseline, spacing: 1) {
-                Line(v.value, vs, v.out == nil ? .white : v.bad ? Look.red : Look.green, true)
-                if !unit.isEmpty { Line(unit, 11 * k, Look.muted) }
-                if v.bad { Line(v.arrow, vs, Look.red, true) }
+                let color = v.out == nil ? Color.white : v.bad ? Look.red : Look.green
+                if unit.isEmpty { Line(v.value + v.arrow, vs, color, true) } else {
+                    Line(v.value, vs, color, true)
+                    Line(unit, 11 * k, Look.muted)
+                    if v.bad { Line(v.arrow, vs, color, true) }
+                }
             }
             if full {
                 let r = v.range.isEmpty ? "No Target" : v.range
                 Line(Look.pick(10 * k, w, false, r, r.replacingOccurrences(of: " ", with: ""), v.unit.isEmpty ? "" : r.replacingOccurrences(of: v.unit, with: "").trimmingCharacters(in: .whitespaces)), 10 * k, Look.dim)
             }
         }
-        .padding(.horizontal, 8)
+        .padding(.leading, 8).padding(.trailing, 6)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: height)
         .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(v.bad ? Look.rgb(0xFF8A7A, 0.13) : Color.white.opacity(0.08)))
