@@ -91,7 +91,7 @@ Post one block at a time (the 14-day plan in section 6 says when). Each takes 5 
 - [ ] Try Suggested Targets → Use These for your water tests.
 
 **Import From Spreadsheet Or App** (only if you already keep a log somewhere)
-- [ ] Backup & Phone Data → Import From Spreadsheet Or App: pick your CSV or Excel file. Did the preview match your
+- [ ] More → Import From A Spreadsheet: pick your CSV or Excel file. Did the preview match your
       columns?
 - [ ] After importing, check a few entries, then try Undo.
 
@@ -102,7 +102,7 @@ Post one block at a time (the 14-day plan in section 6 says when). Each takes 5 
       undo.
 
 **Cloud Backup**
-- [ ] Backup & Phone Data → Cloud Backup: pick Google Drive (or a folder) and tap Back Up Now.
+- [ ] More → Backup & Restore → Cloud Backup: pick Google Drive (or a folder) and tap Back Up Now.
 - [ ] Check the file is there in your Drive or folder.
 - [ ] Next day: does the status line say last night's backup worked?
 
@@ -116,7 +116,7 @@ Post one block at a time (the 14-day plan in section 6 says when). Each takes 5 
 - [ ] Share it (or Save To Photos). Does it look good enough to post?
 
 **Phone Reminders**
-- [ ] Backup & Phone Data → Phone Reminders → turn on, pick a time, tap the test reminder.
+- [ ] More → Phone Reminders → turn on, pick a time, tap the test reminder.
 - [ ] Did a reminder arrive on a day something was due?
 - [ ] On a reminder, try **Log It** (then check it's logged in Siphon), and **In 2 Hours** or **Tomorrow** on another.
 
@@ -133,7 +133,7 @@ Post one block at a time (the 14-day plan in section 6 says when). Each takes 5 
 ## 4. How To Send Feedback
 
 Three ways, easiest first:
-1. **In the app:** Backup & Phone Data → **✉️ Send Feedback**. It opens your email app with a message already addressed,
+1. **In the app:** More → Help & Feedback → **Send Feedback**. It opens your email app with a message already addressed,
    including the build number and phone model, so I can reproduce problems. You see everything before you send it.
 2. **The feedback form** (link pinned in the group): 2 minutes, once a week.
 3. **Reply in the Google group**, so other testers can say "me too".
@@ -195,7 +195,7 @@ If the count drops below 12 at any point, the 14 days restart from when it's bac
 > Siphon is live for testers! If you haven't yet: open https://play.google.com/apps/testing/app.siphon.tanks, tap Become a
 > tester, then install. Today's 5 minutes:
 > • Tap Set Up My First Tank (or explore the sample tank first)
-> • Already keep a spreadsheet? Try Import From Spreadsheet Or App in Backup & Phone Data
+> • Already keep a spreadsheet? Try More → Import From A Spreadsheet
 > • Add one real tank and log a water change
 > • Tell me the first thing that confused you (reply here, or Send Feedback in the app)
 > Please keep Siphon installed for the full 14 days: that's what Google counts. Thank you!
@@ -205,10 +205,10 @@ If the count drops below 12 at any point, the 14 days restart from when it's bac
 > • Log a water test and open the graph for one value
 > • Add a Siphon widget to your home screen (long-press the home screen → Widgets → Siphon). Then tap a task on it, tap
 >   again to log it, and check it's in the app
-> Anything odd? Send Feedback in Backup & Phone Data opens an email with your phone details filled in.
+> Anything odd? Send Feedback in More → Help & Feedback opens an email with your phone details filled in.
 
 **Post C (Day 5). Subject: Siphon Test, Day 5: Back Up Your Tanks (And A 2-Minute Form)**
-> • Turn on Cloud Backup (Backup & Phone Data → Cloud Backup) and pick Google Drive or a folder. Tomorrow, check the
+> • Turn on Cloud Backup (More → Backup & Restore → Cloud Backup) and pick Google Drive or a folder. Tomorrow, check the
 >   status line says last night's backup worked.
 > • The week-1 feedback form, about 2 minutes: [FORM LINK]
 > Thanks to everyone who's already sent things: I'm reading all of it.
@@ -224,7 +224,7 @@ If the count drops below 12 at any point, the 14 days restart from when it's bac
 **Post E (Day 9). Subject: Siphon Test, Day 9: Share Your Tank**
 > New this week: open a tank and tap 📸 Share Tank. Try Square, Story and Landscape, then share it or save it to Photos.
 > Would you post it? What would make it better?
-> Also try Phone Reminders (Backup & Phone Data → Phone Reminders) and tell me whether one arrived when something was due.
+> Also try Phone Reminders (More → Phone Reminders) and tell me whether one arrived when something was due.
 
 **Post F (Day 11). Subject: Siphon Test, Day 11: Money And Backups**
 > Two optional ones today:
