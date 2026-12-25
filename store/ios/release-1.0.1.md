@@ -7,17 +7,20 @@ number stays automatic: 5000 + Codemagic's counter.
 ## What's New (Paste Into App Store Connect)
 
 ```
-Thanks for trying Siphon! This update is all fixes and polish:
+Thanks for trying Siphon! New in this update:
 
-• Share Tank now says Saltwater or Brackish for reef and brackish tanks.
-• Tasks you log from a widget or a notification stay in time order in your log.
-• Widgets and buttons read better with VoiceOver.
-• Several screens are clearer at large text sizes, and bottom sheets like Log and Sort stay above the keyboard on smaller iPhones.
-• Small wording fixes all around.
+• Much quicker in big fish rooms, with lots of tanks and photos.
+• Quick Actions and Siri for logging and what's due today.
+• A Test Timer on the Water Test form, and Will It Fit? now counts all your fish together.
+• Share Tank says Saltwater or Brackish for reef and brackish tanks.
+• Reminders keep the right time after a trip, and widget ticks stay in time order.
+• Better VoiceOver, clearer large text, and bottom sheets stay above the keyboard.
 ```
 
-(Under 500 characters; App Store Connect allows 4,000.) If the iPhone screen sweep's fixes (branch
-`claude/launch-iphone-sweep`) aren't merged by the time the build is made, drop the second half of the fourth bullet.
+(496 characters; App Store Connect allows 4,000.) Updated 2026-12-25 with everything merged into `main` since this file was
+first written (shortcuts, Test Timer, Will It Fit?, reminders, the speed work); the same text and its sources are in
+`store/update2-whats-new.md`. 1.0.1 is built from `main` (step 3), so it carries all of it. If it is ever built from an
+older commit, check that list first and drop the bullets that aren't in that build.
 
 ## Listing Change (Paste With This Version)
 
