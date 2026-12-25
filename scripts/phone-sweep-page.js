@@ -127,6 +127,7 @@
     ["away-dates", async function () { await nav("nav_more"); await click('[data-more="away"]', null, 900); }],
     ["away-trip-form", async function () { await nav("nav_more"); await click('[data-more="away"]', null, 900); var b = document.querySelector("#awayov [data-awnew]"); if (b) { b.click(); await wait(400); } }, "first"],
     ["today-away", async function () { await reset(); var c = card(), A = window.ARC.AWAY, d = window.ARC.todayStr(); if (A && !A.tripsOf(c).length) { await A.save(c, "", { from: window.ARC.addDays(d, -2), to: window.ARC.addDays(d, 3), room: true, note: "Beach House" }); await wait(500); } await nav("nav_today"); }],
+    ["room-equipment-price", async function () { await nav("nav_tanks"); await click("#appmenu"); await click("#rgmenu", null, 900); var R = root(), d = R.querySelector("details.esect"); if (d) d.open = true; var p = R.getElementById("rg_price"); p.value = "129.99"; p.dispatchEvent(new Event("input")); await wait(300); R.getElementById("rg_buy").scrollIntoView({ block: "center" }); await wait(300); }],
   ];
   // one Room Equipment piece, due now (for its scenes)
   async function roomGear() {

@@ -21,6 +21,7 @@
     share: () => !!ARC.shareCard,
     journal: () => !!ARC.journal,
     calc: () => !!ARC.CALC,
+    extras: () => !!ARC.fishExtras, // the Fish Room card's @lazy methods (build/split.js)
   };
   const NEEDS = { journal: ["share"] };
   const C = {};
@@ -45,6 +46,23 @@
     })).then(() => { c.p = null; c.failAt = 0; }, (e) => { c.p = null; c.failAt = Date.now(); throw e; }));
     p.fresh = true;
     return p;
+  };
+  // a stub left in the bundle by build/split.js: sync (a ...Html / ...Bind part of drawing) draws nothing now and
+  // draws the card again once the chunk is in; otherwise the call waits for the chunk and then runs
+  const told = {};
+  const fail = (card, name) => { if (told[name] && Date.now() - told[name] < 5000) return; told[name] = Date.now(); try { card._toast("⚠️ Couldn't Load That Part Of The Card · Check Your Connection And Try Again"); } catch (e) { /* no toast */ } };
+  // (a draw retries at most every 5 seconds after a failure, so a card redrawn by every Home Assistant update doesn't
+  // keep fetching while offline; a tap that needs a method always tries)
+  ARC.lazyCall = (card, name, method, args, sync) => {
+    if (sync) {
+      if (card._lzWait || (card._lzFail && Date.now() - card._lzFail < 5000)) return "";
+      const p = chunk(name);
+      if (p) { card._lzWait = true; p.then(() => { card._lzWait = false; card._lzFail = 0; if (card.isConnected) card._render(); }, () => { card._lzWait = false; card._lzFail = Date.now(); fail(card, name); }); }
+      return "";
+    }
+    const p = chunk(name);
+    if (!p) { fail(card, name); return Promise.resolve(undefined); }
+    return p.then(() => card[method](...args), () => { fail(card, name); return undefined; });
   };
   chunk.base = BASE;
   chunk.has = (name) => !!loaded[name];
