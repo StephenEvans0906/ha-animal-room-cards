@@ -43,7 +43,7 @@ const LB = require("../apps/reptile/www/rlabel.js");
   await click('[data-act="close"]');
   // ---- More → Enclosure Labels: every active animal
   await click('[data-act="tab"][data-t="more"]');
-  assert.ok(/🔖Enclosure LabelsQR labels: scan one with the phone's camera to open that animal/.test($("main").textContent));
+  assert.ok(/🔖Enclosure LabelsQR labels that open each animal/.test($("main").textContent));
   await click('[data-act="more:labels"]');
   assert.strictEqual($("#shtitle").textContent, "Enclosure Labels");
   assert.ok(/3 Labels On 1 Page/.test($("#sheethost").textContent) && /Avery 5163/.test($("#sheethost").textContent));
