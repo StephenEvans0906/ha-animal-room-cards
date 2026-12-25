@@ -34,8 +34,10 @@
     billing = W.ReptileBilling.create({ plugin: NP || null, storage: W.localStorage, ios: build.store === "ios", name: CFG.proName, freeName: `${CFG.appName} Free`, products: CFG.products, toast: (m) => toast(m), onChange: () => { render(); if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro"); } });
     billing.start().catch(() => {});
   }
-  const ui = { tab: "animals", group: "all", animal: null, atab: "overview", more: null, logFilter: "all", logShow: 60, moneyShow: 40, sheet: null, open: null };
+  const ui = { tab: "animals", group: "all", animal: null, clutch: null, atab: "overview", more: null, logFilter: "all", logShow: 60, moneyShow: 40, sheet: null, open: null };
   const photos = Object.create(null); // id -> data URL (loaded once)
+  // breeding (rbreed.js + rbreedui.js): attached at start-up, called through a few hooks below
+  let BR = null;
 
   // ---------- the care guide: loaded the first time it's needed (rguide.js, then its species list) ----------
   let guideP = null;
@@ -265,6 +267,7 @@
   const readingText = (r) => [r.rh != null ? `${M.fmtG(r.rh)}% Humidity` : "", r.tempF != null ? `${M.fmtG(r.tempF)}°F` : ""].filter(Boolean).join(" · ") + (r.night ? " (Night)" : "");
   const entryText = (l) => {
     const d = l.d, k = d.type, bits = [];
+    if (BR && BR.TYPES.includes(k)) return BR.entryText(l);
     if (k === "feed" || k === "refuse") { if (d.prey) bits.push(d.count != null && k === "feed" ? `${d.count} ${d.prey}` : d.prey); else if (d.count != null && k === "feed") bits.push(`${d.count} Fed`); if (d.preyG) bits.push(`${M.fmtG(d.preyG)} g`); if (d.live) bits.push("Live"); if (d.dusted) bits.push("Dusted"); }
     if (k === "reading") { const t = readingText({ rh: M.num(d.rh), tempF: M.num(d.tempF), night: !!d.night }); if (t) bits.push(t); }
     if (k === "weight" && d.grams) bits.push(M.fmtWeight(d.grams));
@@ -281,7 +284,7 @@
   };
   const kindLabel = (l) => (l.d.type === "care" ? "Care" : M.LABEL[l.d.type] || M.titleCase(l.d.type));
   const FILTERS = [["all", "All"], ["feed", "Feeds"], ["shed", "Sheds"], ["weight", "Weights"], ["care", "Care"], ["health", "Health"], ["breed", "Breeding"], ["freezer", "Freezer"]];
-  const inFilter = (l, f) => f === "all" || (f === "feed" ? ["feed", "refuse"].includes(l.d.type) : f === "shed" ? ["shed", "blue"].includes(l.d.type) : f === "health" ? ["vet", "med", "dose", "waste"].includes(l.d.type) : f === "breed" ? ["pair", "clutch", "hatch"].includes(l.d.type) : f === "care" ? ["care", "clean", "handle", "gear", "bulb", "brum"].includes(l.d.type) : l.d.type === f);
+  const inFilter = (l, f) => f === "all" || (f === "feed" ? ["feed", "refuse"].includes(l.d.type) : f === "shed" ? ["shed", "blue"].includes(l.d.type) : f === "health" ? ["vet", "med", "dose", "waste"].includes(l.d.type) : f === "breed" ? (BR ? BR.TYPES : ["pair", "clutch", "hatch"]).includes(l.d.type) : f === "care" ? ["care", "clean", "handle", "gear", "bulb", "brum"].includes(l.d.type) : l.d.type === f);
   function logRows(list, opts = {}) {
     if (!list.length) return `<p class="muted">${esc(opts.empty || "Nothing Logged Yet")}</p>`;
     let html = "", day = null;
@@ -348,7 +351,7 @@
     const fz = m.freezer.length ? `<button type="button" class="card" style="display:block;width:100%;text-align:left" data-act="more:freezer"><div class="small muted">Freezer</div><div class="chips">${m.freezer.map((f) => `<span class="chip ${f.empty ? "late" : f.low ? "warn" : ""}">${esc(f.count)} ${esc(f.name)}</span>`).join("")}</div></button>` : "";
     const pay = m.pay && m.pay.all.length ? `<div class="card"><div class="small muted">Payday Feeding</div><div><b>${esc(M.pretty(m.pay.next, m.today))}</b> · ${m.pay.animals.length ? esc(m.pay.animals.map((a) => a.name).join(", ")) : "Nothing Due That Day"}</div></div>` : "";
     const body = !m.active.length ? `<div class="empty"><div class="ei">📅</div><h2>Nothing To Do Yet</h2><p>Feeds, care and freezer reminders show here once you add an animal.</p><button type="button" class="btn acc" data-act="addanimal">➕ Add Your First Animal</button></div>`
-      : `${rows ? `<div class="sect" role="heading" aria-level="2">Needs Doing</div>${rows}` : `<div class="empty"><div class="ei">✅</div><h2>All Caught Up</h2><p>Nothing is due today.</p></div>`}${up ? `<div class="sect" role="heading" aria-level="2">Coming Up This Week</div>${up}` : ""}${pay}${fz ? `<div class="sect" role="heading" aria-level="2">Freezer</div>${fz}` : ""}`;
+      : `${rows ? `<div class="sect" role="heading" aria-level="2">Needs Doing</div>${rows}` : `<div class="empty"><div class="ei">✅</div><h2>All Caught Up</h2><p>Nothing is due today.</p></div>`}${up ? `<div class="sect" role="heading" aria-level="2">Coming Up This Week</div>${up}` : ""}${BR ? BR.todayHtml() : ""}${pay}${fz ? `<div class="sect" role="heading" aria-level="2">Freezer</div>${fz}` : ""}`;
     return appbar("Today", m.active.length ? `<button type="button" class="tbtn" data-act="log">✏️ Log</button>` : "") + `<main>${samplesBar()}${body}</main>`;
   }
   function logScreen() {
@@ -371,9 +374,10 @@
     if (ui.more === "settings") return settingsScreen();
     if (ui.more === "backup") return backupScreen();
     if (ui.more === "supplies") return suppliesScreen();
+    if (ui.more === "breeding" && BR) return BR.screen();
     const item = (k, i, t, s) => `<button type="button" data-act="more:${k}"><span class="mi" aria-hidden="true">${i}</span><span class="mt">${t}${s ? `<span class="ms">${esc(s)}</span>` : ""}</span><span class="chev" aria-hidden="true">›</span></button>`;
     const fzs = model.freezer.length ? model.freezer.map((f) => `${f.count} ${f.name}`).join(" · ") : "No Feeder Sizes Yet";
-    return appbar("More") + `<main><div class="card mlist" style="padding:0 4px">${item("freezer", "🧊", "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, feeder insects…")}${item("guide", "📖", "Care Guide", "Temperatures, humidity, feeding and prey size for 333 species")}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}${/*@test*/LINK && LINK.isOwner() ? item("sync", "🏠", esc(LINK.title), LINK.summary()) : /*@end-test*/""}${item("settings", "⚙️", "Settings", "Feeding Day, Payday, After A Refusal, Daily Reminder")}${item("backup", "💾", "Backup & Restore", "Backup file and spreadsheets")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : realAnimals().length ? `Free: Up To ${Gate.limit} Active Animals` : "Restore A Purchase Or See What Pro Adds")}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}</div><div class="sect" role="heading" aria-level="2">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${x.url ? `<span class="sbadge">Google Play ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? (/*@test*/!storeBuild() ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : /*@end-test*/`Version 1.0 · Build ${esc(build.number)}`) : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
+    return appbar("More") + `<main><div class="card mlist" style="padding:0 4px">${item("freezer", "🧊", "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, feeder insects…")}${BR ? item("breeding", "🥚", "Breeding", BR.moreSub()) : ""}${item("guide", "📖", "Care Guide", "Temperatures, humidity, feeding and prey size for 333 species")}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}${/*@test*/LINK && LINK.isOwner() ? item("sync", "🏠", esc(LINK.title), LINK.summary()) : /*@end-test*/""}${item("settings", "⚙️", "Settings", "Feeding Day, Payday, After A Refusal, Daily Reminder")}${item("backup", "💾", "Backup & Restore", "Backup file and spreadsheets")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : realAnimals().length ? `Free: Up To ${Gate.limit} Active Animals` : "Restore A Purchase Or See What Pro Adds")}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}</div><div class="sect" role="heading" aria-level="2">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${x.url ? `<span class="sbadge">Google Play ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? (/*@test*/!storeBuild() ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : /*@end-test*/`Version 1.0 · Build ${esc(build.number)}`) : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
   }
   // the studio's other apps (a store link once one ships; until then "Coming Soon")
   const STUDIO = [
@@ -511,6 +515,7 @@
       }
       if (a.trackWeight && a.weights.length >= 2) body += `<div class="sect" role="heading" aria-level="2">Weight</div><div class="card">${a.growth ? `<div class="small ${a.growth.word === "Down" ? "warn" : "ok"}">${a.growth.word === "Up" ? "📈" : a.growth.word === "Down" ? "📉" : "➖"} ${esc(a.growth.text)}</div>` : ""}${weightChart(a.weights)}<button type="button" class="link" data-act="atab" data-t="growth">See Growth Charts ›</button></div>`;
       if (hasShed(a) && (a.sheds.length || a.status === "blue")) body += `<div class="sect" role="heading" aria-level="2">Sheds</div><div class="card"><div class="kv">${a.status === "blue" ? `<span>Now</span><span class="blue">🔵 In Blue Since ${esc(M.pretty(a.blueSince, model.today))}</span>` : ""}${a.lastShed ? `<span>Last Shed</span><span>${esc(M.ago(a.lastShed.d.date, model.today))} · ${esc(M.QUALITY[a.lastShed.d.quality] || "Not Noted")}</span>` : ""}<span>Average</span><span>${a.shedAvg ? `Every ~${a.shedAvg} Days` : "Needs Two Sheds"}</span>${a.badShed ? `<span>Flag</span><span class="warn">⚠️ Retained Shed</span>` : ""}</div>${a.sheds.length ? `<div class="chips" style="margin-top:8px">${a.sheds.slice(-6).reverse().map((x) => `<span class="chip ${M.BADSHED.includes(x.quality) ? "warn" : ""}">${esc(M.pretty(x.date, model.today))}${x.gap ? ` · ${x.gap}d` : ""}${M.BADSHED.includes(x.quality) ? ` · ${esc(M.QUALITY[x.quality])}` : ""}</span>`).join("")}</div>` : ""}</div>`;
+      if (BR) body += BR.animalHtml(a);
       if (a.guide) body += `<button type="button" class="btn wide" data-act="gshow" data-id="${esc(a.guide)}">📖 ${esc(a.species || "Species")} Care Guide</button>`;
       if (a.careDue.length) body += `<div class="sect" role="heading" aria-level="2">Care Schedule</div>` + a.careDue.map((c) => `<div class="trow s-${c.isDue ? (c.late > 0 ? "late" : "due") : "ok"}"><div class="tt"><div class="tn">${esc(c.name)}</div><div class="tx">Every ${c.every} ${c.every === 1 ? "Day" : "Days"} · ${c.isDue ? (c.late > 0 ? `${c.late} ${c.late === 1 ? "Day" : "Days"} Late` : "Due Today") : `Next ${esc(M.pretty(c.due, model.today))}`}</div></div>${a.archived ? "" : `<div class="tdo"><button type="button" class="qb ${c.isDue ? "acc" : ""}" data-act="caredone" data-id="${esc(a.id)}" data-care="${esc(c.k)}">Done</button></div>`}</div>`).join("");
       body += lightingHtml(a);
@@ -520,7 +525,7 @@
     } else if (ui.atab === "history") {
       body += logRows(a.logs.slice().reverse().slice(0, 200), { noAnimal: true, empty: "Nothing Logged Yet For This Animal" });
     } else {
-      const rows = [["Species", a.species], ["Sex", a.sex], ["Morph", a.morph], ["Hets", a.hets], ["Prey", a.prey], ["Freezer Feeder", fzName(a.freezerItem)], ["Life Stage", M.STAGE[a.stage] || ""], ["Type", (M.GROUPS.find((g) => g[0] === a.group) || M.GROUPS[4])[2]], ["Feeding", a.feedMode === "none" ? "Not Tracked" : a.feedMode === "log" ? "Logged, No Schedule" : `Every ${a.feedDays || 7} Days${a.payday ? ` · ${M.WEEKDAYS[model.pay ? model.pay.weekday : 6]} After Payday` : ""}`], ["Weight", a.trackWeight ? "Tracked" : "Not Tracked"], ...a.targets.map((t) => [t.label, fmtRange(t)]), ["Prey Size Target", a.preyPct ? `${a.preyPct[0]}–${a.preyPct[1]}% Of Body Weight` : ""], ["Enclosure", a.enclosure], ["Hatched", M.realDate(a.hatched) ? M.pretty(a.hatched) + ", " + a.hatched.slice(0, 4) : ""], ["Acquired", M.realDate(a.acquired) ? M.pretty(a.acquired) + ", " + a.acquired.slice(0, 4) : a.acquired], ["Breeder / Source", a.source], ["Quarantine", a.qSince ? `Since ${M.pretty(a.qSince)}, ${a.qSince.slice(0, 4)} (${a.qDays || 60} Days)${a.qEnded ? ", Ended" : ""}` : ""], ["Gear", (a.gear || []).map((g) => g.name + (g.every ? ` (Every ${g.every} Days)` : "")).join(", ")], ["Bulbs", a.bulbList.map((b) => b.label).join(", ")], ["Notes", a.notes]].filter((r) => r[1]);
+      const rows = [["Species", a.species], ["Sex", a.sex], ["Morph", a.morph], ["Hets", a.hets], ["Prey", a.prey], ["Freezer Feeder", fzName(a.freezerItem)], ["Life Stage", M.STAGE[a.stage] || ""], ["Type", (M.GROUPS.find((g) => g[0] === a.group) || M.GROUPS[4])[2]], ["Feeding", a.feedMode === "none" ? "Not Tracked" : a.feedMode === "log" ? "Logged, No Schedule" : `Every ${a.feedDays || 7} Days${a.payday ? ` · ${M.WEEKDAYS[model.pay ? model.pay.weekday : 6]} After Payday` : ""}`], ["Weight", a.trackWeight ? "Tracked" : "Not Tracked"], ...a.targets.map((t) => [t.label, fmtRange(t)]), ["Prey Size Target", a.preyPct ? `${a.preyPct[0]}–${a.preyPct[1]}% Of Body Weight` : ""], ["Enclosure", a.enclosure], ["Hatched", M.realDate(a.hatched) ? M.pretty(a.hatched) + ", " + a.hatched.slice(0, 4) : ""], ["Acquired", M.realDate(a.acquired) ? M.pretty(a.acquired) + ", " + a.acquired.slice(0, 4) : a.acquired], ["Breeder / Source", a.source], ...(BR ? BR.detailRows(a) : []), ["Quarantine", a.qSince ? `Since ${M.pretty(a.qSince)}, ${a.qSince.slice(0, 4)} (${a.qDays || 60} Days)${a.qEnded ? ", Ended" : ""}` : ""], ["Gear", (a.gear || []).map((g) => g.name + (g.every ? ` (Every ${g.every} Days)` : "")).join(", ")], ["Bulbs", a.bulbList.map((b) => b.label).join(", ")], ["Notes", a.notes]].filter((r) => r[1]);
       body += `<div class="card"><div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${esc(v)}</span>`).join("")}</div></div>${brumPastHtml(a)}<button type="button" class="btn wide" data-act="vetopen" data-id="${esc(a.id)}">🩺 Vet Sheet</button>${a.archived ? "" : `${a.bulbList.length < M.BULB_MAX ? `<button type="button" class="btn wide" data-act="bulbadd" data-id="${esc(a.id)}">💡 Add A UVB Or Heat Bulb</button>` : ""}${a.brum ? "" : `<button type="button" class="btn wide" data-act="brumstart" data-id="${esc(a.id)}">❄️ Start Brumation</button>`}`}<button type="button" class="btn wide" data-act="editanimal" data-id="${esc(a.id)}">✏️ Edit Details</button><button type="button" class="btn wide" data-act="photo" data-id="${esc(a.id)}">📷 ${photos[a.id] ? "Change Photo" : "Add A Photo"}</button>${a.archived ? `<button type="button" class="btn wide" data-act="unarchive" data-id="${esc(a.id)}">Bring Back From Archive</button>` : `<button type="button" class="btn wide ${ui.open === "arch:" + a.id ? "arm" : ""}" data-act="archive" data-id="${esc(a.id)}">${ui.open === "arch:" + a.id ? "Tap Again To Archive" : "🗃️ Archive"}</button>`}<button type="button" class="btn wide ${ui.open === "delanimal:" + a.id ? "arm" : "danger"}" data-act="delanimal" data-id="${esc(a.id)}">${ui.open === "delanimal:" + a.id ? `Tap Again: Delete ${esc(a.name)} And Its History` : "🗑️ Delete Animal"}</button>`;
     }
     return `<div class="apage">${appbar(a.name, `<button type="button" class="tbtn icon" data-act="sharea" data-id="${esc(a.id)}" aria-label="Share ${esc(a.name)}">📸</button>` + (a.archived ? "" : `<button type="button" class="tbtn" data-act="editanimal" data-id="${esc(a.id)}" aria-label="Edit ${esc(a.name)}">✏️</button>`), true)}<main>${photos[a.id] ? `<div class="hero">${photoHtml(a, true)}</div>` : `<div class="hero nophoto"><span class="noph" aria-hidden="true">${emoji(a)}</span>${a.archived ? "" : `<button type="button" class="btn" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`}</div>`}<div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}${quick}${tabs}${body}</main></div>`;
@@ -640,7 +645,7 @@
   const TABS = [["animals", "🦎", "Animals"], ["today", "📅", "Today"], ["log", "📓", "Log"], ["money", "💵", "Money"], ["more", "☰", "More"]];
   function render() {
     if (!model) return;
-    const scr = ui.animal ? animalPage() : null;
+    const scr = (BR && ui.clutch ? BR.page() : null) || (ui.animal ? animalPage() : null);
     const html = scr || (ui.tab === "today" ? todayScreen() : ui.tab === "log" ? logScreen() : ui.tab === "money" ? moneyScreen() : ui.tab === "more" ? moreScreen() : animalsScreen());
     const nav = `<nav class="nav" aria-label="Sections">${TABS.map(([k, i, t]) => `<button type="button" data-act="tab" data-t="${k}" ${!ui.animal && ui.tab === k ? 'aria-current="page"' : ""}><span class="ni" aria-hidden="true">${i}</span><span>${t}${k === "today" && model.dueCount ? `<span class="badge" aria-label="${model.dueCount} due">${model.dueCount}</span>` : ""}</span></button>`).join("")}</nav>`;
     const next = html + nav;
@@ -693,6 +698,7 @@
     if (s.kind === "brum") return brumSheet(s);
     if (s.kind === "vet") return vetSheet(s);
     if (s.kind === "share") return shareSheet(s);
+    if (BR && BR.owns(s.kind)) return BR.sheetHtml(s);
     if (s.kind === "log") {
       const a = model.byId[s.id] || model.active[0];
       let k = s.type || (a && a.feedMode === "none" ? "care" : "feed");
@@ -914,6 +920,7 @@
     const s = ui.sheet; if (!s) return;
     if (s.kind === "bulb") return saveBulb(s);
     if (s.kind === "brum") return saveBrum(s);
+    if (BR && BR.owns(s.kind)) return BR.save(s);
     if (s.kind === "log") {
       const a = model.byId[val("f_animal")]; if (!a) return sheetErr("Pick An Animal");
       const type = pressed("pickk") || "feed", dt = dateIn("f_date"); if (dt.err) return sheetErr(dt.err, "f_date");
@@ -1369,7 +1376,9 @@
         const p = db.lists.log.find((x) => { const e = M.P(x.description); return e.type === "freezer" && e.kind === "pull" && e.item === d.freezerItem && e.animalId === d.animalId && e.date === d.date && Math.abs((e.ts || 0) - (d.ts || 0)) <= 5; });
         if (p) { db.remove("log", p.uid, now()); linked = 1; }
       }
-      return { msg: `Deleted: ${d.animalId ? nameOf(d.animalId) + " " : ""}${M.LABEL[d.type] || "Entry"}${linked ? " (And Its Freezer Pull)" : ""}` };
+      // a clutch or birth: its candlings, losses and hatches go with it
+      const kids = BR && ["clutch", "birth"].includes(d.type) ? BR.dropChildren(d.id) : 0;
+      return { msg: `Deleted: ${d.animalId ? nameOf(d.animalId) + " " : ""}${M.LABEL[d.type] || "Entry"}${linked ? " (And Its Freezer Pull)" : ""}${kids ? ` (And Its ${kids} ${kids === 1 ? "Update" : "Updates"})` : ""}` };
     }, { close: false });
   }
   // cam: the phone's camera app (capture), else the photo picker
@@ -1489,9 +1498,10 @@
     }
     if (ui.open && !el.closest(".sheet")) { ui.open = null; }
     if (el.closest(".hintcard")) seeHint("first"); // a tap on the first-animal card's buttons puts it away
+    if (BR && act.startsWith("br") && BR.click(act, el)) return;
     switch (act) {
-      case "tab": go(() => { ui.tab = el.dataset.t; ui.animal = null; ui.more = null; }); break;
-      case "animal": seeHint("first"); go(() => { ui.animal = id; ui.atab = "overview"; }); break;
+      case "tab": go(() => { ui.tab = el.dataset.t; ui.animal = null; ui.more = null; ui.clutch = null; }); break;
+      case "animal": seeHint("first"); go(() => { ui.animal = id; ui.atab = "overview"; ui.clutch = null; }); break;
       case "back": back(); break;
       case "atab": ui.atab = el.dataset.t; ui.gsel = null; render(); break;
       case "sharea": openShare(id); break;
@@ -1503,7 +1513,7 @@
       case "studio": openStudio(id); break;
       case "addanimal": if (!Gate.canAddActive(model)) { openSheet("pro"); if (billing) billing.loadPrices().catch(() => {}); } else openSheet("animal"); break;
       case "editanimal": openSheet("animal", { id }); break;
-      case "log": { const k = el.dataset.kind; openSheet("log", { id: id || (ui.animal || ""), type: k && k !== "more" ? k : "feed" }); break; }
+      case "log": { const k = el.dataset.kind; if (BR && BR.openFor(k, id || ui.animal || "")) break; openSheet("log", { id: id || (ui.animal || ""), type: k && k !== "more" ? k : "feed" }); break; }
       case "quickfeed": quickFeed(id); break;
       case "caredone": careDone(id, el.dataset.care); break;
       case "unarchive": if (!Gate.canAddActive(model)) openSheet("pro"); else setAnimal(id, { archived: false }, `${animalById(id).name} Is Back`); break;
@@ -1554,17 +1564,17 @@
       case "supedit": openSheet("supply", { id }); break;
       case "csv": doCsv(el.dataset.v); break;
       case "search": openSheet("search"); break;
-      case "srani": closeSheet(); go(() => { ui.animal = id; ui.atab = "overview"; }); break;
-      case "srlog": openSheet("editlog", { uid: el.dataset.uid }); break;
+      case "srani": closeSheet(); go(() => { ui.animal = id; ui.atab = "overview"; ui.clutch = null; }); break;
+      case "srlog": if (BR && BR.openEdit(el.dataset.uid)) break; openSheet("editlog", { uid: el.dataset.uid }); break;
       case "remon": setReminder(el.dataset.v === "1"); break;
       case "remhour": setReminder(true, +el.dataset.v); break;
-      case "editlog": openSheet("editlog", { uid: el.dataset.uid }); break;
+      case "editlog": if (BR && BR.openEdit(el.dataset.uid)) break; openSheet("editlog", { uid: el.dataset.uid }); break;
       case "pickr": el.parentNode.querySelectorAll("button").forEach((b) => { const on = b === el; b.setAttribute("aria-pressed", on); }); break;
       case "close": closeSheet(); break;
       case "save": saveSheet(); break;
       // Add And Start Another (a keeper with a rack of vivs): saved, then a fresh sheet with the same species and its care info
       case "saveadd": { const sp = val("a_species"), gid = val("a_guide"); Promise.resolve(saveSheet()).then((ok) => { if (!ok || !Gate.canAddActive(model)) return; openSheet("animal"); if (gid) { const fill = () => useGuide(gid, null, true); if (G()) fill(); else loadGuide().then(fill).catch(() => {}); } else if (sp && $("a_species")) $("a_species").value = sp; }); break; }
-      case "pickk": openSheet("log", { id: val("f_animal"), type: el.dataset.v, date: val("f_date") }); break;
+      case "pickk": if (BR && BR.openFor(el.dataset.v, val("f_animal"))) break; openSheet("log", { id: val("f_animal"), type: el.dataset.v, date: val("f_date") }); break;
       case "pickprey": { const inp = $("f_prey"); if (inp) inp.value = el.dataset.v; el.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === el)); break; }
       case "pickt": case "pickf": {
         el.parentNode.querySelectorAll("button").forEach((b) => { const on = b === el; b.setAttribute("aria-pressed", on); });
@@ -1589,7 +1599,7 @@
           const k = act.slice(5);
           if (k === "pro") { openSheet("pro"); if (billing) billing.loadPrices().catch(() => {}); }
           else if (k === "feedback") { const u = `mailto:${CFG.feedbackEmail}?subject=${encodeURIComponent(`${CFG.appName} Feedback`)}&body=${encodeURIComponent(`\n\n— ${CFG.appName} ${build ? (/*@test*/!storeBuild() ? `test build ${build.number}` : /*@end-test*/`1.0 build ${build.number}`) : "1.0"}, ${navigator.userAgent}`)}`; W.__lastMail = u; if (!W.__noDownload) W.location.href = u; toast("✉️ Opening Your Email App"); }
-          else go(() => { ui.tab = "more"; ui.animal = null; ui.more = k; });
+          else go(() => { ui.tab = "more"; ui.animal = null; ui.more = k; ui.clutch = null; });
         }
     }
   });
@@ -1603,6 +1613,7 @@
       if (ui.sheet.dirty && !(ui.sheet.backAt && Date.now() - ui.sheet.backAt < 5000)) { ui.sheet.backAt = Date.now(); toast("⚠️ Not Saved Yet. Press Back Again To Throw Away What You Typed"); return true; }
       const typed = ui.sheet.dirty; closeSheet(); if (typed) toast("Threw Away What You Typed"); return true;
     }
+    if (BR && BR.back()) return true;
     if (ui.animal) { go(() => { ui.animal = null; }); return true; }
     if (ui.more) { go(() => { ui.more = null; }); return true; }
     if (ui.tab !== "animals") { go(() => { ui.tab = "animals"; }); return true; }
@@ -1621,6 +1632,7 @@
     fitText(); W.addEventListener("resize", fitText);
     D.title = CFG.appName;
     db = await S.open(backend);
+    if (W.ReptileBreedUI && W.ReptileBreed && !BR) BR = W.ReptileBreedUI.attach({ M, L, esc, ui, Gate, CFG, get model() { return model; }, get db() { return db; }, run, logEntry, stamp, now, today, nameOf, logRows, appbar, sh, acts, go, render, openSheet, closeSheet, toast, val, pressed, sheetErr, numIn, dateIn, G, loadGuide });
     for (const it of db.lists.animals) { const id = M.P(it.description).id; if (id) { const p = await db.photo(id); if (p) photos[id] = p; } }
     refresh();
     if (model.animals.some((a) => !a.sample) && !hintsSeen().first) seeHint("first");
