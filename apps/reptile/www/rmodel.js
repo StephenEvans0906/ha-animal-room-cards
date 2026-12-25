@@ -313,7 +313,8 @@
   // feeds and care, then the next feeds this week. `later` (optional): the models for the next days, so the widget is right
   // on those days without the app open ("days": {"YYYY-MM-DD": {header, rows, empty}}; today's is also at the top level).
   function widgetDay(m) {
-    const rows = m.todayRows.filter((r) => ["feed", "care", "dose", "gear"].includes(r.kind)).slice(0, 10).map((r) => ({ name: r.a.name, text: r.kind === "feed" ? (r.state === "late" ? `Feed ${r.late} ${r.late === 1 ? "Day" : "Days"} Late` : "Feed Due Today") : r.text, state: r.state }));
+    // every due row (the widgets count "N Late" and "+N More" from the rows they get; 500 at most), then upcoming feeds to 10
+    const rows = m.todayRows.filter((r) => ["feed", "care", "dose", "gear"].includes(r.kind)).slice(0, 500).map((r) => ({ name: r.a.name, text: r.kind === "feed" ? (r.state === "late" ? `Feed ${r.late} ${r.late === 1 ? "Day" : "Days"} Late` : "Feed Due Today") : r.text, state: r.state }));
     m.upcoming.slice(0, Math.max(0, 10 - rows.length)).forEach((a) => rows.push({ name: a.name, text: `Feed ${pretty(a.due, m.today)}`, state: "ok" }));
     const n = m.dueCount;
     return { header: n ? `${n} Due Today` : "Nothing Due Today", rows, empty: m.active.length ? "All Caught Up" : "Add Your First Animal" };
