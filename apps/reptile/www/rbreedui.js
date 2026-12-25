@@ -199,7 +199,7 @@
         const dam = R.model.byId[s.dam || d.animalId] || fl[0];
         const kind = s.ckind || (it ? (d.type === "birth" ? "birth" : "eggs") : B.liveGuess(dam) ? "birth" : "eggs");
         const v = (k, dv) => (s.f && s.f[k] != null ? s.f[k] : it ? (d[k] == null ? "" : d[k]) : dv == null ? "" : dv);
-        const lm = !it && !s.f ? lastMale(dam.id) : null;
+        const lm = !it && !(s.f && s.f.sire != null) ? lastMale(dam.id) : null;
         const sire = s.f && s.f.sire != null ? s.f.sire : it ? d.mateId || (d.what ? "__other" : "") : lm ? lm.id || "__other" : "";
         const typed = s.f && s.f.sirename != null ? s.f.sirename : it ? (d.mateId ? "" : d.what || "") : lm && !lm.id ? lm.name : "";
         const date = v("date", td);
@@ -399,7 +399,10 @@
       if (s.kind === "brpair") R.openSheet("brpair", { uid: s.uid, dam: f.dam, type: R.pressed("brpk"), sire: f.sire, sirename: f.sirename, date: f.date, note: f.note, ...extra });
       if (s.kind === "brclutch") {
         const map = { count: f.count, good: f.good, slugs: f.slugs, still: f.still, incName: f.incname, incF: f.incf, incRh: f.incrh, method: f.method, expect: f.expect, date: f.date, note: f.note, sire: f.sire, sirename: f.sirename };
-        R.openSheet("brclutch", { uid: s.uid, dam: f.dam, ckind: R.pressed("brkind"), f: map, ...extra });
+        if (extra && "sire" in extra) { delete map.sire; delete map.sirename; } // a new mother: her own male again
+        // Eggs / Live Birth follows the mother until the keeper picks one
+        const touched = s.kindTouched || (extra && extra.kindTouched);
+        R.openSheet("brclutch", { uid: s.uid, dam: f.dam, ckind: touched || s.uid ? R.pressed("brkind") : "", f: map, ...extra, kindTouched: !!touched });
       }
       if (R.ui.sheet) R.ui.sheet.dirty = true;
     }
@@ -414,7 +417,7 @@
         case "brhatchlings": R.openSheet("brhatchlings", { cid: id }); return true;
         case "brmake": if (R.ui.sheet && R.ui.sheet.kind === "brhatchlings") makeAnimals(R.ui.sheet, +el.dataset.i); return true;
         case "brmakeall": if (R.ui.sheet && R.ui.sheet.kind === "brhatchlings") makeAnimals(R.ui.sheet, null); return true;
-        case "brpk": case "brkind": el.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === el)); redraw(); return true;
+        case "brpk": case "brkind": el.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === el)); redraw(act === "brkind" ? { kindTouched: true } : undefined); return true;
         case "brmethod": { const inp = $("b_method"); if (inp) inp.value = el.dataset.v; el.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === el)); if (R.ui.sheet) R.ui.sheet.dirty = true; return true; }
         case "brlock": {
           const dam = R.model.byId[id]; if (!dam) return true;
