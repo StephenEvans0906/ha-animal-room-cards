@@ -156,6 +156,8 @@
       notes: para(r.notes, 2000), itemNotes: notes,
       from: realDate(r.from) ? r.from : "", to: realDate(r.to) ? r.to : "",
       skip: Array.isArray(r.skip) ? uniq(r.skip.map((x) => str(x, 120))).slice(0, 200) : [],
+      // Away Dates (an app that asks for it: host.awayLabel, Leaflitter's isoroom.js): kept only when ticked
+      ...(r.away === true ? { away: true } : {}),
     };
   };
   const isEmpty = (s) => { const n = norm(s); return !n.owner.name && !n.owner.phone && !n.backup.name && !n.backup.phone && !n.vet.name && !n.vet.phone && !n.notes && !Object.keys(n.itemNotes).length; };
@@ -405,7 +407,7 @@
 #sitterov .stbar h1{flex:1;font-size:20px;margin:0}#sitterov .stx{min-width:48px;min-height:48px;border:0;background:transparent;color:var(--st-ink);font-size:22px;border-radius:24px;cursor:pointer}
 #sitterov .stwrap{max-width:720px;margin:0 auto;padding:8px 16px max(calc(var(--ib, env(safe-area-inset-bottom, 0px)) + 40px), calc(var(--arc-overlay-bottom, 0px) + 16px))}#sitterov .stcard{background:var(--st-card);border:1px solid var(--st-line);border-radius:14px;padding:14px;margin:12px 0}
 #sitterov h2{font-size:17px;margin:0 0 8px}#sitterov .sthint{color:var(--st-soft);font-size:14px;margin:4px 0 8px}
-#sitterov label{display:block;font-size:14px;color:var(--st-soft);margin:6px 0}#sitterov input,#sitterov textarea{display:block;width:100%;min-height:48px;margin-top:4px;padding:10px 12px;border:1px solid var(--st-line);border-radius:10px;background:var(--st-bg);color:var(--st-ink);font:inherit}
+#sitterov label{display:block;font-size:14px;color:var(--st-soft);margin:6px 0}#sitterov label.stcheck{display:flex;align-items:center;gap:12px;min-height:48px;margin:8px 0 0;font-size:15px;color:var(--st-ink)}#sitterov .stcheck input{width:24px;height:24px;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--st-accent)}#sitterov input,#sitterov textarea{display:block;width:100%;min-height:48px;margin-top:4px;padding:10px 12px;border:1px solid var(--st-line);border-radius:10px;background:var(--st-bg);color:var(--st-ink);font:inherit}
 #sitterov textarea{min-height:96px;resize:vertical}#sitterov .strow{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:420px){#sitterov .strow{grid-template-columns:1fr}}
 #sitterov .stchips{display:flex;flex-wrap:wrap;gap:8px}#sitterov .stchip{min-height:48px;padding:8px 14px;border-radius:24px;border:1px solid var(--st-line);background:var(--st-bg);color:var(--st-ink);font:inherit;cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left}
 #sitterov .stchip[aria-pressed="true"]{background:var(--st-accent);border-color:var(--st-accent);color:var(--st-on)}#sitterov .stlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -463,7 +465,8 @@
     const saved = norm(await Promise.resolve(host.load ? host.load() : {}).catch(() => ({})));
     const list = (host.items ? host.items() : []).filter((x) => x && x.id);
     const st = { host, saved, list, pg: 0, prevFocus: prev };
-    const from = saved.from && saved.from >= today ? saved.from : addDays(today, 1);
+    // (a trip under way with Away Dates on keeps its own Leave date, so opening the sheet mid-trip doesn't end it)
+    const from = saved.from && (saved.from >= today || (saved.away && saved.to && saved.to >= today)) ? saved.from : addDays(today, 1);
     const to = saved.to && saved.to >= from ? saved.to : addDays(from, 6);
     st.from = from; st.to = to;
     st.pick = new Set(o.only && list.some((x) => x.id === o.only) ? [o.only] : list.filter((x) => x.active !== false && !saved.skip.includes(x.id)).map((x) => x.id));
@@ -482,7 +485,7 @@
   // the settings as typed now
   const read = (st) => {
     const v = (id) => { const el = document.getElementById(id); return el ? el.value : ""; };
-    const s = norm({ owner: { name: v("st_on"), phone: v("st_op") }, backup: { name: v("st_bn"), phone: v("st_bp") }, vet: { name: v("st_vn"), phone: v("st_vp") }, notes: v("st_notes"), from: v("st_from"), to: v("st_to"), skip: st.list.filter((x) => !st.pick.has(x.id)).map((x) => x.id), itemNotes: { ...st.saved.itemNotes } });
+    const s = norm({ owner: { name: v("st_on"), phone: v("st_op") }, backup: { name: v("st_bn"), phone: v("st_bp") }, vet: { name: v("st_vn"), phone: v("st_vp") }, notes: v("st_notes"), from: v("st_from"), to: v("st_to"), skip: st.list.filter((x) => !st.pick.has(x.id)).map((x) => x.id), itemNotes: { ...st.saved.itemNotes }, away: st.host.awayLabel ? !!(document.getElementById("st_away") || {}).checked : st.saved.away === true });
     st.list.forEach((x) => { const el = document.getElementById(`st_in_${x.id}`); if (el) { const t = para(el.value, 600); if (t) s.itemNotes[x.id] = t; else delete s.itemNotes[x.id]; } });
     return s;
   };
@@ -508,7 +511,7 @@
     const n = days(st.from, st.to).length;
     ov.innerHTML = `<div class="stbar"><h1 id="sttitle" tabindex="-1">Pet Sitter Sheet</h1><button class="stx" id="stclose" aria-label="Close">✕</button></div><div class="stwrap">
       <p class="sthint">One sheet for whoever looks after your ${esc(word.toLowerCase())} while you're away: what to feed, on which days, what to check, and who to call.</p>
-      <div class="stcard"><h2>Dates Away</h2><div class="strow"><label>Leave<input type="date" id="st_from" value="${esc(st.from)}"></label><label>Back<input type="date" id="st_to" value="${esc(st.to)}"></label></div><p class="sthint" id="stdays" aria-live="polite">${n ? `${plural(n, "day")} with the sitter.` : "Pick the dates you're away."}</p></div>
+      <div class="stcard"><h2>Dates Away</h2><div class="strow"><label>Leave<input type="date" id="st_from" value="${esc(st.from)}"></label><label>Back<input type="date" id="st_to" value="${esc(st.to)}"></label></div><p class="sthint" id="stdays" aria-live="polite">${n ? `${plural(n, "day")} with the sitter.` : "Pick the dates you're away."}</p>${H.awayLabel ? `<label class="stcheck"><input type="checkbox" id="st_away" ${s.away ? "checked" : ""}><span>${esc(H.awayLabel)}</span></label>${H.awayHint ? `<p class="sthint">${esc(H.awayHint)}</p>` : ""}` : ""}</div>
       <div class="stcard"><h2>Include</h2>${st.list.length ? `<div class="stchips" role="group" aria-label="Include">${st.list.map((x) => `<button type="button" class="stchip" data-stpick="${esc(x.id)}" aria-pressed="${st.pick.has(x.id)}">${esc(x.name)}${x.active === false ? " (Archived)" : ""}</button>`).join("")}</div><div class="stlinks"><button type="button" class="stbtn" id="stall">Pick All</button><button type="button" class="stbtn" id="stnone">Pick None</button></div>` : `<p class="sthint">Nothing to include yet. Add a ${esc(one.toLowerCase())} first.</p>`}</div>
       <div class="stcard"><h2>Contacts</h2><div class="strow"><label>Your Name<input id="st_on" autocomplete="name" maxlength="80" value="${esc(s.owner.name)}"></label><label>Your Phone<input id="st_op" type="tel" autocomplete="tel" maxlength="40" value="${esc(s.owner.phone)}"></label></div>
         <div class="strow"><label>Backup Contact<input id="st_bn" maxlength="80" value="${esc(s.backup.name)}"></label><label>Backup Phone<input id="st_bp" type="tel" maxlength="40" value="${esc(s.backup.phone)}"></label></div>
@@ -528,6 +531,13 @@
     $("stall") && $("stall").addEventListener("click", () => { st.list.forEach((x) => st.pick.add(x.id)); ov.querySelectorAll("[data-stpick]").forEach((b) => b.setAttribute("aria-pressed", "true")); H.toast(`✅ All ${word} Included`); preview(st); });
     $("stnone") && $("stnone").addEventListener("click", () => { st.pick.clear(); ov.querySelectorAll("[data-stpick]").forEach((b) => b.setAttribute("aria-pressed", "false")); H.toast(`Left Out All ${word}`); preview(st); });
     $("stsave").addEventListener("click", () => save(st));
+    // Away Dates: saved as soon as it's ticked, with the trip's dates (they must be real first)
+    $("st_away") && $("st_away").addEventListener("change", async (e) => {
+      const on = e.currentTarget.checked, tr = trip($("st_from").value, $("st_to").value, (H.today && H.today()) || localToday());
+      if (on && !tr.ok) { e.currentTarget.checked = false; H.toast(tr.error); return; }
+      if (await save(st, true)) H.toast(on ? `✈️ Away Dates On: ${dayLabel(tr.from)} – ${dayLabel(tr.to)}` : "Away Dates Off");
+      else e.currentTarget.checked = !on;
+    });
     ov.querySelectorAll("input:not([type=date]),textarea").forEach((el) => el.addEventListener("change", () => preview(st)));
     $("stpgp").addEventListener("click", () => { if (st.pg > 0) { st.pg--; preview(st, true); } });
     $("stpgn2").addEventListener("click", () => { if (st.pg < (st.pages || 1) - 1) { st.pg++; preview(st, true); } });
