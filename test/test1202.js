@@ -51,6 +51,21 @@ try {
   const dbgM = fs.readFileSync(path.join(ROOT, "apps/reptile/android/app/src/debug/AndroidManifest.xml"), "utf8");
   assert.ok(!/auth-callback/.test(mainM) && /android:scheme="\$\{authScheme\}" android:host="auth-callback"/.test(dbgM) && /manifestPlaceholders = \[authScheme: appConfig\.appId\]/.test(fs.readFileSync(path.join(ROOT, "apps/reptile/android/app/build.gradle"), "utf8")), "Corkbark: the deep link is in the debug manifest only");
 
+  // ---- the Google Play cut (scripts/roomapp-store.js, as roomapps-play.yml runs it) on both store builds: it passes its
+  // own check (no "Home Assistant", no owner unlock) and leaves no sync hook, loader or link file behind ----
+  run(path.join(iso, "scripts/build.js"), { ISO_RELEASE: "1" });
+  run(path.join(rep, "scripts/configure.js"), { REPTILE_RELEASE: "1" });
+  fs.writeFileSync(path.join(rep, "www/build.json"), JSON.stringify({ number: 9, commit: "abc1234", date: "2026-12-25", store: "play", proForAll: false }));
+  for (const [dir, cfgFile] of [[path.join(iso, "www"), "apps/isopod/app.config.json"], [path.join(rep, "www"), "apps/reptile/app.config.json"]]) {
+    const c = JSON.parse(fs.readFileSync(path.join(ROOT, cfgFile), "utf8"));
+    const out = require("child_process").spawnSync(process.execPath, [path.join(ROOT, "scripts/roomapp-store.js"), dir, "--name", c.appName, "--id", c.appId], { encoding: "utf8" });
+    assert.strictEqual(out.status, 0, `${c.appName} store cut: ${out.stdout}${out.stderr}`);
+    const all = require("../scripts/roomapp-store.js").files(dir).map((f) => fs.readFileSync(f, "utf8")).join("\n");
+    assert.ok(!/loadLink|LINK\.|link\.js|linkHtml|linkTap|RoomLink|CorkbarkLink|LeaflitterLink/.test(all), `${c.appName} store cut: no sync hooks left`);
+    assert.deepStrictEqual(scan(dir), [], `${c.appName} store cut: no Home Assistant link code or text`);
+  }
+  assert.ok(/working-directory: apps\/reptile\n\s+env:\n\s+REPTILE_RELEASE: "1"/.test(fs.readFileSync(path.join(ROOT, ".github/workflows/roomapps-play.yml"), "utf8")), "roomapps-play.yml builds Corkbark without link.js");
+
   // ---- the sign-in pages list exactly the redirect each app uses ----
   for (const [k, a] of Object.entries(RL.APPS)) {
     const page = fs.readFileSync(path.join(ROOT, `site/link/${k}/index.html`), "utf8");

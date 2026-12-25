@@ -62,7 +62,9 @@ Safety rules (Siphon's, unchanged):
   to (`app.onemoretank.reptiles://auth-callback`, `app.onemoretank.isopods://auth-callback`) is only in the Android
   **debug** manifest, so a release build can't receive it.
 - **Store builds** never contain it: `REPTILE_RELEASE=1 node scripts/configure.js` / `ISO_RELEASE=1 node scripts/build.js`
-  leave out `link.js`, so no sign-in or sync code or text is in the bundle (test1202 checks both). The apps only load
+  leave out `link.js` (roomapps-play.yml sets both), and the few hooks in `rapp.js`, `isoapp.js` and `isolayout.js` sit
+  inside `/*@test*/ … /*@end-test*/` markers, which `scripts/roomapp-store.js` cuts out of a Google Play build. test1202
+  builds both store bundles, runs that cut, and checks that it passes and leaves no sync code, loader or Home Assistant text. The apps only load
   `link.js` on a test build (Corkbark: no `store` in build.json; Leaflitter: `build.test`).
 - **iPhone builds** never have it: Leaflitter's `scripts/ios.js` deletes `www/link.js` before `cap sync ios`;
   Corkbark's iPhone steps run `REPTILE_RELEASE=1 node scripts/configure.js` (apps/reptile/ios/README.md); both apps

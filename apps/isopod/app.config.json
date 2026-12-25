@@ -6,7 +6,8 @@
   "developer": "One More Tank Studio",
   "feedbackEmail": "siphon.app.help@gmail.com",
   "freeColonies": 3,
-  "proOnSale": false,
+  "proOnSale": true,
+  "_proOnSale_note": "true: store builds sell Pro through Google Play Billing (the products below). Test builds never sell it; a closed-test build made with pro_for_all is Pro for every tester.",
   "colors": {
     "bg": "#140b06",
     "bar": "#140b06",

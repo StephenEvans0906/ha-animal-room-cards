@@ -20,7 +20,9 @@
   const store = new FishStore.Store(FishStore.defaultBackend(window));
   const local = IsoHass.createLocalHass(store, IsoScripts, { onChange: () => changed() });
   let card = null;
+  /*@test*/
   let LINK = null; // the owner-only link: a test build loads it from link.js (scripts/build.js); a store build has none
+  /*@end-test*/
 
   // ---------- toast (the card's "hass-notification" messages, with Undo) ----------
   let toastTimer = null;
@@ -52,17 +54,19 @@
   // Store builds: Pro isn't on sale yet (CFG.proOnSale false), so the limit applies with no way past it: a decision for Stephen.
   // Store builds with Pro on sale (CFG.proOnSale): Google Play Billing / the App Store through isobilling.js (Siphon's rules,
   // the products in app.config.json). Test builds never load it.
-  const TEST = !!(CFG.build && CFG.build.test), IOS = !!(CAP && CAP.getPlatform && CAP.getPlatform() === "ios");
+  // A store build stamped proForAll (exactly true: the closed test, roomapps-play.yml) is Pro for every tester, no billing.
+  // Code between the test-only markers is cut from store builds (scripts/roomapp-store.js).
+  const TEST = !!(CFG.build && CFG.build.test), BETA = !TEST && !!CFG.build && CFG.build.proForAll === true, IOS = !!(CAP && CAP.getPlatform && CAP.getPlatform() === "ios");
   let BILL = null;
   const PRO = {
     limit: +CFG.freeColonies > 0 ? +CFG.freeColonies : Infinity,
-    get active() { return TEST ? pref("previewFree") !== "1" : !!(BILL && BILL.owned); },
+    get active() { return TEST ? pref("previewFree") !== "1" : BETA || !!(BILL && BILL.owned); },
     activeCount() { return store.lists.tanks.filter((x) => { try { return !JSON.parse(x.description || "{}").archived; } catch (e) { return true; } }).length; },
     canAdd(n = 1) { return PRO.active || PRO.activeCount() + n <= PRO.limit; },
     refuse() { toast(`⭐ The Free Version Keeps ${PRO.limit} Active Colonies: Archive One, Or See Pro In More`); },
   };
   window.IsoPro = PRO;
-  if (!TEST && CFG.proOnSale && window.IsoBilling && P.NativePurchases) {
+  if (!TEST && !BETA && CFG.proOnSale && window.IsoBilling && P.NativePurchases) {
     BILL = IsoBilling.create({ plugin: P.NativePurchases, storage: LS, ios: IOS, toast: (m) => toast(m), onChange: () => { render(); if (sheetOpen() && $("sheett").textContent.includes("Pro")) proSheet(true); } });
   }
   PRO.billing = () => BILL;
@@ -158,7 +162,7 @@
         }
         local.notify(); closeSheet();
         pref("restoredAt", String(Date.now()));
-        if (LINK) LINK.imported();
+        /*@test*/if (LINK) LINK.imported();/*@end-test*/
         toast({ message: `✅ Restored: ${c.tanks} ${c.tanks === 1 ? "Colony" : "Colonies"}, ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}${phNote}`, duration: 12000, action: { text: "Undo Restore", action: undoRestore } });
       } catch (e) { $("rgo").disabled = false; toast(`⚠️ Not Restored: ${(e && e.message) || e}`); }
     };
@@ -168,7 +172,7 @@
     let t = null; try { t = await store.backend.read("before-restore.json"); } catch (e) { t = null; }
     const r = t ? readBackup(t, { allowEmpty: true }) : { ok: false, error: "There's no copy from before the restore." };
     if (!r.ok) { toast(`⚠️ Couldn't Undo: ${r.error}`); return; }
-    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); pref("restoredAt", null); local.notify(); if (LINK) LINK.imported(); toast("↩️ Undone: Your Data Is Back As It Was"); }
+    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); pref("restoredAt", null); local.notify(); /*@test*/if (LINK) LINK.imported();/*@end-test*/ toast("↩️ Undone: Your Data Is Back As It Was"); }
     catch (e) { toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
   }
   $("file").addEventListener("change", (e) => {
@@ -224,19 +228,19 @@
     const plans = [["yearly", "Yearly", "$19.99 / Year", "7-Day Free Trial"], ["monthly", "Monthly", "$2.99 / Month", ""], ["lifetime", "Lifetime", "$44.99 Once", ""]]
       .map(([k, a, b, c]) => [k, a, store ? (pr[k] ? pr[k].price + (k === "yearly" ? " / Year" : k === "monthly" ? " / Month" : " Once") : "") : b, store ? (pr[k] && pr[k].trial ? "7-Day Free Trial" : "") : c]);
     const owned = store && BILL.owned, busy = store && BILL.state.busy;
-    const status = test ? (PRO.active ? "⭐ Pro is unlocked on this test build." : "Showing the free version on this test build.")
-      : owned ? (BILL.lifetime ? "⭐ Pro is yours for life. Thank you!" : "⭐ Pro is on. Thank you!")
+    const status = /*@test*/test ? (PRO.active ? "⭐ Pro is unlocked on this test build." : "Showing the free version on this test build.")
+      : /*@end-test*/BETA ? "⭐ Pro is unlocked for every tester. Thank you for testing!" : owned ? (BILL.lifetime ? "⭐ Pro is yours for life. Thank you!" : "⭐ Pro is on. Thank you!")
       : store && BILL.pending ? "⏳ Purchase pending: Pro unlocks as soon as the store confirms the payment."
       : store ? (BILL.state.priceErr ? `⚠️ ${BILL.state.priceErr}` : "") : "Pro isn't on sale yet. Thanks for being an early grower!";
     const html = `<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else included. Pro is for bigger groves: unlimited colonies.</p>
       <div class="muted">You have ${n} active ${n === 1 ? "colony" : "colonies"}.</div>
       ${plans.map(([k, a, b, c]) => store && !owned ? `<button class="btn plan" data-buy="${k}" ${busy || !b ? "disabled" : ""}><b>${a}</b><span>${esc(b || "Not Listed Yet")}${c ? ` · ${c}` : ""}</span></button>` : `<div class="plan"><b>${a}</b><span>${esc(b)}${c ? ` · ${c}` : ""}</span></div>`).join("")}
       <p class="muted" id="prostat">${esc(status)}</p>
-      ${test ? `<button class="btn" id="pfree">${PRO.active ? "Preview Free Version" : "Show Pro Again"}</button>` : ""}
+      /*@test*/${test ? `<button class="btn" id="pfree">${PRO.active ? "Preview Free Version" : "Show Pro Again"}</button>` : ""}/*@end-test*/
       ${store ? `<button class="btn" id="prestore" ${busy ? "disabled" : ""}>Restore Purchase</button>${!IOS && BILL.sub ? `<button class="btn" id="pmanage">Manage Subscription</button>` : ""}` : ""}
       ${store ? `<p class="muted">Subscriptions renew until cancelled in your ${IOS ? "Apple Account settings" : "Google Play subscriptions"}. Payment is handled by ${IOS ? "Apple" : "Google"}.</p>` : ""}`;
     if (redraw === true) { if (sheetOpen()) $("sheetbody").innerHTML = html; } else sheet("⭐ Pro", html);
-    const b = $("pfree"); if (b) b.onclick = () => { pref("previewFree", PRO.active ? "1" : null); closeSheet(); render(); toast(PRO.active ? "⭐ Pro On (Test Build)" : `Free Version: ${PRO.limit} Active Colonies`); };
+    /*@test*/const b = $("pfree"); if (b) b.onclick = () => { pref("previewFree", PRO.active ? "1" : null); closeSheet(); render(); toast(PRO.active ? "⭐ Pro On (Test Build)" : `Free Version: ${PRO.limit} Active Colonies`); };/*@end-test*/
     document.querySelectorAll("#sheetbody [data-buy]").forEach((el) => { el.onclick = () => BILL.buy(el.dataset.buy).then(() => proSheet(true)); });
     const rs = $("prestore"); if (rs) rs.onclick = () => BILL.restore().then(() => proSheet(true));
     const mg = $("pmanage"); if (mg) mg.onclick = () => { const u = IsoBilling.MANAGE(CFG.appId); if (window.__openUrl) window.__openUrl(u); else window.open(u, "_blank"); };
@@ -270,20 +274,20 @@
     if (name === "samples") return samples();
     if (name === "undorestore") return undoRestore();
     if (name === "reminders") return remSheet();
-    if (name === "owner") { if (LINK) return LINK.tap(); return toast("The Home Assistant Link Isn't In This Build"); }
+    /*@test*/if (name === "owner") { if (LINK) return LINK.tap(); return toast("The Home Assistant Link Isn't In This Build"); }/*@end-test*/
   }
   function info() {
     const b = CFG.build || {}, c = store.counts();
     return {
       version: `${CFG.appName} · Build ${b.number || "Local"}${b.commit ? ` (${b.commit})` : ""}`,
-      pro: false, proName: PRO.active ? (TEST ? "Pro (Unlocked On This Test Build)" : "Pro (Unlocked)") : "Pro",
+      pro: false, proName: PRO.active ? (/*@test*/TEST ? "Pro (Unlocked On This Test Build)" : /*@end-test*/BETA ? "Pro (Unlocked For Testers)" : "Pro (Unlocked)") : "Pro",
       limitText: PRO.active ? "Unlimited colonies" : `${PRO.activeCount()} of ${PRO.limit} free colonies used`,
       restoredAt: +pref("restoredAt") || 0,
       reminders: remOn() ? `On · ${hourLabel(remAt())}` : "Off",
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
   }
-  window.IsoApp = { get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; }, backupFile, remPlan: () => remPlan(), action, info, restore, readBackup, backupDoc, samples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, remPlan: () => remPlan(), action, info, restore, readBackup, backupDoc, samples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
@@ -363,7 +367,7 @@
     };
   }
 
-  function changed() { widgetSoon(); remSoon(); if (LINK) LINK.changed(); }
+  function changed() { widgetSoon(); remSoon(); /*@test*/if (LINK) LINK.changed();/*@end-test*/ }
 
   // ---------- the Monday reset (Home Assistant's weekly automation, which the phone has no other stand-in for) ----------
   // isopod_add checks a new bin off "until next Monday", and Home Assistant unchecks bins each Monday. Without that, a bin
@@ -415,7 +419,7 @@
       if (card && ARC.ISOAPP.back(card)) return;
       if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp();
     });
-    P.App.addListener("resume", () => { weeklyReset(); render(); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); if (LINK) LINK.resume(); });
+    P.App.addListener("resume", () => { weeklyReset(); render(); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
   }
   // a new day while the app stays open: Today and the widget follow
   let day = new Date().toDateString();
@@ -425,8 +429,9 @@
     try { await store.load(); }
     catch (e) { $("boot").textContent = `⚠️ Couldn't open the data on this phone: ${(e && e.message) || e}`; return; }
     startCard();
-    loadLink();
+    /*@test*/loadLink();/*@end-test*/
   })();
+  /*@test*/
   function loadLink() {
     if (LINK || !TEST || IOS) return;
     const done = () => { if (!LINK && window.LeaflitterLink) { LINK = window.LeaflitterLink.attach({ store, local, card: () => card, toast, render, changed: () => { widgetSoon(); remSoon(); } }); render(); } };
@@ -434,4 +439,5 @@
     if (window.__noLinkFile) return;
     const el = document.createElement("script"); el.src = "link.js"; el.onload = done; el.onerror = () => {}; document.head.appendChild(el);
   }
+  /*@end-test*/
 })();
