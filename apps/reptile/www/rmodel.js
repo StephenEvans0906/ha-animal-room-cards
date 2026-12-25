@@ -376,8 +376,11 @@
     if (!r || typeof r !== "object" || Array.isArray(r) || !realDate(r.on) || !Array.isArray(r.steps)) return null;
     const steps = r.steps.filter((s) => s && typeof s === "object" && typeof s.k === "string" && s.k && typeof s.t === "string" && s.t).slice(0, 12).map((s) => ({ k: s.k, t: s.t, n: txt(s.n), day: num(s.day) != null && +s.day >= 0 ? Math.round(+s.day) : null, log: ["feed", "weight"].includes(s.log) ? s.log : "" }));
     if (!steps.length) return null;
-    const done = {}; if (r.done && typeof r.done === "object") steps.forEach((s) => { if (realDate(r.done[s.k])) done[s.k] = r.done[s.k]; });
-    return { on: r.on, state: ["offer", "open", "dismissed"].includes(r.state) ? r.state : "offer", steps, done };
+    const obj = (o) => o && typeof o === "object" && !Array.isArray(o);
+    const done = {}; if (obj(r.done)) steps.forEach((s) => { if (realDate(r.done[s.k])) done[s.k] = r.done[s.k]; });
+    // by: {k: log entry id} for a step that a log entry checked off (a weight, a feed), so deleting that entry unchecks it
+    const by = {}; if (obj(r.by)) steps.forEach((s) => { if (done[s.k] && typeof r.by[s.k] === "string" && r.by[s.k]) by[s.k] = r.by[s.k]; });
+    return { on: r.on, state: ["offer", "open", "dismissed"].includes(r.state) ? r.state : "offer", steps, done, by };
   }
   // what the animal page shows: each step with its due day ("Day 3 · Dec 28"), how many are done, and the done date
   function arrivalView(arr, today) {

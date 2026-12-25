@@ -69,6 +69,9 @@ arr.done = Object.fromEntries(arr.steps.map((s, i) => [s.k, i ? "2026-12-26" : "
 v = M.arrivalView(arr, "2026-12-27"); assert.ok(v.allDone); assert.strictEqual(v.doneOn, "2026-12-27");
 assert.strictEqual(M.cleanArrival(undefined), null); assert.strictEqual(M.cleanArrival({ on: "x", steps: [] }), null); assert.strictEqual(M.cleanArrival({ on: "2026-12-25", steps: [{}] }), null);
 assert.deepStrictEqual(M.cleanArrival({ ...arr, done: { feed: "bad", heat: "2026-12-26", gone: "2026-12-26" } }).done, { heat: "2026-12-26" });
+// by: the log entry that checked a step off, kept only for a step that is done
+assert.deepStrictEqual(M.cleanArrival({ ...arr, done: { weigh: "2026-12-26" }, by: { weigh: "app-1", feed: "app-2", heat: 5 } }).by, { weigh: "app-1" });
+assert.deepStrictEqual(M.cleanArrival({ ...arr, by: "x" }).by, {});
 // the model keeps it on the animal (and old records have none)
 const items = [{ uid: "1", summary: "Kai", description: JSON.stringify({ id: "kai", group: "snake", arrival: arr }) }, { uid: "2", summary: "Old", description: JSON.stringify({ id: "old" }) }];
 const m = M.build({ animals: items, log: [], freezer: [] }, { today: "2026-12-27" });
