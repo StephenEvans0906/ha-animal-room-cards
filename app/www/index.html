@@ -183,6 +183,7 @@
   .sisample li { padding: 7px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
   .sisample li:first-child { border-top: 0; }
   #sheetimp details { margin-top: 10px; }
+  .helpq { margin-top: 10px; } .helpq summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; font-weight: 600; } .helpq .muted { margin: 6px 0; }
   #sheetimp summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 600; list-style: none; }
   #sheetimp summary::-webkit-details-marker { display: none; }
   #sheetimp summary::before { content: "▸"; color: var(--accent); transition: transform .15s; }
@@ -450,6 +451,13 @@
   <section class="card" id="tipscard" data-grp="help">
     <h2>Help</h2>
     <button id="tipsopen">💡 Show Quick Tips</button>
+    <details class="helpq" id="help_supplies"><summary>Supplies: Shopping List And Automatic Doses</summary>
+      <div class="muted">🛒 <b>Shopping List</b> (Tanks → Supplies → 🛒 List): supplies that are low or running low are on it by themselves. Add anything else, tap an item when it's in the cart (Undo is on the toast), 🧾 Log Purchase puts it in Money, and 📤 Share or 📋 Copy sends the list.</div>
+      <div class="muted">⚙️ <b>Automatic Doses</b> (Siphon Pro; a tank page → Automatic Doses): set up a dosing pump's product, mL per dose, doses a day and days. Siphon counts those doses off the bottle by itself, so its mL Left and run-out forecast stay right. Doses you log by hand still count. A change or a pause only counts from today.</div>
+    </details>
+    <details class="helpq" id="help_seasons"><summary>Seasonal Schedules (Ponds)</summary>
+      <div class="muted">🍂 A tank page → Seasonal Schedules: pick the months a schedule runs (no feeding in winter, a leaf net in fall), or a different interval in some months (more water changes in summer). Outside its months nothing is due, it never goes Late, and it's due again on its first day back.</div>
+    </details>
   </section>
 
   <section class="card" id="unitcard" data-grp="units">
