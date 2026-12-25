@@ -382,7 +382,7 @@ async function main() {
   assert.ok(wb3 && wb3.classList.contains("collapsed"));
   assert.strictEqual(wb3.dataset.weeklyPos, "below");
 
-  // Verify DOM order: daily .grid < weekly-block < .inbox-footer < .applied-footer < .note-box
+  // Verify DOM order: daily .grid < .inbox-footer < weekly-block < .applied-footer < .note-box
   const grid3 = r3.querySelector(".grid");
   const inbox3 = r3.querySelector(".inbox-footer");
   const applied3 = r3.querySelector(".applied-footer");
@@ -390,7 +390,8 @@ async function main() {
   assert.strictEqual(r3.querySelector('[data-tile="inbox"]'), null, "Inbox must not be a tile");
   assert.ok(inbox3, "Inbox footer must exist");
   assert.ok(grid3.compareDocumentPosition(wb3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Weekly must come after daily grid");
-  assert.ok(wb3.compareDocumentPosition(inbox3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Weekly must come before Inbox footer");
+  assert.ok(inbox3.compareDocumentPosition(wb3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "the inbox note belongs with today, above Weekly");
+  assert.ok(wb3.querySelectorAll(".weekly-left .line").length === 5 && wb3.querySelector(".weekly-left .act"), "closed, it still shows what is open, with its buttons");
   assert.ok(inbox3.compareDocumentPosition(applied3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Inbox footer must come before Applied footer");
   assert.ok(applied3.compareDocumentPosition(noteBox3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Applied footer must come before note box");
   assert.strictEqual(txt(r3.querySelector(".weather-temps")), "High 70°F");

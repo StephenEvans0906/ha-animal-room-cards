@@ -884,11 +884,6 @@ class BudgetCard extends HTMLElement {
       const neg = Number(states[PAYDAY_ENTITY].state) < 0;
       chips.push(`<span class="chip${neg ? " warn" : ""}"><ha-icon icon="mdi:cash-clock"></ha-icon>${esc(pay)}</span>`);
     }
-    if (over.length > 0) {
-      chips.push(
-        `<span class="chip"><ha-icon class="bad-ico" icon="mdi:alert-circle-outline"></ha-icon>${over.length} Over Cap</span>`
-      );
-    }
 
     let html =
       `<section class="hero">` +

@@ -14,10 +14,10 @@ const txt = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : ""), tick
   const c = w.document.createElement("month-card"); c.addEventListener("scene-title", (e) => titles.push(e.detail)); c.setConfig(cfg); w.document.body.appendChild(c); c.hass = { states: {}, callApi }; await tick();
   const $ = (q) => c.shadowRoot.querySelector(q), rows = () => [...c.shadowRoot.querySelectorAll(".r")].map(txt), tap = (q) => $(q).click();
   assert.ok(!$(".g") && !titles.length, "no month, and the page headline is left alone");
-  assert.deepStrictEqual(rows(), ["Thru Jan 19Break · Ann, Ben", "4:00 PMDentist <b>Until 5:00 PM · 1 A St", "Thru Jan 19Break · Ann, Ben", "All DayDue: Essay"], "ended, skipped and repeated events are left out");
+  assert.deepStrictEqual(rows(), ["Thru Jan 19Break · Ann, Ben", "4:00 PMDentist <b>Until 5:00 PM · 1 A St", "All DayDue: Essay", "9:00 AMSwimUntil 10:00 AM"], "ended, skipped, repeated and still running events are left out");
   assert.strictEqual(txt($("h3")), "Tomorrow"); assert.strictEqual(c.shadowRoot.querySelectorAll("section").length, 1);
-  assert.strictEqual(txt($("#m1")), "+2 More"); assert.ok(!$("#m0"));
-  tap("#m1"); assert.strictEqual(rows().length, 6); assert.strictEqual(txt($("#m1")), "Show Less"); assert.strictEqual(c.shadowRoot.activeElement.id, "m1");
+  assert.strictEqual(txt($("#m1")), "+1 More"); assert.ok(!$("#m0"));
+  tap("#m1"); assert.strictEqual(rows().length, 5); assert.strictEqual(txt($("#m1")), "Show Less"); assert.strictEqual(c.shadowRoot.activeElement.id, "m1");
   tap("#m1"); assert.strictEqual(rows().length, 4);
   const dent = [...c.shadowRoot.querySelectorAll(".r")][1]; dent.click();
   const open = c.shadowRoot.querySelector('.r[aria-expanded="true"]');
@@ -52,6 +52,11 @@ const txt = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : ""), tick
   assert.deepStrictEqual(JSON.parse(JSON.stringify(calls.pop().slice(0, 3))), ["todo", "update_item", { entity_id: "todo.p", item: "1", status: "completed", description: "Delivered · UPS\nStatus: Delivered\nSeller: A|B\nCarrier: UPS\nTracking: 1Z9\"x" }]);
   h._pkgItems["todo.p"][0].status = "completed"; h._requestRender(true); assert.ok(so("Put It Back") && !li("Socks"));
   r.querySelector(".sx").click(); assert.ok(shelf.hidden); [...r.querySelectorAll("h2")].find((x) => txt(x).startsWith("Packages")).click(); assert.ok(!shelf.hidden, "the header opens the full list");
+  // Same name and no date: one line until tapped
+  const keep = h._pkgItems["todo.p"]; h._pkgItems["todo.p"] = [5, 6, 7].map((n) => ({ uid: String(n), summary: "Box From Shop", status: "needs_action" })); h._requestRender(true);
+  const boxes = () => [...r.querySelectorAll(".li")].filter((x) => txt(x).includes("Box From Shop"));
+  assert.strictEqual(boxes().length, 1); assert.ok(txt(boxes()[0]).endsWith("3 ›")); boxes()[0].click(); assert.strictEqual(boxes().length, 3);
+  boxes()[1].click(); assert.ok(so("Got It")); r.querySelector(".sx").click(); h._pkgItems["todo.p"] = keep; h._requestRender(true);
   // Summary row, feeding note, headline and list lines
   li("One Off").click(); assert.strictEqual(txt(r.querySelector(".sheet h2")), "Habitats"); assert.strictEqual(r.querySelectorAll(".sr > *").length, 2); assert.ok(r.querySelector(".sr em.bad"));
   r.querySelectorAll(".sr > *")[1].click(); assert.strictEqual(info.pop(), "sensor.moe"); assert.ok(!r.querySelector(".sheet"));

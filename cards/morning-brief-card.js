@@ -922,6 +922,7 @@ class MorningBriefCard extends HTMLElement {
     if (first) {
       this._lastStateSig = sig;
       this._init();
+      if (typeof hass.callWS === "function") this._loadHandled();
     } else {
       const changed = sig !== this._lastStateSig;
       if (!this._hasFocusedInput() && (changed || Date.now() - (this._lastHassRender || 0) >= 30000)) {
@@ -929,6 +930,28 @@ class MorningBriefCard extends HTMLElement {
         this._lastHassRender = Date.now();
         this._render();
       }
+    }
+  }
+
+  // Handled lines are kept with the person's Home Assistant account, so every device agrees
+  async _loadHandled() {
+    try {
+      const got = await this._hass.callWS({ type: "frontend/get_user_data", key: "brief_handled" });
+      const v = got && got.value;
+      if (v && Array.isArray(v.lines)) { this._handled = v; this._render(); }
+    } catch (e) { /* nothing saved yet */ }
+  }
+
+  async _markHandled(written, text) {
+    const was = this._handled;
+    const lines = was && was.written === written ? was.lines : [];
+    this._handled = { written, lines: [...lines, text] };
+    this._render();
+    try {
+      await this._hass.callWS({ type: "frontend/set_user_data", key: "brief_handled", value: this._handled });
+    } catch (e) {
+      this._handled = was;
+      this._render();
     }
   }
 
@@ -1789,6 +1812,7 @@ class MorningBriefCard extends HTMLElement {
       .filter((x) => x.lines.length > 0);
 
     let openCount = 0;
+    const openInfos = [];
     const allLines = [];
     const sectionsHtml = secData.map(({ s, origIdx, lines, stats }) => {
       const subTitle = toTitleCase(s.title || s.key || "");
@@ -1804,6 +1828,7 @@ class MorningBriefCard extends HTMLElement {
         });
         if (info.isOpen) {
           openCount++;
+          openInfos.push(info);
           openTargets.push({ key: info.key, id: info.id, weekly: true, purchases: false, tileId: null });
         }
         return this._renderStandardLine(info);
@@ -1853,6 +1878,7 @@ class MorningBriefCard extends HTMLElement {
         <span class="weekly-sep" aria-hidden="true">·</span>
         <span class="weekly-open${openCount === 0 ? " none" : ""}">${esc(openLabel)}</span>
       </button>
+      ${openInfos.length ? `<div class="lines weekly-left">${openInfos.slice(0, MAX_COLLAPSED_LINES).map((i) => this._renderStandardLine(i)).join("")}</div>` : ""}
     </section>`;
     return { show: true, prominent: false, expanded: false, html };
   }
@@ -2708,7 +2734,8 @@ class MorningBriefCard extends HTMLElement {
     }
 
     // Needs You (+ live For Claude)
-    const filteredNeedsLines = (needsSec ? needsSec.lines : []).filter((l) => !/^\s*for\s+claude\b/i.test(l.text));
+    const handled = this._handled && this._handled.written === brief.written ? this._handled.lines : [];
+    const filteredNeedsLines = (needsSec ? needsSec.lines : []).filter((l) => !/^\s*for\s+claude\b/i.test(l.text) && !handled.includes(l.text));
     const forClaudeEntity = this._forClaudeEntity();
     const openForClaude = (this._forClaudeItems || []).filter((it) => {
       if (!it || it.status !== "needs_action") return false;
@@ -2748,7 +2775,8 @@ class MorningBriefCard extends HTMLElement {
         if (item.kind === "claude") {
           return this._renderStandardLine(item.info);
         }
-        return this._renderStandardLine(item.info);
+        const plain = !item.info.actions.length && !item.info.isDone;
+        return this._renderStandardLine(item.info, plain ? { suffixHtml: `<button class="done-btn" type="button" data-handled="${esc(item.info.line.text)}" aria-label="Mark As Handled" title="Mark As Handled"><ha-icon icon="mdi:check-circle-outline"></ha-icon></button>` } : {});
       }).join("");
       const claudeHintHtml = openForClaude.length > 0
         ? `<div class="line"><div class="lrow"><span class="ltext muted">Approved And Waiting. Say 'do the For Claude list' in a Claude chat to have it done.</span></div></div>`
@@ -2769,6 +2797,7 @@ class MorningBriefCard extends HTMLElement {
           tileId,
           icon: "mdi:account-alert",
           title,
+          rightMeta: writtenDate && now.getTime() - writtenDate.getTime() > 6 * 3600000 ? `<span class="meta">From ${esc(fmtTime(writtenDate))}</span>` : "",
           edgeCls,
           stats: needsStats,
           bodyHtml: `<div class="lines">${linesHtml}${claudeHintHtml}</div>`,
@@ -2980,11 +3009,11 @@ class MorningBriefCard extends HTMLElement {
     if (monthlyRes.show) {
       parts.push(monthlyRes.html);
     }
-    parts.push(dailyGridHtml);
+    parts.push(dailyGridHtml, dailyRendered.inboxHtml);
     if (weeklyRes.show && !weeklyRes.prominent) {
       parts.push(weeklyRes.html);
     }
-    parts.push(dailyRendered.inboxHtml, dailyRendered.appliedHtml, noteHtml);
+    parts.push(dailyRendered.appliedHtml, noteHtml);
 
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card><div class="brief-root">${parts.join("")}</div></ha-card>`;
 
@@ -3015,6 +3044,10 @@ class MorningBriefCard extends HTMLElement {
     if (needsJumpBtn) {
       needsJumpBtn.addEventListener("click", () => this._jumpToNeeds());
     }
+
+    r.querySelectorAll("[data-handled]").forEach((btn) => {
+      btn.addEventListener("click", () => this._markHandled(brief.written, btn.dataset.handled));
+    });
 
     r.querySelectorAll("[data-weekly-toggle]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -4100,6 +4133,17 @@ ha-card {
   font: inherit;
   font-size: 14px;
   text-align: left;
+  cursor: pointer;
+}
+.weekly-left { padding: 0 16px 14px; }
+.done-btn {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -12px -8px -12px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
   cursor: pointer;
 }
 .weekly-head {

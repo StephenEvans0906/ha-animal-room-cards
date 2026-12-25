@@ -387,7 +387,6 @@ const btn = this._moreBtn(this._petsOpen ? "Show Less" : `+${n - max} More`, () 
 return at < 0 ? html + btn : html.slice(0, at) + btn + html.slice(at);
 }
 _renderPackages(sec, idx, host) {
-if (!this.dataset.look) return super._renderPackages(sec, idx, host);
 const n = new Date(Date.now()), today = new Date(n.getFullYear(), n.getMonth(), n.getDate()), max = sec.max >= 0 ? sec.max : 99;
 const flip = () => { const open = (this._pkgExpanded[idx] = !this._pkgExpanded[idx]); if (host && host.expandEl) host.expandEl.hidden = !open; if (host && host.pkgCard && this._hass) host.pkgCard.hass = this._hass; };
 const all = (this._pkgItems[sec.entity] || []).filter((i) => i && i.status === "needs_action").map((i, k) => ({ i, k, due: dayOf(i.due), live: /^live: *yes/im.test(i.description || ""), by: (/^carrier: *(.+)$/im.exec(i.description || "") || [])[1] || "" })).sort((a, b) => a.live - b.live || (a.due || 9e15) - (b.due || 9e15) || a.k - b.k);
@@ -396,8 +395,10 @@ const g = due ? gap(today, due) : null, day = g === null ? "" : g < 0 ? "Late" :
 const name = String(i.summary || "Package").replace(/\s*\(Amazon\)\s*$/i, "") + (live ? " · Bring In On Arrival" : ""), tag = live ? day : by;
 return `<div class="li"${this._regAction({ action: "sheet", pkg: i.uid, list: sec.entity })}><span class="when" style="color:var(--${live ? "info" : g < 0 && day ? "warn" : "muted"})">${live ? "Live" : esc(day)}</span><span class="what">${esc(name)}</span>${tag ? `<span class="tag">${esc(tag)}</span>` : ""}</div>`;
 };
-const plain = all.filter((x) => !x.live), live = all.filter((x) => x.live), long = plain.length > max;
-return this._sectionHeader(sec, all.length ? `${all.length} On The Way ›` : "Nothing On The Way", flip) + (this._pkgOpen ? plain : plain.slice(0, max)).map(row).join("") +
+const same = new Map(), key = (x) => (x.live || x.due ? "" : String(x.i.summary || ""));
+for (const x of all) if (key(x)) same.set(key(x), (same.get(key(x)) || 0) + 1);
+const plain = all.filter((x) => !x.live && (!(same.get(key(x)) > 1) || this._pkgSame === key(x) || all.find((y) => key(y) === key(x)) === x)), live = all.filter((x) => x.live), long = plain.length > max;
+return this._sectionHeader(sec, all.length ? `${all.length} On The Way ›` : "Nothing On The Way", flip) + (this._pkgOpen ? plain : plain.slice(0, max)).map((x) => (same.get(key(x)) > 1 && this._pkgSame !== key(x) ? `<div class="li"${this._regAction(null, null, () => { this._pkgSame = key(x); this._pkgOpen = true; this._requestRender(true); })}><span class="when"></span><span class="what">${esc(x.i.summary)}</span><span class="tag">${same.get(key(x))} ›</span></div>` : row(x))).join("") +
 (long ? this._moreBtn(this._pkgOpen ? "Show Less" : `+${plain.length - max} More`, () => { this._pkgOpen = !this._pkgOpen; }) : "") + (plain.length && live.length ? `<div class="sep"></div>` : "") + live.map(row).join("");
 }
 _renderWeather(sec) {
@@ -638,7 +639,7 @@ _brief(s) {
 const c = this._c, max = c.max || 3, name = (v) => v.title.toLowerCase().replace(/[^a-z0-9]/g, "");
 const day = (n) => {
 const d = plus(s.today, n), seen = new Set(), pre = `${n}-`;
-const evs = this._on(d).filter((v) => { const k = c.calendars[v.ci] || {}; return !(k.skip && rx(k.skip).test(v.title)) && (v.all || v.en > Date.now()) && !seen.has(name(v)) && seen.add(name(v)); })
+const evs = this._on(d).filter((v) => { const k = c.calendars[v.ci] || {}; return !(k.skip && rx(k.skip).test(v.title)) && !(n && v.long && v.d0 <= s.today) && (v.all || v.en > Date.now()) && !seen.has(name(v)) && seen.add(name(v)); })
 .map((v) => ({ ...v, title: `${(v.all && c.calendars[v.ci].before) || ""}${v.title.replace(/\s*\[[^\]]*\]\s*$/, "")}` }));
 const all = this._rows(evs, null, pre).split(/(?=<button type="button" data-ev)/).filter(Boolean), open = this._open.has(pre) || all.length <= max;
 return (open ? all : all.slice(0, max)).join("") + (all.length > max ? `<button type="button" class="mo" id="m${n}" data-ev="${pre}" aria-expanded="${open}">${open ? "Show Less" : `+${all.length - max} More`}</button>` : "");
@@ -736,7 +737,7 @@ const secs = (st) => { const a = st && st.attributes && Number(st.attributes.tim
 class WhoCard extends HTMLElement {
 setConfig(c) {
 if (!c || !c.entity) throw new Error("visits-day-card: entity is required");
-this._c = c; this._v = null; this._err = false; this._back = 0; this._pick = null; this._only = ""; this._n = c.max || 8; this._fam = false; this._blank = false; this._bad = new Set(); this._was = undefined;
+this._c = c; this._v = null; this._err = false; this._back = 0; this._pick = null; this._only = ""; this._n = this._few(); this._fam = false; this._blank = false; this._bad = new Set(); this._was = undefined;
 if (!this.shadowRoot) {
 const r = this.attachShadow({ mode: "open" });
 r.innerHTML = `<style>
@@ -801,6 +802,7 @@ if (!this._opened && Number(this._c.open)) { this._opened = true; const v = this
 }
 this._draw();
 }
+_few() { return window.matchMedia && window.matchMedia("(min-width:720px)").matches ? 6 : this._c.max || 8; }
 _ago(v) { return gap(new Date(v.t * 1000), new Date(Date.now())); }
 _ph(v, cls) {
 const ok = v.img && !this._bad.has(v.img), src = !ok ? "" : window.harPrivatePhotos ? window.harPrivatePhotos.attr(v.img, esc) : /^\/media\//.test(v.img) ? "" : `src="${esc(v.img)}"`;
@@ -814,7 +816,7 @@ const d = b.dataset;
 if (d.close !== undefined) return void this.shadowRoot.querySelector("dialog").close();
 if (d.big !== undefined) return void this._big();
 if (d.v) { this._pick = Number(d.v); if (d.up) this._$("top").scrollIntoView({ block: "center", behavior: "smooth" }); }
-else if (d.go) { this._back = Math.max(0, this._back + Number(d.go)); this._pick = null; this._n = this._c.max || 8; }
+else if (d.go) { this._back = Math.max(0, this._back + Number(d.go)); this._pick = null; this._n = this._few(); }
 else if (d.kind) this._only = this._only === d.kind ? "" : d.kind;
 else if (d.act === "more") this._n += 20;
 else if (d.act === "fam") this._fam = !this._fam;

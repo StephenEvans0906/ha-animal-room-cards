@@ -82,7 +82,7 @@ try {
   assert.ok(heroTxt.includes("Variable Spending · December"), "hero eyebrow shows December");
   assert.ok(heroTxt.includes("18 Days Left"), "hero shows 18 Days Left");
   assert.ok(heroTxt.includes("Updated 5:47 AM"), "hero shows same-day Updated time: " + heroTxt);
-  assert.ok(heroTxt.includes("4 Over Cap"), "hero shows 4 Over Cap chip");
+  assert.ok(!heroTxt.includes("Over Cap"), "the count is on the Over Cap group only");
   assert.ok(!heroTxt.includes("Stale"), "fresh snapshot does not show Stale");
 
   // Over Cap group: Restaurants (268), Electronics (125), Household (46), Pets (28)
