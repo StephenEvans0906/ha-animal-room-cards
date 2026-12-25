@@ -306,7 +306,8 @@
       const by = {}; ((d && d.items) || []).forEach((it) => { const r = (by[it.bin] = by[it.bin] || { kinds: [], late: 0 }); if (!r.kinds.includes(it.kind)) r.kinds.push(it.kind); r.late = Math.max(r.late, it.late || 0); });
       // most days late first, so a small widget shows what matters; "count" tells it how many there are in all (+N More)
       const rows = Object.entries(by).map(([n, r]) => ({ name: n, what: r.kinds.join(", "), late: r.late })).sort((a, b) => b.late - a.late);
-      return { sub: live.length ? (rows.length ? `${rows.length} Of ${live.length} ${live.length === 1 ? "Colony" : "Colonies"}` : "All Caught Up") : "No Colonies Yet", rows: rows.slice(0, 10), count: rows.length, empty: live.length ? "Every colony is tended." : `Open ${CFG.appName} to add one.` };
+      const all = `${live.length} ${live.length === 1 ? "Colony" : "Colonies"}`;
+      return { sub: live.length ? (rows.length ? `${rows.length} Of ${all}` : all) : "No Colonies Yet", rows: rows.slice(0, 10), count: rows.length, empty: live.length ? "Nothing needs care today." : `Open ${CFG.appName} to add one.` };
     };
     const plan = dueByDay(7), today = dayOf(plan[0]), days = {};
     plan.forEach((d) => { days[d.date] = dayOf(d); });
@@ -397,6 +398,29 @@
   function render() { if (card) card._render(); }
   function startCard() {
     card = document.createElement("isopod-room-card");
+    // large text (Android font size up to 200%): "bigtext" on the card stacks its two-up parts (isolayout.js), so words aren't cut
+    const fitText = () => { const px = parseFloat(getComputedStyle(card).fontSize) || 16; card.classList.toggle("bigtext", window.innerWidth / px < 21); };
+    window.addEventListener("resize", fitText); setTimeout(fitText, 0);
+    // TalkBack: while one of the card's dialogs is open, the page behind it is inert (focus stays in the dialog) and focus
+    // moves to its title; when it closes, focus goes back to what opened it (the same button drawn again), else the heading
+    const marked = new Set(); let opener = null, wasOpen = false;
+    const keyOf = (el) => { if (!el || !el.getAttribute) return null; if (el.id) return `#${el.id}`; for (const a of el.getAttributeNames()) if (a.startsWith("data-")) return `[${a}="${String(el.getAttribute(a)).replace(/["\\]/g, "")}"]`; return null; };
+    const trap = () => {
+      const sr = card.shadowRoot; if (!sr) return;
+      const dlg = [...sr.querySelectorAll('[role="dialog"][aria-modal="true"]')].pop() || null;
+      marked.forEach((el) => { el.inert = false; }); marked.clear();
+      if (dlg) {
+        if (!wasOpen) { const ae = sr.activeElement; opener = ae && !dlg.contains(ae) ? keyOf(ae) : opener; }
+        for (let n = dlg; n && n.parentNode; n = n.parentNode) { for (const sib of n.parentNode.children || []) if (sib !== n && sib.tagName !== "STYLE") { sib.inert = true; marked.add(sib); } if (n.parentNode === sr) break; }
+        if (!wasOpen && !dlg.contains(sr.activeElement)) { const t = dlg.querySelector('[tabindex="-1"], h2, button'); if (t && t.focus) try { t.focus({ preventScroll: true }); } catch (e) { /* nothing */ } }
+      } else if (wasOpen) {
+        const t = (opener && sr.querySelector(opener)) || sr.querySelector("h1"); opener = null;
+        if (t) { if (t.tagName === "H1" && !t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1"); try { t.focus({ preventScroll: true }); } catch (e) { /* nothing */ } }
+      }
+      wasOpen = !!dlg;
+    };
+    const watch = () => { if (card.shadowRoot) new MutationObserver(trap).observe(card.shadowRoot, { childList: true, subtree: true }); else setTimeout(watch, 50); };
+    watch();
     card.setConfig({ type: "custom:isopod-room-card", layout: "app", ask: false, research: false, title: CFG.appName });
     guardCard(card);
     $("host").appendChild(card);

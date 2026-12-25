@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.format.DateUtils;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.RemoteViews;
 import java.text.SimpleDateFormat;
@@ -21,8 +22,9 @@ import org.json.JSONObject;
  * Home screen widget "Due Today": draws the JSON the app last gave ReptileWidgetPlugin.update (SharedPreferences).
  * The look (Dec 2026 widget review): Corkbark's forest green card, the orange title with today's date under it and the
  * app icon on the right; a row per animal (a state dot, the name, the task in the state's color); "+N More" and when it
- * was updated at the bottom. Narrow widgets (2 cells) use two-line rows, wider ones one-line rows; as many rows as the
- * widget's height holds (1 to 8), so nothing is ever cut in half. The app sends today and the next 6 days ("days"), so
+ * was updated at the bottom. Narrow (2 cells) and tall (4x4) widgets use two-line rows, wide short ones (4x2) one-line
+ * rows; as many rows as the widget's height holds (1 to 8), so nothing is ever cut in half. Under 250 dp wide the title is
+ * "Due Today" with the count on the line under it ("8 Due · 2 Late"), and under 170 dp the icon steps aside for the text. The app sends today and the next 6 days ("days"), so
  * the widget stays right on later days without the app open; past those it asks to open the app.
  * No data yet shows "Open ... To Load". A tap anywhere opens the app. Anything broken falls back to that message.
  */
@@ -75,10 +77,11 @@ public class ReptileWidget extends AppWidgetProvider {
     static RemoteViews views(Context ctx, AppWidgetManager mgr, int id) {
         int w = dp(mgr, id, AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180);
         int h = dp(mgr, id, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 180);
-        boolean wide = w >= 250;
+        boolean wide = w >= 250 && h < 300;
         RemoteViews v = new RemoteViews(ctx.getPackageName(), wide ? R.layout.widget_reptile_wide : R.layout.widget_reptile);
+        v.setViewVisibility(R.id.w_icon, w < 170 ? View.GONE : View.VISIBLE);
         try {
-            fill(ctx, v, fit(h, wide));
+            fill(ctx, v, fit(h, wide), w < 250);
         } catch (Exception e) {
             blank(ctx, v, ctx.getString(R.string.widget_load), ctx.getString(R.string.widget_load_sub));
         }
@@ -106,13 +109,14 @@ public class ReptileWidget extends AppWidgetProvider {
     }
 
     static void message(RemoteViews v, String title, String sub) {
+        v.setInt(R.id.w_body, "setGravity", Gravity.CENTER_VERTICAL);
         v.setTextViewText(R.id.w_etitle, title);
         v.setViewVisibility(R.id.w_etitle, View.VISIBLE);
         v.setTextViewText(R.id.w_esub, sub == null ? "" : sub);
         v.setViewVisibility(R.id.w_esub, sub == null || sub.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
-    static void fill(Context ctx, RemoteViews v, int slots) throws Exception {
+    static void fill(Context ctx, RemoteViews v, int slots, boolean narrow) throws Exception {
         String raw = prefs(ctx).getString(KEY, null);
         if (raw == null || raw.isEmpty()) { blank(ctx, v, ctx.getString(R.string.widget_load), ctx.getString(R.string.widget_load_sub)); return; }
         JSONObject d = new JSONObject(raw);
@@ -125,7 +129,9 @@ public class ReptileWidget extends AppWidgetProvider {
         }
         String header = d.optString("header", "").trim();
         if (header.isEmpty()) header = ctx.getString(R.string.widget_title);
-        v.setTextViewText(R.id.w_title, header);
+        // narrow: "Due Today" on top, the count under it, so neither is cut ("Nothing Due Today" doesn't fit 2 cells)
+        String count = header.matches("^\\d+ Due Today$") ? header.replace(" Today", "") : header.startsWith("Nothing") ? "Nothing Due" : "";
+        v.setTextViewText(R.id.w_title, narrow ? ctx.getString(R.string.widget_title) : header);
 
         JSONArray rows = d.optJSONArray("rows");
         java.util.ArrayList<JSONObject> list = new java.util.ArrayList<>();
@@ -137,7 +143,8 @@ public class ReptileWidget extends AppWidgetProvider {
             list.add(r);
             if ("late".equals(r.optString("state"))) late++;
         }
-        v.setTextViewText(R.id.w_sub, dateLine() + (late > 0 ? " · " + late + " Late" : ""));
+        String lateBit = late > 0 ? " · " + late + " Late" : "";
+        v.setTextViewText(R.id.w_sub, narrow && !count.isEmpty() ? count + lateBit : dateLine() + lateBit);
 
         StringBuilder said = new StringBuilder(ctx.getString(R.string.app_name)).append(", ").append(header).append(". ");
         int shown = Math.min(slots, list.size());
@@ -161,6 +168,7 @@ public class ReptileWidget extends AppWidgetProvider {
             message(v, empty, noAnimals ? ctx.getString(R.string.widget_first_sub) : "");
             said.append(empty).append(". ");
         } else {
+            v.setInt(R.id.w_body, "setGravity", Gravity.TOP);
             v.setViewVisibility(R.id.w_etitle, View.GONE);
             v.setViewVisibility(R.id.w_esub, View.GONE);
         }
@@ -170,6 +178,7 @@ public class ReptileWidget extends AppWidgetProvider {
         if (more > 0) said.append(more).append(" more. ");
 
         long stamp = d.optLong("stamp", 0);
+        if (narrow && more > 0) stamp = 0; // 2 cells hold "+N More" or the time, not both
         if (stamp > 0) {
             int flags = DateUtils.FORMAT_SHOW_TIME;
             if (!DateUtils.isToday(stamp)) flags |= DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_ABBREV_MONTH;

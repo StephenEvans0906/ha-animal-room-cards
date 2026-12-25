@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Due Today widget, 3 cells wide and up (ReptileWidget.java): the same parts as widget_reptile.xml with one-line rows (name, then the task on the right) -->
+<!-- Due Today widget, 3 cells wide and under 300 dp tall (ReptileWidget.java): the same parts as widget_reptile.xml with one-line rows (name, then the task on the right) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root"
     android:layout_width="match_parent"
@@ -47,6 +47,7 @@
             android:importantForAccessibility="no" />
     </LinearLayout>
     <LinearLayout
+        android:id="@+id/w_body"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -126,7 +127,8 @@
             android:textColor="@color/app_accent"
             android:textSize="12sp"
             android:fontFamily="sans-serif-medium"
-            android:maxLines="1" />
+            android:maxLines="1"
+            android:ellipsize="end" />
         <TextView
             android:id="@+id/w_stamp"
             android:layout_width="wrap_content"

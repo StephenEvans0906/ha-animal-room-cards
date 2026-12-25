@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.format.DateUtils;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.RemoteViews;
 import java.text.SimpleDateFormat;
@@ -22,8 +23,9 @@ import org.json.JSONObject;
  * ({title, sub, rows: [{name, what, late}], count, empty, updated, days}), kept in SharedPreferences "isowidget".
  * The look (Dec 2026 widget review): Leaflitter's brown card, the leaf-green serif title with the colonies line under it
  * and the app icon on the right; a row per colony (an amber dot, coral when days late; the colony; what it needs);
- * "+N More" and when it was updated at the bottom. Narrow widgets (2 cells) use two-line rows, wider ones one-line rows;
- * as many rows as the height holds (1 to 8), so nothing is cut in half. A tap anywhere opens the app.
+ * "+N More" and when it was updated at the bottom. Narrow (2 cells) and tall (4x4) widgets use two-line rows, wide short
+ * ones (4x2) one-line rows; as many rows as the height holds (1 to 8), so nothing is cut in half. Under 250 dp wide a late
+ * row says what it needs (in coral) without "· 4d Late", and under 170 dp the icon steps aside. A tap anywhere opens the app.
  */
 public class IsoWidget extends AppWidgetProvider {
     static final String PREFS = "isowidget";
@@ -101,9 +103,10 @@ public class IsoWidget extends AppWidgetProvider {
     static RemoteViews views(Context ctx, AppWidgetManager mgr, int id) {
         int w = dp(mgr, id, AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180);
         int h = dp(mgr, id, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 180);
-        boolean wide = w >= 250;
+        boolean wide = w >= 250 && h < 300, narrow = w < 250;
         int slots = fit(h, wide);
         RemoteViews v = new RemoteViews(ctx.getPackageName(), wide ? R.layout.iso_widget_wide : R.layout.iso_widget);
+        v.setViewVisibility(R.id.iso_icon, w < 170 ? View.GONE : View.VISIBLE);
         JSONObject j = read(ctx);
         String appName = ctx.getString(R.string.app_name);
         String title = j == null ? "" : j.optString("title", "");
@@ -129,14 +132,14 @@ public class IsoWidget extends AppWidgetProvider {
             String name = r.optString("name", ""), what = r.optString("what", "");
             int late = r.optInt("late", 0);
             int color = ctx.getColor(late > 0 ? R.color.iso_late : R.color.iso_due);
-            String task = what + (late > 0 ? " · " + late + "d Late" : "");
+            String task = what + (late > 0 && !narrow ? " · " + late + "d Late" : "");
             v.setTextColor(DOTS[k], color);
             v.setTextViewText(NAMES[k], name.isEmpty() ? task : name);
             v.setTextViewText(TASKS[k], name.isEmpty() ? "" : task);
             v.setTextColor(TASKS[k], color);
             v.setViewVisibility(TASKS[k], name.isEmpty() || what.isEmpty() ? View.GONE : View.VISIBLE);
             v.setViewVisibility(ROWS[k], View.VISIBLE);
-            said.append(name).append(name.isEmpty() || task.isEmpty() ? "" : ", ").append(task).append(". ");
+            said.append(name).append(name.isEmpty() || task.isEmpty() ? "" : ", ").append(task).append(late > 0 && narrow ? ", " + late + " days late" : "").append(". ");
         }
         // nothing to list: a short headline and a sentence (never opened, a week old, no colonies, all tended)
         String eTitle = null, eSub = null;
@@ -145,11 +148,12 @@ public class IsoWidget extends AppWidgetProvider {
             else if (j.optBoolean("stale", false)) { eTitle = "Open " + appName + " To Update"; eSub = "It shows a week ahead from when the app was last opened."; }
             else {
                 String empty = j.optString("empty", "");
-                eTitle = sub.startsWith("No Colonies") ? "Add Your First Colony" : "All Tended";
+                eTitle = sub.startsWith("No Colonies") ? "Add Your First Colony" : "Every Colony Is Tended";
                 eSub = empty.isEmpty() ? null : empty;
             }
             said.append(eTitle).append(". ");
         }
+        v.setInt(R.id.iso_body, "setGravity", shown == 0 ? Gravity.CENTER_VERTICAL : Gravity.TOP);
         v.setTextViewText(R.id.iso_etitle, eTitle == null ? "" : eTitle);
         v.setViewVisibility(R.id.iso_etitle, eTitle == null ? View.GONE : View.VISIBLE);
         v.setTextViewText(R.id.iso_esub, eSub == null ? "" : eSub);
@@ -160,6 +164,7 @@ public class IsoWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.iso_more, more > 0 ? "+" + more + " More" : "");
         if (more > 0) said.append(more).append(" more. ");
         long stamp = j == null ? 0 : j.optLong("updated", 0);
+        if (narrow && more > 0) stamp = 0; // 2 cells hold "+N More" or the time, not both
         if (stamp > 0 && shown > 0) {
             int flags = DateUtils.FORMAT_SHOW_TIME;
             if (!DateUtils.isToday(stamp)) flags |= DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_ABBREV_MONTH;
