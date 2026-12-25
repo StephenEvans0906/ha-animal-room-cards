@@ -43,6 +43,12 @@ const tab = (t) => async (H) => H.tap(`.iso-nav [data-tab=${t}]`);
 const colony = async (H) => H.tap(".tile, .iso-row[data-open], [data-open]");
 const inColony = (sel) => async (H) => (await colony(H)) && H.tap(sel);
 const more = (sel) => async (H) => (await tab("more")(H)) && H.tap(sel);
+// a colony's Log Something set to an event (and, for Split, Into another colony: the Keep Lines Pure note)
+const logEv = (ev, into) => async (H) => (await colony(H)) && H.page.evaluate(([ev, into]) => {
+  const sel = window.__sweepDeep("#ev")[0]; if (!sel) return false;
+  sel.value = ev; sel.dispatchEvent(new Event("change", { bubbles: true }));
+  return new Promise((res) => setTimeout(() => { const f = window.__sweepDeep("#fsplit")[0]; if (into && f) { const o = [...f.options].find((x) => x.value !== "\u0001new"); if (o) { f.value = o.value; f.dispatchEvent(new Event("change", { bubbles: true })); } } const c = window.__sweepDeep("[data-fkind], [data-ffood], #fsplitwarn")[0]; if (c) c.scrollIntoView({ block: "center" }); res(true); }, 120));
+}, [ev, into || ""]);
 const tool = (k) => async (H) => (await H.tap("[data-isotool=tools]")) && H.tap(`[data-isotool=${k}]`);
 function scenes() {
   return [
@@ -66,6 +72,9 @@ function scenes() {
     { name: "room-chart", go: async (H) => H.tap("#isochroom") },
     { name: "colony", go: colony },
     { name: "colony-edit", go: inColony("#editbtn") },
+    { name: "colony-log-mold", go: logEv("Mold / Mites") },
+    { name: "colony-log-protein", go: logEv("Protein") },
+    { name: "colony-split-line", go: logEv("Split", true) },
     { name: "colony-photo", go: inColony("#binphoto"), kbd: false },
     { name: "colony-share", go: inColony("#isochshare") },
     { name: "colony-guide-pick", go: inColony("#gpick") },

@@ -30,6 +30,7 @@ const entry = (a, re) => a.lists().log.find((x) => re.test(x.summary));
   check(+cnt(a, "Alpha") === 19, "editing the Loss to 1 recounts: 19");
   // a Split, then delete it: both colonies back
   const b0 = a.card._model().bins.find((x) => x.summary === "Alpha");
+  await a.card._split(b0, "4", "Beta", "", "", "2026-12-24"); // (Keep Lines Pure, test2200: other names with no species are asked once)
   await a.card._split(b0, "4", "Beta", "", "", "2026-12-24"); await tick(400);
   check(+cnt(a, "Alpha") === 15 && +cnt(a, "Beta") === 54, "Split 4 into Beta: 15 / 54");
   await del(/Alpha · Split/);

@@ -451,7 +451,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // so it would land on the next colony's Done and log that one too)
     const doneGuard = (fn) => (e) => { const now = Date.now(); if (now - (card._isoDoneAt || 0) < (W.__isoTapGuardMs != null ? W.__isoTapGuardMs : 900)) return; card._isoDoneAt = now; return fn(e); };
     r.querySelectorAll("[data-tend]").forEach((el) => el.addEventListener("click", doneGuard(card._once(`q:${el.dataset.tend}:Misted & Fed`, () => card._tendBin(el.dataset.tend, true)))));
-    r.querySelectorAll("[data-qlog]").forEach((el) => el.addEventListener("click", doneGuard(card._once(`q:${el.dataset.bin}:${el.dataset.qlog}`, () => card._logVia("isopod_log", { species: el.dataset.bin, event: el.dataset.qlog }, el.dataset.bin, I_LOG)))));
+    r.querySelectorAll("[data-qlog]").forEach((el) => el.addEventListener("click", doneGuard(card._once(`q:${el.dataset.bin}:${el.dataset.qlog}`, () => (card._quickLog ? card._quickLog(el.dataset.bin, el.dataset.qlog) : card._logVia("isopod_log", { species: el.dataset.bin, event: el.dataset.qlog }, el.dataset.bin, I_LOG))))));
     // breeder tools (isobreed.js): from Colonies' ⋯, the Log sheet and the first-run card
     r.querySelectorAll("[data-isotool]").forEach((el) => { if (!el.closest("#isotoolov") && el.dataset.isotool && B()) el.addEventListener("click", () => B().open(card, el.dataset.isotool)); });
     if (B()) B().bind(card);
