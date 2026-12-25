@@ -1958,7 +1958,9 @@
     db = await S.open(backend);
     if (W.ReptileBreedUI && W.ReptileBreed && !BR) BR = W.ReptileBreedUI.attach({ M, L, esc, ui, Gate, CFG, get model() { return model; }, get db() { return db; }, run, logEntry, stamp, now, today, nameOf, logRows, appbar, sh, acts, go, render, openSheet, closeSheet, toast, val, pressed, sheetErr, numIn, dateIn, G, loadGuide });
     for (const it of db.lists.animals) { const id = M.P(it.description).id; if (id) { const p = await db.photo(id); if (p) photos[id] = p; } }
-    db.tidyPhotos().catch(() => {}); // (photo files no timeline lists: left by an app closed during a delete's Undo)
+    // an older version's photo files move into photos/ (out of Android's cloud backup: rstore.js movePhotos, test1900),
+    // then the tidy of photo files no timeline lists (left by an app closed during a delete's Undo)
+    db.movePhotos().catch(() => {}).then(() => db.tidyPhotos().catch(() => {}));
     refresh();
     if (model.animals.some((a) => !a.sample) && !hintsSeen().first) seeHint("first");
     try { if (location.protocol === "file:") throw 0; const r = await fetch("build.json", { cache: "no-store" }); if (r.ok) build = await r.json(); } catch (e) { build = null; }

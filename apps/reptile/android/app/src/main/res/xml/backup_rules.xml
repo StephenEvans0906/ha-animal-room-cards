@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: the same rule as data_extraction_rules.xml's cloud backup (photos stay out: the 25 MB limit) -->
+<full-backup-content>
+    <exclude domain="file" path="reptileroom/photos" />
+    <exclude domain="file" path="reptileroom/before-restore.json" />
+    <exclude domain="external" path="Pictures" />
+</full-backup-content>

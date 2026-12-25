@@ -88,7 +88,7 @@ const NOW = Date.parse("2026-12-24T15:00:00");
   await t.click(del()); await sleep(60);
   assert.ok(/Photo From Mar 4, 2026 Deleted/.test(t.toast()), t.toast());
   assert.strictEqual(t.$$(".pcell").length, 2); assert.strictEqual(await t.R.db.photo("noodle"), IMG("C"), "the newest left is the cover");
-  const fileB = `reptileroom/photo-noodle.${Date.parse("2026-03-04T09:00:00")}.txt`;
+  const fileB = `reptileroom/photos/photo-noodle.${Date.parse("2026-03-04T09:00:00")}.txt`;
   assert.ok(t.dump()[fileB], "the file stays while Undo is offered");
   await t.click("#toastact"); await sleep(60);
   assert.strictEqual(t.$$(".pcell").length, 3, "Undo: back"); assert.strictEqual(await t.R.db.photo("noodle"), IMG("B"), "and the cover too");

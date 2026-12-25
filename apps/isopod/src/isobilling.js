@@ -169,7 +169,8 @@
     // the prices (and the trial, when this account can still have it), from the store
     function loadPrices() {
       return queue(async () => {
-        if (!plugin) { st.priceErr = "Google Play Billing isn't available on this phone"; return null; }
+        // (said on the sheet, never left on "Loading prices…": a phone or build with no store billing, test1903)
+        if (!plugin) { st.priceErr = `${ios ? "App Store purchases aren't" : "Google Play Billing isn't"} available on this phone, so ${PRO} can't be bought here.`; onChange(); return null; }
         const prices = {};
         if (ios) {
           let err = "";
