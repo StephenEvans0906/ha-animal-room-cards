@@ -27,7 +27,12 @@ fs.writeFileSync(path.join(iconSet, "Contents.json"), JSON.stringify({ images: [
 // the app's display name: the test name in test builds (www/appconfig.js says which)
 const plist = path.join(appDir, "Info.plist");
 const name = /"test": true/.test(fs.readFileSync(path.join(here, "www", "appconfig.js"), "utf8")) ? cfg.testName : cfg.appName;
-fs.writeFileSync(plist, fs.readFileSync(plist, "utf8").replace(/(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]*(<\/string>)/, `$1${name}$2`));
+let pl = fs.readFileSync(plist, "utf8").replace(/(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]*(<\/string>)/, `$1${name}$2`);
+// 📷 Take Photo / 🖼️ Choose From Photos on a colony: iOS asks with these words (the app crashes without the camera one)
+const usage = { NSCameraUsageDescription: `Take a photo of a colony to keep in ${cfg.appName}.`, NSPhotoLibraryUsageDescription: `Choose a photo of a colony to keep in ${cfg.appName}.` };
+for (const [k, v] of Object.entries(usage)) if (!pl.includes(`<key>${k}</key>`)) pl = pl.replace(/(\n?)(\s*)<\/dict>\s*<\/plist>\s*$/, `\n\t<key>${k}</key>\n\t<string>${v}</string>$1$2</dict>\n</plist>\n`);
+if (!pl.includes("<key>NSCameraUsageDescription</key>")) throw new Error("Info.plist: could not add NSCameraUsageDescription");
+fs.writeFileSync(plist, pl);
 // an iPhone build never has the owner-only Home Assistant link (Siphon's iPhone build strips it the same way)
 fs.rmSync(path.join(here, "www", "link.js"), { force: true });
 run("npx cap sync ios");

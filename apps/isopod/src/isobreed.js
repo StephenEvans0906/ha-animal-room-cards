@@ -78,7 +78,7 @@
       <datalist id="bk_spl">${species.map((x) => `<option value="${esc(x)}">`).join("")}</datalist>
       <label>Morph Or Line (Optional)<input id="bk_line" maxlength="40" placeholder="Line B, F2, High White" value="${esc(f.line || "")}"></label>
       <div class="row2"><label>How Many Bins<input id="bk_n" inputmode="numeric" placeholder="2 To ${MAX_BINS}" value="${esc(f.n || "")}"></label><label>Rough Count Each (Optional)<input id="bk_c" placeholder="20 Or 20-30" value="${esc(f.c || "")}"></label></div>
-      <div class="muted" id="bk_prev" style="margin:4px 0 10px">${esc(prev)}</div>
+      <div class="muted" id="bk_prev" style="margin:4px 0 10px">${esc(prev)}</div>${(() => { const P = pro(); if (!P || P.active || !Number.isFinite(P.limit)) return ""; const left = Math.max(0, P.limit - P.activeCount()); return `<div class="muted" id="bk_free" style="margin:-4px 0 10px">${left ? `The free version has room for ${left} more ${left === 1 ? "colony" : "colonies"}.` : `The free version keeps ${P.limit} active colonies: archive one, or see Pro in More.`}</div>`; })()}
       <button class="primary wide" id="bk_go" ${card._state.isoBusy ? "disabled" : ""}>${card._state.isoBusy ? "⏳ Adding…" : "Add Bins"}</button>`);
   }
   async function bulkSave(card) {

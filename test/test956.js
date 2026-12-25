@@ -11,9 +11,9 @@ const fakePhotos = (w, start = []) => {
 };
 (async () => {
   const a = await boot();
-  await a.w.IsoApp.samples(); await tick(250);
+  await a.w.IsoApp.samples(); await tick(250); await a.w.IsoApp.keepSamples(); await tick(250); // (samples are left out of backups unless kept: test1385)
   const root = a.w.document.documentElement, cs = () => [a.card.style.getPropertyValue("--arc-overlay-bottom"), a.card.style.getPropertyValue("--toastlift")];
-  check(/Sample Colonies/.test(a.toast()) && parseInt(cs()[0]) > 0 && root.style.getPropertyValue("--arc-overlay-bottom") === cs()[0], "while a toast shows, sheets are told to end above it");
+  check(/Sample Colonies|As Your Own/.test(a.toast()) && parseInt(cs()[0]) > 0 && root.style.getPropertyValue("--arc-overlay-bottom") === cs()[0], "while a toast shows, sheets are told to end above it");
   const css = a.$("style").textContent;
   check(/\.overlay \{[^}]*bottom: var\(--arc-overlay-bottom/.test(css) && /\.iso-fab[^}]*var\(--toastlift/.test(css), "card sheets end above the toast, Log button rises");
   check(/#appsheet \{[^}]*inset: 0 0 var\(--arc-overlay-bottom/.test(a.w.document.querySelector("style").textContent), "the app's own sheets end above the toast too");
