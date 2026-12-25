@@ -40,6 +40,15 @@ if (fs.existsSync(src)) {
   console.error('app/www/reptilelogic.js not found'); process.exit(1);
 }
 
+// www/journal.js: Siphon's PDF writer (cards/journal.js), which the Vet Sheet (www/rvet.js) lays its pages out with
+const jsrc = path.join(root, '..', '..', 'cards', 'journal.js');
+if (fs.existsSync(jsrc)) {
+  fs.copyFileSync(jsrc, path.join(www, 'journal.js'));
+  console.log('www/journal.js copied from cards/journal.js');
+} else {
+  console.error('cards/journal.js not found'); process.exit(1);
+}
+
 // www/link.js: the owner-only Home Assistant link (sign-in and two-way sync with the Reptile Room card), for test builds
 // only. A store build (REPTILE_RELEASE=1, and every iPhone build) gets none of it: no link.js, so no sign-in code or text.
 const linkPath = path.join(www, 'link.js');

@@ -1,5 +1,7 @@
 node_modules/
 # copied from ../../app/www/reptilelogic.js by scripts/configure.js
 www/reptilelogic.js
+# copied from ../../cards/journal.js by scripts/configure.js (the Vet Sheet's PDF writer)
+www/journal.js
 # made by scripts/configure.js for test builds only (the owner-only Home Assistant link)
 www/link.js
