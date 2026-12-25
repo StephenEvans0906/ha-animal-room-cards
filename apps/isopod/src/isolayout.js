@@ -155,7 +155,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 /* the photo source sheet (📷 Take Photo / Choose From Photos, cards/shared.js): its Cancel clear of the gesture bar or taskbar, its buttons clear of the toast */
 :host .phsrc .phsrcsh { padding-bottom: calc(16px + max(var(--ib, 0px), var(--arc-overlay-bottom, 0px))); }
 /* the first-colony card: Got It beside the title, not alone on a row of its own */
-.iso-hint .iso-hhead { display: flex; align-items: flex-start; gap: 8px; } .iso-hint .iso-hhead h2 { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; } .iso-hint .iso-hhead .iso-btn { flex: 0 0 auto; }
+/* (and Today's Welcome Back card) */
+.iso-hhead { display: flex; align-items: flex-start; gap: 8px; } .iso-hhead h2 { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; } .iso-hhead .iso-btn { flex: 0 0 auto; }
 /* 48 px tap targets on the card's own small buttons (the dashboard keeps its sizes) */
 .qb, .modal button.link, .lbtns button, .mchip, .segb, .modal .iso-chips button, summary { min-height: 48px; }
 .lbtns button { min-width: 48px; }

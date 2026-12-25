@@ -1203,10 +1203,10 @@ class IsopodRoomCard extends RoomCardBase {
       <div class="row2"><label>Starter Size<input id="ed_starterSize" inputmode="numeric" value="${esc(d.starterSize ?? "")}" placeholder="Optional"></label><label>Starter Price $<input id="ed_starterPrice" inputmode="decimal" value="${esc(d.starterPrice ?? "")}" placeholder="Optional"></label></div>
       <label>Notes<textarea id="ed_notes" rows="4">${esc(d.notes ?? "")}</textarea></label>
       <div class="row2"><label class="chk"><input type="checkbox" id="ed_q" ${d.quarantine && d.quarantine.since ? "checked" : ""}>In Quarantine</label><label>Quarantine Days<input id="ed_qdays" inputmode="numeric" value="${esc(d.quarantine && d.quarantine.days ? d.quarantine.days : "")}" placeholder="28"></label></div>
-      ${this._sect("Line", { sub: "Optional · One Line Per Bin" })}
+      <details class="lineedit" ${LINE_KEYS.some((k) => d[k] != null && String(d[k]).trim() !== "") || d.parent ? "open" : ""} style="margin:10px 0 4px"><summary style="min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600">🧬 Line (Optional) · One Line Per Bin</summary>
       <div class="row2"><label>Line<input id="ed_line" maxlength="40" value="${esc(d.line ?? "")}" placeholder="${esc(nameLine(b.summary) || "Line B")}"></label><label>Generation<input id="ed_gen" maxlength="12" value="${esc(d.gen ?? "")}" placeholder="F1"></label></div>
       <div class="row2"><label>From (Breeder Or Shop)<input id="ed_lineFrom" maxlength="60" value="${esc(d.lineFrom ?? "")}" placeholder="Optional"></label><label>Selected For<input id="ed_selFor" maxlength="60" value="${esc(d.selFor ?? "")}" placeholder="High White"></label></div>
-      ${d.parent ? `<div class="muted small">Split From ${esc(d.parent)}</div>` : ""}
+      ${d.parent ? `<div class="muted small">Split From ${esc(d.parent)}</div>` : ""}</details>
       ${this._sect("Care Schedule", { sub: "Days · Blank = Default · 0 = None" })}
       <div class="row2">${SCHED.map(([k, , word]) => { const v = d.every && d.every[k] != null ? d.every[k] : ""; return `<label>${esc(word)} Every<input id="ev_${k}" inputmode="numeric" value="${esc(v)}" placeholder="${(() => { const n = schedEvery({ ...d, every: {} }, k); return n ? String(n) : "None"; })()}"></label>`; }).join("")}</div>
       ${this._ig() ? this._ig().editHtml(this, b) : ""}
@@ -1912,8 +1912,8 @@ class IsopodRoomCard extends RoomCardBase {
       const blocksHtml = `${bk ? this._phThumb(bk, "phbanner", name) : ""}${bk ? this._ptlHtml(bk, name, d) : ""}${this._coursesHtml(b)}${this._ordersHtml(name)}${this._growthHtml(b)}${this._weeksHtml(b, weeks)}${this._ig() ? this._ig().binHtml(this, b) : ""}${this._sect("Care Card", { right: `<button class="link small" id="editcare">✏️ Edit Care</button>` })}${careHtml}`;
       const logFormHtml = `<select id="ev" aria-label="What Happened">${evOpts.map((e) => `<option value="${esc(e)}" ${e === ev ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
         ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}">` : ""}
-        ${ev === "Split" ? `<label>Into<select id="fsplit">${bins.filter((x) => !x._d.archived && x.summary !== name).map((x) => `<option value="${esc(x.summary)}">${esc(x.summary)}</option>`).join("")}<option value="${I_NEW_BIN}">➕ New Bin</option></select></label><div id="fsplitwarn"></div><input id="fsplitnew" placeholder="New Bin Name (For ➕ New Bin)">` : ""}
-        ${KIND_CHIPS[ev] ? `<div class="lchips" role="group" aria-label="${KIND_CHIPS[ev][0]} (Optional)">${KIND_CHIPS[ev][1].map((k) => `<button type="button" data-fkind="${esc(k)}" aria-pressed="false">${esc(k)}</button>`).join("")}</div>` : ""}
+        ${ev === "Split" ? `<label>Into<select id="fsplit">${bins.filter((x) => !x._d.archived && x.summary !== name).map((x) => `<option value="${esc(x.summary)}">${esc(x.summary)}${this._lineCheck(name, x.summary).block ? " · Other Line" : ""}</option>`).join("")}<option value="${I_NEW_BIN}">➕ New Bin</option></select></label><div id="fsplitwarn"></div><input id="fsplitnew" aria-label="New Bin Name" placeholder="New Bin Name, Like ${esc(this._nextBinName(name))}">` : ""}
+        ${KIND_CHIPS[ev] ? `<div class="lchips" role="group" aria-label="${KIND_CHIPS[ev][0]} (Optional)">${KIND_CHIPS[ev][1].map((k, i) => `<button type="button" data-fkind="${esc(k)}" aria-pressed="false" ${i >= 4 ? 'class="fkx" style="display:none"' : ""}>${esc(k)}</button>`).join("")}${KIND_CHIPS[ev][1].length > 4 ? `<button type="button" id="fkmore" aria-expanded="false">More…</button>` : ""}</div>` : ""}
         ${FOODS[ev] ? (() => { const last = this._lastFoods(name, ev), list = [...last, ...FOODS[ev].filter((f) => !last.some((l) => l.toLowerCase() === f.toLowerCase()))].slice(0, Math.max(4, last.length)); return `<div class="lchips" role="group" aria-label="What Was Fed">${list.map((f) => `<button type="button" data-ffood="${esc(f)}" aria-pressed="${f === last[0]}" class="${f === last[0] ? "on" : ""}">${esc(f)}</button>`).join("")}</div><input id="ffood" maxlength="60" aria-label="What Was Fed" placeholder="What Was Fed (Optional)" value="${esc(last[0] || "")}">`; })() : ""}
         <input id="fnote" placeholder="${esc(np)}">
         ${ev === "Litter / Substrate Top-Up" && this._supplies().length ? `<label>From Supply (Optional, Takes 1 Off)<select id="fsup"><option value="">—</option>${this._supplies().map((x) => `<option value="${esc(x.uid)}">${esc(x.summary)}${this._supPrepTxt(x._d) ? ` (${esc(this._supPrepTxt(x._d))})` : ""}${x._d.qty !== "" && x._d.qty != null ? ` · ${esc(fmtCount(+x._d.qty || 0))} Left` : ""}</option>`).join("")}</select></label>` : ""}
@@ -2051,6 +2051,8 @@ class IsopodRoomCard extends RoomCardBase {
       const on = !el.classList.contains("on");
       r.querySelectorAll("[data-fkind]").forEach((x) => { x.classList.toggle("on", x === el && on); x.setAttribute("aria-pressed", String(x === el && on)); });
     }));
+    // the less common kinds wait behind More… (one tap shows them all)
+    r.getElementById("fkmore")?.addEventListener("click", (e) => { r.querySelectorAll("[data-fkind].fkx").forEach((x) => { x.style.display = ""; }); e.currentTarget.remove(); });
     // What Was Fed: a chip fills the box (typing another food lets the chips go)
     const ffood = r.getElementById("ffood");
     const markFood = () => r.querySelectorAll("[data-ffood]").forEach((x) => { const on = !!ffood && x.dataset.ffood.toLowerCase() === ffood.value.trim().toLowerCase(); x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
@@ -2061,6 +2063,8 @@ class IsopodRoomCard extends RoomCardBase {
     if (fsp && fwarn) {
       const warn = () => {
         fwarn.innerHTML = this._splitWarnHtml(b.summary, fsp.value);
+        // the New Bin Name box only while ➕ New Bin is picked (an existing bin needs no name)
+        const nbx = r.getElementById("fsplitnew"); if (nbx) nbx.style.display = fsp.value === I_NEW_BIN ? "" : "none";
         r.getElementById("fsplitnewbtn")?.addEventListener("click", (e) => {
           fsp.value = I_NEW_BIN; fsp.dispatchEvent(new Event("change", { bubbles: true }));
           const nb = r.getElementById("fsplitnew"); if (nb) { nb.value = e.currentTarget.dataset.name || ""; nb.focus(); }
