@@ -136,3 +136,51 @@ Settings › Accessibility › TalkBack on. Swipe right/left moves, double-tap t
 - Siphon save time with years of data (above): fine for now, worth the storage helper's attention.
 - After merging, one `emulator.yml` run (or `scripts/device/reminders-adb.sh`) on the new APK to see reminders survive
   a restart on a real Android image.
+
+## Follow-ups (25 Dec 2026, branch `claude/device-followups`)
+
+Tests: test1930, test1931, test1932 (on the `npm test` list).
+
+**Travel (Corkbark, Leaflitter): done.** Each daily reminder now carries its clock time (`extra.wall`, "2026-12-26T08:00").
+A small native receiver in each app, `ReminderZoneReceiver.java` (TIMEZONE_CHANGED / TIME_SET, the same in both apps; plain
+`ReminderZone.java` does the sums), moves every reminder in the plugin's store (`NOTIFICATION_STORE`) to that clock time
+where the phone is now, drops one whose time has already passed there (the app plans again when it opens), and has
+@capacitor/local-notifications set its alarms again (`LocalNotificationRestoreReceiver`, as after a restart). Corkbark's
+manifest declares it; Leaflitter's `scripts/android.js` adds it. Reminders saved by an older build (no `wall`) are left
+as they were until the app opens. test1930 compiles and runs `ReminderZone` (Phoenix → New York, Tokyo, a skipped
+spring hour), compiles the receiver against stand-ins for the Android classes, and checks both manifests. **Not run on a
+phone or emulator:** one run of `scripts/device/reminders-adb.sh <package>` (its time-zone step) on a new test APK is the
+real check.
+
+**Screen reader: Leaflitter 0, Corkbark 0, Siphon 0** (`node scripts/device/a11y.js all`; `--headings` now prints each
+scene's heading outline).
+- Money's tables (`cards/shared.js`, Siphon, Leaflitter and the dashboard): the rows are buttons, which can't take the row
+  role, so the header row no longer claims `role="row"` / `columnheader`. The sort buttons say the order instead:
+  `aria-pressed="true"` and "Sort By Spent, Highest First" (A To Z / Z To A for the name). The month table's header is
+  hidden (each row's label already says In, Spent, Net). Same look (test510's snapshot made again for the attributes).
+- Heading levels: Leaflitter's layout runs `ISOAPP.headLevels` after each draw (each section one level under the heading
+  above it); the Photo Timeline's heading (`<h3 aria-level>`) goes through the app's pass in Siphon and Leaflitter.
+- Pet Sitter Sheet (`app/www/sitter.js`, all three apps): focus goes back to the button that opened it: the focused one
+  inside the card (not the card itself), or the last one tapped, or the same button again after a redraw.
+
+**Siphon speed (6× CPU, 60 tanks, 7,382 entries; this container, which is faster than the first run's):**
+
+| | before | after |
+|---|---|---|
+| Save a log entry | 858 ms | about 416 ms (416–497 across runs) |
+| First screen | 1,691 ms | about 1,700 ms (the draw itself: 967 → 743 ms in the profile) |
+
+- What a save did again for every entry: parse each one for the model (now kept by its text), work out all 60 tanks'
+  habits (now kept while a tank's entries and settings are the same), FishLogic parsing every entry for free ids (its
+  memo was per object and the app hands it new objects each time; now by text), and the first save's hash of the whole
+  log file (now worked out when the phone is idle after start). `nameKey`, `realDate` and habits' date check keep their
+  answers. Stored files, the journal, backups and sync are unchanged.
+- First screen: taking scripts out of the start did not change the time here (tried both the species and plant data
+  and the eight scripts the first screen doesn't use), so scripts were left as they are. The rest of the first screen is
+  the model and the draw. Left: the model's per-tank `build` (about 90 ms at 6×), and the automatic backup reading and
+  writing a 3 MB copy right after start once a week (`showAuto` also parses both copies on every start to show their
+  dates).
+- `PROFILE=first node scripts/device/perf-siphon.js` profiles the first screen, `PROFILE=1` the save (inclusive times too).
+
+**For the owner:** one emulator run of the time-zone step on the next Corkbark and Leaflitter test APKs; then a TalkBack
+pass on Leaflitter's Money and a colony page (steps 9–10 of the checklist above).
