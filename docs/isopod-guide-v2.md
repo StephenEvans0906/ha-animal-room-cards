@@ -345,3 +345,9 @@ could be fetched.
 
 US sale also confirmed (in Josh's Frogs' live catalog; new source added): `cubaris-rubber-ducky`, `porcellio-laevis`,
 `laevis-dairy-cow`, `pruinosus-powder-orange`, `springtail-temperate-white`. Tests: test1122.
+
+Magic Potion follow-up: the name "Magic Potion" (and "Magic Potion Isopods") now links straight to `vulgare-magic-potion`,
+the Armadillidium vulgare morph Josh's Frogs sells (American and Japanese lines). The old `dilatatus-magic-potion` id
+still resolves for colonies already linked to it, renamed "Unconfirmed Magic Potion Dilatatus", no longer answering to
+the bare name, and listed after the vulgare morph in search. Tests: test1123 (and test1060/test1061, whose "asks which one"
+example is now High Yellow).
