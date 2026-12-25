@@ -1649,7 +1649,7 @@ class FishRoomCard extends RoomCardBase {
         base = mineKinds.map((x) => x.base).filter(Boolean).sort((a, b) => byTs(b) - byTs(a))[0];
         estFrom = `recount ${pretty(base._d.date)}`;
       }
-      const br = dated.filter((l) => ["berried", "birth", "fry"].includes(l._d.type)); // (Fry Seen: the app's Breeding view) if (br.length) berriedLast = br[br.length - 1]._d.date;
+      const br = dated.filter((l) => ["berried", "birth", "fry"].includes(l._d.type)); if (br.length) berriedLast = br[br.length - 1]._d.date; // (fry: Fry Seen, from the app's Breeding view)
       let health = null;
       if (t.group === "Shrimp" && !t.planned) {
         const age = realDate(t.started) ? daysBetween(t.started, today) : null;

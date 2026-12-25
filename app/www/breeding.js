@@ -167,7 +167,7 @@
     const about = ep && ep.about && ep.hatch ? `<div class="muted small brabout">About: a typical dwarf shrimp carries eggs 3 to 5 weeks (about 30 days). The guide has no figure for ${esc(f.sp ? f.sp.n : f.name)}.</div>` : "";
     const btn = (ev, label, icon) => `<button type="button" class="primary alt brb" data-brlog="${esc(ev)}" data-brrow="${esc(f.name)}" aria-label="${esc(`Log ${label}: ${f.name}`)}">${ic(icon, 18)}${esc(label)}</button>`;
     const kindsHere = f.kind === "shrimp" ? ["berried", "fry", "birth"] : f.kind === "invert" || f.kind === "other" ? ["berried", "spawn", "fry", "birth"] : ["spawn", "fry", "birth"];
-    const LBL = { berried: ["Berried", "egg"], spawn: ["Spawn", "egg"], fry: ["Fry Seen", "eye"], birth: ["Births", "plus"] };
+    const LBL = { berried: ["Berried", "egg"], spawn: ["Spawn", "egg"], fry: ["Fry Seen", f.kind === "shrimp" ? "shrimp" : "fish"], birth: ["Births", "plus"] };
     const acts = canLog(card, t) ? `<div class="bracts">${kindsHere.map((k) => btn(k, LBL[k][0], LBL[k][1])).join("")}${(f.now == null || f.now > 0) && others ? `<button type="button" class="primary alt brb" data-brmove="${esc(f.name)}" aria-label="${esc(`Move Fry: ${f.name}`)}">${ic("move", 18)}Move Fry</button>` : ""}</div>` : "";
     const chart = f.colony ? chartHtml(f, td) : "";
     const sub = [f.kind === "shrimp" ? "Shrimp" : f.kind === "snail" ? "Snails" : f.kind === "fish" ? "Fish" : f.kind === "invert" ? "Invertebrates" : "", f.now != null ? `${fmtN(f.now)} Now` : ""].filter(Boolean).join(" · ");
@@ -243,7 +243,7 @@
   const CSS = `
 .brlist { display: flex; flex-direction: column; gap: 8px; }
 .brrow { padding: 0; }
-.brrow > summary { display: flex; flex-direction: column; gap: 4px; min-height: 48px; padding: 12px 14px; cursor: pointer; list-style: none; box-sizing: border-box; }
+.brrow > summary, .tpanel details.brrow > summary { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 48px; padding: 12px 14px; cursor: pointer; list-style: none; box-sizing: border-box; text-align: left; }
 .brrow > summary::-webkit-details-marker { display: none; }
 .brrow > summary::after { content: "⌄"; position: absolute; right: 14px; top: 12px; color: var(--t-soft); }
 .brrow { position: relative; }
