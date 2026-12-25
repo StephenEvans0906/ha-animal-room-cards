@@ -26,7 +26,7 @@
     const now = opts.now != null ? opts.now : Date.now();
     const sp = String((data && data.species) || "").trim();
     const bin = sp ? lists.tanks.find((x) => x.summary === sp) || null : null;
-    const r = L().isoLog(bin, data || {}, { now, today: today(opts) });
+    const r = L().isoLog(bin, data || {}, { now, today: today(opts), tz: opts.tz != null ? opts.tz : -new Date(now).getTimezoneOffset() }); // (the phone's zone)
     if (!r.ok) return { result: r, ops: [] };
     // ids made on the phone start with "app-" (the dashboard's with "ha-"), so the two never meet
     const entry = { ...r.entry, id: freeId(lists, String(r.entry.id).replace(/^ha-/, "app-")) };

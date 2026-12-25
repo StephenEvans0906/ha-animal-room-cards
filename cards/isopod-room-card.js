@@ -174,6 +174,13 @@ class IsopodRoomCard extends RoomCardBase {
   async _commitEdit(eid, it, old, d, summary) {
     this._isoStrip(d);
     if (old.pair && ["Split", "Split In"].includes(old.event) && (d.species !== old.species || d.event !== old.event)) return { error: "⚠️ A Split's Bins Can't Be Changed Here: Delete The Split And Split Again" };
+    // an edit takes out no more than a new entry could: what the bin holds now plus what this entry already took
+    const OUT = ["Sold", "Traded", "Loss", "Split"];
+    if (OUT.includes(d.event) && d.species) {
+      const b = this._items(I_BINS).find((x) => x.summary === d.species), c = b ? binCount(parse(b.description)) : { n: null };
+      const took = OUT.includes(old.event) && old.species === d.species ? +old.qty || 0 : 0, q = +d.qty || 0;
+      if (c.n != null && q > c.n + took) return { error: `⚠️ Only ${fmtCount(c.n + took)} ${d.species} In The Bin` };
+    }
     const out = await super._commitEdit(eid, it, old, d, summary);
     // the other half of a Split takes the same How Many and date
     let pairNote = "";
