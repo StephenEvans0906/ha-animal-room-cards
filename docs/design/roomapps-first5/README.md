@@ -40,16 +40,23 @@ file, no sync, Remove Samples / Keep Them with Undo ("Sample: " goes from the na
 - Leaflitter's Add A Species form is the dashboard card's own (already short: kind, species with guide matching, rough
   count, starter size and price), so it was left alone.
 
+## Follow-Ups (Same Pass, After The First Push)
+- **Add And Start Another** on a new animal's sheet (the dart frog keeper with 12 vivs): saves with the usual toast and
+  Undo, then opens a fresh sheet with the same species and its care info from the guide; it stops at the free limit.
+- Corkbark's spreadsheets (animals, log, money) leave sample animals out, like the backup file.
+- Leaflitter's Add Several Bins says up front how many colonies the free version has room for (samples not counted),
+  so the 30-colony breeder doesn't find out only after filling it in.
+- Big text: every new first-run screen checked on a 5-inch phone at Android font scale 1.0 and 2.0 (test1386): no
+  sideways scroll, no clipped buttons, every new button at least 44 px tall.
+
 ## Left For Later
-- A bulk add for Corkbark (the 12-viv dart frog keeper still adds them one at a time, though each add is now a name and one tap).
-- Corkbark's spreadsheet export (CSV) still includes sample animals; only the backup file leaves them out.
-- The 30-colony breeder still learns about the free limit when the bulk sheet refuses; the bulk sheet is isobreed.js
-  (breeder tools), outside this pass.
+- A true bulk add for Corkbark (several animals in one sheet, as Leaflitter has).
 
 ## Tests
 test1380 (Corkbark fresh install: first screen, every tab's empty state, Pro row, widget), test1381 (Corkbark samples:
 load / Undo, limits unaffected, backup excludes, sync guard, Remove / Keep with Undo), test1382 (Corkbark first add:
 short sheet, Popular picks, first-animal card once), test1383 (Leaflitter fresh install, empty states, widget,
 first-colony card once), test1384 (Leaflitter samples), test1385 (both store builds pass and keep the new screens; limits
-unchanged). Updated for the new behavior: test901 (welcome text), test954 / test956 / test958 (they used samples as
+unchanged), test1386 (100% and 200% text layout), test1387 (Add And Start Another, spreadsheets without samples,
+the bulk sheet's free line). Updated for the new behavior: test901 (welcome text), test954 / test956 / test958 (they used samples as
 test data for backups, so they keep them first).
