@@ -42,7 +42,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // the dashboard bundle has none of it; Siphon's journal.js writes its own Creator as before
   const dist = fs.readFileSync(path.join(ROOT, "dist/ha-animal-room-cards.js"), "utf8");
   for (const s of ["CorkbarkVet", "Questions For The Vet", "brumOf", "bulbsOf", "BULB_TYPES"]) assert.ok(!dist.includes(s), `not in the dashboard bundle: ${s}`);
-  assert.ok(fs.readFileSync(path.join(ROOT, "cards/journal.js"), "utf8").includes("/Creator (Siphon) /Producer (Siphon Tank Journal)"), "rvet.js's Creator swap still finds journal.js's text");
+  assert.ok(/doc\.creator \|\| "Siphon"/.test(fs.readFileSync(path.join(ROOT, "cards/journal.js"), "utf8")), "journal.js takes the Vet Sheet's own Creator (doc.creator)");
   // Corkbark's own APK build is started by a change to journal.js too
   assert.ok(/"cards\/journal\.js"/.test(fs.readFileSync(path.join(ROOT, ".github/workflows/reptile-apk.yml"), "utf8")));
   fs.rmSync(www, { recursive: true, force: true });

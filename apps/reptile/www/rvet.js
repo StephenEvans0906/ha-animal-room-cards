@@ -237,14 +237,10 @@
     return doc;
   }
 
-  // the PDF, with its own Creator / Producer (journal.js writes Siphon's): the Info object is the last one, so only the
-  // xref table's own position moves (startxref is fixed up); every object's offset stays the same
+  // the PDF, with its own Creator / Producer: journal.js writes doc.creator / doc.producer when given (else Siphon's)
   function pdf(doc, appName = "Corkbark") {
-    let bin = J().pdf(doc);
-    const old = "/Creator (Siphon) /Producer (Siphon Tank Journal)", nu = `/Creator (${J().win(appName).replace(/[\\()]/g, "")}) /Producer (${J().win(appName).replace(/[\\()]/g, "")} Vet Sheet)`;
-    const at = bin.lastIndexOf(old); if (at < 0) return bin;
-    bin = bin.slice(0, at) + nu + bin.slice(at + old.length);
-    return bin.replace(/startxref\n(\d+)\n%%EOF\n$/, (m, n) => `startxref\n${+n + nu.length - old.length}\n%%EOF\n`);
+    const n = J().win(appName).replace(/[\\()]/g, "") || "Corkbark";
+    return J().pdf({ ...doc, creator: n, producer: `${n} Vet Sheet` });
   }
   function make(a, ctx) { const F = facts(a, ctx), doc = build(F), bin = pdf(doc, F.appName); return { doc, bin, base64: J().b64(bin), name: doc.file, pages: doc.pages.length, title: doc.title }; }
   const svg = (doc, i, o) => J().svg(doc, i, o);
