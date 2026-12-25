@@ -320,12 +320,20 @@
 
   // ---------- the app's own sheets ----------
   let sheetFrom = null;
+  // what had focus inside the card's shadow root (document.activeElement is only the card itself), so closing the sheet
+  // puts TalkBack's focus back on the button that opened it, or on the same button after a redraw (by id)
+  const deepActive = () => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; return a; };
   function sheet(title, html) {
-    sheetFrom = document.activeElement;
+    const a = deepActive();
+    if (!sheetOpen() || !sheetFrom) sheetFrom = a && a !== document.body ? { el: a, id: a.id, root: a.getRootNode() } : null;
     $("sheett").textContent = title; $("sheetbody").innerHTML = html; $("appsheet").classList.remove("hidden");
     setTimeout(() => $("sheett").focus(), 30);
   }
-  function closeSheet() { $("appsheet").classList.add("hidden"); $("sheetbody").innerHTML = ""; try { if (sheetFrom && sheetFrom.focus) sheetFrom.focus(); } catch (e) { /* gone */ } }
+  function closeSheet() {
+    $("appsheet").classList.add("hidden"); $("sheetbody").innerHTML = "";
+    const f = sheetFrom; sheetFrom = null;
+    try { const el = f && (f.el.isConnected ? f.el : f.id && f.root && f.root.getElementById ? f.root.getElementById(f.id) : null); if (el && el.focus) el.focus(); } catch (e) { /* gone */ }
+  }
   $("sheetx").addEventListener("click", closeSheet);
   $("appsheet").addEventListener("click", (e) => { if (e.target.id === "appsheet") closeSheet(); });
   // a tap in the app's sheet (Replace Everything, Pro) that lands on the bottom bar as the sheet closes isn't a tab change

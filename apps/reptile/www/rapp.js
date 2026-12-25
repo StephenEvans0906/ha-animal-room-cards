@@ -723,7 +723,7 @@
     if (!model) return;
     const scr = (BR && ui.clutch ? BR.page() : null) || (ui.animal ? animalPage() : null);
     const html = scr || (ui.tab === "today" ? todayScreen() : ui.tab === "log" ? logScreen() : ui.tab === "money" ? moneyScreen() : ui.tab === "more" ? moreScreen() : animalsScreen());
-    const nav = `<nav class="nav" aria-label="Sections">${TABS.map(([k, i, t]) => `<button type="button" data-act="tab" data-t="${k}" ${!ui.animal && ui.tab === k ? 'aria-current="page"' : ""}><span class="ni" aria-hidden="true">${i}</span><span>${t}${k === "today" && model.dueCount ? `<span class="badge" aria-label="${model.dueCount} due">${model.dueCount}</span>` : ""}</span></button>`).join("")}</nav>`;
+    const nav = `<nav class="nav" aria-label="Sections">${TABS.map(([k, i, t]) => `<button type="button" data-act="tab" data-t="${k}" ${ui.tab === k ? (ui.animal ? 'aria-current="true"' : 'aria-current="page"') : ""}><span class="ni" aria-hidden="true">${i}</span><span>${t}${k === "today" && model.dueCount ? `<span class="badge" aria-label="${model.dueCount} due">${model.dueCount}</span>` : ""}</span></button>`).join("")}</nav>`;
     const next = html + nav;
     const app = $("app");
     if (app.__html !== next) { app.innerHTML = next; app.__html = next; }

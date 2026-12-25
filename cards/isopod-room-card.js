@@ -1028,7 +1028,7 @@ class IsopodRoomCard extends RoomCardBase {
 
   _editBinHtml(b) {
     const d = b._d;
-    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Edit ${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Edit ${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <label>Name<input id="ed_name" value="${esc(b.summary)}"></label>
       <label>Count<input id="ed_count" value="${esc(countBox(d))}" placeholder="40, 20-30 Or 1.5k"></label>
       <label>Added<input id="ed_added" value="${esc(d.added ?? "")}" placeholder="YYYY-MM-DD"></label>
@@ -1612,8 +1612,8 @@ class IsopodRoomCard extends RoomCardBase {
     let modal = "";
     const b = s.open && bins.find((x) => x.summary === s.open);
     if (s.modal === "add") {
-      modal = `<div class="overlay" id="ov"><div class="modal small">
-        <div class="mhead"><div class="mtitle">Add A Species</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+        <div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Add A Species</div><button class="x" id="close" aria-label="Close">✕</button></div>
         <label>Kind<select id="newkind"><option value="">Isopods</option><option value="springtail">Springtails (Culture)</option></select></label>
         <label>Species (As On The Bin)<input id="newname" maxlength="80" placeholder="Rubber Ducky"></label>
         ${this._ig() ? this._ig().addHtml(this) : ""}
