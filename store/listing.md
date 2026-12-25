@@ -35,7 +35,7 @@ For Every Tank
 Livestock That Stays Right
 • Counts that follow what you log: added, born, sold, lost, recounted
 • Shrimp colony estimates, molts, berried females and breeding notes
-• A built-in guide to 745 fish, shrimp, snails, crabs and more: care cards, tips and suggested water targets you can use in one tap
+• Species & Plant Guide: 745 fish, shrimp, snails, crabs and more, with care cards, Good and Bad Tankmates, Compare, and Use These Settings for a tank's water targets
 • Will It Fit? Check a fish against your tank before you buy: tank size, water, group size and tankmates
 • Undo or delete entries: the counts follow
 
@@ -45,7 +45,7 @@ On Your Home Screen
 
 Photos, Plants And Care
 • Photos for a tank, a livestock row or a plant
-• A Plant Guide to 303 aquarium plants: care cards with light, CO2, growth and height, and gentle Plant Tips for your tank
+• A Plant Guide to 303 aquarium plants: light, CO2, growth and height, Compare and Plant Tips for your tank
 • A plant list and tank map, quarantine countdowns and treatment courses
 • Supplies with low-stock flags, and Search across tanks, livestock, plants and notes
 • Share Tank: a picture of your tank with its stock, plants and gear, ready to post
@@ -72,7 +72,7 @@ Made by a fish keeper with a room full of shrimp racks, for anyone with more tha
 ## Graphics In This Folder
 - icon-512.png (512×512, app icon)
 - feature-graphic.png (1024×500), rendered by `node scripts/feature-graphic.js` from `scripts/feature-graphic.html`; the previous one is kept as feature-graphic-old.png
-- Phone screenshots (1080×1920), in `store/screenshots/`: 1-tanks, 2-tank, 3-widget, 4-today, 5-log-several, 6-share, 7-will-it-fit, 8-money (made by `node scripts/store-shots.js` from the build 178 app, with Stephen's own tank photos from store/photos; 3-widget is drawn from the app's own widget rows and layouts, or replaced by the real emulator capture when DEVICE_SHOTS is set, see TESTING.md). Contact sheet: `docs/launch/store-screenshots-contact-sheet.png`
+- Phone screenshots (1080×1920), in `store/screenshots/`: 1-tanks, 2-tank, 3-widget, 4-today, 5-log-several, 6-share, 7-guide, 8-money (made by `node scripts/store-shots.js` from the build 178 app, 7-guide from the Update 2 Species & Plant Guide, with Stephen's own tank photos from store/photos; 3-widget is drawn from the app's own widget rows and layouts, or replaced by the real emulator capture when DEVICE_SHOTS is set, see TESTING.md). Contact sheet: `docs/launch/store-screenshots-contact-sheet.png`
 
 ## Data Safety Form (Answers)
 Full answers, code evidence and the permission list: `docs/launch/data-safety.md` (re-derived 2026-12-23; answers unchanged).
@@ -94,3 +94,5 @@ opt in with the link from Testing → Closed testing → Testers. Tester kit and
 None as of 2026-12-24 (build 178): everything the other chats were building has shipped and is in the description (Cloud Backup,
 the Next Up / Tank / Water Tests widgets, Share Tank, guided first tank with a sample tank, spreadsheet and app import,
 the species guide, the Plant Guide, Will It Fit?, reminders with Log It, calculators, and the build 178 layout: Tanks / Today / Money / More, + Log, Log For Several Tanks, Sort Tanks). Add a line here for anything new that isn't on `main` yet.
+- 2026-12-25: the Species & Plant Guide line (Good and Bad Tankmates, Compare, Use These Settings) and `7-guide.png` are
+  for Update 2. They are on `main`; paste the description and upload 7-guide with the Update 2 bundle, not before.

@@ -22,8 +22,15 @@ const SHOTS = [
   ["Misting, Feeding And Notes In A Few Taps", "log", async (q) => { await tap(q, '[data-tab="log"]'); }],
   [null, "guide", async (q) => { // the caption counts the guide's entries
     await q.evaluate(async () => { const G = ARC.ISOGUIDE; for (let i = 0; i < 40 && !G.ensure(); i++) await new Promise((r) => setTimeout(r, 100)); });
-    await q.evaluate(() => { const c = document.querySelector("isopod-room-card"); ARC.ISOGUIDE.open(c, null); const s = c._state; s.gSel = "cubaris-rubber-ducky"; c._render(); });
+    await q.evaluate(() => { const c = document.querySelector("isopod-room-card"); ARC.ISOGUIDE.open(c, null); const s = c._state; s.gSel = "laevis-dairy-cow"; c._render(); });
     await q.waitForTimeout(150); await q.evaluate(() => { const a = document.querySelector("isopod-room-card").shadowRoot.activeElement; if (a) a.blur(); }); // (no focus ring on the title)
+    // the guide feature: its Mixes Well With section (springtails that suit it, why species stay apart) right under its name;
+    // the care facts between are left out for the shot (shot 2 shows a care card), so nothing is cut at either edge
+    await q.evaluate(() => { const R = document.querySelector("isopod-room-card").shadowRoot, m = R.getElementById("gmixes"), sci = R.querySelector(".gsci");
+      if (!m || !sci) throw new Error("no Mixes Well With on the species page");
+      for (let n = sci.nextElementSibling; n && n !== m; n = n.nextElementSibling) n.style.display = "none";
+      const add = R.getElementById("gaddsp"); if (add) add.style.display = "none"; });
+    await q.waitForTimeout(200);
   }],
   ["Split A Colony Into New Bins", "split", async (q) => { await breed(q, "split"); await q.locator(`${CARD} >> #sp_n`).fill("2"); await q.locator(`${CARD} >> #sp_each`).fill("10"); }],
   ["Every Sale And Trade, With Top Buyers", "sales", async (q) => { await breed(q, "sales"); }],
@@ -100,7 +107,7 @@ async function seed(q) {
     await seed(q);
     await q.reload(); await q.waitForTimeout(400); // (the saved data, opened as a keeper would find it)
     await steps(q);
-    if (!cap) cap = `Care Info For ${await q.evaluate(() => ARC.ISOGUIDE.count())} Species And Morphs`;
+    if (!cap) cap = `What Mixes Well With ${await q.evaluate(() => ARC.ISOGUIDE.count())} Species And Morphs`;
     await q.evaluate(() => document.getElementById("toast").classList.add("hidden"));
     await q.waitForTimeout(300);
     const raw = (await q.screenshot()).toString("base64");

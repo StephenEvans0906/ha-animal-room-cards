@@ -37,6 +37,8 @@ Re-derived from the code on `main` on 25 Dec 2026, the same way Siphon's were (`
    2. *Data collection and security:* "Does your app collect or share any of the required user data types?" **No.**
       Everything stays on the phone; backup and CSV files go only where the user saves or sends them, and the app sends
       nothing to the developer or anyone else. (With No, the encryption-in-transit and deletion questions don't appear.)
+      The species guide (Compare, Mixes Well With, Use These Settings and Recently Viewed) is a file inside the app: nothing is looked up online, and Recently Viewed
+      stays on the phone.
       - Account creation, if asked: **My app does not allow users to create an account.** No deletion URL needed;
         uninstalling deletes the app's data from the phone.
       - **Independent security review:** leave unticked. **Next**.

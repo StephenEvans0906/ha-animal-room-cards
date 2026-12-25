@@ -50,9 +50,13 @@ Bins And Counts
 • Springtail cultures get their own bins
 • Photos for each bin, kept on your phone
 
-Species Guide For 82 Species And Morphs
-• Moisture, temperature, ventilation, substrate, diet, protein and calcium for each species and morph, from Dairy Cow and Rubber Ducky to Zebra and Magic Potion
+Species Guide For 166 Species And Morphs
+• Moisture, temperature, ventilation, substrate, diet, protein and calcium for each species and morph, from Dairy Cow and Rubber Ducky to Zebra and Magic Potion, plus 5 springtail cultures
 • Difficulty, breeding speed, adult size, temperament and whether springtails get along
+• Mixes Well With: which springtail cultures suit each species, which fast breeders would outcompete it, and why species are kept apart
+• Compare any two side by side, with every difference and the shared temperatures marked
+• Use These Settings: give a colony a species' care targets, seeing each change first, with Undo
+• Your Colonies and Recently Viewed at the top of the guide
 • Add a species and Leaflitter offers its care card and care targets; change any of it
 
 Care On Schedule
@@ -86,14 +90,14 @@ Free, With An Optional Leaflitter Pro
 
 From One More Tank Studio, the makers of Siphon for fish keepers.
 ---
-(2601 of 4000)
+(3012 of 4000)
 
 ## What's New (1.0, Max 500)
 
 ---
-The first release of Leaflitter: colonies and bins, a species guide for 82 species and morphs, care schedules, a Today list, reminders and a widget, splits and breeder tools, orders, sales and Money, supplies, photos, CSV export and backup. Everything stays on your phone.
+The first release of Leaflitter: colonies and bins, a species guide for 166 species and morphs with Mixes Well With and Compare, care schedules, a Today list, reminders and a widget, splits and breeder tools, orders, sales and Money, supplies, photos, CSV export and backup. Everything stays on your phone.
 ---
-(272 of 500)
+(306 of 500)
 
 ## Free And Pro (For Your Own Reference)
 
@@ -120,7 +124,7 @@ changes and look at every image before uploading.
 2. `2-bin.png`: Counts, Care And History For Each Bin
 3. `3-today.png`: See What's Due Today
 4. `4-log.png`: Misting, Feeding And Notes In A Few Taps
-5. `5-guide.png`: Care Info For 82 Species And Morphs
+5. `5-guide.png`: What Mixes Well With 166 Species And Morphs (the species guide's Mixes Well With, on Dairy Cow)
 6. `6-split.png`: Split A Colony Into New Bins
 7. `7-sales.png`: Every Sale And Trade, With Top Buyers
 8. `8-money.png`: Sales, Purchases And Profit By Year
