@@ -33,9 +33,22 @@ class YearReviewCard extends HTMLElement {
       this.attachShadow({ mode: "open" });
       if (window.harPrivatePhotos) window.harPrivatePhotos.watch(this.shadowRoot, () => this._hass);
       this.shadowRoot.addEventListener("click", (e) => {
-        const b = e.target.closest && e.target.closest("[data-year]");
+        const at = (q) => e.target.closest && e.target.closest(q);
+        const b = at("[data-year]"), go = at("[data-go]"), shot = at("[data-shot]"), bars = at(".bars");
         if (b) { this._year = Number(b.dataset.year); this._load(); }
+        else if (at(".ov")) this.shadowRoot.querySelector(".ov").remove();
+        else if (go) { history.pushState(null, "", go.dataset.go); window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } })); }
+        else if (shot) this._zoom(shot);
+        else if (bars) {
+          // Bars are thin: the one under the finger counts, however short it is
+          const all = [...bars.children], box = bars.getBoundingClientRect();
+          const i = box.width ? Math.min(all.length - 1, Math.max(0, Math.floor(((e.clientX - box.left) / box.width) * all.length))) : all.indexOf(e.target);
+          if (!all[i]) return;
+          all.forEach((x, n) => x.classList.toggle("on", n === i));
+          bars.parentNode.querySelector(".pick").textContent = all[i].title;
+        }
       });
+      this.shadowRoot.addEventListener("keydown", (e) => { const o = this.shadowRoot.querySelector(".ov"); if (e.key === "Escape" && o) o.remove(); });
     }
     if (first || Date.now() - (this._at || 0) > 600000) this._load();
   }
@@ -70,6 +83,14 @@ class YearReviewCard extends HTMLElement {
     this._data = { year: want, years: years.map((i) => i.y), store: (years.find((i) => i.y === want) || { d: {} }).d, cat, visits, miles, kwh };
     this._render();
   }
+  _zoom(el) {
+    const s = this._shots[Number(el.dataset.shot)]; if (!s) return;
+    const o = document.createElement("div");
+    o.className = "ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Photo");
+    o.innerHTML = `<div><img ${photo(s.img)} alt=""><b>${esc(s.cap)}</b><span>${s.kind === "fame" ? "Fame" : "Shame"} · ${esc(s.score)}/10 · ${esc(day(new Date(s.t * 1000)))}</span><button type="button">Close</button></div>`;
+    this.shadowRoot.appendChild(o);
+    o.querySelector("button").focus();
+  }
   _bars(rows, color) {
     if (rows.length > 62) {
       const m = new Map();
@@ -79,30 +100,31 @@ class YearReviewCard extends HTMLElement {
     const max = Math.max(...rows.map((r) => r.v), 1);
     const tip = (r) => `${r.label || day(r.d)}: ${num(r.v)}`;
     return `<div class="bars" role="img" aria-label="${esc(rows.map(tip).join(", "))}">${rows.map((r) => `<i title="${esc(tip(r))}" style="height:${Math.max(2, (r.v / max) * 100).toFixed(1)}%;background:${r.v === max ? "var(--gold)" : color}"></i>`).join("")}</div>` +
-      `<div class="ax"><span>${esc(rows[0].label || day(rows[0].d))}</span><span>${esc(rows[rows.length - 1].label || day(rows[rows.length - 1].d))}</span></div>`;
+      `<div class="ax"><span>${esc(rows[0].label || day(rows[0].d))}</span><span>${esc(rows[rows.length - 1].label || day(rows[rows.length - 1].d))}</span></div><p class="pick" role="status">Tap A Bar</p>`;
   }
   _render() {
-    const { year, years, store, cat, visits, miles, kwh } = this._data, c = this._c;
+    const { year, years, store, cat, visits, miles, kwh } = this._data, c = this._c, L = c.links || {};
+    const to = (k) => (/^\/[a-z]/.test(L[k] || "") ? ` role="link" tabindex="0" data-go="${esc(L[k])}"` : ""), open = (k) => (to(k) ? `<span${to(k)}>Open ›</span>` : "");
     const months = Object.values(store.m || {});
     const sum = (k) => months.reduce((n, m) => n + (Number(m[k]) || 0), 0);
     // best: the day drawn in gold in the bars above
-    const fact = (label, text, best) => (text ? `<div class="fact${best ? " best" : ""}"><span>${esc(label)}</span><b>${esc(text)}</b></div>` : "");
+    const fact = (label, text, best, k) => (text ? `<div class="fact${best ? " best" : ""}"${to(k)}><span>${esc(label)}</span><b>${esc(text)}</b></div>` : "");
     const big = (n, unit) => `<div class="n"><b>${esc(n)}</b> <span>${esc(unit)}</span></div>`;
     const total = (rows) => rows.reduce((n, r) => n + r.v, 0);
     const top = (rows) => rows.reduce((a, r) => (!a || r.v > a.v ? r : a), null);
     const since = (rows) => (rows.length ? `Since ${MON[rows[0].d.getMonth()]} ${rows[0].d.getDate()}` : "");
     const parts = [];
 
-    const shots = cat.filter((s) => s.img);
+    const shots = (this._shots = cat.filter((s) => s.img));
     const best = shots.filter((s) => s.kind === "fame").sort((a, b) => b.score - a.score || b.t - a.t)[0];
     const seen = sum("ksp");
     if (best || seen) {
       const others = shots.filter((s) => s !== best);
       const from = store.ksp_from ? new Date(store.ksp_from + "T12:00:00") : null;
-      parts.push(`<section class="cat"><h2>${esc((c.cat && c.cat.name) || "Cat")}</h2>` +
-        (best ? `<figure><img ${photo(best.img)} alt="${esc(best.cap)}" loading="lazy"><figcaption><em>Shot Of The Year · ${esc(best.score)}/10</em><b>${esc(best.cap)}</b><span>${esc(day(new Date(best.t * 1000)))}</span></figcaption></figure>` : "") +
+      parts.push(`<section class="cat"><h2>${esc((c.cat && c.cat.name) || "Cat")}${open("cat")}</h2>` +
+        (best ? `<figure role="button" tabindex="0" data-shot="${shots.indexOf(best)}"><img ${photo(best.img)} alt="${esc(best.cap)}" loading="lazy"><figcaption><em>Shot Of The Year · ${esc(best.score)}/10</em><b>${esc(best.cap)}</b><span>${esc(day(new Date(best.t * 1000)))}</span></figcaption></figure>` : "") +
         (seen ? big(num(seen), "Sightings") + (from ? `<p>Since ${MON[from.getMonth()]} ${from.getDate()}</p>` : "") : "") +
-        (others.length ? `<div class="strip">${others.slice(0, 6).map((s) => `<div><img ${photo(s.img)} alt="${esc(s.cap)}" loading="lazy"><em class="${s.kind === "fame" ? "" : "bad"}">${s.kind === "fame" ? "Fame" : "Shame"} · ${esc(s.score)}/10</em><span>${esc(s.cap)}</span></div>`).join("")}</div>` : "") + `</section>`);
+        (others.length ? `<div class="strip">${others.slice(0, 6).map((s) => `<div role="button" tabindex="0" data-shot="${shots.indexOf(s)}"><img ${photo(s.img)} alt="${esc(s.cap)}" loading="lazy"><em class="${s.kind === "fame" ? "" : "bad"}">${s.kind === "fame" ? "Fame" : "Shame"} · ${esc(s.score)}/10</em><span>${esc(s.cap)}</span></div>`).join("")}</div>` : "") + `</section>`);
     }
 
     const kinds = [0, 1, 2, 3].map((i) => months.reduce((n, m) => n + (Number(m.v && m.v[i]) || 0), 0));
@@ -113,25 +135,25 @@ class YearReviewCard extends HTMLElement {
       const h = (x) => `${x % 12 || 12} ${x < 12 ? "AM" : "PM"}`;
       const longest = visits.reduce((a, v) => (!a || Number(v.m) > Number(a.m) ? v : a), null);
       const wide = Math.max(...kinds);
-      parts.push(`<section><h2>Visitors</h2>${big(num(count), "Visits")}` +
+      parts.push(`<section><h2>Visitors${open("visits")}</h2>${big(num(count), "Visits")}` +
         `<div class="kinds">${KINDS.map(([n, col], i) => (kinds[i] ? `<div><span>${n}</span><i><u style="width:${(kinds[i] / wide) * 100}%;background:${col}"></u></i><b>${num(kinds[i])}</b></div>` : "")).join("")}</div>` +
-        fact("Busiest Day", bd && `${bd[0]} · ${bd[1]}`) + fact("Busiest Hour", bh && `${h(bh[0])} To ${h((bh[0] + 1) % 24)}`) + fact("Busiest Camera", bc && bc[0]) +
-        fact("Longest Visit", longest && Number(longest.m) > 0 ? `${longest.m >= 60 ? Math.floor(longest.m / 60) + " hr " : ""}${longest.m % 60} min` : "") + `</section>`);
+        fact("Busiest Day", bd && `${bd[0]} · ${bd[1]}`, false, "visits") + fact("Busiest Hour", bh && `${h(bh[0])} To ${h((bh[0] + 1) % 24)}`, false, "visits") + fact("Busiest Camera", bc && bc[0], false, "visits") +
+        fact("Longest Visit", longest && Number(longest.m) > 0 ? `${longest.m >= 60 ? Math.floor(longest.m / 60) + " hr " : ""}${longest.m % 60} min` : "", false, "visits") + `</section>`);
     }
 
     const mi = total(miles), far = top(miles);
     if (mi > 0) {
       const trip = (c.trips || []).filter((t) => Number(t[1]) <= mi).sort((a, b) => b[1] - a[1])[0];
       const ck = sum("tk"), cost = sum("tc");
-      parts.push(`<section><h2>Truck<span>${esc(since(miles))}</span></h2>${big(num(mi), "Miles")}` +
+      parts.push(`<section><h2>Truck<span${to("truck")}>${esc(since(miles))}${to("truck") ? " ›" : ""}</span></h2>${big(num(mi), "Miles")}` +
         (trip ? `<p>Far enough to reach ${esc(trip[0])} (${num(trip[1])} mi)</p>` : "") + this._bars(miles, "#6aa9e8") +
-        fact("Longest Day", far && `${num(far.v)} mi · ${day(far.d)}`, true) + fact("Home Charging", ck ? `${num(ck)} kWh · $${num(cost, 2)}` : "") + `</section>`);
+        fact("Longest Day", far && `${num(far.v)} mi · ${day(far.d)}`, true, "truck") + fact("Home Charging", ck ? `${num(ck)} kWh · $${num(cost, 2)}` : "", false, "truck") + `</section>`);
     }
 
     const used = total(kwh), hot = top(kwh);
     if (used > 0) {
-      parts.push(`<section><h2>House Power<span>${esc(since(kwh))}</span></h2>${big(num(used), "kWh")}` + this._bars(kwh, "#b48ead") +
-        fact("Average Day", `${num(used / kwh.length)} kWh`) + fact("Biggest Day", hot && `${num(hot.v)} kWh · ${day(hot.d)}`, true) + `</section>`);
+      parts.push(`<section><h2>House Power<span${to("power")}>${esc(since(kwh))}${to("power") ? " ›" : ""}</span></h2>${big(num(used), "kWh")}` + this._bars(kwh, "#b48ead") +
+        fact("Average Day", `${num(used / kwh.length)} kWh`, false, "power") + fact("Biggest Day", hot && `${num(hot.v)} kWh · ${day(hot.d)}`, true, "power") + `</section>`);
     }
 
     const over = new Date(Date.now()).getFullYear() > year;
@@ -180,6 +202,8 @@ em.bad { color: #e86a62; }
 .fact { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .fact span { color: var(--muted); font-weight: 600; }
 .fact b { text-align: right; } .best b { color: var(--gold); }
+[data-go], [data-shot], .bars { cursor: pointer; } .bars i.on { outline: 2px solid currentColor; } .pick { margin: 0 0 8px; min-height: 18px; }
+.ov { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: 16px; background: #000d; color: #fff; } .ov > div { display: grid; gap: 10px; width: min(100%, 900px); } .ov img { aspect-ratio: auto; max-height: 70vh; object-fit: contain; } .ov button { justify-self: center; background: #fff; color: #111; }
 @media (min-width: 720px) { .wrap { grid-template-columns: 1fr 1fr; } header { grid-column: 1 / -1; } .cat { grid-row: span 2; } section:nth-of-type(4) { grid-column: 1 / -1; } }
 `;
 customElements.define("year-review-card", YearReviewCard);

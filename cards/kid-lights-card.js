@@ -351,10 +351,10 @@ class KidLightsCard extends HTMLElement {
       (ART[theme] || "") +
       `<div class="status" role="status"></div>` +
       `<div class="scenes">${scenes}</div>` +
-      (c.kid ? `<div class="info" data-count></div><div class="info" data-day></div>` : "") +
-      (c.chores ? `<section data-chores hidden></section>` : "") +
       `<section><h2>Brightness<span class="pct"></span></h2><input type="range" min="1" max="100" step="1" data-bri aria-label="Brightness"></section>` +
       `<section><h2>Pick A Color</h2><div class="sws">${colors}</div></section>` +
+      (c.kid ? `<div class="info" data-count></div><div class="info" data-day></div>` : "") +
+      (c.chores ? `<section data-chores hidden></section>` : "") +
       `</div></div>`;
     this._page = this.shadowRoot.querySelector(".page");
     this._status = this.shadowRoot.querySelector(".status");

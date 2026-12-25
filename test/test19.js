@@ -208,6 +208,13 @@ async function run() {
     assert.ok(needsTxt.includes("Sign permission slip"), "Existing needs line preserved");
     assert.ok(needsTxt.includes("For Claude: Fix thermostat automation") && needsTxt.includes("For Claude: Check energy script") && needsTxt.includes("Say 'do the For Claude list' in a Claude chat"), "One line per For Claude request: " + needsTxt);
     assert.strictEqual(needsTile.querySelectorAll("button.chk").length, 0, "For Claude requests have no check button");
+    // A handled line leaves, and is remembered with the account
+    const host = r.host, saved = [], real = host._hass; host._hass = { ...real, callWS: async (q) => { saved.push(JSON.parse(JSON.stringify(q))); return {}; } };
+    assert.strictEqual(needsTile.querySelectorAll("[data-handled]").length, 1, "only the brief's own lines");
+    needsTile.querySelector("[data-handled]").click();
+    assert.ok(!txt(r.querySelector('[data-tile="needs"]')).includes("Sign permission slip"));
+    assert.strictEqual(saved[0].type, "frontend/set_user_data"); assert.deepStrictEqual(saved[0].value.lines, ["Sign permission slip"]);
+    host._handled = null; host._hass = real; host._render();
 
     // (f) Live Leave
     const todayTile = r.querySelector('[data-tile="today"]');

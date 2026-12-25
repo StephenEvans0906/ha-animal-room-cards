@@ -76,6 +76,10 @@ const txt = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
   now = at(2027, 0, 1, 8); const y1 = await yc(); t = txt(y1.shadowRoot);
   for (const x of ["The Year In Review2026", "7 Sightings", "8/10<b>Roof</b>", "5 Visits", "People3", "Busiest CameraA", "3 PM To 4 PM", "1 hr 5 min", "400 Miles", "reach Far (399 mi)", "Longest Day300 mi", "10 kWh · $1.50", "120 kWh", "Biggest Day70 kWh"]) assert.ok(t.includes(x), x + " | " + t);
   assert.ok(asked.includes("p:2") && !asked.includes("p:1")); assert.ok(!y1.shadowRoot.innerHTML.includes("../x"), "no path outside the photo folder");
+  // Taps: a bar says its day, a photo opens large, facts open their page
+  const q1 = (s) => y1.shadowRoot.querySelector(s); q1(".bars i:nth-child(2)").click(); assert.ok(/: 300$/.test(txt(q1(".pick"))) && q1(".bars i:nth-child(2)").classList.contains("on"));
+  q1("figure img").click(); assert.ok(txt(q1(".ov")).includes("<b>Roof</b>Fame · 8/10")); q1(".ov button").click(); assert.ok(!q1(".ov") && !q1("[data-go]"), "no links unless set");
+  y1._c = { ...cfg, links: { visits: "/v/x", truck: "javascript:1" } }; y1._render(); assert.ok([...y1.shadowRoot.querySelectorAll("[data-go]")].every((x) => x.dataset.go === "/v/x")); q1("[data-go]").click(); assert.strictEqual(w.location.pathname, "/v/x");
   y1.shadowRoot.querySelector("[data-year='2027']").click(); await wait(); assert.ok(txt(y1.shadowRoot).includes("The Year So Far2027") && !txt(y1.shadowRoot).includes("400 Miles"));
   broken = true; const y2 = await yc(); t = txt(y2.shadowRoot); assert.ok(t.includes("5 Visits") && !t.includes("Miles"));
   console.log("ok todo section, budget month and year in review"); process.exit(0);

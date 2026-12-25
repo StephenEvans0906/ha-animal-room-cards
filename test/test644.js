@@ -51,7 +51,7 @@ const make = async (cfg, hass) => {
   const page = { ...cfg, kid: "Ben", calendar: "calendar.x", chores: "todo.c" };
   const p = await make(page, H("off", {}, cal([ev("Ben - Art Camp", 0, 2), ev("Countdown: Museum", 9, 10), ev("Countdown: Zoo <b>", 1, 2)]))); await wait();
   assert.deepStrictEqual($$(p, ".art, .status, .scenes, section, [data-bri], .sws").map((e) => (e.querySelector("h2") ? e.querySelector("h2").firstChild.textContent : e.getAttribute("class") || "slider")),
-    ["art", "status", "scenes", "Counting Down", "My Day", "This Week's Chores", "Brightness", "slider", "Pick A Color", "sws"]);
+    ["art", "status", "scenes", "Brightness", "slider", "Pick A Color", "sws", "Counting Down", "My Day", "This Week's Chores"]);
   assert.deepStrictEqual($$(p, ".cd").map((e) => e.classList.contains("hero")), [true, false]);
   assert.strictEqual($(p, ".cd.hero b").textContent, "1 Sleep"); assert.strictEqual($(p, ".cd.hero span").textContent, "Zoo <b>");
   assert.deepStrictEqual($$(p, "[data-day] .lbl").map((e) => e.textContent), ["Today And Tomorrow"]);
