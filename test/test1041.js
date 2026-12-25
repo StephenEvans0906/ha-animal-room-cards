@@ -14,7 +14,7 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   await a.tab("today");
   const listed = a.$$(".iso-row .go").length;
   check(nb && +nb.textContent === listed && listed >= 2, `Today's badge (${nb && nb.textContent}) matches what Today lists (${listed})`);
-  check(/\d+ Due/.test(a.$('.iso-nav [data-tab="today"]').getAttribute("aria-label")), "the badge is in the tab's label");
+  check(/\d+ Due/.test(a.$('.iso-nav [data-tab="today"]').textContent), "the badge is in the tab's label");
   await a.tab("colonies");
   const stats = a.$(".iso-stats").textContent;
   check(/3\s*Colonies/.test(stats) && /Isopods/.test(stats) && /1\s*Problem/.test(stats), `stats strip: ${stats}`);

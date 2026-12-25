@@ -43,6 +43,22 @@
 .iso-stats b { display: block; font-family: Georgia, serif; font-size: 1.3em; color: var(--w-parch); font-weight: 600; overflow-wrap: anywhere; line-height: 1.2; }
 .iso-stats b.warn { color: var(--iso-amber); } .iso-stats b.leaf { color: var(--w-leaf); }
 .iso-stats span { display: block; color: var(--w-soft); font-size: .78em; overflow-wrap: anywhere; }
+/* the care card in the app: Leaflitter's brown and leaf green instead of the dashboard's parchment (cream on the dark
+   brown theme stood out; parchment #efe6d0 on #2e1f14 is 12.9:1, leaf green on it 11.2:1, both AA) */
+:host .care { background: linear-gradient(160deg, var(--iso-card), var(--iso-card2)); color: var(--w-parch, #efe6d0); border: 1px solid var(--iso-line); box-shadow: none; }
+:host .care .ct { color: var(--w-leaf); }
+.iso-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+:host(.bigtext) .iso-row { flex-wrap: wrap; }
+:host(.bigtext) .iso-row .nm { flex: 1 1 calc(100% - 64px); overflow-wrap: break-word; }
+/* large text (isoapp.js sets "bigtext" on the card when the screen is under ~21 lines of text wide): stack, never cut words */
+:host(.bigtext) .iso-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:host(.bigtext) .iso-stats b, :host(.bigtext) .iso-stats span { overflow-wrap: normal; }
+:host(.bigtext) .iso-stats b { font-size: 1.1em; }
+:host(.bigtext) .iso-bar .iso-logo, :host(.bigtext) .iso-bar .ibt { display: none; }
+:host(.bigtext) .iso-bar h1 { font-size: 1.2em; }
+:host(.bigtext) .iso-app .grid { grid-template-columns: minmax(0, 1fr); }
+:host(.bigtext) .iso-app .tname { overflow-wrap: break-word; }
+.iso-nav button .tl { font-size: min(1em, 3.6vw); }
 @media (max-width: 359px) { .iso-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .iso-app .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 600px) { .iso-app .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -144,7 +160,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   }
   function nav(card, c) {
     const t = tab(card), n = c ? dueCount(card, c) : 0;
-    return `<nav class="iso-nav" aria-label="Pages"><div class="in">${TABS.map(([k, nm]) => `<button data-tab="${k}" ${k === t ? 'aria-current="page"' : ""} aria-label="${nm}${k === "today" && n ? `, ${n} Due` : ""}"><span class="ic" aria-hidden="true">${ICONS[k]}</span><span class="tl">${nm}</span>${k === "today" && n ? `<span class="nb" aria-hidden="true">${n > 99 ? "99+" : n}</span>` : ""}</button>`).join("")}</div></nav>`;
+    return `<nav class="iso-nav" aria-label="Pages"><div class="in">${TABS.map(([k, nm]) => `<button data-tab="${k}" ${k === t ? 'aria-current="page"' : ""} ><span class="ic" aria-hidden="true">${ICONS[k]}</span><span class="tl">${nm}</span>${k === "today" && n ? `<span class="nb" aria-hidden="true">${n > 99 ? "99+" : n}</span><span class="iso-vh">, ${n} Due</span>` : ""}</button>`).join("")}</div></nav>`;
   }
   const emptyHtml = (icon, title, text, btn = "") => `<div class="iso-card iso-empty"><div class="big" aria-hidden="true">${icon}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${btn}</div>`;
 
@@ -201,6 +217,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     } else {
       const test = filterOf(card, c), counts = Object.fromEntries(FILTERS.map(([k]) => [k, c.live.filter(test[k]).length]));
       let f = s.isoFilter && counts[s.isoFilter] ? s.isoFilter : "all";
+      if (f !== s.isoFilter && s.isoFilter) s.isoFilter = "all"; // an emptied filter is let go, so it doesn't come back on its own later
       const shown = c.live.filter(test[f]);
       const chips = c.live.length >= 4 && FILTERS.some(([k]) => k !== "all" && counts[k]) ? `<div class="iso-chips iso-filter" role="group" aria-label="Show">${FILTERS.filter(([k]) => k === "all" || counts[k]).map(([k, n]) => `<button data-isofilter="${k}" class="${k === f ? "on" : ""}" aria-pressed="${k === f}">${n} ${counts[k]}</button>`).join("")}</div>` : "";
       const Bt = B(); let tot = 0, anyCount = false;
@@ -209,7 +226,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       const stats = `<div class="iso-stats"><div><b>${c.live.length}</b><span>${c.live.length === 1 ? "Colony" : "Colonies"}</span></div><div><b class="leaf">${anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—"}</b><span>Isopods</span></div><div><b class="${due ? "warn" : ""}">${due}</b><span>Due</span></div><div><b class="${probs ? "warn" : ""}">${probs}</b><span>${probs === 1 ? "Problem" : "Problems"}</span></div></div>`;
       body = `${stats}<div class="iso-sum">${esc(c.summary)}</div>${chips}${s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;
     }
-    return bar(card, "Colonies", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="addbtn" aria-label="Add Species">🌱 Add</button>` : ""}<button class="ib" data-isotool="tools" aria-label="Colony Tools">⋯</button>`, true)
+    return bar(card, "Colonies", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="addbtn" aria-label="Add Species">🌱<span class="ibt"> Add</span></button>` : ""}<button class="ib" data-isotool="tools" aria-label="Colony Tools">⋯</button>`, true)
       + `<div class="iso-wrap">${body}${card._archivedHtml(c.archived.map((x) => ({ key: x.summary, name: x.summary })))}</div>`
       + (c.live.length && !s.open && !s.modal && !s.isoTool ? `<button class="iso-fab" id="isofab" aria-label="Log Something">＋ Log</button>` : "");
   }
@@ -287,8 +304,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
         ${A ? row('data-app="privacy"', "🔒", "Privacy", "No account, no tracking: your data stays on this phone") : ""}
       </div>
       <div class="iso-card iso-more"><h2>More From One More Tank Studio</h2>
-        <button class="iso-row" id="isosiphon" aria-label="Siphon: Aquarium Keeper, On Google Play"><img class="ico" src="icon-siphon.png" alt=""><span class="nm">Siphon<small>Aquarium keeper: tanks, water tests and livestock</small></span><span class="chev" aria-hidden="true">›</span></button>
-        <button class="iso-row" id="isocorkbark" aria-label="Corkbark: Reptile Keeper, Coming Soon"><img class="ico" src="icon-corkbark.png" alt=""><span class="nm">Corkbark<small>Reptile keeper: feeding, sheds and weights</small></span><span class="soon">Coming Soon</span></button>
+        <button class="iso-row" id="isosiphon"><img class="ico" src="icon-siphon.png" alt=""><span class="nm">Siphon<small>Aquarium keeper: tanks, water tests and livestock</small></span><span class="iso-vh">, On Google Play</span><span class="chev" aria-hidden="true">›</span></button>
+        <button class="iso-row" id="isocorkbark"><img class="ico" src="icon-corkbark.png" alt=""><span class="nm">Corkbark<small>Reptile keeper: feeding, sheds and weights</small></span><span class="soon">Coming Soon</span></button>
       </div>
       <div class="iso-ver" id="isover">${esc(info.version || "")}</div>
     </div>`;

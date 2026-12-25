@@ -55,6 +55,7 @@
     if (data.guide && typeof data.guide === "string") d.guide = data.guide;
     if (data.tgt && typeof data.tgt === "object") d.tgt = data.tgt;
     if (data.care && typeof data.care === "object") d.care = data.care;
+    if (data.kind === "springtail") d.kind = "springtail"; // a split of a springtail culture stays one
     Object.assign(d, { updated: now, v: 1 });
     const e = { type: "event", id: freeId(lists, `app-${now}`), date: t, sortKey: now, species: sp, event: "Added", updated: now, v: 1 };
     if (count) e.qty = count;

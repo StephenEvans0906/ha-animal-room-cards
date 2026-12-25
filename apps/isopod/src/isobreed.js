@@ -100,11 +100,13 @@
     const P = pro();
     if (P && !P.canAdd(n)) { const left = Math.max(0, P.limit - P.activeCount()); card._refuse(left ? `The Free Version Keeps ${P.limit} Active Colonies: Room For ${left} More` : `The Free Version Keeps ${P.limit} Active Colonies: Archive One, Or See Pro In More`); return; }
     const base = sp + (line ? ` (${line})` : ""), names = nextNames(card, base, n), made = [];
+    // the species guide's care for every new bin, when it's sure of the species (as Add Species does)
+    const G = W.ARC && W.ARC.ISOGUIDE, gd = kind !== "springtail" && G && G.bulkData ? G.bulkData(sp, line) : {};
     s.isoBusy = true; card._render();
     let err = "";
     try {
       for (const nm of names) {
-        const res = await card._script("isopod_add", { species: nm, ...(cT ? { count: cT } : {}) }); if (!res.ok) { err = res.error || "Not Saved"; break; }
+        const res = await card._script("isopod_add", { species: nm, ...(cT ? { count: cT } : {}), ...gd }); if (!res.ok) { err = res.error || "Not Saved"; break; }
         made.push(nm);
         if (kind === "springtail") { const k = await makeKind(card, nm, null); if (k) { err = k; break; } }
       }
@@ -112,7 +114,8 @@
     if (!made.length) { card._toast(`⚠️ No Bins Added: ${err}`); card._render(); return; }
     Object.assign(s, { isoTool: null, isoBulk: null });
     const what = made.length === 1 ? made[0] : `${made[0]} To ${made[made.length - 1].replace(/^.*(#\d+)$/, "$1")}`;
-    const msg = `✅ Added ${made.length} ${made.length === 1 ? "Bin" : "Bins"}: ${what}${err ? ` · ⚠️ Stopped: ${err}` : ""}`;
+    const ge = gd.guide && G.byId(gd.guide);
+    const msg = `✅ Added ${made.length} ${made.length === 1 ? "Bin" : "Bins"}: ${what}${ge ? ` · Care From The Guide: ${ge.n}` : ""}${err ? ` · ⚠️ Stopped: ${err}` : ""}`;
     card._toastAct(msg, async () => {
       let gone = 0; for (const nm of made) { if (await card._undoAdd(nm, true)) gone++; }
       card._toast(gone === made.length ? `↩️ Undone: ${gone} ${gone === 1 ? "Bin" : "Bins"} Removed` : `↩️ Undone: ${gone} Of ${made.length} Removed · The Rest Have Entries Now (Archive Them Instead)`);
@@ -156,7 +159,8 @@
     let err = "";
     try {
       for (const nm of names) {
-        const ar = await card._script("isopod_add", { species: nm });
+        const G = W.ARC && W.ARC.ISOGUIDE;
+        const ar = await card._script("isopod_add", { species: nm, ...(G && G.inherit ? G.inherit(card, from) : {}) });
         if (!ar.ok) { err = ar.error; break; }
         made.push(nm);
         if (b._d.kind === "springtail") { const k = await makeKind(card, nm, b); if (k) { err = k; break; } }

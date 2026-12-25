@@ -45,7 +45,7 @@
   const money = (n) => { const v = Math.abs(+n || 0); const s = v.toLocaleString("en-US", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); return `${+n < 0 ? "−" : ""}$${s}`; };
   // Title Case for names; keeper acronyms stay capitals (UVB Bulb, LED, CHE, Calcium With D3)
   const ACRO = { uvb: "UVB", uva: "UVA", uv: "UV", led: "LED", che: "CHE", dhp: "DHP", d3: "D3", diy: "DIY", rh: "RH" };
-  const titleCase = (s) => String(s || "").replace(/(^|[\s(/-])([a-z])/g, (m, a, c) => a + c.toUpperCase()).replace(/\b[A-Za-z]+\d?\b/g, (w) => ACRO[w.toLowerCase()] || w);
+  const titleCase = (s) => String(s || "").replace(/(^|[\s(/-])([a-z])/g, (m, a, c) => a + c.toUpperCase()).replace(/\b[A-Za-z]+\d?\b/g, (w) => (Object.prototype.hasOwnProperty.call(ACRO, w.toLowerCase()) ? ACRO[w.toLowerCase()] : w));
 
   const CARE = [["mist", "Misting", "Misted"], ["water", "Fresh Water", "Water Changed"], ["spot", "Spot Clean", "Spot Cleaned"], ["substrate", "Substrate Change", "Substrate Changed"], ["dust", "Calcium / Vitamins", "Dusted"], ["soak", "Soak", "Soaked"]];
   const GEAR_MAX = 3;
@@ -251,7 +251,7 @@
         const dueD = every && lastD ? addDays(lastD, every) : "", late = dueD ? daysBetween(dueD, today) : null;
         return { name, every, last: lastD, due: dueD, late, isDue: late != null && late >= 0 };
       });
-      return { ...a, trackWeight: trackW, lastReading, targets, logs: mine, lastFeed, lastOffer, lastShed, weights, lastW, due, status, statusText, alerts, streak, sheds, shedAvg, sinceShed, shedSoon, careDue, course, quarantine, gearList: gear, badShed, blueSince, prey, growth, payday };
+      return { ...a, trackWeight: trackW, lastReading, targets, logs: mine, lastFeed, lastOffer, lastShed, weights, lastW, due, status, statusText, alerts, streak, sheds, shedAvg, sinceShed, shedSoon, careDue, course, quarantine, gearList: gear, badShed, blueSince, preySize: prey, prey: a.prey === "[object Object]" ? "" : a.prey, growth, payday };
     });
     const byId = Object.create(null); animals.forEach((a) => { byId[a.id] = a; });
     const active = animals.filter((a) => !a.archived);
@@ -259,9 +259,10 @@
     const fz = freezer.filter((f) => !f.unused).map((f) => {
       const fl = logs.filter((l) => l.d.type === "freezer" && l.d.item === f.id);
       const counts = fl.filter((l) => l.d.kind === "count"), base = counts.length ? counts[counts.length - 1] : null, bk = base ? base.d.sortKey : -Infinity;
-      const bought = fl.filter((l) => l.d.kind === "buy" && l.d.sortKey > bk).reduce((n, l) => n + (+l.d.qty || 0), 0);
-      const used = fl.filter((l) => l.d.kind === "pull" && l.d.sortKey > bk).reduce((n, l) => n + (+l.d.qty || 1), 0);
-      const count = (base ? +base.d.qty || 0 : 0) + bought - used;
+      // replayed in order and never below 0: a deleted or lowered buy can't leave a negative count (a pull with none
+      // left takes nothing, as Fed does then)
+      let count = base ? Math.max(0, +base.d.qty || 0) : 0;
+      fl.filter((l) => l.d.sortKey > bk && (l.d.kind === "buy" || l.d.kind === "pull")).sort((x, y) => x.d.sortKey - y.d.sortKey).forEach((l) => { count = Math.max(0, count + (l.d.kind === "buy" ? +l.d.qty || 0 : -(+l.d.qty || 1))); });
       const eaters = active.filter((a) => a.feedMode !== "none" && a.freezerItem === f.id);
       const perWeek = eaters.filter((a) => a.feedMode === "schedule").reduce((s, a) => s + 7 / (a.feedDays || 7), 0);
       const weeks = perWeek ? count / perWeek : null;
@@ -308,12 +309,19 @@
     return { today, pay, supplies, animals, active, archived: animals.filter((a) => a.archived), byId, logs, freezer: fz, allFreezer: freezer, todayRows, upcoming, money, dueCount };
   }
 
-  // the home-screen widget's rows (at most 6): late and due feeds and care, then the next feeds this week
-  function widgetData(m) {
-    const rows = m.todayRows.filter((r) => ["feed", "care", "dose", "gear"].includes(r.kind)).slice(0, 6).map((r) => ({ name: r.a.name, text: r.kind === "feed" ? (r.state === "late" ? `Feed ${r.late} ${r.late === 1 ? "Day" : "Days"} Late` : "Feed Due Today") : r.text, state: r.state }));
-    m.upcoming.slice(0, Math.max(0, 6 - rows.length)).forEach((a) => rows.push({ name: a.name, text: `Feed ${pretty(a.due, m.today)}`, state: "ok" }));
+  // the home-screen widget's rows (at most 10; the widget shows as many as its size holds and "+N More"): late and due
+  // feeds and care, then the next feeds this week. `later` (optional): the models for the next days, so the widget is right
+  // on those days without the app open ("days": {"YYYY-MM-DD": {header, rows, empty}}; today's is also at the top level).
+  function widgetDay(m) {
+    const rows = m.todayRows.filter((r) => ["feed", "care", "dose", "gear"].includes(r.kind)).slice(0, 10).map((r) => ({ name: r.a.name, text: r.kind === "feed" ? (r.state === "late" ? `Feed ${r.late} ${r.late === 1 ? "Day" : "Days"} Late` : "Feed Due Today") : r.text, state: r.state }));
+    m.upcoming.slice(0, Math.max(0, 10 - rows.length)).forEach((a) => rows.push({ name: a.name, text: `Feed ${pretty(a.due, m.today)}`, state: "ok" }));
     const n = m.dueCount;
-    return { header: n ? `${n} Due Today` : "Nothing Due Today", rows, empty: m.active.length ? "All Caught Up" : "Add Your First Animal", stamp: Date.now() };
+    return { header: n ? `${n} Due Today` : "Nothing Due Today", rows, empty: m.active.length ? "All Caught Up" : "Add Your First Animal" };
+  }
+  function widgetData(m, later) {
+    const out = { ...widgetDay(m), stamp: Date.now() };
+    if (later && later.length) { out.days = { [m.today]: widgetDay(m) }; later.forEach((x) => { out.days[x.today] = widgetDay(x); }); }
+    return out;
   }
 
   return { GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, isSnake };

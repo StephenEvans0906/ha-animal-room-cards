@@ -6,6 +6,6 @@
     <color name="widget_late">#DC664D</color>
     <color name="widget_due">#E8A640</color>
     <color name="widget_soon">#C4CFC6</color>
-    <color name="widget_ok">#7F8F83</color>
-    <color name="widget_stroke">#1E3325</color>
+    <color name="widget_ok">#93B46C</color>
+    <color name="widget_stroke">#4DF0A344</color>
 </resources>

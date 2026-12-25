@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Due Today widget: 2x2 by default and at the least, resizable both ways; redrawn every 30 minutes and by the app (ReptileWidget.update) -->
+<!-- Due Today widget: 2x2 by default and at the least, resizable both ways (ReptileWidget redraws for the new size);
+     redrawn every 30 minutes and by the app (ReptileWidget.update). The picker shows a drawn preview on every Android
+     version (drawable-nodpi/widget_preview_due.png, made by docs/design/roomapps-widgets/render.js). -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="110dp"
     android:minHeight="110dp"
@@ -10,7 +12,6 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_reptile"
-    android:previewLayout="@layout/widget_preview"
-    android:previewImage="@mipmap/ic_launcher"
+    android:previewImage="@drawable/widget_preview_due"
     android:description="@string/widget_desc"
     android:widgetCategory="home_screen" />

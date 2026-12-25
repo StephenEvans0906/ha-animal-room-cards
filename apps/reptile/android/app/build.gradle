@@ -33,6 +33,8 @@ android {
         resValue "string", "brand_name", appConfig.appName
         resValue "string", "widget_name", appConfig.appName + ": Due Today"
         resValue "string", "widget_load", "Open " + appConfig.appName + " To Load"
+        resValue "string", "widget_stale", "Open " + appConfig.appName + " To Update"
+        resValue "string", "widget_first_sub", "Tap to open " + appConfig.appName + "."
         resValue "color", "app_background", appConfig.background
         resValue "color", "app_accent", appConfig.accent
         resValue "color", "ic_launcher_background", appConfig.background

@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Leaflitter: moss, gold, parchment (the Due Today widget; the launcher icon is PNGs from scripts/make-icons.js) -->
+    <!-- Leaflitter: leaf-litter brown, leaf green, parchment (the Due Today widget; the launcher icon is PNGs from scripts/make-icons.js) -->
     <color name="iso_gold">#FFB9EAA0</color>
     <color name="iso_parchment">#FFEFE6D0</color>
     <color name="iso_parchment_dim">#B3EFE6D0</color>
+    <color name="iso_muted">#FFB3AB94</color>
+    <color name="iso_due">#FFE3A857</color>
+    <color name="iso_late">#FFEE8D6E</color>
+    <color name="iso_widget_bg">#FF140B06</color>
 </resources>

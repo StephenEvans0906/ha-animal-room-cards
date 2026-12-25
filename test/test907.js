@@ -143,7 +143,7 @@ assert.ok(/call\.reject\(/.test(plugin) && /call\.resolve\(\["ok": true\]\)/.tes
 assert.ok(/class ReptileViewController: CAPBridgeViewController/.test(view) && /override public func capacitorDidLoad\(\)/.test(view) && /registerPluginInstance\(ReptileWidgetPlugin\(\)\)/.test(view), "registered the Capacitor 9 way");
 assert.ok(/forInfoDictionaryKey: "ReptileAppGroup"/.test(store) && /UserDefaults\(suiteName:/.test(store), "the App Group's UserDefaults, named by the build");
 assert.ok(!/"group\.[a-z]/.test(store + plugin + widget), "no App Group written in Swift");
-assert.ok(/@main\s+struct \w+: Widget/.test(widget) && /\.supportedFamilies\(\[\.systemSmall, \.systemMedium\]\)/.test(widget), "a small and medium widget");
+assert.ok(/@main\s+struct \w+: Widget/.test(widget) && /\.supportedFamilies\(\[\.systemSmall, \.systemMedium, \.systemLarge\]\)/.test(widget), "a small, medium and large widget");
 assert.ok(/kind: ReptileWidgetStore\.kind/.test(widget) && /kind = "ReptileWidget"/.test(store));
 // the forest-green theme (Dec 2026) with the orange accent
 for (const hex of ["0x06140A", "0xF0A344", "0xDC664D", "0xE8A640", "0x93B46C"]) assert.ok(widget.includes(hex), `widget color ${hex}`);

@@ -219,3 +219,24 @@ main input:not([type=checkbox]) { display: block; width: 100%; margin-top: 4px; 
 main .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; } main .row2 label { display: block; }
 main .card .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 main .card .acts .btn { flex: 1 1 9rem; }
+
+/* large text (the "bigtext" class, set by rapp.js fitText when the screen is under ~21 rem wide): stack instead of cutting words */
+.kv > span { overflow-wrap: break-word; }
+.bigtext .kv { grid-template-columns: 1fr; }
+.bigtext .kv > span:nth-child(even) { margin-bottom: 6px; }
+.bigtext .sheet .row2, .bigtext main .row2 { grid-template-columns: 1fr; }
+.sheet input, .sheet select, .sheet textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.bigtext .tabs { flex-wrap: wrap; }
+.bigtext .tabs button { flex: 1 1 auto; padding: 0 12px; }
+.bigtext .tabs button + button { border-left: 0; }
+.nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.nav button { min-width: 0; }
+.nav button > span:not(.ni):not(.badge) { max-width: 100%; font-size: min(1em, 3.6vw); overflow-wrap: normal; }
+.bigtext .studio button { flex-wrap: wrap; }
+.mlist .mt { overflow-wrap: break-word; }
+.bigtext .appbar h1 { min-width: 0; }
+.lrow .lacts .qb { min-width: 48px; }
+.nav .badge { background: var(--late); color: #1a0b05; font-weight: 800; }
+.bigtext .studio .mt { flex: 1 1 calc(100% - 64px); }
+.bigtext .studio .sbadge { margin-left: 58px; }
+.frow .fn > span { display: block; } /* each freezer line on its own row ("… Each" then "Last Restock …") */

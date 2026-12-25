@@ -45,13 +45,13 @@ assert.strictEqual(build([it("Kermit", { id: "k", group: "Frog" })], []).animals
 {
   const L = [log({ type: "weight", animalId: "k", grams: 60, date: "2026-11-01" }), log({ type: "weight", animalId: "k", grams: 80, date: "2026-12-20" }), log({ type: "feed", animalId: "k", preyG: 1, date: "2026-12-22" })];
   let a = build([it("Kermit", { id: "k", group: "amphibian", feedMode: "log", trackWeight: false, preyPct: [5, 10] })], L).animals[0];
-  assert.strictEqual(a.trackWeight, false); assert.strictEqual(a.prey, null); assert.strictEqual(a.growth, null);
+  assert.strictEqual(a.trackWeight, false); assert.strictEqual(a.preySize, null); assert.strictEqual(a.growth, null);
   assert.ok(!a.alerts.some((x) => x.k === "prey" || x.k === "weight"));
   a = build([it("Kermit", { id: "k", group: "amphibian", feedMode: "log", trackWeight: true, preyPct: [5, 10] })], L).animals[0];
-  assert.ok(a.prey && a.prey.state === "up", "turned on, with its own prey range, the check works");
+  assert.ok(a.preySize && a.preySize.state === "up", "turned on, with its own prey range, the check works");
   // a snake on Don't Track: no prey check either
   a = build([it("Pip", { id: "p", group: "snake", feedMode: "none" })], [log({ type: "weight", animalId: "p", grams: 100, date: T })]).animals[0];
-  assert.strictEqual(a.prey, null);
+  assert.strictEqual(a.preySize, null);
 }
 
 // 5. quarantine and a medication course: the quarantined animal's rows come after everyone else's

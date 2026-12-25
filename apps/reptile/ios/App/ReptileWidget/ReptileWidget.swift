@@ -1,17 +1,20 @@
 import SwiftUI
 import WidgetKit
 
-// The "Due Today" home screen widget (small and medium), the iPhone side of android/.../ReptileWidget.java: it draws
-// the JSON the app last gave ReptileWidget.update (ReptileWidgetStore, in the App Group). No data yet says
-// "Open <app name> To Load". A tap anywhere opens the app (a widget with no link opens its app).
+// The "Due Today" home screen widget (small, medium and large), the iPhone side of android/.../ReptileWidget.java: it
+// draws the JSON the app last gave ReptileWidget.update (ReptileWidgetStore, in the App Group), today's part of the week
+// the app sends. The look follows the Dec 2026 widget review: the orange title with the date (or the count, on small)
+// under it, a row per animal with a state dot, the task in the state's color, "+N More" and when it was updated. Small
+// and large use two-line rows, medium one-line rows. No data yet says "Open <app name> To Load". A tap anywhere opens
+// the app (a widget with no link opens its app).
 
 @main
 struct DueTodayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: ReptileWidgetStore.kind, provider: ReptileProvider()) { ReptileWidgetView(entry: $0) }
             .configurationDisplayName("Due Today")
-            .description("What's Due Today Across Your Animals. Tap To Open The App.")
-            .supportedFamilies([.systemSmall, .systemMedium])
+            .description("What's due today across your animals. Tap to open the app.")
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
             .contentMarginsDisabled() // the widget draws its own padding
     }
 }
@@ -65,7 +68,9 @@ struct ReptileWidgetView: View {
     let entry: ReptileEntry
     @Environment(\.widgetFamily) private var family
 
-    private var maxRows: Int { family == .systemSmall ? 3 : 4 }
+    /// rows that fit: small 2 two-line rows, medium 3 one-line rows, large 8 two-line rows (as on Android, never half a row)
+    private var maxRows: Int { family == .systemSmall ? 2 : family == .systemMedium ? 3 : 8 }
+    private var twoLine: Bool { family != .systemMedium }
 
     private var rows: [ReptileWidgetData.Row] {
         (entry.data?.rows ?? []).filter { !($0.name ?? "").trimmingCharacters(in: .whitespaces).isEmpty || !($0.text ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
@@ -76,63 +81,93 @@ struct ReptileWidgetView: View {
             .padding(14)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .widgetBackground(ReptileLook.background)
+            .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private var content: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(header)
-                .font(.system(size: family == .systemSmall ? 15 : 16, weight: .bold))
-                .foregroundColor(ReptileLook.accent)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            if entry.data == nil {
-                Spacer(minLength: 0)
-                Text("Open \(ReptileWidgetStore.appName) To Load")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(ReptileLook.muted)
-                    .lineLimit(3)
-                Spacer(minLength: 0)
-            } else if rows.isEmpty {
-                Spacer(minLength: 0)
-                Text(nonEmpty(entry.data?.empty) ?? "All Caught Up")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(ReptileLook.ok)
-                    .lineLimit(2)
-                Spacer(minLength: 0)
-            } else {
-                let shown = rows.count > maxRows ? Array(rows.prefix(maxRows - 1)) : rows
-                ForEach(Array(shown.enumerated()), id: \.offset) { _, r in row(r) }
-                if rows.count > maxRows {
-                    Text("+\(rows.count - shown.count) More")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(ReptileLook.muted)
-                }
-                Spacer(minLength: 0)
-            }
-            if let s = stamp {
-                Text(s)
-                    .font(.system(size: 10))
+        VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.system(size: family == .systemSmall ? 15 : 17, weight: .semibold))
+                    .foregroundColor(ReptileLook.accent)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                Text(subLine)
+                    .font(.system(size: 12))
                     .foregroundColor(ReptileLook.muted)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+            }
+            if entry.data == nil || entry.data?.stale == true || rows.isEmpty {
+                Spacer(minLength: 0)
+                Text(messageTitle)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(ReptileLook.ok)
+                    .lineLimit(2)
+                if let m = messageSub {
+                    Text(m).font(.system(size: 12)).foregroundColor(ReptileLook.muted).lineLimit(3)
+                }
+                Spacer(minLength: 0)
+            } else {
+                let shown = Array(rows.prefix(maxRows))
+                ForEach(Array(shown.enumerated()), id: \.offset) { _, r in row(r) }
+                Spacer(minLength: 0)
+                HStack {
+                    if rows.count > shown.count {
+                        Text("+\(rows.count - shown.count) More")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundColor(ReptileLook.accent)
+                    }
+                    Spacer(minLength: 4)
+                    // small holds "+N More" or the time, not both
+                    if let s = stamp, !(family == .systemSmall && rows.count > shown.count) {
+                        Text(s).font(.system(size: 10)).foregroundColor(ReptileLook.muted).lineLimit(1)
+                    }
+                }
             }
         }
     }
 
     private func row(_ r: ReptileWidgetData.Row) -> some View {
-        let name = nonEmpty(r.name), text = nonEmpty(r.text)
-        let line: Text = {
-            var t = Text("● ").foregroundColor(ReptileLook.color(r.state))
-            if let name { t = t + Text(name).bold().foregroundColor(ReptileLook.text) }
-            if name != nil, text != nil { t = t + Text(" · ").foregroundColor(ReptileLook.muted) }
-            if let text { t = t + Text(text).foregroundColor(ReptileLook.color(r.state)) }
-            return t
-        }()
-        return line
-            .font(.system(size: family == .systemSmall ? 12 : 13))
-            .lineLimit(family == .systemSmall ? 2 : 1)
+        let name = nonEmpty(r.name), text = nonEmpty(r.text), color = ReptileLook.color(r.state)
+        return HStack(alignment: twoLine ? .top : .center, spacing: 6) {
+            Text("●").font(.system(size: 10)).foregroundColor(color).padding(.top, twoLine ? 3 : 0).accessibilityHidden(true)
+            if twoLine {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(name ?? text ?? "").font(.system(size: 14, weight: .medium)).foregroundColor(ReptileLook.text).lineLimit(1)
+                    if name != nil, let text { Text(text).font(.system(size: 12)).foregroundColor(color).lineLimit(1) }
+                }
+            } else {
+                Text(name ?? text ?? "").font(.system(size: 14, weight: .medium)).foregroundColor(ReptileLook.text).lineLimit(1)
+                Spacer(minLength: 6)
+                if name != nil, let text { Text(text).font(.system(size: 13)).foregroundColor(color).lineLimit(1).layoutPriority(1) }
+            }
+        }
     }
 
     private var header: String { nonEmpty(entry.data?.header) ?? "Due Today" }
+    private var lateCount: Int { rows.filter { $0.state == "late" }.count }
+    /// small: "Due Today" with the count under it ("Nothing Due Today" doesn't fit); medium and large: the count, the date under it
+    private var title: String { family == .systemSmall ? "Due Today" : header }
+    private var subLine: String {
+        let late = lateCount > 0 ? " · \(lateCount) Late" : ""
+        if family == .systemSmall, entry.data != nil, entry.data?.stale != true {
+            if header.hasSuffix(" Due Today"), header.first?.isNumber == true { return header.replacingOccurrences(of: " Today", with: "") + late }
+            if header.hasPrefix("Nothing") { return "Nothing Due" }
+        }
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US"); f.dateFormat = "EEE, MMM d"
+        return f.string(from: entry.date) + late
+    }
+    private var messageTitle: String {
+        if entry.data == nil { return "Open \(ReptileWidgetStore.appName) To Load" }
+        if entry.data?.stale == true { return "Open \(ReptileWidgetStore.appName) To Update" }
+        return nonEmpty(entry.data?.empty) ?? "All Caught Up"
+    }
+    private var messageSub: String? {
+        if entry.data == nil { return "Feeds and care due today show here." }
+        if entry.data?.stale == true { return "It shows a week ahead from when the app was last opened." }
+        return (entry.data?.empty ?? "").hasPrefix("Add") ? "Tap to open \(ReptileWidgetStore.appName)." : nil
+    }
 
     /// "Updated 8:05 AM" today, "Updated Dec 23, 8:05 AM" another day.
     private var stamp: String? {
