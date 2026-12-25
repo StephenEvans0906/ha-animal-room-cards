@@ -32,6 +32,7 @@ async function cork(www, build, store) {
 (async () => {
   const www = path.join(tmp, "corkbark");
   fs.cpSync(path.join(ROOT, "apps/reptile/www"), www, { recursive: true });
+  fs.rmSync(path.join(www, "link.js"), { force: true }); // the test builds' owner-only link (gitignored): a store build's configure.js (REPTILE_RELEASE=1) leaves it out
   fs.copyFileSync(path.join(ROOT, "app/www/reptilelogic.js"), path.join(www, "reptilelogic.js"));
   const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "apps/reptile/app.config.json"), "utf8"));
   for (const f of R.files(www)) fs.writeFileSync(f, R.strip(fs.readFileSync(f, "utf8")));

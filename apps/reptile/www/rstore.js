@@ -63,7 +63,8 @@
     db.remove = (list, uid, now = Date.now()) => {
       const i = db.lists[list].findIndex((x) => x.uid === uid); if (i < 0) return false;
       const [it] = db.lists[list].splice(i, 1), id = (parse(it.description) || {}).id;
-      if (id) db.lists.deleted.push({ uid: newUid(), summary: `${list}:${id}`, status: "needs_action", description: JSON.stringify({ id, list, at: now, v: 1 }) });
+      // the Reptile Room card's shape (todo.reptile_deleted): summary = the id, {id, list, deleted, summary, v}
+      if (id) db.lists.deleted.push({ uid: newUid(), summary: String(id), status: "needs_action", description: JSON.stringify({ id: String(id), list, deleted: now, summary: it.summary, v: 1 }) });
       return true;
     };
     db.snapshot = () => JSON.stringify({ lists: db.lists, settings: db.settings });

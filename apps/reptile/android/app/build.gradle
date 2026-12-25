@@ -30,6 +30,8 @@ android {
         // names and colors from app.config.json (no copies in res/values)
         resValue "string", "package_name", appConfig.appId
         resValue "string", "custom_url_scheme", appConfig.appId
+        // the deep link Home Assistant's sign-in returns to (<app ID>://auth-callback), used only by the debug manifest
+        manifestPlaceholders = [authScheme: appConfig.appId]
         resValue "string", "brand_name", appConfig.appName
         resValue "string", "widget_name", appConfig.appName + ": Due Today"
         resValue "string", "widget_load", "Open " + appConfig.appName + " To Load"

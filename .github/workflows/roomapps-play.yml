@@ -79,6 +79,8 @@ jobs:
       - name: "Corkbark: the web app, stamped as a Play build (no GitHub update check, no test switches)"
         if: inputs.app == 'corkbark'
         working-directory: apps/reptile
+        env:
+          REPTILE_RELEASE: "1"
         run: |
           node scripts/configure.js
           printf '{"number": %s, "commit": "%s", "date": "%s", "store": "play", "proForAll": %s}\n' "${{ github.run_number }}" "${{ github.sha }}" "$(date -u +%Y-%m-%d)" "$PRO_FOR_ALL" > www/build.json

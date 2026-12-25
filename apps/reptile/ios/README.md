@@ -26,7 +26,9 @@ because there's no Mac on the Home Assistant box and Codemagic was out of minute
 ## Every build (Mac or Codemagic), from `apps/reptile`
 ```
 npm ci
-node scripts/configure.js      # writes capacitor.config.json, www/config.js, ios/App/Reptile.xcconfig
+REPTILE_RELEASE=1 node scripts/configure.js   # writes capacitor.config.json, www/config.js, ios/App/Reptile.xcconfig;
+                                              # REPTILE_RELEASE=1 leaves out www/link.js (the owner-only Home Assistant
+                                              # link): an iPhone build never has it (docs/launch/roomapps-sync.md)
 npx cap sync ios               # copies www into the app, makes CapApp-SPM/symlinks, refreshes Package.swift
 ```
 Then open `ios/App/App.xcodeproj` (there is no .xcworkspace with SPM) and build the `App` scheme. Xcode makes the scheme

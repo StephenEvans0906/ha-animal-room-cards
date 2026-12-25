@@ -23,6 +23,7 @@ try {
   // Corkbark: the committed www, as roomapps-play.yml stamps it
   const cork = path.join(tmp, "corkbark");
   copy("apps/reptile/www", cork);
+  fs.rmSync(path.join(cork, "link.js"), { force: true }); // the test builds' owner-only link (gitignored): a store build's configure.js (REPTILE_RELEASE=1) leaves it out
   fs.copyFileSync(path.join(ROOT, "app/www/reptilelogic.js"), path.join(cork, "reptilelogic.js"));
   fs.writeFileSync(path.join(cork, "build.json"), JSON.stringify({ number: 41, commit: "abc1234", date: "2026-12-25", store: "play", proForAll: false }));
   const ccfg = JSON.parse(read("apps/reptile/app.config.json"));

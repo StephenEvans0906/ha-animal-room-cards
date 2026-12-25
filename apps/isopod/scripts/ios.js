@@ -28,5 +28,7 @@ fs.writeFileSync(path.join(iconSet, "Contents.json"), JSON.stringify({ images: [
 const plist = path.join(appDir, "Info.plist");
 const name = /"test": true/.test(fs.readFileSync(path.join(here, "www", "appconfig.js"), "utf8")) ? cfg.testName : cfg.appName;
 fs.writeFileSync(plist, fs.readFileSync(plist, "utf8").replace(/(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]*(<\/string>)/, `$1${name}$2`));
+// an iPhone build never has the owner-only Home Assistant link (Siphon's iPhone build strips it the same way)
+fs.rmSync(path.join(here, "www", "link.js"), { force: true });
 run("npx cap sync ios");
 console.log(`iOS project ready (${cfg.appId}, ${name}, App Group ${GROUP})`);
