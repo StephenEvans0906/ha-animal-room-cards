@@ -3876,18 +3876,22 @@ class FishRoomCard extends RoomCardBase {
   }
   _adSince(t, sid) { return AUTODOSE.list(t).filter((x) => String(x.sid || x.id) === sid).map((x) => x.from).sort()[0] || ""; }
   // the tank page's Automatic Doses: its pump lines and the button that sets them up (only where a pump could matter: the
-  // tank has lines, Regular Doses, or a supply has a bottle size)
+  // tank has lines, Regular Doses, or a dose logged from a supply with a bottle size)
   _adTankHtml(t) {
     if (!t || t.planned || t.archived || t.broken || this._isPaused(t)) return "";
     const ls = AUTODOSE.lines(t), today = todayStr();
     // (the dashboard is unchanged until a tank has a pump line: the button to set one up is the app's)
-    if (!ls.length && (!this._app() || (!(t.doses || []).length && !this._supList().some((x) => SUPRUN.sizeMl(x))))) return "";
+    // (with none, the app's link shows on a tank with Regular Doses or a logged dose from a bottle; else it's in ⋮)
+    if (!ls.length && (!this._app() || (!(t.doses || []).length && !t.logs.slice(-60).some((l) => { const m = l._d && l._d.type === "dose" && this._supMatch(l._d.what); return m && SUPRUN.sizeMl(m); })))) return "";
     const rows = ls.map((x) => {
       const sid = String(x.sid || x.id), on = !x.to, since = this._adSince(t, sid);
       const st = !on ? `<span class="warnc small">⏸️ Paused</span>` : x.from > today ? `<span class="muted small">Starts ${esc(prettyShort(x.from))}</span>` : `<span class="muted small">Counting Since ${esc(prettyShort(since))}</span>`;
       return `<div class="kv"><span>⚙️ ${esc(titleName(x.what))}<br><span class="muted small">${esc(AUTODOSE.doseTxt(x))} · ${esc(AUTODOSE.daysTxt(x))}</span></span><span>${st}</span></div>`;
     }).join("");
-    return `${this._sect("Automatic Doses")}${rows || `<div class="muted small">On a dosing pump? Siphon can count its doses for you, so the bottle's forecast stays right.</div>`}<button class="primary alt small adopen" data-adopen="${esc(t.uid)}" style="min-height:48px;margin-top:6px">⚙️ ${ls.length ? "Change Automatic Doses" : "Set Up Automatic Doses"}${this._pro() ? "" : " · Siphon Pro"}</button>`;
+    // (none yet: one quiet link, not a section)
+    const pro = this._pro() ? "" : " · Siphon Pro";
+    if (!ls.length) return `<button class="link small adopen" data-adopen="${esc(t.uid)}" style="min-height:48px;display:block">⚙️ Dosing Pump? Set Up Automatic Doses${pro}</button>`;
+    return `${this._sect("Automatic Doses")}${rows}<button class="primary alt small adopen" data-adopen="${esc(t.uid)}" style="min-height:48px;margin-top:6px">⚙️ Change Automatic Doses${pro}</button>`;
   }
   // @lazy extras (dashboard bundle: fetched on first use, build/build.js; the app and tests load this file whole)
   _adOpen(uid) {
@@ -4013,11 +4017,13 @@ class FishRoomCard extends RoomCardBase {
     for (const x of t.doses || []) if (+x.every > 0) out.push([`dose:${nameKey(x.what)}`, `${titleName(x.what)} Dose`, +x.every]);
     return out;
   }
+  // a pond or outdoor tub (by name or the Goldfish / Coldwater preset): where Seasonal Schedules sits on the Overview
+  _seLikely(t) { return this._app() && (/pond|tub|outdoor|patio|garden/i.test(t.name) || t.waterPreset === "coldwater"); }
   _seTankHtml(t) {
     if (!t || t.planned || t.archived || t.broken || this._isPaused(t)) return "";
     const ks = this._seKeys(t); if (!ks.length) return "";
     const set = ks.map(([k, label]) => [label, SEASON.of(t, k)]).filter(([, r]) => r);
-    if (!set.length && !this._app()) return ""; // (the dashboard is unchanged until a rule is set)
+    if (!set.length && !this._seLikely(t)) return ""; // (the dashboard is unchanged until a rule is set; the app shows the link on a pond, else in ⋮)
     return `${set.map(([label, r]) => `<div class="kv"><span>🍂 ${esc(label)}</span><span class="muted small">${esc(SEASON.txt(r))}</span></div>`).join("")}<button class="link small" data-seopen="${esc(t.uid)}" style="min-height:48px">🍂 Seasonal Schedules${set.length ? ` · ${set.length} Set` : ""}</button>`;
   }
   // @lazy extras (dashboard bundle: fetched on first use, build/build.js; the app and tests load this file whole)
@@ -6311,7 +6317,7 @@ class FishRoomCard extends RoomCardBase {
       const cl = courses.map((x) => { const r = run.includes(x); return `💊 ${esc(titleName(x.what))}${r ? ` · Day ${daysBetween(x.start, today) + 1} Of ${x.days}` : x.ended ? " · Ended" : " · Finished"}`; }).join("<br>");
       if (d.outcome) return `<div class="kv hlcase muted"><span>🩺 ${esc(title)}</span><span>${esc(hlOutcome(d))} ${esc(pretty(d.closed))}</span></div>`;
       return `<div class="hlcase"><div class="kv"><span class="lsname">${ph ? this._phThumb(key, "", title) : ""}<span class="lsn">🩺 ${esc(title)}${d.note ? `<br><span class="muted small">${esc(this._noteShown ? this._noteShown(d.note) : d.note)}</span>` : ""}</span></span><span>Ongoing${day ? ` · Day ${day}` : ""}<br><span class="muted small">Since ${esc(pretty(d.date))}</span></span></div>${cl ? `<div class="small hlcourse">${cl}</div>` : ""}
-        ${act ? `<div class="gbtns hlbtns">${run.length ? "" : `<button class="primary alt small" data-hltreat="${esc(d.id)}" ${busy ? "disabled" : ""}>💊 Start Treatment</button>`}<button class="primary small" data-hlrec="${esc(d.id)}" aria-label="Recovered: ${esc(title)}" ${busy ? "disabled" : ""}>✅ Recovered</button><button class="primary alt small" data-hllost="${esc(d.id)}" aria-label="Lost: ${esc(title)}" ${busy ? "disabled" : ""}>Lost</button>${ph ? this._phBtn(key, title, "📷 Add Photo") : ""}</div>` : ""}</div>`;
+        ${act ? `<div class="gbtns hlbtns">${run.length ? "" : `<button class="primary alt small" data-hltreat="${esc(d.id)}" ${busy ? "disabled" : ""}>💊 Start Treatment</button>`}<button class="primary small" data-hlrec="${esc(d.id)}" aria-label="Recovered: ${esc(title)}" ${busy ? "disabled" : ""}>✅ Recovered</button><button class="primary alt small" data-hllost="${esc(d.id)}" aria-label="Lost: ${esc(title)}" ${busy ? "disabled" : ""}>Lost</button>${ph ? this._phBtn(key, title, "📷 Photo") : ""}</div>` : ""}</div>`;
     };
     return `<div class="hlblock">${this._sect("Health")}${open.map(row).join("")}${shut.map(row).join("")}</div>`;
   }

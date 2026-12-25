@@ -77,6 +77,9 @@
   const recOf = (card, t) => obj(raw(card, t).cycling);
   const testsOf = (t) => (t.logs || []).map((l) => l && l._d).filter((x) => x && x.type === "test" && isDate(x.date)).map((x) => ({ date: x.date, nh3: x.p_nh3, no2: x.p_no2, no3: x.p_no3 }));
   const can = (t) => t && !t.broken && !t.archived && t.uid && t.id;
+  const NEW_DAYS = 120;
+  const recent = (t) => !isDate(t.started) || between(t.started, today()) <= NEW_DAYS
+    || testsOf(t).some((x) => between(x.date, today()) <= 30 && ((num(x.nh3) || 0) >= ZERO || (num(x.no2) || 0) >= ZERO));
   const stageOf = (card, t, r) => stage(testsOf(t), isDate(r && r.since) ? r.since : "", today());
 
   // ---------- drawing (the tank page's Overview) ----------
@@ -187,8 +190,10 @@
     if (!C || C.prototype._cycHooked) return;
     C.prototype._cycHooked = true;
     C.prototype._cycAddHtml = function () { try { bindOnce(this); return this._app && this._app() ? addHtml(this) : ""; } catch (e) { return ""; } };
-    // the ⋮ menu's Track Cycling (applayout.js asks): a tank that isn't archived and isn't being tracked
-    C.prototype._cycOn = function (t) { try { bindOnce(this); const r = can(t) ? recOf(this, t) : null; return can(t) && !(r && r.on); } catch (e) { return false; } };
+    // the ⋮ menu's Track Cycling (applayout.js asks): a tank that isn't archived and isn't being tracked, and could be
+    // cycling: started in the last NEW_DAYS (or no start date), tracked before, or a test in the last 30 days read
+    // ammonia or nitrite (a crash or a new filter); a long-settled tank's menu stays short
+    C.prototype._cycOn = function (t) { try { bindOnce(this); const r = can(t) ? recOf(this, t) : null; return can(t) && !(r && r.on) && (!!r || recent(t)); } catch (e) { return false; } };
     // the box's state lives only while the Add Tank form is open (closed without saving: the next one starts unchecked)
     const draw = C.prototype._render;
     C.prototype._render = function (...a) { if (this._cycAdd && !(this._state && this._state.modal === "addtank")) this._cycAdd = null; return draw.apply(this, a); };
@@ -216,8 +221,8 @@
 .cyc { border: 1px solid var(--t-line); border-radius: 14px; padding: 12px 14px; margin: 12px 0; background: var(--a-s1, rgba(124,196,255,.05)); display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
 .cyc .cyct { margin: 0; font-size: 1.02em; font-weight: 600; color: var(--a-tx, var(--t-ink)); }
 .cyc .cych { display: flex; flex-direction: column; gap: 2px; }
-.cyc .cycsteps { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.cyc .cycst { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px 4px 4px; border-radius: 20px; border: 1px solid var(--t-line); color: var(--a-mu, var(--t-soft, #9fb3b8)); }
+.cyc .cycsteps { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cyc .cycst { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: .88em; line-height: 1.2; color: var(--a-mu, var(--t-soft, #9fb3b8)); }
 .cyc .cycst.on { border-color: var(--t-accent, #0b8f84); color: var(--a-tx, var(--t-ink)); font-weight: 600; }
 .cyc .cycst.done { color: var(--a-tx, var(--t-ink)); }
 .cyc .cycdot { flex: none; width: 30px; height: 30px; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid currentColor; font-size: .9em; }
@@ -225,6 +230,7 @@
 .cyc .cyclooks b { color: var(--t-accent, #0b8f84); }
 .cyc .cycbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .cyc .cycbtns > button { min-height: 48px; max-width: 100%; white-space: normal; }
+.cyc .cycbtns > .link { padding-left: 8px; padding-right: 8px; }
 .cyc .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .cycfin { flex-direction: column; }
 .cycfin .bad, .cyc .bad { font-weight: 600; }`;

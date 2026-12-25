@@ -147,7 +147,8 @@
     const byId = new Map(card._model().tanks.filter((t) => t && t.id).map((t) => [t.id, t]));
     const out = [];
     for (const r of rows) {
-      const t = byId.get(r.tank), mine = t ? forTank(all, t.id) : [], trip = onDay(mine, d);
+      // (Room Equipment, no one tank's: a Whole Room trip covers it)
+      const t = byId.get(r.tank), mine = t ? forTank(all, t.id) : r.room ? all.filter((x) => x.room) : [], trip = onDay(mine, d);
       if (!trip) {
         // a later day after a trip: the overdue days on the trip don't count (today's rows come from the fixed model)
         if (fut && r.late > 0 && mine.length) { const n = lateDays(addDays(d, -r.late), d, ranges(mine)); if (n !== r.late) { out.push({ ...r, late: n, lateText: n ? `${n}d Late` : "Due Today", text: `${r.sub} · ${r.title}${n ? ` · Overdue ${n}d` : ""}` }); continue; } }
