@@ -32,15 +32,28 @@
   // days of leeway before a nudge: 2 for a daily or two-daily task, else 40% of the rhythm (6 days: nudged on day 8)
   const graceOf = (every) => (every <= 2 ? 2 : Math.max(1, Math.round(every * 0.4)));
 
+  // Away Dates (app/www/away.js; tests 2040-2049): days the keeper was away don't count. A gap that holds a trip is the
+  // gap without the trip's days (a weekly water change either side of a 10-day trip is still weekly), the days since the
+  // last time leave them out too, and nothing is late or nudged on a day away. away: [[from, to], ...] (dates, both in).
+  const awayOf = (away) => (Array.isArray(away) ? away : []).filter((r) => Array.isArray(r) && real(r[0]) && real(r[1]) && r[0] <= r[1]).map((r) => [dn(r[0]), dn(r[1])]);
+  // how many days from a to b (day numbers, both in) are inside a trip (trips that overlap are counted once)
+  const awayIn = (rs, a, b) => { if (!rs.length || b < a) return 0; let n = 0; for (let d = a; d <= b; d++) if (rs.some((r) => d >= r[0] && d <= r[1])) n++; return n; };
+  const isAway = (rs, d) => rs.some((r) => d >= r[0] && d <= r[1]);
+  // the days since h.last on the date d, leaving out the days away
+  const sinceOn = (h, d) => { if (!h || !real(d)) return 0; const rs = h.away || [], a = dn(h.last), b = dn(d); return Math.max(0, b - a - awayIn(rs, a + 1, b)); };
+  // the first date (from h.last on) whose days since, without days away, reach n
+  const dateAt = (h, n) => { const rs = h.away || []; let d = dn(h.last), k = 0; while (k < n) { d++; if (!isAway(rs, d)) k++; if (d - dn(h.last) > 4000) break; } return ds(d); };
+
   // The rhythm of one task, or null when there is none to speak of. dates: "YYYY-MM-DD" strings in any order.
   // Returns {every, n (dates it rests on), last, since, next (last + every), lateFrom / stopAfter (days since the last
   // time between which it nudges), state: "ontrack" | "late" | "quiet" (past stopAfter: stopped nudging), changed}
-  function learn(dates, today) {
+  // away (optional): the keeper's Away Dates as [[from, to], ...]; with it the result also has `away` (for nudgeDays)
+  function learn(dates, today, away) {
     if (!real(today) || !Array.isArray(dates)) return null;
     const u = [...new Set(dates.filter((d) => real(d) && d <= today))].sort();
     if (u.length < MIN_GAPS + 1) return null;
-    const gaps = [];
-    for (let i = 1; i < u.length; i++) gaps.push(between(u[i - 1], u[i]));
+    const rs = awayOf(away), gaps = [];
+    for (let i = 1; i < u.length; i++) { const a = dn(u[i - 1]), b = dn(u[i]); gaps.push(Math.max(1, b - a - awayIn(rs, a + 1, b - 1))); }
     const recent = gaps.slice(-WINDOW);
     const m0 = median(recent);
     const kept = recent.filter((g) => g >= m0 / 2.5 && g <= m0 * 2.5); // one-off outliers out
@@ -54,10 +67,13 @@
     // steady: most of the gaps it rests on sit near the usual
     const near = basis.filter((g) => Math.abs(g - every) <= tol(every)).length;
     if (near / basis.length < 0.6) return null;
-    const last = u[u.length - 1], since = between(last, today);
+    const last = u[u.length - 1], since = between(last, today) - awayIn(rs, dn(last) + 1, dn(today));
     const lateFrom = every + graceOf(every), stopAfter = Math.max(every * 3, lateFrom + 7);
-    const state = since >= lateFrom ? (since <= stopAfter ? "late" : "quiet") : "ontrack";
-    return { every, n: changed ? 4 : kept.length + 1, last, since, next: addDays(last, every), lateFrom, stopAfter, state, changed };
+    // (away today: never late; it waits for the keeper to be back)
+    const state = isAway(rs, dn(today)) ? "ontrack" : since >= lateFrom ? (since <= stopAfter ? "late" : "quiet") : "ontrack";
+    const h = { every, n: changed ? 4 : kept.length + 1, last, since, next: addDays(last, every), lateFrom, stopAfter, state, changed };
+    if (rs.length) { h.away = rs; h.next = dateAt(h, every); }
+    return h;
   }
 
   // The days a phone nudge comes (Siphon Pro, through the daily reminder): the first late day, then every max(3, every)
@@ -65,6 +81,11 @@
   function nudgeDays(h, from, to) {
     if (!h || !real(from) || !real(to)) return [];
     const step = Math.max(3, h.every), out = [];
+    // with Away Dates: the same nudges, counted without the days away, and never on a day away
+    if (h.away && h.away.length) {
+      for (let k = 0, off = h.lateFrom; k < 3 && off <= h.stopAfter; k++, off += step) { const d = dateAt(h, off); if (d >= from && d <= to && !isAway(h.away, dn(d))) out.push(d); }
+      return out;
+    }
     for (let k = 0, off = h.lateFrom; k < 3 && off <= h.stopAfter; k++, off += step) {
       const d = addDays(h.last, off);
       if (d >= from && d <= to) out.push(d);
@@ -108,7 +129,7 @@
   const schedText = (h, sched) => `Set To ${everyText(+sched)} · You Usually Go ${h.every === 1 ? "Daily" : h.every}`;
   const useLabel = (h) => (h.every === 1 ? "Use My Usual: Every Day" : `Use My Usual ${h.every} Days`);
 
-  const api = { learn, nudgeDays, differs, median, addDays, between, real, everyText, everySentence, everyShort, noun, verbPhrase, nudgeText, tileText, phoneText, schedText, useLabel, ICON, WINDOW, MIN_GAPS };
+  const api = { learn, nudgeDays, sinceOn, differs, median, addDays, between, real, everyText, everySentence, everyShort, noun, verbPhrase, nudgeText, tileText, phoneText, schedText, useLabel, ICON, WINDOW, MIN_GAPS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.SiphonHabits = api;
 })(typeof window !== "undefined" ? window : typeof globalThis !== "undefined" ? globalThis : null);
