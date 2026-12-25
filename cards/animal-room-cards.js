@@ -4022,7 +4022,7 @@ class FishRoomCard extends RoomCardBase {
     return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><style>${SUPX_CSS}</style><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">🛒 Shopping List</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <div class="muted small">Supplies that are low or running low are added by themselves. Tap one when it's in the cart.</div>
       <div class="row2 shopadd"><label>Add An Item<input id="shop_new" maxlength="200" placeholder="e.g. Filter Floss"></label><button class="primary" id="shopaddb" ${busy ? "disabled" : ""}>➕ Add</button></div>
-      ${want.length ? want.map(row).join("") : `<div class="muted small" style="margin:10px 0">Nothing To Buy Right Now.</div>`}
+      ${want.length ? want.map(row).join("") : `<div class="muted small" style="margin:10px 0">Nothing to buy right now.</div>`}
       ${got.length ? `${this._sect("In The Cart")}${got.map(row).join("")}` : ""}
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="shopshare" ${want.length ? "" : "disabled"}>📤 Share List</button><button class="primary alt" id="shopcopy" ${want.length ? "" : "disabled"}>📋 Copy List</button></div>
       ${got.some((x) => !x.sup) ? `<div class="foot"><span></span><button class="link" id="shopclear" ${busy ? "disabled" : ""}>Clear Checked Items</button></div>` : ""}
