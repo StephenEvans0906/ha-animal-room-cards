@@ -652,7 +652,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     if (!P || !P.available()) return out;
     if (card._phRev !== P.rev) { card._phNewest = Object.create(null); card._phRev = P.rev; }
     const N = card._phNewest = card._phNewest || Object.create(null), need = [];
-    for (const t of list) { if (!t.id) continue; const k = P.tankKey(t.id); if (k in N) out[t.uid] = !!(N[k] && P.validData(N[k].data)); else need.push(k); }
+    for (const t of list) { if (!t.id) continue; const k = P.tankKey(t.id); if (k in N) out[t.uid] = !!(N[k] && (P.ok ? P.ok(N[k]) : P.validData(N[k].data))); else need.push(k); }
     if (need.length && !card._appPhLook) {
       card._appPhLook = true;
       Promise.all(need.map((k) => P.list(k).then((l) => { N[k] = l[0] || null; }, () => { N[k] = null; }))).then(() => {

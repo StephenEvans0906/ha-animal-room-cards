@@ -77,3 +77,53 @@ changed by less than run-to-run noise. Nothing on screen changes.
 - Every save still writes the whole log twice (main and `.new` copy) and journals it. That's the data-safety design,
   not changed here.
 - The stand-in phone reads files in a few ms. On a phone the 8 MB read over the Capacitor bridge comes on top of launch.
+
+## Taps In A Room With Photos (Dec 24, 2026, second pass)
+
+Branch `claude/siphon-perf2`. Still Chromium at 4x, but 412 x 915 and the room Stephen meant: 26 tanks, ~800 log entries,
+a 1280 px photo on every tank (as Siphon saves them; `test/perf/photoroom.js`, REPS=3). With photos every tap took
+0.4-0.9 s. Times below are the quickest of 3 rounds (tabs and search keys: the median of all of them).
+
+| Step | Before | After |
+|---|---|---|
+| Open a tank | 460 ms | 190 ms |
+| A tank page tab | 500-740 ms | 40 ms |
+| Log tab → another tab | 520 ms | 110 ms |
+| Close a tank | 435 ms | 80 ms |
+| Today → Tanks | 537 ms | 180 ms |
+| + Log (the Log sheet) / close it | 500 / 529 ms | 76 / 61 ms |
+| Search: open / each key | 699 / 87 ms | 73 / 40 ms |
+| Log sheet → Water Change form | 960 ms | 190 ms |
+| Save a Water Change (to its toast) | 1347 ms | 170 ms (the first save after start ~300-500 ms) |
+| Scrolling Tanks, slowest frame | 22 ms | 20-32 ms |
+
+What was slow, and the fixes:
+1. **Photos were put back from scratch on every redraw** (`_phFill`). Each tank card's photo (twice: the photo and its blurred
+   copy) was written into the page as a ~300 KB `data:` URL in HTML text, run through `esc()` and the full validity regex,
+   so every tap parsed ~15 MB of HTML and decoded 52 photos again. Now: a photo record is checked once (`ARC.photos.ok`,
+   a WeakSet), the img elements are made with the DOM and put back on the next redraw (same element: nothing decoded
+   again), and cards draw from a smaller copy (`ARC.photos.thumb`: 960 px for cards and the tank page's photo, 320 px for
+   small thumbnails; made once per photo off the main thread with `createImageBitmap`, a `blob:` URL). The full photo is
+   still what the photo viewer, Share Tank, the Tank Journal, backups and the widget use. Where a browser can't make the
+   smaller copy (jsdom, an old WebView) the photo is drawn as before.
+2. **The page under a popup was drawn again on every tap in it.** In the app the Tanks / Today page (`<ha-card>`) is now
+   kept when a redraw would draw it exactly the same (`_appPut`): only the tank page, the Log sheet or the popup on top is
+   drawn. A page changed by anything but a draw since (a MutationObserver) is drawn again, and the kept page's elements
+   get the same fresh listeners a new page would (the listeners the last draw added are recorded and taken off first,
+   so a tap still runs once). Half of a tap's time was that page.
+3. **A tank page tab redrew everything.** Every tab's panel is already drawn, so a tab now only shows the other panel
+   (`_appTabQuick`), unless the redraw would do more (a menu, form or popup open, the tour, or the + Log button coming back
+   when leaving the Log tab).
+4. **A save drew everything twice in a row** (`_logVia`, then the Log Something form clearing). Now once.
+5. **The species and plant guides' matches** for a tank's rows were worked out when the tank first opened (~0.1 s at 4x).
+   They're now worked out a tank at a time while the phone is idle after the start (`_appWarmSoon`; same results).
+
+Locked in by test1080 (jsdom: photos checked once and their img elements kept; the page under a popup kept and exactly
+what a fresh draw gives, buttons running once per tap, a hand-changed page drawn again; tabs without a redraw and then
+exactly what a redraw draws) and test1081 (Chromium, 4x, the room above, budgets about 2-3x the times above; the old
+code is over most of them).
+
+Left: opening a tank (190 ms) and Today → Tanks (180 ms) are still over 100 ms. That's the browser laying out a fresh tank
+page (~500 elements, all four tabs' panels) or a fresh Tanks page; drawing only what changed would mean drawing each part
+of the page on its own, a bigger change. A save (~170 ms) is under its 300 ms target. Measured in desktop Chromium:
+a phone's GPU draws photos differently, so the photo part of the gain may be smaller or larger there.
