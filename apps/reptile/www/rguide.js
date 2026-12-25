@@ -89,7 +89,9 @@
       e.prey ? ["Prey Size", `${rng(e.prey.grow, "%")} Of Body Weight Growing, ${rng(e.prey.adult, "%")} Adult`] : null,
       ["UVB", `${e.uvb || ""}${e.zone ? ` (Ferguson Zone ${e.zone})` : ""}`], ["Enclosure", e.encl ? `${e.encl} Minimum` : ""], ["Temperament", e.temp], ["Level", e.lvl]];
     const field = (k) => ({ "Day Temp": "day", "Night Temp": "night", "Basking Spot": "bask", "Humidity Day": "rh", "Humidity Night": "rhN", "Adult Size": "len", "Lifespan": "life", "Water Temp": "water", "Enclosure": "encl", "UVB": "uvb", "Diet": "diet" }[k] || (/^Feeding \(/.test(k) ? "feed" : ""));
-    return rows.filter((r) => r && r[1]).map(([k, v]) => [k, (e.unc || []).includes(field(k)) && !/^(None Needed|Fully Aquatic)$/.test(v) ? `About ${v}` : v]);
+    // "About" reads only before a number ("About 75–85 °F", "About Every 5–7 Days"); a word value says it after ("Daily (Approximate)")
+    const about = (v) => (/^(\d|Every )/.test(v) ? `About ${v}` : `${v} (Approximate)`);
+    return rows.filter((r) => r && r[1]).map(([k, v]) => [k, (e.unc || []).includes(field(k)) && !/^(None Needed|Fully Aquatic)$/.test(v) ? about(v) : v]);
   }
   // where each entry's values come from: e.src is ["rf:ball-python-care-guide", "rdb:genus=Python&species=regius", …]
   // (short key + the page's own path), e.checked the month it was last checked ("2026-12")

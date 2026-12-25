@@ -1,6 +1,6 @@
 // Isopod guide v2, on screen (test1121): an entry shows "Sources: … · Checked Dec 2026" (morphs too, and the colony's
 // guide block); an approximate entry says what is genus-level; the Springtails filter lists the five cultures; a springtail
-// entry adds a springtail culture (Kind set, no guide link, the culture's own card); picking for an isopod colony never
+// entry adds a springtail culture (Kind set, linked to that entry, with that species' care, test1260); picking for an isopod colony never
 // offers a springtail; toasts confirm; labels stay Title Case.
 const { boot, check, done } = require("./iso-boot.js");
 (async () => {
@@ -32,10 +32,10 @@ const { boot, check, done } = require("./iso-boot.js");
   check(/Folsomia candida/.test(a.$(".modal").textContent) && /Checked Dec 2026/.test(a.$(".modal").textContent) && !/Starter Price|Temperament|Protein & Calcium/.test(a.$(".modal").textContent), "a springtail entry: its care, sources, no isopod-only rows");
   check(/Add This Culture/.test(a.$("#gaddsp").textContent), "its button says Add This Culture");
   await a.click("#gaddsp", 80);
-  check(a.$("#newkind").value === "springtail" && a.$("#newname").value === "Temperate White Springtails" && a.$("#gsug").innerHTML === "", "the Add form opens as a springtail culture with the name and no guide line");
+  check(a.$("#newkind").value === "springtail" && a.$("#newname").value === "Temperate White Springtails" && /Care from the guide: Temperate White Springtails \(Folsomia candida\)/.test(a.$("#gsug").textContent), "the Add form opens as a springtail culture with the name and its guide line");
   await a.click("#addgo", 300);
   const sp = a.bins().find((x) => x.name === "Temperate White Springtails");
-  check(sp && sp.d.kind === "springtail" && !sp.d.guide && sp.d.care && /✅ Added Temperate White Springtails/.test(a.toast()), `it is added as a springtail culture (${a.toast()})`);
+  check(sp && sp.d.kind === "springtail" && sp.d.guide === "springtail-temperate-white" && /Folsomia candida/.test(sp.d.care.name) && /60-75°F/.test(sp.d.care.temperature) && /✅ Added Temperate White Springtails/.test(a.toast()), `it is added as a springtail culture (${a.toast()})`);
 
   // a colony: its guide block shows the sources; picking never offers a springtail
   await a.tab("colonies");

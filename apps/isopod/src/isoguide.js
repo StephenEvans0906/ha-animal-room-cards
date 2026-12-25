@@ -101,12 +101,16 @@
     if (!loaded) return [];
     const raw = strip(String(q || "")).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter((w) => w.length >= 2 && !/^\d+$/.test(w));
     const qt = tokens(q); if (!qt.length) return [];
-    // (while typing, the last word is kept as typed: "cubar" isn't made singular or matched loosely)
+    // (while typing, the last word is kept as typed: "cubar" isn't made singular or matched loosely; a whole plural
+    // typed, "dairy cows", still finds what the finished words find)
+    const whole = core(qt.slice());
     if (pre && raw.length === qt.length) qt[qt.length - 1] = raw[raw.length - 1];
     const qc = pre ? qt : core(qt), best = new Map(), glued = qt.join("");
     for (const ix of IDX) {
       let sc = score1(qc, ix, pre);
-      if (pre && sc < 90 && glued.length >= 4) { const sq = ix.str.replace(/ /g, ""); if (sq === glued) sc = 90; else if (sc < 55 && sq.startsWith(glued)) sc = 70; } // the whole name typed run together beats a longer name that starts with it
+      if (pre && sc < 55 && whole.length) sc = Math.max(sc, score1(whole, ix, false));
+      // a name typed run together ("Dairycow"), while typing and in a colony's own name
+      if (sc < 90 && glued.length >= 4) { const sq = ix.str.replace(/ /g, ""); if (sq === glued) sc = 90; else if (sc < 55 && sq.startsWith(glued)) sc = 70; } // the whole name typed run together beats a longer name that starts with it
       if (sc < 55) continue;
       const b = best.get(ix.e.id);
       if (!b || sc > b.score) best.set(ix.e.id, { score: sc, via: ix.label });
@@ -240,9 +244,10 @@
   const addPick = (card, name) => {
     const s = st(card);
     if (s.addGuide === "none") return { id: null, choices: [] };
-    if (s.addGuide && byId(s.addGuide)) return { id: s.addGuide, choices: [s.addGuide], picked: true };
+    // (a springtail culture picked in the guide, then the Kind switched to Isopods: not an isopod colony's species)
+    if (s.addGuide && byId(s.addGuide) && !isSpring(byId(s.addGuide))) return { id: s.addGuide, choices: [s.addGuide], picked: true };
     const m = match(name);
-    if (!m) return { id: null, choices: search(name, 3).filter((x) => x.score >= 60).map((x) => x.id) };
+    if (!m) return { id: null, choices: search(name, 3).filter((x) => x.score >= 60 && !isSpring(byId(x.id))).map((x) => x.id) };
     return m.id ? { id: m.id, choices: [m.id] } : { id: null, choices: m.choices };
   };
   const sugHtml = (card, name) => {
@@ -254,10 +259,19 @@
     return `<div class="muted small">${esc(lead)}</div><div class="gchips">${p.choices.map((id) => chip(`data-gadd="${esc(id)}"`, nameLine(byId(id)), id === p.id)).join("")}${chip('data-gadd="none"', "None Of These", st(card).addGuide === "none")}</div>`;
   };
   const addHtml = (card) => `${CSS}<div id="gsug" aria-live="polite">${sugHtml(card, "")}</div>`;
-  // what the new colony saves from the guide ({} for none, or a springtail culture)
+  // a springtail culture's guide entry: the one picked in the guide (Add This Culture), else one its name clearly is
+  const culturePick = (card, name) => {
+    const s = st(card);
+    if (s.addGuide === "none" || !ensure()) return null;
+    if (s.addGuide && isSpring(byId(s.addGuide))) return byId(s.addGuide);
+    const top = search(name, 1)[0];
+    return top && top.score >= 95 && isSpring(byId(top.id)) ? byId(top.id) : null;
+  };
+  // what the new colony saves from the guide ({} for none); a springtail culture takes its own entry's care
   const addData = (card, name) => {
     const r = card.shadowRoot;
-    if (((r.getElementById("newkind") || {}).value || "") === "springtail" || !ensure()) return {};
+    if (((r.getElementById("newkind") || {}).value || "") === "springtail") { const e = culturePick(card, name); return e ? { guide: e.id, tgt: targets(e), care: careCard(e) } : {}; }
+    if (!ensure()) return {};
     const p = addPick(card, name), e = p.id && byId(p.id);
     return e ? { guide: e.id, tgt: targets(e), care: careCard(e) } : {};
   };
@@ -281,7 +295,10 @@
   // the colony popup: the guide block above its care card
   const binHtml = (card, b) => {
     const d = b._d || {}, s = st(card);
-    if (d.kind === "springtail") return "";
+    if (d.kind === "springtail") {
+      const e = d.guide && ensure(card) && byId(d.guide);
+      return e ? `${CSS}${card._sect("Species Guide")}<div class="tname">${esc(e.n)}</div><div class="gsci">${esc(e.sci)} · springtail</div>${factsHtml(e)}${e.note ? `<div class="note gnote">${esc(e.note)}</div>` : ""}${srcLine(e) ? `<div class="muted small">${esc(srcLine(e))}</div>` : ""}` : "";
+    }
     if (!ensure(card)) return failed ? "" : `${card._sect("Species Guide")}<div class="muted small">⏳ Loading The Guide…</div>`;
     const e = d.guide && byId(d.guide);
     const pick = `<button class="link small" id="gpick">📖 ${e ? "Change" : "Pick From Guide"}</button>`;
@@ -438,8 +455,8 @@
     if (nn && box) {
       if (s.gPrefill) { nn.value = s.gPrefill.name; s.addGuide = s.gPrefill.id; if (s.gPrefill.kind && r.getElementById("newkind")) r.getElementById("newkind").value = s.gPrefill.kind; s.gPrefill = null; card._edClean = card._edSig ? card._edSig() : card._edClean; }
       const draw = () => {
-        const hide = ((r.getElementById("newkind") || {}).value || "") === "springtail";
-        box.innerHTML = hide ? "" : sugHtml(card, nn.value);
+        const hide = ((r.getElementById("newkind") || {}).value || "") === "springtail", ce = hide && culturePick(card, nn.value);
+        box.innerHTML = hide ? (ce ? `<div class="muted small">${esc(`📖 Care from the guide: ${nameLine(ce)}.`)}</div>` : "") : sugHtml(card, nn.value);
         box.querySelectorAll("[data-gadd]").forEach((el) => el.addEventListener("click", () => {
           const v = el.dataset.gadd; s.addGuide = v === "none" ? (s.addGuide === "none" ? undefined : "none") : v; draw();
         }));
@@ -458,7 +475,7 @@
       r.getElementById("gback")?.addEventListener("click", () => { s.gSel = null; card._render(); });
       r.getElementById("gaddsp")?.addEventListener("click", (ev) => {
         const e = byId(ev.currentTarget.dataset.gid2); if (!e) return;
-        Object.assign(s, { modal: "add", gSel: null, guideFor: null, gPrefill: { name: e.bn || e.n, id: isSpring(e) ? undefined : e.id, kind: isSpring(e) ? "springtail" : "" } });
+        Object.assign(s, { modal: "add", gSel: null, guideFor: null, gPrefill: { name: e.bn || e.n, id: e.id, kind: isSpring(e) ? "springtail" : "" } });
         card._render();
       });
       r.querySelectorAll("[data-guse]").forEach((el) => el.addEventListener("click", card._once(`guse:${s.guideFor}`, () => useFor(card, s.guideFor, el.dataset.guse))));

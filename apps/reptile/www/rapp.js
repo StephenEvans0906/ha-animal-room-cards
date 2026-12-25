@@ -322,7 +322,7 @@
   }
   function guideScreen() {
     if (!G()) loadGuide().then(() => render()).catch(() => toast("⚠️ Couldn't Open The Care Guide"));
-    return appbar("Care Guide", "", true) + `<main><label class="vh" for="g_q">Search</label><input id="g_q" type="search" value="${esc(ui.gq || "")}" placeholder="Search A Species" autocomplete="off"><div class="fchips" role="group" aria-label="Group">${[["", "All"]].concat((G() ? G().GROUPS : []).map((x) => [x, x + "s"])).map(([k, t]) => `<button type="button" data-act="ggroup" data-g="${esc(k)}" aria-pressed="${(ui.gg || "") === k}">${esc(t)}</button>`).join("")}</div><div id="glist">${guideList()}</div><p class="muted small">Long-term keeping ranges from public care sheets, kept conservative. "About" marks values not yet confirmed in two sources. Picking a species for an animal fills its targets; you can change every one.</p></main>`;
+    return appbar("Care Guide", "", true) + `<main><label class="vh" for="g_q">Search</label><input id="g_q" type="search" value="${esc(ui.gq || "")}" placeholder="Search A Species" autocomplete="off"><div class="fchips" role="group" aria-label="Group">${[["", "All"]].concat((G() ? G().GROUPS : []).map((x) => [x, x + "s"])).map(([k, t]) => `<button type="button" data-act="ggroup" data-g="${esc(k)}" aria-pressed="${(ui.gg || "") === k}">${esc(t)}</button>`).join("")}</div><div id="glist">${guideList()}</div><p class="muted small">Long-term keeping ranges from public care sheets, kept conservative. "About" or "Approximate" marks values not yet confirmed in two sources. Picking a species for an animal fills its targets; you can change every one.</p></main>`;
   }
   function guideCardHtml(e) {
     const g = G(); if (!g || !e) return "";
@@ -1083,7 +1083,11 @@
   D.addEventListener("keydown", (e) => { if (e.key === "Escape") back(); });
   // Android Back: sheet → animal page → More screen → Animals → leave
   function back() {
-    if (ui.sheet) { closeSheet(); return true; }
+    // Back on a sheet with typing in it warns first (as a tap outside does); a second Back within 5 s throws it away
+    if (ui.sheet) {
+      if (ui.sheet.dirty && !(ui.sheet.backAt && Date.now() - ui.sheet.backAt < 5000)) { ui.sheet.backAt = Date.now(); toast("⚠️ Not Saved Yet. Press Back Again To Throw Away What You Typed"); return true; }
+      const typed = ui.sheet.dirty; closeSheet(); if (typed) toast("Threw Away What You Typed"); return true;
+    }
     if (ui.animal) { go(() => { ui.animal = null; }); return true; }
     if (ui.more) { go(() => { ui.more = null; }); return true; }
     if (ui.tab !== "animals") { go(() => { ui.tab = "animals"; }); return true; }

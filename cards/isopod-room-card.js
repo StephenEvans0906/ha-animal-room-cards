@@ -1167,6 +1167,9 @@ class IsopodRoomCard extends RoomCardBase {
     s.adding = true; this._render();
     const d = { id: binId(species), kind: "springtail", added: todayStr(), care: { ...SPRING_CARE } }, warn = [];
     if (data.count) d.count = data.count;
+    // a culture picked in the guide (Add This Culture, or a name that is one) keeps its link and that species' care
+    const g = this._ig() ? this._ig().addData(this, species) : {};
+    if (g.guide) Object.assign(d, { guide: g.guide, ...(g.tgt ? { tgt: g.tgt } : {}), ...(g.care ? { care: g.care } : {}) });
     if (size) d.starterSize = size;
     if (price > 0) d.starterPrice = price;
     try {
@@ -1624,7 +1627,8 @@ class IsopodRoomCard extends RoomCardBase {
       const d = b._d, care = d.care || {}, name = b.summary;
       const busy = s.busy === name;
       const hasProblem = Boolean(String(d.problem || "").trim());
-      // springtails have no mancae
+      // springtails have no mancae and no protein / calcium schedule
+      const spring = d.kind === "springtail";
       const evOpts = EVENTS.filter((e) => (e !== "Problem Cleared" || hasProblem) && !(e === "Mancae Spotted" && d.kind === "springtail"));
       const ev = evOpts.includes(s.ev) ? s.ev : evOpts[0];
       const [qp, np] = FIELDS[ev] || FIELDS["Note"];
@@ -1633,15 +1637,15 @@ class IsopodRoomCard extends RoomCardBase {
       if (care.error) alerts.push(care.error);
       const quickHtml = `<div class="quick two">
         <button class="qb ${!(this._mistDue ? this._mistDue(b) : b.status !== "completed") ? "on" : ""}" data-q="Misted & Fed" ${busy ? "disabled" : ""}>💧 Misted + Fed</button>
-        <button class="qb" data-q="Protein" ${busy ? "disabled" : ""}>🍤 Protein</button>
-        <button class="qb" data-q="Calcium" ${busy ? "disabled" : ""}>🦴 Calcium</button>
+        ${spring ? "" : `<button class="qb" data-q="Protein" ${busy ? "disabled" : ""}>🍤 Protein</button>
+        <button class="qb" data-q="Calcium" ${busy ? "disabled" : ""}>🦴 Calcium</button>`}
         <button class="qb" id="binsold" ${busy ? "disabled" : ""}>💵 Sale</button>
       </div>`;
       const statusHtml = [
         ["Count", countText(d) || "—"],
         ["Misted + Fed", (() => { const x = dueOf(b, "mist"), last = d.last_care ? showDate(d.last_care) : ""; return !(this._mistDue ? this._mistDue(b) : b.status !== "completed") ? `✅ ${last || "Tended"}${x ? ` · ${dueWord(x)}` : ""}` : `⏳ ${x ? dueWord(x) : "Not Yet"}${last ? ` · Last ${last}` : ""}`; })()],
-        ...["protein", "calcium", "topup"].map((k) => { const x = dueOf(b, k), F = SCHED.find((y) => y[0] === k)[1]; return [{ protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate" }[k], [showDate(d[F]), x ? dueWord(x) : ""].filter(Boolean).join(" · ") || "—"]; }),
-        ["Mancae Seen", showDate(d.mancae) || "—"],
+        ...(spring ? ["topup"] : ["protein", "calcium", "topup"]).map((k) => { const x = dueOf(b, k), F = SCHED.find((y) => y[0] === k)[1]; return [{ protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate" }[k], [showDate(d[F]), x ? dueWord(x) : ""].filter(Boolean).join(" · ") || "—"]; }),
+        ...(spring ? [] : [["Mancae Seen", showDate(d.mancae) || "—"]]),
         ["Problem", d.problem || "None Logged"],
         ...(this._ig() ? this._ig().statusRows(this, b) : []),
         ...(this._noCount90(b) ? [["Count Checked", "⚠️ No Count In 90 Days"]] : []),
