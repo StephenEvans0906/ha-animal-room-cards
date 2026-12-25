@@ -1715,7 +1715,7 @@ class RoomCardBase extends HTMLElement {
   _closeTo() { return false; }
   // a "tap again" that goes back after 5 seconds: still() says whether it is still armed, reset() puts the button back
   _armFor(name, still, reset) {
-    const T = (this._armT = this._armT || {});
+    const T = (this._armT = this._armT && typeof this._armT === "object" ? this._armT : {}); // (never a bare timer id)
     clearTimeout(T[name]);
     T[name] = setTimeout(() => { if (still()) reset(); }, 5000);
     (this._armAt = this._armAt || {})[name] = performance.now();

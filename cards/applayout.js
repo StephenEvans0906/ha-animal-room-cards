@@ -717,7 +717,8 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       ${card._sect("Status")}<div class="lcard">${p.statusHtml}</div>
       ${card._sect("Tank Details")}${p.info ? `<div class="lcard">${p.info}</div>` : `<div class="lcard tdnone"><span class="muted">No details yet.</span><button type="button" class="link small" id="tdadd">Add Details</button></div>`}${addPh}
       ${card._isPaused(t) ? "" : `<div class="tpacts"><button class="primary alt" id="editbtn">${ic("edit", 20)}Edit Tank</button>${!t.archived ? `<button class="primary alt" id="movebtn">${ic("move", 20)}Move Livestock</button>` : ""}</div>`}`;
-    const water = p.waterHtml ? p.waterHtml.replace(/<details class="graph"(?![^>]*\bopen\b)/, '<details class="graph" open') : `<div class="muted" style="padding:16px 4px">Planned tanks have no water tests yet.</div>`;
+    // (the Graph opens on the Water tab, unless it was closed by hand on this tank)
+    const water = p.waterHtml ? (card._state.wgraph === false ? p.waterHtml : p.waterHtml.replace(/<details class="graph"(?![^>]*\bopen\b)/, '<details class="graph" open')) : `<div class="muted" style="padding:16px 4px">Planned tanks have no water tests yet.</div>`;
     const m = s.appMenu === "tank" ? menu([
       card._isPaused(t) ? null : { proxy: "editbtn", icon: "edit", label: "Edit Tank" },
       photosOn && !t.archived ? { html: card._phBtn(W.ARC.photos.tankKey(t.id), t.name, `${ic("camera", 22)}<span>Add Photo</span>`).replace('class="phbtn"', 'class="phbtn" role="menuitem"') } : null,
@@ -917,7 +918,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     s.todayArm = { key, at: now };
     card._render();
     card._toast(`Tap Again To Log: ${g.title}`);
-    clearTimeout(card._armT); card._armT = setTimeout(() => { if (card._state.todayArm && card._state.todayArm.key === key) { card._state.todayArm = null; card._render(); } }, 5000);
+    clearTimeout(card._todayArmT); card._todayArmT = setTimeout(() => { if (card._state.todayArm && card._state.todayArm.key === key) { card._state.todayArm = null; card._render(); } }, 5000);
   }
   // (only the rows that scroll sideways and elements a scroll event came from, or that were scrolled here, are asked:
   // asking every element for its scrollLeft lays out each skipped tank card (content-visibility) one at a time)

@@ -1435,7 +1435,7 @@ class FishRoomCard extends RoomCardBase {
     s.todayArm = { key, at: now };
     this._render();
     this._toast(`Tap Again To Log: ${row.title} · ${row.sub}`);
-    clearTimeout(this._armT); this._armT = setTimeout(() => { if (this._state.todayArm && this._state.todayArm.key === key) { this._state.todayArm = null; this._render(); } }, 5000);
+    clearTimeout(this._todayArmT); this._todayArmT = setTimeout(() => { if (this._state.todayArm && this._state.todayArm.key === key) { this._state.todayArm = null; this._render(); } }, 5000);
   }
   // Log for several tanks: one entry per tank, one toast whose Undo takes all of them back
   _appLogMulti(k, v) { return window.ARC.APP.logMulti(this, k, v); }
@@ -4164,7 +4164,7 @@ class FishRoomCard extends RoomCardBase {
   _searchBindResults() {
     const r = this.shadowRoot, s = this._state;
     r.querySelectorAll("[data-sopen]").forEach((el) => el.addEventListener("click", () => {
-      const reset = { modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, recentFocus: null, plHist: null, fcatSet: false, fromSearch: true, hiLs: null, hiScroll: false };
+      const reset = { modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, wgraph: null, recentN: 12, recentFocus: null, plHist: null, fcatSet: false, fromSearch: true, hiLs: null, hiScroll: false };
       const uid = el.dataset.sopen, le = el.dataset.sle;
       if (le) {
         if (el.dataset.sgone) { this._toast("⚠️ That Entry's Tank Is Gone"); return; }
@@ -4802,7 +4802,7 @@ class FishRoomCard extends RoomCardBase {
         return `<div class="kv"><span>${esc(wpName(p))}${hasRange(p) ? ` <span class="muted small">(${esc(rangeTxt(p))}${/^°[FC]$/.test(u) ? u : u ? ` ${esc(u)}` : ""})</span>` : ""}</span><span><span class="${bad ? "neg" : ""}">${esc(fmtVal(p, L.v))}${bad ? " ⚠️" : ""}</span>${L.date !== lastTestDate ? ` <span class="muted small">${esc(agoT(L.date))}</span>` : ""}</span></div>`;
       }).join("") + (untested.length ? `<div class="muted small" style="margin-top:6px">Not Tested Yet: ${esc(untested.map((p) => wpName(p)).join(", "))}</div>` : "");
       const chartHtml = t.tests.length
-        ? `<details class="graph" ${s.wparam ? "open" : ""}><summary>📈 Graph</summary><div class="seg wrap">${t.wp.map((p) => `<button type="button" class="segb ${sel && p.k === sel.k ? "on" : ""}" data-wp="${esc(p.k)}" aria-pressed="${sel && p.k === sel.k ? "true" : "false"}">${esc(wpName(p))}</button>`).join("")}</div>${sel ? testChartHtml(sel, pts, t.logs.filter((l) => l._d.type === "wc").map((l) => l._d.date), APP ? 180 : 90) : ""}</details>`
+        ? `<details class="graph" ${(s.wgraph ?? !!s.wparam) ? "open" : ""}><summary>📈 Graph</summary><div class="seg wrap">${t.wp.map((p) => `<button type="button" class="segb ${sel && p.k === sel.k ? "on" : ""}" data-wp="${esc(p.k)}" aria-pressed="${sel && p.k === sel.k ? "true" : "false"}">${esc(wpName(p))}</button>`).join("")}</div>${sel ? testChartHtml(sel, pts, t.logs.filter((l) => l._d.type === "wc").map((l) => l._d.date), APP ? 180 : 90) : ""}</details>`
         : "";
       const riseHtml = t.rising.map((p) => `<div class="warnc rising">📈 ${esc(wpName(p))} Rising</div>`).join("")
         + (t.falling || []).map((p) => `<div class="warnc rising">📉 ${esc(wpName(p))} Falling</div>`).join("")
@@ -4816,7 +4816,7 @@ class FishRoomCard extends RoomCardBase {
       const noTests = !t.tests.length && !t.archived ? this._onbEmpty("No Water Tests Yet. Log one to start the graph.", `<button class="primary alt small" data-test="1">📊 Log A Test</button>`) : "";
       const waterHtml = t.planned ? "" : `${this._sect("Water Tests")}${riseHtml}${insHtml}${noTests || wrows}${chartHtml}`;
       // (the app's Water tab: the warnings and insights, the graph open, then the last readings)
-      const waterApp = !APP || t.planned ? "" : `${riseHtml}${insHtml}${noTests || `${chartHtml.replace(/<details class="graph" (open )?/, '<details class="graph" open ')}${this._sect("Last Test")}<div class="lcard">${wrows}</div>`}`;
+      const waterApp = !APP || t.planned ? "" : `${riseHtml}${insHtml}${noTests || `${s.wgraph === false ? chartHtml : chartHtml.replace(/<details class="graph" (open )?/, '<details class="graph" open ')}${this._sect("Last Test")}<div class="lcard">${wrows}</div>`}`;
       // Regular Doses: when each was last dosed, and when it is due again (doses with an Every)
       const lastDose = (what) => { for (let i = t.logs.length - 1; i >= 0; i--) { const d = t.logs[i]._d; if (d.type === "dose" && d.date && nameKey(d.what) === nameKey(what)) return d.date; } return ""; };
       const doseHist = t.planned || t.archived || !t.doses.length ? "" : `${this._sect("Regular Doses")}${t.doses.map((x) => {
@@ -5065,7 +5065,7 @@ class FishRoomCard extends RoomCardBase {
       r.getElementById("edsave")?.addEventListener("click", () => this._spSave(null));
       r.getElementById("edsave2")?.addEventListener("click", () => this._spSave(null));
     }
-    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, recentFocus: null, fromSearch: false, fcatSet: false, plHist: null, trimSel: [], hiLs: null, hiScroll: false, lsGone: null }); this._render(); }));
+    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, wgraph: null, recentN: 12, recentFocus: null, fromSearch: false, fcatSet: false, plHist: null, trimSel: [], hiLs: null, hiScroll: false, lsGone: null }); this._render(); }));
     // the tank popup's "▸ N Moved, Sold Or Lost": shows or hides its rows at 0
     r.getElementById("lsinfo")?.addEventListener("click", () => { s.lsInfo = !s.lsInfo; this._render(); });
     r.getElementById("lsgone")?.addEventListener("click", () => { s.lsGone = s.lsGone === s.open ? null : s.open; if (s.lsGone === null) s.hiLs = null; this._render(); });
@@ -5224,7 +5224,9 @@ class FishRoomCard extends RoomCardBase {
     // no regular dose set up: 🧪 Dosed opens the Log form on Dose (a product is needed)
     r.querySelectorAll("[data-doseform]").forEach((el) => el.addEventListener("click", () => { s.ev = "dose"; s.whatSel = null; this._skipIds = F_NEW_EV; this._render(); this.shadowRoot.getElementById("ev")?.scrollIntoView({ block: "center" }); const f = this.shadowRoot.getElementById("f_what"); if (f) f.focus(); }));
     r.querySelectorAll("[data-test]").forEach((el) => el.addEventListener("click", () => { s.ev = "test"; s.whatSel = null; this._skipIds = F_NEW_EV; this._render(); const f = this.shadowRoot.querySelector("[id^=f_p_]"); if (f) f.focus(); }));
-    r.querySelectorAll("[data-wp]").forEach((el) => el.addEventListener("click", () => { s.wparam = el.dataset.wp; this._render(); }));
+    r.querySelectorAll("[data-wp]").forEach((el) => el.addEventListener("click", () => { s.wparam = el.dataset.wp; s.wgraph = true; this._render(); }));
+    // a Graph closed by hand stays closed when the tank is drawn again (until a parameter is picked)
+    r.querySelectorAll("details.graph").forEach((el) => el.addEventListener("toggle", () => { if (el.isConnected) s.wgraph = el.open; }));
     const submitLog = async (forced) => {
       const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
       const ev = s.ev || "note";
