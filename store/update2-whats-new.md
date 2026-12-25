@@ -25,6 +25,9 @@ Thanks for testing Siphon! New:
 (480 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
 If something has to go, drop "Fold and tablet layouts." first
 
+Top Off (`claude/topoff`) is not in the Play text: "• Log a Top Off, by the gallon." would make it 512 of 500. To mention it,
+swap it in for "• Fold and tablet layouts." (485 characters then).
+
 In Play Console the release notes box takes the language tags around the text:
 
 ```
@@ -49,11 +52,12 @@ Thanks for trying Siphon! New in this update:
 • Quick Actions and Siri for logging and what's due today.
 • A Test Timer on the Water Test form, and Will It Fit? now counts all your fish together.
 • Share Tank says Saltwater or Brackish for reef and brackish tanks.
+• Log a Top Off, by the gallon or with no amount, with its own reminder if you want one. It never counts as a water change.
 • Reminders keep the right time after a trip, and widget ticks stay in time order.
 • Better VoiceOver, clearer large text, and bottom sheets stay above the keyboard.
 ```
 
-(599 characters; App Store Connect allows 4,000.)
+(723 characters; App Store Connect allows 4,000.)
 
 ## What Landed Since Play Build 8 (Source For The Text Above)
 
@@ -65,6 +69,8 @@ Tester-visible, in the app:
   search and a save are 2-10x quicker; opening a tank and Today → Tanks are now under 100 ms on a slowed phone.
 - **Shortcuts** (shortcuts.md): Android long-press shortcuts (Log Water Change, Log Feeding, Log Water Test, What's Due
   Today); iPhone Quick Actions, Siri and the Shortcuts app ("What's due in Siphon" is free; Mark A Task Done is Pro).
+- **Top Off** (topoff-ha.md): its own log kind (🚰 Top Off / +1 / +2 / +5 gal on a tank, the Log sheet, Log For Several
+  Tanks), its own Last Top Off and optional Top Off Every (Days) with a Today / widget / reminder row; never a water change.
 - **Test Timer** on the Water Test form, 1 / 3 / 5 Min (competitor-gaps.md).
 - **Will It Fit?** adds up every fish in the tank and warns about a heavy load or overcrowding.
 - **Same As Another Tank** in Edit Tank → Water Preset copies another tank's water values and targets.

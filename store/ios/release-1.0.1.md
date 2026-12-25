@@ -14,11 +14,12 @@ Thanks for trying Siphon! New in this update:
 • Quick Actions and Siri for logging and what's due today.
 • A Test Timer on the Water Test form, and Will It Fit? now counts all your fish together.
 • Share Tank says Saltwater or Brackish for reef and brackish tanks.
+• Log a Top Off, by the gallon or with no amount, with its own reminder if you want one. It never counts as a water change.
 • Reminders keep the right time after a trip, and widget ticks stay in time order.
 • Better VoiceOver, clearer large text, and bottom sheets stay above the keyboard.
 ```
 
-(599 characters; App Store Connect allows 4,000.) Updated 2026-12-25 with everything merged into `main` since this file was
+(723 characters; App Store Connect allows 4,000.) Updated 2026-12-25 with everything merged into `main` since this file was
 first written (shortcuts, Test Timer, Will It Fit?, reminders, the speed work); the same text and its sources are in
 `store/update2-whats-new.md`. 1.0.1 is built from `main` (step 3), so it carries all of it. If it is ever built from an
 older commit, check that list first and drop the bullets that aren't in that build.

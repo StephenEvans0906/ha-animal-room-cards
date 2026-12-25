@@ -50,7 +50,7 @@
     ["skip", "Skip"], ["note", "Keep As Note"], ["date", "Date"], ["time", "Time"], ["tank", "Tank"],
     ...Object.keys(WP).map((k) => [`wp:${k}`, WP[k].n]),
     ["custom", "Other Number (Named After Heading)"],
-    ["wc", "Water Change (%)"], ["wcgal", "Water Change (Gallons)"], ["fed", "Fed / Feeding"],
+    ["wc", "Water Change (%)"], ["wcgal", "Water Change (Gallons)"], ["topoff", "Top Off (Gallons)"], ["fed", "Fed / Feeding"],
     ["live", "Livestock Name"], ["count", "Livestock / Item Count"],
     ["item", "Purchase: Item"], ["price", "Purchase: Price"], ["cat", "Purchase: Category"], ["seller", "Purchase: From"],
     ["param", "Parameter Name (One Per Row)"], ["value", "Value (One Per Row)"], ["unit", "Unit (One Per Row)"],
@@ -76,6 +76,8 @@
     ["wp:ca", ["calcium", "ca", "ca2+"]],
     ["wp:mg", ["magnesium", "mg", "mg2+"]],
     ["wc", ["water change", "wc", "changed", "percent changed", "wc %", "water change %", "water changed", "pwc", "wc percent", "water change percent", "water change pct", "pct changed", "% changed", "% water change", "change"]],
+    // a top off is its own kind (never a water change): its gallons, or a tick (test1405)
+    ["topoff", ["top off", "topoff", "top offs", "topoffs", "top-off", "top-offs", "topped off", "top up", "top-up", "topup", "top off gal", "top off gallons", "gallons topped off", "top off amount", "ato refill"]],
     ["wcgal", ["gallons changed", "gal changed", "water change gal", "wc gal", "water change gallons", "gallons", "gal"]],
     ["fed", ["fed", "feeding", "food", "fed today", "fed?", "feed", "fed food"]],
     ["note", ["notes", "note", "comments", "comment", "remarks", "observations", "journal", "details", "memo", "log", "what i did", "maintenance", "action", "actions", "description", "tank size", "size", "volume", "tank volume", "capacity", "gallons total"]],
@@ -475,7 +477,7 @@
     // only one of each (the first): a second Date is kept as a note, a second Nitrate (API and Salifert) as its own number
     const seen = new Set();
     for (const c of cols) {
-      if (["date", "tank", "time", "live", "item", "price", "param", "value", "unit", "cat", "seller", "wc", "wcgal", "fed", "count"].includes(c.guess) || /^wp:/.test(c.guess)) {
+      if (["date", "tank", "time", "live", "item", "price", "param", "value", "unit", "cat", "seller", "wc", "wcgal", "topoff", "fed", "count"].includes(c.guess) || /^wp:/.test(c.guess)) {
         if (seen.has(c.guess)) { c.guess = /^wp:/.test(c.guess) ? "custom" : "note"; if (c.guess === "custom") c.name = cleanCustomName(c.heading); }
         else seen.add(c.guess);
       }
@@ -615,7 +617,7 @@
     const now = ctx.now || Date.now(), today = todayStr(now), tomorrow = addDays(today, 1);
     const keys = ctx.keys instanceof Set ? ctx.keys : new Set(ctx.keys || []);
     const seen = new Map(); // a key's count in this file: the 2nd identical row is "#2", so repeats in one file all come in
-    const out = { entries: [], skipped: [], problems: [], dupes: 0, empty: 0, tanks: new Map(), counts: { test: 0, wc: 0, feed: 0, note: 0, added: 0, expense: 0 }, rows: 0, datedToday: 0 };
+    const out = { entries: [], skipped: [], problems: [], dupes: 0, empty: 0, tanks: new Map(), counts: { test: 0, wc: 0, topoff: 0, feed: 0, note: 0, added: 0, expense: 0 }, rows: 0, datedToday: 0 };
     const total = parts.reduce((n, p) => n + Math.max(0, p.sheet.rows.length - p.an.header - 1), 0);
     let done = 0, sinceTick = 0;
     const chunk = ctx.chunk || 500;
@@ -744,7 +746,7 @@
           const pname = str(cells[pcol]).trim(), rawV = str(cells[vc]).trim();
           if (!pname) { skip("No Parameter Name"); continue; }
           const m = matchHeading(pname);
-          if (["wc", "wcgal", "fed", "note"].includes(m.to)) {
+          if (["wc", "wcgal", "topoff", "fed", "note"].includes(m.to)) {
             // "Water Change | 25" in a one-value-per-row file
             if (!date) { skip("No Date"); continue; }
             if (!tankLabel) { skip("No Tank"); continue; }
@@ -795,7 +797,7 @@
           }
         }
         if (Object.keys(vals).length) push({ kind: "test", args: { type: "test" }, vals, content: valsKey(vals) });
-        for (const c of cols) if (["wc", "wcgal", "fed"].includes(c.to) && str(cells[c.i]).trim()) rowEntries(c.to, str(cells[c.i]).trim(), c.to === "wcgal" ? (unitHint(c.heading) === "L" ? "L" : "gal") : unitHint(c.heading), c.heading);
+        for (const c of cols) if (["wc", "wcgal", "topoff", "fed"].includes(c.to) && str(cells[c.i]).trim()) rowEntries(c.to, str(cells[c.i]).trim(), c.to === "wcgal" || c.to === "topoff" ? (unitHint(c.heading) === "L" ? "L" : "gal") : unitHint(c.heading), c.heading);
         if (!made.length && note) push({ kind: "note", args: { type: "note" }, content: note.toLowerCase() });
         if (!made.length) { skip(out.problems.length && out.problems[out.problems.length - 1].row === rowNo ? "Nothing Readable In This Row" : "Nothing To Import In This Row"); continue; }
         if (note) made[0].note = note;
@@ -811,6 +813,17 @@
           }
           if (FALSE_WORDS.test(raw)) return;
           const rv = readValue(raw);
+          if (to === "topoff") {
+            // gallons (or liters, made gallons) added; a tick is a top off with no amount; words are its note
+            if (TRUE_WORDS.test(raw) || /^top(ped)?[ -]?off$/i.test(raw)) { push({ kind: "topoff", args: { type: "topoff" }, content: "" }); return; }
+            if (rv.v != null) {
+              const L = rv.unit === "L" || (rv.unit !== "gal" && unit === "L"), gal = round(L ? rv.v / 3.785 : rv.v, 2);
+              if (gal > 0) push({ kind: "topoff", args: { type: "topoff" }, extra: { gal }, ...(L ? { ownNote: `${rv.v} L` } : {}), content: `${gal}gal` });
+              return;
+            }
+            push({ kind: "topoff", args: { type: "topoff" }, ownNote: raw.slice(0, 200), content: raw.toLowerCase() });
+            return;
+          }
           const vol = to === "wcgal" || rv.unit === "gal" || unit === "gal" || unit === "L" || rv.unit === "L";
           if (rv.v != null && !TRUE_WORDS.test(raw)) {
             if (vol) {
@@ -890,6 +903,7 @@
     if (nt) bits.push(`${plural(nt, "Tank")}${newCount ? ` (${fmtN(newCount)} New)` : ""}`);
     if (c.test) bits.push(plural(c.test, "Water Test"));
     if (c.wc) bits.push(plural(c.wc, "Water Change"));
+    if (c.topoff) bits.push(plural(c.topoff, "Top Off"));
     if (c.feed) bits.push(plural(c.feed, "Feeding"));
     if (c.added) bits.push(plural(c.added, "Livestock Row"));
     if (c.expense) bits.push(plural(c.expense, "Purchase"));
@@ -899,10 +913,11 @@
   }
   // how one entry will look in the tank's log
   function entryLine(e, tankName) {
-    const kind = { test: "Test", wc: "Water Change", feed: "Fed", note: "Note", added: "Added", expense: "Purchase" }[e.kind];
+    const kind = { test: "Test", wc: "Water Change", topoff: "Top Off", feed: "Fed", note: "Note", added: "Added", expense: "Purchase" }[e.kind];
     const bits = [fmtDate(e.date), tankName || "General", kind];
     if (e.kind === "test") bits.push(Object.keys(e.vals).map((k) => (WP[k] ? fmtVal(k, e.vals[k]) : `${e.customNames && e.customNames[k] ? e.customNames[k] : k.replace(/^c_x?/, "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} ${e.vals[k]}`)).join(", "));
     if (e.kind === "wc" && e.args.pct) bits.push(`${e.args.pct}%`);
+    if (e.kind === "topoff" && e.extra && e.extra.gal) bits.push(`${e.extra.gal} gal`);
     if ((e.kind === "feed" || e.kind === "added" || e.kind === "expense") && e.args.what) bits.push(e.args.what);
     if (e.kind === "added") bits.push(String(e.args.count));
     if (e.kind === "expense") bits.push(`$${Number(e.args.price).toFixed(2).replace(/\.00$/, "")}`);
@@ -968,6 +983,7 @@
       const extra = { ...e.extra, importKey: e.key };
       if (e.vals) for (const [k, v] of Object.entries(e.vals)) extra[`p_${k}`] = v;
       const args = { ...e.args, date: e.date, ...(tid ? { tank: tid } : {}), ...(e.note ? { note: e.note } : {}), extra };
+      if (e.kind === "topoff" && extra.gal > 0) args.detail = ` · ${extra.gal} gal`;
       // gallons changed: the percent of the tank it goes into (as Import Into says), when its volume is known
       if (e.gal && tid) { const r = recOf(tankById(tid)), vol = +r.volume > 0 ? (r.volumeUnit === "L" ? +r.volume / 3.785 : +r.volume) : 0; const pct = vol ? Math.round((e.gal / vol) * 100) : 0; if (pct >= 1 && pct <= 100) args.pct = pct; }
       const ms = nextStamp();

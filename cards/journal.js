@@ -127,7 +127,7 @@
       const name = (l, dflt) => str(l.what) || dflt;
       const cnt = (l) => (num(l.count) > 0 ? num(l.count) : null);
       const volGal = num(t.volGal) > 0 ? num(t.volGal) : null;
-      const wcs = of("wc");
+      const wcs = of("wc"), tops = of("topoff"); // (a top off is its own count, never a water change: test1404)
       const gallons = volGal ? wcs.reduce((a, l) => a + (num(l.pct) > 0 ? (volGal * Math.min(100, num(l.pct))) / 100 : 0), 0) : null;
       const params = (Array.isArray(t.params) ? t.params : []).filter((p) => p && typeof p.k === "string" && p.k);
       const tests = of("test").filter((l) => Object.keys(l).some((k) => k.startsWith("p_") && num(l[k]) != null));
@@ -170,7 +170,7 @@
       out.tanks.push({
         id: t.id, name: win(str(t.name)).trim() ? str(t.name) : "My Tank", group: str(t.group), style: str(t.style), size: str(t.size), started, archived: !!t.archived, volGal,
         days: started && started <= R.to && started <= today ? dayN(R.to < today ? R.to : today) - dayN(started) : null,
-        wcN: wcs.length, gallons, wcDates: wcs.map((l) => ({ date: l.date, pct: num(l.pct) })), testN: tests.length, kindsN: kinds.size,
+        wcN: wcs.length, gallons, topN: tops.length, topGal: tops.reduce((a, l) => a + (num(l.gal) > 0 ? num(l.gal) : 0), 0), wcDates: wcs.map((l) => ({ date: l.date, pct: num(l.pct) })), testN: tests.length, kindsN: kinds.size,
         birthsN: births.reduce((a, b) => a + (b.count || 1), 0), spent: spends.reduce((a, m) => a + num(m.price), 0), salesN: sales.length, salesSum: sales.reduce((a, m) => a + num(m.price), 0),
         arrivals, births, losses, sold, stock, plants, water, maint, doses: [...doseMap.values()], feeds: of("feed").length, feedLast: (of("feed").slice(-1)[0] || {}).date || "", notes,
         byCat: byCat(spends), cover, gallery: photos.filter(inPh).map((p) => ({ data: p.data, at: num(p.at), caption: "" }))
@@ -181,7 +181,7 @@
     const ids = new Set(out.tanks.map((t) => String(t.id))), known = new Set((Array.isArray(d0.knownTankIds) ? d0.knownTankIds : []).map(String));
     const allSpend = moneyAll.filter((m) => m.kind !== "sale");
     out.all = {
-      wcN: sum(out.tanks, "wcN"), gallons: out.tanks.some((t) => t.gallons != null) ? sum(out.tanks, "gallons") : null, testN: sum(out.tanks, "testN"),
+      wcN: sum(out.tanks, "wcN"), gallons: out.tanks.some((t) => t.gallons != null) ? sum(out.tanks, "gallons") : null, topN: sum(out.tanks, "topN"), topGal: sum(out.tanks, "topGal"), testN: sum(out.tanks, "testN"),
       kindsN: new Set(out.tanks.flatMap((t) => t.arrivals.map((a) => key(a.what)).concat(t.births.map((a) => key(a.what)), R.to >= today ? t.stock.map((x) => key(x.name)) : []))).size,
       birthsN: sum(out.tanks, "birthsN"), spent: out.scope === "all" ? allSpend.reduce((a, m) => a + num(m.price), 0) : sum(out.tanks, "spent"),
       salesSum: out.scope === "all" ? moneyAll.filter((m) => m.kind === "sale").reduce((a, m) => a + num(m.price), 0) : sum(out.tanks, "salesSum"),
@@ -385,6 +385,7 @@
       const list = [];
       list.push({ v: t.days != null ? fmtN(t.days) : "–", l: "Days Running", sub: t.started ? `Since ${shortDate(t.started)}` : "", hide: t.days == null });
       list.push({ v: fmtN(t.wcN), l: t.wcN === 1 ? "Water Change" : "Water Changes", sub: t.gallons ? `${fmtN(t.gallons)} Gallons In All` : "", hide: !t.wcN });
+      list.push({ v: fmtN(t.topN), l: t.topN === 1 ? "Top Off" : "Top Offs", sub: t.topGal ? `${fmtN(t.topGal)} Gallons Added` : "", hide: !t.topN });
       list.push({ v: fmtN(t.testN), l: t.testN === 1 ? "Test Logged" : "Tests Logged", hide: !t.testN });
       list.push({ v: fmtN(t.kindsN), l: "Species Kept", hide: !t.kindsN });
       list.push({ v: fmtN(t.birthsN), l: "Born Here", hide: !t.birthsN });
@@ -570,7 +571,7 @@
       if (S.summary) {
         sect("Summary", 80);
         tiles([{ v: fmtN(F.tanks.length), l: F.tanks.length === 1 ? "Tank" : "Tanks", sub: F.all.oldest ? `Oldest Started ${shortDate(F.all.oldest)}` : "" },
-          { v: fmtN(F.all.wcN), l: F.all.wcN === 1 ? "Water Change" : "Water Changes", sub: F.all.gallons ? `${fmtN(F.all.gallons)} Gallons In All` : "", hide: !F.all.wcN }, { v: fmtN(F.all.testN), l: F.all.testN === 1 ? "Test Logged" : "Tests Logged", hide: !F.all.testN },
+          { v: fmtN(F.all.wcN), l: F.all.wcN === 1 ? "Water Change" : "Water Changes", sub: F.all.gallons ? `${fmtN(F.all.gallons)} Gallons In All` : "", hide: !F.all.wcN }, { v: fmtN(F.all.topN), l: F.all.topN === 1 ? "Top Off" : "Top Offs", sub: F.all.topGal ? `${fmtN(F.all.topGal)} Gallons Added` : "", hide: !F.all.topN }, { v: fmtN(F.all.testN), l: F.all.testN === 1 ? "Test Logged" : "Tests Logged", hide: !F.all.testN },
           { v: fmtN(F.all.kindsN), l: "Species Kept", hide: !F.all.kindsN }, { v: fmtN(F.all.birthsN), l: "Born Here", hide: !F.all.birthsN }, { v: money(F.all.spent), l: "Purchases", sub: F.all.salesSum ? `${money(F.all.salesSum)} In Sales` : "", hide: !F.all.spent && !F.all.salesSum }]);
       }
       F.tanks.forEach((t) => {

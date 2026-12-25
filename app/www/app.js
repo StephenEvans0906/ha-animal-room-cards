@@ -997,7 +997,7 @@
   // toast) and Snooze (In 2 Hours / Tomorrow); a water test's button is Open. Settings (fishroom/pref.remopts): which
   // kinds remind, quiet days, one per task or one summary. Without the plugin (older shells) the daily summary below. ----
   const RN = P.SiphonReminders && P.SiphonReminders.set ? P.SiphonReminders : null, REM_OPTS = "fishroom/pref.remopts";
-  const REM_KINDS = [["wc", "💧", "Water Changes"], ["feed", "🍤", "Feeding"], ["gear", "🧽", "Gear"], ["dose", "💊", "Doses"], ["test", "🧪", "Tests"], ["treat", "🩹", "Treatments"], ["habit", "🔁", "Usual Rhythm"]];
+  const REM_KINDS = [["wc", "💧", "Water Changes"], ["topoff", "🚰", "Top Offs"], ["feed", "🍤", "Feeding"], ["gear", "🧽", "Gear"], ["dose", "💊", "Doses"], ["test", "🧪", "Tests"], ["treat", "🩹", "Treatments"], ["habit", "🔁", "Usual Rhythm"]];
   const REM_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], REM_DAYS_LONG = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
   const remOpts = () => {
     let v = {}; try { v = JSON.parse(window.localStorage.getItem(REM_OPTS) || "null") || {}; } catch (e) { v = {}; }
@@ -1007,8 +1007,8 @@
   };
   const remOptsSave = (o) => { try { window.localStorage.setItem(REM_OPTS, JSON.stringify(o)); return true; } catch (e) { return false; } };
   // which setting a summary line or a task belongs to ("" = always: supplies, rising levels, quarantine done)
-  const remLineKind = (l) => (/^Water Changes? Due/.test(l) ? "wc" : /^Feeding Due/.test(l) ? "feed" : /^Gear Due/.test(l) ? "gear" : /^Doses? Due/.test(l) ? "dose" : /^Tests? Due/.test(l) ? "test" : /^Treatments? Due/.test(l) ? "treat" : "");
-  const remRowKind = (r) => { const k = String((r && r.key) || "").split("|")[0]; return ["wc", "feed", "gear", "dose", "test", "treat"].includes(k) ? k : ""; };
+  const remLineKind = (l) => (/^Water Changes? Due/.test(l) ? "wc" : /^Top Offs? Due/.test(l) ? "topoff" : /^Feeding Due/.test(l) ? "feed" : /^Gear Due/.test(l) ? "gear" : /^Doses? Due/.test(l) ? "dose" : /^Tests? Due/.test(l) ? "test" : /^Treatments? Due/.test(l) ? "treat" : "");
+  const remRowKind = (r) => { const k = String((r && r.key) || "").split("|")[0]; return ["wc", "topoff", "feed", "gear", "dose", "test", "treat"].includes(k) ? k : ""; };
   let remNext = 0, remDenied = false;
   // The plan the native side posts from: each of the next 14 days with something due, its reminder time (remind: false
   // on a quiet day: its tasks are still there for a snooze to check), the summary lines
@@ -2736,7 +2736,7 @@
     let h = `<div class="sistep">Step 2 Of 2 · Check And Import</div>`;
     h += `<section class="card"><div class="sisum" id="si_sum">${esc(SI.summaryLine(p, newN) || "Nothing To Import")}</div>`;
     const c = p.counts, stat = (v, l) => (v ? `<div class="stat"><b>${v.toLocaleString("en-US")}</b><span>${esc(l)}</span></div>` : "");
-    const stats = stat(c.test, "Water Tests") + stat(c.wc, "Water Changes") + stat(c.feed, "Feedings") + stat(c.added, "Livestock") + stat(c.expense, "Purchases") + stat(c.note, "Notes");
+    const stats = stat(c.test, "Water Tests") + stat(c.wc, "Water Changes") + stat(c.topoff, "Top Offs") + stat(c.feed, "Feedings") + stat(c.added, "Livestock") + stat(c.expense, "Purchases") + stat(c.note, "Notes");
     if (stats) h += `<div class="sistats">${stats}</div>`;
     if (p.dupes) h += `<div class="muted" id="si_dupes">${esc(`${p.dupes.toLocaleString("en-US")} ${p.dupes === 1 ? "Entry" : "Entries"} Already Imported Before: Skipped As Duplicates`)}</div>`;
     if (p.datedToday) h += `<div class="muted" id="si_today">${esc(`${p.datedToday.toLocaleString("en-US")} Livestock ${p.datedToday === 1 ? "Row Has" : "Rows Have"} No Date: Added As Of Today`)}</div>`;
@@ -2822,7 +2822,7 @@
       return;
     }
     const c = p.counts, bits = [];
-    if (c.test) bits.push(plural(c.test, "Water Test")); if (c.wc) bits.push(plural(c.wc, "Water Change")); if (c.feed) bits.push(plural(c.feed, "Feeding"));
+    if (c.test) bits.push(plural(c.test, "Water Test")); if (c.wc) bits.push(plural(c.wc, "Water Change")); if (c.topoff) bits.push(plural(c.topoff, "Top Off")); if (c.feed) bits.push(plural(c.feed, "Feeding"));
     if (c.added) bits.push(plural(c.added, "Livestock Row")); if (c.expense) bits.push(plural(c.expense, "Purchase")); if (c.note) bits.push(plural(c.note, "Note"));
     const tn = p.tankList.length;
     const arch = [...archive].length;
