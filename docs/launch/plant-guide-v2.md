@@ -526,3 +526,9 @@ Every field backed by two care sources: `anubias-petite`, `anubias-caladiifolia`
 Unchanged list (see "All approximate ids" above): no approximate plant gained both a second temperature and a second pH source.
 Stephen's Anubias Nangi stays approximate (its own Flowgrow page now replaces the *A. gilletii* page; temperature, pH and height
 are Flowgrow only), as do Cryptocoryne Wendtii (base), Red and Brown (Co-Op only, or Tropica's 'Green' cultivar).
+
+### Name Fixes (v2.1)
+
+- "Baby Tears" is used in US stores for both HC Cuba (Dwarf Baby Tears) and Pearlweed. It no longer links either one silently: Pearlweed
+  gets the other name "Baby Tears Pearlweed", so the search lists Dwarf Baby Tears, Pearlweed and Micranthemum Umbrosum ("Baby Tears
+  Umbrosum") and the keeper picks. The full names still link their own plant (test1165).

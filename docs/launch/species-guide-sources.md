@@ -598,7 +598,7 @@ Entries marked *approximate* had fewer than two reachable sources (sometimes onl
 - **Marbled Crayfish** (*Procambarus virginalis*, `marbled-crayfish`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Procambarus_virginalis)
 - **Red Claw Crayfish** (*Cherax quadricarinatus*, `red-claw-crayfish`): [Wikipedia](https://en.wikipedia.org/wiki/Cherax_quadricarinatus), [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/freshwater-dwarf-shrimp)
 - **Red Swamp Crayfish** (*Procambarus clarkii*, `red-swamp-crayfish`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Procambarus_clarkii)
-- **Thunderbolt Crayfish** (*Cherax pulcher*, `thunderbolt-crayfish`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Cherax_pulcher)
+- **Thunderbolt Crayfish** (*Cherax pulcher*, `thunderbolt-crayfish`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Cherax_pulcher), [Wikipedia](https://en.wikipedia.org/wiki/Cherax_boesemani)
 - **Yabby** (*Cherax destructor*, `yabby`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Cherax_destructor)
 
 ## Freshwater Crabs (4)
