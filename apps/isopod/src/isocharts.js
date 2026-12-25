@@ -264,7 +264,7 @@
     const species = e ? (sp ? `${sp.n} · ${e.n}` : e.n) : str(d.care && d.care.name) || "";
     const sci = e ? str(e.sci || (sp && sp.sci) || "") : "";
     const c = Lg.binCount ? Lg.binCount(d) : { n: null, text: "" };
-    return { name: str(b.summary), species: species && species.toLowerCase() !== str(b.summary).toLowerCase() ? species : "", sci, count: c.n, countText: c.n == null ? str(c.text) : "", started, bred: mancae && realDate(mancae) ? mancae : "", springtail: d.kind === "springtail" };
+    return { size: str(d.binSize).slice(0, 24), name: str(b.summary), species: species && species.toLowerCase() !== str(b.summary).toLowerCase() ? species : "", sci, count: c.n, countText: c.n == null ? str(c.text) : "", started, bred: mancae && realDate(mancae) ? mancae : "", springtail: d.kind === "springtail" };
   }
   // the display list: {w, h, layout, ops: [rect | text | image | circle]}
   function build(F, opts = {}) {
@@ -381,7 +381,8 @@
   const prefs = (b) => { try { const j = JSON.parse((LS() && LS().getItem(prefKey(b))) || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
   const savePrefs = (b, p) => { try { LS() && LS().setItem(prefKey(b), JSON.stringify(p)); } catch (e) { /* no storage: kept while open */ } };
   const shareBin = (card) => card._model().bins.find((b) => b.summary === (card._state.isoChShare || {}).bin) || null;
-  function shareOpts(card, b) { const p = { layout: "square", showCount: true, size: "", ...prefs(b), ...((card._state.isoChShare || {}).o || {}) }; return { layout: LAYOUTS[p.layout] ? p.layout : "square", showCount: p.showCount !== false, size: str(p.size).slice(0, 24) }; }
+  // (layout and Show Count are this phone's choices for the colony; Bin Size is the colony's own field, from Edit)
+  function shareOpts(card, b) { const p = { layout: "square", showCount: true, ...prefs(b), ...((card._state.isoChShare || {}).o || {}) }; return { layout: LAYOUTS[p.layout] ? p.layout : "square", showCount: p.showCount !== false, size: str((b._d || {}).binSize).slice(0, 24) }; }
   function shareHtml(card) {
     const b = shareBin(card); if (!b) return sheet("Share Colony", `<div class="note">⚠️ That Colony Isn't Here Any More</div>`);
     const s = card._state, sh = s.isoChShare, o = shareOpts(card, b), F = { ...facts(card, b), photo: sh.photo || null, photoW: sh.photoW, photoH: sh.photoH };
@@ -392,7 +393,7 @@
       ${sh.reading ? `<div class="muted small">Getting your photo…</div>` : F.photo ? "" : `<div class="muted small">No photo yet: add one on the colony page and it shows here, whole.</div>`}
       <div class="isoch-seg" role="group" aria-label="Layout">${seg}</div>
       ${hasCount ? `<label class="isoch-tog"><input type="checkbox" id="isochcount" ${o.showCount ? "checked" : ""}> Show Count</label>` : ""}
-      <label class="isoch-size">Bin Size<input id="isochsize" type="text" maxlength="24" value="${esc(o.size)}" placeholder="Like 32 qt Or 10 gal" autocomplete="off"></label>
+      <div class="muted small isoch-size">${o.size ? `Bin Size: ${esc(o.size)} (change it in ✏️ Edit on the colony page)` : "Add a Bin Size in ✏️ Edit on the colony page to show it here."}</div>
       <div class="iso-btns"><button class="iso-btn gold" id="isochgo" ${sh.busy ? "disabled" : ""}>📤 Share Image</button></div>`, "isochsh");
   }
   async function shareGo(card) {
@@ -448,8 +449,7 @@
 .isoch-seg .segb.on { border-color: var(--w-leaf); color: var(--w-leaf); }
 .isoch-tog { display: flex; align-items: center; gap: 10px; min-height: 48px; }
 .isoch-tog input { width: 24px; height: 24px; }
-.isoch-size { display: block; margin: 4px 0 8px; }
-.isoch-size input { display: block; width: 100%; box-sizing: border-box; min-height: 48px; margin-top: 4px; }
+.isoch-size { margin: 4px 0 8px; }
 `;
   function sheetHtml(card) {
     const t = card._state.isoChart;
@@ -489,16 +489,40 @@
     r.getElementById("isochsale")?.addEventListener("click", () => { Object.assign(s, { isoChart: null, modal: "sale", saleType: "Sold", saleFor: card._soleFor(), saleCat: null, saleWhat: null }); card._render(); });
     const b = s.isoChart === "share" ? shareBin(card) : null;
     if (b) {
-      const set = (k, v) => { s.isoChShare.o = { ...shareOpts(card, b), [k]: v }; savePrefs(b, s.isoChShare.o); };
+      const set = (k, v) => { const o = { ...shareOpts(card, b), [k]: v }; delete o.size; s.isoChShare.o = o; savePrefs(b, o); };
       r.querySelectorAll("[data-isochlay]").forEach((el) => el.addEventListener("click", () => { set("layout", el.dataset.isochlay); card._render(); }));
       r.getElementById("isochcount")?.addEventListener("change", (e) => { set("showCount", !!e.target.checked); card._render(); card._toast(e.target.checked ? "Count Shown On The Image" : "Count Hidden On The Image"); });
-      // (the size box redraws the preview when it's left, so typing keeps its focus)
-      r.getElementById("isochsize")?.addEventListener("change", (e) => { set("size", str(e.target.value).slice(0, 24)); card._render(); });
-      r.getElementById("isochgo")?.addEventListener("click", () => { const el = r.getElementById("isochsize"); if (el && str(el.value) !== shareOpts(card, b).size) set("size", str(el.value).slice(0, 24)); shareGo(card); });
+      r.getElementById("isochgo")?.addEventListener("click", () => shareGo(card));
     }
   }
 
-  ARC.ISOCHARTS = { css, series, sum, at, room, binSeries, splitHint, SPLIT, chartHtml, binHtml, roomRowHtml, moneyRowHtml, breeder, facts, build, svg, draw, png, sendPng, ageText, LAYOUTS, sheetHtml, bind, open, close, MARK };
+  // ---------- Bin Size: an optional field on the colony (Edit sheet, colony page; Share Colony reads it) ----------
+  // Saved on the bin record as binSize (text, like "32 qt"), so backups, restores and the sync carry it as they carry
+  // any field. Added to Edit and the colony page through the guide's hooks, which the card calls only in the app.
+  const BIN_MAX = 24;
+  function binSizeRead(card, base) {
+    const el = card.shadowRoot.getElementById("ed_binsize"); if (!el) return { changed: false };
+    const v = str(el.value), was = str(base && base.binSize);
+    if (v === was) return { changed: false };
+    if (v.length > BIN_MAX) return { err: `⚠️ Bin Size Can Be Up To ${BIN_MAX} Characters` };
+    return { changed: true, set: { binSize: v } };
+  }
+  const binSizeHtml = (card, b) => `${card._sect("Bin", { sub: "Optional" })}<label>Bin Size<input id="ed_binsize" type="text" maxlength="${BIN_MAX}" value="${esc(str((b._d || {}).binSize))}" placeholder="Optional, Like 32 qt Or 10 gal" autocomplete="off"></label>`;
+  const hookGuide = () => {
+    const G = ARC.ISOGUIDE; if (!G || G._binSize) return;
+    const h0 = G.editHtml, r0 = G.editRead, s0 = G.statusRows;
+    G.editHtml = (card, b) => `${binSizeHtml(card, b)}${h0 ? h0(card, b) : ""}`;
+    G.editRead = (card, base) => {
+      const g = r0 ? r0(card, base) : { changed: false }; if (g.err) return g;
+      const z = binSizeRead(card, base); if (z.err) return z;
+      return z.changed ? { ...g, changed: true, set: { ...(g.set || {}), ...z.set } } : g;
+    };
+    G.statusRows = (card, b) => { const v = str((b._d || {}).binSize); return [...(v ? [["Bin Size", v]] : []), ...(s0 ? s0(card, b) : [])]; };
+    G._binSize = true;
+  };
+  hookGuide();
+
+  ARC.ISOCHARTS = { binSizeRead, BIN_MAX, css, series, sum, at, room, binSeries, splitHint, SPLIT, chartHtml, binHtml, roomRowHtml, moneyRowHtml, breeder, facts, build, svg, draw, png, sendPng, ageText, LAYOUTS, sheetHtml, bind, open, close, MARK };
 
   // the colony page: in the app, Colony Size is this chart (with Could Split Soon and Share Colony); the dashboard keeps its own
   const patch = () => {

@@ -49,7 +49,8 @@ const out = __dirname;
   await shot("03-room-over-time", (p) => sr(p, "#isochroom"));
   await shot("04-breeder-money", async (p) => { await sr(p, '[data-tab="money"]'); await sr(p, "#isochmoney"); });
   await shot("05-breeder-money-empty", async (p) => { await p.evaluate(() => { IsoApp.store.lists.log = IsoApp.store.lists.log.filter((x) => !/"Sold"/.test(x.description)); IsoApp.local.notify(); }); await p.waitForTimeout(200); await sr(p, '[data-tab="money"]'); await sr(p, "#isochmoney"); });
-  await shot("06-share-square", async (p) => { await sr(p, '[data-open="Dairy Cow"]'); await sr(p, "#isochshare"); await p.waitForTimeout(800); await p.locator("isopod-room-card >> #isochsize").fill("32 qt"); await p.locator("isopod-room-card >> #isochsize").blur(); });
+  await shot("06-share-square", async (p) => { await sr(p, '[data-open="Dairy Cow"]'); await sr(p, "#editbtn"); await p.locator("isopod-room-card >> #ed_binsize").fill("32 qt"); await sr(p, "#edsave"); await p.waitForTimeout(400); await sr(p, "#isochshare"); await p.waitForTimeout(800); });
+  await shot("09-edit-bin-size", async (p) => { await sr(p, '[data-open="Dairy Cow"]'); await sr(p, "#editbtn"); await p.locator("isopod-room-card >> #ed_binsize").fill("32 qt"); await scrollTo(p, "#ed_binsize"); });
   await shot("07-share-story-no-count", async (p) => { await sr(p, '[data-open="Dairy Cow"]'); await sr(p, "#isochshare"); await p.waitForTimeout(800); await sr(p, '[data-isochlay="story"]'); await sr(p, "#isochcount"); });
   // the full-size images, as they would be shared
   const p = await b.newPage({ viewport: { width: 412, height: 915 } });

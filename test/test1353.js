@@ -1,7 +1,7 @@
 // Leaflitter Share Colony (test1353): the image's display list (Square 1080 × 1080 and Story 1080 × 1920; the photo whole,
 // never cropped, on a blurred copy of itself; name, species + morph, "About 150", bin size, age and start, Bred Since,
 // Made With Leaflitter), Show Count off hides the count, the sheet from a colony page (preview, layout, count toggle,
-// bin size kept per colony), Share through the phone's share sheet with a toast, a failure toast, Back to the colony.
+// Bin Size from the colony: test1355), Share through the phone's share sheet with a toast, a failure toast, Back to the colony.
 const { boot, tick, check, done } = require("./iso-boot.js");
 const { seed } = require("./test1350.js");
 const PHOTO = "data:image/png;base64,iVBORw0KGgo=";
@@ -41,9 +41,7 @@ const PHOTO = "data:image/png;base64,iVBORw0KGgo=";
   check(/height="1920"/.test(prev()) && t.$('[data-isochlay="story"]').getAttribute("aria-pressed") === "true", "Story");
   const cb = t.$("#isochcount"); cb.checked = false; cb.dispatchEvent(new w.Event("change", { bubbles: true })); await tick(60);
   check(!/About 150/.test(prev()) && t.toast() === "Count Hidden On The Image", "Show Count off hides it (and says so)");
-  t.type("#isochsize", "10 gal"); await tick(60);
-  check(/10 gal/.test(prev()) && /Bin Size/.test(prev()), "Bin Size on the image");
-  check(JSON.parse(w.localStorage.getItem(`isopod/share/${t.bins().find((b) => b.name === "Dairy Cow").d.id}`)).size === "10 gal", "kept for this colony");
+  check(/Add a Bin Size in ✏️ Edit/.test(ov().textContent) && !/Bin Size/.test(prev()), "no Bin Size yet: the sheet says where to add one");
   // a photo (the colony's cover) shows whole
   t.card._state.isoChShare.photo = PHOTO; t.card._state.isoChShare.photoW = 800; t.card._state.isoChShare.photoH = 600; t.card._render();
   check(/data-fit="whole"/.test(prev()), "the cover photo, whole");
@@ -65,7 +63,7 @@ const PHOTO = "data:image/png;base64,iVBORw0KGgo=";
   check(!ov() && !!t.$("#ov") && t.card._state.open === "Dairy Cow", "Back goes back to the colony");
   // opened again: the choices kept
   await t.click("#isochshare");
-  check(/height="1920"/.test(prev()) && /10 gal/.test(prev()) && !/About 150/.test(prev()), "choices kept for the colony");
+  check(/height="1920"/.test(prev()) && !/About 150/.test(prev()), "choices kept for the colony");
   await t.click("#isochx");
   check(!ov() && t.card._state.open === "Dairy Cow", "✕ goes back to the colony too");
   check(!/\btick/i.test(require("fs").readFileSync(require("path").join(__dirname, "../apps/isopod/src/isocharts.js"), "utf8")), "no tick wording");

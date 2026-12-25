@@ -22,8 +22,9 @@ A phone app made from the Isopod Grove Home Assistant card: works fully offline,
   own) `care`; backups carry them as they are. Tests: test1060-1062.
 - Charts, money and sharing: `src/isocharts.js` (`ARC.ISOCHARTS`): Colony Size step chart on a colony page (in place of the
   card's small line; the dashboard keeps its own), Could Split Soon, Room Over Time (Colonies), Breeder Money (Money) and
-  Share Colony (Square / Story image, photo whole). Saves nothing to the lists (Share's bin size and choices are kept on the
-  phone per colony). Tests: test1350-1354. Screenshots: `docs/design/leaflitter-charts-share/capture.js`.
+  Share Colony (Square / Story image, photo whole). Adds an optional Bin Size to the colony (`binSize` on the bin record: Edit, colony page, Share Colony;
+  carried by backups and the sync like any field). Share's layout and Show Count are kept on the phone per colony.
+  Tests: test1350-1355. Screenshots: `docs/design/leaflitter-charts-share/capture.js`.
 - Tests: test950-954 (`test/iso-boot.js` boots the app in jsdom). Screenshots: `docs/design/isopod-app/capture.js`.
 
 Local preview: `node apps/isopod/scripts/build.js`, then open `apps/isopod/www/index.html` in a browser (data in

@@ -1079,7 +1079,9 @@ class IsopodRoomCard extends RoomCardBase {
     if (!next.id) next.id = binId(b.summary);
     if (evCh) { if (Object.keys(every).length) next.every = every; else delete next.every; }
     if (qCh) { if (qNext) next.quarantine = qNext; else delete next.quarantine; }
-    if (gt.changed) { if (gt.tgt) next.tgt = gt.tgt; else delete next.tgt; }
+    if (gt.changed && "tgt" in gt) { if (gt.tgt) next.tgt = gt.tgt; else delete next.tgt; }
+    // (the app's own colony fields, like Bin Size: set, or cleared when blank)
+    if (gt.changed && gt.set) for (const [k, v] of Object.entries(gt.set)) { if (v === "" || v == null) delete next[k]; else next[k] = v; }
     for (const [k, v] of Object.entries(ch)) {
       if (v === "") { delete next[k]; if (k === "count") { delete next.countNote; delete next.countBase; } }
       else next[k] = v;
