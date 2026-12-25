@@ -50,7 +50,8 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   check(G.search("cubar", 50, true).some((x) => /^Cubaris/.test(x.sci || "") || /Cubaris/.test(x.n)), "cubar lists Cubaris");
   check(top("dairy cow") === "Dairy Cow" && G.search("dair", 5).length === 0, "the strict search (linking) is unchanged");
   // 4. extra words ask
-  check(!(G.match("Red Panda") || {}).id && !(G.match("Lemon Ducky") || {}).id, "Red Panda and Lemon Ducky ask instead of linking");
+  check(!(G.match("Blue Panda") || {}).id && !(G.match("Lemon Ducky") || {}).id, "Blue Panda and Lemon Ducky ask instead of linking"); // (Red Panda is a real morph since guide v2)
+  check((G.match("Red Panda") || {}).id === "panda-king-red-panda", "Red Panda links to the Red Panda morph");
   check((G.match("Dairy Cow") || {}).id === "laevis-dairy-cow" && (G.match("diary cow") || {}).id === "laevis-dairy-cow", "a whole name (or a small typo) still links");
   // 5. None Of These stays chosen while typing
   await a.click("#addbtn", 60); a.type("#newname", "Dairy Cow");

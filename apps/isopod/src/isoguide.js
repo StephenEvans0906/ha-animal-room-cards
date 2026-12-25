@@ -106,7 +106,7 @@
     const qc = pre ? qt : core(qt), best = new Map(), glued = qt.join("");
     for (const ix of IDX) {
       let sc = score1(qc, ix, pre);
-      if (pre && sc < 55 && glued.length >= 4 && ix.str.replace(/ /g, "").startsWith(glued)) sc = 70;
+      if (pre && sc < 90 && glued.length >= 4) { const sq = ix.str.replace(/ /g, ""); if (sq === glued) sc = 90; else if (sc < 55 && sq.startsWith(glued)) sc = 70; } // the whole name typed run together beats a longer name that starts with it
       if (sc < 55) continue;
       const b = best.get(ix.e.id);
       if (!b || sc > b.score) best.set(ix.e.id, { score: sc, via: ix.label });
