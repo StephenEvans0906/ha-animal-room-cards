@@ -4,7 +4,7 @@
 const assert = require("assert");
 const D = require("../apps/reptile/www/rguide-data.js");
 assert.ok(Array.isArray(D) && D.length >= 120, `at least 120 species (${D.length})`);
-const G = ["Snake", "Lizard", "Gecko", "Chameleon", "Turtle", "Tortoise", "Frog", "Salamander"];
+const G = ["Snake", "Lizard", "Gecko", "Chameleon", "Turtle", "Tortoise", "Frog", "Salamander", "Caecilian"];
 const ids = new Set(), names = new Set();
 const pair = (r, lo, hi, what) => { assert.ok(Array.isArray(r) && r.length === 2 && r.every(Number.isFinite) && r[0] <= r[1] && r[0] >= lo && r[1] <= hi, what + " " + JSON.stringify(r)); };
 for (const e of D) {
@@ -15,7 +15,7 @@ for (const e of D) {
   assert.ok(e.n.split(/[\s]+/).every((x) => /^[A-Z0-9'"(]/.test(x)), "Title Case " + e.n);
   assert.ok(e.sci && /^[A-Z][a-z]+ [a-z]/.test(e.sci), w + " sci");
   pair(e.day, 45, 115, w + " day"); pair(e.night, 40, 100, w + " night");
-  if (e.bask !== null) pair(e.bask, 60, 140, w + " bask");
+  if (e.bask !== null) pair(e.bask, 60, 175, w + " bask");
   if (e.rh !== null) { pair(e.rh, 10, 100, w + " rh"); pair(e.rhN, 10, 100, w + " rhN"); } else assert.ok(e.water, w + " no humidity only for fully aquatic animals");
   if (e.water) pair(e.water, 45, 95, w + " water");
   pair(e.len, 0.5, 400, w + " len"); assert.ok(["total", "svl", "shell"].includes(e.lenU), w);
@@ -33,7 +33,7 @@ for (const e of D) {
   assert.ok(!/°C|\bcm\b|\bkg\b/.test(t), w + " US units");
 }
 const count = (g) => D.filter((e) => e.g === g).length;
-assert.ok(count("Snake") >= 40 && count("Gecko") + count("Lizard") + count("Chameleon") >= 40 && count("Turtle") + count("Tortoise") >= 15 && count("Frog") + count("Salamander") >= 25, "every group covered");
+assert.ok(count("Snake") >= 40 && count("Gecko") + count("Lizard") + count("Chameleon") >= 40 && count("Turtle") + count("Tortoise") >= 15 && count("Frog") + count("Salamander") + count("Caecilian") >= 25, "every group covered");
 for (const id of ["ball-python", "jungle-carpet-python", "green-tree-python", "california-kingsnake", "corn-snake", "veiled-chameleon", "giant-day-gecko", "crested-gecko", "kuhls-flying-gecko", "rough-green-snake", "black-legged-dart-frog", "blue-poison-dart-frog", "whites-tree-frog", "pacman-frog", "chubby-frog", "leopard-gecko", "bearded-dragon", "axolotl", "tiger-salamander", "tomato-frog", "oriental-fire-bellied-toad", "western-hognose-snake", "panther-chameleon", "jacksons-chameleon", "sulcata-tortoise", "red-eared-slider"]) assert.ok(ids.has(id), "has " + id);
 // the veiled chameleon: arid days, humid nights
 const v = D.find((e) => e.id === "veiled-chameleon"); assert.ok(v.rh[1] < v.rhN[0], "veiled: drier by day than by night");

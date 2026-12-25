@@ -63,7 +63,7 @@
     return "other";
   };
   // the care guide's groups (Snake, Gecko, Frog…) map onto these types
-  const GUIDE_TYPE = { snake: "snake", lizard: "lizard", gecko: "lizard", chameleon: "lizard", turtle: "turtle", tortoise: "turtle", frog: "amphibian", salamander: "amphibian" };
+  const GUIDE_TYPE = { snake: "snake", lizard: "lizard", gecko: "lizard", chameleon: "lizard", turtle: "turtle", tortoise: "turtle", frog: "amphibian", salamander: "amphibian", caecilian: "amphibian" };
   const groupOf = (a) => { const g = String((a && a.group) || "").toLowerCase(); return GROUP_KEYS.includes(g) ? g : GUIDE_TYPE[g] || guessGroup(a && a.species); };
   // feeding: "schedule" (every N days, due dates), "log" (fed entries kept, no due dates or reminders), "none" (not tracked)
   const FEED_MODES = ["schedule", "log", "none"];
