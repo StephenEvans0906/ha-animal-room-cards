@@ -469,7 +469,7 @@
       ${row("backup", "cloud", "Backup & Restore", backupSub)}
       ${$("remcard").classList.contains("hidden") ? "" : row("reminders", "bell", "Phone Reminders", rem)}
 
-      ${row("import", "upload", "Import From A Spreadsheet", "")}
+      ${row("import", "upload", "Import From A Spreadsheet", "Also Controller Logs And ICP Results")}
       ${row("journal", "journal", "Tank Journal", "", P.active ? "" : '<span class="pro">PRO</span>')}
       ${window.ARC && window.ARC.AWAY ? row("away", "today", "Away Dates", awaySub()) : ""}
       ${sitter ? row("sitter", "sitter", "Pet Sitter Sheet", "Feeding Days And Contacts For A Trip") : ""}

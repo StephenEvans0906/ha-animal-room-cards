@@ -68,6 +68,7 @@
     box: '<path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9"/>',
     bolt: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
     health: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M8.5 12h2l1-2 1.5 4 1-2h1.5"/>',
+    loss: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M12 7.4l-1.6 3.8 2.8 1.6-1.6 3.6"/>',
     trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
     undo: '<path d="M9 7 4.5 11.5 9 16"/><path d="M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-3"/>',
     folder: '<path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h4.5l2 2.5H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18z"/>',
@@ -549,6 +550,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   #ov > .tpage .phthumb.phfill.phhero img.phfg { max-height: min(40vh, 420px); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+.hlbtns { justify-content: flex-start; margin-top: 6px; }
 `;
 
   // ---------- pieces ----------
@@ -565,7 +567,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   const ib = (id, icon, label, extra = "") => `<button class="ib" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon)}</button>`;
   // an overflow menu: items [{id, icon, label, attrs, danger}], with an invisible backdrop that closes it
   const menu = (items) => `<button class="amenu-back" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu" role="menu">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="${x.danger ? "danger" : ""}">${ic(x.icon, 22)}<span>${esc(x.label)}</span></button>`).join("")}</div>`;
-  const KIND_ICON = { wc: "drop", topoff: "topoff", feed: "food", test: "flask", gear: "wrench", filter: "cycle", dose: "dropper", treat: "pill", quar: "health", trim: "scissors", note: "note", added: "fish", loss: "health", health: "health", photo: "camera", expense: "receipt", sale: "dollar" };
+  const KIND_ICON = { wc: "drop", topoff: "topoff", feed: "food", test: "flask", gear: "wrench", filter: "cycle", dose: "dropper", treat: "pill", quar: "health", trim: "scissors", note: "note", added: "fish", loss: "loss", health: "health", photo: "camera", expense: "receipt", sale: "dollar" };
   const GROUP_SHOW = { Invert: "Invertebrates" };
   // a tank with no photo: its frame shows water tinted by the tank's group, a waterline and a few bubbles (drawn, never a fake photo)
   const GROUP_ART = { Fish: { cls: "g-fish", icon: "fish", label: "Fish" }, Amphibian: { cls: "g-amphibian", icon: "newt", label: "Amphibian" }, Shrimp: { cls: "g-shrimp", icon: "shrimp", label: "Shrimp" }, Invert: { cls: "g-invert", icon: "shrimp", label: "Invertebrates" }, Other: { cls: "g-other", icon: "tank", label: "Tank" } };
@@ -627,9 +629,9 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
         return live.length && !sched ? `<div class="tempty">${ic("check")}<b>Nothing Scheduled Yet</b>Set how often you change water in a tank's Edit Tank → Schedules, and it shows here when it's due.</div>`
           : `<div class="tempty">${ic("check")}<b>All Caught Up</b>Nothing is due in the next week.</div>`; })() + hlSec
       : `${total ? `<div class="prog"><div class="bar" role="progressbar" aria-label="Done Today" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${doneN}" aria-valuetext="${doneN} Of ${total} Done"><i style="width:${total ? Math.round((100 * doneN) / total) : 0}%"></i></div><span>${doneN} Of ${total} Done</span></div>` : `<div class="tempty" style="margin-top:8px">${ic("check")}<b>Nothing Due Today</b></div>`}
-        ${grp("Due Now", listHtml(dueNow), "tdue")}${grp("Feeding", listHtml(feeding), "tfeed")}${grp("Done Today", d.done.map(doneHtml).join(""), "tdone")}
+        ${grp("Due Now", listHtml(dueNow), "tdue")}${grp("Feeding", listHtml(feeding), "tfeed")}${hlSec}${grp("Done Today", d.done.map(doneHtml).join(""), "tdone")}
         ${!pro && d.due.some((r) => !r.open) ? `<div class="todayfoot"><button class="primary alt" id="todaypro">${ic("star", 20)}Log These From Here With Siphon Pro</button></div>` : ""}
-        ${hlSec}${grp("Upcoming", upcoming, "tup")}`;
+        ${grp("Upcoming", upcoming, "tup")}`;
     // supplies running low: one quiet line, each name opens its supply
     const runLow = (d.runLow || []).length ? `<div class="todayrun" role="group" aria-label="Running Low"><span class="trl">Running Low:</span>${d.runLow.map((x) => `<button class="trb" data-supopen="${esc(x.uid)}" aria-label="${esc(x.name)}, ${esc(x.when)}">${esc(x.name)}${x.when ? ` · ${esc(x.when)}` : ""}</button>`).join("")}</div>` : "";
     return `${appBar("Today", ib("searchbtn", "search", "Search"), { large: true, date: d.dateLong })}<div class="apage" id="today">${body}${runLow}</div>`;
@@ -764,6 +766,9 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       card._jnOn() ? { id: "jnbtn", icon: "journal", label: "Tank Journal" } : null,
       W.SitterSheet && W.SiphonSitter && !t.archived && !t.planned ? { attrs: `data-sitter="${esc(t.id)}"`, icon: "sitter", label: "Pet Sitter Sheet" } : null,
       card._cycOn && card._cycOn(t) ? { attrs: `data-cycstart="${esc(t.uid)}"`, icon: "cycle", label: "Track Cycling" } : null,
+      // Automatic Doses / Seasonal Schedules: on the Overview where they matter (see _adTankHtml, _seTankHtml), else here
+      card._adOpen && !t.archived && !t.planned && !t.broken && !card._isPaused(t) && !card._adTankHtml(t) ? { attrs: `data-adopen="${esc(t.uid)}"`, icon: "dropper", label: "Automatic Doses" } : null,
+      card._seTankHtml && !t.archived && !t.planned && !card._seTankHtml(t) && card._seKeys(t).length ? { attrs: `data-seopen="${esc(t.uid)}"`, icon: "leaf", label: "Seasonal Schedules" } : null,
       !t.archived && !card._isPaused(t) ? { proxy: "movebtn", icon: "move", label: "Move Livestock" } : null,
       card._calcOn() && !t.archived ? { attrs: 'data-calc=""', icon: "calc", label: "Calculators" } : null,
       card._plnOn && card._plnOn() && !t.archived && !t.broken ? { id: "plnadd", icon: "fish", label: "Plan Additions" } : null,

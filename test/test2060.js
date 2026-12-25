@@ -25,8 +25,11 @@ const { boot } = require("./suprun-rig.js");
   await b.tank("Reef 25", { wcDays: 7 });
   await b.addSup("Easy Green", { qty: 1, unit: "bottles", size: 500, sizeU: "mL", ml0: 500, mlAt: new Date("2026-12-10T09:00:00").getTime(), mlDay: "2026-12-10" });
   b.s.open = b.tankUid("Reef 25"); await b.draw();
-  assert.ok(/Set Up Automatic Doses/.test(b.txt(b.R.querySelector("[data-adopen]"))), "the tank page offers it (a bottle supply exists)");
-  b.R.querySelector("[data-adopen]").click(); await b.tick();
+  // (no dose logged from the bottle on this tank yet: not on the Overview, but in the tank's ⋮ menu; test2440)
+  assert.ok(!b.R.querySelector("[data-adopen]"), "not on the Overview before a dose from a bottle");
+  b.s.appMenu = "tank"; await b.draw();
+  assert.ok(/Automatic Doses/.test(b.txt(b.R.querySelector(".amenu [data-adopen]"))), "the tank's ⋮ menu offers it");
+  b.R.querySelector(".amenu [data-adopen]").click(); await b.tick();
   assert.strictEqual(b.s.modal, "autodose");
   b.R.getElementById("adnew").click(); await b.tick();
   const set = (id, v) => { b.R.getElementById(id).value = v; };
