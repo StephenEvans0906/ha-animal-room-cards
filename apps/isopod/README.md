@@ -15,6 +15,11 @@ A phone app made from the Isopod Grove Home Assistant card: works fully offline,
   (MainActivity with safe-area insets, the Due Today widget, icon, test-build name and signing).
 - CI: `.github/workflows/isopod-apk.yml` builds the debug APK and an emulator start check on pushes to
   `claude/app-isopod`; newest APK: https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/isopod-latest/leaflitter.apk
+- Species guide: `src/isoguide-data.js` (82 species and morphs; morphs inherit their species' care; sources in
+  `docs/isopod-guide-sources.md`) and `src/isoguide.js` (`ARC.ISOGUIDE`: search, "is this the right species?" matching,
+  care card and care targets, and the screens the card asks for only with `layout: "app"`). The data loads the first time
+  the Add form, a colony or the guide needs it. Linking a colony saves `guide`, `tgt` and (when it has no care card of its
+  own) `care`; backups carry them as they are. Tests: test1060-1062.
 - Tests: test950-954 (`test/iso-boot.js` boots the app in jsdom). Screenshots: `docs/design/isopod-app/capture.js`.
 
 Local preview: `node apps/isopod/scripts/build.js`, then open `apps/isopod/www/index.html` in a browser (data in

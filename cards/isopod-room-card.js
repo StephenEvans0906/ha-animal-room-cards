@@ -748,8 +748,11 @@ class IsopodRoomCard extends RoomCardBase {
     return true;
   }
   // ✕ on Edit Bin or Edit Entry goes back to the popup it was opened from
+  // the Isopod app's species guide (apps/isopod/src/isoguide.js): only with the app layout, so the dashboard is unchanged
+  _ig() { const G = this._config && this._config.layout === "app" && window.ARC && window.ARC.ISOGUIDE; return G || null; }
   _closeTo() {
     const s = this._state;
+    if (this._ig() && this._ig().closeTo(this)) return true;
     if (s.editLog && ((s.open && !s.modal) || s.modal === "money" || s.modal === "search")) { s.editLog = null; this._render(); return true; }
     // a bin opened from a search result goes back to the search, the words kept
     if (s.fromSearch && s.open && !s.editing && !s.editLog) { Object.assign(s, { open: null, modal: "search", fromSearch: false, confirmDel: null }); this._render(); return true; }
@@ -1010,6 +1013,7 @@ class IsopodRoomCard extends RoomCardBase {
       <div class="row2"><label class="chk"><input type="checkbox" id="ed_q" ${d.quarantine && d.quarantine.since ? "checked" : ""}>In Quarantine</label><label>Quarantine Days<input id="ed_qdays" inputmode="numeric" value="${esc(d.quarantine && d.quarantine.days ? d.quarantine.days : "")}" placeholder="28"></label></div>
       ${this._sect("Care Schedule", { sub: "Days · Blank = Default · 0 = None" })}
       <div class="row2">${SCHED.map(([k, , word]) => { const v = d.every && d.every[k] != null ? d.every[k] : ""; return `<label>${esc(word)} Every<input id="ev_${k}" inputmode="numeric" value="${esc(v)}" placeholder="${(() => { const n = schedEvery({ ...d, every: {} }, k); return n ? String(n) : "None"; })()}"></label>`; }).join("")}</div>
+      ${this._ig() ? this._ig().editHtml(this, b) : ""}
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave" ${this._state.busy === "bin" ? "disabled" : ""}>Save</button></div>
     </div></div>`;
   }
@@ -1045,9 +1049,12 @@ class IsopodRoomCard extends RoomCardBase {
       every[k] = x.v; evCh = true;
     }
     if (renamed && this._items(I_BINS).some((x) => x.uid !== b.uid && String(x.summary || "").toLowerCase() === newName.toLowerCase())) { this._refuse(`There Is Already A Bin Named ${newName}`); return; }
+    // the care targets (the app's species guide fills them; Edit can change them)
+    const gt = this._ig() ? this._ig().editRead(this, base) : { changed: false };
+    if (gt.err) { this._refuse(gt.err); return; }
     const shown = (d, k) => (k === "count" ? countBox(d) : d[k] ?? "");
     const ch = this._diff(Object.fromEntries(keys.map((k) => [k, shown(base, k)])), fields);
-    if (!Object.keys(ch).length && !renamed && !evCh && !qCh) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
+    if (!Object.keys(ch).length && !renamed && !evCh && !qCh && !gt.changed) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
     const moved = Object.keys(ch).filter((k) => String(shown(cur, k)) !== String(shown(base, k)));
     if (moved.length) { this._toast(`⚠️ This Bin Changed While You Were Editing (${moved.map((k) => ({ count: "Count", added: "Added", notes: "Notes", starterSize: "Starter Size", starterPrice: "Starter Price" }[k])).join(", ")}). Close And Reopen Edit.`); return; }
     for (const [k, kind, label] of [["starterSize", "count", "Starter Size"], ["starterPrice", "money", "Starter Price"]]) {
@@ -1072,6 +1079,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (!next.id) next.id = binId(b.summary);
     if (evCh) { if (Object.keys(every).length) next.every = every; else delete next.every; }
     if (qCh) { if (qNext) next.quarantine = qNext; else delete next.quarantine; }
+    if (gt.changed) { if (gt.tgt) next.tgt = gt.tgt; else delete next.tgt; }
     for (const [k, v] of Object.entries(ch)) {
       if (v === "") { delete next[k]; if (k === "count") { delete next.countNote; delete next.countBase; } }
       else next[k] = v;
@@ -1079,7 +1087,7 @@ class IsopodRoomCard extends RoomCardBase {
     s.busy = "bin";
     let msg = "";
     try {
-      if (Object.keys(ch).length || renamed || evCh || qCh) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, next)), ...(renamed ? { rename: newName } : {}) });
+      if (Object.keys(ch).length || renamed || evCh || qCh || gt.changed) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, next)), ...(renamed ? { rename: newName } : {}) });
       if (renamed) { msg += await this._renameLog(b.summary, newName); s.open = newName; }
       if (logCount != null) {
         const was = countText(cur);
@@ -1432,6 +1440,7 @@ class IsopodRoomCard extends RoomCardBase {
     if ((r.getElementById("newkind") || {}).value === "springtail") return this._addCulture(species, data, pr.v, sz.v);
     if (sz.v != null) data.starterSize = sz.v;
     if (pr.v != null) data.starterPrice = pr.v;
+    if (this._ig()) Object.assign(data, this._ig().addData(this, species));
     // the form stays open (and keeps what was typed) until Home Assistant answers; a failure leaves it there to fix
     s.adding = true; this._render();
     this._toast(`⏳ Adding ${species}…`);
@@ -1443,7 +1452,7 @@ class IsopodRoomCard extends RoomCardBase {
       const lr = await this._script("isopod_log", { species, event: "Bought", what: "Starter Culture", price: pr.v, cat: "Isopods", no_count: true, ...(sz.v ? { quantity: sz.v } : {}) });
       buyNote = lr.ok ? ` · ${fmtMoney(pr.v)} In Money` : ` · ⚠️ Starter Price Not In Money: ${lr.error}`;
     }
-    if (res.ok) this._toastAct(`✅ ${res.summary}${buyNote}`, () => this._undoAdd(species)); else this._toast(`⚠️ Not Added: ${res.error}`);
+    if (res.ok) this._toastAct(`✅ ${res.summary}${buyNote}${data.guide ? " Care card and targets from the guide." : ""}`, () => this._undoAdd(species)); else this._toast(`⚠️ Not Added: ${res.error}`);
     this._render();
     return res.ok;
   }
@@ -1580,9 +1589,12 @@ class IsopodRoomCard extends RoomCardBase {
         <div class="mhead"><div class="mtitle">Add A Species</div><button class="x" id="close" aria-label="Close">✕</button></div>
         <label>Kind<select id="newkind"><option value="">Isopods</option><option value="springtail">Springtails (Culture)</option></select></label>
         <label>Species (As On The Bin)<input id="newname" maxlength="80" placeholder="Rubber Ducky"></label>
+        ${this._ig() ? this._ig().addHtml(this) : ""}
         <label>Rough Count (Optional)<input id="newcount" placeholder="20, 20-30 Or 1.5k"></label>
         <div class="row2"><label>Starter Size<input id="newsize" inputmode="numeric" placeholder="Optional"></label><label>Starter Price $<input id="newprice" inputmode="decimal" placeholder="Optional"></label></div>
         <button class="primary wide" id="addgo" ${s.adding ? "disabled" : ""}>${s.adding ? "⏳ Adding…" : "Add"}</button></div></div>`;
+    } else if (s.modal === "guide" && this._ig()) {
+      modal = this._ig().modalHtml(this);
     } else if (s.modal === "buy") {
       modal = this._purchaseModalHtml(buyCfg);
     } else if (s.modal === "sale") {
@@ -1631,6 +1643,7 @@ class IsopodRoomCard extends RoomCardBase {
         ...["protein", "calcium", "topup"].map((k) => { const x = dueOf(b, k), F = SCHED.find((y) => y[0] === k)[1]; return [{ protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate" }[k], [showDate(d[F]), x ? dueWord(x) : ""].filter(Boolean).join(" · ") || "—"]; }),
         ["Mancae Seen", showDate(d.mancae) || "—"],
         ["Problem", d.problem || "None Logged"],
+        ...(this._ig() ? this._ig().statusRows(this, b) : []),
         ...(this._noCount90(b) ? [["Count Checked", "⚠️ No Count In 90 Days"]] : []),
         ["Added", d.added || "—"],
       ].map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("");
@@ -1645,7 +1658,7 @@ class IsopodRoomCard extends RoomCardBase {
         ${CARE.map(([k, i, t]) => care[k] ? `<div class="care"><div class="ct">${i} ${t}</div><div>${esc(care[k])}</div></div>` : "").join("")}
         <div class="muted small">Confidence: ${esc(care.confidence)}<br>Sources: ${esc(Array.isArray(care.sources) ? care.sources.join(", ") : care.sources)}${d.researched ? ` · Researched ${esc(d.researched)}` : ""}${care.edited ? ` · Edited ${esc(showDate(care.edited))}` : ""}</div>`;
       const bk = this._binKey(b);
-      const blocksHtml = `${bk ? this._phThumb(bk, "phbanner", name) : ""}${this._coursesHtml(b)}${this._ordersHtml(name)}${this._growthHtml(b)}${this._weeksHtml(b, weeks)}${this._sect("Care Card", { right: `<button class="link small" id="editcare">✏️ Edit Care</button>` })}${careHtml}`;
+      const blocksHtml = `${bk ? this._phThumb(bk, "phbanner", name) : ""}${this._coursesHtml(b)}${this._ordersHtml(name)}${this._growthHtml(b)}${this._weeksHtml(b, weeks)}${this._ig() ? this._ig().binHtml(this, b) : ""}${this._sect("Care Card", { right: `<button class="link small" id="editcare">✏️ Edit Care</button>` })}${careHtml}`;
       const logFormHtml = `<select id="ev">${evOpts.map((e) => `<option value="${esc(e)}" ${e === ev ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
         ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}">` : ""}
         ${ev === "Split" ? `<label>Into<select id="fsplit">${bins.filter((x) => !x._d.archived && x.summary !== name).map((x) => `<option value="${esc(x.summary)}">${esc(x.summary)}</option>`).join("")}<option value="${I_NEW_BIN}">➕ New Bin</option></select></label><input id="fsplitnew" placeholder="New Bin Name (For ➕ New Bin)">` : ""}
@@ -1751,6 +1764,7 @@ class IsopodRoomCard extends RoomCardBase {
       setTimeout(() => r.getElementById("newname")?.focus(), 50);
     });
     r.getElementById("addgo")?.addEventListener("click", this._once("add", () => this._add(), () => (r.getElementById("newname") ? r.getElementById("newname").value.trim() : "")));
+    if (this._ig()) this._ig().bind(this, b);
     if (!b) return;
     // Edit remembers the bin as it was when it opened (see _saveBin)
     r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = b.summary; s.edBase = { uid: b.uid, desc: (this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description || "{}" }; this._render(); });

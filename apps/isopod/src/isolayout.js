@@ -273,6 +273,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     return bar(card, "More", "") + `<div class="iso-wrap">
       ${pro}
       <div class="iso-card"><h2>🧺 Supplies</h2>${sup.n ? card._suppliesHtml() : `<div class="muted">Keep leaf litter, substrate, moss, calcium and food here, with a low mark.</div>`}${sup.n ? "" : `<div class="iso-btns"><button class="iso-btn" id="supadd">➕ Add Supply</button></div>`}</div>
+      ${ARC.ISOGUIDE ? `<div class="iso-card iso-more">${row('id="guideopen"', "📖", "Species Guide", ARC.ISOGUIDE.count() ? `Care for ${ARC.ISOGUIDE.count()} species and morphs` : "Care for popular species and morphs")}</div>` : ""}
       ${A ? `<div class="iso-card iso-more">${row('data-app="reminders"', "🔔", "Daily Reminder", info.reminders || "")}</div>` : ""}
       <div class="iso-card iso-more"><h2>Your Data</h2>
         ${row('id="exportopen"', "⬇️", "Export", "CSV of colonies, log and money, or a full backup")}

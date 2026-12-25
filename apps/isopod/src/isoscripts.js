@@ -51,6 +51,10 @@
     const sz = num(data.starterSize), pr = num(data.starterPrice);
     if (sz != null) d.starterSize = sz;
     if (pr != null) d.starterPrice = pr;
+    // the app's species guide (isoguide.js): the entry, its care targets and care card, when the colony was linked as it was added
+    if (data.guide && typeof data.guide === "string") d.guide = data.guide;
+    if (data.tgt && typeof data.tgt === "object") d.tgt = data.tgt;
+    if (data.care && typeof data.care === "object") d.care = data.care;
     Object.assign(d, { updated: now, v: 1 });
     const e = { type: "event", id: freeId(lists, `app-${now}`), date: t, sortKey: now, species: sp, event: "Added", updated: now, v: 1 };
     if (count) e.qty = count;
