@@ -418,6 +418,7 @@
     if (!open1) return false;
     const o = open1; open1 = null;
     const ov = document.getElementById("sitterov"); if (ov) ov.remove();
+    document.documentElement.classList.remove("sitter-open");
     const st = document.getElementById("sitterstyle"); if (st) st.remove();
     try { if (o.prevFocus && o.prevFocus.focus) o.prevFocus.focus(); } catch (e) { /* gone */ }
     try { o.host.onClose && o.host.onClose(); } catch (e) { /* the app's own */ }
@@ -443,6 +444,7 @@
     const ov = document.createElement("div"); ov.id = "sitterov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", "sttitle");
     [["bg", "#FFFFFF"], ["card", "#F6F8F8"], ["ink", "#1D2A2E"], ["soft", "#55676D"], ["accent", "#2D7A6A"], ["line", "#D6DEDF"], ["on", "#FFFFFF"]].forEach(([k, d]) => ov.style.setProperty(`--st-${k}`, th[k === "on" ? "onAccent" : k] || d));
     document.body.appendChild(ov);
+    document.documentElement.classList.add("sitter-open"); // (an app lifts its toast above the sheet with html.sitter-open)
     draw(st);
     const t = document.getElementById("sttitle"); if (t) t.focus();
     return true;

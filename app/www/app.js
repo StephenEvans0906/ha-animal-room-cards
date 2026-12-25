@@ -471,6 +471,7 @@
 
       ${row("import", "upload", "Import From A Spreadsheet", "")}
       ${row("journal", "journal", "Tank Journal", "", P.active ? "" : '<span class="pro">PRO</span>')}
+      ${sitter ? row("sitter", "sitter", "Pet Sitter Sheet", "Feeding Days And Contacts For A Trip") : ""}
       ${row("calc", "calc", "Calculators", "Water Change, Dosing, Volume")}
       ${row("tips", "sparkle", "Quick Tips", "")}
       ${row("help", "help", "Help & Feedback", "Report A Problem, Send An Idea")}
@@ -499,11 +500,29 @@
     } catch (e) { toast({ message: `⚠️ Couldn't Open The Studio Page: ${(e && e.message) || e}` }); }
   }
   const fmtTime = (hm) => { const [h, m] = String(hm).split(":").map(Number); if (!isFinite(h)) return hm; return `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+  // ---- Pet Sitter Sheet (free; app/www/sitter.js's screen, Siphon's adapter and host in sitter-siphon.js): More → Pet
+  // Sitter Sheet, and a tank page's ⋮ → Pet Sitter Sheet (data-sitter: just that tank picked). Its settings (sitter.json)
+  // go into the backups (fishBackupExtra, autoDoc, Cloud Backup's extra) and come back with replaceEverything. ----
+  const sitter = window.SiphonSitter && window.SitterSheet ? window.SiphonSitter.create({ backend: store.backend, card: () => card, toast: (m) => toast({ message: m }), problem: (m) => noteProblem(m) }) : null;
+  if (sitter) {
+    sitter.load().catch(() => {});
+    window.ARC = window.ARC || {}; window.ARC.fishBackupExtra = () => sitter.extra();
+    document.addEventListener("click", (e) => {
+      const b = (e.composedPath ? e.composedPath() : []).find((el) => el && el.dataset && el.dataset.sitter != null);
+      if (b) sitterOpen(b.dataset.sitter);
+    });
+  }
+  function sitterOpen(only) {
+    if (!sitter) return;
+    if (!startCard()) { toast({ message: "⏳ Still Opening: Try Again In A Moment" }); return; }
+    sitter.open(only).catch((e) => toast({ message: `⚠️ Couldn't Open The Pet Sitter Sheet: ${(e && e.message) || e}` }));
+  }
   let moreBack = null; // a More row that opened one of the card's pages (Calculators, Tank Journal, Export): Back returns to More
   function moreAct(k) {
     if (k === "calc") { navGo("tanks"); if (card && card._calcOpen) card._calcOpen(null, null); moreBack = { grp: "", modal: "calc" }; return; }
     if (k === "tips") { $("tipsopen").click(); return; }
     if (k === "studio") { studioOpen(); return; }
+    if (k === "sitter") { sitterOpen(); return; }
     if (k === "journal") { $("jnopen").click(); moreBack = { grp: "", modal: "journal" }; return; }
     moreGo(k);
   }
@@ -838,6 +857,7 @@
     await store.load();
     const limited = await enforceFreeLimit().catch(() => 0);
     await markResult();
+    if (sitter && parsed.sitter) await sitter.restore(parsed.sitter).catch((e) => noteProblem(`Error: Pet Sitter Sheet settings not restored: ${(e && e.message) || e}`)); // (a backup without them keeps the phone's)
     dataDamaged = false; // the phone now holds a backup that was read whole
     return { counts, saved, limited };
   }
@@ -1835,6 +1855,7 @@
   window.ARC = window.ARC || {}; window.ARC.appBack = true;
   // Android back button: step back inside the app (inline edit -> popup -> Phone Data -> card) before leaving it.
   function goBack() {
+    if (sitter && sitter.isOpen()) return sitter.back(); // the Pet Sitter Sheet sits over everything (closing saves what was typed)
     if (probForm && probForm.isOpen()) return probForm.close(); // Report A Problem sits over everything
     if (window.SiphonSheetImport && window.SiphonSheetImport.isOpen()) return window.SiphonSheetImport.back(); // then the import
     // Quick Tips, then the Pro sheet (they sit over everything), then Money's period sheet, then the card's popups
@@ -2265,7 +2286,7 @@
   const AUTO_FILE = "auto-backup.json", AUTO_PREV = "auto-backup.prev.json", AUTO_TRY = "fishroom/pref.autoBackupTry", WEEK = 7 * 86400000;
   // (the sample tank isn't kept in it: it is made up, and Remove Sample Tank must leave no copy behind)
   const kitOut = (name) => { const p = kitTanks().length ? kitParts() : null; if (!p) return store.lists[name]; const skip = new Set(p[name].map((it) => it.uid)); return store.lists[name].filter((it) => !skip.has(it.uid)); };
-  const autoDoc = () => JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: FishStore.BACKUP_VERSION, exported: new Date().toISOString(), lists: { tanks: kitOut("tanks"), log: kitOut("log"), supplies: store.lists.supplies, notes: [], deleted: store.lists.deleted } }, null, 2);
+  const autoDoc = () => JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: FishStore.BACKUP_VERSION, exported: new Date().toISOString(), ...((sitter && sitter.extra()) || {}), lists: { tanks: kitOut("tanks"), log: kitOut("log"), supplies: store.lists.supplies, notes: [], deleted: store.lists.deleted } }, null, 2);
   // latest: the main copy, or the ".new" copy written just before it if the main one was cut off mid-write; older: the one before
   const autoStamp = async (which = "latest") => {
     for (const f of which === "older" ? [AUTO_PREV] : [AUTO_FILE, `${AUTO_FILE}.new`]) {
@@ -2371,7 +2392,7 @@
   // Back Up Now was tapped (the "hold"), so a new phone never overwrites the old phone's backup. ----
   const FB = P.SiphonBackup && window.SiphonFolderBackup ? P.SiphonBackup : null;
   const folder = FB ? SiphonFolderBackup.create({
-    plugin: FB, store, keep: (name) => kitOut(name), hashText: FishStore.hashText, photos: () => (window.ARC && window.ARC.photos) || null,
+    plugin: FB, store, keep: (name) => kitOut(name), extra: () => (sitter && sitter.extra()) || null, hashText: FishStore.hashText, photos: () => (window.ARC && window.ARC.photos) || null,
     isPro: () => !!window.SiphonPro.active, unsafe: () => autoUnsafe(null), note: noteProblem, onStatus: () => fbShow(),
   }) : null;
   let fbBusy = false, fbPicking = false, fbChoosing = false, fbOffArmed = -Infinity, fbOffTimer = null, fbWarned = "";

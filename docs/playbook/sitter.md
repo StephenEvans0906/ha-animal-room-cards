@@ -33,3 +33,18 @@ Opened from More → Pet Sitter Sheet, or from one tank's / animal's / colony's 
   Tests: test1450 (core).
 - Each app's adapter turns its data into the item shape described at the top of sitter.js and gives `open` a host
   (items, item(id, from, to), load / save settings, sharePdf / sharePng, copy, toast, theme).
+
+## Per app
+| App | Adapter | Opened from | Emergency label | Settings | Tests |
+|---|---|---|---|---|---|
+| Siphon | `app/www/sitter-siphon.js` | More; tank page ⋮ | Fish Store Or Vet | `sitter.json`; backups as `sitter` | 1451, 1452 |
+| Corkbark | `apps/reptile/www/rsitter.js` | More; animal Details button | Emergency Vet | `db.settings.sitter` (in the backup) | 1453, 1454 |
+| Leaflitter | `apps/isopod/src/isositter.js` | More; colony Sitter Sheet button | Breeder Or Shop | `sitter.json`; backup field `sitter` | 1455, 1456 |
+
+test1457: the dashboard bundle has no sitter code; both room-app store builds carry it and pass scripts/roomapp-store.js.
+Screenshots: docs/design/sitter-sheet/.
+
+## Left out: Vacation Mode
+Pausing reminders for the trip and a "While You Were Away" summary were looked at in all three apps. Each has one place
+the reminder days could be dropped, but the sitter checks boxes on paper, not in the app, so on return the summary would
+only list everything as overdue; Today, widgets and statuses would also need changes (Siphon's are in the shared card).
