@@ -5,17 +5,21 @@ Checked Dec 2026 on branch claude/guide-reptile. Data: `apps/reptile/www/rguide-
 (search, aliases, old names, the sources line, "About"), test1102 (Care Guide screen).
 
 ## v4 (Dec 2026, branch claude/guide-rooms3): a third care source
-**v4: 166 more fields confirmed by two care sites, on 112 entries. Still "About": rough green snake and Kuhl's flying
-gecko (no second care site anywhere reachable) and jungle carpet python basking (the sites still disagree).**
+**v4: 213 more fields confirmed by two care sites, on 178 entries, plus incubation times for 97 egg-laying species.
+Still "About": rough green snake and Kuhl's flying gecko (no second care site anywhere reachable) and jungle carpet
+python basking (the sites still disagree).**
 
 - **New care sources:**
-  - Reptile Centre (`rc`, UK): now on 92 entries. It has care sheets, a Ferguson-zone list and a lifespan article.
+  - Reptile Centre (`rc`, UK): now on 126 entries. It has care sheets, a Ferguson-zone list and a lifespan article.
     °C were converted to °F and cm to inches.
   - Backwater Reptiles (`bw`) and LiveAquaria (`la`) are in the source table but gave no usable care values.
 - **Counts:**
-  - `unc` went from 3130 to 2964 field marks. No field moved back to "About".
-  - By field: UVB 51, size 33, zone 19, lifespan 18, enclosure 15, basking 12, humidity 4, diet 4, habitat 4,
+  - `unc` went from 3130 to 2917 field marks, not counting the new incubation fields. No field moved back to "About".
+  - By field: zone 64, UVB 52, size 34, lifespan 18, enclosure 15, basking 12, humidity 4, diet 4, habitat 4,
     night 2, feeding 2, day 1, water 1.
+  - Zones: 45 of them come from Reptile Centre's Ferguson-zone list, each paired with ReptiFiles. Where ReptiFiles
+    gives only a basking UVI, it was read against Ferguson's basking ranges (zone 1 up to 0.6-1.4, zone 2 1.1-3.0,
+    zone 3 2.9-7.4, zone 4 4.5-9.5) and needed to fit the zone Reptile Centre names.
 - **The rule (unchanged):** a field leaves `unc` only when two different care sites give overlapping values; the
   overlap is stored, and enclosures keep the larger minimum. A field stays "About" when a third site clearly disagrees
   (giant day gecko lifespan: ReptiFiles and Reptile Centre say 15-20 years, a Reptiles Magazine sheet says 6-8).
@@ -27,19 +31,43 @@ gecko (no second care site anywhere reachable) and jungle carpet python basking 
 ### Stephen's animals (v4)
 | Species | Confirmed in v4 | Still "About" |
 |---|---|---|
-| Jungle Carpet Python | UVB (Recommended) | day, night, basking, enclosure, zone |
-| Green Tree Python | UVB | zone |
+| Jungle Carpet Python | UVB (Recommended), zone 2 | day, night, basking, enclosure |
+| Green Tree Python | UVB | zone (Reptile Centre 1, ReptiFiles UVI 2-3) |
 | Corn Snake | zone 2 | humidity, feeding |
+| Veiled Chameleon | zone 3, incubation 180-270 days at 84 °F | night, humidity |
+| Ball Python | incubation 60 days at 88 °F | feeding |
 | Giant Day Gecko | zone 3, feeding | night humidity, lifespan |
 | White's Tree Frog | size, UVB, feeding | night humidity, zone, name |
 | Chubby Frog | size 2-3 in | enclosure, UVB, feeding, zone |
-| Ball Python, California Kingsnake, Veiled Chameleon, Crested Gecko, dart frogs, Pac-Man Frog | nothing new | as in v3 |
+| Blue Poison Dart Frog | size | UVB, zone |
+| California Kingsnake, Crested Gecko, other dart frogs, Pac-Man Frog | nothing new (incubation "About") | as in v3 |
 | Rough Green Snake, Kuhl's Flying Gecko | nothing (no second care site) | everything |
 
 - **Jungle carpet python basking:** ReptiFiles 95-100 °F, Reptiles Magazine 85-92 °F, Reptile Centre 88 °F (a sheet for
   all carpet pythons). Two of the three overlap near 88 °F, but ReptiFiles clearly disagrees, so it stays "About" at 90-95 °F.
 - **Rough green snake:** only Reptiles Magazine has care pages. Its size range is now 22-45 in, still "About".
 - **Kuhl's flying gecko:** no care page on any reachable site (Backwater only has a sale page).
+
+### Incubation (new fields, for the clutch tracker)
+- **Fields:** `inc` is `{days: [min, max], f: [lo, hi]}` (f = the °F the days apply to), or
+  `{byTemp: [{f, days}, …]}` when the time depends on the temperature (crested gecko).
+  `tad` is tadpole to froglet, in days. The clutch tracker on claude/corkbark-clutches reads `inc` (rbreed.js
+  `incOf`); all 97 entries parse. The species card shows "Incubation" and "Tadpole Stage" rows.
+- **97 entries have `inc` and 19 have `tad`.** The same two-site rule applies: 10 `inc` and 2 `tad` are confirmed, the
+  rest show "About".
+  - Confirmed `inc`: ball python, veiled chameleon, tokay gecko, Chinese cave gecko, Australian water dragon, and the
+    Hermann's, Greek, red-footed, yellow-footed and leopard tortoises.
+  - Confirmed `tad`: red-eyed and White's tree frogs.
+- **Not counted:** Reptile Centre pastes "incubate at 84 °F, about 60 days" onto almost every egg-laying sheet,
+  including uromastyx and leopard tortoise, where it is plainly wrong. That template line was never used as a source.
+- **Leopard gecko:** 35-89 days with no temperature, "About". The source ties the length to the temperature but gives
+  no bands, and its 80-90 °F figures are for sex ratios.
+- **Fire-bellied toad:** both sources are worded almost the same, so they may not be independent. Its 3 days and
+  about a month stay "About".
+- **Genus-wide figures** (one article for several kingsnakes, milk snakes, carpet pythons, pine snakes or box
+  turtles) stay "About".
+- **Nothing found:** rough green snake, Kuhl's flying gecko, Pac-Man frog. Live-bearers (boas, garters, blue-tongued
+  skinks, Jackson's chameleon, fire salamander) get no `inc`; test1390 checks that.
 
 ### Values that changed
 - **Narrowed to the overlap:**
@@ -50,7 +78,7 @@ gecko (no second care site anywhere reachable) and jungle carpet python basking 
   - Hog Island boa basking 86-90 °F, blood python 86-88 °F.
   - Gopher, bull and pine snakes: lifespan 15-20 years.
 - **Larger enclosures** (the bigger of two minimums): green basilisk 4×4×6 ft (from 6×3×6), pictus gecko 3×2×2 ft.
-- **Zones:** fire skink and Jackson's chameleon go from 3 to 2. Leopard gecko is zone 1 and tegus are zone 3, both
+- **Zones:** fire skink, Jackson's chameleon and checkered garter snake go from 3 to 2, and collared lizard goes from 4 to 3. Leopard gecko is zone 1 and tegus are zone 3, both
   now confirmed.
 - **Size and other:** Spanish ribbed newt 8-12 in (was 6-8). African bullfrog day 75-80 °F. African dwarf frog size
   is 1-2.5 in, still "About".
@@ -62,6 +90,10 @@ gecko (no second care site anywhere reachable) and jungle carpet python basking 
 - Tortoise lifespans: Reptile Centre puts 80-100 years on most sheets; Corkbark has ReptiFiles' 40-60.
 - Indian star tortoise night: Reptile Centre 70 °F, Corkbark 75-80 °F.
 - Crested gecko basking: Reptile Centre 75 °F, Corkbark 82-85 °F ("About").
+- Veiled chameleon basking: Reptile Centre 100 °F, Corkbark 83-87 °F (ReptiFiles and Reptiles Magazine).
+- Sulcata size: Reptile Centre about 39 in, Corkbark 18-30 in.
+- Zones Reptile Centre gives that no second site confirms: White's tree frog 2 (Corkbark 1), golden poison frog 2
+  (Corkbark 1), rough green snake 1 (Corkbark 2).
 - The full lists are in the helpers' notes, summarized above.
 
 ### Sites that didn't help
