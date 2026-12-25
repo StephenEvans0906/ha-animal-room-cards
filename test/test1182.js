@@ -21,7 +21,7 @@ const later = [1, 2, 3, 4, 5, 6].map((i) => M.build(lists, { today: M.addDays(T,
 const wd = M.widgetData(m0, later);
 assert.deepStrictEqual(Object.keys(wd.days), [T, ...later.map((x) => x.today)], "today and the next 6 days");
 assert.deepStrictEqual(wd.days[T].rows, wd.rows, "today's day is the top level too");
-assert.ok(wd.rows.length > 6 && wd.rows.length <= 10, `up to 10 rows (${wd.rows.length})`);
+assert.ok(wd.rows.length > 6 && wd.rows.length <= 500, `every due row, then upcoming feeds up to 10 (${wd.rows.length})`); // (test1266: the widgets count Late / More from them)
 assert.ok(wd.stamp > 0 && /^\d+ Due Today$|^Nothing Due Today$/.test(wd.header));
 assert.ok(!("days" in M.widgetData(m0)), "without later days: the shape older code expects");
 assert.ok(R("apps/reptile/www/rapp.js").includes("M.widgetData(model, later)"), "the app sends the week");

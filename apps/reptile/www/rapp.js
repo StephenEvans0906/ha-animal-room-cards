@@ -180,8 +180,10 @@
   const appIds = (plan) => { [...plan.adds, ...plan.updates].forEach((o) => { if (o.entity_id === "todo.reptile_log") { const d = JSON.parse(o.description); if (/^ha-/.test(d.id)) d.id = "app-" + d.id.slice(3); o.description = JSON.stringify(d); } }); return plan; };
   let tick = 0;
   const stamp = () => { const t = now(); tick = Math.max(tick + 1, t); return tick; };
+  // the phone's zone at a time (minutes ahead of UTC), so ReptileLogic orders a day's entries by this phone's clock
+  const zone = (t) => ({ tz: -new Date(t).getTimezoneOffset() });
   function logEntry(x) {
-    const plan = appIds(L.log(db.forLogic(), { source: "app", ...x }, stamp()));
+    const t = stamp(), plan = appIds(L.log(db.forLogic(), { source: "app", ...x }, t, zone(t)));
     if (!plan.result.ok) return plan.result;
     db.apply(plan); return plan.result;
   }
@@ -962,7 +964,7 @@
       if (!e || !a) return sheetErr("Pick An Animal");
       const p = applyPlan(a, e); if (!p.any) { closeSheet(); toast(`✅ ${a.name} Already Has These Settings`); return; }
       // the same save path as Edit (ReptileLogic update, stamped), so sync and Undo match; Undo puts the old values back
-      return run(() => { const plan = L.update(db.forLogic(), { animal: a.name, changes: p.changes }, stamp()); if (!plan.result.ok) return { error: plan.result.error }; if (plan.updates[0]) plan.updates[0].item = a.uid; db.apply(plan); return { msg: `${a.name}: Care Settings From The ${e.n} Guide` }; });
+      return run(() => { const plan = L.update(db.forLogic(), { animal: a.name, changes: p.changes }, stamp(), zone(now())); if (!plan.result.ok) return { error: plan.result.error }; if (plan.updates[0]) plan.updates[0].item = a.uid; db.apply(plan); return { msg: `${a.name}: Care Settings From The ${e.n} Guide` }; });
     }
     if (s.kind === "animal") {
       const a = s.id ? model.byId[s.id] : null, name = M.titleCase(val("a_name").replace(/\s+/g, " "));
@@ -1004,14 +1006,14 @@
       return run(() => {
         if (a) {
           if (name !== a.name) ch.name = name;
-          const plan = L.update(db.forLogic(), { animal: a.name, changes: ch }, stamp());
+          const plan = L.update(db.forLogic(), { animal: a.name, changes: ch }, stamp(), zone(now()));
           // ReptileLogic matches by name; with two names that start alike, pick this record by its uid
           if (!plan.result.ok) return { error: plan.result.error };
           if (plan.updates[0]) plan.updates[0].item = a.uid;
           db.apply(plan); return { msg: `Saved ${name}` };
         }
         if (ch.tgt) { Object.keys(ch.tgt).forEach((k) => { if (ch.tgt[k] == null) delete ch.tgt[k]; }); if (!Object.keys(ch.tgt).length) delete ch.tgt; }
-        const plan = L.update(db.forLogic(), { animal: name, add: true, changes: { ...ch, acquired: acq || today() } }, stamp());
+        const plan = L.update(db.forLogic(), { animal: name, add: true, changes: { ...ch, acquired: acq || today() } }, stamp(), zone(now()));
         if (!plan.result.ok) return { error: plan.result.error };
         db.apply(plan);
         // a photo left from a deleted animal of the same name (same id) isn't this one's
@@ -1118,7 +1120,7 @@
     const x = { type: nd.type, date: nd.date, note: nd.note, prey: nd.prey, quality: nd.quality, what: nd.what, buyer: nd.buyer, count: nd.count, price: nd.price, cat: nd.cat, item: nd.item, kind: nd.kind, qty: nd.qty, live: nd.live, from_shop: nd.fromShop, freezer_item: nd.freezerItem };
     if (nd.type === "weight") x.grams = nd.grams; else if (nd.preyG != null) x.grams = nd.preyG;
     if (an) x.animal = an.name;
-    const plan = L.log(db.forLogic(), x, +d.ts || now());
+    const plan = L.log(db.forLogic(), x, +d.ts || now(), zone(+d.ts || now()));
     return run(() => {
       if (!db.lists.log.includes(it)) return { error: "This Entry Was Deleted" };
       nd.updated = now(); nd.v = (+d.v || 1) + 1;
@@ -1351,7 +1353,7 @@
   }
   function setAnimal(id, changes, msg) {
     const a = animalById(id); if (!a) return;
-    run(() => { const plan = L.update(db.forLogic(), { animal: a.name, changes }, stamp()); if (!plan.result.ok) return { error: plan.result.error }; if (plan.updates[0]) plan.updates[0].item = a.uid; db.apply(plan); return { msg }; });
+    run(() => { const plan = L.update(db.forLogic(), { animal: a.name, changes }, stamp(), zone(now())); if (!plan.result.ok) return { error: plan.result.error }; if (plan.updates[0]) plan.updates[0].item = a.uid; db.apply(plan); return { msg }; });
   }
   function deleteAnimal(id) {
     const a = animalById(id); if (!a) return;

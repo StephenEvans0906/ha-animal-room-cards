@@ -12,9 +12,12 @@
   const dollars = (n) => String(+(+n).toFixed(6)); // '%g'
   const has = (v) => v != null && v !== "";
   // the Phoenix day of a time (the scripts run in Home Assistant's zone, UTC-7, no DST)
-  const today = (now) => new Date(now - 7 * 3600000).toISOString().slice(0, 10);
-  // (the time of day in Phoenix: an entry logged after 5 pm sorts after that morning's, fixed in the script 2026-12-23)
-  const sortKeyOf = (d, ts) => Date.parse(d + "T00:00:00-07:00") + ((ts - 25200000) % 86400000);
+  // tz: minutes ahead of UTC (Phoenix -420, the scripts' zone, when not given; the phone app gives its own, so a day's
+  // entries keep their order wherever the phone is: in London a 6 am and an 8 am entry no longer swap at 7 am)
+  const PHX = -420, DAY = 86400000;
+  const today = (now, tz = PHX) => new Date(now + tz * 60000).toISOString().slice(0, 10);
+  // (the time of day there: an entry logged after 5 pm sorts after that morning's, fixed in the script 2026-12-23)
+  const sortKeyOf = (d, ts, tz = PHX) => Date.parse(d + "T00:00:00Z") - tz * 60000 + ((((ts + tz * 60000) % DAY) + DAY) % DAY);
   const find = (animals, name) => {
     const n = String(name || "").toLowerCase().trim(); if (!n) return [];
     const ex = animals.filter((i) => String(i.summary).toLowerCase() === n);
@@ -22,9 +25,11 @@
   };
   // lists: {"todo.reptiles": items, "todo.reptile_freezer": items} (items as todo.get_items gives them). x: the script's fields.
   // Returns { result: {ok, summary, id} | {ok:false, error}, adds: [{entity_id, item, description}], updates: [{entity_id, item (uid), description}] }
-  const log = (lists, x, now = Date.now()) => {
-    const ts = now, d = x.date || today(now), ev = String(x.type == null ? "note" : x.type).toLowerCase().trim();
-    const sortKey = sortKeyOf(d, ts), out = { adds: [], updates: [] };
+  // opts.tz: the phone's zone (minutes ahead of UTC); Home Assistant's copy is Phoenix
+  const log = (lists, x, now = Date.now(), opts = {}) => {
+    const tz = Number.isFinite(opts.tz) ? opts.tz : PHX;
+    const ts = now, d = x.date || today(now, tz), ev = String(x.type == null ? "note" : x.type).toLowerCase().trim();
+    const sortKey = sortKeyOf(d, ts, tz), out = { adds: [], updates: [] };
     const merge = (e) => { if (x.extra && typeof x.extra === "object" && !Array.isArray(x.extra)) Object.entries(x.extra).forEach(([k, v]) => { if (!KEEP.includes(k)) e[k] = v; }); return e; };
     const animals = lists["todo.reptiles"] || [], freezer = lists["todo.reptile_freezer"] || [];
     const m = find(animals, x.animal);
@@ -62,7 +67,8 @@
     return { ...out, result: { ok: true, summary, id: e.id } };
   };
   // reptile_update: merge changes into an animal's record, or add one (add: true). Returns the same shape as log().
-  const update = (lists, x, now = Date.now()) => {
+  const update = (lists, x, now = Date.now(), opts = {}) => {
+    const tz = Number.isFinite(opts.tz) ? opts.tz : PHX;
     const nm = String(x.animal || "").trim(), ch = x.changes && typeof x.changes === "object" && !Array.isArray(x.changes) ? x.changes : {}, out = { adds: [], updates: [] };
     const animals = lists["todo.reptiles"] || [], fzIds = (lists["todo.reptile_freezer"] || []).map((f) => P(f.description).id);
     if (has(ch.freezerItem) && !fzIds.includes(ch.freezerItem)) return { ...out, result: { ok: false, error: `Unknown freezer item ${ch.freezerItem}. Known: ${fzIds.join(", ")}` } };
@@ -70,7 +76,7 @@
       if (!nm || animals.some((i) => i.summary === nm)) return { ...out, result: { ok: false, error: nm ? `${nm} already exists` : "Give the animal a name" } };
       const base = nm.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || `animal_${Math.floor(now / 1000)}`;
       const ids = animals.map((i) => P(i.description).id);
-      const rec = { archived: false, acquired: today(now), ...ch, id: ids.includes(base) ? `${base}_${Math.floor(now / 1000)}` : base, name: nm, updated: now, v: 1 };
+      const rec = { archived: false, acquired: today(now, tz), ...ch, id: ids.includes(base) ? `${base}_${Math.floor(now / 1000)}` : base, name: nm, updated: now, v: 1 };
       out.adds.push({ entity_id: "todo.reptiles", item: nm, description: JSON.stringify(rec) });
       return { ...out, result: { ok: true, summary: `Added ${nm}` } };
     }
@@ -83,7 +89,7 @@
     out.updates.push({ entity_id: "todo.reptiles", item: m[0].uid, rename: newname, description: JSON.stringify(merged) });
     return { ...out, result: { ok: true, summary: `Updated ${newname}: ${Object.keys(ch).join(", ")}` } };
   };
-  const api = { log, update, LABELS };
+  const api = { log, update, LABELS, sortKeyOf, today };
   if (typeof window !== "undefined") window.ReptileLogic = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();
