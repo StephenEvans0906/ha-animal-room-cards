@@ -239,3 +239,4 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .nav .badge { background: var(--late); color: #1a0b05; font-weight: 800; }
 .bigtext .studio .mt { flex: 1 1 calc(100% - 64px); }
 .bigtext .studio .sbadge { margin-left: 58px; }
+.frow .fn > span { display: block; } /* each freezer line on its own row ("… Each" then "Last Restock …") */

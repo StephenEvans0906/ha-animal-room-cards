@@ -23,7 +23,11 @@ rushed beginner and a breeder with 40 bins. Each round targeted the seams betwee
 6. **BROKEN:** retyping the species after a guide pick kept the old species' schedule, targets and Type (a "Leopard Gecko"
    saved as a snake with ball python targets). What the guide filled goes, and the Type is guessed again.
 7. **DATA:** Every N Days → Don't Track → Every N Days lost the interval (came back as 7). The box keeps it.
-8. **DATA (rare):** a name "constructor" became "function Object() …" (Title Case looked words up in a plain object).
+8. (From the store helper, the same bug as 1, wider) the earlier `prey` field was null for every animal but a weighed snake,
+   so frogs and geckos lost their Prey too (empty Prey box, no food chip preselected, quick Fed saved none, search and CSV).
+   test1180 covers a frog, a gecko and a weighed snake through the Log sheet, quick Fed, Details, search and the CSV.
+   The Freezer card's "… Each" and "Last Restock …" lines ran together; each has its own row now.
+9. **DATA (rare):** a name "constructor" became "function Object() …" (Title Case looked words up in a plain object).
 
 ### Leaflitter: fixed (test1181)
 1. **DATA:** splits dropped the guide link, care targets and care card (both the colony page's Split and Colony Tools →
@@ -38,6 +42,8 @@ rushed beginner and a breeder with 40 bins. Each round targeted the seams betwee
 6. **BROKEN (free tier):** a split into an existing colony was refused at 3 of 3 when a name was left in the new bin's box.
 7. **CONF:** an emptied filter came back on its own when the next problem was logged. It's let go.
 8. **COSM:** guide rows overlapped at large text (the card's 70 px `.grow` sparkline rule hit the guide's rows).
+9. **COSM (from the store helper):** the care card was the dashboard's light cream on the dark brown app. In the app it's the
+   theme's brown card with parchment text (12.9:1) and leaf-green headings (11.2:1); the dashboard keeps its parchment.
 
 ### Left (reported, not changed)
 - Leaflitter: a $0 sale from the card's own Sale / Trade form stays a sale with no price (Cull Or Sell Out already logs it as
@@ -112,6 +118,7 @@ Fixed (test1183):
 
 ## Builds
 Corkbark test build 21 and Leaflitter test build 24 (both from 1007c84) built and passed their emulator checks on GitHub.
+The last commit (care card colors, the freezer line break, more tests) came after those builds; the next APK build has it.
 
 ## Tests
 test1180 (Corkbark seams), test1181 (Leaflitter seams and widget rows), test1182 (widgets: data, layouts, sizes, themes,

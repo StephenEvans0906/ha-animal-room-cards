@@ -58,6 +58,27 @@ let k = 0; const lg = (d) => item("l" + (++k), { sortKey: Date.parse(d.date) + k
   assert.strictEqual(t.stored("Pip").prey, "Small Rat");
   await t.click('[data-act="back"]');
 
+  // 1b. non-snakes keep Prey too (the earlier build set it to null for every animal but a weighed snake): a frog on fruit
+  // flies and a gecko on crickets, through quick Fed, the Log sheet's food chips, Details, search and the CSV
+  await t.add("Tar", { a_species: "Blue Dart Frog", a_prey: "Fruit Flies" });
+  await t.add("Sunny", { a_species: "Giant Day Gecko", a_prey: "Crickets", a_feed: "3" });
+  for (const [id, prey] of [["tar", "Fruit Flies"], ["sunny", "Crickets"], ["pip", "Small Rat"]]) {
+    assert.strictEqual(t.R.model.byId[id].prey, prey, `${id}: the model keeps Prey`);
+    await t.click('[data-act="tab"][data-t="animals"]'); await t.click(`[data-act="animal"][data-id="${id}"]`);
+    if (id !== "pip") {
+      await t.click('.qgrid [data-act="log"][data-kind="more"], .qgrid [data-act="log"][data-kind="feed"]');
+      if (t.$('[data-act="pickprey"]')) assert.strictEqual(t.$('[data-act="pickprey"][aria-pressed="true"]').dataset.v, prey, `${id}: the food chip is preselected`);
+      assert.strictEqual(t.val("f_prey"), prey, `${id}: the Log sheet's Prey box`);
+      await t.click('#sheethost [data-act="close"]');
+      const q = t.$('.qgrid [data-act="quickfeed"]');
+      if (q) { await t.click(q); assert.strictEqual(t.R.model.logs.filter((l) => l.d.type === "feed" && l.d.animalId === id).pop().d.prey, prey, `${id}: quick Fed saves the prey`); }
+    }
+    await t.click('[data-act="atab"][data-t="details"]'); assert.ok(t.$("main").textContent.includes(prey), `${id}: Details shows Prey`);
+    assert.ok(t.R.searchResults(prey.split(" ")[0]).animals.some((a) => a.id === id), `${id}: search finds it by its prey`);
+  }
+  const csv = t.R.csvOf("animals"); for (const p of ["Fruit Flies", "Crickets", "Small Rat"]) assert.ok(csv.includes(p), `the Animals CSV has ${p}`);
+  assert.ok(!/object Object/.test(csv + t.$("main").textContent));
+
   // 3. settings Undo
   const set = () => JSON.stringify(t.R.db.settings);
   await t.click('[data-act="tab"][data-t="more"]'); await t.click('[data-act="more:settings"]');
@@ -109,7 +130,7 @@ let k = 0; const lg = (d) => item("l" + (++k), { sortKey: Date.parse(d.date) + k
   await t.click('[data-act="pickf"][data-v="schedule"]'); await t.click('[data-act="save"]');
   assert.strictEqual(+t.stored("Bowser").feedDays, 21); assert.strictEqual(t.stored("Bowser").feedMode, "schedule");
   await t.click('[data-act="back"]');
-  await t.add("constructor"); assert.ok(/Added Constructor$/.test(t.toast()), t.toast());
+  t.R.db.settings.pro = true; await t.add("constructor"); assert.ok(/Added Constructor$/.test(t.toast()), t.toast());
   console.log("test1180 ok");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

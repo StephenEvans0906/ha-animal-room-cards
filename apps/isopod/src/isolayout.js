@@ -43,6 +43,10 @@
 .iso-stats b { display: block; font-family: Georgia, serif; font-size: 1.3em; color: var(--w-parch); font-weight: 600; overflow-wrap: anywhere; line-height: 1.2; }
 .iso-stats b.warn { color: var(--iso-amber); } .iso-stats b.leaf { color: var(--w-leaf); }
 .iso-stats span { display: block; color: var(--w-soft); font-size: .78em; overflow-wrap: anywhere; }
+/* the care card in the app: Leaflitter's brown and leaf green instead of the dashboard's parchment (cream on the dark
+   brown theme stood out; parchment #efe6d0 on #2e1f14 is 12.9:1, leaf green on it 11.2:1, both AA) */
+:host .care { background: linear-gradient(160deg, var(--iso-card), var(--iso-card2)); color: var(--w-parch, #efe6d0); border: 1px solid var(--iso-line); box-shadow: none; }
+:host .care .ct { color: var(--w-leaf); }
 .iso-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 :host(.bigtext) .iso-row { flex-wrap: wrap; }
 :host(.bigtext) .iso-row .nm { flex: 1 1 calc(100% - 64px); overflow-wrap: break-word; }

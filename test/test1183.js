@@ -87,6 +87,8 @@ const EMOJI_ONLY = /^[\p{Extended_Pictographic}\uFE0F\u200d✕×⋯…›‹←�
   Object.defineProperty(a.w, "innerWidth", { value: 300, configurable: true }); a.w.dispatchEvent(new a.w.Event("resize")); await tick(20);
   check(a.card.classList.contains("bigtext"), "bigtext on the card at large text");
   const lcss = fs.readFileSync(path.join(__dirname, "../apps/isopod/src/isolayout.js"), "utf8");
+  check(/:host \.care \{ background: linear-gradient\(160deg, var\(--iso-card\)/.test(lcss) && /:host \.care \.ct \{ color: var\(--w-leaf\)/.test(lcss) && ratio("#efe6d0", "#2e1f14") >= 4.5 && ratio("#b9eaa0", "#2e1f14") >= 4.5, "the care card uses the app's brown with AA text, not the dashboard's cream");
+  check(/\.frow \.fn > span \{ display: block; \}/.test(css), "Corkbark's freezer lines each get their own row");
   check(/:host\(\.bigtext\) \.iso-stats \{ grid-template-columns: repeat\(2/.test(lcss) && /:host\(\.bigtext\) \.iso-app \.grid/.test(lcss) && /\.iso-vh \{/.test(lcss), "the card's large-text rules");
   done("test1183");
 })().catch((e) => { console.error(e); process.exit(1); });
