@@ -29,7 +29,7 @@ for (const e of G.list) {
   }
   // the temperature step: the entry's own numbers, "About" exactly when the guide marks t uncertain
   const t = s.find((x) => x.k === "temp");
-  const want = `Keep At ${e.unc.includes("t") ? "About " : ""}${e.t[0]}–${e.t[1]}°F`;
+  const want = `Keep At ${e.unc.includes("t") ? "About " : ""}${e.t[0]}–${e.t[1]} °F`;
   if (!t || t.t !== want) bad.push(`${e.id}: temp "${t && t.t}" want "${want}"`);
   const m = s.find((x) => x.k === "moist");
   if (!m || /About/.test(m.t) !== e.unc.includes("moist")) bad.push(`${e.id}: moisture About`);
@@ -57,16 +57,16 @@ for (const e of G.list) {
 check(!bad.length, `every guide entry: 5-8 steps from its own values, About where uncertain${bad.length ? `: ${bad.slice(0, 8).join("; ")}` : ""}`);
 
 const sc = A.steps(G.byId("porcellio-scaber"));
-check(sc.map((x) => x.t).join(" | ") === "Moisture Gradient: Half Damp | Keep At 60–80°F | Add Leaf Litter + Wood | Ventilation: High | Protein Once A Week | Leave Undisturbed 2 Weeks | First Count Update In A Month", `Porcellio scaber: ${sc.map((x) => x.t).join(" | ")}`);
+check(sc.map((x) => x.t).join(" | ") === "Moisture Gradient: Half Damp | Keep At 60–80 °F | Add Leaf Litter + Wood | Ventilation: High | Protein Once A Week | Leave Undisturbed 2 Weeks | First Count Update In A Month", `Porcellio scaber: ${sc.map((x) => x.t).join(" | ")}`);
 check(sc[0].n === "Half damp, half dry." && /^Coco fiber or topsoil/.test(sc[2].n), "notes come from the guide's gradient and substrate");
 const silver = A.steps(G.byId("springtail-silver"), "springtail");
-check(silver.some((x) => x.t === "Keep At About 65–80°F") && silver.some((x) => x.t === "Moisture: About Damp, Not Wet") && silver.some((x) => x.t === "Ventilation: About Medium"), `an uncertain culture says About (${silver.map((x) => x.t).join(" | ")})`);
+check(silver.some((x) => x.t === "Keep At About 65–80 °F") && silver.some((x) => x.t === "Moisture: About Damp, Not Wet") && silver.some((x) => x.t === "Ventilation: About Medium"), `an uncertain culture says About (${silver.map((x) => x.t).join(" | ")})`);
 const pink = A.steps(G.byId("springtail-tropical-pink"), "springtail");
-check(pink.some((x) => x.t === "Keep At 72–82°F") && pink.some((x) => x.t === "Moisture: Always Damp") && pink.some((x) => x.t === "Ventilation: About Low"), "Tropical Pink: its own range, About only on ventilation");
+check(pink.some((x) => x.t === "Keep At 72–82 °F") && pink.some((x) => x.t === "Moisture: Always Damp") && pink.some((x) => x.t === "Ventilation: About Low"), "Tropical Pink: its own range, About only on ventilation");
 const ac = isos.filter((e) => e.unc.includes("t"));
 check(ac.length > 0 && ac.every((e) => A.steps(e).some((x) => /^Keep At About /.test(x.t))), `${ac.length} isopod entries with an uncertain range say About`);
 const lv = A.steps(G.byId("laevis-dairy-cow"));
-check(lv.find((x) => x.k === "protein").n === "It needs plenty of protein." && lv.find((x) => x.k === "temp").t === "Keep At 65–85°F", "a morph takes its species' values (Dairy Cow: 65–85°F, high protein)");
+check(lv.find((x) => x.k === "protein").n === "It needs plenty of protein." && lv.find((x) => x.k === "temp").t === "Keep At 65–85 °F", "a morph takes its species' values (Dairy Cow: 65–85 °F, high protein)");
 
 // no guide entry: generic steps, no numbers
 const gi = A.steps(null), gs = A.steps(null, "springtail");

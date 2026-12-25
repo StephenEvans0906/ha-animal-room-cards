@@ -43,7 +43,7 @@ if (!B.SCRIPTS.includes("apps/isopod/src/isoarrive.js")) B.SCRIPTS.splice(B.SCRI
   await a.click('[data-nac="start"]', 150);
   let A = arr("Rubber Ducky");
   check(A.st === "on" && A.steps.length === 7 && A.on === "2026-12-24" && /^✅ Arrival Checklist Started: 7 Steps$/.test(a.toast()), `Start saves the guide's steps (${a.toast()})`);
-  check(A.steps[0].t === "Moisture Gradient: Mostly Damp" && A.steps[1].t === "Keep At 70–80°F", `steps from Rubber Ducky's guide entry (${A.steps.map((x) => x.t).join(" | ")})`);
+  check(A.steps[0].t === "Moisture Gradient: Mostly Damp" && A.steps[1].t === "Keep At 70–80 °F", `steps from Rubber Ducky's guide entry (${A.steps.map((x) => x.t).join(" | ")})`);
   a.w.document.getElementById("toastact").click(); await a.tick(150);
   check(arr("Rubber Ducky").st === "offer" && !arr("Rubber Ducky").steps, "Undo takes the start back");
   await a.click('[data-nac="start"]', 150);
@@ -98,7 +98,7 @@ if (!B.SCRIPTS.includes("apps/isopod/src/isoarrive.js")) B.SCRIPTS.splice(B.SCRI
   check(act2Shown() && arr("Tropical Pink Springtails").st === "offer", "a culture is offered it too");
   act2().click(); await a.tick(300);
   A = arr("Tropical Pink Springtails");
-  check(A && A.st === "on" && a.$("#nac") && /Tropical Pink Springtails/.test(a.$("#mtitle").textContent) && A.steps.some((x) => x.t === "Keep At 72–82°F") && !A.steps.some((x) => x.k === "protein" || x.k === "count"), `the toast's Arrival Checklist opens its popup and starts it (${A && A.steps.map((x) => x.t).join(" | ")})`);
+  check(A && A.st === "on" && a.$("#nac") && /Tropical Pink Springtails/.test(a.$("#mtitle").textContent) && A.steps.some((x) => x.t === "Keep At 72–82 °F") && !A.steps.some((x) => x.k === "protein" || x.k === "count"), `the toast's Arrival Checklist opens its popup and starts it (${A && A.steps.map((x) => x.t).join(" | ")})`);
   // no guide at all: generic steps
   await a.click("#close", 60);
   await a.click("#addbtn", 60);
@@ -108,6 +108,60 @@ if (!B.SCRIPTS.includes("apps/isopod/src/isoarrive.js")) B.SCRIPTS.splice(B.SCRI
   await a.click('[data-nac="start"]', 150);
   check(arr("Mystery Isopods").steps.map((x) => x.t).join(" | ") === "Set A Moisture Gradient | Add Leaf Litter + Wood | Protein Once A Week | Leave Undisturbed 2 Weeks | First Count Update In A Month", "no guide link: generic steps");
   check(!/from its guide care/.test(a.$("#nac").textContent), "and the card doesn't claim guide care");
+
+  // ---- round 2: the same words as Siphon and Corkbark, screen readers, double taps, the Count Update auto-check ----
+  const M = "Mystery Isopods", rowsM = () => a.$$("#nac .nacrow"), sr = a.sr();
+  check(/^0 Of 5 Done · Arrived Dec 24$/.test(a.$("#nac .nach + .muted").textContent), `status line in Title Case (${a.$("#nac .nach + .muted").textContent})`);
+  check(a.$("#nac .nach").getAttribute("aria-level") === "4" && a.$$(".modal .sect[role=heading]").every((x) => x.getAttribute("aria-level") === "4"), "the heading is level 4, like the popup's other sections");
+  check(a.$('#nac [data-nac="dismiss"]').getAttribute("aria-label") === "Dismiss New Arrival Checklist", "Dismiss says what it dismisses");
+  // focus stays on the step that was toggled
+  rowsM()[0].focus();
+  await a.click(rowsM()[0], 200);
+  check(sr.activeElement && sr.activeElement.getAttribute("data-nacstep") === "0" && sr.activeElement.getAttribute("aria-checked") === "true", "focus stays on the step after the redraw");
+  const r0 = rowsM()[0];
+  check(r0.querySelector(".nacdn") && r0.querySelector(".nacdn").textContent === "Done Dec 24" && r0.querySelector(".nacn").nextElementSibling === r0.querySelector(".nacdn"), "a checked step says when, under its note");
+  check(/Set A Moisture Gradient/.test(r0.textContent) && /Done Dec 24/.test(r0.textContent) && r0.getAttribute("role") === "checkbox", "its accessible name has its label (and Done when checked), its state in aria-checked");
+  // a double tap (within half a second) toggles once and logs once
+  a.w.__isoTapGuardMs = 500;
+  const p1 = logOf(M, "Protein").length;
+  await a.click(rowsM()[2], 150); await a.click(rowsM()[2], 150);
+  check(arr(M).steps[2].done && logOf(M, "Protein").length === p1 + 1 && /Protein Logged/.test(a.toast()), "a double tap on Protein: one check, one Protein entry");
+  await a.click(rowsM()[1], 120); await a.click(rowsM()[1], 120);
+  check(!!arr(M).steps[1].done && a.toast() === "✅ Done: Add Leaf Litter + Wood", "a double tap on a step: still checked");
+  await a.tick(450);
+  await a.click(rowsM()[1], 150);
+  check(!arr(M).steps[1].done, "a tap after half a second unchecks it");
+  a.w.__isoTapGuardMs = 0;
+  // a Count Update before the colony arrived doesn't count
+  await a.click('#nac [data-nac="count"]', 120);
+  a.type("#qty", "40"); a.type("#fdate", "2026-12-20");
+  await a.click("#logbtn", 300);
+  check(logOf(M, "Count Update").length === 1 && !arr(M).steps[4].done && !/Checklist/.test(a.toast()), `a backdated count from before the arrival leaves the step (${a.toast()})`);
+  // a Count Update logged with the form checks First Count Update In A Month, and its toast says so
+  await a.click('#nac [data-nac="count"]', 120);
+  a.type("#qty", "45"); a.type("#fdate", "2026-12-24");
+  await a.click("#logbtn", 400);
+  let s4 = arr(M).steps[4], cu = logOf(M, "Count Update");
+  check(cu.length === 2 && s4.done === "2026-12-24" && s4.by === "count" && s4.logId === cu.find((x) => x.date === "2026-12-24" || !x.date || x.quantity == 45).id, `the Count Update checks its step (${JSON.stringify(s4)})`);
+  check(/^✅ Logged: .*Count Update.* · Checklist: First Count Update In A Month Done$/.test(a.toast()) && a.w.document.getElementById("toastact").textContent === "Undo", `the log's toast says so, with Undo (${a.toast()})`);
+  check(!a.$('#nac [data-nac="count"]') && a.$$("#nac .nacrow")[4].getAttribute("aria-checked") === "true", "the link goes once it's checked");
+  a.w.document.getElementById("toastact").click(); await a.tick(400);
+  check(logOf(M, "Count Update").length === 1 && !arr(M).steps[4].done && !arr(M).steps[4].logId && /Checklist: First Count Update In A Month Not Done/.test(a.toast()), `Undo takes back the entry and the check (${a.toast()})`);
+  // logged again, then the entry deleted from the log: the step unchecks
+  await a.click('#nac [data-nac="count"]', 120);
+  a.type("#qty", "46"); a.type("#fdate", "2026-12-24");
+  await a.click("#logbtn", 400);
+  s4 = arr(M).steps[4];
+  const it = a.card._items("todo.isopod_log").find((x) => JSON.parse(x.description).id === s4.logId);
+  check(s4.done && it, "checked again by a new Count Update");
+  await a.card._removeLog("todo.isopod_log", it.uid, "Count Update"); await a.tick(250);
+  check(!arr(M).steps[4].done && /^🗑️ .*Checklist: First Count Update In A Month Not Done/.test(a.toast()), `deleting that entry unchecks it (${a.toast()})`);
+  // a step checked by hand isn't touched by deleting some other entry
+  await a.click(rowsM()[4], 150);
+  check(arr(M).steps[4].done && !arr(M).steps[4].by, "checked by hand");
+  const other = a.card._items("todo.isopod_log").find((x) => { const d = JSON.parse(x.description); return d.species === M && d.event === "Count Update"; });
+  await a.card._removeLog("todo.isopod_log", other.uid, "Count Update"); await a.tick(250);
+  check(arr(M).steps[4].done && !/Checklist/.test(a.toast()), "and deleting another entry leaves it");
 
   // an old bin (no arrival) shows nothing; a split isn't a new arrival
   await a.click("#close", 60);
