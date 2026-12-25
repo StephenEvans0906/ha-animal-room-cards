@@ -283,3 +283,25 @@ details.faq > div strong, details.faq > div b { color: var(--text); }
 .app-card .play { min-height: 52px; }
 .app-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 14px 0 0; font-size: .95rem; }
 .app-links a { display: inline-flex; align-items: center; min-height: 48px; }
+
+/* Corkbark (site/corkbark/) and Leaflitter (site/leaflitter/): each app's own dark colors, set by a class on <html>.
+   Dark only (like the apps), so these come last and win over the light theme. Contrast is checked by test1281. */
+:root.theme-corkbark {
+  --bg: #06140a; --bg-2: #0b1f10; --bg-3: #1f4a2a; --card: #0f2615; --line: rgba(240, 163, 68, .18);
+  --text: #f6eadb; --muted: #c4d2bf; --accent: #f0a344; --accent-ink: #1a0e02; --accent-soft: rgba(240, 163, 68, .13);
+  --link: #f5b468; --warn: #f0a344; --shadow: 0 18px 50px rgba(0, 0, 0, .45); color-scheme: dark;
+}
+:root.theme-leaflitter {
+  --bg: #140b06; --bg-2: #1d120a; --bg-3: #4a3020; --card: #2e1f14; --line: rgba(185, 234, 160, .18);
+  --text: #efe6d0; --muted: #d2c6b0; --accent: #b9eaa0; --accent-ink: #14220c; --accent-soft: rgba(185, 234, 160, .12);
+  --link: #c6f0b0; --warn: #e3a857; --shadow: 0 18px 50px rgba(0, 0, 0, .45); color-scheme: dark;
+}
+:root.theme-corkbark .hero { background: radial-gradient(900px 500px at 85% -10%, rgba(240, 163, 68, .16), transparent 60%), radial-gradient(700px 400px at -10% 110%, rgba(31, 74, 42, .55), transparent 60%), var(--bg); }
+:root.theme-leaflitter .hero { background: radial-gradient(900px 500px at 85% -10%, rgba(185, 234, 160, .13), transparent 60%), radial-gradient(700px 400px at -10% 110%, rgba(74, 48, 32, .6), transparent 60%), var(--bg); }
+:root.theme-corkbark .btn-primary { box-shadow: 0 8px 24px rgba(240, 163, 68, .25); }
+:root.theme-leaflitter .btn-primary { box-shadow: 0 8px 24px rgba(185, 234, 160, .2); }
+.app-site .hero-shot { width: min(340px, 100%); }
+.count-row { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 0 0 18px; padding: 0; list-style: none; }
+.count-row li { display: flex; flex-direction: column; }
+.count-row strong { font-size: 2rem; line-height: 1.1; color: var(--accent); }
+.count-row span { color: var(--muted); font-size: .95rem; }
