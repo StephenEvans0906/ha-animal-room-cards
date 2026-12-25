@@ -28,13 +28,13 @@ const txt = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : ""), tick
   delete data["calendar.b"]; await c._load(); assert.ok(txt($(".err")).includes("Couldn't Load Class"));
   data["calendar.a"] = []; await c._load(); assert.ok(txt($("section")).includes("Nothing Left Today") && txt($("section")).includes("Nothing Scheduled"));
   // The page's own sections
-  const h = w.document.createElement("scene-home-card"), info = []; h.addEventListener("hass-more-info", (e) => info.push(e.detail.entityId));
-  h.setConfig({ look: "ember", templates: { p: "x" }, scene: {}, hero: { weather: "weather.x" }, sections: [{ type: "weather", title: "Weather", entity: "weather.x" }, { type: "packages", title: "Packages", entity: "todo.p", max: 1 }, { type: "animals", title: "Animals", problems_t: "p", max: 1, tap: { action: "navigate", path: "/y" }, chips: [{ label: "Bins", text: "ok" }] }] });
+  const h = w.document.createElement("scene-home-card"), info = [], calls = []; h.addEventListener("hass-more-info", (e) => info.push(e.detail.entityId));
+  h.setConfig({ look: "ember", templates: { p: "x", s: "x", f: "x", l: "x", at: "x" }, scene: {}, sheets: { pets: { title: "Habitats", lines_t: "l" } }, hero: { weather: "weather.x", attention_t: "at", taps: [{ match: "Habitat", tap: { action: "navigate", path: "sheet:pets" } }] }, sections: [{ type: "weather", title: "Weather", entity: "weather.x" }, { type: "packages", title: "Packages", entity: "todo.p", max: 1 }, { type: "animals", title: "Animals", problems_t: "p", summary_t: "s", tag_t: "f", summary_tap: { action: "sheet", sheet: "pets" }, tag_tap: { action: "navigate", path: "/feed" }, max: 1, tap: { action: "navigate", path: "/y" }, chips: [{ label: "Bins", text: "ok" }] }] });
   w.document.body.appendChild(h);
-  h.hass = { user: { id: "u" }, states: { "weather.x": { state: "sunny", attributes: { temperature: 60, wind_speed_unit: "mph" } } }, callApi, callService: async () => {}, connection: { subscribeMessage: async () => () => {}, addEventListener() {}, removeEventListener() {} } };
-  h._tplVals.p = "Rex | 70 | /r\nIvy | 80\nMoe | 90";
+  h.hass = { user: { id: "u" }, states: { "weather.x": { state: "sunny", attributes: { temperature: 60, wind_speed_unit: "mph" } } }, callApi, callService: async (...a) => { calls.push(a); }, connection: { subscribeMessage: async () => () => {}, addEventListener() {}, removeEventListener() {} } };
+  Object.assign(h._tplVals, { s: "One Off", f: "Next Sat", l: "Rex <b>|70|Off|/r|bad\nMoe|90|OK|sensor.moe|good", at: "1 Habitat Off" }); h._tplVals.p = "Rex | 70 | /r\nIvy | 80\nMoe | 90";
   h._forecasts["weather.x"] = [{ datetime: "2027-01-14T19:00:00+00:00", condition: "sunny", temperature: 60, templow: 40, wind_speed: 6.9, humidity: 22, precipitation: 0, uv_index: 1.2 }, { datetime: "2027-01-15T19:00:00+00:00", condition: "partlycloudy", temperature: 65, templow: 41, precipitation_probability: 40 }];
-  h._pkgItems["todo.p"] = [{ uid: "1", summary: "Socks", status: "needs_action", due: "2027-01-15" }, { uid: "2", summary: "Lamp", status: "needs_action", due: "2027-01-16" }];
+  h._pkgItems["todo.p"] = [{ uid: "1", summary: "Socks", status: "needs_action", due: "2027-01-15", description: "Shipped · UPS\nStatus: Shipped\nSeller: A|B\nCarrier: UPS\nTracking: 1Z9\"x" }, { uid: "2", summary: "Lamp", status: "needs_action", due: "2027-01-16" }];
   h._requestRender(true);
   const r = h.shadowRoot, btn = (t) => [...r.querySelectorAll(".morebtn")].find((x) => txt(x).startsWith(t)), days = () => r.querySelectorAll(".wd > div");
   assert.strictEqual(days().length, 2); assert.ok(!r.querySelector(".wx1"));
@@ -43,8 +43,21 @@ const txt = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : ""), tick
   btn("Full Forecast").click(); assert.deepStrictEqual(info, ["weather.x"]);
   days()[1].click(); assert.ok(!r.querySelector(".wx1"));
   assert.ok(!txt(r).includes("Moe")); btn("+2 More").click(); assert.ok(txt(r).includes("Moe") && w.location.pathname === "/x/calendar", "opens in place"); btn("Show Less").click(); assert.ok(!txt(r).includes("Moe"));
-  const shelf = r.querySelector(".pkg-expand"); assert.ok(shelf.hidden);
-  btn("+1").click(); assert.ok(!shelf.hidden && btn("Show Less")); btn("Show Less").click(); assert.ok(shelf.hidden);
-  [...r.querySelectorAll(".li")].find((x) => txt(x).includes("Socks")).click(); assert.ok(!shelf.hidden, "a package opens the list");
+  // Packages: more rows open in place, each opens a pop-up that can check it off
+  const li = (s) => [...r.querySelectorAll(".li")].find((x) => txt(x).includes(s)), so = (s) => [...r.querySelectorAll(".sheet .so")].find((x) => txt(x) === s), shelf = r.querySelector(".pkg-expand");
+  assert.ok(!li("Lamp")); btn("+1 More").click(); assert.ok(li("Lamp")); assert.ok(/^Tomorrow/.test(txt(li("Socks"))) && /^Saturday/.test(txt(li("Lamp"))));
+  li("Socks").click(); assert.ok(txt(r.querySelector(".sheet")).includes("StatusShipped") && txt(r.querySelector(".sheet")).includes("Friday, Jan 15"));
+  assert.strictEqual(r.querySelector(".sheet a").href, "https://www.ups.com/track?tracknum=1Z9%22x"); assert.ok(so("Not Coming"));
+  so("Got It").click(); await tick();
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(calls.pop().slice(0, 3))), ["todo", "update_item", { entity_id: "todo.p", item: "1", status: "completed", description: "Delivered · UPS\nStatus: Delivered\nSeller: A|B\nCarrier: UPS\nTracking: 1Z9\"x" }]);
+  h._pkgItems["todo.p"][0].status = "completed"; h._requestRender(true); assert.ok(so("Put It Back") && !li("Socks"));
+  r.querySelector(".sx").click(); assert.ok(shelf.hidden); [...r.querySelectorAll("h2")].find((x) => txt(x).startsWith("Packages")).click(); assert.ok(!shelf.hidden, "the header opens the full list");
+  // Summary row, feeding note, headline and list lines
+  li("One Off").click(); assert.strictEqual(txt(r.querySelector(".sheet h2")), "Habitats"); assert.strictEqual(r.querySelectorAll(".sr > *").length, 2); assert.ok(r.querySelector(".sr em.bad"));
+  r.querySelectorAll(".sr > *")[1].click(); assert.strictEqual(info.pop(), "sensor.moe"); assert.ok(!r.querySelector(".sheet"));
+  r.querySelector(".li .tag[data-act]").click(); assert.strictEqual(w.location.pathname, "/feed");
+  r.querySelector("h1").click(); assert.strictEqual(txt(r.querySelector(".sheet h2")), "Habitats"); r.querySelector(".sx").click();
+  h._tplVals.at = "1 Habitat Off\n**Printer** stopped"; h._requestRender(true); assert.strictEqual(txt(r.querySelector("h1")), "2 Things Need You"); r.querySelector("h1").click();
+  assert.deepStrictEqual([...r.querySelectorAll(".sr > *")].map(txt), ["1 Habitat Off", "Printer stopped"]); r.querySelector(".sr [data-act]").click(); assert.strictEqual(txt(r.querySelector(".sheet h2")), "Habitats");
   console.log("ok home sections open in place"); process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

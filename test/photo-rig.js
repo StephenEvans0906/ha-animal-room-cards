@@ -22,7 +22,7 @@ function fakeIDB() {
         const d = dbs[name];
         const db = {
           createObjectStore: () => ({ createIndex() {} }),
-          transaction() {
+          transaction(_stores, mode) {
             const t = { aborted: false };
             const work = new Map(d.rows); let seq = d.seq; let open = 0, failed = null;
             const req = (fn) => { const q = {}; open++; later(() => { open--; if (t.aborted) return; try { q.result = fn(); q.onsuccess && q.onsuccess({ target: q }); } catch (e) { q.error = e; failed = failed || e; q.onerror && q.onerror({ target: q }); } }); return q; };
@@ -43,7 +43,7 @@ function fakeIDB() {
             };
             t.objectStore = () => store;
             t.abort = () => { t.aborted = true; later(() => t.onabort && t.onabort()); };
-            (function fin() { setTimeout(() => { if (t.aborted) return; if (open) { fin(); return; } if (failed) { t.error = failed; t.onerror && t.onerror(); return; } d.rows = work; d.seq = seq; t.oncomplete && t.oncomplete(); }, 2); })();
+            (function fin() { setTimeout(() => { if (t.aborted) return; if (open) { fin(); return; } if (failed) { t.error = failed; t.onerror && t.onerror(); return; } if (mode === "readwrite") { d.rows = work; d.seq = seq; } /* a read never writes its copy back */ t.oncomplete && t.oncomplete(); }, 2); })();
             return t;
           },
         };
