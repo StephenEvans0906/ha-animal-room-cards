@@ -5,7 +5,7 @@ name: isopod-apk
 # The Android project is generated here (scripts/android.js: cap add android + the overlay in native/android).
 on:
   push:
-    branches: [claude/app-isopod]
+    branches: [main]
     paths:
       - "apps/isopod/**"
       - "cards/shared.js"

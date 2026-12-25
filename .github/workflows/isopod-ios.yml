@@ -2,10 +2,8 @@ name: isopod-ios
 # The Isopod app on iPhone, compile check only: on GitHub's Macs (not Codemagic), generate the iOS project (scripts/ios.js:
 # cap add ios + the app's view controller, IsoWidget plugin and "Due Today" widget extension), build app and widget for the
 # simulator unsigned, start it, and keep a screenshot (artifact isopod-ios-shots). No signing, no TestFlight.
+# Run by hand only (Actions → isopod-ios → Run workflow): GitHub's Macs are often unavailable and a queued run would sit for hours.
 on:
-  push:
-    branches: [claude/app-isopod]
-    paths: ["apps/isopod/**", "cards/shared.js", "cards/isopod-room-card.js", "app/www/isopodlogic.js", "app/www/store.js", ".github/workflows/isopod-ios.yml"]
   workflow_dispatch:
     inputs:
       runner:

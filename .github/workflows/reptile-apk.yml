@@ -4,7 +4,7 @@ name: reptile-apk
 # https://github.com/<owner>/<repo>/releases/download/reptile-latest/corkbark.apk
 on:
   push:
-    branches: [claude/app-reptile]
+    branches: [main]
     paths: ["apps/reptile/**", "app/www/reptilelogic.js", ".github/workflows/reptile-apk.yml"]
   workflow_dispatch:
 permissions:

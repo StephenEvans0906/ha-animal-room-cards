@@ -9,9 +9,9 @@ on:
   workflow_run:
     workflows: [reptile-apk]
     types: [completed]
-    branches: [claude/app-reptile]
+    branches: [main]
   push:
-    branches: [claude/app-reptile]
+    branches: [main]
     paths: [".github/workflows/reptile-emulator.yml", "scripts/emulator/reptile_check.py"]
   workflow_dispatch:
 permissions:
@@ -38,7 +38,7 @@ jobs:
         run: |
           id="$RUN_ID"
           if [ -z "$id" ]; then
-            id=$(gh api "repos/${{ github.repository }}/actions/workflows/reptile-apk.yml/runs?branch=claude/app-reptile&status=success&per_page=1" --jq '.workflow_runs[0].id')
+            id=$(gh api "repos/${{ github.repository }}/actions/workflows/reptile-apk.yml/runs?branch=${{ github.event.workflow_run.head_branch || github.ref_name }}&status=success&per_page=1" --jq '.workflow_runs[0].id')
           fi
           echo "reptile-apk run: $id"
           gh run download "$id" -R "${{ github.repository }}" -n corkbark-apk -D apk
