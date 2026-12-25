@@ -289,7 +289,7 @@ All 82 v1 ids are kept. Two new Ardentiella ids were named `ardentiella-…` (th
 - Porcellionides virgatus / sexfasciatus: Unsettled naming for virgatus; no US hobby listing found
 - Trachelipus ratzeburgii: No US listing found
 - Platyarthrus hoffmannseggii / Haplophthalmus danicus / Hyloniscus riparius / Burmoniscus: No US hobby listing found
-- Dwarf Striped: Sold (Bugs In Cyberspace) without a species ID; not shown to be Atlantoscia or Nagurus, so removed from Atlantoscia synonyms
+- Dwarf Striped: Sold (Bugs In Cyberspace) without a species ID; not shown to be Atlantoscia or Nagurus (v2.1 restored it as an Atlantoscia alias, as in v1)
 - Punta Cana: Real, but it is an Armadillidium vulgare line: for the Armadillidium group (https://joshsfrogs.com/sp/armadillidium-vulgare-punta-cana-isopods-10-count-jfavpc921)
 - Merulanella/Ardentiella Phoenix, Yellow Phoenix, Tricolor, Blister, Volcano, Pink Lemonade, Black Hole, Pink Lambo: real trade names but only UK/EU listings found; no US seller confirmed
 - Jungle Bee / Orange Bee / Black Bee: no listing found
@@ -351,3 +351,6 @@ the Armadillidium vulgare morph Josh's Frogs sells (American and Japanese lines)
 still resolves for colonies already linked to it, renamed "Unconfirmed Magic Potion Dilatatus", no longer answering to
 the bare name, and listed after the vulgare morph in search. Tests: test1123 (and test1060/test1061, whose "asks which one"
 example is now High Yellow).
+
+Dwarf Striped follow-up: "Dwarf Striped" (the v1 alias) is an Atlantoscia floridana (Florida Fast) name again, so a colony
+named that finds its entry; "Dwarf Gray Striped" still finds Nagurus cristatus. Test: test1124.
