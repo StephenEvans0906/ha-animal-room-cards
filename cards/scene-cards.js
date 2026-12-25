@@ -114,7 +114,7 @@ h2 { font-size:20px; font-weight:700; letter-spacing:0; text-transform:none; col
 @media (min-width:720px) { .sheet-bg { align-items:center; } .sheet { border-radius:24px; } } @media (prefers-reduced-motion:reduce) { .sheet { animation:none; } }
 .sheet button, .sheet .so { font:inherit; color:inherit; border:0; border-radius:14px; background:var(--in); min-height:52px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; padding:8px; text-align:center; user-select:none; -webkit-tap-highlight-color:transparent; }
 .sh { display:flex; align-items:center; gap:12px; } .sh h2 { flex:1; font-size:26px; } .sheet .sx { width:44px; min-height:44px; padding:0; background:none; font-size:20px; color:var(--muted); }
-.sv { display:grid; grid-template-columns:64px 1fr 64px; align-items:center; text-align:center; } .sv b { grid-column:2; font-family:var(--hf,inherit); font-size:72px; font-weight:var(--hw,800); line-height:1; letter-spacing:-.03em; color:var(--acc); } .sv .so { min-height:64px; font-size:30px; border-radius:50%; } .sl { text-align:center; color:var(--muted); }
+.sv { display:grid; grid-template-columns:64px 1fr 64px; align-items:center; text-align:center; } .sv b { grid-column:2; font-family:var(--hf,inherit); font-size:72px; font-weight:var(--hw,800); line-height:1; letter-spacing:-.03em; color:var(--acc); } .sv .so { box-sizing:border-box; width:64px; height:64px; min-height:0; padding:0; font-size:30px; border-radius:50%; touch-action:manipulation; user-select:none; -webkit-user-select:none; } .sl { text-align:center; color:var(--muted); }
 .sg { display:grid; grid-template-columns:repeat(var(--n,3),minmax(0,1fr)); gap:8px; } .sheet .so.on, .sheet button.on { background:var(--acc); color:var(--bg); } .so ha-icon { --mdc-icon-size:22px; }
 .sheet input[type=range] { width:100%; height:44px; margin:0; accent-color:var(--acc); cursor:pointer; } .sheet .lk { background:none; color:var(--acc); min-height:44px; }
 :host([data-look=ember]) { --bg:#1b1512; --surface:#261d18; --in:#32271f; --line:#3f322b; --text:#f3e9de; --muted:#b8a493; --acc:#e8915f; --good:#a3c087; --warn:#ecb35f; --bad:#f28673; --on:#f3cf7c; --info:#9dbbd0; --stageink:#f3e9de; color-scheme:dark;
@@ -219,10 +219,34 @@ const define = (Base) => {
         this._drawn = false;
         return void this._requestRender(true);
       }
+      if (tap && tap.action === "dial") return void this._turn(tap);
       if (this._sheet && tap && (tap.action === "navigate" || tap.action === "more-info")) this._closeSheet();
       super._executeTap(tap);
     }
     _closeSheet() { this._sheet = null; this._sliding = false; this._sheetEl.innerHTML = ""; this._behind(false); }
+    // Up and down for a thermostat: the number moves at once, and only where it stops is sent
+    _dialNow(d) {
+      const st = this._st(d.entity), v = st && st.attributes && st.attributes.temperature, t = this._turned;
+      if (!st || typeof v !== "number" || !Number.isFinite(v)) return null;
+      if (t && t.sent && Math.round(v) === t.v) this._turned = null;
+      const lim = (d.limits || {})[st.state] || [50, 90];
+      return { v: this._turned ? this._turned.v : Math.round(v), lim, wait: Boolean(this._turned) };
+    }
+    _turn(tap) {
+      const d = tap.dial, now = this._dialNow(d);
+      if (!now) return;
+      const v = Math.max(now.lim[0], Math.min(now.lim[1], now.v + tap.by));
+      if (v === now.v && !now.wait) return;
+      if (this._turned) clearTimeout(this._turned.timer);
+      const t = (this._turned = { v, sent: false }), stop = (why) => { if (this._turned !== t) return; this._turned = null; this._toast(why); this._renderSheet(); };
+      t.timer = setTimeout(() => {
+        t.sent = true;
+        t.timer = setTimeout(() => { this._dialNow(d); stop("The Thermostat Didn't Answer"); this._renderSheet(); }, 30000);
+        const [domain, name] = d.service.split(".");
+        Promise.resolve().then(() => this._hass.callService(domain, name, { temperature: t.v })).then(() => this._renderSheet()).catch(() => { clearTimeout(t.timer); stop("Couldn't Change The Temperature"); });
+      }, 900);
+      this._renderSheet();
+    }
     // What an alert line opens: the first hero.taps entry whose word is in it
     _needTap(text) { const x = (((this._config.hero || {}).taps) || []).find((y) => String(text).includes(y.match)); return x ? x.tap : null; }
     // One package: what is known, where to track it, and a way to check it off
@@ -273,9 +297,13 @@ const define = (Base) => {
         }
       } else {
         const items = (c.items || []).filter((i) => this._isShown(i)), chips = (c.chips || []).map((x) => this._renderChip(x)).filter(Boolean);
-        body = `${c.big_t ? `<div class="sv">${step(c.minus, "−", "Down")}<b class="num">${esc(this._tv(c.big_t))}</b>${step(c.plus, "+", "Up")}</div>` : ""}${c.line_t ? `<div class="sl">${esc(this._tv(c.line_t))}</div>` : ""}${c.lines_t ? `<div class="sr">${lines(this._tv(c.lines_t)) || `<div>${esc(c.empty || "Nothing Here")}</div>`}</div>` : ""}${items.length ? `<div class="sg" style="--n:${Math.min(3, items.length === 4 ? 2 : items.length)}">${items.map((i) => btn(i)).join("")}</div>` : ""}${chips.length ? `<div class="meta" style="justify-content:center">${chips.join("")}</div>` : ""}${c.link ? btn({ name: c.link.name, tap: { action: "navigate", path: c.link.path } }, "lk") : ""}`;
+        const now = c.dial ? this._dialNow(c.dial) : null, by = (n) => (c.dial ? now && { action: "dial", by: n, dial: c.dial } : n < 0 ? c.minus : c.plus);
+        body = `${c.big_t ? `<div class="sv">${step(by(-1), "−", "Down")}<b class="num">${esc(now && now.wait ? `${now.v}°` : this._tv(c.big_t))}</b>${step(by(1), "+", "Up")}</div>` : ""}${c.line_t ? `<div class="sl">${esc(now && now.wait ? "Setting…" : this._tv(c.line_t))}</div>` : ""}${c.lines_t ? `<div class="sr">${lines(this._tv(c.lines_t)) || `<div>${esc(c.empty || "Nothing Here")}</div>`}</div>` : ""}${items.length ? `<div class="sg" style="--n:${Math.min(3, items.length === 4 ? 2 : items.length)}">${items.map((i) => btn(i)).join("")}</div>` : ""}${chips.length ? `<div class="meta" style="justify-content:center">${chips.join("")}</div>` : ""}${c.link ? btn({ name: c.link.name, tap: { action: "navigate", path: c.link.path } }, "lk") : ""}`;
       }
       const title = c.light ? c.name : c.title, had = el.contains(this.shadowRoot.activeElement) ? [...el.querySelectorAll("button,.so,input")].indexOf(this.shadowRoot.activeElement) : -1;
+      // Nothing changed: leave the buttons alone, or a tap that is under way gets lost
+      if (this._drawn && this._bodyWas === body) return;
+      this._bodyWas = body;
       if (this._drawn) { el.querySelector(".sbody").innerHTML = body; } else {
         el.innerHTML = `<div class="sheet-bg" data-sheet="close"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}" tabindex="-1"><div class="sh"><h2>${esc(title)}</h2><button type="button" class="sx" data-sheet="close" aria-label="Close">✕</button></div><div class="sbody" style="display:grid;gap:18px">${body}</div></div></div>`;
         this._drawn = true;
