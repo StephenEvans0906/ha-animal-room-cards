@@ -599,6 +599,9 @@
     b.classList.toggle("hidden", !action);
     b.textContent = action ? action.text : "";
     b.onclick = action ? () => { hideToast(); action.action(); } : null;
+    // a second action: "Arrival Checklist" on the toast of a save that added livestock (app/www/arrival.js)
+    const b2 = $("toastact2"), act2 = b2 && window.ARC && window.ARC.ARRIVAL && card ? window.ARC.ARRIVAL.toastAction(message) : null;
+    if (b2) { b2.classList.toggle("hidden", !act2); b2.textContent = act2 ? act2.text : ""; b2.onclick = act2 ? () => { hideToast(); act2.action(); } : null; }
     $("toast").classList.remove("hidden");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, duration || 4500);
@@ -606,7 +609,7 @@
   }
   document.addEventListener("hass-notification", () => setTimeout(maybeTips, 400)); // (a tank was just added: the tour)
   document.addEventListener("hass-notification", (e) => { const d = e.detail || {}; toast(typeof d.message === "string" && /^✅ Not (Shared|Saved)$/.test(d.message) ? { ...d, message: d.message.slice(2) } : d); });
-  $("toast").addEventListener("click", (e) => { if (e.target !== $("toastact")) hideToast(); });
+  $("toast").addEventListener("click", (e) => { if (e.target !== $("toastact") && e.target !== $("toastact2")) hideToast(); });
 
   // Export in the card: a WebView can't download, so save the file and open Android's share sheet.
   const cap = window.Capacitor;
