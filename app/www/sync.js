@@ -695,7 +695,7 @@
         if (store.lost && Object.keys(store.lost).length && typeof store.clearLost === "function") await store.clearLost();
         // both sides agree now: an order marked Arrived on two phones before they synced is one arrival, not two.
         // Removed on the phone after the sync's memory was saved, so the next sync removes them in Home Assistant too.
-        deduped = cfg.dedupe ? await dedupeOrders(store, now).catch(() => []) : [];
+        if (cfg.dedupe) deduped = await dedupeOrders(store, now).catch(() => []);
       } else await store.backend.write(STATE_FILE, JSON.stringify({ ...st, ...(agreed ? { base: agreedBase(store.lists, ha, agreed) } : {}), lastTry: now, left }));
       return { status: "done", plan, counts: plan.counts, left, ha, changedPhone: plan.phoneOps.length > 0 || deduped.length > 0, deduped };
     });

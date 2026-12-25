@@ -56,8 +56,17 @@
 
   // ---------- saving: one at a time; a failed save puts everything back ----------
   let busy = false;
+  // lock(fn): fn runs with saves waiting (the owner's sync, when this build has one); a save tapped meanwhile waits
+  // for it and then goes ahead, it isn't dropped
+  let hold = Promise.resolve(), holding = false, LINK = null;
+  function lock(fn) {
+    const p = hold.then(async () => { while (busy) await new Promise((r) => setTimeout(r, 20)); holding = true; try { return await fn(); } finally { holding = false; } });
+    hold = p.catch(() => {});
+    return p;
+  }
   // run(fn): fn changes db.lists (returns {msg} or {error}); saved, then the screen redraws and the toast offers Undo
   async function run(fn, opts = {}) {
+    while (holding) await hold;
     if (busy) return false;
     busy = true;
     const before = db.snapshot();
@@ -66,12 +75,14 @@
       if (!r || r.error) { db.restore(before); toast(`⚠️ ${r ? r.error : "Not Saved"}`); return false; }
       await db.save();
       refresh(); render(); pushWidget(); scheduleReminders();
+      if (LINK) LINK.changed();
       if (opts.close !== false) closeSheet();
       const after = db.snapshot();
       toast(`✅ ${r.msg}`, opts.noUndo ? null : async () => {
+        while (holding) await hold;
         if (db.snapshot() !== after) { toast("⚠️ Can't Undo: Something Changed Since"); return; }
         db.restore(before);
-        try { await db.save(); toast("↩️ Undone"); } catch (e) { db.restore(after); toast("⚠️ Couldn't Undo: The Phone Didn't Save"); }
+        try { await db.save(); toast("↩️ Undone"); if (LINK) LINK.changed(); } catch (e) { db.restore(after); toast("⚠️ Couldn't Undo: The Phone Didn't Save"); }
         refresh(); render(); pushWidget(); scheduleReminders();
       });
       return true;
@@ -264,6 +275,7 @@
     return appbar("Money", `<button type="button" class="tbtn" data-act="purchase">🧾 Purchase</button><button type="button" class="tbtn" data-act="sale">💵 Sale</button>`) + `<main>${box("This Month", mo.month)}${box(`This Year (${yr})`, mo.year)}${box("All Time", mo.all)}<div class="sect">Transactions</div>${all.length ? logRows(shown) : `<div class="empty"><div class="ei">💵</div><h2>No Money Logged Yet</h2><p>Log what you buy and sell to see where the money goes. Freezer purchases with a price count here too.</p></div>`}${all.length > shown.length ? `<button type="button" class="btn wide" data-act="moneymore">Show More (${all.length - shown.length})</button>` : ""}</main>`;
   }
   function moreScreen() {
+    if (ui.more === "sync" && LINK) return LINK.screen(appbar);
     if (ui.more === "freezer") return freezerScreen();
     if (ui.more === "archived") return archivedScreen();
     if (ui.more === "guide") return guideScreen();
@@ -272,7 +284,7 @@
     if (ui.more === "supplies") return suppliesScreen();
     const item = (k, i, t, s) => `<button type="button" data-act="more:${k}"><span class="mi" aria-hidden="true">${i}</span><span class="mt">${t}${s ? `<span class="ms">${esc(s)}</span>` : ""}</span><span class="chev" aria-hidden="true">›</span></button>`;
     const fzs = model.freezer.length ? model.freezer.map((f) => `${f.count} ${f.name}`).join(" · ") : "No Feeder Sizes Yet";
-    return appbar("More") + `<main><div class="card mlist" style="padding:0 4px">${item("freezer", "🧊", "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, feeder insects…")}${item("guide", "📖", "Care Guide", "Temperatures, humidity, feeding and prey size for 144 species")}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}${item("settings", "⚙️", "Settings", "Feeding Day, Payday, After A Refusal, Daily Reminder")}${item("backup", "💾", "Backup & Restore", "Backup file and spreadsheets")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : `Free: Up To ${Gate.limit} Active Animals`)}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}</div><div class="sect">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${x.url ? `<span class="sbadge">Google Play ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
+    return appbar("More") + `<main><div class="card mlist" style="padding:0 4px">${item("freezer", "🧊", "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, feeder insects…")}${item("guide", "📖", "Care Guide", "Temperatures, humidity, feeding and prey size for 144 species")}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}${LINK && LINK.isOwner() ? item("sync", "🏠", esc(LINK.title), LINK.summary()) : ""}${item("settings", "⚙️", "Settings", "Feeding Day, Payday, After A Refusal, Daily Reminder")}${item("backup", "💾", "Backup & Restore", "Backup file and spreadsheets")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : `Free: Up To ${Gate.limit} Active Animals`)}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}</div><div class="sect">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${x.url ? `<span class="sbadge">Google Play ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
   }
   // the studio's other apps (a store link once one ships; until then "Coming Soon")
   const STUDIO = [
@@ -912,6 +924,7 @@
   }
   async function doRestore(info) {
     const ok = await run(() => { db.lists = info.lists; db.settings = info.settings; return { msg: `Restored ${info.counts.animals} ${info.counts.animals === 1 ? "Animal" : "Animals"} And ${info.counts.log} Log Entries` }; }, { noUndo: true });
+    if (ok && LINK) LINK.imported();
     if (ok) { for (const [id, p] of Object.entries(info.photos)) { try { await db.setPhoto(id, p); photos[id] = p; } catch (e) { /* the lists are what matter */ } } ui.more = null; ui.tab = "animals"; render(); }
   }
   let buildTaps = 0;
@@ -972,7 +985,7 @@
       case "prorestore": if (billing) billing.restore().then(() => { if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro"); }); break;
       case "promanage": { const NP = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.NativePurchases; if (build.store === "ios" && NP && NP.manageSubscriptions) NP.manageSubscriptions().catch(() => toast("⚠️ Couldn't Open Subscriptions: Open Settings, Tap Your Name, Then Subscriptions")); else { const u = W.ReptileBilling.MANAGE(CFG.appId, (CFG.products || {}).sub); W.__lastOpen = u; if (!W.__noDownload) W.open(u, "_system"); } break; }
       case "protest": db.settings.pro = !Gate.isPro(); run(() => ({ msg: Gate.isPro() ? `${CFG.proName} Unlocked (Test Build)` : `${CFG.proName} Off (Test Build)` }), { noUndo: true }); break;
-      case "buildline": if (++buildTaps >= 7) { buildTaps = 0; toast("Home Assistant Link Isn't In This Version Yet"); } break;
+      case "buildline": if (LINK) { LINK.tap(); break; } if (++buildTaps >= 7) { buildTaps = 0; toast("Home Assistant Link Isn't In This Version Yet"); } break;
       case "dosegiven": doseGiven(id); break;
       case "gearrep": gearReplaced(id, el.dataset.g); break;
       case "qend": setAnimal(id, { qEnded: true }, `${animalById(id).name}: Quarantine Ended`); break;
@@ -1036,17 +1049,33 @@
     try { if (location.protocol === "file:") throw 0; const r = await fetch("build.json", { cache: "no-store" }); if (r.ok) build = await r.json(); } catch (e) { build = null; }
     startBilling();
     render(); pushWidget();
+    loadLink();
     const C = W.Capacitor, App = C && C.Plugins && C.Plugins.App;
     if (App && App.addListener) {
       App.addListener("backButton", () => { if (!back()) App.exitApp(); });
-      App.addListener("resume", () => { refresh(); render(); pushWidget(); scheduleReminders(); if (billing) billing.check("resume"); });
+      App.addListener("resume", () => { refresh(); render(); pushWidget(); scheduleReminders(); if (billing) billing.check("resume"); if (LINK) LINK.resume(); });
     }
     const LN = C && C.Plugins && C.Plugins.LocalNotifications;
     if (LN && LN.addListener) LN.addListener("localNotificationActionPerformed", () => { closeSheet(); go(() => { ui.tab = "today"; ui.animal = null; ui.more = null; }); });
     scheduleReminders();
     // the day changes at midnight: redraw so "Today" moves on
     setInterval(() => { if (model && model.today !== today()) { refresh(); render(); pushWidget(); scheduleReminders(); } }, 60000);
-    W.__reptile = { get billing() { return billing; }, db, ui, csvOf, searchResults, scheduleReminders, reminderPlan, get model() { return model; }, render, refresh, importText, Gate, start };
+    W.__reptile = { get link() { return LINK; }, lock, get billing() { return billing; }, db, ui, csvOf, searchResults, scheduleReminders, reminderPlan, get model() { return model; }, render, refresh, importText, Gate, start };
+  }
+  // the owner-only link: only a test build has www/link.js (scripts/configure.js); never a store or iPhone build
+  function loadLink() {
+    const C = W.Capacitor;
+    if (LINK || storeBuild() || (C && C.getPlatform && C.getPlatform() === "ios")) return;
+    const hooks = {
+      db: () => db, lock, toast, newUid: S.newUid, testBuild: () => !storeBuild(),
+      changed: () => { refresh(); render(); pushWidget(); scheduleReminders(); },
+      redraw: () => { if (ui.tab === "more" && !ui.animal) render(); },
+      openMore: (k) => { closeSheet(); go(() => { ui.tab = "more"; ui.animal = null; ui.more = k; }); },
+    };
+    const done = () => { if (!LINK && W.CorkbarkLink) { LINK = W.CorkbarkLink.attach(hooks); render(); } };
+    if (W.CorkbarkLink) return done();
+    if (W.__noLinkFile) return;
+    const el = D.createElement("script"); el.src = "link.js"; el.onload = done; el.onerror = () => {}; D.head.appendChild(el);
   }
   W.__reptileStart = start;
   if (!W.__reptileManualStart) start().catch((e) => { $("app").innerHTML = `<main><div class="empty"><div class="ei">⚠️</div><h2>Couldn't Open Your Data</h2><p>${esc(e && e.message)}</p></div></main>`; });

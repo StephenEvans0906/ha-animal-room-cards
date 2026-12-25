@@ -5,7 +5,7 @@ name: reptile-apk
 on:
   push:
     branches: [main]
-    paths: ["apps/reptile/**", "app/www/reptilelogic.js", ".github/workflows/reptile-apk.yml"]
+    paths: ["apps/reptile/**", "apps/shared/**", "app/www/reptilelogic.js", "app/www/haauth.js", "app/www/sync.js", ".github/workflows/reptile-apk.yml"]
   workflow_dispatch:
 permissions:
   contents: write

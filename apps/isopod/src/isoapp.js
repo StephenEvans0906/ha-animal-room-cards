@@ -20,6 +20,7 @@
   const store = new FishStore.Store(FishStore.defaultBackend(window));
   const local = IsoHass.createLocalHass(store, IsoScripts, { onChange: () => changed() });
   let card = null;
+  let LINK = null; // the owner-only link: a test build loads it from link.js (scripts/build.js); a store build has none
 
   // ---------- toast (the card's "hass-notification" messages, with Undo) ----------
   let toastTimer = null;
@@ -157,6 +158,7 @@
         }
         local.notify(); closeSheet();
         pref("restoredAt", String(Date.now()));
+        if (LINK) LINK.imported();
         toast({ message: `✅ Restored: ${c.tanks} ${c.tanks === 1 ? "Colony" : "Colonies"}, ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}${phNote}`, duration: 12000, action: { text: "Undo Restore", action: undoRestore } });
       } catch (e) { $("rgo").disabled = false; toast(`⚠️ Not Restored: ${(e && e.message) || e}`); }
     };
@@ -166,7 +168,7 @@
     let t = null; try { t = await store.backend.read("before-restore.json"); } catch (e) { t = null; }
     const r = t ? readBackup(t, { allowEmpty: true }) : { ok: false, error: "There's no copy from before the restore." };
     if (!r.ok) { toast(`⚠️ Couldn't Undo: ${r.error}`); return; }
-    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); pref("restoredAt", null); local.notify(); toast("↩️ Undone: Your Data Is Back As It Was"); }
+    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); pref("restoredAt", null); local.notify(); if (LINK) LINK.imported(); toast("↩️ Undone: Your Data Is Back As It Was"); }
     catch (e) { toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
   }
   $("file").addEventListener("change", (e) => {
@@ -268,7 +270,7 @@
     if (name === "samples") return samples();
     if (name === "undorestore") return undoRestore();
     if (name === "reminders") return remSheet();
-    if (name === "owner") return toast("The Home Assistant Link Isn't In This Build");
+    if (name === "owner") { if (LINK) return LINK.tap(); return toast("The Home Assistant Link Isn't In This Build"); }
   }
   function info() {
     const b = CFG.build || {}, c = store.counts();
@@ -281,7 +283,7 @@
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
   }
-  window.IsoApp = { backupFile, remPlan: () => remPlan(), action, info, restore, readBackup, backupDoc, samples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+  window.IsoApp = { get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; }, backupFile, remPlan: () => remPlan(), action, info, restore, readBackup, backupDoc, samples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
@@ -361,7 +363,7 @@
     };
   }
 
-  function changed() { widgetSoon(); remSoon(); }
+  function changed() { widgetSoon(); remSoon(); if (LINK) LINK.changed(); }
 
   // ---------- the Monday reset (Home Assistant's weekly automation, which the phone has no other stand-in for) ----------
   // isopod_add checks a new bin off "until next Monday", and Home Assistant unchecks bins each Monday. Without that, a bin
@@ -413,7 +415,7 @@
       if (card && ARC.ISOAPP.back(card)) return;
       if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp();
     });
-    P.App.addListener("resume", () => { weeklyReset(); render(); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); });
+    P.App.addListener("resume", () => { weeklyReset(); render(); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); if (LINK) LINK.resume(); });
   }
   // a new day while the app stays open: Today and the widget follow
   let day = new Date().toDateString();
@@ -423,5 +425,13 @@
     try { await store.load(); }
     catch (e) { $("boot").textContent = `⚠️ Couldn't open the data on this phone: ${(e && e.message) || e}`; return; }
     startCard();
+    loadLink();
   })();
+  function loadLink() {
+    if (LINK || !TEST || IOS) return;
+    const done = () => { if (!LINK && window.LeaflitterLink) { LINK = window.LeaflitterLink.attach({ store, local, card: () => card, toast, render, changed: () => { widgetSoon(); remSoon(); } }); render(); } };
+    if (window.LeaflitterLink) return done();
+    if (window.__noLinkFile) return;
+    const el = document.createElement("script"); el.src = "link.js"; el.onload = done; el.onerror = () => {}; document.head.appendChild(el);
+  }
 })();

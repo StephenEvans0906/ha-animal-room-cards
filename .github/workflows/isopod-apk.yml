@@ -12,6 +12,9 @@ on:
       - "cards/isopod-room-card.js"
       - "app/www/isopodlogic.js"
       - "app/www/store.js"
+      - "apps/shared/**"
+      - "app/www/haauth.js"
+      - "app/www/sync.js"
       - ".github/workflows/isopod-apk.yml"
   workflow_dispatch:
 permissions:

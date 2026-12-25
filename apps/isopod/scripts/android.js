@@ -70,6 +70,17 @@ write(path.join(APP, 'src', 'debug', 'res', 'values', 'strings.xml'),
   '    <string name="app_name">' + xml(cfg.testName) + '</string>\n' +
   '    <string name="title_activity_main">' + xml(cfg.testName) + '</string>\n</resources>\n');
 
+// 3b. test builds only (the debug source set): Home Assistant's sign-in hands the one-time code back to the app at
+// <appId>://auth-callback (the owner-only link: apps/shared/roomlink.js, site/link/leaflitter/). A store build never has it.
+write(path.join(APP, 'src', 'debug', 'AndroidManifest.xml'),
+  '<?xml version="1.0" encoding="utf-8"?>\n<!-- made by scripts/android.js: test builds only, merged into MainActivity -->\n' +
+  '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <application>\n' +
+  '        <activity android:name=".MainActivity" android:exported="true">\n            <intent-filter>\n' +
+  '                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n' +
+  '                <category android:name="android.intent.category.BROWSABLE" />\n' +
+  '                <data android:scheme="' + appId + '" android:host="auth-callback" />\n' +
+  '            </intent-filter>\n        </activity>\n    </application>\n</manifest>\n');
+
 // 4. the test key: Android's standard debug key (not a secret), shared with Siphon so every test APK installs over the last
 const key = path.join(SIPHON, 'app', 'debug.keystore');
 if (!fs.existsSync(key)) fail('missing ' + key);
