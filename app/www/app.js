@@ -2646,6 +2646,7 @@
     const notes2 = [];
     if (parts.some((p) => p.an.transposed)) notes2.push("Dates Ran Across The Top: Turned So Each Date Is A Row");
     if (parts.some((p) => p.an.header2 != null)) notes2.push("Two Heading Rows: Read As One");
+    if (an.icp) notes2.push(`ICP Lab Results: Each Sample Comes In As One Water Test${limitOff() ? "" : " · ⭐ Siphon Pro"}`);
     h += `<section class="card"><div class="sifile"><span class="ic" aria-hidden="true">${si.kind === "xlsx" ? "📗" : "📄"}</span><div><b>${esc(si.name)}</b><span class="muted">${esc(`${rowsN.toLocaleString("en-US")} Row${rowsN === 1 ? "" : "s"} · ${an.cols.length} Column${an.cols.length === 1 ? "" : "s"} · ${SI.LAYOUT_LABEL[lay]}`)}</span></div></div>`;
     if (si.sheets.length > 1) {
       h += `<label class="lbl" for="si_sheet">Sheet</label><select class="text" id="si_sheet">${si.sheets.map((s, k) => siOpt(String(k), `${s.name}`, String(si.sheetPick))).join("")}${siTankSheets().length > 1 ? siOpt("all", `All ${siTankSheets().length} Tank Sheets (One Tank Each)`, String(si.sheetPick)) : ""}</select>`;
@@ -2665,6 +2666,9 @@
           h += `<div class="siq"><label class="lbl" for="si_q_tank">${esc(q.label)}</label><select class="text" id="si_q_tank">${tanks.map((t) => siOpt(t.id, t.name, sel)).join("")}${siOpt("__new__", "New Tank", sel)}${lay === "purchases" ? siOpt("__none__", "No Tank", sel) : ""}</select>`;
           if (sel === "__new__") h += `<label class="lbl" for="si_q_tankname">New Tank Name</label><input class="text" id="si_q_tankname" maxlength="200" autocomplete="off" value="${esc(si.newTankName != null ? si.newTankName : hit ? "" : val)}" aria-label="New Tank Name">`;
           h += `</div>`;
+        } else if (q.kind === "date") {
+          const val = si.answers[q.id] != null ? si.answers[q.id] : q.value;
+          h += `<div class="siq"><label class="lbl" for="si_q_${esc(q.id)}">${esc(q.label)}</label><input class="text" type="date" id="si_q_${esc(q.id)}" data-qd="${esc(q.id)}" value="${esc(val)}"></div>`;
         } else h += `<div class="siq"><label class="lbl" for="si_q_${esc(q.id)}">${esc(q.label)}</label><select class="text" id="si_q_${esc(q.id)}" data-q="${esc(q.id)}">${q.options.map(([v, l]) => siOpt(v, l, q.value)).join("")}</select></div>`;
       }
       h += `</section>`;
@@ -2682,6 +2686,7 @@
     bindSel("si_q_tank", (e) => { si.tankSel = e.target.value; siDraw(); });
     const tn = $("si_q_tankname"); if (tn) tn.addEventListener("input", (e) => { si.newTankName = e.target.value; });
     $("si_body").querySelectorAll("select[data-q]").forEach((el) => el.addEventListener("change", (e) => { si.answers[e.target.dataset.q] = e.target.value; }));
+    $("si_body").querySelectorAll("input[data-qd]").forEach((el) => el.addEventListener("change", (e) => { si.answers[e.target.dataset.qd] = e.target.value; }));
     $("si_body").querySelectorAll("select[data-col]").forEach((el) => el.addEventListener("change", (e) => {
       const k = +e.target.dataset.col, v = e.target.value;
       // one Date, Tank, Time… at a time: picking it again moves it here (the other goes to Keep As Note)
@@ -2706,7 +2711,12 @@
     if (!si || si.busy) return;
     const an = si.parts[0].an, lay = SI.layoutOf(an.cols, si.mapping);
     const has = (t) => si.mapping.includes(t);
-    if (lay !== "livestock" && !has("date")) { siWarn("⚠️ Pick Which Column Is The Date"); return; }
+    // ICP lab results are Siphon Pro (water tests, controller and monitor files stay free)
+    if (an.icp && !limitOff()) { siWarn("⭐ ICP lab results come in with Siphon Pro. Water tests and controller files are free."); proSheetOpen(); return; }
+    const sq = si.qs.find((q) => q.kind === "date"), sd = sq ? (si.answers[sq.id] != null ? si.answers[sq.id] : sq.value) : null;
+    const tmw = new Date(Date.now() + 864e5), tmwS = `${tmw.getFullYear()}-${String(tmw.getMonth() + 1).padStart(2, "0")}-${String(tmw.getDate()).padStart(2, "0")}`;
+    if (sq && !(/^\d{4}-\d{2}-\d{2}$/.test(String(sd)) && sd >= "1990-01-01" && sd <= tmwS)) { siWarn("⚠️ Pick The Sample Date (Not In The Future)"); return; }
+    if (lay !== "livestock" && !has("date") && !sq) { siWarn("⚠️ Pick Which Column Is The Date"); return; }
     if (lay === "long" && !(has("param") && has("value"))) { siWarn("⚠️ Pick Both The Parameter Name And The Value Columns"); return; }
     if (lay === "livestock" && !has("count")) { siWarn("⚠️ Pick Which Column Is The Livestock Count"); return; }
     if (lay === "purchases" && !has("price")) { siWarn("⚠️ Pick Which Column Is The Price"); return; }
@@ -2848,11 +2858,11 @@
       return;
     }
     const c = p.counts, bits = [];
-    if (c.test) bits.push(plural(c.test, "Water Test")); if (c.wc) bits.push(plural(c.wc, "Water Change")); if (c.topoff) bits.push(plural(c.topoff, "Top Off")); if (c.feed) bits.push(plural(c.feed, "Feeding"));
+    if (c.test) bits.push(p.readingsWord ? plural(p.readings, "Reading") : plural(c.test, "Water Test")); if (c.wc) bits.push(plural(c.wc, "Water Change")); if (c.topoff) bits.push(plural(c.topoff, "Top Off")); if (c.feed) bits.push(plural(c.feed, "Feeding"));
     if (c.added) bits.push(plural(c.added, "Livestock Row")); if (c.expense) bits.push(plural(c.expense, "Purchase")); if (c.note) bits.push(plural(c.note, "Note"));
     const tn = p.tankList.length;
     const arch = [...archive].length;
-    const msg = `✅ Imported ${bits.join(", ")}${tn ? ` Into ${plural(tn, "Tank")}${res.made.tanks ? ` (${res.made.tanks} New)` : ""}` : ""}${p.dupes ? ` · ${p.dupes.toLocaleString("en-US")} Duplicates Skipped` : ""}${arch ? ` · 🗄️ ${limitText(arch)}` : ""}`;
+    const msg = `✅ Imported ${bits.join(", ")}${tn ? ` Into ${plural(tn, "Tank")}${res.made.tanks ? ` (${res.made.tanks} New)` : ""}` : ""}${p.skippedCols ? `, Skipped ${plural(p.skippedCols, "Column")}` : ""}${p.dupes ? ` · ${p.dupes.toLocaleString("en-US")} Duplicates Skipped` : ""}${arch ? ` · 🗄️ ${limitText(arch)}` : ""}`;
     const undo = res.undo;
     siClose();
     render();
