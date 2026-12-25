@@ -103,12 +103,12 @@ const { JSDOM } = require("jsdom");
 
   // ---- More → Species Guide: browse, filter, add ----
   await a.tab("more");
-  check(a.$("#guideopen") && /Care for 82 species and morphs/.test(a.$("#guideopen").textContent), "More lists the Species Guide");
+  check(a.$("#guideopen") && new RegExp(`Care for ${G.count()} species and morphs`).test(a.$("#guideopen").textContent), "More lists the Species Guide");
   await a.click("#guideopen", 80);
-  check(/82 Species And Morphs/.test(a.$("#gcount").textContent), "the guide lists every entry");
+  check(new RegExp(`^${G.count()} Species And Morphs · ${G.springCount()} Springtails$`).test(a.$("#gcount").textContent), "the guide lists every entry");
   await a.click('[data-gf="dry"]', 60);
   const dry = a.$$("#glist [data-gid]").length;
-  check(dry > 5 && dry < 82 && a.$('[data-gf="dry"][aria-pressed="true"]') && /Of 82 Shown/.test(a.$("#gcount").textContent), `Dry filter (${dry})`);
+  check(dry > 5 && dry < G.list.length && a.$('[data-gf="dry"][aria-pressed="true"]') && new RegExp(`Of ${G.list.length} Shown`).test(a.$("#gcount").textContent), `Dry filter (${dry})`);
   await a.click('[data-gf="all"]', 60);
   await a.click('#glist [data-gid="porcellio-scaber"]', 80);
   check(a.$$('.modal .gchips [data-gid]').length >= 6, "a species lists its morphs");
