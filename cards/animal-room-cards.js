@@ -189,11 +189,20 @@ const cleanTank = (raw, summary) => {
   if (Array.isArray(t.plants2)) t.plants2 = cleanPlants(t.plants2); else delete t.plants2; // no list yet: the Plants note is offered for review
   return t;
 };
+// Time Of Day On Water Tests (test2000-2004): a test keeps the time it was taken as `time`, "HH:MM" (24-hour); older
+// entries have none and show no time. It orders the day's entries (the sort key is that day's start plus the time).
+const okTime = (x) => typeof x === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
+const clockTxt = (x) => { if (!okTime(x)) return ""; const [h, m] = x.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+const devDates = () => typeof window !== "undefined" && !!window.ARC_DEVICE_DATES;
+// the clock now, in the zone the page works in (the dashboard: Arizona, as todayStr)
+const nowHm = () => { const t = devDates() ? new Date() : new Date(Date.now() - 7 * 3600000), p = (n) => String(n).padStart(2, "0"); return devDates() ? `${p(t.getHours())}:${p(t.getMinutes())}` : `${p(t.getUTCHours())}:${p(t.getUTCMinutes())}`; };
+const timeKey = (date, time) => { const [h, m] = time.split(":").map(Number); if (devDates()) { const [y, mo, d] = date.split("-").map(Number); return new Date(y, mo - 1, d, h, m).getTime(); } return dnum(date) + 7 * 3600000 + (h * 60 + m) * 60000; };
 const cleanLog = (raw) => {
   const d = { ...raw };
   d.date = realDate(d.date) ? d.date : "";
   d.type = txt(d.type) || "note";
   const sk = numOrNull(d.sortKey); d.sortKey = sk != null ? sk : d.date ? dnum(d.date) : 0;
+  if (d.type === "test" && "time" in d) { if (!okTime(d.time)) delete d.time; else if (d.date) d.sortKey = timeKey(d.date, d.time); }
   ["what", "buyer", "note", "cat", "unit"].forEach((k) => { if (d[k] != null && typeof d[k] !== "string") d[k] = txt(d[k]); });
   if (d.tankId != null && typeof d.tankId === "object") d.tankId = null;
   Object.keys(d).forEach((k) => { if (["count", "pct", "price", "amount", "gal"].includes(k) || k.startsWith("p_")) { const n = numOrNull(d[k]); if (n == null) delete d[k]; else d[k] = n; } });
@@ -386,29 +395,49 @@ const SEASON = (() => {
 })();
 window.ARC.SEASON = SEASON;
 // One value's history as a small SVG chart: target band shaded, water changes as dashed lines, out-of-range dots in red.
-const testChartHtml = (p, pts, wcDates, H = 90) => { // (H: the app's Water tab draws it taller, the dots kept round)
+// A test with a time of day sits at that time in its day (two tests on one day side by side, in time order).
+// Graph Overlays (Siphon Pro, test2010-2013): o.p2 / o.pts2 draw a second value on its own axis (right side: a dashed gold
+// line with square dots), o.doses (dates) mark doses as small triangles along the bottom. Out of range stays a cross, so
+// nothing relies on colour; the key under the chart names each mark.
+const testChartHtml = (p, pts, wcDates, H = 90, o = {}) => { // (H: the app's Water tab draws it taller, the dots kept round)
   if (pts.length < 2) return `<div class="muted small">Log at least 2 tests with ${esc(wpName(p))} to see a graph.</div>`;
-  const W = 300, today = todayStr();
-  const t0 = dnum(pts[0].date), t1 = Math.max(dnum(today), dnum(pts[pts.length - 1].date)), span = t1 - t0 || DAY;
-  const ys = pts.map((x) => x.v).concat([p.lo, p.hi].filter((x) => x != null));
-  let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = (y1 - y0) * 0.12 || Math.max(Math.abs(y1) * 0.1, 0.5); y0 -= pad; y1 += pad;
-  // (a gutter on the left for the highest and lowest values, and 6 units in on the right, so no dot is cut by an edge)
-  const px = (d) => 40 + ((dnum(d) - t0) / span) * (W - 46), py = (v) => H - ((v - y0) / (y1 - y0)) * H;
+  const W = 300, today = todayStr(), p2 = o.p2 && (o.pts2 || []).length ? o.p2 : null, pts2 = p2 ? o.pts2 : [];
+  const xm = (x) => dnum(x.date) + (okTime(x.time) ? (+x.time.slice(0, 2) * 60 + +x.time.slice(3)) * 60000 : 0);
+  const all = pts.concat(pts2), t0 = Math.min(...all.map(xm)), t1 = Math.max(dnum(today), ...all.map(xm)), span = t1 - t0 || DAY;
+  const yr = (list, q) => { const ys = list.map((x) => x.v).concat([q.lo, q.hi].filter((x) => x != null)); let a = Math.min(...ys), b = Math.max(...ys); const pad = (b - a) * 0.12 || Math.max(Math.abs(b) * 0.1, 0.5); return [a - pad, b + pad]; };
+  const [y0, y1] = yr(pts, p), [z0, z1] = p2 ? yr(pts2, { lo: null, hi: null }) : [0, 1];
+  // (a gutter on the left for the highest and lowest values, and 6 units in on the right, so no dot is cut by an edge;
+  // with an overlay, a gutter on the right too for its axis)
+  const R = p2 ? 40 : 6, dx = (ms) => 40 + ((ms - t0) / span) * (W - 40 - R);
+  const px = (x) => dx(typeof x === "string" ? dnum(x) : xm(x)), py = (v) => H - ((v - y0) / (y1 - y0)) * H, pz = (v) => H - ((v - z0) / (z1 - z0)) * H;
   let band = "";
   if (hasRange(p)) {
     const top = py(p.hi != null ? p.hi : y1), bot = py(p.lo != null ? p.lo : y0);
     band = bot - top < 1.5 ? `<line x1="0" x2="${W}" y1="${top.toFixed(1)}" y2="${top.toFixed(1)}" stroke="var(--t-ok)" stroke-width="2" opacity=".5" vector-effect="non-scaling-stroke"/>`
       : `<rect x="0" y="${top.toFixed(1)}" width="${W}" height="${(bot - top).toFixed(1)}" fill="var(--t-ok)" opacity=".15"/>`;
   }
-  const wcs = wcDates.filter((d) => dnum(d) >= t0 && dnum(d) <= t1).map((d) => `<line x1="${px(d).toFixed(1)}" x2="${px(d).toFixed(1)}" y1="0" y2="${H}" stroke="var(--t-sky, #7cc4ff)" stroke-dasharray="3 3" opacity=".45" vector-effect="non-scaling-stroke"/>`).join("");
-  const line = pts.map((x) => `${px(x.date).toFixed(1)},${py(x.v).toFixed(1)}`).join(" ");
+  const inT = (d) => dnum(d) >= dnum(dstrOf(t0)) && dnum(d) <= t1;
+  const wcs = wcDates.filter(inT).map((d) => `<line x1="${px(d).toFixed(1)}" x2="${px(d).toFixed(1)}" y1="0" y2="${H}" stroke="var(--t-sky, #7cc4ff)" stroke-dasharray="3 3" opacity=".45" vector-effect="non-scaling-stroke"/>`).join("");
+  const doses = [...new Set((o.doses || []).filter((d) => realDate(d) && inT(d)))];
+  const doseHtml = doses.map((d) => { const cx = px(d); return `<path class="wdose" d="M${(cx - 3.5).toFixed(1)},${H} l3.5,-7 l3.5,7 z" fill="var(--t-soft)" opacity=".85"/>`; }).join("");
+  const line = pts.map((x) => `${px(x).toFixed(1)},${py(x.v).toFixed(1)}`).join(" ");
   // out of range = a red cross (not just a red dot), so it doesn't rely on colour
-  const dots = pts.map((x) => { const cx = px(x.date).toFixed(1), cy = py(x.v).toFixed(1); return outOf(p, x.v) ? `<path d="M${(cx - 3.2).toFixed(1)},${(cy - 3.2).toFixed(1)} l6.4,6.4 m0,-6.4 l-6.4,6.4" stroke="var(--t-late)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>` : `<circle cx="${cx}" cy="${cy}" r="2.6" fill="var(--t-accent)"/>`; }).join("");
+  const dots = pts.map((x) => { const cx = px(x).toFixed(1), cy = py(x.v).toFixed(1); return outOf(p, x.v) ? `<path d="M${(cx - 3.2).toFixed(1)},${(cy - 3.2).toFixed(1)} l6.4,6.4 m0,-6.4 l-6.4,6.4" stroke="var(--t-late)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>` : `<circle cx="${cx}" cy="${cy}" r="2.6" fill="var(--t-accent)"/>`; }).join("");
+  const line2 = p2 ? `<polyline class="wover" points="${pts2.map((x) => `${px(x).toFixed(1)},${pz(x.v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--t-warn)" stroke-width="1.6" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`
+    + pts2.map((x) => { const cx = px(x), cy = pz(x.v); return `<rect x="${(cx - 2.4).toFixed(1)}" y="${(cy - 2.4).toFixed(1)}" width="4.8" height="4.8" fill="var(--t-warn)"/>`; }).join("") : "";
   const vals = pts.map((x) => x.v), inN = pts.filter((x) => !outOf(p, x.v)).length;
   const lo = Math.min(...vals), hi = Math.max(...vals);
-  return `<div class="wcwrap"><svg class="hist wchart2" role="img" aria-label="${esc(`${wpName(p)} Over Time, ${hasRange(p) ? `${inN} Of ${pts.length} Tests In Range` : `${pts.length} Tests`}`)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band}${wcs}<polyline points="${line}" fill="none" stroke="var(--t-accent)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${dots}</svg><span class="wcax" style="top:${(py(hi) / H * 100).toFixed(1)}%" aria-hidden="true">${esc(fmtVal(p, hi))}</span>${hi !== lo ? `<span class="wcax" style="top:${(py(lo) / H * 100).toFixed(1)}%" aria-hidden="true">${esc(fmtVal(p, lo))}</span>` : ""}</div>
-    <div class="muted small">${esc(window.ARC.prettyRange(pts[0].date, pts[pts.length - 1].date))} · Low ${esc(fmtVal(p, lo))} · High ${esc(fmtVal(p, hi))}${hasRange(p) ? ` · ${inN} of ${pts.length} tests in the target band` : ""}${wcs ? " · Dashed Lines: Water Changes" : ""}</div>`;
+  const v2 = pts2.map((x) => x.v), lo2 = p2 ? Math.min(...v2) : 0, hi2 = p2 ? Math.max(...v2) : 0;
+  const ax = (v, y, cls = "") => `<span class="wcax${cls}" style="top:${(y / H * 100).toFixed(1)}%" aria-hidden="true">${esc(v)}</span>`;
+  const axes = ax(fmtVal(p, hi), py(hi)) + (hi !== lo ? ax(fmtVal(p, lo), py(lo)) : "") + (p2 ? ax(fmtVal(p2, hi2), pz(hi2), " r") + (hi2 !== lo2 ? ax(fmtVal(p2, lo2), pz(lo2), " r") : "") : "");
+  const label = `${wpName(p)} Over Time, ${hasRange(p) ? `${inN} Of ${pts.length} Tests In Range` : `${pts.length} Tests`}${p2 ? `, With ${wpName(p2)} (${pts2.length} Tests, ${fmtVal(p2, lo2)} To ${fmtVal(p2, hi2)})` : ""}${doses.length ? `, ${doses.length} Dose${doses.length === 1 ? "" : "s"} Marked` : ""}`;
+  // the key: a short line per mark, wrapping on a narrow phone
+  const key = p2 || doses.length ? `<div class="wkey small" aria-hidden="true"><span><i class="wk1"></i>${esc(wpName(p))}</span>${p2 ? `<span><i class="wk2"></i>${esc(wpName(p2))} (Right)</span>` : ""}${wcs ? `<span><i class="wk3"></i>Water Change</span>` : ""}${doses.length ? `<span><i class="wk4">▲</i>Dose</span>` : ""}</div>` : "";
+  const first = dstrOf(t0), last = pts.concat(pts2).map((x) => x.date).sort().pop();
+  return `<div class="wcwrap"><svg class="hist wchart2" role="img" aria-label="${esc(label)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band}${wcs}${doseHtml}${line2}<polyline points="${line}" fill="none" stroke="var(--t-accent)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${dots}</svg>${axes}</div>${key}
+    <div class="muted small">${esc(window.ARC.prettyRange(first, last))} · Low ${esc(fmtVal(p, lo))} · High ${esc(fmtVal(p, hi))}${hasRange(p) ? ` · ${inN} of ${pts.length} tests in the target band` : ""}${wcs && !key ? " · Dashed Lines: Water Changes" : ""}</div>`;
 };
+const dstrOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 // ---- export ----
 const csvCell = (v) => {
   if (v == null) return "";
@@ -804,7 +833,7 @@ function searchModel(model, query, fmt) {
 }
 window.ARC.searchModel = searchModel;
 // a new kind of entry in Log Something starts clean: every box but the date is drawn fresh (not refilled from the last kind)
-const F_NEW_EV = /^(f_|fnote$)/;
+const F_NEW_EV = /^(f_|fnote$|ftime$)/;
 const F_LIVE = ["loss", "sale", "added", "birth", "count"]; // log types that change a livestock count
 const F_PICK_NEW = ["added", "count"]; // these can start a new kind of animal in the tank
 // money spent on animals logged with Added has no category of its own: use the tank's section
@@ -2331,6 +2360,8 @@ class FishRoomCard extends RoomCardBase {
   async _commitEdit(eid, it, old, d, summary) {
     // Edit Entry's Row choice is not part of the entry: it goes to fish_edit as `into`
     const into = d.into; delete d.into;
+    // a water test's time (added, changed or moved to another day): the saved sort key follows it, so older apps order it too
+    if (eid === F_LOG && d.type === "test" && okTime(d.time) && d.date && (d.time !== old.time || d.date !== old.date)) d.sortKey = timeKey(d.date, d.time);
     // a livestock name is saved capitalized (titleName; also a rename in Money)
     if (eid === F_LOG && d.what && String(d.what) !== String(old.what ?? "")) {
       const w = this._moneySavedName(eid, old, d); if (w !== d.what) { d.what = w; summary = this._summaryFor(d, it.summary); }
@@ -2458,7 +2489,7 @@ class FishRoomCard extends RoomCardBase {
   _edSig() {
     const r = this.shadowRoot, m = r.querySelector(".modal"); if (!m) return "";
     // the tank popup: the note and whatever is typed in the Log form (empty when nothing is)
-    if (String(this._edKey || "").startsWith("tank:")) return [...m.querySelectorAll("input, textarea")].filter((el) => !["date", "hidden", "checkbox", "radio", "button"].includes(el.type)).map((el) => el.value.trim()).filter(Boolean).join("\u0001");
+    if (String(this._edKey || "").startsWith("tank:")) return [...m.querySelectorAll("input, textarea")].filter((el) => !["date", "time", "hidden", "checkbox", "radio", "button"].includes(el.type)).map((el) => el.value.trim()).filter(Boolean).join("\u0001");
     // (the Search box isn't an edit: typing a new search with an entry's editor open is nothing to lose)
     return JSON.stringify([...m.querySelectorAll("input, textarea, select")].filter((el) => el.id !== "sq" && !el.classList.contains("spq") && !el.classList.contains("pgq")).map((el) => (el.type === "checkbox" ? el.checked : el.value)));
   }
@@ -2553,6 +2584,7 @@ class FishRoomCard extends RoomCardBase {
     if (d.type === "treat" && !(+d.days >= 1)) return "⚠️ Course Length Must Be At Least 1 Day"; // also a Dose changed into a Treatment
     const anyP = (o) => Object.keys(o).some((k) => k.startsWith("p_") && has(o, k));
     if (d.type === "test" && !anyP(d) && (newType || anyP(old))) return "⚠️ Enter At Least One Test Result";
+    if (d.time != null && d.time !== old.time && !okTime(d.time)) return "⚠️ Pick A Time Like 7:30 AM";
     if (["loss", "sale", "added", "birth"].includes(d.type) && d.count === 0 && (old.count !== 0 || newType)) return "⚠️ Count Must Be At Least 1";
     // a health case closed or opened again here: its closing date follows (closed today)
     if (d.type === "health") { if (d.outcome && d.outcome !== old.outcome) d.closed = todayStr(); if (!d.outcome) delete d.closed; }
@@ -2601,6 +2633,7 @@ class FishRoomCard extends RoomCardBase {
     if (ty === "health") f.push(["outcome", "Outcome", "select"]);
     if (ty === "expense" || (ty === "added" && d.price != null && d.price !== "")) f.push(["seller", "From"], ["platform", "Platform"]);
     if (d.type === "test") {
+      f.splice(1, 0, ["time", "Time", "time"]); // (right after Date; cleared: no time)
       const tk = this._tankRec(d.tankId).rec || {};
       const keys = [...new Set(wpOf(tk).map((p) => p.k).concat(Object.keys(d).filter((k) => k.startsWith("p_")).map((k) => k.slice(2))))];
       keys.forEach((k) => { const p = wpOf(tk).find((x) => x.k === k) || { k, name: wpNameByKey(k) }; const u = wpUnit(p); f.push([`p_${k}`, `${wpName(p)}${u ? ` (${u})` : ""}`, "num"]); });
@@ -2678,6 +2711,7 @@ class FishRoomCard extends RoomCardBase {
   _formatLog(l, opts) {
     const d = l._d; const t = opts && opts.tanksById && opts.tanksById[d.tankId];
     const bits = [pretty(d.date).replace(/^\w+, /, "")];
+    if (d.type === "test" && okTime(d.time)) bits.push(clockTxt(d.time)); // (a water test's time of day, when it has one)
     if (!opts || !opts.hideTank) bits.push(t ? t.name : "General");
     // a piece's entry says its word: "Refilled CO2" (an older entry without one: the piece's first button word)
     const gw = d.type === "filter" && d.what ? this._gearWord(d, t) : "";
@@ -4994,8 +5028,9 @@ class FishRoomCard extends RoomCardBase {
       const tu0 = TU; TU = "F";
       const head = keys.map((k) => { const p = custom[k] || { k }; const u = wpUnit(p); return `${p.name || wpNameByKey(k)}${u ? ` (${u})` : ""}`; });
       TU = tu0;
-      const rows = [["Date", "Tank", "Type", "What", "Count", "Percent", "Price", "Fee", "Buyer", "Platform", "From", "Category", "Amount", "Unit", ...head, "Note"]];
-      logs.filter((l) => !l._d.sampleKit && !isKitT(tanksById[l._d.tankId])).forEach((l) => { const d = l._d; rows.push([d.date || "", tname(d.tankId), d.move === "out" ? "Moved Out" : d.move === "in" ? "Moved In" : F_LABEL[d.type] || d.type || "", d.what || "", d.count ?? "", d.pct ?? "", d.price ?? "", d.fee ?? "", d.buyer || "", d.platform || "", d.seller || "", d.cat || "", d.amount ?? "", d.unit || "", ...keys.map((k) => d[`p_${k}`] ?? ""), d.note || ""]); });
+      const timed = logs.some((l) => l._d.type === "test" && l._d.time); // (a Time column once a test has its time of day)
+      const rows = [["Date", "Tank", "Type", "What", "Count", "Percent", "Price", "Fee", "Buyer", "Platform", "From", "Category", "Amount", "Unit", ...head, ...(timed ? ["Time"] : []), "Note"]];
+      logs.filter((l) => !l._d.sampleKit && !isKitT(tanksById[l._d.tankId])).forEach((l) => { const d = l._d; rows.push([d.date || "", tname(d.tankId), d.move === "out" ? "Moved Out" : d.move === "in" ? "Moved In" : F_LABEL[d.type] || d.type || "", d.what || "", d.count ?? "", d.pct ?? "", d.price ?? "", d.fee ?? "", d.buyer || "", d.platform || "", d.seller || "", d.cat || "", d.amount ?? "", d.unit || "", ...keys.map((k) => d[`p_${k}`] ?? ""), ...(timed ? [d.type === "test" && d.time ? clockTxt(d.time) : ""] : []), d.note || ""]); });
       return { name: `siphon-log-${today}.csv`, text: BOM + toCsv(rows), mime: "text/csv" };
     }
     if (kind === "money") {
@@ -5541,7 +5576,7 @@ class FishRoomCard extends RoomCardBase {
         + (ev === "test" ? `<div class="inputs">${t.wp.map((p) => { const u = p.k === "temp" && p.unit == null ? `°${this._tempUnit()}` : wpUnit(p); return `<label class="tlab"><span class="tlname">${esc(wpName(p))}${u ? ` (${esc(u)})` : ""}</span><input id="f_p_${esc(p.k)}" inputmode="decimal" aria-label="${esc(wpName(p))}" placeholder="${esc(wpName(p))}${hasRange(p) ? ` (${esc(rangeTxt(p))})` : ""}"></label>`; }).join("")}</div><div class="ttimer" id="ttimer" role="group" aria-label="Test Timer" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0">${this._testTimerHtml()}</div>` : "")
         + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : ev === "trim" ? actPl.map((p) => p.name) : ev === "dose" ? [...new Set(t.doses.map((d) => d.what).concat(FERTS))] : ev === "treat" ? [...new Set(t.logs.filter((l) => l._d.type === "treat" && l._d.what).map((l) => l._d.what))] : ev === "feed" ? [t.food].filter(Boolean) : ev === "topoff" ? [...new Set(t.logs.filter((l) => l._d.type === "topoff" && l._d.what).map((l) => l._d.what).concat(TOP_WATER))] : lsNames).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
       const logFormHtml = `<select id="ev" aria-label="What To Log">${Object.keys(F_LABEL).filter((k) => APP || k === ev || !F_APP_EV.includes(k)).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
-        ${fieldHtml}${(ev === "added" || ev === "expense") && this._fitOn() ? `<div class="fitin" id="fitinline" role="status"></div>` : ""}${ev === "treat" ? `<label class="chk"><input type="checkbox" id="f_tdosed" ${s.tDosed === false ? "" : "checked"}> <span id="f_tdosedl">✅ Dosed Today</span></label>` : ""}${this._hlFormHtml(t, ev)}<label class="lf">${ev === "note" ? "Note" : ev === "health" ? "What You See (Optional)" : "Note (Optional)"}<input id="fnote"${ev === "trim" ? ' placeholder="e.g. 20 stems, 10 sold"' : ev === "loss" ? ' placeholder="e.g. what happened"' : ""}></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
+        ${fieldHtml}${(ev === "added" || ev === "expense") && this._fitOn() ? `<div class="fitin" id="fitinline" role="status"></div>` : ""}${ev === "treat" ? `<label class="chk"><input type="checkbox" id="f_tdosed" ${s.tDosed === false ? "" : "checked"}> <span id="f_tdosedl">✅ Dosed Today</span></label>` : ""}${this._hlFormHtml(t, ev)}<label class="lf">${ev === "note" ? "Note" : ev === "health" ? "What You See (Optional)" : "Note (Optional)"}<input id="fnote"${ev === "trim" ? ' placeholder="e.g. 20 stems, 10 sold"' : ev === "loss" ? ' placeholder="e.g. what happened"' : ""}></label>${ev === "test" ? `<div class="row2"><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label><label class="lf">Time<input id="ftime" type="time" value="${nowHm()}"></label></div>` : `<label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>`}
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>${this._calcOn() && { wc: 1, dose: 1, treat: 1 }[ev] ? `<div style="text-align:center;margin-top:8px"><button class="link small" data-calc="${ev === "treat" ? "med" : ev}">🧮 ${ev === "wc" ? "Water Change" : ev === "dose" ? "Dose" : "Medication"} Calculator</button></div>` : ""}`;
       const presetName = (WPRESETS.find((x) => x[0] === t.waterPreset) || [])[1];
       const feedInfo = t.feedDays ? `Every ${t.feedDays} Day${t.feedDays === 1 ? "" : "s"}${t.food ? ` · ${t.food}` : ""}${t.fastDays.length ? ` · Fasting ${t.fastDays.join(", ")}` : ""}` : t.food ? `${t.food} (No Schedule)` : "";
@@ -5594,21 +5629,30 @@ class FishRoomCard extends RoomCardBase {
         <div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button>${actPl.length ? `<button class="qb" data-trimform="1">✂️ Trim</button>` : `<button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>`}<button class="qb" data-treat="1">💊 Treat</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}><span class="qbt">🧪 ${esc(d.what)}</span></button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-doseform="1">🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}><span class="qbt">🦐 ${molters.length === 1 ? "Molted" : esc(w)}</span></button>`).join("")}</div>${treatHtml}`;
       const statusHtml = `<div class="kv"><span>Last Water Change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}` : "—"}</span></div>
         ${t.topInfo || t.lastTop ? `<div class="kv"><span>Last Top Off</span><span>${t.lastTop ? `${pretty(t.lastTop._d.date)}${+t.lastTop._d.gal > 0 ? ` · ${esc(fmtNum(+t.lastTop._d.gal))} gal` : ""}` : "—"}${t.topInfo && t.topInfo.next ? `<br><span class="small ${t.topInfo.late ? "neg" : t.topInfo.due ? "warnc" : "muted"}">${t.topInfo.late ? `Top Off Overdue ${-t.topInfo.left}d` : t.topInfo.due ? "Top Off Due Today" : `Next ${pretty(t.topInfo.next)}`}</span>` : ""}</span></div>` : ""}<div class="kv"><span>Last Filter Clean</span><span>${t.filterLast ? `${pretty(t.filterLast.date)}${t.filterLast.what ? ` · ${esc(t.filterLast.what)}` : ""}` : "—"}</span></div>
-        <div class="kv"><span>Last Tested</span><span>${t.lastTest ? `${pretty(t.lastTest._d.date)} (${esc(agoT(t.lastTest._d.date))})` : "—"}</span></div>
+        <div class="kv"><span>Last Tested</span><span>${t.lastTest ? `${pretty(t.lastTest._d.date)}${t.lastTest._d.time ? ` · ${esc(clockTxt(t.lastTest._d.time))}` : ""} (${esc(agoT(t.lastTest._d.date))})` : "—"}</span></div>
         <div class="kv"><span>Last Fed</span><span>${t.lastFed ? `${pretty(t.lastFed._d.date)}${t.lastFed._d.what ? ` · ${esc(t.lastFed._d.what)}` : ""}` : t.feedStatus ? "" : "—"}${t.feedStatus ? `${t.lastFed ? "<br>" : ""}<span class="small ${t.feedStatus === "late" ? "neg" : t.feedStatus === "due" ? "warnc" : "muted"}">${esc(t.feedText)}${t.nextFeed && t.feedStatus === "ok" && t.feedText !== "Fast Day" ? ` · ${pretty(t.nextFeed)}` : ""}</span>` : ""}</span></div>
         <div class="kv"><span>Started</span><span>${t.started ? `${esc(sinceTxt(t.started))}${t.startedNote ? `<br><span class="muted small">${esc(t.startedNote)}</span>` : ""}` : APP && !t.archived ? `<button type="button" class="link small startadd" id="startadd" aria-label="Add The Date This Tank Started">＋ Add Date</button>` : `<span class="muted">Not Recorded</span>`}</span></div>
         ${popHtml}${moltHtml}${this._habPopHtml(t, busy)}`;
       const sel = t.wp.find((p) => p.k === s.wparam) || (t.outRange[0] && t.outRange[0].p) || t.wp.find((p) => t.latest[p.k]) || t.wp[0];
       const pv = (l, k) => { const x = l._d[`p_${k}`]; return x != null && x !== "" && !isNaN(+x) ? +x : null; };
-      const pts = sel ? t.tests.filter((l) => pv(l, sel.k) != null).map((l) => ({ date: l._d.date, v: pv(l, sel.k) })).sort((a, b) => dnum(a.date) - dnum(b.date)).slice(-40) : [];
+      const ptsOf = (k) => t.tests.filter((l) => pv(l, k) != null).map((l) => ({ date: l._d.date, v: pv(l, k), ...(l._d.time ? { time: l._d.time } : {}) })).sort((a, b) => dnum(a.date) - dnum(b.date)).slice(-40);
+      const pts = sel ? ptsOf(sel.k) : [];
+      // Graph Overlays (Siphon Pro; the dashboard always): a second value with 2+ readings, and the doses, on the same chart
+      const proG = this._pro(), ovOpts = sel ? t.wp.filter((p) => p.k !== sel.k && t.tests.filter((l) => pv(l, p.k) != null).length >= 2) : [];
+      const ov = proG && sel ? ovOpts.find((p) => p.k === s.wover) || null : null;
+      const doseDates = t.logs.filter((l) => l._d.type === "dose" || (l._d.type === "treat" && l._d.dosed)).map((l) => l._d.date);
+      const ovHtml = !sel || pts.length < 2 || (!ovOpts.length && !doseDates.length) ? ""
+        : proG ? `<div class="wovrow"><span class="muted small" id="wovl">Overlay</span><div class="seg wrap" role="group" aria-labelledby="wovl"><button type="button" class="segb ${ov ? "" : "on"}" data-wover="" aria-pressed="${ov ? "false" : "true"}">None</button>${ovOpts.map((p) => `<button type="button" class="segb ${ov && ov.k === p.k ? "on" : ""}" data-wover="${esc(p.k)}" aria-pressed="${ov && ov.k === p.k ? "true" : "false"}" aria-label="Overlay ${esc(wpName(p))}">${esc(wpName(p))}</button>`).join("")}${doseDates.length ? `<button type="button" class="segb ${s.wdose ? "on" : ""}" data-wdose="1" aria-pressed="${s.wdose ? "true" : "false"}" aria-label="Mark Doses">🧪 Doses</button>` : ""}</div></div>`
+        : `<button type="button" class="link small" id="wovpro">⭐ Compare Two Values With Siphon Pro</button>`;
+      const chartO = ov || (proG && s.wdose) ? { p2: ov, pts2: ov ? ptsOf(ov.k) : [], doses: proG && s.wdose ? doseDates : [] } : {};
       const lastTestDate = t.lastTest ? t.lastTest._d.date : "";
       const tested = t.wp.filter((p) => t.latest[p.k]), untested = t.wp.filter((p) => !t.latest[p.k]);
-      const wrows = (lastTestDate ? `<div class="muted small">Last Tested ${esc(agoT(lastTestDate))}</div>` : "") + tested.map((p) => {
+      const wrows = (lastTestDate ? `<div class="muted small">Last Tested ${esc(agoT(lastTestDate))}${t.lastTest._d.time ? ` · ${esc(clockTxt(t.lastTest._d.time))}` : ""}</div>` : "") + tested.map((p) => {
         const L = t.latest[p.k], bad = outOf(p, L.v), u = wpUnit(p);
         return `<div class="kv"><span>${esc(wpName(p))}${hasRange(p) ? ` <span class="muted small">(${esc(rangeTxt(p))}${/^°[FC]$/.test(u) ? u : u ? ` ${esc(u)}` : ""})</span>` : ""}</span><span><span class="${bad ? "neg" : ""}">${esc(fmtVal(p, L.v))}${bad ? " ⚠️" : ""}</span>${L.date !== lastTestDate ? ` <span class="muted small">${esc(agoT(L.date))}</span>` : ""}</span></div>`;
       }).join("") + (untested.length ? `<div class="muted small" style="margin-top:6px">Not Tested Yet: ${esc(untested.map((p) => wpName(p)).join(", "))}</div>` : "");
       const chartHtml = t.tests.length
-        ? `<details class="graph" ${(s.wgraph ?? !!s.wparam) ? "open" : ""}><summary>📈 Graph</summary><div class="seg wrap">${t.wp.map((p) => `<button type="button" class="segb ${sel && p.k === sel.k ? "on" : ""}" data-wp="${esc(p.k)}" aria-pressed="${sel && p.k === sel.k ? "true" : "false"}">${esc(wpName(p))}</button>`).join("")}</div>${sel ? testChartHtml(sel, pts, t.logs.filter((l) => l._d.type === "wc").map((l) => l._d.date), APP ? 180 : 90) : ""}</details>`
+        ? `<details class="graph" ${(s.wgraph ?? !!s.wparam) ? "open" : ""}><summary>📈 Graph</summary><div class="seg wrap">${t.wp.map((p) => `<button type="button" class="segb ${sel && p.k === sel.k ? "on" : ""}" data-wp="${esc(p.k)}" aria-pressed="${sel && p.k === sel.k ? "true" : "false"}">${esc(wpName(p))}</button>`).join("")}</div>${sel ? testChartHtml(sel, pts, t.logs.filter((l) => l._d.type === "wc").map((l) => l._d.date), APP ? 180 : 90, chartO) : ""}${ovHtml}</details>`
         : "";
       const riseHtml = t.rising.map((p) => `<div class="warnc rising">📈 ${esc(wpName(p))} Rising</div>`).join("")
         + (t.falling || []).map((p) => `<div class="warnc rising">📉 ${esc(wpName(p))} Falling</div>`).join("")
@@ -5770,7 +5814,7 @@ class FishRoomCard extends RoomCardBase {
     r.querySelectorAll("[data-calc]").forEach((el) => el.addEventListener("click", () => {
       // an open Edit Entry or Edit Tank asks first, as ✕ would; what's typed in Log Something comes back with the tank
       if (s.editLog || s.editing) { if (!this._backdropClose("x")) return; }
-      const vals = {}; r.querySelectorAll("#ov input[id], #ov select[id]").forEach((x) => { if (/^(f_|fnote$|fdate$)/.test(x.id) && x.type !== "checkbox") vals[x.id] = x.value; });
+      const vals = {}; r.querySelectorAll("#ov input[id], #ov select[id]").forEach((x) => { if (/^(f_|fnote$|fdate$|ftime$)/.test(x.id) && x.type !== "checkbox") vals[x.id] = x.value; });
       this._calcOpen(el.dataset.calc, s.open, { ev: s.ev, vals });
     }));
     this._calcBind();
@@ -6048,6 +6092,10 @@ class FishRoomCard extends RoomCardBase {
     r.querySelectorAll("[data-doseform]").forEach((el) => el.addEventListener("click", () => { s.ev = "dose"; s.whatSel = null; this._skipIds = F_NEW_EV; this._render(); this.shadowRoot.getElementById("ev")?.scrollIntoView({ block: "center" }); const f = this.shadowRoot.getElementById("f_what"); if (f) f.focus(); }));
     r.querySelectorAll("[data-test]").forEach((el) => el.addEventListener("click", () => { s.ev = "test"; s.whatSel = null; this._skipIds = F_NEW_EV; this._render(); const f = this.shadowRoot.querySelector("[id^=f_p_]"); if (f) f.focus(); }));
     r.querySelectorAll("[data-wp]").forEach((el) => el.addEventListener("click", () => { s.wparam = el.dataset.wp; s.wgraph = true; this._render(); }));
+    // Graph Overlays: the second value (None takes it off) and the dose marks; each says what the chart shows now
+    r.querySelectorAll("[data-wover]").forEach((el) => el.addEventListener("click", () => { const k = el.dataset.wover || null; s.wover = k; s.wgraph = true; this._wantFocus = { sel: `[data-wover="${k || ""}"]`, at: Date.now() }; this._render(); this._toast(k ? `📈 Overlay On: ${el.textContent.trim()}` : "📈 Overlay Off"); }));
+    r.querySelectorAll("[data-wdose]").forEach((el) => el.addEventListener("click", () => { s.wdose = !s.wdose; s.wgraph = true; this._wantFocus = { sel: "[data-wdose]", at: Date.now() }; this._render(); this._toast(s.wdose ? "🧪 Doses Marked On The Graph" : "🧪 Dose Marks Off"); }));
+    r.getElementById("wovpro")?.addEventListener("click", () => this._getPro("overlay"));
     // a Graph closed by hand stays closed when the tank is drawn again (until a parameter is picked)
     r.querySelectorAll("details.graph").forEach((el) => el.addEventListener("toggle", () => { if (el.isConnected) s.wgraph = el.open; }));
     const submitLog = async (forced) => {
@@ -6088,6 +6136,9 @@ class FishRoomCard extends RoomCardBase {
           extra[`p_${p.k}`] = x.v; detail += ` · ${wpName(p)} ${fmtVal(p, x.v)}`;
         }
         if (!Object.keys(extra).length) { this._refuse("Enter At Least One Test Result"); return; }
+        // the time it was taken (a cleared box: no time, as older entries)
+        const tm = v("ftime"); if (tm && !okTime(tm)) { this._refuse("Pick A Time Like 7:30 AM"); return; }
+        if (tm) extra.time = tm; // (not in the summary: the lists show it from the entry)
       }
       if (ev === "trim") {
         // the plants picked, plus any typed name that is one of the tank's plants: linked by id (their history shows the trim)
@@ -6137,14 +6188,14 @@ class FishRoomCard extends RoomCardBase {
       this._drawAfterLog = true; // (drawn once, below)
       if (await this._logVia("fish_log", d, key, F_LOG, suffix + (hl.close ? " · Health Case Closed: Lost" : ""))) {
         // clear the log form only (an entry being edited below, or the Ask box, keeps what was typed) and put its date back on today
-        this._skipIds = /^(f_|fnote$|fdate$)/; s.whatSel = null; s.fcatSet = false; s.catOpen = false; s.trimSel = []; s.tDosed = null; s.lossCause = null; s.hlSym = [];
+        this._skipIds = /^(f_|fnote$|fdate$|ftime$)/; s.whatSel = null; s.fcatSet = false; s.catOpen = false; s.trimSel = []; s.tDosed = null; s.lossCause = null; s.hlSym = [];
         if (hl.close) await this._hlClose(hl.close, "lost", d.date || todayStr(), true); else s.hlCase = null;
         this._render();
         return true;
       }
       return false;
     };
-    const logSig = () => JSON.stringify([...this.shadowRoot.querySelectorAll("#ev, [id^=f_], #fnote, #fdate")].map((el) => [el.id, el.value]).concat([["trim", s.trimSel || []]]));
+    const logSig = () => JSON.stringify([...this.shadowRoot.querySelectorAll("#ev, [id^=f_], #fnote, #fdate, #ftime")].map((el) => [el.id, el.value]).concat([["trim", s.trimSel || []]]));
     r.getElementById("logbtn")?.addEventListener("click", this._once(`${key}|log`, () => submitLog(), logSig));
     r.getElementById("ttimer")?.addEventListener("click", (e) => { const b = e.target.closest("[data-ttmin], #ttstop"); if (b) this._testTimer(b.id === "ttstop" ? 0 : +b.dataset.ttmin); });
     // a Treatment back-dated: its tick box says "Dosed That Day" (the dose counts on the course's first day, not today)
@@ -7240,6 +7291,13 @@ details > summary { padding: 10px 0; }
 .head .big .hdord { font: inherit; color: inherit; padding: 0; margin: 0; min-height: 0; background: none; border: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; text-align: left; }
 /* water test graph: its highest and lowest values on the left edge */
 .wcwrap { position: relative; }
+.wcax.r { left: auto; right: 2px; color: var(--t-warn); }
+.wkey { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 4px 0 2px; color: var(--t-soft); }
+.wkey span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.wkey i { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--t-accent); font-style: normal; }
+.wkey i.wk2 { border-top: 2px dashed var(--t-warn); } .wkey i.wk3 { border-top: 2px dashed var(--t-sky, #7cc4ff); }
+.wkey i.wk4 { width: auto; height: auto; border: 0; font-size: .8em; }
+.wovrow { margin-top: 8px; } .wovrow .seg { margin-top: 4px; }
 .wcax { position: absolute; left: 2px; transform: translateY(-50%); font-size: .7em; line-height: 1.2; padding: 0 3px; border-radius: 4px; background: rgba(11,28,38,.7); color: var(--t-soft); pointer-events: none; }
 /* an entry opened from Search: flashed once where it is */
 .logedit.hiflash { animation: hiflash 1.6s ease-out 1; }
@@ -8102,7 +8160,7 @@ Object.assign(FishRoomCard.prototype, {
   // Log Something as typed (to put back when the check closes)
   _fitFormVals() {
     const s = this._state, vals = {};
-    this.shadowRoot.querySelectorAll("#ov input[id], #ov select[id]").forEach((x) => { if (/^(f_|fnote$|fdate$)/.test(x.id) && x.type !== "checkbox") vals[x.id] = x.value; });
+    this.shadowRoot.querySelectorAll("#ov input[id], #ov select[id]").forEach((x) => { if (/^(f_|fnote$|fdate$|ftime$)/.test(x.id) && x.type !== "checkbox") vals[x.id] = x.value; });
     return { ev: s.ev, whatSel: s.whatSel, vals };
   },
 });

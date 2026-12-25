@@ -266,7 +266,7 @@
   const TIPS = [
     ["🐟", "Tap A Tank To Log", "Open a tank to log water changes, tests, feeding and more. Most quick buttons at the top save in one tap, with Undo."],
     ["🔢", "Counts Come From Your Log", "Added, Birth, Loss, Sale and Count entries keep each livestock number right. ✏️ Edit sets one by hand; ⓘ by Livestock says it again."],
-    ["📊", "Water Tests", "Tap 📊 Test to log one. In ✏️ Edit, pick a water preset to set targets: values out of range and rising ones are flagged."],
+    ["📊", "Water Tests", "Tap 📊 Test to log one, with the time you took it. In ✏️ Edit, pick a water preset to set targets: values out of range and rising ones are flagged."],
     ["🧽", "Equipment & Reminders", "Add filters, CO2 and other gear in ✏️ Edit with how often they're due. Their ✓ button logs it and starts the count again."],
     ["💰", "Money", "Purchases and sales add up in 💰 Money: tap it for months, years, what sold and who bought, and export it."],
   ];
@@ -275,7 +275,7 @@
     ["tank", "Log From Anywhere", "Tap a tank for its page and quick buttons: most save in one tap, with Undo. Or tap Log, pick a tank, then what you did."],
     ["today", "Today Is Your List", "Everything due today, from every tank, in one list. With Siphon Pro, tap a task's circle twice to log it, with Undo."],
     ["hash", "Counts Come From Your Log", "Added, Birth, Loss, Sale and Count entries keep each livestock number right. Edit Tank sets one by hand."],
-    ["flask", "Water Tests", "A tank's Water tab shows the graph and the last test. Set targets in Edit Tank and values out of range are flagged."],
+    ["flask", "Water Tests", "A tank's Water tab shows the graph and the last test, with the time it was taken. Set targets in Edit Tank and values out of range are flagged. With Siphon Pro, Overlay puts a second value on the graph."],
     ["menu", "Money And More", "Purchases and sales add up in Money. Backup, reminders, units and help are in More."],
   ];
   if (APPL) TIPS.splice(0, TIPS.length, ...TIPS_APP);

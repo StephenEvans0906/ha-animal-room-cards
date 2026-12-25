@@ -68,6 +68,7 @@
     ["tank-overview", async function () { await tank(BS); }],
     ["tank-menu", async function () { await tankMenu(); }],
     ["tank-water", async function () { await tank(BS, "water"); }],
+    ["tank-water-overlay", async function () { await tank(BS, "water"); var b = root().querySelector('[data-wover]:not([data-wover=""])'); if (b) { b.click(); await wait(300); } var d = root().querySelector("[data-wdose]"); if (d) { d.click(); await wait(300); } var k = root().querySelector(".wkey"); if (k) k.scrollIntoView({ block: "center" }); }],
     ["tank-livestock", async function () { await tank(BS, "livestock"); }],
     ["tank-photos", async function () { await tank(BS, "photos"); }],
     ["tank-log", async function () { await tank(BS, "log"); }, "last"],

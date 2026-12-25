@@ -1589,7 +1589,7 @@ class RoomCardBase extends HTMLElement {
     const val = (k) => this._editInput(k, d) ?? (k === "price" && d[k] != null && d[k] !== "" ? (+d[k]).toFixed(2).replace(/\.00$/, "") : d[k] ?? "");
     return `<div class="logedit"><div class="muted small">Editing ${esc(this._editLogHeader(l))}</div>
       ${f.map(([k, label, kind]) => kind === "select" ? `<label>${esc(label)}<select id="le_${esc(k)}">${(this._editOptions(k, d) || []).map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(this._editShown(k, d)) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
-        : `<label>${esc(label)}<input id="le_${esc(k)}" ${kind === "num" ? 'inputmode="decimal"' : ""} ${k === "date" ? 'type="date"' : ""} value="${esc(val(k))}"${(this._editList(k, d) || []).length ? ` list="le_${esc(k)}_l" autocomplete="off"` : ""}></label>${(this._editList(k, d) || []).length ? `<datalist id="le_${esc(k)}_l">${this._editList(k, d).map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>` : ""}`).join("")}
+        : `<label>${esc(label)}<input id="le_${esc(k)}" ${kind === "num" ? 'inputmode="decimal"' : ""} ${k === "date" ? 'type="date"' : kind === "time" ? 'type="time"' : ""} value="${esc(val(k))}"${(this._editList(k, d) || []).length ? ` list="le_${esc(k)}_l" autocomplete="off"` : ""}></label>${(this._editList(k, d) || []).length ? `<datalist id="le_${esc(k)}_l">${this._editList(k, d).map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>` : ""}`).join("")}
       <div class="row2" style="margin-top:10px"><button class="primary alt" id="lecancel">Cancel</button><button class="primary" id="lesave">Save</button></div>${this._editDelHtml(l)}</div>`;
   }
   _editOptions() { return []; }

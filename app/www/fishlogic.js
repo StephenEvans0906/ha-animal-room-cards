@@ -88,6 +88,11 @@
     const since = ((t.getHours() * 60 + t.getMinutes()) * 60 + t.getSeconds()) * 1000 + t.getMilliseconds();
     return new Date(y, m - 1, d).getTime() + since;
   };
+  // the sort key of a wall-clock time on a day (a water test's time of day)
+  const timeKeyFor = (date, h, mi, tz) => {
+    const [y, m, d] = date.split("-").map(Number);
+    return tz != null ? Date.UTC(y, m - 1, d) - tz * 60000 + (h * 60 + mi) * 60000 : new Date(y, m - 1, d, h, mi).getTime();
+  };
   const items = (lists, name) => (lists && Array.isArray(lists[name]) ? lists[name] : []);
   // a real calendar date written YYYY-MM-DD
   const validDate = (x) => {
@@ -206,7 +211,10 @@
 
     // `at`: when it was really done (a widget or notification tick, logged when Siphon next opens): its time of day orders the
     // day's list, so an evening tick taken next morning isn't shown before that day's noon entries (ts stays the order logged)
-    const at = Number(a.at), sk = Number.isFinite(at) && at > 0 && at <= now && localDate(at, opts.tz) === d ? sortKeyFor(d, at, opts.tz) : sortKeyFor(d, ts, opts.tz);
+    const at = Number(a.at);
+    // a water test's time of day ("HH:MM", test2000): it orders the day's entries, whenever it was logged
+    const hm = ev === "test" && isObj(a.extra) && typeof a.extra.time === "string" ? /^([01]\d|2[0-3]):([0-5]\d)$/.exec(a.extra.time) : null;
+    const sk = hm ? timeKeyFor(d, +hm[1], +hm[2], opts.tz) : Number.isFinite(at) && at > 0 && at <= now && localDate(at, opts.tz) === d ? sortKeyFor(d, at, opts.tz) : sortKeyFor(d, ts, opts.tz);
     let e = { id, tankId: t ? t.id : null, type: ev, date: d, sortKey: sk, ts, source: opts.source || "app", updated: now, v: DATA_VERSION };
     if (a.what) e.what = a.what;
     if (given(a.count)) e.count = toInt(a.count);

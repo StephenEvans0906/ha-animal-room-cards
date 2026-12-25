@@ -1060,6 +1060,8 @@
       const key = e.tankLabel.toLowerCase(), tid = e.tankLabel ? tankIdOf[key] : null;
       const extra = { ...e.extra, importKey: e.key };
       if (e.vals) for (const [k, v] of Object.entries(e.vals)) extra[`p_${k}`] = v;
+      // a test's time of day from the file, kept on the test as "HH:MM" (shown and edited like one typed in Siphon)
+      if (e.kind === "test" && e.time != null && e.time >= 0 && e.time < 86400000) { const mins = Math.floor(e.time / 60000); extra.time = `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`; }
       const args = { ...e.args, date: e.date, ...(tid ? { tank: tid } : {}), ...(e.note ? { note: e.note } : {}), extra };
       if (e.kind === "topoff" && extra.gal > 0) args.detail = ` · ${extra.gal} gal`;
       // gallons changed: the percent of the tank it goes into (as Import Into says), when its volume is known
@@ -1083,7 +1085,7 @@
       if (!res.result.ok) return { ok: false, error: `Row ${e.row}: ${res.result.error}` };
       // the time of day from the file orders the day's entries (sortKey); without one, the order in the file does
       // (and `time` "HH:MM", the reading's time of day as the file gave it)
-      if (e.time != null) for (const op of res.ops) if (op.op === "add" && op.list === "log") { const d = parseJ(op.description); d.sortKey = localMidnight(e.date) + e.time; d.time = hhmm(e.time); op.description = JSON.stringify(d); }
+      if (e.time != null) for (const op of res.ops) if (op.op === "add" && op.list === "log") { const d = parseJ(op.description); d.sortKey = localMidnight(e.date) + e.time; op.description = JSON.stringify(d); }
       apply(res.ops);
       madeLog.push(res.result.id);
     }
