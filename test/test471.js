@@ -34,7 +34,7 @@ const T = require("./fit-tanks.js");
     assert.ok(good.includes("Shared water with all 6 tankmates: Temp, pH, GH, KH."), J(good));
     // the shared water rows (and About where the guide is less sure)
     const rows = h.qa(".fitwr").map(txt);
-    assert.ok(rows[0].startsWith("Temp76–79°F") && rows[0].includes("Your Target 72–80°F (Partly Outside)"), rows[0]);
+    assert.ok(/^Temp(About )?76–79°F/.test(rows[0]) && rows[0].includes("Your Target 72–80°F (Partly Outside)"), rows[0]);
     assert.ok(rows.some((x) => x.startsWith("KHAbout")), "KH window marked About: " + J(rows));
     assert.ok(h.qa(".fitbar .win").length === rows.length, "a bar per row");
     // How Many: fewer than their group → worth knowing; − and + step; typed

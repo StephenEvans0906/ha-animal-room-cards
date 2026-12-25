@@ -71,7 +71,7 @@ const before = J(T);
   assert.deepStrictEqual(names(item(ex, "nip", "it")), ["Female Bettas"]);
   assert.ok(names(item(ex, "pred", "it")).includes("Amano Shrimp"), "eats the amanos");
   assert.strictEqual(item(ex, "size").lv, "bad", "40 gal is under 80% of their 55");
-  assert.ok(item(ex, "size").about, "smallest tank is uncertain for Exodons: About");
+  assert.strictEqual(!!item(ex, "size").about, S.byId("exodon").unc.includes("tank"), "About on the smallest tank only where the guide is less sure (guide v2: Exodon checked)");
   // more Exodons into the Murder Bowl: only the Feeder Guppies are at risk; their 23 count toward the group
   const more = fit(T.murder, "exodon", 5);
   assert.strictEqual(item(more, "school").total, 28); assert.strictEqual(item(more, "school").have, 23); assert.strictEqual(item(more, "school").lv, "good");
