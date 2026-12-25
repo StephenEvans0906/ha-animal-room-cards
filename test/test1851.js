@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 const ls = (d, re) => fs.readdirSync(path.join(ROOT, d)).filter((f) => re.test(f)).map((f) => `${d}/${f}`);
 // what the three apps load (Siphon's card is shared.js + animal-room-cards.js; Leaflitter copies the isopod card)
-const js = [...ls("app/www", /\.js$/), ...ls("apps/reptile/www", /\.js$/), ...ls("apps/isopod/src", /\.js$/), "cards/shared.js", "cards/animal-room-cards.js", "cards/isopod-room-card.js", "cards/phototimeline.js", "cards/journal.js"]
+const js = [...ls("app/www", /\.js$/), ...ls("apps/reptile/www", /\.js$/), ...ls("apps/isopod/src", /\.js$/), "cards/shared.js", "cards/animal-room-cards.js", "cards/applayout.js", "cards/calculators.js", "cards/share-card.js", "cards/isopod-room-card.js", "cards/phototimeline.js", "cards/journal.js"]
   .filter((f) => !/\/(link|config)\.js$/.test(f) || fs.existsSync(path.join(ROOT, f)));
 for (const f of js) {
   const src = read(f);
@@ -30,6 +30,7 @@ const css = ["app/www/index.html", "apps/reptile/www/styles.css", "apps/reptile/
 for (const f of css) assert.ok(!/(^|[^-a-z])inset:\s*-?\d/m.test(read(f)), `${f}: inset: shorthand (Chrome 87): write top/right/bottom/left`);
 // aspect-ratio boxes have a fallback height
 assert.ok(/@supports not \(aspect-ratio: 1\) \{[\s\S]*\.ph \{ height: 200px; \}[\s\S]*\.pth \{ height: 150px; \}/.test(read("apps/reptile/www/styles.css")), "Corkbark photo boxes: fallback height");
+assert.ok(/@supports not \(aspect-ratio: 1\) \{ \.tc \.fr \{ height: 0; padding-top: 62\.5%; \}/.test(read("cards/applayout.js")), "Siphon tank cards: fallback height");
 assert.ok(/@supports not \(aspect-ratio: 1\) \{ \.ptl-ph \{ height: 0; padding-top: 100%; \} \}/.test(read("cards/phototimeline.js")), "photo timeline: fallback height");
 // the WebView floor: Capacitor's minWebViewVersion with the plain page
 const capS = JSON.parse(read("app/capacitor.config.json")), capR = JSON.parse(read("apps/reptile/capacitor.config.json"));

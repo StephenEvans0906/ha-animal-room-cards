@@ -323,8 +323,11 @@
   // what had focus inside the card's shadow root (document.activeElement is only the card itself), so closing the sheet
   // puts TalkBack's focus back on the button that opened it, or on the same button after a redraw (by id)
   const deepActive = () => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; return a; };
+  // (a tap doesn't always move focus, e.g. TalkBack's double-tap: the last button tapped stands in for it)
+  let lastTap = null;
+  document.addEventListener("click", (e) => { const t = e.composedPath ? e.composedPath()[0] : e.target; const b = t && t.closest ? t.closest("button, [data-app], [role=button]") : null; if (b && !b.closest("#appsheet")) lastTap = b; }, true);
   function sheet(title, html) {
-    const a = deepActive();
+    let a = deepActive(); if (!a || a === document.body || a.shadowRoot) a = lastTap;
     if (!sheetOpen() || !sheetFrom) sheetFrom = a && a !== document.body ? { el: a, id: a.id, root: a.getRootNode() } : null;
     $("sheett").textContent = title; $("sheetbody").innerHTML = html; $("appsheet").classList.remove("hidden");
     setTimeout(() => $("sheett").focus(), 30);

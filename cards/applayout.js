@@ -200,7 +200,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .lt h1 { margin: 2px 0 0; font-size: var(--fs-d); font-weight: 600; letter-spacing: -.4px; line-height: 1.15; }
 .apage { max-width: 760px; margin: 0 auto; }
 /* overflow menu */
-.amenu-back { position: fixed; inset: 0; z-index: 1003; background: transparent; border: 0; min-height: 0; }
+.amenu-back { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1003; background: transparent; border: 0; min-height: 0; }
 .amenu { position: fixed; top: calc(56px + var(--it)); right: 8px; z-index: 1004; min-width: 220px; max-width: calc(100vw - 16px); background: var(--a-s2); border-radius: var(--r1); box-shadow: 0 8px 28px rgba(0,0,0,.5); padding: 8px 0; display: flex; flex-direction: column; max-height: calc(100vh - 72px - var(--it)); overflow-y: auto; }
 .amenu > button, .amenu > .phbtn { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 0 20px; background: none; border: 0; color: var(--a-tx); font: inherit; font-size: var(--fs-b); text-align: left; cursor: pointer; border-radius: 0; }
 .amenu > button .ic { color: var(--a-mu); }
@@ -284,7 +284,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 /* Share Tank's layout cards wrap onto more rows when the words don't fit (big text) */
 .seg.shlayouts { display: flex; flex-wrap: wrap; gap: 6px; } .seg.shlayouts .segb { flex: 1 1 7.5em; margin-left: 0 !important; overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .nc .v, .nc .s { overflow-wrap: break-word; word-break: normal; }
-.phthumb:not(.phfill):not(.phbanner) { position: relative; } .phthumb:not(.phfill):not(.phbanner)::after { content: ""; position: absolute; inset: -10px; } /* (a small photo, a 48px tap) */
+.phthumb:not(.phfill):not(.phbanner) { position: relative; } .phthumb:not(.phfill):not(.phbanner)::after { content: ""; position: absolute; top: -10px; right: -10px; bottom: -10px; left: -10px; } /* (a small photo, a 48px tap) */
 /* a short landscape screen: the main button is just its icon from the start, and steps aside while a form field is in use */
 @media (orientation: landscape) and (max-height: 600px) {
   .xfab { padding: 0; width: 56px; } .xfab .xl { display: none; }
@@ -338,10 +338,10 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tr .go { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); color: var(--a-mu); }
 .trw .addmini { position: absolute; left: 38px; top: calc(50% - 4px); width: 40px !important; height: 40px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 20px; box-sizing: border-box; z-index: 1; background: radial-gradient(circle, var(--a-s2) 0 12px, var(--a-s1) 12.5px 14px, transparent 14.5px) !important; background: var(--a-s2); color: var(--a-tx); display: grid; place-items: center; cursor: pointer; }
 .trw .addmini .ic { width: 16px; height: 16px; }
-.trw .addmini::before { content: ""; position: absolute; inset: -4px; } /* (a small camera on the thumbnail's corner, 48px to tap) */
+.trw .addmini::before { content: ""; position: absolute; top: -4px; right: -4px; bottom: -4px; left: -4px; } /* (a small camera on the thumbnail's corner, 48px to tap) */
 /* 48px to tap where the card's own rules draw a control smaller (Share Tank's chips and buttons, the guide's Yes / Not This): the look stays the same */
 .shmodal .shchips .segb, .shmodal .shtheme, .shmodal #shgo, .spacts .qb.small, .spacts .primary.small { position: relative; } .spacts .qb.small { overflow: visible; }
-.shmodal .shchips .segb::before, .shmodal .shtheme::before, .shmodal #shgo::before, .spacts .qb.small::before, .spacts .primary.small::before { content: ""; position: absolute; inset: -4px 0; }
+.shmodal .shchips .segb::before, .shmodal .shtheme::before, .shmodal #shgo::before, .spacts .qb.small::before, .spacts .primary.small::before { content: ""; position: absolute; top: -4px; right: 0; bottom: -4px; left: 0; }
 /* Sort Tanks */
 .sorts { display: flex; flex-direction: column; padding: 0 var(--sp2) var(--sp2); }
 .srt { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 var(--sp3); border: 0; background: none; color: var(--a-tx); font: inherit; text-align: left; border-radius: 12px; cursor: pointer; }
@@ -374,27 +374,28 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tc .go { color: var(--a-mu); }
 /* every card's frame is the same shape (16:10): a photo shows whole inside it on a blurred copy of itself; no photo: water art */
 .tc .fr { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #08141a; }
-.tc .fr .phthumb.phfill { position: absolute; inset: 0; height: 100%; }
-.tc .fr .phthumb.phfill img.phfg { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: contain; }
-.tc .noph { position: absolute; inset: 0; display: block; overflow: hidden; color: rgba(232,238,240,.85); --w1: #1d5a66; --w2: #0f2f37; --w3: #0a1d23; --wl: rgba(150,230,225,.5); background: radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,.10), transparent 55%), linear-gradient(180deg, var(--w1) 0%, var(--w2) 58%, var(--w3) 100%); }
+@supports not (aspect-ratio: 1) { .tc .fr { height: 0; padding-top: 62.5%; } .tpanel .wchart2 { height: 180px; } } /* (WebView before Chrome 88: docs/playbook/device-checks.md) */
+.tc .fr .phthumb.phfill { position: absolute; top: 0; right: 0; bottom: 0; left: 0; height: 100%; }
+.tc .fr .phthumb.phfill img.phfg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.tc .noph { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: block; overflow: hidden; color: rgba(232,238,240,.85); --w1: #1d5a66; --w2: #0f2f37; --w3: #0a1d23; --wl: rgba(150,230,225,.5); background: radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,.10), transparent 55%), linear-gradient(180deg, var(--w1) 0%, var(--w2) 58%, var(--w3) 100%); }
 .tc .noph.g-fish, .tr .trth.g-fish { --w1: #1d5a73; --w2: #103446; --w3: #0a1d27; --wl: rgba(140,210,240,.5); }
 .tc .noph.g-amphibian, .tr .trth.g-amphibian { --w1: #3c5e3a; --w2: #1f3a2b; --w3: #11221a; --wl: rgba(180,225,160,.45); }
 .tc .noph.g-shrimp, .tr .trth.g-shrimp { --w1: #6a3b3a; --w2: #3a2229; --w3: #1e141a; --wl: rgba(255,180,160,.45); }
 .tc .noph.g-invert, .tr .trth.g-invert { --w1: #2f4470; --w2: #1c2945; --w3: #111827; --wl: rgba(170,190,255,.45); }
-.tc .noph svg.art, .tr .trth svg.art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tc .noph svg.art, .tr .trth svg.art { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; }
 .tc .noph svg.art .wv, .tr .trth svg.art .wv { fill: none; stroke: var(--wl); stroke-width: 1.5; }
 .tc .noph svg.art .wv2, .tr .trth svg.art .wv2 { fill: rgba(0,0,0,.14); stroke: none; }
 .tc .noph svg.art .bb, .tr .trth svg.art .bb { fill: none; stroke: rgba(255,255,255,.28); stroke-width: 1.2; }
 .tc .noph .gic { position: absolute; left: 14px; bottom: 12px; display: flex; align-items: center; gap: 6px; font-size: var(--fs-c); color: rgba(232,238,240,.75); }
 .tc .noph .gic .ic { width: 22px; height: 22px; }
 .tcw .addph { position: absolute; top: 10px; right: 10px; z-index: 1; min-height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: 20px; background: rgba(8,20,26,.72); color: var(--a-tx); display: flex; align-items: center; gap: 6px; font: inherit; font-size: var(--fs-l); font-weight: 600; cursor: pointer; backdrop-filter: blur(4px); }
-.tcw .addph::before { content: ""; position: absolute; inset: -4px; } /* 48px to tap */
+.tcw .addph::before { content: ""; position: absolute; top: -4px; right: -4px; bottom: -4px; left: -4px; } /* 48px to tap */
 .tcw .addph .ic { width: 20px; height: 20px; }
 .tcw:has(.phfill:not(:empty)) .addph { display: none; }
 /* photos at their own shape: never cropped; a tall one sits on a blurred copy of itself */
 .phthumb.phfill { position: relative; display: block; width: 100%; height: auto; max-height: none; margin: 0; border-radius: 0; overflow: hidden; background: #08141a; cursor: default; }
 .phthumb.phfill.phhero { cursor: zoom-in; }
-.phthumb.phfill img.phbg { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); max-height: none; object-fit: fill; filter: blur(18px) brightness(.6); }
+.phthumb.phfill img.phbg { position: absolute; top: -20px; right: -20px; bottom: -20px; left: -20px; width: calc(100% + 40px); height: calc(100% + 40px); max-height: none; object-fit: fill; filter: blur(18px) brightness(.6); }
 .phthumb.phfill img.phfg { position: relative; display: block; width: 100%; height: auto; max-height: 260px; object-fit: contain; margin: 0 auto; }
 .phthumb.phfill.phhero img.phfg { max-height: min(48vh, 420px); }
 .phfill:empty { display: none; }

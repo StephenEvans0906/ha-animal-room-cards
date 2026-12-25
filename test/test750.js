@@ -123,10 +123,10 @@ const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 
   // the hit areas (CSS only: jsdom has no layout)
   for (const sel of [".shmodal .shchips .segb::before", ".shmodal .shtheme::before", ".shmodal #shgo::before", ".spacts .qb.small::before", ".spacts .primary.small::before"]) assert.ok(APP.CSS.includes(sel), `hit area: ${sel}`);
-  assert.ok(/\.shmodal \.shchips \.segb::before[^{]*\{ content: ""; position: absolute; inset: -4px 0; \}/.test(APP.CSS), "4px above and below: 40px chips are 48px to tap");
+  assert.ok(/\.shmodal \.shchips \.segb::before[^{]*\{ content: ""; position: absolute; top: -4px; right: 0; bottom: -4px; left: 0; \}/.test(APP.CSS), "4px above and below: 40px chips are 48px to tap");
   assert.ok(/\.spacts \.qb\.small \{ overflow: visible; \}/.test(APP.CSS), "Not This: its hit area isn't clipped");
-  assert.ok(/#toastact::before \{ content: ""; position: absolute; inset: -4px 0; \}/.test(read("app/www/index.html")), "snackbar Undo: 48px to tap");
-  assert.ok(/\.trw \.addmini::before \{ content: ""; position: absolute; inset: -4px; \}/.test(APP.CSS), "tank list camera: 48px to tap");
+  assert.ok(/#toastact::before \{ content: ""; position: absolute; top: -4px; right: 0; bottom: -4px; left: 0; \}/.test(read("app/www/index.html")), "snackbar Undo: 48px to tap");
+  assert.ok(/\.trw \.addmini::before \{ content: ""; position: absolute; top: -4px; right: -4px; bottom: -4px; left: -4px; \}/.test(APP.CSS), "tank list camera: 48px to tap");
 
   // headLevels on its own: a dialog titled level 2, with and without major sections
   const d = h.w.document.createElement("div");

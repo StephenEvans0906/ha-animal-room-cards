@@ -46,8 +46,10 @@ All three declare minSdk 26 (Android 8). Code is not transpiled.
   page in each app ("Siphon Needs A Newer Android System WebView", Update button to Play, Try Again). If that page ever
   shows on a new WebView (a loading error), it says "Couldn't Open This Screen" instead.
 - **`inset:` (Chrome 87)** on every popup backdrop, sheet and photo viewer: on Chrome 80–86 popups would not cover the
-  screen. **Fixed:** written out as top/right/bottom/left in everything the apps load (19 places).
-- **`aspect-ratio` (Chrome 88)**: Corkbark's photo cards and photo grid and the photo timeline would fold to 0 height.
+  screen. **Fixed:** written out as top/right/bottom/left in everything the apps load (29 places, including Siphon's
+  `cards/applayout.js`). test510's dashboard fingerprint was made again (the CSS is equivalent).
+- **`aspect-ratio` (Chrome 88)**: Corkbark's photo cards and photo grid, Siphon's tank cards and water chart, and the
+  photo timeline would fold to 0 height.
   **Fixed:** `@supports not (aspect-ratio: 1)` heights.
 - Left (looks only, nothing breaks): flex `gap` (Chrome 84: tighter spacing), `:has()` (105: Corkbark's no-photo card
   layout, toast position over a popup), `@container` (105), `color-mix` (111: two tinted backgrounds go plain).
@@ -98,13 +100,14 @@ focus back on the opener after Back, toasts announced, bottom tabs say which is 
 - Leaflitter: Add A Species and Edit Colony popups had no `role="dialog"` / name, and Edit didn't move focus into it
   (now `aria-modal`, `aria-labelledby`, and the shared code focuses the title).
 - Leaflitter: closing a More sheet (Pro, Reminders, Pet Sitter, Storage, Privacy…) sent focus to the page body: the
-  opener was saved as the card element. Now the real button inside the card, or the same button after a redraw.
+  opener was saved as the card element. Now the real button inside the card (or the last one tapped, since a
+  TalkBack double-tap doesn't always move focus), or the same button after a redraw.
 - Corkbark: on an animal page no bottom tab said it was current. Now Animals (or the tab you came from) is
   `aria-current="true"` (the highlight, keyed on `aria-current="page"`, is unchanged).
-- Money tables (Siphon and Leaflitter, `cards/shared.js`): the header row had `role="row"` with no table around it
-  (axe: critical). Taken out; the header reads as plain text.
-
-**Left (moderate):** heading levels skip (a level-4 section heading under the h1 on a colony page; an h3 on Siphon's tank
+**Left:** Money's breakdown tables (`cards/shared.js`, Siphon and Leaflitter) have a header row with `role="row"` and
+sortable `columnheader`s but no `role="table"` around them and plain body rows (axe: critical, aria-required-parent).
+The sort buttons are named ("Sort By Spent") so it is usable; a proper fix gives the whole table table roles (test112
+checks aria-sort). Heading levels skip (moderate) (a level-4 section heading under the h1 on a colony page; an h3 on Siphon's tank
 photos). Changing levels touches many tests; worth a small pass later.
 Everything else was clean: names on buttons and inputs, icons hidden, toasts `role=status`, tabs `aria-selected`,
 focus trapped in popups.
