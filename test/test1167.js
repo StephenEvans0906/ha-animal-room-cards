@@ -11,7 +11,7 @@ const PS = global.window.PLANT_SRC, SS = global.window.SPECIES_SOURCES;
 assert.ok(PS.liveaquaria && PS.aquasabi && PS.glaser && [PS.liveaquaria, PS.aquasabi, PS.glaser].every((x) => /^https:\/\/www\.(liveaquaria\.com|aquasabi\.de|aquariumglaser\.de)\//.test(x.url)), "plant source table");
 assert.ok(SS.la && SS.ag && SS.la.url === "https://www.liveaquaria.com/products/" && SS.ag.url === "https://www.aquariumglaser.de/", "species source table");
 const sec = (f) => { const t = fs.readFileSync(path.join(__dirname, "../docs/launch", f), "utf8").split("\n## v2.2:")[1]; assert.ok(t, `${f}: v2.2 section`); return t; };
-const ids = (t, h) => { const m = t.split(`### ${h}`)[1]; assert.ok(m, h); return [...m.split("\n### ")[0].matchAll(/^- `([a-z0-9-]+)`/gm)].map((x) => x[1]); };
+const ids = (t, h) => { const m = t.split(`### ${h}`)[1]; assert.ok(m, h); return [...m.split("\n### ")[0].split("\n## ")[0].matchAll(/^- `([a-z0-9-]+)`/gm)].map((x) => x[1]); };
 // plants
 const pt = sec("plant-guide-v2.md"), pf = ids(pt, "Firmed In v2.2");
 assert.ok(pf.length >= 50, `50+ plants in v2.2 (${pf.length})`);

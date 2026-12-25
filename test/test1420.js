@@ -78,7 +78,7 @@ assert.strictEqual(B.kindOf({ name: "Ramshorns" }, { group: "Shrimp" }, null), "
 assert.strictEqual(B.kindOf({ name: "Otocinclus" }, { group: "Shrimp" }, null), "other", "not shrimp, though in a shrimp tank");
 assert.strictEqual(B.kindOf({ name: "Guppies" }, { group: "Fish" }, null), "fish");
 assert.strictEqual(B.kindOf({ name: "Blue Crayfish" }, { group: "Invert" }, null), "invert");
-assert.strictEqual(B.windowOf({ name: "Cherry Shrimp" }, { group: "Shrimp" }, cherry), cherry.brood ? B.broodOf(cherry) : B.DEF, "cherry shrimp: the guide's when it has one, else the default");
+assert.deepStrictEqual(B.windowOf({ name: "Cherry Shrimp" }, { group: "Shrimp" }, cherry), cherry.brood ? B.broodOf(cherry) : B.DEF, "cherry shrimp: the guide's when it has one, else the default");
 assert.strictEqual(B.windowOf({ name: "Guppies" }, { group: "Fish" }, null), null, "fish: no egg window");
 assert.deepStrictEqual(B.windowOf({ name: "Reds" }, { group: "Shrimp" }, { g: "Shrimp", brood: [25, 32] }), { min: 25, max: 32, typ: 29, guide: true });
 

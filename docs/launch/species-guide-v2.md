@@ -339,3 +339,50 @@ pH, notes). Planet Inverts is a parked domain.
 ### Still Approximate (56)
 
 `african-clawed-frog`, `apricot-crayfish`, `arrow-crab`, `astraea-snail`, `babaulti-shrimp`, `blood-parrot-cichlid`, `blue-eye-cichlid`, `blue-leg-hermit-crab`, `boesemani-crayfish`, `camel-shrimp`, `candy-cane-tetra`, `cerith-snail`, `chocolate-chip-starfish`, `chopstick-snail`, `coral-banded-shrimp`, `fairy-wrasse`, `feather-duster-worm`, `flowerhorn-cichlid`, `gold-laser-cory`, `japanese-fire-belly-newt`, `japanese-trapdoor-snail`, `king-tiger-pleco`, `limpet-nerite-snail`, `long-spined-urchin`, `marbled-crayfish`, `matano-crab`, `maxima-clam`, `nassarius-snail`, `peacock-mantis-shrimp`, `peppermint-shrimp`, `piano-snail`, `pincushion-urchin`, `pistol-shrimp`, `porcelain-crab`, `quilted-melania`, `red-swamp-crayfish`, `rubber-eel`, `ruby-red-dragonet`, `sally-lightfoot-crab`, `saulosi-cichlid`, `scarlet-hermit-crab`, `scarlet-pleco`, `sea-hare`, `serpent-star`, `skunk-cleaner-shrimp`, `spanish-ribbed-newt`, `springers-dottyback`, `taiwan-reef-cichlid`, `thunderbolt-crayfish`, `tiger-tail-cucumber`, `trochus-snail`, `turbo-snail`, `tuxedo-urchin`, `umbee-cichlid`, `weitzmani-cory`, `yabby`.
+
+
+## Brood And Hatch Times (v2.2)
+
+The Siphon Breeding view (`app/www/breeding.js`) reads `brood: [min, max]` days, `broodTyp` (the typical day) and `broodAbout` (shown as
+"About") from the guide. Days run from spawning or berried (eggs carried) to hatching. For livebearers it is the gestation (birth to birth).
+Firm means two sites agree; one site, or sites that disagree, gives "About" with the honest range. Pages are in each entry's `src`.
+
+- **Firm (18):** two or more sites agree.
+- **About (13):** one site, or sites that disagree. Cherry Shrimp is About: Wikipedia says 2-3 weeks and LiveAquaria about 30 days,
+  so it shows 14-30 days, typically 26. Its 8 color lines (Blue Dream Shrimp, Blue Velvet Shrimp, Yellow Shrimp, Orange Sunkist Shrimp, Green Jade Shrimp, Chocolate Shrimp, Snowball Shrimp, Rili Shrimp) share the figure. Ramshorn and
+  Bladder Snails are About: their second source is Co-Op's general "snail eggs take 1 to 4 weeks".
+- **No figure found** (the view keeps its dwarf shrimp default for shrimp, nothing for the rest): Tangerine Tiger, Amano and Ghost Shrimp,
+  Cockatoo and Agassiz's Apistogramma, Nerite, Malaysian Trumpet and Japanese Trapdoor Snails, CPO Crayfish. Amano Shrimp and Nerite
+  Snail larvae need brackish or salt water and don't survive in a freshwater tank (Aquarium Co-Op), so neither breeds there.
+
+- **Crystal Red Shrimp** (`crystal-red-shrimp`): 28-30 days, typically 30. Wikipedia: Expected hatching time is 28 days at 72 °F; LiveAquaria: Eggs carried under the tail hatch in about 30 days.
+- **Taiwan Bee Shrimp** (`taiwan-bee-shrimp`): 28-30 days, typically 30. Wikipedia: Expected hatching time is 28 days at 72 °F; LiveAquaria: Eggs carried under the tail hatch in about 30 days.
+- **Guppy** (`guppy`): 28-42 days, typically 30. Seriously Fish: Gestation is 4 to 6 weeks; FishBase: Gestation of four to six weeks; Aquarium Co-Op: Birth about every 30 days.
+- **Platy** (`platy`): 28-30 days, typically 30. Seriously Fish: Gestation around 4 to 6 weeks; FishBase: 24 to 30 days gestation.
+- **Endler's Livebearer** (`endlers-livebearer`): 23-30 days, typically 24. Seriously Fish: New broods every 23 to 24 days; Wikipedia: Birth about every 23 days; Aquarium Co-Op: Babies every 23 to 30 days depending on temperature.
+- **Bristlenose Pleco** (`bristlenose-pleco`): 4-5 days, typically 5. Seriously Fish: Eggs hatch in 4 to 5 days; Wikipedia: Eggs hatch in 4 to 10 days.
+- **Panda Cory** (`panda-cory`): 3-4 days, typically 4. Seriously Fish: Eggs hatch in 3 to 5 days; Wikipedia: About 3 to 4 days at 72 °F.
+- **Sterbai Cory** (`sterbai-cory`): 3-5 days, typically 4. Seriously Fish: Eggs hatch in 3 to 5 days; LiveAquaria: Eggs hatch after 3 to 5 days.
+- **Pygmy Cory** (`pygmy-cory`): 3-5 days, typically 3. Seriously Fish: Eggs hatch in 3 to 5 days; Aquarium Co-Op: Usually 2 to 5 days; Wikipedia: About three days.
+- **Angelfish** (`angelfish`): 2-3 days, typically 3. Aquarium Co-Op: Eggs hatch in 2 to 3 days; LiveAquaria: Hatch after about three days.
+- **German Blue Ram** (`german-blue-ram`): 2-3 days, typically 3. Seriously Fish: Incubation 2 to 3 days; Wikipedia: 40 hours at 84 °F; Aquarium Co-Op: Hatch in 3 to 5 days.
+- **Bolivian Ram** (`bolivian-ram`): 2-3 days, typically 3. Seriously Fish: Incubation 2 to 3 days; Wikipedia: About 60 hours at 81 °F.
+- **Betta** (`betta`): 1-2 days, typically 1. Seriously Fish: Eggs hatch in 24 to 48 hours; Wikipedia: Incubation 24 to 36 hours.
+- **Convict Cichlid** (`convict-cichlid`): 3-4 days, typically 3. Seriously Fish: Eggs hatch in 3 to 4 days; Wikipedia: About 72 hours after fertilization.
+- **Zebra Danio** (`zebra-danio`): 1-2 days, typically 2. Seriously Fish: Usually 24 to 36 hours; LiveAquaria: Eggs hatch within two days.
+- **Cherry Barb** (`cherry-barb`): 1-2 days, typically 2. Seriously Fish: Hatch in 24 to 48 hours; FishBase: Hatch in 1 to 2 days; Wikipedia: One to two days.
+- **White Cloud Mountain Minnow** (`white-cloud-mountain-minnow`): 2-3 days, typically 2. Seriously Fish: 48 to 60 hours; Wikipedia: 48 to 60 hours.
+- **Mystery Snail** (`mystery-snail`): 14-21 days, typically 18. Aquarium Co-Op: 1 to 4 weeks depending on temperature; LiveAquaria: Two to three weeks depending on temperature.
+- **Cherry Shrimp** (`neocaridina-shrimp`): 14-30 days, typically 26 (About). Wikipedia: Eggs take 2 to 3 weeks to hatch; about three weeks; LiveAquaria: Eggs carried under the tail hatch in about 30 days.
+- **Tiger Shrimp** (`tiger-shrimp`): 28-30 days, typically 30 (About). Wikipedia: Gestation period is about 30 days.
+- **Orange Eyed Blue Tiger Shrimp** (`blue-tiger-shrimp`): 28-30 days, typically 30 (About). Wikipedia: Gestation period is about 30 days.
+- **Variatus Platy** (`variatus-platy`): 24-49 days, typically 28 (About). Seriously Fish: Gestation around 4 to 7 weeks; FishBase: Young born after 24 days.
+- **Molly** (`molly`): 28-60 days, typically 35 (About). FishBase: 28 days gestation; Wikipedia: Month-long gestation; Seriously Fish: Gestation around 8 weeks; LiveAquaria: Gives birth every 60 to 70 days (listed as Poecilia latipinna).
+- **Swordtail** (`swordtail`): 24-30 days, typically 28 (About). FishBase: Gestation of 24 to 30 days.
+- **Bronze Cory** (`bronze-cory`): 3-5 days, typically 4 (About). Seriously Fish: Incubation normally 3 to 4 days; FishBase: Hatching after 5 days at 72 °F.
+- **Peppered Cory** (`peppered-cory`): 3-4 days, typically 3 (About). Seriously Fish: Eggs hatch in around 3 days.
+- **Kribensis** (`kribensis`): 2-3 days, typically 3 (About). Seriously Fish: Eggs hatch in 2 to 3 days.
+- **Borelli's Apistogramma** (`borellis-apistogramma`): 1-2 days, typically 2 (About). Wikipedia: Female fans the eggs for 36 hours until they hatch.
+- **Ramshorn Snail** (`ramshorn-snail`): 14-21 days, typically 21 (About). Wikipedia: Usually hatch in three weeks; Aquarium Co-Op: Snail eggs take 1 to 4 weeks by species and temperature.
+- **Bladder Snail** (`bladder-snail`): 15-20 days, typically 18 (About). Wikipedia: Eggs hatch after 15 to 20 days; Aquarium Co-Op: Snail eggs take 1 to 4 weeks by species and temperature.
+- **Rabbit Snail** (`rabbit-snail`): 28-42 days, typically 35 (About). Aquarium Co-Op: One baby about every 4 to 6 weeks.

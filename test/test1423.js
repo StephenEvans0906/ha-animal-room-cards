@@ -12,7 +12,7 @@ const setup = async (pro) => {
   const h = await boot({ extra: EXTRA, pro });
   const log = (t, a) => h.send("fish_log", { tank: t, ...a });
   // the guide's figure for cherry shrimp (another helper fills the guide; here it is set for the test)
-  const cherry = h.w.SpeciesData.byId("neocaridina-shrimp"); cherry.brood = [24, 30]; cherry.broodTyp = 28;
+  const cherry = h.w.SpeciesData.byId("neocaridina-shrimp"); cherry.brood = [24, 30]; cherry.broodTyp = 28; delete cherry.broodAbout; // (a firm figure; the real one is About, test1168)
   return { h, log };
 };
 (async () => {

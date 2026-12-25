@@ -8,7 +8,8 @@
 //     Livestock marked as fry
 //   * the Tanks screen's ⋮ menu: Breeding, the whole room: who's berried now, expected hatches, colony growth this month
 //     (the growth numbers are Siphon Pro, like the water insights; the rest is free)
-// Hatch timing: the species guide's `brood: [min, max]` days (and `broodTyp`) when the linked species has them; otherwise
+// Hatch timing: the species guide's `brood: [min, max]` days (and `broodTyp`; `broodAbout`: one source only, shown as
+// "About") when the linked species has them; otherwise
 // a general dwarf shrimp default (3 to 5 weeks, typically about 30 days), shown as "About". The rules below are pure
 // (node-testable through ARC.BREED); the page only draws and opens the card's own forms. Not in the dashboard bundle, so
 // the dashboard card never shows any of it.
@@ -38,7 +39,7 @@
     const b = sp && Array.isArray(sp.brood) ? sp.brood.map(Number) : null;
     if (!b || b.length !== 2 || !b.every((x) => isFinite(x) && x > 0) || b[0] > b[1]) return null;
     const typ = isFinite(+sp.broodTyp) && +sp.broodTyp >= b[0] && +sp.broodTyp <= b[1] ? +sp.broodTyp : Math.round((b[0] + b[1]) / 2);
-    return { min: b[0], max: b[1], typ, guide: true };
+    return { min: b[0], max: b[1], typ, guide: true, ...(sp.broodAbout ? { about: true } : {}) }; // (broodAbout: only one source gives the figure)
   };
   const SNAIL = /snail|nerite|ramshorn|ramshorns|mystery|apple snail|bladder|trumpet|\bmts\b|rabbit snail|assassin/i;
   const SHRIMP = /shrimp|caridina|neocaridina|\bcrs\b|\bcbs\b|amano|bee\b|taiwan bee|tiger bee|blue velvet|sakura|bloody mary|blue dream|rili|orange sunkist|snowball|chocolate|yellow goldenback/i;
@@ -76,7 +77,7 @@
     if (diffD(last, today) > max + 7) return null;
     const out = { since: start.date, last, count };
     if (!w) return out;
-    out.from = addD(start.date, w.min); out.to = addD(start.date, w.max); out.hatch = addD(start.date, w.typ); out.about = !w.guide;
+    out.from = addD(start.date, w.min); out.to = addD(start.date, w.max); out.hatch = addD(start.date, w.typ); out.about = !w.guide || !!w.about;
     out.state = today < out.from ? "waiting" : today <= out.to ? "due" : "late";
     return out;
   };
@@ -164,7 +165,7 @@
     if (f.moved.n) lines.push(stat("Fry Moved", `${fmtN(f.moved.total)} · Last ${day(f.moved.last, td)}`));
     if (f.births.n) lines.push(stat("Births", `${fmtN(f.births.total)}${f.births.total ? "" : ` (${f.births.n}×)`} · Last ${day(f.births.last, td)}`));
     const ep = f.ep, hdr = ep ? epText(ep, td) : f.births.n || f.fry.n ? `Young Last Seen ${day([f.births.last, f.fry.last].filter(Boolean).sort().pop(), td)}` : f.any ? "" : "Nothing logged yet.";
-    const about = ep && ep.about && ep.hatch ? `<div class="muted small brabout">About: a typical dwarf shrimp carries eggs 3 to 5 weeks (about 30 days). The guide has no figure for ${esc(f.sp ? f.sp.n : f.name)}.</div>` : "";
+    const about = ep && ep.about && ep.hatch ? (broodOf(f.sp) ? `<div class="muted small brabout">About: the guide's figure for ${esc(f.sp ? f.sp.n : f.name)} (${f.sp && f.sp.brood ? `${f.sp.brood[0]} to ${f.sp.brood[1]} days` : ""}) rests on one source.</div>` : `<div class="muted small brabout">About: a typical dwarf shrimp carries eggs 3 to 5 weeks (about 30 days). The guide has no figure for ${esc(f.sp ? f.sp.n : f.name)}.</div>`) : "";
     const btn = (ev, label, icon) => `<button type="button" class="primary alt brb" data-brlog="${esc(ev)}" data-brrow="${esc(f.name)}" aria-label="${esc(`Log ${label}: ${f.name}`)}">${ic(icon, 18)}${esc(label)}</button>`;
     const kindsHere = f.kind === "shrimp" ? ["berried", "fry", "birth"] : f.kind === "invert" || f.kind === "other" ? ["berried", "spawn", "fry", "birth"] : ["spawn", "fry", "birth"];
     const LBL = { berried: ["Berried", "egg"], spawn: ["Spawn", "egg"], fry: ["Fry Seen", f.kind === "shrimp" ? "shrimp" : "fish"], birth: ["Births", "plus"] };
