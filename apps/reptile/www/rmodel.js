@@ -162,6 +162,7 @@
     a.tgt = a.tgt && typeof a.tgt === "object" && !Array.isArray(a.tgt) ? a.tgt : {};
     a.care = a.care && typeof a.care === "object" && !Array.isArray(a.care) ? a.care : {};
     ["guide", "stage", "sched"].forEach((k) => { a[k] = txt(a[k]); });
+    a.arrival = cleanArrival(a.arrival);
     a.preyPct = Array.isArray(a.preyPct) && a.preyPct.length === 2 && a.preyPct.every((n) => num(n) != null && +n > 0) && +a.preyPct[0] <= +a.preyPct[1] ? a.preyPct.map(Number) : null;
     return a;
   };
@@ -375,7 +376,8 @@
   // feeds and care, then the next feeds this week. `later` (optional): the models for the next days, so the widget is right
   // on those days without the app open ("days": {"YYYY-MM-DD": {header, rows, empty}}; today's is also at the top level).
   function widgetDay(m) {
-    const rows = m.todayRows.filter(isDueRow).slice(0, 10).map((r) => ({ name: r.a.name, text: r.kind === "feed" ? (r.state === "late" ? `Feed ${r.late} ${r.late === 1 ? "Day" : "Days"} Late` : "Feed Due Today") : r.text, state: r.state }));
+    // every due row (the widgets count "N Late" and "+N More" from the rows they get; 500 at most), then upcoming feeds to 10
+    const rows = m.todayRows.filter(isDueRow).slice(0, 500).map((r) => ({ name: r.a.name, text: r.kind === "feed" ? (r.state === "late" ? `Feed ${r.late} ${r.late === 1 ? "Day" : "Days"} Late` : "Feed Due Today") : r.text, state: r.state }));
     m.upcoming.slice(0, Math.max(0, 10 - rows.length)).forEach((a) => rows.push({ name: a.name, text: `Feed ${pretty(a.due, m.today)}`, state: "ok" }));
     const n = m.dueCount;
     return { header: n ? `${n} Due Today` : "Nothing Due Today", rows, empty: m.active.length ? "All Caught Up" : "Add Your First Animal" };
@@ -386,5 +388,70 @@
     return out;
   }
 
-  return { BULB_TYPES, BULB_MAX, BULB_SOON, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, isSnake };
+  // ---------- New Arrival Checklist (app only; tests 1364-1366) ----------
+  // arrivalSteps(animal, entry, opts): the first-week steps for a new animal, pure. entry: its rguide-data.js record (or
+  // null: generic steps for its type, with no numbers); numbers only ever come from the entry, and a field the guide marks
+  // unconfirmed (entry.unc) reads "About …". animal: {group, stage, trackWeight, feedMode}; opts.others: other active
+  // animals live here (adds Quarantine). 5-8 steps: {k, t (Title Case label), n (sentence or ""), day (from arrival) or
+  // null, log ("feed" | "weight" | "")}. Saved on the animal as `arrival` {on, state ("offer" | "open" | "dismissed"),
+  // steps, done: {k: "YYYY-MM-DD"}} so it rides along in backups; arrivalView() is what the animal page shows.
+  const ARR_ORDER = ["heat", "rh", "uvb", "encl", "hides", "water", "leave", "weigh", "feed", "quar", "watch"];
+  const rng = (r) => (Array.isArray(r) && r.length === 2 && num(r[0]) != null && num(r[1]) != null ? (+r[0] === +r[1] ? `${+r[0]}` : `${+r[0]}–${+r[1]}`) : "");
+  function arrivalSteps(a, e, opts = {}) {
+    a = a || {}; const g = groupOf(a), unc = (e && Array.isArray(e.unc) ? e.unc : []), ab = (k) => (unc.includes(k) ? "About " : "");
+    const snake = g === "snake", amph = g === "amphibian", aquatic = !!(e && e.rh == null && Array.isArray(e.day));
+    const st = { baby: "baby", juv: "juv", adult: "adult" }[a.stage] || "adult";
+    const out = [], add = (k, t, n, day, log) => out.push({ k, t, n: n || "", day: day == null ? null : day, log: log || "" });
+    // warm and cool sides (or the water, for a fully aquatic animal), from the guide's day / night / basking temps
+    if (e && rng(e.day)) {
+      if (aquatic) add("heat", `Set Water To ${ab("day")}${rng(e.day)} °F`, rng(e.night) && rng(e.night) !== rng(e.day) ? `Nights ${rng(e.night)} °F.` : "", 0);
+      else {
+        const bits = [`Cool side ${ab("day").toLowerCase()}${+e.day[0]} °F`]; if (rng(e.bask)) bits.push(`basking spot ${ab("bask").toLowerCase()}${rng(e.bask)} °F`); if (rng(e.night)) bits.push(`nights ${rng(e.night)} °F`);
+        add("heat", `Set Warm Side To ${ab("day")}${+e.day[1]} °F`, bits.join(", ") + ".", 0);
+      }
+    } else add("heat", "Check Warm And Cool Sides", "Set it up warm at one end and cool at the other, with a thermometer on each side.", 0);
+    if (e && rng(e.rh)) add("rh", `Humidity ${ab("rh")}${rng(e.rh)}%`, rng(e.rhN) ? `Night ${ab("rhN").toLowerCase()}${rng(e.rhN)}%.` : "", 0);
+    else if (!e) add("rh", "Check Humidity", "Read it with a hygrometer inside the enclosure.", 0);
+    if (e && e.uvb === "Required") add("uvb", "Set Up UVB Lighting", "The guide lists UVB as required for this species.", 0);
+    const fill = [];
+    if (e && typeof e.encl === "string" && e.encl) {
+      const m = e.encl.match(/^[\d×.]+ (in|ft|gal)\b/), lc = e.encl.charAt(0).toLowerCase() + e.encl.slice(1);
+      fill.push(["encl", m ? `Enclosure ${ab("encl")}${m[0]}` : "Check Enclosure Size", m && m[0] === e.encl ? "The guide's size for an adult." : `The guide's size for an adult: ${ab("encl").toLowerCase()}${lc}.`, null]);
+    }
+    if (!aquatic && !amph && g !== "turtle") fill.push(["hides", "Add Two Hides, Warm And Cool", "A snug hide on each side helps it settle.", 0]);
+    if (amph) add("water", "Use Dechlorinated Water", aquatic ? "For the tank and every water change." : "For the water dish and misting.", 0);
+    add("leave", "Leave Alone 5–7 Days Before Handling", amph ? "Let it settle in; amphibians are best handled as little as possible." : "Let it settle in. Only change water and spot clean.", 7);
+    if (a.trackWeight) add("weigh", "Weigh On Arrival", "A first weight to track growth from.", 0, "weight");
+    const fr = e && e.feed && Array.isArray(e.feed[st]) && rng(e.feed[st]) ? rng(e.feed[st]) : "", every = fr ? (fr === "1" ? "every day" : `${ab("feed").toLowerCase()}every ${fr} days`) : "";
+    const diet = e && typeof e.diet === "string" && e.diet ? `Diet: ${e.diet.toLowerCase()}.` : "";
+    const fnote = [diet, every ? `Then ${every} (${STAGE[st]}).` : ""].filter(Boolean).join(" ");
+    const flog = a.feedMode === "none" ? "" : "feed";
+    if (snake) add("feed", "First Feeding After 7 Days", fnote || "Snakes often skip a meal while they settle; that's normal.", 7, flog);
+    else add("feed", "Offer Food On Day 2–3", fnote || "Offer a small meal once it has settled in.", 2, flog);
+    if (opts.others) add("quar", "Quarantine Separate From Other Animals", "Keep it in another room for 30–90 days and care for it last.", 0);
+    fill.push(["watch", "Watch The First Week", "Check daily that it drinks, explores and uses its hides.", null]);
+    for (const f of fill) { if (out.length >= 6) break; add(...f); }
+    while (out.length > 8) out.splice(out.findIndex((s) => ["encl", "hides", "watch", "uvb"].includes(s.k)), 1);
+    return out.sort((x, y) => ARR_ORDER.indexOf(x.k) - ARR_ORDER.indexOf(y.k));
+  }
+  // a saved `arrival` cleaned up (null when missing or broken: old records and old backups have none)
+  function cleanArrival(r) {
+    if (!r || typeof r !== "object" || Array.isArray(r) || !realDate(r.on) || !Array.isArray(r.steps)) return null;
+    const steps = r.steps.filter((s) => s && typeof s === "object" && typeof s.k === "string" && s.k && typeof s.t === "string" && s.t).slice(0, 12).map((s) => ({ k: s.k, t: s.t, n: txt(s.n), day: num(s.day) != null && +s.day >= 0 ? Math.round(+s.day) : null, log: ["feed", "weight"].includes(s.log) ? s.log : "" }));
+    if (!steps.length) return null;
+    const obj = (o) => o && typeof o === "object" && !Array.isArray(o);
+    const done = {}; if (obj(r.done)) steps.forEach((s) => { if (realDate(r.done[s.k])) done[s.k] = r.done[s.k]; });
+    // by: {k: log entry id} for a step that a log entry checked off (a weight, a feed), so deleting that entry unchecks it
+    const by = {}; if (obj(r.by)) steps.forEach((s) => { if (done[s.k] && typeof r.by[s.k] === "string" && r.by[s.k]) by[s.k] = r.by[s.k]; });
+    return { on: r.on, state: ["offer", "open", "dismissed"].includes(r.state) ? r.state : "offer", steps, done, by };
+  }
+  // what the animal page shows: each step with its due day ("Day 3 · Dec 28"), how many are done, and the done date
+  function arrivalView(arr, today) {
+    const r = cleanArrival(arr); if (!r) return null;
+    const steps = r.steps.map((s) => ({ ...s, done: !!r.done[s.k], doneOn: r.done[s.k] || "", due: s.day == null ? "" : s.day === 0 ? `Arrival Day · ${pretty(r.on)}` : `Day ${s.day} · ${pretty(addDays(r.on, s.day))}`, dueDate: s.day == null ? "" : addDays(r.on, s.day) }));
+    const n = steps.filter((s) => s.done).length, all = n === steps.length;
+    return { ...r, steps, count: n, total: steps.length, allDone: all, doneOn: all ? steps.map((s) => s.doneOn).sort().pop() : "", late: !all && steps.some((s) => !s.done && s.dueDate && s.dueDate < today) };
+  }
+
+  return { BULB_TYPES, BULB_MAX, BULB_SOON, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, isSnake, arrivalSteps, cleanArrival, arrivalView };
 });

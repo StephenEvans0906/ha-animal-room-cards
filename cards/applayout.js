@@ -59,6 +59,7 @@
     help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2-2.4 3.6M12 17h.01"/>',
     ruler: '<path d="M3.5 15.5l12-12 5 5-12 12z"/><path d="M7.5 11.5l2 2M10.5 8.5l2 2M13.5 5.5l2 2"/>',
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+    sitter: '<path d="M8 4.5H6.5a1.5 1.5 0 0 0-1.5 1.5v13.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H16"/><path d="M9 3h6v3H9zM8.5 12l2 2 4.5-4.5M9 17.5h6"/>',
     journal: '<path d="M6 3.5h11a2 2 0 0 1 2 2v15H8a2 2 0 0 1-2-2z"/><path d="M6 18.5a2 2 0 0 1 2-2h11M10 8h5M10 11.5h5"/>',
     sparkle: '<path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/><path d="M18.5 16l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
     move: '<path d="M4 12h15M14 7l5 5-5 5"/>',
@@ -713,9 +714,20 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   }
 
   // ---------- tank page ----------
+  // the Photos tab: the tank's photos, then each livestock row's and plant's that has any (cards/phototimeline.js draws them)
+  function ptlHost(card, t) {
+    const P = W.ARC.photos, started = /^\d{4}-\d{2}-\d{2}/.test(String(t.started || "")) ? String(t.started).slice(0, 10) : /^\d{4}-\d{2}-\d{2}/.test(String(t.added || "")) ? String(t.added).slice(0, 10) : "";
+    const facts = card._appCardFacts ? card._appCardFacts(t) : {}, sub = [facts.size, t.group ? GROUP_SHOW[t.group] || t.group : ""].filter(Boolean).join(" · ");
+    const g = [{ key: P.tankKey(t.id), label: t.name, start: started, ageWord: "Tank Age", sub }];
+    (t.livestock || []).forEach((x) => { if (x && x.name != null && card._phRid) g.push({ key: P.rowKey(t.id, card._phRid(t, x)), label: String(x.name), sub: t.name }); });
+    (Array.isArray(t.plants2) ? t.plants2 : []).forEach((x) => { if (x && x.id != null) g.push({ key: P.plantKey(t.id, x.id), label: String(x.name || "Plant"), sub: t.name }); });
+    return `<div class="ptl" data-ptl="${esc(JSON.stringify(g))}" data-ptl-name="${esc(t.name)}" data-ptl-sub="${esc(sub)}" data-ptl-brand="Siphon"></div>`;
+  }
   function tankPage(card, t, p) {
-    const s = card._state, tab = ["overview", "water", "livestock", "log"].includes(s.ttab) ? s.ttab : "overview";
-    const TABS = [["overview", "Overview"], ["water", "Water"], ["livestock", "Livestock"], ["log", "Log"]];
+    // (Photos: the Photo Timeline, cards/phototimeline.js, where the app loaded it)
+    const ptlOn = !!(W.ARC.photoTL && W.ARC.photos && W.ARC.photos.available() && t.id);
+    const TABS = [["overview", "Overview"], ["water", "Water"], ["livestock", "Livestock"], ...(ptlOn ? [["photos", "Photos"]] : []), ["log", "Log"]];
+    const s = card._state, tab = TABS.some((x) => x[0] === s.ttab) ? s.ttab : "overview";
     const panel = (k, html) => `<div class="tpanel" role="tabpanel" id="tp-${k}" aria-labelledby="tt-${k}" ${k === tab ? "" : "hidden"}>${html}</div>`;
     const facts = card._appCardFacts(t), cards = card._appStatusCards(t);
     const nexts = cards.length ? `<div class="nexts">${cards.map((c) => `<div class="nc ${c.level || ""}"><div class="l">${ic(c.icon, 18)}${esc(c.label)}</div><div class="v">${esc(c.value)}</div>${c.sub ? `<div class="s">${esc(c.sub)}</div>` : ""}</div>`).join("")}</div>` : "";
@@ -732,6 +744,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       photosOn && !t.archived ? { html: card._phBtn(W.ARC.photos.tankKey(t.id), t.name, `${ic("camera", 22)}<span>Add Photo</span>`).replace('class="phbtn"', 'class="phbtn" role="menuitem"') } : null,
       card._shareOn() && !t.archived ? { proxy: "sharebtn", icon: "share", label: "Share Tank" } : null,
       card._jnOn() ? { id: "jnbtn", icon: "journal", label: "Tank Journal" } : null,
+      W.SitterSheet && W.SiphonSitter && !t.archived && !t.planned ? { attrs: `data-sitter="${esc(t.id)}"`, icon: "sitter", label: "Pet Sitter Sheet" } : null,
       !t.archived && !card._isPaused(t) ? { proxy: "movebtn", icon: "move", label: "Move Livestock" } : null,
       card._calcOn() && !t.archived ? { attrs: 'data-calc=""', icon: "calc", label: "Calculators" } : null,
       card._plnOn && card._plnOn() && !t.archived && !t.broken ? { id: "plnadd", icon: "fish", label: "Plan Additions" } : null,
@@ -743,7 +756,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       ${photosOn ? `<span class="phthumb phbanner phhero phfill" data-thumb="${esc(W.ARC.photos.tankKey(t.id))}" data-label="${esc(t.name)}"></span>` : ""}
       <div class="tph"><h1 class="mtitle" id="mtitle" tabindex="-1">${esc(t.name)}</h1>${meta ? `<div class="m">${esc(meta)}</div>` : ""}${facts.status ? `<div class="msub due lv-${facts.level}"><i></i>${esc(facts.status)}</div>` : ""}</div>
       <div class="ttabs" role="tablist" aria-label="Tank Sections">${TABS.map(([k, n]) => `<button class="ttab" role="tab" id="tt-${k}" data-ttab="${k}" aria-selected="${k === tab}" aria-controls="tp-${k}" tabindex="${k === tab ? 0 : -1}">${n}</button>`).join("")}</div>
-      ${panel("overview", overview)}${panel("water", water)}${panel("livestock", `${p.lsBlock}${W.ARC.BREED ? W.ARC.BREED.tankBlock(card, t) : ""}${p.mapHtml}`)}${panel("log", `${card._sect("Log Something")}${p.logFormHtml}${card._sect("Recent")}${p.recentHtml}`)}
+      ${panel("overview", overview)}${panel("water", water)}${panel("livestock", `${p.lsBlock}${W.ARC.BREED ? W.ARC.BREED.tankBlock(card, t) : ""}${p.mapHtml}`)}${ptlOn ? panel("photos", ptlHost(card, t)) : ""}${panel("log", `${card._sect("Log Something")}${p.logFormHtml}${card._sect("Recent")}${p.recentHtml}`)}
     </div></div>${t.archived || card._isPaused(t) || tab === "log" ? "" : xfab("tpfab", "plus", "Log", `Log Something For ${t.name}`, "tpx")}${m}`; // (outside the page's scroll box: Android gives a fixed button inside one no place on screen for TalkBack; none on the Log tab, whose own form it would cover on a small phone)
   }
 

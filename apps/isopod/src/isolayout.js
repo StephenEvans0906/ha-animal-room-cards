@@ -160,11 +160,13 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     return `<div class="iso-bar">${logo ? `<img class="iso-logo" src="icon-leaflitter.png" alt="" aria-hidden="true">` : ""}<h1 role="heading" aria-level="1">${esc(title)}</h1>${btns}</div>`;
   }
   // how many things Today lists as due (misting, protein / calcium / top-up, problems): the Today tab's badge
+  // colonies whose quarantine is over (the widget and reminders say "Quarantine Done" too): turned off in Edit Bin
+  const quarDone = (card, c) => { const t = ARC.todayStr ? ARC.todayStr() : ""; return card._quarantine ? c.live.filter((b) => { const q = card._quarantine(b); return q && t && q.end <= t; }) : []; };
   function dueCount(card, c) {
     const mist = c.live.filter((b) => (card._mistDue ? card._mistDue(b) : b.status !== "completed")).length;
     const sched = ["protein", "calcium", "topup"].reduce((a, k) => a + (((c.sched || {})[k] || []).length), 0);
     const probs = c.live.filter((b) => String(b._d.problem || "").trim()).length;
-    return mist + sched + probs;
+    return mist + sched + probs + quarDone(card, c).length;
   }
   function nav(card, c) {
     const t = tab(card), n = c ? dueCount(card, c) : 0;
@@ -259,6 +261,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     }
     const probs = c.live.filter((b) => String(b._d.problem || "").trim());
     if (probs.length) cards.push(`<div class="iso-card"><h2>⚠️ Problems (${probs.length})</h2>${probs.map((b) => `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}<small>${esc(b._d.problem)}</small></button><button class="go" data-qlog="Problem Cleared" data-bin="${esc(b.summary)}">✅ Cleared</button></div>`).join("")}</div>`);
+    const qd = quarDone(card, c);
+    if (qd.length) cards.push(`<div class="iso-card"><h2>🩺 Quarantine Done (${qd.length})</h2>${qd.map((b) => `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}<small>Turn It Off In Edit Bin</small></button><button class="go" data-open="${esc(b.summary)}" aria-label="Open ${esc(b.summary)}">Open</button></div>`).join("")}</div>`);
     const orders = card._openOrders ? card._openOrders() : [];
     if (orders.length) cards.push(`<div class="iso-card"><h2>📦 On Order (${orders.length})</h2>${orders.map((o) => { const d = (o.item && o.item._d) || o._d || {}; const to = d.species || o.species || ""; return `<div class="iso-row"><span class="nm">${esc(d.what || to || "Order")}<small>${esc([to, d.date ? (ARC.prettyShort ? ARC.prettyShort(d.date) : d.date) : ""].filter(Boolean).join(" · "))}</small></span>${to ? `<button class="go" data-open="${esc(to)}">Open</button>` : ""}</div>`; }).join("")}</div>`);
     const sup = card._supplies ? card._supplies().filter((x) => card._supLow(x) || card._supExp(x)) : [];
@@ -308,12 +312,14 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       <div class="iso-card"><h2>🧺 Supplies</h2>${sup.n ? card._suppliesHtml() : `<div class="muted">Keep leaf litter, substrate, moss, calcium and food here, with a low mark.</div>`}${sup.n ? "" : `<div class="iso-btns"><button class="iso-btn" id="supadd">➕ Add Supply</button></div>`}</div>
       ${ARC.ISOGUIDE ? `<div class="iso-card iso-more">${row('id="guideopen"', "📖", "Species Guide", ARC.ISOGUIDE.count() ? `Care for ${ARC.ISOGUIDE.count()} species and morphs` : "Care for popular species and morphs")}</div>` : ""}
       ${A ? `<div class="iso-card iso-more">${row('data-app="reminders"', "🔔", "Daily Reminder", info.reminders || "")}</div>` : ""}
+      ${A && W.IsoSitter ? `<div class="iso-card iso-more">${row('data-app="sitter"', "🧾", "Pet Sitter Sheet", "Feeding days, checks and contacts for whoever looks after your colonies")}</div>` : ""}
       ${/*@test*/A && A.linkHtml ? A.linkHtml() : /*@end-test*/""}
       <div class="iso-card iso-more"><h2>Your Data</h2>
         ${row('id="exportopen"', "⬇️", "Export", "CSV of colonies, log and money, or a full backup")}
         ${A ? row('data-app="backup"', "💾", "Save A Backup File", "Everything on this phone, in one file") : ""}
         ${A ? row('data-app="restore"', "📂", "Restore From A Backup", "Replaces what's on this phone") : ""}
         ${A ? row('data-app="storage"', "📱", "Phone Data", info.counts || "") : ""}
+        ${ARC.photoTL ? `<div class="muted small" id="isophsize" style="padding:6px 4px 2px" aria-live="polite"></div>` : ""}
         ${A && info.restoredAt ? row('data-app="undorestore"', "↩️", "Undo Last Restore", `Puts back what was here before the restore on ${new Date(info.restoredAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`) : ""}
       </div>
       <div class="iso-card iso-more"><h2>Help</h2>
@@ -376,6 +382,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 
   function bind(card) {
     const r = card.shadowRoot, s = st(card);
+    if (ARC.photoTL && r.getElementById("isophsize")) ARC.photoTL.sizeNote(r.getElementById("isophsize")); // (Photo Timeline: what the photos add to a backup)
     // a colony opened from the Log sheet closes the sheet
     if (s.open && s.isoSheet) s.isoSheet = false;
     r.querySelectorAll("[data-tab]").forEach((el) => el.addEventListener("click", () => { if (el.closest(".iso-nav") && tappedThrough(card)) return; go(card, el.dataset.tab); }));
@@ -431,6 +438,18 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     r.querySelectorAll("[data-app]").forEach((el) => el.addEventListener("click", () => { const A = app(); if (A && A.action) A.action(el.dataset.app, card); }));
     // a tap on the first-colony card's buttons puts it away (once per phone)
     r.querySelectorAll(".iso-hint [data-tend], .iso-hint [data-open]").forEach((el) => el.addEventListener("click", () => { const A = app(); if (A && A.action) A.action("hintseen", card); }));
+    // a colony's popup: 🧾 Sitter Sheet in its footer (beside Edit and Photo) opens the sheet with only that colony picked
+    // (added here, in the app only: the dashboard's popup is drawn by the card as it always was)
+    const foot = s.open && !s.modal && !s.editing && W.IsoSitter ? r.querySelector("#ov .foot") : null;
+    if (foot && !r.getElementById("binsitter")) {
+      const bin = (card._model().bins || []).find((x) => x.summary === s.open);
+      if (bin && !(bin._d && bin._d.archived)) {
+        const btn = document.createElement("button"); btn.className = "link"; btn.id = "binsitter"; btn.type = "button"; btn.textContent = "🧾 Sitter Sheet";
+        btn.setAttribute("aria-label", `Pet Sitter Sheet: ${bin.summary}`);
+        foot.insertBefore(btn, foot.querySelector("#archbtn"));
+        btn.addEventListener("click", () => W.IsoSitter.open({ only: W.IsoSitter.idOf(bin) }));
+      }
+    }
     // the build line: tapped 7 times it tells the app (the owner-only Home Assistant link, when the app has one)
     /*@test*/
     const ver = r.getElementById("isover");

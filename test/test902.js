@@ -10,7 +10,7 @@ const R = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
 // Siphon
 const sCap = JSON.parse(R("app/capacitor.config.json"));
 assert.strictEqual(sCap.appId, "app.siphon.tanks"); assert.strictEqual(sCap.appName, "Siphon");
-assert.ok(/\["shared\.js", "share-card\.js", "calculators\.js", "journal\.js", "applayout\.js", "animal-room-cards\.js"\]/.test(R("app/scripts/copy-card.js")), "Siphon copies the same card files");
+assert.ok(/\["shared\.js", "share-card\.js", "calculators\.js", "journal\.js", "applayout\.js", "phototimeline\.js", "animal-room-cards\.js"\]/.test(R("app/scripts/copy-card.js")), "Siphon copies the same card files");
 for (const wf of ["apk.yml", "play.yml", "ios.yml"]) { const y = R(".github/workflows/" + wf); assert.ok(!/apps\//.test(y) && !/reptile-latest/.test(y), `${wf} doesn't build or publish the Reptile app`); }
 const grepApp = cp.spawnSync("grep", ["-rl", "apps/reptile", path.join(__dirname, "../app"), "--exclude-dir=node_modules"], { encoding: "utf8" });
 assert.strictEqual(grepApp.stdout.trim(), "", "nothing in app/ refers to apps/reptile");
@@ -36,7 +36,7 @@ assert.ok(!/app-latest|play-latest/.test(wf), "never touches Siphon's releases")
 // the web app loads only its own files
 const html = R("apps/reptile/www/index.html");
 const srcs = [...html.matchAll(/src="([^"]+)"/g)].map((m) => m[1]);
-assert.deepStrictEqual(srcs, ["config.js", "reptilelogic.js", "rmodel.js", "rstore.js", "rbilling.js", "rbreed.js", "rbreedui.js", "rshare.js", "rapp.js"]);
+assert.deepStrictEqual(srcs, ["config.js", "reptilelogic.js", "rmodel.js", "rstore.js", "rbilling.js", "rbreed.js", "rbreedui.js", "journal.js", "sitter.js", "rsitter.js", "rshare.js", "rapp.js"]);
 // billing: a copy of Siphon's rules with ids from app.config.json; Siphon's own file is untouched
 assert.ok(!/siphon_pro|Siphon/.test(R("apps/reptile/www/rbilling.js").replace(/^\s*\/\/.*$/gm, "")), "no Siphon product or name in the Reptile billing code");
 assert.ok(cfg.products && cfg.products.lifetime && cfg.products.sub);

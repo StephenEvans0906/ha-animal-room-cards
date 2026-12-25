@@ -198,7 +198,7 @@ const binId = (name) => `bin-${Date.now().toString(36)}-${String(name || "").toL
 // ---------- isoLog: what script.isopod_log does with one entry ----------
 // Home Assistant stores a rendered value as its native type: "5" → 5, "1.50" → 1.5, "20-30" stays text
 const native = (v) => { const t = String(v); return /^-?(0|[1-9]\d*)(\.\d+)?$/.test(t) ? +t : t; };
-// bin: {description, status} (or null for a General purchase / sale), input: the script's fields, opts {now (ms), today}
+// bin: {description, status} (or null for a General purchase / sale), input: the script's fields, opts {now (ms), today, tz}
 // → {ok, entry, summary, next (the bin's JSON after), status} or {ok:false, error}
 const isoLog = (bin, input, opts = {}) => {
   const now = opts.now != null ? opts.now : Date.now(), today = opts.today || todayStr();
@@ -210,7 +210,10 @@ const isoLog = (bin, input, opts = {}) => {
   const nc = [true, "true", "on", 1, "1"].includes(input.no_count), pr = tr(input.pair), od = tr(input.order).toLowerCase();
   const d = /^\d{4}-\d{2}-\d{2}$/.test(String(input.date || "")) ? input.date : today;
   if ((sp && !bin) || (!sp && !["Bought", "Sold", "Traded"].includes(ev))) return { ok: false, error: sp ? `No bin named ${sp}` : `Pick a bin for ${ev}` };
-  const sortKey = Date.parse(`${d}T00:00:00-07:00`) + ((now - 25200000) % DAY), id = `ha-${now}`;
+  // the time of day where it was logged (opts.tz: minutes ahead of UTC; Phoenix, the scripts' zone, when not given), on
+  // the entry's day: the phone app gives its own, so a day's entries keep their order wherever the phone is
+  const tz = Number.isFinite(opts.tz) ? opts.tz : -420;
+  const sortKey = Date.parse(`${d}T00:00:00Z`) - tz * 60000 + ((((now + tz * 60000) % DAY) + DAY) % DAY), id = `ha-${now}`;
   const said = prettyShort(d);
   const summary = `${said} · ${sp || "General"} · ${ev}${q && native(q) !== 0 ? ` ${native(q)}` : ""}${p ? ` · $${p}` : ""}${[w, by ? `→ ${by}` : "", n].filter(Boolean).map((x) => ` · ${x}`).join("")}`;
   const e = { type: "event", id, date: d, sortKey, species: sp, event: ev };

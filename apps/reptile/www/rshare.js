@@ -89,6 +89,55 @@
     return out;
   }
 
+  // ---- Share Enclosure: the animals that share one enclosure (the same Enclosure text), together ----
+  const ENC_TOGGLES = [["photo", "Photos"], ["names", "Names"], ["species", "Species"], ["stats", "Fun Stats"]];
+  const ENC_DEFAULT = { photo: true, names: true, species: true, stats: true };
+  const encKey = (s) => str(s).toLowerCase();
+  // the enclosure's other active animals (with this one), oldest first; [] when it isn't shared
+  function mates(all, a) {
+    const k = encKey(a && a.enclosure); if (!k) return [];
+    const m = (all || []).filter((x) => x && !x.archived && encKey(x.enclosure) === k);
+    return m.length >= 2 ? m : [];
+  }
+  const andList = (xs) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} & ${xs[xs.length - 1]}`);
+  // animals: those sharing it; opts: { today, show, photos: {id: data URL} }
+  function encFacts(animals, opts = {}) {
+    const S = { ...ENC_DEFAULT, ...(opts.show || {}) };
+    const today = realDate(opts.today) ? opts.today : new Date().toISOString().slice(0, 10);
+    const list = (animals || []).filter(Boolean);
+    const enc = str(list[0] && list[0].enclosure) || "Our Enclosure";
+    const out = { kind: "enc", name: enc, species: "", sci: "", morph: "", tiles: [], stats: [], photo: "", photos: [], show: S };
+    // species with counts, the most first: "Azureus Dart Frog ×3 · Leucomelas"
+    const bySp = new Map(); list.forEach((a) => { const sp = str(a.species) || "Unnamed Species"; bySp.set(sp, (bySp.get(sp) || 0) + 1); });
+    const sp = [...bySp.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+    if (S.species) out.species = sp.map(([n, c]) => (c > 1 ? `${n} ×${c}` : n)).join(" · ");
+    if (S.names) out.morph = andList(list.map((a) => str(a.name)).filter(Boolean));
+    out.tiles.push({ k: "count", label: "Animals", value: String(list.length) });
+    if (sp.length > 1 || !S.species) out.tiles.push({ k: "species", label: "Species", value: String(sp.length) });
+    const setup = [/bioactive/i.test(enc) && "Bioactive", /\bplant(ed|s)?\b|vivarium|\bviv\b|paludarium/i.test(enc) && "Planted"].filter(Boolean);
+    if (setup.length) out.tiles.push({ k: "setup", label: "Setup", value: setup.join(" · ") });
+    const acqs = list.map((a) => a.acquired).filter((d) => realDate(d) && d <= today).sort();
+    if (acqs.length) { const [y, m] = acqs[0].split("-").map(Number); out.tiles.push({ k: "since", label: "Together Since", value: `${MONTHS[m - 1]} ${y}` }); }
+    if (S.stats) {
+      let fed = 0, sheds = 0;
+      list.forEach((a) => (a.logs || []).forEach((l) => { if (l.d && l.d.type === "feed") fed++; if (l.d && l.d.type === "shed") sheds++; }));
+      if (fed) out.stats.push(fed === 1 ? "🍽️ Fed Once" : `🍽️ ${fmtN(fed)} Feedings`);
+      if (sheds) out.stats.push(`🐍 ${plural(sheds, "Shed")}`);
+      if (acqs.length && days(acqs[0], today) >= 30) out.stats.push(`📅 ${plural(days(acqs[0], today), "Day")} Running`);
+    }
+    if (S.photo) out.photos = list.map((a) => (opts.photos || {})[a.id]).filter(Boolean).slice(0, 6);
+    return out;
+  }
+  // collage cells for n photos in a box: 1 whole, 2 side by side, 3 (two over one), 4 (2×2), 5–6 (3×2)
+  function cells(n, box, gap = 8) {
+    const out = [], { x, y, w, h } = box;
+    const row = (cy, ch, k) => { const cw = (w - gap * (k - 1)) / k; for (let i = 0; i < k; i++) out.push({ x: x + i * (cw + gap), y: cy, w: cw, h: ch }); };
+    if (n <= 1) out.push({ x, y, w, h });
+    else if (n === 2) row(y, h, 2);
+    else { const rh = (h - gap) / 2, top = n === 3 ? 2 : n === 4 ? 2 : 3; row(y, rh, top); row(y + rh + gap, rh, n - top); }
+    return out;
+  }
+
   // ---- layout: a display list for one image ----
   // text fits its box: the size steps down to `min`, then the end is cut with "…"
   const roughW = (t, size, weight) => Array.from(t).reduce((w, c) => w + (/[\u2E80-\uFFFF]|\p{Extended_Pictographic}/u.test(c) ? 1.1 : /[mwMW@]/.test(c) ? 0.85 : /[iljtf.,:;'|!]/.test(c) ? 0.3 : /[A-Z]/.test(c) ? 0.66 : 0.54), 0) * size * (weight >= 700 ? 1.06 : 1);
@@ -111,7 +160,8 @@
     const Z = story ? { ph: 1040, name: 104, nameStep: 70, sp: 46, spStep: 54, sci: 38, sciStep: 50, mo: 40, moStep: 54, th: 120, tl: 26, tlY: 44, tv: 44, tvY: 96, st: 36, gap: 20, top: 120, maxRows: 4 }
       : { ph: 520, name: 76, nameStep: 50, sp: 36, spStep: 42, sci: 30, sciStep: 38, mo: 32, moStep: 40, th: 92, tl: 20, tlY: 34, tv: 34, tvY: 74, st: 30, gap: 16, top: 88, maxRows: 2 };
     const ph = { x: 0, y: 0, w: W, h: Z.ph };
-    if (f.photo) list.push({ op: "photo", ...ph, src: f.photo, bg: T.bg });
+    if (f.photos && f.photos.length) { list.push({ op: "rect", ...ph, fill: T.bg }); cells(f.photos.length, ph).forEach((c, i) => list.push({ op: "photo", ...c, src: f.photos[i], bg: T.bg })); }
+    else if (f.photo) list.push({ op: "photo", ...ph, src: f.photo, bg: T.bg });
     else { list.push({ op: "rect", ...ph, fill: T.panel }); list.push({ op: "text", x: W / 2, y: ph.y + ph.h / 2 + 80, t: opts.emoji || "🦎", size: 220, color: T.text, weight: 400, align: "center" }); }
     // the brand chip on the photo
     list.push({ op: "rrect", x: pad - 16, y: 40, w: 250, h: 64, r: 32, fill: "rgba(6,20,10,0.72)" });
@@ -222,6 +272,7 @@
     const b = build(f, opts, measure);
     c.width = b.w; c.height = b.h;
     const imgs = { [ICON]: await loadImg(ICON) }; if (f.photo) imgs[f.photo] = await loadImg(f.photo);
+    for (const p of f.photos || []) if (!imgs[p]) imgs[p] = await loadImg(p);
     draw(ctx, b, imgs);
     return c.toDataURL("image/png");
   }
@@ -299,5 +350,5 @@
   // the point nearest a tap: frac = the tap's x across the chart (0–1), xs = each point's x the same way
   const nearest = (xs, frac) => { let bi = 0, bd = Infinity; xs.forEach((x, i) => { const d = Math.abs(x - frac); if (d < bd) { bd = d; bi = i; } }); return bi; };
 
-  return { ICON, FONT, LAYOUTS, THEMES, TOGGLES, DEFAULT_SHOW, age, facts, build, fit, svg, draw, png, loadImg, growth, lineChart, barChart, shedLine, nearest, fmtWeight, fmtIn, prettyD };
+  return { ENC_TOGGLES, ENC_DEFAULT, mates, encFacts, cells, ICON, FONT, LAYOUTS, THEMES, TOGGLES, DEFAULT_SHOW, age, facts, build, fit, svg, draw, png, loadImg, growth, lineChart, barChart, shedLine, nearest, fmtWeight, fmtIn, prettyD };
 });

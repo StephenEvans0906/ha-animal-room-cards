@@ -4,6 +4,77 @@ Checked Dec 2026 on branch claude/guide-reptile. Data: `apps/reptile/www/rguide-
 [reptile-guide-sources.md](reptile-guide-sources.md). Tests: test1100 (shape, ranges, provenance, v1 ids), test1101
 (search, aliases, old names, the sources line, "About"), test1102 (Care Guide screen).
 
+## v4 (Dec 2026, branch claude/guide-rooms3): a third care source
+**v4: 166 more fields confirmed by two care sites, on 112 entries. Still "About": rough green snake and Kuhl's flying
+gecko (no second care site anywhere reachable) and jungle carpet python basking (the sites still disagree).**
+
+- **New care sources:**
+  - Reptile Centre (`rc`, UK): now on 92 entries. It has care sheets, a Ferguson-zone list and a lifespan article.
+    °C were converted to °F and cm to inches.
+  - Backwater Reptiles (`bw`) and LiveAquaria (`la`) are in the source table but gave no usable care values.
+- **Counts:**
+  - `unc` went from 3130 to 2964 field marks. No field moved back to "About".
+  - By field: UVB 51, size 33, zone 19, lifespan 18, enclosure 15, basking 12, humidity 4, diet 4, habitat 4,
+    night 2, feeding 2, day 1, water 1.
+- **The rule (unchanged):** a field leaves `unc` only when two different care sites give overlapping values; the
+  overlap is stored, and enclosures keep the larger minimum. A field stays "About" when a third site clearly disagrees
+  (giant day gecko lifespan: ReptiFiles and Reptile Centre say 15-20 years, a Reptiles Magazine sheet says 6-8).
+  Size and lifespan may use Wikipedia as the second source.
+- **test1390:** every husbandry field shown without "About" (temperatures, humidity, enclosure, feeding, UVB, zone) has
+  two care sites in `src`. test1103 now counts the new sites. The v3 data had one gap, marginated tortoise UVB (Tortoise
+  Trust only), and Reptile Centre now covers it.
+
+### Stephen's animals (v4)
+| Species | Confirmed in v4 | Still "About" |
+|---|---|---|
+| Jungle Carpet Python | UVB (Recommended) | day, night, basking, enclosure, zone |
+| Green Tree Python | UVB | zone |
+| Corn Snake | zone 2 | humidity, feeding |
+| Giant Day Gecko | zone 3, feeding | night humidity, lifespan |
+| White's Tree Frog | size, UVB, feeding | night humidity, zone, name |
+| Chubby Frog | size 2-3 in | enclosure, UVB, feeding, zone |
+| Ball Python, California Kingsnake, Veiled Chameleon, Crested Gecko, dart frogs, Pac-Man Frog | nothing new | as in v3 |
+| Rough Green Snake, Kuhl's Flying Gecko | nothing (no second care site) | everything |
+
+- **Jungle carpet python basking:** ReptiFiles 95-100 °F, Reptiles Magazine 85-92 °F, Reptile Centre 88 °F (a sheet for
+  all carpet pythons). Two of the three overlap near 88 °F, but ReptiFiles clearly disagrees, so it stays "About" at 90-95 °F.
+- **Rough green snake:** only Reptiles Magazine has care pages. Its size range is now 22-45 in, still "About".
+- **Kuhl's flying gecko:** no care page on any reachable site (Backwater only has a sale page).
+
+### Values that changed
+- **Narrowed to the overlap:**
+  - Greek and marginated tortoise basking: 90-92 °F. Reptile Centre gives 90 °F, Tortoise Trust 90-95 °F. Hermann's
+    stays at 95-100 °F.
+  - Reeves' turtle: basking 85-95 °F, water 75-80 °F, lifespan 20-25 years.
+  - Moroccan uromastyx: basking 115-120 °F, lifespan 15-18 years.
+  - Hog Island boa basking 86-90 °F, blood python 86-88 °F.
+  - Gopher, bull and pine snakes: lifespan 15-20 years.
+- **Larger enclosures** (the bigger of two minimums): green basilisk 4×4×6 ft (from 6×3×6), pictus gecko 3×2×2 ft.
+- **Zones:** fire skink and Jackson's chameleon go from 3 to 2. Leopard gecko is zone 1 and tegus are zone 3, both
+  now confirmed.
+- **Size and other:** Spanish ribbed newt 8-12 in (was 6-8). African bullfrog day 75-80 °F. African dwarf frog size
+  is 1-2.5 in, still "About".
+
+### Conflicts to look at (left as they were)
+- Reptile Centre puts ball python and Burmese python in zone 1; Corkbark has 2, which Reptiles Magazine supports.
+- Green tree python: Reptile Centre gives 88 °F day and night; Corkbark's night is 70-72 °F.
+- Kenyan sand boa: Reptile Centre wants at least 3 ft wide; Corkbark has 24×12×12 in.
+- Tortoise lifespans: Reptile Centre puts 80-100 years on most sheets; Corkbark has ReptiFiles' 40-60.
+- Indian star tortoise night: Reptile Centre 70 °F, Corkbark 75-80 °F.
+- Crested gecko basking: Reptile Centre 75 °F, Corkbark 82-85 °F ("About").
+- The full lists are in the helpers' notes, summarized above.
+
+### Sites that didn't help
+- **Backwater Reptiles:** sale pages only, with no temperatures or humidity. Its care sheets are on its blog, whose
+  domain is blocked.
+- **LiveAquaria:** now sells aquarium animals only. The dwarf frog page has a size, nothing more.
+- **Reptile Centre gaps:** no humidity percentages and almost no cool-to-warm day ranges. Its UVB line for snakes is the
+  same template on every sheet ("do not require UVB ... we recommend providing some"). It counted towards
+  "Recommended" only where ReptiFiles also recommends UVB.
+- **Rejected as too weak:** Pac-Man frog enclosure (no source gives the stored width), white-lipped tree frog, western
+  hognose, Parson's, bearded pygmy, chuckwalla and European glass lizard lifespans, and Australian water dragon UVB (a
+  hatchling article).
+
 ## v3 (Dec 2026, branch claude/guide-reptile3): a second care source
 **v3: 472 fields firmed up, 29 entries fully two-source, still approximate: rough green snake, Kuhl's flying gecko and
 most salamanders, turtles, caecilians and rarely kept lizards and snakes (any field still in `unc`).**

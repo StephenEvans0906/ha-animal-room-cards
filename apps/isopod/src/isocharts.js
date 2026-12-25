@@ -412,7 +412,7 @@
     if (!P || !P.available || !P.available() || !key) return;
     sh.reading = true;
     try {
-      const list = await P.list(key), data = list && list[0] && list[0].data; // the colony's cover: its newest photo
+      const list = await P.list(key), cov = P.cover ? P.cover(list) : list && list[0], data = cov && cov.data; // the colony's cover (Set As Cover's pick, else its newest photo)
       if (data && s.isoChShare === sh) { const im = await loadImg(data); sh.photo = data; if (im) { sh.photoW = im.naturalWidth || im.width; sh.photoH = im.naturalHeight || im.height; } }
     } catch (e) { /* drawn without it */ }
     sh.reading = false;

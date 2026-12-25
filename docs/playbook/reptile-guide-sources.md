@@ -1,7 +1,7 @@
 # Reptile Room app: care guide sources (apps/reptile/www/rguide-data.js)
 
 Guide v2, checked Dec 2026 (branch claude/guide-reptile): 333 species. v3 (branch claude/guide-reptile3) added two care
-sources, Reptiles Magazine and Josh's Frogs. Report: [reptile-guide-v2.md](reptile-guide-v2.md) (v3 section at the top).
+sources, Reptiles Magazine and Josh's Frogs; v4 (branch claude/guide-rooms3) added Reptile Centre. Report: [reptile-guide-v2.md](reptile-guide-v2.md) (v3 section at the top).
 
 ## Method
 - Each group was researched separately and checked against pages fetched in this session.
@@ -13,7 +13,7 @@ sources, Reptiles Magazine and Josh's Frogs. Report: [reptile-guide-v2.md](repti
   are kept as search aliases (`syn`).
 - A value counts as confirmed only when two fetched sources support it. Everything else is listed in the entry's `unc`
   and shows as "About …" in the app.
-- Care sites are ReptiFiles, Reptiles Magazine, Josh's Frogs and Tortoise Trust. A husbandry field (temperatures,
+- Care sites are ReptiFiles, Reptiles Magazine, Josh's Frogs, Tortoise Trust and (v4) Reptile Centre, Backwater Reptiles and LiveAquaria. A husbandry field (temperatures,
   humidity, enclosure, feeding, UVB, lifespan) leaves `unc` only when two different care sites give overlapping values;
   the entry stores the overlap. Two pages of one site count once. Enclosures take the larger minimum.
 - Where the sites disagree, a conservative range is kept and the field stays "About". Where no care page existed, values
@@ -32,6 +32,9 @@ sources, Reptiles Magazine and Josh's Frogs. Report: [reptile-guide-v2.md](repti
 - `wp` Wikipedia: https://en.wikipedia.org/wiki/<path>
 - `rm` Reptiles Magazine: https://reptilesmagazine.com/<path>/
 - `jf` Josh's Frogs: https://joshsfrogs.com/<path> (`care-sheet/…`, `blog/…`, `sp/…`)
+- `rc` Reptile Centre (v4): https://www.reptilecentre.com/<path> (`pages/info-…-care-sheet`, `blogs/reptile-blog/…`)
+- `bw` Backwater Reptiles (v4): https://www.backwaterreptiles.com/<path>.html
+- `la` LiveAquaria (v4): https://www.liveaquaria.com/<path> (`products/…`)
 
 ## Sources by species
 

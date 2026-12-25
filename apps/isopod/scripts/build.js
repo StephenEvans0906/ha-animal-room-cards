@@ -1,6 +1,7 @@
 // Builds the Isopod app's web folder (apps/isopod/www) and capacitor.config.json from app.config.json.
 // www = apps/isopod/src (the app's own shell and layout) + the shared parts it reuses as they are, copied (never edited
-// here): the Isopod Grove card and its rules, shared.js, and Siphon's phone Store. Nothing under app/ (Siphon) is written.
+// here): the Isopod Grove card and its rules, shared.js, Siphon's phone Store, and the Pet Sitter Sheet
+// (app/www/sitter.js with cards/journal.js's PDF writer). Nothing under app/ (Siphon) is written.
 // Env: BUILD_NUMBER, GITHUB_SHA (CI), ISO_RELEASE=1 for a store build (not a test build), ISO_PRO_FOR_ALL=1 with it for the
 // closed test (Pro for every tester, no billing: roomapps-play.yml's pro_for_all). A store build is then cut down by
 // scripts/roomapp-store.js (the workflow runs it), which removes the test-only code.
@@ -12,7 +13,7 @@ const www = process.env.ISO_WWW ? path.resolve(process.env.ISO_WWW) : path.join(
 fs.rmSync(www, { recursive: true, force: true });
 fs.mkdirSync(path.join(www, "lib"), { recursive: true });
 // shared files, as they are
-const SHARED = { "cards/shared.js": "lib/shared.js", "app/www/isopodlogic.js": "lib/isopodlogic.js", "cards/isopod-room-card.js": "lib/isopod-room-card.js", "app/www/store.js": "lib/store.js" };
+const SHARED = { "cards/shared.js": "lib/shared.js", "app/www/isopodlogic.js": "lib/isopodlogic.js", "cards/isopod-room-card.js": "lib/isopod-room-card.js", "cards/phototimeline.js": "lib/phototimeline.js", "app/www/store.js": "lib/store.js", "cards/journal.js": "lib/journal.js", "app/www/sitter.js": "lib/sitter.js" };
 for (const [from, to] of Object.entries(SHARED)) fs.copyFileSync(path.join(root, from), path.join(www, to));
 for (const f of fs.readdirSync(path.join(here, "src"))) fs.copyFileSync(path.join(here, "src", f), path.join(www, f));
 const release = process.env.ISO_RELEASE === "1";

@@ -48,7 +48,7 @@ const { boot, check, done } = require("./iso-boot.js");
   const rows = [...tab.querySelectorAll("tbody[data-row]")].map((tb) => ({ k: tb.dataset.row, l: tb.querySelector("th").textContent, v: [...tb.querySelectorAll("td")].map((x) => x.textContent), diff: tb.classList.contains("gdiff") }));
   check(rows.map((r) => r.k).join() === "diff,moist,t,overlap,vent,sz,breed,pro,temper,spring,price", "the ten rows plus Temp Overlap");
   const R = Object.fromEntries(rows.map((r) => [r.k, r]));
-  check(R.moist.v.join("|") === "Humid|Medium" && R.moist.diff && /≠ Differs/.test(R.moist.l) && R.t.v.join("|") === "70–80°F|65–85°F" && R.overlap.v[0] === "Overlap 70–80°F" && !R.overlap.diff, "differences have the class and a text marker; temperatures show their overlap");
+  check(R.moist.v.join("|") === "Humid|Medium" && R.moist.diff && /≠ Differs/.test(R.moist.l) && R.t.v.join("|") === "70–80°F|About 60–85°F" && R.overlap.v[0] === "Overlap 70–80°F" && !R.overlap.diff, "differences have the class and a text marker; temperatures show their overlap");
   check(rows.filter((r) => r.diff).every((r) => /≠ Differs/.test(r.l)) && rows.filter((r) => !r.diff).every((r) => !/Differs/.test(r.l)), "only the rows that differ are marked");
   check(R.temper.v.join("|") === "Peaceful|May Eat Molting Isopods" && R.price.v[0] === "Over ~$100 (Varies)" || R.price.v[0].endsWith("(Varies)"), "values as the guide shows them");
   check(/^\d+ of 10 differ: marked ≠ Differs\.$/.test(a.$("#gcsum").textContent.trim()), `a summary sentence (${a.$("#gcsum").textContent.trim()})`);

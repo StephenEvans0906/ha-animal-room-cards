@@ -20,6 +20,8 @@
   /* the app's own sheets (Pro, Phone Data, Restore, Privacy): above the card's popups, below the toast */
   #appsheet { position: fixed; inset: 0 0 var(--arc-overlay-bottom, 0px) 0; z-index: 1001; background: rgba(12,7,4,.6); display: flex; align-items: flex-end; justify-content: center; padding-top: calc(var(--it) + 12px); box-sizing: border-box; }
   #toast { cursor: pointer; }
+  /* the Pet Sitter Sheet's full-screen page (lib/sitter.js) sits over everything: its toasts show above it */
+  html.sitter-open #toast { z-index: 2147483001; }
   #appsheet .sheet { width: 100%; max-width: 760px; max-height: 92vh; overflow-y: auto; box-sizing: border-box; background: linear-gradient(170deg, #2e1f14, #140b06); border: 1px solid var(--gold); border-bottom: 0; border-radius: 22px 22px 0 0; padding: 14px 18px calc(var(--ib) + 22px); }
   #appsheet .shead { display: flex; align-items: center; gap: 10px; }
   #appsheet h2 { flex: 1; margin: 0; font-family: Georgia, serif; font-weight: 600; font-size: 1.35em; color: var(--gold); }
@@ -40,7 +42,7 @@
 <div id="boot">🌿 Opening Your Colonies…</div>
 <div id="host"></div>
 <div id="appsheet" class="hidden" role="dialog" aria-modal="true" aria-labelledby="sheett"><div class="sheet"><div class="shead"><h2 id="sheett" tabindex="-1"></h2><button class="x" id="sheetx" aria-label="Close">✕</button></div><div id="sheetbody"></div></div></div>
-<div id="toast" class="hidden" role="status" aria-live="polite"><span id="toastmsg"></span><button id="toastact" type="button"></button></div>
+<div id="toast" class="hidden" role="status" aria-live="polite"><span id="toastmsg"></span><button id="toastact" type="button"></button><button id="toastact2" class="hidden" type="button"></button></div>
 <input type="file" id="file" accept=".json,application/json,text/plain" aria-hidden="true" tabindex="-1">
 <script>window.ARC_DEVICE_DATES = true;</script>
 <script src="appconfig.js"></script>
@@ -49,12 +51,17 @@
 <script src="isobreed.js"></script>
 <script src="isolayout.js"></script>
 <script src="isoguide.js"></script>
+<script src="isoarrive.js"></script>
 <script src="lib/isopod-room-card.js"></script>
 <script src="isocharts.js"></script>
+<script src="lib/phototimeline.js"></script>
 <script src="lib/store.js"></script>
 <script src="isoscripts.js"></script>
 <script src="isohass.js"></script>
 <script src="isobilling.js"></script>
+<script src="lib/journal.js"></script>
+<script src="lib/sitter.js"></script>
+<script src="isositter.js"></script>
 <script src="isoapp.js"></script>
 </body>
 </html>

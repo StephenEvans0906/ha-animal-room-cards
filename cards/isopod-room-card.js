@@ -174,6 +174,13 @@ class IsopodRoomCard extends RoomCardBase {
   async _commitEdit(eid, it, old, d, summary) {
     this._isoStrip(d);
     if (old.pair && ["Split", "Split In"].includes(old.event) && (d.species !== old.species || d.event !== old.event)) return { error: "⚠️ A Split's Bins Can't Be Changed Here: Delete The Split And Split Again" };
+    // an edit takes out no more than a new entry could: what the bin holds now plus what this entry already took
+    const OUT = ["Sold", "Traded", "Loss", "Split"];
+    if (OUT.includes(d.event) && d.species) {
+      const b = this._items(I_BINS).find((x) => x.summary === d.species), c = b ? binCount(parse(b.description)) : { n: null };
+      const took = OUT.includes(old.event) && old.species === d.species ? +old.qty || 0 : 0, q = +d.qty || 0;
+      if (c.n != null && q > c.n + took) return { error: `⚠️ Only ${fmtCount(c.n + took)} ${d.species} In The Bin` };
+    }
     const out = await super._commitEdit(eid, it, old, d, summary);
     // the other half of a Split takes the same How Many and date
     let pairNote = "";
@@ -513,7 +520,16 @@ class IsopodRoomCard extends RoomCardBase {
     });
   }
   // fill the thumbnails in the page (called after each render)
+  // the phone app's Photo Timeline for a colony (cards/phototimeline.js, app layout only: the dashboard draws nothing here)
+  _ptlHtml(key, name, d) {
+    if (!(this._config && this._config.layout === "app" && window.ARC.photoTL && window.ARC.photos.available())) return "";
+    // (Added is kept as "Dec 24, 2026" or YYYY-MM-DD)
+    const a = String((d && d.added) || ""), t = /^\d{4}-\d{2}-\d{2}/.test(a) ? null : new Date(a), start = t ? (isNaN(t) ? "" : `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`) : a.slice(0, 10);
+    const g = [{ key, label: name, start, ageWord: "Colony Age", sub: "" }];
+    return `${this._sect("Photo Timeline")}<div class="ptl" data-ptl="${esc(JSON.stringify(g))}" data-ptl-name="${esc(name)}" data-ptl-brand="Leaflitter"></div>`;
+  }
   _phFill() {
+    if (window.ARC.photoTL) window.ARC.photoTL.fill(this);
     this._phSrcKeep();
     const P = window.ARC.photos;
     if (!P.available()) return;
@@ -535,7 +551,7 @@ class IsopodRoomCard extends RoomCardBase {
       const L = this._phLoading = this._phLoading || new Set();
       if (L.has(k)) return;
       L.add(k);
-      P.list(k).then((l) => { this._phNewest[k] = l[0] || null; }, () => { this._phNewest[k] = null; })
+      P.list(k).then((l) => { this._phNewest[k] = (P.cover ? P.cover(l) : l[0]) || null; }, () => { this._phNewest[k] = null; })
         .then(() => { this._phLoading.delete(k); this.shadowRoot.querySelectorAll("[data-thumb]").forEach((el) => { if (el.dataset.thumb === k) paint(el, this._phNewest[k]); }); });
     });
   }
@@ -1670,7 +1686,7 @@ class IsopodRoomCard extends RoomCardBase {
         ${CARE.map(([k, i, t]) => care[k] ? `<div class="care"><div class="ct">${i} ${t}</div><div>${esc(care[k])}</div></div>` : "").join("")}
         <div class="muted small">Confidence: ${esc(care.confidence)}<br>Sources: ${esc(Array.isArray(care.sources) ? care.sources.join(", ") : care.sources)}${d.researched ? ` · Researched ${esc(d.researched)}` : ""}${care.edited ? ` · Edited ${esc(showDate(care.edited))}` : ""}</div>`;
       const bk = this._binKey(b);
-      const blocksHtml = `${bk ? this._phThumb(bk, "phbanner", name) : ""}${this._coursesHtml(b)}${this._ordersHtml(name)}${this._growthHtml(b)}${this._weeksHtml(b, weeks)}${this._ig() ? this._ig().binHtml(this, b) : ""}${this._sect("Care Card", { right: `<button class="link small" id="editcare">✏️ Edit Care</button>` })}${careHtml}`;
+      const blocksHtml = `${bk ? this._phThumb(bk, "phbanner", name) : ""}${bk ? this._ptlHtml(bk, name, d) : ""}${this._coursesHtml(b)}${this._ordersHtml(name)}${this._growthHtml(b)}${this._weeksHtml(b, weeks)}${this._ig() ? this._ig().binHtml(this, b) : ""}${this._sect("Care Card", { right: `<button class="link small" id="editcare">✏️ Edit Care</button>` })}${careHtml}`;
       const logFormHtml = `<select id="ev" aria-label="What Happened">${evOpts.map((e) => `<option value="${esc(e)}" ${e === ev ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
         ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}">` : ""}
         ${ev === "Split" ? `<label>Into<select id="fsplit">${bins.filter((x) => !x._d.archived && x.summary !== name).map((x) => `<option value="${esc(x.summary)}">${esc(x.summary)}</option>`).join("")}<option value="${I_NEW_BIN}">➕ New Bin</option></select></label><input id="fsplitnew" placeholder="New Bin Name (For ➕ New Bin)">` : ""}

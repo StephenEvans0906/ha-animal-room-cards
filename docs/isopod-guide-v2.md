@@ -1,5 +1,35 @@
 # Isopod guide v2 report (December 2026)
 
+## v2.2 (Dec 2026, branch claude/guide-rooms3): second sources, and honest "About"
+**The rule now holds for every species: a care value shown without "About" has two different sources behind it
+(Wikipedia counts for names and size only). test1390 checks it.**
+
+- **What was wrong:** 12 species showed difficulty, moisture, temperature, ventilation, protein, breeding, temperament or
+  springtails as confirmed with only one care source, including the three most kept Porcellio (scaber, laevis, dilatatus).
+- **New second sources:** three more Bio Dude pages (Dairy Cow and Clown care sheets, Giant Canyon product page,
+  `thebiodude10`-`12`), one Reptile Centre page (`reptilecentre1`), and Josh's Frogs pages already in the table.
+- **Confirmed by two sources:**
+  - P. scaber: difficulty (Beginner), moisture (medium), breeding (Fast).
+  - P. laevis: difficulty, moisture, protein (High), breeding (Fast), temperament (may eat molting isopods).
+  - P. dilatatus: temperature, now 70-85 °F (Bio Dude 70-90, Josh's Frogs 70-85; v2 had 65-80, which no source gave).
+  - A. klugii: breeding (Slow), from Bio Dude and Josh's Frogs.
+- **Back to "About" (one source only):** 47 fields on the 12 species, e.g. scaber ventilation, protein, temperament and
+  springtails; all of P. spatulatus, Philoscia muscorum and the Salmon and Mandarin Ducky Cubaris care.
+- **Honest wider ranges, still "About":** scaber and laevis temperature 60-85 °F (Bio Dude ideal 72-82, tolerates
+  65-90; Josh's Frogs 60-80 to 70-85 across its pages).
+- **No `approx` entry changed:** none of the 41 genus-level entries gained two species-specific sources.
+- **Sites that didn't help:** Backwater Reptiles (no isopods for sale), LiveAquaria (no isopods), Reptile Centre (one
+  template line on every isopod page). The other v2 sites (Exuvium, Pangea, Smug Bug and others) weren't reachable
+  from this session, so their pages couldn't be re-read.
+- **For Stephen to decide (left as stored):**
+  - P. dilatatus: Bio Dude rates it Intermediate and drier than "medium" (both now "About").
+  - Venezillo parvus: stored Beginner and Fast as confirmed; the Bio Dude product page says "not for beginners due to
+    their slow reproductive process".
+  - A. klugii moisture: both sources lean dry (stored medium, "About").
+  - Cubaris murina breeding: Josh's Frogs says both "slowly" and "fast" on different pages (left "About").
+- **Two dead links:** `thebiodude2` and `joshsfrogs16` now return 404 (kept; the entries have other sources).
+- **Tests:** test1060, test1061 and test1304 expect the new laevis / scaber values (60-85 °F, "About").
+
 ## Counts
 
 | | Before (v1, Dec 24) | After (v2) |
