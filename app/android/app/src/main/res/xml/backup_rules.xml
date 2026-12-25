@@ -17,4 +17,6 @@
     <exclude domain="file" path="widget" />
     <exclude domain="file" path="fishroom/auto-backup.prev.json" />
     <exclude domain="file" path="fishroom/auto-backup.json.new" />
+    <!-- 📷 Take Photo: the camera app's full-size originals (MainActivity clears them at start; the page keeps a resized copy) -->
+    <exclude domain="external" path="Pictures" />
 </full-backup-content>

@@ -155,7 +155,9 @@
     const listsOf = () => { const l = deps.store.lists, k = deps.keep || ((n, x) => x); return { tanks: k("tanks", l.tanks), log: k("log", l.log), supplies: l.supplies, notes: [], deleted: l.deleted }; };
     // (deps.extra(), optional: more of the phone's data for the backup, e.g. {sitter}: the Pet Sitter Sheet's settings)
     const more = () => { try { const x = deps.extra && deps.extra(); return x && typeof x === "object" ? x : null; } catch (e) { return null; } };
-    const docOf = (lists, extra) => JSON.stringify({ format: FORMAT, version: 1, exported: new Date(now()).toISOString(), app: "Siphon", auto: true, ...(extra || {}), lists }, null, 2);
+    // (the Stocking Planner's plans ride along, app only: window.ARC.PLANS; not in a photos-only part)
+    const plansNow = () => { try { const P = typeof window !== "undefined" && window.ARC && window.ARC.PLANS; return P ? P.all() : []; } catch (e) { return []; } };
+    const docOf = (lists, extra) => { const pl = extra && extra.photosOnly ? [] : plansNow(); return JSON.stringify({ format: FORMAT, version: 1, exported: new Date(now()).toISOString(), app: "Siphon", auto: true, ...(extra || {}), ...(pl.length ? { plans: pl } : {}), lists }, null, 2); };
     const isFile = () => !!(status && status.kind === "file");
     const held = () => !!(status && status.hold);
 
@@ -190,7 +192,7 @@
       const had = status.staged && Number(status.staged.tanks) > 0;
       if (!force && had && !lists.tanks.length) { stageErr = `this phone has no tanks now, while the last backup had ${status.staged.tanks}: tap Back Up Now if that's right`; return false; }
       const ex = more();
-      const listsHash = hashText(JSON.stringify([lists.tanks, lists.log, lists.supplies, lists.deleted, ...(ex ? [ex] : [])]));
+      const listsHash = hashText(JSON.stringify([lists.tanks, lists.log, lists.supplies, lists.deleted].concat(plansNow().length ? [plansNow()] : [], ex ? [ex] : [])));
       let ph;
       try { ph = await photoPart(force); }
       catch (e) { stageErr = `the photos couldn't be read: ${cleanErr(e)}`; note(`Error: Backup couldn't read the photos: ${cleanErr(e)}`); throw e; }

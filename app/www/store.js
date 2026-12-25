@@ -145,7 +145,9 @@
     const photos = Array.isArray(doc.photos) ? doc.photos.filter((x) => isObj(x) && typeof x.key === "string" && /^(tank:[^:]+|row:[^:]+:[^:]+|plant:[^:]+:[^:]+)$/.test(x.key) && typeof x.data === "string" && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(x.data) && Number.isFinite(+x.at)).map((x) => ({ key: x.key, at: +x.at, data: x.data })) : [];
     // the Pet Sitter Sheet's saved settings (app/www/sitter-siphon.js cleans them): passed on as they are, or null
     const sitter = isObj(doc.sitter) ? doc.sitter : null;
-    return { ok: true, lists, counts: countsOf(lists), photos, sitter, skipped, skippedBy, missing, empty: LISTS.every((n) => !lists[n].length), exported: typeof doc.exported === "string" ? doc.exported : null };
+    // Stocking Planner plans (optional; older backups have none): passed on as they are, the app cleans and merges them
+    const plans = Array.isArray(doc.plans) ? doc.plans.filter((p) => isObj(p) && typeof p.id === "string" && !scrubTree(p).bad).slice(0, 500) : null;
+    return { ok: true, lists, counts: countsOf(lists), photos, plans, sitter, skipped, skippedBy, missing, empty: LISTS.every((n) => !lists[n].length), exported: typeof doc.exported === "string" ? doc.exported : null };
   }
   // Make one backup record safe for the card, in place. null and "" (the card's "not set") are left as they are.
   function cleanRecord(list, d) {
@@ -474,6 +476,8 @@
       const next = {}; for (const name of LISTS) next[name] = parsed.lists[name];
       await this._saveAll(next);
       await this.clearLost();
+      // a backup's Stocking Planner plans join this phone's (by id; none is removed). A backup without plans leaves them alone.
+      if (Array.isArray(parsed.plans) && parsed.plans.length) { try { const G = typeof window !== "undefined" ? window : globalThis; if (G.ARC && G.ARC.PLANS) G.ARC.PLANS.merge(parsed.plans); } catch (e) { /* the plans are extra: the lists are saved */ } }
       // the import date is only for show: all the lists are saved, so a failure here doesn't undo the import
       this.meta = { ...this.meta, importedAt: new Date().toISOString(), backupExported: parsed.exported || null };
       this.metaFailed = false;

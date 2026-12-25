@@ -2286,7 +2286,7 @@
   const AUTO_FILE = "auto-backup.json", AUTO_PREV = "auto-backup.prev.json", AUTO_TRY = "fishroom/pref.autoBackupTry", WEEK = 7 * 86400000;
   // (the sample tank isn't kept in it: it is made up, and Remove Sample Tank must leave no copy behind)
   const kitOut = (name) => { const p = kitTanks().length ? kitParts() : null; if (!p) return store.lists[name]; const skip = new Set(p[name].map((it) => it.uid)); return store.lists[name].filter((it) => !skip.has(it.uid)); };
-  const autoDoc = () => JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: FishStore.BACKUP_VERSION, exported: new Date().toISOString(), ...((sitter && sitter.extra()) || {}), lists: { tanks: kitOut("tanks"), log: kitOut("log"), supplies: store.lists.supplies, notes: [], deleted: store.lists.deleted } }, null, 2);
+  const autoDoc = () => JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: FishStore.BACKUP_VERSION, exported: new Date().toISOString(), ...((sitter && sitter.extra()) || {}), lists: { tanks: kitOut("tanks"), log: kitOut("log"), supplies: store.lists.supplies, notes: [], deleted: store.lists.deleted }, ...(window.ARC && window.ARC.PLANS && window.ARC.PLANS.all().length ? { plans: window.ARC.PLANS.all() } : {}) }, null, 2);
   // latest: the main copy, or the ".new" copy written just before it if the main one was cut off mid-write; older: the one before
   const autoStamp = async (which = "latest") => {
     for (const f of which === "older" ? [AUTO_PREV] : [AUTO_FILE, `${AUTO_FILE}.new`]) {

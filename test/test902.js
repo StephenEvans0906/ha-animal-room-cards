@@ -36,7 +36,7 @@ assert.ok(!/app-latest|play-latest/.test(wf), "never touches Siphon's releases")
 // the web app loads only its own files
 const html = R("apps/reptile/www/index.html");
 const srcs = [...html.matchAll(/src="([^"]+)"/g)].map((m) => m[1]);
-assert.deepStrictEqual(srcs, ["config.js", "reptilelogic.js", "rmodel.js", "rstore.js", "rbilling.js", "journal.js", "sitter.js", "rsitter.js", "rapp.js"]); // journal.js + sitter.js: the shared Pet Sitter Sheet (copied by configure.js)
+assert.deepStrictEqual(srcs, ["config.js", "reptilelogic.js", "rmodel.js", "rstore.js", "rbilling.js", "journal.js", "sitter.js", "rsitter.js", "rshare.js", "rapp.js"]); // journal.js + sitter.js: the shared Pet Sitter Sheet (copied by configure.js)
 // billing: a copy of Siphon's rules with ids from app.config.json; Siphon's own file is untouched
 assert.ok(!/siphon_pro|Siphon/.test(R("apps/reptile/www/rbilling.js").replace(/^\s*\/\/.*$/gm, "")), "no Siphon product or name in the Reptile billing code");
 assert.ok(cfg.products && cfg.products.lifetime && cfg.products.sub);

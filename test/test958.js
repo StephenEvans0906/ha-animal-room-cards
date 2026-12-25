@@ -7,7 +7,7 @@ const { boot, check, done, tick } = require("./iso-boot.js");
 const IMG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP8=";
 (async () => {
   const a = await boot();
-  await a.w.IsoApp.samples(); await tick(250);
+  await a.w.IsoApp.samples(); await tick(250); await a.w.IsoApp.keepSamples(); await tick(250); // (samples are left out of backups unless kept: test1385)
   // 1. the card's Full Backup format
   const cardDoc = a.card._exportData("backup").text;
   const b = await boot();
