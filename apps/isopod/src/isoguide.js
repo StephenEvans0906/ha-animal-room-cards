@@ -109,8 +109,8 @@
     for (const ix of IDX) {
       let sc = score1(qc, ix, pre);
       if (pre && sc < 55 && whole.length) sc = Math.max(sc, score1(whole, ix, false));
-      // a name typed run together ("Dairycow"), while typing and in a colony's own name
-      if (sc < 90 && glued.length >= 4) { const sq = ix.str.replace(/ /g, ""); if (sq === glued) sc = 90; else if (sc < 55 && sq.startsWith(glued)) sc = 70; } // the whole name typed run together beats a longer name that starts with it
+      // a name typed run together ("Dairycow"), while typing and in a colony's own name (its start only while typing)
+      if (sc < 90 && glued.length >= 4) { const sq = ix.str.replace(/ /g, ""); if (sq === glued) sc = 90; else if (pre && sc < 55 && sq.startsWith(glued)) sc = 70; } // the whole name typed run together beats a longer name that starts with it
       if (sc < 55) continue;
       const b = best.get(ix.e.id);
       if (!b || sc > b.score) best.set(ix.e.id, { score: sc, via: ix.label });
