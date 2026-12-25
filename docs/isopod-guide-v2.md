@@ -352,5 +352,6 @@ still resolves for colonies already linked to it, renamed "Unconfirmed Magic Pot
 the bare name, and listed after the vulgare morph in search. Tests: test1123 (and test1060/test1061, whose "asks which one"
 example is now High Yellow).
 
-Dwarf Striped follow-up: "Dwarf Striped" (the v1 alias) is an Atlantoscia floridana (Florida Fast) name again, so a colony
-named that finds its entry; "Dwarf Gray Striped" still finds Nagurus cristatus. Test: test1124.
+Dwarf Striped follow-up: sellers use "Dwarf Striped" without a species, so the name now asks which one: Florida Fast
+(Atlantoscia floridana, the v1 alias) or Nagurus cristatus (Dwarf Gray Striped). Equal fits are listed by name, so
+Nagurus comes first. The full names still link by themselves. Test: test1124.
