@@ -15,7 +15,7 @@ const fakePhotos = (w, start = []) => {
   const root = a.w.document.documentElement, cs = () => [a.card.style.getPropertyValue("--arc-overlay-bottom"), a.card.style.getPropertyValue("--toastlift")];
   check(/Sample Colonies|As Your Own/.test(a.toast()) && parseInt(cs()[0]) > 0 && root.style.getPropertyValue("--arc-overlay-bottom") === cs()[0], "while a toast shows, sheets are told to end above it");
   const css = a.$("style").textContent;
-  check(/\.overlay \{[^}]*bottom: var\(--arc-overlay-bottom/.test(css) && /\.iso-fab[^}]*var\(--toastlift/.test(css), "card sheets end above the toast, Log button rises");
+  check(/\.overlay \{[^}]*padding: [^;}]*var\(--arc-overlay-bottom/.test(css) && /\.iso-fab[^}]*var\(--toastlift/.test(css), "card sheets end above the toast, Log button rises");
   check(/#appsheet \{[^}]*inset: 0 0 var\(--arc-overlay-bottom/.test(a.w.document.querySelector("style").textContent), "the app's own sheets end above the toast too");
   a.w.document.getElementById("toastmsg").click(); await tick(30);
   check(a.toast() === "" && cs()[0] === "0px" && cs()[1] === "0px", "a tap puts the toast away and the sheets go back down");
