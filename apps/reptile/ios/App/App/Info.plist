@@ -23,9 +23,9 @@
 	<key>ReptileAppGroup</key>
 	<string>$(REPTILE_APP_GROUP)</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Take a photo of an animal to keep in Corkbark.</string>
+	<string>Take a photo of an animal to keep in $(REPTILE_APP_NAME).</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose a photo of an animal to keep in Corkbark.</string>
+	<string>Choose a photo of an animal to keep in $(REPTILE_APP_NAME).</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

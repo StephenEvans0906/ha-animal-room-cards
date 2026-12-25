@@ -49,7 +49,7 @@ const im = read("apps/isopod/native/android/java/MainActivity.java");
 assert.ok(/super\.onCreate\(savedInstanceState\);\n\s*clearCameraFiles\(\);/.test(im) && /import java\.io\.File;/.test(im) && /import android\.os\.Environment;/.test(im), "Leaflitter: MainActivity clears the camera's originals");
 // iPhone: the camera usage text
 assert.ok(/<key>NSCameraUsageDescription<\/key>\s*<string>[^<]+<\/string>/.test(read("app/ios/App/App/Info.plist")), "Siphon iOS: NSCameraUsageDescription");
-assert.ok(/<key>NSCameraUsageDescription<\/key>\s*<string>Take a photo of an animal to keep in Corkbark\.<\/string>/.test(read("apps/reptile/ios/App/App/Info.plist")), "Corkbark iOS: NSCameraUsageDescription");
+assert.ok(/<key>NSCameraUsageDescription<\/key>\s*<string>Take a photo of an animal to keep in \$\(REPTILE_APP_NAME\)\.<\/string>/.test(read("apps/reptile/ios/App/App/Info.plist")), "Corkbark iOS: NSCameraUsageDescription");
 const ios = read("apps/isopod/scripts/ios.js");
 assert.ok(/NSCameraUsageDescription: `Take a photo of a colony to keep in \$\{cfg\.appName\}\.`/.test(ios) && /could not add NSCameraUsageDescription/.test(ios), "Leaflitter iOS: ios.js adds NSCameraUsageDescription");
 { // its plist step on a Capacitor template plist

@@ -1,7 +1,7 @@
 // Security (test861): what ships in the app builds. No secrets or source maps in the web bundle; the Android manifest
 // exports only what the launcher and the system need, allows no cleartext and isn't debuggable; the WebView blocks mixed
 // content and only debug builds can be inspected; Android backup never carries the Home Assistant sign-in; the
-// FileProvider shares only the cache; iPhone has no ATS exceptions and no URL scheme other apps can call; no signing key
+// FileProvider shares only the cache (and the camera app's files/Pictures for 📷 Take Photo); iPhone has no ATS exceptions and no URL scheme other apps can call; no signing key
 // other than Android's public debug key is in the repo; the emoji re-draw never re-parses markup with < or > in attributes.
 const assert = require("assert");
 const fs = require("fs"), path = require("path"), cp = require("child_process");
@@ -36,7 +36,9 @@ assert.strictEqual((man.match(/android:scheme=/g) || []).length, 2, "two schemes
 assert.ok(/<data android:scheme="app\.siphon\.tanks" android:host="auth-callback" \/>/.test(man), "the only deep link is the sign-in callback");
 assert.ok(/FileProvider"[\s\S]*?android:exported="false"[\s\S]*?android:grantUriPermissions="true"/.test(man), "FileProvider not exported");
 const paths = read(A + "res/xml/file_paths.xml");
-assert.ok(/<cache-path name="[^"]+" path="\." \/>/.test(paths) && !/<(files|external|root|external-files)-path/.test(paths), "FileProvider: cache only");
+// (plus, for 📷 Take Photo, the one folder the phone's camera app writes into: the app's own files/Pictures, cleared at start; test1323)
+const paths0 = paths.replace(/<external-files-path name="camera_photos" path="Pictures\/" \/>/, "");
+assert.ok(/<cache-path name="[^"]+" path="\." \/>/.test(paths0) && !/<(files|external|root|external-files)-path/.test(paths0), "FileProvider: cache only (and the camera's Pictures folder)");
 assert.ok(/SCHEDULE_EXACT_ALARM" tools:node="remove"/.test(man) && /FOREGROUND_SERVICE" tools:node="remove"/.test(man));
 for (const p of ["READ_EXTERNAL_STORAGE", "READ_MEDIA_IMAGES", "CAMERA", "ACCESS_FINE_LOCATION", "AD_ID", "MANAGE_EXTERNAL_STORAGE", "READ_CONTACTS"]) assert.ok(!man.includes(`permission.${p}"`) || new RegExp(`${p}" tools:node="remove"`).test(man), "no " + p);
 // the exported receivers act only on the system's own broadcasts (and the midnight alarm, which only redraws)
