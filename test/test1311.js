@@ -24,8 +24,8 @@ assert.ok(R_N > 300 && I_ISO > 150 && I_SPR > 0 && SP > 700 && PL > 300, "guide 
 const APPS = {
   corkbark: { listing: "store/reptile/listing.md", shots: "store/reptile/screenshots", tester: "store/reptile/testers-post.md", count: `${R_N} Species`, guide: { file: "6-care-guide.png", words: /Compare/ },
     features: ["Can Share An Enclosure?", "Compare", "Use These Settings"] },
-  leaflitter: { listing: "apps/isopod/store/listing.md", shots: "apps/isopod/store/screenshots", tester: "apps/isopod/store/testers-post.md", count: `${I_ISO} Species And Morphs`, guide: { file: "5-guide.png", words: /Mixes Well With/ },
-    features: ["Mixes Well With", "Compare", "Use These Settings", `${I_SPR} springtail cultures`] },
+  leaflitter: { listing: "apps/isopod/store/listing.md", shots: "apps/isopod/store/screenshots", tester: "apps/isopod/store/testers-post.md", count: `${I_ISO} Species And Morphs`, guide: { file: "5-guide.png", words: /Bin Mates/ },
+    features: ["Bin Mates", "Compare", "Use These Settings", `${I_SPR} springtail cultures`] },
 };
 for (const [slug, A] of Object.entries(APPS)) {
   const md = read(A.listing);
@@ -89,7 +89,7 @@ for (const [slug, A] of Object.entries(APPS)) {
 }
 
 // ---- Corkbark and Leaflitter sites name the guide features ----
-for (const [slug, words] of [["corkbark", ["Can Share An Enclosure?", "Compare", "Use These Settings"]], ["leaflitter", ["Mixes Well With", "Compare", "Use These Settings"]]]) {
+for (const [slug, words] of [["corkbark", ["Can Share An Enclosure?", "Compare", "Use These Settings"]], ["leaflitter", ["Bin Mates", "Compare", "Use These Settings"]]]) {
   for (const f of ["index.html", "help/index.html"]) { const h = read(`site/${slug}/${f}`); for (const w of words) assert.ok(h.includes(w), `site/${slug}/${f}: ${w}`); }
 }
 
