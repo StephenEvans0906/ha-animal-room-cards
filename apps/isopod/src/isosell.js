@@ -397,7 +397,8 @@
 .isosell-b { font-size: .8em; color: var(--w-soft); font-weight: 400; }
 .isosell-chip { font: inherit; background: none; cursor: pointer; text-align: left; margin-left: 6px; }
 .isosell-av { border-top: 1px solid var(--iso-line); padding: 8px 0; }
-.isosell-av.off .row3 { opacity: .55; }
+/* a line left off shows only its name: its boxes come back when it is ticked (25 bins stay one short list) */
+.isosell-av.off .row3 { display: none; }
 .isosell-on { display: flex; align-items: center; gap: 10px; min-height: 48px; }
 .isosell-on input { width: 24px; height: 24px; flex: 0 0 auto; }
 .isosell-on span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; } .isosell-on small { color: var(--w-soft); }

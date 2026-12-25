@@ -74,14 +74,15 @@
     const bins = live(c), room = load(), last = latest(room), now = Date.now();
     const ranged = bins.filter(range).length;
     if (!ranged && !last) return { top: "", bottom: "" };
-    const row = (sub) => `<div class="iso-row"><span class="nm">🌡️ Room Temperature${sub ? `<small>${esc(sub)}</small>` : ""}</span><button class="go" data-app="room" aria-label="Log Room Temperature">Log</button></div>`;
+    const row = (sub, label = "🌡️ Room Temperature") => `<div class="iso-row"><span class="nm">${label}${sub ? `<small>${esc(sub)}</small>` : ""}</span><button class="go" data-app="room" aria-label="Log Room Temperature">Log</button></div>`;
     if (!fresh(last, now)) return { top: "", bottom: `<div class="iso-card iso-room">${row(last ? `Last ${deg(last.t)}${last.h != null ? ` · ${last.h}%` : ""} · ${ago(last.at, now)}` : `Check it against ${plural(ranged, "colony's", "colonies'")} ranges`)}</div>` };
     const v = verdict(bins, last.t), sub = `${deg(last.t)}${last.h != null ? ` · ${last.h}% Humidity` : ""} · ${ago(last.at, now)}`;
     if (!v.warm.length && !v.cold.length) return { top: "", bottom: `<div class="iso-card iso-room">${row(`${sub}${v.ranged ? ` · ✅ OK For ${v.ranged === 1 ? "Your Colony" : `All ${v.ranged} Colonies`}` : ""}`)}</div>` };
     const lines = [];
     if (v.warm.length) lines.push(`<div class="iso-row"><span class="nm">🔥 Too Warm For ${plural(v.warm.length, "Colony", "Colonies")}<small>${esc(names(v.warm))} · Up To ${esc(deg(v.warm[0].hi))}</small></span></div><p class="muted small">Move them lower or to a cooler spot, add a frozen water bottle near (not in) the bins, and keep the substrate damp. No heat lamps on bins.</p>`);
     if (v.cold.length) lines.push(`<div class="iso-row"><span class="nm">❄️ Too Cold For ${plural(v.cold.length, "Colony", "Colonies")}<small>${esc(names(v.cold))} · ${esc(deg(v.cold[0].lo))} Or Warmer</small></span></div><p class="muted small">Move them higher or to a warmer room. A heat mat goes on the side of a bin, never under it.</p>`);
-    return { top: `<div class="iso-card iso-room"><h2>🌡️ Room ${esc(deg(last.t))}</h2>${lines.join("")}${row(sub)}</div>`, bottom: "" };
+    // (the heading already says the temperature: the row under the advice says only when, and the humidity)
+    return { top: `<div class="iso-card iso-room"><h2>🌡️ Room ${esc(deg(last.t))}</h2>${lines.join("")}${row([last.h != null ? `${last.h}% Humidity` : "", ago(last.at, now)].filter(Boolean).join(" · "), "Last Reading")}</div>`, bottom: "" };
   }
 
   // the Log Room Temperature sheet (the app's own sheet): °F, and humidity if they have it

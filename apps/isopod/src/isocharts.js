@@ -176,9 +176,11 @@
     if (!c.live.some((b) => L().binCount && L().binCount(b._d).n != null)) return "";
     return `<button class="iso-row iso-more isoch-row" id="isochroom"><span aria-hidden="true">📈</span><span class="nm">Room Over Time<small>All your colonies added up, and springtail cultures</small></span><span class="chev" aria-hidden="true">›</span></button>`;
   }
-  // Money: the Breeder Money row
-  function moneyRowHtml() {
-    return `<div class="iso-card iso-more"><button class="isoch-link" id="isochmoney"><span aria-hidden="true">🪲</span><span class="isoch-nm">Breeder Money<small>Money in and out, profit and average price per species</small></span><span class="chev" aria-hidden="true">›</span></button></div>`;
+  // Money: the Breeder Money row, and the Sales Log (Buyer Book, Available List) once something was sold: a seller looks for
+  // them on Money, not only under Colonies ⋯ Colony Tools
+  function moneyRowHtml(card, c) {
+    const sold = !!(c && c.money && c.money.sales && c.money.sales.length);
+    return `<div class="iso-card iso-more">${sold ? `<button class="isoch-link" data-isotool="sales"><span aria-hidden="true">🧾</span><span class="isoch-nm">Sales Log<small>Every sale with buyers, the Buyer Book and your Available List</small></span><span class="chev" aria-hidden="true">›</span></button>` : ""}<button class="isoch-link" id="isochmoney"><span aria-hidden="true">🪲</span><span class="isoch-nm">Breeder Money<small>Money in and out, profit and average price per species</small></span><span class="chev" aria-hidden="true">›</span></button></div>`;
   }
 
   // ---------- Breeder Money ----------
@@ -432,6 +434,7 @@
 .isoch-chip small { color: var(--w-soft); font-weight: 400; font-size: .86em; overflow-wrap: anywhere; }
 .isoch-row { width: 100%; background: none; border: 0; border-top: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; margin: 0 0 10px; padding: 8px 12px; border-radius: 14px; background: linear-gradient(160deg, var(--iso-card), var(--iso-card2)); border: 1px solid var(--iso-line); }
 .isoch-link { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.isoch-link + .isoch-link { border-top: 1px solid var(--iso-line); }
 .isoch-nm { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; } .isoch-nm small { display: block; color: var(--w-soft); font-size: .88em; }
 .isoch-stats b.pos, .isoch-mrow .pos { color: var(--w-leaf); } .isoch-stats b.neg, .isoch-mrow .neg { color: #e07a5f; }
 .isoch-mrow { border-top: 1px solid var(--iso-line); padding: 10px 0; }
