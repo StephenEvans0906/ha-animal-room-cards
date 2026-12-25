@@ -33,7 +33,7 @@
   const ui = { tab: "animals", group: "all", animal: null, atab: "overview", more: null, logFilter: "all", logShow: 60, moneyShow: 40, sheet: null, open: null };
   const photos = Object.create(null); // id -> data URL (loaded once)
 
-  // ---------- the care guide: loaded the first time it's needed (rguide.js, then its 144-species list) ----------
+  // ---------- the care guide: loaded the first time it's needed (rguide.js, then its species list) ----------
   let guideP = null;
   const G = () => (W.ReptileGuide && W.ReptileGuide.ready() ? W.ReptileGuide : null);
   function loadGuide() {
@@ -305,11 +305,11 @@
   }
   function guideScreen() {
     if (!G()) loadGuide().then(() => render()).catch(() => toast("⚠️ Couldn't Open The Care Guide"));
-    return appbar("Care Guide", "", true) + `<main><label class="vh" for="g_q">Search</label><input id="g_q" type="search" value="${esc(ui.gq || "")}" placeholder="Search A Species" autocomplete="off"><div class="fchips" role="group" aria-label="Group">${[["", "All"]].concat((G() ? G().GROUPS : []).map((x) => [x, x + "s"])).map(([k, t]) => `<button type="button" data-act="ggroup" data-g="${esc(k)}" aria-pressed="${(ui.gg || "") === k}">${esc(t)}</button>`).join("")}</div><div id="glist">${guideList()}</div><p class="muted small">Long-term keeping ranges from public care sheets, kept conservative. "About" marks values sources disagree on. Picking a species for an animal fills its targets; you can change every one.</p></main>`;
+    return appbar("Care Guide", "", true) + `<main><label class="vh" for="g_q">Search</label><input id="g_q" type="search" value="${esc(ui.gq || "")}" placeholder="Search A Species" autocomplete="off"><div class="fchips" role="group" aria-label="Group">${[["", "All"]].concat((G() ? G().GROUPS : []).map((x) => [x, x + "s"])).map(([k, t]) => `<button type="button" data-act="ggroup" data-g="${esc(k)}" aria-pressed="${(ui.gg || "") === k}">${esc(t)}</button>`).join("")}</div><div id="glist">${guideList()}</div><p class="muted small">Long-term keeping ranges from public care sheets, kept conservative. "About" marks values not yet confirmed in two sources. Picking a species for an animal fills its targets; you can change every one.</p></main>`;
   }
   function guideCardHtml(e) {
     const g = G(); if (!g || !e) return "";
-    return `<div class="kv">${g.card(e).map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join("")}</div>${e.note ? `<p class="small">💡 ${esc(e.note)}</p>` : ""}`;
+    return `<div class="kv">${g.card(e).map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join("")}</div>${e.note ? `<p class="small">💡 ${esc(e.note)}</p>` : ""}${g.sourceLine && g.sourceLine(e) ? `<p class="muted small">${esc(g.sourceLine(e))}</p>` : ""}`;
   }
   function archivedScreen() {
     const rows = model.archived.map((a) => `<div class="trow"><button type="button" class="tt" data-act="animal" data-id="${esc(a.id)}"><div class="tn">${esc(a.name)}</div><div class="tx">${esc(a.species || "")}</div></button><div class="tdo"><button type="button" class="qb" data-act="unarchive" data-id="${esc(a.id)}">Bring Back</button></div></div>`).join("");

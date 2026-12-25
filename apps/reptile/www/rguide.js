@@ -88,8 +88,23 @@
       ...(e.feed ? STAGES.map(([k, t]) => [`Feeding (${t})`, days(e.feed[k])]) : []),
       e.prey ? ["Prey Size", `${rng(e.prey.grow, "%")} Of Body Weight Growing, ${rng(e.prey.adult, "%")} Adult`] : null,
       ["UVB", `${e.uvb || ""}${e.zone ? ` (Ferguson Zone ${e.zone})` : ""}`], ["Enclosure", e.encl ? `${e.encl} Minimum` : ""], ["Temperament", e.temp], ["Level", e.lvl]];
-    return rows.filter((r) => r && r[1]).map(([k, v]) => [k, (e.unc || []).some((u) => ({ "Day Temp": "day", "Night Temp": "night", "Basking Spot": "bask", "Humidity Day": "rh", "Humidity Night": "rhN", "Adult Size": "len", "Lifespan": "life", "Water Temp": "water", "Enclosure": "encl", "UVB": "uvb" }[k] === u)) ? `About ${v}` : v]);
+    const field = (k) => ({ "Day Temp": "day", "Night Temp": "night", "Basking Spot": "bask", "Humidity Day": "rh", "Humidity Night": "rhN", "Adult Size": "len", "Lifespan": "life", "Water Temp": "water", "Enclosure": "encl", "UVB": "uvb", "Diet": "diet" }[k] || (/^Feeding \(/.test(k) ? "feed" : ""));
+    return rows.filter((r) => r && r[1]).map(([k, v]) => [k, (e.unc || []).includes(field(k)) && !/^(None Needed|Fully Aquatic)$/.test(v) ? `About ${v}` : v]);
   }
-  const GROUPS = ["Snake", "Lizard", "Gecko", "Chameleon", "Turtle", "Tortoise", "Frog", "Salamander"];
-  return { data, ready, byId, search, match, fill, card, score, key, STAGES, GROUPS, rng, days, _reset: () => { DATA = null; } };
+  // where each entry's values come from: e.src is ["rf:ball-python-care-guide", "rdb:genus=Python&species=regius", …]
+  // (short key + the page's own path), e.checked the month it was last checked ("2026-12")
+  const SRC = { rf: ["ReptiFiles", "https://reptifiles.com/", "/"], rdb: ["Reptile Database", "https://reptile-database.reptarium.cz/species?", ""], aw: ["AmphibiaWeb", "https://amphibiaweb.org/species/", ""], tt: ["Tortoise Trust", "https://www.tortoisetrust.org/", ""], wp: ["Wikipedia", "https://en.wikipedia.org/wiki/", ""], rm: ["Reptiles Magazine", "https://www.reptilesmagazine.com/", ""] };
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function sources(e) {
+    return ((e && e.src) || []).map((s) => { const i = String(s).indexOf(":"), k = String(s).slice(0, i), p = String(s).slice(i + 1), d = SRC[k]; return d && p ? { key: k, name: d[0], url: d[1] + p.replace(/^\/+|\/+$/g, "") + d[2] } : null; }).filter(Boolean);
+  }
+  // "Sources: ReptiFiles, Reptile Database · Checked Dec 2026"
+  function sourceLine(e) {
+    const names = [...new Set(sources(e).map((s) => s.name))];
+    const m = /^(\d{4})-(\d{2})$/.exec((e && e.checked) || "");
+    const when = m && +m[2] >= 1 && +m[2] <= 12 ? `Checked ${MONTHS[+m[2] - 1]} ${m[1]}` : "";
+    return [names.length ? `Sources: ${names.join(", ")}` : "", when].filter(Boolean).join(" · ");
+  }
+  const GROUPS = ["Snake", "Lizard", "Gecko", "Chameleon", "Turtle", "Tortoise", "Frog", "Salamander", "Caecilian"];
+  return { data, ready, byId, search, match, fill, card, score, key, STAGES, GROUPS, SRC, sources, sourceLine, rng, days, _reset: () => { DATA = null; } };
 });
