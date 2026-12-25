@@ -698,7 +698,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       { id: "buyopen", icon: "receipt", label: "Log A Purchase" }, { id: "saleopen", icon: "dollar", label: "Log A Sale" },
       ctx.orders ? { id: "ordersopen", icon: "box", label: `On Order (${ctx.orders})` } : null,
       ctx.rack ? { id: "rackwc", icon: "drop", label: "Change All Shrimp Tanks" } : null,
-      ctx.calc ? { id: "calcopen", icon: "calc", label: "Calculators" } : null, W.ARC.GUIDE ? { id: "sgdopen", icon: "leaf", label: "Species & Plant Guide" } : null, { id: "exportopen", icon: "download", label: "Export" },
+      ctx.calc ? { id: "calcopen", icon: "calc", label: "Calculators" } : null, W.ARC.GUIDE ? { id: "sgdopen", icon: "leaf", label: "Species & Plant Guide" } : null, W.ARC.BREED && W.ARC.BREED.any(card) ? { id: "bropen", icon: "egg", label: "Breeding" } : null, { id: "exportopen", icon: "download", label: "Export" },
       live.length > 1 ? { id: "sortopen", icon: "tune", label: "Sort Tanks" } : null,
     ]) : "";
     return `${appBar("Tanks", acts, { brand: true })}<div class="apage" id="tanks">${ctx.sampleBanner ? `<div style="padding:0 16px">${ctx.sampleBanner}</div>` : ""}${body}</div>${m}`;
@@ -733,7 +733,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       ${photosOn ? `<span class="phthumb phbanner phhero phfill" data-thumb="${esc(W.ARC.photos.tankKey(t.id))}" data-label="${esc(t.name)}"></span>` : ""}
       <div class="tph"><h1 class="mtitle" id="mtitle" tabindex="-1">${esc(t.name)}</h1>${meta ? `<div class="m">${esc(meta)}</div>` : ""}${facts.status ? `<div class="msub due lv-${facts.level}"><i></i>${esc(facts.status)}</div>` : ""}</div>
       <div class="ttabs" role="tablist" aria-label="Tank Sections">${TABS.map(([k, n]) => `<button class="ttab" role="tab" id="tt-${k}" data-ttab="${k}" aria-selected="${k === tab}" aria-controls="tp-${k}" tabindex="${k === tab ? 0 : -1}">${n}</button>`).join("")}</div>
-      ${panel("overview", overview)}${panel("water", water)}${panel("livestock", `${p.lsBlock}${p.mapHtml}`)}${panel("log", `${card._sect("Log Something")}${p.logFormHtml}${card._sect("Recent")}${p.recentHtml}`)}
+      ${panel("overview", overview)}${panel("water", water)}${panel("livestock", `${p.lsBlock}${W.ARC.BREED ? W.ARC.BREED.tankBlock(card, t) : ""}${p.mapHtml}`)}${panel("log", `${card._sect("Log Something")}${p.logFormHtml}${card._sect("Recent")}${p.recentHtml}`)}
     </div></div>${t.archived || card._isPaused(t) || tab === "log" ? "" : xfab("tpfab", "plus", "Log", `Log Something For ${t.name}`, "tpx")}${m}`; // (outside the page's scroll box: Android gives a fixed button inside one no place on screen for TalkBack; none on the Log tab, whose own form it would cover on a small phone)
   }
 

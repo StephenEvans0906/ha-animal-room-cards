@@ -6,17 +6,22 @@ const { esc, parse, todayStr, dnum, DAY, addDays, daysBetween, nextSat, pretty, 
 
 const SINCE = new Map(); // _appCardFacts' "Since Mon YYYY" by start date
 const F_TANKS = "todo.fish_tanks", F_LOG = "todo.fish_log", F_SUP = "todo.fish_supplies", F_DEL = "todo.fish_deleted";
-const F_LABEL = { wc: "Water Change", test: "Test", feed: "Fed", loss: "Loss", birth: "Birth", berried: "Berried", molt: "Molt", filter: "Filter Clean", dose: "Dose", treat: "Treatment", sale: "Sale", expense: "Purchase", count: "Count", added: "Added", note: "Note", trim: "Trim" };
+const F_LABEL = { wc: "Water Change", test: "Test", feed: "Fed", loss: "Loss", birth: "Birth", berried: "Berried", molt: "Molt", filter: "Filter Clean", dose: "Dose", treat: "Treatment", sale: "Sale", expense: "Purchase", count: "Count", added: "Added", note: "Note", trim: "Trim", spawn: "Spawn", fry: "Fry Seen" };
+// kinds only the Siphon app offers (its Breeding view): the dashboard's Log Something and Edit Entry pickers leave them out
+// (an entry of one synced from the app still shows by its name)
+const F_APP_EV = ["spawn", "fry"];
 const F_FIELDS = {
   wc: ["pct"], test: [], feed: ["what", "amount", "unit"], loss: ["what", "count"], birth: ["what", "count"], berried: ["count"], molt: ["what"], filter: ["what"], dose: ["what", "amount", "unit"], treat: ["what", "days", "amount", "unit"],
-  sale: ["what", "count", "price", "buyer", "cat"], expense: ["what", "count", "price", "cat"], count: ["what", "count"], added: ["what", "count", "price"], note: [], trim: ["what"],
+  sale: ["what", "count", "price", "buyer", "cat"], expense: ["what", "count", "price", "cat"], count: ["what", "count"], added: ["what", "count", "price"], note: [], trim: ["what"], spawn: ["what", "count"], fry: ["what", "count"],
 };
+// the app's Berried names which animals too (the Breeding view counts it for that row); the dashboard keeps its one box
+const fFields = (ev, app) => (app && ev === "berried" ? ["what", "count"] : F_FIELDS[ev] || []);
 const F_NUM = ["count", "pct", "price", "amount", "days"];
 const F_PH = { what: "What", count: "How many", pct: "Percent changed", price: "Price $ (total)", buyer: "Buyer / from", amount: "Amount", unit: "Unit", days: "Days" };
-const F_PH_BY = { molt: { what: "Who molted (e.g. Prawn, Pluto)" }, berried: { count: "Berried females seen" }, count: { count: "How Many Now" }, expense: { what: "What (e.g. FX4 Impeller)", price: "Total $ Incl. Ship/Tax" }, filter: { what: "Which (Blank = All)" }, dose: { what: "Product (e.g. Prime)" }, treat: { what: "Medicine (e.g. Paraguard)", days: "Course Length (e.g. 7)" }, feed: { what: "Food (e.g. Pellets)" } };
+const F_PH_BY = { molt: { what: "Who molted (e.g. Prawn, Pluto)" }, berried: { count: "Berried females seen" }, spawn: { count: "Eggs (if known)" }, fry: { count: "How many (if known)" }, count: { count: "How Many Now" }, expense: { what: "What (e.g. FX4 Impeller)", price: "Total $ Incl. Ship/Tax" }, filter: { what: "Which (Blank = All)" }, dose: { what: "Product (e.g. Prime)" }, treat: { what: "Medicine (e.g. Paraguard)", days: "Course Length (e.g. 7)" }, feed: { what: "Food (e.g. Pellets)" } };
 // labels over the Log Something boxes (the box's placeholder is gone once something is typed)
 const F_LBL = { what: "What", count: "How Many", pct: "Percent Changed", price: "Total Price $", buyer: "Buyer", amount: "Amount", unit: "Unit", cat: "Category", days: "Days" };
-const F_LBL_BY = { molt: { what: "Who Molted" }, berried: { count: "Berried Females Seen" }, count: { count: "How Many Now" }, expense: { price: "Total $ (Incl. Ship / Tax)" }, filter: { what: "Which Filter (Blank = All)" }, dose: { what: "Product" }, treat: { what: "Medicine", days: "Course Length (Days)", amount: "Dose Amount (Optional)" }, feed: { what: "Food" }, trim: { what: "What Was Trimmed" } };
+const F_LBL_BY = { molt: { what: "Who Molted" }, berried: { what: "Which Animals", count: "Berried Females Seen" }, spawn: { what: "Which Animals", count: "Eggs (If Known)" }, fry: { what: "Which Animals", count: "Fry Seen (If Known)" }, count: { count: "How Many Now" }, expense: { price: "Total $ (Incl. Ship / Tax)" }, filter: { what: "Which Filter (Blank = All)" }, dose: { what: "Product" }, treat: { what: "Medicine", days: "Course Length (Days)", amount: "Dose Amount (Optional)" }, feed: { what: "Food" }, trim: { what: "What Was Trimmed" } };
 // the livestock line on a tile: a shrimp tank's estimate or total; otherwise the two biggest groups and how many more
 // "today", "3d ago" as a label: "Today", "3d Ago"
 const agoT = (s) => ago(s).replace(/(^|\s)([a-z])/g, (m, sp, c) => sp + c.toUpperCase());
@@ -29,7 +34,7 @@ const titleName = (x) => String(x == null ? "" : x).trim().replace(/\s+/g, " ").
 // equipment names: Title Case, with the hobby's acronyms in capitals ("sponge filter" → "Sponge Filter", "co2 diffuser" → "CO2 Diffuser")
 const GEAR_ACR = { co2: "CO2", uv: "UV", hob: "HOB", led: "LED", ato: "ATO", ro: "RO", rodi: "RODI", diy: "DIY", pvc: "PVC", gfci: "GFCI", ph: "pH" };
 const gearName = (x) => titleName(x).replace(/[\p{L}\p{N}]+/gu, (w) => GEAR_ACR[w.toLowerCase()] || w);
-const F_NAME_TYPES = ["added", "count", "loss", "sale", "birth", "molt", "berried"];
+const F_NAME_TYPES = ["added", "count", "loss", "sale", "birth", "molt", "berried", "spawn", "fry"];
 const F_LIVE_CATS = ["shrimp", "fish", "snails", "snail", "invert", "inverts", "invertebrates", "livestock", "amphibian", "amphibians"];
 // (a row at 0, every one moved or sold, isn't listed)
 const zeroRow = (x) => x && (x.count === 0 || x.count === "0");
@@ -537,6 +542,7 @@ const CATS = ["Shrimp", "Fish", "Snails", "Inverts", "Plants", "Equipment", "Oth
 // a Move is a Loss + an Added marked move: "out" / "in"; shown as Moved Out / Moved In
 const fLabel = (d) => (d && d.move === "out" ? "Moved Out" : d && d.move === "in" ? "Moved In" : F_LABEL[d && d.type] || (d && d.type));
 const F_PICK = ["loss", "sale", "count", "added", "birth", "molt"];
+const fPick = (ev, app) => F_PICK.includes(ev) || (app && ["berried", "spawn", "fry"].includes(ev)); // (the app: the Breeding kinds pick the animals too)
 // Search: pure. Every word of the query must appear (any order, any case) in a tank name, livestock row name, plant name
 // or log entry (summary, what, note). Groups come back in the order Tanks, Livestock, Plants, Log (newest first),
 // capped at 50 results per group; `total` is how many matched.
@@ -1307,7 +1313,7 @@ class FishRoomCard extends RoomCardBase {
     const s = this._state;
     if (!["today", "tanks", "money"].includes(name)) return false;
     if ((s.open || (s.modal && s.modal !== "money") || s.editLog) && !this._backdropClose("x")) return false; // a typed form asks first
-    Object.assign(s, { open: null, editing: null, moving: null, sharing: null, editLog: null, confirmDel: null, appMenu: null, logSheet: false, sortSheet: false, todayArm: null, fromSearch: false });
+    Object.assign(s, { open: null, appReturnBr: false, editing: null, moving: null, sharing: null, editLog: null, confirmDel: null, appMenu: null, logSheet: false, sortSheet: false, todayArm: null, fromSearch: false });
     if (s.modal === "money" || name === "money") s.modal = null;
     s.appTab = name;
     if (name === "money") Object.assign(s, { modal: "money" }, this._moneyOpenState());
@@ -1418,6 +1424,25 @@ class FishRoomCard extends RoomCardBase {
     s.ttab = "log"; s.ev = k; s.whatSel = null; s.trimSel = []; this._skipIds = F_NEW_EV; this._appEvSeen = k;
     this._render();
     this._appFocus = "#ev"; this._appDoFocus();
+  }
+  // Breeding (app/www/breeding.js): a row's button opens Log Something on that kind and animal (the Log tab's own form:
+  // date, note, Undo), and Move Fry opens Move Livestock on that animal, marked as fry
+  _appLogFor(k, what) {
+    const s = this._state, t = this._model().tanks.find((x) => x.uid === s.open);
+    if (!t || t.archived || this._isPaused(t) || !F_LABEL[k]) return;
+    Object.assign(s, { ttab: "log", ttabKeep: true, ev: k, whatSel: t.livestock.some((x) => x.name === what) ? what : null, trimSel: [], editLog: null, confirmDel: null });
+    this._skipIds = F_NEW_EV; this._appEvSeen = k;
+    this._render();
+    this._appFocus = "#f_count"; this._appDoFocus();
+  }
+  _appMoveFry(what) {
+    const s = this._state, t = this._model().tanks.find((x) => x.uid === s.open);
+    if (!t || t.archived || this._isPaused(t)) return;
+    if (!t.livestock.some((x) => x.name === what && !zeroRow(x))) { this._refuse(`No ${what} To Move`); return; }
+    if (!this._model().tanks.some((x) => !x.archived && x.uid !== t.uid && isKitT(x) === isKitT(t))) { this._refuse("No Other Tank To Move To"); return; }
+    Object.assign(s, { moving: t.uid, mvQ: null, mvFry: { tank: t.uid, row: what } });
+    this._render();
+    this._appFocus = "#mv_count"; this._appDoFocus();
   }
   // Today's check circle (Siphon Pro): the widget's rule, tap twice. The first tap arms it for 5 seconds ("Tap Again To Log"),
   // the second logs it through the tank's own button path, with Undo.
@@ -1624,7 +1649,7 @@ class FishRoomCard extends RoomCardBase {
         base = mineKinds.map((x) => x.base).filter(Boolean).sort((a, b) => byTs(b) - byTs(a))[0];
         estFrom = `recount ${pretty(base._d.date)}`;
       }
-      const br = dated.filter((l) => ["berried", "birth"].includes(l._d.type)); if (br.length) berriedLast = br[br.length - 1]._d.date;
+      const br = dated.filter((l) => ["berried", "birth", "fry"].includes(l._d.type)); // (Fry Seen: the app's Breeding view) if (br.length) berriedLast = br[br.length - 1]._d.date;
       let health = null;
       if (t.group === "Shrimp" && !t.planned) {
         const age = realDate(t.started) ? daysBetween(t.started, today) : null;
@@ -2253,6 +2278,8 @@ class FishRoomCard extends RoomCardBase {
     const s = this._state;
     // (the app: Purchase or Sale picked in a tank page's Log sheet goes back to that tank)
     if (this._app() && s.appReturn && (s.modal === "buy" || s.modal === "sale")) { const u = s.appReturn; s.appReturn = null; s.modal = null; s.open = this._model().tanks.some((x) => x.uid === u) ? u : null; s.ttabKeep = true; this._render(); return true; }
+    // (the app: a tank opened from Breeding goes back to Breeding)
+    if (this._brOn() && s.appReturnBr && s.open && !s.modal && !s.editing && !s.moving && !s.sharing && !s.editLog) { s.appReturnBr = false; Object.assign(s, { open: null, modal: "breed" }); this._render(); return true; }
     // Tank Journal goes back to what opened it (its tank, or Money)
     if (s.modal === "journal" && s.jn && s.jn.back) {
       const b = s.jn.back; s.jn = null; this._jnBusy = false;
@@ -2332,7 +2359,7 @@ class FishRoomCard extends RoomCardBase {
   _editFields(d) {
     const f = [["date", "Date"], ["tankId", "Tank", "select"], ["type", "What Happened", "select"]];
     // What Happened changed in the open editor (a Dose into a Treatment): the new kind's boxes (Days) are added
-    const nt = this._editType(), keys = [...new Set([...(F_FIELDS[d.type] || []), ...(nt && nt !== d.type ? F_FIELDS[nt] || [] : [])])];
+    const nt = this._editType(), keys = [...new Set([...fFields(d.type, this._app()), ...(nt && nt !== d.type ? fFields(nt, this._app()) : [])])];
     const ty = nt || d.type;
     keys.forEach((k) => f.push([k, (F_LBL_BY[ty] && F_LBL_BY[ty][k]) || (F_LBL_BY[d.type] && F_LBL_BY[d.type][k]) || (k === "cat" ? "Category" : F_LBL[k] || F_PH[k]), k === "cat" ? "select" : F_NUM.includes(k) ? "num" : ""]));
     // Money's optional fields (only in Edit Entry; the Sale and Purchase forms have them too)
@@ -2388,7 +2415,7 @@ class FishRoomCard extends RoomCardBase {
   _editList(k, d) { if (k !== "what" || !["sale", "expense", "added"].includes(d.type)) return null; const m = this._model().money; return this._moneyNames(d.tankId, m.moneySales, m.moneySpends); }
   _editOptions(k, d) {
     // a value this version doesn't know (a newer backup) is offered as it is, so a save leaves it alone
-    if (k === "type") return Object.keys(F_LABEL).map((t) => [t, d && d.move && t === d.type ? fLabel(d) : F_LABEL[t]]).concat(d && d.type && !F_LABEL[d.type] ? [[txt(d.type), txt(d.type)]] : []);
+    if (k === "type") return Object.keys(F_LABEL).filter((t) => this._app() || (d && t === d.type) || !F_APP_EV.includes(t)).map((t) => [t, d && d.move && t === d.type ? fLabel(d) : F_LABEL[t]]).concat(d && d.type && !F_LABEL[d.type] ? [[txt(d.type), txt(d.type)]] : []);
     if (k === "cat") return [...new Set(CATS.concat(EXP_CATS, d && d.cat ? [txt(d.cat)] : []))].filter(Boolean).map((c) => [c, window.ARC.showLabel(c)]);
     if (k === "tankId") return [["", "General (No Tank)"]].concat(this._items(F_TANKS).map((t) => [parse(t.description).id, t.summary]).sort((a, b) => a[1].localeCompare(b[1])));
     return [];
@@ -3215,10 +3242,12 @@ class FishRoomCard extends RoomCardBase {
   _moveHtml(t, tanks) {
     const dests = tanks.filter((x) => !x.archived && x.uid !== t.uid && isKitT(x) === isKitT(t)).sort((a, b) => a.name.localeCompare(b.name));
     const qAsk = String(this._state.mvQ || "").startsWith(`${t.uid}|`); // asked about an unfinished quarantine: the next Save moves anyway
+    // (the app's Breeding view: Move Fry opens this on that row, and the move is marked as fry)
+    const mf = this._state.mvFry && this._state.mvFry.tank === t.uid ? this._state.mvFry : null, fry = !!mf, pre = mf ? mf.row : "";
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Move Livestock</div><button class="x" id="close" aria-label="Close">✕</button></div>
-      <div class="msub">From ${esc(t.name)}</div>
+      <div class="msub">From ${esc(t.name)}${fry ? " · Fry To A Grow-Out Tank" : ""}</div>
       <label>Destination Tank<select id="mv_dest">${dests.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></label>
-      <label>Livestock<select id="mv_what">${t.livestock.filter((x) => !zeroRow(x)).map((x) => `<option value="${esc(x.name)}">${esc(x.name)}</option>`).join("")}</select></label>
+      <label>Livestock<select id="mv_what">${t.livestock.filter((x) => !zeroRow(x)).map((x) => `<option value="${esc(x.name)}" ${pre === x.name ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
       <label>Count<input id="mv_count" inputmode="numeric" placeholder="How many"></label>
       <label>Date<input id="mv_date" type="date" value="${todayStr()}"></label>
       <div class="banner" id="mvqwarn" ${qAsk ? "" : "hidden"}>${qAsk ? `🩺 ${esc(this._state.mvQMsg || "")}` : ""}</div>
@@ -3255,7 +3284,8 @@ class FishRoomCard extends RoomCardBase {
     let ids = [], err = "", mvNote = "";
     if (this._hasScript("fish_move")) {
       // one save for both tanks
-      const res = await this._script("fish_move", { from: t.id, to: dest.id, what, count, ...date });
+      const mf = s.mvFry && s.mvFry.tank === t.uid && s.mvFry.row === what ? { fry: true } : {};
+      const res = await this._script("fish_move", { from: t.id, to: dest.id, what, count, ...date, ...mf });
       if (res.ok) { ids = (res.ids || []).filter(Boolean); mvNote = noteTxt(res.note || ""); } else err = /^Only \d+ .+ On \d{4}-\d{2}-\d{2}$/.test(String(res.error)) ? this._failTxt(res.error) : `⚠️ Nothing Moved: ${res.error || "unknown error"}`;
     } else {
       const r1 = await this._script("fish_log", { tank: t.id, type: "loss", what, count, note: `Moved to ${dest.name}`, extra: { move: "out", moveTank: dest.id }, ...date });
@@ -3278,7 +3308,7 @@ class FishRoomCard extends RoomCardBase {
     }
     s.busy = null;
     if (err) { this._toast(err); this._render(); return; }
-    s.moving = null;
+    s.moving = null; s.mvFry = null;
     const ph = await this._phFollowMove(t, row, dest, what, ids[ids.length - 1], have != null && count >= have && !date.date);
     const msg = `✅ Moved ${count} ${what} To ${dest.name}${mvNote ? ` · ${mvNote}` : ""}${ph}`;
     if (ids.length) this._toastUndo(msg, F_LOG, ids);
@@ -4677,6 +4707,8 @@ class FishRoomCard extends RoomCardBase {
       modal = this._guideHtml();
     } else if (s.modal === "addtank") {
       modal = this._editTankHtml({ name: "", group: "Fish", wcDays: "", livestock: [], gear: [] }, true);
+    } else if (s.modal === "breed" && this._brOn()) {
+      modal = window.ARC.BREED.html(this); // Breeding (app only: app/www/breeding.js)
     } else if (s.modal === "spguide" && this._sgdOn()) {
       modal = window.ARC.GUIDE.html(this); // Species & Plant Guide (app only: app/www/guide.js)
     } else if (s.modal === "fit" && this._fitOn()) {
@@ -4697,9 +4729,9 @@ class FishRoomCard extends RoomCardBase {
     } else if (t) {
       const ev = s.ev || "note";
       const busy = s.busy === t.uid;
-      const fields = F_FIELDS[ev] || [];
+      const fields = fFields(ev, !!APP);
       const ph = (f) => (F_PH_BY[ev] && F_PH_BY[ev][f]) || F_PH[f];
-      const usePick = F_PICK.includes(ev);
+      const usePick = fPick(ev, !!APP);
       const otherLbl = F_PICK_NEW.includes(ev) ? "➕ New Kind" : "Something Else";
       // the tank's animals, the ones still there first (a row at 0 last, marked "(0)"), and the first one still there picked:
       // picking the first row even when it was at 0 (an emptied "Shrimp") put a Count on the wrong row, so only the Estimate moved
@@ -4738,7 +4770,7 @@ class FishRoomCard extends RoomCardBase {
       }).join("")
         + (ev === "test" ? `<div class="inputs">${t.wp.map((p) => { const u = p.k === "temp" && p.unit == null ? `°${this._tempUnit()}` : wpUnit(p); return `<label class="tlab"><span class="tlname">${esc(wpName(p))}${u ? ` (${esc(u)})` : ""}</span><input id="f_p_${esc(p.k)}" inputmode="decimal" aria-label="${esc(wpName(p))}" placeholder="${esc(wpName(p))}${hasRange(p) ? ` (${esc(rangeTxt(p))})` : ""}"></label>`; }).join("")}</div><div class="ttimer" id="ttimer" role="group" aria-label="Test Timer" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0">${this._testTimerHtml()}</div>` : "")
         + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : ev === "trim" ? actPl.map((p) => p.name) : ev === "dose" ? [...new Set(t.doses.map((d) => d.what).concat(FERTS))] : ev === "treat" ? [...new Set(t.logs.filter((l) => l._d.type === "treat" && l._d.what).map((l) => l._d.what))] : ev === "feed" ? [t.food].filter(Boolean) : lsNames).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
-      const logFormHtml = `<select id="ev" aria-label="What To Log">${Object.keys(F_LABEL).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
+      const logFormHtml = `<select id="ev" aria-label="What To Log">${Object.keys(F_LABEL).filter((k) => APP || k === ev || !F_APP_EV.includes(k)).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
         ${fieldHtml}${(ev === "added" || ev === "expense") && this._fitOn() ? `<div class="fitin" id="fitinline" role="status"></div>` : ""}${ev === "treat" ? `<label class="chk"><input type="checkbox" id="f_tdosed" ${s.tDosed === false ? "" : "checked"}> <span id="f_tdosedl">✅ Dosed Today</span></label>` : ""}<label class="lf">${ev === "note" ? "Note" : "Note (Optional)"}<input id="fnote"${ev === "trim" ? ' placeholder="e.g. 20 stems, 10 sold"' : ""}></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>${this._calcOn() && { wc: 1, dose: 1, treat: 1 }[ev] ? `<div style="text-align:center;margin-top:8px"><button class="link small" data-calc="${ev === "treat" ? "med" : ev}">🧮 ${ev === "wc" ? "Water Change" : ev === "dose" ? "Dose" : "Medication"} Calculator</button></div>` : ""}`;
       const presetName = (WPRESETS.find((x) => x[0] === t.waterPreset) || [])[1];
@@ -4878,7 +4910,7 @@ class FishRoomCard extends RoomCardBase {
       const sheet = s.logSheet ? APP.logSheet(this, active.filter((x) => !x.planned && !x.broken)) : s.sortSheet && tab === "tanks" ? APP.sortSheet(this, live.filter((x) => !x.broken)) : "";
       const html = `<ha-card class="app">${page}${fab}</ha-card>${modal}${moneyFab}${sheet}${this._coachHtml(t)}`;
       const sideways = this._appScrollKeep(); // (a chip row redrawn on a tap keeps where it was scrolled to)
-      this._appPut(`${STYLE}${this.THEME || ""}${APP.CSS}${(window.ARC.GUIDE && window.ARC.GUIDE.CSS) || ""}${this._styleExtra()}`, APP.deEmoji(html).replace(/(<span class="rfl">|aria-label=")Button Says/g, "$1Log It As").replace(/(<span class="rfl">|aria-label=")Second Button/g, "$1Also Offer"));
+      this._appPut(`${STYLE}${this.THEME || ""}${APP.CSS}${(window.ARC.GUIDE && window.ARC.GUIDE.CSS) || ""}${(window.ARC.BREED && window.ARC.BREED.CSS) || ""}${this._styleExtra()}`, APP.deEmoji(html).replace(/(<span class="rfl">|aria-label=")Button Says/g, "$1Log It As").replace(/(<span class="rfl">|aria-label=")Second Button/g, "$1Also Offer"));
       this._appScrollPut(sideways);
     } else
     this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
@@ -4916,7 +4948,7 @@ class FishRoomCard extends RoomCardBase {
       R.getElementById("le_into").addEventListener("change", (e) => { this._state.leInto = { uid: this._state.editLog, v: e.target.value }; });
       this._syncInto();
     }
-    this._spBind(); this._fitBind(); if (this._sgdOn()) window.ARC.GUIDE.bind(this); this._pgBind(); this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
+    this._spBind(); this._fitBind(); if (this._sgdOn()) window.ARC.GUIDE.bind(this); if (this._brOn()) window.ARC.BREED.bind(this); this._pgBind(); this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
     // a popup just closed: the rest of a double tap on its Save must not open what was underneath
     if (hadModal && !this.shadowRoot.getElementById("ov") && !this._tabSwitch) this._shieldUntil = performance.now() + 450; // (monotonic: a phone clock set back must not hold taps for minutes)
     this._tabSwitch = false; // (a bottom-bar tab that closed Money's page is not the end of a double tap)
@@ -5068,7 +5100,7 @@ class FishRoomCard extends RoomCardBase {
       r.getElementById("edsave")?.addEventListener("click", () => this._spSave(null));
       r.getElementById("edsave2")?.addEventListener("click", () => this._spSave(null));
     }
-    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, recentFocus: null, fromSearch: false, fcatSet: false, plHist: null, trimSel: [], hiLs: null, hiScroll: false, lsGone: null }); this._render(); }));
+    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, appReturnBr: false, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, recentFocus: null, fromSearch: false, fcatSet: false, plHist: null, trimSel: [], hiLs: null, hiScroll: false, lsGone: null }); this._render(); }));
     // the tank popup's "▸ N Moved, Sold Or Lost": shows or hides its rows at 0
     r.getElementById("lsinfo")?.addEventListener("click", () => { s.lsInfo = !s.lsInfo; this._render(); });
     r.getElementById("lsgone")?.addEventListener("click", () => { s.lsGone = s.lsGone === s.open ? null : s.open; if (s.lsGone === null) s.hiLs = null; this._render(); });
@@ -5160,7 +5192,7 @@ class FishRoomCard extends RoomCardBase {
     r.getElementById("movebtn")?.addEventListener("click", () => {
       if (!t.livestock.length) { this._refuse("No Livestock To Move"); return; }
       if (!tanks.some((x) => !x.archived && x.uid !== t.uid)) { this._refuse("No Other Tank To Move To"); return; }
-      s.moving = t.uid; s.mvQ = null; this._render();
+      s.moving = t.uid; s.mvQ = null; s.mvFry = null; this._render();
     });
     // a different animal picked: its quarantine is asked about again
     r.getElementById("mv_what")?.addEventListener("change", () => {
@@ -5232,9 +5264,9 @@ class FishRoomCard extends RoomCardBase {
       const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
       const ev = s.ev || "note";
       const d = { ...base, type: ev };
-      const usePick = F_PICK.includes(ev);
+      const usePick = fPick(ev, this._app());
       if (usePick && r.getElementById("f_what_sel") && !v("f_what_sel")) { this._toast("⚠️ Choose Which Animals"); r.getElementById("f_what_sel").focus(); return; }
-      for (const f of F_FIELDS[ev] || []) {
+      for (const f of fFields(ev, this._app())) {
         const val = f === "what" && usePick ? (v("f_what_sel") === "__other__" ? v("f_what") : v("f_what_sel")) : v(`f_${f}`);
         if (!val) continue;
         if (F_NUM.includes(f)) { const x = readNum(val, this._numKind(f, ev), this._numLabel(f)); if (x.err) { this._toast(x.err); return; } d[f] = x.v; }
@@ -5672,6 +5704,8 @@ class FishRoomCard extends RoomCardBase {
   _spFindHtml(t, x) { const A = window.ARC && window.ARC.APP; return A && A.spFindHtml ? A.spFindHtml(this, t, x) : ""; }
   // Species & Plant Guide (the app only: app/www/guide.js, window.ARC.GUIDE; tests 1290-1295)
   _sgdOn() { return this._app() && !!(window.ARC && window.ARC.GUIDE); }
+  // Breeding (the app only: app/www/breeding.js, window.ARC.BREED; tests 1420-1429)
+  _brOn() { return this._app() && !!(window.ARC && window.ARC.BREED); }
   _sgdBtn(key, name) { return this._sgdOn() ? `<button type="button" class="link small sgdopen" data-sgdopen="${esc(key)}" aria-label="Open In Guide: ${esc(name)}">Open In Guide</button>` : ""; }
   _wpDefault() { return WP_DEFAULT.slice(); }
   // the care card, in the livestock section

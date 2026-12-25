@@ -21,7 +21,7 @@
   const LABEL = {
     wc: "Water Change", test: "Test", loss: "Loss", birth: "Birth", filter: "Filter Clean", dose: "Dose",
     sale: "Sale", count: "Count", added: "Added", note: "Note", trim: "Trim", molt: "Molt", berried: "Berried",
-    expense: "Expense", feed: "Fed", treat: "Treatment",
+    expense: "Expense", feed: "Fed", treat: "Treatment", spawn: "Spawn", fry: "Fry Seen",
   };
   const LIST_OF = { "todo.fish_tanks": "tanks", "todo.fish_log": "log", "todo.fish_supplies": "supplies", "todo.fish_deleted": "deleted" };
 
@@ -43,7 +43,7 @@
   const titleName = (x) => str(x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(['"\u2018\u201C]?)(\p{Ll})/gu, (m, a, q, c) => a + q + c.toUpperCase());
   // the money categories that are animals (a sale or purchase with one names livestock)
   const LIVE_CATS = ["shrimp", "fish", "snails", "snail", "invert", "inverts", "invertebrates", "livestock", "amphibian", "amphibians"];
-  const NAME_TYPES = ["added", "count", "loss", "sale", "birth", "molt", "berried"];
+  const NAME_TYPES = ["added", "count", "loss", "sale", "birth", "molt", "berried", "spawn", "fry"];
   const given = (x) => x !== undefined && x !== null && x !== ""; // Jinja: "is defined and not in [none, '']"
   const toInt = (x) => { const n = Math.trunc(Number(x)); return Number.isFinite(n) ? n : 0; }; // Jinja | int
   const toFloat = (x) => { const n = Number(x); return Number.isFinite(n) ? n : 0; }; // Jinja | float
@@ -767,6 +767,23 @@
     if (!upto || byWhen(upto, at || upto) > 0) applyOff();
     return n;
   }
+  // A livestock row's number over time (the Siphon app's Breeding view draws its colony chart from it): the row's counted
+  // entries (Count, Added, Birth, Loss, Sale, both halves of a Move) in date order, each with the number the row had after
+  // it, by the same replay as the count itself. tank: the tank record; logs: the log entries (parsed). Returns
+  // {points: [{date, n, type, count, id, move?, fry?}], now} (now: the row's number as saved; null when not counted).
+  function rowHistory(tank, logs, rowName) {
+    const t = isObj(tank) ? tank : {}, ls = Array.isArray(t.livestock) ? t.livestock : [];
+    const row = ls.find((x) => isObj(x) && str(x.name) === str(rowName));
+    if (!row) return { points: [], now: null };
+    const all = rowLog((Array.isArray(logs) ? logs : []).filter(isObj), t, str(row.name)).filter((o) => given(o.count) && validDate(str(o.date))).sort(byWhen);
+    const base = isObj(row.base) ? row.base : { n: null, ids: [] }, points = [];
+    for (let i = 0; i < all.length; i++) {
+      const o = all[i], n = replayCount(base, all.slice(0, i + 1));
+      if (n === null) continue;
+      points.push({ date: str(o.date), n, type: str(o.type), count: toInt(o.count), id: str(o.id), ...(o.move ? { move: str(o.move) } : {}), ...(o.fry === true ? { fry: true } : {}) });
+    }
+    return { points, now: countOf(row.count) };
+  }
   // a row from before these rules: a starting number such that replaying ALL its entries gives the number it has now (so
   // its old entries stay live: deleting or editing one counts); when its history can't give that number (changed by hand
   // before), still live with the difference kept (base.off). Bases with ids (entries counted in) are from earlier test builds.
@@ -926,10 +943,11 @@
     void have;
     const extra = a.note ? ` · ${a.note}` : "", date = a.date ? { date: a.date } : {};
     const o = { ...opts, now, exactRow: true };
-    const out = fishLog(lists, { tank: src.t.id, type: "loss", what, count: n, note: `Moved to ${dst.t.name}${extra}`, extra: { move: "out", moveTank: dst.t.id }, ...date }, o);
+    const fry = a.fry === true ? { fry: true } : {}; // fry moved to a grow-out tank (the Breeding section's Move Fry): both halves say so
+    const out = fishLog(lists, { tank: src.t.id, type: "loss", what, count: n, note: `Moved to ${dst.t.name}${extra}`, extra: { move: "out", moveTank: dst.t.id, ...fry }, ...date }, o);
     if (!out.result.ok) return bad(out.result.error);
     const lossAdd = out.ops[out.ops.length - 1];
-    const inn = fishLog({ ...lists, log: items(lists, "log").concat([{ uid: "", summary: lossAdd.summary, description: lossAdd.description }]) }, { tank: dst.t.id, type: "added", what, count: n, note: `Moved from ${src.t.name}${extra}`, extra: { move: "in", moveTank: src.t.id }, ...date }, { ...o, now: now + 1 });
+    const inn = fishLog({ ...lists, log: items(lists, "log").concat([{ uid: "", summary: lossAdd.summary, description: lossAdd.description }]) }, { tank: dst.t.id, type: "added", what, count: n, note: `Moved from ${src.t.name}${extra}`, extra: { move: "in", moveTank: src.t.id, ...fry }, ...date }, { ...o, now: now + 1 });
     if (!inn.result.ok) return bad(inn.result.error);
     const note = [out.result.note && `${src.t.name}: ${out.result.note}`, inn.result.note && `${dst.t.name}: ${inn.result.note}`].filter(Boolean).join(" · ");
     return { result: { ok: true, ids: [out.result.id, inn.result.id], summary: `Moved ${n} ${what} to ${dst.t.name}`, ...(note ? { note } : {}) }, ops: out.ops.concat(inn.ops) };
@@ -1438,5 +1456,5 @@
     return result;
   }
 
-  return { titleName, editRowInfo, stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, fishBatch, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, moveIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
+  return { titleName, rowHistory, editRowInfo, stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, fishBatch, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, moveIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
 });

@@ -133,6 +133,9 @@
       const tests = of("test").filter((l) => Object.keys(l).some((k) => k.startsWith("p_") && num(l[k]) != null));
       const arrivals = of("added").map((l) => ({ date: l.date, what: name(l, "Livestock"), count: cnt(l), from: l.move === "in" ? `Moved From ${str(l.moveTankName) || "Another Tank"}` : str(l.seller) || str(l.platform), price: num(l.price) }));
       const births = of("birth").map((l) => ({ date: l.date, what: name(l, "Young"), count: cnt(l) }));
+      // breeding seen (the app's Breeding view): Berried, Spawn (eggs laid), Fry Seen; none of them change a count
+      const BREED = { berried: "Berried", spawn: "Spawn", fry: "Fry Seen" };
+      const breeding = logs.filter((l) => BREED[l.type]).map((l) => ({ date: l.date, what: name(l, "Livestock"), kind: BREED[l.type], count: cnt(l) }));
       const losses = of("loss").filter((l) => l.move !== "out").map((l) => ({ date: l.date, what: name(l, "Livestock"), count: cnt(l) }));
       const sold = of("sale").map((l) => ({ date: l.date, what: name(l, "Sale"), count: cnt(l), to: l.move === "out" ? "" : str(l.platform), price: num(l.price) }))
         .concat(of("loss").filter((l) => l.move === "out").map((l) => ({ date: l.date, what: name(l, "Livestock"), count: cnt(l), to: `Moved To ${str(l.moveTankName) || "Another Tank"}`, price: null, move: true })))
@@ -172,7 +175,7 @@
         days: started && started <= R.to && started <= today ? dayN(R.to < today ? R.to : today) - dayN(started) : null,
         wcN: wcs.length, gallons, wcDates: wcs.map((l) => ({ date: l.date, pct: num(l.pct) })), testN: tests.length, kindsN: kinds.size,
         birthsN: births.reduce((a, b) => a + (b.count || 1), 0), spent: spends.reduce((a, m) => a + num(m.price), 0), salesN: sales.length, salesSum: sales.reduce((a, m) => a + num(m.price), 0),
-        arrivals, births, losses, sold, stock, plants, water, maint, doses: [...doseMap.values()], feeds: of("feed").length, feedLast: (of("feed").slice(-1)[0] || {}).date || "", notes,
+        arrivals, births, breeding, losses, sold, stock, plants, water, maint, doses: [...doseMap.values()], feeds: of("feed").length, feedLast: (of("feed").slice(-1)[0] || {}).date || "", notes,
         byCat: byCat(spends), cover, gallery: photos.filter(inPh).map((p) => ({ data: p.data, at: num(p.at), caption: "" }))
           .concat((Array.isArray(t.rowPhotos) ? t.rowPhotos : []).filter((p) => p && p.data && inPh(p)).map((p) => ({ data: p.data, at: num(p.at), caption: str(p.name) }))).slice(0, 12), // (12 a tank at most: the file stays a size a phone can share)
       });
@@ -396,7 +399,7 @@
     // with nothing at all gets one quiet line instead of a blank page
     const feedsN = (t) => (t.feeds >= 3 ? t.feeds : 0); // (a feeding or two logged is filler, not a record: left out)
     const galleryN = (t) => t.gallery.filter((p) => !(S.cover && t.cover && p.data === t.cover.data)).length;
-    const hasBody = (t) => (S.livestock && (t.arrivals.length || t.births.length || t.stock.length || t.plants.length || t.sold.length || (S.losses && t.losses.length)))
+    const hasBody = (t) => (S.livestock && (t.arrivals.length || t.births.length || (t.breeding || []).length || t.stock.length || t.plants.length || t.sold.length || (S.losses && t.losses.length)))
       || (S.water && (t.water.length || t.wcDates.length)) || (S.maint && (t.maint.length || t.doses.length || feedsN(t)))
       || (S.money && F.scope === "tank" && (t.byCat.length || t.salesSum)) || (S.photos && galleryN(t)) || (S.notes && t.notes.length);
     const nothing = () => { y += 6; muted("Nothing Logged In This Period Yet"); };
@@ -405,7 +408,7 @@
       if (!hasBody(t)) return nothing();
       const P = (x) => S[x];
       if (P("livestock")) {
-        const any = t.arrivals.length || t.births.length || t.stock.length || t.plants.length || t.sold.length || (P("losses") && t.losses.length);
+        const any = t.arrivals.length || t.births.length || (t.breeding || []).length || t.stock.length || t.plants.length || t.sold.length || (P("losses") && t.losses.length);
         if (any) sect("Livestock", 60); // (nothing at all: the section is left out)
         if (t.stock.length) table([{ label: "Animal", bold: true }, { label: "Count", w: 52, align: "right" }, { label: "Care", w: 236, drop: true }],
           t.stock.map((x) => [{ s: x.name, sub: x.care && x.care.sci ? x.care.sci : "" }, x.count != null ? fmtN(x.count) : "–", careText(x.care, F.tu)]), { title: "Current Stock", right: `As Of ${shortDate(F.today)}` });
@@ -415,6 +418,8 @@
           t.arrivals.map((a) => [shortDate(a.date), a.what, a.count != null ? fmtN(a.count) : "–", a.from || "–", a.price != null ? money(a.price) : "–"]), { title: "Arrivals", right: plural(t.arrivals.length, "Entry", "Entries") });
         if (t.births.length) table([{ label: "Date", w: 78 }, { label: "Animal", bold: true }, { label: "Born", w: 60, align: "right" }],
           t.births.map((a) => [shortDate(a.date), a.what, a.count != null ? fmtN(a.count) : "–"]), { title: "Births", right: `${fmtN(t.birthsN)} Born Here` });
+        if ((t.breeding || []).length) table([{ label: "Date", w: 78 }, { label: "Animal", bold: true }, { label: "Seen", w: 90 }, { label: "Count", w: 60, align: "right" }],
+          t.breeding.map((a) => [shortDate(a.date), a.what, a.kind, a.count != null ? fmtN(a.count) : "–"]), { title: "Breeding", right: plural(t.breeding.length, "Entry", "Entries") });
         if (t.sold.length) table([{ label: "Date", w: 78 }, { label: "Animal", bold: true }, { label: "Count", w: 48, align: "right" }, { label: "To", w: 132, drop: true }, { label: "Price", w: 62, align: "right", drop: true }],
           t.sold.map((a) => [shortDate(a.date), a.what, a.count != null ? fmtN(a.count) : "–", a.to || "–", a.price != null ? money(a.price) : "–"]), { title: "Sold And Moved On" });
         // losses, said quietly: a soft list, no colours, and they can be left out
