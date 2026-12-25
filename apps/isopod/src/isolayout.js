@@ -221,7 +221,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       const shown = c.live.filter(test[f]);
       const chips = c.live.length >= 4 && FILTERS.some(([k]) => k !== "all" && counts[k]) ? `<div class="iso-chips iso-filter" role="group" aria-label="Show">${FILTERS.filter(([k]) => k === "all" || counts[k]).map(([k, n]) => `<button data-isofilter="${k}" class="${k === f ? "on" : ""}" aria-pressed="${k === f}">${n} ${counts[k]}</button>`).join("")}</div>` : "";
       const Bt = B(); let tot = 0, anyCount = false;
-      if (Bt) for (const b of c.live) { const x = Bt.countOf(b); if (x.n != null) { tot += x.n; anyCount = true; } }
+      if (Bt) for (const b of c.live) { if ((b._d || {}).kind === "springtail") continue; const x = Bt.countOf(b); if (x.n != null) { tot += x.n; anyCount = true; } }
       const probs = counts.problem, due = dueCount(card, c) - probs; // (problems have their own box)
       const stats = `<div class="iso-stats"><div><b>${c.live.length}</b><span>${c.live.length === 1 ? "Colony" : "Colonies"}</span></div><div><b class="leaf">${anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—"}</b><span>Isopods</span></div><div><b class="${due ? "warn" : ""}">${due}</b><span>Due</span></div><div><b class="${probs ? "warn" : ""}">${probs}</b><span>${probs === 1 ? "Problem" : "Problems"}</span></div></div>`;
       body = `${stats}<div class="iso-sum">${esc(c.summary)}</div>${chips}${s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;

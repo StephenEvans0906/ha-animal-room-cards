@@ -13,8 +13,11 @@ const a = G.byId("ball-python"), b = G.byId("corn-snake"); assert.ok(a && b);
 const rows = G.compare(a, b);
 assert.deepStrictEqual(rows.map((r) => r.label), LABELS);
 const row = (rs, l) => rs.find((r) => r.label === l);
-assert.strictEqual(row(rows, "Day Temp").a, G.rng(a.day, " °F"));
-assert.strictEqual(row(rows, "Day Temp").b, G.rng(b.day, " °F"));
+// (with the species page's own "About" marks on values not confirmed in two sources, test1264)
+const pageOf = (e) => Object.fromEntries(G.card(e));
+assert.strictEqual(row(rows, "Day Temp").a, pageOf(a)["Day Temp"]);
+assert.strictEqual(row(rows, "Day Temp").b, pageOf(b)["Day Temp"]);
+assert.ok(row(rows, "Day Temp").a.endsWith(G.rng(a.day, " °F")));
 assert.strictEqual(row(rows, "Day Temp").overlap, G.overlap(a.day, b.day, " °F"));
 assert.strictEqual(row(rows, "Group").differs, a.hab !== b.hab, "both snakes: only the habitat can differ"); assert.ok(row(rows, "Group").a.startsWith("Snake"));
 assert.strictEqual(row(rows, "Temperament").differs, a.temp !== b.temp);
@@ -29,7 +32,8 @@ for (let i = 0; i < D.length; i += 7) {
   assert.strictEqual(rs.length, 13);
   for (const r of rs) {
     assert.ok(typeof r.a === "string" && r.a && typeof r.b === "string" && r.b, x.id + " " + r.label);
-    assert.strictEqual(r.differs, r.a !== r.b);
+    const bare = (v) => v.replace(/^About | \(Approximate\)$/g, ""); // (differs: the values, not their "About" marks)
+    assert.strictEqual(r.differs, bare(r.a) !== bare(r.b));
     assert.ok(r.overlap === "" || r.overlap === "No Overlap" || /^Overlap \d/.test(r.overlap), r.overlap);
     if (r.overlap === "No Overlap") noOv++;
     if (r.differs) diffs++;

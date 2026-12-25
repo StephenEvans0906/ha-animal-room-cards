@@ -24,7 +24,8 @@
     if (/[^su]s$/.test(w) && !/(is|us|ss)$/.test(w)) return w.slice(0, -1);
     return w;
   };
-  const tokens = (s) => strip(s).toLowerCase().replace(/&/g, " and ").replace(/['’`]/g, "").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter((w) => w && !/^\d+$/.test(w)).map(sing);
+  // an L-number however it is typed ("L-046", "L 46", "l46") is the guide's "L046"
+  const tokens = (s) => strip(s).toLowerCase().replace(/\bl[\s-]*0*(\d{1,3})\b/g, (m, n) => ` l${n.padStart(3, "0")} `).replace(/&/g, " and ").replace(/['’`]/g, "").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter((w) => w && !/^\d+$/.test(w)).map(sing);
   const norm = (s) => tokens(s).join(" ");
   // Damerau-Levenshtein (optimal string alignment) distance, stopping early once over max
   const dist = (a, b, max = 3) => {
