@@ -4614,13 +4614,14 @@ class FishRoomCard extends RoomCardBase {
     const feedN = live.filter((t) => ["due", "late"].includes(t.feedStatus)).length;
     const supN = supplies.filter((x) => x.low).length, expN = supplies.filter((x) => x.expired || x.expSoon).length;
     const testN = live.filter((t) => t.testInfo && (t.testInfo.due || t.testInfo.late)).length;
+    const topN = live.filter((t) => t.topInfo && (t.topInfo.due || t.topInfo.late)).length; // (its own count: never a water change)
     const doseN = live.reduce((n, t) => n + t.doseDue.length, 0);
     const treatN = live.reduce((n, t) => n + (t.treatRun || []).filter((x) => !x.dosedToday).length, 0);
     const riseN = this._show("alerts") ? live.filter((t) => (t.rising || []).length).length : 0;
     const trendN = this._show("alerts") ? live.filter((t) => (t.falling || []).length || (t.swings || []).length).length : 0; // 📉 Falling or ⚡ Swing
     const qDoneT = live.filter((t) => (t.quarDone || []).length);
     const ordN = (this._model().openOrders || []).length;
-    const dueTxt = [ordN ? `📦 ${ordN} On Order` : "", wcN ? `${wcN} Water Change${wcN > 1 ? "s" : ""} Due` : "", oorN ? `${oorN} Out Of Range` : "", riseN ? `${riseN} Rising` : "", trendN ? `${trendN} Water Warning${trendN > 1 ? "s" : ""}` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", expN ? `${expN} Suppl${expN > 1 ? "ies" : "y"} Expiring` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qDoneT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
+    const dueTxt = [ordN ? `📦 ${ordN} On Order` : "", wcN ? `${wcN} Water Change${wcN > 1 ? "s" : ""} Due` : "", topN ? `${topN} Top Off${topN > 1 ? "s" : ""} Due` : "", oorN ? `${oorN} Out Of Range` : "", riseN ? `${riseN} Rising` : "", trendN ? `${trendN} Water Warning${trendN > 1 ? "s" : ""}` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", expN ? `${expN} Suppl${expN > 1 ? "ies" : "y"} Expiring` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qDoneT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
     const groups = F_GROUPS.concat([...new Set(live.map((t) => t.group).filter((g) => !F_GROUPS.includes(g)))]);
     const tankBodyOf = () => groups.map((g) => {
       const ts = live.filter((t) => (t.group || "Other") === g).sort((a, b) => (+a.order || 99) - (+b.order || 99));

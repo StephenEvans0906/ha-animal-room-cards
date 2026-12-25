@@ -31,6 +31,12 @@ const { boot, seed } = require("./app-boot.js");
   assert.ok(row.short === "Top Off" && row.kindLabel === "Top Off", "widget short forms");
   assert.ok(card()._appCardFacts(tank()).chips.some((c) => c.icon === "topoff" && c.text === "Top Off Due"), "Top Off Due chip");
   assert.ok(card()._appStatusCards(tank()).some((c) => c.label === "Top Off" && /Overdue/.test(c.value)), "Top Off status card");
+  { // the dashboard's summary line counts it on its own
+    const d = await boot({ layout: false }); await seed(d);
+    await d.send("fish_tank_update", { tank: "Murder Bowl", changes: { topDays: 3 } }); await d.tick(100); await d.render();
+    const txt = d.sq(d.card().shadowRoot.textContent);
+    assert.ok(/1 Top Off Due/.test(txt) && /Water Change/.test(txt), `dashboard summary: ${txt.slice(0, 200)}`);
+  }
   const ds = card().dueSchedule(1)[0];
   assert.ok(/1 Top Off Due/.test(ds.text) && ds.named.includes("Top Off Due: Black Rose"), `reminder lines: ${ds.text} | ${ds.named}`);
   // Today: the row with its check circle; two taps log it
