@@ -139,7 +139,7 @@
   const sitterNorm = (x) => (window.SitterSheet && SitterSheet.norm ? SitterSheet.norm(x) : x && typeof x === "object" && !Array.isArray(x) ? x : {});
   let SITTER = sitterNorm({});
   async function sitterRead() { try { SITTER = sitterNorm(JSON.parse((await store.backend.read(SITTER_FILE)) || "{}")); } catch (e) { SITTER = sitterNorm({}); } return SITTER; }
-  async function sitterSave(x) { const n = sitterNorm(x); await store.backend.write(SITTER_FILE, JSON.stringify(n)); SITTER = n; return true; }
+  async function sitterSave(x) { const n = sitterNorm(x); await store.backend.write(SITTER_FILE, JSON.stringify(n)); SITTER = n; widgetSoon(); remSoon(); return true; } // (Away Dates change what's due: isoroom.js)
   const sitterLoad = () => SITTER;
   // ---------- Buyer Book (names, notes, who's waiting for what): buyers.json on this phone, in the backup file, never synced ----------
   const BUYERS_FILE = "buyers.json";
@@ -148,6 +148,13 @@
   async function buyersRead() { try { BUYERS = buyersNorm(JSON.parse((await store.backend.read(BUYERS_FILE)) || "{}")); } catch (e) { BUYERS = buyersNorm({}); } return BUYERS; }
   async function buyersSave(x) { const n = buyersNorm(x); await store.backend.write(BUYERS_FILE, JSON.stringify(n)); BUYERS = n; return true; }
   const buyersLoad = () => BUYERS;
+  // Room readings (isoroom.js): room.json on this phone and in the backup file, like sitter.json
+  const ROOM_FILE = "room.json";
+  const roomNorm = (x) => (window.IsoRoom ? IsoRoom.norm(x) : x && typeof x === "object" && !Array.isArray(x) ? x : {});
+  let ROOM = roomNorm({});
+  async function roomRead() { try { ROOM = roomNorm(JSON.parse((await store.backend.read(ROOM_FILE)) || "{}")); } catch (e) { ROOM = roomNorm({}); } return ROOM; }
+  async function roomSave(x) { const n = roomNorm(x); await store.backend.write(ROOM_FILE, JSON.stringify(n)); ROOM = n; return true; }
+  const roomLoad = () => ROOM;
   const sitterSome = (x) => !!x && !(window.SitterSheet && SitterSheet.isEmpty ? SitterSheet.isEmpty(x) : !Object.keys(x).length);
 
   // ---------- backup and restore (the card's Full Backup format, "isopod-backup") ----------
@@ -156,7 +163,7 @@
   // restore has everything
   function backupDoc({ skipSamples = false } = {}) {
     const l = store.lists, keep = skipSamples ? notSample() : () => true;
-    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks.filter((x) => keep("tanks", x)), log: l.log.filter((x) => keep("log", x)), supplies: l.supplies.filter((x) => keep("supplies", x)), deleted: l.deleted, notes: [] }, sitter: SITTER, buyers: BUYERS, remind: { on: pref("remind") === "on", at: /^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00" } };
+    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks.filter((x) => keep("tanks", x)), log: l.log.filter((x) => keep("log", x)), supplies: l.supplies.filter((x) => keep("supplies", x)), deleted: l.deleted, notes: [] }, sitter: SITTER, buyers: BUYERS, room: ROOM, remind: { on: pref("remind") === "on", at: /^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00" } };
   }
   // the backup file: the lists plus every photo on this phone (photos stay on the phone otherwise, never synced)
   const PHOTO_KEY = /^(tank:iso-[^:]+|row:iso-[^:]+:[^:]+)$/, PHOTO_DATA = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
@@ -188,7 +195,9 @@
     const rm = doc.remind, remind = rm && typeof rm === "object" && typeof rm.on === "boolean" ? { on: rm.on, at: /^([01]\d|2[0-3]):[0-5]\d$/.test(rm.at || "") ? rm.at : "09:00" } : null;
     // the Buyer Book (newer backups): a backup made before it has none, and the phone's is kept
     const buyers = doc.buyers && typeof doc.buyers === "object" && !Array.isArray(doc.buyers) ? buyersNorm(doc.buyers) : null;
-    return { ok: true, parsed, photos, sitter, remind, buyers };
+    // room readings (newer backups, isoroom.js): a backup made before them has none, and the phone's are kept
+    const room = doc.room && typeof doc.room === "object" && !Array.isArray(doc.room) ? roomNorm(doc.room) : null;
+    return { ok: true, parsed, photos, sitter, remind, buyers, room };
   }
   // a restored reminder setting: on a new phone, notifications are asked for (the tap on Replace Everything); if they're
   // blocked, reminders stay off and the toast says so. Returns a note for the toast ("" when nothing to say).
@@ -223,6 +232,7 @@
         if (card && card._dropUndos) card._dropUndos();
         if (r.sitter) { try { await sitterSave(r.sitter); } catch (e) { toast(`⚠️ Sitter Details Not Restored: ${(e && e.message) || e}`); } }
         if (r.buyers) { try { await buyersSave(r.buyers); } catch (e) { toast(`⚠️ Buyer Book Not Restored: ${(e && e.message) || e}`); } }
+        if (r.room) { try { await roomSave(r.room); } catch (e) { toast(`⚠️ Room Readings Not Restored: ${(e && e.message) || e}`); } }
         let remNote = ""; try { remNote = await remindRestore(r.remind, true); } catch (e) { remNote = ""; }
         // photos: added after the lists are safe; a photo that can't be kept doesn't undo the restore. Which ones were
         // added is noted, so Undo Restore takes exactly those away again (with their photo files, test1901).
@@ -244,7 +254,7 @@
     let t = null; try { t = await store.backend.read("before-restore.json"); } catch (e) { t = null; }
     const r = t ? readBackup(t, { allowEmpty: true }) : { ok: false, error: "There's no copy from before the restore." };
     if (!r.ok) { toast(`⚠️ Couldn't Undo: ${r.error}`); return; }
-    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); if (r.sitter) await sitterSave(r.sitter); if (r.buyers) await buyersSave(r.buyers); await remindRestore(r.remind, false).catch(() => {}); if (restoredPhotos.length && ARC.photos && ARC.photos.removeMany) { const ids = restoredPhotos; restoredPhotos = []; await ARC.photos.removeMany(ids).catch(() => {}); if (card && card._phFill) card._phFill(); } pref("restoredAt", null); local.notify(); /*@test*/if (LINK) LINK.imported();/*@end-test*/ toast("↩️ Undone: Your Data Is Back As It Was"); }
+    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); if (r.sitter) await sitterSave(r.sitter); if (r.buyers) await buyersSave(r.buyers); if (r.room) await roomSave(r.room); await remindRestore(r.remind, false).catch(() => {}); if (restoredPhotos.length && ARC.photos && ARC.photos.removeMany) { const ids = restoredPhotos; restoredPhotos = []; await ARC.photos.removeMany(ids).catch(() => {}); if (card && card._phFill) card._phFill(); } pref("restoredAt", null); local.notify(); /*@test*/if (LINK) LINK.imported();/*@end-test*/ toast("↩️ Undone: Your Data Is Back As It Was"); }
     catch (e) { toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
   }
   $("file").addEventListener("change", (e) => {
@@ -432,6 +442,7 @@
     if (name === "hintseen") { pref("hintFirst", "1"); return; }
     if (name === "undorestore") return undoRestore();
     if (name === "reminders") return remSheet();
+    if (name === "room" || name === "awayback" || name === "welcomeok") return window.IsoRoom ? IsoRoom.action(name, card) : toast("⚠️ Room And Trips Aren't In This Build");
     if (name === "sitter") return window.IsoSitter ? IsoSitter.open() : toast("⚠️ The Pet Sitter Sheet Isn't In This Build");
     /*@test*/if (name === "owner") { if (LINK) return LINK.tap(); return toast("The Home Assistant Link Isn't In This Build"); }/*@end-test*/
   }
@@ -447,7 +458,7 @@
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
   }
-  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, openLink: (u) => openLink(u), info, restore, readBackup, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead, sheet, closeSheet, openLink: (u) => openLink(u), info, restore, readBackup, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
@@ -456,12 +467,13 @@
   function dueByDay(n) {
     let days = []; try { days = card.dueSchedule(n); } catch (e) { return []; }
     const carry = days.length ? days[0].items.slice() : [];
-    return days.map((d, i) => {
+    const out = days.map((d, i) => {
       const items = d.items.slice();
       if (i > 0) for (const it of carry) if (!items.some((x) => x.bin === it.bin && x.kind === it.kind)) items.push(it);
       const by = {}; items.forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); });
       return { date: d.date, items, named: Object.entries(by).map(([k, v]) => `${k}: ${v.join(", ")}`) };
     });
+    return window.IsoRoom ? IsoRoom.plan(out) : out; // (Away Dates: trip days have nothing due; it waits for the day back)
   }
   function widgetJson() {
     if (!card) return null;
@@ -623,6 +635,7 @@
     catch (e) { $("boot").textContent = `⚠️ Couldn't open the data on this phone: ${(e && e.message) || e}`; return; }
     await sitterRead();
     await buyersRead();
+    await sitterRead(); await roomRead();
     if (store.lists.tanks.some((x) => !isSampleIt(x))) pref("hintFirst", "1"); // a phone with colonies already never sees first-run hints
     startCard();
     startPhotoFiles();

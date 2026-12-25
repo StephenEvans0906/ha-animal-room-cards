@@ -172,6 +172,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   // colonies whose quarantine is over (the widget and reminders say "Quarantine Done" too): turned off in Edit Bin
   const quarDone = (card, c) => { const t = ARC.todayStr ? ARC.todayStr() : ""; return card._quarantine ? c.live.filter((b) => { const q = card._quarantine(b); return q && t && q.end <= t; }) : []; };
   function dueCount(card, c) {
+    if (W.IsoRoom && W.IsoRoom.awayNow()) return 0; // (Away Dates: nothing is due while away)
     const mist = c.live.filter((b) => (card._mistDue ? card._mistDue(b) : b.status !== "completed")).length;
     const sched = ["protein", "calcium", "topup"].reduce((a, k) => a + (((c.sched || {})[k] || []).length), 0);
     const probs = c.live.filter((b) => String(b._d.problem || "").trim()).length;
@@ -258,9 +259,12 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   }
 
   function today(card, c) {
-    const mist = c.live.filter((b) => (card._mistDue ? card._mistDue(b) : b.status !== "completed"));
-    const due = c.sched || {};
+    // Room And Trips (isoroom.js): while away the due lists wait (one Away card instead); after a trip, Welcome Back
+    const R = app() && W.IsoRoom ? W.IsoRoom : null, away = R ? R.awayNow() : null, wb = R && !away ? R.justBack() : null;
+    const mist = away ? [] : c.live.filter((b) => (card._mistDue ? card._mistDue(b) : b.status !== "completed"));
+    const due = away ? {} : c.sched || {};
     const cards = [];
+    if (away) cards.push(R.awayHtml(away));
     if (mist.length) cards.push(`<div class="iso-card"><h2>💧 Mist + Feed (${mist.length})</h2>${mist.map((b) => `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}</button><button class="go" data-tend="${esc(b.summary)}" aria-label="Misted + Fed: ${esc(b.summary)}">💧 Done</button></div>`).join("")}</div>`);
     for (const k of ["protein", "calcium", "topup"]) {
       const names = due[k] || [];
@@ -278,10 +282,13 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     if (sup.length) cards.push(`<div class="iso-card"><h2>🧺 Supplies (${sup.length})</h2>${sup.map((x) => `<div class="iso-row"><span class="nm">${esc(x.summary)}<small>${card._supLow(x) ? "Running Low" : "Expiring Soon"}</small></span><button class="go" data-supedit="${esc(x.uid)}">Edit</button></div>`).join("")}</div>`);
     let next = [];
     try { next = card.dueSchedule(8).slice(1).filter((d) => d.named.length); } catch (e) { next = []; }
+    const tr = R ? R.trip() : null; if (tr) next = next.filter((d) => d.date < tr.from || d.date > tr.to); // (trip days: the sitter's)
+    const room = R && c.live.length ? R.todayHtml(card) : { top: "", bottom: "" };
+    const wbHtml = wb ? R.welcomeHtml(card, wb, dueCount(card, c)) : "";
     const nextHtml = next.length ? `<div class="iso-card"><h2>🗓️ Coming Up</h2>${next.slice(0, 7).map((d) => `<div class="iso-row"><span class="nm"><b>${esc(ARC.prettyShort ? ARC.prettyShort(d.date) : d.date)}</b><small>${esc(d.named.join(" · "))}</small></span></div>`).join("")}</div>` : "";
     const body = !c.live.length
       ? emptyHtml("📅", "Nothing Due Yet", "Once you add a colony, what needs misting, feeding and topping up shows here each day.", `<div class="iso-btns"><button class="iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`)
-      : (cards.length ? cards.join("") : emptyHtml("🌿", "All Caught Up", "Every colony is tended. Nice work.")) + nextHtml;
+      : wbHtml + room.top + (cards.length ? cards.join("") : wbHtml ? "" : emptyHtml("🌿", "All Caught Up", "Every colony is tended. Nice work.")) + nextHtml + room.bottom;
     return bar(card, "Today", c.live.length ? `<button class="ib" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>💧 Tend All</button>` : "")
       + `<div class="iso-wrap">${samplesBar()}${body}</div>`;
   }
@@ -321,7 +328,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       <div class="iso-card"><h2>🧺 Supplies</h2>${sup.n ? card._suppliesHtml() : `<div class="muted">Keep leaf litter, substrate, moss, calcium and food here, with a low mark.</div>`}${sup.n ? "" : `<div class="iso-btns"><button class="iso-btn" id="supadd">➕ Add Supply</button></div>`}</div>
       ${ARC.ISOGUIDE ? `<div class="iso-card iso-more">${row('id="guideopen"', "📖", "Species Guide", ARC.ISOGUIDE.count() ? `Care for ${ARC.ISOGUIDE.count()} species and morphs` : "Care for popular species and morphs")}</div>` : ""}
       ${A ? `<div class="iso-card iso-more">${row('data-app="reminders"', "🔔", "Daily Reminder", info.reminders || "")}</div>` : ""}
-      ${A && W.IsoSitter ? `<div class="iso-card iso-more">${row('data-app="sitter"', "🧾", "Pet Sitter Sheet", "Feeding days, checks and contacts for whoever looks after your colonies")}</div>` : ""}
+      ${A && W.IsoSitter ? `<div class="iso-card iso-more">${row('data-app="sitter"', "🧾", "Pet Sitter Sheet", "Feeding days, checks and contacts for whoever looks after your colonies, and Away Dates")}</div>` : ""}
       ${/*@test*/A && A.linkHtml ? A.linkHtml() : /*@end-test*/""}
       <div class="iso-card iso-more"><h2>Your Data</h2>
         ${row('id="exportopen"', "⬇️", "Export", "CSV of colonies, log and money, or a full backup")}

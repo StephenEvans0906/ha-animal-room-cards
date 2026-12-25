@@ -50,6 +50,22 @@ const logEv = (ev, into) => async (H) => (await colony(H)) && H.page.evaluate(([
   return new Promise((res) => setTimeout(() => { const f = window.__sweepDeep("#fsplit")[0]; if (into && f) { const o = [...f.options].find((x) => x.value !== "\u0001new"); if (o) { f.value = o.value; f.dispatchEvent(new Event("change", { bubbles: true })); } } const c = window.__sweepDeep("[data-fkind], [data-ffood], #fsplitwarn")[0]; if (c) c.scrollIntoView({ block: "center" }); res(true); }, 120));
 }, [ev, into || ""]);
 const tool = (k) => async (H) => (await H.tap("[data-isotool=tools]")) && H.tap(`[data-isotool=${k}]`);
+// Room And Trips (isoroom.js): guide ranges on every colony, a warm room reading, and Away Dates under way ("away") or just
+// over ("back"), then Today
+const roomTrip = (extra) => async (H) => {
+  await H.page.evaluate(([FS, extra]) => {
+    const tk = Object.keys(localStorage).find((k) => k.startsWith(FS) && /tanks\.json$/.test(k));
+    const tanks = JSON.parse(localStorage.getItem(tk) || "[]");
+    tanks.forEach((t, i) => { const d = JSON.parse(t.description || "{}"); d.tgt = { moist: "medium", t: i % 2 ? [65, 80] : [70, 78] }; t.description = JSON.stringify(d); });
+    localStorage.setItem(tk, JSON.stringify(tanks));
+    localStorage.setItem(FS + "room.json", JSON.stringify({ v: 1, readings: [{ at: Date.now() - 3600000, t: 86, h: 60 }] }));
+    const day = (n) => { const x = new Date(Date.now() + n * 864e5); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+    if (extra === "away") localStorage.setItem(FS + "sitter.json", JSON.stringify({ v: 1, from: day(-1), to: day(5), away: true }));
+    if (extra === "back") localStorage.setItem(FS + "sitter.json", JSON.stringify({ v: 1, from: day(-6), to: day(-1), away: true }));
+  }, [FS, extra]);
+  await H.page.reload(); await H.wait(900);
+  return H.tap(".iso-nav [data-tab=today]");
+};
 function scenes() {
   return [
     { name: "welcome", state: "empty", go: async () => true },
@@ -105,6 +121,10 @@ function scenes() {
     { name: "today-empty", state: "empty", go: tab("today") },
     { name: "log-empty", state: "empty", go: tab("log") },
     { name: "money-empty", state: "empty", go: tab("money") },
+    { name: "today-room-hot", fresh: true, go: roomTrip("") },
+    { name: "room-temp", fresh: true, go: async (H) => (await roomTrip("")(H)) && H.tap("[data-app=room]") },
+    { name: "today-away", fresh: true, go: roomTrip("away") },
+    { name: "today-back", fresh: true, go: roomTrip("back") },
   ];
 }
 module.exports = { setup, home, toast, hideToast, scenes };

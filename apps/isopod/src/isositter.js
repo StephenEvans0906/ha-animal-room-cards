@@ -133,6 +133,8 @@
     app: brand(), word: "Colonies", one: "Colony",
     // isopods aren't taken to a vet: the people who know them are whoever sold them (a breeder or a shop)
     vetLabel: "Breeder Or Shop",
+    // Away Dates (isoroom.js): while away, nothing shows as due on Today or in the reminder; it waits for the day back
+    awayLabel: "Pause Today And Reminders While I'm Away", awayHint: "Care that falls due on these days shows the day you're back, not as missed.",
     today,
     items: () => live().map((b) => ({ id: idOf(b), name: b.summary, sub: "", active: true })),
     item: (id, from, to) => { const b = live().find((x) => idOf(x) === id); return b ? item(b) : null; },
@@ -143,7 +145,7 @@
     copy, toast: say,
     // Leaflitter's earthy theme (apps/isopod/src/index.html): leaf-litter brown, parchment text, leaf green
     theme: { bg: "#140b06", card: "#2e1f14", ink: "#e9e2cf", soft: "#b8ac98", accent: "#b9eaa0", line: "#4a3423", onAccent: "#13240c" },
-    onClose: () => { document.documentElement.classList.remove("sitter-open"); },
+    onClose: () => { document.documentElement.classList.remove("sitter-open"); const c = card(); if (c && c._render) c._render(); }, // (Today follows Away Dates)
   });
   async function open(o = {}) {
     const SS = S();
