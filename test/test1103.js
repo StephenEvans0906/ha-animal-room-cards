@@ -5,7 +5,7 @@
 const assert = require("assert");
 const D = require("../apps/reptile/www/rguide-data.js");
 const G = require("../apps/reptile/www/rguide.js");
-const CARE = ["rf", "jf", "rm", "tt"];
+const CARE = ["rf", "jf", "rm", "tt", "rc", "bw", "la"]; // v4 (test1390) added Reptile Centre, Backwater Reptiles, LiveAquaria
 const sites = (e) => new Set(e.src.map((s) => s.split(":")[0]).filter((k) => CARE.includes(k)));
 const CORE = ["day", "night", "bask", "rh", "rhN", "water"];
 // provenance on every entry
