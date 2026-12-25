@@ -5379,12 +5379,18 @@ class FishRoomCard extends RoomCardBase {
     const CO2 = { no: "Not Needed", helps: "Helps", needed: "Needed" }, LV = { slow: "Slow", medium: "Medium", fast: "Fast", easy: "Easy", hard: "Hard" };
     const h = Array.isArray(p.height) ? p.height : null, hTxt = h ? `${ab("height")}${fmtNum(h[0]) === fmtNum(h[1]) ? fmtNum(h[0]) : `${fmtNum(h[0])}–${fmtNum(h[1])}`} In` : "";
     const chips = [p.light ? `☀️ ${ab("light")}${this._pgL(p.light)} Light` : "", p.co2 ? `🫧 CO2 ${ab("co2")}${CO2[p.co2] || ""}` : "", p.growth ? `🌿 ${ab("growth")}${LV[p.growth] || ""} Growth` : "", p.difficulty ? `${ab("difficulty")}${LV[p.difficulty] || ""}` : ""].filter(Boolean);
-    const rows = [["Type", TYPE[p.type] || ""], ["Where", (Array.isArray(p.placement) ? p.placement : []).map((x) => PLACE[x]).filter(Boolean).join(", ")], ["Temp", Array.isArray(p.t) ? `${ab("t")}${this._spRange("t", p.t)}` : ""], ["pH", Array.isArray(p.ph) ? `${ab("ph")}${this._spRange("ph", p.ph)}` : ""], ["Height", hTxt], ["Propagation", p.propagation || ""], ["Care", p.care || ""]];
+    const rows = [["Type", TYPE[p.type] || ""], ["Where", (Array.isArray(p.placement) ? p.placement : []).map((x) => PLACE[x]).filter(Boolean).join(", ")], ["Temp", Array.isArray(p.t) ? `${ab("t")}${this._spRange("t", p.t)}` : ""], ["pH", Array.isArray(p.ph) ? `${ab("ph")}${this._spRange("ph", p.ph)}` : ""], ["Height", hTxt], ["Propagation", p.propagation || ""], ["Care", p.care || ""], ["Goldfish, Cichlids", p.tough === true ? "Usually Left Alone" : p.tough === false ? "Often Eaten Or Uprooted" : ""], ["Rules", p.legal || ""]];
     return `<div class="spcard pgcard" role="region" aria-label="Care Card: ${esc(p.n)}"><div class="plhh"><span><b>🌱 ${esc(p.n)}</b><br><i class="muted small">${esc(p.sci || "")}</i></span></div>
       ${chips.length ? `<div class="pgchips">${chips.map((c) => `<span class="pgc">${esc(c)}</span>`).join("")}</div>` : ""}
       ${p.note ? `<div class="spnote">${esc(p.note)}</div>` : ""}
       <div class="spgrid">${rows.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("")}</div>
-      <div class="muted small">Typical care from several plant guides${u.size ? "; ≈ marks values the guides agree on less" : ""}. Not the right plant? Change it in ✏️ Edit.</div></div>`;
+      <div class="muted small">${esc(this._pgSrcLine(p))}${u.size || p.approx ? `. ${p.approx ? "Approximate: few sources agree" : "≈ marks values the guides agree on less"}` : ""}. Not the right plant? Change it in ✏️ Edit.</div></div>`;
+  }
+  // "Sources: Tropica, Flowgrow · Checked Dec 2026" (PlantData.sources reads the one source table in plant-data.js)
+  _pgSrcLine(p) {
+    const P = this._pg(), src = P && typeof P.sources === "function" ? P.sources(p) : [], ck = P && typeof P.checkedLabel === "function" ? P.checkedLabel(p) : "";
+    if (src.length) return `Sources: ${src.map((x) => x.n).join(", ")}${ck ? ` · Checked ${ck}` : ""}`;
+    return ck ? `No care page found for this plant · Checked ${ck}` : "Typical care from several plant guides";
   }
   // in a plant's panel on the Tank Map: its care card, or the guide's match to accept
   _pgHistHtml(t, row) {
