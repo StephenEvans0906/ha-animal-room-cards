@@ -59,7 +59,7 @@ let recsLog = () => [];
   assert.ok(R("#sheetov .modal[role=dialog]"), "the Log sheet");
   const picked = RA("[data-logtank]").filter((x) => x.getAttribute("aria-checked") === "true");
   assert.ok(picked.length === 1 && picked[0].dataset.logtank === rose.uid, "this tank picked");
-  assert.deepStrictEqual(RA("[data-logkind]").map((x) => h.sq(x.textContent)), ["Water Change", "Fed", "Test", "Filter", "Trim", "Treat", "Dosed", "Note", "Livestock", "Loss", "Purchase", "Sale"].filter(Boolean));
+  assert.deepStrictEqual(RA("[data-logkind]").map((x) => h.sq(x.textContent)), ["Water Change", "Top Off", "Fed", "Test", "Filter", "Trim", "Treat", "Dosed", "Note", "Livestock", "Loss", "Purchase", "Sale"].filter(Boolean));
   await h.tap('[data-logkind="added"]');
   assert.ok(!R("#sheetov") && R("#ov .tpage") && card()._state.ttab === "log" && R("#ev").value === "added", "Livestock → Added form");
   // from Today, Purchase with a tank picked

@@ -37,6 +37,7 @@ final class WidgetKit {
     static int icon(String kind) {
         switch (kind == null ? "" : kind) {
             case "wc": return R.drawable.ic_w_wc;
+            case "topoff": return R.drawable.ic_w_topoff;
             case "feed": return R.drawable.ic_w_feed;
             case "gear": return R.drawable.ic_w_gear;
             case "dose": return R.drawable.ic_w_dose;

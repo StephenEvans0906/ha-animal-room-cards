@@ -74,6 +74,7 @@ enum Icon: String {
     case test = "M5,9.2h3V19H5V9.2zM10.6,5h2.8v14h-2.8V5zM16.2,13H19v6h-2.8V13z"
     case treat = "M19,3H5C3.9,3 3,3.9 3,5v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2V5C21,3.9 20.1,3 19,3zM17,13h-4v4h-2v-4H7v-2h4V7h2v4h4V13z"
     case quar = "M6,2v6h0.01L6,8.01 10,12l-4,4 0.01,0.01H6V22h12v-5.99h-0.01L18,16l-4,-4 4,-3.99 -0.01,-0.01H18V2H6z"
+    case topoff = "M9.5,6c-3.33,2.84 -5,5.3 -5,7.37c0,3.11 2.38,5.13 5,5.13s5,-2.02 5,-5.13C14.5,11.3 12.83,8.84 9.5,6zM17,2v3h-3v2h3v3h2V7h3V5h-3V2h-2z"
     case task = "M9,16.17L4.83,12l-1.42,1.41L9,19L21,7l-1.41,-1.41z"
     case mark = "M3,12c1.8,-3.6 5.4,-5.5 9.3,-5c2.6,0.33 4.6,1.9 5.9,3.6L21.5,7.5v9l-3.3,-3.1c-1.3,1.7 -3.3,3.27 -5.9,3.6C8.4,17.5 4.8,15.6 3,12zM7,11.2a1.2,1.2 0,1 0,2.4 0a1.2,1.2 0,1 0,-2.4 0z"
     case falling = "M16,18l2.29,-2.29 -4.88,-4.88 -4,4L2,7.41 3.41,6l6,6 4,-4 6.3,6.29L22,12v6z"
@@ -86,6 +87,7 @@ enum Icon: String {
     static func kind(_ k: String) -> Icon {
         switch k {
         case "wc": return .wc
+        case "topoff": return .topoff
         case "feed": return .feed
         case "gear": return .gear
         case "dose": return .dose
