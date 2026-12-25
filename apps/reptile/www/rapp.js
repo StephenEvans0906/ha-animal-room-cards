@@ -49,12 +49,14 @@
   const refresh = () => { model = M.build(db.lists, { today: today(), settings: db.settings }); return model; };
 
   // ---------- toast ----------
-  let toastT = null, undoFn = null;
-  function toast(msg, undo) {
-    $("toastmsg").textContent = msg; undoFn = undo || null;
+  let toastT = null, undoFn = null, goFn = null;
+  // act (optional): a second button {label, fn}, e.g. the add toast's "Arrival Checklist"
+  function toast(msg, undo, act) {
+    $("toastmsg").textContent = msg; undoFn = undo || null; goFn = act ? act.fn : null;
     $("toastact").classList.toggle("hidden", !undo);
+    const tg = $("toastgo"); if (tg) { tg.classList.toggle("hidden", !act); tg.textContent = act ? act.label : ""; }
     $("toast").classList.remove("hidden");
-    clearTimeout(toastT); toastT = setTimeout(() => { $("toast").classList.add("hidden"); undoFn = null; }, undo ? 7000 : 3500);
+    clearTimeout(toastT); toastT = setTimeout(() => { $("toast").classList.add("hidden"); undoFn = null; }, undo || act ? 7000 : 3500);
   }
 
   // ---------- saving: one at a time; a failed save puts everything back ----------
@@ -82,13 +84,13 @@
       /*@test*/if (LINK) LINK.changed();/*@end-test*/
       if (opts.close !== false) closeSheet();
       const after = db.snapshot();
-      toast(`✅ ${r.msg}`, opts.noUndo ? null : async () => {
+      toast(`${opts.icon || "✅"} ${r.msg}`, opts.noUndo ? null : async () => {
         while (holding) await hold;
         if (db.snapshot() !== after) { toast("⚠️ Can't Undo: Something Changed Since"); return; }
         db.restore(before);
         try { await db.save(); toast("↩️ Undone"); /*@test*/if (LINK) LINK.changed();/*@end-test*/ } catch (e) { db.restore(after); toast("⚠️ Couldn't Undo: The Phone Didn't Save"); }
         refresh(); render(); pushWidget(); scheduleReminders();
-      });
+      }, r.act);
       return true;
     } catch (e) {
       db.restore(before); refresh(); render();
@@ -415,6 +417,7 @@
       a.targets.forEach((t) => kv.push([t.label, fmtRange(t)]));
       if (a.lastReading) kv.push(["Last Reading", `${readingText(a.lastReading)} · ${M.ago(a.lastReading.date, model.today)}`]);
       else if (a.targets.length) kv.push(["Last Reading", "None Yet"]);
+      body += arrivalCard(a);
       body += `<div class="card"><div class="kv">${kv.map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join("")}</div></div>`;
       if (a.course) body += `<div class="trow s-${a.course.dosed ? "ok" : "due"}"><div class="tt"><div class="tn">💊 ${esc(a.course.what)}${a.course.doseMl ? ` · ${a.course.doseMl} mL` : ""}</div><div class="tx">Day ${a.course.day} Of ${a.course.days} · ${a.course.dosed ? "Dose Given Today" : "Dose Due Today"} · ${a.course.done} ${a.course.done === 1 ? "Dose" : "Doses"} So Far</div></div>${a.course.dosed || a.archived ? "" : `<div class="tdo"><button type="button" class="qb acc" data-act="dosegiven" data-id="${esc(a.id)}">Dose Given</button></div>`}</div>`;
       if (a.quarantine) body += `<div class="trow s-${a.quarantine.done ? "ok" : "soon"}"><div class="tt"><div class="tn">🚧 ${a.quarantine.done ? "Quarantine Done" : `Quarantine: Day ${a.quarantine.day} Of ${a.quarantine.days}`}</div><div class="tx">${a.quarantine.done ? `Ended ${esc(M.pretty(a.quarantine.ends, model.today))}` : `${a.quarantine.left} ${a.quarantine.left === 1 ? "Day" : "Days"} Left · Ends ${esc(M.pretty(a.quarantine.ends, model.today))} · Service This One Last`}</div></div>${a.archived ? "" : `<div class="tdo"><button type="button" class="qb" data-act="qend" data-id="${esc(a.id)}">End Quarantine</button></div>`}</div>`;
@@ -436,6 +439,20 @@
       body += `<div class="card"><div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${esc(v)}</span>`).join("")}</div></div><button type="button" class="btn wide" data-act="editanimal" data-id="${esc(a.id)}">✏️ Edit Details</button><button type="button" class="btn wide" data-act="photo" data-id="${esc(a.id)}">📷 ${photos[a.id] ? "Change Photo" : "Add A Photo"}</button>${a.archived ? `<button type="button" class="btn wide" data-act="unarchive" data-id="${esc(a.id)}">Bring Back From Archive</button>` : `<button type="button" class="btn wide ${ui.open === "arch:" + a.id ? "arm" : ""}" data-act="archive" data-id="${esc(a.id)}">${ui.open === "arch:" + a.id ? "Tap Again To Archive" : "🗃️ Archive"}</button>`}<button type="button" class="btn wide ${ui.open === "delanimal:" + a.id ? "arm" : "danger"}" data-act="delanimal" data-id="${esc(a.id)}">${ui.open === "delanimal:" + a.id ? `Tap Again: Delete ${esc(a.name)} And Its History` : "🗑️ Delete Animal"}</button>`;
     }
     return `<div class="apage">${appbar(a.name, a.archived ? "" : `<button type="button" class="tbtn" data-act="editanimal" data-id="${esc(a.id)}" aria-label="Edit ${esc(a.name)}">✏️</button>`, true)}<main>${photos[a.id] ? `<div class="hero">${photoHtml(a, true)}</div>` : `<div class="hero nophoto"><span class="noph" aria-hidden="true">${emoji(a)}</span>${a.archived ? "" : `<button type="button" class="btn" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`}</div>`}<div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}${quick}${tabs}${body}</main></div>`;
+  }
+  // New Arrival Checklist on the animal page: the offer (Start Checklist / Dismiss), the steps, or one Done line
+  function arrivalCard(a) {
+    const v = !a.archived && M.arrivalView(a.arrival, model.today); if (!v || v.state === "dismissed") return "";
+    const id = esc(a.id), dis = `<button type="button" class="qb" data-act="arrdismiss" data-id="${id}">Dismiss</button>`;
+    if (v.state === "offer") return `<section class="card arr" aria-labelledby="arr_h"><h3 id="arr_h">📋 New Arrival Checklist</h3><p class="small muted">${v.total} first-week steps for ${esc(a.name)}${a.guide && a.species ? `, from the ${esc(a.species)} guide` : ""}. Check them off as you go.</p><div class="arracts"><button type="button" class="qb acc" data-act="arrstart" data-id="${id}">Start Checklist</button>${dis}</div></section>`;
+    const open = !v.allDone || ui.arrOpen === a.id;
+    const head = v.allDone ? `<button type="button" class="arrline" data-act="arrline" data-id="${id}" aria-expanded="${open}">Arrival Checklist Done ✓ (${esc(M.pretty(v.doneOn))})</button>` : `<div class="arrhead"><h3 id="arr_h">📋 New Arrival Checklist</h3><span class="small muted">${v.count} Of ${v.total} Done</span></div>`;
+    if (!open) return `<section class="card arr done">${head}</section>`;
+    const rows = v.steps.map((st) => {
+      const hint = st.done ? "" : st.log === "weight" && a.trackWeight ? "Opens the weigh form." : st.log === "feed" && a.feedMode !== "none" ? "Checking it off logs a feed." : "";
+      return `<button type="button" class="arrstep${st.done ? " on" : ""}" aria-pressed="${st.done}" data-act="arrstep" data-id="${id}" data-k="${esc(st.k)}"><span class="arrbox" aria-hidden="true">${st.done ? "✓" : ""}</span><span class="arrtx"><b>${esc(st.t)}</b>${st.n ? `<span class="small muted">${esc(st.n)}</span>` : ""}${st.due ? `<span class="small arrdue${!st.done && st.dueDate < model.today ? " warn" : ""}">${esc(st.due)}</span>` : ""}${hint ? `<span class="small muted">${hint}</span>` : ""}</span></button>`;
+    }).join("");
+    return `<section class="card arr${v.allDone ? " done" : ""}"${v.allDone ? "" : ` aria-labelledby="arr_h"`}>${head}<div class="arrsteps">${rows}</div><div class="arracts">${dis}</div></section>`;
   }
   function weightChart(ws) {
     const pts = ws.slice(-24), w = 320, h = 120, pad = 18;
@@ -740,6 +757,8 @@
       return run(() => {
         const r = logEntry(x); if (!r.ok) return { error: r.error };
         if (pull) { const r2 = logEntry({ type: "freezer", item: pull, kind: "pull", qty: 1, animal: a.name, date: dt.v }); if (!r2.ok) return { error: r2.error }; }
+        const st = s.arr && a.id === s.id && type === "weight" ? arrivalMark(a, s.arr, true) : null; if (st && st.error) return st;
+        if (st) return { msg: `Logged: ${a.name} ${label} · Done: ${st.t}` };
         return { msg: `Logged: ${a.name} ${label}${pull ? ` · ${fzName(pull)} Taken From The Freezer` : none ? ` · The Freezer Shows No ${none} Left: Recount Or Log A Purchase` : ""}` };
       });
     }
@@ -796,6 +815,9 @@
           db.apply(plan); return { msg: `Saved ${name}` };
         }
         if (ch.tgt) { Object.keys(ch.tgt).forEach((k) => { if (ch.tgt[k] == null) delete ch.tgt[k]; }); if (!Object.keys(ch.tgt).length) delete ch.tgt; }
+        // New Arrival Checklist: offered for an animal that arrived in the last two weeks (not one kept for years)
+        const on = acq || today(), offer = M.daysBetween(on, today()) <= 14;
+        if (offer) { const ge = ch.guide && G() ? G().byId(ch.guide) : null; ch.arrival = { on, state: "offer", steps: M.arrivalSteps({ ...ch, feedMode: fmode }, ge, { others: model.active.length > 0 }), done: {} }; }
         const plan = L.update(db.forLogic(), { animal: name, add: true, changes: { ...ch, acquired: acq || today() } }, stamp());
         if (!plan.result.ok) return { error: plan.result.error };
         db.apply(plan);
@@ -803,7 +825,7 @@
         const nid = plan.adds[0] && M.P(plan.adds[0].description).id;
         if (nid) { delete photos[nid]; Promise.resolve().then(() => db.setPhoto(nid, null)).catch(() => {}); } // (a new animal has no photo yet)
         if (paid.v != null) { const r = logEntry({ type: "expense", what: name, price: paid.v, cat: "Animal", animal: name, date: acq || today() }); if (!r.ok) return { error: r.error }; }
-        return { msg: `Added ${name}` };
+        return { msg: `Added ${name}`, act: offer && nid ? { label: "Arrival Checklist", fn: () => arrivalOpen(nid) } : null };
       });
     }
     if (s.kind === "money") {
@@ -921,21 +943,55 @@
   const animalById = (id) => model.byId[id];
   function quickFeed(id) {
     const a = animalById(id); if (!a) return;
+    run(() => feedNow(a));
+  }
+  function feedNow(a) {
     const fz = a.freezerItem && model.freezer.find((f) => f.id === a.freezerItem);
-    run(() => {
-      const x = { type: "feed", animal: a.name, date: today() }; if (a.prey) x.prey = a.prey;
-      if (fz) x.freezer_item = fz.id; else x.from_shop = true;
-      if (fz && fz.grams) x.grams = fz.grams;
-      const r = logEntry(x); if (!r.ok) return { error: r.error };
-      // the freezer never goes below 0: with none counted, the feed is logged and the count is left for a Recount
-      const pull = fz && fz.count > 0;
-      if (pull) { const r2 = logEntry({ type: "freezer", item: fz.id, kind: "pull", qty: 1, animal: a.name, date: today() }); if (!r2.ok) return { error: r2.error }; }
-      return { msg: `Logged: ${a.name} Fed${pull ? ` · ${fz.name} Taken From The Freezer (${fz.count - 1} Left)` : fz ? ` · The Freezer Shows No ${fz.name} Left: Recount Or Log A Purchase` : ""}` };
-    });
+    const x = { type: "feed", animal: a.name, date: today() }; if (a.prey) x.prey = a.prey;
+    if (fz) x.freezer_item = fz.id; else x.from_shop = true;
+    if (fz && fz.grams) x.grams = fz.grams;
+    const r = logEntry(x); if (!r.ok) return { error: r.error };
+    // the freezer never goes below 0: with none counted, the feed is logged and the count is left for a Recount
+    const pull = fz && fz.count > 0;
+    if (pull) { const r2 = logEntry({ type: "freezer", item: fz.id, kind: "pull", qty: 1, animal: a.name, date: today() }); if (!r2.ok) return { error: r2.error }; }
+    return { msg: `Logged: ${a.name} Fed${pull ? ` · ${fz.name} Taken From The Freezer (${fz.count - 1} Left)` : fz ? ` · The Freezer Shows No ${fz.name} Left: Recount Or Log A Purchase` : ""}` };
   }
   function careDone(id, k) {
     const a = animalById(id), c = M.CARE.find((r) => r[0] === k); if (!a || !c) return;
     run(() => { const r = logEntry({ type: "care", animal: a.name, what: c[2], date: today(), extra: { care: k } }); return r.ok ? { msg: `Logged: ${a.name} ${c[2]}` } : { error: r.error }; });
+  }
+  // ---------- New Arrival Checklist: start, dismiss, check off (a feed step logs a feed; Weigh opens the weigh form) ----------
+  // arrivalMark runs inside run(): it saves the step's state on the animal (ReptileLogic update, like Edit) → the step or {error}
+  function arrivalMark(a, k, on) {
+    const it = db.lists.animals.find((x) => x.uid === a.uid), arr = it && M.cleanArrival(M.P(it.description).arrival);
+    const st = arr && arr.steps.find((x) => x.k === k); if (!st) return { error: "Not Saved: That Step Is Gone" };
+    const done = { ...arr.done }; if (on) done[k] = today(); else delete done[k];
+    const changes = { arrival: { ...arr, state: "open", done } };
+    // separating a new animal starts its quarantine (Quarantine on the animal page) from the arrival day
+    if (on && k === "quar" && !a.qSince) Object.assign(changes, { qSince: arr.on, qEnded: false });
+    const plan = L.update(db.forLogic(), { animal: a.name, changes }, stamp()); if (!plan.result.ok) return { error: plan.result.error };
+    if (plan.updates[0]) plan.updates[0].item = a.uid;
+    db.apply(plan); return { t: st.t, quar: !!changes.qSince };
+  }
+  function arrivalSet(id, state, msg) {
+    const a = animalById(id); if (!a || !a.arrival) return;
+    setAnimal(id, { arrival: { ...a.arrival, state } }, msg);
+  }
+  // the add toast's "Arrival Checklist": the animal's page with the checklist started
+  function arrivalOpen(id) {
+    const a = animalById(id); if (!a || !a.arrival) return;
+    go(() => { ui.tab = "animals"; ui.more = null; ui.animal = id; ui.atab = "overview"; });
+    if (a.arrival.state !== "open") arrivalSet(id, "open", "Arrival Checklist Started");
+  }
+  function arrivalStep(id, k) {
+    const a = animalById(id), v = a && M.arrivalView(a.arrival, model.today), st = v && v.steps.find((x) => x.k === k); if (!st) return;
+    if (st.done) { run(() => { const r = arrivalMark(a, k, false); return r.error ? r : { msg: `Not Done: ${r.t}` }; }, { icon: "↩️" }); return; }
+    if (st.log === "weight" && a.trackWeight) { openSheet("log", { id, type: "weight", arr: k }); return; }
+    run(() => {
+      const f = st.log === "feed" && a.feedMode !== "none" ? feedNow(a) : null; if (f && f.error) return f;
+      const r = arrivalMark(a, k, true); if (r.error) return r;
+      return { msg: `Done: ${r.t}${f ? " · Feed Logged" : ""}${r.quar ? " · Quarantine Started" : ""}` };
+    });
   }
   function doseGiven(id) {
     const a = animalById(id); if (!a || !a.course) return;
@@ -1071,7 +1127,7 @@
     const real = ev.isTrusted || W.__trustTaps;
     if (real && Date.now() - closedAt < 450 && !el.closest(".sheet")) return;
     // one-tap actions ignore a repeat within 1.5 s (a double tap logs once)
-    if (["quickfeed", "caredone", "dosegiven", "gearrep", "suplevel", "qend"].includes(act) && real) { const key = act + ":" + id + ":" + (el.dataset.care || el.dataset.g || el.dataset.v || ""); if (lastQuick.k === key && Date.now() - lastQuick.t < 1500) return; lastQuick = { k: key, t: Date.now() }; }
+    if (["quickfeed", "caredone", "dosegiven", "gearrep", "suplevel", "qend", "arrstep"].includes(act) && real) { const key = act + ":" + id + ":" + (el.dataset.care || el.dataset.g || el.dataset.v || el.dataset.k || ""); if (lastQuick.k === key && Date.now() - lastQuick.t < 1500) return; lastQuick = { k: key, t: Date.now() }; }
     // tap-twice actions: the first tap arms, a tap elsewhere disarms
     if (act === "delsup") {
       if (ui.open !== "delsup:" + id) { ui.open = "delsup:" + id; el.classList.remove("danger"); el.classList.add("arm"); el.textContent = "Tap Again To Remove"; return; }
@@ -1098,6 +1154,10 @@
       case "editanimal": openSheet("animal", { id }); break;
       case "log": { const k = el.dataset.kind; openSheet("log", { id: id || (ui.animal || ""), type: k && k !== "more" ? k : "feed" }); break; }
       case "quickfeed": quickFeed(id); break;
+      case "arrstart": arrivalSet(id, "open", "Arrival Checklist Started"); break;
+      case "arrdismiss": arrivalSet(id, "dismissed", "Arrival Checklist Dismissed"); break;
+      case "arrstep": arrivalStep(id, el.dataset.k); break;
+      case "arrline": ui.arrOpen = ui.arrOpen === id ? null : id; render(); break;
       case "caredone": careDone(id, el.dataset.care); break;
       case "unarchive": if (!Gate.canAddActive(model)) openSheet("pro"); else setAnimal(id, { archived: false }, `${animalById(id).name} Is Back`); break;
       case "photo": pickPhoto(id); break;
@@ -1180,6 +1240,7 @@
   }
   W.__reptileBack = back;
   $("toastact").addEventListener("click", () => { const f = undoFn; undoFn = null; $("toast").classList.add("hidden"); if (f) f(); });
+  if ($("toastgo")) $("toastgo").addEventListener("click", () => { const f = goFn; goFn = null; $("toast").classList.add("hidden"); if (f) f(); });
 
   // large text (Android font size up to 200%): when the screen is under ~21 lines of text wide, "bigtext" stacks the
   // two-column parts (facts, form rows, the studio row) and lets tabs wrap, so no word is ever cut in half

@@ -259,3 +259,17 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .cmp-v > div { flex: 1 1 9rem; min-width: 0; display: flex; flex-direction: column; overflow-wrap: break-word; }
 .cmp-o { margin-top: 4px; font-size: .86rem; color: var(--ok); font-weight: 600; }
 .cmp-o.none { color: var(--warn); }
+/* New Arrival Checklist (animal page): a quiet card, big check rows (48px+), one line once done */
+.arr h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.arr .arracts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.arr .arrhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; justify-content: space-between; }
+.arrsteps { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.arrstep { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; width: 100%; padding: 10px 12px; text-align: left; border-radius: 12px; border: 1px solid var(--line); background: #0e2214; color: inherit; font: inherit; }
+.arrstep .arrbox { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--soft); display: grid; place-items: center; font-weight: 800; }
+.arrstep.on .arrbox { background: var(--ok); border-color: var(--ok); color: #06140a; }
+.arrstep.on b { color: var(--soft); }
+.arrstep .arrtx { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.arrstep .arrdue { color: var(--blue); }
+.arrstep .arrdue.warn { color: var(--warn); }
+.arrline { min-height: 48px; width: 100%; text-align: left; padding: 0 4px; border: 0; background: none; color: var(--ok); font: inherit; font-weight: 700; }
+.arr.done { padding-top: 4px; padding-bottom: 4px; }
