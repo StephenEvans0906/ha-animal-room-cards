@@ -565,7 +565,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   const ib = (id, icon, label, extra = "") => `<button class="ib" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon)}</button>`;
   // an overflow menu: items [{id, icon, label, attrs, danger}], with an invisible backdrop that closes it
   const menu = (items) => `<button class="amenu-back" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu" role="menu">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="${x.danger ? "danger" : ""}">${ic(x.icon, 22)}<span>${esc(x.label)}</span></button>`).join("")}</div>`;
-  const KIND_ICON = { wc: "drop", topoff: "topoff", feed: "food", test: "flask", gear: "wrench", filter: "cycle", dose: "dropper", treat: "pill", quar: "health", trim: "scissors", note: "note", added: "fish", loss: "health", photo: "camera", expense: "receipt", sale: "dollar" };
+  const KIND_ICON = { wc: "drop", topoff: "topoff", feed: "food", test: "flask", gear: "wrench", filter: "cycle", dose: "dropper", treat: "pill", quar: "health", trim: "scissors", note: "note", added: "fish", loss: "health", health: "health", photo: "camera", expense: "receipt", sale: "dollar" };
   const GROUP_SHOW = { Invert: "Invertebrates" };
   // a tank with no photo: its frame shows water tinted by the tank's group, a waterline and a few bubbles (drawn, never a fake photo)
   const GROUP_ART = { Fish: { cls: "g-fish", icon: "fish", label: "Fish" }, Amphibian: { cls: "g-amphibian", icon: "newt", label: "Amphibian" }, Shrimp: { cls: "g-shrimp", icon: "shrimp", label: "Shrimp" }, Invert: { cls: "g-invert", icon: "shrimp", label: "Invertebrates" }, Other: { cls: "g-other", icon: "tank", label: "Tank" } };
@@ -617,16 +617,19 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const dueNow = d.due.filter((r) => r.kind !== "feed"), feeding = d.due.filter((r) => r.kind === "feed");
     const grp = (title, html, id) => (html ? `<section aria-labelledby="${id}"><h2 class="gh" id="${id}">${esc(title)}</h2>${html}</section>` : "");
     const upcoming = d.upcoming.map((g) => `<h3 class="gh" style="font-weight:500;margin-top:12px">${esc(g.label)}</h3>${g.rows.map((r) => `<div class="task"><button class="trow" data-todayopen="${esc(r.key)}" data-upcoming="1" aria-label="${esc(g.label)}: ${esc(r.title)}, ${esc(r.sub)}"><span class="ti">${ic(KIND_ICON[r.kind] || "note", 22)}</span><span class="tx"><span class="t">${esc(r.title)}</span><span class="s">${esc(r.sub)}</span></span></button></div>`).join("")}`).join("");
+    // open health cases (the Health Log): one row each, opening its tank
+    const hl = card.hlOpenAll ? card.hlOpenAll() : [];
+    const hlSec = grp("Health", hl.map((x) => `<div class="task"><button class="trow" data-open="${esc(x.uid)}" aria-label="Health Case: ${esc(x.title)}, ${esc(x.tank)}${x.day ? `, Day ${x.day}` : ""}"><span class="ti">${ic("health", 22)}</span><span class="tx"><span class="t">${esc(x.title)}</span><span class="s">${esc(x.tank)}${x.day ? ` · Day ${x.day}` : ""}</span></span></button></div>`).join(""), "thealth");
     const body = !total && !d.upcoming.length
       ? (() => { // no tank has a schedule ("No Reminders" at setup): say so, not "All Caught Up"
         const live = card._model().tanks.filter((t) => !t.archived && !t.broken && !t.planned);
         const sched = live.some((t) => +t.wcDays > 0 || +t.testDays > 0 || +t.feedDays > 0 || (t.gear || []).some((g) => +g.every > 0) || (Array.isArray(t.doses) && t.doses.length));
         return live.length && !sched ? `<div class="tempty">${ic("check")}<b>Nothing Scheduled Yet</b>Set how often you change water in a tank's Edit Tank → Schedules, and it shows here when it's due.</div>`
-          : `<div class="tempty">${ic("check")}<b>All Caught Up</b>Nothing is due in the next week.</div>`; })()
+          : `<div class="tempty">${ic("check")}<b>All Caught Up</b>Nothing is due in the next week.</div>`; })() + hlSec
       : `${total ? `<div class="prog"><div class="bar" role="progressbar" aria-label="Done Today" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${doneN}" aria-valuetext="${doneN} Of ${total} Done"><i style="width:${total ? Math.round((100 * doneN) / total) : 0}%"></i></div><span>${doneN} Of ${total} Done</span></div>` : `<div class="tempty" style="margin-top:8px">${ic("check")}<b>Nothing Due Today</b></div>`}
         ${grp("Due Now", listHtml(dueNow), "tdue")}${grp("Feeding", listHtml(feeding), "tfeed")}${grp("Done Today", d.done.map(doneHtml).join(""), "tdone")}
         ${!pro && d.due.some((r) => !r.open) ? `<div class="todayfoot"><button class="primary alt" id="todaypro">${ic("star", 20)}Log These From Here With Siphon Pro</button></div>` : ""}
-        ${grp("Upcoming", upcoming, "tup")}`;
+        ${hlSec}${grp("Upcoming", upcoming, "tup")}`;
     // supplies running low: one quiet line, each name opens its supply
     const runLow = (d.runLow || []).length ? `<div class="todayrun" role="group" aria-label="Running Low"><span class="trl">Running Low:</span>${d.runLow.map((x) => `<button class="trb" data-supopen="${esc(x.uid)}" aria-label="${esc(x.name)}, ${esc(x.when)}">${esc(x.name)}${x.when ? ` · ${esc(x.when)}` : ""}</button>`).join("")}</div>` : "";
     return `${appBar("Today", ib("searchbtn", "search", "Search"), { large: true, date: d.dateLong })}<div class="apage" id="today">${body}${runLow}</div>`;
@@ -776,7 +779,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   }
 
   // ---------- Log sheet ----------
-  const KINDS = [["wc", "Water Change"], ["topoff", "Top Off"], ["feed", "Fed"], ["test", "Test"], ["filter", "Filter"], ["trim", "Trim"], ["treat", "Treat"], ["dose", "Dosed"], ["note", "Note"], ["added", "Livestock"], ["loss", "Loss"], ["photo", "Photo"], ["expense", "Purchase"], ["sale", "Sale"]];
+  const KINDS = [["wc", "Water Change"], ["topoff", "Top Off"], ["feed", "Fed"], ["test", "Test"], ["filter", "Filter"], ["trim", "Trim"], ["treat", "Treat"], ["health", "Health"], ["dose", "Dosed"], ["note", "Note"], ["added", "Livestock"], ["loss", "Loss"], ["photo", "Photo"], ["expense", "Purchase"], ["sale", "Sale"]];
   // what can be logged for several tanks at once (a water test's values differ per tank; livestock, photos and money are one tank's)
   const MULTI_KINDS = ["wc", "topoff", "feed", "dose", "note", "filter", "trim", "treat"];
   function logSheet(card, tanksIn) {

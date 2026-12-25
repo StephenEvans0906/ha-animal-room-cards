@@ -83,6 +83,12 @@
     ["log-water-change", async function () { await logKind("wc"); }, "last"],
     ["log-water-test", async function () { await logKind("test"); }, "first"],
     ["log-livestock", async function () { await logKind("added"); }, "first"],
+    ["log-loss", async function () { await logKind("loss"); }, "last"],
+    ["log-health", async function () { await logKind("health"); }, "first"],
+    // (Cause Of Loss and the Health Log, tests 2020-2023: an open case on the tank page and on Today)
+    ["tank-health", async function () { var r = await card()._hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "fish_log", service_data: { tank: BS, type: "health", what: "Neon Tetra", note: "Two fish with salt grains on their fins", extra: { symptoms: ["White Spots", "Clamped Fins"] } }, return_response: true }); void r; await wait(300); await tank(BS); }],
+    ["today-health", async function () { await nav("nav_today"); }],
+    ["tank-losses", async function () { await card()._hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "fish_log", service_data: { tank: BS, type: "loss", what: "Ember Tetras", count: 1, extra: { cause: "disease" } }, return_response: true }); await wait(300); await tank(BS, "livestock"); }],
     ["log-several", async function () { await logKind("", true); }],
     ["money", async function () { await nav("nav_money"); }],
     ["money-add", async function () { await nav("nav_money"); await click("#moneyadd"); }],

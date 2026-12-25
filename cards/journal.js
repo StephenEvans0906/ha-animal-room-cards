@@ -110,6 +110,9 @@
   //   rowPhotos [{name, data, at}] }], money: [{kind: "spend" | "sale", date, price, cat, tankId, what}] }
   const showOf = (s) => { const out = { ...DEFAULT_SHOW }; if (s && typeof s === "object") Object.keys(out).forEach((k) => { if (typeof s[k] === "boolean") out[k] = s[k]; }); return out; };
   const LIVE = (d) => ["added", "birth", "loss", "count", "sale"].includes(d.type);
+  // a Loss's cause and a health case's outcome, as the Fish card says them (HL_CAUSES there)
+  const CAUSE = { disease: "Disease", age: "Old Age", jumped: "Jumped", water: "Water Quality", aggression: "Aggression", new: "New Arrival", unknown: "Unknown", other: "Other" };
+  const OUTCOME = { recovered: "Recovered", lost: "Lost" };
   const facts = (data, opts) => {
     const d0 = data || {}, today = realDate(d0.today) ? d0.today : localYmd(Date.now());
     const tanks = (Array.isArray(d0.tanks) ? d0.tanks : []).filter((t) => t && t.id != null);
@@ -136,7 +139,7 @@
       // breeding seen (the app's Breeding view): Berried, Spawn (eggs laid), Fry Seen; none of them change a count
       const BREED = { berried: "Berried", spawn: "Spawn", fry: "Fry Seen" };
       const breeding = logs.filter((l) => BREED[l.type]).map((l) => ({ date: l.date, what: name(l, "Livestock"), kind: BREED[l.type], count: cnt(l) }));
-      const losses = of("loss").filter((l) => l.move !== "out").map((l) => ({ date: l.date, what: name(l, "Livestock"), count: cnt(l) }));
+      const losses = of("loss").filter((l) => l.move !== "out").map((l) => ({ date: l.date, what: name(l, "Livestock"), count: cnt(l), ...(CAUSE[l.cause] ? { cause: CAUSE[l.cause] } : {}) }));
       const sold = of("sale").map((l) => ({ date: l.date, what: name(l, "Sale"), count: cnt(l), to: l.move === "out" ? "" : str(l.platform), price: num(l.price) }))
         .concat(of("loss").filter((l) => l.move === "out").map((l) => ({ date: l.date, what: name(l, "Livestock"), count: cnt(l), to: `Moved To ${str(l.moveTankName) || "Another Tank"}`, price: null, move: true })))
         .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -159,6 +162,7 @@
         else if (l.type === "trim") maint.push({ date: l.date, kind: "Plants", what: str(l.what) && key(l.what) !== "plants" ? str(l.what) : "All Plants", detail: "Trimmed" });
         else if (l.type === "treat") maint.push({ date: l.date, kind: "Treatment", what: name(l, "Treatment"), detail: [num(l.days) ? `${num(l.days)}-Day Course` : "Course", num(l.amount) != null ? `${fmtV(num(l.amount))}${str(l.unit) ? " " + str(l.unit) : ""}` : ""].filter(Boolean).join(" · ") });
         else if (l.type === "note" && l.treatEnd) maint.push({ date: l.date, kind: "Treatment", what: str(l.note) || "Course Ended", detail: "" });
+        else if (l.type === "health") { const sy = Array.isArray(l.symptoms) ? l.symptoms.filter((x) => typeof x === "string" && x) : []; maint.push({ date: l.date, kind: "Health", what: sy.length ? sy.join(", ") : str(l.note) || "Health Case", detail: [str(l.what), OUTCOME[l.outcome] ? `${OUTCOME[l.outcome]}${realDate(l.closed) ? ` ${shortDate(l.closed)}` : ""}` : "Ongoing"].filter(Boolean).join(" · ") }); }
       });
       const doseMap = new Map();
       of("dose").forEach((l) => { const k = key(l.what) || "dose"; const x = doseMap.get(k) || { what: name(l, "Dose"), n: 0, last: "" }; x.n++; x.last = l.date; doseMap.set(k, x); });
@@ -424,8 +428,9 @@
         if (t.sold.length) table([{ label: "Date", w: 78 }, { label: "Animal", bold: true }, { label: "Count", w: 48, align: "right" }, { label: "To", w: 132, drop: true }, { label: "Price", w: 62, align: "right", drop: true }],
           t.sold.map((a) => [shortDate(a.date), a.what, a.count != null ? fmtN(a.count) : "–", a.to || "–", a.price != null ? money(a.price) : "–"]), { title: "Sold And Moved On" });
         // losses, said quietly: a soft list, no colours, and they can be left out
-        if (P("losses") && t.losses.length) table([{ label: "Date", w: 78 }, { label: "Animal", bold: true }, { label: "Count", w: 60, align: "right" }],
-          t.losses.map((a) => [shortDate(a.date), a.what, a.count != null ? fmtN(a.count) : "1"]), { title: "In Memory" });
+        const why = t.losses.some((a) => a.cause); // (a Cause column only when one was said)
+        if (P("losses") && t.losses.length) table([{ label: "Date", w: 78 }, { label: "Animal", bold: true }, ...(why ? [{ label: "Cause", w: 96 }] : []), { label: "Count", w: 60, align: "right" }],
+          t.losses.map((a) => [shortDate(a.date), a.what, ...(why ? [a.cause || "–"] : []), a.count != null ? fmtN(a.count) : "1"]), { title: "In Memory" });
       }
       // photos next: they're the part people look at first
       if (P("photos") && galleryN(t)) gallery(t);

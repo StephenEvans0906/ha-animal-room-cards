@@ -6,12 +6,12 @@ const { esc, parse, todayStr, dnum, DAY, addDays, daysBetween, nextSat, pretty, 
 
 const SINCE = new Map(); // _appCardFacts' "Since Mon YYYY" by start date
 const F_TANKS = "todo.fish_tanks", F_LOG = "todo.fish_log", F_SUP = "todo.fish_supplies", F_DEL = "todo.fish_deleted";
-const F_LABEL = { wc: "Water Change", topoff: "Top Off", test: "Test", feed: "Fed", loss: "Loss", birth: "Birth", berried: "Berried", molt: "Molt", filter: "Filter Clean", dose: "Dose", treat: "Treatment", sale: "Sale", expense: "Purchase", count: "Count", added: "Added", note: "Note", trim: "Trim", spawn: "Spawn", fry: "Fry Seen" };
+const F_LABEL = { wc: "Water Change", topoff: "Top Off", test: "Test", feed: "Fed", loss: "Loss", birth: "Birth", berried: "Berried", molt: "Molt", filter: "Filter Clean", dose: "Dose", treat: "Treatment", health: "Health", sale: "Sale", expense: "Purchase", count: "Count", added: "Added", note: "Note", trim: "Trim", spawn: "Spawn", fry: "Fry Seen" };
 // kinds only the Siphon app offers (its Breeding view): the dashboard's Log Something and Edit Entry pickers leave them out
 // (an entry of one synced from the app still shows by its name)
-const F_APP_EV = ["spawn", "fry"];
+const F_APP_EV = ["spawn", "fry", "health"]; // (Health: cases are opened in the app; the dashboard shows them and closes them)
 const F_FIELDS = {
-  wc: ["pct"], topoff: ["gal", "what"], test: [], feed: ["what", "amount", "unit"], loss: ["what", "count"], birth: ["what", "count"], berried: ["count"], molt: ["what"], filter: ["what"], dose: ["what", "amount", "unit"], treat: ["what", "days", "amount", "unit"],
+  wc: ["pct"], topoff: ["gal", "what"], test: [], feed: ["what", "amount", "unit"], loss: ["what", "count"], birth: ["what", "count"], berried: ["count"], molt: ["what"], filter: ["what"], dose: ["what", "amount", "unit"], treat: ["what", "days", "amount", "unit"], health: ["what"],
   sale: ["what", "count", "price", "buyer", "cat"], expense: ["what", "count", "price", "cat"], count: ["what", "count"], added: ["what", "count", "price"], note: [], trim: ["what"], spawn: ["what", "count"], fry: ["what", "count"],
 };
 // a top off's water, offered in Log Something's Water box (anything typed is kept as typed)
@@ -20,10 +20,10 @@ const TOP_WATER = ["RO/DI", "Tap", "Dechlorinated Tap", "Distilled", "Rain"];
 const fFields = (ev, app) => (app && ev === "berried" ? ["what", "count"] : F_FIELDS[ev] || []);
 const F_NUM = ["count", "pct", "price", "amount", "days", "gal"];
 const F_PH = { what: "What", count: "How many", pct: "Percent changed", gal: "Gallons added", price: "Price $ (total)", buyer: "Buyer / from", amount: "Amount", unit: "Unit", days: "Days" };
-const F_PH_BY = { molt: { what: "Who molted (e.g. Prawn, Pluto)" }, berried: { count: "Berried females seen" }, spawn: { count: "Eggs (if known)" }, fry: { count: "How many (if known)" }, count: { count: "How Many Now" }, expense: { what: "What (e.g. FX4 Impeller)", price: "Total $ Incl. Ship/Tax" }, filter: { what: "Which (Blank = All)" }, topoff: { gal: "Blank = Not Measured", what: "e.g. RO/DI, Tap" }, dose: { what: "Product (e.g. Prime)" }, treat: { what: "Medicine (e.g. Paraguard)", days: "Course Length (e.g. 7)" }, feed: { what: "Food (e.g. Pellets)" } };
+const F_PH_BY = { health: { what: "Blank = Whole Tank" }, molt: { what: "Who molted (e.g. Prawn, Pluto)" }, berried: { count: "Berried females seen" }, spawn: { count: "Eggs (if known)" }, fry: { count: "How many (if known)" }, count: { count: "How Many Now" }, expense: { what: "What (e.g. FX4 Impeller)", price: "Total $ Incl. Ship/Tax" }, filter: { what: "Which (Blank = All)" }, topoff: { gal: "Blank = Not Measured", what: "e.g. RO/DI, Tap" }, dose: { what: "Product (e.g. Prime)" }, treat: { what: "Medicine (e.g. Paraguard)", days: "Course Length (e.g. 7)" }, feed: { what: "Food (e.g. Pellets)" } };
 // labels over the Log Something boxes (the box's placeholder is gone once something is typed)
 const F_LBL = { what: "What", count: "How Many", pct: "Percent Changed", gal: "Gallons Added", price: "Total Price $", buyer: "Buyer", amount: "Amount", unit: "Unit", cat: "Category", days: "Days" };
-const F_LBL_BY = { molt: { what: "Who Molted" }, berried: { what: "Which Animals", count: "Berried Females Seen" }, spawn: { what: "Which Animals", count: "Eggs (If Known)" }, fry: { what: "Which Animals", count: "Fry Seen (If Known)" }, count: { count: "How Many Now" }, expense: { price: "Total $ (Incl. Ship / Tax)" }, filter: { what: "Which Filter (Blank = All)" }, topoff: { gal: "Gallons Added (Optional)", what: "Water (Optional)" }, dose: { what: "Product" }, treat: { what: "Medicine", days: "Course Length (Days)", amount: "Dose Amount (Optional)" }, feed: { what: "Food" }, trim: { what: "What Was Trimmed" } };
+const F_LBL_BY = { health: { what: "Which Animals (Optional)" }, molt: { what: "Who Molted" }, berried: { what: "Which Animals", count: "Berried Females Seen" }, spawn: { what: "Which Animals", count: "Eggs (If Known)" }, fry: { what: "Which Animals", count: "Fry Seen (If Known)" }, count: { count: "How Many Now" }, expense: { price: "Total $ (Incl. Ship / Tax)" }, filter: { what: "Which Filter (Blank = All)" }, topoff: { gal: "Gallons Added (Optional)", what: "Water (Optional)" }, dose: { what: "Product" }, treat: { what: "Medicine", days: "Course Length (Days)", amount: "Dose Amount (Optional)" }, feed: { what: "Food" }, trim: { what: "What Was Trimmed" } };
 // the livestock line on a tile: a shrimp tank's estimate or total; otherwise the two biggest groups and how many more
 // "today", "3d ago" as a label: "Today", "3d Ago"
 const agoT = (s) => ago(s).replace(/(^|\s)([a-z])/g, (m, sp, c) => sp + c.toUpperCase());
@@ -695,6 +695,15 @@ const parsePlantNote = (text) => {
 const CATS = ["Shrimp", "Fish", "Snails", "Inverts", "Plants", "Equipment", "Other"];
 // log types where "what" is one of the tank's animals: pick it from a list instead of typing it again
 // a Move is a Loss + an Added marked move: "out" / "in"; shown as Moved Out / Moved In
+// Cause Of Loss and the Health Log (tests 2020-2025): a Loss may carry `cause` (one of HL_CAUSES' keys; older entries
+// have none and show as Not Set); a health case is a `health` entry (`symptoms`: the chips' words, `what`: which animals,
+// `outcome`: absent while open (Ongoing), "recovered" or "lost", with `closed`: the date); a Treatment or Loss started from
+// a case carries `health`: the case's id. Its photos are under entry:<case id>.
+const HL_CAUSES = [["disease", "Disease"], ["age", "Old Age"], ["jumped", "Jumped"], ["water", "Water Quality"], ["aggression", "Aggression"], ["new", "New Arrival"], ["unknown", "Unknown"], ["other", "Other"]];
+const HL_SYMPTOMS = ["White Spots", "Clamped Fins", "Gasping", "Not Eating", "Hiding", "Bloating", "Fin Rot", "Fuzz", "Losing Color"];
+const hlCause = (k) => (HL_CAUSES.find((x) => x[0] === k) || [])[1] || "";
+const hlOutcome = (d) => (d.outcome === "recovered" ? "Recovered" : d.outcome === "lost" ? "Lost" : "Ongoing");
+const hlSyms = (d) => (Array.isArray(d.symptoms) ? d.symptoms.filter((x) => typeof x === "string" && x) : []);
 const fLabel = (d) => (d && d.move === "out" ? "Moved Out" : d && d.move === "in" ? "Moved In" : F_LABEL[d && d.type] || (d && d.type));
 const F_PICK = ["loss", "sale", "count", "added", "birth", "molt"];
 const fPick = (ev, app) => F_PICK.includes(ev) || (app && ["berried", "spawn", "fry"].includes(ev)); // (the app: the Breeding kinds pick the animals too)
@@ -1915,7 +1924,7 @@ class FishRoomCard extends RoomCardBase {
         if (d.dosed === true) dosedOn.add(d.date); // logged with "Dosed Today" ticked: that day's dose
         // the note that ended it (End Course): the course stops on that note's date
         const endNote = treatEnded.has(id) ? mine.find((e) => e._d.treatEnd != null && String(e._d.treatEnd) === id && realDate(e._d.date)) : null;
-        return { id, what: d.what || "Treatment", start: d.date, days, end: addDays(d.date, days), ended: treatEnded.has(id), endedOn: endNote ? endNote._d.date : null, amount: d.amount, unit: d.unit, dosedOn };
+        return { id, what: d.what || "Treatment", start: d.date, days, end: addDays(d.date, days), ended: treatEnded.has(id), endedOn: endNote ? endNote._d.date : null, amount: d.amount, unit: d.unit, dosedOn, health: d.health };
       }).filter(Boolean);
       const treatRun = t.planned ? [] : treats.filter((x) => !x.ended && x.start <= today && x.end > today).map((x) => ({ ...x, day: daysBetween(x.start, today) + 1, dosedToday: x.dosedOn.has(today) }));
       // courses that ended in the last 7 days: "Finished X: N Of M Doses Given" (M = the days it ran)
@@ -2175,7 +2184,7 @@ class FishRoomCard extends RoomCardBase {
     if (!r1.ok) { s.busy = null; this._toast(this._failTxt(r1.error)); this._render(); return; } // the order stays open
     let warn = "";
     if (doa > 0) {
-      const r2 = await this._script("fish_log", { ...base, type: "loss", count: doa, note: "Dead On Arrival", extra: { orderId: d.id } });
+      const r2 = await this._script("fish_log", { ...base, type: "loss", count: doa, note: "Dead On Arrival", extra: { orderId: d.id, cause: "new" } });
       if (!r2.ok) warn += ` · ⚠️ Dead On Arrival Not Logged: ${r2.error || "unknown error"}`;
     }
     const it2 = this._items(F_LOG).find((x) => x.uid === uid) || it, old = parse(it2.description) || {};
@@ -2541,6 +2550,8 @@ class FishRoomCard extends RoomCardBase {
     const anyP = (o) => Object.keys(o).some((k) => k.startsWith("p_") && has(o, k));
     if (d.type === "test" && !anyP(d) && (newType || anyP(old))) return "⚠️ Enter At Least One Test Result";
     if (["loss", "sale", "added", "birth"].includes(d.type) && d.count === 0 && (old.count !== 0 || newType)) return "⚠️ Count Must Be At Least 1";
+    // a health case closed or opened again here: its closing date follows (closed today)
+    if (d.type === "health") { if (d.outcome && d.outcome !== old.outcome) d.closed = todayStr(); if (!d.outcome) delete d.closed; }
     return "";
   }
   // a sale / expense saved without a category is shown (and kept) as Other
@@ -2582,6 +2593,8 @@ class FishRoomCard extends RoomCardBase {
     keys.forEach((k) => f.push([k, (F_LBL_BY[ty] && F_LBL_BY[ty][k]) || (F_LBL_BY[d.type] && F_LBL_BY[d.type][k]) || (k === "cat" ? "Category" : F_LBL[k] || F_PH[k]), k === "cat" ? "select" : F_NUM.includes(k) ? "num" : ""]));
     // Money's optional fields (only in Edit Entry; the Sale and Purchase forms have them too)
     if (ty === "sale") f.push(["platform", "Platform"], ["fee", "Fees $", "num"]);
+    if (ty === "loss" && !d.move) f.push(["cause", "Cause", "select"]);
+    if (ty === "health") f.push(["outcome", "Outcome", "select"]);
     if (ty === "expense" || (ty === "added" && d.price != null && d.price !== "")) f.push(["seller", "From"], ["platform", "Platform"]);
     if (d.type === "test") {
       const tk = this._tankRec(d.tankId).rec || {};
@@ -2634,6 +2647,8 @@ class FishRoomCard extends RoomCardBase {
   _editOptions(k, d) {
     // a value this version doesn't know (a newer backup) is offered as it is, so a save leaves it alone
     if (k === "type") return Object.keys(F_LABEL).filter((t) => this._app() || (d && t === d.type) || !F_APP_EV.includes(t)).map((t) => [t, d && d.move && t === d.type ? fLabel(d) : F_LABEL[t]]).concat(d && d.type && !F_LABEL[d.type] ? [[txt(d.type), txt(d.type)]] : []);
+    if (k === "cause") return [["", "Not Set"], ...HL_CAUSES].concat(d && d.cause && !hlCause(d.cause) ? [[txt(d.cause), txt(d.cause)]] : []);
+    if (k === "outcome") return [["", "Ongoing"], ["recovered", "Recovered"], ["lost", "Lost"]].concat(d && d.outcome && !["recovered", "lost"].includes(d.outcome) ? [[txt(d.outcome), txt(d.outcome)]] : []);
     if (k === "cat") return [...new Set(CATS.concat(EXP_CATS, d && d.cat ? [txt(d.cat)] : []))].filter(Boolean).map((c) => [c, window.ARC.showLabel(c)]);
     if (k === "tankId") return [["", "General (No Tank)"]].concat(this._items(F_TANKS).map((t) => [parse(t.description).id, t.summary]).sort((a, b) => a[1].localeCompare(b[1])));
     return [];
@@ -2650,6 +2665,8 @@ class FishRoomCard extends RoomCardBase {
     if (d.type === "topoff" && +d.gal > 0) out += ` · ${fmtNum(+d.gal)} gal`;
     if (d.price != null && d.price !== "" && isFinite(+d.price)) out += ` · ${fmtMoney(d.price)}`;
     if (d.type === "treat" && d.days) out += ` · ${d.days} Day${+d.days === 1 ? "" : "s"}`;
+    if (d.type === "loss" && hlCause(d.cause)) out += ` · ${hlCause(d.cause)}`;
+    if (d.type === "health") { if (hlSyms(d).length) out += ` · ${hlSyms(d).join(", ")}`; if (d.outcome) out += ` · ${hlOutcome(d)}`; }
     if (d.amount != null && d.amount !== "") out += ` · ${fmtNum(d.amount)}${d.unit ? ` ${d.unit}` : ""}`;
     this._paramsTxt(d).forEach((x) => { out += ` · ${x}`; });
     return out;
@@ -2667,6 +2684,8 @@ class FishRoomCard extends RoomCardBase {
     if (d.type === "topoff" && +d.gal > 0) bits.push(`${fmtNum(+d.gal)} gal`);
     if (d.price != null && d.price !== "") bits.push(fmtMoney(d.price));
     if (d.type === "treat" && d.days) bits.push(`${d.days} Day${+d.days === 1 ? "" : "s"}`);
+    if (d.type === "loss" && hlCause(d.cause)) bits.push(hlCause(d.cause));
+    if (d.type === "health") { if (hlSyms(d).length) bits.push(hlSyms(d).join(", ")); if (d.outcome) bits.push(hlOutcome(d)); }
     if (d.amount != null && d.amount !== "") bits.push(`${fmtNum(d.amount)}${d.unit ? ` ${d.unit}` : ""}`);
     bits.push(...this._paramsTxt(d));
     if (d.buyer) bits.push(`→ ${d.buyer}`);
@@ -4801,6 +4820,7 @@ class FishRoomCard extends RoomCardBase {
       (t.livestock || []).forEach((x) => { if (x && x.name != null) keys.add(P.rowKey(t.id, this._phRid(t, x))); });
       // a merged plant's photos may still be under an id merged into it (until they are moved): attached too
       (Array.isArray(t.plants2) ? t.plants2 : []).forEach((p) => { if (p && p.id != null) [p.id, ...(Array.isArray(p.ids) ? p.ids : [])].forEach((id) => keys.add(P.plantKey(t.id, id))); });
+      this._hlCases(t).forEach((l) => keys.add(this._hlKey(l._d.id))); // a health case's photos (entry:<case id>)
     });
     return (k) => keys.has(k) || loose.has(String(k).split(":")[1]);
   }
@@ -5515,7 +5535,7 @@ class FishRoomCard extends RoomCardBase {
         + (ev === "test" ? `<div class="inputs">${t.wp.map((p) => { const u = p.k === "temp" && p.unit == null ? `°${this._tempUnit()}` : wpUnit(p); return `<label class="tlab"><span class="tlname">${esc(wpName(p))}${u ? ` (${esc(u)})` : ""}</span><input id="f_p_${esc(p.k)}" inputmode="decimal" aria-label="${esc(wpName(p))}" placeholder="${esc(wpName(p))}${hasRange(p) ? ` (${esc(rangeTxt(p))})` : ""}"></label>`; }).join("")}</div><div class="ttimer" id="ttimer" role="group" aria-label="Test Timer" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0">${this._testTimerHtml()}</div>` : "")
         + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : ev === "trim" ? actPl.map((p) => p.name) : ev === "dose" ? [...new Set(t.doses.map((d) => d.what).concat(FERTS))] : ev === "treat" ? [...new Set(t.logs.filter((l) => l._d.type === "treat" && l._d.what).map((l) => l._d.what))] : ev === "feed" ? [t.food].filter(Boolean) : ev === "topoff" ? [...new Set(t.logs.filter((l) => l._d.type === "topoff" && l._d.what).map((l) => l._d.what).concat(TOP_WATER))] : lsNames).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
       const logFormHtml = `<select id="ev" aria-label="What To Log">${Object.keys(F_LABEL).filter((k) => APP || k === ev || !F_APP_EV.includes(k)).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
-        ${fieldHtml}${(ev === "added" || ev === "expense") && this._fitOn() ? `<div class="fitin" id="fitinline" role="status"></div>` : ""}${ev === "treat" ? `<label class="chk"><input type="checkbox" id="f_tdosed" ${s.tDosed === false ? "" : "checked"}> <span id="f_tdosedl">✅ Dosed Today</span></label>` : ""}<label class="lf">${ev === "note" ? "Note" : "Note (Optional)"}<input id="fnote"${ev === "trim" ? ' placeholder="e.g. 20 stems, 10 sold"' : ""}></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
+        ${fieldHtml}${(ev === "added" || ev === "expense") && this._fitOn() ? `<div class="fitin" id="fitinline" role="status"></div>` : ""}${ev === "treat" ? `<label class="chk"><input type="checkbox" id="f_tdosed" ${s.tDosed === false ? "" : "checked"}> <span id="f_tdosedl">✅ Dosed Today</span></label>` : ""}${this._hlFormHtml(t, ev)}<label class="lf">${ev === "note" ? "Note" : ev === "health" ? "What You See (Optional)" : "Note (Optional)"}<input id="fnote"${ev === "trim" ? ' placeholder="e.g. 20 stems, 10 sold"' : ev === "loss" ? ' placeholder="e.g. what happened"' : ""}></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>${this._calcOn() && { wc: 1, dose: 1, treat: 1 }[ev] ? `<div style="text-align:center;margin-top:8px"><button class="link small" data-calc="${ev === "treat" ? "med" : ev}">🧮 ${ev === "wc" ? "Water Change" : ev === "dose" ? "Dose" : "Medication"} Calculator</button></div>` : ""}`;
       const presetName = (WPRESETS.find((x) => x[0] === t.waterPreset) || [])[1];
       const feedInfo = t.feedDays ? `Every ${t.feedDays} Day${t.feedDays === 1 ? "" : "s"}${t.food ? ` · ${t.food}` : ""}${t.fastDays.length ? ` · Fasting ${t.fastDays.join(", ")}` : ""}` : t.food ? `${t.food} (No Schedule)` : "";
@@ -5605,8 +5625,8 @@ class FishRoomCard extends RoomCardBase {
         return `<div class="kv"><span>🧪 ${esc(x.what)}</span><span>${lastD ? `Last ${esc(pretty(lastD))} (${esc(agoT(lastD))})` : `<span class="muted">Never Logged</span>`}${dueTxt ? `<br><span class="small ${due.late ? "neg" : due.left === 0 ? "warnc" : "muted"}">${dueTxt}</span>` : ""}</span></div>`;
       }).join("")}`;
       const doseHist0 = doseHist; doseHist = `${doseHist0}${this._adTankHtml(t)}${this._seTankHtml(t)}`;
-      const ordHtml = !t.planned && (t.orders || []).length ? `${this._sect("On Order")}${t.orders.map((l) => this._orderHtml(l)).join("")}` : "";
-      const lsBlock = `${this._sect(`Livestock <button class="infob" id="lsinfo" aria-expanded="${!!s.lsInfo}" aria-controls="lsinfotxt" aria-label="How Counts Work">ⓘ</button>`, { rawTitle: true })}${s.lsInfo ? `<div class="muted small" id="lsinfotxt">Counts come from your log: Added, Birth, Loss, Sale and Count entries. ✏️ Edit sets one by hand.</div>` : ""}${lsHtml}`;
+      const ordHtml = this._hlBlockHtml(t, busy) + (!t.planned && (t.orders || []).length ? `${this._sect("On Order")}${t.orders.map((l) => this._orderHtml(l)).join("")}` : "");
+      const lsBlock = `${this._sect(`Livestock <button class="infob" id="lsinfo" aria-expanded="${!!s.lsInfo}" aria-controls="lsinfotxt" aria-label="How Counts Work">ⓘ</button>`, { rawTitle: true })}${s.lsInfo ? `<div class="muted small" id="lsinfotxt">Counts come from your log: Added, Birth, Loss, Sale and Count entries. ✏️ Edit sets one by hand.</div>` : ""}${lsHtml}${this._hlLossHtml(t)}`;
       const gearBlock = `${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : t.archived ? "" : `${this._sect("Equipment")}${this._onbEmpty("No Equipment Yet. Add a filter or heater to get cleaning reminders.", `<button class="primary alt small" data-onbfix="gear">🧽 Add Equipment</button>`)}`}`;
       const mapHtml = this._tankMapHtml(t);
       const blocksHtml = `${ordHtml}${lsBlock}${mapHtml}${waterHtml}${doseHist}${gearBlock}`;
@@ -5912,6 +5932,7 @@ class FishRoomCard extends RoomCardBase {
     }
     this._jnWire(t); // 📖 Tank Journal (its own block, see _jnHtml)
     if (!t) return;
+    this._hlWire(t); // Cause Of Loss and the Health Log
     // Tank Map: a plant's history, Restore, and checking the plants read from the old note (in Edit Tank)
     if (s.hiScroll) { s.hiScroll = false; const hi = r.querySelector(".hirow"); if (hi && hi.scrollIntoView) hi.scrollIntoView({ block: "center" }); } // an animal opened from Search
     r.getElementById("plreview")?.addEventListener("click", () => { s.editing = t.uid; this._render(); this.shadowRoot.getElementById("rows_pl")?.scrollIntoView({ block: "start" }); });
@@ -5926,7 +5947,7 @@ class FishRoomCard extends RoomCardBase {
     }));
     r.querySelector("[data-trimform]")?.addEventListener("click", () => { s.ev = "trim"; s.whatSel = null; s.trimSel = []; this._skipIds = F_NEW_EV; this._render(); this.shadowRoot.getElementById("ev")?.scrollIntoView({ block: "center" }); });
     r.getElementById("f_tdosed")?.addEventListener("change", (e) => { s.tDosed = !!e.target.checked; });
-    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.tDosed = null; s.whatSel = null; s.trimSel = []; s.fcatSet = false; s.catOpen = false; this._skipIds = F_NEW_EV; this._render(); });
+    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.tDosed = null; s.lossCause = null; s.hlSym = []; s.hlCase = null; s.whatSel = null; s.trimSel = []; s.fcatSet = false; s.catOpen = false; this._skipIds = F_NEW_EV; this._render(); });
     // the category follows the animal picked until it is set by hand
     r.getElementById("f_cat")?.addEventListener("change", () => { s.fcatSet = true; });
     r.getElementById("f_catchg")?.addEventListener("click", () => { s.catOpen = true; this._skipIds = /^f_cat$/; this._render(); });
@@ -6072,8 +6093,9 @@ class FishRoomCard extends RoomCardBase {
         if (names.length) d.what = names.join(", "); else delete d.what;
         if (picked.length) extra.plantIds = picked.map((p) => p.id);
       }
-      if (Object.keys(extra).length) { d.extra = extra; d.detail = detail; }
       const note = v("fnote"); if (note) d.note = note;
+      const hl = this._hlSubmit(t, ev, extra, note); if (hl.err) { this._refuse(hl.err); return; } detail += hl.detail;
+      if (Object.keys(extra).length) { d.extra = extra; d.detail = detail; }
       if (ev === "note" && !note) { this._refuse("Type The Note First"); return; }
       if (ev === "wc" && d.pct == null) { this._refuse("Enter The Percent Changed"); return; }
       if ((ev === "sale" || ev === "expense") && d.price == null) { this._refuse("Enter The Price"); return; }
@@ -6106,9 +6128,10 @@ class FishRoomCard extends RoomCardBase {
       const makesRow = !matched && F_PICK_NEW.includes(ev) && d.what && d.count;
       const suffix = !usePick || ev === "molt" ? "" : matched ? this._countNote(t, ev, d.what || only, d.count) : makesRow ? ` · ${titleName(d.what)} Added To This Tank's Livestock` : " · No Livestock Count Changed";
       this._drawAfterLog = true; // (drawn once, below)
-      if (await this._logVia("fish_log", d, key, F_LOG, suffix)) {
+      if (await this._logVia("fish_log", d, key, F_LOG, suffix + (hl.close ? " · Health Case Closed: Lost" : ""))) {
         // clear the log form only (an entry being edited below, or the Ask box, keeps what was typed) and put its date back on today
-        this._skipIds = /^(f_|fnote$|fdate$)/; s.whatSel = null; s.fcatSet = false; s.catOpen = false; s.trimSel = []; s.tDosed = null;
+        this._skipIds = /^(f_|fnote$|fdate$)/; s.whatSel = null; s.fcatSet = false; s.catOpen = false; s.trimSel = []; s.tDosed = null; s.lossCause = null; s.hlSym = [];
+        if (hl.close) await this._hlClose(hl.close, "lost", d.date || todayStr(), true); else s.hlCase = null;
         this._render();
         return true;
       }
@@ -6120,6 +6143,145 @@ class FishRoomCard extends RoomCardBase {
     // a Treatment back-dated: its tick box says "Dosed That Day" (the dose counts on the course's first day, not today)
     const tdLbl = () => { const l = r.getElementById("f_tdosedl"), dv = r.getElementById("fdate"); if (l && dv) l.textContent = !dv.value || dv.value === todayStr() ? "✅ Dosed Today" : "✅ Dosed That Day"; };
     ["change", "input"].forEach((evn) => r.getElementById("fdate")?.addEventListener(evn, tdLbl)); tdLbl();
+  }
+  // ---------- Cause Of Loss and the Health Log (tests 2020-2025; see HL_CAUSES) ----------
+  // a tank's health cases, newest first; open ones have no outcome (shown as Ongoing)
+  _hlCases(t) { return (t && t.logs ? t.logs : []).filter((l) => l._d && l._d.type === "health" && l._d.id != null).slice().reverse(); }
+  _hlOpen(t) { return this._hlCases(t).filter((l) => !l._d.outcome); }
+  _hlTitle(d) { const sy = hlSyms(d); return `${sy.length ? sy.join(", ") : "Health Case"}${d.what ? ` · ${titleName(d.what)}` : ""}`; }
+  _hlKey(id) { return `entry:${String(id).replace(/:/g, "_")}`; }
+  // Today: every open case in the tanks being kept [{uid, tank, title, day}]
+  hlOpenAll() {
+    const today = todayStr(), out = [];
+    for (const t of this._model().tanks) {
+      if (t.archived || t.broken || t.planned || isKitT(t) || this._isPaused(t)) continue;
+      for (const l of this._hlOpen(t)) out.push({ uid: t.uid, tank: t.name, title: this._hlTitle(l._d), day: l._d.date ? Math.max(1, daysBetween(l._d.date, today) + 1) : 0 });
+    }
+    return out;
+  }
+  // Log Something: the Cause chips on a Loss, the Symptom chips on Health, and the case a Treatment or Loss is for
+  _hlFormHtml(t, ev) {
+    const s = this._state;
+    const chips = (id, label, items, on, attr) => `<div class="lf hlchips"><span id="${id}">${label}</span><div class="seg wrap" role="group" aria-labelledby="${id}">${items.map(([k, n]) => `<button type="button" class="segb${on(k) ? " on" : ""}" ${attr}="${esc(k)}" aria-pressed="${on(k)}">${esc(n)}</button>`).join("")}</div></div>`;
+    let h = "";
+    if (ev === "loss") h = chips("lcausel", "Cause (Optional)", HL_CAUSES, (k) => s.lossCause === k, "data-lcause");
+    if (ev === "health") h = chips("hlsyml", "Symptoms", HL_SYMPTOMS.map((x) => [x, x]), (k) => (s.hlSym || []).includes(k), "data-hlsym") + `<div class="muted small hlhelp">A health case stays on Today and on the tank's Overview until you mark it Recovered or Lost. Start a treatment and add a photo from there.</div>`;
+    const c = (ev === "treat" || ev === "loss") && s.hlCase ? this._hlOpen(t).find((l) => l._d.id === s.hlCase) : null;
+    if (c) h += `<div class="muted small hlfor">🩺 For Health Case: ${esc(this._hlTitle(c._d))} <button type="button" class="link small" id="hlforx" aria-label="Not For This Health Case">✕</button></div>`;
+    return h;
+  }
+  // what the Log button adds: {detail, err, close}
+  _hlSubmit(t, ev, extra, note) {
+    const s = this._state, out = { detail: "", err: "", close: null };
+    if (ev === "loss" && hlCause(s.lossCause)) { extra.cause = s.lossCause; out.detail = ` · ${hlCause(s.lossCause)}`; }
+    if (ev === "health") {
+      const sy = HL_SYMPTOMS.filter((x) => (s.hlSym || []).includes(x));
+      if (!sy.length && !note) { out.err = "Pick A Symptom Or Say What You See"; return out; }
+      if (sy.length) { extra.symptoms = sy; out.detail = ` · ${sy.join(", ")}`; }
+    }
+    const c = (ev === "treat" || ev === "loss") && s.hlCase ? this._hlOpen(t).find((l) => l._d.id === s.hlCase) : null;
+    if (c) { extra.health = c._d.id; if (ev === "loss") out.close = c._d.id; }
+    return out;
+  }
+  // closes a case (Recovered, Lost) or opens it again (outcome null); quiet: the caller's toast says it
+  async _hlClose(id, outcome, date, quiet) {
+    this._state.hlCase = null;
+    const it = this._items(F_LOG).find((x) => String((parse(x.description) || {}).id) === String(id));
+    if (!it) { this._toast("⚠️ That Health Case Is Gone"); return false; }
+    const old = parse(it.description), d = { ...old };
+    if (outcome) { d.outcome = outcome; d.closed = date || todayStr(); } else { delete d.outcome; delete d.closed; }
+    const summary = this._summaryFor(d, it.summary);
+    try { const r = await this._commitEdit(F_LOG, it, old, d, summary); if (r && r.error) { this._toast(r.error); return false; } }
+    catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); return false; }
+    if (!quiet) {
+      const msg = outcome ? `✅ Health Case Closed: ${hlOutcome(d)} · ${this._hlTitle(d)}` : `↩️ Health Case Open Again: ${this._hlTitle(d)}`;
+      if (outcome) this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: msg, duration: 20000, action: { text: "Undo", action: () => this._hlClose(id, null) } }, bubbles: true, composed: true }));
+      else this._toast(msg);
+    }
+    this._render();
+    return true;
+  }
+  // the tank page's Health section: open cases (photo, linked courses, Start Treatment, Recovered, Lost) and ones closed this week
+  _hlBlockHtml(t, busy) {
+    if (!t || t.planned || t.broken) return "";
+    const today = todayStr(), all = this._hlCases(t);
+    const open = all.filter((l) => !l._d.outcome), shut = all.filter((l) => l._d.outcome && l._d.closed && daysBetween(l._d.closed, today) < 7);
+    if (!open.length && !shut.length) return "";
+    const act = !t.archived && !this._isPaused(t), P = window.ARC.photos, ph = P && P.available();
+    const row = (l) => {
+      const d = l._d, title = this._hlTitle(d), key = this._hlKey(d.id), day = d.date ? Math.max(1, daysBetween(d.date, today) + 1) : 0;
+      const courses = (t.treats || []).filter((x) => x.health != null && String(x.health) === String(d.id));
+      const run = courses.filter((x) => !x.ended && x.start <= today && x.end > today);
+      const cl = courses.map((x) => { const r = run.includes(x); return `💊 ${esc(titleName(x.what))}${r ? ` · Day ${daysBetween(x.start, today) + 1} Of ${x.days}` : x.ended ? " · Ended" : " · Finished"}`; }).join("<br>");
+      if (d.outcome) return `<div class="kv hlcase muted"><span>🩺 ${esc(title)}</span><span>${esc(hlOutcome(d))} ${esc(pretty(d.closed))}</span></div>`;
+      return `<div class="hlcase"><div class="kv"><span class="lsname">${ph ? this._phThumb(key, "", title) : ""}<span class="lsn">🩺 ${esc(title)}${d.note ? `<br><span class="muted small">${esc(this._noteShown ? this._noteShown(d.note) : d.note)}</span>` : ""}</span></span><span>Ongoing${day ? ` · Day ${day}` : ""}<br><span class="muted small">Since ${esc(pretty(d.date))}</span></span></div>${cl ? `<div class="small hlcourse">${cl}</div>` : ""}
+        ${act ? `<div class="gbtns hlbtns">${run.length ? "" : `<button class="primary alt small" data-hltreat="${esc(d.id)}" ${busy ? "disabled" : ""}>💊 Start Treatment</button>`}<button class="primary small" data-hlrec="${esc(d.id)}" aria-label="Recovered: ${esc(title)}" ${busy ? "disabled" : ""}>✅ Recovered</button><button class="primary alt small" data-hllost="${esc(d.id)}" aria-label="Lost: ${esc(title)}" ${busy ? "disabled" : ""}>Lost</button>${ph ? this._phBtn(key, title, "📷 Add Photo") : ""}</div>` : ""}</div>`;
+    };
+    return `<div class="hlblock">${this._sect("Health")}${open.map(row).join("")}${shut.map(row).join("")}</div>`;
+  }
+  // losses in the last 12 months (this month and the 11 before): how many, by cause and by month; the loss rate is the
+  // animals lost against those lost plus those living now. A Move Out is not a loss.
+  _hlLossStats(tanks) {
+    const today = todayStr(), months = [];
+    for (let i = 11; i >= 0; i--) { const x = new Date(`${today.slice(0, 7)}-15T12:00:00`); x.setMonth(x.getMonth() - i); months.push({ k: `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}`, label: x.toLocaleDateString("en-US", { month: "short" }), n: 0 }); }
+    const from = `${months[0].k}-01`, by = new Map(); let total = 0, alive = 0;
+    for (const t of tanks) {
+      for (const l of t.logs || []) {
+        const d = l._d; if (!d || d.type !== "loss" || d.move === "out" || !d.date || d.date < from || d.date > today) continue;
+        const n = Math.max(1, Math.round(+d.count) || 1), c = hlCause(d.cause) ? d.cause : "";
+        total += n; by.set(c, (by.get(c) || 0) + n);
+        const m = months.find((x) => x.k === d.date.slice(0, 7)); if (m) m.n += n;
+      }
+      for (const x of t.livestock || []) if (typeof x.count === "number" && x.count > 0) alive += x.count;
+    }
+    return { total, alive, rate: total ? Math.round((100 * total) / (total + alive)) : 0, months, causes: [...by].sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ k, label: hlCause(k) || "Not Set", n })) };
+  }
+  _hlChart(st) {
+    const max = Math.max(1, ...st.months.map((m) => m.n)), W = 300, H = 96, bw = W / 12;
+    const bars = st.months.map((m, i) => { const h = Math.round(((H - 24) * m.n) / max); return `<rect x="${(i * bw + 3).toFixed(1)}" y="${H - 16 - h}" width="${(bw - 6).toFixed(1)}" height="${h}" rx="2" fill="var(--t-accent, #4fd1c5)"></rect>${m.n ? `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 19 - h}" text-anchor="middle" font-size="9" fill="currentColor">${m.n}</text>` : ""}<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">${esc(m.label.slice(0, 1))}</text>`; }).join("");
+    return `<svg class="hlchart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Losses By Month: ${esc(st.months.map((m) => `${m.label} ${m.n}`).join(", "))}">${bars}</svg>`;
+  }
+  // the Livestock section's Losses: this tank or all tanks; the counts by cause are free, the rate and chart Siphon Pro
+  _hlLossHtml(t) {
+    if (!t || t.planned || t.broken) return "";
+    const s = this._state, live = this._model().tanks.filter((x) => !x.archived && !x.broken && !x.planned && !isKitT(x));
+    const room = this._hlLossStats(live.length ? live : [t]), many = live.length > 1, all = many && s.hlScope === "all";
+    const st = all ? room : this._hlLossStats([t]);
+    if (!room.total && !st.total) return "";
+    const seg = many ? `<div class="seg" role="group" aria-label="Losses For">${[["tank", "This Tank"], ["all", "All Tanks"]].map(([k, n]) => `<button type="button" class="segb${(all ? "all" : "tank") === k ? " on" : ""}" data-hlscope="${k}" aria-pressed="${(all ? "all" : "tank") === k}">${n}</button>`).join("")}</div>` : "";
+    const body = !st.total ? `<div class="muted small">No Losses In The Last 12 Months</div>`
+      : `<div class="kv"><span>Lost In The Last 12 Months</span><span>${esc(fmtCount(st.total))}</span></div>${st.causes.map((c) => `<div class="kv hlcause"><span>${esc(c.label)}</span><span>${esc(fmtCount(c.n))}</span></div>`).join("")}`
+        + (this._pro() ? `<div class="kv"><span>Loss Rate</span><span>${st.rate}%<br><span class="muted small">Of Those Lost Plus Those Living Now</span></span></div>${this._hlChart(st)}`
+          : `<button class="link small hlpro" id="hlpro">⭐ Loss Rate And Chart With Siphon Pro</button>`);
+    return `<div class="hlloss">${this._sect("Losses")}${seg}${body}</div>`;
+  }
+  _hlWire(t) {
+    const r = this.shadowRoot, s = this._state;
+    // the chips toggle in place (the form isn't redrawn, so what's typed stays): one cause, any symptoms
+    r.querySelectorAll("[data-lcause]").forEach((el) => el.addEventListener("click", () => {
+      s.lossCause = s.lossCause === el.dataset.lcause ? null : el.dataset.lcause;
+      r.querySelectorAll("[data-lcause]").forEach((b) => { const on = b.dataset.lcause === s.lossCause; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+    }));
+    r.querySelectorAll("[data-hlsym]").forEach((el) => el.addEventListener("click", () => {
+      const k = el.dataset.hlsym, cur = s.hlSym || [];
+      s.hlSym = cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k];
+      const on = s.hlSym.includes(k); el.classList.toggle("on", on); el.setAttribute("aria-pressed", String(on));
+    }));
+    r.getElementById("hlforx")?.addEventListener("click", () => { s.hlCase = null; this._render(); });
+    r.querySelectorAll("[data-hlscope]").forEach((el) => el.addEventListener("click", () => { s.hlScope = el.dataset.hlscope; this._render(); }));
+    r.getElementById("hlpro")?.addEventListener("click", () => this._getPro("losses"));
+    r.querySelectorAll("[data-hlrec]").forEach((el) => el.addEventListener("click", this._once(`hlrec|${el.dataset.hlrec}`, () => this._hlClose(el.dataset.hlrec, "recovered"))));
+    // Start Treatment / Lost: Log Something on that kind, tied to the case (a Loss starts on Disease and closes the case)
+    const form = (k, id) => {
+      const c = this._hlOpen(t).find((l) => String(l._d.id) === String(id)); if (!c) return;
+      const what = c._d.what && t.livestock.find((x) => nameKey(x.name) === nameKey(c._d.what));
+      Object.assign(s, { hlCase: c._d.id, lossCause: k === "loss" ? "disease" : null, hlSym: [], tDosed: null });
+      if (this._app()) { this._appLogFor(k, what ? what.name : null); return; }
+      Object.assign(s, { ev: k, whatSel: what ? what.name : null, trimSel: [] }); this._skipIds = F_NEW_EV; this._render();
+      this.shadowRoot.getElementById("ev")?.scrollIntoView({ block: "center" });
+    };
+    r.querySelectorAll("[data-hltreat]").forEach((el) => el.addEventListener("click", () => form("treat", el.dataset.hltreat)));
+    r.querySelectorAll("[data-hllost]").forEach((el) => el.addEventListener("click", () => form("loss", el.dataset.hllost)));
   }
   // ---------- Plant guide (app/www/plants.js + app/www/plant-data.js; tests 450-456) ----------
   // A plant row (plants2) can carry `plant` (an id from the guide), set only when the user accepts a match or picks one;
