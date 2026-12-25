@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes capacitor.config.json from app.config.json (the ONE place for the app's identity) and copies the shared
-// reptile logic into www/. Run before every `cap sync` (npm run sync does both).
+// reptile logic and the Pet Sitter Sheet (sitter.js, journal.js) into www/. Run before every `cap sync` (npm run sync does both).
 const fs = require('fs');
 const path = require('path');
 
@@ -40,13 +40,13 @@ if (fs.existsSync(src)) {
   console.error('app/www/reptilelogic.js not found'); process.exit(1);
 }
 
-// www/journal.js: Siphon's PDF writer (cards/journal.js), which the Vet Sheet (www/rvet.js) lays its pages out with
-const jsrc = path.join(root, '..', '..', 'cards', 'journal.js');
-if (fs.existsSync(jsrc)) {
-  fs.copyFileSync(jsrc, path.join(www, 'journal.js'));
-  console.log('www/journal.js copied from cards/journal.js');
-} else {
-  console.error('cards/journal.js not found'); process.exit(1);
+// the Pet Sitter Sheet (shared with Siphon and Leaflitter): app/www/sitter.js, and its PDF writer cards/journal.js,
+// which the Vet Sheet (www/rvet.js) also lays its pages out with
+for (const [from, to] of [['app/www/sitter.js', 'sitter.js'], ['cards/journal.js', 'journal.js']]) {
+  const p = path.join(root, '..', '..', from);
+  if (!fs.existsSync(p)) { console.error(from + ' not found'); process.exit(1); }
+  fs.copyFileSync(p, path.join(www, to));
+  console.log('www/' + to + ' copied from ' + from);
 }
 
 // www/link.js: the owner-only Home Assistant link (sign-in and two-way sync with the Reptile Room card), for test builds

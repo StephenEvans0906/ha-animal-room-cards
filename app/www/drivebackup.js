@@ -153,6 +153,8 @@
     const set = (s) => { if (s && typeof s === "object") { status = s; statusErr = ""; onStatus(status); } return status; };
     // (deps.keep(name, items), optional: the items worth backing up; the app leaves the sample tank out)
     const listsOf = () => { const l = deps.store.lists, k = deps.keep || ((n, x) => x); return { tanks: k("tanks", l.tanks), log: k("log", l.log), supplies: l.supplies, notes: [], deleted: l.deleted }; };
+    // (deps.extra(), optional: more of the phone's data for the backup, e.g. {sitter}: the Pet Sitter Sheet's settings)
+    const more = () => { try { const x = deps.extra && deps.extra(); return x && typeof x === "object" ? x : null; } catch (e) { return null; } };
     // (the Stocking Planner's plans ride along, app only: window.ARC.PLANS; not in a photos-only part)
     const plansNow = () => { try { const P = typeof window !== "undefined" && window.ARC && window.ARC.PLANS; return P ? P.all() : []; } catch (e) { return []; } };
     const docOf = (lists, extra) => { const pl = extra && extra.photosOnly ? [] : plansNow(); return JSON.stringify({ format: FORMAT, version: 1, exported: new Date(now()).toISOString(), app: "Siphon", auto: true, ...(extra || {}), ...(pl.length ? { plans: pl } : {}), lists }, null, 2); };
@@ -189,7 +191,8 @@
       if (unsafe()) { stageErr = "the phone's data looks damaged, so the last good backup was kept"; return false; }
       const had = status.staged && Number(status.staged.tanks) > 0;
       if (!force && had && !lists.tanks.length) { stageErr = `this phone has no tanks now, while the last backup had ${status.staged.tanks}: tap Back Up Now if that's right`; return false; }
-      const listsHash = hashText(JSON.stringify([lists.tanks, lists.log, lists.supplies, lists.deleted].concat(plansNow().length ? [plansNow()] : [])));
+      const ex = more();
+      const listsHash = hashText(JSON.stringify([lists.tanks, lists.log, lists.supplies, lists.deleted].concat(plansNow().length ? [plansNow()] : [], ex ? [ex] : [])));
       let ph;
       try { ph = await photoPart(force); }
       catch (e) { stageErr = `the photos couldn't be read: ${cleanErr(e)}`; note(`Error: Backup couldn't read the photos: ${cleanErr(e)}`); throw e; }
@@ -198,7 +201,7 @@
       const hash = file ? hashText(`${listsHash}|${ph.hash}`) : listsHash;
       if (!force && status.staged && status.staged.hash === hash && status.staged.photosHash === ph.hash && !stageErr) return true;
       const meta = { hash, photosHash: ph.hash, photos: ph.n, at: now(), tanks: lists.tanks.length, log: lists.log.length, supplies: lists.supplies.length, kind: file ? "file" : "tree" };
-      const arg = { meta: JSON.stringify(meta), lists: file ? docOf(lists, ph.list.length ? { photos: ph.list } : null) : docOf(lists) };
+      const arg = { meta: JSON.stringify(meta), lists: file ? docOf(lists, { ...(ex || {}), ...(ph.list.length ? { photos: ph.list } : {}) }) : docOf(lists, ex) };
       if (!file && ph.fresh && ph.list.length) arg.photos = docOf({ tanks: [], log: [], supplies: [], notes: [], deleted: [] }, { photosOnly: true, photos: ph.list });
       try { await P.stage(arg); }
       catch (e) { stageErr = `couldn't get the data ready: ${cleanErr(e)}`; note(`Error: Backup couldn't stage the data: ${cleanErr(e)}`); throw e; }

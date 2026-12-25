@@ -4543,7 +4543,8 @@ class FishRoomCard extends RoomCardBase {
       return { name: `siphon-money-${year || "all-time"}.csv`, text: BOM + toCsv(rows), mime: "text/csv" };
     }
     const raw = (eid) => this._items(eid).map((x) => ({ summary: x.summary, status: x.status, description: x.description }));
-    const doc = { format: "fish-room-backup", version: 1, exported: new Date().toISOString(), lists: { tanks: raw(F_TANKS), log: raw(F_LOG), supplies: raw(F_SUP), notes: raw("todo.fish_notes"), deleted: raw(F_DEL) } };
+    const ext = window.ARC && typeof window.ARC.fishBackupExtra === "function" ? window.ARC.fishBackupExtra() : null; // (the app's own extras, e.g. its Pet Sitter Sheet settings; the dashboard has none)
+    const doc = { format: "fish-room-backup", version: 1, exported: new Date().toISOString(), ...(ext && typeof ext === "object" ? { sitter: ext.sitter } : {}), lists: { tanks: raw(F_TANKS), log: raw(F_LOG), supplies: raw(F_SUP), notes: raw("todo.fish_notes"), deleted: raw(F_DEL) } };
     const plans = this._app() && window.ARC && window.ARC.PLANS ? window.ARC.PLANS.all() : []; if (plans.length) doc.plans = plans; // (Stocking Planner, app only)
     return { name: `siphon-backup-${today}.json`, text: JSON.stringify(doc, null, 2), mime: "application/json" };
   }

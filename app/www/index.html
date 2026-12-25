@@ -61,6 +61,7 @@
   #dataopen { width: auto; margin: 4px auto 0; padding: 0 18px; min-height: 44px; background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; }
   .toast { position: fixed; left: 12px; right: 12px; bottom: calc(14px + var(--ib)); max-width: 520px; margin: 0 auto; z-index: 1002; display: flex; align-items: center; gap: 12px; background: #16323d; border: 1px solid #2c5866; border-radius: 12px; padding: 10px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.5); font-size: 15px; }
   .toast { flex-wrap: wrap; row-gap: 6px; }
+  html.sitter-open .toast { z-index: 2147483001; } /* above the Pet Sitter Sheet's full screen */
   /* narrow screen or large text: Undo moves under the message so the toast stays short */
   .toast span { flex: 1 1 18ch; min-width: 0; overflow-wrap: anywhere; }
   #update { width: auto; margin: 6px auto 0; padding: 0 14px; min-height: 40px; display: block; background: transparent; border-color: var(--accent); color: var(--accent); font-size: 14px; }
@@ -574,6 +575,8 @@ window.SIPHON_FEEDBACK_EMAIL = "siphon.app.help@gmail.com"; // Send Feedback on 
 <script src="drivebackup.js"></script>
 <script src="importer.js"></script>
 <script src="problems.js"></script>
+<script src="sitter.js"></script>
+<script src="sitter-siphon.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
