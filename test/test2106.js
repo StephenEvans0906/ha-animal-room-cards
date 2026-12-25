@@ -41,7 +41,7 @@ const day = (d) => Date.parse(`${d}T15:00:00`);
   await at("2026-12-17");
   const wb = $(".awaycard"); assert.ok(/👋 Welcome Back/.test(wb.textContent), wb.textContent);
   assert.ok(/1 Thing came due while you were away \(Dec 10 – Dec 17\)\. It counts from Today, not as late\./.test(wb.textContent), wb.textContent);
-  assert.ok(/Bo: Feeding/.test(wb.textContent));
+  assert.ok(/Feeding: Bo/.test(wb.textContent));
   assert.ok(/Feed Due Today/.test(feedRow("Bo").textContent)); assert.ok(/Late/.test(feedRow("Rex").textContent));
   await click('[data-act="awayseen"]'); assert.strictEqual(toast(), "✅ Welcome Back Card Put Away"); assert.ok(!$(".awaycard"));
   // backup round trip keeps the settings; an old backup without them loads

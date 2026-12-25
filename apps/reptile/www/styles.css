@@ -357,6 +357,7 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .vetpg { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .vetpg .btn { min-height: 48px; }
 /* Done For All Due, Away Dates (tests 2105-2114) */
-.bulkbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.bulkbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+.bulkbar .bulklbl { font-size: 14px; color: var(--soft); font-weight: 600; }
 .bulklist .bulkrow { border-bottom: 1px solid rgba(255,255,255,.06); }
 .bulklist .bulkrow > span { min-width: 0; }
