@@ -356,3 +356,7 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .vetprev svg { display: block; width: 100%; height: auto; }
 .vetpg { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .vetpg .btn { min-height: 48px; }
+/* Done For All Due, Away Dates (tests 2105-2114) */
+.bulkbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.bulklist .bulkrow { border-bottom: 1px solid rgba(255,255,255,.06); }
+.bulklist .bulkrow > span { min-width: 0; }

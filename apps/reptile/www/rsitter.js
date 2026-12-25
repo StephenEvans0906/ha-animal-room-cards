@@ -109,7 +109,8 @@
     dust: ["Dust Food With Calcium", "Shake the insects in the calcium powder just before feeding."],
     soak: ["Soak", ""],
   };
-  const tasksOf = (a, ctx) => (a.careDue || []).filter((c) => TASK[c.k] && c.every > 0).map((c) => ({ key: c.k, label: TASK[c.k][0], how: TASK[c.k][1], every: c.every, next: c.due < ctx.from ? ctx.from : c.due, src: "you" }));
+  // the keeper's own care items (rmodel careOf: own) go on the sheet by their own name, with no how-to
+  const tasksOf = (a, ctx) => (a.careDue || []).filter((c) => (TASK[c.k] || c.own) && c.every > 0).map((c) => ({ key: c.k, label: TASK[c.k] ? TASK[c.k][0] : c.name, how: TASK[c.k] ? TASK[c.k][1] : "", every: c.every, next: c.due < ctx.from ? ctx.from : c.due, src: "you" }));
 
   // one animal (from ReptileModel.build) → a SitterSheet item. ctx: {from, to, settings (db.settings), photo (data: URL),
   // guide (window.ReptileGuide or null), freezerName(id)}
@@ -158,6 +159,7 @@
     };
     return {
       app: cfg.appName || "Corkbark", word: "Animals", one: "Animal", vetLabel: "Emergency Vet",
+      datesHint: "While you're away, Today shows nothing as late, and what's due on the trip counts from your Back day.",
       today: deps.today,
       items: () => { const m = deps.model(); return m.animals.map((a) => ({ id: a.id, name: a.name, sub: a.species, active: !a.archived })); },
       item: async (id, from, to) => {

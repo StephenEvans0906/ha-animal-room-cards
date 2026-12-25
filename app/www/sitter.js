@@ -463,7 +463,8 @@
     const saved = norm(await Promise.resolve(host.load ? host.load() : {}).catch(() => ({})));
     const list = (host.items ? host.items() : []).filter((x) => x && x.id);
     const st = { host, saved, list, pg: 0, prevFocus: prev };
-    const from = saved.from && saved.from >= today ? saved.from : addDays(today, 1);
+    // a trip already under way keeps its dates (Corkbark's Away Dates read them); a past trip starts fresh from tomorrow
+    const from = saved.from && (saved.from >= today || (saved.to && saved.to >= today)) ? saved.from : addDays(today, 1);
     const to = saved.to && saved.to >= from ? saved.to : addDays(from, 6);
     st.from = from; st.to = to;
     st.pick = new Set(o.only && list.some((x) => x.id === o.only) ? [o.only] : list.filter((x) => x.active !== false && !saved.skip.includes(x.id)).map((x) => x.id));
@@ -508,7 +509,7 @@
     const n = days(st.from, st.to).length;
     ov.innerHTML = `<div class="stbar"><h1 id="sttitle" tabindex="-1">Pet Sitter Sheet</h1><button class="stx" id="stclose" aria-label="Close">✕</button></div><div class="stwrap">
       <p class="sthint">One sheet for whoever looks after your ${esc(word.toLowerCase())} while you're away: what to feed, on which days, what to check, and who to call.</p>
-      <div class="stcard"><h2>Dates Away</h2><div class="strow"><label>Leave<input type="date" id="st_from" value="${esc(st.from)}"></label><label>Back<input type="date" id="st_to" value="${esc(st.to)}"></label></div><p class="sthint" id="stdays" aria-live="polite">${n ? `${plural(n, "day")} with the sitter.` : "Pick the dates you're away."}</p></div>
+      <div class="stcard"><h2>Dates Away</h2><div class="strow"><label>Leave<input type="date" id="st_from" value="${esc(st.from)}"></label><label>Back<input type="date" id="st_to" value="${esc(st.to)}"></label></div><p class="sthint" id="stdays" aria-live="polite">${n ? `${plural(n, "day")} with the sitter.` : "Pick the dates you're away."}</p>${H.datesHint ? `<p class="sthint">${esc(H.datesHint)}</p>` : ""}</div>
       <div class="stcard"><h2>Include</h2>${st.list.length ? `<div class="stchips" role="group" aria-label="Include">${st.list.map((x) => `<button type="button" class="stchip" data-stpick="${esc(x.id)}" aria-pressed="${st.pick.has(x.id)}">${esc(x.name)}${x.active === false ? " (Archived)" : ""}</button>`).join("")}</div><div class="stlinks"><button type="button" class="stbtn" id="stall">Pick All</button><button type="button" class="stbtn" id="stnone">Pick None</button></div>` : `<p class="sthint">Nothing to include yet. Add a ${esc(one.toLowerCase())} first.</p>`}</div>
       <div class="stcard"><h2>Contacts</h2><div class="strow"><label>Your Name<input id="st_on" autocomplete="name" maxlength="80" value="${esc(s.owner.name)}"></label><label>Your Phone<input id="st_op" type="tel" autocomplete="tel" maxlength="40" value="${esc(s.owner.phone)}"></label></div>
         <div class="strow"><label>Backup Contact<input id="st_bn" maxlength="80" value="${esc(s.backup.name)}"></label><label>Backup Phone<input id="st_bp" type="tel" maxlength="40" value="${esc(s.backup.phone)}"></label></div>
