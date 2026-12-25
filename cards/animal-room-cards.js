@@ -276,7 +276,7 @@ const SUPRUN = (() => {
   const span = (d) => (d >= 365 ? `${Math.round(d / 365)} Year${Math.round(d / 365) === 1 ? "" : "s"}` : d >= 60 ? `${Math.round(d / 30)} Months` : d >= 14 ? `${Math.round(d / 7)} Weeks` : `${d} Day${d === 1 ? "" : "s"}`);
   const leftTxt = (f) => (!f ? "" : f.days <= 0 ? "Runs Out Today" : `About ${span(f.days)} Left`);
   const outTxt = (f) => (!f || f.days <= 0 ? "" : `Runs Out Around ${prettyShort(f.date)}`);
-  const nextTxt = (c) => (!c ? "" : c.days < 0 ? `Refill Was Due Around ${prettyShort(c.next)}` : `Next Refill Around ${prettyShort(c.next)}`);
+  const nextTxt = (c) => (!c ? "" : c.days === 0 ? "Refill Due Today" : c.days < 0 ? `Refill Was Due Around ${prettyShort(c.next)}` : `Next Refill Around ${prettyShort(c.next)}`);
   const lastsTxt = (c) => (!c ? "" : `${c.n > 1 ? "Usually Lasts" : "Last One Lasted"} ${span(c.avg)}`);
   const LOW_DAYS = 14;
   const lowDays = (s) => { const n = Number(s && s.lowDays); return Number.isFinite(n) && n >= 0 && n <= 365 ? n : LOW_DAYS; };
@@ -3513,7 +3513,8 @@ class FishRoomCard extends RoomCardBase {
     return `<div class="row2"><label>Bottle Size<input id="sp_size" inputmode="decimal" value="${size}" placeholder="Optional"></label><label>Size Unit<select id="sp_sizeu"><option value="" ${u ? "" : "selected"}>—</option>${[["mL", "mL"], ["fl oz", "fl oz"], ["lb", "lb (CO2 Cylinder)"]].map(([k, t]) => `<option value="${k}" ${k === u ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>
       <label data-liq ${liq ? "" : "hidden"}>mL Left Now<input id="sp_ml" inputmode="decimal" value="${left}" placeholder="Blank = A Full Bottle"></label>
       <div class="muted small" data-liq ${liq ? "" : "hidden"}>Doses of it logged in mL, tsp or drops come off mL Left.</div>
-      <div class="row2"><label>Running Low Under (Days)<input id="sp_lowd" inputmode="numeric" value="${sup && sup.lowDays != null && sup.lowDays !== "" ? esc(sup.lowDays) : ""}" placeholder="${SUPRUN.LOW_DAYS}"></label><label class="chk" style="align-self:end"><input type="checkbox" id="sp_remind" ${sup && sup.remind === true ? "checked" : ""}> Remind Me A Week Before It Runs Out</label></div>`;
+      <div class="row2"><label>Running Low Under (Days)<input id="sp_lowd" inputmode="numeric" value="${sup && sup.lowDays != null && sup.lowDays !== "" ? esc(sup.lowDays) : ""}" placeholder="${SUPRUN.LOW_DAYS}"></label><span></span></div>
+      <label class="chk"><input type="checkbox" id="sp_remind" ${sup && sup.remind === true ? "checked" : ""}> Remind Me A Week Before It Runs Out</label>`;
   }
   // the run-out fields from the form, checked: {fields} to save, or null (refused with a toast)
   _supRunRead(sup, old) {
