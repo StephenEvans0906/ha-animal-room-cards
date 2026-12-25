@@ -58,9 +58,10 @@
     }
     const sect = (t) => `<div class="sect" role="heading" aria-level="2">${t}</div>`;
     function seasonHtml(s) {
-      const rate = s.rate == null ? "" : `Hatch Rate ${B.pct(s.rate)}`;
+      // while eggs are still in: the rate so far, once something has hatched
+      const rate = s.rate == null ? "" : s.left ? (s.hatched ? `So Far ${B.pct(s.rate)}` : "Still Incubating") : `Hatch Rate ${B.pct(s.rate)}`;
       const nums = [plural(s.eggs, "Egg"), `${s.good} Good`, plural(s.slugs, "Slug"), `${s.hatched} Hatched Or Born`, s.lost ? `${s.lost} Lost` : "", s.left ? `${s.left} Still Incubating` : ""].filter(Boolean).join(" · ");
-      return `<div class="card brseason"><div class="kv"><span><b>${esc(s.year === R.model.today.slice(0, 4) ? `This Season (${s.year})` : s.year)}</b></span><span><b class="${s.rate == null ? "" : s.rate >= 0.5 ? "ok" : "warn"}">${esc(rate)}</b></span></div><div class="small muted">${esc(`${plural(s.clutches.length, "Clutch", "Clutches")} · ${plural(s.females, "Female")} · ${nums}`)}</div></div>${s.clutches.map((c) => clutchRow(c)).join("")}`;
+      return `<div class="card brseason"><div class="kv"><span><b>${esc(s.year === R.model.today.slice(0, 4) ? `This Season (${s.year})` : s.year)}</b></span><span><b class="${s.rate == null || s.left ? "" : s.rate >= 0.5 ? "ok" : "warn"}">${esc(rate)}</b></span></div><div class="small muted">${esc(`${plural(s.clutches.length, "Clutch", "Clutches")} · ${plural(s.females, "Female")} · ${nums}`)}</div></div>${s.clutches.map((c) => clutchRow(c)).join("")}`;
     }
 
     // ---------- More → Breeding ----------
@@ -293,8 +294,8 @@
           if ((gd.v || 0) + (sl.v || 0) > cnt.v) return err(`Good And Slugs: ${(gd.v || 0) + (sl.v || 0)} Is More Than The ${cnt.v} Eggs Laid`, gd.v != null ? "b_good" : "b_slugs");
           const good = gd.v != null ? gd.v : cnt.v - (sl.v || 0);
           if (c0 && c0.kind === "eggs" && !c0.updates.some((u) => u.d.type === "candle") && good < c0.hatched + c0.lost) return err(`Good: ${c0.hatched + c0.lost} Have Hatched Or Been Lost Already`, "b_good");
-          const tf = R.numIn("b_incf", "Incubator Temp", { min: 50, max: 110 }); if (tf.err) return err(tf.err, "b_incf");
-          const rh = R.numIn("b_incrh", "Incubator Humidity", { min: 0, max: 100 }); if (rh.err) return err(rh.err, "b_incrh");
+          const tf = R.numIn("b_incf", "Incubator Temp", { min: -1e6, max: 1e6 }); if (tf.err || (tf.v != null && (tf.v < 50 || tf.v > 110))) return err("Incubator Temp: Enter °F Between 50 And 110", "b_incf");
+          const rh = R.numIn("b_incrh", "Incubator Humidity", { min: -1e6, max: 1e6 }); if (rh.err || (rh.v != null && (rh.v < 0 || rh.v > 100))) return err("Incubator Humidity: Enter A Percent From 0 To 100", "b_incrh");
           const ex = R.val("b_expect"); if (ex && (!M.realDate(ex) || ex < dt.v)) return err("Expected Hatch: Pick A Date After The Laid Date", "b_expect");
           Object.assign(f, { count: cnt.v, good: gd.v, slugs: sl.v, incName: M.titleCase(R.val("b_incname").replace(/\s+/g, " ")), incF: tf.v, incRh: rh.v, method: M.titleCase(R.val("b_method").replace(/\s+/g, " ")), expect: ex });
         }

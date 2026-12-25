@@ -156,12 +156,15 @@
       }
       return c;
     }).sort((a, b) => (b.laid || "").localeCompare(a.laid || "") || (b.entry.d.sortKey || 0) - (a.entry.d.sortKey || 0));
-    // each female's cycle: what happened since her last clutch or birth (pairings, locks, then the gravid signs)
-    const cycles = Object.create(null);
-    logs.filter((l) => PAIRING.includes(l.d.type) || LITTER.includes(l.d.type)).forEach((l) => {
+    // each female's cycle: what happened since her last clutch or birth (pairings, locks, then the gravid signs). A
+    // sign logged before the clutch was (Gravid today, then the clutch backdated to last week) belongs to that clutch.
+    const cycles = Object.create(null), lastLitter = Object.create(null);
+    litters.forEach((l) => { const p = lastLitter[l.d.animalId]; if (!p || l.d.date > p.d.date || (l.d.date === p.d.date && (l.d.ts || 0) > (p.d.ts || 0))) lastLitter[l.d.animalId] = l; });
+    logs.filter((l) => PAIRING.includes(l.d.type)).forEach((l) => {
       const { dam, sire } = damOf(l); if (!dam) return;
       const cy = cycles[dam.id] = cycles[dam.id] || { dam, events: [] };
-      if (LITTER.includes(l.d.type)) { cy.events = []; cy.after = l.d.date; return; }
+      const lit = lastLitter[dam.id];
+      if (lit && (l.d.date <= lit.d.date || (+l.d.ts || 0) <= (+lit.d.ts || 0))) return;
       cy.events.push({ l, sire, type: l.d.type, date: l.d.date });
     });
     const pairings = [], gravid = [];
