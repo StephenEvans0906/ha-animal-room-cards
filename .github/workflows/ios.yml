@@ -1,5 +1,5 @@
 name: ios
-# The iPhone app (app/ios), on GitHub's Macs. Every push that touches the app: build it for the simulator, draw every widget at
+# The iPhone app (app/ios), on GitHub's Macs. By hand or nightly (see on:): build it for the simulator, draw every widget at
 # every size, drive the app (and the real widget on the real home screen), and keep the screenshots (docs/design/ios).
 # Once the Apple secrets are there (docs/launch/ios-setup.md) it also builds the signed app and sends it to TestFlight:
 #   APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID   from App Store Connect → Users And Access → Integrations
@@ -7,10 +7,12 @@ name: ios
 #   APPLE_TEAM_ID                                            the 10 letters and digits on developer.apple.com → Membership
 # Optional repository variable APP_STORE_APP_ID: the app's number in the App Store, for the "Rate Siphon" button.
 on:
-  push:
-    branches: [main]
-    # the same as apk.yml, without the Android project
-    paths: ["app/**", "!app/android/**", "cards/shared.js", "cards/share-card.js", "cards/calculators.js", "cards/journal.js", "cards/applayout.js", "cards/animal-room-cards.js", "test/test530.js", ".github/workflows/ios.yml"]
+  # Not on every push any more: GitHub's free Macs have been short since Nov 2026 (jobs wait 15 minutes, then GitHub cancels
+  # them unrun: docs/launch/github-macs.md). Run it by hand when an iPhone build is needed (Codemagic is the reliable route),
+  # and it tries twice a night at quiet hours (2 and 4 AM Arizona) as a check build only: never TestFlight on a schedule.
+  schedule:
+    - cron: "7 9 * * *"
+    - cron: "7 11 * * *"
   workflow_dispatch:
     inputs:
       pro_for_all:
@@ -114,7 +116,7 @@ jobs:
           exit 1
   testflight:
     needs: check
-    if: needs.check.outputs.signing == '1' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.testflight)
+    if: needs.check.outputs.signing == '1' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.testflight
     runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 90
     steps:
