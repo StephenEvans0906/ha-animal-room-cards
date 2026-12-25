@@ -25,6 +25,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Enclosure QR Labels (www/rlabel.js): a label's code is corkbark://a/<animal id>; the phone's camera opens it
+                 here, and the app opens that animal (rapp.js openLink). Works offline: nothing goes to a website. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="corkbark" android:host="a" />
+            </intent-filter>
+
         </activity>
 
         <!-- Home screen widget "Due Today" (ReptileWidget.java draws what the app gave ReptileWidgetPlugin.update) -->
