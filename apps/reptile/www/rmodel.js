@@ -48,6 +48,23 @@
   const titleCase = (s) => String(s || "").replace(/(^|[\s(/-])([a-z])/g, (m, a, c) => a + c.toUpperCase()).replace(/\b[A-Za-z]+\d?\b/g, (w) => (Object.prototype.hasOwnProperty.call(ACRO, w.toLowerCase()) ? ACRO[w.toLowerCase()] : w));
 
   const CARE = [["mist", "Misting", "Misted"], ["water", "Fresh Water", "Water Changed"], ["spot", "Spot Clean", "Spot Cleaned"], ["substrate", "Substrate Change", "Substrate Changed"], ["dust", "Calcium / Vitamins", "Dusted"], ["soak", "Soak", "Soaked"]];
+  // the keeper's own care items (tests 2100-2104): a.careOwn [{k: "own_…", name}], every N days in a.care[k] like the six
+  // above; done = the name (the log entry's What). careOf(a): the six, then the animal's own (at most OWN_MAX)
+  const OWN_MAX = 8, OWN_KEY = /^own_[a-z0-9_]{1,40}$/;
+  const cleanOwn = (v) => { const seen = new Set(); return (Array.isArray(v) ? v : []).filter((o) => o && typeof o === "object" && OWN_KEY.test(txt(o.k)) && txt(o.name).trim() && !seen.has(o.k) && seen.add(o.k)).slice(0, OWN_MAX).map((o) => ({ k: o.k, name: titleCase(txt(o.name).trim().slice(0, 40)) })); };
+  const careOf = (a) => CARE.concat(cleanOwn(a && a.careOwn).map((o) => [o.k, o.name, o.name, true]));
+  const ownKey = (name, taken) => { const b = "own_" + (String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 30) || "item"); let k = b, i = 2; while ((taken || []).includes(k)) k = `${b}_${i++}`; return k; };
+  // Away Dates (tests 2105-2109): the Pet Sitter Sheet's saved dates (settings.sitter {from, to}). While away (from up to
+  // the Back day) feeds and care don't show as due or late; from the Back day anything that came due on the trip counts
+  // from that day. settings.away {off: "from|to" (the keeper said I'm Not Away for these dates), seen: "from|to"
+  // (Welcome Back put away)}: keyed by the dates, so new dates start fresh.
+  function awayOf(st, today) {
+    const s = st && st.sitter && typeof st.sitter === "object" ? st.sitter : null;
+    if (!s || !realDate(s.from) || !realDate(s.to) || s.to <= s.from || daysBetween(s.from, s.to) > 90) return null;
+    const key = `${s.from}|${s.to}`, aw = st.away && typeof st.away === "object" ? st.away : {}, off = aw.off === key;
+    const inTrip = today >= s.from && today < s.to, back = today >= s.to;
+    return { from: s.from, to: s.to, key, off, inTrip, now: inTrip && !off, back: back && !off, seen: aw.seen === key, sinceBack: back ? daysBetween(s.to, today) : null, shifted: [] };
+  }
   const GEAR_MAX = 3;
   // UVB bulbs: [key, name, typical months] (typical manufacturer guidance for when the UVB output has dropped; the
   // keeper can change the months per bulb to follow the box). Heat bulbs have no Replace By, only Last Changed.
@@ -161,6 +178,7 @@
     a.group = groupOf(a); a.feedMode = feedModeOf(a); if (a.feedMode === "none") a.noFeedTracking = true;
     a.tgt = a.tgt && typeof a.tgt === "object" && !Array.isArray(a.tgt) ? a.tgt : {};
     a.care = a.care && typeof a.care === "object" && !Array.isArray(a.care) ? a.care : {};
+    a.careOwn = cleanOwn(a.careOwn);
     ["guide", "stage", "sched"].forEach((k) => { a[k] = txt(a[k]); });
     a.arrival = cleanArrival(a.arrival);
     a.preyPct = Array.isArray(a.preyPct) && a.preyPct.length === 2 && a.preyPct.every((n) => num(n) != null && +n > 0) && +a.preyPct[0] <= +a.preyPct[1] ? a.preyPct.map(Number) : null;
@@ -255,14 +273,14 @@
         const word = Math.abs(pctCh) < 2 ? "Steady" : delta > 0 ? "Up" : "Down";
         growth = { delta, days: dd, perMonth: (delta / dd) * 30.4, word, text: word === "Steady" ? `Steady Over ${dd} ${dd === 1 ? "Day" : "Days"}` : `${word} ${fmtG(Math.abs(delta))} g (${g2oz(Math.abs(delta))} oz) In ${dd} ${dd === 1 ? "Day" : "Days"}` };
       }
-      const careDue = CARE.map(([k, name, done]) => {
+      const careDue = careOf(a).map(([k, name, done, own]) => {
         const ev = num(a.care[k]); if (!(ev > 0)) return null;
         let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "care" && mine[i].d.care === k) { le = mine[i]; break; }
         // from the last time it was done, else from the day the schedule was set; never done and no start: due today
         const set = a.careSet && typeof a.careSet === "object" && realDate(a.careSet[k]) ? a.careSet[k] : "";
         const lastD = le ? le.d.date : "", from = lastD || set;
         const dueD = from ? addDays(from, ev) : today, late = daysBetween(dueD, today);
-        return { k, name, done, every: ev, last: lastD, due: dueD, late, isDue: late >= 0 };
+        return { k, name, done, own: !!own, every: ev, last: lastD, due: dueD, late, isDue: late >= 0 };
       }).filter(Boolean);
       const lastW = weights.length ? weights[weights.length - 1] : null;
       // the newest Temp / Humidity reading, checked against the day or night target it was taken for
@@ -316,6 +334,20 @@
     });
     const byId = Object.create(null); animals.forEach((a) => { byId[a.id] = a; });
     const active = animals.filter((a) => !a.archived);
+    // away: on the trip, scheduled feeds and care due by today rest with the sitter; back, what came due on the trip counts from the Back day
+    const away = awayOf(st, today);
+    if (away && (away.now || away.back)) active.forEach((a) => {
+      const onTrip = (d) => realDate(d) && d >= away.from && d < away.to;
+      if (a.feedMode === "schedule" && a.due && (a.status === "due" || a.status === "late")) {
+        if (away.now) { a.away = true; a.status = "ok"; a.statusText = `With The Sitter (Back ${pretty(away.to, today)})`; }
+        else if (onTrip(a.due)) { away.shifted.push({ a, what: "Feeding" }); a.awayDue = a.due; a.status = away.to === today ? "due" : "late"; a.statusText = away.to === today ? "Feed Due Today" : `Feed Overdue Since ${pretty(away.to, today)}`; a.feedFrom = away.to; }
+      }
+      a.careDue.forEach((c) => {
+        if (!c.isDue) return;
+        if (away.now) { c.away = true; c.isDue = false; }
+        else if (onTrip(c.due)) { away.shifted.push({ a, what: c.name }); c.awayDue = c.due; c.due = away.to; c.late = daysBetween(away.to, today); }
+      });
+    });
     // the freezer: the last Recount, plus what was bought since, less what was pulled since
     const fz = freezer.filter((f) => !f.unused).map((f) => {
       const fl = logs.filter((l) => l.d.type === "freezer" && l.d.item === f.id);
@@ -336,7 +368,7 @@
     // Today: what needs doing, the most urgent first
     const todayRows = [];
     active.forEach((a) => {
-      if (a.status === "late") todayRows.push({ kind: "feed", state: "late", a, text: a.statusText, rank: 0, late: daysBetween(a.due, today) });
+      if (a.status === "late") todayRows.push({ kind: "feed", state: "late", a, text: a.statusText, rank: 0, late: daysBetween(a.feedFrom || a.due, today) });
       else if (a.status === "due") todayRows.push({ kind: "feed", state: "due", a, text: a.statusText, rank: 1, late: 0 });
       a.careDue.filter((c) => c.isDue).forEach((c) => todayRows.push({ kind: "care", state: c.late > 0 ? "late" : "due", a, care: c, text: c.late > 0 ? `${c.name}: ${c.late} ${c.late === 1 ? "Day" : "Days"} Late` : `${c.name} Due Today`, rank: c.late > 0 ? 0 : 1, late: c.late }));
       a.alerts.forEach((al) => todayRows.push({ kind: "alert", state: "warn", a, text: al.text, rank: 2 }));
@@ -358,7 +390,7 @@
     // an animal still in quarantine is serviced last: its rows sort after everyone else's
     todayRows.forEach((r) => { r.q = !!(r.a && r.a.quarantine && !r.a.quarantine.done); });
     todayRows.sort((x, y) => (x.q ? 1 : 0) - (y.q ? 1 : 0) || x.rank - y.rank || (y.late || 0) - (x.late || 0));
-    const upcoming = active.filter((a) => a.status === "ok" && a.due && daysBetween(today, a.due) <= 7).sort((x, y) => (x.due < y.due ? -1 : 1));
+    const upcoming = active.filter((a) => a.status === "ok" && !a.away && a.due && daysBetween(today, a.due) <= 7).sort((x, y) => (x.due < y.due ? -1 : 1));
     // money: purchases (expense + freezer buys with a price) and sales
     const spends = logs.filter((l) => (l.d.type === "expense" || (l.d.type === "freezer" && l.d.kind === "buy")) && num(l.d.price) != null);
     const sales = logs.filter((l) => l.d.type === "sale" && num(l.d.price) != null);
@@ -369,7 +401,14 @@
     const dueCount = todayRows.filter(isDueRow).length;
     const payFeeds = payNext ? active.filter((a) => a.payday) : [];
     const pay = payAnchor ? { anchor: payAnchor, every: payEvery, weekday: payWd, next: payNext, animals: payFeeds.filter((a) => a.due === payNext), all: payFeeds } : null;
-    return { today, pay, supplies, animals, active, archived: animals.filter((a) => a.archived), byId, logs, freezer: fz, allFreezer: freezer, todayRows, upcoming, money, dueCount };
+    // Done For All Due (tests 2110-2114): due feeds as one group, and each care item due for two or more animals (own
+    // items by name); each group's rows in Today's order. Only groups of 2+ get the button.
+    const bulk = [], feedRows = todayRows.filter((r) => r.kind === "feed");
+    if (feedRows.length >= 2) bulk.push({ key: "feed", label: "Feeding", rows: feedRows });
+    const byCare = new Map();
+    todayRows.filter((r) => r.kind === "care").forEach((r) => { const g = r.care.own ? "own:" + r.care.name.toLowerCase() : r.care.k; if (!byCare.has(g)) byCare.set(g, { key: "care:" + g, label: r.care.name, rows: [] }); byCare.get(g).rows.push(r); });
+    byCare.forEach((g) => { if (g.rows.length >= 2) bulk.push(g); });
+    return { today, away, bulk, pay, supplies, animals, active, archived: animals.filter((a) => a.archived), byId, logs, freezer: fz, allFreezer: freezer, todayRows, upcoming, money, dueCount };
   }
 
   // the home-screen widget's rows (at most 10; the widget shows as many as its size holds and "+N More"): late and due
@@ -453,5 +492,5 @@
     return { ...r, steps, count: n, total: steps.length, allDone: all, doneOn: all ? steps.map((s) => s.doneOn).sort().pop() : "", late: !all && steps.some((s) => !s.done && s.dueDate && s.dueDate < today) };
   }
 
-  return { BULB_TYPES, BULB_MAX, BULB_SOON, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, isSnake, arrivalSteps, cleanArrival, arrivalView };
+  return { BULB_TYPES, BULB_MAX, BULB_SOON, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, isSnake, arrivalSteps, cleanArrival, arrivalView };
 });
