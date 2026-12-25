@@ -175,6 +175,9 @@ svg.chart { width: 100%; height: auto; display: block; }
   padding: 10px 14px; border-radius: 14px; background: #122d1a; border: 1px solid #2a5838; box-shadow: 0 8px 26px rgba(0,0,0,.5); }
 .toast span { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
 .toast button { min-height: 48px; padding: 0 14px; margin-left: auto; border-radius: 10px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font-weight: 700; }
+/* two buttons (Undo + Arrival Checklist): the message on its own line, the buttons together on the right below it */
+.toast:has(#toastgo:not(.hidden)) > span { flex-basis: 100%; }
+.toast #toastact:not(.hidden) + #toastgo { margin-left: 0; }
 .toast.hidden { display: flex !important; position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; padding: 0; border: 0; pointer-events: none; }
 .apage .hero.nophoto { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 18px 16px; background: #050d07; border-bottom: 1px solid var(--line); }
 .apage .hero.nophoto .noph { font-size: 2.6rem; line-height: 1; }
@@ -231,7 +234,7 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .bigtext .tabs button + button { border-left: 0; }
 .nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .nav button { min-width: 0; }
-.nav button > span:not(.ni):not(.badge) { max-width: 100%; font-size: min(1em, 3.6vw); overflow-wrap: normal; }
+.nav button > span:not(.ni):not(.badge) { max-width: 100%; font-size: calc(min(1em, 3.6vw) * var(--navk, 1)); overflow-wrap: normal; white-space: nowrap; }
 .bigtext .studio button { flex-wrap: wrap; }
 .mlist .mt { overflow-wrap: break-word; }
 .bigtext .appbar h1 { min-width: 0; }
@@ -259,6 +262,23 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .cmp-v > div { flex: 1 1 9rem; min-width: 0; display: flex; flex-direction: column; overflow-wrap: break-word; }
 .cmp-o { margin-top: 4px; font-size: .86rem; color: var(--ok); font-weight: 600; }
 .cmp-o.none { color: var(--warn); }
+/* New Arrival Checklist (animal page): a quiet card, big check rows (48px+), one line once done */
+.arr h2 { margin: 0 0 4px; font-size: 1.05rem; }
+.arr .arracts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.arr .arrhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; justify-content: space-between; }
+.arrsteps { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.arrstep { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; width: 100%; padding: 10px 12px; text-align: left; border-radius: 12px; border: 1px solid var(--line); background: #0e2214; color: inherit; font: inherit; }
+.arrstep .arrbox { flex: none; width: 1.75rem; height: 1.75rem; min-width: 28px; min-height: 28px; border-radius: 8px; border: 2px solid var(--soft); display: grid; place-items: center; font-weight: 800; }
+.arrstep.on .arrbox { background: var(--ok); border-color: var(--ok); color: #06140a; }
+.arrstep.on b { color: var(--soft); }
+.arrstep .arrtx { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.arrstep .arrdue { color: var(--blue); }
+.arrstep .arrdue.warn { color: var(--warn); }
+.arrstep .arrwhen { color: var(--ok); }
+.arrline { min-height: 48px; width: 100%; text-align: left; padding: 0 4px; border: 0; background: none; color: var(--ok); font: inherit; font-weight: 700; }
+.arr.done { padding-top: 4px; padding-bottom: 4px; }
+.bigtext .arr { padding-left: 10px; padding-right: 10px; }
+.bigtext .arrstep { gap: 8px; padding: 10px 8px; }
 /* first five minutes (docs/design/roomapps-first5) */
 .firstacts { display: flex; flex-direction: column; gap: 10px; max-width: 26rem; margin: 0 auto 6px; }
 .firstacts .btn { width: 100%; }

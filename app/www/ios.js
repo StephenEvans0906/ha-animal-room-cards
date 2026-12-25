@@ -83,6 +83,8 @@
       $("fbk").parentNode.insertBefore(c, $("fbk"));
     }
     for (const li of doc.querySelectorAll("#profeats li")) if (/^Cloud Backup:/.test(li.textContent)) li.remove();
+    // the Android note on what Google's phone backup keeps (app.js shows it only on Android; the iCloud card says what's true here)
+    set($("bk_photos"), "Backup files include your photos."); // (stays hidden: test773)
     set($("propaid"), "Paid through the App Store. Siphon gets no payment details: Apple only tells the app whether your Apple Account has Siphon Pro.");
     const rate = $("ratecard");
     if (rate) { set(rate.querySelector(".muted"), "A rating or review in the App Store helps other fishkeepers find Siphon."); set($("rateplay"), "Rate Siphon In The App Store"); rate.classList.add("hidden"); } // (shown once Siphon has a listing: app.js)
