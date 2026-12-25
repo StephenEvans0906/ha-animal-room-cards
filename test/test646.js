@@ -1,0 +1,50 @@
+// Home sections that open in place: Today and Tomorrow, weather days, packages, animals. Sample names only.
+const assert = require("assert"), fs = require("fs"), path = require("path"), { JSDOM } = require("jsdom");
+const w = new JSDOM("<!DOCTYPE html><body></body>", { url: "http://localhost/", runScripts: "outside-only" }).window;
+const txt = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : ""), tick = () => new Promise((r) => setTimeout(r, 45));
+(async () => {
+  for (const f of ["../dist/scene-cards.js", "../cards/home-card.js"]) w.eval(fs.readFileSync(path.join(__dirname, f), "utf8"));
+  await tick();
+  const now = new w.Date(2027, 0, 14, 12).getTime(); w.Date.now = () => now;
+  const D = (summary, a, b, o) => ({ summary, start: { date: a }, end: { date: b }, ...o }), T = (summary, day, h, o) => ({ summary, start: { dateTime: new Date(2027, 0, day, h).toISOString() }, end: { dateTime: new Date(2027, 0, day, h + 1).toISOString() }, ...o });
+  const data = { "calendar.a": [D("Ann - Break", "2027-01-11", "2027-01-20"), D("Ben - Break", "2027-01-11", "2027-01-20"), T("Early Walk", 14, 8), T("Dentist <b>", 14, 16, { location: "1 A St", description: "Bring card" }), T("Swim", 15, 9), T("Lunch", 15, 12), T("Later", 16, 12)],
+    "calendar.b": [T("Dentist <b>", 14, 17), D("Essay [ABC 1]", "2027-01-15", "2027-01-16"), D("Begin Ch. 2", "2027-01-15", "2027-01-16")] };
+  const asked = [], titles = [], callApi = async (m, p) => { asked.push(decodeURIComponent(p)); const l = data[p.split("/")[1].split("?")[0]]; if (!l) throw new Error("x"); return JSON.parse(JSON.stringify(l)); };
+  const cfg = { brief: true, max: 2, link: "/x/calendar", calendars: [{ entity: "calendar.a", name: "House" }, { entity: "calendar.b", name: "Class", skip: "^begin ", before: "Due: " }] };
+  const c = w.document.createElement("month-card"); c.addEventListener("scene-title", (e) => titles.push(e.detail)); c.setConfig(cfg); w.document.body.appendChild(c); c.hass = { states: {}, callApi }; await tick();
+  const $ = (q) => c.shadowRoot.querySelector(q), rows = () => [...c.shadowRoot.querySelectorAll(".r")].map(txt), tap = (q) => $(q).click();
+  assert.ok(!$(".g") && !titles.length, "no month, and the page headline is left alone");
+  assert.deepStrictEqual(rows(), ["Thru Jan 19Break · Ann, Ben", "4:00 PMDentist <b>Until 5:00 PM · 1 A St", "Thru Jan 19Break · Ann, Ben", "All DayDue: Essay"], "ended, skipped and repeated events are left out");
+  assert.strictEqual(txt($("h3")), "Tomorrow"); assert.strictEqual(c.shadowRoot.querySelectorAll("section").length, 1);
+  assert.strictEqual(txt($("#m1")), "+2 More"); assert.ok(!$("#m0"));
+  tap("#m1"); assert.strictEqual(rows().length, 6); assert.strictEqual(txt($("#m1")), "Show Less"); assert.strictEqual(c.shadowRoot.activeElement.id, "m1");
+  tap("#m1"); assert.strictEqual(rows().length, 4);
+  const dent = [...c.shadowRoot.querySelectorAll(".r")][1]; dent.click();
+  const open = c.shadowRoot.querySelector('.r[aria-expanded="true"]');
+  assert.ok(/Thu, Jan 14 · 4:00 PM To 5:00 PM · House Calendar/.test(txt(open)) && txt(open).includes("Bring card") && !open.querySelector("b b"));
+  c.shadowRoot.querySelector(".r").click();
+  assert.strictEqual(c.shadowRoot.querySelectorAll('.r[aria-expanded="true"]').length, 2, "the same event tomorrow stays shut");
+  let moved = 0; w.addEventListener("location-changed", () => moved++); tap("#go"); assert.ok(moved === 1 && w.location.pathname === "/x/calendar");
+  delete data["calendar.b"]; await c._load(); assert.ok(txt($(".err")).includes("Couldn't Load Class"));
+  data["calendar.a"] = []; await c._load(); assert.ok(txt($("section")).includes("Nothing Left Today") && txt($("section")).includes("Nothing Scheduled"));
+  // The page's own sections
+  const h = w.document.createElement("scene-home-card"), info = []; h.addEventListener("hass-more-info", (e) => info.push(e.detail.entityId));
+  h.setConfig({ look: "ember", templates: { p: "x" }, scene: {}, hero: { weather: "weather.x" }, sections: [{ type: "weather", title: "Weather", entity: "weather.x" }, { type: "packages", title: "Packages", entity: "todo.p", max: 1 }, { type: "animals", title: "Animals", problems_t: "p", max: 1, tap: { action: "navigate", path: "/y" }, chips: [{ label: "Bins", text: "ok" }] }] });
+  w.document.body.appendChild(h);
+  h.hass = { user: { id: "u" }, states: { "weather.x": { state: "sunny", attributes: { temperature: 60, wind_speed_unit: "mph" } } }, callApi, callService: async () => {}, connection: { subscribeMessage: async () => () => {}, addEventListener() {}, removeEventListener() {} } };
+  h._tplVals.p = "Rex | 70 | /r\nIvy | 80\nMoe | 90";
+  h._forecasts["weather.x"] = [{ datetime: "2027-01-14T19:00:00+00:00", condition: "sunny", temperature: 60, templow: 40, wind_speed: 6.9, humidity: 22, precipitation: 0, uv_index: 1.2 }, { datetime: "2027-01-15T19:00:00+00:00", condition: "partlycloudy", temperature: 65, templow: 41, precipitation_probability: 40 }];
+  h._pkgItems["todo.p"] = [{ uid: "1", summary: "Socks", status: "needs_action", due: "2027-01-15" }, { uid: "2", summary: "Lamp", status: "needs_action", due: "2027-01-16" }];
+  h._requestRender(true);
+  const r = h.shadowRoot, btn = (t) => [...r.querySelectorAll(".morebtn")].find((x) => txt(x).startsWith(t)), days = () => r.querySelectorAll(".wd > div");
+  assert.strictEqual(days().length, 2); assert.ok(!r.querySelector(".wx1"));
+  days()[0].click(); assert.strictEqual(txt(r.querySelector(".wx1")), "Thursday · SunnyNo Rain · Wind 7 mph · Humidity 22% · UV 1"); assert.ok(days()[0].classList.contains("on"));
+  days()[1].click(); assert.strictEqual(txt(r.querySelector(".wx1")), "Friday · Partly CloudyRain 40%");
+  btn("Full Forecast").click(); assert.deepStrictEqual(info, ["weather.x"]);
+  days()[1].click(); assert.ok(!r.querySelector(".wx1"));
+  assert.ok(!txt(r).includes("Moe")); btn("+2 More").click(); assert.ok(txt(r).includes("Moe") && w.location.pathname === "/x/calendar", "opens in place"); btn("Show Less").click(); assert.ok(!txt(r).includes("Moe"));
+  const shelf = r.querySelector(".pkg-expand"); assert.ok(shelf.hidden);
+  btn("+1").click(); assert.ok(!shelf.hidden && btn("Show Less")); btn("Show Less").click(); assert.ok(shelf.hidden);
+  [...r.querySelectorAll(".li")].find((x) => txt(x).includes("Socks")).click(); assert.ok(!shelf.hidden, "a package opens the list");
+  console.log("ok home sections open in place"); process.exit(0);
+})().catch((e) => { console.error(e); process.exit(1); });
