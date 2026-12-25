@@ -51,17 +51,19 @@
   // Store builds: Pro isn't on sale yet (CFG.proOnSale false), so the limit applies with no way past it: a decision for Stephen.
   // Store builds with Pro on sale (CFG.proOnSale): Google Play Billing / the App Store through isobilling.js (Siphon's rules,
   // the products in app.config.json). Test builds never load it.
-  const TEST = !!(CFG.build && CFG.build.test), IOS = !!(CAP && CAP.getPlatform && CAP.getPlatform() === "ios");
+  // A store build stamped proForAll (exactly true: the closed test, roomapps-play.yml) is Pro for every tester, no billing.
+  // Code between the test-only markers is cut from store builds (scripts/roomapp-store.js).
+  const TEST = !!(CFG.build && CFG.build.test), BETA = !TEST && !!CFG.build && CFG.build.proForAll === true, IOS = !!(CAP && CAP.getPlatform && CAP.getPlatform() === "ios");
   let BILL = null;
   const PRO = {
     limit: +CFG.freeColonies > 0 ? +CFG.freeColonies : Infinity,
-    get active() { return TEST ? pref("previewFree") !== "1" : !!(BILL && BILL.owned); },
+    get active() { return TEST ? pref("previewFree") !== "1" : BETA || !!(BILL && BILL.owned); },
     activeCount() { return store.lists.tanks.filter((x) => { try { return !JSON.parse(x.description || "{}").archived; } catch (e) { return true; } }).length; },
     canAdd(n = 1) { return PRO.active || PRO.activeCount() + n <= PRO.limit; },
     refuse() { toast(`⭐ The Free Version Keeps ${PRO.limit} Active Colonies: Archive One, Or See Pro In More`); },
   };
   window.IsoPro = PRO;
-  if (!TEST && CFG.proOnSale && window.IsoBilling && P.NativePurchases) {
+  if (!TEST && !BETA && CFG.proOnSale && window.IsoBilling && P.NativePurchases) {
     BILL = IsoBilling.create({ plugin: P.NativePurchases, storage: LS, ios: IOS, toast: (m) => toast(m), onChange: () => { render(); if (sheetOpen() && $("sheett").textContent.includes("Pro")) proSheet(true); } });
   }
   PRO.billing = () => BILL;
@@ -222,19 +224,19 @@
     const plans = [["yearly", "Yearly", "$19.99 / Year", "7-Day Free Trial"], ["monthly", "Monthly", "$2.99 / Month", ""], ["lifetime", "Lifetime", "$44.99 Once", ""]]
       .map(([k, a, b, c]) => [k, a, store ? (pr[k] ? pr[k].price + (k === "yearly" ? " / Year" : k === "monthly" ? " / Month" : " Once") : "") : b, store ? (pr[k] && pr[k].trial ? "7-Day Free Trial" : "") : c]);
     const owned = store && BILL.owned, busy = store && BILL.state.busy;
-    const status = test ? (PRO.active ? "⭐ Pro is unlocked on this test build." : "Showing the free version on this test build.")
-      : owned ? (BILL.lifetime ? "⭐ Pro is yours for life. Thank you!" : "⭐ Pro is on. Thank you!")
+    const status = /*@test*/test ? (PRO.active ? "⭐ Pro is unlocked on this test build." : "Showing the free version on this test build.")
+      : /*@end-test*/BETA ? "⭐ Pro is unlocked for every tester. Thank you for testing!" : owned ? (BILL.lifetime ? "⭐ Pro is yours for life. Thank you!" : "⭐ Pro is on. Thank you!")
       : store && BILL.pending ? "⏳ Purchase pending: Pro unlocks as soon as the store confirms the payment."
       : store ? (BILL.state.priceErr ? `⚠️ ${BILL.state.priceErr}` : "") : "Pro isn't on sale yet. Thanks for being an early grower!";
     const html = `<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else included. Pro is for bigger groves: unlimited colonies.</p>
       <div class="muted">You have ${n} active ${n === 1 ? "colony" : "colonies"}.</div>
       ${plans.map(([k, a, b, c]) => store && !owned ? `<button class="btn plan" data-buy="${k}" ${busy || !b ? "disabled" : ""}><b>${a}</b><span>${esc(b || "Not Listed Yet")}${c ? ` · ${c}` : ""}</span></button>` : `<div class="plan"><b>${a}</b><span>${esc(b)}${c ? ` · ${c}` : ""}</span></div>`).join("")}
       <p class="muted" id="prostat">${esc(status)}</p>
-      ${test ? `<button class="btn" id="pfree">${PRO.active ? "Preview Free Version" : "Show Pro Again"}</button>` : ""}
+      /*@test*/${test ? `<button class="btn" id="pfree">${PRO.active ? "Preview Free Version" : "Show Pro Again"}</button>` : ""}/*@end-test*/
       ${store ? `<button class="btn" id="prestore" ${busy ? "disabled" : ""}>Restore Purchase</button>${!IOS && BILL.sub ? `<button class="btn" id="pmanage">Manage Subscription</button>` : ""}` : ""}
       ${store ? `<p class="muted">Subscriptions renew until cancelled in your ${IOS ? "Apple Account settings" : "Google Play subscriptions"}. Payment is handled by ${IOS ? "Apple" : "Google"}.</p>` : ""}`;
     if (redraw === true) { if (sheetOpen()) $("sheetbody").innerHTML = html; } else sheet("⭐ Pro", html);
-    const b = $("pfree"); if (b) b.onclick = () => { pref("previewFree", PRO.active ? "1" : null); closeSheet(); render(); toast(PRO.active ? "⭐ Pro On (Test Build)" : `Free Version: ${PRO.limit} Active Colonies`); };
+    /*@test*/const b = $("pfree"); if (b) b.onclick = () => { pref("previewFree", PRO.active ? "1" : null); closeSheet(); render(); toast(PRO.active ? "⭐ Pro On (Test Build)" : `Free Version: ${PRO.limit} Active Colonies`); };/*@end-test*/
     document.querySelectorAll("#sheetbody [data-buy]").forEach((el) => { el.onclick = () => BILL.buy(el.dataset.buy).then(() => proSheet(true)); });
     const rs = $("prestore"); if (rs) rs.onclick = () => BILL.restore().then(() => proSheet(true));
     const mg = $("pmanage"); if (mg) mg.onclick = () => { const u = IsoBilling.MANAGE(CFG.appId); if (window.__openUrl) window.__openUrl(u); else window.open(u, "_blank"); };
@@ -268,13 +270,13 @@
     if (name === "samples") return samples();
     if (name === "undorestore") return undoRestore();
     if (name === "reminders") return remSheet();
-    if (name === "owner") return toast("The Home Assistant Link Isn't In This Build");
+    /*@test*/if (name === "owner") return toast("The Home Assistant Link Isn't In This Build");/*@end-test*/
   }
   function info() {
     const b = CFG.build || {}, c = store.counts();
     return {
       version: `${CFG.appName} · Build ${b.number || "Local"}${b.commit ? ` (${b.commit})` : ""}`,
-      pro: false, proName: PRO.active ? (TEST ? "Pro (Unlocked On This Test Build)" : "Pro (Unlocked)") : "Pro",
+      pro: false, proName: PRO.active ? (/*@test*/TEST ? "Pro (Unlocked On This Test Build)" : /*@end-test*/BETA ? "Pro (Unlocked For Testers)" : "Pro (Unlocked)") : "Pro",
       limitText: PRO.active ? "Unlimited colonies" : `${PRO.activeCount()} of ${PRO.limit} free colonies used`,
       restoredAt: +pref("restoredAt") || 0,
       reminders: remOn() ? `On · ${hourLabel(remAt())}` : "Off",

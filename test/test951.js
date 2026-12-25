@@ -42,7 +42,7 @@ const now = Date.parse("2026-12-24T17:00:00Z"), today = "2026-12-24";
   const ids = [...st.lists.tanks, ...st.lists.log].map((x) => JSON.parse(x.description).id);
   check(new Set(ids).size === ids.length && ids.includes(`app-${now + 50}-2`) && ids.includes(`bin-app-${now + 50}-2`), "ids stay unique within one millisecond");
   r = await S.runScript(st, "isopod_research", { species: "rubber ducky" });
-  check(!r.ok && /needs Home Assistant/.test(r.error), "research needs Home Assistant");
+  check(!r.ok && /isn't in the phone app/.test(r.error), "research isn't in the phone app");
   r = await S.runScript(st, "isopod_assistant", {});
   check(!r.ok, "Ask box needs Home Assistant");
   r = await S.runScript(st, "page_settings_update", {});

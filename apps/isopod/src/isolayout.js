@@ -392,8 +392,10 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     r.getElementById("isocorkbark")?.addEventListener("click", () => card._toast("🦎 Corkbark Is Coming Soon: Watch For It On Google Play"));
     r.querySelectorAll("[data-app]").forEach((el) => el.addEventListener("click", () => { const A = app(); if (A && A.action) A.action(el.dataset.app, card); }));
     // the build line: tapped 7 times it tells the app (the owner-only Home Assistant link, when the app has one)
+    /*@test*/
     const ver = r.getElementById("isover");
     if (ver) ver.addEventListener("click", () => { s.isoVerTaps = (s.isoVerTaps || 0) + 1; if (s.isoVerTaps >= 7) { s.isoVerTaps = 0; const A = app(); if (A && A.action) A.action("owner", card); } });
+    /*@end-test*/
   }
 
   // an entry edited in the Log tab (not in a popup, so the card's own check doesn't see it): leaving it says so if anything typed is dropped

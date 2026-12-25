@@ -1,7 +1,7 @@
 // Corkbark Pro (the Reptile Room app) through Google Play Billing / the App Store: a copy of Siphon's app/www/billing.js (same rules, same
 // plugin @capgo/native-purchases), with the product ids, the Pro name and the cache key passed in by create(opts) from
 // app.config.json instead of written here. Only store builds use it (build.json "store": "play" | "ios"); test builds
-// keep the "Unlock (Test Build)" switch. Every price comes from the store. Keep in step with app/www/billing.js.
+// keep the test-only Pro switch. Every price comes from the store. Keep in step with app/www/billing.js.
 (function (root) {
   // product ids: defaults here, the real ones from app.config.json "products" (create(opts.products))
   let PRODUCT = "reptile_pro"; // lifetime (the one-time product)
