@@ -22,6 +22,8 @@
       async read(n) { try { return ls.getItem(prefix + n); } catch (e) { return null; } },
       async write(n, t) { ls.setItem(prefix + n, t); },
       async remove(n) { try { ls.removeItem(prefix + n); } catch (e) { /* gone already */ } },
+      // the names of every file kept (for the start-up tidy of photo files)
+      async list() { const out = []; try { for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.startsWith(prefix)) out.push(k.slice(prefix.length)); } } catch (e) { return null; } return out; },
     };
   }
   function capBackend(fs) {
@@ -31,6 +33,7 @@
       async write(n, t) { await fs.writeFile({ ...o(n), recursive: true, data: t }); },
       async remove(n) { try { await fs.deleteFile({ path: `reptileroom/${n}`, directory: "DATA" }); } catch (e) { /* gone already */ } },
       // when a file was last written (ms), for dating a photo kept before the timeline
+      async list() { try { const r = await fs.readdir({ path: "reptileroom", directory: "DATA" }); return (r.files || []).map((f) => (typeof f === "string" ? f : f.name)); } catch (e) { return null; } },
       async stat(n) { try { const r = await fs.stat({ path: `reptileroom/${n}`, directory: "DATA" }); const t = +r.mtime || +r.ctime; return t > 0 ? t : null; } catch (e) { return null; } },
     };
   }
@@ -77,6 +80,15 @@
       const p = typeof acquired === "string" ? ymd(acquired) : null, q = ymd(at); if (!p || !q || dayNo(q) < dayNo(p)) return "";
       const s = PT.span(acquired, at);
       return s.days === 0 ? "First Day Home" : `Owned ${PT.spanText(s)}`;
+    },
+    // an animal's age at a photo: "Age 2 Yr 1 Mo" from its Hatched date when it has one (photos from before it hatched
+    // get none), else how long it had been home (ageText from Acquired)
+    animalAge: (a, at) => {
+      const h = a && typeof a.hatched === "string" && /^\d{4}-\d{2}-\d{2}$/.test(a.hatched) ? a.hatched : "";
+      if (!h) return PT.ageText(a && a.acquired, at);
+      const p = ymd(h), q = ymd(at); if (!p || !q || dayNo(q) < dayNo(p)) return "";
+      const s = PT.span(h, at);
+      return s.days === 0 ? "Hatch Day" : `Age ${PT.spanText(s)}`;
     },
     // "3 Months Apart", "12 Days Apart", "1 Yr 2 Mo Apart", "Same Day"
     apartText: (a, b) => { const s = PT.span(a, b); if (!s) return ""; return s.days === 0 ? "Same Day" : `${PT.spanText(s)} Apart`; },
@@ -171,7 +183,7 @@
       await be.write(idxName(id), JSON.stringify(idx));
       return idx;
     }
-    const writeIdx = async (id, idx) => { idx = PT.fixCover(idx); if (idx.length) await be.write(idxName(id), JSON.stringify(idx)); else await be.remove(idxName(id)); return idx; };
+    const writeIdx = async (id, idx, keepEmpty = true) => { idx = PT.fixCover(idx); if (idx.length || keepEmpty) await be.write(idxName(id), JSON.stringify(idx)); else await be.remove(idxName(id)); return idx; }; // (a timeline emptied by deletes keeps its "[]": an older photo-<id>.txt then counts as deleted)
     // the index, newest first (copies: change it through the calls below)
     db.photoList = async (id) => PT.order(await readIdx(id)).map((e) => ({ ...e }));
     db.photoData = async (id, at) => { const e = (await readIdx(id)).find((x) => x.at === +at); return e ? (await be.read(fileOf(id, e))) || "" : ""; };
@@ -199,6 +211,28 @@
     db.purgePhoto = (id, at, legacy) => serial(async () => { if (!okId(id)) return false; if ((await readIdx(id)).some((x) => x.at === +at && !!x.legacy === !!legacy)) return false; await be.remove(fileOf(id, { at: +at, legacy })); return true; });
     // the whole timeline replaced by these entries ({at, cap, cover, data}); [] clears it. New files are written first,
     // then the index, and only then the old files go.
+    // Start-up tidy: a photo file no timeline lists any more (left when the app was closed during a delete's Undo, or by
+    // a timeline cut short) is removed. Never touched: an older single photo (photo-<id>.txt) of an animal whose timeline
+    // hasn't been read yet (it becomes that timeline's first photo), any file this can't read the index of, anything
+    // else in the folder. Returns how many files went (0 when the backend can't list its files).
+    db.tidyPhotos = () => serial(async () => {
+      const names = be.list ? await be.list() : null;
+      if (!Array.isArray(names)) return 0;
+      const idxOf = new Map(), have = new Set(names);
+      const idx = async (id) => { if (!idxOf.has(id)) { const t = await be.read(idxName(id)); const v = t == null ? null : parse(t); idxOf.set(id, t == null ? [] : Array.isArray(v) ? cleanIdx(v) : undefined); } return idxOf.get(id); };
+      let gone = 0;
+      for (const n of names) {
+        let m = /^photo-([\w-]{1,120})\.(\d+)\.txt$/.exec(n), legacy = false;
+        if (!m) { m = /^photo-([\w-]{1,120})\.txt$/.exec(n); legacy = true; }
+        if (!m) continue;
+        const id = m[1], l = await idx(id);
+        if (!Array.isArray(l)) continue; // an index that can't be read: keep everything
+        if (legacy) { if (!have.has(idxName(id))) continue; if (l.some((x) => x.legacy)) continue; }
+        else if (l.some((x) => !x.legacy && x.at === +m[2])) continue;
+        await be.remove(n); gone++;
+      }
+      return gone;
+    });
     db.setTimeline = (id, entries) => serial(async () => {
       if (!okId(id)) return [];
       const old = await readIdx(id), idx = [];
@@ -208,7 +242,7 @@
         const e = { at: t, cap: PT.cap(x.cap), cover: x.cover === true };
         await be.write(fileOf(id, e), x.data); idx.push(e);
       }
-      const out = await writeIdx(id, idx), keep = new Set(out.map((e) => fileOf(id, e)));
+      const out = await writeIdx(id, idx, false), keep = new Set(out.map((e) => fileOf(id, e)));
       for (const e of old) if (!keep.has(fileOf(id, e))) await be.remove(fileOf(id, e));
       if (!old.some((e) => e.legacy)) await be.remove(`photo-${id}.txt`);
       return out;

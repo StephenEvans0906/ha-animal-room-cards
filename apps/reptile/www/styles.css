@@ -284,3 +284,28 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .thumbs button { width: 56px; height: 56px; padding: 2px; border-radius: 10px; border: 2px solid var(--line); background: #020805; }
 .thumbs button[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(240,163,68,.35); }
 .thumbs .pth { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 7px; }
+/* Growth charts (colors from the theme variables, so they follow the app's palette) */
+.gchart { cursor: pointer; touch-action: manipulation; min-height: 48px; }
+.gsvg { width: 100%; height: auto; display: block; overflow: visible; }
+.gsvg .gline { stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.gsvg .gdot { fill: var(--sand); }
+.gsvg .gdot.sel { fill: var(--accent); stroke: var(--ink); stroke-width: 2; }
+.gsvg .gaxis { stroke: var(--line); stroke-width: 1; }
+.gsvg .gsel { stroke: var(--soft); stroke-width: 1; stroke-dasharray: 3 3; }
+.gsvg .gshed { stroke: var(--blue); stroke-width: 1; stroke-dasharray: 2 3; opacity: .8; }
+.gsvg .gbar { fill: var(--ok); opacity: .85; }
+.gsvg .gbar.sel { fill: var(--accent); opacity: 1; }
+.gsvg .gshd { fill: var(--blue); }
+.gsvg .gshd.bad { fill: var(--warn); }
+.gsvg .gtxt { fill: var(--soft); font-size: 11px; }
+.gread { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.gread .gval { flex: 1; text-align: center; font-size: .92rem; overflow-wrap: anywhere; }
+.gread .tbtn { min-width: 48px; min-height: 48px; }
+.gread .tbtn[disabled] { opacity: .35; }
+.glegend { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.gkey.shed { display: inline-block; width: 14px; border-top: 2px dashed var(--blue); }
+.gstats { margin-bottom: 8px; }
+/* Share Animal preview: the whole picture, scaled to fit */
+.sprev { margin: 4px auto 12px; max-width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.sprev svg { width: 100%; height: auto; display: block; }
+.sprev.story { max-width: 62%; }

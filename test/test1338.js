@@ -19,7 +19,7 @@ const NOW = Date.parse("2026-12-24T15:00:00");
   t = await boot(store, NOW);
   await t.click('[data-act="animal"][data-id="noodle"]');
   assert.ok(t.$(".hero img") && t.$(".hero img").getAttribute("src") === IMG("OLD"), "the hero is the old photo");
-  assert.deepStrictEqual(t.$$(".tabs button").map((b) => b.textContent), ["Overview", "History", "Photos", "Details"]);
+  assert.deepStrictEqual(t.$$(".tabs button").map((b) => b.textContent), ["Overview", "Growth", "History", "Photos", "Details"]);
   await t.click('[data-act="atab"][data-t="details"]');
   assert.ok(!/Change Photo/.test(t.$("main").textContent), "no Change Photo");
   assert.ok(t.$$('main [data-act="photo"]').some((b) => /Add A Photo/.test(b.textContent)), "Add A Photo");
