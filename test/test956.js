@@ -16,7 +16,7 @@ const fakePhotos = (w, start = []) => {
   check(/Sample Colonies|As Your Own/.test(a.toast()) && parseInt(cs()[0]) > 0 && root.style.getPropertyValue("--arc-overlay-bottom") === cs()[0], "while a toast shows, sheets are told to end above it");
   const css = a.$("style").textContent;
   check(/\.overlay \{[^}]*padding: [^;]*max\(var\(--arc-overlay-bottom, 0px\), var\(--ib, 0px\)\)/.test(css) && /\.iso-fab[^}]*var\(--toastlift/.test(css), "card popups end above the toast (their backdrop reaches the bottom), Log button rises");
-  check(/#appsheet \{[^}]*inset: 0;[^}]*padding: [^;]*max\(var\(--ib\), var\(--arc-overlay-bottom, 0px\)\) \+ 12px/.test(a.w.document.querySelector("style").textContent), "the app's own sheets end above the toast too (the backdrop still reaches the bottom: the page never shows beside the toast)");
+  check(/#appsheet \{[^}]*top: 0; right: 0; bottom: 0; left: 0;[^}]*padding: [^;]*max\(var\(--ib\), var\(--arc-overlay-bottom, 0px\)\) \+ 12px/.test(a.w.document.querySelector("style").textContent), "the app's own sheets end above the toast too (the backdrop still reaches the bottom: the page never shows beside the toast)");
   a.w.document.getElementById("toastmsg").click(); await tick(30);
   check(a.toast() === "" && cs()[0] === "0px" && cs()[1] === "0px", "a tap puts the toast away and the sheets go back down");
   // Undo on a toast still works (the tap on Undo isn't a dismiss)

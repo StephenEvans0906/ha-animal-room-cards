@@ -160,7 +160,8 @@
 .ptl-it { position: relative; display: flex; flex-direction: column; text-align: left; padding: 0; border: 2px solid transparent; border-radius: 16px; background: rgba(127,127,127,.12); color: inherit; font: inherit; cursor: pointer; overflow: hidden; min-height: 48px; }
 .ptl-it[aria-pressed=true] { border-color: var(--primary-color, #5fd3c6); }
 .ptl-ph { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; background: #0006; }
-.ptl-ph img { position: absolute; inset: 0; width: 100%; height: 100%; }
+@supports not (aspect-ratio: 1) { .ptl-ph { height: 0; padding-top: 100%; } }
+.ptl-ph img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; }
 .ptl-ph img.bg { object-fit: cover; filter: blur(14px) brightness(.6); transform: scale(1.15); }
 .ptl-ph img.fg { object-fit: contain; }
 .ptl-m { display: block; padding: 8px 10px 10px; font-size: .9em; line-height: 1.35; }
@@ -168,7 +169,7 @@
 .ptl-badge { position: absolute; top: 8px; left: 8px; padding: 2px 8px; border-radius: 12px; background: #000a; color: #fff; font-size: .8em; font-weight: 600; }
 .ptl-chk { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; background: var(--primary-color, #5fd3c6); color: #062b2e; display: flex; align-items: center; justify-content: center; font-weight: 700; }
 .ptl-empty { padding: 18px 4px; color: var(--secondary-text-color, #9ab); }
-.ptlv { position: fixed; inset: 0; z-index: 2000; background: #000; color: #fff; display: flex; flex-direction: column; padding: var(--it, 0px) var(--ir, 0px) var(--ib, 0px) var(--il, 0px); }
+.ptlv { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2000; background: #000; color: #fff; display: flex; flex-direction: column; padding: var(--it, 0px) var(--ir, 0px) var(--ib, 0px) var(--il, 0px); }
 .ptlv .vb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; }
 .ptlv .vb .t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .ptlv .vb .t small { display: block; opacity: .8; }
@@ -184,14 +185,14 @@
 .ptlv .cmp { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 8px; }
 .ptlv .cmp .side { display: flex; flex-direction: column; min-height: 0; }
 .ptlv .cmp .side .box { position: relative; flex: 1 1 auto; min-height: 0; background: #111; border-radius: 12px; overflow: hidden; }
-.ptlv .cmp .side .box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.ptlv .cmp .side .box img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: contain; }
 .ptlv .cmp .side .lb { text-align: center; padding: 6px 2px; font-size: .92em; min-height: 4.6em; box-sizing: border-box; }
 .ptlv .cmp.stack { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
 .ptlv .cmp.stack .side .lb { min-height: 0; }
 .ptlv .cmp .side .lb b { display: block; }
 .ptlv .sl { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0 8px; }
 .ptlv .sl .box { position: relative; flex: 1 1 auto; min-height: 0; background: #111; border-radius: 12px; overflow: hidden; }
-.ptlv .sl .box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.ptlv .sl .box img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: contain; }
 .ptlv .sl .box .lineV { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; transform: translateX(-1.5px); pointer-events: none; }
 .ptlv .sl input[type=range] { width: 100%; min-height: 48px; }
 .ptlv .sl .lbs { display: flex; justify-content: space-between; gap: 8px; font-size: .92em; }

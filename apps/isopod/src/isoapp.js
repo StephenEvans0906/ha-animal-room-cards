@@ -339,12 +339,23 @@
 
   // ---------- the app's own sheets ----------
   let sheetFrom = null;
+  // what had focus inside the card's shadow root (document.activeElement is only the card itself), so closing the sheet
+  // puts TalkBack's focus back on the button that opened it, or on the same button after a redraw (by id)
+  const deepActive = () => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; return a; };
+  // (a tap doesn't always move focus, e.g. TalkBack's double-tap: the last button tapped stands in for it)
+  let lastTap = null;
+  document.addEventListener("click", (e) => { const t = e.composedPath ? e.composedPath()[0] : e.target; const b = t && t.closest ? t.closest("button, [data-app], [role=button]") : null; if (b && !b.closest("#appsheet")) lastTap = b; }, true);
   function sheet(title, html) {
-    sheetFrom = document.activeElement;
+    let a = deepActive(); if (!a || a === document.body || a.shadowRoot) a = lastTap;
+    if (!sheetOpen() || !sheetFrom) sheetFrom = a && a !== document.body ? { el: a, id: a.id, root: a.getRootNode() } : null;
     $("sheett").textContent = title; $("sheetbody").innerHTML = html; $("appsheet").classList.remove("hidden");
     setTimeout(() => $("sheett").focus(), 30);
   }
-  function closeSheet() { $("appsheet").classList.add("hidden"); $("sheetbody").innerHTML = ""; try { if (sheetFrom && sheetFrom.focus) sheetFrom.focus(); } catch (e) { /* gone */ } }
+  function closeSheet() {
+    $("appsheet").classList.add("hidden"); $("sheetbody").innerHTML = "";
+    const f = sheetFrom; sheetFrom = null;
+    try { const el = f && (f.el.isConnected ? f.el : f.id && f.root && f.root.getElementById ? f.root.getElementById(f.id) : null); if (el && el.focus) el.focus(); } catch (e) { /* gone */ }
+  }
   $("sheetx").addEventListener("click", closeSheet);
   $("appsheet").addEventListener("click", (e) => { if (e.target.id === "appsheet") closeSheet(); });
   // a tap in the app's sheet (Replace Everything, Pro) that lands on the bottom bar as the sheet closes isn't a tab change
@@ -461,6 +472,8 @@
     widgetTimer = setTimeout(() => { const j = widgetJson(); if (j && P.IsoWidget && P.IsoWidget.update) P.IsoWidget.update({ json: JSON.stringify(j) }).catch(() => {}); }, 400);
   }
   // ---------- phone reminders: one a day at the chosen time, on days something is due (the next 14 days) ----------
+  // Inexact (isExactNotification: false, as Siphon's): with exact alarms not allowed (Android 12+; the manifest drops the
+  // permission, scripts/android.js) the plugin would open "Alarms & reminders" on every schedule. allowWhileIdle: Doze.
   const LN = P.LocalNotifications || null, REM_IDS = Array.from({ length: 14 }, (_, i) => 9100 + i);
   const remOn = () => pref("remind") === "on", remAt = () => (/^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00");
   const hourLabel = (hm) => { const h = +hm.slice(0, 2); return `${h % 12 || 12}:${hm.slice(3)} ${h < 12 ? "AM" : "PM"}`; };
@@ -474,7 +487,7 @@
       const [y, m, dd] = d.date.split("-").map(Number), at = new Date(y, m - 1, dd, hh, mm, 0, 0);
       if (at.getTime() <= now + 60000) return;
       const n = new Set(d.items.map((x) => x.bin)).size;
-      out.push({ id: REM_IDS[i], title: `🪲 ${n} ${n === 1 ? "Colony" : "Colonies"} To Tend Today`, body: d.named.join(" · ").slice(0, 240), schedule: { at, allowWhileIdle: true } });
+      out.push({ id: REM_IDS[i], title: `🪲 ${n} ${n === 1 ? "Colony" : "Colonies"} To Tend Today`, body: d.named.join(" · ").slice(0, 240), schedule: { at, allowWhileIdle: true }, isExactNotification: false });
     });
     return out;
   }

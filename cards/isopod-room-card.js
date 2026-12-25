@@ -1028,7 +1028,7 @@ class IsopodRoomCard extends RoomCardBase {
 
   _editBinHtml(b) {
     const d = b._d;
-    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Edit ${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Edit ${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <label>Name<input id="ed_name" value="${esc(b.summary)}"></label>
       <label>Count<input id="ed_count" value="${esc(countBox(d))}" placeholder="40, 20-30 Or 1.5k"></label>
       <label>Added<input id="ed_added" value="${esc(d.added ?? "")}" placeholder="YYYY-MM-DD"></label>
@@ -1612,8 +1612,8 @@ class IsopodRoomCard extends RoomCardBase {
     let modal = "";
     const b = s.open && bins.find((x) => x.summary === s.open);
     if (s.modal === "add") {
-      modal = `<div class="overlay" id="ov"><div class="modal small">
-        <div class="mhead"><div class="mtitle">Add A Species</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+        <div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Add A Species</div><button class="x" id="close" aria-label="Close">✕</button></div>
         <label>Kind<select id="newkind"><option value="">Isopods</option><option value="springtail">Springtails (Culture)</option></select></label>
         <label>Species (As On The Bin)<input id="newname" maxlength="80" placeholder="Rubber Ducky"></label>
         ${this._ig() ? this._ig().addHtml(this) : ""}
@@ -1893,7 +1893,7 @@ const I_EXTRA = `
 .phthumb:empty { display: none; }
 .phthumb:not(.phbanner) { display: inline-block; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; vertical-align: middle; margin-right: 6px; cursor: pointer; }
 .phthumb:not(.phbanner) img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.phv { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.92); color: #fff; display: flex; flex-direction: column; outline: none; box-sizing: border-box; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.phv { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 99999; background: rgba(0,0,0,.92); color: #fff; display: flex; flex-direction: column; outline: none; box-sizing: border-box; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 .phv .pvbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; }
 .phv .pvbar button { min-width: 44px; min-height: 44px; border: 1px solid rgba(255,255,255,.4); border-radius: 22px; background: transparent; color: #fff; font: inherit; font-size: 1.1em; cursor: pointer; padding: 0 14px; }
 .phv .pvbar button.danger { background: #b3261e; border-color: #b3261e; }

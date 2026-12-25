@@ -3,7 +3,8 @@
   "appName": "Siphon",
   "webDir": "www",
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "minWebViewVersion": 80
   },
   "ios": {
     "backgroundColor": "#0b1a1f",
@@ -14,5 +15,8 @@
       "smallIcon": "ic_stat_siphon",
       "iconColor": "#3FC8C0"
     }
+  },
+  "server": {
+    "errorPath": "webview-update.html"
   }
 }

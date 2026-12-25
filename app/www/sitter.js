@@ -400,7 +400,7 @@
   //        theme: {bg, card, ink, soft, accent, line, onAccent}, onClose()}
   let open1 = null;
   const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-  const CSS = `#sitterov{position:fixed;inset:0;z-index:2147483000;background:var(--st-bg);color:var(--st-ink);overflow-y:auto;-webkit-overflow-scrolling:touch;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 var(--ir, 0px) 0 var(--il, 0px)}
+  const CSS = `#sitterov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:var(--st-bg);color:var(--st-ink);overflow-y:auto;-webkit-overflow-scrolling:touch;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 var(--ir, 0px) 0 var(--il, 0px)}
 #sitterov *{box-sizing:border-box}#sitterov .stbar{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:calc(var(--it, env(safe-area-inset-top, 0px)) + 8px) 8px 8px 16px;background:var(--st-bg);border-bottom:1px solid var(--st-line);z-index:2}
 #sitterov .stbar h1{flex:1;font-size:20px;margin:0}#sitterov .stx{min-width:48px;min-height:48px;border:0;background:transparent;color:var(--st-ink);font-size:22px;border-radius:24px;cursor:pointer}
 #sitterov .stwrap{max-width:720px;margin:0 auto;padding:8px 16px max(calc(var(--ib, env(safe-area-inset-bottom, 0px)) + 40px), calc(var(--arc-overlay-bottom, 0px) + 16px))}#sitterov .stcard{background:var(--st-card);border:1px solid var(--st-line);border-radius:14px;padding:14px;margin:12px 0}
