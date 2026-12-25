@@ -5,8 +5,8 @@ Usage: reptile_check.py --apk corkbark.apk [--host widget-host.apk] [--out DIR]
 
 Checks, in order (each log line is "ok", "FAIL" or "warn"; any FAIL fails the job, a warn doesn't):
   1. The app installs, opens and stays alive; the Android log has no FATAL EXCEPTION / crash for its package.
-  2. First run: the screen shows "No Animals Yet" and "Add An Animal", and the bottom tabs Animals, Today, Log, Money, More.
-  3. Add An Animal → type "Noodle" in Name → Add Animal: the sheet closes and "Noodle" is on the Animals screen.
+  2. First run: the welcome screen ("Welcome To Corkbark", "Add Your First Animal", "Try With Sample Animals").
+  3. Add Your First Animal → type "Noodle" in Name → Add Animal: the sheet closes and "Noodle" is on the Animals screen.
   4. Today tab, then Android Back: back on Animals, and the app is still open.
   5. Widget (a warn, not a failure): the "Due Today" widget bound in the test home screen (scripts/emulator/widget-host,
      given the provider with --es provider) draws, with no "Problem loading widget".
@@ -330,15 +330,17 @@ def first_run():
     if not expect("Success" in out, f"the APK installs ({PKG})", out.strip()[-120:]):
         return False
     sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
-    n = wait_for("No Animals Yet", 90)
+    n = wait_for("Welcome To", 90)
     time.sleep(3)
     shot("first-run")
     p = pid()
     expect(bool(p), "the app process is alive after opening", f"pid {p or 'none'}")
     expect(PKG in focus(), "the app is in front", focus()[:120])
     nodes = screen() or []
-    expect(n is not None and find(nodes, "No Animals Yet") is not None, "first run shows \"No Animals Yet\"")
-    expect(find(nodes, "Add An Animal") is not None, "first run shows \"Add An Animal\"")
+    # the welcome screen (first five minutes, tests 1380-1385): one main action, samples to try, restore
+    expect(n is not None and find(nodes, "Welcome To") is not None, "first run shows the welcome (\"Welcome To Corkbark\")")
+    expect(find(nodes, "Add Your First Animal") is not None, "first run shows \"Add Your First Animal\"")
+    expect(find(nodes, "Try With Sample Animals") is not None, "first run offers \"Try With Sample Animals\"")
     missing = [t for t in TABS if not tab_nodes(nodes, t)]
     expect(not missing, "the bottom tabs Animals / Today / Log / Money / More show", "missing: " + ", ".join(missing) if missing else "")
     return n is not None
@@ -347,8 +349,8 @@ def first_run():
 # ---------- 3: add an animal ----------
 def add_animal():
     step("3. Add An Animal")
-    btn = wait_for("Add An Animal", 20)
-    if not expect(btn is not None, "\"Add An Animal\" button found"):
+    btn = wait_for("Add Your First Animal", 20)
+    if not expect(btn is not None, "\"Add Your First Animal\" button found"):
         return False
     tap(btn)
     save = wait_for("Add Animal", 20, exact=True)
