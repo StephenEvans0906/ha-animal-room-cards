@@ -108,7 +108,10 @@ focus back on the opener after Back, toasts announced, bottom tabs say which is 
 sortable `columnheader`s but no `role="table"` around them and plain body rows (axe: critical, aria-required-parent).
 The sort buttons are named ("Sort By Spent") so it is usable; a proper fix gives the whole table table roles (test112
 checks aria-sort). Heading levels skip (moderate) (a level-4 section heading under the h1 on a colony page; an h3 on Siphon's tank
-photos). Changing levels touches many tests; worth a small pass later.
+photos). Changing levels touches many tests; worth a small pass later. Leaflitter's Pet Sitter Sheet (shared
+`app/www/sitter.js`) closed with Back leaves focus on the page body. After the fixes the Leaflitter sweep is at 6
+problems (from 20), Corkbark 0 (from 19), Siphon only these (the rest were axe's experimental name rule and Money
+being a page, not a popup).
 Everything else was clean: names on buttons and inputs, icons hidden, toasts `role=status`, tabs `aria-selected`,
 focus trapped in popups.
 
