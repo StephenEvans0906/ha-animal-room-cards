@@ -8,7 +8,7 @@
 // - Sale details (free): tap a sale in the Sales Log: its shipping (added on the Sale form's 📦 Shipped row, or here), and
 //   Buyer Reports DOA (how many arrived dead, a refund): saved on the sale entry as `ship` / `doa` (synced like any entry);
 //   a refund counts with the sale's fees in Money (isopod-room-card.js _modelRest), so the net stays right.
-// - Available List (text free, Square image Pro): every line with a count, its starter size, price and how many starters
+// - Available List (text and Square image both free, like everything but the colony limit): every line with a count, its starter size, price and how many starters
 //   are ready (from the live counts; each bin keeps a breeding group). Prices typed are kept on the bins (`sell`
 //   {price, size}) for next time; the first time, the last sale of the line fills them in.
 // Drawn as Colony Tools sheets (isobreed.js sheetHtml / bind call html / bind here).
@@ -212,7 +212,7 @@
     return { w: Wd, h: H, layout: "square", ops };
   }
   function availHtml(card, c) {
-    const s = card._state, rows = rowsNow(card, c), X = ARC.ISOCHARTS, P = W.IsoPro, pro = !P || P.active;
+    const s = card._state, rows = rowsNow(card, c), X = ARC.ISOCHARTS, P = W.IsoPro, pro = true;
     if (!rows.length) return wrap("isoavail", "Available List", `<div class="iso-empty"><div class="big" aria-hidden="true">📣</div><h2>No Counts Yet</h2><p>The list is made from your colonies' counts. Log a Count Update on the colonies you sell from.</p></div>`);
     const text = availText(card, c);
     const rowHtml = (x, i) => `<div class="isosell-av${x.on ? "" : " off"}">
@@ -378,7 +378,6 @@
       });
       r.getElementById("av_img")?.addEventListener("click", async () => {
         keepAv();
-        const P = W.IsoPro; if (P && !P.active) { card._toast("⭐ The Square Image Is Part Of Pro: Copy As Text Is Free"); const a = A(); if (a && a.action) a.action("pro", card); return; }
         if (!availText(card, c)) { card._refuse("Nothing Is Ready To List"); return; }
         const X = ARC.ISOCHARTS; if (!X || !X.draw || !X.sendPng) { card._toast("⚠️ Images Can't Be Made In This Build"); return; }
         const st = s.isoAvail; st.busy = true; card._render();

@@ -1,6 +1,6 @@
 // Leaflitter Available List (apps/isopod/src/isosell.js, from the Sales Log): every line with a count (numbered bins
 // added up), starters ready from the live counts (each bin keeps 20 or a starter's worth), the starter size and price from
-// the line's last sale the first time and from the bins' `sell` after that; Copy As Text is free; the Square image is Pro
+// the line's last sale the first time and from the bins' `sell` after that; Copy As Text and the Square image are both free
 // (free: a toast and the Pro sheet), drawn with Share Colony's display list; quarantined bins start off; nothing about
 // buyers is on it. Prices typed are kept on the bins and round-trip a backup.
 const { boot, tick, check, done } = require("./iso-boot");
@@ -53,14 +53,14 @@ const { boot, tick, check, done } = require("./iso-boot");
   check(list.w === 1080 && list.h === 1080 && list.ops.some((o) => o.s === "Rubber Ducky") && !list.ops.some((o) => /Sam/.test(o.s || "")), "a 1080 square, no buyer names");
   check(!!a.$("#isoavimg") && /^data:image\/svg\+xml/.test(a.$("#isoavimg").src), "a preview of the image");
   await a.back(); check(s.isoTool === "sales", "Back: the Sales Log");
-  // free: the image needs Pro
+  // free: the image is free too (only the colony limit is Pro)
   const f = await boot({ previewFree: true });
   await f.card._script("isopod_add", { species: "Rubber Ducky", count: "80" }); await tick(80);
   await f.click('[data-isotool="tools"]'); await f.click('#isotoolov [data-isotool="sales"]'); await f.click("#isoavailopen");
-  check(/Share Square Image \(Pro\)/.test(f.$("#av_img").textContent), "free: the image button says Pro");
-  await f.click("#av_img", 200);
-  check(/Part Of Pro: Copy As Text Is Free/.test(f.toast()) || /Pro/.test(f.w.document.getElementById("sheett").textContent), `free: Pro is offered (${f.toast()})`);
-  check(!f.shared.some((x) => x.name && /available/.test(x.name)), "free: no image made");
+  check(!/\(Pro\)/.test(f.$("#av_img").textContent), "free: the image button has no Pro tag");
+  f.w.HTMLCanvasElement.prototype.getContext = a.w.HTMLCanvasElement.prototype.getContext; f.w.HTMLCanvasElement.prototype.toDataURL = a.w.HTMLCanvasElement.prototype.toDataURL;
+  await f.click("#av_img", 600);
+  check(f.shared.some((x) => x.name && /available/.test(x.name)), `free: the image is shared (${f.toast()})`);
   // nothing counted: an empty state
   const e = await boot();
   await e.card._script("isopod_add", { species: "Lots", count: "lots" }); await tick(80);
