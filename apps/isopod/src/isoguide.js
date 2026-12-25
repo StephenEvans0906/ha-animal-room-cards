@@ -4,7 +4,10 @@
 // The data (isoguide-data.js, window.ISOPOD_GUIDE_DATA) is loaded the first time something needs it.
 // What a colony (todo.isopods item) gets when it is linked: `guide` (an entry id), `tgt` {moist: "dry" | "medium" |
 // "humid", t: [low, high] °F} (its care targets; editable in Edit Bin) and, when it has no care card of its own yet, `care`
-// written from the entry (care.guide = the id). Tests: test1060-1069.
+// written from the entry (care.guide = the id). Tests: test1060-1069, test1120-1139.
+// Provenance: each entry's `src` keys name rows of window.ISOPOD_GUIDE_SRC ({key: [label, url]}) and `checked` says when
+// (a morph adds its species' sources to its own). Entries with kind "springtail" are springtail cultures: shown and
+// searchable in the guide, never offered as an isopod colony's species.
 (function () {
   const W = typeof window !== "undefined" ? window : globalThis;
   const ARC = (W.ARC = W.ARC || {});
@@ -47,9 +50,10 @@
   // two words the same (0), one typo apart in a longer word (1: "hoffmanseggi", "dalmation"), or not (-1)
   const tokEq = (a, b) => { if (a === b) return 0; const l = Math.min(a.length, b.length); return l >= 5 && dist(a, b, 2) <= (l >= 9 ? 2 : 1) ? 1 : -1; };
 
-  let LIST = [], BY = new Map(), IDX = [], GENERA = new Set(), loaded = false;
+  let LIST = [], BY = new Map(), IDX = [], GENERA = new Set(), SRC = {}, loaded = false;
   const MORPHS = new Map(); // species id -> its morph entries
-  const load = (data) => {
+  const load = (data, srcs) => {
+    SRC = srcs && typeof srcs === "object" ? srcs : W.ISOPOD_GUIDE_SRC && typeof W.ISOPOD_GUIDE_SRC === "object" ? W.ISOPOD_GUIDE_SRC : {};
     const raw = (Array.isArray(data) ? data : []).filter((e) => e && typeof e === "object" && e.id && e.n);
     const base = new Map(raw.filter((e) => !e.of).map((e) => [e.id, e]));
     LIST = []; BY = new Map(); IDX = []; GENERA = new Set(); MORPHS.clear();
@@ -60,7 +64,7 @@
       if (r.of && !p) continue;
       // a morph has its species' care, with only what it says itself; its "About" marks are its own plus the species'
       // for what it inherits
-      const e = p ? { ...p, syn: [], note: "", ...r, sci: p.sci, g: p.g, morphOf: p.id, ofN: p.n, unc: [...new Set([...(p.unc || []).filter((k) => !(k in r)), ...(r.unc || [])])] } : { ...r, unc: [...(r.unc || [])] };
+      const e = p ? { ...p, syn: [], note: "", ...r, sci: p.sci, g: p.g, morphOf: p.id, ofN: p.n, unc: [...new Set([...(p.unc || []).filter((k) => !(k in r)), ...(r.unc || [])])], src: [...new Set([...(r.src || []), ...(p.src || [])])], checked: r.checked || p.checked || "" } : { ...r, unc: [...(r.unc || [])], src: [...(r.src || [])], checked: r.checked || "" };
       delete e.of;
       const epi = String(e.sci || "").split(/\s+/)[1] || "";
       // (a morph is never found by its species' scientific name alone; a species is, and by its second word: "Werneri")
@@ -107,12 +111,21 @@
   // about as well ("Orange" is a scaber, a laevis or an Oniscus), or null. no: ids already answered "Not This".
   const match = (q, no) => {
     const skip = no instanceof Set ? no : new Set(no || []);
-    const r = search(q, 8).filter((x) => !skip.has(x.id));
+    const all = search(q, 8);
+    // a name that best fits a springtail culture is no isopod's ("Temperate White Springtails")
+    if (all.length && isSpring(BY.get(all[0].id))) return null;
+    const r = all.filter((x) => !skip.has(x.id) && !isSpring(BY.get(x.id)));
     if (!r.length || r[0].score < 75) return null;
     const close = r.filter((x) => x.score >= 75 && x.score > r[0].score - 6);
     return close.length === 1 ? { id: r[0].id, score: r[0].score } : { choices: close.slice(0, 4).map((x) => x.id) };
   };
   const byId = (id) => BY.get(String(id || "")) || null;
+  const isSpring = (e) => !!e && e.kind === "springtail";
+  // where an entry's values come from: [{key, label, url}] and the line the screens show
+  const sources = (e) => (e && Array.isArray(e.src) ? e.src : []).map((k) => (Array.isArray(SRC[k]) ? { key: k, label: String(SRC[k][0] || k), url: String(SRC[k][1] || "") } : null)).filter(Boolean);
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const checkedText = (e) => { const m = /^(\d{4})-(\d{2})$/.exec(String((e && e.checked) || "")); return m && +m[2] >= 1 && +m[2] <= 12 ? `${MONTHS[+m[2] - 1]} ${m[1]}` : ""; };
+  const srcLine = (e) => { const l = [...new Set(sources(e).map((x) => x.label))], c = checkedText(e); return l.length ? `Sources: ${l.join(", ")}${c ? ` · Checked ${c}` : ""}` : ""; };
 
   // ---------- lazy loading ----------
   const waiting = new Set();
@@ -120,13 +133,13 @@
   // true once the data is in; otherwise starts loading it (once) and redraws the card when it arrives
   const ensure = (card) => {
     if (loaded) return true;
-    if (W.ISOPOD_GUIDE_DATA && load(W.ISOPOD_GUIDE_DATA)) return true;
+    if (W.ISOPOD_GUIDE_DATA && load(W.ISOPOD_GUIDE_DATA, W.ISOPOD_GUIDE_SRC)) return true;
     if (card) waiting.add(card);
     if (asked || failed || typeof document === "undefined") return false;
     asked = true;
     const sc = document.createElement("script");
     sc.src = DATA_SRC;
-    sc.onload = () => { load(W.ISOPOD_GUIDE_DATA); for (const c of waiting) { try { c._render(); } catch (e) { /* closed */ } } waiting.clear(); };
+    sc.onload = () => { load(W.ISOPOD_GUIDE_DATA, W.ISOPOD_GUIDE_SRC); for (const c of waiting) { try { c._render(); } catch (e) { /* closed */ } } waiting.clear(); };
     sc.onerror = () => { failed = true; for (const c of waiting) { try { c._render(); } catch (e) { /* closed */ } } waiting.clear(); };
     document.head.appendChild(sc);
     return false;
@@ -156,11 +169,24 @@
   const nameLine = (e) => (e.morphOf ? `${e.n} (${e.sci})` : e.sci && e.sci !== e.n ? `${e.n} (${e.sci})` : e.n);
   const meta = (e) => [e.diff, MOIST[e.moist], range(e.t)].filter(Boolean).join(" · ");
   // the colony's care card (the card's CARE fields), written from an entry
+  const srcText = (e) => { const l = [...new Set(sources(e).map((x) => x.label))], c = checkedText(e); return l.length ? `${l.join(", ")}${c ? ` (checked ${c})` : ""}` : "Keeper care sheets and breeder notes (hobby consensus)"; };
   const careCard = (e) => {
     const lo = Array.isArray(e.t) ? e.t[0] : "", hi = Array.isArray(e.t) ? e.t[1] : "";
     const mist = { humid: "Twice a week: keep the damp side wet and never let the whole bin dry out.", medium: "Weekly: rewet the damp half when it starts to dry.", dry: "Weekly: water the damp corner only; the rest stays dry." }[e.moist] || "";
     const vent = { High: "High: plenty of air holes or a mesh panel; stale, wet air harms them.", Medium: "Medium: some air holes, enough that condensation doesn't build up.", Low: "Low: a few small holes keep the bin humid." }[e.vent] || "";
     const pro = { High: "Protein every week (fish flakes, dried shrimp, insects)", Medium: "Protein every week or two (fish flakes, dried shrimp)", Low: "A little protein now and then" }[e.pro] || "Some protein now and then";
+    if (isSpring(e)) {
+      const sc = {
+        name: nameLine(e), difficulty: `${e.diff}; ${String(e.breed || "").toLowerCase()} breeding`,
+        temperature: lo !== "" ? `${about(e, "t") ? "About " : ""}${lo}-${hi}°F.` : "", mist_schedule: mist,
+        moisture: e.grad ? `${e.grad}.` : "", ventilation: vent, substrate: e.sub ? `${e.sub}.` : "", diet: e.diet ? `${e.diet}.` : "",
+        watch_out: "Mites and mold from leftover food: feed small amounts and take out what isn't eaten in a few days.",
+        confidence: e.unc && e.unc.length ? "Built-in guide (some values approximate)" : "Built-in guide",
+        sources: srcText(e), guide: e.id,
+      };
+      Object.keys(sc).forEach((k) => { if (sc[k] === "") delete sc[k]; });
+      return sc;
+    }
     const watch = [
       e.temper === "molts" ? "May eat molting or weak isopods: keep the species on its own and well fed with protein." : "",
       e.spring === "caution" ? "Springtails only last on the damp side of a dry bin." : "",
@@ -178,7 +204,7 @@
       protein_calcium: `${pro}; calcium (cuttlebone, limestone) always in.`,
       watch_out: watch.length ? watch.join(" ") : "Mold and mites from leftover food: take out uneaten vegetables after a day or two.",
       confidence: e.unc && e.unc.length ? "Built-in guide (some values approximate)" : "Built-in guide",
-      sources: "Keeper care sheets and breeder notes (hobby consensus)",
+      sources: srcText(e),
       guide: e.id,
     };
     if (e.morphOf) c.looks = e.note || "";
@@ -238,7 +264,7 @@
     if (e) {
       return `${CSS}${card._sect("Species Guide", { right: `${pick} <button class="link small" id="gunlink">✕ Unlink</button>` })}
         <div class="tname">${esc(e.n)}</div><div class="gsci">${esc(e.sci)}${e.morphOf ? ` · A morph of ${esc(e.ofN)}` : ""}</div>
-        ${factsHtml(e)}${e.note ? `<div class="note gnote">${esc(e.note)}</div>` : ""}${e.unc.length ? `<div class="muted small">"About" marks values keepers report differently.</div>` : ""}`;
+        ${factsHtml(e)}${e.note ? `<div class="note gnote">${esc(e.note)}</div>` : ""}${e.unc.length ? `<div class="muted small">"About" marks values keepers report differently or that are known only for the genus.</div>` : ""}${srcLine(e) ? `<div class="muted small">${esc(srcLine(e))}</div>` : ""}`;
     }
     const m = match(b.summary, noFor(b.summary));
     let ask = "";
@@ -298,7 +324,7 @@
   };
 
   // ---------- the guide screen (s.modal "guide"; s.guideFor: the colony it picks for; s.gSel: the entry shown) ----------
-  const FILTERS = [["all", "All"], ["Beginner", "Beginner"], ["humid", "Humid"], ["medium", "Medium"], ["dry", "Dry"], ["fast", "Fast Breeders"], ["morph", "Morphs"]];
+  const FILTERS = [["all", "All"], ["Beginner", "Beginner"], ["humid", "Humid"], ["medium", "Medium"], ["dry", "Dry"], ["fast", "Fast Breeders"], ["morph", "Morphs"], ["springtail", "Springtails"]];
   const filtered = (s) => {
     const f = s.gF || "all", q = String(s.gQ || "").trim();
     let xs = q ? search(q, 200).map((x) => byId(x.id)) : LIST.slice().sort((a, b) => a.n.localeCompare(b.n));
@@ -306,11 +332,15 @@
     else if (["humid", "medium", "dry"].includes(f)) xs = xs.filter((e) => e.moist === f);
     else if (f === "fast") xs = xs.filter((e) => e.breed === "Fast");
     else if (f === "morph") xs = xs.filter((e) => e.morphOf);
+    else if (f === "springtail") xs = xs.filter(isSpring);
+    // picking for an isopod colony: springtail cultures aren't offered
+    if (s.guideFor) xs = xs.filter((e) => !isSpring(e));
     return xs;
   };
   const listHtml = (s) => {
-    const xs = filtered(s);
-    return `<div class="muted small" id="gcount">${xs.length === LIST.length ? `${LIST.length} Species And Morphs` : `${xs.length} Of ${LIST.length} Shown`}</div>${xs.length ? xs.map((e) => `<button class="grow" data-gid="${esc(e.id)}">${esc(e.n)}<small>${esc(e.morphOf ? `${e.sci} morph` : e.sci)} · ${esc(meta(e))}</small></button>`).join("") : `<div class="muted">Nothing in the guide matches that.</div>`}`;
+    const xs = filtered(s), sp = s.guideFor ? 0 : LIST.filter(isSpring).length, all = LIST.length - (s.guideFor ? LIST.filter(isSpring).length : 0);
+    const whole = `${all - sp} Species And Morphs${sp ? ` · ${sp} Springtail${sp === 1 ? "" : "s"}` : ""}`;
+    return `<div class="muted small" id="gcount">${xs.length === all ? whole : `${xs.length} Of ${all} Shown`}</div>${xs.length ? xs.map((e) => `<button class="grow" data-gid="${esc(e.id)}">${esc(e.n)}<small>${esc(e.morphOf ? `${e.sci} morph` : isSpring(e) ? `${e.sci} · springtail` : e.sci)} · ${esc(meta(e))}</small></button>`).join("") : `<div class="muted">Nothing in the guide matches that.</div>`}`;
   };
   const modalHtml = (card) => {
     const s = st(card), forB = s.guideFor && binOf(card, s.guideFor);
@@ -320,18 +350,21 @@
     if (e) {
       const c = careCard(e), morphs = MORPHS.get(e.id) || [];
       const rows = [["🌡️", "Temperature", c.temperature], ["🗓️", "Misting Schedule", c.mist_schedule], ["🌬️", "Ventilation", c.ventilation], ["🪵", "Substrate", c.substrate], ["🥕", "Diet", c.diet], ["🍤", "Protein & Calcium", c.protein_calcium], ["⚠️", "Watch Out", c.watch_out]].filter((x) => x[2]);
-      const act = forB ? `<button class="primary wide" data-guse="${esc(e.id)}">✅ Use For ${esc(s.guideFor)}</button>` : `<button class="primary wide" id="gaddsp" data-gid2="${esc(e.id)}">🌱 Add This Species</button>`;
+      const act = forB && isSpring(e) ? `<div class="muted small">A springtail culture can't be an isopod colony's species.</div>` : forB ? `<button class="primary wide" data-guse="${esc(e.id)}">✅ Use For ${esc(s.guideFor)}</button>` : `<button class="primary wide" id="gaddsp" data-gid2="${esc(e.id)}">🌱 ${isSpring(e) ? "Add This Culture" : "Add This Species"}</button>`;
+      const sl = srcLine(e);
       return `${head(e.n)}<button class="link small" id="gback">‹ All Species</button>
         <div class="gsci">${esc(e.sci)}${e.morphOf ? ` · A morph of ${esc(e.ofN)}` : ""}</div>
         ${factsHtml(e)}${e.note ? `<div class="note gnote">${esc(e.note)}</div>` : ""}
         ${rows.map(([i, t, v]) => `<div class="care"><div class="ct">${i} ${esc(t)}</div><div>${esc(v)}</div></div>`).join("")}
         ${morphs.length ? `${card._sect("Morphs")}<div class="gchips">${morphs.map((m) => chip(`data-gid="${esc(m.id)}"`, m.n)).join("")}</div>` : e.morphOf ? `<div class="gchips">${chip(`data-gid="${esc(e.morphOf)}"`, `‹ ${e.ofN}`)}</div>` : ""}
-        ${e.unc.length ? `<div class="muted small">"About" marks values keepers report differently. Prices vary by seller and size.</div>` : `<div class="muted small">Prices vary by seller and size.</div>`}
+        ${e.unc.length ? `<div class="muted small">"About" marks values keepers report differently or that are known only for the genus.${isSpring(e) ? "" : " Prices vary by seller and size."}</div>` : isSpring(e) ? "" : `<div class="muted small">Prices vary by seller and size.</div>`}
+        ${e.approx ? `<div class="muted small">Approximate: ${esc(e.approx)}</div>` : ""}
+        ${sl ? `<div class="muted small" id="gsrc">${esc(sl)}</div>` : ""}
         <div style="margin-top:12px">${act}</div></div></div>`;
     }
     return `${head(forB ? `Species Guide · ${s.guideFor}` : "Species Guide")}
       <input id="gq" placeholder="Search Name, Morph Or Genus" aria-label="Search The Guide" value="${esc(s.gQ || "")}" autocomplete="off">
-      <div class="gchips" role="group" aria-label="Show">${FILTERS.map(([k, l]) => chip(`data-gf="${k}"`, l, (s.gF || "all") === k)).join("")}</div>
+      <div class="gchips" role="group" aria-label="Show">${FILTERS.filter(([k]) => !(forB && k === "springtail")).map(([k, l]) => chip(`data-gf="${k}"`, l, (s.gF || "all") === k)).join("")}</div>
       <div id="glist">${listHtml(s)}</div></div></div>`;
   };
   const open = (card, forName) => {
@@ -379,7 +412,7 @@
     // Add Species: the guide line follows the name as it is typed (redrawn in place, so the keyboard stays up)
     const nn = r.getElementById("newname"), box = r.getElementById("gsug");
     if (nn && box) {
-      if (s.gPrefill) { nn.value = s.gPrefill.name; s.addGuide = s.gPrefill.id; s.gPrefill = null; card._edClean = card._edSig ? card._edSig() : card._edClean; }
+      if (s.gPrefill) { nn.value = s.gPrefill.name; s.addGuide = s.gPrefill.id; if (s.gPrefill.kind && r.getElementById("newkind")) r.getElementById("newkind").value = s.gPrefill.kind; s.gPrefill = null; card._edClean = card._edSig ? card._edSig() : card._edClean; }
       const draw = () => {
         const hide = ((r.getElementById("newkind") || {}).value || "") === "springtail";
         box.innerHTML = hide ? "" : sugHtml(card, nn.value);
@@ -401,7 +434,7 @@
       r.getElementById("gback")?.addEventListener("click", () => { s.gSel = null; card._render(); });
       r.getElementById("gaddsp")?.addEventListener("click", (ev) => {
         const e = byId(ev.currentTarget.dataset.gid2); if (!e) return;
-        Object.assign(s, { modal: "add", gSel: null, guideFor: null, gPrefill: { name: e.bn || e.n, id: e.id } });
+        Object.assign(s, { modal: "add", gSel: null, guideFor: null, gPrefill: { name: e.bn || e.n, id: isSpring(e) ? undefined : e.id, kind: isSpring(e) ? "springtail" : "" } });
         card._render();
       });
       r.querySelectorAll("[data-guse]").forEach((el) => el.addEventListener("click", card._once(`guse:${s.guideFor}`, () => useFor(card, s.guideFor, el.dataset.guse))));
@@ -415,10 +448,11 @@
 
   ARC.ISOGUIDE = {
     // rules
-    load, ensure, search, match, byId, careCard, targets, facts, tgtText, tokens, replaceable,
-    get list() { return LIST; }, get ready() { return loaded; }, count: () => (loaded ? LIST.length : 0),
+    load, ensure, search, match, byId, sources, srcLine, careCard, targets, facts, tgtText, tokens, replaceable,
+    get list() { return LIST; }, get ready() { return loaded; }, // count: isopod species and morphs; springCount: springtail cultures
+    count: () => (loaded ? LIST.filter((e) => !isSpring(e)).length : 0), springCount: () => (loaded ? LIST.filter(isSpring).length : 0),
     // card hooks
     addHtml, addData, binHtml, statusRows, modalHtml, closeTo, editHtml, editRead, bind, open, useFor, unlink, notThis,
   };
-  if (W.ISOPOD_GUIDE_DATA) load(W.ISOPOD_GUIDE_DATA);
+  if (W.ISOPOD_GUIDE_DATA) load(W.ISOPOD_GUIDE_DATA, W.ISOPOD_GUIDE_SRC);
 })();
