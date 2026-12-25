@@ -41,7 +41,7 @@ const all = texts(doc).join(" | ");
 const has = (re, what) => assert.ok(re.test(all), `${what}: ${re} in\n${all}`);
 has(/VET SHEET/, "title"); has(/Noodle \(Big Girl\)/, "name"); has(/Ball Python · Pastel Clown/, "species and morph");
 has(/Sex \| Female/, "sex"); has(/Hets \| Het Pied/, "hets"); has(/Life Stage \| Adult/, "stage");
-has(/Hatch Date \| Jul 4, 2023 \(Age 3 Years 5 Months\)/, "hatch date and age");
+has(/Hatched \| Jul 4, 2023 \(Age 3 Years 5 Months\)/, "hatch date and age");
 has(/Owned Since \| Jan 20, 2024 \(2 Years 11 Months\)/, "owned since");
 has(/Breeder \/ Source \| Bob's Balls \(Expo\)/, "source");
 has(/Current Weight \| 445 g \(15\.7 oz\), Nov 15, 2026/, "current weight");

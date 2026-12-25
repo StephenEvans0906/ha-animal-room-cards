@@ -5,7 +5,7 @@
 const { boot, check, done, tick } = require("./iso-boot.js");
 (async () => {
   const a = await boot();
-  await a.w.IsoApp.samples(); await tick(250);
+  await a.w.IsoApp.samples(); await tick(250); await a.w.IsoApp.keepSamples(); await tick(250); // (samples are left out of backups unless kept: test1385)
   const before = JSON.stringify(a.lists());
   await a.tab("more"); await a.click('[data-app="backup"]', 120);
   const f = a.shared.find((x) => x.name && /^leaflitter-backup-2026-12-24\.json$/.test(x.name));

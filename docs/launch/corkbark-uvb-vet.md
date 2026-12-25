@@ -49,8 +49,8 @@ All three features are free (the Vet Sheet is one animal; Siphon's Pro journal c
   **Siphon's journal writer**: `scripts/configure.js` copies `cards/journal.js` to `www/journal.js` (gitignored, like
   reptilelogic.js), and both load the first time a Vet Sheet opens. `journal.js` isn't changed: Corkbark swaps the PDF's
   Creator / Producer to its own (the Info object is last, so only `startxref` moves; test1444 checks every offset).
-- Contents: name, species / morph, hets, sex, type, life stage, **Hatch Date and age** (new optional field on the animal
-  form, `hatched`), owned since, breeder, current weight, feeding, brumating / quarantine; a weight table with the change
+- Contents: name, species / morph, hets, sex, type, life stage, **Hatched date and age** (the one optional `hatched` field
+  Share Animal added to the Add / Edit sheet), owned since, breeder, current weight, feeding, brumating / quarantine; a weight table with the change
   from each weighing before; feeding counts, refusals and the longest run, average gap, prey and prey sizes; sheds with
   problem sheds; last poop / urate (Waste entries); enclosure, targets, last reading, UVB with bulb age and Replace By,
   heat bulbs, brumation now and past; medications with doses logged; vet visits; notes; the photo whole (never cropped);

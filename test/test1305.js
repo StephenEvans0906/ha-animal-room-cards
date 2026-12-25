@@ -1,6 +1,6 @@
-// Leaflitter guide features on screen (test1305): an entry's page shows Mixes Well With (springtails that fit, each
-// opening its page; keep species separate; fast breeders that would outcompete a slow one), a springtail's page lists
-// the genera it suits (a chip searches that genus); Compare picks another by search and shows the ten rows side by side,
+// Leaflitter guide features on screen (test1305): an entry's page shows Bin Mates (Springtails For This Bin, each
+// opening its page; Keep It In Its Own Bin with its reasons, no isopod offered as a mix), a springtail's page lists
+// Isopods It Suits by genus (a chip searches that genus); Compare picks another by search and shows the ten rows side by side,
 // differences marked "≠ Differs" with a class, the temperature overlap; Back walks Compare → entry → list; the guide's
 // home shows Your Colonies (linked entries with colony names) and Recently Viewed (this phone, last 10) above the search,
 // hidden while searching; labels Title Case.
@@ -13,18 +13,19 @@ const { boot, check, done } = require("./iso-boot.js");
   await a.click("#guideopen", 80);
   check(!a.$("#gmine") && !a.$("#grecent") && a.$("#ghome") && a.$("#gq"), "a new phone: no Your Colonies or Recently Viewed yet");
 
-  // ---- Mixes Well With ----
+  // ---- Bin Mates ----
   await a.click('#glist [data-gid="cubaris-rubber-ducky"]', 80);
   const mx = a.$("#gmixes");
-  check(mx && /Mixes Well With/.test(mx.textContent) && mx.querySelector('[role="heading"]'), "an entry has a Mixes Well With section with headings");
+  const heads = [...mx.querySelectorAll('.gsub[role="heading"]')].map((x) => x.textContent.trim());
+  check(mx && /Bin Mates/.test(mx.textContent) && !/Mixes Well/.test(mx.textContent) && heads.join("|") === "Springtails For This Bin|Keep It In Its Own Bin", `an entry has a Bin Mates section: Springtails For This Bin, then Keep It In Its Own Bin (${heads.join("|")})`);
   const sps = [...mx.querySelectorAll("button.grow[data-gid]")].map((x) => x.dataset.gid);
   check(sps.length === G.mixes(G.byId("cubaris-rubber-ducky")).springtails.length && sps.length >= 3 && sps.every((id) => id.startsWith("springtail-")) && /Shares 70–80°F\. Same moisture\./.test(mx.textContent), `Rubber Ducky lists the springtails that fit (${sps.join(", ")})`);
-  check(/Keep it in its own bin/.test(mx.textContent) && /Fast breeders with the same moisture that would outcompete it:/.test(mx.textContent) && mx.querySelector('.gchips [data-gid="trichorhina-tomentosa"]'), "it says keep species separate and names the fast breeders (as chips)");
-  check(mx.querySelectorAll(".gchips [data-gid]").length <= 8, "at most 8 fast-breeder chips");
+  check(/A fast breeder in its bin would crowd it out\./.test(mx.textContent) && /When two species share a bin, one usually outcompetes the other\./.test(mx.textContent) && !/outcompete it:/.test(mx.textContent) && !mx.querySelector(".gchips"), "it says why it keeps its own bin, with no list of fast breeders");
+  check([...mx.querySelectorAll("[data-gid]")].every((x) => G.byId(x.dataset.gid).kind === "springtail"), "no other isopod is offered as a bin mate");
   await a.click(mx.querySelector('[data-gid="springtail-tropical-pink"]'), 80);
   check(/Tropical Pink Springtails/.test(a.$("#mtitle").textContent), "a springtail in the list opens its page");
   const smx = a.$("#gmixes");
-  check(/Suits \d+ isopod species in the guide: humid and medium bins/.test(smx.textContent) && smx.querySelector("[data-ggen]") && !a.$("#guseset"), "a springtail's page lists what it suits by genus, and has no Use These Settings");
+  check(/Isopods It Suits/.test(smx.textContent) && /Suits \d+ isopod species in the guide: humid and medium bins/.test(smx.textContent) && smx.querySelector("[data-ggen]") && !a.$("#guseset"), "a springtail's page lists what it suits by genus, and has no Use These Settings");
   const gen = smx.querySelector("[data-ggen]").dataset.ggen;
   await a.click(smx.querySelector("[data-ggen]"), 80);
   check(a.$("#gq") && a.$("#gq").value === gen && a.$$("#glist [data-gid]").length >= 1 && !a.$("#gmine") && !a.$("#grecent"), `a genus chip searches it (${gen}); the home sections hide while searching`);

@@ -40,7 +40,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const f = { "Day Temp": "day", "Humidity Night": "rhN", Enclosure: "encl" }[k];
     const span = [...D.querySelectorAll(".sheet .kv span")].find((s) => s.textContent === k);
     assert.ok(span, k);
-    assert.strictEqual(/^About /.test(span.nextElementSibling.textContent), v.unc.includes(f), k + " About only when unconfirmed");
+    assert.strictEqual(/^About |\(Approximate\)$/.test(span.nextElementSibling.textContent), v.unc.includes(f), k + " About only when unconfirmed");
   }
   await click('.sheet [data-act="close"]');
   // aliases a keeper types

@@ -11,7 +11,7 @@ const { boot } = require("./reptile-app-rig.js");
   await r.addAnimal("Noodle", { a_species: "Bearded Dragon", a_hatch: "2025-05-01", a_acq: "2025-08-01" });
   assert.strictEqual(toast(), "✅ Added Noodle");
   await click('[data-act="animal"][data-id="noodle"]'); await click('[data-act="atab"][data-t="details"]');
-  assert.ok(/Hatch DateMay 1, 2025/.test(r.$("main").textContent));
+  assert.ok(/HatchedMay 1, 2025/.test(r.$("main").textContent));
   await click('[data-act="bulbadd"]'); fill("b_date", "2026-06-01"); await click('[data-act="save"]');
   await click('[data-act="atab"][data-t="overview"]'); await click('[data-act="bulbchg"]');
   await click('[data-act="atab"][data-t="details"]'); await click('[data-act="brumstart"]'); fill("b_start", "2026-12-01"); await click('[data-act="save"]');

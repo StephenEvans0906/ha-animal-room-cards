@@ -50,7 +50,7 @@
     const logs = (a.logs || []).filter((l) => l && l.d && realDate(l.d.date) && l.d.date <= today);
     const inP = (l) => l.d.date >= from;
     const id = [["Species", a.species], ["Morph", a.morph], ["Hets", a.hets], ["Sex", a.sex], ["Type", TYPE[a.group] || ""], ["Life Stage", STAGE[a.stage] || ""]];
-    if (realDate(a.hatched)) id.push(["Hatch Date", `${date(a.hatched)} (Age ${span(a.hatched, today) || "Under A Day"})`]);
+    if (realDate(a.hatched)) id.push(["Hatched", `${date(a.hatched)} (Age ${span(a.hatched, today) || "Under A Day"})`]);
     if (realDate(a.acquired)) id.push(["Owned Since", `${date(a.acquired)} (${span(a.acquired, today) || "Today"})`]);
     else if (str(a.acquired)) id.push(["Owned Since", str(a.acquired)]);
     id.push(["Breeder / Source", a.source]);
