@@ -173,7 +173,7 @@
         const nx = realDate(f.next) && f.next > to ? f.next : "";
         feed = { none: true, title: "No Feeding Needed", why: nx ? `The next meal is due ${dayLabel(nx)}, after the trip.` : "No meal falls on these dates.", dates: [], food: str(f.food, 80), often: often(f) };
       } else if (!feedDates.length) feed = { none: true, unknown: true, title: "Feeding Not Set Up", why: "Ask me before feeding.", dates: [] };
-      else feed = { none: false, title: [amount || str(f.food, 80) || "Feed", feedDates.length <= 3 || span.length <= 7 ? when : often(f)].filter(Boolean).join(" "), food: str(f.food, 80), amount, amountGuess, often: often(f), when, dates: feedDates, guide: guideFeed };
+      else feed = { none: false, title: [str(f.amount, 80) || str(f.food, 80) || amount || "Feed", feedDates.length <= 3 || span.length <= 7 ? when : often(f)].filter(Boolean).join(" "), food: str(f.food, 80), amount, amountGuess, often: often(f), when, dates: feedDates, guide: guideFeed };
       const tasks = (Array.isArray(it.tasks) ? it.tasks : []).filter((t) => t && str(t.label)).map((t) => ({ key: str(t.key, 40), label: str(t.label, 60), how: str(t.how, 160), often: often(t), dates: dates(t, from, to), guide: t.src === "guide" })).filter((t) => t.dates.length);
       const checks = [];
       const L = it.lights && typeof it.lights === "object" ? it.lights : {};
@@ -192,7 +192,7 @@
     const dayRows = span.map((d) => {
       const rows = [];
       items.forEach((it) => {
-        if (!it.feed.none && it.feed.dates.includes(d)) rows.push({ item: it.name, kind: "feed", text: `Feed ${it.name}: ${it.feed.amount || it.feed.food || "Feed"}` });
+        if (!it.feed.none && it.feed.dates.includes(d)) rows.push({ item: it.name, kind: "feed", text: `Feed ${it.name}: ${(!it.feed.amountGuess && it.feed.amount) || it.feed.food || it.feed.amount || "Food"}` });
         it.tasks.forEach((t) => { if (t.dates.includes(d)) rows.push({ item: it.name, kind: t.key || "task", text: `${t.label}: ${it.name}` }); });
         rows.push({ item: it.name, kind: "check", text: `Check ${it.name}${it.checks.length ? `: ${it.checks.slice(0, 3).map((c) => c.split(": ")[0]).join(" · ")}` : ""}` });
       });
@@ -252,7 +252,8 @@
     const T = (x, yy, s, size, opt = {}) => add({ t: "text", x, y: yy, s: Jn.win(s), size, bold: !!opt.bold, color: opt.color || col.ink, align: opt.align });
     const foot = () => { if (long) return; T(M, H - 22, `${sh.title} · ${sh.rangeShort}`, 7.5, { color: col.faint }); T(W - M, H - 22, `Page ${pages.length}`, 7.5, { color: col.faint, align: "right" }); };
     const newPage = () => { page = { ops: [] }; pages.push(page); y = M; foot(); };
-    const need = (h) => { if (y + h > bottom) newPage(); };
+    let measuring = false;
+    const need = (h) => { if (!measuring && y + h > bottom) newPage(); };
     const lines = (s, size, bold, w) => Jn.wrap(s, size, bold, w);
     const imgOf = (url) => { if (imgs.has(url)) return imgs.get(url); const im = Jn.imageOf(url); const v = im ? { id: `Im${imgs.size + 1}`, ...im } : null; imgs.set(url, v); if (v) images[v.id] = v; return v; };
     // a paragraph at x, width w; returns the new y
@@ -273,13 +274,11 @@
     }
     if (sh.notes) { heading("Notes"); sh.notes.split("\n").forEach((p) => { if (p.trim()) para2(M, CW, p, 10.5); else y += 6; }); y += 8; }
     // one section per item
-    sh.items.forEach((it) => {
+    const item = (it) => {
       const im = it.photo ? imgOf(it.photo) : null;
       const box = long ? Math.min(84, CW * 0.24) : 84; // the photo's box; the photo fits inside it whole (never cropped)
       const tx = im ? M + box + 14 : M, tw = CW - (tx - M);
-      // a short section is kept on one page: started on a new page when it would split and fits a page whole
-      const est = 70 + (it.sub ? 14 : 0) + (it.feed.none ? 50 : 100) + 15 * 5 + 14 * (it.tasks.length + it.checks.length + it.donts.length + it.callIf.length) + (it.guide.length ? 60 : 0) + (it.notes ? 50 : 0);
-      if (!long && y + est > bottom && est < bottom - M - 20) newPage(); else need(Math.max(box, 60) + 30);
+      need(Math.max(box, 60) + 30);
       y += 6; add({ t: "line", x1: M, y1: y, x2: M + CW, y2: y, stroke: col.line, lw: 0.8 }); y += 12;
       const top = y;
       if (im) {
@@ -319,6 +318,16 @@
       if (it.guide.length) { need(30); T(tx, y + 10, "From The Care Guide", 10, { bold: true, color: col.soft }); y += 15; para2(tx, tw, it.guide.join(" "), 9.5, { color: col.soft }); y += 5; }
       if (it.notes) { need(30); T(tx, y + 10, "Notes", 10, { bold: true, color: col.accent }); y += 15; it.notes.split("\n").forEach((p) => { if (p.trim()) para2(tx, tw, p, 10); }); y += 5; }
       if (im && y < top + box + 8) y = top + box + 8;
+    };
+    // a section that fits on a page is kept on one page: measured first (laid out on a scratch page), then placed
+    sh.items.forEach((it) => {
+      if (!long) {
+        const keep = { page, y }; page = { ops: [] }; y = 0; measuring = true;
+        try { item(it); } finally { measuring = false; }
+        const h = y; page = keep.page; y = keep.y;
+        if (y + h - 8 > bottom && h < bottom - M) newPage();
+      }
+      item(it);
     });
     // the day-by-day checklist: its own page in the PDF (to print and tick off on paper)
     if (o.checklist !== false && sh.days.length) {
