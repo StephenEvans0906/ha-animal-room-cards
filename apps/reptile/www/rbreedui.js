@@ -200,8 +200,10 @@
         const kind = s.ckind || (it ? (d.type === "birth" ? "birth" : "eggs") : B.liveGuess(dam) ? "birth" : "eggs");
         const v = (k, dv) => (s.f && s.f[k] != null ? s.f[k] : it ? (d[k] == null ? "" : d[k]) : dv == null ? "" : dv);
         const lm = !it && !(s.f && s.f.sire != null) ? lastMale(dam.id) : null;
-        const sire = s.f && s.f.sire != null ? s.f.sire : it ? d.mateId || (d.what ? "__other" : "") : lm ? lm.id || "__other" : "";
-        const typed = s.f && s.f.sirename != null ? s.f.sirename : it ? (d.mateId ? "" : d.what || "") : lm && !lm.id ? lm.name : "";
+        // (an older clutch with no father written down: the male she was paired with before it)
+        const c0 = it ? bm().byId[d.id] : null, gs = c0 && c0.sireGuessed ? { id: c0.sireId, name: c0.sireName } : null;
+        const sire = s.f && s.f.sire != null ? s.f.sire : it ? d.mateId || (d.what ? "__other" : gs ? gs.id || "__other" : "") : lm ? lm.id || "__other" : "";
+        const typed = s.f && s.f.sirename != null ? s.f.sirename : it ? (d.mateId ? "" : d.what || (gs && !gs.id ? gs.name : "")) : lm && !lm.id ? lm.name : "";
         const date = v("date", td);
         let body = "";
         if (kind === "eggs") {

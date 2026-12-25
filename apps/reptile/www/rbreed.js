@@ -132,8 +132,18 @@
       if (!c && !u.d.clutchId && u.d.type === "hatch") c = litters.filter((l) => l.d.type === "clutch" && l.d.animalId === u.d.animalId && l.d.date <= u.d.date).pop();
       if (c) (ups[c.d.id] = ups[c.d.id] || []).push(u);
     });
+    // a litter with no father written down: the male of her last pairing before it (since the litter before), if any
+    const pairedBefore = (l) => {
+      const prev = litters.filter((x) => x !== l && x.d.animalId === l.d.animalId && x.d.date < l.d.date).map((x) => x.d.date).sort().pop() || "";
+      const p = logs.filter((x) => (x.d.type === "pair" || x.d.type === "lock") && x.d.date <= l.d.date && x.d.date > prev && damOf(x).dam && damOf(x).dam.id === l.d.animalId).pop();
+      if (!p) return null;
+      const s = damOf(p).sire; return s ? { id: s.id, name: s.name } : txt(p.d.what) ? { id: "", name: txt(p.d.what) } : null;
+    };
     const clutches = litters.map((l) => {
-      const d = l.d, { dam, sire } = damOf(l), mine = ups[d.id] || [], birth = d.type === "birth";
+      const d = l.d, { dam } = damOf(l), mine = ups[d.id] || [], birth = d.type === "birth";
+      let { sire } = damOf(l);
+      const guess = !sire && !txt(d.what) ? pairedBefore(l) : null;
+      if (guess && guess.id) sire = m.byId[guess.id];
       const made = (kids[d.id] || []).slice().sort((a, b) => (a.hatchNo || 0) - (b.hatchNo || 0) || a.name.localeCompare(b.name));
       let n;
       if (birth) { const alive = int(d.count) || 0, still = int(d.still) || 0, slugs = int(d.slugs) || 0; n = { eggs: alive + still + slugs, good: alive + still, slugs, lost: still, hatched: alive, left: 0, alive, still }; }
@@ -141,7 +151,7 @@
       const hatches = mine.filter((u) => u.d.type === "hatch" && realDate(u.d.date)).map((u) => u.d.date).sort();
       const c = {
         id: d.id, uid: l.uid, kind: birth ? "birth" : "eggs", laid: d.date, season: (d.date || "").slice(0, 4), dam, damId: d.animalId, sire,
-        sireName: sire ? sire.name : txt(d.what), sireId: sire ? sire.id : txt(d.mateId) || "", note: txt(d.note),
+        sireName: sire ? sire.name : txt(d.what) || (guess ? guess.name : ""), sireId: sire ? sire.id : txt(d.mateId) || "", sireGuessed: !!guess, note: txt(d.note),
         incName: txt(d.incName), incF: num(d.incF), incRh: num(d.incRh), method: txt(d.method), expect: realDate(d.expect) ? d.expect : "",
         ...n, made, waiting: Math.max(0, n.hatched - made.length), updates: mine.slice(), entry: l,
         hatchDate: birth ? d.date : hatches.length ? hatches[hatches.length - 1] : "",
