@@ -223,6 +223,9 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .ck:disabled { opacity: .5; }
 .task.done .t { color: var(--a-mu); text-decoration: line-through; text-decoration-color: rgba(163,187,193,.55); }
 .todayfoot { margin: var(--sp4) var(--sp4) 0; }
+/* supplies running low: a quiet line, its names wrap */
+.todayrun { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: var(--sp4) var(--sp4) 0; color: var(--a-mu); font-size: 14px; }
+.todayrun .trb { min-height: 48px; padding: 0 4px; background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
 .todayfoot button { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
 .tempty { margin: var(--sp6) var(--sp5); text-align: center; color: var(--a-mu); }
 .tempty .ic { margin: 0 auto var(--sp3); color: var(--a-ac); width: 48px; height: 48px; }
@@ -605,7 +608,9 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
         ${grp("Due Now", listHtml(dueNow), "tdue")}${grp("Feeding", listHtml(feeding), "tfeed")}${grp("Done Today", d.done.map(doneHtml).join(""), "tdone")}
         ${!pro && d.due.some((r) => !r.open) ? `<div class="todayfoot"><button class="primary alt" id="todaypro">${ic("star", 20)}Log These From Here With Siphon Pro</button></div>` : ""}
         ${grp("Upcoming", upcoming, "tup")}`;
-    return `${appBar("Today", ib("searchbtn", "search", "Search"), { large: true, date: d.dateLong })}<div class="apage" id="today">${body}</div>`;
+    // supplies running low: one quiet line, each name opens its supply
+    const runLow = (d.runLow || []).length ? `<div class="todayrun" role="group" aria-label="Running Low"><span class="trl">Running Low:</span>${d.runLow.map((x) => `<button class="trb" data-supopen="${esc(x.uid)}" aria-label="${esc(x.name)}, ${esc(x.when)}">${esc(x.name)}${x.when ? ` · ${esc(x.when)}` : ""}</button>`).join("")}</div>` : "";
+    return `${appBar("Today", ib("searchbtn", "search", "Search"), { large: true, date: d.dateLong })}<div class="apage" id="today">${body}${runLow}</div>`;
   }
 
   // ---------- Tanks ----------

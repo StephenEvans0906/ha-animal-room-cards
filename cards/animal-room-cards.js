@@ -223,6 +223,69 @@ const customKey = (name) => {
 const moneyTxt = (m) => String(m).replace(/\$(\d[\d,]*)\.(\d)(?!\d)/g, (_, a, b) => `$${a}.${b}0`).replace(/\$(\d{4,})(?![\d,])/g, (_, a) => `$${a.replace(/\B(?=(\d{3})+$)/g, ",")}`);
 // the name a supply is compared by: case and runs of spaces don't count
 const supKey = (n) => String(n || "").toLowerCase().replace(/\s+/g, " ").trim();
+// ---- supplies running out (pure; window.ARC.SUPRUN; tests 1410-1419) ----
+// A liquid supply has a bottle size (`size` in mL or fl oz, `sizeU`); its mL Left is the mL it had at `mlAt` (`ml0`, set by
+// a New Bottle or a correction) minus every Dose entry naming it logged after that, so Undo, Edit and Delete of a dose put it
+// right by themselves. A count supply (tabs, caps…) works the same from its On Hand (`qty` as at `qAt`). A CO2 cylinder
+// (`sizeU` "lb") forecasts its next refill from the gaps between its Refilled dates.
+const SUPRUN = (() => {
+  const ML = { ml: 1, milliliter: 1, millilitre: 1, tsp: 4.93, teaspoon: 4.93, tbsp: 14.79, tablespoon: 14.79, drop: 0.05, "fl oz": 29.5735, floz: 29.5735, l: 1000, liter: 1000, litre: 1000 };
+  // one word per kind of thing counted: "Tablets" = "tab", "capsules" = "cap"
+  const unitKey = (u) => { let k = String(u || "").toLowerCase().replace(/\./g, "").replace(/\s+/g, " ").trim(); if (k.length > 3 && /[^s]s$/.test(k)) k = k.slice(0, -1); return { tablet: "tab", capsule: "cap", piece: "pc" }[k] || k; };
+  const COUNTED = new Set(["tab", "cap", "pod", "stick", "ball", "spike", "pellet", "pc", "plug", "pack", "sachet"]);
+  const toMl = (amount, unit) => { const a = Number(amount), f = ML[unitKey(unit)] || ML[String(unit || "").toLowerCase().trim()]; return Number.isFinite(a) && a > 0 && f ? a * f : null; };
+  const sizeMl = (s) => (s && Number(s.size) > 0 && ["mL", "fl oz"].includes(s.sizeU) ? Number(s.size) * (s.sizeU === "fl oz" ? 29.5735 : 1) : null);
+  const isCo2 = (s) => !!(s && Number(s.size) > 0 && s.sizeU === "lb");
+  // how much of a count supply one dose used: its amount when the dose's unit is the supply's (or, with no unit, when the
+  // supply counts single things: tabs, caps…), 1 with no amount; null when it isn't counted in that supply (mL of a bottle)
+  const doseCount = (amount, unit, supUnit) => {
+    const su = unitKey(supUnit), du = unitKey(unit), a = Number(amount), n = Number.isFinite(a) && a > 0 ? a : 1;
+    if (!su || ML[su]) return null;
+    if (!du) return COUNTED.has(su) ? n : null;
+    return du === su ? n : null;
+  };
+  // the use rate from the newest 8 weeks of uses ([{date, amt}]): with 3 or more on 2 days or more, the amount used a day
+  // (the last use's amount over the days from the first to the last; once it's been over twice the usual gap since the last,
+  // the uses since the first over the days to today, so a pause slows the forecast down). null when there isn't enough.
+  const rate = (uses, today, win = 56) => {
+    const from = addDays(today, -(win - 1));
+    const xs = (uses || []).filter((u) => u && realDate(u.date) && u.date >= from && u.date <= today && Number(u.amt) > 0).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    if (xs.length < 3) return null;
+    const first = xs[0], last = xs[xs.length - 1], span = daysBetween(first.date, last.date);
+    if (!(span >= 1)) return null;
+    const sum = xs.reduce((n, u) => n + Number(u.amt), 0), gap = span / (xs.length - 1), since = daysBetween(last.date, today);
+    const r = since > 2 * gap ? (sum - Number(first.amt)) / daysBetween(first.date, today) : (sum - Number(last.amt)) / span;
+    return r > 0 ? { perDay: r, n: xs.length, from: first.date } : null;
+  };
+  // days left at that rate (whole days, rounded down) and the day it runs out
+  const forecast = (left, uses, today, win) => {
+    const r = rate(uses, today, win); if (!r || !(Number(left) >= 0)) return null;
+    const days = Math.max(0, Math.floor(Number(left) / r.perDay + 1e-9));
+    return { days, date: addDays(today, days), perDay: r.perDay, n: r.n };
+  };
+  // CO2: the gaps between refills (a second one within 3 days is the same refill), the newest 6: their average is how long a
+  // cylinder usually lasts; the next refill is that long after the last. Needs 2 refills.
+  const refill = (dates, today) => {
+    const ds = [...new Set((dates || []).filter((d) => realDate(d) && d <= today))].sort();
+    const kept = []; for (const d of ds) if (!kept.length || daysBetween(kept[kept.length - 1], d) >= 3) kept.push(d); else kept[kept.length - 1] = d;
+    if (kept.length < 2) return null;
+    const gaps = kept.slice(1).map((d, i) => daysBetween(kept[i], d)).slice(-6), avg = Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length);
+    const last = kept[kept.length - 1], next = addDays(last, avg);
+    return { avg, n: gaps.length, last, next, days: daysBetween(today, next) };
+  };
+  const span = (d) => (d >= 365 ? `${Math.round(d / 365)} Year${Math.round(d / 365) === 1 ? "" : "s"}` : d >= 60 ? `${Math.round(d / 30)} Months` : d >= 14 ? `${Math.round(d / 7)} Weeks` : `${d} Day${d === 1 ? "" : "s"}`);
+  const leftTxt = (f) => (!f ? "" : f.days <= 0 ? "Runs Out Today" : `About ${span(f.days)} Left`);
+  const outTxt = (f) => (!f || f.days <= 0 ? "" : `Runs Out Around ${prettyShort(f.date)}`);
+  const nextTxt = (c) => (!c ? "" : c.days < 0 ? `Refill Was Due Around ${prettyShort(c.next)}` : `Next Refill Around ${prettyShort(c.next)}`);
+  const lastsTxt = (c) => (!c ? "" : `${c.n > 1 ? "Usually Lasts" : "Last One Lasted"} ${span(c.avg)}`);
+  const LOW_DAYS = 14;
+  const lowDays = (s) => { const n = Number(s && s.lowDays); return Number.isFinite(n) && n >= 0 && n <= 365 ? n : LOW_DAYS; };
+  return { ML, unitKey, toMl, sizeMl, isCo2, doseCount, rate, forecast, refill, span, leftTxt, outTxt, nextTxt, lastsTxt, LOW_DAYS, lowDays };
+})();
+window.ARC.SUPRUN = SUPRUN;
+// the supply fields Edit Supply's run-out part writes (others, like `refills`, are kept as they are)
+const SUP_RUN_KEYS = ["size", "sizeU", "ml0", "mlAt", "mlDay", "lowDays", "remind"];
+const mlTxt = (v) => `${fmtNum(Math.round(Number(v) * 10) / 10)} mL`;
 // One value's history as a small SVG chart: target band shaded, water changes as dashed lines, out-of-range dots in red.
 const testChartHtml = (p, pts, wcDates, H = 90) => { // (H: the app's Water tab draws it taller, the dots kept round)
   if (pts.length < 2) return `<div class="muted small">Log at least 2 tests with ${esc(wpName(p))} to see a graph.</div>`;
@@ -888,6 +951,8 @@ class FishRoomCard extends RoomCardBase {
       const gearT = live.filter((t) => t.gear.some((g) => g.next && g.next <= d));
       // supplies (today only): low and expiring (or expired) counted apart, as the header says them
       const supL = i === 0 ? supplies.filter((x) => x.low) : [], expL = i === 0 ? supplies.filter((x) => x.expired || x.expSoon) : [];
+      // Remind Me A Week Before It Runs Out: on that day (or today, once it's past and the supply hasn't run out yet)
+      const outL = supplies.filter((x) => x.remindOn && (x.remindOn === d || (i === 0 && x.remindOn < d && x.runEnd >= d))), outN = outL.length;
       const testT = live.filter((t) => t.testInfo && t.testInfo.next && t.testInfo.next <= d);
       const doseOf = (t) => t.doseAll.filter((x) => x.next && x.next <= d).length;
       const treatOf = (t) => (t.treats || []).filter((x) => !x.ended && x.start <= d && x.end > d && !x.dosedOn.has(d)).length;
@@ -896,11 +961,11 @@ class FishRoomCard extends RoomCardBase {
       const qT = live.filter((t) => (t.quar || []).some((x) => x.since && x.count !== 0 && x.clear === d));
       const doseN = live.reduce((n, t) => n + doseOf(t), 0), treatN = live.reduce((n, t) => n + treatOf(t), 0);
       const wcN = wcT.length, feedN = feedT.length, gearN = gearT.length, supN = supL.length, expN = expL.length, testN = testT.length, riseN = riseT.length;
-      const text = [wcN ? `${wcN} Water Change${wcN > 1 ? "s" : ""} Due` : "", riseN ? `${riseN} Rising` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", expN ? `${expN} Suppl${expN > 1 ? "ies" : "y"} Expiring` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
+      const text = [wcN ? `${wcN} Water Change${wcN > 1 ? "s" : ""} Due` : "", riseN ? `${riseN} Rising` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", expN ? `${expN} Suppl${expN > 1 ? "ies" : "y"} Expiring` : "", outN ? `${outN} Suppl${outN > 1 ? "ies" : "y"} Running Out` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
       // the same, naming up to 3 tanks (or supplies) per kind, for the phone reminder
       const nm = (label, list) => (list.length ? `${label}: ${list.slice(0, 3).join(", ")}${list.length > 3 ? ` +${list.length - 3}` : ""}` : "");
       const names = (ts) => ts.map((t) => t.name);
-      const named = [nm("Water Change Due", names(wcT)), nm("Rising", names(riseT)), nm("Feeding Due", names(feedT)), nm("Gear Due", names(gearT)), nm(supN > 1 ? "Supplies Low" : "Supply Low", supL.map((x) => x.name)), nm(expN > 1 ? "Supplies Expiring" : "Supply Expiring", expL.map((x) => x.name)), nm("Test Due", names(testT)),
+      const named = [nm("Water Change Due", names(wcT)), nm("Rising", names(riseT)), nm("Feeding Due", names(feedT)), nm("Gear Due", names(gearT)), nm(supN > 1 ? "Supplies Low" : "Supply Low", supL.map((x) => x.name)), nm(expN > 1 ? "Supplies Expiring" : "Supply Expiring", expL.map((x) => x.name)), nm("Running Out Soon", outL.map((x) => x.name)), nm("Test Due", names(testT)),
         nm(doseN > 1 ? "Doses Due" : "Dose Due", names(live.filter((t) => doseOf(t)))), nm("Treatment Due", names(live.filter((t) => treatOf(t)))), nm("Quarantine Done", names(qT))].filter(Boolean);
       if (text) out.push({ date: d, text, named });
     }
@@ -1300,7 +1365,9 @@ class FishRoomCard extends RoomCardBase {
       if (rows.length) upcoming.push({ date: d, label: i === 1 ? "Tomorrow" : pretty(d), rows });
     }
     const dateLong = new Date(`${today}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-    return { due, done, upcoming, dateLong };
+    // supplies running low (a quiet line at the end of Today): what each has left
+    const runLow = this._model().supplies.filter((x) => x.runLow).map((x) => ({ uid: x.uid, name: x.name, when: x.co2 ? SUPRUN.nextTxt(x.cf) : SUPRUN.leftTxt(x.fc) }));
+    return { due, done, upcoming, dateLong, runLow };
   }
   // the app shell's bottom bar: which tab, how many tasks due today, and whether a full-screen page covers the bar
   appTab(name) {
@@ -1643,11 +1710,12 @@ class FishRoomCard extends RoomCardBase {
         // each button's latest date: from its entries (an entry with no word is the first button's), and the piece's own
         // Last date for the first button when no button's entry has it (set in Edit Tank or by Home Assistant)
         // (the piece's date from before its first entry, which that entry recorded in fx.gear, counts as the first button's too)
-        const acts = gearActs(g), lastBy = {};
+        const acts = gearActs(g), lastBy = {}, refills = [];
         let first = null;
         for (const l of dated) if (l._d.type === "filter" && nameKey(l._d.what) === nameKey(g.name)) {
           if (stampAt && !((Number(l._d.ts) || 0) > stampAt) && !(L && l._d.date <= L)) continue;
           const a = acts.includes(l._d.act) ? l._d.act : acts[0]; if (!lastBy[a] || l._d.date > lastBy[a]) lastBy[a] = l._d.date;
+          if (a === "Refilled") refills.push(l._d.date);
           if (!first || l._d.date < first._d.date) first = l;
         }
         const before = first && first._d.fx && first._d.fx.gear && typeof first._d.fx.gear === "object" ? first._d.fx.gear[g.name] : "";
@@ -1657,7 +1725,10 @@ class FishRoomCard extends RoomCardBase {
         const next = every ? addDays(eff || (realDate(g.added) && g.added <= today ? g.added : from0), every) : null;
         const left = next ? daysBetween(today, next) : null;
         const never = !eff;
-        return { ...g, acts, lastBy, eff, next, left, late: left != null && left < 0, due: left === 0, never };
+        // a CO2 cylinder: its next refill from the gaps between its Refilled dates (SUPRUN.refill; 2 refills or more)
+        if (lastBy.Refilled) refills.push(lastBy.Refilled);
+        const co2f = g.kind === "co2" ? SUPRUN.refill(refills, today) : null;
+        return { ...g, acts, lastBy, eff, next, left, late: left != null && left < 0, due: left === 0, never, refills, co2f };
       });
       const gearDue = gear.filter((g) => g.late || g.due);
       // Last Filter Clean: the newest of the filters' own dates (canister, sponge, HOB: the kinds a Filter Clean counts, not a
@@ -1822,18 +1893,25 @@ class FishRoomCard extends RoomCardBase {
       const d = l._d, t = tanksById[d.tankId], sale = d.type === "sale";
       return { item: l, sale, noPrice: true, ...(d.order ? { orderState: ordState(d) } : {}), noTank: !t, date: d.date || "", sortKey: d.sortKey || 0, price: 0, qty: +d.count || 0, entity: t ? t.name : "No Tank", buyer: sale ? String(d.buyer || "").trim() : "", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: sale ? d.cat || "Other" : spendCat(d, t), what: d.what || "" };
     });
-    const supplies = this._supList().map((d) => {
-      const it = { uid: d.uid, summary: d.name }, qty = d.qty != null && d.qty !== "" && !isNaN(+d.qty) ? +d.qty : null;
+    // supplies running out: each Dose entry counts for the one supply its product names (the longest name that matches)
+    const supAll = this._supList(), usesOf = this._supUses(supAll, logs);
+    // CO2 cylinders: the Refilled dates of the CO2 pieces it names (or the only CO2 piece there is), and its own
+    const co2Gear = tanks.filter((t) => !t.archived).flatMap((t) => (t.gear || []).filter((g) => g.kind === "co2").map((g) => ({ g, t })));
+    const supplies = supAll.map((d) => {
+      const u = this._supRun(d, usesOf.get(d.uid) || [], co2Gear, today);
+      const it = { uid: d.uid, summary: d.name }, qty = u.qty;
       // low: at or under its low point, or none left at all (0 on hand is low even with no low point set)
       const low = qty != null && ((d.low != null && d.low !== "" && !isNaN(+d.low) && qty <= +d.low) || qty <= 0);
       const exp = realDate(d.expires) ? d.expires : null, expIn = exp ? daysBetween(today, exp) : null;
-      return { ...d, uid: it.uid, name: it.summary, qty, low, exp, expired: expIn != null && expIn < 0, expSoon: expIn != null && expIn >= 0 && expIn <= 30 };
+      return { ...d, ...u, uid: it.uid, name: it.summary, qty, low, exp, expired: expIn != null && expIn < 0, expSoon: expIn != null && expIn >= 0 && expIn <= 30 };
     }).sort((a, b) => a.name.localeCompare(b.name));
     return { tanks, tanksById, logs, sales, spend, supplies, openOrders, money: { year: sum(year), byCat, soldByCat, spentYear: sum(spendYear), hasYearActivity, moneySales, moneySpends, moneyUnpriced } };
   }
   // one action per tap burst: a second tap while a save is running does nothing
   async _logVia(service, data, busyKey, eid, toastSuffix, toastMsg) {
     if (busyKey && this._state.busy) { this._drawAfterLog = false; return false; }
+    // a Dose of a tracked supply says what it has left
+    if (service === "fish_log" && !toastMsg) { let n = ""; try { n = this._supDoseNote(data); } catch (e) { n = ""; } if (n) toastSuffix = `${toastSuffix || ""}${n}`; }
     const ok = await super._logVia(service, data, busyKey, eid, toastSuffix, toastMsg);
     if (ok && service === "fish_log") this._onbLogged(data); // (onboarding: the tour's next stop, the first-entry moment)
     return ok;
@@ -3330,21 +3408,79 @@ class FishRoomCard extends RoomCardBase {
     const hits = this._supList().filter((x) => { const n = supKey(x.name); return n && (w.includes(n) || (w.length >= 3 && n.includes(w))); });
     return hits.sort((a, b) => b.name.length - a.name.length)[0] || null;
   }
-  // the amount on hand as last saved: the card's copy can lag a save that just went through
+  // each supply's Dose entries (uid -> [{date, ts, amount, unit}]): an entry counts for the one supply its product names, the
+  // longest name that matches (as _supMatch), so "Flourish Excel" isn't also "Flourish"
+  _supUses(list, logs) {
+    const out = new Map(), keys = list.map((x) => ({ x, n: supKey(x.name) })).filter((k) => k.n).sort((a, b) => b.n.length - a.n.length);
+    if (!keys.length) return out;
+    const memo = new Map();
+    for (const l of logs) {
+      const d = l._d; if (!d || d.type !== "dose" || !realDate(d.date)) continue;
+      const w = supKey(d.what); if (!w) continue;
+      let hit = memo.get(w);
+      if (hit === undefined) { hit = (keys.find((k) => w.includes(k.n) || (w.length >= 3 && k.n.includes(w))) || {}).x || null; memo.set(w, hit); }
+      if (!hit) continue;
+      if (!out.has(hit.uid)) out.set(hit.uid, []);
+      out.get(hit.uid).push({ date: d.date, ts: Number(d.ts) || 0, amount: numOrNull(d.amount), unit: typeof d.unit === "string" ? d.unit : "" });
+    }
+    return out;
+  }
+  // what a supply has left and when it runs out (see SUPRUN): {qty, liquid?, bottleMl, mlLeft, co2?, lb, cf, fc, runLow, …}
+  // A use counts against the amount set at `at` (ms) when it was logged after then and isn't dated before that day.
+  _supRun(d, uses, co2Gear, today) {
+    const R = SUPRUN, raw = numOrNull(d.qty), out = { qty: raw, runLow: false };
+    const since = (at, day) => (u) => at > 0 && u.ts > at && (!realDate(day) || u.date >= day);
+    const bottle = R.sizeMl(d);
+    if (bottle) {
+      const at = Number(d.mlAt) || 0, base = numOrNull(d.ml0) != null ? Math.max(0, numOrNull(d.ml0)) : bottle;
+      const ml = uses.map((u) => ({ ...u, ml: R.toMl(u.amount, u.unit) })), counted = ml.filter((u) => u.ml);
+      const used = counted.filter(since(at, d.mlDay)).reduce((n, u) => n + u.ml, 0);
+      Object.assign(out, { liquid: true, bottleMl: bottle, mlLeft: Math.max(0, +(base - used).toFixed(2)) });
+      out.fc = R.forecast(out.mlLeft, counted.map((u) => ({ date: u.date, amt: u.ml })), today);
+    } else if (R.isCo2(d)) {
+      // the CO2 pieces it is for: those whose name it has (or that have its name), else the only CO2 piece there is
+      const w = supKey(d.name), named = co2Gear.filter(({ g }) => { const n = supKey(g.name); return n && w && (w.includes(n) || n.includes(w)); });
+      const linked = named.length ? named : co2Gear.length === 1 ? co2Gear : [];
+      const own = Array.isArray(d.refills) ? d.refills.filter((x) => realDate(x)) : [];
+      Object.assign(out, { co2: true, lb: +d.size, co2Gear: linked.map(({ g, t }) => ({ name: g.name, tank: t.id, tankName: t.name })), ownRefills: own });
+      out.cf = R.refill([...own, ...linked.flatMap(({ g }) => g.refills || [])], today);
+    } else if (raw != null) {
+      const cu = uses.map((u) => ({ ...u, n: R.doseCount(u.amount, u.unit, d.unit) })).filter((u) => u.n != null);
+      if (cu.length) {
+        const used = cu.filter(since(Number(d.qAt) || 0, d.qDay)).reduce((n, u) => n + u.n, 0);
+        Object.assign(out, { counted: true, cUses: cu, qty: Math.max(0, +(raw - used).toFixed(3)) });
+        out.fc = R.forecast(out.qty, cu.map((u) => ({ date: u.date, amt: u.n })), today);
+      }
+    }
+    const lim = R.lowDays(d);
+    out.runLow = out.fc ? out.fc.days <= lim : out.cf ? out.cf.days <= lim : false;
+    // a reminder a week before (Remind Me A Week Before): the day it is for, and the day that is
+    const end = out.fc ? out.fc.date : out.cf ? out.cf.next : null;
+    if (d.remind === true && end) { out.remindOn = addDays(end, -7); out.runEnd = end; }
+    return out;
+  }
+  // the amount on hand as last saved: the card's copy can lag a save that just went through. A count supply that doses use
+  // (tabs…) has its doses since then taken off, as the Supplies list shows it.
   _supQty(uid) {
     const it = this._items(F_SUP).find((x) => x.uid === uid); if (!it) return null;
-    const d = parse(it.description), p = (this._supPend || {})[uid];
-    const q = p && (+d.updated || 0) < p.updated ? p.qty : d.qty;
-    return q != null && q !== "" && !isNaN(+q) ? +q : null;
+    const d = parse(it.description), p = (this._supPend || {})[uid], fresh = p && (+d.updated || 0) < p.updated;
+    const q = fresh ? p.qty : d.qty, at = Number(fresh ? p.qAt : d.qAt) || 0, day = fresh ? p.qDay : d.qDay;
+    if (q == null || q === "" || isNaN(+q)) return null;
+    const x = this._model().supplies.find((y) => y.uid === uid);
+    if (!x || !x.counted || !at) return +q;
+    const used = x.cUses.filter((u) => u.ts > at && (!realDate(day) || u.date >= day)).reduce((n, u) => n + u.n, 0);
+    return Math.max(0, +(+q - used).toFixed(3));
   }
   // save changes to a supply, no toast: {ok, d, name} or {ok:false, error}
   async _supWrite(uid, changes) {
     const it = this._items(F_SUP).find((x) => x.uid === uid);
     if (!it) return { ok: false, error: "That supply is gone (deleted elsewhere?)" };
-    const d = this._stamp(F_SUP, { ...parse(it.description), ...changes });
+    // a new On Hand counts from now: doses logged before it are already in it
+    const qAt = "qty" in changes && !("qAt" in changes) ? { qAt: Date.now(), qDay: todayStr() } : {};
+    const d = this._stamp(F_SUP, { ...parse(it.description), ...changes, ...qAt });
     try {
       await this._hass.callService("todo", "update_item", { entity_id: F_SUP, item: it.uid, description: JSON.stringify(d) });
-      (this._supPend = this._supPend || {})[uid] = { qty: d.qty, updated: d.updated };
+      (this._supPend = this._supPend || {})[uid] = { qty: d.qty, qAt: d.qAt, qDay: d.qDay, updated: d.updated };
       return { ok: true, d, name: it.summary };
     } catch (e) { return { ok: false, error: e.message || String(e) }; }
   }
@@ -3363,13 +3499,113 @@ class FishRoomCard extends RoomCardBase {
     });
     return this._supQ;
   }
+  // the supply Edit Supply opens: as saved, with On Hand as the list shows it (doses taken off) and its mL Left
+  _supForm(uid) {
+    const d = uid ? this._supList().find((x) => x.uid === uid) : null; if (!d) return null;
+    const m = this._model().supplies.find((x) => x.uid === uid) || {};
+    return { ...d, qty: m.qty !== undefined ? m.qty : d.qty, liquid: !!m.liquid, mlLeft: m.mlLeft, counted: !!m.counted };
+  }
+  // Edit Supply: bottle (or CO2 cylinder) size, mL Left, the Running Low point in days and the reminder
+  _supRunFormHtml(sup) {
+    const u = sup && ["mL", "fl oz", "lb"].includes(sup.sizeU) ? sup.sizeU : "", liq = u === "mL" || u === "fl oz";
+    const size = sup && Number(sup.size) > 0 ? esc(fmtNum(sup.size)) : "";
+    const left = sup && sup.liquid ? esc(fmtNum(Math.round(sup.mlLeft * 10) / 10)) : "";
+    return `<div class="row2"><label>Bottle Size<input id="sp_size" inputmode="decimal" value="${size}" placeholder="Optional"></label><label>Size Unit<select id="sp_sizeu"><option value="" ${u ? "" : "selected"}>—</option>${[["mL", "mL"], ["fl oz", "fl oz"], ["lb", "lb (CO2 Cylinder)"]].map(([k, t]) => `<option value="${k}" ${k === u ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>
+      <label data-liq ${liq ? "" : "hidden"}>mL Left Now<input id="sp_ml" inputmode="decimal" value="${left}" placeholder="Blank = A Full Bottle"></label>
+      <div class="muted small" data-liq ${liq ? "" : "hidden"}>Doses of it logged in mL, tsp or drops come off mL Left.</div>
+      <div class="row2"><label>Running Low Under (Days)<input id="sp_lowd" inputmode="numeric" value="${sup && sup.lowDays != null && sup.lowDays !== "" ? esc(sup.lowDays) : ""}" placeholder="${SUPRUN.LOW_DAYS}"></label><label class="chk" style="align-self:end"><input type="checkbox" id="sp_remind" ${sup && sup.remind === true ? "checked" : ""}> Remind Me A Week Before It Runs Out</label></div>`;
+  }
+  // the run-out fields from the form, checked: {fields} to save, or null (refused with a toast)
+  _supRunRead(sup, old) {
+    const r = this.shadowRoot, g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+    const zn = readNum(g("sp_size"), "amount", "Bottle Size"), u = g("sp_sizeu"), dn = readNum(g("sp_lowd"), "days", "Running Low Under"), mn = readNum(g("sp_ml"), "amount", "mL Left");
+    for (const x of [zn, dn, mn]) if (x.err) { this._toast(x.err); return null; }
+    if (zn.v != null && zn.v > 0 && !u) { this._refuse("Pick The Size Unit: mL, fl oz Or lb"); return null; }
+    const out = {};
+    if (zn.v != null && zn.v > 0 && u) { out.size = zn.v; out.sizeU = u; }
+    if (dn.v != null) out.lowDays = Math.min(dn.v, 365);
+    if (r.getElementById("sp_remind")?.checked) out.remind = true;
+    const bottle = SUPRUN.sizeMl(out);
+    if (bottle) {
+      if (mn.v != null && mn.v > bottle + 1e-9) { this._refuse(`mL Left Can't Be More Than The Bottle (${mlTxt(bottle)})`); return null; }
+      const was = SUPRUN.sizeMl(old), shown = sup && sup.liquid ? Math.round(sup.mlLeft * 10) / 10 : null;
+      // untouched (same bottle, the mL Left the form showed): the saved starting point stays; else it counts from now
+      if (was && mn.v != null && shown != null && Math.abs(mn.v - shown) < 0.05) { for (const k of ["ml0", "mlAt", "mlDay"]) if (old[k] != null) out[k] = old[k]; }
+      else if (was && mn.v == null && old.mlAt != null) { for (const k of ["ml0", "mlAt", "mlDay"]) if (old[k] != null) out[k] = old[k]; }
+      else Object.assign(out, { ml0: mn.v != null ? mn.v : bottle, mlAt: Date.now(), mlDay: todayStr() });
+    }
+    return out;
+  }
+  // 🔄 New Bottle: mL Left back to a full bottle from now on; Undo puts the old starting point back
+  async _supNewBottle(uid) {
+    const x = this._model().supplies.find((y) => y.uid === uid), it = this._items(F_SUP).find((y) => y.uid === uid);
+    if (!x || !it || !x.liquid) { this._refuse("That supply is gone (deleted elsewhere?)"); return false; }
+    const old = parse(it.description), before = Object.fromEntries(["ml0", "mlAt", "mlDay"].map((k) => [k, old[k] ?? null]));
+    const w = await this._supWrite(uid, { ml0: x.bottleMl, mlAt: Date.now(), mlDay: todayStr() });
+    if (!w.ok) { this._toast(`⚠️ Not Saved: ${w.error}`); return false; }
+    const at = w.d.updated;
+    this._spUndoToast(`✅ New Bottle: ${x.name} · ${mlTxt(x.bottleMl)} Left`, async () => {
+      const now = parse((this._items(F_SUP).find((y) => y.uid === uid) || {}).description);
+      if (String(now.updated) !== String(at) && String(now.mlAt) !== String(w.d.mlAt)) { this._toast(`⚠️ Couldn't Undo: ${x.name} Changed Since`); return; }
+      const w2 = await this._supWrite(uid, before);
+      this._toast(w2.ok ? `↩️ Undone: New Bottle · ${x.name} Back To ${mlTxt(x.mlLeft)}` : `⚠️ Couldn't Undo: ${w2.error}`); this._render();
+    });
+    this._render();
+    return true;
+  }
+  // 🔄 Refilled (CO2 cylinder): a ✓ Refilled entry for the CO2 piece it is for (Undo removes it), else a date on the supply
+  async _supRefilled(uid) {
+    const x = this._model().supplies.find((y) => y.uid === uid), it = this._items(F_SUP).find((y) => y.uid === uid);
+    if (!x || !it || !x.co2) { this._refuse("That supply is gone (deleted elsewhere?)"); return false; }
+    if (x.co2Gear.length === 1) {
+      const g = x.co2Gear[0];
+      return this._logVia("fish_log", { tank: g.tank, type: "filter", what: g.name, extra: { act: "Refilled" } }, `suprefill`, F_LOG, "", `✓ Refilled ${g.name} · ${g.tankName}`);
+    }
+    const today = todayStr(), old = parse(it.description), was = Array.isArray(old.refills) ? old.refills.filter((d) => realDate(d)) : [];
+    if (was.includes(today)) { this._refuse(`${x.name} Already Refilled Today`); return false; }
+    const w = await this._supWrite(uid, { refills: [...was, today].sort().slice(-12) });
+    if (!w.ok) { this._toast(`⚠️ Not Saved: ${w.error}`); return false; }
+    this._spUndoToast(`✅ Refilled ${x.name}`, async () => {
+      const now = parse((this._items(F_SUP).find((y) => y.uid === uid) || {}).description), list = Array.isArray(now.refills) ? now.refills : [];
+      if (!list.includes(today)) { this._toast(`⚠️ Couldn't Undo: ${x.name} Changed Since`); return; }
+      const w2 = await this._supWrite(uid, { refills: list.filter((d) => d !== today) });
+      this._toast(w2.ok ? `↩️ Undone: Refilled ${x.name}` : `⚠️ Couldn't Undo: ${w2.error}`); this._render();
+    });
+    this._render();
+    return true;
+  }
+  // a Dose's toast: what the supply it names has left after it ("· Easy Green: 478 mL Left"), "" when none tracks it
+  _supDoseNote(data) {
+    if (!data || data.type !== "dose" || !data.what) return "";
+    const x = this._supMatch(data.what), m = x && this._model().supplies.find((y) => y.uid === x.uid); if (!m) return "";
+    const ex = data.extra || {};
+    if (m.liquid) {
+      const ml = SUPRUN.toMl(ex.amount, ex.unit);
+      return ml ? ` · ${m.name}: ${mlTxt(Math.max(0, m.mlLeft - ml))} Left` : "";
+    }
+    if (m.qty != null && Number(m.qAt) > 0) {
+      const n = SUPRUN.doseCount(ex.amount, ex.unit, m.unit); if (n == null) return "";
+      const q = Math.max(0, +(m.qty - n).toFixed(3));
+      return ` · ${m.name}: ${fmtNum(q)}${m.unit ? ` ${unitTxt(q, m.unit)}` : ""} Left`;
+    }
+    return "";
+  }
+  // the Supplies row's run-out facts: [line, second line, running low]
+  _supRunTxt(x) {
+    const R = SUPRUN;
+    if (x.liquid) return [[`${mlTxt(x.mlLeft)} Left`, R.leftTxt(x.fc)].filter(Boolean).join(" · "), R.outTxt(x.fc)];
+    if (x.co2) return [[`${fmtNum(x.lb)} lb`, R.nextTxt(x.cf)].filter(Boolean).join(" · "), R.lastsTxt(x.cf)];
+    if (x.fc) return [R.leftTxt(x.fc), R.outTxt(x.fc)];
+    return ["", ""];
+  }
   _supHtml(sup) {
     const s = this._state, v = (k) => esc(sup && sup[k] != null ? sup[k] : "");
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${sup ? `Edit ${esc(sup.name)}` : "Add A Supply"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <label>Name<input id="sp_name" maxlength="200" value="${v("name")}" placeholder="e.g. Prime, API Master Kit"></label>
       <div class="row2"><label>On Hand<input id="sp_qty" inputmode="decimal" value="${sup && sup.qty != null ? esc(fmtNum(sup.qty)) : ""}" placeholder="e.g. 2"></label><label>Unit<input id="sp_unit" list="spunits" value="${v("unit")}" placeholder="e.g. bottles"></label></div>
-      <datalist id="spunits">${["bottles", "boxes", "bags", "jars", "kits", "packs", "cartridges", "pads", "tubs", "oz", "lb"].map((u) => `<option value="${u}">`).join("")}</datalist>
+      <datalist id="spunits">${["bottles", "boxes", "bags", "jars", "kits", "packs", "cartridges", "pads", "tubs", "tabs", "oz", "lb"].map((u) => `<option value="${u}">`).join("")}</datalist>
       <div class="row2"><label>Low When At Or Below<input id="sp_low" inputmode="decimal" value="${v("low")}" placeholder="Optional"></label><label>Expires<input id="sp_exp" type="date" value="${v("expires")}"></label></div>
+      ${this._supRunFormHtml(sup)}
       <label>Note (Optional)<input id="sp_note" value="${v("note")}" placeholder="Note (Optional)"></label>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="spcancel">Cancel</button><button class="primary" id="spsave" ${s.busy === "sup" ? "disabled" : ""}>Save</button></div>
       ${sup ? `<div class="foot"><span></span><button class="link danger" id="spdel">${s.confirmSupDel === sup.uid ? "Tap Again To Delete" : "🗑️ Delete"}</button></div>` : ""}
@@ -3386,13 +3622,17 @@ class FishRoomCard extends RoomCardBase {
     const old = it ? parse(it.description) : {};
     const qn = readNum(qty, "amount", "On Hand"), ln = readNum(low, "amount", "Low Point");
     for (const x of [qn, ln, exp === String(old.expires ?? "") ? {} : readDate(exp, { future: true, label: "Expiry Date" })]) if (x.err) { this._toast(x.err); return; }
+    const run = this._supRunRead(sup, old); if (!run) return;
     if (this._supList().some((x) => supKey(x.name) === supKey(name) && (!sup || x.uid !== sup.uid))) { this._refuse(`${name} is already in Supplies`); return; }
     // Undo or a delete changed this supply after the form opened: saving now would put the old amount back
     if (sup && String(old.updated ?? "") !== String(this._edBase ?? "")) { this._refuse("This supply changed while you were editing. Close it and open it again."); return; }
     // keep any fields this form doesn't edit
     const d = { ...old, id: old.id || `sup-${Date.now()}` };
-    ["qty", "unit", "low", "expires", "note"].forEach((k) => delete d[k]);
-    if (qn.v != null) d.qty = qn.v;
+    ["qty", "unit", "low", "expires", "note", "qAt", "qDay", ...SUP_RUN_KEYS].forEach((k) => delete d[k]);
+    // On Hand as the list shows it (doses taken off) and untouched: the saved amount and its time stay as they were
+    if (qn.v != null && sup && qn.v === sup.qty && old.qty != null) { d.qty = old.qty; if (old.qAt != null) d.qAt = old.qAt; if (old.qDay != null) d.qDay = old.qDay; }
+    else if (qn.v != null) { d.qty = qn.v; d.qAt = Date.now(); d.qDay = todayStr(); }
+    Object.assign(d, run);
     if (g("sp_unit")) d.unit = g("sp_unit");
     if (ln.v != null) d.low = ln.v;
     if (exp) d.expires = exp;
@@ -4620,10 +4860,15 @@ class FishRoomCard extends RoomCardBase {
     const supRows = supplies.map((x) => {
       const flag = [x.low ? "Low" : "", x.expired ? `Expired ${prettyShort(x.exp)}` : x.exp ? `Expires ${prettyShort(x.exp)}` : ""].filter(Boolean).join(" · ");
       const bad = x.expired || x.low || x.expSoon;
-      return `<div class="suprow"><button class="supinfo" data-supopen="${esc(x.uid)}"><b>${esc(x.name)}</b><br><span class="small ${bad ? "warnc" : "muted"}">${x.qty != null ? esc(`${fmtNum(x.qty)}${x.unit ? ` ${unitTxt(x.qty, x.unit)}` : ""}`) : "Amount Not Set"}${flag ? ` · ${esc(flag)}` : ""}</span></button>
-        <button class="qb" data-supdec="${esc(x.uid)}" aria-label="One Less: ${esc(x.name)}">−</button><button class="qb" data-supinc="${esc(x.uid)}" aria-label="One More: ${esc(x.name)}">+</button></div>`;
+      // run-out (liquids, counts doses use, CO2): mL Left and the forecast, a Running Low chip, New Bottle / Refilled
+      const [r1, r2] = this._supRunTxt(x), runBtn = x.liquid ? `<button class="qb supnew" data-supnew="${esc(x.uid)}" aria-label="New Bottle: ${esc(x.name)}">🔄 New Bottle</button>` : x.co2 ? `<button class="qb supnew" data-suprefill="${esc(x.uid)}" aria-label="Refilled: ${esc(x.name)}">🔄 Refilled</button>` : "";
+      const runHtml = r1 || r2 || x.runLow ? `<br><span class="small supfc">${x.runLow ? `<span class="supchip">Running Low</span> ` : ""}${esc([r1, r2].filter(Boolean).join(" · "))}</span>` : "";
+      const qtyTxt = x.qty != null ? esc(`${fmtNum(x.qty)}${x.unit ? ` ${unitTxt(x.qty, x.unit)}` : ""}`) : x.liquid || x.co2 ? "" : "Amount Not Set";
+      const line1 = [qtyTxt, flag ? esc(flag) : ""].filter(Boolean).join(" · ");
+      return `<div class="suprow${runBtn ? " suprun" : ""}"><button class="supinfo" data-supopen="${esc(x.uid)}"><b>${esc(x.name)}</b>${line1 ? `<br><span class="small ${bad ? "warnc" : "muted"}">${line1}</span>` : ""}${runHtml}</button>
+        <button class="qb" data-supdec="${esc(x.uid)}" aria-label="One Less: ${esc(x.name)}">−</button><button class="qb" data-supinc="${esc(x.uid)}" aria-label="One More: ${esc(x.name)}">+</button>${runBtn}</div>`;
     }).join("");
-    const suppliesHtml = `${this._sect("Supplies", { major: true, right: `<button class="primary alt small" id="supadd">➕ Supply</button>` })}${supplies.length ? `<div class="suplist">${supRows}</div>` : this._onbEmpty("No Supplies Tracked Yet. Add food, test kits or medicine to see when they run low.", `<button class="primary alt small" data-onbfix="supply">➕ Add A Supply</button>`)}`;
+    const suppliesHtml = `${this._sect("Supplies", { major: true, right: `<button class="primary alt small" id="supadd">➕ Supply</button>` })}${supplies.length ? `${supplies.some((x) => x.liquid || x.co2 || x.fc) ? `<style>${SUPRUN_CSS}</style>` : ""}<div class="suplist">${supRows}</div>` : this._onbEmpty("No Supplies Tracked Yet. Add food, test kits or medicine to see when they run low.", `<button class="primary alt small" data-onbfix="supply">➕ Add A Supply</button>`)}`;
     const buyCfg = this._purchaseCfg(active);
     const saleCfg = this._saleCfg(active);
 
@@ -4662,7 +4907,7 @@ class FishRoomCard extends RoomCardBase {
     } else if (s.modal === "sale") {
       modal = this._saleModalHtml(saleCfg);
     } else if (s.modal === "supply") {
-      modal = this._supHtml(this._supList().find((x) => x.uid === s.supEdit) || null);
+      modal = this._supHtml(this._supForm(s.supEdit));
     } else if (s.modal === "export") {
       modal = this._exportHtml(logs);
     } else if (s.modal === "search") {
@@ -4775,7 +5020,7 @@ class FishRoomCard extends RoomCardBase {
       const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? lsOn.map(lsRow).join("") + (lsOn.length ? "" : `<div class="muted small">None Here Now.</div>`) + outHtml : t.archived ? `<div class="muted small">No Livestock Yet.</div>` : this._onbEmpty("No Livestock Yet. Add the fish, shrimp or snails that live here.", `<button class="primary alt small" data-onbfix="added">➕ Add Livestock</button>`)) + this._spTipsHtml(t) + this._fitEntryHtml(t);
       // every piece has its ✓ buttons (one with no schedule too: it just has no Due line); the line says each button's last date
       // (or the piece's date), all from the same date as Due and Last Filter Clean (g.eff, see the model)
-      const gearHtml = t.gear.map((g) => { const ago = g.acts.filter((a) => a && g.lastBy[a]).map((a) => `${a} ${esc(agoT(g.lastBy[a]))}`).join(" · "); return `<div class="kv gear"><span>${esc(titleName(g.name))}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : " · No Schedule"}</span></span><span>${ago || (g.every ? `<span class="muted">Never Logged</span>` : "")}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
+      const gearHtml = t.gear.map((g) => { const ago = g.acts.filter((a) => a && g.lastBy[a]).map((a) => `${a} ${esc(agoT(g.lastBy[a]))}`).join(" · "); return `<div class="kv gear"><span>${esc(titleName(g.name))}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : " · No Schedule"}</span></span><span>${ago || (g.every ? `<span class="muted">Never Logged</span>` : "")}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}${g.co2f ? `<br><span class="${g.co2f.days < 0 ? "warnc" : "muted"} small">${esc(SUPRUN.nextTxt(g.co2f))} · ${esc(SUPRUN.lastsTxt(g.co2f))}</span>` : ""}
         <br><span class="gbtns">${g.acts.filter(Boolean).map((a) => `<button class="primary small" data-gear="${esc(g.name)}" data-gact="${esc(a)}" aria-label="${esc(a)} ${esc(g.name)}" ${busy ? "disabled" : ""}>✓ ${esc(a)}</button>`).join("")}</span></span></div>`; }).join("");
       // a course that ended in the last 7 days: how many of its doses were given
       const treatDoneHtml = (t.treatDone || []).map((x) => `<div class="kv"><span>💊 ${x.early ? `Ended ${esc(x.what)} Early` : `Finished ${esc(x.what)}`}</span><span>${x.given} Of ${x.ran} Dose${x.ran === 1 ? "" : "s"} Given</span></div>`).join("");
@@ -5006,8 +5251,14 @@ class FishRoomCard extends RoomCardBase {
     const bump = (uid, n) => this._supBump(uid, n);
     r.querySelectorAll("[data-supinc]").forEach((el) => el.addEventListener("click", () => bump(el.dataset.supinc, 1)));
     r.querySelectorAll("[data-supdec]").forEach((el) => el.addEventListener("click", () => bump(el.dataset.supdec, -1)));
+    // a liquid's New Bottle and a CO2 cylinder's Refilled (each with Undo)
+    r.querySelectorAll("[data-supnew]").forEach((el) => el.addEventListener("click", this._once(`supnew|${el.dataset.supnew}`, () => this._supNewBottle(el.dataset.supnew))));
+    r.querySelectorAll("[data-suprefill]").forEach((el) => el.addEventListener("click", this._once(`suprefill|${el.dataset.suprefill}`, () => this._supRefilled(el.dataset.suprefill))));
     if (s.modal === "supply") {
-      const sup = this._supList().find((x) => x.uid === s.supEdit) || null;
+      const sup = this._supForm(s.supEdit);
+      // Bottle Size's unit: mL Left only for a bottle (mL / fl oz); the hint says what doses come off
+      const su = r.getElementById("sp_sizeu");
+      if (su) su.addEventListener("change", () => { const liq = su.value === "mL" || su.value === "fl oz"; r.querySelectorAll("[data-liq]").forEach((x) => { x.hidden = !liq; }); });
       r.getElementById("spcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; Object.assign(s, { modal: null, supEdit: null, confirmSupDel: null }); this._render(); });
       r.getElementById("spsave")?.addEventListener("click", () => this._supSubmit(sup));
       r.getElementById("spdel")?.addEventListener("click", () => sup && this._supDelete(sup));
@@ -6804,6 +7055,13 @@ Object.assign(FishRoomCard.prototype, {
 // name the guide knows. "Which Of My Tanks Fits Best?" ranks every tank (Siphon Pro in the app; the dashboard has it all).
 // Nothing here saves anything: the only state is this._state.fit (search, species, count) while it is open. ----
 const FIT_LV = [["bad", "⚠️", "Conflicts"], ["know", "💡", "Worth Knowing"], ["good", "✅", "Good To Go"]];
+// Supplies running out (only drawn once a supply has a bottle size, a CO2 cylinder or a forecast: the dashboard is unchanged)
+const SUPRUN_CSS = `
+.suprow.suprun { flex-wrap: wrap; }
+.suprow .supnew { flex: 1 1 100%; min-height: 48px; }
+.supfc { color: var(--t-soft); }
+.supchip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-weight: 600; background: rgba(242,184,75,.16); color: var(--t-warn); white-space: nowrap; }
+`;
 const FIT_CSS = `
 .fitentry { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; margin: 12px 0 2px; padding: 10px 14px; min-height: 56px; border-radius: 14px; border: 1px solid var(--t-line); background: linear-gradient(135deg, rgba(63,200,192,.12), rgba(124,196,255,.05) 70%); color: var(--t-ink); font: inherit; text-align: left; cursor: pointer; }
 .fitentry .fiti { font-size: 1.5em; line-height: 1; flex: none; }
