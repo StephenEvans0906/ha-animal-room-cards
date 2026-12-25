@@ -22,7 +22,7 @@ const { boot, check, done, read } = require("./iso-boot.js");
   check(/:host\(\.bigtext\) \.iso-nav button \.tl \{ font-size: min\(\.85em, 2\.3vw\); \}/.test(lay), "large text: whole tab names");
   check(/:host \.phsrc \.phsrcsh \{ padding-bottom: calc\(16px \+ max\(var\(--ib, 0px\), var\(--arc-overlay-bottom, 0px\)\)\); \}/.test(lay) && /:host \.gchip, :host \.msubtabs\.mseg > \.mchip \{ min-width: 48px; \}/.test(lay), "the photo source sheet clears the gesture bar and the toast; guide chips 48px wide");
   check(/#toast \{[^}]*z-index: 100000;/.test(html), "the toast shows above the photo source sheet");
-  check(/#appsheet \{ position: fixed; inset: 0;/.test(html), "the app's own sheets' backdrop reaches the bottom (the page showed beside the toast)");
+  check(/#appsheet \{ position: fixed; top: 0; right: 0; bottom: 0; left: 0;/.test(html), "the app's own sheets' backdrop reaches the bottom (the page showed beside the toast)");
   check(/\.stwrap\{[^}]*max\(calc\(var\(--ib, env\(safe-area-inset-bottom, 0px\)\) \+ 40px\), calc\(var\(--arc-overlay-bottom, 0px\) \+ 16px\)\)/.test(sit), "the Pet Sitter Sheet ends above the toast");
   for (const f of ["scripts/phone-sweep-rooms.js", "scripts/phone-sweep-scenes-corkbark.js", "scripts/phone-sweep-scenes-leaflitter.js"]) check(cp.spawnSync(process.execPath, ["--check", path.join(__dirname, "..", f)]).status === 0, `${f} parses`);
   for (const app of ["corkbark", "leaflitter"]) { const s = require(`../scripts/phone-sweep-scenes-${app}.js`); check(typeof s.setup === "function" && s.scenes({}).length >= 40, `${app}: ${s.scenes({}).length} scenes`); }

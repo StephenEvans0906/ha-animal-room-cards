@@ -614,7 +614,7 @@ class RoomCardBase extends HTMLElement {
     const from = this.shadowRoot.activeElement || null;
     const el = this._phSrcEl = document.createElement("div");
     el.className = "phsrc";
-    el.innerHTML = `<style>.phsrc{position:fixed;inset:0;z-index:99998;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}`
+    el.innerHTML = `<style>.phsrc{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99998;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}`
       + `.phsrc .phsrcsh{width:100%;max-width:520px;box-sizing:border-box;margin:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;background:var(--card-background-color,#16262b);color:var(--primary-text-color,#fff);display:flex;flex-direction:column;gap:10px;outline:none}`
       + `.phsrc h2{margin:0 0 4px;font-size:1.1em;font-weight:700}`
       + `.phsrc button{min-height:48px;width:100%;border-radius:14px;border:1px solid var(--divider-color,rgba(255,255,255,.2));background:var(--secondary-background-color,rgba(255,255,255,.06));color:inherit;font:inherit;font-weight:600;font-size:1em;text-align:left;padding:0 16px;cursor:pointer}`
@@ -1963,7 +1963,7 @@ details summary.sect { cursor: pointer; }
 @media (max-width: 480px) { .kv.kv-stack { flex-direction: column; align-items: stretch; gap: 2px; } .kv.kv-stack > span:first-child, .kv.kv-stack > span:last-child { flex: none; max-width: none; white-space: normal; } }
 .kv span:last-child { text-align: right; }
 .notes { margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--secondary-background-color); white-space: pre-wrap; font-size: .9em; line-height: 1.4; }
-.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 999; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: max(24px, calc(env(safe-area-inset-top, 0px) + 8px)) 8px var(--arc-overlay-bottom, 24px); }
+.overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,.55); z-index: 999; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: max(24px, calc(env(safe-area-inset-top, 0px) + 8px)) 8px var(--arc-overlay-bottom, 24px); }
 .modal { background: var(--card-background-color, #1c1c1c); color: var(--primary-text-color); border-radius: 16px; padding: 16px; width: 100%; max-width: 560px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
 .modal.small { max-width: 420px; }
 .mhead { display: flex; justify-content: space-between; align-items: center; }

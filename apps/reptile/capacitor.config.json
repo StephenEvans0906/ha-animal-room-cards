@@ -5,7 +5,11 @@
   "backgroundColor": "#06140a",
   "android": {
     "allowMixedContent": false,
-    "backgroundColor": "#06140a"
+    "backgroundColor": "#06140a",
+    "minWebViewVersion": 80
+  },
+  "server": {
+    "errorPath": "webview-update.html"
   },
   "ios": {
     "backgroundColor": "#06140a"

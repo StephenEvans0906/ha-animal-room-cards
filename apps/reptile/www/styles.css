@@ -57,9 +57,9 @@ main { max-width: 760px; margin: 0 auto; padding: 12px calc(14px + var(--ir)) ca
 .acard { display: block; width: 100%; text-align: left; padding: 0; overflow: hidden; border-radius: 18px; border: 1px solid var(--line); border-left: 5px solid var(--line); background: var(--card); }
 .acard.st-ok { border-left-color: var(--ok); } .acard.st-due { border-left-color: var(--warn); } .acard.st-late { border-left-color: var(--late); } .acard.st-blue { border-left-color: var(--blue); }
 .ph { position: relative; aspect-ratio: 16 / 9; background: #050d07; overflow: hidden; }
-.ph .bgb { position: absolute; inset: -20px; background-size: cover; background-position: center; filter: blur(18px) brightness(.55); }
+.ph .bgb { position: absolute; top: -20px; right: -20px; bottom: -20px; left: -20px; background-size: cover; background-position: center; filter: blur(18px) brightness(.55); }
 .ph img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; }
-.ph .noph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 3rem; opacity: .55; }
+.ph .noph { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; font-size: 3rem; opacity: .55; }
 .acard .ab { padding: 10px 14px 12px; }
 /* no photo yet: a compact card with a small emoji badge beside the name instead of an empty picture box */
 .acard:has(.ph.none) { display: flex; align-items: stretch; }
@@ -153,7 +153,7 @@ svg.chart { width: 100%; height: auto; display: block; }
 /* sheets float in the middle of the screen, with or without the keyboard (a bottom sheet dropped to the bottom when the
    keyboard closed, Dec 2026 phone sweep), clear of the status bar, the gesture bar or taskbar, a camera cutout and the toast
    (--toasth: rapp.js fitToast); a long one scrolls inside itself */
-.overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(3,9,5,.7); box-sizing: border-box; overflow: hidden;
+.overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(3,9,5,.7); box-sizing: border-box; overflow: hidden;
   padding: calc(var(--it) + 12px + var(--toasth, 0px)) calc(12px + var(--ir)) calc(var(--ib) + 12px) calc(12px + var(--il)); }
 .sheet { box-sizing: border-box; width: 100%; max-width: 620px; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; background: linear-gradient(175deg, #122c1a 0%, #09170d 100%);
   border: 1px solid #285435; border-radius: 22px; padding: 14px 18px 20px; }
@@ -308,6 +308,12 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .thumbs button { width: 56px; height: 56px; padding: 2px; border-radius: 10px; border: 2px solid var(--line); background: #020805; }
 .thumbs button[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(240,163,68,.35); }
 .thumbs .pth { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 7px; }
+/* Android 8-10 phones with an old System WebView (before Chrome 88) have no aspect-ratio: give the picture boxes a
+   height instead, so photo cards and the photo grid don't fold flat (docs/playbook/device-checks.md) */
+@supports not (aspect-ratio: 1) {
+  .ph { height: 200px; } .apage .hero .ph { height: 46vh; } .ph.none { height: auto; }
+  .pth { height: 150px; } .bacell .pth { height: 200px; } .thumbs .pth { height: 100%; }
+}
 /* first five minutes (docs/design/roomapps-first5) */
 .firstacts { display: flex; flex-direction: column; gap: 10px; max-width: 26rem; margin: 0 auto 6px; }
 .firstacts .btn { width: 100%; }

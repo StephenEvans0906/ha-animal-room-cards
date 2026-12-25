@@ -6525,7 +6525,7 @@ button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10),
 .plrw > .phthumb:not(:empty) { margin: 0 0 6px 0; width: 36px; height: 36px; flex: 0 0 auto; }
 .phthumb:not(.phbanner) { display: inline-block; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; vertical-align: middle; margin-right: 6px; cursor: pointer; }
 .phthumb:not(.phbanner) img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.phv { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.92); color: #fff; display: flex; flex-direction: column; outline: none; box-sizing: border-box; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.phv { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 99999; background: rgba(0,0,0,.92); color: #fff; display: flex; flex-direction: column; outline: none; box-sizing: border-box; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 .phv .pvbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; }
 .phv .pvbar button { min-width: 44px; min-height: 44px; border: 1px solid rgba(255,255,255,.4); border-radius: 22px; background: transparent; color: #fff; font: inherit; font-size: 1.1em; cursor: pointer; padding: 0 14px; }
 .phv .pvbar button.danger { background: #b3261e; border-color: #b3261e; }
@@ -6605,7 +6605,7 @@ details > summary { padding: 10px 0; }
 .infob { min-width: 44px; min-height: 44px; margin-top: -6px; margin-bottom: -6px; }
 .rx, .lbtns .del { min-width: 44px; min-height: 44px; }
 .phbtn { position: relative; }
-.phbtn::after { content: ""; position: absolute; inset: -4px; }
+.phbtn::after { content: ""; position: absolute; top: -4px; right: -4px; bottom: -4px; left: -4px; }
 #gotanks, #clearsamples { min-height: 44px; }
 /* a livestock count level with its name (both centred on the 📷 button's line) */
 .kv.lsrow .lscnt:has(.phbtn) { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; }
@@ -6784,7 +6784,7 @@ const ONB_CSS = `
 .onbempty > span { color: var(--t-soft); font-size: .9em; }
 .onbempty button { min-height: 40px; }
 .coachring { position: fixed; z-index: 1000; border-radius: 12px; box-shadow: 0 0 0 3px var(--t-accent), 0 0 0 9999px rgba(2,10,14,.62); pointer-events: none; transition: all .2s ease; }
-.coachdim { position: fixed; inset: 0; z-index: 1000; background: rgba(2,10,14,.62); pointer-events: none; }
+.coachdim { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1000; background: rgba(2,10,14,.62); pointer-events: none; }
 .coachbub { position: fixed; z-index: 1001; left: 12px; right: 12px; max-width: 420px; margin: 0 auto; padding: 14px 14px 10px; border-radius: 14px; background: #0f2a36; border: 1px solid rgba(124,196,255,.3); color: var(--t-ink); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
 .coachbub .coachstep { font-size: .8em; color: var(--t-soft); }
 .coachbub .coachtitle { font-weight: 700; font-size: 1.05em; margin: 2px 0 4px; }

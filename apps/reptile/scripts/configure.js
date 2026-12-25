@@ -15,7 +15,10 @@ const cap = {
   appName: cfg.appName,
   webDir: 'www',
   backgroundColor: cfg.background,
-  android: { allowMixedContent: false, backgroundColor: cfg.background },
+  // the app's code needs Chrome 80+ (optional chaining): an older Android System WebView gets webview-update.html instead of
+  // a blank screen (docs/playbook/device-checks.md)
+  android: { allowMixedContent: false, backgroundColor: cfg.background, minWebViewVersion: 80 },
+  server: { errorPath: 'webview-update.html' },
   ios: { backgroundColor: cfg.background },
   plugins: { LocalNotifications: { smallIcon: 'ic_stat_reptile', iconColor: cfg.accent || '#f0a344' } }
 };

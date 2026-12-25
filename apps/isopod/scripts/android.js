@@ -167,6 +167,12 @@ if (!/android\.media\.action\.IMAGE_CAPTURE/.test(man)) {
 }
 if (!/android\.media\.action\.IMAGE_CAPTURE/.test(man)) fail('AndroidManifest.xml: could not add the camera query');
 if (/android\.permission\.CAMERA"/.test(man)) fail('AndroidManifest.xml: CAMERA must not be declared (Capacitor would then need it at run time)');
+// Daily reminders are inexact (isoapp.js isExactNotification: false): take out the exact-alarm permission that
+// @capacitor/local-notifications merges in, so Android never sends people to "Alarms & reminders" and Play asks no
+// exact-alarm questions (Siphon's and Corkbark's manifests do the same)
+if (!/xmlns:tools=/.test(man)) man = man.replace(/<manifest xmlns:android="http:\/\/schemas\.android\.com\/apk\/res\/android"/, '<manifest xmlns:android="http://schemas.android.com/apk/res/android"\n    xmlns:tools="http://schemas.android.com/tools"');
+if (!/SCHEDULE_EXACT_ALARM" tools:node="remove"/.test(man)) man = man.replace(/(\s*)<uses-permission android:name="android\.permission\.INTERNET" \/>/, '$1<uses-permission android:name="android.permission.INTERNET" />$1<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />');
+if (!/xmlns:tools=/.test(man) || !/SCHEDULE_EXACT_ALARM" tools:node="remove"/.test(man)) fail('AndroidManifest.xml: could not remove the exact-alarm permission');
 write(manFile, man);
 
 // 8. web files and plugins into the project

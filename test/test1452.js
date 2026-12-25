@@ -107,7 +107,7 @@ const { boot, seed, tick } = require("./app-boot");
 {
   const css = require("fs").readFileSync(require("path").join(__dirname, "..", "app/www/index.html"), "utf8");
   const z = +(/html\.sitter-open \.toast \{ z-index: (\d+)/.exec(css) || [])[1], core = require("fs").readFileSync(require("path").join(__dirname, "..", "app/www/sitter.js"), "utf8");
-  const zs = +/#sitterov\{position:fixed;inset:0;z-index:(\d+)/.exec(core)[1];
+  const zs = +/#sitterov\{position:fixed;top:0;right:0;bottom:0;left:0;z-index:(\d+)/.exec(core)[1];
   if (!(z > zs) || !/classList\.add\("sitter-open"\)/.test(core) || !/classList\.remove\("sitter-open"\)/.test(core)) throw new Error("test1452: the toast must show above the open Pet Sitter Sheet");
   console.log("ok - the toast shows above the open sheet");
 }

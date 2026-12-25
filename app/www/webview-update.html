@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- Shown instead of a blank screen when the phone's Android System WebView is older than the app needs (Capacitor
+     android.minWebViewVersion / server.errorPath). Plain ES5 on purpose: it has to run where the app can't. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siphon</title>
+<style>
+body { margin: 0; padding: 32px 22px; font: 17px/1.5 system-ui, -apple-system, Roboto, sans-serif; background: #0b1a1f; color: #eef4f2; }
+h1 { font-size: 1.35rem; margin: 0 0 12px; }
+p { margin: 0 0 14px; }
+a, button { display: block; box-sizing: border-box; width: 100%; min-height: 48px; margin: 10px 0; padding: 12px 16px; border-radius: 12px; border: 0; background: #3FC8C0; color: #0b1410; font: 700 1rem system-ui, sans-serif; text-align: center; text-decoration: none; }
+button.alt { background: transparent; color: #eef4f2; border: 1px solid #ffffff55; }
+</style></head><body>
+<main>
+<h1 id="t">Siphon Needs A Newer Android System WebView</h1>
+<p id="m">This phone's Android System WebView (the part of Android that draws Siphon's screens) is too old for Siphon. Update it from Google Play, then open Siphon again. Your data stays on the phone.</p>
+<a id="up" href="market://details?id=com.google.android.webview">Update Android System WebView</a>
+<button type="button" class="alt" id="again">Try Again</button>
+</main>
+<script>
+(function () {
+  var modern = true;
+  try { new Function("var a = null; return a?.b ?? 1;"); } catch (e) { modern = false; }
+  if (modern) {
+    // the WebView is new enough: this page came from a loading error instead
+    document.getElementById("t").textContent = "Siphon Couldn't Open This Screen";
+    document.getElementById("m").textContent = "Something stopped Siphon from loading. Tap Try Again. Your data stays on the phone.";
+    document.getElementById("up").style.display = "none";
+  }
+  document.getElementById("again").onclick = function () { location.href = "/"; };
+})();
+</script>
+</body></html>
