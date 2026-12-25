@@ -48,3 +48,4 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 - First emulator run of a big UI change: assume it fails and needs 3-5 rounds of ~10-15 minutes each.
 - Startup of a run right after re-enabling a workflow can stick in the queue: check at 3 minutes.
 - Integration after several helpers (merge, rebase, final tests): add ~30-45 minutes.
+| 2026-12-25 10:35 AZ | 2 testing helpers (data safety: updates/store builds/backup; device: reminders/older phones/speed/screen reader) | 60-90 min, done 11:35 AM-12:05 PM | (fill in) |
