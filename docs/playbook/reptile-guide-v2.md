@@ -1,0 +1,207 @@
+# Reptile care guide v2 (Corkbark): report
+
+Checked Dec 2026 on branch claude/guide-reptile. Data: `apps/reptile/www/rguide-data.js`. Sources and URLs:
+[reptile-guide-sources.md](reptile-guide-sources.md). Tests: test1100 (shape, ranges, provenance, v1 ids), test1101
+(search, aliases, old names, the sources line, "About"), test1102 (Care Guide screen).
+
+## Counts
+| Group | v1 | v2 |
+|---|---|---|
+| Snake | 49 | 100 |
+| Lizard | 28 | 69 |
+| Gecko | 14 | 33 |
+| Chameleon | 3 | 13 |
+| Turtle | 13 | 31 |
+| Tortoise | 6 | 15 |
+| Frog | 24 | 49 |
+| Salamander | 7 | 21 |
+| Caecilian | 0 | 2 |
+| **Total** | **144** | **333** |
+
+- v1 had 144 species. All of them were re-checked, every id is unchanged, and 119 of them changed at least one value.
+- 189 species are new.
+- Every entry now has `src` (short keys, URLs in the doc above) and `checked: "2026-12"`.
+- The species page shows the sources, e.g. "Sources: ReptiFiles, Reptile Database · Checked Dec 2026".
+
+## What "checked" means here (read this)
+- **What was reachable:** ReptiFiles, Reptile Database, Tortoise Trust and Wikipedia. AmphibiaWeb answered with a bot
+  check. Reptiles Magazine is blocked by the session's network settings.
+- **What is confirmed:** taxonomy (Reptile Database or Wikipedia, sometimes both), size and some lifespans.
+- **What stays "About":**
+  - ReptiFiles is the only reachable care site, so temperatures, humidity, enclosure and feeding mostly have one source.
+    By the two-source rule they stay in `unc` and show as "About …".
+  - Species with no care page at all (most new amphibians, many new lizards and snakes) carry conservative estimates.
+    Their values are kept from v1 or set from close relatives, and are marked approximate.
+- **Single source:** 73 entries have one source kind only, mostly amphibians on Wikipedia alone. Every
+  husbandry field is approximate for them.
+- **To firm up the "About" values in a v3 pass:** allow reptilesmagazine.com and get through AmphibiaWeb's bot check (or
+  use its data export). That gives a second care source.
+
+## Decisions to look at
+- **"Blackfoot" dart frog:** in the hobby this is the Phyllobates terribilis "Black Foot" / "Orange Blackfoot" captive
+  line (Golden Poison Frog), not P. bicolor (Black-legged Dart Frog).
+  - The Blackfoot aliases moved to `golden-poison-frog`.
+  - An animal already saved with guide id `black-legged-dart-frog` keeps that link. If Stephen's frog is a terribilis,
+    re-pick the species (Golden Poison Frog).
+- **Phantasmal Poison Frog:** now *Epipedobates tricolor*, and *E. anthonyi* has its own new entry. Most hobby "tricolor"
+  frogs are reportedly anthonyi.
+- **Boas:** `boa-constrictor` is now the South American red-tail (*Boa constrictor*). BCI / Common / Colombian boa
+  aliases moved to the new `central-american-boa` (*Boa imperator*). Hog Island Boa is separate.
+- **Stimson's Python:** Reptile Database merges *Antaresia stimsoni* into *A. childreni*. The entry is kept for search;
+  both entries now share the scientific name.
+- **Gray and black rat snakes:** Reptile Database has *Pantherophis spiloides* under *P. alleghaniensis*, so the two
+  share a scientific name.
+- **Ackie monitor basking:** surface 130–160 °F. ReptiFiles gives 158–172 °F surface; this keeps the lower part.
+- **Thayer's / Variable Kingsnake:** these aliases sit on San Luis Potosi Kingsnake. Reptile Database files thayeri
+  under *L. leonis*, which has no entry.
+- **Generic names:** "Carpet Python", "Uro", "Map Turtle", "Ribbon Snake" and similar aren't aliases of any one entry,
+  so the app asks the keeper to pick.
+
+## Taxonomy changes (old names kept as aliases)
+- Mexican Black Kingsnake → *Lampropeltis nigrita*
+- Mali Uromastyx → *Uromastyx dispar maliensis*
+- Sudan Plated Lizard → *Broadleysaurus major*
+- Fire Skink → *Mochlus fernandi*
+- Schneider's Skink → *Eumeces schneiderii*
+- Yellow Rat Snake → *Pantherophis quadrivittatus*
+- Kuhl's Flying Gecko → *Gekko kuhli*
+- Giant Day Gecko → *Phelsuma grandis*
+- White's Tree Frog → *Pelodryas caerulea* (2025; marked approximate, with *Litoria* / *Ranoidea caerulea* as aliases)
+- Western Hognose: *Heterodon kennerlyi* (Mexican Hognose) is a separate species and now has its own entry.
+- Milk snakes follow the 2014 split (*L. polyzona*, *L. annulata*, *L. micropholis*…).
+- Barred Tiger Salamander → its own entry (*Ambystoma mavortium*).
+- Mata Mata: *Chelus orinocensis* (2020 split) is an alias.
+
+## Changes to v1 entries (old → new)
+- **Ackie Monitor**: bask °F 120–140 → 130–160; RH day % 30–50 → 20–40; RH night % 40–60 → 30–50; enclosure 4×2×2 ft → 5×2.5×4 ft; adult feed 1–2 → 2–2 d
+- **African Clawed Frog**: life yr 15–25 → 15–30
+- **African Dwarf Frog**: size in 1–1.75 → 1–1.5
+- **African Fat-tailed Gecko**: night °F 70–75 → 72–77; RH day % 50–60 → 50–70; RH night % 60–70 → 70–80
+- **African Sideneck Turtle**: enclosure 75 gal (125+ gal for adults) → 100 gal (120+ gal for large adults)
+- **Amazon Tree Boa**: size in 60–72 → 60–78
+- **American Green Tree Frog**: night °F 65–75 → 68–75
+- **Anthill Python**: size in 18–26 → 18–24
+- **Argentine Black And White Tegu**: day °F 75–90 → 75–95; night °F 70–78 → 68–74; bask °F 100–115 → 125–135; RH day % 60–80 → 70–80; enclosure 8×4×3 ft → 8×4×4 ft; adult feed 2–4 → 3–4 d
+- **Arizona Mountain Kingsnake**: bask °F 82–88 → 85–88; RH day % 35–50 → 40–50; enclosure 3×1.5×1 ft → 3×2×1.5 ft
+- **Axolotl**: enclosure 20 gal long (40+ gal ideal) → 40 gal
+- **Baird's Rat Snake**: size in 33–54 → 30–55
+- **Ball Python**: day °F 76–90 → 75–90; night °F 72–80 → 72–78; bask °F 88–92 → 86–92; RH day % 55–70 → 60–75; RH night % 60–75 → 65–85; size in 36–60 → 42–60; life yr 20–30 → 15–30
+- **Bearded Dragon**: night °F 65–75 → 60–75; bask °F 100–110 → 108–113; RH day % 30–40 → 30–60; RH night % 35–50 → 35–60; life yr 8–12 → 10–15; enclosure 4×2×2 ft → 6×2×2 ft; adult feed 1–2 → 2–3 d
+- **Black-legged Dart Frog**: size in 1.25–1.75 → 1.5–2.2; enclosure 18×18×18 in → 36×18×18 in; level Beginner → Intermediate
+- **Black Rat Snake**: day °F 75–85 → 72–85; RH day % 40–60 → 50–65; size in 48–72 → 42–72; enclosure 4×2×2 ft → 6×3×3 ft; adult feed 10–14 → 7–14 d
+- **Blood Python**: size in 48–72 → 36–72; life yr 20–30 → 15–25
+- **Blue Poison Dart Frog**: size in 1.25–1.75 → 1.4–2
+- **Boa Constrictor**: night °F 72–80 → 70–78; bask °F 88–92 → 86–92; RH day % 55–65 → 55–70; RH night % 65–75 → 65–80; size in 60–108 → 84–120; enclosure 6×3×2 ft → 8×4×4 ft; adult feed 14–30 → 28–42 d
+- **Borneo Short-tailed Python**: size in 48–72 → 36–60
+- **Brazilian Rainbow Boa**: day °F 75–84 → 78–84; night °F 72–78 → 72–75; bask °F 84–88 → 86–90; RH night % 80–95 → 85–100; size in 60–72 → 48–72; enclosure 4×2×2 ft → 6×3×3 ft; adult feed 14–21 → 14–28 d
+- **Budgett's Frog**: day °F 75–85 → 72–82; water °F 75–82 → 72–80; size in 3–5 → 2–4
+- **Bull Snake**: size in 60–84 → 48–72
+- **Burmese Python**: day °F 78–90 → 80–88; night °F 75–80 → 76–82; bask °F 90–95 → 90–92; size in 120–216 → 144–216; enclosure 10×5×3 ft → 8×4×4 ft; adult feed 14–30 → 28–42 d
+- **California Kingsnake**: RH night % 50–65 → 50–60; enclosure 4×2×1.5 ft → 4×2×2 ft
+- **Chahoua Gecko**: night °F 68–74 → 65–72; bask °F none → 82–85; RH day % 55–70 → 60–80; size in 9–11 → 10–12; enclosure 2×1.5×3 ft → 2×2×3 ft; adult feed 2–3 → 1–2 d
+- **Children's Python**: day °F 78–88 → 78–90; night °F 72–78 → 70–78; RH day % 40–60 → 35–60; RH night % 50–70 → 45–70; size in 24–42 → 30–42; enclosure 3×2×1.5 ft → 3×1.5×1.5 ft
+- **Chinese Fire-bellied Newt**: size in 2.5–4 → 2–4
+- **Chinese Water Dragon**: day °F 77–88 → 77–86; night °F 72–78 → 75–77; adult feed 2–3 → 1–1 d
+- **Chuckwalla**: day °F 80–100 → 80–95; night °F 68–78 → 65–78; bask °F 115–125 → 110–125; RH day % 20–35 → 20–40; adult feed 1–1 → 1–2 d
+- **Coastal Carpet Python**: night °F 70–78 → 72–78; bask °F 88–94 → 90–95; RH day % 45–60 → 40–60; RH night % 55–70 → 50–70; size in 72–108 → 72–114; enclosure 6×3×3 ft → 8×4×4 ft; adult feed 14–28 → 14–28 d
+- **Collared Lizard**: day °F 75–95 → 77–95; night °F 65–75 → 68–75; RH day % 20–40 → 30–50; RH night % 30–50 → 40–60; size in 9–14 → 8–14; enclosure 4×2×2 ft → 3×1.5×1.5 ft; adult feed 1–2 → 1–1 d
+- **Colombian Rainbow Boa**: day °F 76–86 → 75–84; night °F 72–78 → 68–75; bask °F 86–90 → 86–88; RH day % 60–75 → 60–70; RH night % 70–85 → 80–95; enclosure 4×2×2 ft → 6×3×3 ft; adult feed 14–21 → 14–28 d
+- **Common Garter Snake**: day °F 72–85 → 75–85; night °F 65–72 → 65–75; RH day % 40–60 → 35–60; RH night % 50–70 → 45–65; size in 18–36 → 20–40; enclosure 3×1.5×1.5 ft → 4×2×2 ft; adult feed 7–10 → 4–7 d
+- **Common Musk Turtle**: bask °F 85–90 → 82–90
+- **Corn Snake**: RH day % 40–55 → 45–65; RH night % 50–65 → 60–75; adult feed 10–14 → 14–21 d
+- **Crested Gecko**: night °F 65–74 → 65–72; bask °F none → 82–85; RH day % 50–70 → 60–80; enclosure 18×18×24 in → 18×18×36 in; adult feed 2–3 → 2–3 d
+- **Diamond Python**: enclosure 6×3×4 ft → 6×3×3 ft
+- **Dumeril's Boa**: day °F 76–86 → 75–86; night °F 72–78 → 70–75; RH day % 50–65 → 40–60; RH night % 60–75 → 50–70; size in 48–78 → 60–84; life yr 20–30 → 15–25; enclosure 6×3×2 ft → 6×3×3 ft; adult feed 14–28 → 21–28 d
+- **Dyeing Dart Frog**: size in 1.5–2.25 → 1.4–2.4
+- **Eastern Box Turtle**: bask °F 85–92 → 84–90; size in 4–7 → 4–8; life yr 30–50 → 40–60; enclosure 6×3×2 ft → 5.5×3×1.5 ft
+- **Eastern Hognose Snake**: bask °F 88–92 → 86–88; RH day % 40–60 → 50–60; size in 20–40 → 24–42; life yr 10–18 → 10–15; enclosure 3×2×1.5 ft → 36×18×16 in; adult feed 7–10 → 7–10 d
+- **Eastern Mud Turtle**: size in 3–5 → 3–4
+- **Emerald Tree Boa**: day °F 76–86 → 75–82; night °F 72–78 → 72–75; bask °F 86–88 → 85–88; RH day % 60–75 → 75–90; RH night % 75–90 → 80–95; size in 60–84 → 60–72; life yr 15–20 → 15–25; enclosure 3×2×4 ft → 6×2×4 ft; adult feed 21–30 → 14–28 d
+- **Fire Skink**: bask °F 88–95 → 92–96; RH day % 60–75 → 60–70; size in 10–15 → 12–15; sci Lepidothyris fernandi → Mochlus fernandi; adult feed 2–3 → 3–4 d
+- **Florida Kingsnake**: RH day % 50–65 → 45–60; RH night % 60–70 → 55–70; enclosure 4×2×1.5 ft → 4×2×2 ft
+- **Gargoyle Gecko**: day °F 72–80 → 72–82; bask °F none → 82–84; enclosure 18×18×24 in → 18×18×36 in; adult feed 2–3 → 2–2 d
+- **Giant Day Gecko**: day °F 75–85 → 77–85; night °F 68–75 → 72–77; bask °F 90–95 → 85–90; size in 8–12 → 9–12; life yr 10–20 → 15–20; enclosure 2×2×3 ft → 2×2×4 ft; adult feed 1–2 → 2–3 d
+- **Gold Dust Day Gecko**: day °F 75–85 → 80–88; night °F 68–75 → 70–77; RH day % 55–70 → 50–70; size in 4–6 → 4–5; life yr 8–12 → 10–15; enclosure 18×18×24 in → 12×12×18 in; adult feed 1–2 → 2–3 d
+- **Gold Tegu**: day °F 75–90 → 75–95; night °F 70–78 → 68–74; bask °F 100–115 → 125–135; RH day % 60–80 → 70–80; enclosure 8×4×3 ft → 6×3×3 ft; adult feed 2–4 → 3–4 d
+- **Golden Gecko**: size in 7–9 → 6–8; adult feed 2–3 → 2–4 d
+- **Golden Poison Frog**: size in 1.5–2 → 1.6–2.4
+- **Gray-banded Kingsnake**: RH day % 30–50 → 40–50; RH night % 40–55 → 45–55; size in 24–40 → 30–48; enclosure 3×1.5×1 ft → 4×2×2 ft
+- **Greek Tortoise**: enclosure 8×4×2 ft → 8×4 ft indoor; outdoor pen ideal
+- **Green And Black Dart Frog**: size in 1–1.75 → 0.8–1.5
+- **Green Anole**: enclosure 18×18×24 in → 24×24×24 in; adult feed 2–3 → 2–2 d
+- **Green Iguana**: day °F 80–95 → 78–90; night °F 72–80 → 73–82; bask °F 100–110 → 110–120; RH night % 70–90 → 70–100; enclosure 12×6×8 ft → 10×5×6 ft
+- **Green Tree Python**: day °F 76–86 → 75–86; night °F 72–78 → 68–75; bask °F 86–88 → 80–86; RH day % 55–70 → 50–70; RH night % 70–90 → 60–80; life yr 15–25 → 15–20; enclosure 3×2×3 ft → 3×2×2 ft; adult feed 14–21 → 14–28 d
+- **Hermann's Tortoise**: size in 5–10 → 5–11; enclosure 8×4×2 ft → 8×4 ft indoor; outdoor pen ideal
+- **Honduran Milk Snake**: day °F 76–86 → 76–85; night °F 70–76 → 70–75; RH night % 55–70 → 55–60; enclosure 4×2×1.5 ft → 5×2.5×2 ft
+- **Indonesian Blue-tongued Skink**: day °F 75–88 → 75–85; night °F 70–78 → 70–75; bask °F 95–105 → 100–105; size in 18–26 → 18–24; enclosure 4×2×1.5 ft → 6×2×2 ft; adult feed 5–7 → 4–7 d
+- **Jackson's Chameleon**: day °F 68–80 → 68–75; night °F 55–65 → 50–59; bask °F 82–85 → 80–85; size in 9–13 → 8–14; life yr 5–8 → 5–9; enclosure 2×2×4 ft → 18×18×36 in
+- **Japanese Fire-bellied Newt**: size in 3.5–5 → 3–6
+- **Jungle Carpet Python**: night °F 70–78 → 72–78; bask °F 88–92 → 90–95; RH day % 50–65 → 40–60; RH night % 60–75 → 50–70; enclosure 4×2×3 ft → 6×3×3 ft; adult feed 14–21 → 14–28 d
+- **Kenyan Sand Boa**: bask °F 90–95 → 92–95; RH day % 30–50 → 30–45; enclosure 3×1.5×1 ft → 24×12×12 in; adult feed 14–21 → 14–28 d
+- **Leachianus Gecko**: night °F 68–75 → 68–72; bask °F none → 86–88; RH day % 55–70 → 60–80; size in 10–15 → 9–17; enclosure 2×2×3 ft → 4×2×4 ft; adult feed 2–3 → 2–2 d
+- **Leopard Gecko**: bask °F 92–97 → 94–97; adult feed 2–4 → 3–5 d
+- **Leopard Tortoise**: bask °F 95–105 → 95–100; life yr 50–80 → 50–100; enclosure 12×6×2 ft → 12×6 ft indoor; outdoor pen ideal
+- **Long-tailed Grass Lizard**: size in 10–14 → 10–12
+- **Mali Uromastyx**: day °F 80–100 → 85–100; bask °F 115–125 → 120–130; RH day % 20–35 → 20–30; RH night % 30–50 → 20–40; sci Uromastyx maliensis → Uromastyx dispar maliensis; adult feed 1–1 → 1–2 d
+- **Mexican Black Kingsnake**: RH night % 50–65 → 50–60; life yr 15–25 → 20–25; enclosure 4×2×1.5 ft → 4×2×2 ft; sci Lampropeltis getula nigrita → Lampropeltis nigrita
+- **Mississippi Map Turtle**: water °F 72–80 → 73–80; enclosure 55 gal (75+ gal for adult females) → 75 gal (100+ gal for adult females)
+- **Mourning Gecko**: night °F 68–75 → 68–72; bask °F none → 80–85; RH day % 60–75 → 60–70; RH night % 70–90 → 80–90; life yr 8–12 → 10–15
+- **Nelson's Milk Snake**: night °F 68–75 → 70–75; RH night % 50–65 → 50–60; enclosure 3×1.5×1 ft → 4×2×2 ft
+- **Northern Blue-tongued Skink**: day °F 75–90 → 70–85; night °F 68–75 → 65–75; bask °F 95–105 → 105–115; enclosure 4×2×1.5 ft → 6×2×2 ft; adult feed 5–7 → 4–7 d
+- **Ornate Box Turtle**: bask °F 88–95 → 90–95; RH day % 50–70 → 40–60; RH night % 60–80 → 50–70; life yr 20–35 → 30–40; enclosure 6×3×2 ft → 4×2×1.5 ft
+- **Ornate Uromastyx**: day °F 80–100 → 85–100; bask °F 115–125 → 120–130; RH day % 20–35 → 20–30; RH night % 30–50 → 20–40; adult feed 1–1 → 1–2 d
+- **Pacific Gopher Snake**: size in 48–72 → 48–60
+- **Pacman Frog**: size in 3–5.5 → 3–5; life yr 7–12 → 7–15; adult feed 5–10 → 4–7 d
+- **Painted Turtle**: bask °F 88–95 → 95–100; water °F 70–78 → 70–76; size in 4–10 → 5–10; life yr 20–35 → 25–40; enclosure 55 gal (75+ gal for adults) → 100 gal; adult feed 2–3 → 2–3 d
+- **Panther Chameleon**: day °F 72–82 → 72–77; night °F 65–72 → 60–70; RH day % 40–60 → 50–60; life yr 4–7 → 3–7; adult feed 1–2 → 2–2 d
+- **Phantasmal Poison Frog**: size in 0.75–1.1 → 0.75–1; sci Epipedobates anthonyi → Epipedobates tricolor
+- **Pictus Gecko**: size in 5–6 → 4–6
+- **Pueblan Milk Snake**: day °F 75–85 → 78–85; night °F 68–75 → 70–75; RH night % 50–65 → 50–60; enclosure 3×1.5×1 ft → 3×2×1.5 ft
+- **Rankin's Dragon**: life yr 6–10 → 10–15
+- **Razorback Musk Turtle**: bask °F 88–92 → 85–90; water °F 74–80 → 73–80; life yr 30–50 → 20–50
+- **Red-eared Slider**: bask °F 90–95 → 95–104; size in 8–12 → 6–11; enclosure 75 gal (125+ gal for large females) → 100 gal (120+ gal for large females)
+- **Red-eyed Crocodile Skink**: day °F 74–82 → 75–82; night °F 70–76 → 72–75; RH day % 75–90 → 70–80; size in 7–10 → 6–8; life yr 10–15 → 10–10; enclosure 3×1.5×1.5 ft → 24×18×18 in; adult feed 2–3 → 2–2 d
+- **Red-footed Tortoise**: day °F 78–86 → 80–86; bask °F 88–95 → 90–95; RH day % 65–80 → 70–85; RH night % 70–90 → 75–90; size in 10–16 → 12–16; life yr 30–50 → 40–60; enclosure 8×4×2 ft → 8×4 ft indoor; outdoor pen ideal; adult feed 1–1 → 1–2 d
+- **Red Tegu**: day °F 75–90 → 75–95; night °F 70–78 → 68–74; bask °F 100–115 → 125–135; RH day % 60–80 → 70–80; enclosure 8×4×3 ft → 8×4×4 ft; adult feed 2–4 → 3–4 d
+- **Reeves' Turtle**: enclosure 55 gal (75+ gal for adults) → 75 gal (90+ gal for large adults)
+- **Reticulated Python**: day °F 78–90 → 76–88; night °F 75–80 → 74–78; RH day % 60–70 → 65–80; RH night % 65–80 → 70–90; life yr 18–25 → 15–25; enclosure 10×5×4 ft → 8×4×4 ft; adult feed 14–30 → 28–42 d
+- **Rosy Boa**: night °F 68–75 → 65–75; bask °F 88–92 → 85–90; RH day % 30–40 → 30–50; RH night % 35–50 → 35–60; size in 24–36 → 24–44; enclosure 3×1.5×1 ft → 3×1.5×1.5 ft; adult feed 14–21 → 10–21 d
+- **Rough Green Snake**: adult feed 2–3 → 1–2 d
+- **Rough-scaled Sand Boa**: size in 18–32 → 20–36
+- **Russian Tortoise**: day °F 70–85 → 75–85; night °F 60–70 → 60–72; life yr 40–60 → 40–50; enclosure 8×4×2 ft → 7×3.5 ft indoor; outdoor pen ideal
+- **Satanic Leaf-tailed Gecko**: day °F 68–76 → 70–78; night °F 60–70 → 64–70; RH day % 65–80 → 70–80; RH night % 80–100 → 85–100; size in 3–5 → 3–4; enclosure 18×18×24 in → 18×18×18 in; adult feed 2–3 → 2–2 d
+- **Savannah Monitor**: size in 30–48 → 30–40
+- **Schneider's Skink**: sci Eumeces schneideri → Eumeces schneiderii
+- **Sinaloan Milk Snake**: day °F 75–85 → 78–85; night °F 68–75 → 70–75; RH night % 50–65 → 50–60; enclosure 3×2×1.5 ft → 4×2×2 ft
+- **Spanish Ribbed Newt**: size in 6–12 → 6–8
+- **Spotted Python**: day °F 78–88 → 78–90; night °F 72–78 → 68–78; RH day % 45–60 → 30–60; RH night % 55–70 → 40–70; enclosure 3×2×1.5 ft → 3×1.5×1.5 ft
+- **Spotted Turtle**: bask °F 82–90 → 86–90; water °F 68–77 → 70–78; enclosure 40 gal (75+ gal ideal) → 36×18×12 in (half land, half water)
+- **Stimson's Python**: night °F 70–78 → 68–78; bask °F 88–95 → 88–92; RH day % 30–50 → 30–55; RH night % 40–60 → 40–65; enclosure 3×2×1.5 ft → 3×1.5×1.5 ft; sci Antaresia stimsoni → Antaresia childreni; adult feed 10–21 → 14–21 d
+- **Strawberry Poison Frog**: size in 0.75–1 → 0.7–0.9
+- **Sudan Plated Lizard**: night °F 68–75 → 65–72; bask °F 95–105 → 105–110; size in 16–24 → 16–22; life yr 15–20 → 10–20; sci Gerrhosaurus major → Broadleysaurus major; UVB Recommended → Required; adult feed 2–3 → 1–2 d
+- **Sulcata Tortoise**: day °F 80–95 → 80–90; night °F 70–80 → 70–75; bask °F 95–105 → 95–104; enclosure 16×8×3 ft → 20×10 ft indoor; outdoor pen ideal
+- **Texas Rat Snake**: day °F 75–85 → 72–85; RH day % 40–60 → 50–65; size in 48–72 → 42–72; enclosure 4×2×2 ft → 6×3×3 ft; adult feed 10–14 → 7–14 d
+- **Three-toed Box Turtle**: bask °F 85–92 → 82–88; size in 4–7 → 5–7; life yr 30–50 → 40–60
+- **Tiger Salamander**: size in 7–12 → 6–10; life yr 12–20 → 12–15
+- **Tokay Gecko**: day °F 75–88 → 80–88; night °F 70–78 → 75–80; RH day % 60–70 → 60–80; enclosure 2×2×3 ft → 2×2×4 ft; adult feed 2–3 → 2–2 d
+- **Veiled Chameleon**: day °F 72–82 → 72–78; night °F 60–70 → 55–65; bask °F 85–90 → 83–87; RH day % 30–50 → 40–50; RH night % 75–100 → 80–100; adult feed 1–2 → 2–2 d
+- **Vietnamese Mossy Frog**: life yr 10–15 → 10–20
+- **Western Hognose Snake**: day °F 75–88 → 75–85; night °F 68–75 → 65–75; size in 16–36 → 16–35; life yr 15–20 → 12–20; enclosure 3×2×1.5 ft → 36×18×16 in; adult feed 7–14 → 7–10 d
+- **White's Tree Frog**: sci Ranoidea caerulea → Pelodryas caerulea
+- **Woma Python**: size in 48–66 → 48–72
+- **Yellow-banded Dart Frog**: size in 1.25–1.75 → 1.2–2
+- **Yellow-bellied Slider**: size in 8–13 → 5–13; life yr 20–40 → 30–40; enclosure 75 gal (125+ gal for large females) → 100 gal (130+ gal for large females)
+- **Yellow Rat Snake**: day °F 75–85 → 72–85; RH day % 40–60 → 50–65; size in 48–72 → 42–72; enclosure 4×2×2 ft → 6×3×3 ft; sci Pantherophis alleghaniensis quadrivittatus → Pantherophis quadrivittatus; adult feed 10–14 → 7–14 d
+
+## New species
+Aldabra Tortoise, Alpine Newt, Amazonian Poison Frog, American Bullfrog, American Toad, Amur Rat Snake, Andean Milk Snake, Anthony's Poison Frog, Arabian Sand Boa, Argentine Rainbow Boa, Armadillo Girdled Lizard, Asian Box Turtle, Asian Water Monitor, Banded Water Snake, Barking Tree Frog, Barred Tiger Salamander, Bearded Pygmy Chameleon, Bell's Hinge-back Tortoise, Bibron's Gecko, Bismarck Ringed Python, Black Pine Snake, Black Spiny-tailed Iguana, Blotched Blue-tongued Skink, Blue Spiny Lizard, Blue Tree Monitor, Bredl's Python, Brilliant-thighed Poison Frog, Brown Basilisk, Bug-eyed Frog, Burmese Mountain Tortoise, Butterfly Agama, Caiman Lizard, Calabar Burrowing Python, California Newt, Carpet Chameleon, Central American Banded Gecko, Central American Boa, Checkered Garter Snake, Chinese Cave Gecko, Common Snapping Turtle, Cuban False Chameleon, Cuban Tree Frog, Cumberland Slider, Darwin Carpet Python, Dekay's Brown Snake, Desert Iguana, Desert Kingsnake, Desert Spiny Lizard, Desert Tortoise, Diamondback Terrapin, Dumeril's Monitor, Durango Mountain Kingsnake, Dwarf Reticulated Python, Eastern Blue-tongued Skink, Eastern Fence Lizard, Eastern Kingsnake, Eastern Long-necked Turtle, Eastern Milk Snake, Eastern Ribbon Snake, Egyptian Uromastyx, Electric Blue Day Gecko, Elongated Tortoise, Emerald Tree Skink, Emperor Newt, European Glass Lizard, False Map Turtle, Fischer's Chameleon, Five-lined Skink, Flap-necked Chameleon, Florida Pine Snake, Florida Red-bellied Cooter, Florida Softshell Turtle, Four-horned Chameleon, Frog-eyed Gecko, Giant Leaf-tailed Gecko, Golden Mantella, Golfodulcean Poison Frog, Graceful Chameleon, Gray Rat Snake, Great Plains Rat Snake, Green Tree Monitor, Gulf Coast Box Turtle, Halmahera Blue-tongued Skink, Helmeted Gecko, Himalayan Crocodile Newt, Hog Island Boa, Indian Star Tortoise, Irian Jaya Blue-tongued Skink, Irian Jaya Carpet Python, Jamaican Giant Anole, Japanese Rat Snake, Japanese Sword-tailed Newt, Kei Island Blue-tongued Skink, Kimberley Rock Monitor, Kokoe Poison Frog, Lesser Siren, Lined Day Gecko, Lined Leaf-tailed Gecko, Loggerhead Musk Turtle, Long-nosed Horned Frog, Long-nosed Snake, Madagascar Giant Hognose Snake, Madagascar Ground Boa, Madagascar Tree Boa, Mandarin Rat Snake, Marbled Newt, Marbled Salamander, Marginated Tortoise, Mata Mata, Mediterranean House Gecko, Meller's Chameleon, Merauke Blue-tongued Skink, Mexican Burrowing Caecilian, Mexican Hognose Snake, Mexican Milk Snake, Moorish Gecko, Moroccan Uromastyx, Mossy Leaf-tailed Gecko, Mountain Horned Dragon, Mudpuppy, Nile Monitor, Northern Leopard Frog, Northern Map Turtle, Ocellated Lizard, Ocellated Skink, Olive Python, Ornate Horned Frog, Oustalet's Chameleon, Paddle-tail Newt, Painted Mantella, Pancake Tortoise, Parson's Chameleon, Peacock Day Gecko, Peninsula Cooter, Peters' Banded Skink, Pink-bellied Sideneck Turtle, Plains Garter Snake, Prairie Kingsnake, Red-headed Agama, Red-headed Poison Frog, Red-sided Garter Snake, Rhinoceros Iguana, Ringneck Snake, River Cooter, Rough-skinned Newt, Rubber Boa, Rubber Eel, Saharan Uromastyx, San Luis Potosi Kingsnake, Sandfish Skink, Sarasin's Gecko, Scarlet Kingsnake, Senegal Chameleon, Shingleback Skink, Smooth Green Snake, Smooth Knob-tailed Gecko, Smooth Newt, Solomon Island Ground Boa, Solomon Island Leaf Frog, Sonoran Gopher Snake, Southern Alligator Lizard, Speckled Kingsnake, Spiny Softshell Turtle, Splash-backed Poison Frog, Spotted Salamander, Standing's Day Gecko, Storr's Monitor, Striped Mud Turtle, Sumatran Short-tailed Python, Surinam Horned Frog, Taiwan Beauty Snake, Tanimbar Blue-tongued Skink, Texas Indigo Snake, Thick-tailed Gecko, Three-striped Poison Frog, Tiger-legged Monkey Frog, Timor Monitor, Timor Python, Variable Poison Frog, Viper Boa, Water Python, Western Banded Gecko, Western Ribbon Snake, White-lipped Tree Frog, Wood Turtle, Yellow-bellied Toad, Yellow-footed Tortoise, Yellow-headed Day Gecko, Yellow-striped Poison Frog.
+
+## Still approximate
+- Every entry lists its unconfirmed fields in `unc`.
+- Weakest, mostly estimates:
+  - Snakes: Argentine rainbow boa and Solomon Island ground boa sizes, Greer's and San Luis Potosi kingsnakes, all
+    Pituophis husbandry.
+  - Lizards: Peters' banded skink, blue spiny lizard and mountain horned dragon sizes, the new monitors and chameleons
+    (husbandry).
+  - Amphibians: all new frogs, salamanders and caecilians (Wikipedia only).
+  - Chelonians: wood turtle, Gulf Coast and Asian box turtles, softshells, mata mata.

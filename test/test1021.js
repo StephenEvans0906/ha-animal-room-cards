@@ -12,7 +12,7 @@ assert.strictEqual(m("Python regius"), "ball-python");
 assert.strictEqual(m("jungle carpet"), "jungle-carpet-python");
 assert.strictEqual(m("GTP"), "green-tree-python");
 assert.strictEqual(m("cali king"), "california-kingsnake");
-assert.strictEqual(m("Blackfoot Dart Frog"), "black-legged-dart-frog");
+assert.strictEqual(m("Blackfoot Dart Frog"), "golden-poison-frog"); // the Phyllobates terribilis "Black Foot" morph (guide v2)
 assert.strictEqual(m("blue dart frogs"), "blue-poison-dart-frog");
 assert.strictEqual(m("White’s Tree Frogs"), "whites-tree-frog");
 assert.strictEqual(m("chubby frog"), "chubby-frog");
