@@ -69,10 +69,13 @@ async function seed(browser, url) {
     await page.clock.install({ time: new Date(S.NOW) });
     const R = (sel) => page.locator("fish-room-card").locator(sel);
     const time = async (name, fn) => { const t0 = Date.now(); await fn(); out.steps[name] = Date.now() - t0; };
+    // PROFILE=first: where the first screen's time goes; PROFILE=1: the save's
+    if (process.env.PROFILE === "first") { await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 200 }); await cdp.send("Profiler.start"); }
     await time("first screen (60 tanks listed)", async () => {
       await page.goto(url);
       await page.waitForFunction((n) => { const c = document.querySelector("fish-room-card"); return c && c.shadowRoot && c.shadowRoot.querySelectorAll("[data-open]").length >= n; }, Math.min(TANKS, 20), { timeout: 60000, polling: 50 });
     });
+    if (process.env.PROFILE === "first") await report();
     await page.waitForTimeout(1500);
     out.heapMB = +((await cdp.send("Runtime.getHeapUsage")).usedSize / 1e6).toFixed(1);
     await time("open a tank", async () => { await R("[data-open]").first().click(); await R("#tt-overview").waitFor({ timeout: 30000 }); });
@@ -88,16 +91,24 @@ async function seed(browser, url) {
     } else out.steps["type in a search"] = "no search box on the first Money screen";
     await time("Tanks tab", async () => { await page.click("#nav_tanks"); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); });
     // save an entry through the app's own script (what Log It's Save calls), until it is on screen and saved
-    if (process.env.PROFILE) { await cdp.send("Profiler.enable"); await cdp.send("Profiler.start"); }
+    if (process.env.PROFILE && process.env.PROFILE !== "first") { await cdp.send("Profiler.enable"); await cdp.send("Profiler.start"); }
     await time("save a log entry", async () => {
       await page.evaluate(async () => { const c = document.querySelector("fish-room-card"); await c._hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "fish_log", service_data: { tank: "Planted Community", type: "wc", date: "2026-12-20", extra: { pct: 30 } }, return_response: true }); });
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     });
-    if (process.env.PROFILE) {
+    if (process.env.PROFILE && process.env.PROFILE !== "first") await report();
+    async function report() {
       const { profile } = await cdp.send("Profiler.stop"); const self = {};
       const dt = profile.timeDeltas; const byId = Object.fromEntries(profile.nodes.map((n) => [n.id, n]));
       profile.samples.forEach((id, i) => { const n = byId[id], k = `${n.callFrame.functionName || "(anon)"} ${n.callFrame.url.split("/").pop()}:${n.callFrame.lineNumber + 1}`; self[k] = (self[k] || 0) + (dt[i] || 0) / 1000; });
       console.error(Object.entries(self).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => `${v.toFixed(0).padStart(6)} ms  ${k}`).join("\n"));
+      // inclusive time (the function and what it called), once per function on a stack: where the save's time goes
+      const selfN = {}; profile.samples.forEach((id, i) => { selfN[id] = (selfN[id] || 0) + (dt[i] || 0) / 1000; });
+      const parent = {}; profile.nodes.forEach((n) => (n.children || []).forEach((c) => { parent[c] = n.id; }));
+      const key = (n) => `${n.callFrame.functionName || "(anon)"} ${n.callFrame.url.split("/").pop()}:${n.callFrame.lineNumber + 1}`;
+      const incl = {};
+      for (const [id, t] of Object.entries(selfN)) { const seen = new Set(); for (let x = +id; x != null; x = parent[x]) { const k = key(byId[x]); if (!seen.has(k)) { seen.add(k); incl[k] = (incl[k] || 0) + t; } } }
+      console.error("-- inclusive --\n" + Object.entries(incl).filter(([k]) => !/^\(root\)|^\(program\)/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, v]) => `${v.toFixed(0).padStart(6)} ms  ${k}`).join("\n"));
     }
     await time("backup export", async () => {
       await page.evaluate(async () => { const c = document.querySelector("fish-room-card"); const r = c._exportData ? c._exportData("backup") : null; window.__exp = r && r.text ? r.text.length : 0; });

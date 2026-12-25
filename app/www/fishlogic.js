@@ -28,14 +28,21 @@
   const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
   const parse = (s) => { try { const v = JSON.parse(s); return isObj(v) ? v : null; } catch (e) { return null; } };
   const str = (x) => (x == null ? "" : String(x));
-  // a log entry's id and ts (what fishLog needs to keep new ones apart), kept per entry object while its text stays the same
-  const idTsMemo = new WeakMap();
-  const idTsOf = (it) => {
+  // a log entry's id and ts (what fishLog needs to keep new ones apart), kept by the entry's text: the app hands fishLog
+  // new item objects for the same entries on every save, so a memo per object missed every time. idTsAll keeps only
+  // the texts of the list it was given (the last call's), so the memo never grows past one log.
+  let idTsMemo = new Map();
+  const idTsOf = (it, memo = idTsMemo) => {
     if (!isObj(it)) return {};
-    const m = idTsMemo.get(it); if (m && m.text === it.description) return m.v;
-    const o = parse(it.description) || {}, v = { id: o.id, ts: o.ts };
-    idTsMemo.set(it, { text: it.description, v });
-    return v;
+    const k = it.description, m = typeof k === "string" ? memo.get(k) : undefined; if (m) return m;
+    const o = parse(k) || {};
+    return { id: o.id, ts: o.ts };
+  };
+  const idTsAll = (arr) => {
+    const old = idTsMemo, next = new Map();
+    const out = arr.map((it) => { const v = idTsOf(it, old); if (isObj(it) && typeof it.description === "string") next.set(it.description, v); return v; });
+    idTsMemo = next;
+    return out;
   };
   // A livestock name as saved: outer spaces off, runs of spaces made one, and the first letter of each word (at the start,
   // after a space or "(") made a capital; everything else as typed ("BN pleco" → "BN Pleco", "upside-down catfish" →
@@ -186,7 +193,7 @@
       if ((NAME_TYPES.includes(ev) && (ev !== "sale" || isRow || liveCat)) || (ev === "expense" && liveCat)) a = { ...a, what: titleName(a.what) };
     }
 
-    const logDs = items(lists, "log").map(idTsOf); // (just each entry's id and ts, read once per entry: a big log isn't parsed again on every entry)
+    const logDs = idTsAll(items(lists, "log")); // (just each entry's id and ts, read once per entry: a big log isn't parsed again on every entry)
     const logIds = new Set(logDs.map((o) => o.id));
     const pre = opts.source === "ha" ? "ha" : "app"; // as the Home Assistant script names its entries
     let id = `${pre}-${now}`;
@@ -1456,5 +1463,7 @@
     return result;
   }
 
-  return { titleName, rowHistory, editRowInfo, stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, fishBatch, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, moveIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
+  // (the app reads every entry's id once while the phone is idle after start, so its first save doesn't: store.js _warmSoon)
+  const warmIds = (log) => { if (Array.isArray(log)) idTsAll(log); };
+  return { warmIds, titleName, rowHistory, editRowInfo, stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, fishBatch, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, moveIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
 });

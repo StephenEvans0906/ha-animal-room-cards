@@ -49,12 +49,17 @@ const prettyRange = (a, b) => {
 // ---- matching typed names against names already saved ----
 // nameKey: the name with case, punctuation, spacing and plurals taken out ("Cherry  Shrimps" = "cherry shrimp").
 // Letters and digits of any script count (ネオン and グッピー differ); a name of only symbols or emoji keys as itself.
-const nameKey = (n) => {
+// (pure, and called for the same few hundred names thousands of times per draw with a long log: answers are kept, at most
+// 20,000 of them before starting over; test1932)
+const memo1 = (f) => { let m = new Map(); return (x) => { let v = m.get(x); if (v === undefined && !m.has(x)) { v = f(x); if (m.size >= 20000) m = new Map(); m.set(x, v); } return v; }; };
+const nameKey = (n) => (typeof n === "string" ? nameKeyM(n) : nameKey0(n));
+const nameKey0 = (n) => {
   const raw = String(n == null ? "" : n).toLowerCase();
   const k = raw.replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean)
     .map((w) => (w.length > 3 && w.endsWith("ies") ? `${w.slice(0, -3)}y` : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w)).join(" ");
   return k || raw.replace(/\s+/g, " ").trim();
 };
+const nameKeyM = memo1(nameKey0);
 // longest name a form takes (the phone's import and sync keep the same 200, store.js NAME_MAX)
 const NAME_LEN = 200;
 const editDist = (a, b) => {
@@ -91,7 +96,9 @@ const nameMatch = (typed, names) => {
 const ago = (s) => { if (!s) return ""; const n = daysBetween(s, todayStr()); if (isNaN(n)) return ""; return n === 0 ? "today" : n === 1 ? "yesterday" : n === -1 ? "tomorrow" : n < 0 ? `in ${-n}d` : `${n}d ago`; };
 // ---- one set of rules for numbers and dates typed into a form ----
 // realDate: a YYYY-MM-DD string that is a day on the calendar.
-const realDate = (x) => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) && dstr(dnum(x)) === x;
+const realDate0 = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x) && dstr(dnum(x)) === x;
+const realDateM = memo1(realDate0);
+const realDate = (x) => typeof x === "string" && realDateM(x);
 // readNum(text, kind, label) → { v } (null when blank) or { err } (the toast to show). Nothing is cut or rounded silently.
 //   count: whole 0..100000 · pct: whole 1..100 · days: whole 0..3650 · money: 0..1000000, up to 2 decimals
 //   amount: 0..1000000, up to 3 decimals · value: 0..1000000

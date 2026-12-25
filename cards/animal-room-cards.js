@@ -1191,8 +1191,13 @@ class FishRoomCard extends RoomCardBase {
   // (Siphon Pro, habitSchedule). ----
   _habOf(t) {
     const H = window.SiphonHabits; if (!H || !t || t.broken || t.archived || t.planned || isKitT(t) || !t.id) return [];
-    const m = this._model(), c = this._habCache && this._habCache.m === m ? this._habCache : (this._habCache = { m, by: new Map() });
+    const m = this._model(), c = this._habCache && this._habCache.m === m ? this._habCache : (this._habCache = { m, by: new Map(), keep: new Map(), old: (this._habCache && this._habCache.keep) || new Map() });
     if (c.by.has(t.uid)) return c.by.get(t.uid);
+    // a model rebuilt after a save: a tank whose entries (the same parsed records, _buildModel) and settings didn't change
+    // keeps its habits (a save touches one tank; working out all 60 again was most of a save's redraw)
+    const sig = JSON.stringify([todayStr(), t.id, t.wcDays, t.testDays, t.feedDays, t.gear, t.treats, t.doses]), ds = (t.logs || []).map((l) => l._d);
+    const was = c.old.get(t.uid);
+    if (was && was.sig === sig && was.ds.length === ds.length && was.ds.every((d, i) => d === ds[i])) { c.by.set(t.uid, was.out); c.keep.set(t.uid, was); return was.out; }
     // (made-up sample entries never count, also on a sample tank the user renamed and kept)
     const today = todayStr(), out = [], dated = (t.logs || []).filter((l) => realDate(l._d.date) && l._d.date <= today && l._d.sample !== true);
     const datesOf = (f) => dated.filter((l) => f(l._d)).map((l) => l._d.date);
@@ -1233,7 +1238,7 @@ class FishRoomCard extends RoomCardBase {
     // the late ones first (the longest past their usual first), then in the order above
     const rank = (x) => (x.late ? x.h.since / x.h.every : 0);
     out.sort((a, b) => rank(b) - rank(a));
-    c.by.set(t.uid, out);
+    c.by.set(t.uid, out); c.keep.set(t.uid, { sig, ds, out });
     return out;
   }
   // the tile's one line: the task furthest past its usual (+N more), only when one is
@@ -1675,7 +1680,12 @@ class FishRoomCard extends RoomCardBase {
     return this._modelVal;
   }
   _buildModel() {
-    const logs = this._items(F_LOG).filter((l) => l && typeof l === "object").map((l) => ({ ...l, _d: cleanLog(parse(l.description)) })).sort((a, b) => (a._d.sortKey || 0) - (b._d.sortKey || 0));
+    // (each entry's parsed record is kept by its description text: a save changes one entry of thousands, so the others
+    // aren't parsed again; only this build's entries are kept. The records are read-only: test1932 freezes them.)
+    const pc = this._logParsed || new Map(), pc2 = new Map();
+    const rec = (desc) => { let d = pc.get(desc); if (d === undefined) d = cleanLog(parse(desc)); if (typeof desc === "string") pc2.set(desc, d); return d; };
+    const logs = this._items(F_LOG).filter((l) => l && typeof l === "object").map((l) => ({ ...l, _d: rec(l.description) })).sort((a, b) => (a._d.sortKey || 0) - (b._d.sortKey || 0));
+    this._logParsed = pc2;
     const today = todayStr();
     const byTank = new Map(); for (const l of logs) { const g = byTank.get(l._d.tankId); if (g) g.push(l); else byTank.set(l._d.tankId, [l]); }
     const build = (it) => {
