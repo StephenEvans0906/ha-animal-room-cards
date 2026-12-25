@@ -642,6 +642,7 @@ const sinceTxt = (s) => { if (!s) return ""; s = String(s); if (realDate(s)) { c
 
 // the listeners added to elements of the app's page while it is drawn (FishRoomCard._appPut): element -> [[type, fn, opts]]
 const LSN = new WeakMap(), LSN_ON = { n: 0, root: null, add: null };
+let CV_OK = null; // (content-visibility: auto works here: _appCardHsSoon)
 function lsnOn(root) {
   const proto = typeof EventTarget !== "undefined" && EventTarget.prototype; if (!proto || !root) return;
   LSN_ON.n = 1; LSN_ON.root = root; LSN_ON.add = proto.addEventListener;
@@ -908,7 +909,31 @@ class FishRoomCard extends RoomCardBase {
   // The app's home screen widget (Siphon Pro): one row per thing due today on a live tank. A row with `log` can be ticked
   // off on the widget (tap twice); Siphon logs it when it next opens (widgetLog), the same entry the tank's button makes.
   // A row with `open` (a water test, which needs its values) opens that tank instead.
+  // (worked out once per model, day, date asked, kit and Siphon Pro state: Today asks for 8 days on every draw and the
+  // bottom bar for today's count; each caller gets its own copy of the rows, as before)
   widgetRows(on, opts) {
+    const m = this._model(), today = todayStr(), kit = !!(opts && opts.kit), pro = this._pro();
+    const key = `${today}|${on == null ? "" : on}|${kit}|${pro}`;
+    let memo = this._wrMemo;
+    if (!memo || memo.m !== m) memo = this._wrMemo = { m, by: new Map() };
+    let rows = memo.by.get(key);
+    if (!rows) { rows = this._widgetRowsCalc(on, opts); memo.by.set(key, rows); }
+    return rows.map((r) => (r.log ? { ...r, log: r.log.extra ? { ...r.log, extra: { ...r.log.extra } } : { ...r.log } } : { ...r }));
+  }
+  // Today's 8 days (today and the next 7) worked out while the phone is idle after a change, so the next Today is quick
+  _appTodayWarm() {
+    if (typeof requestIdleCallback !== "function") return;
+    const m = this._model(); if (!m.tanks.length || this._wrWarm === m) return;
+    this._wrWarm = m;
+    const today = todayStr(), days = [undefined]; for (let i = 1; i <= 7; i++) days.push(addDays(today, i));
+    const step = (dl) => {
+      if (this._model() !== m || todayStr() !== today) return;
+      while (days.length && (dl.timeRemaining() > 3 || dl.didTimeout)) { try { this.widgetRows(days.shift(), { kit: true }); } catch (e) { return; } if (dl.didTimeout) break; }
+      if (days.length) requestIdleCallback(step, { timeout: 3000 });
+    };
+    requestIdleCallback(step, { timeout: 3000 });
+  }
+  _widgetRowsCalc(on, opts) {
     // each row: key, tank (id), kind (wc/feed/gear/dose/test: the widget's icon), title (the task), sub (the tank),
     // late (days overdue, 0 when due today), text (one line, for older widgets and tests), and log or open.
     // on (a later date, for the phone reminders): what would be due that day if nothing is logged before, by the same
@@ -1301,7 +1326,8 @@ class FishRoomCard extends RoomCardBase {
   // the main button shrinks to its icon while the page scrolls down, and says its word again scrolling up or at rest
   _appFabScroll() {
     const r = this.shadowRoot, ov = r.getElementById("ov");
-    const set = (mini) => r.querySelectorAll(".xfab").forEach((b) => b.classList.toggle("mini", mini));
+    // (the page's own button shrinking is no change by hand: the page can still be kept, _appPut, which puts it back to full size as a fresh draw would)
+    const set = (mini) => { this._appNoisy(); r.querySelectorAll(".xfab").forEach((b) => b.classList.toggle("mini", mini)); this._appQuiet(); };
     const watch = (el, top) => {
       let last = top(), rest = 0;
       return () => {
@@ -3869,6 +3895,12 @@ class FishRoomCard extends RoomCardBase {
         if (imgs && imgs.some((x) => x.isConnected && x.parentNode !== el)) imgs = imgs.map((x) => x.cloneNode(false)); // the same photo twice on the page
         if (!imgs) {
           const src = sm || d.data;
+          // (a page put back from aside (_appPut) still holds this photo's img elements: kept, nothing decoded again)
+          const cur = el.children, same = (x, cls, a) => x && x.nodeName === "IMG" && x.className === cls && x.getAttribute("src") === src && x.getAttribute("alt") === a;
+          if (el.childNodes.length === (fill ? 2 : 1) && (fill ? same(cur[0], "phbg", "") && same(cur[1], "phfg", alt) : same(cur[0], "", alt))) imgs = [...cur];
+        }
+        if (!imgs) {
+          const src = sm || d.data;
           const mk = (cls, a) => { const i = document.createElement("img"); if (cls) i.className = cls; i.setAttribute("src", src); i.setAttribute("alt", a); i.decoding = "async"; return i; };
           if (fill) { const bg = mk("phbg", ""); bg.setAttribute("aria-hidden", "true"); imgs = [bg, mk("phfg", alt)]; }
           else { const i = mk("", alt); i.setAttribute("loading", "lazy"); imgs = [i]; }
@@ -4426,21 +4458,93 @@ class FishRoomCard extends RoomCardBase {
     const was = this._appPage;
     // (changed since it was drawn: by a tap on it, a timer, anything but a draw: drawn again)
     const dirty = this._appDirty || !this._appMo || this._appMo.takeRecords().length > 0;
-    const keep = page && !dirty && was && was.rec && was.page === page && was.css === css && was.el === hc && hc && hc.isConnected && st.nodeName === "STYLE";
+    const here = !dirty && was && was.rec && was.el === hc && hc && hc.isConnected && st.nodeName === "STYLE";
+    const keep = page && here && was.page === page && was.css === css;
+    // A tab's page left for another tab (Tanks, Today) is put aside, and put back when the tab comes back drawn exactly
+    // the same and nothing changed it while away (its own MutationObserver); a page with a box to type in never is.
+    const away = this._appAway = this._appAway || [];
+    let back = null;
+    if (!keep && page && !this._appDirty) {
+      const i = away.findIndex((x) => x.page === page && x.css === css && !x.dirty && !x.mo.takeRecords().length);
+      if (i >= 0) back = away.splice(i, 1)[0];
+    }
+    const unbind = (root) => { for (const el of [root, ...root.querySelectorAll("*")]) { const l = LSN.get(el); if (l) { LSN.delete(el); for (const [ty, fn, o] of l) el.removeEventListener(ty, fn, o); } } };
+    let mo = this._appMo;
     if (keep) {
-      for (const el of [hc, ...hc.querySelectorAll("*")]) { const l = LSN.get(el); if (l) { LSN.delete(el); for (const [ty, fn, o] of l) el.removeEventListener(ty, fn, o); } }
+      unbind(hc);
+      hc.querySelectorAll(".xfab.mini").forEach((b) => b.classList.remove("mini")); // (as a fresh draw has it)
       while (hc.nextSibling) hc.nextSibling.remove();
       hc.insertAdjacentHTML("afterend", out.slice(end + 10));
       this._appKept = (this._appKept || 0) + 1; // (tests)
-    } else r.innerHTML = `<style>${css}</style>${out}`;
+    } else {
+      // the page leaving: aside (two at most), else let go
+      if (here && was.page !== page && !/<(input|textarea|select)\b/.test(was.page)) {
+        was.mo = mo; away.unshift(was); mo = null;
+        while (away.length > 2) away.pop().mo.disconnect();
+      }
+      if (mo) mo.disconnect();
+      mo = null;
+      const hs = this._appCardHs();
+      // the styles (~120 KB) stay when they're the same: a new <style> is parsed again and restyles everything (~10 ms on a slow phone)
+      const sameCss = st && st.nodeName === "STYLE" && st === this._appStyleEl && this._appStyleCss === css && st.textContent === css;
+      const sty = sameCss ? st : Object.assign(document.createElement("style"), { textContent: css });
+      // (the new page goes in after the old one, then the old one comes out: taking out the focused element makes the
+      // browser bring the page up to date there and then, and this way that is the new page's one layout, not the old
+      // page's and then the new one's. After it, not before: nothing above what is on screen moves, so the scroll
+      // position stays where it was)
+      const old = [...r.childNodes].filter((n) => n !== sty);
+      if (!sameCss) r.appendChild(sty);
+      if (back) {
+        unbind(back.el);
+        back.el.querySelectorAll(".xfab.mini").forEach((b) => b.classList.remove("mini"));
+        r.appendChild(back.el);
+        back.el.insertAdjacentHTML("afterend", out.slice(end + 10));
+        mo = back.mo; back.mo = null;
+        this._appBackN = (this._appBackN || 0) + 1; // (tests)
+      } else {
+        const last = sameCss ? r.lastElementChild || sty : sty;
+        last.insertAdjacentHTML("afterend", out);
+        const pg = last.nextElementSibling; if (pg && pg.nodeName === "HA-CARD") this._appCardHsPut(hs, pg); // (before the old page comes out: see above)
+      }
+      for (const n of old) n.remove();
+      this._appStyleEl = sty; this._appStyleCss = css;
+    }
     const el = page ? r.firstChild && r.firstChild.nextSibling : null;
-    this._appPage = el && el.nodeName === "HA-CARD" ? { page, css, el, rec: LSN_ON.root === r } : null;
+    const ent = el && el.nodeName === "HA-CARD" ? back || { page, css, el, rec: LSN_ON.root === r, dirty: false } : null;
+    if (ent && !keep) { ent.rec = LSN_ON.root === r; ent.dirty = false; }
+    if (keep) was.rec = LSN_ON.root === r;
+    this._appPage = keep ? was : ent;
     this._appDirty = false;
     if (!keep) {
-      if (this._appMo) this._appMo.disconnect();
-      this._appMo = null;
-      if (this._appPage && typeof MutationObserver === "function") { this._appMo = new MutationObserver(() => { this._appDirty = true; }); this._appMo.observe(el, { attributes: true, childList: true, subtree: true, characterData: true }); }
+      if (mo && !ent) { mo.disconnect(); mo = null; }
+      if (ent && !mo && typeof MutationObserver === "function") {
+        mo = new MutationObserver(() => { ent.dirty = true; if (this._appPage === ent) this._appDirty = true; });
+        mo.observe(el, { attributes: true, childList: true, subtree: true, characterData: true });
+      }
+      this._appMo = mo;
     }
+  }
+  // Tank cards off screen aren't laid out (content-visibility: auto, applayout.js) and stand in at their last height. A page
+  // drawn from scratch gets each tank's last height, so a page scrolled down to a tank still shows that tank, not one a few
+  // cards away (a card's height depends on its photo, chips and words). The heights are read while the phone is idle
+  // after a draw (reading them during a tap would lay out the page that is being replaced).
+  _appCardHs() { return this._appHs; }
+  _appCardHsSoon() {
+    if (this._appHsT || typeof requestIdleCallback !== "function") return;
+    if (CV_OK == null) CV_OK = !!(window.CSS && CSS.supports && CSS.supports("content-visibility", "auto"));
+    if (!CV_OK) return;
+    // (and after scrolling: a card first drawn on the way down has its real height only from then on)
+    if (!this._appHsScroll) { this._appHsScroll = true; let t = 0; window.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(() => { if (this.isConnected) this._appCardHsSoon(); }, 250); }, { passive: true }); }
+    this._appHsT = requestIdleCallback(() => {
+      this._appHsT = 0;
+      const m = this._appHs = this._appHs || new Map(), r = this.shadowRoot, hc = r && r.querySelector("ha-card.app");
+      if (!hc) return;
+      for (const b of hc.querySelectorAll(".tcw > [data-open], .trw > [data-open]")) { const h = b.parentNode.getBoundingClientRect().height; if (h > 0) m.set(b.parentNode.className.split(" ")[0] + b.dataset.open, Math.round(h)); }
+    }, { timeout: 2000 });
+  }
+  _appCardHsPut(m, pg) {
+    if (!m || !m.size) return;
+    for (const b of pg.querySelectorAll(".tcw > [data-open], .trw > [data-open]")) { const h = m.get(b.parentNode.className.split(" ")[0] + b.dataset.open); if (h) b.parentNode.style.containIntrinsicSize = `auto ${h}px`; }
   }
   // what a draw (or its photos painted later) changes on the page isn't a change by hand: called after each
   _appQuiet() { if (this._appMo) this._appMo.takeRecords(); }
@@ -4813,7 +4917,7 @@ class FishRoomCard extends RoomCardBase {
     // a popup just closed: the rest of a double tap on its Save must not open what was underneath
     if (hadModal && !this.shadowRoot.getElementById("ov") && !this._tabSwitch) this._shieldUntil = performance.now() + 450; // (monotonic: a phone clock set back must not hold taps for minutes)
     this._tabSwitch = false; // (a bottom-bar tab that closed Money's page is not the end of a double tap)
-    if (APP) this._appWarmSoon();
+    if (APP) { this._appWarmSoon(); this._appTodayWarm(); this._appCardHsSoon(); }
   }
   // The species and plant guides' matches for every tank's rows (their tips and "Is This …?" questions), worked out a
   // tank at a time while the phone is idle after the start: opening a tank the first time no longer waits for them (about

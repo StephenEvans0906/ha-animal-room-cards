@@ -127,3 +127,63 @@ Left: opening a tank (190 ms) and Today → Tanks (180 ms) are still over 100 ms
 page (~500 elements, all four tabs' panels) or a fresh Tanks page; drawing only what changed would mean drawing each part
 of the page on its own, a bigger change. A save (~170 ms) is under its 300 ms target. Measured in desktop Chromium:
 a phone's GPU draws photos differently, so the photo part of the gain may be smaller or larger there.
+
+## Opening A Tank And Today → Tanks (Dec 25, 2026, third pass)
+
+Branch `claude/siphon-perf3`. The same room with photos as the second pass (26 tanks, a 1280 px photo on each, ~800 log
+entries, `test/perf/photoroom.js`), Chromium at 4x, 412 x 915. The two steps the second pass left over 100 ms, measured
+on one machine with main and this branch run in turn (5 rounds each, the quickest of 3 taps per round). "Today → Tanks"
+is timed as test1081 times it: a tap on Today, then on Tanks, with a save before each round, so Today is drawn from
+scratch every time.
+
+| Step | Before (main) | After |
+|---|---|---|
+| Open a tank | 129-136 ms | 75-83 ms |
+| Today → Tanks | 130-151 ms | 73-86 ms |
+| Close a tank | 45-49 ms | 30-32 ms |
+| Log sheet → Water Change form | 114-131 ms | 99-108 ms |
+
+(The second pass's report gave 190 / 180 ms for the first two; the same code measured 129-151 ms in this run, at the same
+calibration speed (about 1.0), so both columns here come from this run rather than from that report.)
+
+What was slow (Chromium performance traces: style recalc and layout counts, forced layouts with their JS stacks, a CPU
+profile per tap), and the fixes:
+1. **Every element was asked for its sideways scroll before each redraw** (`scrollKeep`, cards/applayout.js), ~1,400 reads,
+   and with content-visibility (below) each read inside an off-screen card lays that card out on its own. Now only the rows
+   that scroll sideways (filters, quick buttons, Money's sub-tabs, the Log sheet's tanks) and any element a scroll event came
+   from (or that Siphon scrolled itself) are asked. Same result: an element that was never scrolled is at 0.
+2. **Tank cards off screen were styled, laid out and painted** on every fresh Tanks page, and restyled when the page went
+   inert under a tank page. They now have `content-visibility: auto` (only where `overflow-clip-margin` also works, so the
+   focus ring 4 px outside a card isn't clipped; an older WebView draws every card as before). A card off screen stands in at
+   its last height (`contain-intrinsic-size: auto`); a page drawn from scratch gets each tank's last height from the page
+   before (noted while the phone is idle, after a draw and after scrolling), so a page scrolled down to a tank still shows
+   that tank (test1241).
+3. **Scrolling made the page "changed by hand"**: the + Log button shrinking while scrolling was seen by the page's watcher,
+   so after any scroll the next tap drew the whole Tanks page from scratch. The shrink is now not counted, and a kept page's
+   button is put back to full size, as a fresh draw has it.
+4. **Today → Tanks parsed the Tanks page again.** A tab's page left for another tab (Tanks or Today) is now put aside and
+   put back when the tab comes back drawn exactly the same (the HTML compared, as for the page under a tank page) and nothing
+   changed it while away (its own MutationObserver). Its buttons get fresh listeners, as a new page would. A page with a box
+   to type in is never put aside. Photos on it keep their img elements (nothing decoded again).
+5. **Every draw from scratch replaced the 120 KB `<style>`**, which the browser parses again and then restyles everything
+   with (~10 ms at 4x). The style element now stays when its text is the same.
+6. **The old page was laid out once more on its way out:** removing the focused element (the page title, which the app
+   focuses after a tab tap) makes the browser bring the page up to date there and then. The new page now goes in after the
+   old one and the old one comes out after, so that is the new page's one layout (it goes in below, so the scroll position
+   doesn't move).
+7. **Today worked out the next 8 days of tasks on every draw** (`widgetRows` for today and the next 7 days, plus the bottom
+   bar's count). They are now worked out once per model, day and Pro state, and while the phone is idle after a change;
+   each caller gets its own copy of the rows (test1240 checks the rows are exactly what working them out gives).
+8. A tank page's `:has(.phhero .phfg)` rule (hide Add Photo when the tank has a photo) restyled the whole tank page when its
+   photo went in after the first layout; it is now a sibling rule with the same result.
+
+Not changed (looked at): the tank page's own first style, layout and paint (~500 elements, only the open tab's panel is
+styled), and restyling the few visible Tanks cards as the page goes inert under it (needed so TalkBack can't reach it).
+Putting `content-visibility` on the tank page's own sections didn't help.
+
+Locked in by test1240 (jsdom: Tanks and Today put back as the same elements and exactly what a fresh draw gives, buttons once
+per tap, a page changed while away or with changed tanks drawn again; one `<style>` kept across draws; the button's shrink
+not a change; the saved task rows equal to working them out, and not shared between callers) and test1241 (Chromium, 4x, the
+room above: open a tank 180 ms and Today → Tanks 200 ms budgets, about 2x the times above and scaled like test1081; cards
+skip layout off screen; the same tank at the top after a draw from scratch while scrolled down; the Log sheet's chips keep
+where they were scrolled).

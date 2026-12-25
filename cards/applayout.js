@@ -274,7 +274,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
   .erow[data-row="ls"]:not(.rhead)::before { content: "Count"; grid-column: 1; grid-row: 2; font-size: var(--fs-c); color: var(--a-mu); }
   .erow[data-row="ls"]:not(.rhead) > .r-count { grid-row: 3; }
 }
-.tpage:has(.phhero .phfg) .addphoto { display: none; } /* (Add Photo on Overview only while the tank has none; ⋮ adds more) */
+.tpage > .phhero:not(:empty) ~ .tpanel .addphoto { display: none; } /* (Add Photo on Overview only while the tank has none; ⋮ adds more. Not :has(): a photo put in would restyle the whole tank page) */
 /* Share Tank's layout cards wrap onto more rows when the words don't fit (big text) */
 .seg.shlayouts { display: flex; flex-wrap: wrap; gap: 6px; } .seg.shlayouts .segb { flex: 1 1 7.5em; margin-left: 0 !important; overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .nc .v, .nc .s { overflow-wrap: break-word; word-break: normal; }
@@ -296,6 +296,13 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 @media (min-width: 640px) { .tcards { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 840px) { .tcards { grid-template-columns: 1fr 1fr 1fr; } }
 .tcw { position: relative; min-width: 0; }
+/* a tank card off screen isn't styled, laid out or painted until it nears the screen (a big room: a fresh Tanks page and
+   the page going inert under a tank page cost a few cards, not all of them); the size it had is kept for the scrollbar.
+   (the focus ring, 4px outside a card, stays visible: overflow-clip-margin; a WebView without it draws every card as before) */
+@supports (content-visibility: auto) and (overflow-clip-margin: 6px) {
+  .tcw, .trw { content-visibility: auto; contain-intrinsic-size: auto 420px; overflow-clip-margin: 6px; }
+  .trw { contain-intrinsic-size: auto 76px; }
+}
 /* tanks without a photo: compact rows under the photo cards */
 .trhead { margin: var(--sp4) var(--sp4) var(--sp2); font-size: var(--fs-l); font-weight: 600; color: var(--a-mu); letter-spacing: .02em; }
 .tcards + .trows { margin-top: var(--sp3); }
@@ -912,9 +919,21 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     card._toast(`Tap Again To Log: ${g.title}`);
     clearTimeout(card._armT); card._armT = setTimeout(() => { if (card._state.todayArm && card._state.todayArm.key === key) { card._state.todayArm = null; card._render(); } }, 5000);
   }
+  // (only the rows that scroll sideways and elements a scroll event came from, or that were scrolled here, are asked:
+  // asking every element for its scrollLeft lays out each skipped tank card (content-visibility) one at a time)
+  const SIDEWAYS = ".filters, .quick, .msubtabs, .bsheet .tanks";
+  function sideSeen(card) {
+    if (!card._sideSeen) {
+      const S = card._sideSeen = new Set();
+      card.shadowRoot.addEventListener("scroll", (e) => { const t = e.target; if (t && t.nodeType === 1) S.add(t); }, { capture: true, passive: true });
+    }
+    return card._sideSeen;
+  }
   function scrollKeep(card) {
-    const out = [], seen = Object.create(null);
-    card.shadowRoot.querySelectorAll("*").forEach((e) => {
+    const out = [], seen = Object.create(null), r = card.shadowRoot, S = sideSeen(card), list = [...r.querySelectorAll(SIDEWAYS)];
+    for (const e of S) { if (e.isConnected && e.getRootNode() === r) { if (!list.includes(e)) list.push(e); } else S.delete(e); }
+    // (in the page's order, as when every element was asked)
+    list.sort((a, b) => (a === b ? 0 : a.compareDocumentPosition(b) & 4 ? -1 : 1)).forEach((e) => {
       if (!(e.scrollLeft > 0)) return;
       const base = e.id ? `#${e.id}` : `${e.tagName}.${typeof e.className === "string" ? e.className : ""}|${e.getAttribute("role") || ""}|${e.getAttribute("aria-label") || ""}`;
       const n = seen[base] = (seen[base] || 0) + 1;
@@ -924,12 +943,12 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   }
   function scrollPut(card, list) {
     if (!list || !list.length) return;
-    const count = Object.create(null);
+    const count = Object.create(null), S = sideSeen(card);
     card.shadowRoot.querySelectorAll("*").forEach((e) => {
       const base = e.id ? `#${e.id}` : `${e.tagName}.${typeof e.className === "string" ? e.className : ""}|${e.getAttribute("role") || ""}|${e.getAttribute("aria-label") || ""}`;
       if (!list.some((x) => x[0] === base)) return;
       const n = count[base] = (count[base] || 0) + 1, hit = list.find((x) => x[0] === base && x[1] === n);
-      if (hit) e.scrollLeft = hit[2];
+      if (hit) { e.scrollLeft = hit[2]; S.add(e); }
     });
   }
   function chipInView(card) {
@@ -938,6 +957,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const a = chip.offsetLeft - row.offsetLeft, w = chip.offsetWidth, v = row.clientWidth, x = row.scrollLeft;
     if (!(v > 0) || (a >= x && a + w <= x + v)) return;
     const left = Math.max(0, a - (v - w) / 2);
+    sideSeen(card).add(row);
     if (typeof row.scrollTo === "function") { try { row.scrollTo({ left, behavior: "smooth" }); return; } catch (e) { /* older WebView */ } }
     row.scrollLeft = left;
   }
