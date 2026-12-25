@@ -36,7 +36,7 @@ const { boot } = require("./suprun-rig.js");
   assert.strictEqual(b.last().message, "⚠️ Every Must Be A Whole Number");
   set("rg_every", "6"); set("rg_gal", "50"); set("rg_last", "2026-06-20"); set("rg_bought", "2025-01-02"); set("rg_price", "$129.99"); set("rg_warr", "2027-01-02"); set("rg_note", "5-stage");
   R.getElementById("rgsave").click(); await b.tick(80);
-  assert.strictEqual(b.last().message, "✅ Added RO/DI Cartridges");
+  assert.strictEqual(b.last().message, "✅ Added RO/DI Cartridges · 💰 Logged In Money: $129.99"); // (Log As A Purchase In Money: on for a new piece with a price, test2304)
   assert.strictEqual(s.modal, null);
   const raw = b.raw("RO/DI Cartridges");
   assert.deepStrictEqual([raw.kind, raw.gk, raw.act, raw.every, raw.everyU, raw.gal, raw.last, raw.bought, raw.price, raw.warranty, raw.note, raw.added], ["gear", "rodi", undefined, 6, "mo", 50, "2026-06-20", "2025-01-02", 129.99, "2027-01-02", "5-stage", "2026-12-20"]);

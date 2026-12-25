@@ -927,6 +927,7 @@ class FishRoomCard extends RoomCardBase {
     if (k) { this._toast("⭐ Siphon Pro Is Back: Every Tank Is Active Again"); this._render(); }
     return k;
   }
+  // @lazy extras (dashboard bundle: fetched on first use, build/build.js)
   // "Siphon Pro Ended" (first pick, `ended`) or Change Active Tanks: pick up to the free number to keep fully usable
   _activesHtml() {
     const s = this._state, n = this._freeTanks(), list = this._activesList(), sel = new Set(s.actSel || []), ended = s.actMode === "ended";
@@ -975,9 +976,11 @@ class FishRoomCard extends RoomCardBase {
       <p>This tank is paused because Siphon Pro ended. Re-subscribe, or change your active tanks (${b ? `next change available ${esc(this._usDay(b.until))}` : "you can change them now"}).</p>
       <div class="lbtns2"><button class="primary" id="pausedpro">⭐ Get Siphon Pro</button><button class="primary alt" id="activesopen">Change Active Tanks</button></div></div></div>`;
   }
+  // @lazy end
   _pausedInfo(t) { const s = this._state; s.pausedFor = t.uid; s.modal = "pausedinfo"; this._render(); }
   _usDay(ms) { const d = new Date(ms), y = new Date().getFullYear(); return d.toLocaleDateString("en-US", { month: "long", day: "numeric", ...(d.getFullYear() !== y ? { year: "numeric" } : {}) }); }
   _swapWhen(b) { return b.clock ? `Your phone's clock is earlier than your last change. You can change your active tanks again on ${this._usDay(b.until)}.` : `You can change your active tanks again on ${this._usDay(b.until)}.`; }
+  // @lazy extras (dashboard bundle: fetched on first use, build/build.js)
   _proLimitHtml() {
     const n = this._freeTanks(), have = this._activeTankCount(), planned = this._tanksForLimit().filter((it) => (parse(it.description) || {}).planned).length;
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">⭐ Siphon Pro</div><button class="x" id="close" aria-label="Close">✕</button></div>
@@ -986,6 +989,7 @@ class FishRoomCard extends RoomCardBase {
       <button class="primary wide" id="getpro" style="margin-top:12px">⭐ Get Siphon Pro</button>
       <button class="link wide" id="gotanks" style="margin-top:6px">🗄️ Go To My Tanks</button></div></div>`;
   }
+  // @lazy end
   // a livestock name in a save, capitalized (titleName) before it goes to the rules here or to Home Assistant's scripts
   _titleData(service, data) {
     if (!data || typeof data !== "object") return data;
@@ -1082,6 +1086,8 @@ class FishRoomCard extends RoomCardBase {
   dueSchedule(days = 14) {
     const { tanks, supplies } = this._model();
     const today = todayStr(), live = tanks.filter((t) => !t.archived && !t.planned && !isKitT(t) && !this._isPaused(t)), out = [], alertsOn = this._show("alerts"); // (no phone reminders for the sample tank)
+    // Room Equipment: a piece due by that day (its gallons reached: from today on), like a tank's equipment
+    const room = (() => { try { return this._rgList().map((x) => ({ x, st: this._rgState(x, today) })); } catch (e) { return []; } })();
     for (let i = 0; i < days; i++) {
       const d = addDays(today, i); if (!d) continue;
       const on = (t, k) => SEASON.runs(SEASON.of(t, k), d); // (Seasonal Schedules: nothing is due on a day it's off)
@@ -1100,12 +1106,13 @@ class FishRoomCard extends RoomCardBase {
       const riseT = alertsOn ? live.filter((t) => (t.rising || []).some((p) => !t.latest[p.k] || !realDate(t.latest[p.k].date) || daysBetween(t.latest[p.k].date, d) <= 30)) : [];
       const qT = live.filter((t) => (t.quar || []).some((x) => x.since && x.count !== 0 && x.clear === d));
       const doseN = live.reduce((n, t) => n + doseOf(t), 0), treatN = live.reduce((n, t) => n + treatOf(t), 0);
+      const roomL = room.filter(({ st }) => st.due || (i > 0 && st.next && st.next <= d)).map(({ x, st }) => this._rgTitle(x, st.act)), roomN = roomL.length;
       const wcN = wcT.length, feedN = feedT.length, gearN = gearT.length, supN = supL.length, expN = expL.length, testN = testT.length, riseN = riseT.length;
-      const text = [wcN ? `${wcN} Water Change${wcN > 1 ? "s" : ""} Due` : "", topN ? `${topN} Top Off${topN > 1 ? "s" : ""} Due` : "", riseN ? `${riseN} Rising` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", expN ? `${expN} Suppl${expN > 1 ? "ies" : "y"} Expiring` : "", outN ? `${outN} Suppl${outN > 1 ? "ies" : "y"} Running Out` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
+      const text = [wcN ? `${wcN} Water Change${wcN > 1 ? "s" : ""} Due` : "", topN ? `${topN} Top Off${topN > 1 ? "s" : ""} Due` : "", riseN ? `${riseN} Rising` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", roomN ? `${roomN} Room Equipment Due` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", expN ? `${expN} Suppl${expN > 1 ? "ies" : "y"} Expiring` : "", outN ? `${outN} Suppl${outN > 1 ? "ies" : "y"} Running Out` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
       // the same, naming up to 3 tanks (or supplies) per kind, for the phone reminder
       const nm = (label, list) => (list.length ? `${label}: ${list.slice(0, 3).join(", ")}${list.length > 3 ? ` +${list.length - 3}` : ""}` : "");
       const names = (ts) => ts.map((t) => t.name);
-      const named = [nm("Water Change Due", names(wcT)), nm("Top Off Due", names(topT)), nm("Rising", names(riseT)), nm("Feeding Due", names(feedT)), nm("Gear Due", names(gearT)), nm(supN > 1 ? "Supplies Low" : "Supply Low", supL.map((x) => x.name)), nm(expN > 1 ? "Supplies Expiring" : "Supply Expiring", expL.map((x) => x.name)), nm("Running Out Soon", outL.map((x) => x.name)), nm("Test Due", names(testT)),
+      const named = [nm("Water Change Due", names(wcT)), nm("Top Off Due", names(topT)), nm("Rising", names(riseT)), nm("Feeding Due", names(feedT)), nm("Gear Due", names(gearT)), roomN === 1 ? `${roomL[0]} · Room Equipment` : nm("Room Equipment Due", roomL), nm(supN > 1 ? "Supplies Low" : "Supply Low", supL.map((x) => x.name)), nm(expN > 1 ? "Supplies Expiring" : "Supply Expiring", expL.map((x) => x.name)), nm("Running Out Soon", outL.map((x) => x.name)), nm("Test Due", names(testT)),
         nm(doseN > 1 ? "Doses Due" : "Dose Due", names(live.filter((t) => doseOf(t)))), nm("Treatment Due", names(live.filter((t) => treatOf(t)))), nm("Quarantine Done", names(qT))].filter(Boolean);
       if (text) out.push({ date: d, text, named });
     }
@@ -1181,6 +1188,15 @@ class FishRoomCard extends RoomCardBase {
         add({ key: `topoff|${t.id}`, tank: t.id, kind: "topoff", title: `Top Off${g ? ` · ${fmtNum(g)} gal` : ""}`, sub: t.name, late: fut ? lateOf(daysBetween(d, t.topInfo.next)) : lateOf(t.topInfo.left), log: tl });
       }
     }
+    // Room Equipment (no one tank's): a piece due that day, as a tank's equipment is, but no Log It (its tap opens its
+    // sheet: `tank` "rg:<uid>" is what the widget's and a reminder's open note carry back to widgetOpen)
+    try {
+      for (const x of this._rgList()) {
+        const st = this._rgState(x, today);
+        if (!(st.due || (fut && st.next && st.next <= d))) continue;
+        add({ key: `room|${x.uid}`, tank: `rg:${x.uid}`, room: x.uid, kind: "gear", title: this._rgTitle(x, st.act), sub: "Room Equipment", late: fut && st.next ? lateOf(daysBetween(d, st.next)) : st.late, open: "room" });
+      }
+    } catch (e) { /* (a piece that can't be read is left off) */ }
     // v2 short forms (test152), so a small widget never cuts a word: name (the task without its amount), amt ("2 ml",
     // shown on the second line), kindLabel (one short word for a 1x1), tankShort (see _shortTank), lateText ("6d Late")
     const KL = { wc: "Water Change", feed: "Feed", topoff: "Top Off", gear: "Gear", dose: "Dose", test: "Test", treat: "Treat", quar: "QT Done" };
@@ -1264,6 +1280,7 @@ class FishRoomCard extends RoomCardBase {
   }
   // A widget row that opens a tank (the app): that tank's popup, on the water test form for a test row.
   widgetOpen(tankId, form) {
+    if (/^rg:/.test(String(tankId))) { const uid = String(tankId).slice(3); if (!this._rgList().some((x) => x.uid === uid)) return false; this._rgOpen(uid); return true; } // Room Equipment
     const t = this._model().tanks.find((x) => x.id === tankId && !x.archived); if (!t) return false;
     const s = this._state; s.modal = null; s.open = t.uid; s.sharing = null;
     if (form === "test") { s.ev = "test"; s.whatSel = null; this._skipIds = F_NEW_EV; if (this._app()) { s.ttab = "log"; s.ttabKeep = true; this._appEvSeen = "test"; } }
@@ -1433,6 +1450,7 @@ class FishRoomCard extends RoomCardBase {
   // dashboard never sets it, so none of this runs there (test510). The model facts the app screens need are worked out
   // here, where the card's own helpers are; the HTML is in applayout.js. ----
   _app() { return !!(this._config && this._config.layout === "app" && window.ARC && window.ARC.APP); }
+  // @lazy extras (dashboard bundle: fetched on first use, build/build.js; the app and tests load this file whole)
   // a tank's photo for its card on the Tanks list (never cropped; not a viewer: the card opens the tank)
   _phThumbFill(t) { return window.ARC.photos && window.ARC.photos.available() && t.id ? `<span class="phthumb phfill phnoview" data-thumb="${esc(window.ARC.photos.tankKey(t.id))}"></span>` : ""; }
   _appCardFacts(t) {
@@ -1516,7 +1534,7 @@ class FishRoomCard extends RoomCardBase {
     const live = tanks.filter((x) => !x.archived && !x.planned && x.id && !x.broken && !isKitT(x) && !this._isPaused(x));
     const due = this.widgetRows(undefined, { kit: true });
     const done = [];
-    if (this._rgToday) { due.push(...this._rgToday()); done.push(...this._rgDoneToday()); } // Room Equipment
+    done.push(...this._rgDoneToday()); // Room Equipment (due ones are in widgetRows)
     for (const t of live) for (const l of t.logs || []) {
       const d = l._d || {}; if (d.date !== today) continue;
       const title = d.type === "wc" ? `${+d.pct > 0 ? `${d.pct}% ` : ""}Water Change` : d.type === "topoff" ? `Top Off${+d.gal > 0 ? ` · ${fmtNum(+d.gal)} gal` : ""}` : d.type === "feed" ? `Fed${d.what ? ` ${titleName(d.what)}` : ""}` : d.type === "filter" ? `${d.act || "Cleaned"} ${titleName(d.what || "Filter")}`
@@ -1526,7 +1544,7 @@ class FishRoomCard extends RoomCardBase {
     const seen = new Set(due.map((r) => r.key)), upcoming = [];
     for (let i = 1; i <= 7; i++) { // the next 7 days: a weekly water change logged today shows as next week's
       const d = addDays(today, i); if (!d) continue;
-      const rows = this.widgetRows(d, { kit: true }).concat(this._rgToday ? this._rgToday(d) : []).filter((r) => !seen.has(r.key)); rows.forEach((r) => seen.add(r.key));
+      const rows = this.widgetRows(d, { kit: true }).filter((r) => !seen.has(r.key)); rows.forEach((r) => seen.add(r.key));
       if (rows.length) upcoming.push({ date: d, label: i === 1 ? "Tomorrow" : pretty(d), rows });
     }
     const dateLong = new Date(`${today}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
@@ -1803,6 +1821,7 @@ class FishRoomCard extends RoomCardBase {
     this._appTell();
     this._appDoFocus();
   }
+  // @lazy end
   // The model only depends on the three lists and today's date, so it is rebuilt only when one of those changes
   // (a list that changes is always replaced by a new array, never edited in place).
   _model() {
@@ -2110,11 +2129,11 @@ class FishRoomCard extends RoomCardBase {
     return { tanks, tanksById, logs, sales, spend, supplies, openOrders, money: { year: sum(year), byCat, soldByCat, spentYear: sum(spendYear), hasYearActivity, moneySales, moneySpends, moneyUnpriced } };
   }
   // one action per tap burst: a second tap while a save is running does nothing
-  async _logVia(service, data, busyKey, eid, toastSuffix, toastMsg) {
+  async _logVia(service, data, busyKey, eid, toastSuffix, toastMsg, more) {
     if (busyKey && this._state.busy) { this._drawAfterLog = false; return false; }
     // a Dose of a tracked supply says what it has left
     if (service === "fish_log" && !toastMsg) { let n = ""; try { n = this._supDoseNote(data); } catch (e) { n = ""; } if (n) toastSuffix = `${toastSuffix || ""}${n}`; }
-    const ok = await super._logVia(service, data, busyKey, eid, toastSuffix, toastMsg);
+    const ok = await super._logVia(service, data, busyKey, eid, toastSuffix, toastMsg, more);
     if (ok && service === "fish_log") this._onbLogged(data); // (onboarding: the tour's next stop, the first-entry moment)
     return ok;
   }
@@ -3870,6 +3889,7 @@ class FishRoomCard extends RoomCardBase {
     }).join("");
     return `${this._sect("Automatic Doses")}${rows || `<div class="muted small">On a dosing pump? Siphon can count its doses for you, so the bottle's forecast stays right.</div>`}<button class="primary alt small adopen" data-adopen="${esc(t.uid)}" style="min-height:48px;margin-top:6px">⚙️ ${ls.length ? "Change Automatic Doses" : "Set Up Automatic Doses"}${this._pro() ? "" : " · Siphon Pro"}</button>`;
   }
+  // @lazy extras (dashboard bundle: fetched on first use, build/build.js; the app and tests load this file whole)
   _adOpen(uid) {
     if (!this._pro()) { this._getPro("autodose"); return; }
     Object.assign(this._state, { open: uid, modal: "autodose", adEdit: null, adArm: null }); this._render();
@@ -3979,6 +3999,7 @@ class FishRoomCard extends RoomCardBase {
     const arr = counted ? arr0.map((x) => (x.id === cur.id ? { ...x, to: x.to || yest, gone: true } : x)) : arr0.filter((x) => String(x.sid || x.id) !== sid);
     return this._adWrite(t, arr, `🗑️ Removed: ${cur.what}${counted ? " · Doses Before Today Still Count" : ""}`);
   }
+  // @lazy end
 
   // ---- Seasonal Schedules (free; SEASON above; tests 2066-2069): a schedule that runs only in some months, or every N
   // days in some months. Saved on the tank (`seasons`), so the schedules themselves are unchanged.
@@ -3999,6 +4020,7 @@ class FishRoomCard extends RoomCardBase {
     if (!set.length && !this._app()) return ""; // (the dashboard is unchanged until a rule is set)
     return `${set.map(([label, r]) => `<div class="kv"><span>🍂 ${esc(label)}</span><span class="muted small">${esc(SEASON.txt(r))}</span></div>`).join("")}<button class="link small" data-seopen="${esc(t.uid)}" style="min-height:48px">🍂 Seasonal Schedules${set.length ? ` · ${set.length} Set` : ""}</button>`;
   }
+  // @lazy extras (dashboard bundle: fetched on first use, build/build.js; the app and tests load this file whole)
   _seHtml() {
     const s = this._state, t = this._model().tanks.find((x) => x.uid === s.open); if (!t) return "";
     const ks = this._seKeys(t), key = s.seKey && ks.find((k) => k[0] === s.seKey), busy = !!s.busy;
@@ -4054,6 +4076,7 @@ class FishRoomCard extends RoomCardBase {
     this._render();
     return true;
   }
+  // @lazy end
 
   // ---- Shopping List (free; tests 2070-2075): supplies that are low or running low (their own records, `shopGot` when
   // checked off) plus items typed in (records in the supplies list with `shop: true`, left out of Supplies). Checking an
@@ -4072,6 +4095,7 @@ class FishRoomCard extends RoomCardBase {
     }
     return out;
   }
+  // @lazy extras (dashboard bundle: fetched on first use, build/build.js; the app and tests load this file whole)
   _shopText() {
     const list = this._shopItems().filter((x) => !x.got);
     return ["Shopping List", ...list.map((x) => `☐ ${x.name}${x.why ? ` (${x.why})` : ""}`)].join("\n");
@@ -4166,6 +4190,7 @@ class FishRoomCard extends RoomCardBase {
     this._render();
     return true;
   }
+  // @lazy end
   _supHtml(sup) {
     const s = this._state, v = (k) => esc(sup && sup[k] != null ? sup[k] : "");
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${sup ? `Edit ${esc(sup.name)}` : "Add A Supply"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
@@ -4942,6 +4967,7 @@ class FishRoomCard extends RoomCardBase {
     return { ...file, text: JSON.stringify(doc, null, 2) };
   }
   // ---- export: CSV spreadsheets and a full JSON backup ----
+  // @lazy extras (dashboard bundle: fetched on first use, build/build.js)
   _exportYears(logs) {
     const ys = new Set([todayStr().slice(0, 4)]);
     logs.forEach((l) => { if (["sale", "expense", "added"].includes(l._d.type) && /^\d{4}/.test(l._d.date || "")) ys.add(l._d.date.slice(0, 4)); });
@@ -4959,7 +4985,9 @@ class FishRoomCard extends RoomCardBase {
     const conf = this._state.confirmDel === l.uid;
     return `<div class="logline"><div class="muted small">Delete This Entry</div><span class="lbtns"><button class="del ${conf ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${F_LOG}" data-label="${esc(l.summary)}" data-said="${esc(this._editLogHeader(l))}" aria-label="${conf ? "Tap Again To Delete" : "Delete"} ${esc(this._editLogHeader(l))}">${conf ? "Tap Again To Delete" : "✕"}</button></span></div>`;
   }
+  // @lazy end
   _editDelHtml(l) { return this._state.fromSearch && this._state.open && this._state.modal !== "search" ? this._searchDelHtml(l) : ""; }
+  // @lazy extras (dashboard bundle: fetched on first use, build/build.js)
   _searchEditHtml() {
     const s = this._state; if (!s.editLog) return "";
     const m = this._model(), l = (m.logs || []).find((x) => x.uid === s.editLog); if (!l) return "";
@@ -5020,6 +5048,7 @@ class FishRoomCard extends RoomCardBase {
       ${app ? "" : `<div class="muted small" style="margin-top:10px">If a download doesn't start in the Home Assistant app, tap Copy and paste it into a note or email.</div>`}
     </div></div>`;
   }
+  // @lazy end
   _exportData(kind, year) {
     const today = todayStr();
     const { logs, tanks, tanksById, money } = this._model();
@@ -6189,7 +6218,13 @@ class FishRoomCard extends RoomCardBase {
       const makesRow = !matched && F_PICK_NEW.includes(ev) && d.what && d.count;
       const suffix = !usePick || ev === "molt" ? "" : matched ? this._countNote(t, ev, d.what || only, d.count) : makesRow ? ` · ${titleName(d.what)} Added To This Tank's Livestock` : " · No Livestock Count Changed";
       this._drawAfterLog = true; // (drawn once, below)
-      if (await this._logVia("fish_log", d, key, F_LOG, suffix + (hl.close ? " · Health Case Closed: Lost" : ""))) {
+      // Undo of a Loss that closed a case as Lost opens the case again (if it is still Lost), in the same Undo
+      const hlId = hl.close, reopen = hlId ? async () => {
+        const it = this._items(F_LOG).find((x) => String((parse(x.description) || {}).id) === String(hlId));
+        if (!it || (parse(it.description) || {}).outcome !== "lost") return "";
+        return (await this._hlClose(hlId, null, null, true)) ? " · Health Case Open Again" : "";
+      } : undefined;
+      if (await this._logVia("fish_log", d, key, F_LOG, suffix + (hl.close ? " · Health Case Closed: Lost" : ""), "", reopen)) {
         // clear the log form only (an entry being edited below, or the Ask box, keeps what was typed) and put its date back on today
         this._skipIds = /^(f_|fnote$|fdate$|ftime$)/; s.whatSel = null; s.fcatSet = false; s.catOpen = false; s.trimSel = []; s.tDosed = null; s.lossCause = null; s.hlSym = [];
         if (hl.close) await this._hlClose(hl.close, "lost", d.date || todayStr(), true); else s.hlCase = null;
@@ -7547,6 +7582,7 @@ Object.assign(FishRoomCard.prototype, {
     Object.assign(s, { open: null, modal: "guide", gd: { step: 0, name: "", kind: "", vol: "", unit: "gal", wc: null } });
     this._render();
   },
+  // @lazy extras (dashboard bundle: fetched on first use, build/build.js)
   _guideHtml() {
     const s = this._state, g = s.gd || (s.gd = { step: 0, name: "", kind: "", vol: "", unit: "gal", wc: null });
     const busy = s.busy === "guide";
@@ -7611,6 +7647,7 @@ Object.assign(FishRoomCard.prototype, {
     const group = counts.Fish ? "Fish" : Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || "Fish";
     return { waterParams: [...by.values()].filter((p) => p.lo != null || p.hi != null || ["temp", "ph"].includes(p.k)), group, livestock: sp.map((x) => ({ name: titleName(x.n), count: null, species: x.id })), names: sp.map((x) => x.n), conflicts: sug.conflicts || [] };
   },
+  // @lazy end
   // what the form shows, kept as typed (a redraw draws it again from here)
   _gdRead() {
     const r = this.shadowRoot, g = this._state.gd; if (!g) return;
@@ -7619,6 +7656,7 @@ Object.assign(FishRoomCard.prototype, {
     const u = r.getElementById("gd_unit"); if (u) g.unit = VOL_UNITS.includes(u.value) ? u.value : "gal";
     r.querySelectorAll("[data-gdcnt]").forEach((b) => { g.cnt = { ...(g.cnt || {}), [b.dataset.gdcnt]: b.value.trim() }; });
   },
+  // @lazy extras (dashboard bundle: fetched on first use, build/build.js)
   // the name to save: as typed, else from what lives in it and its size ("Planted 20"), else "My Tank"; never one that is taken
   _gdName() {
     const g = this._state.gd, k = onbKind(g.kind), typed = String(g.name || "").replace(/\s+/g, " ").trim();
@@ -7670,6 +7708,7 @@ Object.assign(FishRoomCard.prototype, {
     this._render();
     this._toast(lg.failed.length ? `⚠️ Saved ${name}, But Not Counted: ${lg.failed.join(", ")}. Log them as Added in the tank.` : `✅ Saved ${name}${lg.ok ? ` · ${counted.map((x) => `${x.n} ${x.name}`).join(", ")}` : ""}`);
   },
+  // @lazy end
   _gdStep(n) { const g = this._state.gd; this._gdRead(); g.step = Math.max(0, Math.min(ONB_STEPS - 1, n)); this._render(); this.shadowRoot.getElementById("gdq")?.focus?.(); },
   _onbBind(t) {
     const r = this.shadowRoot, s = this._state;
@@ -8336,16 +8375,6 @@ Object.assign(FishRoomCard.prototype, {
     return { act, base, next, left, gal, galUsed, galLeft: gal ? Math.max(0, Math.round((gal - galUsed) * 10) / 10) : null, due: galDue || timeDue, late: left != null && left < 0 ? -left : 0, galDue };
   },
   _rgTitle(x, act) { const n = titleName(x.name); return act === "Bulb Changed" ? `Change ${n} Bulb` : RG_VERB[act] ? `${RG_VERB[act]} ${n}` : n; },
-  // Today: the pieces due by a day (no date: today, with the gallon ones too; a later day: those whose date comes then)
-  _rgToday(date) {
-    const today = todayStr(), out = [];
-    for (const x of this._rgList()) {
-      const st = this._rgState(x, today);
-      const hit = !date || date === today ? st.due : st.next === date;
-      if (hit) out.push({ key: `room|${x.uid}`, room: x.uid, kind: "gear", title: this._rgTitle(x, st.act), sub: "Room Equipment", late: !date || date === today ? st.late : 0, open: "room" });
-    }
-    return out;
-  },
   _rgDoneToday() {
     const today = todayStr();
     return this._rgList().filter((x) => Array.isArray(x.done) && x.done[0] && x.done[0].date === today).map((x) => ({ kind: "gear", title: `${GEAR_ACTS.includes(x.done[0].act) ? x.done[0].act : RG.actOf(x)} ${titleName(x.name)}`, sub: "Room Equipment", tank: `rg:${x.uid}` }));
@@ -8367,6 +8396,8 @@ Object.assign(FishRoomCard.prototype, {
     // (shown once there is a piece: the app adds the first from the Tanks ⋮ menu, Add Room Equipment)
     return list.length ? `${this._sect("Room Equipment", { major: true, right: `<button class="primary alt small" id="rgadd" aria-label="Add Room Equipment">➕ Equipment</button>` })}<style>.suprow .qb.rgdone { min-height: 48px; min-width: 48px; white-space: nowrap; }</style><div class="suplist">${rows}</div>` : "";
   },
+  _rgOpen(uid) { Object.assign(this._state, { open: null, modal: "roomgear", rgEdit: uid || null, confirmRgDel: null }); this._render(); this._appFocus = "#mtitle"; if (this._appDoFocus) this._appDoFocus(); },
+  // @lazy extras (dashboard bundle: fetched on first use, build/build.js; the app and tests load this file whole)
   _rgFormHtml(x) {
     const s = this._state, v = (k) => esc(x && x[k] != null ? x[k] : ""), gk = x ? RG.kindOf(x.gk)[0] : "rodi", act = x ? RG.actOf(x) : RG.kindOf(gk)[2];
     const st = x ? this._rgState(x) : null, more = x && (x.bought || x.price != null || x.warranty || x.note);
@@ -8383,6 +8414,7 @@ Object.assign(FishRoomCard.prototype, {
       <div class="row2"><label>Last Done<input id="rg_last" type="date" value="${v("last")}"></label><span></span></div>
       <details class="esect" ${more ? "open" : ""}><summary>More</summary>
         <div class="row2"><label>Bought On<input id="rg_bought" type="date" value="${v("bought")}"></label><label>Price $<input id="rg_price" inputmode="decimal" value="${x && x.price != null ? esc(fmtNum(x.price)) : ""}" placeholder="Optional"></label></div>
+        ${x && x.buyId ? `<div class="muted small">💰 Logged As A Purchase In Money</div>` : `<label class="chk" data-rgbuy style="min-height:48px${x && x.price != null ? "" : ";display:none"}"><input type="checkbox" id="rg_buy" ${!x || x.price == null ? "checked" : ""}> Log As A Purchase In Money</label>`}
         <div class="row2"><label>Warranty Until<input id="rg_warr" type="date" value="${v("warranty")}"></label><span></span></div>
         <label>Note (Optional)<input id="rg_note" maxlength="500" value="${v("note")}" placeholder="e.g. 5-stage, 75 GPD membrane"></label>
       </details>
@@ -8391,7 +8423,6 @@ Object.assign(FishRoomCard.prototype, {
       ${x ? `<div class="foot"><span></span><button class="link danger" id="rgdel" style="min-height:48px;min-width:48px">${s.confirmRgDel === x.uid ? "Tap Again To Delete" : "🗑️ Delete"}</button></div>` : ""}
     </div></div>`;
   },
-  _rgOpen(uid) { Object.assign(this._state, { open: null, modal: "roomgear", rgEdit: uid || null, confirmRgDel: null }); this._render(); this._appFocus = "#mtitle"; if (this._appDoFocus) this._appDoFocus(); },
   async _rgWrite(uid, changes) {
     const it = this._items(F_SUP).find((x) => x.uid === uid);
     if (!it) return { ok: false, error: "That equipment is gone (deleted elsewhere?)" };
@@ -8445,15 +8476,34 @@ Object.assign(FishRoomCard.prototype, {
     if (g("rg_note")) d.note = g("rg_note");
     if (!d.added) d.added = todayStr();
     const same = (o) => JSON.stringify(Object.entries(o).filter(([k]) => k !== "updated" && k !== "v").sort((a, b) => (a[0] < b[0] ? -1 : 1)));
-    if (x && name === it.summary && same(d) === same(old)) { this._toast("No Changes"); Object.assign(s, { modal: null, rgEdit: null, confirmRgDel: null }); this._render(); return; }
+    const buyBox = r.getElementById("rg_buy"), buy = !!(buyBox && buyBox.checked && pr.v > 0 && !old.buyId);
+    if (x && !buy && name === it.summary && same(d) === same(old)) { this._toast("No Changes"); Object.assign(s, { modal: null, rgEdit: null, confirmRgDel: null }); this._render(); return; }
+    // Log As A Purchase In Money (ticked, with a price, never logged for this piece before): an Equipment purchase on the
+    // Bought On date, made first so the piece keeps its id (buyId) and is never logged twice; Undo takes the purchase back
     this._stamp(F_SUP, d);
     s.busy = "rg"; this._render();
+    let bought1 = null;
+    if (buy) {
+      const e = { type: "expense", what: name, price: pr.v, cat: "Equipment", extra: { roomGear: d.id } };
+      if (bought.v && bought.v !== todayStr()) e.date = bought.v;
+      const res = await this._script("fish_log", e);
+      if (!res.ok || !res.id) { s.busy = null; this._toast(`⚠️ Not Saved: ${this._failTxt(res.error || "No Entry Made")}`); this._render(); return; }
+      bought1 = res; d.buyId = res.id;
+    }
     try {
       if (x) await this._hass.callService("todo", "update_item", { entity_id: F_SUP, item: x.uid, rename: name, description: JSON.stringify(d) });
       else await this._hass.callService("todo", "add_item", { entity_id: F_SUP, item: name, description: JSON.stringify(d) });
-      this._toast(`✅ ${x ? "Saved" : "Added"} ${name}`);
+      const msg = `✅ ${x ? "Saved" : "Added"} ${name}`;
+      if (bought1) {
+        // Undo: the purchase goes; the piece stays, free to be logged again
+        const rid = d.id, more = async () => { const p = this._rgList().find((y) => y.id === rid); if (p && p.buyId === bought1.id) await this._rgWrite(p.uid, { buyId: undefined }); return " · Equipment Kept"; };
+        this._toastUndo(`${msg} · 💰 Logged In Money: ${fmtMoney(pr.v)}`, F_LOG, bought1.id, more);
+      } else this._toast(msg);
       Object.assign(s, { modal: null, rgEdit: null, confirmRgDel: null });
-    } catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); }
+    } catch (e) {
+      if (bought1) await this._undoQuiet(F_LOG, bought1.id); // (the piece wasn't saved: nor is its purchase)
+      this._toast(`⚠️ Not Saved: ${e.message || e}`);
+    }
     s.busy = null; this._render();
   },
   async _rgDelete(x) {
@@ -8473,6 +8523,7 @@ Object.assign(FishRoomCard.prototype, {
     } catch (e) { this._toast(`⚠️ Couldn't Delete: ${e.message || e}`); }
     this._render();
   },
+  // @lazy end
   _rgBind(r) {
     const s = this._state;
     r.getElementById("rgadd")?.addEventListener("click", () => this._rgOpen(null));
@@ -8493,6 +8544,7 @@ Object.assign(FishRoomCard.prototype, {
     });
     r.getElementById("rgcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; Object.assign(s, { modal: null, rgEdit: null, confirmRgDel: null }); this._render(); });
     r.getElementById("rgsave")?.addEventListener("click", () => this._rgSubmit(x));
+    r.getElementById("rg_price")?.addEventListener("input", (e) => { const b = r.querySelector("[data-rgbuy]"); if (b) b.style.display = e.target.value.trim() ? "" : "none"; });
     r.getElementById("rgdel")?.addEventListener("click", () => x && this._rgDelete(x));
     r.getElementById("rg_do")?.addEventListener("click", this._once(`rgdone|${x && x.uid}`, async () => { const ok = x && (await this._rgDone(x.uid)); if (ok) { Object.assign(s, { modal: null, rgEdit: null }); this._render(); } return ok; }));
   },
