@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: the same rule as data_extraction_rules.xml's cloud backup (photos out: past 25 MB nothing is backed up) -->
+<full-backup-content>
+    <exclude domain="file" path="fishroom/ha-auth.json" />
+    <exclude domain="file" path="fishroom/ha-auth-pending.json" />
+    <exclude domain="root" path="app_webview/Default/IndexedDB" />
+    <exclude domain="root" path="app_webview/IndexedDB" />
+    <exclude domain="external" path="Pictures" />
+</full-backup-content>

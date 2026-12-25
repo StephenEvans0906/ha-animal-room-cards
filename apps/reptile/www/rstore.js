@@ -267,7 +267,9 @@
 
   // a backup file's content, checked: { ok, lists, settings, photos, counts } or { ok: false, error }
   function readBackup(text) {
-    const b = parse(String(text || "").replace(/^\uFEFF/, ""));
+    const raw = String(text || "").replace(/^\uFEFF/, ""), b = parse(raw);
+    // a backup cut short (a download or copy that stopped part way) or changed: said as such, never "not a backup"
+    if (b === undefined && raw.includes(`"format":"${FORMAT}"`)) return { ok: false, error: "This Backup File Is Damaged Or Cut Off: Nothing Was Changed" };
     if (!isObj(b) || b.format !== FORMAT) return { ok: false, error: `This Isn't A ${APP()} Backup File` };
     if (!(b.version <= VERSION)) return { ok: false, error: "This Backup Is From A Newer Version: Update The App First" };
     const lists = {};

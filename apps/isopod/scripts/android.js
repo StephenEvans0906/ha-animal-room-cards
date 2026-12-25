@@ -167,6 +167,10 @@ if (!/android\.media\.action\.IMAGE_CAPTURE/.test(man)) {
 }
 if (!/android\.media\.action\.IMAGE_CAPTURE/.test(man)) fail('AndroidManifest.xml: could not add the camera query');
 if (/android\.permission\.CAMERA"/.test(man)) fail('AndroidManifest.xml: CAMERA must not be declared (Capacitor would then need it at run time)');
+// Android's own backup: photos out of Google's cloud backup (its 25 MB limit drops everything past it), the sign-in never
+// moved (native/android/res/xml/data_extraction_rules.xml and backup_rules.xml; test1803)
+if (!/android:dataExtractionRules=/.test(man)) man = man.replace(/<application\b/, '<application\n        android:dataExtractionRules="@xml/data_extraction_rules"\n        android:fullBackupContent="@xml/backup_rules"');
+if (!/android:dataExtractionRules="@xml\/data_extraction_rules"/.test(man) || !/android:fullBackupContent="@xml\/backup_rules"/.test(man)) fail('AndroidManifest.xml: could not point the backup at the backup rules');
 write(manFile, man);
 
 // 8. web files and plugins into the project
