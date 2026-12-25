@@ -148,7 +148,7 @@
   // restore has everything
   function backupDoc({ skipSamples = false } = {}) {
     const l = store.lists, keep = skipSamples ? notSample() : () => true;
-    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks.filter((x) => keep("tanks", x)), log: l.log.filter((x) => keep("log", x)), supplies: l.supplies.filter((x) => keep("supplies", x)), deleted: l.deleted, notes: [] }, sitter: SITTER };
+    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks.filter((x) => keep("tanks", x)), log: l.log.filter((x) => keep("log", x)), supplies: l.supplies.filter((x) => keep("supplies", x)), deleted: l.deleted, notes: [] }, sitter: SITTER, remind: { on: pref("remind") === "on", at: /^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00" } };
   }
   // the backup file: the lists plus every photo on this phone (photos stay on the phone otherwise, never synced)
   const PHOTO_KEY = /^(tank:iso-[^:]+|row:iso-[^:]+:[^:]+)$/, PHOTO_DATA = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
@@ -175,7 +175,23 @@
     const photos = Array.isArray(doc.photos) ? doc.photos.filter((x) => x && typeof x === "object" && typeof x.key === "string" && PHOTO_KEY.test(x.key) && typeof x.data === "string" && PHOTO_DATA.test(x.data) && Number.isFinite(+x.at)).map((x) => { const o = { key: x.key, at: +x.at, data: x.data }; if (typeof x.cap === "string" && x.cap.trim()) o.cap = x.cap.trim().slice(0, 140); if (x.cover === true) o.cover = true; return o; }) : [];
     // the Pet Sitter Sheet's details (newer backups): a backup made before them has none, and the phone's are kept
     const sitter = doc.sitter && typeof doc.sitter === "object" && !Array.isArray(doc.sitter) ? sitterNorm(doc.sitter) : null;
-    return { ok: true, parsed, photos, sitter };
+    // the daily reminder (newer backups, test1904): {on, at "HH:MM"}; a backup made before it has none, and the phone's
+    // setting is kept
+    const rm = doc.remind, remind = rm && typeof rm === "object" && typeof rm.on === "boolean" ? { on: rm.on, at: /^([01]\d|2[0-3]):[0-5]\d$/.test(rm.at || "") ? rm.at : "09:00" } : null;
+    return { ok: true, parsed, photos, sitter, remind };
+  }
+  // a restored reminder setting: on a new phone, notifications are asked for (the tap on Replace Everything); if they're
+  // blocked, reminders stay off and the toast says so. Returns a note for the toast ("" when nothing to say).
+  async function remindRestore(rm, ask) {
+    if (!rm) return "";
+    pref("remindAt", rm.at);
+    if (!rm.on) { pref("remind", null); await remSchedule(); return ""; }
+    if (LN) {
+      try { let p = await LN.checkPermissions(); if (p.display !== "granted" && ask) p = await LN.requestPermissions(); if (p.display !== "granted") { pref("remind", null); await remSchedule(); return " · 🔕 Reminders Off: Allow Notifications, Then Turn Them On In More"; } }
+      catch (e) { /* (the phone couldn't say: the setting is kept as the backup has it) */ }
+    }
+    pref("remind", "on"); await remSchedule();
+    return "";
   }
   async function restore(text) {
     const r = readBackup(text);
@@ -196,25 +212,28 @@
         });
         if (card && card._dropUndos) card._dropUndos();
         if (r.sitter) { try { await sitterSave(r.sitter); } catch (e) { toast(`⚠️ Sitter Details Not Restored: ${(e && e.message) || e}`); } }
-        // photos: added after the lists are safe; a photo that can't be kept doesn't undo the restore
-        let phNote = "";
+        let remNote = ""; try { remNote = await remindRestore(r.remind, true); } catch (e) { remNote = ""; }
+        // photos: added after the lists are safe; a photo that can't be kept doesn't undo the restore. Which ones were
+        // added is noted, so Undo Restore takes exactly those away again (with their photo files, test1901).
+        let phNote = ""; restoredPhotos = [];
         if (np) {
-          try { const ph = ARC.photos; if (!ph || !ph.available()) throw new Error("this phone can't keep photos"); const n = await ph.restore(r.photos); phNote = ` · ${n} ${n === 1 ? "Photo" : "Photos"}`; if (card && card._phFill) card._phFill(); }
+          try { const ph = ARC.photos; if (!ph || !ph.available()) throw new Error("this phone can't keep photos"); const ids = () => (typeof ph.index === "function" ? ph.index() : ph.all()); const had = await ids().then((l) => new Set(l.map((x) => x.id)), () => null); const n = await ph.restore(r.photos); restoredPhotos = had ? (await ids().catch(() => [])).filter((x) => x.id != null && !had.has(x.id)).map((x) => x.id) : []; /* (when what was here can't be read, Undo Restore leaves the photos alone: never one of the phone's own) */ phNote = ` · ${n} ${n === 1 ? "Photo" : "Photos"}`; if (card && card._phFill) card._phFill(); }
           catch (e) { phNote = ` · ⚠️ Photos Not Restored: ${(e && e.message) || e}`; }
         }
         local.notify(); closeSheet();
         pref("restoredAt", String(Date.now()));
         /*@test*/if (LINK) LINK.imported();/*@end-test*/
-        toast({ message: `✅ Restored: ${c.tanks} ${c.tanks === 1 ? "Colony" : "Colonies"}, ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}${phNote}`, duration: 12000, action: { text: "Undo Restore", action: undoRestore } });
+        toast({ message: `✅ Restored: ${c.tanks} ${c.tanks === 1 ? "Colony" : "Colonies"}, ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}${phNote}${remNote}`, duration: 12000, action: { text: "Undo Restore", action: undoRestore } });
       } catch (e) { $("rgo").disabled = false; toast(`⚠️ Not Restored: ${(e && e.message) || e}`); }
     };
     return true;
   }
+  let restoredPhotos = []; // (the ids of the photos the last restore added: Undo Restore removes them)
   async function undoRestore() {
     let t = null; try { t = await store.backend.read("before-restore.json"); } catch (e) { t = null; }
     const r = t ? readBackup(t, { allowEmpty: true }) : { ok: false, error: "There's no copy from before the restore." };
     if (!r.ok) { toast(`⚠️ Couldn't Undo: ${r.error}`); return; }
-    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); if (r.sitter) await sitterSave(r.sitter); pref("restoredAt", null); local.notify(); /*@test*/if (LINK) LINK.imported();/*@end-test*/ toast("↩️ Undone: Your Data Is Back As It Was"); }
+    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); if (r.sitter) await sitterSave(r.sitter); await remindRestore(r.remind, false).catch(() => {}); if (restoredPhotos.length && ARC.photos && ARC.photos.removeMany) { const ids = restoredPhotos; restoredPhotos = []; await ARC.photos.removeMany(ids).catch(() => {}); if (card && card._phFill) card._phFill(); } pref("restoredAt", null); local.notify(); /*@test*/if (LINK) LINK.imported();/*@end-test*/ toast("↩️ Undone: Your Data Is Back As It Was"); }
     catch (e) { toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
   }
   $("file").addEventListener("change", (e) => {
@@ -406,7 +425,7 @@
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
   }
-  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, remPlan: () => remPlan(), action, toast, shareB64, sitterLoad, sitterSave, sitterRead, info, restore, readBackup, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), action, toast, shareB64, sitterLoad, sitterSave, sitterRead, info, restore, readBackup, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
@@ -579,8 +598,23 @@
     await sitterRead();
     if (store.lists.tanks.some((x) => !isSampleIt(x))) pref("hintFirst", "1"); // a phone with colonies already never sees first-run hints
     startCard();
+    startPhotoFiles();
     /*@test*/loadLink();/*@end-test*/
   })();
+  // ---------- photo files (Android and iPhone, test1901): every photo also has a file of its own ----------
+  // Siphon's photokeeper.js (lib/photokeeper.js): photos/<name>.json in the app's folder, beside fishroom/. The page's
+  // storage (IndexedDB) stays the copy the card reads; the files are the durable copy: iOS may clear a web view's storage
+  // and an iPhone backup may leave it out, and on Android a cleared web view or a phone-to-phone move brings them back.
+  // At start-up a phone whose page storage has no photos gets them back from the files; existing photos get their files
+  // a few seconds after start (the one-time move). A file is removed only with its photo. Android's cloud backup leaves
+  // photos/ out (native/android/res/xml: the 25 MB limit); backup files keep every photo as before.
+  let KEEPER = null;
+  function startPhotoFiles() {
+    const PK = window.SiphonPhotoKeeper, ph = ARC.photos;
+    if (!native || KEEPER || !PK || !P.Filesystem || !ph || !ph.available()) return;
+    KEEPER = PK.photoKeeper({ fs: P.Filesystem, photos: ph, firstWait: 8000, onRestored: (n) => { if (card && card._phFill) card._phFill(); render(); toast(`✅ ${n} ${n === 1 ? "Photo" : "Photos"} Put Back From This Phone's Photo Files`); }, onError: () => { /* (tried again with the next change) */ } });
+    KEEPER.started = KEEPER.start().catch(() => {});
+  }
   /*@test*/
   function loadLink() {
     if (LINK || !TEST || IOS) return;

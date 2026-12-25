@@ -13,7 +13,7 @@ const www = process.env.ISO_WWW ? path.resolve(process.env.ISO_WWW) : path.join(
 fs.rmSync(www, { recursive: true, force: true });
 fs.mkdirSync(path.join(www, "lib"), { recursive: true });
 // shared files, as they are
-const SHARED = { "cards/shared.js": "lib/shared.js", "app/www/isopodlogic.js": "lib/isopodlogic.js", "cards/isopod-room-card.js": "lib/isopod-room-card.js", "cards/phototimeline.js": "lib/phototimeline.js", "app/www/store.js": "lib/store.js", "cards/journal.js": "lib/journal.js", "app/www/sitter.js": "lib/sitter.js" };
+const SHARED = { "cards/shared.js": "lib/shared.js", "app/www/isopodlogic.js": "lib/isopodlogic.js", "cards/isopod-room-card.js": "lib/isopod-room-card.js", "cards/phototimeline.js": "lib/phototimeline.js", "app/www/store.js": "lib/store.js", "cards/journal.js": "lib/journal.js", "app/www/sitter.js": "lib/sitter.js", "app/www/photokeeper.js": "lib/photokeeper.js" };
 for (const [from, to] of Object.entries(SHARED)) fs.copyFileSync(path.join(root, from), path.join(www, to));
 for (const f of fs.readdirSync(path.join(here, "src"))) fs.copyFileSync(path.join(here, "src", f), path.join(www, f));
 const release = process.env.ISO_RELEASE === "1";

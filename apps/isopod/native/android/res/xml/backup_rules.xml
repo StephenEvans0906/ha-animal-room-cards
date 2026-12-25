@@ -5,5 +5,6 @@
     <exclude domain="file" path="fishroom/ha-auth-pending.json" />
     <exclude domain="root" path="app_webview/Default/IndexedDB" />
     <exclude domain="root" path="app_webview/IndexedDB" />
+    <exclude domain="file" path="photos" />
     <exclude domain="external" path="Pictures" />
 </full-backup-content>
