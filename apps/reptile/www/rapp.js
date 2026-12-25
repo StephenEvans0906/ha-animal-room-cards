@@ -219,7 +219,8 @@
   // feeders (worked out ahead from the same model); a day with nothing due gets none. Quiet hours: never 10 PM–7 AM.
   // Inexact (isExactNotification: false, as Siphon's): the manifest leaves the exact-alarm permission out, and without it the
   // plugin would open Android 12+'s "Alarms & reminders" screen on every schedule (each resume). Android may move a daily
-  // reminder by some minutes; allowWhileIdle still lets it through Doze and battery saver.
+  // reminder by some minutes; allowWhileIdle still lets it through Doze and battery saver. extra.wall is the clock time, so
+  // after a time-zone change ReminderZoneReceiver.java moves it to that time where the phone is now (test1930).
   const QUIET_FROM = 22, QUIET_TO = 7, REM_IDS = [7100, 7101, 7102, 7103, 7104, 7105, 7106];
   const remHour = () => { const h = Math.round(+((db.settings.remind || {}).hour)); return h >= QUIET_TO && h < QUIET_FROM ? h : 8; };
   const hourLabel = (h) => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
@@ -244,7 +245,7 @@
       if (care.length > 4) parts.push(`${care.length - 4} more care tasks.`);
       fz.forEach((f) => parts.push(`${f.f.name} are used up.`));
       const n = feeds.length + care.length + rows.filter((x) => ["dose", "gear", "bulb", "weigh"].includes(x.kind)).length;
-      out.push({ id: REM_IDS[i], title: n ? `${n} ${n === 1 ? "Thing" : "Things"} Due Today` : "Freezer Needs Restocking", body: parts.join(" "), schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra: { tab: "today" }, smallIcon: "ic_stat_reptile" });
+      out.push({ id: REM_IDS[i], title: n ? `${n} ${n === 1 ? "Thing" : "Things"} Due Today` : "Freezer Needs Restocking", body: parts.join(" "), schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra: { tab: "today", wall: `${day}T${String(h).padStart(2, "0")}:00` }, smallIcon: "ic_stat_reptile" });
     }
     return out;
   }

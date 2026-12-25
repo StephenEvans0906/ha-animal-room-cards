@@ -455,6 +455,7 @@
   // ---------- phone reminders: one a day at the chosen time, on days something is due (the next 14 days) ----------
   // Inexact (isExactNotification: false, as Siphon's): with exact alarms not allowed (Android 12+; the manifest drops the
   // permission, scripts/android.js) the plugin would open "Alarms & reminders" on every schedule. allowWhileIdle: Doze.
+  // extra.wall: the clock time, kept after a time-zone change by native ReminderZoneReceiver.java (test1930).
   const LN = P.LocalNotifications || null, REM_IDS = Array.from({ length: 14 }, (_, i) => 9100 + i);
   const remOn = () => pref("remind") === "on", remAt = () => (/^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00");
   const hourLabel = (hm) => { const h = +hm.slice(0, 2); return `${h % 12 || 12}:${hm.slice(3)} ${h < 12 ? "AM" : "PM"}`; };
@@ -468,7 +469,7 @@
       const [y, m, dd] = d.date.split("-").map(Number), at = new Date(y, m - 1, dd, hh, mm, 0, 0);
       if (at.getTime() <= now + 60000) return;
       const n = new Set(d.items.map((x) => x.bin)).size;
-      out.push({ id: REM_IDS[i], title: `🪲 ${n} ${n === 1 ? "Colony" : "Colonies"} To Tend Today`, body: d.named.join(" · ").slice(0, 240), schedule: { at, allowWhileIdle: true }, isExactNotification: false });
+      out.push({ id: REM_IDS[i], title: `🪲 ${n} ${n === 1 ? "Colony" : "Colonies"} To Tend Today`, body: d.named.join(" · ").slice(0, 240), schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra: { wall: `${d.date}T${remAt()}` } });
     });
     return out;
   }
