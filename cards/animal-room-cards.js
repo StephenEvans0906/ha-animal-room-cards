@@ -3429,7 +3429,8 @@ class FishRoomCard extends RoomCardBase {
   // A use counts against the amount set at `at` (ms) when it was logged after then and isn't dated before that day.
   _supRun(d, uses, co2Gear, today) {
     const R = SUPRUN, raw = numOrNull(d.qty), out = { qty: raw, runLow: false };
-    const since = (at, day) => (u) => at > 0 && u.ts > at && (!realDate(day) || u.date >= day);
+    // (an entry with no logged time, from an older script: counted from the day after)
+    const since = (at, day) => (u) => at > 0 && (u.ts ? u.ts > at && (!realDate(day) || u.date >= day) : realDate(day) && u.date > day);
     const bottle = R.sizeMl(d);
     if (bottle) {
       const at = Number(d.mlAt) || 0, base = numOrNull(d.ml0) != null ? Math.max(0, numOrNull(d.ml0)) : bottle;
@@ -3468,7 +3469,7 @@ class FishRoomCard extends RoomCardBase {
     if (q == null || q === "" || isNaN(+q)) return null;
     const x = this._model().supplies.find((y) => y.uid === uid);
     if (!x || !x.counted || !at) return +q;
-    const used = x.cUses.filter((u) => u.ts > at && (!realDate(day) || u.date >= day)).reduce((n, u) => n + u.n, 0);
+    const used = x.cUses.filter((u) => (u.ts ? u.ts > at && (!realDate(day) || u.date >= day) : realDate(day) && u.date > day)).reduce((n, u) => n + u.n, 0);
     return Math.max(0, +(+q - used).toFixed(3));
   }
   // save changes to a supply, no toast: {ok, d, name} or {ok:false, error}
@@ -3579,7 +3580,9 @@ class FishRoomCard extends RoomCardBase {
   _supDoseNote(data) {
     if (!data || data.type !== "dose" || !data.what) return "";
     const x = this._supMatch(data.what), m = x && this._model().supplies.find((y) => y.uid === x.uid); if (!m) return "";
-    const ex = data.extra || {};
+    const ex = data.extra || {}, day = realDate(data.date) ? data.date : todayStr();
+    // (backdated to before the bottle or the count was set: it doesn't come off)
+    if (m.liquid ? realDate(m.mlDay) && day < m.mlDay : realDate(m.qDay) && day < m.qDay) return "";
     if (m.liquid) {
       const ml = SUPRUN.toMl(ex.amount, ex.unit);
       return ml ? ` · ${m.name}: ${mlTxt(Math.max(0, m.mlLeft - ml))} Left` : "";

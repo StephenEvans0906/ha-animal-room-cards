@@ -52,6 +52,11 @@ const { boot } = require("./suprun-rig.js");
   // a dose dated before the bottle was started (backdated) is the old bottle's
   await b.dose("Black Rose", "Easy Green", 10, "mL", "2026-12-18");
   assert.strictEqual(b.sup("Easy Green").mlLeft, 495.07, "backdated: not this bottle");
+  assert.strictEqual(card._supDoseNote({ type: "dose", what: "Easy Green", date: "2026-12-18", extra: { amount: 10, unit: "mL" } }), "", "nor does its toast say so");
+  // an entry with no logged time (an older script): counted only from the day after the bottle's day
+  await b.local.hass.callService("todo", "add_item", { entity_id: "todo.fish_log", item: "2026-12-20 · Black Rose · Dose · Easy Green", description: JSON.stringify({ id: "old-1", tankId: "black-rose", type: "dose", what: "Easy Green", amount: 9, unit: "mL", date: "2026-12-20", sortKey: 1 }) });
+  await b.tick(40);
+  assert.strictEqual(b.sup("Easy Green").mlLeft, 495.07, "no time, the bottle's own day: not counted");
   // a dose of another product doesn't touch it; "Easy Green Plus"-style longer names still match the one supply
   await b.dose("Black Rose", "Thrive", 5, "mL");
   assert.strictEqual(b.sup("Easy Green").mlLeft, 495.07);
