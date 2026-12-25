@@ -31,7 +31,7 @@ const tracked = cp.execFileSync("git", ["ls-files", "apps/reptile"], { cwd: path
 for (const f of tracked) { const t = fs.readFileSync(path.join(__dirname, "..", f), "utf8"); assert.ok(!t.includes(cfg.appId), `${f} repeats the app ID: keep it only in app.config.json`); }
 // workflow
 const wf = R(".github/workflows/reptile-apk.yml");
-assert.ok(/branches: \[claude\/app-reptile\]/.test(wf));
+assert.ok(/branches: \[main\]/.test(wf), "builds from main");
 assert.ok(!/app-latest|play-latest/.test(wf), "never touches Siphon's releases");
 // the web app loads only its own files
 const html = R("apps/reptile/www/index.html");

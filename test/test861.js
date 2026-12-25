@@ -64,7 +64,7 @@ for (const e of ["app/ios/App/App/Siphon.entitlements", "app/ios/App/Widgets/Sip
 let tracked = [];
 try { tracked = cp.execSync("git ls-files", { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).split("\n"); } catch (e) { /* not a git checkout */ }
 const keys = tracked.filter((f) => /\.(jks|keystore|p8|p12|mobileprovision|pem)$|siphon-upload-password/i.test(f));
-assert.deepStrictEqual(keys.filter((f) => f !== "app/android/app/debug.keystore"), [], "no signing keys: " + keys);
+assert.deepStrictEqual(keys.filter((f) => !["app/android/app/debug.keystore", "apps/reptile/android/app/debug.keystore"].includes(f)), [], "no signing keys: " + keys);
 
 // 7. the emoji re-draw (applayout.js iconize) refuses markup whose attributes hold < or >
 const lay = read("cards/applayout.js");
