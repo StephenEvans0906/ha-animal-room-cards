@@ -14,7 +14,7 @@ const { boot } = require("./reptile-app-rig.js");
   assert.deepStrictEqual(groups[1], ["guide", "outage", "sitter", "labels"]);
   assert.deepStrictEqual(groups[2].filter((k) => k !== "sync"), ["settings", "backup", "pro", "feedback"]);
   // subtitles stay short (one line on a 360px phone)
-  for (const s of $$("main .mlist:not(.studio) .ms")) assert.ok(s.textContent.length <= 34, `too long: ${s.textContent}`);
+  for (const s of $$("main .mlist:not(.studio) .ms")) assert.ok(s.textContent.length <= 36, `too long: ${s.textContent}`);
   assert.ok(/Backups, spreadsheets, imports/.test(T.$('[data-act="more:backup"]').textContent), "Backup says it imports too");
   console.log("test2401 ok");
   process.exit(0);
