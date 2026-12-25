@@ -35,10 +35,11 @@ To turn the Reptile or Isopod card into an app, follow `docs/APP_PLAYBOOK.md`.
    Whenever a push builds a new APK, put the download link and build number in that reply, every time (Stephen
    doesn't want to scroll for it): https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/app-latest/fish-room.apk
    (the build number is in the `app-latest` release notes).
-5. Ping his phone whenever a job finishes (done, failed, or stopped to wait for him), because he often
-   isn't watching: call `notify.mobile_app_stephen_s_phone` (ha-mcp `ha_call_service`) with
-   `title` like "🛠️ Workshop: done" / "🛠️ Workshop: needs you" and a one-line `message` (under ~90
-   characters so it isn't cut off), plus `data: {channel: "Workshop", tag: "workshop"}`. When the job built a new APK, also add
+5. Ping his phone only when a job ran 30 minutes or more, or is stopped waiting for him (Stephen, 24 Dec 2026:
+   71 pings in two days was too many). At most one "done" ping every 2 hours per chat: a run of builds gets one ping
+   at the end. Shorter jobs just get the reply in the chat. To ping, call `notify.mobile_app_stephen_s_phone` (ha-mcp `ha_call_service`) with
+   `title` like "🛠️ Workshop: done" / "🛠️ Workshop: needs you" and a one-line `message` (60 characters
+   or less so it isn't cut off), plus `data: {channel: "Workshop", tag: "workshop"}`. When the job built a new APK, also add
    `clickAction` with the APK link to `data`, so tapping the ping downloads it. One ping per job,
    not per step. Never send these to anyone else. From 10 PM to 7 AM Arizona time (Stephen, 23 Dec 2026)
    the ping must be silent: use `channel: "Workshop Quiet"` and add `importance: "low"` (same tag). Check the time with
