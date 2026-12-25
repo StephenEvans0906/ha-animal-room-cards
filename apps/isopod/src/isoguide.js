@@ -4,7 +4,8 @@
 // The data (isoguide-data.js, window.ISOPOD_GUIDE_DATA) is loaded the first time something needs it.
 // What a colony (todo.isopods item) gets when it is linked: `guide` (an entry id), `tgt` {moist: "dry" | "medium" |
 // "humid", t: [low, high] °F} (its care targets; editable in Edit Bin) and, when it has no care card of its own yet, `care`
-// written from the entry (care.guide = the id). Tests: test1060-1069, test1120-1139.
+// written from the entry (care.guide = the id). Tests: test1060-1069, test1120-1139; Mixes Well With, Compare, Use These Settings, Your Colonies / Recently Viewed
+// (localStorage leaflitter/guide.recent): test1304-1306.
 // Provenance: each entry's `src` keys name rows of window.ISOPOD_GUIDE_SRC ({key: [label, url]}) and `checked` says when
 // (a morph adds its species' sources to its own). Entries with kind "springtail" are springtail cultures: shown and
 // searchable in the guide, never offered as an isopod colony's species.
@@ -223,6 +224,82 @@
   // a care card the guide may replace: none, a failed research, or one the guide wrote and nobody edited since
   const replaceable = (care) => !care || typeof care !== "object" || !!care.error || (!!care.guide && !care.edited);
 
+  // ---------- Mixes Well With (only from the entries' fields: moist, t, spring, breed, temper, g, of, kind) ----------
+  const LV = { dry: 0, medium: 1, humid: 2 };
+  // the °F two ranges share, [lo, hi], or null
+  const overlap = (a, b) => { if (!Array.isArray(a) || !Array.isArray(b) || a.length !== 2 || b.length !== 2) return null; const lo = Math.max(+a[0], +b[0]), hi = Math.min(+a[1], +b[1]); return lo <= hi ? [lo, hi] : null; };
+  const MIN_SHARE = 5; // °F two ranges must share to count as suiting each other
+  // a springtail culture in an isopod's bin: its moisture the same as the bin's or one step damper (it then lives on the
+  // damp side), and at least MIN_SHARE °F of their temperatures shared; damp: only on the damp side (wetter culture, or
+  // the isopod's spring "caution")
+  const suits = (iso, sp) => {
+    const d = LV[sp.moist] - LV[iso.moist], ov = overlap(iso.t, sp.t);
+    if (!(d >= 0 && d <= 1) || !ov || ov[1] - ov[0] < MIN_SHARE) return null;
+    return { t: ov, damp: d === 1 || iso.spring === "caution" };
+  };
+  const isoSpecies = () => LIST.filter((x) => !isSpring(x) && !x.morphOf);
+  const byName = (a, b) => a.n.localeCompare(b.n);
+  // → {springtails: [{id, n, t, damp, why}], isopods: [{id, n, g}] (springtail entries), genera: [[genus, count]],
+  //    fast: [{id, n}] (fast breeders with the same moisture and shared temperatures that would outcompete it),
+  //    notes: [sentences], reason (why no springtails / isopods are listed), rows: [[label, value]]}
+  const mixes = (e) => {
+    const out = { springtails: [], isopods: [], genera: [], fast: [], notes: [], reason: "", rows: [] };
+    if (!e) return out;
+    if (isSpring(e)) {
+      out.isopods = isoSpecies().filter((x) => suits(x, e)).sort(byName).map((x) => ({ id: x.id, n: x.n, g: x.g }));
+      const per = new Map(); out.isopods.forEach((x) => per.set(x.g, (per.get(x.g) || 0) + 1));
+      out.genera = [...per.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      const lv = { humid: "humid and medium", medium: "medium and dry", dry: "dry" }[e.moist] || "";
+      if (out.isopods.length) out.notes.push(`Suits ${out.isopods.length} isopod species in the guide: ${lv} bins that share at least ${MIN_SHARE}°F of ${range(e.t)}.`);
+      else out.reason = `No isopod in the guide shares its moisture and at least ${MIN_SHARE}°F of ${range(e.t)}.`;
+      out.notes.push("Morphs take their species' care, so they suit it too.");
+      out.rows = [["Isopod Species", String(out.isopods.length)], ["Genera", out.genera.map(([g, n]) => `${g} (${n})`).join(", ")]].filter(([, v]) => v && v !== "0");
+      return out;
+    }
+    out.springtails = LIST.filter(isSpring).map((sp) => { const f = suits(e, sp); return f ? { id: sp.id, n: sp.n, t: f.t, damp: f.damp, why: `Shares ${range(f.t)}. ${f.damp ? "Only on the damp side." : "Same moisture."}` } : null; }).filter(Boolean).sort(byName);
+    if (!out.springtails.length) out.reason = `None of the guide's springtail cultures shares its moisture and at least ${MIN_SHARE}°F of ${range(e.t)}.`;
+    if (e.spring === "caution") out.notes.push("Springtails only last on the damp side of its bin.");
+    out.notes.push("Keep it in its own bin: when two species share one, one usually outcompetes the other.");
+    const sp = e.morphOf ? byId(e.morphOf) : e;
+    if (isoSpecies().some((x) => x.g === e.g && x.id !== sp.id)) out.notes.push(`Other ${e.g} species may hybridize with it, another reason to keep them apart.`);
+    if (e.morphOf) out.notes.push(`Morphs of ${e.ofN} interbreed: keep each morph line in its own bin so it stays true.`);
+    else if ((MORPHS.get(e.id) || []).length) out.notes.push("Its morphs interbreed with it: keep each morph line in its own bin so it stays true.");
+    if (e.temper === "molts") out.notes.push("It may eat molting isopods, so it is no tankmate for other isopods.");
+    if (e.breed === "Fast") out.notes.push("It breeds fast and would crowd out a slower species in a shared bin.");
+    else if (e.breed === "Slow" || e.breed === "Moderate") {
+      out.fast = isoSpecies().filter((x) => x.breed === "Fast" && x.id !== sp.id && x.moist === e.moist && (() => { const ov = overlap(x.t, e.t); return ov && ov[1] - ov[0] >= MIN_SHARE; })()).sort(byName).map((x) => ({ id: x.id, n: x.n }));
+    }
+    out.rows = [["Springtails", out.springtails.map((x) => x.n).join(", ") || "None Listed"], ["Other Isopods", "Keep Species Separate"], ...(out.fast.length ? [["Would Outcompete It", out.fast.map((x) => x.n).join(", ")]] : [])];
+    return out;
+  };
+
+  // ---------- Compare 2 ----------
+  const NONE = "Not Listed";
+  const CMP = [
+    ["Difficulty", "diff", (e) => e.diff],
+    ["Moisture", "moist", (e) => (MOIST[e.moist] ? `${about(e, "moist")}${MOIST[e.moist]}` : "")],
+    ["Temp", "t", (e) => (range(e.t) ? `${about(e, "t")}${range(e.t)}` : "")],
+    ["Ventilation", "vent", (e) => (e.vent ? `${about(e, "vent")}${e.vent}` : "")],
+    ["Adult Size", "sz", (e) => (e.sz ? `${about(e, "sz")}${+e.sz} in` : "")],
+    ["Breeding Speed", "breed", (e) => (e.breed ? `${about(e, "breed")}${e.breed}` : "")],
+    ["Protein", "pro", (e) => e.pro || ""],
+    ["Temperament", "temper", (e) => (TEMPER[e.temper] ? `${about(e, "temper")}${TEMPER[e.temper]}` : "")],
+    ["Springtails", "spring", (e) => SPRING[e.spring] || ""],
+    ["Price", "price", (e) => (PRICE[e.price] ? `${PRICE[e.price]} (Varies)` : "")],
+  ];
+  // → {a, b, rows: [{label, key, a, b, diff}], overlap: [lo, hi] | null, overlapText}
+  const compare = (a, b) => {
+    if (!a || !b) return null;
+    const rows = CMP.map(([label, key, f]) => ({ label, key, a: f(a) || NONE, b: f(b) || NONE, diff: JSON.stringify(a[key] ?? null) !== JSON.stringify(b[key] ?? null) }));
+    const ov = overlap(a.t, b.t);
+    return { a, b, rows, overlap: ov, overlapText: ov ? `Overlap ${range(ov)}` : "No Overlap" };
+  };
+
+  // ---------- Recently Viewed (this phone only) ----------
+  const RECENT_KEY = "leaflitter/guide.recent";
+  const recent = () => { try { const a = JSON.parse(W.localStorage.getItem(RECENT_KEY) || "[]"); return Array.isArray(a) ? a.map(String).filter((id) => BY.has(id)).slice(0, 10) : []; } catch (e) { return []; } };
+  const remember = (id) => { if (!BY.has(id)) return; try { W.localStorage.setItem(RECENT_KEY, JSON.stringify([id, ...recent().filter((x) => x !== id)].slice(0, 10))); } catch (e) { /* storage full: not kept */ } };
+
   // ---------- device-only "Not This" answers ----------
   const NO_KEY = "isopod/guide.no";
   const noGet = () => { try { const a = JSON.parse(W.localStorage.getItem(NO_KEY) || "[]"); return Array.isArray(a) ? a.map(String) : []; } catch (e) { return []; } };
@@ -234,7 +311,10 @@
   const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
   const factsHtml = (e) => facts(e).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("");
   const chip = (attrs, label, on) => `<button class="gchip" ${attrs} ${on === undefined ? "" : `aria-pressed="${on ? "true" : "false"}"`}>${esc(label)}</button>`;
-  const CSS = `<style>button.grow{height:auto;margin:0}.gchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.gchip{min-height:44px;padding:4px 14px;border-radius:22px;border:1px solid #4b5f40;background:#2e3b29;color:var(--w-parch,#efe6d0);font:inherit;max-width:100%;overflow-wrap:anywhere;text-align:left;cursor:pointer}.gchip[aria-pressed=true]{border-color:var(--w-gold,#c9a45c);background:#3f5a3a;font-weight:700}.grow{display:block;width:100%;text-align:left;min-height:48px;padding:8px 4px;border:0;border-top:1px solid #36452f;background:none;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}.grow small{display:block;color:var(--w-soft,#b3ab94)}.gsci{font-style:italic;color:var(--w-soft,#b3ab94);overflow-wrap:anywhere}.gnote{margin:8px 0}</style>`;
+  const CSS = `<style>button.grow{height:auto;margin:0}.gchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.gchip{min-height:48px;padding:4px 14px;border-radius:22px;border:1px solid #4b5f40;background:#2e3b29;color:var(--w-parch,#efe6d0);font:inherit;max-width:100%;overflow-wrap:anywhere;text-align:left;cursor:pointer}.gchip[aria-pressed=true]{border-color:var(--w-gold,#c9a45c);background:#3f5a3a;font-weight:700}.grow{display:block;width:100%;text-align:left;min-height:48px;padding:8px 4px;border:0;border-top:1px solid #36452f;background:none;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}.grow small{display:block;color:var(--w-soft,#b3ab94)}.gsci{font-style:italic;color:var(--w-soft,#b3ab94);overflow-wrap:anywhere}.gnote{margin:8px 0}.gsub{font-weight:700;margin:10px 0 2px;color:var(--w-leaf,#b9eaa0)}.gmix{margin:6px 0;overflow-wrap:anywhere}.gacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.gacts button{min-height:48px;flex:1 1 auto;margin:0}.gcmp{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0}.gcmp th,.gcmp td{text-align:left;vertical-align:top;padding:4px;overflow-wrap:break-word;font-weight:400}.gcmp thead th{font-weight:700;color:var(--w-leaf,#b9eaa0);padding-bottom:8px}.gcmp tbody th{color:var(--w-soft,#b3ab94);border-top:1px solid #36452f;padding-top:8px}.gcmp tbody td{padding-bottom:8px}.gcmp tbody.gdiff td{font-weight:700}.gcmp tbody.gdiff{background:rgba(185,234,160,.08)}.gdm{display:inline-block;margin-left:8px;color:var(--w-leaf,#b9eaa0);font-weight:700;font-size:.9em}</style>`;
+  // the colonies a guide entry's settings can go to: isopod bins (not springtail cultures), not archived (a bin's todo status
+  // is its tended check, not archiving)
+  const colonies = (card) => (card._items ? card._items(I_BINS) : []).map((b) => ({ b, d: parse(b.description) })).filter(({ b, d }) => b.summary && d.kind !== "springtail" && !d.archived);
 
   // the Add Species form: which guide entry the new colony takes its care from
   const addPick = (card, name) => {
@@ -315,7 +395,7 @@
       await card._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(card._stamp(I_BINS, next)) });
     } catch (err) { card._toast(`⚠️ Not Linked: ${err.message || err}`); return false; }
     const s = st(card);
-    if (s.modal === "guide") Object.assign(s, { modal: null, open: name, gSel: null, guideFor: null });
+    if (s.modal === "guide") Object.assign(s, { modal: null, open: name, gSel: null, guideFor: null, gCmp: null, gUse: null });
     const msg = `✅ Guide Linked: ${e.n} · Targets ${tgtText(next.tgt)}${fill ? " · Care Card Filled" : " · Your Care Card Kept"}`;
     const undo = async () => {
       const nowB = binOf(card, name); if (!nowB) { card._toast("⚠️ Couldn't Undo: The Colony Is Gone"); return; }
@@ -366,11 +446,81 @@
     const whole = `${all - sp} Species And Morphs${sp ? ` · ${sp} Springtail${sp === 1 ? "" : "s"}` : ""}`;
     return `<div class="muted small" id="gcount">${xs.length === all ? whole : `${xs.length} Of ${all} Shown`}</div>${xs.length ? xs.map((e) => `<button class="grow" data-gid="${esc(e.id)}">${esc(e.n)}<small>${esc(e.morphOf ? `${e.sci} morph` : isSpring(e) ? `${e.sci} · springtail` : e.sci)} · ${esc(meta(e))}</small></button>`).join("") : `<div class="muted">Nothing in the guide matches that.</div>`}`;
   };
+  // Mixes Well With, on an entry's page
+  const mixHtml = (card, e) => {
+    const m = mixes(e), gchip = (x) => chip(`data-gid="${esc(x.id)}"`, x.n);
+    const notes = m.notes.map((t) => `<div class="gmix">${esc(t)}</div>`).join("");
+    if (isSpring(e)) {
+      return `<div id="gmixes">${card._sect("Mixes Well With")}<div class="gsub" role="heading" aria-level="5">Isopods</div>
+        ${m.reason ? `<div class="gmix">${esc(m.reason)}</div>` : ""}${notes}
+        ${m.genera.length ? `<div class="gchips" role="group" aria-label="Genera It Suits">${m.genera.map(([g, n]) => chip(`data-ggen="${esc(g)}"`, `${g} (${n})`)).join("")}</div>` : ""}</div>`;
+    }
+    const FAST_MAX = 8, fast = m.fast.slice(0, FAST_MAX), more = m.fast.length - fast.length;
+    return `<div id="gmixes">${card._sect("Mixes Well With")}<div class="gsub" role="heading" aria-level="5">Springtails</div>
+      ${m.springtails.length ? m.springtails.map((x) => `<button class="grow" data-gid="${esc(x.id)}">${esc(x.n)}<small>${esc(x.why)}</small></button>`).join("") : `<div class="gmix">${esc(m.reason)}</div>`}
+      <div class="gsub" role="heading" aria-level="5">Other Isopods</div>${notes}
+      ${fast.length ? `<div class="gmix">Fast breeders with the same moisture that would outcompete it:</div><div class="gchips">${fast.map(gchip).join("")}</div>${more > 0 ? `<div class="muted small">And ${more} more (filter: Fast Breeders).</div>` : ""}` : ""}</div>`;
+  };
+  // Compare: pick another entry, then the two side by side
+  const cmpListHtml = (s, e) => {
+    const q = String(s.gCmp.q || "").trim();
+    const xs = (q ? search(q, 200, true).map((x) => byId(x.id)) : LIST.slice().sort(byName)).filter((x) => x && x.id !== e.id);
+    return xs.length ? xs.map((x) => `<button class="grow" data-gcw="${esc(x.id)}">${esc(x.n)}<small>${esc(x.morphOf ? `${x.sci} morph` : isSpring(x) ? `${x.sci} · springtail` : x.sci)} · ${esc(meta(x))}</small></button>`).join("") : `<div class="muted">Nothing in the guide matches that.</div>`;
+  };
+  const cmpHtml = (card, e) => {
+    const s = st(card), o = s.gCmp.with && byId(s.gCmp.with);
+    const back = `<button class="link small" id="gcback">‹ ${esc(e.n)}</button>`;
+    if (!o) {
+      return `${back}<div class="muted small">Pick another species, morph or culture to compare with ${esc(e.n)}.</div>
+        <input id="gcq" placeholder="Search Name, Morph Or Genus" aria-label="Search For One To Compare" value="${esc(s.gCmp.q || "")}" autocomplete="off">
+        <div id="gclist">${cmpListHtml(s, e)}</div>`;
+    }
+    const c = compare(e, o), nd = c.rows.filter((r) => r.diff).length;
+    // each care item is its own row group: its name across the top, the two values side by side under it (two columns
+    // leave room for 200% text)
+    const grp = (key, diff, label, cells) => `<tbody class="${diff ? "gdiff" : "gsame"}" data-row="${esc(key)}"><tr><th colspan="2" scope="rowgroup">${esc(label)}${diff ? `<span class="gdm">≠ Differs</span>` : ""}</th></tr><tr>${cells}</tr></tbody>`;
+    const body = c.rows.map((r) => grp(r.key, r.diff, r.label, `<td>${esc(r.a)}</td><td>${esc(r.b)}</td>`) + (r.key === "t" ? grp("overlap", !c.overlap, "Temp Overlap", `<td colspan="2" id="gcov">${esc(c.overlapText)}</td>`) : "")).join("");
+    return `${back}<div class="muted small" id="gcsum">${nd ? `${nd} of ${c.rows.length} differ: marked ≠ Differs.` : "Everything listed here is the same."}</div>
+      <table class="gcmp" id="gcmptab"><caption class="muted small" style="text-align:left">${esc(e.n)} And ${esc(o.n)}</caption><thead><tr><th scope="col">${esc(e.n)}</th><th scope="col">${esc(o.n)}</th></tr></thead>${body}</table>
+      <div class="gacts"><button class="primary alt" id="gcagain">Compare Another</button><button class="primary alt" data-gid="${esc(o.id)}">Open ${esc(o.n)}</button></div>`;
+  };
+  // Use These Settings: pick a colony (linked to this entry first), then confirm what it sets
+  const useHtml = (card, e) => {
+    const s = st(card), back = `<button class="link small" id="gusback">‹ ${esc(e.n)}</button>`, want = targets(e);
+    const pick = s.gUse.pick && colonies(card).find((x) => x.b.summary === s.gUse.pick);
+    if (pick) {
+      const cur = pick.d, fill = replaceable(cur.care), was = tgtText(cur.tgt), other = cur.guide && cur.guide !== e.id && byId(cur.guide);
+      const kv = (k, v) => `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`;
+      return `${back}<div class="note gnote" id="gusq">Use ${esc(e.n)}'s settings for ${esc(pick.b.summary)}?</div>
+        ${kv("Guide Link", other ? `${e.n} (Was ${other.n})` : e.n)}
+        ${kv("Care Targets", `${tgtText(want)}${was && was !== tgtText(want) ? ` (Was ${was})` : ""}`)}
+        ${kv("Care Card", fill ? "Filled From The Guide" : "Your Own Kept")}
+        <div class="muted small">${fill ? "The care card is written from the guide entry." : "This colony's care card was written or edited by you, so it stays as it is."} Undo puts everything back.</div>
+        <div class="gacts"><button class="primary" id="gusego" data-gname="${esc(pick.b.summary)}">✅ Use These Settings</button><button class="primary alt" id="guseno">Cancel</button></div>`;
+    }
+    const all = colonies(card), linked = all.filter((x) => x.d.guide === e.id), rest = all.filter((x) => x.d.guide !== e.id).sort((a, b) => a.b.summary.localeCompare(b.b.summary));
+    const rowB = (x) => `<button class="grow" data-gusepick="${esc(x.b.summary)}">${esc(x.b.summary)}<small>${esc(tgtText(x.d.tgt) ? `Now ${tgtText(x.d.tgt)}` : "No care targets yet")}${x.d.guide && byId(x.d.guide) && x.d.guide !== e.id ? esc(` · Linked to ${byId(x.d.guide).n}`) : ""}</small></button>`;
+    if (!all.length) return `${back}<div class="note gnote" id="gusnone">No isopod colonies yet. Add one from Colonies, then use these settings for it.</div>`;
+    return `${back}<div class="muted small">Pick a colony to take ${esc(e.n)}'s care targets (${esc(tgtText(want))}) and guide link.</div>
+      ${linked.length ? `${card._sect(`Linked To ${e.n}`)}${linked.map(rowB).join("")}` : ""}
+      ${rest.length ? `${card._sect(linked.length ? "Other Colonies" : "Your Colonies")}${rest.map(rowB).join("")}` : ""}`;
+  };
+  // the guide's home: Your Colonies (entries colonies are linked to) and Recently Viewed (this phone), above the search
+  const homeHtml = (card) => {
+    const s = st(card), per = new Map();
+    for (const { b, d } of colonies(card)) { const x = d.guide && byId(d.guide); if (!x || (s.guideFor && isSpring(x))) continue; if (!per.has(x.id)) per.set(x.id, []); per.get(x.id).push(b.summary); }
+    const mine = [...per.entries()].map(([id, names]) => ({ e: byId(id), names: names.sort((a, b) => a.localeCompare(b)) })).sort((a, b) => byName(a.e, b.e));
+    const rec = recent().map(byId).filter((x) => x && !(s.guideFor && isSpring(x)));
+    return `${mine.length ? `<div id="gmine">${card._sect("Your Colonies")}${mine.map(({ e, names }) => `<button class="grow" data-gid="${esc(e.id)}">${esc(e.n)}<small>${esc(names.join(", "))}</small></button>`).join("")}</div>` : ""}
+      ${rec.length ? `<div id="grecent">${card._sect("Recently Viewed")}<div class="gchips">${rec.map((x) => chip(`data-gid="${esc(x.id)}"`, x.n)).join("")}</div></div>` : ""}`;
+  };
   const modalHtml = (card) => {
     const s = st(card), forB = s.guideFor && binOf(card, s.guideFor);
     const head = (title) => `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle">${CSS}<div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${esc(title)}</div><button class="x" id="close" aria-label="Close">✕</button></div>`;
     if (!ensure(card)) return `${head("Species Guide")}<div class="muted">${failed ? "⚠️ The guide couldn't be opened on this phone." : "⏳ Loading The Guide…"}</div></div></div>`;
     const e = s.gSel && byId(s.gSel);
+    if (e && s.gCmp) return `${head(s.gCmp.with && byId(s.gCmp.with) ? "Compare" : `Compare ${e.n}`)}${cmpHtml(card, e)}</div></div>`;
+    if (e && s.gUse && !isSpring(e)) return `${head("Use These Settings")}${useHtml(card, e)}</div></div>`;
     if (e) {
       const c = careCard(e), morphs = MORPHS.get(e.id) || [];
       const rows = [["🌡️", "Temperature", c.temperature], ["🗓️", "Misting Schedule", c.mist_schedule], ["🌬️", "Ventilation", c.ventilation], ["🪵", "Substrate", c.substrate], ["🥕", "Diet", c.diet], ["🍤", "Protein & Calcium", c.protein_calcium], ["⚠️", "Watch Out", c.watch_out]].filter((x) => x[2]);
@@ -384,21 +534,26 @@
         ${e.unc.length ? `<div class="muted small">"About" marks values keepers report differently or that are known only for the genus.${isSpring(e) ? "" : " Prices vary by seller and size."}</div>` : isSpring(e) ? "" : `<div class="muted small">Prices vary by seller and size.</div>`}
         ${e.approx ? `<div class="muted small">Approximate: ${esc(e.approx)}</div>` : ""}
         ${sl ? `<div class="muted small" id="gsrc">${esc(sl)}</div>` : ""}
-        <div style="margin-top:12px">${act}</div></div></div>`;
+        ${mixHtml(card, e)}
+        <div style="margin-top:12px">${act}</div>
+        <div class="gacts"><button class="primary alt" id="gcmp">⚖️ Compare</button>${!forB && !isSpring(e) ? `<button class="primary alt" id="guseset">Use These Settings</button>` : ""}</div></div></div>`;
     }
     return `${head(forB ? `Species Guide · ${s.guideFor}` : "Species Guide")}
+      <div id="ghome">${s.gQ ? "" : homeHtml(card)}</div>
       <input id="gq" placeholder="Search Name, Morph Or Genus" aria-label="Search The Guide" value="${esc(s.gQ || "")}" autocomplete="off">
       <div class="gchips" role="group" aria-label="Show">${FILTERS.filter(([k]) => !(forB && k === "springtail")).map(([k, l]) => chip(`data-gf="${k}"`, l, (s.gF || "all") === k)).join("")}</div>
       <div id="glist">${listHtml(s)}</div></div></div>`;
   };
   const open = (card, forName) => {
-    Object.assign(st(card), { modal: "guide", guideFor: forName || null, gSel: null, gQ: "", gF: "all", open: null, editing: null, editLog: null, confirmDel: null, isoSheet: false });
+    Object.assign(st(card), { modal: "guide", guideFor: forName || null, gSel: null, gCmp: null, gUse: null, gQ: "", gF: "all", open: null, editing: null, editLog: null, confirmDel: null, isoSheet: false });
     card._render();
   };
   // ✕ / Back: the entry goes back to the list, the list (opened from a colony) back to the colony
   const closeTo = (card) => {
     const s = st(card);
     if (s.modal !== "guide") return false;
+    if (s.gUse) { if (s.gUse.pick) s.gUse.pick = null; else s.gUse = null; card._render(); return true; }
+    if (s.gCmp) { if (s.gCmp.with) s.gCmp.with = null; else s.gCmp = null; card._render(); return true; }
     if (s.gSel) { s.gSel = null; card._render(); return true; }
     if (s.guideFor && binOf(card, s.guideFor)) { Object.assign(s, { modal: null, open: s.guideFor, guideFor: null }); card._render(); return true; }
     return false;
@@ -449,13 +604,31 @@
       draw();
     }
     if (s.modal === "guide") {
-      const q = r.getElementById("gq"), list = r.getElementById("glist");
-      const bindList = () => list && list.querySelectorAll("[data-gid]").forEach((el) => el.addEventListener("click", () => { s.gSel = el.dataset.gid; card._render(); }));
-      if (q && list) q.addEventListener("input", () => { s.gQ = q.value; list.innerHTML = listHtml(s); bindList(); });
-      bindList();
+      const q = r.getElementById("gq"), list = r.getElementById("glist"), home = r.getElementById("ghome");
+      // opening an entry (from the list, the home sections, a morph, a springtail or a compared one) remembers it
+      const show = (id) => { s.gSel = id; s.gCmp = null; s.gUse = null; remember(id); card._render(); };
+      const bindIn = (box) => box && box.querySelectorAll("[data-gid]").forEach((el) => el.addEventListener("click", () => show(el.dataset.gid)));
+      if (q && list) q.addEventListener("input", () => { s.gQ = q.value; list.innerHTML = listHtml(s); bindIn(list); if (home) { home.innerHTML = s.gQ ? "" : homeHtml(card); bindIn(home); } });
+      bindIn(list);
       r.querySelectorAll("[data-gf]").forEach((el) => el.addEventListener("click", () => { s.gF = el.dataset.gf; card._render(); }));
-      r.querySelectorAll(".modal [data-gid]").forEach((el) => { if (!list || !list.contains(el)) el.addEventListener("click", () => { s.gSel = el.dataset.gid; card._render(); }); });
+      r.querySelectorAll(".modal [data-gid]").forEach((el) => { if (!list || !list.contains(el)) el.addEventListener("click", () => show(el.dataset.gid)); });
       r.getElementById("gback")?.addEventListener("click", () => { s.gSel = null; card._render(); });
+      r.querySelectorAll("[data-ggen]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { gSel: null, gCmp: null, gUse: null, gQ: el.dataset.ggen, gF: "all" }); card._render(); }));
+      // Compare
+      r.getElementById("gcmp")?.addEventListener("click", () => { s.gCmp = { q: "", with: null }; s.gUse = null; card._render(); });
+      r.getElementById("gcback")?.addEventListener("click", () => { s.gCmp = null; card._render(); });
+      r.getElementById("gcagain")?.addEventListener("click", () => { s.gCmp = { q: "", with: null }; card._render(); });
+      const cq = r.getElementById("gcq"), cl = r.getElementById("gclist"), e0 = byId(s.gSel);
+      const bindCmp = () => cl && cl.querySelectorAll("[data-gcw]").forEach((el) => el.addEventListener("click", () => { if (s.gCmp) { s.gCmp.with = el.dataset.gcw; card._render(); } }));
+      if (cq && cl && e0) cq.addEventListener("input", () => { s.gCmp.q = cq.value; cl.innerHTML = cmpListHtml(s, e0); bindCmp(); });
+      bindCmp();
+      // Use These Settings
+      r.getElementById("guseset")?.addEventListener("click", () => { s.gUse = { pick: null }; s.gCmp = null; card._render(); });
+      r.getElementById("gusback")?.addEventListener("click", () => { s.gUse = null; card._render(); });
+      r.getElementById("guseno")?.addEventListener("click", () => { s.gUse = null; card._render(); });
+      r.querySelectorAll("[data-gusepick]").forEach((el) => el.addEventListener("click", () => { if (s.gUse) { s.gUse.pick = el.dataset.gusepick; card._render(); } }));
+      const go = r.getElementById("gusego");
+      if (go && e0) go.addEventListener("click", card._once(`gusego:${go.dataset.gname}`, () => useFor(card, go.dataset.gname, e0.id)));
       r.getElementById("gaddsp")?.addEventListener("click", (ev) => {
         const e = byId(ev.currentTarget.dataset.gid2); if (!e) return;
         Object.assign(s, { modal: "add", gSel: null, guideFor: null, gPrefill: { name: e.bn || e.n, id: isSpring(e) ? undefined : e.id, kind: isSpring(e) ? "springtail" : "" } });
@@ -472,7 +645,7 @@
 
   ARC.ISOGUIDE = {
     // rules
-    load, ensure, search, match, byId, sources, srcLine, careCard, targets, facts, tgtText, tokens, replaceable,
+    load, ensure, search, match, byId, sources, srcLine, careCard, targets, facts, tgtText, tokens, replaceable, mixes, compare, recent, remember, overlap,
     get list() { return LIST; }, get ready() { return loaded; }, // count: isopod species and morphs; springCount: springtail cultures
     count: () => (loaded ? LIST.filter((e) => !isSpring(e)).length : 0), springCount: () => (loaded ? LIST.filter(isSpring).length : 0),
     // card hooks
