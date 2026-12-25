@@ -79,7 +79,7 @@ fs.copyFileSync(key, path.join(APP, 'debug.keystore'));
 const gradleFile = path.join(APP, 'build.gradle');
 let g = read(gradleFile);
 g = g.replace(/^(\s*)versionCode\b.*$/m, '$1versionCode((System.getenv("VERSION_CODE") ?: "1") as Integer)');
-g = g.replace(/^(\s*)versionName\b.*$/m, '$1versionName "1.0." + (System.getenv("VERSION_CODE") ?: "1")');
+g = g.replace(/^(\s*)versionName\b.*$/m, '$1versionName(System.getenv("VERSION_NAME") ?: "1.0." + (System.getenv("VERSION_CODE") ?: "1"))');
 if (!/targetSdkVersion\s+rootProject/.test(g)) {
   g = g.replace(/^(\s*)(minSdkVersion rootProject\.ext\.minSdkVersion)$/m, '$1$2\n$1targetSdkVersion rootProject.ext.targetSdkVersion');
 }
@@ -104,6 +104,21 @@ if (!/applicationIdSuffix/.test(g)) {
     '$1        signingConfig signingConfigs.testKey\n' +
     '$1    }');
 }
+// store builds (roomapps-play.yml): the private upload key from the LEAFLITTER_UPLOAD_* secrets, only when UPLOAD_KEYSTORE is set
+if (!/signingConfigs\.upload/.test(g)) {
+  g = g.replace(/^(\s*)signingConfigs \{/m,
+    '$1signingConfigs {\n' +
+    '$1    if (System.getenv("UPLOAD_KEYSTORE")) {\n' +
+    '$1        upload {\n' +
+    '$1            storeFile file(System.getenv("UPLOAD_KEYSTORE"))\n' +
+    '$1            storePassword System.getenv("UPLOAD_KEYSTORE_PASSWORD")\n' +
+    '$1            keyAlias System.getenv("UPLOAD_KEY_ALIAS") ?: "upload"\n' +
+    '$1            keyPassword System.getenv("UPLOAD_KEY_PASSWORD") ?: System.getenv("UPLOAD_KEYSTORE_PASSWORD")\n' +
+    '$1        }\n' +
+    '$1    }');
+  g = g.replace(/^(\s*)release \{/m, '$1release {\n$1    if (System.getenv("UPLOAD_KEYSTORE")) signingConfig signingConfigs.upload');
+}
+if (!/signingConfigs\.upload/.test(g) || !/release \{\n\s*if \(System\.getenv\("UPLOAD_KEYSTORE"\)\) signingConfig/.test(g)) fail('build.gradle: could not add the upload signing config');
 g = g.replace(/minifyEnabled true/, 'minifyEnabled false'); // shrinking can break Capacitor plugins at run time
 write(gradleFile, g);
 
@@ -130,6 +145,9 @@ if (!/android:name="\.IsoWidget"/.test(man)) {
     '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/iso_widget_info" />\n' +
     '        </receiver>$1</application>');
 }
+// Leaflitter Pro through Google Play Billing (store builds), as Siphon's manifest says it
+if (!/com\.android\.vending\.BILLING/.test(man)) man = man.replace(/(\s*)<uses-permission android:name="android\.permission\.INTERNET" \/>/, '$1<uses-permission android:name="android.permission.INTERNET" />$1<uses-permission android:name="com.android.vending.BILLING" />');
+if (!/com\.android\.vending\.BILLING/.test(man)) fail('AndroidManifest.xml: could not add the BILLING permission');
 write(manFile, man);
 
 // 8. web files and plugins into the project

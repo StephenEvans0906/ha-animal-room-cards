@@ -1,0 +1,147 @@
+name: roomapps-play
+# Builds the signed Google Play bundle of Corkbark (apps/reptile) or Leaflitter (apps/isopod) on demand:
+# Actions -> roomapps-play -> Run workflow -> pick the app. Never uploads to Google Play itself: the .aab goes to this run's
+# artifacts and to a DRAFT release (corkbark-play / leaflitter-play), to upload by hand in the Play Console.
+# Steps for the upload keys and the Play Console: docs/launch/roomapps-play-signing.md.
+# Needs four repository secrets per app (Settings -> Secrets and variables -> Actions):
+#   CORKBARK_UPLOAD_KEYSTORE_B64     the upload keystore (.jks), base64      LEAFLITTER_UPLOAD_KEYSTORE_B64
+#   CORKBARK_UPLOAD_KEYSTORE_PASSWORD  the keystore's password                LEAFLITTER_UPLOAD_KEYSTORE_PASSWORD
+#   CORKBARK_UPLOAD_KEY_ALIAS        the key's alias (usually "upload")       LEAFLITTER_UPLOAD_KEY_ALIAS
+#   CORKBARK_UPLOAD_KEY_PASSWORD     the key's password                       LEAFLITTER_UPLOAD_KEY_PASSWORD
+# versionCode is this workflow's run number (shared by both apps, so it only goes up for each). Don't rename or re-create
+# this file: the run number would start again at 1 and Google Play refuses a versionCode it has already had.
+# versionName is "1.0".
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "Which app"
+        type: choice
+        options: [corkbark, leaflitter]
+        required: true
+      pro_for_all:
+        description: "Pro for everyone: tick ONLY for the closed test. Never for production (it can't be taken back from users later)."
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: roomapps-play-${{ inputs.app }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      APP: ${{ inputs.app }}
+      DIR: ${{ inputs.app == 'corkbark' && 'apps/reptile' || 'apps/isopod' }}
+      TAG: ${{ inputs.app }}-play
+      PRO_FOR_ALL: ${{ inputs.pro_for_all && 'true' || 'false' }}
+    steps:
+      - name: Check the upload key secrets are there
+        env:
+          KS: ${{ inputs.app == 'corkbark' && secrets.CORKBARK_UPLOAD_KEYSTORE_B64 || secrets.LEAFLITTER_UPLOAD_KEYSTORE_B64 }}
+          PW: ${{ inputs.app == 'corkbark' && secrets.CORKBARK_UPLOAD_KEYSTORE_PASSWORD || secrets.LEAFLITTER_UPLOAD_KEYSTORE_PASSWORD }}
+          AL: ${{ inputs.app == 'corkbark' && secrets.CORKBARK_UPLOAD_KEY_ALIAS || secrets.LEAFLITTER_UPLOAD_KEY_ALIAS }}
+          KP: ${{ inputs.app == 'corkbark' && secrets.CORKBARK_UPLOAD_KEY_PASSWORD || secrets.LEAFLITTER_UPLOAD_KEY_PASSWORD }}
+        run: |
+          case "$APP" in corkbark) P=CORKBARK ;; leaflitter) P=LEAFLITTER ;; *) echo "::error::Unknown app $APP"; exit 1 ;; esac
+          missing=""
+          [ -n "$KS" ] || missing="$missing ${P}_UPLOAD_KEYSTORE_B64"
+          [ -n "$PW" ] || missing="$missing ${P}_UPLOAD_KEYSTORE_PASSWORD"
+          [ -n "$AL" ] || missing="$missing ${P}_UPLOAD_KEY_ALIAS"
+          [ -n "$KP" ] || missing="$missing ${P}_UPLOAD_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:${missing}. Add them in Settings -> Secrets and variables -> Actions (steps: docs/launch/roomapps-play-signing.md), then run this again."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Android SDK platform
+        run: |
+          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes 2>/dev/null | "$SDKM" --licenses > /dev/null || true
+          PKG=$("$SDKM" --list 2>/dev/null | grep -oE 'platforms;android-37(\.[0-9]+)?\b' | sort -u | head -1)
+          [ -n "$PKG" ] || { echo "No android-37 platform found"; exit 1; }
+          "$SDKM" --install "$PKG" > /dev/null
+      - run: npm ci
+        working-directory: ${{ env.DIR }}
+      - name: Release name and app id (from app.config.json)
+        working-directory: ${{ env.DIR }}
+        run: |
+          echo "APP_NAME=$(node -p "require('./app.config.json').appName")" >> "$GITHUB_ENV"
+          echo "APP_ID=$(node -p "require('./app.config.json').appId")" >> "$GITHUB_ENV"
+          if [ "$APP" = leaflitter ] && [ "$(node -p "require('./app.config.json').proOnSale")" != "true" ]; then
+            echo "::error::apps/isopod/app.config.json has proOnSale false: a store build couldn't sell Pro"; exit 1
+          fi
+      - name: "Corkbark: the web app, stamped as a Play build (no GitHub update check, no test switches)"
+        if: inputs.app == 'corkbark'
+        working-directory: apps/reptile
+        run: |
+          node scripts/configure.js
+          printf '{"number": %s, "commit": "%s", "date": "%s", "store": "play", "proForAll": %s}\n' "${{ github.run_number }}" "${{ github.sha }}" "$(date -u +%Y-%m-%d)" "$PRO_FOR_ALL" > www/build.json
+          node ../../scripts/roomapp-store.js www --name "$APP_NAME" --id "$APP_ID"
+          npx cap sync android
+      - name: "Leaflitter: the web app as a store build, then the Android project"
+        if: inputs.app == 'leaflitter'
+        working-directory: apps/isopod
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          ISO_RELEASE: "1"
+          ISO_PRO_FOR_ALL: ${{ inputs.pro_for_all && '1' || '0' }}
+        run: |
+          node scripts/build.js
+          node ../../scripts/roomapp-store.js www --name "$APP_NAME" --id "$APP_ID"
+          node scripts/android.js
+      - name: Build the signed bundle (.aab) and a signed universal APK to check
+        working-directory: ${{ env.DIR }}/android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: "1.0"
+          KS: ${{ inputs.app == 'corkbark' && secrets.CORKBARK_UPLOAD_KEYSTORE_B64 || secrets.LEAFLITTER_UPLOAD_KEYSTORE_B64 }}
+          UPLOAD_KEYSTORE_PASSWORD: ${{ inputs.app == 'corkbark' && secrets.CORKBARK_UPLOAD_KEYSTORE_PASSWORD || secrets.LEAFLITTER_UPLOAD_KEYSTORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ inputs.app == 'corkbark' && secrets.CORKBARK_UPLOAD_KEY_ALIAS || secrets.LEAFLITTER_UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ inputs.app == 'corkbark' && secrets.CORKBARK_UPLOAD_KEY_PASSWORD || secrets.LEAFLITTER_UPLOAD_KEY_PASSWORD }}
+        run: |
+          export UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          echo "$KS" | base64 -d > "$UPLOAD_KEYSTORE"
+          trap 'rm -f "$UPLOAD_KEYSTORE"' EXIT
+          ./gradlew --no-daemon bundleRelease assembleRelease
+      - name: Check the bundle (signed with the upload key, the right id, name and version)
+        working-directory: ${{ env.DIR }}
+        run: |
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          [ -f "$AAB" ] && [ -f "$APK" ] || { echo "::error::no release bundle or APK was built"; ls -R android/app/build/outputs || true; exit 1; }
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$APK" | tee "$RUNNER_TEMP/certs.txt"
+          if grep -qi "CN=Android Debug" "$RUNNER_TEMP/certs.txt"; then echo "::error::signed with the debug key, not the upload key"; exit 1; fi
+          BADGING=$("$BT/aapt2" dump badging "$APK")
+          echo "$BADGING" | head -3
+          echo "$BADGING" | grep -q "package: name='$APP_ID' versionCode='${{ github.run_number }}' versionName='1.0'" || { echo "::error::the APK isn't $APP_ID versionCode ${{ github.run_number }} versionName 1.0"; exit 1; }
+          echo "$BADGING" | grep -q "application-label:'$APP_NAME'" || { echo "::error::the app's name isn't $APP_NAME"; exit 1; }
+          if echo "$BADGING" | grep -q "application-debuggable"; then echo "::error::the release is debuggable"; exit 1; fi
+          echo "$BADGING" | grep -q "uses-permission: name='com.android.vending.BILLING'" || { echo "::error::no BILLING permission"; exit 1; }
+          cp "$AAB" "$RUNNER_TEMP/$APP.aab"
+          cp "$APK" "$RUNNER_TEMP/$APP-play-check.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.app }}-aab
+          path: |
+            ${{ runner.temp }}/${{ inputs.app }}.aab
+            ${{ runner.temp }}/${{ inputs.app }}-play-check.apk
+      - name: Attach to the draft release (${{ env.TAG }})
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # (say which kind of bundle this is: a Pro-for-everyone one must never reach production)
+          if [ "$PRO_FOR_ALL" = "true" ]; then pro="PRO FOR EVERYONE: closed test only. Never upload or promote this bundle to production."; else pro="Pro is paid (Google Play Billing): safe for production."; fi
+          notes="Play build ${{ github.run_number }} (versionCode ${{ github.run_number }}, versionName 1.0) of $APP_NAME ($APP_ID) from ${GITHUB_SHA::7} ($(date -u +%Y-%m-%d)). ${pro} Upload $APP.aab in the Play Console (Testing -> Closed testing -> Create new release). $APP-play-check.apk is the same build as an APK, signed with the upload key, to install and check (uninstall a Play copy first)."
+          title="$APP_NAME For Google Play (Latest Bundle)"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --title "$title" --notes "$notes" --target "$GITHUB_SHA"
+          fi
+          gh release upload "$TAG" "$RUNNER_TEMP/$APP.aab" "$RUNNER_TEMP/$APP-play-check.apk" --clobber
+          gh release edit "$TAG" --draft --title "$title" --notes "$notes"

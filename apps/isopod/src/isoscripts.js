@@ -66,7 +66,8 @@
   }
 
   const SCRIPTS = { isopod_log: isopodLog, isopod_add: isopodAdd };
-  const NO_AI = { isopod_research: "Care research needs Home Assistant. Tap ✏️ Edit Care to write the care card yourself.", isopod_assistant: "The Ask box needs Home Assistant." };
+  // (no "Home Assistant" in words the phone app shows: a store build must not name it)
+  const NO_AI = { isopod_research: "Care research isn't in the phone app. Tap ✏️ Edit Care to write the care card yourself.", isopod_assistant: "The Ask box isn't in the phone app." };
 
   async function runScript(store, service, data, opts = {}) {
     if (NO_AI[service]) return { ok: false, error: NO_AI[service] };

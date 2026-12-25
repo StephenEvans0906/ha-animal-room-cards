@@ -14,19 +14,22 @@
   const today = () => M.localToday(new Date(now()));
 
   // ---------- the free / Pro gate: the ONE place that decides (limit from app.config.json, placeholder) ----------
-  // Pro: a store build (build.json "store": "play" | "ios") asks the store (rbilling.js); a test build has a switch
+  // Pro: a store build (build.json "store": "play" | "ios") asks the store (rbilling.js); a test build has a switch.
+  // A store build stamped "proForAll": true (the closed test, roomapps-play.yml) is Pro for every tester and never asks the store.
+  // Code between the test-only markers is cut from store builds (scripts/roomapp-store.js).
   const Gate = {
     limit: +CFG.freeAnimalLimit || 5,
-    isPro: () => (billing ? billing.owned : !storeBuild() && !!(db && db.settings.pro)),
+    isPro: () => betaBuild() || (billing ? billing.owned : !storeBuild() && !!(db && db.settings.pro)),
     canAddActive: (m) => Gate.isPro() || m.active.length < Gate.limit,
   };
   W.ReptileGate = Gate;
 
   let db = null, model = null, build = null, billing = null;
   const storeBuild = () => !!(build && (build.store === "play" || build.store === "ios"));
+  const betaBuild = () => storeBuild() && build.proForAll === true; // exactly true: a paid build can't unlock by mistake
   function startBilling() {
     const NP = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.NativePurchases;
-    if (!storeBuild() || billing || !W.ReptileBilling) return;
+    if (!storeBuild() || betaBuild() || billing || !W.ReptileBilling) return;
     billing = W.ReptileBilling.create({ plugin: NP || null, storage: W.localStorage, ios: build.store === "ios", name: CFG.proName, freeName: `${CFG.appName} Free`, products: CFG.products, toast: (m) => toast(m), onChange: () => { render(); if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro"); } });
     billing.start().catch(() => {});
   }
@@ -272,7 +275,7 @@
     if (ui.more === "supplies") return suppliesScreen();
     const item = (k, i, t, s) => `<button type="button" data-act="more:${k}"><span class="mi" aria-hidden="true">${i}</span><span class="mt">${t}${s ? `<span class="ms">${esc(s)}</span>` : ""}</span><span class="chev" aria-hidden="true">›</span></button>`;
     const fzs = model.freezer.length ? model.freezer.map((f) => `${f.count} ${f.name}`).join(" · ") : "No Feeder Sizes Yet";
-    return appbar("More") + `<main><div class="card mlist" style="padding:0 4px">${item("freezer", "🧊", "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, feeder insects…")}${item("guide", "📖", "Care Guide", "Temperatures, humidity, feeding and prey size for 144 species")}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}${item("settings", "⚙️", "Settings", "Feeding Day, Payday, After A Refusal, Daily Reminder")}${item("backup", "💾", "Backup & Restore", "Backup file and spreadsheets")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : `Free: Up To ${Gate.limit} Active Animals`)}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}</div><div class="sect">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${x.url ? `<span class="sbadge">Google Play ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
+    return appbar("More") + `<main><div class="card mlist" style="padding:0 4px">${item("freezer", "🧊", "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, feeder insects…")}${item("guide", "📖", "Care Guide", "Temperatures, humidity, feeding and prey size for 144 species")}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}${item("settings", "⚙️", "Settings", "Feeding Day, Payday, After A Refusal, Daily Reminder")}${item("backup", "💾", "Backup & Restore", "Backup file and spreadsheets")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : `Free: Up To ${Gate.limit} Active Animals`)}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}</div><div class="sect">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${x.url ? `<span class="sbadge">Google Play ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? (/*@test*/!storeBuild() ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : /*@end-test*/`Version 1.0 · Build ${esc(build.number)}`) : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
   }
   // the studio's other apps (a store link once one ships; until then "Coming Soon")
   const STUDIO = [
@@ -457,9 +460,13 @@
         : `<p class="muted">${esc(st.priceErr || `Loading prices from ${store}…`)}</p>`;
       return sh(CFG.proName) + `<p>Free keeps up to <b>${Gate.limit} active animals</b> with everything else included. ${esc(CFG.proName)} removes the limit. Archived animals don't count.</p>${plans}<div class="acts"><button type="button" class="btn" data-act="close">Not Now</button><button type="button" class="btn" data-act="prorestore">Restore Purchase</button></div>`;
     }
+    if (s.kind === "pro" && betaBuild()) return sh(CFG.proName) + `<p>Free keeps up to <b>${Gate.limit} active animals</b> with everything else included. ${esc(CFG.proName)} removes the limit.</p><p class="ok"><b>⭐ ${esc(CFG.proName)} Is Unlocked For Every Tester. Thank You For Testing!</b></p><div class="acts"><button type="button" class="btn" data-act="close">Close</button></div>`;
+    /*@test*/
     if (s.kind === "pro") {
       return sh(CFG.proName) + `<p>Free keeps up to <b>${Gate.limit} active animals</b> with everything else included. ${esc(CFG.proName)} removes the limit.</p><p class="muted small">Prices and purchase come with the store release. Archived animals don't count toward the limit.</p>${Gate.isPro() ? `<p class="ok"><b>✅ Unlocked On This Phone</b></p>` : ""}<div class="acts"><button type="button" class="btn" data-act="close">Not Now</button>${build ? `<button type="button" class="btn acc" data-act="protest">${Gate.isPro() ? "Turn Off (Test Build)" : "Unlock (Test Build)"}</button>` : ""}</div>`;
     }
+    /*@end-test*/
+    if (s.kind === "pro") return sh(CFG.proName) + `<p class="muted">${esc(CFG.proName)} Isn't Available In This Version.</p><div class="acts"><button type="button" class="btn" data-act="close">Close</button></div>`;
     if (s.kind === "supply") {
       const x = s.id ? model.supplies.find((y) => y.id === s.id) : null;
       return sh(x ? `Edit ${x.name}` : "Add A Supply") + `<label>Name<input id="u_name" value="${esc(x ? x.name : "")}" autocomplete="off" maxlength="80" placeholder="Calcium With D3" ${x ? "" : "autofocus"}></label><div class="row2"><label>Expires <span class="opt">(Optional)</span><input id="u_exp" type="date" value="${esc(x ? x.expires : "")}"></label><div></div></div>${x ? `<button type="button" class="btn wide ${ui.open === "delsup:" + x.id ? "arm" : "danger"}" data-act="delsup" data-id="${esc(x.id)}">${ui.open === "delsup:" + x.id ? "Tap Again To Remove" : "🗑️ Remove This Supply"}</button>` : ""}` + acts(x ? "Save Changes" : "Add Supply");
@@ -971,8 +978,10 @@
       case "probuy": if (billing) billing.buy(el.dataset.v).then(() => { if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro"); }); break;
       case "prorestore": if (billing) billing.restore().then(() => { if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro"); }); break;
       case "promanage": { const NP = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.NativePurchases; if (build.store === "ios" && NP && NP.manageSubscriptions) NP.manageSubscriptions().catch(() => toast("⚠️ Couldn't Open Subscriptions: Open Settings, Tap Your Name, Then Subscriptions")); else { const u = W.ReptileBilling.MANAGE(CFG.appId, (CFG.products || {}).sub); W.__lastOpen = u; if (!W.__noDownload) W.open(u, "_system"); } break; }
+      /*@test*/
       case "protest": db.settings.pro = !Gate.isPro(); run(() => ({ msg: Gate.isPro() ? `${CFG.proName} Unlocked (Test Build)` : `${CFG.proName} Off (Test Build)` }), { noUndo: true }); break;
       case "buildline": if (++buildTaps >= 7) { buildTaps = 0; toast("Home Assistant Link Isn't In This Version Yet"); } break;
+      /*@end-test*/
       case "dosegiven": doseGiven(id); break;
       case "gearrep": gearReplaced(id, el.dataset.g); break;
       case "qend": setAnimal(id, { qEnded: true }, `${animalById(id).name}: Quarantine Ended`); break;
@@ -1009,7 +1018,7 @@
         if (act.startsWith("more:")) {
           const k = act.slice(5);
           if (k === "pro") { openSheet("pro"); if (billing) billing.loadPrices().catch(() => {}); }
-          else if (k === "feedback") { const u = `mailto:${CFG.feedbackEmail}?subject=${encodeURIComponent(`${CFG.appName} Feedback`)}&body=${encodeURIComponent(`\n\n— ${CFG.appName} ${build ? `test build ${build.number}` : "1.0"}, ${navigator.userAgent}`)}`; W.__lastMail = u; if (!W.__noDownload) W.location.href = u; toast("✉️ Opening Your Email App"); }
+          else if (k === "feedback") { const u = `mailto:${CFG.feedbackEmail}?subject=${encodeURIComponent(`${CFG.appName} Feedback`)}&body=${encodeURIComponent(`\n\n— ${CFG.appName} ${build ? (/*@test*/!storeBuild() ? `test build ${build.number}` : /*@end-test*/`1.0 build ${build.number}`) : "1.0"}, ${navigator.userAgent}`)}`; W.__lastMail = u; if (!W.__noDownload) W.location.href = u; toast("✉️ Opening Your Email App"); }
           else go(() => { ui.tab = "more"; ui.animal = null; ui.more = k; });
         }
     }

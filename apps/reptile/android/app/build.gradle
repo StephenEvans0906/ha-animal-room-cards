@@ -22,9 +22,10 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         // set explicitly (variables.gradle), so raising compileSdk later never raises the target SDK with it
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // CI sets VERSION_CODE to the build number so each APK installs over the last
+        // CI sets VERSION_CODE to the build number so each APK installs over the last (store builds: roomapps-play.yml's
+        // run number, which only goes up), and VERSION_NAME for store builds ("1.0")
         versionCode((System.getenv("VERSION_CODE") ?: "1") as Integer)
-        versionName "1.0." + (System.getenv("VERSION_CODE") ?: "0")
+        versionName(System.getenv("VERSION_NAME") ?: "1.0." + (System.getenv("VERSION_CODE") ?: "0"))
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // names and colors from app.config.json (no copies in res/values)
         resValue "string", "package_name", appConfig.appId
@@ -50,6 +51,15 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Store builds (roomapps-play.yml): the private upload key, from the CORKBARK_UPLOAD_* secrets. Never committed.
+        if (System.getenv("UPLOAD_KEYSTORE")) {
+            upload {
+                storeFile file(System.getenv("UPLOAD_KEYSTORE"))
+                storePassword System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("UPLOAD_KEY_ALIAS") ?: "upload"
+                keyPassword System.getenv("UPLOAD_KEY_PASSWORD") ?: System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+            }
+        }
     }
     buildTypes {
         debug {
@@ -63,6 +73,7 @@ android {
             resValue "string", "app_name", appConfig.appName
             resValue "string", "title_activity_main", appConfig.appName
             minifyEnabled false // shrinking can break Capacitor plugins at run time; the app is small without it
+            if (System.getenv("UPLOAD_KEYSTORE")) signingConfig signingConfigs.upload
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
