@@ -217,6 +217,30 @@ Reptiles `feedlist` = Feeding, `spending` = Money; Isopods `bins` = Colonies): "
 - **New Arrival Checklists (Siphon, app only; tests 1360-1363):** `app/www/arrival.js` (`ARC.ARRIVAL`, loaded by
   app/www/index.html after guide.js; not in the dashboard bundle, no change in cards/). A livestock Added entry (Purchase with
   livestock, Added form, a new row in Edit Tank / Add Tank, an order marked Arrived; never a Move In) offers a quiet "New
+  Arrival Checklist" card per arrived row on the tank page's Overview (`h2`, Start Checklist / Dismiss with Undo; offered for
+  14 days) and an "Arrival Checklist" second action on the save's toast (`#toastact2`, app.js `toast()` asks
+  `ARC.ARRIVAL.toastAction`). Steps come from the pure `ARC.ARRIVAL.steps()` (5-8; ranges with an en dash, "Match Temp
+  70–79 °F"): acclimate (Drip Acclimate for shrimp, snails, crabs, invertebrates), Match Temp / Check pH or Salinity / GH /
+  Keep N+ Together / food from the row's linked species entry (a key in its `unc` says "About"; no link: the same steps
+  without numbers), Quarantine 2–4 Weeks only when a tank is marked Quarantine Tank, Lights Off First Day, Feed Lightly From
+  Day 2 (checking logs a Feed entry; its Undo removes both), First Water Test In 3 Days (Log A Test opens the tank's test
+  form; any Water Test saved for the tank on or after the arrival date checks it, its toast adds "· Checklist: First Water
+  Test Done", and removing that entry (Undo, Delete in Recent) unchecks it: "· Checklist: First Water Test Not Done").
+  Status line "Neon Tetras · Added Dec 20 · 3 Of 7 Done"; a checked step shows "Done Dec 24" under its note. Checking /
+  unchecking toasts "✅ Done: <Step>" / "↩️ Not Done: <Step>" with Undo; a second tap on the same button within 0.5 s is
+  ignored (`TAP_MS`), one action runs at a time; focus returns to the tapped step after the redraw (Start: the first step;
+  the last step: the done line). All done collapses to "Arrival Checklist Done ✓ (Dec 27)" (tap to expand). Dismiss's
+  aria-label: "Dismiss New Arrival Checklist For <Row>". Stored on the tank record as `arrivals` (saved with
+  `fish_tank_update`, so it syncs with Home Assistant (sync.js merges it like any tank setting) and is in Full Backup / Cloud
+  Backup; cleanTank and Edit Tank's Save keep it):
+  `[{at: Added entry id, row, rid: the row's base.rid, sp, date, count?, state: "on"|"off", done: {stepId: date}, logs: {feed: Feed entry id, test: the Water Test that checked it}, doneAt?}]`;
+  fields it doesn't know are kept. A checklist follows its row through a rename (base.rid, else base.names), hides while
+  the row is gone or at 0 or the tank is archived (back when it returns); a later Added of the same row gets its own
+  checklist; a record that can't be drawn shows "⚠️ Can't Show This One" and the page still works.
+  The hooks wrap the Fish card's `_script` (Added saves, Water Tests), `_toastUndo` (the checklist words on the test's
+  toast), `_removeItem` (a removed Water Test) and `ARC.APP.tankPage` (the cards in Overview) at load.
+  app/www/index.html after guide.js; not in the dashboard bundle, no change in cards/). A livestock Added entry (Purchase with
+  livestock, Added form, a new row in Edit Tank / Add Tank, an order marked Arrived; never a Move In) offers a quiet "New
   Arrival Checklist" card per arrived row on the tank page's Overview (Start Checklist / Dismiss with Undo; offered for 14
   days) and an "Arrival Checklist" second action on the save's toast (`#toastact2`, app.js `toast()` asks
   `ARC.ARRIVAL.toastAction`). Steps come from the pure `ARC.ARRIVAL.steps()` (5-8): acclimate (Drip Acclimate for shrimp,
