@@ -1,0 +1,24 @@
+App/build
+App/Pods
+App/output
+App/App/public
+DerivedData
+xcuserdata
+
+# Cordova plugins for Capacitor
+capacitor-cordova-ios-plugins
+
+# Generated Config files
+App/App/capacitor.config.json
+App/App/config.xml
+
+# Made again by `npx cap sync ios`
+App/CapApp-SPM/symlinks
+
+# Made by scripts/configure.js from app.config.json (the bundle ID, name and App Group)
+App/Reptile.xcconfig
+
+# Signing files never go in the repo
+*.p8
+*.p12
+*.mobileprovision

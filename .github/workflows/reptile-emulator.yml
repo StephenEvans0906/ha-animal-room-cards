@@ -1,0 +1,90 @@
+name: reptile-emulator
+# The Corkbark (Reptile Room app) test APK on an Android 15 (API 35) emulator (scripts/emulator/reptile_check.py): it opens and stays
+# alive with no crash in the Android log, the first-run screen and bottom tabs show, adding "Noodle" works, Back from
+# Today returns to Animals, and (a warning only) the Due Today widget draws in the test home screen
+# (scripts/emulator/widget-host). Screenshots and the Android log are kept as the "reptile-emulator" artifact.
+# Note: GitHub starts workflow_run workflows only from the default branch's copy of this file, so until it is on main
+# the check runs on a push that changes it, or by hand (workflow_dispatch).
+on:
+  workflow_run:
+    workflows: [reptile-apk]
+    types: [completed]
+    branches: [claude/app-reptile]
+  push:
+    branches: [claude/app-reptile]
+    paths: [".github/workflows/reptile-emulator.yml", "scripts/emulator/reptile_check.py"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  # the same snapshot as Siphon's check (.github/workflows/emulator.yml), so main's cache is reused
+  AVD_KEY: avd-35-google_apis-x86_64-pixel_6-v1
+  EMU_OPTS: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+jobs:
+  check:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: reptile-emulator-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'auto' }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the APK (from the reptile-apk run that started this, else the newest good one)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          id="$RUN_ID"
+          if [ -z "$id" ]; then
+            id=$(gh api "repos/${{ github.repository }}/actions/workflows/reptile-apk.yml/runs?branch=claude/app-reptile&status=success&per_page=1" --jq '.workflow_runs[0].id')
+          fi
+          echo "reptile-apk run: $id"
+          gh run download "$id" -R "${{ github.repository }}" -n corkbark-apk -D apk
+          ls -la apk
+      - name: Build the test home screen that holds the widget
+        run: scripts/emulator/widget-host/build.sh "$PWD/widget-host.apk"
+      - name: Let the emulator use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulator version (a new one can't load an old snapshot, so it gets a new cache)
+        id: emu
+        run: echo "v=$(grep -m1 Pkg.Revision "$ANDROID_HOME/emulator/source.properties" | cut -d= -f2 | tr -d ' ')" >> "$GITHUB_OUTPUT"
+      - name: Cached emulator (booted once, saved as a snapshot)
+        uses: actions/cache@v4
+        id: avd
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: ${{ env.AVD_KEY }}-emu${{ steps.emu.outputs.v }}
+      - name: Make the emulator snapshot (first run only)
+        if: steps.avd.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          disable-animations: false
+          emulator-options: ${{ env.EMU_OPTS }}
+          script: echo "Emulator snapshot made for the cache."
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          disable-animations: true
+          emulator-options: -no-snapshot-save ${{ env.EMU_OPTS }}
+          script: python3 scripts/emulator/reptile_check.py --apk apk/corkbark.apk --host widget-host.apk --out reptile-emulator
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reptile-emulator
+          path: reptile-emulator

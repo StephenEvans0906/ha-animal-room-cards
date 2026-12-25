@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- Reptile app store art, rendered by `node scripts/reptile-feature-graphic.js`:
+     #graphic -> store/reptile/feature-graphic.png (1024x500, Google Play feature graphic)
+     #icon    -> store/reptile/icon-512.png (512x512, the Corkbark app icon: apps/reptile/icon/corkbark.svg, the same file
+                 apps/reptile/scripts/make-icons.js makes the launcher icons from)
+     The app's name appears once, in .name below (working name; swap it when the app is renamed).
+     Play rules kept: no price or promo words, no rankings, no device frames, no badges, nothing near the edges, not a
+     plain black/white/grey background. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reptile App Store Art</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #06140a; overflow: hidden; }
+  body { font-family: "Roboto", "Segoe UI", system-ui, sans-serif; color: #efe6d6; }
+  #graphic, #icon { display: none; position: relative; overflow: hidden; }
+  body.graphic #graphic, body.icon #icon { display: block; }
+  #graphic { width: 1024px; height: 500px;
+    background: radial-gradient(ellipse 560px 420px at 230px 250px, rgba(227,155,63,.20), rgba(227,155,63,0) 70%),
+      radial-gradient(ellipse 900px 520px at 900px 540px, rgba(28,82,44,.55), rgba(28,82,44,0) 70%),
+      linear-gradient(160deg, #173a24 0%, #0d2215 55%, #06140a 100%); }
+  /* faint scale texture */
+  .scales { position: absolute; inset: 0; opacity: .07;
+    background: radial-gradient(circle at 50% 100%, transparent 13px, #dcbc82 14px, transparent 15px) 0 0 / 30px 18px; }
+  #graphic .mark { position: absolute; left: 80px; top: 100px; width: 300px; height: 300px; border-radius: 66px;
+    box-shadow: 0 0 0 3px rgba(227,155,63,.55), 0 12px 40px rgba(0,0,0,.5); }
+  .copy { position: absolute; left: 410px; top: 128px; width: 560px; }
+  .name { font: 700 86px/1 Georgia, "Iowan Old Style", "Palatino Linotype", serif; color: #e39b3f; letter-spacing: -1px; white-space: nowrap; }
+  .tag { margin-top: 18px; font: 600 34px/1.2 Georgia, serif; color: #f3e3c4; white-space: nowrap; }
+  .chips { margin-top: 30px; display: flex; gap: 12px; }
+  .chip { padding: 10px 18px; border-radius: 999px; background: rgba(227,155,63,.12); border: 2px solid rgba(227,155,63,.45);
+    font-size: 22px; font-weight: 600; color: #f0e0c4; white-space: nowrap; }
+  #icon { width: 512px; height: 512px; }
+  #icon .mark { display: block; width: 512px; height: 512px; }
+</style>
+</head>
+<body>
+  <div id="graphic">
+    <div class="scales"></div>
+    <img class="mark" src="../apps/reptile/icon/corkbark.svg" alt="">
+    <div class="copy">
+      <div class="name">Corkbark</div>
+      <div class="tag">Every Snake, Gecko And Lizard</div>
+      <div class="chips"><div class="chip">Feedings</div><div class="chip">Freezer</div><div class="chip">Weights</div><div class="chip">Today</div></div>
+    </div>
+  </div>
+
+  <div id="icon"><img class="mark" src="../apps/reptile/icon/corkbark.svg" alt=""></div>
+
+  <script>document.body.className = (location.hash || "#graphic").slice(1);</script>
+</body>
+</html>

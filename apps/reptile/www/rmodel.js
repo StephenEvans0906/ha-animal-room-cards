@@ -1,0 +1,320 @@
+// Corkbark (the Reptile Room app): the model. Pure functions that turn the saved lists (Home Assistant todo-item shape:
+// {uid, summary, description: JSON}) into what the screens show: each animal's feeding status and next feed, shed
+// rhythm, weight trend, alerts, care schedules due, the freezer's counts, the Today list, money totals and the
+// widget's rows. Nothing here writes; writes go through ReptileLogic (app/www/reptilelogic.js, the same rules as the
+// Home Assistant scripts) in rapp.js. Dates are the phone's own (YYYY-MM-DD), passed in as `today`.
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (typeof window !== "undefined") window.ReptileModel = api;
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const DAY = 86400000;
+  const P = (s) => { try { const x = JSON.parse(s); return x && typeof x === "object" && !Array.isArray(x) ? x : {}; } catch (e) { return {}; } };
+  const txt = (v) => (typeof v === "string" ? v : typeof v === "number" && isFinite(v) ? String(v) : "");
+  const num = (v) => (v == null || v === "" || typeof v === "object" || typeof v === "boolean" || !isFinite(+v) ? null : +v);
+  const realDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + "T00:00:00Z"));
+  const dnum = (s) => Date.parse(s + "T00:00:00Z");
+  const dstr = (n) => new Date(n).toISOString().slice(0, 10);
+  const addDays = (s, n) => dstr(dnum(s) + n * DAY);
+  const daysBetween = (a, b) => Math.round((dnum(b) - dnum(a)) / DAY);
+  const localToday = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const pretty = (s, today) => {
+    if (!realDate(s)) return "";
+    if (today) { const d = daysBetween(today, s); if (d === 0) return "Today"; if (d === 1) return "Tomorrow"; if (d === -1) return "Yesterday"; }
+    const [y, m, d] = s.split("-").map(Number);
+    return `${MONTHS[m - 1]} ${d}${today && String(y) !== today.slice(0, 4) ? `, ${y}` : ""}`;
+  };
+  // "Today", "Yesterday", "3 Days Ago", "5 Weeks Ago" (Title Case: these sit in labels)
+  const ago = (s, today) => {
+    if (!realDate(s)) return "";
+    const d = daysBetween(s, today);
+    if (d <= 0) return d === 0 ? "Today" : pretty(s, today);
+    if (d === 1) return "Yesterday";
+    if (d < 14) return `${d} Days Ago`;
+    if (d < 70) return `${Math.round(d / 7)} Weeks Ago`;
+    return `${Math.round(d / 30.4)} Months Ago`;
+  };
+  // the first date on or after s that falls on weekday wd (0 = Sunday)
+  const onOrAfterWeekday = (s, wd) => { const d = new Date(dnum(s)).getUTCDay(); return addDays(s, (wd - d + 7) % 7); };
+  const fmtG = (g) => String(+(+g).toFixed(1)); // as typed, to one decimal
+  const g2oz = (g) => (+g / 28.3495).toFixed(+g >= 283 ? 1 : 2).replace(/\.?0+$/, "");
+  const fmtWeight = (g) => (g == null || g === "" ? "" : `${fmtG(g)} g (${g2oz(g)} oz)`);
+  const money = (n) => { const v = Math.abs(+n || 0); const s = v.toLocaleString("en-US", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); return `${+n < 0 ? "−" : ""}$${s}`; };
+  // Title Case for names; keeper acronyms stay capitals (UVB Bulb, LED, CHE, Calcium With D3)
+  const ACRO = { uvb: "UVB", uva: "UVA", uv: "UV", led: "LED", che: "CHE", dhp: "DHP", d3: "D3", diy: "DIY", rh: "RH" };
+  const titleCase = (s) => String(s || "").replace(/(^|[\s(/-])([a-z])/g, (m, a, c) => a + c.toUpperCase()).replace(/\b[A-Za-z]+\d?\b/g, (w) => ACRO[w.toLowerCase()] || w);
+
+  const CARE = [["mist", "Misting", "Misted"], ["water", "Fresh Water", "Water Changed"], ["spot", "Spot Clean", "Spot Cleaned"], ["substrate", "Substrate Change", "Substrate Changed"], ["dust", "Calcium / Vitamins", "Dusted"], ["soak", "Soak", "Soaked"]];
+  const GEAR_MAX = 3;
+  // animal types: [key, plural (filter chip), singular (the Type pick), emoji]
+  const GROUPS = [["snake", "Snakes", "Snake", "🐍"], ["lizard", "Lizards", "Lizard", "🦎"], ["amphibian", "Amphibians", "Amphibian", "🐸"], ["turtle", "Turtles", "Turtle / Tortoise", "🐢"], ["other", "Other", "Other", "🐾"]];
+  const GROUP_KEYS = GROUPS.map((g) => g[0]);
+  // a type from the species when the keeper didn't pick one (frog, toad, salamander, newt, axolotl… are amphibians)
+  const guessGroup = (sp) => {
+    const t = String(sp || "").toLowerCase();
+    if (!t) return "other";
+    if (/frog|toad|salamander|newt|axolotl|caecilian|mantella|siren|amphiuma|bombina|ceratophrys|dendrobates|ranitomeya|phyllobates|hyla|litoria|pacman|tiger sal/.test(t)) return "amphibian";
+    if (/turtle|tortoise|terrapin|slider|cooter|box turtle|musk|mud turtle/.test(t)) return "turtle";
+    if (/snake|python|boa\b|boa$|^boa|colubrid|viper|adder|garter|racer|hognose|kingsnake|milksnake|rattle|mamba|cobra/.test(t)) return "snake";
+    if (/gecko|lizard|chameleon|dragon|skink|monitor|tegu|iguana|anole|uromastyx|agama|basilisk|chuckwalla|swift|whiptail|tokay|leachie|crested|bearded/.test(t)) return "lizard";
+    return "other";
+  };
+  // the care guide's groups (Snake, Gecko, Frog…) map onto these types
+  const GUIDE_TYPE = { snake: "snake", lizard: "lizard", gecko: "lizard", chameleon: "lizard", turtle: "turtle", tortoise: "turtle", frog: "amphibian", salamander: "amphibian" };
+  const groupOf = (a) => { const g = String((a && a.group) || "").toLowerCase(); return GROUP_KEYS.includes(g) ? g : GUIDE_TYPE[g] || guessGroup(a && a.species); };
+  // feeding: "schedule" (every N days, due dates), "log" (fed entries kept, no due dates or reminders), "none" (not tracked)
+  const FEED_MODES = ["schedule", "log", "none"];
+  const feedModeOf = (a) => (FEED_MODES.includes(a && a.feedMode) ? a.feedMode : a && a.noFeedTracking ? "none" : "schedule");
+  // weights: tracked for reptiles; amphibians only when the keeper turns it on (or already logged weights)
+  const tracksWeight = (a, hasWeights) => a.trackWeight === true || (a.trackWeight !== false && (groupOf(a) !== "amphibian" || !!hasWeights));
+  // targets, the dashboard's shape: tDay / tNight / bask / water (°F), rhDay / rhNight (%), each [min, max]
+  const TGT = [["rhDay", "Day Humidity", "%"], ["rhNight", "Night Humidity", "%"], ["tDay", "Day Temp", "°F"], ["tNight", "Night Temp", "°F"], ["bask", "Basking Temp", "°F"], ["water", "Water Temp", "°F"]];
+  const rangeOf = (tgt, k) => { const v = tgt && typeof tgt === "object" ? tgt[k] : null; return Array.isArray(v) && v.length === 2 && num(v[0]) != null && num(v[1]) != null && +v[0] <= +v[1] ? [+v[0], +v[1]] : null; };
+  const LABEL = { feed: "Fed", refuse: "Refused", blue: "In Blue", shed: "Shed", weight: "Weighed", waste: "Waste", handle: "Handled", clean: "Cleaned", vet: "Vet", note: "Note", reading: "Temp / Humidity", freezer: "Freezer", expense: "Purchase", sale: "Sale", med: "Medication", dose: "Dose Given", move: "Moved", pair: "Paired", clutch: "Clutch Laid", hatch: "Hatched", care: "Care", gear: "Gear" };
+  // shed quality: the four a keeper picks, plus "retained" from older entries and the dashboard card
+  const QUALITY = { clean: "Complete (One Piece)", pieces: "In Pieces", stuck: "Stuck Shed", eyecaps: "Eye Caps Retained", retained: "Retained" };
+  const QPICK = ["clean", "pieces", "stuck", "eyecaps"];
+  const BADSHED = ["stuck", "eyecaps", "retained"];
+  const STAGE = { baby: "Hatchling", juv: "Juvenile", adult: "Adult" };
+  // the prey rule when the guide gives none: growing snakes 10-15% of body weight, adults 5-7%
+  const PREY_RULE = { grow: [10, 15], adult: [5, 7] };
+  // prey size is checked for snakes (the Type, else guessed from the species) and any animal given its own prey size target
+  const isSnake = (a) => groupOf(a) === "snake" || !!(a.preyPct && a.preyPct.length === 2);
+  // biweekly paydays from one known payday; feeding on the first feed weekday (Saturday unless set) on or after each
+  const payFeedOnOrAfter = (s, anchor, every, wd) => {
+    let k = Math.floor((dnum(s) - dnum(anchor)) / (every * DAY)) - 1;
+    for (let i = 0; i < 6; i++, k++) { const f = onOrAfterWeekday(addDays(anchor, k * every), wd); if (f >= s) return f; }
+    return onOrAfterWeekday(s, wd);
+  };
+
+  const cleanLog = (raw) => {
+    const d = { ...raw };
+    d.type = txt(d.type) || "note";
+    d.date = realDate(d.date) ? d.date : "";
+    const sk = num(d.sortKey); d.sortKey = sk != null ? sk : d.date ? dnum(d.date) : 0;
+    ["grams", "preyG", "qty", "price", "count", "fee"].forEach((k) => { if (k in d && d[k] !== "" && num(d[k]) == null) delete d[k]; });
+    ["animalId", "item", "kind", "freezerItem", "prey", "quality", "what", "cat", "buyer", "note", "care"].forEach((k) => { if (k in d && d[k] != null && typeof d[k] !== "string") d[k] = txt(d[k]); });
+    return d;
+  };
+  const cleanAnimal = (raw, it) => {
+    const a = { ...raw };
+    ["species", "sex", "prey", "freezerItem", "morph", "hets", "enclosure", "notes", "acquired", "source", "lineage"].forEach((k) => { if (k in a) a[k] = txt(a[k]); });
+    a.id = txt(a.id) || `uid:${it.uid}`;
+    const fd = num(a.feedDays); a.feedDays = fd != null && fd > 0 && fd <= 3650 ? Math.round(fd) : "";
+    a.archived = !!a.archived; a.noFeedTracking = !!a.noFeedTracking;
+    a.group = groupOf(a); a.feedMode = feedModeOf(a); if (a.feedMode === "none") a.noFeedTracking = true;
+    a.tgt = a.tgt && typeof a.tgt === "object" && !Array.isArray(a.tgt) ? a.tgt : {};
+    a.care = a.care && typeof a.care === "object" && !Array.isArray(a.care) ? a.care : {};
+    ["guide", "stage", "sched"].forEach((k) => { a[k] = txt(a[k]); });
+    a.preyPct = Array.isArray(a.preyPct) && a.preyPct.length === 2 && a.preyPct.every((n) => num(n) != null && +n > 0) && +a.preyPct[0] <= +a.preyPct[1] ? a.preyPct.map(Number) : null;
+    return a;
+  };
+
+  // lists: { animals, log, freezer } (item arrays); opts: { today, settings: { feedDay (-1 any | 0-6), retryDays } }
+  function build(lists, opts = {}) {
+    const today = opts.today || localToday();
+    const st = opts.settings || {};
+    const feedDay = Number.isInteger(+st.feedDay) && +st.feedDay >= 0 && +st.feedDay <= 6 ? +st.feedDay : -1;
+    const retryDays = num(st.retryDays) > 0 ? Math.round(num(st.retryDays)) : 4;
+    const payAnchor = realDate(st.payday) ? st.payday : "", payEvery = num(st.payEvery) >= 7 && num(st.payEvery) <= 31 ? Math.round(num(st.payEvery)) : 14;
+    const payWd = feedDay >= 0 ? feedDay : 6;
+    const payNext = payAnchor ? payFeedOnOrAfter(today, payAnchor, payEvery, payWd) : "";
+    const logs = (lists.log || []).map((l) => ({ uid: l.uid, summary: txt(l.summary), d: cleanLog(P(l.description)) })).sort((a, b) => (a.d.sortKey || 0) - (b.d.sortKey || 0) || (a.d.ts || 0) - (b.d.ts || 0));
+    const freezer = (lists.freezer || []).map((f) => { const d = P(f.description); return { ...d, uid: f.uid, id: txt(d.id) || `uid:${f.uid}`, name: titleCase(txt(d.name) || txt(f.summary) || "?"), low: num(d.low), grams: num(d.grams) > 0 ? num(d.grams) : null }; });
+    const animals = (lists.animals || []).map((it) => {
+      const a = cleanAnimal(P(it.description), it); a.uid = it.uid; a.name = txt(it.summary) || "?";
+      const mine = logs.filter((l) => l.d.animalId === a.id);
+      const last = (t) => { for (let i = mine.length - 1; i >= 0; i--) if (t.includes(mine[i].d.type)) return mine[i]; return null; };
+      const lastOffer = last(["feed", "refuse"]), lastFeed = last(["feed"]), lastBlue = last(["blue"]), lastShed = last(["shed"]);
+      const weights = mine.filter((l) => l.d.type === "weight" && num(l.d.grams) > 0).map((l) => ({ date: l.d.date, g: +l.d.grams, uid: l.uid }));
+      let due = null, status = "none", statusText = "";
+      const every = a.feedDays || 7;
+      // the Feeding Day only moves weekly-or-longer schedules (a frog fed every 2 days isn't pushed to Saturdays)
+      const fday = every >= 7 ? feedDay : -1;
+      // "Feeding Days: After Payday" (only with a payday set, and only for scheduled feeding): the first feed weekday on or after each payday
+      const payday = a.sched === "payday" && !!payAnchor && a.feedMode === "schedule";
+      const roundUp = (s) => (payday ? payFeedOnOrAfter(s, payAnchor, payEvery, payWd) : fday >= 0 ? onOrAfterWeekday(s, fday) : s);
+      if (a.feedMode === "none") statusText = "Feeding Not Tracked";
+      else if (a.feedMode === "log") { status = "log"; statusText = lastFeed ? `Last Fed ${ago(lastFeed.d.date, today)}` : "No Feeds Logged Yet"; }
+      else if (lastBlue && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey) && !(lastShed && lastShed.d.sortKey > lastBlue.d.sortKey)) { status = "blue"; statusText = "In Blue, Feeding Paused"; }
+      else {
+        if (lastBlue && lastShed && lastShed.d.sortKey > lastBlue.d.sortKey && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey)) due = roundUp(addDays(lastShed.d.date, 1));
+        else if (lastOffer) due = lastOffer.d.type === "feed" ? roundUp(addDays(lastOffer.d.date, fday >= 0 || payday ? Math.max(1, every - 3) : every)) : payday ? addDays(lastOffer.d.date, Math.min(retryDays, every)) : roundUp(addDays(lastOffer.d.date, Math.min(retryDays, every)));
+        // never fed here: a payday animal is due the next payday feeding; others one schedule after the day they were acquired (so a new animal isn't forgotten)
+        let fresh = false;
+        if (!due && !lastOffer && payday) due = roundUp(today);
+        else if (!due && !lastOffer && realDate(a.acquired)) { due = roundUp(addDays(a.acquired, every)); fresh = true; }
+        if (!due) { status = "new"; statusText = "No Feeds Logged Yet"; }
+        else if (fresh && due > today) { status = "new"; statusText = "No Feeds Logged Yet"; }
+        else if (due > today) { status = "ok"; statusText = `Next Feed ${pretty(due, today)}`; }
+        else if (due === today) { status = "due"; statusText = "Feed Due Today"; }
+        else { status = "late"; statusText = `Feed Overdue Since ${pretty(due, today)}`; }
+      }
+      const alerts = [];
+      let streak = 0; for (let i = mine.length - 1; i >= 0; i--) { const t = mine[i].d.type; if (t === "refuse") streak++; else if (t === "feed") break; }
+      if (streak >= 3) alerts.push({ k: "refuse", text: `${streak} Refusals In A Row` });
+      let down = 0; for (let i = weights.length - 1; i > 0 && weights[i].g < weights[i - 1].g; i--) down++;
+      const trackW = tracksWeight(a, weights.length > 0);
+      if (down >= 2 && trackW) alerts.push({ k: "weight", text: `Losing Weight: −${fmtG(weights[weights.length - 1 - down].g - weights[weights.length - 1].g)} g Over ${down + 1} Weighings` });
+      const sheds = mine.filter((l) => l.d.type === "shed" && l.d.date).map((l) => ({ date: l.d.date, quality: l.d.quality || "", uid: l.uid }));
+      sheds.forEach((x, i) => { x.gap = i ? daysBetween(sheds[i - 1].date, x.date) : null; });
+      const gaps = sheds.map((x) => x.gap).filter((g) => g > 0).slice(-5);
+      const shedAvg = gaps.length ? Math.round(gaps.reduce((t, g) => t + g, 0) / gaps.length) : null;
+      const lastS = sheds.length ? sheds[sheds.length - 1] : null, sinceShed = lastS ? daysBetween(lastS.date, today) : null;
+      const shedSoon = shedAvg && gaps.length >= 2 && sinceShed >= shedAvg - 5 && sinceShed <= shedAvg * 2 ? (sinceShed >= shedAvg ? "Shed Due" : "Shed Due Soon") : "";
+      const badShed = !!(lastS && BADSHED.includes(lastS.quality) && sinceShed <= 14);
+      if (badShed) alerts.push({ k: "shed", text: lastS.quality === "eyecaps" ? "Retained Eye Caps: Check Them" : "Retained Shed: Check Eye Caps And Tail Tip" });
+      const blueSince = status === "blue" ? lastBlue.d.date : "";
+      // prey size: the newest feed's prey weight (else one of its freezer feeder) against the newest weight
+      let prey = null;
+      const lastW0 = weights.length ? weights[weights.length - 1] : null;
+      if (isSnake(a) && trackW && lastW0 && a.feedMode !== "none") {
+        const growing = a.stage === "baby" || a.stage === "juv";
+        const [lo, hi] = a.preyPct || (growing ? PREY_RULE.grow : PREY_RULE.adult);
+        const lf = lastFeed && num(lastFeed.d.preyG) > 0 ? +lastFeed.d.preyG : null;
+        const fzi = !lf && freezer.find((f) => f.id === ((lastFeed && lastFeed.d.freezerItem) || a.freezerItem));
+        const preyG = lf || (fzi && fzi.grams) || null, w = lastW0.g;
+        const aim = [Math.round((w * lo) / 10) / 10, Math.round((w * hi) / 10) / 10];
+        if (preyG) {
+          const pct = (preyG / w) * 100, r = Math.round(pct);
+          prey = { preyG, w, wDate: lastW0.date, pct, lo, hi, aim, own: !!a.preyPct, state: r < lo ? "up" : r > hi ? "big" : "ok", from: lf ? "feed" : "freezer" };
+          if (prey.state === "up") alerts.push({ k: "prey", text: `Time To Size Up: Prey Is ${r}% Of Body Weight` });
+          if (prey.state === "big") alerts.push({ k: "prey", text: `Prey Too Big: ${r}% Of Body Weight` });
+        } else prey = { preyG: null, w, wDate: lastW0.date, lo, hi, aim, own: !!a.preyPct, state: "none" };
+      }
+      // growth: the newest weight against the one about a month or more before it (within 120 days)
+      let growth = null;
+      if (trackW && weights.length >= 2) {
+        const lw = weights[weights.length - 1];
+        let base = null; for (let i = weights.length - 2; i >= 0; i--) { const d = daysBetween(weights[i].date, lw.date); if (d > 120) break; base = weights[i]; if (d >= 28) break; }
+        if (!base) base = weights[weights.length - 2];
+        const dd = Math.max(1, daysBetween(base.date, lw.date)), delta = lw.g - base.g, pctCh = (delta / base.g) * 100;
+        const word = Math.abs(pctCh) < 2 ? "Steady" : delta > 0 ? "Up" : "Down";
+        growth = { delta, days: dd, perMonth: (delta / dd) * 30.4, word, text: word === "Steady" ? `Steady Over ${dd} ${dd === 1 ? "Day" : "Days"}` : `${word} ${fmtG(Math.abs(delta))} g (${g2oz(Math.abs(delta))} oz) In ${dd} ${dd === 1 ? "Day" : "Days"}` };
+      }
+      const careDue = CARE.map(([k, name, done]) => {
+        const ev = num(a.care[k]); if (!(ev > 0)) return null;
+        let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "care" && mine[i].d.care === k) { le = mine[i]; break; }
+        // from the last time it was done, else from the day the schedule was set; never done and no start: due today
+        const set = a.careSet && typeof a.careSet === "object" && realDate(a.careSet[k]) ? a.careSet[k] : "";
+        const lastD = le ? le.d.date : "", from = lastD || set;
+        const dueD = from ? addDays(from, ev) : today, late = daysBetween(dueD, today);
+        return { k, name, done, every: ev, last: lastD, due: dueD, late, isDue: late >= 0 };
+      }).filter(Boolean);
+      const lastW = weights.length ? weights[weights.length - 1] : null;
+      // the newest Temp / Humidity reading, checked against the day or night target it was taken for
+      let lastReading = null, lastRh = null, lastT = null;
+      for (let i = mine.length - 1; i >= 0; i--) {
+        const e = mine[i].d; if (e.type !== "reading") continue;
+        const r = { date: e.date, rh: num(e.rh), tempF: num(e.tempF), night: !!e.night, uid: mine[i].uid };
+        if (!lastReading && (r.rh != null || r.tempF != null)) lastReading = r;
+        if (!lastRh && r.rh != null) lastRh = r;
+        if (!lastT && r.tempF != null) lastT = r;
+        if (lastRh && lastT) break;
+      }
+      const targets = TGT.map(([k, label, unit]) => { const r = rangeOf(a.tgt, k); return r ? { k, label, unit, min: r[0], max: r[1] } : null; }).filter(Boolean);
+      if (a.group !== "amphibian") targets.sort((x, y) => (x.unit === "°F" ? 0 : 1) - (y.unit === "°F" ? 0 : 1)); // humidity first for amphibians, temperature first for reptiles
+      // each is checked on its own newest reading (a temperature-only reading doesn't clear a humidity warning)
+      const fresh = (r) => r && realDate(r.date) && daysBetween(r.date, today) <= 3;
+      if (fresh(lastRh)) {
+        const tod = lastRh.night ? "Night" : "Day", rr = rangeOf(a.tgt, "rh" + tod), v = lastRh.rh;
+        if (rr && (v < rr[0] || v > rr[1])) alerts.push({ k: "rh", text: `Humidity ${v < rr[0] ? "Low" : "High"}: ${fmtG(v)}% (${tod} Target ${rr[0]}–${rr[1]}%)` });
+      }
+      if (fresh(lastT)) {
+        const tod = lastT.night ? "Night" : "Day", tr = rangeOf(a.tgt, "t" + tod), v = lastT.tempF;
+        if (tr && (v < tr[0] || v > tr[1])) alerts.push({ k: "temp", text: `${v < tr[0] ? "Too Cool" : "Too Warm"}: ${fmtG(v)}°F (${tod} Target ${tr[0]}–${tr[1]}°F)` });
+      }
+      // a medication course: the newest Medication entry with a number of days, from its date; a dose a day
+      let course = null;
+      for (let i = mine.length - 1; i >= 0; i--) { const e = mine[i].d; if (e.type === "med" && num(e.days) > 0 && realDate(e.date)) { course = e; break; } }
+      if (course) {
+        const days = Math.round(num(course.days)), day = daysBetween(course.date, today) + 1, what = txt(course.what) || "Medication", f = what.toLowerCase();
+        const dosed = mine.some((l) => l.d.date === today && ((l.d.type === "dose" && txt(l.d.what).toLowerCase() === f) || l.d === course));
+        const done = mine.filter((l) => l.d.date >= course.date && ((l.d.type === "dose" && txt(l.d.what).toLowerCase() === f) || l.d === course)).length;
+        course = day >= 1 && day <= days && !a.archived ? { what, days, day, dosed, done, doseMl: num(course.doseMl) } : null;
+      }
+      // quarantine: from qSince for qDays (60 when not set); "Quarantine Done" once the days are up, until ended
+      let quarantine = null;
+      if (realDate(a.qSince) && !a.qEnded) {
+        const qd = num(a.qDays) > 0 ? Math.round(num(a.qDays)) : 60, day = daysBetween(a.qSince, today) + 1;
+        const ends = addDays(a.qSince, qd);
+        quarantine = { start: a.qSince, days: qd, day: Math.max(1, day), done: day > qd, ends, left: Math.max(0, daysBetween(today, ends)) };
+      }
+      // gear (up to 3): replace every N days, from the newest Gear entry with its name or the date typed in
+      const gear = (Array.isArray(a.gear) ? a.gear : []).filter((g) => g && typeof g === "object" && txt(g.name).trim()).slice(0, GEAR_MAX).map((g) => {
+        const name = txt(g.name).trim(), every = num(g.every) > 0 ? Math.round(num(g.every)) : 0, f = name.toLowerCase();
+        let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "gear" && txt(mine[i].d.what).toLowerCase() === f) { le = mine[i]; break; }
+        const lastD = [le ? le.d.date : "", realDate(g.last) ? g.last : ""].filter(Boolean).sort().pop() || "";
+        const dueD = every && lastD ? addDays(lastD, every) : "", late = dueD ? daysBetween(dueD, today) : null;
+        return { name, every, last: lastD, due: dueD, late, isDue: late != null && late >= 0 };
+      });
+      return { ...a, trackWeight: trackW, lastReading, targets, logs: mine, lastFeed, lastOffer, lastShed, weights, lastW, due, status, statusText, alerts, streak, sheds, shedAvg, sinceShed, shedSoon, careDue, course, quarantine, gearList: gear, badShed, blueSince, prey, growth, payday };
+    });
+    const byId = Object.create(null); animals.forEach((a) => { byId[a.id] = a; });
+    const active = animals.filter((a) => !a.archived);
+    // the freezer: the last Recount, plus what was bought since, less what was pulled since
+    const fz = freezer.filter((f) => !f.unused).map((f) => {
+      const fl = logs.filter((l) => l.d.type === "freezer" && l.d.item === f.id);
+      const counts = fl.filter((l) => l.d.kind === "count"), base = counts.length ? counts[counts.length - 1] : null, bk = base ? base.d.sortKey : -Infinity;
+      const bought = fl.filter((l) => l.d.kind === "buy" && l.d.sortKey > bk).reduce((n, l) => n + (+l.d.qty || 0), 0);
+      const used = fl.filter((l) => l.d.kind === "pull" && l.d.sortKey > bk).reduce((n, l) => n + (+l.d.qty || 1), 0);
+      const count = (base ? +base.d.qty || 0 : 0) + bought - used;
+      const eaters = active.filter((a) => a.feedMode !== "none" && a.freezerItem === f.id);
+      const perWeek = eaters.filter((a) => a.feedMode === "schedule").reduce((s, a) => s + 7 / (a.feedDays || 7), 0);
+      const weeks = perWeek ? count / perWeek : null;
+      const low = (f.low != null && count <= f.low) || (weeks != null && weeks < 2);
+      const buys = fl.filter((l) => l.d.kind === "buy"), lastBuy = buys[buys.length - 1];
+      // cost each: from the newest buy with a price that's still in the log (an edited or deleted buy changes it)
+      const priced = fl.filter((l) => l.d.kind === "buy" && num(l.d.price) != null && +l.d.qty > 0).pop();
+      return { ...f, count, eaters, perWeek, weeks, low, empty: count <= 0, unitCost: priced ? Math.round((+priced.d.price / +priced.d.qty) * 100) / 100 : null, lastBuy: lastBuy ? lastBuy.d.date : "", lastBuyQty: lastBuy ? +lastBuy.d.qty || 0 : 0, lastBuyPrice: lastBuy ? num(lastBuy.d.price) : null, restocks: buys.slice(-10).reverse() };
+    });
+    // Today: what needs doing, the most urgent first
+    const todayRows = [];
+    active.forEach((a) => {
+      if (a.status === "late") todayRows.push({ kind: "feed", state: "late", a, text: a.statusText, rank: 0, late: daysBetween(a.due, today) });
+      else if (a.status === "due") todayRows.push({ kind: "feed", state: "due", a, text: a.statusText, rank: 1, late: 0 });
+      a.careDue.filter((c) => c.isDue).forEach((c) => todayRows.push({ kind: "care", state: c.late > 0 ? "late" : "due", a, care: c, text: c.late > 0 ? `${c.name}: ${c.late} ${c.late === 1 ? "Day" : "Days"} Late` : `${c.name} Due Today`, rank: c.late > 0 ? 0 : 1, late: c.late }));
+      a.alerts.forEach((al) => todayRows.push({ kind: "alert", state: "warn", a, text: al.text, rank: 2 }));
+      if (a.course && !a.course.dosed) todayRows.push({ kind: "dose", state: "due", a, text: `${a.course.what}: Day ${a.course.day} Of ${a.course.days}, Dose Due`, rank: 1 });
+      if (a.quarantine && a.quarantine.done) todayRows.push({ kind: "quarantine", state: "ok", a, text: "Quarantine Done", rank: 3 });
+      a.gearList.filter((g) => g.isDue).forEach((g) => todayRows.push({ kind: "gear", state: g.late > 0 ? "late" : "due", a, gear: g, text: `${g.name}: Replace${g.late > 0 ? ` (${g.late} ${g.late === 1 ? "Day" : "Days"} Late)` : " Today"}`, rank: g.late > 0 ? 0 : 1, late: g.late }));
+      if (a.shedSoon && a.status !== "blue") todayRows.push({ kind: "shed", state: "soon", a, text: a.shedAvg ? `${a.shedSoon} (Every ~${a.shedAvg} Days)` : a.shedSoon, rank: 3 });
+    });
+    fz.filter((f) => f.low).forEach((f) => todayRows.push({ kind: "freezer", state: f.empty ? "late" : "warn", f, text: f.empty ? `${f.name}: None Left` : `${f.name}: ${f.count} Left${f.weeks != null ? ` (About ${Math.max(0, Math.floor(f.weeks))} ${Math.floor(f.weeks) === 1 ? "Week" : "Weeks"})` : ""}`, rank: 2 }));
+    // supplies: Low / Out, and anything expiring within 14 days (or expired)
+    const supplies = (lists.supplies || []).map((it) => { const d = P(it.description); return { ...d, uid: it.uid, id: txt(d.id) || `uid:${it.uid}`, name: titleCase(txt(d.name) || txt(it.summary) || "?"), level: ["ok", "low", "out"].includes(d.level) ? d.level : "ok", expires: realDate(d.expires) ? d.expires : "" }; })
+      .map((x) => ({ ...x, expIn: x.expires ? daysBetween(today, x.expires) : null })).sort((x, y) => x.name.localeCompare(y.name));
+    supplies.forEach((x) => {
+      if (x.level !== "ok") todayRows.push({ kind: "supply", state: x.level === "out" ? "late" : "warn", sup: x, text: x.level === "out" ? `${x.name}: Out` : `${x.name}: Running Low`, rank: 2 });
+      else if (x.expIn != null && x.expIn <= 14) todayRows.push({ kind: "supply", state: x.expIn < 0 ? "late" : "warn", sup: x, text: x.expIn < 0 ? `${x.name}: Expired ${pretty(x.expires, today)}` : `${x.name}: Expires ${pretty(x.expires, today)}`, rank: 2 });
+    });
+    // an animal still in quarantine is serviced last: its rows sort after everyone else's
+    todayRows.forEach((r) => { r.q = !!(r.a && r.a.quarantine && !r.a.quarantine.done); });
+    todayRows.sort((x, y) => (x.q ? 1 : 0) - (y.q ? 1 : 0) || x.rank - y.rank || (y.late || 0) - (x.late || 0));
+    const upcoming = active.filter((a) => a.status === "ok" && a.due && daysBetween(today, a.due) <= 7).sort((x, y) => (x.due < y.due ? -1 : 1));
+    // money: purchases (expense + freezer buys with a price) and sales
+    const spends = logs.filter((l) => (l.d.type === "expense" || (l.d.type === "freezer" && l.d.kind === "buy")) && num(l.d.price) != null);
+    const sales = logs.filter((l) => l.d.type === "sale" && num(l.d.price) != null);
+    const sum = (arr, pre) => arr.filter((l) => !pre || String(l.d.date).startsWith(pre)).reduce((t, l) => t + (+l.d.price || 0) + (l.d.type === "sale" ? 0 : 0), 0);
+    const fees = (arr, pre) => arr.filter((l) => !pre || String(l.d.date).startsWith(pre)).reduce((t, l) => t + (num(l.d.fee) || 0), 0);
+    const period = (pre) => { const i = sum(sales, pre), o = sum(spends, pre) + fees(sales, pre); return { in: i, out: o, net: i - o }; };
+    const money = { month: period(today.slice(0, 7)), year: period(today.slice(0, 4)), all: period(""), spends, sales };
+    const dueCount = todayRows.filter((r) => ["feed", "care", "dose", "gear"].includes(r.kind)).length;
+    const payFeeds = payNext ? active.filter((a) => a.payday) : [];
+    const pay = payAnchor ? { anchor: payAnchor, every: payEvery, weekday: payWd, next: payNext, animals: payFeeds.filter((a) => a.due === payNext), all: payFeeds } : null;
+    return { today, pay, supplies, animals, active, archived: animals.filter((a) => a.archived), byId, logs, freezer: fz, allFreezer: freezer, todayRows, upcoming, money, dueCount };
+  }
+
+  // the home-screen widget's rows (at most 6): late and due feeds and care, then the next feeds this week
+  function widgetData(m) {
+    const rows = m.todayRows.filter((r) => ["feed", "care", "dose", "gear"].includes(r.kind)).slice(0, 6).map((r) => ({ name: r.a.name, text: r.kind === "feed" ? (r.state === "late" ? `Feed ${r.late} ${r.late === 1 ? "Day" : "Days"} Late` : "Feed Due Today") : r.text, state: r.state }));
+    m.upcoming.slice(0, Math.max(0, 6 - rows.length)).forEach((a) => rows.push({ name: a.name, text: `Feed ${pretty(a.due, m.today)}`, state: "ok" }));
+    const n = m.dueCount;
+    return { header: n ? `${n} Due Today` : "Nothing Due Today", rows, empty: m.active.length ? "All Caught Up" : "Add Your First Animal", stamp: Date.now() };
+  }
+
+  return { GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, isSnake };
+});

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- app_background, app_accent and ic_launcher_background come from app.config.json (app/build.gradle resValue) -->
+    <color name="widget_text">#F3ECE4</color>
+    <color name="widget_muted">#94A898</color>
+    <color name="widget_late">#DC664D</color>
+    <color name="widget_due">#E8A640</color>
+    <color name="widget_soon">#C4CFC6</color>
+    <color name="widget_ok">#7F8F83</color>
+    <color name="widget_stroke">#1E3325</color>
+</resources>

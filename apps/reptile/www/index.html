@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#06140a">
+<title>Corkbark</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app" aria-live="off"></div>
+<div id="sheethost"></div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toastmsg"></span><button id="toastact" type="button" class="hidden">Undo</button></div>
+<input id="photofile" type="file" accept="image/*" class="vh" aria-hidden="true" tabindex="-1">
+<input id="backupfile" type="file" accept="application/json,.json,text/plain" class="vh" aria-hidden="true" tabindex="-1">
+<script src="config.js"></script>
+<script src="reptilelogic.js"></script>
+<script src="rmodel.js"></script>
+<script src="rstore.js"></script>
+<script src="rbilling.js"></script>
+<script src="rapp.js"></script>
+</body>
+</html>

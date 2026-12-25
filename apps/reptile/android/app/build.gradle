@@ -1,0 +1,91 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
+// The app's identity (app ID, names, colors) comes from apps/reptile/app.config.json, the one place it is set.
+def appConfig = new groovy.json.JsonSlurper().parse(file('../../app.config.json'))
+
+android {
+    // the Java package (fixed, internal); the app ID people see is applicationId below, from app.config.json
+    namespace = "app.onemoretank.reptileroom"
+    compileSdk = rootProject.ext.compileSdkVersion
+    buildFeatures {
+        resValues = true
+    }
+    defaultConfig {
+        applicationId appConfig.appId
+        minSdkVersion rootProject.ext.minSdkVersion
+        // set explicitly (variables.gradle), so raising compileSdk later never raises the target SDK with it
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // CI sets VERSION_CODE to the build number so each APK installs over the last
+        versionCode((System.getenv("VERSION_CODE") ?: "1") as Integer)
+        versionName "1.0." + (System.getenv("VERSION_CODE") ?: "0")
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // names and colors from app.config.json (no copies in res/values)
+        resValue "string", "package_name", appConfig.appId
+        resValue "string", "custom_url_scheme", appConfig.appId
+        resValue "string", "brand_name", appConfig.appName
+        resValue "string", "widget_name", appConfig.appName + ": Due Today"
+        resValue "string", "widget_load", "Open " + appConfig.appName + " To Load"
+        resValue "color", "app_background", appConfig.background
+        resValue "color", "app_accent", appConfig.accent
+        resValue "color", "ic_launcher_background", appConfig.background
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        // Test builds share one key (Android's standard debug key and password, not a secret)
+        // so a new APK installs over the previous one. Store releases will use a private upload key.
+        testKey {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        debug {
+            // test builds install beside the store app, under testName from app.config.json
+            applicationIdSuffix ".test"
+            signingConfig signingConfigs.testKey
+            resValue "string", "app_name", appConfig.testName
+            resValue "string", "title_activity_main", appConfig.testName
+        }
+        release {
+            resValue "string", "app_name", appConfig.appName
+            resValue "string", "title_activity_main", appConfig.appName
+            minifyEnabled false // shrinking can break Capacitor plugins at run time; the app is small without it
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

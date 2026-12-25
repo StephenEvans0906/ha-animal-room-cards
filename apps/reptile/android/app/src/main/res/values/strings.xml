@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- app_name, title_activity_main, brand_name, widget_name, widget_load, package_name and custom_url_scheme are set
+         by app/build.gradle from apps/reptile/app.config.json (the one place for the app's identity): don't add them here -->
+    <string name="widget_title">Due Today</string>
+    <string name="widget_empty">All Caught Up</string>
+    <string name="widget_desc">What\'s due today across your animals. Tap to open the app.</string>
+</resources>

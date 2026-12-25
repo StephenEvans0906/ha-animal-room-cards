@@ -1,0 +1,19 @@
+{
+  "_note": "The ONE place for the Reptile app's identity. Rename here before the first store upload (an app ID can never change after it). scripts/configure.js writes capacitor.config.json from this; android/app/build.gradle reads it directly.",
+  "appId": "app.onemoretank.reptiles",
+  "appName": "Corkbark",
+  "testName": "Corkbark Test",
+  "developer": "One More Tank Studio",
+  "freeAnimalLimit": 5,
+  "proName": "Corkbark Pro",
+  "background": "#06140a",
+  "accent": "#f0a344",
+  "feedbackEmail": "siphon.app.help@gmail.com",
+  "products": {
+    "lifetime": "reptile_pro",
+    "sub": "reptile_pro_sub",
+    "iosMonthly": "reptile_pro_monthly",
+    "iosYearly": "reptile_pro_yearly"
+  },
+  "_products_note": "Store product ids for Pro (Google Play: one-time 'lifetime', subscription 'sub' with base plans monthly / yearly and offer yearly-trial; App Store: iosMonthly / iosYearly in one group). Create them in the consoles with these ids, or change them here first."
+}
