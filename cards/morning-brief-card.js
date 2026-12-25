@@ -1180,6 +1180,9 @@ class MorningBriefCard extends HTMLElement {
 
   // Today's high and low from the same forecast the other pages use; the brief's own numbers are the backup
   _forecastToday(now) {
+    // A sensor that keeps the day's real high and low; the forecast alone only covers the hours left
+    const t = ((readHaState(this._hass, this._config.weather_today) || {}).attributes) || {}, pad = (v) => String(v).padStart(2, "0");
+    if (t.day === `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}` && Number.isFinite(t.high) && Number.isFinite(t.low)) return { high: `${Math.round(t.high)}°F`, low: `${Math.round(t.low)}°F` };
     const h = this._hass, id = this._weatherEntity();
     if (id && h && typeof h.callWS === "function" && !(Date.now() - (this._fcAt || 0) < 1800000)) {
       this._fcAt = Date.now();
@@ -2141,7 +2144,8 @@ class MorningBriefCard extends HTMLElement {
         render: (order, row = false) => this._renderTileShell({
           tileId,
           icon: "mdi:calendar-clock",
-          title: "Today",
+          // Before the new brief lands this is still the last one's plan
+          title: writtenDate && !sameLocalDay(writtenDate, now) ? `${writtenDate.toLocaleDateString("en-US", { weekday: "long" })}'s Plan` : "Today",
           edgeCls,
           stats: todayStats,
           bodyHtml,
@@ -2940,7 +2944,7 @@ class MorningBriefCard extends HTMLElement {
 
     let bannerHtml = "";
     if (brief) {
-      const bannerDate = (stale || beforeTodayCutoff) && writtenDate ? writtenDate : now;
+      const bannerDate = now;
       const dateStr = fmtFullBannerDate(bannerDate);
       const metaParts = [];
       if (!statusCfg) {

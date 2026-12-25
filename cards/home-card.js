@@ -984,9 +984,22 @@ class HomeCard extends HTMLElement {
       }
       if (seq !== this._pkgSeq[entity]) return;
       this._pkgItems[entity] = res && Array.isArray(res.items) ? res.items : [];
+      (this._pkgFail = this._pkgFail || {})[entity] = false;
       this._pkgVersion++;
       this._requestRender(false);
-    } catch (e) {}
+    } catch (e) {
+      // Say so instead of "Loading" or "Nothing" forever, and try again shortly
+      if (seq !== undefined && seq !== this._pkgSeq[entity]) return;
+      (this._pkgFail = this._pkgFail || {})[entity] = true;
+      this._pkgVersion++;
+      this._requestRender(false);
+      clearTimeout((this._pkgRetry = this._pkgRetry || {})[entity]);
+      this._pkgRetry[entity] = setTimeout(() => { if (this.isConnected) this._fetchPackages(entity); }, 30000);
+    }
+  }
+  // Why a list has nothing to show yet: "" once it has loaded
+  _listState(entity) {
+    return this._pkgItems[entity] ? "" : (this._pkgFail || {})[entity] ? "Couldn't Load" : "Loading…";
   }
 
   _computeSig() {
@@ -1724,7 +1737,7 @@ class HomeCard extends HTMLElement {
   _renderPackages(sec, idx, host) {
     const rawItems = (sec.entity && this._pkgItems[sec.entity]) || [];
     const open = rawItems.filter((it) => it && it.status === "needs_action");
-    const more = open.length > 0 ? `${open.length} On The Way ›` : "Nothing On The Way";
+    const more = open.length > 0 ? `${open.length} On The Way ›` : this._listState(sec.entity) || "Nothing On The Way";
 
     const now = new Date(Date.now());
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1908,8 +1921,18 @@ class HomeCard extends HTMLElement {
     return this._sectionHeader(sec) + `<div class="photos" style="--cols:${cols};--cols-sm:${colsSm}">${cards.join("")}</div>`;
   }
 
+  // The forecast for today only covers the hours left, so its high drops in the evening. `today` names a sensor that keeps the day's real high and low.
+  _dailyList(sec) {
+    const list = (sec.entity && this._forecasts[sec.entity]) || [], a = ((sec.today && this._hass && (this._hass.states || {})[sec.today]) || {}).attributes || {};
+    return list.map((d) => {
+      const dt = a.day ? parseLocalDate(d.datetime) : null;
+      const same = dt && a.day === `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      return same && Number.isFinite(a.high) ? { ...d, temperature: a.high, templow: Number.isFinite(a.low) ? a.low : d.templow } : d;
+    });
+  }
+
   _renderWeather(sec) {
-    const list = (sec.entity && this._forecasts[sec.entity]) || [];
+    const list = this._dailyList(sec);
     const days = list.slice(0, 5).map((d) => {
       const dt = parseLocalDate(d.datetime);
       const dayLabel = dt ? DAYS_SHORT[dt.getDay()] : "";
@@ -1986,7 +2009,7 @@ class HomeCard extends HTMLElement {
   // A to-do list: tap a line to check it off, tap again to undo. `check: false` shows it read only.
   _renderTodo(sec) {
     const all = this._pkgItems[sec.entity];
-    if (!all) return this._sectionHeader(sec, "") + `<div class="li muted"><span class="what">Loading…</span></div>`;
+    if (!all) return this._sectionHeader(sec, "") + `<div class="li muted"><span class="what">${this._listState(sec.entity)}</span></div>`;
     const canCheck = sec.check !== false;
     const now = new Date(Date.now());
     const key = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

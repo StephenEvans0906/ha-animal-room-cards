@@ -58,7 +58,8 @@ async function run() {
   {
     mockNowMs = new RealDate(2026, 11, 10, 6, 0, 0).getTime();
     const yestWritten = new RealDate(2026, 11, 9, 6, 45, 0).toISOString();
-    const { card } = mountCard({}, {
+    const { card } = mountCard({ weather: "weather.h", weather_today: "sensor.t" }, {
+      states: { "weather.h": { state: "sunny", attributes: { temperature: 50 } }, "sensor.t": { state: "61", attributes: { day: "2026-12-10", high: 61, low: 40 } } },
       brief: {
         v: 1,
         written: yestWritten,
@@ -69,7 +70,9 @@ async function run() {
     await tick(35);
     const r = card.shadowRoot;
     assert.strictEqual(r.querySelector(".stale-banner"), null, "06:00 with yesterday 06:45 brief is not stale");
-    assert.ok(txt(r.querySelector(".banner-date")).includes("Dec 9"), "banner date shows brief written date (Dec 9) before cutoff");
+    assert.ok(txt(r.querySelector(".banner-date")).includes("Dec 10"), "the date on top is today's");
+    assert.ok(txt(r).includes("Wednesday's Plan"), "yesterday's plan is named for its day");
+    assert.ok(txt(r.querySelector(".weather-temps")).includes("61°F / 40°F"), "today's real high and low");
     card.remove();
   }
 
