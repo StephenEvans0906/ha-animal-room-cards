@@ -473,7 +473,7 @@
     }
     return `<div id="gmixes">${card._sect("Bin Mates")}<div class="gsub" role="heading" aria-level="5">Springtails For This Bin</div>
       ${m.springtails.length ? m.springtails.map((x) => `<button class="grow" data-gid="${esc(x.id)}">${esc(x.n)}<small>${esc(x.why)}</small></button>`).join("") : `<div class="gmix">${esc(m.reason)}</div>`}${notes}
-      <div class="gsub" role="heading" aria-level="5" id="gapart">Keep It In Its Own Bin</div>${lines(m.apart)}</div>`;
+      <div class="gsub" role="heading" aria-level="5" id="gapart">Keep It In Its Own Bin</div>${lines(m.apart)}<div class="gmix">Split keeps lines pure: it won't move a colony into a bin of another species, morph or line. Edit Bin's Line boxes record where a line came from and what it's selected for.</div></div>`;
   };
   // Compare: pick another entry, then the two side by side
   const cmpListHtml = (s, e) => {

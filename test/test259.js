@@ -77,6 +77,7 @@ const bin = (uid, summary, d) => ({ uid, summary, status: "needs_action", descri
     h.push("todo.isopod_log"); await tick();
     assert.strictEqual(h.$("fsplit").value, "Zebra", "Into survives a redraw");
     h.$("logbtn").click(); await tick(150);
+    h.$("logbtn").click(); await tick(150); // (Keep Lines Pure, test2200: bins with no care card and other names are asked once)
     assert.strictEqual(h.bin("Zebra").count, 9); assert.strictEqual(h.bin("Panda King").count, 8);
     h.$("close").click(); await tick();
     h.$("addbtn").click(); await tick();

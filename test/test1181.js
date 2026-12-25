@@ -65,6 +65,7 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   for (const n of ["Alpha", "Bravo", "Charlie"]) await run(f, "isopod_add", { species: n, count: "20" });
   await tick(200);
   const fa = f.card._model().bins.find((x) => x.summary === "Alpha");
+  await f.card._split(fa, "5", "Bravo", "Leftover Name", "", ""); // (Keep Lines Pure, test2200: other names with no species are asked once)
   const ok = await f.card._split(fa, "5", "Bravo", "Leftover Name", "", ""); await tick(200);
   check(ok !== false && !/Free Version/.test(f.toast()), `a split into Bravo goes through (${f.toast()})`);
   const ok2 = await f.card._split(fa, "5", "\u0001new", "Delta", "", ""); await tick(100);

@@ -170,6 +170,7 @@
         const r2 = await card._script("isopod_log", { species: nm, event: "Split In", quantity: each, pair, note: `From ${from}${note ? ` · ${note}` : ""}` });
         if (!r2.ok) { err = r2.error; await card._undoQuiet(I_LOG, r1.id); await card._undoAdd(nm, true); made.pop(); break; }
         ids.push(r1.id, r2.id);
+        if (card._setLineage) await card._setLineage(nm, from); // the new bin's Line row: split from this one, same line
       }
     } finally { s.isoBusy = false; }
     if (!made.length) { card._toast(`⚠️ Not Split: ${err || "Nothing Saved"}`); card._render(); return; }
