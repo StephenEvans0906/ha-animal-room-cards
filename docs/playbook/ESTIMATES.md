@@ -48,4 +48,5 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 - First emulator run of a big UI change: assume it fails and needs 3-5 rounds of ~10-15 minutes each.
 - Startup of a run right after re-enabling a workflow can stick in the queue: check at 3 minutes.
 - Integration after several helpers (merge, rebase, final tests): add ~30-45 minutes.
-| 2026-12-25 10:35 AZ | 2 testing helpers (data safety: updates/store builds/backup; device: reminders/older phones/speed/screen reader) | 60-90 min, done 11:35 AM-12:05 PM | (fill in) |
+| 2026-12-25 10:35 AZ | 2 testing helpers (data safety: updates/store builds/backup; device: reminders/older phones/speed/screen reader) | 60-90 min, done 11:35 AM-12:05 PM | both reported by ~12:15 PM; in 8546da2 (builds 194/27/29) |
+| 2026-12-25 13:05 AZ | Feature batch: 10 per app (11 build helpers, 1 follow-up, 3 flow reviews), one combined build | 90-150 min, done 2:35-3:35 PM (later said 4:00-4:45 with flow reviews) | 2h47m: on main 3:41 PM (e6ea6d4), all builds green 3:52 PM. Build helpers 33-57 min each; the merge ate ~45 min (one branch missed, bundle over its gzip cap). |
