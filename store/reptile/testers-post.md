@@ -17,7 +17,8 @@ nice touch if the group allows two).
 >
 > Hi all. I keep ball pythons, a green tree python, a chameleon and dart frogs, and I built an app to keep track of them:
 > **Corkbark**. It logs feedings, refusals, sheds and weights, counts the frozen feeders in your freezer, tells you when
-> it's time to size up prey, and shows everything due today in one list. It also has a care guide for 144 species.
+> it's time to size up prey, and shows everything due today in one list. It also has a care guide for 333 species,
+> where you can compare two side by side and see which can share an enclosure.
 >
 > No account, no ads, and nothing leaves your phone.
 >
@@ -36,7 +37,7 @@ nice touch if the group allows two).
 **Shorter version** (for groups that want a couple of lines):
 
 > Free Android app for reptile and amphibian keepers: feedings, sheds, weights, the feeder freezer and a care guide for
-> 144 species, all kept on your phone. I need 12+ US testers for 14 days before it can go public. Join here, then
+> 333 species, all kept on your phone. I need 12+ US testers for 14 days before it can go public. Join here, then
 > open the second link on your phone: https://groups.google.com/g/corkbark-testers ·
 > https://play.google.com/apps/testing/app.onemoretank.reptiles
 

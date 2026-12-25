@@ -606,6 +606,52 @@ class RoomCardBase extends HTMLElement {
   _okDate(text, opts) { const x = readDate(text, opts); if (x.err) { this._toast(x.err); return false; } return true; }
   // ask the app to offer Siphon Pro (it answers with a toast or the purchase)
   _getPro(why) { this.dispatchEvent(new CustomEvent("siphon-pro", { detail: { why }, bubbles: true, composed: true })); }
+  // 📷 Add A Photo in the phone apps (test1320): a small sheet, "📷 Take Photo" (the camera: capture="environment") or
+  // "🖼️ Choose From Photos", then open(capture) opens the card's file input (inside this tap, so the phone allows it).
+  // Both end in the same resize / save path. The dashboard never shows it: its 📷 opens the picker as before.
+  _phSource(open) {
+    this._phSrcClose(true);
+    const from = this.shadowRoot.activeElement || null;
+    const el = this._phSrcEl = document.createElement("div");
+    el.className = "phsrc";
+    el.innerHTML = `<style>.phsrc{position:fixed;inset:0;z-index:99998;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}`
+      + `.phsrc .phsrcsh{width:100%;max-width:520px;box-sizing:border-box;margin:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;background:var(--card-background-color,#16262b);color:var(--primary-text-color,#fff);display:flex;flex-direction:column;gap:10px;outline:none}`
+      + `.phsrc h2{margin:0 0 4px;font-size:1.1em;font-weight:700}`
+      + `.phsrc button{min-height:48px;width:100%;border-radius:14px;border:1px solid var(--divider-color,rgba(255,255,255,.2));background:var(--secondary-background-color,rgba(255,255,255,.06));color:inherit;font:inherit;font-weight:600;font-size:1em;text-align:left;padding:0 16px;cursor:pointer}`
+      + `.phsrc button.phsrcx{text-align:center;background:transparent}</style>`
+      + `<div class="phsrcsh" role="dialog" aria-modal="true" aria-labelledby="phsrct" tabindex="-1"><h2 id="phsrct">Add A Photo</h2>`
+      + `<button type="button" id="phsrccam" data-src="camera">📷 Take Photo</button>`
+      + `<button type="button" id="phsrclib" data-src="library">🖼️ Choose From Photos</button>`
+      + `<button type="button" id="phsrcx" class="phsrcx" data-src="cancel">Cancel</button></div>`;
+    el._from = from;
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const b = e.target.closest && e.target.closest("[data-src]");
+      if (!b && e.target !== el) return; // a tap on the sheet itself
+      const a = b ? b.dataset.src : "cancel";
+      this._phSrcClose(a !== "cancel");
+      if (a === "camera") open(true); else if (a === "library") open(false);
+    });
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); this._phSrcClose(); }
+      else if (e.key === "Tab") { // focus stays in the sheet
+        const bs = [...el.querySelectorAll("button")], i = bs.indexOf(this.shadowRoot.activeElement);
+        e.preventDefault(); bs[(i < 0 ? 0 : i + (e.shiftKey ? -1 : 1) + bs.length) % bs.length].focus();
+      }
+    });
+    this.shadowRoot.appendChild(el);
+    try { el.querySelector("#phsrccam").focus(); } catch (e) { /* not focusable */ }
+  }
+  // closes the sheet (Cancel, a tap outside, Escape, Android Back); true when it was open. keep: focus stays (a picker opens)
+  _phSrcClose(keep) {
+    const el = this._phSrcEl;
+    if (!el) return false;
+    this._phSrcEl = null; el.remove();
+    if (!keep && el._from && el._from.isConnected) { try { el._from.focus(); } catch (e) { /* gone */ } }
+    return true;
+  }
+  // after a redraw: the open sheet goes back on the page (a render replaces the page's markup)
+  _phSrcKeep() { const el = this._phSrcEl; if (el && el.parentNode !== this.shadowRoot) this.shadowRoot.appendChild(el); }
   _toast(message) { this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 4500 }, bubbles: true, composed: true })); }
   async _script(service, data) {
     try {
@@ -1715,7 +1761,7 @@ class RoomCardBase extends HTMLElement {
   _closeTo() { return false; }
   // a "tap again" that goes back after 5 seconds: still() says whether it is still armed, reset() puts the button back
   _armFor(name, still, reset) {
-    const T = (this._armT = this._armT || {});
+    const T = (this._armT = this._armT && typeof this._armT === "object" ? this._armT : {}); // (never a bare timer id)
     clearTimeout(T[name]);
     T[name] = setTimeout(() => { if (still()) reset(); }, 5000);
     (this._armAt = this._armAt || {})[name] = performance.now();

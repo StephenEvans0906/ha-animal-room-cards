@@ -10,7 +10,7 @@
 | Total | 82 | 171 |
 | Entries with sources | 0 | 171 |
 | Marked approximate (`approx`) | (not tracked) | 41 |
-| Distinct source URLs | 0 | 393 |
+| Distinct source URLs | 0 | 393 (409 after v2.1) |
 
 All 82 v1 ids are kept. Two new Ardentiella ids were named `ardentiella-…` (the old `merulanella-…` ids stay for the entries that had them).
 
@@ -289,7 +289,7 @@ All 82 v1 ids are kept. Two new Ardentiella ids were named `ardentiella-…` (th
 - Porcellionides virgatus / sexfasciatus: Unsettled naming for virgatus; no US hobby listing found
 - Trachelipus ratzeburgii: No US listing found
 - Platyarthrus hoffmannseggii / Haplophthalmus danicus / Hyloniscus riparius / Burmoniscus: No US hobby listing found
-- Dwarf Striped: Sold (Bugs In Cyberspace) without a species ID; not shown to be Atlantoscia or Nagurus, so removed from Atlantoscia synonyms
+- Dwarf Striped: Sold (Bugs In Cyberspace) without a species ID; not shown to be Atlantoscia or Nagurus (v2.1 restored it as an Atlantoscia alias, as in v1)
 - Punta Cana: Real, but it is an Armadillidium vulgare line: for the Armadillidium group (https://joshsfrogs.com/sp/armadillidium-vulgare-punta-cana-isopods-10-count-jfavpc921)
 - Merulanella/Ardentiella Phoenix, Yellow Phoenix, Tricolor, Blister, Volcano, Pink Lemonade, Black Hole, Pink Lambo: real trade names but only UK/EU listings found; no US seller confirmed
 - Jungle Bee / Orange Bee / Black Bee: no listing found
@@ -301,3 +301,57 @@ All 82 v1 ids are kept. Two new Ardentiella ids were named `ardentiella-…` (th
 - Calmanesia, Hybodillo, Nagurus, Ctenorillo, Gabunillo, Tylos, Hemilepistus, Tura, Rhyscotus, Burmoniscus: no US sale confirmed within this search budget (not searched individually for all)
 - Armadillo tuberculatus: only a UK listing found
 - Clown Isopod: is Armadillidium klugii (Armadillidium group)
+
+## v2.1 (December 2026): Josh's Frogs and Wikipedia cross-check
+
+Newly reachable: Josh's Frogs (its live US catalog of 73 isopod and springtail products, each product page's care notes,
+and its three care sheets), Reptiles Magazine and Wikipedia. Reptiles Magazine has no isopod articles (only bioactive
+build posts), and the Wikipedia pages add taxonomy, not care values. All 171 entries were checked, the 41 approximate
+ones first, in three genus groups. Josh's Frogs counts as one source however many of its pages agree.
+
+| | v2 | v2.1 |
+|---|---|---|
+| Fields firmed (removed from `unc`, now two agreeing sources) | | 8 |
+| Fields newly marked "About" (Josh's Frogs disagrees) | | 6 (plus 1 "About" range widened) |
+| Entries now fully two-source (no `unc`, 2+ sources) | 33 | 33 (4 gained, 4 lost to a price disagreement) |
+| Still approximate (`approx`) | 41 | 41 |
+| Distinct source URLs | 393 | 409 (16 Josh's Frogs pages) |
+
+Firmed (field: the second source):
+- `scaber-lemonade`, `pruinosus-white-out`, `pruinosus-oreo-crumble`, `maculatum-yellow`: price (Josh's Frogs 10-count
+  price in the same tier); these four are now fully two-source
+- `porcellio-spinicornis`, `cubaris-white-shark`: price (same tier at Josh's Frogs)
+- `armadillidium-klugii`: breeding speed (Josh's Frogs says they breed slowly)
+- `klugii-dubrovnik`: the name (Josh's Frogs' klugii Metro Mix names Dubrovnik as a klugii line)
+
+Newly "About" where Josh's Frogs disagrees (values kept or set to a range covering both):
+- price: `laevis-orange` and `laevis-milkback` (Josh's Frogs tier 1, entry 2), `scaber-red-calico` (1 vs 2),
+  `pruinosus-orange-cream` (2 vs 1), `vulgare-magic-potion` (2 vs 3), `cubaris-panda-king` (1 vs 3, now 2)
+- temperature (already "About", range widened): `atlantoscia-floridana` 70-80 → 60-80 °F (Josh's Frogs: 55-78 on the product page, 60-80 on its care sheet)
+
+Still approximate: all 41 stay. Josh's Frogs sells none of the genus-level species (no Porcellio duboscqui, silvestrii,
+spatulatus or nicklesi, no Armadillidium esterelanum or marmoratum, no Ardentiella, Laureola, Spherillo,
+Pseudarmadillo, Venezillo sp. or Nagurus, no colored Ducky lines, Jupiter, Tiger or Pigeon Cubaris, and only temperate
+Folsomia springtails). Its Cubaris Salmon page is already v2's source and is still the only one. Its Rubber Ducky page
+was not counted for the colored Ducky entries (they are separate trade lines). Its Cubaris pages all give 70-85 °F, which
+matches the genus values the approximate Cubaris entries already use.
+
+The 9 kept ids v2 couldn't confirm are sold: none confirmed. None of them is on Josh's Frogs, and no other seller page
+could be fetched.
+- `laevis-panda`, `dilatatus-magic-potion`, `ornatus-pied`, `vulgare-super-spotted`, `vulgare-calico`, `merulanella-ruby`,
+  `cubaris-shrimp`, `cubaris-mandarin-ducky`, `armadillidium-esterelanum`: still not confirmed. Josh's Frogs sells Magic
+  Potion only as Armadillidium vulgare (American and Japanese lines), which backs v2's note that a dilatatus Magic Potion
+  is likely a mix-up.
+
+US sale also confirmed (in Josh's Frogs' live catalog; new source added): `cubaris-rubber-ducky`, `porcellio-laevis`,
+`laevis-dairy-cow`, `pruinosus-powder-orange`, `springtail-temperate-white`. Tests: test1122.
+
+Magic Potion follow-up: the name "Magic Potion" (and "Magic Potion Isopods") now links straight to `vulgare-magic-potion`,
+the Armadillidium vulgare morph Josh's Frogs sells (American and Japanese lines). The old `dilatatus-magic-potion` id
+still resolves for colonies already linked to it, renamed "Unconfirmed Magic Potion Dilatatus", no longer answering to
+the bare name, and listed after the vulgare morph in search. Tests: test1123 (and test1060/test1061, whose "asks which one"
+example is now High Yellow).
+
+Dwarf Striped follow-up: sellers use "Dwarf Striped" without a species, so the name now asks which one: Florida Fast
+(Atlantoscia floridana, the v1 alias) or Nagurus cristatus (Dwarf Gray Striped). Equal fits are listed by name, so
+Nagurus comes first. The full names still link by themselves. Test: test1124.

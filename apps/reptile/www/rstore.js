@@ -254,11 +254,13 @@
     const animalIds = () => db.lists.animals.map((it) => (parse(it.description) || {}).id).filter(okId);
     // how many photos and about how many bytes they add to a backup file (the cover is in it twice)
     db.photoStats = async () => { let count = 0, bytes = 0; for (const id of animalIds()) { const t = await db.timelineData(id); count += t.length; t.forEach((e) => { bytes += e.data.length * (e.cover ? 2 : 1) + 60 + e.cap.length; }); } return { count, bytes }; };
-    db.exportBackup = async (now = new Date()) => {
+    // keep(list, item): optional, which records go in (rapp.js leaves sample animals out)
+    db.exportBackup = async (now = new Date(), keep = null) => {
       // photos: {id: cover} as before (older versions of the app read only this); photoTimeline: every photo
-      const photos = {}, photoTimeline = {};
-      for (const id of animalIds()) { const t = await db.timelineData(id); if (!t.length) continue; const c = t.find((e) => e.cover) || t[0]; photos[id] = c.data; photoTimeline[id] = t; }
-      return JSON.stringify({ format: FORMAT, version: VERSION, exported: now.toISOString(), lists: db.lists, settings: db.settings, photos, photoTimeline });
+      const photos = {}, photoTimeline = {}, lists = keep ? Object.fromEntries(Object.entries(db.lists).map(([l, arr]) => [l, arr.filter((it) => keep(l, it))])) : db.lists;
+      const ids = lists.animals.map((it) => (parse(it.description) || {}).id).filter(okId);
+      for (const id of ids) { const t = await db.timelineData(id); if (!t.length) continue; const c = t.find((e) => e.cover) || t[0]; photos[id] = c.data; photoTimeline[id] = t; }
+      return JSON.stringify({ format: FORMAT, version: VERSION, exported: now.toISOString(), lists, settings: db.settings, photos, photoTimeline });
     };
     return db;
   }

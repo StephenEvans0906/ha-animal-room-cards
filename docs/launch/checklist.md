@@ -67,7 +67,8 @@ Written 2026-12-23, refreshed 2026-12-24 for build 178 (Tanks / Today / Money / 
 - [ ] **Feature graphic:** `store/feature-graphic.png` (new, 1024×500; the old one is `feature-graphic-old.png` for
       comparison, don't upload it).
 - [ ] **Phone screenshots:** the eight in `store/screenshots/`, in order 1 to 8: 1-tanks, 2-tank, 3-widget, 4-today,
-      5-log-several, 6-share, 7-will-it-fit, 8-money (remade 2026-12-24 from build 178; one-page view:
+      5-log-several, 6-share, 7-guide, 8-money (remade 2026-12-24 from build 178; 7-guide, the Species & Plant Guide, from
+      Update 2 on 2026-12-25, so upload it with the Update 2 bundle; one-page view:
       `docs/launch/store-screenshots-contact-sheet.png`).
 - [ ] **Video:** leave empty until the promo is made (`docs/launch/promo-video.md`), then paste the YouTube link.
 - [ ] **Store settings:** Category Lifestyle; tags aquarium, fish, pets; email siphon.app.help@gmail.com; website

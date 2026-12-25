@@ -28,6 +28,11 @@ const { fakeIDB, photo } = require("./photo-rig.js");
   assert.ok(h.R("#tp-photos .ptl-badge") && /Cover/.test(h.R("#tp-photos .ptl-badge").textContent), "and is the cover");
   assert.ok(/Apr 1, 2025/.test(tiles[0].textContent) && /Tank Age 2 Wk|Tank Age 17 Days/.test(tiles[0].textContent), `date and age (${h.sq(tiles[0].textContent)})`);
   assert.ok(h.R('#tp-photos .phbtn[data-photo]'), "Add Photo is there (the app's own picker)");
+  // it opens the camera helper's Take Photo / Choose From Photos sheet, like every other Add Photo
+  await h.tap('#tp-photos .phbtn[data-photo]');
+  assert.ok(h.R("#phsrccam") && h.R("#phsrclib"), "the Photos tab's Add Photo opens Take Photo / Choose From Photos");
+  await h.tap("#phsrcx");
+  assert.ok(!h.R("#phsrccam") || !h.R("#phsrccam").isConnected, "Cancel closes it");
   assert.ok(!h.R("#tp-photos [data-ptl-ba]"), "Before & After needs two photos");
   // more photos (as the picker adds them: the newest becomes the cover, the old ones stay)
   for (const [i, d] of [[2, "2025-09-15"], [3, "2026-06-20"]]) { await P.restore([{ key: k, at: D(d), data: photo(i) }]); }

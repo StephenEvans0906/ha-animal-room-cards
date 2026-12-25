@@ -14,6 +14,12 @@ in December 2026. Each entry's `src` keys point into `ISOPOD_GUIDE_SRC` at the e
 - Morphs inherit their species' care; a morph's own sources show it is a real, sold line and how US sellers name it.
 - Ranges are the comfortable keeping range in °F, sizes are adult length in inches, prices are US starter-culture tiers.
 
+## v2.1 check (December 2026)
+- Josh's Frogs product pages (care notes and 10-count prices) and its care sheets (`/care-sheet/caring-for-isopods`,
+  `microfauna-part-i`, `microfauna-part-ii`) were read directly, plus Wikipedia. Josh's Frogs counts as one source however
+  many of its pages agree; a field leaves `unc` only when it and another source agree. Reptiles Magazine has no isopod
+  articles. Report: the v2.1 section of `docs/isopod-guide-v2.md`.
+
 ## Rules the data follows (unchanged from v1)
 - Every bin keeps a moisture gradient; dry = mostly dry with one damp corner, medium = about half, humid = mostly damp.
 - Brood sizes only where a source gives one, always shown as "About". Prices always say "Varies".
@@ -122,7 +128,7 @@ in December 2026. Each entry's `src` keys point into `ISOPOD_GUIDE_SRC` at the e
 - `exuvium44` https://exuvium.net/cristarmadillidium-muricatum/
 - `exuvium45` https://exuvium.net/armadillo-officinalis-israel-isopods-for-sale/
 
-### Josh's Frogs (35)
+### Josh's Frogs (51)
 - `joshsfrogs1` https://joshsfrogs.com/porcellio-scaber-lava-isopods-10-count.html
 - `joshsfrogs2` https://joshsfrogs.com/sp/porcellio-scaber-koi-isopods-10-count-jfpodpskoi
 - `joshsfrogs3` https://joshsfrogs.com/sp/porcellio-scaber-ghost-isopods-10-count-jfpodpsghost
@@ -158,6 +164,22 @@ in December 2026. Each entry's `src` keys point into `ISOPOD_GUIDE_SRC` at the e
 - `joshsfrogs33` https://joshsfrogs.com/sp/o-asellus-mardi-gras-isopods-10-count-jfmg921
 - `joshsfrogs34` https://joshsfrogs.com/sp/cylisticus-convexus-ukraine-pied-isopods-10-count-jfpodukpied
 - `joshsfrogs35` https://joshsfrogs.com/sp/florida-fast-isopods-10-count-jfffi21
+- `joshsfrogs36` https://joshsfrogs.com/sp/cubaris-sp---white-shark--isopods--10-count--jfpodwhiteshark
+- `joshsfrogs37` https://joshsfrogs.com/sp/porcellio-scaber--lemonade--isopods--10-count--jfpodpscalem
+- `joshsfrogs38` https://joshsfrogs.com/sp/p-spinicornis-brickwork-isopods-10-count-jfps921
+- `joshsfrogs39` https://joshsfrogs.com/sp/porcellionides-pruinosus-white-out-isopods-10-count-jfwoi921
+- `joshsfrogs40` https://joshsfrogs.com/sp/porcellionides-pruinosus-oreo-crumble-isopods-10-count-jfoci921
+- `joshsfrogs41` https://joshsfrogs.com/sp/armadillidium-maculatum--german-yellow--isopods--10-count--jfpodamacgy
+- `joshsfrogs42` https://joshsfrogs.com/sp/armadillidium-klugii--metro-mix--isopods--10-count--jfpodaklumet
+- `joshsfrogs43` https://joshsfrogs.com/sp/porcellio-scaber--red-calico--isopods--10-count--jfpodpscarrc
+- `joshsfrogs44` https://joshsfrogs.com/sp/porcellionides-pruinosus-orange-cream-isopods-10-count-jfppoc622
+- `joshsfrogs45` https://joshsfrogs.com/sp/armadillidium-vulgare--american-magic-potion--isopods--10-count--jfpodavulamp
+- `joshsfrogs46` https://joshsfrogs.com/sp/cubaris-sp---panda-king--isopods--10-count--jfpodcsppandaking
+- `joshsfrogs47` https://joshsfrogs.com/sp/cubaris-sp---rubber-ducky--isopods--10-count--jfpodcspducky
+- `joshsfrogs48` https://joshsfrogs.com/sp/porcellio-laevis--wild-type--isopods--10-count--jfpodplaewild
+- `joshsfrogs49` https://joshsfrogs.com/sp/porcellio-laevis-dairy-cow-isopods-10-count-jfc81597
+- `joshsfrogs50` https://joshsfrogs.com/sp/porcellionides-pruinosus-powder-orange-isopod-10-count-jfc81518
+- `joshsfrogs51` https://joshsfrogs.com/sp/temperate-springtail-collembola-culture-8-oz-jfc81577
 
 ### Pangea (33)
 - `pangea1` https://www.pangeareptile.com/products/porcellio-scaber-orange-isopods

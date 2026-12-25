@@ -39,6 +39,7 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-24 | Name swap: isopod app → Leaflitter, reptile app → Corkbark (2 helpers) | 15:28 | 20-40m (3:50-4:10 PM AZ) | 10m (both green 3:38 PM AZ; Corkbark build 13, Leaflitter build 15) | 0.3 | renames on prepared config files are quick; quote 10-20m next time |
 
 | Evening batch: icons, 2x polish, 2x guides, Siphon perf, studio, pricing + 2 merges and an icon/theme redo (24 Dec) | 15:48 | 45-90m helpers, ~5:30-6:15 PM all built | ~105m to push (17:31), builds after | 1.3 | Two mid-run design changes (theme swap, isopod redraw x2) added ~30m; parallel branches always conflict in shared files (run.js, rapp.js): budget 15-20m per merge pair |
+| 2026-12-24 20:52 AZ | 6 feature helpers (photo timeline, Corkbark share+growth, Leaflitter charts+share, arrival checklists, stocking planner, room-app first 5) | 60-90 min each, all done by 11:15 PM | (fill in) |
 ## Calibration so far
 - Docs-only or mockup jobs: ~15 minutes. Don't quote human time.
 - A feature helper that writes code + tests and pushes to main: ~1h30m (range 45m-1h50m), longer when several helpers rebase over each other.

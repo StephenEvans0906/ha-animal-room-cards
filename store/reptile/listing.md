@@ -35,21 +35,23 @@ Corkbark keeps your whole collection in one place: every snake, lizard, gecko, c
 Animals, Today, Log, Money
 • Animals: every animal at a glance, grouped by snakes, lizards, amphibians and more, with its next feeding, latest weight and anything that needs a look
 • Today: everything due in one list, from feedings and misting to doses, gear and low supplies, each with a one-tap Done
-• Log: every entry, newest first, with filters for feeds, sheds, weights, care, health, breeding and the freezer
+• Log: every entry, newest first, with filters for feeds, sheds, weights, care, health and more
 • Log a feeding, refusal, weight, shed, care, vet visit, medication, pairing, clutch, reading or note in a couple of taps
 • Undo after every save, and Edit on any log entry
 
-Care Guide For 144 Species
-• Temperatures, basking spot, day and night humidity, UVB, enclosure size, lifespan and diet for 144 commonly kept reptiles and amphibians
+Care Guide For 333 Species
+• Temperatures, basking spot, day and night humidity, UVB, enclosure size, lifespan and diet for 333 commonly kept reptiles and amphibians
 • How often to feed hatchlings, juveniles and adults, and prey size for snakes
-• Type a species and Corkbark offers its care info for the schedule and targets; change any of it
+• Can Share An Enclosure? Whether each species lives alone, in pairs or in groups, and why
+• Compare two species side by side, with every difference marked
+• Use These Settings: give an animal its species' temperatures, humidity and feeding, seeing each change first
 
 Snake Keeper Tools
 • Prey size: the last prey as a percentage of body weight, with Time To Size Up or Prey Too Big
-• Weight graph with grams and ounces, and whether weight is up, steady or down
+• Weight graph in grams and ounces: up, steady or down
 • Sheds: how each one came off (complete, in pieces, stuck, eye caps), the usual gap and when the next is likely
 • In Blue: pauses feeding reminders while an animal is in shed
-• A retry date after a refusal, a feeding day of the week, or feeding on the weekend after a biweekly payday
+• A retry date after a refusal, a feeding day of the week, or the weekend after payday
 
 For Every Animal
 • Feeding schedules: who is due or overdue, or log-only feeding for animals you don't schedule
@@ -58,7 +60,7 @@ For Every Animal
 • Medication courses: a dose a day on Today until the course ends
 • Quarantine: day count, end date and a reminder to service it last
 • Gear: heat mats, UVB tubes and bulbs, with a reminder to replace each one
-• Details: species, morph, hets, sex, life stage, enclosure, breeder and date acquired, plus a photo
+• Details: species, morph, hets, sex, life stage, enclosure and breeder, plus a photo
 • Breeding log: pairings and clutches in each animal's history
 • Archive an animal that's sold or rehomed: its history stays
 
@@ -68,7 +70,7 @@ The Freezer
 • About how many weeks each size will last, what each one cost and a warning before you run out
 
 Supplies
-• Substrate, calcium, vitamins, feeder insects and anything else that runs out
+• Substrate, calcium, vitamins, feeders and anything else that runs out
 • Mark each one Plenty, Low or Out, add an expiry date and see what's low on Today
 
 Money
@@ -85,23 +87,23 @@ Reminders And Widget
 Free, With An Optional Corkbark Pro
 • Corkbark Free has every feature for up to 5 active animals (archived animals don't count)
 • Corkbark Pro removes the limit: $3.99 a month, or $29.99 a year with a 7-day free trial for new subscribers, or a one-time $69.99 lifetime unlock
-• Subscriptions renew until you cancel, anytime in Google Play. If Pro ends, nothing is deleted or locked: you just can't add animals past 5 active until you upgrade again
+• Subscriptions renew until you cancel, anytime in Google Play. If Pro ends, nothing is deleted or locked; adding past 5 active animals asks for Pro
 
 Your Data Stays Yours
 • Everything is kept on your phone. No account, no ads, no tracking
-• Works offline, in the reptile room or anywhere else
+• Works offline
 • Back up and restore with one file (photos included) you save wherever you like
 
 Made by a keeper with a room full of animals. From One More Tank Studio, the makers of Siphon for fish keepers.
 ---
-(3956 of 4000)
+(3979 of 4000)
 
 ## What's New (1.0, Max 500)
 
 ---
-The first release of Corkbark: animals, feedings, sheds and weights, a care guide for 144 species, prey size and growth for snakes, the freezer, supplies, Today and a home screen widget, Money, search, spreadsheets and backup. Everything stays on your phone.
+The first release of Corkbark: animals, feedings, sheds and weights, a care guide for 333 species with Compare and Can Share An Enclosure?, prey size and growth for snakes, the freezer, supplies, Today and a home screen widget, Money, search, spreadsheets and backup. Everything stays on your phone.
 ---
-(258 of 500)
+(299 of 500)
 
 ## Free And Pro (For Your Own Reference)
 
@@ -127,7 +129,7 @@ Made from the real app by scripts in the repo; re-run after UI changes and look 
 3. `3-prey-size.png`: Know When It's Time To Size Up
 4. `4-today.png`: Everything Due Today, In One List
 5. `5-log.png`: Log A Feeding In A Couple Of Taps
-6. `6-care-guide.png`: Care Info For 144 Species
+6. `6-care-guide.png`: Compare Any 2 Of 333 Species (the Care Guide's Compare: Ball Python vs Green Tree Python)
 7. `7-freezer.png`: Know How Many Feeders Are Left
 8. `8-money.png`: Track What You Spend And Sell
 
