@@ -106,11 +106,40 @@
     }
   }
 
+  // a binary file (the Pet Sitter Sheet's PDF or image) from base64: the share sheet, or a download. → the toast's words
+  // (the sheet's screen shows them: "Ready To Save: …", or "Not Shared: …" when the share was cancelled)
+  async function shareB64(name, base64, mime) {
+    try {
+      if (native && P.Filesystem && P.Share) {
+        const w = await P.Filesystem.writeFile({ path: name, data: base64, directory: "CACHE" }); // no encoding: base64 data
+        await P.Share.share({ title: name, files: [w.uri], dialogTitle: "Save Or Send" });
+        return `Ready To Save: ${name}`;
+      }
+      const bin = atob(base64), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([u8], { type: mime })); a.download = name; a.style.display = "none";
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      return `Downloaded ${name}`;
+    } catch (e) {
+      if (/cancel/i.test(String((e && e.message) || e))) return "Not Shared: The Share Was Cancelled";
+      throw new Error(`The File Couldn't Be Shared (${(e && e.message) || e})`);
+    }
+  }
+
+  // ---------- Pet Sitter Sheet details (contacts, notes, dates): sitter.json on this phone, in the backup file, never synced ----------
+  const SITTER_FILE = "sitter.json";
+  const sitterNorm = (x) => (window.SitterSheet && SitterSheet.norm ? SitterSheet.norm(x) : x && typeof x === "object" && !Array.isArray(x) ? x : {});
+  let SITTER = sitterNorm({});
+  async function sitterRead() { try { SITTER = sitterNorm(JSON.parse((await store.backend.read(SITTER_FILE)) || "{}")); } catch (e) { SITTER = sitterNorm({}); } return SITTER; }
+  async function sitterSave(x) { const n = sitterNorm(x); await store.backend.write(SITTER_FILE, JSON.stringify(n)); SITTER = n; return true; }
+  const sitterLoad = () => SITTER;
+  const sitterSome = (x) => !!x && !(window.SitterSheet && SitterSheet.isEmpty ? SitterSheet.isEmpty(x) : !Object.keys(x).length);
+
   // ---------- backup and restore (the card's Full Backup format, "isopod-backup") ----------
   const LIST_OF = { bins: "tanks", log: "log", supplies: "supplies", deleted: "deleted" };
   function backupDoc() {
     const l = store.lists;
-    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks, log: l.log, supplies: l.supplies, deleted: l.deleted, notes: [] } };
+    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks, log: l.log, supplies: l.supplies, deleted: l.deleted, notes: [] }, sitter: SITTER };
   }
   // the backup file: the lists plus every photo on this phone (photos stay on the phone otherwise, never synced)
   const PHOTO_KEY = /^(tank:iso-[^:]+|row:iso-[^:]+:[^:]+)$/, PHOTO_DATA = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
@@ -135,14 +164,16 @@
     // a file with nothing usable never replaces what's on the phone
     if (!opts.allowEmpty && !parsed.counts.tanks && !parsed.counts.log && !parsed.counts.supplies) return { ok: false, error: parsed.skipped.length ? `None of the backup's ${parsed.skipped.length} records could be read, so nothing was changed.` : "That backup has no colonies, log or supplies in it, so nothing was changed." };
     const photos = Array.isArray(doc.photos) ? doc.photos.filter((x) => x && typeof x === "object" && typeof x.key === "string" && PHOTO_KEY.test(x.key) && typeof x.data === "string" && PHOTO_DATA.test(x.data) && Number.isFinite(+x.at)).map((x) => ({ key: x.key, at: +x.at, data: x.data })) : [];
-    return { ok: true, parsed, photos };
+    // the Pet Sitter Sheet's details (newer backups): a backup made before them has none, and the phone's are kept
+    const sitter = doc.sitter && typeof doc.sitter === "object" && !Array.isArray(doc.sitter) ? sitterNorm(doc.sitter) : null;
+    return { ok: true, parsed, photos, sitter };
   }
   async function restore(text) {
     const r = readBackup(text);
     if (!r.ok) { toast(`⚠️ ${r.error}`); return false; }
     const c = r.parsed.counts, skipped = r.parsed.skipped.length;
     const np = r.photos.length;
-    sheet("Restore This Backup?", `<p>It has <b>${c.tanks}</b> ${c.tanks === 1 ? "colony" : "colonies"}, <b>${c.log}</b> log ${c.log === 1 ? "entry" : "entries"}, <b>${c.supplies}</b> ${c.supplies === 1 ? "supply" : "supplies"}${np ? ` and <b>${np}</b> ${np === 1 ? "photo" : "photos"}` : ""}${skipped ? ` (${skipped} damaged ${skipped === 1 ? "record" : "records"} left out)` : ""}.</p>${np ? `<p class="muted">Photos are added to the ones on this phone; none are removed.</p>` : ""}
+    sheet("Restore This Backup?", `<p>It has <b>${c.tanks}</b> ${c.tanks === 1 ? "colony" : "colonies"}, <b>${c.log}</b> log ${c.log === 1 ? "entry" : "entries"}, <b>${c.supplies}</b> ${c.supplies === 1 ? "supply" : "supplies"}${np ? ` and <b>${np}</b> ${np === 1 ? "photo" : "photos"}` : ""}${sitterSome(r.sitter) ? ", plus your Pet Sitter Sheet details" : ""}${skipped ? ` (${skipped} damaged ${skipped === 1 ? "record" : "records"} left out)` : ""}.</p>${np ? `<p class="muted">Photos are added to the ones on this phone; none are removed.</p>` : ""}
       <p>Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back.</p>
       <button class="btn danger" id="rgo">Replace Everything</button><button class="btn" id="rno">Cancel</button>`);
     $("rno").onclick = closeSheet;
@@ -155,6 +186,7 @@
           await store.load();
         });
         if (card && card._dropUndos) card._dropUndos();
+        if (r.sitter) { try { await sitterSave(r.sitter); } catch (e) { toast(`⚠️ Sitter Details Not Restored: ${(e && e.message) || e}`); } }
         // photos: added after the lists are safe; a photo that can't be kept doesn't undo the restore
         let phNote = "";
         if (np) {
@@ -173,7 +205,7 @@
     let t = null; try { t = await store.backend.read("before-restore.json"); } catch (e) { t = null; }
     const r = t ? readBackup(t, { allowEmpty: true }) : { ok: false, error: "There's no copy from before the restore." };
     if (!r.ok) { toast(`⚠️ Couldn't Undo: ${r.error}`); return; }
-    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); pref("restoredAt", null); local.notify(); /*@test*/if (LINK) LINK.imported();/*@end-test*/ toast("↩️ Undone: Your Data Is Back As It Was"); }
+    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); if (r.sitter) await sitterSave(r.sitter); pref("restoredAt", null); local.notify(); /*@test*/if (LINK) LINK.imported();/*@end-test*/ toast("↩️ Undone: Your Data Is Back As It Was"); }
     catch (e) { toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
   }
   $("file").addEventListener("change", (e) => {
@@ -275,6 +307,7 @@
     if (name === "samples") return samples();
     if (name === "undorestore") return undoRestore();
     if (name === "reminders") return remSheet();
+    if (name === "sitter") return window.IsoSitter ? IsoSitter.open() : toast("⚠️ The Pet Sitter Sheet Isn't In This Build");
     /*@test*/if (name === "owner") { if (LINK) return LINK.tap(); return toast("The Home Assistant Link Isn't In This Build"); }/*@end-test*/
   }
   function info() {
@@ -288,7 +321,7 @@
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
   }
-  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, remPlan: () => remPlan(), action, info, restore, readBackup, backupDoc, samples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, remPlan: () => remPlan(), action, toast, shareB64, sitterLoad, sitterSave, sitterRead, info, restore, readBackup, backupDoc, samples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
@@ -439,6 +472,8 @@
   // Android Back: the app's sheet, then a card popup (its own Back history), then the Log sheet / other tabs, then leave
   if (P.App && P.App.addListener) {
     P.App.addListener("backButton", (e) => {
+      // the Pet Sitter Sheet covers everything: it closes first (keeping what was typed)
+      if (window.IsoSitter && IsoSitter.back()) return;
       if (sheetOpen()) { closeSheet(); return; }
       const s = card && card._state;
       if (s && (s.open || s.modal)) { if (e && e.canGoBack) history.back(); else if (card._closeAll) card._closeAll(); return; }
@@ -454,6 +489,7 @@
   (async () => {
     try { await store.load(); }
     catch (e) { $("boot").textContent = `⚠️ Couldn't open the data on this phone: ${(e && e.message) || e}`; return; }
+    await sitterRead();
     startCard();
     /*@test*/loadLink();/*@end-test*/
   })();

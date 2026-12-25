@@ -11,9 +11,9 @@
 //      and svg()), paint (one page onto a canvas, for the image)
 //   3. the screen: open(host) draws the sheet's own full-screen page into document.body; each app hands it a `host`
 //      (its items, saved settings, photo reader, share / copy / toast functions, theme colors). See docs/playbook/sitter.md.
-// Each app turns its own data into the neutral item shape below (its adapter): Siphon app/www/sitter-siphon.js, Corkbark
-// apps/reptile/www/rsitter.js, Leaflitter apps/isopod/src/isositter.js. Guide data may fill a gap the owner left (labeled
-// "Care Guide"), never replacing the owner's own schedule.
+// Each app turns its own data into the neutral item shape below (its adapter, in that app's own folder: Siphon's is
+// app/www/sitter-siphon.js). Guide data may fill a gap the keeper left (labeled "Care Guide"), never replacing the
+// keeper's own schedule.
 //
 // An item (from an adapter):
 //   {id, name, sub, kind: fish|shrimp|snail|aquarium|snake|lizard|amphibian|turtle|isopod|springtail|other, photo (data: URL),
@@ -70,11 +70,13 @@
   };
   // the days in [from, to] something on a schedule happens (feeding, misting...). s: {none, every, weekdays, next, skip, snap}
   //  - none, or no every and no weekdays: never
+  //  - on: [dates] (an app that works its days out itself, e.g. Corkbark's After Payday): those days of the trip
   //  - weekdays only: those weekdays of the trip
   //  - every N days: from the owner's next due date (a date already past counts as the first day of the trip; no date: the
   //    first day), then every N days; a skipped weekday (a fast day) moves to the next day, snap moves to that weekday
   const dates = (s, from, to) => {
     const span = days(from, to); if (!s || s.none || !span.length) return [];
+    if (Array.isArray(s.on)) { const on = new Set(s.on.filter(realDate)); return span.filter((d) => on.has(d)); }
     const last = span[span.length - 1];
     const skip = new Set((Array.isArray(s.skip) ? s.skip : []).filter((x) => Number.isInteger(x) && x >= 0 && x <= 6));
     const every = num(s.every) > 0 ? Math.round(num(s.every)) : 0;
@@ -169,7 +171,7 @@
       const amount = str(f.amount, 80) || (f.none ? "" : K.amount), amountGuess = !str(f.amount, 80) && !!amount;
       let feed;
       if (f.none) feed = { none: true, title: "No Feeding Needed", why: str(f.noneWhy, 240) || "Please don't feed while I'm away.", dates: [] };
-      else if (!feedDates.length && (num(f.every) > 0 || (f.weekdays || []).length)) {
+      else if (!feedDates.length && (num(f.every) > 0 || (f.weekdays || []).length || Array.isArray(f.on))) {
         const nx = realDate(f.next) && f.next > to ? f.next : "";
         feed = { none: true, title: "No Feeding Needed", why: nx ? `The next meal is due ${dayLabel(nx)}, after the trip.` : "No meal falls on these dates.", dates: [], food: str(f.food, 80), often: often(f) };
       } else if (!feedDates.length) feed = { none: true, unknown: true, title: "Feeding Not Set Up", why: "Ask me before feeding.", dates: [] };

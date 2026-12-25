@@ -171,7 +171,7 @@ svg.chart { width: 100%; height: auto; display: block; }
 .sheet .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .sheet .acts .btn { flex: 1 1 9rem; }
 
-.toast { position: fixed; left: 12px; right: 12px; bottom: calc(var(--navh) + 12px + var(--ib)); z-index: 80; max-width: 560px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+.toast { position: fixed; left: 12px; right: 12px; bottom: calc(var(--navh) + 12px + var(--ib)); z-index: 2147483600; /* above the Pet Sitter Sheet's full screen */ max-width: 560px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
   padding: 10px 14px; border-radius: 14px; background: #122d1a; border: 1px solid #2a5838; box-shadow: 0 8px 26px rgba(0,0,0,.5); }
 .toast span { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
 .toast button { min-height: 48px; padding: 0 14px; margin-left: auto; border-radius: 10px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font-weight: 700; }

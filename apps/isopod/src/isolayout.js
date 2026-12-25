@@ -292,6 +292,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       <div class="iso-card"><h2>🧺 Supplies</h2>${sup.n ? card._suppliesHtml() : `<div class="muted">Keep leaf litter, substrate, moss, calcium and food here, with a low mark.</div>`}${sup.n ? "" : `<div class="iso-btns"><button class="iso-btn" id="supadd">➕ Add Supply</button></div>`}</div>
       ${ARC.ISOGUIDE ? `<div class="iso-card iso-more">${row('id="guideopen"', "📖", "Species Guide", ARC.ISOGUIDE.count() ? `Care for ${ARC.ISOGUIDE.count()} species and morphs` : "Care for popular species and morphs")}</div>` : ""}
       ${A ? `<div class="iso-card iso-more">${row('data-app="reminders"', "🔔", "Daily Reminder", info.reminders || "")}</div>` : ""}
+      ${A && W.IsoSitter ? `<div class="iso-card iso-more">${row('data-app="sitter"', "🧾", "Pet Sitter Sheet", "Feeding days, checks and contacts for whoever looks after your colonies")}</div>` : ""}
       ${/*@test*/A && A.linkHtml ? A.linkHtml() : /*@end-test*/""}
       <div class="iso-card iso-more"><h2>Your Data</h2>
         ${row('id="exportopen"', "⬇️", "Export", "CSV of colonies, log and money, or a full backup")}
@@ -409,6 +410,18 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     });
     r.getElementById("isocorkbark")?.addEventListener("click", () => card._toast("🦎 Corkbark Is Coming Soon: Watch For It On Google Play"));
     r.querySelectorAll("[data-app]").forEach((el) => el.addEventListener("click", () => { const A = app(); if (A && A.action) A.action(el.dataset.app, card); }));
+    // a colony's popup: 🧾 Sitter Sheet in its footer (beside Edit and Photo) opens the sheet with only that colony picked
+    // (added here, in the app only: the dashboard's popup is drawn by the card as it always was)
+    const foot = s.open && !s.modal && !s.editing && W.IsoSitter ? r.querySelector("#ov .foot") : null;
+    if (foot && !r.getElementById("binsitter")) {
+      const bin = (card._model().bins || []).find((x) => x.summary === s.open);
+      if (bin && !(bin._d && bin._d.archived)) {
+        const btn = document.createElement("button"); btn.className = "link"; btn.id = "binsitter"; btn.type = "button"; btn.textContent = "🧾 Sitter Sheet";
+        btn.setAttribute("aria-label", `Pet Sitter Sheet: ${bin.summary}`);
+        foot.insertBefore(btn, foot.querySelector("#archbtn"));
+        btn.addEventListener("click", () => W.IsoSitter.open({ only: W.IsoSitter.idOf(bin) }));
+      }
+    }
     // the build line: tapped 7 times it tells the app (the owner-only Home Assistant link, when the app has one)
     /*@test*/
     const ver = r.getElementById("isover");

@@ -289,7 +289,7 @@
     if (ui.more === "supplies") return suppliesScreen();
     const item = (k, i, t, s) => `<button type="button" data-act="more:${k}"><span class="mi" aria-hidden="true">${i}</span><span class="mt">${t}${s ? `<span class="ms">${esc(s)}</span>` : ""}</span><span class="chev" aria-hidden="true">›</span></button>`;
     const fzs = model.freezer.length ? model.freezer.map((f) => `${f.count} ${f.name}`).join(" · ") : "No Feeder Sizes Yet";
-    return appbar("More") + `<main><div class="card mlist" style="padding:0 4px">${item("freezer", "🧊", "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, feeder insects…")}${item("guide", "📖", "Care Guide", "Temperatures, humidity, feeding and prey size for 333 species")}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}${/*@test*/LINK && LINK.isOwner() ? item("sync", "🏠", esc(LINK.title), LINK.summary()) : /*@end-test*/""}${item("settings", "⚙️", "Settings", "Feeding Day, Payday, After A Refusal, Daily Reminder")}${item("backup", "💾", "Backup & Restore", "Backup file and spreadsheets")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : `Free: Up To ${Gate.limit} Active Animals`)}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}</div><div class="sect" role="heading" aria-level="2">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${x.url ? `<span class="sbadge">Google Play ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? (/*@test*/!storeBuild() ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : /*@end-test*/`Version 1.0 · Build ${esc(build.number)}`) : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
+    return appbar("More") + `<main><div class="card mlist" style="padding:0 4px">${item("freezer", "🧊", "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, feeder insects…")}${item("guide", "📖", "Care Guide", "Temperatures, humidity, feeding and prey size for 333 species")}${item("sitter", "📋", "Pet Sitter Sheet", "A care plan to print or send for whoever looks after your animals")}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}${/*@test*/LINK && LINK.isOwner() ? item("sync", "🏠", esc(LINK.title), LINK.summary()) : /*@end-test*/""}${item("settings", "⚙️", "Settings", "Feeding Day, Payday, After A Refusal, Daily Reminder")}${item("backup", "💾", "Backup & Restore", "Backup file and spreadsheets")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : `Free: Up To ${Gate.limit} Active Animals`)}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}</div><div class="sect" role="heading" aria-level="2">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${x.url ? `<span class="sbadge">Google Play ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? (/*@test*/!storeBuild() ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : /*@end-test*/`Version 1.0 · Build ${esc(build.number)}`) : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
   }
   // the studio's other apps (a store link once one ships; until then "Coming Soon")
   const STUDIO = [
@@ -433,7 +433,7 @@
       body += logRows(a.logs.slice().reverse().slice(0, 200), { noAnimal: true, empty: "Nothing Logged Yet For This Animal" });
     } else {
       const rows = [["Species", a.species], ["Sex", a.sex], ["Morph", a.morph], ["Hets", a.hets], ["Prey", a.prey], ["Freezer Feeder", fzName(a.freezerItem)], ["Life Stage", M.STAGE[a.stage] || ""], ["Type", (M.GROUPS.find((g) => g[0] === a.group) || M.GROUPS[4])[2]], ["Feeding", a.feedMode === "none" ? "Not Tracked" : a.feedMode === "log" ? "Logged, No Schedule" : `Every ${a.feedDays || 7} Days${a.payday ? ` · ${M.WEEKDAYS[model.pay ? model.pay.weekday : 6]} After Payday` : ""}`], ["Weight", a.trackWeight ? "Tracked" : "Not Tracked"], ...a.targets.map((t) => [t.label, fmtRange(t)]), ["Prey Size Target", a.preyPct ? `${a.preyPct[0]}–${a.preyPct[1]}% Of Body Weight` : ""], ["Enclosure", a.enclosure], ["Acquired", M.realDate(a.acquired) ? M.pretty(a.acquired) + ", " + a.acquired.slice(0, 4) : a.acquired], ["Breeder / Source", a.source], ["Quarantine", a.qSince ? `Since ${M.pretty(a.qSince)}, ${a.qSince.slice(0, 4)} (${a.qDays || 60} Days)${a.qEnded ? ", Ended" : ""}` : ""], ["Gear", (a.gear || []).map((g) => g.name + (g.every ? ` (Every ${g.every} Days)` : "")).join(", ")], ["Notes", a.notes]].filter((r) => r[1]);
-      body += `<div class="card"><div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${esc(v)}</span>`).join("")}</div></div><button type="button" class="btn wide" data-act="editanimal" data-id="${esc(a.id)}">✏️ Edit Details</button><button type="button" class="btn wide" data-act="photo" data-id="${esc(a.id)}">📷 ${photos[a.id] ? "Change Photo" : "Add A Photo"}</button>${a.archived ? `<button type="button" class="btn wide" data-act="unarchive" data-id="${esc(a.id)}">Bring Back From Archive</button>` : `<button type="button" class="btn wide ${ui.open === "arch:" + a.id ? "arm" : ""}" data-act="archive" data-id="${esc(a.id)}">${ui.open === "arch:" + a.id ? "Tap Again To Archive" : "🗃️ Archive"}</button>`}<button type="button" class="btn wide ${ui.open === "delanimal:" + a.id ? "arm" : "danger"}" data-act="delanimal" data-id="${esc(a.id)}">${ui.open === "delanimal:" + a.id ? `Tap Again: Delete ${esc(a.name)} And Its History` : "🗑️ Delete Animal"}</button>`;
+      body += `<div class="card"><div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${esc(v)}</span>`).join("")}</div></div><button type="button" class="btn wide" data-act="editanimal" data-id="${esc(a.id)}">✏️ Edit Details</button><button type="button" class="btn wide" data-act="photo" data-id="${esc(a.id)}">📷 ${photos[a.id] ? "Change Photo" : "Add A Photo"}</button>${a.archived ? "" : `<button type="button" class="btn wide" data-act="sitter" data-id="${esc(a.id)}">📋 Pet Sitter Sheet</button>`}${a.archived ? `<button type="button" class="btn wide" data-act="unarchive" data-id="${esc(a.id)}">Bring Back From Archive</button>` : `<button type="button" class="btn wide ${ui.open === "arch:" + a.id ? "arm" : ""}" data-act="archive" data-id="${esc(a.id)}">${ui.open === "arch:" + a.id ? "Tap Again To Archive" : "🗃️ Archive"}</button>`}<button type="button" class="btn wide ${ui.open === "delanimal:" + a.id ? "arm" : "danger"}" data-act="delanimal" data-id="${esc(a.id)}">${ui.open === "delanimal:" + a.id ? `Tap Again: Delete ${esc(a.name)} And Its History` : "🗑️ Delete Animal"}</button>`;
     }
     return `<div class="apage">${appbar(a.name, a.archived ? "" : `<button type="button" class="tbtn" data-act="editanimal" data-id="${esc(a.id)}" aria-label="Edit ${esc(a.name)}">✏️</button>`, true)}<main>${photos[a.id] ? `<div class="hero">${photoHtml(a, true)}</div>` : `<div class="hero nophoto"><span class="noph" aria-hidden="true">${emoji(a)}</span>${a.archived ? "" : `<button type="button" class="btn" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`}</div>`}<div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}${quick}${tabs}${body}</main></div>`;
   }
@@ -1031,6 +1031,25 @@
     if (!W.__noDownload) { const a = D.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click(); }
     return "saved";
   }
+  // a PDF or image (base64) to share: the phone's share sheet, else a download in a browser
+  async function shareBin(name, base64, mime, title) {
+    const C = W.Capacitor, FS = C && C.Plugins && C.Plugins.Filesystem, SH = C && C.Plugins && C.Plugins.Share;
+    W.__lastDownload = { name, base64, mime };
+    if (C && C.isNativePlatform && C.isNativePlatform() && FS && SH) {
+      const w = await FS.writeFile({ path: name, data: base64, directory: "CACHE" });
+      await SH.share({ title, files: [w.uri], dialogTitle: title });
+      return "shared";
+    }
+    if (!W.__noDownload) { const a = D.createElement("a"); a.href = `data:${mime};base64,${base64}`; a.download = name; D.body.appendChild(a); a.click(); a.remove(); }
+    return "saved";
+  }
+  // the Pet Sitter Sheet (rsitter.js + the shared sitter.js): free; from More, or an animal's page (only that animal picked)
+  function openSitter(only) {
+    if (!W.CorkbarkSitter || !W.SitterSheet) { toast("⚠️ The Pet Sitter Sheet Couldn't Open"); return; }
+    closeSheet();
+    W.CorkbarkSitter.open({ cfg: CFG, model: () => model, db, photo: (id) => photos[id] || "", loadGuide, lock, toast, shareBin, today }, only ? { only } : {})
+      .catch(() => toast("⚠️ The Pet Sitter Sheet Couldn't Open"));
+  }
   async function doCsv(kind) {
     const label = { animals: "Animals", log: "Log", money: "Money" }[kind];
     try {
@@ -1101,6 +1120,7 @@
       case "caredone": careDone(id, el.dataset.care); break;
       case "unarchive": if (!Gate.canAddActive(model)) openSheet("pro"); else setAnimal(id, { archived: false }, `${animalById(id).name} Is Back`); break;
       case "photo": pickPhoto(id); break;
+      case "sitter": openSitter(id); break;
       case "purchase": openSheet("money", { sale: false }); break;
       case "sale": openSheet("money", { sale: true }); break;
       case "lfilter": ui.logFilter = el.dataset.f; ui.logShow = 60; render(); break;
@@ -1161,7 +1181,8 @@
       default:
         if (act.startsWith("more:")) {
           const k = act.slice(5);
-          if (k === "pro") { openSheet("pro"); if (billing) billing.loadPrices().catch(() => {}); }
+          if (k === "sitter") openSitter();
+          else if (k === "pro") { openSheet("pro"); if (billing) billing.loadPrices().catch(() => {}); }
           else if (k === "feedback") { const u = `mailto:${CFG.feedbackEmail}?subject=${encodeURIComponent(`${CFG.appName} Feedback`)}&body=${encodeURIComponent(`\n\n— ${CFG.appName} ${build ? (/*@test*/!storeBuild() ? `test build ${build.number}` : /*@end-test*/`1.0 build ${build.number}`) : "1.0"}, ${navigator.userAgent}`)}`; W.__lastMail = u; if (!W.__noDownload) W.location.href = u; toast("✉️ Opening Your Email App"); }
           else go(() => { ui.tab = "more"; ui.animal = null; ui.more = k; });
         }
@@ -1170,8 +1191,9 @@
   // the Care Guide's search box: the list follows what is typed (the box keeps focus)
   D.addEventListener("input", (e) => { if (e.target && e.target.id === "g_q") { ui.gq = e.target.value; const l = $("glist"); if (l) l.innerHTML = guideList(); } });
   D.addEventListener("keydown", (e) => { if (e.key === "Escape") back(); });
-  // Android Back: sheet → animal page → More screen → Animals → leave
+  // Android Back: Pet Sitter Sheet → sheet → animal page → More screen → Animals → leave
   function back() {
+    if (W.SitterSheet && W.SitterSheet.back()) return true;
     if (ui.sheet) { closeSheet(); return true; }
     if (ui.animal) { go(() => { ui.animal = null; }); return true; }
     if (ui.more) { go(() => { ui.more = null; }); return true; }
@@ -1207,7 +1229,7 @@
     scheduleReminders();
     // the day changes at midnight: redraw so "Today" moves on
     setInterval(() => { if (model && model.today !== today()) { refresh(); render(); pushWidget(); scheduleReminders(); } }, 60000);
-    W.__reptile = { /*@test*/get link() { return LINK; },/*@end-test*/ lock, get billing() { return billing; }, db, ui, csvOf, searchResults, scheduleReminders, reminderPlan, get model() { return model; }, render, refresh, importText, Gate, start };
+    W.__reptile = { /*@test*/get link() { return LINK; },/*@end-test*/ lock, get billing() { return billing; }, db, ui, csvOf, openSitter, searchResults, scheduleReminders, reminderPlan, get model() { return model; }, render, refresh, importText, Gate, start };
   }
   /*@test*/
   // the owner-only link: only a test build has www/link.js (scripts/configure.js); never a store or iPhone build
