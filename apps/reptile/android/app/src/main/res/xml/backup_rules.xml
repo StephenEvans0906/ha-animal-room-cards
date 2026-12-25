@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: the same rule as data_extraction_rules.xml's cloud backup (photos stay out: the 25 MB limit) -->
+<full-backup-content>
+    <!-- the owner-only Home Assistant sign-in (test builds) and its sync memory never move to another phone (Siphon's rule) -->
+    <exclude domain="file" path="reptileroom/ha-auth.json" />
+    <exclude domain="file" path="reptileroom/ha-auth-pending.json" />
+    <exclude domain="file" path="reptileroom/sync-state.json" />
+    <exclude domain="file" path="reptileroom/photos" />
+    <exclude domain="file" path="reptileroom/before-restore.json" />
+    <exclude domain="external" path="Pictures" />
+</full-backup-content>

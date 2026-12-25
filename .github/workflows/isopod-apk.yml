@@ -16,6 +16,7 @@ on:
       - "app/www/haauth.js"
       - "app/www/sync.js"
       - "app/www/sitter.js"
+      - "app/www/photokeeper.js"
       - "cards/journal.js"
       - ".github/workflows/isopod-apk.yml"
   workflow_dispatch:

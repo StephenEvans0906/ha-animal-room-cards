@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: Google's cloud backup stops at 25 MB per app, and past that NOTHING is backed up (animals and log too).
+     So photos stay out of it: their files are in files/reptileroom/photos/ (rstore.js, which moves an older version's
+     photo files there at start-up), and the copy kept for Undo Restore (before-restore.json, a whole backup with every
+     photo) is left out too. The lists (files/reptileroom/*.json and their .bak copies) are small and always fit.
+     Photos go in the backup file instead (More → Save A Backup File). Phone-to-phone transfer has no such limit:
+     everything comes along, photos included. Same rule as Siphon's (app/android/.../data_extraction_rules.xml). test1900. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- the owner-only Home Assistant sign-in (test builds) and its sync memory never move to another phone (Siphon's rule) -->
+        <exclude domain="file" path="reptileroom/ha-auth.json" />
+        <exclude domain="file" path="reptileroom/ha-auth-pending.json" />
+        <exclude domain="file" path="reptileroom/sync-state.json" />
+        <exclude domain="file" path="reptileroom/photos" />
+        <exclude domain="file" path="reptileroom/before-restore.json" />
+        <!-- 📷 Take Photo: the camera app's full-size originals (MainActivity clears them at start; the page keeps a resized copy) -->
+        <exclude domain="external" path="Pictures" />
+    </cloud-backup>
+    <device-transfer>
+        <!-- the owner-only Home Assistant sign-in (test builds) and its sync memory never move to another phone (Siphon's rule) -->
+        <exclude domain="file" path="reptileroom/ha-auth.json" />
+        <exclude domain="file" path="reptileroom/ha-auth-pending.json" />
+        <exclude domain="file" path="reptileroom/sync-state.json" />
+        <exclude domain="external" path="Pictures" />
+    </device-transfer>
+</data-extraction-rules>

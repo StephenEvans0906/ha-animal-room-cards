@@ -45,7 +45,7 @@ const at = (s) => new Date(s).getTime();
   await db2.addPhoto("noodle", IMG("Z"), at("2026-12-01T09:00:00"));
   await db2.setTimeline("noodle", info.timeline.noodle);
   assert.strictEqual((await db2.photoList("noodle")).length, 3);
-  assert.strictEqual(ls2.getItem(`reptileroom/photo-noodle.${at("2026-12-01T09:00:00")}.txt`), null, "the photo not in the backup went");
+  assert.strictEqual(ls2.getItem(`reptileroom/photos/photo-noodle.${at("2026-12-01T09:00:00")}.txt`), null, "the photo not in the backup went");
 
   // ---- an older backup: photos only → a one-photo timeline ----
   const old = { format: S.FORMAT, version: 1, exported: "2026-01-01T00:00:00Z", lists: { animals: [animal("noodle")], log: [], freezer: [], supplies: [], deleted: [] }, settings: {}, photos: { noodle: IMG("OLDB") } };

@@ -11,7 +11,7 @@ const mem = () => { const m = new Map(); return { m, get length() { return m.siz
 const IMG = (c) => `data:image/jpeg;base64,${c}AAAA`;
 const animal = (id, acquired) => ({ uid: "u-" + id, summary: id, status: "needs_action", description: JSON.stringify({ id, acquired }) });
 const at = (s) => new Date(s).getTime();
-const files = (ls) => [...ls.m.keys()].map((k) => k.replace("reptileroom/", "")).filter((k) => /^photo/.test(k)).sort();
+const files = (ls) => [...ls.m.keys()].map((k) => k.replace(/^reptileroom\/(photos\/)?/, "")).filter((k) => /^photo/.test(k)).sort();
 
 (async () => {
   const ls = mem();

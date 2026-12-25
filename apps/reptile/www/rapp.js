@@ -1723,7 +1723,7 @@
   }
   function doImport() {
     const inp = $("backupfile"); inp.value = "";
-    inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => importText(String(r.result)); r.onerror = () => toast("⚠️ Couldn't Read That File"); r.readAsText(f); };
+    inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; if (f.size > 400 * 1024 * 1024) { toast("⚠️ That File Is Too Big For A Backup"); return; } const r = new FileReader(); r.onload = () => importText(String(r.result)); r.onerror = () => toast("⚠️ Couldn't Read That File"); r.readAsText(f); };
     inp.click();
   }
   function importText(text) {
@@ -1731,16 +1731,33 @@
     if (!info.ok) return toast(`⚠️ ${info.error}`);
     openSheet("restore", { info });
   }
-  async function doRestore(info) {
-    const ok = await run(() => { db.lists = info.lists; db.settings = info.settings; return { msg: `Restored ${info.counts.animals} ${info.counts.animals === 1 ? "Animal" : "Animals"} And ${info.counts.log} Log Entries` }; }, { noUndo: true });
+  // Restore replaces everything, so a copy of what was on the phone (a backup file's content, photos included) is kept
+  // first in before-restore.json: Undo Restore on the toast brings it back (a wrong or old file never costs the data).
+  // When the copy can't be kept, nothing changes.
+  async function doRestore(info, undoing) {
+    if (!undoing) {
+      try { const copy = await db.exportBackup(new Date(now())); await db.backend.write("before-restore.json", copy); if ((await db.backend.read("before-restore.json")) !== copy) throw new Error("not saved"); }
+      catch (e) { toast("⚠️ Not Restored: A copy of what's on this phone couldn't be kept first, so nothing changed."); return false; }
+    }
+    const msg = undoing ? "↩️ Restore Undone" : `✅ Restored ${info.counts.animals} ${info.counts.animals === 1 ? "Animal" : "Animals"} And ${info.counts.log} Log ${info.counts.log === 1 ? "Entry" : "Entries"}`;
+    const ok = await run(() => { db.lists = info.lists; db.settings = info.settings; return { msg: msg.slice(msg.indexOf(" ") + 1) }; }, { noUndo: true, icon: msg.slice(0, msg.indexOf(" ")) });
     /*@test*/if (ok && LINK) LINK.imported();/*@end-test*/
     if (ok) {
       // a newer backup has every photo (timeline); an older one has each animal's one photo
       const tlb = info.timeline || {};
       for (const [id, t] of Object.entries(tlb)) { try { await db.setTimeline(id, t); const c = t.find((e) => e.cover) || t[0]; photos[id] = c.data; delete tl[id]; } catch (e) { /* the lists are what matter */ } }
       for (const [id, p] of Object.entries(info.photos)) { if (tlb[id]) continue; try { await db.setPhoto(id, p); photos[id] = p; delete tl[id]; } catch (e) { /* the lists are what matter */ } }
+      // Undo Restore: an animal that had no photo before the restore has none again
+      if (undoing) for (const it of db.lists.animals) { const id = (JSON.parse(it.description || "{}") || {}).id; if (id && !tlb[id] && !info.photos[id]) { try { await db.setTimeline(id, []); delete photos[id]; delete tl[id]; } catch (e) { /* kept */ } } }
       pstats = null; ui.more = null; ui.tab = "animals"; render();
+      if (!undoing) toast(msg, undoRestore);
     }
+    return ok;
+  }
+  async function undoRestore() {
+    const t = await db.backend.read("before-restore.json").catch(() => null), info = t ? S.readBackup(t) : null;
+    if (!info || !info.ok) { toast("⚠️ Couldn't Undo: There's no copy from before the restore."); return; }
+    await doRestore(info, true);
   }
   let buildTaps = 0;
 
@@ -1941,7 +1958,9 @@
     db = await S.open(backend);
     if (W.ReptileBreedUI && W.ReptileBreed && !BR) BR = W.ReptileBreedUI.attach({ M, L, esc, ui, Gate, CFG, get model() { return model; }, get db() { return db; }, run, logEntry, stamp, now, today, nameOf, logRows, appbar, sh, acts, go, render, openSheet, closeSheet, toast, val, pressed, sheetErr, numIn, dateIn, G, loadGuide });
     for (const it of db.lists.animals) { const id = M.P(it.description).id; if (id) { const p = await db.photo(id); if (p) photos[id] = p; } }
-    db.tidyPhotos().catch(() => {}); // (photo files no timeline lists: left by an app closed during a delete's Undo)
+    // an older version's photo files move into photos/ (out of Android's cloud backup: rstore.js movePhotos, test1900),
+    // then the tidy of photo files no timeline lists (left by an app closed during a delete's Undo)
+    db.movePhotos().catch(() => {}).then(() => db.tidyPhotos().catch(() => {}));
     refresh();
     if (model.animals.some((a) => !a.sample) && !hintsSeen().first) seeHint("first");
     try { if (location.protocol === "file:") throw 0; const r = await fetch("build.json", { cache: "no-store" }); if (r.ok) build = await r.json(); } catch (e) { build = null; }
