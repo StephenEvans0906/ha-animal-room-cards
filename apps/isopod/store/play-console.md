@@ -44,7 +44,7 @@ Re-derived from the code on `main` on 25 Dec 2026, the same way Siphon's were (`
    4. *Preview:* the listing will say "No data collected" and "No data shared with third parties". **Save**, then submit.
    - Why No is right (code facts, 25 Dec 2026): the only network use is Google Play Billing (`apps/isopod/src/isobilling.js`); no analytics,
      crash reporting, ad SDK or advertising ID. Send Feedback opens the user's own email app with a draft (the user
-     sends it, so it isn't collection). Bin photos are picked with the system photo picker and kept on the phone (no photo permission). Reminders are local notifications (Android 13+ asks for the
+     sends it, so it isn't collection). Bin photos are picked with the system photo picker, or taken with the phone's own camera app (📷 Take Photo: an intent, no `CAMERA` permission; the camera's original is deleted at the next start), and kept on the phone (no photo permission). Reminders are local notifications (Android 13+ asks for the
      notification permission when the user turns them on).
    - Leaflitter Pro: Google says data the payment service (Google Play's billing system) collects needn't be declared. Fallback
      only if Google pushes back: Financial info → Purchase history, collected, not shared, required, App functionality.
@@ -54,7 +54,7 @@ Re-derived from the code on `main` on 25 Dec 2026, the same way Siphon's were (`
 10. **Health apps:** **No** (pet care records are not health features for people).
 11. **Advertising ID:** "Does your app use advertising ID?" **No.** Check the merged manifest has no
     `com.google.android.gms.permission.AD_ID` (Play Console's App bundle explorer lists permissions after the upload).
-12. **Photo and video permissions, exact alarms, foreground services:** none apply (Leaflitter uses the system photo picker,
+12. **Photo and video permissions, exact alarms, foreground services:** none apply (Leaflitter uses the system photo picker and the phone's camera app through an intent, no `CAMERA` permission,
     an inexact daily reminder with `SCHEDULE_EXACT_ALARM` removed, and no foreground service). If one of these tasks
     appears after an upload, the bundle has a permission it shouldn't: stop and check the manifest.
 13. Anything else (COVID-19, etc.): answer for an offline, free utility app with no accounts.
