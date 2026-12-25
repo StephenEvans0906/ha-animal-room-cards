@@ -145,7 +145,8 @@ assert.ok(/forInfoDictionaryKey: "ReptileAppGroup"/.test(store) && /UserDefaults
 assert.ok(!/"group\.[a-z]/.test(store + plugin + widget), "no App Group written in Swift");
 assert.ok(/@main\s+struct \w+: Widget/.test(widget) && /\.supportedFamilies\(\[\.systemSmall, \.systemMedium\]\)/.test(widget), "a small and medium widget");
 assert.ok(/kind: ReptileWidgetStore\.kind/.test(widget) && /kind = "ReptileWidget"/.test(store));
-for (const hex of ["0x161310", "0xE39B3F", "0xDC664D", "0xE8A640", "0x93B46C"]) assert.ok(widget.includes(hex), `widget color ${hex}`);
+// the forest-green theme (Dec 2026) with the orange accent
+for (const hex of ["0x06140A", "0xF0A344", "0xDC664D", "0xE8A640", "0x93B46C"]) assert.ok(widget.includes(hex), `widget color ${hex}`);
 assert.ok(/"Open \\\(ReptileWidgetStore\.appName\) To Load"/.test(widget), "no data yet: Open <the app's name> To Load");
 assert.ok(!widget.includes(cfg.appName) && !store.includes(cfg.appName), "the name comes from the bundle");
 for (const [, s] of widget.matchAll(/Text\("([A-Za-z][^"\\]*)"\)/g)) {

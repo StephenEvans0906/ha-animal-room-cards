@@ -1,6 +1,6 @@
 // Corkbark merge check (polish + care guide) at 412x915: Animals, a ball python (prey %, growth, sheds, payday,
 // care guide button), a frog (humidity targets, no weights or prey %), Today (payday feeding, quarantine last), the
-// Care Guide list and a species page, and Add An Animal with the guide's suggestion.
+// Care Guide list and a species page, Add An Animal with the guide's suggestion, and More. Forest-green theme (Dec 2026).
 // Run: node docs/design/corkbark-merge/capture.js   (seed from docs/design/corkbark-polish/capture.js, plus guide data)
 const { chromium } = require("playwright");
 const path = require("path"), fs = require("fs");
@@ -51,6 +51,7 @@ async function main() {
   await shoot("07-add-animal-suggest", async (p, tap) => { await tap('.appbar [data-act="addanimal"]'); await p.fill("#a_species", "whites tree frog"); await p.waitForTimeout(600); await p.evaluate(() => document.activeElement && document.activeElement.blur()); });
   await shoot("08-add-animal-filled", async (p, tap) => { await tap('.appbar [data-act="addanimal"]'); await p.fill("#a_species", "whites tree frog"); await p.waitForTimeout(600); await tap('#a_sugg [data-act="guse"]'); await p.evaluate(() => { document.activeElement && document.activeElement.blur(); const t = document.getElementById("a_tgts"); if (t) t.scrollIntoView({ block: "start" }); }); });
   await shoot("09-settings", async (p, tap) => { await tap('[data-act="tab"][data-t="more"]'); await tap('[data-act="more:settings"]'); }, { full: true });
+  await shoot("10-more", async (p, tap) => { await tap('[data-act="tab"][data-t="more"]'); }, { full: true });
   await browser.close();
 }
 main().catch((e) => { console.error(e); process.exit(1); });

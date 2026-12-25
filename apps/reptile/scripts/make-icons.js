@@ -1,7 +1,8 @@
 // The Corkbark app icons, all from apps/reptile/icon/corkbark.svg (the approved art, docs/design/icons on main):
 //   Android adaptive layers (drawable-*dpi/ic_launcher_foreground.png on ic_launcher_bg.png, plus the themed-icon
 //   layer ic_launcher_monochrome.png), the iOS AppIcon (1024, no alpha), store/reptile/icon-512.png and the
-//   privacy page icon (site/img/corkbark-icon.png). node apps/reptile/scripts/make-icons.js (needs Playwright and
+//   privacy page icon (site/img/corkbark-icon.png), the top bar logo (www/img/corkbark.png) and the More screen's
+//   Leaflitter icon (www/img/leaflitter.png, from docs/design/icons/leaflitter.svg). node apps/reptile/scripts/make-icons.js (needs Playwright and
 //   Python Pillow). Commit the PNGs it writes.
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -37,7 +38,7 @@ async function make(svgFile, out) {
     if (out.legacy) await shot(full, 48 * k, out.legacy.replace("{d}", d), { alpha: true, mask: "border-radius:18%" });
     if (out.legacyRound) await shot(full, 48 * k, out.legacyRound.replace("{d}", d), { alpha: true, mask: "border-radius:50%" });
   }
-  for (const [k, px] of [["ios", 1024], ["store", 512], ["favicon", 192]]) if (out[k]) await shot(full, px, out[k]);
+  for (const [k, px] of [["ios", 1024], ["store", 512], ["favicon", 192], ["logo", 144]]) if (out[k]) await shot(full, px, out[k]);
   await b.close();
   // the monochrome (themed icon) layer: one color, the creature's darker parts see-through in proportion
   if (out.mono) {
@@ -54,7 +55,7 @@ for f in sys.argv[1:]:
     require("child_process").execFileSync("python3", ["-I", "-c", py, ...files], { stdio: "inherit" });
   }
   // iOS and store icons must have no alpha channel
-  const flat = [out.ios, out.store, out.favicon, ...(out.bg ? Object.keys(dens).map((d) => out.bg.replace("{d}", d)) : [])].filter(Boolean);
+  const flat = [out.ios, out.store, out.favicon, out.logo, ...(out.bg ? Object.keys(dens).map((d) => out.bg.replace("{d}", d)) : [])].filter(Boolean);
   require("child_process").execFileSync("python3", ["-I", "-c", "import sys\nfrom PIL import Image\nfor f in sys.argv[1:]: Image.open(f).convert('RGB').save(f, optimize=True)", ...flat], { stdio: "inherit" });
 };
 const A = path.join(__dirname, ".."), REPO = path.join(A, "..", ".."), R = path.join(A, "android", "app", "src", "main", "res");
@@ -65,4 +66,8 @@ make(path.join(A, "icon", "corkbark.svg"), {
   ios: path.join(A, "ios", "App", "App", "Assets.xcassets", "AppIcon.appiconset", "AppIcon-512@2x.png"),
   store: path.join(REPO, "store", "reptile", "icon-512.png"),
   favicon: path.join(REPO, "site", "img", "corkbark-icon.png"),
-}).then(() => console.log("made the Corkbark icons"), (e) => { console.error(e); process.exit(1); });
+  logo: path.join(A, "www", "img", "corkbark.png"),
+})
+  // the studio row's Leaflitter icon (docs/design/icons/leaflitter.svg)
+  .then(() => make(path.join(REPO, "docs", "design", "icons", "leaflitter.svg"), { logo: path.join(A, "www", "img", "leaflitter.png") }))
+  .then(() => console.log("made the Corkbark icons"), (e) => { console.error(e); process.exit(1); });

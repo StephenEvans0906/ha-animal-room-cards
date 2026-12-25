@@ -5,7 +5,7 @@ window.REPTILE_CONFIG = {
   "developer": "One More Tank Studio",
   "freeAnimalLimit": 5,
   "proName": "Corkbark Pro",
-  "background": "#130a06",
+  "background": "#06140a",
   "accent": "#f0a344",
   "feedbackEmail": "siphon.app.help@gmail.com",
   "products": {

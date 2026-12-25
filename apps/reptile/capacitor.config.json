@@ -2,13 +2,13 @@
   "appId": "app.onemoretank.reptiles",
   "appName": "Corkbark",
   "webDir": "www",
-  "backgroundColor": "#130a06",
+  "backgroundColor": "#06140a",
   "android": {
     "allowMixedContent": false,
-    "backgroundColor": "#130a06"
+    "backgroundColor": "#06140a"
   },
   "ios": {
-    "backgroundColor": "#130a06"
+    "backgroundColor": "#06140a"
   },
   "plugins": {
     "LocalNotifications": {

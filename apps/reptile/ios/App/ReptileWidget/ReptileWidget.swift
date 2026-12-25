@@ -42,13 +42,13 @@ enum ReptileLook {
     static func hex(_ v: UInt32) -> Color {
         Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
     }
-    static let background = hex(0x161310)
-    static let accent = hex(0xE39B3F)
+    static let background = hex(0x06140A)
+    static let accent = hex(0xF0A344)
     static let text = hex(0xF3ECE4)
-    static let muted = hex(0xA89D90)
+    static let muted = hex(0x94A898)
     static let late = hex(0xDC664D)
     static let due = hex(0xE8A640)
-    static let soon = hex(0xCFC4B6)
+    static let soon = hex(0xC4CFC6)
     static let ok = hex(0x93B46C)
 
     static func color(_ state: String?) -> Color {

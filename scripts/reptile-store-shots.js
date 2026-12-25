@@ -1,6 +1,6 @@
 // Makes the Reptile app's Google Play phone screenshots in store/reptile/screenshots/ (1080x1920 PNG) from the real app
 // UI (apps/reptile/www, opened straight from disk), each inside a drawn phone under a Title Case caption, the same
-// layout as Siphon's scripts/store-shots.js in the Reptile app's warm colors.
+// layout as Siphon's scripts/store-shots.js in Corkbark's forest-green colors.
 // Run: node scripts/reptile-store-shots.js          (all shots)
 //      node scripts/reptile-store-shots.js 2 4      (just shots 2 and 4)
 // The clock is fixed to Sun Dec 20 2026 10:00 and made-up animals, a few months of log, freezer, money, gear and
@@ -94,19 +94,19 @@ const ICONS = `<svg viewBox="0 0 92 24" width="92" height="24" fill="#efe6d6" ar
 function frameHtml(caption, img) {
   const sw = PHONE.width - 2 * PHONE.bezel, sh = PHONE.height - 2 * PHONE.bezel, st = Math.round(STATUS * SCALE), nv = Math.round(NAV * SCALE);
   return `<!doctype html><html><head><meta charset="utf-8"><style>
-  html,body{margin:0;width:${FRAME.width}px;height:${FRAME.height}px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#4a3016 0%,#22190f 50%,#120f0c 100%)}
+  html,body{margin:0;width:${FRAME.width}px;height:${FRAME.height}px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#1f4a2a 0%,#0d2215 50%,#06140a 100%)}
   .cap{position:absolute;left:70px;right:70px;top:0;height:${FRAME.capHeight}px;display:flex;align-items:center;justify-content:center;text-align:center;
     text-wrap:balance;font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif;font-weight:700;font-size:72px;line-height:1.1;color:#f3e3c4}
   .phone{position:absolute;top:${PHONE.top}px;left:${(FRAME.width - PHONE.width) / 2}px;width:${PHONE.width}px;height:${PHONE.height}px;box-sizing:border-box;
     border-radius:${PHONE.radius}px;background:linear-gradient(160deg,#35302b 0%,#0d0c0b 18%,#060505 80%,#2b2722 100%);padding:${PHONE.bezel}px;
     box-shadow:0 0 0 2px #4a4038,inset 0 0 0 2px #1a1714,0 40px 90px rgba(0,0,0,.65),0 10px 30px rgba(0,0,0,.4)}
   .btn{position:absolute;right:-5px;width:5px;border-radius:0 3px 3px 0;background:#3a332c}
-  .screen{position:relative;width:${sw}px;height:${sh}px;border-radius:${PHONE.radius - PHONE.bezel}px;overflow:hidden;background:var(--top,#161310);display:flex;flex-direction:column}
-  .status{height:${st}px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 46px 0 58px;color:#efe6d6;font:600 27px "Roboto","Segoe UI",system-ui,sans-serif;background:var(--top,#161310)}
+  .screen{position:relative;width:${sw}px;height:${sh}px;border-radius:${PHONE.radius - PHONE.bezel}px;overflow:hidden;background:var(--top,#06140a);display:flex;flex-direction:column}
+  .status{height:${st}px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 46px 0 58px;color:#efe6d6;font:600 27px "Roboto","Segoe UI",system-ui,sans-serif;background:var(--top,#06140a)}
   .hole{position:absolute;top:${Math.round(st / 2 - 13)}px;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#000;box-shadow:inset 0 0 0 3px #111,inset 4px -3px 6px #2a241e}
   .shot{flex:1;min-height:0;overflow:hidden}
   .shot img{display:block;width:100%}
-  .nav{height:${nv}px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--bot,#161310)}
+  .nav{height:${nv}px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--bot,#06140a)}
   .pill{width:210px;height:9px;border-radius:5px;background:rgba(239,230,214,.82)}
   </style></head><body><div class="cap">${caption}</div>
   <div class="phone"><div class="btn" style="top:300px;height:110px"></div><div class="btn" style="top:450px;height:170px"></div>
