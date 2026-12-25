@@ -19,7 +19,7 @@ Thanks for testing Siphon! New:
 • Photos get their own backup files.
 • Reminders keep time after a trip.
 • Fold and tablet layouts.
-• Bigger guides: 745 fish and 303 plants, with sources.
+• Bigger guides: 746 fish and 303 plants, with sources.
 ```
 
 (480 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
@@ -45,7 +45,7 @@ which reviewers sometimes question too: if they do, the row can be hidden on iPh
 Thanks for trying Siphon! New in this update:
 
 • Much quicker in big fish rooms, with lots of tanks and photos.
-• Bigger care guides: 745 fish and invertebrates and 303 plants, each checked against trusted sources.
+• Bigger care guides: 746 fish and invertebrates and 303 plants, each checked against trusted sources.
 • Quick Actions and Siri for logging and what's due today.
 • A Test Timer on the Water Test form, and Will It Fit? now counts all your fish together.
 • Share Tank says Saltwater or Brackish for reef and brackish tanks.

@@ -192,10 +192,11 @@ genus page on Wikipedia): pinocchio-shrimp, cpo-crayfish, cajun-dwarf-crayfish, 
 
 ### Name Fixes (v2.1)
 
-- "Cherax boesemani", "Boesemani Crayfish" and "Rainbow Crayfish" found the Boesemani Rainbowfish. They are now other names on Thunderbolt
-  Crayfish (`thunderbolt-crayfish`, *Cherax pulcher*), with Wikipedia's *Cherax boesemani* page as a source. Wikipedia lists Blue Moon
-  and Supernova (already on that entry) as *C. boesemani* strains and says *C. pulcher* hybrids are sold as "Thunderbolt Blue Moon". The
-  two have the same care, so they share one entry (test1165). Splitting *C. boesemani* into its own entry is left for later.
+- "Cherax boesemani", "Boesemani Crayfish" and "Rainbow Crayfish" found the Boesemani Rainbowfish. *C. boesemani* and *C. pulcher*
+  (Thunderbolt) are separate species, so *C. boesemani* has its own entry now: **Boesemani Crayfish** (`boesemani-crayfish`, new; the guide
+  has 746 entries). Blue Moon and Supernova moved to it from Thunderbolt Crayfish (Wikipedia lists them as *C. boesemani* color lines);
+  "Thunderbolt Blue Moon" (a hybrid sold under that name) stays on Thunderbolt. Only Wikipedia covers it (size 5-6 in), so it is
+  approximate and every number shows "About"; its care follows the closely related Thunderbolt. Kept alone like other big crayfish (test1165).
 
 
 ### Tankmate Fixes (v2.1)
@@ -297,7 +298,7 @@ pH, notes). Planet Inverts is a parked domain.
 |---|---|---|
 | Entries given a source | | 33 (LiveAquaria 22 pages, Aquarium Glaser 19) |
 | Fields firmed | | size 18, temperature 5, pH 2 |
-| Approximate | 84 | 55 |
+| Approximate | 84 | 56 (55, plus the new Boesemani Crayfish) |
 
 ### Firmed In v2.2 (33)
 
@@ -335,6 +336,6 @@ pH, notes). Planet Inverts is a parked domain.
 - `fire-shrimp` (Fire Shrimp): +la:blood-red-fire-shrimp
 - `pagoda-snail` (Pagoda Snail): +ag:fischarchiv/brotia-pagodula/
 
-### Still Approximate (55)
+### Still Approximate (56)
 
-`african-clawed-frog`, `apricot-crayfish`, `arrow-crab`, `astraea-snail`, `babaulti-shrimp`, `blood-parrot-cichlid`, `blue-eye-cichlid`, `blue-leg-hermit-crab`, `camel-shrimp`, `candy-cane-tetra`, `cerith-snail`, `chocolate-chip-starfish`, `chopstick-snail`, `coral-banded-shrimp`, `fairy-wrasse`, `feather-duster-worm`, `flowerhorn-cichlid`, `gold-laser-cory`, `japanese-fire-belly-newt`, `japanese-trapdoor-snail`, `king-tiger-pleco`, `limpet-nerite-snail`, `long-spined-urchin`, `marbled-crayfish`, `matano-crab`, `maxima-clam`, `nassarius-snail`, `peacock-mantis-shrimp`, `peppermint-shrimp`, `piano-snail`, `pincushion-urchin`, `pistol-shrimp`, `porcelain-crab`, `quilted-melania`, `red-swamp-crayfish`, `rubber-eel`, `ruby-red-dragonet`, `sally-lightfoot-crab`, `saulosi-cichlid`, `scarlet-hermit-crab`, `scarlet-pleco`, `sea-hare`, `serpent-star`, `skunk-cleaner-shrimp`, `spanish-ribbed-newt`, `springers-dottyback`, `taiwan-reef-cichlid`, `thunderbolt-crayfish`, `tiger-tail-cucumber`, `trochus-snail`, `turbo-snail`, `tuxedo-urchin`, `umbee-cichlid`, `weitzmani-cory`, `yabby`.
+`african-clawed-frog`, `apricot-crayfish`, `arrow-crab`, `astraea-snail`, `babaulti-shrimp`, `blood-parrot-cichlid`, `blue-eye-cichlid`, `blue-leg-hermit-crab`, `boesemani-crayfish`, `camel-shrimp`, `candy-cane-tetra`, `cerith-snail`, `chocolate-chip-starfish`, `chopstick-snail`, `coral-banded-shrimp`, `fairy-wrasse`, `feather-duster-worm`, `flowerhorn-cichlid`, `gold-laser-cory`, `japanese-fire-belly-newt`, `japanese-trapdoor-snail`, `king-tiger-pleco`, `limpet-nerite-snail`, `long-spined-urchin`, `marbled-crayfish`, `matano-crab`, `maxima-clam`, `nassarius-snail`, `peacock-mantis-shrimp`, `peppermint-shrimp`, `piano-snail`, `pincushion-urchin`, `pistol-shrimp`, `porcelain-crab`, `quilted-melania`, `red-swamp-crayfish`, `rubber-eel`, `ruby-red-dragonet`, `sally-lightfoot-crab`, `saulosi-cichlid`, `scarlet-hermit-crab`, `scarlet-pleco`, `sea-hare`, `serpent-star`, `skunk-cleaner-shrimp`, `spanish-ribbed-newt`, `springers-dottyback`, `taiwan-reef-cichlid`, `thunderbolt-crayfish`, `tiger-tail-cucumber`, `trochus-snail`, `turbo-snail`, `tuxedo-urchin`, `umbee-cichlid`, `weitzmani-cory`, `yabby`.

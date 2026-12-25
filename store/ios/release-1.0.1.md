@@ -10,7 +10,7 @@ number stays automatic: 5000 + Codemagic's counter.
 Thanks for trying Siphon! New in this update:
 
 • Much quicker in big fish rooms, with lots of tanks and photos.
-• Bigger care guides: 745 fish and invertebrates and 303 plants, each checked against trusted sources.
+• Bigger care guides: 746 fish and invertebrates and 303 plants, each checked against trusted sources.
 • Quick Actions and Siri for logging and what's due today.
 • A Test Timer on the Water Test form, and Will It Fit? now counts all your fish together.
 • Share Tank says Saltwater or Brackish for reef and brackish tanks.

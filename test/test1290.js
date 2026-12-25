@@ -1,7 +1,7 @@
 // Species & Plant Guide (test1290): SpeciesData.mates(id) — good and bad tankmates worked out from the guide's own fields
 // through fit() (and so warnings()), both directions. A neon tetra goes with other small peaceful freshwater fish and is
 // eaten by angelfish and oscars; a betta's long fins meet fin-nippers; marine and freshwater are never good together;
-// top 8 each, deterministic, one sentence-case reason each, cached per species, fast over all 745.
+// top 8 each, deterministic, one sentence-case reason each, cached per species, fast over all 746.
 const assert = require("assert");
 const path = require("path");
 global.window = global;
@@ -81,7 +81,7 @@ let t0 = Date.now();
 for (const s of S.list) S.mates(s.id);
 const cold = Date.now() - t0;
 t0 = Date.now(); for (const s of S.list) S.mates(s.id); const warm = Date.now() - t0;
-assert.ok(cold < 60000, `all 745 in under a minute (${cold} ms)`);
+assert.ok(cold < 60000, `all 746 in under a minute (${cold} ms)`);
 assert.ok(warm < 1500, `cached (${warm} ms)`);
 // every species: nothing marine good with freshwater, every reason worded
 for (const s of S.list) {

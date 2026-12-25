@@ -5,7 +5,7 @@ Every entry in `app/www/species-data.js` lists the pages it was checked against 
 2026-12-25 by the species guide v2 job (report: [species-guide-v2.md](species-guide-v2.md)). Values are our own summary of them, not copied text.
 Entries marked *approximate* had fewer than two reachable sources (sometimes only a genus page); their numbers show "About" in the app.
 
-745 entries.
+746 entries.
 
 ## Freshwater Fish (520)
 
@@ -589,16 +589,17 @@ Entries marked *approximate* had fewer than two reachable sources (sometimes onl
 - **Rabbit Snail** (*Tylomelania sp.*, `rabbit-snail`): [Wikipedia](https://en.wikipedia.org/wiki/Tylomelania), [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/top-7-freshwater-snails)
 - **Ramshorn Snail** (*Planorbella duryi*, `ramshorn-snail`): [Wikipedia](https://en.wikipedia.org/wiki/Planorbella_duryi), [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/top-7-freshwater-snails)
 
-## Freshwater Crayfish (9)
+## Freshwater Crayfish (10)
 
 - **Apricot Crayfish** (*Cherax holthuisi*, `apricot-crayfish`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Cherax_holthuisi)
+- **Boesemani Crayfish** (*Cherax boesemani*, `boesemani-crayfish`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Cherax_boesemani)
 - **Cajun Dwarf Crayfish** (*Cambarellus shufeldtii*, `cajun-dwarf-crayfish`): [Wikipedia](https://en.wikipedia.org/wiki/Cambarellus_shufeldtii), [Wikipedia](https://en.wikipedia.org/wiki/Cambarellus)
 - **CPO Crayfish** (*Cambarellus patzcuarensis*, `cpo-crayfish`): [Wikipedia](https://en.wikipedia.org/wiki/Cambarellus_patzcuarensis), [Wikipedia](https://en.wikipedia.org/wiki/Cambarellus)
 - **Electric Blue Crayfish** (*Procambarus alleni*, `electric-blue-crayfish`): [Wikipedia](https://en.wikipedia.org/wiki/Procambarus_alleni), [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/30-gallon-oddball-fish)
 - **Marbled Crayfish** (*Procambarus virginalis*, `marbled-crayfish`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Procambarus_virginalis)
 - **Red Claw Crayfish** (*Cherax quadricarinatus*, `red-claw-crayfish`): [Wikipedia](https://en.wikipedia.org/wiki/Cherax_quadricarinatus), [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/freshwater-dwarf-shrimp)
 - **Red Swamp Crayfish** (*Procambarus clarkii*, `red-swamp-crayfish`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Procambarus_clarkii)
-- **Thunderbolt Crayfish** (*Cherax pulcher*, `thunderbolt-crayfish`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Cherax_pulcher), [Wikipedia](https://en.wikipedia.org/wiki/Cherax_boesemani)
+- **Thunderbolt Crayfish** (*Cherax pulcher*, `thunderbolt-crayfish`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Cherax_pulcher)
 - **Yabby** (*Cherax destructor*, `yabby`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Cherax_destructor)
 
 ## Freshwater Crabs (4)
