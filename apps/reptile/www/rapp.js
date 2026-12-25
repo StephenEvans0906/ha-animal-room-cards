@@ -208,17 +208,20 @@
       const day = M.addDays(t0, i), [y, mo, d] = day.split("-").map(Number), at = new Date(y, mo - 1, d, h, 0, 0);
       if (at.getTime() <= now()) continue;
       const m = M.build(db.lists, { today: day, settings: db.settings });
-      const rows = m.todayRows.filter((x) => ["feed", "care", "dose", "gear"].includes(x.kind) || (x.kind === "freezer" && x.state === "late"));
+      // a UVB bulb: on its Replace By day (or after), and once on the day its 3-week reminder starts
+      const rows = m.todayRows.filter((x) => M.isDueRow(x) || (x.kind === "bulb" && x.bulb.left === M.BULB_SOON) || (x.kind === "freezer" && x.state === "late"));
       if (!rows.length) continue;
       const feeds = rows.filter((x) => x.kind === "feed").map((x) => x.a.name), care = rows.filter((x) => x.kind === "care"), fz = rows.filter((x) => x.kind === "freezer");
       const parts = [];
       if (feeds.length) parts.push(`Feed ${feeds.length > 2 ? `${feeds.slice(0, -1).join(", ")} and ${feeds[feeds.length - 1]}` : feeds.join(" and ")}.`);
       rows.filter((x) => x.kind === "dose").forEach((x) => parts.push(`${x.a.course.what} dose for ${x.a.name}.`));
       rows.filter((x) => x.kind === "gear").forEach((x) => parts.push(`Replace the ${x.gear.name} for ${x.a.name}.`));
+      rows.filter((x) => x.kind === "bulb").forEach((x) => parts.push(x.soon ? `${x.a.name}'s ${x.bulb.label} bulb: replace by ${M.pretty(x.bulb.replaceBy)}.` : `Replace ${x.a.name}'s ${x.bulb.label} bulb.`));
+      rows.filter((x) => x.kind === "weigh").forEach((x) => parts.push(`Brumation weigh-in for ${x.a.name}.`));
       care.slice(0, 4).forEach((c) => parts.push(`${c.care.name} for ${c.a.name}.`));
       if (care.length > 4) parts.push(`${care.length - 4} more care tasks.`);
       fz.forEach((f) => parts.push(`${f.f.name} are used up.`));
-      const n = feeds.length + care.length + rows.filter((x) => x.kind === "dose" || x.kind === "gear").length;
+      const n = feeds.length + care.length + rows.filter((x) => ["dose", "gear", "bulb", "weigh"].includes(x.kind)).length;
       out.push({ id: REM_IDS[i], title: n ? `${n} ${n === 1 ? "Thing" : "Things"} Due Today` : "Freezer Needs Restocking", body: parts.join(" "), schedule: { at, allowWhileIdle: true }, extra: { tab: "today" }, smallIcon: "ic_stat_reptile" });
     }
     return out;
@@ -246,7 +249,7 @@
   }
 
   // ---------- helpers for screens ----------
-  const statusCls = (a) => ({ ok: "ok", due: "warn", late: "late", blue: "blue" }[a.status] || "muted");
+  const statusCls = (a) => ({ ok: "ok", due: "warn", late: "late", blue: "blue", brum: "blue" }[a.status] || "muted");
   const nameOf = (id) => (model.byId[id] ? model.byId[id].name : "");
   const fzName = (id) => { const f = model.allFreezer.find((x) => x.id === id); return f ? f.name : ""; };
   const emoji = (a) => (M.GROUPS.find((g) => g[0] === M.groupOf(a)) || M.GROUPS[4])[3];
@@ -268,7 +271,8 @@
     if (k === "shed" && d.quality) bits.push(M.QUALITY[d.quality] || M.titleCase(d.quality));
     if (k === "care") bits.push(d.what || "Care");
     if (k === "freezer") bits.push(`${d.kind === "count" ? "Recount" : d.kind === "pull" ? "Pulled" : "Bought"} ${d.qty} ${fzName(d.item)}`);
-    if (["expense", "sale", "med", "dose", "gear", "pair", "move"].includes(k) && d.what) bits.push(d.what + (k === "gear" ? " Replaced" : ""));
+    if (["expense", "sale", "med", "dose", "gear", "pair", "move", "bulb"].includes(k) && d.what) bits.push(d.what + (k === "gear" ? " Replaced" : ""));
+    if (k === "brum") bits.push(d.phase === "end" ? "Ended" : "Started");
     if ((k === "med" || k === "dose") && d.doseMl) bits.push(`${d.doseMl} mL`);
     if (k === "med" && d.days) bits.push(`${d.days}-Day Course`);
     if (k === "clutch" && d.count != null) bits.push(`${d.count} ${+d.count === 1 ? "Egg" : "Eggs"}`);
@@ -277,7 +281,7 @@
   };
   const kindLabel = (l) => (l.d.type === "care" ? "Care" : M.LABEL[l.d.type] || M.titleCase(l.d.type));
   const FILTERS = [["all", "All"], ["feed", "Feeds"], ["shed", "Sheds"], ["weight", "Weights"], ["care", "Care"], ["health", "Health"], ["breed", "Breeding"], ["freezer", "Freezer"]];
-  const inFilter = (l, f) => f === "all" || (f === "feed" ? ["feed", "refuse"].includes(l.d.type) : f === "shed" ? ["shed", "blue"].includes(l.d.type) : f === "health" ? ["vet", "med", "dose", "waste"].includes(l.d.type) : f === "breed" ? ["pair", "clutch", "hatch"].includes(l.d.type) : f === "care" ? ["care", "clean", "handle", "gear"].includes(l.d.type) : l.d.type === f);
+  const inFilter = (l, f) => f === "all" || (f === "feed" ? ["feed", "refuse"].includes(l.d.type) : f === "shed" ? ["shed", "blue"].includes(l.d.type) : f === "health" ? ["vet", "med", "dose", "waste"].includes(l.d.type) : f === "breed" ? ["pair", "clutch", "hatch"].includes(l.d.type) : f === "care" ? ["care", "clean", "handle", "gear", "bulb", "brum"].includes(l.d.type) : l.d.type === f);
   function logRows(list, opts = {}) {
     if (!list.length) return `<p class="muted">${esc(opts.empty || "Nothing Logged Yet")}</p>`;
     let html = "", day = null;
@@ -331,6 +335,8 @@
       if (r.kind === "freezer") return `<button type="button" class="qb" data-act="fzbuy" data-id="${esc(r.f.id)}">Bought</button>`;
       if (r.kind === "dose") return `<button type="button" class="qb acc" data-act="dosegiven" data-id="${esc(r.a.id)}">Dose Given</button>`;
       if (r.kind === "gear") return `<button type="button" class="qb acc" data-act="gearrep" data-id="${esc(r.a.id)}" data-g="${esc(r.gear.name)}">Replaced</button>`;
+      if (r.kind === "bulb") return `<button type="button" class="qb ${r.soon ? "" : "acc"}" data-act="bulbchg" data-id="${esc(r.a.id)}" data-b="${esc(r.bulb.id)}">Bulb Changed</button>`;
+      if (r.kind === "weigh") return `<button type="button" class="qb acc" data-act="log" data-id="${esc(r.a.id)}" data-kind="weight">Weigh</button>`;
       if (r.kind === "quarantine") return `<button type="button" class="qb" data-act="qend" data-id="${esc(r.a.id)}">End Quarantine</button>`;
       if (r.kind === "supply") return r.sup.level !== "ok" ? `<button type="button" class="qb acc" data-act="suplevel" data-id="${esc(r.sup.id)}" data-v="ok">Restocked</button>` : `<button type="button" class="qb" data-act="supedit" data-id="${esc(r.sup.id)}">Edit</button>`;
       if (r.kind === "shed") return `<button type="button" class="qb" data-act="log" data-id="${esc(r.a.id)}" data-kind="shed">Log Shed</button>`;
@@ -494,6 +500,7 @@
       if (a.lastReading) kv.push(["Last Reading", `${readingText(a.lastReading)} · ${M.ago(a.lastReading.date, model.today)}`]);
       else if (a.targets.length) kv.push(["Last Reading", "None Yet"]);
       body += `<div class="card"><div class="kv">${kv.map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join("")}</div></div>`;
+      body += brumHtml(a);
       if (a.course) body += `<div class="trow s-${a.course.dosed ? "ok" : "due"}"><div class="tt"><div class="tn">💊 ${esc(a.course.what)}${a.course.doseMl ? ` · ${a.course.doseMl} mL` : ""}</div><div class="tx">Day ${a.course.day} Of ${a.course.days} · ${a.course.dosed ? "Dose Given Today" : "Dose Due Today"} · ${a.course.done} ${a.course.done === 1 ? "Dose" : "Doses"} So Far</div></div>${a.course.dosed || a.archived ? "" : `<div class="tdo"><button type="button" class="qb acc" data-act="dosegiven" data-id="${esc(a.id)}">Dose Given</button></div>`}</div>`;
       if (a.quarantine) body += `<div class="trow s-${a.quarantine.done ? "ok" : "soon"}"><div class="tt"><div class="tn">🚧 ${a.quarantine.done ? "Quarantine Done" : `Quarantine: Day ${a.quarantine.day} Of ${a.quarantine.days}`}</div><div class="tx">${a.quarantine.done ? `Ended ${esc(M.pretty(a.quarantine.ends, model.today))}` : `${a.quarantine.left} ${a.quarantine.left === 1 ? "Day" : "Days"} Left · Ends ${esc(M.pretty(a.quarantine.ends, model.today))} · Service This One Last`}</div></div>${a.archived ? "" : `<div class="tdo"><button type="button" class="qb" data-act="qend" data-id="${esc(a.id)}">End Quarantine</button></div>`}</div>`;
       if (a.group === "amphibian" && !a.targets.length && !a.archived) body += `<div class="trow s-soon"><div class="tt"><div class="tn">💧 Humidity Targets</div><div class="tx">Set day and night humidity to get a warning when a reading is off.</div></div><div class="tdo"><button type="button" class="qb" data-act="editanimal" data-id="${esc(a.id)}">Set Targets</button></div></div>`;
@@ -506,14 +513,15 @@
       if (hasShed(a) && (a.sheds.length || a.status === "blue")) body += `<div class="sect" role="heading" aria-level="2">Sheds</div><div class="card"><div class="kv">${a.status === "blue" ? `<span>Now</span><span class="blue">🔵 In Blue Since ${esc(M.pretty(a.blueSince, model.today))}</span>` : ""}${a.lastShed ? `<span>Last Shed</span><span>${esc(M.ago(a.lastShed.d.date, model.today))} · ${esc(M.QUALITY[a.lastShed.d.quality] || "Not Noted")}</span>` : ""}<span>Average</span><span>${a.shedAvg ? `Every ~${a.shedAvg} Days` : "Needs Two Sheds"}</span>${a.badShed ? `<span>Flag</span><span class="warn">⚠️ Retained Shed</span>` : ""}</div>${a.sheds.length ? `<div class="chips" style="margin-top:8px">${a.sheds.slice(-6).reverse().map((x) => `<span class="chip ${M.BADSHED.includes(x.quality) ? "warn" : ""}">${esc(M.pretty(x.date, model.today))}${x.gap ? ` · ${x.gap}d` : ""}${M.BADSHED.includes(x.quality) ? ` · ${esc(M.QUALITY[x.quality])}` : ""}</span>`).join("")}</div>` : ""}</div>`;
       if (a.guide) body += `<button type="button" class="btn wide" data-act="gshow" data-id="${esc(a.guide)}">📖 ${esc(a.species || "Species")} Care Guide</button>`;
       if (a.careDue.length) body += `<div class="sect" role="heading" aria-level="2">Care Schedule</div>` + a.careDue.map((c) => `<div class="trow s-${c.isDue ? (c.late > 0 ? "late" : "due") : "ok"}"><div class="tt"><div class="tn">${esc(c.name)}</div><div class="tx">Every ${c.every} ${c.every === 1 ? "Day" : "Days"} · ${c.isDue ? (c.late > 0 ? `${c.late} ${c.late === 1 ? "Day" : "Days"} Late` : "Due Today") : `Next ${esc(M.pretty(c.due, model.today))}`}</div></div>${a.archived ? "" : `<div class="tdo"><button type="button" class="qb ${c.isDue ? "acc" : ""}" data-act="caredone" data-id="${esc(a.id)}" data-care="${esc(c.k)}">Done</button></div>`}</div>`).join("");
+      body += lightingHtml(a);
       if (a.gearList.length) body += `<div class="sect" role="heading" aria-level="2">Gear</div>` + a.gearList.map((g) => `<div class="trow s-${g.isDue ? (g.late > 0 ? "late" : "due") : "ok"}"><div class="tt"><div class="tn">${esc(g.name)}</div><div class="tx">${g.every ? `Every ${g.every} Days · ` : ""}${g.last ? `Last ${esc(M.pretty(g.last, model.today))}` : "Not Logged Yet"}${g.due ? ` · ${g.isDue ? (g.late > 0 ? `${g.late} ${g.late === 1 ? "Day" : "Days"} Late` : "Due Today") : `Next ${esc(M.pretty(g.due, model.today))}`}` : ""}</div></div>${a.archived ? "" : `<div class="tdo"><button type="button" class="qb ${g.isDue ? "acc" : ""}" data-act="gearrep" data-id="${esc(a.id)}" data-g="${esc(g.name)}">Replaced</button></div>`}</div>`).join("");
     } else if (ui.atab === "growth") {
       body += growthHtml(a);
     } else if (ui.atab === "history") {
       body += logRows(a.logs.slice().reverse().slice(0, 200), { noAnimal: true, empty: "Nothing Logged Yet For This Animal" });
     } else {
-      const rows = [["Species", a.species], ["Sex", a.sex], ["Morph", a.morph], ["Hets", a.hets], ["Prey", a.prey], ["Freezer Feeder", fzName(a.freezerItem)], ["Life Stage", M.STAGE[a.stage] || ""], ["Type", (M.GROUPS.find((g) => g[0] === a.group) || M.GROUPS[4])[2]], ["Feeding", a.feedMode === "none" ? "Not Tracked" : a.feedMode === "log" ? "Logged, No Schedule" : `Every ${a.feedDays || 7} Days${a.payday ? ` · ${M.WEEKDAYS[model.pay ? model.pay.weekday : 6]} After Payday` : ""}`], ["Weight", a.trackWeight ? "Tracked" : "Not Tracked"], ...a.targets.map((t) => [t.label, fmtRange(t)]), ["Prey Size Target", a.preyPct ? `${a.preyPct[0]}–${a.preyPct[1]}% Of Body Weight` : ""], ["Enclosure", a.enclosure], ["Hatched", M.realDate(a.hatched) ? M.pretty(a.hatched) + ", " + a.hatched.slice(0, 4) : ""], ["Acquired", M.realDate(a.acquired) ? M.pretty(a.acquired) + ", " + a.acquired.slice(0, 4) : a.acquired], ["Breeder / Source", a.source], ["Quarantine", a.qSince ? `Since ${M.pretty(a.qSince)}, ${a.qSince.slice(0, 4)} (${a.qDays || 60} Days)${a.qEnded ? ", Ended" : ""}` : ""], ["Gear", (a.gear || []).map((g) => g.name + (g.every ? ` (Every ${g.every} Days)` : "")).join(", ")], ["Notes", a.notes]].filter((r) => r[1]);
-      body += `<div class="card"><div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${esc(v)}</span>`).join("")}</div></div><button type="button" class="btn wide" data-act="editanimal" data-id="${esc(a.id)}">✏️ Edit Details</button><button type="button" class="btn wide" data-act="photo" data-id="${esc(a.id)}">📷 ${photos[a.id] ? "Change Photo" : "Add A Photo"}</button>${a.archived ? `<button type="button" class="btn wide" data-act="unarchive" data-id="${esc(a.id)}">Bring Back From Archive</button>` : `<button type="button" class="btn wide ${ui.open === "arch:" + a.id ? "arm" : ""}" data-act="archive" data-id="${esc(a.id)}">${ui.open === "arch:" + a.id ? "Tap Again To Archive" : "🗃️ Archive"}</button>`}<button type="button" class="btn wide ${ui.open === "delanimal:" + a.id ? "arm" : "danger"}" data-act="delanimal" data-id="${esc(a.id)}">${ui.open === "delanimal:" + a.id ? `Tap Again: Delete ${esc(a.name)} And Its History` : "🗑️ Delete Animal"}</button>`;
+      const rows = [["Species", a.species], ["Sex", a.sex], ["Morph", a.morph], ["Hets", a.hets], ["Prey", a.prey], ["Freezer Feeder", fzName(a.freezerItem)], ["Life Stage", M.STAGE[a.stage] || ""], ["Type", (M.GROUPS.find((g) => g[0] === a.group) || M.GROUPS[4])[2]], ["Feeding", a.feedMode === "none" ? "Not Tracked" : a.feedMode === "log" ? "Logged, No Schedule" : `Every ${a.feedDays || 7} Days${a.payday ? ` · ${M.WEEKDAYS[model.pay ? model.pay.weekday : 6]} After Payday` : ""}`], ["Weight", a.trackWeight ? "Tracked" : "Not Tracked"], ...a.targets.map((t) => [t.label, fmtRange(t)]), ["Prey Size Target", a.preyPct ? `${a.preyPct[0]}–${a.preyPct[1]}% Of Body Weight` : ""], ["Enclosure", a.enclosure], ["Hatched", M.realDate(a.hatched) ? M.pretty(a.hatched) + ", " + a.hatched.slice(0, 4) : ""], ["Acquired", M.realDate(a.acquired) ? M.pretty(a.acquired) + ", " + a.acquired.slice(0, 4) : a.acquired], ["Breeder / Source", a.source], ["Quarantine", a.qSince ? `Since ${M.pretty(a.qSince)}, ${a.qSince.slice(0, 4)} (${a.qDays || 60} Days)${a.qEnded ? ", Ended" : ""}` : ""], ["Gear", (a.gear || []).map((g) => g.name + (g.every ? ` (Every ${g.every} Days)` : "")).join(", ")], ["Bulbs", a.bulbList.map((b) => b.label).join(", ")], ["Notes", a.notes]].filter((r) => r[1]);
+      body += `<div class="card"><div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${esc(v)}</span>`).join("")}</div></div>${brumPastHtml(a)}<button type="button" class="btn wide" data-act="vetopen" data-id="${esc(a.id)}">🩺 Vet Sheet</button>${a.archived ? "" : `${a.bulbList.length < M.BULB_MAX ? `<button type="button" class="btn wide" data-act="bulbadd" data-id="${esc(a.id)}">💡 Add A UVB Or Heat Bulb</button>` : ""}${a.brum ? "" : `<button type="button" class="btn wide" data-act="brumstart" data-id="${esc(a.id)}">❄️ Start Brumation</button>`}`}<button type="button" class="btn wide" data-act="editanimal" data-id="${esc(a.id)}">✏️ Edit Details</button><button type="button" class="btn wide" data-act="photo" data-id="${esc(a.id)}">📷 ${photos[a.id] ? "Change Photo" : "Add A Photo"}</button>${a.archived ? `<button type="button" class="btn wide" data-act="unarchive" data-id="${esc(a.id)}">Bring Back From Archive</button>` : `<button type="button" class="btn wide ${ui.open === "arch:" + a.id ? "arm" : ""}" data-act="archive" data-id="${esc(a.id)}">${ui.open === "arch:" + a.id ? "Tap Again To Archive" : "🗃️ Archive"}</button>`}<button type="button" class="btn wide ${ui.open === "delanimal:" + a.id ? "arm" : "danger"}" data-act="delanimal" data-id="${esc(a.id)}">${ui.open === "delanimal:" + a.id ? `Tap Again: Delete ${esc(a.name)} And Its History` : "🗑️ Delete Animal"}</button>`;
     }
     return `<div class="apage">${appbar(a.name, `<button type="button" class="tbtn icon" data-act="sharea" data-id="${esc(a.id)}" aria-label="Share ${esc(a.name)}">📸</button>` + (a.archived ? "" : `<button type="button" class="tbtn" data-act="editanimal" data-id="${esc(a.id)}" aria-label="Edit ${esc(a.name)}">✏️</button>`), true)}<main>${photos[a.id] ? `<div class="hero">${photoHtml(a, true)}</div>` : `<div class="hero nophoto"><span class="noph" aria-hidden="true">${emoji(a)}</span>${a.archived ? "" : `<button type="button" class="btn" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`}</div>`}<div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}${quick}${tabs}${body}</main></div>`;
   }
@@ -681,6 +689,9 @@
   }
   function sheetHtml(s) {
     const td = today();
+    if (s.kind === "bulb") return bulbSheet(s);
+    if (s.kind === "brum") return brumSheet(s);
+    if (s.kind === "vet") return vetSheet(s);
     if (s.kind === "share") return shareSheet(s);
     if (s.kind === "log") {
       const a = model.byId[s.id] || model.active[0];
@@ -901,6 +912,8 @@
   }
   function saveSheet() {
     const s = ui.sheet; if (!s) return;
+    if (s.kind === "bulb") return saveBulb(s);
+    if (s.kind === "brum") return saveBrum(s);
     if (s.kind === "log") {
       const a = model.byId[val("f_animal")]; if (!a) return sheetErr("Pick An Animal");
       const type = pressed("pickk") || "feed", dt = dateIn("f_date"); if (dt.err) return sheetErr(dt.err, "f_date");
@@ -1112,6 +1125,191 @@
     });
   }
 
+  // ---------- UVB and heat bulbs, brumation (test1440-1445) ----------
+  // Bulbs live on the animal's record (`bulbs`, its enclosure's lighting); Bulb Changed is a log entry (type "bulb",
+  // `bulb` = the bulb's id) whose date takes over the date typed in, so Undo or deleting the entry puts it back.
+  const STRENGTHS = ["5%", "6%", "10%", "12%", "14%"];
+  const signed = (n, f) => `${n < 0 ? "−" : "+"}${f(Math.abs(n))}`;
+  const brumWeight = (p) => (p.delta == null ? "" : `${signed(p.delta, M.fmtG)} g (${signed(p.delta, M.g2oz)} oz) Since ${M.pretty(p.base.date, model.today)}: ${M.fmtG(p.base.g)} g → ${M.fmtG(p.last.g)} g`);
+  const bulbFacts = (b) => b.kind === "heat" ? (b.since ? `Last Changed ${M.pretty(b.since, model.today)} (${M.ago(b.since, model.today)})` : "Last Changed: Not Logged Yet")
+    : !b.since ? "Add The Date It Went In To Get A Replace By Date"
+    : `Went In ${M.pretty(b.since, model.today)} · Replace By ${M.pretty(b.replaceBy, model.today)}${b.state === "late" ? ` (${-b.left} ${b.left === -1 ? "Day" : "Days"} Ago)` : b.state === "due" ? " (Today)" : b.state === "soon" ? ` (In ${b.left} ${b.left === 1 ? "Day" : "Days"})` : ""}`;
+  const bulbState = (b) => (b.kind === "heat" ? "ok" : { late: "late", due: "due", soon: "soon", nodate: "soon" }[b.state] || "ok");
+  function lightingHtml(a) {
+    if (!a.bulbList.length) return "";
+    const rows = a.bulbList.map((b) => `<div class="trow s-${bulbState(b)}"><button type="button" class="tt" data-act="bulbedit" data-id="${esc(a.id)}" data-b="${esc(b.id)}" aria-label="Edit ${esc(b.label)}"><div class="tn">${b.kind === "heat" ? "🔥" : "☀️"} ${esc(b.label)}</div><div class="tx">${esc(bulbFacts(b))}${b.kind === "uvb" && b.since ? ` · ${b.own ? `Every ${b.months} ${b.months === 1 ? "Month" : "Months"} (Your Setting)` : `Typical For ${esc(b.typeName || "UVB")}: ${b.months} Months`}` : ""}</div></button>${a.archived ? "" : `<div class="tdo"><button type="button" class="qb ${["late", "due"].includes(b.state) ? "acc" : ""}" data-act="bulbchg" data-id="${esc(a.id)}" data-b="${esc(b.id)}">Bulb Changed</button></div>`}</div>`).join("");
+    return `<div class="sect" role="heading" aria-level="2">UVB &amp; Heat Bulbs</div>${rows}${a.archived || a.bulbList.length >= M.BULB_MAX ? "" : `<button type="button" class="btn wide" data-act="bulbadd" data-id="${esc(a.id)}">➕ Add A Bulb</button>`}`;
+  }
+  function brumHtml(a) {
+    const p = a.brum; if (!p) return "";
+    const w = a.trackWeight ? (brumWeight(p) ? `Weight ${brumWeight(p)}` : "No Weigh-In Yet Since It Started") : "";
+    return `<div class="trow s-soon"><div class="tt"><div class="tn">❄️ Brumating: Day ${p.day}</div><div class="tx">Since ${esc(M.pretty(p.start, model.today))} · Feeding Reminders Paused${w ? ` · ${esc(w)}` : ""}${a.trackWeight ? ` · ${p.weighDue ? "Weigh-In Due" : `Next Weigh-In ${esc(M.pretty(p.weighNext, model.today))}`}` : ""}</div></div>${a.archived ? "" : `<div class="tdo">${a.trackWeight ? `<button type="button" class="qb ${p.weighDue ? "acc" : ""}" data-act="log" data-id="${esc(a.id)}" data-kind="weight">Weigh</button>` : ""}<button type="button" class="qb" data-act="brumend" data-id="${esc(a.id)}">End Brumation</button></div>`}</div>`;
+  }
+  function brumPastHtml(a) {
+    if (!a.brumPast.length) return "";
+    return `<div class="sect" role="heading" aria-level="2">Past Brumations</div><div class="card"><div class="kv">${a.brumPast.map((p) => `<span>${esc(M.pretty(p.start))}, ${p.start.slice(0, 4)}</span><span>${esc(`To ${M.pretty(p.end)}, ${p.end.slice(0, 4)} · ${p.days} ${p.days === 1 ? "Day" : "Days"}`)}${p.delta != null ? ` · ${esc(`${signed(p.delta, M.fmtG)} g (${signed(p.delta, M.g2oz)} oz)`)}` : ""}</span>`).join("")}</div></div>`;
+  }
+  // the other animals kept in the same enclosure (the Enclosure typed in, case ignored), for a per-enclosure brumation
+  const sameEnclosure = (a) => { const k = fold(a.enclosure).trim(); return k ? model.active.filter((x) => x.id !== a.id && fold(x.enclosure).trim() === k) : []; };
+  function bulbSheet(s) {
+    const a = model.byId[s.id]; if (!a) return sh("Bulb") + `<p class="muted">This animal is gone.</p>`;
+    const b = s.b ? a.bulbList.find((x) => x.id === s.b) : null;
+    if (s.b && !b) return sh("Bulb") + `<p class="muted">This bulb is gone.</p>`;
+    const kind = b ? b.kind : s.bk || "uvb", raw = b ? (a.bulbs || []).find((x) => x && x.id === b.id) || {} : {};
+    const pick = b ? "" : `<label>Kind</label><div class="pick" role="group" aria-label="Bulb Kind">${[["uvb", "☀️ UVB"], ["heat", "🔥 Heat / Basking"]].map(([k, t]) => `<button type="button" data-act="pickbk" data-v="${k}" aria-pressed="${kind === k}">${t}</button>`).join("")}</div>`;
+    const del = b ? `<button type="button" class="btn wide ${ui.open === "delbulb:" + b.id ? "arm" : "danger"}" data-act="delbulb" data-id="${esc(a.id)}" data-b="${esc(b.id)}">${ui.open === "delbulb:" + b.id ? "Tap Again To Remove" : "🗑️ Remove This Bulb"}</button>` : "";
+    const td = today();
+    if (kind === "heat") return sh(b ? `Edit ${b.label}` : `Add A Bulb For ${a.name}`) + pick + `<label>Name<input id="b_name" value="${esc(raw.name || "")}" autocomplete="off" maxlength="60" placeholder="Basking Bulb"></label><div class="row2"><label>Last Changed <span class="opt">(Optional)</span><input id="b_date" type="date" value="${esc(raw.installed || "")}" max="${td}"></label><div></div></div><div class="hint">Heat bulbs have no Replace By date. Tap Bulb Changed when you swap one.</div>` + del + acts(b ? "Save Changes" : "Add Bulb");
+    const type = s.bt || (b ? b.type : "") || "t5", t = M.bulbType(type);
+    const gearUvb = !b && (a.gear || []).find((g) => g && /\buvb\b/i.test(String(g.name || "")));
+    const gearLast = gearUvb && (a.gearList.find((g) => g.name.toLowerCase() === String(gearUvb.name).trim().toLowerCase()) || {}).last;
+    const went = s.went != null ? s.went : b ? raw.installed || "" : gearLast || td;
+    const mon = s.mon != null ? s.mon : b && b.own ? String(b.months) : String(t[2]);
+    return sh(b ? `Edit ${b.label}` : `Add A Bulb For ${a.name}`) + pick + `<label>Type</label><div class="pick" role="group" aria-label="UVB Type">${M.BULB_TYPES.map(([k, n]) => `<button type="button" data-act="pickbt" data-v="${k}" aria-pressed="${k === type}">${esc(n)}</button>`).join("")}</div><div class="row2"><label>Brand <span class="opt">(Optional)</span><input id="b_brand" value="${esc(s.brand != null ? s.brand : raw.brand || "")}" autocomplete="off" maxlength="40" placeholder="Arcadia"></label><label>Strength <span class="opt">(Optional)</span><input id="b_str" value="${esc(s.str != null ? s.str : raw.strength ? M.strengthOf(raw.strength) : "")}" autocomplete="off" maxlength="20" placeholder="12%"></label></div><div class="pick" role="group" aria-label="Pick A Strength">${STRENGTHS.map((x) => `<button type="button" data-act="pickstr" data-v="${x}" aria-pressed="${M.strengthOf(s.str != null ? s.str : raw.strength) === x}">${x}</button>`).join("")}</div><div class="row2"><label>Went In<input id="b_date" type="date" value="${esc(went)}" max="${td}"></label><label>Replace After (Months)<input id="b_mon" inputmode="numeric" value="${esc(mon)}"></label></div><div class="hint" id="b_hint">Typical manufacturer guidance for ${esc(t[1])} bulbs: about ${t[2]} months. Change it to follow your bulb's box. A reminder comes 3 weeks before.${gearUvb ? ` Your Gear item "${esc(gearUvb.name)}" moves here.` : ""}</div>` + del + acts(b ? "Save Changes" : "Add Bulb");
+  }
+  // the bulb sheet keeps what was typed when Kind or Type is switched
+  const bulbTyped = () => ({ brand: val("b_brand"), str: val("b_str"), went: val("b_date"), mon: $("b_mon") ? val("b_mon") : null });
+  function saveBulb(s) {
+    const a = model.byId[s.id]; if (!a) return;
+    const raw = (Array.isArray(a.bulbs) ? a.bulbs : []).filter((x) => x && typeof x === "object");
+    const old = s.b ? raw.find((x) => x.id === s.b) : null;
+    const kind = old ? (old.kind === "heat" ? "heat" : "uvb") : pressed("pickbk") || "uvb";
+    const d = val("b_date");
+    if (d && (!M.realDate(d) || d < "1990-01-01")) return sheetErr("Pick A Real Date", "b_date");
+    if (d > today()) return sheetErr("That Date Is In The Future", "b_date");
+    let rec;
+    if (kind === "heat") {
+      const name = M.titleCase(val("b_name").replace(/\s+/g, " ")); if (!name) return sheetErr("Name: Enter One (Basking Bulb, CHE…)", "b_name");
+      rec = { ...(old || {}), id: old ? old.id : `b-${stamp().toString(36)}`, kind, name, installed: d };
+    } else {
+      if (!d) return sheetErr("Went In: Pick The Date The Bulb Went In", "b_date");
+      const type = pressed("pickbt") || "t5", t = M.bulbType(type), mo = numIn("b_mon", "Replace After", { min: 1, max: 60, int: true, req: true });
+      if (mo.err) return sheetErr(mo.err, "b_mon");
+      const str = M.strengthOf(val("b_str"));
+      rec = { ...(old || {}), id: old ? old.id : `b-${stamp().toString(36)}`, kind, type, brand: M.titleCase(val("b_brand")), strength: str, installed: d };
+      if (mo.v !== t[2]) rec.months = mo.v; else delete rec.months;
+    }
+    const bulbs = old ? raw.map((x) => (x === old ? rec : x)) : raw.concat([rec]);
+    if (bulbs.length > M.BULB_MAX) return sheetErr(`Up To ${M.BULB_MAX} Bulbs For One Animal`);
+    const changes = { bulbs };
+    // a UVB item kept under Gear before (Replace Every N Days) moves here, so it isn't reminded about twice
+    const gearUvb = !old && kind === "uvb" && (a.gear || []).find((g) => g && /\buvb\b/i.test(String(g.name || "")));
+    if (gearUvb) changes.gear = a.gear.filter((g) => g !== gearUvb);
+    const label = M.bulbLabel(rec);
+    run(() => {
+      const plan = L.update(db.forLogic(), { animal: a.name, changes }, stamp()); if (!plan.result.ok) return { error: plan.result.error };
+      if (plan.updates[0]) plan.updates[0].item = a.uid; db.apply(plan);
+      const rb = kind === "uvb" ? M.addMonths(d, rec.months || M.bulbType(rec.type)[2]) : "";
+      const by = rb ? ` · Replace By ${M.pretty(rb, today())}` : "";
+      return { msg: `${old ? "Saved" : "Added"}: ${a.name} ${label}${by}${gearUvb ? " (Moved From Gear)" : ""}` };
+    });
+  }
+  function removeBulb(id, bid) {
+    const a = model.byId[id]; if (!a) return;
+    const b = a.bulbList.find((x) => x.id === bid); if (!b) return;
+    run(() => {
+      const plan = L.update(db.forLogic(), { animal: a.name, changes: { bulbs: (a.bulbs || []).filter((x) => x && x.id !== bid) } }, stamp()); if (!plan.result.ok) return { error: plan.result.error };
+      if (plan.updates[0]) plan.updates[0].item = a.uid; db.apply(plan); return { msg: `Removed: ${a.name} ${b.label}` };
+    });
+  }
+  function bulbChanged(id, bid) {
+    const a = animalById(id); if (!a) return;
+    const b = a.bulbList.find((x) => x.id === bid); if (!b) return;
+    run(() => {
+      const r = logEntry({ type: "bulb", animal: a.name, what: b.label, date: today(), extra: { bulb: b.id } }); if (!r.ok) return { error: r.error };
+      const by = b.kind === "uvb" ? M.addMonths(today(), b.months) : "";
+      return { msg: `Logged: ${a.name} ${b.label} Changed${by ? ` · Replace By ${M.pretty(by, today())}` : ""}` };
+    }, { close: false });
+  }
+  function brumSheet(s) {
+    const a = model.byId[s.id]; if (!a) return sh("Brumation") + `<p class="muted">This animal is gone.</p>`;
+    const td = today(), end = !!a.brum, others = sameEnclosure(a).filter((x) => !!x.brum === end && !x.archived);
+    const also = others.length ? `<label>Same Enclosure (${esc(a.enclosure)})</label>${others.map((x) => `<label class="check"><input type="checkbox" class="b_also" value="${esc(x.id)}"> ${end ? "End" : "Start"} For ${esc(x.name)} Too</label>`).join("")}` : "";
+    if (end) return sh(`End Brumation For ${a.name}`) + `<p class="muted small">Brumating since ${esc(M.pretty(a.brum.start, td))} (day ${a.brum.day}).${a.trackWeight && brumWeight(a.brum) ? ` Weight ${esc(brumWeight(a.brum))}.` : ""}</p><div class="row2"><label>Ended<input id="b_end" type="date" value="${td}" min="${esc(a.brum.start)}" max="${td}"></label><div></div></div>${also}<div class="hint">Feeding reminders come back, with the first feed a week after it ended (or sooner on a shorter schedule).</div><label>Note <span class="opt">(Optional)</span><textarea id="b_note" maxlength="500"></textarea></label>` + acts("End Brumation");
+    return sh(`Start Brumation For ${a.name}`) + `<div class="row2"><label>Started<input id="b_start" type="date" value="${td}" max="${td}"></label><div></div></div>${also}<div class="hint">While brumating, feeding reminders and refusal notes pause${a.trackWeight ? ", and Today asks for a weigh-in once a week" : ""}. Care schedules carry on.</div><label>Note <span class="opt">(Optional)</span><textarea id="b_note" maxlength="500"></textarea></label>` + acts("Start Brumation");
+  }
+  function saveBrum(s) {
+    const a = model.byId[s.id]; if (!a) return;
+    const end = !!a.brum, id = end ? "b_end" : "b_start", d = val(id);
+    if (!M.realDate(d) || d < "1990-01-01") return sheetErr("Pick A Real Date", id);
+    if (d > today()) return sheetErr("That Date Is In The Future", id);
+    const list = [a].concat([...$("sheethost").querySelectorAll(".b_also:checked")].map((c) => model.byId[c.value]).filter(Boolean));
+    const early = end && list.find((x) => x.brum && d < x.brum.start);
+    if (early) return sheetErr(`${early.name} Started On ${M.pretty(early.brum.start)}: Pick That Day Or Later`, id);
+    const names = list.map((x) => x.name), who = names.length > 2 ? `${names.slice(0, -1).join(", ")} And ${names[names.length - 1]}` : names.join(" And ");
+    run(() => {
+      for (const x of list) { const r = logEntry({ type: "brum", animal: x.name, what: end ? "Ended" : "Started", date: d, note: val("b_note") || undefined, extra: { phase: end ? "end" : "start" } }); if (!r.ok) return { error: r.error }; }
+      return { msg: end ? `Brumation Ended For ${who}: Feeding Reminders Are Back On` : `Brumation Started For ${who}: Feeding Reminders Paused` };
+    });
+  }
+
+  // ---------- Vet Sheet (free: one animal; test1446-1448) ----------
+  // rvet.js lays it out with Siphon's journal writer (journal.js); both load the first time a Vet Sheet opens.
+  // Choices (Last 6 / 12 Months, Photo) are kept on this phone (corkbark/pref.vet).
+  let vetP = null;
+  function loadVet() {
+    if (W.CorkbarkVet && W.ARC && W.ARC.journal) return Promise.resolve(W.CorkbarkVet);
+    if (vetP) return vetP;
+    const add = (src) => new Promise((res, rej) => { const el = D.createElement("script"); el.src = src; el.onload = res; el.onerror = () => rej(new Error(src)); D.head.appendChild(el); });
+    vetP = (W.__vetLoader ? W.__vetLoader() : add("journal.js").then(() => add("rvet.js"))).then(() => { if (!W.CorkbarkVet || !(W.ARC && W.ARC.journal)) throw new Error("vet"); return W.CorkbarkVet; }).catch((e) => { vetP = null; throw e; });
+    return vetP;
+  }
+  const VET_PREF = "corkbark/pref.vet";
+  const vetPref = () => { try { const p = JSON.parse(W.localStorage.getItem(VET_PREF) || "{}"); return { months: p.months === 6 ? 6 : 12, photo: p.photo !== false }; } catch (e) { return { months: 12, photo: true }; } };
+  const vetSave = (p) => { try { W.localStorage.setItem(VET_PREF, JSON.stringify(p)); } catch (e) { /* kept for this time only */ } };
+  function openVet(id) {
+    if (!model.byId[id]) return;
+    loadVet().then(() => openSheet("vet", { id, ...vetPref(), pg: 0 })).catch(() => toast("⚠️ Couldn't Open The Vet Sheet"));
+  }
+  function vetMake(s) {
+    const a = model.byId[s.id]; if (!a) return null;
+    return W.CorkbarkVet.make(a, { today: today(), months: s.months, photos: s.photo && photos[a.id] ? [photos[a.id]] : [], feederName: fzName, appName: CFG.appName });
+  }
+  function vetSheet(s) {
+    const a = model.byId[s.id]; if (!a) return sh("Vet Sheet") + `<p class="muted">This animal is gone.</p>`;
+    let v = null; try { v = vetMake(s); } catch (e) { v = null; }
+    if (!v) return sh(`${a.name}: Vet Sheet`) + `<p class="warn">⚠️ Couldn't make the Vet Sheet.</p><div class="acts"><button type="button" class="btn" data-act="close">Close</button></div>`;
+    const pg = Math.min(s.pg || 0, v.pages - 1);
+    const prev = W.CorkbarkVet.svg(v.doc, pg, { width: 612, label: `Page ${pg + 1} Of ${v.pages} Of ${a.name}'s Vet Sheet` });
+    const pick = (act, opts, cur) => `<div class="pick" role="group">${opts.map(([k, t]) => `<button type="button" data-act="${act}" data-v="${k}" aria-pressed="${String(cur) === String(k)}">${t}</button>`).join("")}</div>`;
+    return sh(`${a.name}: Vet Sheet`) + `<p class="muted small">A printable record for your vet: details, weights, feeding, sheds, enclosure and lighting, medications and notes, with room for your questions.</p><label>Covers</label>${pick("vetmon", [[6, "Last 6 Months"], [12, "Last 12 Months"]], s.months)}${photos[a.id] ? `<label>Photo</label>${pick("vetph", [["1", "Include"], ["0", "Leave Out"]], s.photo ? "1" : "0")}` : ""}<div class="vetprev">${prev}</div>${v.pages > 1 ? `<div class="vetpg"><button type="button" class="btn" data-act="vetpg" data-v="${pg - 1}" ${pg ? "" : "disabled"}>‹ Prev</button><span class="muted small" aria-live="polite">Page ${pg + 1} Of ${v.pages}</span><button type="button" class="btn" data-act="vetpg" data-v="${pg + 1}" ${pg < v.pages - 1 ? "" : "disabled"}>Next ›</button></div>` : ""}<div class="acts"><button type="button" class="btn" data-act="vetimg">🖼️ Share As Image</button><button type="button" class="btn acc" data-act="vetpdf">📄 Share PDF</button></div>`;
+  }
+  // a file the phone shares (the share sheet with a cache file) or, in a browser, downloads; data is base64
+  async function shareBin(name, base64, mime, title) {
+    const C = W.Capacitor, FS = C && C.Plugins && C.Plugins.Filesystem, SH = C && C.Plugins && C.Plugins.Share;
+    W.__lastDownload = { name, base64, mime };
+    if (C && C.isNativePlatform && C.isNativePlatform() && FS && SH) {
+      const w = await FS.writeFile({ path: name, data: base64, directory: "CACHE" });
+      await SH.share({ title, files: [w.uri], dialogTitle: title });
+      return "shared";
+    }
+    if (!W.__noDownload) { const bin = atob(base64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); const el = D.createElement("a"); el.href = URL.createObjectURL(new Blob([u8], { type: mime })); el.download = name; el.click(); }
+    return "saved";
+  }
+  async function vetShare(img) {
+    const s = ui.sheet; if (!s || s.kind !== "vet") return;
+    const a = model.byId[s.id]; if (!a) return;
+    try {
+      const v = vetMake(s);
+      const how = img ? await shareBin(v.name.replace(/\.pdf$/, ".png"), await vetPng(v.doc), "image/png", `${a.name} Vet Sheet`) : await shareBin(v.name, v.base64, "application/pdf", `${a.name} Vet Sheet`);
+      toast(how === "shared" ? `✅ ${a.name}'s Vet Sheet Ready: Pick Where To Send It` : `✅ ${a.name}'s Vet Sheet Saved${img ? " As An Image" : ""}`);
+    } catch (e) { toast(e && /cancel/i.test(String(e.message)) ? "Vet Sheet Not Shared" : img ? "⚠️ Couldn't Make The Image: Share The PDF Instead" : "⚠️ Couldn't Make The Vet Sheet"); }
+  }
+  // every page drawn from its SVG onto one tall PNG (white page, a thin gap between pages), at 1.5x the PDF's size
+  function vetPng(doc) {
+    const k = 1.5, pw = Math.round(612 * k), ph = Math.round(792 * k), gap = 12, n = doc.pages.length;
+    const c = D.createElement("canvas"); c.width = pw; c.height = n * ph + (n - 1) * gap;
+    const g = c.getContext && c.getContext("2d"); if (!g) return Promise.reject(new Error("canvas"));
+    g.fillStyle = "#d8cbbd"; g.fillRect(0, 0, c.width, c.height);
+    const one = (i) => new Promise((res, rej) => {
+      const im = new Image(), t = setTimeout(() => rej(new Error("image")), 8000);
+      im.onload = () => { clearTimeout(t); g.drawImage(im, 0, i * (ph + gap), pw, ph); res(); };
+      im.onerror = () => { clearTimeout(t); rej(new Error("image")); };
+      im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(W.CorkbarkVet.svg(doc, i, { width: pw }));
+    });
+    return doc.pages.reduce((p, _, i) => p.then(() => one(i)), Promise.resolve()).then(() => c.toDataURL("image/png").split(",")[1]);
+  }
+
   // ---------- actions ----------
   const animalById = (id) => model.byId[id];
   function quickFeed(id) {
@@ -1270,13 +1468,17 @@
     const real = ev.isTrusted || W.__trustTaps;
     if (real && Date.now() - closedAt < 450 && !el.closest(".sheet")) return;
     // one-tap actions ignore a repeat within 1.5 s (a double tap logs once)
-    if (["quickfeed", "caredone", "dosegiven", "gearrep", "suplevel", "qend"].includes(act) && real) { const key = act + ":" + id + ":" + (el.dataset.care || el.dataset.g || el.dataset.v || ""); if (lastQuick.k === key && Date.now() - lastQuick.t < 1500) return; lastQuick = { k: key, t: Date.now() }; }
+    if (["quickfeed", "caredone", "dosegiven", "gearrep", "suplevel", "qend", "bulbchg"].includes(act) && real) { const key = act + ":" + id + ":" + (el.dataset.care || el.dataset.g || el.dataset.b || el.dataset.v || ""); if (lastQuick.k === key && Date.now() - lastQuick.t < 1500) return; lastQuick = { k: key, t: Date.now() }; }
     // tap-twice actions: the first tap arms, a tap elsewhere disarms
     if (act === "delsup") {
       if (ui.open !== "delsup:" + id) { ui.open = "delsup:" + id; el.classList.remove("danger"); el.classList.add("arm"); el.textContent = "Tap Again To Remove"; return; }
       ui.open = null; const x = model.supplies.find((y) => y.id === id);
       if (x) run(() => { db.remove("supplies", x.uid, now()); return { msg: `Removed ${x.name}` }; });
       return;
+    }
+    if (act === "delbulb") {
+      if (ui.open !== "delbulb:" + el.dataset.b) { ui.open = "delbulb:" + el.dataset.b; el.classList.remove("danger"); el.classList.add("arm"); el.textContent = "Tap Again To Remove"; return; }
+      ui.open = null; removeBulb(id, el.dataset.b); return;
     }
     const armKey = act === "dellog" ? "del:" + el.dataset.uid : act === "archive" ? "arch:" + id : act === "delanimal" ? "delanimal:" + id : null;
     if (armKey) {
@@ -1334,6 +1536,18 @@
       /*@end-test*/
       case "dosegiven": doseGiven(id); break;
       case "gearrep": gearReplaced(id, el.dataset.g); break;
+      case "bulbchg": bulbChanged(id, el.dataset.b); break;
+      case "bulbadd": openSheet("bulb", { id }); break;
+      case "bulbedit": openSheet("bulb", { id, b: el.dataset.b }); break;
+      case "pickbk": if (ui.sheet && ui.sheet.kind === "bulb") openSheet("bulb", { id: ui.sheet.id, bk: el.dataset.v, ...bulbTyped(), dirty: ui.sheet.dirty }); break;
+      case "pickbt": if (ui.sheet && ui.sheet.kind === "bulb") { const t0 = M.bulbType(pressed("pickbt") || "t5"), typed = bulbTyped(); if (typed.mon === String(t0[2])) typed.mon = null; openSheet("bulb", { ...ui.sheet, bt: el.dataset.v, ...typed }); } break;
+      case "pickstr": { const inp = $("b_str"); if (inp) inp.value = el.dataset.v; el.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === el)); if (ui.sheet) ui.sheet.dirty = true; break; }
+      case "brumstart": case "brumend": openSheet("brum", { id }); break;
+      case "vetopen": openVet(id); break;
+      case "vetmon": case "vetph": { const s = ui.sheet; if (!s || s.kind !== "vet") break; const p = { months: act === "vetmon" ? +el.dataset.v : s.months, photo: act === "vetph" ? el.dataset.v === "1" : s.photo }; vetSave(p); openSheet("vet", { id: s.id, ...p, pg: 0 }); break; }
+      case "vetpg": { const s = ui.sheet; if (s && s.kind === "vet") openSheet("vet", { ...s, pg: Math.max(0, +el.dataset.v) }); break; }
+      case "vetpdf": vetShare(false); break;
+      case "vetimg": vetShare(true); break;
       case "qend": setAnimal(id, { qEnded: true }, `${animalById(id).name}: Quarantine Ended`); break;
       case "suplevel": supplyLevel(id, el.dataset.v); break;
       case "supadd": openSheet("supply"); break;

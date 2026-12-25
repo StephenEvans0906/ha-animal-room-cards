@@ -295,3 +295,9 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .sprev { margin: 4px auto 12px; max-width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
 .sprev svg { width: 100%; height: auto; display: block; }
 .sprev.story { max-width: 62%; }
+/* UVB bulbs, brumation, Vet Sheet (test1440-1448) */
+.acard.st-brum { border-left-color: var(--blue); }
+.vetprev { margin: 12px 0 8px; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.vetprev svg { display: block; width: 100%; height: auto; }
+.vetpg { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.vetpg .btn { min-height: 48px; }
