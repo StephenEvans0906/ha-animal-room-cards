@@ -519,6 +519,7 @@
   if (P.App && P.App.addListener) {
     P.App.addListener("backButton", (e) => {
       if (sheetOpen()) { closeSheet(); return; }
+      if (card && card._phSrcClose && card._phSrcClose()) return; // 📷 Add A Photo's Take Photo / Choose From Photos sheet
       const s = card && card._state;
       if (s && (s.open || s.modal)) { if (e && e.canGoBack) history.back(); else if (card._closeAll) card._closeAll(); return; }
       if (card && ARC.ISOAPP.back(card)) return;

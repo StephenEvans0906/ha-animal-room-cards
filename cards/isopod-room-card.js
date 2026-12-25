@@ -514,6 +514,7 @@ class IsopodRoomCard extends RoomCardBase {
   }
   // fill the thumbnails in the page (called after each render)
   _phFill() {
+    this._phSrcKeep();
     const P = window.ARC.photos;
     if (!P.available()) return;
     if (this._phRev !== P.rev) { this._phNewest = Object.create(null); this._phRev = P.rev; } // a backup restore added photos
@@ -541,13 +542,19 @@ class IsopodRoomCard extends RoomCardBase {
   _phPick(key) {
     const P = window.ARC.photos;
     if (!P.available()) { this._toast("⚠️ Couldn't Save The Photo: This Browser Can't Keep Photos"); return; }
-    const inp = document.createElement("input");
-    inp.type = "file"; inp.accept = "image/*"; inp.style.display = "none";
-    const done = () => inp.remove();
-    inp.addEventListener("change", () => { const f = inp.files && inp.files[0]; done(); if (f) this._phSave(key, f); });
-    inp.addEventListener("cancel", done);
-    document.body.appendChild(inp);
-    inp.click();
+    // the camera (capture: the phone's camera app) or the photo picker; both save through _phSave the same way
+    const open = (cam) => {
+      const inp = document.createElement("input");
+      inp.type = "file"; inp.accept = "image/*"; inp.style.display = "none";
+      if (cam) inp.setAttribute("capture", "environment");
+      const done = () => inp.remove();
+      inp.addEventListener("change", () => { const f = inp.files && inp.files[0]; done(); if (f) this._phSave(key, f); });
+      inp.addEventListener("cancel", done);
+      document.body.appendChild(inp);
+      inp.click();
+    };
+    // the phone app asks first: 📷 Take Photo or 🖼️ Choose From Photos (test1320); the dashboard opens the picker as before
+    if (this._config && this._config.layout === "app") this._phSource(open); else open(false);
   }
   async _phSave(key, file) {
     const P = window.ARC.photos;

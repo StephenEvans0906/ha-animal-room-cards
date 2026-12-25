@@ -30,7 +30,7 @@ billing system) collects needn't be declared.
 | Feature | What leaves the phone | Collected / shared? | Code evidence |
 |---|---|---|---|
 | Tanks, log, livestock, money, supplies | Nothing. Kept in the app's private storage (`fishroom/*.json` via `@capacitor/filesystem`, `store.js`) | No | `app/www/store.js`; no `fetch`/XHR in `app/www/*.js` except the local `build.json` (`app.js:523`) |
-| Photos | Nothing. Kept in IndexedDB `siphon-photos` on the phone; added with the system picker (`<input type=file accept=image/*>`), so no media permission | No | `cards/shared.js:2146`, `cards/animal-room-cards.js:2662` |
+| Photos | Nothing. Kept in IndexedDB `siphon-photos` on the phone; added with the system picker (`<input type=file accept=image/*>`), so no media permission. 📷 Take Photo opens the phone's own camera app (an `IMAGE_CAPTURE` intent through Capacitor's file chooser, `capture="environment"`), which hands the picture back through the app's `FileProvider` (`files/Pictures`); the app keeps its own resized copy and deletes the camera's original at the next start (`MainActivity.clearCameraFiles`). No `CAMERA` permission (Siphon doesn't declare it, so Android asks for none) and the picture never leaves the phone. | No | `cards/shared.js:2146`, `cards/animal-room-cards.js:2662`, `cards/shared.js` `_phSource` (test1320-1323), `file_paths.xml`, `<queries>` IMAGE_CAPTURE in `AndroidManifest.xml`; the originals are excluded from Android backup (`data_extraction_rules.xml`, `backup_rules.xml`) |
 | Export / Full Backup / CSV / Share Automatic Backup | Only where the user sends it, through Android's share sheet (file written to the app cache, shared with `@capacitor/share`) | No (user-initiated transfer) | `app/www/app.js:286-290`, `app.js:1474` |
 | Share Tank (picture of a tank) | Drawn on the phone; leaves only when the user taps Share (share sheet) or Save To Photos (`MediaStore` Pictures/Siphon, on the phone; Android 10+ needs no permission, older phones are told to use Share) | No (user-initiated) | `cards/share-card.js`, `SiphonPhotosPlugin.java:19-44`, `app.js` `window.ARC.sharePng` |
 | Import From A Spreadsheet Or App | Reads a CSV / TSV / xlsx file the user picks (`<input type=file id=sheetfile>`) and parses it on the phone; nothing is sent | No | `app/www/importer.js` (no network calls), `app/www/index.html:265` |
@@ -112,7 +112,7 @@ manifest with package `app.siphon.tanks`). Target SDK 37, min SDK 26.
 Removed on purpose: `SCHEDULE_EXACT_ALARM` (`tools:node="remove"` in `AndroidManifest.xml`), so there is no exact-alarm
 declaration to make.
 
-Not present (good, nothing to declare): `AD_ID`, `READ_MEDIA_IMAGES` / `READ_EXTERNAL_STORAGE`, camera, location,
+Not present (good, nothing to declare): `AD_ID`, `READ_MEDIA_IMAGES` / `READ_EXTERNAL_STORAGE`, `CAMERA` (📷 Take Photo uses the phone's camera app through an intent: test1323 fails if `CAMERA` appears in a manifest), location,
 contacts, foreground service types, `USE_EXACT_ALARM`, `MANAGE_EXTERNAL_STORAGE`.
 
 **Removed since: `FOREGROUND_SERVICE`** (the manifest now has both `tools:node="remove"` lines below; pre-launch audit 2026-12-23). WorkManager merges it in (with `SystemForegroundService`, no

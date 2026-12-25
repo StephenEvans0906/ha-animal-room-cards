@@ -602,6 +602,8 @@
       const sale = s.sale;
       return sh(sale ? "Log A Sale" : "Log A Purchase") + `<label>What<input id="m_what" autocomplete="off" maxlength="120" autofocus></label><div class="row2"><label>${sale ? "Price $" : "Cost $"}<input id="m_price" inputmode="decimal"></label><label>How Many <span class="opt">(Optional)</span><input id="m_count" inputmode="numeric"></label></div>${sale ? `<div class="row2"><label>Buyer <span class="opt">(Optional)</span><input id="m_buyer" autocomplete="off"></label><label>Fees $ <span class="opt">(Optional)</span><input id="m_fee" inputmode="decimal"></label></div>` : ""}<label>Category</label><div class="pick" role="group">${(sale ? ["Animal", "Feeders", "Supplies", "Other"] : ["Supplies", "Food", "Enclosure", "Heat / Light", "Vet", "Animal", "Other"]).map((c, i) => `<button type="button" data-act="pickc" data-v="${esc(c)}" aria-pressed="${i === 0}">${esc(c)}</button>`).join("")}</div><label>For <span class="opt">(Optional)</span><select id="m_animal">${animalOpts("", "General")}</select></label><div class="row2"><label>Date<input id="m_date" type="date" value="${td}" max="${td}"></label><div></div></div><label>Note <span class="opt">(Optional)</span><textarea id="m_note" maxlength="500"></textarea></label>` + acts("Save");
     }
+    // 📷 Add A Photo (test1322): the camera or the photo picker, then the same shrink / save either way
+    if (s.kind === "photosrc") return sh("Add A Photo") + `<button type="button" class="btn wide" data-act="phcam" autofocus>📷 Take Photo</button><button type="button" class="btn wide" data-act="phlib">🖼️ Choose From Photos</button><div class="acts"><button type="button" class="btn" data-act="close">Cancel</button></div>`;
     if (s.kind === "fzitem") {
       const f = s.id ? model.allFreezer.find((x) => x.id === s.id) : null;
       return sh(f ? `Edit ${f.name}` : "Add A Feeder Size") + `<label>Name<input id="z_name" value="${esc(f ? f.name : "")}" autocomplete="off" maxlength="60" placeholder="Small Rats" ${f ? "" : "autofocus"}></label><div class="row2"><label>Warn At <span class="opt">(Optional)</span><input id="z_low" inputmode="numeric" value="${esc(f && f.low != null ? f.low : "")}"></label>${f ? "<div></div>" : `<label>How Many Now <span class="opt">(Optional)</span><input id="z_qty" inputmode="numeric"></label>`}</div><div class="row2"><label>Each Weighs (g) <span class="opt">(Optional)</span><input id="z_grams" inputmode="decimal" value="${esc(f && f.grams ? f.grams : "")}"></label><div></div></div><div class="hint">A warning shows when the count reaches this, or when less than two weeks are left.</div>${f ? `<label class="check"><input type="checkbox" id="z_unused" ${f.unused ? "checked" : ""}> No Longer Used (Hide It)</label>` : ""}` + acts(f ? "Save Changes" : "Add Size");
@@ -1063,8 +1065,10 @@
       return { msg: `Deleted: ${d.animalId ? nameOf(d.animalId) + " " : ""}${M.LABEL[d.type] || "Entry"}${linked ? " (And Its Freezer Pull)" : ""}` };
     }, { close: false });
   }
-  async function pickPhoto(id) {
+  // cam: the phone's camera app (capture), else the photo picker
+  async function pickPhoto(id, cam) {
     const inp = $("photofile"); inp.value = "";
+    if (cam) inp.setAttribute("capture", "environment"); else inp.removeAttribute("capture");
     inp.onchange = async () => {
       const f = inp.files && inp.files[0]; if (!f) return;
       try {
@@ -1185,11 +1189,12 @@
       case "quickfeed": quickFeed(id); break;
       case "caredone": careDone(id, el.dataset.care); break;
       case "unarchive": if (!Gate.canAddActive(model)) openSheet("pro"); else setAnimal(id, { archived: false }, `${animalById(id).name} Is Back`); break;
-      case "photo": seeHint("first"); pickPhoto(id); break;
+      case "photo": seeHint("first"); openSheet("photosrc", { id }); break;
       case "samples": addSamples(); break;
       case "samplesclear": clearSamples(); break;
       case "sampleskeep": keepSamples(); break;
       case "hintok": seeHint("first"); render(); break;
+      case "phcam": case "phlib": { const pid = ui.sheet && ui.sheet.id; closeSheet(); if (pid) pickPhoto(pid, act === "phcam"); break; }
       case "purchase": openSheet("money", { sale: false }); break;
       case "sale": openSheet("money", { sale: true }); break;
       case "lfilter": ui.logFilter = el.dataset.f; ui.logShow = 60; render(); break;

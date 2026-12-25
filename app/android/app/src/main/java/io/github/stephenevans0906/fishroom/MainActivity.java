@@ -5,6 +5,8 @@ import android.graphics.Color;
 import android.view.View;
 import android.webkit.WebView;
 import android.os.Bundle;
+import android.os.Environment;
+import java.io.File;
 import androidx.activity.SystemBarStyle;
 import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
@@ -28,6 +30,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SiphonProblemsPlugin.class); // Report A Problem: phone model, last crash note, email draft
         SiphonCrash.install(this); // (also done in SiphonApp; here too in case an older manifest starts without it)
         super.onCreate(savedInstanceState);
+        clearCameraFiles(); // 📷 Take Photo: the camera app's full-size copies from earlier runs
         densityDpi = getResources().getConfiguration().densityDpi;
         SiphonShortcuts.publish(this); // long-press shortcuts on the icon: Log Water Change, Log Feeding, Log Water Test, Today
         // Siphon is always dark: light status/nav icons on transparent bars, and a dark window behind them,
@@ -96,5 +99,17 @@ public class MainActivity extends BridgeActivity {
         final WebView wv = getBridge().getWebView();
         if (wv == null) return;
         wv.post(() -> { wv.requestLayout(); wv.invalidate(); androidx.core.view.ViewCompat.requestApplyInsets(wv); });
+    }
+
+    // 📷 Take Photo: Capacitor's file chooser hands the system camera app a file in Android/data/<app>/files/Pictures
+    // (JPEG_<time>_*.jpg, through the FileProvider) and never deletes it. The page keeps its own resized copy, so the
+    // originals go at the next start: they stay on the phone only, out of backups, and don't fill it up.
+    private void clearCameraFiles() {
+        try {
+            File dir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+            File[] fs = dir == null ? null : dir.listFiles();
+            if (fs == null) return;
+            for (File x : fs) if (x.isFile() && x.getName().startsWith("JPEG_") && x.getName().endsWith(".jpg")) x.delete();
+        } catch (Exception e) { /* nothing to clear */ }
     }
 }

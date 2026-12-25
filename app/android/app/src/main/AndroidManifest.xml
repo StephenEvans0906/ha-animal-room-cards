@@ -135,6 +135,11 @@
             <action android:name="android.intent.action.SENDTO" />
             <data android:scheme="mailto" />
         </intent>
+        <!-- 📷 Take Photo: Android 11+ only shows apps the manifest asks about; this one asks for the phone's camera app
+             (no CAMERA permission: the camera app takes the picture, so the system needs none from us) -->
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
     </queries>
 
     <!-- Permissions -->
