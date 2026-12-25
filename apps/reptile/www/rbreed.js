@@ -44,30 +44,40 @@
   const LIVE = /\bboas?\b|boa constrictor|anaconda|rainbow boa|tree boa|sand boa|rosy boa|rubber boa|dumeril|garter|ribbon snake|water snake|brown snake|dekay|rattlesnake|copperhead|cottonmouth|moccasin|viper|blue[- ]?tongue|tiliqua|solomon|prehensile|corucia|monkey[- ]tail|shingleback|egernia|cunningham|jackson'?s? chameleon|trioceros jacksonii|\beunectes\b|\bepicrates\b|\bcorallus\b|\bcandoia\b|\bcharina\b|\blichanura\b|\beryx\b|\bthamnophis\b|\bnerodia\b|\bcrotalus\b|\bagkistrodon\b|xenosaurus|night lizard|alligator lizard|slow worm|anguis|fire salamander|salamandra|caecilian/i;
   const liveGuess = (a) => !!a && LIVE.test(`${a.species || ""} ${a.morph || ""}`);
 
-  // the guide's incubation data, if an entry has any (none does yet): inc: [min, max] days, or {days: [min, max]},
-  // or {byTemp: [{f: [lo, hi] (°F), days: [min, max]}, …]} when the time depends on the temperature (leopard geckos…)
+  // the guide's incubation data, if an entry has any: inc: {days: [min, max], f?: [lo, hi] (°F)} (or a bare [min, max]),
+  // or {byTemp: [{f: [lo, hi], days: [min, max]}, …]} when the time depends on the temperature (leopard geckos…).
+  // "inc" in the entry's unc: one source only, so every label says "About".
   const pair2 = (r) => (Array.isArray(r) && r.length === 2 && num(r[0]) != null && num(r[1]) != null && +r[0] > 0 && +r[0] <= +r[1] ? [+r[0], +r[1]] : null);
   function incOf(e) {
     const v = e && e.inc;
     if (!v) return null;
-    if (pair2(v)) return { days: pair2(v), bands: null };
+    const about = Array.isArray(e.unc) && e.unc.includes("inc");
+    if (pair2(v)) return { days: pair2(v), f: null, bands: null, about };
     if (typeof v !== "object") return null;
-    const bands = Array.isArray(v.byTemp) ? v.byTemp.map((b) => ({ f: pair2(b && b.f), days: pair2(b && b.days) })).filter((b) => b.f && b.days) : [];
-    if (bands.length) return { days: [Math.min(...bands.map((b) => b.days[0])), Math.max(...bands.map((b) => b.days[1]))], bands };
-    return pair2(v.days) ? { days: pair2(v.days), bands: null } : null;
+    const bands = Array.isArray(v.byTemp) ? v.byTemp.map((b) => ({ f: pair2(b && b.f), days: pair2(b && b.days) })).filter((b) => b.f && b.days).sort((x, y) => x.f[0] - y.f[0]) : [];
+    if (bands.length) return { days: [Math.min(...bands.map((b) => b.days[0])), Math.max(...bands.map((b) => b.days[1]))], f: null, bands, about };
+    return pair2(v.days) ? { days: pair2(v.days), f: pair2(v.f), bands: null, about } : null;
   }
-  // the hatch window for a clutch: from the guide (the band holding the incubator's temperature, when it depends on it),
-  // else the keeper's own expected date, else none. {kind: guide | temp | wide | manual | none, from, to, days, label}
+  const fmtF = (f) => (f[0] === f[1] ? `${f[0]}°F` : `${f[0]}–${f[1]}°F`);
+  const fmtDays = (d) => `${d[0] === d[1] ? d[0] : `${d[0]}–${d[1]}`} Days`;
+  // the hatch window for a clutch: from the guide (the band holding the incubator's temperature when it depends on it, the
+  // nearest band, marked "About", when the temperature is outside every band), else the keeper's own expected date, else
+  // none. {kind: guide | temp | near | wide | manual | none, from, to, days, label}
   function hatchWindow(c, inc) {
     if (!c || !realDate(c.laid)) return { kind: "none" };
     if (inc) {
-      let days = inc.days, kind = "guide", label = `${days[0]}–${days[1]} Days`;
+      let days = inc.days, kind = "guide", label = inc.f ? `At ${fmtF(inc.f)}: ${fmtDays(days)}` : fmtDays(days), about = inc.about;
       if (inc.bands) {
-        const t = num(c.incF), b = t != null ? inc.bands.find((x) => t >= x.f[0] && t <= x.f[1]) : null;
-        if (b) { days = b.days; kind = "temp"; label = `${days[0]}–${days[1]} Days At ${b.f[0] === b.f[1] ? b.f[0] : `${b.f[0]}–${b.f[1]}`}°F`; }
-        else { kind = "wide"; label = `${days[0]}–${days[1]} Days (Depends On The Temperature)`; }
+        const t = num(c.incF);
+        if (t == null) { kind = "wide"; label = `${fmtDays(days)} (Depends On The Temperature)`; }
+        else {
+          let b = inc.bands.find((x) => t >= x.f[0] && t <= x.f[1]);
+          if (b) kind = "temp";
+          else { kind = "near"; about = true; b = inc.bands.reduce((best, x) => { const dist = Math.min(Math.abs(t - x.f[0]), Math.abs(t - x.f[1])); return !best || dist < best.dist ? { x, dist } : best; }, null).x; }
+          days = b.days; label = `At ${fmtF(b.f)}: ${fmtDays(days)}`;
+        }
       }
-      return { kind, days, from: addDays(c.laid, days[0]), to: addDays(c.laid, days[1]), label };
+      return { kind, days, from: addDays(c.laid, days[0]), to: addDays(c.laid, days[1]), label: (about ? "About " : "") + label, about: !!about };
     }
     if (realDate(c.expect)) return { kind: "manual", from: c.expect, to: c.expect, days: null, label: "Your Expected Date" };
     return { kind: "none" };

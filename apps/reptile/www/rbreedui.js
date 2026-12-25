@@ -131,7 +131,7 @@
         if (c.method) kv.push(["Method", c.method]);
         if (inc) {
           const w = c.window;
-          if (w.kind === "guide" || w.kind === "temp" || w.kind === "wide") kv.push(["Hatch Window", `${B.md(w.from)}–${B.md(w.to)} (${w.label})`]);
+          if (w.kind === "guide" || w.kind === "temp" || w.kind === "near" || w.kind === "wide") kv.push(["Hatch Window", `${B.md(w.from)}–${B.md(w.to)} (${w.label})`]);
           else { kv.push(["Hatch Window", "Typical Range Unknown"]); kv.push(["Expected Hatch", w.kind === "manual" ? full(w.from) : "Not Set"]); }
         }
       } else {
@@ -214,7 +214,7 @@
           body = `<div class="row2">${numBox("b_count", "Eggs Laid", v("count"))}<div></div></div><div class="row2">${numBox("b_good", "Good", v("good"), true)}${numBox("b_slugs", "Slugs / Infertile", v("slugs"), true)}</div><div class="hint">Leave Good blank to count every egg that isn't a slug. Candling later can change both.</div>`
             + `<div class="sect" role="heading" aria-level="2">Incubator <span class="muted small">(Optional)</span></div><label>Incubator<input id="b_incname" value="${esc(v("incName"))}" autocomplete="off" maxlength="60" placeholder="Incubator 1"></label><div class="row2"><label>Temp (°F)<input id="b_incf" inputmode="decimal" value="${esc(v("incF"))}"></label><label>Humidity (%)<input id="b_incrh" inputmode="decimal" value="${esc(v("incRh"))}"></label></div>`
             + `<label for="b_method">Method <span class="opt">(Optional)</span></label><div class="pick" role="group" aria-label="Pick A Method">${methods.map((x) => `<button type="button" data-act="brmethod" data-v="${esc(x)}" aria-pressed="${mv.toLowerCase() === x.toLowerCase()}">${esc(x)}</button>`).join("")}</div><input id="b_method" value="${esc(mv)}" autocomplete="off" maxlength="60" aria-label="Method" placeholder="Or type the method">`
-            + (w ? `<div class="hint ok">📖 From the guide: ${esc(w.label.toLowerCase())}, so hatching ${esc(B.md(w.from))}–${esc(B.md(w.to))}.</div>` : `<div class="sect" role="heading" aria-level="2">Expected Hatch <span class="muted small">(Optional)</span></div><div class="hint">Typical Range Unknown: the care guide has no incubation time for ${esc(dam.species || "this species")}. Add the date you expect, for a countdown on Today.</div><div class="row2"><label>Expected Hatch<input id="b_expect" type="date" value="${esc(v("expect"))}"></label><div></div></div>`);
+            + (w ? `<div class="hint ok">📖 From the care guide (${esc(w.label)}): hatching ${esc(B.md(w.from))}–${esc(B.md(w.to))}. It follows the laid date and the incubator temp.</div>` : `<div class="sect" role="heading" aria-level="2">Expected Hatch <span class="muted small">(Optional)</span></div><div class="hint">Typical Range Unknown: the care guide has no incubation time for ${esc(dam.species || "this species")}. Add the date you expect, for a countdown on Today.</div><div class="row2"><label>Expected Hatch<input id="b_expect" type="date" value="${esc(v("expect"))}"></label><div></div></div>`);
         } else {
           body = `<div class="row2">${numBox("b_count", "Born Alive", v("count"))}${numBox("b_still", "Stillborn", v("still"), true)}</div><div class="row2">${numBox("b_slugs", "Slugs / Infertile", v("slugs"), true)}<div></div></div>`;
         }
