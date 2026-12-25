@@ -100,7 +100,14 @@
       const f = str(l.d.what).toLowerCase(), doses = logs.filter((x) => x.d.type === "dose" && str(x.d.what).toLowerCase() === f && x.d.date >= l.d.date).length + 1;
       return { date: l.d.date, what: str(l.d.what) || "Medication", ml: num(l.d.doseMl), days: num(l.d.days), doses, note: str(l.d.note) };
     }).reverse();
-    const vets = logs.filter((l) => inP(l) && l.d.type === "vet").map((l) => ({ date: l.d.date, note: str(l.d.what || l.d.note) })).reverse();
+    // fecal tests (test2133): on the visit's line, and the newest one (any date) with the details at the top
+    const FECAL = { neg: "Negative", pos: "Positive", pending: "Pending" };
+    const fecal = (d) => (FECAL[d.fecal] ? `Fecal: ${FECAL[d.fecal]}${d.fecal === "pos" && str(d.parasite) ? ` (${str(d.parasite)})` : ""}` : "");
+    const vets = logs.filter((l) => inP(l) && l.d.type === "vet").map((l) => ({ date: l.d.date, note: [fecal(l.d), str(l.d.what || l.d.note)].filter(Boolean).join(" · ") })).reverse();
+    const lastFecal = logs.filter((l) => l.d.type === "vet" && FECAL[l.d.fecal]).pop();
+    if (lastFecal) id.push(["Last Fecal Test", `${fecal(lastFecal.d).slice(7)}, ${date(lastFecal.d.date)}`]);
+    const vet = ctx.vet && (str(ctx.vet.name) || str(ctx.vet.phone)) ? [str(ctx.vet.name), str(ctx.vet.phone)].filter(Boolean).join(" · ") : "";
+    if (vet) id.push(["Vet", vet]);
     const notes = logs.filter((l) => inP(l) && l.d.type === "note" && str(l.d.note)).slice(-8).reverse().map((l) => ({ date: l.d.date, note: str(l.d.note) }));
     return {
       name: str(a.name) || "Animal", sub: [a.species, a.morph].map(str).filter(Boolean).join(" · "), today, from, months, appName: ctx.appName || "Corkbark", keeper: str(ctx.keeper),
