@@ -18,15 +18,14 @@ Thanks for testing Siphon! New:
 • Share Tank says Saltwater or Brackish.
 • Photos get their own backup files.
 • Reminders keep time after a trip.
-• Fold and tablet layouts.
+• Log a Top Off, by the gallon.
 • Bigger guides: 745 fish and 303 plants, with sources.
 ```
 
-(480 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
-If something has to go, drop "Fold and tablet layouts." first
+(485 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
+If something else has to go, ask Stephen which line (Fold and tablet layouts already went out for Top Off).
 
-Top Off (`claude/topoff`) is not in the Play text: "• Log a Top Off, by the gallon." would make it 512 of 500. To mention it,
-swap it in for "• Fold and tablet layouts." (485 characters then).
+Top Off (`claude/topoff`) took the place of "• Fold and tablet layouts." (the two together would be 512 of 500).
 
 In Play Console the release notes box takes the language tags around the text:
 
