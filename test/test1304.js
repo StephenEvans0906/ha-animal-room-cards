@@ -1,8 +1,8 @@
-// Leaflitter guide features, the rules (test1304): ISOGUIDE.mixes (Mixes Well With) over every entry: each isopod gets
+// Leaflitter guide features, the rules (test1304): ISOGUIDE.mixes (Bin Mates) over every entry: each isopod gets
 // springtail cultures that share its moisture (or one step damper, "only on the damp side") and 5°F+ of its temperatures,
-// or a reason; spring "caution" makes every one damp-side only; every isopod is told to keep species separate, molt
-// eaters, morph lines, same-genus species and the fast breeders that would outcompete a slow one are said only from
-// the data; springtail entries list the isopod species they suit. ISOGUIDE.compare: the ten rows, differences, the
+// or a reason; spring "caution" makes every one damp-side only; every isopod gets reasons to keep its own bin (molt
+// eaters, morph lines, same-genus species, fast breeders crowding out others, said only from the data) and is never
+// offered another isopod as a good mix; springtail entries list the isopod species they suit. ISOGUIDE.compare: the ten rows, differences, the
 // temperature overlap or "No Overlap". Recently Viewed is kept on this phone (last 10, newest first).
 const { check, done, read } = require("./iso-boot.js");
 global.window = global;
@@ -27,24 +27,26 @@ for (const e of isos) {
   // every culture that fits is listed
   const want = spring.filter((sp) => { const d = LV[sp.moist] - LV[e.moist]; return d >= 0 && d <= 1 && share(e.t, sp.t) >= 5; }).length;
   if (want !== m.springtails.length) bad.push(`${e.id}: ${m.springtails.length} listed, ${want} fit`);
-  if (!m.notes.some((t) => /^Keep it in its own bin/.test(t))) bad.push(`${e.id}: no keep-separate note`);
-  if ((e.temper === "molts") !== m.notes.some((t) => /may eat molting isopods/.test(t))) bad.push(`${e.id}: molt note`);
+  if (!m.apart.some((t) => /^When two species share a bin, one usually outcompetes the other\.$/.test(t))) bad.push(`${e.id}: no keep-separate reason`);
+  if ((e.temper === "molts") !== m.apart.some((t) => /may eat molting isopods/.test(t))) bad.push(`${e.id}: molt reason`);
   if ((e.spring === "caution") !== m.notes.some((t) => /damp side of its bin/.test(t))) bad.push(`${e.id}: caution note`);
-  if (!!e.morphOf !== m.notes.some((t) => t.startsWith(`Morphs of ${e.ofN} interbreed`))) bad.push(`${e.id}: morph note`);
-  for (const f of m.fast) { const x = G.byId(f.id); if (!x || x.breed !== "Fast" || x.morphOf || x.kind === "springtail" || x.moist !== e.moist || share(x.t, e.t) < 5) bad.push(`${e.id}: fast ${f.id} wrong`); }
-  if (e.breed === "Fast" && m.fast.length) bad.push(`${e.id}: a fast breeder lists fast breeders`);
-  if (m.notes.some((t) => !/^[A-Z].*[.]$/.test(t))) bad.push(`${e.id}: a note isn't a sentence`);
+  if (!!e.morphOf !== m.apart.some((t) => t.startsWith(`Morphs of ${e.ofN} interbreed`))) bad.push(`${e.id}: morph reason`);
+  if ((e.breed === "Fast") !== m.apart.some((t) => /^It breeds fast and would crowd out/.test(t))) bad.push(`${e.id}: fast reason`);
+  if ((e.breed === "Slow" || e.breed === "Moderate") !== m.apart.some((t) => /^A fast breeder in its bin would crowd it out\.$/.test(t))) bad.push(`${e.id}: crowded-out reason`);
+  // never an isopod-to-isopod pairing offered as a good mix: only springtail cultures are listed, no list of isopods
+  if (m.springtails.some((x) => G.byId(x.id).kind !== "springtail") || m.isopods.length || "fast" in m || m.rows.some(([k, v]) => /isopod/i.test(k) && v !== "Keep Separate")) bad.push(`${e.id}: offers an isopod as a mix`);
+  if ([...m.notes, ...m.apart].some((t) => !/^[A-Z].*[.]$/.test(t))) bad.push(`${e.id}: a note isn't a sentence`);
   if (!m.rows.length || m.rows.some(([k]) => !/^[A-Z]/.test(k) || /\s[a-z]/.test(k))) bad.push(`${e.id}: rows`);
 }
 check(!bad.length, `every isopod entry: springtails that fit (or a reason) and notes from its fields${bad.length ? `: ${bad.slice(0, 6).join("; ")}` : ""}`);
 check(isos.filter((e) => G.mixes(e).springtails.length).length >= isos.length * 0.8, "most isopods have a springtail culture listed");
 // a morph mixes the same as its species, plus its morph line note
 const dc = G.mixes(G.byId("laevis-dairy-cow")), lv = G.mixes(G.byId("porcellio-laevis"));
-check(JSON.stringify(dc.springtails) === JSON.stringify(lv.springtails) && dc.notes.some((t) => /^Morphs of Porcellio Laevis interbreed/.test(t)) && lv.notes.some((t) => /^Its morphs interbreed/.test(t)), "a morph mixes as its species does, and says morph lines interbreed");
-check(lv.notes.some((t) => /may eat molting/.test(t)) && lv.notes.some((t) => /^Other Porcellio species may hybridize/.test(t)), "Porcellio laevis: molt eater, same-genus note");
-// a slow humid breeder lists the fast humid breeders that would outcompete it
+check(JSON.stringify(dc.springtails) === JSON.stringify(lv.springtails) && dc.apart.some((t) => /^Morphs of Porcellio Laevis interbreed: a morph line stays true only in its own bin\.$/.test(t)) && lv.apart.some((t) => /^Its morphs interbreed/.test(t)), "a morph mixes as its species does, and says morph lines interbreed");
+check(lv.apart.some((t) => /may eat molting/.test(t)) && lv.apart.some((t) => /^Other Porcellio species may hybridize with it\.$/.test(t)), "Porcellio laevis: molt eater, same-genus reason");
+// a slow breeder gets the one-sentence reason, no list of fast breeders
 const rd = G.mixes(G.byId("cubaris-rubber-ducky"));
-check(G.byId("cubaris-rubber-ducky").breed === "Slow" && rd.fast.length >= 3 && rd.fast.every((f) => G.byId(f.id).breed === "Fast" && G.byId(f.id).moist === "humid"), `Rubber Ducky lists fast humid breeders (${rd.fast.map((f) => f.n).join(", ")})`);
+check(G.byId("cubaris-rubber-ducky").breed === "Slow" && rd.apart.includes("A fast breeder in its bin would crowd it out.") && JSON.stringify(rd.rows) === JSON.stringify([["Springtails", rd.springtails.map((x) => x.n).join(", ")], ["Other Isopods", "Keep Separate"]]), "Rubber Ducky: crowded-out reason, rows say Other Isopods: Keep Separate");
 // spring "caution" makes every listed culture damp-side only
 const ca = isos.filter((e) => e.spring === "caution");
 check(ca.length > 0 && ca.every((e) => G.mixes(e).springtails.every((x) => x.damp)), `spring "caution" (${ca.length}) lists cultures only for the damp side`);
@@ -56,7 +58,7 @@ for (const sp of spring) {
   if (!m.isopods.length && !m.reason) bad.push(`${sp.id}: none and no reason`);
   for (const x of m.isopods) { const e = G.byId(x.id), d = LV[sp.moist] - LV[e.moist]; if (e.kind === "springtail" || e.morphOf || d < 0 || d > 1 || share(e.t, sp.t) < 5) bad.push(`${sp.id}: ${x.id}`); }
   if (m.genera.reduce((n, [, c]) => n + c, 0) !== m.isopods.length) bad.push(`${sp.id}: genera don't add up`);
-  if (m.springtails.length || m.fast.length) bad.push(`${sp.id}: lists springtails or fast breeders`);
+  if (m.springtails.length || m.apart.length) bad.push(`${sp.id}: lists springtails or keep-apart reasons`);
   // the same answer both ways: a springtail lists an isopod exactly when that isopod lists it
   for (const e of isos.filter((x) => !x.morphOf)) if (G.mixes(e).springtails.some((x) => x.id === sp.id) !== m.isopods.some((x) => x.id === e.id)) bad.push(`${sp.id} vs ${e.id}`);
 }

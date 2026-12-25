@@ -106,7 +106,8 @@
     function detailRows(a) {
       if (!a.clutchId && !a.dam && !a.sire) return [];
       const dam = a.dam && R.model.byId[a.dam], sire = a.sire && R.model.byId[a.sire];
-      return [["Hatched", M.realDate(a.hatched) ? `${M.pretty(a.hatched)}, ${a.hatched.slice(0, 4)}` : ""], ["Mother", dam ? dam.name : ""], ["Father", sire ? sire.name : txtOr(a.sireName)]].filter((r) => r[1]);
+      // (the hatch date itself is Share Animal's Hatched field, already in Details)
+      return [["Mother", dam ? dam.name : ""], ["Father", sire ? sire.name : txtOr(a.sireName)]].filter((r) => r[1]);
     }
     const txtOr = (v) => (typeof v === "string" ? v : "");
 
