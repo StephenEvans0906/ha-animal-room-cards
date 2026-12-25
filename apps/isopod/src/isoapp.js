@@ -116,7 +116,7 @@
   const PHOTO_KEY = /^(tank:iso-[^:]+|row:iso-[^:]+:[^:]+)$/, PHOTO_DATA = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
   async function backupFile() {
     const doc = backupDoc();
-    try { const ph = ARC.photos; if (ph && ph.available()) doc.photos = (await ph.all()).filter((x) => PHOTO_KEY.test(x.key)).map((x) => ({ key: x.key, at: x.at, data: x.data })); }
+    try { const ph = ARC.photos; if (ph && ph.available()) doc.photos = (await ph.all()).filter((x) => PHOTO_KEY.test(x.key)).map((x) => (ph.out ? ph.out(x) : { key: x.key, at: x.at, data: x.data })); }
     catch (e) { doc.photosError = String((e && e.message) || e); }
     return doc;
   }
@@ -134,7 +134,7 @@
     if (!parsed.ok) return { ok: false, error: parsed.error };
     // a file with nothing usable never replaces what's on the phone
     if (!opts.allowEmpty && !parsed.counts.tanks && !parsed.counts.log && !parsed.counts.supplies) return { ok: false, error: parsed.skipped.length ? `None of the backup's ${parsed.skipped.length} records could be read, so nothing was changed.` : "That backup has no colonies, log or supplies in it, so nothing was changed." };
-    const photos = Array.isArray(doc.photos) ? doc.photos.filter((x) => x && typeof x === "object" && typeof x.key === "string" && PHOTO_KEY.test(x.key) && typeof x.data === "string" && PHOTO_DATA.test(x.data) && Number.isFinite(+x.at)).map((x) => ({ key: x.key, at: +x.at, data: x.data })) : [];
+    const photos = Array.isArray(doc.photos) ? doc.photos.filter((x) => x && typeof x === "object" && typeof x.key === "string" && PHOTO_KEY.test(x.key) && typeof x.data === "string" && PHOTO_DATA.test(x.data) && Number.isFinite(+x.at)).map((x) => { const o = { key: x.key, at: +x.at, data: x.data }; if (typeof x.cap === "string" && x.cap.trim()) o.cap = x.cap.trim().slice(0, 140); if (x.cover === true) o.cover = true; return o; }) : [];
     return { ok: true, parsed, photos };
   }
   async function restore(text) {
@@ -440,6 +440,7 @@
   if (P.App && P.App.addListener) {
     P.App.addListener("backButton", (e) => {
       if (sheetOpen()) { closeSheet(); return; }
+      if (card && ARC.photoTL && ARC.photoTL.back(card)) return; // the Photo Timeline's viewer / Before & After first
       const s = card && card._state;
       if (s && (s.open || s.modal)) { if (e && e.canGoBack) history.back(); else if (card._closeAll) card._closeAll(); return; }
       if (card && ARC.ISOAPP.back(card)) return;

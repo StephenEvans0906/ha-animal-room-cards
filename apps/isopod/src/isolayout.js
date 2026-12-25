@@ -298,6 +298,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
         ${A ? row('data-app="backup"', "💾", "Save A Backup File", "Everything on this phone, in one file") : ""}
         ${A ? row('data-app="restore"', "📂", "Restore From A Backup", "Replaces what's on this phone") : ""}
         ${A ? row('data-app="storage"', "📱", "Phone Data", info.counts || "") : ""}
+        ${ARC.photoTL ? `<div class="muted small" id="isophsize" style="padding:6px 4px 2px" aria-live="polite"></div>` : ""}
         ${A && info.restoredAt ? row('data-app="undorestore"', "↩️", "Undo Last Restore", `Puts back what was here before the restore on ${new Date(info.restoredAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`) : ""}
       </div>
       <div class="iso-card iso-more"><h2>Help</h2>
@@ -357,6 +358,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 
   function bind(card) {
     const r = card.shadowRoot, s = st(card);
+    if (ARC.photoTL && r.getElementById("isophsize")) ARC.photoTL.sizeNote(r.getElementById("isophsize")); // (Photo Timeline: what the photos add to a backup)
     // a colony opened from the Log sheet closes the sheet
     if (s.open && s.isoSheet) s.isoSheet = false;
     r.querySelectorAll("[data-tab]").forEach((el) => el.addEventListener("click", () => { if (el.closest(".iso-nav") && tappedThrough(card)) return; go(card, el.dataset.tab); }));

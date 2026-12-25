@@ -677,6 +677,7 @@
       if (store.meta.backupExported) bits.push(`backup made ${when(store.meta.backupExported)}`);
       $("c_detail").textContent = bits.join(" · ");
     }
+    if (window.ARC && window.ARC.photoTL) window.ARC.photoTL.sizeNote($("bk_phsize")); // (Photo Timeline: how much the photos add to a backup)
     // said once, not on every redraw
     // (the card is usually what's on screen, so it's shown there too and kept on Phone Data until it's been opened)
     let note = null;
@@ -1847,6 +1848,7 @@
       const st = card._state || {}, mb = st.modal === "money" && st.moneySheet && card.shadowRoot && card.shadowRoot.getElementById("mperbtn");
       if (mb) { mb.click(); return true; }
       if (card._pv) { card._phClose(); return true; } // the full-screen photo viewer first
+      if (window.ARC.photoTL && window.ARC.photoTL.back(card)) return true; // the Photo Timeline's viewer / Before & After
       if (card._onbBack && card._onbBack()) return true; // First Five Minutes: a step back in the setup, the tour or its moment closed
       const R = card.shadowRoot;
       const tap = (id) => { const b = R && R.getElementById(id); if (!b) return false; card._viaBack = true; try { b.click(); } finally { card._viaBack = false; } return true; };
@@ -2945,7 +2947,7 @@
       if (!card) return true;
       if (card.shadowRoot && typing(card.shadowRoot.activeElement)) return true;
       const s = card._state || {};
-      if (s.editLog || s.editing || s.moving || s.sharing || s.coach != null || card._pv) return true; // a form, Share Tank, the tour, a photo
+      if (s.editLog || s.editing || s.moving || s.sharing || s.coach != null || card._pv || (card._ptl && (card._ptl.view || card._ptl.cmp))) return true; // a form, Share Tank, the tour, a photo
       if (s.modal) return true;
       return false;
     } catch (e) { return true; }

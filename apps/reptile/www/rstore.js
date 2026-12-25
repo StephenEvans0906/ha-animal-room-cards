@@ -30,6 +30,8 @@
       async read(n) { try { return (await fs.readFile(o(n))).data; } catch (e) { return null; } },
       async write(n, t) { await fs.writeFile({ ...o(n), recursive: true, data: t }); },
       async remove(n) { try { await fs.deleteFile({ path: `reptileroom/${n}`, directory: "DATA" }); } catch (e) { /* gone already */ } },
+      // when a file was last written (ms), for dating a photo kept before the timeline
+      async stat(n) { try { const r = await fs.stat({ path: `reptileroom/${n}`, directory: "DATA" }); const t = +r.mtime || +r.ctime; return t > 0 ? t : null; } catch (e) { return null; } },
     };
   }
   function pickBackend() {
@@ -38,6 +40,74 @@
     if (fs) return capBackend(fs);
     return localBackend(typeof localStorage !== "undefined" ? localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} });
   }
+
+  // ---------- the photo timeline's pure parts (tests reach them as ReptileStore.PT) ----------
+  const DAYMS = 86400000;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const ymd = (x) => { if (typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x)) { const [y, m, d] = x.split("-").map(Number); return { y, m: m - 1, d }; } if (typeof x !== "number" || !(x > 0)) return null; const t = new Date(x); return isNaN(t) ? null : { y: t.getFullYear(), m: t.getMonth(), d: t.getDate() }; };
+  const dayNo = (p) => Math.round(Date.UTC(p.y, p.m, p.d) / DAYMS);
+  const PT = {
+    CAP_MAX: 140,
+    cap: (c) => (typeof c === "string" ? c.replace(/\s+/g, " ").trim().slice(0, 140) : ""),
+    okData: (v) => typeof v === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v),
+    // newest first
+    order: (list) => list.slice().sort((a, b) => b.at - a.at),
+    // exactly one cover (the first marked one, else the newest)
+    fixCover: (list) => { const c = list.find((e) => e.cover) || PT.order(list)[0]; list.forEach((e) => { e.cover = e === c; }); return list; },
+    // "Mar 4, 2026"
+    dateText: (at) => { const p = ymd(at); return p ? `${MON[p.m]} ${p.d}, ${p.y}` : ""; },
+    // whole calendar months and all the days from a to b (a before b); null when either isn't a date
+    span: (a, b) => {
+      let p = ymd(a), q = ymd(b); if (!p || !q) return null;
+      if (dayNo(q) < dayNo(p)) [p, q] = [q, p];
+      let months = (q.y - p.y) * 12 + (q.m - p.m); if (q.d < p.d) months--;
+      return { months, days: dayNo(q) - dayNo(p) };
+    },
+    // "1 Yr 3 Mo", "5 Months", "12 Days" (Title Case: these sit in labels)
+    spanText: (s) => {
+      if (!s) return "";
+      if (s.months < 1) return `${s.days} ${s.days === 1 ? "Day" : "Days"}`;
+      if (s.months < 12) return `${s.months} ${s.months === 1 ? "Month" : "Months"}`;
+      const y = Math.floor(s.months / 12), m = s.months % 12;
+      return `${y} Yr${m ? ` ${m} Mo` : ""}`;
+    },
+    // the animal's age at a photo: Corkbark has no hatch date, so how long it had been home ("Owned 1 Yr 3 Mo");
+    // "" with no acquired date or a photo from before it came home
+    ageText: (acquired, at) => {
+      const p = typeof acquired === "string" ? ymd(acquired) : null, q = ymd(at); if (!p || !q || dayNo(q) < dayNo(p)) return "";
+      const s = PT.span(acquired, at);
+      return s.days === 0 ? "First Day Home" : `Owned ${PT.spanText(s)}`;
+    },
+    // "3 Months Apart", "12 Days Apart", "1 Yr 2 Mo Apart", "Same Day"
+    apartText: (a, b) => { const s = PT.span(a, b); if (!s) return ""; return s.days === 0 ? "Same Day" : `${PT.spanText(s)} Apart`; },
+    // Before & After: the older of two photos first
+    pair: (list, a, b) => { const x = list.find((e) => e.at === +a), y = list.find((e) => e.at === +b); if (!x || !y || x === y) return null; return x.at <= y.at ? [x, y] : [y, x]; },
+    // default pick: the oldest and the newest
+    defaultPair: (list) => { if (list.length < 2) return null; const o = PT.order(list); return [o[o.length - 1].at, o[0].at]; },
+    // an image fitted whole inside a box (letterboxed, never cropped): the source is always the whole image
+    fit: (w, h, box) => { const k = Math.min(box.w / w, box.h / h), dw = w * k, dh = h * k; return { sx: 0, sy: 0, sw: w, sh: h, dx: box.x + (box.w - dw) / 2, dy: box.y + (box.h - dh) / 2, dw, dh }; },
+    // the Before & After picture (1080 × 1350): two photos side by side, each whole on a dark fill, then the words.
+    // imgs: [{w, h}, {w, h}] (older first); info: {name, species, dates: [..], ages: [..], apart, brand}
+    shareLayout: (imgs, info) => {
+      const W = 1080, H = 1350, pad = 36, gap = 20, top = 170, boxH = 860, boxW = (W - pad * 2 - gap) / 2;
+      const boxes = [0, 1].map((i) => ({ x: pad + i * (boxW + gap), y: top, w: boxW, h: boxH }));
+      const ops = [{ op: "fill", x: 0, y: 0, w: W, h: H, color: "#06140a" }];
+      ops.push({ op: "text", text: info.name || "", x: W / 2, y: 78, size: 60, weight: 800, color: "#f6eadb", align: "center" });
+      if (info.species) ops.push({ op: "text", text: info.species, x: W / 2, y: 128, size: 34, weight: 600, color: "#ecc58c", align: "center" });
+      boxes.forEach((b, i) => {
+        ops.push({ op: "fill", x: b.x, y: b.y, w: b.w, h: b.h, color: "#020805", radius: 22 });
+        const im = imgs[i]; if (im && im.w > 0 && im.h > 0) ops.push({ op: "image", which: i, ...PT.fit(im.w, im.h, b) });
+        ops.push({ op: "text", text: i ? "After" : "Before", x: b.x + b.w / 2, y: b.y + b.h + 56, size: 36, weight: 800, color: "#f0a344", align: "center" });
+        ops.push({ op: "text", text: (info.dates || [])[i] || "", x: b.x + b.w / 2, y: b.y + b.h + 100, size: 30, weight: 600, color: "#f6eadb", align: "center" });
+        if ((info.ages || [])[i]) ops.push({ op: "text", text: info.ages[i], x: b.x + b.w / 2, y: b.y + b.h + 140, size: 28, weight: 500, color: "#8ca995", align: "center" });
+      });
+      ops.push({ op: "pill", text: info.apart || "", x: W / 2, y: 1250, size: 40, weight: 800, color: "#1f1004", fillColor: "#f0a344", align: "center" });
+      ops.push({ op: "text", text: `Made With ${info.brand || APP()}`, x: W / 2, y: 1325, size: 26, weight: 600, color: "#8ca995", align: "center" });
+      return { w: W, h: H, boxes, ops };
+    },
+    // "Photos: 23 · About 4.1 MB in backups"
+    sizeText: (count, bytes) => { const mb = bytes / 1048576; return `Photos: ${count} · About ${mb >= 10 ? Math.round(mb) : mb >= 0.1 ? mb.toFixed(1) : "0.1"} MB in backups`; },
+  };
 
   async function open(backend) {
     const be = backend || pickBackend();
@@ -70,13 +140,91 @@
     db.snapshot = () => JSON.stringify({ lists: db.lists, settings: db.settings });
     db.restore = (snap) => { const s = parse(snap); if (!s) return false; db.lists = s.lists; db.settings = s.settings; return true; };
     db.forLogic = () => ({ "todo.reptiles": db.lists.animals.map((x) => ({ ...x })), "todo.reptile_freezer": db.lists.freezer.map((x) => ({ ...x })) });
-    // photos: one file per animal (a downscaled JPEG data URL), never in the lists or the backup's lists
-    db.photo = async (id) => (await be.read(`photo-${id}.txt`)) || "";
-    db.setPhoto = async (id, dataUrl) => (dataUrl ? be.write(`photo-${id}.txt`, dataUrl) : be.remove(`photo-${id}.txt`));
+    // ---------- photos: a timeline per animal ----------
+    // Each photo is its own file (a downscaled JPEG data URL): photo-<id>.<at>.txt, where <at> is when it was added (ms).
+    // photos-<id>.json is the animal's index: [{at, cap, cover}], one of them the cover. A photo kept before the
+    // timeline (photo-<id>.txt) becomes its first entry (legacy: true, the file stays where it is) and stays the cover.
+    // Never in the lists. db.photo(id) is always the cover's data URL.
+    db.clock = () => Date.now();
+    const okId = (id) => typeof id === "string" && /^[\w-]{1,120}$/.test(id);
+    const fileOf = (id, e) => (e.legacy ? `photo-${id}.txt` : `photo-${id}.${e.at}.txt`);
+    const idxName = (id) => `photos-${id}.json`;
+    let pq = Promise.resolve(); // index changes one at a time
+    const serial = (fn) => { const p = pq.then(fn); pq = p.catch(() => {}); return p; };
+    const cleanIdx = (v) => {
+      const out = [], seen = new Set();
+      (Array.isArray(v) ? v : []).forEach((e) => { if (isObj(e) && Number.isFinite(+e.at) && +e.at > 0 && !seen.has(+e.at)) { seen.add(+e.at); out.push({ at: Math.round(+e.at), cap: PT.cap(e.cap), cover: e.cover === true, ...(e.legacy ? { legacy: true } : {}) }); } });
+      return PT.fixCover(out);
+    };
+    const acquiredAt = (id) => {
+      for (const it of db.lists.animals) { const d = parse(it.description) || {}; if (d.id === id && /^\d{4}-\d{2}-\d{2}$/.test(d.acquired || "")) { const [y, m, dd] = d.acquired.split("-").map(Number); return new Date(y, m - 1, dd, 12).getTime(); } }
+      return null;
+    };
+    async function readIdx(id) {
+      if (!okId(id)) return [];
+      const v = parse(await be.read(idxName(id)));
+      if (Array.isArray(v)) return cleanIdx(v);
+      // first look since the timeline came: the one photo (if any) becomes entry one, the cover
+      if (!(await be.read(`photo-${id}.txt`))) return [];
+      const at = (be.stat && (await be.stat(`photo-${id}.txt`))) || acquiredAt(id) || db.clock();
+      const idx = [{ at: Math.round(at), cap: "", cover: true, legacy: true }];
+      await be.write(idxName(id), JSON.stringify(idx));
+      return idx;
+    }
+    const writeIdx = async (id, idx) => { idx = PT.fixCover(idx); if (idx.length) await be.write(idxName(id), JSON.stringify(idx)); else await be.remove(idxName(id)); return idx; };
+    // the index, newest first (copies: change it through the calls below)
+    db.photoList = async (id) => PT.order(await readIdx(id)).map((e) => ({ ...e }));
+    db.photoData = async (id, at) => { const e = (await readIdx(id)).find((x) => x.at === +at); return e ? (await be.read(fileOf(id, e))) || "" : ""; };
+    db.photo = async (id) => { if (!okId(id)) return ""; const e = (await readIdx(id)).find((x) => x.cover); return e ? (await be.read(fileOf(id, e))) || "" : ""; };
+    // a new photo joins the timeline and becomes the cover (the others are kept); returns its entry
+    db.addPhoto = (id, dataUrl, at, cap) => serial(async () => {
+      if (!okId(id) || !PT.okData(dataUrl)) throw new Error("Not A Photo");
+      const idx = await readIdx(id);
+      let t = Math.round(+at || db.clock()); while (idx.some((x) => x.at === t)) t++;
+      const e = { at: t, cap: PT.cap(cap), cover: true };
+      await be.write(fileOf(id, e), dataUrl);
+      if ((await be.read(fileOf(id, e))) !== dataUrl) throw new Error("The Phone Didn't Save The Photo");
+      idx.forEach((x) => { x.cover = false; });
+      idx.push(e); await writeIdx(id, idx);
+      return { ...e };
+    });
+    const edit = (id, fn) => serial(async () => { const idx = await readIdx(id), before = idx.map((x) => ({ ...x })); const r = fn(idx); if (r === false) return null; await writeIdx(id, idx); return before; });
+    // these return the index as it was before (for Undo: db.photoUndo(id, before)), or null when nothing changed
+    db.setCover = (id, at) => edit(id, (idx) => { if (!idx.some((x) => x.at === +at)) return false; idx.forEach((x) => { x.cover = x.at === +at; }); });
+    db.setCaption = (id, at, cap) => edit(id, (idx) => { const e = idx.find((x) => x.at === +at); if (!e) return false; e.cap = PT.cap(cap); });
+    // out of the timeline; the file stays until db.purgePhoto (once Undo has run out)
+    db.removePhoto = (id, at) => edit(id, (idx) => { const i = idx.findIndex((x) => x.at === +at); if (i < 0) return false; const [e] = idx.splice(i, 1); if (e.cover && idx.length) PT.order(idx)[0].cover = true; });
+    db.photoUndo = (id, before) => serial(async () => { await writeIdx(id, cleanIdx(before)); });
+    // the file of a photo no longer in the timeline goes (never one still in it)
+    db.purgePhoto = (id, at, legacy) => serial(async () => { if (!okId(id)) return false; if ((await readIdx(id)).some((x) => x.at === +at && !!x.legacy === !!legacy)) return false; await be.remove(fileOf(id, { at: +at, legacy })); return true; });
+    // the whole timeline replaced by these entries ({at, cap, cover, data}); [] clears it. New files are written first,
+    // then the index, and only then the old files go.
+    db.setTimeline = (id, entries) => serial(async () => {
+      if (!okId(id)) return [];
+      const old = await readIdx(id), idx = [];
+      for (const x of entries || []) {
+        if (!PT.okData(x.data)) continue;
+        let t = Math.round(+x.at) || db.clock(); while (idx.some((y) => y.at === t)) t++;
+        const e = { at: t, cap: PT.cap(x.cap), cover: x.cover === true };
+        await be.write(fileOf(id, e), x.data); idx.push(e);
+      }
+      const out = await writeIdx(id, idx), keep = new Set(out.map((e) => fileOf(id, e)));
+      for (const e of old) if (!keep.has(fileOf(id, e))) await be.remove(fileOf(id, e));
+      if (!old.some((e) => e.legacy)) await be.remove(`photo-${id}.txt`);
+      return out;
+    });
+    // the animal's photo set to just this one (a restore of an older backup); null or "" removes them all
+    db.setPhoto = (id, dataUrl) => db.setTimeline(id, dataUrl ? [{ at: db.clock(), cover: true, data: dataUrl }] : []);
+    // every photo of every animal, with its data (for the backup)
+    db.timelineData = async (id) => { const out = []; for (const e of PT.order(await readIdx(id))) { const d = await be.read(fileOf(id, e)); if (PT.okData(d)) out.push({ at: e.at, cap: e.cap, cover: e.cover, data: d }); } return out; };
+    const animalIds = () => db.lists.animals.map((it) => (parse(it.description) || {}).id).filter(okId);
+    // how many photos and about how many bytes they add to a backup file (the cover is in it twice)
+    db.photoStats = async () => { let count = 0, bytes = 0; for (const id of animalIds()) { const t = await db.timelineData(id); count += t.length; t.forEach((e) => { bytes += e.data.length * (e.cover ? 2 : 1) + 60 + e.cap.length; }); } return { count, bytes }; };
     db.exportBackup = async (now = new Date()) => {
-      const photos = {};
-      for (const it of db.lists.animals) { const id = (parse(it.description) || {}).id; if (id) { const p = await db.photo(id); if (p) photos[id] = p; } }
-      return JSON.stringify({ format: FORMAT, version: VERSION, exported: now.toISOString(), lists: db.lists, settings: db.settings, photos });
+      // photos: {id: cover} as before (older versions of the app read only this); photoTimeline: every photo
+      const photos = {}, photoTimeline = {};
+      for (const id of animalIds()) { const t = await db.timelineData(id); if (!t.length) continue; const c = t.find((e) => e.cover) || t[0]; photos[id] = c.data; photoTimeline[id] = t; }
+      return JSON.stringify({ format: FORMAT, version: VERSION, exported: now.toISOString(), lists: db.lists, settings: db.settings, photos, photoTimeline });
     };
     return db;
   }
@@ -88,9 +236,19 @@
     if (!(b.version <= VERSION)) return { ok: false, error: "This Backup Is From A Newer Version: Update The App First" };
     const lists = {};
     for (const l of LISTS) lists[l] = Array.isArray(b.lists && b.lists[l]) ? b.lists[l].filter(goodItem).map((x) => ({ uid: typeof x.uid === "string" && x.uid ? x.uid : newUid(), summary: x.summary.slice(0, 2000), status: "needs_action", description: x.description })) : [];
-    const photos = isObj(b.photos) ? Object.fromEntries(Object.entries(b.photos).filter(([k, v]) => typeof v === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(v) && /^[\w-]{1,120}$/.test(k))) : {};
-    return { ok: true, lists, settings: isObj(b.settings) ? b.settings : {}, photos, counts: { animals: lists.animals.length, log: lists.log.length, freezer: lists.freezer.length } };
+    const photos = isObj(b.photos) ? Object.fromEntries(Object.entries(b.photos).filter(([k, v]) => PT.okData(v) && /^[\w-]{1,120}$/.test(k))) : {};
+    // every photo (newer backups): {id: [{at, cap, cover, data}]}, checked the same way; an older backup gives each
+    // animal its one photo
+    const timeline = {};
+    if (isObj(b.photoTimeline)) for (const [k, v] of Object.entries(b.photoTimeline)) {
+      if (!/^[\w-]{1,120}$/.test(k) || !Array.isArray(v)) continue;
+      const seen = new Set(), t = [];
+      for (const e of v.slice(0, 2000)) { if (!isObj(e) || !PT.okData(e.data)) continue; let at = Math.round(+e.at); if (!(at > 0) || at > 8.64e15) continue; while (seen.has(at)) at++; seen.add(at); t.push({ at, cap: PT.cap(e.cap), cover: e.cover === true, data: e.data }); }
+      if (t.length) timeline[k] = PT.order(PT.fixCover(t));
+    }
+    const nPhotos = Object.keys(photos).filter((k) => !timeline[k]).length + Object.values(timeline).reduce((n, t) => n + t.length, 0);
+    return { ok: true, lists, settings: isObj(b.settings) ? b.settings : {}, photos, timeline, counts: { animals: lists.animals.length, log: lists.log.length, freezer: lists.freezer.length, photos: nPhotos } };
   }
 
-  return { open, readBackup, localBackend, LISTS, FORMAT, newUid };
+  return { open, readBackup, localBackend, LISTS, FORMAT, newUid, PT };
 });
