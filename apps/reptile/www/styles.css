@@ -259,3 +259,45 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .cmp-v > div { flex: 1 1 9rem; min-width: 0; display: flex; flex-direction: column; overflow-wrap: break-word; }
 .cmp-o { margin-top: 4px; font-size: .86rem; color: var(--ok); font-weight: 600; }
 .cmp-o.none { color: var(--warn); }
+/* first five minutes (docs/design/roomapps-first5) */
+.firstacts { display: flex; flex-direction: column; gap: 10px; max-width: 26rem; margin: 0 auto 6px; }
+.firstacts .btn { width: 100%; }
+.samplebar, .hintcard { border-color: var(--accent); }
+.samplebar .sbt, .hintcard .sbt { font-weight: 700; color: var(--sand); }
+.samplebar p, .hintcard p { margin: 4px 0 10px; }
+.sacts { display: flex; flex-wrap: wrap; gap: 8px; }
+.sacts .btn { flex: 1 1 8rem; min-height: 48px; }
+.sheet details.moredet { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 4px; }
+.sheet details.moredet > summary { min-height: 48px; display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--accent); cursor: pointer; }
+.sheet .acts.stick { position: sticky; bottom: calc(-20px - var(--ib, 0px)); padding: 10px 0 16px; background: linear-gradient(180deg, rgba(9,23,13,0) 0, #09170d 14px); z-index: 2; }
+/* Growth charts (colors from the theme variables, so they follow the app's palette) */
+.gchart { cursor: pointer; touch-action: manipulation; min-height: 48px; }
+.gsvg { width: 100%; height: auto; display: block; overflow: visible; }
+.gsvg .gline { stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.gsvg .gdot { fill: var(--sand); }
+.gsvg .gdot.sel { fill: var(--accent); stroke: var(--ink); stroke-width: 2; }
+.gsvg .gaxis { stroke: var(--line); stroke-width: 1; }
+.gsvg .gsel { stroke: var(--soft); stroke-width: 1; stroke-dasharray: 3 3; }
+.gsvg .gshed { stroke: var(--blue); stroke-width: 1; stroke-dasharray: 2 3; opacity: .8; }
+.gsvg .gbar { fill: var(--ok); opacity: .85; }
+.gsvg .gbar.sel { fill: var(--accent); opacity: 1; }
+.gsvg .gshd { fill: var(--blue); }
+.gsvg .gshd.bad { fill: var(--warn); }
+.gsvg .gtxt { fill: var(--soft); font-size: 11px; }
+.gread { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.gread .gval { flex: 1; text-align: center; font-size: .92rem; overflow-wrap: anywhere; }
+.gread .tbtn { min-width: 48px; min-height: 48px; }
+.gread .tbtn[disabled] { opacity: .35; }
+.glegend { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.gkey.shed { display: inline-block; width: 14px; border-top: 2px dashed var(--blue); }
+.gstats { margin-bottom: 8px; }
+/* Share Animal preview: the whole picture, scaled to fit */
+.sprev { margin: 4px auto 12px; max-width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.sprev svg { width: 100%; height: auto; display: block; }
+.sprev.story { max-width: 62%; }
+/* UVB bulbs, brumation, Vet Sheet (test1440-1448) */
+.acard.st-brum { border-left-color: var(--blue); }
+.vetprev { margin: 12px 0 8px; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.vetprev svg { display: block; width: 100%; height: auto; }
+.vetpg { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.vetpg .btn { min-height: 48px; }

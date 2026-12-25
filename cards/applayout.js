@@ -15,6 +15,8 @@
   // ---------- icons ----------
   const PATHS = {
     drop: '<path d="M12 3.2c3.6 4.3 6 7.7 6 10.6a6 6 0 0 1-12 0c0-2.9 2.4-6.3 6-10.6z"/>',
+    // Top Off: a smaller drop with a plus (water added, not changed); drawn in its own color (.ktop)
+    topoff: '<path d="M10 6.5c2.9 3.4 4.8 6.1 4.8 8.4a4.8 4.8 0 0 1-9.6 0c0-2.3 1.9-5 4.8-8.4z"/><path d="M18.5 3.5v6M15.5 6.5h6"/>',
     fish: '<path d="M4.5 12c2.4-3.7 6-5.2 9.6-4.4 2.5.6 4.4 2.2 5.6 4.4-1.2 2.2-3.1 3.8-5.6 4.4-3.6.8-7.2-.7-9.6-4.4z"/><path d="M4.5 12 2 9v6z"/><path d="M16.2 11.2v.1"/>',
     food: '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M9 4.5c-.8 1 .8 1.8 0 3M13 4.5c-.8 1 .8 1.8 0 3"/>',
     flask: '<path d="M9 3h6M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.2 15h9.6"/>',
@@ -80,10 +82,10 @@
     clip: '<rect x="6" y="4.5" width="12" height="16" rx="2"/><path d="M9.5 4.5h5v3h-5z"/>',
   };
   // a decorative icon (screen readers skip it: the button's own words or aria-label say what it does)
-  const ic = (n, s = 24, cls = "") => `<svg class="ic${cls ? ` ${cls}` : ""}" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${PATHS[n] || PATHS.note}</svg>`;
+  const ic = (n, s = 24, cls = "") => `<svg class="ic${n === "topoff" ? " ktop" : ""}${cls ? ` ${cls}` : ""}" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${PATHS[n] || PATHS.note}</svg>`;
   // the emoji the card's chrome uses, and the icon each becomes in the app
   const EMOJI = {
-    "💧": "drop", "🍽️": "food", "🍽": "food", "📊": "flask", "🧽": "cycle", "✂️": "scissors", "💊": "pill", "🧪": "dropper", "📷": "camera", "📸": "share",
+    "💧": "drop", "🚰": "topoff", "🍽️": "food", "🍽": "food", "📊": "flask", "🧽": "cycle", "✂️": "scissors", "💊": "pill", "🧪": "dropper", "📷": "camera", "📸": "share",
     "📖": "journal", "🧾": "receipt", "💵": "dollar", "🔍": "search", "🔎": "search", "🧮": "calc", "➕": "plus", "💰": "wallet", "⚙️": "tune", "⚙": "tune", "✏️": "edit",
     "🗄️": "archive", "♻️": "undo", "↪️": "move", "📈": "trendUp", "📉": "trendDown", "⚡": "bolt", "⚠️": "warn", "💡": "sparkle", "🩺": "health", "📦": "box",
     "🦐": "shrimp", "🐟": "fish", "🐠": "fish", "🌱": "leaf", "⬇️": "download", "🔔": "bell", "📋": "clip", "✅": "check", "▶️": "play", "🔢": "hash", "🗑️": "trash",
@@ -123,7 +125,7 @@
 
   // ---------- tokens and styles (inside the card's shadow root, app only) ----------
   const CSS = `
-:host { --a-bg: #0a181e; --a-s1: #10232a; --a-s2: #163038; --a-s3: #1d3b45; --a-line: rgba(147,174,181,.16); --a-tx: #e8eef0; --a-mu: #a3bbc1; --a-ac: #5fe0d0; --a-acc: rgba(95,224,208,.16); --a-on: #03272b; --a-warn: #f2b14c; --a-late: #ff8a7a; --a-ok: #5fd39b;
+:host { --a-top: #7cc4f2; --a-bg: #0a181e; --a-s1: #10232a; --a-s2: #163038; --a-s3: #1d3b45; --a-line: rgba(147,174,181,.16); --a-tx: #e8eef0; --a-mu: #a3bbc1; --a-ac: #5fe0d0; --a-acc: rgba(95,224,208,.16); --a-on: #03272b; --a-warn: #f2b14c; --a-late: #ff8a7a; --a-ok: #5fd39b;
   --fs-d: 30px; --fs-t: 22px; --fs-h: 18px; --fs-b: 16px; --fs-l: 14px; --fs-c: 13px;
   --sp1: 4px; --sp2: 8px; --sp3: 12px; --sp4: 16px; --sp5: 24px; --sp6: 32px; --r1: 12px; --r2: 16px; --r3: 20px; --r4: 28px;
   --t-ink: var(--a-tx); --t-soft: var(--a-mu); --t-accent: var(--a-ac); --t-line: var(--a-line); --t-warn: var(--a-warn); --t-late: var(--a-late); --t-ok: var(--a-ok);
@@ -223,6 +225,9 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .ck:disabled { opacity: .5; }
 .task.done .t { color: var(--a-mu); text-decoration: line-through; text-decoration-color: rgba(163,187,193,.55); }
 .todayfoot { margin: var(--sp4) var(--sp4) 0; }
+/* supplies running low: a quiet line, its names wrap */
+.todayrun { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: var(--sp4) var(--sp4) 0; color: var(--a-mu); font-size: 14px; }
+.todayrun .trb { min-height: 48px; padding: 0 4px; background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
 .todayfoot button { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
 .tempty { margin: var(--sp6) var(--sp5); text-align: center; color: var(--a-mu); }
 .tempty .ic { margin: 0 auto var(--sp3); color: var(--a-ac); width: 48px; height: 48px; }
@@ -447,6 +452,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .kgrid button { overflow-wrap: normal; hyphens: manual; word-break: normal; min-width: 0; }
 .kgrid button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 2px; background: none; border: 0; color: var(--a-tx); font: inherit; font-size: var(--fs-c); font-weight: 500; text-align: center; cursor: pointer; border-radius: var(--r2); min-width: 0; overflow-wrap: break-word; }
 .kgrid button .c { width: 56px; height: 56px; border-radius: 18px; background: var(--a-s2); display: grid; place-items: center; color: var(--a-ac); }
+.ic.ktop { color: var(--a-top); }
 .kgrid button:disabled { opacity: .45; }
 .lsrow { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px; }
 .lmsearch { display: flex; align-items: center; gap: 8px; margin: 0 12px 8px; padding: 0 12px; min-height: 48px; border-radius: 12px; background: var(--a-s2); color: var(--a-mu); }
@@ -543,7 +549,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   const ib = (id, icon, label, extra = "") => `<button class="ib" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon)}</button>`;
   // an overflow menu: items [{id, icon, label, attrs, danger}], with an invisible backdrop that closes it
   const menu = (items) => `<button class="amenu-back" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu" role="menu">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="${x.danger ? "danger" : ""}">${ic(x.icon, 22)}<span>${esc(x.label)}</span></button>`).join("")}</div>`;
-  const KIND_ICON = { wc: "drop", feed: "food", test: "flask", gear: "wrench", filter: "cycle", dose: "dropper", treat: "pill", quar: "health", trim: "scissors", note: "note", added: "fish", loss: "health", photo: "camera", expense: "receipt", sale: "dollar" };
+  const KIND_ICON = { wc: "drop", topoff: "topoff", feed: "food", test: "flask", gear: "wrench", filter: "cycle", dose: "dropper", treat: "pill", quar: "health", trim: "scissors", note: "note", added: "fish", loss: "health", photo: "camera", expense: "receipt", sale: "dollar" };
   const GROUP_SHOW = { Invert: "Invertebrates" };
   // a tank with no photo: its frame shows water tinted by the tank's group, a waterline and a few bubbles (drawn, never a fake photo)
   const GROUP_ART = { Fish: { cls: "g-fish", icon: "fish", label: "Fish" }, Amphibian: { cls: "g-amphibian", icon: "newt", label: "Amphibian" }, Shrimp: { cls: "g-shrimp", icon: "shrimp", label: "Shrimp" }, Invert: { cls: "g-invert", icon: "shrimp", label: "Invertebrates" }, Other: { cls: "g-other", icon: "tank", label: "Tank" } };
@@ -552,7 +558,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   // ---------- Today ----------
   // Today: the same task due on many tanks is one row ("Feed · 24 Tanks", "Water Change · 9 Tanks Overdue") that opens
   // to each tank's row; two or more alike make a group (water changes, feedings and tests by kind; others by the task)
-  const GROUP_WORD = { wc: "Water Change", feed: "Feed", test: "Water Test" };
+  const GROUP_WORD = { wc: "Water Change", topoff: "Top Off", feed: "Feed", test: "Water Test" };
   const gkeyOf = (r) => `${GROUP_WORD[r.kind] ? r.kind : `${r.kind}|${r.title}`}|${r.late > 0 ? "late" : "due"}`;
   function todayGroups(rows) {
     const by = new Map();
@@ -605,7 +611,9 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
         ${grp("Due Now", listHtml(dueNow), "tdue")}${grp("Feeding", listHtml(feeding), "tfeed")}${grp("Done Today", d.done.map(doneHtml).join(""), "tdone")}
         ${!pro && d.due.some((r) => !r.open) ? `<div class="todayfoot"><button class="primary alt" id="todaypro">${ic("star", 20)}Log These From Here With Siphon Pro</button></div>` : ""}
         ${grp("Upcoming", upcoming, "tup")}`;
-    return `${appBar("Today", ib("searchbtn", "search", "Search"), { large: true, date: d.dateLong })}<div class="apage" id="today">${body}</div>`;
+    // supplies running low: one quiet line, each name opens its supply
+    const runLow = (d.runLow || []).length ? `<div class="todayrun" role="group" aria-label="Running Low"><span class="trl">Running Low:</span>${d.runLow.map((x) => `<button class="trb" data-supopen="${esc(x.uid)}" aria-label="${esc(x.name)}, ${esc(x.when)}">${esc(x.name)}${x.when ? ` · ${esc(x.when)}` : ""}</button>`).join("")}</div>` : "";
+    return `${appBar("Today", ib("searchbtn", "search", "Search"), { large: true, date: d.dateLong })}<div class="apage" id="today">${body}${runLow}</div>`;
   }
 
   // ---------- Tanks ----------
@@ -698,7 +706,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       { id: "buyopen", icon: "receipt", label: "Log A Purchase" }, { id: "saleopen", icon: "dollar", label: "Log A Sale" },
       ctx.orders ? { id: "ordersopen", icon: "box", label: `On Order (${ctx.orders})` } : null,
       ctx.rack ? { id: "rackwc", icon: "drop", label: "Change All Shrimp Tanks" } : null,
-      ctx.calc ? { id: "calcopen", icon: "calc", label: "Calculators" } : null, W.ARC.GUIDE ? { id: "sgdopen", icon: "leaf", label: "Species & Plant Guide" } : null, { id: "exportopen", icon: "download", label: "Export" },
+      ctx.calc ? { id: "calcopen", icon: "calc", label: "Calculators" } : null, W.ARC.GUIDE ? { id: "sgdopen", icon: "leaf", label: "Species & Plant Guide" } : null, card._plnOn && card._plnOn() ? { id: "plnopen", icon: "fish", label: "Plan A Tank" } : null, W.ARC.BREED && W.ARC.BREED.any(card) ? { id: "bropen", icon: "egg", label: "Breeding" } : null, { id: "exportopen", icon: "download", label: "Export" },
       live.length > 1 ? { id: "sortopen", icon: "tune", label: "Sort Tanks" } : null,
     ]) : "";
     return `${appBar("Tanks", acts, { brand: true })}<div class="apage" id="tanks">${ctx.sampleBanner ? `<div style="padding:0 16px">${ctx.sampleBanner}</div>` : ""}${body}</div>${m}`;
@@ -717,7 +725,8 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       ${card._sect("Status")}<div class="lcard">${p.statusHtml}</div>
       ${card._sect("Tank Details")}${p.info ? `<div class="lcard">${p.info}</div>` : `<div class="lcard tdnone"><span class="muted">No details yet.</span><button type="button" class="link small" id="tdadd">Add Details</button></div>`}${addPh}
       ${card._isPaused(t) ? "" : `<div class="tpacts"><button class="primary alt" id="editbtn">${ic("edit", 20)}Edit Tank</button>${!t.archived ? `<button class="primary alt" id="movebtn">${ic("move", 20)}Move Livestock</button>` : ""}</div>`}`;
-    const water = p.waterHtml ? p.waterHtml.replace(/<details class="graph"(?![^>]*\bopen\b)/, '<details class="graph" open') : `<div class="muted" style="padding:16px 4px">Planned tanks have no water tests yet.</div>`;
+    // (the Graph opens on the Water tab, unless it was closed by hand on this tank)
+    const water = p.waterHtml ? (card._state.wgraph === false ? p.waterHtml : p.waterHtml.replace(/<details class="graph"(?![^>]*\bopen\b)/, '<details class="graph" open')) : `<div class="muted" style="padding:16px 4px">Planned tanks have no water tests yet.</div>`;
     const m = s.appMenu === "tank" ? menu([
       card._isPaused(t) ? null : { proxy: "editbtn", icon: "edit", label: "Edit Tank" },
       photosOn && !t.archived ? { html: card._phBtn(W.ARC.photos.tankKey(t.id), t.name, `${ic("camera", 22)}<span>Add Photo</span>`).replace('class="phbtn"', 'class="phbtn" role="menuitem"') } : null,
@@ -725,6 +734,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       card._jnOn() ? { id: "jnbtn", icon: "journal", label: "Tank Journal" } : null,
       !t.archived && !card._isPaused(t) ? { proxy: "movebtn", icon: "move", label: "Move Livestock" } : null,
       card._calcOn() && !t.archived ? { attrs: 'data-calc=""', icon: "calc", label: "Calculators" } : null,
+      card._plnOn && card._plnOn() && !t.archived && !t.broken ? { id: "plnadd", icon: "fish", label: "Plan Additions" } : null,
       !t.archived ? { id: "archbtn", icon: "archive", label: s.confirmArch === t.uid ? "Tap Again To Archive" : "Archive Tank", danger: true } : null,
     ]) : "";
     const meta = [facts.size, t.group ? GROUP_SHOW[t.group] || t.group : "", facts.since].filter(Boolean).join(" · ");
@@ -733,14 +743,14 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       ${photosOn ? `<span class="phthumb phbanner phhero phfill" data-thumb="${esc(W.ARC.photos.tankKey(t.id))}" data-label="${esc(t.name)}"></span>` : ""}
       <div class="tph"><h1 class="mtitle" id="mtitle" tabindex="-1">${esc(t.name)}</h1>${meta ? `<div class="m">${esc(meta)}</div>` : ""}${facts.status ? `<div class="msub due lv-${facts.level}"><i></i>${esc(facts.status)}</div>` : ""}</div>
       <div class="ttabs" role="tablist" aria-label="Tank Sections">${TABS.map(([k, n]) => `<button class="ttab" role="tab" id="tt-${k}" data-ttab="${k}" aria-selected="${k === tab}" aria-controls="tp-${k}" tabindex="${k === tab ? 0 : -1}">${n}</button>`).join("")}</div>
-      ${panel("overview", overview)}${panel("water", water)}${panel("livestock", `${p.lsBlock}${p.mapHtml}`)}${panel("log", `${card._sect("Log Something")}${p.logFormHtml}${card._sect("Recent")}${p.recentHtml}`)}
+      ${panel("overview", overview)}${panel("water", water)}${panel("livestock", `${p.lsBlock}${W.ARC.BREED ? W.ARC.BREED.tankBlock(card, t) : ""}${p.mapHtml}`)}${panel("log", `${card._sect("Log Something")}${p.logFormHtml}${card._sect("Recent")}${p.recentHtml}`)}
     </div></div>${t.archived || card._isPaused(t) || tab === "log" ? "" : xfab("tpfab", "plus", "Log", `Log Something For ${t.name}`, "tpx")}${m}`; // (outside the page's scroll box: Android gives a fixed button inside one no place on screen for TalkBack; none on the Log tab, whose own form it would cover on a small phone)
   }
 
   // ---------- Log sheet ----------
-  const KINDS = [["wc", "Water Change"], ["feed", "Fed"], ["test", "Test"], ["filter", "Filter"], ["trim", "Trim"], ["treat", "Treat"], ["dose", "Dosed"], ["note", "Note"], ["added", "Livestock"], ["loss", "Loss"], ["photo", "Photo"], ["expense", "Purchase"], ["sale", "Sale"]];
+  const KINDS = [["wc", "Water Change"], ["topoff", "Top Off"], ["feed", "Fed"], ["test", "Test"], ["filter", "Filter"], ["trim", "Trim"], ["treat", "Treat"], ["dose", "Dosed"], ["note", "Note"], ["added", "Livestock"], ["loss", "Loss"], ["photo", "Photo"], ["expense", "Purchase"], ["sale", "Sale"]];
   // what can be logged for several tanks at once (a water test's values differ per tank; livestock, photos and money are one tank's)
-  const MULTI_KINDS = ["wc", "feed", "dose", "note", "filter", "trim", "treat"];
+  const MULTI_KINDS = ["wc", "topoff", "feed", "dose", "note", "filter", "trim", "treat"];
   function logSheet(card, tanksIn) {
     const tanks = sortTanks(tanksIn, sortPref()); // (the chips in the Tanks screen's order)
     const s = card._state, ok = tanks.filter((t) => !card._isPaused(t)); // (a paused tank is listed, never picked: tapping it says why)
@@ -772,6 +782,8 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       const name = KINDS.find(([k]) => k === mk)[1];
       const f = {
         wc: `<label class="lmf">Percent Changed<input id="lm_pct" inputmode="numeric" maxlength="3" value="${esc(v.pct || "30")}"></label><div class="lmchips">${[10, 25, 30, 50].map((x) => `<button class="fc" data-lmpct="${x}" aria-pressed="${String(v.pct || "30") === String(x)}">${x}%</button>`).join("")}</div>`,
+        // a top off is by volume (gallons, or none measured), never a percent (test1403)
+        topoff: `<label class="lmf">Gallons Added (Optional)<input id="lm_gal" inputmode="decimal" maxlength="8" value="${esc(v.gal || "")}" placeholder="Blank = Not Measured"></label><div class="lmchips">${["", "1", "2", "5"].map((x) => `<button class="fc" data-lmgal="${x}" aria-pressed="${String(v.gal || "") === x}">${x ? `${x} gal` : "No Amount"}</button>`).join("")}</div><label class="lmf">Water (Optional)<input id="lm_what" maxlength="80" value="${esc(v.what || "")}" placeholder="e.g. RO/DI, Tap"></label>`,
         dose: `<label class="lmf">What<input id="lm_what" maxlength="80" value="${esc(v.what || "")}" placeholder="e.g. Prime"></label><label class="lmf">Amount (Optional)<input id="lm_amt" inputmode="decimal" maxlength="10" value="${esc(v.amt || "")}"></label><label class="lmf">Unit<select id="lm_unit">${["mL", "drops", "pumps", "capfuls", "tsp", "tablets"].map((u) => `<option ${u === (v.unit || "mL") ? "selected" : ""}>${u}</option>`).join("")}</select></label>`,
         note: `<label class="lmf">Note<textarea id="lm_note" maxlength="500" rows="3">${esc(v.note || "")}</textarea></label>`,
         filter: `<label class="lmf">Which Filter (Optional)<input id="lm_what" maxlength="80" value="${esc(v.what || "")}"></label>`,
@@ -861,6 +873,11 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       const pct = Math.round(+String(v.pct || "30").replace(/[^\d.]/g, ""));
       if (!(pct >= 1 && pct <= 100)) { card._toast("⚠️ Percent Changed Must Be 1 To 100"); return; }
       data = { type: "wc", pct }; label = `Water Change ${pct}%`;
+    } else if (k === "topoff") {
+      const gs = String(v.gal || "").trim(), gal = gs ? +gs.replace(",", ".") : null;
+      if (gs && !(gal > 0 && gal <= 100000)) { card._toast("⚠️ Gallons Added Must Be A Number Above 0"); return; }
+      data = { type: "topoff", ...(what ? { what } : {}), ...(gal ? { extra: { gal: Math.round(gal * 1000) / 1000 }, detail: ` · ${Math.round(gal * 1000) / 1000} gal` } : {}) };
+      label = gal ? `Top Off ${Math.round(gal * 1000) / 1000} gal` : "Top Off";
     } else if (k === "dose") {
       if (!what) { card._toast("⚠️ Say What Was Dosed"); return; }
       const amt = String(v.amt || "").trim();
@@ -917,7 +934,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     s.todayArm = { key, at: now };
     card._render();
     card._toast(`Tap Again To Log: ${g.title}`);
-    clearTimeout(card._armT); card._armT = setTimeout(() => { if (card._state.todayArm && card._state.todayArm.key === key) { card._state.todayArm = null; card._render(); } }, 5000);
+    clearTimeout(card._todayArmT); card._todayArmT = setTimeout(() => { if (card._state.todayArm && card._state.todayArm.key === key) { card._state.todayArm = null; card._render(); } }, 5000);
   }
   // (only the rows that scroll sideways and elements a scroll event came from, or that were scrolled here, are asked:
   // asking every element for its scrollLeft lays out each skipped tank card (content-visibility) one at a time)
@@ -968,8 +985,9 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     r.getElementById("logall")?.addEventListener("click", () => { s.logSel = [...new Set([...(s.logSel || []), ...[...r.querySelectorAll("[data-logsel]")].map((x) => x.dataset.logsel)])]; card._render(); card._toast(`✅ ${s.logSel.length} Tanks Picked`); }); // (every tank shown: the search narrows it)
     r.getElementById("lognone")?.addEventListener("click", () => { s.logSel = []; card._render(); card._appFocus = "#logall"; card._appDoFocus(); });
     const lq = r.getElementById("logq"); if (lq) lq.addEventListener("input", () => { s.logQ = lq.value; const at = lq.selectionStart; card._render(); const n = card.shadowRoot.getElementById("logq"); if (n) { n.focus(); try { n.setSelectionRange(at, at); } catch (e) { /* no caret */ } } });
-    ["lm_pct", "lm_what", "lm_amt", "lm_unit", "lm_note"].forEach((id) => { const e = r.getElementById(id); if (e) e.addEventListener("input", () => { const k = id.slice(3); (s.logMv = s.logMv || {})[k] = e.value; }); if (e && e.tagName === "SELECT") e.addEventListener("change", () => { (s.logMv = s.logMv || {}).unit = e.value; }); });
+    ["lm_pct", "lm_gal", "lm_what", "lm_amt", "lm_unit", "lm_note"].forEach((id) => { const e = r.getElementById(id); if (e) e.addEventListener("input", () => { const k = id.slice(3); (s.logMv = s.logMv || {})[k] = e.value; }); if (e && e.tagName === "SELECT") e.addEventListener("change", () => { (s.logMv = s.logMv || {}).unit = e.value; }); });
     r.querySelectorAll("[data-lmpct]").forEach((el) => el.addEventListener("click", () => { (s.logMv = s.logMv || {}).pct = el.dataset.lmpct; card._render(); card._appFocus = `[data-lmpct="${el.dataset.lmpct}"]`; card._appDoFocus(); }));
+    r.querySelectorAll("[data-lmgal]").forEach((el) => el.addEventListener("click", () => { (s.logMv = s.logMv || {}).gal = el.dataset.lmgal; const gb = r.getElementById("lm_gal"); if (gb) gb.value = el.dataset.lmgal; card._render(); card._appFocus = `[data-lmgal="${el.dataset.lmgal}"]`; card._appDoFocus(); }));
     r.getElementById("lmback")?.addEventListener("click", () => { s.logMk = null; card._render(); card._appFocus = "#logsheett"; card._appDoFocus(); });
     r.getElementById("lmgo")?.addEventListener("click", () => card._appLogMulti(s.logMk, s.logMv || {}));
     // Today: a group opens to each tank's row; its circle logs all of them (tap twice, as one row)

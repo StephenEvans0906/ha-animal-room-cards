@@ -1,0 +1,51 @@
+{
+  "_note": "The last build each store got, per app. Update this right after every store upload (the release checklist, docs/launch/RELEASES.md, step 9). scripts/since-release.js reads it.",
+  "siphon": {
+    "paths": [
+      "app/",
+      "cards/shared.js",
+      "cards/share-card.js",
+      "cards/calculators.js",
+      "cards/journal.js",
+      "cards/applayout.js",
+      "cards/animal-room-cards.js"
+    ],
+    "play": {
+      "track": "Closed testing",
+      "versionName": "1.0.8",
+      "versionCode": 8,
+      "commit": "e2ac8b8",
+      "date": "2026-12-24",
+      "status": "Live to closed testers",
+      "exclude": [
+        "app/ios/"
+      ]
+    },
+    "ios": {
+      "version": "1.0",
+      "build": 5010,
+      "commit": "096de95",
+      "date": "2026-12-24",
+      "status": "In App Review",
+      "exclude": [
+        "app/android/"
+      ]
+    }
+  },
+  "corkbark": {
+    "paths": [
+      "apps/reptile/",
+      "apps/shared/"
+    ],
+    "play": null,
+    "ios": null
+  },
+  "leaflitter": {
+    "paths": [
+      "apps/isopod/",
+      "apps/shared/"
+    ],
+    "play": null,
+    "ios": null
+  }
+}

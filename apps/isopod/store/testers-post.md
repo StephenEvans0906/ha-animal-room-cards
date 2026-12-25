@@ -18,7 +18,8 @@ nice touch if the group allows two).
 > **Looking for 15 isopod keepers to test a free Android app (US)**
 >
 > Hi all. I keep a shelf of isopod bins, and I built an app to keep track of them: **Leaflitter**. It logs counts (exact or a rough range), misting and feeding, protein and calcium, mancae,
-> splits and sales, and shows what's due today across every bin. It also has a species guide for 82 species and morphs.
+> splits and sales, and shows what's due today across every bin. It also has a species guide for 166 species and morphs,
+> with which springtails mix well with each one and a side-by-side Compare.
 >
 > No account, no ads, and nothing leaves your phone.
 >
@@ -36,7 +37,7 @@ nice touch if the group allows two).
 
 **Shorter version** (for groups that want a couple of lines):
 
-> Free Android app for isopod keepers: counts, misting, feeding, splits, sales and a species guide for 82 species and
+> Free Android app for isopod keepers: counts, misting, feeding, splits, sales and a species guide for 166 species and
 > morphs, all kept on your phone. I need 12+ US testers for 14 days before it can go public. Join here, then open the
 > second link on your phone: https://groups.google.com/g/leaflitter-testers ·
 > https://play.google.com/apps/testing/app.onemoretank.isopods

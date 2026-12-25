@@ -25,7 +25,7 @@ const VIEW = { width: 412, height: Math.floor((PHONE.height - 2 * PHONE.bezel) /
 const FRAME = { width: 1080, height: 1920, capHeight: 280 };
 
 // One idea per shot, visuals first, nothing cut at the edges (the app as of build 178: Tanks / Today / Money / More).
-// shotGraph, shotSpecies, shotLivestock, shotCalc, shotQuick and shotEquipment are kept for when the set changes again.
+// shotFit (Will It Fit?, slot 7 until Update 2), shotGraph, shotSpecies, shotLivestock, shotCalc, shotQuick and shotEquipment are kept for when the set changes again.
 const SHOTS = [
   { file: "1-tanks.png", caption: "All Your Tanks At A Glance", run: shotTanks, noPhoto: ["Blue Crayfish", "Guppy Tank", "Bichir Planted", "Axolotl Tank", "Cory Tank"] },
   { file: "2-tank.png", caption: "Every Tank, Its Whole Story", run: shotHero },
@@ -33,7 +33,7 @@ const SHOTS = [
   { file: "4-today.png", caption: "Today's Tasks, Grouped For You", run: shotToday },
   { file: "5-log-several.png", caption: "Log Several Tanks At Once", run: shotLogSeveral },
   { file: "6-share.png", caption: "Show Off Your Tank", run: shotShare },
-  { file: "7-will-it-fit.png", caption: "Will It Fit? Check Before You Buy", run: shotFit },
+  { file: "7-guide.png", caption: "Good And Bad Tankmates For 746 Species", run: shotGuide },
   { file: "8-money.png", caption: "Know What The Hobby Costs", run: shotMoney },
 ];
 
@@ -480,6 +480,26 @@ async function shotFit(h) {
   await hideFrom(h, "Shared Water With Tankmates", "#fitout");
   await h.page.evaluate(() => { const ov = document.querySelector("fish-room-card").shadowRoot.getElementById("ov"); if (ov) ov.scrollTop = 0; });
   h.noClean = true;
+}
+
+// the Species & Plant Guide (Update 2) on a fish from the tank's stock: its Compare / Use These Settings buttons and its
+// Good and Bad Tankmates (the care card above them is left out for the shot, so the tankmates fill the screen)
+async function shotGuide(h) {
+  await openTank(h, BS); await tankTab(h, "livestock");
+  await h.R("#spreview").click(); await h.wait(500); // the tank's stock linked to the species guide first (each Yes)
+  for (let i = 0; i < 10; i++) { const y = h.R("button").filter({ hasText: /^✓ Yes$/ }).first(); if (!(await y.count())) break; await y.click(); await h.wait(350); }
+  await h.page.evaluate((id) => { const c = document.querySelector("fish-room-card"); window.ARC.GUIDE.open(c, "sp:" + id); }, process.env.GUIDE_SP || "harlequin-rasbora");
+  await h.wait(600);
+  await h.page.evaluate(() => { const R = document.querySelector("fish-room-card").shadowRoot, b = R.querySelector(".sgdbody"); if (!b) throw new Error("the guide page didn't open");
+    const acts = b.querySelector(".sgdacts"); if (!acts) throw new Error("no Compare / Use These Settings on the species page");
+    for (let n = acts.previousElementSibling; n; n = n.previousElementSibling) if (!n.classList.contains("sgdhere")) n.style.display = "none";
+    // three good and two bad, then nothing (so no row is cut at the bottom)
+    const lists = [...b.querySelectorAll(".sgdlist")]; if (lists.length < 2) throw new Error("no Good / Bad Tankmates lists");
+    [[lists[0], 3], [lists[1], 2]].forEach(([l, n]) => [...l.children].slice(n).forEach((e) => { e.style.display = "none"; }));
+    b.querySelectorAll(".sgdnote").forEach((e) => { e.style.display = "none"; });
+    document.getElementById("toast").classList.add("hidden");
+    const ov = R.getElementById("ov"); if (ov) ov.scrollTop = 0; });
+  await h.wait(200);
 }
 
 // the home screen widget, drawn from the app's own widget rows (card.widgetRows(), what widget.json holds) with the
