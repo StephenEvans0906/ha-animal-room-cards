@@ -1445,6 +1445,7 @@ class RoomCardBase extends HTMLElement {
       <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(showLabel(c))}</option>`).join("")}</select></label>
       ${cfg.whatOptions ? "" : forHtml}
       <label>Note (Optional)<input id="snote"></label>
+      ${cfg.extraHtml || ""}
       <label>Date<input id="sdate" type="date" value="${todayStr()}"></label>
       <button class="primary wide" id="ssave" ${s.busy ? "disabled" : ""}>Save</button>
     </div></div>`;

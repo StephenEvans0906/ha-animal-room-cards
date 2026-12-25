@@ -32,6 +32,9 @@ let pl = fs.readFileSync(plist, "utf8").replace(/(<key>CFBundleDisplayName<\/key
 const usage = { NSCameraUsageDescription: `Take a photo of a colony to keep in ${cfg.appName}.`, NSPhotoLibraryUsageDescription: `Choose a photo of a colony to keep in ${cfg.appName}.` };
 for (const [k, v] of Object.entries(usage)) if (!pl.includes(`<key>${k}</key>`)) pl = pl.replace(/(\n?)(\s*)<\/dict>\s*<\/plist>\s*$/, `\n\t<key>${k}</key>\n\t<string>${v}</string>$1$2</dict>\n</plist>\n`);
 if (!pl.includes("<key>NSCameraUsageDescription</key>")) throw new Error("Info.plist: could not add NSCameraUsageDescription");
+// Bin Labels: a label's QR code opens leaflitter://colony/<bin id> in the app (isolabel.js; Capacitor's appUrlOpen)
+if (!pl.includes("<string>leaflitter</string>")) pl = pl.replace(/(\n?)(\s*)<\/dict>\s*<\/plist>\s*$/, `\n\t<key>CFBundleURLTypes</key>\n\t<array>\n\t\t<dict>\n\t\t\t<key>CFBundleURLName</key>\n\t\t\t<string>${cfg.appId}.colony</string>\n\t\t\t<key>CFBundleURLSchemes</key>\n\t\t\t<array>\n\t\t\t\t<string>leaflitter</string>\n\t\t\t</array>\n\t\t</dict>\n\t</array>$1$2</dict>\n</plist>\n`);
+if (!pl.includes("<string>leaflitter</string>")) throw new Error("Info.plist: could not add the bin label link");
 fs.writeFileSync(plist, pl);
 // an iPhone build never has the owner-only Home Assistant link (Siphon's iPhone build strips it the same way)
 fs.rmSync(path.join(here, "www", "link.js"), { force: true });

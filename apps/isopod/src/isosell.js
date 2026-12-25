@@ -1,0 +1,411 @@
+// Leaflitter selling tools (app only; the dashboard card never loads this file), all reached from the Sales Log (Colony
+// Tools → Sales Log, or Money): no new tab or button of their own.
+// - Buyer Book (free): tap a Top Buyer (or 📒 Buyer Book) for everyone you've sold or traded to: their entries from the
+//   log, a note, and what they're waiting for. Names, notes and the waitlist are personal data: kept in buyers.json on this
+//   phone and in the backup file (isoapp.js), never synced, never on a share image or in feedback.
+// - Waitlist (free): "Waiting For" on a buyer (a line, like "Rubber Ducky", and how many). A colony of that line shows a
+//   quiet "⏳ 2 Waiting" chip beside Could Split Soon (isocharts.js binHtml → chipHtml).
+// - Sale details (free): tap a sale in the Sales Log: its shipping (added on the Sale form's 📦 Shipped row, or here), and
+//   Buyer Reports DOA (how many arrived dead, a refund): saved on the sale entry as `ship` / `doa` (synced like any entry);
+//   a refund counts with the sale's fees in Money (isopod-room-card.js _modelRest), so the net stays right.
+// - Available List (text free, Square image Pro): every line with a count, its starter size, price and how many starters
+//   are ready (from the live counts; each bin keeps a breeding group). Prices typed are kept on the bins (`sell`
+//   {price, size}) for next time; the first time, the last sale of the line fills them in.
+// Drawn as Colony Tools sheets (isobreed.js sheetHtml / bind call html / bind here).
+(function () {
+  const W = typeof window !== "undefined" ? window : globalThis;
+  const ARC = (W.ARC = W.ARC || {});
+  if (ARC.ISOSELL) return;
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const str = (s) => String(s == null ? "" : s).trim();
+  const I_LOG = "todo.isopod_log", I_BINS = "todo.isopods";
+  const B = () => ARC.ISOBREED || {};
+  const A = () => W.IsoApp || null;
+  const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
+  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const money = (v) => (ARC.fmtMoney ? ARC.fmtMoney(v) : `$${(+v || 0).toFixed(2)}`);
+  const today = () => (ARC.todayStr ? ARC.todayStr() : new Date().toISOString().slice(0, 10));
+  const pretty = (d) => (ARC.prettyIn ? ARC.prettyIn(d) : ARC.prettyShort ? ARC.prettyShort(d) : d);
+  const short = (d) => (ARC.prettyShort ? ARC.prettyShort(d) : d);
+  const keyOf = (name) => str(name).replace(/\s+/g, " ").toLowerCase();
+  const lineOf = (name) => (B().baseOf ? B().baseOf(name) : String(name || "").replace(/\s*#\d+$/, "").trim());
+  // what a buyer wants, as a line name: the spelling of a line already here ("rubber ducky" → "Rubber Ducky"), else capitalized
+  const wantName = (card, t) => { const k = keyOf(lineOf(t)); if (!k) return ""; const hit = card._model().bins.map((b) => lineOf(b.summary)).find((x) => keyOf(x) === k) || card._model().bins.map((b) => (B().speciesOf ? B().speciesOf(b.summary) : "")).find((x) => keyOf(x) === k); return hit || (B().titleName ? B().titleName(lineOf(t)) : lineOf(t)); };
+  const MAX_WANTS = 40, MAX_NOTE = 600, KEEP = 20;
+  const TOOLS = ["buyers", "buyer", "saled", "avail"];
+
+  // ---------- the Buyer Book file (buyers.json): {v: 1, b: {key: {name, note, wants: [{id, what, n, at}]}}} ----------
+  function norm(x) {
+    const src = x && typeof x === "object" && x.b && typeof x.b === "object" && !Array.isArray(x.b) ? x.b : {}, b = {};
+    for (const [k0, e] of Object.entries(src)) {
+      if (!e || typeof e !== "object") continue;
+      const name = str(e.name || k0).slice(0, 80), k = keyOf(name); if (!k) continue;
+      const wants = (Array.isArray(e.wants) ? e.wants : []).filter((w) => w && typeof w === "object" && str(w.what)).slice(0, MAX_WANTS)
+        .map((w) => { const o = { id: str(w.id) || `w${Math.random().toString(36).slice(2, 9)}`, what: str(w.what).slice(0, 80), at: /^\d{4}-\d{2}-\d{2}$/.test(w.at || "") ? w.at : today() }; const n = Math.round(+w.n); if (n > 0 && n <= 100000) o.n = n; return o; });
+      const note = str(e.note).slice(0, MAX_NOTE);
+      if (!note && !wants.length && !e.keep) continue; // (an empty entry isn't kept)
+      b[k] = { name, ...(note ? { note } : {}), wants, ...(e.keep ? { keep: true } : {}) };
+    }
+    return { v: 1, b };
+  }
+  const book = () => norm(A() && A().buyersLoad ? A().buyersLoad() : {});
+  async function save(card, next, msg, undoTo) {
+    const a = A(); if (!a || !a.buyersSave) { card._toast("⚠️ The Buyer Book Isn't In This Build"); return false; }
+    const before = book();
+    try { await a.buyersSave(next); }
+    catch (e) { card._toast(`⚠️ Not Saved: ${(e && e.message) || e}`); return false; }
+    card._render();
+    const back = undoTo || before;
+    card.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: msg, duration: 12000, action: { text: "Undo", action: async () => { try { await a.buyersSave(back); card._render(); card._toast("↩️ Undone"); } catch (e) { card._toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); } } } }, bubbles: true, composed: true }));
+    return true;
+  }
+
+  // ---------- who's who: sales from the log, plus the book ----------
+  const salesOf = (c) => (B().salesRows ? B().salesRows(c) : []);
+  function people(card, c) {
+    const by = new Map(), bk = book().b;
+    const row = (k, name) => { if (!by.has(k)) by.set(k, { key: k, name, n: 0, amt: 0, qty: 0, last: "", rows: [], wants: [], note: "" }); return by.get(k); };
+    for (const p of salesOf(c)) { const nm = str(p.buyer).replace(/\s+/g, " "); if (!nm) continue; const x = row(keyOf(nm), nm); if (x.name === x.name.toLowerCase() && nm !== nm.toLowerCase()) x.name = nm; // (the capitalized spelling, when one was typed)
+ x.n++; x.amt += p.event === "Sold" && !p.noPrice ? +p.price || 0 : 0; x.qty += p.qty || 0; x.rows.push(p); if (String(p.date || "") > x.last) x.last = String(p.date || ""); }
+    for (const [k, e] of Object.entries(bk)) { const x = row(k, e.name); if (!x.rows.length || x.name === x.name.toLowerCase()) x.name = e.name; x.wants = e.wants || []; x.note = e.note || ""; }
+    return [...by.values()];
+  }
+  // everyone waiting for a line (a want matches a bin's line, or its species, ignoring case)
+  function waitingFor(card, binName) {
+    const line = keyOf(lineOf(binName)), sp = keyOf(B().speciesOf ? B().speciesOf(binName) : binName), out = [];
+    for (const e of Object.values(book().b)) for (const w of e.wants || []) { const k = keyOf(w.what); if (k && (k === line || k === sp || k === keyOf(binName))) out.push({ name: e.name, ...w }); }
+    return out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  }
+  // the colony page's quiet chip (beside Could Split Soon): "⏳ 2 Waiting"
+  function chipHtml(card, b) {
+    if (!b || (b._d && b._d.archived)) return "";
+    const w = waitingFor(card, b.summary); if (!w.length) return "";
+    const who = w.slice(0, 3).map((x) => `${x.name}${x.n ? ` (${fmtN(x.n)})` : ""}`).join(", ") + (w.length > 3 ? ` +${w.length - 3}` : "");
+    return `<div class="iso-chips isoch-hint"><button class="isoch-chip isosell-chip" id="isowaitchip" aria-label="${esc(`${w.length} Waiting For ${lineOf(b.summary)}: open the waitlist`)}">⏳ ${w.length} Waiting<small>${esc(who)}</small></button></div>`;
+  }
+
+  // ---------- sheets ----------
+  const head = (id, title) => `<div class="mhead"><div class="mtitle" id="${id}t" tabindex="-1">${esc(title)}</div><button class="x" data-isosellx="" aria-label="Close">✕</button></div>`;
+  const wrap = (id, title, body) => `<div class="overlay iso-sheet" id="isotoolov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="${id}t">${head(id, title)}${body}</div></div>`;
+  const saleWord = (p) => (p.event === "Traded" && !(+p.price) ? "Trade" : p.noPrice ? "No Price" : !(+p.price) ? "Free" : money(+p.price || 0));
+  const badges = (d) => [d && d.ship ? "📦" : "", d && d.doa ? "☠️ DOA" : ""].filter(Boolean).join(" ");
+  const saleRowHtml = (p) => `<button class="iso-row isosell-row" data-isosale="${esc(p.item.uid)}"><span class="nm">${esc(p.species || p.what || "General")}${p.event === "Traded" ? " · Trade" : ""}${badges(p.item._d) ? ` <span class="isosell-b">${esc(badges(p.item._d))}</span>` : ""}<small>${esc([p.date ? pretty(p.date) : "", p.qty ? `${fmtN(p.qty)} ${p.event === "Traded" ? "Traded" : "Sold"}` : "", p.buyer ? `To ${p.buyer}` : ""].filter(Boolean).join(" · "))}</small></span><b class="${p.noPrice ? "" : "pos"}">${esc(saleWord(p))}</b></button>`;
+
+  // the Waitlist block (Buyer Book, and the Sales Log when anyone is waiting)
+  function waitlistHtml(card, only) {
+    const all = []; for (const [k, e] of Object.entries(book().b)) for (const w of e.wants || []) all.push({ key: k, name: e.name, ...w });
+    const list = (only ? all.filter((x) => { const k = keyOf(x.what); return k === keyOf(lineOf(only)) || k === keyOf(B().speciesOf ? B().speciesOf(only) : only) || k === keyOf(only); }) : all).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    if (!list.length) return "";
+    return `<div class="sect2">Waitlist</div>${list.map((x) => `<button class="iso-row isosell-row" data-isobuyer="${esc(x.key)}"><span class="nm">${esc(x.name)}<small>${esc([`Waiting For ${x.what}`, x.n ? `${fmtN(x.n)} Wanted` : "", `Since ${short(x.at)}`].filter(Boolean).join(" · "))}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}`;
+  }
+  function buyersHtml(card, c) {
+    const s = card._state, list = people(card, c).sort((a, b) => String(b.last).localeCompare(String(a.last)) || a.name.localeCompare(b.name));
+    const only = s.isoSellBin || "";
+    const body = `${only ? "" : `<div class="muted" style="margin:0 0 8px">Everyone you've sold or traded to, with a note and what they're waiting for. Kept on this phone and in your backup file.</div>`}
+      ${waitlistHtml(card, only)}
+      ${only ? "" : `<div class="sect2">Buyers</div>${list.length ? list.map((x) => `<button class="iso-row isosell-row" data-isobuyer="${esc(x.key)}"><span class="nm">${esc(x.name)}<small>${esc([x.n ? `${x.n} ${x.n === 1 ? "Entry" : "Entries"}` : "No Sales Yet", x.last ? `Last ${short(x.last)}` : "", x.wants.length ? `Waiting For ${x.wants.map((w) => w.what).join(", ")}` : ""].filter(Boolean).join(" · "))}</small></span>${x.amt ? `<b class="pos">${esc(money(x.amt))}</b>` : `<span class="chev" aria-hidden="true">›</span>`}</button>`).join("") : `<div class="muted">No buyers yet: sales with a Buyer show here.</div>`}
+      <div class="sect2">Add Someone</div>
+      <div class="row2"><label>Name<input id="bb_new" maxlength="80" autocomplete="off" placeholder="Who"></label><label>Waiting For (Optional)<input id="bb_newwant" maxlength="80" list="bb_lines" autocomplete="off" placeholder="Rubber Ducky"></label></div>
+      ${linesList(card)}
+      <button class="iso-btn wide" id="bb_add">➕ Add To Buyer Book</button>`}`;
+    return wrap("isobuyers", only ? `Waiting For ${lineOf(only)}` : "Buyer Book", body);
+  }
+  const linesList = (card) => `<datalist id="bb_lines">${[...new Set(card._model().bins.filter((b) => !b._d.archived).map((b) => lineOf(b.summary)))].sort().map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>`;
+  function buyerHtml(card, c) {
+    const s = card._state, k = s.isoBuyer, x = people(card, c).find((p) => p.key === k);
+    if (!x) return wrap("isobuyer", "Buyer", `<div class="note">⚠️ That Buyer Isn't Here Any More</div>`);
+    const spent = x.amt, rows = x.rows;
+    const body = `<div class="iso-stats"><div><b>${fmtN(x.n)}</b><span>${x.n === 1 ? "Entry" : "Entries"}</span></div><div><b>${fmtN(x.qty)}</b><span>Isopods</span></div><div><b class="pos">${esc(money(spent))}</b><span>Paid You</span></div></div>
+      <div class="sect2">Waiting For</div>
+      ${x.wants.length ? x.wants.map((w) => `<div class="iso-row"><span class="nm">${esc(w.what)}<small>${esc([w.n ? `${fmtN(w.n)} Wanted` : "", `Since ${short(w.at)}`].filter(Boolean).join(" · "))}</small></span><button class="iso-btn" data-isowantx="${esc(w.id)}" aria-label="${esc(`Remove ${w.what} From ${x.name}'s Waitlist`)}">Remove</button></div>`).join("") : `<div class="muted small">Nothing yet.</div>`}
+      <div class="row2"><label>Line Or Species<input id="bb_what" maxlength="80" list="bb_lines" autocomplete="off" placeholder="Rubber Ducky"></label><label>How Many (Optional)<input id="bb_n" inputmode="numeric" autocomplete="off" placeholder="10"></label></div>
+      ${linesList(card)}
+      <button class="iso-btn wide" id="bb_want">⏳ Add To Waitlist</button>
+      <div class="sect2">Note</div>
+      <label class="iso-vh" for="bb_note">Note About ${esc(x.name)}</label><textarea id="bb_note" rows="3" maxlength="${MAX_NOTE}" placeholder="Pays fast, ships to a cold state, prefers Mondays">${esc(x.note)}</textarea>
+      <button class="iso-btn wide" id="bb_notesave">💾 Save Note</button>
+      <div class="sect2">History</div>
+      ${rows.length ? rows.map(saleRowHtml).join("") : `<div class="muted small">No sales or trades to ${esc(x.name)} yet.</div>`}`;
+    return wrap("isobuyer", x.name, body);
+  }
+  // a sale: its facts, shipping and a DOA report
+  const saleItem = (card, uid) => card._items(I_LOG).find((x) => x.uid === uid) || null;
+  function saledHtml(card, c) {
+    const s = card._state, it = saleItem(card, s.isoSaleUid), p = it ? salesOf(c).find((q) => q.item.uid === it.uid) : null;
+    if (!it || !p) return wrap("isosaled", "Sale", `<div class="note">⚠️ That Sale Isn't Here Any More</div>`);
+    const d = parse(it.description), sh = d.ship, doa = d.doa, f = s.isoSaleForm || "";
+    const kv = (k, v) => (v ? `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>` : "");
+    const facts = [kv("Date", p.date ? pretty(p.date) : ""), kv("Bin", p.species || "General"), kv("What", p.what || ""), kv(p.event === "Traded" ? "Traded" : "Sold", p.qty ? fmtN(p.qty) : ""), kv("Total", saleWord(p)), kv(p.event === "Traded" ? "Traded With" : "Buyer", p.buyer || ""), kv("Platform", d.platform || ""), kv("Fees", +d.fee ? money(+d.fee) : "")].join("");
+    const shipBlock = f === "ship" ? `<div class="row2"><label>Ship Date<input id="sd_date" type="date" value="${esc((sh && sh.date) || p.date || today())}"></label><label>Heat Or Cold Pack<select id="sd_pack"><option value="">No Pack</option><option value="heat" ${sh && sh.pack === "heat" ? "selected" : ""}>🔥 Heat Pack</option><option value="cold" ${sh && sh.pack === "cold" ? "selected" : ""}>❄️ Cold Pack</option></select></label></div>
+        <div class="row2"><label>Carrier<input id="sd_car" maxlength="40" autocomplete="off" list="sd_carl" placeholder="USPS, UPS, FedEx" value="${esc((sh && sh.carrier) || "")}"></label><label>Tracking (Optional)<input id="sd_trk" maxlength="60" autocomplete="off" value="${esc((sh && sh.track) || "")}"></label></div>
+        <datalist id="sd_carl"><option value="USPS"></option><option value="UPS"></option><option value="FedEx"></option></datalist>
+        <div class="iso-btns"><button class="iso-btn" data-isosaleform="">Cancel</button><button class="iso-btn gold" id="sd_shipgo">💾 Save Shipping</button></div>`
+      : sh ? `${kv("Shipped", sh.date ? pretty(sh.date) : "Yes")}${kv("Pack", sh.pack === "heat" ? "🔥 Heat Pack" : sh.pack === "cold" ? "❄️ Cold Pack" : "No Pack")}${kv("Carrier", sh.carrier || "")}${kv("Tracking", sh.track || "")}<div class="iso-btns"><button class="iso-btn" data-isosaleform="ship">✏️ Change Shipping</button>${sh.track ? `<button class="iso-btn" id="sd_trkcopy">📋 Copy Tracking</button>` : ""}</div>`
+      : `<div class="muted small">Not marked as shipped.</div><div class="iso-btns"><button class="iso-btn" data-isosaleform="ship">📦 Add Shipping</button></div>`;
+    const doaBlock = f === "doa" ? `<div class="row2"><label>How Many Arrived Dead<input id="sd_dead" inputmode="numeric" autocomplete="off" value="${esc(doa && doa.n != null ? doa.n : p.qty || "")}"></label><label>Refund $ (Optional)<input id="sd_ref" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(doa && doa.refund ? doa.refund : "")}"></label></div>
+        <label>Note (Optional)<input id="sd_dnote" maxlength="200" autocomplete="off" placeholder="Photo sent, box was cold, reshipped" value="${esc((doa && doa.note) || "")}"></label>
+        <div class="iso-btns"><button class="iso-btn" data-isosaleform="">Cancel</button><button class="iso-btn gold" id="sd_doago">💾 Save DOA Report</button></div>`
+      : doa ? `${kv("Reported", doa.date ? pretty(doa.date) : "")}${kv("Arrived Dead", doa.n != null ? `${fmtN(doa.n)}${p.qty ? ` Of ${fmtN(p.qty)}` : ""}` : "")}${kv("Refunded", +doa.refund ? `${money(+doa.refund)} (In Money With Fees)` : "")}${doa.note ? `<div class="notes">${esc(doa.note)}</div>` : ""}<div class="iso-btns"><button class="iso-btn" data-isosaleform="doa">✏️ Change</button><button class="iso-btn" id="sd_doadel">🗑️ Remove DOA Report</button></div>`
+      : `<div class="iso-btns"><button class="iso-btn" data-isosaleform="doa">☠️ Buyer Reports DOA</button></div>`;
+    const body = `${facts}<div class="sect2">📦 Shipping</div>${shipBlock}<div class="sect2">Arrival</div>${doaBlock}
+      ${p.buyer ? `<div class="iso-btns" style="margin-top:12px"><button class="iso-btn" data-isobuyer="${esc(keyOf(p.buyer))}">📒 ${esc(p.buyer)}'s Page</button></div>` : ""}`;
+    return wrap("isosaled", `${p.event === "Traded" ? "Trade" : "Sale"}: ${p.species || p.what || "General"}`, body);
+  }
+
+  // ---------- Available List ----------
+  // lines with a count: [{line, bins, n, size, price, ready, keep, springtail}]
+  function lines(card, c) {
+    const by = new Map(), sales = salesOf(c).filter((p) => p.event === "Sold" && !p.noPrice && +p.price > 0 && p.qty > 0);
+    for (const b of card._model().bins) {
+      const d = b._d || {}; if (d.archived) continue;
+      const cn = B().countOf ? B().countOf(b) : { n: null };
+      const k = lineOf(b.summary), x = by.get(k) || { line: k, bins: [], n: 0, counted: 0, springtail: d.kind === "springtail", sell: null, quarantine: false };
+      x.bins.push(b); if (cn.n != null) { x.n += cn.n; x.counted++; }
+      if (!x.sell && d.sell && typeof d.sell === "object") x.sell = d.sell;
+      if (d.quarantine && d.quarantine.since) x.quarantine = true;
+      by.set(k, x);
+    }
+    return [...by.values()].filter((x) => x.counted).map((x) => {
+      const last = sales.find((p) => keyOf(lineOf(p.species)) === keyOf(x.line));
+      const size = +((x.sell && x.sell.size) || (last && last.qty <= 500 ? last.qty : 0) || 10) || 10;
+      const price = x.sell && +x.sell.price > 0 ? +x.sell.price : last ? Math.round((+last.price / last.qty) * size * 100) / 100 : null;
+      const keep = Math.max(KEEP, size);
+      const ready = x.bins.reduce((a, b) => { const cn = B().countOf ? B().countOf(b) : { n: null }; return a + (cn.n != null ? Math.floor(Math.max(0, cn.n - keep) / size) : 0); }, 0);
+      return { line: x.line, bins: x.bins, n: x.n, size, price, ready, keep, springtail: x.springtail, quarantine: x.quarantine };
+    }).sort((a, b) => b.ready - a.ready || a.line.localeCompare(b.line));
+  }
+  // what's typed in the sheet, over the defaults
+  function rowsNow(card, c) {
+    const s = card._state, o = (s.isoAvail && s.isoAvail.rows) || {};
+    return lines(card, c).map((x) => {
+      const t = o[x.line] || {}, size = t.size != null && t.size !== "" ? Math.round(+t.size) : x.size, price = t.price != null ? (t.price === "" ? null : +t.price) : x.price;
+      const ready = t.ready != null && t.ready !== "" ? Math.round(+t.ready) : x.ready;
+      const on = t.on != null ? !!t.on : x.ready > 0 && !x.quarantine;
+      return { ...x, size: size > 0 ? size : x.size, price: price > 0 ? price : null, ready: ready >= 0 ? ready : 0, on };
+    });
+  }
+  const sizeWord = (x) => (x.springtail ? `${fmtN(x.size)} ct Culture` : `${fmtN(x.size)} ct`);
+  const titleOf = (card) => str((card._state.isoAvail || {}).title) || "Available Now";
+  function availText(card, c) {
+    const rows = rowsNow(card, c).filter((x) => x.on && x.ready > 0);
+    if (!rows.length) return "";
+    return [`🍂 ${titleOf(card)} · ${short(today())}`, ...rows.map((x) => `${x.line} · ${sizeWord(x)} · ${x.price ? money(x.price) : "Ask"} · ${fmtN(x.ready)} Ready`), "Message me to order."].join("\n");
+  }
+  // the Square image (1080 × 1080), drawn with Share Colony's display list (isocharts.js svg / draw / sendPng)
+  function availList(card, c) {
+    const rows = rowsNow(card, c).filter((x) => x.on && x.ready > 0), Wd = 1080, H = 1080, pad = 70, ops = [];
+    ops.push({ k: "rect", x: 0, y: 0, w: Wd, h: H, fill: { lin: [0, 0, Wd * 0.6, H], stops: [[0, "#2a1a0f"], [0.55, "#24150c"], [1, "#140b06"]] } });
+    ops.push({ k: "text", s: titleOf(card), x: pad, y: 150, size: 84, weight: 700, color: "#efe6d0", font: "serif" });
+    ops.push({ k: "text", s: short(today()), x: pad, y: 210, size: 36, color: "#b9eaa0", weight: 600 });
+    const max = 7, show = rows.slice(0, max), rh = 96;
+    show.forEach((x, i) => {
+      const y = 260 + i * (rh + 12);
+      ops.push({ k: "rect", x: pad, y, w: Wd - 2 * pad, h: rh, r: 24, fill: "#3a2818", alpha: 0.92, stroke: "#5a4030", salpha: 1, lw: 2 });
+      const nm = x.line.length > 26 ? `${x.line.slice(0, 25)}…` : x.line;
+      ops.push({ k: "text", s: nm, x: pad + 30, y: y + 46, size: 40, weight: 700, color: "#efe6d0" });
+      ops.push({ k: "text", s: `${sizeWord(x)} · ${fmtN(x.ready)} Ready`, x: pad + 30, y: y + 82, size: 28, color: "#c9b9a2" });
+      ops.push({ k: "text", s: x.price ? money(x.price) : "Ask", x: Wd - pad - 30, y: y + 62, size: 46, weight: 700, color: "#e3c06a", align: "right" });
+    });
+    if (rows.length > max) ops.push({ k: "text", s: `+ ${rows.length - max} More: Ask Me`, x: pad, y: 260 + max * (rh + 12) + 40, size: 32, color: "#c9b9a2" });
+    ops.push({ k: "text", s: "Message Me To Order", x: pad, y: H - 60, size: 34, weight: 600, color: "#efe6d0" });
+    ops.push({ k: "text", s: "🍂 Made With Leaflitter", x: Wd - pad, y: H - 60, size: 30, weight: 700, color: "#b9eaa0", align: "right" });
+    return { w: Wd, h: H, layout: "square", ops };
+  }
+  function availHtml(card, c) {
+    const s = card._state, rows = rowsNow(card, c), X = ARC.ISOCHARTS, P = W.IsoPro, pro = !P || P.active;
+    if (!rows.length) return wrap("isoavail", "Available List", `<div class="iso-empty"><div class="big" aria-hidden="true">📣</div><h2>No Counts Yet</h2><p>The list is made from your colonies' counts. Log a Count Update on the colonies you sell from.</p></div>`);
+    const text = availText(card, c);
+    const rowHtml = (x, i) => `<div class="isosell-av${x.on ? "" : " off"}">
+        <label class="isosell-on"><input type="checkbox" data-avon="${i}" ${x.on ? "checked" : ""}><span><b>${esc(x.line)}</b><small>${esc([`About ${fmtN(x.n)}${x.bins.length > 1 ? ` In ${x.bins.length} Bins` : ""}`, x.quarantine ? "In Quarantine" : ""].filter(Boolean).join(" · "))}</small></span></label>
+        <div class="row3"><label>Starter Size<input data-avsize="${i}" inputmode="numeric" autocomplete="off" value="${esc(x.size)}"></label><label>Price $<input data-avprice="${i}" inputmode="decimal" autocomplete="off" placeholder="Ask" value="${esc(x.price != null ? x.price : "")}"></label><label>Ready<input data-avready="${i}" inputmode="numeric" autocomplete="off" value="${esc(x.ready)}"></label></div>
+      </div>`;
+    const prev = X && X.svg ? `<div class="isoch-prev square"><img id="isoavimg" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(X.svg(availList(card, c)))}" alt="Preview Of The Available List Image"></div>` : "";
+    const body = `<div class="muted" style="margin:0 0 8px">From your live counts. Each bin keeps ${KEEP} (or a starter's worth) to breed; change any number. Prices you type are kept for next time.</div>
+      <label>Title<input id="av_title" maxlength="40" autocomplete="off" value="${esc(titleOf(card))}"></label>
+      ${rows.map(rowHtml).join("")}
+      <div class="sect2">Preview</div>
+      <pre class="isosell-pre" id="isoavtext" aria-live="polite">${esc(text || "Nothing ready to list: turn a line on and give it a Ready number.")}</pre>
+      ${prev}
+      <div class="iso-btns"><button class="iso-btn" id="av_copy">📋 Copy As Text</button><button class="iso-btn gold" id="av_img" ${(s.isoAvail || {}).busy ? "disabled" : ""}>${(s.isoAvail || {}).busy ? "⏳ Making The Image…" : `📤 Share Square Image${pro ? "" : " (Pro)"}`}</button></div>`;
+    return wrap("isoavail", "Available List", body);
+  }
+  // prices and sizes typed are kept on the bins (`sell`), quietly; → how many bins changed
+  async function keepPrices(card, c) {
+    let n = 0;
+    for (const x of rowsNow(card, c).filter((r) => r.on)) {
+      for (const b of x.bins) {
+        const cur = (b._d && b._d.sell) || {}, want = { size: x.size, ...(x.price ? { price: x.price } : {}) };
+        if (+cur.size === want.size && (+cur.price || 0) === (want.price || 0)) continue;
+        try {
+          const items = (await card._fresh(I_BINS)) || card._items(I_BINS), it = items.find((y) => y.uid === b.uid); if (!it) continue;
+          await card._hass.callService("todo", "update_item", { entity_id: I_BINS, item: it.uid, description: JSON.stringify(card._stamp(I_BINS, { ...parse(it.description), sell: want })) });
+          n++;
+        } catch (e) { /* kept next time */ }
+      }
+    }
+    return n;
+  }
+  async function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(t); return; }
+    const x = document.createElement("textarea"); x.value = t; document.body.appendChild(x); x.select(); const ok = document.execCommand && document.execCommand("copy"); x.remove(); if (!ok) throw new Error("this phone won't copy");
+  }
+  async function pngOf(list) {
+    const X = ARC.ISOCHARTS, canvas = document.createElement("canvas"); canvas.width = list.w; canvas.height = list.h;
+    const ctx = canvas.getContext && canvas.getContext("2d"); if (!ctx) throw new Error("This Phone Can't Draw The Image");
+    X.draw(ctx, list, null);
+    const dataUrl = canvas.toDataURL("image/png"); if (!/^data:image\/png;base64,/.test(dataUrl)) throw new Error("The Image Came Out Empty");
+    return { dataUrl, base64: dataUrl.slice(dataUrl.indexOf(",") + 1), name: `leaflitter-available-${today()}.png` };
+  }
+
+  // ---------- drawing and wiring ----------
+  const has = (t) => TOOLS.includes(t);
+  function html(card, c, t) {
+    if (t === "buyers") return buyersHtml(card, c);
+    if (t === "buyer") return buyerHtml(card, c);
+    if (t === "saled") return saledHtml(card, c);
+    if (t === "avail") return availHtml(card, c);
+    return "";
+  }
+  // open one of these sheets over the one showing; ✕ and Back go back the same way (s.isoSellStack: the sheets under it)
+  function go(card, t, extra = {}) {
+    const s = card._state, o = B().open; if (!o) return;
+    const stack = s.isoTool && s.isoTool !== t ? [...(has(s.isoTool) ? s.isoSellStack || [] : []), { t: s.isoTool, buyer: s.isoBuyer, sale: s.isoSaleUid }].slice(-8) : s.isoSellStack || [];
+    o(card, t, { isoSellStack: stack, isoSaleForm: "", ...extra });
+  }
+  // ✕ and Android Back: the sheet under it (the colony page, for its waitlist chip); true when it was one of these
+  function back(card) {
+    const s = card._state; if (!has(s.isoTool)) return false;
+    const stack = [...(s.isoSellStack || [])], prev = stack.pop();
+    if (prev) { B().open(card, prev.t, { isoSellStack: stack, isoSaleForm: "", isoBuyer: prev.buyer, isoSaleUid: prev.sale }); return true; }
+    const bin = s.isoSellBin;
+    Object.assign(s, { isoTool: null, isoSellBin: null, isoSellStack: null, isoAvail: null, open: bin && card._model().bins.some((b) => b.summary === bin) ? bin : null });
+    card._render();
+    return true;
+  }
+  function typed(card) {
+    const r = card.shadowRoot; if (!has(card._state.isoTool)) return false;
+    return ["bb_new", "bb_newwant", "bb_what", "bb_n", "sd_car", "sd_trk", "sd_dead", "sd_ref", "sd_dnote"].some((id) => { const el = r.getElementById(id); return el && el.value.trim() !== "" && el.value !== el.defaultValue; }) || (() => { const el = r.getElementById("bb_note"); return !!el && el.value !== el.defaultValue; })();
+  }
+  async function patch(card, uid, ch, msg) {
+    const it = saleItem(card, uid); if (!it) { card._toast("⚠️ That Sale Isn't Here Any More"); return false; }
+    const before = parse(it.description), id = before.id;
+    try { await card._patchEntry(id, ch); }
+    catch (e) { card._toast(`⚠️ Not Saved: ${(e && e.message) || e}`); return false; }
+    card._state.isoSaleForm = ""; card._render();
+    const was = {}; for (const k of Object.keys(ch)) was[k] = before[k] == null ? null : before[k];
+    card.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: msg, duration: 12000, action: { text: "Undo", action: async () => { try { await card._patchEntry(id, was); card._render(); card._toast("↩️ Undone"); } catch (e) { card._toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); } } } }, bubbles: true, composed: true }));
+    return true;
+  }
+  function bind(card) {
+    const r = card.shadowRoot, s = card._state;
+    // from anywhere (Sales Log rows, Top Buyers, the colony's waitlist chip)
+    r.querySelectorAll("[data-isobuyer]").forEach((el) => el.addEventListener("click", () => go(card, "buyer", { isoBuyer: el.dataset.isobuyer })));
+    r.querySelectorAll("[data-isosale]").forEach((el) => el.addEventListener("click", () => go(card, "saled", { isoSaleUid: el.dataset.isosale })));
+    r.getElementById("isobuyersopen")?.addEventListener("click", () => go(card, "buyers", { isoSellBin: null }));
+    r.getElementById("isoavailopen")?.addEventListener("click", () => go(card, "avail", { isoAvail: null }));
+    r.getElementById("isowaitchip")?.addEventListener("click", () => { const bin = s.open; if (!bin) return; Object.assign(s, { open: null }); B().open(card, "buyers", { isoSellBin: bin, isoSellStack: [] }); });
+    if (!has(s.isoTool)) return;
+    r.querySelectorAll("[data-isosellx]").forEach((el) => el.addEventListener("click", () => back(card)));
+    // Buyer Book
+    r.getElementById("bb_add")?.addEventListener("click", async () => {
+      const g = (id) => str((r.getElementById(id) || {}).value), name = (B().titleName ? B().titleName(g("bb_new")) : g("bb_new")).slice(0, 80), want = g("bb_newwant");
+      if (!name) { card._refuse("Type A Name First"); return; }
+      const bk = book(), k = keyOf(name), cur = bk.b[k] || { name, wants: [] };
+      cur.keep = true; const wn = want ? wantName(card, want) : ""; if (wn) cur.wants = [...(cur.wants || []), { id: `w${Date.now().toString(36)}`, what: wn, at: today() }];
+      bk.b[k] = cur;
+      if (await save(card, bk, `✅ Added ${name} To The Buyer Book${want ? ` · Waiting For ${wantName(card, want)}` : ""}`)) go(card, "buyer", { isoBuyer: k });
+    });
+    r.getElementById("bb_want")?.addEventListener("click", async () => {
+      const g = (id) => str((r.getElementById(id) || {}).value), what = wantName(card, g("bb_what")), nT = g("bb_n");
+      if (!what) { card._refuse("Type The Line Or Species They Want"); return; }
+      const n = nT ? Math.round(+nT.replace(/,/g, "")) : 0; if (nT && !(n > 0 && n <= 100000)) { card._refuse("How Many Must Be A Whole Number From 1 To 100,000"); return; }
+      const x = people(card, c0(card)).find((p) => p.key === s.isoBuyer); if (!x) return;
+      const bk = book(), cur = bk.b[x.key] || { name: x.name, wants: [] };
+      if ((cur.wants || []).length >= MAX_WANTS) { card._refuse(`Up To ${MAX_WANTS} On One Buyer's Waitlist`); return; }
+      cur.wants = [...(cur.wants || []), { id: `w${Date.now().toString(36)}`, what, ...(n ? { n } : {}), at: today() }]; bk.b[x.key] = cur;
+      await save(card, bk, `⏳ ${x.name} Is Waiting For ${what}${n ? ` (${fmtN(n)})` : ""}`);
+    });
+    r.querySelectorAll("[data-isowantx]").forEach((el) => el.addEventListener("click", async () => {
+      const bk = book(), cur = bk.b[s.isoBuyer]; if (!cur) return;
+      const w = (cur.wants || []).find((x) => x.id === el.dataset.isowantx); if (!w) return;
+      cur.wants = cur.wants.filter((x) => x.id !== w.id);
+      await save(card, bk, `✅ Removed ${w.what} From ${cur.name}'s Waitlist`);
+    }));
+    r.getElementById("bb_notesave")?.addEventListener("click", async () => {
+      const note = str((r.getElementById("bb_note") || {}).value).slice(0, MAX_NOTE);
+      const x = people(card, c0(card)).find((p) => p.key === s.isoBuyer); if (!x) return;
+      const bk = book(), cur = bk.b[x.key] || { name: x.name, wants: [] }; cur.note = note; bk.b[x.key] = cur;
+      await save(card, bk, note ? `✅ Note Saved For ${x.name}` : `✅ Note Cleared For ${x.name}`);
+    });
+    // a sale: shipping and DOA
+    r.querySelectorAll("[data-isosaleform]").forEach((el) => el.addEventListener("click", () => { s.isoSaleForm = el.dataset.isosaleform; card._render(); }));
+    r.getElementById("sd_shipgo")?.addEventListener("click", () => {
+      const g = (id) => str((r.getElementById(id) || {}).value), date = g("sd_date") || today();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { card._refuse("Ship Date Isn't A Real Date"); return; }
+      const ship = { date, pack: ["heat", "cold"].includes(g("sd_pack")) ? g("sd_pack") : "" }, car = g("sd_car").slice(0, 40), trk = g("sd_trk").replace(/\s+/g, "").slice(0, 60);
+      if (car) ship.carrier = car; if (trk) ship.track = trk;
+      patch(card, s.isoSaleUid, { ship }, `✅ Saved: ${card._shipTxt ? card._shipTxt(ship) : "Shipping"}`);
+    });
+    r.getElementById("sd_trkcopy")?.addEventListener("click", async () => { const it = saleItem(card, s.isoSaleUid), d = it ? parse(it.description) : {}; try { await copyText(String((d.ship && d.ship.track) || "")); card._toast("✅ Tracking Number Copied"); } catch (e) { card._toast(`⚠️ Couldn't Copy: ${(e && e.message) || e}`); } });
+    r.getElementById("sd_doago")?.addEventListener("click", () => {
+      const it = saleItem(card, s.isoSaleUid), d = it ? parse(it.description) : {}, g = (id) => str((r.getElementById(id) || {}).value);
+      const n = g("sd_dead") === "" ? null : Math.round(+g("sd_dead").replace(/,/g, "")), refT = g("sd_ref").replace("$", ""), ref = refT === "" ? 0 : +refT;
+      if (n == null || !(n >= 0)) { card._refuse("Type How Many Arrived Dead (0 If None)"); return; }
+      if (d.qty && n > +d.qty) { card._refuse(`Only ${fmtN(+d.qty)} Were In This Sale`); return; }
+      if (!(ref >= 0) || !isFinite(ref)) { card._refuse("Refund Must Be A Number"); return; }
+      if (ref > (+d.price || 0) && +d.price > 0) { card._refuse(`The Refund Can't Be More Than The Sale (${money(+d.price)})`); return; }
+      const doa = { date: today(), n, ...(ref > 0 ? { refund: Math.round(ref * 100) / 100 } : {}), ...(g("sd_dnote") ? { note: g("sd_dnote").slice(0, 200) } : {}) };
+      patch(card, s.isoSaleUid, { doa }, `☠️ DOA Report Saved: ${fmtN(n)} Arrived Dead${ref > 0 ? ` · ${money(ref)} Refund In Money` : ""}`);
+    });
+    r.getElementById("sd_doadel")?.addEventListener("click", () => patch(card, s.isoSaleUid, { doa: null }, "✅ DOA Report Removed"));
+    // Available List: typing changes the preview only (no redraw while typing)
+    const c = c0(card);
+    const keepAv = () => {
+      const rows = lines(card, c), o = {};
+      rows.forEach((x, i) => { const v = (sel) => (r.querySelector(sel) ? r.querySelector(sel).value : null); const on = r.querySelector(`[data-avon="${i}"]`); o[x.line] = { on: on ? on.checked : undefined, size: v(`[data-avsize="${i}"]`), price: v(`[data-avprice="${i}"]`), ready: v(`[data-avready="${i}"]`) }; });
+      s.isoAvail = { ...(s.isoAvail || {}), rows: o, title: (r.getElementById("av_title") || {}).value };
+      const pre = r.getElementById("isoavtext"); if (pre) pre.textContent = availText(card, c) || "Nothing ready to list: turn a line on and give it a Ready number.";
+    };
+    if (s.isoTool === "avail") {
+      r.querySelectorAll("[data-avsize], [data-avprice], [data-avready], #av_title").forEach((el) => { el.addEventListener("input", keepAv); el.addEventListener("change", () => { keepAv(); card._render(); }); });
+      r.querySelectorAll("[data-avon]").forEach((el) => el.addEventListener("change", () => { keepAv(); card._render(); }));
+      r.getElementById("av_copy")?.addEventListener("click", async () => {
+        keepAv(); const t = availText(card, c);
+        if (!t) { card._refuse("Nothing Is Ready To List"); return; }
+        try { await copyText(t); } catch (e) { card._toast(`⚠️ Couldn't Copy: ${(e && e.message) || e}`); return; }
+        const n = await keepPrices(card, c), k = t.split("\n").length - 2;
+        card._toast(`✅ Copied The Available List (${k} ${k === 1 ? "Line" : "Lines"})${n ? " · Prices Kept For Next Time" : ""}`);
+      });
+      r.getElementById("av_img")?.addEventListener("click", async () => {
+        keepAv();
+        const P = W.IsoPro; if (P && !P.active) { card._toast("⭐ The Square Image Is Part Of Pro: Copy As Text Is Free"); const a = A(); if (a && a.action) a.action("pro", card); return; }
+        if (!availText(card, c)) { card._refuse("Nothing Is Ready To List"); return; }
+        const X = ARC.ISOCHARTS; if (!X || !X.draw || !X.sendPng) { card._toast("⚠️ Images Can't Be Made In This Build"); return; }
+        const st = s.isoAvail; st.busy = true; card._render();
+        let msg; try { const img = await pngOf(availList(card, c)); msg = await X.sendPng(img, "Available List"); const n = await keepPrices(card, c); if (n && /^✅/.test(msg)) msg += " · Prices Kept For Next Time"; }
+        catch (e) { msg = `⚠️ Couldn't Share The Image: ${(e && e.message) || e}`; }
+        st.busy = false; if (s.isoAvail === st) card._render(); card._toast(msg);
+      });
+    }
+  }
+  // the model's parsed log, as the Sales Log reads it
+  const c0 = (card) => { const m = card._model(); return { parsed: m.parsed, live: m.bins.filter((b) => !b._d.archived) }; };
+  // the Sales Log's extra parts (isobreed.js salesHtml)
+  function salesExtraHtml(card) { return waitlistHtml(card, ""); }
+  const buttonsHtml = () => `<div class="iso-btns" style="margin:4px 0 10px"><button class="iso-btn" id="isobuyersopen">📒 Buyer Book</button><button class="iso-btn" id="isoavailopen">📣 Available List</button></div>`;
+  const css = `
+.isosell-row { width: 100%; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 48px; }
+.isosell-b { font-size: .8em; color: var(--w-soft); font-weight: 400; }
+.isosell-chip { font: inherit; background: none; cursor: pointer; text-align: left; margin-left: 6px; }
+.isosell-av { border-top: 1px solid var(--iso-line); padding: 8px 0; }
+.isosell-av.off .row3 { opacity: .55; }
+.isosell-on { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+.isosell-on input { width: 24px; height: 24px; flex: 0 0 auto; }
+.isosell-on span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; } .isosell-on small { color: var(--w-soft); }
+.isosell-av .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.isosell-av .row3 input { width: 100%; box-sizing: border-box; min-height: 48px; }
+.isosell-pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .92em; background: rgba(74,48,32,.45); border: 1px solid var(--iso-line); border-radius: 12px; padding: 10px; margin: 4px 0 10px; }
+`;
+
+  ARC.ISOSELL = { norm, book, people, waitingFor, chipHtml, has, html, bind, back, typed, go, lines, rowsNow, availText, availList, salesExtraHtml, buttonsHtml, saleRowHtml, keyOf, css, KEEP };
+})();

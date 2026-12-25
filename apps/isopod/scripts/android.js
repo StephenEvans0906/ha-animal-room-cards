@@ -169,6 +169,19 @@ if (!/android:name="\.ReminderZoneReceiver"/.test(man)) {
     '        </receiver>$1</application>');
 }
 if (!/android:name="\.ReminderZoneReceiver"/.test(man)) fail('AndroidManifest.xml: could not add the time-zone receiver');
+// Bin Labels: a label's QR opens leaflitter://colony/<bin id> (through site/leaflitter/c/), which opens that colony
+// (apps/isopod/src/isolabel.js, isoapp.js openLink). Every build, store builds too: it carries no test-only code.
+if (!/android:scheme="leaflitter"/.test(man)) {
+  man = man.replace(/(<activity\b[^>]*android:name="\.MainActivity"[\s\S]*?)(\s*)<\/activity>/,
+    '$1\n            <!-- Bin Labels: a label\'s QR code opens that colony (isolabel.js) -->\n' +
+    '            <intent-filter>\n' +
+    '                <action android:name="android.intent.action.VIEW" />\n' +
+    '                <category android:name="android.intent.category.DEFAULT" />\n' +
+    '                <category android:name="android.intent.category.BROWSABLE" />\n' +
+    '                <data android:scheme="leaflitter" android:host="colony" />\n' +
+    '            </intent-filter>$2</activity>');
+}
+if (!/android:scheme="leaflitter"/.test(man)) fail('AndroidManifest.xml: could not add the bin label link');
 // Leaflitter Pro through Google Play Billing (store builds), as Siphon's manifest says it
 if (!/com\.android\.vending\.BILLING/.test(man)) man = man.replace(/(\s*)<uses-permission android:name="android\.permission\.INTERNET" \/>/, '$1<uses-permission android:name="android.permission.INTERNET" />$1<uses-permission android:name="com.android.vending.BILLING" />');
 if (!/com\.android\.vending\.BILLING/.test(man)) fail('AndroidManifest.xml: could not add the BILLING permission');

@@ -871,7 +871,7 @@ class IsopodRoomCard extends RoomCardBase {
     const row = (e, sale) => ({
       item: e.item, date: e.date, sortKey: e.sortKey, price: e.price, qty: e.qty, entity: e.species || "General", noTank: !e.species,
       cat: e.cat || (sale || e.species ? "Isopods" : "Other"), what: e.what || "", seller: e.seller || "", platform: e.platform || "",
-      ...(sale ? { buyer: e.buyer, isTrade: e.event === "Traded", fee: e.fee || 0 } : {}),
+      ...(sale ? { buyer: e.buyer, isTrade: e.event === "Traded", fee: (+e.fee || 0) + (e.item && e.item._d && e.item._d.doa && +e.item._d.doa.refund > 0 ? +e.item._d.doa.refund : 0) } : {}),
     });
     // a trade has no price; a sale or purchase saved without one is listed under Need A Look, not in the totals
     const moneySales = moneyEvs.filter((e) => (e.event === "Sold" && !e.noPrice) || e.event === "Traded").map((e) => row(e, true));
@@ -997,8 +997,57 @@ class IsopodRoomCard extends RoomCardBase {
       return true;
     } finally { s.busy = null; this._render(); }
   }
+  // the Sale form's collapsed "📦 Shipped" row (0 taps when not shipped): ship date, heat / cold pack, carrier, tracking.
+  // Saved on the sale entry as `ship` {date, pack: "heat"|"cold"|"", carrier, track} after it's logged (_logWith)
+  _shipHtml() {
+    const s = this._state, o = s.saleShip || {}, used = [...new Set(this._model().parsed.map((p) => p.item && p.item._d && p.item._d.ship && p.item._d.ship.carrier).filter(Boolean))];
+    const carriers = [...new Set([...used, "USPS", "UPS", "FedEx"])].slice(0, 12);
+    return `<details class="shiprow" id="sship" ${o.open ? "open" : ""} style="margin:6px 0 4px"><summary style="min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600">📦 Shipped (Optional)</summary>
+      <div class="row2"><label>Ship Date<input id="sh_date" type="date" value="${esc(o.date || todayStr())}"></label><label>Heat Or Cold Pack<select id="sh_pack"><option value="">No Pack</option><option value="heat" ${o.pack === "heat" ? "selected" : ""}>🔥 Heat Pack</option><option value="cold" ${o.pack === "cold" ? "selected" : ""}>❄️ Cold Pack</option></select></label></div>
+      <div class="row2"><label>Carrier<input id="sh_car" maxlength="40" list="sh_carl" autocomplete="off" placeholder="USPS, UPS, FedEx" value="${esc(o.carrier || "")}"></label><label>Tracking (Optional)<input id="sh_trk" maxlength="60" autocomplete="off" value="${esc(o.track || "")}"></label></div>
+      <datalist id="sh_carl">${carriers.map((c) => `<option value="${esc(c)}"></option>`).join("")}</datalist></details>`;
+  }
+  // what the Shipped row says: null when it's closed (not shipped), else {ship} or {err}
+  _shipRead() {
+    const r = this.shadowRoot, box = r.getElementById("sship");
+    if (!box || !box.open) return null;
+    const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+    const date = g("sh_date") || todayStr();
+    if (!realDate(date)) return { err: "⚠️ Ship Date Isn't A Real Date" };
+    if (daysBetween(todayStr(), date) > 30) return { err: "⚠️ Ship Date Can't Be More Than 30 Days Ahead" };
+    const ship = { date, pack: ["heat", "cold"].includes(g("sh_pack")) ? g("sh_pack") : "" };
+    const car = g("sh_car").slice(0, 40), trk = g("sh_trk").replace(/\s+/g, "").slice(0, 60);
+    if (car) ship.carrier = car; if (trk) ship.track = trk;
+    return { ship };
+  }
+  // a short line for a shipped sale: "📦 Shipped Dec 26 · Heat Pack · USPS"
+  _shipTxt(sh) { return sh && typeof sh === "object" ? [`📦 Shipped${sh.date ? ` ${prettyShort(sh.date)}` : ""}`, sh.pack === "heat" ? "Heat Pack" : sh.pack === "cold" ? "Cold Pack" : "", sh.carrier || ""].filter(Boolean).join(" · ") : ""; }
+  // log an entry, then add fields the script doesn't take (a sale's ship) or do a step after it (a Top-Up's supply):
+  // one toast, and its Undo takes back both. after(result) → {note, undo} (undo → the words added to the Undo toast)
+  async _logWith(data, busyKey, after) {
+    const s = this._state;
+    s.busy = busyKey; this._render();
+    this._holdPush = true;
+    let r; try { r = await this._script("isopod_log", data); } finally { this._holdPush = false; s.busy = null; }
+    if (!r.ok) { this._toast(this._failTxt(r.error)); this._render(); return false; }
+    let x = {}; try { x = (await after(r)) || {}; } catch (e) { x = { note: ` · ⚠️ ${e.message || e}` }; }
+    this._toastUndo(`✅ Logged: ${r.summary}${r.note ? ` · ${r.note}` : ""}${x.note || ""}`, I_LOG, r.id, x.undo);
+    this._render();
+    return true;
+  }
+  // add fields to a log entry by its id (the newest copy of the list)
+  async _patchEntry(id, patch) {
+    const log = (await this._fresh(I_LOG)) || this._items(I_LOG), it = log.find((x) => parse(x.description).id === id);
+    if (!it) throw new Error("The Entry Wasn't Found");
+    const d = { ...parse(it.description) };
+    for (const [k, v] of Object.entries(patch)) { if (v == null) delete d[k]; else d[k] = v; }
+    await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: it.uid, description: JSON.stringify(this._stamp(I_LOG, d)) });
+    return d;
+  }
   _saleCfg(live) {
+    if (this._state.modal !== "sale") this._state.saleShip = null;
     return {
+      extraHtml: this._shipHtml(),
       hasTrade: true,
       cats: I_SALE_CATS,
       forLabel: "Bin",
@@ -1021,7 +1070,16 @@ class IsopodRoomCard extends RoomCardBase {
         if (fee) d.fee = fee;
         if (date && date !== todayStr()) d.date = date;
         const over = forVal && qty ? this._overCount(forVal, qty) : ""; if (over) { this._refuse(over); return false; }
-        return this._logVia("isopod_log", d, "sale", I_LOG, forVal ? this._countNote(forVal, d.event, qty) : "");
+        const sh = isTrade && !this.shadowRoot.getElementById("sship") ? null : this._shipRead();
+        if (sh && sh.err) { this._refuse(sh.err.replace(/^⚠️ /, "")); return false; }
+        if (!sh) return this._logVia("isopod_log", d, "sale", I_LOG, forVal ? this._countNote(forVal, d.event, qty) : "");
+        const cn = forVal ? this._countNote(forVal, d.event, qty) : "";
+        const ok = await this._logWith(d, "sale", async (res) => {
+          try { await this._patchEntry(res.id, { ship: sh.ship }); return { note: ` · ${this._shipTxt(sh.ship)}${cn}` }; }
+          catch (e) { return { note: ` · ⚠️ Shipping Not Saved: ${e.message || e}${cn}` }; }
+        });
+        if (ok) this._state.saleShip = null;
+        return ok;
       },
     };
   }
@@ -1258,10 +1316,29 @@ class IsopodRoomCard extends RoomCardBase {
     if (!l.length && !this._state.supShow) return "";
     const rows = l.map((x) => {
       const d = x._d, low = this._supLow(x), exp = this._supExp(x), q = d.qty === "" || d.qty == null ? "—" : `${fmtCount(+d.qty || 0)}${d.unit ? ` ${d.unit}` : ""}`;
-      const bits = [low ? `<span class="badge warn">Low</span>` : "", exp ? `<span class="badge warn">${daysBetween(todayStr(), d.expires) < 0 ? "Expired" : `Expires ${esc(prettyIn(d.expires))}`}</span>` : ""].join(" ");
+      const bits = [low ? `<span class="badge warn">Low</span>` : "", exp ? `<span class="badge warn">${daysBetween(todayStr(), d.expires) < 0 ? "Expired" : `Expires ${esc(prettyIn(d.expires))}`}</span>` : "", this._supPrepTxt(d) ? `<small class="muted">${esc(this._supPrepTxt(d))}</small>` : ""].filter(Boolean).join(" ");
       return `<div class="kv sup suprow"><span><b>${esc(x.summary)}</b> ${bits}</span><span>${esc(q)} <button class="link small" data-supused="${esc(x.uid)}" aria-label="Used One: ${esc(x.summary)}">− Used</button> <button class="link small" data-supbought="${esc(x.uid)}" aria-label="Bought One: ${esc(x.summary)}">+ Bought</button> <button class="del" data-supedit="${esc(x.uid)}" aria-label="Edit ${esc(x.summary)}">✏️</button></span></div>`;
     }).join("");
-    return `${this._sect("Supplies", { major: true, right: `<button class="link small" id="supadd">➕ Supply</button>` })}${rows || `<div class="muted">No Supplies Yet</div>`}`;
+    const shop = l.some((x) => this._supLow(x) || this._supExp(x)) ? `<button class="link small" id="supshop">🛒 Copy Shopping List</button> ` : "";
+    return `${this._sect("Supplies", { major: true, right: `${shop}<button class="link small" id="supadd">➕ Supply</button>` })}${rows || `<div class="muted">No Supplies Yet</div>`}`;
+  }
+  // a batch's "Baked Dec 20" (Supplies: Prepared date and how)
+  _supPrepTxt(d) { if (!d || !realDate(d.prepared)) return ""; const how = { baked: "Baked", frozen: "Frozen", bought: "Bought Ready" }[d.prep] || "Prepared"; return `${how} ${prettyShort(d.prepared)}`; }
+  // Supplies → 🛒 Copy Shopping List: the low and expiring supplies as plain text
+  _supShopText() {
+    const l = this._supplies().filter((x) => this._supLow(x) || this._supExp(x));
+    const line = (x) => { const d = x._d, q = d.qty === "" || d.qty == null ? "" : `${fmtCount(+d.qty || 0)}${d.unit ? ` ${d.unit}` : ""}`; const why = this._supExp(x) ? (daysBetween(todayStr(), d.expires) < 0 ? "Expired" : `Expires ${prettyShort(d.expires)}`) : q ? `${q} Left` : "Out"; return `☐ ${x.summary} (${why})`; };
+    return l.length ? `🛒 Shopping List · ${prettyShort(todayStr())}\n${l.map(line).join("\n")}` : "";
+  }
+  async _supShop() {
+    const t = this._supShopText();
+    if (!t) { this._toast("✅ Nothing Is Low: No Shopping List Needed"); return; }
+    const n = t.split("\n").length - 1;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(t);
+      else { const x = document.createElement("textarea"); x.value = t; document.body.appendChild(x); x.select(); const ok = document.execCommand && document.execCommand("copy"); x.remove(); if (!ok) throw new Error("this browser won't copy"); }
+      this._toast(`✅ Copied A Shopping List Of ${n} ${n === 1 ? "Supply" : "Supplies"}`);
+    } catch (e) { this._toast(`⚠️ Couldn't Copy: ${e.message || e}`); }
   }
   _supplyModalHtml(x) {
     const d = (x && x._d) || {}, s = this._state;
@@ -1269,6 +1346,7 @@ class IsopodRoomCard extends RoomCardBase {
       <label>Name<input id="su_name" value="${esc(x ? x.summary : "")}" placeholder="Leaf Litter"></label>
       <div class="row2"><label>On Hand<input id="su_qty" inputmode="decimal" value="${esc(d.qty ?? "")}" placeholder="2"></label><label>Unit<input id="su_unit" value="${esc(d.unit ?? "")}" placeholder="Bags"></label></div>
       <div class="row2"><label>Low At<input id="su_low" inputmode="decimal" value="${esc(d.low ?? "")}" placeholder="1"></label><label>Expires<input id="su_exp" type="date" value="${esc(d.expires ?? "")}"></label></div>
+      <div class="row2"><label>Prepared (Optional)<input id="su_prep" type="date" value="${esc(d.prepared ?? "")}"></label><label>How<select id="su_how"><option value="">—</option>${[["baked", "Baked"], ["frozen", "Frozen"], ["bought", "Bought Ready"]].map(([v, t]) => `<option value="${v}" ${d.prep === v ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>
       <label>Note<input id="su_note" value="${esc(d.note ?? "")}"></label>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="sucancel">Cancel</button><button class="primary" id="susave">Save</button></div>
       ${x ? `<button class="link danger" id="sudel">${s.confirmSupDel === x.uid ? "Tap Again To Delete" : "🗑️ Delete"}</button>` : ""}</div></div>`;
@@ -1281,13 +1359,14 @@ class IsopodRoomCard extends RoomCardBase {
     const q = readNum(g("su_qty"), "amount", "On Hand"); if (q.err) { this._toast(q.err); return; }
     const lo = readNum(g("su_low"), "amount", "Low At"); if (lo.err) { this._toast(lo.err); return; }
     if (!this._okDate(g("su_exp"), { future: true, label: "Expires Date" })) return;
+    if (!this._okDate(g("su_prep"), { label: "Prepared Date" })) return;
     // edit: start from the supply as it is now and change only what was retyped since the form opened (a Used / Bought meanwhile stays)
     const now = x ? (this._supplies().find((y) => y.uid === x.uid) || x) : null;
     const d = { ...((now && now._d) || { id: `sup-${Date.now().toString(36)}` }) };
     const was = (x && s.supBase && s.supBase.uid === x.uid) ? s.supBase.d : (x ? x._d : {});
     const same = (k, v) => x && String(v ?? "") === String(was[k] ?? "");
     const set = (k, v) => { if (same(k, v)) return; if (v === "" || v == null) delete d[k]; else d[k] = v; };
-    set("qty", q.v); set("unit", g("su_unit")); set("low", lo.v); set("expires", g("su_exp")); set("note", g("su_note"));
+    set("qty", q.v); set("unit", g("su_unit")); set("low", lo.v); set("expires", g("su_exp")); set("prepared", g("su_prep")); set("prep", ["baked", "frozen", "bought"].includes(g("su_how")) ? g("su_how") : ""); set("note", g("su_note"));
     d.updated = Date.now();
     // a second tap while the first save is on its way adds nothing
     if (s.supSaving) return;
@@ -1533,6 +1612,24 @@ class IsopodRoomCard extends RoomCardBase {
     if (q != null) payload.quantity = q;
     if (note) payload.note = note;
     if (dt && dt !== todayStr()) payload.date = dt;
+    const sup = event === "Litter / Substrate Top-Up" && val("fsup") ? this._supplies().find((x) => x.uid === val("fsup")) : null;
+    if (sup) {
+      // which batch went in (for when mites show up), and 1 off its On Hand; Undo puts both back
+      const from = `From ${sup.summary}${this._supPrepTxt(sup._d) ? ` (${this._supPrepTxt(sup._d)})` : ""}`;
+      payload.note = note ? `${note} · ${from}` : from;
+      const ok = await this._logWith(payload, name, async () => {
+        const now = this._supplies().find((x) => x.uid === sup.uid); if (!now) return { note: ` · ⚠️ ${sup.summary} Isn't A Supply Any More` };
+        if (now._d.qty === "" || now._d.qty == null) return {};
+        const was = now._d.qty, n = Math.max(0, Math.round(((+was || 0) - 1) * 1000) / 1000);
+        try { await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: now.uid, description: JSON.stringify(this._stamp(I_SUP, { ...now._d, qty: n, updated: Date.now() })) }); }
+        catch (e) { return { note: ` · ⚠️ ${sup.summary} Not Taken Off: ${e.message || e}` }; }
+        return { note: ` · ${sup.summary} Now ${fmtCount(n)}${now._d.unit ? ` ${now._d.unit}` : ""}${this._supLow({ _d: { ...now._d, qty: n } }) ? " (Low)" : ""}`, undo: async () => {
+          try { const cur = this._supplies().find((x) => x.uid === now.uid); if (!cur) return ""; await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: now.uid, description: JSON.stringify(this._stamp(I_SUP, { ...cur._d, qty: +cur._d.qty === n ? was : (+cur._d.qty || 0) + 1, updated: Date.now() })) }); return ` · ${sup.summary} Back To ${fmtCount(+was || 0)}`; }
+          catch (e) { return ` · ⚠️ ${sup.summary} Not Put Back: ${e.message || e}`; } } };
+      });
+      if (ok) ["qty", "fnote"].forEach((id) => { const el = r.getElementById(id); if (el) el.value = ""; });
+      return ok;
+    }
     const ok = await this._logVia("isopod_log", payload, name, I_LOG, this._countNote(name, event, q));
     if (ok) ["qty", "fnote"].forEach((id) => { const el = r.getElementById(id); if (el) el.value = ""; });
     return ok;
@@ -1691,6 +1788,7 @@ class IsopodRoomCard extends RoomCardBase {
         ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}">` : ""}
         ${ev === "Split" ? `<label>Into<select id="fsplit">${bins.filter((x) => !x._d.archived && x.summary !== name).map((x) => `<option value="${esc(x.summary)}">${esc(x.summary)}</option>`).join("")}<option value="${I_NEW_BIN}">➕ New Bin</option></select></label><input id="fsplitnew" placeholder="New Bin Name (For ➕ New Bin)">` : ""}
         <input id="fnote" placeholder="${esc(np)}">
+        ${ev === "Litter / Substrate Top-Up" && this._supplies().length ? `<label>From Supply (Optional, Takes 1 Off)<select id="fsup"><option value="">—</option>${this._supplies().map((x) => `<option value="${esc(x.uid)}">${esc(x.summary)}${this._supPrepTxt(x._d) ? ` (${esc(this._supPrepTxt(x._d))})` : ""}${x._d.qty !== "" && x._d.qty != null ? ` · ${esc(fmtCount(+x._d.qty || 0))} Left` : ""}</option>`).join("")}</select></label>` : ""}
         <input id="fdate" type="date" value="${todayStr()}" aria-label="Date">
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
       const recentAll = parsed
@@ -1764,6 +1862,11 @@ class IsopodRoomCard extends RoomCardBase {
     this._bindCommon("isopod_assistant");
     this._bindPurchase(buyCfg);
     this._bindSale(saleCfg);
+    // the Sale form's 📦 Shipped row keeps what's typed (and whether it's open) over a redraw
+    const shKeep = () => { const g = (id) => (r.getElementById(id) ? r.getElementById(id).value : ""); const box = r.getElementById("sship"); if (box) s.saleShip = { open: box.open, date: g("sh_date"), pack: g("sh_pack"), carrier: g("sh_car"), track: g("sh_trk") }; };
+    r.getElementById("sship")?.addEventListener("toggle", shKeep);
+    ["sh_date", "sh_pack", "sh_car", "sh_trk"].forEach((id) => r.getElementById(id)?.addEventListener("input", shKeep));
+    r.getElementById("sh_pack")?.addEventListener("change", shKeep);
     r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => {
       Object.assign(s, { open: el.dataset.open, modal: null, ev: EVENTS[0], confirmDel: null, editing: null, confirmArch: null, editLog: null, recentN: 12, fromSearch: s.modal === "search", editCare: null, arriving: null, confirmCancelOrder: null });
       this._render();
@@ -1771,6 +1874,7 @@ class IsopodRoomCard extends RoomCardBase {
     r.getElementById("exportopen")?.addEventListener("click", () => { Object.assign(s, { modal: "export", open: null }); this._render(); });
     r.querySelectorAll("[data-exdl]").forEach((el) => el.addEventListener("click", () => this._exDownload(el.dataset.exdl)));
     r.querySelectorAll("[data-excopy]").forEach((el) => el.addEventListener("click", () => this._exCopy(el.dataset.excopy)));
+    r.getElementById("supshop")?.addEventListener("click", this._once("supshop", () => this._supShop()));
     r.getElementById("supadd")?.addEventListener("click", () => { Object.assign(s, { modal: "supply", supEdit: null, open: null }); this._render(); });
     r.getElementById("supshow")?.addEventListener("click", () => { Object.assign(s, { modal: "supply", supEdit: null, open: null }); this._render(); });
     r.querySelectorAll("[data-supedit]").forEach((el) => el.addEventListener("click", () => { const x = this._supplies().find((y) => y.uid === el.dataset.supedit); Object.assign(s, { modal: "supply", supEdit: el.dataset.supedit, supBase: x ? { uid: x.uid, d: { ...x._d } } : null, open: null, confirmSupDel: null }); this._render(); }));
