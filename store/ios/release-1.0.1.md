@@ -10,6 +10,7 @@ number stays automatic: 5000 + Codemagic's counter.
 Thanks for trying Siphon! New in this update:
 
 • Much quicker in big fish rooms, with lots of tanks and photos.
+• Bigger care guides: 745 fish and invertebrates and 303 plants, each checked against trusted sources.
 • Quick Actions and Siri for logging and what's due today.
 • A Test Timer on the Water Test form, and Will It Fit? now counts all your fish together.
 • Share Tank says Saltwater or Brackish for reef and brackish tanks.
@@ -17,7 +18,7 @@ Thanks for trying Siphon! New in this update:
 • Better VoiceOver, clearer large text, and bottom sheets stay above the keyboard.
 ```
 
-(496 characters; App Store Connect allows 4,000.) Updated 2026-12-25 with everything merged into `main` since this file was
+(599 characters; App Store Connect allows 4,000.) Updated 2026-12-25 with everything merged into `main` since this file was
 first written (shortcuts, Test Timer, Will It Fit?, reminders, the speed work); the same text and its sources are in
 `store/update2-whats-new.md`. 1.0.1 is built from `main` (step 3), so it carries all of it. If it is ever built from an
 older commit, check that list first and drop the bullets that aren't in that build.
