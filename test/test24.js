@@ -360,6 +360,12 @@ w.Date.now = () => DEC13_NOON;
       "+2 More Tuesday · 1 Dec 25",
       "remaining packages counted and grouped by due label"
     );
+    // A live package weeks away shows its date, not a bare weekday
+    const pc = Object.create(pkgSec.getRootNode().host), live = (due) => ({ uid: due, summary: "Fish", status: "needs_action", due, description: "Live: yes" });
+    const nowD = new Date(Date.now()), iso = (n) => { const d = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    pc._pkgItems = { x: [live(iso(2)), live(iso(18))] };
+    const tags = [...pc._renderPackages({ entity: "x", title: "P" }, 0, null).matchAll(/class="tag">([^<]*)</g)].map((m) => m[1]);
+    assert.ok(/^[A-Z][a-z]{2}$/.test(tags[0]) && /^[A-Z][a-z]{2} \d+$/.test(tags[1]), tags.join());
 
     // Cleanup disconnects subscriptions
     card.remove();

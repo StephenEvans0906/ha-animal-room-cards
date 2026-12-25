@@ -2797,7 +2797,7 @@ class MorningBriefCard extends HTMLElement {
           tileId,
           icon: "mdi:account-alert",
           title,
-          rightMeta: writtenDate && now.getTime() - writtenDate.getTime() > 6 * 3600000 ? `<span class="meta">From ${esc(fmtTime(writtenDate))}</span>` : "",
+          rightMeta: writtenDate && now.getTime() - writtenDate.getTime() > 6 * 3600000 ? `<span class="meta">From ${esc(fmtTime(writtenDate).toUpperCase())}</span>` : "",
           edgeCls,
           stats: needsStats,
           bodyHtml: `<div class="lines">${linesHtml}${claudeHintHtml}</div>`,
@@ -4136,6 +4136,7 @@ ha-card {
   cursor: pointer;
 }
 .weekly-left { padding: 0 16px 14px; }
+.lrow:has(> .done-btn) { flex-wrap: nowrap; }
 .done-btn {
   flex: 0 0 auto;
   min-width: 44px;

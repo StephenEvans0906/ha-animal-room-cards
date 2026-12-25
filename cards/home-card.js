@@ -1791,7 +1791,9 @@ class HomeCard extends HTMLElement {
     if (live.length > 0) {
       if (parts.length > 0) parts.push(`<div class="sep"></div>`);
       for (const r of live) {
-        const tag = r.dueDate ? DAYS_SHORT[r.dueDate.getDay()] : "";
+        // A bare weekday only means something inside the coming week
+        const far = r.dueDate ? dayDiff(today, r.dueDate) : 0;
+        const tag = !r.dueDate ? "" : far >= 0 && far < 7 ? DAYS_SHORT[r.dueDate.getDay()] : this._pkgDayLabel(r.dueDate, today).label;
         const what = `${r.summary} · Bring In On Arrival`;
         const tagHtml = tag ? `<span class="tag">${esc(tag)}</span>` : "";
         parts.push(
