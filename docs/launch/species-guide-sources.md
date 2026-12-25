@@ -534,7 +534,7 @@ Entries marked *approximate* had fewer than two reachable sources (sometimes onl
 
 - **African Clawed Frog** (*Xenopus laevis*, `african-clawed-frog`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Xenopus_laevis)
 - **African Dwarf Frog** (*Hymenochirus boettgeri*, `african-dwarf-frog`): [Wikipedia](https://en.wikipedia.org/wiki/Hymenochirus_boettgeri), [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/caring-african-dwarf-frogs)
-- **Axolotl** (*Ambystoma mexicanum*, `axolotl`): [Wikipedia](https://en.wikipedia.org/wiki/Ambystoma_mexicanum)
+- **Axolotl** (*Ambystoma mexicanum*, `axolotl`): [Wikipedia](https://en.wikipedia.org/wiki/Ambystoma_mexicanum), [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/40-gallon-oddball-fish)
 - **Fire Belly Newt** (*Cynops orientalis*, `fire-belly-newt`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Cynops_orientalis)
 - **Japanese Fire Belly Newt** (*Cynops pyrrhogaster*, `japanese-fire-belly-newt`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Cynops_pyrrhogaster)
 - **Rubber Eel** (*Typhlonectes natans*, `rubber-eel`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Typhlonectes_natans)
@@ -559,7 +559,7 @@ Entries marked *approximate* had fewer than two reachable sources (sometimes onl
 - **Pinocchio Shrimp** (*Caridina gracilirostris*, `pinocchio-shrimp`): [Wikipedia](https://en.wikipedia.org/wiki/Caridina_gracilirostris), [Wikipedia](https://en.wikipedia.org/wiki/Caridina)
 - **Rili Shrimp** (*Neocaridina davidi*, `rili-shrimp`): [Wikipedia](https://en.wikipedia.org/wiki/Neocaridina_davidi), [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/cherry-shrimp-care), [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/freshwater-dwarf-shrimp)
 - **Snowball Shrimp** (*Neocaridina davidi*, `snowball-shrimp`): [Wikipedia](https://en.wikipedia.org/wiki/Neocaridina_davidi), [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/cherry-shrimp-care), [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/freshwater-dwarf-shrimp)
-- **Sulawesi Cardinal Shrimp** (*Caridina dennerli*, `sulawesi-cardinal-shrimp`): [Wikipedia](https://en.wikipedia.org/wiki/Caridina_dennerli), [Wikipedia](https://en.wikipedia.org/wiki/Caridina)
+- **Sulawesi Cardinal Shrimp** (*Caridina dennerli*, `sulawesi-cardinal-shrimp`): [Wikipedia](https://en.wikipedia.org/wiki/Caridina_dennerli), [Wikipedia](https://en.wikipedia.org/wiki/Caridina), [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/warm-water-fish)
 - **Sulawesi Harlequin Shrimp** (*Caridina woltereckae*, `sulawesi-harlequin-shrimp`): [Wikipedia](https://en.wikipedia.org/wiki/Caridina_woltereckae), [Wikipedia](https://en.wikipedia.org/wiki/Caridina)
 - **Taiwan Bee Shrimp** (*Caridina logemanni*, `taiwan-bee-shrimp`): [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/freshwater-dwarf-shrimp), [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/top-5-freshwater-shrimp), [Wikipedia](https://en.wikipedia.org/wiki/Caridina_cantonensis)
 - **Tangerine Tiger Shrimp** (*Caridina serrata*, `tangerine-tiger-shrimp`): [Wikipedia](https://en.wikipedia.org/wiki/Caridina_cantonensis), [Wikipedia](https://en.wikipedia.org/wiki/Caridina), [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/freshwater-dwarf-shrimp)
@@ -594,7 +594,7 @@ Entries marked *approximate* had fewer than two reachable sources (sometimes onl
 - **Apricot Crayfish** (*Cherax holthuisi*, `apricot-crayfish`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Cherax_holthuisi)
 - **Cajun Dwarf Crayfish** (*Cambarellus shufeldtii*, `cajun-dwarf-crayfish`): [Wikipedia](https://en.wikipedia.org/wiki/Cambarellus_shufeldtii), [Wikipedia](https://en.wikipedia.org/wiki/Cambarellus)
 - **CPO Crayfish** (*Cambarellus patzcuarensis*, `cpo-crayfish`): [Wikipedia](https://en.wikipedia.org/wiki/Cambarellus_patzcuarensis), [Wikipedia](https://en.wikipedia.org/wiki/Cambarellus)
-- **Electric Blue Crayfish** (*Procambarus alleni*, `electric-blue-crayfish`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Procambarus_alleni)
+- **Electric Blue Crayfish** (*Procambarus alleni*, `electric-blue-crayfish`): [Wikipedia](https://en.wikipedia.org/wiki/Procambarus_alleni), [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/30-gallon-oddball-fish)
 - **Marbled Crayfish** (*Procambarus virginalis*, `marbled-crayfish`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Procambarus_virginalis)
 - **Red Claw Crayfish** (*Cherax quadricarinatus*, `red-claw-crayfish`): [Wikipedia](https://en.wikipedia.org/wiki/Cherax_quadricarinatus), [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/freshwater-dwarf-shrimp)
 - **Red Swamp Crayfish** (*Procambarus clarkii*, `red-swamp-crayfish`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Procambarus_clarkii)
@@ -636,7 +636,7 @@ Entries marked *approximate* had fewer than two reachable sources (sometimes onl
 
 - **Fiddler Crab** (*Uca spp.*, `fiddler-crab`): [Wikipedia](https://en.wikipedia.org/wiki/Fiddler_crab), [Wikipedia](https://en.wikipedia.org/wiki/Leptuca)
 - **Rainbow Land Crab** (*Cardisoma armatum*, `rainbow-land-crab`): [Wikipedia](https://en.wikipedia.org/wiki/Cardisoma_armatum), [Wikipedia](https://en.wikipedia.org/wiki/Cardisoma)
-- **Red Claw Crab** (*Parasesarma bidens*, `red-claw-crab`) *approximate*: [Wikipedia](https://en.wikipedia.org/wiki/Parasesarma_bidens)
+- **Red Claw Crab** (*Parasesarma bidens*, `red-claw-crab`): [Wikipedia](https://en.wikipedia.org/wiki/Parasesarma_bidens), [Aquarium Co-Op](https://www.aquariumcoop.com/blogs/aquarium/brackish-aquarium)
 
 ## Saltwater Fish (109)
 

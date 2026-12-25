@@ -145,3 +145,47 @@ reef tank sizes could rarely be confirmed. Catalina Goby's cool range (60-72 °F
 - `test/test1141.js`: the Will It Fit? before-and-after above.
 - Updated for intended changes: test330 (size cap 320 → 460 KB, since the guide loads on first use; color lines), test331, test334, test335
   (Blue Dream now its own entry, Cherry Shrimp's new name), test470, test471 ("About" where a value is now less sure or now confirmed).
+
+
+## v2.1: Second Sources (Dec 2026)
+
+A second pass looked for a second site for the approximate invertebrates and amphibians, and for Stephen's Amano shrimp, nerite and
+mystery snails (cherry shrimp already had four sources and no "About" field). One research helper searched all 273 Aquarium Co-Op blog
+pages for every name and read the Wikipedia pages.
+
+- **Sources:** Shrimp Now is still a parked domain, Fishkeeping World is blocked from the session, and Josh's Frogs' pages are a
+  script-only shop with no care text, so the pass used the same four sites. Seriously Fish and FishBase don't cover invertebrates.
+- **Rule:** a field is firmed (no more "About") only when two sites give values that agree. A Co-Op page that agrees with a stored value
+  that Wikipedia doesn't give adds a second site but doesn't firm the field.
+- **No values changed**, so Will It Fit? doesn't change at all (test1141 still shows only the v2 changes).
+- **Stephen's animals:** Amano shrimp, nerite and mystery snail already had Wikipedia and their Co-Op care guides; no other page
+  settles their KH, temperature, GH or group size, so those stay "About". Axolotl gains Co-Op's 40 gallon oddball guide
+  (60-68 °F, pH 6.5-8.0, 9-12 in, all matching the guide); its tank size stays "About" (Co-Op's 40 gal is for two or three).
+- **Not settled:** Co-Op says keep Electric Blue Crayfish below 70 °F (guide 65-78 °F) and Sulawesi Cardinal Shrimp in GH 6-12 (guide
+  5-8); both stay as they were and "About". No Co-Op care values exist for the saltwater invertebrates or the newts.
+- **Not covered:** the 30 approximate fish (hybrids, trade names, rare imports) were left for a later pass.
+
+| | v2 | v2.1 |
+|---|---|---|
+| Approximate (sources doc) | 86 | 84 |
+| Entries given a second site | | 4 |
+| Values changed | | 0 |
+
+### Firmed In v2.1 (4)
+
+- `electric-blue-crayfish`: + Aquarium Co-Op 30 gallon oddball guide (4-6 in, 30 gal, keep one per tank: matches the guide); now two
+  sites, no longer approximate; size, tank and group stay "About" (Wikipedia gives none of them).
+- `red-claw-crab`: + Aquarium Co-Op brackish aquarium guide (salinity 1.004-1.012 around the guide's 1.005-1.008); now two sites, no
+  longer approximate; salinity stays "About" (a general brackish range).
+- `sulawesi-cardinal-shrimp`: + Aquarium Co-Op warm water fish guide (80-88 °F against Wikipedia's 81-88 °F, 1 in); its first site
+  was two Wikipedia pages. Tank size stays "About" (Co-Op only).
+- `axolotl`: + Aquarium Co-Op 40 gallon oddball guide (see above).
+
+### Now Fully Two-Site
+
+All four above have two sites (some fields still "About"). Still on one site but not marked approximate in v2 (a species page and its
+genus page on Wikipedia): pinocchio-shrimp, cpo-crayfish, cajun-dwarf-crayfish, fiddler-crab, vampire-crab, pearl-stingray, opae-ula, panther-crab, yellow-goldflake-shrimp, sulawesi-harlequin-shrimp, pagoda-snail, rainbow-land-crab.
+
+### Still Approximate (84)
+
+`acei-cichlid`, `african-clawed-frog`, `amiets-killifish`, `apricot-crayfish`, `arrow-crab`, `astraea-snail`, `babaulti-shrimp`, `black-devil-snail`, `blood-parrot-cichlid`, `blue-eye-cichlid`, `blue-leg-hermit-crab`, `blue-linckia-starfish`, `blue-phantom-pleco`, `bubble-tip-anemone`, `bumblebee-catfish`, `camel-shrimp`, `candy-cane-tetra`, `celebes-halfbeak`, `cerith-snail`, `chalinochromis`, `chocolate-chip-starfish`, `chopstick-snail`, `colombian-ramshorn`, `condy-anemone`, `coral-banded-shrimp`, `electric-blue-acara`, `emerald-crab`, `fairy-wrasse`, `feather-duster-worm`, `fighting-conch`, `fire-belly-newt`, `fire-shrimp`, `flowerhorn-cichlid`, `gold-laser-cory`, `harlequin-shrimp`, `hongi-cichlid`, `japanese-fire-belly-newt`, `japanese-trapdoor-snail`, `king-tiger-pleco`, `lapradei-bichir`, `limpet-nerite-snail`, `long-spined-urchin`, `marbled-crayfish`, `matano-crab`, `maxima-clam`, `nassarius-snail`, `peacock-cichlid`, `peacock-mantis-shrimp`, `peppermint-shrimp`, `piano-snail`, `pincushion-urchin`, `pistol-shrimp`, `pom-pom-crab`, `porcelain-crab`, `queen-arabesque-pleco`, `quilted-melania`, `red-head-tapajos`, `red-striped-eartheater`, `red-swamp-crayfish`, `rosy-loach`, `rubber-eel`, `ruby-red-dragonet`, `sally-lightfoot-crab`, `sand-sifting-starfish`, `saulosi-cichlid`, `scarlet-hermit-crab`, `scarlet-pleco`, `sea-hare`, `serpent-star`, `sexy-shrimp`, `sixspot-sleeper-goby`, `skunk-cleaner-shrimp`, `spanish-ribbed-newt`, `springers-dottyback`, `taiwan-reef-cichlid`, `thunderbolt-crayfish`, `tiger-tail-cucumber`, `trochus-snail`, `turbo-snail`, `tuxedo-urchin`, `umbee-cichlid`, `weitzmani-cory`, `whiptail-catfish`, `yabby`.

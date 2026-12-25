@@ -456,3 +456,73 @@ henkelianus, Nymphaea micrantha, erect moss, triangle moss; Lindernia anagallis 
 #### Evidence that did not match
 - Coop "baby-tears" page is Micranthemum umbrosum, not dwarf baby tears; not used.
 - Flowgrow Vallisneria spiralis page used for Tiger Val, and Sagittaria subulata page for Needle Leaf: species pages, not the cultivar.
+
+
+## v2.1: Second Sources (Dec 2026)
+
+A second pass looked for a second care source for every approximate plant and for Stephen's own plants (Dwarf Sagittaria,
+Dwarf Hairgrass, Anubias including Nangi, Java fern, crypts). Three research helpers worked by group (stems; crypts, swords,
+bulbs, grasses and carpets; epiphytes, mosses and floaters).
+
+- **Sources:** the same four sites. Aquasabi (aquasabi.com forwards to aquasabi.de, which the session can't reach) and Dennerle
+  (dennerle.com sells no plants now) gave nothing; Aquarium Co-Op's blog answered some fetches with a bot check or 429.
+- **Rule:** a field is firmed when two of Tropica, Flowgrow and Aquarium Co-Op agree (Wikipedia doesn't count). The stored value
+  is kept when it sits inside both, otherwise it moves to the overlap, and the field leaves `unc` (no more ≈). Where they disagree
+  the value stays as it was and stays ≈. Where three sources split two to one, the value was kept (Dwarf Hairgrass difficulty
+  stays medium because Co-Op says medium).
+- **Why so few plants left approximate:** Tropica and Co-Op publish no temperature or pH, so for nearly every plant Flowgrow is the
+  only source for both, and an entry needs light, CO2, growth, temperature and pH confirmed to drop "Approximate". The pass firmed
+  light, CO2, growth, difficulty and height instead.
+- **Dropped as too weak:** Murdannia Keisak CO2 (Flowgrow gives a mg/l figure, no category); Brazilian Pennywort light low → medium
+  (soft blog wording).
+
+| | v2 | v2.1 |
+|---|---|---|
+| Entries with a field firmed | | 30 |
+| Sources added to an entry | | 9 |
+| Approximate | 180 | 180 |
+| Two or more care sources | | 172 |
+| Fully two-source (not approximate, no ≈ field) | | 3 |
+
+### Firmed In v2.1 (30)
+
+- `anubias-glabra`: height [4,12] → [4,8]; firm height (height: Tropica 4-8 in (description) / Flowgrow 4-8 in)
+- `anubias-caladiifolia`: firm height (height: Tropica 4-6+ in (open-ended) / Flowgrow 4-15.5 in; stored 4-12 in fits both, kept)
+- `anubias-coffeefolia`: height [4,8] → [6,10]; firm height (height: Tropica 6-10 in / Flowgrow 4-10 in (Co-Op: over 10 in); ph still only Flowgrow)
+- `anubias-petite`: height [1,3] → [1,2]; firm height (height: Tropica under 2 in (about 1-2 in) / Co-Op about 2 in (its tissue-culture page says 2-4 in))
+- `anubias-nana`: height [2,5] → [2,4]; firm height (height: Tropica 2-4 in / Flowgrow 2-4 in; ph still only Flowgrow)
+- `bucephalandra-wavy-green`: +coop; firm height (height: Tropica 2-4 in / Co-Op 2-4 in (same taxon, B. pygmaea Bukit Kelam))
+- `cryptocoryne-spiralis`: firm growth (light low: Flowgrow/Co-Op (Tropica 'Red' medium); growth medium: Tropica/Flowgrow; difficulty easy: Flowgrow/Co-Op)
+- `cryptocoryne-balansae`: light medium → low; co2 helps → no; firm light,co2,growth,height (light low: Tropica/Flowgrow (Co-Op medium-high); co2 no: Tropica low/Flowgrow not necessary/Co-Op low-med; growth medium T/FG; height Tropica 8-12+ / Co-Op 7-23 in)
+- `cryptocoryne-parva`: height [1,3] → [2,3]; firm light,difficulty,height (light medium, difficulty medium, growth slow: Tropica/Flowgrow; co2 no: Tropica/Co-Op; height Tropica 2-4+ / Co-Op couple inches)
+- `dwarf-hairgrass`: height [3,6] → [4,6]; firm light,height (light medium: Flowgrow/Co-Op; growth medium: Tropica/Flowgrow; difficulty easy: Tropica/Flowgrow (Co-Op medium); height Tropica 4-6+ / Flowgrow 4-8 in; co2 disagrees (difficulty kept medium: Co-Op says medium))
+- `dwarf-sagittaria`: firm height (light low, growth fast: Tropica/Flowgrow; co2 no: Flowgrow/Co-Op (Tropica medium); easy: Tropica/Co-Op; height Tropica 2-12+ / Flowgrow 2-24 in)
+- `cryptocoryne-wendtii`: +tropica; firm height (Tropica (wendtii 'Green' cultivar) low/CO2 low/easy/4-12+ in / Co-Op low/none/easy/about 8 in)
+- `cryptocoryne-willisii`: +flowgrow (Tropica x willisii low/slow/easy / Flowgrow x willisii 'nevillii' low/slow/easy)
+- `lagenandra-meeboldii`: +flowgrow; firm height (Tropica slow/easy/4-8+ in / Flowgrow 'Red' slow/easy/4-8 in; light disagrees (low vs medium))
+- `dwarf-amazon-sword`: height [3,6] → [2,4]; firm height (growth slow: Tropica/Flowgrow; height Tropica 2-4+ / Flowgrow usually 2-4 in; light disagrees)
+- `green-tiger-lotus`: +coop; firm light,difficulty (Tropica N. lotus medium/CO2 low/medium / Co-Op tiger lotus (N. zenkeri, a lotus synonym) medium/none/medium)
+- `echinodorus-reni`: firm height (height Tropica 6-12+ in / Flowgrow young 4, grown leaves 10 in; light disagrees (low vs medium))
+- `giant-hairgrass`: +flowgrow (growth medium: Tropica / Flowgrow sp. 'montevidensis'; difficulty, height disagree)
+- `alternanthera-reineckii`: +flowgrow; +tropica; height [6,16] → [8,16]; firm co2,growth,difficulty,height (Co-Op Scarlet Temple (var. roseafolia): medium skill, CO2 recommended / Flowgrow 'Rosaefolia': medium, medium growth, 8-15.5 in / Tropica 'Pink': medium, medium, CO2 medium, 8-12+ in)
+- `rotala-rotundifolia`: height [6,20] → [8,20]; firm height (height: Flowgrow 8-31.5 in / Tropica 6-12+ in (light: Flowgrow medium vs Tropica low, left))
+- `rotala-blood-red`: firm light,co2 (light/CO2: Tropica 'Blood Red' medium/medium / Flowgrow (species page) medium-high, 10-40 mg/l)
+- `ludwigia-super-red`: firm height (height: Flowgrow 8-19.5 in / Tropica 4-12+ in (light, CO2, growth disagree, left))
+- `ludwigia-peruensis`: firm co2,growth (CO2/growth: Tropica medium/medium / Flowgrow 20-40 mg/l, medium)
+- `hygrophila-araguaia`: firm co2 (CO2: Tropica medium / Flowgrow 25-40 mg/l (light medium vs high, left))
+- `cabomba-aquatica`: firm light (light: Tropica medium / Flowgrow medium-high (CO2, growth, difficulty disagree))
+- `bacopa-salzmannii`: firm co2 (light/CO2: Tropica 'Purple' medium/medium / Flowgrow (species) medium-high, 10-40 mg/l)
+- `ammannia-crassicaulis`: firm co2 (CO2: Tropica medium / Flowgrow 20-40 mg/l (light medium vs high, left))
+- `lindernia-rotundifolia`: firm light (light: Co-Op 'Watermelon' medium / Flowgrow medium-high (Tropica says low))
+- `ludwigia-repens-red`: firm light (light: Co-Op 'Red' medium-high / Flowgrow (species) medium-high)
+- `hygrophila-compact`: +flowgrow (CO2: Tropica low (none) / Flowgrow 'Kompakt' 10-40 mg/l; t/pH only Flowgrow (75-82 °F, pH 5.5-7.5); light, growth, difficulty disagree)
+
+### Now Fully Two-Source (3)
+
+Every field backed by two care sources: `anubias-petite`, `anubias-caladiifolia`, `anubias-glabra`. New in v2.1: `anubias-glabra`, `anubias-caladiifolia`, `anubias-petite`.
+
+### Still Approximate (180)
+
+Unchanged list (see "All approximate ids" above): no approximate plant gained both a second temperature and a second pH source.
+Stephen's Anubias Nangi stays approximate (its own Flowgrow page now replaces the *A. gilletii* page; temperature, pH and height
+are Flowgrow only), as do Cryptocoryne Wendtii (base), Red and Brown (Co-Op only, or Tropica's 'Green' cultivar).
