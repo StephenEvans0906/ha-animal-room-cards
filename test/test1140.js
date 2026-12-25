@@ -9,15 +9,15 @@ assert.ok(L.length >= 700, `700+ species (${L.length})`);
 const old = require("./fixtures/species-v1-ids.json");
 assert.deepStrictEqual(old.filter((id) => !S.byId(id)), [], "old ids kept");
 // provenance on every entry: known sites, real page keys, the month checked
-assert.ok(T && ["sf", "fb", "wp", "ac"].every((k) => T[k] && T[k].name && /^https:\/\//.test(T[k].url)), "the sources table");
+assert.ok(T && ["sf", "fb", "wp", "ac", "la", "ag"].every((k) => T[k] && T[k].name && /^https:\/\//.test(T[k].url)), "the sources table");
 const noSrc = [], badSrc = [];
 for (const s of L) {
   if (!Array.isArray(s.src) || !s.src.length) { noSrc.push(s.id); continue; }
-  for (const k of s.src) if (!/^(sf|fb|wp|ac):[^\s:]+$/.test(k)) badSrc.push(`${s.id}: ${k}`);
+  for (const k of s.src) if (!/^(sf|fb|wp|ac|la|ag):[^\s:]+$/.test(k)) badSrc.push(`${s.id}: ${k}`);
   assert.strictEqual(s.checked, "2026-12", s.id + ": checked Dec 2026");
   const src = S.sources(s);
   assert.ok(src && src.sites.length === s.src.length && /^Sources: [A-Z].* · Checked Dec 2026$/.test(src.line), s.id + ": " + (src && src.line));
-  assert.ok(src.sites.every((x) => /^https:\/\/(www\.seriouslyfish\.com|www\.fishbase\.se|en\.wikipedia\.org|www\.aquariumcoop\.com)\//.test(x.url)), s.id + ": source URLs");
+  assert.ok(src.sites.every((x) => /^https:\/\/(www\.seriouslyfish\.com|www\.fishbase\.se|en\.wikipedia\.org|www\.aquariumcoop\.com|www\.liveaquaria\.com|www\.aquariumglaser\.de)\//.test(x.url)), s.id + ": source URLs");
 }
 assert.deepStrictEqual(noSrc, [], "every entry has a source");
 assert.deepStrictEqual(badSrc, [], "source keys are site:page");

@@ -26,7 +26,7 @@ for (const id of firmed) {
   for (const x of S.sources(s).sites) assert.ok(line.includes(x.url), `${id} lists ${x.url}`);
 }
 // the doc's still-approximate entries match the sources doc
-const still = list("Still Approximate");
+const still = [...rep.split("### Still Approximate").pop().split("\n### ")[0].matchAll(/`([a-z0-9-]+)`/g)].map((x) => x[1]); // (the latest pass's list)
 const marked = doc.filter((x) => x.startsWith("- **") && /\*approximate\*/.test(x)).map((x) => /`([a-z0-9-]+)`\)/.exec(x)[1]);
 assert.deepStrictEqual([...still].sort(), [...marked].sort(), "still approximate list = sources doc marks");
 // Stephen's animals

@@ -9,7 +9,7 @@ const L = P.list, SRC = global.window.PLANT_SRC;
 assert.ok(L.length >= 300, `300+ plants (${L.length})`);
 // the source table: reachable care sites only, each with a name and an https URL
 assert.ok(SRC && typeof SRC === "object", "PLANT_SRC table");
-const HOSTS = { tropica: "tropica.com", flowgrow: "www.flowgrow.de", coop: "www.aquariumcoop.com", wiki: "en.wikipedia.org" };
+const HOSTS = { tropica: "tropica.com", flowgrow: "www.flowgrow.de", coop: "www.aquariumcoop.com", wiki: "en.wikipedia.org", liveaquaria: "www.liveaquaria.com", aquasabi: "www.aquasabi.de", glaser: "www.aquariumglaser.de" }; // (v2.2 added the last three)
 for (const [k, v] of Object.entries(SRC)) {
   assert.ok(HOSTS[k], `known source key ${k}`);
   assert.ok(typeof v.n === "string" && v.n && new URL(v.url).host === HOSTS[k] && v.url.startsWith("https://"), `source ${k}`);

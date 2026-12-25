@@ -272,3 +272,69 @@ Good lists that changed (55 species; removed tankmates, then any that moved up i
 - **Apricot Crayfish** (`apricot-crayfish`): no longer lists Black Skirt Tetra, Lionhead Cichlid, Three Spot Gourami, Buenos Aires Tetra, Tiger Barb, American Flagfish, Banded Gourami, Redtail Splitfin.
 - **Matano Crab** (`matano-crab`): no longer lists Three Spot Gourami, Knife Livebearer, Honduran Red Point, Kissing Gourami, Zebra Obliquidens, Blue-Eyed Cichlid, Redhead Cichlid.
 - **Rainbow Goodeid** (`rainbow-goodeid`): no longer lists Red Swamp Crayfish; now lists Empire Gudgeon.
+
+
+## v2.2: LiveAquaria And Aquarium Glaser (Dec 2026)
+
+Two research helpers checked the approximate and one-site entries (70 invertebrates and amphibians, 33 fish), Stephen's first, against
+LiveAquaria (product pages: temperature, pH, maximum size, minimum tank, care level) and Aquarium Glaser (fish archive: size, temperature,
+pH, notes). Planet Inverts is a parked domain.
+
+- **Rule:** a field is firmed when two sites agree. Values move only where two independent sites agree and the stored value fits neither:
+  Whiptail Catfish (Red Lizard, L010a) 73-79 → 76-82 °F and 5 → 4 in; Celebes Halfbeak 68-77 → 68-75 °F (Glaser and FishBase); Lapradei
+  Bichir 30 → 29 in; Hongi 6 → 5 in; Fighting Conch 5 → 4 in; Pom Pom Crab 1.2 → 1 in; Condy Anemone 16 → 12 in.
+- Will It Fit? doesn't swing: test1141 still shows only the explained changes (25 of 3,781, none from v2.2).
+- **Not applied:** single-site suggestions (Red Head Tapajos size, Amiet's Killifish temperament, Pagoda Snail pH), Redstriped Eartheater
+  (LiveAquaria's page is labelled *Gymnogeophagus*), Bumblebee Catfish (Glaser mixes two *Microglanis*), and disagreements (Blue Phantom
+  and Queen Arabesque Plecos' temperatures, reef temperatures, where LiveAquaria gives 72-78 °F).
+- **"Approximate"** means fewer than two sites (as in v2); a second site that disagrees leaves those fields "About".
+- **Stephen's animals:** Betta and Endlicher's Bichir checked against Aquarium Glaser: values confirmed. (Seriously Fish asks for an 84 × 48 in
+  base for an adult bichir, about 600 gal; the guide's 200 gal is a floor, already "About".) Nerite Snail adds two LiveAquaria pages; its
+  temperature stays "About" (LiveAquaria 65-85 °F for the zebra nerite against Wikipedia's 72-79 °F). Cherry shrimp, Amano shrimp, mystery
+  snail and axolotl: nothing new to add.
+
+| | v2.1 | v2.2 |
+|---|---|---|
+| Entries given a source | | 33 (LiveAquaria 22 pages, Aquarium Glaser 19) |
+| Fields firmed | | size 18, temperature 5, pH 2 |
+| Approximate | 84 | 55 |
+
+### Firmed In v2.2 (33)
+
+- `betta` (Betta): +ag:fischarchiv/betta-splendens-pla-kat-hellboy-und-giant-halfmoon/
+- `endlichers-bichir` (Endlicher's Bichir): +ag:fischarchiv/polypterus_endlicherii_nachzuchten_de/
+- `whiptail-catfish` (Whiptail Catfish): +la:red-lizard-whiptail-l10a-plecostomus; t [73,79] → [76,82]; sz 5 → 4; firm ph,sz,t
+- `bumblebee-catfish` (Bumblebee Catfish): +ag:fischarchiv/microglanis-poecilus/
+- `rosy-loach` (Rosy Loach): +ag:en/fisharchive/physoschistura-mango-yunnanilus-sp-rosy-2/
+- `red-head-tapajos` (Red Head Tapajos): +ag:fischarchiv/geophagus-pyrocephalus-tapajos-red-head/
+- `red-striped-eartheater` (Red Striped Eartheater): +la:redstriped-eartheater-cichlid
+- `electric-blue-acara` (Electric Blue Acara): +ag:fischarchiv/andinoacara-pulcher-neon-blue/; firm t,sz
+- `acei-cichlid` (Acei Cichlid): +la:acei-cichlid; +ag:fischarchiv/pseudotropheus-sp-acei/; firm t,ph,sz
+- `peacock-cichlid` (Peacock Cichlid): +la:red-peacock-cichlid; +ag:fischarchiv/aulonocara-stuartgranti-a-hansbaenschi/; +ag:fischarchiv/aulonocara-dragon-blood/; firm t,sz
+- `lapradei-bichir` (Lapradei Bichir): +la:lapradei-bichir; +ag:fischarchiv/polypterus-lapradei/; sz 30 → 29; firm sz
+- `blue-phantom-pleco` (Blue Phantom Pleco): +la:blue-phantom-l128-plecostomus; +ag:fischarchiv/l128-blue-phantom-3/
+- `queen-arabesque-pleco` (Queen Arabesque Pleco): +la:tcn-queen-arabesque-pleco-l260; +ag:en/fisharchive/hypancistrus-sp-l260-queen-arabesque-2/
+- `hongi-cichlid` (Hongi Cichlid): +ag:en/fisharchive/labidochromis-sp-hongi-red-2/; sz 6 → 5; firm sz
+- `chalinochromis` (Chalinochromis): +ag:fischarchiv/chalinochromis-brichardi/; firm sz
+- `amiets-killifish` (Amiet's Killifish): +ag:fischarchiv/fundulopanchax-amieti/
+- `celebes-halfbeak` (Celebes Halfbeak): +la:celebes-half-beak; +ag:en/fisharchive/nomorhamphus-liemi-4/; t [68,77] → [68,75]; firm t
+- `sixspot-sleeper-goby` (Sixspot Sleeper Goby): +la:sleeper-blue-dot-goby; firm sz
+- `nerite-snail` (Nerite Snail): +la:zebra-nerita-snail; +la:horned-nerita-snail
+- `fire-belly-newt` (Fire Belly Newt): +ag:fischarchiv/cynops_orientalis_de/; firm sz
+- `black-devil-snail` (Black Devil Snail): +la:black-devil-snail; firm sz
+- `colombian-ramshorn` (Colombian Ramshorn): +ag:fischarchiv/marisa-cornuarietis/; firm sz
+- `bubble-tip-anemone` (Bubble Tip Anemone): +la:rose-bubble-tip-anemone; firm sz
+- `sexy-shrimp` (Sexy Shrimp): +la:sexy-anemone-shrimp; firm sz
+- `sand-sifting-starfish` (Sand-Sifting Starfish): +la:sand-sifting-sea-star; firm sz
+- `blue-linckia-starfish` (Blue Linckia Starfish): +la:linckia-sea-star-blue-expert-only; firm sz
+- `fighting-conch` (Fighting Conch): +la:fighting-conch; sz 5 → 4; firm sz
+- `pom-pom-crab` (Pom Pom Crab): +la:pom-pom-crab; sz 1.2 → 1; firm sz
+- `condy-anemone` (Condy Anemone): +la:haitian-reef-anemone; sz 16 → 12; firm sz
+- `harlequin-shrimp` (Harlequin Shrimp): +la:harlequin-shrimp
+- `emerald-crab` (Emerald Crab): +la:emerald-crab
+- `fire-shrimp` (Fire Shrimp): +la:blood-red-fire-shrimp
+- `pagoda-snail` (Pagoda Snail): +ag:fischarchiv/brotia-pagodula/
+
+### Still Approximate (55)
+
+`african-clawed-frog`, `apricot-crayfish`, `arrow-crab`, `astraea-snail`, `babaulti-shrimp`, `blood-parrot-cichlid`, `blue-eye-cichlid`, `blue-leg-hermit-crab`, `camel-shrimp`, `candy-cane-tetra`, `cerith-snail`, `chocolate-chip-starfish`, `chopstick-snail`, `coral-banded-shrimp`, `fairy-wrasse`, `feather-duster-worm`, `flowerhorn-cichlid`, `gold-laser-cory`, `japanese-fire-belly-newt`, `japanese-trapdoor-snail`, `king-tiger-pleco`, `limpet-nerite-snail`, `long-spined-urchin`, `marbled-crayfish`, `matano-crab`, `maxima-clam`, `nassarius-snail`, `peacock-mantis-shrimp`, `peppermint-shrimp`, `piano-snail`, `pincushion-urchin`, `pistol-shrimp`, `porcelain-crab`, `quilted-melania`, `red-swamp-crayfish`, `rubber-eel`, `ruby-red-dragonet`, `sally-lightfoot-crab`, `saulosi-cichlid`, `scarlet-hermit-crab`, `scarlet-pleco`, `sea-hare`, `serpent-star`, `skunk-cleaner-shrimp`, `spanish-ribbed-newt`, `springers-dottyback`, `taiwan-reef-cichlid`, `thunderbolt-crayfish`, `tiger-tail-cucumber`, `trochus-snail`, `turbo-snail`, `tuxedo-urchin`, `umbee-cichlid`, `weitzmani-cory`, `yabby`.

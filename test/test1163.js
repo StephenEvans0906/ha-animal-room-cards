@@ -6,7 +6,7 @@ const fs = require("fs");
 const path = require("path");
 const P = require("./plant-load.js")();
 const SRC = global.window.PLANT_SRC;
-const HOSTS = { tropica: "tropica.com", flowgrow: "www.flowgrow.de", coop: "www.aquariumcoop.com", wiki: "en.wikipedia.org" };
+const HOSTS = { tropica: "tropica.com", flowgrow: "www.flowgrow.de", coop: "www.aquariumcoop.com", wiki: "en.wikipedia.org", liveaquaria: "www.liveaquaria.com", aquasabi: "www.aquasabi.de", glaser: "www.aquariumglaser.de" };
 const care = (p) => p.src.filter((k) => k !== "wiki").length;
 // provenance on every entry
 for (const p of P.list) {
@@ -31,8 +31,8 @@ for (const id of firmed) {
   for (const k of p.src) assert.ok(line.includes(`https://${HOSTS[k]}/`), `${id} lists its ${k} page`);
   assert.strictEqual(/\(approximate\)/.test(line), p.approx, `${id}: the sources doc says approximate only when it is`);
 }
-// the still-approximate count in the report matches the data
-const m = /### Still Approximate \((\d+)\)/.exec(sec);
+// the latest still-approximate count in the report matches the data
+const m = [...rep.matchAll(/### Still Approximate \((\d+)\)/g)].pop(); // (the latest pass's list)
 assert.ok(m && +m[1] === P.list.filter((p) => p.approx).length, `still approximate count ${m && m[1]}`);
 // Stephen's plants
 for (const id of ["dwarf-sagittaria", "dwarf-hairgrass", "anubias-nana", "anubias-glabra", "java-fern"]) assert.ok(care(P.byId(id)) >= 2 && !P.byId(id).approx, `${id}: two care sources`);
