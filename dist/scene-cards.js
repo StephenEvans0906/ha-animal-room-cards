@@ -130,6 +130,7 @@ h2 { font-size:20px; font-weight:700; letter-spacing:0; text-transform:none; col
 :host([data-look=ember]) .photo-title { font-size:16px; } :host([data-look=ember]) .photo-cap { font-size:15px; } :host([data-look=ember]) .photo-img { border:0; background-color:var(--in); }
 @media (min-width:720px) { :host([data-look=ember]) .photo.feature:not(:only-child) { grid-column:auto; display:flex; gap:8px; align-items:stretch; } }
 :host([data-look=ember]) .sep { height:0; margin:8px 0; background:none; } :host([data-look=ember]) .ln[data-act]::after { content:""; flex:none; width:9px; height:9px; margin:0 3px 0 -4px; border:solid var(--muted); border-width:2px 2px 0 0; transform:rotate(45deg); }
+.sr { display:grid; } .sr > * { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 12px; align-items:center; min-height:48px; padding:9px 0; border-top:1px solid var(--lr,var(--line)); font-size:16px; font-weight:600; } .sr > :first-child { border:0; } .sr [data-act] { cursor:pointer; } .sr small { grid-column:1; font-size:14px; color:var(--muted); font-weight:600; } .sr em { grid-row:1/3; grid-column:2; font-style:normal; font-size:14px; color:var(--muted); text-align:right; } .sr em.bad { color:var(--bad); } .sr em.warn { color:var(--warn); } .sr em.good { color:var(--good); } .sheet a.so { text-decoration:none; }
 .wd { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; } .wd > div { padding:8px 0; border-radius:12px; cursor:pointer; } .wd > .on { background:var(--in); } .wx1 { margin-top:10px; font-size:15px; font-weight:600; line-height:1.5; } .wx1 b { display:block; }
 [data-act], .dock button, .so, .sheet button { transition:opacity .12s; } [data-act]:active, .dock button:active, .so:active, .sheet button:active { opacity:.55; }
 `;
@@ -188,9 +189,11 @@ sr.addEventListener("keydown", (e) => { if (e.key === "Escape" && this._sheet &&
 box.addEventListener("input", (e) => { this._sliding = true; const b = box.querySelector(".sv b"); if (b) b.textContent = `${e.target.value}%`; });
 box.addEventListener("change", (e) => { this._sliding = false; this._want = { v: Number(e.target.value), until: Date.now() + 4000 }; this._requestRender(true); this._executeTap({ action: "perform", service: "light.turn_on", data: { entity_id: this._sheet.light, brightness_pct: Number(e.target.value) }, toast: "Brightness Sent" }); });
 }
+_goTo(t) { return !t ? null : t.startsWith("sheet:") ? { action: "sheet", sheet: t.slice(6) } : t.startsWith("/") ? { action: "navigate", path: t } : /^[a-z_]+\.[a-z0-9_]+$/.test(t) ? { action: "more-info", entity: t } : null; }
 _executeTap(tap) {
+if (tap && tap.action === "navigate" && String(tap.path).startsWith("sheet:")) tap = this._goTo(tap.path);
 if (tap && tap.action === "sheet") {
-this._sheet = tap.light ? { light: tap.light, name: tap.name } : (this._config.sheets || {})[tap.sheet] || null;
+this._sheet = tap.light ? { light: tap.light, name: tap.name } : tap.pkg ? { pkg: tap.pkg, list: tap.list, title: "Package" } : tap.sheet === "" ? { title: "Needs You", need: true } : (this._config.sheets || {})[tap.sheet] || null;
 this._sliding = false;
 this._want = null;
 this._drawn = false;
@@ -200,6 +203,19 @@ if (this._sheet && tap && (tap.action === "navigate" || tap.action === "more-inf
 super._executeTap(tap);
 }
 _closeSheet() { this._sheet = null; this._sliding = false; this._sheetEl.innerHTML = ""; this._behind(false); }
+_needTap(text) { const x = (((this._config.hero || {}).taps) || []).find((y) => String(text).includes(y.match)); return x ? x.tap : null; }
+_pkgBody(c, btn, lines) {
+const it = (this._pkgItems[c.list] || []).find((x) => x && x.uid === c.pkg);
+if (!it) return `<div class="sl">This package is no longer on the list.</div>`;
+const d = String(it.description || ""), f = (k) => { const m = new RegExp(`^${k}: *(.+)$`, "mi").exec(d); return m ? m[1].trim() : ""; };
+const done = it.status === "completed", clean = (s) => String(s || "").replace(/[|\r\n]/g, " ").trim(), due = dayOf(it.due), no = f("Tracking").replace(/\s/g, ""), order = f("Order"), who = `${f("Carrier")} ${f("Shipper")}`.toLowerCase();
+const site = no && (/^1z/i.test(no) || who.includes("ups")) ? ["https://www.ups.com/track?tracknum=", no] : no && (who.includes("usps") || /^9\d{19,21}$/.test(no)) ? ["https://tools.usps.com/go/TrackConfirmAction?tLabels=", no] : no && who.includes("fedex") ? ["https://www.fedex.com/fedextrack/?trknbr=", no] : no && who.includes("dhl") ? ["https://www.dhl.com/us-en/home/tracking/tracking-express.html?submit=1&tracking-id=", no] : /^\d{3}-\d{7}-\d{7}$/.test(order) ? ["https://www.amazon.com/gp/your-account/order-details?orderID=", order] : null;
+const facts = [["Status", done ? f("Status") || "Received" : f("Status")], ["Expected", due ? due.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }) : ""], ["From", f("Seller")], ["Carrier", f("Carrier")], ["Items", f("Items")], ["Tracking", no], ["Order", order], ["Bring Inside", /^live: *yes/im.test(d) ? "Live Animal" : ""]];
+const mark = (word, status, toast) => ({ action: "perform", service: "todo.update_item", data: { entity_id: c.list, item: it.uid, status, description: d.replace(/^[^\n]*/, (l) => [word, ...l.split(" · ").slice(1)].join(" · ")).replace(/^Status: .*$/m, `Status: ${word}`) }, toast });
+return `<div class="sl" style="color:var(--text)">${esc(it.summary)}</div><div class="sr">${lines(facts.filter((x) => x[1]).map((x) => `${x[0]}||${clean(x[1])}`).join("\n"))}</div><div class="sg" style="--n:2">` +
+(done ? btn({ name: "Put It Back", tap: mark("Ordered", "needs_action", "Back On The List") }) : btn({ name: "Got It", icon: "mdi:check", tap: mark("Delivered", "completed", "Marked Received") }, "on") + btn({ name: "Not Coming", tap: { ...mark("Cancelled", "completed", "Taken Off The List"), confirm: "Take this package off the list?" } })) + `</div>` +
+(site ? `<a class="so" target="_blank" rel="noopener noreferrer" href="${esc(site[0] + encodeURIComponent(site[1]))}">${no ? "Track It" : "Open The Order"}</a>` : "");
+}
 _behind(off) { for (const el of [this._stageEl, this._pageEl || this._wrapEl]) if (el) el.inert = off; }
 _syncEmbeddedHass(hass) {
 super._syncEmbeddedHass(hass);
@@ -215,7 +231,10 @@ if (!c || !el || this._sliding) return;
 const btn = (i, cls = "") => `<div class="so ${cls}${i.on_t && this._truthy(i.on_t) ? " on" : ""}"${i.aria ? ` aria-label="${esc(i.aria)}"` : ""}${this._regAction(i.tap)}>${i.icon ? `<ha-icon icon="${esc(i.icon)}"></ha-icon>` : ""}<span>${esc(i.name)}</span></div>`;
 const step = (tap, sign, aria) => (tap ? btn({ name: sign, aria, tap }) : "");
 let body = "";
-if (c.light) {
+const lines = (l) => l.split(/\r?\n/).map((x) => x.split("|").map((y) => y.trim())).filter((x) => x[0]).map(([a, b, tag, go, tone]) => `<div${this._regAction(this._goTo(go))}><span>${esc(a)}</span>${b ? `<small>${esc(b)}</small>` : ""}${tag ? `<em class="${/^(bad|warn|good)$/.test(tone) ? tone : ""}">${esc(tag)}</em>` : ""}</div>`).join("");
+if (c.need) body = `<div class="sr">${this._attention().map((a) => `<div${this._regAction(this._needTap(a))}><span>${esc(a)}</span></div>`).join("") || "<div>Nothing Needs You</div>"}</div>`;
+else if (c.pkg) body = this._pkgBody(c, btn, lines);
+else if (c.light) {
 const st = this._st(c.light), a = (st && st.attributes) || {}, on = Boolean(st && st.state === "on"), modes = a.supported_color_modes || [], send = (data, toast) => ({ action: "perform", service: "light.turn_on", data: { entity_id: c.light, ...data }, toast });
 if (!st || st.state === "unavailable") body = `<div class="sl">Offline. Check The Wall Switch.</div>`;
 else {
@@ -226,7 +245,7 @@ btn({ name: on ? "Turn Off" : "Turn On", tap: { action: "perform", service: on ?
 }
 } else {
 const items = (c.items || []).filter((i) => this._isShown(i)), chips = (c.chips || []).map((x) => this._renderChip(x)).filter(Boolean);
-body = `${c.big_t ? `<div class="sv">${step(c.minus, "−", "Down")}<b class="num">${esc(this._tv(c.big_t))}</b>${step(c.plus, "+", "Up")}</div>` : ""}${c.line_t ? `<div class="sl">${esc(this._tv(c.line_t))}</div>` : ""}${items.length ? `<div class="sg" style="--n:${Math.min(3, items.length === 4 ? 2 : items.length)}">${items.map((i) => btn(i)).join("")}</div>` : ""}${chips.length ? `<div class="meta" style="justify-content:center">${chips.join("")}</div>` : ""}${c.link ? btn({ name: c.link.name, tap: { action: "navigate", path: c.link.path } }, "lk") : ""}`;
+body = `${c.big_t ? `<div class="sv">${step(c.minus, "−", "Down")}<b class="num">${esc(this._tv(c.big_t))}</b>${step(c.plus, "+", "Up")}</div>` : ""}${c.line_t ? `<div class="sl">${esc(this._tv(c.line_t))}</div>` : ""}${c.lines_t ? `<div class="sr">${lines(this._tv(c.lines_t)) || `<div>${esc(c.empty || "Nothing Here")}</div>`}</div>` : ""}${items.length ? `<div class="sg" style="--n:${Math.min(3, items.length === 4 ? 2 : items.length)}">${items.map((i) => btn(i)).join("")}</div>` : ""}${chips.length ? `<div class="meta" style="justify-content:center">${chips.join("")}</div>` : ""}${c.link ? btn({ name: c.link.name, tap: { action: "navigate", path: c.link.path } }, "lk") : ""}`;
 }
 const title = c.light ? c.name : c.title, had = el.contains(this.shadowRoot.activeElement) ? [...el.querySelectorAll("button,.so,input")].indexOf(this.shadowRoot.activeElement) : -1;
 if (this._drawn) { el.querySelector(".sbody").innerHTML = body; } else {
@@ -324,7 +343,7 @@ const chips = (h.chips || []).map((c) => this._renderChip(c)).filter(Boolean);
 const [big, small] = this._config.scene.short ? String((h.title_t && this._tv(h.title_t)) || this._sky || "|").split("|") : [];
 const title = big !== undefined ? big : !items.length ? "All Good" : items.length === 1 ? items[0] : `${items.length} Things Need You`;
 if (this.dataset.look) {
-this._heroEl.innerHTML = `<div class="top"><span>${esc(now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }))}</span>${wx ? `<span class="num"${this._regAction({ action: "more-info", entity: h.weather })}>${Number.isFinite(temp) ? Math.round(temp) + "° " : ""}${esc(word)}</span>` : ""}</div><h1>${esc(title)}${small ? `<br>${esc(small)}` : ""}</h1>${people.length || chips.length ? `<div class="meta">${people.concat(chips).join("")}</div>` : ""}`;
+this._heroEl.innerHTML = `<div class="top"><span${this._regAction(h.date_tap)}>${esc(now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }))}</span>${wx ? `<span class="num"${this._regAction({ action: "more-info", entity: h.weather })}>${Number.isFinite(temp) ? Math.round(temp) + "° " : ""}${esc(word)}</span>` : ""}</div><h1${this._regAction(this._needTap(title) || h.tap || (items.length > 1 ? { action: "sheet", sheet: "" } : null))}>${esc(title)}${small ? `<br>${esc(small)}` : ""}</h1>${people.length || chips.length ? `<div class="meta">${people.concat(chips).join("")}</div>` : ""}`;
 return;
 }
 this._heroEl.innerHTML = `<div class="htop"><div><div class="day">${esc(now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }))}</div><h1>${esc(title)}</h1>${small ? `<div class="day" style="margin-top:8px">${esc(small)}</div>` : ""}</div>` +
@@ -339,14 +358,14 @@ return `<div class="ln"${this._regAction(sec.tap, sec.hold)}><div><h2>${esc(sec.
 if (!sec.now) return super._renderRows(sec);
 const row = (big, title, sub, act) => `<div class="nw"${act}>${big}<div>${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ""}</div></div>`;
 const att = this._attention(), out = [];
-if (att.length > 1) for (const a of att) if (!sec.skip || !a.includes(sec.skip)) out.push(row(`<b><ha-icon icon="mdi:alert-circle-outline"></ha-icon></b>`, a, "", ""));
+if (att.length > 1) for (const a of att) if (!sec.skip || !a.includes(sec.skip)) out.push(row(`<b><ha-icon icon="mdi:alert-circle-outline"></ha-icon></b>`, a, "", this._regAction(this._needTap(a))));
 for (const r of sec.rows || []) {
 if (!this._isShown(r)) continue;
 if (att.length === 1 && sec.skip && r.text === sec.skip && att[0].includes(sec.skip)) continue; // the headline says it
 if (r.lines_t) {
 for (const l of this._tv(r.lines_t).split(/\r?\n/).map((x) => x.trim()).filter(Boolean)) {
 const [big, title, sub, path, calm] = l.split("|").map((x) => x.trim());
-out.push(row(`<b${calm ? ` class="${/^(warn|bad)$/.test(calm) ? calm : "calm"}"` : ""}>${esc(big)}</b>`, title, sub, path ? this._regAction({ action: "navigate", path }) : ""));
+out.push(row(`<b${calm ? ` class="${/^(warn|bad)$/.test(calm) ? calm : "calm"}"` : ""}>${esc(big)}</b>`, title, sub, this._regAction(this._goTo(path))));
 }
 } else {
 out.push(row(`<b>${esc(r.big_t ? this._tv(r.big_t) : r.big)}</b>`, r.text_t ? this._tv(r.text_t) : r.text, r.sub_t ? this._tv(r.sub_t) : r.sub, this._regAction(r.tap)));
@@ -359,17 +378,27 @@ return `<h2>${esc(title)}${sec.more ? `<span class="more">${esc(sec.more)}</span
 }
 _moreBtn(text, fn) { return `<div class="morebtn"${this._regAction(null, null, () => { fn(); this._requestRender(true); })}>${esc(text)}</div>`; }
 _renderAnimals(sec) {
-const n = (sec.problems_t ? this._tv(sec.problems_t) : "").split(/\r?\n/).filter((l) => l.trim()).length, max = sec.max;
-if (!this.dataset.look || !(max >= 0) || n <= max) return super._renderAnimals(sec);
-const html = super._renderAnimals({ ...sec, max: this._petsOpen ? n : max }).replace(/<div class="sub"[^>]*>\+\d+ More ›<\/div>/, "");
+if (!this.dataset.look) return super._renderAnimals(sec);
+const n = (sec.problems_t ? this._tv(sec.problems_t) : "").split(/\r?\n/).filter((l) => l.trim()).length, max = sec.max, long = max >= 0 && n > max;
+let html = super._renderAnimals(long ? { ...sec, max: this._petsOpen ? n : max } : sec).replace(/<div class="sub"[^>]*>\+\d+ More ›<\/div>/, "");
+html = html.replace('<div class="li">', () => `<div class="li"${this._regAction(sec.summary_tap)}>`).replace('<span class="tag">', () => `<span class="tag"${this._regAction(sec.tag_tap)}>`);
+if (!long) return html;
 const btn = this._moreBtn(this._petsOpen ? "Show Less" : `+${n - max} More`, () => { this._petsOpen = !this._petsOpen; }), at = html.indexOf('<div class="pets">');
 return at < 0 ? html + btn : html.slice(0, at) + btn + html.slice(at);
 }
 _renderPackages(sec, idx, host) {
-const html = super._renderPackages(sec, idx, host);
-if (!this.dataset.look) return html;
+if (!this.dataset.look) return super._renderPackages(sec, idx, host);
+const n = new Date(Date.now()), today = new Date(n.getFullYear(), n.getMonth(), n.getDate()), max = sec.max >= 0 ? sec.max : 99;
 const flip = () => { const open = (this._pkgExpanded[idx] = !this._pkgExpanded[idx]); if (host && host.expandEl) host.expandEl.hidden = !open; if (host && host.pkgCard && this._hass) host.pkgCard.hass = this._hass; };
-return html.replace(/<div class="sub">([^<]*)<\/div>/, (_, s) => this._moreBtn(this._pkgExpanded[idx] ? "Show Less" : s.replace(/&amp;/g, "&"), flip)).replace(/<div class="li">/g, () => `<div class="li"${this._regAction(null, null, () => { flip(); this._requestRender(true); })}>`);
+const all = (this._pkgItems[sec.entity] || []).filter((i) => i && i.status === "needs_action").map((i, k) => ({ i, k, due: dayOf(i.due), live: /^live: *yes/im.test(i.description || ""), by: (/^carrier: *(.+)$/im.exec(i.description || "") || [])[1] || "" })).sort((a, b) => a.live - b.live || (a.due || 9e15) - (b.due || 9e15) || a.k - b.k);
+const row = ({ i, due, live, by }) => {
+const g = due ? gap(today, due) : null, day = g === null ? "" : g < 0 ? "Late" : g === 0 ? "Today" : g === 1 ? "Tomorrow" : g < 7 ? due.toLocaleDateString("en-US", { weekday: live ? "short" : "long" }) : md(due);
+const name = String(i.summary || "Package").replace(/\s*\(Amazon\)\s*$/i, "") + (live ? " · Bring In On Arrival" : ""), tag = live ? day : by;
+return `<div class="li"${this._regAction({ action: "sheet", pkg: i.uid, list: sec.entity })}><span class="when" style="color:var(--${live ? "info" : g < 0 && day ? "warn" : "muted"})">${live ? "Live" : esc(day)}</span><span class="what">${esc(name)}</span>${tag ? `<span class="tag">${esc(tag)}</span>` : ""}</div>`;
+};
+const plain = all.filter((x) => !x.live), live = all.filter((x) => x.live), long = plain.length > max;
+return this._sectionHeader(sec, all.length ? `${all.length} On The Way ›` : "Nothing On The Way", flip) + (this._pkgOpen ? plain : plain.slice(0, max)).map(row).join("") +
+(long ? this._moreBtn(this._pkgOpen ? "Show Less" : `+${plain.length - max} More`, () => { this._pkgOpen = !this._pkgOpen; }) : "") + (plain.length && live.length ? `<div class="sep"></div>` : "") + live.map(row).join("");
 }
 _renderWeather(sec) {
 const days = ((sec.entity && this._forecasts[sec.entity]) || []).slice(0, 5);
@@ -412,7 +441,7 @@ const title = { charging: "Charging Now", waiting: has ? `Charging Starts At ${c
 const step = span / 4, first = Math.ceil(t0 / 3600000) * 3600000, ticks = [];
 for (let i = 0; i < 4; i++) { const m = first + i * step; ticks.push(`<span style="left:${Math.max(7, pos(m)).toFixed(1)}%">${clock(m)}</span>`); }
 const sub = state === "unplugged" ? "Plug In To Charge" : has ? `Ready About ${clock(e)} · ${esc(limit)}% Limit` : limit ? `${esc(limit)}% Limit` : "";
-return `<h2>${esc(title)}</h2><div class="tlw"><div class="tbar">${bands}${has ? bar("chg", Math.max(s, t0), e, `To ${limit}%`) : ""}</div><div class="nowm" style="left:${pos(Date.now()).toFixed(2)}%"></div></div><div class="tk">${ticks.join("")}</div>${sub ? `<div class="rdy">${sub}</div>` : ""}`;
+return `<h2>${esc(title)}</h2><div class="tlw"${this._regAction(sec.tap)}><div class="tbar">${bands}${has ? bar("chg", Math.max(s, t0), e, `To ${limit}%`) : ""}</div><div class="nowm" style="left:${pos(Date.now()).toFixed(2)}%"></div></div><div class="tk">${ticks.join("")}</div>${sub ? `<div class="rdy">${sub}</div>` : ""}`;
 }
 _renderTruck(sec) {
 if (!sec.xray) return super._renderTruck(sec);
@@ -429,7 +458,7 @@ const used = new Set();
 const btns = (sec.buttons || []).filter((b) => this._isShown(b) && !used.has(b.slot) && used.add(b.slot)).map((b) => `<div class="btn xs ${esc(b.slot)}${b.active_t && this._truthy(b.active_t) ? " active" : ""}"${this._regAction(b.tap, b.hold)}><ha-icon icon="${esc(b.icon)}"></ha-icon><span>${esc(b.text_t ? this._tv(b.text_t) : b.name)}</span></div>`).join("");
 const wheel = (k, x, y) => `<rect x="${x}" y="${y}" width="34" height="82" rx="12" fill="var(--k8,#11141c)"${tone[k] ? ` stroke="${tone[k]}" stroke-width="5"` : ""}/>`;
 const chips = (sec.chips || []).map((c) => this._renderChip(c)).filter(Boolean);
-return `<div class="xh"><b class="num">${raw === "" ? "–" : Math.round(pct)}%</b>${this._tv(sec.line_t).split(" · ").filter(Boolean).map((p) => `<span>${esc(p)}</span>`).join("")}</div><div class="xr"><svg viewBox="0 0 230 520" role="img" aria-label="Battery ${Math.round(pct)}%">` +
+return `<div class="xh"${this._regAction(sec.pct_tap)}><b class="num">${raw === "" ? "–" : Math.round(pct)}%</b>${this._tv(sec.line_t).split(" · ").filter(Boolean).map((p) => `<span>${esc(p)}</span>`).join("")}</div><div class="xr"><svg viewBox="0 0 230 520" role="img" aria-label="Battery ${Math.round(pct)}%">` +
 wheel("fl", 4, 80) + wheel("fr", 192, 80) + wheel("rl", 4, 372) + wheel("rr", 192, 372) +
 `<rect x="22" y="8" width="186" height="504" rx="42" fill="var(--k1,#39425a)"/><path d="M36 20Q115-2 194 20L186 34Q115 18 44 34Z" fill="${this._truthy(sec.running_t) ? "#fff7c8" : "var(--k7,#aeb8cf)"}"/><path d="M70 60Q115 48 160 60L166 124Q115 108 64 124Z" fill="var(--k2,#424c67)"/><path d="M44 142Q115 112 186 142L174 186Q115 168 56 186Z" fill="var(--k3,#141a2b)"/><path d="M56 196H174V300H56Z" fill="var(--k4,#4b5674)"/><path d="M34 324H196V494Q115 502 34 494Z" fill="var(--k5,#232a3f)"/><path d="M12 146h14v16H12ZM204 146h14v16h-14Z" fill="var(--k6,#2c3448)"/><path d="M36 494h22v9H36ZM172 494h22v9h-22Z" fill="#ff5b4d"/>` +
 [...Array(10)].map((_, i) => `<rect class="${i === full && chg ? "next" : "cell"}" x="66" y="${420 - i * 25}" width="98" height="20" rx="5" fill="${i < full || (i === full && chg) ? col : "var(--k3,#0b0f1a)"}"${i >= full && !(i === full && chg) ? ` fill-opacity=".55"` : ""}/>`).join("") +
