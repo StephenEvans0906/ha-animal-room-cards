@@ -117,10 +117,12 @@ most salamanders, turtles, caecilians and rarely kept lizards and snakes (any fi
   frogs are reportedly anthonyi.
 - **Boas:** `boa-constrictor` is now the South American red-tail (*Boa constrictor*). BCI / Common / Colombian boa
   aliases moved to the new `central-american-boa` (*Boa imperator*). Hog Island Boa is separate.
-- **Stimson's Python:** Reptile Database merges *Antaresia stimsoni* into *A. childreni*. The entry is kept for search;
-  both entries now share the scientific name.
-- **Gray and black rat snakes:** Reptile Database has *Pantherophis spiloides* under *P. alleghaniensis*, so the two
-  share a scientific name.
+- **Stimson's Python:** Reptile Database merges *Antaresia stimsoni* into *A. childreni*. v3 gives it its own name,
+  *Antaresia stimsoni*, as the hobby and Wikipedia use it, so it no longer looks like Children's Python.
+- **Gray and black rat snakes:** Reptile Database has *Pantherophis spiloides* under *P. alleghaniensis*. v3 gives the
+  gray rat snake *Pantherophis spiloides*; the black rat snake keeps *P. alleghaniensis*.
+- **Dwarf retics:** v3 names the entry for the Jampea dwarf form, *Malayopython reticulatus jampeanus*. Selayar
+  (*saputrai*), Kayaudi and Madu stay as aliases, and a plain *Malayopython reticulatus* finds the reticulated python.
 - **Ackie monitor basking:** surface 130–160 °F. ReptiFiles gives 158–172 °F surface; this keeps the lower part.
 - **Thayer's / Variable Kingsnake:** these aliases sit on San Luis Potosi Kingsnake. Reptile Database files thayeri
   under *L. leonis*, which has no entry.
