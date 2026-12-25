@@ -129,6 +129,7 @@ h2 { font-size:20px; font-weight:700; letter-spacing:0; text-transform:none; col
 :host([data-look=ember]) :is(.li .when,.li .tag,.stat span,.stat i,.photo-sub,.t span,.t small) { font-size:14px; } :host([data-look=ember]) .li .what { -webkit-line-clamp:4; line-clamp:4; } :host([data-look=ember]) .li .tag { max-width:55%; }
 :host([data-look=ember]) .photo-title { font-size:16px; } :host([data-look=ember]) .photo-cap { font-size:15px; } :host([data-look=ember]) .photo-img { border:0; background-color:var(--in); }
 @media (min-width:720px) { :host([data-look=ember]) .photo.feature:not(:only-child) { grid-column:auto; display:flex; gap:8px; align-items:stretch; } }
+:host([data-look=ember]) h2[data-act] { padding:7px 0; margin:-7px 0; } :host([data-look=ember]) :is(.chart-ylbl,.chart-xlbl) { font-size:12.5px; }
 :host([data-look=ember]) .sep { height:0; margin:8px 0; background:none; } :host([data-look=ember]) .ln[data-act]::after { content:""; flex:none; width:9px; height:9px; margin:0 3px 0 -4px; border:solid var(--muted); border-width:2px 2px 0 0; transform:rotate(45deg); }
 .sr { display:grid; } .sr > * { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 12px; align-items:center; min-height:48px; padding:9px 0; border-top:1px solid var(--lr,var(--line)); font-size:16px; font-weight:600; } .sr > :first-child { border:0; } .sr [data-act] { cursor:pointer; } .sr small { grid-column:1; font-size:14px; color:var(--muted); font-weight:600; } .sr em { grid-row:1/3; grid-column:2; font-style:normal; font-size:14px; color:var(--muted); text-align:right; } .sr em.bad { color:var(--bad); } .sr em.warn { color:var(--warn); } .sr em.good { color:var(--good); } .sheet a.so { text-decoration:none; }
 .wd { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; } .wd > div { padding:8px 0; border-radius:12px; cursor:pointer; } .wd > .on { background:var(--in); } .wx1 { margin-top:10px; font-size:15px; font-weight:600; line-height:1.5; } .wx1 b { display:block; }
@@ -151,7 +152,7 @@ const SKINS = {
 .card{background:none;border:0;border-radius:0;padding:14px 0;gap:10px}.card+.card{border-top:1px solid var(--line)}@media(min-width:720px){.card+.card{border:0}}.card.over::before{display:none}.card:hover{background:none}.name{font-size:17px;white-space:normal;line-height:1.25}.amt b{font:500 24px/1.1 var(--hf)}.amt span{font-size:13px;letter-spacing:0;text-transform:none}.foot{font-size:14px}.track{height:8px}
 .chips{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}.mini{border:0;border-radius:12px;min-height:52px}.mini .t b{font-size:15px;white-space:normal}.mini .t span{font-size:13px}`,
 "year-review-card": `${TOKENS}.wrap{display:block;max-width:none;padding:0}header{background:none;border:0;border-radius:0;padding:18px 0 22px;text-align:left}header>span{font-size:15px}h1{font:400 clamp(72px,24vw,120px)/1 var(--hf);color:#e8915f}nav{justify-content:flex-start}button.on{background:var(--surface-alt)}
-section{${FLAT}break-inside:avoid}h2{${HEAD}}h2 span,p{font:600 15px/1.4 var(--font)}.n b{font:400 52px/1.1 var(--hf)}figcaption b{font:500 20px/1.3 var(--hf)}figcaption span,.ax,.strip div,.kinds div{font-size:14px}em{font-size:14px}em.bad{color:var(--bad)}.kinds i,img{background:var(--surface)}.kinds u,.bars i{filter:saturate(.65)}.kinds div{grid-template-columns:90px 1fr 40px}.fact{font-size:16px}.strip{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+section{${FLAT}break-inside:avoid}h2{${HEAD}}h2 span,p{font:600 15px/1.4 var(--font)}.n b{font:400 52px/1.1 var(--hf)}figcaption b{font:500 20px/1.3 var(--hf)}figcaption span,.ax,.strip div,.kinds div{font-size:14px}em{font-size:14px}em.bad{color:var(--bad)}.kinds i,img{background:var(--surface)}.kinds u,.bars i{filter:saturate(.65)}.kinds div{grid-template-columns:90px 1fr 40px}.fact{font-size:16px;min-height:44px;align-items:center}h2 [data-go]{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0}.strip{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 @media(min-width:720px){.wrap{columns:2;column-gap:40px}header,section:nth-of-type(4){column-span:all}}`,
 "hall-log-card": `${TOKENS}:host{border-top:1px solid var(--line);padding:20px 0}.info{padding:10px 0 12px}.cap{font-size:15px}.meta{font-size:13px}.sub{white-space:nowrap}.head,.head.flat{flex-direction:row;align-items:baseline;justify-content:space-between;padding:0;border:0;background:none;border-radius:0}.title,.head.flat .title{${HEAD}}.sub,.head.flat .sub{font-size:15px;font-weight:600}.chips .chip{min-height:44px;font-size:14px;background:none}.chip.on{background:var(--surface-alt);border-color:transparent}.tile{border:0;background:none;border-radius:0}.tile .thumb{border-radius:14px;overflow:hidden}
 @media(min-width:800px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}`,
@@ -229,10 +230,10 @@ _renderSheet() {
 const c = this._sheet, el = this._sheetEl;
 if (!c || !el || this._sliding) return;
 const btn = (i, cls = "") => `<div class="so ${cls}${i.on_t && this._truthy(i.on_t) ? " on" : ""}"${i.aria ? ` aria-label="${esc(i.aria)}"` : ""}${this._regAction(i.tap)}>${i.icon ? `<ha-icon icon="${esc(i.icon)}"></ha-icon>` : ""}<span>${esc(i.name)}</span></div>`;
-const step = (tap, sign, aria) => (tap ? btn({ name: sign, aria, tap }) : "");
+const step = (tap, sign, aria) => (tap && !(c.step_t && !this._truthy(c.step_t)) ? btn({ name: sign, aria, tap }) : "");
 let body = "";
 const lines = (l) => l.split(/\r?\n/).map((x) => x.split("|").map((y) => y.trim())).filter((x) => x[0]).map(([a, b, tag, go, tone]) => `<div${this._regAction(this._goTo(go))}><span>${esc(a)}</span>${b ? `<small>${esc(b)}</small>` : ""}${tag ? `<em class="${/^(bad|warn|good)$/.test(tone) ? tone : ""}">${esc(tag)}</em>` : ""}</div>`).join("");
-if (c.need) body = `<div class="sr">${this._attention().map((a) => `<div${this._regAction(this._needTap(a))}><span>${esc(a)}</span></div>`).join("") || "<div>Nothing Needs You</div>"}</div>`;
+if (c.need) body = `<div class="sr">${this._needs().map((a) => `<div${this._regAction(this._needTap(a))}><span>${esc(a)}</span></div>`).join("") || "<div>Nothing Needs You</div>"}</div>`;
 else if (c.pkg) body = this._pkgBody(c, btn, lines);
 else if (c.light) {
 const st = this._st(c.light), a = (st && st.attributes) || {}, on = Boolean(st && st.state === "on"), modes = a.supported_color_modes || [], send = (data, toast) => ({ action: "perform", service: "light.turn_on", data: { entity_id: c.light, ...data }, toast });
@@ -330,9 +331,13 @@ _attention() {
 const h = (this._config && this._config.hero) || {};
 return (h.attention_t ? this._tv(h.attention_t) : "").split(/\r?\n/).map((l) => l.replace(/\*\*/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim().replace(/^[^A-Za-z0-9]+/, "")).filter((l) => l && !/^nothing needs attention\.?$/i.test(l));
 }
+_needs() {
+const now = ((this._config && this._config.sections) || []).find((x) => x && x.now), rows = ((now && now.rows) || []).filter((r) => (r.need || (r.need_t && this._truthy(r.need_t))) && this._isShown(r));
+return this._attention().concat(rows.map((r) => (r.text_t ? this._tv(r.text_t) : r.text)));
+}
 _renderHero() {
 if (!this._heroEl || !this._config.scene) return super._renderHero();
-const h = this._config.hero, items = this._attention(), now = new Date(Date.now());
+const h = this._config.hero, items = this._needs(), now = new Date(Date.now());
 const wx = this._st(h.weather), temp = wx && wx.attributes ? Number(wx.attributes.temperature) : NaN;
 const word = wx ? String(wx.state).replace("clear-night", "clear").replace("partlycloudy", "partly cloudy").replace("lightning-rainy", "thunderstorms").replace("-variant", "").replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "";
 const people = (h.people || []).filter((p) => this._isShown(p)).map((p) => {
@@ -357,11 +362,12 @@ return `<div class="ln"${this._regAction(sec.tap, sec.hold)}><div><h2>${esc(sec.
 }
 if (!sec.now) return super._renderRows(sec);
 const row = (big, title, sub, act) => `<div class="nw"${act}>${big}<div>${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ""}</div></div>`;
-const att = this._attention(), out = [];
-if (att.length > 1) for (const a of att) if (!sec.skip || !a.includes(sec.skip)) out.push(row(`<b><ha-icon icon="mdi:alert-circle-outline"></ha-icon></b>`, a, "", this._regAction(this._needTap(a))));
+const att = this._attention(), needs = this._needs(), out = [];
+if (needs.length > 1) for (const a of att) if (!sec.skip || !a.includes(sec.skip)) out.push(row(`<b><ha-icon icon="mdi:alert-circle-outline"></ha-icon></b>`, a, "", this._regAction(this._needTap(a))));
 for (const r of sec.rows || []) {
 if (!this._isShown(r)) continue;
-if (att.length === 1 && sec.skip && r.text === sec.skip && att[0].includes(sec.skip)) continue; // the headline says it
+const says = r.text_t ? this._tv(r.text_t) : r.text;
+if (needs.length === 1 && (needs[0] === says || (sec.skip && says === sec.skip && needs[0].includes(sec.skip)))) continue; // the headline says it
 if (r.lines_t) {
 for (const l of this._tv(r.lines_t).split(/\r?\n/).map((x) => x.trim()).filter(Boolean)) {
 const [big, title, sub, path, calm] = l.split("|").map((x) => x.trim());
@@ -380,6 +386,8 @@ _moreBtn(text, fn) { return `<div class="morebtn"${this._regAction(null, null, (
 _renderAnimals(sec) {
 if (!this.dataset.look) return super._renderAnimals(sec);
 const n = (sec.problems_t ? this._tv(sec.problems_t) : "").split(/\r?\n/).filter((l) => l.trim()).length, max = sec.max, long = max >= 0 && n > max;
+const now = this._config.sections.find((x) => x && x.now), needs = this._needs();
+if (now && now.skip && sec.tag_t && needs.length > 1 && needs.some((x) => x.includes(now.skip))) sec = { ...sec, ok_t: undefined, summary_t: sec.tag_t, summary_tap: sec.tag_tap, tag_t: undefined };
 let html = super._renderAnimals(long ? { ...sec, max: this._petsOpen ? n : max } : sec).replace(/<div class="sub"[^>]*>\+\d+ More ›<\/div>/, "");
 html = html.replace('<div class="li">', () => `<div class="li"${this._regAction(sec.summary_tap)}>`).replace('<span class="tag">', () => `<span class="tag"${this._regAction(sec.tag_tap)}>`);
 if (!long) return html;
@@ -399,7 +407,7 @@ const same = new Map(), key = (x) => (x.live || x.due ? "" : String(x.i.summary 
 for (const x of all) if (key(x)) same.set(key(x), (same.get(key(x)) || 0) + 1);
 const plain = all.filter((x) => !x.live && (!(same.get(key(x)) > 1) || this._pkgSame === key(x) || all.find((y) => key(y) === key(x)) === x)), live = all.filter((x) => x.live), long = plain.length > max;
 return this._sectionHeader(sec, all.length ? `${all.length} On The Way ›` : "Nothing On The Way", flip) + (this._pkgOpen ? plain : plain.slice(0, max)).map((x) => (same.get(key(x)) > 1 && this._pkgSame !== key(x) ? `<div class="li"${this._regAction(null, null, () => { this._pkgSame = key(x); this._pkgOpen = true; this._requestRender(true); })}><span class="when"></span><span class="what">${esc(x.i.summary)}</span><span class="tag">${same.get(key(x))} ›</span></div>` : row(x))).join("") +
-(long ? this._moreBtn(this._pkgOpen ? "Show Less" : `+${plain.length - max} More`, () => { this._pkgOpen = !this._pkgOpen; }) : "") + (plain.length && live.length ? `<div class="sep"></div>` : "") + live.map(row).join("");
+(long ? this._moreBtn(this._pkgOpen ? "Show Less" : `+${plain.length - max} More`, () => { this._pkgOpen = !this._pkgOpen; }) : "") + live.map(row).join("");
 }
 _renderWeather(sec) {
 const days = ((sec.entity && this._forecasts[sec.entity]) || []).slice(0, 5);
@@ -438,10 +446,10 @@ const pos = (ms) => Math.max(0, Math.min(100, ((ms - t0) / span) * 100));
 const bar = (cls, s, e, text) => { const l = pos(s), w = pos(e) - l; return w > 1.5 ? `<i class="${cls}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%">${w > 22 ? esc(text) : ""}</i>` : ""; };
 const bands = this._tv(sec.bands_t).split(";").map((x) => x.split(",")).filter((x) => x.length === 3).map(([k, s, e]) => bar(k === "peak" ? "peak" : "cheap", s * 1000, e * 1000, k === "peak" ? "Peak Price" : "Cheapest")).join("");
 const s = Number(a) * 1000, e = Number(b) * 1000, has = s > 0 && e > s, day = (ms) => (new Date(ms).toDateString() === new Date(Date.now()).toDateString() ? "" : new Date(ms).getHours() < 12 && ms - Date.now() < 86400000 ? "" : " Tomorrow");
-const title = { charging: "Charging Now", waiting: has ? `Charging Starts At ${clock(s)}${day(s)}` : "Waiting To Charge", done: "Charged To The Limit", unplugged: "Not Plugged In", paused: "Charging Is Paused" }[state] || "Charging";
+const title = { charging: has ? `Ready About ${clock(e)}` : "Charging Now", waiting: has ? `Charging Starts At ${clock(s)}${day(s)}` : "Waiting To Charge", done: "Charged To The Limit", unplugged: "Power Price", unknown: "Power Price", paused: "Charging Is Paused" }[state] || "Charging";
 const step = span / 4, first = Math.ceil(t0 / 3600000) * 3600000, ticks = [];
 for (let i = 0; i < 4; i++) { const m = first + i * step; ticks.push(`<span style="left:${Math.max(7, pos(m)).toFixed(1)}%">${clock(m)}</span>`); }
-const sub = state === "unplugged" ? "Plug In To Charge" : has ? `Ready About ${clock(e)} · ${esc(limit)}% Limit` : limit ? `${esc(limit)}% Limit` : "";
+const sub = /^un/.test(state) ? "" : state === "charging" ? `${esc(limit)}% Limit` : has ? `Ready About ${clock(e)} · ${esc(limit)}% Limit` : limit ? `${esc(limit)}% Limit` : "";
 return `<h2>${esc(title)}</h2><div class="tlw"${this._regAction(sec.tap)}><div class="tbar">${bands}${has ? bar("chg", Math.max(s, t0), e, `To ${limit}%`) : ""}</div><div class="nowm" style="left:${pos(Date.now()).toFixed(2)}%"></div></div><div class="tk">${ticks.join("")}</div>${sub ? `<div class="rdy">${sub}</div>` : ""}`;
 }
 _renderTruck(sec) {
@@ -459,7 +467,7 @@ const used = new Set();
 const btns = (sec.buttons || []).filter((b) => this._isShown(b) && !used.has(b.slot) && used.add(b.slot)).map((b) => `<div class="btn xs ${esc(b.slot)}${b.active_t && this._truthy(b.active_t) ? " active" : ""}"${this._regAction(b.tap, b.hold)}><ha-icon icon="${esc(b.icon)}"></ha-icon><span>${esc(b.text_t ? this._tv(b.text_t) : b.name)}</span></div>`).join("");
 const wheel = (k, x, y) => `<rect x="${x}" y="${y}" width="34" height="82" rx="12" fill="var(--k8,#11141c)"${tone[k] ? ` stroke="${tone[k]}" stroke-width="5"` : ""}/>`;
 const chips = (sec.chips || []).map((c) => this._renderChip(c)).filter(Boolean);
-return `<div class="xh"${this._regAction(sec.pct_tap)}><b class="num">${raw === "" ? "–" : Math.round(pct)}%</b>${this._tv(sec.line_t).split(" · ").filter(Boolean).map((p) => `<span>${esc(p)}</span>`).join("")}</div><div class="xr"><svg viewBox="0 0 230 520" role="img" aria-label="Battery ${Math.round(pct)}%">` +
+return `<div class="xh"${this._regAction(sec.pct_tap)}><b class="num">${raw === "" ? "–" : `${Math.round(pct)}%`}</b>${this._tv(sec.line_t).split(" · ").filter(Boolean).map((p) => `<span>${esc(p)}</span>`).join("")}</div><div class="xr"><svg viewBox="0 0 230 520" role="img" aria-label="Battery ${Math.round(pct)}%">` +
 wheel("fl", 4, 80) + wheel("fr", 192, 80) + wheel("rl", 4, 372) + wheel("rr", 192, 372) +
 `<rect x="22" y="8" width="186" height="504" rx="42" fill="var(--k1,#39425a)"/><path d="M36 20Q115-2 194 20L186 34Q115 18 44 34Z" fill="${this._truthy(sec.running_t) ? "#fff7c8" : "var(--k7,#aeb8cf)"}"/><path d="M70 60Q115 48 160 60L166 124Q115 108 64 124Z" fill="var(--k2,#424c67)"/><path d="M44 142Q115 112 186 142L174 186Q115 168 56 186Z" fill="var(--k3,#141a2b)"/><path d="M56 196H174V300H56Z" fill="var(--k4,#4b5674)"/><path d="M34 324H196V494Q115 502 34 494Z" fill="var(--k5,#232a3f)"/><path d="M12 146h14v16H12ZM204 146h14v16h-14Z" fill="var(--k6,#2c3448)"/><path d="M36 494h22v9H36ZM172 494h22v9h-22Z" fill="#ff5b4d"/>` +
 [...Array(10)].map((_, i) => `<rect class="${i === full && chg ? "next" : "cell"}" x="66" y="${420 - i * 25}" width="98" height="20" rx="5" fill="${i < full || (i === full && chg) ? col : "var(--k3,#0b0f1a)"}"${i >= full && !(i === full && chg) ? ` fill-opacity=".55"` : ""}/>`).join("") +
@@ -493,10 +501,33 @@ s.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 
 if (this._h) this._sync();
 }
 set hass(h) { this._h = h; this._sync(); }
+async _past() {
+const ids = this._c.items.flatMap((i) => [i.entity, i.fallback]).filter(Boolean);
+const key = this._c.items.map((i) => ((this._h.states || {})[i.entity] || {}).last_changed).join("|");
+if (this._pastKey === key || typeof this._h.callWS !== "function") return;
+this._pastKey = key;
+try {
+const got = await this._h.callWS({ type: "history/history_during_period", start_time: new Date(Date.now() - 3 * 864e5).toISOString(), entity_ids: ids, minimal_response: true, no_attributes: true });
+const at = {};
+for (const i of this._c.items) {
+let best = 0;
+for (const x of (got && got[i.fallback]) || []) { const t = Date.parse(x.s); if (t > best) best = t; }
+const cam = (got && got[i.entity]) || [];
+cam.forEach((x, n) => { if (x.s === "streaming" || (n && cam[n - 1].s === "streaming")) best = Math.max(best, x.lu * 1000); });
+const gone = cam.filter((x, n) => n && /^un(available|known)$/.test(cam[n - 1].s)).pop();
+at[i.entity] = { best, back: gone ? gone.lu * 1000 : 0 };
+}
+if (this._pastKey !== key) return;
+this._at = at;
+this.shadowRoot.querySelectorAll("button").forEach((b) => { b._key = ""; });
+this._sync();
+} catch (e) {}
+}
 connectedCallback() { this._timer = this._timer || setInterval(() => this._sync(), 10000); }
 disconnectedCallback() { clearInterval(this._timer); this._timer = null; }
 _sync() {
 if (!this._c || !this._h || !this.shadowRoot) return;
+this._past();
 const tick = Math.floor(Date.now() / 10000);
 this.shadowRoot.querySelectorAll("button").forEach((b, n) => {
 const it = this._c.items[n], st = (this._h.states || {})[it.entity], pic = st && st.state !== "unavailable" && st.attributes && st.attributes.entity_picture;
@@ -512,13 +543,15 @@ const pre = new Image();
 pre.onload = () => {
 if (b._key !== key && !img.hidden) return;
 const old = Date.now() - Date.parse(when) > (this._c.old || 60) * 60000;
-img.src = pre.src; img.hidden = false; b.classList.toggle("old", old); b.querySelector("em").textContent = `${old ? "Last Picture " : ""}${seenAt(when)}`;
+img.src = pre.src; img.hidden = false; b.classList.toggle("old", old); b.querySelector("em").textContent = when ? `${old ? "Last Picture " : ""}${seenAt(when)}` : "Last Picture";
 };
 pre.onerror = () => { if (next) next(); else if (b._key === key) { img.hidden = true; b.classList.remove("old"); b.querySelector("em").textContent = "No Picture"; } };
 pre.src = `${url}${url.includes("?") ? "&" : "?"}t=${tick}`;
 };
-const live = [pic, st.last_changed], shot = evPic && [evPic, ev.state];
-const [first, second] = shot && st.state !== "streaming" && Date.parse(shot[1]) > Date.parse(live[1]) ? [shot, live] : [live, shot];
+const past = (this._at || {})[it.entity], since = Date.parse(st.last_changed);
+const real = past && past.back && Math.abs(since - past.back) < 5000 ? (past.best ? new Date(past.best).toISOString() : "") : st.last_changed;
+const live = [pic, real], shot = evPic && [evPic, ev.state];
+const [first, second] = shot && st.state !== "streaming" && Date.parse(shot[1]) > (Date.parse(live[1]) || 0) ? [shot, live] : [live, shot];
 load(...first, second ? () => load(...second) : null);
 });
 }
@@ -597,7 +630,7 @@ const got = await Promise.all(this._c.calendars.map(async (c) => { try { const r
 if (seq !== this._seq) return;
 const bad = this._c.calendars.filter((_, i) => !got[i]).map((c) => c.name);
 this._err = !bad.length ? "" : bad.length === got.length ? "Couldn't Load Calendars" : `Couldn't Load ${bad.join(", ")}`;
-if (bad.length < got.length) this._ev = this._parse(got);
+if (bad.length < got.length) this._ev = this._named(this._parse(got), a, b);
 this._draw();
 }
 _parse(got) {
@@ -615,6 +648,14 @@ if (was) { was.cals.push(ci); was.loc = was.loc || v.loc; was.desc = was.desc ||
 seen.set(id, v); out.push(v);
 }));
 return out.map((v, i) => ({ ...v, id: String(i), long: v.all && gap(v.d0, v.d1) + 1 >= LONG })).sort((a, b) => a.d0 - b.d0 || b.all - a.all || a.st - b.st || a.title.localeCompare(b.title));
+}
+_named(evs, a, b) {
+const out = [];
+for (let d = a; d < b; d = plus(d, 1)) for (const m of this._c.marks || []) {
+const day = d, is = (v) => +v.d0 === +day && v.title.toLowerCase().replace(/ day$/, "") === m.name.toLowerCase().replace(/ day$/, "");
+if (m.name && m.date && kOf(d).endsWith(m.date) && !evs.some(is)) out.push({ ci: -1, mark: true, all: true, st: d, en: plus(d, 1), d0: d, d1: d, title: m.name, loc: "", desc: "", cals: [-1], id: `h${kOf(d)}`, long: false });
+}
+return out.concat(evs).sort((x, y) => x.d0 - y.d0);
 }
 _on(d, hidden) { return (this._ev || []).filter((v) => v.d0 <= d && v.d1 >= d && (hidden || v.cals.some((c) => !this._hide.has(c)))); }
 _shaded(d) {
@@ -640,7 +681,7 @@ const c = this._c, max = c.max || 3, name = (v) => v.title.toLowerCase().replace
 const day = (n) => {
 const d = plus(s.today, n), seen = new Set(), pre = `${n}-`;
 const evs = this._on(d).filter((v) => { const k = c.calendars[v.ci] || {}; return !(k.skip && rx(k.skip).test(v.title)) && !(n && v.long && v.d0 <= s.today) && (v.all || v.en > Date.now()) && !seen.has(name(v)) && seen.add(name(v)); })
-.map((v) => ({ ...v, title: `${(v.all && c.calendars[v.ci].before) || ""}${v.title.replace(/\s*\[[^\]]*\]\s*$/, "")}` }));
+.map((v) => ({ ...v, title: `${(v.all && (c.calendars[v.ci] || {}).before) || ""}${v.title.replace(/\s*\[[^\]]*\]\s*$/, "")}` }));
 const all = this._rows(evs, null, pre).split(/(?=<button type="button" data-ev)/).filter(Boolean), open = this._open.has(pre) || all.length <= max;
 return (open ? all : all.slice(0, max)).join("") + (all.length > max ? `<button type="button" class="mo" id="m${n}" data-ev="${pre}" aria-expanded="${open}">${open ? "Show Less" : `+${all.length - max} More`}</button>` : "");
 };
@@ -665,7 +706,7 @@ return `<${more ? `button type="button" data-ev="${key}"${pre ? ` id="e${key}"` 
 }
 _full(v) {
 const d = (x) => x.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }), days = +v.d1 > +v.d0 ? `${d(v.d0)} To ${d(v.d1)}` : d(v.d0);
-return [days, v.all ? "All Day" : `${time(v.st)}${v.en > v.st ? ` To ${time(v.en)}` : ""}`, `${(this._c.calendars[v.ci] || {}).name || ""} Calendar`.trim()].join(" · ");
+return [days, v.all ? "All Day" : `${time(v.st)}${v.en > v.st ? ` To ${time(v.en)}` : ""}`, v.mark ? "Holiday" : `${(this._c.calendars[v.ci] || {}).name || ""} Calendar`.trim()].join(" · ");
 }
 _col(i) { const c = String((this._c.calendars[i] || {}).color || ""); return /^#[0-9a-f]{3,8}$/i.test(c) ? c : "var(--acc)"; }
 _tap(e) {
@@ -690,9 +731,9 @@ const k = kOf(d), evs = this._on(d), sh = this._shaded(d), marks = this._marks(d
 const base = (v) => v.title.replace(/^[^-–]{1,24}?\s+[-–]\s+/, ""), same = new Map();
 for (const v of evs) if (v.long) { const k = `${base(v).toLowerCase()}|${+v.d1}`; same.set(k, same.has(k) ? { ...same.get(k), title: base(v) } : v); }
 const longs = [...same.values()];
-const list = evs.filter((v) => !v.long || +v.d0 === +d), names = list.concat(sec ? longs.filter((v) => +v.d0 !== +d) : []);
+const list = evs.filter((v) => !v.mark && (!v.long || +v.d0 === +d)), names = list.concat(sec ? longs.filter((v) => +v.d0 !== +d) : []);
 shade = shade || sh;
-const say = [d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }), sh ? c.shade.name : "", list.length ? `${list.length} ${list.length === 1 ? "event" : "events"}` : "", ...longs.filter((v) => +v.d0 !== +d).map((v) => v.title)].filter(Boolean).join(", ");
+const say = [d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }), sh ? c.shade.name : "", ...evs.filter((v) => v.mark).map((v) => v.title), list.length ? `${list.length} ${list.length === 1 ? "event" : "events"}` : "", ...longs.filter((v) => +v.d0 !== +d).map((v) => v.title)].filter(Boolean).join(", ");
 return `<button type="button" id="d${k}" data-day="${k}" class="d${sh ? " sh" : ""}${k === tk ? " now" : ""}${k < tk ? " old" : ""}" aria-label="${esc(say)}" aria-pressed="${this._sel === k}"><b>${d.getDate()}</b><em>${marks.slice(0, 2).map(esc).join("")}</em><i class="dots">${[...new Set(list.map((v) => v.cals.find((x) => !this._hide.has(x))))].slice(0, 4).map((x) => `<u style="background:${this._col(x)}"></u>`).join("")}</i><span class="names${names.length === 1 ? " one" : ""}" lang="en">${names.slice(0, 2).map((v) => `<s style="--e:${this._col(v.ci)}">${esc(v.title)}</s>`).join("")}${names.length > 2 ? `<s>+${names.length - 2}</s>` : ""}</span>${longs.length ? `<i class="lg">${longs.slice(0, 2).map((v) => `<u style="background:${this._col(v.cals.find((x) => !this._hide.has(x)))}"></u>`).join("")}</i>` : ""}</button>`;
 });
 const sel = this._sel ? dayOf(this._sel) : s.today, dayEv = this._on(sel), soon = [];

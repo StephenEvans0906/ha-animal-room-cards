@@ -187,6 +187,7 @@ const doneChipText = (line) => {
 };
 
 const STAT_LABEL_ALIASES = {
+  "flex left": "Monarch Flex Left",
   snakes: "No Handling",
   "ok next": "Next OK",
   "ok at": "Handling OK",
@@ -1177,6 +1178,20 @@ class MorningBriefCard extends HTMLElement {
     ).join("")}</div>`;
   }
 
+  // Today's high and low from the same forecast the other pages use; the brief's own numbers are the backup
+  _forecastToday(now) {
+    const h = this._hass, id = this._weatherEntity();
+    if (id && h && typeof h.callWS === "function" && !(Date.now() - (this._fcAt || 0) < 1800000)) {
+      this._fcAt = Date.now();
+      Promise.resolve(h.callWS({ type: "call_service", domain: "weather", service: "get_forecasts", service_data: { type: "daily" }, target: { entity_id: id }, return_response: true })).then((r) => {
+        this._fc = ((((r && r.response) || {})[id] || {}).forecast) || null;
+        if (this._fc && !this._hasFocusedInput()) this._render();
+      }).catch(() => {});
+    }
+    const d = (this._fc || []).find((x) => new Date(x.datetime).toDateString() === now.toDateString()), ok = (v) => v !== null && v !== undefined && Number.isFinite(Number(v));
+    return d && ok(d.temperature) && ok(d.templow) ? { high: `${Math.round(d.temperature)}°F`, low: `${Math.round(d.templow)}°F` } : null;
+  }
+
   _getLiveWeather() {
     const st = readHaState(this._hass, this._weatherEntity());
     if (!st) return null;
@@ -1236,10 +1251,9 @@ class MorningBriefCard extends HTMLElement {
     const isPeakOn = !!(onSt && String(onSt.state).trim().toLowerCase() === "on");
     const isPeakHeld = !!(heldSt && String(heldSt.state).trim().toLowerCase() === "on");
     if (!baseText && !isPeakOn) return null;
-    let text = baseText;
+    let text = `Last Peak: ${baseText}`;
     if (isPeakOn) {
-      const parts = ["On-Peak Now"];
-      if (baseText) parts.push(baseText);
+      const parts = ["On-Peak Now"]; // the text is how the last peak went, so it waits until this one is over
       if (isPeakHeld) parts.push("Charging Held");
       text = parts.join(" · ");
     }
@@ -2475,7 +2489,7 @@ class MorningBriefCard extends HTMLElement {
     }
     if (enclosuresSec && enclosuresSec.lines.length) {
       animalGroups.push({
-        label: "Enclosures",
+        label: liveReptiles ? "Enclosures, Last 24 Hours" : "Enclosures",
         secKey: enclosuresSec.s.key || "enclosures",
         origIdx: enclosuresSec.origIdx,
         lines: enclosuresSec.lines,
@@ -2499,6 +2513,8 @@ class MorningBriefCard extends HTMLElement {
       for (const g of animalGroups) {
         const lbls = g.sec ? [g.label, g.sec.s.title, g.sec.s.key] : [g.label];
         g.lines.forEach((line, li) => {
+          // The live count above replaces the brief's own count
+          if (liveReptiles && g.secKey === "enclosures" && /^\d+ off target\b/i.test(line.text) && !cleanActions(line).length) return;
           const info = this._prepareLine(line, { prefix: g.isLiveGroup ? `al_${g.secKey}:` : "", secIdx: g.origIdx, lineIdx: li, categories: cats, openRefs, entries });
           if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
           const displayText = g.keepLabel ? line.text : capitalizeFirst(stripLeadingLabel(line.text, lbls));
@@ -2522,7 +2538,7 @@ class MorningBriefCard extends HTMLElement {
       const liveGroupsHtml = renderGroups(liveByGroup);
       const briefGroupsHtml = renderGroups(briefByGroup);
       const briefCtxHtml = liveReptiles && briefGroupsHtml
-        ? `<div class="muted brief-ctx-lbl">${esc(writtenDate ? `From the ${fmtTime(writtenDate)} brief` : "From the brief")}</div>${briefGroupsHtml}`
+        ? `<div class="muted brief-ctx-lbl">${esc(writtenDate ? `From The ${fmtClockAmPm(writtenDate)} Brief` : "From The Brief")}</div>${briefGroupsHtml}`
         : briefGroupsHtml;
       const bodyHtml = `${liveRowsHtml}${liveGroupsHtml}${briefCtxHtml}`;
 
@@ -2590,8 +2606,8 @@ class MorningBriefCard extends HTMLElement {
       const flat = [];
       const stripStats = [...shownTruckStats, ...briefTruckStats];
       for (const h of homeEntries) {
-        const rowLabel = h.item.s.title ? toTitleCase(h.item.s.title) : h.fallback;
-        const lbls = [rowLabel, h.item.s.title, h.fallback, h.key];
+        const full = h.item.s.title ? toTitleCase(h.item.s.title) : h.fallback, rowLabel = (this._config.labels || {})[full] || full; // `labels` gives a section a shorter name
+        const lbls = [rowLabel, full, h.item.s.title, h.fallback, h.key];
         h.item.lines.forEach((line, li) => {
           let displayText = stripLeadingLabel(line.text, lbls);
           if (h.key === "truck" && stripStats.length > 0) {
@@ -2600,6 +2616,11 @@ class MorningBriefCard extends HTMLElement {
             // With a live truck row, the brief's leftover plug state ("plugged in.") repeats it: drop that line.
             if (liveTruckRowHtml && /^(plugged in|unplugged|not plugged in)\.?$/i.test(stripped.trim()) && !cleanActions(line).length && !isLineDone(line)) return;
             displayText = stripped;
+            // The live row knows the plug and charging better than this morning's note does
+            if (liveTruckRowHtml && !cleanActions(line).length) {
+              displayText = displayText.split(" · ").filter((x) => !/^(un)?plugged in\b|^not (plugged|charging)|^charging\b|^unplugged\b/i.test(x.trim())).join(" · ");
+              if (!displayText && !isLineDone(line)) return;
+            }
           }
           displayText = capitalizeFirst(displayText);
           const info = this._prepareLine(line, { prefix: "", secIdx: h.item.origIdx, lineIdx: li, categories: cats, openRefs, entries });
@@ -2610,10 +2631,12 @@ class MorningBriefCard extends HTMLElement {
       if (flat.length || homeStats.length || liveTruckRowHtml || livePeakRowHtml || liveHaRowHtml) {
         const vis = this._selectVisibleIndices(flat.map((x) => x.info), tileId);
         const visibleInfos = [];
+        let lastLabel = "";
         const rowsHtml = flat.map((row, idx) => {
           if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
           visibleInfos.push(row.info);
-          const prefixHtml = `<span class="home-label">${esc(row.label)}</span>`;
+          const prefixHtml = row.label === lastLabel ? "" : `<span class="home-label">${esc(row.label)}</span>`;
+          lastLabel = row.label;
           return this._renderStandardLine(row.info, { displayText: row.displayText, prefixHtml, extraClass: "home-row" });
         }).join("");
 
@@ -2643,7 +2666,7 @@ class MorningBriefCard extends HTMLElement {
             edgeCls,
             stats: homeStats,
             bodyHtml: (liveTruckRowHtml || rowsHtml || livePeakRowHtml || liveHaRowHtml)
-              ? `<div class="home-rows">${liveTruckRowHtml}${rowsHtml}${livePeakRowHtml}${liveHaRowHtml}</div>`
+              ? `<div class="home-rows">${liveTruckRowHtml}${livePeakRowHtml}${liveHaRowHtml}${rowsHtml && homeIsLive ? `<div class="muted brief-ctx-lbl">${esc(writtenDate ? `From The ${fmtClockAmPm(writtenDate)} Brief` : "From The Brief")}</div>` : ""}${rowsHtml}</div>`
               : "",
             footerHtml,
             order,
@@ -2694,7 +2717,7 @@ class MorningBriefCard extends HTMLElement {
         .sort((a, b) => a.dueMs - b.dueMs || a.origIdx - b.origIdx)
         .map((x) => {
           const summary = String(x.it.summary || "").trim();
-          const hasOwnDate = /\b\d{1,2}\/\d{1,2}\b/.test(summary);
+          const hasOwnDate = /\b\d{1,2}\/\d{1,2}\b/.test(summary) || (x.dueDate && new RegExp(`\\b${MONTHS[x.dueDate.getMonth()].slice(0, 3)}[a-z]*\\.? ${x.dueDate.getDate()}\\b`, "i").test(summary));
           const text = x.dueDate && x.dueMs !== todayMs && !hasOwnDate ? `${summary} · ${fmtShortSlashDate(x.dueDate)}` : summary;
           const flag = x.dueDate && x.dueMs === todayMs ? "warn" : undefined;
           return { text, ...(flag ? { flag } : {}) };
@@ -2933,7 +2956,9 @@ class MorningBriefCard extends HTMLElement {
         const condition = (liveW && liveW.condition) || (wInfo && wInfo.condition) || "";
         const curTemp = (liveW && liveW.temp) || "";
         let tempsStr = "";
-        if (wInfo && wInfo.high && wInfo.low) tempsStr = `${wInfo.high} / ${wInfo.low}`;
+        const fc = this._forecastToday(now);
+        if (fc) tempsStr = `${fc.high} / ${fc.low}`;
+        else if (wInfo && wInfo.high && wInfo.low) tempsStr = `${wInfo.high} / ${wInfo.low}`;
         else if (wInfo && wInfo.high) tempsStr = `High ${wInfo.high}`;
         else if (wInfo && wInfo.low) tempsStr = `Low ${wInfo.low}`;
         const subLabel = [condition, tempsStr].filter(Boolean).join(" · ");

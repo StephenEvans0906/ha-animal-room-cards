@@ -130,9 +130,9 @@ const tick = (ms = 45) => new Promise((r) => setTimeout(r, ms));
   assert.strictEqual(card.querySelectorAll(".peak").length, 1); assert.strictEqual(card.querySelectorAll(".cheap").length, 1); assert.strictEqual(card.querySelectorAll(".chg").length, 1);
   tpl(truck, "chg", "True"); tpl(truck, "plan", `charging|${sec(20)}|${sec(23)}|85`); truck._requestRender(true);
   assert.strictEqual(x.querySelectorAll(".next").length, 1, "the cell being filled pulses");
-  assert.strictEqual(txt(x.querySelectorAll("h2")[0]), "Charging Now");
+  assert.strictEqual(txt(x.querySelectorAll("h2")[0]), "Ready About 11 PM");
   tpl(truck, "plan", "unplugged|||85"); tpl(truck, "pct", ""); truck._requestRender(true);
-  assert.strictEqual(txt(x.querySelectorAll("h2")[0]), "Not Plugged In"); assert.ok(txt(x.querySelector(".xh")).startsWith("–%"), "no reading is not shown as zero");
+  assert.strictEqual(txt(x.querySelectorAll("h2")[0]), "Power Price"); assert.ok(/^–(?!%)/.test(txt(x.querySelector(".xh"))), "no reading is not shown as zero");
 
   // ---- Daily bars
   const bars = w.document.createElement("stat-bars-card");

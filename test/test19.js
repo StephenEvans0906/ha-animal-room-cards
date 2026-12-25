@@ -225,7 +225,7 @@ async function run() {
     const homeTile = r.querySelector('[data-tile="home"]');
     const homeTxt = txt(homeTile);
     assert.ok(homeTxt.includes("HA: 1 Update – Home Assistant Core Update"), "HA 1 Update shown: " + homeTxt);
-    assert.ok(homeTxt.includes("On-Peak Now · Thu 5–10 pm: no charging ✓"), "Peak on-peak prefix shown");
+    assert.ok(homeTxt.includes("On-Peak Now") && !homeTxt.includes("Thu 5–10 pm"), "during a peak, how the last one went is not shown");
     assert.ok(homeTxt.includes("75% · Plugged In · Unlocked"), "Truck lock state appended: " + homeTxt);
     const homeWarnRows = [...homeTile.querySelectorAll(".home-row.warn")].map(txt);
     assert.ok(homeWarnRows.some((t) => t.includes("HA: 1 Update")), "HA update row flagged warn");
