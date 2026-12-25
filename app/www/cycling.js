@@ -189,7 +189,10 @@
     C.prototype._cycAddHtml = function () { try { bindOnce(this); return this._app && this._app() ? addHtml(this) : ""; } catch (e) { return ""; } };
     // the ⋮ menu's Track Cycling (applayout.js asks): a tank that isn't archived and isn't being tracked
     C.prototype._cycOn = function (t) { try { bindOnce(this); const r = can(t) ? recOf(this, t) : null; return can(t) && !(r && r.on); } catch (e) { return false; } };
-    // Add Tank with Track Cycling ticked: the new tank starts with it (in the same save)
+    // the box's state lives only while the Add Tank form is open (closed without saving: the next one starts unchecked)
+    const draw = C.prototype._render;
+    C.prototype._render = function (...a) { if (this._cycAdd && !(this._state && this._state.modal === "addtank")) this._cycAdd = null; return draw.apply(this, a); };
+    // Add Tank with Track Cycling turned on: the new tank starts with it (in the same save)
     const run = C.prototype._script;
     C.prototype._script = async function (service, data) {
       if (service === "fish_tank_update" && data && data.add && this._cycAdd && this._cycAdd.on && this._state && this._state.modal === "addtank") {

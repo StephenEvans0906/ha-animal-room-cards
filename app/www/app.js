@@ -471,7 +471,7 @@
 
       ${row("import", "upload", "Import From A Spreadsheet", "")}
       ${row("journal", "journal", "Tank Journal", "", P.active ? "" : '<span class="pro">PRO</span>')}
-      ${window.ARC.AWAY ? row("away", "today", "Away Dates", awaySub()) : ""}
+      ${window.ARC && window.ARC.AWAY ? row("away", "today", "Away Dates", awaySub()) : ""}
       ${sitter ? row("sitter", "sitter", "Pet Sitter Sheet", "Feeding Days And Contacts For A Trip") : ""}
       ${row("calc", "calc", "Calculators", "Water Change, Dosing, Volume")}
       ${row("tips", "sparkle", "Quick Tips", "")}
@@ -521,14 +521,14 @@
   // ---- Away Dates (free; app/www/away.js): More → Away Dates, and Today's trip card. Its Pet Sitter Sheet button opens the
   // sheet, whose dates come from the next trip (sitter-siphon.js). ----
   function awayOpen() {
-    const A = window.ARC.AWAY; if (!A) return;
+    const A = window.ARC && window.ARC.AWAY; if (!A) return;
     if (!startCard()) { toast({ message: "⏳ Still Opening: Try Again In A Moment" }); return; }
     A.open(card);
   }
   function awaySub() {
-    try { const A = window.ARC.AWAY, all = A && card ? A.tripsOf(card) : [], d = window.ARC.todayStr(), n = A ? A.nextTrip(all, d) : null; return n ? `${A.onDay([n], d) ? "Away Now" : "Next"}: ${window.ARC.prettyShort(n.from)} – ${window.ARC.prettyShort(n.to)}` : "Mark A Trip So Nothing Shows Late"; } catch (e) { return ""; }
+    try { const A = window.ARC && window.ARC.AWAY, all = A && card ? A.tripsOf(card) : [], d = window.ARC.todayStr(), n = A ? A.nextTrip(all, d) : null; return n ? `${A.onDay([n], d) ? "Away Now" : "Next"}: ${window.ARC.prettyShort(n.from)} – ${window.ARC.prettyShort(n.to)}` : "Mark A Trip So Nothing Shows Late"; } catch (e) { return ""; }
   }
-  if (window.ARC.AWAY) window.ARC.AWAY._sitter = sitter ? () => sitterOpen() : null;
+  if (window.ARC && window.ARC.AWAY) window.ARC.AWAY._sitter = sitter ? () => sitterOpen() : null;
   let moreBack = null; // a More row that opened one of the card's pages (Calculators, Tank Journal, Export): Back returns to More
   function moreAct(k) {
     if (k === "calc") { navGo("tanks"); if (card && card._calcOpen) card._calcOpen(null, null); moreBack = { grp: "", modal: "calc" }; return; }
@@ -1873,7 +1873,7 @@
   // Android back button: step back inside the app (inline edit -> popup -> Phone Data -> card) before leaving it.
   function goBack() {
     if (sitter && sitter.isOpen()) return sitter.back(); // the Pet Sitter Sheet sits over everything (closing saves what was typed)
-    if (window.ARC.AWAY && window.ARC.AWAY.isOpen()) return window.ARC.AWAY.back(); // Away Dates (its form first, then the screen)
+    if (window.ARC && window.ARC.AWAY && window.ARC.AWAY.isOpen()) return window.ARC.AWAY.back(); // Away Dates (its form first, then the screen)
     if (probForm && probForm.isOpen()) return probForm.close(); // Report A Problem sits over everything
     if (window.SiphonSheetImport && window.SiphonSheetImport.isOpen()) return window.SiphonSheetImport.back(); // then the import
     // Quick Tips, then the Pro sheet (they sit over everything), then Money's period sheet, then the card's popups

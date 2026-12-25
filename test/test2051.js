@@ -99,7 +99,11 @@ const EXTRA = ["cards/share-card.js", "app/www/habits.js", "app/www/away.js", "a
   assert.strictEqual(h.toast(), "✅ Added Nano");
   assert.strictEqual(JSON.stringify(h.recs("tanks").find((x) => x.d.name === "Nano").d.cycling), '{"on":true,"since":"2026-12-20"}');
   assert.ok(h.recs("tanks").find((x) => x.d.name === "Nano").d.fat.cycling > 0, "stamped like every initial setting");
-  // the next Add Tank starts unticked; a tank added without it has none
+  // closed without saving: the next Add Tank starts unchecked
+  Object.assign(c._state, { open: null, modal: "addtank" }); await h.render();
+  h.R("#ed_cycling").checked = true; h.R("#ed_cycling").dispatchEvent(new w.Event("change", { bubbles: true }));
+  c._state.modal = null; await h.render();
+  // the next Add Tank starts unchecked; a tank added without it has none
   Object.assign(c._state, { open: null, modal: "addtank" }); await h.render();
   assert.ok(!h.R("#ed_cycling").checked);
   h.R("#ed_name").value = "Pico"; await h.tap("#edsave", 400);
