@@ -186,3 +186,11 @@ in front of it, no toast either way; or share a tank from Share Tank · log anot
 (90-day spacing) · Play may show nothing at all (its quota, or a review already given): that's expected, not a bug ·
 to see the card again use an internal test track account that hasn't reviewed (internal app sharing shows it with the
 submit button greyed out).
+
+**Stocking Planner (tests 1370–1375 cover the rules and screens; a quick look on a phone):** Tanks ⋮ → Plan A Tank →
+New Plan: type a name and 29 gal, search Neon Tetra and tap it (6 added, toast), add Pygmy Cory, − / + change counts,
+the summary updates (Stocking %, Shared Water, Group Sizes, Good Additions); tick Planted: Plant Ideas · add Angelfish:
+"Angelfish may eat Neon Tetras…" under Conflicts · ✕ a species: toast with Undo puts it back · Back: "✅ Plan Saved",
+then the list · Free (Preview Free): a second New Plan opens Siphon Pro · a tank page ⋮ → Plan Additions: its linked
+livestock shows "N Already In" · Turn Into Tank: a Planned tank with targets and the species; Undo removes it · Share
+Plan opens the share sheet with the list (no verdicts) · Export → Full Backup, restore it: the plans come back.

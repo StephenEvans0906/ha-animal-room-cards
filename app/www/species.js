@@ -262,6 +262,21 @@
     const ratio = raw / gal, before = was / gal;
     return { need: Math.ceil(raw / 5) * 5, gal, total: own + cnt, others: rest.reduce((a, g) => a + g.n, 0), about: ownCount == null || rest.some((g) => g.about), ratio, before, already: before > CROWD_KNOW && ratio - before < CROWD_ADD };
   };
+  // crowdAll(gal, rows [{sp, count}]) (Stocking Planner, test1372): the same crowding sum for a whole list at once →
+  // null (no size or no fish that count) or {need, gal, ratio, about, fish, lv: "good" | "know" | "bad"}; an uncounted
+  // row counts as one and makes it About. Shrimp and snails don't count, as in fit().
+  const crowdAll = (gal, rows) => {
+    const g = gal != null && isFinite(gal) && +gal > 0 ? +gal : null; if (g == null) return null;
+    const per = new Map();
+    for (const r of Array.isArray(rows) ? rows : []) {
+      const s = r && byId(r.sp); if (!s || !finned(s) || !(+s.sz > 0)) continue;
+      const c = r.count == null || r.count === "" || !isFinite(+r.count) ? null : +r.count; if (c === 0) continue;
+      const p = per.get(s.id) || { s, n: 0, about: false }; p.n += c == null ? 1 : c; p.about = p.about || c == null; per.set(s.id, p);
+    }
+    const groups = [...per.values()]; if (!groups.length) return null;
+    const raw = crowdNeed(groups), ratio = raw / g;
+    return { need: Math.ceil(raw / 5) * 5, gal: g, ratio, about: groups.some((x) => x.about), fish: groups.reduce((a, x) => a + x.n, 0), lv: ratio > CROWD_BAD ? "bad" : ratio > CROWD_KNOW ? "know" : "good" };
+  };
   const fit = (tank, rows, add) => {
     const T = tank || {}, s = byId(add && add.sp); if (!s) return null;
     const cnt = add.count == null || add.count === "" || !isFinite(+add.count) || +add.count <= 0 ? null : Math.round(+add.count);
@@ -484,6 +499,6 @@
     const w = (s) => ({ ...s, w: s.w || "fresh", school: +s.school > 1 ? +s.school : 0 });
     return { a: A, b: B, rows: cmpRows(w(A), w(B), CMP_KEYS, RANGE_KEYS) };
   };
-  root.SpeciesData = { _v: 1, load: (d) => { MCACHE.clear(); load(d); }, get list() { return LIST; }, byId, search, match, overlap, warnings, fit, fitRank, mates, compare, cmpRows, plural, norm, tokens, dist, sources, RANGE_KEYS };
+  root.SpeciesData = { _v: 1, load: (d) => { MCACHE.clear(); load(d); }, get list() { return LIST; }, byId, search, match, overlap, warnings, fit, fitRank, crowdAll, mates, compare, cmpRows, plural, norm, tokens, dist, sources, RANGE_KEYS };
   load(root.SPECIES_DATA);
 })();

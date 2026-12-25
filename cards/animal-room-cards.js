@@ -2261,6 +2261,7 @@ class FishRoomCard extends RoomCardBase {
     }
     if (s.modal === "fit" && this._fitClose()) return true; // Will It Fit?: back to its tank
     if (s.modal === "spguide" && this._sgdOn() && window.ARC.GUIDE.back(this)) return true; // the guide: a page back, then its tank
+    if (s.modal === "planner" && this._plnOn() && window.ARC.PLANNER.back(this)) return true; // Stocking Planner: the plan saves, then the list, then its tank
     // Calculators opened from a tank's popup go back to it
     if (s.modal === "calc" && s.calc && s.calc.from) {
       const back = s.calc.from, form = s.calc.back; s.calc.from = null; s.calc.back = null; s.modal = null; s.open = this._model().tanks.some((x) => x.uid === back) ? back : null;
@@ -4231,6 +4232,7 @@ class FishRoomCard extends RoomCardBase {
     }
     const raw = (eid) => this._items(eid).map((x) => ({ summary: x.summary, status: x.status, description: x.description }));
     const doc = { format: "fish-room-backup", version: 1, exported: new Date().toISOString(), lists: { tanks: raw(F_TANKS), log: raw(F_LOG), supplies: raw(F_SUP), notes: raw("todo.fish_notes"), deleted: raw(F_DEL) } };
+    const plans = this._app() && window.ARC && window.ARC.PLANS ? window.ARC.PLANS.all() : []; if (plans.length) doc.plans = plans; // (Stocking Planner, app only)
     return { name: `siphon-backup-${today}.json`, text: JSON.stringify(doc, null, 2), mime: "application/json" };
   }
   async _download({ name, text, mime }) {
@@ -4679,6 +4681,8 @@ class FishRoomCard extends RoomCardBase {
       modal = this._editTankHtml({ name: "", group: "Fish", wcDays: "", livestock: [], gear: [] }, true);
     } else if (s.modal === "spguide" && this._sgdOn()) {
       modal = window.ARC.GUIDE.html(this); // Species & Plant Guide (app only: app/www/guide.js)
+    } else if (s.modal === "planner" && this._plnOn()) {
+      modal = window.ARC.PLANNER.html(this); // Stocking Planner (app only: app/www/planner.js)
     } else if (s.modal === "fit" && this._fitOn()) {
       modal = this._fitHtml(); // Will It Fit? (block "Check Before You Buy" at the end)
     } else if (s.modal === "calc" && this._calcOn()) {
@@ -4878,7 +4882,7 @@ class FishRoomCard extends RoomCardBase {
       const sheet = s.logSheet ? APP.logSheet(this, active.filter((x) => !x.planned && !x.broken)) : s.sortSheet && tab === "tanks" ? APP.sortSheet(this, live.filter((x) => !x.broken)) : "";
       const html = `<ha-card class="app">${page}${fab}</ha-card>${modal}${moneyFab}${sheet}${this._coachHtml(t)}`;
       const sideways = this._appScrollKeep(); // (a chip row redrawn on a tap keeps where it was scrolled to)
-      this._appPut(`${STYLE}${this.THEME || ""}${APP.CSS}${(window.ARC.GUIDE && window.ARC.GUIDE.CSS) || ""}${this._styleExtra()}`, APP.deEmoji(html).replace(/(<span class="rfl">|aria-label=")Button Says/g, "$1Log It As").replace(/(<span class="rfl">|aria-label=")Second Button/g, "$1Also Offer"));
+      this._appPut(`${STYLE}${this.THEME || ""}${APP.CSS}${(window.ARC.GUIDE && window.ARC.GUIDE.CSS) || ""}${(window.ARC.PLANNER && window.ARC.PLANNER.CSS) || ""}${this._styleExtra()}`, APP.deEmoji(html).replace(/(<span class="rfl">|aria-label=")Button Says/g, "$1Log It As").replace(/(<span class="rfl">|aria-label=")Second Button/g, "$1Also Offer"));
       this._appScrollPut(sideways);
     } else
     this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
@@ -4916,7 +4920,7 @@ class FishRoomCard extends RoomCardBase {
       R.getElementById("le_into").addEventListener("change", (e) => { this._state.leInto = { uid: this._state.editLog, v: e.target.value }; });
       this._syncInto();
     }
-    this._spBind(); this._fitBind(); if (this._sgdOn()) window.ARC.GUIDE.bind(this); this._pgBind(); this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
+    this._spBind(); this._fitBind(); if (this._sgdOn()) window.ARC.GUIDE.bind(this); if (this._plnOn()) window.ARC.PLANNER.bind(this); this._pgBind(); this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
     // a popup just closed: the rest of a double tap on its Save must not open what was underneath
     if (hadModal && !this.shadowRoot.getElementById("ov") && !this._tabSwitch) this._shieldUntil = performance.now() + 450; // (monotonic: a phone clock set back must not hold taps for minutes)
     this._tabSwitch = false; // (a bottom-bar tab that closed Money's page is not the end of a double tap)
@@ -5672,6 +5676,8 @@ class FishRoomCard extends RoomCardBase {
   _spFindHtml(t, x) { const A = window.ARC && window.ARC.APP; return A && A.spFindHtml ? A.spFindHtml(this, t, x) : ""; }
   // Species & Plant Guide (the app only: app/www/guide.js, window.ARC.GUIDE; tests 1290-1295)
   _sgdOn() { return this._app() && !!(window.ARC && window.ARC.GUIDE); }
+  // Stocking Planner (the app only: app/www/planner.js, window.ARC.PLANNER; tests 1370-1379)
+  _plnOn() { return this._app() && !!(window.ARC && window.ARC.PLANNER) && !!this._sp(); }
   _sgdBtn(key, name) { return this._sgdOn() ? `<button type="button" class="link small sgdopen" data-sgdopen="${esc(key)}" aria-label="Open In Guide: ${esc(name)}">Open In Guide</button>` : ""; }
   _wpDefault() { return WP_DEFAULT.slice(); }
   // the care card, in the livestock section
