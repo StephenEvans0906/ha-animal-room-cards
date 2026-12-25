@@ -169,6 +169,21 @@
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   // "2026-12" → "Dec 2026" ("" when not checked)
   const checkedLabel = (p) => { const m = /^(\d{4})-(\d{2})$/.exec(String((p && p.checked) || "")); return m && +m[2] >= 1 && +m[2] <= 12 ? `${MON[+m[2] - 1]} ${m[1]}` : ""; };
-  root.PlantData = { _v: 1, load, get list() { return LIST; }, byId, search, match, tips, norm, tokens, sources, checkedLabel, LIGHT };
+  // compare(a, b) for the app's Species & Plant Guide (app/www/guide.js; tests 1290-1295): two plants side by side →
+  // {a, b, rows: [{k, a, b, same, range, ov, none, ua, ub}]} (raw stored values; the card words them). Rows neither has
+  // are left out; range rows (height, temperature, pH) carry their overlap `ov` [lo, hi], or none: true when they don't meet.
+  const CMP_KEYS = ["type", "placement", "light", "co2", "growth", "difficulty", "height", "t", "ph"], CMP_RANGE = ["height", "t", "ph"];
+  const compare = (a, b) => {
+    const A = byId(a), B = byId(b); if (!A || !B) return null;
+    const val = (p, k) => { const v = p[k]; if (CMP_RANGE.includes(k)) return isR(v) ? v.slice() : null; if (Array.isArray(v)) return v.length ? v.slice() : null; return v == null || v === "" ? null : v; };
+    const rows = CMP_KEYS.map((k) => {
+      const x = val(A, k), y = val(B, k); if (x == null && y == null) return null;
+      const range = CMP_RANGE.includes(k), row = { k, a: x, b: y, same: JSON.stringify(x) === JSON.stringify(y), range, ov: null, none: false, ua: Array.isArray(A.unc) && A.unc.includes(k), ub: Array.isArray(B.unc) && B.unc.includes(k) };
+      if (range && x && y) { const lo = Math.max(x[0], y[0]), hi = Math.min(x[1], y[1]); if (lo <= hi) row.ov = [lo, hi]; else row.none = true; }
+      return row;
+    }).filter(Boolean);
+    return { a: A, b: B, rows };
+  };
+  root.PlantData = { _v: 1, load, get list() { return LIST; }, byId, search, match, tips, compare, norm, tokens, sources, checkedLabel, LIGHT };
   load(root.PLANT_DATA);
 })();

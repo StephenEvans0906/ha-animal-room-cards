@@ -375,6 +375,115 @@
     const names = [...new Set(sites.map((x) => x.name))];
     return { sites, checked: s.checked || "", line: [names.length ? `Sources: ${names.join(", ")}` : "", when ? `Checked ${when}` : ""].filter(Boolean).join(" · ") };
   };
-  root.SpeciesData = { _v: 1, load, get list() { return LIST; }, byId, search, match, overlap, warnings, fit, fitRank, plural, norm, tokens, dist, sources, RANGE_KEYS };
+  // ---------- Species & Plant Guide (the app's guide screen, app/www/guide.js; tests 1290-1295) ----------
+  // mates(id, {limit}): good and bad tankmates for one species, worked out from the guide's own fields through fit()
+  // (which reuses warnings()), both directions: → {good: [{id, why, kind, sev, win}], bad: [{id, why, kind, sev}]}, top
+  // `limit` (8) each, deterministic; null for an unknown species. Good: the same water (never marine with freshwater),
+  // no conflict of any kind either way, every shared range overlapping widely, temperaments one step apart at most;
+  // easy-care species, the same temperament and a similar tank size rank first. Bad: a clear conflict (eats or swallows
+  // it, bullies, nips long fins, no shared range, saltwater with freshwater), the most serious first, species of the same
+  // water before others (those are the ones people would consider), then easy care and a similar tank size. At most two
+  // of one kind (Tetra, Barb, Shrimp…) while others are left. `why` is one sentence-case line without temperatures (the
+  // card shows those in its own unit from `win`).
+  const SEV = { water: 100, pred: 90, mouth: 85, aggr: 80, nip: 75, range: 60, rivals: 50, waterKnow: 45, pushy: 40 };
+  const MATE_MIN = { t: 3, ph: 0.4, gh: 2, kh: 1, sg: 0.002 };
+  const KWORD = { t: "temperature", ph: "pH", gh: "GH", kh: "KH", sg: "salinity" };
+  const UP = { t: "warmer water", ph: "a higher pH", gh: "harder water", kh: "a higher KH", sg: "higher salinity" }, DOWN = { t: "cooler water", ph: "a lower pH", gh: "softer water", kh: "a lower KH", sg: "lower salinity" };
+  const WNAME = { fresh: "freshwater", brackish: "brackish water", salt: "saltwater" };
+  const kindOf = (s) => { const w = tokens(s.n).filter((x) => !GENERIC.has(x)).pop(); return s.g === "Fish" ? w || s.g : s.g; };
+  const listJoin = (xs) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+  const MCACHE = new Map();
+  const mateWhy = (s, o, x) => {
+    const P = plural(s), O = plural(o), a = x.dir === "them" ? O : P, b = x.dir === "them" ? P : O, A = x.dir === "them" ? o : s;
+    switch (x.kind) {
+      case "water": return `${P} need ${WNAME[s.w || "fresh"]}; ${O} need ${WNAME[o.w || "fresh"]}`;
+      case "pred": return `${a} may eat ${b}`;
+      case "mouth": return `${a} grow to ${A.sz} in and can swallow ${b}`;
+      case "aggr": return `${a} are aggressive and may bully ${b}`;
+      case "nip": return `${a} nip fins; ${b} have long fins`;
+      case "range": return `No shared ${KWORD[x.k]} range: ${O} want ${o[x.k][0] > s[x.k][1] ? UP[x.k] : DOWN[x.k]}`;
+      case "rivals": return `${P} and ${O} are both aggressive and may fight`;
+      case "pushy": { const how = A.temp === "aggressive" ? "aggressive" : "semi-aggressive"; return x.dir === "it" ? `${P} are ${how} and may push around ${O}, half their size or less` : `${O} are ${how} and may push ${P} around`; }
+      default: return "";
+    }
+  };
+  const mateAll = (id) => {
+    const s = byId(id); if (!s) return null;
+    if (MCACHE.has(s.id)) return MCACHE.get(s.id);
+    const sw = s.w || "fresh", good = [], bad = [], ctx = { gal: null, targets: {}, w: "" };
+    // (commonly kept: easy care, a tank size like this one's, and many trade names and color forms)
+    const pop = (o) => (o.care === "Easy" ? 0.4 : o.care === "Moderate" ? 0.2 : 0) - 0.25 * Math.abs(Math.log((+o.tank || 10) / (+s.tank || 10))) + 0.04 * Math.min(10, Array.isArray(o.syn) ? o.syn.length : 0);
+    const inv = (x) => !(x.g === "Fish" || x.g === "Amphibian"), rough = (x) => x.pred || x.temp === "aggressive";
+    for (const o of LIST) {
+      if (o.id === s.id) continue;
+      const res = fit(ctx, [{ name: o.n, count: null, sp: o.id }], { sp: s.id, count: null }); if (!res) continue;
+      const ow = o.w || "fresh", same = ow === sw;
+      const cs = res.items.filter((x) => ["water", "pred", "mouth", "aggr", "nip", "range", "rivals", "pushy"].includes(x.kind) && x.lv !== "good")
+        .map((x) => ({ ...x, sev: x.kind === "water" ? (x.lv === "bad" ? SEV.water : SEV.waterKnow) : SEV[x.kind] }))
+        .sort((a, b) => b.sev - a.sev);
+      if (cs.length) {
+        const top = cs[0];
+        // (one people would consider first: the same water, ranges that meet and a clear conflict; then the rest by severity)
+        const tier = same ? (cs.some((x) => x.kind === "range") || top.sev < SEV.nip ? 1 : 2) : 0;
+        bad.push({ id: o.id, kind: top.kind, sev: top.sev, why: mateWhy(s, o, top), tier, pop: pop(o), n: o.n, kd: kindOf(o) });
+        continue;
+      }
+      if (!same) continue; // (brackish with fresh, or any other water: never good)
+      if ((inv(s) && rough(o)) || (inv(o) && rough(s))) continue; // (the guide can't say a predator or bully leaves an invertebrate be)
+      if ((s.pred && +o.sz > 0 && +o.sz * 2 <= +s.sz) || (o.pred && +s.sz > 0 && +s.sz * 2 <= +o.sz)) continue; // (nor a predator one half its size or less)
+      const dt = Math.abs((TEMPER[s.temp] || 0) - (TEMPER[o.temp] || 0)); if (dt > 1) continue;
+      const keys = RANGE_KEYS.filter((k) => res.win[k] && res.win[k].r && isR(o[k]));
+      if (!keys.length || !keys.includes("t")) continue;
+      let frac = 0, wide = true;
+      for (const k of keys) {
+        const r = res.win[k].r, w = r[1] - r[0], min = Math.min(s[k][1] - s[k][0], o[k][1] - o[k][0]);
+        if (w + 1e-9 < Math.min(MATE_MIN[k], min)) { wide = false; break; }
+        frac += min > 0 ? Math.min(1, w / min) : 1;
+      }
+      if (!wide) continue;
+      const tp = dt === 0 ? `Both ${s.temp}` : "Close in temperament";
+      const why = `${tp}; ${listJoin(keys.map((k) => KWORD[k]))} ranges overlap well${o.care === "Easy" ? "; easy care" : ""}`;
+      const win = {}; keys.forEach((k) => { win[k] = res.win[k].r.slice(); });
+      good.push({ id: o.id, kind: "good", sev: 0, why, win, score: 2 * frac / keys.length + (dt === 0 ? 0.5 : 0) + pop(o), n: o.n, kd: kindOf(o) });
+    }
+    good.sort((a, b) => b.score - a.score || a.n.localeCompare(b.n));
+    bad.sort((a, b) => b.tier - a.tier || b.sev - a.sev || b.pop - a.pop || a.n.localeCompare(b.n));
+    const out = { good, bad };
+    MCACHE.set(s.id, out);
+    return out;
+  };
+  // the first eight with at most two of one kind while others are left, then the rest in order, up to `limit`
+  const spread = (xs, limit) => {
+    const pick = [], per = new Map(), head = Math.min(limit, 8);
+    for (const x of xs) { if (pick.length >= head) break; const n = per.get(x.kd) || 0; if (n < 2) { pick.push(x); per.set(x.kd, n + 1); } }
+    const took = new Set(pick);
+    for (const x of xs) { if (pick.length >= Math.min(head, xs.length)) break; if (!took.has(x)) { pick.push(x); took.add(x); } }
+    for (const x of xs) { if (pick.length >= limit) break; if (!took.has(x)) { pick.push(x); took.add(x); } }
+    return pick.map(({ id, why, kind, sev, win }) => (win ? { id, why, kind, sev, win } : { id, why, kind, sev }));
+  };
+  const mates = (id, opts) => {
+    const all = mateAll(id); if (!all) return null;
+    const limit = Math.max(1, Math.round(+(opts && opts.limit) || 8));
+    return { good: spread(all.good, limit), bad: spread(all.bad, limit) };
+  };
+  // compare(a, b): two species side by side → {a, b, rows: [{k, a, b, same, range, ov, none, ua, ub}]} (raw stored values;
+  // the card words and converts them). Rows neither species has are left out (Salinity for two freshwater fish). range
+  // rows carry their overlap `ov` [lo, hi], or none: true when both have one and they don't meet. ua / ub: the guides
+  // agree on that value less (the card's ≈). The guide has no lifespan, so there is no Lifespan row.
+  const CMP_KEYS = ["w", "t", "ph", "gh", "kh", "sg", "sz", "tank", "diet", "temp", "school", "care"];
+  const has = (v) => v != null && v !== "" && !(Array.isArray(v) && !isR(v));
+  const cmpRows = (A, B, keys, rangeKeys) => keys.map((k) => {
+    const a = has(A[k]) ? A[k] : null, b = has(B[k]) ? B[k] : null;
+    if (a == null && b == null) return null;
+    const range = rangeKeys.includes(k), row = { k, a, b, same: JSON.stringify(a) === JSON.stringify(b), range, ov: null, none: false, ua: Array.isArray(A.unc) && A.unc.includes(k), ub: Array.isArray(B.unc) && B.unc.includes(k) };
+    if (range && isR(a) && isR(b)) { const lo = Math.max(a[0], b[0]), hi = Math.min(a[1], b[1]); if (lo <= hi) row.ov = [lo, hi]; else row.none = true; }
+    return row;
+  }).filter(Boolean);
+  const compare = (a, b) => {
+    const A = byId(a), B = byId(b); if (!A || !B) return null;
+    const w = (s) => ({ ...s, w: s.w || "fresh", school: +s.school > 1 ? +s.school : 0 });
+    return { a: A, b: B, rows: cmpRows(w(A), w(B), CMP_KEYS, RANGE_KEYS) };
+  };
+  root.SpeciesData = { _v: 1, load: (d) => { MCACHE.clear(); load(d); }, get list() { return LIST; }, byId, search, match, overlap, warnings, fit, fitRank, mates, compare, cmpRows, plural, norm, tokens, dist, sources, RANGE_KEYS };
   load(root.SPECIES_DATA);
 })();
