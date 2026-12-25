@@ -1,0 +1,458 @@
+# Plant guide v2 (Dec 2026)
+
+Job: verify Siphon's plant guide (`app/www/plant-data.js`, rules in `app/www/plants.js`) and expand it to 300+ plants
+commonly sold in the US. Branch `claude/guide-plants`, tests 1160-1162 (and test450's count range updated).
+
+## Counts
+
+| | Before (v1, Dec 23) | After (v2) |
+|---|---|---|
+| Plants | 167 | 303 (136 new; every v1 id kept) |
+| Stem / crypt / sword / epiphyte | 78 / 14 / 11 / 16 | 121 / 31 / 18 / 42 |
+| Grass / bulb / rosette / carpet / moss / floater | 9 / 10 / 2 / 8 / 12 / 7 | 18 / 17 / 6 / 14 / 20 / 16 |
+| With a source page per entry | 0 (search summaries only) | 301 |
+| Two or more care sources | n/a | 164 |
+| Marked approximate (`approx`) | n/a | 180 |
+| Legal / restriction line (`legal`) | in notes only | 14 |
+| Usually safe with goldfish and cichlids (`tough`) | n/a | 66 |
+
+Sources used per entry: Flowgrow 258, Tropica 165, Wikipedia 85 (names, range, legal status), Aquarium Co-Op 82.
+
+## How it was checked
+
+- Reachable sites only: tropica.com, www.flowgrow.de, www.aquariumcoop.com, en.wikipedia.org. Aquasabi and Dennerle
+  redirect to hosts this session can't reach, so neither was used (Dennerle's line is therefore not covered
+  directly; its common plants are covered through Tropica and Flowgrow).
+- Tropica's and Co-Op's full plant catalogs were read from their store data (Tropica: 170 plant products, 157 with a
+  care block of difficulty, growth, height, light, CO2 and hardness; Co-Op: 76 plants with skill level, placement,
+  light, CO2, propagation). Flowgrow pages were found by scientific-name slug (light, optimum temperature, pH, CO2,
+  growth, height, usage, propagation). Every v1 and new entry was matched to those pages automatically, then seven
+  research helpers (Sonnet) checked each plant against its pages, fixed mismatched evidence, wrote care text and
+  set the new fields. The supervisor merged, de-duplicated names and reviewed Stephen's plants.
+- An entry is approximate when fewer than two of those sites gave care values that agree; Wikipedia doesn't count
+  toward agreement for care values. The care card says "Approximate: few sources agree".
+- Values are keeping consensus in our own words; no site's text or tables were copied.
+
+## New fields (plant-data.js)
+
+`src` (keys into the one `window.PLANT_SRC` table), `checked: "2026-12"`, `approx`, `tough`, optional `legal`.
+Per-plant page URLs: `docs/launch/plant-guide-sources.md`. The care card shows "Sources: Tropica, Flowgrow ·
+Checked Dec 2026", a Goldfish, Cichlids row (Usually Left Alone / Often Eaten Or Uprooted) and a Rules row.
+
+## Notable corrections
+
+- Taxonomy (old names kept as aliases, so search finds both): Java ferns Microsorum pteropus → Leptochilus pteropus;
+  Hemianthus callitrichoides 'Cuba' → Micranthemum callitrichoides; Hemianthus glomeratus → Micranthemum
+  glomeratum; Egeria densa → Elodea densa; Limnobium laevigatum → Hydrocharis laevigata; Nymphaea stellata →
+  Nymphaea nouchali; Echinodorus swords (Amazon, Radican, Melon, Marble Queen, Dwarf Amazon) → Aquarius (Wikipedia
+  and Flowgrow; trade names unchanged); Octopus Plant → Pogostemon quadrifolius (Tropica's name for it);
+  Eleocharis 'Mini' → Eleocharis pusilla 'Mini'; Vallisneria 'Nana' in the trade → V. gracilis (Flowgrow, unc).
+- Care values: 48 v1 entries changed 67 fields (growth 19, difficulty 17, CO2 12, light 7, height 7, temperature 4,
+  pH 1) where the reachable sources agreed on something else. Examples: Dwarf Sagittaria light medium → low and
+  growth medium → fast (Tropica, Flowgrow, Co-Op agree it grows anywhere), Monte Carlo difficulty easy → medium,
+  Stargrass CO2 no → helps, Ammannia gracilis light high → medium.
+- Names: variety names taken off base plants so they reach their own entry (Cryptocoryne wendtii Green / Red / Brown
+  / Tropica / Mi Oya; Alternanthera 'Rosanervig'); "Salvinia Natans" taken off Salvinia minima (its own species
+  now); "Anubias Nangi" no longer lands on Anubias Nana; "DS" now finds Dwarf Sagittaria.
+- Legal: the federal noxious weed notes for Hygrophila polysperma (and 'Sunset', 'Ceylon'), Limnophila sessiliflora,
+  Alternanthera sessilis and Salvinia auriculata are in `legal`; state restrictions for parrot's feather, water
+  hyacinth, water lettuce, European and Amazon frogbit, Salvinia (Texas), anacharis and Cabomba.
+
+## Stephen's plants
+
+Dwarf Sagittaria (and "DS"), Dwarf Hairgrass, Vallisneria / Jungle Val / Corkscrew Val, Monte Carlo, Anubias Nana,
+Java Fern, Cryptocoryne Wendtii and 'Flamingo', and all of his named Dutch and Murder Bowl plants still match the
+same ids (test451, test1161). Dwarf Sag, hairgrass, Monte Carlo, Anubias Nana, Java Fern, vals: 3 care sources each.
+Cryptocoryne Wendtii (base) has only Co-Op's page (Tropica sells it by variety), so it is approximate.
+
+## Still approximate or weak
+
+- No reachable page at all (values kept from v1 drafting, marked approximate, sources doc says so): Rotala
+  'Tulunadensis', Myriophyllum 'Golden'.
+- Genus-level values only (the trade variety has no page; src lists the genus pages): Bucephalandra 'Brownie
+  Ghost', 'Theia', 'Skeleton King', 'Godzilla', 'Lamandau Mini Red'; Cryptocoryne 'Green Gecko'.
+- To re-check by hand: Alternanthera sessilis federal-list wording and the "some states" lines for water lettuce,
+  Amazon frogbit and water hyacinth (Wikipedia doesn't list the states); Bucephalandra 'Bukit Kelam' vs 'Wavy
+  Green' (Tropica's page text may describe the same plant); Ludwigia 'Red' is close to Ludwigia Repens.
+- "tough" is mostly judged from leaf texture; sources rarely say.
+- All approximate ids: rotala-rotundifolia, rotala-colorata, rotala-blood-red, rotala-pearl, rotala-tulunadensis, rotala-macrandra-variegated, rotala-mini-butterfly, rotala-vietnam, rotala-florida, rotala-orange-juice, rotala-sunset, rotala-nanjenshan, ludwigia-repens, ludwigia-super-red, ludwigia-mini-super-red, ludwigia-palustris, ludwigia-arcuata, ludwigia-sphaerocarpa, ludwigia-cuba, ludwigia-pantanal, ludwigia-senegalensis, ludwigia-peruensis, alternanthera-reineckii, alternanthera-lilacina, alternanthera-sessilis, limnophila-sessiliflora, limnophila-aromatica, limnophila-hippuridoides, limnophila-rugosa, hygrophila-araguaia, hygrophila-53b, pogostemon-erectus, pogostemon-kimberley, pogostemon-yatabeanus, myriophyllum-golden, myriophyllum-tuberculatum, parrots-feather, cabomba-caroliniana, cabomba-furcata, bacopa-colorata, hedyotis-salzmannii, proserpinaca-palustris, didiplis-diandra, lindernia-rotundifolia, lobelia-cardinalis, brazilian-pennywort, creeping-jenny, cryptocoryne-wendtii, cryptocoryne-flamingo, cryptocoryne-willisii, cryptocoryne-pontederiifolia, cryptocoryne-cordata, lagenandra-meeboldii, cryptocoryne-wendtii-red, cryptocoryne-wendtii-brown, cryptocoryne-affinis, cryptocoryne-walkeri, cryptocoryne-pygmaea, cryptocoryne-purpurea, cryptocoryne-moehlmannii, cryptocoryne-green-gecko, cryptocoryne-tonkinensis, cryptocoryne-aponogetifolia, cryptocoryne-hudoroi, cryptocoryne-cordata-rosanervig, kleiner-baer, vesuvius-sword, radican-sword, melon-sword, marble-queen-sword, dwarf-amazon-sword, vallisneria-nana, dwarf-lily, banana-plant, barclaya-longifolia, nymphoides-taiwan, green-tiger-lotus, aponogeton-capuronii, aponogeton-rigidifolius, aponogeton-natans, crinum-natans, eriocaulon-vietnam, tonina-fluviatilis, echinodorus-reni, echinodorus-barthii, echinodorus-rose, echinodorus-uruguayensis, giant-hairgrass, umbrella-hairgrass, vallisneria-red, lilaeopsis-mauritiana, sagittaria-platyphylla, syngonanthus-macrocaulon, ammannia-crassicaulis, ammannia-pedicellata, ammannia-senegalensis, bacopa-salzmannii, cabomba-aquatica, cuphea-anagalloidea, elodea-canadensis, heteranthera-dubia, hottonia-palustris, hygrophila-compact, hygrophila-stricta, hygrophila-tiger, limnophila-heterophylla, limnophila-vietnam, ludwigia-brevipes, ludwigia-inclinata, ludwigia-ovalis, ludwigia-white, ludwigia-atlantis, ludwigia-repens-red, murdannia-keisak, myriophyllum-simulans, najas-indica, pogostemon-broad-leaf, potamogeton-gayi, rotala-mexicana, rotala-ramosior, rotala-bangladesh, rotala-spoon-leaf, rotala-ceylon, staurogyne-bihar, lindernia-india, hygrophila-ceylon, elatine-hydropiper, marsilea-minuta, littorella-uniflora, hydrocotyle-mini, hydrocotyle-tripartita-mini, staurogyne-porto-velho, java-fern-needle, java-fern-philippine, anubias-gigantea, anubias-pinto, anubias-golden, anubias-heterophylla, anubias-mini-coin, anubias-coin-leaf, anubias-kirin, anubias-nangi, anubias-afzelii, anubias-white, bucephalandra-black-pearl, bucephalandra-needle-leaf, bucephalandra-brownie-ghost, bucephalandra-wavy-green, bucephalandra-red, bucephalandra-theia, bucephalandra-skeleton-king, bucephalandra-godzilla, bucephalandra-lamandau, java-fern-petite, java-fern-latifolia, java-fern-fork-leaf, bolbitis-baby-leaf, blyxa-aubertii, water-sprite-broad, peacock-moss, subwassertang, mini-pellia, pearl-moss, willow-moss, singapore-moss, mini-christmas-moss, fissidens-nobilis, riccardia-graeffei, duckweed, water-lettuce, mosaic-plant, ricciocarpus, floating-water-sprite, water-hyacinth, azolla, wolffia, american-frogbit, european-frogbit, salvinia-natans, salvinia-auriculata.
+
+## Dropped while checking (stubs that never shipped)
+
+Rotala 'Yao Yai' (= 'Colorata'), Pogostemon quadrifolius (= Octopus Plant), Alternanthera 'Rosaefolia' (= 'Pink'),
+Anubias 'Lanceolata' (= 'Glabra'), 'Congensis' (= Heterophylla), 'Bonsai' (= 'Petite'), Marsilea crenata (= minuta),
+Eleocharis 'Belem' (= 'Mini'), Tonina 'Belem' (= Syngonanthus macrocaulon), Echinodorus horemanii (into Uruguay
+Sword); no source found: Anubias 'Frazeri', Hygrophila 'Chai' and 'Pantanal', Echinodorus 'Kleiner Prinz', Cryptocoryne
+nevillii and retrospiralis, Limnophila repens, Rotala 'Mini Type 2', Eriocaulon quinquangulare, Aponogeton
+henkelianus, Nymphaea micrantha, erect moss, triangle moss; Lindernia anagallis (the trade plant is a Clinopodium).
+
+## Helper notes (per group, unedited)
+
+
+### s1 notes (42 in, 39 kept)
+
+#### Corrections to existing entries
+- alternanthera-reineckii-mini: growth slow → medium (Flowgrow, Tropica)
+- ammannia-gracilis: light high → medium, co2 needed → helps, growth medium → fast (Flowgrow, Co-op); note reworded
+- bacopa-australis: growth medium → fast, difficulty easy → medium (Flowgrow, Tropica)
+- stargrass: co2 no → helps (Tropica, Co-op)
+- anacharis: sci Egeria densa → Elodea densa (Wikipedia: Egeria densa redirects to Elodea densa)
+- pearlweed: sci Hemianthus glomeratus → Micranthemum glomeratum (Wikipedia, Tropica)
+- anacharis, cabomba-caroliniana: legal point moved from note to legal; new note
+- alternanthera-sessilis: legal added; note reworded
+- unc lists tightened or extended where sources were checked
+
+#### Legal support
+- alternanthera-sessilis: Wikipedia article says weed in parts of southern states and links a "Federal Noxious Weeds" fact sheet for it. The federal-list wording (7 CFR 360) is from background knowledge plus that link; worth one check.
+- cabomba-caroliniana: Wikipedia says regarded as a weed in some US states (also EU trade ban, not mentioned in the app text). It does not say any US state bans it.
+- anacharis: Wikipedia says "no longer sold in some areas due to its invasive potential".
+- No other legal strings (elodea-canadensis is native to North America).
+
+#### Synonyms moved or removed
+- alternanthera-reineckii: removed Rosanervig names (own entry) and Rosaefolia names (moved to alternanthera-reineckii-pink). Scarlet Temple kept on the base species, though Co-op's page calls its plant var. 'Roseafolia'.
+- alternanthera-reineckii-pink: gained the Rosaefolia names (Tropica: 'Pink' is also known as 'Rosaefolia')
+- ammannia-senegalensis: removed "Red Ammannia" (belongs to ammannia-gracilis); added Copper Leaf Ammannia
+- anacharis: removed "Elodea" (new elodea-canadensis entry) and "Elodea Densa" (now the sci name)
+- pearlweed: removed "Baby Tears" (Co-op uses it for Micranthemum umbrosum; that entry is in another chunk and may want the syn)
+- hygrophila-corymbosa keeps "Nomaphila Stricta" (old species name); 'Stricta' cultivar is its own entry
+
+#### Dropped stubs (3 of 20)
+- alternanthera-rosaefolia: duplicate of alternanthera-reineckii-pink (Tropica)
+- hygrophila-chai: no page of its own on any reachable source; only the base species page was attached
+- hygrophila-pantanal: no source at all (no Flowgrow, Tropica or Co-op page found)
+
+#### Wrong or ignored evidence
+- bacopa-colorata: only the base B. caroliniana Flowgrow page (used as species level, approx)
+- bacopa-monnieri: Tropica page is the 'Compact' cultivar, ignored
+- water-wisteria: Tropica Hygrophila odora 'Difformis' is a different plant, ignored
+- hygrophila compact / 53B / Stricta: base species Flowgrow page ignored
+- pearlweed: Co-op "Baby Tears" page is M. umbrosum, ignored
+- willow-hygro: Flowgrow data is from its Hygrophila salicifolia page (older name)
+
+#### Judgement calls
+- tough judged from leaf texture and growth for all; true only for bacopa caroliniana, colorata, monnieri, hornwort, anacharis, elodea (hornwort, anacharis, elodea are eaten but grow back fast)
+- water-sprite-broad: type stem → rosette, matching the existing water-sprite entry
+- alternanthera-rosanervig uses Flowgrow's temperature (63 to 77 °F), cooler than the older Alternanthera entries (72 to 82 °F); those were left as is (one source only)
+- cuphea-anagalloidea, heteranthera-dubia: kept but niche in US aquarium shops
+
+#### Still approximate (one source, or sources disagree)
+- One source: alternanthera-reineckii, lilacina, sessilis (Flowgrow gives no care values, only "not suited to aquariums"), ammannia-pedicellata, ammannia-senegalensis, bacopa-colorata, cabomba-caroliniana, cabomba-furcata, water-sprite-broad, cuphea-anagalloidea, didiplis-diandra, elodea-canadensis, heteranthera-dubia, brazilian-pennywort, hygrophila compact, 53B, Stricta
+- Disagreement on difficulty or light: ammannia-crassicaulis, bacopa-salzmannii, cabomba-aquatica, hottonia-palustris
+
+#### Corrections to existing entries
+- hygrophila-araguaia: growth slow → medium (flowgrow, tropica)
+- hygrophila-sunset: light medium → low (tropica; flowgrow species page is low to high)
+- hygrophila-polysperma, hygrophila-sunset, limnophila-sessiliflora: federal weed text moved to `legal`, note rewritten
+- mayaca-fluviatilis: co2 needed → helps (tropica Medium, coop "not required but preferred"); care reworded
+- parrots-feather: added `legal` (wiki: banned in AL, CT, MA, ME, VT, WA), note rewritten
+- lindernia-rotundifolia: note now about the 'Watermelon' variegated form (tropica, coop)
+- lobelia-cardinalis, creeping-jenny: note rewritten
+
+#### Syn moved or removed
+- lobelia-cardinalis: removed "Lobelia Cardinalis 'Dwarf'", "Dwarf Lobelia", "Lobelia Cardinalis 'Mini'" (separate entry lobelia-mini)
+- ludwigia-repens: removed "Red Ludwigia" (now only on ludwigia-repens-red)
+- limnophila-heterophylla: removed "Asian Marshweed" (belongs to Ambulia, limnophila-sessiliflora)
+- lindernia-rotundifolia: added "Lindernia Rotundifolia 'Variegated'" and "'Watermelon'"
+
+#### Taxonomy
+- No scientific name changes; no reachable source supported any.
+
+#### Dropped stubs (2 of 14; 12 kept)
+- lindernia-anagallis: flowgrow says the plant traded under this name is really a Clinopodium, and the true species is probably not kept in aquariums
+- limnophila-repens: no flowgrow, tropica or coop page; no sign it is commonly sold in the US
+
+#### Weak or caveated
+- myriophyllum-golden: no reachable source at all (src and urls empty); values are the old draft, all in `unc`
+- ludwigia-white, ludwigia-mini-super-red: only the base Ludwigia Palustris flowgrow page (not the cultivar)
+- ludwigia-repens-red: close to a duplicate of ludwigia-repens (coop sells it as Ludwigia Repens 'Red'); kept, parent may prefer to merge
+- hygrophila-tiger: flowgrow only; its text says it was hobbyist-traded and not sold by plant companies (may be dated), so US availability is uncertain
+- ludwigia-palustris: the tropica page in evidence is a green cultivar, only a partial match
+- limnophila-sessiliflora legal line: no reachable source states the federal listing (wiki only says invasive); it rests on the brief's own example and the old entry
+- Tropica lists limnophila-sessiliflora and myriophyllum-mattogrossense placement as "floating"; ignored
+- myriophyllum-simulans: wiki confirms species and range, not care values
+
+#### Approximate (31 of 40)
+- Only one care source: hygrophila-tiger, limnophila-aromatica, -heterophylla, -rugosa, -vietnam, ludwigia-arcuata, -brevipes, -inclinata, -cuba, -pantanal, -ovalis, -mini-super-red, -white, -atlantis, -repens, -senegalensis, -sphaerocarpa, creeping-jenny, parrots-feather, myriophyllum-simulans, -golden (none)
+- Sources disagree on light, CO2 or difficulty: hygrophila-araguaia, limnophila-hippuridoides, -sessiliflora, lindernia-rotundifolia, lobelia-cardinalis, ludwigia-peruensis, -palustris, -super-red, -repens-red, murdannia-keisak
+
+#### tough
+- No source states fish-resistance; all values judged from leaf texture and regrowth. True only for hygrophila-polysperma, -sunset, -tiger, parrots-feather.
+
+#### Possible additions (not added)
+- Hygrophila Polysperma 'White' (tropica; same federal weed species), Lysimachia Parvifolia Red (in the tropica sitemap; page not read)
+
+### s3 notes
+
+#### Corrections to existing entries
+- myriophyllum-tuberculatum: t [68, 82] → [64, 75] (flowgrow)
+- myriophyllum-tuberculatum: care "Give strong light, CO2, soft water, and regular fertilizer." → "Give strong light, CO2, soft water and regular fertilizer." (flowgrow)
+- hedyotis-salzmannii: syn ["Oldenlandia Salzmannii"] → ["Oldenlandia Salzmannii", "Bacopa Sp Pantanal"] (flowgrow)
+- hedyotis-salzmannii: t [70, 80] → [64, 77] (flowgrow)
+- hedyotis-salzmannii: note "Small pointed leaves creep or rise depending on light." → "Small pointed leaves creep or rise depending on the light." (flowgrow)
+- pogostemon-deccanensis: note "Some shops mix up this needle-leaf plant with Pogostemon erectus." → "Often sold under the old name Pogostemon Erectus, which is a different species." (tropica, flowgrow)
+- pogostemon-erectus: note "Its fine needle leaves form neat bright green columns in good light with CO2." → "The true species is probably not sold for aquariums; plants with this name are usually Pogostemon Deccanensis." (flowgrow)
+- downoi: co2 "needed" → "helps" (flowgrow, tropica, wiki)
+- downoi: growth "slow" → "medium" (flowgrow, tropica, wiki)
+- downoi: care "Give it good flow, CO2, and steady fertilizing." → "Give it good flow, CO2 if you can, and steady fertilizer." (flowgrow, tropica, wiki)
+- octopus-plant: sci "Pogostemon stellatus 'Octopus'" → "Pogostemon quadrifolius" (flowgrow, tropica, coop)
+- octopus-plant: syn ["Pogostemon Stellatus 'Octopus'", "Pogostemon Octopus", "Pogostemon Stellatus Octopus"] → ["Pogostemon Stellatus 'Octopus'", "Pogostemon Octopus", "Pogostemon Stellatus Octopus", "Pogostemon Quadrifolius", "Pogostemon Quadrifolius Narrow"] (flowgrow, tropica, coop)
+- octopus-plant: co2 "helps" → "no" (flowgrow, tropica, coop)
+- octopus-plant: difficulty "medium" → "easy" (flowgrow, tropica, coop)
+- octopus-plant: care "Give stems space, good flow, and steady nutrients." → "Give stems space, good flow and steady nutrients, and replant the tops to keep it tidy." (flowgrow, tropica, coop)
+- rotala-pearl: t [68, 82] → [72, 82] (flowgrow)
+- rotala-macrandra-variegated: growth "slow" → "medium" (flowgrow)
+- rotala-florida: syn ["Rotala Ramosior Florida", "Rotala Florida", "Rotala Ramosior"] → ["Rotala Ramosior Florida", "Rotala Florida"] (flowgrow)
+- rotala-sunset: syn ["Rotala Ramosior Sunset", "Rotala Sp Sunset", "Rotala Florida Sunset", "Ammannia Sp Sunset"] → ["Rotala Ramosior Sunset", "Rotala Sp Sunset", "Rotala Florida Sunset", "Ammannia Sp Sunset", "Ammannia Sp Sulawesi"] (flowgrow)
+- rotala-sunset: growth "medium" → "slow" (flowgrow)
+- rotala-rotundifolia: syn ["Dwarf Rotala", "Rotala Indica", "Rotala Rotundifolia Green", "Rotala Green", "Roundleaf Toothcup"] → ["Dwarf Rotala", "Rotala Rotundifolia Green", "Rotala Green", "Roundleaf Toothcup"] (flowgrow, tropica, wiki)
+- rotala-rotundifolia: note "Often sold emersed-grown with round leaves; underwater leaves are narrower." → "Often sold as Rotala Indica and grown out of water with round leaves; underwater leaves are narrower." (flowgrow, tropica, wiki)
+- rotala-blood-red: light "high" → "medium" (tropica, flowgrow)
+- rotala-blood-red: care "Keep light strong and nitrate on the low side, without running out, for deep red." → "Use strong light and CO2 for deep red, and trim often so light reaches the lower stems." (tropica, flowgrow)
+- rotala-colorata: difficulty "easy" → "medium" (flowgrow)
+- rotala-hra: height [6, 16] → [2, 12] (tropica, coop, flowgrow)
+- rotala-hra: note "Grows without injected CO2 but colors far better with it." → "Turns orange and creeps sideways under strong light with CO2." (tropica, coop, flowgrow)
+- rotala-nanjenshan: growth "medium" → "fast" (flowgrow)
+- rotala-vietnam: light "high" → "medium" (flowgrow)
+- rotala-vietnam: growth "medium" → "fast" (flowgrow)
+- rotala-vietnam: note "Similar to H'Ra but with finer color needs; low light leaves it mostly green." → "Needs strong light and CO2 to color up; in low light it stays mostly green." (flowgrow)
+- staurogyne-repens: growth "slow" → "medium" (flowgrow, tropica, coop)
+- tonina-fluviatilis: care "Needs very soft acidic water, rich soil, and strong CO2." → "Needs very soft acidic water, rich soil and strong CO2." (flowgrow)
+
+#### Taxonomy
+- octopus-plant: sci Pogostemon stellatus 'Octopus' → Pogostemon quadrifolius (Flowgrow: identified by Kasselmann 2013; Tropica agrees); old name kept in syn.
+- rotala-ceylon (new): sci Rotala sp. 'Ceylon' → Rotala rotundifolia 'Ceylon' (Flowgrow; same page lists 'Pink' as a synonym).
+- hedyotis-salzmannii: sci kept as Oldenlandia salzmannii. Flowgrow files it under Hedyotis salzmannii but says the genus is unsettled; marked unc sci.
+- pogostemon-erectus: Flowgrow says the true species is probably not in the hobby (name used for P. deccanensis). Entry kept because tanks may link to it.
+
+#### Synonyms moved or removed
+- rotala-rotundifolia: removed 'Rotala Indica' (it is the scientific name of rotala-bonsai); the note now mentions the trade mix-up.
+- rotala-florida: removed 'Rotala Ramosior' (now its own entry, rotala-ramosior).
+- octopus-plant: gained the names of the dropped pogostemon-quadrifolius stub.
+- rotala-colorata: keeps 'Rotala Yao Yai' and 'Yao Yai'.
+
+#### Dropped stubs
+- pogostemon-quadrifolius: same plant as octopus-plant.
+- rotala-yao-yai: already a synonym of the live rotala-colorata entry; no source treats it as separate.
+
+#### Still approximate
+- Only base-species data: pogostemon-kimberley, rotala-mini-butterfly, rotala-florida, rotala-bangladesh, rotala-orange-juice, rotala-spoon-leaf.
+- No care source at all (values are judgement; src and urls empty): rotala-mini-type-2, rotala-tulunadensis. pogostemon-erectus has a Flowgrow page with no care values.
+- Sources disagree: rotala-rotundifolia (Tropica low light and CO2, Flowgrow higher), proserpinaca-palustris (Tropica Advanced/high, Flowgrow medium), rotala-blood-red.
+- One source only: myriophyllum-tuberculatum, najas-indica, hedyotis-salzmannii, pogostemon-broad-leaf, pogostemon-yatabeanus, potamogeton-gayi, rotala-pearl, rotala-macrandra-variegated, rotala-mexicana, rotala-ramosior, rotala-sunset, rotala-colorata, rotala-ceylon, rotala-nanjenshan, rotala-vietnam, staurogyne-bihar, tonina-fluviatilis.
+
+#### Other
+- tough: false for all (soft stems); judged, sources say nothing. No legal field: no reachable source showed a US restriction for these.
+- Evidence matches: stellatus base page was attached to kimberley and octopus (ignored for octopus); rotundifolia base page attached to several cultivars; Tropica Shinnersia page is the 'Weiss-Grün' cultivar; Tropica Proserpinaca is the Cuba form.
+- No plants added.
+
+### cs notes
+
+#### Corrections to existing entries
+- cryptocoryne-wendtii: syn removed Cryptocoryne Wendtii Green / Brown / Red / Tropica (each is now its own entry)
+- cryptocoryne-lutea: syn removed Cryptocoryne Walkeri (now its own entry)
+- cryptocoryne-parva: difficulty easy → medium (Tropica, Flowgrow); co2 helps → no (Tropica, Co-op)
+- cryptocoryne-undulata: growth slow → medium (Tropica, Flowgrow)
+- cryptocoryne-beckettii: growth slow → medium (Tropica, Flowgrow)
+- cryptocoryne-albida: light medium → low, co2 helps → no, difficulty medium → easy, height 4-10 → 2-6 in (Tropica; Flowgrow agrees on light and difficulty); care reworded
+- amazon-sword: growth medium → fast (Tropica, Flowgrow)
+- pygmy-chain-sword: co2 helps → no (Tropica, Co-op)
+
+#### Taxonomy
+- Echinodorus species moved to Aquarius (Wikipedia Echinodorus and Aquarius pages, citing Kew POWO); old names kept in syn: amazon-sword, dwarf-amazon-sword (A. grisebachii), radican-sword, marble-queen-sword (A. cordifolius), melon-sword (E. osiris is a synonym of A. uruguayensis).
+- melon-sword sci written as Aquarius uruguayensis 'Osiris' so it stays distinct from the Uruguay Sword; that form notation is my choice, not from a source (marked unc sci).
+- Hybrid cultivars (Ozelot, Red Flame, Rubin, Reni, Rosé etc.) and × barthii keep Echinodorus: no source gives them an Aquarius name. Helanthium names unchanged.
+
+#### Syn moved or removed
+- echinodorus-quadricostatus: removed "Dwarf Chain Sword Quadricostatus" (Dwarf Chain Sword belongs to pygmy-chain-sword); n set to Quadricostatus Chain Sword
+- Horemanii names moved to echinodorus-uruguayensis syn
+- cryptocoryne-willisii keeps "Cryptocoryne Nevillii" (the trade name for it)
+
+#### Dropped new stubs (4 of 28)
+- cryptocoryne-nevillii: true species is not cultivated in aquariums (Flowgrow); trade "Nevillii" is willisii
+- cryptocoryne-retrospiralis: true species rarely sold; trade plants under this name are mostly crispatula var. flaccidifolia (Flowgrow)
+- echinodorus-horemanii: synonym of A. uruguayensis (Wikipedia); no care page found; merged
+- echinodorus-kleiner-prinz: no evidence and no page found on Flowgrow, Tropica or Co-op
+
+#### Approximate entries
+- One care source only: wendtii (Co-op page is titled "Red"), flamingo, willisii, pontederiifolia, cordata (values cross-checked against var. siamensis page), kleiner-baer, vesuvius, uruguayensis, lagenandra, wendtii red, affinis, walkeri, pygmaea, purpurea, moehlmannii, tonkinensis, aponogetifolia, hudoroi, rosanervig
+- wendtii brown: no page of its own; uses the Co-op species page
+- green gecko: no reachable source at all (src empty); every care value is judged. Consider dropping if that is not acceptable.
+- Sources disagree on light (Tropica low vs Flowgrow medium): radican, marble queen, melon, dwarf amazon, reni, barthii, rose
+
+#### Other
+- tough: judged from leaf texture (no source states it), false for most; true for usteriana and aponogetifolia and Kleiner Bär (Flowgrow lists them as cichlid proof).
+- No legal entries: no reachable source showed a US restriction for these (not exhaustively checked).
+- Evidence matches that are a variety, not the base: spiralis Tropica page is 'Red', undulata Co-op is 'Red' and Tropica is broad-leaf triploid, beckettii Tropica is 'Petchii', pygmy chain Tropica is 'Green', radican Tropica is 'Fluitans', ozelot also had Ozelot Green. Melon Co-op page covers osiris or Barthii (Red Melon).
+- Flowgrow has no wendtii, wendtii green/red/brown, nurii, lagenandra meeboldii, green gecko pages (slugs tried).
+
+### ep notes (43 kept: 16 existing, 27 of 31 new)
+
+#### Corrections to existing entries
+- java-fern: sci "Microsorum pteropus" → "Leptochilus pteropus"
+- java-fern: syn ["Microsorum Pteropus", "Leptochilus Pteropus"] → ["Microsorum Pteropus"]
+- java-fern-windelov: sci "Microsorum pteropus 'Windelov'" → "Leptochilus pteropus 'Windelov'"
+- java-fern-windelov: syn ["Windelov", "Windeløv", "Windelov Java Fern", "Lace Java Fern"] → ["Windelov", "Windeløv", "Windelov Java Fern", "Lace Java Fern", "Microsorum Pteropus Windelov"]
+- java-fern-narrow: sci "Microsorum pteropus 'Narrow'" → "Leptochilus pteropus 'Narrow'"
+- java-fern-narrow: syn ["Narrow Leaf Java Fern"] → ["Narrow Leaf Java Fern", "Microsorum Pteropus Narrow"]
+- java-fern-trident: sci "Microsorum pteropus 'Trident'" → "Leptochilus pteropus 'Trident'"
+- java-fern-trident: syn ["Trident Java Fern"] → ["Trident Java Fern", "Microsorum Pteropus Trident"]
+- java-fern-needle: sci "Microsorum pteropus 'Needle Leaf'" → "Leptochilus pteropus 'Needle Leaf'"
+- java-fern-needle: syn ["Needle Leaf Java Fern", "Needle Java Fern"] → ["Needle Leaf Java Fern", "Needle Java Fern", "Microsorum Pteropus Needle Leaf"]
+- java-fern-philippine: sci "Microsorum pteropus 'Philippine'" → "Leptochilus pteropus 'Philippine'"
+- java-fern-philippine: syn ["Philippine Java Fern"] → ["Philippine Java Fern", "Microsorum Pteropus Philippine"]
+- anubias-petite: syn ["Anubias Petite", "Anubias Bonsai", "Petite Nana", "Nana Petite"] → ["Anubias Petite", "Anubias Bonsai", "Anubias Nana Bonsai", "Petite Nana", "Nana Petite"]
+- anubias-barteri: height [6, 12] → [10, 18]
+- anubias-barteri: unc ["t", "ph", "height"] → ["ph"]
+- anubias-gigantea: difficulty "easy" → "medium"
+- anubias-gigantea: height [10, 24] → [20, 39]
+- anubias-gigantea: unc ["t", "ph", "height", "difficulty"] → ["t", "ph", "height", "difficulty", "light", "co2"]
+- anubias-golden: unc ["height"] → ["light", "height"]
+- anubias-heterophylla: height [8, 16] → [10, 24]
+- anubias-heterophylla: syn ["Anubias Congensis"] → ["Anubias Congensis", "Anubias Barteri Congensis"]
+- bucephalandra: difficulty "medium" → "easy"
+- bolbitis: unc ["ph", "height", "co2", "difficulty"] → ["ph", "height", "light"]
+- all 16 existing: care rewritten to lead with "attach to wood or rock, don't bury the rhizome"; note rewritten to say something else; tough added.
+- anubias-barteri height: Flowgrow, Tropica var. barteri and Wikipedia agree. heterophylla height: Flowgrow and Wikipedia.
+- anubias-gigantea height and difficulty: Flowgrow (marsh plant, poorly suited to underwater life) and Wikipedia leaf sizes.
+- bucephalandra difficulty medium → easy: Tropica (Red, Kedagang), Flowgrow and Co-op all say easy.
+
+#### Possible changes left alone (one source only)
+- anubias-pinto: Tropica says CO2 Low (no), difficulty Easy, height about 0 to 2 in; entry keeps helps, medium, 2 to 4.
+- bolbitis: light stays low although Tropica says medium (Flowgrow: low to high); marked unc.
+- java-fern-narrow: Tropica height about 4 to 8 in; entry keeps 6 to 12.
+
+#### Taxonomy
+- Microsorum pteropus → Leptochilus pteropus (Wikipedia). Old cultivar names kept in syn.
+- Anubias lanceolata = synonym of A. barteri var. glabra (Flowgrow, Wikipedia).
+- Anubias congensis = synonym of A. heterophylla (Flowgrow, Wikipedia).
+- anubias-nangi sci set to "Anubias 'Nangi'" so it cannot match Anubias barteri var. nana; Co-op says it is a nana × gilletii hybrid.
+- anubias-mini-coin: now "Anubias 'Mini Coin'" / Anubias barteri 'Mini Coin' (Tropica does not call it var. nana). id unchanged.
+- schismatoglottis-prietoi: type epiphyte → rosette, foreground, rhiz false, tough false (judged: softer leaves); it grows planted with runners (Tropica, Co-op).
+
+#### Dropped stubs
+- anubias-lanceolata: duplicate of glabra; name added to glabra syn. Note Co-op does sell it under this name.
+- anubias-congensis: duplicate of heterophylla; "Anubias Barteri Congensis" added there.
+- anubias-bonsai: trade name of anubias-petite, which already has "Anubias Bonsai"; "Anubias Nana Bonsai" added.
+- anubias-frazeri: no reachable source.
+
+#### Still approximate
+- java-fern-needle, java-fern-philippine: Flowgrow only.
+- java-fern-petite, latifolia, fork-leaf: no page for the form; values from the regular species pages.
+- anubias-golden, anubias-white: no page; values from regular nana pages (white's light, co2, difficulty judged).
+- anubias-gigantea, pinto, mini-coin, coin-leaf, kirin, nangi: one care source (nangi temp and pH come from parent A. gilletii on Flowgrow).
+- bucephalandra-black-pearl (Co-op only), red (Tropica only), needle-leaf (Tropica medium vs Co-op easy), wavy-green, bolbitis-baby-leaf (Flowgrow only).
+- bucephalandra brownie-ghost, theia, skeleton-king, godzilla, lamandau: NO source; src and urls are empty; generic Bucephalandra values.
+- Buce temps and pH for Tropica/Co-op-only varieties are judged.
+
+#### Evidence issues
+- Tropica "Bukit Kelam" page text actually describes 'Wavy Green' (likely the same or near-same plant). Both kept; wavy-green cites that page. Merge if preferred.
+- Ignored: Tropica "Anubias barteri sp." (text is caladiifolia), nana 'Large', Java fern nano wood (it is Narrow).
+- No legal entries apply in this chunk. Water sprite is not in this chunk.
+
+### mf notes
+
+#### Corrections to existing entries
+- aponogeton-ulvaceus: difficulty easy → medium (Tropica, Flowgrow)
+- aponogeton-boivinianus: difficulty medium → easy (Flowgrow, Co-op); growth medium → fast (Tropica, Flowgrow)
+- lace-plant: difficulty hard → medium (Tropica, Flowgrow; Co-op says easy). Care text still warns about water quality.
+- red-tiger-lotus: difficulty easy → medium (Tropica Nymphaea lotus, Co-op Tiger Lotus)
+- crinum-calamistratum: difficulty medium → easy (Tropica, Flowgrow)
+- java-moss: growth slow → medium (Tropica, Flowgrow)
+- flame-moss: difficulty easy → medium (Tropica, Flowgrow)
+- spiky-moss: growth slow → medium (Tropica, Flowgrow); note rewritten
+- pellia: growth slow → medium (Tropica, Flowgrow)
+- fissidens: difficulty medium → hard, co2 no → helps (Tropica, Flowgrow)
+- riccia: difficulty easy → medium, co2 no → helps (Tropica, Flowgrow)
+- amazon-frogbit, water-lettuce, salvinia: legal point moved from note to new `legal` field
+
+#### Taxonomy
+- red-tiger-lotus: sci Nymphaea zenkeri → Nymphaea lotus 'Red' (Wikipedia and Flowgrow: zenkeri is a synonym of lotus)
+- dwarf-lily: Nymphaea stellata → Nymphaea nouchali (Wikipedia)
+- marimo: Aegagropila linnaei → Aegagropila brownii (Wikipedia Marimo)
+- amazon-frogbit: Limnobium laevigatum → Hydrocharis laevigata (Wikipedia)
+- american-frogbit: Limnobium spongia → Hydrocharis spongia (Wikipedia)
+- azolla: Azolla caroliniana → Azolla cristata (Wikipedia redirect; Flowgrow says hobby "caroliniana" is cristata)
+- Old names are kept in syn.
+
+#### Synonyms
+- java-moss: removed Vesicularia Dubyana (now singapore-moss); added Bogor Moss
+- salvinia: removed Salvinia Natans (own entry); added Common Salvinia
+- lace-plant: added Aponogeton Henkelianus, Fenestralis Lace Plant (from dropped stub)
+- mini-pellia: added Coral Pellia (Wikipedia). It keeps "Coral Moss" (Tropica's name), so the riccardia-graeffei stub's display name changed Coral Moss → Riccardia Graeffei.
+- wolffia: kept "Wolffia Arrhiza" as a search name although it is a separate species; no own entry
+- green-tiger-lotus keeps "Green Lotus"; "Tiger Lotus" stays on red-tiger-lotus
+
+#### Dropped stubs (4 of 27; 85% kept)
+- aponogeton-henkelianus: duplicate; a variety/synonym of Aponogeton madagascariensis (Wikipedia)
+- erect-moss: no care data on any reachable source; rarely sold (judged)
+- triangle-moss: no data; hobby "Triangle Moss" identity is doubtful (Flowgrow lists it as a Vesicularia sp., not Cratoneuron)
+- nymphaea-micrantha: no care data; rarely sold in the US (judged)
+
+#### Legal: support
+- salvinia-auriculata (US federal noxious weed) and the azolla note about Azolla pinnata: taken from the brief and general knowledge of the federal list (7 CFR 360); no reachable page confirmed them. Worth a spot check.
+- salvinia: Texas ban is on Wikipedia (Salvinia minima)
+- european-frogbit: Washington and Minnesota (Wikipedia)
+- water-hyacinth: the 1956 federal shipping ban was repealed in December 2020 (Wikipedia), so do not call it federally banned. The "some states" wording was not confirmed state by state.
+- water-lettuce, amazon-frogbit: "some states" wording carried over from the live notes; Wikipedia pages do not list the states.
+
+#### Still approximate
+- Single care source: dwarf-lily, barclaya-longifolia, peacock-moss, subwassertang, duckweed, water-lettuce, ricciocarpus, pearl-moss, nymphoides-taiwan, floating-water-sprite, green-tiger-lotus, aponogeton-rigidifolius, aponogeton-natans, willow-moss, singapore-moss, mini-christmas-moss, fissidens-nobilis, water-hyacinth, azolla, american-frogbit, riccardia-graeffei
+- Sources disagree: banana-plant (Flowgrow hard, Co-op easy), mini-pellia
+- No care source, values judged: mosaic-plant, aponogeton-capuronii (Wikipedia says only soft acid water and shade), european-frogbit, salvinia-natans, salvinia-auriculata
+- wolffia: care values come from the Flowgrow page for Wolffia arrhiza, a sister species
+- peacock-moss: Flowgrow says it is the same moss as Spiky Moss; both kept because tanks link to both ids
+
+#### Other
+- tough judged from leaf texture: only the Crinums are true; all mosses, floaters and soft bulbs false
+- Java moss Co-op "Mat" page (labeled Vesicularia sp.) not used; the Bogor Moss page was used instead
+- The Flowgrow Salvinia natans page says plants sold under that name are probably S. molesta or S. auriculata
+
+### Chunk gc notes
+
+#### Corrections to existing entries
+- dwarf-sagittaria: light medium → low (Tropica low, Flowgrow low to high); growth medium → fast (Tropica, Flowgrow); pH [6.5,7.5] → [6.5,8] (Flowgrow tolerates hard alkaline water); syn added "DS" (keeper's shorthand) and "Sagittaria Pusilla" (Flowgrow: likely the same plant); note and care rewritten. CO2 kept "no" although Tropica says Medium (Flowgrow: grows well without).
+- dwarf-hairgrass: values kept (Tropica and Flowgrow say easy, Co-op says medium, so difficulty stays medium); care and note reworded.
+- monte-carlo: difficulty easy → medium (Tropica, Co-op; Flowgrow says easy).
+- vallisneria, italian-val, corkscrew-val, jungle-val: tough set true; care now mentions root tabs.
+- jungle-val: light medium → low (Tropica low; Co-op says no high light needed).
+- eriocaulon-vietnam: co2 needed → helps, difficulty hard → medium, growth slow → medium (Tropica only; marked unc).
+- micro-sword: temperature [70,79] → [64,77] (Flowgrow optimum 15 to 24 °C).
+- marsilea: co2 helps → no (Tropica low, Co-op low to none); height [1,3] → [1,4] (Tropica, Co-op).
+- utricularia-graminifolia: height [1,2] → [1,3] (Tropica).
+
+#### Taxonomy changes
+- jungle-val: Vallisneria americana var. gigantea → Vallisneria americana (Wikipedia: no accepted varieties; plants sold as gigantea are mostly americana). Old name kept in syn.
+- vallisneria-nana: sci → Vallisneria gracilis (Flowgrow: trade "nana" is V. gracilis; Wikipedia's species list does not include gracilis, so sci marked unc).
+- dwarf-baby-tears: Hemianthus callitrichoides 'Cuba' → Micranthemum callitrichoides 'Cuba' (Tropica, Wikipedia).
+- eleocharis-mini: Eleocharis sp. 'Mini' → Eleocharis pusilla 'Mini' (Tropica, Co-op); marked unc.
+- syngonanthus-macrocaulon (new): sci Syngonanthus anomalus, macrocaulon in syn (Flowgrow, citing Plants of the World Online); type rosette → stem (Flowgrow).
+- lobelia-mini (new): type rosette → stem (Tropica).
+
+#### Syn moved or removed
+- "Marsilea Crenata": removed from marsilea (hirsuta), now on marsilea-minuta (Wikipedia: M. crenata is a synonym of M. minuta). "Dwarf Four Leaf Clover" stays on marsilea only.
+- "Bamboo Plant": removed from blyxa-aubertii (ambiguous trade name, also used for other plants; judged, not sourced).
+
+#### Dropped new stubs (3 of 23; 20 kept)
+- marsilea-crenata: synonym of marsilea-minuta (Wikipedia).
+- eleocharis-belem: same plant as eleocharis-mini (Flowgrow); "Eleocharis Belem" and "Belem Hairgrass" are on eleocharis-mini. Integrator: make sure no other list still carries eleocharis-belem.
+- tonina-belem: same plant as syngonanthus-macrocaulon (Flowgrow); names moved there.
+
+#### Legal
+- No legal fields: no reachable source showed a US federal or state restriction for any plant here (state lists were not checked one by one).
+
+#### Tough (judged, not sourced, except jungle val: Tropica, and straight/corkscrew vals: Co-op)
+- true: vals (except vallisneria-nana, thin leaves), dwarf-sagittaria, sagittaria-platyphylla. Everything else false.
+
+#### Still approximate
+- One source only: vallisneria-nana, eriocaulon-vietnam, elatine-hydropiper, giant-hairgrass, umbrella-hairgrass, hydrocotyle-mini, blyxa-aubertii, lilaeopsis-mauritiana, syngonanthus-macrocaulon, staurogyne-porto-velho.
+- marsilea-minuta: care from Tropica only; temperature and pH are estimates.
+- littorella-uniflora: Tropica (easy, low light) and Flowgrow (difficult, high light) disagree.
+- sagittaria-platyphylla: Flowgrow care only; height is an estimate.
+- vallisneria-red: no care source; values based on jungle val. Wikipedia used for the species only.
+- hydrocotyle-tripartita-mini: no page for 'Mini'; values based on the 'Japan' pages. Possibly the same plant in trade: candidate to merge or drop.
+- eriocaulon-quinquangulare: no reachable page at all (src is empty); values are genus estimates. Candidate to drop; kept only to stay above the 85% floor.
+- Heights with no source (estimates): lilaeopsis-mauritiana, blyxa-aubertii, staurogyne-porto-velho.
+
+#### Evidence that did not match
+- Coop "baby-tears" page is Micranthemum umbrosum, not dwarf baby tears; not used.
+- Flowgrow Vallisneria spiralis page used for Tiger Val, and Sagittaria subulata page for Needle Leaf: species pages, not the cultivar.

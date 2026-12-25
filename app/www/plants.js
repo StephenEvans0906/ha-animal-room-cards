@@ -164,6 +164,11 @@
     }
     return out;
   };
-  root.PlantData = { _v: 1, load, get list() { return LIST; }, byId, search, match, tips, norm, tokens, LIGHT };
+  // where a plant's care values came from: [{key, n, url}] from the one source table (window.PLANT_SRC in plant-data.js)
+  const sources = (p) => { const T = root.PLANT_SRC || {}; return (p && Array.isArray(p.src) ? p.src : []).filter((k) => T[k]).map((k) => ({ key: k, n: T[k].n, url: T[k].url })); };
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  // "2026-12" → "Dec 2026" ("" when not checked)
+  const checkedLabel = (p) => { const m = /^(\d{4})-(\d{2})$/.exec(String((p && p.checked) || "")); return m && +m[2] >= 1 && +m[2] <= 12 ? `${MON[+m[2] - 1]} ${m[1]}` : ""; };
+  root.PlantData = { _v: 1, load, get list() { return LIST; }, byId, search, match, tips, norm, tokens, sources, checkedLabel, LIGHT };
   load(root.PLANT_DATA);
 })();

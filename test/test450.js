@@ -1,11 +1,11 @@
-// Plant Guide data: 150-200 plants, every field in its allowed set, Title Case names, °F and inches only, no name shared
+// Plant Guide data: 300+ plants (v2, Dec 2026; test1160 checks the v2 fields), every field in its allowed set, Title Case names, °F and inches only, no name shared
 // by two plants, a sources line for every plant.
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 const P = require("./plant-load.js")();
 const L = P.list;
-assert.ok(L.length >= 150 && L.length <= 200, `150-200 plants (${L.length})`);
+assert.ok(L.length >= 300 && L.length <= 450, `300-450 plants (${L.length})`);
 const ids = new Set(), names = new Map();
 const TYPES = ["stem", "rosette", "crypt", "sword", "epiphyte", "carpet", "moss", "floater", "bulb", "grass"];
 const PLACE = ["foreground", "midground", "background", "epiphyte", "floating"];
@@ -39,7 +39,7 @@ for (const t of ["stem", "rosette", "crypt", "sword", "epiphyte", "carpet", "mos
 for (const w of ["Anubias", "Bucephalandra", "Java Fern", "Rotala", "Ludwigia", "Alternanthera", "Staurogyne", "Vallisneria", "Sagittaria", "Cryptocoryne"]) assert.ok(L.some((p) => p.n.includes(w) || p.sci.includes(w)), `has ${w}`);
 assert.ok(L.filter((p) => p.melt).length >= 10 && L.filter((p) => p.rhiz).length >= 8, "melt and rhizome flags set");
 // every plant has a sources line
-const src = fs.readFileSync(path.join(__dirname, "../docs/playbook/plant-sources.md"), "utf8");
+const src = fs.readFileSync(path.join(__dirname, "../docs/launch/plant-guide-sources.md"), "utf8");
 for (const p of L) assert.ok(src.includes(`- ${p.id}:`), `sources line for ${p.id}`);
 // the bundle and the app load it
 { const b = fs.readFileSync(path.join(__dirname, "../build/build.js"), "utf8"); assert.ok(b.includes('guide: { files: ["app/www/species-data.js", "app/www/plant-data.js"]') && b.includes('"app/www/plants.js"'), "bundled: rules in the bundle, data in the guide chunk"); }
