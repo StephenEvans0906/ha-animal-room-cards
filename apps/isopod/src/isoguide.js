@@ -419,7 +419,7 @@
       const nowB = binOf(card, name); if (!nowB) { card._toast("⚠️ Couldn't Undo: The Colony Is Gone"); return; }
       const nd = parse(nowB.description);
       for (const k of ["guide", "tgt", "care"]) { if (prev[k] === undefined) delete nd[k]; else nd[k] = prev[k]; }
-      try { await card._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nowB.uid, description: JSON.stringify(card._stamp(I_BINS, nd)) }); const was = prev.guide && byId(prev.guide); card._toast(was && was.id !== e.id ? `↩️ Undone: ${name} Back To ${was.n}` : was ? `↩️ Undone: ${name} Settings Put Back` : `↩️ Undone: ${name} Unlinked From ${e.n}`); }
+      try { await card._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nowB.uid, description: JSON.stringify(card._stamp(I_BINS, nd)) }); const was = prev.guide && byId(prev.guide), how = was && was.id !== e.id ? `Back To ${was.n}` : was ? "Settings Put Back" : `Unlinked From ${e.n}`; card._toast(`↩️ Undone: ${name} ${how}`); }
       catch (err) { card._toast(`⚠️ Couldn't Undo: ${err.message || err}`); }
     };
     if (card._toastAct) card._toastAct(msg, undo); else card._toast(msg);
