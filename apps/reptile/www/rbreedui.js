@@ -61,7 +61,7 @@
       // while eggs are still in: the rate so far, once something has hatched
       const rate = s.rate == null ? "" : s.left ? (s.hatched ? `So Far ${B.pct(s.rate)}` : "Still Incubating") : `Hatch Rate ${B.pct(s.rate)}`;
       const nums = [plural(s.eggs, "Egg"), `${s.good} Good`, plural(s.slugs, "Slug"), `${s.hatched} Hatched Or Born`, s.lost ? `${s.lost} Lost` : "", s.left ? `${s.left} Still Incubating` : ""].filter(Boolean).join(" · ");
-      return `<div class="card brseason"><div class="kv"><span><b>${esc(s.year === R.model.today.slice(0, 4) ? `This Season (${s.year})` : s.year)}</b></span><span><b class="${s.rate == null || s.left ? "" : s.rate >= 0.5 ? "ok" : "warn"}">${esc(rate)}</b></span></div><div class="small muted">${esc(`${plural(s.clutches.length, "Clutch", "Clutches")} · ${plural(s.females, "Female")} · ${nums}`)}</div></div>${s.clutches.map((c) => clutchRow(c)).join("")}`;
+      return `<div class="card brseason"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px"><b>${esc(s.year === R.model.today.slice(0, 4) ? `This Season (${s.year})` : s.year)}</b><b class="${s.rate == null || s.left ? "" : s.rate >= 0.5 ? "ok" : "warn"}">${esc(rate)}</b></div><div class="small muted">${esc(`${plural(s.clutches.length, "Clutch", "Clutches")} · ${plural(s.females, "Female")} · ${nums}`)}</div></div>${s.clutches.map((c) => clutchRow(c)).join("")}`;
     }
 
     // ---------- More → Breeding ----------
