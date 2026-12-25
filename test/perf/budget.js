@@ -53,5 +53,5 @@ async function check({ browser, rate = 4 } = {}) {
     return { times, cal, speed, over, errors: h.errors };
   } finally { await h.close(); }
 }
-module.exports = { check, BUDGET, REF_CAL };
+module.exports = { check, BUDGET, REF_CAL, calibrate };
 if (require.main === module) check().then((r) => console.log(JSON.stringify(r, null, 1))).catch((e) => { console.error(e); process.exit(1); });

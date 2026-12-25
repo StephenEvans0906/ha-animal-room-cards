@@ -672,6 +672,9 @@ class RoomCardBase extends HTMLElement {
     return u.undone.length > 0 && !u.pending;
   }
   async _logVia(service, data, busyKey, eid, toastSuffix = "", toastMsg = "") {
+    // a caller that draws again itself right after a save that worked (_drawAfterLog, set just before the call) gets no
+    // redraw here too: one redraw, not two in a row
+    const later = !!this._drawAfterLog; this._drawAfterLog = false;
     // busy: a card that can mark its buttons busy in place (_busyMark) skips a whole redraw before the save
     if (busyKey) { this._state.busy = busyKey; if (!(typeof this._busyMark === "function" && this._busyMark())) this._render(); }
     // the list pushes that arrive while the save runs wait for the one render below (the data is already in this._data)
@@ -682,7 +685,7 @@ class RoomCardBase extends HTMLElement {
     if (r.ok && r.id && eid) this._toastUndo(okMsg, eid, r.id);
     else if (r.ok) this._toast(okMsg);
     else this._toast(this._failTxt(r.error));
-    this._render();
+    if (!(later && r.ok)) this._render();
     return r.ok;
   }
   // only the fields that changed; "" clears to empty, numbers stay numbers
@@ -2208,15 +2211,20 @@ const PHOTOS = (() => {
     try { const [v] = await Promise.all([out, done]); return v; } catch (e) { throw nice(e); }
   };
   const newestFirst = (a, b) => (b.at - a.at) || (b.id - a.id);
+  // photo records already checked with validData (a photo's data is a few hundred KB: the check is done once per record read
+  // from storage, not on every redraw). ok(rec) is validData(rec.data) for a record list/get/all gave.
+  const checked = new WeakSet();
+  const small = new Map(), smallDone = new Map(); // the smaller copies (thumb): "id|at|side" -> promise / URL
+  const okRec = (x) => { if (!x || typeof x !== "object") return false; if (checked.has(x)) return true; if (!validData(x.data)) return false; checked.add(x); return true; };
   const api = {
-    MAX_PER_KEY, MAX_SIDE, QUALITY, MAX_DATA, tankKey, rowKey, plantKey, validKey, validData, fitSize,
+    MAX_PER_KEY, MAX_SIDE, QUALITY, MAX_DATA, tankKey, rowKey, plantKey, validKey, validData, fitSize, ok: okRec,
     // true where the browser has IndexedDB
     available: () => typeof indexedDB !== "undefined" && !!indexedDB,
     // the photos of one key, newest first: [{id, key, data (a data: URL), at}]
     async list(key) {
       if (!validKey(key)) return [];
       const rows = await tx("readonly", (st) => reqP(st.index("key").getAll(key)));
-      return rows.filter((x) => x && validData(x.data)).sort(newestFirst);
+      return rows.filter(okRec).sort(newestFirst);
     },
     // adds a photo. At 12 or more for the key it rejects with code "full" (and `have`, how many there are) unless
     // dropOldest is true: then exactly one photo, the oldest, goes (a restore can leave more than 12; one new photo never
@@ -2249,11 +2257,34 @@ const PHOTOS = (() => {
       if (n) api.rev = (api.rev || 0) + 1;
       return n;
     },
+    // A smaller copy of a photo for drawing in a card or thumbnail (its long side at most `side`): a blob: URL, made once per
+    // photo and size and kept while the page is open. Drawing the 1280 px photo in a 380 px card costs the phone decode time,
+    // memory and drawing time on every redraw. thumbNow(rec, side): the URL if ready, null when there is none (this browser
+    // can't make one, or it failed: draw rec.data), undefined while it isn't made yet; thumb(rec, side) resolves once it is.
+    thumbNow(rec, side) { const k = rec && `${rec.id}|${rec.at}|${side}`; return k && smallDone.has(k) ? smallDone.get(k) : (api.canThumb() ? undefined : null); },
+    canThumb: () => typeof createImageBitmap === "function" && typeof fetch === "function" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function" && typeof document !== "undefined",
+    thumb(rec, side) {
+      if (!okRec(rec) || !api.canThumb()) return Promise.resolve(null);
+      const k = `${rec.id}|${rec.at}|${side}`;
+      if (!small.has(k)) small.set(k, (async () => {
+        const blob = await (await fetch(rec.data)).blob();
+        const bm = await createImageBitmap(blob);
+        try {
+          const kk = Math.min(1, side / Math.max(bm.width, bm.height, 1)), w = Math.max(1, Math.round(bm.width * kk)), h = Math.max(1, Math.round(bm.height * kk));
+          if (kk >= 1) return URL.createObjectURL(blob);
+          const c = document.createElement("canvas"); c.width = w; c.height = h;
+          const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(bm, 0, 0, w, h);
+          const out = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.85));
+          return out ? URL.createObjectURL(out) : null;
+        } finally { if (bm.close) bm.close(); }
+      })().catch(() => null).then((u) => { smallDone.set(k, u); return u; }));
+      return small.get(k);
+    },
     async remove(id) { await tx("readwrite", (st) => reqP(st.delete(id))); },
     // removes several photos (by id) in one transaction: all or none
     async removeMany(ids) { const l = (Array.isArray(ids) ? ids : []).filter((x) => x != null); if (l.length) await tx("readwrite", (st) => Promise.all(l.map((id) => reqP(st.delete(id))))); api.rev = (api.rev || 0) + 1; return l.length; },
     // every photo on this device (for a backup)
-    async all() { return (await tx("readonly", (st) => reqP(st.getAll()))).filter((x) => x && validData(x.data)).sort(newestFirst); },
+    async all() { return (await tx("readonly", (st) => reqP(st.getAll()))).filter(okRec).sort(newestFirst); },
     async count() { return (await tx("readonly", (st) => reqP(st.count()))); },
     // what is stored, without the photos' data: [{id, key, at, size (characters of its data)}], read one photo at a time so
     // a big collection is never held in memory at once (the app's photo files and backup sizes use it)
@@ -2265,7 +2296,7 @@ const PHOTOS = (() => {
       }));
     },
     // one photo by its id ({id, key, data, at}), or null
-    async get(id) { const x = await tx("readonly", (st) => reqP(st.get(id))); return x && validKey(x.key) && validData(x.data) ? x : null; },
+    async get(id) { const x = await tx("readonly", (st) => reqP(st.get(id))); return x && validKey(x.key) && okRec(x) ? x : null; },
     // puts photos from a backup back. It only adds: ones already here (same key and time) are skipped, and nothing on
     // this device is ever removed (the 12-per-key limit is for new photos taken, not restores). Only base64 image data is
     // accepted; a photo bigger than MAX_DATA is shrunk first (left out if this device can't). Returns how many were added;

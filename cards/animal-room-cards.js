@@ -640,6 +640,18 @@ const spendCat = (d, t) => d.cat || (d.type === "added" ? ({ Shrimp: "Shrimp", F
 const EXP_CATS = ["Shrimp", "Fish", "Snails", "Inverts", "Plants", "Equipment", "Food", "Supplies", "Meds / Water", "Other"];
 const sinceTxt = (s) => { if (!s) return ""; s = String(s); if (realDate(s)) { const d = daysBetween(s, todayStr()), a = Math.abs(d), n = a >= 60 ? `${Math.round(a / 30.4)} mo` : `${a} Day${a === 1 ? "" : "s"}`; return `${new Date(dnum(s)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} (${d === 0 ? "Today" : d < 0 ? `In ${n}` : n})`; } if (/^\d{4}-(0[1-9]|1[0-2])$/.test(s)) return new Date(dnum(s + "-01")).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); return s; };
 
+// the listeners added to elements of the app's page while it is drawn (FishRoomCard._appPut): element -> [[type, fn, opts]]
+const LSN = new WeakMap(), LSN_ON = { n: 0, root: null, add: null };
+function lsnOn(root) {
+  const proto = typeof EventTarget !== "undefined" && EventTarget.prototype; if (!proto || !root) return;
+  LSN_ON.n = 1; LSN_ON.root = root; LSN_ON.add = proto.addEventListener;
+  const add = LSN_ON.add;
+  proto.addEventListener = function (type, fn, opts) {
+    try { if (this && this.nodeType === 1 && this.getRootNode && this.getRootNode() === LSN_ON.root && this.closest && this.closest("ha-card.app")) { let l = LSN.get(this); if (!l) LSN.set(this, (l = [])); l.push([type, fn, opts]); } } catch (e) { /* not recorded */ }
+    return add.call(this, type, fn, opts);
+  };
+}
+function lsnOff() { if (!LSN_ON.add) { LSN_ON.n = 0; return; } EventTarget.prototype.addEventListener = LSN_ON.add; LSN_ON.n = 0; LSN_ON.root = null; LSN_ON.add = null; }
 class FishRoomCard extends RoomCardBase {
   constructor() { super(); this.LISTS = [F_TANKS, F_LOG, "todo.fish_notes", F_SUP, F_DEL]; this.SYNC_LISTS = { [F_TANKS]: "tanks", [F_LOG]: "log", [F_SUP]: "supplies" }; this.DELETED_LIST = F_DEL; this.SETTINGS_LIST = "todo.fish_notes"; this.PAGE = "fish"; this.ACCENTS = { aqua: "#3fc8c0", coral: "#f08a6c", violet: "#9b8cf0", gold: "#e2b54a", lime: "#8fd14f" }; this.THEME = F_THEME + ONB_CSS + FIT_CSS; }
   // ---- one copy of the fish rules: on the dashboard the card runs app/www/fishlogic.js (bundled) and saves with plain todo
@@ -1334,6 +1346,26 @@ class FishRoomCard extends RoomCardBase {
     if ((s.appTab || "tanks") !== "tanks" && !s.open && (!s.modal || (s.modal === "money" && s.appTab === "money"))) { this.appTab("tanks"); this._appDoFocus(); return true; }
     return false;
   }
+  // A tank page tab: every tab's panel is already drawn, so a tap only shows the other one (what a redraw would draw:
+  // test1080). Not when the redraw would do more than that (a form or popup open, a menu, the tour, the page changed under
+  // it, or the + Log button would have to come back on leaving the Log tab): false, then the caller redraws.
+  _appTabQuick(k) {
+    const s = this._state, r = this.shadowRoot, TABS = ["overview", "water", "livestock", "log"];
+    if (!this._app() || !r || !TABS.includes(k) || !s.open || s.modal || s.editing || s.moving || s.sharing || s.editLog || s.confirmDel || s.logSheet || s.sortSheet || s.appMenu || s.coach != null || s.recentFocus || s.busy) return false;
+    if (s.open !== this._appOpenSeen || s.ev !== this._appEvSeen || this._pv) return false;
+    const cur = TABS.includes(s.ttab) ? s.ttab : "overview";
+    if (k === cur) return false;
+    const ov = r.getElementById("ov"); if (!ov || !ov.querySelector(".tpage")) return false;
+    const panels = TABS.map((x) => r.getElementById(`tp-${x}`)), btns = TABS.map((x) => r.getElementById(`tt-${x}`));
+    if (panels.some((x) => !x || !ov.contains(x)) || btns.some((x) => !x)) return false;
+    const fab = r.getElementById("tpfab"), t = this._model().tanks.find((x) => x.uid === s.open);
+    if (!t || (cur === "log" && !(t.archived || this._isPaused(t)))) return false; // (the + Log button comes back: a redraw)
+    s.ttab = k;
+    TABS.forEach((x, i) => { const on = x === k; if (on) panels[i].removeAttribute("hidden"); else panels[i].setAttribute("hidden", ""); btns[i].setAttribute("aria-selected", String(on)); btns[i].setAttribute("tabindex", on ? "0" : "-1"); });
+    if (k === "log" && fab) fab.remove(); // (none on the Log tab)
+    this._appTabQuicks = (this._appTabQuicks || 0) + 1; // (tests)
+    return true;
+  }
   _appDoFocus() {
     const sel = this._appFocus; this._appFocus = null; if (!sel) return;
     const el = this.shadowRoot && this.shadowRoot.querySelector(sel);
@@ -1440,12 +1472,13 @@ class FishRoomCard extends RoomCardBase {
     const tabs = [...r.querySelectorAll("[data-ttab]")];
     const tbar = r.querySelector(".ttabs"); // (big text wraps the tabs onto two rows: what's scrolled to stays clear of all of them)
     if (tbar && typeof ResizeObserver === "function") { const put = () => { const pg = tbar.closest(".tpage") || tbar.parentElement; if (pg) pg.style.setProperty("--tth", tbar.offsetHeight + "px"); }; put(); new ResizeObserver(put).observe(tbar); }
+    const toTab = (k) => { if (!this._appTabQuick(k)) { s.ttab = k; this._render(); } this._appFocus = `#tt-${s.ttab}`; this._appDoFocus(); };
     tabs.forEach((el) => {
-      el.addEventListener("click", () => { s.ttab = el.dataset.ttab; this._render(); this._appFocus = `#tt-${s.ttab}`; this._appDoFocus(); });
+      el.addEventListener("click", () => toTab(el.dataset.ttab));
       el.addEventListener("keydown", (e) => {
         if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
         e.preventDefault(); const i = tabs.indexOf(el), n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
-        s.ttab = n.dataset.ttab; this._render(); this._appFocus = `#tt-${s.ttab}`; this._appDoFocus();
+        toTab(n.dataset.ttab);
       });
     });
     const openSheet = () => { s.logSheet = true; if (s.open) s.logTank = s.open; this._render(); this._appFocus = "#logsheett"; this._appDoFocus(); };
@@ -1774,7 +1807,7 @@ class FishRoomCard extends RoomCardBase {
   }
   // one action per tap burst: a second tap while a save is running does nothing
   async _logVia(service, data, busyKey, eid, toastSuffix, toastMsg) {
-    if (busyKey && this._state.busy) return false;
+    if (busyKey && this._state.busy) { this._drawAfterLog = false; return false; }
     const ok = await super._logVia(service, data, busyKey, eid, toastSuffix, toastMsg);
     if (ok && service === "fish_log") this._onbLogged(data); // (onboarding: the tour's next stop, the first-entry moment)
     return ok;
@@ -3808,28 +3841,54 @@ class FishRoomCard extends RoomCardBase {
   _phFill() {
     const P = window.ARC.photos;
     if (!P.available()) return;
-    if (this._phRev !== P.rev) { this._phNewest = Object.create(null); this._phRev = P.rev; } // a backup restore added photos
+    if (this._phRev !== P.rev) { this._phNewest = Object.create(null); this._phRev = P.rev; if (this._phImgs) this._phImgs.clear(); } // a backup restore added photos
     this._phNewest = this._phNewest || Object.create(null);
     const els = [...this.shadowRoot.querySelectorAll("[data-thumb]")];
+    // the img elements painted last time, by key and look: a redraw puts the same elements back (a photo's data is a few
+    // hundred KB: no HTML to parse and no image to decode again on every redraw)
+    const kept = this._phImgs = this._phImgs || new Map(), used = new Set();
     const paint = (el, d) => {
       if (!el.isConnected) return;
       const banner = el.classList.contains("phbanner");
-      const ok = d && P.validData(d.data);
+      const ok = d && (P.ok ? P.ok(d) : P.validData(d.data));
       // (the app's photo cards and tank page: the photo whole at its own shape on a blurred copy of itself, never cropped)
       const fill = el.classList.contains("phfill"), noview = el.classList.contains("phnoview");
-      el.innerHTML = !ok ? "" : fill ? `<img class="phbg" src="${esc(d.data)}" alt="" aria-hidden="true"><img class="phfg" src="${esc(d.data)}" alt="${noview ? "" : banner ? "Tank Photo" : "Photo"}">` : `<img src="${esc(d.data)}" alt="${banner ? "Tank Photo" : "Photo"}" loading="lazy">`;
+      if (!ok) el.textContent = "";
+      else {
+        const alt = fill ? (noview ? "" : banner ? "Tank Photo" : "Photo") : banner ? "Tank Photo" : "Photo";
+        // drawn from a smaller copy where the browser can make one (cards: 960 px, small thumbnails: 320 px); the first time,
+        // the photo shows once that copy is made
+        const side = fill || banner ? 960 : 320, sm = P.thumbNow ? P.thumbNow(d, side) : null;
+        if (sm === undefined) {
+          const k = el.dataset.thumb;
+          P.thumb(d, side).then(() => { if (this._phNewest && this._phNewest[k] === d) { this._appNoisy(); this.shadowRoot.querySelectorAll("[data-thumb]").forEach((x) => { if (x.dataset.thumb === k) paint(x, d); }); this._appQuiet(); } });
+          return;
+        }
+        const ck = `${el.dataset.thumb}|${fill ? 1 : 0}|${alt}`, was = kept.get(ck);
+        let imgs = was && was.d === d && was.side === side ? was.imgs : null;
+        if (imgs && imgs.some((x) => x.isConnected && x.parentNode !== el)) imgs = imgs.map((x) => x.cloneNode(false)); // the same photo twice on the page
+        if (!imgs) {
+          const src = sm || d.data;
+          const mk = (cls, a) => { const i = document.createElement("img"); if (cls) i.className = cls; i.setAttribute("src", src); i.setAttribute("alt", a); i.decoding = "async"; return i; };
+          if (fill) { const bg = mk("phbg", ""); bg.setAttribute("aria-hidden", "true"); imgs = [bg, mk("phfg", alt)]; }
+          else { const i = mk("", alt); i.setAttribute("loading", "lazy"); imgs = [i]; }
+        }
+        kept.set(ck, { d, imgs, side }); used.add(ck);
+        if (el.childNodes.length !== imgs.length || imgs.some((x, i) => el.childNodes[i] !== x)) el.replaceChildren(...imgs);
+      }
       if (ok && !noview) { el.setAttribute("role", "button"); el.setAttribute("tabindex", "0"); el.setAttribute("aria-label", el.dataset.label ? `View Photos: ${el.dataset.label}` : "View Photos"); } else { el.removeAttribute("role"); el.removeAttribute("tabindex"); el.removeAttribute("aria-label"); }
       d = ok ? d : null;
       if (banner) el.hidden = !d;
     };
     const need = new Set();
     els.forEach((el) => { const k = el.dataset.thumb; if (k in this._phNewest) paint(el, this._phNewest[k]); else if (el.classList.contains("phbanner")) el.hidden = true; if (!(k in this._phNewest)) need.add(k); });
+    for (const ck of [...kept.keys()]) if (!used.has(ck)) kept.delete(ck); // only what is on the page now is kept
     need.forEach((k) => {
       const L = this._phLoading = this._phLoading || new Set();
       if (L.has(k)) return;
       L.add(k);
       P.list(k).then((l) => { this._phNewest[k] = l[0] || null; }, () => { this._phNewest[k] = null; })
-        .then(() => { this._phLoading.delete(k); this.shadowRoot.querySelectorAll("[data-thumb]").forEach((el) => { if (el.dataset.thumb === k) paint(el, this._phNewest[k]); }); });
+        .then(() => { this._phLoading.delete(k); this._appNoisy(); this.shadowRoot.querySelectorAll("[data-thumb]").forEach((el) => { if (el.dataset.thumb === k) paint(el, this._phNewest[k]); }); this._appQuiet(); });
     });
   }
   _phPick(key) {
@@ -4355,7 +4414,44 @@ class FishRoomCard extends RoomCardBase {
       ${!t.planned && t.doseDue.length ? `<div class="badge warn">🧪 ${t.doseDue.length > 1 ? `${t.doseDue.length} ` : ""}Dose${t.doseDue.length > 1 ? "s" : ""} Due</div>` : ""}`}
     </button>`;
   }
+  // The app's page (Tanks or Today, the <ha-card>) is kept as it is when a redraw would draw it exactly the same: only
+  // what is on top (a tank page, the Log sheet, a popup) is drawn again; in a big room the page is most of what a tap
+  // redraws. Only when nothing but a draw changed it since it was drawn (a MutationObserver: a <details> opened, a button's
+  // words changed by hand... and it is drawn from scratch), and its elements get the same fresh listeners a new page would:
+  // the ones the last draw added are taken off first (LSN, recorded while a draw binds). test1080.
+  _appPut(css, out) {
+    const r = this.shadowRoot, st = r.firstChild, hc = st && st.nextSibling;
+    const end = out.startsWith('<ha-card class="app">') ? out.indexOf("</ha-card>") : -1;
+    const page = end > 0 && out.lastIndexOf("<ha-card", end) === 0 ? out.slice(0, end + 10) : null;
+    const was = this._appPage;
+    // (changed since it was drawn: by a tap on it, a timer, anything but a draw: drawn again)
+    const dirty = this._appDirty || !this._appMo || this._appMo.takeRecords().length > 0;
+    const keep = page && !dirty && was && was.rec && was.page === page && was.css === css && was.el === hc && hc && hc.isConnected && st.nodeName === "STYLE";
+    if (keep) {
+      for (const el of [hc, ...hc.querySelectorAll("*")]) { const l = LSN.get(el); if (l) { LSN.delete(el); for (const [ty, fn, o] of l) el.removeEventListener(ty, fn, o); } }
+      while (hc.nextSibling) hc.nextSibling.remove();
+      hc.insertAdjacentHTML("afterend", out.slice(end + 10));
+      this._appKept = (this._appKept || 0) + 1; // (tests)
+    } else r.innerHTML = `<style>${css}</style>${out}`;
+    const el = page ? r.firstChild && r.firstChild.nextSibling : null;
+    this._appPage = el && el.nodeName === "HA-CARD" ? { page, css, el, rec: LSN_ON.root === r } : null;
+    this._appDirty = false;
+    if (!keep) {
+      if (this._appMo) this._appMo.disconnect();
+      this._appMo = null;
+      if (this._appPage && typeof MutationObserver === "function") { this._appMo = new MutationObserver(() => { this._appDirty = true; }); this._appMo.observe(el, { attributes: true, childList: true, subtree: true, characterData: true }); }
+    }
+  }
+  // what a draw (or its photos painted later) changes on the page isn't a change by hand: called after each
+  _appQuiet() { if (this._appMo) this._appMo.takeRecords(); }
+  _appNoisy() { if (this._appMo && this._appMo.takeRecords().length) this._appDirty = true; }
   _render() {
+    // listeners added to the app's page while it is drawn and bound are recorded (see _appPut)
+    if (!this._app || !this._app() || LSN_ON.n) { if (LSN_ON.n) LSN_ON.n++; try { return this._drawPage(); } finally { if (LSN_ON.n) LSN_ON.n--; } }
+    lsnOn(this.shadowRoot);
+    try { return this._drawPage(); } finally { lsnOff(); this._appQuiet(); }
+  }
+  _drawPage() {
     if (!this.shadowRoot) return;
     TU = this._tempUnit();
     const hadModal = !!this.shadowRoot.getElementById("ov");
@@ -4675,7 +4771,7 @@ class FishRoomCard extends RoomCardBase {
       const sheet = s.logSheet ? APP.logSheet(this, active.filter((x) => !x.planned && !x.broken)) : s.sortSheet && tab === "tanks" ? APP.sortSheet(this, live.filter((x) => !x.broken)) : "";
       const html = `<ha-card class="app">${page}${fab}</ha-card>${modal}${moneyFab}${sheet}${this._coachHtml(t)}`;
       const sideways = this._appScrollKeep(); // (a chip row redrawn on a tap keeps where it was scrolled to)
-      this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${APP.CSS}${this._styleExtra()}</style>${APP.deEmoji(html).replace(/(<span class="rfl">|aria-label=")Button Says/g, "$1Log It As").replace(/(<span class="rfl">|aria-label=")Second Button/g, "$1Also Offer")}`;
+      this._appPut(`${STYLE}${this.THEME || ""}${APP.CSS}${this._styleExtra()}`, APP.deEmoji(html).replace(/(<span class="rfl">|aria-label=")Button Says/g, "$1Log It As").replace(/(<span class="rfl">|aria-label=")Second Button/g, "$1Also Offer"));
       this._appScrollPut(sideways);
     } else
     this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
@@ -4717,6 +4813,25 @@ class FishRoomCard extends RoomCardBase {
     // a popup just closed: the rest of a double tap on its Save must not open what was underneath
     if (hadModal && !this.shadowRoot.getElementById("ov") && !this._tabSwitch) this._shieldUntil = performance.now() + 450; // (monotonic: a phone clock set back must not hold taps for minutes)
     this._tabSwitch = false; // (a bottom-bar tab that closed Money's page is not the end of a double tap)
+    if (APP) this._appWarmSoon();
+  }
+  // The species and plant guides' matches for every tank's rows (their tips and "Is This …?" questions), worked out a
+  // tank at a time while the phone is idle after the start: opening a tank the first time no longer waits for them (about
+  // 0.1 s on a slow phone in a big room). The results are the same; only when they are worked out changes.
+  _appWarmSoon() {
+    if (this._appWarmed || typeof requestIdleCallback !== "function") return;
+    const m = this._model(); if (!m.tanks.length) return;
+    this._appWarmed = true;
+    const list = m.tanks.filter((t) => !t.archived && !t.broken).map((t) => t.uid);
+    const step = (dl) => {
+      let n = 0;
+      while (list.length && (dl.timeRemaining() > 4 || (dl.didTimeout && n < 1))) {
+        n++; const uid = list.shift(), t = this._model().tanks.find((x) => x.uid === uid);
+        if (t) { try { this._spSuggest(t); this._pgSuggest(t); } catch (e) { /* worked out when the tank opens */ } }
+      }
+      if (list.length) requestIdleCallback(step, { timeout: 4000 });
+    };
+    requestIdleCallback(step, { timeout: 4000 });
   }
   _bind(t, buyCfg, saleCfg, tanks, live) {
     const r = this.shadowRoot, s = this._state;
@@ -5086,6 +5201,7 @@ class FishRoomCard extends RoomCardBase {
       const over = matched && (ev === "loss" || ev === "sale") && (!d.date || d.date === todayStr()) ? this._overCount(t, d.what || only, d.count) : ""; if (over) { this._toast(over); return; }
       const makesRow = !matched && F_PICK_NEW.includes(ev) && d.what && d.count;
       const suffix = !usePick || ev === "molt" ? "" : matched ? this._countNote(t, ev, d.what || only, d.count) : makesRow ? ` · ${titleName(d.what)} Added To This Tank's Livestock` : " · No Livestock Count Changed";
+      this._drawAfterLog = true; // (drawn once, below)
       if (await this._logVia("fish_log", d, key, F_LOG, suffix)) {
         // clear the log form only (an entry being edited below, or the Ask box, keeps what was typed) and put its date back on today
         this._skipIds = /^(f_|fnote$|fdate$)/; s.whatSel = null; s.fcatSet = false; s.catOpen = false; s.trimSel = []; s.tDosed = null;
