@@ -69,3 +69,25 @@ Good to know:
 - Not sure how to lay out your sheet? Tap ⬇️ Download A Template for a CSV with the right headings and two example rows.
 - On Siphon Free (3 active tanks), extra tanks from the file come in archived, with all their history; Siphon Pro brings
   them back.
+
+## Controller, monitor and ICP files (2026-12-25, branch claude/gap-equipment-imports)
+
+Gap report items 6 and 7 (docs/playbook/siphon-gaps-2026-12.md). Same rule as above: no app preset is shipped, because no
+vendor page could be opened (every one below was refused by the network allow-list). Instead the heading matcher in
+`app/www/importer.js` was widened so these files map with no changes on the Match Columns step:
+
+| Format | Verified? | What the importer does with it |
+|---|---|---|
+| Neptune Apex (Fusion / controller datalog CSV) | Guessed | Default probe names Tmp, pH, ORP, Salt (ppt → SG), Cond, Alk / Ca / Mg and the Trident's Alkx4 / Cax4 / Mgx4; date and time in one cell; Amp_N / Watts_N / Volt / outlet columns skipped |
+| GHL ProfiLux / GHL Connect | Guessed | Numbered probes (Temp 1, pH 1, Redox 1, Conductivity 1); semicolons, decimal commas, D.M.Y dates, °C |
+| Seneye | Guessed | Temperature, pH, NH3 (read as "Free Ammonia", a custom value, not the kit's total Ammonia, when the file has Lux / PAR / Kelvin); light columns skipped |
+| Hanna Lab app / Checker exports | Guessed | One value per row (Parameter, Value, Unit); LR / HR / ULR names read by their first word; Meter / Checker column skipped; Phosphorus ULR kept in ppb as "Phosphorus" |
+| ICP (Triton, ATI, Oceamo style) | Guessed | 8 or more elements (symbol or name) in the parameter column or the headings → an ICP file (Siphon Pro): one water test per sample, Calcium and Magnesium as the card's own values, every other element a custom value named in English and kept in mg/L (Na, K, Sr, B, Br, S, Cl, F) or µg/L (traces), converting between them; Min / Max / Target / Symbol columns skipped; "<x" (under the lab's limit) and "n.d." left out and listed; the date from a Date column, else from the title rows ("Sample Date: …"), else asked (Sample Date) |
+
+Every reading keeps its time of day: `sortKey` as before, plus `time: "HH:MM"` on the entry (for the Time Of Day work
+running beside this; align the field name when both merge). The summary and the toast count readings for these files
+("252 Readings In 36 Water Tests · 2 Columns Skipped"; "✅ Imported 252 Readings Into 1 Tank, Skipped 2 Columns").
+Duplicates and Undo work as for every import (importKey / importParts, one Undo for the whole import).
+Sample files: test/fixtures/import (apex-fusion-datalog.csv, ghl-profilux-export.csv, seneye-export.csv,
+hanna-lab-export.csv, icp-*-style.csv). To confirm a format later: get one real export, compare its header line with the
+sample, and fix the sample and the matcher together (test2085).

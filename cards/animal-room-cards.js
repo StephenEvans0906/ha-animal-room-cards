@@ -230,6 +230,8 @@ const customKey = (name) => {
 // and "$123456.78" as "$123,456.78"
 const moneyTxt = (m) => String(m).replace(/\$(\d[\d,]*)\.(\d)(?!\d)/g, (_, a, b) => `$${a}.${b}0`).replace(/\$(\d{4,})(?![\d,])/g, (_, a) => `$${a.replace(/\B(?=(\d{3})+$)/g, ",")}`);
 // the name a supply is compared by: case and runs of spaces don't count
+// a Room Equipment record (kind "gear") in the supplies list: not a supply (block "Room Equipment" at the end)
+const isRoomGear = (it) => { const d = it && typeof it.description === "string" && it.description.indexOf('"gear"') >= 0 ? parse(it.description) : null; return !!(d && d.kind === "gear"); };
 const supKey = (n) => String(n || "").toLowerCase().replace(/\s+/g, " ").trim();
 // ---- supplies running out (pure; window.ARC.SUPRUN; tests 1410-1419) ----
 // A liquid supply has a bottle size (`size` in mL or fl oz, `sizeU`); its mL Left is the mL it had at `mlAt` (`ml0`, set by
@@ -1483,6 +1485,7 @@ class FishRoomCard extends RoomCardBase {
     const live = tanks.filter((x) => !x.archived && !x.planned && x.id && !x.broken && !isKitT(x) && !this._isPaused(x));
     const due = this.widgetRows(undefined, { kit: true });
     const done = [];
+    if (this._rgToday) { due.push(...this._rgToday()); done.push(...this._rgDoneToday()); } // Room Equipment
     for (const t of live) for (const l of t.logs || []) {
       const d = l._d || {}; if (d.date !== today) continue;
       const title = d.type === "wc" ? `${+d.pct > 0 ? `${d.pct}% ` : ""}Water Change` : d.type === "topoff" ? `Top Off${+d.gal > 0 ? ` · ${fmtNum(+d.gal)} gal` : ""}` : d.type === "feed" ? `Fed${d.what ? ` ${titleName(d.what)}` : ""}` : d.type === "filter" ? `${d.act || "Cleaned"} ${titleName(d.what || "Filter")}`
@@ -1492,7 +1495,7 @@ class FishRoomCard extends RoomCardBase {
     const seen = new Set(due.map((r) => r.key)), upcoming = [];
     for (let i = 1; i <= 7; i++) { // the next 7 days: a weekly water change logged today shows as next week's
       const d = addDays(today, i); if (!d) continue;
-      const rows = this.widgetRows(d, { kit: true }).filter((r) => !seen.has(r.key)); rows.forEach((r) => seen.add(r.key));
+      const rows = this.widgetRows(d, { kit: true }).concat(this._rgToday ? this._rgToday(d) : []).filter((r) => !seen.has(r.key)); rows.forEach((r) => seen.add(r.key));
       if (rows.length) upcoming.push({ date: d, label: i === 1 ? "Tomorrow" : pretty(d), rows });
     }
     const dateLong = new Date(`${today}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
@@ -1663,6 +1666,7 @@ class FishRoomCard extends RoomCardBase {
     const s = this._state, d = this._appToday();
     const row = d.due.find((r) => r.key === key) || d.upcoming.flatMap((g) => g.rows).find((r) => r.key === key);
     if (!row) { this._render(); return; }
+    if (row.room) { this._rgOpen(row.room); return; } // Room Equipment: its own sheet
     const t = this._model().tanks.find((x) => x.id === row.tank && !x.archived); if (!t) return;
     Object.assign(s, { modal: null, open: t.uid, sharing: null, editing: null, moving: null, ttabKeep: true });
     if (!upcoming && row.open === "test") { s.ev = "test"; s.whatSel = null; this._skipIds = F_NEW_EV; s.ttab = "log"; this._appEvSeen = "test"; }
@@ -1742,7 +1746,7 @@ class FishRoomCard extends RoomCardBase {
     window.ARC.APP.multiBind(this, r, s); // (several tanks at once; Today's groups)
     r.querySelectorAll("[data-todaycheck]").forEach((el) => el.addEventListener("click", () => this._appCheck(el.dataset.todaycheck)));
     r.querySelectorAll("[data-todayopen]").forEach((el) => el.addEventListener("click", () => this._appOpenRow(el.dataset.todayopen, !!el.dataset.upcoming)));
-    r.querySelectorAll("[data-todaydone]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { modal: null, open: el.dataset.todaydone, ttab: "log", ttabKeep: true }); this._render(); }));
+    r.querySelectorAll("[data-todaydone]").forEach((el) => el.addEventListener("click", () => { if (el.dataset.todaydone.startsWith("rg:")) { this._rgOpen(el.dataset.todaydone.slice(3)); return; } Object.assign(s, { modal: null, open: el.dataset.todaydone, ttab: "log", ttabKeep: true }); this._render(); }));
     r.getElementById("todaypro")?.addEventListener("click", () => this._getPro("widget"));
     // Edit Tank's sections: which are open is kept while the form is
     r.querySelectorAll("details.esect").forEach((d) => d.addEventListener("toggle", () => { (s.edOpen = s.edOpen || {})[d.dataset.esec] = d.open; }));
@@ -3591,7 +3595,7 @@ class FishRoomCard extends RoomCardBase {
   // ---- supplies (todo.fish_supplies: summary = name, description = {id, qty, unit, low, expires, note}) ----
   _supList() {
     // (Shopping List items typed in are kept in the supplies list as `shop: true`: not supplies)
-    return this._items(F_SUP).filter((it) => it && typeof it === "object" && !/"shop":\s*true/.test(String(it.description || ""))).map((it) => {
+    return this._items(F_SUP).filter((it) => it && typeof it === "object" && !isRoomGear(it) && !/"shop":\s*true/.test(String(it.description || ""))).map((it) => {
       const d = parse(it.description);
       ["unit", "note", "expires"].forEach((k) => { if (d[k] != null && typeof d[k] !== "string") d[k] = txt(d[k]); });
       if (d.low != null && numOrNull(d.low) == null) delete d.low;
@@ -5408,7 +5412,7 @@ class FishRoomCard extends RoomCardBase {
         <button class="qb" data-supdec="${esc(x.uid)}" aria-label="One Less: ${esc(x.name)}">−</button><button class="qb" data-supinc="${esc(x.uid)}" aria-label="One More: ${esc(x.name)}">+</button>${runBtn}</div>`;
     }).join("");
     const shopN = supplies.length || this._items(F_SUP).length ? this._shopItems().filter((x) => !x.got).length : 0;
-    const suppliesHtml = `${this._sect("Supplies", { major: true, right: `${supplies.length || shopN ? `<button class="primary alt small" id="shopopen" aria-label="Shopping List${shopN ? `: ${shopN} To Buy` : ""}">🛒 List${shopN ? ` · ${shopN}` : ""}</button> ` : ""}<button class="primary alt small" id="supadd">➕ Supply</button>` })}${supplies.length ? `${supplies.some((x) => x.liquid || x.co2 || x.fc) ? `<style>${SUPRUN_CSS}</style>` : ""}<div class="suplist">${supRows}</div>` : this._onbEmpty("No Supplies Tracked Yet. Add food, test kits or medicine to see when they run low.", `<button class="primary alt small" data-onbfix="supply">➕ Add A Supply</button>`)}`;
+    const suppliesHtml = `${this._sect("Supplies", { major: true, right: `${supplies.length || shopN ? `<button class="primary alt small" id="shopopen" aria-label="Shopping List${shopN ? `: ${shopN} To Buy` : ""}">🛒 List${shopN ? ` · ${shopN}` : ""}</button> ` : ""}<button class="primary alt small" id="supadd">➕ Supply</button>` })}${supplies.length ? `${supplies.some((x) => x.liquid || x.co2 || x.fc) ? `<style>${SUPRUN_CSS}</style>` : ""}<div class="suplist">${supRows}</div>` : this._onbEmpty("No Supplies Tracked Yet. Add food, test kits or medicine to see when they run low.", `<button class="primary alt small" data-onbfix="supply">➕ Add A Supply</button>`)}` + (this._rgHtml ? this._rgHtml() : "");
     const buyCfg = this._purchaseCfg(active);
     const saleCfg = this._saleCfg(active);
 
@@ -5455,6 +5459,8 @@ class FishRoomCard extends RoomCardBase {
       modal = this._adHtml(); // Automatic Doses (Siphon Pro)
     } else if (s.modal === "seasons" && t) {
       modal = this._seHtml(); // Seasonal Schedules
+    } else if (s.modal === "roomgear" && this._rgFormHtml) {
+      modal = this._rgFormHtml(s.rgEdit ? this._rgList().find((x) => x.uid === s.rgEdit) || null : null); // Room Equipment
     } else if (s.modal === "export") {
       modal = this._exportHtml(logs);
     } else if (s.modal === "search") {
@@ -5798,6 +5804,7 @@ class FishRoomCard extends RoomCardBase {
       s.clearArm = false;
       this.dispatchEvent(new CustomEvent("siphon-samples-clear", { bubbles: true, composed: true }));
     });
+    if (this._rgBind) this._rgBind(r); // Room Equipment (block at the end)
     // supplies
     r.getElementById("supadd")?.addEventListener("click", () => { Object.assign(s, { open: null, modal: "supply", supEdit: null, confirmSupDel: null }); this._render(); });
     r.querySelectorAll("[data-supopen]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: null, modal: "supply", supEdit: el.dataset.supopen, confirmSupDel: null }); this._render(); }));
@@ -8201,6 +8208,232 @@ Object.assign(FishRoomCard.prototype, {
     if (s.modal === "guide" && s.gd && !s.gd.done && s.gd.step > 0 && !s.busy) { this._gdStep(s.gd.step - 1); return true; }
     if (s.coach != null && s.open && !s.modal && !s.editing) { this._onbTourEnd(); this._render(); return true; }
     return false;
+  },
+});
+
+// ---- Room Equipment (free; tests 2080-2089): equipment that belongs to the room, not a tank (an RO/DI unit and its
+// cartridges, the room's air pump, battery backups and UPS, a rack's shared sump, a CO2 cylinder shared by tanks). Each
+// piece is a record in todo.fish_supplies with kind "gear" (so backup, restore and the Home Assistant sync carry it with no
+// new list; _supList leaves these out of Supplies): {id, kind: "gear", gk (Kind), act (Button Says), every + everyU
+// ("d" | "w" | "mo"; 0 / blank = no schedule), gal (or after this many gallons of water: every Water Change and Top Off
+// logged since, all tanks), last, added, done [{date, act, gal?}] (newest first, 24 kept), note, bought, price, warranty}.
+// It shows under Supplies on Tanks (and the dashboard), and on Today when due.
+const RG_KINDS = [["rodi", "RO/DI Unit", "Replaced"], ["air", "Air Pump", "Checked"], ["ups", "Battery Backup / UPS", "Checked"], ["sump", "Sump", "Cleaned"], ["co2", "CO2 Cylinder", "Refilled"], ["pump", "Water Pump", "Cleaned"], ["other", "Other", "Done"]];
+const RG_UNITS = [["d", "Days"], ["w", "Weeks"], ["mo", "Months"]];
+const RG_VERB = { Cleaned: "Clean", Refilled: "Refill", Replaced: "Replace", Changed: "Change", Checked: "Check", Serviced: "Service" };
+const RG = {
+  kindOf: (k) => RG_KINDS.find((x) => x[0] === k) || RG_KINDS[RG_KINDS.length - 1],
+  actOf: (d) => (GEAR_ACTS.includes(d && d.act) ? d.act : RG.kindOf(d && d.gk)[2]),
+  // a date some months on (Jan 31 + 1 month = Feb 28)
+  addMonths(date, n) {
+    if (!realDate(date)) return null;
+    const [y, m, dd] = date.split("-").map(Number), t = (y * 12 + (m - 1)) + n, yy = Math.floor(t / 12), mm = (t % 12) + 1;
+    const last = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+    return `${yy}-${String(mm).padStart(2, "0")}-${String(Math.min(dd, last)).padStart(2, "0")}`;
+  },
+  nextOf(base, every, u) {
+    const n = Number(every);
+    if (!realDate(base) || !(n > 0)) return null;
+    return u === "mo" ? RG.addMonths(base, n) : addDays(base, u === "w" ? n * 7 : n);
+  },
+  everyTxt(d) {
+    const n = Number(d.every), u = RG_UNITS.find((x) => x[0] === d.everyU) || RG_UNITS[0], g = Number(d.gal) > 0 ? `${fmtNum(d.gal)} gal` : "";
+    const t = n > 0 ? `Every ${n === 1 ? u[1].replace(/s$/, "") : `${n} ${u[1]}`}` : "";
+    return t && g ? `${t} Or ${g}` : t || (g ? `Every ${g}` : "");
+  },
+};
+Object.assign(FishRoomCard.prototype, {
+  // the pieces as saved (records of the supplies list with kind "gear")
+  _rgList() {
+    return this._items(F_SUP).filter((it) => it && typeof it === "object").map((it) => ({ it, d: parse(it.description) })).filter((x) => x.d && x.d.kind === "gear").map(({ it, d }) => ({ ...d, uid: it.uid, name: txt(it.summary) || "Equipment" }));
+  },
+  // gallons of water every tank took since a date (after it): Water Changes (the percent of the tank's size) and Top Offs
+  _rgGalSince(since) {
+    const m = this._model(); // (worked out once per date for each version of the data: Today asks for 8 days)
+    if (this._rgGalM !== m) { this._rgGalM = m; this._rgGalC = new Map(); }
+    const ck = String(since || "");
+    if (this._rgGalC.has(ck)) return this._rgGalC.get(ck);
+    let n = 0;
+    for (const t of this._model().tanks || []) {
+      if (t.broken || isKitT(t)) continue;
+      const vol = this._spGal(t);
+      for (const l of t.logs || []) {
+        const d = l._d || {}; if (!realDate(d.date) || (since && d.date <= since)) continue;
+        if (d.type === "topoff" && +d.gal > 0) n += +d.gal;
+        else if (d.type === "wc" && vol > 0 && +d.pct > 0 && +d.pct <= 100) n += (vol * +d.pct) / 100;
+      }
+    }
+    n = Math.round(n * 10) / 10; this._rgGalC.set(ck, n);
+    return n;
+  },
+  // one piece's state today: {next, left (days; < 0 late), galUsed, galLeft, due, late, act}
+  _rgState(x, today = todayStr()) {
+    const act = RG.actOf(x), base = realDate(x.last) ? x.last : realDate(x.added) ? x.added : null;
+    const next = RG.nextOf(base, x.every, x.everyU), left = next ? daysBetween(today, next) : null;
+    const gal = Number(x.gal) > 0 ? Number(x.gal) : 0, galUsed = gal ? this._rgGalSince(base) : 0;
+    const galDue = gal > 0 && galUsed >= gal, timeDue = left != null && left <= 0;
+    return { act, base, next, left, gal, galUsed, galLeft: gal ? Math.max(0, Math.round((gal - galUsed) * 10) / 10) : null, due: galDue || timeDue, late: left != null && left < 0 ? -left : 0, galDue };
+  },
+  _rgTitle(x, act) { const n = titleName(x.name); return act === "Bulb Changed" ? `Change ${n} Bulb` : RG_VERB[act] ? `${RG_VERB[act]} ${n}` : n; },
+  // Today: the pieces due by a day (no date: today, with the gallon ones too; a later day: those whose date comes then)
+  _rgToday(date) {
+    const today = todayStr(), out = [];
+    for (const x of this._rgList()) {
+      const st = this._rgState(x, today);
+      const hit = !date || date === today ? st.due : st.next === date;
+      if (hit) out.push({ key: `room|${x.uid}`, room: x.uid, kind: "gear", title: this._rgTitle(x, st.act), sub: "Room Equipment", late: !date || date === today ? st.late : 0, open: "room" });
+    }
+    return out;
+  },
+  _rgDoneToday() {
+    const today = todayStr();
+    return this._rgList().filter((x) => Array.isArray(x.done) && x.done[0] && x.done[0].date === today).map((x) => ({ kind: "gear", title: `${GEAR_ACTS.includes(x.done[0].act) ? x.done[0].act : RG.actOf(x)} ${titleName(x.name)}`, sub: "Room Equipment", tank: `rg:${x.uid}` }));
+  },
+  // the Room Equipment section (under Supplies on Tanks and the dashboard)
+  _rgHtml() {
+    const list = this._rgList(), today = todayStr();
+    const rows = list.sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" })).map((x) => {
+      try {
+        const st = this._rgState(x, today), ev = RG.everyTxt(x);
+        const due = st.galDue ? "Due Now: Gallons Reached" : st.late ? `Overdue ${st.late} ${st.late === 1 ? "Day" : "Days"}` : st.left === 0 ? "Due Today" : st.next ? `Next: ${prettyIn(st.next)}` : "";
+        const line1 = [ev, due].filter(Boolean).join(" · ");
+        const wEnd = realDate(x.warranty) ? (x.warranty < today ? `Warranty Ended ${prettyIn(x.warranty)}` : `Warranty Until ${prettyIn(x.warranty)}`) : "";
+        const line2 = [realDate(x.last) ? `Last ${st.act === "Done" ? "Done" : st.act} ${prettyIn(x.last)}` : "Never Logged", st.gal ? `${fmtNum(st.galUsed)} Of ${fmtNum(st.gal)} gal Used` : "", wEnd].filter(Boolean).join(" · ");
+        return `<div class="suprow rgrow"><button class="supinfo" data-rgopen="${esc(x.uid)}" aria-label="${esc(x.name)}${line1 ? `, ${esc(line1)}` : ""}"><b>${esc(x.name)}</b>${line1 ? `<br><span class="small ${st.due ? "warnc" : "muted"}">${esc(line1)}</span>` : ""}<br><span class="small muted">${esc(line2)}</span></button>
+          <button class="qb rgdone" data-rgdone="${esc(x.uid)}" aria-label="${esc(st.act)}: ${esc(x.name)}">✓ ${esc(st.act)}</button></div>`;
+      } catch (e) { return `<div class="suprow">⚠️ Can't Show This One</div>`; }
+    }).join("");
+    // (shown once there is a piece: the app adds the first from the Tanks ⋮ menu, Add Room Equipment)
+    return list.length ? `${this._sect("Room Equipment", { major: true, right: `<button class="primary alt small" id="rgadd" aria-label="Add Room Equipment">➕ Equipment</button>` })}<style>.suprow .qb.rgdone { min-height: 48px; min-width: 48px; white-space: nowrap; }</style><div class="suplist">${rows}</div>` : "";
+  },
+  _rgFormHtml(x) {
+    const s = this._state, v = (k) => esc(x && x[k] != null ? x[k] : ""), gk = x ? RG.kindOf(x.gk)[0] : "rodi", act = x ? RG.actOf(x) : RG.kindOf(gk)[2];
+    const st = x ? this._rgState(x) : null, more = x && (x.bought || x.price != null || x.warranty || x.note);
+    const hist = x && Array.isArray(x.done) && x.done.length ? `<div class="esec"><div class="elabel">History</div>${x.done.slice(0, 6).map((h) => `<div class="small muted">${esc(GEAR_ACTS.includes(h.act) ? h.act : act)} ${esc(prettyIn(h.date))}${+h.gal > 0 ? ` · ${esc(fmtNum(h.gal))} gal` : ""}</div>`).join("")}</div>` : "";
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${x ? `Edit ${esc(x.name)}` : "Add Room Equipment"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      ${x ? `<button class="primary" id="rg_do" style="width:100%;min-height:48px;margin-bottom:8px">✓ ${esc(st.act)} Today</button>` : ""}
+      <label>Name<input id="rg_name" maxlength="200" value="${v("name")}" placeholder="e.g. RO/DI Cartridges, Air Pump Battery"></label>
+      <div class="row2"><label>Kind<select id="rg_kind">${RG_KINDS.map(([k, n]) => `<option value="${k}" ${k === gk ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+      <label>Button Says<select id="rg_act">${GEAR_ACTS.map((a) => `<option value="${esc(a)}" ${a === act ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></label></div>
+      <div class="row2"><label>Every<input id="rg_every" inputmode="numeric" value="${x && +x.every > 0 ? esc(x.every) : ""}" placeholder="Blank = No Schedule"></label>
+      <label>Every Unit<select id="rg_unit">${RG_UNITS.map(([k, n]) => `<option value="${k}" ${k === (x && x.everyU ? x.everyU : gk === "rodi" ? "mo" : "d") ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
+      <div data-rgrodi ${gk === "rodi" || (x && +x.gal > 0) ? "" : "hidden"}><label>Or After (Gallons)<input id="rg_gal" inputmode="decimal" value="${x && +x.gal > 0 ? esc(fmtNum(x.gal)) : ""}" placeholder="Optional, e.g. 200"></label>
+      <div class="muted small">Counts the gallons of every water change and top off logged since, from all tanks.</div></div>
+      <div class="row2"><label>Last Done<input id="rg_last" type="date" value="${v("last")}"></label><span></span></div>
+      <details class="esect" ${more ? "open" : ""}><summary>More</summary>
+        <div class="row2"><label>Bought On<input id="rg_bought" type="date" value="${v("bought")}"></label><label>Price $<input id="rg_price" inputmode="decimal" value="${x && x.price != null ? esc(fmtNum(x.price)) : ""}" placeholder="Optional"></label></div>
+        <div class="row2"><label>Warranty Until<input id="rg_warr" type="date" value="${v("warranty")}"></label><span></span></div>
+        <label>Note (Optional)<input id="rg_note" maxlength="500" value="${v("note")}" placeholder="e.g. 5-stage, 75 GPD membrane"></label>
+      </details>
+      ${hist}
+      <div class="row2" style="margin-top:12px"><button class="primary alt" id="rgcancel">Cancel</button><button class="primary" id="rgsave" ${s.busy === "rg" ? "disabled" : ""}>Save</button></div>
+      ${x ? `<div class="foot"><span></span><button class="link danger" id="rgdel" style="min-height:48px;min-width:48px">${s.confirmRgDel === x.uid ? "Tap Again To Delete" : "🗑️ Delete"}</button></div>` : ""}
+    </div></div>`;
+  },
+  _rgOpen(uid) { Object.assign(this._state, { open: null, modal: "roomgear", rgEdit: uid || null, confirmRgDel: null }); this._render(); this._appFocus = "#mtitle"; if (this._appDoFocus) this._appDoFocus(); },
+  async _rgWrite(uid, changes) {
+    const it = this._items(F_SUP).find((x) => x.uid === uid);
+    if (!it) return { ok: false, error: "That equipment is gone (deleted elsewhere?)" };
+    const d = this._stamp(F_SUP, { ...parse(it.description), ...changes });
+    for (const k of Object.keys(d)) if (d[k] === undefined || d[k] === null) delete d[k]; // (empty means absent)
+    try { await this._hass.callService("todo", "update_item", { entity_id: F_SUP, item: uid, description: JSON.stringify(d) }); return { ok: true, d, name: it.summary }; }
+    catch (e) { return { ok: false, error: e.message || String(e) }; }
+  },
+  // ✓ Replaced (or its word): today becomes Last Done, with the gallons it had used; Undo puts the old dates back
+  async _rgDone(uid) {
+    const x = this._rgList().find((y) => y.uid === uid);
+    if (!x) { this._refuse("That equipment is gone (deleted elsewhere?)"); return false; }
+    const st = this._rgState(x), today = todayStr(), before = { last: x.last ?? null, done: Array.isArray(x.done) ? x.done : null };
+    const done = [{ date: today, act: st.act, ...(st.gal ? { gal: st.galUsed } : {}) }, ...(before.done || [])].slice(0, 24);
+    const w = await this._rgWrite(uid, { last: today, done });
+    if (!w.ok) { this._toast(`⚠️ Not Saved: ${w.error}`); return false; }
+    const at = w.d.updated;
+    const nx = RG.nextOf(today, x.every, x.everyU), tail = nx ? ` · Next ${prettyIn(nx)}` : st.gal ? ` · Next After ${fmtNum(st.gal)} gal` : "";
+    this._spUndoToast(`✅ ${st.act}: ${x.name}${tail}`, async () => {
+      const now = parse((this._items(F_SUP).find((y) => y.uid === uid) || {}).description);
+      if (String(now.updated) !== String(at)) { this._toast(`⚠️ Couldn't Undo: ${x.name} Changed Since`); return; }
+      const w2 = await this._rgWrite(uid, before);
+      this._toast(w2.ok ? `↩️ Undone: ${st.act} · ${x.name}` : `⚠️ Couldn't Undo: ${w2.error}`); this._render();
+    });
+    this._render();
+    return true;
+  },
+  async _rgSubmit(x) {
+    const r = this.shadowRoot, s = this._state;
+    if (s.busy) return;
+    const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+    const name = g("rg_name");
+    if (!name) { this._refuse("Give The Equipment A Name"); return; }
+    const it = x ? this._items(F_SUP).find((y) => y.uid === x.uid) : null;
+    if (x && !it) { this._refuse("That equipment is gone (deleted elsewhere?)"); return; }
+    const old = it ? parse(it.description) : {};
+    const ev = readNum(g("rg_every"), "days", "Every"), gal = readNum(g("rg_gal"), "amount", "Gallons"), pr = readNum(g("rg_price"), "money", "Price");
+    const last = readDate(g("rg_last"), { label: "Last Done Date" }), bought = readDate(g("rg_bought"), { label: "Bought On Date" }), warr = readDate(g("rg_warr"), { future: true, label: "Warranty Date" });
+    for (const y of [ev, gal, pr, last, bought, warr]) if (y.err) { this._toast(y.err); return; }
+    if (this._rgList().some((y) => supKey(y.name) === supKey(name) && (!x || y.uid !== x.uid))) { this._refuse(`${name} is already in Room Equipment`); return; }
+    const gk = RG.kindOf(g("rg_kind"))[0];
+    const d = { ...old, id: old.id || `rg-${Date.now()}`, kind: "gear", gk };
+    ["act", "every", "everyU", "gal", "last", "bought", "price", "warranty", "note"].forEach((k) => delete d[k]);
+    const act = g("rg_act"); if (GEAR_ACTS.includes(act) && act !== RG.kindOf(gk)[2]) d.act = act;
+    if (ev.v > 0) { d.every = ev.v; d.everyU = RG_UNITS.some((u) => u[0] === g("rg_unit")) ? g("rg_unit") : "d"; }
+    if (gal.v > 0) d.gal = gal.v;
+    if (last.v) d.last = last.v;
+    if (bought.v) d.bought = bought.v;
+    if (pr.v != null) d.price = pr.v;
+    if (warr.v) d.warranty = warr.v;
+    if (g("rg_note")) d.note = g("rg_note");
+    if (!d.added) d.added = todayStr();
+    const same = (o) => JSON.stringify(Object.entries(o).filter(([k]) => k !== "updated" && k !== "v").sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+    if (x && name === it.summary && same(d) === same(old)) { this._toast("No Changes"); Object.assign(s, { modal: null, rgEdit: null, confirmRgDel: null }); this._render(); return; }
+    this._stamp(F_SUP, d);
+    s.busy = "rg"; this._render();
+    try {
+      if (x) await this._hass.callService("todo", "update_item", { entity_id: F_SUP, item: x.uid, rename: name, description: JSON.stringify(d) });
+      else await this._hass.callService("todo", "add_item", { entity_id: F_SUP, item: name, description: JSON.stringify(d) });
+      this._toast(`✅ ${x ? "Saved" : "Added"} ${name}`);
+      Object.assign(s, { modal: null, rgEdit: null, confirmRgDel: null });
+    } catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); }
+    s.busy = null; this._render();
+  },
+  async _rgDelete(x) {
+    const s = this._state;
+    if (s.confirmRgDel !== x.uid) {
+      s.confirmRgDel = x.uid; const db = this.shadowRoot.getElementById("rgdel"); if (db) db.textContent = "Tap Again To Delete";
+      this._armFor("rgdel", () => s.confirmRgDel === x.uid, () => { s.confirmRgDel = null; const b = this.shadowRoot.getElementById("rgdel"); if (b) b.textContent = "🗑️ Delete"; });
+      return;
+    }
+    if (this._armFresh("rgdel")) return;
+    try {
+      const it = this._items(F_SUP).find((y) => y.uid === x.uid);
+      await this._hass.callService("todo", "remove_item", { entity_id: F_SUP, item: x.uid });
+      await this._tombstone(F_SUP, it);
+      this._toast(`🗑️ Deleted: ${x.name}`);
+      Object.assign(s, { modal: null, rgEdit: null, confirmRgDel: null });
+    } catch (e) { this._toast(`⚠️ Couldn't Delete: ${e.message || e}`); }
+    this._render();
+  },
+  _rgBind(r) {
+    const s = this._state;
+    r.getElementById("rgadd")?.addEventListener("click", () => this._rgOpen(null));
+    r.getElementById("rgmenu")?.addEventListener("click", () => this._rgOpen(null));
+    r.querySelectorAll("[data-rgopen]").forEach((el) => el.addEventListener("click", () => this._rgOpen(el.dataset.rgopen)));
+    r.querySelectorAll("[data-rgdone]").forEach((el) => el.addEventListener("click", this._once(`rgdone|${el.dataset.rgdone}`, () => this._rgDone(el.dataset.rgdone))));
+    if (s.modal !== "roomgear") return;
+    const x = s.rgEdit ? this._rgList().find((y) => y.uid === s.rgEdit) : null;
+    // Kind: its usual button word (until Button Says is picked by hand) and, for an RO/DI unit, the gallons box
+    const kind = r.getElementById("rg_kind"), act = r.getElementById("rg_act");
+    let actTouched = !!(x && x.act);
+    act?.addEventListener("change", () => { actTouched = true; });
+    kind?.addEventListener("change", () => {
+      const k = RG.kindOf(kind.value);
+      if (act && !actTouched) act.value = k[2];
+      const box = r.querySelector("[data-rgrodi]"); if (box && !(x && +x.gal > 0)) box.hidden = k[0] !== "rodi";
+      const u = r.getElementById("rg_unit"), e = r.getElementById("rg_every"); if (u && e && !e.value) u.value = k[0] === "rodi" ? "mo" : "d";
+    });
+    r.getElementById("rgcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; Object.assign(s, { modal: null, rgEdit: null, confirmRgDel: null }); this._render(); });
+    r.getElementById("rgsave")?.addEventListener("click", () => this._rgSubmit(x));
+    r.getElementById("rgdel")?.addEventListener("click", () => x && this._rgDelete(x));
+    r.getElementById("rg_do")?.addEventListener("click", this._once(`rgdone|${x && x.uid}`, async () => { const ok = x && (await this._rgDone(x.uid)); if (ok) { Object.assign(s, { modal: null, rgEdit: null }); this._render(); } return ok; }));
   },
 });
 

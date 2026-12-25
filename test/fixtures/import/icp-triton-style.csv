@@ -1,0 +1,27 @@
+Triton ICP-OES Water Analysis,,,,,
+Sample Date: 2026-12-01,,,,,
+Aquarium: Reef 40,,,,,
+
+Element,Symbol,Result,Unit,Min,Max
+Sodium,Na,10780,mg/L,10000,11500
+Magnesium,Mg,1350,mg/L,1250,1400
+Calcium,Ca,430,mg/L,400,450
+Potassium,K,395,mg/L,380,420
+Strontium,Sr,8.1,mg/L,7,9
+Boron,B,4.4,mg/L,4,5
+Bromine,Br,66,mg/L,60,70
+Sulfur,S,905,mg/L,850,950
+Lithium,Li,180,µg/L,150,250
+Silicon,Si,120,µg/L,0,200
+Iodine,I,58,µg/L,50,70
+Barium,Ba,12,µg/L,10,20
+Molybdenum,Mo,11,µg/L,10,15
+Nickel,Ni,<0.5,µg/L,0,2
+Manganese,Mn,0.8,µg/L,0,1
+Iron,Fe,1.2,µg/L,0,2
+Copper,Cu,n.d.,µg/L,0,1
+Zinc,Zn,3.5,µg/L,0,5
+Vanadium,V,1.1,µg/L,0,2
+Aluminium,Al,4,µg/L,0,10
+Tin,Sn,0.2,µg/L,0,1
+Phosphorus,P,42,µg/L,10,60

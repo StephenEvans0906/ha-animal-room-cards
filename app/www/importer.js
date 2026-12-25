@@ -62,19 +62,19 @@
     ["date", ["date", "day", "test date", "date tested", "tested", "tested on", "when", "datetime", "date time", "timestamp", "logged", "measured", "date measured", "reading date", "sample date", "created", "created at", "recorded", "recorded at"]],
     ["time", ["time", "time of day", "hour", "test time"]],
     ["tank", ["tank", "aquarium", "tank name", "aquarium name", "system", "display", "tank aquarium", "tank id", "tub", "tub name", "tub id", "bin", "bin name"]],
-    ["wp:temp", ["temp", "temperature", "water temp", "water temperature", "f", "c", "deg f", "deg c", "degrees", "tmp"]],
+    ["wp:temp", ["temp", "tmp", "temperature", "water temp", "water temperature", "f", "c", "deg f", "deg c", "degrees", "tmp"]],
     ["wp:ph", ["ph", "p h", "ph level", "ph value"]],
     ["wp:nh3", ["ammonia", "nh3", "nh4", "nh3 nh4", "nh4 nh3", "nh4+", "total ammonia", "ammonium", "free ammonia", "ammonia nh3"]],
     ["wp:no2", ["nitrite", "nitrites", "no2", "no2-", "nitrite no2"]],
-    ["wp:no3", ["nitrate", "nitrates", "no3", "no3-", "nitrate no3"]],
-    ["wp:po4", ["phosphate", "phosphates", "po4", "po4 3-", "phosphate po4"]],
+    ["wp:no3", ["nitrate", "nitrates", "no3", "no3-", "nitrate no3", "no3x4"]],
+    ["wp:po4", ["phosphate", "phosphates", "po4", "po4 3-", "phosphate po4", "po4x4"]],
     ["wp:kh", ["kh", "dkh", "carbonate hardness", "kh dkh", "carbonate"]],
-    ["wp:alk", ["alkalinity", "alk", "alkalinity dkh", "alk dkh", "total alkalinity"]],
+    ["wp:alk", ["alkalinity", "alk", "alkalinity dkh", "alk dkh", "total alkalinity", "alkx4", "alk x4"]],
     ["wp:gh", ["gh", "dgh", "general hardness", "hardness", "total hardness", "gh dgh"]],
     ["wp:tds", ["tds", "total dissolved solids", "tds ppm"]],
     ["wp:sg", ["salinity", "sg", "specific gravity", "salt", "ppt", "spg"]],
-    ["wp:ca", ["calcium", "ca", "ca2+"]],
-    ["wp:mg", ["magnesium", "mg", "mg2+"]],
+    ["wp:ca", ["calcium", "ca", "ca2+", "cax4"]],
+    ["wp:mg", ["magnesium", "mg", "mg2+", "mgx4"]],
     ["wc", ["water change", "wc", "changed", "percent changed", "wc %", "water change %", "water changed", "pwc", "wc percent", "water change percent", "water change pct", "pct changed", "% changed", "% water change", "change"]],
     // a top off is its own kind (never a water change): its gallons, or a tick (test1405)
     ["topoff", ["top off", "topoff", "top offs", "topoffs", "top-off", "top-offs", "topped off", "top up", "top-up", "topup", "top off gal", "top off gallons", "gallons topped off", "top off amount", "ato refill"]],
@@ -87,8 +87,8 @@
     ["price", ["price", "cost", "paid", "total", "$", "spent", "amount", "amount paid", "price paid", "total cost", "usd", "dollars"]],
     ["cat", ["category", "cat", "kind", "expense type", "purchase type"]],
     ["seller", ["store", "shop", "seller", "vendor", "from", "where bought", "where", "bought at", "retailer", "bought from", "source", "supplier", "lfs"]],
-    ["param", ["parameter", "param", "test", "measurement", "metric", "reading type", "analyte", "element", "test type", "parameter name", "type"]],
-    ["value", ["value", "result", "reading", "level", "measured value", "test result", "results"]],
+    ["param", ["parameter", "param", "test", "measurement", "metric", "reading type", "analyte", "element", "test type", "parameter name", "type", "probe", "probe name", "sensor", "sensor name", "input", "input name", "element name"]],
+    ["value", ["value", "result", "reading", "level", "measured value", "test result", "results", "concentration", "conc", "your value", "your result", "result value", "sample value"]],
     ["unit", ["unit", "units", "uom", "unit of measure"]],
   ];
   // custom water values with a known name (other numbers keep their heading as their name)
@@ -96,12 +96,50 @@
     [["iron", "fe"], "Iron"], [["potassium", "k"], "Potassium"], [["co2", "carbon dioxide"], "CO2"], [["copper", "cu"], "Copper"],
     [["iodine", "iodide", "i"], "Iodine"], [["strontium", "sr"], "Strontium"], [["silicate", "silica", "sio2", "si"], "Silicate"],
     [["oxygen", "o2", "dissolved oxygen", "do"], "Oxygen"], [["conductivity", "ec", "us cm", "µs cm", "μs cm", "us", "µs"], "Conductivity"],
-    [["orp", "redox"], "ORP"], [["boron", "b"], "Boron"], [["chlorine", "cl"], "Chlorine"], [["chloramine"], "Chloramine"],
+    [["orp", "redox", "redox potential"], "ORP"], [["phosphorus"], "Phosphorus"], [["cond"], "Conductivity"], [["boron", "b"], "Boron"], [["chlorine", "cl"], "Chlorine"], [["chloramine"], "Chloramine"],
   ];
   const synMap = new Map();
   for (const [t, words] of SYN) for (const w of words) if (!synMap.has(w)) synMap.set(w, t);
   const customMap = new Map();
   for (const [words, name] of CUSTOM_NAMES) for (const w of words) customMap.set(w, name);
+  // ICP lab results (ATI, Triton, Oceamo and the like): each element by symbol or name, and the unit its values are kept in
+  // (the majors in mg/L, the traces in µg/L, as the labs report them). Calcium and Magnesium are the card's own values.
+  const ELEMS = [["na", "Sodium", "mg/L"], ["mg", "Magnesium", "mg/L", "mg"], ["ca", "Calcium", "mg/L", "ca"], ["k", "Potassium", "mg/L"], ["sr", "Strontium", "mg/L"], ["b", "Boron", "mg/L"], ["br", "Bromine", "mg/L", null, ["bromide"]],
+    ["s", "Sulfur", "mg/L", null, ["sulphur", "sulfate", "sulphate"]], ["cl", "Chloride", "mg/L"], ["f", "Fluoride", "mg/L", null, ["fluorine"]], ["li", "Lithium", "µg/L"], ["si", "Silicon", "µg/L"], ["i", "Iodine", "µg/L", null, ["iodide"]],
+    ["ba", "Barium", "µg/L"], ["mo", "Molybdenum", "µg/L"], ["ni", "Nickel", "µg/L"], ["mn", "Manganese", "µg/L"], ["as", "Arsenic", "µg/L"], ["be", "Beryllium", "µg/L"], ["cr", "Chromium", "µg/L"], ["co", "Cobalt", "µg/L"],
+    ["fe", "Iron", "µg/L"], ["cu", "Copper", "µg/L"], ["se", "Selenium", "µg/L"], ["ag", "Silver", "µg/L"], ["v", "Vanadium", "µg/L"], ["zn", "Zinc", "µg/L"], ["sn", "Tin", "µg/L"], ["al", "Aluminum", "µg/L", null, ["aluminium"]],
+    ["sb", "Antimony", "µg/L"], ["bi", "Bismuth", "µg/L"], ["cd", "Cadmium", "µg/L"], ["la", "Lanthanum", "µg/L"], ["pb", "Lead", "µg/L"], ["ti", "Titanium", "µg/L"], ["w", "Tungsten", "µg/L"], ["hg", "Mercury", "µg/L"],
+    ["zr", "Zirconium", "µg/L"], ["p", "Phosphorus", "µg/L"], ["rb", "Rubidium", "µg/L"], ["ge", "Germanium", "µg/L"], ["sc", "Scandium", "µg/L"], ["y", "Yttrium", "µg/L"], ["tl", "Thallium", "µg/L"], ["ce", "Cerium", "µg/L"], ["u", "Uranium", "µg/L"]];
+  const elemSym = new Map(), elemName = new Map();
+  for (const [sym, name, unit, wp, alias] of ELEMS) { const e = { sym, name, unit, wp: wp || null }; elemSym.set(sym, e); elemName.set(name.toLowerCase(), e); for (const a of alias || []) elemName.set(a, e); }
+  // an element from a heading or a parameter cell: "Sr", "Strontium", "Strontium (Sr)", "Sr - Strontium", "Iodine (µg/L)"
+  function elemOf(text) {
+    const raw = str(text).trim(); if (!raw || raw.length > 40) return null;
+    const n = normHead(raw);
+    if (elemName.has(n)) return elemName.get(n);
+    if (/^[a-z]{1,2}$/.test(n) && elemSym.has(n)) return elemSym.get(n);
+    const toks = n.split(/[\s\-–:]+/).filter(Boolean);
+    for (const t of toks) if (t.length >= 3 && elemName.has(t) && toks.length <= 3) return elemName.get(t);
+    const sym = /^([A-Z][a-z]?)\b/.exec(raw); // "Sr - Strontium", "Sr 88"
+    if (sym && toks.length <= 3 && elemSym.has(sym[1].toLowerCase()) && !synMap.has(toks[0])) return elemSym.get(sym[1].toLowerCase());
+    return null;
+  }
+  // ICP: 8 or more elements in the parameter column ("long") or the headings ("wide")
+  function icpOf(cols) {
+    const pc = cols.find((x) => x.guess === "param");
+    if (pc) { const seen = new Set(); for (const v of pc.vals) { const e = elemOf(v); if (e) seen.add(e.sym); } if (seen.size >= 8) return "long"; }
+    const hs = new Set(cols.map((x) => elemOf(x.heading)).filter(Boolean).map((e) => e.sym));
+    return hs.size >= 8 ? "wide" : "";
+  }
+  // a value in the unit its element is kept in (mg/L ↔ µg/L)
+  const toIcp = (v, u, canon) => (canon === "µg/L" && u === "ppm" ? round(v * 1000, 4) : canon === "mg/L" && u === "ppb" ? round(v / 1000, 4) : v);
+  // columns that hold no reading: a monitor's light (Seneye), a controller's power use (Apex amps / watts), a lab report's
+  // reference columns (Min, Max, Target, Ideal Range), the meter or lab that measured it. Skipped, and said in the summary
+  const SKIP_WORDS = new Set(["lux", "par", "pur", "kelvin", "light par", "amp", "amps", "ampere", "watts", "watt", "volt", "volts", "voltage", "power", "energy", "kwh", "min", "max", "minimum", "maximum", "ideal", "ideal range",
+    "target", "target range", "reference", "reference range", "range", "deviation", "rating", "limit", "lower limit", "upper limit", "recommended", "natural seawater", "nsw", "seawater", "meter", "device", "instrument",
+    "checker", "serial", "serial number", "slide", "slide expiry", "symbol", "lod", "loq", "detection limit", "outlet", "sw", "lab", "laboratory", "sample id", "sample number", "sample no"]);
+  const SKIP_FIRST = new Set(["amp", "amps", "watts", "watt", "volt", "volts", "lux", "par", "kelvin", "outlet", "sw"]);
+  const SKIP_LAST = new Set(["min", "max", "minimum", "maximum", "target", "range", "limit", "ideal", "reference", "deviation"]);
   // the unit a heading or a unit cell names (lowercased hints)
   function unitHint(text) {
     const s = str(text).toLowerCase().replace(/\s+/g, "");
@@ -111,7 +149,8 @@
     if (/dkh|dgh|°dh|dh\b|°kh|°gh|degrees?$|deg$/.test(s) || /(^|[^a-z])dh($|[^a-z])/.test(s)) return "deg";
     if (/ppt|psu|‰/.test(s)) return "ppt";
     if (/(^|[^a-z])sg($|[^a-z])|specificgravity/.test(s)) return "sg";
-    if (/ppm|mg\/l|mgl|mg\/litre|ppb/.test(s)) return /ppb/.test(s) ? "ppb" : "ppm";
+    if (/ppb|µg|μg|ug\/l/.test(s)) return "ppb";
+    if (/ppm|mg\/l|mgl|mg\/litre/.test(s)) return "ppm";
     if (/gal/.test(s)) return "gal";
     if (/\(l\)|liters?|litres?|(^|[^a-z])l$/.test(s)) return "L";
     if (/%|percent|pct/.test(s)) return "%";
@@ -126,6 +165,8 @@
     const n = normHead(raw);
     const tries = [n, n.replace(/\s*(ppm|mg l|mgl|dkh|dgh|ppt|sg|f|c|%|percent|level|test|reading|value|results?)$/g, "").trim(), n.replace(/^(water|tank|test|total)\s+/, "").trim(), n.replace(/[^a-z0-9#$%?+ -]/g, "").trim()];
     for (const t of tries) if (t && synMap.has(t)) { const to = synMap.get(t); return { to: to === "wc" && (unit === "gal" || unit === "L") ? "wcgal" : to, unit }; }
+    // no reading in it (light, power, a lab's Min / Max / Target): skipped
+    { const w = n.split(" "); if (tries.some((t) => SKIP_WORDS.has(t)) || SKIP_FIRST.has(w[0]) || (w.length > 1 && SKIP_LAST.has(w[w.length - 1]))) return { to: "skip", unit, why: "noreading" }; }
     // "°F" alone, "Temp °C"
     if (/^\s*[°º]?\s*[fc]\s*$/i.test(raw)) return { to: "wp:temp", unit };
     // "Purchase Date", "Date Added", "Test Date (MM/DD)": a date
@@ -140,6 +181,7 @@
         if (to === "wc" && (unit === "gal" || unit === "L")) return { to: "wcgal", unit };
         return { to, unit };
       }
+      if (t.length >= 3 && customMap.has(t)) return { to: "custom", name: customMap.get(t), unit }; // "Redox 1", "Conductivity 2"
     }
     return { to: "", unit };
   }
@@ -341,7 +383,7 @@
   // (a range: the middle), "~20", "20 ppm". Returns {v} | {none: true} (blank) | {err}
   function readValue(cell, decimalComma) {
     let s = str(cell).trim().replace(/\u00A0/g, " ");
-    if (!s || /^(-|—|–|n\/?a|nt|not tested|none|\?|\.)$/i.test(s)) return { none: true };
+    if (!s || /^(-|—|–|n\/?a|nt|not tested|none|\?|\.|n\.?d\.?|b\.?d\.?l\.?|not detected|below detection)$/i.test(s)) return { none: true };
     s = s.replace(/^[~≈]|^ca\.?\s*/i, "").replace(/^(<=?|≤|>=?|≥)\s*/, (m) => (/^</.test(m) || m === "≤" ? "<" : ">"));
     const lt = s[0] === "<", gt = s[0] === ">";
     if (lt || gt) s = s.slice(1).trim();
@@ -490,8 +532,13 @@
     else if (has("item") && !has("live") && has("count")) for (const c of cols) if (c.guess === "item") c.guess = "live";
     // the price heading "Amount" in a file of water tests (no item) is not money
     if (has("price") && !has("item")) for (const c of cols) if (c.guess === "price" && !c.vals.some((v) => /\$/.test(v))) { c.guess = "custom"; c.name = cleanCustomName(c.heading); }
+    // a Seneye monitor's export (light readings beside the water): its NH3 is free ammonia, not the total a kit reads
+    if (cols.some((c) => ["lux", "par", "kelvin"].includes(normHead(c.heading)))) for (const c of cols) if (c.guess === "wp:nh3" && /^(nh3|free ammonia|nh3 free)$/.test(normHead(c.heading))) { c.guess = "custom"; c.name = "Free Ammonia"; }
+    // ICP lab results: many elements, in the headings (one row per sample) or in the parameter column (one per row)
+    const icp = icpOf(cols);
+    if (icp === "wide") for (const c of cols) { const e = c.guess === "date" || c.guess === "tank" ? null : elemOf(c.heading); if (!e) continue; if (e.wp) c.guess = `wp:${e.wp}`; else { c.guess = "custom"; c.name = e.name; c.icpUnit = e.unit; } }
     const mapping = cols.map((c) => c.guess);
-    return { header: h, firstHeader: h0, header2: h2, dc, cols, mapping, layout: layoutOf(cols, mapping), name: sheet.name, transposed: !!sheet.transposed, rowsTotal: data.filter((r) => filled(r)).length };
+    return { icp, header: h, firstHeader: h0, header2: h2, dc, cols, mapping, layout: layoutOf(cols, mapping), name: sheet.name, transposed: !!sheet.transposed, rowsTotal: data.filter((r) => filled(r)).length };
   }
   const colName = (i) => { let s = ""; i++; while (i > 0) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; };
   const cleanCustomName = (h) => (/[A-Z]/.test(str(h)) ? (x) => x : titleName)(str(h).replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/\b(ppm|mg\/l|ppb|dkh|dgh)\b/gi, " ").replace(/\s+/g, " ").trim() || str(h).trim()).slice(0, 40);
@@ -572,8 +619,19 @@
       for (const r of sheetRows) { const p = matchHeading(r[an.cols[pc].i]); const key = /^wp:/.test(p.to) ? p.to.slice(3) : null; if (!key || !UNIT_OPTS[key]) continue; (by[key] = by[key] || { vals: [], units: [] }).vals.push(str(r[an.cols[vc].i])); by[key].units.push(uc >= 0 ? unitHint(r[an.cols[uc].i]) : unitHint(r[an.cols[vc].i]) || p.unit); }
       for (const key of Object.keys(by)) unitQ(key, "", by[key].vals.slice(0, 400), by[key].units.slice(0, 400), `unit:${key}`);
     }
+    if (colOf("date") < 0 && an.icp) qs.push({ id: "sampledate", kind: "date", label: "Sample Date", value: answers.sampledate || sampleDate(opts.rows || [], an.header) || todayStr(opts.now || Date.now()) });
     if (colOf("tank") < 0 && !opts.sheetTanks) qs.push({ id: "tank", kind: "tank", label: "Which tank is this file for?", value: answers.tank != null ? answers.tank : defaultTank(opts.fileName || an.name, opts.tanks || []) });
     return qs;
+  }
+  // a lab report's date from its title rows ("Sample Date: 01.12.2026", "Analysis 2026-12-01"): YYYY-MM-DD or ""
+  function sampleDate(rows, header) {
+    for (let i = 0; i < Math.min(header, 15); i++) for (const cell of rows[i] || []) {
+      const m = /(\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|[A-Za-z]{3,9}\.? \d{1,2},? \d{4}|\d{1,2} [A-Za-z]{3,9}\.? \d{4})/.exec(str(cell));
+      if (!m) continue;
+      const rd = readDate(m[1], /^\d{1,2}\.\d/.test(m[1]) ? "dmy" : "mdy") || readDate(m[1], "dmy");
+      if (rd && rd.date) return rd.date;
+    }
+    return "";
   }
   // a tank name from the file name: "29g-water-log.csv" → "29g Water Log"; one of the phone's tanks when it names one
   function defaultTank(fileName, tanks) {
@@ -617,7 +675,7 @@
     const now = ctx.now || Date.now(), today = todayStr(now), tomorrow = addDays(today, 1);
     const keys = ctx.keys instanceof Set ? ctx.keys : new Set(ctx.keys || []);
     const seen = new Map(); // a key's count in this file: the 2nd identical row is "#2", so repeats in one file all come in
-    const out = { entries: [], skipped: [], problems: [], dupes: 0, empty: 0, tanks: new Map(), counts: { test: 0, wc: 0, topoff: 0, feed: 0, note: 0, added: 0, expense: 0 }, rows: 0, datedToday: 0 };
+    const out = { entries: [], skipped: [], problems: [], dupes: 0, empty: 0, tanks: new Map(), counts: { test: 0, wc: 0, topoff: 0, feed: 0, note: 0, added: 0, expense: 0 }, rows: 0, datedToday: 0, readings: 0, skippedCols: 0, icp: "" };
     const total = parts.reduce((n, p) => n + Math.max(0, p.sheet.rows.length - p.an.header - 1), 0);
     let done = 0, sinceTick = 0;
     const chunk = ctx.chunk || 500;
@@ -654,6 +712,10 @@
       const unitFor = {};
       cols.forEach((c) => { if (/^wp:/.test(c.to)) { const key = c.to.slice(3); unitFor[c.i] = answers[unitId(c)] || unitOf(key, c.heading, c.vals, [], an.dc).unit; } });
       const fixedTank = tankIdx < 0 ? str(part.tank != null ? part.tank : answers.tank).trim() : "";
+      // columns with something in them that were skipped (said in the summary), and an ICP lab file (Siphon Pro)
+      out.skippedCols = Math.max(out.skippedCols, cols.filter((c) => c.to === "skip" && c.vals.length).length);
+      if (an.icp) out.icp = an.icp;
+      const sDate = dIdx < 0 && /^\d{4}-\d{2}-\d{2}$/.test(str(answers.sampledate)) ? answers.sampledate : null; // a lab report's one date
       const layout = layoutOf(an.cols, mapping);
       const rows = sheet.rows;
       const headKey = (r) => (r || []).map((c) => str(c).trim().toLowerCase()).join("\u241f").replace(/(\u241f)+$/, "");
@@ -697,6 +759,7 @@
             date = rd.date; time = rd.time;
           } else if (lastDate) { date = lastDate.date; time = lastDate.time; }
         }
+        if (sDate) date = sDate;
         if (tIdx >= 0 && str(cells[tIdx]).trim()) { const tm = readTime(cells[tIdx]); if (tm != null) time = tm; }
         if (dIdx >= 0 && str(cells[dIdx]).trim()) lastDate = { date, time };
         const valuesFilled = cols.some((c) => c.i !== dIdx && c.i !== tIdx && c.i !== tankIdx && c.to !== "skip" && str(cells[c.i]).trim());
@@ -754,15 +817,18 @@
             if (note && made.length) made[0].note = note;
             finishRow(); continue;
           }
-          const key = /^wp:/.test(m.to) ? m.to.slice(3) : null;
+          const el = an.icp === "long" ? elemOf(pname) : null; // ICP: the element by symbol or name, first
+          const key = el ? el.wp : /^wp:/.test(m.to) ? m.to.slice(3) : null;
           const rv = readValue(rawV, dcCol[vc]);
           if (rv.none) { out.empty++; continue; }
           if (rv.v == null) { skip(`${pname.slice(0, 30)} "${rawV.slice(0, 20)}" Isn't A Number`); continue; }
           if (!date) { skip("No Date"); continue; }
           if (!tankLabel) { skip("No Tank"); continue; }
+          if (an.icp && rv.lt) { problem(pname, rawV, "Is Under What The Lab Can Measure"); continue; }
           const unit = (uc >= 0 ? unitHint(cells[uc]) : "") || rv.unit || m.unit || "";
           let k, v;
           if (key) { const u = !UNIT_OPTS[key] ? unit : answers[`unit:${key}`] && !unit ? answers[`unit:${key}`] : unit ? normUnit(key, unit) : unitOf(key, "", [rawV], [unit], an.dc).unit; v = toStored(key, rv.v, u); k = key; if (v == null) { skip(`${WP[key].n} ${rawV} Is Not Possible`); continue; } }
+          else if (el) { k = customKey(el.name); v = toIcp(rv.v, unit, el.unit); tankRec(tankLabel).params.set(k, { k, name: el.name, unit: el.unit }); }
           else { const nm = m.name || cleanCustomName(pname); k = customKey(nm); v = rv.v; tankRec(tankLabel).params.set(k, { k, name: nm, unit: (uc >= 0 ? str(cells[uc]).trim() : "").slice(0, 12) }); }
           // one test per tank, day and time; the same value twice that day (no time to tell them apart) is a second test
           const gk0 = `${tankLabel.toLowerCase()}\u241f${date}\u241f${time == null ? "" : time}`;
@@ -792,6 +858,10 @@
             if (rv.none) continue;
             if (rv.v == null) { problem(c.name || c.heading, raw, "Isn't A Number"); continue; }
             const nm = c.name || cleanCustomName(c.heading), k = customKey(nm);
+            if (c.icpUnit) {
+              if (rv.lt) { problem(nm, raw, "Is Under What The Lab Can Measure"); continue; }
+              vals[k] = toIcp(rv.v, rv.unit || unitHint(c.heading), c.icpUnit); tankRec(tankLabel).params.set(k, { k, name: nm, unit: c.icpUnit }); continue;
+            }
             vals[k] = rv.unit === "ppb" ? round(rv.v / 1000, 4) : rv.v;
             tankRec(tankLabel).params.set(k, { k, name: nm, unit: unitWord(c.heading) });
           }
@@ -870,6 +940,13 @@
     out.entries.forEach((e, i) => { e.n = i; });
     out.entries.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || (a.time == null ? -1 : a.time) - (b.time == null ? -1 : b.time) || a.n - b.n);
     out.tankList = [...out.tanks.values()].filter((t) => t.entries > 0);
+    // readings (each value): counted for a controller or monitor (several tests a day, or columns it skipped) and an ICP file
+    const days = new Set();
+    for (const e of out.entries) if (e.kind === "test" && e.vals) { out.readings += Object.keys(e.vals).length; days.add(`${e.tankLabel}\u241f${e.date}`); }
+    out.readingsWord = !!(out.icp || out.skippedCols || out.counts.test > days.size);
+    // the names of other numbers, for the preview ("ORP 360", not "Orp 360")
+    const names = {}; for (const t of out.tanks.values()) for (const x of t.params.values()) if (x.name) names[x.k] = x.name;
+    for (const e of out.entries) if (e.kind === "test" && e.vals && Object.keys(e.vals).some((k) => names[k])) e.customNames = names;
     return out;
   }
   // a unit question's id: the column's heading (so "All Sheets" with columns in another order still match)
@@ -901,13 +978,14 @@
     const c = p.counts, bits = [];
     const nt = p.tankList.length;
     if (nt) bits.push(`${plural(nt, "Tank")}${newCount ? ` (${fmtN(newCount)} New)` : ""}`);
-    if (c.test) bits.push(plural(c.test, "Water Test"));
+    if (c.test) bits.push(p.readingsWord ? `${plural(p.readings, "Reading")} In ${plural(c.test, "Water Test")}` : plural(c.test, "Water Test"));
     if (c.wc) bits.push(plural(c.wc, "Water Change"));
     if (c.topoff) bits.push(plural(c.topoff, "Top Off"));
     if (c.feed) bits.push(plural(c.feed, "Feeding"));
     if (c.added) bits.push(plural(c.added, "Livestock Row"));
     if (c.expense) bits.push(plural(c.expense, "Purchase"));
     if (c.note) bits.push(plural(c.note, "Note"));
+    if (p.skippedCols) bits.push(`${plural(p.skippedCols, "Column")} Skipped`);
     if (p.skipped.length) bits.push(`${plural(p.skipped.length, "Row")} Skipped`);
     return bits.join(" · ");
   }
@@ -1004,7 +1082,8 @@
       }
       if (!res.result.ok) return { ok: false, error: `Row ${e.row}: ${res.result.error}` };
       // the time of day from the file orders the day's entries (sortKey); without one, the order in the file does
-      if (e.time != null) for (const op of res.ops) if (op.op === "add" && op.list === "log") { const d = parseJ(op.description); d.sortKey = localMidnight(e.date) + e.time; op.description = JSON.stringify(d); }
+      // (and `time` "HH:MM", the reading's time of day as the file gave it)
+      if (e.time != null) for (const op of res.ops) if (op.op === "add" && op.list === "log") { const d = parseJ(op.description); d.sortKey = localMidnight(e.date) + e.time; d.time = hhmm(e.time); op.description = JSON.stringify(d); }
       apply(res.ops);
       madeLog.push(res.result.id);
     }
@@ -1019,6 +1098,7 @@
     const madeDesc = {}; for (const it of w.tanks) { const id = recOf(it).id; if (madeTanks.includes(id)) madeDesc[id] = it.description; }
     return { ok: true, ops, undo: { at: now, log: madeLog, tanks: madeTanks, before, after, madeDesc }, tankNames: tankNameOf, made: { log: madeLog.length, tanks: madeTanks.length } };
   }
+  const hhmm = (ms) => `${pad(Math.floor(ms / 3600000) % 24)}:${pad(Math.floor((ms % 3600000) / 60000))}`;
   const localMidnight = (d) => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).getTime(); };
   const cleanParam = (x) => (x.name ? { k: x.k, name: str(x.name).slice(0, 40), ...(x.unit ? { unit: str(x.unit).slice(0, 12) } : {}) } : { k: x.k });
 
@@ -1064,5 +1144,5 @@
   // sample (docs/playbook/import-research.md); every other file goes through the heading matcher above.
   const PRESETS = [];
 
-  return { TARGETS, TARGET_LABEL, WP, WP_DEFAULT, PRESETS, LAYOUT_LABEL, SAVE_AS_CSV, readFile, parseDelimited, sniffDelim, readXlsx, decodeText, matchHeading, unitHint, readValue, readDate, readTime, dateParts, dateOrder, serialToText, headerRow, analyze, layoutOf, questions, unitOf, defaultTank, plan, summaryLine, entryLine, build, undoOps, template, customKey, rowKey, hash, toStored, fmtDate };
+  return { TARGETS, TARGET_LABEL, WP, WP_DEFAULT, PRESETS, LAYOUT_LABEL, SAVE_AS_CSV, readFile, parseDelimited, sniffDelim, readXlsx, decodeText, matchHeading, unitHint, readValue, readDate, readTime, dateParts, dateOrder, serialToText, headerRow, analyze, layoutOf, questions, unitOf, defaultTank, plan, summaryLine, entryLine, build, undoOps, template, customKey, rowKey, hash, toStored, fmtDate, elemOf, sampleDate };
 });

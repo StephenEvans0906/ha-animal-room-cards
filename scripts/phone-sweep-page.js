@@ -116,7 +116,17 @@
     ["seasons", async function () { await tank(BS); await click("[data-seopen]", null, 600); }],
     ["seasons-form", async function () { await tank(BS); await click("[data-seopen]", null, 600); await click("[data-sekey]", null, 500); }, "#se_every"],
     ["first-tank-guide", async function () { await nav("nav_tanks"); card()._onbGuideOpen(); await wait(800); }],
+    ["room-equipment-add", async function () { await nav("nav_tanks"); await click("#appmenu"); await click("#rgmenu", null, 900); }, "first"],
+    ["room-equipment", async function () { await roomGear(); await nav("nav_tanks"); var x = root().querySelector(".rgrow"); if (x) x.scrollIntoView({ block: "center" }); await wait(400); }],
+    ["room-equipment-edit", async function () { await roomGear(); await nav("nav_tanks"); await click("[data-rgopen]", null, 900); }, "first"],
+    ["today-room-equipment", async function () { await roomGear(); await nav("nav_today"); }],
   ];
+  // one Room Equipment piece, due now (for its scenes)
+  async function roomGear() {
+    if (card()._rgList && card()._rgList().length) return;
+    await card()._hass.callService("todo", "add_item", { entity_id: "todo.fish_supplies", item: "RO/DI Cartridges", description: JSON.stringify({ id: "rg-sweep", kind: "gear", gk: "rodi", every: 6, everyU: "mo", gal: 200, last: "2026-06-01", added: "2026-05-01", warranty: "2027-05-01" }) });
+    await wait(500);
+  }
 
   // ---- the checks ----
   var lum = function (c) { var a = c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; };
