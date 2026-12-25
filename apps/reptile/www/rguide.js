@@ -80,6 +80,9 @@
   // the card's lines, ready to show (Title Case labels; values in US units)
   const rng = (r, u = "") => (pair(r) ? (r[0] === r[1] ? `${r[0]}${u}` : `${r[0]}–${r[1]}${u}`) : "");
   const days = (r) => (pair(r) ? (r[0] === 1 && r[1] === 1 ? "Daily" : `Every ${rng(r)} ${r[1] === 1 ? "Day" : "Days"}`) : "");
+  // a value not confirmed in two sources: "About" reads only before a number ("About 75–85 °F", "About Every 5–7 Days");
+  // a word value says it after ("Daily (Approximate)"); "None Needed" / "Fully Aquatic" are never marked
+  const unconf = (e, f, v) => (v && v !== "—" && f && (e.unc || []).includes(f) && !/^(None Needed|Fully Aquatic)$/.test(v) ? (/^(\d|Every )/.test(v) ? `About ${v}` : `${v} (Approximate)`) : v);
   function card(e) {
     if (!e) return [];
     const size = pair(e.len) ? `${rng(e.len)} in${e.lenU === "svl" ? " (Snout To Vent)" : e.lenU === "shell" ? " (Shell)" : ""}` : "";
@@ -89,11 +92,11 @@
       e.prey ? ["Prey Size", `${rng(e.prey.grow, "%")} Of Body Weight Growing, ${rng(e.prey.adult, "%")} Adult`] : null,
       ["UVB", `${e.uvb || ""}${e.zone ? ` (Ferguson Zone ${e.zone})` : ""}`], ["Enclosure", e.encl ? `${e.encl} Minimum` : ""], ["Temperament", e.temp], ["Level", e.lvl]];
     const field = (k) => ({ "Day Temp": "day", "Night Temp": "night", "Basking Spot": "bask", "Humidity Day": "rh", "Humidity Night": "rhN", "Adult Size": "len", "Lifespan": "life", "Water Temp": "water", "Enclosure": "encl", "UVB": "uvb", "Diet": "diet" }[k] || (/^Feeding \(/.test(k) ? "feed" : ""));
-    return rows.filter((r) => r && r[1]).map(([k, v]) => [k, (e.unc || []).includes(field(k)) && !/^(None Needed|Fully Aquatic)$/.test(v) ? `About ${v}` : v]);
+    return rows.filter((r) => r && r[1]).map(([k, v]) => [k, unconf(e, field(k), v)]);
   }
   // where each entry's values come from: e.src is ["rf:ball-python-care-guide", "rdb:genus=Python&species=regius", …]
   // (short key + the page's own path), e.checked the month it was last checked ("2026-12")
-  const SRC = { rf: ["ReptiFiles", "https://reptifiles.com/", "/"], rdb: ["Reptile Database", "https://reptile-database.reptarium.cz/species?", ""], aw: ["AmphibiaWeb", "https://amphibiaweb.org/species/", ""], tt: ["Tortoise Trust", "https://www.tortoisetrust.org/", ""], wp: ["Wikipedia", "https://en.wikipedia.org/wiki/", ""], rm: ["Reptiles Magazine", "https://www.reptilesmagazine.com/", ""] };
+  const SRC = { rf: ["ReptiFiles", "https://reptifiles.com/", "/"], rdb: ["Reptile Database", "https://reptile-database.reptarium.cz/species?", ""], aw: ["AmphibiaWeb", "https://amphibiaweb.org/species/", ""], tt: ["Tortoise Trust", "https://www.tortoisetrust.org/", ""], wp: ["Wikipedia", "https://en.wikipedia.org/wiki/", ""], rm: ["Reptiles Magazine", "https://reptilesmagazine.com/", "/"], jf: ["Josh's Frogs", "https://joshsfrogs.com/", ""] };
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function sources(e) {
     return ((e && e.src) || []).map((s) => { const i = String(s).indexOf(":"), k = String(s).slice(0, i), p = String(s).slice(i + 1), d = SRC[k]; return d && p ? { key: k, name: d[0], url: d[1] + p.replace(/^\/+|\/+$/g, "") + d[2] } : null; }).filter(Boolean);
@@ -152,24 +155,25 @@
     if (!a || !b) return [];
     const size = (e) => (pair(e.len) ? `${rng(e.len)} in${e.lenU === "svl" ? " (Snout To Vent)" : e.lenU === "shell" ? " (Shell)" : ""}` : "");
     const uvb = (e) => `${e.uvb || ""}${e.zone ? ` (Ferguson Zone ${e.zone})` : ""}`;
-    const R = (label, f, ov) => {
-      const va = f(a) || "—", vb = f(b) || "—";
-      return { label, a: va, b: vb, differs: va !== vb, overlap: ov ? ov() : "" };
+    // (k: the field whose "About" marks apply, as on the species page)
+    const R = (label, f, ov, k) => {
+      const ra = f(a) || "—", rb = f(b) || "—"; // (differs: the values themselves, whatever their marks)
+      return { label, a: unconf(a, k, ra), b: unconf(b, k, rb), differs: ra !== rb, overlap: ov ? ov() : "" };
     };
     return [
       R("Group", (e) => [e.g, e.hab].filter(Boolean).join(" · ")),
-      R("Day Temp", (e) => rng(e.day, " °F"), () => overlap(a.day, b.day, " °F")),
-      R("Night Temp", (e) => rng(e.night, " °F"), () => overlap(a.night, b.night, " °F")),
-      R("Basking", (e) => (e.bask ? rng(e.bask, " °F") : "None Needed"), () => overlap(a.bask, b.bask, " °F")),
-      R("Humidity", (e) => (e.rh ? rng(e.rh, "%") : "Fully Aquatic"), () => overlap(a.rh, b.rh, "%")),
-      R("Adult Size", size, () => (a.lenU === b.lenU ? overlap(a.len, b.len, " in") : "")),
-      R("Enclosure Minimum", (e) => e.encl || ""),
-      R("Diet", (e) => e.diet || ""),
-      R("Feeding (Adult)", (e) => (e.feed ? days(e.feed.adult) : "")),
+      R("Day Temp", (e) => rng(e.day, " °F"), () => overlap(a.day, b.day, " °F"), "day"),
+      R("Night Temp", (e) => rng(e.night, " °F"), () => overlap(a.night, b.night, " °F"), "night"),
+      R("Basking", (e) => (e.bask ? rng(e.bask, " °F") : "None Needed"), () => overlap(a.bask, b.bask, " °F"), "bask"),
+      R("Humidity", (e) => (e.rh ? rng(e.rh, "%") : "Fully Aquatic"), () => overlap(a.rh, b.rh, "%"), "rh"),
+      R("Adult Size", size, () => (a.lenU === b.lenU ? overlap(a.len, b.len, " in") : ""), "len"),
+      R("Enclosure Minimum", (e) => e.encl || "", null, "encl"),
+      R("Diet", (e) => e.diet || "", null, "diet"),
+      R("Feeding (Adult)", (e) => (e.feed ? days(e.feed.adult) : ""), null, "feed"),
       R("Temperament", (e) => e.temp || ""),
       R("Level", (e) => e.lvl || ""),
-      R("Lifespan", (e) => (pair(e.life) ? `${rng(e.life)} Years` : ""), () => overlap(a.life, b.life, " Years")),
-      R("UVB", uvb),
+      R("Lifespan", (e) => (pair(e.life) ? `${rng(e.life)} Years` : ""), () => overlap(a.life, b.life, " Years"), "life"),
+      R("UVB", uvb, null, "uvb"),
     ];
   }
 

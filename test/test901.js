@@ -28,7 +28,7 @@ async function boot(store = {}, nowMs = Date.parse("2026-12-24T15:00:00")) {
 (async () => {
   let t = await boot();
   // first run: empty states, five tabs, Animals first
-  assert.ok(/No Animals Yet/.test(t.$("main").textContent));
+  assert.ok(/Welcome To Corkbark/.test(t.$("main").textContent) && /Add Your First Animal/.test(t.$("main").textContent)); // (first-five pass, test1380)
   assert.deepStrictEqual(t.$$(".nav button").map((b) => b.textContent.trim()), ["🦎Animals", "📅Today", "📓Log", "💵Money", "☰More"]);
   for (const tab of ["today", "log", "money", "more"]) { await t.click(`[data-act="tab"][data-t="${tab}"]`); assert.ok(t.$(".empty") || tab === "more", tab); }
   // a feeder size with a count

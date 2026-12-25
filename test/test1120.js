@@ -52,7 +52,7 @@ const lost = []; for (const e of G.list) for (const a of [e.n, ...(e.syn || [])]
 check(!lost.length, `search finds every name and alias${lost.length ? ": " + lost.slice(0, 8).join(", ") : ""}`);
 const shared = new Map(); for (const e of G.list) for (const a of e.syn || []) { const k = G.tokens(a).join(" "); shared.set(k, [...(shared.get(k) || []), e.id]); }
 const clash = [...shared].filter(([k, v]) => new Set(v).size > 1).map(([k]) => k).sort();
-check(clash.every((k) => ["magic potion", "pied", "whiteout"].includes(k)), `aliases two entries share are only the known ones (${clash.join(", ")})`);
+check(clash.every((k) => ["dwarf striped", "pied", "whiteout"].includes(k)), `aliases two entries share are only the known ones (${clash.join(", ")})`);
 
 // ---- springtails ----
 check(spr.length === 5 && spr.every((e) => e.id.startsWith("springtail-") && !("price" in e) && !("temper" in e) && e.diff && e.moist && e.t && e.breed), "five springtail cultures with their own fields");

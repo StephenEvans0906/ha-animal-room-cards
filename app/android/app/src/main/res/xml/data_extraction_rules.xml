@@ -22,6 +22,8 @@
         <exclude domain="file" path="widget" />
         <exclude domain="file" path="fishroom/auto-backup.prev.json" />
         <exclude domain="file" path="fishroom/auto-backup.json.new" />
+        <!-- 📷 Take Photo: the camera app's full-size originals (MainActivity clears them at start; the page keeps a resized copy) -->
+        <exclude domain="external" path="Pictures" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="fishroom/ha-auth.json" />
@@ -34,5 +36,7 @@
         <!-- the on-phone problem log and crash note: never in a backup, never moved to another phone -->
         <exclude domain="file" path="problems" />
         <!-- (phone-to-phone transfer has no 25 MB limit: photos come along, both their files and the page's storage) -->
+        <!-- 📷 Take Photo: the camera app's full-size originals (MainActivity clears them at start; the page keeps a resized copy) -->
+        <exclude domain="external" path="Pictures" />
     </device-transfer>
 </data-extraction-rules>
