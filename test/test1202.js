@@ -49,7 +49,7 @@ try {
   assert.ok(/REPTILE_RELEASE=1 node scripts\/configure\.js/.test(fs.readFileSync(path.join(ROOT, "apps/reptile/ios/README.md"), "utf8")), "the iPhone steps build without the link");
   const mainM = fs.readFileSync(path.join(ROOT, "apps/reptile/android/app/src/main/AndroidManifest.xml"), "utf8");
   const dbgM = fs.readFileSync(path.join(ROOT, "apps/reptile/android/app/src/debug/AndroidManifest.xml"), "utf8");
-  assert.ok(!/auth-callback/.test(mainM) && /android:scheme="app\.onemoretank\.reptiles" android:host="auth-callback"/.test(dbgM), "Corkbark: the deep link is in the debug manifest only");
+  assert.ok(!/auth-callback/.test(mainM) && /android:scheme="\$\{authScheme\}" android:host="auth-callback"/.test(dbgM) && /manifestPlaceholders = \[authScheme: appConfig\.appId\]/.test(fs.readFileSync(path.join(ROOT, "apps/reptile/android/app/build.gradle"), "utf8")), "Corkbark: the deep link is in the debug manifest only");
 
   // ---- the sign-in pages list exactly the redirect each app uses ----
   for (const [k, a] of Object.entries(RL.APPS)) {

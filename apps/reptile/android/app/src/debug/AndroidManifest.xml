@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Test (debug) builds only: Home Assistant's sign-in hands the one-time code back to the app at
-     app.onemoretank.reptiles://auth-callback (apps/shared/roomlink.js, site/link/corkbark/index.html).
+     <app ID>://auth-callback (apps/shared/roomlink.js, site/link/corkbark/index.html; the ID from app.config.json via
+     build.gradle's manifestPlaceholders).
      Merged into the main manifest's MainActivity; a store (release) build never has it. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
@@ -9,7 +10,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="app.onemoretank.reptiles" android:host="auth-callback" />
+                <data android:scheme="${authScheme}" android:host="auth-callback" />
             </intent-filter>
         </activity>
     </application>
