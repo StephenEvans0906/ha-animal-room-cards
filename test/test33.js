@@ -132,7 +132,8 @@ setTimeout(async () => {
     r.getElementById("f_p_c_copper").value = "0";
     r.getElementById("logbtn").click(); await tick();
     assert.strictEqual(calls.length, 1, "test logged");
-    assert.strictEqual(J(calls[0].data.extra), J({ p_ph: 7.6, p_no3: 10, p_c_copper: 0 }), "values sent as extra: " + J(calls[0].data));
+    assert.ok(/^([01]\d|2[0-3]):[0-5]\d$/.test(calls[0].data.extra.time), "the time it was taken (test2000)"); // (Time Of Day: the form's Time box)
+    assert.strictEqual(J({ ...calls[0].data.extra, time: undefined }), J({ p_ph: 7.6, p_no3: 10, p_c_copper: 0 }), "values sent as extra: " + J(calls[0].data));
     assert.strictEqual(calls[0].data.detail, " · pH 7.6 · Nitrate 10 ppm · Copper 0 ppm", "readable detail for the summary");
     assert.ok(last().includes("✅ Logged") && toasts[toasts.length - 1].action, "test toast with Undo");
     assert.ok(!r.querySelector("[data-open='t1']") || true);

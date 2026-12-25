@@ -148,7 +148,7 @@
       // water: every value with a reading in the period, in the tank's order (temperature shown in the phone's unit)
       const water = params.map((p) => {
         const conv = (v) => (p.k === "temp" && tu === "C" && v != null ? f2c(v) : v);
-        const pts = tests.filter((l) => num(l["p_" + p.k]) != null).map((l) => ({ date: l.date, v: conv(num(l["p_" + p.k])) }));
+        const pts = tests.filter((l) => num(l["p_" + p.k]) != null).map((l) => ({ date: l.date, v: conv(num(l["p_" + p.k])), ...(typeof l.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(l.time) ? { time: l.time } : {}) }));
         const unit = p.unit != null ? str(p.unit) : p.k === "temp" && tu === "C" ? "°C" : "";
         return { k: p.k, name: str(p.name) || p.k, unit, lo: conv(num(p.lo)), hi: conv(num(p.hi)), pts };
       }).filter((p) => p.pts.length);
@@ -454,8 +454,8 @@
         }
         if (single.length) {
           const many = single.some((p) => p.pts.length > 1);
-          table([{ label: "Value", bold: true }, { label: "Reading", w: 100, align: "right" }, ...(many ? [{ label: "Tests", w: 50, align: "right" }] : []), { label: many ? "Last Test" : "Date", w: 96 }, { label: "Target", w: 104 }],
-            single.map((p) => [p.name, { s: valTxt(p, p.pts[0].v), sub: p.pts.length > 1 ? "Same Every Test" : "" }, ...(many ? [fmtN(p.pts.length)] : []), shortDate(p.pts[p.pts.length - 1].date), rangeTxt(p) || "–"]),
+          table([{ label: "Value", bold: true }, { label: "Reading", w: 100, align: "right" }, ...(many ? [{ label: "Tests", w: 50, align: "right" }] : []), { label: many ? "Last Test" : "Date", w: single.some((p) => p.pts[p.pts.length - 1].time) ? 140 : 96 }, { label: "Target", w: 104 }],
+            single.map((p) => [p.name, { s: valTxt(p, p.pts[0].v), sub: p.pts.length > 1 ? "Same Every Test" : "" }, ...(many ? [fmtN(p.pts.length)] : []), shortDate(p.pts[p.pts.length - 1].date) + clock(p.pts[p.pts.length - 1].time), rangeTxt(p) || "–"]),
             { title: !many ? "Single Readings" : charts.length ? "Other Readings" : "Readings" });
         }
         heatmap(t);
@@ -669,6 +669,8 @@
   // changes as dashed lines, the readings as a line with dots. Month ticks along the bottom. Facts only: no verdicts.
   // water changes are drawn only where they move the line (nitrate, phosphate, TDS); elsewhere they were clutter
   const WC_ON = new Set(["no3", "po4", "tds"]);
+  // a water test's time of day (test2003), after its date: " · 7:30 AM" (none on older entries)
+  const clock = (hm) => { if (!hm) return ""; const [h, m] = hm.split(":").map(Number); return ` · ${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
   const chart = (add, T, p, wcDates, R, x, y, w, h) => {
     const pts = p.pts, title = 18, foot = 14, gx = x + 30, gy = y + title, gw = w - 34, gh = h - title - foot;
     const vals = pts.map((q) => q.v), lo = Math.min(...vals), hi = Math.max(...vals);

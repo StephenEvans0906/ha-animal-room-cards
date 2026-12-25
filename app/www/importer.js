@@ -982,6 +982,8 @@
       const key = e.tankLabel.toLowerCase(), tid = e.tankLabel ? tankIdOf[key] : null;
       const extra = { ...e.extra, importKey: e.key };
       if (e.vals) for (const [k, v] of Object.entries(e.vals)) extra[`p_${k}`] = v;
+      // a test's time of day from the file, kept on the test as "HH:MM" (shown and edited like one typed in Siphon)
+      if (e.kind === "test" && e.time != null && e.time >= 0 && e.time < 86400000) { const mins = Math.floor(e.time / 60000); extra.time = `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`; }
       const args = { ...e.args, date: e.date, ...(tid ? { tank: tid } : {}), ...(e.note ? { note: e.note } : {}), extra };
       if (e.kind === "topoff" && extra.gal > 0) args.detail = ` · ${extra.gal} gal`;
       // gallons changed: the percent of the tank it goes into (as Import Into says), when its volume is known
