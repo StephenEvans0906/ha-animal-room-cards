@@ -103,11 +103,20 @@
       return h;
     }
     // Details: where a hatchling came from
-    function detailRows(a) {
-      if (!a.clutchId && !a.dam && !a.sire) return [];
-      const dam = a.dam && R.model.byId[a.dam], sire = a.sire && R.model.byId[a.sire];
-      // (the hatch date itself is Share Animal's Hatched field, already in Details)
-      return [["Mother", dam ? dam.name : ""], ["Father", sire ? sire.name : txtOr(a.sireName)]].filter((r) => r[1]);
+    // (Mother and Father are in the Family card below the details now, as links: familyHtml)
+    function detailRows() { return []; }
+    // Details: the Family Tree (test2140): Mother × Father, clutch mates and offspring, each a link to that animal
+    function familyHtml(a) {
+      const f = B.family(R.model.animals, a.id); if (!f.any) return "";
+      const ln = (x) => `<button type="button" class="link fam" data-act="animal" data-id="${esc(x.id)}">${esc(x.name)}${x.archived ? " (Archived)" : ""}</button>`;
+      const chips = (xs) => `<div class="chips fam">${xs.slice(0, 12).map((x) => `<button type="button" class="qb" data-act="animal" data-id="${esc(x.id)}">${esc(x.name)}${x.archived ? " (Archived)" : ""}</button>`).join("")}${xs.length > 12 ? `<span class="chip">And ${xs.length - 12} More</span>` : ""}</div>`;
+      const kv = [];
+      if (f.dam) kv.push(["Mother", ln(f.dam)]); else if (f.damName) kv.push(["Mother", esc(f.damName)]);
+      if (f.sire) kv.push(["Father", ln(f.sire)]); else if (f.sireName) kv.push(["Father", esc(f.sireName)]);
+      let h = kv.length ? `<div class="kv">${kv.map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join("")}</div>` : "";
+      if (f.mates.length) h += `<div class="small muted famh">${a.clutchId ? "Clutch Mates" : "Brothers And Sisters"}: ${f.mates.length}</div>${chips(f.mates)}`;
+      if (f.kids.length) h += `<div class="small muted famh">Offspring: ${f.kids.length} (${f.clutches} ${f.clutches === 1 ? "Clutch" : "Clutches"})</div>${chips(f.kids)}`;
+      return sect("Family") + `<div class="card">${h}</div>`;
     }
     const txtOr = (v) => (typeof v === "string" ? v : "");
 
@@ -252,7 +261,7 @@
       const shift = nd.date !== old.date && M.realDate(old.date) ? M.dnum(nd.date) - M.dnum(old.date) : 0;
       if (shift) nd.sortKey = (+old.sortKey || M.dnum(old.date)) + shift;
       const an = R.model.byId[nd.animalId];
-      const plan = R.L.log(R.db.forLogic(), { type: nd.type, animal: an ? an.name : "", date: nd.date, note: nd.note, count: nd.count, what: nd.what }, +old.ts || nowTs());
+      const plan = R.L.log(R.db.forLogic(), { type: nd.type, animal: an ? an.name : "", date: nd.date, note: nd.note, count: nd.count, what: nd.what }, +old.ts || nowTs(), R.zone ? R.zone(+old.ts || nowTs()) : undefined);
       nd.updated = nowTs(); nd.v = (+old.v || 1) + 1;
       it.description = JSON.stringify(nd);
       if (plan.result.ok) it.summary = plan.result.summary;
@@ -381,7 +390,7 @@
           Object.keys(ch.care).forEach((x) => { ch.careSet[x] = R.today(); });
           const tgt = (gf && gf.tgt && Object.keys(gf.tgt).length ? gf.tgt : dam.tgt) || {}; if (Object.keys(tgt).length) ch.tgt = JSON.parse(JSON.stringify(tgt));
           if (gf && gf.preyPct && dam.group === "snake") ch.preyPct = gf.preyPct.slice();
-          const plan = R.L.update(R.db.forLogic(), { animal: w.name, add: true, changes: ch }, R.stamp());
+          const plan = R.L.update(R.db.forLogic(), { animal: w.name, add: true, changes: ch }, R.stamp(), R.zone ? R.zone(R.now()) : undefined);
           if (!plan.result.ok) return { error: plan.result.error };
           R.db.apply(plan);
         }
@@ -461,7 +470,7 @@
       return kids.length;
     }
     function back() { if (ui.clutch) { R.go(() => { ui.clutch = null; }); return true; } return false; }
-    return { TYPES: B.TYPES, entryText, screen, moreSub, todayHtml, animalHtml, detailRows, page, sheetHtml, owns, save, click, openEdit, openFor, dropChildren, back, model: bm };
+    return { TYPES: B.TYPES, entryText, screen, moreSub, todayHtml, animalHtml, detailRows, familyHtml, page, sheetHtml, owns, save, click, openEdit, openFor, dropChildren, back, model: bm };
   }
   W.ReptileBreedUI = { attach };
 })();

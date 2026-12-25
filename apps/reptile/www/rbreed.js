@@ -239,5 +239,23 @@
     return bits.join(" · ");
   }
 
-  return { TYPES, PAIRING, GRAVID, LITTER, UPDATES, LABEL, SNAKE_ONLY, METHODS, WINDOW_SOON, liveGuess, incOf, hatchWindow, countdown, eggCounts, hatchlingNames, build, entryText, pct, md, plural, addDays, between };
+  // Family Tree (test2140): an animal's parents, clutch mates and offspring, from the dam / sire / clutchId hatchlings
+  // carry (archived animals included: a sold hatchling is still family). animals: the model's animals (id, name, dam, sire,
+  // sireName / damName (a parent known only by name: a hand-over), clutchId, archived, hatched).
+  // → {dam, sire, sireName, damName, mates, kids, clutches, any}
+  function family(animals, id) {
+    const list = Array.isArray(animals) ? animals : [], byId = Object.fromEntries(list.map((a) => [a.id, a])), a = byId[id];
+    const none = { dam: null, sire: null, sireName: "", mates: [], kids: [], clutches: 0, any: false };
+    if (!a) return none;
+    const dam = a.dam && byId[a.dam] && a.dam !== id ? byId[a.dam] : null, sire = a.sire && byId[a.sire] && a.sire !== id ? byId[a.sire] : null;
+    const sireName = !sire ? txt(a.sireName) : "", damName = !dam ? txt(a.damName) : "";
+    const order = (x, y) => (txt(x.hatched) || "9999").localeCompare(txt(y.hatched) || "9999") || String(x.name).localeCompare(String(y.name), undefined, { numeric: true });
+    // clutch mates: the same clutch; with no clutch, the same two parents (both known)
+    const mates = list.filter((o) => o.id !== id && ((a.clutchId && o.clutchId === a.clutchId) || (!a.clutchId && a.dam && a.sire && o.dam === a.dam && o.sire === a.sire))).sort(order);
+    const kids = list.filter((o) => o.id !== id && (o.dam === id || o.sire === id)).sort(order);
+    const clutches = new Set(kids.map((k) => k.clutchId || `${k.dam || ""}|${k.sire || ""}|${k.hatched || ""}`)).size;
+    return { dam, sire, sireName, damName, mates, kids, clutches, any: !!(dam || sire || sireName || damName || mates.length || kids.length) };
+  }
+
+  return { TYPES, PAIRING, GRAVID, LITTER, UPDATES, LABEL, SNAKE_ONLY, METHODS, WINDOW_SOON, liveGuess, incOf, hatchWindow, countdown, eggCounts, hatchlingNames, build, entryText, pct, md, plural, addDays, between, family };
 });
