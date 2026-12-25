@@ -117,7 +117,7 @@ h2 { font-size:20px; font-weight:700; letter-spacing:0; text-transform:none; col
 :host([data-look=ember]) .chip { background:none; border:1px solid var(--line); font-size:14px; } :host([data-look=ember]) .stage .chip { border:0; }
 :host([data-look=ember]) .nw > b { font-family:var(--hf); font-weight:500; font-size:19px; } :host([data-look=ember]) .nw div { font-weight:600; }
 :host([data-look=ember]) .ln > b, :host([data-look=ember]) .trow b, :host([data-look=ember]) .xh b { font-family:var(--hf); font-weight:400; color:var(--acc); } :host([data-look=ember]) .ln > b { font-size:48px; } :host([data-look=ember]) .trow b { font-size:44px; line-height:1; }
-:host([data-look=ember]) .plan { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; gap:0 32px; background:none; padding:0; border-radius:0; } :host([data-look=ember]) .rm { grid-column:auto !important; grid-row:auto !important; background:none !important; border-radius:0; padding:0; min-height:48px; flex-direction:row; align-items:center; gap:10px; font-size:16px; font-weight:600; } :host([data-look=ember]) .rm small { font-size:15px; text-align:right; } :host([data-look=ember]) .rm.lit { color:var(--acc); }
+:host([data-look=ember]) .plan { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; gap:0 32px; background:none; padding:0; border-radius:0; } :host([data-look=ember]) .rm { grid-column:auto !important; grid-row:auto !important; background:none !important; border-radius:0; padding:0; min-height:48px; flex-direction:row; align-items:center; gap:10px; font-size:16px; font-weight:600; } :host([data-look=ember]) .rm small { font-size:15px; text-align:right; white-space:nowrap; } :host([data-look=ember]) .rm { position:relative; } :host([data-look=ember]) .rm small.q { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } :host([data-look=ember]) .rm.lit { color:var(--acc); }
 :host([data-look=ember]) .btn, :host([data-look=ember]) .t { border-radius:12px; background:var(--surface); } :host([data-look=ember]) .xs.btn { background:var(--in); color:var(--text); } :host([data-look=ember]) .xs.btn.active { background:var(--acc); color:var(--bg); } :host([data-look=ember]) .track { height:4px; }
 :host([data-look=ember]) .stat { background:none; padding:4px 0; } :host([data-look=ember]) .stat b { font-family:var(--hf); font-weight:400; font-size:clamp(22px,6.8vw,28px); } :host([data-look=ember]) .tbar { border-radius:6px; }
 :host([data-look=ember]) .ask-host { --ha-card-border-radius:14px; padding:20px 0; }
@@ -432,10 +432,11 @@ const on = i.on_t ? this._truthy(i.on_t) : Boolean(st && st.state === "on");
 const a = (st && st.attributes) || {}, br = Number(a.brightness);
 const sub = i.state_t ? this._tv(i.state_t) : gone ? "Offline" : !on ? "Off" : br > 0 ? `${Math.max(1, Math.round((br / 255) * 100))}%` : "On";
 const rgb = a.color_mode && !/color_temp|white/.test(a.color_mode) && Array.isArray(a.rgb_color) && a.rgb_color.length >= 3 ? a.rgb_color.slice(0, 3).map((n) => Math.max(0, Math.min(255, Number(n) || 0))) : null;
+const quiet = !gone && /^(Off|On|100%)$/.test(sub); // the color already says it: the Ember look hides these words from sight only
 const dark = rgb && rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114 < 120;
 const style = `grid-column:span ${Number(i.w) || 2};grid-row:span ${Number(i.h) || 1}${on ? `;--c:${rgb ? `rgb(${rgb.join(",")})` : "var(--on)"};--ci:${dark ? "#fff;--on:#0000" : "#3d2700"}` : ""}`;
 const bg = on && dark ? `;background:rgb(${rgb.join(",")})` : "";
-return `<div class="rm${on ? " lit" : ""}${gone ? " gone" : ""}" style="${style}${bg}"${this._regAction(i.tap, i.hold)}>${esc(i.name)}<small>${gone ? `<ha-icon icon="mdi:power-plug-off-outline"></ha-icon>` : ""}${esc(sub)}</small></div>`;
+return `<div class="rm${on ? " lit" : ""}${gone ? " gone" : ""}" style="${style}${bg}"${this._regAction(i.tap, i.hold)}>${esc(i.name)}<small${quiet ? ` class="q"` : ""}>${gone ? `<ha-icon icon="mdi:power-plug-off-outline"></ha-icon>` : ""}${esc(sub)}</small></div>`;
 });
 return this._sectionHeader(sec) + `<div class="plan">${rooms.join("")}</div>`;
 }

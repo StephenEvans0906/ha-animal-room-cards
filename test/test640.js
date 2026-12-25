@@ -66,6 +66,8 @@ const tick = (ms = 45) => new Promise((r) => setTimeout(r, ms));
   assert.strictEqual(r.querySelectorAll('.win[fill="#ffcf70"]').length, 1, "lit window follows the light");
   const rows = [...r.querySelectorAll(".nw")];
   same(rows.map(txt), ["2Door <Open>Since Noon", "5 PMPracticeBring Water", "7 PMDinner"]);
+  // "Off", "On" and "100%" say nothing the color doesn't: marked quiet, still there for screen readers. A dimmed or offline light keeps its word.
+  same([...r.querySelectorAll(".rm")].map((x) => [x.querySelector("small").textContent, x.querySelector("small").classList.contains("q")]), [["50%", false], ["Off", true], ["Offline", false]]);
   assert.strictEqual(txt(rows[0].closest(".card").querySelector("h2")), "Tonight");
   rows[0].click();
   assert.strictEqual(txt(r.querySelector(".modal-q")), "Lock it?", "asks first");
