@@ -36,7 +36,21 @@ covered by test530 / test770-773 and the emulator.
 
 ## 2. Store builds
 
-See the store-build section below (`scripts/data-safety/store-builds.js`).
+How: `node scripts/data-safety/store-builds.js [--only siphon,corkbark,leaflitter] [--keep]` (test1830, ~80 s, not on
+the `npm test` list: it skips when Chromium is missing) builds each app's test and store `www` the way CI does (Siphon:
+`build.json` with `"store": "play"` + `npm run card`; Corkbark: `REPTILE_RELEASE=1 configure.js` + `roomapp-store.js`;
+Leaflitter: `ISO_RELEASE=1 build.js` + `roomapp-store.js`) from a copy of the repo in a temp folder, serves it and runs
+it in Chromium (412 × 915): first run, add, log, edit, delete, Undo, backup export, Restore (Replace) and reload, share
+image, Pet Sitter Sheet (Copy As Text, image, PDF), More pages, the free limit, and a test build's over-the-limit
+backup restored into the store build (every record arrives; Siphon archives the extra tanks and says so).
+
+**Result: no store-only bug.** No JS or console error, no missing file, and an ESLint `no-undef` pass over the cut
+builds finds nothing the test-only cut left dangling. Differences are the intended ones: Siphon's phone reminders are Pro
+in store builds (so store reminder scheduling wasn't exercised there), free limits apply, no test unlock, Leaflitter's
+7-tap link does nothing. Not exercised in a browser: native files, share sheets, billing, widgets, photos in backups.
+Found on the way (both builds): Corkbark's restore toast said "1 Log Entries" (fixed); with no billing plugin
+(a browser only, never a phone) Corkbark's store Pro sheet stays on "Loading prices…" because `loadPrices` in
+`rbilling.js` doesn't call `onChange()` when the plugin is missing (left: not reachable on a phone).
 
 ## 3. Backup and restore across phones
 

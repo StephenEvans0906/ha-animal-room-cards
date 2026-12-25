@@ -1739,7 +1739,7 @@
       try { const copy = await db.exportBackup(new Date(now())); await db.backend.write("before-restore.json", copy); if ((await db.backend.read("before-restore.json")) !== copy) throw new Error("not saved"); }
       catch (e) { toast("⚠️ Not Restored: A copy of what's on this phone couldn't be kept first, so nothing changed."); return false; }
     }
-    const msg = undoing ? "↩️ Restore Undone" : `✅ Restored ${info.counts.animals} ${info.counts.animals === 1 ? "Animal" : "Animals"} And ${info.counts.log} Log Entries`;
+    const msg = undoing ? "↩️ Restore Undone" : `✅ Restored ${info.counts.animals} ${info.counts.animals === 1 ? "Animal" : "Animals"} And ${info.counts.log} Log ${info.counts.log === 1 ? "Entry" : "Entries"}`;
     const ok = await run(() => { db.lists = info.lists; db.settings = info.settings; return { msg: msg.slice(msg.indexOf(" ") + 1) }; }, { noUndo: true, icon: msg.slice(0, msg.indexOf(" ")) });
     /*@test*/if (ok && LINK) LINK.imported();/*@end-test*/
     if (ok) {
