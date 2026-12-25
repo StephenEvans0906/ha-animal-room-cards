@@ -59,7 +59,7 @@ ON YOUR HOME SCREEN
 
 PHOTOS, PLANTS AND CARE
 • Photos for a tank, a livestock row or a plant
-• A Plant Guide to 167 aquarium plants with light, CO2, growth and height
+• A Plant Guide to 303 aquarium plants with light, CO2, growth and height
 • A plant list and tank map, quarantine countdowns and treatment courses
 • Supplies with low-stock flags, and Search across tanks, livestock, plants and notes
 • Share Tank: a picture of your tank with its stock, plants and gear, ready to post
