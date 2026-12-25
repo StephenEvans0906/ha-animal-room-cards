@@ -456,3 +456,216 @@ henkelianus, Nymphaea micrantha, erect moss, triangle moss; Lindernia anagallis 
 #### Evidence that did not match
 - Coop "baby-tears" page is Micranthemum umbrosum, not dwarf baby tears; not used.
 - Flowgrow Vallisneria spiralis page used for Tiger Val, and Sagittaria subulata page for Needle Leaf: species pages, not the cultivar.
+
+
+## v2.1: Second Sources (Dec 2026)
+
+A second pass looked for a second care source for every approximate plant and for Stephen's own plants (Dwarf Sagittaria,
+Dwarf Hairgrass, Anubias including Nangi, Java fern, crypts). Three research helpers worked by group (stems; crypts, swords,
+bulbs, grasses and carpets; epiphytes, mosses and floaters).
+
+- **Sources:** the same four sites. Aquasabi (aquasabi.com forwards to aquasabi.de, which the session can't reach) and Dennerle
+  (dennerle.com sells no plants now) gave nothing; Aquarium Co-Op's blog answered some fetches with a bot check or 429.
+- **Rule:** a field is firmed when two of Tropica, Flowgrow and Aquarium Co-Op agree (Wikipedia doesn't count). The stored value
+  is kept when it sits inside both, otherwise it moves to the overlap, and the field leaves `unc` (no more ≈). Where they disagree
+  the value stays as it was and stays ≈. Where three sources split two to one, the value was kept (Dwarf Hairgrass difficulty
+  stays medium because Co-Op says medium).
+- **Why so few plants left approximate:** Tropica and Co-Op publish no temperature or pH, so for nearly every plant Flowgrow is the
+  only source for both, and an entry needs light, CO2, growth, temperature and pH confirmed to drop "Approximate". The pass firmed
+  light, CO2, growth, difficulty and height instead.
+- **Dropped as too weak:** Murdannia Keisak CO2 (Flowgrow gives a mg/l figure, no category); Brazilian Pennywort light low → medium
+  (soft blog wording).
+
+| | v2 | v2.1 |
+|---|---|---|
+| Entries with a field firmed | | 30 |
+| Sources added to an entry | | 9 |
+| Approximate | 180 | 180 |
+| Two or more care sources | | 172 |
+| Fully two-source (not approximate, no ≈ field) | | 3 |
+
+### Firmed In v2.1 (30)
+
+- `anubias-glabra`: height [4,12] → [4,8]; firm height (height: Tropica 4-8 in (description) / Flowgrow 4-8 in)
+- `anubias-caladiifolia`: firm height (height: Tropica 4-6+ in (open-ended) / Flowgrow 4-15.5 in; stored 4-12 in fits both, kept)
+- `anubias-coffeefolia`: height [4,8] → [6,10]; firm height (height: Tropica 6-10 in / Flowgrow 4-10 in (Co-Op: over 10 in); ph still only Flowgrow)
+- `anubias-petite`: height [1,3] → [1,2]; firm height (height: Tropica under 2 in (about 1-2 in) / Co-Op about 2 in (its tissue-culture page says 2-4 in))
+- `anubias-nana`: height [2,5] → [2,4]; firm height (height: Tropica 2-4 in / Flowgrow 2-4 in; ph still only Flowgrow)
+- `bucephalandra-wavy-green`: +coop; firm height (height: Tropica 2-4 in / Co-Op 2-4 in (same taxon, B. pygmaea Bukit Kelam))
+- `cryptocoryne-spiralis`: firm growth (light low: Flowgrow/Co-Op (Tropica 'Red' medium); growth medium: Tropica/Flowgrow; difficulty easy: Flowgrow/Co-Op)
+- `cryptocoryne-balansae`: light medium → low; co2 helps → no; firm light,co2,growth,height (light low: Tropica/Flowgrow (Co-Op medium-high); co2 no: Tropica low/Flowgrow not necessary/Co-Op low-med; growth medium T/FG; height Tropica 8-12+ / Co-Op 7-23 in)
+- `cryptocoryne-parva`: height [1,3] → [2,3]; firm light,difficulty,height (light medium, difficulty medium, growth slow: Tropica/Flowgrow; co2 no: Tropica/Co-Op; height Tropica 2-4+ / Co-Op couple inches)
+- `dwarf-hairgrass`: height [3,6] → [4,6]; firm light,height (light medium: Flowgrow/Co-Op; growth medium: Tropica/Flowgrow; difficulty easy: Tropica/Flowgrow (Co-Op medium); height Tropica 4-6+ / Flowgrow 4-8 in; co2 disagrees (difficulty kept medium: Co-Op says medium))
+- `dwarf-sagittaria`: firm height (light low, growth fast: Tropica/Flowgrow; co2 no: Flowgrow/Co-Op (Tropica medium); easy: Tropica/Co-Op; height Tropica 2-12+ / Flowgrow 2-24 in)
+- `cryptocoryne-wendtii`: +tropica; firm height (Tropica (wendtii 'Green' cultivar) low/CO2 low/easy/4-12+ in / Co-Op low/none/easy/about 8 in)
+- `cryptocoryne-willisii`: +flowgrow (Tropica x willisii low/slow/easy / Flowgrow x willisii 'nevillii' low/slow/easy)
+- `lagenandra-meeboldii`: +flowgrow; firm height (Tropica slow/easy/4-8+ in / Flowgrow 'Red' slow/easy/4-8 in; light disagrees (low vs medium))
+- `dwarf-amazon-sword`: height [3,6] → [2,4]; firm height (growth slow: Tropica/Flowgrow; height Tropica 2-4+ / Flowgrow usually 2-4 in; light disagrees)
+- `green-tiger-lotus`: +coop; firm light,difficulty (Tropica N. lotus medium/CO2 low/medium / Co-Op tiger lotus (N. zenkeri, a lotus synonym) medium/none/medium)
+- `echinodorus-reni`: firm height (height Tropica 6-12+ in / Flowgrow young 4, grown leaves 10 in; light disagrees (low vs medium))
+- `giant-hairgrass`: +flowgrow (growth medium: Tropica / Flowgrow sp. 'montevidensis'; difficulty, height disagree)
+- `alternanthera-reineckii`: +flowgrow; +tropica; height [6,16] → [8,16]; firm co2,growth,difficulty,height (Co-Op Scarlet Temple (var. roseafolia): medium skill, CO2 recommended / Flowgrow 'Rosaefolia': medium, medium growth, 8-15.5 in / Tropica 'Pink': medium, medium, CO2 medium, 8-12+ in)
+- `rotala-rotundifolia`: height [6,20] → [8,20]; firm height (height: Flowgrow 8-31.5 in / Tropica 6-12+ in (light: Flowgrow medium vs Tropica low, left))
+- `rotala-blood-red`: firm light,co2 (light/CO2: Tropica 'Blood Red' medium/medium / Flowgrow (species page) medium-high, 10-40 mg/l)
+- `ludwigia-super-red`: firm height (height: Flowgrow 8-19.5 in / Tropica 4-12+ in (light, CO2, growth disagree, left))
+- `ludwigia-peruensis`: firm co2,growth (CO2/growth: Tropica medium/medium / Flowgrow 20-40 mg/l, medium)
+- `hygrophila-araguaia`: firm co2 (CO2: Tropica medium / Flowgrow 25-40 mg/l (light medium vs high, left))
+- `cabomba-aquatica`: firm light (light: Tropica medium / Flowgrow medium-high (CO2, growth, difficulty disagree))
+- `bacopa-salzmannii`: firm co2 (light/CO2: Tropica 'Purple' medium/medium / Flowgrow (species) medium-high, 10-40 mg/l)
+- `ammannia-crassicaulis`: firm co2 (CO2: Tropica medium / Flowgrow 20-40 mg/l (light medium vs high, left))
+- `lindernia-rotundifolia`: firm light (light: Co-Op 'Watermelon' medium / Flowgrow medium-high (Tropica says low))
+- `ludwigia-repens-red`: firm light (light: Co-Op 'Red' medium-high / Flowgrow (species) medium-high)
+- `hygrophila-compact`: +flowgrow (CO2: Tropica low (none) / Flowgrow 'Kompakt' 10-40 mg/l; t/pH only Flowgrow (75-82 °F, pH 5.5-7.5); light, growth, difficulty disagree)
+
+### Now Fully Two-Source (3)
+
+Every field backed by two care sources: `anubias-petite`, `anubias-caladiifolia`, `anubias-glabra`. New in v2.1: `anubias-glabra`, `anubias-caladiifolia`, `anubias-petite`.
+
+### Still Approximate (180)
+
+Unchanged list (see "All approximate ids" above): no approximate plant gained both a second temperature and a second pH source.
+Stephen's Anubias Nangi stays approximate (its own Flowgrow page now replaces the *A. gilletii* page; temperature, pH and height
+are Flowgrow only), as do Cryptocoryne Wendtii (base), Red and Brown (Co-Op only, or Tropica's 'Green' cultivar).
+
+### Name Fixes (v2.1)
+
+- "Baby Tears" is used in US stores for both HC Cuba (Dwarf Baby Tears) and Pearlweed. It no longer links either one silently: Pearlweed
+  gets the other name "Baby Tears Pearlweed", so the search lists Dwarf Baby Tears, Pearlweed and Micranthemum Umbrosum ("Baby Tears
+  Umbrosum") and the keeper picks. The full names still link their own plant (test1165).
+
+
+## v2.2: LiveAquaria And Aquasabi (Dec 2026)
+
+Stephen asked for more verification. The session could now reach www.liveaquaria.com (product pages list temperature, pH, light,
+CO2, care level and size), www.aquasabi.de (light, CO2, growth, height) and www.aquariumglaser.de. Three research helpers went through
+every approximate plant and every plant with three or more ≈ fields (264 entries), Stephen's first.
+
+- **Same rule:** a field is firmed only when two independent sites agree. The stored value is kept when it sits inside both, else it
+  moves to the overlap.
+- **Not independent:** Aquasabi's temperature and pH are credited "Quelle: Flowgrow", so they never count as a second source next to
+  Flowgrow (Aquasabi's own light, CO2, growth and height do).
+- **Too narrow to firm:** where two ranges barely meet (under 6 °F or 1.0 pH in common, for example Flowgrow pH 5-7 against LiveAquaria
+  6.5-7.5), the stored range stays and stays ≈, so a plant isn't shown as needing a narrow window it doesn't need (12 such fields).
+- **Not firmed (wrong page):** cultivars checked only against a species or genus page (Bucephalandra Brownie Ghost, Theia and
+  Lamandau; Java fern Petite, Latifolia and Fork Leaf; Anubias Golden; Crypt Wendtii Red; Radican Sword). Lace Plant keeps its cooler
+  range (the overlap would have dropped it) and Dwarf Hairgrass keeps difficulty medium (Co-Op says medium).
+- Aquarium Glaser has no plant pages the helpers could find.
+
+| | v2.1 | v2.2 |
+|---|---|---|
+| Entries with a field firmed or a source added | | 95 |
+| Fields firmed | | light 40, pH 21, height 18, CO2 18, temperature 15, difficulty 13, growth 2 |
+| Sources added | | LiveAquaria 37, Aquasabi 63, Flowgrow 3 |
+| Approximate | 180 | 176 |
+| Fully two-source (not approximate, no ≈ field) | 3 | 8 |
+
+**Stephen's plants now:** Dwarf Sagittaria (every field two-source); Dwarf Hairgrass (≈ co2, difficulty); Java Fern (every field two-source); Anubias Nana (every field two-source); Anubias 'Nangi' (still approximate; ≈ height, t, ph); Anubias Barteri 'Glabra' (every field two-source); Anubias Barteri 'Coffeefolia' (every field two-source); Anubias Nana 'Petite' (every field two-source); Cryptocoryne Wendtii (every field two-source); Cryptocoryne Wendtii 'Green' (≈ height); Cryptocoryne Wendtii 'Red' (still approximate; ≈ light, co2, growth, t, ph, height); Cryptocoryne Wendtii 'Brown' (still approximate; ≈ growth, height).
+
+Why most stay approximate: temperature and pH. Tropica, Co-Op and Aquasabi give no independent figures, LiveAquaria sells few of the
+approximate kinds, and Flowgrow remains the only source for most of them.
+
+### Firmed In v2.2 (95)
+
+- `java-fern`: +liveaquaria; +aquasabi; firm height (t/pH: LiveAquaria 68-82, 6-7.5 / Flowgrow 68-82 opt, 5-8. height: Tropica 6-12+ / Aquasabi 6-15.5 (LiveAquaria max 8).)
+- `anubias-nana`: +liveaquaria; firm ph (t/pH: LiveAquaria 72-82, 6-7.5 / Flowgrow 72-79 opt (54-86 tolerance), 5-8.)
+- `anubias-coffeefolia`: +liveaquaria; firm ph (pH: LiveAquaria 5.5-9 / Flowgrow 5-8. (LiveAquaria t 72-80, stored 72-82 left.))
+- `anubias-nangi`: +aquasabi; height [3,8] → [2,8] (height: Co-Op "6 in or more" / Aquasabi 2-8 (Flowgrow 2-6): honest union, not firm. t/pH: no independent second source (Aquasabi copies Flowgrow).)
+- `anubias-pinto`: +aquasabi; co2 helps → no; difficulty medium → easy; height [2,4] → [1,4]; firm co2 (co2: Tropica Low / Aquasabi no. difficulty: both easy. height: Tropica 0-2 / Aquasabi 2-4 (union). light: Tropica medium / Aquasabi low, unchanged.)
+- `anubias-golden`: +aquasabi (light: Aquasabi Golden Heart low / Tropica nana low. height: Aquasabi 2-8 / Tropica nana 2-6+. [v2.2 review: compared with a species or genus page, not firmed])
+- `bucephalandra`: +aquasabi; firm difficulty (difficulty: Aquasabi (sp. Red) easy / Tropica (sp. Red) easy, Co-Op very easy.)
+- `bolbitis`: +aquasabi; firm height (height: Tropica 6-12+ / Aquasabi 6-23.5. light: Tropica medium / Aquasabi low, unchanged.)
+- `anubias-mini-coin`: +aquasabi; height [1,4] → [1,2]; firm height (height: Tropica 1-4 / Aquasabi 0.5-2 (overlap).)
+- `anubias-kirin`: +aquasabi; height [1,2] → [1,4] (height: Tropica 1-2 / Aquasabi 2-4 (union). t: Aquasabi text 72-82 only, not firm.)
+- `anubias-afzelii`: +liveaquaria; +aquasabi; height [10,16] → [6,16]; firm ph; approx true → false (pH: LiveAquaria (sold as Congensis, sci. afzelii) 5.5-9 / Flowgrow 6-8.5. height: Flowgrow 12-16 / Aquasabi 6-12 / LiveAquaria max 16 (union).)
+- `bucephalandra-red`: +aquasabi; firm height (height: Tropica Red 2-4 / Aquasabi Red 2-4.)
+- `bucephalandra-brownie-ghost`: +aquasabi (light/co2/growth/difficulty: Aquasabi Brownie Ghost low/no/slow/easy / Tropica (sp. Red, genus stand-in) low/low/slow/easy. [v2.2 review: compared with a species or genus page, not firmed])
+- `bucephalandra-theia`: +aquasabi (light/co2/growth/difficulty: Aquasabi Theia low/no/slow/easy / Tropica (sp. Red, genus stand-in) low/low/slow/easy. [v2.2 review: compared with a species or genus page, not firmed])
+- `bucephalandra-lamandau`: +aquasabi (light/co2/growth/difficulty: Aquasabi Lamandau Mini Red low/no/slow/easy / Tropica (sp. Red, genus stand-in) low/low/slow/easy. [v2.2 review: compared with a species or genus page, not firmed])
+- `java-fern-petite`: +aquasabi (growth/difficulty: Aquasabi Petit slow/easy / Tropica species slow/easy. height: Aquasabi Petit 4-12 vs stored 3-6, only suggested. [v2.2 review: compared with a species or genus page, not firmed])
+- `java-fern-latifolia`: +aquasabi (growth/difficulty: Aquasabi Latifolius slow/easy / Tropica species. height: Aquasabi 6-15.5 / Tropica species 6-12+. [v2.2 review: compared with a species or genus page, not firmed])
+- `java-fern-fork-leaf`: +aquasabi (growth/difficulty: Aquasabi Trident slow/easy / Tropica species slow/easy. [v2.2 review: compared with a species or genus page, not firmed])
+- `christmas-moss`: +aquasabi; difficulty easy → medium; height [1,3] → [1,2]; firm difficulty,height (difficulty: Tropica medium / Aquasabi medium. height: Tropica 1-2 / Aquasabi 0.5-2 (overlap).)
+- `weeping-moss`: +aquasabi; difficulty easy → medium; height [1,3] → [1,2]; firm difficulty,height (difficulty: Tropica medium / Aquasabi medium. height: Tropica 1-2 / Aquasabi 0.5-2 (overlap). light and growth disagree, unchanged.)
+- `spiky-moss`: +aquasabi; height [1,3] → [1,2]; firm height (height: Tropica 1-4 / Aquasabi 0.5-2 (overlap).)
+- `taiwan-moss`: +aquasabi; height [1,3] → [1,2]; firm height (height: Tropica 1-4 / Aquasabi 0.5-2 (overlap).)
+- `fissidens`: +aquasabi; firm co2 (co2: Tropica medium (helps) / Aquasabi yes. light: Tropica medium / Aquasabi low, unchanged.)
+- `mini-pellia`: +aquasabi; firm co2 (co2: Tropica medium (helps) / Aquasabi yes. light and difficulty disagree, unchanged.)
+- `riccia`: +aquasabi; firm light,co2,difficulty (light/co2/difficulty: Tropica medium/medium/medium / Aquasabi medium/yes/medium.)
+- `cryptocoryne-wendtii`: +liveaquaria; +flowgrow; firm ph; approx true → false (ph: Flowgrow 5-8 (C. wendtii 'Tropica') / LiveAquaria 6-8 (species))
+- `cryptocoryne-wendtii-green`: +liveaquaria; +aquasabi; firm t,ph (t: Aquasabi Green 59-86 tolerance / LiveAquaria 72-82; ph: Aquasabi Green 5-8 / LiveAquaria 6-8 (species page))
+- `cryptocoryne-wendtii-brown`: +liveaquaria; +flowgrow; +aquasabi; t [72,82] → [72,79]; firm t,ph,light,difficulty,co2 (t: Flowgrow braun 72-79 / LA 72-82; ph: 5-8 / 6-8; light, difficulty: Coop + LA low, easy; co2: Coop none / Aquasabi brown no)
+- `cryptocoryne-wendtii-red`: +liveaquaria; +flowgrow (species-level (no Red page): t Flowgrow wendtii 72-79 / LA 72-82; ph 5-8 / 6-8; light Coop low / LA low to moderate [v2.2 review: another cultivar page, not firmed])
+- `dwarf-sagittaria`: +liveaquaria; ph [6.5,8] → [6.5,7.5]; firm ph (ph: Flowgrow 5-9 / LiveAquaria 6.5-7.5)
+- `dwarf-hairgrass`: +liveaquaria; t [64,79] → [70,77]; firm t (t: Flowgrow 68-77 / LA 70-83; difficulty: LA + Tropica easy (Coop says medium))
+- `cryptocoryne-lucens`: +aquasabi; firm co2 (co2: Coop none / Aquasabi no)
+- `ozelot-sword`: +liveaquaria; +aquasabi; firm co2,height (ph: Flowgrow 5-7 / LA 6.5-7.5; co2: Coop none / Aquasabi no; height: LA max 16 / Flowgrow 8-20, Tropica 8-12+)
+- `red-flame-sword`: +liveaquaria; +aquasabi; height [8,16] → [8,12]; firm light,height (ph: Flowgrow 5-7 / LA 6.5-7.5; light: Coop + Aquasabi medium; height: LA max 11 / Flowgrow up to 12)
+- `rubin-sword`: +liveaquaria; firm height,difficulty (ph: Flowgrow 5-7 / LA 6.5-7.5; height: LA max 24 / Flowgrow up to 24; difficulty: Coop + LA easy)
+- `kleiner-baer`: +liveaquaria; ph [6,7.5] → [6.5,7.5]; height [8,12] → [10,18]; firm t,ph,light (t: Flowgrow 68-82 / LA 72-82; ph 5-7.5 / 6.5-7.5; light medium both; height disagrees: Flowgrow 10-12 / LA max 18)
+- `radican-sword`: +liveaquaria (LA page is E. cordifolius 'Marble Queen' (same species): t Flowgrow 68-82 / LA 72-82; ph 5-8 / 6.5-7.5; light medium both (Tropica low) [v2.2 review: another cultivar page, not firmed])
+- `marble-queen-sword`: +liveaquaria; firm ph,light; approx true → false (ph: Flowgrow 5-8 / LA 6.5-7.5; light: Flowgrow + LA medium (Coop low-medium))
+- `melon-sword`: +liveaquaria; t [68,82] → [65,79]; firm t,light (t: Flowgrow 59-79 / LA 65-82; light: Flowgrow + LA medium (Coop low-medium))
+- `lace-plant`: +liveaquaria (t: Flowgrow 63-81 / LA 72-82; ph: Flowgrow 4.5-6.5 / LA 6-7)
+- `banana-plant`: +liveaquaria; t [68,80] → [68,79]; firm t,light,height (t: Flowgrow 68-79 / LA 68-82; ph 6.5-7.2 / 6-7.2; light medium both (Coop low); height: Flowgrow 2-6 / LA max 6)
+- `pygmy-chain-sword`: +liveaquaria; ph [6,7.5] → [6.2,7.5]; firm ph,light,height (ph: Flowgrow 5-7.5 / LA 6.2-7.5; light medium both; height: Flowgrow 2.5-4 / Tropica 2-6 / LA max 6)
+- `sagittaria-platyphylla`: +liveaquaria; ph [6,8] → [6.5,7.5]; firm ph,light (t: Flowgrow 68-75 / LA 72-82; ph 5-8 / 6.5-7.5; light medium both)
+- `glossostigma`: +liveaquaria; t [68,79] → [72,79]; ph [5.5,7.5] → [6,7.5]; firm t,ph,light (t: Flowgrow 72-79 / LA 72-82; ph 4.5-7.5 / 6-7.5; light: Tropica + LA high)
+- `water-sprite`: +liveaquaria; height [6,14] → [6,12]; firm height,difficulty (height: Tropica 6-12+ / LA max 12; difficulty: Coop + LA easy (Tropica medium). ph not firmed: LA 5.5-6.5 looks narrow against Flowgrow 5-8)
+- `crinum-calamistratum`: +aquasabi; firm light (light: Coop + Aquasabi medium (Tropica low))
+- `marsilea`: +aquasabi; firm light (light: Coop + Aquasabi medium (Tropica low))
+- `utricularia-graminifolia`: +aquasabi; firm light (light: Tropica + Aquasabi medium)
+- `eriocaulon-vietnam`: +aquasabi; firm light,co2,difficulty,growth (Tropica + Aquasabi: medium light, CO2 helps/yes, medium difficulty and growth)
+- `ranunculus-inundatus`: +aquasabi; firm light,co2,difficulty (Tropica + Aquasabi: medium light, CO2 helps/yes, medium difficulty)
+- `whorled-pennywort`: +aquasabi; firm co2 (co2: Tropica medium / Aquasabi yes)
+- `hydrocotyle-tripartita-mini`: +aquasabi; growth medium → fast; firm light,difficulty,growth (Tropica + Aquasabi: medium light, medium difficulty, fast growth)
+- `rotala-rotundifolia`: +aquasabi; co2 helps → no; firm light,co2 (light: Flowgrow medium / Aquasabi medium / Tropica low; co2: Aquasabi Nein / Tropica Low)
+- `rotala-bonsai`: +aquasabi; firm light (light: Flowgrow high / Aquasabi medium / Tropica medium)
+- `rotala-vietnam`: +aquasabi; firm light (light: Flowgrow medium / Aquasabi medium)
+- `rotala-nanjenshan`: +aquasabi; +liveaquaria; ph [5.5,7] → [6.5,7.5]; firm light,t,ph (light: Flowgrow medium / Aquasabi medium / LiveAquaria medium; t: Flowgrow 72-82 / LiveAquaria 72-82; ph: Flowgrow 4.5-7.5 / LiveAquaria 6.5-7.5)
+- `ludwigia-repens`: +aquasabi; +liveaquaria; t [64,80] → [72,79]; ph [5.5,7.5] → [6.5,7.5]; firm light,t,ph; approx true → false (light: Flowgrow medium / Aquasabi medium / LiveAquaria medium; t: Flowgrow 72-79 / LiveAquaria 72-82; ph: Flowgrow 5-7.5 / LiveAquaria 6.5-7.5)
+- `ludwigia-super-red`: +aquasabi; co2 helps → no; firm light,co2 (light: Flowgrow medium / Aquasabi medium / Tropica low; co2: Aquasabi Nein / Tropica Low)
+- `ludwigia-rubin`: +aquasabi; firm co2 (co2: Aquasabi Nein / Tropica Low)
+- `ludwigia-arcuata`: +aquasabi; +liveaquaria; firm light (light: Flowgrow medium / Aquasabi medium / LiveAquaria medium; ph: Flowgrow 4.5-7 / LiveAquaria 6.5-7.5)
+- `ludwigia-sphaerocarpa`: +aquasabi; firm light (light: Flowgrow high / Aquasabi high)
+- `ludwigia-peruensis`: +liveaquaria (t: Flowgrow 72-77 / LiveAquaria 72-82; ph: Flowgrow 5-7 / LiveAquaria 6.5-7.5)
+- `alternanthera-reineckii-mini`: firm height (height: Tropica 5-10+cm / Flowgrow 2-12 in)
+- `alternanthera-reineckii-pink`: firm height (height: Tropica 20-30+cm / Flowgrow 8-15.5 in)
+- `limnophila-aromatica`: +aquasabi; light medium → high; firm light (light: Flowgrow high / Aquasabi high)
+- `water-wisteria`: +liveaquaria; t [72,82] → [75,82]; firm t,ph (t: Flowgrow 75-82 / LiveAquaria 74-82; ph: Flowgrow 6-7.5 / LiveAquaria 6.5-7.5)
+- `hygrophila-corymbosa`: +liveaquaria; ph [6,7.5] → [6.5,7.5]; firm ph (ph: Flowgrow 5.5-7.5 / LiveAquaria 6.5-7.5)
+- `hygrophila-pinnatifida`: +aquasabi; firm co2 (co2: Aquasabi Ja / Tropica Medium)
+- `hygrophila-araguaia`: +liveaquaria; t [72,82] → [75,82]; firm t (t: Flowgrow 75-82 / LiveAquaria 72-82; ph: Flowgrow 4.5-7 / LiveAquaria 6.5-7.5)
+- `hygrophila-53b`: +aquasabi; firm co2 (co2: Aquasabi Nein / Tropica Low)
+- `myriophyllum-mattogrossense`: +aquasabi; firm co2 (co2: Aquasabi Ja / Tropica Medium)
+- `cabomba-caroliniana`: +liveaquaria; firm light (t: Flowgrow 68-77 / LiveAquaria 72-82; ph: Flowgrow 5-7 / LiveAquaria 6.5-7.5; light: Flowgrow medium / LiveAquaria medium)
+- `anacharis`: +liveaquaria; t [60,77] → [68,75]; firm t,ph (t: Flowgrow 68-75 / LiveAquaria 59-82; ph: Flowgrow 5-9 / LiveAquaria 6.5-7.5)
+- `hornwort`: +liveaquaria; firm t,ph (t: Flowgrow 50-86 / LiveAquaria 59-86; ph: Flowgrow 6-9 / LiveAquaria 6-7.5)
+- `bacopa-caroliniana`: +liveaquaria; ph [6,7.5] → [6.5,7.5]; firm ph (ph: Flowgrow 5-7.5 / LiveAquaria 6.5-7.5)
+- `bacopa-monnieri`: +liveaquaria; firm ph (ph: Flowgrow 5-9 / LiveAquaria 6.5-7.5)
+- `ammannia-gracilis`: +aquasabi; firm light (light: Flowgrow medium / Aquasabi medium)
+- `mayaca-fluviatilis`: +aquasabi; firm light,difficulty (light: Flowgrow medium / Aquasabi medium / Tropica medium; difficulty: Flowgrow medium / Tropica medium)
+- `lobelia-cardinalis`: +aquasabi; +liveaquaria; t [65,79] → [72,79]; firm t,light (t: Flowgrow 72-79 / LiveAquaria 68-84; light: Flowgrow medium / Aquasabi medium / Tropica low / LiveAquaria medium)
+- `brazilian-pennywort`: +aquasabi; light low → medium; firm light (light: Flowgrow medium / Aquasabi medium)
+- `creeping-jenny`: +aquasabi; firm light (light: Flowgrow medium / Aquasabi medium)
+- `bacopa-australis`: height [2,12] → [4,15.5]; firm height (height: Tropica 5-30+cm / Flowgrow 4-15.5 in)
+- `downoi`: firm difficulty (difficulty: Flowgrow medium / Tropica medium)
+- `blyxa-japonica`: +aquasabi; firm co2 (co2: Aquasabi Ja / Tropica Medium)
+- `staurogyne-repens`: +aquasabi; co2 helps → no; firm light,co2,difficulty (light: Flowgrow medium / Aquasabi medium / Tropica low; co2: Aquasabi Nein / Tropica Low; difficulty: Flowgrow easy / Tropica easy)
+- `alternanthera-rosanervig`: firm height (height: Tropica 5-20+cm / Flowgrow 4-15.5 in)
+- `ammannia-pedicellata`: +aquasabi; firm light (light: Flowgrow medium / Aquasabi medium)
+- `cuphea-anagalloidea`: +aquasabi; firm light (light: Flowgrow high / Aquasabi high)
+- `hottonia-palustris`: +aquasabi; firm light (light: Flowgrow medium / Aquasabi medium / Tropica low)
+- `willow-hygro`: +liveaquaria; ph [6,7.5] → [6.5,7.5]; firm t,ph (t: Flowgrow 75-82 / LiveAquaria 72-82; ph: Flowgrow 5-8 / LiveAquaria 6.5-7.5)
+- `ludwigia-brevipes`: +aquasabi; firm light (light: Flowgrow medium / Aquasabi medium)
+- `ludwigia-atlantis`: +aquasabi; firm light (light: Flowgrow medium / Aquasabi medium)
+- `pogostemon-broad-leaf`: +aquasabi; firm light (light: Flowgrow high / Aquasabi high)
+- `rotala-ceylon`: +aquasabi; firm light (light: Flowgrow medium / Aquasabi medium)
+- `staurogyne-bihar`: +aquasabi; firm light (light: Flowgrow medium / Aquasabi medium)
+
+### Now Fully Two-Source (8)
+
+`cryptocoryne-wendtii`, `dwarf-sagittaria`, `java-fern`, `anubias-nana`, `anubias-petite`, `anubias-coffeefolia`, `anubias-caladiifolia`, `anubias-glabra`.
+
+### Still Approximate (176)
+
+`rotala-rotundifolia`, `rotala-colorata`, `rotala-blood-red`, `rotala-pearl`, `rotala-tulunadensis`, `rotala-macrandra-variegated`, `rotala-mini-butterfly`, `rotala-vietnam`, `rotala-florida`, `rotala-orange-juice`, `rotala-sunset`, `rotala-nanjenshan`, `ludwigia-super-red`, `ludwigia-mini-super-red`, `ludwigia-palustris`, `ludwigia-arcuata`, `ludwigia-sphaerocarpa`, `ludwigia-cuba`, `ludwigia-pantanal`, `ludwigia-senegalensis`, `ludwigia-peruensis`, `alternanthera-reineckii`, `alternanthera-lilacina`, `alternanthera-sessilis`, `limnophila-sessiliflora`, `limnophila-aromatica`, `limnophila-hippuridoides`, `limnophila-rugosa`, `hygrophila-araguaia`, `hygrophila-53b`, `pogostemon-erectus`, `pogostemon-kimberley`, `pogostemon-yatabeanus`, `myriophyllum-golden`, `myriophyllum-tuberculatum`, `parrots-feather`, `cabomba-caroliniana`, `cabomba-furcata`, `bacopa-colorata`, `hedyotis-salzmannii`, `proserpinaca-palustris`, `didiplis-diandra`, `lindernia-rotundifolia`, `lobelia-cardinalis`, `brazilian-pennywort`, `creeping-jenny`, `cryptocoryne-flamingo`, `cryptocoryne-willisii`, `cryptocoryne-pontederiifolia`, `cryptocoryne-cordata`, `lagenandra-meeboldii`, `cryptocoryne-wendtii-red`, `cryptocoryne-wendtii-brown`, `cryptocoryne-affinis`, `cryptocoryne-walkeri`, `cryptocoryne-pygmaea`, `cryptocoryne-purpurea`, `cryptocoryne-moehlmannii`, `cryptocoryne-green-gecko`, `cryptocoryne-tonkinensis`, `cryptocoryne-aponogetifolia`, `cryptocoryne-hudoroi`, `cryptocoryne-cordata-rosanervig`, `kleiner-baer`, `vesuvius-sword`, `radican-sword`, `melon-sword`, `dwarf-amazon-sword`, `vallisneria-nana`, `dwarf-lily`, `banana-plant`, `barclaya-longifolia`, `nymphoides-taiwan`, `green-tiger-lotus`, `aponogeton-capuronii`, `aponogeton-rigidifolius`, `aponogeton-natans`, `crinum-natans`, `eriocaulon-vietnam`, `tonina-fluviatilis`, `echinodorus-reni`, `echinodorus-barthii`, `echinodorus-rose`, `echinodorus-uruguayensis`, `giant-hairgrass`, `umbrella-hairgrass`, `vallisneria-red`, `lilaeopsis-mauritiana`, `sagittaria-platyphylla`, `syngonanthus-macrocaulon`, `ammannia-crassicaulis`, `ammannia-pedicellata`, `ammannia-senegalensis`, `bacopa-salzmannii`, `cabomba-aquatica`, `cuphea-anagalloidea`, `elodea-canadensis`, `heteranthera-dubia`, `hottonia-palustris`, `hygrophila-compact`, `hygrophila-stricta`, `hygrophila-tiger`, `limnophila-heterophylla`, `limnophila-vietnam`, `ludwigia-brevipes`, `ludwigia-inclinata`, `ludwigia-ovalis`, `ludwigia-white`, `ludwigia-atlantis`, `ludwigia-repens-red`, `murdannia-keisak`, `myriophyllum-simulans`, `najas-indica`, `pogostemon-broad-leaf`, `potamogeton-gayi`, `rotala-mexicana`, `rotala-ramosior`, `rotala-bangladesh`, `rotala-spoon-leaf`, `rotala-ceylon`, `staurogyne-bihar`, `lindernia-india`, `hygrophila-ceylon`, `elatine-hydropiper`, `marsilea-minuta`, `littorella-uniflora`, `hydrocotyle-mini`, `hydrocotyle-tripartita-mini`, `staurogyne-porto-velho`, `java-fern-needle`, `java-fern-philippine`, `anubias-gigantea`, `anubias-pinto`, `anubias-golden`, `anubias-heterophylla`, `anubias-mini-coin`, `anubias-coin-leaf`, `anubias-kirin`, `anubias-nangi`, `anubias-white`, `bucephalandra-black-pearl`, `bucephalandra-needle-leaf`, `bucephalandra-brownie-ghost`, `bucephalandra-wavy-green`, `bucephalandra-red`, `bucephalandra-theia`, `bucephalandra-skeleton-king`, `bucephalandra-godzilla`, `bucephalandra-lamandau`, `java-fern-petite`, `java-fern-latifolia`, `java-fern-fork-leaf`, `bolbitis-baby-leaf`, `blyxa-aubertii`, `water-sprite-broad`, `peacock-moss`, `subwassertang`, `mini-pellia`, `pearl-moss`, `willow-moss`, `singapore-moss`, `mini-christmas-moss`, `fissidens-nobilis`, `riccardia-graeffei`, `duckweed`, `water-lettuce`, `mosaic-plant`, `ricciocarpus`, `floating-water-sprite`, `water-hyacinth`, `azolla`, `wolffia`, `american-frogbit`, `european-frogbit`, `salvinia-natans`, `salvinia-auriculata`.

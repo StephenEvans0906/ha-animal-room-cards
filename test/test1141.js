@@ -22,6 +22,9 @@ const EXPLAIN = {
   "axolotl": "Bronze Cory 2.5→3 in: the Cory Tank is fuller (the axolotl was already a conflict there)",
   "bristlenose-pleco": "Bronze Cory 2.5→3 in: 20 gal tanks with Albino Corys now show crowding (already too small for a Bristlenose)",
   "tiger-barb": "Bronze Cory 2.5→3 in: 20 gal tanks with Albino Corys now show crowding (already too small for Tiger Barbs)",
+  // guide v2.1 tankmate fixes (test1166): kept with their own kind only, and kinds that fight
+  "electric-blue-crayfish": "solo: big crayfish are kept with their own kind only (they catch fish at night): a conflict in the Bichir and Axolotl tanks",
+  "dwarf-gourami": "clash: male bettas and dwarf gouramis fight (both labyrinth fish): a conflict in the Betta Sorority",
   "fancy-goldfish": "Bronze Cory 2.5→3 in and Fancy Goldfish high temperature 74→72 °F (Aquarium Co-Op): crowding and a range note in 20 gal tanks (already a conflict)",
 };
 const changed = [], unexplained = [];
@@ -35,7 +38,9 @@ for (const [k, o] of Object.entries(old.fit)) {
 }
 assert.deepStrictEqual(unexplained, [], "unexplained Will It Fit? changes:\n" + unexplained.join("\n"));
 assert.ok(changed.length / Object.keys(old.fit).length < 0.02, `under 2% of results change (${changed.length} of ${Object.keys(old.fit).length})`);
-// Stephen's own tanks: no verdict changes at all except the ram in the sorority (a warmer-water fish that doesn't fit there)
+// Stephen's own tanks: no verdict changes except the ram in the sorority (a warmer-water fish that doesn't fit there) and the
+// v2.1 tankmate fixes (a big crayfish with the bichir or the axolotl, goldfish with the axolotl, tiger barbs
+// with the crayfish, a dwarf gourami with the bettas)
 const mine = changed.filter((k) => ["sorority", "crayfish", "guppy", "bichir", "axolotl", "murder"].includes(k.split("|")[0]));
-assert.deepStrictEqual(mine, ["sorority|german-blue-ram"], "Stephen's tanks: " + mine.join(", "));
+assert.deepStrictEqual(mine.sort(), ["axolotl|electric-blue-crayfish", "axolotl|fancy-goldfish", "bichir|electric-blue-crayfish", "crayfish|tiger-barb", "sorority|dwarf-gourami", "sorority|german-blue-ram"], "Stephen's tanks: " + mine.join(", "));
 console.log(`test1141 ok (${changed.length} of ${Object.keys(old.fit).length} Will It Fit? results changed, all explained)`);

@@ -368,7 +368,7 @@ const gearBadge = (due) => {
   return [part(sl, "Overdue"), part(st, st.every((g) => g.never) ? "Never Logged" : "Due")].filter(Boolean).join(" · ") + (more > 0 ? ` +${more}` : "");
 };
 // species tips, most serious first (app/www/species.js warnings)
-const SP_ORDER = ["water", "pred", "nip", "aggr", "size", "school", "range"];
+const SP_ORDER = ["water", "solo", "pred", "clash", "nip", "aggr", "size", "school", "range"];
 // Tank editor list rows: each list is fields per row with + Add and ✕, no typed formats.
 const rowX = `<button type="button" class="rx" data-rx="1" aria-label="Remove Row">✕</button>`;
 // a temperature target shown in °C remembers its stored °F, so a save with the box untouched keeps it exactly
@@ -5941,6 +5941,8 @@ class FishRoomCard extends RoomCardBase {
       case "aggr": return `${p(w.s)} are aggressive and may bully ${this._spList(w.victims.slice(0, 3))}`;
       case "nip": return `${p(w.s)} nip fins; ${this._spList(w.victims.slice(0, 3))} have long fins`;
       case "pred": return `${p(w.s)} may eat ${this._spList(w.victims.slice(0, 3))}`;
+      case "solo": return `${p(w.s)} are best kept with their own kind only, not with ${this._spList(w.victims.slice(0, 3))}`;
+      case "clash": return `${p(w.s)} and ${this._spList(w.victims.slice(0, 3))} tend to fight`;
       case "range": return `${this._spKName(w.k)} target ${this._spRange(w.k, w.target)} is outside what ${p(w.s)} want (${this._spRange(w.k, w.want)})`;
       default: return "";
     }
@@ -7300,6 +7302,8 @@ Object.assign(FishRoomCard.prototype, {
       case "aggr": return x.dir === "it" ? `${P} are aggressive and may bully ${your}.` : `${cap(your)} ${v("is", "are")} aggressive and may bully ${P}.`;
       case "nip": return x.dir === "it" ? `${P} nip fins; ${your} ${v("has", "have")} long fins.` : `${cap(your)} ${v("nips", "nip")} fins; ${P} have long fins.`;
       case "pred": return x.dir === "it" ? `${P} may eat ${your}.` : `${cap(your)} may eat ${P}.`;
+      case "solo": return x.dir === "it" ? `${P} are best kept with their own kind only, not with ${your}.` : `${cap(your)} ${v("is", "are")} best kept with ${v("its", "their")} own kind only.`;
+      case "clash": return `${P} and ${your} tend to fight.`;
       case "mouth": return x.dir === "it" ? `${P} grow to ${inch(s.sz, x.about)} and can swallow your ${sized(x.mates)}.` : `Your ${sized(x.mates, x.about)} can swallow ${P} (${inch(s.sz)}).`;
       case "rivals": return `Two aggressive kinds: watch for fights with ${your}.`;
       case "pushy": { const how = x.temp === "aggressive" ? "aggressive" : x.temp === "mixed" ? "rougher" : "semi-aggressive"; return x.dir === "it" ? `${P} are ${how} and may push around ${your}, half their size or less.` : `${cap(your)} ${v("is", "are")} ${how} and may push ${P} around.`; }
