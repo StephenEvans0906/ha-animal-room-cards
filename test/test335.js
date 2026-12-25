@@ -92,16 +92,16 @@ const wpRow = (h, k) => h.qa('#rows_wp .erow[data-row="wp"]').find((r) => r.quer
     h.set("ed_name", "Shrimp Box"); h.$("wcq0").click(); await tick();
     h.q('[data-addrow="ls"]').click(); await tick();
     const row = h.qa('#rows_ls .erow[data-row="ls"]').pop();
-    h.set(row.querySelector(".r-name"), "Blue Dream"); h.set(row.querySelector(".r-count"), "10"); await tick();
-    assert.ok(txt(row.querySelector(".spline")).includes("Link To Neocaridina Shrimp?"), txt(row.querySelector(".spline")));
+    h.set(row.querySelector(".r-name"), "Red Cherry"); h.set(row.querySelector(".r-count"), "10"); await tick();
+    assert.ok(txt(row.querySelector(".spline")).includes("Link To Cherry Shrimp?"), txt(row.querySelector(".spline")));
     row.querySelector("[data-spset]").click(); await tick();
     h.$("spuse").click(); await tick();
     assert.strictEqual(h.last(), "✅ Suggested Targets Filled In · Saves With The Tank");
     assert.ok(wpRow(h, "gh") && wpRow(h, "gh").querySelector(".r-lo").value !== "", "GH filled in the form");
     h.$("edsave").click(); await tick(600);
     const t = h.tank("Shrimp Box");
-    assert.strictEqual(t.livestock.find((x) => x.name === "Blue Dream").species, "neocaridina-shrimp", "link on the row the Added entry made: " + JSON.stringify(t.livestock));
-    assert.strictEqual(t.livestock.find((x) => x.name === "Blue Dream").count, 10);
+    assert.strictEqual(t.livestock.find((x) => x.name === "Red Cherry").species, "neocaridina-shrimp", "link on the row the Added entry made: " + JSON.stringify(t.livestock));
+    assert.strictEqual(t.livestock.find((x) => x.name === "Red Cherry").count, 10);
     assert.ok(t.waterParams.some((p) => p.k === "gh" && p.lo != null), "targets saved with the tank");
   }
   // an old °C choice on the phone: still °F (US units only, Stephen 24 Dec 2026), saved in °F
@@ -141,7 +141,7 @@ const wpRow = (h, k) => h.qa('#rows_wp .erow[data-row="wp"]').find((r) => r.quer
   // the public API for onboarding
   {
     const h = await boot({});
-    assert.strictEqual(h.card.speciesSearch("blue dream")[0].id, "neocaridina-shrimp");
+    assert.strictEqual(h.card.speciesSearch("red cherry")[0].id, "neocaridina-shrimp");
     const s = h.card.suggestTargets(["discus", "neon-tetra"]);
     assert.ok(s.conflicts.includes("Discus want 82–86°F; Neon Tetras want 70–79°F"), JSON.stringify(s.conflicts));
     const s2 = h.card.suggestTargets(["neon-tetra", "bronze-cory"]);

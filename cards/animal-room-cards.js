@@ -5570,7 +5570,7 @@ class FishRoomCard extends RoomCardBase {
     return `<div class="spcard" role="region" aria-label="Care Card: ${esc(sp.n)}"><div class="plhh"><span><b>${esc(sp.n)}</b><br><i class="muted small">${esc(sp.sci || "")}</i></span><button type="button" class="link" id="spclose">Close</button></div>
       ${sp.note ? `<div class="spnote">${esc(sp.note)}</div>` : ""}
       <div class="spgrid">${rows.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("")}</div>
-      <div class="muted small">Typical ranges from common care guides${u.size ? "; ≈ marks values the guides agree on less" : ""}. Not linked right? Change it in ✏️ Edit.</div></div>`;
+      <div class="muted small">Typical ranges from common care guides${u.size ? "; ≈ marks values the guides agree on less" : ""}. Not linked right? Change it in ✏️ Edit.</div>${(() => { const S = this._sp(), src = S && S.sources ? S.sources(sp) : null; return src && src.line ? `<div class="muted small spsrc">${esc(src.line)}</div>` : ""; })()}</div>`;
   }
   // under the tank popup's livestock: the care card open, matches to accept, and the tips
   _spTipsHtml(t) {

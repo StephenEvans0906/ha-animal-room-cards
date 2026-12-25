@@ -364,6 +364,17 @@
     .filter((x) => x.res)
     .sort((a, b) => a.res.score - b.res.score || a.i - b.i)
     .map(({ key, name, res }) => ({ key, name, res }));
-  root.SpeciesData = { _v: 1, load, get list() { return LIST; }, byId, search, match, overlap, warnings, fit, fitRank, plural, norm, tokens, dist, RANGE_KEYS };
+  // where an entry was checked (test1140): its src keys ("sf:petitella-bleheri") through window.SPECIES_SOURCES (species-data.js)
+  // → {sites: [{key, name, url}], checked: "2026-12", line: "Sources: Seriously Fish, FishBase · Checked Dec 2026"} or null
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const sources = (sp) => {
+    const s = typeof sp === "string" ? byId(sp) : sp, T = root.SPECIES_SOURCES || {};
+    if (!s || !Array.isArray(s.src) || !s.src.length) return null;
+    const sites = s.src.map((k) => { const i = String(k).indexOf(":"), site = T[String(k).slice(0, i)]; return site && i > 0 ? { key: k, name: site.name, url: site.url + String(k).slice(i + 1) + (site.end || "") } : null; }).filter(Boolean);
+    const m = /^(\d{4})-(\d{2})$/.exec(String(s.checked || "")), when = m ? `${MON[+m[2] - 1]} ${m[1]}` : "";
+    const names = [...new Set(sites.map((x) => x.name))];
+    return { sites, checked: s.checked || "", line: [names.length ? `Sources: ${names.join(", ")}` : "", when ? `Checked ${when}` : ""].filter(Boolean).join(" · ") };
+  };
+  root.SpeciesData = { _v: 1, load, get list() { return LIST; }, byId, search, match, overlap, warnings, fit, fitRank, plural, norm, tokens, dist, sources, RANGE_KEYS };
   load(root.SPECIES_DATA);
 })();

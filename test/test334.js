@@ -2,7 +2,7 @@
 // species chip and care card, tips (hide one, turn them all off, Undo), escaping, archived tanks, no data = nothing.
 const assert = require("assert");
 const { boot, rec, tick, txt, P } = require("./species-boot.js");
-const tank = (extra = {}) => rec(extra.name || "Community", { id: "t1", name: "Community", group: "Fish", wcDays: 0, volume: 10, volumeUnit: "gal", waterParams: [{ k: "temp", lo: 82, hi: 86 }, { k: "ph", lo: 6.5, hi: 7.5 }], livestock: [{ name: "Neons", count: 3 }, { name: "Blue Dream", count: 20 }, { name: "Mystery Fish", count: 1 }], ...extra });
+const tank = (extra = {}) => rec(extra.name || "Community", { id: "t1", name: "Community", group: "Fish", wcDays: 0, volume: 10, volumeUnit: "gal", waterParams: [{ k: "temp", lo: 82, hi: 86 }, { k: "ph", lo: 6.5, hi: 7.5 }], livestock: [{ name: "Neons", count: 3 }, { name: "Red Cherry", count: 20 }, { name: "Mystery Fish", count: 1 }], ...extra });
 (async () => {
   {
     const h = await boot({ tanks: [tank()] });
@@ -12,12 +12,12 @@ const tank = (extra = {}) => rec(extra.name || "Community", { id: "t1", name: "C
     assert.ok(!h.q(".sptips"), "no tips before anything is linked");
     rv.click(); await tick();
     const rows = h.qa(".sprow").map(txt);
-    assert.ok(rows.some((x) => x.includes("Neons → Neon Tetra")) && rows.some((x) => x.includes("Blue Dream → Neocaridina Shrimp")), "both matches listed: " + rows);
+    assert.ok(rows.some((x) => x.includes("Neons → Neon Tetra")) && rows.some((x) => x.includes("Red Cherry → Cherry Shrimp")), "both matches listed: " + rows);
     assert.ok(!rows.some((x) => x.includes("Mystery Fish")), "a name the guide doesn't know isn't listed");
     // Not This: remembered on this phone, Undo brings it back
-    h.q('[data-spno="Blue Dream"]').click(); await tick();
-    assert.ok(/^✅ Won't Suggest Neocaridina Shrimp For Blue Dream Again$/.test(h.last()), h.last());
-    assert.ok(!h.modal().includes("Blue Dream → "), "not suggested any more");
+    h.q('[data-spno="Red Cherry"]').click(); await tick();
+    assert.ok(/^✅ Won't Suggest Cherry Shrimp For Red Cherry Again$/.test(h.last()), h.last());
+    assert.ok(!h.modal().includes("Red Cherry → "), "not suggested any more");
     assert.ok(h.w.localStorage.getItem("fishroom/species.no").includes("Neocaridina".toLowerCase().slice(0, 0) + "neocaridina-shrimp"), "kept on this device");
     await h.undo();
     assert.strictEqual(h.last(), "↩️ Undone: Suggestion Back");
@@ -28,7 +28,7 @@ const tank = (extra = {}) => rec(extra.name || "Community", { id: "t1", name: "C
     const row = h.tank("Community").livestock.find((x) => x.name === "Neons");
     assert.strictEqual(row.species, "neon-tetra", "species saved on the row: " + JSON.stringify(row));
     assert.strictEqual(row.count, 3, "count kept");
-    assert.ok(h.tank("Community").livestock.every((x) => ["Neons", "Blue Dream", "Mystery Fish"].includes(x.name)), "no name changed");
+    assert.ok(h.tank("Community").livestock.every((x) => ["Neons", "Red Cherry", "Mystery Fish"].includes(x.name)), "no name changed");
     assert.strictEqual(h.last(), "✅ Linked To The Species Guide: Neons → Neon Tetra");
     // the row shows its species; tips now show
     const chip = h.q("[data-spinfo]"); assert.ok(chip && txt(chip).includes("Neon Tetra"), "species chip on the row");
@@ -59,7 +59,7 @@ const tank = (extra = {}) => rec(extra.name || "Community", { id: "t1", name: "C
     if (!h.$("spyesall")) { h.$("spreview").click(); await tick(); }
     h.$("spyesall").click(); await tick(150);
     const ls = h.tank("Community").livestock;
-    assert.strictEqual(ls.find((x) => x.name === "Blue Dream").species, "neocaridina-shrimp"); assert.strictEqual(ls.find((x) => x.name === "Neons").species, "neon-tetra");
+    assert.strictEqual(ls.find((x) => x.name === "Red Cherry").species, "neocaridina-shrimp"); assert.strictEqual(ls.find((x) => x.name === "Neons").species, "neon-tetra");
     assert.strictEqual(h.last(), "✅ Linked To The Species Guide: 2 Rows");
   }
   // user text is escaped; an archived tank shows the care chip but no tips; no species data loaded = nothing at all

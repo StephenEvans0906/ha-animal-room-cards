@@ -4,7 +4,7 @@ const S = require("./species-load.js")();
 const m = (q) => (S.match(q) || {}).id || null;
 const cases = {
   "Neon Tetra": "neon-tetra", "neons": "neon-tetra", "Neon Tetras": "neon-tetra", "Neon Tetre": "neon-tetra", "neon  tetra!!": "neon-tetra",
-  "Blue Dream": "neocaridina-shrimp", "Blue Dream Shrimp": "neocaridina-shrimp", "Cherry Shrimp": "neocaridina-shrimp", "RCS": "neocaridina-shrimp", "Yellow Shrimp": "neocaridina-shrimp", "Orange Sunkist": "neocaridina-shrimp",
+  "Blue Dream": "blue-dream-shrimp", "Blue Dream Shrimp": "blue-dream-shrimp", "Cherry Shrimp": "neocaridina-shrimp", "RCS": "neocaridina-shrimp", "Yellow Shrimp": "yellow-neocaridina-shrimp", "Orange Sunkist": "orange-sunkist-shrimp", "Red Cherry": "neocaridina-shrimp",
   "Halfmoon Betta": "betta", "Betta Fish": "betta", "Female Betta": "betta", "Bettas": "betta", "Koi Betta": "betta",
   "BN Pleco": "bristlenose-pleco", "Bristlenose": "bristlenose-pleco", "Albino Bristlenose": "bristlenose-pleco",
   "Guppies": "guppy", "Mollies": "molly", "Dalmatian Molly": "molly", "Platies": "platy", "Mickey Mouse Platy": "platy",
@@ -34,8 +34,8 @@ assert.notStrictEqual(m("Yellow Gourami"), "neocaridina-shrimp", "Yellow Gourami
 // search lists several, best first, with the name that matched
 const r = S.search("cory", 30);
 assert.ok(r.length >= 5 && r.every((x) => x.g === "Fish"), "cory lists many corydoras");
-const bd = S.search("blue dream")[0];
-assert.strictEqual(bd.id, "neocaridina-shrimp"); assert.strictEqual(bd.via, "Blue Dream", "via says which name matched");
+const bd = S.search("rcs")[0];
+assert.strictEqual(bd.id, "neocaridina-shrimp"); assert.strictEqual(bd.via, "RCS", "via says which name matched");
 assert.ok(S.search("tetra", 50).length >= 15, "a kind word lists the kind");
 assert.strictEqual(S.search("").length, 0, "empty search: nothing");
 assert.ok(S.search("x".repeat(500)).length === 0, "long nonsense: nothing, no error");
@@ -44,7 +44,7 @@ assert.strictEqual(S.plural(S.byId("neon-tetra")), "Neon Tetras");
 assert.strictEqual(S.plural(S.byId("discus")), "Discus");
 assert.strictEqual(S.plural(S.byId("molly")), "Mollies");
 assert.strictEqual(S.plural(S.byId("kuhli-loach")), "Kuhli Loaches");
-assert.strictEqual(S.plural(S.byId("neocaridina-shrimp")), "Neocaridina Shrimp");
+assert.strictEqual(S.plural(S.byId("neocaridina-shrimp")), "Cherry Shrimp");
 assert.strictEqual(S.plural(S.byId("otocinclus")), "Otocinclus");
 // fast enough to run on every keystroke (300 typed names well under a second)
 const t0 = Date.now(); for (let i = 0; i < 300; i++) S.match(["neon tetras", "blue dream shrimp", "bristlenos pleco"][i % 3] + " q" + i.toString(36).replace(/\d/g, "z")); // (each different: no cache)
