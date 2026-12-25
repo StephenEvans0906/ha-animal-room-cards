@@ -753,7 +753,7 @@
     objs[pages - 1] = `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(" ")}] /Count ${kids.length} >>`;
     const d = new Date(), z = (n) => String(n).padStart(2, "0");
     const u16 = (t) => "<FEFF" + [...String(t)].map((ch) => { const c = ch.codePointAt(0); const h = (n) => n.toString(16).toUpperCase().padStart(4, "0"); if (c < 0x10000) return h(c); const v = c - 0x10000; return h(0xD800 + (v >> 10)) + h(0xDC00 + (v & 0x3FF)); }).join("") + ">";
-    const info = obj(`<< /Title ${u16(doc.title || "Tank Journal")} /Creator (Siphon) /Producer (Siphon Tank Journal) /CreationDate (D:${d.getUTCFullYear()}${z(d.getUTCMonth() + 1)}${z(d.getUTCDate())}${z(d.getUTCHours())}${z(d.getUTCMinutes())}${z(d.getUTCSeconds())}Z) >>`);
+    const info = obj(`<< /Title ${u16(doc.title || "Tank Journal")} /Creator ${pstr(win(doc.creator || "Siphon"))} /Producer ${pstr(win(doc.producer || "Siphon Tank Journal"))} /CreationDate (D:${d.getUTCFullYear()}${z(d.getUTCMonth() + 1)}${z(d.getUTCDate())}${z(d.getUTCHours())}${z(d.getUTCMinutes())}${z(d.getUTCSeconds())}Z) >>`);
     let out = "%PDF-1.4\n%\u00E2\u00E3\u00CF\u00D3\n";
     const offs = [];
     objs.forEach((body, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${body}\nendobj\n`; });
