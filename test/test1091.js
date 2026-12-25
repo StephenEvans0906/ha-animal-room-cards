@@ -36,7 +36,11 @@ assert.ok(/closed testing on Google Play and in review for the App Store/.test(s
 for (const c of [cork, leaf]) {
   assert.strictEqual(sq(c.querySelector(".status").textContent), "Coming Soon");
   assert.ok(!c.querySelector('a[href*="play.google"], a[href*="apps.apple"], [data-store]'), "no store links yet");
-  assert.ok(/privacy policy will be published here before launch/.test(c.textContent), "privacy policy: before launch");
+}
+// each room app links its own privacy policy, and the page exists in the site
+for (const [c, href] of [[cork, "reptile-privacy.html"], [leaf, "isopod/privacy.html"]]) {
+  assert.ok(c.querySelector(`a[href="${href}"]`), `privacy link ${href}`);
+  assert.ok(fs.existsSync(path.join(SITE, href)), `privacy page ${href} exists`);
 }
 // the matched icons are the approved ones (docs/design/icons), Siphon's from store/
 for (const n of ["siphon", "corkbark", "leaflitter"]) assert.ok(fs.statSync(path.join(SITE, `assets/studio/${n}-256.png`)).size > 5000, `${n} icon`);
