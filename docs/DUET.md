@@ -17,7 +17,13 @@ You're testing the Siphon fish-tank app in the repo StephenEvans0906/ha-animal-r
    - Save the report as `reports/<YYYY-MM-DD>-<item letter or round>.md`, with your repro files next to it in `reports/<same name>/`.
    - Commit them to the branch `duet-reports`; it already exists; fetch it first. Push only that branch, and only files under `reports/`.
    - Tell Stephen in one line after each push ("Report pushed: reports/<name>.md"), and keep going.
-6. When the queue is done, finish with one line per item: its report file and its worst finding.
+6. **Parallel sessions:** several Duet sessions may run at once, each told one item ("run D3"). Then:
+   - Run only your item.
+   - Write only under `reports/<date>-<your item>*`.
+   - Push with `git pull --rebase origin duet-reports`, then push. If the push is refused, repeat up to 5 times.
+   - Never force-push, and never edit another session's files.
+   - Use your own scratch folder, and your own ports for any local server: 8700 + your item number (D3 → 8703).
+7. When the queue is done, finish with one line per item: its report file and its worst finding.
    - If you can't push, give the report in chat as before.
 
 ## Queue
