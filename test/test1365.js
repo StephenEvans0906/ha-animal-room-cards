@@ -43,19 +43,19 @@ const M = require("../apps/reptile/www/rmodel.js"), RG = require("../apps/reptil
   await click("#toastgo"); await sleep(30);
   assert.strictEqual(toast(), "✅ Arrival Checklist Started"); assert.ok(undoShown());
   assert.strictEqual($("#ptitle") ? $("#ptitle").textContent : $(".apage .appbar h1, .apage h1").textContent, "Noodle");
-  const BP = RG.byId("ball-python");
+  const BP = RG.byId("ball-python"), AB = BP.unc.includes("day") ? "About " : "";
   const want = M.arrivalSteps({ group: "snake", stage: "juv", trackWeight: true, feedMode: "schedule" }, BP, { others: true });
   const rows = $$('main [data-act="arrstep"]');
   const sp = (t) => t.replace(/\u00a0/g, " ");
   assert.deepStrictEqual(rows.map((r) => sp(r.querySelector("b").textContent)), want.map((s) => s.t), "the steps from the guide entry");
-  assert.strictEqual(rows[0].querySelector("b").textContent, `Set Warm Side To About ${BP.day[1]}\u00a0°F`, "no line break before °F");
+  assert.strictEqual(rows[0].querySelector("b").textContent, `Set Warm Side To ${AB}${BP.day[1]}\u00a0°F`, "no line break before °F");
   assert.ok(rows.every((r) => r.getAttribute("aria-pressed") === "false"));
   assert.ok(/0 Of 6 Done/.test(card().textContent));
   assert.strictEqual(step("feed").querySelector(".arrdue").textContent, "Day 7 · Dec 31");
   assert.strictEqual(step("weigh").querySelector(".arrdue").textContent, "Arrival Day · Dec 24");
   // check / uncheck with toasts and Undo
   await click(step("heat"));
-  assert.strictEqual(toast(), `✅ Done: Set Warm Side To About ${BP.day[1]} °F`); assert.ok(undoShown());
+  assert.strictEqual(toast(), `✅ Done: Set Warm Side To ${AB}${BP.day[1]} °F`); assert.ok(undoShown());
   assert.strictEqual(step("heat").getAttribute("aria-pressed"), "true");
   assert.strictEqual(D.activeElement, step("heat"), "focus stays on the step after the re-render");
   assert.strictEqual(step("heat").querySelector(".arrwhen").textContent, "Done Dec 24", "a checked step shows when");
@@ -63,7 +63,7 @@ const M = require("../apps/reptile/www/rmodel.js"), RG = require("../apps/reptil
   assert.ok(step("rh").textContent.startsWith(want.find((s) => s.k === "rh").t), "the name starts with the label");
   await click("#toastact"); await sleep(30); assert.strictEqual(step("heat").getAttribute("aria-pressed"), "false", "Undo unchecks");
   await click(step("heat")); await click(step("heat"));
-  assert.strictEqual(toast(), `↩️ Not Done: Set Warm Side To About ${BP.day[1]} °F`); assert.ok(undoShown());
+  assert.strictEqual(toast(), `↩️ Not Done: Set Warm Side To ${AB}${BP.day[1]} °F`); assert.ok(undoShown());
   await click(step("heat")); assert.strictEqual(step("heat").getAttribute("aria-pressed"), "true");
   // First Feeding: logs a feed; Undo removes both
   assert.strictEqual(logs("Noodle", "feed"), 0);

@@ -21,7 +21,7 @@
       redraw: () => { if (onMore()) A.render(); },
       onPhoneChanged: () => { A.local.notify(); A.changed(); },
       openScreen: () => { const c = A.card(); if (c && c._state) { c._state.tab = "more"; c._state.open = null; c._state.modal = null; A.render(); } },
-      testBuild: () => true, hasSamples: () => false,
+      testBuild: () => true, hasSamples: () => !!(A.hasSamples && A.hasSamples()),
     });
     link.section = () => link.html(skin);
     link.delegate(W.document);

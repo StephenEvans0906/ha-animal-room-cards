@@ -73,10 +73,11 @@
     // photos: one file per animal (a downscaled JPEG data URL), never in the lists or the backup's lists
     db.photo = async (id) => (await be.read(`photo-${id}.txt`)) || "";
     db.setPhoto = async (id, dataUrl) => (dataUrl ? be.write(`photo-${id}.txt`, dataUrl) : be.remove(`photo-${id}.txt`));
-    db.exportBackup = async (now = new Date()) => {
-      const photos = {};
-      for (const it of db.lists.animals) { const id = (parse(it.description) || {}).id; if (id) { const p = await db.photo(id); if (p) photos[id] = p; } }
-      return JSON.stringify({ format: FORMAT, version: VERSION, exported: now.toISOString(), lists: db.lists, settings: db.settings, photos });
+    // keep(list, item): optional, which records go in (rapp.js leaves sample animals out)
+    db.exportBackup = async (now = new Date(), keep = null) => {
+      const photos = {}, lists = keep ? Object.fromEntries(Object.entries(db.lists).map(([l, arr]) => [l, arr.filter((it) => keep(l, it))])) : db.lists;
+      for (const it of lists.animals) { const id = (parse(it.description) || {}).id; if (id) { const p = await db.photo(id); if (p) photos[id] = p; } }
+      return JSON.stringify({ format: FORMAT, version: VERSION, exported: now.toISOString(), lists, settings: db.settings, photos });
     };
     return db;
   }

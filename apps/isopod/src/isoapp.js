@@ -65,7 +65,8 @@
   const PRO = {
     limit: +CFG.freeColonies > 0 ? +CFG.freeColonies : Infinity,
     get active() { return TEST ? pref("previewFree") !== "1" : BETA || !!(BILL && BILL.owned); },
-    activeCount() { return store.lists.tanks.filter((x) => { try { return !JSON.parse(x.description || "{}").archived; } catch (e) { return true; } }).length; },
+    // sample colonies never count toward the free limit
+    activeCount() { return store.lists.tanks.filter((x) => { try { const d = JSON.parse(x.description || "{}"); return !d.archived && d.sample !== true; } catch (e) { return true; } }).length; },
     canAdd(n = 1) { return PRO.active || PRO.activeCount() + n <= PRO.limit; },
     refuse() { toast(`⭐ The Free Version Keeps ${PRO.limit} Active Colonies: Archive One, Or See Pro In More`); },
   };
@@ -114,14 +115,16 @@
 
   // ---------- backup and restore (the card's Full Backup format, "isopod-backup") ----------
   const LIST_OF = { bins: "tanks", log: "log", supplies: "supplies", deleted: "deleted" };
-  function backupDoc() {
-    const l = store.lists;
-    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks, log: l.log, supplies: l.supplies, deleted: l.deleted, notes: [] } };
+  // skipSamples: the backup file a person saves leaves sample colonies (and entries on them) out; the copy kept before a
+  // restore has everything
+  function backupDoc({ skipSamples = false } = {}) {
+    const l = store.lists, keep = skipSamples ? notSample() : () => true;
+    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks.filter((x) => keep("tanks", x)), log: l.log.filter((x) => keep("log", x)), supplies: l.supplies.filter((x) => keep("supplies", x)), deleted: l.deleted, notes: [] } };
   }
   // the backup file: the lists plus every photo on this phone (photos stay on the phone otherwise, never synced)
   const PHOTO_KEY = /^(tank:iso-[^:]+|row:iso-[^:]+:[^:]+)$/, PHOTO_DATA = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
   async function backupFile() {
-    const doc = backupDoc();
+    const doc = backupDoc({ skipSamples: true });
     try { const ph = ARC.photos; if (ph && ph.available()) doc.photos = (await ph.all()).filter((x) => PHOTO_KEY.test(x.key)).map((x) => ({ key: x.key, at: x.at, data: x.data })); }
     catch (e) { doc.photosError = String((e && e.message) || e); }
     return doc;
@@ -190,26 +193,97 @@
   });
 
   // ---------- sample colonies (an empty grove can try the app) ----------
+  // Every record they make carries sample: true. They stay on this phone (the owner link won't sync while there are any),
+  // are left out of backup files unless kept, and never count toward the free limit. Remove Samples / Keep Them (with Undo)
+  // are on the banner the Colonies and Today pages show.
+  const recOf = (it) => { try { return JSON.parse(it.description || "{}") || {}; } catch (e) { return {}; } };
+  const isSampleIt = (it) => recOf(it).sample === true;
+  const hasSamples = () => ["tanks", "log", "supplies"].some((l) => (store.lists[l] || []).some(isSampleIt));
+  // what's not sample data: no sample record, and no entry on a sample colony (entries name their colony)
+  function notSample() {
+    const names = new Set(store.lists.tanks.filter(isSampleIt).map((it) => String(it.summary).toLowerCase()));
+    return (list, it) => !isSampleIt(it) && !(list === "log" && names.has(String(recOf(it).species || "").toLowerCase()));
+  }
   let samplesBusy = false;
   async function samples() {
     if (samplesBusy) return;
     if (store.lists.tanks.length) { toast("Samples Are Only For An Empty Grove"); return; }
+    /*@test*/if (LINK && LINK.isOwner && LINK.isOwner()) { toast("⚠️ Samples Not Added: This Phone Is Linked To Home Assistant"); return; }/*@end-test*/
     samplesBusy = true;
     try { await addSamples(); } finally { samplesBusy = false; }
+  }
+  // the lists as they are, for Undo
+  const snap = () => ({ tanks: store.lists.tanks.slice(), log: store.lists.log.slice(), supplies: store.lists.supplies.slice() });
+  async function putBack(was) {
+    const ops = [];
+    for (const l of ["tanks", "log", "supplies"]) {
+      const keepU = new Set(was[l].map((x) => x.uid));
+      for (const it of store.lists[l]) if (!keepU.has(it.uid)) ops.push({ op: "remove", list: l, uid: it.uid });
+      const now = new Map(store.lists[l].map((x) => [x.uid, x]));
+      for (const it of was[l]) { const cur = now.get(it.uid); if (!cur) ops.push({ op: "add", list: l, summary: it.summary, status: it.status, description: it.description }); else if (cur.description !== it.description || cur.summary !== it.summary) ops.push({ op: "update", list: l, uid: it.uid, rename: it.summary, description: it.description }); }
+    }
+    if (ops.length) await store.applyOps(ops);
+  }
+  function undoable(msg, was) {
+    const after = JSON.stringify(snap());
+    toast({ message: msg, duration: 7000, action: { text: "Undo", action: async () => {
+      if (JSON.stringify(snap()) !== after) { toast("⚠️ Can't Undo: Something Changed Since"); return; }
+      try { await local.run(() => putBack(was)); local.notify(); toast("↩️ Undone"); } catch (e) { local.notify(); toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
+    } } });
+  }
+  async function clearSamples() {
+    if (samplesBusy || !hasSamples()) return;
+    samplesBusy = true;
+    const was = snap(), n = store.lists.tanks.filter(isSampleIt).length;
+    try {
+      await local.run(async () => {
+        const keep = notSample(), ops = [];
+        for (const l of ["tanks", "log", "supplies"]) for (const it of store.lists[l]) if (!keep(l, it)) ops.push({ op: "remove", list: l, uid: it.uid });
+        if (ops.length) await store.applyOps(ops); // (no deletion markers: samples never left this phone)
+      });
+      local.notify();
+      undoable(`✅ Removed ${n} Sample ${n === 1 ? "Colony" : "Colonies"}`, was);
+    } catch (e) { local.notify(); toast(`⚠️ Not Removed: ${(e && e.message) || e}`); } finally { samplesBusy = false; }
+  }
+  async function keepSamples() {
+    if (samplesBusy || !hasSamples()) return;
+    const n = store.lists.tanks.filter(isSampleIt).length;
+    if (!PRO.canAdd(n)) { toast(`⚠️ Not Kept: The Free Version Keeps ${PRO.limit} Active Colonies. Remove The Samples Instead`); return; }
+    samplesBusy = true;
+    const was = snap();
+    try {
+      await local.run(async () => {
+        const ops = [];
+        for (const l of ["tanks", "log", "supplies"]) for (const it of store.lists[l]) if (isSampleIt(it)) { const d = recOf(it); delete d.sample; ops.push({ op: "update", list: l, uid: it.uid, description: JSON.stringify(d) }); }
+        await store.applyOps(ops);
+      });
+      local.notify();
+      undoable(`✅ Kept ${n} ${n === 1 ? "Colony" : "Colonies"} As Your Own`, was);
+    } catch (e) { local.notify(); toast(`⚠️ Not Kept: ${(e && e.message) || e}`); } finally { samplesBusy = false; }
   }
   async function addSamples() {
     const run = (s, d) => IsoScripts.runScript(store, s, d);
     const add = [["Rubber Ducky", "24"], ["Dairy Cow", "60"], ["Powder Orange", "20-30"]];
+    const before = new Set(["tanks", "log", "supplies"].flatMap((l) => store.lists[l].map((x) => x.uid)));
+    // everything just written gets sample: true
+    const mark = async () => {
+      const ops = [];
+      for (const l of ["tanks", "log", "supplies"]) for (const it of store.lists[l]) if (!before.has(it.uid)) ops.push({ op: "update", list: l, uid: it.uid, description: JSON.stringify({ ...recOf(it), sample: true }) });
+      if (ops.length) await store.applyOps(ops);
+    };
     try {
       await local.run(async () => {
+        try { await addAll(); } finally { await mark(); }
+      });
+      local.notify();
+      undoable("✅ Added 3 Sample Colonies: Remove Them Any Time From The Banner", { tanks: [], log: store.lists.log.filter((x) => before.has(x.uid)), supplies: store.lists.supplies.filter((x) => before.has(x.uid)) });
+    } catch (e) { local.notify(); toast(`⚠️ Samples Not Added: ${(e && e.message) || e}`); }
+    async function addAll() {
         for (const [n, c] of add) { const r = await run("isopod_add", { species: n, count: c }); if (!r.ok) throw new Error(r.error); }
         for (const d of [{ species: "Dairy Cow", event: "Mancae Spotted" }, { species: "Dairy Cow", event: "Protein" }, { species: "Powder Orange", event: "Calcium" }, { species: "", event: "Bought", what: "Leaf Litter", price: "12.99", cat: "Supplies" }, { species: "Dairy Cow", event: "Sold", quantity: "10", price: "35", buyer: "Local Expo", cat: "Isopods" }]) {
           const r = await run("isopod_log", d); if (!r.ok) throw new Error(r.error);
         }
-      });
-      local.notify();
-      toast("✅ Added 3 Sample Colonies: Archive Or Edit Them Any Time");
-    } catch (e) { local.notify(); toast(`⚠️ Samples Not Added: ${(e && e.message) || e}`); }
+    }
   }
 
   // ---------- the app's own sheets ----------
@@ -279,6 +353,10 @@
     if (name === "privacy") return privacySheet();
     if (name === "feedback") return feedback();
     if (name === "samples") return samples();
+    if (name === "samplesclear") return clearSamples();
+    if (name === "sampleskeep") return keepSamples();
+    if (name === "hintok") { pref("hintFirst", "1"); return render(); }
+    if (name === "hintseen") { pref("hintFirst", "1"); return; }
     if (name === "undorestore") return undoRestore();
     if (name === "reminders") return remSheet();
     /*@test*/if (name === "owner") { if (LINK) return LINK.tap(); return toast("The Home Assistant Link Isn't In This Build"); }/*@end-test*/
@@ -288,13 +366,14 @@
     return {
       version: `${CFG.appName} · Build ${b.number || "Local"}${b.commit ? ` (${b.commit})` : ""}`,
       pro: false, proName: PRO.active ? (/*@test*/TEST ? "Pro (Unlocked On This Test Build)" : /*@end-test*/BETA ? "Pro (Unlocked For Testers)" : "Pro (Unlocked)") : "Pro",
+      samples: hasSamples(), realColonies: store.lists.tanks.filter((x) => !isSampleIt(x)).length, hintSeen: pref("hintFirst") === "1",
       limitText: PRO.active ? "Unlimited colonies" : `${PRO.activeCount()} of ${PRO.limit} free colonies used`,
       restoredAt: +pref("restoredAt") || 0,
       reminders: remOn() ? `On · ${hourLabel(remAt())}` : "Off",
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
   }
-  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, remPlan: () => remPlan(), action, info, restore, readBackup, backupDoc, samples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, remPlan: () => remPlan(), action, info, restore, readBackup, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
@@ -319,7 +398,7 @@
       // most days late first, so a small widget shows what matters; "count" tells it how many there are in all (+N More)
       const rows = Object.entries(by).map(([n, r]) => ({ name: n, what: r.kinds.join(", "), late: r.late })).sort((a, b) => b.late - a.late);
       const all = `${live.length} ${live.length === 1 ? "Colony" : "Colonies"}`;
-      return { sub: live.length ? (rows.length ? `${rows.length} Of ${all}` : all) : "No Colonies Yet", rows: rows.slice(0, 10), count: rows.length, empty: live.length ? "Nothing needs care today." : `Open ${CFG.appName} to add one.` };
+      return { sub: live.length ? (rows.length ? `${rows.length} Of ${all}` : all) : "No Colonies Yet", rows: rows.slice(0, 10), count: rows.length, empty: live.length ? "Nothing needs care today." : `Open ${CFG.appName} to add your first colony.` };
     };
     const plan = dueByDay(7), today = dayOf(plan[0]), days = {};
     plan.forEach((d) => { days[d.date] = dayOf(d); });
@@ -446,6 +525,7 @@
   if (P.App && P.App.addListener) {
     P.App.addListener("backButton", (e) => {
       if (sheetOpen()) { closeSheet(); return; }
+      if (card && card._phSrcClose && card._phSrcClose()) return; // 📷 Add A Photo's Take Photo / Choose From Photos sheet
       const s = card && card._state;
       if (s && (s.open || s.modal)) { if (e && e.canGoBack) history.back(); else if (card._closeAll) card._closeAll(); return; }
       if (card && ARC.ISOAPP.back(card)) return;
@@ -460,13 +540,14 @@
   (async () => {
     try { await store.load(); }
     catch (e) { $("boot").textContent = `⚠️ Couldn't open the data on this phone: ${(e && e.message) || e}`; return; }
+    if (store.lists.tanks.some((x) => !isSampleIt(x))) pref("hintFirst", "1"); // a phone with colonies already never sees first-run hints
     startCard();
     /*@test*/loadLink();/*@end-test*/
   })();
   /*@test*/
   function loadLink() {
     if (LINK || !TEST || IOS) return;
-    const done = () => { if (!LINK && window.LeaflitterLink) { LINK = window.LeaflitterLink.attach({ store, local, card: () => card, toast, render, changed: () => { widgetSoon(); remSoon(); } }); render(); } };
+    const done = () => { if (!LINK && window.LeaflitterLink) { LINK = window.LeaflitterLink.attach({ store, local, card: () => card, toast, render, hasSamples, changed: () => { widgetSoon(); remSoon(); } }); render(); } };
     if (window.LeaflitterLink) return done();
     if (window.__noLinkFile) return;
     const el = document.createElement("script"); el.src = "link.js"; el.onload = done; el.onerror = () => {}; document.head.appendChild(el);

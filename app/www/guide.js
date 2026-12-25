@@ -79,11 +79,18 @@
   const h3 = (t) => `<h3 class="sgdh">${esc(t)}</h3>`;
   const spSub = (s) => [s.g === "Invert" ? "Invertebrate" : s.g, WATER[s.w || "fresh"]].filter(Boolean).join(" · ");
   const plSub = (p) => ["Plant", TYPE[p.type] || ""].filter(Boolean).join(" · ");
+  // a kind of animal typed ("snail", "shrimp", "fish"): the species search leaves those words out (they name no one
+  // species), so the matching Browse lists are offered, opened with the search cleared
+  const GROUPW = { snail: ["snail"], shrimp: ["shrimp"], prawn: ["shrimp"], crab: ["crab"], crayfish: ["crab"], crawfish: ["crab"], lobster: ["crab"], frog: ["amph"], amphibian: ["amph"], newt: ["amph"], axolotl: ["amph"], fish: ["fresh", "salt", "brackish"], invertebrate: ["inv", "shrimp", "snail", "crab"], invert: ["inv", "shrimp", "snail", "crab"] };
+  const groupsOf = (q) => { const out = []; for (const w of String(q || "").toLowerCase().split(/[^a-z]+/)) { const k = GROUPW[w] || GROUPW[w.replace(/(es|s)$/, "")] || GROUPW[w.replace(/s$/, "")]; if (k) k.forEach((x) => { if (!out.includes(x)) out.push(x); }); } return out; };
   const resHtml = (card, q) => {
     const sp = S(card).search(q, 8), pl = P(card) ? P(card).search(q, 6) : [];
+    const grp = groupsOf(q).map((k) => BROWSE.find((b) => b[0] === k)).filter(Boolean).map(([k, n, f]) => [k, n, S(card).list.filter(f).length]).filter((x) => x[2]);
+    const grpHtml = grp.length ? `<div class="sgdchips" role="group" aria-label="Browse The Guide">${grp.map(([k, n, c]) => `<button type="button" class="sgdchip" data-sgdgrp="sp-${esc(k)}">${esc(`All ${n} (${c})`)}</button>`).join("")}</div>` : "";
+    if (!sp.length && !pl.length && grpHtml) return grpHtml;
     if (!sp.length && !pl.length) return `<div class="muted sgdempty">Nothing in the guide matches “${esc(q)}”. Try another name, or the scientific name.</div>`;
     const via = (x) => (x.via && x.via !== x.n && x.via !== x.sci ? ` · ${x.via}` : "");
-    return `<div class="sgdlist" role="list">${sp.map((x) => `<div role="listitem">${item(`sp:${x.id}`, x.n, spSub(S(card).byId(x.id)) + via(x))}</div>`).join("")}${pl.map((x) => `<div role="listitem">${item(`pl:${x.id}`, x.n, plSub(P(card).byId(x.id)) + via(x))}</div>`).join("")}</div>`;
+    return `${grpHtml}<div class="sgdlist" role="list">${sp.map((x) => `<div role="listitem">${item(`sp:${x.id}`, x.n, spSub(S(card).byId(x.id)) + via(x))}</div>`).join("")}${pl.map((x) => `<div role="listitem">${item(`pl:${x.id}`, x.n, plSub(P(card).byId(x.id)) + via(x))}</div>`).join("")}</div>`;
   };
   const browseHtml = (card, v) => {
     const chips = [...BROWSE.map(([k, n]) => [`sp-${k}`, n]), ...(P(card) ? PL_BROWSE.map(([k, n]) => [`pl-${k}`, n]) : [])];
@@ -178,7 +185,9 @@
     const ids = [...new Set([...spIn(t), id])].filter((x) => S(card).byId(x));
     const sug = card.suggestTargets(ids), now = card._spTargets(t);
     const rows = sug.waterParams.map((p) => { const k = K2[p.k], r = [p.lo, p.hi], cur = now[k] || null; return { k, r, cur, same: !!cur && cur[0] === r[0] && cur[1] === r[1] }; });
-    return { ids, sug, rows, change: rows.some((x) => !x.same) };
+    // freshwater and saltwater species can't share a tank: nothing is set (a salinity target would go on a fresh tank)
+    const ws = new Set(ids.map((x) => S(card).byId(x).w || "fresh")), mixed = ws.has("fresh") && ws.has("salt");
+    return { ids, sug, rows: mixed ? [] : rows, mixed, change: !mixed && rows.some((x) => !x.same) };
   };
   const useHtml = (card, v) => {
     const sp = S(card).byId(v.id), all = useTanks(card, v.id), busy = card._state.busy === "sgd";
@@ -191,7 +200,8 @@
       const lines = pl.rows.map((x) => `<div class="sptg"><span class="sptk">${esc(card._spKName(x.k))}</span><b>${esc(card._spRange(x.k, x.r))}</b><span class="muted small">${x.same ? "✓ Same As Now" : x.cur ? `Now ${esc(card._spRange(x.k, x.cur))}` : "Not Set Now"}</span></div>`).join("");
       const conf = pl.sug.conflicts.map((c) => `<div class="small warnc spconf">⚠️ ${esc(c)}</div>`).join("");
       body = `<div class="muted small">${others ? `The water ${esc(card._spPl(sp))} share with the ${others} other species linked in ${esc(t.name)}.` : `The water ${esc(card._spPl(sp))} like. ${esc(t.name)} has no other linked species.`}</div>${lines}${conf}${conf && pl.rows.length ? `<div class="muted small">No single range suits them all; the others still overlap.</div>` : ""}
-        ${!pl.rows.length ? `<div class="banner">⚠️ Nothing To Set</div><div class="muted small">These species share no water range, so no targets can be set for ${esc(t.name)}.</div>`
+        ${pl.mixed ? `<div class="banner">⚠️ Nothing To Set</div><div class="muted small">Freshwater and saltwater species can't share a tank, so no targets are set for ${esc(t.name)}.</div>`
+          : !pl.rows.length ? `<div class="banner">⚠️ Nothing To Set</div><div class="muted small">These species share no water range, so no targets can be set for ${esc(t.name)}.</div>`
           : pl.change ? `<button type="button" class="primary sgdset" id="sgdset" ${busy ? "disabled" : ""}>${busy ? "Saving…" : `Set Targets For ${esc(t.name)}`}</button>` : `<div class="muted">✓ ${esc(t.name)} already uses these targets.</div>`}`;
     }
     return `<div class="muted small">Sets a tank's water targets for ${esc(card._spPl(sp))}. Nothing changes until you confirm.</div>${h3("Which Tank?")}${chips}<div id="sgdplan">${body}</div>`;
@@ -201,6 +211,7 @@
     const s = card._state; if (s.busy) return;
     const t = useTanks(card, v.id).find((x) => x.uid === v.tank); if (!t) { card._refuse("⚠️ Not Saved: Pick A Tank"); return; }
     const pl = usePlan(card, t, v.id);
+    if (pl.mixed) { card._refuse("⚠️ Nothing To Set: freshwater and saltwater species can't share a tank."); return; }
     if (!pl.rows.length) { card._refuse("⚠️ Nothing To Set: these species share no water range."); return; }
     if (!pl.change) { card._refuse(`⚠️ Already Set: ${t.name} uses these targets.`); return; }
     const raw = card._spRaw(t.uid), prev = Array.isArray(raw.waterParams) ? raw.waterParams : null;
@@ -256,6 +267,7 @@
     };
     const bindBrowse = (root) => {
       root.querySelectorAll("[data-sgdbr]").forEach((b) => b.addEventListener("click", () => { v.br = v.br === b.dataset.sgdbr ? "" : b.dataset.sgdbr; v.n = PAGE; card._skipIds = /^sgd/; card._render(); }));
+      root.querySelectorAll("[data-sgdgrp]").forEach((b) => b.addEventListener("click", () => { v.q = ""; v.br = b.dataset.sgdgrp; v.n = PAGE; card._skipIds = /^sgd/; card._render(); }));
       root.querySelector("#sgdmore")?.addEventListener("click", () => { v.n = (v.n || PAGE) + PAGE; card._skipIds = /^sgd/; card._render(); });
     };
     const bindCmp = (root) => root.querySelectorAll("[data-sgdcmp]").forEach((b) => b.addEventListener("click", () => {

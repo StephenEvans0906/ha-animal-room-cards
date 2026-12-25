@@ -159,6 +159,14 @@ if (!/android:name="\.IsoWidget"/.test(man)) {
 // Leaflitter Pro through Google Play Billing (store builds), as Siphon's manifest says it
 if (!/com\.android\.vending\.BILLING/.test(man)) man = man.replace(/(\s*)<uses-permission android:name="android\.permission\.INTERNET" \/>/, '$1<uses-permission android:name="android.permission.INTERNET" />$1<uses-permission android:name="com.android.vending.BILLING" />');
 if (!/com\.android\.vending\.BILLING/.test(man)) fail('AndroidManifest.xml: could not add the BILLING permission');
+// 📷 Take Photo: Android 11+ only shows apps the manifest asks about; this asks for the phone's camera app. No CAMERA
+// permission: Capacitor's file chooser hands the picture to the system camera app (file in files/Pictures through the
+// FileProvider, native/android/res/xml/file_paths.xml; MainActivity clears the originals at the next start)
+if (!/android\.media\.action\.IMAGE_CAPTURE/.test(man)) {
+  man = man.replace(/(\s*)<\/application>/, '$1</application>\n\n    <queries>\n        <intent>\n            <action android:name="android.media.action.IMAGE_CAPTURE" />\n        </intent>\n    </queries>');
+}
+if (!/android\.media\.action\.IMAGE_CAPTURE/.test(man)) fail('AndroidManifest.xml: could not add the camera query');
+if (/android\.permission\.CAMERA"/.test(man)) fail('AndroidManifest.xml: CAMERA must not be declared (Capacitor would then need it at run time)');
 write(manFile, man);
 
 // 8. web files and plugins into the project

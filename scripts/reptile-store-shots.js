@@ -28,10 +28,14 @@ const SHOTS = [
   { file: "4-today.png", caption: "Everything Due Today, In One List", run: async (h) => { await h.tap('[data-act="tab"][data-t="today"]'); } },
   { file: "5-log.png", caption: "Log A Feeding In A Couple Of Taps", keepCut: true, run: async (h) => { await h.tap(".fab"); await h.page.selectOption("#f_animal", "azul"); await h.page.waitForTimeout(300);
     await h.page.click('[data-act="pickprey"][data-v="Fruit Flies"]').catch(() => {}); await h.page.fill("#f_cnt", "20").catch(() => {}); await h.blur(); } },
-  { file: "6-care-guide.png", caption: "Care Info For 144 Species", keepCut: true, run: async (h) => {
+  { file: "6-care-guide.png", caption: null, keepCut: true, run: async (h) => { // the caption counts the guide's species
     await h.tap('[data-act="tab"][data-t="more"]'); await h.tap('[data-act="more:guide"]'); await h.page.waitForTimeout(400);
-    await h.page.evaluate(() => { const b = document.querySelector('[data-act="gshow"][data-id="green-tree-python"]'); if (!b) throw new Error("no green-tree-python in the guide"); b.click(); });
-    await h.page.waitForTimeout(500); await h.blur(); } },
+    await h.page.evaluate(() => { const b = document.querySelector('[data-act="gshow"][data-id="ball-python"]'); if (!b) throw new Error("no ball-python in the guide"); b.click(); });
+    await h.page.waitForTimeout(500); await h.tap('[data-act="gcompare"]');
+    await h.page.fill("#gc_q", "Green Tree Python"); await h.page.waitForTimeout(300);
+    await h.tap('[data-act="gcmp"][data-id="green-tree-python"]'); await h.page.waitForTimeout(300); await h.blur();
+    await h.page.evaluate(() => document.querySelectorAll(".cmp-row").forEach((r) => { if (r.getBoundingClientRect().bottom > innerHeight - 4) r.style.visibility = "hidden"; })); // (no row cut at the bottom)
+    return `Compare Any 2 Of ${await h.page.evaluate(() => window.ReptileGuide.data().length)} Species`; } },
   { file: "7-freezer.png", caption: "Know How Many Feeders Are Left", run: async (h) => { await h.tap('[data-act="tab"][data-t="more"]'); await h.tap('[data-act="more:freezer"]'); } },
   { file: "8-money.png", caption: "Track What You Spend And Sell", run: async (h) => { await h.tap('[data-act="tab"][data-t="money"]'); } },
 ];
@@ -179,18 +183,18 @@ async function main() {
     const fpage = await (await browser.newContext({ viewport: { width: FRAME.width, height: FRAME.height }, deviceScaleFactor: 1 })).newPage();
     for (const s of list) {
       const h = await openApp(browser);
-      await s.run(h);
+      const cap = (await s.run(h)) || s.caption;
       await h.page.waitForTimeout(300);
       await h.page.evaluate(() => { const t = document.getElementById("toast"); if (t) t.classList.add("hidden"); });
       if (!s.keepCut) await trimRows(h.page);
       const raw = await h.page.screenshot();
       if (h.errs.length) throw new Error(s.file + ": page errors: " + h.errs.join("; "));
       await h.ctx.close();
-      await fpage.setContent(frameHtml(s.caption, raw));
+      await fpage.setContent(frameHtml(cap, raw));
       await fpage.evaluate(() => window.ready);
       await fpage.waitForTimeout(100);
       await fpage.screenshot({ path: path.join(OUT, s.file) });
-      console.log("wrote store/reptile/screenshots/" + s.file + "  (" + s.caption + ")");
+      console.log("wrote store/reptile/screenshots/" + s.file + "  (" + cap + ")");
     }
   } finally { await browser.close(); }
 }

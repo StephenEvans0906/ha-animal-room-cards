@@ -70,7 +70,7 @@
     const link = W.RoomLink.create({
       app: "corkbark", store, lock, native, ios, plugins,
       toast: (m) => R.toast(m), redraw: () => R.redraw(), onPhoneChanged: () => R.changed(), openScreen: () => R.openMore("sync"),
-      testBuild: () => R.testBuild(), hasSamples: () => false,
+      testBuild: () => R.testBuild(), hasSamples: () => !!(R.hasSamples && R.hasSamples()),
     });
     link.delegate(W.document);
     link.start().catch(() => {});

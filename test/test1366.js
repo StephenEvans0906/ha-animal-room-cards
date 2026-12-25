@@ -98,6 +98,9 @@ const S = require("../apps/reptile/www/rstore.js");
         return bad;
       });
       assert.deepStrictEqual(out.concat(errs), [], "big text at 360 px");
+      // the bottom bar at 200%: every label fits its fifth of the screen (they used to run into each other)
+      const nav = await p.evaluate(() => [...document.querySelectorAll(".nav button")].map((bt) => { const sp = bt.querySelector("span:not(.ni):not(.badge)"), r = sp.getBoundingClientRect(), b = bt.getBoundingClientRect(); return r.left >= b.left - 0.5 && r.right <= b.right + 0.5 && sp.scrollWidth <= sp.clientWidth + 1 ? "" : `${sp.textContent} doesn't fit`; }).filter(Boolean));
+      assert.deepStrictEqual(nav, [], "bottom bar labels fit at 200%");
     } finally { await b.close(); }
   }
   console.log("test1366 ok");

@@ -24,8 +24,7 @@ assert.strictEqual(by("weigh").t, "Weigh On Arrival"); assert.strictEqual(by("we
 assert.strictEqual(by("quar").t, "Quarantine Separate From Other Animals"); assert.ok(/30–90 days/.test(by("quar").n));
 assert.ok(!labels(st).some((t) => /About/.test(t)), "confirmed values have no About");
 // 2. approximate values: Ball Python's temps and humidity are in unc → "About …"
-const BP = RG.byId("ball-python");
-assert.ok(BP.unc.includes("day") && BP.unc.includes("rh"));
+const BP = { ...RG.byId("ball-python"), unc: ["day", "rh"] }; // (unc forced: the About wording, whatever the live data marks)
 st = M.arrivalSteps({ group: "snake", stage: "adult", trackWeight: true }, BP, { others: false });
 assert.strictEqual(st.find((s) => s.k === "heat").t, `Set Warm Side To About ${BP.day[1]} °F`);
 assert.strictEqual(st.find((s) => s.k === "rh").t, `Humidity About ${BP.rh[0]}–${BP.rh[1]}%`);

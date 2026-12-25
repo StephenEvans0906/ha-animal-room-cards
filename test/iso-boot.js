@@ -8,7 +8,7 @@ const ROOT = path.join(__dirname, "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
 const NOW = "2026-12-24T10:00:00";
-const SCRIPTS = ["cards/shared.js", "app/www/isopodlogic.js", "apps/isopod/src/isobreed.js", "apps/isopod/src/isolayout.js", "apps/isopod/src/isoguide-data.js", "apps/isopod/src/isoguide.js", "apps/isopod/src/isoarrive.js", "cards/isopod-room-card.js", "app/www/store.js", "apps/isopod/src/isoscripts.js", "apps/isopod/src/isohass.js", "apps/isopod/src/isobilling.js", "apps/isopod/src/isoapp.js"];
+const SCRIPTS = ["cards/shared.js", "app/www/isopodlogic.js", "apps/isopod/src/isobreed.js", "apps/isopod/src/isolayout.js", "apps/isopod/src/isoguide-data.js", "apps/isopod/src/isoguide.js", "apps/isopod/src/isoarrive.js", "cards/isopod-room-card.js", "apps/isopod/src/isocharts.js", "app/www/store.js", "apps/isopod/src/isoscripts.js", "apps/isopod/src/isohass.js", "apps/isopod/src/isobilling.js", "apps/isopod/src/isoapp.js"];
 async function boot({ guards = false, files = {}, now = NOW, test = true, freeColonies = 3, previewFree = false, native = true, notify = "granted", proOnSale = false, store = null, skip = [], build = {} } = {}) {
   const dom = new JSDOM(read("apps/isopod/src/index.html").replace(/<script src="[^"]+"><\/script>/g, ""), { runScripts: "outside-only", url: "https://localhost/", pretendToBeVisual: true });
   const w = dom.window; w.fetch = async () => { throw new Error("offline"); }; w.Element.prototype.scrollIntoView = () => {}; w.scrollTo = () => {};
