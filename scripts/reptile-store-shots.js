@@ -1,11 +1,12 @@
-// Makes the Reptile app's Google Play phone screenshots in store/reptile/screenshots/ (1080x1920 PNG) from the real app
-// UI (apps/reptile/www, opened straight from disk), each inside a drawn phone under a Title Case caption, the same
-// layout as Siphon's scripts/store-shots.js in Corkbark's forest-green colors.
-// Run: node scripts/reptile-store-shots.js          (all shots)
+// Makes Corkbark's Google Play phone screenshots in store/reptile/screenshots/ (1080x1920 PNG) from the real app UI
+// (apps/reptile/www, opened straight from disk), each inside a drawn phone under a Title Case caption, the same layout as
+// Siphon's scripts/store-shots.js in Corkbark's forest-green colors.
+// Run: node apps/reptile/scripts/configure.js && node scripts/reptile-store-shots.js   (all 8 shots)
 //      node scripts/reptile-store-shots.js 2 4      (just shots 2 and 4)
-// The clock is fixed to Sun Dec 20 2026 10:00 and made-up animals, a few months of log, freezer, money, gear and
-// supplies are written through the app's own ReptileLogic (window.__reptile.db), then the page reloads. No real names
-// or photos: animals without a photo show the app's own placeholder. Needs Playwright with Chromium.
+// The clock is fixed to Sun Dec 20 2026 10:00 (Arizona). A made-up collection like a real keeper's (ball pythons, a green
+// tree python, a veiled chameleon, a crested gecko, dart frogs) with a few months of log, freezer, money, gear and supplies
+// is written through the app's own ReptileLogic (window.__reptile.db), then the page reloads. No real names or photos:
+// animals show the app's own placeholder, so nothing is ever cropped. Needs Playwright with Chromium.
 const { chromium } = require("playwright");
 const path = require("path"), fs = require("fs");
 
@@ -20,13 +21,19 @@ const VIEW = { width: 412, height: Math.floor((PHONE.height - 2 * PHONE.bezel) /
 const FRAME = { width: 1080, height: 1920, capHeight: 280 };
 
 const SHOTS = [
-  { file: "1-animals.png", caption: "Every Snake, Gecko And Lizard At A Glance", run: async (h) => { await h.page.evaluate(() => { document.querySelector(".fab").style.display = "none"; }); } }, // (the Log button would sit over a card)
-  { file: "2-animal.png", caption: "Feedings, Sheds And Weights In One Place", run: async (h) => { await h.tap('[data-act="animal"][data-id="noodle"]'); await h.showTop(".apage main > .status + .muted"); await h.page.evaluate(() => { document.querySelector(".apage main > .status").style.visibility = "hidden"; }); } },
-  { file: "3-today.png", caption: "Everything Due Today, In One List", run: async (h) => { await h.tap('[data-act="tab"][data-t="today"]'); } },
-  { file: "4-log.png", caption: "Log A Feeding In A Couple Of Taps", keepCut: true, run: async (h) => { await h.tap(".fab"); await h.blur(); } },
-  { file: "5-freezer.png", caption: "Know How Many Feeders Are Left", run: async (h) => { await h.tap('[data-act="tab"][data-t="more"]'); await h.tap('[data-act="more:freezer"]'); } },
-  { file: "6-money.png", caption: "Track What You Spend And Sell", run: async (h) => { await h.tap('[data-act="tab"][data-t="money"]'); } },
-  { file: "7-supplies.png", caption: "Know When Supplies Run Low", run: async (h) => { await h.tap('[data-act="tab"][data-t="more"]'); await h.tap('[data-act="more:supplies"]'); } },
+  { file: "1-animals.png", caption: "Every Snake, Lizard And Frog At A Glance", run: async (h) => { await h.page.evaluate(() => { document.querySelector(".fab").style.display = "none"; }); } }, // (the Log button would sit over a card)
+  { file: "2-animal.png", caption: "Feedings, Sheds And Weights In One Place", run: async (h) => { await h.tap('[data-act="animal"][data-id="pip"]'); } },
+  { file: "3-prey-size.png", caption: "Know When It's Time To Size Up", run: async (h) => { await h.tap('[data-act="animal"][data-id="pip"]'); await h.showTop(".apage main .sect");
+    await h.page.evaluate(() => { document.querySelector(".appbar").style.background = "#07120a"; }); } }, // (solid bar: the rows scrolled under it don't show through)
+  { file: "4-today.png", caption: "Everything Due Today, In One List", run: async (h) => { await h.tap('[data-act="tab"][data-t="today"]'); } },
+  { file: "5-log.png", caption: "Log A Feeding In A Couple Of Taps", keepCut: true, run: async (h) => { await h.tap(".fab"); await h.page.selectOption("#f_animal", "azul"); await h.page.waitForTimeout(300);
+    await h.page.click('[data-act="pickprey"][data-v="Fruit Flies"]').catch(() => {}); await h.page.fill("#f_cnt", "20").catch(() => {}); await h.blur(); } },
+  { file: "6-care-guide.png", caption: "Care Info For 144 Species", keepCut: true, run: async (h) => {
+    await h.tap('[data-act="tab"][data-t="more"]'); await h.tap('[data-act="more:guide"]'); await h.page.waitForTimeout(400);
+    await h.page.evaluate(() => { const b = document.querySelector('[data-act="gshow"][data-id="green-tree-python"]'); if (!b) throw new Error("no green-tree-python in the guide"); b.click(); });
+    await h.page.waitForTimeout(500); await h.blur(); } },
+  { file: "7-freezer.png", caption: "Know How Many Feeders Are Left", run: async (h) => { await h.tap('[data-act="tab"][data-t="more"]'); await h.tap('[data-act="more:freezer"]'); } },
+  { file: "8-money.png", caption: "Track What You Spend And Sell", run: async (h) => { await h.tap('[data-act="tab"][data-t="money"]'); } },
 ];
 
 // ---------- made-up collection (runs in the page; dates relative to the fixed clock) ----------
@@ -34,54 +41,61 @@ function seed() {
   const L = window.ReptileLogic, db = window.__reptile.db, NOWMS = Date.now();
   let t = NOWMS - 400 * 864e5;
   const d = (n) => { const x = new Date(NOWMS - n * 864e5); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
-  const add = (name, ch) => db.apply(L.update(db.forLogic(), { animal: name, add: true, changes: ch }, ++t));
+  const add = (name, ch) => { const p = L.update(db.forLogic(), { animal: name, add: true, changes: ch }, ++t); if (!p.result.ok) throw new Error("seed: " + name + " " + p.result.error); db.apply(p); };
   const lg = (x, ago) => {
     const p = L.log(db.forLogic(), { source: "app", ...x, date: d(ago) }, NOWMS - ago * 864e5 + (++t % 1000));
     if (!p.result.ok) throw new Error("seed: " + JSON.stringify(x) + " " + p.result.error);
     p.adds.forEach((a) => { const e = JSON.parse(a.description); e.id = "app-" + (++t); a.description = JSON.stringify(e); });
     db.apply(p);
   };
-  db.settings.pro = true; // six animals: past the free five
-  for (const [id, name, low] of [["small_rats", "Small Rats", 6], ["weaned_rats", "Weaned Rats", 4], ["adult_mice", "Adult Mice", 4], ["fuzzy_mice", "Fuzzy Mice", 5]])
-    db.lists.freezer.push({ uid: "f" + id, summary: name, status: "needs_action", description: JSON.stringify({ id, name, low }) });
-  add("Noodle", { species: "Ball Python", morph: "Pastel Clown", sex: "Female", feedDays: 7, prey: "Small Rat", freezerItem: "small_rats", care: { water: 3 }, enclosure: "PVC 4x2x2", acquired: d(380),
-    gear: [{ name: "Heat Mat Thermostat", every: 365, last: d(300) }] });
-  add("Kaa", { species: "Carpet Python", morph: "Jungle", sex: "Male", feedDays: 14, prey: "Weaned Rat", freezerItem: "weaned_rats", acquired: d(300) });
-  add("Pickle", { species: "Leopard Gecko", morph: "Tangerine", sex: "Female", feedDays: 3, prey: "Dubia Roaches", care: { dust: 2 }, acquired: d(200) });
-  add("Ziggy", { species: "Veiled Chameleon", sex: "Male", feedDays: 2, prey: "Crickets", care: { mist: 1 }, acquired: d(150),
+  db.settings.pro = true; // nine animals: past the free five
+  for (const [id, name, low, grams] of [["small_hoppers", "Small Hoppers", 6, 28], ["medium_rats", "Medium Rats", 4, 100], ["small_rats", "Small Rats", 4, 60], ["adult_mice", "Adult Mice", 4, 25]])
+    db.lists.freezer.push({ uid: "f" + id, summary: name, status: "needs_action", description: JSON.stringify({ id, name, low, grams }) });
+  add("Pip", { species: "Ball Python", guide: "ball-python", stage: "juv", morph: "Pastel Clown", sex: "Female", feedDays: 7, prey: "Small Hopper", freezerItem: "small_hoppers",
+    care: { water: 3 }, enclosure: "PVC 4x2x2", acquired: d(240), source: "Local Breeder", gear: [{ name: "Heat Mat Thermostat", every: 365, last: d(240) }] });
+  add("Bowser", { species: "Ball Python", guide: "ball-python", stage: "adult", morph: "Banana Enchi", sex: "Male", feedDays: 14, prey: "Medium Rat", freezerItem: "medium_rats", acquired: d(380) });
+  add("Duchess", { species: "Ball Python", guide: "ball-python", stage: "adult", morph: "Mojave", sex: "Female", feedDays: 14, prey: "Medium Rat", freezerItem: "medium_rats", acquired: d(390) });
+  add("Jade", { species: "Green Tree Python", guide: "green-tree-python", stage: "adult", morph: "Aru", sex: "Female", feedDays: 14, prey: "Small Rat", freezerItem: "small_rats", care: { mist: 1 }, acquired: d(300) });
+  add("Ziggy", { species: "Veiled Chameleon", guide: "veiled-chameleon", sex: "Male", feedDays: 2, prey: "Crickets", care: { mist: 1, dust: 2 }, acquired: d(150),
     gear: [{ name: "UVB Tube", every: 180, last: d(180) }] });
-  add("Mango", { species: "Crested Gecko", morph: "Harlequin", sex: "Unknown", feedDays: 3, prey: "Fruit Diet", acquired: d(100) });
-  add("Biscuit", { species: "Corn Snake", morph: "Amelanistic", sex: "Male", feedDays: 10, prey: "Fuzzy Mouse", freezerItem: "fuzzy_mice", acquired: d(24), qSince: d(24), qDays: 60 });
+  add("Mango", { species: "Crested Gecko", guide: "crested-gecko", morph: "Harlequin", sex: "Unknown", feedDays: 3, prey: "Fruit Diet", acquired: d(100) });
+  add("Azul", { species: "Blue Poison Dart Frog", guide: "blue-poison-dart-frog", feedDays: 2, prey: "Fruit Flies", care: { mist: 1 }, acquired: d(90), tgt: { rhDay: [80, 100], rhNight: [90, 100] } });
+  add("Bumble", { species: "Yellow-Banded Dart Frog", guide: "yellow-banded-dart-frog", feedDays: 2, prey: "Fruit Flies", acquired: d(60) });
+  add("Tar", { species: "Black-Legged Dart Frog", guide: "black-legged-dart-frog", feedDays: 2, prey: "Fruit Flies", acquired: d(21), qSince: d(21), qDays: 30 });
 
-  lg({ type: "freezer", item: "small_rats", kind: "buy", qty: 25, price: 52 }, 60);
-  lg({ type: "freezer", item: "weaned_rats", kind: "buy", qty: 10, price: 18 }, 40);
+  const feedFz = (n, fz, prey, ago) => { lg({ type: "feed", animal: n, prey, freezer_item: fz }, ago); lg({ type: "freezer", item: fz, kind: "pull", qty: 1, animal: n }, ago); };
+  lg({ type: "freezer", item: "small_hoppers", kind: "buy", qty: 20, price: 30 }, 60);
+  lg({ type: "freezer", item: "medium_rats", kind: "buy", qty: 12, price: 42 }, 50);
+  lg({ type: "freezer", item: "small_rats", kind: "buy", qty: 6, price: 16 }, 40);
   lg({ type: "freezer", item: "adult_mice", kind: "count", qty: 3 }, 20);
-  lg({ type: "freezer", item: "fuzzy_mice", kind: "buy", qty: 20, price: 16 }, 24);
-  for (let i = 54; i >= 5; i -= 7) { lg({ type: "feed", animal: "Noodle", prey: "Small Rat", freezer_item: "small_rats" }, i); lg({ type: "freezer", item: "small_rats", kind: "pull", qty: 1, animal: "Noodle" }, i); }
-  [420, 432, 445, 451, 462].forEach((g, i) => lg({ type: "weight", animal: "Noodle", grams: g }, 117 - i * 28));
-  lg({ type: "care", animal: "Noodle", what: "Water Changed", extra: { care: "water" } }, 1);
-  [70, 38, 6].forEach((n) => lg({ type: "shed", animal: "Noodle", quality: "clean" }, n));
-  lg({ type: "feed", animal: "Kaa", prey: "Weaned Rat", freezer_item: "weaned_rats" }, 30); lg({ type: "freezer", item: "weaned_rats", kind: "pull", qty: 1, animal: "Kaa" }, 30);
-  lg({ type: "refuse", animal: "Kaa" }, 16); lg({ type: "blue", animal: "Kaa" }, 3);
-  [1240, 1265, 1290].forEach((g, i) => lg({ type: "weight", animal: "Kaa", grams: g }, 90 - i * 30));
-  lg({ type: "feed", animal: "Pickle", prey: "Dubia Roaches", from_shop: true }, 3); lg({ type: "care", animal: "Pickle", what: "Dusted", extra: { care: "dust" } }, 2);
-  [52, 55, 58].forEach((g, i) => lg({ type: "weight", animal: "Pickle", grams: g }, 60 - i * 20));
-  lg({ type: "feed", animal: "Ziggy", prey: "Crickets", live: true }, 1); lg({ type: "care", animal: "Ziggy", what: "Misted", extra: { care: "mist" } }, 1);
+  for (let i = 56; i >= 7; i -= 7) feedFz("Pip", "small_hoppers", "Small Hopper", i);
+  [262, 281, 297, 312, 326].forEach((g, i) => lg({ type: "weight", animal: "Pip", grams: g }, 122 - i * 28));
+  [92, 57, 22].forEach((n, i) => lg({ type: "shed", animal: "Pip", quality: i === 1 ? "pieces" : "clean" }, n));
+  lg({ type: "care", animal: "Pip", what: "Water Changed", extra: { care: "water" } }, 1);
+  [43, 29, 15].forEach((n) => feedFz("Bowser", "medium_rats", "Medium Rat", n));
+  [1610, 1640].forEach((g, i) => lg({ type: "weight", animal: "Bowser", grams: g }, 60 - i * 30));
+  feedFz("Duchess", "medium_rats", "Medium Rat", 30); lg({ type: "refuse", animal: "Duchess" }, 16);
+  lg({ type: "weight", animal: "Duchess", grams: 1850 }, 30);
+  lg({ type: "pair", animal: "Duchess", what: "Paired With Bowser" }, 18);
+  [33, 19].forEach((n) => feedFz("Jade", "small_rats", "Small Rat", n)); lg({ type: "blue", animal: "Jade" }, 3);
+  lg({ type: "weight", animal: "Jade", grams: 1060 }, 33);
+  lg({ type: "feed", animal: "Ziggy", prey: "Crickets", live: true }, 1); lg({ type: "care", animal: "Ziggy", what: "Misted", extra: { care: "mist" } }, 0);
   lg({ type: "feed", animal: "Mango", prey: "Fruit Diet", from_shop: true }, 2);
-  lg({ type: "med", animal: "Mango", what: "Silver Sulfadiazine", extra: { days: 7, doseMl: 0.1 } }, 2);
-  [14, 4].forEach((n) => { lg({ type: "feed", animal: "Biscuit", prey: "Fuzzy Mouse", freezer_item: "fuzzy_mice" }, n); lg({ type: "freezer", item: "fuzzy_mice", kind: "pull", qty: 1, animal: "Biscuit" }, n); });
-  lg({ type: "weight", animal: "Biscuit", grams: 38 }, 12);
+  ["Azul", "Bumble", "Tar"].forEach((n) => lg({ type: "feed", animal: n, prey: "Fruit Flies", live: true }, n === "Tar" ? 1 : 2));
+  lg({ type: "care", animal: "Azul", what: "Misted", extra: { care: "mist" } }, 1);
+  lg({ type: "reading", animal: "Azul", extra: { rh: 92, tempF: 74 } }, 1);
   lg({ type: "expense", what: "Bioactive Substrate", price: 28, cat: "Enclosure" }, 12);
-  lg({ type: "expense", what: "UVB Bulb", price: 35, cat: "Heat / Light", animal: "Ziggy" }, 9);
-  lg({ type: "sale", what: "Leopard Gecko Hatchling", price: 75, count: 1, buyer: "Reptile Expo", cat: "Animal" }, 5);
+  lg({ type: "expense", what: "UVB Tube", price: 35, cat: "Heat / Light", animal: "Ziggy" }, 9);
+  lg({ type: "expense", what: "Fruit Fly Cultures", price: 18, cat: "Food" }, 6);
+  lg({ type: "sale", what: "Ball Python Hatchling", price: 150, count: 1, buyer: "Reptile Expo", cat: "Animal" }, 5);
   lg({ type: "expense", what: "Calcium With D3", price: 9, cat: "Supplements" }, 4);
   lg({ type: "sale", what: "Crested Gecko Juvenile", price: 120, count: 1, buyer: "Local Keeper", cat: "Animal" }, 3);
-  lg({ type: "expense", what: "Corn Snake", price: 65, cat: "Animal", animal: "Biscuit" }, 24);
-  lg({ type: "expense", what: "Ball Python", price: 150, cat: "Animal", animal: "Noodle" }, 380);
-  lg({ type: "expense", what: "Isopod Culture", price: 22, cat: "Enclosure" }, 35);
+  lg({ type: "expense", what: "Black-Legged Dart Frog", price: 85, cat: "Animal", animal: "Tar" }, 21);
+  lg({ type: "expense", what: "Ball Python", price: 175, cat: "Animal", animal: "Pip" }, 240);
+  lg({ type: "expense", what: "Springtail Culture", price: 14, cat: "Enclosure" }, 35);
   db.lists.supplies = db.lists.supplies || [];
   for (const [id, name, level, exp] of [["calcium", "Calcium With D3", "low", d(-200)], ["multivit", "Multivitamin", "ok", d(-10)], ["substrate", "Bioactive Substrate", "ok", ""],
-    ["repashy", "Crested Gecko Diet", "out", d(-90)], ["dubia", "Dubia Roach Colony", "ok", ""], ["paper", "Paper Towels", "low", ""]])
+    ["repashy", "Crested Gecko Diet", "out", d(-90)], ["ff", "Fruit Fly Media", "ok", ""], ["paper", "Paper Towels", "low", ""]])
     db.lists.supplies.push({ uid: "s" + id, summary: name, status: "needs_action", description: JSON.stringify({ id, name, level, expires: exp }) });
   return db.save();
 }
