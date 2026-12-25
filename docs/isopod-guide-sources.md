@@ -393,6 +393,9 @@ in December 2026. Each entry's `src` keys point into `ISOPOD_GUIDE_SRC` at the e
 - `thebiodude7` https://www.thebiodude.com/products/venezillo-parvus-dalmatian-isopod
 - `thebiodude8` https://www.thebiodude.com/products/porcellionides-pruinosus-oreo-crumble-isopods
 - `thebiodude9` https://www.thebiodude.com/blogs/isopod-and-springtail-clean-up-crew-guides-culturing-care-and-breeding/tropical-vs-temperate-springtails-key-differences-and-care-tips
+- `thebiodude10` https://www.thebiodude.com/blogs/isopod-and-springtail-clean-up-crew-guides-culturing-care-and-breeding/dairy-cow-isopod-care-sheet (v2.2)
+- `thebiodude11` https://www.thebiodude.com/blogs/isopod-and-springtail-clean-up-crew-guides-culturing-care-and-breeding/clown-isopod-care-sheet (v2.2)
+- `thebiodude12` https://www.thebiodude.com/products/porcellio-dilatatus-giant-canyon-isopods (v2.2)
 
 ### The Great Invertebrate (9)
 - `thegreatin1` https://thegreatinvertebrate.com/products/porcellio-scaber-dalmatian
@@ -489,3 +492,6 @@ in December 2026. Each entry's `src` keys point into `ISOPOD_GUIDE_SRC` at the e
 
 ### UF/IFAS EDIS (1)
 - `ufifasedis1` https://edis.ifas.ufl.edu/publication/IN1099/pdf
+
+### Reptile Centre (1)
+- `reptilecentre1` https://www.reptilecentre.com/products/dairy-cow-isopods-complete-kit (v2.2)

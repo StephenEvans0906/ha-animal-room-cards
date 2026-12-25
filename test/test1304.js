@@ -67,10 +67,10 @@ check(G.mixes(null).springtails.length === 0, "no entry, nothing listed");
 const c = G.compare(G.byId("porcellio-scaber"), G.byId("cubaris-rubber-ducky"));
 check(c.rows.map((r) => r.label).join() === "Difficulty,Moisture,Temp,Ventilation,Adult Size,Breeding Speed,Protein,Temperament,Springtails,Price", "compare: the ten rows in order");
 const R = Object.fromEntries(c.rows.map((r) => [r.label, r]));
-check(R.Difficulty.a === "Beginner" && R.Difficulty.b === "Advanced" && R.Difficulty.diff && R.Moisture.a === "Medium" && R.Moisture.b === "Humid" && R.Temp.a === "60–80°F" && R.Temp.b === "70–80°F" && R["Adult Size"].a === "0.7 in" && R.Price.a === "Under ~$20 (Varies)", "compare: values as the guide shows them");
+check(R.Difficulty.a === "Beginner" && R.Difficulty.b === "Advanced" && R.Difficulty.diff && R.Moisture.a === "Medium" && R.Moisture.b === "Humid" && R.Temp.a === "About 60–85°F" && R.Temp.b === "70–80°F" && R["Adult Size"].a === "0.7 in" && R.Price.a === "Under ~$20 (Varies)", "compare: values as the guide shows them");
 check(R.Springtails.diff === false && R.Springtails.a === "Good Together" && c.overlapText === "Overlap 70–80°F", "compare: same rows unmarked; temperatures overlap 70–80°F");
 const same = G.compare(G.byId("scaber-dalmatian"), G.byId("scaber-orange"));
-check(same.rows.filter((r) => r.diff).map((r) => r.key).join() === "" && same.overlapText === "Overlap 60–80°F", "two morphs of one species with the same price: nothing differs");
+check(same.rows.filter((r) => r.diff).map((r) => r.key).join() === "" && same.overlapText === "Overlap 60–85°F", "two morphs of one species with the same price: nothing differs");
 // (every pair in the guide shares some °F, so the "No Overlap" case is two made-up ranges)
 const cold = { ...G.byId("oniscus-asellus"), t: [55, 65] }, hot = G.byId("porcellio-nicklesi");
 check(G.compare(cold, hot).overlap === null && G.compare(cold, hot).overlapText === "No Overlap" && G.compare(cold, hot).rows.find((r) => r.key === "t").diff, "ranges that don't meet say No Overlap");
