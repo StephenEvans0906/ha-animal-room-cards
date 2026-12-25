@@ -33,7 +33,7 @@
 :host { display: block; --w-bg1: #140b06; --w-moss: #3a2818; --w-leaf: #b9eaa0; --w-gold: #b9eaa0; --t-accent: #b9eaa0; --w-terra: #e3a857; --iso-line: #4a3423; --iso-card: #2e1f14; --iso-card2: #22160d; --iso-amber: #e3a857; }
 .iso-app { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: calc(var(--it, 0px) + 60px) calc(12px + var(--ir, 0px)) calc(var(--ib, 0px) + 88px) calc(12px + var(--il, 0px)); background: radial-gradient(ellipse 120% 70% at top left, #4a3020 0%, #24150c 50%, #140b06 100%) fixed, #140b06; color: var(--w-ink); }
 .iso-wrap { max-width: 760px; margin: 0 auto; padding-top: 10px; }
-.iso-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 6px; padding: calc(var(--it, 0px) + 6px) calc(10px + var(--ir, 0px)) 6px calc(16px + var(--il, 0px)); background: rgba(20,11,6,.94); border-bottom: 1px solid var(--iso-line); backdrop-filter: blur(6px); }
+.iso-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 6px; padding: calc(var(--it, 0px) + 6px) calc(10px + var(--ir, 0px)) 6px calc(16px + var(--il, 0px)); background: #140b06; border-bottom: 1px solid var(--iso-line); }
 .iso-bar .iso-logo { width: 36px; height: 36px; border-radius: 10px; flex: 0 0 auto; box-shadow: 0 1px 6px rgba(0,0,0,.5); }
 .iso-bar h1 { flex: 1; min-width: 0; margin: 0; line-height: 48px; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.45em; font-weight: 600; color: var(--w-gold); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .iso-bar .ib { min-width: 48px; min-height: 48px; padding: 0 12px; border-radius: 24px; border: 1px solid var(--iso-line); background: rgba(74,48,32,.5); color: var(--w-parch); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
@@ -60,6 +60,7 @@
 :host(.bigtext) .iso-app .grid { grid-template-columns: minmax(0, 1fr); }
 :host(.bigtext) .iso-app .tname { overflow-wrap: break-word; }
 .iso-nav button .tl { font-size: min(1em, 3.6vw); }
+:host(.bigtext) .iso-nav button .tl { font-size: min(.85em, 2.3vw); } /* 2x text: whole tab names, not "Col…" */
 @media (max-width: 359px) { .iso-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .iso-app .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 600px) { .iso-app .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -68,7 +69,7 @@
 .iso-app .tile.done { border-color: var(--iso-line); border-left-color: var(--w-leaf); }
 .iso-app .tile.due { border-color: #6b4a2a; border-left-color: var(--iso-amber); }
 .iso-app .tname { overflow-wrap: anywhere; }
-.iso-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; background: rgba(20,11,6,.97); border-top: 1px solid var(--iso-line); padding: 4px calc(4px + var(--ir, 0px)) calc(var(--ib, 0px) + 4px) calc(4px + var(--il, 0px)); }
+.iso-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; background: #140b06; border-top: 1px solid var(--iso-line); padding: 4px calc(4px + var(--ir, 0px)) calc(var(--ib, 0px) + 4px) calc(4px + var(--il, 0px)); }
 .iso-nav .in { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; max-width: 760px; }
 .iso-nav button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 60px; min-width: 0; padding: 4px 2px; border: 0; border-radius: 14px; background: transparent; color: var(--w-soft); font: inherit; font-size: .78em; cursor: pointer; }
 .iso-nav button .ic { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 28px; border-radius: 14px; line-height: 1; }
@@ -148,6 +149,13 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 .iso-sheet .sect2 + .iso-row { border-top: 0; }
 .iso-sheet .mtitle:focus { outline: none; }
 .iso-app[data-page=colonies] { padding-bottom: calc(var(--ib, 0px) + 160px); }
+/* tap targets at least 48px in the app (the card's popups give some buttons 44px, the money page's chips 32-40px) */
+:host .modal .row2 > button.primary, :host .logedit button.primary, :host .kv button.link.small, :host .kv .del, :host button.x, :host .phbtn, :host .mentrybtns > button, :host .mchip, :host .msubtabs > .mchip, :host .msubtabs.mseg > .mchip, :host .mthb, :host .mperbtn { min-height: 48px; }
+:host .gchip, :host .msubtabs.mseg > .mchip { min-width: 48px; }
+/* the photo source sheet (📷 Take Photo / Choose From Photos, cards/shared.js): its Cancel clear of the gesture bar or taskbar, its buttons clear of the toast */
+:host .phsrc .phsrcsh { padding-bottom: calc(16px + max(var(--ib, 0px), var(--arc-overlay-bottom, 0px))); }
+/* the first-colony card: Got It beside the title, not alone on a row of its own */
+.iso-hint .iso-hhead { display: flex; align-items: flex-start; gap: 8px; } .iso-hint .iso-hhead h2 { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; } .iso-hint .iso-hhead .iso-btn { flex: 0 0 auto; }
 /* 48 px tap targets on the card's own small buttons (the dashboard keeps its sizes) */
 .qb, .modal button.link, .lbtns button, .mchip, .segb, .modal .iso-chips button, summary { min-height: 48px; }
 .lbtns button { min-width: 48px; }
@@ -179,7 +187,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   const firstHint = (c) => {
     const i = appInfo(); if (!app() || i.samples || i.hintSeen || c.live.length !== 1) return "";
     const b = c.live[0];
-    return `<div class="iso-card iso-sample iso-hint" role="note"><h2>🎉 ${esc(b.summary)} Is In</h2><p>Tap 💧 when you mist and feed. Open the colony to log counts, mancae and sales. Today shows what's due.</p><div class="iso-btns"><button class="iso-btn gold" data-tend="${esc(b.summary)}">💧 Misted + Fed Today</button><button class="iso-btn" data-open="${esc(b.summary)}">Open ${esc(b.summary)}</button></div><div style="text-align:right;margin-top:8px"><button class="iso-btn" data-app="hintok">Got It</button></div></div>`;
+    return `<div class="iso-card iso-sample iso-hint" role="note"><div class="iso-hhead"><h2>🎉 ${esc(b.summary)} Is In</h2><button class="iso-btn" data-app="hintok">Got It</button></div><p>Tap 💧 when you mist and feed. Open the colony to log counts, mancae and sales. Today shows what's due.</p><div class="iso-btns"><button class="iso-btn gold" data-tend="${esc(b.summary)}">💧 Misted + Fed Today</button><button class="iso-btn" data-open="${esc(b.summary)}">Open ${esc(b.summary)}</button></div></div>`;
   };
   const emptyHtml = (icon, title, text, btn = "") => `<div class="iso-card iso-empty"><div class="big" aria-hidden="true">${icon}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${btn}</div>`;
 

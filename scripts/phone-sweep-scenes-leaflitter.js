@@ -1,0 +1,95 @@
+// Leaflitter's screens, popups and sheets for scripts/phone-sweep-rooms.js: how to reach each one, and the data states
+// (empty, one colony (the first-colony card), the sample colonies, samples with 40-character names, 60 colonies with long logs).
+// The card draws in a shadow root; H.tap/H.has look through it.
+const FS = "__sweepfs/fishroom/";
+const LONGN = ["Porcellio Laevis Dairy Cow Breeding Bin A", "Porcellio Scaber Orange Dalmatian Group B", "Armadillidium Vulgare Magic Potion Tub C"];
+async function setup(H, state) {
+  const { page } = H;
+  if (state === "empty") return;
+  if (state === "one") { await H.tap("#addbtn"); await page.evaluate(() => { const i = window.__sweepDeep("#newname")[0]; i.value = "Rubber Ducky"; i.dispatchEvent(new Event("input", { bubbles: true })); }); await H.tap("#addgo"); await H.wait(500); await home(H); return; }
+  await H.tap("[data-app=samples]"); await H.wait(500);
+  if (state === "samples") return;
+  await page.evaluate(([FS, state, LONGN, LONGSP]) => {
+    const keys = Object.keys(localStorage).filter((k) => k.startsWith(FS) && k.endsWith(".json"));
+    const get = (k) => JSON.parse(localStorage.getItem(k) || "[]"), put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const tk = keys.find((k) => /tanks\.json$/.test(k)), lk = keys.find((k) => /log/.test(k) && Array.isArray(get(k)) && get(k).some((x) => /Added|Protein/.test(x.summary || "")));
+    const tanks = get(tk), log = lk ? get(lk) : [];
+    const isBin = (t) => { try { return JSON.parse(t.description || "{}").sample === true || true; } catch (e) { return true; } };
+    if (state === "one") {
+      const t = tanks[0], d = JSON.parse(t.description); delete d.sample; t.description = JSON.stringify(d);
+      put(tk, [t]); if (lk) put(lk, []);
+      for (const k of Object.keys(localStorage)) if (/isopod\/(samples|hint)/i.test(k)) localStorage.removeItem(k);
+    } else if (state === "long") {
+      const rn = {};
+      tanks.forEach((t, i) => { if (!isBin(t)) return; const d = JSON.parse(t.description); rn[t.summary] = LONGN[i % 3]; t.summary = LONGN[i % 3]; if (d.species != null) d.species = LONGSP; if (d.name != null) d.name = t.summary; t.description = JSON.stringify(d); });
+      log.forEach((l) => { for (const [a, b] of Object.entries(rn)) l.summary = l.summary.split(a).join(b); try { const d = JSON.parse(l.description); for (const k of Object.keys(d)) if (typeof d[k] === "string" && rn[d[k]]) d[k] = rn[d[k]]; l.description = JSON.stringify(d); } catch (e) { /* keep */ } });
+      put(tk, tanks); if (lk) put(lk, log);
+    } else if (state === "heavy") {
+      const out = [], logs = [];
+      for (let i = 0; i < 60; i++) { const t = JSON.parse(JSON.stringify(tanks[i % tanks.length])), d = JSON.parse(t.description); const was = t.summary; t.summary = `${was} ${i + 1}`; t.uid = `${t.uid}-${i}`; if (d.id) d.id = `${d.id}-${i}`; if (d.name) d.name = t.summary; t.description = JSON.stringify(d); out.push(t); }
+      for (let k = 0; k < 12; k++) for (const l of log) { const c = JSON.parse(JSON.stringify(l)); c.uid = `${c.uid}-${k}`; try { const d = JSON.parse(c.description); if (d.id) d.id = `${d.id}-${k}`; c.description = JSON.stringify(d); } catch (e) { /* keep */ } logs.push(c); }
+      put(tk, out); if (lk) put(lk, logs);
+    }
+  }, [FS, state, LONGN, H.LONGSP]);
+  await page.reload(); await H.wait(900);
+}
+async function home(H) {
+  for (let i = 0; i < 3 && (await H.has(".overlay, .modal, .arc-sit-wrap, #sitfull")); i++) await H.back();
+  await H.tap(".iso-nav [data-tab=colonies]"); await H.page.evaluate(() => window.scrollTo(0, 0));
+}
+async function toast(H) { await H.page.evaluate(() => document.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: "✅ Logged: Dairy Cow · Misted + Fed", action: { text: "Undo", action() {} }, duration: 60000 } }))); }
+async function hideToast(H) { await H.page.evaluate(() => { const t = document.getElementById("toast"); if (!t.classList.contains("hidden")) document.getElementById("toastmsg").click(); }); }
+const tab = (t) => async (H) => H.tap(`.iso-nav [data-tab=${t}]`);
+const colony = async (H) => H.tap(".tile, .iso-row[data-open], [data-open]");
+const inColony = (sel) => async (H) => (await colony(H)) && H.tap(sel);
+const more = (sel) => async (H) => (await tab("more")(H)) && H.tap(sel);
+const tool = (k) => async (H) => (await H.tap("[data-isotool=tools]")) && H.tap(`[data-isotool=${k}]`);
+function scenes() {
+  return [
+    { name: "welcome", state: "empty", go: async () => true },
+    { name: "welcome-add", state: "empty", go: async (H) => H.tap("#addbtn") },
+    { name: "welcome-bulk", state: "empty", go: async (H) => H.tap("[data-isotool=bulk]") },
+    { name: "first-colony", state: "one", go: async () => true },
+    { name: "colonies", go: async () => true },
+    { name: "today", go: tab("today") },
+    { name: "log", go: tab("log") },
+    { name: "money", go: tab("money") },
+    { name: "more", go: tab("more") },
+    { name: "search", go: async (H) => H.tap("#searchbtn") },
+    { name: "add-colony", go: async (H) => H.tap("#addbtn") },
+    { name: "tools", go: async (H) => H.tap("[data-isotool=tools]") },
+    { name: "tool-bulk", go: tool("bulk") },
+    { name: "tool-split", go: tool("split") },
+    { name: "tool-cull", go: tool("cull") },
+    { name: "tool-sales", go: tool("sales") },
+    { name: "log-fab", go: async (H) => H.tap("#isofab") },
+    { name: "room-chart", go: async (H) => H.tap("#isochroom") },
+    { name: "colony", go: colony },
+    { name: "colony-edit", go: inColony("#editbtn") },
+    { name: "colony-photo", go: inColony("#binphoto"), kbd: false },
+    { name: "colony-share", go: inColony("#isochshare") },
+    { name: "colony-guide-pick", go: inColony("#gpick") },
+    { name: "colony-edit-care", go: inColony("#editcare") },
+    { name: "colony-edit-log", go: inColony("[data-editlog]") },
+    { name: "colony-sale", go: inColony("#binsold") },
+    { name: "colony-sitter", go: inColony("#binsitter") },
+    { name: "purchase", go: async (H) => (await tab("money")(H)) && H.tap("#buyopen") },
+    { name: "sale-trade", go: async (H) => (await tab("money")(H)) && H.tap("#saleopen") },
+    { name: "money-all", go: async (H) => (await tab("money")(H)) && H.tap("#moneyopen2") },
+    { name: "breeder-money", go: async (H) => (await tab("money")(H)) && H.tap("#isochmoney") },
+    { name: "pro", go: more("[data-app=pro]") },
+    { name: "supply-add", go: more("#supadd") },
+    { name: "guide", go: more("#guideopen") },
+    { name: "guide-page", go: async (H) => (await more("#guideopen")(H)) && H.tap("[data-gopen], [data-guide], .gcard, .grow, .iso-row[data-g]") },
+    { name: "reminders", go: more("[data-app=reminders]") },
+    { name: "sitter", go: more("[data-app=sitter]"), backTo: "[data-app=sitter]" },
+    { name: "export", go: more("#exportopen") },
+    { name: "restore", go: more("[data-app=restore]") },
+    { name: "storage", go: more("[data-app=storage]") },
+    { name: "privacy", go: more("[data-app=privacy]") },
+    { name: "today-empty", state: "empty", go: tab("today") },
+    { name: "log-empty", state: "empty", go: tab("log") },
+    { name: "money-empty", state: "empty", go: tab("money") },
+  ];
+}
+module.exports = { setup, home, toast, hideToast, scenes };

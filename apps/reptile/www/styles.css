@@ -16,7 +16,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* top app bar */
 .appbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; min-height: 56px;
-  padding: calc(6px + var(--it)) calc(12px + var(--ir)) 6px calc(16px + var(--il)); background: rgba(7,18,10,.96); border-bottom: 1px solid var(--line); }
+  padding: calc(6px + var(--it)) calc(12px + var(--ir)) 6px calc(16px + var(--il)); background: #07120a; border-bottom: 1px solid var(--line); } /* opaque: at large text scrolled cards showed through a 96% bar */
 .appbar { flex-wrap: wrap; }
 .appbar h1 { flex: 1 1 auto; min-width: min-content; margin: 0; font: 600 1.35rem/1.2 Georgia, serif; color: var(--sand); overflow-wrap: break-word; }
 .appbar .tbtn.icon + h1 { min-width: 0; }
@@ -39,7 +39,7 @@ main { max-width: 760px; margin: 0 auto; padding: 12px calc(14px + var(--ir)) ca
 .nav .badge { position: absolute; top: 6px; left: calc(50% + 6px); display: inline-block; min-width: 1.3em; padding: 0 .35em; margin-left: 2px; border-radius: 999px; background: var(--late); color: #fff; font-size: .7rem; line-height: 1.4; }
 
 /* floating Log button */
-.fab { position: fixed; z-index: 25; right: calc(18px + var(--ir)); bottom: calc(var(--navh) + 18px + var(--ib)); display: flex; align-items: center; gap: 8px;
+.fab { position: fixed; z-index: 25; right: calc(18px + var(--ir)); bottom: calc(var(--navh) + 18px + var(--ib) + var(--toastlift, 0px)); transition: bottom .15s; display: flex; align-items: center; gap: 8px;
   min-height: 56px; padding: 0 22px; border-radius: 18px; border: 0; background: var(--accent); color: #1f1004; font-weight: 700; font-size: 1.05rem; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
 
 /* cards and rows */
@@ -77,7 +77,7 @@ main { max-width: 760px; margin: 0 auto; padding: 12px calc(14px + var(--ir)) ca
 /* Today rows */
 .trow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 12px 14px; margin-bottom: 8px; border-radius: 14px; border: 1px solid var(--line); border-left: 4px solid var(--line); background: var(--card); }
 .trow.s-late { border-left-color: var(--late); } .trow.s-due { border-left-color: var(--warn); } .trow.s-warn { border-left-color: var(--warn); } .trow.s-soon { border-left-color: var(--blue); } .trow.s-ok { border-left-color: var(--ok); }
-.trow .tt { flex: 1 1 9rem; min-width: 0; text-align: left; background: none; border: 0; padding: 0; }
+.trow .tt { flex: 1 1 9rem; min-width: 0; min-height: 48px; text-align: left; background: none; border: 0; padding: 0; }
 .trow .tn { font-weight: 700; overflow-wrap: anywhere; }
 .trow .tx { color: var(--soft); font-size: .92rem; overflow-wrap: anywhere; }
 .trow .tdo { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
@@ -150,10 +150,14 @@ svg.chart { width: 100%; height: auto; display: block; }
 .frow .fn b { display: block; font-size: 1.05rem; overflow-wrap: anywhere; }
 
 /* bottom sheets */
-.overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; background: rgba(3,9,5,.7); }
-.sheet { width: 100%; max-width: 620px; max-height: calc(100vh - 24px - var(--it)); overflow-y: auto; overscroll-behavior: contain; background: linear-gradient(175deg, #122c1a 0%, #09170d 100%);
-  border: 1px solid #285435; border-bottom: 0; border-radius: 22px 22px 0 0; padding: 8px calc(18px + var(--ir)) calc(20px + var(--ib)) calc(18px + var(--il)); }
-.sheet .grab { width: 42px; height: 5px; border-radius: 3px; background: #2a5838; margin: 2px auto 8px; }
+/* sheets float in the middle of the screen, with or without the keyboard (a bottom sheet dropped to the bottom when the
+   keyboard closed, Dec 2026 phone sweep), clear of the status bar, the gesture bar or taskbar, a camera cutout and the toast
+   (--toasth: rapp.js fitToast); a long one scrolls inside itself */
+.overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(3,9,5,.7); box-sizing: border-box; overflow: hidden;
+  padding: calc(var(--it) + 12px + var(--toasth, 0px)) calc(12px + var(--ir)) calc(var(--ib) + 12px) calc(12px + var(--il)); }
+.sheet { box-sizing: border-box; width: 100%; max-width: 620px; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; background: linear-gradient(175deg, #122c1a 0%, #09170d 100%);
+  border: 1px solid #285435; border-radius: 22px; padding: 14px 18px 20px; }
+.sheet .grab { display: none; }
 .sheet .sh { display: flex; align-items: center; gap: 8px; }
 .sheet h2 { flex: 1; margin: 0; font: 600 1.3rem/1.25 Georgia, serif; color: var(--sand); overflow-wrap: anywhere; }
 .sheet h2:focus { outline: none; }
@@ -187,10 +191,10 @@ svg.chart { width: 100%; height: auto; display: block; }
 /* polish (Dec 2026): the app icon in the top bar, the Animals summary and type sections, the studio row */
 .appbar .logo { width: 34px; height: 34px; border-radius: 9px; flex: none; box-shadow: 0 1px 0 rgba(255,255,255,.06), 0 2px 8px rgba(0,0,0,.4); }
 .summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; width: 100%; min-height: 52px; margin: 2px 0 10px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--line);
-  background: radial-gradient(120% 140% at 0% 0%, #1d4529 0%, #0e2214 55%, #0a180e 100%); text-align: left; font-size: .95rem; color: var(--soft); }
+  background: radial-gradient(120% 140% at 0% 0%, #1d4529 0%, #0e2214 55%, #0a180e 100%); text-align: left; font-size: .95rem; color: #9bb6a3; /* 4.97:1 on the lightest corner (--soft was 4.25) */ }
 .summary b { color: var(--ink); font-size: 1.15rem; margin-right: 3px; font-variant-numeric: tabular-nums; }
 .summary .warn b { color: var(--warn); } .summary .late b { color: var(--late); }
-.summary .chev { margin-left: auto; color: var(--soft); font-size: 1.2rem; }
+.summary .chev { margin-left: auto; color: #9bb6a3; font-size: 1.2rem; }
 .fchips .cnt { margin-left: 4px; color: var(--soft); font-variant-numeric: tabular-nums; }
 .fchips button[aria-pressed=true] .cnt { color: var(--accent); }
 .sect.gsect { margin-top: 14px; }
@@ -314,7 +318,7 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .sacts .btn { flex: 1 1 8rem; min-height: 48px; }
 .sheet details.moredet { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 4px; }
 .sheet details.moredet > summary { min-height: 48px; display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--accent); cursor: pointer; }
-.sheet .acts.stick { position: sticky; bottom: calc(-20px - var(--ib, 0px)); padding: 10px 0 16px; background: linear-gradient(180deg, rgba(9,23,13,0) 0, #09170d 14px); z-index: 2; }
+.sheet .acts.stick { position: sticky; bottom: -20px; padding: 10px 0 16px; background: linear-gradient(180deg, rgba(9,23,13,0) 0, #09170d 14px); z-index: 2; }
 /* Growth charts (colors from the theme variables, so they follow the app's palette) */
 .gchart { cursor: pointer; touch-action: manipulation; min-height: 48px; }
 .gsvg { width: 100%; height: auto; display: block; overflow: visible; }

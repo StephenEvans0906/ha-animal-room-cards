@@ -134,6 +134,14 @@
   // ---------- toast ----------
   let toastT = null, undoFn = null, goFn = null;
   // act (optional): a second button {label, fn}, e.g. the add toast's "Arrival Checklist"
+  // the toast's room, whatever shows or hides it: --toasth (a sheet starts below the toast, which sits at the top while one is
+  // open), --toastlift (the Log button rises over it), --arc-overlay-bottom (the Pet Sitter Sheet's end clears it)
+  function fitToast() {
+    const t = $("toast"); if (!t) return;
+    const on = !t.classList.contains("hidden"), r = t.getBoundingClientRect(), st = D.documentElement.style, h = on ? Math.ceil(r.height) + 8 : 0;
+    st.setProperty("--toasth", `${h}px`); st.setProperty("--toastlift", `${h}px`);
+    st.setProperty("--arc-overlay-bottom", `${on ? Math.max(0, Math.ceil(W.innerHeight - r.top) + 8) : 0}px`);
+  }
   function toast(msg, undo, act) {
     $("toastmsg").textContent = msg; undoFn = undo || null; goFn = act ? act.fn : null;
     $("toastact").classList.toggle("hidden", !undo);
@@ -1927,7 +1935,8 @@
     if (k < 1) nav.style.setProperty("--navk", String(Math.max(0.5, Math.floor(k * 100) / 100)));
   }
   async function start(backend) {
-    fitText(); W.addEventListener("resize", () => { fitText(); fitNav(); });
+    fitText(); W.addEventListener("resize", () => { fitText(); fitNav(); fitToast(); });
+    if (W.MutationObserver && $("toast")) new W.MutationObserver(fitToast).observe($("toast"), { attributes: true, attributeFilter: ["class"], childList: true, subtree: true, characterData: true });
     D.title = CFG.appName;
     db = await S.open(backend);
     if (W.ReptileBreedUI && W.ReptileBreed && !BR) BR = W.ReptileBreedUI.attach({ M, L, esc, ui, Gate, CFG, get model() { return model; }, get db() { return db; }, run, logEntry, stamp, now, today, nameOf, logRows, appbar, sh, acts, go, render, openSheet, closeSheet, toast, val, pressed, sheetErr, numIn, dateIn, G, loadGuide });
