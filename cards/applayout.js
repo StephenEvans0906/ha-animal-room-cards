@@ -1077,11 +1077,12 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   function headLevels(root) {
     if (!root || !root.querySelectorAll) return;
     const lvl = (el) => { if (!el) return 1; const m = /^H([1-6])$/.exec(el.tagName); if (m) return +m[1]; const a = +el.getAttribute("aria-level"); return a >= 1 && a <= 6 ? a : 1; };
-    root.querySelectorAll('.sect2[role="heading"], .sect[role="heading"]').forEach((h) => {
+    // (the Photo Timeline's heading, an <h3 aria-level>, counts as a major section: test1931)
+    root.querySelectorAll('.sect2[role="heading"], .sect[role="heading"], .ptl-h > h3[aria-level]').forEach((h) => {
       const box = h.closest('[role="dialog"]') || h.closest("ha-card") || root;
       const id = box.getAttribute && box.getAttribute("aria-labelledby");
       const title = (id && root.getElementById && root.getElementById(id)) || (box.querySelector && box.querySelector("h1"));
-      const base = lvl(title), major = h.classList.contains("sect2");
+      const base = lvl(title), major = h.classList.contains("sect2") || h.tagName === "H3";
       const n = Math.min(6, base + (major || !box.querySelector(".sect2") ? 1 : 2));
       if (h.getAttribute("aria-level") !== String(n)) h.setAttribute("aria-level", String(n));
     });

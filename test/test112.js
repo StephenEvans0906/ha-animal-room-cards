@@ -1,5 +1,5 @@
 // Sorting the Money breakdown (test112): the column headings are buttons; In / Spent / Net sort highest first, then lowest
-// first, then back to by activity; the name A→Z, Z→A, back. aria-sort and ▼ / ▲ on the active one; kept across Group By
+// first, then back to by activity; the name A→Z, Z→A, back. aria-pressed and the label (", Highest First") and ▼ / ▲ on the active one; kept across Group By
 // while the popup is open, gone when it closes; an open row stays open.
 const assert = require("assert");
 const fs = require("fs");
@@ -66,7 +66,13 @@ const LOG = () => [
   await h.tap("#moneyopen"); await h.tap('[data-mtab="cat"]');
   const names = () => h.rows().map((r) => r[0]);
   const hd = (k) => h.R.querySelector(`[data-msort="${k}"]`);
-  const sortOf = (k) => hd(k).parentNode.getAttribute("aria-sort");
+  // the sort state, as a screen reader hears it: aria-pressed and the button's label (no table roles: rows are buttons; test1931)
+  const sortOf = (k) => {
+    const b = hd(k), l = b.getAttribute("aria-label"), p = b.getAttribute("aria-pressed");
+    if (p === "false") { assert.ok(!/,/.test(l), "not sorted: plain label " + l); return "none"; }
+    assert.strictEqual(p, "true");
+    return /, (A To Z|Lowest First)$/.test(l) ? "ascending" : /, (Z To A|Highest First)$/.test(l) ? "descending" : "?" + l;
+  };
   assert.deepStrictEqual(names(), ["Equipment", "Shrimp", "Plants", "Snails", "Food"], "by activity at first");
   assert.ok(["name", "in", "spent", "net"].every((k) => hd(k) && hd(k).tagName === "BUTTON" && sortOf(k) === "none"));
   assert.deepStrictEqual([...h.R.querySelector(".mbody .mthead").children].map((c) => c.className), ["mname", "mamt", "mamt", "mamt"], "still the shared grid");

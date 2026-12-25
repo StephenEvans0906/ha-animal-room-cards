@@ -219,7 +219,7 @@
     if (!list.length && !first) return "";
     const add = first && card._phBtn ? card._phBtn(g.key, g.label || "", "📷 Add Photo").replace('class="phbtn"', 'class="phbtn ptl-b"') : "";
     const ba = list.length >= 2 ? (sel ? `<button type="button" class="ptl-b on" data-ptl-cmp="${esc(g.key)}" ${sel.length === 2 ? "" : "disabled"}>↔️ Compare</button><button type="button" class="ptl-b" data-ptl-cancel="1">Cancel</button>` : `<button type="button" class="ptl-b" data-ptl-ba="${esc(g.key)}">↔️ Before &amp; After</button>`) : "";
-    const head = `<div class="ptl-h"><h3>${esc(g.label || "Photos")} <span class="ptl-n">· ${list.length} ${list.length === 1 ? "Photo" : "Photos"}</span></h3>${add}${ba}</div>`;
+    const head = `<div class="ptl-h"><h3 aria-level="3">${esc(g.label || "Photos")} <span class="ptl-n">· ${list.length} ${list.length === 1 ? "Photo" : "Photos"}</span></h3>${add}${ba}</div>`;
     const tip = sel ? `<p class="ptl-tip" aria-live="polite">${sel.length === 2 ? "Two photos picked: tap Compare." : `Pick ${2 - sel.length} ${sel.length ? "more photo" : "photos"} to compare.`}</p>` : "";
     const body = list.length ? `<div class="ptl-grid">${list.map((x) => tile(card, g, x, sel, cov && x.id === cov.id)).join("")}</div>` : `<div class="ptl-empty">No photos yet. Add one now and every photo after it builds the timeline.</div>`;
     return `<div class="ptl-g" data-ptl-g="${esc(g.key)}">${head}${tip}${body}</div>`;
@@ -235,7 +235,12 @@
   function paint(card, host) {
     const st = S(card), gs = groupsOf(host);
     const html = gs.map((g, i) => groupHtml(card, host, g, st.lists.get(g.key) || [], i === 0)).join("");
-    if (host._ptlHtml !== html) { host._ptlHtml = html; host.innerHTML = html; }
+    if (host._ptlHtml !== html) {
+      host._ptlHtml = html; host.innerHTML = html;
+      // its heading, drawn after the page: the app's heading pass puts it under the page's title (no level skipped; test1931)
+      const A = window.ARC || {}, lv = (A.APP && A.APP.headLevels) || (A.ISOAPP && A.ISOAPP.headLevels);
+      if (lv) { try { lv(card.shadowRoot); } catch (e) { /* levels only */ } }
+    }
     // thumbnails not made yet: drawn once they are
     gs.forEach((g) => (st.lists.get(g.key) || []).forEach((x) => { const p = P(); if (p.thumbNow && p.thumbNow(x, 480) === undefined) p.thumb(x, 480).then(() => { if (host.isConnected) paint(card, host); }); }));
     if (!host._ptlBound) { host._ptlBound = true; host.addEventListener("click", (e) => onClick(card, host, e)); }

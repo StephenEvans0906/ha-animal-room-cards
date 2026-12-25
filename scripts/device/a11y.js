@@ -3,7 +3,7 @@
 // focus inside an open popup and the page behind it hidden, focus back on the opener after Back, toasts announced, the
 // bottom tabs saying which is selected). Reaches the screens the way the phone sweeps do (phone-sweep-page.js scenes for
 // Siphon, phone-sweep-scenes-<app>.js for the room apps).
-//   node scripts/device/a11y.js [siphon|corkbark|leaflitter|all] [--json=out.json] [--only=a,b]
+//   node scripts/device/a11y.js [siphon|corkbark|leaflitter|all] [--json=out.json] [--only=a,b] [--headings]
 // Prints the problems per scene; exit 1 when any is found (it is also a report: --report-only exits 0).
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path"), cp = require("child_process");
@@ -27,6 +27,11 @@ async function check(page, app, scene, popupOpen) {
   await page.addScriptTag({ content: PAGE }).catch(() => {});
   const list = await page.evaluate((o) => window.__a11y(o), { popupOpen }).catch((e) => [{ kind: "error", msg: String(e.message || e) }]);
   note(app, scene, list);
+  // --headings: the scene's heading outline (level and text, shadow roots included), to see where a level skips
+  if (process.argv.includes("--headings")) {
+    const hs = await page.evaluate(() => { const out = []; const walk = (r) => r.querySelectorAll("*").forEach((e) => { if (e.shadowRoot) walk(e.shadowRoot); const lv = /^H[1-6]$/.test(e.tagName) ? +e.tagName[1] : e.getAttribute("role") === "heading" ? +e.getAttribute("aria-level") || 2 : 0; if (lv && e.getClientRects().length && !e.closest("[aria-hidden=true]")) out.push("  ".repeat(lv - 1) + "h" + lv + " " + (e.textContent || "").trim().slice(0, 50)); }); walk(document); return out; }).catch(() => []);
+    console.log(`-- ${app}/${scene} headings:\n` + hs.join("\n"));
+  }
 }
 
 async function siphon(browser) {

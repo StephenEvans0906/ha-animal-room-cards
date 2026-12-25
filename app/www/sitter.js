@@ -414,14 +414,43 @@
 #sitterov .stprev{background:#fff;border-radius:8px;overflow:hidden;border:1px solid var(--st-line)}#sitterov .stprev svg{display:block;width:100%;height:auto}
 #sitterov .stpager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}#sitterov details summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 #sitterov .stsum{font-size:15px;margin:6px 0 0}#sitterov .stsum li{margin:2px 0}`;
+  // Focus back where the sheet was opened from (screen readers). The opener is the focused element inside any shadow root
+  // (document.activeElement is only the card's host), else the control last tapped (a TalkBack double-tap doesn't always
+  // move focus). If the app redrew it while the sheet was open, the same control is found again by its id or data-*
+  // attributes in the same root. Test: test1931.
+  let lastTap = null;
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("click", (e) => {
+      const t = e.composedPath ? e.composedPath()[0] : e.target;
+      const b = t && t.closest && t.closest('button, a[href], [role="button"], [tabindex]');
+      if (b && !(b.closest && b.closest("#sitterov"))) lastTap = b;
+    }, true);
+  }
+  const deepActive = () => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; return a; };
+  const opener = () => {
+    const a = deepActive();
+    const el = a && a !== document.body && a !== document.documentElement && !a.shadowRoot ? a : lastTap;
+    if (!el) return null;
+    const keys = [...el.attributes].filter((x) => /^data-/.test(x.name)).map((x) => `[${x.name}="${String(x.value).replace(/["\\]/g, "\\$&")}"]`).join("");
+    return { el, root: el.getRootNode ? el.getRootNode() : document, id: el.id, sel: keys ? el.tagName.toLowerCase() + keys : "" };
+  };
+  const refocus = (f) => {
+    if (!f) return;
+    let el = f.el;
+    if (!el || !el.isConnected) el = (f.id && f.root.getElementById && f.root.getElementById(f.id)) || (f.sel && f.root.querySelector && f.root.querySelector(f.sel)) || null;
+    if (el && el.focus) el.focus();
+  };
   const close = () => {
     if (!open1) return false;
     const o = open1; open1 = null;
     const ov = document.getElementById("sitterov"); if (ov) ov.remove();
     document.documentElement.classList.remove("sitter-open");
     const st = document.getElementById("sitterstyle"); if (st) st.remove();
-    try { if (o.prevFocus && o.prevFocus.focus) o.prevFocus.focus(); } catch (e) { /* gone */ }
     try { o.host.onClose && o.host.onClose(); } catch (e) { /* the app's own */ }
+    // (after onClose, which may redraw the app)
+    const f = o.prevFocus;
+    try { refocus(f); } catch (e) { /* gone */ }
+    setTimeout(() => { try { const a = deepActive(); if (!a || a === document.body || a === document.documentElement) refocus(f); } catch (e) { /* gone */ } }, 60);
     return true;
   };
   const isOpen = () => !!open1;
@@ -429,10 +458,11 @@
   const open = async (host, o = {}) => {
     if (typeof document === "undefined") return false;
     if (open1) close();
+    const prev = opener(); // (before the await: the app may redraw meanwhile)
     const today = (host.today && host.today()) || localToday();
     const saved = norm(await Promise.resolve(host.load ? host.load() : {}).catch(() => ({})));
     const list = (host.items ? host.items() : []).filter((x) => x && x.id);
-    const st = { host, saved, list, pg: 0, prevFocus: document.activeElement };
+    const st = { host, saved, list, pg: 0, prevFocus: prev };
     const from = saved.from && saved.from >= today ? saved.from : addDays(today, 1);
     const to = saved.to && saved.to >= from ? saved.to : addDays(from, 6);
     st.from = from; st.to = to;
