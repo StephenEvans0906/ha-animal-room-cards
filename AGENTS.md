@@ -215,3 +215,6 @@ Reptiles `feedlist` = Feeding, `spending` = Money; Isopods `bins` = Colonies): "
 
 ## Testing
 `npm install` once, then `npm test`. Tests live in `test/test2.js`...`test120.js` (spreadsheet import: test180–189, rig `test/import-rig.js`) (`test/run.js` lists them); `test/run.js` checks syntax of all card files (including `cards/shared.js`) and the built bundle, and fails on any JS error. It runs 4 tests at once on GitHub and 2 elsewhere (`JOBS=1` for one at a time); one that fails beside others runs again alone, and only that result counts. In a new test, wait for the thing you expect (a short loop) instead of a fixed time.
+
+## Store releases
+Store builds go out on a rhythm, not on every push: follow `docs/launch/RELEASES.md` (checklist, hotfix rules). After any Play or App Store upload, update `docs/launch/releases.json` and run `node scripts/since-release.js` (writes `docs/launch/SINCE-RELEASE.md`, the list of what store users do not have yet). Test: test1310.
