@@ -20,6 +20,7 @@
     more: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
   };
   const B = () => ARC.ISOBREED || null;
+  const X = () => ARC.ISOCHARTS || null; // charts, Breeder Money, Share Colony (isocharts.js)
   const SIPHON_URL = "https://play.google.com/store/apps/details?id=app.siphon.tanks";
   const LS = () => { try { return W.localStorage; } catch (e) { return null; } };
   const SCHED_WORD = { protein: ["🍤", "Protein"], calcium: ["🦴", "Calcium"], topup: ["🍂", "Litter / Substrate Top-Up"] };
@@ -238,7 +239,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       if (Bt) for (const b of c.live) { if ((b._d || {}).kind === "springtail") continue; const x = Bt.countOf(b); if (x.n != null) { tot += x.n; anyCount = true; } }
       const probs = counts.problem, due = dueCount(card, c) - probs; // (problems have their own box)
       const stats = `<div class="iso-stats"><div><b>${c.live.length}</b><span>${c.live.length === 1 ? "Colony" : "Colonies"}</span></div><div><b class="leaf">${anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—"}</b><span>Isopods</span></div><div><b class="${due ? "warn" : ""}">${due}</b><span>Due</span></div><div><b class="${probs ? "warn" : ""}">${probs}</b><span>${probs === 1 ? "Problem" : "Problems"}</span></div></div>`;
-      body = `${samplesBar()}${stats}${firstHint(c)}<div class="iso-sum">${esc(c.summary)}</div>${chips}${s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;
+      body = `${samplesBar()}${stats}${firstHint(c)}<div class="iso-sum">${esc(c.summary)}</div>${X() ? X().roomRowHtml(card, c) : ""}${chips}${s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;
     }
     return bar(card, "Colonies", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="addbtn" aria-label="Add Species">🌱<span class="ibt"> Add</span></button>` : ""}<button class="ib" data-isotool="tools" aria-label="Colony Tools">⋯</button>`, true)
       + `<div class="iso-wrap">${body}${card._archivedHtml(c.archived.map((x) => ({ key: x.summary, name: x.summary })))}</div>`
@@ -293,7 +294,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       <div class="iso-btns" style="margin:12px 0"><button class="iso-btn" id="buyopen">🧾 Purchase</button><button class="iso-btn" id="saleopen">💵 Sale / Trade</button></div>
       ${has ? `<div class="iso-card"><h2>Latest</h2>${recent.map((e) => `<div class="iso-row"><span class="nm">${esc(e.what || (e.noTank ? "General" : e.entity) || "Entry")}<small>${esc([e.date ? (ARC.prettyShort ? ARC.prettyShort(e.date) : e.date) : "", e.what && !e.noTank ? e.entity : "", e.buyer || e.seller || "", e.isTrade ? "Trade" : ""].filter(Boolean).join(" · "))}</small></span><b class="${e._in ? "pos" : "neg"}">${e.isTrade && !(+e.price) ? "" : e._in ? "+" : "−"}${esc(e.isTrade && !(+e.price) ? "Trade" : fm(+e.price || 0))}</b></div>`).join("")}<button class="iso-btn wide" id="moneyopen2">See All Money ›</button></div>`
         : emptyHtml("💰", "No Money Yet", "Log what you buy (cultures, supplies, food) and what you sell or trade, and the totals for the month and year show here.")}`;
-    return bar(card, "Money", "") + `<div class="iso-wrap">${body}</div>`;
+    return bar(card, "Money", "") + `<div class="iso-wrap">${body}${X() ? X().moneyRowHtml(card, c) : ""}</div>`;
   }
 
   function more(card, c) {
@@ -345,7 +346,10 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // a breeder tool (isobreed.js), likewise only when the card has nothing open
     const tool = s.isoTool && !s.open && !s.modal && B() ? B().sheetHtml(card, c) : "";
     if (s.isoTool && (s.open || s.modal)) s.isoTool = null;
-    return `<div class="iso-app" data-page="${t}">${html}</div>${nav(card, c)}${sheet}${tool}`;
+    // a chart sheet (isocharts.js): Room Over Time, Breeder Money, Share Colony
+    const chart = s.isoChart && !s.open && !s.modal && X() ? X().sheetHtml(card, c) : "";
+    if (s.isoChart && (s.open || s.modal)) s.isoChart = null;
+    return `<div class="iso-app" data-page="${t}">${html}</div>${nav(card, c)}${sheet}${tool}${chart}`;
   }
 
   // a tap that lands on the bottom bar right after a tap in a sheet or popup (a double tap on Save as it closes) is the same
@@ -363,7 +367,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const lost = (!!s.editLog && editTyped(card)) || ovTyped(card);
     if (!s.editLog && card._cancelOk) card._cancelOk(); // (an edit left open says "Discarded Changes", as closing it does)
     const lostTool = !!(s.isoTool && B() && B().typed(card));
-    Object.assign(s, { tab: t, isoSheet: false, isoTool: null, isoBulk: null, isoSplit: null, isoCull: null, open: null, modal: null, editing: null, editLog: null, confirmDel: null });
+    Object.assign(s, { tab: t, isoSheet: false, isoTool: null, isoChart: null, isoChShare: null, isoChFrom: null, isoBulk: null, isoSplit: null, isoCull: null, open: null, modal: null, editing: null, editLog: null, confirmDel: null });
     card._render();
     try { W.scrollTo(0, 0); } catch (e) { /* jsdom */ }
     if (app() && app().tabChanged) app().tabChanged(t);
@@ -416,6 +420,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // breeder tools (isobreed.js): from Colonies' ⋯, the Log sheet and the first-run card
     r.querySelectorAll("[data-isotool]").forEach((el) => { if (!el.closest("#isotoolov") && el.dataset.isotool && B()) el.addEventListener("click", () => B().open(card, el.dataset.isotool)); });
     if (B()) B().bind(card);
+    if (X()) X().bind(card);
     r.querySelectorAll("[data-isofilter]").forEach((el) => el.addEventListener("click", () => { s.isoFilter = el.dataset.isofilter; card._render(); }));
     // More From One More Tank Studio
     r.getElementById("isosiphon")?.addEventListener("click", () => {
@@ -443,6 +448,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   function back(card) {
     const s = st(card);
     if (s.isoSheet) { s.isoSheet = false; card._render(); return true; }
+    // a chart sheet: closed (Share Colony goes back to its colony)
+    if (s.isoChart && X()) { X().close(card); return true; }
     // a breeder tool: back to Colony Tools from one of its forms, then closed
     if (s.isoTool) { const lost = B() && B().typed(card); s.isoTool = s.isoTool !== "tools" && s.isoToolFrom === "tools" ? "tools" : null; s.isoBulk = s.isoSplit = s.isoCull = null; card._render(); if (lost) card._toast("Discarded Changes"); return true; }
     // an entry being edited in a list: Back closes the edit (saying so if something typed is dropped), not the page
@@ -451,5 +458,5 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     return false;
   }
 
-  ARC.ISOAPP = { css, page, bind, back, go, TABS };
+  ARC.ISOAPP = { get css() { return css + (X() ? X().css : ""); }, page, bind, back, go, TABS };
 })();
