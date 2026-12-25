@@ -169,7 +169,7 @@
       if (!ph || !ph.available || !ph.available()) return { hash: "none", n: 0, list: [], fresh: false };
       const n = await ph.count();
       if (!force && photoMeta && photoList && photoMeta.n === n && now() - photoMeta.at < PHOTO_REFRESH) return { ...photoMeta, list: photoList, fresh: false };
-      const list = n ? (await ph.all()).map((x) => ({ key: x.key, at: x.at, data: x.data })) : [];
+      const list = n ? (await ph.all()).map((x) => (ph.out ? ph.out(x) : { key: x.key, at: x.at, data: x.data })) : [];
       const hash = list.length ? hashText(list.map((x) => `${x.key}|${x.at}|${x.data.length}`).join(",")) : "none";
       return { hash, n: list.length, at: now(), list, fresh: !photoMeta || photoMeta.hash !== hash || !!force };
     }

@@ -39,7 +39,7 @@ const JPG = path.join(__dirname, "..", "store", "photos", fs.readdirSync(path.jo
       assert.deepStrictEqual(cap, { capture: how === "camera" ? "environment" : null, accept: "image/*", id: "photofile" }, `${how}: the right input`);
       assert.strictEqual(await sheet(), null, `${how}: the sheet closed`);
       await ch.setFiles(JPG);
-      await p.waitForFunction(() => /✅ Photo Saved/.test(document.getElementById("toastmsg").textContent), null, { timeout: 8000 });
+      await p.waitForFunction(() => /✅ Photo (Saved|Added)/.test(document.getElementById("toastmsg").textContent), null, { timeout: 8000 });
       await p.waitForSelector(".hero img", { timeout: 4000 });
       const dims = await p.evaluate(() => { const i = document.querySelector(".hero img"); return new Promise((res) => { const im = new Image(); im.onload = () => res({ w: im.naturalWidth, h: im.naturalHeight, jpeg: /^data:image\/jpeg/.test(i.src) }); im.src = i.src; }); });
       assert.ok(dims.jpeg && Math.max(dims.w, dims.h) <= 1600 && dims.w > dims.h * 0.5, `${how}: saved through the same shrink (${JSON.stringify(dims)})`);

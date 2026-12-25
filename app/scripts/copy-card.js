@@ -4,7 +4,7 @@ const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..", "..");
 const out = path.join(__dirname, "..", "www", "card");
 fs.mkdirSync(out, { recursive: true });
-for (const f of ["shared.js", "share-card.js", "calculators.js", "journal.js", "applayout.js", "animal-room-cards.js"]) {
+for (const f of ["shared.js", "share-card.js", "calculators.js", "journal.js", "applayout.js", "phototimeline.js", "animal-room-cards.js"]) {
   fs.copyFileSync(path.join(root, "cards", f), path.join(out, f));
   console.log(`copied cards/${f} -> www/card/${f}`);
 }

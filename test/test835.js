@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 const J = JSON.stringify;
 const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
-const CARD = ["shared.js", "share-card.js", "calculators.js", "journal.js", "applayout.js", "animal-room-cards.js"];
+const CARD = ["shared.js", "share-card.js", "calculators.js", "journal.js", "applayout.js", "phototimeline.js", "animal-room-cards.js"];
 
 function bundle() {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "siphon-ios-"));

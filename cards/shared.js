@@ -2210,7 +2210,8 @@ ${FIT_CSS}
 // ---- photos: kept on this device in IndexedDB (database "siphon-photos", store "photos"), never synced ----
 // Keys: tank:<tankId>, row:<tankId>:<rowId>, plant:<tankId>:<plantId>; Reptiles: animal:<animalId>, entry:<log entry id>. Several photos per key, newest first, 12 at most.
 const PHOTOS = (() => {
-  const MAX_PER_KEY = 12, MAX_SIDE = 1280, QUALITY = 0.8, DB = "siphon-photos", STORE = "photos";
+  const CAP_LEN = 140;
+  const MAX_PER_KEY = 12, KEEP_MAX = 300, MAX_SIDE = 1280, QUALITY = 0.8, DB = "siphon-photos", STORE = "photos";
   const seg = (v) => String(v == null ? "" : v).replace(/:/g, "_");
   const tankKey = (t) => `tank:${seg(t)}`, rowKey = (t, r) => `row:${seg(t)}:${seg(r)}`, plantKey = (t, p) => `plant:${seg(t)}:${seg(p)}`;
   const validKey = (k) => typeof k === "string" && /^(tank:[^:]+|row:[^:]+:[^:]+|plant:[^:]+:[^:]+|animal:[^:]+|entry:[^:]+)$/.test(k); // (animal: / entry: are the Reptile card's)
@@ -2263,7 +2264,30 @@ const PHOTOS = (() => {
   const small = new Map(), smallDone = new Map(); // the smaller copies (thumb): "id|at|side" -> promise / URL
   const okRec = (x) => { if (!x || typeof x !== "object") return false; if (checked.has(x)) return true; if (!validData(x.data)) return false; checked.add(x); return true; };
   const api = {
-    MAX_PER_KEY, MAX_SIDE, QUALITY, MAX_DATA, tankKey, rowKey, plantKey, validKey, validData, fitSize, ok: okRec,
+    MAX_PER_KEY, KEEP_MAX, MAX_SIDE, QUALITY, MAX_DATA, tankKey, rowKey, plantKey, validKey, validData, fitSize, ok: okRec,
+    // Photo Timeline: a photo may carry a caption (`cap`) and be the key's cover (`cover: true`, picked with Set As Cover).
+    // cover(list): the photo a card shows for a key (the picked cover, else the newest); list is newest first, as list() gives.
+    cover: (list) => (Array.isArray(list) && (list.find((x) => x && x.cover) || list[0])) || null,
+    // a caption as kept: one line, at most CAP_LEN characters
+    cleanCap: (c) => String(c == null ? "" : c).replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, CAP_LEN),
+    CAP_LEN,
+    // a photo as a backup (or the app's photo file) keeps it: {key, at, data} plus cap / cover only when set
+    out: (x) => { const o = { key: x.key, at: x.at, data: x.data }; if (x.cap) o.cap = String(x.cap); if (x.cover) o.cover = true; return o; },
+    // sets a photo's caption and / or makes it the cover (patch {cap, cover: true}). One transaction: a new cover takes the
+    // flag from the key's other photos. Returns the photo as saved, or null when it isn't here.
+    async setMeta(id, patch = {}) {
+      const r = await tx("readwrite", (st) => reqP(st.get(id)).then((x) => {
+        if (!x || !validKey(x.key)) return null;
+        const y = { ...x };
+        if ("cap" in patch) { const c = api.cleanCap(patch.cap); if (c) y.cap = c; else delete y.cap; }
+        if (patch.cover === true) y.cover = true; else if (patch.cover === false) delete y.cover;
+        const done = [reqP(st.put(y))];
+        if (patch.cover === true) done.push(reqP(st.index("key").getAll(x.key)).then((rows) => Promise.all(rows.filter((o) => o.id !== x.id && o.cover).map((o) => { const c = { ...o }; delete c.cover; return reqP(st.put(c)); }))));
+        return Promise.all(done).then(() => y);
+      }));
+      api.rev = (api.rev || 0) + 1; // cards draw the new cover
+      return r;
+    },
     // true where the browser has IndexedDB
     available: () => typeof indexedDB !== "undefined" && !!indexedDB,
     // the photos of one key, newest first: [{id, key, data (a data: URL), at}]
@@ -2285,14 +2309,19 @@ const PHOTOS = (() => {
         q.onerror = () => rej(q.error || new Error("storage error"));
         q.onsuccess = () => {
           const have = (q.result || []).slice().sort(newestFirst);
-          if (have.length >= MAX_PER_KEY && !opts.dropOldest) { res({ full: true, have: have.length }); return; }
+          // (the phone apps' Photo Timeline, api.keepAll: every photo is kept, up to KEEP_MAX a key; past that one is refused, none is dropped)
+          const lim = api.keepAll ? KEEP_MAX : MAX_PER_KEY;
+          if (have.length >= lim && (!opts.dropOldest || api.keepAll)) { res({ full: true, have: have.length }); return; }
           const at = Math.max(Date.now(), have.length ? have[0].at + 1 : 0);
-          if (have.length >= MAX_PER_KEY) { const d = st.delete(have[have.length - 1].id); d.onerror = () => rej(d.error || new Error("storage error")); }
+          if (have.length >= MAX_PER_KEY && !api.keepAll) { const d = st.delete(have[have.length - 1].id); d.onerror = () => rej(d.error || new Error("storage error")); }
+          // a new photo is the cover again: one picked with Set As Cover gives way (it stays in the timeline)
+          have.forEach((x) => { if (x.cover) { const c = { ...x }; delete c.cover; st.put(c); } });
           const a = st.add({ key, data, at });
           a.onsuccess = () => res({ at }); a.onerror = () => rej(a.error || new Error("storage error"));
         };
       }));
       if (r.full) { const e = new Error(`there are already ${r.have} photos here`); e.code = "full"; e.have = r.have; throw e; }
+      api.chg = (api.chg || 0) + 1; // (the Photo Timeline reads the key again)
       return r.at;
     },
     // moves every photo of one key to another (a plant merged into another keeps its photos), in one transaction.
@@ -2326,7 +2355,7 @@ const PHOTOS = (() => {
       })().catch(() => null).then((u) => { smallDone.set(k, u); return u; }));
       return small.get(k);
     },
-    async remove(id) { await tx("readwrite", (st) => reqP(st.delete(id))); },
+    async remove(id) { await tx("readwrite", (st) => reqP(st.delete(id))); api.chg = (api.chg || 0) + 1; },
     // removes several photos (by id) in one transaction: all or none
     async removeMany(ids) { const l = (Array.isArray(ids) ? ids : []).filter((x) => x != null); if (l.length) await tx("readwrite", (st) => Promise.all(l.map((id) => reqP(st.delete(id))))); api.rev = (api.rev || 0) + 1; return l.length; },
     // every photo on this device (for a backup)
@@ -2358,9 +2387,15 @@ const PHOTOS = (() => {
         const k = `${x.key}|${+x.at}`; if (seen.has(k)) continue; seen.add(k);
         let data = x.data;
         if (data.length > MAX_DATA) { try { data = await api.shrink(data); } catch (e) { api.lastRestore.tooBig++; continue; } if (!validData(data) || data.length > MAX_DATA) { api.lastRestore.tooBig++; continue; } }
-        put.push({ key: x.key, data, at: +x.at });
+        const rec = { key: x.key, data, at: +x.at }, cap = api.cleanCap(x.cap);
+        if (cap) rec.cap = cap;
+        if (x.cover === true) rec.cover = true;
+        put.push(rec);
       }
       if (!put.length) return 0;
+      // (a restored cover where this device already has one for that key: the device's own pick stays)
+      const hasCover = new Set(have.filter((x) => x.cover).map((x) => x.key));
+      put.forEach((x) => { if (x.cover) { if (hasCover.has(x.key)) delete x.cover; else hasCover.add(x.key); } });
       await tx("readwrite", (st) => Promise.all(put.map((x) => reqP(st.add(x)))));
       api.rev = (api.rev || 0) + 1; // cards drop their cached thumbnails
       api.lastRestore.added = put.length;

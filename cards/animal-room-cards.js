@@ -1470,7 +1470,7 @@ class FishRoomCard extends RoomCardBase {
   // test1080). Not when the redraw would do more than that (a form or popup open, a menu, the tour, the page changed under
   // it, or the + Log button would have to come back on leaving the Log tab): false, then the caller redraws.
   _appTabQuick(k) {
-    const s = this._state, r = this.shadowRoot, TABS = ["overview", "water", "livestock", "log"];
+    const s = this._state, r = this.shadowRoot, TABS = ["overview", "water", "livestock", "photos", "log"].filter((x) => x !== "photos" || (r && r.getElementById("tp-photos")));
     if (!this._app() || !r || !TABS.includes(k) || !s.open || s.modal || s.editing || s.moving || s.sharing || s.editLog || s.confirmDel || s.logSheet || s.sortSheet || s.appMenu || s.coach != null || s.recentFocus || s.busy) return false;
     if (s.open !== this._appOpenSeen || s.ev !== this._appEvSeen || this._pv) return false;
     const cur = TABS.includes(s.ttab) ? s.ttab : "overview";
@@ -3854,8 +3854,8 @@ class FishRoomCard extends RoomCardBase {
     const P = window.ARC.photos;
     if (!P || !P.available()) return;
     try {
-      const list = await P.list(P.tankKey(t.id));
-      const data = list && list[0] && list[0].data;
+      const list = await P.list(P.tankKey(t.id)), cov = P.cover ? P.cover(list) : list && list[0]; // (the cover: Set As Cover's pick, else the newest)
+      const data = cov && cov.data;
       if (!data || !this._shPhoto || this._shPhoto.uid !== t.uid) return;
       this._shPhoto.data = data;
       if (this._state.sharing === t.uid) this._render();
@@ -4171,6 +4171,7 @@ class FishRoomCard extends RoomCardBase {
   }
   // fill the thumbnails in the page (called after each render)
   _phFill() {
+    if (window.ARC.photoTL && this._app && this._app()) window.ARC.photoTL.fill(this); // (the app's Photos tab: cards/phototimeline.js)
     this._phSrcKeep();
     const P = window.ARC.photos;
     if (!P.available()) return;
@@ -4226,7 +4227,7 @@ class FishRoomCard extends RoomCardBase {
       const L = this._phLoading = this._phLoading || new Set();
       if (L.has(k)) return;
       L.add(k);
-      P.list(k).then((l) => { this._phNewest[k] = l[0] || null; }, () => { this._phNewest[k] = null; })
+      P.list(k).then((l) => { this._phNewest[k] = (P.cover ? P.cover(l) : l[0]) || null; }, () => { this._phNewest[k] = null; })
         .then(() => { this._phLoading.delete(k); this._appNoisy(); this.shadowRoot.querySelectorAll("[data-thumb]").forEach((el) => { if (el.dataset.thumb === k) paint(el, this._phNewest[k]); }); this._appQuiet(); });
     });
   }
@@ -4433,7 +4434,7 @@ class FishRoomCard extends RoomCardBase {
       if (!ok) { this._toast("Backup Made Without Photos"); return file; }
     }
     const doc = JSON.parse(file.text);
-    doc.photos = all.map((x) => ({ key: x.key, at: x.at, data: x.data }));
+    doc.photos = all.map((x) => (window.ARC.photos.out ? window.ARC.photos.out(x) : { key: x.key, at: x.at, data: x.data }));
     return { ...file, text: JSON.stringify(doc, null, 2) };
   }
   // ---- export: CSV spreadsheets and a full JSON backup ----

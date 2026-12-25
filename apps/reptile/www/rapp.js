@@ -35,7 +35,10 @@
     billing.start().catch(() => {});
   }
   const ui = { tab: "animals", group: "all", animal: null, clutch: null, atab: "overview", more: null, logFilter: "all", logShow: 60, moneyShow: 40, sheet: null, open: null };
-  const photos = Object.create(null); // id -> data URL (loaded once)
+  const photos = Object.create(null); // id -> the cover's data URL (loaded once)
+  // the photo timeline: id -> [{at, cap, cover, data}] newest first, read the first time the Photos tab needs it
+  const PT = S.PT, tl = Object.create(null), tlLoading = Object.create(null);
+  let pstats = null, pstatsLoading = false; // Backup & Restore's "Photos: 23 · About 4.1 MB in backups"
   // breeding (rbreed.js + rbreedui.js): attached at start-up, called through a few hooks below
   let BR = null;
 
@@ -484,8 +487,15 @@
     const fd = Number.isInteger(+db.settings.feedDay) ? +db.settings.feedDay : -1, rd = +db.settings.retryDays || 4;
     return appbar("Settings", "", true) + `<main><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Feeding Day</div><p class="muted small">Feed on one day of the week? Next feeds move to that day.</p><div class="fchips">${[[-1, "Any Day"]].concat(M.WEEKDAYS.map((d, i) => [i, d])).map(([v, t]) => `<button type="button" data-act="setfd" data-v="${v}" aria-pressed="${fd === v}">${t}</button>`).join("")}</div></div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">After A Refusal</div><p class="muted small">Offer food again after this many days.</p><div class="fchips">${[2, 3, 4, 5, 7].map((v) => `<button type="button" data-act="setrd" data-v="${v}" aria-pressed="${rd === v}">${v} Days</button>`).join("")}</div></div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Daily Reminder</div><p class="muted small">A phone notification on days when a feed or care is due. Never between 10 PM and 7 AM.</p><div class="fchips"><button type="button" data-act="remon" data-v="0" aria-pressed="${!(db.settings.remind || {}).on}">Off</button><button type="button" data-act="remon" data-v="1" aria-pressed="${!!(db.settings.remind || {}).on}">On</button></div>${(db.settings.remind || {}).on ? `<div class="fchips" role="group" aria-label="Time">${[7, 8, 9, 12, 17, 19, 21].map((h) => `<button type="button" data-act="remhour" data-v="${h}" aria-pressed="${remHour() === h}">${hourLabel(h)}</button>`).join("")}</div>` : ""}</div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Payday</div><p class="muted small">Animals set to feed after payday get fed on the first ${M.WEEKDAYS[fd >= 0 ? fd : 6]} on or after each payday.</p><div class="row2"><label>A Recent Payday<input id="s_pay" type="date" value="${esc(M.realDate(db.settings.payday) ? db.settings.payday : "")}"></label><label>Paid Every (Days)<input id="s_payevery" inputmode="numeric" value="${esc(db.settings.payEvery || 14)}"></label></div><div class="acts"><button type="button" class="btn" data-act="payclear">Clear</button><button type="button" class="btn acc" data-act="paysave">Save Payday</button></div>${model.pay ? `<p class="small ok">Next Payday Feeding: ${esc(M.pretty(model.pay.next, model.today))}</p>` : ""}</div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Units</div><p class="muted small">Weights in grams with ounces beside them, temperatures in °F, doses in mL.</p></div></main>`;
   }
+  function photoSizeLine() {
+    if (!pstats) {
+      if (!pstatsLoading) { pstatsLoading = true; db.photoStats().then((r) => { pstats = r; }, () => { pstats = { count: 0, bytes: 0, failed: true }; }).finally(() => { pstatsLoading = false; if (ui.more === "backup" && !ui.animal) render(); }); }
+      return `<p class="small muted psize">Photos: Counting…</p>`;
+    }
+    return pstats.failed ? "" : `<p class="small muted psize">${esc(PT.sizeText(pstats.count, pstats.bytes))}</p>`;
+  }
   function backupScreen() {
-    return appbar("Backup & Restore", "", true) + `<main><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Save A Backup</div><p class="muted small">One file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as Google Drive or email.</p><button type="button" class="btn acc wide" data-act="export">⬇️ Save Backup File</button></div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Spreadsheets</div><p class="muted small">CSV files that open in Google Sheets, Excel or Numbers. For reading only: restore needs the backup file.</p><div class="chips"><button type="button" class="qb" data-act="csv" data-v="animals">📄 Animals</button><button type="button" class="qb" data-act="csv" data-v="log">📄 Log</button><button type="button" class="qb" data-act="csv" data-v="money">📄 Money</button></div></div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Restore</div><p class="muted small">Replaces everything on this phone with the backup's content.</p><button type="button" class="btn wide" data-act="import">📂 Restore From A File</button></div></main>`;
+    return appbar("Backup & Restore", "", true) + `<main><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Save A Backup</div><p class="muted small">One file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as Google Drive or email.</p>${photoSizeLine()}<button type="button" class="btn acc wide" data-act="export">⬇️ Save Backup File</button></div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Spreadsheets</div><p class="muted small">CSV files that open in Google Sheets, Excel or Numbers. For reading only: restore needs the backup file.</p><div class="chips"><button type="button" class="qb" data-act="csv" data-v="animals">📄 Animals</button><button type="button" class="qb" data-act="csv" data-v="log">📄 Log</button><button type="button" class="qb" data-act="csv" data-v="money">📄 Money</button></div></div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Restore</div><p class="muted small">Replaces everything on this phone with the backup's content.</p><button type="button" class="btn wide" data-act="import">📂 Restore From A File</button></div></main>`;
   }
   function animalPage() {
     const a = model.byId[ui.animal];
@@ -496,7 +506,7 @@
     const feeds = a.feedMode !== "none", amph = a.group === "amphibian";
     const qs = [feeds && q("fed", "🍽️", "Fed"), feeds && !amph && q("refuse", "🙅", "Refused"), amph && q("reading", "💧", "Humidity"), a.trackWeight && q("weight", "⚖️", "Weigh"), hasShed(a) && q("shed", "🐍", "Shed"), hasBlue(a) && q("blue", "🔵", "In Blue"), q("care", "💦", "Care"), !amph && q("reading", "🌡️", "Temp / RH"), q("note", "📝", "Note"), q("more", "➕", "More")].filter(Boolean);
     const quick = a.archived ? "" : `<div class="qgrid" style="--cols:${qs.length <= 5 ? qs.length : Math.ceil(qs.length / 2)}">${qs.join("")}</div>`;
-    const tabs = `<div class="tabs" role="tablist">${[["overview", "Overview"], RS() && ["growth", "Growth"], ["history", "History"], ["details", "Details"]].filter(Boolean).map(([k, t]) => `<button type="button" role="tab" aria-selected="${ui.atab === k}" data-act="atab" data-t="${k}">${t}</button>`).join("")}</div>`;
+    const tabs = `<div class="tabs" role="tablist">${[["overview", "Overview"], RS() && ["growth", "Growth"], ["history", "History"], ["photos", "Photos"], ["details", "Details"]].filter(Boolean).map(([k, t]) => `<button type="button" role="tab" aria-selected="${ui.atab === k}" data-act="atab" data-t="${k}">${t}</button>`).join("")}</div>`;
     let body = "";
     if (ui.atab === "overview") {
       const lf = a.lastFeed, ls = a.lastShed;
@@ -529,6 +539,8 @@
       if (a.gearList.length) body += `<div class="sect" role="heading" aria-level="2">Gear</div>` + a.gearList.map((g) => `<div class="trow s-${g.isDue ? (g.late > 0 ? "late" : "due") : "ok"}"><div class="tt"><div class="tn">${esc(g.name)}</div><div class="tx">${g.every ? `Every ${g.every} Days · ` : ""}${g.last ? `Last ${esc(M.pretty(g.last, model.today))}` : "Not Logged Yet"}${g.due ? ` · ${g.isDue ? (g.late > 0 ? `${g.late} ${g.late === 1 ? "Day" : "Days"} Late` : "Due Today") : `Next ${esc(M.pretty(g.due, model.today))}`}` : ""}</div></div>${a.archived ? "" : `<div class="tdo"><button type="button" class="qb ${g.isDue ? "acc" : ""}" data-act="gearrep" data-id="${esc(a.id)}" data-g="${esc(g.name)}">Replaced</button></div>`}</div>`).join("");
     } else if (ui.atab === "growth" && RS()) {
       body += growthHtml(a);
+    } else if (ui.atab === "photos") {
+      body += photosTab(a);
     } else if (ui.atab === "history") {
       body += logRows(a.logs.slice().reverse().slice(0, 200), { noAnimal: true, empty: "Nothing Logged Yet For This Animal" });
     } else {
@@ -557,6 +569,23 @@
       return `<button type="button" class="arrstep${st.done ? " on" : ""}" aria-pressed="${st.done}" data-act="arrstep" data-id="${id}" data-k="${esc(st.k)}"><span class="arrbox" aria-hidden="true">${st.done ? "✓" : ""}</span><span class="arrtx"><b>${nb(st.t)}</b>${st.n ? `<span class="small muted">${nb(st.n)}</span>` : ""}${when}${hint ? `<span class="small muted">${hint}</span>` : ""}${st.done ? "" : `<span class="vh">Not Done</span>`}</span></button>`;
     }).join("");
     return `<section class="card arr${v.allDone ? " done" : ""}"${v.allDone ? "" : ` aria-labelledby="arr_h"`}>${head}<div class="arrsteps">${rows}</div><div class="arracts">${dis}</div></section>`;
+  }
+  // ---------- the Photos tab: every photo of the animal, newest first ----------
+  function loadTl(id, force) {
+    if ((tl[id] && !force) || tlLoading[id]) return tlLoading[id] || Promise.resolve(tl[id]);
+    tlLoading[id] = db.timelineData(id).then((t) => { tl[id] = t; return t; }, () => { tl[id] = []; toast("⚠️ Couldn't Open The Photos"); return []; }).finally(() => { delete tlLoading[id]; });
+    return tlLoading[id];
+  }
+  const photoAlt = (a, e) => `${a.name}, ${PT.dateText(e.at)}`;
+  const thumb = (e, alt) => `<span class="pth"><img src="${e.data}" alt="${esc(alt || "")}"></span>`;
+  function photosTab(a) {
+    const t = tl[a.id];
+    if (!t) { loadTl(a.id).then(() => { if (ui.animal === a.id && ui.atab === "photos") render(); }); return `<p class="muted">Opening Photos…</p>`; }
+    const add = a.archived ? "" : `<button type="button" class="btn acc wide" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`;
+    if (!t.length) return `<div class="empty"><div class="ei" aria-hidden="true">📷</div><h2>No Photos Yet</h2><p>Add a photo now and then to see how ${esc(a.name)} grows. Every photo is kept here, newest first.</p>${add}</div>`;
+    const cmp = t.length >= 2 ? `<button type="button" class="btn wide" data-act="phcompare" data-id="${esc(a.id)}">🪞 Before &amp; After</button>` : `<p class="muted small">Add a second photo to compare before and after.</p>`;
+    const cells = t.map((e) => { const age = PT.animalAge(a, e.at); return `<button type="button" class="pcell${e.cover ? " cover" : ""}" data-act="phview" data-id="${esc(a.id)}" data-at="${e.at}" aria-label="${esc(`Photo From ${PT.dateText(e.at)}${e.cover ? ", Cover Photo" : ""}${e.cap ? `: ${e.cap}` : ""}`)}">${thumb(e)}<span class="pd">${esc(PT.dateText(e.at))}${e.cover ? ` <span class="pcov">⭐ Cover</span>` : ""}</span>${age ? `<span class="pa">${esc(age)}</span>` : ""}${e.cap ? `<span class="pc">${esc(e.cap)}</span>` : ""}</button>`; }).join("");
+    return `<div class="phead"><span class="muted small">${t.length} ${t.length === 1 ? "Photo" : "Photos"} · Newest First</span></div><div class="pgrid">${cells}</div>${add}${cmp}`;
   }
   function weightChart(ws) {
     const pts = ws.slice(-24), w = 320, h = 120, pad = 18;
@@ -841,8 +870,25 @@
       if (!p.any) return sh(`${a.name}: Use These Settings`) + `<div class="cmp">${rows}</div><p>${esc(a.name)} already has these settings.</p><div class="acts">${back}<button type="button" class="btn acc" data-act="close">Done</button></div>`;
       return sh(`${a.name}: Use These Settings`) + `<div class="cmp">${rows}</div>${note}` + acts("Use These Settings");
     }
+    if (s.kind === "phview") {
+      const a = model.byId[s.id], t = tl[s.id] || [], i = t.findIndex((e) => e.at === s.at), e = t[i];
+      if (!a || !e) return sh("Photo") + `<p class="muted">This photo is gone.</p><div class="acts"><button type="button" class="btn" data-act="close">Close</button></div>`;
+      const age = PT.animalAge(a, e.at);
+      return sh(`${a.name} · ${i + 1} Of ${t.length}`) + `<div class="pview" id="pview">${`<img src="${e.data}" alt="${esc(photoAlt(a, e))}">`}</div><div class="pnav"><button type="button" class="qb" data-act="phstep" data-v="-1" aria-label="Newer Photo" ${i <= 0 ? "disabled" : ""}>‹</button><div class="pmeta"><b>${esc(PT.dateText(e.at))}</b>${e.cover ? ` <span class="pcov">⭐ Cover</span>` : ""}${age ? `<div class="small muted">${esc(age)}</div>` : ""}${e.cap ? `<div class="pcap">${esc(e.cap)}</div>` : ""}</div><button type="button" class="qb" data-act="phstep" data-v="1" aria-label="Older Photo" ${i >= t.length - 1 ? "disabled" : ""}>›</button></div><div class="acts">${e.cover ? `<button type="button" class="btn" disabled>⭐ Cover Photo</button>` : `<button type="button" class="btn" data-act="phcover">⭐ Set As Cover</button>`}<button type="button" class="btn" data-act="phcap">✏️ Edit Caption</button><button type="button" class="btn ${s.arm ? "arm" : "danger"}" data-act="phdel">${s.arm ? "Tap Again To Delete" : "🗑️ Delete"}</button></div>`;
+    }
+    if (s.kind === "phcap") {
+      const e = (tl[s.id] || []).find((x) => x.at === s.at);
+      return sh("Edit Caption") + `<label>Caption <span class="opt">(Optional, Up To ${PT.CAP_MAX} Characters)</span><textarea id="p_cap" maxlength="${PT.CAP_MAX}" autofocus>${esc(e ? e.cap : "")}</textarea></label><p class="hint small">${esc(e ? `Photo from ${PT.dateText(e.at)}.` : "")}</p>` + acts("Save Caption");
+    }
+    if (s.kind === "phcmp") {
+      const a = model.byId[s.id], t = tl[s.id] || [], pr = PT.pair(t, s.a, s.b);
+      if (!a || !pr) return sh("Before & After") + `<p class="muted">Add at least two photos to compare.</p><div class="acts"><button type="button" class="btn" data-act="close">Close</button></div>`;
+      const row = (w, label, cur) => `<div class="sect" role="heading" aria-level="3">${label}</div><div class="thumbs" role="group" aria-label="${label}">${t.map((e) => `<button type="button" data-act="phpick" data-w="${w}" data-at="${e.at}" aria-pressed="${e.at === cur}" aria-label="${esc(`${label}: ${PT.dateText(e.at)}`)}">${thumb(e)}</button>`).join("")}</div>`;
+      const cell = (e, label) => { const age = PT.animalAge(a, e.at); return `<div class="bacell"><div class="balab">${label}</div>${thumb(e, photoAlt(a, e))}<div class="pd">${esc(PT.dateText(e.at))}</div>${age ? `<div class="small muted">${esc(age)}</div>` : ""}</div>`; };
+      return sh("Before & After") + `<div class="ba">${cell(pr[0], "Before")}${cell(pr[1], "After")}</div><div class="apart">${esc(PT.apartText(pr[0].at, pr[1].at))}</div>${row("a", "Before", pr[0].at)}${row("b", "After", pr[1].at)}<div class="acts"><button type="button" class="btn" data-act="close">Close</button><button type="button" class="btn acc" data-act="phshare">📤 Share</button></div>`;
+    }
     if (s.kind === "restore") {
-      return sh("Restore This Backup?") + `<p>${esc(s.info.counts.animals)} ${s.info.counts.animals === 1 ? "Animal" : "Animals"}, ${esc(s.info.counts.log)} Log Entries, ${esc(s.info.counts.freezer)} Feeder Sizes.</p><p class="warn">Everything on this phone now is replaced.</p>` + acts("Restore");
+      return sh("Restore This Backup?") + `<p>${esc(s.info.counts.animals)} ${s.info.counts.animals === 1 ? "Animal" : "Animals"}, ${esc(s.info.counts.log)} Log Entries, ${esc(s.info.counts.freezer)} Feeder Sizes${s.info.counts.photos ? `, ${esc(s.info.counts.photos)} ${s.info.counts.photos === 1 ? "Photo" : "Photos"}` : ""}.</p><p class="warn">Everything on this phone now is replaced.</p>` + acts("Restore");
     }
     return sh("");
   }
@@ -881,6 +927,8 @@
     const box = $("a_tgts"); if (box && ![...box.querySelectorAll("input")].some((i) => i.value)) box.innerHTML = tgtRows(null, g);
   }
   function bindSheet() {
+    const pv = $("pview");
+    if (pv) { let x0 = null; pv.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true }); pv.addEventListener("touchend", (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) photoStep(dx < 0 ? 1 : -1); }); }
     $("sheethost").querySelectorAll("input, textarea, select").forEach((e) => e.addEventListener("input", () => { if (ui.sheet && e.id !== "q_text" && e.id !== "gc_q") ui.sheet.dirty = true; /* (a search box is no typing to lose) */ }));
     const tw = $("a_tw"); if (tw) tw.addEventListener("change", () => { if (ui.sheet) ui.sheet.twTouched = true; });
     const sp = $("a_species"); if (sp) sp.addEventListener("change", () => { if (ui.sheet && !ui.sheet.id && !pressed("pickt")) typeDefaults(M.guessGroup(sp.value)); });
@@ -958,6 +1006,7 @@
     if (s.kind === "bulb") return saveBulb(s);
     if (s.kind === "brum") return saveBrum(s);
     if (BR && BR.owns(s.kind)) return BR.save(s);
+    if (s.kind === "phcap") { const cap = PT.cap(val("p_cap")); return photoEdit(s.id, () => db.setCaption(s.id, s.at, cap), cap ? "Caption Saved" : "Caption Removed", { view: s.at }); }
     if (s.kind === "log") {
       const a = model.byId[val("f_animal")]; if (!a) return sheetErr("Pick An Animal");
       const type = pressed("pickk") || "feed", dt = dateIn("f_date"); if (dt.err) return sheetErr(dt.err, "f_date");
@@ -1061,7 +1110,7 @@
         db.apply(plan);
         // a photo left from a deleted animal of the same name (same id) isn't this one's
         const nid = plan.adds[0] && M.P(plan.adds[0].description).id;
-        if (nid) { delete photos[nid]; Promise.resolve().then(() => db.setPhoto(nid, null)).catch(() => {}); } // (a new animal has no photo yet)
+        if (nid) { delete photos[nid]; delete tl[nid]; pstats = null; Promise.resolve().then(() => db.setPhoto(nid, null)).catch(() => {}); } // (a new animal has no photo yet)
         if (paid.v != null) { const r = logEntry({ type: "expense", what: name, price: paid.v, cat: "Animal", animal: name, date: acq || today() }); if (!r.ok) return { error: r.error }; }
         return { msg: `Added ${name}`, act: offer && nid ? { label: "Arrival Checklist", fn: () => arrivalOpen(nid) } : null };
       });
@@ -1484,18 +1533,96 @@
       return { msg: `Deleted: ${d.animalId ? nameOf(d.animalId) + " " : ""}${M.LABEL[d.type] || "Entry"}${linked ? " (And Its Freezer Pull)" : ""}${kids ? ` (And Its ${kids} ${kids === 1 ? "Update" : "Updates"})` : ""}${un && a.arrival.state === "open" ? ` · Checklist: ${un.t} Not Done` : ""}` };
     }, { close: false });
   }
-  // cam: the phone's camera app (capture), else the photo picker
+  // Add A Photo (cam: the phone's camera app, else the photo picker): the new photo joins the timeline and becomes the cover; the others are kept (Undo takes it out again)
   async function pickPhoto(id, cam) {
     const inp = $("photofile"); inp.value = "";
     if (cam) inp.setAttribute("capture", "environment"); else inp.removeAttribute("capture");
     inp.onchange = async () => {
       const f = inp.files && inp.files[0]; if (!f) return;
-      try {
-        const url = await shrink(f);
-        await db.setPhoto(id, url); photos[id] = url; render(); toast("✅ Photo Saved");
-      } catch (e) { toast("⚠️ Couldn't Use That Photo"); }
+      let url; try { url = await shrink(f); } catch (e) { toast("⚠️ Couldn't Use That Photo"); return; }
+      await addPhotoUrl(id, url);
     };
     inp.click();
+  }
+  async function addPhotoUrl(id, url) {
+    let at = null;
+    const ok = await photoEdit(id, async () => { const before = await db.photoList(id); at = (await db.addPhoto(id, url, now())).at; return before; }, "Photo Added", { undone: () => db.purgePhoto(id, at) });
+    if (ok && ui.animal === id && ui.atab !== "photos") { ui.atab = "photos"; render(); }
+    return ok;
+  }
+  // a timeline change (change() returns the index before it, or null when the photo is gone), then the redraw and a
+  // toast with Undo. opts.view: the photo the full view shows afterwards; opts.undone / opts.expired: after Undo / once
+  // Undo has run out
+  async function photoEdit(id, change, msg, opts = {}) {
+    let before;
+    try { before = await change(); } catch (e) { toast(`⚠️ Not Saved: ${e && e.message ? e.message : "The Phone Didn't Save"}`); return false; }
+    if (!before) { toast("⚠️ That Photo Is Gone"); return false; }
+    await photosChanged(id, opts.view);
+    let undone = false;
+    toast(`✅ ${msg}`, async () => {
+      undone = true;
+      try { await db.photoUndo(id, before); if (opts.undone) await opts.undone(); toast("↩️ Undone"); } catch (e) { toast("⚠️ Couldn't Undo: The Phone Didn't Save"); }
+      await photosChanged(id, ui.sheet && ui.sheet.at);
+    });
+    if (opts.expired) setTimeout(() => { if (!undone) opts.expired(); }, 7600);
+    return true;
+  }
+  async function photosChanged(id, view) {
+    const c = await db.photo(id).catch(() => ""); if (c) photos[id] = c; else delete photos[id];
+    pstats = null; await loadTl(id, true);
+    render();
+    const s = ui.sheet;
+    if (s && s.id === id && (s.kind === "phview" || s.kind === "phcap")) {
+      const t = tl[id] || [], at = view != null && t.some((e) => e.at === +view) ? +view : null;
+      if (at != null) openSheet("phview", { id, at }); else closeSheet();
+    } else if (s && s.id === id && s.kind === "phcmp") openSheet("phcmp", { id, a: s.a, b: s.b });
+  }
+  function photoStep(d) {
+    const s = ui.sheet; if (!s || s.kind !== "phview") return;
+    const t = tl[s.id] || [], i = t.findIndex((e) => e.at === s.at), j = i + d;
+    if (i >= 0 && j >= 0 && j < t.length) openSheet("phview", { id: s.id, at: t[j].at });
+  }
+  function deletePhoto(id, at) {
+    const t = tl[id] || [], i = t.findIndex((e) => e.at === at), e = t[i]; if (!e) return;
+    const next = t[i + 1] || t[i - 1];
+    // the file goes only once Undo has run out (purgePhoto never removes one that's back in the timeline)
+    db.photoList(id).then((l) => {
+      const legacy = !!(l.find((x) => x.at === at) || {}).legacy;
+      photoEdit(id, () => db.removePhoto(id, at), `Photo From ${PT.dateText(at)} Deleted`, { view: next && next.at, expired: () => db.purgePhoto(id, at, legacy).catch(() => {}) });
+    });
+  }
+  // the Before & After picture: both photos whole (letterboxed on a dark fill), the name, species, dates, how far apart
+  const loadImg = (src) => new Promise((res, rej) => { const im = new Image(), to = setTimeout(() => rej(new Error("image")), 15000); im.onload = () => { clearTimeout(to); res(im); }; im.onerror = () => { clearTimeout(to); rej(new Error("image")); }; im.src = src; });
+  async function beforeAfterPng(a, pr) {
+    const c = D.createElement("canvas"), g = c.getContext && c.getContext("2d"); if (!g) throw new Error("canvas");
+    const ims = await Promise.all(pr.map((e) => loadImg(e.data)));
+    const info = { name: a.name, species: [a.species, a.morph].filter(Boolean).join(" · "), dates: pr.map((e) => PT.dateText(e.at)), ages: pr.map((e) => PT.animalAge(a, e.at)), apart: PT.apartText(pr[0].at, pr[1].at), brand: CFG.appName };
+    const L2 = PT.shareLayout(ims.map((im) => ({ w: im.naturalWidth || im.width, h: im.naturalHeight || im.height })), info);
+    c.width = L2.w; c.height = L2.h;
+    const font = (o, size) => `${o.weight || 600} ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    const rr = (x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
+    for (const o of L2.ops) {
+      if (o.op === "fill") { g.fillStyle = o.color; if (o.radius) { rr(o.x, o.y, o.w, o.h, o.radius); g.fill(); } else g.fillRect(o.x, o.y, o.w, o.h); }
+      else if (o.op === "image") g.drawImage(ims[o.which], o.sx, o.sy, o.sw, o.sh, o.dx, o.dy, o.dw, o.dh);
+      else if (o.op === "text" || o.op === "pill") {
+        if (!o.text) continue;
+        let size = o.size; g.font = font(o, size); while (size > 16 && g.measureText(o.text).width > L2.w - 100) { size -= 2; g.font = font(o, size); }
+        g.textAlign = "center"; g.textBaseline = "middle";
+        if (o.op === "pill") { const w = g.measureText(o.text).width + size * 1.4, h = size * 1.7; g.fillStyle = o.fillColor; rr(o.x - w / 2, o.y - h / 2, w, h, h / 2); g.fill(); }
+        g.fillStyle = o.color; g.fillText(o.text, o.x, o.y);
+      }
+    }
+    return c.toDataURL("image/png");
+  }
+  async function shareBeforeAfter() {
+    const s = ui.sheet; if (!s || s.kind !== "phcmp") return;
+    const a = model.byId[s.id], pr = a && PT.pair(tl[s.id] || [], s.a, s.b); if (!pr) return;
+    try {
+      const png = await beforeAfterPng(a, pr);
+      const slug = String(a.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "animal";
+      const how = await shareImage(`${SLUG}-${slug}-before-after.png`, png, `${a.name}: Before & After`);
+      toast(how === "shared" ? "✅ Before & After Ready: Pick Where To Send It" : "✅ Before & After Picture Saved");
+    } catch (e) { toast(e && /cancel/i.test(String(e.message)) ? "Picture Not Shared" : "⚠️ Couldn't Make The Picture"); }
   }
   // a photo kept whole (never cropped), at most 1600 px on its longest side
   function shrink(file) {
@@ -1540,6 +1667,18 @@
     if (!W.__noDownload) { const a = D.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click(); }
     return "saved";
   }
+  // a picture (PNG data URL): the share sheet on a phone, a download in a browser
+  async function shareImage(name, dataUrl, title) {
+    const C = W.Capacitor, FS = C && C.Plugins && C.Plugins.Filesystem, SH = C && C.Plugins && C.Plugins.Share;
+    W.__lastDownload = { name, dataUrl };
+    if (C && C.isNativePlatform && C.isNativePlatform() && FS && SH) {
+      const w = await FS.writeFile({ path: name, data: dataUrl.slice(dataUrl.indexOf(",") + 1), directory: "CACHE" });
+      await SH.share({ title, files: [w.uri], dialogTitle: title });
+      return "shared";
+    }
+    if (!W.__noDownload) { const a = D.createElement("a"); a.href = dataUrl; a.download = name; a.click(); }
+    return "saved";
+  }
   async function doCsv(kind) {
     const label = { animals: "Animals", log: "Log", money: "Money" }[kind];
     try {
@@ -1568,7 +1707,13 @@
   async function doRestore(info) {
     const ok = await run(() => { db.lists = info.lists; db.settings = info.settings; return { msg: `Restored ${info.counts.animals} ${info.counts.animals === 1 ? "Animal" : "Animals"} And ${info.counts.log} Log Entries` }; }, { noUndo: true });
     /*@test*/if (ok && LINK) LINK.imported();/*@end-test*/
-    if (ok) { for (const [id, p] of Object.entries(info.photos)) { try { await db.setPhoto(id, p); photos[id] = p; } catch (e) { /* the lists are what matter */ } } ui.more = null; ui.tab = "animals"; render(); }
+    if (ok) {
+      // a newer backup has every photo (timeline); an older one has each animal's one photo
+      const tlb = info.timeline || {};
+      for (const [id, t] of Object.entries(tlb)) { try { await db.setTimeline(id, t); const c = t.find((e) => e.cover) || t[0]; photos[id] = c.data; delete tl[id]; } catch (e) { /* the lists are what matter */ } }
+      for (const [id, p] of Object.entries(info.photos)) { if (tlb[id]) continue; try { await db.setPhoto(id, p); photos[id] = p; delete tl[id]; } catch (e) { /* the lists are what matter */ } }
+      pstats = null; ui.more = null; ui.tab = "animals"; render();
+    }
   }
   let buildTaps = 0;
 
@@ -1632,6 +1777,14 @@
       case "sampleskeep": keepSamples(); break;
       case "hintok": seeHint("first"); render(); break;
       case "phcam": case "phlib": { const pid = ui.sheet && ui.sheet.id; closeSheet(); if (pid) pickPhoto(pid, act === "phcam"); break; }
+      case "phview": { const at = +el.dataset.at; loadTl(id).then(() => openSheet("phview", { id, at })); break; }
+      case "phstep": photoStep(+el.dataset.v); break;
+      case "phcover": { const s = ui.sheet; if (s && s.kind === "phview") photoEdit(s.id, () => db.setCover(s.id, s.at), "Cover Photo Set", { view: s.at }); break; }
+      case "phcap": { const s = ui.sheet; if (s && s.kind === "phview") openSheet("phcap", { id: s.id, at: s.at }); break; }
+      case "phdel": { const s = ui.sheet; if (!s || s.kind !== "phview") break; if (!s.arm) { openSheet("phview", { id: s.id, at: s.at, arm: true }); break; } deletePhoto(s.id, s.at); break; }
+      case "phcompare": loadTl(id).then((t) => { const p = PT.defaultPair(t); if (p) openSheet("phcmp", { id, a: p[0], b: p[1] }); else toast("Add A Second Photo To Compare"); }); break;
+      case "phpick": { const s = ui.sheet; if (!s || s.kind !== "phcmp") break; const at = +el.dataset.at, n = { a: s.a, b: s.b }; const w = el.dataset.w, o = w === "a" ? "b" : "a"; if (n[o] === at) n[o] = n[w]; n[w] = at; const pr = PT.pair(tl[s.id] || [], n.a, n.b); if (pr) openSheet("phcmp", { id: s.id, a: pr[0].at, b: pr[1].at }); break; }
+      case "phshare": shareBeforeAfter(); break;
       case "purchase": openSheet("money", { sale: false }); break;
       case "sale": openSheet("money", { sale: true }); break;
       case "lfilter": ui.logFilter = el.dataset.f; ui.logShow = 60; render(); break;
@@ -1757,6 +1910,7 @@
     db = await S.open(backend);
     if (W.ReptileBreedUI && W.ReptileBreed && !BR) BR = W.ReptileBreedUI.attach({ M, L, esc, ui, Gate, CFG, get model() { return model; }, get db() { return db; }, run, logEntry, stamp, now, today, nameOf, logRows, appbar, sh, acts, go, render, openSheet, closeSheet, toast, val, pressed, sheetErr, numIn, dateIn, G, loadGuide });
     for (const it of db.lists.animals) { const id = M.P(it.description).id; if (id) { const p = await db.photo(id); if (p) photos[id] = p; } }
+    db.tidyPhotos().catch(() => {}); // (photo files no timeline lists: left by an app closed during a delete's Undo)
     refresh();
     if (model.animals.some((a) => !a.sample) && !hintsSeen().first) seeHint("first");
     try { if (location.protocol === "file:") throw 0; const r = await fetch("build.json", { cache: "no-store" }); if (r.ok) build = await r.json(); } catch (e) { build = null; }
@@ -1773,7 +1927,7 @@
     scheduleReminders();
     // the day changes at midnight: redraw so "Today" moves on
     setInterval(() => { if (model && model.today !== today()) { refresh(); render(); pushWidget(); scheduleReminders(); } }, 60000);
-    W.__reptile = { /*@test*/get link() { return LINK; },/*@end-test*/ lock, hasSamples, addSamples, clearSamples, keepSamples, get billing() { return billing; }, db, ui, csvOf, searchResults, scheduleReminders, reminderPlan, get model() { return model; }, render, refresh, importText, Gate, start };
+    W.__reptile = { /*@test*/get link() { return LINK; },/*@end-test*/ lock, hasSamples, addSamples, clearSamples, keepSamples, get billing() { return billing; }, db, ui, csvOf, searchResults, scheduleReminders, reminderPlan, get model() { return model; }, render, refresh, importText, Gate, start, photos, tl, addPhotoUrl, beforeAfterPng };
   }
   /*@test*/
   // the owner-only link: only a test build has www/link.js (scripts/configure.js); never a store or iPhone build

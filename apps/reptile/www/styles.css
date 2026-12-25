@@ -279,6 +279,31 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .arr.done { padding-top: 4px; padding-bottom: 4px; }
 .bigtext .arr { padding-left: 10px; padding-right: 10px; }
 .bigtext .arrstep { gap: 8px; padding: 10px 8px; }
+/* the photo timeline (Photos tab, full view, Before & After): photos always whole (contain), on a dark fill */
+.phead { margin: 0 0 8px; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.pcell { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-height: 48px; padding: 6px 6px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-align: left; }
+.pcell.cover { border-color: var(--accent); }
+.pth { display: block; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #020805; }
+.pth img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pd { font-weight: 700; margin-top: 6px; }
+.pcov { color: var(--accent); font-weight: 700; font-size: .85rem; }
+.pa { color: var(--soft); font-size: .85rem; }
+.pc, .pcap { font-size: .9rem; overflow-wrap: anywhere; }
+.pview { display: flex; align-items: center; justify-content: center; height: min(58vh, 560px); border-radius: 14px; background: #020805; overflow: hidden; touch-action: pan-y; }
+.pview img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pnav { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; }
+.pnav .qb { flex: none; min-width: 48px; font-size: 1.5rem; padding: 0 12px; }
+.pmeta { flex: 1; min-width: 0; text-align: center; }
+.ba { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bacell { min-width: 0; text-align: center; }
+.bacell .pth { aspect-ratio: 3 / 4; }
+.balab { font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+.apart { text-align: center; font-weight: 800; font-size: 1.15rem; color: var(--sand); margin: 10px 0 4px; }
+.thumbs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.thumbs button { width: 56px; height: 56px; padding: 2px; border-radius: 10px; border: 2px solid var(--line); background: #020805; }
+.thumbs button[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(240,163,68,.35); }
+.thumbs .pth { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 7px; }
 /* first five minutes (docs/design/roomapps-first5) */
 .firstacts { display: flex; flex-direction: column; gap: 10px; max-width: 26rem; margin: 0 auto 6px; }
 .firstacts .btn { width: 100%; }
