@@ -1,91 +1,128 @@
-# Leaflitter: Google Play Listing
+# Leaflitter: Google Play Listing (Final For 1.0)
 
-Draft for 1.0. Name: Leaflitter (Stephen, 24 Dec 2026; store title "Leaflitter: Isopod Keeper"). The app is still being built: **check every feature below against the finished build before pasting this into Play Console** (see "Before Upload").
+Checked against the app on `main` (`apps/isopod/src` plus the Isopod Grove card it runs, 25 Dec 2026): every feature
+line below is in the app. Character counts are in brackets and were counted by script. Paste the text between the
+rules; never paste the notes.
 
-**App name (title, max 30):** Leaflitter: Isopod Keeper (25 characters)
-**Developer:** One More Tank Studio
-**Package (permanent):** app.onemoretank.isopods (placeholder until Stephen confirms)
-**Category:** Lifestyle (recommended: it is a pet keeping app, the same shelf as Siphon; Productivity would put it among to-do and office apps) · **Tags:** pets, isopods, hobby
-**Contains ads:** No · **In-app purchases:** No until a product is active (`proOnSale` is false). Then: Pro, optional, through Google Play Billing; $2.99/month, $19.99/year with a 7-day free trial for new customers, or $44.99 lifetime (Stephen, 24 Dec 2026)
-**Contact email:** siphon.app.help@gmail.com
-**Privacy policy:** `site/isopod/privacy.html`, published by the Pages workflow at https://stephenevans0906.github.io/ha-animal-room-cards/isopod/privacy.html once merged to main (marked noindex until release; rename it with the app).
+⚠️ **Before the production release:** `apps/isopod/app.config.json` has `"proOnSale": false`. A store build then stops
+at 3 active colonies with no way to buy Pro. Turn it on (an app change, with a build and a test purchase) before
+production, or the "Free, With An Optional Pro" block below is untrue. The closed test can go out either way: test
+builds give every tester Pro.
+
+| Field | Value |
+| --- | --- |
+| App name (title, max 30) | `Leaflitter: Isopod Keeper` (25) |
+| Package (permanent) | `app.onemoretank.isopods` (`apps/isopod/app.config.json`; can never change after the first upload) |
+| Developer | One More Tank Studio |
+| Default language | English (United States) – en-US |
+| Countries | United States only |
+| App or game / Free or paid | App / Free (in-app purchases are still "Free") |
+| Category | Lifestyle |
+| Tags (Store settings; Play's list is fixed) | Pets first, then the nearest of hobby, insects that Play offers |
+| Contact email | siphon.app.help@gmail.com |
+| Website | optional; leave blank or use https://stephenevans0906.github.io/ha-animal-room-cards/ |
+| Privacy policy | https://stephenevans0906.github.io/ha-animal-room-cards/isopod/privacy.html (`site/isopod/privacy.html`; it has `noindex` until release, which Play doesn't mind) |
+| Contains ads | No |
+| In-app purchases | Yes: Leaflitter Pro (optional), through Google Play Billing (once `proOnSale` is on) |
 
 ## Short Description (Max 80)
-Track isopod colonies, misting, feeding, splits and sales. Works offline.
 
-(73 characters)
+---
+Track isopod colonies: counts, misting, feeding, splits, sales and a care guide.
+---
+(80 of 80)
 
 ## Full Description (Max 4000)
-Leaflitter keeps your isopod and springtail colonies in one place: every bin, what lives in it, and what you did to it.
 
-Colonies, Today, Money
-• Colonies: a bin for each culture, by species, with its count and anything that needs attention
-• Today: everything due across your bins, in one list
-• Log: what you did and saw, without hunting for the right bin's notes
+---
+Leaflitter keeps your isopod and springtail colonies in one place: every bin, what lives in it, what you did to it and what's due next.
+
+Colonies, Today, Log, Money
+• Colonies: a card for each bin, with its count, its care and anything that needs attention, as cards or a compact list
+• Today: everything due across your bins in one list, with Done on each line and Tend All for the lot
+• Log: what you did and saw, newest first, with search
+• Misted and fed, protein, calcium, counts, mancae, problems and notes in a few taps, with Undo after every save
 
 Bins And Counts
 • An exact count, or a range like 20-30 when you can't count them all
-• Split a colony into a new bin or an existing one
+• A colony size graph to see each bin grow
 • Note when you spot mancae
 • Springtail cultures get their own bins
-• Photos for each bin, to see a colony change over time
+• Photos for each bin, kept on your phone
+
+Species Guide For 82 Species And Morphs
+• Moisture, temperature, ventilation, substrate, diet, protein and calcium for each species and morph, from Dairy Cow and Rubber Ducky to Zebra and Magic Potion
+• Difficulty, breeding speed, adult size, temperament and whether springtails get along
+• Add a species and Leaflitter offers its care card and care targets; change any of it
 
 Care On Schedule
-• Misting and feeding logs
-• Schedules for misting, protein, calcium and leaf litter or substrate top-ups
-• A home screen widget with what's due
-• Mold and mite problems, treatment courses and quarantine countdowns
+• Schedules for misting and feeding, protein, calcium and leaf litter or substrate top-ups
+• Mold and mite problems, treatment courses with a day count, and quarantine
+• An optional daily reminder on days something is due, at the time you pick
+• A home screen widget with what's due today
+
+Breeder Tools
+• Add several numbered bins of one species or line at once
+• Split a colony into new bins, or into a bin you already have
+• Cull or sell out a bin in one step
+• Sales log: every sale and trade, totals, best sellers and top buyers
 
 Buying And Selling
 • Online orders: mark them arrived and record any that were dead on arrival
 • Purchases and sales, with platform and fees
-• Money totals, including profit by year
+• Money: in, spent and net for the month and the year, and profit by year
 • Supplies with low-stock flags
 
 Your Data Stays Yours
 • Everything is kept on your phone. No account, no ads, no tracking
 • Works fully offline
 • Search your colonies and notes
-• Export spreadsheets (CSV) and make a full backup you can restore
+• Export spreadsheets (CSV) and save a full backup you can restore
 
-Free, With An Optional Pro
-• Free covers up to 3 active colonies
-• Pro unlocks unlimited colonies: $2.99/month or $19.99/year, with a 7-day free trial on yearly for new customers, or a one-time $44.99 lifetime unlock
-• Subscriptions renew until you cancel, anytime in Google Play. If one ends, nothing is deleted
+Free, With An Optional Leaflitter Pro
+• Leaflitter Free has every feature for up to 3 active colonies
+• Leaflitter Pro removes the limit: $2.99 a month, or $19.99 a year with a 7-day free trial for new subscribers, or a one-time $44.99 lifetime unlock
+• Subscriptions renew until you cancel, anytime in Google Play. If Pro ends, nothing is deleted
 
-From One More Tank Studio, the makers of Siphon for aquariums.
+From One More Tank Studio, the makers of Siphon for fish keepers.
+---
+(2601 of 4000)
 
 ## What's New (1.0, Max 500)
-The first release of Leaflitter: colonies and bins, care schedules, a Today list and widget, splits, orders, sales and Money totals, supplies, photos, CSV export and backup. Everything stays on your phone.
 
-## Screenshot Captions
-1. **Colonies:** Every Colony At A Glance
-2. **A Bin Page:** Counts, Care And History For Each Bin
-3. **Today:** See What's Due Today
-4. **Log:** Misting, Feeding And Notes In A Few Taps
-5. **Money:** Sales, Purchases And Profit By Year
-6. **Split:** Split A Colony Into A New Bin
-7. **Widget:** What's Due, On Your Home Screen
+---
+The first release of Leaflitter: colonies and bins, a species guide for 82 species and morphs, care schedules, a Today list, reminders and a widget, splits and breeder tools, orders, sales and Money, supplies, photos, CSV export and backup. Everything stays on your phone.
+---
+(272 of 500)
 
-## Data Safety Form (Answers)
-To be re-checked against the built app's code, permissions and libraries, as was done for Siphon (`docs/launch/data-safety.md`).
-- Does the app collect or share any of the required user data types? **No.** Everything stays on the phone. Exports and backups go only where the user sends them.
-- Send Feedback (optional): opens the user's own email app with a draft; nothing is sent unless they send it.
-- Pro, once on sale: Google Play's billing system handles payment; data the payment service collects isn't declared.
-- Account creation: **My app does not allow users to create an account.** No data deletion URL. Uninstalling removes the app's data from the phone (copies the user exported, or Android's own device backup, are separate).
-- Independent security review: leave unticked.
+## Free And Pro (For Your Own Reference)
 
-## Content Rating
-- Questionnaire category: All Other App Types (utility).
-- Violence, sexual content, profanity, controlled substances, gambling: **No**.
-- Users interact or share content with other users: **No**. Shares the user's location: **No**.
-- Users can purchase digital goods: **No** until Pro is on sale, then **Yes**. (Logging the user's own sales of isopods is record keeping; nothing is bought or sold inside the app.)
-- Expected rating: Everyone.
+| | Leaflitter Free | Leaflitter Pro |
+| --- | --- | --- |
+| Active colonies | 3 (`freeColonies` in `app.config.json`) | Unlimited |
+| Every other feature (guide, breeder tools, Today, widget, reminders, Money, search, CSV, backup) | Yes | Yes |
+| Price | Free | $2.99/month · $19.99/year (7-day free trial, new subscribers) · $44.99 lifetime |
+| When Pro ends | Nothing deleted | |
 
-## Before Upload
-- [ ] Each feature in the description works in the build (photos, search, orders, supplies, quarantine, widget, backup restore in particular).
-- [x] Name: Leaflitter. App ID `app.onemoretank.isopods` kept.
-- [ ] Free limit confirmed (3 is the placeholder in `app.config.json`).
-- [ ] Price decided. If Pro is not on sale at release, delete the "Free, With An Optional Pro" block.
-- [x] Privacy policy written (`site/isopod/privacy.html`); published when main deploys the site.
-- [x] Icon (512×512), feature graphic (1024×500) and the seven screenshots made: `apps/isopod/store/` (`make-store.js` makes them again from the real app; run it after a rename).
+## Graphics (In This Folder)
+
+Made from the real app by `node apps/isopod/scripts/build.js && node apps/isopod/store/make-store.js`; re-run after UI
+changes and look at every image before uploading.
+- `icon-512.png` (512×512, `docs/design/icons/leaflitter.svg` = `apps/isopod/native/icon/leaflitter.svg`) and
+  `feature-graphic.png` (1024×500). Both are 24-bit RGB with no transparency.
+- Phone screenshots (1080×1920) in `screenshots/`: five made-up colonies (Dairy Cow, Rubber Ducky, Zebra, Powder Orange,
+  Magic Potion) linked to the guide, five months of log made in date order, fixed clock Sun Dec 20 2026. Every screen
+  is the real app (the earlier drawn widget picture is gone). No photos, so nothing is cropped.
+
+## Screenshot Captions (Upload In This Order)
+
+1. `1-colonies.png`: Every Colony At A Glance
+2. `2-bin.png`: Counts, Care And History For Each Bin
+3. `3-today.png`: See What's Due Today
+4. `4-log.png`: Misting, Feeding And Notes In A Few Taps
+5. `5-guide.png`: Care Info For 82 Species And Morphs
+6. `6-split.png`: Split A Colony Into New Bins
+7. `7-sales.png`: Every Sale And Trade, With Top Buyers
+8. `8-money.png`: Sales, Purchases And Profit By Year
+
+The rest of the Play Console answers (Data safety, content rating, products) are in `play-console.md` in this folder.
