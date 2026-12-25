@@ -246,7 +246,7 @@
   body.app #probclear, body.app #privacy { min-height: 48px; }
   body.app .shic { display: inline-flex; vertical-align: -4px; margin-right: 8px; } body.app .shic svg { width: 20px; height: 20px; }
   body.app .toast { pointer-events: none; } body.app .toast #toastact, body.app .toast #toastact2 { pointer-events: auto; }
-  #toastact, #toastact2 { position: relative; } #toastact::before, #toastact2::before { content: ""; position: absolute; inset: -4px 0; } /* (Undo: 48px to tap, drawn 40px) */
+  #toastact, #toastact2 { position: relative; } #toastact::before { content: ""; position: absolute; inset: -4px 0; } #toastact2::before { content: ""; position: absolute; inset: -4px 0; } /* (Undo: 48px to tap, drawn 40px) */
   body.app .toast { bottom: calc(var(--navh) + 12px + var(--ib)); background: #dcebec; color: #0a181e; border: 0; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.45); min-height: 48px; padding: 6px 8px 6px 16px; }
   body.app.navcover .toast { bottom: calc(16px + var(--ib)); }
   body.app .toast .tico { display: inline-block; vertical-align: -4px; margin-right: 8px; color: #0b5e57; }
