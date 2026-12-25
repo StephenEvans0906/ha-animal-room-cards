@@ -184,7 +184,7 @@ async function run() {
     const animalsTxt = txt(animalsTile);
     assert.ok(animalsTxt.includes("1/2") && animalsTxt.includes("On Target"), "Animals shows live On Target 1/2: " + animalsTxt);
     assert.ok(animalsTxt.includes("Loki: 84.6°F (target 75–82°F) · 41.5% RH (target 55–65%)"), "Animals lists off-target Loki: " + animalsTxt);
-    assert.ok(animalsTxt.includes("From the 6:40 am brief"), "Animals shows brief context label: " + animalsTxt);
+    assert.ok(animalsTxt.includes("From The 6:40 AM Brief"), "Animals shows brief context label: " + animalsTxt);
     assert.ok(!animalsTxt.includes("Loki until Thu"), "Brief handling section ignored");
     assert.ok(!animalsTxt.includes("Animals: Order") && animalsTxt.includes("Order crickets today"), "Doubled Animals label stripped");
 
