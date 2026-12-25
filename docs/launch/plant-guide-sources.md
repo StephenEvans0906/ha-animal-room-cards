@@ -37,7 +37,7 @@ Source keys: `tropica` Tropica (https://tropica.com/), `flowgrow` Flowgrow (http
 - ludwigia-pantanal: Ludwigia Inclinata 'Pantanal' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/ludwigia-inclinata-var-verticillata-pantanal
 - ludwigia-senegalensis: Ludwigia Senegalensis (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/ludwigia-senegalensis
 - ludwigia-peruensis: Ludwigia 'Peruensis' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/ludwigia-glandulosa; Tropica https://tropica.com/products/ludwigia-glandulosa
-- alternanthera-reineckii: Alternanthera Reineckii (approximate): Aquarium Co-Op https://www.aquariumcoop.com/products/scarlet-temple
+- alternanthera-reineckii: Alternanthera Reineckii (approximate): Aquarium Co-Op https://www.aquariumcoop.com/products/scarlet-temple; Flowgrow https://www.flowgrow.de/db/aquaticplants/alternanthera-reineckii-rosaefolia; Tropica https://tropica.com/products/alternanthera-reineckii-pink-023
 - alternanthera-reineckii-mini: Alternanthera Reineckii 'Mini': Tropica https://tropica.com/products/alternanthera-reineckii-mini; Flowgrow https://www.flowgrow.de/db/aquaticplants/alternanthera-reineckii-mini
 - alternanthera-reineckii-pink: Alternanthera Reineckii 'Pink': Tropica https://tropica.com/products/alternanthera-reineckii-pink-023; Flowgrow https://www.flowgrow.de/db/aquaticplants/alternanthera-reineckii-rosaefolia
 - alternanthera-lilacina: Alternanthera Reineckii 'Lilacina' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/alternanthera-reineckii-lilacina
@@ -83,7 +83,7 @@ Source keys: `tropica` Tropica (https://tropica.com/), `flowgrow` Flowgrow (http
 - creeping-jenny: Creeping Jenny (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/lysimachia-nummularia-aurea; Wikipedia https://en.wikipedia.org/wiki/Lysimachia_nummularia
 - limnophila-aquatica: Giant Ambulia: Flowgrow https://www.flowgrow.de/db/aquaticplants/limnophila-aquatica; Tropica https://tropica.com/products/limnophila-aquatica-046
 - bacopa-australis: Bacopa Australis: Tropica https://tropica.com/products/bacopa-australis; Flowgrow https://www.flowgrow.de/db/aquaticplants/bacopa-australis
-- cryptocoryne-wendtii: Cryptocoryne Wendtii (approximate): Aquarium Co-Op https://www.aquariumcoop.com/products/cryptocoryne-wendtii
+- cryptocoryne-wendtii: Cryptocoryne Wendtii (approximate): Aquarium Co-Op https://www.aquariumcoop.com/products/cryptocoryne-wendtii; Tropica https://tropica.com/products/cryptocoryne-wendtii-green-109
 - cryptocoryne-flamingo: Cryptocoryne Wendtii 'Flamingo' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-wendtii-flamingo
 - cryptocoryne-parva: Cryptocoryne Parva: Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-parva; Tropica https://tropica.com/products/cryptocoryne-parva-106; Aquarium Co-Op https://www.aquariumcoop.com/products/cryptocoryne-parva
 - cryptocoryne-lutea: Cryptocoryne Walkeri 'Lutea': Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-walkeri-lutea; Aquarium Co-Op https://www.aquariumcoop.com/products/cryptocoryne-lutea
@@ -92,12 +92,12 @@ Source keys: `tropica` Tropica (https://tropica.com/), `flowgrow` Flowgrow (http
 - cryptocoryne-undulata: Cryptocoryne Undulata: Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-undulata; Tropica https://tropica.com/products/cryptocoryne-undulata-broad-leaf-110a; Aquarium Co-Op https://www.aquariumcoop.com/products/cryptocoryne-undulata
 - cryptocoryne-beckettii: Cryptocoryne Beckettii: Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-beckettii; Tropica https://tropica.com/products/cryptocoryne-beckettii-petchii-108a
 - cryptocoryne-lucens: Cryptocoryne Lucens: Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-willisii-lucens; Aquarium Co-Op https://www.aquariumcoop.com/products/cryptocoryne-lucens
-- cryptocoryne-willisii: Cryptocoryne Willisii (approximate): Tropica https://tropica.com/products/cryptocoryne-x-willisii-107; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_%C3%97_willisii
+- cryptocoryne-willisii: Cryptocoryne Willisii (approximate): Tropica https://tropica.com/products/cryptocoryne-x-willisii-107; Wikipedia https://en.wikipedia.org/wiki/Cryptocoryne_%C3%97_willisii; Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-willisii-nevillii
 - cryptocoryne-albida: Cryptocoryne Albida: Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-albida; Tropica https://tropica.com/products/cryptocoryne-albida-brown
 - cryptocoryne-pontederiifolia: Cryptocoryne Pontederiifolia (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-pontederiifolia
 - cryptocoryne-cordata: Cryptocoryne Cordata (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-cordata-var-siamensis
 - cryptocoryne-usteriana: Cryptocoryne Usteriana: Flowgrow https://www.flowgrow.de/db/aquaticplants/cryptocoryne-usteriana; Tropica https://tropica.com/products/cryptocoryne-usteriana
-- lagenandra-meeboldii: Lagenandra Meeboldii 'Red' (approximate): Tropica https://tropica.com/products/lagenandra-meeboldii-red-103
+- lagenandra-meeboldii: Lagenandra Meeboldii 'Red' (approximate): Tropica https://tropica.com/products/lagenandra-meeboldii-red-103; Flowgrow https://www.flowgrow.de/db/aquaticplants/lagenandra-meeboldii-rot-red
 - cryptocoryne-nurii: Cryptocoryne Nurii: Tropica https://tropica.com/products/cryptocoryne-nurii; Aquarium Co-Op https://www.aquariumcoop.com/products/cryptocoryne-nurii-tissue-culture
 - cryptocoryne-wendtii-green: Cryptocoryne Wendtii 'Green': Tropica https://tropica.com/products/cryptocoryne-wendtii-green-109; Aquarium Co-Op https://www.aquariumcoop.com/products/cryptocoryne-wendtii-green
 - cryptocoryne-wendtii-red: Cryptocoryne Wendtii 'Red' (approximate): Aquarium Co-Op https://www.aquariumcoop.com/products/cryptocoryne-wendtii
@@ -142,7 +142,7 @@ Source keys: `tropica` Tropica (https://tropica.com/), `flowgrow` Flowgrow (http
 - barclaya-longifolia: Barclaya Longifolia (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/barclaya-longifolia
 - crinum-thaianum: Crinum Thaianum: Tropica https://tropica.com/products/crinum-thaianum-093; Flowgrow https://www.flowgrow.de/db/aquaticplants/crinum-thaianum
 - nymphoides-taiwan: Nymphoides Hydrophylla 'Taiwan' (approximate): Tropica https://tropica.com/products/nymphoides-hydrophylla-taiwan-041b
-- green-tiger-lotus: Green Tiger Lotus (approximate): Tropica https://tropica.com/products/nymphaea-lotus; Wikipedia https://en.wikipedia.org/wiki/Nymphaea_lotus
+- green-tiger-lotus: Green Tiger Lotus (approximate): Tropica https://tropica.com/products/nymphaea-lotus; Wikipedia https://en.wikipedia.org/wiki/Nymphaea_lotus; Aquarium Co-Op https://www.aquariumcoop.com/products/tiger-lotus-bulb-only
 - aponogeton-capuronii: Aponogeton Capuronii (approximate): Wikipedia https://en.wikipedia.org/wiki/Aponogeton_capuronii
 - aponogeton-rigidifolius: Aponogeton Rigidifolius (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/aponogeton-rigidifolius; Wikipedia https://en.wikipedia.org/wiki/Aponogeton_rigidifolius
 - aponogeton-natans: Aponogeton Natans (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/aponogeton-natans; Wikipedia https://en.wikipedia.org/wiki/Aponogeton_natans
@@ -167,7 +167,7 @@ Source keys: `tropica` Tropica (https://tropica.com/), `flowgrow` Flowgrow (http
 - micro-sword: Micro Sword: Tropica https://tropica.com/products/lilaeopsis-brasiliensis-040; Flowgrow https://www.flowgrow.de/db/aquaticplants/lilaeopsis-brasiliensis; Aquarium Co-Op https://www.aquariumcoop.com/products/micro-sword
 - juncus-repens: Juncus Repens: Tropica https://tropica.com/products/juncus-repens-133f-tc; Flowgrow https://www.flowgrow.de/db/aquaticplants/juncus-repens
 - cyperus-helferi: Cyperus Helferi: Tropica https://tropica.com/products/cyperus-helferi-133a; Flowgrow https://www.flowgrow.de/db/aquaticplants/cyperus-helferi
-- giant-hairgrass: Giant Hairgrass (approximate): Tropica https://tropica.com/products/eleocharis-montevidensis
+- giant-hairgrass: Giant Hairgrass (approximate): Tropica https://tropica.com/products/eleocharis-montevidensis; Flowgrow https://www.flowgrow.de/db/aquaticplants/eleocharis-sp-montevidensis
 - umbrella-hairgrass: Umbrella Hairgrass (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/eleocharis-vivipara
 - vallisneria-tiger: Tiger Val: Tropica https://tropica.com/products/vallisneria-spiralis-tiger; Flowgrow https://www.flowgrow.de/db/aquaticplants/vallisneria-spiralis
 - vallisneria-red: Red Jungle Val (approximate): Wikipedia https://en.wikipedia.org/wiki/Vallisneria_americana
@@ -192,7 +192,7 @@ Source keys: `tropica` Tropica (https://tropica.com/), `flowgrow` Flowgrow (http
 - heteranthera-dubia: Water Stargrass (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/heteranthera-dubia
 - hottonia-palustris: Water Violet (approximate): Tropica https://tropica.com/products/hottonia-palustris-027; Flowgrow https://www.flowgrow.de/db/aquaticplants/hottonia-palustris
 - willow-hygro: Willow Hygro: Flowgrow https://www.flowgrow.de/db/aquaticplants/hygrophila-salicifolia; Aquarium Co-Op https://www.aquariumcoop.com/products/willow-hygro
-- hygrophila-compact: Hygrophila Corymbosa 'Compact' (approximate): Tropica https://tropica.com/products/hygrophila-corymbosa-compact
+- hygrophila-compact: Hygrophila Corymbosa 'Compact' (approximate): Tropica https://tropica.com/products/hygrophila-corymbosa-compact; Flowgrow https://www.flowgrow.de/db/aquaticplants/hygrophila-corymbosa-kompakt
 - hygrophila-stricta: Hygrophila Corymbosa 'Stricta' (approximate): Tropica https://tropica.com/products/hygrophila-corymbosa-stricta-053a
 - hygrophila-costata: Hygrophila Costata: Tropica https://tropica.com/products/hygrophila-costata; Flowgrow https://www.flowgrow.de/db/aquaticplants/hygrophila-costata
 - hygrophila-tiger: Hygrophila 'Tiger' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/hygrophila-sp-tiger
@@ -253,7 +253,7 @@ Source keys: `tropica` Tropica (https://tropica.com/), `flowgrow` Flowgrow (http
 - anubias-caladiifolia: Anubias Barteri 'Caladiifolia': Tropica https://tropica.com/products/anubias-barteri-caladiifolia-101u; Flowgrow https://www.flowgrow.de/db/aquaticplants/anubias-barteri-var-caladiifolia; Wikipedia https://en.wikipedia.org/wiki/Anubias
 - anubias-glabra: Anubias Barteri 'Glabra': Tropica https://tropica.com/products/anubias-barteri-var-glabra-101c; Flowgrow https://www.flowgrow.de/db/aquaticplants/anubias-barteri-var-glabra; Wikipedia https://en.wikipedia.org/wiki/Anubias
 - anubias-kirin: Anubias Nana 'Kirin' (approximate): Tropica https://tropica.com/products/anubias-barteri-var-nana-kirin-101k
-- anubias-nangi: Anubias 'Nangi' (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/anubias-gilletii; Aquarium Co-Op https://www.aquariumcoop.com/products/anubias-nangi
+- anubias-nangi: Anubias 'Nangi' (approximate): Aquarium Co-Op https://www.aquariumcoop.com/products/anubias-nangi; Flowgrow https://www.flowgrow.de/db/aquaticplants/anubias-nangi
 - anubias-afzelii: Anubias Afzelii (approximate): Flowgrow https://www.flowgrow.de/db/aquaticplants/anubias-afzelii; Wikipedia https://en.wikipedia.org/wiki/Anubias
 - anubias-white: Anubias Nana 'Snow White' (approximate): Tropica https://tropica.com/products/anubias-barteri-nana-101; Flowgrow https://www.flowgrow.de/db/aquaticplants/anubias-barteri-var-nana; Aquarium Co-Op https://www.aquariumcoop.com/products/anubias-nana; Wikipedia https://en.wikipedia.org/wiki/Anubias
 - bucephalandra-bukit-kelam: Bucephalandra Pygmaea 'Bukit Kelam': Tropica https://tropica.com/products/bucephalandra-pygmaea-bukit-kelam-139; Aquarium Co-Op https://www.aquariumcoop.com/products/bucephalandra-pygmaea-bukit-kelam
@@ -261,7 +261,7 @@ Source keys: `tropica` Tropica (https://tropica.com/), `flowgrow` Flowgrow (http
 - bucephalandra-black-pearl: Bucephalandra 'Black Pearl' (approximate): Aquarium Co-Op https://www.aquariumcoop.com/products/bucephalandra-black-pearl
 - bucephalandra-needle-leaf: Bucephalandra 'Needle Leaf' (approximate): Tropica https://tropica.com/products/bucephalandra-sp-needle-leaf-139c-tc; Aquarium Co-Op https://www.aquariumcoop.com/products/bucephalandra-needle-leaf-tissue-culture
 - bucephalandra-brownie-ghost: Bucephalandra 'Brownie Ghost' (approximate): Tropica https://tropica.com/products/bucephalandra-sp-red; Aquarium Co-Op https://www.aquariumcoop.com/products/bucephalandra-kedagang-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Bucephalandra
-- bucephalandra-wavy-green: Bucephalandra 'Wavy Green' (approximate): Tropica https://tropica.com/products/bucephalandra-pygmaea-bukit-kelam-139
+- bucephalandra-wavy-green: Bucephalandra 'Wavy Green' (approximate): Tropica https://tropica.com/products/bucephalandra-pygmaea-bukit-kelam-139; Aquarium Co-Op https://www.aquariumcoop.com/products/bucephalandra-pygmaea-bukit-kelam
 - bucephalandra-blue: Bucephalandra Sordidula 'Blue': Tropica https://tropica.com/products/bucephalandra-sordidula-blue; Flowgrow https://www.flowgrow.de/db/aquaticplants/bucephalandra-sordidula
 - bucephalandra-red: Bucephalandra 'Red' (approximate): Tropica https://tropica.com/products/bucephalandra-sp-red
 - bucephalandra-theia: Bucephalandra 'Theia' (approximate): Tropica https://tropica.com/products/bucephalandra-sp-red; Aquarium Co-Op https://www.aquariumcoop.com/products/bucephalandra-kedagang-tissue-culture; Wikipedia https://en.wikipedia.org/wiki/Bucephalandra
