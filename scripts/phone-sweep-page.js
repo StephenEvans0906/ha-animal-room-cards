@@ -104,6 +104,11 @@
     ["help", async function () { await moreRow("help"); }],
     ["report-problem", async function () { await moreRow("help"); await click("#probopen", null, 900); }, "#probwhat"],
     ["about-privacy", async function () { await moreRow("about"); }],
+    ["shopping-list", async function () { await nav("nav_tanks"); var c = card(); Object.assign(c._state, { open: null, modal: "shop" }); c._render(); await wait(500); }, "#shop_new"],
+    ["auto-doses", async function () { await tank(BS); var c = card(); Object.assign(c._state, { modal: "autodose", adEdit: null }); c._render(); await wait(500); }],
+    ["auto-doses-form", async function () { await tank(BS); var c = card(); Object.assign(c._state, { modal: "autodose", adEdit: "new" }); c._render(); await wait(500); }, "#ad_ml"],
+    ["seasons", async function () { await tank(BS); await click("[data-seopen]", null, 600); }],
+    ["seasons-form", async function () { await tank(BS); await click("[data-seopen]", null, 600); await click("[data-sekey]", null, 500); }, "#se_every"],
     ["first-tank-guide", async function () { await nav("nav_tanks"); card()._onbGuideOpen(); await wait(800); }],
   ];
 

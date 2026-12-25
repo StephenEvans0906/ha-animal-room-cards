@@ -641,6 +641,12 @@
       catch (e) { if (/cancel/i.test(String((e && e.message) || e))) return "Not Shared"; throw e; }
       return `Shared ${name}`;
     };
+    // the card's 🛒 Shopping List: its text to Android's share sheet (resolves "Not Shared" when closed)
+    window.ARC.shareText = async ({ title, text }) => {
+      try { await cap.Plugins.Share.share({ title: title || "Siphon", text: String(text || ""), dialogTitle: `Share ${title || ""}`.trim() }); }
+      catch (e) { if (/cancel/i.test(String((e && e.message) || e))) return "Not Shared"; throw e; }
+      return `Shared ${title || ""}`.trim();
+    };
     // Share Tank (the card's 📸 Share Tank popup): the PNG goes to Android's share sheet, or into Photos (Pictures/Siphon)
     // through the app's SiphonPhotos plugin (SiphonPhotosPlugin.java, Android 10+). Resolves with what to say, or throws.
     window.ARC.sharePng = async ({ name, base64, title, mode }) => {

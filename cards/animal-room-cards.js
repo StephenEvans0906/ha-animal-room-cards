@@ -294,6 +294,95 @@ window.ARC.SUPRUN = SUPRUN;
 // the supply fields Edit Supply's run-out part writes (others, like `refills`, are kept as they are)
 const SUP_RUN_KEYS = ["size", "sizeU", "ml0", "mlAt", "mlDay", "lowDays", "remind"];
 const mlTxt = (v) => `${fmtNum(Math.round(Number(v) * 10) / 10)} mL`;
+// ---- automatic doses and seasonal schedules (pure; window.ARC.AUTODOSE, window.ARC.SEASON; tests 2060-2079) ----
+// Automatic Doses (Siphon Pro): a dosing pump's schedule on a tank (`autoDoses`), counted by Siphon itself so a bottle's
+// mL Left and its run-out forecast stay right without a Dose entry every day. Each record is one version of a pump line
+// (`sid`): {id, sid, what, ml (per dose), per (doses a day), wd (weekdays 0-6, null = every day), from, to?, paused?, gone?}.
+// A change ends the old version yesterday and starts a new one today, so the past is never counted again.
+const AUTODOSE = (() => {
+  const clean = (x) => {
+    if (!x || typeof x !== "object" || !realDate(x.from) || !String(x.what || "").trim()) return null;
+    const ml = Number(x.ml), per = Math.round(Number(x.per) || 1);
+    if (!(ml > 0) || ml > 10000 || per < 1 || per > 48) return null;
+    const wd = Array.isArray(x.wd) ? [...new Set(x.wd.map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : null;
+    return { ...x, what: String(x.what).trim(), ml, per, wd: wd && wd.length && wd.length < 7 ? wd : null, to: realDate(x.to) ? x.to : null };
+  };
+  const list = (t) => (t && Array.isArray(t.autoDoses) ? t.autoDoses.map(clean).filter(Boolean) : []);
+  // the newest version of each pump line, in the order they were set up
+  const lines = (t) => {
+    const by = new Map();
+    for (const x of list(t)) { const k = String(x.sid || x.id); const o = by.get(k); if (!o || x.from > o.from || (x.from === o.from && !x.to)) by.set(k, x); }
+    return [...by.values()].filter((x) => !x.gone);
+  };
+  const isOn = (x, today) => !x.to || x.to >= today;
+  // every day a version doses, up to today (the pump runs on its own: today counts), at most 3 years back
+  const days = (x, today) => {
+    const end = x.to && x.to < today ? x.to : today, out = [];
+    let d = x.from; const floor = addDays(today, -1095); if (d < floor) d = floor;
+    for (let i = 0; d && d <= end && i < 1200; i++, d = addDays(d, 1)) if (!x.wd || x.wd.includes(new Date(dnum(d)).getUTCDay())) out.push(d);
+    return out;
+  };
+  // the doses as entries the supplies count from: {what, date, amount (mL), unit} (no logged time: a bottle set today
+  // counts them from tomorrow, as an older entry with no time)
+  const uses = (t, today) => list(t).flatMap((x) => days(x, today).map((date) => ({ what: x.what, date, amount: +(x.ml * x.per).toFixed(3), unit: "mL" })));
+  const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const daysTxt = (x) => (!x.wd ? "Every Day" : x.wd.map((d) => WD[d]).join(", "));
+  const doseTxt = (x) => `${fmtNum(x.ml)} mL${x.per > 1 ? ` × ${x.per} A Day` : ""}`;
+  const perDay = (x) => (x.ml * x.per * (x.wd ? x.wd.length : 7)) / 7;
+  return { clean, list, lines, isOn, days, uses, daysTxt, doseTxt, perDay, WD };
+})();
+window.ARC.AUTODOSE = AUTODOSE;
+// Seasonal Schedules (free): a tank's `seasons` {key: rule} (keys wc, feed, test, top, gear:<name key>, dose:<name key>).
+// A rule {on: [months 1-12 it runs], alt: {m: [months], every: N days}}: outside `on` nothing is due; in `alt` months the
+// schedule's interval is N days. The schedule itself is unchanged: `next` only moves its due date.
+const SEASON = (() => {
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const ms = (a) => (Array.isArray(a) ? [...new Set(a.map(Number).filter((m) => Number.isInteger(m) && m >= 1 && m <= 12))].sort((x, y) => x - y) : []);
+  const clean = (r) => {
+    if (!r || typeof r !== "object") return null;
+    const on = ms(r.on), am = r.alt && typeof r.alt === "object" ? ms(r.alt.m) : [], ev = r.alt ? Math.round(Number(r.alt.every)) : 0;
+    const alt = am.length && ev >= 1 && ev <= MAX_DAYS ? { m: am, every: ev } : null;
+    const out = {}; if (on.length && on.length < 12) out.on = on; if (alt) out.alt = alt;
+    return Object.keys(out).length ? out : null;
+  };
+  const of = (t, key) => clean(t && t.seasons && typeof t.seasons === "object" ? t.seasons[key] : null);
+  const mon = (d) => +String(d).slice(5, 7);
+  const runs = (r, d) => !r || !r.on || r.on.includes(mon(d));
+  const every = (r, base, d) => (r && r.alt && r.alt.m.includes(mon(d)) ? r.alt.every : base);
+  const first = (d) => `${String(d).slice(0, 8)}01`;
+  const nextMonth = (d) => first(addDays(first(d), 32));
+  // the first day on or after d that it runs
+  const nextOn = (r, d) => { if (runs(r, d)) return d; let x = nextMonth(d); for (let i = 0; i < 12; i++, x = nextMonth(x)) if (runs(r, x)) return x; return d; };
+  // the first day of the run of months d is in (null: it runs all year)
+  const runStart = (r, d) => { if (!r || !r.on) return null; let x = first(d); for (let i = 0; i < 12; i++) { const p = addDays(x, -1); if (!runs(r, p)) return x; x = first(p); } return null; };
+  // when a schedule every `base` days, last done on lastD (or counting from from0), is next due, as seen on today
+  const next = (r, base, lastD, from0, today) => {
+    const ref = lastD || from0; if (!r) return addDays(ref, base);
+    let n = addDays(ref, every(r, base, today)); if (!n) return null;
+    if (!runs(r, today)) return nextOn(r, n > today ? n : today); // off now: due on its first day back
+    const rs = runStart(r, today);
+    if (rs && n < rs) n = rs; // it was off since then: due from the season's first day, not overdue all winter
+    return runs(r, n) ? n : nextOn(r, n);
+  };
+  // month lists as words: [4..10] "Apr–Oct", [12, 1, 2] "Dec–Feb", [1, 3] "Jan, Mar"
+  const monthsTxt = (a) => {
+    const s = ms(a); if (!s.length) return ""; if (s.length === 12) return "All Year";
+    const set = new Set(s), runsL = [];
+    let startM = s.find((m) => !set.has(m === 1 ? 12 : m - 1)) || s[0];
+    const seen = new Set();
+    for (let k = 0; k < 12 && seen.size < s.length; k++) {
+      const m = ((startM - 1 + k) % 12) + 1; if (!set.has(m) || seen.has(m)) continue;
+      let e = m; seen.add(m); while (set.has((e % 12) + 1) && !seen.has((e % 12) + 1)) { e = (e % 12) + 1; seen.add(e); }
+      runsL.push(m === e ? MON[m - 1] : `${MON[m - 1]}–${MON[e - 1]}`);
+    }
+    return runsL.join(", ");
+  };
+  const txt = (r) => (!r ? "" : [r.on ? `Runs ${monthsTxt(r.on)}` : "", r.alt ? `Every ${r.alt.every} Day${r.alt.every === 1 ? "" : "s"} In ${monthsTxt(r.alt.m)}` : ""].filter(Boolean).join(" · "));
+  const offTxt = (r, today) => (runs(r, today) ? "" : `Off Season · Back In ${MONTHS[mon(nextOn(r, today)) - 1]}`);
+  return { MON, MONTHS, clean, of, runs, every, nextOn, runStart, next, monthsTxt, txt, offTxt };
+})();
+window.ARC.SEASON = SEASON;
 // One value's history as a small SVG chart: target band shaded, water changes as dashed lines, out-of-range dots in red.
 const testChartHtml = (p, pts, wcDates, H = 90) => { // (H: the app's Water tab draws it taller, the dots kept round)
   if (pts.length < 2) return `<div class="muted small">Log at least 2 tests with ${esc(wpName(p))} to see a graph.</div>`;
@@ -955,16 +1044,17 @@ class FishRoomCard extends RoomCardBase {
     const today = todayStr(), live = tanks.filter((t) => !t.archived && !t.planned && !isKitT(t) && !this._isPaused(t)), out = [], alertsOn = this._show("alerts"); // (no phone reminders for the sample tank)
     for (let i = 0; i < days; i++) {
       const d = addDays(today, i); if (!d) continue;
-      const wcT = live.filter((t) => t.nextWc && t.nextWc <= d);
-      const feedT = live.filter((t) => t.feedDays && (i === 0 ? ["due", "late"].includes(t.feedStatus) : !t.fastDays.includes(WDAYS[wday(d)]) && (!t.lastFed || (t.nextFeed && t.nextFeed <= d))));
-      const gearT = live.filter((t) => t.gear.some((g) => g.next && g.next <= d));
+      const on = (t, k) => SEASON.runs(SEASON.of(t, k), d); // (Seasonal Schedules: nothing is due on a day it's off)
+      const wcT = live.filter((t) => t.nextWc && t.nextWc <= d && on(t, "wc"));
+      const feedT = live.filter((t) => t.feedDays && (i === 0 ? ["due", "late"].includes(t.feedStatus) : on(t, "feed") && !t.fastDays.includes(WDAYS[wday(d)]) && (!t.lastFed || (t.nextFeed && t.nextFeed <= d))));
+      const gearT = live.filter((t) => t.gear.some((g) => g.next && g.next <= d && on(t, `gear:${nameKey(g.name)}`)));
       // supplies (today only): low and expiring (or expired) counted apart, as the header says them
       const supL = i === 0 ? supplies.filter((x) => x.low) : [], expL = i === 0 ? supplies.filter((x) => x.expired || x.expSoon) : [];
       // Remind Me A Week Before It Runs Out: on that day (or today, once it's past and the supply hasn't run out yet)
       const outL = supplies.filter((x) => x.remindOn && (x.remindOn === d || (i === 0 && x.remindOn < d && x.runEnd >= d))), outN = outL.length;
-      const testT = live.filter((t) => t.testInfo && t.testInfo.next && t.testInfo.next <= d);
-      const topT = live.filter((t) => t.topInfo && t.topInfo.next && t.topInfo.next <= d), topN = topT.length; // (its own line: never a water change)
-      const doseOf = (t) => t.doseAll.filter((x) => x.next && x.next <= d).length;
+      const testT = live.filter((t) => t.testInfo && t.testInfo.next && t.testInfo.next <= d && on(t, "test"));
+      const topT = live.filter((t) => t.topInfo && t.topInfo.next && t.topInfo.next <= d && on(t, "top")), topN = topT.length; // (its own line: never a water change)
+      const doseOf = (t) => t.doseAll.filter((x) => x.next && x.next <= d && on(t, `dose:${nameKey(x.what)}`)).length;
       const treatOf = (t) => (t.treats || []).filter((x) => !x.ended && x.start <= d && x.end > d && !x.dosedOn.has(d)).length;
       // a rising trend stays until a water change, or until its last reading is over 30 days old
       const riseT = alertsOn ? live.filter((t) => (t.rising || []).some((p) => !t.latest[p.k] || !realDate(t.latest[p.k].date) || daysBetween(t.latest[p.k].date, d) <= 30)) : [];
@@ -1020,18 +1110,19 @@ class FishRoomCard extends RoomCardBase {
     const add = (r) => { r.sub = titleName(r.sub); r.text = `${r.sub} · ${r.title}${r.late ? ` · Overdue ${r.late}d` : ""}`; out.push(r); };
     const kit = !!(opts && opts.kit); // (Today shows the sample tank's tasks too, so it agrees with its card; the widget and reminders don't)
     for (const t of tanks.filter((x) => !x.archived && !x.planned && x.id && (kit || !isKitT(x)) && !this._isPaused(x))) { // (the sample tank stays off the widget)
-      if (t.nextWc && t.nextWc <= d) {
+      const on = (k) => !fut || SEASON.runs(SEASON.of(t, k), d); // (Seasonal Schedules: a later day it's off has nothing due)
+      if (t.nextWc && t.nextWc <= d && on("wc")) {
         const pct = t.lastWc && +t.lastWc._d.pct > 0 && +t.lastWc._d.pct <= 100 ? +t.lastWc._d.pct : 30;
         add({ key: `wc|${t.id}`, tank: t.id, kind: "wc", title: `${pct}% Water Change`, sub: t.name, late: lateOf(daysBetween(d, t.nextWc)), log: { type: "wc", pct } });
       }
-      const feedDue = fut ? t.feedDays && !t.fastDays.includes(WDAYS[wday(d)]) && (!t.lastFed || (t.nextFeed && t.nextFeed <= d)) : t.feedDays && ["due", "late"].includes(t.feedStatus);
+      const feedDue = fut ? t.feedDays && on("feed") && !t.fastDays.includes(WDAYS[wday(d)]) && (!t.lastFed || (t.nextFeed && t.nextFeed <= d)) : t.feedDays && ["due", "late"].includes(t.feedStatus);
       if (feedDue) add({ key: `feed|${t.id}`, tank: t.id, kind: "feed", title: t.food ? `Feed ${titleName(t.food)}` : "Feed", sub: t.name, late: 0, log: { type: "feed", ...(t.food ? { what: t.food } : {}) } });
-      (fut ? (t.gear || []).filter((g) => g.next && g.next <= d) : t.gearDue || []).forEach((g) => {
+      (fut ? (t.gear || []).filter((g) => g.next && g.next <= d && on(`gear:${nameKey(g.name)}`)) : t.gearDue || []).forEach((g) => {
         const act = (g.acts || []).filter(Boolean)[0] || "Cleaned";
         const gn = titleName(g.name), title = act === "Bulb Changed" ? `Change ${gn} Bulb` : VERB[act] ? `${VERB[act]} ${gn}` : gn;
         add({ key: `gear|${t.id}|${nameKey(g.name)}`, tank: t.id, kind: "gear", title, sub: t.name, late: fut ? lateOf(daysBetween(d, g.next)) : lateOf(g.left), log: { type: "filter", what: g.name, extra: { act } } });
       });
-      (fut ? (t.doseAll || []).filter((x) => x.next && x.next <= d) : t.doseDue || []).forEach((x) => {
+      (fut ? (t.doseAll || []).filter((x) => x.next && x.next <= d && on(`dose:${nameKey(x.what)}`)) : t.doseDue || []).forEach((x) => {
         const dl = { type: "dose", what: x.what };
         if (x.amount != null) { dl.extra = { amount: x.amount, ...(x.unit ? { unit: x.unit } : {}) }; dl.detail = ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}`; }
         add({ key: `dose|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "dose", title: `Dose ${titleName(x.what)}${x.amount != null ? ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}` : ""}`, sub: t.name, late: fut ? lateOf(daysBetween(d, x.next)) : lateOf(x.left), log: dl });
@@ -1040,10 +1131,10 @@ class FishRoomCard extends RoomCardBase {
         add({ key: `treat|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "treat", title: `Treat: ${titleName(x.what)} · Day ${daysBetween(x.start, d) + 1}`, sub: t.name, late: 0, open: "tank" });
       });
       if ((t.quar || []).some((x) => x.since && x.count !== 0 && x.clear === d)) add({ key: `quar|${t.id}`, tank: t.id, kind: "quar", title: "Quarantine Done", sub: t.name, late: 0, open: "tank" });
-      const testDue = fut ? t.testInfo && t.testInfo.next && t.testInfo.next <= d : t.testInfo && (t.testInfo.due || t.testInfo.late);
+      const testDue = fut ? t.testInfo && t.testInfo.next && t.testInfo.next <= d && on("test") : t.testInfo && (t.testInfo.due || t.testInfo.late);
       if (testDue) add({ key: `test|${t.id}`, tank: t.id, kind: "test", title: "Water Test", sub: t.name, late: fut ? lateOf(daysBetween(d, t.testInfo.next)) : lateOf(t.testInfo.left), open: "test" });
       // a top off with its own schedule (Top Off Every N Days): the same gallons as the last one, if it said (test1402)
-      const topDue = fut ? t.topInfo && t.topInfo.next && t.topInfo.next <= d : t.topInfo && (t.topInfo.due || t.topInfo.late);
+      const topDue = fut ? t.topInfo && t.topInfo.next && t.topInfo.next <= d && on("top") : t.topInfo && (t.topInfo.due || t.topInfo.late);
       if (topDue) {
         const g = t.lastTop && +t.lastTop._d.gal > 0 ? +t.lastTop._d.gal : null, tl = { type: "topoff" };
         if (g) { tl.extra = { gal: g }; tl.detail = ` · ${fmtNum(g)} gal`; }
@@ -1703,15 +1794,18 @@ class FishRoomCard extends RoomCardBase {
       // else (older tanks with neither) its first log entry, else today
       const from0 = realDate(t.started) && t.started <= today ? t.started : realDate(t.added) && t.added <= today ? t.added : (dated[0] && realDate(dated[0]._d.date) && dated[0]._d.date <= today ? dated[0]._d.date : today);
       const noWc = String(t.wcDays) === "0", wcDays = noWc ? 0 : (+t.wcDays || 30);
+      // Seasonal Schedules: a schedule that runs only in some months, or every N days in some (SEASON; tests 2066-2069)
+      const seas = (k) => SEASON.of(t, k), sNext = (k, every, lastD, start) => SEASON.next(seas(k), every, lastD, start || from0, today);
+      const wcOff = !noWc && !t.planned && !SEASON.runs(seas("wc"), today);
       let status = "none", statusText = "No Water Change Logged", nextWc = null;
       if (t.planned) { status = "planned"; statusText = "Planned"; }
       else if (noWc) { status = "ok"; statusText = "Water Change As Needed"; }
       else if ((lastWc && addDays(lastWc._d.date, wcDays)) || (!lastWc && addDays(from0, wcDays))) {
         // no water change logged yet: count from the tank's start (see from0)
-        nextWc = addDays(lastWc ? lastWc._d.date : from0, wcDays);
+        nextWc = sNext("wc", wcDays, lastWc ? lastWc._d.date : "");
         const left = daysBetween(today, nextWc);
         status = left < 0 ? "late" : left === 0 ? "due" : "ok";
-        statusText = left < 0 ? (!lastWc && -left > wcDays ? "Water Change Due (None Logged Yet)" : `Water Change Overdue ${-left}d`) : left === 0 ? "Water Change Due Today" : `Water Change In ${left}d`;
+        statusText = wcOff ? `Water Change ${SEASON.offTxt(seas("wc"), today)}` : left < 0 ? (!lastWc && -left > wcDays ? "Water Change Due (None Logged Yet)" : `Water Change Overdue ${-left}d`) : left === 0 ? "Water Change Due Today" : `Water Change In ${left}d`;
       }
       const molts = Object.create(null);
       dated.filter((l) => l._d.type === "molt").forEach((l) => { const w = l._d.what || "Molt"; (molts[w] = molts[w] || []).push(l._d.date); });
@@ -1778,13 +1872,13 @@ class FishRoomCard extends RoomCardBase {
         for (const c of [L, before]) if (realDate(c) && (!L || c <= L) && c !== lastBy[acts[1]] && (!lastBy[acts[0]] || c > lastBy[acts[0]])) { lastBy[acts[0]] = c; break; }
         const eff = Object.values(lastBy).filter(Boolean).sort().pop() || null;
         // never done: due `every` days after the piece was added (`added`, stamped by Edit Tank), else (older pieces) the tank's start
-        const next = every ? addDays(eff || (realDate(g.added) && g.added <= today ? g.added : from0), every) : null;
+        const gk = `gear:${nameKey(g.name)}`, next = every ? sNext(gk, every, eff, realDate(g.added) && g.added <= today ? g.added : from0) : null;
         const left = next ? daysBetween(today, next) : null;
         const never = !eff;
         // a CO2 cylinder: its next refill from the gaps between its Refilled dates (SUPRUN.refill; 2 refills or more)
         if (lastBy.Refilled) refills.push(lastBy.Refilled);
         const co2f = g.kind === "co2" ? SUPRUN.refill(refills, today) : null;
-        return { ...g, acts, lastBy, eff, next, left, late: left != null && left < 0, due: left === 0, never, refills, co2f };
+        return { ...g, acts, lastBy, eff, next, left, late: left != null && left < 0, due: left === 0, never, refills, co2f, ...(every && !SEASON.runs(seas(gk), today) ? { off: SEASON.offTxt(seas(gk), today) } : {}) };
       });
       const gearDue = gear.filter((g) => g.late || g.due);
       // Last Filter Clean: the newest of the filters' own dates (canister, sponge, HOB: the kinds a Filter Clean counts, not a
@@ -1797,15 +1891,15 @@ class FishRoomCard extends RoomCardBase {
         return !lf ? lg : !lg ? lf : lg.date >= lf.date ? lg : lf;
       })();
       // water tests and regular doses with an "every" value: due like gear (never logged: `every` days after the tank's start)
-      const dueOf = (every, lastD) => { const next = addDays(lastD || from0, every), left = next ? daysBetween(today, next) : null; return { next, left, late: left != null && left < 0, due: left === 0, never: !lastD }; };
+      const dueOf = (every, lastD, key) => { const next = key ? sNext(key, every, lastD) : addDays(lastD || from0, every), left = next ? daysBetween(today, next) : null; return { next, left, late: left != null && left < 0, due: left === 0, never: !lastD, ...(key && !SEASON.runs(seas(key), today) ? { off: SEASON.offTxt(seas(key), today) } : {}) }; };
       const testEvery = +t.testDays > 0 ? Math.min(+t.testDays, MAX_DAYS) : 0;
-      const testInfo = testEvery ? dueOf(testEvery, (last("test") || { _d: {} })._d.date) : null;
+      const testInfo = testEvery ? dueOf(testEvery, (last("test") || { _d: {} })._d.date, "test") : null;
       // top offs: their own last date and optional schedule (topDays); a top off is never a water change (test1401)
       const lastTop = last("topoff"), topEvery = +t.topDays > 0 ? Math.min(+t.topDays, MAX_DAYS) : 0;
-      const topInfo = topEvery ? dueOf(topEvery, lastTop ? lastTop._d.date : "") : null;
+      const topInfo = topEvery ? dueOf(topEvery, lastTop ? lastTop._d.date : "", "top") : null;
       const doseAll = (Array.isArray(t.doses) ? t.doses : []).filter((x) => +x.every > 0).map((x) => {
         const l = [...dated].reverse().find((e) => e._d.type === "dose" && nameKey(e._d.what) === nameKey(x.what)), every = Math.min(+x.every, MAX_DAYS);
-        return { ...x, every, lastD: l ? l._d.date : "", ...dueOf(every, l ? l._d.date : "") };
+        return { ...x, every, lastD: l ? l._d.date : "", ...dueOf(every, l ? l._d.date : "", `dose:${nameKey(x.what)}`) };
       });
       const doseDue = doseAll.filter((x) => x.late || x.due);
       // treatment courses: a Treatment entry runs from its date for its Days, until a note with treatEnd ends it early;
@@ -1901,10 +1995,12 @@ class FishRoomCard extends RoomCardBase {
       const feeds = dated.filter((l) => l._d.type === "feed"), lastFed = feeds.length ? feeds[feeds.length - 1] : null;
       const feedDays = +t.feedDays > 0 ? Math.min(+t.feedDays, MAX_DAYS) : 0, fastDays = Array.isArray(t.fastDays) ? t.fastDays.filter((d) => WDAYS.includes(d)) : [];
       let feedStatus = null, feedText = "", nextFeed = null;
-      if (feedDays && !t.planned) {
+      const feedOff = feedDays && !t.planned && !SEASON.runs(seas("feed"), today);
+      if (feedOff) { feedStatus = "ok"; feedText = `Feeding ${SEASON.offTxt(seas("feed"), today)}`; nextFeed = SEASON.nextOn(seas("feed"), today); }
+      else if (feedDays && !t.planned) {
         if (!lastFed || !addDays(lastFed._d.date, feedDays)) { const fast = fastDays.includes(WDAYS[wday(today)]); feedStatus = fast ? "ok" : "due"; feedText = fast ? "Fast Day" : "No Feeding Logged"; }
         else {
-          nextFeed = addDays(lastFed._d.date, feedDays);
+          nextFeed = sNext("feed", feedDays, lastFed._d.date);
           for (let i = 0; i < 7 && fastDays.includes(WDAYS[wday(nextFeed)]); i++) nextFeed = addDays(nextFeed, 1);
           const left = daysBetween(today, nextFeed);
           if (left <= 0 && fastDays.includes(WDAYS[wday(today)])) { feedStatus = "ok"; feedText = "Fast Day"; }
@@ -1953,7 +2049,10 @@ class FishRoomCard extends RoomCardBase {
       return { item: l, sale, noPrice: true, ...(d.order ? { orderState: ordState(d) } : {}), noTank: !t, date: d.date || "", sortKey: d.sortKey || 0, price: 0, qty: +d.count || 0, entity: t ? t.name : "No Tank", buyer: sale ? String(d.buyer || "").trim() : "", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: sale ? d.cat || "Other" : spendCat(d, t), what: d.what || "" };
     });
     // supplies running out: each Dose entry counts for the one supply its product names (the longest name that matches)
-    const supAll = this._supList(), usesOf = this._supUses(supAll, logs);
+    // Automatic Doses (a pump's schedule on a tank) count as Dose entries, one a day it runs (AUTODOSE.uses)
+    const autoL = tanks.filter((t) => !t.archived && !t.planned && !t.broken && !isKitT(t)).flatMap((t) => AUTODOSE.uses(t, today).map((u) => ({ _d: { type: "dose", what: u.what, date: u.date, amount: u.amount, unit: u.unit, tankId: t.id } })));
+    const supAll = this._supList(), usesOf = this._supUses(supAll, autoL.length ? logs.concat(autoL) : logs);
+    const autoBy = this._adBySupply(supAll, tanks, today);
     // CO2 cylinders: the Refilled dates of the CO2 pieces it names (or the only CO2 piece there is), and its own
     const co2Gear = tanks.filter((t) => !t.archived).flatMap((t) => (t.gear || []).filter((g) => g.kind === "co2").map((g) => ({ g, t })));
     const supplies = supAll.map((d) => {
@@ -1962,7 +2061,7 @@ class FishRoomCard extends RoomCardBase {
       // low: at or under its low point, or none left at all (0 on hand is low even with no low point set)
       const low = qty != null && ((d.low != null && d.low !== "" && !isNaN(+d.low) && qty <= +d.low) || qty <= 0);
       const exp = realDate(d.expires) ? d.expires : null, expIn = exp ? daysBetween(today, exp) : null;
-      return { ...d, ...u, uid: it.uid, name: it.summary, qty, low, exp, expired: expIn != null && expIn < 0, expSoon: expIn != null && expIn >= 0 && expIn <= 30 };
+      return { ...d, ...u, uid: it.uid, name: it.summary, qty, low, exp, expired: expIn != null && expIn < 0, expSoon: expIn != null && expIn >= 0 && expIn <= 30, ...(autoBy.has(d.uid) ? { auto: autoBy.get(d.uid) } : {}) };
     }).sort((a, b) => a.name.localeCompare(b.name));
     return { tanks, tanksById, logs, sales, spend, supplies, openOrders, money: { year: sum(year), byCat, soldByCat, spentYear: sum(spendYear), hasYearActivity, moneySales, moneySpends, moneyUnpriced } };
   }
@@ -2335,6 +2434,7 @@ class FishRoomCard extends RoomCardBase {
     if (s.modal === "addtank") return "new";
     if (s.modal === "buy" || s.modal === "sale") return s.modal;
     if (s.modal === "supply") return `sup:${s.supEdit || ""}`;
+    if (s.modal === "autodose" && s.adEdit) return `ad:${s.adEdit}`;
     if (s.modal === "rackwc") return r.getElementById("rwc_pct") ? "rackwc" : null;
     if (s.modal) return null;
     if (s.moving && r.getElementById("mv_count")) return `mv:${s.moving}`;
@@ -2388,6 +2488,11 @@ class FishRoomCard extends RoomCardBase {
   // ✕ on Edit Tank or Edit Entry goes back to the popup it was opened from (tank or Money) (a note typed there stays, and is still guarded)
   _closeTo() {
     const s = this._state;
+    // Automatic Doses / Seasonal Schedules: a form goes back to the list, the list back to its tank; a Purchase from the
+    // Shopping List back to the list
+    if ((s.modal === "autodose" && s.adEdit) || (s.modal === "seasons" && s.seKey)) { s.adEdit = null; s.seKey = null; this._render(); return true; }
+    if ((s.modal === "autodose" || s.modal === "seasons") && s.open) { s.modal = null; s.ttabKeep = true; this._render(); return true; }
+    if (s.modal === "buy" && s.shopBack) { s.shopBack = false; s.modal = "shop"; this._render(); return true; }
     // (the app: Purchase or Sale picked in a tank page's Log sheet goes back to that tank)
     if (this._app() && s.appReturn && (s.modal === "buy" || s.modal === "sale")) { const u = s.appReturn; s.appReturn = null; s.modal = null; s.open = this._model().tanks.some((x) => x.uid === u) ? u : null; s.ttabKeep = true; this._render(); return true; }
     // (the app: a tank opened from Breeding goes back to Breeding)
@@ -3466,7 +3571,8 @@ class FishRoomCard extends RoomCardBase {
   }
   // ---- supplies (todo.fish_supplies: summary = name, description = {id, qty, unit, low, expires, note}) ----
   _supList() {
-    return this._items(F_SUP).filter((it) => it && typeof it === "object").map((it) => {
+    // (Shopping List items typed in are kept in the supplies list as `shop: true`: not supplies)
+    return this._items(F_SUP).filter((it) => it && typeof it === "object" && !/"shop":\s*true/.test(String(it.description || ""))).map((it) => {
       const d = parse(it.description);
       ["unit", "note", "expires"].forEach((k) => { if (d[k] != null && typeof d[k] !== "string") d[k] = txt(d[k]); });
       if (d.low != null && numOrNull(d.low) == null) delete d.low;
@@ -3668,10 +3774,337 @@ class FishRoomCard extends RoomCardBase {
   // the Supplies row's run-out facts: [line, second line, running low]
   _supRunTxt(x) {
     const R = SUPRUN;
-    if (x.liquid) return [[`${mlTxt(x.mlLeft)} Left`, R.leftTxt(x.fc)].filter(Boolean).join(" · "), R.outTxt(x.fc)];
+    // (a bottle on an Automatic Dose says so: "Auto 4 mL A Day")
+    if (x.liquid) return [[`${mlTxt(x.mlLeft)} Left`, R.leftTxt(x.fc)].filter(Boolean).join(" · "), [R.outTxt(x.fc), x.auto ? `⚙️ Auto ${fmtNum(Math.round(x.auto.perDay * 10) / 10)} mL A Day${x.auto.paused && !x.auto.perDay ? " (Paused)" : ""}` : ""].filter(Boolean).join(" · ")];
     if (x.co2) return [[`${fmtNum(x.lb)} lb`, R.nextTxt(x.cf)].filter(Boolean).join(" · "), R.lastsTxt(x.cf)];
     if (x.fc) return [R.leftTxt(x.fc), R.outTxt(x.fc)];
     return ["", ""];
+  }
+  // ---- Automatic Doses (Siphon Pro; AUTODOSE above; tests 2060-2065) ----
+  // Each supply that a tank's pump line doses (the supply its product names, as a Dose entry would): mL a day and the lines
+  _adBySupply(supAll, tanks, today) {
+    const out = new Map(); if (!supAll.length) return out;
+    for (const t of tanks) {
+      if (t.archived || t.planned || t.broken || isKitT(t)) continue;
+      for (const x of AUTODOSE.lines(t)) {
+        const m = this._supMatch(x.what); if (!m) continue;
+        const o = out.get(m.uid) || { perDay: 0, paused: false, lines: [] }, on = !x.to || x.to >= today;
+        if (on) o.perDay += AUTODOSE.perDay(x); else o.paused = true;
+        o.lines.push({ tank: t.name, what: x.what, on }); out.set(m.uid, o);
+      }
+    }
+    return out;
+  }
+  _adSince(t, sid) { return AUTODOSE.list(t).filter((x) => String(x.sid || x.id) === sid).map((x) => x.from).sort()[0] || ""; }
+  // the tank page's Automatic Doses: its pump lines and the button that sets them up (only where a pump could matter: the
+  // tank has lines, Regular Doses, or a supply has a bottle size)
+  _adTankHtml(t) {
+    if (!t || t.planned || t.archived || t.broken || this._isPaused(t)) return "";
+    const ls = AUTODOSE.lines(t), today = todayStr();
+    // (the dashboard is unchanged until a tank has a pump line: the button to set one up is the app's)
+    if (!ls.length && (!this._app() || (!(t.doses || []).length && !this._supList().some((x) => SUPRUN.sizeMl(x))))) return "";
+    const rows = ls.map((x) => {
+      const sid = String(x.sid || x.id), on = !x.to, since = this._adSince(t, sid);
+      const st = !on ? `<span class="warnc small">⏸️ Paused</span>` : x.from > today ? `<span class="muted small">Starts ${esc(prettyShort(x.from))}</span>` : `<span class="muted small">Counting Since ${esc(prettyShort(since))}</span>`;
+      return `<div class="kv"><span>⚙️ ${esc(titleName(x.what))}<br><span class="muted small">${esc(AUTODOSE.doseTxt(x))} · ${esc(AUTODOSE.daysTxt(x))}</span></span><span>${st}</span></div>`;
+    }).join("");
+    return `${this._sect("Automatic Doses")}${rows || `<div class="muted small">On a dosing pump? Siphon can count its doses for you, so the bottle's forecast stays right.</div>`}<button class="primary alt small adopen" data-adopen="${esc(t.uid)}" style="min-height:48px;margin-top:6px">⚙️ ${ls.length ? "Change Automatic Doses" : "Set Up Automatic Doses"}${this._pro() ? "" : " · Siphon Pro"}</button>`;
+  }
+  _adOpen(uid) {
+    if (!this._pro()) { this._getPro("autodose"); return; }
+    Object.assign(this._state, { open: uid, modal: "autodose", adEdit: null, adArm: null }); this._render();
+  }
+  _adHtml() {
+    const s = this._state, t = this._model().tanks.find((x) => x.uid === s.open); if (!t) return "";
+    const ls = AUTODOSE.lines(t), ed = s.adEdit, cur = ed && ed !== "new" ? ls.find((x) => String(x.sid || x.id) === ed) : null, today = todayStr(), busy = !!s.busy;
+    const head = `<div class="overlay" id="ov"><div class="modal${ed ? " sxform" : ""}" role="dialog" aria-modal="true" aria-labelledby="mtitle"><style>${SUPX_CSS}</style><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${ed ? (cur ? `Change ${esc(titleName(cur.what))}` : "Add A Pump Line") : "Automatic Doses"}</div><button class="x" id="close" aria-label="Close">✕</button></div><div class="muted small">${esc(t.name)}</div>`;
+    if (ed) {
+      const x = cur || { what: "", ml: "", per: 1, wd: null, from: today };
+      const names = [...new Set([...this._supList().filter((y) => SUPRUN.sizeMl(y)).map((y) => y.name), ...(t.doses || []).map((y) => y.what)])];
+      const wd = x.wd || [0, 1, 2, 3, 4, 5, 6];
+      return `${head}<label>Product<input id="ad_what" maxlength="200" list="adlist" value="${esc(x.what)}" placeholder="e.g. All-In-One Fertilizer"></label><datalist id="adlist">${names.map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
+        <div class="row2"><label>mL Per Dose<input id="ad_ml" inputmode="decimal" value="${x.ml !== "" ? esc(fmtNum(x.ml)) : ""}" placeholder="e.g. 2"></label><label>Doses A Day<input id="ad_per" inputmode="numeric" value="${esc(x.per)}" placeholder="1"></label></div>
+        <div class="sxlab" id="ad_dayl">Days It Doses</div><div class="sxchips" role="group" aria-labelledby="ad_dayl">${AUTODOSE.WD.map((n, i) => `<button type="button" class="sxchip" data-adwd="${i}" aria-pressed="${wd.includes(i)}">${n}</button>`).join("")}</div>
+        ${cur ? `<div class="muted small">Changes count from today. Doses before today stay as they were.</div>` : `<label>Start Date<input id="ad_from" type="date" value="${esc(x.from)}"></label><div class="muted small">Doses from the start date up to today are counted off the bottle (after its New Bottle or mL Left).</div>`}
+        <div class="row2" style="margin-top:12px"><button class="primary alt" id="adcancel">Cancel</button><button class="primary" id="adsave" ${busy ? "disabled" : ""}>Save</button></div></div></div>`;
+    }
+    const rows = ls.map((x) => {
+      const sid = String(x.sid || x.id), on = !x.to, arm = s.adArm === sid;
+      return `<div class="sxrow"><div><b>${esc(titleName(x.what))}</b><br><span class="muted small">${esc(AUTODOSE.doseTxt(x))} · ${esc(AUTODOSE.daysTxt(x))}${on ? (x.from > today ? ` · Starts ${esc(prettyShort(x.from))}` : ` · Since ${esc(prettyShort(this._adSince(t, sid)))}`) : " · Paused"}</span></div>
+        <div class="sxbtns"><button class="primary alt small" data-adedit="${esc(sid)}" ${busy ? "disabled" : ""}>✏️ Change</button><button class="primary alt small" data-adpause="${esc(sid)}" ${busy ? "disabled" : ""}>${on ? "⏸️ Pause" : "▶️ Resume"}</button><button class="primary alt small danger" data-adrm="${esc(sid)}" ${busy ? "disabled" : ""}>${arm ? "Tap Again To Remove" : "🗑️ Remove"}</button></div></div>`;
+    }).join("");
+    return `${head}<div class="muted small">Siphon counts each pump dose for you: the bottle's mL Left and its run-out forecast stay right without logging them. Doses you log by hand still count on top.</div>
+      ${rows || `<div class="muted small" style="margin:10px 0">No Pump Lines Yet.</div>`}
+      <button class="primary wide" id="adnew" style="margin-top:10px" ${busy ? "disabled" : ""}>➕ Add A Pump Line</button></div></div>`;
+  }
+  _adBind() {
+    const r = this.shadowRoot, s = this._state, t = this._model().tanks.find((x) => x.uid === s.open); if (!t) return;
+    r.querySelectorAll("[data-adwd]").forEach((el) => el.addEventListener("click", () => el.setAttribute("aria-pressed", String(el.getAttribute("aria-pressed") !== "true"))));
+    r.getElementById("adnew")?.addEventListener("click", () => { s.adEdit = "new"; s.adArm = null; this._render(); });
+    r.getElementById("adcancel")?.addEventListener("click", () => { s.adEdit = null; this._render(); });
+    r.getElementById("adsave")?.addEventListener("click", () => this._adSave(t));
+    r.querySelectorAll("[data-adedit]").forEach((el) => el.addEventListener("click", () => { s.adEdit = el.dataset.adedit; s.adArm = null; this._render(); }));
+    r.querySelectorAll("[data-adpause]").forEach((el) => el.addEventListener("click", this._once(`adpause|${el.dataset.adpause}|${el.textContent}`, () => this._adPause(t, el.dataset.adpause))));
+    r.querySelectorAll("[data-adrm]").forEach((el) => el.addEventListener("click", () => {
+      const sid = el.dataset.adrm;
+      if (s.adArm !== sid) { s.adArm = sid; el.textContent = "Tap Again To Remove"; this._armFor("adrm", () => s.adArm === sid, () => { s.adArm = null; const b = [...r.querySelectorAll("[data-adrm]")].find((y) => y.dataset.adrm === sid); if (b) b.textContent = "🗑️ Remove"; }); return; }
+      if (this._armFresh("adrm")) return;
+      s.adArm = null; this._adRemove(t, sid);
+    }));
+  }
+  // save a tank's pump lines (the whole list), with Undo back to the list it had; resolves true when saved
+  async _adWrite(t, arr, msg, back) {
+    const s = this._state, raw = this._spRaw(t.uid), before = Array.isArray(raw.autoDoses) ? raw.autoDoses : [];
+    s.busy = "autodose"; this._render();
+    const res = await this._script("fish_tank_update", { tank: t.id, changes: { autoDoses: arr } });
+    s.busy = null;
+    if (!res || !res.ok) { this._toast(`⚠️ Not Saved: ${(res && res.error) || "Try Again"}`); this._render(); return false; }
+    if (back) s.adEdit = null;
+    const saved = JSON.stringify(arr);
+    this._spUndoToast(msg, async () => {
+      const now = this._spRaw(t.uid);
+      if (JSON.stringify(Array.isArray(now.autoDoses) ? now.autoDoses : []) !== saved) { this._toast(`⚠️ Couldn't Undo: ${t.name}'s Automatic Doses Changed Since`); return; }
+      const r2 = await this._script("fish_tank_update", { tank: t.id, changes: { autoDoses: before } });
+      this._toast(r2 && r2.ok ? "↩️ Undone: Automatic Doses Back As They Were" : `⚠️ Couldn't Undo: ${(r2 && r2.error) || "Try Again"}`); this._render();
+    });
+    this._render();
+    return true;
+  }
+  _adRaw(t) { const raw = this._spRaw(t.uid); return Array.isArray(raw.autoDoses) ? raw.autoDoses.filter((x) => x && typeof x === "object") : []; }
+  async _adSave(t) {
+    const r = this.shadowRoot, s = this._state; if (s.busy) return;
+    const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+    const what = titleName(g("ad_what")), ml = readNum(g("ad_ml"), "amount", "mL Per Dose"), per = readNum(g("ad_per") || "1", "count", "Doses A Day");
+    if (!what) { this._refuse("Name The Product The Pump Doses"); return; }
+    for (const x of [ml, per]) if (x.err) { this._toast(x.err); return; }
+    if (!(ml.v > 0)) { this._refuse("Enter The mL Per Dose"); return; }
+    if (ml.v > 10000) { this._refuse("That's More Than 10,000 mL Per Dose"); return; }
+    if (!(per.v >= 1 && per.v <= 48) || !Number.isInteger(per.v)) { this._refuse("Doses A Day Is A Whole Number From 1 To 48"); return; }
+    const wd = [...r.querySelectorAll('[data-adwd][aria-pressed="true"]')].map((el) => +el.dataset.adwd);
+    if (!wd.length) { this._refuse("Pick At Least One Day"); return; }
+    const today = todayStr(), yest = addDays(today, -1), arr0 = this._adRaw(t), lines = AUTODOSE.lines(t);
+    const cur = s.adEdit && s.adEdit !== "new" ? lines.find((x) => String(x.sid || x.id) === s.adEdit) : null;
+    const fields = { what, ml: ml.v, per: per.v, wd: wd.length === 7 ? null : wd.sort() };
+    let arr;
+    if (!cur) {
+      const from = g("ad_from") || today;
+      if (!realDate(from)) { this._refuse("Pick A Start Date"); return; }
+      if (from > addDays(today, 366)) { this._refuse("The Start Date Is More Than A Year Away"); return; }
+      const id = `ad${Date.now().toString(36)}`;
+      arr = [...arr0, { id, sid: id, ...fields, from }];
+    } else {
+      const sid = String(cur.sid || cur.id), same = cur.what === fields.what && cur.ml === fields.ml && cur.per === fields.per && JSON.stringify(cur.wd) === JSON.stringify(fields.wd);
+      if (same && !cur.to) { this._toast("No Changes"); s.adEdit = null; this._render(); return; }
+      // not counted yet (starts today or later): changed in place; else the old one ends yesterday and this one starts today
+      if (cur.from >= today && !cur.to) arr = arr0.map((x) => (x.id === cur.id ? { ...x, ...fields } : x));
+      else arr = [...arr0.map((x) => (x.id === cur.id ? { ...x, to: x.to || yest } : x)), { id: `ad${Date.now().toString(36)}`, sid, ...fields, from: today }];
+    }
+    await this._adWrite(t, arr, `✅ ${cur ? "Changed" : "Added"} Automatic Dose: ${what} · ${AUTODOSE.doseTxt(fields)} · ${AUTODOSE.daysTxt(fields)}`, true);
+  }
+  async _adPause(t, sid) {
+    const today = todayStr(), yest = addDays(today, -1), arr0 = this._adRaw(t), cur = AUTODOSE.lines(t).find((x) => String(x.sid || x.id) === sid);
+    if (!cur) { this._refuse("That Pump Line Is Gone (Changed Elsewhere?)"); return false; }
+    if (cur.to) { // resume: a new version from today, the same settings
+      const { id, to, paused, gone, from, ...keep } = cur;
+      return this._adWrite(t, [...arr0, { ...keep, id: `ad${Date.now().toString(36)}`, sid, from: today }], `▶️ Resumed: ${cur.what} · Counting From Today`);
+    }
+    const end = cur.from > yest ? addDays(cur.from, -1) : yest; // (paused before it started: it never counts)
+    return this._adWrite(t, arr0.map((x) => (x.id === cur.id ? { ...x, to: end, paused: true } : x)), `⏸️ Paused: ${cur.what} · Not Counted From Today`);
+  }
+  async _adRemove(t, sid) {
+    const today = todayStr(), yest = addDays(today, -1), arr0 = this._adRaw(t), cur = AUTODOSE.lines(t).find((x) => String(x.sid || x.id) === sid);
+    if (!cur) { this._refuse("That Pump Line Is Gone (Changed Elsewhere?)"); return false; }
+    // doses it already counted stay counted (kept, marked gone); one that never counted is just taken out
+    const counted = AUTODOSE.list(t).some((x) => String(x.sid || x.id) === sid && x.from <= yest && (!x.to || x.to >= x.from));
+    const arr = counted ? arr0.map((x) => (x.id === cur.id ? { ...x, to: x.to || yest, gone: true } : x)) : arr0.filter((x) => String(x.sid || x.id) !== sid);
+    return this._adWrite(t, arr, `🗑️ Removed: ${cur.what}${counted ? " · Doses Before Today Still Count" : ""}`);
+  }
+
+  // ---- Seasonal Schedules (free; SEASON above; tests 2066-2069): a schedule that runs only in some months, or every N
+  // days in some months. Saved on the tank (`seasons`), so the schedules themselves are unchanged.
+  _seKeys(t) {
+    const out = [];
+    if (String(t.wcDays) !== "0") out.push(["wc", "Water Changes", +t.wcDays || 30]);
+    if (+t.feedDays > 0) out.push(["feed", "Feeding", +t.feedDays]);
+    if (+t.testDays > 0) out.push(["test", "Water Tests", +t.testDays]);
+    if (+t.topDays > 0) out.push(["top", "Top Offs", +t.topDays]);
+    for (const g of t.gear || []) if (+g.every > 0) out.push([`gear:${nameKey(g.name)}`, titleName(g.name), +g.every]);
+    for (const x of t.doses || []) if (+x.every > 0) out.push([`dose:${nameKey(x.what)}`, `${titleName(x.what)} Dose`, +x.every]);
+    return out;
+  }
+  _seTankHtml(t) {
+    if (!t || t.planned || t.archived || t.broken || this._isPaused(t)) return "";
+    const ks = this._seKeys(t); if (!ks.length) return "";
+    const set = ks.map(([k, label]) => [label, SEASON.of(t, k)]).filter(([, r]) => r);
+    if (!set.length && !this._app()) return ""; // (the dashboard is unchanged until a rule is set)
+    return `${set.map(([label, r]) => `<div class="kv"><span>🍂 ${esc(label)}</span><span class="muted small">${esc(SEASON.txt(r))}</span></div>`).join("")}<button class="link small" data-seopen="${esc(t.uid)}" style="min-height:48px">🍂 Seasonal Schedules${set.length ? ` · ${set.length} Set` : ""}</button>`;
+  }
+  _seHtml() {
+    const s = this._state, t = this._model().tanks.find((x) => x.uid === s.open); if (!t) return "";
+    const ks = this._seKeys(t), key = s.seKey && ks.find((k) => k[0] === s.seKey), busy = !!s.busy;
+    const head = `<div class="overlay" id="ov"><div class="modal${key ? " sxform" : ""}" role="dialog" aria-modal="true" aria-labelledby="mtitle"><style>${SUPX_CSS}</style><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${key ? esc(key[1]) : "Seasonal Schedules"}</div><button class="x" id="close" aria-label="Close">✕</button></div><div class="muted small">${esc(t.name)}</div>`;
+    const chips = (id, label, on) => `<div class="sxlab" id="${id}l">${label}</div><div class="sxchips" role="group" aria-labelledby="${id}l">${SEASON.MON.map((m, i) => `<button type="button" class="sxchip" data-${id}="${i + 1}" aria-pressed="${on.includes(i + 1)}" aria-label="${SEASON.MONTHS[i]}">${m}</button>`).join("")}</div>`;
+    if (key) {
+      const r = SEASON.of(t, key[0]) || {}, on = r.on || [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], alt = r.alt || { m: [], every: "" };
+      return `${head}<div class="muted small">Every ${key[2]} Day${key[2] === 1 ? "" : "s"} now. Outside the months it runs, nothing is due and it never goes Late.</div>
+        ${chips("sem", "Runs In", on)}
+        <div class="sxchips"><button type="button" class="primary alt small" data-sepre="4,5,6,7,8,9,10">Apr–Oct</button><button type="button" class="primary alt small" data-sepre="9,10,11">Sep–Nov</button><button type="button" class="primary alt small" data-sepre="12,1,2">Dec–Feb</button><button type="button" class="primary alt small" data-sepre="1,2,3,4,5,6,7,8,9,10,11,12">All Year</button></div>
+        ${chips("sea", "A Different Interval In (Optional)", alt.m)}
+        <label>Every (Days) In Those Months<input id="se_every" inputmode="numeric" value="${alt.every !== "" ? esc(alt.every) : ""}" placeholder="e.g. 3"></label>
+        <div class="row2" style="margin-top:12px"><button class="primary alt" id="secancel">Cancel</button><button class="primary" id="sesave" ${busy ? "disabled" : ""}>Save</button></div></div></div>`;
+    }
+    const rows = ks.map(([k, label, every]) => { const r = SEASON.of(t, k); return `<div class="sxrow"><div><b>${esc(label)}</b><br><span class="muted small">Every ${every} Day${every === 1 ? "" : "s"}${r ? ` · ${esc(SEASON.txt(r))}` : " · All Year"}</span></div><div class="sxbtns"><button class="primary alt small" data-sekey="${esc(k)}">✏️ Change</button>${r ? `<button class="primary alt small" data-seclear="${esc(k)}" ${busy ? "disabled" : ""}>All Year</button>` : ""}</div></div>`; }).join("");
+    return `${head}<div class="muted small">For ponds and outdoor tubs: run a schedule only in some months (no feeding in winter, a leaf net in fall), or more often in summer. Today, the reminders and Late follow it.</div>${rows || `<div class="muted small" style="margin:10px 0">No Schedules Yet. Set one in Edit Tank first.</div>`}</div></div>`;
+  }
+  _seBind() {
+    const r = this.shadowRoot, s = this._state, t = this._model().tanks.find((x) => x.uid === s.open); if (!t) return;
+    const flip = (el) => el.setAttribute("aria-pressed", String(el.getAttribute("aria-pressed") !== "true"));
+    r.querySelectorAll("[data-sem],[data-sea]").forEach((el) => el.addEventListener("click", () => flip(el)));
+    r.querySelectorAll("[data-sepre]").forEach((el) => el.addEventListener("click", () => { const on = el.dataset.sepre.split(",").map(Number); r.querySelectorAll("[data-sem]").forEach((b) => b.setAttribute("aria-pressed", String(on.includes(+b.dataset.sem)))); }));
+    r.querySelectorAll("[data-sekey]").forEach((el) => el.addEventListener("click", () => { s.seKey = el.dataset.sekey; this._render(); }));
+    r.querySelectorAll("[data-seclear]").forEach((el) => el.addEventListener("click", this._once(`seclear|${el.dataset.seclear}`, () => this._seSave(t, el.dataset.seclear, null))));
+    r.getElementById("secancel")?.addEventListener("click", () => { s.seKey = null; this._render(); });
+    r.getElementById("sesave")?.addEventListener("click", () => {
+      const on = [...r.querySelectorAll('[data-sem][aria-pressed="true"]')].map((el) => +el.dataset.sem), am = [...r.querySelectorAll('[data-sea][aria-pressed="true"]')].map((el) => +el.dataset.sea);
+      if (!on.length) { this._refuse("Pick At Least One Month It Runs"); return; }
+      const ev = readNum(r.getElementById("se_every").value.trim(), "days", "Every (Days)"); if (ev.err) { this._toast(ev.err); return; }
+      if (am.length && !(ev.v >= 1)) { this._refuse("Enter How Many Days Apart In Those Months"); return; }
+      if (!am.length && ev.v != null) { this._refuse("Pick The Months For That Interval"); return; }
+      this._seSave(t, s.seKey, SEASON.clean({ on, alt: am.length ? { m: am, every: Math.min(ev.v, MAX_DAYS) } : null }));
+    });
+  }
+  async _seSave(t, key, rule) {
+    const s = this._state; if (s.busy) return false;
+    const raw = this._spRaw(t.uid), before = raw.seasons && typeof raw.seasons === "object" ? raw.seasons : null;
+    const next = { ...(before || {}) }; if (rule) next[key] = rule; else delete next[key];
+    const label = (this._seKeys(t).find((k) => k[0] === key) || [key, "Schedule"])[1];
+    if (JSON.stringify(before && before[key] || null) === JSON.stringify(rule)) { this._toast("No Changes"); s.seKey = null; this._render(); return false; }
+    s.busy = "seasons"; this._render();
+    const res = await this._script("fish_tank_update", { tank: t.id, changes: { seasons: Object.keys(next).length ? next : null } });
+    s.busy = null;
+    if (!res || !res.ok) { this._toast(`⚠️ Not Saved: ${(res && res.error) || "Try Again"}`); this._render(); return false; }
+    s.seKey = null;
+    const saved = JSON.stringify(next);
+    this._spUndoToast(`✅ ${label}: ${rule ? SEASON.txt(rule) : "All Year"}`, async () => {
+      const now = this._spRaw(t.uid);
+      if (JSON.stringify(now.seasons || {}) !== saved) { this._toast(`⚠️ Couldn't Undo: ${t.name}'s Seasons Changed Since`); return; }
+      const r2 = await this._script("fish_tank_update", { tank: t.id, changes: { seasons: before } });
+      this._toast(r2 && r2.ok ? `↩️ Undone: ${label} Back As It Was` : `⚠️ Couldn't Undo: ${(r2 && r2.error) || "Try Again"}`); this._render();
+    });
+    this._render();
+    return true;
+  }
+
+  // ---- Shopping List (free; tests 2070-2075): supplies that are low or running low (their own records, `shopGot` when
+  // checked off) plus items typed in (records in the supplies list with `shop: true`, left out of Supplies). Checking an
+  // item off has Undo; a checked supply comes back once its amount is set again and it is still low.
+  _shopItems() {
+    const { supplies } = this._model(), now = Date.now(), out = [];
+    for (const x of supplies) {
+      if (!x.low && !x.runLow) continue;
+      const got = Number(x.shopGot) > 0 && Number(x.shopGot) > (Number(x.qAt) || 0) && Number(x.shopGot) > (Number(x.mlAt) || 0) && now - Number(x.shopGot) < 30 * 864e5;
+      const why = x.low ? (x.qty != null && x.qty <= 0 ? "Out" : `Low${x.qty != null ? ` · ${fmtNum(x.qty)}${x.unit ? ` ${unitTxt(x.qty, x.unit)}` : ""} Left` : ""}`) : `Running Low${x.fc ? ` · ${SUPRUN.leftTxt(x.fc)}` : x.cf ? ` · ${SUPRUN.nextTxt(x.cf)}` : ""}`;
+      out.push({ uid: x.uid, name: x.name, why, got, sup: true });
+    }
+    for (const it of this._items(F_SUP)) {
+      const d = parse(it.description); if (!d || d.shop !== true) continue;
+      out.push({ uid: it.uid, name: txt(it.summary), why: d.note ? txt(d.note) : "", got: Number(d.got) > 0, sup: false });
+    }
+    return out;
+  }
+  _shopText() {
+    const list = this._shopItems().filter((x) => !x.got);
+    return ["Shopping List", ...list.map((x) => `☐ ${x.name}${x.why ? ` (${x.why})` : ""}`)].join("\n");
+  }
+  _shopHtml() {
+    const s = this._state, items = this._shopItems(), want = items.filter((x) => !x.got), got = items.filter((x) => x.got), busy = !!s.busy;
+    const row = (x) => `<div class="sxrow shoprow${x.got ? " got" : ""}"><button class="sxcheck" data-shopck="${esc(x.uid)}" role="checkbox" aria-checked="${x.got}" aria-label="${esc(x.name)}${x.got ? ": Got It" : ""}" ${busy ? "disabled" : ""}><span class="sxbox" aria-hidden="true">${x.got ? "✓" : ""}</span><span><b>${esc(x.name)}</b>${x.why ? `<br><span class="muted small">${esc(x.why)}</span>` : ""}</span></button>${x.got ? `<button class="primary alt small" data-shopbuy="${esc(x.uid)}">🧾 Log Purchase</button>` : ""}</div>`;
+    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><style>${SUPX_CSS}</style><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">🛒 Shopping List</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      <div class="muted small">Supplies that are low or running low are added by themselves. Tap one when it's in the cart.</div>
+      <div class="row2 shopadd"><label>Add An Item<input id="shop_new" maxlength="200" placeholder="e.g. Filter Floss"></label><button class="primary" id="shopaddb" ${busy ? "disabled" : ""}>➕ Add</button></div>
+      ${want.length ? want.map(row).join("") : `<div class="muted small" style="margin:10px 0">Nothing To Buy Right Now.</div>`}
+      ${got.length ? `${this._sect("In The Cart")}${got.map(row).join("")}` : ""}
+      <div class="row2" style="margin-top:12px"><button class="primary alt" id="shopshare" ${want.length ? "" : "disabled"}>📤 Share List</button><button class="primary alt" id="shopcopy" ${want.length ? "" : "disabled"}>📋 Copy List</button></div>
+      ${got.some((x) => !x.sup) ? `<div class="foot"><span></span><button class="link" id="shopclear" ${busy ? "disabled" : ""}>Clear Checked Items</button></div>` : ""}
+    </div></div>`;
+  }
+  _shopBind() {
+    const r = this.shadowRoot, s = this._state;
+    const add = () => this._shopAdd(r.getElementById("shop_new").value);
+    r.getElementById("shopaddb")?.addEventListener("click", add);
+    r.getElementById("shop_new")?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); add(); } });
+    r.querySelectorAll("[data-shopck]").forEach((el) => el.addEventListener("click", this._once(`shopck|${el.dataset.shopck}`, () => this._shopCheck(el.dataset.shopck))));
+    r.querySelectorAll("[data-shopbuy]").forEach((el) => el.addEventListener("click", () => this._shopBuy(el.dataset.shopbuy)));
+    r.getElementById("shopcopy")?.addEventListener("click", () => this._copy({ name: "Shopping List", text: this._shopText() }));
+    r.getElementById("shopshare")?.addEventListener("click", () => this._shopShare());
+    r.getElementById("shopclear")?.addEventListener("click", this._once("shopclear", () => this._shopClear()));
+    void s;
+  }
+  async _shopShare() {
+    const text = this._shopText(), sh = window.ARC && window.ARC.shareText;
+    try {
+      if (sh) { const m = await sh({ title: "Shopping List", text }); this._toast(m === "Not Shared" ? "Not Shared" : "✅ Shared Shopping List"); return; }
+      if (navigator.share) { await navigator.share({ title: "Shopping List", text }); this._toast("✅ Shared Shopping List"); return; }
+    } catch (e) { if (/abort|cancel/i.test(String((e && (e.name || e.message)) || e))) { this._toast("Not Shared"); return; } this._toast(`⚠️ Couldn't Share: ${e.message || e}. Try Copy.`); return; }
+    return this._copy({ name: "Shopping List", text });
+  }
+  async _shopAdd(name0) {
+    const s = this._state, name = titleName(String(name0 || "").trim()); if (s.busy) return false;
+    if (!name) { this._refuse("Type What To Buy"); return false; }
+    if (this._shopItems().some((x) => !x.got && supKey(x.name) === supKey(name))) { this._refuse(`${name} Is Already On The List`); return false; }
+    const d = this._stamp(F_SUP, { id: `shop-${Date.now().toString(36)}`, shop: true });
+    s.busy = "shop"; this._render();
+    try { await this._hass.callService("todo", "add_item", { entity_id: F_SUP, item: name, description: JSON.stringify(d) }); }
+    catch (e) { s.busy = null; this._toast(`⚠️ Not Saved: ${e.message || e}`); this._render(); return false; }
+    s.busy = null;
+    this._spUndoToast(`✅ Added To The Shopping List: ${name}`, async () => {
+      const it = this._items(F_SUP).find((x) => parse(x.description).id === d.id);
+      if (!it) { this._toast(`⚠️ Couldn't Undo: ${name} Is Gone`); return; }
+      try { await this._hass.callService("todo", "remove_item", { entity_id: F_SUP, item: it.uid }); await this._tombstone(F_SUP, it); this._toast(`↩️ Undone: ${name} Off The List`); }
+      catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); }
+      this._render();
+    });
+    this._render();
+    const box = this.shadowRoot.getElementById("shop_new"); if (box) box.focus();
+    return true;
+  }
+  async _shopCheck(uid) {
+    const x = this._shopItems().find((y) => y.uid === uid), it = this._items(F_SUP).find((y) => y.uid === uid);
+    if (!x || !it) { this._refuse("That Item Is Gone (Changed Elsewhere?)"); return false; }
+    const key = x.sup ? "shopGot" : "got", old = parse(it.description)[key] ?? null, val = x.got ? null : Date.now();
+    const w = await this._supWrite(uid, { [key]: val });
+    if (!w.ok) { this._toast(`⚠️ Not Saved: ${w.error}`); return false; }
+    this._spUndoToast(x.got ? `↩️ Back On The List: ${x.name}` : `✅ Got It: ${x.name}`, async () => {
+      const now = parse((this._items(F_SUP).find((y) => y.uid === uid) || {}).description);
+      if ((now[key] ?? null) !== val) { this._toast(`⚠️ Couldn't Undo: ${x.name} Changed Since`); return; }
+      const w2 = await this._supWrite(uid, { [key]: old });
+      this._toast(w2.ok ? `↩️ Undone: ${x.name}` : `⚠️ Couldn't Undo: ${w2.error}`); this._render();
+    });
+    this._render();
+    return true;
+  }
+  // 🧾 Log Purchase: Money's Purchase form with the item's name in What (Add To Supplies ticks itself for a supply)
+  _shopBuy(uid) {
+    const x = this._shopItems().find((y) => y.uid === uid); if (!x) return;
+    const s = this._state;
+    Object.assign(s, { modal: "buy", bcat: null, bfor: "", bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false, open: null, editing: null, editLog: null, confirmDel: null, shopBack: true });
+    this._render();
+    const el = this.shadowRoot.getElementById("bwhat"); if (el) { el.value = x.name; el.dispatchEvent(new Event("input")); }
+  }
+  async _shopClear() {
+    const gone = this._items(F_SUP).filter((it) => { const d = parse(it.description); return d && d.shop === true && Number(d.got) > 0; });
+    if (!gone.length) return false;
+    const saved = gone.map((it) => ({ summary: it.summary, description: it.description }));
+    try { for (const it of gone) { await this._hass.callService("todo", "remove_item", { entity_id: F_SUP, item: it.uid }); await this._tombstone(F_SUP, it); } }
+    catch (e) { this._toast(`⚠️ Not All Cleared: ${e.message || e}`); this._render(); return false; }
+    this._spUndoToast(`🗑️ Cleared ${gone.length} Checked Item${gone.length === 1 ? "" : "s"}`, async () => {
+      // (back as new records: the old ones have deletion markers)
+      try { for (const x of saved) { const d = { ...parse(x.description), id: `shop-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}` }; await this._hass.callService("todo", "add_item", { entity_id: F_SUP, item: x.summary, description: JSON.stringify(this._stamp(F_SUP, d)) }); } this._toast(`↩️ Undone: ${saved.length} Item${saved.length === 1 ? "" : "s"} Back`); }
+      catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); }
+      this._render();
+    });
+    this._render();
+    return true;
   }
   _supHtml(sup) {
     const s = this._state, v = (k) => esc(sup && sup[k] != null ? sup[k] : "");
@@ -4954,13 +5387,15 @@ class FishRoomCard extends RoomCardBase {
       return `<div class="suprow${runBtn ? " suprun" : ""}"><button class="supinfo" data-supopen="${esc(x.uid)}"><b>${esc(x.name)}</b>${line1 ? `<br><span class="small ${bad ? "warnc" : "muted"}">${line1}</span>` : ""}${runHtml}</button>
         <button class="qb" data-supdec="${esc(x.uid)}" aria-label="One Less: ${esc(x.name)}">−</button><button class="qb" data-supinc="${esc(x.uid)}" aria-label="One More: ${esc(x.name)}">+</button>${runBtn}</div>`;
     }).join("");
-    const suppliesHtml = `${this._sect("Supplies", { major: true, right: `<button class="primary alt small" id="supadd">➕ Supply</button>` })}${supplies.length ? `${supplies.some((x) => x.liquid || x.co2 || x.fc) ? `<style>${SUPRUN_CSS}</style>` : ""}<div class="suplist">${supRows}</div>` : this._onbEmpty("No Supplies Tracked Yet. Add food, test kits or medicine to see when they run low.", `<button class="primary alt small" data-onbfix="supply">➕ Add A Supply</button>`)}`;
+    const shopN = supplies.length || this._items(F_SUP).length ? this._shopItems().filter((x) => !x.got).length : 0;
+    const suppliesHtml = `${this._sect("Supplies", { major: true, right: `${supplies.length || shopN ? `<button class="primary alt small" id="shopopen" aria-label="Shopping List${shopN ? `: ${shopN} To Buy` : ""}">🛒 List${shopN ? ` · ${shopN}` : ""}</button> ` : ""}<button class="primary alt small" id="supadd">➕ Supply</button>` })}${supplies.length ? `${supplies.some((x) => x.liquid || x.co2 || x.fc) ? `<style>${SUPRUN_CSS}</style>` : ""}<div class="suplist">${supRows}</div>` : this._onbEmpty("No Supplies Tracked Yet. Add food, test kits or medicine to see when they run low.", `<button class="primary alt small" data-onbfix="supply">➕ Add A Supply</button>`)}`;
     const buyCfg = this._purchaseCfg(active);
     const saleCfg = this._saleCfg(active);
 
     let modal = "";
     const t = s.open && tanks.find((x) => x.uid === s.open);
     if (s.sharing && (s.sharing !== s.open || s.modal)) s.sharing = null; // Share Tank belongs to its open tank only
+    if (s.shopBack && s.modal !== "buy") s.shopBack = false; // (a Purchase from the Shopping List goes back to it, see _closeTo)
     // a popup that can't be drawn says so instead of taking the page down
     try {
     if (s.modal === "money") {
@@ -4994,6 +5429,12 @@ class FishRoomCard extends RoomCardBase {
       modal = this._saleModalHtml(saleCfg);
     } else if (s.modal === "supply") {
       modal = this._supHtml(this._supForm(s.supEdit));
+    } else if (s.modal === "shop") {
+      modal = this._shopHtml(); // Shopping List
+    } else if (s.modal === "autodose" && t) {
+      modal = this._adHtml(); // Automatic Doses (Siphon Pro)
+    } else if (s.modal === "seasons" && t) {
+      modal = this._seHtml(); // Seasonal Schedules
     } else if (s.modal === "export") {
       modal = this._exportHtml(logs);
     } else if (s.modal === "search") {
@@ -5158,11 +5599,12 @@ class FishRoomCard extends RoomCardBase {
       const waterApp = !APP || t.planned ? "" : `${riseHtml}${insHtml}${noTests || `${s.wgraph === false ? chartHtml : chartHtml.replace(/<details class="graph" (open )?/, '<details class="graph" open ')}${this._sect("Last Test")}<div class="lcard">${wrows}</div>`}`;
       // Regular Doses: when each was last dosed, and when it is due again (doses with an Every)
       const lastDose = (what) => { for (let i = t.logs.length - 1; i >= 0; i--) { const d = t.logs[i]._d; if (d.type === "dose" && d.date && nameKey(d.what) === nameKey(what)) return d.date; } return ""; };
-      const doseHist = t.planned || t.archived || !t.doses.length ? "" : `${this._sect("Regular Doses")}${t.doses.map((x) => {
+      let doseHist = t.planned || t.archived || !t.doses.length ? "" : `${this._sect("Regular Doses")}${t.doses.map((x) => {
         const lastD = lastDose(x.what), due = t.doseAll.find((y) => y.what === x.what);
         const dueTxt = !due ? "" : due.late ? `Overdue ${-due.left}d` : due.left === 0 ? "Due Today" : `Due In ${due.left}d`;
         return `<div class="kv"><span>🧪 ${esc(x.what)}</span><span>${lastD ? `Last ${esc(pretty(lastD))} (${esc(agoT(lastD))})` : `<span class="muted">Never Logged</span>`}${dueTxt ? `<br><span class="small ${due.late ? "neg" : due.left === 0 ? "warnc" : "muted"}">${dueTxt}</span>` : ""}</span></div>`;
       }).join("")}`;
+      const doseHist0 = doseHist; doseHist = `${doseHist0}${this._adTankHtml(t)}${this._seTankHtml(t)}`;
       const ordHtml = !t.planned && (t.orders || []).length ? `${this._sect("On Order")}${t.orders.map((l) => this._orderHtml(l)).join("")}` : "";
       const lsBlock = `${this._sect(`Livestock <button class="infob" id="lsinfo" aria-expanded="${!!s.lsInfo}" aria-controls="lsinfotxt" aria-label="How Counts Work">ⓘ</button>`, { rawTitle: true })}${s.lsInfo ? `<div class="muted small" id="lsinfotxt">Counts come from your log: Added, Birth, Loss, Sale and Count entries. ✏️ Edit sets one by hand.</div>` : ""}${lsHtml}`;
       const gearBlock = `${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : t.archived ? "" : `${this._sect("Equipment")}${this._onbEmpty("No Equipment Yet. Add a filter or heater to get cleaning reminders.", `<button class="primary alt small" data-onbfix="gear">🧽 Add Equipment</button>`)}`}`;
@@ -5345,6 +5787,12 @@ class FishRoomCard extends RoomCardBase {
     // a liquid's New Bottle and a CO2 cylinder's Refilled (each with Undo)
     r.querySelectorAll("[data-supnew]").forEach((el) => el.addEventListener("click", this._once(`supnew|${el.dataset.supnew}`, () => this._supNewBottle(el.dataset.supnew))));
     r.querySelectorAll("[data-suprefill]").forEach((el) => el.addEventListener("click", this._once(`suprefill|${el.dataset.suprefill}`, () => this._supRefilled(el.dataset.suprefill))));
+    r.getElementById("shopopen")?.addEventListener("click", () => { Object.assign(s, { open: null, modal: "shop" }); this._render(); });
+    r.querySelectorAll("[data-adopen]").forEach((el) => el.addEventListener("click", () => this._adOpen(el.dataset.adopen)));
+    r.querySelectorAll("[data-seopen]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.seopen, modal: "seasons", seKey: null }); this._render(); }));
+    if (s.modal === "shop") this._shopBind();
+    if (s.modal === "autodose") this._adBind();
+    if (s.modal === "seasons") this._seBind();
     if (s.modal === "supply") {
       const sup = this._supForm(s.supEdit);
       // Bottle Size's unit: mL Left only for a bottle (mL / fl oz); the hint says what doses come off
@@ -7165,6 +7613,22 @@ const SUPRUN_CSS = `
 .suprow .supnew { flex: 1 1 100%; min-height: 48px; }
 .supfc { color: var(--t-soft); }
 .supchip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-weight: 600; background: rgba(242,184,75,.16); color: var(--t-warn); white-space: nowrap; }
+`;
+const SUPX_CSS = `
+.sxlab { margin: 10px 0 4px; font-weight: 600; }
+.sxchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.sxchip { min-width: 48px; min-height: 48px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--t-line, var(--divider-color)); background: transparent; color: var(--t-ink, var(--primary-text-color)); font: inherit; cursor: pointer; }
+.sxchip[aria-pressed="true"] { background: var(--a-acc, var(--t-accent, #3fc8c0)); border-color: transparent; color: var(--a-ac, #06222a); font-weight: 600; }
+.sxrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--t-line, var(--divider-color)); }
+.sxrow > div:first-child { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }
+.sxbtns { display: flex; flex-wrap: wrap; gap: 6px; }
+.sxbtns button, .sxrow > button.primary { min-height: 48px; }
+.sxcheck { flex: 1 1 12em; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.sxbox { flex: none; width: 26px; height: 26px; border-radius: 6px; border: 2px solid var(--t-accent, var(--primary-color)); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+.shoprow.got b { text-decoration: line-through; opacity: .75; }
+.shoprow.got .sxbox { background: var(--a-acc, var(--t-accent, #3fc8c0)); color: var(--a-ac, #06222a); }
+.shopadd { align-items: end; }
+.shopadd button { min-height: 48px; }
 `;
 const FIT_CSS = `
 .fitentry { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; margin: 12px 0 2px; padding: 10px 14px; min-height: 56px; border-radius: 14px; border: 1px solid var(--t-line); background: linear-gradient(135deg, rgba(63,200,192,.12), rgba(124,196,255,.05) 70%); color: var(--t-ink); font: inherit; text-align: left; cursor: pointer; }
