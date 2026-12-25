@@ -76,11 +76,12 @@
     return loaded;
   };
   // how well what was typed fits one of an entry's names: 0-100
-  const score1 = (qc, ix) => {
-    const nt = ix.tk, used = new Set(); let hit = 0, fz = 0;
+  // pre: the last word typed may be the start of a word (the guide screen's search while typing: "dair", "rubber du")
+  const score1 = (qc, ix, pre) => {
+    const nt = ix.tk, used = new Set(), last = qc.length - 1; let hit = 0, fz = 0;
     for (const w of nt) {
       let k = -1, f = 0;
-      for (let i = 0; i < qc.length; i++) { if (used.has(i)) continue; const r = tokEq(qc[i], w); if (r >= 0) { k = i; f = r; if (r === 0) break; } }
+      for (let i = 0; i < qc.length; i++) { if (used.has(i)) continue; let r = tokEq(qc[i], w); if (r < 0 && pre && i === last && qc[i].length >= 2 && w.startsWith(qc[i])) r = 1; if (r >= 0) { k = i; f = r; if (r === 0) break; } }
       if (k >= 0) { used.add(k); hit++; fz += f; }
     }
     let best = 0;
@@ -91,12 +92,18 @@
     return Math.max(0, best);
   };
   // every entry that fits what was typed, best first: [{id, n, sci, score, via}]
-  const search = (q, limit = 20) => {
+  // pre: also words begun (search while typing) and names typed run together ("rubberducky")
+  const search = (q, limit = 20, pre = false) => {
     if (!loaded) return [];
+    const raw = strip(String(q || "")).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter((w) => w.length >= 2 && !/^\d+$/.test(w));
     const qt = tokens(q); if (!qt.length) return [];
-    const qc = core(qt), best = new Map();
+    // (while typing, the last word is kept as typed: "cubar" isn't made singular or matched loosely)
+    if (pre && raw.length === qt.length) qt[qt.length - 1] = raw[raw.length - 1];
+    const qc = pre ? qt : core(qt), best = new Map(), glued = qt.join("");
     for (const ix of IDX) {
-      const sc = score1(qc, ix); if (sc < 55) continue;
+      let sc = score1(qc, ix, pre);
+      if (pre && sc < 55 && glued.length >= 4 && ix.str.replace(/ /g, "").startsWith(glued)) sc = 70;
+      if (sc < 55) continue;
       const b = best.get(ix.e.id);
       if (!b || sc > b.score) best.set(ix.e.id, { score: sc, via: ix.label });
     }
@@ -110,7 +117,8 @@
     const r = search(q, 8).filter((x) => !skip.has(x.id));
     if (!r.length || r[0].score < 75) return null;
     const close = r.filter((x) => x.score >= 75 && x.score > r[0].score - 6);
-    return close.length === 1 ? { id: r[0].id, score: r[0].score } : { choices: close.slice(0, 4).map((x) => x.id) };
+    // one sure fit links by itself; a name with words the guide's name hasn't ("Red Panda" for Panda) asks instead
+    return close.length === 1 && r[0].score >= 95 ? { id: r[0].id, score: r[0].score } : { choices: close.slice(0, 4).map((x) => x.id) };
   };
   const byId = (id) => BY.get(String(id || "")) || null;
 
@@ -200,7 +208,7 @@
   const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
   const factsHtml = (e) => facts(e).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("");
   const chip = (attrs, label, on) => `<button class="gchip" ${attrs} ${on === undefined ? "" : `aria-pressed="${on ? "true" : "false"}"`}>${esc(label)}</button>`;
-  const CSS = `<style>.gchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.gchip{min-height:44px;padding:4px 14px;border-radius:22px;border:1px solid #4b5f40;background:#2e3b29;color:var(--w-parch,#efe6d0);font:inherit;max-width:100%;overflow-wrap:anywhere;text-align:left;cursor:pointer}.gchip[aria-pressed=true]{border-color:var(--w-gold,#c9a45c);background:#3f5a3a;font-weight:700}.grow{display:block;width:100%;text-align:left;min-height:48px;padding:8px 4px;border:0;border-top:1px solid #36452f;background:none;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}.grow small{display:block;color:var(--w-soft,#b3ab94)}.gsci{font-style:italic;color:var(--w-soft,#b3ab94);overflow-wrap:anywhere}.gnote{margin:8px 0}</style>`;
+  const CSS = `<style>button.grow{height:auto;margin:0}.gchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.gchip{min-height:44px;padding:4px 14px;border-radius:22px;border:1px solid #4b5f40;background:#2e3b29;color:var(--w-parch,#efe6d0);font:inherit;max-width:100%;overflow-wrap:anywhere;text-align:left;cursor:pointer}.gchip[aria-pressed=true]{border-color:var(--w-gold,#c9a45c);background:#3f5a3a;font-weight:700}.grow{display:block;width:100%;text-align:left;min-height:48px;padding:8px 4px;border:0;border-top:1px solid #36452f;background:none;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}.grow small{display:block;color:var(--w-soft,#b3ab94)}.gsci{font-style:italic;color:var(--w-soft,#b3ab94);overflow-wrap:anywhere}.gnote{margin:8px 0}</style>`;
 
   // the Add Species form: which guide entry the new colony takes its care from
   const addPick = (card, name) => {
@@ -226,6 +234,22 @@
     if (((r.getElementById("newkind") || {}).value || "") === "springtail" || !ensure()) return {};
     const p = addPick(card, name), e = p.id && byId(p.id);
     return e ? { guide: e.id, tgt: targets(e), care: careCard(e) } : {};
+  };
+
+  // what a bin made from another (a split) takes over from it: kind, guide link, care targets, care card
+  const inherit = (card, fromName) => {
+    const b = card._items ? card._items("todo.isopods").find((x) => x.summary === fromName) : null, d = b ? parse(b.description) : {}, out = {};
+    if (d.kind === "springtail") out.kind = "springtail";
+    if (d.guide && typeof d.guide === "string") out.guide = d.guide;
+    if (d.tgt && typeof d.tgt === "object") out.tgt = { ...d.tgt };
+    if (d.care && typeof d.care === "object" && !d.care.error) out.care = { ...d.care };
+    return out;
+  };
+  // Add Several Bins: the guide entry for the typed species (or species and line), when the guide is sure of one
+  const bulkData = (sp, line) => {
+    if (!ensure()) return {};
+    for (const q of [line ? `${sp} ${line}` : "", sp]) { if (!q) continue; const m = match(q); if (m && m.id && byId(m.id)) { const e = byId(m.id); return { guide: e.id, tgt: targets(e), care: careCard(e) }; } }
+    return {};
   };
 
   // the colony popup: the guide block above its care card
@@ -301,7 +325,7 @@
   const FILTERS = [["all", "All"], ["Beginner", "Beginner"], ["humid", "Humid"], ["medium", "Medium"], ["dry", "Dry"], ["fast", "Fast Breeders"], ["morph", "Morphs"]];
   const filtered = (s) => {
     const f = s.gF || "all", q = String(s.gQ || "").trim();
-    let xs = q ? search(q, 200).map((x) => byId(x.id)) : LIST.slice().sort((a, b) => a.n.localeCompare(b.n));
+    let xs = q ? search(q, 200, true).map((x) => byId(x.id)) : LIST.slice().sort((a, b) => a.n.localeCompare(b.n));
     if (f === "Beginner") xs = xs.filter((e) => e.diff === "Beginner");
     else if (["humid", "medium", "dry"].includes(f)) xs = xs.filter((e) => e.moist === f);
     else if (f === "fast") xs = xs.filter((e) => e.breed === "Fast");
@@ -387,7 +411,7 @@
           const v = el.dataset.gadd; s.addGuide = v === "none" ? (s.addGuide === "none" ? undefined : "none") : v; draw();
         }));
       };
-      nn.addEventListener("input", () => { s.addGuide = undefined; draw(); });
+      nn.addEventListener("input", () => { if (s.addGuide !== "none") s.addGuide = undefined; draw(); }); // (None Of These stays chosen while the name is edited)
       r.getElementById("newkind")?.addEventListener("change", draw);
       draw();
     }
@@ -418,7 +442,7 @@
     load, ensure, search, match, byId, careCard, targets, facts, tgtText, tokens, replaceable,
     get list() { return LIST; }, get ready() { return loaded; }, count: () => (loaded ? LIST.length : 0),
     // card hooks
-    addHtml, addData, binHtml, statusRows, modalHtml, closeTo, editHtml, editRead, bind, open, useFor, unlink, notThis,
+    addHtml, addData, inherit, bulkData, binHtml, statusRows, modalHtml, closeTo, editHtml, editRead, bind, open, useFor, unlink, notThis,
   };
   if (W.ISOPOD_GUIDE_DATA) load(W.ISOPOD_GUIDE_DATA);
 })();

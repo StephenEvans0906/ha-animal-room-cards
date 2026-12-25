@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- the Due Today widget's card: Leaflitter's brown (#140b06) with a thin leaf-green edge, so it shows on a dark wallpaper too -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#FF22160D" />
-    <stroke android:width="1dp" android:color="#33B9EAA0" />
-    <corners android:radius="18dp" />
+    <solid android:color="#FF140B06" />
+    <stroke android:width="1dp" android:color="#4DB9EAA0" />
+    <corners android:radius="20dp" />
 </shape>

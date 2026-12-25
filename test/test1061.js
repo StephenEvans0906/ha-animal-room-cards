@@ -19,7 +19,7 @@ const { JSDOM } = require("jsdom");
   await a.click("#addgo", 300);
   let rd = a.bins().find((x) => x.name === "Rubber Ducky");
   check(rd && rd.d.guide === "cubaris-rubber-ducky" && rd.d.tgt.moist === "humid" && rd.d.tgt.t.join() === "70,80" && rd.d.care.guide === "cubaris-rubber-ducky" && /Twice a week/.test(rd.d.care.mist_schedule), "the new colony saves the guide id, care targets and care card");
-  check(/✅ Added Rubber Ducky\. Care card and targets from the guide\./.test(a.toast()), `toast confirms the guide care (${a.toast()})`);
+  check(/✅ Added Rubber Ducky\. Care card and targets from the guide \(Rubber Ducky\)\./.test(a.toast()), `toast confirms the guide care (${a.toast()})`);
 
   // an ambiguous name asks; None Of These adds without guide care
   await a.click("#addbtn", 60);

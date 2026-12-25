@@ -201,6 +201,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     } else {
       const test = filterOf(card, c), counts = Object.fromEntries(FILTERS.map(([k]) => [k, c.live.filter(test[k]).length]));
       let f = s.isoFilter && counts[s.isoFilter] ? s.isoFilter : "all";
+      if (f !== s.isoFilter && s.isoFilter) s.isoFilter = "all"; // an emptied filter is let go, so it doesn't come back on its own later
       const shown = c.live.filter(test[f]);
       const chips = c.live.length >= 4 && FILTERS.some(([k]) => k !== "all" && counts[k]) ? `<div class="iso-chips iso-filter" role="group" aria-label="Show">${FILTERS.filter(([k]) => k === "all" || counts[k]).map(([k, n]) => `<button data-isofilter="${k}" class="${k === f ? "on" : ""}" aria-pressed="${k === f}">${n} ${counts[k]}</button>`).join("")}</div>` : "";
       const Bt = B(); let tot = 0, anyCount = false;

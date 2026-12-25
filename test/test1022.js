@@ -21,26 +21,26 @@ const build = (animals, logs, freezer = [], settings = {}) => M.build({ animals,
     log({ type: "weight", animalId: "ana", grams: 707, date: "2026-12-01" }), log({ type: "feed", animalId: "ana", preyG: 50, date: "2026-12-19" })];
   let m = build([hatch, big, mid], L);
   const [p, mo, ana] = m.animals;
-  assert.strictEqual(p.prey.state, "ok"); assert.deepStrictEqual([p.prey.lo, p.prey.hi], [10, 15]); assert.strictEqual(Math.round(p.prey.pct), 14);
-  assert.deepStrictEqual(p.prey.aim, [7.4, 11.1]);
-  assert.strictEqual(mo.prey.state, "up"); assert.ok(mo.alerts.some((a) => a.text === "Time To Size Up: Prey Is 4% Of Body Weight"));
+  assert.strictEqual(p.preySize.state, "ok"); assert.deepStrictEqual([p.preySize.lo, p.preySize.hi], [10, 15]); assert.strictEqual(Math.round(p.preySize.pct), 14);
+  assert.deepStrictEqual(p.preySize.aim, [7.4, 11.1]);
+  assert.strictEqual(mo.preySize.state, "up"); assert.ok(mo.alerts.some((a) => a.text === "Time To Size Up: Prey Is 4% Of Body Weight"));
   assert.ok(m.todayRows.some((r) => r.kind === "alert" && r.a.id === "mo" && /Time To Size Up/.test(r.text)), "on Today");
-  assert.strictEqual(ana.prey.state, "ok");
+  assert.strictEqual(ana.preySize.state, "ok");
   m = build([hatch], [...L.slice(0, 1), log({ type: "feed", animalId: "pip", preyG: 16, date: "2026-12-20" })]);
-  assert.strictEqual(m.animals[0].prey.state, "big"); assert.ok(m.animals[0].alerts.some((a) => a.text === "Prey Too Big: 22% Of Body Weight"));
+  assert.strictEqual(m.animals[0].preySize.state, "big"); assert.ok(m.animals[0].alerts.some((a) => a.text === "Prey Too Big: 22% Of Body Weight"));
   // the animal's own range wins; no weight → no check; a frog → no check
   m = build([it("Pip", { id: "pip", group: "Snake", stage: "baby", preyPct: [15, 25] })], [...L.slice(0, 1), log({ type: "feed", animalId: "pip", preyG: 16, date: "2026-12-20" })]);
-  assert.strictEqual(m.animals[0].prey.state, "ok"); assert.strictEqual(m.animals[0].prey.own, true);
+  assert.strictEqual(m.animals[0].preySize.state, "ok"); assert.strictEqual(m.animals[0].preySize.own, true);
   m = build([it("Pip", { id: "pip", group: "Snake" }), it("Kermit", { id: "kermit", group: "Frog", species: "White's Tree Frog" })], [log({ type: "feed", animalId: "pip", preyG: 9, date: T }), log({ type: "weight", animalId: "kermit", grams: 60, date: T })]);
-  assert.strictEqual(m.animals[0].prey, null); assert.strictEqual(m.animals[1].prey, null);
+  assert.strictEqual(m.animals[0].preySize, null); assert.strictEqual(m.animals[1].preySize, null);
   // freezer feeder grams stand in when the feed has none
   const fz = it("Small Rats", { id: "small_rats", name: "Small Rats", grams: 50 });
   m = build([it("Mo", { id: "mo", species: "Ball Python", freezerItem: "small_rats" })], [log({ type: "weight", animalId: "mo", grams: 1243, date: T }), log({ type: "feed", animalId: "mo", freezerItem: "small_rats", date: T })], [fz]);
-  assert.strictEqual(m.animals[0].prey.from, "freezer"); assert.strictEqual(m.animals[0].prey.state, "up");
+  assert.strictEqual(m.animals[0].preySize.from, "freezer"); assert.strictEqual(m.animals[0].preySize.state, "up");
   assert.strictEqual(m.freezer[0].grams, 50);
   // a bad stored range is ignored (falls back to the rule)
   m = build([it("Pip", { id: "pip", group: "Snake", preyPct: [20, 5] })], [log({ type: "weight", animalId: "pip", grams: 100, date: T })]);
-  assert.strictEqual(m.animals[0].preyPct, null); assert.strictEqual(m.animals[0].prey.state, "none"); assert.deepStrictEqual(m.animals[0].prey.aim, [5, 7]);
+  assert.strictEqual(m.animals[0].preyPct, null); assert.strictEqual(m.animals[0].preySize.state, "none"); assert.deepStrictEqual(m.animals[0].preySize.aim, [5, 7]);
 }
 // 2. growth trend: newest weight vs one about a month before; grams with ounces
 {

@@ -95,7 +95,8 @@
   function pushWidget() {
     try {
       const P = W.Capacitor && W.Capacitor.Plugins && W.Capacitor.Plugins.ReptileWidget;
-      const data = JSON.stringify(M.widgetData(model));
+      const later = []; for (let i = 1; i < 7; i++) later.push(M.build(db.lists, { today: M.addDays(model.today, i), settings: db.settings }));
+      const data = JSON.stringify(M.widgetData(model, later));
       W.__widget = data;
       if (P && P.update) P.update({ data }).catch(() => {});
     } catch (e) { /* the widget is optional */ }
@@ -349,8 +350,8 @@
       if (a.quarantine) body += `<div class="trow s-${a.quarantine.done ? "ok" : "soon"}"><div class="tt"><div class="tn">🚧 ${a.quarantine.done ? "Quarantine Done" : `Quarantine: Day ${a.quarantine.day} Of ${a.quarantine.days}`}</div><div class="tx">${a.quarantine.done ? `Ended ${esc(M.pretty(a.quarantine.ends, model.today))}` : `${a.quarantine.left} ${a.quarantine.left === 1 ? "Day" : "Days"} Left · Ends ${esc(M.pretty(a.quarantine.ends, model.today))} · Service This One Last`}</div></div>${a.archived ? "" : `<div class="tdo"><button type="button" class="qb" data-act="qend" data-id="${esc(a.id)}">End Quarantine</button></div>`}</div>`;
       if (a.group === "amphibian" && !a.targets.length && !a.archived) body += `<div class="trow s-soon"><div class="tt"><div class="tn">💧 Humidity Targets</div><div class="tx">Set day and night humidity to get a warning when a reading is off.</div></div><div class="tdo"><button type="button" class="qb" data-act="editanimal" data-id="${esc(a.id)}">Set Targets</button></div></div>`;
       if (a.alerts.length) body += a.alerts.map((x) => `<div class="trow s-warn"><div class="tt"><div class="tn warn">⚠️ ${esc(x.text)}</div></div></div>`).join("");
-      if (a.prey) {
-        const p = a.prey, rng = `${p.lo}–${p.hi}%`, aim = `${M.fmtG(p.aim[0])}–${M.fmtG(p.aim[1])} g (${M.g2oz(p.aim[0])}–${M.g2oz(p.aim[1])} oz)`;
+      if (a.preySize) {
+        const p = a.preySize, rng = `${p.lo}–${p.hi}%`, aim = `${M.fmtG(p.aim[0])}–${M.fmtG(p.aim[1])} g (${M.g2oz(p.aim[0])}–${M.g2oz(p.aim[1])} oz)`;
         body += `<div class="sect">Prey Size</div><div class="card"><div class="kv">${p.preyG ? `<span>Last Prey</span><span>${esc(M.fmtWeight(p.preyG))}${p.from === "freezer" ? " (Feeder Size)" : ""}</span><span>Of Body Weight</span><span class="${p.state === "ok" ? "ok" : "warn"}"><b>${Math.round(p.pct)}%</b> ${p.state === "up" ? "· ⬆️ Time To Size Up" : p.state === "big" ? "· ⚠️ Prey Too Big" : "· ✅ On Target"}</span>` : `<span>Last Prey</span><span>No Prey Weight Yet</span>`}<span>Target</span><span>${rng} Of ${esc(M.fmtWeight(p.w))}${p.own ? "" : ` (${a.stage === "baby" || a.stage === "juv" ? "Growing" : "Adult"} Rule)`}</span><span>Aim For</span><span>${esc(aim)}</span></div>${M.daysBetween(p.wDate, model.today) > 45 ? `<p class="muted small">Weight is from ${esc(M.pretty(p.wDate, model.today))}: weigh again for a better check.</p>` : ""}</div>`;
       }
       if (a.trackWeight && a.weights.length >= 2) body += `<div class="sect">Weight</div><div class="card">${a.growth ? `<div class="small ${a.growth.word === "Down" ? "warn" : "ok"}">${a.growth.word === "Up" ? "📈" : a.growth.word === "Down" ? "📉" : "➖"} ${esc(a.growth.text)}</div>` : ""}${weightChart(a.weights)}</div>`;
@@ -434,7 +435,7 @@
     if (s.kind === "animal") {
       const a = s.id ? model.byId[s.id] : null, v = (k) => esc(a ? (a[k] == null ? "" : a[k]) : "");
       const care = (a && a.care) || {};
-      return sh(a ? `Edit ${a.name}` : "Add An Animal") + `<label>Name<input id="a_name" value="${v("name")}" autocomplete="off" maxlength="60" ${a ? "" : "autofocus"}></label><div class="row2"><label>Species <span class="opt">(Optional)</span><input id="a_species" value="${v("species")}" autocomplete="off" placeholder="Ball Python"></label><label>Morph <span class="opt">(Optional)</span><input id="a_morph" value="${v("morph")}" autocomplete="off"></label></div><input type="hidden" id="a_guide" value="${v("guide")}"><div id="a_sugg" class="sugg" aria-live="polite"></div><label>Sex</label><div class="pick" role="radiogroup">${["Male", "Female", "Unknown"].map((x) => `<button type="button" role="radio" data-act="picks" data-v="${x}" aria-pressed="${(a ? a.sex : "") === x}" aria-checked="${(a ? a.sex : "") === x}">${x}</button>`).join("")}</div><label>Life Stage</label><div class="pick" role="radiogroup">${Object.entries(M.STAGE).map(([k, t]) => `<button type="button" role="radio" data-act="pickst" data-v="${k}" aria-pressed="${(a ? a.stage : "") === k}" aria-checked="${(a ? a.stage : "") === k}">${t}</button>`).join("")}</div><label>Type <span class="opt">(Optional: guessed from the species)</span></label><div class="pick" role="radiogroup">${M.GROUPS.map(([g, , t, e]) => `<button type="button" role="radio" data-act="pickt" data-v="${g}" aria-pressed="${!!a && a.group === g}" aria-checked="${!!a && a.group === g}">${e} ${esc(t)}</button>`).join("")}</div><label>Feeding</label><div class="pick" role="radiogroup">${[["schedule", "Every N Days"], ["log", "Log Only, No Reminders"], ["none", "Don't Track Feeding"]].map(([m, t]) => `<button type="button" role="radio" data-act="pickf" data-v="${m}" aria-pressed="${(a ? a.feedMode : "schedule") === m}" aria-checked="${(a ? a.feedMode : "schedule") === m}">${t}</button>`).join("")}</div><div class="row2"><label>Feeds Every (Days)<input id="a_feed" inputmode="numeric" value="${a ? (a.feedMode === "none" ? "" : a.feedDays || "") : "7"}"></label><label>Prey <span class="opt">(Optional)</span><input id="a_prey" value="${v("prey")}" autocomplete="off" placeholder="Small Rat"></label></div><div class="hint">Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).</div><label>Feeding Days</label><div class="pick" role="radiogroup">${[["days", "Every N Days"], ["payday", `${M.WEEKDAYS[Number.isInteger(+db.settings.feedDay) && +db.settings.feedDay >= 0 ? +db.settings.feedDay : 6]} After Payday`]].map(([k, t]) => { const on = ((a && a.sched) || "days") === k; return `<button type="button" role="radio" data-act="picksch" data-v="${k}" aria-pressed="${on}" aria-checked="${on}">${esc(t)}</button>`; }).join("")}</div>${M.realDate(db.settings.payday) ? "" : `<div class="hint">Set a payday under More → Settings to feed after payday. Feeding Days applies to Every N Days.</div>`}<label class="check"><input type="checkbox" id="a_tw" ${a ? (a.trackWeight ? "checked" : "") : "checked"}> Track Weight</label><label>Freezer Feeder <span class="opt">(Optional)</span><select id="a_fz"><option value="">None</option>${model.freezer.map((f) => `<option value="${esc(f.id)}" ${a && a.freezerItem === f.id ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>${model.freezer.length ? "" : `<div class="hint">Add feeder sizes under More → Freezer.</div>`}<div class="row2"><label>Acquired <span class="opt">(Optional)</span><input id="a_acq" type="date" value="${v("acquired")}" max="${td}"></label>${a ? "<div></div>" : `<label>Paid $ <span class="opt">(Optional)</span><input id="a_paid" inputmode="decimal"></label>`}</div><label>Enclosure <span class="opt">(Optional)</span><input id="a_enc" value="${v("enclosure")}" autocomplete="off"></label><label>Breeder / Source <span class="opt">(Optional)</span><input id="a_src" value="${v("source")}" autocomplete="off"></label><div class="sect">Care Schedule <span class="muted small">(Every N Days, Optional)</span></div><div class="row2">${M.CARE.map(([k, n]) => `<label>${esc(n)}<input id="a_care_${k}" inputmode="numeric" value="${esc(care[k] || "")}"></label>`).join("")}</div><div class="sect">Targets <span class="muted small">(Optional)</span></div><div class="hint">A Temp / Humidity reading outside these shows a warning. Chameleons: dry days, humid nights.</div><div id="a_tgts">${tgtRows(a)}</div><div class="row2"><label>Prey Size Min %<input id="a_pp_0" inputmode="decimal" value="${esc(a && a.preyPct ? a.preyPct[0] : "")}"></label><label>Max %<input id="a_pp_1" inputmode="decimal" value="${esc(a && a.preyPct ? a.preyPct[1] : "")}"></label></div><div class="hint">Prey size is a share of body weight (snakes). Blank uses 10–15% growing, 5–7% adult.</div><div class="sect">Gear <span class="muted small">(Optional)</span></div>${[0, 1, 2].map((i) => { const g = ((a && a.gear) || [])[i] || {}; return `<div class="row2"><label>Item ${i + 1}<input id="a_gear${i}" value="${esc(g.name || "")}" autocomplete="off" placeholder="${i === 0 ? "UVB Bulb" : ""}"></label><label>Replace Every (Days)<input id="a_gevery${i}" inputmode="numeric" value="${esc(g.every || "")}"></label></div>`; }).join("")}<div class="sect">Quarantine <span class="muted small">(Optional)</span></div><div class="row2"><label>Since<input id="a_qsince" type="date" value="${v("qSince")}" max="${td}"></label><label>For (Days)<input id="a_qdays" inputmode="numeric" value="${v("qDays")}" placeholder="60"></label></div><div class="hint">60 to 90 days is usual. Feed and clean animals in quarantine last.</div><label>Notes <span class="opt">(Optional)</span><textarea id="a_notes" maxlength="2000">${v("notes")}</textarea></label>` + acts(a ? "Save Changes" : "Add Animal");
+      return sh(a ? `Edit ${a.name}` : "Add An Animal") + `<label>Name<input id="a_name" value="${v("name")}" autocomplete="off" maxlength="60" ${a ? "" : "autofocus"}></label><div class="row2"><label>Species <span class="opt">(Optional)</span><input id="a_species" value="${v("species")}" autocomplete="off" placeholder="Ball Python"></label><label>Morph <span class="opt">(Optional)</span><input id="a_morph" value="${v("morph")}" autocomplete="off"></label></div><input type="hidden" id="a_guide" value="${v("guide")}"><div id="a_sugg" class="sugg" aria-live="polite"></div><label>Sex</label><div class="pick" role="radiogroup">${["Male", "Female", "Unknown"].map((x) => `<button type="button" role="radio" data-act="picks" data-v="${x}" aria-pressed="${(a ? a.sex : "") === x}" aria-checked="${(a ? a.sex : "") === x}">${x}</button>`).join("")}</div><label>Life Stage</label><div class="pick" role="radiogroup">${Object.entries(M.STAGE).map(([k, t]) => `<button type="button" role="radio" data-act="pickst" data-v="${k}" aria-pressed="${(a ? a.stage : "") === k}" aria-checked="${(a ? a.stage : "") === k}">${t}</button>`).join("")}</div><label>Type <span class="opt">(Optional: guessed from the species)</span></label><div class="pick" role="radiogroup">${M.GROUPS.map(([g, , t, e]) => `<button type="button" role="radio" data-act="pickt" data-v="${g}" aria-pressed="${!!a && a.group === g}" aria-checked="${!!a && a.group === g}">${e} ${esc(t)}</button>`).join("")}</div><label>Feeding</label><div class="pick" role="radiogroup">${[["schedule", "Every N Days"], ["log", "Log Only, No Reminders"], ["none", "Don't Track Feeding"]].map(([m, t]) => `<button type="button" role="radio" data-act="pickf" data-v="${m}" aria-pressed="${(a ? a.feedMode : "schedule") === m}" aria-checked="${(a ? a.feedMode : "schedule") === m}">${t}</button>`).join("")}</div><div class="row2"><label>Feeds Every (Days)<input id="a_feed" inputmode="numeric" value="${a ? a.feedDays || "" : "7"}"></label><label>Prey <span class="opt">(Optional)</span><input id="a_prey" value="${v("prey")}" autocomplete="off" placeholder="Small Rat"></label></div><div class="hint">Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).</div><label>Feeding Days</label><div class="pick" role="radiogroup">${[["days", "Every N Days"], ["payday", `${M.WEEKDAYS[Number.isInteger(+db.settings.feedDay) && +db.settings.feedDay >= 0 ? +db.settings.feedDay : 6]} After Payday`]].map(([k, t]) => { const on = ((a && a.sched) || "days") === k; return `<button type="button" role="radio" data-act="picksch" data-v="${k}" aria-pressed="${on}" aria-checked="${on}">${esc(t)}</button>`; }).join("")}</div>${M.realDate(db.settings.payday) ? "" : `<div class="hint">Set a payday under More → Settings to feed after payday. Feeding Days applies to Every N Days.</div>`}<label class="check"><input type="checkbox" id="a_tw" ${a ? (a.trackWeight ? "checked" : "") : "checked"}> Track Weight</label><label>Freezer Feeder <span class="opt">(Optional)</span><select id="a_fz"><option value="">None</option>${model.freezer.map((f) => `<option value="${esc(f.id)}" ${a && a.freezerItem === f.id ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>${model.freezer.length ? "" : `<div class="hint">Add feeder sizes under More → Freezer.</div>`}<div class="row2"><label>Acquired <span class="opt">(Optional)</span><input id="a_acq" type="date" value="${v("acquired")}" max="${td}"></label>${a ? "<div></div>" : `<label>Paid $ <span class="opt">(Optional)</span><input id="a_paid" inputmode="decimal"></label>`}</div><label>Enclosure <span class="opt">(Optional)</span><input id="a_enc" value="${v("enclosure")}" autocomplete="off"></label><label>Breeder / Source <span class="opt">(Optional)</span><input id="a_src" value="${v("source")}" autocomplete="off"></label><div class="sect">Care Schedule <span class="muted small">(Every N Days, Optional)</span></div><div class="row2">${M.CARE.map(([k, n]) => `<label>${esc(n)}<input id="a_care_${k}" inputmode="numeric" value="${esc(care[k] || "")}"></label>`).join("")}</div><div class="sect">Targets <span class="muted small">(Optional)</span></div><div class="hint">A Temp / Humidity reading outside these shows a warning. Chameleons: dry days, humid nights.</div><div id="a_tgts">${tgtRows(a)}</div><div class="row2"><label>Prey Size Min %<input id="a_pp_0" inputmode="decimal" value="${esc(a && a.preyPct ? a.preyPct[0] : "")}"></label><label>Max %<input id="a_pp_1" inputmode="decimal" value="${esc(a && a.preyPct ? a.preyPct[1] : "")}"></label></div><div class="hint">Prey size is a share of body weight (snakes). Blank uses 10–15% growing, 5–7% adult.</div><div class="sect">Gear <span class="muted small">(Optional)</span></div>${[0, 1, 2].map((i) => { const g = ((a && a.gear) || [])[i] || {}; return `<div class="row2"><label>Item ${i + 1}<input id="a_gear${i}" value="${esc(g.name || "")}" autocomplete="off" placeholder="${i === 0 ? "UVB Bulb" : ""}"></label><label>Replace Every (Days)<input id="a_gevery${i}" inputmode="numeric" value="${esc(g.every || "")}"></label></div>`; }).join("")}<div class="sect">Quarantine <span class="muted small">(Optional)</span></div><div class="row2"><label>Since<input id="a_qsince" type="date" value="${v("qSince")}" max="${td}"></label><label>For (Days)<input id="a_qdays" inputmode="numeric" value="${v("qDays")}" placeholder="60"></label></div><div class="hint">60 to 90 days is usual. Feed and clean animals in quarantine last.</div><label>Notes <span class="opt">(Optional)</span><textarea id="a_notes" maxlength="2000">${v("notes")}</textarea></label>` + acts(a ? "Save Changes" : "Add Animal");
     }
     if (s.kind === "money") {
       const sale = s.sale;
@@ -537,11 +538,25 @@
     const sp2 = $("a_species");
     if (sp2) {
       const upd = () => { if (G()) suggest(); else loadGuide().then(suggest).catch(() => { const b = $("a_sugg"); if (b) b.innerHTML = ""; }); };
-      sp2.addEventListener("input", () => { const g = G(), e = g && val("a_guide") && g.byId(val("a_guide")); if (e && g.key(val("a_species")) !== g.key(e.n)) { $("a_guide").value = ""; } upd(); });
+      sp2.addEventListener("input", () => { const g = G(), e = g && val("a_guide") && g.byId(val("a_guide")); if (e && g.key(val("a_species")) !== g.key(e.n)) { $("a_guide").value = ""; unGuide(); } upd(); });
       sp2.addEventListener("focus", upd, { once: true });
       if (val("a_species")) upd();
     }
     const an = $("f_animal"); if (an) an.addEventListener("change", () => openSheet("log", { id: an.value, type: pressed("pickk") || "feed", date: val("f_date") }));
+  }
+  // the species was retyped after a guide pick: what the guide filled in (and nobody changed since) goes, and the Type
+  // is guessed again from the new name, so a Leopard Gecko doesn't keep a Ball Python's schedule, targets and snake type
+  function unGuide() {
+    const s = ui.sheet; if (!s || s.kind !== "animal" || !s.gfill) return;
+    const set = (k, v) => { const el = $(k); if (el) el.value = v; };
+    for (const k of Object.keys(s.gfill)) if (String(val(k)) === String(s.gfill[k] == null ? "" : s.gfill[k])) set(k, k === "a_feed" ? "7" : "");
+    for (const [k, v] of Object.entries(s.gtgt || {})) if (val(k) === v) set(k, "");
+    if (s.gtype) {
+      const ty = M.guessGroup(val("a_species")), tb = $("sheethost").querySelector(`[data-act="pickt"][data-v="${ty}"]`);
+      $("sheethost").querySelectorAll('[data-act="pickt"]').forEach((x) => { const on = x === tb && ty !== "other"; x.setAttribute("aria-pressed", on); x.setAttribute("aria-checked", on); });
+      typeDefaults(ty);
+    }
+    s.gfill = null; s.gtgt = null; s.gtype = null;
   }
   // under Species: "Is this the right species?", or a few to pick from
   function suggest() {
@@ -559,8 +574,12 @@
     let stage = pressed("pickst");
     if (!stage) { stage = "adult"; const b = $("sheethost").querySelector('[data-act="pickst"][data-v="adult"]'); if (b) b.parentNode.querySelectorAll("button").forEach((x) => { const on = x === b; x.setAttribute("aria-pressed", on); x.setAttribute("aria-checked", on); }); }
     const f = g.fill(e, stage), set = (k, v) => { const el = $(k); if (el) el.value = v == null ? "" : v; };
-    if ($("a_feed") && val("a_feed") !== "0" && f.feedDays) set("a_feed", f.feedDays);
-    set("a_pp_0", f.preyPct ? f.preyPct[0] : ""); set("a_pp_1", f.preyPct ? f.preyPct[1] : "");
+    // a Life Stage tap changes only the boxes still as the guide last filled them (or empty): typed values stay
+    const last = (ui.sheet && ui.sheet.gfill) || null, mine = (k) => only === "stage" && last && val(k) !== "" && String(val(k)) !== String(last[k] == null ? "" : last[k]);
+    const was = [val("a_feed"), val("a_pp_0"), val("a_pp_1")].join("|"), kept = mine("a_feed") || mine("a_pp_0") || mine("a_pp_1");
+    if ($("a_feed") && val("a_feed") !== "0" && f.feedDays && !mine("a_feed")) set("a_feed", f.feedDays);
+    if (!mine("a_pp_0") && !mine("a_pp_1")) { set("a_pp_0", f.preyPct ? f.preyPct[0] : ""); set("a_pp_1", f.preyPct ? f.preyPct[1] : ""); }
+    if (ui.sheet) ui.sheet.gfill = { a_feed: f.feedDays, a_pp_0: f.preyPct ? f.preyPct[0] : "", a_pp_1: f.preyPct ? f.preyPct[1] : "" };
     if (only !== "stage") {
       set("a_species", e.n); set("a_guide", e.id);
       // the guide's group picks the Type (Gecko → Lizard, Frog → Amphibian…), with that type's defaults, before the targets go in
@@ -568,9 +587,12 @@
       if (tb) { tb.parentNode.querySelectorAll("button").forEach((x) => { const on = x === tb; x.setAttribute("aria-pressed", on); x.setAttribute("aria-checked", on); }); typeDefaults(ty); }
       if (ui.sheet) ui.sheet.dirty = true;
       for (const k of ["tDay", "tNight", "bask", "water", "rhDay", "rhNight"]) { set(`a_t_${k}_0`, f.tgt[k] ? f.tgt[k][0] : ""); set(`a_t_${k}_1`, f.tgt[k] ? f.tgt[k][1] : ""); }
+      if (ui.sheet) { ui.sheet.gtype = ty; ui.sheet.gtgt = {}; $("sheethost").querySelectorAll('[id^="a_t_"]').forEach((i) => { if (i.value) ui.sheet.gtgt[i.id] = i.value; }); }
       suggest();
       toast(`📖 ${e.n} Care Info Filled In: Change Anything Before Saving`);
-    } else toast(`📖 ${M.STAGE[stage]} Feeding From The ${e.n} Guide`);
+    } else if (kept) toast(`📖 ${M.STAGE[stage]}: Your Own Feeding And Prey Size Kept`);
+    else if (was !== [val("a_feed"), val("a_pp_0"), val("a_pp_1")].join("|")) toast(`📖 ${M.STAGE[stage]} Feeding And Prey Size From The ${e.n} Guide`);
+    else toast(`📖 ${M.STAGE[stage]}: Same Feeding As Before`);
   }
   function saveSheet() {
     const s = ui.sheet; if (!s) return;
@@ -659,6 +681,9 @@
         const plan = L.update(db.forLogic(), { animal: name, add: true, changes: { ...ch, acquired: acq || today() } }, stamp());
         if (!plan.result.ok) return { error: plan.result.error };
         db.apply(plan);
+        // a photo left from a deleted animal of the same name (same id) isn't this one's
+        const nid = plan.adds[0] && M.P(plan.adds[0].description).id;
+        if (nid && photos[nid]) { delete photos[nid]; db.setPhoto(nid, null).catch(() => {}); }
         if (paid.v != null) { const r = logEntry({ type: "expense", what: name, price: paid.v, cat: "Animal", animal: name, date: acq || today() }); if (!r.ok) return { error: r.error }; }
         return { msg: `Added ${name}` };
       });
@@ -815,6 +840,9 @@
     run(() => {
       // its own history goes; freezer pulls and purchases / sales stay, so feeder counts and money don't change
       db.lists.log.filter((l) => { const e = M.P(l.description); return e.animalId === a.id && !["freezer", "expense", "sale"].includes(e.type); }).map((l) => l.uid).forEach((uid) => db.remove("log", uid, now()));
+      // the kept entries let go of the animal (named in animalName), so a new animal given the same name (and id) later
+      // doesn't take over its purchases and freezer pulls
+      db.lists.log.forEach((l) => { const e = M.P(l.description); if (e.animalId === a.id) { e.animalId = null; e.animalName = a.name; e.updated = now(); e.v = (+e.v || 1) + 1; l.description = JSON.stringify(e); } });
       db.remove("animals", a.uid, now());
       ui.animal = null; return { msg: `Deleted ${a.name}` };
     }).then(async (ok) => { if (ok && photos[a.id]) { /* the photo file goes only once Undo is no longer possible: keep it */ } });
@@ -964,8 +992,8 @@
       case "fzunhide": { const f = model.allFreezer.find((x) => x.id === id); if (f) run(() => { const it = db.lists.freezer.find((x) => x.uid === f.uid); const d = M.P(it.description); d.unused = false; d.updated = now(); d.v = (+d.v || 1) + 1; it.description = JSON.stringify(d); return { msg: `${f.name} Is Back In The Freezer List` }; }, { close: false }); break; }
       case "fzbuy": openSheet("fzbuy", { id }); break;
       case "fzcount": openSheet("fzcount", { id }); break;
-      case "setfd": db.settings.feedDay = +el.dataset.v; run(() => ({ msg: `Feeding Day: ${+el.dataset.v < 0 ? "Any Day" : M.WEEKDAYS[+el.dataset.v]}` }), { close: false }); break;
-      case "setrd": db.settings.retryDays = +el.dataset.v; run(() => ({ msg: `After A Refusal: ${el.dataset.v} Days` }), { close: false }); break;
+      case "setfd": run(() => { db.settings.feedDay = +el.dataset.v; return { msg: `Feeding Day: ${+el.dataset.v < 0 ? "Any Day" : M.WEEKDAYS[+el.dataset.v]}` }; }, { close: false }); break;
+      case "setrd": run(() => { db.settings.retryDays = +el.dataset.v; return { msg: `After A Refusal: ${el.dataset.v} Days` }; }, { close: false }); break;
       case "export": doExport(); break;
       case "import": doImport(); break;
       case "probuy": if (billing) billing.buy(el.dataset.v).then(() => { if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro"); }); break;
@@ -1003,8 +1031,8 @@
       case "pickst": el.parentNode.querySelectorAll("button").forEach((b) => { const on = b === el; b.setAttribute("aria-pressed", on); b.setAttribute("aria-checked", on); }); if (val("a_guide") && G()) useGuide(val("a_guide"), "stage"); break;
       case "gshow": loadGuide().then((g) => { const e = g.byId(id); if (e) openSheet("guide", { id }); else toast("⚠️ That Species Isn't In The Guide"); }).catch(() => toast("⚠️ Couldn't Open The Care Guide")); break;
       case "ggroup": ui.gg = el.dataset.g; render(); break;
-      case "paysave": { const d = val("s_pay"), e = numIn("s_payevery", "Paid Every", { min: 7, max: 31, int: true }); if (!M.realDate(d)) { toast("⚠️ Payday: Pick A Date"); break; } if (e.err || e.v == null) { toast(`⚠️ ${e.err || "Paid Every: Enter A Number"}`); break; } const b0 = { ...db.settings }; db.settings.payday = d; db.settings.payEvery = e.v; run(() => ({ msg: `Payday Saved: Every ${e.v} Days From ${M.pretty(d)}` }), { close: false }).then((ok) => { if (!ok) db.settings = b0; }); break; }
-      case "payclear": delete db.settings.payday; run(() => ({ msg: "Payday Cleared" }), { close: false }); break;
+      case "paysave": { const d = val("s_pay"), e = numIn("s_payevery", "Paid Every", { min: 7, max: 31, int: true }); if (!M.realDate(d)) { toast("⚠️ Payday: Pick A Date"); break; } if (e.err || e.v == null) { toast(`⚠️ ${e.err || "Paid Every: Enter A Number"}`); break; } const b0 = { ...db.settings }; run(() => { db.settings.payday = d; db.settings.payEvery = e.v; return { msg: `Payday Saved: Every ${e.v} Days From ${M.pretty(d)}` }; }, { close: false }).then((ok) => { if (!ok) db.settings = b0; }); break; }
+      case "payclear": run(() => { delete db.settings.payday; return { msg: "Payday Cleared" }; }, { close: false }); break;
       default:
         if (act.startsWith("more:")) {
           const k = act.slice(5);

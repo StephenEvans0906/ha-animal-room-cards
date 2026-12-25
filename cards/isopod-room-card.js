@@ -261,7 +261,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (s.busy) return false;
     s.busy = name; this._busyMark() || this._render();
     try {
-      if (isNew) { const ar = await this._script("isopod_add", { species: target }); if (!ar.ok) { this._toast(`⚠️ Not Split: ${ar.error}`); return false; } }
+      if (isNew) { const ar = await this._script("isopod_add", { species: target, ...(this._ig() ? this._ig().inherit(this, name) : {}) }); if (!ar.ok) { this._toast(`⚠️ Not Split: ${ar.error}`); return false; } }
       const pair = `split-${Date.now().toString(36)}`, extra = dt && dt !== todayStr() ? { date: dt } : {};
       const preOf = (n) => parse((this._items(I_BINS).find((x) => x.summary === n) || {}).description), pre1 = preOf(name), pre2 = isNew ? null : preOf(target), t0 = Date.now();
       const r1 = await this._script("isopod_log", { species: name, event: "Split", quantity: x.v, pair, note: `To ${target}${note ? ` · ${note}` : ""}`, ...extra });
@@ -1452,7 +1452,7 @@ class IsopodRoomCard extends RoomCardBase {
       const lr = await this._script("isopod_log", { species, event: "Bought", what: "Starter Culture", price: pr.v, cat: "Isopods", no_count: true, ...(sz.v ? { quantity: sz.v } : {}) });
       buyNote = lr.ok ? ` · ${fmtMoney(pr.v)} In Money` : ` · ⚠️ Starter Price Not In Money: ${lr.error}`;
     }
-    if (res.ok) this._toastAct(`✅ ${res.summary}${buyNote}${data.guide ? " Care card and targets from the guide." : ""}`, () => this._undoAdd(species)); else this._toast(`⚠️ Not Added: ${res.error}`);
+    if (res.ok) this._toastAct(`✅ ${res.summary}${buyNote}${data.guide ? ` Care card and targets from the guide (${(this._ig() && this._ig().byId(data.guide) || {}).n || "linked"}).` : ""}`, () => this._undoAdd(species)); else this._toast(`⚠️ Not Added: ${res.error}`);
     this._render();
     return res.ok;
   }

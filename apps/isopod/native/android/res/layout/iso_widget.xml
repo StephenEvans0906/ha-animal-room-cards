@@ -1,89 +1,155 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Due Today widget (IsoWidget.java): title, sub line, up to 5 rows, or the empty text. A tap anywhere opens the app. -->
+<!-- Due Today widget, narrow (IsoWidget.java): title, colonies line and the app icon; up to 8 two-line rows (as many as fit), or a message; "+N More" and when it was updated. A tap anywhere opens the app. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/iso_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="14dp"
+    android:paddingStart="14dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="10dp"
     android:background="@drawable/iso_widget_bg">
-    <TextView
-        android:id="@+id/iso_title"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:text="@string/widget_name"
-        android:textColor="#FFB9EAA0"
-        android:textSize="16sp"
-        android:textStyle="bold" />
-    <TextView
-        android:id="@+id/iso_sub"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/iso_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/iso_gold"
+                android:textSize="17sp"
+                android:fontFamily="serif"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
+            <TextView
+                android:id="@+id/iso_sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/iso_muted"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
+        </LinearLayout>
+        <ImageView
+            android:id="@+id/iso_icon"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="8dp"
+            android:src="@mipmap/ic_launcher"
+            android:importantForAccessibility="no" />
+    </LinearLayout>
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="4dp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textColor="#B3EFE6D0"
-        android:textSize="12sp" />
-    <TextView
-        android:id="@+id/iso_row1"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textColor="#FFEFE6D0"
-        android:textSize="13sp"
-        android:visibility="gone" />
-    <TextView
-        android:id="@+id/iso_row2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textColor="#FFEFE6D0"
-        android:textSize="13sp"
-        android:visibility="gone" />
-    <TextView
-        android:id="@+id/iso_row3"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textColor="#FFEFE6D0"
-        android:textSize="13sp"
-        android:visibility="gone" />
-    <TextView
-        android:id="@+id/iso_row4"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textColor="#FFEFE6D0"
-        android:textSize="13sp"
-        android:visibility="gone" />
-    <TextView
-        android:id="@+id/iso_row5"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textColor="#FFEFE6D0"
-        android:textSize="13sp"
-        android:visibility="gone" />
-    <TextView
-        android:id="@+id/iso_empty"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:layout_marginTop="6dp"
-        android:maxLines="3"
-        android:ellipsize="end"
-        android:textColor="#FFEFE6D0"
-        android:textSize="13sp"
-        android:visibility="gone" />
+        android:orientation="vertical">
+        <LinearLayout android:id="@+id/iso_row1" style="@style/ISORow" android:orientation="horizontal" android:gravity="top">
+            <TextView android:id="@+id/iso_dot1" style="@style/ISODot" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/iso_name1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/iso_parchment" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" />
+                <TextView android:id="@+id/iso_task1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/iso_row2" style="@style/ISORow" android:orientation="horizontal" android:gravity="top">
+            <TextView android:id="@+id/iso_dot2" style="@style/ISODot" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/iso_name2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/iso_parchment" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" />
+                <TextView android:id="@+id/iso_task2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/iso_row3" style="@style/ISORow" android:orientation="horizontal" android:gravity="top">
+            <TextView android:id="@+id/iso_dot3" style="@style/ISODot" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/iso_name3" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/iso_parchment" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" />
+                <TextView android:id="@+id/iso_task3" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/iso_row4" style="@style/ISORow" android:orientation="horizontal" android:gravity="top">
+            <TextView android:id="@+id/iso_dot4" style="@style/ISODot" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/iso_name4" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/iso_parchment" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" />
+                <TextView android:id="@+id/iso_task4" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/iso_row5" style="@style/ISORow" android:orientation="horizontal" android:gravity="top">
+            <TextView android:id="@+id/iso_dot5" style="@style/ISODot" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/iso_name5" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/iso_parchment" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" />
+                <TextView android:id="@+id/iso_task5" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/iso_row6" style="@style/ISORow" android:orientation="horizontal" android:gravity="top">
+            <TextView android:id="@+id/iso_dot6" style="@style/ISODot" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/iso_name6" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/iso_parchment" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" />
+                <TextView android:id="@+id/iso_task6" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/iso_row7" style="@style/ISORow" android:orientation="horizontal" android:gravity="top">
+            <TextView android:id="@+id/iso_dot7" style="@style/ISODot" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/iso_name7" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/iso_parchment" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" />
+                <TextView android:id="@+id/iso_task7" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/iso_row8" style="@style/ISORow" android:orientation="horizontal" android:gravity="top">
+            <TextView android:id="@+id/iso_dot8" style="@style/ISODot" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/iso_name8" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/iso_parchment" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" />
+                <TextView android:id="@+id/iso_task8" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView
+            android:id="@+id/iso_etitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/iso_gold"
+            android:textSize="15sp"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:visibility="gone" />
+        <TextView
+            android:id="@+id/iso_esub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/iso_muted"
+            android:textSize="12sp"
+            android:maxLines="3"
+            android:ellipsize="end"
+            android:visibility="gone" />
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <TextView
+            android:id="@+id/iso_more"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/iso_gold"
+            android:textSize="12sp"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1" />
+        <TextView
+            android:id="@+id/iso_stamp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/iso_muted"
+            android:textSize="11sp"
+            android:maxLines="1" />
+    </LinearLayout>
 </LinearLayout>

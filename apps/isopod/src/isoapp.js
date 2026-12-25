@@ -71,7 +71,8 @@
     wrap("_add", () => PRO.canAdd());
     wrap("_buyNewBin", () => PRO.canAdd());
     // a split into a new bin makes one more colony
-    wrap("_split", (b, qty, into, newName) => !(into === "\u0001new" || (newName && !store.lists.tanks.some((x) => x.summary === newName))) || PRO.canAdd());
+    // (only when Into is the new bin: a name left in the new bin's box after picking an existing colony isn't used)
+    wrap("_split", (b, qty, into) => !(into === "\u0001new" || !into) || PRO.canAdd());
     // unarchiving one brings a colony back
     wrap("_archiveBin", (b) => !(b && b._d && b._d.archived) || PRO.canAdd());
     // Undo on "Archived …" brings the colony back: the same gate
@@ -302,9 +303,10 @@
     const live = card._model().bins.filter((b) => !b._d.archived);
     // today, and the next 6 days for the widget to show by its own clock when the app isn't open
     const dayOf = (d) => {
-      const by = {}; ((d && d.items) || []).forEach((it) => { (by[it.bin] = by[it.bin] || []).push(it.kind); });
-      const rows = Object.entries(by).map(([n, k]) => ({ name: n, what: k.join(", ") }));
-      return { sub: live.length ? (rows.length ? `${rows.length} Of ${live.length} ${live.length === 1 ? "Colony" : "Colonies"}` : "All Caught Up 🌿") : "No Colonies Yet", rows: rows.slice(0, 5), empty: live.length ? "Every colony is tended" : `Open ${CFG.appName} to add one` };
+      const by = {}; ((d && d.items) || []).forEach((it) => { const r = (by[it.bin] = by[it.bin] || { kinds: [], late: 0 }); if (!r.kinds.includes(it.kind)) r.kinds.push(it.kind); r.late = Math.max(r.late, it.late || 0); });
+      // most days late first, so a small widget shows what matters; "count" tells it how many there are in all (+N More)
+      const rows = Object.entries(by).map(([n, r]) => ({ name: n, what: r.kinds.join(", "), late: r.late })).sort((a, b) => b.late - a.late);
+      return { sub: live.length ? (rows.length ? `${rows.length} Of ${live.length} ${live.length === 1 ? "Colony" : "Colonies"}` : "All Caught Up") : "No Colonies Yet", rows: rows.slice(0, 10), count: rows.length, empty: live.length ? "Every colony is tended." : `Open ${CFG.appName} to add one.` };
     };
     const plan = dueByDay(7), today = dayOf(plan[0]), days = {};
     plan.forEach((d) => { days[d.date] = dayOf(d); });

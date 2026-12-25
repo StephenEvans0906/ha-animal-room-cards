@@ -46,7 +46,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   assert.ok(/Using The Ball Python Care Guide/.test($("#a_sugg").textContent));
   await click('[data-act="pickst"][data-v="baby"]');
   assert.strictEqual(val("a_feed"), "6"); assert.strictEqual(val("a_pp_0"), "10"); assert.strictEqual(val("a_pp_1"), "15");
-  assert.strictEqual(toast(), "📖 Hatchling Feeding From The Ball Python Guide");
+  assert.strictEqual(toast(), "📖 Hatchling Feeding And Prey Size From The Ball Python Guide");
   // editable and checked
   fill("a_feed", "7"); fill("a_t_tNight_1", ""); await click('[data-act="save"]');
   assert.ok(/Night Temp: Enter Both Min And Max/.test($("#sherr").textContent), $("#sherr").textContent);
