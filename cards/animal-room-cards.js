@@ -2260,6 +2260,7 @@ class FishRoomCard extends RoomCardBase {
       this._render(); return true;
     }
     if (s.modal === "fit" && this._fitClose()) return true; // Will It Fit?: back to its tank
+    if (s.modal === "spguide" && this._sgdOn() && window.ARC.GUIDE.back(this)) return true; // the guide: a page back, then its tank
     // Calculators opened from a tank's popup go back to it
     if (s.modal === "calc" && s.calc && s.calc.from) {
       const back = s.calc.from, form = s.calc.back; s.calc.from = null; s.calc.back = null; s.modal = null; s.open = this._model().tanks.some((x) => x.uid === back) ? back : null;
@@ -4676,6 +4677,8 @@ class FishRoomCard extends RoomCardBase {
       modal = this._guideHtml();
     } else if (s.modal === "addtank") {
       modal = this._editTankHtml({ name: "", group: "Fish", wcDays: "", livestock: [], gear: [] }, true);
+    } else if (s.modal === "spguide" && this._sgdOn()) {
+      modal = window.ARC.GUIDE.html(this); // Species & Plant Guide (app only: app/www/guide.js)
     } else if (s.modal === "fit" && this._fitOn()) {
       modal = this._fitHtml(); // Will It Fit? (block "Check Before You Buy" at the end)
     } else if (s.modal === "calc" && this._calcOn()) {
@@ -4875,7 +4878,7 @@ class FishRoomCard extends RoomCardBase {
       const sheet = s.logSheet ? APP.logSheet(this, active.filter((x) => !x.planned && !x.broken)) : s.sortSheet && tab === "tanks" ? APP.sortSheet(this, live.filter((x) => !x.broken)) : "";
       const html = `<ha-card class="app">${page}${fab}</ha-card>${modal}${moneyFab}${sheet}${this._coachHtml(t)}`;
       const sideways = this._appScrollKeep(); // (a chip row redrawn on a tap keeps where it was scrolled to)
-      this._appPut(`${STYLE}${this.THEME || ""}${APP.CSS}${this._styleExtra()}`, APP.deEmoji(html).replace(/(<span class="rfl">|aria-label=")Button Says/g, "$1Log It As").replace(/(<span class="rfl">|aria-label=")Second Button/g, "$1Also Offer"));
+      this._appPut(`${STYLE}${this.THEME || ""}${APP.CSS}${(window.ARC.GUIDE && window.ARC.GUIDE.CSS) || ""}${this._styleExtra()}`, APP.deEmoji(html).replace(/(<span class="rfl">|aria-label=")Button Says/g, "$1Log It As").replace(/(<span class="rfl">|aria-label=")Second Button/g, "$1Also Offer"));
       this._appScrollPut(sideways);
     } else
     this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
@@ -4913,7 +4916,7 @@ class FishRoomCard extends RoomCardBase {
       R.getElementById("le_into").addEventListener("change", (e) => { this._state.leInto = { uid: this._state.editLog, v: e.target.value }; });
       this._syncInto();
     }
-    this._spBind(); this._fitBind(); this._pgBind(); this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
+    this._spBind(); this._fitBind(); if (this._sgdOn()) window.ARC.GUIDE.bind(this); this._pgBind(); this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
     // a popup just closed: the rest of a double tap on its Save must not open what was underneath
     if (hadModal && !this.shadowRoot.getElementById("ov") && !this._tabSwitch) this._shieldUntil = performance.now() + 450; // (monotonic: a phone clock set back must not hold taps for minutes)
     this._tabSwitch = false; // (a bottom-bar tab that closed Money's page is not the end of a double tap)
@@ -5374,8 +5377,8 @@ class FishRoomCard extends RoomCardBase {
   }
   _pgTank(t) { return { co2: this._pgCo2(t), light: this._pgLight(t), targets: this._spTargets(t), today: todayStr() }; }
   // the care card (in the plant's panel on the Tank Map)
-  _pgCardHtml(p) {
-    const u = new Set(Array.isArray(p.unc) ? p.unc : []), ab = (k) => (u.has(k) ? "≈ " : "");
+  _pgCardHtml(p, opts) {
+    const gd = !!(opts && opts.guide), u = new Set(Array.isArray(p.unc) ? p.unc : []), ab = (k) => (u.has(k) ? "≈ " : "");
     const TYPE = { stem: "Stem Plant", rosette: "Rosette", crypt: "Crypt", sword: "Sword", epiphyte: "Epiphyte", carpet: "Carpet", moss: "Moss", floater: "Floating Plant", bulb: "Bulb", grass: "Grass-Like" };
     const PLACE = { foreground: "Foreground", midground: "Midground", background: "Background", epiphyte: "On Wood Or Rock", floating: "Floating" };
     const CO2 = { no: "Not Needed", helps: "Helps", needed: "Needed" }, LV = { slow: "Slow", medium: "Medium", fast: "Fast", easy: "Easy", hard: "Hard" };
@@ -5386,7 +5389,7 @@ class FishRoomCard extends RoomCardBase {
       ${chips.length ? `<div class="pgchips">${chips.map((c) => `<span class="pgc">${esc(c)}</span>`).join("")}</div>` : ""}
       ${p.note ? `<div class="spnote">${esc(p.note)}</div>` : ""}
       <div class="spgrid">${rows.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("")}</div>
-      <div class="muted small">${esc(this._pgSrcLine(p))}${u.size || p.approx ? `. ${p.approx ? "Approximate: few sources agree" : "≈ marks values the guides agree on less"}` : ""}. Not the right plant? Change it in ✏️ Edit.</div></div>`;
+      <div class="muted small">${esc(this._pgSrcLine(p))}${u.size || p.approx ? `. ${p.approx ? "Approximate: few sources agree" : "≈ marks values the guides agree on less"}` : ""}.${gd ? "" : " Not the right plant? Change it in ✏️ Edit."}</div>${gd ? "" : this._sgdBtn(`pl:${p.id}`, p.n)}</div>`;
   }
   // "Sources: Tropica, Flowgrow · Checked Dec 2026" (PlantData.sources reads the one source table in plant-data.js)
   _pgSrcLine(p) {
@@ -5669,9 +5672,13 @@ class FishRoomCard extends RoomCardBase {
   }
   // 🔎 Find Species under an unlinked row (the app: applayout.js spFindHtml / spFindBind)
   _spFindHtml(t, x) { const A = window.ARC && window.ARC.APP; return A && A.spFindHtml ? A.spFindHtml(this, t, x) : ""; }
+  // Species & Plant Guide (the app only: app/www/guide.js, window.ARC.GUIDE; tests 1290-1295)
+  _sgdOn() { return this._app() && !!(window.ARC && window.ARC.GUIDE); }
+  _sgdBtn(key, name) { return this._sgdOn() ? `<button type="button" class="link small sgdopen" data-sgdopen="${esc(key)}" aria-label="Open In Guide: ${esc(name)}">Open In Guide</button>` : ""; }
+  _wpDefault() { return WP_DEFAULT.slice(); }
   // the care card, in the livestock section
-  _spCardHtml(sp) {
-    const u = new Set(Array.isArray(sp.unc) ? sp.unc : []), ab = (k) => (u.has(k) ? "≈ " : "");
+  _spCardHtml(sp, opts) {
+    const gd = !!(opts && opts.guide), u = new Set(Array.isArray(sp.unc) ? sp.unc : []), ab = (k) => (u.has(k) ? "≈ " : "");
     const R = (k) => (Array.isArray(sp[k]) ? `${ab(k)}${this._spRange(k, sp[k])}` : "");
     const school = +sp.school > 1 ? `Groups Of ${sp.school}+` : sp.temp && sp.temp !== "peaceful" ? "Fine Alone" : "Fine Alone Or In Pairs"; // (a betta: "Fine Alone", never "In Pairs" beside "one male per tank")
     const FOOD = { Carnivore: "Carnivore: Meaty Pellets, Frozen Or Live Foods", Omnivore: "Omnivore: Flakes, Pellets And Some Frozen", Herbivore: "Herbivore: Algae Wafers And Veggies", "Algae Grazer": "Algae Grazer: Algae, Plus Wafers", Insectivore: "Insectivore: Small Insects And Live Foods", Planktivore: "Planktivore: Small Frozen Or Live Foods", Detritivore: "Detritivore: Leftovers, Wafers And Biofilm" };
@@ -5679,10 +5686,10 @@ class FishRoomCard extends RoomCardBase {
     const tc = (v) => String(v || "").replace(/(^|[\s-])([a-z])/g, (m, a, c) => a + c.toUpperCase());
     const flags = [sp.nip ? "Nips Fins" : "", sp.lf ? "Long Fins (Keep Away From Fin-Nippers)" : "", sp.pred ? "Eats Small Fish Or Shrimp" : "", sp.tiny ? "Small Enough To Be Eaten" : ""].filter(Boolean);
     const rows = [["Water", water], ["Temp", R("t")], ["pH", R("ph")], ["GH", R("gh")], ["KH", R("kh")], ["Salinity", R("sg")], ["Adult Size", sp.sz ? `${ab("sz")}${fmtNum(sp.sz)} In` : ""], ["Smallest Tank", sp.tank ? `${ab("tank")}${fmtNum(sp.tank)} Gal` : ""], ["Temperament", tc(sp.temp)], ["Group", school], ["Diet", FOOD[sp.diet] || sp.diet], ["Care", sp.care], ["Watch For", flags.join(" · ")]];
-    return `<div class="spcard" role="region" aria-label="Care Card: ${esc(sp.n)}"><div class="plhh"><span><b>${esc(sp.n)}</b><br><i class="muted small">${esc(sp.sci || "")}</i></span><button type="button" class="link" id="spclose">Close</button></div>
+    return `<div class="spcard" role="region" aria-label="Care Card: ${esc(sp.n)}"><div class="plhh"><span><b>${esc(sp.n)}</b><br><i class="muted small">${esc(sp.sci || "")}</i></span>${gd ? "" : `<button type="button" class="link" id="spclose">Close</button>`}</div>
       ${sp.note ? `<div class="spnote">${esc(sp.note)}</div>` : ""}
       <div class="spgrid">${rows.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("")}</div>
-      <div class="muted small">Typical ranges from common care guides${u.size ? "; ≈ marks values the guides agree on less" : ""}. Not linked right? Change it in ✏️ Edit.</div>${(() => { const S = this._sp(), src = S && S.sources ? S.sources(sp) : null; return src && src.line ? `<div class="muted small spsrc">${esc(src.line)}</div>` : ""; })()}</div>`;
+      <div class="muted small">Typical ranges from common care guides${u.size ? "; ≈ marks values the guides agree on less" : ""}.${gd ? "" : " Not linked right? Change it in ✏️ Edit."}</div>${(() => { const S = this._sp(), src = S && S.sources ? S.sources(sp) : null; return src && src.line ? `<div class="muted small spsrc">${esc(src.line)}</div>` : ""; })()}${gd ? "" : this._sgdBtn(`sp:${sp.id}`, sp.n)}</div>`;
   }
   // under the tank popup's livestock: the care card open, matches to accept, and the tips
   _spTipsHtml(t) {

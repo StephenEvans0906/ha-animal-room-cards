@@ -108,5 +108,88 @@
     return [names.length ? `Sources: ${names.join(", ")}` : "", when].filter(Boolean).join(" · ");
   }
   const GROUPS = ["Snake", "Lizard", "Gecko", "Chameleon", "Turtle", "Tortoise", "Frog", "Salamander", "Caecilian"];
-  return { data, ready, byId, search, match, fill, card, score, key, STAGES, GROUPS, SRC, sources, sourceLine, rng, days, _reset: () => { DATA = null; } };
+
+  // "Can Share An Enclosure?": read from the entry's own words (note, temperament, enclosure), else a careful line for its
+  // group. kind: "alone" | "group" | "pairs" | "unknown". Never says two different species can share. Test: test1298.js.
+  const sentences = (s) => (String(s || "").match(/[^.!?]+[.!?]*/g) || []).map((x) => x.trim()).filter(Boolean);
+  const ALONE = /\b(house[sd]? (it )?alone|kept alone|keep (it )?alone|one per enclosure|solitary|singly)\b/i;
+  const ONE_MALE = /\bone male per\b/i;
+  const CAUTION = /\b(cannibal\w*|eat other snakes|eats anything that fits|territori\w*|bull(y|ies)|males may fight|fight|squabble|aggressive toward other)\b/i;
+  const GROUPISH = /\b(groups?|colony|social|per extra)\b/i;
+  const PAIRISH = /\bpair\b/i;
+  const SOLO_LINE = {
+    Snake: "Snakes are best housed one per enclosure: sharing adds stress, feeding fights and the risk of one eating the other.",
+    Lizard: "Most lizards are housed one per enclosure, since males are often territorial and sharing adds stress.",
+    Gecko: "Most geckos are housed one per enclosure, since males are often territorial and sharing adds stress.",
+    Chameleon: "Chameleons are housed one per enclosure, since sharing adds stress.",
+    Turtle: "Most keepers house one per enclosure, since sharing can lead to bullying and competition for food.",
+    Tortoise: "Most keepers house one per enclosure, since sharing can lead to bullying and competition for food.",
+  };
+  const SEP = "Keep species separate.";
+  function share(e) {
+    if (!e) return { kind: "unknown", title: "No Grouping Note", reason: "This species isn't in the guide." };
+    const said = [...sentences(e.note), ...sentences(e.temp)];
+    const pick = (re) => said.filter((s) => re.test(s));
+    const both = (list) => [...new Set(list)].join(" ");
+    const alone = pick(ALONE), oneMale = pick(ONE_MALE), caution = pick(CAUTION);
+    const encl = String(e.encl || "");
+    if (alone.length) return { kind: "alone", title: "Best Kept Alone", reason: both([...alone, ...caution]) };
+    if (oneMale.length) return { kind: "alone", title: "One Male Per Enclosure", reason: both([...oneMale, ...caution, SEP]) };
+    const grp = pick(GROUPISH), pr = pick(PAIRISH), enclGroup = GROUPISH.test(encl) ? [`Enclosure: ${encl}.`] : [];
+    if (grp.length || enclGroup.length) return { kind: "group", title: "Can Live In A Group", reason: both([...grp, ...pr, ...enclGroup, ...caution, SEP]) };
+    if (pr.length) return { kind: "pairs", title: "Can Live As A Pair", reason: both([...pr, ...caution, SEP]) };
+    if (SOLO_LINE[e.g]) return { kind: "alone", title: "Best Kept Alone", reason: both([...caution, SOLO_LINE[e.g]]) };
+    if (caution.length) return { kind: "alone", title: "Best Kept Alone", reason: both(caution) };
+    return { kind: "unknown", title: "No Grouping Note", reason: `This guide has no note on keeping more than one together. ${SEP} Check a care sheet for this species before adding a second.` };
+  }
+
+  // Compare 2 Species: the same rows for both, a differs flag per row, and for ranges the overlap (or "No Overlap").
+  // Test: test1299.js.
+  function overlap(a, b, u) {
+    const x = pair(a), y = pair(b); if (!x || !y) return "";
+    const lo = Math.max(x[0], y[0]), hi = Math.min(x[1], y[1]);
+    return lo > hi ? "No Overlap" : `Overlap ${rng([lo, hi], u)}`;
+  }
+  function compare(a, b) {
+    if (!a || !b) return [];
+    const size = (e) => (pair(e.len) ? `${rng(e.len)} in${e.lenU === "svl" ? " (Snout To Vent)" : e.lenU === "shell" ? " (Shell)" : ""}` : "");
+    const uvb = (e) => `${e.uvb || ""}${e.zone ? ` (Ferguson Zone ${e.zone})` : ""}`;
+    const R = (label, f, ov) => {
+      const va = f(a) || "—", vb = f(b) || "—";
+      return { label, a: va, b: vb, differs: va !== vb, overlap: ov ? ov() : "" };
+    };
+    return [
+      R("Group", (e) => [e.g, e.hab].filter(Boolean).join(" · ")),
+      R("Day Temp", (e) => rng(e.day, " °F"), () => overlap(a.day, b.day, " °F")),
+      R("Night Temp", (e) => rng(e.night, " °F"), () => overlap(a.night, b.night, " °F")),
+      R("Basking", (e) => (e.bask ? rng(e.bask, " °F") : "None Needed"), () => overlap(a.bask, b.bask, " °F")),
+      R("Humidity", (e) => (e.rh ? rng(e.rh, "%") : "Fully Aquatic"), () => overlap(a.rh, b.rh, "%")),
+      R("Adult Size", size, () => (a.lenU === b.lenU ? overlap(a.len, b.len, " in") : "")),
+      R("Enclosure Minimum", (e) => e.encl || ""),
+      R("Diet", (e) => e.diet || ""),
+      R("Feeding (Adult)", (e) => (e.feed ? days(e.feed.adult) : "")),
+      R("Temperament", (e) => e.temp || ""),
+      R("Level", (e) => e.lvl || ""),
+      R("Lifespan", (e) => (pair(e.life) ? `${rng(e.life)} Years` : ""), () => overlap(a.life, b.life, " Years")),
+      R("UVB", uvb),
+    ];
+  }
+
+  // the Care Guide home: "Your Animals" (active animals' linked species with their names) and "Recently Viewed"
+  // (ids, newest first, no repeats, last 10). Test: test1300.js.
+  function yours(animals) {
+    const by = new Map();
+    for (const a of animals || []) {
+      const e = a && a.guide && byId(a.guide); if (!e) continue;
+      if (!by.has(e.id)) by.set(e.id, { e, names: [] });
+      by.get(e.id).names.push(a.name);
+    }
+    return [...by.values()].sort((x, y) => x.e.n.localeCompare(y.e.n));
+  }
+  const RECENT_MAX = 10;
+  function recentAdd(list, id) {
+    if (!id) return (list || []).slice(0, RECENT_MAX);
+    return [id, ...(Array.isArray(list) ? list : []).filter((x) => x !== id && typeof x === "string")].slice(0, RECENT_MAX);
+  }
+  return { data, ready, byId, search, match, fill, card, score, key, STAGES, GROUPS, SRC, sources, sourceLine, rng, days, share, compare, overlap, yours, recentAdd, RECENT_MAX, _reset: () => { DATA = null; } };
 });

@@ -240,3 +240,22 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .bigtext .studio .mt { flex: 1 1 calc(100% - 64px); }
 .bigtext .studio .sbadge { margin-left: 58px; }
 .frow .fn > span { display: block; } /* each freezer line on its own row ("… Each" then "Last Restock …") */
+/* care guide features: Can Share An Enclosure?, Compare 2 Species, Use These Settings (rapp.js shareHtml / compareHtml) */
+.gacts { margin: 4px 0 12px; }
+.gacts .qb { min-height: 48px; }
+.gsh { margin: 14px 2px 6px; font: 600 1rem/1.3 Georgia, serif; color: var(--sand); }
+.gshare { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card2); }
+.gshare .gsh { margin-top: 0; }
+.gshare p { margin: 4px 0; overflow-wrap: break-word; }
+.gshare.k-alone { border-left: 4px solid var(--warn); }
+.gshare.k-group, .gshare.k-pairs { border-left: 4px solid var(--ok); }
+.cmp { display: flex; flex-direction: column; gap: 6px; }
+.cmp-row { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.cmp-row.diff { border-color: var(--accent); background: rgba(240,163,68,.08); }
+.cmp-l { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.cmp-mark { font-size: .82rem; font-weight: 700; color: var(--soft); }
+.cmp-row.diff .cmp-mark { color: var(--accent); }
+.cmp-v { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 4px; }
+.cmp-v > div { flex: 1 1 9rem; min-width: 0; display: flex; flex-direction: column; overflow-wrap: break-word; }
+.cmp-o { margin-top: 4px; font-size: .86rem; color: var(--ok); font-weight: 600; }
+.cmp-o.none { color: var(--warn); }

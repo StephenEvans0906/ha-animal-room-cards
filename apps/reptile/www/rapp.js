@@ -322,7 +322,61 @@
   }
   function guideScreen() {
     if (!G()) loadGuide().then(() => render()).catch(() => toast("⚠️ Couldn't Open The Care Guide"));
-    return appbar("Care Guide", "", true) + `<main><label class="vh" for="g_q">Search</label><input id="g_q" type="search" value="${esc(ui.gq || "")}" placeholder="Search A Species" autocomplete="off"><div class="fchips" role="group" aria-label="Group">${[["", "All"]].concat((G() ? G().GROUPS : []).map((x) => [x, x + "s"])).map(([k, t]) => `<button type="button" data-act="ggroup" data-g="${esc(k)}" aria-pressed="${(ui.gg || "") === k}">${esc(t)}</button>`).join("")}</div><div id="glist">${guideList()}</div><p class="muted small">Long-term keeping ranges from public care sheets, kept conservative. "About" or "Approximate" marks values not yet confirmed in two sources. Picking a species for an animal fills its targets; you can change every one.</p></main>`;
+    return appbar("Care Guide", "", true) + `<main>${guideHome()}<label class="vh" for="g_q">Search</label><input id="g_q" type="search" value="${esc(ui.gq || "")}" placeholder="Search A Species" autocomplete="off"><div class="fchips" role="group" aria-label="Group">${[["", "All"]].concat((G() ? G().GROUPS : []).map((x) => [x, x + "s"])).map(([k, t]) => `<button type="button" data-act="ggroup" data-g="${esc(k)}" aria-pressed="${(ui.gg || "") === k}">${esc(t)}</button>`).join("")}</div><div id="glist">${guideList()}</div><p class="muted small">Long-term keeping ranges from public care sheets, kept conservative. "About" or "Approximate" marks values not yet confirmed in two sources. Picking a species for an animal fills its targets; you can change every one.</p></main>`;
+  }
+  // the Care Guide home: Your Animals (active animals' linked species) and Recently Viewed (this phone only)
+  const RECENT_KEY = "corkbark/guide.recent";
+  const recentIds = () => { try { const v = JSON.parse(W.localStorage.getItem(RECENT_KEY) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch (e) { return []; } };
+  const addRecent = (id) => { const g = G(); if (!g) return; try { W.localStorage.setItem(RECENT_KEY, JSON.stringify(g.recentAdd(recentIds(), id))); } catch (e) { /* private mode: no history kept */ } };
+  function guideHome() {
+    const g = G(); if (!g || !g.yours) return "";
+    const mine = g.yours(model.active), recent = recentIds().map((id) => g.byId(id)).filter(Boolean);
+    const row = (e, sub) => `<button type="button" class="grow" data-act="gshow" data-id="${esc(e.id)}"><b>${esc(e.n)}</b><span class="muted small">${sub}</span></button>`;
+    return (mine.length ? `<div class="sect gsect" role="heading" aria-level="2">Your Animals</div><div class="list">${mine.map((x) => row(x.e, esc(x.names.join(", ")))).join("")}</div>` : "")
+      + (recent.length ? `<div class="sect gsect" role="heading" aria-level="2">Recently Viewed</div><div class="list">${recent.map((e) => row(e, `<i>${esc(e.sci)}</i> · ${esc(e.g)}`)).join("")}</div>` : "")
+      + (mine.length || recent.length ? `<div class="sect gsect" role="heading" aria-level="2">All Species</div>` : "");
+  }
+  // "Can Share An Enclosure?" on a species page: what the guide's own words say (ReptileGuide.share)
+  function shareHtml(e) {
+    const g = G(); if (!g || !g.share) return "";
+    const r = g.share(e), icon = { alone: "🚫", group: "👥", pairs: "👫", unknown: "❔" }[r.kind] || "❔";
+    return `<div class="gshare k-${esc(r.kind)}"><h3 class="gsh">Can Share An Enclosure?</h3><p><b><span aria-hidden="true">${icon}</span> ${esc(r.title)}</b></p><p class="small">${esc(r.reason)}</p></div>`;
+  }
+  // Compare 2 Species: the search list, or both side by side (differences marked in words, not only color)
+  function compareList(e, q) {
+    const g = G(); if (!g) return "";
+    const r = (String(q || "").trim() ? g.search(q, { limit: 30 }) : g.search("", { group: e.g }).slice(0, 30)).filter((x) => x.id !== e.id);
+    if (!r.length) return `<p class="muted">No Species Found. Try Another Name.</p>`;
+    return `<div class="list">${r.map((x) => `<button type="button" class="grow" data-act="gcmp" data-id="${esc(x.id)}"><b>${esc(x.n)}</b><span class="muted small"><i>${esc(x.sci)}</i> · ${esc(x.g)}</span></button>`).join("")}</div>`;
+  }
+  function compareHtml(a, b) {
+    const g = G(); if (!g) return "";
+    const rows = g.compare(a, b), nd = rows.filter((r) => r.differs).length;
+    return `<p class="small">${nd} of ${rows.length} rows differ. Rows marked “≠ Differs” are not the same for both.</p><div class="cmp">${rows.map((r) => `<div class="cmp-row${r.differs ? " diff" : ""}"><div class="cmp-l"><b>${esc(r.label)}</b> <span class="cmp-mark">${r.differs ? "≠ Differs" : "= Same"}</span></div><div class="cmp-v"><div><span class="muted small">${esc(a.n)}</span><span>${esc(r.a)}</span></div><div><span class="muted small">${esc(b.n)}</span><span>${esc(r.b)}</span></div></div>${r.overlap ? `<div class="cmp-o${r.overlap === "No Overlap" ? " none" : ""}">${esc(r.overlap)}</div>` : ""}</div>`).join("")}</div>`;
+  }
+  // Use These Settings: which of an animal's settings the guide would change (only what fill() gives and the animal has)
+  function applyPlan(a, e) {
+    const g = G(), stage = a.stage && M.STAGE[a.stage] ? a.stage : "adult", f = g.fill(e, stage);
+    const rr = (r) => (Array.isArray(r) && r.length === 2 ? `${r[0]}–${r[1]}` : "Not Set"), rows = [], changes = {}, tgt = {};
+    for (const [k, label, unit] of M.TGT) {
+      if (!f.tgt[k]) continue;
+      const cur = M.rangeOf(a.tgt, k), nw = f.tgt[k], same = !!cur && cur[0] === nw[0] && cur[1] === nw[1];
+      rows.push({ label: `${label} (${unit})`, cur: rr(cur), nw: rr(nw), same }); if (!same) tgt[k] = nw.slice();
+    }
+    if (Object.keys(tgt).length) changes.tgt = tgt;
+    if (a.feedMode === "schedule" && f.feedDays) {
+      const same = +a.feedDays === f.feedDays;
+      rows.push({ label: `Feeds Every (${M.STAGE[stage]})`, cur: a.feedDays ? `${a.feedDays} Days` : "Not Set", nw: `${f.feedDays} ${f.feedDays === 1 ? "Day" : "Days"}`, same }); if (!same) changes.feedDays = f.feedDays;
+    }
+    if (f.preyPct && a.group === "snake") {
+      const cur = a.preyPct, same = !!cur && cur[0] === f.preyPct[0] && cur[1] === f.preyPct[1];
+      rows.push({ label: "Prey Size (% Of Body Weight)", cur: cur ? rr(cur) : "Not Set", nw: rr(f.preyPct), same }); if (!same) changes.preyPct = f.preyPct.slice();
+    }
+    return { stage, stageSet: !!(a.stage && M.STAGE[a.stage]), rows, changes, any: Object.keys(changes).length > 0 };
+  }
+  function applyCandidates(e) {
+    const ty = M.groupOf({ group: e.g });
+    return { linked: model.active.filter((a) => a.guide === e.id), same: model.active.filter((a) => a.guide !== e.id && a.group === ty) };
   }
   function guideCardHtml(e) {
     const g = G(); if (!g || !e) return "";
@@ -520,7 +574,30 @@
     }
     if (s.kind === "guide") {
       const e = G() && G().byId(s.id); if (!e) return sh("Care Guide") + `<p class="muted">This species isn't in the guide.</p>`;
-      return sh(e.n) + `<p class="muted"><i>${esc(e.sci)}</i>${e.syn && e.syn.length ? ` · Also: ${esc(e.syn.join(", "))}` : ""}</p>${guideCardHtml(e)}<p class="muted small">General keeping ranges, not veterinary advice. Watch your own animal and adjust.</p><div class="acts"><button type="button" class="btn acc" data-act="close">Done</button></div>`;
+      return sh(e.n) + `<p class="muted"><i>${esc(e.sci)}</i>${e.syn && e.syn.length ? ` · Also: ${esc(e.syn.join(", "))}` : ""}</p><div class="chips gacts"><button type="button" class="qb" data-act="gapply" data-id="${esc(e.id)}">🌡️ Use These Settings</button><button type="button" class="qb" data-act="gcompare" data-id="${esc(e.id)}">⚖️ Compare</button></div>${guideCardHtml(e)}${shareHtml(e)}<p class="muted small">General keeping ranges, not veterinary advice. Watch your own animal and adjust.</p><div class="acts"><button type="button" class="btn acc" data-act="close">Done</button></div>`;
+    }
+    if (s.kind === "gcompare") {
+      const g = G(), e = g && g.byId(s.id); if (!e) return sh("Compare") + `<p class="muted">This species isn't in the guide.</p>`;
+      const o = s.other && g.byId(s.other);
+      const back = `<button type="button" class="btn" data-act="gshow" data-id="${esc(e.id)}">‹ ${esc(e.n)}</button>`;
+      if (!o) return sh(`Compare ${e.n} With…`) + `<label class="vh" for="gc_q">Search</label><input id="gc_q" type="search" value="${esc(s.q || "")}" placeholder="Search A Species" autocomplete="off"><p class="muted small">${String(s.q || "").trim() ? "" : `Showing other ${esc(e.g.toLowerCase())} species first. Type to search all ${g.data().length}.`}</p><div id="gc_res">${compareList(e, s.q)}</div><div class="acts">${back}</div>`;
+      return sh(`${e.n} Vs ${o.n}`) + compareHtml(e, o) + `<p class="muted small">Guide ranges for each species. Never house two species together because their ranges overlap.</p><div class="acts">${back}<button type="button" class="btn" data-act="gcmpre" data-id="${esc(e.id)}">Pick Another</button><button type="button" class="btn acc" data-act="close">Done</button></div>`;
+    }
+    if (s.kind === "gapply") {
+      const g = G(), e = g && g.byId(s.id); if (!e) return sh("Use These Settings") + `<p class="muted">This species isn't in the guide.</p>`;
+      const back = `<button type="button" class="btn" data-act="gshow" data-id="${esc(e.id)}">‹ ${esc(e.n)}</button>`;
+      const a = s.animal && model.byId[s.animal];
+      if (!a) {
+        const c = applyCandidates(e), btn = (x) => `<button type="button" class="grow" data-act="gapick" data-id="${esc(x.id)}"><b>${esc(x.name)}</b><span class="muted small">${esc([x.species, x.stage && M.STAGE[x.stage]].filter(Boolean).join(" · ") || "No Species Set")}</span></button>`;
+        if (!c.linked.length && !c.same.length) return sh("Use These Settings") + `<p>No active ${esc(String(((M.GROUPS.find((x) => x[0] === M.groupOf({ group: e.g })) || [])[1]) || "animals").toLowerCase())} to use the ${esc(e.n)} guide on yet. Add one first, or pick this species when you add it.</p><div class="acts">${back}<button type="button" class="btn acc" data-act="addanimal">➕ Add An Animal</button></div>`;
+        return sh("Use These Settings") + `<p class="muted small">Pick the animal that should get the ${esc(e.n)} guide's temperatures, humidity and feeding. You see every change before it's saved.</p>${c.linked.length ? `<h3 class="gsh">Linked To ${esc(e.n)}</h3><div class="list">${c.linked.map(btn).join("")}</div>` : ""}${c.same.length ? `<h3 class="gsh">Other ${esc(((M.GROUPS.find((x) => x[0] === M.groupOf({ group: e.g })) || [])[1]) || "Animals")}</h3><div class="list">${c.same.map(btn).join("")}</div>` : ""}<div class="acts">${back}</div>`;
+      }
+      const p = applyPlan(a, e);
+      const rows = p.rows.map((r) => `<div class="cmp-row${r.same ? "" : " diff"}"><div class="cmp-l"><b>${esc(r.label)}</b> <span class="cmp-mark">${r.same ? "= Already Set" : "→ Changes"}</span></div><div class="cmp-v"><div><span class="muted small">Now</span><span>${esc(r.cur)}</span></div><div><span class="muted small">From The Guide</span><span>${esc(r.nw)}</span></div></div></div>`).join("");
+      const note = `<p class="muted small">${p.stageSet ? `Feeding is for ${esc(a.name)}'s life stage (${esc(M.STAGE[p.stage])}).` : `${esc(a.name)} has no life stage set, so feeding uses the adult guide.`}${a.feedMode !== "schedule" ? " Feeding isn't on a schedule for this animal, so it stays as it is." : ""} Everything else on ${esc(a.name)} stays as it is.</p>`;
+      if (!p.rows.length) return sh(`${a.name}: Use These Settings`) + `<p>The ${esc(e.n)} guide has no settings this animal can use.</p><div class="acts">${back}</div>`;
+      if (!p.any) return sh(`${a.name}: Use These Settings`) + `<div class="cmp">${rows}</div><p>${esc(a.name)} already has these settings.</p><div class="acts">${back}<button type="button" class="btn acc" data-act="close">Done</button></div>`;
+      return sh(`${a.name}: Use These Settings`) + `<div class="cmp">${rows}</div>${note}` + acts("Use These Settings");
     }
     if (s.kind === "restore") {
       return sh("Restore This Backup?") + `<p>${esc(s.info.counts.animals)} ${s.info.counts.animals === 1 ? "Animal" : "Animals"}, ${esc(s.info.counts.log)} Log Entries, ${esc(s.info.counts.freezer)} Feeder Sizes.</p><p class="warn">Everything on this phone now is replaced.</p>` + acts("Restore");
@@ -566,6 +643,7 @@
     const tw = $("a_tw"); if (tw) tw.addEventListener("change", () => { if (ui.sheet) ui.sheet.twTouched = true; });
     const sp = $("a_species"); if (sp) sp.addEventListener("change", () => { if (ui.sheet && !ui.sheet.id && !pressed("pickt")) typeDefaults(M.guessGroup(sp.value)); });
     const q = $("q_text"); if (q) q.addEventListener("input", () => { ui.sheet.q = q.value; $("q_res").innerHTML = searchHtml(q.value); });
+    const gq = $("gc_q"); if (gq) gq.addEventListener("input", () => { const e = G() && G().byId(ui.sheet.id); ui.sheet.q = gq.value; if (e) $("gc_res").innerHTML = compareList(e, gq.value); });
     const g = $("f_g"); if (g) g.addEventListener("input", () => { const n = +g.value.replace(/,/g, ""); $("f_oz").textContent = n > 0 ? `= ${M.g2oz(n)} oz` : ""; });
     const fzs = $("f_fz"), pb = $("f_pull"); if (fzs && pb) fzs.addEventListener("change", () => { pb.checked = !!fzs.value && fzs.value !== "__live"; });
     const sp2 = $("a_species");
@@ -664,6 +742,13 @@
         if (pull) { const r2 = logEntry({ type: "freezer", item: pull, kind: "pull", qty: 1, animal: a.name, date: dt.v }); if (!r2.ok) return { error: r2.error }; }
         return { msg: `Logged: ${a.name} ${label}${pull ? ` · ${fzName(pull)} Taken From The Freezer` : none ? ` · The Freezer Shows No ${none} Left: Recount Or Log A Purchase` : ""}` };
       });
+    }
+    if (s.kind === "gapply") {
+      const g = G(), e = g && g.byId(s.id), a = s.animal && model.byId[s.animal];
+      if (!e || !a) return sheetErr("Pick An Animal");
+      const p = applyPlan(a, e); if (!p.any) { closeSheet(); toast(`✅ ${a.name} Already Has These Settings`); return; }
+      // the same save path as Edit (ReptileLogic update, stamped), so sync and Undo match; Undo puts the old values back
+      return run(() => { const plan = L.update(db.forLogic(), { animal: a.name, changes: p.changes }, stamp()); if (!plan.result.ok) return { error: plan.result.error }; if (plan.updates[0]) plan.updates[0].item = a.uid; db.apply(plan); return { msg: `${a.name}: Care Settings From The ${e.n} Guide` }; });
     }
     if (s.kind === "animal") {
       const a = s.id ? model.byId[s.id] : null, name = M.titleCase(val("a_name").replace(/\s+/g, " "));
@@ -1065,7 +1150,11 @@
       case "pickq": case "picks": case "pickc": case "pickn": case "picksch": el.parentNode.querySelectorAll("button").forEach((b) => { const on = b === el; b.setAttribute("aria-pressed", on); }); break;
       case "guse": useGuide(id); break;
       case "pickst": el.parentNode.querySelectorAll("button").forEach((b) => { const on = b === el; b.setAttribute("aria-pressed", on); }); if (val("a_guide") && G()) useGuide(val("a_guide"), "stage"); break;
-      case "gshow": loadGuide().then((g) => { const e = g.byId(id); if (e) openSheet("guide", { id }); else toast("⚠️ That Species Isn't In The Guide"); }).catch(() => toast("⚠️ Couldn't Open The Care Guide")); break;
+      case "gshow": loadGuide().then((g) => { const e = g.byId(id); if (e) { openSheet("guide", { id }); addRecent(id); if (ui.more === "guide" && !ui.animal) render(); } else toast("⚠️ That Species Isn't In The Guide"); }).catch(() => toast("⚠️ Couldn't Open The Care Guide")); break;
+      case "gcompare": case "gcmpre": openSheet("gcompare", { id }); break;
+      case "gcmp": if (ui.sheet && ui.sheet.kind === "gcompare") openSheet("gcompare", { id: ui.sheet.id, other: id }); break;
+      case "gapply": openSheet("gapply", { id }); break;
+      case "gapick": if (ui.sheet && ui.sheet.kind === "gapply") openSheet("gapply", { id: ui.sheet.id, animal: id }); break;
       case "ggroup": ui.gg = el.dataset.g; render(); break;
       case "paysave": { const d = val("s_pay"), e = numIn("s_payevery", "Paid Every", { min: 7, max: 31, int: true }); if (!M.realDate(d)) { toast("⚠️ Payday: Pick A Date"); break; } if (e.err || e.v == null) { toast(`⚠️ ${e.err || "Paid Every: Enter A Number"}`); break; } const b0 = { ...db.settings }; run(() => { db.settings.payday = d; db.settings.payEvery = e.v; return { msg: `Payday Saved: Every ${e.v} Days From ${M.pretty(d)}` }; }, { close: false }).then((ok) => { if (!ok) db.settings = b0; }); break; }
       case "payclear": run(() => { delete db.settings.payday; return { msg: "Payday Cleared" }; }, { close: false }); break;
