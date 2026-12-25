@@ -89,6 +89,13 @@
 .iso-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
 .iso-btn.wide { width: 100%; }
 .iso-empty { text-align: center; padding: 28px 14px; }
+.iso-first { display: flex; flex-direction: column; gap: 8px; max-width: 26rem; margin: 6px auto 0; }
+.iso-first .iso-btn { width: 100%; }
+.iso-sample { border-color: var(--w-gold); }
+.iso-sample h2 { font-family: Georgia, serif; color: var(--w-gold); margin: 0 0 4px; font-size: 1.1em; }
+.iso-sample p { color: var(--w-soft); margin: 0 0 10px; }
+.iso-sample .iso-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.iso-sample .iso-btns .iso-btn { flex: 1 1 8rem; }
 .iso-empty .big { font-size: 2.6em; font-style: normal; }
 .iso-empty .hero { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 6px 22px rgba(0,0,0,.55); }
 .iso-empty h2 { font-family: Georgia, serif; color: var(--w-gold); margin: 8px 0 4px; font-weight: 600; }
@@ -162,6 +169,14 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const t = tab(card), n = c ? dueCount(card, c) : 0;
     return `<nav class="iso-nav" aria-label="Pages"><div class="in">${TABS.map(([k, nm]) => `<button data-tab="${k}" ${k === t ? 'aria-current="page"' : ""} ><span class="ic" aria-hidden="true">${ICONS[k]}</span><span class="tl">${nm}</span>${k === "today" && n ? `<span class="nb" aria-hidden="true">${n > 99 ? "99+" : n}</span><span class="iso-vh">, ${n} Due</span>` : ""}</button>`).join("")}</div></nav>`;
   }
+  // the sample banner (Colonies and Today) and the card under your first colony (once; Got It or a tap on it puts it away)
+  const appInfo = () => { const A = app(); return (A && A.info && A.info()) || {}; };
+  const samplesBar = () => appInfo().samples ? `<div class="iso-card iso-sample" role="note"><h2>🧪 You're Looking At Sample Colonies</h2><p>Made up to show how ${esc(((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, ""))} works. They stay on this phone, aren't in backup files and don't count toward your free colonies.</p><div class="iso-btns"><button class="iso-btn gold" data-app="samplesclear">Remove Samples</button><button class="iso-btn" data-app="sampleskeep">Keep Them</button></div></div>` : "";
+  const firstHint = (c) => {
+    const i = appInfo(); if (!app() || i.samples || i.hintSeen || c.live.length !== 1) return "";
+    const b = c.live[0];
+    return `<div class="iso-card iso-sample iso-hint" role="note"><h2>🎉 ${esc(b.summary)} Is In</h2><p>Tap 💧 when you mist and feed. Open the colony to log counts, mancae and sales. Today shows what's due.</p><div class="iso-btns"><button class="iso-btn gold" data-tend="${esc(b.summary)}">💧 Misted + Fed Today</button><button class="iso-btn" data-open="${esc(b.summary)}">Open ${esc(b.summary)}</button></div><div style="text-align:right;margin-top:8px"><button class="iso-btn" data-app="hintok">Got It</button></div></div>`;
+  };
   const emptyHtml = (icon, title, text, btn = "") => `<div class="iso-card iso-empty"><div class="big" aria-hidden="true">${icon}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${btn}</div>`;
 
   // the filters a big collection needs (only those with something in them, from 4 colonies up)
@@ -210,9 +225,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       const first = !c.archived.length;
       body = first
         ? `<div class="iso-card iso-empty"><img class="hero" src="icon-leaflitter.png" alt=""><h2>Welcome To ${esc(((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, ""))}</h2><p>Your isopod colonies, their care and their sales, kept on this phone.</p>
-          <ul class="iso-steps"><li><span aria-hidden="true">🌱</span>Add a species, or several bins at once</li><li><span aria-hidden="true">💧</span>Tap Misted + Fed when you tend them</li><li><span aria-hidden="true">📅</span>Today shows what's due, every day</li></ul>
-          <div class="iso-btns"><button class="iso-btn gold" id="addbtn">🌱 Add Species</button>${app() ? `<button class="iso-btn" data-app="samples">🧪 Try Sample Colonies</button>` : ""}</div>
-          <button class="iso-btn wide" data-isotool="bulk" style="margin-top:8px">📦 Add Several Bins</button></div>`
+          <ul class="iso-steps"><li><span aria-hidden="true">🌱</span>Add a colony: the species is all it needs</li><li><span aria-hidden="true">💧</span>Tap Misted + Fed when you tend them</li><li><span aria-hidden="true">📅</span>Today shows what's due, every day</li></ul>
+          <div class="iso-first"><button class="iso-btn gold wide" id="addbtn">🌱 Add Your First Colony</button>${app() ? `<button class="iso-btn wide" data-app="samples">🧪 Try With Sample Colonies</button>` : ""}<button class="iso-btn wide" data-isotool="bulk">📦 Add Several Bins At Once</button></div></div>`
         : emptyHtml("🪲", "No Active Colonies", "Every colony is archived. Add a species or open an archived one below.", `<div class="iso-btns"><button class="iso-btn" id="addbtn">🌱 Add Species</button></div>`);
     } else {
       const test = filterOf(card, c), counts = Object.fromEntries(FILTERS.map(([k]) => [k, c.live.filter(test[k]).length]));
@@ -224,7 +238,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       if (Bt) for (const b of c.live) { if ((b._d || {}).kind === "springtail") continue; const x = Bt.countOf(b); if (x.n != null) { tot += x.n; anyCount = true; } }
       const probs = counts.problem, due = dueCount(card, c) - probs; // (problems have their own box)
       const stats = `<div class="iso-stats"><div><b>${c.live.length}</b><span>${c.live.length === 1 ? "Colony" : "Colonies"}</span></div><div><b class="leaf">${anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—"}</b><span>Isopods</span></div><div><b class="${due ? "warn" : ""}">${due}</b><span>Due</span></div><div><b class="${probs ? "warn" : ""}">${probs}</b><span>${probs === 1 ? "Problem" : "Problems"}</span></div></div>`;
-      body = `${stats}<div class="iso-sum">${esc(c.summary)}</div>${chips}${s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;
+      body = `${samplesBar()}${stats}${firstHint(c)}<div class="iso-sum">${esc(c.summary)}</div>${chips}${s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;
     }
     return bar(card, "Colonies", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="addbtn" aria-label="Add Species">🌱<span class="ibt"> Add</span></button>` : ""}<button class="ib" data-isotool="tools" aria-label="Colony Tools">⋯</button>`, true)
       + `<div class="iso-wrap">${body}${card._archivedHtml(c.archived.map((x) => ({ key: x.summary, name: x.summary })))}</div>`
@@ -252,10 +266,10 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     try { next = card.dueSchedule(8).slice(1).filter((d) => d.named.length); } catch (e) { next = []; }
     const nextHtml = next.length ? `<div class="iso-card"><h2>🗓️ Coming Up</h2>${next.slice(0, 7).map((d) => `<div class="iso-row"><span class="nm"><b>${esc(ARC.prettyShort ? ARC.prettyShort(d.date) : d.date)}</b><small>${esc(d.named.join(" · "))}</small></span></div>`).join("")}</div>` : "";
     const body = !c.live.length
-      ? emptyHtml("📅", "Nothing Due Yet", "Once you add a colony, what needs misting, feeding and topping up shows here each day.", `<div class="iso-btns"><button class="iso-btn" data-tab="colonies">🪲 Go To Colonies</button></div>`)
+      ? emptyHtml("📅", "Nothing Due Yet", "Once you add a colony, what needs misting, feeding and topping up shows here each day.", `<div class="iso-btns"><button class="iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`)
       : (cards.length ? cards.join("") : emptyHtml("🌿", "All Caught Up", "Every colony is tended. Nice work.")) + nextHtml;
     return bar(card, "Today", c.live.length ? `<button class="ib" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>💧 Tend All</button>` : "")
-      + `<div class="iso-wrap">${body}</div>`;
+      + `<div class="iso-wrap">${samplesBar()}${body}</div>`;
   }
 
   function logPage(card, c) {
@@ -266,7 +280,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const list = all.slice(0, n).map((p) => p.item);
     const body = all.length
       ? `<div class="iso-card">${card._logList(I_LOG, list, [])}${all.length > n ? `<button class="iso-btn wide" id="isologmore">Show More (${all.length - n} Older)</button>` : ""}</div>`
-      : emptyHtml("📝", "Nothing Logged Yet", "Misting, feeding, counts, splits, sales and problems you log show here, newest first.", c.live.length ? `<div class="iso-btns"><button class="iso-btn" id="isofab2">📝 Log Something</button></div>` : "");
+      : emptyHtml("📝", "Nothing Logged Yet", "Misting, feeding, counts, splits, sales and problems you log show here, newest first.", c.live.length ? `<div class="iso-btns"><button class="iso-btn" id="isofab2">📝 Log Something</button></div>` : `<div class="iso-btns"><button class="iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`);
     return bar(card, "Log", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="isofab3" aria-label="Log Something">➕</button>` : ""}`) + `<div class="iso-wrap">${body}</div>`;
   }
 
@@ -286,7 +300,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const A = app(), info = (A && A.info && A.info()) || {};
     const row = (attrs, icon, title, sub = "") => `<button class="iso-row" ${attrs}><span aria-hidden="true">${icon}</span><span class="nm">${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ""}</span><span class="chev" aria-hidden="true">›</span></button>`;
     const sup = card._supplyState ? card._supplyState() : { n: 0 };
-    const pro = info.pro ? "" : `<div class="iso-card iso-more iso-pro">${row('data-app="pro"', "⭐", info.proName || "Pro", info.limitText || "")}</div>`;
+    // (before the first colony of your own the Pro row talks no limits: value first; it stays for restoring a purchase)
+    const pro = info.pro ? "" : `<div class="iso-card iso-more iso-pro">${row('data-app="pro"', "⭐", info.proName || "Pro", A && !info.realColonies && !info.samples ? "Restore a purchase or see what Pro adds" : info.limitText || "")}</div>`;
     return bar(card, "More", "") + `<div class="iso-wrap">
       ${pro}
       <div class="iso-card"><h2>🧺 Supplies</h2>${sup.n ? card._suppliesHtml() : `<div class="muted">Keep leaf litter, substrate, moss, calcium and food here, with a low mark.</div>`}${sup.n ? "" : `<div class="iso-btns"><button class="iso-btn" id="supadd">➕ Add Supply</button></div>`}</div>
@@ -409,6 +424,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     });
     r.getElementById("isocorkbark")?.addEventListener("click", () => card._toast("🦎 Corkbark Is Coming Soon: Watch For It On Google Play"));
     r.querySelectorAll("[data-app]").forEach((el) => el.addEventListener("click", () => { const A = app(); if (A && A.action) A.action(el.dataset.app, card); }));
+    // a tap on the first-colony card's buttons puts it away (once per phone)
+    r.querySelectorAll(".iso-hint [data-tend], .iso-hint [data-open]").forEach((el) => el.addEventListener("click", () => { const A = app(); if (A && A.action) A.action("hintseen", card); }));
     // the build line: tapped 7 times it tells the app (the owner-only Home Assistant link, when the app has one)
     /*@test*/
     const ver = r.getElementById("isover");
