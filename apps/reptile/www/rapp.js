@@ -492,7 +492,7 @@
     const feeds = a.feedMode !== "none", amph = a.group === "amphibian";
     const qs = [feeds && q("fed", "🍽️", "Fed"), feeds && !amph && q("refuse", "🙅", "Refused"), amph && q("reading", "💧", "Humidity"), a.trackWeight && q("weight", "⚖️", "Weigh"), hasShed(a) && q("shed", "🐍", "Shed"), hasBlue(a) && q("blue", "🔵", "In Blue"), q("care", "💦", "Care"), !amph && q("reading", "🌡️", "Temp / RH"), q("note", "📝", "Note"), q("more", "➕", "More")].filter(Boolean);
     const quick = a.archived ? "" : `<div class="qgrid" style="--cols:${qs.length <= 5 ? qs.length : Math.ceil(qs.length / 2)}">${qs.join("")}</div>`;
-    const tabs = `<div class="tabs" role="tablist">${[["overview", "Overview"], ["growth", "Growth"], ["history", "History"], ["details", "Details"]].map(([k, t]) => `<button type="button" role="tab" aria-selected="${ui.atab === k}" data-act="atab" data-t="${k}">${t}</button>`).join("")}</div>`;
+    const tabs = `<div class="tabs" role="tablist">${[["overview", "Overview"], RS() && ["growth", "Growth"], ["history", "History"], ["details", "Details"]].filter(Boolean).map(([k, t]) => `<button type="button" role="tab" aria-selected="${ui.atab === k}" data-act="atab" data-t="${k}">${t}</button>`).join("")}</div>`;
     let body = "";
     if (ui.atab === "overview") {
       const lf = a.lastFeed, ls = a.lastShed;
@@ -515,22 +515,22 @@
         const p = a.preySize, rng = `${p.lo}–${p.hi}%`, aim = `${M.fmtG(p.aim[0])}–${M.fmtG(p.aim[1])} g (${M.g2oz(p.aim[0])}–${M.g2oz(p.aim[1])} oz)`;
         body += `<div class="sect" role="heading" aria-level="2">Prey Size</div><div class="card"><div class="kv">${p.preyG ? `<span>Last Prey</span><span>${esc(M.fmtWeight(p.preyG))}${p.from === "freezer" ? " (Feeder Size)" : ""}</span><span>Of Body Weight</span><span class="${p.state === "ok" ? "ok" : "warn"}"><b>${Math.round(p.pct)}%</b> ${p.state === "up" ? "· ⬆️ Time To Size Up" : p.state === "big" ? "· ⚠️ Prey Too Big" : "· ✅ On Target"}</span>` : `<span>Last Prey</span><span>No Prey Weight Yet</span>`}<span>Target</span><span>${rng} Of ${esc(M.fmtWeight(p.w))}${p.own ? "" : ` (${a.stage === "baby" || a.stage === "juv" ? "Growing" : "Adult"} Rule)`}</span><span>Aim For</span><span>${esc(aim)}</span></div>${M.daysBetween(p.wDate, model.today) > 45 ? `<p class="muted small">Weight is from ${esc(M.pretty(p.wDate, model.today))}: weigh again for a better check.</p>` : ""}</div>`;
       }
-      if (a.trackWeight && a.weights.length >= 2) body += `<div class="sect" role="heading" aria-level="2">Weight</div><div class="card">${a.growth ? `<div class="small ${a.growth.word === "Down" ? "warn" : "ok"}">${a.growth.word === "Up" ? "📈" : a.growth.word === "Down" ? "📉" : "➖"} ${esc(a.growth.text)}</div>` : ""}${weightChart(a.weights)}<button type="button" class="link" data-act="atab" data-t="growth">See Growth Charts ›</button></div>`;
+      if (a.trackWeight && a.weights.length >= 2) body += `<div class="sect" role="heading" aria-level="2">Weight</div><div class="card">${a.growth ? `<div class="small ${a.growth.word === "Down" ? "warn" : "ok"}">${a.growth.word === "Up" ? "📈" : a.growth.word === "Down" ? "📉" : "➖"} ${esc(a.growth.text)}</div>` : ""}${weightChart(a.weights)}${RS() ? `<button type="button" class="link" data-act="atab" data-t="growth">See Growth Charts ›</button>` : ""}</div>`;
       if (hasShed(a) && (a.sheds.length || a.status === "blue")) body += `<div class="sect" role="heading" aria-level="2">Sheds</div><div class="card"><div class="kv">${a.status === "blue" ? `<span>Now</span><span class="blue">🔵 In Blue Since ${esc(M.pretty(a.blueSince, model.today))}</span>` : ""}${a.lastShed ? `<span>Last Shed</span><span>${esc(M.ago(a.lastShed.d.date, model.today))} · ${esc(M.QUALITY[a.lastShed.d.quality] || "Not Noted")}</span>` : ""}<span>Average</span><span>${a.shedAvg ? `Every ~${a.shedAvg} Days` : "Needs Two Sheds"}</span>${a.badShed ? `<span>Flag</span><span class="warn">⚠️ Retained Shed</span>` : ""}</div>${a.sheds.length ? `<div class="chips" style="margin-top:8px">${a.sheds.slice(-6).reverse().map((x) => `<span class="chip ${M.BADSHED.includes(x.quality) ? "warn" : ""}">${esc(M.pretty(x.date, model.today))}${x.gap ? ` · ${x.gap}d` : ""}${M.BADSHED.includes(x.quality) ? ` · ${esc(M.QUALITY[x.quality])}` : ""}</span>`).join("")}</div>` : ""}</div>`;
       if (BR) body += BR.animalHtml(a);
       if (a.guide) body += `<button type="button" class="btn wide" data-act="gshow" data-id="${esc(a.guide)}">📖 ${esc(a.species || "Species")} Care Guide</button>`;
       if (a.careDue.length) body += `<div class="sect" role="heading" aria-level="2">Care Schedule</div>` + a.careDue.map((c) => `<div class="trow s-${c.isDue ? (c.late > 0 ? "late" : "due") : "ok"}"><div class="tt"><div class="tn">${esc(c.name)}</div><div class="tx">Every ${c.every} ${c.every === 1 ? "Day" : "Days"} · ${c.isDue ? (c.late > 0 ? `${c.late} ${c.late === 1 ? "Day" : "Days"} Late` : "Due Today") : `Next ${esc(M.pretty(c.due, model.today))}`}</div></div>${a.archived ? "" : `<div class="tdo"><button type="button" class="qb ${c.isDue ? "acc" : ""}" data-act="caredone" data-id="${esc(a.id)}" data-care="${esc(c.k)}">Done</button></div>`}</div>`).join("");
       body += lightingHtml(a);
       if (a.gearList.length) body += `<div class="sect" role="heading" aria-level="2">Gear</div>` + a.gearList.map((g) => `<div class="trow s-${g.isDue ? (g.late > 0 ? "late" : "due") : "ok"}"><div class="tt"><div class="tn">${esc(g.name)}</div><div class="tx">${g.every ? `Every ${g.every} Days · ` : ""}${g.last ? `Last ${esc(M.pretty(g.last, model.today))}` : "Not Logged Yet"}${g.due ? ` · ${g.isDue ? (g.late > 0 ? `${g.late} ${g.late === 1 ? "Day" : "Days"} Late` : "Due Today") : `Next ${esc(M.pretty(g.due, model.today))}`}` : ""}</div></div>${a.archived ? "" : `<div class="tdo"><button type="button" class="qb ${g.isDue ? "acc" : ""}" data-act="gearrep" data-id="${esc(a.id)}" data-g="${esc(g.name)}">Replaced</button></div>`}</div>`).join("");
-    } else if (ui.atab === "growth") {
+    } else if (ui.atab === "growth" && RS()) {
       body += growthHtml(a);
     } else if (ui.atab === "history") {
       body += logRows(a.logs.slice().reverse().slice(0, 200), { noAnimal: true, empty: "Nothing Logged Yet For This Animal" });
     } else {
       const rows = [["Species", a.species], ["Sex", a.sex], ["Morph", a.morph], ["Hets", a.hets], ["Prey", a.prey], ["Freezer Feeder", fzName(a.freezerItem)], ["Life Stage", M.STAGE[a.stage] || ""], ["Type", (M.GROUPS.find((g) => g[0] === a.group) || M.GROUPS[4])[2]], ["Feeding", a.feedMode === "none" ? "Not Tracked" : a.feedMode === "log" ? "Logged, No Schedule" : `Every ${a.feedDays || 7} Days${a.payday ? ` · ${M.WEEKDAYS[model.pay ? model.pay.weekday : 6]} After Payday` : ""}`], ["Weight", a.trackWeight ? "Tracked" : "Not Tracked"], ...a.targets.map((t) => [t.label, fmtRange(t)]), ["Prey Size Target", a.preyPct ? `${a.preyPct[0]}–${a.preyPct[1]}% Of Body Weight` : ""], ["Enclosure", a.enclosure], ["Hatched", M.realDate(a.hatched) ? M.pretty(a.hatched) + ", " + a.hatched.slice(0, 4) : ""], ["Acquired", M.realDate(a.acquired) ? M.pretty(a.acquired) + ", " + a.acquired.slice(0, 4) : a.acquired], ["Breeder / Source", a.source], ...(BR ? BR.detailRows(a) : []), ["Quarantine", a.qSince ? `Since ${M.pretty(a.qSince)}, ${a.qSince.slice(0, 4)} (${a.qDays || 60} Days)${a.qEnded ? ", Ended" : ""}` : ""], ["Gear", (a.gear || []).map((g) => g.name + (g.every ? ` (Every ${g.every} Days)` : "")).join(", ")], ["Bulbs", a.bulbList.map((b) => b.label).join(", ")], ["Notes", a.notes]].filter((r) => r[1]);
-      body += `<div class="card"><div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${esc(v)}</span>`).join("")}</div></div>${brumPastHtml(a)}<button type="button" class="btn wide" data-act="vetopen" data-id="${esc(a.id)}">🩺 Vet Sheet</button>${a.archived ? "" : `${a.bulbList.length < M.BULB_MAX ? `<button type="button" class="btn wide" data-act="bulbadd" data-id="${esc(a.id)}">💡 Add A UVB Or Heat Bulb</button>` : ""}${a.brum ? "" : `<button type="button" class="btn wide" data-act="brumstart" data-id="${esc(a.id)}">❄️ Start Brumation</button>`}`}<button type="button" class="btn wide" data-act="editanimal" data-id="${esc(a.id)}">✏️ Edit Details</button><button type="button" class="btn wide" data-act="photo" data-id="${esc(a.id)}">📷 ${photos[a.id] ? "Change Photo" : "Add A Photo"}</button>${a.archived ? `<button type="button" class="btn wide" data-act="unarchive" data-id="${esc(a.id)}">Bring Back From Archive</button>` : `<button type="button" class="btn wide ${ui.open === "arch:" + a.id ? "arm" : ""}" data-act="archive" data-id="${esc(a.id)}">${ui.open === "arch:" + a.id ? "Tap Again To Archive" : "🗃️ Archive"}</button>`}<button type="button" class="btn wide ${ui.open === "delanimal:" + a.id ? "arm" : "danger"}" data-act="delanimal" data-id="${esc(a.id)}">${ui.open === "delanimal:" + a.id ? `Tap Again: Delete ${esc(a.name)} And Its History` : "🗑️ Delete Animal"}</button>`;
+      body += `<div class="card"><div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${esc(v)}</span>`).join("")}</div></div>${brumPastHtml(a)}<button type="button" class="btn wide" data-act="vetopen" data-id="${esc(a.id)}">🩺 Vet Sheet</button>${a.archived ? "" : `${a.bulbList.length < M.BULB_MAX ? `<button type="button" class="btn wide" data-act="bulbadd" data-id="${esc(a.id)}">💡 Add A UVB Or Heat Bulb</button>` : ""}${a.brum ? "" : `<button type="button" class="btn wide" data-act="brumstart" data-id="${esc(a.id)}">❄️ Start Brumation</button>`}`}<button type="button" class="btn wide" data-act="editanimal" data-id="${esc(a.id)}">✏️ Edit Details</button>${encMates(a).length ? `<button type="button" class="btn wide" data-act="shareenc" data-id="${esc(a.id)}">📸 Share Whole Enclosure (${encMates(a).length} Animals)</button>` : ""}<button type="button" class="btn wide" data-act="photo" data-id="${esc(a.id)}">📷 ${photos[a.id] ? "Change Photo" : "Add A Photo"}</button>${a.archived ? `<button type="button" class="btn wide" data-act="unarchive" data-id="${esc(a.id)}">Bring Back From Archive</button>` : `<button type="button" class="btn wide ${ui.open === "arch:" + a.id ? "arm" : ""}" data-act="archive" data-id="${esc(a.id)}">${ui.open === "arch:" + a.id ? "Tap Again To Archive" : "🗃️ Archive"}</button>`}<button type="button" class="btn wide ${ui.open === "delanimal:" + a.id ? "arm" : "danger"}" data-act="delanimal" data-id="${esc(a.id)}">${ui.open === "delanimal:" + a.id ? `Tap Again: Delete ${esc(a.name)} And Its History` : "🗑️ Delete Animal"}</button>`;
     }
-    return `<div class="apage">${appbar(a.name, `<button type="button" class="tbtn icon" data-act="sharea" data-id="${esc(a.id)}" aria-label="Share ${esc(a.name)}">📸</button>` + (a.archived ? "" : `<button type="button" class="tbtn" data-act="editanimal" data-id="${esc(a.id)}" aria-label="Edit ${esc(a.name)}">✏️</button>`), true)}<main>${photos[a.id] ? `<div class="hero">${photoHtml(a, true)}</div>` : `<div class="hero nophoto"><span class="noph" aria-hidden="true">${emoji(a)}</span>${a.archived ? "" : `<button type="button" class="btn" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`}</div>`}<div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}${quick}${tabs}${body}</main></div>`;
+    return `<div class="apage">${appbar(a.name, (RS() ? `<button type="button" class="tbtn icon" data-act="sharea" data-id="${esc(a.id)}" aria-label="Share ${esc(a.name)}">📸</button>` : "") + (a.archived ? "" : `<button type="button" class="tbtn" data-act="editanimal" data-id="${esc(a.id)}" aria-label="Edit ${esc(a.name)}">✏️</button>`), true)}<main>${photos[a.id] ? `<div class="hero">${photoHtml(a, true)}</div>` : `<div class="hero nophoto"><span class="noph" aria-hidden="true">${emoji(a)}</span>${a.archived ? "" : `<button type="button" class="btn" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`}</div>`}<div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}${quick}${tabs}${body}</main></div>`;
   }
   function weightChart(ws) {
     const pts = ws.slice(-24), w = 320, h = 120, pad = 18;
@@ -588,34 +588,42 @@
 
   // ---------- Share Animal: a picture of one animal to post (free, like Siphon's Share Tank) ----------
   const SHARE_KEY = "corkbark_share_v1";
-  const shareCfg = () => { let c = {}; try { c = JSON.parse(W.localStorage.getItem(SHARE_KEY) || "{}") || {}; } catch (e) { c = {}; } return { layout: c.layout === "story" ? "story" : "square", theme: c.theme === "sand" ? "sand" : "forest", show: { ...RS().DEFAULT_SHOW, ...(c.show && typeof c.show === "object" ? c.show : {}) } }; };
-  const saveShareCfg = (c) => { try { W.localStorage.setItem(SHARE_KEY, JSON.stringify({ layout: c.layout, theme: c.theme, show: c.show })); } catch (e) { /* a preference only */ } };
+  const shareCfg = () => { let c = {}; try { c = JSON.parse(W.localStorage.getItem(SHARE_KEY) || "{}") || {}; } catch (e) { c = {}; } return { layout: c.layout === "story" ? "story" : "square", theme: c.theme === "sand" ? "sand" : "forest", show: { ...RS().DEFAULT_SHOW, ...(c.show && typeof c.show === "object" ? c.show : {}) }, encShow: { ...RS().ENC_DEFAULT, ...(c.encShow && typeof c.encShow === "object" ? c.encShow : {}) } }; };
+  const saveShareCfg = (c) => { try { W.localStorage.setItem(SHARE_KEY, JSON.stringify({ layout: c.layout, theme: c.theme, show: c.show, encShow: c.encShow })); } catch (e) { /* a preference only */ } };
+  const encMates = (a) => (RS() ? RS().mates(model.animals, a) : []);
   function shareFacts(s) {
     const a = model.byId[s.id]; if (!a) return null;
+    if (s.what === "enc") { const m = encMates(a); if (m.length) return RS().encFacts(m, { today: model.today, show: s.encShow, photos }); }
     const e = a.guide && G() ? G().byId(a.guide) : null;
     return RS().facts(a, { today: model.today, show: s.show, sci: e ? e.sci : "", photo: photos[a.id] || "" });
   }
-  function openShare(id) {
-    const go2 = () => { if (model.byId[id]) openSheet("share", { id, ...shareCfg() }); };
+  function openShare(id, what) {
+    const go2 = () => { if (model.byId[id]) openSheet("share", { id, what: what === "enc" ? "enc" : "animal", ...shareCfg() }); };
     const a = model.byId[id];
     if (a && a.guide) loadGuide().then(go2, go2); else go2();
   }
   function shareSheet(s) {
     const a = model.byId[s.id]; if (!a) return sh("Share") + `<p class="muted">This animal is gone.</p>`;
+    const mates = encMates(a), enc = s.what === "enc" && mates.length > 0;
     const f = shareFacts(s), b = RS().build(f, { layout: s.layout, theme: s.theme, emoji: emoji(a) });
     const chip = (act, v, on, t, sub) => `<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${on}">${esc(t)}${sub ? ` <span class="cnt">${esc(sub)}</span>` : ""}</button>`;
-    return sh(`Share ${a.name}`) + `<div class="sprev ${s.layout}" role="img" aria-label="Preview: ${esc([f.name, f.species, ...f.tiles.map((t) => `${t.label} ${t.value}`)].join(", "))}">${RS().svg(b)}</div>`
-      + `<div class="small muted">Format</div><div class="fchips" role="group" aria-label="Format">${Object.entries(RS().LAYOUTS).map(([k, L]) => chip("shlay", k, s.layout === k, L.name, L.hint)).join("")}</div>`
+    const togs = enc ? RS().ENC_TOGGLES : RS().TOGGLES, show = enc ? s.encShow : s.show;
+    const whatRow = mates.length ? `<div class="small muted">Share</div><div class="fchips" role="group" aria-label="Share">${chip("shwhat", "animal", !enc, a.name)}${chip("shwhat", "enc", enc, "Whole Enclosure", `${mates.length} Animals`)}</div>` : "";
+    const noPhoto = enc ? !mates.some((x) => photos[x.id]) : !photos[a.id];
+    return sh(`Share ${enc ? f.name : a.name}`) + `<div class="sprev ${s.layout}" role="img" aria-label="Preview: ${esc([f.name, f.species, ...f.tiles.map((t) => `${t.label} ${t.value}`)].join(", "))}">${RS().svg(b)}</div>`
+      + whatRow + `<div class="small muted">Format</div><div class="fchips" role="group" aria-label="Format">${Object.entries(RS().LAYOUTS).map(([k, L]) => chip("shlay", k, s.layout === k, L.name, L.hint)).join("")}</div>`
       + `<div class="small muted">Colors</div><div class="fchips" role="group" aria-label="Colors">${Object.entries(RS().THEMES).map(([k, T]) => chip("shtheme", k, s.theme === k, T.name)).join("")}</div>`
-      + `<div class="small muted">Show On The Picture</div><div class="fchips" role="group" aria-label="Show On The Picture">${RS().TOGGLES.map(([k, t]) => chip("shtog", k, !!s.show[k], t)).join("")}</div>`
-      + `${photos[a.id] ? "" : `<p class="muted small">No photo yet: add one on the Details tab for a better picture.</p>`}<div class="acts"><button type="button" class="btn" data-act="close">Close</button><button type="button" class="btn acc" data-act="shgo">📤 Share Picture</button></div>`;
+      + `<div class="small muted">Show On The Picture</div><div class="fchips" role="group" aria-label="Show On The Picture">${togs.map(([k, t]) => chip("shtog", k, !!show[k], t)).join("")}</div>`
+      + `${!noPhoto ? "" : enc ? `<p class="muted small">No photos yet: add one to any of these animals for a collage.</p>` : `<p class="muted small">No photo yet: add one on the Details tab for a better picture.</p>`}<div class="acts"><button type="button" class="btn" data-act="close">Close</button><button type="button" class="btn acc" data-act="shgo">📤 Share Picture</button></div>`;
   }
   function shareTweak(act, v) {
     const s = ui.sheet; if (!s || s.kind !== "share") return;
-    const n = { id: s.id, layout: s.layout, theme: s.theme, show: { ...s.show } };
+    const n = { id: s.id, what: s.what, layout: s.layout, theme: s.theme, show: { ...s.show }, encShow: { ...s.encShow } };
+    if (act === "shwhat") n.what = v === "enc" ? "enc" : "animal";
     if (act === "shlay" && RS().LAYOUTS[v]) n.layout = v;
     if (act === "shtheme" && RS().THEMES[v]) n.theme = v;
-    if (act === "shtog" && v in n.show) n.show[v] = !n.show[v];
+    const tg = n.what === "enc" ? n.encShow : n.show;
+    if (act === "shtog" && v in tg) tg[v] = !tg[v];
     saveShareCfg(n);
     const sc = $("sheethost").querySelector(".sheet"), top = sc ? sc.scrollTop : 0;
     openSheet("share", n);
@@ -627,7 +635,7 @@
     const s = ui.sheet; if (!s || s.kind !== "share" || sharing) return;
     const a = model.byId[s.id]; if (!a) return;
     const f = shareFacts(s), opts = { layout: s.layout, theme: s.theme, emoji: emoji(a) };
-    const name = `${SLUG}-${String(a.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "animal"}-${s.layout}-${today()}.png`;
+    const name = `${SLUG}-${String(f.kind === "enc" ? f.name : a.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "animal"}-${s.layout}-${today()}.png`;
     sharing = true;
     try {
       W.__lastShare = { name, facts: f, opts, svg: RS().svg(RS().build(f, opts)) };
@@ -637,7 +645,7 @@
       const C = W.Capacitor, FS = C && C.Plugins && C.Plugins.Filesystem, SH = C && C.Plugins && C.Plugins.Share;
       if (C && C.isNativePlatform && C.isNativePlatform() && FS && SH) {
         const w = await FS.writeFile({ path: name, data: url.split(",")[1], directory: "CACHE" });
-        await SH.share({ title: `${a.name} On ${CFG.appName}`, files: [w.uri], dialogTitle: `Share ${a.name}` });
+        { const nm = f.kind === "enc" ? f.name : a.name; await SH.share({ title: `${nm} On ${CFG.appName}`, files: [w.uri], dialogTitle: `Share ${nm}` }); }
         toast("✅ Picture Ready: Pick Where To Post It");
       } else { const l = D.createElement("a"); l.href = url; l.download = name; l.click(); toast("✅ Picture Saved"); }
     } catch (e) { toast(e && /cancel/i.test(String(e.message)) ? "Picture Not Shared" : "⚠️ Couldn't Make The Picture"); }
@@ -1507,7 +1515,8 @@
       case "back": back(); break;
       case "atab": ui.atab = el.dataset.t; ui.gsel = null; render(); break;
       case "sharea": openShare(id); break;
-      case "shlay": case "shtheme": case "shtog": shareTweak(act, el.dataset.v); break;
+      case "shareenc": openShare(id, "enc"); break;
+      case "shlay": case "shtheme": case "shtog": case "shwhat": shareTweak(act, el.dataset.v); break;
       case "shgo": doShare(); break;
       case "gpt": chartTap(el, ev); break;
       case "gstep": chartStep(el); break;

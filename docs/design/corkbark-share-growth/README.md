@@ -22,3 +22,14 @@
 Code: `apps/reptile/www/rshare.js` (pure: age, facts, layout, SVG/canvas, growth data, chart SVG), wired into
 `rapp.js`; styles in `styles.css`. Tests: test1340 (pure), test1341 (app flow), test1342 (store build).
 Screenshots: the exported PNGs (`share-*.png`), the sheet (`share-sheet-*.png`), the Growth tab (`growth-tab*.png`).
+
+**Share Enclosure** (free): animals whose Enclosure text matches (case and spaces ignored, archived left out, 2 or
+more) can share one picture. Open it from the Share sheet's **Animal / Whole Enclosure** switch, or from **📸 Share
+Whole Enclosure (N Animals)** on the Details tab.
+- **Photos:** a collage of the animals' photos (1 to 6), each whole over its own blurred fill.
+- **Text:** the enclosure's name as typed, species with counts ("Azureus Dart Frog ×3 · Leucomelas"), the animals'
+  names, and Animals and Species counts.
+- **Setup:** Bioactive or Planted, from the enclosure's words. Corkbark logs no plants or setup of its own.
+- **Stats:** Together Since (the earliest Acquired), total feedings, and days running.
+- **Switches:** Photos, Names, Species and Fun Stats, kept apart from the animal's switches.
+- Screenshots: `share-enclosure-*.png`. Test: test1343.
