@@ -4,6 +4,76 @@ Checked Dec 2026 on branch claude/guide-reptile. Data: `apps/reptile/www/rguide-
 [reptile-guide-sources.md](reptile-guide-sources.md). Tests: test1100 (shape, ranges, provenance, v1 ids), test1101
 (search, aliases, old names, the sources line, "About"), test1102 (Care Guide screen).
 
+## v3 (Dec 2026, branch claude/guide-reptile3): a second care source
+**v3: 472 fields firmed up, 29 entries fully two-source, still approximate: rough green snake, Kuhl's flying gecko and
+most salamanders, turtles, caecilians and rarely kept lizards and snakes (any field still in `unc`).**
+
+- **New care sources:** Reptiles Magazine (`rm`, now on 130 entries) and Josh's Frogs (`jf`, on 61 entries), next to
+  ReptiFiles (123) and Tortoise Trust (40). Four helpers (snakes, lizards with geckos and chameleons, turtles with
+  tortoises, amphibians) fetched every matching care page, Stephen's animals first, then the 60 most kept species.
+- **The rule:** a field leaves `unc` (loses "About") only when two different care sites give overlapping values. The
+  overlap is stored, and enclosures keep the larger minimum. Where sites disagree, a conservative range stays, still
+  marked "About".
+- **Counts:** 143 entries changed and 472 fields firmed. `unc` went from 3598 field marks in v2 to 3130. 82 entries
+  now have a confirmed day temperature (v2: 11).
+- **Fully two-source:** 29 entries have every temperature and humidity field confirmed (v2: 0). Most are dart frogs,
+  horned frogs and other frogs. The rest are ball python, green tree python, Pueblan and Sinaloan milk snakes, red-footed
+  tortoise and axolotl.
+- **Moved back to About:** marginated tortoise day / basking and yellow-footed tortoise day / night had only Tortoise
+  Trust behind them, so by the two-source rule they show "About" again.
+- **Test:** test1103 checks that every temperature or humidity shown without "About" has two care sites, that every
+  entry keeps its provenance, and that 12+ of Stephen's animals have a confirmed day temperature.
+
+### Stephen's animals
+| Species | Care sites | Still "About" |
+|---|---|---|
+| Ball Python | ReptiFiles, Reptiles Magazine | feeding |
+| Jungle Carpet Python | ReptiFiles, Reptiles Magazine | day temp, night temp, basking, enclosure, UVB, zone |
+| Green Tree Python | ReptiFiles, Reptiles Magazine | UVB, zone |
+| California Kingsnake | ReptiFiles, Josh's Frogs, Reptiles Magazine | night temp, feeding |
+| Corn Snake | ReptiFiles, Josh's Frogs, Reptiles Magazine | humidity day, humidity night, feeding, zone |
+| Rough Green Snake | none | day temp, night temp, basking, humidity day, humidity night, enclosure, UVB, feeding, zone, size, lifespan |
+| Veiled Chameleon | ReptiFiles, Reptiles Magazine | night temp, humidity day, humidity night, zone |
+| Giant Day Gecko | ReptiFiles, Josh's Frogs, Reptiles Magazine | humidity night, feeding, zone, lifespan |
+| Crested Gecko | ReptiFiles, Josh's Frogs, Reptiles Magazine | basking, humidity night, feeding |
+| Kuhl's Flying Gecko | none | day temp, night temp, basking, humidity day, humidity night, enclosure, UVB, feeding, zone, size, lifespan, habitat, diet |
+| Blue Poison Dart Frog | Reptiles Magazine, Josh's Frogs | UVB, zone, size |
+| Dyeing Dart Frog | Reptiles Magazine, Josh's Frogs | UVB, zone, size |
+| Golden Poison Frog | Reptiles Magazine, Josh's Frogs | enclosure, UVB, zone, size |
+| White's Tree Frog | Josh's Frogs, Reptiles Magazine | humidity night, size, UVB, feeding, zone, name |
+| Pacman Frog | Josh's Frogs, Reptiles Magazine | size, enclosure, UVB, feeding, zone |
+| Chubby Frog | Reptiles Magazine, Josh's Frogs | size, enclosure, UVB, feeding, zone |
+
+- **Rough green snake:** only Reptiles Magazine has a care sheet. **Kuhl's flying gecko:** none of the four sites does.
+- **Jungle carpet python:** the sites disagree on basking (ReptiFiles 95–100 °F, Reptiles Magazine 85–92 °F), so day,
+  night and basking stay "About" at the kept 90–95 °F basking.
+
+### Changes to look at
+- **Ball python:**
+  - Humidity is now 70–80% day and 75–85% night (v2: 60–75 / 65–85).
+  - Basking is now 88–90 °F. Day stays at 75–90 °F, the whole gradient.
+- **Narrower ranges from the overlaps:**
+  - Crested gecko: day 74–78 °F, night 70–72 °F, humidity 60–70%.
+  - Giant day gecko: day 77–80 °F, humidity 60–70%, enclosure 4×2×4 ft.
+  - Chubby frog: day 74–78 °F, night 68–72 °F.
+  - Pac-Man frog: day 75–78 °F.
+  - White's tree frog: day 75–80 °F.
+  - Dart frogs: 72–76 °F day, 68–72 °F night (Phyllobates 70–75 °F day).
+- **Kept the larger tank** where one source allows a smaller one: Phyllobates dart frogs stay 36×18×18 in ("About"),
+  and common musk turtle stays as it was.
+- **Smaller values both sources agree on:**
+  - Tomato frog enclosure: 18×18×12 in.
+  - Oriental fire-bellied toad enclosure: 24×12×12 in.
+  - Amazon milk frog lifespan: 8–10 years.
+  - Leopard gecko basking: 90–92 °F.
+- **Turtle basking:** red-eared, Cumberland and painted turtle basking is 90–95 °F (ReptiFiles' heating page also gives
+  104 °F surface). Yellow-bellied and Cumberland sliders use red-eared slider numbers that ReptiFiles says cover all
+  *Trachemys scripta*.
+- **Disagreements left as "About":** giant day gecko lifespan (ReptiFiles 15–20 years, Reptiles Magazine 6–8),
+  corn snake and California kingsnake feeding, and corn snake UVB zone (Reptiles Magazine 1, the app 2).
+- **Source independence:** some Reptiles Magazine articles are written by Josh's Frogs staff. Red-eyed tree frog stays
+  "About" for that reason.
+
 ## Counts
 | Group | v1 | v2 |
 |---|---|---|
