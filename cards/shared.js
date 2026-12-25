@@ -724,7 +724,8 @@ class RoomCardBase extends HTMLElement {
     if (msg && !(u.warned && !u.pending)) this._toast(msg);
     return u.undone.length > 0 && !u.pending;
   }
-  async _logVia(service, data, busyKey, eid, toastSuffix = "", toastMsg = "") {
+  // more: as in _toastUndo (run after its Undo worked, e.g. a Health case the entry closed opens again)
+  async _logVia(service, data, busyKey, eid, toastSuffix = "", toastMsg = "", more) {
     // a caller that draws again itself right after a save that worked (_drawAfterLog, set just before the call) gets no
     // redraw here too: one redraw, not two in a row
     const later = !!this._drawAfterLog; this._drawAfterLog = false;
@@ -735,7 +736,7 @@ class RoomCardBase extends HTMLElement {
     let r; try { r = await this._script(service, data); } finally { this._holdPush = false; }
     if (busyKey) { this._state.busy = null; }
     const okMsg = toastMsg || `✅ Logged: ${r.summary}${r.note ? ` · ${noteTxt(r.note)}` : ""}${toastSuffix}`;
-    if (r.ok && r.id && eid) this._toastUndo(okMsg, eid, r.id);
+    if (r.ok && r.id && eid) this._toastUndo(okMsg, eid, r.id, more);
     else if (r.ok) this._toast(okMsg);
     else this._toast(this._failTxt(r.error));
     if (!(later && r.ok)) this._render();

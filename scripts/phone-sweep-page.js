@@ -121,6 +121,7 @@
     ["room-equipment", async function () { await roomGear(); await nav("nav_tanks"); var x = root().querySelector(".rgrow"); if (x) x.scrollIntoView({ block: "center" }); await wait(400); }],
     ["room-equipment-edit", async function () { await roomGear(); await nav("nav_tanks"); await click("[data-rgopen]", null, 900); }, "first"],
     ["today-room-equipment", async function () { await roomGear(); await nav("nav_today"); }],
+    ["room-equipment-price", async function () { await nav("nav_tanks"); await click("#appmenu"); await click("#rgmenu", null, 900); var R = root(), d = R.querySelector("details.esect"); if (d) d.open = true; var p = R.getElementById("rg_price"); p.value = "129.99"; p.dispatchEvent(new Event("input")); await wait(300); R.getElementById("rg_buy").scrollIntoView({ block: "center" }); await wait(300); }],
   ];
   // one Room Equipment piece, due now (for its scenes)
   async function roomGear() {

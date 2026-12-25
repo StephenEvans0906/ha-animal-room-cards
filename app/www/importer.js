@@ -694,6 +694,8 @@
       const n = (seen.get(base) || 0) + 1; seen.set(base, n);
       return n === 1 ? base : `${base}~${n}`;
     };
+    // every water test the file has (already imported ones too), for One Per Hour / One Per Day below
+    const cands = [];
     const valsKey = (vals) => Object.keys(vals).sort().map((k) => `${k}=${vals[k]}`).join(",");
     const prefix = parts.length > 1 ? (p) => `${p.sheet.name} ` : () => "";
     for (const part of parts) {
@@ -916,9 +918,11 @@
           const tr = tankLabel ? tankRec(tankLabel) : null;
           for (const e of made) {
             const key = keyOf(tankLabel, date || today, e.kind === "added" || e.kind === "expense" ? null : time, e.kind, e.content || "");
+            const cand = e.kind === "test" ? { tank: tr ? tr.label.toLowerCase() : "", date: date || today, time, n: cands.length, en: null } : null;
+            if (cand) cands.push(cand);
             if (keys.has(key)) { out.dupes++; continue; }
             const en = { kind: e.kind, tankLabel: tr ? tr.label : "", date: date || today, time, args: e.args, vals: e.vals, gal: e.gal, extra: e.extra || {}, note: [e.ownNote, e.note].filter(Boolean).join(" · "), key, row: rowNo, liveRow: !!e.liveRow };
-            out.entries.push(en); out.counts[e.kind]++;
+            out.entries.push(en); out.counts[e.kind]++; if (cand) cand.en = en;
             if (tr) { tr.entries++; if (!tr.firstDate || en.date < tr.firstDate) tr.firstDate = en.date; }
           }
         }
@@ -929,13 +933,36 @@
         const parts2 = Object.keys(g.vals).sort().map((k) => keyOf(g.tankLabel, g.date, g.time, `v:${k}`, String(g.vals[k])));
         const fresh = {}, freshKeys = [];
         Object.keys(g.vals).sort().forEach((k, j) => { if (keys.has(parts2[j])) out.dupes++; else { fresh[k] = g.vals[k]; freshKeys.push(parts2[j]); } });
+        const cand = { tank: str(g.tankLabel).trim().toLowerCase(), date: g.date, time: g.time, n: cands.length, en: null }; cands.push(cand);
         if (!freshKeys.length) continue;
         const tr = tankRec(g.tankLabel);
         out.entries.push({ kind: "test", tankLabel: tr.label, date: g.date, time: g.time, args: { type: "test" }, vals: fresh, extra: { importParts: freshKeys }, note: g.notes || "", key: freshKeys[0], row: g.rowNos[0], rowCount: g.rowNos.length });
+        cand.en = out.entries[out.entries.length - 1];
         out.counts.test++; tr.entries++; if (!tr.firstDate || g.date < tr.firstDate) tr.firstDate = g.date;
       }
     }
     if (ctx.onProgress) ctx.onProgress(total, total);
+    // a controller or monitor (Apex, GHL, Seneye...) logs every 10-30 minutes: with more than 2 tests a day per tank the
+    // import keeps One Per Hour by default (answers.thin: "all" | "hour" | "day"). Each hour (or day) keeps its reading
+    // nearest the start (the earliest; a real reading, not an average). Already imported readings count, so an updated
+    // file picks the same ones and duplicates stay duplicates. A test with no time is kept under One Per Hour.
+    const tdays = new Set(cands.map((c) => `${c.tank}\u241f${c.date}`));
+    out.dense = cands.length > 2 * tdays.size;
+    out.thin = out.dense ? (["all", "hour", "day"].includes(answers.thin) ? answers.thin : "hour") : "all";
+    out.thinned = 0;
+    if (out.thin !== "all") {
+      const best = new Map(), at = (c) => (c.time == null ? -1 : c.time);
+      const bucket = (c) => (out.thin === "hour" ? (c.time == null ? null : `${c.tank}\u241f${c.date}\u241f${Math.floor(c.time / 3600000)}`) : `${c.tank}\u241f${c.date}`);
+      for (const c of cands) { const b = bucket(c); if (b == null) continue; const o = best.get(b); if (!o || at(c) < at(o) || (at(c) === at(o) && c.n < o.n)) best.set(b, c); }
+      const drop = new Set();
+      for (const c of cands) { const b = bucket(c); if (b != null && c.en && best.get(b) !== c) drop.add(c.en); }
+      if (drop.size) {
+        out.entries = out.entries.filter((e) => !drop.has(e));
+        out.thinned = drop.size; out.counts.test -= drop.size;
+        for (const t of out.tanks.values()) { t.entries = 0; t.firstDate = ""; }
+        for (const e of out.entries) { const t = e.tankLabel ? out.tanks.get(e.tankLabel.toLowerCase()) : null; if (t) { t.entries++; if (!t.firstDate || e.date < t.firstDate) t.firstDate = e.date; } }
+      }
+    }
     // entries in date order (then time, then file order) so same-day entries keep the order they were written
     out.entries.forEach((e, i) => { e.n = i; });
     out.entries.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || (a.time == null ? -1 : a.time) - (b.time == null ? -1 : b.time) || a.n - b.n);
@@ -986,6 +1013,7 @@
     if (c.expense) bits.push(plural(c.expense, "Purchase"));
     if (c.note) bits.push(plural(c.note, "Note"));
     if (p.skippedCols) bits.push(`${plural(p.skippedCols, "Column")} Skipped`);
+    if (p.thinned) bits.push(`${plural(p.thinned, "Test")} Left Out: ${THIN_LABEL[p.thin]}`);
     if (p.skipped.length) bits.push(`${plural(p.skipped.length, "Row")} Skipped`);
     return bits.join(" · ");
   }
@@ -1100,6 +1128,8 @@
     const madeDesc = {}; for (const it of w.tanks) { const id = recOf(it).id; if (madeTanks.includes(id)) madeDesc[id] = it.description; }
     return { ok: true, ops, undo: { at: now, log: madeLog, tanks: madeTanks, before, after, madeDesc }, tankNames: tankNameOf, made: { log: madeLog.length, tanks: madeTanks.length } };
   }
+  // the choice a file with many tests a day gets (plan's answers.thin)
+  const THIN_LABEL = { all: "Every Reading", hour: "One Per Hour", day: "One Per Day" };
   const hhmm = (ms) => `${pad(Math.floor(ms / 3600000) % 24)}:${pad(Math.floor((ms % 3600000) / 60000))}`;
   const localMidnight = (d) => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).getTime(); };
   const cleanParam = (x) => (x.name ? { k: x.k, name: str(x.name).slice(0, 40), ...(x.unit ? { unit: str(x.unit).slice(0, 12) } : {}) } : { k: x.k });
@@ -1146,5 +1176,5 @@
   // sample (docs/playbook/import-research.md); every other file goes through the heading matcher above.
   const PRESETS = [];
 
-  return { TARGETS, TARGET_LABEL, WP, WP_DEFAULT, PRESETS, LAYOUT_LABEL, SAVE_AS_CSV, readFile, parseDelimited, sniffDelim, readXlsx, decodeText, matchHeading, unitHint, readValue, readDate, readTime, dateParts, dateOrder, serialToText, headerRow, analyze, layoutOf, questions, unitOf, defaultTank, plan, summaryLine, entryLine, build, undoOps, template, customKey, rowKey, hash, toStored, fmtDate, elemOf, sampleDate };
+  return { TARGETS, TARGET_LABEL, WP, WP_DEFAULT, PRESETS, LAYOUT_LABEL, SAVE_AS_CSV, readFile, parseDelimited, sniffDelim, readXlsx, decodeText, matchHeading, unitHint, readValue, readDate, readTime, dateParts, dateOrder, serialToText, headerRow, analyze, layoutOf, questions, unitOf, defaultTank, plan, summaryLine, entryLine, build, undoOps, template, customKey, rowKey, hash, toStored, fmtDate, elemOf, sampleDate, THIN_LABEL };
 });

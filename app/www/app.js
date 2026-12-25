@@ -1037,8 +1037,8 @@
   };
   const remOptsSave = (o) => { try { window.localStorage.setItem(REM_OPTS, JSON.stringify(o)); return true; } catch (e) { return false; } };
   // which setting a summary line or a task belongs to ("" = always: supplies, rising levels, quarantine done)
-  const remLineKind = (l) => (/^Water Changes? Due/.test(l) ? "wc" : /^Top Offs? Due/.test(l) ? "topoff" : /^Feeding Due/.test(l) ? "feed" : /^Gear Due/.test(l) ? "gear" : /^Doses? Due/.test(l) ? "dose" : /^Tests? Due/.test(l) ? "test" : /^Treatments? Due/.test(l) ? "treat" : "");
-  const remRowKind = (r) => { const k = String((r && r.key) || "").split("|")[0]; return ["wc", "topoff", "feed", "gear", "dose", "test", "treat"].includes(k) ? k : ""; };
+  const remLineKind = (l) => (/^Water Changes? Due/.test(l) ? "wc" : /^Top Offs? Due/.test(l) ? "topoff" : /^Feeding Due/.test(l) ? "feed" : /^Gear Due|^Room Equipment Due| · Room Equipment$/.test(l) ? "gear" : /^Doses? Due/.test(l) ? "dose" : /^Tests? Due/.test(l) ? "test" : /^Treatments? Due/.test(l) ? "treat" : "");
+  const remRowKind = (r) => { const k0 = String((r && r.key) || "").split("|")[0], k = k0 === "room" ? "gear" : k0; return ["wc", "topoff", "feed", "gear", "dose", "test", "treat"].includes(k) ? k : ""; };
   let remNext = 0, remDenied = false;
   // The plan the native side posts from: each of the next 14 days with something due, its reminder time (remind: false
   // on a quiet day: its tasks are still there for a snooze to check), the summary lines
@@ -2746,6 +2746,7 @@
       for (const it of store.lists.log) { const d = siRec(it); if (d.importKey) keys.add(d.importKey); if (Array.isArray(d.importParts)) d.importParts.forEach((k) => keys.add(k)); }
       const parts = si.parts.map((p, i) => (i === 0 ? { ...p, mapping: si.mapping } : p));
       si.plan = await SI.plan(parts, answers, { tanks: siTanks(), keys, onProgress: (d, t) => prog(d, t, "Row") });
+      si.planArgs = { parts, answers, keys };
       si.map = {};
       for (const t of si.plan.tankList) si.map[t.label.toLowerCase()] = t.existing ? { id: t.existing } : { name: siTitle(t.label) };
       si.step = "preview";
@@ -2755,6 +2756,22 @@
     si.busy = false;
     siDraw();
     $("sheetimp").scrollTop = 0;
+  }
+  // a controller file (more than 2 tests a day): Readings To Keep, Every Reading / One Per Hour / One Per Day; the file
+  // is read again with the choice (the tanks' Import Into picks stay)
+  async function siThin(v) {
+    if (!si || si.busy || !si.planArgs) return;
+    si.answers.thin = v;
+    si.busy = true;
+    const prog = siProgress("Reading Your File"), a = si.planArgs;
+    try {
+      const plan = await SI.plan(a.parts, { ...a.answers, thin: v }, { tanks: siTanks(), keys: a.keys, onProgress: (d, t) => prog(d, t, "Row") });
+      for (const t of plan.tankList) { const k = t.label.toLowerCase(); if (!si.map[k]) si.map[k] = t.existing ? { id: t.existing } : { name: siTitle(t.label) }; }
+      si.plan = plan; a.answers = { ...a.answers, thin: v };
+    } catch (e) { si.busy = false; siDraw(); siWarn(`⚠️ Couldn't Read That File: ${(e && e.message) || e}`); return; }
+    si.busy = false;
+    const y = $("sheetimp").scrollTop; siDraw(); $("sheetimp").scrollTop = y;
+    toast({ message: `✅ Keeping ${SI.THIN_LABEL[v]}: ${si.plan.counts.test.toLocaleString("en-US")} Water Test${si.plan.counts.test === 1 ? "" : "s"} To Import`, duration: 4000 });
   }
   // Siphon Free: the new tanks past the free slots come in archived (the most used stay active), as a restore does; the
   // tanks already on the phone stay as they are
@@ -2780,6 +2797,7 @@
     const c = p.counts, stat = (v, l) => (v ? `<div class="stat"><b>${v.toLocaleString("en-US")}</b><span>${esc(l)}</span></div>` : "");
     const stats = stat(c.test, "Water Tests") + stat(c.wc, "Water Changes") + stat(c.topoff, "Top Offs") + stat(c.feed, "Feedings") + stat(c.added, "Livestock") + stat(c.expense, "Purchases") + stat(c.note, "Notes");
     if (stats) h += `<div class="sistats">${stats}</div>`;
+    if (p.dense) h += `<label class="lbl" for="si_thin">Readings To Keep</label><select class="text" id="si_thin">${["all", "hour", "day"].map((v) => siOpt(v, v === "all" ? "Every Reading" : `${SI.THIN_LABEL[v]} (The First In Each)`, p.thin)).join("")}</select><div class="muted small">This file has many tests a day. One Per Hour keeps the graphs clear.</div>`;
     if (p.dupes) h += `<div class="muted" id="si_dupes">${esc(`${p.dupes.toLocaleString("en-US")} ${p.dupes === 1 ? "Entry" : "Entries"} Already Imported Before: Skipped As Duplicates`)}</div>`;
     if (p.datedToday) h += `<div class="muted" id="si_today">${esc(`${p.datedToday.toLocaleString("en-US")} Livestock ${p.datedToday === 1 ? "Row Has" : "Rows Have"} No Date: Added As Of Today`)}</div>`;
     if (p.empty) h += `<div class="muted">${esc(`${p.empty.toLocaleString("en-US")} Empty Row${p.empty === 1 ? "" : "s"} Left Out`)}</div>`;
@@ -2825,6 +2843,7 @@
     }));
     $("si_back").addEventListener("click", () => { si.step = "map"; siDraw(); $("sheetimp").scrollTop = 0; });
     $("si_go").addEventListener("click", siSave);
+    $("si_thin")?.addEventListener("change", (e) => siThin(e.target.value));
   }
   async function siSave() {
     if (!si || si.busy || !si.plan.entries.length) return;
@@ -2868,7 +2887,7 @@
     if (c.added) bits.push(plural(c.added, "Livestock Row")); if (c.expense) bits.push(plural(c.expense, "Purchase")); if (c.note) bits.push(plural(c.note, "Note"));
     const tn = p.tankList.length;
     const arch = [...archive].length;
-    const msg = `✅ Imported ${bits.join(", ")}${tn ? ` Into ${plural(tn, "Tank")}${res.made.tanks ? ` (${res.made.tanks} New)` : ""}` : ""}${p.skippedCols ? `, Skipped ${plural(p.skippedCols, "Column")}` : ""}${p.dupes ? ` · ${p.dupes.toLocaleString("en-US")} Duplicates Skipped` : ""}${arch ? ` · 🗄️ ${limitText(arch)}` : ""}`;
+    const msg = `✅ Imported ${bits.join(", ")}${tn ? ` Into ${plural(tn, "Tank")}${res.made.tanks ? ` (${res.made.tanks} New)` : ""}` : ""}${p.skippedCols ? `, Skipped ${plural(p.skippedCols, "Column")}` : ""}${p.thinned ? ` · ${SI.THIN_LABEL[p.thin]} Kept` : ""}${p.dupes ? ` · ${p.dupes.toLocaleString("en-US")} Duplicates Skipped` : ""}${arch ? ` · 🗄️ ${limitText(arch)}` : ""}`;
     const undo = res.undo;
     siClose();
     render();
