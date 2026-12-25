@@ -93,7 +93,7 @@
   }
   // where each entry's values come from: e.src is ["rf:ball-python-care-guide", "rdb:genus=Python&species=regius", …]
   // (short key + the page's own path), e.checked the month it was last checked ("2026-12")
-  const SRC = { rf: ["ReptiFiles", "https://reptifiles.com/", "/"], rdb: ["Reptile Database", "https://reptile-database.reptarium.cz/species?", ""], aw: ["AmphibiaWeb", "https://amphibiaweb.org/species/", ""], tt: ["Tortoise Trust", "https://www.tortoisetrust.org/", ""], wp: ["Wikipedia", "https://en.wikipedia.org/wiki/", ""], rm: ["Reptiles Magazine", "https://www.reptilesmagazine.com/", ""] };
+  const SRC = { rf: ["ReptiFiles", "https://reptifiles.com/", "/"], rdb: ["Reptile Database", "https://reptile-database.reptarium.cz/species?", ""], aw: ["AmphibiaWeb", "https://amphibiaweb.org/species/", ""], tt: ["Tortoise Trust", "https://www.tortoisetrust.org/", ""], wp: ["Wikipedia", "https://en.wikipedia.org/wiki/", ""], rm: ["Reptiles Magazine", "https://reptilesmagazine.com/", "/"], jf: ["Josh's Frogs", "https://joshsfrogs.com/", ""] };
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function sources(e) {
     return ((e && e.src) || []).map((s) => { const i = String(s).indexOf(":"), k = String(s).slice(0, i), p = String(s).slice(i + 1), d = SRC[k]; return d && p ? { key: k, name: d[0], url: d[1] + p.replace(/^\/+|\/+$/g, "") + d[2] } : null; }).filter(Boolean);
