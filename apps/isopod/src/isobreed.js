@@ -12,6 +12,7 @@
   const L = () => W.IsopodLogic || {};
   const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
   const pro = () => W.IsoPro || null;
+  const SELL = () => ARC.ISOSELL || null; // (isosell.js: Buyer Book, Waitlist, sale details, Available List)
   const fmtN = (n) => Number(n).toLocaleString("en-US");
   const pretty = (d) => (ARC.prettyShort ? ARC.prettyShort(d) : d);
   const money = (v) => (ARC.fmtMoney ? ARC.fmtMoney(v) : `$${(+v || 0).toFixed(2)}`);
@@ -116,10 +117,11 @@
     const what = made.length === 1 ? made[0] : `${made[0]} To ${made[made.length - 1].replace(/^.*(#\d+)$/, "$1")}`;
     const ge = gd.guide && G.byId(gd.guide);
     const msg = `✅ Added ${made.length} ${made.length === 1 ? "Bin" : "Bins"}: ${what}${ge ? ` · Care From The Guide: ${ge.n}` : ""}${err ? ` · ⚠️ Stopped: ${err}` : ""}`;
-    card._toastAct(msg, async () => {
+    card.__isoLblMade = made.slice(); // (isolabel.js adds Print Labels to this toast)
+    try { card._toastAct(msg, async () => {
       let gone = 0; for (const nm of made) { if (await card._undoAdd(nm, true)) gone++; }
       card._toast(gone === made.length ? `↩️ Undone: ${gone} ${gone === 1 ? "Bin" : "Bins"} Removed` : `↩️ Undone: ${gone} Of ${made.length} Removed · The Rest Have Entries Now (Archive Them Instead)`);
-    });
+    }); } finally { card.__isoLblMade = null; }
     card._render();
   }
 
@@ -277,13 +279,13 @@
     const sold = sales.reduce((a, p) => a + (p.qty || 0), 0), traded = trades.reduce((a, p) => a + (p.qty || 0), 0), paid = sales.filter((p) => !p.noPrice);
     const takeIn = paid.reduce((a, p) => a + (+p.price || 0), 0), paidQty = paid.reduce((a, p) => a + (p.qty || 0), 0);
     const fees = rows.reduce((a, p) => a + (+p.fee || 0), 0);
-    const by = {}; rows.forEach((p) => { const k = String(p.buyer || "").trim(); if (!k) return; const key = k.toLowerCase(); const x = (by[key] = by[key] || { name: k, n: 0, amt: 0, qty: 0 }); x.n++; x.amt += +p.price || 0; x.qty += p.qty || 0; });
+    const by = {}; rows.forEach((p) => { const k = String(p.buyer || "").trim(); if (!k) return; const key = k.toLowerCase(); const x = (by[key] = by[key] || { name: k, n: 0, amt: 0, qty: 0 }); if (x.name === x.name.toLowerCase() && k !== k.toLowerCase()) x.name = k; x.n++; x.amt += +p.price || 0; x.qty += p.qty || 0; });
     const top = Object.values(by).sort((a, b) => b.amt - a.amt || b.n - a.n).slice(0, 3);
     const bySp = {}; sales.forEach((p) => { const k = speciesOf(p.species || p.what || "General"); const x = (bySp[k] = bySp[k] || { name: k, qty: 0, amt: 0 }); x.qty += p.qty || 0; x.amt += +p.price || 0; });
     const topSp = Object.values(bySp).sort((a, b) => b.qty - a.qty).slice(0, 3);
     const n = Math.max(30, +s.isoSalesN || 30);
     const chips = years.length > 1 || (years.length && all.some((p) => !p.date)) ? `<div class="iso-chips" style="margin-bottom:10px">${[...years, "all"].map((y) => `<button data-isosyr="${y}" class="${y === yr ? "on" : ""}" aria-pressed="${y === yr}">${y === "all" ? "All Time" : y}</button>`).join("")}</div>` : "";
-    const body = !all.length ? `<div class="iso-empty"><div class="big" aria-hidden="true">🧾</div><h2>No Sales Yet</h2><p>Sales and trades you log (from a colony, Money or Cull Or Sell Out) show here with buyers and totals.</p></div>`
+    const body = !all.length ? `<div class="iso-empty"><div class="big" aria-hidden="true">🧾</div><h2>No Sales Yet</h2><p>Sales and trades you log (from a colony, Money or Cull Or Sell Out) show here with buyers and totals.</p></div>${SELL() ? SELL().buttonsHtml() + SELL().salesExtraHtml(card) : ""}`
       : `${chips}<div class="iso-stats">
           <div><b>${fmtN(sales.length)}</b><span>${sales.length === 1 ? "Sale" : "Sales"}</span></div>
           <div><b>${fmtN(sold)}</b><span>Sold</span></div>
@@ -292,10 +294,11 @@
         </div>
         ${trades.length ? `<div class="muted" style="margin:-4px 0 8px">Also ${trades.length} ${trades.length === 1 ? "Trade Or Gift" : "Trades Or Gifts"}${traded ? ` (${fmtN(traded)} Isopods)` : ""}, Not Counted As Sold</div>` : ""}
         ${fees ? `<div class="muted" style="margin:-4px 0 8px">Fees ${esc(money(fees))} · Kept ${esc(money(takeIn - fees))}</div>` : ""}
-        ${top.length ? `<div class="sect2">Top Buyers</div>${top.map((x) => `<div class="iso-row"><span class="nm">${esc(x.name)}<small>${x.n} ${x.n === 1 ? "Entry" : "Entries"}${x.qty ? ` · ${fmtN(x.qty)} Isopods` : ""}</small></span><b class="pos">${esc(money(x.amt))}</b></div>`).join("")}` : ""}
+        ${SELL() ? SELL().buttonsHtml() : ""}${SELL() ? SELL().salesExtraHtml(card) : ""}
+        ${top.length ? `<div class="sect2">Top Buyers</div>${top.map((x) => SELL() ? `<button class="iso-row isosell-row" data-isobuyer="${esc(SELL().keyOf(x.name))}"><span class="nm">${esc(x.name)}<small>${x.n} ${x.n === 1 ? "Entry" : "Entries"}${x.qty ? ` · ${fmtN(x.qty)} Isopods` : ""}</small></span><b class="pos">${esc(money(x.amt))}</b></button>` : `<div class="iso-row"><span class="nm">${esc(x.name)}<small>${x.n} ${x.n === 1 ? "Entry" : "Entries"}${x.qty ? ` · ${fmtN(x.qty)} Isopods` : ""}</small></span><b class="pos">${esc(money(x.amt))}</b></div>`).join("")}` : ""}
         ${topSp.length > 1 ? `<div class="sect2">Best Sellers</div>${topSp.map((x) => `<div class="iso-row"><span class="nm">${esc(x.name)}</span><b>${fmtN(x.qty)} Sold</b></div>`).join("")}` : ""}
         <div class="sect2">${yr === "all" ? "All Sales" : `Sales In ${yr}`}</div>
-        ${rows.slice(0, n).map((p) => `<div class="iso-row"><span class="nm">${esc(p.species || p.what || "General")}${p.event === "Traded" ? " · Trade" : ""}<small>${esc([p.date ? (ARC.prettyIn ? ARC.prettyIn(p.date) : pretty(p.date)) : "", p.qty ? `${fmtN(p.qty)} ${p.event === "Traded" ? "Traded" : "Sold"}` : "", p.buyer ? `To ${p.buyer}` : ""].filter(Boolean).join(" · "))}</small></span><b class="${p.noPrice ? "" : "pos"}">${p.event === "Traded" && !(+p.price) ? "Trade" : p.noPrice ? "No Price" : !(+p.price) ? "Free" : esc(money(+p.price || 0))}</b></div>`).join("")}
+        ${rows.slice(0, n).map((p) => SELL() && p.item && p.item.uid ? SELL().saleRowHtml(p) : `<div class="iso-row"><span class="nm">${esc(p.species || p.what || "General")}${p.event === "Traded" ? " · Trade" : ""}<small>${esc([p.date ? (ARC.prettyIn ? ARC.prettyIn(p.date) : pretty(p.date)) : "", p.qty ? `${fmtN(p.qty)} ${p.event === "Traded" ? "Traded" : "Sold"}` : "", p.buyer ? `To ${p.buyer}` : ""].filter(Boolean).join(" · "))}</small></span><b class="${p.noPrice ? "" : "pos"}">${p.event === "Traded" && !(+p.price) ? "Trade" : p.noPrice ? "No Price" : !(+p.price) ? "Free" : esc(money(+p.price || 0))}</b></div>`).join("")}
         ${rows.length > n ? `<button class="iso-btn wide" id="isosalesmore">Show More (${rows.length - n} Older)</button>` : ""}
         <div class="iso-btns" style="margin-top:12px"><button class="iso-btn" id="isosalescsv">⬇️ Export Money CSV</button><button class="iso-btn" id="isosalesmoney">💰 Open Money</button></div>`;
     return wrap("isosales", "Sales Log", body);
@@ -310,6 +313,7 @@
       if (t === "split") return splitHtml(card);
       if (t === "cull") return cullHtml(card);
       if (t === "sales") return salesHtml(card, c);
+      if (SELL() && SELL().has(t)) return SELL().html(card, c, t);
     } catch (e) { return wrap("isoerr", "Colony Tools", `<div class="note">⚠️ Can't Show This: ${esc((e && e.message) || e)}</div>`); }
     return "";
   }
@@ -364,6 +368,7 @@
   // what the user typed in a tool sheet (Back or a tab change asks nothing: these are short forms, and the toast says so)
   function typed(card) {
     const s = card._state, t = s.isoTool;
+    if (SELL() && SELL().has(t)) return SELL().typed(card);
     const f = t === "bulk" ? s.isoBulk : t === "split" ? s.isoSplit : t === "cull" ? s.isoCull : null;
     if (!f) return false;
     return Object.entries(f).some(([k, v]) => !["from", "bin", "why", "arch", "n"].includes(k) && v != null && String(v).trim() !== "");

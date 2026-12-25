@@ -92,6 +92,7 @@
     c._exDownload = function (k) { if (!["bins", "log", "money"].includes(k)) return action("backup"); const x = this._exportData(k); return shareFile(x.name, x.csv ? "\uFEFF" + x.text : x.text, x.csv ? "text/csv" : "application/json"); };
     // the New Arrival Checklist (isoarrive.js): a new colony's offer card and the add toast's second action
     if (window.ARC && window.ARC.ISOARRIVE) window.ARC.ISOARRIVE.wire(c);
+    if (window.ARC && window.ARC.ISOLABEL) window.ARC.ISOLABEL.wire(c); // (Add Several Bins' toast: Print Labels)
   }
 
   // ---------- files: share sheet (phone) or download (browser preview) ----------
@@ -140,6 +141,13 @@
   async function sitterRead() { try { SITTER = sitterNorm(JSON.parse((await store.backend.read(SITTER_FILE)) || "{}")); } catch (e) { SITTER = sitterNorm({}); } return SITTER; }
   async function sitterSave(x) { const n = sitterNorm(x); await store.backend.write(SITTER_FILE, JSON.stringify(n)); SITTER = n; return true; }
   const sitterLoad = () => SITTER;
+  // ---------- Buyer Book (names, notes, who's waiting for what): buyers.json on this phone, in the backup file, never synced ----------
+  const BUYERS_FILE = "buyers.json";
+  const buyersNorm = (x) => (ARC.ISOSELL && ARC.ISOSELL.norm ? ARC.ISOSELL.norm(x) : x && typeof x === "object" && !Array.isArray(x) ? x : {});
+  let BUYERS = buyersNorm({});
+  async function buyersRead() { try { BUYERS = buyersNorm(JSON.parse((await store.backend.read(BUYERS_FILE)) || "{}")); } catch (e) { BUYERS = buyersNorm({}); } return BUYERS; }
+  async function buyersSave(x) { const n = buyersNorm(x); await store.backend.write(BUYERS_FILE, JSON.stringify(n)); BUYERS = n; return true; }
+  const buyersLoad = () => BUYERS;
   const sitterSome = (x) => !!x && !(window.SitterSheet && SitterSheet.isEmpty ? SitterSheet.isEmpty(x) : !Object.keys(x).length);
 
   // ---------- backup and restore (the card's Full Backup format, "isopod-backup") ----------
@@ -148,7 +156,7 @@
   // restore has everything
   function backupDoc({ skipSamples = false } = {}) {
     const l = store.lists, keep = skipSamples ? notSample() : () => true;
-    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks.filter((x) => keep("tanks", x)), log: l.log.filter((x) => keep("log", x)), supplies: l.supplies.filter((x) => keep("supplies", x)), deleted: l.deleted, notes: [] }, sitter: SITTER, remind: { on: pref("remind") === "on", at: /^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00" } };
+    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks.filter((x) => keep("tanks", x)), log: l.log.filter((x) => keep("log", x)), supplies: l.supplies.filter((x) => keep("supplies", x)), deleted: l.deleted, notes: [] }, sitter: SITTER, buyers: BUYERS, remind: { on: pref("remind") === "on", at: /^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00" } };
   }
   // the backup file: the lists plus every photo on this phone (photos stay on the phone otherwise, never synced)
   const PHOTO_KEY = /^(tank:iso-[^:]+|row:iso-[^:]+:[^:]+)$/, PHOTO_DATA = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
@@ -178,7 +186,9 @@
     // the daily reminder (newer backups, test1904): {on, at "HH:MM"}; a backup made before it has none, and the phone's
     // setting is kept
     const rm = doc.remind, remind = rm && typeof rm === "object" && typeof rm.on === "boolean" ? { on: rm.on, at: /^([01]\d|2[0-3]):[0-5]\d$/.test(rm.at || "") ? rm.at : "09:00" } : null;
-    return { ok: true, parsed, photos, sitter, remind };
+    // the Buyer Book (newer backups): a backup made before it has none, and the phone's is kept
+    const buyers = doc.buyers && typeof doc.buyers === "object" && !Array.isArray(doc.buyers) ? buyersNorm(doc.buyers) : null;
+    return { ok: true, parsed, photos, sitter, remind, buyers };
   }
   // a restored reminder setting: on a new phone, notifications are asked for (the tap on Replace Everything); if they're
   // blocked, reminders stay off and the toast says so. Returns a note for the toast ("" when nothing to say).
@@ -212,6 +222,7 @@
         });
         if (card && card._dropUndos) card._dropUndos();
         if (r.sitter) { try { await sitterSave(r.sitter); } catch (e) { toast(`⚠️ Sitter Details Not Restored: ${(e && e.message) || e}`); } }
+        if (r.buyers) { try { await buyersSave(r.buyers); } catch (e) { toast(`⚠️ Buyer Book Not Restored: ${(e && e.message) || e}`); } }
         let remNote = ""; try { remNote = await remindRestore(r.remind, true); } catch (e) { remNote = ""; }
         // photos: added after the lists are safe; a photo that can't be kept doesn't undo the restore. Which ones were
         // added is noted, so Undo Restore takes exactly those away again (with their photo files, test1901).
@@ -233,7 +244,7 @@
     let t = null; try { t = await store.backend.read("before-restore.json"); } catch (e) { t = null; }
     const r = t ? readBackup(t, { allowEmpty: true }) : { ok: false, error: "There's no copy from before the restore." };
     if (!r.ok) { toast(`⚠️ Couldn't Undo: ${r.error}`); return; }
-    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); if (r.sitter) await sitterSave(r.sitter); await remindRestore(r.remind, false).catch(() => {}); if (restoredPhotos.length && ARC.photos && ARC.photos.removeMany) { const ids = restoredPhotos; restoredPhotos = []; await ARC.photos.removeMany(ids).catch(() => {}); if (card && card._phFill) card._phFill(); } pref("restoredAt", null); local.notify(); /*@test*/if (LINK) LINK.imported();/*@end-test*/ toast("↩️ Undone: Your Data Is Back As It Was"); }
+    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); if (r.sitter) await sitterSave(r.sitter); if (r.buyers) await buyersSave(r.buyers); await remindRestore(r.remind, false).catch(() => {}); if (restoredPhotos.length && ARC.photos && ARC.photos.removeMany) { const ids = restoredPhotos; restoredPhotos = []; await ARC.photos.removeMany(ids).catch(() => {}); if (card && card._phFill) card._phFill(); } pref("restoredAt", null); local.notify(); /*@test*/if (LINK) LINK.imported();/*@end-test*/ toast("↩️ Undone: Your Data Is Back As It Was"); }
     catch (e) { toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
   }
   $("file").addEventListener("change", (e) => {
@@ -375,7 +386,7 @@
       : /*@end-test*/BETA ? "⭐ Pro is unlocked for every tester. Thank you for testing!" : owned ? (BILL.lifetime ? "⭐ Pro is yours for life. Thank you!" : "⭐ Pro is on. Thank you!")
       : store && BILL.pending ? "⏳ Purchase pending: Pro unlocks as soon as the store confirms the payment."
       : store ? (BILL.state.priceErr ? `⚠️ ${BILL.state.priceErr}` : "") : "Pro isn't on sale yet. Thanks for being an early grower!";
-    const html = `<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else included. Pro is for bigger groves: unlimited colonies.</p>
+    const html = `<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else included. Pro is for bigger groves: unlimited colonies, and the Available List as a square image to post.</p>
       <div class="muted">You have ${n} active ${n === 1 ? "colony" : "colonies"}.</div>
       ${plans.map(([k, a, b, c]) => store && !owned ? `<button class="btn plan" data-buy="${k}" ${busy || !b ? "disabled" : ""}><b>${a}</b><span>${esc(b || "Not Listed Yet")}${c ? ` · ${c}` : ""}</span></button>` : `<div class="plan"><b>${a}</b><span>${esc(b)}${c ? ` · ${c}` : ""}</span></div>`).join("")}
       <p class="muted" id="prostat">${esc(status)}</p>
@@ -436,7 +447,7 @@
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
   }
-  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), action, toast, shareB64, sitterLoad, sitterSave, sitterRead, info, restore, readBackup, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, openLink: (u) => openLink(u), info, restore, readBackup, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
@@ -600,6 +611,7 @@
       if (card && ARC.ISOAPP.back(card)) return;
       if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp();
     });
+    P.App.addListener("appUrlOpen", (ev) => { try { openLink(ev && ev.url); } catch (e) { /* not a label link */ } });
     P.App.addListener("resume", () => { weeklyReset(); render(); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
   }
   // a new day while the app stays open: Today and the widget follow
@@ -610,11 +622,27 @@
     try { await store.load(); }
     catch (e) { $("boot").textContent = `⚠️ Couldn't open the data on this phone: ${(e && e.message) || e}`; return; }
     await sitterRead();
+    await buyersRead();
     if (store.lists.tanks.some((x) => !isSampleIt(x))) pref("hintFirst", "1"); // a phone with colonies already never sees first-run hints
     startCard();
     startPhotoFiles();
     /*@test*/loadLink();/*@end-test*/
+    // opened from a bin label's QR code (leaflitter://colony/<id>): that colony
+    try { const l = P.App && P.App.getLaunchUrl ? await P.App.getLaunchUrl() : null; if (l && l.url) openLink(l.url); } catch (e) { /* no launch link */ }
   })();
+  // a bin label's link (isolabel.js): leaflitter://colony/<bin id> → that colony's page; another link is left alone
+  function openLink(u) {
+    const id = ARC.ISOLABEL ? ARC.ISOLABEL.idFromUrl(u) : "";
+    if (!id || !card || !card._state) return false;
+    const b = (card._model().bins || []).find((x) => String((x._d && x._d.id) || "") === id);
+    if (!b) { toast("⚠️ That Label's Colony Isn't On This Phone"); return true; }
+    if (window.IsoSitter && IsoSitter.isOpen && IsoSitter.isOpen()) IsoSitter.back();
+    if (sheetOpen()) closeSheet();
+    Object.assign(card._state, { tab: "colonies", isoSheet: false, isoTool: null, isoChart: null, isoLbl: null, modal: null, editing: null, editLog: null, confirmDel: null, open: b.summary });
+    render();
+    if (b._d && b._d.archived) toast(`🗄️ ${b.summary} Is Archived`);
+    return true;
+  }
   // ---------- photo files (Android and iPhone, test1901): every photo also has a file of its own ----------
   // Siphon's photokeeper.js (lib/photokeeper.js): photos/<name>.json in the app's folder, beside fishroom/. The page's
   // storage (IndexedDB) stays the copy the card reads; the files are the durable copy: iOS may clear a web view's storage

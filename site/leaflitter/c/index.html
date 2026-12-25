@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Open This Colony In Leaflitter</title>
+<!-- A Leaflitter bin label's QR code comes here (apps/isopod/src/isolabel.js): https://…/leaflitter/c/#<bin id>.
+     The page hands the bin id to the app (leaflitter://colony/<bin id>, registered by apps/isopod/scripts/android.js and
+     ios.js), which opens that colony. Nothing is sent anywhere: the id stays after the # and never reaches a server. -->
+<style>body{font:17px/1.5 system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 18px;background:#140b06;color:#f1e6d4}a{color:#b9eaa0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:14px;background:#b9eaa0;color:#140b06;font-weight:700;text-decoration:none;margin:8px 0}
+.muted{color:#c9b9a2;font-size:.92em}</style>
+</head>
+<body>
+<main>
+<h1>🍂 Open This Colony</h1>
+<p id="msg">This label belongs to a colony kept in Leaflitter, an app for isopod and springtail keepers.</p>
+<p><a class="btn" id="open" href="leaflitter://colony/">Open In Leaflitter</a></p>
+<p class="muted">Nothing opened? The colony is on the phone of whoever keeps it, so this only works there, with Leaflitter installed. <a href="../">About Leaflitter</a></p>
+</main>
+<script>
+(function () {
+  var raw = String(location.hash || "").replace(/^#(b=)?/, ""), id = "";
+  try { id = decodeURIComponent(raw); } catch (e) { id = ""; }
+  var a = document.getElementById("open");
+  if (!/^[\w.:-]{1,80}$/.test(id)) { a.style.display = "none"; document.getElementById("msg").textContent = "This label's link is missing its colony. Make the label again from the colony's page in Leaflitter."; return; }
+  var url = "leaflitter://colony/" + encodeURIComponent(id);
+  a.href = url;
+  setTimeout(function () { location.href = url; }, 60);
+})();
+</script>
+</body>
+</html>

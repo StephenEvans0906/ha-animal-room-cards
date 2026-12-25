@@ -167,8 +167,9 @@
     const hint = d.archived ? null : splitHint(sr, today(), d.kind === "springtail");
     const share = `<button class="link small" id="isochshare">📸 Share Colony</button>`;
     const chip = hint ? `<div class="iso-chips isoch-hint"><span class="isoch-chip" role="note">🌱 Could Split Soon<small>${esc(hint.why)}</small></span></div>` : "";
-    if (sr.pts.length < 2) return `${card._sect("Colony Size", { right: share })}<div class="muted small">Log a Count Update now and then to see this colony grow.</div>${chip}`;
-    return `${card._sect("Colony Size", { sub: esc(changeLine(sr)), right: share })}${chartHtml(sr, { id: "isochbin" })}${chip}`;
+    const wait = ARC.ISOSELL ? ARC.ISOSELL.chipHtml(card, b) : ""; // "⏳ 2 Waiting" (the Buyer Book's waitlist), after Could Split Soon
+    if (sr.pts.length < 2) return `${card._sect("Colony Size", { right: share })}<div class="muted small">Log a Count Update now and then to see this colony grow.</div>${chip}${wait}`;
+    return `${card._sect("Colony Size", { sub: esc(changeLine(sr)), right: share })}${chartHtml(sr, { id: "isochbin" })}${chip}${wait}`;
   }
   // Colonies: the Room Over Time row, once a colony has a count
   function roomRowHtml(card, c) {

@@ -364,7 +364,10 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // a chart sheet (isocharts.js): Room Over Time, Breeder Money, Share Colony
     const chart = s.isoChart && !s.open && !s.modal && X() ? X().sheetHtml(card, c) : "";
     if (s.isoChart && (s.open || s.modal)) s.isoChart = null;
-    return `<div class="iso-app" data-page="${t}">${html}</div>${nav(card, c)}${sheet}${tool}${chart}`;
+    // Bin Labels (isolabel.js), likewise
+    const lbl = s.isoLbl && !s.open && !s.modal && ARC.ISOLABEL ? ARC.ISOLABEL.sheetHtml(card) : "";
+    if (s.isoLbl && (s.open || s.modal)) s.isoLbl = null;
+    return `<div class="iso-app" data-page="${t}">${html}</div>${nav(card, c)}${sheet}${tool}${chart}${lbl}`;
   }
 
   // a tap that lands on the bottom bar right after a tap in a sheet or popup (a double tap on Save as it closes) is the same
@@ -382,7 +385,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const lost = (!!s.editLog && editTyped(card)) || ovTyped(card);
     if (!s.editLog && card._cancelOk) card._cancelOk(); // (an edit left open says "Discarded Changes", as closing it does)
     const lostTool = !!(s.isoTool && B() && B().typed(card));
-    Object.assign(s, { tab: t, isoSheet: false, isoTool: null, isoChart: null, isoChShare: null, isoChFrom: null, isoBulk: null, isoSplit: null, isoCull: null, open: null, modal: null, editing: null, editLog: null, confirmDel: null });
+    Object.assign(s, { tab: t, isoSheet: false, isoTool: null, isoChart: null, isoChShare: null, isoChFrom: null, isoLbl: null, isoBulk: null, isoSplit: null, isoCull: null, open: null, modal: null, editing: null, editLog: null, confirmDel: null });
     card._render();
     try { W.scrollTo(0, 0); } catch (e) { /* jsdom */ }
     if (app() && app().tabChanged) app().tabChanged(t);
@@ -455,7 +458,9 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // breeder tools (isobreed.js): from Colonies' ⋯, the Log sheet and the first-run card
     r.querySelectorAll("[data-isotool]").forEach((el) => { if (!el.closest("#isotoolov") && el.dataset.isotool && B()) el.addEventListener("click", () => B().open(card, el.dataset.isotool)); });
     if (B()) B().bind(card);
+    if (ARC.ISOSELL) ARC.ISOSELL.bind(card); // (Buyer Book, sale details, Available List; the colony's ⏳ Waiting chip)
     if (X()) X().bind(card);
+    if (ARC.ISOLABEL) ARC.ISOLABEL.bind(card); // (🏷️ Label in a colony's footer, and the label sheet)
     r.querySelectorAll("[data-isofilter]").forEach((el) => el.addEventListener("click", () => { s.isoFilter = el.dataset.isofilter; card._render(); }));
     // More From One More Tank Studio
     r.getElementById("isosiphon")?.addEventListener("click", () => {
@@ -497,6 +502,9 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     if (s.isoSheet) { s.isoSheet = false; card._render(); return true; }
     // a chart sheet: closed (Share Colony goes back to its colony)
     if (s.isoChart && X()) { X().close(card); return true; }
+    if (s.isoLbl && ARC.ISOLABEL) { ARC.ISOLABEL.close(card); return true; }
+    // a selling sheet (isosell.js): the sheet under it, then the Sales Log or the colony it came from
+    if (s.isoTool && ARC.ISOSELL && ARC.ISOSELL.back(card)) return true;
     // a breeder tool: back to Colony Tools from one of its forms, then closed
     if (s.isoTool) { const lost = B() && B().typed(card); s.isoTool = s.isoTool !== "tools" && s.isoToolFrom === "tools" ? "tools" : null; s.isoBulk = s.isoSplit = s.isoCull = null; card._render(); if (lost) card._toast("Discarded Changes"); return true; }
     // an entry being edited in a list: Back closes the edit (saying so if something typed is dropped), not the page
@@ -505,5 +513,5 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     return false;
   }
 
-  ARC.ISOAPP = { get css() { return css + (X() ? X().css : ""); }, page, bind, back, go, TABS, headLevels };
+  ARC.ISOAPP = { get css() { return css + (X() ? X().css : "") + (ARC.ISOLABEL ? ARC.ISOLABEL.css : "") + (ARC.ISOSELL ? ARC.ISOSELL.css : ""); }, page, bind, back, go, TABS, headLevels };
 })();
