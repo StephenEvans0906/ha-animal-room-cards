@@ -1,7 +1,7 @@
 // Corkbark selling (test2143): Share → For Sale saves a price and a note on the animal (Undo), the animal page and its
 // card say "For Sale: $250", the Animals screen gets a For Sale chip listing them with Share The For Sale List (text),
 // the For Sale picture has the price tile; Log The Sale opens the Sale sheet filled in, with "Archive Pumpkin As Sold"
-// ticked for an animal that was for sale (unticked otherwise) and optional shipping (Shipped On, carrier, tracking,
+// checked for an animal that was for sale (unchecked otherwise) and optional shipping (Shipped On, carrier, tracking,
 // Arrived OK / DOA), shown in the log line and editable later; Archive's second tap can carry a reason (Sold, Rehomed,
 // Passed Away, Escaped), shown under Archived Animals, and Bring Back clears it.
 const assert = require("assert");
@@ -46,12 +46,12 @@ const { seed, ANIMALS } = require("./breed-rig.js");
   await click('[data-act="salelist"]'); await sleep(20);
   assert.strictEqual(toast(), "✅ For Sale List Copied (1)");
   assert.strictEqual(w.__lastShareText, "For Sale (Dec 24, 2026)\n\n• Pumpkin · Ball Python · Pastel · Female · $250");
-  // ---- Log The Sale: filled in, archive ticked, shipping
+  // ---- Log The Sale: filled in, archive checked, shipping
   await click('[data-act="animal"][data-id="pumpkin"]'); await click(".fsline"); await click('[data-act="fssold"]');
   assert.strictEqual($("#shtitle").textContent, "Log A Sale");
   assert.deepStrictEqual([$("#m_what").value, $("#m_price").value, $("#m_animal").value, $("#m_arch").checked], ["Pumpkin", "250", "pumpkin", true]);
   assert.ok($("#m_ship").classList.contains("hidden"), "shipping hidden until asked for");
-  // another animal: not for sale, so unticked; General: no box
+  // another animal: not for sale, so unchecked; General: no box
   const sel = $("#m_animal"); sel.value = "rex"; sel.dispatchEvent(new w.Event("change", { bubbles: true }));
   assert.strictEqual($("#m_arch").checked, false); assert.ok(/Archive Rex As Sold/.test(sheet()));
   sel.value = ""; sel.dispatchEvent(new w.Event("change", { bubbles: true })); assert.ok(!$("#m_arch"));
