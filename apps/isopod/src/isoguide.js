@@ -4,7 +4,7 @@
 // The data (isoguide-data.js, window.ISOPOD_GUIDE_DATA) is loaded the first time something needs it.
 // What a colony (todo.isopods item) gets when it is linked: `guide` (an entry id), `tgt` {moist: "dry" | "medium" |
 // "humid", t: [low, high] °F} (its care targets; editable in Edit Bin) and, when it has no care card of its own yet, `care`
-// written from the entry (care.guide = the id). Tests: test1060-1069, test1120-1139; Mixes Well With, Compare, Use These Settings, Your Colonies / Recently Viewed
+// written from the entry (care.guide = the id). Tests: test1060-1069, test1120-1139; Bin Mates, Compare, Use These Settings, Your Colonies / Recently Viewed
 // (localStorage leaflitter/guide.recent): test1304-1306.
 // Provenance: each entry's `src` keys name rows of window.ISOPOD_GUIDE_SRC ({key: [label, url]}) and `checked` says when
 // (a morph adds its species' sources to its own). Entries with kind "springtail" are springtail cultures: shown and
@@ -228,7 +228,8 @@
   // a care card the guide may replace: none, a failed research, or one the guide wrote and nobody edited since
   const replaceable = (care) => !care || typeof care !== "object" || !!care.error || (!!care.guide && !care.edited);
 
-  // ---------- Mixes Well With (only from the entries' fields: moist, t, spring, breed, temper, g, of, kind) ----------
+  // ---------- Bin Mates (only from the entries' fields: moist, t, spring, breed, temper, g, of, kind): the springtail
+  // cultures that suit an isopod's bin and why it keeps its own bin; never one isopod with another ----------
   const LV = { dry: 0, medium: 1, humid: 2 };
   // the °F two ranges share, [lo, hi], or null
   const overlap = (a, b) => { if (!Array.isArray(a) || !Array.isArray(b) || a.length !== 2 || b.length !== 2) return null; const lo = Math.max(+a[0], +b[0]), hi = Math.min(+a[1], +b[1]); return lo <= hi ? [lo, hi] : null; };
@@ -244,10 +245,10 @@
   const isoSpecies = () => LIST.filter((x) => !isSpring(x) && !x.morphOf);
   const byName = (a, b) => a.n.localeCompare(b.n);
   // → {springtails: [{id, n, t, damp, why}], isopods: [{id, n, g}] (springtail entries), genera: [[genus, count]],
-  //    fast: [{id, n}] (fast breeders with the same moisture and shared temperatures that would outcompete it),
-  //    notes: [sentences], reason (why no springtails / isopods are listed), rows: [[label, value]]}
+  //    notes: [sentences about its springtails / the isopods it suits], apart: [sentences: why an isopod keeps its own
+  //    bin], reason (why no springtails / isopods are listed), rows: [[label, value]]}
   const mixes = (e) => {
-    const out = { springtails: [], isopods: [], genera: [], fast: [], notes: [], reason: "", rows: [] };
+    const out = { springtails: [], isopods: [], genera: [], notes: [], apart: [], reason: "", rows: [] };
     if (!e) return out;
     if (isSpring(e)) {
       out.isopods = isoSpecies().filter((x) => suits(x, e)).sort(byName).map((x) => ({ id: x.id, n: x.n, g: x.g }));
@@ -263,17 +264,15 @@
     out.springtails = LIST.filter(isSpring).map((sp) => { const f = suits(e, sp); return f ? { id: sp.id, n: sp.n, t: f.t, damp: f.damp, why: `Shares ${range(f.t)}. ${f.damp ? "Only on the damp side." : "Same moisture."}` } : null; }).filter(Boolean).sort(byName);
     if (!out.springtails.length) out.reason = `None of the guide's springtail cultures shares its moisture and at least ${MIN_SHARE}°F of ${range(e.t)}.`;
     if (e.spring === "caution") out.notes.push("Springtails only last on the damp side of its bin.");
-    out.notes.push("Keep it in its own bin: when two species share one, one usually outcompetes the other.");
-    const sp = e.morphOf ? byId(e.morphOf) : e;
-    if (isoSpecies().some((x) => x.g === e.g && x.id !== sp.id)) out.notes.push(`Other ${e.g} species may hybridize with it, another reason to keep them apart.`);
-    if (e.morphOf) out.notes.push(`Morphs of ${e.ofN} interbreed: keep each morph line in its own bin so it stays true.`);
-    else if ((MORPHS.get(e.id) || []).length) out.notes.push("Its morphs interbreed with it: keep each morph line in its own bin so it stays true.");
-    if (e.temper === "molts") out.notes.push("It may eat molting isopods, so it is no tankmate for other isopods.");
-    if (e.breed === "Fast") out.notes.push("It breeds fast and would crowd out a slower species in a shared bin.");
-    else if (e.breed === "Slow" || e.breed === "Moderate") {
-      out.fast = isoSpecies().filter((x) => x.breed === "Fast" && x.id !== sp.id && x.moist === e.moist && (() => { const ov = overlap(x.t, e.t); return ov && ov[1] - ov[0] >= MIN_SHARE; })()).sort(byName).map((x) => ({ id: x.id, n: x.n }));
-    }
-    out.rows = [["Springtails", out.springtails.map((x) => x.n).join(", ") || "None Listed"], ["Other Isopods", "Keep Species Separate"], ...(out.fast.length ? [["Would Outcompete It", out.fast.map((x) => x.n).join(", ")]] : [])];
+    const sp = e.morphOf ? byId(e.morphOf) : e, A = out.apart;
+    if (e.morphOf) A.push(`Morphs of ${e.ofN} interbreed: a morph line stays true only in its own bin.`);
+    else if ((MORPHS.get(e.id) || []).length) A.push("Its morphs interbreed with it: a morph line stays true only in its own bin.");
+    if (isoSpecies().some((x) => x.g === e.g && x.id !== sp.id)) A.push(`Other ${e.g} species may hybridize with it.`);
+    if (e.temper === "molts") A.push("It may eat molting isopods of any kind.");
+    if (e.breed === "Fast") A.push("It breeds fast and would crowd out a slower species.");
+    else if (e.breed === "Slow" || e.breed === "Moderate") A.push("A fast breeder in its bin would crowd it out.");
+    A.push("When two species share a bin, one usually outcompetes the other.");
+    out.rows = [["Springtails", out.springtails.map((x) => x.n).join(", ") || "None Listed"], ["Other Isopods", "Keep Separate"]];
     return out;
   };
 
@@ -464,20 +463,17 @@
     const whole = `${all - sp} Species And Morphs${sp ? ` · ${sp} Springtail${sp === 1 ? "" : "s"}` : ""}`;
     return `<div class="muted small" id="gcount">${xs.length === all ? whole : `${xs.length} Of ${all} Shown`}</div>${xs.length ? xs.map((e) => `<button class="grow" data-gid="${esc(e.id)}">${esc(e.n)}<small>${esc(e.morphOf ? `${e.sci} morph` : isSpring(e) ? `${e.sci} · springtail` : e.sci)} · ${esc(meta(e))}</small></button>`).join("") : `<div class="muted">Nothing in the guide matches that.</div>`}`;
   };
-  // Mixes Well With, on an entry's page
+  // Bin Mates, on an entry's page
   const mixHtml = (card, e) => {
-    const m = mixes(e), gchip = (x) => chip(`data-gid="${esc(x.id)}"`, x.n);
-    const notes = m.notes.map((t) => `<div class="gmix">${esc(t)}</div>`).join("");
+    const m = mixes(e), lines = (xs) => xs.map((t) => `<div class="gmix">${esc(t)}</div>`).join(""), notes = lines(m.notes);
     if (isSpring(e)) {
-      return `<div id="gmixes">${card._sect("Mixes Well With")}<div class="gsub" role="heading" aria-level="5">Isopods</div>
+      return `<div id="gmixes">${card._sect("Bin Mates")}<div class="gsub" role="heading" aria-level="5">Isopods It Suits</div>
         ${m.reason ? `<div class="gmix">${esc(m.reason)}</div>` : ""}${notes}
         ${m.genera.length ? `<div class="gchips" role="group" aria-label="Genera It Suits">${m.genera.map(([g, n]) => chip(`data-ggen="${esc(g)}"`, `${g} (${n})`)).join("")}</div>` : ""}</div>`;
     }
-    const FAST_MAX = 8, fast = m.fast.slice(0, FAST_MAX), more = m.fast.length - fast.length;
-    return `<div id="gmixes">${card._sect("Mixes Well With")}<div class="gsub" role="heading" aria-level="5">Springtails</div>
-      ${m.springtails.length ? m.springtails.map((x) => `<button class="grow" data-gid="${esc(x.id)}">${esc(x.n)}<small>${esc(x.why)}</small></button>`).join("") : `<div class="gmix">${esc(m.reason)}</div>`}
-      <div class="gsub" role="heading" aria-level="5">Other Isopods</div>${notes}
-      ${fast.length ? `<div class="gmix">Fast breeders with the same moisture that would outcompete it:</div><div class="gchips">${fast.map(gchip).join("")}</div>${more > 0 ? `<div class="muted small">And ${more} more (filter: Fast Breeders).</div>` : ""}` : ""}</div>`;
+    return `<div id="gmixes">${card._sect("Bin Mates")}<div class="gsub" role="heading" aria-level="5">Springtails For This Bin</div>
+      ${m.springtails.length ? m.springtails.map((x) => `<button class="grow" data-gid="${esc(x.id)}">${esc(x.n)}<small>${esc(x.why)}</small></button>`).join("") : `<div class="gmix">${esc(m.reason)}</div>`}${notes}
+      <div class="gsub" role="heading" aria-level="5" id="gapart">Keep It In Its Own Bin</div>${lines(m.apart)}</div>`;
   };
   // Compare: pick another entry, then the two side by side
   const cmpListHtml = (s, e) => {

@@ -19,7 +19,7 @@ Written on `claude/store-refresh` (ac197dd). Branch state was checked at 04:16 U
 | Siphon, Google Play (`store/listing.md`) | 3987 | 4000 | 13 |
 | Siphon, App Store (`store/ios/listing.md`) | 3994 | 4000 | 6 |
 | Corkbark (`store/reptile/listing.md`) | 3979 | 4000 | 21 |
-| Leaflitter (`apps/isopod/store/listing.md`) | 3012 | 4000 | 988 |
+| Leaflitter (`apps/isopod/store/listing.md`) | 2993 | 4000 | 1007 |
 
 So Siphon and Corkbark need a trim for every line added. Ways to make room are at the end. Leaflitter has room for all of
 its lines. After editing, update the `(N of 4000)` note and run `node test/test1311.js` (it checks the limits, the noted
