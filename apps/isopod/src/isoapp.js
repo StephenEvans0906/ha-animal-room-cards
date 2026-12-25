@@ -32,6 +32,10 @@
     const act = $("toastact");
     if (m.action && m.action.text) { act.textContent = m.action.text; act.onclick = () => { hideToast(); try { m.action.action(); } catch (e) { /* the card says why */ } }; act.classList.remove("hidden"); }
     else { act.onclick = null; act.classList.add("hidden"); }
+    // a second action (the add toast's "Arrival Checklist", isoarrive.js)
+    const act2 = $("toastact2");
+    if (act2 && m.action2 && m.action2.text) { act2.textContent = m.action2.text; act2.onclick = () => { hideToast(); try { m.action2.action(); } catch (e) { /* the card says why */ } }; act2.classList.remove("hidden"); }
+    else if (act2) { act2.onclick = null; act2.classList.add("hidden"); }
     t.classList.remove("hidden");
     clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, Math.max(3000, +m.duration || 4500));
     fitToast();
@@ -45,7 +49,7 @@
     for (const el of [card, document.documentElement]) if (el) { el.style.setProperty("--arc-overlay-bottom", `${h}px`); el.style.setProperty("--toastlift", `${lift}px`); }
   }
   // a tap on the message (not its Undo) puts it away
-  $("toast").addEventListener("click", (e) => { if (e.target !== $("toastact")) hideToast(); });
+  $("toast").addEventListener("click", (e) => { if (e.target !== $("toastact") && e.target !== $("toastact2")) hideToast(); });
   window.addEventListener("resize", () => fitToast());
   document.addEventListener("hass-notification", (e) => toast(e.detail || {}));
 
@@ -85,6 +89,8 @@
     c._toastAct = function (message, fn) { return act0.call(this, message, /^✅ Archived /.test(String(message)) ? () => (PRO.canAdd() ? fn() : PRO.refuse()) : fn); };
     // the card's Download buttons: on the phone, the share sheet (Save To Files, Drive, email)
     c._exDownload = function (k) { if (!["bins", "log", "money"].includes(k)) return action("backup"); const x = this._exportData(k); return shareFile(x.name, x.csv ? "\uFEFF" + x.text : x.text, x.csv ? "text/csv" : "application/json"); };
+    // the New Arrival Checklist (isoarrive.js): a new colony's offer card and the add toast's second action
+    if (window.ARC && window.ARC.ISOARRIVE) window.ARC.ISOARRIVE.wire(c);
   }
 
   // ---------- files: share sheet (phone) or download (browser preview) ----------
