@@ -68,7 +68,7 @@
   #restore { margin-top: 10px; }
   /* Siphon Pro sheet: above the card's popups (999), below the toast */
   #prosheet { position: fixed; inset: 0; z-index: 1001; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center; }
-  #prosheet .sheet { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; box-sizing: border-box; background: var(--card); border: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 16px 18px calc(18px + var(--ib)); }
+  #prosheet .sheet { width: 100%; max-width: 560px; max-height: min(92vh, calc(100vh - var(--it) - 8px)); overflow-y: auto; box-sizing: border-box; background: var(--card); border: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 16px 18px calc(18px + var(--ib)); }
   #prosheet .shead { display: flex; align-items: center; gap: 10px; }
   /* the price and Buy stay in sight at the bottom while the list scrolls */
   #prosheet .profoot { position: sticky; bottom: calc(-18px - var(--ib, 0px)); margin: 8px -18px calc(-18px - var(--ib, 0px)); padding: 10px 18px calc(18px + var(--ib, 0px)); background: var(--card); border-top: 1px solid var(--line); }
@@ -199,7 +199,7 @@
   #probclear { margin-left: auto !important; width: auto; min-height: 40px; margin: 0; padding: 0 12px; background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; font-size: 14px; }
   #probclear:disabled { opacity: .45; }
   #probsheet { position: fixed; inset: 0; z-index: 1001; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center; }
-  #probsheet .sheet { width: 100%; max-width: 560px; max-height: 94vh; overflow-y: auto; box-sizing: border-box; background: var(--card); border: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 16px 18px calc(18px + var(--ib)); }
+  #probsheet .sheet { width: 100%; max-width: 560px; max-height: min(94vh, calc(100vh - var(--it) - 8px)); overflow-y: auto; box-sizing: border-box; background: var(--card); border: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 16px 18px calc(18px + var(--ib)); }
   #probsheet .shead { display: flex; align-items: center; gap: 10px; }
   #probsheet .shead h2 { flex: 1; margin: 0; font-size: 20px; color: var(--accent); }
   #probsheet .shead h2:focus { outline: none; }

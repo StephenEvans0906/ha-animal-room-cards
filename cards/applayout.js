@@ -409,7 +409,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tph .m { color: var(--a-mu); font-size: var(--fs-l); margin-top: 4px; }
 .tph .msub { margin-top: 2px; font-size: var(--fs-l); }
 .ttabs { position: sticky; top: calc(64px + var(--it)); z-index: 5; background: var(--a-bg); display: flex; padding: 0 8px; border-bottom: 1px solid var(--a-line); margin-top: var(--sp3); flex-wrap: wrap; } /* (big text: a second row of tabs, never one cut at the edge) */
-.ttab { flex: 1 0 auto; min-height: 48px; padding: 0 10px; background: none; border: 0; color: var(--a-mu); font: inherit; font-size: var(--fs-l); font-weight: 500; position: relative; cursor: pointer; white-space: nowrap; }
+.ttab { flex: 1 0 auto; min-height: 48px; min-width: 48px; padding: 0 10px; background: none; border: 0; color: var(--a-mu); font: inherit; font-size: var(--fs-l); font-weight: 500; position: relative; cursor: pointer; white-space: nowrap; }
 .ttab[aria-selected=true] { color: var(--a-ac); }
 .ttab[aria-selected=true]::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--a-ac); }
 .tpanel { padding: var(--sp3) var(--sp4) 0; }
@@ -443,6 +443,10 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 /* Log sheet: a bottom sheet over everything */
 .overlay.bsheet { background: rgba(0,0,0,.62) !important; align-items: flex-start !important; flex-direction: column; z-index: 1000; }
 .overlay.bsheet { padding-bottom: var(--kb, 0px) !important; } /* (iPhone: the sheet sits above the keyboard, which doesn't shorten the page; ios.js sets --kb) */
+/* a sheet taller than the screen (Log for several tanks on a small phone, 2x text) scrolls inside itself, below the status bar:
+   its top never slides under the clock and no page shows below it (phone sweep, 2026-12-25) */
+.overlay.bsheet { padding-top: calc(var(--it, 0px) + 8px) !important; overflow: clip !important; } /* (clip, not hidden: never a scroll box, so focusing a field can't shift the sheet up) */
+.bsheet .modal { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
 .bsheet .modal { margin-top: auto !important; min-height: 0; max-width: 640px !important; margin: 0 auto; border-radius: var(--r4) var(--r4) 0 0 !important; background: var(--a-s1) !important; padding: 0 0 calc(16px + var(--ib) + var(--toastlift, 0px)) !important; }
 .bsheet .handle { width: 32px; height: 4px; border-radius: 2px; background: var(--a-mu); opacity: .5; margin: 10px auto 2px; }
 .bsheet .mhead { position: static !important; background: none !important; margin: 0 !important; padding: 0 4px 0 var(--sp5) !important; }
@@ -504,6 +508,11 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   .esbody .erow[data-row="wp"] > .cust { grid-column: 1 / -1 !important; }
 }
 .savebar { position: sticky; bottom: 0; background: var(--a-bg); padding: var(--sp3) 0 calc(var(--sp3) + var(--ib)); z-index: 3; }
+/* a field the keyboard brings into view stops clear of the sticky Save bar below and the page's header above (phone sweep,
+   2026-12-25: Edit Tank's Amount box sat under Cancel / Save) */
+.overlay { scroll-padding: calc(var(--it, 0px) + 64px) 0 96px; }
+/* 48px tap targets in the app (the dashboard card keeps its 44px: test510) */
+#recentmore, #recentnewest, .onbnav button, .onbw .onblinks .link, .shacts button { min-height: 48px !important; }
 /* ---- Fold and tablet (docs/launch/fold-tablet.md, test820-823). Phone sizes are untouched: everything here sits behind a
    width AND height query, so a phone held sideways (under 500px tall) keeps its phone layout. ----
    Medium (600px+ wide, 500px+ tall: a Fold's inner screen held upright, a tablet upright): the Log and Sort sheets and the
@@ -512,8 +521,12 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   .overlay.bsheet { align-items: center !important; justify-content: center; padding: var(--sp5) !important; }
   .bsheet .modal { margin: auto !important; width: 100%; max-width: 560px !important; max-height: calc(100% - 2 * var(--sp5)); overflow-y: auto; border-radius: var(--r4) !important; padding-bottom: var(--sp4) !important; }
   .bsheet .handle { visibility: hidden; }
-  .overlay:not(.apptab):not(.bsheet):not(.adlg):not(:has(> .tpage)) { background: rgba(0,0,0,.62) !important; padding: var(--sp5) var(--sp5) 0 !important; }
-  .overlay:not(.apptab):not(.bsheet):not(.adlg):not(:has(> .tpage)) > .modal { max-width: 720px !important; min-height: 0; margin: 0 auto var(--sp5) !important; border-radius: var(--r4) !important; border: 1px solid var(--a-line) !important; }
+  /* (the form scrolls inside its box, which starts below the status bar and ends above the taskbar: phone sweep 2026-12-25,
+     Edit Tank's fields slid under the status bar on an open Fold) */
+  .overlay:not(.apptab):not(.bsheet):not(.adlg):not(:has(> .tpage)) { background: rgba(0,0,0,.62) !important; padding: calc(var(--it, 0px) + var(--sp5)) calc(var(--ir, 0px) + var(--sp5)) calc(var(--ib, 0px) + var(--sp5)) calc(var(--il, 0px) + var(--sp5)) !important; overflow: clip !important; } /* (clip: a scroll made while the keyboard had it in the phone layout doesn't stay and push the form off the top) */
+  .overlay:not(.apptab):not(.bsheet):not(.adlg):not(:has(> .tpage)) > .modal { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-padding: 64px 0 96px; padding-bottom: var(--sp3) !important; } /* (the phone's 112px under the last button would hold the sticky Save bar up off the box's bottom) */
+  .overlay:not(.apptab):not(.bsheet):not(.adlg):not(:has(> .tpage)) > .modal .savebar { padding-bottom: var(--sp3); } /* (the box already ends above the taskbar) */
+  .overlay:not(.apptab):not(.bsheet):not(.adlg):not(:has(> .tpage)) > .modal { max-width: 720px !important; min-height: 0; margin: 0 auto !important; border-radius: var(--r4) !important; border: 1px solid var(--a-line) !important; }
   .overlay:not(.apptab):not(.bsheet):not(.adlg):not(:has(> .tpage)) > .modal > .mhead { border-radius: var(--r4) var(--r4) 0 0; }
   .overlay.apptab > .modal { max-width: 880px !important; margin: 0 auto; }
 }
@@ -522,6 +535,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
    Tanks gets more columns, and a tank opens as list + detail: the list stays on the left, the tank on the right. */
 @media (min-width: 840px) and (min-height: 500px) {
   .overlay.apptab { left: var(--navw, 0px) !important; }
+  .xfab { bottom: calc(16px + var(--ib) + var(--toastlift, 0px)); } /* (no bottom bar here, so it clears the taskbar itself) */
   ha-card.app > .appbar, ha-card.app > .lt { max-width: 760px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
   ha-card.app > .appbar:has(~ #tanks), ha-card.app > #tanks { max-width: 1180px; }
   #tanks .tcards { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); } /* (3 on the Fold, 4 on a tablet) */
