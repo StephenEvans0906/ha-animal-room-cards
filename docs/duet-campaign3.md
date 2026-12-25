@@ -1,0 +1,176 @@
+# Duet campaign 3: everything since Dec 20, in all three apps (D1–D8)
+
+Test the latest commit on branch `main` (e6ea6d4 or later). The ground rules are in docs/DUET.md. Read AGENTS.md first.
+
+## Scope
+
+- **Siphon:** Siphon has changed a great deal since your last round (ZR2, build 88). Since then:
+  - the redesign;
+  - two-way HA sync for the owner only;
+  - the iPhone app;
+  - the Pet Sitter Sheet;
+  - water-test warnings and the journal PDF;
+  - and on Dec 25, ten new features: Time Of Day On Water Tests, Graph Overlays, Cause Of Loss, Health Log, Away Dates, Cycling Tracker, Automatic Doses, Shopping List, Seasonal Schedules, Room Equipment, plus controller and ICP imports.
+- **Corkbark** (apps/reptile) and **Leaflitter** (apps/isopod) have never had a Duet round. Their Dec 25 features are listed in docs/playbook/corkbark-gaps-2026-12.md and leaflitter-gaps-2026-12.md (see the AGENTS.md bullets).
+- **Already accepted:** docs/KNOWN_ISSUES.md. Don't re-report those, but do say if one is worse than written.
+- **Tools:** reuse every harness on `duet-reports`, plus the repo's own tools:
+  - `npm test`;
+  - scripts/phone-sweep.js;
+  - scripts/phone-sweep-rooms.js (corkbark | leaflitter);
+  - scripts/device/a11y.js;
+  - test/iso-boot.js, and the Corkbark boot used by test2100+.
+
+Each D item gets its own report (`reports/<date>-D<n>.md`). Label findings DATA, BROKEN, CONFUSING or POLISH, and put DATA and BROKEN first with a runnable repro. End each report with "Release blockers: none" or the list of blockers.
+
+## D1. New data survives everything (most important)
+
+For every new field and file in all three apps, check round trips. In Siphon:
+- `extra.time`;
+- `cause`;
+- `health` entries;
+- tank `away`, `cycling`, `autoDoses` and `seasons`;
+- supply `shop` items;
+- `kind:"gear"` room equipment and its `buyId`.
+
+In Corkbark:
+- `careOwn`;
+- `settings.away`;
+- cultures;
+- dust;
+- fecal;
+- `checkup`;
+- `forSale`;
+- ship;
+- `archivedWhy`;
+- the handover file.
+
+In Leaflitter:
+- `line`, `gen`, `selFor` and `parent`;
+- `what`;
+- `ship` and `doa`;
+- `sell`;
+- `buyers.json`;
+- `room.json`;
+- the sitter `away` setting.
+
+The round trips to check are:
+- Full Backup → Restore → Undo Restore;
+- the owner-only HA sync, both directions, with two devices editing the same record (Siphon and Leaflitter);
+- export → import;
+- older builds. Take this build's data into the previous release (Siphon 194, Corkbark 27, Leaflitter 29; check out 8546da2) and back again. Nothing may be lost or corrupted on the round trip back to this build.
+
+Also check data from older builds opened in this build: nothing may be lost, double counted or prompted for.
+
+## D2. Data-loss fuzz, all three apps
+
+Use the Z2 approach: seeded, replayable, 10,000+ steps per app. Include the new actions:
+- open and close health cases, including Lost → Undo;
+- add, change and pause automatic doses;
+- season rules;
+- trips and I'm Back;
+- whole-import Undo;
+- room equipment ✓ Replaced, and the Money purchase;
+- Corkbark Done For All Due and its Undo;
+- culture jobs;
+- For Sale → Log The Sale → archive as Sold;
+- Leaflitter Split (including a refused one);
+- Selected entries;
+- the Buyer Book;
+- DOA refunds.
+
+Check the invariants after every step:
+- no negative or NaN counts;
+- Money totals equal the sum of their entries;
+- the bottle mL Left equals the start amount minus manual and automatic doses;
+- no thrown errors;
+- every tap toasts or opens a form;
+- export → import is identical.
+
+## D3. Dates, trips, seasons and reminders
+
+- **Time zones:** run in America/Phoenix, plus a zone with DST and one east of UTC, including days when DST changes.
+- **Away Dates in all three apps:**
+  - trips that cross a month or year end;
+  - trips of one day;
+  - overlapping trips;
+  - a trip for chosen tanks only;
+  - editing a trip that is under way;
+  - reopening the Pet Sitter Sheet mid-trip.
+
+  Nothing may show Late, and no reminder may fire on trip days. Welcome Back must list the right things.
+- **Siphon Seasonal Schedules:** off-season, coming back, months with a different interval, and Feb 29.
+- **Automatic Doses:** check the counts per day and the forecast date.
+- **Cycling Tracker:** the stages and Looks Cycled.
+- **Time Of Day:** ordering, including entries from the HA script that have no time.
+- **Reminders and widget rows:** they must agree with what Today shows on the same day, and Room Equipment must be included.
+
+## D4. Importers and hostile files
+
+- **Siphon importer:**
+  - Apex, GHL, Seneye and Hanna controller files, and ICP files. The sample files in test/fixtures/import are guesses: build variants a real export might have, such as other column orders, units, BOMs, CRLF, semicolons, decimal commas and timezone suffixes.
+  - Readings To Keep, duplicate detection, whole-import Undo, and the free/Pro split for ICP.
+- **Corkbark:** Import A Spreadsheet (animals, log and sensor CSVs) and the Hand Over Records file.
+- **Leaflitter:** the restore of buyers and room readings.
+- **Every importer, with hostile input:** huge files, deep nesting, `__proto__` keys, HTML or script in names, wrong types, empty files. Nothing may crash, hang over 5 s or inject script.
+
+## D5. Corkbark full first round
+
+- **Fresh user:** a brand-new keeper's first 10 minutes.
+- **Then the core checks, in the style of Z1 and Z6:**
+  - feeding with the freezer count;
+  - sheds and weights;
+  - care schedules, including Your Own Care Items;
+  - quarantine;
+  - brumation;
+  - breeding and incubation, plus the Family Tree;
+  - the Vet Sheet PDF;
+  - the Pet Sitter Sheet;
+  - QR labels, which must open the right animal from corkbark://a/<id>;
+  - the free limit of 5 animals everywhere an animal can be created (add, import, restore, handover);
+  - Pro on and off.
+- **Wording:** check it against AGENTS.md, and look for anything confusing.
+
+## D6. Leaflitter full first round
+
+- **Fresh user**, then the same core checks:
+  - counts and splits;
+  - the free limit of 3 colonies everywhere;
+  - Pro on and off.
+- **The owner's hard rule: lines are never crossed or mixed.** Try to mix two lines or species through every path:
+  - Split Into;
+  - Edit Bin;
+  - the dashboard card;
+  - the HA `script.isopod_*` scripts;
+  - import and restore;
+  - a hand-made backup.
+
+  Any way to mix them is a blocker.
+- **QR labels:** the https link → leaflitter://colony/<id> must open the right colony. A bin that has been deleted must give a clear message.
+
+## D7. Privacy, store and Pro promises
+
+- **Personal data:** buyer names, notes and addresses, and Corkbark buyer and price data on handover, must never leave the phone except in the user's own backup file. They must not appear in:
+  - share images;
+  - the Available List;
+  - problem reports;
+  - HA sync;
+  - logs or toasts.
+- **Deep links:** QR and deep links can't be abused. Check unknown ids, injected text and very long links.
+- **Manifests and plists:** check the new intent filters and URL types for exported components.
+- **Store text versus code:** for each app, compare the store text and website (store/, site/) with the real Free/Pro gates. Siphon has Pro features; Corkbark and Leaflitter are free apart from the animal or colony limit. List every promise that the code breaks.
+
+## D8. Fresh eyes: not cumbersome, accessibility, screens
+
+- **The owner's rule:** adding features must not make an app cumbersome. Walk each app at 360px as two people: a beginner, and a big keeper (12 tanks / 15 animals / 25 bins). Report:
+  - crowded screens;
+  - features in odd places;
+  - extra taps on the common path;
+  - inconsistent words;
+  - cards stacking up on Today.
+- **Phone conditions:** large text (200%), a foldable, landscape, keyboard open and closed, and the status bar and nav bar insets.
+- **Accessibility:** a screen reader pass and the axe checks.
+- **Known issue:** the Siphon tank page's ⋮ menu sits outside the page dialog, so it isn't announced as part of it. Confirm this and say how bad it is.
+
+## Re-check
+
+After the fixes, Claude adds a re-check item (R5) here and to the queue.

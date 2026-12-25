@@ -1,6 +1,6 @@
 # Duet: run the test queue
 
-You're testing the Siphon fish-tank app in the repo StephenEvans0906/ha-animal-room-cards. Read this file from branch `counts-from-log`. Read AGENTS.md first.
+You're testing the Siphon fish-tank app in the repo StephenEvans0906/ha-animal-room-cards. Read this file from branch `main` (it used to be `counts-from-log`; that branch is old now). Read AGENTS.md first. You test all three apps now: Siphon (fish), Corkbark (reptiles, apps/reptile) and Leaflitter (isopods, apps/isopod).
 
 1. **Run every item in the queue below that isn't marked ✅ or ⏸ (⏸ means wait), one after another, top to bottom, without stopping to ask.** If Stephen named items ("run F" or "run J and K"), run only those.
 2. Each item's prompt is in the file it points to. Follow that prompt in full, then push its report (step 5) before starting the next item, so Claude can start fixing while you work. If an item can't be done (a tool is missing, say), push a short report saying why and go on to the next one.
@@ -15,7 +15,7 @@ You're testing the Siphon fish-tank app in the repo StephenEvans0906/ha-animal-r
 4. Start your report with `Report for <item>` and the commit you tested.
 5. **Hand the report over without Stephen pasting it.**
    - Save the report as `reports/<YYYY-MM-DD>-<item letter or round>.md`, with your repro files next to it in `reports/<same name>/`.
-   - Commit them to the branch `duet-reports`; create it from `counts-from-log` if it doesn't exist. Push only that branch, and only files under `reports/`.
+   - Commit them to the branch `duet-reports`; it already exists; fetch it first. Push only that branch, and only files under `reports/`.
    - Tell Stephen in one line after each push ("Report pushed: reports/<name>.md"), and keep going.
 6. When the queue is done, finish with one line per item: its report file and its worst finding.
    - If you can't push, give the report in chat as before.
@@ -26,7 +26,15 @@ Claude updates this queue after each report.
 
 | Item | Prompt | Status |
 |---|---|---|
-| ZR2. Re-check the ZR fixes (build 88) | docs/duet-recheckZR.md | |
+| D1. New data survives everything (all 3 apps) | docs/duet-campaign3.md, section D1 | |
+| D2. Data-loss fuzz, all 3 apps | docs/duet-campaign3.md, section D2 | |
+| D3. Dates, trips, seasons, reminders | docs/duet-campaign3.md, section D3 | |
+| D4. Importers and hostile files | docs/duet-campaign3.md, section D4 | |
+| D5. Corkbark full first round | docs/duet-campaign3.md, section D5 | |
+| D6. Leaflitter full first round (lines never mixed) | docs/duet-campaign3.md, section D6 | |
+| D7. Privacy, store and Pro promises | docs/duet-campaign3.md, section D7 | |
+| D8. Fresh eyes: not cumbersome, accessibility, screens | docs/duet-campaign3.md, section D8 | |
+| ZR2. Re-check the ZR fixes (build 88) | docs/duet-recheckZR.md | ✅ 2026-12-20, fixed (7b6af5d) |
 | ZR. Re-check the Z fixes (build 87) | docs/duet-recheckZ.md | ✅ 2026-12-20, fixed; released (build 88) |
 | Z1. Full regression | docs/duet-final.md, section Z1 | ✅ 2026-12-19, fixed; released (build 87) |
 | Z2. Data-loss hunt (fuzz) | docs/duet-final.md, section Z2 | ✅ 2026-12-19, fixed; released (build 87) |
