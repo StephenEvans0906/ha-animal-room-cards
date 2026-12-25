@@ -259,3 +259,14 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .cmp-v > div { flex: 1 1 9rem; min-width: 0; display: flex; flex-direction: column; overflow-wrap: break-word; }
 .cmp-o { margin-top: 4px; font-size: .86rem; color: var(--ok); font-weight: 600; }
 .cmp-o.none { color: var(--warn); }
+/* first five minutes (docs/design/roomapps-first5) */
+.firstacts { display: flex; flex-direction: column; gap: 10px; max-width: 26rem; margin: 0 auto 6px; }
+.firstacts .btn { width: 100%; }
+.samplebar, .hintcard { border-color: var(--accent); }
+.samplebar .sbt, .hintcard .sbt { font-weight: 700; color: var(--sand); }
+.samplebar p, .hintcard p { margin: 4px 0 10px; }
+.sacts { display: flex; flex-wrap: wrap; gap: 8px; }
+.sacts .btn { flex: 1 1 8rem; min-height: 48px; }
+.sheet details.moredet { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 4px; }
+.sheet details.moredet > summary { min-height: 48px; display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--accent); cursor: pointer; }
+.sheet .acts.stick { position: sticky; bottom: calc(-20px - var(--ib, 0px)); padding: 10px 0 16px; background: linear-gradient(180deg, rgba(9,23,13,0) 0, #09170d 14px); z-index: 2; }
