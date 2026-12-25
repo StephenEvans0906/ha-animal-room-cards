@@ -1,0 +1,26 @@
+{
+  "_note": "The ONE place for the Isopod app's name, app ID and free-tier limit. Rename here before the first Play upload: an app ID can never change after that. scripts/build.js writes capacitor.config.json and www/appconfig.js from this file.",
+  "appId": "app.onemoretank.isopods",
+  "appName": "Leaflitter",
+  "testName": "Leaflitter Test",
+  "developer": "One More Tank Studio",
+  "feedbackEmail": "siphon.app.help@gmail.com",
+  "freeColonies": 3,
+  "proOnSale": false,
+  "colors": {
+    "bg": "#140b06",
+    "bar": "#140b06",
+    "accent": "#b9eaa0",
+    "leaf": "#b9eaa0"
+  },
+  "releaseRepo": "StephenEvans0906/ha-animal-room-cards",
+  "releaseTag": "isopod-latest",
+  "apkName": "leaflitter.apk",
+  "products": {
+    "_note": "Product ids to create in Play Console / App Store Connect (placeholders until Stephen creates them). Play: lifetime = one-time product; sub = subscription with base plans monthly and yearly (offer yearly-trial). iPhone: iosMonthly and iosYearly in one subscription group, lifetime as a non-consumable.",
+    "lifetime": "isopod_pro",
+    "sub": "isopod_pro_sub",
+    "iosMonthly": "isopod_pro_monthly",
+    "iosYearly": "isopod_pro_yearly"
+  }
+}

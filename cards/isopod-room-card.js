@@ -726,7 +726,7 @@ class IsopodRoomCard extends RoomCardBase {
   }
   _edSig() {
     const r = this.shadowRoot, m = r.querySelector(".modal"); if (!m) return "";
-    if (String(this._edKey || "").startsWith("bin:")) return ["qty", "fnote", "fsplitnew", "odoa"].map((id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "")).filter(Boolean).join("\u0001");
+    if (String(this._edKey || "").startsWith("bin:")) return ["qty", "fnote", "fsplitnew", "odoa", "oalive"].map((id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "")).filter(Boolean).join("\u0001");
     return JSON.stringify([...m.querySelectorAll("input, textarea, select")].map((el) => (el.type === "checkbox" ? el.checked : el.value)));
   }
   _edPut() {
@@ -748,8 +748,11 @@ class IsopodRoomCard extends RoomCardBase {
     return true;
   }
   // ✕ on Edit Bin or Edit Entry goes back to the popup it was opened from
+  // the Isopod app's species guide (apps/isopod/src/isoguide.js): only with the app layout, so the dashboard is unchanged
+  _ig() { const G = this._config && this._config.layout === "app" && window.ARC && window.ARC.ISOGUIDE; return G || null; }
   _closeTo() {
     const s = this._state;
+    if (this._ig() && this._ig().closeTo(this)) return true;
     if (s.editLog && ((s.open && !s.modal) || s.modal === "money" || s.modal === "search")) { s.editLog = null; this._render(); return true; }
     // a bin opened from a search result goes back to the search, the words kept
     if (s.fromSearch && s.open && !s.editing && !s.editLog) { Object.assign(s, { open: null, modal: "search", fromSearch: false, confirmDel: null }); this._render(); return true; }
@@ -965,7 +968,8 @@ class IsopodRoomCard extends RoomCardBase {
         this._toast(back ? `⚠️ Not Added: The Purchase Didn't Save (${lr.error}). Nothing Changed.` : `⚠️ Added ${species}, But The Purchase Didn't Save (${lr.error})`);
         return false;
       }
-      this._toastUndo((order ? `✅ Added ${species} From The Purchase (${fmtMoney(price)}) · 📦 On Order: The Count Waits Until It Arrives. Care Research Is Running.` : `✅ Added ${species} With ${qty ? `${fmtCount(qty)} ` : ""}From The Purchase (${fmtMoney(price)}). Care Research Is Running.`), I_LOG, lr.id, async () => ((await this._undoAdd(species, true)) ? ` · ${species} Removed` : ` · ${species} Kept (It Has Entries Now: Archive It Instead)`));
+      const rs = this._config && this._config.research === false ? "" : " Care Research Is Running.";
+      this._toastUndo((order ? `✅ Added ${species} From The Purchase (${fmtMoney(price)}) · 📦 On Order: The Count Waits Until It Arrives.${rs}` : `✅ Added ${species} With ${qty ? `${fmtCount(qty)} ` : ""}From The Purchase (${fmtMoney(price)}).${rs}`), I_LOG, lr.id, async () => ((await this._undoAdd(species, true)) ? ` · ${species} Removed` : ` · ${species} Kept (It Has Entries Now: Archive It Instead)`));
       return true;
     } finally { s.busy = null; this._render(); }
   }
@@ -1009,6 +1013,7 @@ class IsopodRoomCard extends RoomCardBase {
       <div class="row2"><label class="chk"><input type="checkbox" id="ed_q" ${d.quarantine && d.quarantine.since ? "checked" : ""}>In Quarantine</label><label>Quarantine Days<input id="ed_qdays" inputmode="numeric" value="${esc(d.quarantine && d.quarantine.days ? d.quarantine.days : "")}" placeholder="28"></label></div>
       ${this._sect("Care Schedule", { sub: "Days · Blank = Default · 0 = None" })}
       <div class="row2">${SCHED.map(([k, , word]) => { const v = d.every && d.every[k] != null ? d.every[k] : ""; return `<label>${esc(word)} Every<input id="ev_${k}" inputmode="numeric" value="${esc(v)}" placeholder="${(() => { const n = schedEvery({ ...d, every: {} }, k); return n ? String(n) : "None"; })()}"></label>`; }).join("")}</div>
+      ${this._ig() ? this._ig().editHtml(this, b) : ""}
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave" ${this._state.busy === "bin" ? "disabled" : ""}>Save</button></div>
     </div></div>`;
   }
@@ -1044,9 +1049,12 @@ class IsopodRoomCard extends RoomCardBase {
       every[k] = x.v; evCh = true;
     }
     if (renamed && this._items(I_BINS).some((x) => x.uid !== b.uid && String(x.summary || "").toLowerCase() === newName.toLowerCase())) { this._refuse(`There Is Already A Bin Named ${newName}`); return; }
+    // the care targets (the app's species guide fills them; Edit can change them)
+    const gt = this._ig() ? this._ig().editRead(this, base) : { changed: false };
+    if (gt.err) { this._refuse(gt.err); return; }
     const shown = (d, k) => (k === "count" ? countBox(d) : d[k] ?? "");
     const ch = this._diff(Object.fromEntries(keys.map((k) => [k, shown(base, k)])), fields);
-    if (!Object.keys(ch).length && !renamed && !evCh && !qCh) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
+    if (!Object.keys(ch).length && !renamed && !evCh && !qCh && !gt.changed) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
     const moved = Object.keys(ch).filter((k) => String(shown(cur, k)) !== String(shown(base, k)));
     if (moved.length) { this._toast(`⚠️ This Bin Changed While You Were Editing (${moved.map((k) => ({ count: "Count", added: "Added", notes: "Notes", starterSize: "Starter Size", starterPrice: "Starter Price" }[k])).join(", ")}). Close And Reopen Edit.`); return; }
     for (const [k, kind, label] of [["starterSize", "count", "Starter Size"], ["starterPrice", "money", "Starter Price"]]) {
@@ -1071,6 +1079,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (!next.id) next.id = binId(b.summary);
     if (evCh) { if (Object.keys(every).length) next.every = every; else delete next.every; }
     if (qCh) { if (qNext) next.quarantine = qNext; else delete next.quarantine; }
+    if (gt.changed) { if (gt.tgt) next.tgt = gt.tgt; else delete next.tgt; }
     for (const [k, v] of Object.entries(ch)) {
       if (v === "") { delete next[k]; if (k === "count") { delete next.countNote; delete next.countBase; } }
       else next[k] = v;
@@ -1078,7 +1087,7 @@ class IsopodRoomCard extends RoomCardBase {
     s.busy = "bin";
     let msg = "";
     try {
-      if (Object.keys(ch).length || renamed || evCh || qCh) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, next)), ...(renamed ? { rename: newName } : {}) });
+      if (Object.keys(ch).length || renamed || evCh || qCh || gt.changed) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, next)), ...(renamed ? { rename: newName } : {}) });
       if (renamed) { msg += await this._renameLog(b.summary, newName); s.open = newName; }
       if (logCount != null) {
         const was = countText(cur);
@@ -1426,11 +1435,12 @@ class IsopodRoomCard extends RoomCardBase {
     if (this._items(I_BINS).some((b) => String(b.summary || "").toLowerCase() === species.toLowerCase())) { this._toast(`⚠️ ${species} Is Already A Bin`); return; }
     const sz = readNum(sizeRaw, "count", "Starter Size"); if (sz.err) { this._toast(sz.err); return; }
     const pr = readNum(priceRaw, "money", "Starter Price"); if (pr.err) { this._toast(pr.err); return; }
-    if (countParse(count).n > 100000) { this._refuse("Rough Count Must Be 0 To 100,000"); return; }
+    if (countParse(count).n > 100000 || /^(~|≈|about\s*|approx\.?\s*)?\s*-\s*\d/i.test(count)) { this._refuse("Rough Count Must Be 0 To 100,000"); return; }
     const data = { species, count: count || (sz.v ? String(sz.v) : "") };
     if ((r.getElementById("newkind") || {}).value === "springtail") return this._addCulture(species, data, pr.v, sz.v);
     if (sz.v != null) data.starterSize = sz.v;
     if (pr.v != null) data.starterPrice = pr.v;
+    if (this._ig()) Object.assign(data, this._ig().addData(this, species));
     // the form stays open (and keeps what was typed) until Home Assistant answers; a failure leaves it there to fix
     s.adding = true; this._render();
     this._toast(`⏳ Adding ${species}…`);
@@ -1442,7 +1452,7 @@ class IsopodRoomCard extends RoomCardBase {
       const lr = await this._script("isopod_log", { species, event: "Bought", what: "Starter Culture", price: pr.v, cat: "Isopods", no_count: true, ...(sz.v ? { quantity: sz.v } : {}) });
       buyNote = lr.ok ? ` · ${fmtMoney(pr.v)} In Money` : ` · ⚠️ Starter Price Not In Money: ${lr.error}`;
     }
-    if (res.ok) this._toastAct(`✅ ${res.summary}${buyNote}`, () => this._undoAdd(species)); else this._toast(`⚠️ Not Added: ${res.error}`);
+    if (res.ok) this._toastAct(`✅ ${res.summary}${buyNote}${data.guide ? " Care card and targets from the guide." : ""}`, () => this._undoAdd(species)); else this._toast(`⚠️ Not Added: ${res.error}`);
     this._render();
     return res.ok;
   }
@@ -1508,7 +1518,7 @@ class IsopodRoomCard extends RoomCardBase {
     const addedIso = iAddedIso(d.added);
     const isNew = !d.last_care && !!addedIso && addedIso >= weekStart && addedIso <= weekEnd;
     const care = d.care || {};
-    const researching = !d.care;
+    const researching = !d.care && !(this._config && this._config.research === false);
     const flagBits = [];
     if (this._show("flags") && /twice/i.test(care.mist_schedule || "")) flagBits.push("💧 2×/Week");
     const bc = binCount(d);
@@ -1525,7 +1535,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (this._openOrders(b.summary).length) flagBits.push(`📦 On Order`);
     if (this._show("flags") && d.problem) flagBits.push(`⚠️ ${esc(String(d.problem).split(":")[0])}`);
     const flags = flagBits.join(" · ");
-    const diff = researching ? "⏳ Researching Care…" : care.error ? "⚠️ Research Failed" : esc(care.looks || String(care.difficulty || "").split(/[;,.]/)[0]);
+    const diff = researching ? "⏳ Researching Care…" : !d.care ? "" : care.error ? "⚠️ Research Failed" : esc(care.looks || String(care.difficulty || "").split(/[;,.]/)[0]);
     return `<button class="tile ${ok ? "done" : "due"}" data-open="${esc(b.summary)}">
       <div class="temoji">${cute(b.summary)}</div>
       <div class="tname">${this._binKey(b) ? this._phThumb(this._binKey(b), "tthumb", b.summary) : ""}${esc(b.summary)}</div>
@@ -1563,7 +1573,7 @@ class IsopodRoomCard extends RoomCardBase {
     const sched = this._dueNow(live), probs = live.filter((b) => String(b._d.problem || "").trim()).length;
     const nOrd = this._openOrders().length, sup = this._supplyState();
     const extra = [nOrd ? `📦 ${nOrd} On Order` : "", sup.low ? `${sup.low} Suppl${sup.low === 1 ? "y" : "ies"} Low` : "", sup.exp ? `${sup.exp} Suppl${sup.exp === 1 ? "y" : "ies"} Expiring` : "", ...["protein", "calcium", "topup"].map((k) => (sched[k].length ? `${sched[k].length} ${SCHED.find((x) => x[0] === k)[2]} Due` : "")), probs ? `⚠️ ${probs} Problem${probs === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ");
-    const summary = (live.length === 0 ? "The Grove Is Empty For Now" : left === 0 ? `All ${live.length} Colonies Tended 🌿` : `${left} Of ${live.length} Colonies Need Tending`) + (extra ? ` · ${extra}` : "");
+    const summary = (live.length === 0 ? "The Grove Is Empty For Now" : left === 0 ? (live.length === 1 ? "Your Colony Is Tended 🌿" : `All ${live.length} Colonies Tended 🌿`) : `${left} Of ${live.length} Colonies Need Tending`) + (extra ? ` · ${extra}` : "");
 
     const mPref = this._moneyPref(), yr0 = todayStr().slice(0, 4), soldIn = (y) => money.sales.some((e) => String(e.date).startsWith(y));
     const bigMoney = mPref === "show" || (mPref === "auto" && (soldIn(yr0) || (todayStr().slice(5, 7) === "01" && soldIn(String(+yr0 - 1)))));
@@ -1579,9 +1589,12 @@ class IsopodRoomCard extends RoomCardBase {
         <div class="mhead"><div class="mtitle">Add A Species</div><button class="x" id="close" aria-label="Close">✕</button></div>
         <label>Kind<select id="newkind"><option value="">Isopods</option><option value="springtail">Springtails (Culture)</option></select></label>
         <label>Species (As On The Bin)<input id="newname" maxlength="80" placeholder="Rubber Ducky"></label>
+        ${this._ig() ? this._ig().addHtml(this) : ""}
         <label>Rough Count (Optional)<input id="newcount" placeholder="20, 20-30 Or 1.5k"></label>
         <div class="row2"><label>Starter Size<input id="newsize" inputmode="numeric" placeholder="Optional"></label><label>Starter Price $<input id="newprice" inputmode="decimal" placeholder="Optional"></label></div>
         <button class="primary wide" id="addgo" ${s.adding ? "disabled" : ""}>${s.adding ? "⏳ Adding…" : "Add"}</button></div></div>`;
+    } else if (s.modal === "guide" && this._ig()) {
+      modal = this._ig().modalHtml(this);
     } else if (s.modal === "buy") {
       modal = this._purchaseModalHtml(buyCfg);
     } else if (s.modal === "sale") {
@@ -1619,7 +1632,7 @@ class IsopodRoomCard extends RoomCardBase {
       if (d.problem) alerts.push(d.problem);
       if (care.error) alerts.push(care.error);
       const quickHtml = `<div class="quick two">
-        <button class="qb ${b.status === "completed" ? "on" : ""}" data-q="Misted & Fed" ${busy ? "disabled" : ""}>💧 Misted + Fed</button>
+        <button class="qb ${!(this._mistDue ? this._mistDue(b) : b.status !== "completed") ? "on" : ""}" data-q="Misted & Fed" ${busy ? "disabled" : ""}>💧 Misted + Fed</button>
         <button class="qb" data-q="Protein" ${busy ? "disabled" : ""}>🍤 Protein</button>
         <button class="qb" data-q="Calcium" ${busy ? "disabled" : ""}>🦴 Calcium</button>
         <button class="qb" id="binsold" ${busy ? "disabled" : ""}>💵 Sale</button>
@@ -1630,6 +1643,7 @@ class IsopodRoomCard extends RoomCardBase {
         ...["protein", "calcium", "topup"].map((k) => { const x = dueOf(b, k), F = SCHED.find((y) => y[0] === k)[1]; return [{ protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate" }[k], [showDate(d[F]), x ? dueWord(x) : ""].filter(Boolean).join(" · ") || "—"]; }),
         ["Mancae Seen", showDate(d.mancae) || "—"],
         ["Problem", d.problem || "None Logged"],
+        ...(this._ig() ? this._ig().statusRows(this, b) : []),
         ...(this._noCount90(b) ? [["Count Checked", "⚠️ No Count In 90 Days"]] : []),
         ["Added", d.added || "—"],
       ].map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("");
@@ -1644,7 +1658,7 @@ class IsopodRoomCard extends RoomCardBase {
         ${CARE.map(([k, i, t]) => care[k] ? `<div class="care"><div class="ct">${i} ${t}</div><div>${esc(care[k])}</div></div>` : "").join("")}
         <div class="muted small">Confidence: ${esc(care.confidence)}<br>Sources: ${esc(Array.isArray(care.sources) ? care.sources.join(", ") : care.sources)}${d.researched ? ` · Researched ${esc(d.researched)}` : ""}${care.edited ? ` · Edited ${esc(showDate(care.edited))}` : ""}</div>`;
       const bk = this._binKey(b);
-      const blocksHtml = `${bk ? this._phThumb(bk, "phbanner", name) : ""}${this._coursesHtml(b)}${this._ordersHtml(name)}${this._growthHtml(b)}${this._weeksHtml(b, weeks)}${this._sect("Care Card", { right: `<button class="link small" id="editcare">✏️ Edit Care</button>` })}${careHtml}`;
+      const blocksHtml = `${bk ? this._phThumb(bk, "phbanner", name) : ""}${this._coursesHtml(b)}${this._ordersHtml(name)}${this._growthHtml(b)}${this._weeksHtml(b, weeks)}${this._ig() ? this._ig().binHtml(this, b) : ""}${this._sect("Care Card", { right: `<button class="link small" id="editcare">✏️ Edit Care</button>` })}${careHtml}`;
       const logFormHtml = `<select id="ev">${evOpts.map((e) => `<option value="${esc(e)}" ${e === ev ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
         ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}">` : ""}
         ${ev === "Split" ? `<label>Into<select id="fsplit">${bins.filter((x) => !x._d.archived && x.summary !== name).map((x) => `<option value="${esc(x.summary)}">${esc(x.summary)}</option>`).join("")}<option value="${I_NEW_BIN}">➕ New Bin</option></select></label><input id="fsplitnew" placeholder="New Bin Name (For ➕ New Bin)">` : ""}
@@ -1685,6 +1699,15 @@ class IsopodRoomCard extends RoomCardBase {
       modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div><div class="note">⚠️ Can't Show This Bin</div></div></div>`;
     } }
 
+    // the Isopod phone app (apps/isopod) passes layout: "app" and loads its own screens (ARC.ISOAPP); the dashboard never does
+    const APP = this._config && this._config.layout === "app" && window.ARC.ISOAPP;
+    if (APP) {
+      this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}${APP.css}</style>${APP.page(this, { bins, live, archived, parsed, weeks, money, summary, tiles, moneyTile, sched, probs, left, done })}${this._undoHtml()}${modal}`;
+      this._restore(snap); this._edPut(); this._phBind(); this._phFill();
+      this._bind(b, buyCfg, saleCfg);
+      APP.bind(this);
+      return;
+    }
     this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
       ${this._headHtml({
         titleHtml: esc(this._lbl("title", (this._config && this._config.title) || "🌙 Jennie's Isopod Grove 🍄")),
@@ -1741,6 +1764,7 @@ class IsopodRoomCard extends RoomCardBase {
       setTimeout(() => r.getElementById("newname")?.focus(), 50);
     });
     r.getElementById("addgo")?.addEventListener("click", this._once("add", () => this._add(), () => (r.getElementById("newname") ? r.getElementById("newname").value.trim() : "")));
+    if (this._ig()) this._ig().bind(this, b);
     if (!b) return;
     // Edit remembers the bin as it was when it opened (see _saveBin)
     r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = b.summary; s.edBase = { uid: b.uid, desc: (this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description || "{}" }; this._render(); });

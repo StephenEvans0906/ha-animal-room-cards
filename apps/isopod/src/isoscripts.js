@@ -1,0 +1,83 @@
+// The Isopod app's stand-in for the Home Assistant scripts the Isopod Grove card calls, run against the phone Store:
+// isopod_log (IsopodLogic.isoLog, the JavaScript copy of script.isopod_log that test258 keeps in step) and isopod_add (what
+// script.isopod_add does, without the care research: that needs Home Assistant's AI). Plain functions; the Store holds the
+// lists as Home Assistant's todo items ({uid, summary, status, description}): "tanks" = the bins (todo.isopods), "log",
+// "supplies", "deleted".
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.IsoScripts = api;
+})(typeof self !== "undefined" ? self : this, function (root) {
+  const L = () => (root && root.IsopodLogic) || globalThis.IsopodLogic || (typeof require === "function" ? require("../../../app/www/isopodlogic.js") : null);
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const localToday = (now) => { const d = new Date(now); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const today = (opts) => opts.today || (root && root.ARC && root.ARC.todayStr ? root.ARC.todayStr() : localToday(opts.now != null ? opts.now : Date.now()));
+  // an id no record in these lists has yet: two saves in the same millisecond (samples, a split's two entries) must not share one
+  const freeId = (lists, base) => {
+    const used = new Set();
+    for (const n of ["tanks", "log"]) for (const it of lists[n] || []) { try { const id = JSON.parse(it.description || "{}").id; if (id != null) used.add(String(id)); } catch (e) { /* not JSON */ } }
+    if (!used.has(base)) return base;
+    for (let i = 2; ; i++) if (!used.has(`${base}-${i}`)) return `${base}-${i}`;
+  };
+  const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
+
+  // isopod_log: one entry on a bin (or a General purchase / sale) → {result:{ok, summary, id}, ops}
+  function isopodLog(lists, data, opts = {}) {
+    const now = opts.now != null ? opts.now : Date.now();
+    const sp = String((data && data.species) || "").trim();
+    const bin = sp ? lists.tanks.find((x) => x.summary === sp) || null : null;
+    const r = L().isoLog(bin, data || {}, { now, today: today(opts) });
+    if (!r.ok) return { result: r, ops: [] };
+    // ids made on the phone start with "app-" (the dashboard's with "ha-"), so the two never meet
+    const entry = { ...r.entry, id: freeId(lists, String(r.entry.id).replace(/^ha-/, "app-")) };
+    const ops = [{ op: "add", list: "log", summary: r.summary, description: JSON.stringify(entry) }];
+    if (bin && r.next) {
+      const desc = JSON.stringify(r.next);
+      if (desc !== bin.description || r.status !== bin.status) ops.push({ op: "update", list: "tanks", uid: bin.uid, description: desc, status: r.status });
+    }
+    return { result: { ok: true, summary: r.summary, id: entry.id }, ops };
+  }
+
+  // isopod_add: a new bin (checked off until next Monday, as the script does) and its "Added" entry
+  function isopodAdd(lists, data, opts = {}) {
+    const now = opts.now != null ? opts.now : Date.now(), t = today(opts);
+    const sp = String((data && data.species) || "").trim().replace(/\s+/g, " ");
+    if (!sp) return { result: { ok: false, error: "Type a species name first." }, ops: [] };
+    const dup = lists.tanks.find((x) => String(x.summary).toLowerCase() === sp.toLowerCase());
+    if (dup) return { result: { ok: false, error: `There is already a bin named ${dup.summary}.` }, ops: [] };
+    const num = (v) => { const s = String(v == null ? "" : v).trim().replace("$", ""); return s === "" ? null : /^\d+(\.\d+)?$/.test(s) ? +s : s; };
+    const count = String(data.count == null ? "" : data.count).trim();
+    const d = { id: freeId(lists, `bin-app-${now}`), added: `${MON[+t.slice(5, 7) - 1]} ${+t.slice(8, 10)}, ${t.slice(0, 4)}`, count };
+    const sz = num(data.starterSize), pr = num(data.starterPrice);
+    if (sz != null) d.starterSize = sz;
+    if (pr != null) d.starterPrice = pr;
+    // the app's species guide (isoguide.js): the entry, its care targets and care card, when the colony was linked as it was added
+    if (data.guide && typeof data.guide === "string") d.guide = data.guide;
+    if (data.tgt && typeof data.tgt === "object") d.tgt = data.tgt;
+    if (data.care && typeof data.care === "object") d.care = data.care;
+    Object.assign(d, { updated: now, v: 1 });
+    const e = { type: "event", id: freeId(lists, `app-${now}`), date: t, sortKey: now, species: sp, event: "Added", updated: now, v: 1 };
+    if (count) e.qty = count;
+    const ops = [
+      { op: "add", list: "tanks", summary: sp, description: JSON.stringify(d), status: "completed" },
+      { op: "add", list: "log", summary: `${MON[+t.slice(5, 7) - 1]} ${+t.slice(8, 10)} · ${sp} · Added${count ? ` · ~${count.replace(/^~\s*/, "")}` : ""}`, description: JSON.stringify(e) },
+    ];
+    return { result: { ok: true, summary: `Added ${sp}.`, id: d.id }, ops };
+  }
+
+  const SCRIPTS = { isopod_log: isopodLog, isopod_add: isopodAdd };
+  const NO_AI = { isopod_research: "Care research needs Home Assistant. Tap ✏️ Edit Care to write the care card yourself.", isopod_assistant: "The Ask box needs Home Assistant." };
+
+  async function runScript(store, service, data, opts = {}) {
+    if (NO_AI[service]) return { ok: false, error: NO_AI[service] };
+    const fn = SCRIPTS[service];
+    if (!fn) return { ok: false, error: `The app can't run ${service}` };
+    try { if (typeof store.finishPending === "function") await store.finishPending(); } catch (e) { return { ok: false, error: `Couldn't save on this phone: ${e && e.message ? e.message : e}` }; }
+    const { result, ops } = fn(store.lists, data, opts);
+    if (!result.ok || !ops.length) return result;
+    try { await store.applyOps(ops); } catch (e) { return { ok: false, error: `Couldn't save on this phone: ${e && e.message ? e.message : e}` }; }
+    return result;
+  }
+
+  return { isopodLog, isopodAdd, runScript, SCRIPTS, parse, freeId };
+});

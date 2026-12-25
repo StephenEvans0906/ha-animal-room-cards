@@ -1,0 +1,427 @@
+// Isopod app shell: the phone Store (app/www/store.js, Siphon's, as it is), the Home Assistant stand-in (isohass.js) running
+// the card's scripts on the phone (isoscripts.js), the Isopod Grove card in its app layout (isolayout.js), and the phone
+// parts: toasts with Undo, Android Back, the free-tier gate (one place: PRO below), backup and restore, export through the
+// share sheet, sample colonies, Send Feedback, Phone Data, the home-screen widget. No Home Assistant link in this build.
+(function () {
+  "use strict";
+  const CFG = window.ISO_CONFIG || { appName: "Leaflitter", freeColonies: 3, build: { number: 0, test: true } };
+  const BRAND = String(CFG.appName || "Leaflitter").replace(/ Test$/, ""); // the app's name without "Test"
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const CAP = window.Capacitor || null, P = (CAP && CAP.Plugins) || {};
+  const native = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+  const LS = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+  const localDay = (t = new Date()) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+  const pref = (k, v) => { try { if (v === undefined) return LS ? LS.getItem(`isopod/${k}`) : null; if (LS) { if (v === null) LS.removeItem(`isopod/${k}`); else LS.setItem(`isopod/${k}`, v); } } catch (e) { /* no storage */ } return null; };
+
+  if (window.customElements && !customElements.get("ha-card")) {
+    customElements.define("ha-card", class extends HTMLElement { constructor() { super(); this.attachShadow({ mode: "open" }).innerHTML = "<style>:host { display: block; }</style><slot></slot>"; } });
+  }
+  const store = new FishStore.Store(FishStore.defaultBackend(window));
+  const local = IsoHass.createLocalHass(store, IsoScripts, { onChange: () => changed() });
+  let card = null;
+
+  // ---------- toast (the card's "hass-notification" messages, with Undo) ----------
+  let toastTimer = null;
+  function toast(d) {
+    const t = $("toast"), m = typeof d === "string" ? { message: d } : d || {};
+    $("toastmsg").textContent = String(m.message || "");
+    const act = $("toastact");
+    if (m.action && m.action.text) { act.textContent = m.action.text; act.onclick = () => { hideToast(); try { m.action.action(); } catch (e) { /* the card says why */ } }; act.classList.remove("hidden"); }
+    else { act.onclick = null; act.classList.add("hidden"); }
+    t.classList.remove("hidden");
+    clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, Math.max(3000, +m.duration || 4500));
+    fitToast();
+  }
+  function hideToast() { clearTimeout(toastTimer); $("toast").classList.add("hidden"); fitToast(); }
+  // (as Siphon: popups and sheets end above the toast, however tall it is, and the Log button rises over it)
+  function fitToast() {
+    const t = $("toast"), shown = !t.classList.contains("hidden");
+    const h = shown ? Math.max(0, Math.ceil(window.innerHeight - t.getBoundingClientRect().top) + 8) : 0;
+    const lift = shown ? Math.ceil(t.getBoundingClientRect().height) + 8 : 0;
+    for (const el of [card, document.documentElement]) if (el) { el.style.setProperty("--arc-overlay-bottom", `${h}px`); el.style.setProperty("--toastlift", `${lift}px`); }
+  }
+  // a tap on the message (not its Undo) puts it away
+  $("toast").addEventListener("click", (e) => { if (e.target !== $("toastact")) hideToast(); });
+  window.addEventListener("resize", () => fitToast());
+  document.addEventListener("hass-notification", (e) => toast(e.detail || {}));
+
+  // ---------- Pro: the free-tier gate, in this one place ----------
+  // Free: CFG.freeColonies active (not archived) colonies. Test builds are Pro for everyone ("Preview Free" shows the limit).
+  // Store builds: Pro isn't on sale yet (CFG.proOnSale false), so the limit applies with no way past it: a decision for Stephen.
+  // Store builds with Pro on sale (CFG.proOnSale): Google Play Billing / the App Store through isobilling.js (Siphon's rules,
+  // the products in app.config.json). Test builds never load it.
+  const TEST = !!(CFG.build && CFG.build.test), IOS = !!(CAP && CAP.getPlatform && CAP.getPlatform() === "ios");
+  let BILL = null;
+  const PRO = {
+    limit: +CFG.freeColonies > 0 ? +CFG.freeColonies : Infinity,
+    get active() { return TEST ? pref("previewFree") !== "1" : !!(BILL && BILL.owned); },
+    activeCount() { return store.lists.tanks.filter((x) => { try { return !JSON.parse(x.description || "{}").archived; } catch (e) { return true; } }).length; },
+    canAdd(n = 1) { return PRO.active || PRO.activeCount() + n <= PRO.limit; },
+    refuse() { toast(`⭐ The Free Version Keeps ${PRO.limit} Active Colonies: Archive One, Or See Pro In More`); },
+  };
+  window.IsoPro = PRO;
+  if (!TEST && CFG.proOnSale && window.IsoBilling && P.NativePurchases) {
+    BILL = IsoBilling.create({ plugin: P.NativePurchases, storage: LS, ios: IOS, toast: (m) => toast(m), onChange: () => { render(); if (sheetOpen() && $("sheett").textContent.includes("Pro")) proSheet(true); } });
+  }
+  PRO.billing = () => BILL;
+
+  function guardCard(c) {
+    const wrap = (name, test) => { const orig = c[name]; if (typeof orig !== "function") return; c[name] = function (...a) { if (!test.apply(this, a)) { PRO.refuse(); return Promise.resolve(false); } return orig.apply(this, a); }; };
+    wrap("_add", () => PRO.canAdd());
+    wrap("_buyNewBin", () => PRO.canAdd());
+    // a split into a new bin makes one more colony
+    wrap("_split", (b, qty, into, newName) => !(into === "\u0001new" || (newName && !store.lists.tanks.some((x) => x.summary === newName))) || PRO.canAdd());
+    // unarchiving one brings a colony back
+    wrap("_archiveBin", (b) => !(b && b._d && b._d.archived) || PRO.canAdd());
+    // Undo on "Archived …" brings the colony back: the same gate
+    const act0 = c._toastAct;
+    c._toastAct = function (message, fn) { return act0.call(this, message, /^✅ Archived /.test(String(message)) ? () => (PRO.canAdd() ? fn() : PRO.refuse()) : fn); };
+    // the card's Download buttons: on the phone, the share sheet (Save To Files, Drive, email)
+    c._exDownload = function (k) { if (!["bins", "log", "money"].includes(k)) return action("backup"); const x = this._exportData(k); return shareFile(x.name, x.csv ? "\uFEFF" + x.text : x.text, x.csv ? "text/csv" : "application/json"); };
+  }
+
+  // ---------- files: share sheet (phone) or download (browser preview) ----------
+  async function shareFile(name, text, mime) {
+    try {
+      if (native && P.Filesystem && P.Share) {
+        const w = await P.Filesystem.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" });
+        await P.Share.share({ title: name, files: [w.uri], dialogTitle: "Save Or Send" });
+        toast(`✅ Ready To Save: ${name}`);
+      } else {
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.style.display = "none";
+        document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        toast(`✅ Downloaded ${name}`);
+      }
+      return true;
+    } catch (e) {
+      if (/cancel/i.test(String((e && e.message) || e))) { toast("Not Saved: The Share Was Cancelled"); return false; }
+      toast(`⚠️ Couldn't Save The File: ${(e && e.message) || e}`); return false;
+    }
+  }
+
+  // ---------- backup and restore (the card's Full Backup format, "isopod-backup") ----------
+  const LIST_OF = { bins: "tanks", log: "log", supplies: "supplies", deleted: "deleted" };
+  function backupDoc() {
+    const l = store.lists;
+    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks, log: l.log, supplies: l.supplies, deleted: l.deleted, notes: [] } };
+  }
+  // the backup file: the lists plus every photo on this phone (photos stay on the phone otherwise, never synced)
+  const PHOTO_KEY = /^(tank:iso-[^:]+|row:iso-[^:]+:[^:]+)$/, PHOTO_DATA = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+  async function backupFile() {
+    const doc = backupDoc();
+    try { const ph = ARC.photos; if (ph && ph.available()) doc.photos = (await ph.all()).filter((x) => PHOTO_KEY.test(x.key)).map((x) => ({ key: x.key, at: x.at, data: x.data })); }
+    catch (e) { doc.photosError = String((e && e.message) || e); }
+    return doc;
+  }
+  // → {ok, parsed (FishStore.parseBackup's result), counts} or {ok:false, error}
+  function readBackup(text, opts = {}) {
+    let doc; try { doc = JSON.parse(String(text || "").replace(/^\uFEFF/, "")); } catch (e) { return { ok: false, error: `That file isn't a ${BRAND} backup (it can't be read).` }; }
+    if (!doc || typeof doc !== "object" || doc.format !== "isopod-backup" || !doc.lists || typeof doc.lists !== "object") return { ok: false, error: `That file isn't a ${BRAND} backup. Use More → Save A Backup File.` };
+    if (typeof doc.v === "number" && doc.v > 1) return { ok: false, error: "This backup was made by a newer version. Update the app first." };
+    const lists = {};
+    // (the card's own Full Backup, on the dashboard or here, keeps each record's JSON as `data`; the app's as `description`)
+    const asItem = (x) => (x && typeof x === "object" && typeof x.description !== "string" && x.data && typeof x.data === "object" ? { summary: x.summary, status: x.status, description: JSON.stringify(x.data) } : x);
+    for (const [k, n] of Object.entries(LIST_OF)) { if (doc.lists[k] != null && !Array.isArray(doc.lists[k])) return { ok: false, error: `The backup's ${k} list is damaged.` }; lists[n] = (doc.lists[k] || []).map(asItem); }
+    // the Store's own checks (ids, dates, damaged records): it reads its own format, so the lists are handed over in it
+    const parsed = FishStore.parseBackup(JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: 1, exported: doc.made || null, lists }));
+    if (!parsed.ok) return { ok: false, error: parsed.error };
+    // a file with nothing usable never replaces what's on the phone
+    if (!opts.allowEmpty && !parsed.counts.tanks && !parsed.counts.log && !parsed.counts.supplies) return { ok: false, error: parsed.skipped.length ? `None of the backup's ${parsed.skipped.length} records could be read, so nothing was changed.` : "That backup has no colonies, log or supplies in it, so nothing was changed." };
+    const photos = Array.isArray(doc.photos) ? doc.photos.filter((x) => x && typeof x === "object" && typeof x.key === "string" && PHOTO_KEY.test(x.key) && typeof x.data === "string" && PHOTO_DATA.test(x.data) && Number.isFinite(+x.at)).map((x) => ({ key: x.key, at: +x.at, data: x.data })) : [];
+    return { ok: true, parsed, photos };
+  }
+  async function restore(text) {
+    const r = readBackup(text);
+    if (!r.ok) { toast(`⚠️ ${r.error}`); return false; }
+    const c = r.parsed.counts, skipped = r.parsed.skipped.length;
+    const np = r.photos.length;
+    sheet("Restore This Backup?", `<p>It has <b>${c.tanks}</b> ${c.tanks === 1 ? "colony" : "colonies"}, <b>${c.log}</b> log ${c.log === 1 ? "entry" : "entries"}, <b>${c.supplies}</b> ${c.supplies === 1 ? "supply" : "supplies"}${np ? ` and <b>${np}</b> ${np === 1 ? "photo" : "photos"}` : ""}${skipped ? ` (${skipped} damaged ${skipped === 1 ? "record" : "records"} left out)` : ""}.</p>${np ? `<p class="muted">Photos are added to the ones on this phone; none are removed.</p>` : ""}
+      <p>Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back.</p>
+      <button class="btn danger" id="rgo">Replace Everything</button><button class="btn" id="rno">Cancel</button>`);
+    $("rno").onclick = closeSheet;
+    $("rgo").onclick = async () => {
+      $("rgo").disabled = true;
+      try {
+        await local.run(async () => {
+          try { await store.backend.write("before-restore.json", JSON.stringify(backupDoc())); } catch (e) { throw new Error(`the copy of this phone's data couldn't be kept, so nothing changed (${e.message || e})`); }
+          await store.importBackup(r.parsed);
+          await store.load();
+        });
+        if (card && card._dropUndos) card._dropUndos();
+        // photos: added after the lists are safe; a photo that can't be kept doesn't undo the restore
+        let phNote = "";
+        if (np) {
+          try { const ph = ARC.photos; if (!ph || !ph.available()) throw new Error("this phone can't keep photos"); const n = await ph.restore(r.photos); phNote = ` · ${n} ${n === 1 ? "Photo" : "Photos"}`; if (card && card._phFill) card._phFill(); }
+          catch (e) { phNote = ` · ⚠️ Photos Not Restored: ${(e && e.message) || e}`; }
+        }
+        local.notify(); closeSheet();
+        pref("restoredAt", String(Date.now()));
+        toast({ message: `✅ Restored: ${c.tanks} ${c.tanks === 1 ? "Colony" : "Colonies"}, ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}${phNote}`, duration: 12000, action: { text: "Undo Restore", action: undoRestore } });
+      } catch (e) { $("rgo").disabled = false; toast(`⚠️ Not Restored: ${(e && e.message) || e}`); }
+    };
+    return true;
+  }
+  async function undoRestore() {
+    let t = null; try { t = await store.backend.read("before-restore.json"); } catch (e) { t = null; }
+    const r = t ? readBackup(t, { allowEmpty: true }) : { ok: false, error: "There's no copy from before the restore." };
+    if (!r.ok) { toast(`⚠️ Couldn't Undo: ${r.error}`); return; }
+    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); pref("restoredAt", null); local.notify(); toast("↩️ Undone: Your Data Is Back As It Was"); }
+    catch (e) { toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
+  }
+  $("file").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    if (f.size > 400 * 1024 * 1024) { toast("⚠️ That File Is Too Big For A Backup"); return; }
+    const rd = new FileReader(); rd.onload = () => restore(rd.result); rd.onerror = () => toast("⚠️ Couldn't Read That File"); rd.readAsText(f);
+  });
+
+  // ---------- sample colonies (an empty grove can try the app) ----------
+  let samplesBusy = false;
+  async function samples() {
+    if (samplesBusy) return;
+    if (store.lists.tanks.length) { toast("Samples Are Only For An Empty Grove"); return; }
+    samplesBusy = true;
+    try { await addSamples(); } finally { samplesBusy = false; }
+  }
+  async function addSamples() {
+    const run = (s, d) => IsoScripts.runScript(store, s, d);
+    const add = [["Rubber Ducky", "24"], ["Dairy Cow", "60"], ["Powder Orange", "20-30"]];
+    try {
+      await local.run(async () => {
+        for (const [n, c] of add) { const r = await run("isopod_add", { species: n, count: c }); if (!r.ok) throw new Error(r.error); }
+        for (const d of [{ species: "Dairy Cow", event: "Mancae Spotted" }, { species: "Dairy Cow", event: "Protein" }, { species: "Powder Orange", event: "Calcium" }, { species: "", event: "Bought", what: "Leaf Litter", price: "12.99", cat: "Supplies" }, { species: "Dairy Cow", event: "Sold", quantity: "10", price: "35", buyer: "Local Expo", cat: "Isopods" }]) {
+          const r = await run("isopod_log", d); if (!r.ok) throw new Error(r.error);
+        }
+      });
+      local.notify();
+      toast("✅ Added 3 Sample Colonies: Archive Or Edit Them Any Time");
+    } catch (e) { local.notify(); toast(`⚠️ Samples Not Added: ${(e && e.message) || e}`); }
+  }
+
+  // ---------- the app's own sheets ----------
+  let sheetFrom = null;
+  function sheet(title, html) {
+    sheetFrom = document.activeElement;
+    $("sheett").textContent = title; $("sheetbody").innerHTML = html; $("appsheet").classList.remove("hidden");
+    setTimeout(() => $("sheett").focus(), 30);
+  }
+  function closeSheet() { $("appsheet").classList.add("hidden"); $("sheetbody").innerHTML = ""; try { if (sheetFrom && sheetFrom.focus) sheetFrom.focus(); } catch (e) { /* gone */ } }
+  $("sheetx").addEventListener("click", closeSheet);
+  $("appsheet").addEventListener("click", (e) => { if (e.target.id === "appsheet") closeSheet(); });
+  // a tap in the app's sheet (Replace Everything, Pro) that lands on the bottom bar as the sheet closes isn't a tab change
+  $("appsheet").addEventListener("click", () => { window.__isoSheetTapAt = Date.now(); }, true);
+  const sheetOpen = () => !$("appsheet").classList.contains("hidden");
+
+  let pricesAsked = false;
+  function proSheet(redraw) {
+    const test = TEST, n = PRO.activeCount();
+    // prices: from the store when it sells Pro; the planned prices otherwise (test builds, not on sale yet)
+    const pr = (BILL && BILL.state.prices) || {}, store = !!BILL;
+    if (store && !pricesAsked) { pricesAsked = true; BILL.loadPrices(); }
+    const plans = [["yearly", "Yearly", "$19.99 / Year", "7-Day Free Trial"], ["monthly", "Monthly", "$2.99 / Month", ""], ["lifetime", "Lifetime", "$44.99 Once", ""]]
+      .map(([k, a, b, c]) => [k, a, store ? (pr[k] ? pr[k].price + (k === "yearly" ? " / Year" : k === "monthly" ? " / Month" : " Once") : "") : b, store ? (pr[k] && pr[k].trial ? "7-Day Free Trial" : "") : c]);
+    const owned = store && BILL.owned, busy = store && BILL.state.busy;
+    const status = test ? (PRO.active ? "⭐ Pro is unlocked on this test build." : "Showing the free version on this test build.")
+      : owned ? (BILL.lifetime ? "⭐ Pro is yours for life. Thank you!" : "⭐ Pro is on. Thank you!")
+      : store && BILL.pending ? "⏳ Purchase pending: Pro unlocks as soon as the store confirms the payment."
+      : store ? (BILL.state.priceErr ? `⚠️ ${BILL.state.priceErr}` : "") : "Pro isn't on sale yet. Thanks for being an early grower!";
+    const html = `<p>Free keeps <b>${PRO.limit} active colonies</b> with everything else included. Pro is for bigger groves: unlimited colonies.</p>
+      <div class="muted">You have ${n} active ${n === 1 ? "colony" : "colonies"}.</div>
+      ${plans.map(([k, a, b, c]) => store && !owned ? `<button class="btn plan" data-buy="${k}" ${busy || !b ? "disabled" : ""}><b>${a}</b><span>${esc(b || "Not Listed Yet")}${c ? ` · ${c}` : ""}</span></button>` : `<div class="plan"><b>${a}</b><span>${esc(b)}${c ? ` · ${c}` : ""}</span></div>`).join("")}
+      <p class="muted" id="prostat">${esc(status)}</p>
+      ${test ? `<button class="btn" id="pfree">${PRO.active ? "Preview Free Version" : "Show Pro Again"}</button>` : ""}
+      ${store ? `<button class="btn" id="prestore" ${busy ? "disabled" : ""}>Restore Purchase</button>${!IOS && BILL.sub ? `<button class="btn" id="pmanage">Manage Subscription</button>` : ""}` : ""}
+      ${store ? `<p class="muted">Subscriptions renew until cancelled in your ${IOS ? "Apple Account settings" : "Google Play subscriptions"}. Payment is handled by ${IOS ? "Apple" : "Google"}.</p>` : ""}`;
+    if (redraw === true) { if (sheetOpen()) $("sheetbody").innerHTML = html; } else sheet("⭐ Pro", html);
+    const b = $("pfree"); if (b) b.onclick = () => { pref("previewFree", PRO.active ? "1" : null); closeSheet(); render(); toast(PRO.active ? "⭐ Pro On (Test Build)" : `Free Version: ${PRO.limit} Active Colonies`); };
+    document.querySelectorAll("#sheetbody [data-buy]").forEach((el) => { el.onclick = () => BILL.buy(el.dataset.buy).then(() => proSheet(true)); });
+    const rs = $("prestore"); if (rs) rs.onclick = () => BILL.restore().then(() => proSheet(true));
+    const mg = $("pmanage"); if (mg) mg.onclick = () => { const u = IsoBilling.MANAGE(CFG.appId); if (window.__openUrl) window.__openUrl(u); else window.open(u, "_blank"); };
+  }
+  function dataSheet() {
+    const c = store.counts();
+    sheet("📱 Phone Data", `<div class="kv"><span>Colonies</span><b>${c.activeTanks} Active${c.archivedTanks ? `, ${c.archivedTanks} Archived` : ""}</b></div>
+      <div class="kv"><span>Log Entries</span><b>${c.log}</b></div><div class="kv"><span>Supplies</span><b>${c.supplies}</b></div>
+      <p class="muted">${esc(store.backend.label || "")}. Nothing is sent anywhere. Uninstalling the app deletes it, so save a backup file now and then.</p>
+      ${store.problems && store.problems.length ? `<p class="muted">⚠️ At start-up: ${esc(store.problems.join("; "))}</p>` : ""}
+      <button class="btn primary" id="dbak">💾 Save A Backup File</button>`);
+    $("dbak").onclick = () => { closeSheet(); action("backup"); };
+  }
+  function privacySheet() {
+    sheet("🔒 Privacy", `<p>${esc(BRAND)} has no account, no ads and no tracking. Your colonies, log, money and photos are kept on this phone only.</p>
+      <p>Nothing leaves the phone unless you send it: a backup or export you share, or feedback you email.</p>`);
+  }
+  function feedback() {
+    const b = CFG.build || {};
+    const body = `\n\n—\n${CFG.appName} build ${b.number || "?"} (${b.commit || "local"}) · ${navigator.userAgent}`;
+    const url = `mailto:${CFG.feedbackEmail}?subject=${encodeURIComponent(`${BRAND} Feedback`)}&body=${encodeURIComponent(body)}`;
+    if (window.__openUrl) window.__openUrl(url); else window.location.href = url;
+  }
+  function action(name) {
+    if (name === "backup") return backupFile().then((doc) => { if (!doc.photosError) return doc; toast(`⚠️ Photos Couldn't Be Read (${doc.photosError}): The Backup Has Everything Else`); return new Promise((r) => setTimeout(() => r(doc), 2500)); }).then((doc) => shareFile(`${BRAND.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-backup-${localDay()}.json`, JSON.stringify(doc, null, 1), "application/json"));
+    if (name === "restore") return $("file").click();
+    if (name === "pro") return proSheet();
+    if (name === "storage") return dataSheet();
+    if (name === "privacy") return privacySheet();
+    if (name === "feedback") return feedback();
+    if (name === "samples") return samples();
+    if (name === "undorestore") return undoRestore();
+    if (name === "reminders") return remSheet();
+    if (name === "owner") return toast("The Home Assistant Link Isn't In This Build");
+  }
+  function info() {
+    const b = CFG.build || {}, c = store.counts();
+    return {
+      version: `${CFG.appName} · Build ${b.number || "Local"}${b.commit ? ` (${b.commit})` : ""}`,
+      pro: false, proName: PRO.active ? (TEST ? "Pro (Unlocked On This Test Build)" : "Pro (Unlocked)") : "Pro",
+      limitText: PRO.active ? "Unlimited colonies" : `${PRO.activeCount()} of ${PRO.limit} free colonies used`,
+      restoredAt: +pref("restoredAt") || 0,
+      reminders: remOn() ? `On · ${hourLabel(remAt())}` : "Off",
+      counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
+    };
+  }
+  window.IsoApp = { backupFile, remPlan: () => remPlan(), action, info, restore, readBackup, backupDoc, samples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+
+  // ---------- the home-screen widget: what's due today ----------
+  let widgetTimer = null;
+  // what is due on each of the next n days: the card's schedule, with anything due today (or overdue) carried to the days
+  // after until it's logged (the card puts overdue care on today only; the plan is worked out again after every save)
+  function dueByDay(n) {
+    let days = []; try { days = card.dueSchedule(n); } catch (e) { return []; }
+    const carry = days.length ? days[0].items.slice() : [];
+    return days.map((d, i) => {
+      const items = d.items.slice();
+      if (i > 0) for (const it of carry) if (!items.some((x) => x.bin === it.bin && x.kind === it.kind)) items.push(it);
+      const by = {}; items.forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); });
+      return { date: d.date, items, named: Object.entries(by).map(([k, v]) => `${k}: ${v.join(", ")}`) };
+    });
+  }
+  function widgetJson() {
+    if (!card) return null;
+    const live = card._model().bins.filter((b) => !b._d.archived);
+    // today, and the next 6 days for the widget to show by its own clock when the app isn't open
+    const dayOf = (d) => {
+      const by = {}; ((d && d.items) || []).forEach((it) => { (by[it.bin] = by[it.bin] || []).push(it.kind); });
+      const rows = Object.entries(by).map(([n, k]) => ({ name: n, what: k.join(", ") }));
+      return { sub: live.length ? (rows.length ? `${rows.length} Of ${live.length} ${live.length === 1 ? "Colony" : "Colonies"}` : "All Caught Up 🌿") : "No Colonies Yet", rows: rows.slice(0, 5), empty: live.length ? "Every colony is tended" : `Open ${CFG.appName} to add one` };
+    };
+    const plan = dueByDay(7), today = dayOf(plan[0]), days = {};
+    plan.forEach((d) => { days[d.date] = dayOf(d); });
+    return { title: "Due Today", ...today, days, updated: Date.now() };
+  }
+  function widgetSoon() {
+    clearTimeout(widgetTimer);
+    widgetTimer = setTimeout(() => { const j = widgetJson(); if (j && P.IsoWidget && P.IsoWidget.update) P.IsoWidget.update({ json: JSON.stringify(j) }).catch(() => {}); }, 400);
+  }
+  // ---------- phone reminders: one a day at the chosen time, on days something is due (the next 14 days) ----------
+  const LN = P.LocalNotifications || null, REM_IDS = Array.from({ length: 14 }, (_, i) => 9100 + i);
+  const remOn = () => pref("remind") === "on", remAt = () => (/^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00");
+  const hourLabel = (hm) => { const h = +hm.slice(0, 2); return `${h % 12 || 12}:${hm.slice(3)} ${h < 12 ? "AM" : "PM"}`; };
+  let remTimer = null;
+  function remPlan() {
+    if (!card) return [];
+    const [hh, mm] = remAt().split(":").map(Number), now = Date.now(), out = [];
+    const days = dueByDay(14);
+    days.forEach((d, i) => {
+      if (!d.items.length) return;
+      const [y, m, dd] = d.date.split("-").map(Number), at = new Date(y, m - 1, dd, hh, mm, 0, 0);
+      if (at.getTime() <= now + 60000) return;
+      const n = new Set(d.items.map((x) => x.bin)).size;
+      out.push({ id: REM_IDS[i], title: `🪲 ${n} ${n === 1 ? "Colony" : "Colonies"} To Tend Today`, body: d.named.join(" · ").slice(0, 240), schedule: { at, allowWhileIdle: true } });
+    });
+    return out;
+  }
+  async function remSchedule() {
+    if (!LN) return;
+    try {
+      await LN.cancel({ notifications: REM_IDS.map((id) => ({ id })) });
+      if (remOn()) { const list = remPlan(); if (list.length) await LN.schedule({ notifications: list }); }
+    } catch (e) { /* reminders stay as they were; the settings sheet says if they can't be set */ }
+  }
+  function remSoon() { clearTimeout(remTimer); remTimer = setTimeout(remSchedule, 800); }
+  function remSheet() {
+    const times = ["06:00", "07:00", "08:00", "09:00", "10:00", "12:00", "15:00", "18:00", "19:00", "20:00", "21:00"];
+    sheet("🔔 Daily Reminder", `<p>On days a colony needs misting, protein, calcium or a top-up, the phone reminds you once, at the time you pick.</p>
+      <button class="btn ${remOn() ? "" : "primary"}" id="remtog">${remOn() ? "Turn Reminders Off" : "Turn Reminders On"}</button>
+      <label class="muted" for="remtime" style="display:block;margin-top:14px">Time</label>
+      <select id="remtime" class="btn" style="text-align:left">${times.map((t) => `<option value="${t}" ${t === remAt() ? "selected" : ""}>${hourLabel(t)}</option>`).join("")}</select>
+      <p class="muted" id="remnext"></p>`);
+    const next = () => { const l = remOn() ? remPlan() : []; $("remnext").textContent = !remOn() ? "Reminders are off." : l.length ? `Next: ${l[0].schedule.at.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} at ${hourLabel(remAt())}.` : "Nothing is due in the next two weeks."; };
+    next();
+    $("remtime").onchange = (e) => { pref("remindAt", e.target.value); remSchedule().then(next); toast(`✅ Reminder Time: ${hourLabel(e.target.value)}`); };
+    $("remtog").onclick = async () => {
+      if (remOn()) { pref("remind", null); await remSchedule(); closeSheet(); toast("🔕 Reminders Off"); return; }
+      if (!LN) { toast("⚠️ Reminders Need The Phone App"); return; }
+      try {
+        let p = await LN.checkPermissions(); if (p.display !== "granted") p = await LN.requestPermissions();
+        if (p.display !== "granted") { toast("⚠️ Reminders Are Blocked: Allow Notifications For This App In The Phone's Settings"); return; }
+        pref("remind", "on"); await remSchedule(); closeSheet(); toast(`🔔 Reminders On: ${hourLabel(remAt())} On Days Something Is Due`);
+      } catch (e) { toast(`⚠️ Couldn't Turn On Reminders: ${(e && e.message) || e}`); }
+    };
+  }
+
+  function changed() { widgetSoon(); remSoon(); }
+
+  // ---------- the Monday reset (Home Assistant's weekly automation, which the phone has no other stand-in for) ----------
+  // isopod_add checks a new bin off "until next Monday", and Home Assistant unchecks bins each Monday. Without that, a bin
+  // that was never misted stayed "Tended" for ever. So: a bin checked off with no misting on record, added before this
+  // week's Monday, is unchecked (due), as Monday's reset would have left it. Bins with a misting date follow their schedule.
+  const isoAdded = (v) => {
+    const t = String(v || "").trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+    const m = t.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4})$/); if (!m) return "";
+    const mo = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(m[1].toLowerCase());
+    return mo < 0 ? "" : `${m[3]}-${String(mo + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}`;
+  };
+  let resetting = false;
+  async function weeklyReset() {
+    if (resetting || !window.IsopodLogic || !IsopodLogic.weekStartOf) return 0;
+    const wk = IsopodLogic.weekStartOf(localDay()), ops = [];
+    for (const it of store.lists.tanks) {
+      if (it.status !== "completed") continue;
+      let d; try { d = JSON.parse(it.description || "{}"); } catch (e) { continue; }
+      if (d.archived || String(d.last_care || "").trim()) continue;
+      const add = isoAdded(d.added);
+      if (add && add < wk) ops.push({ op: "update", list: "tanks", uid: it.uid, description: it.description, status: "needs_action" });
+    }
+    if (!ops.length) return 0;
+    resetting = true;
+    try { await local.run(async () => { await store.applyOps(ops); }); local.notify(); } catch (e) { /* tried again at the next start or new day */ } finally { resetting = false; }
+    return ops.length;
+  }
+  window.IsoApp.weeklyReset = weeklyReset;
+
+  // ---------- start ----------
+  function render() { if (card) card._render(); }
+  function startCard() {
+    card = document.createElement("isopod-room-card");
+    card.setConfig({ type: "custom:isopod-room-card", layout: "app", ask: false, research: false, title: CFG.appName });
+    guardCard(card);
+    $("host").appendChild(card);
+    card.hass = local.hass;
+    fitToast();
+    $("boot").classList.add("hidden");
+    widgetSoon(); remSoon(); weeklyReset();
+    if (BILL) BILL.start().then(() => render(), () => {});
+  }
+  // Android Back: the app's sheet, then a card popup (its own Back history), then the Log sheet / other tabs, then leave
+  if (P.App && P.App.addListener) {
+    P.App.addListener("backButton", (e) => {
+      if (sheetOpen()) { closeSheet(); return; }
+      const s = card && card._state;
+      if (s && (s.open || s.modal)) { if (e && e.canGoBack) history.back(); else if (card._closeAll) card._closeAll(); return; }
+      if (card && ARC.ISOAPP.back(card)) return;
+      if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp();
+    });
+    P.App.addListener("resume", () => { weeklyReset(); render(); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); });
+  }
+  // a new day while the app stays open: Today and the widget follow
+  let day = new Date().toDateString();
+  setInterval(() => { const d = new Date().toDateString(); if (d !== day) { day = d; weeklyReset(); render(); widgetSoon(); remSoon(); } }, 60000);
+
+  (async () => {
+    try { await store.load(); }
+    catch (e) { $("boot").textContent = `⚠️ Couldn't open the data on this phone: ${(e && e.message) || e}`; return; }
+    startCard();
+  })();
+})();
