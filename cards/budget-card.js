@@ -588,7 +588,7 @@ class BudgetCard extends HTMLElement {
     const parts = [dayKey, snapRaw, snap ? `${snap.stale ? 1 : 0}:${snap.label}` : ""];
     parts.push("B:" + staleBanks(snapSt).map((b) => b.text).join(","));
 
-    parts.push("P:" + (paydayChip(states[PAYDAY_ENTITY], nowPhx) || ""));
+    parts.push("P:" + (paydayChip(states[PAYDAY_ENTITY], nowPhx, this._config) || ""));
 
     const tot = states[TOTAL_ENTITY];
     if (isAvail(tot)) {
@@ -879,7 +879,7 @@ class BudgetCard extends HTMLElement {
     for (const b of staleBanks(states[SNAPSHOT_ENTITY])) {
       chips.push(`<span class="chip warn"><ha-icon icon="mdi:bank-off-outline"></ha-icon>${esc(b.text)}</span>`);
     }
-    const pay = paydayChip(states[PAYDAY_ENTITY], nowPhx);
+    const pay = paydayChip(states[PAYDAY_ENTITY], nowPhx, this._config);
     if (pay) {
       const neg = Number(states[PAYDAY_ENTITY].state) < 0;
       chips.push(`<span class="chip${neg ? " warn" : ""}"><ha-icon icon="mdi:cash-clock"></ha-icon>${esc(pay)}</span>`);
@@ -895,9 +895,9 @@ class BudgetCard extends HTMLElement {
       `<div class="pct num"><b>${esc(totalPct)}%</b><span>Used</span></div>` +
       `</div>` +
       `<div class="hero-main">` +
-      `<div class="eyebrow">Variable Spending · ${esc(monthName)}</div>` +
+      `<div class="eyebrow">Category Caps · ${esc(monthName)}</div>` +
       `<div class="big num${totalOver ? " over" : ""}">${esc(fmtMoney(totalLeft))} <span class="big-unit">${totalOver ? "Over" : "Left"}</span></div>` +
-      `<div class="sub num"><b>${esc(fmtMoney(totalSpent))}</b> of ${esc(fmtMoney(totalCap))} spent</div>` +
+      `<div class="sub num"><b>${esc(fmtMoney(totalSpent))}</b> spent of ${esc(fmtMoney(totalCap))} in caps</div>` +
       `<div class="meta">${chips.join("")}</div>` +
       `</div>` +
       `</section>`;
@@ -935,15 +935,17 @@ class BudgetCard extends HTMLElement {
 }
 
 // "$412 Until Payday Fri, Jan 8": cash minus the payments due by then. Hidden once payday has passed.
-const paydayChip = (st, nowPhx) => {
+const paydayChip = (st, nowPhx, cfg) => {
   if (!isAvail(st) || !Number.isFinite(Number(st.state))) return "";
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String((st.attributes || {}).payday || ""));
   if (!m) return "";
   const day = Date.UTC(+m[1], +m[2] - 1, +m[3]);
   if (day < Date.UTC(nowPhx.getUTCFullYear(), nowPhx.getUTCMonth(), nowPhx.getUTCDate())) return "";
   const n = Number(st.state);
+  // `payday_weekday: 5` says paydays are Fridays: any other day is one a holiday moved up
+  const early = cfg && cfg.payday_weekday !== undefined && new Date(day).getUTCDay() !== Number(cfg.payday_weekday);
   const when = new Date(day).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
-  return `${fmtMoney(Math.abs(n))} ${n < 0 ? "Short Before" : "Until"} Payday ${when}`;
+  return `${fmtMoney(Math.abs(n))} ${n < 0 ? "Short Before" : "Until"} ${early ? "Early " : ""}Payday ${when}`;
 };
 
 const staleBanks = (snapSt) => {

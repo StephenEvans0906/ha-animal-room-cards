@@ -66,6 +66,8 @@ const tick = (ms = 45) => new Promise((r) => setTimeout(r, ms));
   assert.strictEqual(r.querySelectorAll('.win[fill="#ffcf70"]').length, 1, "lit window follows the light");
   const rows = [...r.querySelectorAll(".nw")];
   same(rows.map(txt), ["2Door <Open>Since Noon", "5 PMPracticeBring Water", "7 PMDinner"]);
+  // "Off", "On" and "100%" say nothing the color doesn't: marked quiet, still there for screen readers. A dimmed or offline light keeps its word.
+  same([...r.querySelectorAll(".rm")].map((x) => [x.querySelector("small").textContent, x.querySelector("small").classList.contains("q")]), [["50%", false], ["Off", true], ["Offline", false]]);
   assert.strictEqual(txt(rows[0].closest(".card").querySelector("h2")), "Tonight");
   rows[0].click();
   assert.strictEqual(txt(r.querySelector(".modal-q")), "Lock it?", "asks first");
@@ -130,9 +132,9 @@ const tick = (ms = 45) => new Promise((r) => setTimeout(r, ms));
   assert.strictEqual(card.querySelectorAll(".peak").length, 1); assert.strictEqual(card.querySelectorAll(".cheap").length, 1); assert.strictEqual(card.querySelectorAll(".chg").length, 1);
   tpl(truck, "chg", "True"); tpl(truck, "plan", `charging|${sec(20)}|${sec(23)}|85`); truck._requestRender(true);
   assert.strictEqual(x.querySelectorAll(".next").length, 1, "the cell being filled pulses");
-  assert.strictEqual(txt(x.querySelectorAll("h2")[0]), "Charging Now");
+  assert.strictEqual(txt(x.querySelectorAll("h2")[0]), "Ready About 11 PM");
   tpl(truck, "plan", "unplugged|||85"); tpl(truck, "pct", ""); truck._requestRender(true);
-  assert.strictEqual(txt(x.querySelectorAll("h2")[0]), "Not Plugged In"); assert.ok(txt(x.querySelector(".xh")).startsWith("–%"), "no reading is not shown as zero");
+  assert.strictEqual(txt(x.querySelectorAll("h2")[0]), "Power Price"); assert.ok(/^–(?!%)/.test(txt(x.querySelector(".xh"))), "no reading is not shown as zero");
 
   // ---- Daily bars
   const bars = w.document.createElement("stat-bars-card");

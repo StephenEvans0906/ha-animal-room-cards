@@ -346,7 +346,7 @@ class KidLightsCard extends HTMLElement {
       .join("");
     this.shadowRoot.innerHTML =
       `<style>${STYLE}</style><div class="page ${theme}"><div class="wrap">` +
-      `<div class="top"><h1>${esc(c.name || "My")}<span>Room</span></h1>` +
+      `<div class="top"><h1 style="--n:${Math.max(4, String(c.name || "My").length)}">${esc(c.name || "My")}<span>Room</span></h1>` +
       `<button type="button" class="orb" data-power aria-label="Lights On Or Off"><ha-icon icon="mdi:power"></ha-icon></button></div>` +
       (ART[theme] || "") +
       `<div class="status" role="status"></div>` +
@@ -552,7 +552,7 @@ const STYLE = `
 .art { display: block; width: 100%; margin: -4px 0 0; aspect-ratio: 2 / 1; border-radius: 26px; background: linear-gradient(180deg, #ffb35c, #ffd98f); box-shadow: 0 8px 22px rgba(0,0,0,.3); }
 .wrap { position: relative; max-width: 760px; margin: 0 auto; padding: 24px 18px 32px; display: flex; flex-direction: column; gap: 20px; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-h1 { margin: 0; font-size: clamp(38px, 11vw, 60px); line-height: .95; font-weight: 900; letter-spacing: -.03em; min-width: 0; overflow-wrap: anywhere; }
+h1 { margin: 0; font-size: clamp(24px, min(11vw, calc((100vw - 156px) / var(--n, 6) / .66)), 60px); line-height: .95; font-weight: 900; letter-spacing: -.03em; min-width: 0; }
 h1 span { display: block; font-size: .5em; font-weight: 700; letter-spacing: 0; opacity: .75; margin-top: 6px; }
 button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }

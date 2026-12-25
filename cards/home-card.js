@@ -984,9 +984,22 @@ class HomeCard extends HTMLElement {
       }
       if (seq !== this._pkgSeq[entity]) return;
       this._pkgItems[entity] = res && Array.isArray(res.items) ? res.items : [];
+      (this._pkgFail = this._pkgFail || {})[entity] = false;
       this._pkgVersion++;
       this._requestRender(false);
-    } catch (e) {}
+    } catch (e) {
+      // Say so instead of "Loading" or "Nothing" forever, and try again shortly
+      if (seq !== undefined && seq !== this._pkgSeq[entity]) return;
+      (this._pkgFail = this._pkgFail || {})[entity] = true;
+      this._pkgVersion++;
+      this._requestRender(false);
+      clearTimeout((this._pkgRetry = this._pkgRetry || {})[entity]);
+      this._pkgRetry[entity] = setTimeout(() => { if (this.isConnected) this._fetchPackages(entity); }, 30000);
+    }
+  }
+  // Why a list has nothing to show yet: "" once it has loaded
+  _listState(entity) {
+    return this._pkgItems[entity] ? "" : (this._pkgFail || {})[entity] ? "Couldn't Load" : "Loading…";
   }
 
   _computeSig() {
@@ -1367,8 +1380,8 @@ class HomeCard extends HTMLElement {
       `<div class="modal-sheet">` +
       `<div class="modal-q">${esc(tap.confirm)}</div>` +
       `<div class="modal-actions">` +
-      `<button type="button" class="mbtn cancel" data-modal="cancel">Cancel</button>` +
-      `<button type="button" class="mbtn confirm" data-modal="confirm">Confirm</button>` +
+      `<button type="button" class="mbtn cancel" data-modal="cancel">${esc(tap.no || "Cancel")}</button>` +
+      `<button type="button" class="mbtn confirm" data-modal="confirm">${esc(tap.yes || "Confirm")}</button>` +
       `</div>` +
       `</div>` +
       `</div>`;
@@ -1724,7 +1737,7 @@ class HomeCard extends HTMLElement {
   _renderPackages(sec, idx, host) {
     const rawItems = (sec.entity && this._pkgItems[sec.entity]) || [];
     const open = rawItems.filter((it) => it && it.status === "needs_action");
-    const more = open.length > 0 ? `${open.length} On The Way ›` : "Nothing On The Way";
+    const more = open.length > 0 ? `${open.length} On The Way ›` : this._listState(sec.entity) || "Nothing On The Way";
 
     const now = new Date(Date.now());
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1737,6 +1750,7 @@ class HomeCard extends HTMLElement {
       const dueDate = parseLocalDate(it.due);
       const entry = {
         idx: i,
+        it,
         summary: String(it.summary || ""),
         dueDate,
         dueMs: dueDate ? dueDate.getTime() : Infinity,
@@ -1750,9 +1764,27 @@ class HomeCard extends HTMLElement {
     regular.sort(byDue);
     live.sort(byDue);
 
-    const max = typeof sec.max === "number" && sec.max >= 0 ? sec.max : regular.length;
-    const shown = regular.slice(0, max);
-    const rest = regular.slice(max);
+    // Several with the same name and no date are one line that opens the list
+    const same = (r) => (r.dueDate ? 1 : regular.filter((x) => !x.dueDate && x.summary === r.summary).length);
+    const lines = regular.filter((r) => same(r) < 2 || regular.find((x) => !x.dueDate && x.summary === r.summary) === r);
+    const max = typeof sec.max === "number" && sec.max >= 0 ? sec.max : lines.length;
+    const shown = lines.slice(0, max);
+    const rest = lines.slice(max);
+    const toggleExpand = () => {
+      this._pkgExpanded[idx] = !this._pkgExpanded[idx];
+      if (host && host.expandEl) {
+        host.expandEl.hidden = !this._pkgExpanded[idx];
+      }
+      if (host && host.pkgCard && this._hass) {
+        host.pkgCard.hass = this._hass;
+      }
+    };
+    // Tapping one asks whether it came, with what is known about it
+    const gotIt = ({ it, dueDate, carrier }) => {
+      const facts = [dueDate ? `Expected ${dueDate.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}` : "", carrier].filter(Boolean).join(" · ");
+      const description = String(it.description || "").replace(/^[^\n]*/, (l) => ["Delivered", ...l.split(" · ").slice(1)].join(" · ")).replace(/^Status: .*$/m, "Status: Delivered");
+      return this._regAction({ action: "perform", service: "todo.update_item", data: { entity_id: sec.entity, item: it.uid, status: "completed", description }, confirm: `${it.summary}${facts ? `\n${facts}` : ""}\n\nDid it arrive?`, yes: "Got It", no: "Not Yet", toast: "Marked Received" });
+    };
 
     const parts = [];
     for (const r of shown) {
@@ -1760,8 +1792,9 @@ class HomeCard extends HTMLElement {
       const whenStyle = dl.late ? ' style="color:var(--warn)"' : "";
       const what = r.summary.replace(/\s*\(Amazon\)\s*$/i, "").trim();
       const tagHtml = r.carrier ? `<span class="tag">${esc(r.carrier)}</span>` : "";
+      const many = same(r);
       parts.push(
-        `<div class="li"><span class="when"${whenStyle}>${esc(dl.label)}</span><span class="what">${esc(what)}</span>${tagHtml}</div>`
+        `<div class="li"${many > 1 ? this._regAction(null, null, toggleExpand) : gotIt(r)}><span class="when"${whenStyle}>${esc(dl.label)}</span><span class="what">${esc(what)}</span>${many > 1 ? `<span class="tag">${many} ›</span>` : tagHtml}</div>`
       );
     }
 
@@ -1797,20 +1830,10 @@ class HomeCard extends HTMLElement {
         const what = `${r.summary} · Bring In On Arrival`;
         const tagHtml = tag ? `<span class="tag">${esc(tag)}</span>` : "";
         parts.push(
-          `<div class="li"><span class="when" style="color:var(--info)">Live</span><span class="what">${esc(what)}</span>${tagHtml}</div>`
+          `<div class="li"${gotIt(r)}><span class="when" style="color:var(--info)">Live</span><span class="what">${esc(what)}</span>${tagHtml}</div>`
         );
       }
     }
-
-    const toggleExpand = () => {
-      this._pkgExpanded[idx] = !this._pkgExpanded[idx];
-      if (host && host.expandEl) {
-        host.expandEl.hidden = !this._pkgExpanded[idx];
-      }
-      if (host && host.pkgCard && this._hass) {
-        host.pkgCard.hass = this._hass;
-      }
-    };
 
     const head = this._sectionHeader(sec, more, toggleExpand);
     return head + parts.join("");
@@ -1898,8 +1921,18 @@ class HomeCard extends HTMLElement {
     return this._sectionHeader(sec) + `<div class="photos" style="--cols:${cols};--cols-sm:${colsSm}">${cards.join("")}</div>`;
   }
 
+  // The forecast for today only covers the hours left, so its high drops in the evening. `today` names a sensor that keeps the day's real high and low.
+  _dailyList(sec) {
+    const list = (sec.entity && this._forecasts[sec.entity]) || [], a = ((sec.today && this._hass && (this._hass.states || {})[sec.today]) || {}).attributes || {};
+    return list.map((d) => {
+      const dt = a.day ? parseLocalDate(d.datetime) : null;
+      const same = dt && a.day === `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      return same && Number.isFinite(a.high) ? { ...d, temperature: a.high, templow: Number.isFinite(a.low) ? a.low : d.templow } : d;
+    });
+  }
+
   _renderWeather(sec) {
-    const list = (sec.entity && this._forecasts[sec.entity]) || [];
+    const list = this._dailyList(sec);
     const days = list.slice(0, 5).map((d) => {
       const dt = parseLocalDate(d.datetime);
       const dayLabel = dt ? DAYS_SHORT[dt.getDay()] : "";
@@ -1976,7 +2009,7 @@ class HomeCard extends HTMLElement {
   // A to-do list: tap a line to check it off, tap again to undo. `check: false` shows it read only.
   _renderTodo(sec) {
     const all = this._pkgItems[sec.entity];
-    if (!all) return this._sectionHeader(sec, "") + `<div class="li muted"><span class="what">Loading…</span></div>`;
+    if (!all) return this._sectionHeader(sec, "") + `<div class="li muted"><span class="what">${this._listState(sec.entity)}</span></div>`;
     const canCheck = sec.check !== false;
     const now = new Date(Date.now());
     const key = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -2360,7 +2393,8 @@ class HomeCard extends HTMLElement {
       xLblHtml.join("") +
       `</svg>`;
 
-    const thereDays = hours.filter((h) => h > 0.05);
+    // A few minutes is driving past, not being there
+    const thereDays = hours.filter((h) => h >= 0.25);
     const daysThere = thereDays.length;
     const avg = daysThere > 0 ? thereDays.reduce((a, b) => a + b, 0) / daysThere : 0;
     const subHtml = `<div class="daybar-sub num">${esc(`Avg ${fmtChartVal(avg, "")} hr On Days There · ${daysThere} Of ${days} Days`)}</div>`;
@@ -2751,6 +2785,8 @@ h2 .more {
   padding: 2px 0;
 }
 .li .when { width: 64px; flex: none; font-size: 12px; color: var(--muted); font-weight: 700; }
+.li[data-act] { min-height: 40px; margin: -4px 0; align-items: center; }
+h2[data-act] { padding: 12px 0; margin: -12px 0; }
 .li.wide .when { width: 96px; }
 .li .what { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
 .li.muted .what { color: var(--muted); }
@@ -2950,7 +2986,7 @@ h2 .more {
 }
 .chart-ylbl, .chart-xlbl {
   fill: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   font-family: var(--font);
   font-variant-numeric: tabular-nums;
@@ -2990,14 +3026,14 @@ h2 .more {
 }
 .daybar-val {
   fill: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   font-family: var(--font);
   font-variant-numeric: tabular-nums;
 }
 .daybar-date {
   fill: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   font-family: var(--font);
   opacity: .8;
@@ -3042,6 +3078,7 @@ h2 .more {
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
 }
 .modal-q {
+  white-space: pre-line;
   font-size: 15px;
   font-weight: 700;
   color: var(--text);

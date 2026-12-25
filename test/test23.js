@@ -79,7 +79,7 @@ try {
   assert.ok(heroTxt.includes("$1,806") && heroTxt.includes("Left"), "hero shows $1,806 Left: " + heroTxt);
   assert.ok(heroTxt.includes("61%"), "hero ring shows 61%");
   assert.ok(heroTxt.includes("$2,859") && heroTxt.includes("$4,665"), "hero shows spent and cap");
-  assert.ok(heroTxt.includes("Variable Spending · December"), "hero eyebrow shows December");
+  assert.ok(heroTxt.includes("Category Caps · December"), "hero eyebrow shows December");
   assert.ok(heroTxt.includes("18 Days Left"), "hero shows 18 Days Left");
   assert.ok(heroTxt.includes("Updated 5:47 AM"), "hero shows same-day Updated time: " + heroTxt);
   assert.ok(!heroTxt.includes("Over Cap"), "the count is on the Over Cap group only");

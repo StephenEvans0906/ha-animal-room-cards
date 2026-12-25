@@ -54,11 +54,11 @@ class YearReviewCard extends HTMLElement {
   }
   async _list(id) {
     if (!id) return [];
-    try { return (await this._hass.callWS({ type: "todo/item/list", entity_id: id })).items || []; } catch { return []; }
+    try { return (await this._hass.callWS({ type: "todo/item/list", entity_id: id })).items || []; } catch { this._bad = true; return []; }
   }
   async _load() {
     const c = this._c, run = (this._run = (this._run || 0) + 1);
-    this._at = Date.now();
+    this._at = Date.now(); this._bad = false;
     const years = (await this._list(c.store)).map((i) => ({ y: Number(i.summary), d: parse(i.description) || {} })).filter((i) => i.y > 2000).sort((a, b) => b.y - a.y);
     const now = new Date(Date.now());
     // January still looks back at the year that just ended.
@@ -77,10 +77,11 @@ class YearReviewCard extends HTMLElement {
       const hit = ids.find((i) => i.source === c.power_source && (i.statistics_unit_of_measurement === "kWh" || i.unit_class === "energy"));
       return hit ? stats(hit.statistic_id) : [];
     };
-    const safe = (p) => p.catch(() => []);
+    const safe = (p) => p.catch(() => { this._bad = true; return []; });
     const [cat, visits, miles, kwh] = await Promise.all([logs(c.cat && c.cat.log), logs(c.visits), safe(stats(c.odometer)), safe(power())]);
     if (run !== this._run) return;
-    this._data = { year: want, years: years.map((i) => i.y), store: (years.find((i) => i.y === want) || { d: {} }).d, cat, visits, miles, kwh };
+    if (this._bad) this._at = Date.now() - 540000; // try again in a minute
+    this._data = { year: want, years: years.map((i) => i.y), store: (years.find((i) => i.y === want) || { d: {} }).d, cat, visits, miles, kwh, bad: this._bad };
     this._render();
   }
   _zoom(el) {
@@ -159,7 +160,7 @@ class YearReviewCard extends HTMLElement {
     const over = new Date(Date.now()).getFullYear() > year;
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="wrap"><header><span>${over ? "The Year In Review" : "The Year So Far"}</span><h1>${year}</h1>` +
       (years.length > 1 ? `<nav>${years.map((y) => `<button type="button" data-year="${y}"${y === year ? ' class="on"' : ""}>${y}</button>`).join("")}</nav>` : "") +
-      `</header>${parts.join("") || `<section><p>Nothing Saved For ${year} Yet</p></section>`}</div>`;
+      `</header>${parts.join("") + (this._data.bad ? `<section><p>${parts.length ? "Some Numbers Didn't Load" : "Couldn't Load The Year"} · Trying Again Soon</p></section>` : "") || `<section><p>Nothing Saved For ${year} Yet</p></section>`}</div>`;
   }
 }
 

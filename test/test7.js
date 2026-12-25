@@ -811,7 +811,7 @@ async function main() {
   assert.strictEqual(txt(ro.querySelector('[data-tile="animals"] .stat-val')), "<i>4</i>");
   assert.strictEqual(txt(ro.querySelector('[data-tile="home"] .stat-lbl')), "Charge");
   assert.strictEqual(txt(ro.querySelector('[data-tile="home"] .stat-val')), "95%");
-  assert.strictEqual(txt(ro.querySelector('[data-tile="home"] .home-row .ltext')), "Battery 50%, 100 mi");
+  assert.strictEqual(txt([...ro.querySelectorAll('[data-tile="home"] .home-row .ltext')].pop()), "Battery 50%, 100 mi", "the brief's lines come after the live ones");
   // String done and time are escaped
   assert.strictEqual(txt(ro.querySelector('[data-tile="today"] .tl-time')), "<i>1:00 pm</i>");
   assert.strictEqual(txt(ro.querySelector('[data-tile="today"] .chip.done')), "✓ <b>ok</b>");
