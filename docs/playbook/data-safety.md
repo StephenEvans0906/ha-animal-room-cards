@@ -88,6 +88,8 @@ Found on the way (both builds): Corkbark's restore toast said "1 Log Entries" (f
 
 ## For Stephen to decide
 
+(All four done in section 4 below.)
+
 - **Corkbark has the same 25 MB problem and it can't be fixed by a rule.** Its photos are files in the same folder as
   the lists (`files/reptileroom/photo-*.txt`), and Android's backup rules can't leave out files by pattern. With about
   100-150 photos Google's cloud backup of Corkbark stops completely (animals and log too). Fix: move photos into
@@ -98,3 +100,44 @@ Found on the way (both builds): Corkbark's restore toast said "1 Log Entries" (f
   (with an iPhone build) has no such copy. Suggest adding photokeeper.js to Leaflitter before its iPhone release.
 - **Leaflitter's reminder setting isn't in the backup file** (it's page storage: `isopod/remind`). A restore on a new
   phone brings everything except that the daily reminder is off until turned on again. Corkbark's is in the backup.
+
+## 4. Photo safety pass (2026-12-25, branch `claude/photo-safety`)
+
+The four "for Stephen" items above, done. Tests test1900-test1904 (on the `npm test` list).
+
+- **Corkbark photos out of Android's cloud backup (test1900).** Photo files (`photo-<id>.<at>.txt`, the older
+  `photo-<id>.txt`) and the timelines' indexes (`photos-<id>.json`) now live in `files/reptileroom/photos/`; the lists
+  stay in `files/reptileroom/`. New `apps/reptile/android/app/src/main/res/xml/data_extraction_rules.xml` and
+  `backup_rules.xml` (the manifest points at both) leave `reptileroom/photos` and `reptileroom/before-restore.json` (the
+  Undo Restore copy, a whole backup with every photo) out of Google's cloud backup, so the lists always fit under 25 MB.
+  Phone-to-phone transfer keeps everything except, as in Siphon and Leaflitter, the test builds' owner-only Home
+  Assistant sign-in (`reptileroom/ha-auth*.json`, `sync-state.json`), which never moves. The one-time move (`rstore.js` `db.movePhotos`, run at start-up before the
+  photo tidy): each file is copied into `photos/`, the copy read back and compared, and only then the older file goes.
+  Until then reads look beside the lists first (the older version's file is the one trusted), writes go to `photos/` and
+  take the older copy of that name away, removals take both. A copy that can't be written (full phone) or reads back
+  different keeps the older file, which stays the one shown; the next start tries again. Checked over the four older
+  builds' storage: every photo byte for byte, the move stopped at every single step (app killed) loses nothing and the
+  next start finishes, running it again changes nothing, restores and new photos write `photos/` only.
+  Older tests that looked for photo files beside the lists now look in `photos/` (test1335-1338); test1804 waits for the
+  start-up move before it compares storage.
+- **Leaflitter photo files (test1901).** Siphon's `app/www/photokeeper.js` is copied into Leaflitter's build
+  (`lib/photokeeper.js`, `build.js` SHARED; `index.html` loads it) and started by `isoapp.js` `startPhotoFiles` on a phone
+  (Android and iPhone): every photo also gets a file `photos/p_<key>_<at>.json` (existing photos get theirs a few seconds
+  after start: the one-time move; nothing in IndexedDB is changed), and when the page's storage has no photos at start
+  (iOS cleared it, or a phone moved without it) they're put back from the files with a toast. Android's cloud backup
+  leaves `photos` out (Leaflitter's `native/android/res/xml` rules); phone-to-phone transfer and iPhone backups keep it.
+  Backup files still carry every photo. Restore now notes which photos it added, and **Undo Restore removes exactly
+  those** (and their files); if what was on the phone couldn't be read first, Undo leaves photos alone. `isopod-apk.yml`
+  now also builds on a change to `app/www/photokeeper.js`.
+- **Leaflitter reminder in the backup (test1904).** Backup files (and the Undo Restore copy) carry
+  `remind: {on, at: "HH:MM"}`. Restoring turns the reminder on at that time and schedules it, asking for notifications
+  (the tap on Replace Everything); if they're blocked, reminders stay off and the toast adds "🔕 Reminders Off: Allow
+  Notifications, Then Turn Them On In More". A backup with it off turns it off. An older backup without the field keeps
+  the phone's setting. Undo Restore puts the phone's own setting back. Scheduling code itself is unchanged.
+- **Corkbark store Pro sheet with no billing (test1903).** `rbilling.js` `loadPrices` with no plugin now sets "Google Play
+  Billing isn't available on this phone, so Corkbark Pro can't be bought here." (App Store wording on iPhone) and redraws,
+  instead of "Loading prices…" for ever. Leaflitter's `isobilling.js` had the same gap and got the same fix. Siphon's
+  `app/www/billing.js` has it too (not changed here: reference app).
+
+Not done: the APKs weren't built here, so the new manifest attributes and rules weren't run through `gradle`/Android
+lint (same attributes Siphon's manifest uses). No emulator check of the move on a real phone's files.

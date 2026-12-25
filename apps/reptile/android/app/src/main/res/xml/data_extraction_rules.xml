@@ -7,12 +7,20 @@
      everything comes along, photos included. Same rule as Siphon's (app/android/.../data_extraction_rules.xml). test1900. -->
 <data-extraction-rules>
     <cloud-backup>
+        <!-- the owner-only Home Assistant sign-in (test builds) and its sync memory never move to another phone (Siphon's rule) -->
+        <exclude domain="file" path="reptileroom/ha-auth.json" />
+        <exclude domain="file" path="reptileroom/ha-auth-pending.json" />
+        <exclude domain="file" path="reptileroom/sync-state.json" />
         <exclude domain="file" path="reptileroom/photos" />
         <exclude domain="file" path="reptileroom/before-restore.json" />
         <!-- 📷 Take Photo: the camera app's full-size originals (MainActivity clears them at start; the page keeps a resized copy) -->
         <exclude domain="external" path="Pictures" />
     </cloud-backup>
     <device-transfer>
+        <!-- the owner-only Home Assistant sign-in (test builds) and its sync memory never move to another phone (Siphon's rule) -->
+        <exclude domain="file" path="reptileroom/ha-auth.json" />
+        <exclude domain="file" path="reptileroom/ha-auth-pending.json" />
+        <exclude domain="file" path="reptileroom/sync-state.json" />
         <exclude domain="external" path="Pictures" />
     </device-transfer>
 </data-extraction-rules>

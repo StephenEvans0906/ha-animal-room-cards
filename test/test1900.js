@@ -121,7 +121,7 @@ function dying(ls, k) {
     check(!list.some((x) => x === "file:reptileroom" || x === "file:." || /reptileroom\/(animals|log|settings|freezer)/.test(x)), `${name}: keeps the lists`);
     check(!/<include /.test(name === "cloud backup (Android 12+)" ? cloud : bx), `${name}: no include list (everything else is backed up)`);
   }
-  check(!ex(move).some((x) => x.startsWith("file:")), "phone-to-phone transfer keeps everything, photos included");
+  check(!ex(move).some((x) => /photos|before-restore|animals|log|settings/.test(x)) && ex(move).includes("file:reptileroom/ha-auth.json") && ex(cloud).includes("file:reptileroom/ha-auth.json") && ex(bx).includes("file:reptileroom/ha-auth.json"), "phone-to-phone transfer keeps everything, photos included; the Home Assistant sign-in never moves");
   const XS = fs.readFileSync(path.join(__dirname, "../apps/reptile/www/rstore.js"), "utf8");
   check(/const PD = "photos\/"/.test(XS) && /exclude domain="file" path="reptileroom\/photos"/.test(dx), "the folder the store writes is the one the rule leaves out");
   check(/db\.movePhotos\(\)/.test(fs.readFileSync(path.join(__dirname, "../apps/reptile/www/rapp.js"), "utf8")), "rapp.js moves the photos at start-up");
