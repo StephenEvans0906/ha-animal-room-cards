@@ -196,3 +196,79 @@ genus page on Wikipedia): pinocchio-shrimp, cpo-crayfish, cajun-dwarf-crayfish, 
   Crayfish (`thunderbolt-crayfish`, *Cherax pulcher*), with Wikipedia's *Cherax boesemani* page as a source. Wikipedia lists Blue Moon
   and Supernova (already on that entry) as *C. boesemani* strains and says *C. pulcher* hybrids are sold as "Thunderbolt Blue Moon". The
   two have the same care, so they share one entry (test1165). Splitting *C. boesemani* into its own entry is left for later.
+
+
+### Tankmate Fixes (v2.1)
+
+QA found the axolotl and Comet Goldfish listed as each other's Good Tankmates, and Exodon with several. Two new optional fields
+fix this class of error, and `warnings()`, Will It Fit? (`fit()`) and `mates()` all read them:
+
+- `solo: true`: kept with its own kind only. Any other fish, amphibian, crayfish or crab with it is a conflict ("best kept with their own
+  kind only"); snails and the animal's own group are fine. Set on 25: Exodon, Pea Puffer, Flowerhorn Cichlid, Electric Blue Crayfish, Marbled Crayfish, Red Claw Crayfish, Red Claw Crab, Fiddler Crab, Axolotl, African Clawed Frog, Fire Belly Newt, Fahaka Puffer, Mbu Puffer, Red Swamp Crayfish, Thunderbolt Crayfish, Yabby, Panther Crab, Red Eye Puffer, Red Tail Red Eye Puffer, Congo Puffer, Japanese Fire Belly Newt, Spanish Ribbed Newt, Apricot Crayfish, Matano Crab, Rainbow Land Crab.
+- `grp` / `rivals`: kinds that fight. Male bettas (and Emerald, Mahachai and Peaceful Bettas, Paradise Fish) list `rivals: ["labyrinth"]`
+  against the larger gouramis (`grp: "labyrinth"`; Honey, Sparkling, Chocolate and Licorice Gouramis are left out, as they are small and
+  peaceful). The Labeo sharks (Red Tail, Rainbow, Black Shark Minnow, Flying Fox) are rivals of one another ("tend to fight").
+- In Will It Fit?, 5 results on Stephen's tanks change, all correct: an electric blue crayfish in the Bichir or Axolotl tank, Fancy
+  Goldfish with the axolotl, Tiger Barbs with the crayfish, a Dwarf Gourami with the sorority bettas (test1141 explains them).
+  Existing tank tips: the Crayfish tank (electric blue crayfish with White Clouds) and the Murder Bowl (Exodons with feeder guppies) each
+  get one more tip.
+- Left as is after review: Malawi cichlids list Tanganyikans with the same water (mixing them is debated); Amazon Puffers list gouramis
+  (they nip, but gouramis aren't marked long-finned); CPO and Cajun dwarf crayfish keep small fast fish (Co-Op's advice).
+
+Good lists that changed (55 species; removed tankmates, then any that moved up into the top 8):
+
+- **Exodon** (`exodon`): no longer lists Flying Fox, Severum, Yoyo Loach, Blood Parrot Cichlid, Angelicus Loach, Rainbow Shark, Banded Gourami, Amazon Puffer.
+- **Buenos Aires Tetra** (`buenos-aires-tetra`): no longer lists Thunderbolt Crayfish; now lists Banded Gourami.
+- **Blind Cave Tetra** (`blind-cave-tetra`): no longer lists Thunderbolt Crayfish; now lists Blue Panchax.
+- **Tiger Barb** (`tiger-barb`): no longer lists Thunderbolt Crayfish; now lists Blue Panchax.
+- **Rosy Barb** (`rosy-barb`): no longer lists Thunderbolt Crayfish; now lists CPO Crayfish.
+- **Odessa Barb** (`odessa-barb`): no longer lists Thunderbolt Crayfish; now lists American Flagfish.
+- **Iridescent Shark** (`iridescent-shark`): no longer lists Mbu Puffer; now lists Fire Eel.
+- **Dojo Loach** (`dojo-loach`): no longer lists Spanish Ribbed Newt, Axolotl; now lists Sterlet.
+- **Betta** (`betta`): no longer lists Banded Gourami, Three Spot Gourami, Emerald Betta; now lists Knife Livebearer, Honey Gourami, Blue Panchax.
+- **Paradise Fish** (`paradise-fish`): no longer lists Three Spot Gourami; now lists White-Cheeked Goby.
+- **Comet Goldfish** (`comet-goldfish`): no longer lists Spanish Ribbed Newt, Axolotl; now lists Empire Gudgeon, Ceylonese Combtail.
+- **Fancy Goldfish** (`fancy-goldfish`): no longer lists Spanish Ribbed Newt; now lists Giant Danio.
+- **Bumblebee Goby** (`bumblebee-goby`): no longer lists Fiddler Crab, Red Claw Crab.
+- **Pea Puffer** (`pea-puffer`): no longer lists Three Spot Gourami, Lionhead Cichlid, Knife Livebearer, Black Skirt Tetra, Kribensis, Honduran Red Point, Turquoise Killifish, Banded Gourami.
+- **Red Tail Shark** (`red-tail-shark`): no longer lists Rainbow Shark; now lists Common Pleco.
+- **Rainbow Shark** (`rainbow-shark`): no longer lists Red Tail Shark; now lists Common Pleco.
+- **Flowerhorn Cichlid** (`flowerhorn-cichlid`): no longer lists Gold Spot Sailfin Pleco, Gold Nugget Pleco, Chocolate Cichlid, Threadfin Acara, Red Striped Eartheater, Sunshine Pleco, Green Phantom Pleco, Magnum Pleco.
+- **Electric Blue Crayfish** (`electric-blue-crayfish`): no longer lists Blind Cave Tetra, Redtail Splitfin, Lionhead Cichlid, Buenos Aires Tetra, Three Spot Gourami, Butterfly Splitfin, Rosy Barb, Swordtail.
+- **Marbled Crayfish** (`marbled-crayfish`): no longer lists Blind Cave Tetra, American Flagfish, Buenos Aires Tetra, Tequila Splitfin, Lionhead Cichlid, Redtail Splitfin, Three Spot Gourami, Rosy Barb.
+- **Red Claw Crayfish** (`red-claw-crayfish`): no longer lists T-Bar Cichlid, Lionhead Cichlid, Three Spot Gourami, Kissing Gourami, Zebra Obliquidens, Common Pleco, Rainbow Shark, Red Tail Shark.
+- **Red Claw Crab** (`red-claw-crab`): no longer lists Bumblebee Goby, Dragon Goby.
+- **Fiddler Crab** (`fiddler-crab`): no longer lists Bumblebee Goby, Dragon Goby.
+- **Axolotl** (`axolotl`): no longer lists Pearl Cichlid, Spanish Ribbed Newt, Comet Goldfish, Bluegill, Fancy Goldfish, Dojo Loach, Chinese Snakehead, Assamese Snakehead.
+- **African Clawed Frog** (`african-clawed-frog`): no longer lists Playfair's Panchax, Buenos Aires Tetra, American Flagfish, Redtail Splitfin, Blind Cave Tetra, Rosy Barb, Blue Panchax, White-Cheeked Goby.
+- **Fire Belly Newt** (`fire-belly-newt`): no longer lists Rosy Red Minnow, Zebra Danio, Gold Barb, Pearl Danio, Peppered Cory, Bloodfin Tetra, Bluefin Killifish, Checker Barb.
+- **Spotted Gar** (`spotted-gar`): no longer lists Mbu Puffer; now lists Lapradei Bichir.
+- **Fahaka Puffer** (`fahaka-puffer`): no longer lists Redhead Cichlid, Featherfin Squeaker, Sailfin Pleco, Common Pleco, Senegal Bichir, Kissing Gourami, Nicaragua Cichlid, Giant Gourami.
+- **Mbu Puffer** (`mbu-puffer`): no longer lists Channel Catfish, Giant Gourami, Florida Gar, Spotted Gar, Common Pleco, Iridescent Shark, Sailfin Pleco, Endlicher's Bichir.
+- **Tiger Shovelnose Catfish** (`tiger-shovelnose-catfish`): no longer lists Mbu Puffer; now lists Giant Gourami.
+- **Channel Catfish** (`channel-catfish`): no longer lists Mbu Puffer; now lists Six-Bar Distichodus.
+- **Bluegill** (`bluegill`): no longer lists Axolotl; now lists Palmas Bichir.
+- **Dragon Goby** (`dragon-goby`): no longer lists Red Claw Crab; now lists Bumblebee Goby.
+- **Peaceful Betta** (`peaceful-betta`): no longer lists Betta; now lists Kribensis.
+- **Guenther's Notho** (`guenthers-notho`): no longer lists Thunderbolt Crayfish; now lists Banded Gourami.
+- **Red Swamp Crayfish** (`red-swamp-crayfish`): no longer lists Blind Cave Tetra, Three Spot Gourami, Lionhead Cichlid, Redtail Splitfin, Buenos Aires Tetra, Rainbow Cichlid, Honduran Red Point, Butterfly Splitfin.
+- **Thunderbolt Crayfish** (`thunderbolt-crayfish`): no longer lists Lionhead Cichlid, Tiger Barb, Three Spot Gourami, Buenos Aires Tetra, Black Skirt Tetra, Red Hump Eartheater, Banded Gourami, Odessa Barb.
+- **Yabby** (`yabby`): no longer lists Butterfly Splitfin, Blind Cave Tetra, Swordtail, T-Bar Cichlid, Three Spot Gourami, Rainbow Cichlid, Honduran Red Point, Zebra Obliquidens.
+- **Panther Crab** (`panther-crab`): no longer lists Three Spot Gourami, Lionhead Cichlid, Zebra Obliquidens, Knife Livebearer, Honduran Red Point, Buenos Aires Tetra, Kissing Gourami, T-Bar Cichlid.
+- **Rainbow Shiner** (`rainbow-shiner`): no longer lists Fire Belly Newt; now lists Everglades Pygmy Sunfish.
+- **Chinese High-Fin Banded Shark** (`chinese-high-fin-banded-shark`): no longer lists Spanish Ribbed Newt; now lists Denison Barb.
+- **Red Hump Eartheater** (`red-hump-eartheater`): no longer lists Thunderbolt Crayfish; now lists Three Spot Gourami.
+- **Emerald Betta** (`emerald-betta`): no longer lists Betta; now lists Amiet's Killifish.
+- **Mahachai Betta** (`mahachai-betta`): no longer lists Three Spot Gourami, Betta; now lists Kribensis, Wrestling Halfbeak.
+- **Chinese Snakehead** (`chinese-snakehead`): no longer lists Axolotl; now lists Gangetic Leaffish.
+- **Assamese Snakehead** (`assamese-snakehead`): no longer lists Axolotl; now lists Common Pleco.
+- **Red Eye Puffer** (`red-eye-puffer`): no longer lists Rachov's Notho, Green Fire Tetra, Serpae Tetra, Tiger Barb, Kribensis, Golden Wonder Killifish, Cockatoo Apistogramma, Lionhead Cichlid.
+- **Red Tail Red Eye Puffer** (`redtail-red-eye-puffer`): no longer lists Black Skirt Tetra, Green Fire Tetra, Lionhead Cichlid, Rachov's Notho, Tiger Barb, Three Spot Gourami, Blue Panchax, Golden Wonder Killifish.
+- **Congo Puffer** (`congo-puffer`): no longer lists Three Spot Gourami, Lionhead Cichlid, Knife Livebearer, Kribensis, Golden Wonder Killifish, Banded Gourami, Firemouth Cichlid, Honduran Red Point.
+- **Japanese Fire Belly Newt** (`japanese-fire-belly-newt`): no longer lists Rosy Red Minnow, Gold Barb, Spanish Ribbed Newt, Peppered Cory, Fire Belly Newt, Bluefin Killifish, Rainbow Shiner, Butterfly Hillstream Loach.
+- **Spanish Ribbed Newt** (`spanish-ribbed-newt`): no longer lists Fancy Goldfish, Dojo Loach, Comet Goldfish, Japanese Fire Belly Newt, Australian Rainbowfish, Rubber Lip Pleco, Denison Barb, Axolotl.
+- **Green Fire Tetra** (`green-fire-tetra`): no longer lists Thunderbolt Crayfish; now lists Three Spot Gourami.
+- **Balzanii Eartheater** (`balzanii-eartheater`): no longer lists Thunderbolt Crayfish; now lists Banded Gourami.
+- **Apricot Crayfish** (`apricot-crayfish`): no longer lists Black Skirt Tetra, Lionhead Cichlid, Three Spot Gourami, Buenos Aires Tetra, Tiger Barb, American Flagfish, Banded Gourami, Redtail Splitfin.
+- **Matano Crab** (`matano-crab`): no longer lists Three Spot Gourami, Knife Livebearer, Honduran Red Point, Kissing Gourami, Zebra Obliquidens, Blue-Eyed Cichlid, Redhead Cichlid.
+- **Rainbow Goodeid** (`rainbow-goodeid`): no longer lists Red Swamp Crayfish; now lists Empire Gudgeon.

@@ -185,7 +185,7 @@
   // (sp: a species id; rows without one are left out). Each warning: {key, kind, ids, ...facts}; the card words it.
   // kinds: water (fresh with salt), size (tank smaller than the species' minimum), school (fewer than its group minimum),
   // aggr (an aggressive species with peaceful fish), nip (fin-nippers with long fins), pred (eats small fish or shrimp it
-  // shares with), range (the tank's target, by its middle, outside the species' range).
+  // shares with), solo (kept with its own kind only, with other fish), clash (kinds that fight: rivals / grp), range (the tank's target, by its middle, outside the species' range).
   const warnings = (tank, rows) => {
     const out = [], T = tank || {};
     const live = (Array.isArray(rows) ? rows : []).filter((r) => r && r.sp && byId(r.sp) && !(r.count === 0 || r.count === "0"));
@@ -211,6 +211,19 @@
     for (const a of all.filter((s) => s.nip)) {
       const v = all.filter((s) => s !== a && s.lf);
       if (v.length) out.push({ key: `nip:${a.id}|${v.map((s) => s.id).sort().join(",")}`, kind: "nip", ids: [a.id, ...v.map((s) => s.id)], s: a, victims: v });
+    }
+    // solo: kept with its own kind only (axolotl, Exodon, most puffers, big crayfish, newts): every other fish, amphibian,
+    // crayfish or crab with it is a conflict
+    const solid = (s) => fishy(s) || s.g === "Crayfish" || s.g === "Crab";
+    for (const a of all.filter((s) => s.solo)) {
+      const v = all.filter((s) => s !== a && solid(s));
+      if (v.length) out.push({ key: `solo:${a.id}|${v.map((s) => s.id).sort().join(",")}`, kind: "solo", ids: [a.id, ...v.map((s) => s.id)], s: a, victims: v });
+    }
+    // clash: kinds that fight one another (rivals names the groups: a male betta with gouramis, two Labeo sharks); said once
+    // per pair (by the one first in id order when both list the other)
+    for (const a of all.filter((s) => Array.isArray(s.rivals))) {
+      const v = all.filter((s) => s !== a && s.grp && a.rivals.includes(s.grp) && !(Array.isArray(s.rivals) && a.grp && s.rivals.includes(a.grp) && s.id < a.id));
+      if (v.length) out.push({ key: `clash:${a.id}|${v.map((s) => s.id).sort().join(",")}`, kind: "clash", ids: [a.id, ...v.map((s) => s.id)], s: a, victims: v });
     }
     for (const a of all.filter((s) => s.pred)) {
       // (bigger than its prey; any predator goes after dwarf shrimp and their young, even a pea puffer)
@@ -310,11 +323,19 @@
       const it = w.s.id === s.id, ms = it ? namesOf(w.victims) : namesOf([w.s]);
       if (!ms.length) continue;
       rough = true;
-      const about = w.kind === "aggr" ? false : unc.has(w.kind) || ms.some((m) => uncOf(m.s, w.kind));
+      const about = ["aggr", "solo", "clash"].includes(w.kind) ? false : unc.has(w.kind) || ms.some((m) => uncOf(m.s, w.kind));
       push("bad", w.kind, { dir: it ? "it" : "them", mates: ms, about });
     }
     const said = (kind, dir, m) => items.some((x) => x.kind === kind && x.dir === dir && x.mates.some((y) => y.s.id === m.s.id));
     const hit = (dir, m) => items.some((x) => x.lv === "bad" && x.dir === dir && x.mates.some((y) => y.s.id === m.s.id)); // any conflict with it already
+    // kept with its own kind only, or kinds that fight: said only for tankmates no conflict above covers already
+    for (const w of ws) {
+      if (!["solo", "clash"].includes(w.kind)) continue;
+      const it = w.s.id === s.id, dir = it ? "it" : "them", ms = (it ? namesOf(w.victims) : namesOf([w.s])).filter((m) => !hit(dir, m) && !hit(dir === "it" ? "them" : "it", m));
+      if (!ms.length) continue;
+      rough = true;
+      push("bad", w.kind, { dir, mates: ms, about: false });
+    }
     const fishy = (x) => x.g === "Fish" || x.g === "Amphibian";
     // a predator and a fish small enough to fit in its mouth (a third of its adult length or less), when not said already
     const mouth = (a, b) => a.pred && +a.sz > 0 && +b.sz > 0 && +b.sz * 3 <= +a.sz && fishy(b);
@@ -381,11 +402,11 @@
   // `limit` (8) each, deterministic; null for an unknown species. Good: the same water (never marine with freshwater),
   // no conflict of any kind either way, every shared range overlapping widely, temperaments one step apart at most;
   // easy-care species, the same temperament and a similar tank size rank first. Bad: a clear conflict (eats or swallows
-  // it, bullies, nips long fins, no shared range, saltwater with freshwater), the most serious first, species of the same
+  // it, kept with its own kind only, rival kinds that fight, bullies, nips long fins, no shared range, saltwater with freshwater), the most serious first, species of the same
   // water before others (those are the ones people would consider), then easy care and a similar tank size. At most two
   // of one kind (Tetra, Barb, Shrimp…) while others are left. `why` is one sentence-case line without temperatures (the
   // card shows those in its own unit from `win`).
-  const SEV = { water: 100, pred: 90, mouth: 85, aggr: 80, nip: 75, range: 60, rivals: 50, waterKnow: 45, pushy: 40 };
+  const SEV = { water: 100, pred: 90, mouth: 85, aggr: 80, clash: 78, nip: 75, range: 60, solo: 55, rivals: 50, waterKnow: 45, pushy: 40 };
   const MATE_MIN = { t: 3, ph: 0.4, gh: 2, kh: 1, sg: 0.002 };
   const KWORD = { t: "temperature", ph: "pH", gh: "GH", kh: "KH", sg: "salinity" };
   const UP = { t: "warmer water", ph: "a higher pH", gh: "harder water", kh: "a higher KH", sg: "higher salinity" }, DOWN = { t: "cooler water", ph: "a lower pH", gh: "softer water", kh: "a lower KH", sg: "lower salinity" };
@@ -402,6 +423,8 @@
       case "aggr": return `${a} are aggressive and may bully ${b}`;
       case "nip": return `${a} nip fins; ${b} have long fins`;
       case "range": return `No shared ${KWORD[x.k]} range: ${O} want ${o[x.k][0] > s[x.k][1] ? UP[x.k] : DOWN[x.k]}`;
+      case "solo": return x.dir === "them" ? `${O} are best kept with their own kind only` : `${P} are best kept with their own kind only`;
+      case "clash": return `${P} and ${O} tend to fight`;
       case "rivals": return `${P} and ${O} are both aggressive and may fight`;
       case "pushy": { const how = A.temp === "aggressive" ? "aggressive" : "semi-aggressive"; return x.dir === "it" ? `${P} are ${how} and may push around ${O}, half their size or less` : `${O} are ${how} and may push ${P} around`; }
       default: return "";
@@ -418,7 +441,7 @@
       if (o.id === s.id) continue;
       const res = fit(ctx, [{ name: o.n, count: null, sp: o.id }], { sp: s.id, count: null }); if (!res) continue;
       const ow = o.w || "fresh", same = ow === sw;
-      const cs = res.items.filter((x) => ["water", "pred", "mouth", "aggr", "nip", "range", "rivals", "pushy"].includes(x.kind) && x.lv !== "good")
+      const cs = res.items.filter((x) => ["water", "solo", "pred", "mouth", "clash", "aggr", "nip", "range", "rivals", "pushy"].includes(x.kind) && x.lv !== "good")
         .map((x) => ({ ...x, sev: x.kind === "water" ? (x.lv === "bad" ? SEV.water : SEV.waterKnow) : SEV[x.kind] }))
         .sort((a, b) => b.sev - a.sev);
       if (cs.length) {
