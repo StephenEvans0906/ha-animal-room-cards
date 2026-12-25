@@ -84,6 +84,11 @@ What changed (both apps, the same design):
   background. The widget extension has no copy of the app icon (adding an asset catalog needs the Xcode project edited on a
   Mac), so the iPhone widgets have no logo. Checked by reading and a brace balance test, not compiled (no Mac).
 
+On a real device: the reptile-emulator run on this branch (Corkbark test build 21, run 51704942403) bound the new widget in
+the test home screen at 384×330 dp and it drew with no error: "Nothing Due Today | Fri, Dec 25 | All Caught Up | Updated
+1:56 AM", with TalkBack's summary "Corkbark Test, Nothing Due Today. All Caught Up." (Leaflitter's APK check doesn't host
+widgets.)
+
 ## 3. Accessibility (TalkBack, Contrast, 200% Text)
 
 Checked with axe-core (WCAG 2.1 A/AA) on every main screen and sheet of both apps at 412×915, a tap-size scan, and a
@@ -104,6 +109,9 @@ Fixed (test1183):
   stack, Corkbark's tabs wrap, Leaflitter's stats go two-up and tiles one-up, the bottom tab labels shrink to fit instead of
   "Col…", the top bar drops the logo and the "Add" word, and the studio rows wrap. No word is cut mid-word on any audited
   screen at 130% or 200% (before: "Saturd/ay", "Coloni/es", "Tracke/r", "Springta/ils", "Detail").
+
+## Builds
+Corkbark test build 21 and Leaflitter test build 24 (both from 1007c84) built and passed their emulator checks on GitHub.
 
 ## Tests
 test1180 (Corkbark seams), test1181 (Leaflitter seams and widget rows), test1182 (widgets: data, layouts, sizes, themes,
