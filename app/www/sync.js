@@ -14,8 +14,22 @@
   else root.FishSync = api;
 })(typeof self !== "undefined" ? self : this, function (root) {
   const FS = () => (typeof module === "object" && module.exports ? require("./store.js") : root.FishStore);
-  const LISTS = ["tanks", "log", "supplies"];
-  const ENTITY = { tanks: "todo.fish_tanks", log: "todo.fish_log", supplies: "todo.fish_supplies", deleted: "todo.fish_deleted" };
+  // Siphon's lists. make(cfg) gives the same engine for other lists (the Corkbark and Leaflitter apps: apps/shared/roomlink.js);
+  // the default export is make(FISH), exactly as before.
+  const FISH = {
+    lists: ["tanks", "log", "supplies"],
+    entity: { tanks: "todo.fish_tanks", log: "todo.fish_log", supplies: "todo.fish_supplies", deleted: "todo.fish_deleted" },
+    item: { tanks: ["tank", "tanks"], log: ["log item", "log items"], supplies: ["supply", "supplies"] },
+    noun: { tanks: ["tank", "tanks"], log: ["log entry", "log entries"], supplies: ["supply", "supplies"] },
+    clean: (list, it) => FS().cleanItem(list, it), mergeTanks: "tanks", dedupe: true, appName: "Siphon", kind: {},
+  };
+  function make(cfg) {
+  const LISTS = cfg.lists;
+  const ENTITY = cfg.entity;
+  // a deletion record names its list by the dashboard card's word for it (Leaflitter's "tanks" are the card's "bins")
+  const KIND = cfg.kind || {};
+  const kindOf = (list) => KIND[list] || list;
+  const listOfKind = (k) => { for (const l of LISTS) if (kindOf(l) === k) return l; return null; };
   const STATE_FILE = "sync-state.json";
   const SNAPSHOT_FILE = "before-last-sync.json";
   const IMPORT_FILE = "before-import.json"; // the phone as it was before the last import (Undo Last Import); a sync never touches it
@@ -35,7 +49,7 @@
 
   const named = (it) => typeof it.summary === "string" && it.summary.trim() !== "";
   // "1 tank" / "2 tanks", "1 log item" / "3 log items", "1 supply" / "2 supplies"
-  const ITEM = { tanks: ["tank", "tanks"], log: ["log item", "log items"], supplies: ["supply", "supplies"] };
+  const ITEM = cfg.item;
   const items = (n, list) => `${n} ${ITEM[list][n === 1 ? 0 : 1]}`;
   // skip: {list: Set(id)}; an item with an id but no name is added to it, so the plan leaves it alone on both sides
   // dups (Home Assistant only): {id: [every copy]} for ids held more than once, so the plan can keep one and remove the rest
@@ -58,8 +72,9 @@
     const m = new Map();
     for (const it of items || []) {
       const d = parse(it.description);
-      if (!d || !d.id || !LISTS.includes(d.list)) continue;
-      const k = `${d.list}:${d.id}`;
+      const dl = d && listOfKind(d.list);
+      if (!d || !d.id || !dl) continue;
+      const k = `${dl}:${d.id}`;
       // a record can be deleted, come back (edited elsewhere) and be deleted again: the newest marker counts
       const at = typeof d.deleted === "number" ? d.deleted : 0;
       if (!m.has(k) || at > m.get(k).deleted) m.set(k, { item: it, deleted: at });
@@ -72,8 +87,9 @@
     const m = new Map();
     for (const it of items || []) {
       const d = parse(it.description);
-      if (!d || !d.id || !LISTS.includes(d.list)) continue;
-      const k = `${d.list}:${d.id}`;
+      const dl = d && listOfKind(d.list);
+      if (!d || !d.id || !dl) continue;
+      const k = `${dl}:${d.id}`;
       m.set(k, [...(m.get(k) || []), it]);
     }
     return m;
@@ -379,7 +395,7 @@
     const drop = (ops, c, list, it, marked) => { ops.push({ op: "remove", list, uid: it.uid, marked: !!marked }); c.remove++; per(c, list).remove++; };
     // the phone wins and removes a record from Home Assistant: a deletion record goes to both sides with it
     const markGone = (list, id, it) => {
-      const description = JSON.stringify({ id, list, deleted: markAt != null ? markAt : now, summary: it.summary, v: 1 });
+      const description = JSON.stringify({ id, list: kindOf(list), deleted: markAt != null ? markAt : now, summary: it.summary, v: 1 });
       haOps.push({ op: "add", list: "deleted", summary: String(id), description }); phoneOps.push({ op: "add", list: "deleted", summary: String(id), description }); counts.markers++;
     };
 
@@ -436,7 +452,7 @@
         // a tank changed on both sides: the newer record wins, but livestock rows removed on either side stay removed
         // (gone / goneAt are joined; the app's recount after the sync applies them)
         // (and the settings each side changed are joined three-way against the last sync: mergeTankFields)
-        if (list === "tanks" && pChanged && hChanged) {
+        if (list === cfg.mergeTanks && pChanged && hChanged) {
           const win = phoneWins ? p : h, lose = phoneWins ? h : p, br = was !== undefined ? baseRec(was) : null;
           const f = mergeTankFields(win, lose, br);
           const m = joinGone(f, lose, br ? br.d : null) || (f !== win ? f : null);
@@ -533,7 +549,7 @@
       try { r = await conn.call({ type: "todo/item/list", entity_id: eid }); }
       catch (e) { throw new Error(`Couldn't read ${eid} in Home Assistant: ${e.message}`); }
       // an answer that isn't a list of items: Home Assistant was reached, but what it sent can't be used
-      if (!isObj(r) || !Array.isArray(r.items) || r.items.some((x) => !isObj(x))) { const e = new Error("Home Assistant sent lists Siphon can't read"); e.code = "unreadable"; throw e; }
+      if (!isObj(r) || !Array.isArray(r.items) || r.items.some((x) => !isObj(x))) { const e = new Error(`Home Assistant sent lists ${cfg.appName} can't read`); e.code = "unreadable"; throw e; }
       out[name] = r.items.map((x) => ({ uid: x.uid, summary: x.summary, status: x.status, description: x.description }));
     }
     return out;
@@ -543,12 +559,12 @@
   // Records that can't be used (a log entry with no real date) are left out and their ids listed in skipIds.
   function cleanHA(ha) {
     const lists = { ...ha }, skipIds = {}, notes = [], cleaned = [], uncleaned = {};
-    const store = FS();
+    const cleanItem = cfg.clean || ((list, it) => ({ summary: it.summary, description: it.description, changed: false, bad: null }));
     for (const list of LISTS) {
       let bad = 0; const why = new Set(), fixedNames = []; skipIds[list] = new Set(); uncleaned[list] = Object.create(null);
       lists[list] = (ha[list] || []).filter(Boolean).map((it) => {
         const id = idOf(it);
-        const c = store.cleanItem(list, it);
+        const c = cleanItem(list, it);
         if (c.bad && id) { bad++; why.add(c.bad); skipIds[list].add(id); return null; }
         if (c.changed && id) {
           fixedNames.push(String(c.summary || "").trim() || "(no name)");
@@ -560,7 +576,7 @@
       if (bad) notes.push(`${items(bad, list)} in Home Assistant skipped (${[...why].join(", ")})`);
       if (fixedNames.length) {
         const shown = fixedNames.slice(0, 3).map((x) => (x.length > 40 ? `${x.slice(0, 40)}…` : x)).join(", ") + (fixedNames.length > 3 ? ` and ${fixedNames.length - 3} more` : "");
-        cleaned.push(`${items(fixedNames.length, list)} from Home Assistant (${shown}) had values Siphon can't use (negative or odd numbers, long names); they were fixed on this phone`);
+        cleaned.push(`${items(fixedNames.length, list)} from Home Assistant (${shown}) had values ${cfg.appName} can't use (negative or odd numbers, long names); they were fixed on this phone`);
       }
     }
     return { lists, skipIds, notes, cleaned, uncleaned };
@@ -679,7 +695,7 @@
         if (store.lost && Object.keys(store.lost).length && typeof store.clearLost === "function") await store.clearLost();
         // both sides agree now: an order marked Arrived on two phones before they synced is one arrival, not two.
         // Removed on the phone after the sync's memory was saved, so the next sync removes them in Home Assistant too.
-        deduped = await dedupeOrders(store, now).catch(() => []);
+        deduped = cfg.dedupe ? await dedupeOrders(store, now).catch(() => []) : [];
       } else await store.backend.write(STATE_FILE, JSON.stringify({ ...st, ...(agreed ? { base: agreedBase(store.lists, ha, agreed) } : {}), lastTry: now, left }));
       return { status: "done", plan, counts: plan.counts, left, ha, changedPhone: plan.phoneOps.length > 0 || deduped.length > 0, deduped };
     });
@@ -713,7 +729,7 @@
   }
 
   // "2 log entries added, 1 tank changed" for one direction (byList = counts.byList.toHA or .toPhone)
-  const NOUN = { tanks: ["tank", "tanks"], log: ["log entry", "log entries"], supplies: ["supply", "supplies"] };
+  const NOUN = cfg.noun;
   function describeLists(byList) {
     const bits = [];
     for (const list of LISTS) {
@@ -732,4 +748,8 @@
   }
 
   return { planSync, needsReview, planSig, mergePlants, runSync, dedupeOrders, fetchHA, cleanHA, applyHA, differences, baseOf, canon, describe, describeLists, LISTS, ENTITY, STATE_FILE, SNAPSHOT_FILE, IMPORT_FILE, HA_COPY_FILE };
+  }
+  const api = make(FISH);
+  api.make = make;
+  return api;
 });
