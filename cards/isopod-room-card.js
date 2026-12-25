@@ -760,7 +760,8 @@ class IsopodRoomCard extends RoomCardBase {
     if (s.editCare && !s.modal) { s.editCare = null; this._render(); return true; }
     return false;
   }
-  _viewKey() { const s = this._state; return [s.open, s.modal, s.editing].map((x) => x || "").join("|"); }
+  // (the guide's own screens count: an entry, its Compare and Use These Settings steps open at the top)
+  _viewKey() { const s = this._state; return [s.open, s.modal, s.editing, s.modal === "guide" ? [s.gSel, s.gCmp ? `c${s.gCmp.with || ""}` : "", s.gUse ? `u${s.gUse.pick || ""}` : ""].join(",") : ""].map((x) => x || "").join("|"); }
   // the Split Into bin and the Add Species kind stay across a redraw of the same form (a list push mid-form)
   _keepSelect(id) { return /^(fsplit|newkind)$/.test(id); }
   // tick boxes (In Quarantine) too: the base keeps only .value

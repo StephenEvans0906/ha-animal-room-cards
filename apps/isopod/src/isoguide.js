@@ -318,7 +318,8 @@
   const CSS = `<style>button.grow{height:auto;margin:0}.gchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.gchip{min-height:48px;padding:4px 14px;border-radius:22px;border:1px solid #4b5f40;background:#2e3b29;color:var(--w-parch,#efe6d0);font:inherit;max-width:100%;overflow-wrap:anywhere;text-align:left;cursor:pointer}.gchip[aria-pressed=true]{border-color:var(--w-gold,#c9a45c);background:#3f5a3a;font-weight:700}.grow{display:block;width:100%;text-align:left;min-height:48px;padding:8px 4px;border:0;border-top:1px solid #36452f;background:none;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}.grow small{display:block;color:var(--w-soft,#b3ab94)}.gsci{font-style:italic;color:var(--w-soft,#b3ab94);overflow-wrap:anywhere}.gnote{margin:8px 0}.gsub{font-weight:700;margin:10px 0 2px;color:var(--w-leaf,#b9eaa0)}.gmix{margin:6px 0;overflow-wrap:anywhere}.gacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.gacts button{min-height:48px;flex:1 1 auto;margin:0}.gcmp{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0}.gcmp th,.gcmp td{text-align:left;vertical-align:top;padding:4px;overflow-wrap:break-word;font-weight:400}.gcmp thead th{font-weight:700;color:var(--w-leaf,#b9eaa0);padding-bottom:8px}.gcmp tbody th{color:var(--w-soft,#b3ab94);border-top:1px solid #36452f;padding-top:8px}.gcmp tbody td{padding-bottom:8px}.gcmp tbody.gdiff td{font-weight:700}.gcmp tbody.gdiff{background:rgba(185,234,160,.08)}.gdm{display:inline-block;margin-left:8px;color:var(--w-leaf,#b9eaa0);font-weight:700;font-size:.9em}</style>`;
   // the colonies a guide entry's settings can go to: isopod bins (not springtail cultures), not archived (a bin's todo status
   // is its tended check, not archiving)
-  const colonies = (card) => (card._items ? card._items(I_BINS) : []).map((b) => ({ b, d: parse(b.description) })).filter(({ b, d }) => b.summary && d.kind !== "springtail" && !d.archived);
+  // (spring: springtail cultures too, for the guide's Your Colonies list)
+  const colonies = (card, spring) => (card._items ? card._items(I_BINS) : []).map((b) => ({ b, d: parse(b.description) })).filter(({ b, d }) => b.summary && (spring || d.kind !== "springtail") && !d.archived);
 
   // the Add Species form: which guide entry the new colony takes its care from
   const addPick = (card, name) => {
@@ -418,7 +419,7 @@
       const nowB = binOf(card, name); if (!nowB) { card._toast("⚠️ Couldn't Undo: The Colony Is Gone"); return; }
       const nd = parse(nowB.description);
       for (const k of ["guide", "tgt", "care"]) { if (prev[k] === undefined) delete nd[k]; else nd[k] = prev[k]; }
-      try { await card._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nowB.uid, description: JSON.stringify(card._stamp(I_BINS, nd)) }); card._toast(`↩️ Undone: ${name} Unlinked From ${e.n}`); }
+      try { await card._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nowB.uid, description: JSON.stringify(card._stamp(I_BINS, nd)) }); const was = prev.guide && byId(prev.guide); card._toast(was && was.id !== e.id ? `↩️ Undone: ${name} Back To ${was.n}` : was ? `↩️ Undone: ${name} Settings Put Back` : `↩️ Undone: ${name} Unlinked From ${e.n}`); }
       catch (err) { card._toast(`⚠️ Couldn't Undo: ${err.message || err}`); }
     };
     if (card._toastAct) card._toastAct(msg, undo); else card._toast(msg);
@@ -525,7 +526,7 @@
   // the guide's home: Your Colonies (entries colonies are linked to) and Recently Viewed (this phone), above the search
   const homeHtml = (card) => {
     const s = st(card), per = new Map();
-    for (const { b, d } of colonies(card)) { const x = d.guide && byId(d.guide); if (!x || (s.guideFor && isSpring(x))) continue; if (!per.has(x.id)) per.set(x.id, []); per.get(x.id).push(b.summary); }
+    for (const { b, d } of colonies(card, true)) { const x = d.guide && byId(d.guide); if (!x || (s.guideFor && isSpring(x))) continue; if (!per.has(x.id)) per.set(x.id, []); per.get(x.id).push(b.summary); }
     const mine = [...per.entries()].map(([id, names]) => ({ e: byId(id), names: names.sort((a, b) => a.localeCompare(b)) })).sort((a, b) => byName(a.e, b.e));
     const rec = recent().map(byId).filter((x) => x && !(s.guideFor && isSpring(x)));
     return `${mine.length ? `<div id="gmine">${card._sect("Your Colonies")}${mine.map(({ e, names }) => `<button class="grow" data-gid="${esc(e.id)}">${esc(e.n)}<small>${esc(names.join(", "))}</small></button>`).join("")}</div>` : ""}
@@ -643,9 +644,10 @@
       r.getElementById("guseset")?.addEventListener("click", () => { s.gUse = { pick: null }; s.gCmp = null; card._render(); });
       r.getElementById("gusback")?.addEventListener("click", () => { s.gUse = null; card._render(); });
       r.getElementById("guseno")?.addEventListener("click", () => { s.gUse = null; card._render(); });
-      r.querySelectorAll("[data-gusepick]").forEach((el) => el.addEventListener("click", () => { if (s.gUse) { s.gUse.pick = el.dataset.gusepick; card._render(); } }));
+      r.querySelectorAll("[data-gusepick]").forEach((el) => el.addEventListener("click", () => { if (s.gUse) { s.gUse.pick = el.dataset.gusepick; s.gUse.at = Date.now(); card._render(); } }));
+      // (the rest of a double tap on a colony lands on the confirm button drawn under the finger: not a confirm)
       const go = r.getElementById("gusego");
-      if (go && e0) go.addEventListener("click", card._once(`gusego:${go.dataset.gname}`, () => useFor(card, go.dataset.gname, e0.id)));
+      if (go && e0) go.addEventListener("click", card._once(`gusego:${go.dataset.gname}`, () => { if (card._tapTrusted && s.gUse && s.gUse.at && Date.now() - s.gUse.at < 500) return false; return useFor(card, go.dataset.gname, e0.id); }));
       r.getElementById("gaddsp")?.addEventListener("click", (ev) => {
         const e = byId(ev.currentTarget.dataset.gid2); if (!e) return;
         Object.assign(s, { modal: "add", gSel: null, guideFor: null, gPrefill: { name: e.bn || e.n, id: e.id, kind: isSpring(e) ? "springtail" : "" } });
