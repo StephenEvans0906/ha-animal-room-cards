@@ -120,7 +120,7 @@ async function boot({ build = BUILD, platform = "ios", files = {}, plugin, ls = 
     for (const [a] of IOS.RULES) assert.ok(src.includes(a), `ios.js swaps "${a}", which the app no longer says`);
     // and every message that names Android or Google Play is swapped (comments, Android-only blocks and patterns aside)
     const said = [...src.replace(/^\s*\/\/.*$/gm, "").replace(/\s\/\/ .*$/gm, "").matchAll(/"[^"\n]*(?:Android|Google Play|Google Account|Play Store)[^"\n]*"|`[^`\n]*(?:Android|Google Play|Google Account)[^`\n]*`/g)].map((m) => m[0]);
-    const okay = [/^"Android"$/, /^", Google Play"$/, /not a Google Play build/, /Google Drive/, /\\nSiphon \$\{b\}/, /^`Android \$\{android\}/, /\(\/Android /, /IOS \? ", iPhone"/];
+    const okay = [/^"Android"$/, /^", Google Play"$/, /not a Google Play build/, /Google Drive/, /\\nSiphon \$\{b\}/, /^`Android \$\{android\}/, /\(\/Android /, /IOS \? ", iPhone"/, /^`\$\{ios \? "App Store purchases aren't" : "Google Play Billing isn't"\}/]; // (the last picks its own iPhone words: test1933)
     const missed = said.filter((s) => /Android|Google Play|Google Account/.test(IOS.text(s)) && !okay.some((r) => r.test(s)));
     assert.deepStrictEqual(missed, [], "every message has its iPhone words");
     assert.strictEqual(IOS.text("✅ Logged: Android Reef · Water Change"), "✅ Logged: Android Reef · Water Change", "a tank's name stays");
