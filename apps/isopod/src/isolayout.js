@@ -389,8 +389,27 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     if (lost || lostTool) card._toast("Discarded Changes");
   }
 
+  // Screen readers: no heading level skipped (axe heading-order). The card's shared parts are written for the dashboard
+  // (section headings level 4 under a level-3 group); on a phone page or popup they sit right under a level-2 title. In
+  // page order, each heading drawn with role="heading" becomes one level under the nearest heading above it that was
+  // written higher (real <h1>…<h6> without aria-level are left as they are). Siphon does the same with ARC.APP.headLevels. Test: test1931.
+  function headLevels(root) {
+    if (!root || !root.querySelectorAll) return;
+    const stack = []; // [written level, level now]
+    root.querySelectorAll('h1, h2, h3, h4, h5, h6, [role="heading"]').forEach((h) => {
+      if (h.closest("[hidden]")) return;
+      // (an <hN> with an aria-level, the Photo Timeline's, is moved like the others)
+      const tag = !h.hasAttribute("aria-level") && /^H([1-6])$/.exec(h.tagName), L = tag ? +tag[1] : Math.max(1, Math.min(6, +h.getAttribute("aria-level") || 2));
+      while (stack.length && stack[stack.length - 1][0] >= L) stack.pop();
+      const n = tag ? L : Math.min(L, (stack.length ? stack[stack.length - 1][1] : 0) + 1);
+      if (!tag && h.getAttribute("aria-level") !== String(n)) h.setAttribute("aria-level", String(n));
+      stack.push([L, n]);
+    });
+  }
+
   function bind(card) {
     const r = card.shadowRoot, s = st(card);
+    headLevels(r);
     if (ARC.photoTL && r.getElementById("isophsize")) ARC.photoTL.sizeNote(r.getElementById("isophsize")); // (Photo Timeline: what the photos add to a backup)
     // a colony opened from the Log sheet closes the sheet
     if (s.open && s.isoSheet) s.isoSheet = false;
@@ -486,5 +505,5 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     return false;
   }
 
-  ARC.ISOAPP = { get css() { return css + (X() ? X().css : ""); }, page, bind, back, go, TABS };
+  ARC.ISOAPP = { get css() { return css + (X() ? X().css : ""); }, page, bind, back, go, TABS, headLevels };
 })();

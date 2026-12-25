@@ -359,7 +359,19 @@
       if (LISTS.some((n) => this._absent[n])) { try { const st = parseJson((await this.backend.read(STATE_FILE)) || ""); synced = (isObj(st) && isObj(st.base) && isObj(st.base.lists) && st.base.lists) || {}; } catch (e) { /* unreadable: no memory of a sync */ } }
       for (const n of LISTS) if (this._absent[n] && !(n === "tanks" && some) && !(isObj(synced[n]) && Object.keys(synced[n]).length)) delete this.lost[n];
       await this._keepLost();
+      this._warmSoon();
       return this;
+    }
+    // The first save needs each list file's fingerprint (the journal's "before"); for a big log that is a whole second of
+    // work on a cheap phone. Worked out when the phone is idle after start instead (the same hash _dh makes, only earlier;
+    // a save before then works it out itself). Only where requestIdleCallback exists (the app's WebView). Test: test1932.
+    _warmSoon() {
+      if (typeof window === "undefined" || typeof window.requestIdleCallback !== "function") return;
+      const g = window;
+      const names = LISTS.filter((n) => !(n in this._disk) && this._diskArr[n]);
+      // then FishLogic's ids of every log entry (its first save would read them all)
+      const next = () => { const n = names.shift(); if (!n) { g.requestIdleCallback(() => { try { if (g.FishLogic && g.FishLogic.warmIds) g.FishLogic.warmIds(this.lists.log); } catch (e) { /* read at the save */ } }, { timeout: 5000 }); return; } g.requestIdleCallback(() => { try { this._dh(n); } catch (e) { /* the save works it out */ } next(); }, { timeout: 5000 }); };
+      next();
     }
     // Remember which lists were missing until a sync has copied them back from Home Assistant (a restart
     // in between must not forget it, and a new record added to the empty list doesn't make it any less lost).

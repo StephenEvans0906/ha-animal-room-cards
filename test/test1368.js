@@ -112,7 +112,8 @@ if (!B.SCRIPTS.includes("apps/isopod/src/isoarrive.js")) B.SCRIPTS.splice(B.SCRI
   // ---- round 2: the same words as Siphon and Corkbark, screen readers, double taps, the Count Update auto-check ----
   const M = "Mystery Isopods", rowsM = () => a.$$("#nac .nacrow"), sr = a.sr();
   check(/^0 Of 5 Done · Arrived Dec 24$/.test(a.$("#nac .nach + .muted").textContent), `status line in Title Case (${a.$("#nac .nach + .muted").textContent})`);
-  check(a.$("#nac .nach").getAttribute("aria-level") === "4" && a.$$(".modal .sect[role=heading]").every((x) => x.getAttribute("aria-level") === "4"), "the heading is level 4, like the popup's other sections");
+  // (Leaflitter's heading pass puts the popup's sections one level under its title: 3; test1931)
+  { const lv = a.$("#nac .nach").getAttribute("aria-level"); check(lv === "3" && a.$$(".modal .sect[role=heading]").every((x) => x.getAttribute("aria-level") === lv), `the heading is level 3, like the popup's other sections (${lv})`); }
   check(a.$('#nac [data-nac="dismiss"]').getAttribute("aria-label") === "Dismiss New Arrival Checklist", "Dismiss says what it dismisses");
   // focus stays on the step that was toggled
   rowsM()[0].focus();

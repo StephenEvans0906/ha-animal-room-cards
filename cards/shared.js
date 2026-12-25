@@ -49,12 +49,17 @@ const prettyRange = (a, b) => {
 // ---- matching typed names against names already saved ----
 // nameKey: the name with case, punctuation, spacing and plurals taken out ("Cherry  Shrimps" = "cherry shrimp").
 // Letters and digits of any script count (ネオン and グッピー differ); a name of only symbols or emoji keys as itself.
-const nameKey = (n) => {
+// (pure, and called for the same few hundred names thousands of times per draw with a long log: answers are kept, at most
+// 20,000 of them before starting over; test1932)
+const memo1 = (f) => { let m = new Map(); return (x) => { let v = m.get(x); if (v === undefined && !m.has(x)) { v = f(x); if (m.size >= 20000) m = new Map(); m.set(x, v); } return v; }; };
+const nameKey = (n) => (typeof n === "string" ? nameKeyM(n) : nameKey0(n));
+const nameKey0 = (n) => {
   const raw = String(n == null ? "" : n).toLowerCase();
   const k = raw.replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean)
     .map((w) => (w.length > 3 && w.endsWith("ies") ? `${w.slice(0, -3)}y` : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w)).join(" ");
   return k || raw.replace(/\s+/g, " ").trim();
 };
+const nameKeyM = memo1(nameKey0);
 // longest name a form takes (the phone's import and sync keep the same 200, store.js NAME_MAX)
 const NAME_LEN = 200;
 const editDist = (a, b) => {
@@ -91,7 +96,9 @@ const nameMatch = (typed, names) => {
 const ago = (s) => { if (!s) return ""; const n = daysBetween(s, todayStr()); if (isNaN(n)) return ""; return n === 0 ? "today" : n === 1 ? "yesterday" : n === -1 ? "tomorrow" : n < 0 ? `in ${-n}d` : `${n}d ago`; };
 // ---- one set of rules for numbers and dates typed into a form ----
 // realDate: a YYYY-MM-DD string that is a day on the calendar.
-const realDate = (x) => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) && dstr(dnum(x)) === x;
+const realDate0 = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x) && dstr(dnum(x)) === x;
+const realDateM = memo1(realDate0);
+const realDate = (x) => typeof x === "string" && realDateM(x);
 // readNum(text, kind, label) → { v } (null when blank) or { err } (the toast to show). Nothing is cut or rounded silently.
 //   count: whole 0..100000 · pct: whole 1..100 · days: whole 0..3650 · money: 0..1000000, up to 2 decimals
 //   amount: 0..1000000, up to 3 decimals · value: 0..1000000
@@ -1167,7 +1174,7 @@ class RoomCardBase extends HTMLElement {
           const cells = lk ? `<span class="mamt mplock muted">⭐ Siphon Pro</span>` : `<span class="mamt${b.in ? " inc" : ""}" data-l="In">${b.in ? amt2(b.in) : "—"}</span><span class="mamt${b.spent ? " outc" : ""}" data-l="Spent">${b.spent ? amt2(b.spent) : "—"}</span><span class="mamt ${signCls(net)}" data-l="Net">${amt2(net, true, rnd(b.in) - rnd(b.spent))}</span>`;
           return `<button class="mrow mrowbtn mperrow" data-mperrow="${b.per.k}:${b.per.a}" aria-label="${esc(MONEY.label(b.per))}${lk ? ": Siphon Pro" : `: In ${fmtMoney(b.in)}, Spent ${fmtMoney(b.spent)}, Net ${signMoney(net)}`}. Show ${b.per.k === "year" ? "This Year" : "This Month"}"><span class="mname">${esc(name)}</span>${cells}</button>`;
         };
-        perTableHtml = `<div class="mtwrap"><div class="mtable mpertable${mwP > 4.5 ? " mwide" : ""}${mwPw > 4.5 ? " mwidew" : ""}" data-fit="${tFit(tr.map((b) => (b.per.k === "year" ? b.per.a : MONTHS[+b.per.a.slice(5, 7) - 1])), mwP, mwPw)}" style="--mw:${mwP}em;--mww:${mwPw}em"><div class="mrow mthead muted" role="row"><span class="mname">${per.k === "all" ? "Year" : "Month"}</span><span class="mamt">In</span><span class="mamt">Spent</span><span class="mamt">Net</span></div>${tr.map(rowP).join("")}</div></div>`;
+        perTableHtml = `<div class="mtwrap"><div class="mtable mpertable${mwP > 4.5 ? " mwide" : ""}${mwPw > 4.5 ? " mwidew" : ""}" data-fit="${tFit(tr.map((b) => (b.per.k === "year" ? b.per.a : MONTHS[+b.per.a.slice(5, 7) - 1])), mwP, mwPw)}" style="--mw:${mwP}em;--mww:${mwPw}em"><div class="mrow mthead muted" aria-hidden="true"><span class="mname">${per.k === "all" ? "Year" : "Month"}</span><span class="mamt">In</span><span class="mamt">Spent</span><span class="mamt">Net</span></div>${tr.map(rowP).join("")}</div></div>`;
       }
     }
 
@@ -1222,10 +1229,12 @@ class RoomCardBase extends HTMLElement {
       const head = esc(groups.find(([k]) => k === tab)[1]);
       const sortHead = (k, label, cls) => {
         const on = so && so.k === k, dir = on ? so.dir : "";
-        return `<span class="${cls}" role="columnheader" aria-sort="${dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none"}"><button class="mthb" data-msort="${k}" aria-label="Sort By ${label}">${label}${on ? `<span class="msortar" aria-hidden="true">${dir === "asc" ? " ▲" : " ▼"}</span>` : ""}</button></span>`;
+        // (no table roles: the rows are buttons, which can't take the row role; the button says how the list is sorted)
+        const how = !on ? "" : k === "name" ? (dir === "asc" ? ", A To Z" : ", Z To A") : dir === "asc" ? ", Lowest First" : ", Highest First";
+        return `<span class="${cls}"><button class="mthb" data-msort="${k}" aria-pressed="${on ? "true" : "false"}" aria-label="Sort By ${label}${how}">${label}${on ? `<span class="msortar" aria-hidden="true">${dir === "asc" ? " ▲" : " ▼"}</span>` : ""}</button></span>`;
       };
       const whoNote = tab !== "buyer" ? "" : hasSource ? "Purchases are listed by From when it is filled in, else under Not Recorded." : "Purchases don't record who they were from, so they are under Not Recorded.";
-      bodyHtml = rows.length ? `<div class="mtable${drill ? " mdrillon" : ""}${mw > 4.5 ? " mwide" : ""}${mww > 4.5 ? " mwidew" : ""}" data-fit="${tFit([head, ...rows.map((r) => (r.key ? r.name : noneName))], mw, mww)}" style="--mw:${mw}em;--mww:${mww}em"><div class="mrow mthead muted" role="row">${sortHead("name", head, "mname")}${sortHead("in", "In", "mamt")}${sortHead("spent", "Spent", "mamt")}${sortHead("net", "Net", "mamt")}</div>${rows.map(rowHtml).join("")}</div>${whoNote ? `<div class="muted small" style="margin-top:6px">${whoNote}</div>` : ""}`
+      bodyHtml = rows.length ? `<div class="mtable${drill ? " mdrillon" : ""}${mw > 4.5 ? " mwide" : ""}${mww > 4.5 ? " mwidew" : ""}" data-fit="${tFit([head, ...rows.map((r) => (r.key ? r.name : noneName))], mw, mww)}" style="--mw:${mw}em;--mww:${mww}em"><div class="mrow mthead muted">${sortHead("name", head, "mname")}${sortHead("in", "In", "mamt")}${sortHead("spent", "Spent", "mamt")}${sortHead("net", "Net", "mamt")}</div>${rows.map(rowHtml).join("")}</div>${whoNote ? `<div class="muted small" style="margin-top:6px">${whoNote}</div>` : ""}`
         // an empty period already says so under the totals; otherwise this grouping just has nothing (Who without buyers)
         : pSales.length + pSpends.length ? `<div class="muted">Nothing To Show By ${head}</div>` : "";
       // a card's own By section (Reptiles: food and freezer costs) is worked out over all years: say so when a period is picked
@@ -2137,7 +2146,7 @@ button.mrow:hover { background-color: var(--secondary-background-color); }
 /* the column headings sort the breakdown */
 .mthb { font: inherit; color: inherit; background: none; border: 0; padding: 4px 0; margin: 0; cursor: pointer; min-height: 32px; width: 100%; text-align: inherit; white-space: nowrap; }
 .mthead > .mamt > .mthb { text-align: right; } .mthead > .mname > .mthb { text-align: left; }
-.mthead > [aria-sort="ascending"] > .mthb, .mthead > [aria-sort="descending"] > .mthb { color: var(--primary-text-color); font-weight: 600; }
+.mthead > * > .mthb[aria-pressed="true"] { color: var(--primary-text-color); font-weight: 600; }
 .msortar { font-size: .8em; }
 @container (min-width: 600px) { .mtable, .mtable > .mrow { column-gap: 20px; } }
 /* a narrow popup with big amounts: the name gets its own line and the three amounts share the line under it */

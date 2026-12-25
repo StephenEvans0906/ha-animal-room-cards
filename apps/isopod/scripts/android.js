@@ -156,6 +156,19 @@ if (!/android:name="\.IsoWidget"/.test(man)) {
     '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/iso_widget_info" />\n' +
     '        </receiver>$1</application>');
 }
+// Travel: after a time-zone change each daily reminder moves to its clock time where the phone is now, without opening
+// the app (native/android/java/ReminderZoneReceiver.java, the same as Corkbark's; the plugin keeps the alarms)
+if (!/android:name="\.ReminderZoneReceiver"/.test(man)) {
+  man = man.replace(/(\s*)<\/application>/,
+    '\n\n        <!-- Travel: daily reminders keep their clock time after a time-zone change (ReminderZoneReceiver.java) -->\n' +
+    '        <receiver android:name=".ReminderZoneReceiver" android:exported="true">\n' +
+    '            <intent-filter>\n' +
+    '                <action android:name="android.intent.action.TIME_SET" />\n' +
+    '                <action android:name="android.intent.action.TIMEZONE_CHANGED" />\n' +
+    '            </intent-filter>\n' +
+    '        </receiver>$1</application>');
+}
+if (!/android:name="\.ReminderZoneReceiver"/.test(man)) fail('AndroidManifest.xml: could not add the time-zone receiver');
 // Leaflitter Pro through Google Play Billing (store builds), as Siphon's manifest says it
 if (!/com\.android\.vending\.BILLING/.test(man)) man = man.replace(/(\s*)<uses-permission android:name="android\.permission\.INTERNET" \/>/, '$1<uses-permission android:name="android.permission.INTERNET" />$1<uses-permission android:name="com.android.vending.BILLING" />');
 if (!/com\.android\.vending\.BILLING/.test(man)) fail('AndroidManifest.xml: could not add the BILLING permission');

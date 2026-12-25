@@ -12,10 +12,16 @@
   const DAY = 864e5;
   const WINDOW = 8, MIN_GAPS = 3, MAX_EVERY = 120;
   const dn = (s) => Math.round(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / DAY);
+  // (answers kept: a long log asks about the same few hundred days thousands of times per draw; test1932)
+  let realSeen = new Map();
   const real = (s) => {
     if (typeof s !== "string" || !/^\d{4}-\d\d-\d\d$/.test(s)) return false;
+    let v = realSeen.get(s); if (v !== undefined) return v;
     const d = new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)));
-    return d.toISOString().slice(0, 10) === s; // 2026-02-30 is no date
+    v = d.toISOString().slice(0, 10) === s; // 2026-02-30 is no date
+    if (realSeen.size >= 20000) realSeen = new Map();
+    realSeen.set(s, v);
+    return v;
   };
   const ds = (n) => new Date(n * DAY).toISOString().slice(0, 10);
   const addDays = (s, n) => ds(dn(s) + n);

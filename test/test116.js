@@ -284,7 +284,9 @@ const calledBilling = (m) => m.calls.filter((c) => c[0] !== "addListener");
     const h = await boot(PLAY, null);
     assert.strictEqual(h.w.SiphonPro.active, false);
     h.$("proget").click(); await tick(80);
-    assert.ok(/isn't listed in Google Play yet/.test(h.$("pronote").textContent) || /Couldn't/.test(h.$("pronote").textContent), h.$("pronote").textContent);
+    // (test1933: the reason alone, not "isn't listed", and no "Getting The Prices…" left)
+    assert.strictEqual(h.$("pronote").textContent, "⚠️ Google Play Billing isn't available on this phone, so Siphon Pro can't be bought here.");
+    assert.ok(!/Getting The Prices/.test(h.$("proprice").textContent), h.$("proprice").textContent);
   }
   // test builds: Pro for testers as before, never a billing call; the sheet only explains
   {
