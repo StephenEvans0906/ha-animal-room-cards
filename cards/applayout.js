@@ -698,7 +698,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       { id: "buyopen", icon: "receipt", label: "Log A Purchase" }, { id: "saleopen", icon: "dollar", label: "Log A Sale" },
       ctx.orders ? { id: "ordersopen", icon: "box", label: `On Order (${ctx.orders})` } : null,
       ctx.rack ? { id: "rackwc", icon: "drop", label: "Change All Shrimp Tanks" } : null,
-      ctx.calc ? { id: "calcopen", icon: "calc", label: "Calculators" } : null, W.ARC.GUIDE ? { id: "sgdopen", icon: "leaf", label: "Species & Plant Guide" } : null, { id: "exportopen", icon: "download", label: "Export" },
+      ctx.calc ? { id: "calcopen", icon: "calc", label: "Calculators" } : null, W.ARC.GUIDE ? { id: "sgdopen", icon: "leaf", label: "Species & Plant Guide" } : null, card._plnOn && card._plnOn() ? { id: "plnopen", icon: "fish", label: "Plan A Tank" } : null, { id: "exportopen", icon: "download", label: "Export" },
       live.length > 1 ? { id: "sortopen", icon: "tune", label: "Sort Tanks" } : null,
     ]) : "";
     return `${appBar("Tanks", acts, { brand: true })}<div class="apage" id="tanks">${ctx.sampleBanner ? `<div style="padding:0 16px">${ctx.sampleBanner}</div>` : ""}${body}</div>${m}`;
@@ -725,6 +725,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       card._jnOn() ? { id: "jnbtn", icon: "journal", label: "Tank Journal" } : null,
       !t.archived && !card._isPaused(t) ? { proxy: "movebtn", icon: "move", label: "Move Livestock" } : null,
       card._calcOn() && !t.archived ? { attrs: 'data-calc=""', icon: "calc", label: "Calculators" } : null,
+      card._plnOn && card._plnOn() && !t.archived && !t.broken ? { id: "plnadd", icon: "fish", label: "Plan Additions" } : null,
       !t.archived ? { id: "archbtn", icon: "archive", label: s.confirmArch === t.uid ? "Tap Again To Archive" : "Archive Tank", danger: true } : null,
     ]) : "";
     const meta = [facts.size, t.group ? GROUP_SHOW[t.group] || t.group : "", facts.since].filter(Boolean).join(" · ");
