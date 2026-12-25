@@ -514,6 +514,7 @@ class IsopodRoomCard extends RoomCardBase {
   }
   // fill the thumbnails in the page (called after each render)
   _phFill() {
+    this._phSrcKeep();
     const P = window.ARC.photos;
     if (!P.available()) return;
     if (this._phRev !== P.rev) { this._phNewest = Object.create(null); this._phRev = P.rev; } // a backup restore added photos
@@ -541,13 +542,19 @@ class IsopodRoomCard extends RoomCardBase {
   _phPick(key) {
     const P = window.ARC.photos;
     if (!P.available()) { this._toast("⚠️ Couldn't Save The Photo: This Browser Can't Keep Photos"); return; }
-    const inp = document.createElement("input");
-    inp.type = "file"; inp.accept = "image/*"; inp.style.display = "none";
-    const done = () => inp.remove();
-    inp.addEventListener("change", () => { const f = inp.files && inp.files[0]; done(); if (f) this._phSave(key, f); });
-    inp.addEventListener("cancel", done);
-    document.body.appendChild(inp);
-    inp.click();
+    // the camera (capture: the phone's camera app) or the photo picker; both save through _phSave the same way
+    const open = (cam) => {
+      const inp = document.createElement("input");
+      inp.type = "file"; inp.accept = "image/*"; inp.style.display = "none";
+      if (cam) inp.setAttribute("capture", "environment");
+      const done = () => inp.remove();
+      inp.addEventListener("change", () => { const f = inp.files && inp.files[0]; done(); if (f) this._phSave(key, f); });
+      inp.addEventListener("cancel", done);
+      document.body.appendChild(inp);
+      inp.click();
+    };
+    // the phone app asks first: 📷 Take Photo or 🖼️ Choose From Photos (test1320); the dashboard opens the picker as before
+    if (this._config && this._config.layout === "app") this._phSource(open); else open(false);
   }
   async _phSave(key, file) {
     const P = window.ARC.photos;
@@ -760,7 +767,8 @@ class IsopodRoomCard extends RoomCardBase {
     if (s.editCare && !s.modal) { s.editCare = null; this._render(); return true; }
     return false;
   }
-  _viewKey() { const s = this._state; return [s.open, s.modal, s.editing].map((x) => x || "").join("|"); }
+  // (the guide's own screens count: an entry, its Compare and Use These Settings steps open at the top)
+  _viewKey() { const s = this._state; return [s.open, s.modal, s.editing, s.modal === "guide" ? [s.gSel, s.gCmp ? `c${s.gCmp.with || ""}` : "", s.gUse ? `u${s.gUse.pick || ""}` : ""].join(",") : ""].map((x) => x || "").join("|"); }
   // the Split Into bin and the Add Species kind stay across a redraw of the same form (a list push mid-form)
   _keepSelect(id) { return /^(fsplit|newkind)$/.test(id); }
   // tick boxes (In Quarantine) too: the base keeps only .value
@@ -1167,6 +1175,9 @@ class IsopodRoomCard extends RoomCardBase {
     s.adding = true; this._render();
     const d = { id: binId(species), kind: "springtail", added: todayStr(), care: { ...SPRING_CARE } }, warn = [];
     if (data.count) d.count = data.count;
+    // a culture picked in the guide (Add This Culture, or a name that is one) keeps its link and that species' care
+    const g = this._ig() ? this._ig().addData(this, species) : {};
+    if (g.guide) Object.assign(d, { guide: g.guide, ...(g.tgt ? { tgt: g.tgt } : {}), ...(g.care ? { care: g.care } : {}) });
     if (size) d.starterSize = size;
     if (price > 0) d.starterPrice = price;
     try {
@@ -1624,7 +1635,8 @@ class IsopodRoomCard extends RoomCardBase {
       const d = b._d, care = d.care || {}, name = b.summary;
       const busy = s.busy === name;
       const hasProblem = Boolean(String(d.problem || "").trim());
-      // springtails have no mancae
+      // springtails have no mancae and no protein / calcium schedule
+      const spring = d.kind === "springtail";
       const evOpts = EVENTS.filter((e) => (e !== "Problem Cleared" || hasProblem) && !(e === "Mancae Spotted" && d.kind === "springtail"));
       const ev = evOpts.includes(s.ev) ? s.ev : evOpts[0];
       const [qp, np] = FIELDS[ev] || FIELDS["Note"];
@@ -1633,15 +1645,15 @@ class IsopodRoomCard extends RoomCardBase {
       if (care.error) alerts.push(care.error);
       const quickHtml = `<div class="quick two">
         <button class="qb ${!(this._mistDue ? this._mistDue(b) : b.status !== "completed") ? "on" : ""}" data-q="Misted & Fed" ${busy ? "disabled" : ""}>💧 Misted + Fed</button>
-        <button class="qb" data-q="Protein" ${busy ? "disabled" : ""}>🍤 Protein</button>
-        <button class="qb" data-q="Calcium" ${busy ? "disabled" : ""}>🦴 Calcium</button>
+        ${spring ? "" : `<button class="qb" data-q="Protein" ${busy ? "disabled" : ""}>🍤 Protein</button>
+        <button class="qb" data-q="Calcium" ${busy ? "disabled" : ""}>🦴 Calcium</button>`}
         <button class="qb" id="binsold" ${busy ? "disabled" : ""}>💵 Sale</button>
       </div>`;
       const statusHtml = [
         ["Count", countText(d) || "—"],
         ["Misted + Fed", (() => { const x = dueOf(b, "mist"), last = d.last_care ? showDate(d.last_care) : ""; return !(this._mistDue ? this._mistDue(b) : b.status !== "completed") ? `✅ ${last || "Tended"}${x ? ` · ${dueWord(x)}` : ""}` : `⏳ ${x ? dueWord(x) : "Not Yet"}${last ? ` · Last ${last}` : ""}`; })()],
-        ...["protein", "calcium", "topup"].map((k) => { const x = dueOf(b, k), F = SCHED.find((y) => y[0] === k)[1]; return [{ protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate" }[k], [showDate(d[F]), x ? dueWord(x) : ""].filter(Boolean).join(" · ") || "—"]; }),
-        ["Mancae Seen", showDate(d.mancae) || "—"],
+        ...(spring ? ["topup"] : ["protein", "calcium", "topup"]).map((k) => { const x = dueOf(b, k), F = SCHED.find((y) => y[0] === k)[1]; return [{ protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate" }[k], [showDate(d[F]), x ? dueWord(x) : ""].filter(Boolean).join(" · ") || "—"]; }),
+        ...(spring ? [] : [["Mancae Seen", showDate(d.mancae) || "—"]]),
         ["Problem", d.problem || "None Logged"],
         ...(this._ig() ? this._ig().statusRows(this, b) : []),
         ...(this._noCount90(b) ? [["Count Checked", "⚠️ No Count In 90 Days"]] : []),
