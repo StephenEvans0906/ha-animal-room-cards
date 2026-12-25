@@ -80,6 +80,13 @@
   // the card's lines, ready to show (Title Case labels; values in US units)
   const rng = (r, u = "") => (pair(r) ? (r[0] === r[1] ? `${r[0]}${u}` : `${r[0]}–${r[1]}${u}`) : "");
   const days = (r) => (pair(r) ? (r[0] === 1 && r[1] === 1 ? "Daily" : `Every ${rng(r)} ${r[1] === 1 ? "Day" : "Days"}`) : "");
+  // incubation (also read by the clutch tracker): {days, f} → "55–60 Days At 80–82 °F"; {byTemp: [{f, days}]} → one per band
+  function incText(v) {
+    if (!v || typeof v !== "object") return "";
+    const one = (d, f) => (pair(d) ? `${rng(d)} Days${pair(f) ? ` At ${rng(f, " °F")}` : ""}` : "");
+    if (Array.isArray(v.byTemp)) return v.byTemp.map((b) => one(b && b.days, b && b.f)).filter(Boolean).join(" · ");
+    return one(v.days, v.f);
+  }
   function card(e) {
     if (!e) return [];
     const size = pair(e.len) ? `${rng(e.len)} in${e.lenU === "svl" ? " (Snout To Vent)" : e.lenU === "shell" ? " (Shell)" : ""}` : "";
@@ -87,8 +94,8 @@
       ["Humidity Day", e.rh ? rng(e.rh, "%") : "Fully Aquatic"], ["Humidity Night", e.rhN ? rng(e.rhN, "%") : ""], ["Adult Size", size], ["Lifespan", pair(e.life) ? `${rng(e.life)} Years` : ""], ["Diet", e.diet],
       ...(e.feed ? STAGES.map(([k, t]) => [`Feeding (${t})`, days(e.feed[k])]) : []),
       e.prey ? ["Prey Size", `${rng(e.prey.grow, "%")} Of Body Weight Growing, ${rng(e.prey.adult, "%")} Adult`] : null,
-      ["UVB", `${e.uvb || ""}${e.zone ? ` (Ferguson Zone ${e.zone})` : ""}`], ["Enclosure", e.encl ? `${e.encl} Minimum` : ""], ["Temperament", e.temp], ["Level", e.lvl]];
-    const field = (k) => ({ "Day Temp": "day", "Night Temp": "night", "Basking Spot": "bask", "Humidity Day": "rh", "Humidity Night": "rhN", "Adult Size": "len", "Lifespan": "life", "Water Temp": "water", "Enclosure": "encl", "UVB": "uvb", "Diet": "diet" }[k] || (/^Feeding \(/.test(k) ? "feed" : ""));
+      ["UVB", `${e.uvb || ""}${e.zone ? ` (Ferguson Zone ${e.zone})` : ""}`], ["Enclosure", e.encl ? `${e.encl} Minimum` : ""], ["Incubation", incText(e.inc)], ["Tadpole Stage", pair(e.tad) ? `${rng(e.tad)} Days` : ""], ["Temperament", e.temp], ["Level", e.lvl]];
+    const field = (k) => ({ "Day Temp": "day", "Night Temp": "night", "Basking Spot": "bask", "Humidity Day": "rh", "Humidity Night": "rhN", "Adult Size": "len", "Lifespan": "life", "Water Temp": "water", "Enclosure": "encl", "UVB": "uvb", "Diet": "diet", "Incubation": "inc", "Tadpole Stage": "tad" }[k] || (/^Feeding \(/.test(k) ? "feed" : ""));
     return rows.filter((r) => r && r[1]).map(([k, v]) => [k, (e.unc || []).includes(field(k)) && !/^(None Needed|Fully Aquatic)$/.test(v) ? `About ${v}` : v]);
   }
   // where each entry's values come from: e.src is ["rf:ball-python-care-guide", "rdb:genus=Python&species=regius", …]

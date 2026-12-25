@@ -122,7 +122,7 @@ in December 2026. Each entry's `src` keys point into `ISOPOD_GUIDE_SRC` at the e
 - `exuvium44` https://exuvium.net/cristarmadillidium-muricatum/
 - `exuvium45` https://exuvium.net/armadillo-officinalis-israel-isopods-for-sale/
 
-### Josh's Frogs (35)
+### Josh's Frogs (40)
 - `joshsfrogs1` https://joshsfrogs.com/porcellio-scaber-lava-isopods-10-count.html
 - `joshsfrogs2` https://joshsfrogs.com/sp/porcellio-scaber-koi-isopods-10-count-jfpodpskoi
 - `joshsfrogs3` https://joshsfrogs.com/sp/porcellio-scaber-ghost-isopods-10-count-jfpodpsghost
@@ -158,6 +158,11 @@ in December 2026. Each entry's `src` keys point into `ISOPOD_GUIDE_SRC` at the e
 - `joshsfrogs33` https://joshsfrogs.com/sp/o-asellus-mardi-gras-isopods-10-count-jfmg921
 - `joshsfrogs34` https://joshsfrogs.com/sp/cylisticus-convexus-ukraine-pied-isopods-10-count-jfpodukpied
 - `joshsfrogs35` https://joshsfrogs.com/sp/florida-fast-isopods-10-count-jfffi21
+- `joshsfrogs36` https://joshsfrogs.com/sp/armadillidium-klugii-montenegro-isopods-10-count-jfd58096 (v2.2)
+- `joshsfrogs37` https://joshsfrogs.com/sp/porcellio-scaber-dalmatian-isopod-single-isopod-jfc81530 (v2.2)
+- `joshsfrogs38` https://joshsfrogs.com/sp/temperate-springtail-collembola-culture-8-oz-jfc81577 (v2.2)
+- `joshsfrogs39` https://joshsfrogs.com/sp/dwarf-tropical-white-isopods-100-jfb00793 (v2.2)
+- `joshsfrogs40` https://joshsfrogs.com/sp/porcellionides-pruinosus-oreo-crumble-isopods-10-count-jfoci921 (v2.2)
 
 ### Pangea (33)
 - `pangea1` https://www.pangeareptile.com/products/porcellio-scaber-orange-isopods
@@ -383,7 +388,7 @@ in December 2026. Each entry's `src` keys point into `ISOPOD_GUIDE_SRC` at the e
 - `morphmarke10` https://www.morphmarket.com/us/c/invertebrates/isopods/3801574
 - `morphmarke11` https://www.morphmarket.com/us/c/invertebrates/isopods/3297844
 
-### The Bio Dude (9)
+### The Bio Dude (18)
 - `thebiodude1` https://www.thebiodude.com/blogs/isopod-and-springtail-clean-up-crew-guides-culturing-care-and-breeding/scaber-isopod-care-sheet
 - `thebiodude2` https://www.thebiodude.com/products/porcellio-scaber-orange-isopods
 - `thebiodude3` https://www.thebiodude.com/collections/all/products/porcellio-scaber-red-calico-isopods-free-shipping
@@ -396,6 +401,12 @@ in December 2026. Each entry's `src` keys point into `ISOPOD_GUIDE_SRC` at the e
 - `thebiodude10` https://www.thebiodude.com/blogs/isopod-and-springtail-clean-up-crew-guides-culturing-care-and-breeding/dairy-cow-isopod-care-sheet (v2.2)
 - `thebiodude11` https://www.thebiodude.com/blogs/isopod-and-springtail-clean-up-crew-guides-culturing-care-and-breeding/clown-isopod-care-sheet (v2.2)
 - `thebiodude12` https://www.thebiodude.com/products/porcellio-dilatatus-giant-canyon-isopods (v2.2)
+- `thebiodude13` https://www.thebiodude.com/blogs/isopod-and-springtail-clean-up-crew-guides-culturing-care-and-breeding/magic-potion-isopod-care-sheet (v2.2)
+- `thebiodude14` https://www.thebiodude.com/blogs/isopod-and-springtail-clean-up-crew-guides-culturing-care-and-breeding/dwarf-white-isopod-care-sheet (v2.2)
+- `thebiodude15` https://www.thebiodude.com/blogs/isopod-and-springtail-clean-up-crew-guides-culturing-care-and-breeding/powder-isopod-care-sheet (v2.2)
+- `thebiodude16` https://www.thebiodude.com/blogs/isopod-and-springtail-clean-up-crew-guides-culturing-care-and-breeding/zebra-isopod-care-sheet (v2.2)
+- `thebiodude17` https://www.thebiodude.com/products/springtails-arid-environments-6-ounce-container-includes-2-day-shipping (v2.2)
+- `thebiodude18` https://www.thebiodude.com/products/tropical-orange-springtails-8-ounce-container-free-shipping (v2.2)
 
 ### The Great Invertebrate (9)
 - `thegreatin1` https://thegreatinvertebrate.com/products/porcellio-scaber-dalmatian

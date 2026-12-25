@@ -17,6 +17,16 @@
   springtails; all of P. spatulatus, Philoscia muscorum and the Salmon and Mandarin Ducky Cubaris care.
 - **Honest wider ranges, still "About":** scaber and laevis temperature 60-85 °F (Bio Dude ideal 72-82, tolerates
   65-90; Josh's Frogs 60-80 to 70-85 across its pages).
+- **Second Bio Dude pass:** six more Bio Dude pages (Magic Potion, Dwarf White, Powder and Zebra care sheets, two
+  springtail cultures; `thebiodude13`-`18`) and five Josh's Frogs pages (`joshsfrogs36`-`40`) now back 10 entries.
+  One value changed: **A. klugii moisture is now dry** and confirmed (Bio Dude 40-60% with relatively dry surface;
+  Josh's Frogs calls the Montenegro klugii an arid variety), gradient "Mostly dry with one damp corner"; the klugii
+  morphs inherit it. Bio Dude's "Dalmatian" sheet is Venezillo parvus, not the scaber morph.
+- **More firm values a source contradicts (left as stored):** A. vulgare and A. maculatum ventilation (Bio Dude:
+  moderate; stored High); temperate white springtail moisture (Bio Dude sells *Folsomia candida* as its arid
+  springtail; stored humid); orange springtail temperature (Bio Dude 75-85 °F, stored 70-80); C. murina (Josh's
+  Papaya page 60-85 °F, 60-80% humidity; stored 70-80 °F, humid); Pineapple Spiky moisture (Bio Dude 70-85%
+  humidity, stored medium); Venezillo parvus (Bio Dude: Intermediate, 75-95% humidity, slow breeding).
 - **No `approx` entry changed:** none of the 41 genus-level entries gained two species-specific sources.
 - **Sites that didn't help:** Backwater Reptiles (no isopods for sale), LiveAquaria (no isopods), Reptile Centre (one
   template line on every isopod page). The other v2 sites (Exuvium, Pangea, Smug Bug and others) weren't reachable
@@ -25,7 +35,6 @@
   - P. dilatatus: Bio Dude rates it Intermediate and drier than "medium" (both now "About").
   - Venezillo parvus: stored Beginner and Fast as confirmed; the Bio Dude product page says "not for beginners due to
     their slow reproductive process".
-  - A. klugii moisture: both sources lean dry (stored medium, "About").
   - Cubaris murina breeding: Josh's Frogs says both "slowly" and "fast" on different pages (left "About").
 - **Two dead links:** `thebiodude2` and `joshsfrogs16` now return 404 (kept; the entries have other sources).
 - **Tests:** test1060, test1061 and test1304 expect the new laevis / scaber values (60-85 °F, "About").

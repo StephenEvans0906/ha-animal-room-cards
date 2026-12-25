@@ -13,7 +13,7 @@ const G = require("../apps/reptile/www/rguide.js");
 
 // ---- Corkbark ----
 const CARE = ["rf", "rm", "jf", "tt", "rc", "bw", "la"];
-const HUS = ["day", "night", "bask", "rh", "rhN", "water", "encl", "feed", "uvb", "zone"];
+const HUS = ["day", "night", "bask", "rh", "rhN", "water", "encl", "feed", "uvb", "zone", "inc", "tad"];
 const sites = (e) => new Set(e.src.map((s) => s.split(":")[0]).filter((k) => CARE.includes(k)));
 for (const e of D) {
   const firm = HUS.filter((f) => e[f] != null && !e.unc.includes(f));
@@ -29,6 +29,25 @@ const rcN = D.filter((e) => e.src.some((s) => s.startsWith("rc:"))).length;
 assert.ok(rcN >= 20, `entries with a Reptile Centre sheet: ${rcN}`);
 const wtf = G.byId("whites-tree-frog");
 assert.ok(/Reptile Centre/.test(G.sourceLine(wtf)), G.sourceLine(wtf));
+
+// incubation (read by the clutch tracker, rbreed.js incOf): {days: [min, max], f: [lo, hi]} or {byTemp: [{f, days}]}
+// with bands that don't overlap; tad = tadpole to froglet days, frogs and salamanders only
+const pair = (r) => Array.isArray(r) && r.length === 2 && r.every((x) => typeof x === "number" && x > 0) && r[0] <= r[1];
+const withInc = D.filter((e) => e.inc);
+for (const e of withInc) {
+  const v = e.inc;
+  if (v.byTemp) {
+    assert.ok(Array.isArray(v.byTemp) && v.byTemp.length >= 2 && v.byTemp.every((b) => pair(b.f) && pair(b.days) && b.f[0] >= 60 && b.f[1] <= 95), e.id + " inc bands");
+    const bs = [...v.byTemp].sort((a, b) => a.f[0] - b.f[0]);
+    bs.forEach((b, i) => i && assert.ok(b.f[0] > bs[i - 1].f[1], e.id + " inc bands overlap"));
+  } else {
+    assert.ok(pair(v.days) && v.days[1] <= 400 && (v.f === undefined || (pair(v.f) && v.f[0] >= 60 && v.f[1] <= 95)), e.id + " inc " + JSON.stringify(v));
+  }
+  assert.ok(!e.prey || e.g === "Snake", e.id);
+}
+for (const e of D.filter((x) => x.tad)) assert.ok(pair(e.tad) && ["Frog", "Salamander"].includes(e.g), e.id + " tad");
+const LIVE = /^(Boa|Corallus|Epicrates|Eunectes|Eryx|Candoia|Lichanura|Charina|Thamnophis|Nerodia|Tiliqua|Corucia|Trioceros jacksonii|Salamandra)\b/;
+assert.ok(!D.some((e) => e.inc && LIVE.test(e.sci)), "no incubation on live-bearers: " + D.filter((e) => e.inc && LIVE.test(e.sci)).map((e) => e.id));
 
 // ---- Leaflitter ----
 global.window = global;
@@ -47,4 +66,4 @@ for (const e of R) {
 }
 const bio = new Set(R.flatMap((e) => (e.src || []).filter((k) => S[k][0] === "The Bio Dude")));
 assert.ok(bio.size >= 10, `Bio Dude pages in use: ${bio.size}`);
-console.log(`test1390 ok (Corkbark: ${rcN} entries with Reptile Centre; Leaflitter: ${bio.size} Bio Dude pages)`);
+console.log(`test1390 ok (Corkbark: ${rcN} entries with Reptile Centre, ${withInc.length} with incubation; Leaflitter: ${bio.size} Bio Dude pages)`);
