@@ -135,13 +135,11 @@ button.money, .money { background: linear-gradient(160deg, var(--iso-card), var(
 .sect2, .logline { border-color: var(--iso-line); }
 select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 .kv { border-color: var(--iso-line); }
-/* the card's popups are bottom sheets on the phone, clear of the notch and the gesture bar */
-/* the sheet scrolls inside itself (not the whole popup), so its top never slides under the status bar; the dim backdrop
-   reaches the bottom of the screen and the sheet ends above the toast */
-.overlay { align-items: flex-end; padding: calc(var(--it, 0px) + 12px) 0 var(--arc-overlay-bottom, 0px); bottom: 0; overflow: hidden; z-index: 30; box-sizing: border-box; }
-.modal, .modal.small { max-width: 760px; width: 100%; box-sizing: border-box; border-radius: 22px 22px 0 0; border-bottom: 0; transition: margin-bottom .15s; padding: 10px 16px calc(var(--ib, 0px) + 24px); margin-top: auto; min-width: 0; background: linear-gradient(170deg, #2e1f14, #140b06); }
+/* the card's popups float in the middle of the screen, with or without the keyboard (a bottom sheet jumped to the bottom
+   when the keyboard closed), clear of the status bar, the gesture bar and the toast; a long one scrolls inside itself */
+.overlay { align-items: center; padding: calc(var(--it, 0px) + 12px) 12px calc(max(var(--arc-overlay-bottom, 0px), var(--ib, 0px)) + 12px); bottom: 0; overflow: hidden; z-index: 30; box-sizing: border-box; }
+.modal, .modal.small { max-width: 640px; width: 100%; box-sizing: border-box; border-radius: 22px; padding: 14px 16px 20px; margin: 0 auto; min-width: 0; background: linear-gradient(170deg, #2e1f14, #140b06); }
 .modal { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
-.modal::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: #6b4a2a; margin: 0 auto 8px; }
 .modal input, .modal select, .modal textarea { min-height: 48px; font-size: 16px; max-width: 100%; box-sizing: border-box; }
 .modal button.primary { min-height: 48px; }
 .modal .x { min-width: 48px; min-height: 48px; }

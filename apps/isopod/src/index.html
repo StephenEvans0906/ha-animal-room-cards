@@ -18,11 +18,11 @@
   #toast.hidden { display: block !important; position: fixed !important; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; padding: 0; margin: 0; border: 0; pointer-events: none; }
   #toast.hidden button { display: none; }
   /* the app's own sheets (Pro, Phone Data, Restore, Privacy): above the card's popups, below the toast */
-  #appsheet { position: fixed; inset: 0 0 var(--arc-overlay-bottom, 0px) 0; z-index: 1001; background: rgba(12,7,4,.6); display: flex; align-items: flex-end; justify-content: center; padding-top: calc(var(--it) + 12px); box-sizing: border-box; }
+  #appsheet { position: fixed; inset: 0 0 var(--arc-overlay-bottom, 0px) 0; z-index: 1001; background: rgba(12,7,4,.6); display: flex; align-items: center; justify-content: center; padding: calc(var(--it) + 12px) 12px calc(var(--ib) + 12px); box-sizing: border-box; overflow: hidden; }
   #toast { cursor: pointer; }
   /* the Pet Sitter Sheet's full-screen page (lib/sitter.js) sits over everything: its toasts show above it */
   html.sitter-open #toast { z-index: 2147483001; }
-  #appsheet .sheet { width: 100%; max-width: 760px; max-height: 92vh; overflow-y: auto; box-sizing: border-box; background: linear-gradient(170deg, #2e1f14, #140b06); border: 1px solid var(--gold); border-bottom: 0; border-radius: 22px 22px 0 0; padding: 14px 18px calc(var(--ib) + 22px); }
+  #appsheet .sheet { width: 100%; max-width: 640px; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; background: linear-gradient(170deg, #2e1f14, #140b06); border: 1px solid var(--gold); border-radius: 22px; padding: 14px 18px 22px; }
   #appsheet .shead { display: flex; align-items: center; gap: 10px; }
   #appsheet h2 { flex: 1; margin: 0; font-family: Georgia, serif; font-weight: 600; font-size: 1.35em; color: var(--gold); }
   #appsheet h2:focus { outline: none; }
