@@ -366,8 +366,8 @@
     // work on a cheap phone. Worked out when the phone is idle after start instead (the same hash _dh makes, only earlier;
     // a save before then works it out itself). Only where requestIdleCallback exists (the app's WebView). Test: test1932.
     _warmSoon() {
-      const g = typeof window !== "undefined" ? window : null;
-      if (!g || typeof g.requestIdleCallback !== "function") return;
+      if (typeof window === "undefined" || typeof window.requestIdleCallback !== "function") return;
+      const g = window;
       const names = LISTS.filter((n) => !(n in this._disk) && this._diskArr[n]);
       // then FishLogic's ids of every log entry (its first save would read them all)
       const next = () => { const n = names.shift(); if (!n) { g.requestIdleCallback(() => { try { if (g.FishLogic && g.FishLogic.warmIds) g.FishLogic.warmIds(this.lists.log); } catch (e) { /* read at the save */ } }, { timeout: 5000 }); return; } g.requestIdleCallback(() => { try { this._dh(n); } catch (e) { /* the save works it out */ } next(); }, { timeout: 5000 }); };
