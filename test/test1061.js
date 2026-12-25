@@ -23,12 +23,12 @@ const { JSDOM } = require("jsdom");
 
   // an ambiguous name asks; None Of These adds without guide care
   await a.click("#addbtn", 60);
-  a.type("#newname", "Magic Potion");
-  check(/Which one is it/.test(a.$("#gsug").textContent) && a.$$("[data-gadd]").length === 3 && !a.$('[data-gadd][aria-pressed="true"]'), "Magic Potion lists both species and none preselected");
-  await a.click('[data-gadd="vulgare-magic-potion"]', 30);
-  check(a.$('[data-gadd="vulgare-magic-potion"][aria-pressed="true"]'), "a choice can be picked");
+  a.type("#newname", "High Yellow");
+  check(/Which one is it/.test(a.$("#gsug").textContent) && a.$$("[data-gadd]").length === 3 && !a.$('[data-gadd][aria-pressed="true"]'), "High Yellow lists both species and none preselected");
+  await a.click('[data-gadd="ornatus-high-yellow"]', 30);
+  check(a.$('[data-gadd="ornatus-high-yellow"][aria-pressed="true"]'), "a choice can be picked");
   await a.click("#addgo", 300);
-  check(a.bins().find((x) => x.name === "Magic Potion").d.guide === "vulgare-magic-potion", "the picked species is saved");
+  check(a.bins().find((x) => x.name === "High Yellow").d.guide === "ornatus-high-yellow", "the picked species is saved");
   await a.click("#addbtn", 60);
   a.type("#newname", "Dairy Cow");
   await a.click('[data-gadd="none"]', 30);
@@ -71,16 +71,16 @@ const { JSDOM } = require("jsdom");
 
   // a researched / hand-written care card is kept when linking
   await a.click("#close", 60);
-  const st = a.lists().tanks.find((x) => x.summary === "Magic Potion");
+  const st = a.lists().tanks.find((x) => x.summary === "High Yellow");
   await a.card._hass.callService("todo", "update_item", { entity_id: "todo.isopods", item: st.uid, description: JSON.stringify({ ...JSON.parse(st.description), care: { name: "My Own Card", temperature: "Warm", edited: "2026-12-20" } }) }); await tick(80);
-  await a.click('[data-open="Magic Potion"]', 80);
+  await a.click('[data-open="High Yellow"]', 80);
   await a.click("#gpick", 60); await a.click('#glist [data-gid="vulgare-orange-vigor"]', 60);
   await a.click('[data-guse="vulgare-orange-vigor"]', 250);
-  const mp = a.bins().find((x) => x.name === "Magic Potion");
+  const mp = a.bins().find((x) => x.name === "High Yellow");
   check(mp.d.guide === "vulgare-orange-vigor" && mp.d.care.name === "My Own Card" && /Your Care Card Kept/.test(a.toast()), "an edited care card is kept; only the link and targets change");
   // Unlink
   await a.click("#gunlink", 200);
-  check(!a.bins().find((x) => x.name === "Magic Potion").d.guide && a.bins().find((x) => x.name === "Magic Potion").d.tgt && /✅ Unlinked From Orange Vigor/.test(a.toast()), "Unlink keeps the targets and care card, with a toast");
+  check(!a.bins().find((x) => x.name === "High Yellow").d.guide && a.bins().find((x) => x.name === "High Yellow").d.tgt && /✅ Unlinked From Orange Vigor/.test(a.toast()), "Unlink keeps the targets and care card, with a toast");
 
   // ---- Edit Bin: the targets ----
   await a.click('[data-open="Rubber Ducky"]', 80);
@@ -123,8 +123,8 @@ const { JSDOM } = require("jsdom");
   check(!a.$(".overlay"), "Back closes the guide opened from More");
   // the guide reached from a colony goes back to it
   await a.tab("colonies");
-  await a.click('[data-open="Magic Potion"]', 80); await a.click("#gpick", 60); await a.back();
-  check(a.$(".modal") && /Magic Potion/.test(a.$("#mtitle").textContent) && !a.$("#gq"), "Back from the guide returns to the colony");
+  await a.click('[data-open="High Yellow"]', 80); await a.click("#gpick", 60); await a.back();
+  check(a.$(".modal") && /High Yellow/.test(a.$("#mtitle").textContent) && !a.$("#gq"), "Back from the guide returns to the colony");
 
   // ---- backups keep the new fields (additive) ----
   const bk = JSON.stringify(a.lists().tanks.map((x) => JSON.parse(x.description)));

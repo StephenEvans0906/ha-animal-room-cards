@@ -1362,6 +1362,7 @@ class FishRoomCard extends RoomCardBase {
     if (!this._app()) return false;
     const s = this._state;
     if (step === 1) {
+      if (this._phSrcClose()) return true; // 📷 Add A Photo's Take Photo / Choose From Photos sheet sits over everything
       if (s.appMenu) { const m = s.appMenu; s.appMenu = null; this._render(); this._appFocus = m === "tank" ? "#tpmenu" : m === "money" ? "#moneyadd" : "#appmenu"; this._appDoFocus(); return true; }
       if (s.logSheet && s.logMk) { s.logMk = null; this._render(); this._appFocus = "#logsheett"; this._appDoFocus(); return true; } // (Back from the several-tanks form: back to the tanks)
       if (s.logSheet) { Object.assign(s, { logSheet: false, logMulti: false, logMk: null, logQ: "" }); this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab"; this._appDoFocus(); return true; }
@@ -1460,7 +1461,7 @@ class FishRoomCard extends RoomCardBase {
     s.todayArm = { key, at: now };
     this._render();
     this._toast(`Tap Again To Log: ${row.title} · ${row.sub}`);
-    clearTimeout(this._armT); this._armT = setTimeout(() => { if (this._state.todayArm && this._state.todayArm.key === key) { this._state.todayArm = null; this._render(); } }, 5000);
+    clearTimeout(this._todayArmT); this._todayArmT = setTimeout(() => { if (this._state.todayArm && this._state.todayArm.key === key) { this._state.todayArm = null; this._render(); } }, 5000);
   }
   // Log for several tanks: one entry per tank, one toast whose Undo takes all of them back
   _appLogMulti(k, v) { return window.ARC.APP.logMulti(this, k, v); }
@@ -2288,6 +2289,7 @@ class FishRoomCard extends RoomCardBase {
     }
     if (s.modal === "fit" && this._fitClose()) return true; // Will It Fit?: back to its tank
     if (s.modal === "spguide" && this._sgdOn() && window.ARC.GUIDE.back(this)) return true; // the guide: a page back, then its tank
+    if (s.modal === "planner" && this._plnOn() && window.ARC.PLANNER.back(this)) return true; // Stocking Planner: the plan saves, then the list, then its tank
     // Calculators opened from a tank's popup go back to it
     if (s.modal === "calc" && s.calc && s.calc.from) {
       const back = s.calc.from, form = s.calc.back; s.calc.from = null; s.calc.back = null; s.modal = null; s.open = this._model().tanks.some((x) => x.uid === back) ? back : null;
@@ -3896,6 +3898,7 @@ class FishRoomCard extends RoomCardBase {
   }
   // fill the thumbnails in the page (called after each render)
   _phFill() {
+    this._phSrcKeep();
     const P = window.ARC.photos;
     if (!P.available()) return;
     if (this._phRev !== P.rev) { this._phNewest = Object.create(null); this._phRev = P.rev; if (this._phImgs) this._phImgs.clear(); } // a backup restore added photos
@@ -3957,13 +3960,19 @@ class FishRoomCard extends RoomCardBase {
   _phPick(key) {
     const P = window.ARC.photos;
     if (!P.available()) { this._toast("⚠️ Couldn't Save The Photo: This Browser Can't Keep Photos"); return; }
-    const inp = document.createElement("input");
-    inp.type = "file"; inp.accept = "image/*"; inp.style.display = "none";
-    const done = () => inp.remove();
-    inp.addEventListener("change", () => { const f = inp.files && inp.files[0]; done(); if (f) this._phSave(key, f); });
-    inp.addEventListener("cancel", done);
-    document.body.appendChild(inp);
-    inp.click();
+    // the camera (capture: the phone's camera app) or the photo picker; both save through _phSave the same way
+    const open = (cam) => {
+      const inp = document.createElement("input");
+      inp.type = "file"; inp.accept = "image/*"; inp.style.display = "none";
+      if (cam) inp.setAttribute("capture", "environment");
+      const done = () => inp.remove();
+      inp.addEventListener("change", () => { const f = inp.files && inp.files[0]; done(); if (f) this._phSave(key, f); });
+      inp.addEventListener("cancel", done);
+      document.body.appendChild(inp);
+      inp.click();
+    };
+    // the phone app asks first: 📷 Take Photo or 🖼️ Choose From Photos (test1320); the dashboard opens the picker as before
+    if (this._app()) this._phSource(open); else open(false);
   }
   async _phSave(key, file) {
     const P = window.ARC.photos;
@@ -4195,7 +4204,7 @@ class FishRoomCard extends RoomCardBase {
   _searchBindResults() {
     const r = this.shadowRoot, s = this._state;
     r.querySelectorAll("[data-sopen]").forEach((el) => el.addEventListener("click", () => {
-      const reset = { modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, recentFocus: null, plHist: null, fcatSet: false, fromSearch: true, hiLs: null, hiScroll: false };
+      const reset = { modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, wgraph: null, recentN: 12, recentFocus: null, plHist: null, fcatSet: false, fromSearch: true, hiLs: null, hiScroll: false };
       const uid = el.dataset.sopen, le = el.dataset.sle;
       if (le) {
         if (el.dataset.sgone) { this._toast("⚠️ That Entry's Tank Is Gone"); return; }
@@ -4261,6 +4270,7 @@ class FishRoomCard extends RoomCardBase {
     }
     const raw = (eid) => this._items(eid).map((x) => ({ summary: x.summary, status: x.status, description: x.description }));
     const doc = { format: "fish-room-backup", version: 1, exported: new Date().toISOString(), lists: { tanks: raw(F_TANKS), log: raw(F_LOG), supplies: raw(F_SUP), notes: raw("todo.fish_notes"), deleted: raw(F_DEL) } };
+    const plans = this._app() && window.ARC && window.ARC.PLANS ? window.ARC.PLANS.all() : []; if (plans.length) doc.plans = plans; // (Stocking Planner, app only)
     return { name: `siphon-backup-${today}.json`, text: JSON.stringify(doc, null, 2), mime: "application/json" };
   }
   async _download({ name, text, mime }) {
@@ -4711,6 +4721,8 @@ class FishRoomCard extends RoomCardBase {
       modal = window.ARC.BREED.html(this); // Breeding (app only: app/www/breeding.js)
     } else if (s.modal === "spguide" && this._sgdOn()) {
       modal = window.ARC.GUIDE.html(this); // Species & Plant Guide (app only: app/www/guide.js)
+    } else if (s.modal === "planner" && this._plnOn()) {
+      modal = window.ARC.PLANNER.html(this); // Stocking Planner (app only: app/www/planner.js)
     } else if (s.modal === "fit" && this._fitOn()) {
       modal = this._fitHtml(); // Will It Fit? (block "Check Before You Buy" at the end)
     } else if (s.modal === "calc" && this._calcOn()) {
@@ -4837,7 +4849,7 @@ class FishRoomCard extends RoomCardBase {
         return `<div class="kv"><span>${esc(wpName(p))}${hasRange(p) ? ` <span class="muted small">(${esc(rangeTxt(p))}${/^°[FC]$/.test(u) ? u : u ? ` ${esc(u)}` : ""})</span>` : ""}</span><span><span class="${bad ? "neg" : ""}">${esc(fmtVal(p, L.v))}${bad ? " ⚠️" : ""}</span>${L.date !== lastTestDate ? ` <span class="muted small">${esc(agoT(L.date))}</span>` : ""}</span></div>`;
       }).join("") + (untested.length ? `<div class="muted small" style="margin-top:6px">Not Tested Yet: ${esc(untested.map((p) => wpName(p)).join(", "))}</div>` : "");
       const chartHtml = t.tests.length
-        ? `<details class="graph" ${s.wparam ? "open" : ""}><summary>📈 Graph</summary><div class="seg wrap">${t.wp.map((p) => `<button type="button" class="segb ${sel && p.k === sel.k ? "on" : ""}" data-wp="${esc(p.k)}" aria-pressed="${sel && p.k === sel.k ? "true" : "false"}">${esc(wpName(p))}</button>`).join("")}</div>${sel ? testChartHtml(sel, pts, t.logs.filter((l) => l._d.type === "wc").map((l) => l._d.date), APP ? 180 : 90) : ""}</details>`
+        ? `<details class="graph" ${(s.wgraph ?? !!s.wparam) ? "open" : ""}><summary>📈 Graph</summary><div class="seg wrap">${t.wp.map((p) => `<button type="button" class="segb ${sel && p.k === sel.k ? "on" : ""}" data-wp="${esc(p.k)}" aria-pressed="${sel && p.k === sel.k ? "true" : "false"}">${esc(wpName(p))}</button>`).join("")}</div>${sel ? testChartHtml(sel, pts, t.logs.filter((l) => l._d.type === "wc").map((l) => l._d.date), APP ? 180 : 90) : ""}</details>`
         : "";
       const riseHtml = t.rising.map((p) => `<div class="warnc rising">📈 ${esc(wpName(p))} Rising</div>`).join("")
         + (t.falling || []).map((p) => `<div class="warnc rising">📉 ${esc(wpName(p))} Falling</div>`).join("")
@@ -4851,7 +4863,7 @@ class FishRoomCard extends RoomCardBase {
       const noTests = !t.tests.length && !t.archived ? this._onbEmpty("No Water Tests Yet. Log one to start the graph.", `<button class="primary alt small" data-test="1">📊 Log A Test</button>`) : "";
       const waterHtml = t.planned ? "" : `${this._sect("Water Tests")}${riseHtml}${insHtml}${noTests || wrows}${chartHtml}`;
       // (the app's Water tab: the warnings and insights, the graph open, then the last readings)
-      const waterApp = !APP || t.planned ? "" : `${riseHtml}${insHtml}${noTests || `${chartHtml.replace(/<details class="graph" (open )?/, '<details class="graph" open ')}${this._sect("Last Test")}<div class="lcard">${wrows}</div>`}`;
+      const waterApp = !APP || t.planned ? "" : `${riseHtml}${insHtml}${noTests || `${s.wgraph === false ? chartHtml : chartHtml.replace(/<details class="graph" (open )?/, '<details class="graph" open ')}${this._sect("Last Test")}<div class="lcard">${wrows}</div>`}`;
       // Regular Doses: when each was last dosed, and when it is due again (doses with an Every)
       const lastDose = (what) => { for (let i = t.logs.length - 1; i >= 0; i--) { const d = t.logs[i]._d; if (d.type === "dose" && d.date && nameKey(d.what) === nameKey(what)) return d.date; } return ""; };
       const doseHist = t.planned || t.archived || !t.doses.length ? "" : `${this._sect("Regular Doses")}${t.doses.map((x) => {
@@ -4910,7 +4922,7 @@ class FishRoomCard extends RoomCardBase {
       const sheet = s.logSheet ? APP.logSheet(this, active.filter((x) => !x.planned && !x.broken)) : s.sortSheet && tab === "tanks" ? APP.sortSheet(this, live.filter((x) => !x.broken)) : "";
       const html = `<ha-card class="app">${page}${fab}</ha-card>${modal}${moneyFab}${sheet}${this._coachHtml(t)}`;
       const sideways = this._appScrollKeep(); // (a chip row redrawn on a tap keeps where it was scrolled to)
-      this._appPut(`${STYLE}${this.THEME || ""}${APP.CSS}${(window.ARC.GUIDE && window.ARC.GUIDE.CSS) || ""}${(window.ARC.BREED && window.ARC.BREED.CSS) || ""}${this._styleExtra()}`, APP.deEmoji(html).replace(/(<span class="rfl">|aria-label=")Button Says/g, "$1Log It As").replace(/(<span class="rfl">|aria-label=")Second Button/g, "$1Also Offer"));
+      this._appPut(`${STYLE}${this.THEME || ""}${APP.CSS}${(window.ARC.GUIDE && window.ARC.GUIDE.CSS) || ""}${(window.ARC.PLANNER && window.ARC.PLANNER.CSS) || ""}${(window.ARC.BREED && window.ARC.BREED.CSS) || ""}${this._styleExtra()}`, APP.deEmoji(html).replace(/(<span class="rfl">|aria-label=")Button Says/g, "$1Log It As").replace(/(<span class="rfl">|aria-label=")Second Button/g, "$1Also Offer"));
       this._appScrollPut(sideways);
     } else
     this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
@@ -4948,7 +4960,7 @@ class FishRoomCard extends RoomCardBase {
       R.getElementById("le_into").addEventListener("change", (e) => { this._state.leInto = { uid: this._state.editLog, v: e.target.value }; });
       this._syncInto();
     }
-    this._spBind(); this._fitBind(); if (this._sgdOn()) window.ARC.GUIDE.bind(this); if (this._brOn()) window.ARC.BREED.bind(this); this._pgBind(); this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
+    this._spBind(); this._fitBind(); if (this._sgdOn()) window.ARC.GUIDE.bind(this); if (this._plnOn()) window.ARC.PLANNER.bind(this); if (this._brOn()) window.ARC.BREED.bind(this); this._pgBind(); this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
     // a popup just closed: the rest of a double tap on its Save must not open what was underneath
     if (hadModal && !this.shadowRoot.getElementById("ov") && !this._tabSwitch) this._shieldUntil = performance.now() + 450; // (monotonic: a phone clock set back must not hold taps for minutes)
     this._tabSwitch = false; // (a bottom-bar tab that closed Money's page is not the end of a double tap)
@@ -5100,7 +5112,7 @@ class FishRoomCard extends RoomCardBase {
       r.getElementById("edsave")?.addEventListener("click", () => this._spSave(null));
       r.getElementById("edsave2")?.addEventListener("click", () => this._spSave(null));
     }
-    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, appReturnBr: false, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, recentFocus: null, fromSearch: false, fcatSet: false, plHist: null, trimSel: [], hiLs: null, hiScroll: false, lsGone: null }); this._render(); }));
+    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, appReturnBr: false, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, wgraph: null, recentN: 12, recentFocus: null, fromSearch: false, fcatSet: false, plHist: null, trimSel: [], hiLs: null, hiScroll: false, lsGone: null }); this._render(); }));
     // the tank popup's "▸ N Moved, Sold Or Lost": shows or hides its rows at 0
     r.getElementById("lsinfo")?.addEventListener("click", () => { s.lsInfo = !s.lsInfo; this._render(); });
     r.getElementById("lsgone")?.addEventListener("click", () => { s.lsGone = s.lsGone === s.open ? null : s.open; if (s.lsGone === null) s.hiLs = null; this._render(); });
@@ -5259,7 +5271,9 @@ class FishRoomCard extends RoomCardBase {
     // no regular dose set up: 🧪 Dosed opens the Log form on Dose (a product is needed)
     r.querySelectorAll("[data-doseform]").forEach((el) => el.addEventListener("click", () => { s.ev = "dose"; s.whatSel = null; this._skipIds = F_NEW_EV; this._render(); this.shadowRoot.getElementById("ev")?.scrollIntoView({ block: "center" }); const f = this.shadowRoot.getElementById("f_what"); if (f) f.focus(); }));
     r.querySelectorAll("[data-test]").forEach((el) => el.addEventListener("click", () => { s.ev = "test"; s.whatSel = null; this._skipIds = F_NEW_EV; this._render(); const f = this.shadowRoot.querySelector("[id^=f_p_]"); if (f) f.focus(); }));
-    r.querySelectorAll("[data-wp]").forEach((el) => el.addEventListener("click", () => { s.wparam = el.dataset.wp; this._render(); }));
+    r.querySelectorAll("[data-wp]").forEach((el) => el.addEventListener("click", () => { s.wparam = el.dataset.wp; s.wgraph = true; this._render(); }));
+    // a Graph closed by hand stays closed when the tank is drawn again (until a parameter is picked)
+    r.querySelectorAll("details.graph").forEach((el) => el.addEventListener("toggle", () => { if (el.isConnected) s.wgraph = el.open; }));
     const submitLog = async (forced) => {
       const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
       const ev = s.ev || "note";
@@ -5704,6 +5718,8 @@ class FishRoomCard extends RoomCardBase {
   _spFindHtml(t, x) { const A = window.ARC && window.ARC.APP; return A && A.spFindHtml ? A.spFindHtml(this, t, x) : ""; }
   // Species & Plant Guide (the app only: app/www/guide.js, window.ARC.GUIDE; tests 1290-1295)
   _sgdOn() { return this._app() && !!(window.ARC && window.ARC.GUIDE); }
+  // Stocking Planner (the app only: app/www/planner.js, window.ARC.PLANNER; tests 1370-1379)
+  _plnOn() { return this._app() && !!(window.ARC && window.ARC.PLANNER) && !!this._sp(); }
   // Breeding (the app only: app/www/breeding.js, window.ARC.BREED; tests 1420-1429)
   _brOn() { return this._app() && !!(window.ARC && window.ARC.BREED); }
   _sgdBtn(key, name) { return this._sgdOn() ? `<button type="button" class="link small sgdopen" data-sgdopen="${esc(key)}" aria-label="Open In Guide: ${esc(name)}">Open In Guide</button>` : ""; }

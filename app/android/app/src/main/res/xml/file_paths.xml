@@ -2,4 +2,6 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- shared files (exports) come only from the app's cache -->
     <cache-path name="my_cache_images" path="." />
+    <!-- 📷 Take Photo: the system camera app writes the picture here (Capacitor's file chooser; MainActivity clears it) -->
+    <external-files-path name="camera_photos" path="Pictures/" />
 </paths>
