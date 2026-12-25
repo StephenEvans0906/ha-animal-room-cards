@@ -1326,7 +1326,9 @@ class FishRoomCard extends RoomCardBase {
     if (c.by.has(t.uid)) return c.by.get(t.uid);
     // a model rebuilt after a save: a tank whose entries (the same parsed records, _buildModel) and settings didn't change
     // keeps its habits (a save touches one tank; working out all 60 again was most of a save's redraw)
-    const sig = JSON.stringify([todayStr(), t.id, t.wcDays, t.testDays, t.feedDays, t.gear, t.treats, t.doses]), ds = (t.logs || []).map((l) => l._d);
+    // (Away Dates, the app's away.js: the days away don't count in the rhythm; none on the dashboard)
+    const away = this._awayRanges ? this._awayRanges(t) : null;
+    const sig = JSON.stringify([todayStr(), t.id, t.wcDays, t.testDays, t.feedDays, t.gear, t.treats, t.doses]) + (away ? JSON.stringify(away) : ""), ds = (t.logs || []).map((l) => l._d);
     const was = c.old.get(t.uid);
     if (was && was.sig === sig && was.ds.length === ds.length && was.ds.every((d, i) => d === ds[i])) { c.by.set(t.uid, was.out); c.keep.set(t.uid, was); return was.out; }
     // (made-up sample entries never count, also on a sample tank the user renamed and kept)
@@ -1334,7 +1336,7 @@ class FishRoomCard extends RoomCardBase {
     const datesOf = (f) => dated.filter((l) => f(l._d)).map((l) => l._d.date);
     const VERB = { Cleaned: "Clean", Refilled: "Refill", Replaced: "Replace", Changed: "Change", "Bulb Changed": "Change The Bulb In", Checked: "Check", Serviced: "Service", Done: "Look After" };
     // (a stale habit, last done long ago, is never offered as the schedule)
-    const add = (task, dates) => { const h = H.learn(dates, today); if (!h) return null; const sched = +task.sched > 0 ? +task.sched : 0, x = { ...task, sched, h, icon: H.ICON[task.kind], late: !sched && h.state === "late", offer: !!(sched && task.canSet && h.state !== "quiet" && H.differs(h, sched)) }; out.push(x); return x; };
+    const add = (task, dates) => { const h = H.learn(dates, today, away); if (!h) return null; const sched = +task.sched > 0 ? +task.sched : 0, x = { ...task, sched, h, icon: H.ICON[task.kind], late: !sched && h.state === "late", offer: !!(sched && task.canSet && h.state !== "quiet" && H.differs(h, sched)) }; out.push(x); return x; };
     add({ key: "wc", kind: "wc", sched: String(t.wcDays) === "0" ? 0 : +t.wcDays || 30, canSet: true }, datesOf((d) => d.type === "wc"));
     // gear: each piece's entries, by its buttons' words (an entry with no word is the first button's); entries naming no
     // piece (🧽 Filter, a spoken "filter") are the plain Filter's
@@ -1422,7 +1424,7 @@ class FishRoomCard extends RoomCardBase {
       if (x.sched) continue;
       for (const d of H.nudgeDays(x.h, today, to)) {
         if (!by.has(d)) by.set(d, []);
-        by.get(d).push({ kind: x.kind, tank: t.id, key: `${t.id}|${x.key}`, text: H.phoneText(x, { ...x.h, since: daysBetween(x.h.last, d) }, titleName(t.name)) });
+        by.get(d).push({ kind: x.kind, tank: t.id, key: `${t.id}|${x.key}`, text: H.phoneText(x, { ...x.h, since: H.sinceOn ? H.sinceOn(x.h, d) : daysBetween(x.h.last, d) }, titleName(t.name)) });
       }
     }
     return [...by].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, items]) => ({ date, items }));
@@ -3113,6 +3115,7 @@ class FishRoomCard extends RoomCardBase {
       ${inp("name", "Name")}
       <label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option value="${g}" ${g === (t.group || "Other") ? "selected" : ""}>${window.ARC.showLabel ? window.ARC.showLabel(g) : g}</option>`).join("")}</select></label>
       <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (Not Set Up Yet)</label>
+      ${isNew && this._cycAddHtml ? this._cycAddHtml() : ""}
       ${this._sizeHtml(t)}
       <div id="ed_lineWrap" ${t.group === "Shrimp" || String(t.line || "").trim() ? "" : "hidden"}>${inp("line", "Strain / Line")}</div><div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>
       `)}

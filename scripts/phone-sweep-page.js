@@ -22,6 +22,7 @@
   async function reset() {
     blur();
     var so = $("sitterov"); if (so && vis(so)) { var sx = so.querySelector(".stx"); if (sx) sx.click(); await wait(400); }
+    if (window.ARC && window.ARC.AWAY && window.ARC.AWAY.isOpen()) { window.ARC.AWAY.close(); await wait(300); }
     for (var id of ["proclose", "probclose", "si_close"]) { var b = $(id); if (b && vis(b)) { b.click(); await wait(300); } }
     if ($("tips") && !$("tips").classList.contains("hidden")) { var sk = $("tipskip"); if (sk) sk.click(); }
     var mb = $("moreback"); if (mb && vis(mb)) { mb.click(); await wait(300); }
@@ -35,7 +36,7 @@
   async function moreRow(k) { await nav("nav_more"); await click('[data-more="' + k + '"]', null, 800); top(); }
   async function logKind(k, several) { await nav("nav_tanks"); await click("#appfab"); if (several) { if ((await find("#logmulti")).getAttribute("aria-pressed") !== "true") await click("#logmulti"); await click("#logall"); } else { var t = all("[data-logtank]").filter(vis); if (t.length && !t.some(function (x) { return x.getAttribute("aria-pressed") === "true" || x.classList.contains("on"); })) { t[0].click(); await wait(300); } } if (k) await click('[data-logkind="' + k + '"]'); }
   // the layers on screen, bottom to top: the card's popup, its sheets and menus, the app's sheets, the Pet Sitter Sheet
-  var LAYERS = "#ov .modal, #sheetov .modal, #sortov .modal, .lsheet, .amenu, .ptlview, .pvov, #prosheet .sheet, #probsheet .sheet, #tips .sheet, #sheetimp .sibox, #sitterov";
+  var LAYERS = "#ov .modal, #sheetov .modal, #sortov .modal, .lsheet, .amenu, .ptlview, .pvov, #prosheet .sheet, #probsheet .sheet, #tips .sheet, #sheetimp .sibox, #sitterov, #awayov, #awayov .awform";
   function layers() { var l = all(LAYERS).filter(function (e) { return vis(e) && !e.closest(".hidden"); }); return l; }
   // the layer on top: the last one whose middle is really drawn (z-order, not document order)
   function sheet() {
@@ -121,6 +122,11 @@
     ["room-equipment", async function () { await roomGear(); await nav("nav_tanks"); var x = root().querySelector(".rgrow"); if (x) x.scrollIntoView({ block: "center" }); await wait(400); }],
     ["room-equipment-edit", async function () { await roomGear(); await nav("nav_tanks"); await click("[data-rgopen]", null, 900); }, "first"],
     ["today-room-equipment", async function () { await roomGear(); await nav("nav_today"); }],
+    // Away Dates and the Cycling Tracker (app/www/away.js, cycling.js; they save data, so they come last)
+    ["tank-cycling", async function () { await reset(); var c = card(), C = window.ARC.CYCLE, t = c._model().tanks.find(function (x) { return x.name === BS; }); if (C && t && !(c._spRaw(t.uid).cycling || {}).on) { await C.start(c, t.uid); await wait(500); } await tank(BS); }],
+    ["away-dates", async function () { await nav("nav_more"); await click('[data-more="away"]', null, 900); }],
+    ["away-trip-form", async function () { await nav("nav_more"); await click('[data-more="away"]', null, 900); var b = document.querySelector("#awayov [data-awnew]"); if (b) { b.click(); await wait(400); } }, "first"],
+    ["today-away", async function () { await reset(); var c = card(), A = window.ARC.AWAY, d = window.ARC.todayStr(); if (A && !A.tripsOf(c).length) { await A.save(c, "", { from: window.ARC.addDays(d, -2), to: window.ARC.addDays(d, 3), room: true, note: "Beach House" }); await wait(500); } await nav("nav_today"); }],
   ];
   // one Room Equipment piece, due now (for its scenes)
   async function roomGear() {

@@ -763,6 +763,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       card._shareOn() && !t.archived ? { proxy: "sharebtn", icon: "share", label: "Share Tank" } : null,
       card._jnOn() ? { id: "jnbtn", icon: "journal", label: "Tank Journal" } : null,
       W.SitterSheet && W.SiphonSitter && !t.archived && !t.planned ? { attrs: `data-sitter="${esc(t.id)}"`, icon: "sitter", label: "Pet Sitter Sheet" } : null,
+      card._cycOn && card._cycOn(t) ? { attrs: `data-cycstart="${esc(t.uid)}"`, icon: "cycle", label: "Track Cycling" } : null,
       !t.archived && !card._isPaused(t) ? { proxy: "movebtn", icon: "move", label: "Move Livestock" } : null,
       card._calcOn() && !t.archived ? { attrs: 'data-calc=""', icon: "calc", label: "Calculators" } : null,
       card._plnOn && card._plnOn() && !t.archived && !t.broken ? { id: "plnadd", icon: "fish", label: "Plan Additions" } : null,

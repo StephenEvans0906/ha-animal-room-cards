@@ -128,11 +128,21 @@
       ta.remove();
       if (!ok) throw new Error("This Phone Wouldn't Copy");
     };
+    // Away Dates (app/www/away.js): the sheet's dates come from the trip on now or the next one, and a trip for chosen tanks
+    // picks just those. Dates the person set that already overlap that trip are theirs, and stay.
+    const fromAway = (saved) => {
+      const A = root && root.ARC && root.ARC.AWAY, c = D.card && D.card();
+      if (!A || !c || !isObj(saved)) return saved;
+      let tr = null; try { const d = root.ARC.todayStr(); tr = A.nextTrip(A.tripsOf(c), d); if (tr && tr.from < d) tr = { ...tr, from: d }; } catch (e) { tr = null; }
+      if (!tr || (realDate(saved.from) && realDate(saved.to) && saved.from <= tr.to && saved.to >= tr.from)) return saved;
+      const skip = tr.room ? (Array.isArray(saved.skip) ? saved.skip : []) : listOf(tanks()).map((x) => x.id).filter((id) => !tr.tanks.includes(String(id)));
+      return { ...saved, from: tr.from, to: tr.to, skip };
+    };
     const host = {
       app: "Siphon", word: "Tanks", one: "Tank", vetLabel: "Fish Store Or Vet",
       items: () => listOf(tanks()),
       item: async (id) => { const t = tanks().find((x) => String(x.id) === String(id)); return t ? itemOf(t, await photoOf(t)) : null; },
-      load, save,
+      load: async () => fromAway(await load()), save,
       sharePdf: async (o) => { const S = root && root.ARC && root.ARC.sharePdf; return S ? S({ ...o, mode: "share" }) : download(o.name, o.base64, "application/pdf"); },
       sharePng: async (o) => { const S = root && root.ARC && root.ARC.sharePng; return S ? S({ ...o, mode: "share" }) : download(o.name, o.base64, "image/png"); },
       copy: async (text) => { try { await copy(text); } catch (e) { throw Object.assign(new Error(`⚠️ Couldn't Copy: ${(e && e.message) || e}`), { refuse: true }); } },
