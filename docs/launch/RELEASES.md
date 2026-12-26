@@ -1,5 +1,8 @@
 # Store Releases: Rhythm And Checklist
 
+## Remind Stephen At The Next Store Release
+- **Siphon Play listing:** paste the new Full Description from `store/listing.md` into Play Console (Grow → Store presence → Main store listing). Changed 2026-12-25: the Maintenance Days line, ICP import free, and the Pro features named. Also paste the iPhone description from `store/ios/listing.md` into App Store Connect with the next iPhone version.
+
 Two tracks:
 
 | | Stephen's phone (test APKs) | Testers and customers (Google Play, App Store) |
