@@ -1,0 +1,5 @@
+1. a purchase logged: ✅ Purchase Logged: Heat Mat $25 · entries: 1
+2. ✕ tapped once, the row says: "Tap Again" · armed in the app: del:local-mozwg4ac-1-raalhz
+3. 🧾 Purchase opened and closed; the row says: "✕" · armed in the app: null
+4. tapped "Tap Again": entries 1 · screen changed: true · toast: "✅ Purchase Logged: Heat Mat $25"
+5. a third tap: entries 0 · toast: ✅ Deleted: Purchase

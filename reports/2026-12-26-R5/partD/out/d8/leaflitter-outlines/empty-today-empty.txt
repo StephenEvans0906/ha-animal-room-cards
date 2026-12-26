@@ -1,0 +1,10 @@
+        # Today
+          # Nothing Due Yet
+          Once you add a colony, what needs misting, feeding and topping up shows here each day.
+            [🌱 Add Your First Colony]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+[input: ]

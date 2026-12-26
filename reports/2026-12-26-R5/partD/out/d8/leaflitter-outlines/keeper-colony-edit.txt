@@ -1,0 +1,37 @@
+  Edit Armadillidium Maculatum E
+  [Close]
+Name
+  [input: Name = "Armadillidium Maculatum E"]
+Count
+  [input: Count]
+Added
+  [input: Added = "Dec 24, 2026"]
+  Starter Size
+    [input: Starter Size]
+  Starter Price $
+    [input: Starter Price $]
+Notes
+  [textarea: Notes]
+  In Quarantine
+    [input: In Quarantine ☐]
+  Quarantine Days
+    [input: Quarantine Days]
+  [summary: 🧬 Line (Optional) · One Line Per Bin]
+# Care Schedule Days · Blank = Default · 0 = None
+  Misting Every
+    [input: Misting Every]
+  Protein Every
+    [input: Protein Every]
+  Calcium Every
+    [input: Calcium Every]
+  Top-Up Every
+    [input: Top-Up Every]
+# Care Targets From The Guide Or Your Own
+  Moisture
+    [select: MoistureNot SetDryMediumHumid = Dry]
+  Temp Low °F
+    [input: Temp Low °F = "65"]
+  Temp High °F
+    [input: Temp High °F = "80"]
+  [Cancel]
+  [Save]

@@ -1,0 +1,23 @@
+            # Siphon : Tanks
+            [Search]
+            [Add A Tank]
+            [More Options]
+            [All 12]
+            [Fish 6]
+            [Invertebrates 1]
+            [Amphibian 1]
+            [Shrimp 4]
+            [Supplies (pressed)]
+            # Supplies
+            No Supplies Tracked Yet. Add food, test kits or medicine to see when they run low.
+            [Add A Supply]
+            # Room Equipment
+            [Add Room Equipment]
+            [RO/DI Cartridges, Every 6 Months Or 200 gal · Overdue 19 Days]
+            [Replaced: RO/DI Cartridges]
+          [Log Something]
+    [tab: Tanks (selected)]
+    [tab: Today, 22 Due]
+    [tab: Money]
+    [tab: More]
+  12 Tanks Picked

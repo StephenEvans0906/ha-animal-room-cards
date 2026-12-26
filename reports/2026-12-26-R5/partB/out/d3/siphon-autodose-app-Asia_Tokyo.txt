@@ -1,0 +1,4 @@
+PASS  Asia/Tokyo uneven week: forecast at the pump's 3 mL a day, 40 days (Jan 29)
+PASS  Asia/Tokyo a pump that starts in 2 days has a forecast (25 days, Jan 14)
+
+Asia/Tokyo: 2 passed, 0 failed

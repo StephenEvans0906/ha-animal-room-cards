@@ -1,0 +1,66 @@
+America/Phoenix from 2026-12-20 siphon-maint.js: 29 pass, 11 fail
+   FAIL  A America/Phoenix Mon, Closest: the reminder plan and widget written on Dec 26 agree with what the app shows on each later day (nothing logged)  -> 2026-12-29: plan made Dec 26 says "Reef · 20% Water Change · Overd
+   FAIL  A America/Phoenix Mon, Earlier: the reminder plan and widget written on Dec 26 agree with what the app shows on each later day (nothing logged)  -> 2026-12-29: plan made Dec 26 says "Reef · 20% Water Change · Overd
+   FAIL  B America/Phoenix set {"days":[2],"mode":"earlier"}: yesterday's forecast (the plan / widget days) = what today shows, for jobs not logged since  -> 12 days×jobs differ, e.g. ["2026-12-22 Reef|wc|reef: forecast 0d 
+   FAIL  B America/Phoenix set {"days":[2,5],"mode":"earlier"}: yesterday's forecast (the plan / widget days) = what today shows, for jobs not logged since  -> 16 days×jobs differ, e.g. ["2026-12-21 Shrimp Rack|test|shrimp-
+   FAIL  C America/Phoenix feed every 2, Mon-Sat: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 2 meals on days that aren't maintenance days (["2027-01-03","2027-01-17"]); app ["2026-1
+   FAIL  C America/Phoenix feed every 3, Mon Wed Fri: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 6 meals on days that aren't maintenance days (["2026-12-31","2027-01-03","2027-01-09
+   FAIL  C America/Phoenix feed every 5, Mon + Thu: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 4 meals on days that aren't maintenance days (["2027-01-05","2027-01-10","2027-01-15",
+   FAIL  D phone Sat Later, backup Mon+Fri Closest: Undo Last Import puts the phone's own setting back  -> before {"file":"{\"days\":[6],\"mode\":\"later\"}","next":"2027-01-02"} / after undo {"file":"{\"days\":[1,5],\"mode
+   FAIL  D phone never set (Off), backup Mon Closest: Undo Last Import puts the phone's own setting back  -> before {"file":null,"next":"2026-12-31"} / after undo {"file":"{\"days\":[1],\"mode\":\"closest\"}","live":"{\"day
+   FAIL  D phone Mon Earlier, backup Off: Undo Last Import puts the phone's own setting back  -> before {"file":"{\"days\":[1],\"mode\":\"earlier\"}","next":"2026-12-28"} / after undo {"file":"{\"days\":[],\"mode\":\"closes
+   FAILS 10 (America/Phoenix)
+America/Phoenix from 2026-12-20 corkbark-maint.js: 32 pass, 0 fail
+America/Phoenix from 2026-12-20 leaflitter-maint.js: 21 pass, 0 fail
+America/New_York from 2027-03-01 siphon-maint.js: 31 pass, 9 fail
+   FAIL  A America/New_York Mon, Closest: the reminder plan and widget written on Dec 26 agree with what the app shows on each later day (nothing logged)  -> 2026-12-29: plan made Dec 26 says "Reef · 20% Water Change · Over
+   FAIL  A America/New_York Mon, Earlier: the reminder plan and widget written on Dec 26 agree with what the app shows on each later day (nothing logged)  -> 2026-12-29: plan made Dec 26 says "Reef · 20% Water Change · Over
+   FAIL  C America/New_York feed every 2, Mon-Sat: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 2 meals on days that aren't maintenance days (["2027-01-03","2027-01-17"]); app ["2026-
+   FAIL  C America/New_York feed every 3, Mon Wed Fri: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 6 meals on days that aren't maintenance days (["2026-12-31","2027-01-03","2027-01-0
+   FAIL  C America/New_York feed every 5, Mon + Thu: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 4 meals on days that aren't maintenance days (["2027-01-05","2027-01-10","2027-01-15"
+   FAIL  D phone Sat Later, backup Mon+Fri Closest: Undo Last Import puts the phone's own setting back  -> before {"file":"{\"days\":[6],\"mode\":\"later\"}","next":"2027-01-02"} / after undo {"file":"{\"days\":[1,5],\"mode
+   FAIL  D phone never set (Off), backup Mon Closest: Undo Last Import puts the phone's own setting back  -> before {"file":null,"next":"2026-12-31"} / after undo {"file":"{\"days\":[1],\"mode\":\"closest\"}","live":"{\"day
+   FAIL  D phone Mon Earlier, backup Off: Undo Last Import puts the phone's own setting back  -> before {"file":"{\"days\":[1],\"mode\":\"earlier\"}","next":"2026-12-28"} / after undo {"file":"{\"days\":[],\"mode\":\"closes
+   FAILS 8 (America/New_York)
+America/New_York from 2027-03-01 corkbark-maint.js: 32 pass, 0 fail
+America/New_York from 2027-03-01 leaflitter-maint.js: 21 pass, 0 fail
+Europe/Berlin from 2027-10-20 siphon-maint.js: 30 pass, 10 fail
+   FAIL  A Europe/Berlin Mon, Closest: the reminder plan and widget written on Dec 26 agree with what the app shows on each later day (nothing logged)  -> 2026-12-29: plan made Dec 26 says "Reef · 20% Water Change · Overdue
+   FAIL  A Europe/Berlin Mon, Earlier: the reminder plan and widget written on Dec 26 agree with what the app shows on each later day (nothing logged)  -> 2026-12-29: plan made Dec 26 says "Reef · 20% Water Change · Overdue
+   FAIL  B Europe/Berlin set {"days":[1,4],"mode":"earlier"}: yesterday's forecast (the plan / widget days) = what today shows, for jobs not logged since  -> 14 days×jobs differ, e.g. ["2027-10-29 Lotl Lounge|wc|lotl-lounge
+   FAIL  C Europe/Berlin feed every 2, Mon-Sat: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 2 meals on days that aren't maintenance days (["2027-01-03","2027-01-17"]); app ["2026-12-
+   FAIL  C Europe/Berlin feed every 3, Mon Wed Fri: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 6 meals on days that aren't maintenance days (["2026-12-31","2027-01-03","2027-01-09",
+   FAIL  C Europe/Berlin feed every 5, Mon + Thu: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 4 meals on days that aren't maintenance days (["2027-01-05","2027-01-10","2027-01-15","2
+   FAIL  D phone Sat Later, backup Mon+Fri Closest: Undo Last Import puts the phone's own setting back  -> before {"file":"{\"days\":[6],\"mode\":\"later\"}","next":"2027-01-02"} / after undo {"file":"{\"days\":[1,5],\"mode
+   FAIL  D phone never set (Off), backup Mon Closest: Undo Last Import puts the phone's own setting back  -> before {"file":null,"next":"2026-12-31"} / after undo {"file":"{\"days\":[1],\"mode\":\"closest\"}","live":"{\"day
+   FAIL  D phone Mon Earlier, backup Off: Undo Last Import puts the phone's own setting back  -> before {"file":"{\"days\":[1],\"mode\":\"earlier\"}","next":"2026-12-28"} / after undo {"file":"{\"days\":[],\"mode\":\"closes
+   FAILS 9 (Europe/Berlin)
+Europe/Berlin from 2027-10-20 corkbark-maint.js: 32 pass, 0 fail
+Europe/Berlin from 2027-10-20 leaflitter-maint.js: 21 pass, 0 fail
+Asia/Tokyo from 2028-02-10 siphon-maint.js: 29 pass, 11 fail
+   FAIL  A Asia/Tokyo Mon, Closest: the reminder plan and widget written on Dec 26 agree with what the app shows on each later day (nothing logged)  -> 2026-12-29: plan made Dec 26 says "Reef · 20% Water Change · Overdue 1d
+   FAIL  A Asia/Tokyo Mon, Earlier: the reminder plan and widget written on Dec 26 agree with what the app shows on each later day (nothing logged)  -> 2026-12-29: plan made Dec 26 says "Reef · 20% Water Change · Overdue 1d
+   FAIL  B Asia/Tokyo set {"days":[5,7],"mode":"earlier"}: yesterday's forecast (the plan / widget days) = what today shows, for jobs not logged since  -> 9 days×jobs differ, e.g. ["2028-02-14 Lotl Lounge|test|lotl-lounge: 
+   FAIL  B Asia/Tokyo set {"days":[1,4],"mode":"earlier"}: yesterday's forecast (the plan / widget days) = what today shows, for jobs not logged since  -> 5 days×jobs differ, e.g. ["2028-02-15 Lotl Lounge|gear|lotl-lounge|f
+   FAIL  C Asia/Tokyo feed every 2, Mon-Sat: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 2 meals on days that aren't maintenance days (["2027-01-03","2027-01-17"]); app ["2026-12-28"
+   FAIL  C Asia/Tokyo feed every 3, Mon Wed Fri: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 6 meals on days that aren't maintenance days (["2026-12-31","2027-01-03","2027-01-09","20
+   FAIL  C Asia/Tokyo feed every 5, Mon + Thu: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 4 meals on days that aren't maintenance days (["2027-01-05","2027-01-10","2027-01-15","2027
+   FAIL  D phone Sat Later, backup Mon+Fri Closest: Undo Last Import puts the phone's own setting back  -> before {"file":"{\"days\":[6],\"mode\":\"later\"}","next":"2027-01-02"} / after undo {"file":"{\"days\":[1,5],\"mode
+   FAIL  D phone never set (Off), backup Mon Closest: Undo Last Import puts the phone's own setting back  -> before {"file":null,"next":"2026-12-31"} / after undo {"file":"{\"days\":[1],\"mode\":\"closest\"}","live":"{\"day
+   FAIL  D phone Mon Earlier, backup Off: Undo Last Import puts the phone's own setting back  -> before {"file":"{\"days\":[1],\"mode\":\"earlier\"}","next":"2026-12-28"} / after undo {"file":"{\"days\":[],\"mode\":\"closes
+   FAILS 10 (Asia/Tokyo)
+Asia/Tokyo from 2028-02-10 corkbark-maint.js: 32 pass, 0 fail
+Asia/Tokyo from 2028-02-10 leaflitter-maint.js: 21 pass, 0 fail
+Pacific/Kiritimati from 2027-12-15 siphon-maint.js: 30 pass, 10 fail
+   FAIL  A Pacific/Kiritimati Mon, Closest: the reminder plan and widget written on Dec 26 agree with what the app shows on each later day (nothing logged)  -> 2026-12-29: plan made Dec 26 says "Reef · 20% Water Change · Ov
+   FAIL  A Pacific/Kiritimati Mon, Earlier: the reminder plan and widget written on Dec 26 agree with what the app shows on each later day (nothing logged)  -> 2026-12-29: plan made Dec 26 says "Reef · 20% Water Change · Ov
+   FAIL  B Pacific/Kiritimati set {"days":[4],"mode":"earlier"}: yesterday's forecast (the plan / widget days) = what today shows, for jobs not logged since  -> 12 days×jobs differ, e.g. ["2027-12-17 Shrimp Rack|dose|shrimp
+   FAIL  C Pacific/Kiritimati feed every 2, Mon-Sat: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 2 meals on days that aren't maintenance days (["2027-01-03","2027-01-17"]); app ["202
+   FAIL  C Pacific/Kiritimati feed every 3, Mon Wed Fri: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 6 meals on days that aren't maintenance days (["2026-12-31","2027-01-03","2027-01
+   FAIL  C Pacific/Kiritimati feed every 5, Mon + Thu: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 4 meals on days that aren't maintenance days (["2027-01-05","2027-01-10","2027-01-1
+   FAIL  D phone Sat Later, backup Mon+Fri Closest: Undo Last Import puts the phone's own setting back  -> before {"file":"{\"days\":[6],\"mode\":\"later\"}","next":"2027-01-02"} / after undo {"file":"{\"days\":[1,5],\"mode
+   FAIL  D phone never set (Off), backup Mon Closest: Undo Last Import puts the phone's own setting back  -> before {"file":null,"next":"2026-12-31"} / after undo {"file":"{\"days\":[1],\"mode\":\"closest\"}","live":"{\"day
+   FAIL  D phone Mon Earlier, backup Off: Undo Last Import puts the phone's own setting back  -> before {"file":"{\"days\":[1],\"mode\":\"earlier\"}","next":"2026-12-28"} / after undo {"file":"{\"days\":[],\"mode\":\"closes
+   FAILS 9 (Pacific/Kiritimati)
+Pacific/Kiritimati from 2027-12-15 corkbark-maint.js: 32 pass, 0 fail
+Pacific/Kiritimati from 2027-12-15 leaflitter-maint.js: 21 pass, 0 fail

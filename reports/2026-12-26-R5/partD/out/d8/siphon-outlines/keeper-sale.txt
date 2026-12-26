@@ -1,0 +1,23 @@
+  # Sale
+  [Close]
+For Which Tank
+  [select: For Which TankGeneral (No Tank)Axolotl TankBetta CubeBichir PlantedBlu = General (No Tank)]
+What
+  [input: What]
+  How Many
+    [input: How Many]
+  Total Received $
+    [input: Total Received $]
+Buyer (Optional)
+  [input: Buyer (Optional)]
+Platform (Optional)
+  [input: Platform (Optional)]
+Fees $ (Optional)
+  [input: Fees $ (Optional)]
+Category
+  [select: CategoryShrimpFishSnailsInvertebratesPlantsEquipmentOther = Other]
+Note (Optional)
+  [input: Note (Optional)]
+Date
+  [input: Date = "2026-12-20"]
+[Save]

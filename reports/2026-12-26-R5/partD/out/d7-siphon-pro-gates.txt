@@ -1,0 +1,32 @@
+Part 1: Siphon Pro gates in the code, and which texts name them as Pro (✓ named, – not named)
+
+  [1] Play listing (store/listing.md)
+  [2] iPhone listing (store/ios/listing.md)
+  [3] Website (site/index.html)
+  [4] Help page (site/help/index.html)
+  [5] In-app Pro sheet (app/www/index.html #prosheet)
+
+  ✓ ✓ ✓ ✓ ✓  Automatic Doses (set up / change)  (cards/animal-room-cards.js:3982)
+  ✓ ✓ ✓ ✓ ✓  Health Log: Loss Rate and chart  (cards/animal-room-cards.js:6505)
+  ✓ ✓ ✓ ✓ ✓  Breeding: Colony Growth  (app/www/breeding.js:237)
+  ✓ ✓ ✓ ✓ ✓  Stocking Planner: more than 1 plan  (app/www/planner.js:183)
+  ✓ ✓ ✓ ✓ ✓  Graph Overlays  (cards/animal-room-cards.js:6265)
+  – – ✓ ✓ –  ICP lab results import  ((no gate found))
+  ✓ ✓ ✓ ✓ ✓  Log Today's tasks on Today  (cards/animal-room-cards.js:1852)
+  ✓ ✓ ✓ ✓ ✓  Will It Fit? across all tanks  (cards/animal-room-cards.js:8293)
+  ✓ ✓ ✓ ✓ ✓  Tank Journal  (cards/animal-room-cards.js:4748, app/www/app.js:345)
+  ✓ ✓ ✓ ✓ ✓  Past years in Money  ((no gate found))
+  ✓ ✓ ✓ ✓ ✓  Logging from the widget  (cards/animal-room-cards.js:1750)
+  ✓ ✓ ✓ ✓ ✓  Hide Made With Siphon mark  (cards/animal-room-cards.js:4544)
+
+Promises of 'free' next to a Pro gate:
+  Play listing (store/listing.md): "Import water tests, water changes, livestock and purchases from a spreadsheet or another app (CSV or Excel, free)"
+  iPhone listing (store/ios/listing.md): "Import water tests, water changes, livestock and purchases from a spreadsheet or another app (CSV or Excel, free)"
+  iPhone listing (store/ios/listing.md): (not found)
+  Website (site/index.html): (not found)
+
+Part 2: Siphon Free (SiphonPro.active false), a tank page: Automatic Doses link (not found on any tab)
+  (the link shows only once the tank has Regular Doses or a dose from a bottle; calling its tap handler _adOpen directly)
+  Pro sheet shown: true
+  Pro sheet why line (R5): "Automatic Doses Are Part Of Siphon Pro"
+  tap → modal null, Pro asked for: ["autodose"]

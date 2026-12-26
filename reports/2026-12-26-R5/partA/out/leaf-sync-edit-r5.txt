@@ -1,0 +1,5 @@
+phone 1 after Edit Bin: {"line":"Line A","gen":"F2","selFor":"High White"} | ✅ Saved: Dairy Cow #1
+phone 2 after Edit Bin: {"notes":"moved to the top shelf"} | ✅ Saved: Dairy Cow #1
+syncs: done done done done
+after the syncs: phone 1 {"line":"Line A","gen":"F2","selFor":"High White"} | phone 2 {"line":"Line A"} | HA {"line":"Line A"} | notes: ["moved to the top shelf","moved to the top shelf","moved to the top shelf"]
+ok: the Line is kept

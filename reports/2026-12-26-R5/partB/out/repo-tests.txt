@@ -1,0 +1,72 @@
+test2000: 0 test2000 ok: Time Of Day on water tests (form default, saved time, same-day order, latest reading, Recent and Last Tested, Edit Entry) 
+test2001: 0 test2001 ok: a test's time through FishLogic (app and Home Assistant zones), the importer, backup, sync cleaner, CSV and journal 
+test2002: 0 test2002 ok: dashboard orders tests by their time; Graph Overlays (second value, own axis, doses, None) and the Free Pro hint 
+test2040: 0 test2040 ok 
+test2041: 0 test2041 ok 
+test2042: 0 test2042 ok 
+test2043: 0 test2043 ok 
+test2050: 0 test2050 ok 
+test2051: 0 test2051 ok 
+test2060: 0 test2060 ok: automatic doses 
+test2061: 0 test2061 ok: automatic doses behind Siphon Pro 
+test2066: 0 test2066 ok: seasonal schedules 
+test2070: 0 test2070 ok: shopping list 
+test2072: 0 test2072 ok: round trip through backup and Home Assistant 
+test2080: 0 test2080 ok: Room Equipment 
+test2081: 0 test2081 ok: Room Equipment through the sync 
+test2105: 0 test2105 ok 
+test2106: 0 test2106 ok 
+test2241: 0 ok - the backup has Away Dates and the Welcome Back state test2241: all passed 
+test310: 0 test310 ok 
+test311: 0 test311 ok 
+test312: 0 test312 ok 
+test870: 0 test870 ok 
+test871: 0 test871 ok 
+test872: 0 test872 ok 
+test1450: 0 test1450 ok 
+test1451: 0 test1451 ok: Siphon's sitter adapter (own schedule with fast days, guide fill, not set up, PDF, text) 
+test1452: 0 ok - the toast shows above the open sheet test1452 ok: Siphon's Pet Sitter Sheet (More, tank ⋮, Back, save, PDF, copy, backups and restore) 
+test1453: 0 test1453 ok 
+test1454: 0 test1454 ok 
+test1455: 0 ok - no tick wording, no Siphon or store-forbidden words test1455: all passed 
+test1456: 0 ok - the store build passes scripts/roomapp-store.js test1456: all passed 
+test1457: 0 ok - Siphon loads sitter.js beside card/journal.js test1457 ok 
+test2550: 0 test2550 ok 
+test2551: 0 test2551 ok 
+test2552: 0 test2552 ok 
+test2553: 0 test2553 ok 
+test2554: 0 test2554 ok 
+test2555: 0 test2555 ok 
+test180: 0 test180 ok 
+test181: 0 test181 ok 
+test182: 0 test182 ok 
+test183: 0 test183 ok 
+test184: 0 test184 ok 
+test185: 0 test185 ok 
+test186: 0 test186 ok 
+test187: 0 test187 ok 
+test188: 0 test188 ok 
+test189: 0 test189 ok 
+test2085: 0 test2085 ok: controller, monitor and ICP imports 
+test2086: 0 test2086 ok: controller and ICP imports in the app 
+test2140: 0 test2140 ok 
+test2141: 0 test2141 ok 
+test2142: 0 test2142 ok 
+test2143: 0 test2143 ok 
+test2144: 0 test2144 ok 
+test2145: 0 test2145 ok 
+test2146: 0 test2146 ok 
+test2147: 0 test2147 ok 
+test2220: 0 ok - norm drops empty buyers and bad wants test2220: all passed 
+test2242: 0 ok - index.html loads isoroom.js test2242: all passed 
+test2600: 0 test2600 ok: zones, Unix times, thousands dots, ICP and NH3 rules, odd tank names, renamed tanks, big files 
+test2601: 0 test2601 ok: hostile .xlsx files refused quickly, real ones still read 
+test2602: 0 test2602 ok: Corkbark °C, decimal commas, sensor rows said, hand-over records kept to the app's own fields 
+test2603: 0 test2603 ok: a damaged log entry is left out of a restore, the rest comes back 
+test2604: 0 test2604 ok: a renamed tank keeps its imports' duplicates, odd tank names, wide files 
+test2650: 0 test2650 ok 
+test2651: 0 test2651 ok 
+test2750: 0 ok - a field taken out on one phone stays out; the other's count kept ({"id":"bin-1","added":"Dec 24, 2026","count":"55","updated":1798107010000,"v":1,"notes":"phone 2's newer note","line"
+test2751: 0 ok - Edit Bin's Name and a Split's New Bin Name take 200 characters at most test2751: all passed 
+test2752: 0 ok - a tap then lets it go (as it shows) test2752: all passed 
+test2753: 0 ok - cloud backup, phone-to-phone transfer and old Android backups leave out sync-state.json test2753: all passed 

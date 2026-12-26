@@ -1,0 +1,54 @@
+  [Back]
+  [Share Tank]
+  [More Options]
+  # Planted Community
+  40 gal · Fish · Since Mar 2025
+  Water Change In 1d
+  [tab: Overview]
+  [tab: Water]
+  [tab: Livestock (selected)]
+  [tab: Log]
+  # Livestock How Counts Work
+    [How Counts Work]
+      Harlequin Rasboras
+        [Find Species: Harlequin Rasboras]
+      10
+      Ember Tetras
+        [Find Species: Ember Tetras]
+      10
+      Pygmy Corydoras
+        [Find Species: Pygmy Corydoras]
+      8
+      Otocinclus
+        [Find Species: Otocinclus]
+      4
+      Amano Shrimp
+        [Find Species: Amano Shrimp]
+      6
+      Nerite Snails
+        [Find Species: Nerite Snails]
+      3
+    [6 Rows Match The Species Guide]
+  [Will It Fit? Check A Fish Before You Buy It For Planted Community]
+    # Losses
+      [This Tank (pressed)]
+      [All Tanks]
+      Lost In The Last 12 Months
+      2
+      Not Set
+      1
+      Disease
+      1
+      Loss Rate
+      5%
+        Of Those Lost Plus Those Living Now
+  # Breeding
+      [summary: Harlequin Rasboras Fish · 10 Now Nothing logged yet.]
+      [summary: Ember Tetras Fish · 10 Now Nothing logged yet.]
+      [summary: Pygmy Corydoras Fish · 8 Now Nothing logged yet.]
+      [summary: Otocinclus Fish · 4 Now Nothing logged yet.]
+      [summary: Amano Shrimp Shrimp · 6 Now Nothing logged yet.]
+      [summary: Nerite Snails Snails · 3 Now Nothing logged yet.]
+  # Plants
+    No Plants Listed. Add them to see where each one grows.
+    [Add Plants]

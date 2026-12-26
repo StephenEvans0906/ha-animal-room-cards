@@ -1,0 +1,33 @@
+      [Back]
+      # Sample: Noodle
+        [Share Sample: Noodle]
+        [Edit Sample: Noodle]
+        [📷 Add A Photo]
+      Feed Overdue Since Dec 22
+      Ball Python · Male
+        [Fed]
+        [Refused]
+        [Weigh]
+        [Shed]
+        [In Blue]
+        [Care]
+        [Temp / RH]
+        [Note]
+        [More]
+        [tab: Overview]
+        [tab: Growth]
+        [tab: History]
+        [tab: Photos (selected)]
+        [tab: Details]
+        # No Photos Yet
+        Add a photo now and then to see how Sample: Noodle grows. Every photo is kept here, newest first.
+        [📷 Add A Photo]
+    [Animals]
+    [Today , 5 Due]
+    [Log]
+    [Money]
+    [More]
+  ✅ Added Pepper
+  [Undo]
+[input: ]
+[input: ]

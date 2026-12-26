@@ -1,0 +1,4 @@
+Corkbark probe flagged: true
+Leaflitter probe (in the card's shadow root) flagged: true
+Leaflitter raw run: 32 rules passed, 4 with violations, 2 incomplete (color-contrast, label-content-name-mismatch)
+colour-contrast probe (Leaflitter): {"violations":0,"incomplete":1,"passes":0,"inapplicable":0}

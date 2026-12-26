@@ -1,0 +1,18 @@
+  Sale: Dairy Cow
+  [Close]
+  Date
+  Dec 24
+  Bin
+  Dairy Cow
+  Sold
+  10
+  Total
+  $35
+  Buyer
+  Local Expo
+📦 Shipping
+Not marked as shipped.
+  [📦 Add Shipping]
+Arrival
+  [☠️ Buyer Reports DOA]
+  [📒 Local Expo's Page]

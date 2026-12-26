@@ -1,0 +1,14 @@
+PASS  America/New_York into the off-season (from 2027-10-26): every reminder is at 07:00 local
+PASS  America/New_York into the off-season (from 2027-10-26): each day's Today rows = the reminder plan's tasks and Upcoming made on 2027-10-26
+PASS  America/New_York Feb 29 and into March (every 3) (from 2028-02-22): every reminder is at 07:00 local
+PASS  America/New_York Feb 29 and into March (every 3) (from 2028-02-22): each day's Today rows = the reminder plan's tasks and Upcoming made on 2028-02-22
+PASS  America/New_York coming back Apr 1 (from 2028-03-25): every reminder is at 07:00 local
+PASS  America/New_York coming back Apr 1 (from 2028-03-25): each day's Today rows = the reminder plan's tasks and Upcoming made on 2028-03-25
+PASS  America/New_York Jan 31 + 1 month (room equipment) (from 2027-01-25): every reminder is at 07:00 local
+PASS  America/New_York Jan 31 + 1 month (room equipment) (from 2027-01-25): each day's Today rows = the reminder plan's tasks and Upcoming made on 2027-01-25
+PASS  America/New_York over the spring clock change (US Mar 14, EU Mar 28 is later) (from 2027-03-08): every reminder is at 07:00 local
+PASS  America/New_York over the spring clock change (US Mar 14, EU Mar 28 is later) (from 2027-03-08): each day's Today rows = the reminder plan's tasks and Upcoming made on 2027-03-08
+PASS  America/New_York over the autumn clock changes (EU Oct 31, US Nov 7) (from 2027-10-28): every reminder is at 07:00 local
+PASS  America/New_York over the autumn clock changes (EU Oct 31, US Nov 7) (from 2027-10-28): each day's Today rows = the reminder plan's tasks and Upcoming made on 2027-10-28
+
+America/New_York: 12 passed, 0 failed

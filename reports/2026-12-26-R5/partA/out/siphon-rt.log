@@ -1,0 +1,102 @@
+
+## 1. Full Backup -> Restore -> Undo Last Import (this build)
+backup: 3 tanks, 11 log, 4 supplies, sitter false
+restore: ✅ Imported 3 tanks, 11 log entries and 4 supplies. Changed your mind? Undo Last Import is on this page.
+ok   restored phone has every record of the backup unchanged (new fields included)
+ok   restored phone works it out the same (Today status, mL Left + auto doses, seasons, open cases, shop, room gear)
+undo (Undo Last Import): ✅ Phone restored to before the last import: 3 tanks, 11 log entries, 4 supplies. The import's photos stay on this phone.
+ok   Undo Last Import puts the phone's own records (with their new fields) back exactly
+ok   after Undo the phone works it out as before
+ok   restore twice then Undo: the phone's own data comes back
+
+## 1b. Full Log CSV -> importer (Time column)
+Full Log CSV heading: Date,Tank,Type,What,Count,Percent,Price,Fee,Buyer,Platform,From,Category,Amount,Unit,Ammonia (ppm),Nitrite (ppm),Nitrate (ppm),Temp (°F),pH,Time,Note
+ok   the Full Log CSV has a Time column (a test has a time)
+test lines: 2026-12-14,New 20,Test,,,,,,,,,,,,2,0.5,5,,,8:00 AM, | 2026-12-18,Reef 40,Test,,,,,,,,,,,,,,,78,8.1,7:45 AM, | 2026-12-18,Reef 40,Test,,,,,,,,,,,,,,,79,8.2,7:30 PM, | 2026-12-19,Reef 40,Test,,,,,,,,,,,,,,,78,,,
+importer global: SiphonImport,SiphonSheetImport,CSSImportRule,importcard
+
+## 2. This build's data opened in the previous release (8546da2), edited there, then this build again
+ok   the previous release starts on this build's files with no error
+ok   starting the previous release rewrites no record
+ok Edit Tank Reef 40 (wcDays 7 -> 5)
+ok Edit Tank Patio Pond (feedDays 1 -> 2)
+ok Feed Reef 40
+ok Water change New 20
+ok Loss Reef 40 (old Loss form, no cause)
+ok Edit Entry (old): note on the 7:30 PM test
+ok Edit Entry (old): count on the Jumped loss 1 -> 1, note
+ok Edit Entry (old): note on the open health case
+ok + on supply "RO/DI Cartridges" (old Supplies list)
+ok + on supply "Filter Floss" (old Supplies list)
+ok   no error in the previous release while editing
+new fields changed by the previous release:
+  log 2026-12-18 · Reef 40 · Test (app-1797786000623): {"date":"2026-12-18","p_temp":79,"sortKey":1797647400000,"time":"19:30","type":"test"} -> {"date":"2026-12-18","note":"after lights out","p_temp":79,"sortKey":1797647400000,"time":"19:30","type":"test"}
+  log 2026-12-12 · Reef 40 · Loss · Clownfish · 1 (app-1797786000697): {"cause":"jumped","date":"2026-12-12","sortKey":1797094800697,"type":"loss","what":"Clownfish"} -> {"cause":"jumped","date":"2026-12-12","note":"found on floor","sortKey":1797094800697,"type":"loss","what":"Clownfish"}
+  log 2026-12-15 · Reef 40 · Health · Clownfish (app-1797786000735): {"date":"2026-12-15","note":"two fish scratching","sortKey":1797354000735,"symptoms":["White Spots","Clamped Fins"],"type":"health","what":"Clownfish"} -> {"date":"2026-12-15","note":"two fish scratching, better today","sortKey":1797354000735,"symptoms":["White Spots","Clamped Fins"],"type":"health","what":"Clownfish"}
+  log 2026-12-20 · Reef 40 · Fed · Pellets (app-1797786000442): undefined -> {"date":"2026-12-20","sortKey":1797786000442,"type":"feed","what":"Pellets"}
+  log 2026-12-20 · New 20 · Water Change · 25% (app-1797786000482): undefined -> {"date":"2026-12-20","sortKey":1797786000482,"type":"wc"}
+  log 2026-12-20 · Reef 40 · Loss · Clownfish · 1 (app-1797786000527): undefined -> {"date":"2026-12-20","sortKey":1797786000527,"type":"loss","what":"Clownfish"}
+ok   this build starts again on the files the previous release wrote
+new fields, this build again vs before the downgrade:
+  log 2026-12-18 · Reef 40 · Test (app-1797786000623): {"date":"2026-12-18","p_temp":79,"sortKey":1797647400000,"time":"19:30","type":"test"} -> {"date":"2026-12-18","note":"after lights out","p_temp":79,"sortKey":1797647400000,"time":"19:30","type":"test"}
+  log 2026-12-12 · Reef 40 · Loss · Clownfish · 1 (app-1797786000697): {"cause":"jumped","date":"2026-12-12","sortKey":1797094800697,"type":"loss","what":"Clownfish"} -> {"cause":"jumped","date":"2026-12-12","note":"found on floor","sortKey":1797094800697,"type":"loss","what":"Clownfish"}
+  log 2026-12-15 · Reef 40 · Health · Clownfish (app-1797786000735): {"date":"2026-12-15","note":"two fish scratching","sortKey":1797354000735,"symptoms":["White Spots","Clamped Fins"],"type":"health","what":"Clownfish"} -> {"date":"2026-12-15","note":"two fish scratching, better today","sortKey":1797354000735,"symptoms":["White Spots","Clamped Fins"],"type":"health","what":"Clownfish"}
+  log 2026-12-20 · Reef 40 · Fed · Pellets (app-1797786000442): undefined -> {"date":"2026-12-20","sortKey":1797786000442,"type":"feed","what":"Pellets"}
+  log 2026-12-20 · New 20 · Water Change · 25% (app-1797786000482): undefined -> {"date":"2026-12-20","sortKey":1797786000482,"type":"wc"}
+  log 2026-12-20 · Reef 40 · Loss · Clownfish · 1 (app-1797786000527): undefined -> {"date":"2026-12-20","sortKey":1797786000527,"type":"loss","what":"Clownfish"}
+ok   tank Reef 40: away kept through the previous release
+ok   tank Reef 40: autoDoses kept through the previous release
+ok   tank Patio Pond: away kept through the previous release
+ok   tank Patio Pond: seasons kept through the previous release
+ok   tank New 20: away kept through the previous release
+ok   tank New 20: cycling kept through the previous release
+ok   log 2026-12-18 · Reef 40 · Test: time kept
+ok   log 2026-12-18 · Reef 40 · Test: time kept
+ok   log 2026-12-12 · Reef 40 · Loss · Clownfish · 1: cause kept
+ok   log 2026-12-15 · Reef 40 · Health · Clownfish: symptoms kept
+ok   log 2026-12-05 · Reef 40 · Health · Clownfish · Not Eating · Lost: symptoms kept
+ok   log 2026-12-05 · Reef 40 · Health · Clownfish · Not Eating · Lost: outcome kept
+ok   log 2026-12-05 · Reef 40 · Health · Clownfish · Not Eating · Lost: closed kept
+ok   log 2026-12-09 · Reef 40 · Loss · Clownfish · 1: cause kept
+ok   log 2026-12-09 · Reef 40 · Loss · Clownfish · 1: health kept
+ok   log 2026-12-14 · New 20 · Test: time kept
+ok   log 2025-01-02 · General · Expense · RO/DI Cartridges · $129.99: roomGear kept
+ok   supply Filter Floss: shop kept
+ok   supply Nitrate Test Kit: shop kept
+ok   supply Nitrate Test Kit: got kept
+ok   supply RO/DI Cartridges: kind kept
+ok   supply RO/DI Cartridges: gk kept
+ok   supply RO/DI Cartridges: every kept
+ok   supply RO/DI Cartridges: everyU kept
+ok   supply RO/DI Cartridges: gal kept
+ok   supply RO/DI Cartridges: last kept
+ok   supply RO/DI Cartridges: done kept
+ok   supply RO/DI Cartridges: buyId kept
+ok   supply RO/DI Cartridges: price kept
+ok   supply RO/DI Cartridges: warranty kept
+ok   the 7:30 PM test keeps its time and its place after an Edit Entry in the previous release
+this build again sees: {"Reef 40":{"status":"late","feed":["ok","Next Feed In 1d"],"away":2,"autoN":3,"open":["app-1797786000735"]},"Patio Pond":{"status":"ok","feed":["ok","Feeding Off Season · Back In April"],"away":1,"autoN":0,"open":[]},"New 20":{"status":"ok","feed":[null,""],"away":1,"autoN":0,"open":[]},"supplies":[["Easy Green",450,3]],"shop":[["Filter Floss",false],["Nitrate Test Kit",true]],"gear":[["RO/DI Cartridges","2026-12-20",1]]}
+ok   the Shopping List is the same after the previous release's + tap
+ok   Room Equipment is the same after the previous release's + tap
+room gear record after: {"id":"rg-1797786001509","kind":"gear","gk":"rodi","every":6,"everyU":"mo","gal":50,"last":"2026-12-20","bought":"2025-01-02","price":129.99,"warranty":"2027-01-02","note":"5-stage","added":"2026-12-20","updated":1797786000687,"v":1,"buyId":"app-1797786001526","done":[{"date":"2026-12-20","act":"Replaced","gal":0}],"qty":1,"qAt":1797786000687,"qDay":"2026-12-20"}
+shop record after: {"id":"shop-mxw3d8it","shop":true,"updated":1797786000787,"v":1,"qty":1,"qAt":1797786000787,"qDay":"2026-12-20"}
+
+## 3. This build's Full Backup restored in the previous release, its Full Backup restored here
+old restore: ✅ Imported 3 tanks, 11 log entries and 4 supplies.
+ok   the previous release restores this build's backup with every record unchanged
+new restore: ✅ Imported 3 tanks, 11 log entries and 4 supplies.
+ok   and back here from the previous release's backup: every record (new fields) unchanged
+ok   the Pet Sitter Sheet settings in the backup survive the previous release
+
+## 4. The previous release's own data (made there), opened in this build
+ok   this build starts on the previous release's files and rewrites no record
+old sees: {"Old 55":{"status":"late","feed":["due","No Feeding Logged"],"away":0,"autoN":0,"open":[]},"supplies":[["Prime",245,null]],"shop":null,"gear":null}
+new sees: {"Old 55":{"status":"late","feed":["due","No Feeding Logged"],"away":0,"autoN":0,"open":[]},"supplies":[["Prime",245,null]],"shop":[],"gear":[]}
+ok   Prime mL Left the same (nothing double counted)
+ok   livestock numbers the same
+ok   no prompt on the first start of this build
+Old 55 in this build: {"status":"late","open":0,"away":null}
+ok   an old Treatment entry doesn't show as an open Health case
+
+FINDINGS:
+(none)

@@ -1,0 +1,2 @@
+after the syncs: phone 1 {} | phone 2 {} | HA {} | notes: ["moved to the top shelf","moved to the top shelf","moved to the top shelf"]
+FAIL: phone 1's Line, Generation and Selected For are gone on both phones and in Home Assistant; only phone 2's note is kept

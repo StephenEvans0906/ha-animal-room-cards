@@ -1,0 +1,14 @@
+  Add Several Bins
+  [Close]
+Kind
+  [select: KindIsopodsSpringtails (Culture) = Isopods]
+Species
+  [input: Species]
+Morph Or Line (Optional)
+  [input: Morph Or Line (Optional)]
+  How Many Bins
+    [input: How Many Bins]
+  Rough Count Each (Optional)
+    [input: Rough Count Each (Optional)]
+Type a species and how many bins.
+[Add Bins]

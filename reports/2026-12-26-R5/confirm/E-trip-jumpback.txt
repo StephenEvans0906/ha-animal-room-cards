@@ -1,0 +1,16 @@
+Maintenance Days off:
+  2026-12-26: Next Feed Dec 31 (due 2026-12-31)
+  2026-12-27: Next Feed Dec 31 (due 2026-12-31)
+  2026-12-28: Next Feed Dec 31 (due 2026-12-31) [on the trip]
+  2026-12-31: With The Sitter (Back Jan 3, 2027) (due 2026-12-31) [on the trip]
+  2027-01-02: With The Sitter (Back Tomorrow) (due 2026-12-31) [on the trip]
+  2027-01-03: Feed Due Today (due 2026-12-31, Today row due)
+  2027-01-04: Feed Overdue Since Yesterday (due 2026-12-31, Today row late 1d)
+Maintenance Days {"days":[6],"mode":"earlier"}:
+  2026-12-26: Feed Due Today (due 2026-12-26, Today row due)
+  2026-12-27: Next Feed Jan 2, 2027 (due 2027-01-02)
+  2026-12-28: Next Feed Jan 2, 2027 (due 2027-01-02) [on the trip]
+  2026-12-31: Next Feed Jan 2, 2027 (due 2027-01-02) [on the trip]
+  2027-01-02: With The Sitter (Back Tomorrow) (due 2026-12-26) [on the trip]
+  2027-01-03: Feed Overdue Since Dec 26, 2026 (due 2026-12-26, Today row late 8d)
+  2027-01-04: Feed Overdue Since Dec 26, 2026 (due 2026-12-26, Today row late 9d)

@@ -1,0 +1,22 @@
+    # Log
+      [Search]
+      [➕ Log]
+      [All (pressed)]
+      [Feeds]
+      [Sheds]
+      [Weights]
+      [Care]
+      [Health]
+      [Breeding]
+      [Freezer]
+      📓
+      # Nothing Logged Yet
+      Feeds, sheds, weights and care you log show here, newest first.
+      [➕ Add Your First Animal]
+    [Animals]
+    [Today]
+    [Log]
+    [Money]
+    [More]
+[input: ]
+[input: ]

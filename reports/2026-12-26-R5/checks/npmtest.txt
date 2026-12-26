@@ -1,0 +1,1002 @@
+
+> test
+> node build/build.js && node test/run.js
+
+built dist/ha-animal-room-cards.js (1500080 bytes)
+built dist/ha-animal-room-cards.guide.js (548609 bytes)
+built dist/ha-animal-room-cards.share.js (32197 bytes)
+built dist/ha-animal-room-cards.journal.js (47423 bytes)
+built dist/ha-animal-room-cards.calc.js (24498 bytes)
+built dist/ha-animal-room-cards.extras.js (76135 bytes, 70 methods)
+ok   test2
+ok   test3
+ok   test4
+ok   test6
+ok   test5
+ok   test7
+ok   test9
+ok   test10
+ok   test11
+ok   test12
+ok   test13
+ok   test8
+ok   test14
+ok   test15
+ok   test16
+ok   test18
+ok   test17
+ok   test19
+ok   test21
+ok   test20
+ok   test23
+ok   test22
+ok   test25
+ok   test24
+ok   test26
+ok   test27
+ok   test28
+ok   test29
+ok   test30
+ok   test31
+ok   test32
+ok   test34
+ok   test35
+ok   test36
+ok   test37
+ok   test38
+ok   test33
+ok   test39
+ok   test41
+ok   test42
+ok   test43
+ok   test40
+ok   test45
+ok   test46
+ok   test47
+ok   test44
+ok   test49
+ok   test48
+ok   test50
+ok   test52
+ok   test51
+ok   test53
+ok   test55
+ok   test56
+ok   test57
+ok   test54
+ok   test59
+ok   test60
+ok   test58
+ok   test61
+ok   test63
+ok   test64
+ok   test62
+ok   test66
+ok   test67
+ok   test68
+ok   test69
+ok   test65
+ok   test71
+ok   test72
+ok   test70
+ok   test73
+ok   test74
+ok   test76
+ok   test77
+ok   test75
+ok   test78
+ok   test80
+ok   test81
+ok   test79
+ok   test82
+ok   test83
+ok   test84
+ok   test85
+ok   test86
+ok   test88
+ok   test89
+ok   test87
+ok   test90
+ok   test91
+ok   test92
+ok   test94
+ok   test95
+ok   test93
+ok   test97
+ok   test98
+ok   test96
+ok   test99
+ok   test100
+ok   test101
+ok   test102
+ok   test103
+ok   test105
+ok   test104
+ok   test106
+ok   test107
+ok   test109
+ok   test110
+ok   test111
+ok   test112
+ok   test113
+ok   test114
+ok   test115
+ok   test116
+ok   test108
+ok   test117
+ok   test118
+ok   test119
+ok   test121
+ok   test122
+ok   test120
+ok   test124
+ok   test310
+ok   test123
+ok   test312
+ok   test160
+...  test161 failed beside others, will run again alone
+ok   test140
+ok   test141
+ok   test142
+ok   test311
+ok   test143
+ok   test145
+ok   test146
+ok   test150
+ok   test151
+ok   test152
+ok   test153
+ok   test170
+ok   test171
+ok   test172
+ok   test180
+ok   test181
+ok   test182
+ok   test183
+ok   test184
+ok   test185
+ok   test144
+ok   test186
+ok   test187
+ok   test189
+ok   test188
+ok   test200
+ok   test201
+ok   test203
+ok   test202
+ok   test205
+ok   test204
+ok   test207
+ok   test206
+ok   test208
+ok   test209
+ok   test210
+ok   test211
+ok   test251
+ok   test250
+ok   test253
+ok   test260
+ok   test262
+ok   test254
+ok   test252
+ok   test255
+ok   test256
+ok   test258
+ok   test257
+ok   test261
+ok   test350
+ok   test259
+ok   test352
+ok   test353
+ok   test300
+ok   test351
+ok   test302
+ok   test301
+ok   test304
+...  test305 failed beside others, will run again alone
+ok   test303
+ok   test331
+ok   test332
+ok   test333
+ok   test330
+ok   test334
+ok   test336
+ok   test337
+ok   test320
+ok   test321
+ok   test400
+ok   test335
+ok   test401
+ok   test402
+ok   test404
+ok   test405
+ok   test406
+ok   test407
+ok   test408
+ok   test409
+ok   test403
+ok   test421
+ok   test410
+ok   test411
+ok   test412
+ok   test430
+ok   test431
+ok   test432
+ok   test500
+ok   test502
+ok   test503
+ok   test450
+ok   test451
+ok   test452
+ok   test453
+ok   test420
+ok   test455
+ok   test454
+ok   test470
+ok   test456
+ok   test471
+ok   test472
+ok   test473
+ok   test505
+ok   test490
+ok   test491
+ok   test492
+ok   test494
+...  test495 failed beside others, will run again alone
+...  test496 failed beside others, will run again alone
+ok   test497
+ok   test480
+ok   test481
+ok   test482
+ok   test493
+ok   test484
+ok   test485
+ok   test510
+ok   test511
+ok   test512
+ok   test513
+ok   test483
+ok   test514
+ok   test515
+ok   test516
+...  test518 failed beside others, will run again alone
+ok   test519
+...  test520 failed beside others, will run again alone
+...  test521 failed beside others, will run again alone
+...  test522 failed beside others, will run again alone
+...  test523 failed beside others, will run again alone
+ok   test517
+ok   test621
+ok   test640
+ok   test620
+ok   test700
+ok   test760
+ok   test750
+ok   test751
+ok   test720
+ok   test731
+ok   test730
+...  test732 failed beside others, will run again alone
+...  test711 failed beside others, will run again alone
+ok   test710
+ok   test835
+ok   test781
+ok   test780
+ok   test783
+ok   test782
+ok   test785
+...  test820 failed beside others, will run again alone
+...  test821 failed beside others, will run again alone
+...  test822 failed beside others, will run again alone
+ok   test784
+ok   test771
+ok   test770
+ok   test772
+ok   test773
+ok   test801
+ok   test790
+ok   test890
+ok   test891
+ok   test800
+ok   test892
+ok   test861
+ok   test870
+ok   test860
+ok   test872
+ok   test880
+ok   test881
+ok   test850
+ok   test851
+ok   test852
+ok   test641
+ok   test642
+ok   test643
+ok   test644
+ok   test645
+ok   test646
+ok   test871
+ok   test1081
+ok   test1080
+...  test1091 failed beside others, will run again alone
+ok   test900
+ok   test1090
+ok   test902
+ok   test901
+ok   test903
+ok   test905
+ok   test904
+ok   test907
+ok   test906
+ok   test1000
+ok   test908
+ok   test1001
+ok   test1002
+ok   test1020
+ok   test1021
+ok   test1022
+ok   test1023
+ok   test1024
+ok   test950
+ok   test951
+ok   test1003
+ok   test952
+ok   test953
+ok   test954
+ok   test956
+ok   test955
+ok   test957
+ok   test958
+ok   test960
+ok   test959
+ok   test961
+ok   test1041
+ok   test1040
+ok   test1042
+ok   test1060
+ok   test1043
+ok   test1062
+ok   test1250
+ok   test1061
+ok   test1120
+ok   test1251
+ok   test1100
+ok   test1121
+ok   test1102
+ok   test1101
+ok   test1180
+ok   test1182
+ok   test1183
+ok   test1181
+ok   test1200
+ok   test1201
+ok   test1202
+ok   test1241
+ok   test1140
+ok   test1141
+ok   test1160
+ok   test1240
+ok   test1161
+ok   test1162
+ok   test1310
+...  test1281 failed beside others, will run again alone
+ok   test1280
+ok   test1291
+ok   test1290
+ok   test1292
+ok   test1293
+ok   test1295
+ok   test1298
+ok   test1294
+ok   test1299
+ok   test1300
+ok   test1302
+ok   test1304
+ok   test1301
+ok   test1305
+ok   test1103
+ok   test1104
+ok   test1311
+ok   test1370
+ok   test1371
+ok   test1372
+ok   test1306
+ok   test1373
+ok   test1375
+ok   test1374
+ok   test1261
+ok   test1260
+ok   test1262
+ok   test1264
+ok   test1263
+ok   test1380
+ok   test1382
+ok   test1381
+ok   test1383
+ok   test1385
+...  test1320 failed beside others, will run again alone
+ok   test1321
+...  test1322 failed beside others, will run again alone
+ok   test1323
+ok   test1122
+ok   test1384
+ok   test1123
+ok   test1340
+ok   test1124
+ok   test1342
+ok   test1386
+ok   test1341
+ok   test1350
+ok   test1387
+ok   test1351
+ok   test1352
+ok   test1354
+ok   test1410
+ok   test1353
+ok   test1412
+ok   test1411
+ok   test1413
+ok   test1414
+ok   test1415
+ok   test1440
+ok   test1416
+ok   test1441
+ok   test1442
+ok   test1444
+ok   test1443
+ok   test1445
+ok   test1446
+ok   test1430
+ok   test1447
+ok   test1432
+ok   test1431
+ok   test1434
+ok   test1433
+ok   test1436
+ok   test1435
+ok   test1437
+ok   test1401
+ok   test1400
+ok   test1403
+ok   test1402
+ok   test1404
+ok   test1420
+ok   test1421
+ok   test1405
+ok   test1423
+ok   test1422
+ok   test1425
+ok   test1424
+ok   test1265
+ok   test1266
+ok   test1426
+ok   test1267
+ok   test1360
+ok   test1343
+ok   test1362
+ok   test1361
+ok   test1364
+...  test1363 failed beside others, will run again alone
+ok   test1365
+ok   test1367
+...  test1366 failed beside others, will run again alone
+...  test1369 failed beside others, will run again alone
+ok   test1330
+ok   test1368
+ok   test1332
+ok   test1331
+ok   test1334
+ok   test1335
+ok   test1336
+ok   test1337
+ok   test1333
+ok   test1339
+ok   test1450
+ok   test1451
+ok   test1452
+ok   test1453
+ok   test1454
+ok   test1455
+ok   test1338
+ok   test1457
+ok   test1390
+ok   test1500
+ok   test1501
+ok   test1163
+ok   test1164
+ok   test1165
+ok   test1456
+ok   test1167
+ok   test1750
+ok   test1751
+ok   test1700
+ok   test1600
+ok   test1166
+ok   test1800
+ok   test1801
+ok   test1803
+ok   test1804
+ok   test1900
+ok   test1802
+ok   test1901
+ok   test1903
+ok   test1850
+ok   test1851
+ok   test1852
+ok   test1930
+ok   test1931
+ok   test1932
+ok   test1933
+ok   test2060
+ok   test1904
+ok   test2061
+ok   test2066
+ok   test2072
+ok   test2070
+ok   test2020
+ok   test2022
+ok   test2021
+ok   test2023
+ok   test2081
+ok   test2085
+ok   test2086
+ok   test2080
+ok   test2001
+ok   test2002
+ok   test2100
+ok   test2101
+ok   test2105
+ok   test2000
+ok   test2110
+ok   test2106
+ok   test2111
+ok   test2040
+ok   test2041
+ok   test2042
+ok   test2200
+ok   test2050
+ok   test2043
+ok   test2120
+ok   test2121
+ok   test2125
+ok   test2051
+ok   test2130
+ok   test2132
+ok   test2220
+ok   test2221
+ok   test2222
+ok   test2223
+ok   test2240
+ok   test2224
+ok   test2241
+ok   test2140
+ok   test2141
+ok   test2142
+ok   test2143
+ok   test2242
+ok   test2144
+ok   test2145
+ok   test2147
+ok   test2146
+ok   test2440
+ok   test2420
+ok   test2301
+ok   test2302
+ok   test2303
+ok   test2300
+ok   test2304
+ok   test2500
+ok   test2305
+ok   test2502
+ok   test2503
+ok   test2504
+ok   test2501
+ok   test2550
+ok   test2505
+ok   test2551
+ok   test2553
+ok   test2554
+ok   test2555
+ok   test2600
+ok   test2552
+ok   test2602
+ok   test2601
+ok   test2603
+ok   test2650
+ok   test2604
+ok   test2651
+ok   test2800
+ok   test2801
+ok   test2850
+ok   test2851
+ok   test2853
+ok   test2852
+ok   test2750
+ok   test2751
+ok   test2753
+ok   test2752
+ok   test2701
+ok   test2702
+ok   test2703
+ok   test2700
+ok   test2960
+ok   test2704
+ok   test2962
+ok   test2930
+ok   test2931
+ok   test2932
+ok   test2933
+ok   test2900
+ok   test2901
+ok   test2961
+ok   test2902
+FAIL test161 (alone)
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at exports.start (/root/w/repo/test/rig/lib.js:11:34)
+    at /root/w/repo/test/test161.js:17:19
+    at Object.<anonymous> (/root/w/repo/test/test161.js:54:3) {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test305 (alone)
+copied cards/shared.js -> www/card/shared.js
+copied cards/share-card.js -> www/card/share-card.js
+copied cards/calculators.js -> www/card/calculators.js
+copied cards/journal.js -> www/card/journal.js
+copied cards/applayout.js -> www/card/applayout.js
+copied cards/phototimeline.js -> www/card/phototimeline.js
+copied cards/animal-room-cards.js -> www/card/animal-room-cards.js
+FAIL test305 browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at exports.start (/root/w/repo/test/rig/lib.js:11:34)
+    at /root/w/repo/test/test305.js:15:21
+    at Object.<anonymous> (/root/w/repo/test/test305.js:52:3) {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test495 (alone)
+copied cards/shared.js -> www/card/shared.js
+copied cards/share-card.js -> www/card/share-card.js
+copied cards/calculators.js -> www/card/calculators.js
+copied cards/journal.js -> www/card/journal.js
+copied cards/applayout.js -> www/card/applayout.js
+copied cards/phototimeline.js -> www/card/phototimeline.js
+copied cards/animal-room-cards.js -> www/card/animal-room-cards.js
+FAIL test495 browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at exports.start (/root/w/repo/test/rig/lib.js:11:34)
+    at /root/w/repo/test/test495.js:16:21
+    at Object.<anonymous> (/root/w/repo/test/test495.js:52:3) {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test496 (alone)
+╚════════════════════════════════════════════════════════════╝
+    at exports.start (/root/w/repo/test/rig/lib.js:11:34)
+    at /root/w/repo/test/test495.js:16:21
+    at Object.<anonymous> (/root/w/repo/test/test495.js:52:3) {
+  log: [],
+  name: 'Error'
+}
+
+    at /root/w/repo/test/test496.js:12:10
+    at Object.<anonymous> (/root/w/repo/test/test496.js:38:3)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+FAIL test518 (alone)
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at /root/w/repo/test/test518.js:12:28 {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test520 (alone)
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at /root/w/repo/test/test520.js:53:28 {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test521 (alone)
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at /root/w/repo/test/test521.js:11:28 {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test522 (alone)
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at /root/w/repo/test/test522.js:14:28 {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test523 (alone)
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at /root/w/repo/test/test523.js:18:28 {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test732 (alone)
+copied cards/shared.js -> www/card/shared.js
+copied cards/share-card.js -> www/card/share-card.js
+copied cards/calculators.js -> www/card/calculators.js
+copied cards/journal.js -> www/card/journal.js
+copied cards/applayout.js -> www/card/applayout.js
+copied cards/phototimeline.js -> www/card/phototimeline.js
+copied cards/animal-room-cards.js -> www/card/animal-room-cards.js
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at exports.start (/root/w/repo/test/rig/lib.js:11:34)
+    at /root/w/repo/test/test732.js:9:19
+    at Object.<anonymous> (/root/w/repo/test/test732.js:51:3) {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test711 (alone)
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at /root/w/repo/test/test711.js:31:28 {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test820 (alone)
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at rig (/root/w/repo/test/fold-rig.js:8:28) {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test821 (alone)
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at rig (/root/w/repo/test/fold-rig.js:8:28) {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test822 (alone)
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at rig (/root/w/repo/test/fold-rig.js:8:28) {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test1091 (alone)
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at /root/w/repo/test/test1091.js:66:34
+    at Object.<anonymous> (/root/w/repo/test/test1091.js:93:3) {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test1281 (alone)
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at /root/w/repo/test/test1281.js:54:34
+    at Object.<anonymous> (/root/w/repo/test/test1281.js:109:3) {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test1320 (alone)
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at /root/w/repo/test/test1320.js:16:28 {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test1322 (alone)
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at /root/w/repo/test/test1322.js:15:28
+    at Object.<anonymous> (/root/w/repo/test/test1322.js:67:3) {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test1363 (alone)
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at bigText (/root/w/repo/test/test1363.js:21:51)
+    at async /root/w/repo/test/test1363.js:154:3 {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test1366 (alone)
+browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at /root/w/repo/test/test1366.js:79:30 {
+  log: [],
+  name: 'Error'
+}
+
+FAIL test1369 (alone)
+ok - Unarchive brings it back with its checks
+ok - a renamed colony keeps its checklist (✅ Saved: Zebra Isopods · Renamed From Zebra · 4 Log Entries Moved)
+ok - and its steps still check under the new name
+ok - a step on a colony that's gone says so
+ok - Start on a colony that's gone says so
+ok - a second offer keeps the checklist it has
+ok - adding the same name again leaves it (⚠️ Zebra Isopods Is Already A Bin)
+ok - Start keeps a newer build's fields
+ok - checking keeps unknown step fields, and a step this build doesn't know checks too
+ok - Dismiss keeps them
+ok - Dismiss then Undo: back as it was
+ok - a broken checklist shows ⚠️ Can't Show This One, and the rest of the popup works
+ok - a checklist that isn't one shows nothing
+ok - odd dates and days still draw the step
+FAIL - browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at /root/w/repo/test/test1369.js:138:31
+
+EXIT 1

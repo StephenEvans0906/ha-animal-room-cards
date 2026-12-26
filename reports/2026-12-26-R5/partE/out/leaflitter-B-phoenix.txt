@@ -1,0 +1,21 @@
+PASS  B America/Phoenix set {"days":[2,7],"mode":"earlier"}: moved dates are care days
+PASS  B America/Phoenix set {"days":[2,7],"mode":"earlier"}: within 6 days of the real date (no drift)
+PASS  B America/Phoenix set {"days":[2,7],"mode":"earlier"}: an on-time job is never made late
+PASS  B America/Phoenix set {"days":[2,7],"mode":"earlier"}: short schedules and Keep Exact Date stay exact
+PASS  B America/Phoenix set {"days":[2,7],"mode":"earlier"}: quarantine never moves; nothing moves when off
+PASS  B America/Phoenix set {"days":[7],"mode":"earlier"}: moved dates are care days
+PASS  B America/Phoenix set {"days":[7],"mode":"earlier"}: within 6 days of the real date (no drift)
+PASS  B America/Phoenix set {"days":[7],"mode":"earlier"}: an on-time job is never made late
+PASS  B America/Phoenix set {"days":[7],"mode":"earlier"}: short schedules and Keep Exact Date stay exact
+PASS  B America/Phoenix set {"days":[7],"mode":"earlier"}: quarantine never moves; nothing moves when off
+PASS  B America/Phoenix set {"days":[6],"mode":"closest"}: moved dates are care days
+PASS  B America/Phoenix set {"days":[6],"mode":"closest"}: within 6 days of the real date (no drift)
+PASS  B America/Phoenix set {"days":[6],"mode":"closest"}: an on-time job is never made late
+PASS  B America/Phoenix set {"days":[6],"mode":"closest"}: short schedules and Keep Exact Date stay exact
+PASS  B America/Phoenix set {"days":[6],"mode":"closest"}: quarantine never moves; nothing moves when off
+PASS  B America/Phoenix Maintenance Days off (control): moved dates are care days
+PASS  B America/Phoenix Maintenance Days off (control): within 6 days of the real date (no drift)
+PASS  B America/Phoenix Maintenance Days off (control): an on-time job is never made late
+PASS  B America/Phoenix Maintenance Days off (control): short schedules and Keep Exact Date stay exact
+PASS  B America/Phoenix Maintenance Days off (control): quarantine never moves; nothing moves when off
+ALL PASS (America/Phoenix)

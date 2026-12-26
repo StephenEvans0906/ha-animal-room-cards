@@ -1,0 +1,16 @@
+== wrong types: toast "✅ Added Luna With 3 Entries"
+   Animals list: "🐾LunaFeed Overdue Since Dec 9›"
+   overview: "🐾📷 Add A PhotoFeed Overdue Since Dec 9🍽️Fed🙅Refused⚖️Weigh🐍Shed💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast Fed3 Weeks AgoFeedingEvery 7 DaysLast Shed3 Weeks AgoWeightNot Weighed YetShedsLast "
+   growth: "🐾📷 Add A PhotoFeed Overdue Since Dec 9🍽️Fed🙅Refused⚖️Weigh🐍Shed💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsWeightNo weights yet. Tap Weigh to start the chart.Sheds1 Shed LoggedLast Shed 3 Weeks Ag"
+   history: "🐾📷 Add A PhotoFeed Overdue Since Dec 9🍽️Fed🙅Refused⚖️Weigh🐍Shed💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsDec 3Shed · 5✏️✕Dec 2Fed✏️✕Dec 1Weighed✏️✕"
+   details: "🐾📷 Add A PhotoFeed Overdue Since Dec 9🍽️Fed🙅Refused⚖️Weigh🐍Shed💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsTypeOtherFeedingEvery 7 DaysWeightTrackedAcquiredDec 24, 2026Breeder / SourceHand-Over Re"
+   Today drew 101 chars; errors []
+   stored: {"archived":false,"acquired":"2026-12-24","added":"2026-12-24","source":"Hand-Over Records","id":"luna","name":"Luna","updated":1798149600000,"v":1}
+== unknown entry types: toast "✅ Added Luna With 0 Entries"
+   Animals list: "🐍LunaBall PythonNo Feeds Logged Yet›"
+   overview: "🐍📷 Add A PhotoNo Feeds Logged YetBall Python🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 7 DaysLast ShedNot YetWeightNot Weighed Yet"
+   growth: "🐍📷 Add A PhotoNo Feeds Logged YetBall Python🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsWeightNo weights yet. Tap Weigh to start the chart.ShedsNo sheds logged ye"
+   history: "🐍📷 Add A PhotoNo Feeds Logged YetBall Python🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsNothing Logged Yet For This Animal"
+   details: "🐍📷 Add A PhotoNo Feeds Logged YetBall Python🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsSpeciesBall PythonTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredDec 24,"
+   Today drew 43 chars; errors []
+   stored: {"archived":false,"acquired":"2026-12-24","added":"2026-12-24","species":"Ball Python","source":"Hand-Over Records","id":"luna","name":"Luna","updated":1798149600000,"v":1}

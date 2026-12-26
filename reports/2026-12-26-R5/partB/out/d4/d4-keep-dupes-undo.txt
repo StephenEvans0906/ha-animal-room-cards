@@ -1,0 +1,18 @@
+ok   a 10-minute datalog is dense and keeps One Per Hour by default (thin hour)
+ok   One Per Hour: 72 tests for 3 days (72)
+ok   each hour keeps its first reading (:00)
+ok   newest-first file: the same 72, still the first in each hour (72, 00:00,01:00)
+ok   One Per Day: 3 tests at 00:00 (3)
+ok   Every Reading: 432 (432)
+ok   summary says what was left out (1 Tank (1 New) · 144 Readings In 72 Water Tests · 360 Tests Left Out: One Per Hour)
+ok   the same file again: nothing new (new 0, dupes 72)
+ok   the same file with Every Reading after One Per Hour: only the 360 not kept before (360)
+ok   an updated export with one more day: only that day's 144 (144)
+ok   tank renamed to "Display Reef", the next export (one more day) brings only the new day (24 new, 48 duplicates; tests on the tank now 72 (expected 72))
+ok   import into the phone's Reef 40 (adds ORP to its values)
+ok   Undo: both entries ("")
+ok   Undo puts the tank's water values back (undefined vs undefined)
+ok   and leaves deletion markers for the sync
+ok   Undo refused once something is logged on the imported tank (⚠️ Not Undone: Something Was Logged On An Imported Tank Since)
+ok   the second import (into the tank the first made) undoes alone ({"ok":true,"ops":[{"op":"remove","list":"log","uid":"u1171"},{"op":"add","list":"deleted","summary":"app-1798135199996","description":"{\"id\":\"app-1798135199996\",\"list\":\"log\",\"deleted\":1798135200009,\"summary\":\"2026-12-19 · Frag · Test\",\"v\":1}"}],"removed":1})
+all ok

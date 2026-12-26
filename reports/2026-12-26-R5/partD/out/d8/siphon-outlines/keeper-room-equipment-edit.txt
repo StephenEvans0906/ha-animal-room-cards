@@ -1,0 +1,30 @@
+  # Edit RO/DI Cartridges
+  [Close]
+[✓ Replaced Today]
+Name
+  [input: Name = "RO/DI Cartridges"]
+  Kind
+    [select: KindRO/DI UnitAir PumpBattery Backup / UPSSumpCO2 CylinderWater PumpOt = RO/DI Unit]
+  Button Says
+    [select: Button SaysCleanedRefilledReplacedChangedBulb ChangedCheckedServicedDo = Replaced]
+  Every
+    [input: Every = "6"]
+  Every Unit
+    [select: Every UnitDaysWeeksMonths = Months]
+  Or After (Gallons)
+    [input: Or After (Gallons) = "200"]
+  Counts the gallons of every water change and top off logged since, from all tanks.
+  Last Done
+    [input: Last Done = "2026-06-01"]
+  [summary: More]
+    Bought On
+      [input: Bought On]
+    Price $
+      [input: Price $]
+    Warranty Until
+      [input: Warranty Until = "2027-05-01"]
+  Note (Optional)
+    [input: Note (Optional)]
+  [Cancel]
+  [Save]
+  [Delete]

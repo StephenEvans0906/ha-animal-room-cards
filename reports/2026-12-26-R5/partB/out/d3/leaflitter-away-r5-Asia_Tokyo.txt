@@ -1,0 +1,49 @@
+PASS  Asia/Tokyo year end 2026-12-29: no reminder on trip days 2026-12-30..2027-01-02
+PASS  Asia/Tokyo year end 2026-12-29: each reminder at its wall-clock hour
+PASS  Asia/Tokyo year end 2026-12-29: widget has nothing on trip days
+INFO  year end 2026-12-29: the widget counts colonies (3), Today's badge counts tasks (9): by design
+INFO  year end 2026-12-29: widget rows [name, days late] [["Cubaris",21],["Rubber Ducky",21],["Zebra",21]]
+PASS  Asia/Tokyo year end 2026-12-31: Today has the Away card and nothing Late
+PASS  Asia/Tokyo year end 2026-12-31: badge 0
+PASS  Asia/Tokyo year end 2026-12-31: Colonies shows nothing Late/Overdue
+PASS  Asia/Tokyo year end 2026-12-31: no reminder on trip days 2026-12-30..2027-01-02
+PASS  Asia/Tokyo year end 2026-12-31: each reminder at its wall-clock hour
+PASS  Asia/Tokyo year end 2026-12-31: widget has nothing on trip days
+PASS  Asia/Tokyo year end 2027-01-01: Today has the Away card and nothing Late
+PASS  Asia/Tokyo year end 2027-01-01: badge 0
+PASS  Asia/Tokyo year end 2027-01-01: Colonies shows nothing Late/Overdue
+PASS  Asia/Tokyo year end 2027-01-01: no reminder on trip days 2026-12-30..2027-01-02
+PASS  Asia/Tokyo year end 2027-01-01: each reminder at its wall-clock hour
+PASS  Asia/Tokyo year end 2027-01-01: widget has nothing on trip days
+PASS  Asia/Tokyo year end 2027-01-03: no reminder on trip days 2026-12-30..2027-01-02
+PASS  Asia/Tokyo year end 2027-01-03: each reminder at its wall-clock hour
+PASS  Asia/Tokyo year end 2027-01-03: widget has nothing on trip days
+INFO  year end 2027-01-03: the widget counts colonies (3), Today's badge counts tasks (9): by design
+INFO  year end 2027-01-03: widget rows [name, days late] [["Cubaris",0],["Rubber Ducky",0],["Zebra",0]]
+PASS  Asia/Tokyo year end 2027-01-04: no reminder on trip days 2026-12-30..2027-01-02
+PASS  Asia/Tokyo year end 2027-01-04: each reminder at its wall-clock hour
+PASS  Asia/Tokyo year end 2027-01-04: widget has nothing on trip days
+INFO  year end 2027-01-04: the widget counts colonies (3), Today's badge counts tasks (9): by design
+INFO  year end 2027-01-04: widget rows [name, days late] [["Cubaris",1],["Rubber Ducky",1],["Zebra",1]]
+PASS  Asia/Tokyo one-day trip 2026-12-27: no reminder on trip days 2026-12-28..2026-12-28
+PASS  Asia/Tokyo one-day trip 2026-12-27: each reminder at its wall-clock hour
+PASS  Asia/Tokyo one-day trip 2026-12-27: widget has nothing on trip days
+INFO  one-day trip 2026-12-27: the widget counts colonies (3), Today's badge counts tasks (8): by design
+INFO  one-day trip 2026-12-27: widget rows [name, days late] [["Cubaris",19],["Rubber Ducky",19],["Zebra",19]]
+PASS  Asia/Tokyo one-day trip 2026-12-28: Today has the Away card and nothing Late
+PASS  Asia/Tokyo one-day trip 2026-12-28: badge 0
+PASS  Asia/Tokyo one-day trip 2026-12-28: Colonies shows nothing Late/Overdue
+PASS  Asia/Tokyo one-day trip 2026-12-28: no reminder on trip days 2026-12-28..2026-12-28
+PASS  Asia/Tokyo one-day trip 2026-12-28: each reminder at its wall-clock hour
+PASS  Asia/Tokyo one-day trip 2026-12-28: widget has nothing on trip days
+PASS  Asia/Tokyo one-day trip 2026-12-29: no reminder on trip days 2026-12-28..2026-12-28
+PASS  Asia/Tokyo one-day trip 2026-12-29: each reminder at its wall-clock hour
+PASS  Asia/Tokyo one-day trip 2026-12-29: widget has nothing on trip days
+INFO  one-day trip 2026-12-29: the widget counts colonies (3), Today's badge counts tasks (9): by design
+INFO  one-day trip 2026-12-29: widget rows [name, days late] [["Cubaris",0],["Rubber Ducky",0],["Zebra",0]]
+FAIL  Asia/Tokyo a colony left off the Pet Sitter Sheet (Zebra) still shows on Today while away  ->  ha-card { padding: 16px; } .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; } @media (max-width: 560px) { .head { flex-direction: column
+PASS  Asia/Tokyo edited under way: the sheet keeps the trip's Leave date mid-trip
+PASS  Asia/Tokyo edited under way: the new Back date is saved (2026-12-31)
+PASS  Asia/Tokyo edited under way: no reminder up to Dec 30
+
+Asia/Tokyo: 36 passed, 1 failed

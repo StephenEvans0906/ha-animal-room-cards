@@ -1,0 +1,22 @@
+  # Add A Pump Line
+  [Close]
+Planted Community
+Product
+  [input: Product]
+  mL Per Dose
+    [input: mL Per Dose]
+  Doses A Day
+    [input: Doses A Day = "1"]
+Days It Doses
+  [Sun (pressed)]
+  [Mon (pressed)]
+  [Tue (pressed)]
+  [Wed (pressed)]
+  [Thu (pressed)]
+  [Fri (pressed)]
+  [Sat (pressed)]
+Start Date
+  [input: Start Date = "2026-12-20"]
+Doses from the start date up to today are counted off the bottle (after its New Bottle or mL Left).
+  [Cancel]
+  [Save]

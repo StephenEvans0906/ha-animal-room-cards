@@ -1,0 +1,67 @@
+  # Pet Sitter Sheet
+  [Close]
+  One sheet for whoever looks after your colonies while you're away: what to feed, on which days, what to check, and who t
+    # Dates Away
+      Leave
+        [input: Leave = "2026-12-25"]
+      Back
+        [input: Back = "2026-12-31"]
+    6 days with the sitter: Fri, Dec 25 – Wed, Dec 30. Back Thu, Dec 31 is your first day home.
+      [input: Pause Today And Reminders While I'm Away ☐]
+      Pause Today And Reminders While I'm Away
+    Care that falls due on these days shows the day you're back, not as missed.
+    # Include
+      [Armadillidium Maculatum E (pressed)]
+      [Armadillidium Maculatum L]
+      [Armadillidium Maculatum S]
+      [Armadillidium Vulgare Magic Potion B]
+      [Armadillidium Vulgare Magic Potion I]
+      [Armadillidium Vulgare Magic Potion P]
+      [Cubaris Murina Papaya D]
+      [Cubaris Murina Papaya K]
+      [Cubaris Murina Papaya R]
+      [Dairy Cow]
+      [Porcellio Dilatatus Giant Canyon F]
+      [Porcellio Dilatatus Giant Canyon M]
+      [Porcellio Dilatatus Giant Canyon T]
+      [Porcellio Laevis Dairy Cow A]
+      [Porcellio Laevis Dairy Cow H]
+      [Porcellio Laevis Dairy Cow O]
+      [Porcellio Laevis Dairy Cow V]
+      [Porcellio Scaber Orange C]
+      [Porcellio Scaber Orange J]
+      [Porcellio Scaber Orange Q]
+      [Porcellionides Pruinosus Powder Orange G]
+      [Porcellionides Pruinosus Powder Orange N]
+      [Porcellionides Pruinosus Powder Orange U]
+      [Powder Orange]
+      [Rubber Ducky]
+      [Pick All]
+      [Pick None]
+    # Contacts
+      Your Name
+        [input: Your Name]
+      Your Phone
+        [input: Your Phone]
+      Backup Contact
+        [input: Backup Contact]
+      Backup Phone
+        [input: Backup Phone]
+      Breeder Or Shop
+        [input: Breeder Or Shop]
+      Breeder Or Shop Phone
+        [input: Breeder Or Shop Phone]
+    # Notes For The Sitter
+    Where the food is, the door code, anything else.
+    [textarea: Where the food is, the door code, anything else.]
+      [summary: Notes For Each Colony]
+      [Save Details]
+    # Preview
+      [Previous Page (disabled)]
+      Page 1 Of 2
+      [Next Page]
+    # Share
+      [Share PDF]
+      [Share Image]
+      [Copy As Text]
+    The PDF has a day-by-day checklist page to print.

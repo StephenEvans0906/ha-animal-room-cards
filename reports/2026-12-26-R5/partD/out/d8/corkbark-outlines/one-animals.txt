@@ -1,0 +1,22 @@
+    # Corkbark
+      [Search]
+      [➕ Animal]
+    [1 Animal All Caught Up]
+      🎉 Noodle Is In
+      Log things as they happen. Today shows what's due next.
+        [🍽️ Fed Today]
+        [⚖️ Weigh]
+        [📷 Add A Photo]
+        [Got It]
+      [Noodle No Feeds Logged Yet]
+  [Log Something]
+    [Animals]
+    [Today]
+    [Log]
+    [Money]
+    [More]
+  ✅ Added Noodle
+  [Undo]
+  [Arrival Checklist]
+[input: ]
+[input: ]

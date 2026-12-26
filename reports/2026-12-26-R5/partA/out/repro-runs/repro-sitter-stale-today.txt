@@ -1,0 +1,10 @@
+1. Bo is due Apr 27, today May 10: {"due":1,"late":true,"away":false,"status":"late"}
+   toast: ✅ Sitter Details Saved
+2. Pet Sitter Sheet saved: May 8 – May 14 (today is on the trip); Today: {"due":0,"late":false,"away":true,"status":"ok"}
+   the phone reminders still scheduled (the last plan the app gave the phone): 2026-05-14, 2026-05-15, 2026-05-16
+   the plan for the saved trip would be: 2026-05-14, 2026-05-15, 2026-05-16
+3. after any redraw (R.refresh(), as a restart or the next save does), the same saved data: {"due":0,"late":false,"away":true,"status":"ok"}
+   toast: ✅ Sitter Details Saved
+4. dates changed to May 1 – May 5 (the trip is over); Today: {"due":1,"late":true,"away":false,"status":"late"}
+5. after a redraw: {"due":1,"late":true,"away":false,"status":"late"}
+SAME: not reproduced

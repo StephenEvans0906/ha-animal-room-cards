@@ -1,0 +1,37 @@
+  # Log For Sample: Noodle
+  [Close]
+Animal
+  [select: AnimalSample: MangoSample: NoodleSample: AzulZiggyBiscuitPicklesMangoO = Sample: Noodle]
+What Happened
+  [Fed]
+  [Refused]
+  [Weight]
+  [Shed]
+  [In Blue]
+  [Care]
+  [Waste]
+  [Handled]
+  [Cleaned]
+  [Vet]
+  [Medication]
+  [Paired]
+  [Clutch Laid]
+  [Temp / Humidity (pressed)]
+  [Note]
+Taken
+  [Day (pressed)]
+  [Night]
+  Temp (°F)
+    (Optional)
+    [input: Temp (°F) (Optional)]
+  Humidity (%)
+    (Optional)
+    [input: Humidity (%) (Optional)]
+Targets: Day Temp 78–82°F · Basking Temp 88–92°F · Day Humidity 55–65%
+  Date
+    [input: Date = "2026-12-24"]
+Note
+  (Optional)
+  [textarea: Note (Optional)]
+  [Cancel]
+  [Save]

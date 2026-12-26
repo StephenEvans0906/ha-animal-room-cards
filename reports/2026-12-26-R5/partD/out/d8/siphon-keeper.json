@@ -1,0 +1,851 @@
+{
+ "tanks": {
+  "top": "(page)",
+  "controls": 26,
+  "words": 120,
+  "lines": 27,
+  "a11y": [],
+  "headings": [
+   "h1 Siphon: Tanks"
+  ],
+  "ms": 3946
+ },
+ "tanks-menu": {
+  "top": "div#amenu.amenu \"Log A PurchaseLog A SaleChange All Shrim\"",
+  "controls": 10,
+  "words": 25,
+  "lines": 10,
+  "a11y": [
+   {
+    "kind": "popup-role",
+    "msg": "an open popup without role=dialog",
+    "el": "div#amenu.amenu \"Log A PurchaseLog A SaleChange All Shrim\""
+   }
+  ],
+  "headings": [
+   "h1 Siphon: Tanks"
+  ],
+  "ms": 3388
+ },
+ "sort-tanks": {
+  "top": "div.modal \"Sort Tanks Photos FirstName A–ZNext Due \"",
+  "controls": 7,
+  "words": 15,
+  "lines": 8,
+  "a11y": [],
+  "headings": [
+   "h2 Sort Tanks"
+  ],
+  "ms": 3649
+ },
+ "search": {
+  "top": "div.modal \"Search\"",
+  "controls": 2,
+  "words": 1,
+  "lines": 3,
+  "a11y": [],
+  "headings": [
+   "h2 Search"
+  ],
+  "ms": 3013
+ },
+ "add-tank": {
+  "top": "div.modal.newtank \"Add A TankSave Basics Name GroupFishAmph\"",
+  "controls": 39,
+  "words": 102,
+  "lines": 65,
+  "a11y": [],
+  "headings": [
+   "h2 Add A Tank"
+  ],
+  "ms": 8380
+ },
+ "tank-overview": {
+  "top": "div.modal.tpage \"Planted Community Planted Community40 ga\"",
+  "controls": 27,
+  "words": 204,
+  "lines": 79,
+  "a11y": [
+   {
+    "kind": "popup-outside-modal",
+    "msg": "aria-modal popup, but 1 controls outside it are drawn and not inert/hidden (TalkBack may still reach them; anything visibly part of the popup is not announced as in it)",
+    "el": "button#tpfab.xfab.tpx \"Log\""
+   }
+  ],
+  "headings": [
+   "h1 Planted Community",
+   "h2 Equipment",
+   "h2 Status",
+   "h2 Tank Details"
+  ],
+  "ms": 5733
+ },
+ "tank-menu": {
+  "top": "div.modal.tpage \"Planted Community Planted Community40 ga\"",
+  "controls": 27,
+  "words": 204,
+  "lines": 79,
+  "a11y": [
+   {
+    "kind": "popup-focus",
+    "msg": "focus is not inside the open popup",
+    "el": "button#buyopen \"Log A Purchase\""
+   }
+  ],
+  "headings": [
+   "h1 Planted Community",
+   "h2 Equipment",
+   "h2 Status",
+   "h2 Tank Details"
+  ],
+  "ms": 6222
+ },
+ "tank-water": {
+  "top": "div.modal.tpage \"Planted Community Planted Community40 ga\"",
+  "controls": 22,
+  "words": 132,
+  "lines": 52,
+  "a11y": [
+   {
+    "kind": "popup-outside-modal",
+    "msg": "aria-modal popup, but 1 controls outside it are drawn and not inert/hidden (TalkBack may still reach them; anything visibly part of the popup is not announced as in it)",
+    "el": "button#tpfab.xfab.tpx \"Log\""
+   }
+  ],
+  "headings": [
+   "h1 Planted Community",
+   "h2 Last Test"
+  ],
+  "ms": 5718
+ },
+ "tank-water-overlay": {
+  "top": "div.modal.tpage \"Planted Community Planted Community40 ga\"",
+  "controls": 22,
+  "words": 133,
+  "lines": 52,
+  "a11y": [
+   {
+    "kind": "popup-outside-modal",
+    "msg": "aria-modal popup, but 1 controls outside it are drawn and not inert/hidden (TalkBack may still reach them; anything visibly part of the popup is not announced as in it)",
+    "el": "button#tpfab.xfab.tpx \"Log\""
+   }
+  ],
+  "headings": [
+   "h1 Planted Community",
+   "h2 Last Test"
+  ],
+  "ms": 6220
+ },
+ "tank-livestock": {
+  "top": "div.modal.tpage \"Planted Community Planted Community40 ga\"",
+  "controls": 25,
+  "words": 182,
+  "lines": 52,
+  "a11y": [
+   {
+    "kind": "popup-outside-modal",
+    "msg": "aria-modal popup, but 1 controls outside it are drawn and not inert/hidden (TalkBack may still reach them; anything visibly part of the popup is not announced as in it)",
+    "el": "button#tpfab.xfab.tpx \"Log\""
+   }
+  ],
+  "headings": [
+   "h1 Planted Community",
+   "h2 Livestock ⓘ",
+   "h2 Losses",
+   "h2 Breeding",
+   "h2 Plants"
+  ],
+  "ms": 6066
+ },
+ "tank-photos": {
+  "error": "not found: #tt-photos"
+ },
+ "tank-log": {
+  "top": "div.modal.tpage \"Planted Community Planted Community40 ga\"",
+  "controls": 36,
+  "words": 265,
+  "lines": 57,
+  "a11y": [],
+  "headings": [
+   "h1 Planted Community",
+   "h2 Log Something",
+   "h2 Recent"
+  ],
+  "ms": 5978
+ },
+ "edit-tank": {
+  "top": "div.modal \"Edit Planted CommunitySave Basics Name G\"",
+  "controls": 21,
+  "words": 47,
+  "lines": 31,
+  "a11y": [],
+  "headings": [
+   "h2 Edit Planted Community"
+  ],
+  "ms": 10815
+ },
+ "edit-tank-dose": {
+  "top": "div.modal \"Edit Planted CommunitySave Basics Name G\"",
+  "controls": 139,
+  "words": 622,
+  "lines": 221,
+  "a11y": [],
+  "headings": [
+   "h2 Edit Planted Community"
+  ],
+  "ms": 14982
+ },
+ "move-livestock": {
+  "top": "div.modal.small \"Move Livestock From Planted Community De\"",
+  "controls": 7,
+  "words": 49,
+  "lines": 13,
+  "a11y": [],
+  "headings": [
+   "h2 Move Livestock"
+  ],
+  "ms": 4385
+ },
+ "share-tank": {
+  "top": "div.modal.small \".shprev { margin: 8px 0 10px; text-align\"",
+  "controls": 22,
+  "words": 53,
+  "lines": 29,
+  "a11y": [],
+  "headings": [
+   "h2 Share Tank"
+  ],
+  "ms": 6221
+ },
+ "journal": {
+  "error": "not found: #jnopen"
+ },
+ "pet-sitter": {
+  "top": "div#sitterov \"Pet Sitter Sheet✕ One sheet for whoever \"",
+  "controls": 31,
+  "words": 322,
+  "lines": 51,
+  "a11y": [],
+  "headings": [
+   "h1 Pet Sitter Sheet",
+   "h2 Dates Away",
+   "h2 Include",
+   "h2 Contacts",
+   "h2 Notes For The Sitter",
+   "h2 Preview",
+   "h2 Share"
+  ],
+  "ms": 4231
+ },
+ "will-it-fit": {
+  "top": "div.modal.fitm \"Will It Fit?For Planted Community · Noth\"",
+  "controls": 2,
+  "words": 24,
+  "lines": 7,
+  "a11y": [],
+  "headings": [
+   "h2 Will It Fit?"
+  ],
+  "ms": 4982
+ },
+ "today": {
+  "top": "(page)",
+  "controls": 27,
+  "words": 151,
+  "lines": 40,
+  "a11y": [],
+  "headings": [
+   "h1 Today",
+   "h2 Due Now",
+   "h2 Feeding",
+   "h2 Done Today",
+   "h2 Upcoming",
+   "h3 Tomorrow",
+   "h3 Thu, Dec 24",
+   "h3 Fri, Dec 25",
+   "h3 Sat, Dec 26",
+   "h3 Sun, Dec 27"
+  ],
+  "ms": 2876
+ },
+ "log-sheet": {
+  "top": "div.modal \"Log Logging for Axolotl Tank · 40 gal Se\"",
+  "controls": 28,
+  "words": 54,
+  "lines": 31,
+  "a11y": [],
+  "headings": [
+   "h2 Log"
+  ],
+  "ms": 4168
+ },
+ "log-water-change": {
+  "top": "div.modal.tpage \"Axolotl Tank Axolotl Tank40 gal · Amphib\"",
+  "controls": 25,
+  "words": 123,
+  "lines": 42,
+  "a11y": [],
+  "headings": [
+   "h1 Axolotl Tank",
+   "h2 Log Something",
+   "h2 Recent"
+  ],
+  "ms": 5452
+ },
+ "log-water-test": {
+  "top": "div.modal.tpage \"Axolotl Tank Axolotl Tank40 gal · Amphib\"",
+  "controls": 34,
+  "words": 140,
+  "lines": 59,
+  "a11y": [],
+  "headings": [
+   "h1 Axolotl Tank",
+   "h2 Log Something",
+   "h2 Recent"
+  ],
+  "ms": 5584
+ },
+ "log-livestock": {
+  "top": "div.modal.tpage \"Axolotl Tank Axolotl Tank40 gal · Amphib\"",
+  "controls": 26,
+  "words": 127,
+  "lines": 45,
+  "a11y": [],
+  "headings": [
+   "h1 Axolotl Tank",
+   "h2 Log Something",
+   "h2 Recent"
+  ],
+  "ms": 5435
+ },
+ "log-loss": {
+  "top": "div.modal.tpage \"Axolotl Tank Axolotl Tank40 gal · Amphib\"",
+  "controls": 33,
+  "words": 137,
+  "lines": 52,
+  "a11y": [],
+  "headings": [
+   "h1 Axolotl Tank",
+   "h2 Log Something",
+   "h2 Recent"
+  ],
+  "ms": 5529
+ },
+ "log-health": {
+  "top": "div.modal.tpage \"Axolotl Tank Axolotl Tank40 gal · Amphib\"",
+  "controls": 33,
+  "words": 165,
+  "lines": 52,
+  "a11y": [],
+  "headings": [
+   "h1 Axolotl Tank",
+   "h2 Log Something",
+   "h2 Recent"
+  ],
+  "ms": 5503
+ },
+ "tank-health": {
+  "top": "div.modal.tpage \"Planted Community Planted Community40 ga\"",
+  "controls": 30,
+  "words": 233,
+  "lines": 87,
+  "a11y": [
+   {
+    "kind": "popup-outside-modal",
+    "msg": "aria-modal popup, but 1 controls outside it are drawn and not inert/hidden (TalkBack may still reach them; anything visibly part of the popup is not announced as in it)",
+    "el": "button#tpfab.xfab.tpx \"Log\""
+   }
+  ],
+  "headings": [
+   "h1 Planted Community",
+   "h2 Health",
+   "h2 Equipment",
+   "h2 Status",
+   "h2 Tank Details"
+  ],
+  "ms": 6068
+ },
+ "today-health": {
+  "top": "(page)",
+  "controls": 28,
+  "words": 164,
+  "lines": 42,
+  "a11y": [],
+  "headings": [
+   "h1 Today",
+   "h2 Due Now",
+   "h2 Feeding",
+   "h2 Health",
+   "h2 Done Today",
+   "h2 Upcoming",
+   "h3 Tomorrow",
+   "h3 Thu, Dec 24",
+   "h3 Fri, Dec 25",
+   "h3 Sat, Dec 26",
+   "h3 Sun, Dec 27"
+  ],
+  "ms": 2891
+ },
+ "tank-losses": {
+  "top": "div.modal.tpage \"Planted Community Planted Community40 ga\"",
+  "controls": 25,
+  "words": 185,
+  "lines": 54,
+  "a11y": [
+   {
+    "kind": "popup-outside-modal",
+    "msg": "aria-modal popup, but 1 controls outside it are drawn and not inert/hidden (TalkBack may still reach them; anything visibly part of the popup is not announced as in it)",
+    "el": "button#tpfab.xfab.tpx \"Log\""
+   }
+  ],
+  "headings": [
+   "h1 Planted Community",
+   "h2 Livestock ⓘ",
+   "h2 Losses",
+   "h2 Breeding",
+   "h2 Plants"
+  ],
+  "ms": 6682
+ },
+ "log-several": {
+  "top": "div.modal \"LogLogging for 12 Tanks Several TanksSel\"",
+  "controls": 31,
+  "words": 70,
+  "lines": 36,
+  "a11y": [],
+  "headings": [
+   "h2 Log"
+  ],
+  "ms": 5228
+ },
+ "money": {
+  "top": "div.modal.mmodal \"Money Purchase Sale ‹December 2026›This \"",
+  "controls": 31,
+  "words": 102,
+  "lines": 46,
+  "a11y": [
+   {
+    "kind": "popup-role",
+    "msg": "an open popup without role=dialog",
+    "el": "div.modal.mmodal \"Money Purchase Sale ‹December 2026›This \""
+   }
+  ],
+  "headings": [
+   "h2 Money"
+  ],
+  "ms": 2780
+ },
+ "money-add": {
+  "top": "div#amenu.amenu.up \"PurchaseSale\"",
+  "controls": 2,
+  "words": 2,
+  "lines": 2,
+  "a11y": [
+   {
+    "kind": "popup-role",
+    "msg": "an open popup without role=dialog",
+    "el": "div#amenu.amenu.up \"PurchaseSale\""
+   }
+  ],
+  "headings": [
+   "h2 Money"
+  ],
+  "ms": 2764
+ },
+ "purchase": {
+  "top": "div.modal.small \"Purchase For animals, pick their tank: i\"",
+  "controls": 11,
+  "words": 72,
+  "lines": 22,
+  "a11y": [],
+  "headings": [
+   "h2 Purchase"
+  ],
+  "ms": 4633
+ },
+ "sale": {
+  "top": "div.modal.small \"Sale For Which TankGeneral (No Tank)Axol\"",
+  "controls": 12,
+  "words": 60,
+  "lines": 23,
+  "a11y": [],
+  "headings": [
+   "h2 Sale"
+  ],
+  "ms": 4656
+ },
+ "breeding": {
+  "top": "div.modal.brm \"BreedingBerried NowNo berried females lo\"",
+  "controls": 8,
+  "words": 133,
+  "lines": 16,
+  "a11y": [],
+  "headings": [
+   "h2 Breeding",
+   "h3 Berried Now",
+   "h3 Expected Hatches",
+   "h3 Colony Growth In Dec"
+  ],
+  "ms": 4703
+ },
+ "plan-a-tank": {
+  "top": "div.modal.sgdm \"Stocking PlannerPick fish and invertebra\"",
+  "controls": 2,
+  "words": 46,
+  "lines": 6,
+  "a11y": [],
+  "headings": [
+   "h2 Stocking Planner",
+   "h3 Your Plans"
+  ],
+  "ms": 4174
+ },
+ "species-guide": {
+  "top": "div.modal.sgdm \"Species & Plant GuideSearch Species And \"",
+  "controls": 20,
+  "words": 90,
+  "lines": 29,
+  "a11y": [],
+  "headings": [
+   "h2 Species & Plant Guide",
+   "h3 Your Tanks' Species",
+   "h3 Your Plants",
+   "h3 Recently Viewed",
+   "h3 Browse"
+  ],
+  "ms": 4348
+ },
+ "calculators": {
+  "top": "div.modal.small \"Calculators WaterDosingMedsVolumeUnits T\"",
+  "controls": 14,
+  "words": 66,
+  "lines": 27,
+  "a11y": [],
+  "headings": [
+   "h2 Calculators"
+  ],
+  "ms": 4707
+ },
+ "export": {
+  "top": "div.modal.small \"Export Spreadsheet files (CSV) open in E\"",
+  "controls": 8,
+  "words": 46,
+  "lines": 17,
+  "a11y": [],
+  "headings": [
+   "h2 Export"
+  ],
+  "ms": 4261
+ },
+ "more": {
+  "top": "(page)",
+  "controls": 17,
+  "words": 116,
+  "lines": 26,
+  "a11y": [],
+  "headings": [
+   "h1 More",
+   "h2 More From One More Tank Studio"
+  ],
+  "ms": 3856
+ },
+ "pro-paywall": {
+  "top": "div.sheet \"Siphon Pro✕ Everything in Siphon, for ev\"",
+  "controls": 3,
+  "words": 264,
+  "lines": 22,
+  "a11y": [],
+  "headings": [
+   "h2 Siphon Pro"
+  ],
+  "ms": 3286
+ },
+ "more-pro": {
+  "top": "(page)",
+  "controls": 5,
+  "words": 27,
+  "lines": 8,
+  "a11y": [],
+  "headings": [
+   "h1 Siphon Pro"
+  ],
+  "ms": 4513
+ },
+ "phone-data-backup": {
+  "top": "(page)",
+  "controls": 8,
+  "words": 105,
+  "lines": 23,
+  "a11y": [],
+  "headings": [
+   "h1 Backup & Restore",
+   "h2 On This Phone",
+   "h2 Restore A Backup"
+  ],
+  "ms": 4558
+ },
+ "restore-paste": {
+  "top": "(page)",
+  "controls": 11,
+  "words": 108,
+  "lines": 26,
+  "a11y": [],
+  "headings": [
+   "h1 Backup & Restore",
+   "h2 On This Phone",
+   "h2 Restore A Backup"
+  ],
+  "ms": 4955
+ },
+ "more-reminders": {
+  "top": "(page)",
+  "controls": 7,
+  "words": 49,
+  "lines": 11,
+  "a11y": [],
+  "headings": [
+   "h1 Phone Reminders"
+  ],
+  "ms": 4621
+ },
+ "more-import": {
+  "top": "(page)",
+  "controls": 7,
+  "words": 92,
+  "lines": 13,
+  "a11y": [],
+  "headings": [
+   "h1 Import From A Spreadsheet"
+  ],
+  "ms": 4588
+ },
+ "quick-tips": {
+  "top": "div.sheet \"Quick Tips · 1 Of 5 Log From Anywhere Ta\"",
+  "controls": 2,
+  "words": 37,
+  "lines": 5,
+  "a11y": [],
+  "headings": [
+   "h2 Log From Anywhere"
+  ],
+  "ms": 4062
+ },
+ "help": {
+  "top": "(page)",
+  "controls": 10,
+  "words": 181,
+  "lines": 20,
+  "a11y": [],
+  "headings": [
+   "h1 Help & Feedback",
+   "h2 Help",
+   "h2 Report A Problem"
+  ],
+  "ms": 4251
+ },
+ "report-problem": {
+  "top": "div.sheet \"Report A Problem✕ What Happened? (Option\"",
+  "controls": 4,
+  "words": 122,
+  "lines": 11,
+  "a11y": [],
+  "headings": [
+   "h2 Report A Problem"
+  ],
+  "ms": 4494
+ },
+ "about-privacy": {
+  "top": "(page)",
+  "controls": 7,
+  "words": 39,
+  "lines": 12,
+  "a11y": [],
+  "headings": [
+   "h1 About"
+  ],
+  "ms": 4839
+ },
+ "shopping-list": {
+  "top": "div.modal \".sxlab { margin: 10px 0 4px; font-weight\"",
+  "controls": 5,
+  "words": 33,
+  "lines": 9,
+  "a11y": [],
+  "headings": [
+   "h2 Shopping List"
+  ],
+  "ms": 3581
+ },
+ "auto-doses": {
+  "top": "div.modal \".sxlab { margin: 10px 0 4px; font-weight\"",
+  "controls": 2,
+  "words": 41,
+  "lines": 6,
+  "a11y": [],
+  "headings": [
+   "h2 Automatic Doses"
+  ],
+  "ms": 3893
+ },
+ "auto-doses-form": {
+  "top": "div.modal.sxform \".sxlab { margin: 10px 0 4px; font-weight\"",
+  "controls": 14,
+  "words": 47,
+  "lines": 22,
+  "a11y": [],
+  "headings": [
+   "h2 Add A Pump Line"
+  ],
+  "ms": 4017
+ },
+ "seasons": {
+  "top": "div.modal \".sxlab { margin: 10px 0 4px; font-weight\"",
+  "controls": 6,
+  "words": 80,
+  "lines": 19,
+  "a11y": [],
+  "headings": [
+   "h2 Seasonal Schedules"
+  ],
+  "ms": 4368
+ },
+ "seasons-form": {
+  "top": "div.modal.sxform \".sxlab { margin: 10px 0 4px; font-weight\"",
+  "controls": 32,
+  "words": 64,
+  "lines": 38,
+  "a11y": [],
+  "headings": [
+   "h2 Water Changes"
+  ],
+  "ms": 4763
+ },
+ "first-tank-guide": {
+  "top": "div.modal.onbmodal \"Set Up Your TankStep 1 Of 3What Do You C",
+  "controls": 4,
+  "words": 34,
+  "lines": 9,
+  "a11y": [],
+  "headings": [
+   "h2 Set Up Your Tank"
+  ],
+  "ms": 3441
+ },
+ "room-equipment-add": {
+  "top": "div.modal.small \"Add Room Equipment Name KindRO/DI UnitAi\"",
+  "controls": 11,
+  "words": 59,
+  "lines": 20,
+  "a11y": [],
+  "headings": [
+   "h2 Add Room Equipment"
+  ],
+  "ms": 4386
+ },
+ "room-equipment": {
+  "top": "(page)",
+  "controls": 18,
+  "words": 76,
+  "lines": 23,
+  "a11y": [],
+  "headings": [
+   "h1 Siphon: Tanks",
+   "h2 Supplies",
+   "h2 Room Equipment"
+  ],
+  "ms": 3592
+ },
+ "room-equipment-edit": {
+  "top": "div.modal.small \"Edit RO/DI Cartridges ✓ Replaced Today N\"",
+  "controls": 17,
+  "words": 71,
+  "lines": 30,
+  "a11y": [],
+  "headings": [
+   "h2 Edit RO/DI Cartridges"
+  ],
+  "ms": 3628
+ },
+ "today-room-equipment": {
+  "top": "(page)",
+  "controls": 30,
+  "words": 172,
+  "lines": 44,
+  "a11y": [],
+  "headings": [
+   "h1 Today",
+   "h2 Due Now",
+   "h2 Feeding",
+   "h2 Health",
+   "h2 Done Today",
+   "h2 Upcoming",
+   "h3 Tomorrow",
+   "h3 Thu, Dec 24",
+   "h3 Fri, Dec 25",
+   "h3 Sat, Dec 26",
+   "h3 Sun, Dec 27"
+  ],
+  "ms": 3024
+ },
+ "tank-cycling": {
+  "error": "not found: .tc, .tr Planted Community"
+ },
+ "away-dates": {
+  "top": "div#awayov \"Away Dates✕Mark the days you're away. No\"",
+  "controls": 3,
+  "words": 53,
+  "lines": 7,
+  "a11y": [],
+  "headings": [
+   "h1 Away Dates",
+   "h2 No Trips Yet"
+  ],
+  "ms": 2671
+ },
+ "away-trip-form": {
+  "top": "div.awcard.awform \"Add A Trip LeaveBack Back is your first \"",
+  "controls": 18,
+  "words": 56,
+  "lines": 24,
+  "a11y": [],
+  "headings": [
+   "h1 Away Dates",
+   "h2 Add A Trip"
+  ],
+  "ms": 3418
+ },
+ "today-away": {
+  "top": "(page)",
+  "controls": 32,
+  "words": 218,
+  "lines": 49,
+  "a11y": [],
+  "headings": [
+   "h1 Today",
+   "h2 ✈️ Away · Back Dec 23",
+   "h2 Due Now",
+   "h2 Feeding",
+   "h2 Health",
+   "h2 Done Today",
+   "h2 Upcoming",
+   "h3 Tomorrow",
+   "h3 Thu, Dec 24",
+   "h3 Fri, Dec 25",
+   "h3 Sat, Dec 26",
+   "h3 Sun, Dec 27"
+  ],
+  "ms": 4259
+ },
+ "room-equipment-price": {
+  "top": "div.modal.small \"Add Room Equipment Name KindRO/DI UnitAi\"",
+  "controls": 16,
+  "words": 73,
+  "lines": 30,
+  "a11y": [],
+  "headings": [
+   "h2 Add Room Equipment"
+  ],
+  "ms": 4257
+ },
+ "_errors": []
+}

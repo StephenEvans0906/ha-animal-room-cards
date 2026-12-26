@@ -1,0 +1,13 @@
+  Split Into New Bins
+  [Close]
+From
+  [select: FromArmadillidium Maculatum EArmadillidium Maculatum LArmadillidium Ma = Armadillidium Maculatum E]
+Armadillidium Maculatum E Isn't Counted Yet: Log A Count Update First, Or Split Anyway
+  New Bins
+    [input: New Bins = "1"]
+  How Many In Each
+    [input: How Many In Each]
+Note (Optional)
+  [input: Note (Optional)]
+New: Armadillidium Maculatum E #2
+[Split]

@@ -1,0 +1,31 @@
+  # Log A Sale
+  [Close]
+What
+  [input: What]
+  Price $
+    [input: Price $]
+  How Many
+    (Optional)
+    [input: How Many (Optional)]
+  Buyer
+    (Optional)
+    [input: Buyer (Optional)]
+  Fees $
+    (Optional)
+    [input: Fees $ (Optional)]
+Category
+  [Animal (pressed)]
+  [Feeders]
+  [Supplies]
+  [Other]
+For
+  (Optional)
+  [select: For (Optional)GeneralSample: MangoSample: NoodleSample: AzulZiggyBiscu = General]
+  Date
+    [input: Date = "2026-12-24"]
+[📦 Shipped? Add Shipping]
+Note
+  (Optional)
+  [textarea: Note (Optional)]
+  [Cancel]
+  [Save]

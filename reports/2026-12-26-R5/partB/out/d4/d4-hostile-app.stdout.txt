@@ -1,0 +1,12 @@
+1a. Match Columns screen: injected elements 0; file name shown as text: true
+1b. preview: shown; injected 0
+1c. after import: toast "✅ Imported 2 Water Tests Into 1 Tank (1 New)"
+1d. Tanks page: injected 0; the tank's name as text: false
+1e. tank popup opened: injected 0 0
+1f. window.__pwned = 0
+2. tank "__proto__": preview "2 Tanks (2 New) · 2 Water Tests" → toast "✅ Imported 2 Water Tests Into 2 Tanks (2 New)"; tanks [["__proto__","proto"],["Reef","reef"]]; tests [["proto",8.1],["reef",8.2]]; Object.prototype keys []
+2. tank "constructor": preview "2 Tanks (2 New) · 2 Water Tests" → toast "✅ Imported 2 Water Tests Into 2 Tanks (2 New)"; tanks [["Constructor","constructor"],["Reef","reef"]]; tests [["constructor",8.1],["reef",8.2]]; Object.prototype keys []
+2. tank "toString": preview "2 Tanks (2 New) · 2 Water Tests" → toast "✅ Imported 2 Water Tests Into 2 Tanks (2 New)"; tanks [["ToString","tostring"],["Reef","reef"]]; tests [["tostring",8.1],["reef",8.2]]; Object.prototype keys []
+2. tank "hasOwnProperty": preview "2 Tanks (2 New) · 2 Water Tests" → toast "✅ Imported 2 Water Tests Into 2 Tanks (2 New)"; tanks [["HasOwnProperty","hasownproperty"],["Reef","reef"]]; tests [["hasownproperty",8.1],["reef",8.2]]; Object.prototype keys []
+3. 2000 columns: Match Columns drawn in 307 ms here; 302 selects, 9603 options
+3. 10000 columns: Match Columns drawn in 468 ms here; 302 selects, 9603 options

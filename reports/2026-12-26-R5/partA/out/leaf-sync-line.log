@@ -1,0 +1,5 @@
+phone 1 after Edit Bin: {"line":"Line A","gen":"F2","selFor":"High White"} | ✅ Saved: Dairy Cow #1
+phone 2 logged a Mist: true
+syncs: done done done done
+after the syncs: phone 1 {"line":"Line A","gen":"F2","selFor":"High White"} | phone 2 {"line":"Line A"} | HA {"line":"Line A"}
+ok: the Line is kept

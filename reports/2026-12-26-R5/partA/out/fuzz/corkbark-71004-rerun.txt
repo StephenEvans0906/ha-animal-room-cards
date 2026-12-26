@@ -1,0 +1,4 @@
+seed 71004: 300 steps, 22 s, ok
+TOTAL 300 steps in 1 sessions, 22 s; failures by invariant: {}
+known findings hit: {}
+actions (done/tried): money 28/28, logEntry 11/17, addAnimal 5/5, monkey 93/93, editEntry 10/15, bulk 10/22, culture 14/14, freezer 22/22, undo 10/14, away 13/13, quickfeed 5/18, forSale 20/22, restart 3/3, roundTrip 5/5, day 6/6, importNew 3/3

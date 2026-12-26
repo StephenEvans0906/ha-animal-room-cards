@@ -1,0 +1,36 @@
+  # Log For Sample: Noodle
+  [Close]
+Animal
+  [select: AnimalSample: MangoSample: NoodleSample: AzulZiggyBiscuitPicklesMangoO = Sample: Noodle]
+What Happened
+  [Fed]
+  [Refused]
+  [Weight]
+  [Shed]
+  [In Blue]
+  [Care]
+  [Waste]
+  [Handled]
+  [Cleaned]
+  [Vet (pressed)]
+  [Medication]
+  [Paired]
+  [Clutch Laid]
+  [Temp / Humidity]
+  [Note]
+Fecal Test
+  (Optional)
+  [No Fecal Test]
+  [Negative]
+  [Positive (pressed)]
+  [Pending]
+  What Was Found
+    (Optional)
+    [input: What Was Found (Optional)]
+  Date
+    [input: Date = "2026-12-24"]
+Note
+  (Optional)
+  [textarea: Note (Optional)]
+  [Cancel]
+  [Save]

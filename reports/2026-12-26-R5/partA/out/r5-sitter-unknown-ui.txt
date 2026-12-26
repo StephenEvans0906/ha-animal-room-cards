@@ -1,0 +1,4 @@
+loaded: {"kept":1}
+Save Details: ✅ Sitter Details Saved | saved: {"notes":"food in the top drawer","away":true}
+edit + ✕ close: {"notes":"food in the top drawer, door code 1234","away":true}
+FAIL: the sheet's own save drops a key this build doesn't know (zFuture)

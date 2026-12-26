@@ -1,0 +1,11 @@
+-- before the Restore (step 291 done): 12 bins, 70 entries
+   Dairy Cow #2: count 91 base undefined · Split In 1 2026-05-20 pair e5yn5o id 709372-2 | Split 5 2026-05-22 pair cw17-1 id 452203-2 | Split 5 2026-05-22 pair cw17-2 id 452203-5
+   Dairy Cow #3: count 5 base undefined · Split In 5 2026-05-22 pair cw17-1 id 452203-3
+   Dairy Cow #4: count 5 base undefined · Split In 5 2026-05-22 pair cw17-2 id 452203-6
+-- after the Restore (step 292): 9 bins, 45 entries
+   Dairy Cow #2: count "100" base undefined · 
+-- after its Undo (step 293): 12 bins, 70 entries
+   Dairy Cow #2: count 91 base undefined · Split In 1 2026-05-20 pair e5yn5o id 709372-2 | Split 5 2026-05-22 pair cw17-1 id 452203-2 | Split 5 2026-05-22 pair cw17-2 id 452203-5
+   Dairy Cow #3: count 5 base undefined · Split In 5 2026-05-22 pair cw17-1 id 452203-3
+   Dairy Cow #4: count 5 base undefined · Split In 5 2026-05-22 pair cw17-2 id 452203-6
+fuzzer: [{"inv":"split","msg":"Split 10 from Dairy Cow #2: 100 → 91"}]

@@ -1,0 +1,61 @@
+{
+ "_skipped": [],
+ "empty:welcome": {
+  "violations": [],
+  "hiddenArtefacts": {}
+ },
+ "empty:today-empty": {
+  "violations": [],
+  "hiddenArtefacts": {}
+ },
+ "one:animals": {
+  "violations": [],
+  "hiddenArtefacts": {}
+ },
+ "one:today": {
+  "violations": [],
+  "hiddenArtefacts": {}
+ },
+ "keeper:animals": {
+  "violations": [],
+  "hiddenArtefacts": {}
+ },
+ "keeper:today": {
+  "violations": [],
+  "hiddenArtefacts": {}
+ },
+ "keeper:log": {
+  "violations": [],
+  "hiddenArtefacts": {}
+ },
+ "keeper:money": {
+  "violations": [],
+  "hiddenArtefacts": {}
+ },
+ "keeper:more": {
+  "violations": [],
+  "hiddenArtefacts": {}
+ },
+ "keeper:add-animal": {
+  "violations": [],
+  "hiddenArtefacts": {}
+ },
+ "keeper:log-sheet": {
+  "violations": [],
+  "hiddenArtefacts": {}
+ },
+ "keeper:animal": {
+  "violations": [],
+  "hiddenArtefacts": {}
+ },
+ "keeper:sitter": {
+  "violations": [],
+  "hiddenArtefacts": {}
+ },
+ "_contrastProbe": {
+  "violations": 0,
+  "incomplete": 1,
+  "passes": 0,
+  "inapplicable": 0
+ }
+}

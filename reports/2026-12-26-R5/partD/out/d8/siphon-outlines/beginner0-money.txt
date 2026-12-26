@@ -1,0 +1,4 @@
+  # Money
+  No Money Logged Yet. Purchases and sales you log add up here.
+  [Log A Purchase]
+  [Log A Sale]

@@ -1,0 +1,6 @@
+Today has the Away card: true
+Today mentions Zebra (after the Away card): false
+Zebra's tend button on Today: false
+reminder plan, first 3: [["2026-12-28T09:00","Misting: Rubber Ducky, Zebra · Protein: Rubber Ducky, Zebra · Calcium: Rubber Ducky, Zebra"],["2026-12-29T09:00","Misting: Rubber Ducky, Zebra · Protein: Rubber Ducky, Zebra · Calcium: Rubber Ducky, Zebra"],["2026-12-30T09:00","Misting: Rubber Ducky, Zebra · Protein: Rubber Ducky, Zebra · Calcium: Rubber Ducky, Zebra"]]
+widget count today: 0 rows: []
+FAIL  Zebra (left off the sheet) is paused with the rest

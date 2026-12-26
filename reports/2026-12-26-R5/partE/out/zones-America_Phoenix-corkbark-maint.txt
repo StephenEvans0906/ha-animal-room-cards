@@ -1,0 +1,55 @@
+INFO  A America/Phoenix {"days":[1],"mode":"closest"}: Rex fed every 10 days, last fed Mon Dec 21 (real due Thu Dec 31):
+      2026-12-27  plan: - | widget day: ok Feed Tomorrow | app: Next Feed Tomorrow (due 2026-12-28) | Today lists Rex: yes
+      2026-12-28  plan: Feed Rex. | widget day: due Feed Due Today | app: Feed Due Today (due 2026-12-28) | Today lists Rex: yes
+      2026-12-29  plan: - | widget day: ok Feed Jan 4, 2027 | app: Next Feed Jan 4, 2027 (due 2027-01-04) | Today lists Rex: yes
+      2026-12-30  plan: - | widget day: ok Feed Jan 4, 2027 | app: Next Feed Jan 4, 2027 (due 2027-01-04) | Today lists Rex: yes
+      2026-12-31  plan: - | widget day: ok Feed Jan 4, 2027 | app: Next Feed Jan 4, 2027 (due 2027-01-04) | Today lists Rex: yes
+      2027-01-01  plan: Feed Rex. | widget day: late Feed: 4 Days Late | app: Feed Overdue Since Dec 28, 2026 (due 2026-12-28) | Today lists Rex: yes
+PASS  A America/Phoenix {"days":[1],"mode":"closest"}: the reminder plan and widget made Dec 26 agree with the app on each later day (nothing logged)
+INFO  A America/Phoenix {"days":[1],"mode":"earlier"}: Rex fed every 10 days, last fed Mon Dec 21 (real due Thu Dec 31):
+      2026-12-27  plan: - | widget day: ok Feed Tomorrow | app: Next Feed Tomorrow (due 2026-12-28) | Today lists Rex: yes
+      2026-12-28  plan: Feed Rex. | widget day: due Feed Due Today | app: Feed Due Today (due 2026-12-28) | Today lists Rex: yes
+      2026-12-29  plan: - | widget day: ok Feed Jan 4, 2027 | app: Next Feed Jan 4, 2027 (due 2027-01-04) | Today lists Rex: yes
+      2026-12-30  plan: - | widget day: ok Feed Jan 4, 2027 | app: Next Feed Jan 4, 2027 (due 2027-01-04) | Today lists Rex: yes
+      2026-12-31  plan: - | widget day: ok Feed Jan 4, 2027 | app: Next Feed Jan 4, 2027 (due 2027-01-04) | Today lists Rex: yes
+      2027-01-01  plan: Feed Rex. | widget day: late Feed: 4 Days Late | app: Feed Overdue Since Dec 28, 2026 (due 2026-12-28) | Today lists Rex: yes
+PASS  A America/Phoenix {"days":[1],"mode":"earlier"}: the reminder plan and widget made Dec 26 agree with the app on each later day (nothing logged)
+PASS  B America/Phoenix set {"days":[2],"mode":"earlier"} feedDay 0: moved dates are maintenance days
+PASS  B America/Phoenix set {"days":[2],"mode":"earlier"} feedDay 0: within 6 days of the real date (no drift)
+PASS  B America/Phoenix set {"days":[2],"mode":"earlier"} feedDay 0: an on-time job is never made late
+PASS  B America/Phoenix set {"days":[2],"mode":"earlier"} feedDay 0: short schedules and Keep Exact Date stay exact
+PASS  B America/Phoenix set {"days":[2],"mode":"earlier"} feedDay 0: medication courses, quarantine and brumation never move; nothing moves when off
+INFO  B America/Phoenix set {"days":[2],"mode":"earlier"} feedDay 0: a feed's shown date jumped from the future back into Late overnight 1 times, e.g. ["Rex: 2027-02-17 shown due 2027-02-23, 2027-02-18 shown due 2027-02-16 (late 2d)"]
+PASS  B America/Phoenix set {"days":[5],"mode":"later"} feedDay -1: moved dates are maintenance days
+PASS  B America/Phoenix set {"days":[5],"mode":"later"} feedDay -1: within 6 days of the real date (no drift)
+PASS  B America/Phoenix set {"days":[5],"mode":"later"} feedDay -1: an on-time job is never made late
+PASS  B America/Phoenix set {"days":[5],"mode":"later"} feedDay -1: short schedules and Keep Exact Date stay exact
+PASS  B America/Phoenix set {"days":[5],"mode":"later"} feedDay -1: medication courses, quarantine and brumation never move; nothing moves when off
+INFO  B America/Phoenix set {"days":[5],"mode":"later"} feedDay -1: a feed's shown date jumped from the future back into Late overnight 0 times, e.g. []
+PASS  B America/Phoenix set {"days":[2,3],"mode":"closest"} feedDay 0: moved dates are maintenance days
+PASS  B America/Phoenix set {"days":[2,3],"mode":"closest"} feedDay 0: within 6 days of the real date (no drift)
+PASS  B America/Phoenix set {"days":[2,3],"mode":"closest"} feedDay 0: an on-time job is never made late
+PASS  B America/Phoenix set {"days":[2,3],"mode":"closest"} feedDay 0: short schedules and Keep Exact Date stay exact
+PASS  B America/Phoenix set {"days":[2,3],"mode":"closest"} feedDay 0: medication courses, quarantine and brumation never move; nothing moves when off
+INFO  B America/Phoenix set {"days":[2,3],"mode":"closest"} feedDay 0: a feed's shown date jumped from the future back into Late overnight 5 times, e.g. ["Rex: 2026-12-25 shown due 2026-12-29, 2026-12-26 shown due 2026-12-23 (late 3d)","Rex: 2027-01-23 shown due 2027-01-26, 2027-01-24 shown due 2027-01-20 (late 4d)"]
+PASS  B America/Phoenix set {"days":[5,6],"mode":"later"} feedDay -1: moved dates are maintenance days
+PASS  B America/Phoenix set {"days":[5,6],"mode":"later"} feedDay -1: within 6 days of the real date (no drift)
+PASS  B America/Phoenix set {"days":[5,6],"mode":"later"} feedDay -1: an on-time job is never made late
+PASS  B America/Phoenix set {"days":[5,6],"mode":"later"} feedDay -1: short schedules and Keep Exact Date stay exact
+PASS  B America/Phoenix set {"days":[5,6],"mode":"later"} feedDay -1: medication courses, quarantine and brumation never move; nothing moves when off
+INFO  B America/Phoenix set {"days":[5,6],"mode":"later"} feedDay -1: a feed's shown date jumped from the future back into Late overnight 0 times, e.g. []
+PASS  B America/Phoenix Maintenance Days off (control): moved dates are maintenance days
+PASS  B America/Phoenix Maintenance Days off (control): within 6 days of the real date (no drift)
+PASS  B America/Phoenix Maintenance Days off (control): an on-time job is never made late
+PASS  B America/Phoenix Maintenance Days off (control): short schedules and Keep Exact Date stay exact
+PASS  B America/Phoenix Maintenance Days off (control): medication courses, quarantine and brumation never move; nothing moves when off
+INFO  C America/Phoenix feed every 2, Mon-Sat: sheet ["2026-12-27","2026-12-29","2026-12-31","2027-01-02","2027-01-04","2027-01-06","2027-01-08","2027-01-09","2027-01-11","2027-01-13","2027-01-15","2027-01-16","2027-01-18","2027-01-20","2027-01-22","2027-01-23"]; model ["2026-12-27","2026-12-29","2026-12-31","2027-01-02","2027-01-04","2027-01-06","2027-01-08","2027-01-09","2027-01-11","2027-01-13","2027-01-15","2027-01-16","2027-01-18","2027-01-20","2027-01-22","2027-01-23"]
+PASS  C America/Phoenix feed every 2, Mon-Sat: the Pet Sitter Sheet's feeds are the model's own moved days
+INFO  C America/Phoenix feed every 5, Mon + Thu: sheet ["2026-12-31","2027-01-04","2027-01-07","2027-01-11","2027-01-14","2027-01-18","2027-01-21"]; model ["2026-12-31","2027-01-04","2027-01-07","2027-01-11","2027-01-14","2027-01-18","2027-01-21"]
+PASS  C America/Phoenix feed every 5, Mon + Thu: the Pet Sitter Sheet's feeds are the model's own moved days
+INFO  C America/Phoenix feed every 10, Sat Later: sheet ["2027-01-09","2027-01-23"]; model ["2027-01-09","2027-01-23"]
+PASS  C America/Phoenix feed every 10, Sat Later: the Pet Sitter Sheet's feeds are the model's own moved days
+INFO  D America/Phoenix: restore → {"days":[1,5],"mode":"closest"}; Undo Restore (toast button) → {"days":[6],"mode":"later"}, animals Bo
+PASS  D America/Phoenix: the restore brings the backup's setting
+PASS  D America/Phoenix: Undo Restore puts the phone's setting back
+ALL PASS (America/Phoenix)

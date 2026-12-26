@@ -1,0 +1,10 @@
+probe in shadow root (drawn): flagged true · probe hidden: flagged false
+quick-tips [] {"aria-prohibited-attr":1}
+report-problem [] {}
+sort-tanks [] {"button-name":1}
+search [] {}
+tanks-menu [] {"button-name":1}
+money-add [] {}
+purchase [] {}
+log-water-test [] {}
+edit-tank [] {}

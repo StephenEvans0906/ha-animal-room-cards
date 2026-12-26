@@ -1,0 +1,13 @@
+  Add A Colony
+  [Close]
+Kind
+  [select: KindIsopodsSpringtails (Culture) = Isopods]
+Species (As On The Bin)
+  [input: Species (As On The Bin)]
+Rough Count (Optional)
+  [input: Rough Count (Optional)]
+  Starter Size
+    [input: Starter Size]
+  Starter Price $
+    [input: Starter Price $]
+[Add]

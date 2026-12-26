@@ -1,0 +1,17 @@
+        # Colonies
+        [Search]
+        [Colony Tools]
+          # Welcome To Leaflitter
+          Your isopod colonies, their care and their sales, kept on this phone.
+            Add a colony: the species is all it needs
+            Tap Misted + Fed when you tend them
+            Today shows what's due, every day
+            [🌱 Add Your First Colony]
+            [🧪 Try With Sample Colonies]
+            [📦 Add Several Bins At Once]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+[input: ]

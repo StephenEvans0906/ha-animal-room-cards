@@ -1,0 +1,11 @@
+    [Back]
+    # Phone Reminders
+    A notification when a water change, feeding, test, dose or gear clean is due, or a supply runs low, with Log It and Snoo
+    Remind Me At
+    [input: Reminder Time = "09:00"]
+    [Turn On Phone Reminders]
+    [tab: Tanks]
+    [tab: Today, 21 Due]
+    [tab: Money]
+    [tab: More (selected)]
+  12 Tanks Picked

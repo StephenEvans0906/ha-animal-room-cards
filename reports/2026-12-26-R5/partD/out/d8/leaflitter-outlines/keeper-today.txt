@@ -1,0 +1,23 @@
+        # Today
+        [💧 Tend All (disabled)]
+          # 🧪 You're Looking At Sample Colonies
+          Made up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free c
+            [Remove Samples]
+            [Keep Them]
+          # All Caught Up
+          Every colony is tended. Nice work.
+          # 🗓️ Coming Up
+            Dec 27
+            Misting: Cubaris Murina Papaya D, Cubaris Murina Papaya K, Cubaris Murina Papaya R
+            Dec 31
+            Misting: Armadillidium Maculatum E, Armadillidium Maculatum L, Armadillidium Maculatum S, Armadillidium Vulgare Magic Po
+            🌡️ Room Temperature
+            Check it against 22 colonies' ranges
+            [Log Room Temperature]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+  ✅ Added Porcellio Laevis Dairy Cow V. Care card and targets from the guide (Dairy Cow).
+[input: ]

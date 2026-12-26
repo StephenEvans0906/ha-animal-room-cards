@@ -1,0 +1,38 @@
+  # Water Changes
+  [Close]
+Planted Community
+Every 7 Days now. Outside the months it runs, nothing is due and it never goes Late.
+Runs In
+  [January (pressed)]
+  [February (pressed)]
+  [March (pressed)]
+  [April (pressed)]
+  [May (pressed)]
+  [June (pressed)]
+  [July (pressed)]
+  [August (pressed)]
+  [September (pressed)]
+  [October (pressed)]
+  [November (pressed)]
+  [December (pressed)]
+  [Apr–Oct]
+  [Sep–Nov]
+  [Dec–Feb]
+  [All Year]
+A Different Interval In (Optional)
+  [January]
+  [February]
+  [March]
+  [April]
+  [May]
+  [June]
+  [July]
+  [August]
+  [September]
+  [October]
+  [November]
+  [December]
+Every (Days) In Those Months
+  [input: Every (Days) In Those Months]
+  [Cancel]
+  [Save]

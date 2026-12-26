@@ -1,0 +1,4 @@
+Date,Alk,Ca,Mg,K,I,Sr,Fe,B,Cu,NO3,PO4
+  icp: "" (Siphon Free stops at the Pro sheet when set) · stored iodine 0.06, iron 0.01; tank params [{"k":"c_iodine","name":"Iodine"},{"k":"c_iron","name":"Iron"}]
+Date,Alkalinity,Calcium,Magnesium,Potassium,Iodine,Strontium,Iron,Boron,Nitrate,Phosphate
+  icp: "" (Siphon Free stops at the Pro sheet when set) · stored iodine 0.06, iron 0.01; tank params [{"k":"c_iodine","name":"Iodine"},{"k":"c_iron","name":"Iron"}]

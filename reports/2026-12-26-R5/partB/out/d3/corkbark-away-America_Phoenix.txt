@@ -1,0 +1,25 @@
+INFO  America/Phoenix year end: the plan made Dec 26: [{"day":"2026-12-27","body":"Feed Bo and Kyle."}]
+PASS  America/Phoenix year end: no reminder Dec 28 - Jan 2 (Back Jan 3)
+PASS  America/Phoenix year end 2026-12-31: Today has the Away card
+PASS  America/Phoenix year end 2026-12-31: Today shows nothing Late
+PASS  America/Phoenix year end 2026-12-31: Animals shows nothing Late
+PASS  America/Phoenix year end 2026-12-31: no reminder on the trip's days
+PASS  America/Phoenix year end 2026-12-31: the widget has no late rows
+PASS  America/Phoenix year end 2027-01-01: Today has the Away card
+PASS  America/Phoenix year end 2027-01-01: Today shows nothing Late
+PASS  America/Phoenix year end 2027-01-01: Animals shows nothing Late
+PASS  America/Phoenix year end 2027-01-01: no reminder on the trip's days
+PASS  America/Phoenix year end 2027-01-01: the widget has no late rows
+INFO  America/Phoenix year end Jan 3 (Back): 👋 Welcome Back4 things came due while you were away (Dec 28 – Jan 3). They count from today, not as late.Feeding: RexMisting: KyleWater Bowl: KyleT5 HO UVB Bulb: KyleGot It
+PASS  America/Phoenix year end Jan 3: Welcome Back lists the feeding and the misting that came due
+INFO  America/Phoenix one day (Leave = Back = Dec 28): model.away {"inTrip":true}; Today: ✈️ Away Until TodayFrom your Pet Sitter Sheet (Dec 28 – Dec 28). Nothing shows as late while you're away, and reminders wait until you're back.I'm Back✅All Caug
+PASS  America/Phoenix one-day trip (Leave = Back): treated as away that day, as in Siphon and Leaflitter
+PASS  America/Phoenix one-day trip as Leave Dec 28 / Back Dec 29: away on Dec 28
+PASS  America/Phoenix ... and not away on the Back day (Dec 29)
+INFO  America/Phoenix left off the sheet: Rex new "No Feeds Logged Yet"
+PASS  America/Phoenix an animal left off the Pet Sitter Sheet isn't "With The Sitter"
+PASS  America/Phoenix edited under way: still away
+PASS  America/Phoenix edited under way: no reminder until the new Back day (Jan 4)
+PASS  America/Phoenix edited under way: the sheet reopened mid-trip keeps Dec 27 - Jan 4
+
+America/Phoenix: 19 passed, 0 failed

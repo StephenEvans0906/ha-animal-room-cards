@@ -1,0 +1,9 @@
+INFO  Europe/Berlin A: 🔄 Cycling TrackerStarted Dec 1 · Day 20 · Nitrate Only ✓ Ammonia Spike (Done)✓ Nitrite Spike (Done)3 Nitrate Only Latest Dec 19: Ammonia 0 (Dec 12) · Nitrite 0 (Dec 12) · Nitrate 30 ppm Ammonia and nitrite read zero now. Keep the routine and keep testing; once they stay at zero for a week, the tank looks cycled. Log A TestMark As CycledStop Tracking
+PASS  Europe/Berlin A: zero ammonia/nitrite only Dec 10-12 (2 days), then a nitrate-only test: not "Looks Cycled"
+INFO  Europe/Berlin B: the tank's logs in model order: [["2026-12-03","",2],["2026-12-08","",1],["2026-12-12","",0],["2026-12-19","08:00",0.5],["2026-12-19","20:00",0]]
+INFO  Europe/Berlin B: 🔄 Cycling TrackerStarted Dec 1 · Day 20 · Nitrate Only ✓ Ammonia Spike (Done)✓ Nitrite Spike (Done)3 Nitrate Only Latest Dec 19: Ammonia 0 · Nitrite 0 · Nitrate 30 ppm Ammonia and nitrite read zero now. Keep the routine and keep testing; once they stay at zero for a week, the tank looks cycled. Log A TestMark As CycledStop Tracking
+PASS  Europe/Berlin B: the evening test (20:00, ammonia 0) is the latest: "Latest Dec 19: Ammonia 0"
+PASS  Europe/Berlin B: not Looks Cycled (that morning read 0.5 ammonia, so the zero run starts at 20:00)
+INFO  Europe/Berlin B: the tank page's tests: ["Dec 19 · 8:00 PM · Test","Dec 19 · 8:00 AM · Test"]
+
+Europe/Berlin: 3 passed, 0 failed

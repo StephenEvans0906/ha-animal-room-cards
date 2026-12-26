@@ -1,0 +1,6 @@
+bin id: bin-app-1798106400211 · label QR link (isolabel.js linkOf): leaflitter://colony/bin-app-1798106400211
+texts that describe the label link:
+  apps/isopod/store/listing.md:81: • Works offline (scanning a bin label opens a web page first)
+  site/isopod/privacy.html:31: Pages and pictures you make leave the phone only when you share, save or print them, and go only where you send them: the Available List (as text or a picture: lines, counts and prices, never a buyer's name), Share Colony pictures, the Pet 
+  site/isopod/privacy.html:32: A bin label's QR code opens a page of this website, which then opens Leaflitter on that colony. Scanning one needs the internet, and the phone that scans it visits that page (like any web page, the site's host sees the phone's IP address). 
+  site/leaflitter/help/index.html:73: How Do Bin Labels Work?Open a colony and tap 🏷️ Label, or tap Print Labels on the toast after Add Several Bins. You get a PDF of 4 × 2 inch labels (10 a page) with the name, species, date added and a QR code. Scanning the code with your ph

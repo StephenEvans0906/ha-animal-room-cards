@@ -1,0 +1,8 @@
+siphon 31000 exit 0 TOTAL 1800 steps in 6 sessions, 385 s; failures by invariant: {}
+siphon 31006 exit 0 TOTAL 1800 steps in 6 sessions, 387 s; failures by invariant: {}
+siphon 32000 exit 0 TOTAL 1800 steps in 6 sessions, 424 s; failures by invariant: {}
+siphon 32006 exit 0 TOTAL 1800 steps in 6 sessions, 464 s; failures by invariant: {}
+siphon 33000 exit 0 TOTAL 1800 steps in 6 sessions, 463 s; failures by invariant: {}
+siphon 33006 exit 0 TOTAL 1800 steps in 6 sessions, 474 s; failures by invariant: {}
+siphon 64000 exit 0 TOTAL 1800 steps in 6 sessions, 488 s; failures by invariant: {}
+siphon 64006 exit 0 TOTAL 1800 steps in 6 sessions, 449 s; failures by invariant: {}

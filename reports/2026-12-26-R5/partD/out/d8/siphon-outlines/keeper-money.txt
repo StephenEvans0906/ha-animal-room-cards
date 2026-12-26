@@ -1,0 +1,46 @@
+  # Money
+    [Previous Month]
+      [Period: December 2026. Change Period]
+    [Next Month (disabled)]
+      In
+      $30
+      Spent
+      $81
+      Net
+      −$51
+        ↑ 20%
+        vs Nov
+      Same As Nov
+        ↑ $5
+        vs Nov
+  1 Sale · 4 Purchases · 6 Sold · Avg $5 Each
+    [January 2026: In $0, Spent $35]
+    [February 2026: In $0, Spent $45]
+    [March 2026: In $0, Spent $40]
+    [April 2026: In $0, Spent $62]
+    [May 2026: In $0, Spent $108]
+    [June 2026: In $0, Spent $57]
+    [July 2026: In $0, Spent $102]
+    [August 2026: In $0, Spent $67]
+    [September 2026: In $25, Spent $234]
+    [October 2026: In $0, Spent $63]
+    [November 2026: In $25, Spent $81]
+    [December 2026: In $30, Spent $81 (pressed)]
+    In
+    Spent
+    [tab: Breakdown (selected)]
+    [tab: Transactions]
+    [Category (pressed)]
+    [Tank]
+    [Item]
+    [Who]
+    [Platform]
+        [Sort By Category]
+        [Sort By In]
+        [Sort By Spent]
+        [Sort By Net]
+    [Fish $30 $32 −$2 1 Sale (6 Sold) · 1 Purchase (8 Bought) · Last Dec 12]
+    [Supplies — $25 −$25 2 Purchases · Last Dec 17]
+    [Plants — $24 −$24 1 Purchase · Last Dec 6]
+  [Tank Journal]
+  [Export December 2026]

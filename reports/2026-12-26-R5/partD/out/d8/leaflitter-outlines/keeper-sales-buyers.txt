@@ -1,0 +1,11 @@
+  Buyer Book
+  [Close]
+Everyone you've sold or traded to, with a note and what they're waiting for. Kept on this phone and in your backup file.
+Buyers
+[Local Expo 1 Entry · Last Dec 24 $35]
+Add Someone
+  Name
+    [input: Name]
+  Waiting For (Optional)
+    [input: Waiting For (Optional)]
+[➕ Add To Buyer Book]

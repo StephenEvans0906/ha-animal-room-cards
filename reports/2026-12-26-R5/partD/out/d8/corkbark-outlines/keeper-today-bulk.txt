@@ -1,0 +1,11 @@
+  # Feeding: 2 Due
+  [Close]
+Each one gets its usual prey. Clear any that refused (log Refused on its row afterward).
+    [input: Sample: Noodle · Small Rat ✓]
+      Sample: Noodle
+      · Small Rat
+    [input: Sample: Mango · Dubia Roaches ✓]
+      Sample: Mango
+      · Dubia Roaches
+  [Cancel]
+  [Log Feeds]

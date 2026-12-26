@@ -1,0 +1,5 @@
+  # Search
+  [Close]
+Search
+[input: Search]
+  Animals, log entries, notes, prey, morphs, buyers.

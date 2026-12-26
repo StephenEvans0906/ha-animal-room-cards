@@ -1,0 +1,24 @@
+  Available List
+  [Close]
+From your live counts. Each bin keeps 20 (or a starter's worth) to breed; change any number. Prices you type are kept fo
+Title
+  [input: Title = "Available Now"]
+    [input: Dairy CowAbout 50 ✓]
+      Dairy Cow
+      About 50
+    Starter Size
+      [input: Starter Size = "10"]
+    Price $
+      [input: Price $]
+    Ready
+      [input: Ready = "3"]
+    [input: Powder OrangeAbout 25 ☐]
+      Powder Orange
+      About 25
+    [input: Rubber DuckyAbout 24 ☐]
+      Rubber Ducky
+      About 24
+Preview
+🍂 Available Now · Dec 24 Dairy Cow · 10 ct · Ask · 3 Ready Message me to order.
+  [📋 Copy As Text]
+  [📤 Share Square Image]

@@ -1,0 +1,133 @@
+FAIL  America/New_York 0 plain whole-room trip: plan made 2026-12-20: no reminder 2026-12-15..2026-12-22  -> [["2026-12-22",["Water Change Due: Black Rose, Murder Bowl","Feeding Due: Black Rose, Lotl Lounge","Gear Due: Black Rose, Murder Bowl","Test Due: Black Rose"]]]
+PASS  America/New_York 0 plain whole-room trip: every reminder at 09:00 local
+PASS  America/New_York 0 plain whole-room trip: the day back has a reminder
+PASS  America/New_York 0 plain whole-room trip: Today shows nothing Late/Overdue
+PASS  America/New_York 0 plain whole-room trip: Tanks page shows nothing Late/Overdue
+PASS  America/New_York 0 plain whole-room trip: no tank on Tanks drawn as late (red status)
+PASS  America/New_York 0 plain whole-room trip: Black Rose's tank page shows nothing Late/Overdue
+PASS  America/New_York 0 plain whole-room trip: Murder Bowl's tank page shows nothing Late/Overdue
+PASS  America/New_York 0 plain whole-room trip: Lotl Lounge's tank page shows nothing Late/Overdue
+PASS  America/New_York 0 plain whole-room trip: widget rows today never late
+FAIL  America/New_York 0 plain whole-room trip: no reminder on trip days 2026-12-20..2026-12-22  -> [{"date":"2026-12-22","remind":true,"lines":["Water Change Due: Black Rose, Murder Bowl","Feeding Due: Black Rose, Lotl Lounge","Gear Due: Black Rose, Murder Bowl","Test Due: Black Rose"],"tasks":["Black Rose: Clean Canister Filter","Murder Bowl: Clean HOB Filter","Murder Bowl: 50% Water Change","Black Rose: 30% Water Change","Black Rose: Feed Micro Pellets","Black Rose: Water Test","Lotl Lounge: Feed Axolotl Pellets"]}]
+FAIL  America/New_York 8 a trip over the US clock change (Mar 14): plan made 2027-03-10: no reminder 2027-03-12..2027-03-16  -> [["2027-03-16",["Water Change Due: Black Rose, Murder Bowl, Lotl Lounge","Feeding Due: Black Rose, Lotl Lounge","Gear Due: Black Rose, Murder Bowl","Test Due: Black Rose"]]]
+PASS  America/New_York 8 a trip over the US clock change (Mar 14): every reminder at 09:00 local
+PASS  America/New_York 8 a trip over the US clock change (Mar 14): the day back has a reminder
+PASS  America/New_York 8 a trip over the US clock change (Mar 14), on its first day: Today shows nothing Late/Overdue
+PASS  America/New_York 8 a trip over the US clock change (Mar 14), on its first day: Tanks page shows nothing Late/Overdue
+PASS  America/New_York 8 a trip over the US clock change (Mar 14), on its first day: no tank on Tanks drawn as late (red status)
+PASS  America/New_York 8 a trip over the US clock change (Mar 14), on its first day: Black Rose's tank page shows nothing Late/Overdue
+PASS  America/New_York 8 a trip over the US clock change (Mar 14), on its first day: Murder Bowl's tank page shows nothing Late/Overdue
+PASS  America/New_York 8 a trip over the US clock change (Mar 14), on its first day: Lotl Lounge's tank page shows nothing Late/Overdue
+PASS  America/New_York 8 a trip over the US clock change (Mar 14), on its first day: widget rows today never late
+FAIL  America/New_York 8 a trip over the US clock change (Mar 14), on its first day: no reminder on trip days 2027-03-12..2027-03-16  -> [{"date":"2027-03-16","remind":true,"lines":["Water Change Due: Black Rose, Murder Bowl, Lotl Lounge","Feeding Due: Black Rose, Lotl Lounge","Gear Due: Black Rose, Murder Bowl","Test Due: Black Rose"],"tasks":["Black Rose: Clean Canister Filter","Murder Bowl: Clean HOB Filter","Murder Bowl: 50% Water Change","Black Rose: Water Test","Black Rose: 30% Water Change","Black Rose: Feed Micro Pellets","Lotl Lounge: 30% Water Change","Lotl Lounge: Feed Axolotl Pellets"]}]
+FAIL  America/New_York 8 a trip over the EU (Oct 31) and US (Nov 7) clock changes: plan made 2027-10-27: no reminder 2027-10-29..2027-11-08  -> [["2027-11-08",["Water Change Due: Black Rose, Murder Bowl, Lotl Lounge","Feeding Due: Black Rose, Lotl Lounge","Gear Due: Black Rose, Murder Bowl","Test Due: Black Rose"]]]
+PASS  America/New_York 8 a trip over the EU (Oct 31) and US (Nov 7) clock changes: every reminder at 09:00 local
+PASS  America/New_York 8 a trip over the EU (Oct 31) and US (Nov 7) clock changes: the day back has a reminder
+PASS  America/New_York 8 a trip over the EU (Oct 31) and US (Nov 7) clock changes, on its first day: Today shows nothing Late/Overdue
+PASS  America/New_York 8 a trip over the EU (Oct 31) and US (Nov 7) clock changes, on its first day: Tanks page shows nothing Late/Overdue
+PASS  America/New_York 8 a trip over the EU (Oct 31) and US (Nov 7) clock changes, on its first day: no tank on Tanks drawn as late (red status)
+PASS  America/New_York 8 a trip over the EU (Oct 31) and US (Nov 7) clock changes, on its first day: Black Rose's tank page shows nothing Late/Overdue
+PASS  America/New_York 8 a trip over the EU (Oct 31) and US (Nov 7) clock changes, on its first day: Murder Bowl's tank page shows nothing Late/Overdue
+PASS  America/New_York 8 a trip over the EU (Oct 31) and US (Nov 7) clock changes, on its first day: Lotl Lounge's tank page shows nothing Late/Overdue
+PASS  America/New_York 8 a trip over the EU (Oct 31) and US (Nov 7) clock changes, on its first day: widget rows today never late
+FAIL  America/New_York 8 a trip over the EU (Oct 31) and US (Nov 7) clock changes, on its first day: no reminder on trip days 2027-10-29..2027-11-08  -> [{"date":"2027-11-08","remind":true,"lines":["Water Change Due: Black Rose, Murder Bowl, Lotl Lounge","Feeding Due: Black Rose, Lotl Lounge","Gear Due: Black Rose, Murder Bowl","Test Due: Black Rose"],"tasks":["Black Rose: Clean Canister Filter","Murder Bowl: Clean HOB Filter","Murder Bowl: 50% Water Change","Black Rose: Water Test","Black Rose: 30% Water Change","Black Rose: Feed Micro Pellets","Lotl Lounge: 30% Water Change","Lotl Lounge: Feed Axolotl Pellets"]}]
+INFO  America/New_York before the trip, today's rows: [["Murder Bowl","Clean HOB Filter",10],["Room Equipment","Replace RO/DI Unit",10],["Murder Bowl","50% Water Change",9],["Black Rose","Clean Canister Filter",5],["Black Rose","Water Test",3],["Black Rose","30% Water Change",1],["Black Rose","Feed Micro Pellets",0],["Lotl Lounge","Feed Axolotl Pellets",0]]
+PASS  1 saved
+PASS  1 whole room, under way: Today shows nothing Late/Overdue
+PASS  1 whole room, under way: Tanks page shows nothing Late/Overdue
+PASS  1 whole room, under way: no tank on Tanks drawn as late (red status)
+PASS  1 whole room, under way: Black Rose's tank page shows nothing Late/Overdue
+PASS  1 whole room, under way: Murder Bowl's tank page shows nothing Late/Overdue
+PASS  1 whole room, under way: Lotl Lounge's tank page shows nothing Late/Overdue
+PASS  1 whole room, under way: widget rows today never late
+FAIL  1 whole room, under way: no reminder on trip days 2026-12-20..2026-12-22  -> [{"date":"2026-12-22","remind":true,"lines":["Water Change Due: Black Rose, Murder Bowl","Feeding Due: Black Rose, Lotl Lounge","Gear Due: Black Rose, Murder Bowl","Replace RO/DI Unit · Room Equipment","Test Due: Black Rose","Supply Low: Prime"],"tasks":["Murder Bowl: Clean HOB Filter","Room Equipment: Replace RO/DI Unit","Murder Bowl: 50% Water Change","Black Rose: 30% Water Change","Black Rose: Feed Micro Pellets","Black Rose: Clean Canister Filter","Black Rose: Water Test","Lotl Lounge: Feed Axolotl Pellets"]}]
+INFO  1 Room Equipment row today: {"key":"room|u-rg-1","tank":"rg:u-rg-1","room":"u-rg-1","kind":"gear","title":"Replace RO/DI Unit","sub":"Room Equipment","late":0,"open":"room","text":"Room Equipment · Replace RO/DI Unit · Sitter","name":"Replace RO/DI Unit","amt":"","kindLabel":"Gear","tankShort":"Room","lateText":"Sitter","short":"Replace RO/DI Unit","sitter":true,"extra":"Sitter"}
+INFO  1 Tanks page Room Equipment: null
+FAIL  1 after: Murder Bowl water change late leaves the trip out (due Dec 11: Dec 11-14 + Dec 23 = 4)  -> {"key":"wc|murder-bowl","tank":"murder-bowl","kind":"wc","title":"50% Water Change","sub":"Murder Bowl","late":5,"log":{"type":"wc","pct":50},"text":"Murder Bowl · 50% Water Change · Overdue 5d","name":"50% Water Change","amt":"","kindLabel":"Water Change","tankShort":"Murder","lateText":"5d Late","short":"Water Change"}
+FAIL  1 after: Room Equipment late leaves the trip out too (due Dec 10: 5)  -> {"key":"room|u-rg-1","tank":"rg:u-rg-1","room":"u-rg-1","kind":"gear","title":"Replace RO/DI Unit","sub":"Room Equipment","late":6,"open":"room","text":"Room Equipment · Replace RO/DI Unit · Overdue 6d","name":"Replace RO/DI Unit","amt":"","kindLabel":"Gear","tankShort":"Room","lateText":"6d Late","short":"Replace RO/DI Unit"}
+INFO  1 Today Dec 23: .awy { border: 1px solid var(--t-line); border-radius: 14px; padding: 12px 14px; margin: 4px 16px 12px; background: var(--a-s1, rgba(124,196,255,.05)); display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; } .awy .awyt { margin: 0; font-size: 1.02em; font-weight: 600; color: var(--a-tx, var(--t-ink)); } .awy .awybtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; } .awy .awybtns > button { min-height: 48px; max-width: 100%; white-space: normal; } .awy .awyl { margin: 2px 0 0; padding-left: 20px; } .awy.awysoon { padding: 0 2px; border: 0; background: transpare
+PASS  1 after: Welcome Back shows
+INFO  1 Welcome Back lists: ["Clean HOB Filter · Murder Bowl","Replace RO/DI Unit · Room Equipment","50% Water Change · Murder Bowl","30% Water Change · Black Rose","Clean Canister Filter · Black Rose","Water Test · Black Rose","+2 More"]
+PASS  1 Welcome Back lists Room Equipment (whole room trip)
+INFO  1 Tanks Dec 23 Room Equipment: null
+PASS  1 after: Room Equipment section's Overdue leaves the trip out (5 days)
+PASS  2 plan made Dec 20: no reminder Dec 28 – Jan 3
+PASS  2 Today (Dec 20): the quiet line for the coming trip
+PASS  2 year end, at 2026-12-31T23:30:00: Today shows nothing Late/Overdue
+PASS  2 year end, at 2026-12-31T23:30:00: Tanks page shows nothing Late/Overdue
+PASS  2 year end, at 2026-12-31T23:30:00: no tank on Tanks drawn as late (red status)
+PASS  2 year end, at 2026-12-31T23:30:00: Black Rose's tank page shows nothing Late/Overdue
+PASS  2 year end, at 2026-12-31T23:30:00: Murder Bowl's tank page shows nothing Late/Overdue
+PASS  2 year end, at 2026-12-31T23:30:00: Lotl Lounge's tank page shows nothing Late/Overdue
+PASS  2 year end, at 2026-12-31T23:30:00: widget rows today never late
+FAIL  2 year end, at 2026-12-31T23:30:00: no reminder on trip days 2026-12-31..2027-01-03  -> [{"date":"2027-01-03","remind":true,"lines":["Water Change Due: Black Rose, Murder Bowl, Lotl Lounge","Feeding Due: Black Rose, Lotl Lounge","Gear Due: Black Rose, Murder Bowl","Replace RO/DI Unit · Room Equipment","Test Due: Black Rose","Supply Low: Prime"],"tasks":["Murder Bowl: Clean HOB Filter","Room Equipment: Replace RO/DI Unit","Black Rose: Clean Canister Filter","Black Rose: 30% Water Change","Black Rose: Water Test","Lotl Lounge: 30% Water Change","Black Rose: Feed Micro Pellets","Lotl Lounge: Feed Axolotl Pellets","Murder Bowl: 30% Water Change"]}]
+PASS  2 year end, at 2027-01-01T00:30:00: Today shows nothing Late/Overdue
+PASS  2 year end, at 2027-01-01T00:30:00: Tanks page shows nothing Late/Overdue
+PASS  2 year end, at 2027-01-01T00:30:00: no tank on Tanks drawn as late (red status)
+PASS  2 year end, at 2027-01-01T00:30:00: Black Rose's tank page shows nothing Late/Overdue
+PASS  2 year end, at 2027-01-01T00:30:00: Murder Bowl's tank page shows nothing Late/Overdue
+PASS  2 year end, at 2027-01-01T00:30:00: Lotl Lounge's tank page shows nothing Late/Overdue
+PASS  2 year end, at 2027-01-01T00:30:00: widget rows today never late
+FAIL  2 year end, at 2027-01-01T00:30:00: no reminder on trip days 2027-01-01..2027-01-03  -> [{"date":"2027-01-03","remind":true,"lines":["Water Change Due: Black Rose, Murder Bowl, Lotl Lounge","Feeding Due: Black Rose, Lotl Lounge","Gear Due: Black Rose, Murder Bowl","Replace RO/DI Unit · Room Equipment","Test Due: Black Rose","Supply Low: Prime"],"tasks":["Murder Bowl: Clean HOB Filter","Room Equipment: Replace RO/DI Unit","Black Rose: Clean Canister Filter","Black Rose: 30% Water Change","Black Rose: Water Test","Lotl Lounge: 30% Water Change","Black Rose: Feed Micro Pellets","Lotl Lounge: Feed Axolotl Pellets","Murder Bowl: 30% Water Change"]}]
+FAIL  2 year end, at 2027-01-03T20:00:00: Today shows nothing Late/Overdue  -> ange · Lotl Lounge+3 MoreGot It0 Of 9 Done Due NowClean HOB FilterMurder Bowl · Overdue 18dReplace RO/DI UnitRoom Equipment · O,verdue 18dClean Canister FilterBlack Rose · Overdue 13dWater Change · 2 Tanks OverdueBlack Rose, Lotl LoungeWater TestBlack R,ose · Overdue 1d30% Water ChangeMurder BowlFeedingFee
+FAIL  2 year end, at 2027-01-03T20:00:00: Tanks page shows nothing Late/Overdue  -> TanksAll 3Fish 1Invertebrates 1Amphibian 1Supplies Black Rose40 galWater Change Overdue 1d Lotl Lounge40 galWater Change Overdu
+FAIL  2 year end, at 2027-01-03T20:00:00: no tank on Tanks drawn as late (red status)  -> ["Black Rose, 40 gal, Water Change Overdue 1d","Lotl Lounge, 40 gal, Water Change Overdue 1d"]
+FAIL  2 year end, at 2027-01-03T20:00:00: widget rows today never late  -> [["Murder Bowl","Clean HOB Filter",18],["Room Equipment","Replace RO/DI Unit",18],["Black Rose","Clean Canister Filter",13],["Black Rose","30% Water Change",1],["Black Rose","Water Test",1],["Lotl Lounge","30% Water Change",1]]
+FAIL  2 year end, at 2027-01-03T20:00:00: no reminder on trip days 2027-01-03..2027-01-03  -> [{"date":"2027-01-03","remind":true,"lines":["Water Change Due: Black Rose, Murder Bowl, Lotl Lounge","Feeding Due: Black Rose, Lotl Lounge","Gear Due: Black Rose, Murder Bowl","Replace RO/DI Unit · Room Equipment","Supply Low: Prime","Test Due: Black Rose"],"tasks":["Murder Bowl: Clean HOB Filter","Room Equipment: Replace RO/DI Unit","Black Rose: Clean Canister Filter","Black Rose: 30% Water Change","Black Rose: Water Test","Lotl Lounge: 30% Water Change","Black Rose: Feed Micro Pellets","Lotl Lounge: Feed Axolotl Pellets","Murder Bowl: 30% Water Change"]}]
+FAIL  2 Jan 4: Welcome Back  -> .awy { border: 1px solid var(--t-line); border-radius: 14px; padding: 12px 14px; margin: 4px 16px 12px; background: var(--a-s1, rgba(124,196,255,.05)); display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; } .awy .awyt { margin: 0; font-size: 1.02em; font-weight: 600; color: var(
+INFO  2 Jan 4 rows: [["Murder Bowl","Clean HOB Filter",19],["Room Equipment","Replace RO/DI Unit",19],["Black Rose","Clean Canister Filter",14],["Black Rose","30% Water Change",2],["Black Rose","Water Test",2],["Lotl Lounge","30% Water Change",2],["Murder Bowl","30% Water Change",1],["Black Rose","Feed Micro Pellets",0],["Lotl Lounge","Feed Axolotl Pellets",0]]
+FAIL  2 Jan 4: wc|black-rose late 1 (the trip left out)  -> ["30% Water Change",2]
+FAIL  2 Jan 4: wc|lotl-lounge late 1 (the trip left out)  -> ["30% Water Change",2]
+PASS  2 Jan 4: wc|murder-bowl late 1 (the trip left out)
+FAIL  2 Jan 4: gear|black-rose|canister filter late 13 (the trip left out)  -> ["Clean Canister Filter",14]
+FAIL  2 Jan 4: gear|murder-bowl|hob filter late 18 (the trip left out)  -> ["Clean HOB Filter",19]
+FAIL  2 Jan 4: Room Equipment late 18 (the trip left out)  -> ["Replace RO/DI Unit",19]
+PASS  3 one-day trip: no reminder on Dec 21
+INFO  3 plan days: [["2026-12-20",true,6,8],["2026-12-22",true,6,8],["2026-12-23",true,5,8],["2026-12-24",true,5,8],["2026-12-25",true,5,9],["2026-12-26",true,5,9],["2026-12-27",true,5,9],["2026-12-28",true,5,9],["2026-12-29",true,5,9],["2026-12-30",true,5,9],["2026-12-31",true,5,9],["2027-01-01",true,5,9],["2027-01-02",true,5,9]]
+PASS  3 one-day trip, on the day: Today shows nothing Late/Overdue
+PASS  3 one-day trip, on the day: Tanks page shows nothing Late/Overdue
+PASS  3 one-day trip, on the day: no tank on Tanks drawn as late (red status)
+PASS  3 one-day trip, on the day: Black Rose's tank page shows nothing Late/Overdue
+PASS  3 one-day trip, on the day: Murder Bowl's tank page shows nothing Late/Overdue
+PASS  3 one-day trip, on the day: Lotl Lounge's tank page shows nothing Late/Overdue
+PASS  3 one-day trip, on the day: widget rows today never late
+PASS  3 one-day trip, on the day: no reminder on trip days 2026-12-21..2026-12-21
+PASS  3 the day after a one-day trip: Welcome Back
+PASS  4 overlapping, Dec 20: Today shows nothing Late/Overdue
+PASS  4 overlapping, Dec 20: Tanks page shows nothing Late/Overdue
+PASS  4 overlapping, Dec 20: no tank on Tanks drawn as late (red status)
+PASS  4 overlapping, Dec 20: Black Rose's tank page shows nothing Late/Overdue
+PASS  4 overlapping, Dec 20: Murder Bowl's tank page shows nothing Late/Overdue
+PASS  4 overlapping, Dec 20: Lotl Lounge's tank page shows nothing Late/Overdue
+PASS  4 overlapping, Dec 20: widget rows today never late
+FAIL  4 overlapping, Dec 20: no reminder on trip days 2026-12-20..2026-12-22  -> [{"date":"2026-12-22","remind":true,"lines":["Water Change Due: Murder Bowl","Feeding Due: Lotl Lounge","Gear Due: Murder Bowl","Replace RO/DI Unit · Room Equipment","Supply Low: Prime"],"tasks":["Murder Bowl: Clean HOB Filter","Room Equipment: Replace RO/DI Unit","Murder Bowl: 50% Water Change","Lotl Lounge: Feed Axolotl Pellets"]}]
+INFO  4 Dec 23 banner: ✈️ Away · Back Dec 26Black Rose · Back In 3d Nothing shows as late while you're away, and phone reminders for these tanks wait until you're back. Tasks due now 
+PASS  4 Dec 23: Welcome Back for the room trip (Murder Bowl and Lotl Lounge are home)
+FAIL  4 Black Rose's own trip (to Dec 26): no Black Rose reminder Dec 23-26  -> [["2026-12-26",["Water Change Due: Black Rose, Murder Bowl, Lotl Lounge","Feeding Due: Black Rose, Lotl Lounge","Gear Due: Black Rose, Murder Bowl","Replace RO/DI Unit · Room Equipment","Test Due: Black Rose"]]]
+PASS  4 Dec 24: Black Rose still away (Sitter, not late)
+FAIL  4 Dec 24: Murder Bowl is back: its late leaves Dec 18-22 out (due Dec 11: Dec 11-17 + Dec 23-24 = 8)  -> [{"key":"gear|murder-bowl|hob filter","tank":"murder-bowl","kind":"gear","title":"Clean HOB Filter","sub":"Murder Bowl","late":10,"log":{"type":"filter","what":"HOB Filter","extra":{"act":"Cleaned"}},"text":"Murder Bowl · Clean HOB Filter · Overdue 10d","name":"Clean HOB Filter","amt":"","kindLabel":"Gear","tankShort":"Murder","lateText":"10d Late","short":"HOB Filter"},{"key":"wc|murder-bowl","tank":"murder-bowl","kind":"wc","title":"50% Water Change","sub":"Murder Bowl","late":9,"log":{"type":"wc","pct":50},"text":"Murder Bowl · 50% Water Change · Overdue 9d","name":"50% Water Change","amt":
+PASS  4 Dec 24: Welcome Back for the room trip (the others are home)
+INFO  4 Dec 24 banner: ✈️ Away · Back Dec 26Black Rose · Back In 2d Nothing shows as late while you're away, and phone reminders for these tanks wait until you're back. Tasks due now say Sitter. Edit Away DatesPet Sitter Sh
+PASS  5 chosen: Murder Bowl Sitter, not late
+PASS  5 chosen: Black Rose keeps its own late
+PASS  5 chosen: Room Equipment not covered (still late)
+FAIL  5 chosen: no Murder Bowl reminder or task on its trip days  -> [{"date":"2026-12-24","lines":["Water Change Due: Black Rose, Murder Bowl","Gear Due: Black Rose, Murder Bowl"],"tasks":["Clean HOB Filter","50% Water Change"]}]
+INFO  6 sitter load on Dec 16: {"from":"2026-12-16","to":"2026-12-20","skip":["lotl-lounge"]}
+PASS  7 Pet Sitter Sheet on Dec 16: the trip's dates and tanks
+PASS  6 edited under way: saved
+PASS  6 edited: one trip, 3 tanks, back Dec 22
+FAIL  6 edited under way (Dec 18): Today shows nothing Late/Overdue  -> Away DatesPet Sitter Sheet0 Of 7 Done Due NowReplace RO/DI UnitRoom Equipment · Overdue 8dClean Canister FilterBlack Rose · Sit
+PASS  6 edited under way (Dec 18): Tanks page shows nothing Late/Overdue
+PASS  6 edited under way (Dec 18): no tank on Tanks drawn as late (red status)
+PASS  6 edited under way (Dec 18): Black Rose's tank page shows nothing Late/Overdue
+PASS  6 edited under way (Dec 18): Murder Bowl's tank page shows nothing Late/Overdue
+PASS  6 edited under way (Dec 18): Lotl Lounge's tank page shows nothing Late/Overdue
+PASS  6 edited under way (Dec 18): widget rows today never late
+FAIL  6 edited under way (Dec 18): no reminder on trip days 2026-12-18..2026-12-22  -> [{"date":"2026-12-22","remind":true,"lines":["Water Change Due: Black Rose, Murder Bowl","Feeding Due: Black Rose, Lotl Lounge","Gear Due: Black Rose, Murder Bowl","Test Due: Black Rose"],"tasks":["Murder Bowl: Clean HOB Filter","Murder Bowl: 50% Water Change","Black Rose: Clean Canister Filter","Black Rose: 30% Water Change","Black Rose: Feed Micro Pellets","Black Rose: Water Test","Lotl Lounge: Feed Axolotl Pellets"]}]
+INFO  7 sitter load on Dec 18 after the edit: {"from":"2026-12-18","to":"2026-12-22","skip":[]}
+PASS  7 Pet Sitter Sheet mid-trip: the edited Back date (Dec 22)
+PASS  7 Pet Sitter Sheet mid-trip: Lotl Lounge now on the sheet
+PASS  6 shortened to end today: saved
+PASS  6 shortened: Welcome Back the next day
+
+America/New_York: 91 passed, 28 failed

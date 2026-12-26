@@ -1,0 +1,24 @@
+empty:welcome (page) clean {}
+empty:today-empty (page) clean {}
+one:animals (page) clean {}
+one:today (page) clean {}
+keeper:animals (page) clean {}
+keeper:today (page) clean {}
+keeper:log (page) clean {}
+keeper:money (page) clean {}
+keeper:more (page) clean {}
+keeper:add-animal div.sheet "Add An Animal✕NameS clean {}
+keeper:log-sheet div.sheet "Log For Sample: Man clean {}
+keeper:animal (page) clean {}
+keeper:sitter div#sitterov "Pet Sitter Sheet clean {}
+Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
+    at module.exports (/root/w/repo/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLCanvasElementImpl.getContext (/root/w/repo/node_modules/jsdom/lib/jsdom/living/nodes/HTMLCanvasElement-impl.js:42:5)
+    at HTMLCanvasElement.getContext (/root/w/repo/node_modules/jsdom/lib/jsdom/living/generated/HTMLCanvasElement.js:131:58)
+    at eval (eval at axeCheck (/root/w/r5D/repro/d8/axe-common.js:15:17), <anonymous>:12:317754)
+    at Object.get (eval at axeCheck (/root/w/r5D/repro/d8/axe-common.js:15:17), <anonymous>:12:221887)
+    at Km (eval at axeCheck (/root/w/r5D/repro/d8/axe-common.js:15:17), <anonymous>:12:317683)
+    at eval (eval at axeCheck (/root/w/r5D/repro/d8/axe-common.js:15:17), <anonymous>:12:511019)
+    at Array.some (<anonymous>)
+    at color-contrast-matches [as matches] (eval at axeCheck (/root/w/r5D/repro/d8/axe-common.js:15:17), <anonymous>:12:510967)
+    at eval (eval at axeCheck (/root/w/r5D/repro/d8/axe-common.js:15:17), <anonymous>:12:534291) undefined

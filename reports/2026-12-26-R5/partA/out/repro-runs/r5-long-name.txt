@@ -1,0 +1,8 @@
+Edit Bin's Name maxlength: 200
+1. first rename: ✅ Saved: Dairy Cow From The Spring Show, Bought From The Tab …
+   second rename (same first 200 characters): ⚠️ There Is Already A Bin Named Dairy Cow From The Spring Show, Bought From The Table By T | on the form: (none)
+   bins: 200 chars, 9 chars
+2. a phone with two 245 character names (the earlier build's data): 245, 245
+   restore: ✅ Restored: 2 Colonies, 2 Log Entries
+   after: 245 chars, ends "Shelf A" · 245 chars, ends "Shelf B" | entries on a bin: 2 of 2
+ok: names whole, entries on their bins

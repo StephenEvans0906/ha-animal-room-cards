@@ -1,0 +1,9 @@
+seed 71006: 300 steps, 20 s, ok
+seed 71007: 300 steps, 19 s, ok
+seed 71008: 300 steps, 24 s, ok
+seed 71009: 300 steps, 23 s, ok
+seed 71010: 300 steps, 24 s, ok
+seed 71011: 300 steps, 22 s, ok
+TOTAL 1800 steps in 6 sessions, 132 s; failures by invariant: {}
+known findings hit: {}
+actions (done/tried): addAnimal 66/66, forSale 95/113, money 114/114, undo 60/103, monkey 510/510, editEntry 94/114, bulk 46/115, freezer 96/96, away 74/74, quickfeed 58/125, culture 113/113, roundTrip 26/26, logEntry 81/132, day 65/65, restart 26/26, importNew 5/8

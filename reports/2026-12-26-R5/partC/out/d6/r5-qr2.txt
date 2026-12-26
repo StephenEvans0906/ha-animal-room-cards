@@ -1,0 +1,5 @@
+info  Temp Bin id :: bin-app-1796137200000-3
+info  Temp Bin removed by the app (Undo of its Add) :: true · deleted records: 2
+ok    #15 a removed colony's label says it was removed :: {"open":null,"toast":"⚠️ That Label's Colony (Temp Bin) Was Removed From This Phone","sheet":""}
+ok    #11 a label scanned while Edit Bin has typing asks first :: {"open":"Rubber Ducky","toast":"","sheet":"What you typed isn't saved yet. Opening this colony throws it away.Open ZebraKeep Typing"}
+ok    #11 Keep Typing keeps the typed notes :: toast '✅ Kept What You Typed' · notes box "typed but not saved"

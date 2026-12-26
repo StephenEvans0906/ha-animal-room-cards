@@ -1,0 +1,4 @@
+IsoApp room/buyer calls: buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead
+loaded room: {"r":1} | buyers: {"b":1}
+after this build saves: room {"r":1} | buyers {"b":1} {"zFuture":{"b":1},"people":{"sam rivera":{"name":"Sam Rivera","note":"pays fast","zp":2}},"v":1,"b":{}}
+ok: kept

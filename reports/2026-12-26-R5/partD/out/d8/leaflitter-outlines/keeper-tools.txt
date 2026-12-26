@@ -1,0 +1,7 @@
+  Colony Tools
+  [Close]
+  [Add Several Bins A new species or line in numbered bins, all at once]
+  [Split Into New Bins Move part of a colony into one or more new bins]
+  [Cull Or Sell Out Take some or all out of a colony: sold, culled, given]
+  [Sales Log Every sale and trade, with totals and top buyers]
+  [Show As A List A compact list grouped by species, for big collections]

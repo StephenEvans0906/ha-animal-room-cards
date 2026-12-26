@@ -1,0 +1,27 @@
+  # Log A Purchase
+  [Close]
+What
+  [input: What]
+  Cost $
+    [input: Cost $]
+  How Many
+    (Optional)
+    [input: How Many (Optional)]
+Category
+  [Supplies (pressed)]
+  [Food]
+  [Enclosure]
+  [Heat / Light]
+  [Vet]
+  [Animal]
+  [Other]
+For
+  (Optional)
+  [select: For (Optional)GeneralSample: MangoSample: NoodleSample: AzulZiggyBiscu = General]
+  Date
+    [input: Date = "2026-12-24"]
+Note
+  (Optional)
+  [textarea: Note (Optional)]
+  [Cancel]
+  [Save]

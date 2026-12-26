@@ -1,0 +1,14 @@
+  # Edit Sample: Noodle · Weighed
+  [Close]
+Weight (g)
+  [input: Weight (g) = "395"]
+Length (in)
+  (Optional)
+  [input: Length (in) (Optional)]
+  Date
+    [input: Date = "2026-12-22"]
+Note
+  (Optional)
+  [textarea: Note (Optional)]
+  [Cancel]
+  [Save Changes]

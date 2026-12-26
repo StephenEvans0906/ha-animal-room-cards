@@ -1,0 +1,6 @@
+1. Count Update 120 dated Dec 20 (expect 120 / 10): Dairy Cow 120 · Dairy Cow #2 10 · toast '✅ Logged: Dec 20 · Dairy Cow · Count Update 120 · Count Now 120'
+2. Split 20 into #2 dated Dec 15, before the count (expect 120 / 30: the later count already says 120): Dairy Cow 120 · Dairy Cow #2 30 · toast '✅ Split 20 From Dairy Cow Into Dairy Cow #2 · Dairy Cow Now 120'
+3. Split 5 today (expect 115 / 35): Dairy Cow 115 · Dairy Cow #2 35 · toast '✅ Split 5 From Dairy Cow Into Dairy Cow #2 · Dairy Cow Now 115'
+4. Edit Entry: the 20 split moved to Dec 22, after the count (expect 95 / 35) {"note":" · Dairy Cow Count Now 95 · Other Half Changed Too · Dairy Cow #2 Count Now 35"}: Dairy Cow 95 · Dairy Cow #2 35 · toast '✅ Split 5 From Dairy Cow Into Dairy Cow #2 · Dairy Cow Now 115'
+Dairy Cow's log: 2026-12-01 Added 100 | 2026-12-20 Count Update 120 | 2026-12-22 Split 20 | 2026-12-24 Split 5
+countBase: {"n":100,"text":"","at":1798106400552,"seen":["app-1798106400554","app-1798106401246"]}

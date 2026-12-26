@@ -1,0 +1,1 @@
+test2086 ok: controller and ICP imports in the app

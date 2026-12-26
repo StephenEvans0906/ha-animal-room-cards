@@ -1,0 +1,15 @@
+seed 82006: 300 steps, 35 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 82007: 300 steps, 35 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 82008: 300 steps, 41 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 82009: 300 steps, 39 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 82010: 300 steps, 36 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 82011: 300 steps, 39 s, ok
+   notes: restart: the weekly reset set a bin's status
+TOTAL 1800 steps in 6 sessions, 226 s; failures by invariant: {}
+known findings hit: {}
+actions (done/tried): undo 38/121, salesLog 121/149, logBin 310/335, monkey 480/480, sale 182/182, addBin 50/81, away 61/63, splitNew 64/67, restart 29/29, quick 98/107, day 63/63, importNew 7/9, roundTrip 28/28, editBin 79/86

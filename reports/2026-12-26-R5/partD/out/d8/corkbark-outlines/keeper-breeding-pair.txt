@@ -1,0 +1,17 @@
+  # Log Pairing
+  [Close]
+Female
+  [select: FemaleSample: MangoSample: AzulZiggyBiscuitPicklesMangoOlivePretzelWaf = Sample: Mango]
+What Happened
+  [Paired (pressed)]
+  [Lock Observed]
+  [Gravid]
+Paired With
+  [select: Paired WithPick The MaleSample: NoodleSample: AzulZiggyBiscuitPicklesM = Sample: Noodle]
+  Date
+    [input: Date = "2026-12-24"]
+Note
+  (Optional)
+  [textarea: Note (Optional)]
+  [Cancel]
+  [Save]

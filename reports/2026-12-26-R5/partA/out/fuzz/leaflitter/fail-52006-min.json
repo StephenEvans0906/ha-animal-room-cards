@@ -1,0 +1,1 @@
+{"seed":52006,"trace":[{"a":"sale","s":1312814910},{"a":"logBin","s":578713721}],"fail":{"step":1,"action":"logBin","fails":[{"inv":"lines","msg":"a Split joined <b>Kim</b> and Zebra, which Keep Lines Pure refuses: <b>Kim</b> Can't Go Into Zebra"}]}}

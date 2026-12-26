@@ -1,0 +1,7 @@
+MIXED  phone renames Dairy Cow to Colony X, dashboard renames Rubber Ducky to Colony X (both bins were in the last sync) :: phone '✅ Saved: Colony X · Renamed From Dairy Cow · 1 Log Entry Moved' · dash 'Dairy Cow/Colony X' · sync done · phone bins: Colony X[60]; Colony X[40] · HA bins: Colony X[60]; Colony X[40]
+        entries filed under Colony X on the phone: Added 60 | Added 40
+        a Count Update 99 on "Colony X": {"ok":true,"summary":"Dec 24 · Colony X · Count Update 99","id":"app-1798106402381"} -> phone bins Colony X[60]; Colony X[40]
+MIXED  phone renames Dairy Cow to Colony X, dashboard adds a new Colony X :: phone '✅ Saved: Colony X · Renamed From Dairy Cow · 1 Log Entry Moved' · dash '{"ok":true,"summary":"Added Colony X.","id":"bin-app-1798260040850"}' · sync done · phone bins: Colony X[60]; Rubber Ducky[40]; Colony X[7] · HA bins: Colony X[60]; Rubber Ducky[40]; Colony X[7]
+        entries filed under Colony X on the phone: Added 60 | Added 7
+        a Count Update 99 on "Colony X": {"ok":true,"summary":"Dec 24 · Colony X · Count Update 99","id":"app-1798106401715"} -> phone bins Colony X[60]; Rubber Ducky[40]; Colony X[7]
+HELD   phone adds a new Colony X, dashboard renames Rubber Ducky to Colony X :: phone '{"ok":true,"summary":"Added Colony X.","id":"bin-app-1798106400880"}' · dash 'Dairy Cow/Colony X' · sync done · phone bins: Dairy Cow[60]; Colony X[40]; Colony X (2)[7] · HA bins: Dairy Cow[60]; Colony X[40]; Colony X (2)[7]

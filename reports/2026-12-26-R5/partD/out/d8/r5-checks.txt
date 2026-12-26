@@ -1,0 +1,18 @@
+2. fixed menu closed: tank page dialog aria-owns="tpfab"; #tpfab exists: true, inert: false
+1. fixed menu open: dialog aria-owns="tpfab menuclose amenu" (menu id "amenu", 10 items, all in the menu); dialog children inert 7/7; controls still reachable inside the dialog: 0; #tpfab inert: true; focus "Edit Tank" in menu: true; #menuclose tabindex -1
+   after Escape: menu closed, dialog children inert 0, aria-owns="tpfab", focus "More Options"
+   Edit Tank from the menu opens: Edit Planted Community
+5. fixed Tanks screen headings (no filter): Siphon : Tanks; Supplies controls: ["Supplies"]
+8. fixed Siphon pro-paywall: #appnav drawn true, inert true, aria-hidden null
+8. fixed Siphon quick-tips: #appnav drawn true, inert true, aria-hidden null
+8. fixed Siphon report-problem: #appnav drawn true, inert true, aria-hidden null
+12a. fixed Siphon livestock ⓘ: collapsed aria-controls=null; open aria-controls="lsinfotxt" → element present true
+12b. fixed Siphon headings with a button inside (Tanks + Supplies): 0
+9. fixed beginner's empty Money: 8 buttons; month-bar buttons 0; buttons: ["Set Up My First Tank","Explore With A Sample Tank","Use The Full Tank Form","Have A Backup? Restore It","Import From A Spreadsheet","Log A Purchase","Log A Sale","Add A Purchase Or Sale"]
+4. fixed Corkbark Rex (Acquired 2025-06-01, every 7 days) on the day added: added=2026-12-24; Today mentions Rex: false; text: "✅All Caught UpNothing is due today."
+   Rex's feeding status on Animals: "🐾RexNo Feeds Logged Yet›"; model due: "2026-12-31"
+10. fixed Corkbark Today tab: "<button type=\"button\" data-act=\"tab\" data-t=\"today\" aria-current=\"page\"><span class=\"ni\" aria-hidden=\"true\">📅</span><span>Today<span class=\"badge\" aria-hidden=\"true\">1</span><span class=\"vh\">, 1 Due</span></span></button>"; name "Today , 1 Due"
+   Corkbark Today late words (samples): ["Days Late"]
+6. fixed Leaflitter header add button: "Add A Colony"
+12c. fixed Leaflitter Money ⚙: collapsed aria-controls=null; open aria-controls="msetpanel" → present true
+12d. fixed Leaflitter fields: #qty "New Count", #fnote "Note (Optional)"; search #sq "Search"

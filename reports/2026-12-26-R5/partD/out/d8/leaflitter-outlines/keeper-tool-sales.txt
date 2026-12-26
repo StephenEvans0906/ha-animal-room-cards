@@ -1,0 +1,18 @@
+  Sales Log
+  [Close]
+    1
+    Sale
+    10
+    Sold
+    $35
+    Taken In
+    $3.50
+    Avg Each
+  [📒 Buyer Book]
+  [📣 Available List]
+Top Buyers
+[Local Expo 1 Entry · 10 Isopods $35]
+Sales In 2026
+[Dairy Cow Dec 24 · 10 Sold · To Local Expo $35]
+  [⬇️ Export Money CSV]
+  [💰 Open Money]

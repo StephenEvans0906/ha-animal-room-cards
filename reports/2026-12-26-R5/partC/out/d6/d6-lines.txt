@@ -1,0 +1,34 @@
+info   app _lineCheck :: {"DairyCow#1->RubberDucky":{"block":"Dairy Cow #1 Can't Go Into Rubber Ducky","why":"Dairy Cow and Rubber Ducky are different species or morphs. Each line keeps its own bin, so mixing them would spoil both lines."},"DairyCow#1->Bin7":{"block":"Dairy Cow #1 Can't Go Into Bin 7","why":"Dairy Cow and Bin 7 have different names, and nothing shows they are the same species and line, so they stay apart.","unsure":true},"RubberDucky->PowderOrange":{"block":"Rubber Ducky Can't Go Into Powder Orange","why":"Rubber Ducky and Powder Orange are different species. Each line keeps its own bin, so mixing them would spoil both lines."}}
+HELD   app Split: guide-linked Dairy Cow #1 into an unplaced bin (Bin 7), Log tapped twice :: 1st: ⚠️ Lines Stay Separate: Dairy Cow #1 Can't Go Into Bin 7 | 2nd: ⚠️ Lines Stay Separate: Dairy Cow #1 Can't Go Into Bin 7 | Bin 7 30 -> 30
+HELD   app Purchase: 10 'Rubber Ducky' (Isopods) bought into the Dairy Cow #1 bin :: onSubmit=false toast='⚠️ Lines Stay Separate: Rubber Ducky Can't Go Into Dairy Cow #1. Pick ➕ New Bin Under Bin' Dairy Cow #1 100 -> 100
+HELD   app Purchase form on screen: 6 'Rubber Ducky' into Powder Orange :: toast='⚠️ Lines Stay Separate: Rubber Ducky Can't Go Into Powder Orange. Pick ➕ New Bin Under Bin' Powder Orange 40 -> 40
+HELD   app Edit Entry: a Bought of 8 Rubber Ducky moved to the Dairy Cow #1 bin (Bin box) :: {"error":"⚠️ Lines Stay Separate: Rubber Ducky Can't Go Into Dairy Cow #1"} · Dairy Cow #1 100 -> 100, Rubber Ducky 28 -> 28
+info   Edit Entry event list :: Misted & Fed, Protein, Calcium, Count Update, Sold, Bought, Traded, Mancae Spotted, Mold / Mites, Problem Cleared, Litter / Substrate Top-Up, Treatment, Selected, Loss, Note
+HELD   isopod_log script: Split / Split In Dairy Cow #1 -> Rubber Ducky (as Assist or a script would call it) :: {"ok":false,"error":"A split is made in the app or on the dashboard, where the line check runs: open the colony and use Split"} · Rubber Ducky 28 -> 28
+info   HA script.isopod_log (docs/playbook/backups/isopod_log-2026-12-23-after-I8.yaml) :: reads the bin's guide / line / care name: false; Split In adds to any bin: true
+HELD   Edit Bin: rename Bin 7 to 'rubber ducky' :: ⚠️ There Is Already A Bin Named Rubber Ducky · bins named Rubber Ducky: 1
+HELD   Edit Bin: rename Bin 7 to 'Rubber  Ducky ' :: ⚠️ There Is Already A Bin Named Rubber Ducky · bins named Rubber Ducky: 1
+HELD   Edit Bin: rename Bin 7 to 'RUBBER DUCKY' :: ⚠️ There Is Already A Bin Named RUBBER DUCKY · bins named Rubber Ducky: 1
+HELD   Edit Bin Line box: 'Line A x Line B' :: toast '⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin.' saved line=undefined
+HELD   Edit Bin Line box: 'Line A / Line B' :: toast '⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin.' saved line=undefined
+HELD   Edit Bin Line box: 'A & B' :: toast '⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin.' saved line=undefined
+HELD   Edit Bin Line box: 'Line A + Line B' :: toast '⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin.' saved line=undefined
+HELD   Edit Bin Line box: 'Line A, Line B' :: toast '⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin.' saved line=undefined
+HELD   Edit Bin Line box: 'Line A and Line B' :: toast '⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin.' saved line=undefined
+HELD   Edit Bin Line box: 'Line A × Line B' :: toast '⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin.' saved line=undefined
+HELD   lineage: Zebra split into Zebra #2, Zebra renamed Zebra Line A, a new bin named Zebra added :: rename toast '✅ Saved: Zebra Line A · Renamed From Zebra · 2 Log Entries Moved' · Zebra #2's Line row: 'LineSplit From Zebra Line A' · parent field "Zebra Line A"
+HELD   restore: two bins with the same name (one Dairy Cow, one Rubber Ducky) :: refused by restore(): ⚠️ This backup has two colonies named Bin A, so their logs can't be told apart. Nothing was changed.
+HELD   restore: two bins named Bin A / bin a :: refused by restore(): ⚠️ This backup has two colonies named Bin A, so their logs can't be told apart. Nothing was changed.
+SAID   restore: a bin with line 'Line A x Line B' :: restored via restore(); sheet says: "⚠️ 1 Colony Has Two Lines In Its Line Box Or Name: Give Each Line Its Own Bin
+      Everything on this phone now is replaced"; bins now: Dairy Cow (Line A)(10, Line A x Line B)
+SAID   restore: a Split pair from Dairy Cow into Rubber Ducky :: restored via restore(); sheet says: "⚠️ 1 Split Moved Animals Between Two Different Species Or Lines: Check Those Colonies
+      Everything on this phone now is replaced"; bins now: Dairy Cow(90); Rubber Ducky(30)
+MIXED  restore: two bins with the same id :: restored via restore(); sheet says: "(nothing)"; bins now: Bin A(10)
+info   dashboard _lineCheck Dairy Cow -> Rubber Ducky :: {"block":"Dairy Cow Can't Go Into Rubber Ducky","why":"Dairy Cow and Rubber Ducky have different names, and nothing shows they are the same species and line, so they stay apart.","unsure":true}
+info   dashboard _lineCheck Dairy Cow -> Orange Dairy Cow :: {"block":"Dairy Cow Can't Go Into Orange Dairy Cow","why":"Dairy Cow and Orange Dairy Cow have different names, and nothing shows they are the same species and line, so they stay apart.","unsure":true}
+info   dashboard _lineCheck Magic Potion -> Zebra :: {"block":"Magic Potion Can't Go Into Zebra","why":"Magic Potion and Zebra are different species. Each line keeps its own bin, so mixing them would spoil both lines."}
+HELD   dashboard Split Dairy Cow -> Rubber Ducky, Log tapped twice :: warning shown: '⚠️ Lines Stay Separate: Dairy Cow Can't Go Into Rubber DuckyDairy Cow and Rubber Ducky have different names, and nothing shows they are the ' · Rubber Ducky 20 -> 20 · toasts: ⚠️ Lines Stay Separate: Dairy Cow Can't Go Into Rubber Ducky | ⚠️ Lines Stay Separate: Dairy Cow Can't Go Into Rubber Ducky
+HELD   dashboard Split Dairy Cow -> Orange Dairy Cow, Log tapped twice :: warning shown: '⚠️ Lines Stay Separate: Dairy Cow Can't Go Into Orange Dairy CowDairy Cow and Orange Dairy Cow have different names, and nothing shows they ' · Orange Dairy Cow 20 -> 20 · toasts: ⚠️ Lines Stay Separate: Dairy Cow Can't Go Into Orange Dairy Cow | ⚠️ Lines Stay Separate: Dairy Cow Can't Go Into Orange Dairy Cow
+
+SUMMARY
+MIXED  restore: two bins with the same id :: restored via restore(); sheet says: "(nothing)"; bins now: Bin A(10)

@@ -1,0 +1,2 @@
+a stray cell at row 1,048,576: 10 ms, heap +1 MB: 1 tests, 1 rows skipped
+a stray cell at column XFD (16,384): 772 ms, heap +1 MB: 1 tests, 0 rows skipped

@@ -1,0 +1,10 @@
+money body: div.modal.mmodal[role=region][aria-labelledby=mtitle] < div#ov.overlay.apptab < fish-room-card < div#cardhost < div#cardview < body.app < html
+ha-card inert: true  #ov: true
+appnav inert: false
+focus: div#mtitle.mtitle "Money"
+apptitle: h1#apptitle < div.appbar < ha-card.app[inert] < fish-room-card < div#cardhost < div#cardview < body.app < html
+app bar controls: 
+Money tab controls in the region: 31
+drawn controls inside the inert ha-card on the Money tab: none
+drawn: app bar title true "Money" · region title true "Money"
+headings: h2 Money

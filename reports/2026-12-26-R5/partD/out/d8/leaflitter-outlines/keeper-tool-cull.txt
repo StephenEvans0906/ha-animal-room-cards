@@ -1,0 +1,18 @@
+  Cull Or Sell Out
+  [Close]
+Colony
+  [select: ColonyArmadillidium Maculatum EArmadillidium Maculatum LArmadillidium  = Armadillidium Maculatum E]
+Armadillidium Maculatum E Isn't Counted Yet, So Its Count Won't Change
+  [radio: 💵 Sold (checked)]
+  [radio: ✂️ Culled]
+  [radio: 🎁 Gave Away]
+  [radio: 🥀 Died]
+  How Many
+    [input: How Many]
+  Price $ (Optional)
+    [input: Price $ (Optional)]
+  Buyer (Optional)
+    [input: Buyer (Optional)]
+Note (Optional)
+  [input: Note (Optional)]
+[Save]

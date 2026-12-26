@@ -1,0 +1,19 @@
+    [Back]
+    # Freezer & Feeders
+      [➕ Size]
+      🧊
+      # No Feeder Sizes Yet
+      Add the frozen feeders you keep (Small Mice, Weaned Rats…) to count them and get a warning before you run out.
+      [➕ Add A Feeder Size]
+    # Live Cultures
+      Fruit fly cultures, roach and cricket colonies, isopods and springtails: get a nudge when one needs feeding, watering or
+      [➕ Add A Culture]
+    [Animals]
+    [Today , 5 Due]
+    [Log]
+    [Money]
+    [More]
+  ✅ Added Pepper
+  [Undo]
+[input: ]
+[input: ]

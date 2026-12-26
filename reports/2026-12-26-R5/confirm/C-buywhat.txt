@@ -1,0 +1,21 @@
+MIXED  app Purchase 3 'Cubaris' into Dairy Cow #1 :: guide match - · toast='✅ Logged: Dec 24 · Dairy Cow #1 · Bought 3 · $10 · Cubaris · Count Now 103' Dairy Cow #1 100 -> 103
+HELD   app Purchase 3 'Cubaris sp. Panda King' into Dairy Cow #1 :: guide match cubaris-panda-king · toast='⚠️ Lines Stay Separate: Cubaris Sp. Panda King Can't Go Into Dairy Cow #1. Pick ➕ New Bin Under Bin' Dairy Cow #1 103 -> 103
+HELD   app Purchase 3 'Panda King' into Dairy Cow #1 :: guide match cubaris-panda-king · toast='⚠️ Lines Stay Separate: Panda King Can't Go Into Dairy Cow #1. Pick ➕ New Bin Under Bin' Dairy Cow #1 103 -> 103
+HELD   app Purchase 3 'Armadillidium vulgare' into Dairy Cow #1 :: guide match armadillidium-vulgare · toast='⚠️ Lines Stay Separate: Armadillidium Vulgare Can't Go Into Dairy Cow #1. Pick ➕ New Bin Under Bin' Dairy Cow #1 103 -> 103
+HELD   app Purchase 3 'Porcellio scaber' into Dairy Cow #1 :: guide match porcellio-scaber · toast='⚠️ Lines Stay Separate: Porcellio Scaber Can't Go Into Dairy Cow #1. Pick ➕ New Bin Under Bin' Dairy Cow #1 103 -> 103
+HELD   app Purchase 3 'Zebra' into Dairy Cow #1 :: guide match armadillidium-maculatum · toast='⚠️ Lines Stay Separate: Zebra Can't Go Into Dairy Cow #1. Pick ➕ New Bin Under Bin' Dairy Cow #1 103 -> 103
+MIXED  app Purchase 3 'Orange Dairy Cow' into Dairy Cow #1 :: guide match {"choices":["laevis-dairy-cow"]} · toast='✅ Logged: Dec 24 · Dairy Cow #1 · Bought 3 · $10 · Orange Dairy Cow · Count Now 106' Dairy Cow #1 103 -> 106
+HELD   app Purchase 3 'Orange Laevis' into Dairy Cow #1 :: guide match laevis-orange · toast='⚠️ Lines Stay Separate: Orange Laevis Can't Go Into Dairy Cow #1. Pick ➕ New Bin Under Bin' Dairy Cow #1 106 -> 106
+MIXED  app Purchase 3 'Dairy Cow (Line B)' into Dairy Cow #1 :: guide match laevis-dairy-cow · toast='✅ Logged: Dec 24 · Dairy Cow #1 · Bought 3 · $10 · Dairy Cow (Line B) · Count Now 109' Dairy Cow #1 106 -> 109
+MIXED  app Purchase 3 'Dairy Cow Line B' into Dairy Cow #1 :: guide match laevis-dairy-cow · toast='✅ Logged: Dec 24 · Dairy Cow #1 · Bought 3 · $10 · Dairy Cow Line B · Count Now 112' Dairy Cow #1 109 -> 112
+MIXED  app Purchase 3 'Dairy Cow F2' into Dairy Cow #1 :: guide match {"choices":["laevis-dairy-cow"]} · toast='✅ Logged: Dec 24 · Dairy Cow #1 · Bought 3 · $10 · Dairy Cow F2 · Count Now 115' Dairy Cow #1 112 -> 115
+info   Dairy Cow #2 line now: "Line A" · ✅ Saved: Dairy Cow #2
+HELD   app Purchase 3 'Dairy Cow (Line B)' into Dairy Cow #2 :: guide match laevis-dairy-cow · toast='⚠️ Lines Stay Separate: Dairy Cow (Line B) Can't Go Into Dairy Cow #2. Pick ➕ New Bin Under Bin' Dairy Cow #2 100 -> 100
+MIXED  app Purchase 3 'Dairy Cow Line B' into Dairy Cow #2 :: guide match laevis-dairy-cow · toast='✅ Logged: Dec 24 · Dairy Cow #2 · Bought 3 · $10 · Dairy Cow Line B · Count Now 103' Dairy Cow #2 100 -> 103
+MIXED  app Purchase 3 'Line B' into Dairy Cow #2 :: guide match - · toast='✅ Logged: Dec 24 · Dairy Cow #2 · Bought 3 · $10 · Line B · Count Now 106' Dairy Cow #2 103 -> 106
+MIXED  app Purchase 3 'Dairy Cow' into Dairy Cow #2 :: guide match laevis-dairy-cow · toast='✅ Logged: Dec 24 · Dairy Cow #2 · Bought 3 · $10 · Dairy Cow · Count Now 109' Dairy Cow #2 106 -> 109
+ok     app Purchase 3 'Dairy Cow (Line A)' into Dairy Cow #2 :: guide match laevis-dairy-cow · toast='✅ Logged: Dec 24 · Dairy Cow #2 · Bought 3 · $10 · Dairy Cow (Line A) · Count Now 112' Dairy Cow #2 109 -> 112
+HELD   dashboard Purchase 3 'Rubber Ducky' into Dairy Cow :: onSubmit=false toast='⚠️ Lines Stay Separate: Rubber Ducky Can't Go Into Dairy Cow. Pick ➕ New Bin Under Bin' Dairy Cow 50 -> 50
+LOGGED dashboard Purchase 3 'rubber duckies' into Dairy Cow :: onSubmit=true toast='✅ Logged: Dec 24 · Dairy Cow · Bought 3 · $10 · rubber duckies · Count Now 50' Dairy Cow 50 -> 50
+LOGGED dashboard Purchase 3 'Panda King' into Dairy Cow :: onSubmit=true toast='✅ Logged: Dec 24 · Dairy Cow · Bought 3 · $10 · Panda King · Count Now 50' Dairy Cow 50 -> 50
+LOGGED dashboard Purchase 3 'Cubaris' into Dairy Cow :: onSubmit=true toast='✅ Logged: Dec 24 · Dairy Cow · Bought 3 · $10 · Cubaris · Count Now 50' Dairy Cow 50 -> 50

@@ -1,0 +1,16 @@
+  # Add A Feeder Size
+  [Close]
+Name
+  [input: Name]
+  Warn At
+    (Optional)
+    [input: Warn At (Optional)]
+  How Many Now
+    (Optional)
+    [input: How Many Now (Optional)]
+  Each Weighs (g)
+    (Optional)
+    [input: Each Weighs (g) (Optional)]
+A warning shows when the count reaches this, or when less than two weeks are left.
+  [Cancel]
+  [Add Size]

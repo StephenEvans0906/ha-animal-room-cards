@@ -1,0 +1,11 @@
+        # Log
+        [Search]
+          # Nothing Logged Yet
+          Misting, feeding, counts, splits, sales and problems you log show here, newest first.
+            [🌱 Add Your First Colony]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+[input: ]

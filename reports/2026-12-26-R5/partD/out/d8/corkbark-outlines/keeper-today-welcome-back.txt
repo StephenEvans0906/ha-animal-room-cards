@@ -1,0 +1,33 @@
+    # Today
+      [✏️ Log]
+      🧪 You're Looking At Sample Animals
+      Made up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.
+        [Remove Samples]
+        [Keep Them]
+      👋 Welcome Back
+      2 things came due while you were away (Dec 15 – Dec 24). They count from today, not as late.
+        Spot Clean: Sample: Mango
+        Feeding: Sample: Noodle
+        [Got It]
+    # Needs Doing
+      [Feeding: Done For All 2]
+      [Sample: Mango Feed Due Today]
+        [Fed]
+        [Refused]
+      [Sample: Mango Fresh Water Due Today]
+        [Done]
+      [Sample: Mango Spot Clean Due Today]
+        [Done]
+      [Sample: Noodle Feed Due Today]
+        [Fed]
+        [Refused]
+      [Sample: Azul Misting Due Today]
+        [Done]
+    [Animals]
+    [Today , 5 Due]
+    [Log]
+    [Money]
+    [More]
+  ✅ Sitter Details Saved
+[input: ]
+[input: ]

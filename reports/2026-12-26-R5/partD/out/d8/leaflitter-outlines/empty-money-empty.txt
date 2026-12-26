@@ -1,0 +1,13 @@
+        # Money
+        [Money: This Month In $0, Spent $0, Net $0. This Year In $0, Spent $0, ]
+          [🧾 Purchase]
+          [💵 Sale / Trade]
+          # No Money Logged Yet
+          Log what you buy (cultures, supplies, food) and what you sell or trade, and the totals for the month and year show here.
+          [Breeder Money Money in and out, profit and average price per species]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+[input: ]

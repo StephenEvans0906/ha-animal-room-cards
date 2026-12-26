@@ -1,0 +1,31 @@
+  # Edit Planted Community
+  [Save]
+  [Close]
+  [summary: Basics]
+    Name
+      [input: Name = "Planted Community"]
+    Group
+      [select: GroupFishAmphibianInvertebratesShrimpOther = Fish]
+    Planned (Not Set Up Yet)
+      [input: Planned (Not Set Up Yet) ☐]
+      Volume
+          [input: Volumegal = "40"]
+          gal
+      Dimensions (L × W × H)
+        [input: Length]
+        [input: Width]
+        [input: Height]
+        in
+      Started
+        [input: Started = "2025-03-15"]
+      Start Note
+        [input: Start Note]
+  [summary: Schedules]
+  [summary: Livestock]
+  [summary: Equipment]
+  [summary: Water Targets]
+  [summary: Regular Doses]
+  [summary: Plants]
+  [summary: Other Notes Stock, equipment, lights or anything else]
+  [Cancel]
+  [Save]

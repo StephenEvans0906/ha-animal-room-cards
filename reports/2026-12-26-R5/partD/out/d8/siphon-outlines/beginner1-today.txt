@@ -1,0 +1,16 @@
+            [Search]
+            Sunday, December 20
+            # Today
+            0 Of 1 Done
+            # Feeding
+            [Feed, My First Tank]
+            [Open My First Tank: Feed]
+            [Log These From Here With Siphon Pro]
+            # Upcoming
+            # Sun, Dec 27
+            [Sun, Dec 27: 30% Water Change, My First Tank]
+          [Log Something]
+    [tab: Tanks]
+    [tab: Today, 1 Due (selected)]
+    [tab: Money]
+    [tab: More]

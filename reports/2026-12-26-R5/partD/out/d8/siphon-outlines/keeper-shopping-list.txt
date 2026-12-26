@@ -1,0 +1,9 @@
+  # Shopping List
+  [Close]
+Supplies that are low or running low are added by themselves. Tap one when it's in the cart.
+  Add An Item
+    [input: Add An Item]
+  [Add]
+Nothing to buy right now.
+  [Share List (disabled)]
+  [Copy List (disabled)]

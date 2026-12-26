@@ -1,0 +1,45 @@
+     id for 'Mr. Noodle #2': mr_noodle_2
+     vet toast: ✅ Logged: Mr. Noodle #2 Vet · Fecal: Positive
+     med toast: ✅ Logged: Mr. Noodle #2 Medication
+     vet info sheet: Vet✕Clinic Or Vet's NamePhoneOne vet for all your animals. It's printed on the Vet Sheet and the Pet Sitter Sheet. Yearly Checkup Reminder For Mr. Noodle #2Today shows it 12 months after the last Vet  · fields v_name:text,v_phone:tel,v_chk:checkbox
+     vet info toast: ✅ Vet Saved
+ok   Vet Sheet preview opens :: Mr. Noodle #2: Vet Sheet✕A printable record for your vet: details, weights, feeding, sheds, enclosure and lighting, medications and notes, with room f
+     Vet Sheet preview text: VET SHEETMade June 1, 2026Mr. Noodle #2Ball PythonSpeciesBall PythonTypeSnakeOwned SinceJun 1, 2026 (Today)Current Weight1060 g (37.4 oz), May 10, 2026FeedingEvery 10 DaysLast Fecal TestPositive, May 20, 2026VetDesert Exotics · 480-555-0101WeightLast 12 Months (Since Jun 1, 2025) · +160 g (+5.64 oz) From Jan 10, 2026 To May 10, 2026DateWeight (g)Weight (oz)Change Since LastJan 10, 2026900 g31.7 oz–Feb 10, 2026940 g33.2 oz+40 gMar 10, 2026980 g34.6 oz+40 gApr 10, 20261020 g36 oz+40 gMay 10, 20261060 g37.4 oz+40 gFeedingPeriodLast 12 Months (Since Jun 1, 2025)Feeds Logged5Refusals0Average Gap30 Days Between FeedsLast FedMay 10, 2026PreyPrey WeightFedRefusedLastSmall Rat–50May 10, 2026ShedsLast ShedNot LoggedHealthStartedMedicationDoseCourseDoses LoggedMay 21, 2026Ivermectin0.2 mL5 Days1Made WithCorkbarkPage 1 Of 2
+ok   Vet Sheet names the animal, species, weights, the vet and phone
+ok   Vet Sheet shows the fecal result and the medication
+ok   Vet Sheet leaves out what was paid ($450)
+ok   Vet Sheet PDF is a PDF :: corkbark-vet-sheet-mr-noodle-2-2026-06-01.pdf %PDF-
+     Vet PDF file name: corkbark-vet-sheet-mr-noodle-2-2026-06-01.pdf · toast ✅ Mr. Noodle #2's Vet Sheet Saved · size 10740 bytes
+ok   PDF title/Creator is Corkbark, not Siphon :: /Creator (Corkbark)
+ok   Vet Sheet for an animal with no history opens :: Kyle: Vet Sheet✕A printable record for your vet: details, weights, feeding, sheds, enclosure and lighting, medications and notes, with room for your questions.CoversLast 6 MonthsLast 12 MonthsVET SHEE
+     empty Vet Sheet text: VET SHEETMade June 1, 2026KyleVeiled ChameleonSpeciesVeiled ChameleonTypeLizardOwned SinceJun 1, 2026 (Today)Current WeightNot Weighed YetFeedingEvery 7 DaysVetDesert Exotics · 480-555-0101WeightLast 12 Months (Since Jun 1, 2025)No weights logged in this time.FeedingPeriodLast 12 Months (Since Jun 1, 2025)Feeds Logged0Refusals0Last FedNot LoggedShedsLast ShedNot LoggedQuestions For The VetMade Wit
+ok   Pet Sitter Sheet opens from More :: ←Kyle📸✏️🦎📷 Add A PhotoNo Feeds Logged YetVeiled Chameleon🍽️Fed🙅Refused⚖️Weigh🐍Shed💦Care🌡️Tem
+     Include chips: Mr. Noodle #2=true, Kyle=true
+     days line: 7 days with the sitter: Fri, Jun 5 – Thu, Jun 11. Back Fri, Jun 12 is your first day home. · away box: no
+     vet on the sheet: Desert Exotics / 480-555-0101
+ok   Sitter Sheet reuses the vet from Details
+     sitter preview:  Pet Sitter Sheet · Fri, Jun 5 – Thu, Jun 11Page 1Pet Sitter SheetJune 5, 2026 – June 11, 2026 · 7 Days · Back Fri, Jun 12CorkbarkContactsMeSam · 555-0100Emergency VetDesert Exotics · 480-555-0101Mr. Noodle #2Ball PythonFeed: Small Rat On FridayFoodSmall RatHow OftenEvery 10 DaysWhich DaysFri, Jun 5Check Every DayLid Closed And LockedSnake Is Inside: Look Under The HidesPlease Don'tDon't HandleDon't Feed Extra: A Skipped Meal Is FineDon't Leave The Lid Unlocked: Snakes EscapeCall Me IfThe Snake Is Out Or The Lid Is OpenThe Heat Lamp Or Heat Mat Isn't WorkingIt Looks Hurt Or Breathes With Its Mouth OpenIt Leaves Food Uneaten OvernightFrom The Care GuideAir temperature 75–90°F by day and 75–78°F at night, with a basking spot of 88–90°F. Humidity 70–80% by day, 75–85% atnight. Pet Sitter Sheet · Fri, Jun 5 – Thu, Jun 11Page 1Pet Sitter SheetJune 5, 2026 – June 11, 2026 · 7 Days · Back Fri, Jun 12CorkbarkContactsMeSam · 555-0100Emergency VetDesert Exotics · 480-555-0101Mr. Noodle #2Ball PythonFeed: Small Rat On FridayFoodSmall RatHow OftenEvery 10 DaysWhich DaysFri, Jun 5Check Every DayLid Closed And LockedSnake Is Inside: Look Under The HidesPlease Don'tDon't HandleDon't Feed Extra: A
+     (the preview shows the first page; the full content is checked through Copy As Text below)
+ok   Sitter preview gives the feeding day for Mr. Noodle (every 10 days from May 10 → Jun 9 on the trip)
+ok   Sitter preview leaves out the price paid
+     Copy As Text toast: ✅ Copied: Paste It Into A Message
+     Copy As Text: Pet Sitter Sheet: June 5, 2026 – June 11, 2026 (7 Days, Back June 12, 2026) /  / Me: Sam, 555-0100 / Emergency Vet: Desert Exotics, 480-555-0101 /  / == Mr. Noodle #2 (Ball Python) == / Feed: Small Rat On Friday /   Food: Small Rat /   How Often: Every 10 Days / Every day: Lid Closed And Locked; Snake Is Inside: Look Under The Hides / Please don't: Don't Handle; Don't Feed Extra: A Skipped Meal Is Fine; Don't Leave The Lid Unlocked: Snakes Escape / Call me if: The Snake Is Out Or The Lid Is Open; The Heat Lamp Or Heat Mat Isn't Working; It Looks Hurt Or Breathes With Its Mouth Open; It Leaves Food Uneaten Overnight / From the care guide: Air temperature 75–90°F by day and 75–78°F at night, with a basking spot of 88–90°F. Humidity 70–80% by day, 75–85% at night. /  / == Kyle (Veiled Chameleon) == / Feed: Feed On Friday /   How Often: Once A Week / Mist: Every Day. Spray the enclosure lightly: damp, not dripping. / Mister Refill: Once A Week (Mon, Jun 8) / Every day: Lid Or Doors Closed / Please don't: Don't Handle; Don't Turn Off The Heat Or UVB Light; Don't Leave The Lid Or Door Open / Call me if: It Isn't Moving Or Looks Hurt; The Heat Lamp Or UVB Light Is Out; It Escaped; It Isn't Eating For Several Days / From the care guide: Air temperature 72–78°F by day and 55–65°F at night, with a basking spot of 83–87°F. Humidity 40–50% by day, 80–100% at night. /  / Day By Day / Fri, Jun 5 / ☐ Feed Mr. Noodle #2: Small Rat / ☐ Check Mr. Noodle #2: Lid Closed And Locked · Snake Is Ins
+ok   Sitter text lists both animals and the own care item by name
+     sitter PDF: corkbark-sitter-sheet-2026-06-05.pdf %PDF- · toast ✅ PDF Saved
+ok   Sitter dates kept after close :: {"v":1,"owner":{"name":"Sam","phone":"555-0100"},"backup":{"name":"","phone":""},"vet":{"name":"Desert Exotics","phone":"480-555-0101"},"notes":"","itemNotes":{},"from":"2026-06-05","to":"2026-06-12",
+     Today on the trip: ✈️ Away Until Jun 12From your Pet Sitter Sheet (Jun 5 – Jun 12). Nothing shows as late while you're away, and reminders wait until you're back.I'm Back✅All Caught UpNothing is due today.FreezerFreezer20 Small Rat
+     Today on the Back day: 👋 Welcome Back1 thing came due while you were away (Jun 5 – Jun 12). It counts from today, not as late.Mister Refill: KyleGot ItNeeds Doing✅ Done For All:Feeding (2)Mr. Noodle #2Feed: 23 Days LateFedRefusedKyleMisting: 10 Days LateDoneKyleFeed: 9 Days LateFedRefusedKyleMister Refill Due TodayDoneFreezerFreezer20 Small Rat
+     labels sheet: Enclosure Labels✕Mr. Noodle #2Ball PythonSince Jun 1, 2026Scan With Your Phone Camera To Open In CorkbarkKyleVeiled ChameleonSince Jun 1, 2026Scan With Your Phone Camera To Open In Corkbark2 Labels On 1 PageFits 4 × 2 in sticker labels (Avery 5163) or plain paper. Point the phone's camera at a label
+     label doc: none · toast ✅ PDF Saved
+     links: mr_noodle_2 → corkbark://a/mr_noodle_2 ; kyle → corkbark://a/kyle
+ok   each label's link reads back as its animal's id
+ok   QR changes with the link (not a fixed picture)
+ok   label link opens mr_noodle_2 :: mr_noodle_2 title Mr. Noodle #2
+ok   label link opens kyle :: kyle title Kyle
+     upper-case scheme opens: mr_noodle_2
+ok   an unknown id says so :: ⚠️ That Label's Animal Isn't On This Phone
+     archived animal's label: ui.animal=kyle · page 🦎ArchivedVeiled ChameleonOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 7 DaysLast ShedNot YetWeightNot 
+     label scanned with a half-typed Log sheet open: sheet still open = true · toast ⚠️ Not Saved Yet: Save or cancel this first, or tap Open Mr. Noodle #2 to leave what you typed.
+ok   no thrown errors
+
+0 FAIL / 19 checks

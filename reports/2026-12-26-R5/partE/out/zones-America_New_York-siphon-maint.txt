@@ -1,0 +1,88 @@
+INFO  A America/New_York Mon, Closest: Reef every 10 days, last Mon Dec 21 (real due Thu Dec 31); plan, widget days and Today day by day:
+      2026-12-27  no reminder | widget day - | app: Water Change In 1d (next 2026-12-28), no row, not in Today's list
+      2026-12-28  reminder: Reef · 20% Water Change | widget day listed | app: Water Change Due Today (next 2026-12-28), row late 0, in Today's list
+      2026-12-29  reminder: Reef · 20% Water Change · Overdue 1d | widget day listed | app: Water Change In 6d (next 2027-01-04), no row, not in Today's list
+      2026-12-30  reminder: Reef · 20% Water Change · Overdue 2d | widget day listed | app: Water Change In 5d (next 2027-01-04), no row, not in Today's list
+      2026-12-31  reminder: Reef · 20% Water Change · Overdue 3d | widget day listed | app: Water Change In 4d (next 2027-01-04), no row, not in Today's list
+      2027-01-01  reminder: Reef · 20% Water Change · Overdue 4d | widget day listed | app: Water Change Overdue 4d (next 2026-12-28), row late 4, in Today's list
+      2027-01-02  reminder: Reef · 20% Water Change · Overdue 5d | widget day listed | app: Water Change Overdue 5d (next 2026-12-28), row late 5, in Today's list
+      2027-01-03  reminder: Reef · 20% Water Change · Overdue 6d | widget day listed | app: Water Change Overdue 6d (next 2026-12-28), row late 6, in Today's list
+      2027-01-04  reminder: Reef · 20% Water Change · Overdue 7d | widget day listed | app: Water Change Overdue 7d (next 2026-12-28), row late 7, in Today's list
+      2027-01-05  reminder: Reef · 20% Water Change · Overdue 8d | widget day listed | app: Water Change Overdue 8d (next 2026-12-28), row late 8, in Today's list
+      2027-01-06  reminder: Reef · 20% Water Change · Overdue 9d | widget day listed | app: Water Change Overdue 9d (next 2026-12-28), row late 9, in Today's list
+      2027-01-07  reminder: Reef · 20% Water Change · Overdue 10d | widget day listed | app: Water Change Overdue 10d (next 2026-12-28), row late 10, in Today's list
+      2027-01-08  reminder: Reef · 20% Water Change · Overdue 11d | widget day listed | app: Water Change Overdue 11d (next 2026-12-28), row late 11, in Today's list
+FAIL  A America/New_York Mon, Closest: the reminder plan and widget written on Dec 26 agree with what the app shows on each later day (nothing logged)  -> 2026-12-29: plan made Dec 26 says "Reef · 20% Water Change · Overdue 1d", widget day listed; the app that day: Water Change In 6d | 2026-12-30: plan made Dec 26 says "Reef · 20% Water Change · Overdue 2d", widget day listed; the app that day: Water Change In 5d | 2026-12-31: plan made Dec 26 says "Reef · 20% Water Change · Overdue 3d", widget day listed; the app that day: Water Change In 4d
+INFO  A America/New_York Mon, Earlier: Reef every 10 days, last Mon Dec 21 (real due Thu Dec 31); plan, widget days and Today day by day:
+      2026-12-27  no reminder | widget day - | app: Water Change In 1d (next 2026-12-28), no row, not in Today's list
+      2026-12-28  reminder: Reef · 20% Water Change | widget day listed | app: Water Change Due Today (next 2026-12-28), row late 0, in Today's list
+      2026-12-29  reminder: Reef · 20% Water Change · Overdue 1d | widget day listed | app: Water Change In 6d (next 2027-01-04), no row, not in Today's list
+      2026-12-30  reminder: Reef · 20% Water Change · Overdue 2d | widget day listed | app: Water Change In 5d (next 2027-01-04), no row, not in Today's list
+      2026-12-31  reminder: Reef · 20% Water Change · Overdue 3d | widget day listed | app: Water Change In 4d (next 2027-01-04), no row, not in Today's list
+      2027-01-01  reminder: Reef · 20% Water Change · Overdue 4d | widget day listed | app: Water Change Overdue 4d (next 2026-12-28), row late 4, in Today's list
+      2027-01-02  reminder: Reef · 20% Water Change · Overdue 5d | widget day listed | app: Water Change Overdue 5d (next 2026-12-28), row late 5, in Today's list
+      2027-01-03  reminder: Reef · 20% Water Change · Overdue 6d | widget day listed | app: Water Change Overdue 6d (next 2026-12-28), row late 6, in Today's list
+      2027-01-04  reminder: Reef · 20% Water Change · Overdue 7d | widget day listed | app: Water Change Overdue 7d (next 2026-12-28), row late 7, in Today's list
+      2027-01-05  reminder: Reef · 20% Water Change · Overdue 8d | widget day listed | app: Water Change Overdue 8d (next 2026-12-28), row late 8, in Today's list
+      2027-01-06  reminder: Reef · 20% Water Change · Overdue 9d | widget day listed | app: Water Change Overdue 9d (next 2026-12-28), row late 9, in Today's list
+      2027-01-07  reminder: Reef · 20% Water Change · Overdue 10d | widget day listed | app: Water Change Overdue 10d (next 2026-12-28), row late 10, in Today's list
+      2027-01-08  reminder: Reef · 20% Water Change · Overdue 11d | widget day listed | app: Water Change Overdue 11d (next 2026-12-28), row late 11, in Today's list
+FAIL  A America/New_York Mon, Earlier: the reminder plan and widget written on Dec 26 agree with what the app shows on each later day (nothing logged)  -> 2026-12-29: plan made Dec 26 says "Reef · 20% Water Change · Overdue 1d", widget day listed; the app that day: Water Change In 6d | 2026-12-30: plan made Dec 26 says "Reef · 20% Water Change · Overdue 2d", widget day listed; the app that day: Water Change In 5d | 2026-12-31: plan made Dec 26 says "Reef · 20% Water Change · Overdue 3d", widget day listed; the app that day: Water Change In 4d
+INFO  A America/New_York Mon + Thu, Closest: Reef every 10 days, last Mon Dec 21 (real due Thu Dec 31); plan, widget days and Today day by day:
+      2026-12-27  no reminder | widget day - | app: Water Change In 4d (next 2026-12-31), no row, not in Today's list
+      2026-12-28  no reminder | widget day - | app: Water Change In 3d (next 2026-12-31), no row, not in Today's list
+      2026-12-29  no reminder | widget day - | app: Water Change In 2d (next 2026-12-31), no row, not in Today's list
+      2026-12-30  no reminder | widget day - | app: Water Change In 1d (next 2026-12-31), no row, not in Today's list
+      2026-12-31  reminder: Reef · 20% Water Change | widget day listed | app: Water Change Due Today (next 2026-12-31), row late 0, in Today's list
+      2027-01-01  reminder: Reef · 20% Water Change · Overdue 1d | widget day listed | app: Water Change Overdue 1d (next 2026-12-31), row late 1, in Today's list
+      2027-01-02  reminder: Reef · 20% Water Change · Overdue 2d | widget day listed | app: Water Change Overdue 2d (next 2026-12-31), row late 2, in Today's list
+      2027-01-03  reminder: Reef · 20% Water Change · Overdue 3d | widget day listed | app: Water Change Overdue 3d (next 2026-12-31), row late 3, in Today's list
+      2027-01-04  reminder: Reef · 20% Water Change · Overdue 4d | widget day listed | app: Water Change Overdue 4d (next 2026-12-31), row late 4, in Today's list
+      2027-01-05  reminder: Reef · 20% Water Change · Overdue 5d | widget day listed | app: Water Change Overdue 5d (next 2026-12-31), row late 5, in Today's list
+      2027-01-06  reminder: Reef · 20% Water Change · Overdue 6d | widget day listed | app: Water Change Overdue 6d (next 2026-12-31), row late 6, in Today's list
+      2027-01-07  reminder: Reef · 20% Water Change · Overdue 7d | widget day listed | app: Water Change Overdue 7d (next 2026-12-31), row late 7, in Today's list
+      2027-01-08  reminder: Reef · 20% Water Change · Overdue 8d | widget day listed | app: Water Change Overdue 8d (next 2026-12-31), row late 8, in Today's list
+PASS  A America/New_York Mon + Thu, Closest: the reminder plan and widget written on Dec 26 agree with what the app shows on each later day (nothing logged)
+PASS  B America/New_York set {"days":[1,3],"mode":"later"}: moved dates are maintenance days
+PASS  B America/New_York set {"days":[1,3],"mode":"later"}: moved at most 6 days from the real date (no drift)
+PASS  B America/New_York set {"days":[1,3],"mode":"later"}: an on-time job is never made late
+PASS  B America/New_York set {"days":[1,3],"mode":"later"}: short schedules and Keep Exact Date stay exact
+PASS  B America/New_York set {"days":[1,3],"mode":"later"}: treatments and quarantine never move; nothing moves when off
+PASS  B America/New_York set {"days":[1,3],"mode":"later"}: nothing late on a trip day (2027-04-04..2027-04-15)
+PASS  B America/New_York set {"days":[1,3],"mode":"later"}: Today's water-change rows = the reminder's names, every day
+PASS  B America/New_York set {"days":[1,3],"mode":"later"}: yesterday's forecast (the plan / widget days) = what today shows, for jobs not logged since
+PASS  B America/New_York set {"days":[3,4],"mode":"later"}: moved dates are maintenance days
+PASS  B America/New_York set {"days":[3,4],"mode":"later"}: moved at most 6 days from the real date (no drift)
+PASS  B America/New_York set {"days":[3,4],"mode":"later"}: an on-time job is never made late
+PASS  B America/New_York set {"days":[3,4],"mode":"later"}: short schedules and Keep Exact Date stay exact
+PASS  B America/New_York set {"days":[3,4],"mode":"later"}: treatments and quarantine never move; nothing moves when off
+PASS  B America/New_York set {"days":[3,4],"mode":"later"}: nothing late on a trip day (2027-03-26..2027-04-01)
+PASS  B America/New_York set {"days":[3,4],"mode":"later"}: Today's water-change rows = the reminder's names, every day
+PASS  B America/New_York set {"days":[3,4],"mode":"later"}: yesterday's forecast (the plan / widget days) = what today shows, for jobs not logged since
+PASS  B America/New_York Maintenance Days off (control): moved dates are maintenance days
+PASS  B America/New_York Maintenance Days off (control): moved at most 6 days from the real date (no drift)
+PASS  B America/New_York Maintenance Days off (control): an on-time job is never made late
+PASS  B America/New_York Maintenance Days off (control): short schedules and Keep Exact Date stay exact
+PASS  B America/New_York Maintenance Days off (control): treatments and quarantine never move; nothing moves when off
+PASS  B America/New_York Maintenance Days off (control): nothing late on a trip day (2027-03-29..2027-04-09)
+PASS  B America/New_York Maintenance Days off (control): Today's water-change rows = the reminder's names, every day
+PASS  B America/New_York Maintenance Days off (control): yesterday's forecast (the plan / widget days) = what today shows, for jobs not logged since
+INFO  C America/New_York feed every 2, Mon-Sat: next feed 2026-12-26; sheet meals ["2026-12-28","2026-12-30","2027-01-01","2027-01-03","2027-01-05","2027-01-07","2027-01-09","2027-01-11","2027-01-13","2027-01-15","2027-01-17","2027-01-19","2027-01-21","2027-01-23"]; the app's own days ["2026-12-28","2026-12-30","2027-01-01","2027-01-02","2027-01-04","2027-01-06","2027-01-08","2027-01-09","2027-01-11","2027-01-13","2027-01-15","2027-01-16","2027-01-18","2027-01-20","2027-01-22","2027-01-23"]
+FAIL  C America/New_York feed every 2, Mon-Sat: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 2 meals on days that aren't maintenance days (["2027-01-03","2027-01-17"]); app ["2026-12-28","2026-12-30","2027-01-01","2027-01-02","2027-01-04","2027-01-06","2027-01-08","2027-01-09","2027-01-11","2027-01-13","2027-01-15","2027-01-16","2027-01-18","2027-01-20","2027-01-22","2027-01-23"]
+INFO  C America/New_York feed every 3, Mon Wed Fri: next feed 2026-12-28; sheet meals ["2026-12-28","2026-12-31","2027-01-03","2027-01-06","2027-01-09","2027-01-12","2027-01-15","2027-01-18","2027-01-21","2027-01-24"]; the app's own days ["2026-12-28","2026-12-30","2027-01-01","2027-01-04","2027-01-06","2027-01-08","2027-01-11","2027-01-13","2027-01-15","2027-01-18","2027-01-20","2027-01-22"]
+FAIL  C America/New_York feed every 3, Mon Wed Fri: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 6 meals on days that aren't maintenance days (["2026-12-31","2027-01-03","2027-01-09","2027-01-12","2027-01-21","2027-01-24"]); app ["2026-12-28","2026-12-30","2027-01-01","2027-01-04","2027-01-06","2027-01-08","2027-01-11","2027-01-13","2027-01-15","2027-01-18","2027-01-20","2027-01-22"]
+INFO  C America/New_York feed every 5, Mon + Thu: next feed 2026-12-31; sheet meals ["2026-12-31","2027-01-05","2027-01-10","2027-01-15","2027-01-20"]; the app's own days ["2026-12-31","2027-01-04","2027-01-07","2027-01-11","2027-01-14","2027-01-18","2027-01-21"]
+FAIL  C America/New_York feed every 5, Mon + Thu: the Pet Sitter Sheet's meal days are the days the app moves feeding to  -> sheet has 4 meals on days that aren't maintenance days (["2027-01-05","2027-01-10","2027-01-15","2027-01-20"]); app ["2026-12-31","2027-01-04","2027-01-07","2027-01-11","2027-01-14","2027-01-18","2027-01-21"]
+INFO  D phone Sat Later, backup Mon+Fri Closest: before {"file":"{\"days\":[6],\"mode\":\"later\"}","next":"2027-01-02"}; after the restore {"file":"{\"days\":[1,5],\"mode\":\"closest\"}","live":"{\"days\":[1,5],\"mode\":\"closest\"}","next":"2027-01-01"}; after Undo Last Import {"file":"{\"days\":[1,5],\"mode\":\"closest\"}","live":"{\"days\":[1,5],\"mode\":\"closest\"}","next":"2027-01-01","said":"✅ Phone restored to before the last import: 1 tank, 1 log entry, 0 supplies."}
+PASS  D phone Sat Later, backup Mon+Fri Closest: the backup carries the setting
+PASS  D phone Sat Later, backup Mon+Fri Closest: the restore brings the backup's setting
+FAIL  D phone Sat Later, backup Mon+Fri Closest: Undo Last Import puts the phone's own setting back  -> before {"file":"{\"days\":[6],\"mode\":\"later\"}","next":"2027-01-02"} / after undo {"file":"{\"days\":[1,5],\"mode\":\"closest\"}","live":"{\"days\":[1,5],\"mode\":\"closest\"}","next":"2027-01-01","said":"✅ Phone restored to before the last import: 1 tank, 1 log entry, 0 supplies."}
+INFO  D phone never set (Off), backup Mon Closest: before {"file":null,"next":"2026-12-31"}; after the restore {"file":"{\"days\":[1],\"mode\":\"closest\"}","live":"{\"days\":[1],\"mode\":\"closest\"}","next":"2026-12-28"}; after Undo Last Import {"file":"{\"days\":[1],\"mode\":\"closest\"}","live":"{\"days\":[1],\"mode\":\"closest\"}","next":"2026-12-28","said":"✅ Phone restored to before the last import: 1 tank, 1 log entry, 0 supplies."}
+PASS  D phone never set (Off), backup Mon Closest: the backup carries the setting
+PASS  D phone never set (Off), backup Mon Closest: the restore brings the backup's setting
+FAIL  D phone never set (Off), backup Mon Closest: Undo Last Import puts the phone's own setting back  -> before {"file":null,"next":"2026-12-31"} / after undo {"file":"{\"days\":[1],\"mode\":\"closest\"}","live":"{\"days\":[1],\"mode\":\"closest\"}","next":"2026-12-28","said":"✅ Phone restored to before the last import: 1 tank, 1 log entry, 0 supplies."}
+INFO  D phone Mon Earlier, backup Off: before {"file":"{\"days\":[1],\"mode\":\"earlier\"}","next":"2026-12-28"}; after the restore {"file":"{\"days\":[],\"mode\":\"closest\"}","live":"null","next":"2026-12-31"}; after Undo Last Import {"file":"{\"days\":[],\"mode\":\"closest\"}","live":"null","next":"2026-12-31","said":"✅ Phone restored to before the last import: 1 tank, 1 log entry, 0 supplies."}
+PASS  D phone Mon Earlier, backup Off: the backup carries the setting
+PASS  D phone Mon Earlier, backup Off: the restore brings the backup's setting
+FAIL  D phone Mon Earlier, backup Off: Undo Last Import puts the phone's own setting back  -> before {"file":"{\"days\":[1],\"mode\":\"earlier\"}","next":"2026-12-28"} / after undo {"file":"{\"days\":[],\"mode\":\"closest\"}","live":"null","next":"2026-12-31","said":"✅ Phone restored to before the last import: 1 tank, 1 log entry, 0 supplies."}
+FAILS 8 (America/New_York)

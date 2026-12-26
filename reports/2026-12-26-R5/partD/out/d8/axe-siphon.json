@@ -1,0 +1,150 @@
+{
+ "keeper:tanks": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "aria-prohibited-attr": 1,
+   "button-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:today": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "aria-prohibited-attr": 1,
+   "button-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:money": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "aria-prohibited-attr": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:more": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "aria-prohibited-attr": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:tank-overview": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "aria-prohibited-attr": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:tank-menu": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "aria-prohibited-attr": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:tank-water": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "aria-prohibited-attr": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:tank-livestock": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "aria-prohibited-attr": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:tank-log": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "aria-prohibited-attr": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:log-sheet": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "aria-prohibited-attr": 1,
+   "button-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:add-tank": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "aria-prohibited-attr": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:pro-paywall": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "aria-prohibited-attr": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:away-dates": {
+  "violations": [],
+  "hiddenArtefacts": {}
+ },
+ "keeper:pet-sitter": {
+  "violations": [],
+  "hiddenArtefacts": {}
+ },
+ "_contrastProbe": {
+  "violations": 0,
+  "incomplete": 1,
+  "passes": 0,
+  "inapplicable": 0
+ },
+ "beginner0:tanks": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "aria-prohibited-attr": 1,
+   "button-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "beginner0:today": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "aria-prohibited-attr": 1,
+   "button-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "beginner0:money": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "aria-prohibited-attr": 1,
+   "empty-heading": 1
+  }
+ },
+ "beginner0:more": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "aria-prohibited-attr": 1,
+   "empty-heading": 1
+  }
+ },
+ "_errors": []
+}

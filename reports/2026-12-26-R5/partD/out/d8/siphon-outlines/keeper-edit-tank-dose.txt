@@ -1,0 +1,221 @@
+  # Edit Planted Community
+  [Save]
+  [Close]
+  [summary: Basics]
+    Name
+      [input: Name = "Planted Community"]
+    Group
+      [select: GroupFishAmphibianInvertebratesShrimpOther = Fish]
+    Planned (Not Set Up Yet)
+      [input: Planned (Not Set Up Yet) ☐]
+      Volume
+          [input: Volumegal = "40"]
+          gal
+      Dimensions (L × W × H)
+        [input: Length]
+        [input: Width]
+        [input: Height]
+        in
+      Started
+        [input: Started = "2025-03-15"]
+      Start Note
+        [input: Start Note]
+  [summary: Schedules]
+    Due tasks show on Today. For phone notifications, turn on More → Phone Reminders.
+    Water Change Every (Days)
+      [input: Water Change Every (Days) = "7"]
+    Test Every (Days)
+      [input: Test Every (Days)]
+    Top Off Every (Days)
+      [input: Top Off Every (Days)]
+      Feed Every (Days)
+        [input: Feed Every (Days) = "1"]
+      Usual Food
+        [input: Usual Food = "Micro Pellets"]
+          [input: Sun ☐]
+          Sun
+          [input: Mon ☐]
+          Mon
+          [input: Tue ☐]
+          Tue
+          [input: Wed ☐]
+          Wed
+          [input: Thu ☐]
+          Thu
+          [input: Fri ☐]
+          Fri
+          [input: Sat ☐]
+          Sat
+    Quarantine Tank
+      [input: Quarantine Tank ☐]
+    Quarantine Days
+      [input: Quarantine Days = "28"]
+  [summary: Livestock]
+        Name
+          [input: Livestock Name = "Harlequin Rasboras"]
+          [input: Count (Blank If Unknown) = "10"]
+          [Remove Row]
+            [Link To Harlequin Rasbora]
+            [Other]
+          [input: Livestock Name = "Ember Tetras"]
+          [input: Count (Blank If Unknown) = "11"]
+          [Remove Row]
+            [Link To Ember Tetra]
+            [Other]
+          [input: Livestock Name = "Pygmy Corydoras"]
+          [input: Count (Blank If Unknown) = "8"]
+          [Remove Row]
+            [Link To Pygmy Cory]
+            [Other]
+          [input: Livestock Name = "Otocinclus"]
+          [input: Count (Blank If Unknown) = "4"]
+          [Remove Row]
+            [Link To Otocinclus]
+            [Other]
+          [input: Livestock Name = "Amano Shrimp"]
+          [input: Count (Blank If Unknown) = "6"]
+          [Remove Row]
+            [Link To Amano Shrimp]
+            [Other]
+          [input: Livestock Name = "Nerite Snails"]
+          [input: Count (Blank If Unknown) = "3"]
+          [Remove Row]
+            [Link To Nerite Snail]
+            [Other]
+      [+ Add Livestock]
+  [summary: Equipment]
+            Name
+            [input: Equipment Name = "Canister Filter"]
+            Kind
+            [select: Kind = Canister]
+            Every
+            [input: Every How Many Days = "30"]
+          [Remove Row]
+            Log It As
+            [select: Log It As = Cleaned]
+            Also Offer
+            [select: Also Offer = None]
+            Last Cleaned
+            [input: Last Cleaned = "2026-11-24"]
+            Name
+            [input: Equipment Name = "Heater"]
+            Kind
+            [select: Kind = Heater]
+            Every
+            [input: Every How Many Days = "90"]
+          [Remove Row]
+            Log It As
+            [select: Log It As = Checked]
+            Also Offer
+            [select: Also Offer = None]
+            Last Checked
+            [input: Last Checked = "2026-10-11"]
+            Name
+            [input: Equipment Name = "CO2 Cylinder"]
+            Kind
+            [select: Kind = CO2]
+            Every
+            [input: Every How Many Days = "60"]
+          [Remove Row]
+            Log It As
+            [select: Log It As = Checked]
+            Also Offer
+            [select: Also Offer = Refilled]
+            Last Checked
+            [input: Last Checked = "2026-11-09"]
+            Name
+            [input: Equipment Name = "LED Light"]
+            Kind
+            [select: Kind = Light]
+            Every
+            [input: Every How Many Days = "0"]
+          [Remove Row]
+            Log It As
+            [select: Log It As = Cleaned]
+            Also Offer
+            [select: Also Offer = None]
+            Last Cleaned
+            [input: Last Cleaned]
+      [+ Add Equipment]
+  [summary: Water Targets]
+    Water Preset
+      [select: Water PresetNone (No Targets)Tropical CommunityPlanted (CO2)Neocaridin = Planted (CO2)]
+            Value
+            [select: Water Value = Temp (°F)]
+            Min
+            [input: Minimum = "72"]
+            Max
+            [input: Maximum = "80"]
+          [Remove Row]
+            Value
+            [select: Water Value = pH]
+            Min
+            [input: Minimum = "6"]
+            Max
+            [input: Maximum = "7.2"]
+          [Remove Row]
+            Value
+            [select: Water Value = Ammonia (ppm)]
+            Min
+            [input: Minimum = "0"]
+            Max
+            [input: Maximum = "0"]
+          [Remove Row]
+            Value
+            [select: Water Value = Nitrite (ppm)]
+            Min
+            [input: Minimum = "0"]
+            Max
+            [input: Maximum = "0"]
+          [Remove Row]
+            Value
+            [select: Water Value = Nitrate (ppm)]
+            Min
+            [input: Minimum = "0"]
+            Max
+            [input: Maximum = "20"]
+          [Remove Row]
+            Value
+            [select: Water Value = GH (dGH)]
+            Min
+            [input: Minimum = "3"]
+            Max
+            [input: Maximum = "10"]
+          [Remove Row]
+            Value
+            [select: Water Value = KH (dKH)]
+            Min
+            [input: Minimum = "2"]
+            Max
+            [input: Maximum = "6"]
+          [Remove Row]
+      [+ Add Water Value]
+  [summary: Regular Doses]
+            Product
+            [input: Product]
+            Amount
+            [input: Amount]
+            Unit
+            [select: Unit = —]
+            Every
+            [input: Every How Many Days]
+          [Remove Row]
+      [+ Add Dose]
+  [summary: Plants]
+        Light For Plants
+          [Low]
+          [Medium]
+          [High]
+          No plants listed yet.
+          [+ Add Plant]
+  [summary: Other Notes Stock, equipment, lights or anything else]
+  Stock Notes
+    [textarea: Stock Notes]
+  Equipment Notes
+    [textarea: Equipment Notes]
+  Lights
+    [textarea: Lights]
+  Notes
+    [textarea: Notes]
+  [Cancel]
+  [Save]

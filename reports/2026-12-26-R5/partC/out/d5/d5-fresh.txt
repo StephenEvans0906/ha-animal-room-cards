@@ -1,0 +1,26 @@
+ok   welcome offers Add, Samples and Restore
+     samples toast: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner
+     backup with samples toast: ✅ Backup File Saved · Sample Animals Left Out
+ok   a backup with only samples holds no animals (banner: 'aren't in backups') :: 0 animals in the file
+     Remove Samples toast: ✅ Removed 3 Sample Animals
+ok   Remove Samples empties the phone back to the welcome
+     Popular chips: Leopard Gecko, Ball Python, Crested Gecko, Bearded Dragon, Corn Snake, Blue Poison Dart Frog
+     guide fill toast: 📖 Leopard Gecko Care Info Filled In: Change Anything Before Saving · feed 4 · type lizard · prey ''
+ok   name typed lower case is saved capitalized :: Pancake
+ok   the add toast offers the Arrival Checklist :: ✅ Added Pancake
+     checklist steps: Set Warm Side To 90 °FCool side 75 °F, basking spot 90–92 °F | Humidity 30–40%Night about 30–50%.Arrival Day · Dec 26Not Do | Enclosure 3×1.5×1.5 ftThe guide's size for an adult.Not Done | Leave Alone 5–7 Days Before HandlingLet it settle in. Only c | Weigh On ArrivalA first weight to track growth from.Arrival  | Offer Food On Day 2–3Diet: insects. Then about every 3–5 day
+     weigh toast: ✅ Logged: Pancake Weighed 52 g (1.83 oz) · Checklist: Weigh On Arrival Done
+ok   Weigh On Arrival checked by the weight :: {"weigh":"2026-12-26"}
+     quick Fed toast (leopard gecko): ✅ Logged: Pancake Fed
+     feed entry: {}
+     checklist feed step: {"k":"feed","t":"Offer Food On Day 2–3","n":"Diet: insects. Then about every 3–5 days (Adult).","day":2,"log":"feed"}
+     Freezer Feeder choices with no sizes: None · hint: Add feeder sizes under More → Freezer & Feeders.
+     add size toast: ✅ Added Small Rat
+     Noodle quick Fed: ✅ Logged: Noodle Fed · Small Rat Taken From The Freezer (5 Left)
+     Save Backup File toast: ✅ Backup File Saved · file corkbark-backup-2026-12-26.json
+ok   no raw values, Siphon or fish words on any screen a new keeper sees
+     all toasts: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner | ✅ Backup File Saved · Sample Animals Left Out | ✅ Removed 3 Sample Animals | 📖 Leopard Gecko Care Info Filled In: Change Anything Before Saving | ✅ Added Pancake | ✅ Arrival Checklist Started | ✅ Logged: Pancake Weighed 52 g (1.83 oz) · Checklist: Weigh On Arrival Done | ✅ Logged: Pancake Fed | 📖 Ball Python Care Info Filled In: Change Anything Before Saving | ✅ Added Noodle | ✅ Added Small Rat | ✅ Saved Noodle | ✅ Logged: Noodle Fed · Small Rat Taken From The Freezer (5 Left) | ✅ Backup File Saved
+ok   toasts read in Title Case
+ok   no thrown errors
+
+0 FAIL / 9 checks

@@ -1,0 +1,29 @@
+  # Share Tank
+  [Close]
+Planted Community
+  [Share]
+  [Save To Photos]
+Layout
+  [Square, 1080 × 1080, Instagram · Facebook (pressed)]
+  [Story, 1080 × 1920, Stories · Reels]
+  [Landscape, 1200 × 630, Reddit · Links]
+Colors
+  [Deep Teal (pressed)]
+  [Light]
+  [Planted Green]
+  [Reef Blue]
+Show
+  [Photo: No Photo Yet (disabled)]
+  [Size (pressed)]
+  [Age (pressed)]
+  [Style (pressed)]
+  [Livestock (pressed)]
+  [Plants (pressed)]
+  [Equipment]
+Fun Stats
+  [Days Running (pressed)]
+  [Species Count (pressed)]
+  [Born Here (pressed)]
+  [Water Changes (pressed)]
+Corner
+  [Made With Siphon (pressed)]

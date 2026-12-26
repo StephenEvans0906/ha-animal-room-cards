@@ -1,0 +1,49 @@
+PASS  B America/Phoenix set {"days":[3,4],"mode":"later"}: moved dates are maintenance days
+PASS  B America/Phoenix set {"days":[3,4],"mode":"later"}: moved at most 6 days from the real date (no drift)
+PASS  B America/Phoenix set {"days":[3,4],"mode":"later"}: an on-time job is never made late
+PASS  B America/Phoenix set {"days":[3,4],"mode":"later"}: short schedules and Keep Exact Date stay exact
+PASS  B America/Phoenix set {"days":[3,4],"mode":"later"}: treatments and quarantine never move; nothing moves when off
+PASS  B America/Phoenix set {"days":[3,4],"mode":"later"}: nothing late on a trip day (2027-01-23..2027-01-31)
+PASS  B America/Phoenix set {"days":[3,4],"mode":"later"}: Today's water-change rows = the reminder's names, every day
+PASS  B America/Phoenix set {"days":[3,4],"mode":"later"}: yesterday's forecast (the plan / widget days) = what today shows, for jobs not logged since
+PASS  B America/Phoenix set {"days":[3],"mode":"closest"}: moved dates are maintenance days
+PASS  B America/Phoenix set {"days":[3],"mode":"closest"}: moved at most 6 days from the real date (no drift)
+PASS  B America/Phoenix set {"days":[3],"mode":"closest"}: an on-time job is never made late
+PASS  B America/Phoenix set {"days":[3],"mode":"closest"}: short schedules and Keep Exact Date stay exact
+PASS  B America/Phoenix set {"days":[3],"mode":"closest"}: treatments and quarantine never move; nothing moves when off
+PASS  B America/Phoenix set {"days":[3],"mode":"closest"}: nothing late on a trip day (2027-01-26..2027-02-02)
+PASS  B America/Phoenix set {"days":[3],"mode":"closest"}: Today's water-change rows = the reminder's names, every day
+FAIL  B America/Phoenix set {"days":[3],"mode":"closest"}: yesterday's forecast (the plan / widget days) = what today shows, for jobs not logged since  -> 37 days×jobs differ, e.g. ["2026-12-31 Lotl Lounge|test|lotl-lounge: forecast 1d late, today not due","2026-12-31 Reef|wc|reef: forecast 1d late, today not due","2026-12-31 Reef|feed|reef: forecast 0d late, today not due","2027-01-02 Reef|wc|reef: today due (3d late), not in yesterday's forecast"]
+PASS  B America/Phoenix set {"days":[3],"mode":"earlier"}: moved dates are maintenance days
+PASS  B America/Phoenix set {"days":[3],"mode":"earlier"}: moved at most 6 days from the real date (no drift)
+PASS  B America/Phoenix set {"days":[3],"mode":"earlier"}: an on-time job is never made late
+PASS  B America/Phoenix set {"days":[3],"mode":"earlier"}: short schedules and Keep Exact Date stay exact
+PASS  B America/Phoenix set {"days":[3],"mode":"earlier"}: treatments and quarantine never move; nothing moves when off
+PASS  B America/Phoenix set {"days":[3],"mode":"earlier"}: nothing late on a trip day (2027-01-26..2027-02-06)
+PASS  B America/Phoenix set {"days":[3],"mode":"earlier"}: Today's water-change rows = the reminder's names, every day
+FAIL  B America/Phoenix set {"days":[3],"mode":"earlier"}: yesterday's forecast (the plan / widget days) = what today shows, for jobs not logged since  -> 40 days×jobs differ, e.g. ["2026-12-31 Lotl Lounge|dose|lotl-lounge|fert: forecast 1d late, today not due","2026-12-31 Lotl Lounge|test|lotl-lounge: forecast 1d late, today not due","2026-12-31 Reef|test|reef: forecast 1d late, today not due","2026-12-31 Shrimp Rack|dose|shrimp-rack|fert: forecast 1d late, today not due"]
+PASS  B America/Phoenix set {"days":[2],"mode":"closest"}: moved dates are maintenance days
+PASS  B America/Phoenix set {"days":[2],"mode":"closest"}: moved at most 6 days from the real date (no drift)
+PASS  B America/Phoenix set {"days":[2],"mode":"closest"}: an on-time job is never made late
+PASS  B America/Phoenix set {"days":[2],"mode":"closest"}: short schedules and Keep Exact Date stay exact
+PASS  B America/Phoenix set {"days":[2],"mode":"closest"}: treatments and quarantine never move; nothing moves when off
+PASS  B America/Phoenix set {"days":[2],"mode":"closest"}: nothing late on a trip day (2027-01-27..2027-02-07)
+PASS  B America/Phoenix set {"days":[2],"mode":"closest"}: Today's water-change rows = the reminder's names, every day
+FAIL  B America/Phoenix set {"days":[2],"mode":"closest"}: yesterday's forecast (the plan / widget days) = what today shows, for jobs not logged since  -> 14 days×jobs differ, e.g. ["2027-01-06 Lotl Lounge|gear|lotl-lounge|filter: forecast 1d late, today not due","2027-01-08 Lotl Lounge|gear|lotl-lounge|filter: today due (3d late), not in yesterday's forecast","2027-02-17 Lotl Lounge|wc|lotl-lounge: forecast 1d late, today not due","2027-02-19 Lotl Lounge|wc|lotl-lounge: today due (3d late), not in yesterday's forecast"]
+PASS  B America/Phoenix set {"days":[6],"mode":"later"}: moved dates are maintenance days
+PASS  B America/Phoenix set {"days":[6],"mode":"later"}: moved at most 6 days from the real date (no drift)
+PASS  B America/Phoenix set {"days":[6],"mode":"later"}: an on-time job is never made late
+PASS  B America/Phoenix set {"days":[6],"mode":"later"}: short schedules and Keep Exact Date stay exact
+PASS  B America/Phoenix set {"days":[6],"mode":"later"}: treatments and quarantine never move; nothing moves when off
+PASS  B America/Phoenix set {"days":[6],"mode":"later"}: nothing late on a trip day (2027-01-26..2027-02-04)
+PASS  B America/Phoenix set {"days":[6],"mode":"later"}: Today's water-change rows = the reminder's names, every day
+PASS  B America/Phoenix set {"days":[6],"mode":"later"}: yesterday's forecast (the plan / widget days) = what today shows, for jobs not logged since
+PASS  B America/Phoenix Maintenance Days off (control): moved dates are maintenance days
+PASS  B America/Phoenix Maintenance Days off (control): moved at most 6 days from the real date (no drift)
+PASS  B America/Phoenix Maintenance Days off (control): an on-time job is never made late
+PASS  B America/Phoenix Maintenance Days off (control): short schedules and Keep Exact Date stay exact
+PASS  B America/Phoenix Maintenance Days off (control): treatments and quarantine never move; nothing moves when off
+PASS  B America/Phoenix Maintenance Days off (control): nothing late on a trip day (2027-01-23..2027-01-29)
+PASS  B America/Phoenix Maintenance Days off (control): Today's water-change rows = the reminder's names, every day
+PASS  B America/Phoenix Maintenance Days off (control): yesterday's forecast (the plan / widget days) = what today shows, for jobs not logged since
+FAILS 3 (America/Phoenix)

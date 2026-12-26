@@ -1,0 +1,17 @@
+seed 82000: 300 steps, 33 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 82001: 300 steps, 35 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"R5-split-new-bin-named-apart":1}
+seed 82002: 300 steps, 40 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"R5-split-new-bin-named-apart":1}
+seed 82003: 300 steps, 34 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 82004: 300 steps, 35 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 82005: 300 steps, 39 s, ok
+   notes: restart: the weekly reset set a bin's status
+TOTAL 1800 steps in 6 sessions, 216 s; failures by invariant: {}
+known findings hit: {"R5-split-new-bin-named-apart":2}
+actions (done/tried): monkey 408/408, undo 38/129, sale 181/181, logBin 317/358, quick 113/126, splitNew 86/95, editBin 66/85, salesLog 130/171, away 43/51, addBin 40/79, restart 21/21, day 54/54, roundTrip 28/28, importNew 11/14

@@ -1,0 +1,32 @@
+  # Add An Animal
+  [Close]
+Name
+  [input: Name]
+Species
+  (Optional: type to search the care guide)
+  [input: Species (Optional: type to search the care guide)]
+Life Stage
+  [Hatchling]
+  [Juvenile]
+  [Adult]
+Type
+  (Optional: guessed from the species)
+  [🐍 Snake]
+  [🦎 Lizard]
+  [🐸 Amphibian]
+  [🐢 Turtle / Tortoise]
+  [🐾 Other]
+Feeding
+  [Every N Days (pressed)]
+  [Log Only, No Reminders]
+  [Don't Track Feeding]
+  Feeds Every (Days)
+    [input: Feeds Every (Days) = "7"]
+  Prey
+    (Optional)
+    [input: Prey (Optional)]
+Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and f
+  [summary: More Details (Optional)]
+  [➕ Add And Start Another]
+  [Cancel]
+  [Add Animal]

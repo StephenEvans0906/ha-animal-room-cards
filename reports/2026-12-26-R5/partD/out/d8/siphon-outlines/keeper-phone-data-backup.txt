@@ -1,0 +1,23 @@
+    [Back]
+    # Backup & Restore
+    # On This Phone
+        12
+        Tanks
+        100
+        Log Entries
+        0
+        Supplies
+    12 Active, 0 Archived
+    Automatic Backup: None Yet (Made Weekly)
+    [Export A Backup File]
+    Backup files and Cloud Backup include your photos. Google's own phone backup keeps your tanks and log but not your photo
+    # Restore A Backup
+    Have a backup? Choose the file, or paste its text here. To make one, open Siphon on the other phone and tap Export in Mo
+      Import File
+      [Paste Backup]
+    [input: Import File]
+    [tab: Tanks]
+    [tab: Today, 21 Due]
+    [tab: Money]
+    [tab: More (selected)]
+  12 Tanks Picked

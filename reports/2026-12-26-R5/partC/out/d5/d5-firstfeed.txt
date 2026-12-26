@@ -1,0 +1,6 @@
+     Noodle: checklist "First Feeding After 7 Days" (day 7 = 2026-12-31); feeding every 21 days, first due 2026-12-31; Today on 2026-12-31: PancakeFeed: 5 Days LateFedRefused | NoodleFeed Due TodayFedRefused
+ok   Noodle: on the checklist's feeding day Today lists a feed (or the checklist step) for it :: NoodleFeed Due TodayFedRefused
+     Pancake: checklist "Offer Food On Day 2–3" (day 2 = 2026-12-26); feeding every 4 days, first due 2026-12-26; Today on 2026-12-26: PancakeFeed Due TodayFedRefused
+ok   Pancake: on the checklist's feeding day Today lists a feed (or the checklist step) for it :: PancakeFeed Due TodayFedRefused
+
+0 FAIL / 2 checks

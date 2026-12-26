@@ -1,0 +1,2 @@
+charts on screen before the tap: [{"c":"w","points":0,"reading":"‹Now 2 g (0.07 oz)›"},{"c":"f","points":12,"reading":"‹2 In The Last 12 Months · 2 In All›"}]
+picked point (ui.gsel): null

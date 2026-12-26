@@ -1,0 +1,49 @@
+FAIL  Europe/Berlin year end 2026-12-29: no reminder on trip days 2026-12-30..2027-01-02  -> 2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09,2027-01-10,2027-01-11
+PASS  Europe/Berlin year end 2026-12-29: each reminder at its wall-clock hour
+FAIL  Europe/Berlin year end 2026-12-29: widget has nothing on trip days  -> {"count":3,"tripRows":[["2027-01-02",3]]}
+INFO  year end 2026-12-29: the widget counts colonies (3), Today's badge counts tasks (9): by design
+INFO  year end 2026-12-29: widget rows [name, days late] [["Cubaris",21],["Rubber Ducky",21],["Zebra",21]]
+PASS  Europe/Berlin year end 2026-12-31: Today has the Away card and nothing Late
+PASS  Europe/Berlin year end 2026-12-31: badge 0
+PASS  Europe/Berlin year end 2026-12-31: Colonies shows nothing Late/Overdue
+FAIL  Europe/Berlin year end 2026-12-31: no reminder on trip days 2026-12-30..2027-01-02  -> 2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09,2027-01-10,2027-01-11,2027-01-12,2027-01-13
+PASS  Europe/Berlin year end 2026-12-31: each reminder at its wall-clock hour
+FAIL  Europe/Berlin year end 2026-12-31: widget has nothing on trip days  -> {"count":0,"tripRows":[["2027-01-02",3]]}
+PASS  Europe/Berlin year end 2027-01-01: Today has the Away card and nothing Late
+PASS  Europe/Berlin year end 2027-01-01: badge 0
+PASS  Europe/Berlin year end 2027-01-01: Colonies shows nothing Late/Overdue
+FAIL  Europe/Berlin year end 2027-01-01: no reminder on trip days 2026-12-30..2027-01-02  -> 2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09,2027-01-10,2027-01-11,2027-01-12,2027-01-13,2027-01-14
+PASS  Europe/Berlin year end 2027-01-01: each reminder at its wall-clock hour
+FAIL  Europe/Berlin year end 2027-01-01: widget has nothing on trip days  -> {"count":0,"tripRows":[["2027-01-02",3]]}
+PASS  Europe/Berlin year end 2027-01-03: no reminder on trip days 2026-12-30..2027-01-02
+PASS  Europe/Berlin year end 2027-01-03: each reminder at its wall-clock hour
+PASS  Europe/Berlin year end 2027-01-03: widget has nothing on trip days
+INFO  year end 2027-01-03: the widget counts colonies (3), Today's badge counts tasks (9): by design
+INFO  year end 2027-01-03: widget rows [name, days late] [["Cubaris",1],["Rubber Ducky",1],["Zebra",1]]
+PASS  Europe/Berlin year end 2027-01-04: no reminder on trip days 2026-12-30..2027-01-02
+PASS  Europe/Berlin year end 2027-01-04: each reminder at its wall-clock hour
+PASS  Europe/Berlin year end 2027-01-04: widget has nothing on trip days
+INFO  year end 2027-01-04: the widget counts colonies (3), Today's badge counts tasks (9): by design
+INFO  year end 2027-01-04: widget rows [name, days late] [["Cubaris",2],["Rubber Ducky",2],["Zebra",2]]
+PASS  Europe/Berlin one-day trip 2026-12-27: no reminder on trip days 2026-12-28..2026-12-28
+PASS  Europe/Berlin one-day trip 2026-12-27: each reminder at its wall-clock hour
+PASS  Europe/Berlin one-day trip 2026-12-27: widget has nothing on trip days
+INFO  one-day trip 2026-12-27: the widget counts colonies (3), Today's badge counts tasks (8): by design
+INFO  one-day trip 2026-12-27: widget rows [name, days late] [["Cubaris",19],["Rubber Ducky",19],["Zebra",19]]
+PASS  Europe/Berlin one-day trip 2026-12-28: Today has the Away card and nothing Late
+PASS  Europe/Berlin one-day trip 2026-12-28: badge 0
+PASS  Europe/Berlin one-day trip 2026-12-28: Colonies shows nothing Late/Overdue
+PASS  Europe/Berlin one-day trip 2026-12-28: no reminder on trip days 2026-12-28..2026-12-28
+PASS  Europe/Berlin one-day trip 2026-12-28: each reminder at its wall-clock hour
+PASS  Europe/Berlin one-day trip 2026-12-28: widget has nothing on trip days
+PASS  Europe/Berlin one-day trip 2026-12-29: no reminder on trip days 2026-12-28..2026-12-28
+PASS  Europe/Berlin one-day trip 2026-12-29: each reminder at its wall-clock hour
+PASS  Europe/Berlin one-day trip 2026-12-29: widget has nothing on trip days
+INFO  one-day trip 2026-12-29: the widget counts colonies (3), Today's badge counts tasks (9): by design
+INFO  one-day trip 2026-12-29: widget rows [name, days late] [["Cubaris",0],["Rubber Ducky",0],["Zebra",0]]
+FAIL  Europe/Berlin a colony left off the Pet Sitter Sheet (Zebra) still shows on Today while away  ->  ha-card { padding: 16px; } .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; } @media (max-width: 560px) { .head { flex-direction: column
+PASS  Europe/Berlin edited under way: the sheet keeps the trip's Leave date mid-trip
+PASS  Europe/Berlin edited under way: the new Back date is saved (2026-12-30)
+FAIL  Europe/Berlin edited under way: no reminder up to Dec 30  -> 2026-12-30,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07
+
+Europe/Berlin: 29 passed, 8 failed

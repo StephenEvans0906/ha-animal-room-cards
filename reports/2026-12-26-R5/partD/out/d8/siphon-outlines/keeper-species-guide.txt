@@ -1,0 +1,29 @@
+  # Species & Plant Guide
+  [Back]
+  Search Species And Plants
+    [input: Search Species And Plants]
+    # Your Tanks' Species
+    No species linked yet. Open a tank's Edit Tank and link its livestock to the species guide, or search above.
+    # Your Plants
+    No plants linked yet. Add plants on a tank's Tank Map, then accept their care info.
+    # Recently Viewed
+    Species and plants you open show up here, on this phone.
+    # Browse
+      [Freshwater Fish]
+      [Saltwater Fish]
+      [Brackish Water]
+      [Shrimp]
+      [Snails]
+      [Crabs And Crayfish]
+      [Amphibians]
+      [Other Invertebrates]
+      [Stem Plants]
+      [Rosettes]
+      [Crypts]
+      [Swords]
+      [Epiphytes]
+      [Carpets]
+      [Mosses]
+      [Floating Plants]
+      [Bulbs]
+      [Grass-Like Plants]

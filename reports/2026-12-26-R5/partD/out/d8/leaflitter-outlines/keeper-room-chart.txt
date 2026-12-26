@@ -1,0 +1,5 @@
+  Room Over Time
+  [Close]
+All Colonies
+About 99 Now. More counts over time draw the chart.
+From each active colony's counts, arrivals, sales and losses in the log.

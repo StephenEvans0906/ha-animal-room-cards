@@ -1,0 +1,9 @@
+  # Set Up Your Tank
+  [Close]
+  Step 1 Of 3
+What Do You Call This Tank?
+Any name works, and you can change it later. Left blank, Siphon names it for you.
+Tank Name
+  [input: Tank Name]
+  [Skip]
+  [Next]

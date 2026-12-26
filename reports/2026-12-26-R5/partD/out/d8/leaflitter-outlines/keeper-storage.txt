@@ -1,0 +1,10 @@
+  # 📱 Phone Data
+  [Close]
+    Colonies
+    25 Active
+    Log Entries
+    30
+    Supplies
+    0
+  Saved in the app's private storage on this phone. Nothing is sent anywhere. Uninstalling the app deletes it, so save a b
+  [💾 Save A Backup File]

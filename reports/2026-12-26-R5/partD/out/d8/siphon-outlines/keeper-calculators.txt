@@ -1,0 +1,27 @@
+  # Calculators
+  [Close]
+  [tab: Water Change (selected)]
+  [tab: Dosing]
+  [tab: Medication]
+  [tab: Tank Volume]
+  [tab: Units]
+  Tank
+    [select: Tank = No Tank]
+  Water Volume
+      [input: Water Volumegal]
+      gal
+    Change %
+      [input: Change %]
+    Or Amount
+        [input: Or Amountgal]
+        gal
+  Two Changes In A Row
+    First %
+      [input: First %]
+    Second %
+      [input: Second %]
+  A Reading After The Change
+    Nitrate Now (ppm)
+      [input: Nitrate Now (ppm)]
+    In New Water (ppm)
+      [input: In New Water (ppm)]

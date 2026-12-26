@@ -1,0 +1,140 @@
+{
+ "tanks": {
+  "top": "(page)",
+  "controls": 9,
+  "words": 59,
+  "lines": 14,
+  "a11y": [],
+  "headings": [
+   "h1 Siphon"
+  ],
+  "ms": 1815
+ },
+ "today": {
+  "top": "(page)",
+  "controls": 9,
+  "words": 59,
+  "lines": 14,
+  "a11y": [],
+  "headings": [
+   "h1 Siphon"
+  ],
+  "ms": 1730
+ },
+ "money": {
+  "top": "div.modal.mmodal \"Money Purchase Sale No Money Logged Yet.\"",
+  "controls": 2,
+  "words": 19,
+  "lines": 4,
+  "a11y": [
+   {
+    "kind": "popup-role",
+    "msg": "an open popup without role=dialog",
+    "el": "div.modal.mmodal \"Money Purchase Sale No Money Logged Yet.\""
+   }
+  ],
+  "headings": [
+   "h2 Money"
+  ],
+  "ms": 1714
+ },
+ "more": {
+  "top": "(page)",
+  "controls": 17,
+  "words": 115,
+  "lines": 25,
+  "a11y": [],
+  "headings": [
+   "h1 More",
+   "h2 More From One More Tank Studio"
+  ],
+  "ms": 2030
+ },
+ "add-tank": {
+  "error": "not found: #addtankbtn"
+ },
+ "pro-paywall": {
+  "top": "div.sheet \"Siphon Pro✕ Everything in Siphon, for ev\"",
+  "controls": 3,
+  "words": 264,
+  "lines": 22,
+  "a11y": [],
+  "headings": [
+   "h2 Siphon Pro"
+  ],
+  "ms": 2432
+ },
+ "about-privacy": {
+  "top": "(page)",
+  "controls": 7,
+  "words": 35,
+  "lines": 11,
+  "a11y": [],
+  "headings": [
+   "h1 About"
+  ],
+  "ms": 2918
+ },
+ "help": {
+  "top": "(page)",
+  "controls": 10,
+  "words": 177,
+  "lines": 19,
+  "a11y": [],
+  "headings": [
+   "h1 Help & Feedback",
+   "h2 Help",
+   "h2 Report A Problem"
+  ],
+  "ms": 2938
+ },
+ "after1-tanks": {
+  "top": "(page)",
+  "controls": 11,
+  "words": 21,
+  "lines": 12,
+  "a11y": [],
+  "headings": [
+   "h1 Siphon: Tanks"
+  ],
+  "ms": 2062
+ },
+ "after1-today": {
+  "top": "(page)",
+  "controls": 10,
+  "words": 36,
+  "lines": 16,
+  "a11y": [],
+  "headings": [
+   "h1 Today",
+   "h2 Feeding",
+   "h2 Upcoming",
+   "h3 Sun, Dec 27"
+  ],
+  "ms": 1980
+ },
+ "after1-log-sheet": {
+  "top": "div.modal \"Log Logging for My First Tank · 20 gal M\"",
+  "controls": 16,
+  "words": 28,
+  "lines": 19,
+  "a11y": [],
+  "headings": [
+   "h2 Log"
+  ],
+  "ms": 3225
+ },
+ "after1-more": {
+  "top": "(page)",
+  "controls": 17,
+  "words": 116,
+  "lines": 25,
+  "a11y": [],
+  "headings": [
+   "h1 More",
+   "h2 More From One More Tank Studio"
+  ],
+  "ms": 2176
+ },
+ "_errors": []
+}

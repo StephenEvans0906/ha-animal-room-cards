@@ -1,0 +1,27 @@
+ok - lines with a count only (Rubber Ducky, Dairy Cow, Zebra)
+ok - Rubber Ducky: {"n":95,"size":10,"price":null,"ready":5}
+ok - Dairy Cow: default 10 ct, no price yet, 1 ready
+ok - Zebra (12) has none ready: it keeps its breeding group
+ok - 📣 Available List opens from the Sales Log
+ok - text preview:
+🍂 Available Now · Dec 24
+Rubber Ducky · 10 ct · Ask · 5 Ready
+Dairy Cow · 10 ct · Ask · 1 Ready
+Message me to order.
+ok - no buyer on the list
+ok - a line with none ready starts off
+ok - typing a price changes the preview
+ok - Copy As Text copies the list
+ok - toast: ✅ Copied The Available List (2 Lines) · Prices Kept For Next Time
+ok - prices kept on the bins (`sell`), every bin of a line
+ok - and they're in the backup (the bins list)
+ok - a quarantined line starts off and says so
+ok - Pro: the image is shared (✅ Shared Available List)
+ok - the image draws the list
+ok - a 1080 square, no buyer names
+ok - a preview of the image
+ok - Back: the Sales Log
+ok - free: the image button has no Pro tag
+ok - free: the image is shared (✅ Shared Available List · Prices Kept For Next Time)
+ok - no counts: it says how to get a list
+test2222: all passed

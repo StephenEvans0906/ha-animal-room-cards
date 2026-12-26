@@ -1,0 +1,104 @@
+{
+ "_skipped": [],
+ "empty:welcome": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "empty:today-empty": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "one:first-colony": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "one:colonies": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "one:today": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:colonies": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:today": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:log": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:money": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:more": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:add-colony": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:log-fab": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:colony": {
+  "violations": [],
+  "hiddenArtefacts": {
+   "aria-dialog-name": 1,
+   "empty-heading": 1
+  }
+ },
+ "keeper:sitter": {
+  "violations": [],
+  "hiddenArtefacts": {}
+ },
+ "_contrastProbe": {
+  "violations": 0,
+  "incomplete": 1,
+  "passes": 0,
+  "inapplicable": 0
+ }
+}

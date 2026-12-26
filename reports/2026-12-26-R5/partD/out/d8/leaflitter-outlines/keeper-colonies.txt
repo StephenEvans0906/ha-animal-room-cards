@@ -1,0 +1,51 @@
+        # Colonies
+        [Search]
+        [Add A Colony]
+        [Colony Tools]
+          # 🧪 You're Looking At Sample Colonies
+          Made up to show how Leaflitter works. They stay on this phone, aren't in backup files and don't count toward your free c
+            [Remove Samples]
+            [Keep Them]
+            25
+            Colonies
+            99
+            Isopods
+            0
+            Due
+            0
+            Problems
+        All 25 Colonies Tended 🌿
+        [Room Over Time All your colonies added up, and springtail cultures]
+          [🌙 Armadillidium Maculatum E 🌱 New Intermediate]
+          [🪵 Armadillidium Maculatum L 🌱 New Intermediate]
+          [🪨 Armadillidium Maculatum S 🌱 New Intermediate]
+          [🌘 Armadillidium Vulgare Magic Potion B 🌱 New Pale vulgare with yello]
+          [🕯️ Armadillidium Vulgare Magic Potion I 🌱 New Pale vulgare with yell]
+          [🍄 Armadillidium Vulgare Magic Potion P 🌱 New Pale vulgare with yello]
+          [🪴 Cubaris Murina Papaya D 🌱 New Pale pink to peach murina; same easy]
+          [🪲 Cubaris Murina Papaya K 🌱 New Pale pink to peach murina; same easy]
+          [🌿 Cubaris Murina Papaya R 🌱 New Pale pink to peach murina; same easy]
+          [🌘 Dairy Cow 🌱 New About 50 · 👶 Dec 24]
+          [🪴 Porcellio Dilatatus Giant Canyon F 🌱 New An extra-large dilatatus ]
+          [🪲 Porcellio Dilatatus Giant Canyon M 🌱 New An extra-large dilatatus ]
+          [🌿 Porcellio Dilatatus Giant Canyon T 🌱 New An extra-large dilatatus ]
+          [🌱 Porcellio Laevis Dairy Cow A 🌱 New Black and white patches like a ]
+          [🔮 Porcellio Laevis Dairy Cow H 🌱 New Black and white patches like a ]
+          [🌘 Porcellio Laevis Dairy Cow O 🌱 New Black and white patches like a ]
+          [🕯️ Porcellio Laevis Dairy Cow V 🌱 New Black and white patches like a]
+          [🌘 Porcellio Scaber Orange C 🌱 New Solid orange scaber; as hardy as t]
+          [🕯️ Porcellio Scaber Orange J 🌱 New Solid orange scaber; as hardy as ]
+          [🍄 Porcellio Scaber Orange Q 🌱 New Solid orange scaber; as hardy as t]
+          [🪲 Porcellionides Pruinosus Powder Orange G 🌱 New Orange pruinosus; s]
+          [🌿 Porcellionides Pruinosus Powder Orange N 🌱 New Orange pruinosus; s]
+          [🌱 Porcellionides Pruinosus Powder Orange U 🌱 New Orange pruinosus; s]
+          [🌿 Powder Orange 🌱 New About 25]
+          [🍄 Rubber Ducky 🌱 New About 24]
+      [Log Something]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+  ✅ Added Porcellio Laevis Dairy Cow V. Care card and targets from the guide (Dairy Cow).
+[input: ]

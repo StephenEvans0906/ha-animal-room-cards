@@ -1,0 +1,30 @@
+    [Back]
+    # Power Outage
+      # Right Away
+        Keep enclosure doors and lids shut to hold the heat in.
+        Cover enclosures with blankets or towels, leaving a gap for air.
+        Move small enclosures to the warmest inside room, away from windows.
+        Don't feed until the heat has been back for a day.
+        Keep the freezer shut: a full one stays frozen about 48 hours.
+      # If It Lasts Hours
+        Heat packs (hand warmers or shipping heat packs) wrapped in a cloth, never touching the animal.
+        Hot water bottles wrapped in towels, refilled as they cool.
+        Small animals can go in a ventilated container inside your coat or under a blanket with you.
+        In a summer outage heat is the danger: move enclosures to the coolest room, out of the sun. A frozen water bottle wrappe
+      # 🐍🦎 Snakes And Lizards
+      They cope with a cool day better than with heat. Keep the room above 65°F if you can, and don't feed until the heat is b
+      # 🐸 Frogs And Salamanders
+      Most handle cool far better than heat. In a summer outage keep them shaded and cool; only add a heat pack if the room dr
+      # When It's Back
+        Check every animal and every thermostat (some reset to their lowest setting).
+        Log anything that went wrong, and watch the next week for problems.
+        Feed again once temperatures have been normal for a day.
+    [📝 Note The Outage On Every Animal (16)]
+    [Animals]
+    [Today , 5 Due]
+    [Log]
+    [Money]
+    [More]
+  ✅ Sitter Details Saved
+[input: ]
+[input: ]

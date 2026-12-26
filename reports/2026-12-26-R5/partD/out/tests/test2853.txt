@@ -1,0 +1,13 @@
+ok - More → privacy: the page behind the sheet is inert
+ok - the toast is not inert
+ok - More → privacy closed: the page is back
+ok - More → reminders: the page behind the sheet is inert
+ok - the toast is not inert
+ok - More → reminders closed: the page is back
+ok - Pet Sitter Sheet: everything behind it is inert (all)
+ok - the toast stays reachable
+ok - closed: the page is back
+ok - #qty has a name (New Count)
+ok - #fnote has a name (Note (Optional))
+ok - the colony popup has its Note box
+test2853: all passed

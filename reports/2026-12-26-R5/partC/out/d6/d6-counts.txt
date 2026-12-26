@@ -1,0 +1,19 @@
+ok   split 10 of 100 into a new bin :: 90 / 10 · ✅ Split 10 From Dairy Cow Into Dairy Cow #2 (New Bin) · Dairy Cow Now 90
+ok   Undo puts 100 back and removes the new bin :: 100 / undefined · ↩️ Undone: 2 entries · Dairy Cow #2 Put Back · Other Half Deleted Too · Dairy Cow Count Now 100 · Dairy Cow #2 Removed
+ok   a second split into the existing bin of the same line (no ask: same name family) :: 85 / 15 · ✅ Split 5 From Dairy Cow Into Dairy Cow #2 · Dairy Cow Now 85
+ok   Edit Entry: the Split's How Many 5 -> 8 changes both bins :: 82 / 18 · {"note":" · Dairy Cow Count Now 82 · Other Half Changed Too · Dairy Cow #2 Count Now 18"}
+ok   deleting the Split In takes its Split too :: 90 / 10 · {"summary":"Dec 24 · Dairy Cow #2 · Split In 8 · From Dairy Cow","warned":false,"kept":"Dairy Cow #2 Count Now 10 · Other Half Deleted Too · Dairy Cow Count Now 90","also":["app-1798106400981"],"alsoSummary":"Dec 24 · Dairy Cow · Split 5 · To Dairy Cow #2"}
+ok   splitting 91 of 90 is refused :: ⚠️ Only 90 Dairy Cow In The Bin
+ok   split 5 from a '20-30' bin (25) :: 20 () / 5 · shows ' 🍄 Range Bin 🌿 Tended About 20 · 🍤 Protein Overdue '
+ok   split 10 from a 'lots' bin (info) :: ok=true · lots / 10 · ✅ Split 10 From Lots Bin Into Lots Bin #2 (New Bin)
+ok   Count Update 120 dated Dec 20, with the Dec 24 split of 10 after it: 110 :: 110
+ok   a split dated Dec 15, before Dairy Cow's Dec 20 Count Update of 120: Dairy Cow stays 110, #2 gets 20 :: 110 / 30 · ✅ Split 20 From Dairy Cow Into Dairy Cow #2 · Dairy Cow Now 110
+ok   Split Into New Bins 3 x 10 :: 80 · Dairy Cow #3=10 Dairy Cow #4=10 Dairy Cow #5=10 · ✅ Split 30 From Dairy Cow Into 3 New Bins · Dairy Cow Now 80
+ok   one Undo takes the 3 new bins and the 30 back :: 110 · Dairy Cow #3=undefined Dairy Cow #4=undefined Dairy Cow #5=undefined · ↩️ Undone: 6 entries · Dairy Cow #5 Put Back · Other Half Deleted Too · Dairy Cow Count Now 90 · Dairy Cow #4 Put Back · Other Half Deleted Too · Dairy Cow Count Now 100 · Dairy Cow #3 Put Back · Other Half Deleted Too · Dairy Cow Count Now 110 · 3 New Bins Removed
+ok   a culture's split makes a culture :: 250 / springtail 50
+ok   Sold 4 from Dairy Cow #2 (30) :: 26
+ok   Edit Entry: the Dec 15 split moved to Dec 22 (after the Dec 20 count of 120): Dairy Cow 120 - 20 - 10 = 90; #2 unchanged :: 90 / 26 · {"note":" · Dairy Cow Count Now 90 · Other Half Changed Too · Dairy Cow #2 Count Now 26"}
+ok   Edit Entry refuses moving a Split In to another bin :: {"error":"⚠️ A Split's Bins Can't Be Changed Here: Delete The Split And Split Again"}
+ok   Edit Entry: a Dairy Cow Loss of 6 turned into a 'Split In' on Rubber Ducky (no pair, no line check) :: Rubber Ducky 20 -> 20, Dairy Cow 84 -> 84 · {"error":"⚠️ Split In Can't Be Picked Here: Use Split On The Colony"}
+
+0 FAIL

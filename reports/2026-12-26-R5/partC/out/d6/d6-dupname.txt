@@ -1,0 +1,2 @@
+app restore(): refused · toast: ⚠️ This backup has two colonies named Bin A, so their logs can't be told apart. Nothing was changed.
+HELD  the backup with two bins named Bin A is refused; nothing on the phone changed: bins []

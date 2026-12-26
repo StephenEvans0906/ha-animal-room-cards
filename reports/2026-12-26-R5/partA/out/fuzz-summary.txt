@@ -1,0 +1,27 @@
+== siphon: 8 files, 48 sessions, 14400 steps
+   stops: none
+   known counters: {}
+   actions done (skipped): logLivestock 2344 (31), sheetImport 313 (4), sale 447 (4), health 557 (7), deleteEntry 719 (42), treat 314 (6), autodose 547 (8), addTank 603 (62), logOther 844 (12), move 840 (40), day 260, archive 218 (2), editTank 840 (5), roundTrip 203, away 419 (9), purchase 313 (1), plants 215 (100), bottle 443 (7), editEntry 1013 (61), supply 420 (5), undo 833 (590), restart 236, season 358 (169), rackwc 70 (70), export 72, moneyUI 191 (8), importNew 60 (15), search 150 (1), roomGear 414 (1), importBack 64 (23), undoImport 80 (32)
+== corkbark: 13 files, 73 sessions, 21720 steps
+   stops: 
+     corkbark-71000.txt: seed 71004 at 120: step 119 monkey: [silent-tap] tap "gpt" showed nothing
+   known counters: {}
+   actions done (skipped): addAnimal 767 (60), forSale 1157 (321), monkey 6425, quickfeed 444 (798), bulk 517 (964), culture 1416, undo 730 (357), freezer 1047, money 1256, editEntry 898 (397), importNew 74 (24), logEntry 939 (762), day 855, restart 313, away 884, roundTrip 315
+== leaflitter: 15 files, 84 sessions, 25200 steps
+   stops: none
+   known counters: {"R5-split-new-bin-named-apart":5}
+   actions done (skipped): monkey 6355, undo 572 (1125), addBin 644 (433), importNew 91 (38), logBin 4405 (566), quick 1278 (176), sale 2610, salesLog 1963 (301), editBin 988 (137), day 828, splitNew 976 (98), away 790 (67), restart 367, roundTrip 392
+
+## siphon round 1 (no supply / bottle steps)
+== siphon: 12 files, 72 sessions, 21600 steps
+   stops: none
+   known counters: {}
+   actions done (skipped): logLivestock 3468 (50), sheetImport 451 (10), sale 659 (6), health 812 (9), deleteEntry 1040 (59), treat 415 (11), autodose 885 (13), addTank 878 (72), logOther 1246 (20), move 1350 (51), day 440, archive 328 (3), editTank 1288 (9), roundTrip 315, away 629 (13), purchase 446 (2), plants 311 (144), bottle 676 (676), editEntry 1472 (86), supply 626 (626), undo 1271 (923), restart 346, season 562 (279), rackwc 113 (113), export 96, moneyUI 252 (13), importNew 93 (19), search 226 (1), roomGear 671 (7), importBack 108 (36), undoImport 127 (46)
+== corkbark: 0 files, 0 sessions, 0 steps
+   stops: none
+   known counters: {}
+   actions done (skipped): 
+== leaflitter: 0 files, 0 sessions, 0 steps
+   stops: none
+   known counters: {}
+   actions done (skipped): 

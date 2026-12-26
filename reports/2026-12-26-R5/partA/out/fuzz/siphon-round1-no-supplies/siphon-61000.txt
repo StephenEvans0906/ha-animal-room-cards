@@ -1,0 +1,8 @@
+seed 61000: 300 steps, 72 s, ok
+seed 61001: 300 steps, 66 s, ok
+seed 61002: 300 steps, 71 s, ok
+seed 61003: 300 steps, 62 s, ok
+seed 61004: 300 steps, 71 s, ok
+seed 61005: 300 steps, 71 s, ok
+TOTAL 1800 steps in 6 sessions, 413 s; failures by invariant: {}
+actions: {"undo":{"n":111,"skip":81},"plants":{"n":33,"skip":8},"treat":{"n":32,"skip":2},"day":{"n":37,"skip":0},"editEntry":{"n":116,"skip":7},"logLivestock":{"n":281,"skip":6},"deleteEntry":{"n":74,"skip":3},"moneyUI":{"n":18,"skip":2},"editTank":{"n":115,"skip":1},"undoImport":{"n":12,"skip":5},"move":{"n":129,"skip":2},"logOther":{"n":107,"skip":2},"sale":{"n":54,"skip":0},"importNew":{"n":4,"skip":2},"autodose":{"n":88,"skip":1},"archive":{"n":32,"skip":0},"supply":{"n":53,"skip":53},"addTank":{"n":77,"skip":3},"roomGear":{"n":59,"skip":1},"rackwc":{"n":11,"skip":11},"restart":{"n":29,"skip":0},"health":{"n":69,"skip":0},"sheetImport":{"n":38,"skip":1},"bottle":{"n":43,"skip":43},"season":{"n":37,"skip":15},"roundTrip":{"n":29,"skip":0},"importBack":{"n":11,"skip":7},"search":{"n":16,"skip":0},"purchase":{"n":34,"skip":1},"away":{"n":42,"skip":2},"export":{"n":9,"skip":0}}

@@ -1,0 +1,30 @@
+  # Add Room Equipment
+  [Close]
+Name
+  [input: Name]
+  Kind
+    [select: KindRO/DI UnitAir PumpBattery Backup / UPSSumpCO2 CylinderWater PumpOt = RO/DI Unit]
+  Button Says
+    [select: Button SaysCleanedRefilledReplacedChangedBulb ChangedCheckedServicedDo = Replaced]
+  Every
+    [input: Every]
+  Every Unit
+    [select: Every UnitDaysWeeksMonths = Months]
+  Or After (Gallons)
+    [input: Or After (Gallons)]
+  Counts the gallons of every water change and top off logged since, from all tanks.
+  Last Done
+    [input: Last Done]
+  [summary: More]
+    Bought On
+      [input: Bought On]
+    Price $
+      [input: Price $ = "129.99"]
+  Log As A Purchase In Money
+    [input: Log As A Purchase In Money ✓]
+    Warranty Until
+      [input: Warranty Until]
+  Note (Optional)
+    [input: Note (Optional)]
+  [Cancel]
+  [Save]

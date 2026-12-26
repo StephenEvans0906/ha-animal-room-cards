@@ -1,0 +1,12 @@
+            # Siphon : Tanks
+            [Search]
+            [Add A Tank]
+            [More Options]
+            [Tanks 1 (pressed)]
+            [Supplies]
+            [My First Tank, 20 gal, Water Change In 7d]
+          [Log Something]
+    [tab: Tanks (selected)]
+    [tab: Today, 1 Due]
+    [tab: Money]
+    [tab: More]

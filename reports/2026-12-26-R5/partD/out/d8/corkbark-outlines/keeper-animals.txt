@@ -1,0 +1,42 @@
+    # Corkbark
+      [Search]
+      [➕ Animal]
+      🧪 You're Looking At Sample Animals
+      Made up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.
+        [Remove Samples]
+        [Keep Them]
+    [15 Animals 2 Feeds Due 3 Care Due]
+      [All 15 (pressed)]
+      [Snakes 1]
+      [Lizards 1]
+      [Amphibians 1]
+      [Other 12]
+    # 🐍 Snakes
+      [Sample: Noodle Ball Python Feed Overdue Since Dec 22 ⚖️ 395 g (13.9 oz]
+    # 🦎 Lizards
+      [Sample: Mango Leopard Gecko Feed Due Today ⚖️ 68 g (2.4 oz)]
+    # 🐸 Amphibians
+      [Sample: Azul Blue Poison Dart Frog Last Fed Yesterday 💧 88%]
+    # 🐾 Other
+      [Ziggy No Feeds Logged Yet]
+      [Biscuit No Feeds Logged Yet]
+      [Pickles No Feeds Logged Yet]
+      [Mango No Feeds Logged Yet]
+      [Olive No Feeds Logged Yet]
+      [Pretzel No Feeds Logged Yet]
+      [Waffles No Feeds Logged Yet]
+      [Nugget No Feeds Logged Yet]
+      [Juniper No Feeds Logged Yet]
+      [Clementine No Feeds Logged Yet]
+      [Bandit No Feeds Logged Yet]
+      [Pepper No Feeds Logged Yet]
+  [Log Something]
+    [Animals]
+    [Today , 5 Due]
+    [Log]
+    [Money]
+    [More]
+  ✅ Added Pepper
+  [Undo]
+[input: ]
+[input: ]

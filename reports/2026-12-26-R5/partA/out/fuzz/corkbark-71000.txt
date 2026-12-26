@@ -1,0 +1,9 @@
+seed 71000: 300 steps, 24 s, ok
+seed 71001: 300 steps, 19 s, ok
+seed 71002: 300 steps, 19 s, ok
+seed 71003: 300 steps, 23 s, ok
+seed 71004: 120 steps, 9 s, FAIL step 119 monkey: [silent-tap] tap "gpt" showed nothing
+seed 71005: 300 steps, 21 s, ok
+TOTAL 1620 steps in 6 sessions, 114 s; failures by invariant: {"silent-tap/monkey":[71004]}
+known findings hit: {}
+actions (done/tried): monkey 496/496, forSale 84/104, undo 70/110, editEntry 71/99, logEntry 83/128, money 87/87, addAnimal 61/64, bulk 44/94, culture 104/104, quickfeed 33/89, day 67/67, roundTrip 23/23, freezer 62/62, restart 21/21, away 66/66, importNew 6/6

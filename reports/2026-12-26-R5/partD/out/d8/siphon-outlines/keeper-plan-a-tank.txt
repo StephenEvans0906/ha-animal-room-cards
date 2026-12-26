@@ -1,0 +1,6 @@
+  # Stocking Planner
+  [Back]
+  Pick fish and invertebrates for a tank before you buy. Nothing changes in your tanks until you turn a plan into one.
+    [New Plan]
+  # Your Plans
+  No plans yet. Start one with New Plan, or open a tank's ⋮ menu and tap Plan Additions.

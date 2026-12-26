@@ -1,0 +1,12 @@
+America/Phoenix plan made Jan 3 for Jan 4: [["feed|black-rose",0],["feed|lotl-lounge",0],["gear|black-rose|canister filter",13],["gear|murder-bowl|hob filter",18],["room|u-rg-1",18],["test|black-rose",1],["wc|black-rose",1],["wc|lotl-lounge",1],["wc|murder-bowl",0]]
+America/Phoenix Today / widget on Jan 4:     [["feed|black-rose",0],["feed|lotl-lounge",0],["gear|black-rose|canister filter",13],["gear|murder-bowl|hob filter",18],["room|u-rg-1",18],["test|black-rose",1],["wc|black-rose",1],["wc|lotl-lounge",1],["wc|murder-bowl",0]]
+PASS  they agree
+America/New_York plan made Jan 3 for Jan 4: [["feed|black-rose",0],["feed|lotl-lounge",0],["gear|black-rose|canister filter",13],["gear|murder-bowl|hob filter",18],["room|u-rg-1",18],["test|black-rose",1],["wc|black-rose",1],["wc|lotl-lounge",1],["wc|murder-bowl",0]]
+America/New_York Today / widget on Jan 4:     [["feed|black-rose",0],["feed|lotl-lounge",0],["gear|black-rose|canister filter",13],["gear|murder-bowl|hob filter",18],["room|u-rg-1",18],["test|black-rose",1],["wc|black-rose",1],["wc|lotl-lounge",1],["wc|murder-bowl",0]]
+PASS  they agree
+Europe/Berlin plan made Jan 3 for Jan 4: [["feed|black-rose",0],["feed|lotl-lounge",0],["gear|black-rose|canister filter",13],["gear|murder-bowl|hob filter",18],["room|u-rg-1",18],["test|black-rose",1],["wc|black-rose",1],["wc|lotl-lounge",1],["wc|murder-bowl",0]]
+Europe/Berlin Today / widget on Jan 4:     [["feed|black-rose",0],["feed|lotl-lounge",0],["gear|black-rose|canister filter",13],["gear|murder-bowl|hob filter",18],["room|u-rg-1",18],["test|black-rose",1],["wc|black-rose",1],["wc|lotl-lounge",1],["wc|murder-bowl",0]]
+PASS  they agree
+Asia/Tokyo plan made Jan 3 for Jan 4: [["feed|black-rose",0],["feed|lotl-lounge",0],["gear|black-rose|canister filter",13],["gear|murder-bowl|hob filter",18],["room|u-rg-1",18],["test|black-rose",1],["wc|black-rose",1],["wc|lotl-lounge",1],["wc|murder-bowl",0]]
+Asia/Tokyo Today / widget on Jan 4:     [["feed|black-rose",0],["feed|lotl-lounge",0],["gear|black-rose|canister filter",13],["gear|murder-bowl|hob filter",18],["room|u-rg-1",18],["test|black-rose",1],["wc|black-rose",1],["wc|lotl-lounge",1],["wc|murder-bowl",0]]
+PASS  they agree

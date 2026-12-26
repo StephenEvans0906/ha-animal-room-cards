@@ -1,0 +1,19 @@
+  # Log
+  [Close]
+Logging for · 20 gal
+  My First Tank
+  [radio: My First Tank (checked)]
+  [Water Change]
+  [Top Off]
+  [Fed]
+  [Test]
+  [Filter]
+  [Trim]
+  [Treat]
+  [Health]
+  [Dosed]
+  [Note]
+  [Livestock]
+  [Loss]
+  [Purchase]
+  [Sale]

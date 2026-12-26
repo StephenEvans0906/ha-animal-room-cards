@@ -1,0 +1,26 @@
+xlsx-row-number-huge: 1 ms (file 0.00 MB): refused at read: That Excel file couldn't be read. Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Export To → CSV. Then choose that file here.
+xlsx-column-ref-huge: 1 ms (file 0.00 MB): refused at read: That Excel file couldn't be read. Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Export To → CSV. Then choose that file here.
+xlsx-sharedstrings-unclosed: 3 ms (file 0.69 MB): refused at read: That Excel file couldn't be read. Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Export To → CSV. Then choose that file here.
+xlsx-rows-unclosed: 5 ms (file 1.89 MB): refused at read: That Excel file couldn't be read. Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Export To → CSV. Then choose that file here.
+xlsx-cells-unclosed: 6 ms (file 2.35 MB): refused at read: That Excel file couldn't be read. Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Export To → CSV. Then choose that file here.
+xlsx-zip-bomb-300MB: 513 ms (file 0.81 MB): refused at read: That Excel file is too big to read here. Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Export To → CSV. Then choose that file here.
+xlsx-not-a-zip: 1 ms (file 0.00 MB): refused at read: That Excel file couldn't be read. Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Export To → CSV. Then choose that file here.
+xlsx-entry-count-lies: 0 ms (file 0.00 MB): refused at read: That Excel file couldn't be read. Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Export To → CSV. Then choose that file here.
+xlsx-many-sheets: 158 ms (file 1.13 MB): imported 2000 entries, 1 tanks ("Reef 40"); skipped 0, left out 0
+csv-empty: 1 ms (file 0.00 MB): refused at read: That File Is Empty
+csv-bom-only: 0 ms (file 0.00 MB): refused at read: That File Is Empty
+csv-newlines-only: 1 ms (file 0.00 MB): refused at read: That File Is Empty
+csv-commas-only: 1 ms (file 0.00 MB): refused at read: That File Has Only One Column: Save It As CSV With A Column For Each Value
+csv-header-only: 6 ms (file 0.00 MB): imported 0 entries, 0 tanks (); skipped 0, left out 0
+csv-binary: 0 ms (file 0.00 MB): refused at read: That doesn't look like a spreadsheet. Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Export To → CSV. Then choose that file here.
+csv-unclosed-quote: 22 ms (file 1.24 MB): imported 0 entries, 0 tanks (); skipped 1, left out 0
+csv-40MB-apex: HANG: still running after 30 s (killed)
+csv-20000-columns: 295 ms (file 0.23 MB): imported 1 entries, 1 tanks ("Reef 40"); skipped 0, left out 0
+csv-50000-date-columns: 887 ms (file 1.37 MB): imported 2 entries, 1 tanks ("Reef 40"); skipped 0, left out 0
+csv-tank-blocks-single-cells: 319 ms (file 1.09 MB): imported 1 entries, 1 tanks ("Reef 40"); skipped 60000, left out 0
+csv-long-same-param-same-day: 1858 ms (file 0.34 MB): imported 60001 entries, 1 tanks ("Reef 40"); skipped 0, left out 0
+csv-one-huge-cell: 90 ms (file 28.61 MB): imported 1 entries, 1 tanks ("Reef 40"); skipped 0, left out 0
+csv-huge-numbers: 10 ms (file 0.00 MB): imported 4 entries, 1 tanks ("Reef 40"); skipped 0, left out 6 · [{"p_c_orp":null},{"what":"NaN"},{"p_c_orp":0},{}]
+csv-proto-headings: 9 ms (file 0.00 MB): imported 1 entries, 1 tanks ("Reef"); skipped 0, left out 0 · tank ids ["reef"] · log tankIds ["reef:undefined"] · Object.prototype keys now [] · values [{"p_c_proto":1,"p_c_constructor":2,"p_c_tostring":3,"p_c_hasownproperty":4,"p_c_prototype":5}] · water params [{"k":"temp"},{"k":"ph"},{"k":"nh3"},{"k":"no2"},{"k":"no3"},{"k":"gh"},{"k":"kh"},{"k":"c_proto","name":"__proto__"},{"k":"c_constructor","name":"Constructor"},{"k":"c_tostring","name":"toString"},{"k":"c_hasownproperty","name":"hasOwnProperty"},{"k":"c_prototype","name":"Prototype"}]
+csv-proto-tank-names: 10 ms (file 0.00 MB): imported 4 entries, 4 tanks ("__proto__", "Constructor", "ToString", "HasOwnProperty"); skipped 0, left out 0 · tank ids ["proto","constructor","tostring","hasownproperty"] · log tankIds ["proto:8.1","constructor:8.2","tostring:8.3","hasownproperty:8.4"] · Object.prototype keys now []
+csv-deep-quotes: 188 ms (file 3.81 MB): imported 0 entries, 0 tanks (); skipped 1, left out 0

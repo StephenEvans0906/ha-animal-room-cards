@@ -1,0 +1,33 @@
+  # Log For Sample: Noodle
+  [Close]
+Animal
+  [select: AnimalSample: MangoSample: NoodleSample: AzulZiggyBiscuitPicklesMangoO = Sample: Noodle]
+What Happened
+  [Fed (pressed)]
+  [Refused]
+  [Weight]
+  [Shed]
+  [In Blue]
+  [Care]
+  [Waste]
+  [Handled]
+  [Cleaned]
+  [Vet]
+  [Medication]
+  [Paired]
+  [Clutch Laid]
+  [Temp / Humidity]
+  [Note]
+  Prey
+    (Optional)
+    [input: Prey (Optional) = "Small Rat"]
+  Prey Weight (g)
+    (Optional)
+    [input: Prey Weight (g) (Optional)]
+  Date
+    [input: Date = "2026-12-24"]
+Note
+  (Optional)
+  [textarea: Note (Optional)]
+  [Cancel]
+  [Save]

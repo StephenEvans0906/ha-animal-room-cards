@@ -1,0 +1,8 @@
+after first sync, phone: Dairy Cow, Rubber Ducky
+phone split ok: true  dashboard split ok: true
+sync: done {"toHA":{"add":4,"update":1,"remove":0},"toPhone":{"add":4,"update":1,"remove":0},"conflicts":0,"markers":0,"byList":{"toHA":{"tanks":{"add":1,"update":1,"remove":0},"log":{"add":3,"update":0,"remove":0}},"toPhone":{"tanks":{"add":1,"update":1,"remove":0},"log":{"add":3,"update":0,"remove":0}}},"pruned":0}
+phone bins: Dairy Cow [count 50, parent -, id bin-app-1798259565745]; Rubber Ducky [count 32, parent -, id bin-app-1798259565746]; Colony 3 (2) [count 10, parent Dairy Cow, id bin-app-1798106401035]; Colony 3 [count 8, parent Rubber Ducky, id bin-app-1798259566896]
+HA bins:    Dairy Cow [count 50, parent -, id bin-app-1798259565745]; Rubber Ducky [count 32, parent -, id bin-app-1798259565746]; Colony 3 [count 8, parent Rubber Ducky, id bin-app-1798259566896]; Colony 3 (2) [count 10, parent Dairy Cow, id bin-app-1798106401035]
+HELD   one Colony 3 (1)
+Count Update 99 on Colony 3: {"ok":true,"summary":"Dec 24 · Colony 3 · Count Update 99","id":"app-1798106401573"} -> Colony 3 [count 8, parent Rubber Ducky, id bin-app-1798259566896]
+entries filed under Colony 3: Added  () | Split In 8 (From Rubber Ducky) | Count Update 99 ()

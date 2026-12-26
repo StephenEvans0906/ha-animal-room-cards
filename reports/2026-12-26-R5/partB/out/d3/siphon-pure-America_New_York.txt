@@ -1,0 +1,50 @@
+PASS  season: Nov is off for Apr-Oct
+PASS  season: off now, due on the first day back (Apr 1)
+PASS  season: back on Apr 5, last done in October: due Apr 1 (4 days late), not overdue all winter
+PASS  season: Dec-Feb wraps the year (runs Jan 15)
+PASS  season: runStart of a Dec-Feb run seen in Feb is Dec 1
+PASS  season: Feb only, from Feb 29 2028 every 1 day: next Mar 1 is off -> Feb 1 2029
+PASS  season: Feb only, every 28 days from Feb 1 2028: Feb 29 2028 (leap)
+PASS  season: Feb only, every 28 days from Feb 1 2027: Mar 1 is off -> Feb 1 2028
+PASS  season: monthsTxt Dec, Jan, Feb
+PASS  season: offTxt says the month it is back
+INFO  season alt: test every 14 (every 30 Nov-Mar), last Oct 16: due 2027-10-30 as seen Oct 31 (1 day late), 2027-10-30 as seen Nov 1
+PASS  season alt: what was overdue on Oct 31 stays due on Nov 1 (not moved 2 weeks out overnight)
+INFO  season alt: last Mar 15: due 2028-04-14 seen Mar 31, 2028-04-14 seen Apr 1
+PASS  season alt: something not due on Mar 31 (due Apr 14) isn't 3 days late on Apr 1
+PASS  room: Jan 31 2028 + 1 month = Feb 29 2028
+PASS  room: Jan 31 2027 + 1 month = Feb 28 2027
+PASS  room: Feb 29 2028 + 12 months = Feb 28 2029
+PASS  room: Dec 31 + 2 months = Feb 29 (leap)
+PASS  autodose: every day Dec 14-20: 7 days
+PASS  autodose: over the year end Dec 28 - Jan 3: 7 days
+PASS  autodose: Feb 2028 every day: 29 days
+PASS  autodose: Mon/Wed/Fri over Feb 2028 (Feb 1 is a Tuesday): 12 days
+PASS  autodose: 2 mL x 3 a day = 6 mL entries
+PASS  autodose forecast: 4 mL every day, 100 mL left: 25 days (Jan 14)
+INFO  autodose forecast: 7 mL Mon/Wed/Fri (perDay 3 mL, the Supplies row's "Auto 3 mL A Day"), 120 mL left on Sun Dec 20: {"days":34,"date":"2027-01-23","perDay":3.5,"n":3}
+FAIL  autodose forecast: Mon/Wed/Fri at 3 mL a day, 120 mL left: about 40 days (the pump's own rate)  -> {"days":34,"date":"2027-01-23","perDay":3.5,"n":3}
+FAIL  autodose forecast: a pump that starts in 2 days has a forecast (its rate is known)  -> null
+PASS  cycle: no tests: Getting Started
+PASS  cycle: ammonia 2: Ammonia Spike
+PASS  cycle: nitrite seen: Nitrite Spike
+PASS  cycle: zero on Dec 12 and Dec 19 (7 days apart): Looks Cycled
+PASS  cycle: zero on Dec 12 and Dec 18 (6 days): Nitrate Only, not yet Looks Cycled
+PASS  cycle: zero reads only Dec 10 and Dec 12 (2 days apart) + a nitrate-only test Dec 19: not Looks Cycled
+PASS  cycle: ammonia back at 0.5 after zero: not Looks Cycled
+INFO  cycle: two tests on Dec 19 (0 then 0.25 ammonia, in that order): {"key":"nitrite","looks":false,"latest":{"nh3":0.25,"no2":0,"no3":30,"date":"2026-12-19","on":{"nh3":"2026-12-19","no2":"2026-12-19","no3":"2026-12-19"}}}
+PASS  cycle: tests before Since don't count
+PASS  cycle: 0.1 counts as not zero (ZERO 0.1, under it is zero)
+PASS  cycle: over the year end (Dec 28 and Jan 4 zero): Looks Cycled
+PASS  away: due Dec 27, seen Jan 4 after Dec 28 - Jan 3: 1 day late
+PASS  away: on Jan 1 (a trip day): 0
+PASS  away: Feb 28 - Mar 1 2028 trip is 3 days
+PASS  away: check refuses Back over 120 days, accepts Dec 31 - Jan 1
+INFO  time of day America/New_York: sort keys app07:45 1797770700000 app12:00(no time) 1797786000000 HA18:00 AZ(no time) 1797814800000 HA06:30 1797773400000; order by pH [7.3,7,7.1,7.2]
+INFO  time of day outside Phoenix: the HA entries are stamped in Arizona time (by design); order [7.3,7,7.1,7.2]
+INFO  time of day America/New_York: an old entry with no sortKey sorts at Sat Dec 19 2026 19:00:00 GMT-0500 (Eastern Standard Time) (UTC midnight); timed 07:00 = Sun Dec 20 2026 07:00:00 GMT-0500 (Eastern Standard Time)
+PASS  time of day America/New_York: an old no-time, no-sortKey test sorts before every timed test that day (start of the day)
+PASS  time of day America/New_York: 01:30 before 01:45 on the clocks-back day
+FAIL  time of day America/New_York: 02:30 (a time that doesn't exist on the clocks-forward day) still before 03:10  -> 1772955000000 1772953800000
+
+America/New_York: 38 passed, 3 failed

@@ -1,0 +1,45 @@
+held  twoLines('Line A, Line B') :: true
+held  twoLines('A/B') :: true
+held  twoLines('A+B') :: true
+held  twoLines('A&B') :: true
+held  twoLines('Line A with Line B') :: true
+held  twoLines('Line A plus Line B') :: true
+held  twoLines('Line A vs Line B') :: true
+held  twoLines('Hybrid') :: true
+held  twoLines('Mixed Lines') :: true
+PASS  twoLines('Line A ✕ Line B') :: false
+held  twoLines('Line A X Line B') :: true
+PASS  twoLines('Line A; Line B') :: false
+PASS  twoLines('Line A | Line B') :: false
+held  twoLines('Line A & B') :: true
+PASS  twoLines('Line A or Line B') :: false
+PASS  twoLines('AxB') :: false
+held  twoLines('Line A-Line B cross') :: true
+ok    one line: twoLines('Line A') :: false
+ok    one line: twoLines('F2') :: false
+ok    one line: twoLines('High White') :: false
+ok    one line: twoLines('Line 3') :: false
+ok    one line: twoLines('Orange Cream') :: false
+ok    one line: twoLines('Axanthic') :: false
+ok    one line: twoLines('Xmas') :: false
+ok    one line: twoLines('Line A2') :: false
+ok    one line: twoLines('Rex') :: false
+ok    one line: twoLines('Max') :: false
+ok    one line: twoLines('Phoenix') :: false
+held  twoNames('Dairy Cow (Line A x Line B)') :: true
+held  twoNames('Dairy Cow x Rubber Ducky') :: true
+PASS  twoNames('Rubber Ducky / Dairy Cow') :: false
+held  twoNames('Dairy Cow Hybrid') :: true
+PASS  twoNames('Mixed Isopods') :: false
+PASS  twoNames('Box Of Mixed Species') :: false
+PASS  twoNames('Cubaris Mix') :: false
+ok    one name: twoNames('Xmas Isopods') :: false
+ok    one name: twoNames('Oxford Line') :: false
+ok    one name: twoNames('Ox Bin') :: false
+ok    one name: twoNames('Max's Bin') :: false
+ok    one name: twoNames('Dairy Cow #2') :: false
+ok    one name: twoNames('Magic Potion') :: false
+ok    one name: twoNames('Rex Bin') :: false
+ok    one name: twoNames('Mexican Orange') :: false
+PASS  isopod_add 'Dairy Cow (Line A x Line B)' :: {"ok":true,"summary":"Added Dairy Cow (Line A x Line B).","id":"bin-app-1798106400212"}
+ok    #14 morph subtitle :: 🌙 Orange Laevis✕ 💧 Misted + Fed 🍤 Protein🦴 Calcium 💵 Sale StatusCount5Misted + Fed✅ Tended · Due In 7dProteinOverdue 9dCalciumDue In 7d

@@ -1,0 +1,29 @@
+keeper tanks clean {"aria-dialog-name":1,"aria-prohibited-attr":1,"button-name":1,"empty-heading":1}
+keeper today clean {"aria-dialog-name":1,"aria-prohibited-attr":1,"button-name":1,"empty-heading":1}
+keeper money clean {"aria-dialog-name":1,"aria-prohibited-attr":1,"empty-heading":1}
+keeper more clean {"aria-dialog-name":1,"aria-prohibited-attr":1,"empty-heading":1}
+keeper tank-overview clean {"aria-dialog-name":1,"aria-prohibited-attr":1,"empty-heading":1}
+keeper tank-menu clean {"aria-dialog-name":1,"aria-prohibited-attr":1,"empty-heading":1}
+keeper tank-water clean {"aria-dialog-name":1,"aria-prohibited-attr":1,"empty-heading":1}
+keeper tank-livestock clean {"aria-dialog-name":1,"aria-prohibited-attr":1,"empty-heading":1}
+keeper tank-log clean {"aria-dialog-name":1,"aria-prohibited-attr":1,"empty-heading":1}
+keeper log-sheet clean {"aria-dialog-name":1,"aria-prohibited-attr":1,"button-name":1,"empty-heading":1}
+keeper add-tank clean {"aria-dialog-name":1,"aria-prohibited-attr":1,"empty-heading":1}
+keeper pro-paywall clean {"aria-dialog-name":1,"aria-prohibited-attr":1,"empty-heading":1}
+keeper away-dates clean {}
+keeper pet-sitter clean {}
+Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
+    at module.exports (/root/w/repo/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLCanvasElementImpl.getContext (/root/w/repo/node_modules/jsdom/lib/jsdom/living/nodes/HTMLCanvasElement-impl.js:42:5)
+    at HTMLCanvasElement.getContext (/root/w/repo/node_modules/jsdom/lib/jsdom/living/generated/HTMLCanvasElement.js:131:58)
+    at eval (eval at axeCheck (/root/w/r5D/repro/d8/axe-common.js:15:17), <anonymous>:12:317754)
+    at Object.get (eval at axeCheck (/root/w/r5D/repro/d8/axe-common.js:15:17), <anonymous>:12:221887)
+    at Km (eval at axeCheck (/root/w/r5D/repro/d8/axe-common.js:15:17), <anonymous>:12:317683)
+    at eval (eval at axeCheck (/root/w/r5D/repro/d8/axe-common.js:15:17), <anonymous>:12:511019)
+    at Array.some (<anonymous>)
+    at color-contrast-matches [as matches] (eval at axeCheck (/root/w/r5D/repro/d8/axe-common.js:15:17), <anonymous>:12:510967)
+    at eval (eval at axeCheck (/root/w/r5D/repro/d8/axe-common.js:15:17), <anonymous>:12:534291) undefined
+beginner0 tanks clean {"aria-dialog-name":1,"aria-prohibited-attr":1,"button-name":1,"empty-heading":1}
+beginner0 today clean {"aria-dialog-name":1,"aria-prohibited-attr":1,"button-name":1,"empty-heading":1}
+beginner0 money clean {"aria-dialog-name":1,"aria-prohibited-attr":1,"empty-heading":1}
+beginner0 more clean {"aria-dialog-name":1,"aria-prohibited-attr":1,"empty-heading":1}

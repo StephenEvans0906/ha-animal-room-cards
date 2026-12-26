@@ -1,0 +1,56 @@
+  # Pet Sitter Sheet
+  [Close]
+  One sheet for whoever looks after your animals while you're away: what to feed, on which days, what to check, and who to
+    # Dates Away
+      Leave
+        [input: Leave = "2026-12-25"]
+      Back
+        [input: Back = "2026-12-31"]
+    6 days with the sitter: Fri, Dec 25 – Wed, Dec 30. Back Thu, Dec 31 is your first day home.
+    While you're away, Today shows nothing as late for the animals on this sheet, and what's due on the trip counts from you
+    # Include
+      [Sample: Mango (pressed)]
+      [Sample: Noodle (pressed)]
+      [Sample: Azul (pressed)]
+      [Ziggy (pressed)]
+      [Biscuit (pressed)]
+      [Pickles (pressed)]
+      [Mango (pressed)]
+      [Olive (pressed)]
+      [Pretzel (pressed)]
+      [Waffles (pressed)]
+      [Nugget (pressed)]
+      [Juniper (pressed)]
+      [Clementine (pressed)]
+      [Bandit (pressed)]
+      [Pepper (pressed)]
+      [Pip (pressed)]
+      [Pick All]
+      [Pick None]
+    # Contacts
+      Your Name
+        [input: Your Name]
+      Your Phone
+        [input: Your Phone]
+      Backup Contact
+        [input: Backup Contact]
+      Backup Phone
+        [input: Backup Phone]
+      Emergency Vet
+        [input: Emergency Vet]
+      Emergency Vet Phone
+        [input: Emergency Vet Phone]
+    # Notes For The Sitter
+    Where the food is, the door code, anything else.
+    [textarea: Where the food is, the door code, anything else.]
+      [summary: Notes For Each Animal]
+      [Save Details]
+    # Preview
+      Making the preview…
+      [Previous Page (disabled)]
+      [Next Page (disabled)]
+    # Share
+      [Share PDF]
+      [Share Image]
+      [Copy As Text]
+    The PDF has a day-by-day checklist page to print.

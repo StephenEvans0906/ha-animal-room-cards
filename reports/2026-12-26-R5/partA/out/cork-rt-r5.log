@@ -1,0 +1,70 @@
+## 1. Backup -> Restore -> Undo Restore
+backup: 3 animals, 4 log, settings keys cultures,away,sitter
+restore: ✅ Restored 3 Animals And 4 Log Entries
+ok   the restored phone has every animal and entry unchanged (careOwn, checkup, forSale, archivedWhy, dust, fecal, ship)
+ok   settings.cultures restored
+ok   settings.away restored
+ok   settings.sitter restored
+ok   the toast offers Undo Restore
+undo: ↩️ Restore Undone
+ok   Undo Restore: the phone's own animals and entries are back
+ok   Undo Restore: settings.cultures is the phone's own
+ok   Undo Restore: settings.away is the phone's own
+ok   Undo Restore: settings.sitter is the phone's own
+ok   restore, undo, restore again, undo: the phone's own data is back
+Kyle on phone A: {"own":[["Outdoor Time",3,"2026-12-24"]]}
+
+## 2. This build's storage in the previous release (8546da2), edited there, then this build again
+ok   the previous release starts with no error
+ok   the previous release starts with no record rewritten
+ok   ... and settings.json untouched at start
+ok Edit Animal Kyle (old form), Save with no change: ✅ Saved Kyle
+ok Edit Animal Pumpkin (old form): notes: ✅ Saved Pumpkin
+ok Pet Sitter Sheet opened and saved (old): ✅ Sitter Details Saved
+ok   animal Kyle: careOwn kept through the previous release
+FAIL animal Kyle: care kept through the previous release
+      {"mist":1,"own_outdoor_time":3} -> {"mist":1}
+ok   animal Kyle: careSet kept through the previous release
+ok   animal Kyle: checkup kept through the previous release
+ok   animal Kyle: archived kept through the previous release
+ok   animal Pumpkin: careOwn kept through the previous release
+ok   animal Pumpkin: care kept through the previous release
+ok   animal Pumpkin: careSet kept through the previous release
+ok   animal Pumpkin: forSale kept through the previous release
+ok   animal Pumpkin: archived kept through the previous release
+ok   animal Old Boy: careOwn kept through the previous release
+ok   animal Old Boy: care kept through the previous release
+ok   animal Old Boy: careSet kept through the previous release
+ok   animal Old Boy: archivedWhy kept through the previous release
+ok   animal Old Boy: archivedOn kept through the previous release
+ok   animal Old Boy: archived kept through the previous release
+ok   entry Fed 3 Dubia Roaches: dust kept
+ok   entry Fed 3 Dubia Roaches: dusted kept
+ok   entry Vet: fecal kept
+ok   entry Vet: parasite kept
+ok   entry Sold Pumpkin: ship kept
+ok   settings.cultures kept through the previous release
+ok   settings.away kept through the previous release
+Kyle in this build after the previous release: {"own":[["Outdoor Time",3,"2026-12-24"]]}
+ok   this build after the previous release's Edit Animal: Outdoor Time still due every 3 days
+old restore: ✅ Restored 3 Animals And 4 Log Entries
+ok   this build -> backup -> previous release -> its backup -> this build: animals and entries unchanged
+ok   ... settings.cultures unchanged on that trip
+ok   ... settings.away unchanged on that trip
+ok   ... settings.sitter unchanged on that trip
+
+## 3. Hand Over Records -> opened on the buyer's phone
+hand-over animal fields: name,group,feedMode,feedDays,prey,trackWeight,care,careOwn,careSet,checkup | entries: vet(fecal pos),feed(dust d3)
+ok   the hand-over file leaves out buyer, price and tracking
+buyer's phone: ✅ Added Kyle With 2 Entries
+Kyle on the buyer's phone: {"care":{"mist":1,"own_outdoor_time":3},"careOwn":[{"k":"own_outdoor_time","name":"Outdoor Time","every":3}],"careSet":{"mist":"2026-12-22","own_outdoor_time":"2026-12-21"}}
+ok   Your Own Care Items (Outdoor Time every 3 days) go with the animal to the new keeper
+buyer's Kyle care rows: [["mist","Misting",1],["own_outdoor_time","Outdoor Time",3]]
+
+## 4. The previous release's own data opened here
+ok   this build opens the previous release's data with no record rewritten
+ok   ... settings.json untouched
+ok   no error
+
+FAILS:
+animal Kyle: care kept through the previous release

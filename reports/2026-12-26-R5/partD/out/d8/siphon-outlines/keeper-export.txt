@@ -1,0 +1,17 @@
+  # Export
+  [Close]
+Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers.
+  Full Log
+    Every Entry, One Row Each (100)
+    [Share]
+    [Copy]
+  Sales & Purchases
+    One Year, For Taxes
+    [select: Year = 2026]
+    [Share]
+    [Copy]
+  Full Backup
+    Tanks, Log, Supplies And Photos (Backup File)
+      · Under 1 MB
+    [Share]
+    [Copy]

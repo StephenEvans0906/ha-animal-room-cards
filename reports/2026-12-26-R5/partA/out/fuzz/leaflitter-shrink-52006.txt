@@ -1,0 +1,7 @@
+shrunk 87 → 2 steps in 29 runs
+seed 52006: 2 steps: FAIL
+  [lines] step 1 (logBin): a Split joined <b>Kim</b> and Zebra, which Keep Lines Pure refuses: <b>Kim</b> Can't Go Into Zebra
+  actions: sale 1/1, logBin 1/1
+    0 sale [tab money, purchase, save purchase] → ✅ Added <b>Kim</b> From The Purchase ($20) · 📦 On Order: The Count Waits Until It Arrives.
+    1 logBin [tab colonies, open <b>Kim</b>, log Split] → ✅ Split 20 From <b>Kim</b> Into Zebra (New Bin)
+saved /root/w/r5A/out/fuzz/leaflitter/fail-52006-min.json

@@ -1,0 +1,20 @@
+    # Today
+      [✏️ Log]
+      🧪 You're Looking At Sample Animals
+      Made up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.
+        [Remove Samples]
+        [Keep Them]
+      ✈️ Away Until Dec 29
+      From your Pet Sitter Sheet (Dec 22 – Dec 29). Nothing shows as late while you're away, and reminders wait until you're b
+        [I'm Back]
+      ✅
+      # All Caught Up
+      Nothing is due today.
+    [Animals]
+    [Today]
+    [Log]
+    [Money]
+    [More]
+  ✅ Sitter Details Saved
+[input: ]
+[input: ]

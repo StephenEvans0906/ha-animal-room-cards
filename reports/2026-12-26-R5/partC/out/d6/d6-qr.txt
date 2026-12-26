@@ -1,0 +1,30 @@
+ok    reader self-check on qr('HELLO') :: {"text":"HELLO","v":1,"errors":[]}
+ok    QR of 41-char link (v3, mask 3) reads back and gives the id :: {"read":"same","id":"same","errors":[]}
+ok    QR of 43-char link (v4, mask 6) reads back and gives the id :: {"read":"same","id":"same","errors":[]}
+ok    QR of 63-char link (v5, mask 2) reads back and gives the id :: {"read":"same","id":"same","errors":[]}
+ok    QR of 100-char link (v6, mask 0) reads back and gives the id :: {"read":"same","id":"same","errors":[]}
+ok    mask 0 (v3)
+ok    mask 1 (v3)
+ok    mask 2 (v3)
+ok    mask 3 (v3)
+ok    mask 4 (v3)
+ok    mask 6 (v3)
+ok    mask 7 (v3)
+ok    landing page #bin-app-1798106401317 :: button shown href=leaflitter://colony/bin-app-1798106401317 msg='This label belongs to a colony kept in Leaflitter, an app for isopod and springt'
+ok    landing page #b=bin-app-1 :: button shown href=leaflitter://colony/bin-app-1 msg='This label belongs to a colony kept in Leaflitter, an app for isopod and springt'
+ok    landing page #bin%2Dapp%2D9 :: button shown href=leaflitter://colony/bin-app-9 msg='This label belongs to a colony kept in Leaflitter, an app for isopod and springt'
+ok    landing page (no #) :: button hidden href=leaflitter://colony/ msg='This label's link is missing its colony. Make the label again from the colony's '
+ok    landing page #<img src=x onerror=alert(1)> :: button hidden href=leaflitter://colony/ msg='This label's link is missing its colony. Make the label again from the colony's '
+ok    landing page #aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa :: button hidden href=leaflitter://colony/ msg='This label's link is missing its colony. Make the label again from the colony's '
+ok    leaflitter://colony/<Rubber Ducky's id> opens Rubber Ducky :: {"open":"Rubber Ducky","tab":"colonies","toast":""}
+ok    the https label link itself (an App Link) opens Dairy Cow #1 :: {"open":"Dairy Cow #1","tab":"colonies","toast":""}
+ok    after a rename the old label still opens the colony :: {"open":"Rubber Ducky Line A","tab":"colonies","toast":""}
+ok    an archived colony's label opens it and says Archived :: {"open":"Old Zebra","tab":"colonies","toast":"🗄️ Old Zebra Is Archived"}
+ok    a removed bin's label gives a message :: {"open":null,"tab":"colonies","toast":"⚠️ That Label's Colony Isn't On This Phone"}
+ok    an unknown id gives a message :: {"open":null,"tab":"colonies","toast":"⚠️ That Label's Colony Isn't On This Phone"}
+info  leaflitter://colony/ with no id :: {"open":null,"tab":"colonies","toast":"⚠️ That Label's Link Is Damaged"}
+info  a label scanned while Edit Bin has unsaved typing :: {"open":"Rubber Ducky Line A","tab":"colonies","toast":"⚠️ That Label's Link Is Damaged"} · editing now "Rubber Ducky Line A" · Rubber Ducky Line A notes saved: ""
+NOTE  a bin with no id (made before ids, or in HA's own to-do list): its label :: url=""
+info  footer has Label button :: true
+info  Label sheet for a bin with no id :: mentions scan/QR: 'Bin Label✕ A 4 × 2 in label with a QR code: scan it with the phone's camera to open this colony. Rubber Ducky Line AAdded Dec 1, 2026Scan To Open In Leaflitter Start At Label1 (Top Left)2345678910 US ' · svg in sheet: true
+ok    cold start from the label opens the colony :: {"open":"Old Zebra","toast":"🗄️ Old Zebra Is Archived"}

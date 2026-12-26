@@ -1,0 +1,12 @@
+  # Vet
+  [Close]
+Clinic Or Vet's Name
+  [input: Clinic Or Vet's Name]
+Phone
+  [input: Phone]
+One vet for all your animals. It's printed on the Vet Sheet and the Pet Sitter Sheet.
+Yearly Checkup Reminder For Sample: Noodle
+  [input: Yearly Checkup Reminder For Sample: Noodle ☐]
+Today shows it 12 months after the last Vet entry.
+  [Cancel]
+  [Save]

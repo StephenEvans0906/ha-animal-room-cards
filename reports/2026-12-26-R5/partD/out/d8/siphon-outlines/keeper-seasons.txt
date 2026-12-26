@@ -1,0 +1,19 @@
+  # Seasonal Schedules
+  [Close]
+Planted Community
+For ponds and outdoor tubs: run a schedule only in some months (no feeding in winter, a leaf net in fall), or more often
+    Water Changes
+    Every 7 Days · All Year
+    [Change]
+    Feeding
+    Every 1 Day · All Year
+    [Change]
+    Canister Filter
+    Every 30 Days · All Year
+    [Change]
+    Heater
+    Every 90 Days · All Year
+    [Change]
+    CO2 Cylinder
+    Every 60 Days · All Year
+    [Change]

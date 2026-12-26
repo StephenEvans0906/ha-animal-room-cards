@@ -1,0 +1,27 @@
+        # Colonies
+        [Search]
+        [Add A Colony]
+        [Colony Tools]
+            1
+            Colony
+            —
+            Isopods
+            0
+            Due
+            0
+            Problems
+            # 🎉 Rubber Ducky Is In
+            [Got It]
+          Tap 💧 when you mist and feed. Open the colony to log counts, mancae and sales. Today shows what's due.
+            [💧 Misted + Fed Today]
+            [Open Rubber Ducky]
+        Your Colony Is Tended 🌿
+          [🍄 Rubber Ducky 🌱 New Advanced 💧 2×/Week]
+      [Log Something]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+  ✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky).
+[input: ]

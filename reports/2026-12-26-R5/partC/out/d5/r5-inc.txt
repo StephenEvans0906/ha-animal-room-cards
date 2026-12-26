@@ -1,0 +1,23 @@
+     Ball Python: Mom guide=ball-python; guide inc={"days":[55,60],"f":[88,90]}
+     clutch form hint: HatchRiteSphagnum Moss📖 From the care guide (About At 88–90°F: 55–60 Days): hatching Nov 25–Nov 30
+     Ball Python clutch page: Hatch In 55–60 DaysMom × Dad · Day 1 Of Incubation🔦Candled➖Egg Loss🐣HatchedLaidOct 1, 2026IncubatingDay 1MotherMomFatherDadEggs Laid6Good6Slugs / Infertile0Hatched0Still Incubating6 EggsIncubator88°FHatch WindowNov 25–
+ok   Ball Python: a guide-linked clutch shows a hatch window (not "Typical Range Unknown") :: Hatch Window Nov 25–Nov 30 (About At 88–90°F: 55–60 Days)HistoryTodayClut
+ok   Ball Python: no thrown errors
+     Leopard Gecko: Mom guide=leopard-gecko; guide inc={"byTemp":[{"f":[79,81],"days":[55,65]},{"f":[82,85],"days":[45,55]},{"f":[86,88],"days":[35,45]}]}
+     clutch form hint: HatchRiteSphagnum Moss📖 From the care guide (About 35–65 Days (Depends On The Temperature)): hatching Nov 5–Dec 5
+     Leopard Gecko clutch page: Hatch In 45–55 DaysMom × Dad · Day 1 Of Incubation🔦Candled➖Egg Loss🐣HatchedLaidOct 1, 2026IncubatingDay 1MotherMomFatherDadEggs Laid6Good6Slugs / Infertile0Hatched0Still Incubating6 EggsIncubator82°FHatch WindowNov 15–
+ok   Leopard Gecko: a guide-linked clutch shows a hatch window (not "Typical Range Unknown") :: Hatch Window Nov 15–Nov 25 (About At 82–85°F: 45–55 Days)HistoryTodayClut
+ok   Leopard Gecko: no thrown errors
+     Corn Snake: Mom guide=corn-snake; guide inc={"days":[55,65],"f":[78,82]}
+     clutch form hint: HatchRiteSphagnum Moss📖 From the care guide (About At 78–82°F: 55–65 Days): hatching Nov 25–Dec 5
+     Corn Snake clutch page: Hatch In 55–65 DaysMom × Dad · Day 1 Of Incubation🔦Candled➖Egg Loss🐣HatchedLaidOct 1, 2026IncubatingDay 1MotherMomFatherDadEggs Laid6Good6Slugs / Infertile0Hatched0Still Incubating6 EggsIncubator88°FHatch WindowNov 25–
+ok   Corn Snake: a guide-linked clutch shows a hatch window (not "Typical Range Unknown") :: Hatch Window Nov 25–Dec 5 (About At 78–82°F: 55–65 Days)HistoryTodayClutc
+ok   Corn Snake: no thrown errors
+ok   10a: 'Corkbark Free Holds 5 Animals. Remove The Samples Instead' gone
+ok   10b: 'Not Saved Yet. Press Back Again…' in sentence case :: Not Saved Yet: Save or cancel this first, or tap Open ${a.name} to leave what you typed.
+ok   10c: hint names 'More → Freezer & Feeders'
+     10d sitter.js feed-title fallback: , title: [str(f.amount, 80) || str(f.food, 80) || amount || "Feed", feedDates.length <= 3 || span.length <= 7 ? when : often(f)].filter(Boolean).j
+     10e late punctuation in rmodel.js: 
+     10f crested gecko picks (rfeeders): 
+
+0 FAIL / 9 checks

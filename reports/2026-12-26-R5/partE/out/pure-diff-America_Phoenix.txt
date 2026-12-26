@@ -1,0 +1,120 @@
+INFO  TZ America/Phoenix
+PASS  vector 2026-12-31 {"days":[1],"mode":"closest"} {"today":"2026-12-26","lastDone":"2026-12-21","every":10} → 2026-12-28
+PASS  vector 2027-01-01 {"days":[1],"mode":"closest"} {"today":"2026-12-26","lastDone":"2026-12-21","every":10} → 2027-01-04
+PASS  vector 2026-12-31 {"days":[1,5],"mode":"earlier"} {"today":"2026-12-26","lastDone":"2026-12-21","every":10} → 2026-12-28
+PASS  vector 2026-12-29 {"days":[1,5],"mode":"later"} {"today":"2026-12-26","lastDone":"2026-12-21","every":10} → 2027-01-01
+PASS  vector 2027-01-01 {"days":[6],"mode":"earlier"} {"today":"2026-12-30","lastDone":"2026-12-24","every":8} → 2027-01-02
+PASS  vector 2027-01-01 {"days":[6],"mode":"earlier"} {"today":"2026-12-30","lastDone":"2026-12-24","every":1} → 2027-01-01
+PASS  vector 2027-01-01 {"days":[6],"mode":"earlier"} {"today":"2026-12-30","lastDone":"2026-12-24","every":8,"exact":true} → 2027-01-01
+PASS  vector 2026-12-31 null {"today":"2026-12-26","lastDone":"2026-12-21","every":10} → 2026-12-31
+PASS  vector 2026-12-31 {"days":[],"mode":"closest"} {"today":"2026-12-26","lastDone":"2026-12-21","every":10} → 2026-12-31
+PASS  vector 2026-12-31 {"days":[1,2,3,4,5,6,7],"mode":"earlier"} {"today":"2026-12-26","lastDone":"2026-12-21","every":10} → 2026-12-31
+PASS  vector 2026-12-28 {"days":[1],"mode":"later"} {"today":"2026-12-26","lastDone":"2026-12-21","every":10} → 2026-12-28
+PASS  vector 2026-12-30 {"days":[1,5],"mode":"closest"} {"today":"2026-12-26","lastDone":"2026-12-21","every":10} → 2026-12-28
+PASS  vector 2026-12-23 {"days":[1],"mode":"earlier"} {"today":"2026-12-22","lastDone":"2026-12-21","every":7} → 2026-12-28
+PASS  vector 2026-12-17 {"days":[1],"mode":"closest"} {"today":"2026-12-26","lastDone":"2026-12-07","every":10} → 2026-12-14
+PASS  vector 2026-12-31 {"days":[1,5],"mode":"earlier"} {"today":"2026-12-26","lastDone":"2026-12-21","every":3} → 2026-12-31
+PASS  vector 2026-12-31 {"days":[1,5],"mode":"earlier"} {"today":"2026-12-26","lastDone":"2026-12-21","every":4} → 2026-12-28
+PASS  vector 2026-12-31 {"days":[1],"mode":"earlier"} {"today":"2026-12-26"} → 2026-12-28
+PASS  vector  {"days":[1]} {"today":"2026-12-26","lastDone":"2026-12-21","every":10} → 
+PASS  vector null {"days":[1]} {"today":"2026-12-26","lastDone":"2026-12-21","every":10} → null
+PASS  vector 2027-01-07 {"days":[1,5],"mode":"closest"} {"today":"2026-12-26","lastDone":"2026-12-21","every":14} → 2027-01-08
+PASS  vector 2027-01-06 {"days":[1,5],"mode":"closest"} {"today":"2026-12-26","lastDone":"2026-12-21","every":14} → 2027-01-04
+PASS  vector 2026-12-23 {"days":[1],"mode":"earlier"} {"today":"2026-12-20","lastDone":"2026-12-21","every":7} → 2026-12-28
+PASS  vector 2026-12-24 {"days":[1],"mode":"earlier"} {"today":"2026-12-26","lastDone":"2026-12-10","every":14} → 2026-12-21
+PASS  vector 2026-12-27 {"days":[1],"mode":"earlier"} {"today":"2026-12-20","lastDone":"2026-12-21","every":7} → 2026-12-28
+PASS  vector 2026-12-22 {"days":[1],"mode":"closest"} {"today":"2026-12-24","lastDone":"2026-12-15","every":7} → 2026-12-21
+PASS  vector 2026-12-26 {"days":[4],"mode":"closest"} {"today":"2026-12-24","lastDone":"2026-12-19","every":7} → 2026-12-24
+PASS  gap Mon 7 / Mon+Fri 4 / Mon Wed Fri 3 / Sat+Sun 6 in all three
+PASS  fuzz 200000: the three apps give the same answer
+PASS  fuzz: nothing moves when off, Keep Exact Date, or every < the gap
+PASS  fuzz: a moved date is always a maintenance day
+PASS  fuzz: a job that isn't late is never made late
+PASS  fuzz: never on or before the day it was done (when due is after it)
+PASS  fuzz: never more than 6 days from the real due date
+PASS  fuzz: Later never moves a date earlier
+PASS  fuzz: Earlier only moves a date later through the two guards
+DIFF  odd input: every 0: siphon="2026-12-31"  corkbark="2026-12-28"  leaflitter="2026-12-28"
+DIFF  odd input: every -3: siphon="2026-12-31"  corkbark="2026-12-28"  leaflitter="2026-12-28"
+SAME  odd input: every '3' (text): siphon="2026-12-31"  corkbark="2026-12-31"  leaflitter="2026-12-31"
+SAME  odd input: every 'abc': siphon="2026-12-28"  corkbark="2026-12-28"  leaflitter="2026-12-28"
+DIFF  odd input: every true: siphon="2026-12-31"  corkbark="2026-12-28"  leaflitter="2026-12-31"
+SAME  odd input: every 6.5 with Mon only: siphon="2026-12-31"  corkbark="2026-12-31"  leaflitter="2026-12-31"
+DIFF  odd input: no ctx (null): siphon="2026-12-28"  corkbark="2026-12-28"  leaflitter=throws TypeError: Cannot read properties of null (reading 'lastDone')
+SAME  odd input: no ctx (undefined): siphon="2026-12-28"  corkbark="2026-12-28"  leaflitter="2026-12-28"
+DIFF  odd input: due Feb 30 (not a day): siphon="2026-02-30"  corkbark="2026-03-02"  leaflitter="2026-02-30"
+SAME  odd input: due month 13: siphon="2026-13-01"  corkbark="2026-13-01"  leaflitter="2026-13-01"
+SAME  odd input: due with a time: siphon="2026-12-31T00:00"  corkbark="2026-12-31T00:00"  leaflitter="2026-12-31T00:00"
+DIFF  odd input: lastDone with a time, Mon Dec 28 = day done: siphon="2026-12-28"  corkbark="2026-12-28"  leaflitter="2027-01-04"
+DIFF  odd input: lastDone not a date: siphon="2026-12-28"  corkbark="2026-12-28"  leaflitter="2027-01-04"
+SAME  odd input: today not a date: siphon="2026-12-28"  corkbark="2026-12-28"  leaflitter="2026-12-28"
+SAME  odd input: set days as text '1': siphon="2026-12-28"  corkbark="2026-12-28"  leaflitter="2026-12-28"
+SAME  odd input: set days 1.5: siphon="2027-01-01"  corkbark="2027-01-01"  leaflitter="2027-01-01"
+SAME  odd input: set as an array: siphon="2026-12-31"  corkbark="2026-12-31"  leaflitter="2026-12-31"
+SAME  odd input: set mode upper case: siphon="2026-12-28"  corkbark="2026-12-28"  leaflitter="2026-12-28"
+INFO  not done, day by day (7 settings × 7 intervals × 7 start days): {"earlier":{"jobs":343,"jumpBack":259,"lateLeap":259,"maxLeap":7},"closest":{"jobs":343,"jumpBack":147,"lateLeap":147,"maxLeap":4},"later":{"jobs":343,"jumpBack":0,"lateLeap":0,"maxLeap":0}}
+INFO  example (Mon only, Closest, every 10 from 2026-12-21, real due 2026-12-31): 2026-12-22:2026-12-28 2026-12-23:2026-12-28 2026-12-24:2026-12-28 2026-12-25:2026-12-28 2026-12-26:2026-12-28 2026-12-27:2026-12-28 2026-12-28:2026-12-28 2026-12-29:2027-01-04 2026-12-30:2027-01-04 2026-12-31:2027-01-04 2027-01-01:2026-12-28(4d late) 2027-01-02:2026-12-28(5d late) 2027-01-03:2026-12-28(6d late) 2027-01-04:2026-12-28(7d late) 2027-01-05:2026-12-28(8d late) 2027-01-06:2026-12-28(9d late) 2027-01-07:2026-12-28(10d late) 2027-01-08:2026-12-28(11d late) 2027-01-09:2026-12-28(12d late) 2027-01-10:2026-12-28(13d late)
+FAIL  day by day: a job's shown date never jumps back from the future into Late  -> {"earlier":{"jobs":343,"jumpBack":259,"lateLeap":259,"maxLeap":7},"closest":{"jobs":343,"jumpBack":147,"lateLeap":147,"maxLeap":4},"later":{"jobs":343,"jumpBack":0,"lateLeap":0,"maxLeap":0}}
+PASS  drift: every shown date stays within 6 days of last done + every
+INFO  effective interval when done on the shown day each time, 2 years:
+      earlier 1      every  7 → done every 7.00 days on average (0%)
+      earlier 1      every 10 → done every 7.00 days on average (-30%)
+      earlier 1      every 14 → done every 14.00 days on average (0%)
+      earlier 1      every 30 → done every 28.00 days on average (-7%)
+      earlier 6      every  7 → done every 6.98 days on average (-0%)
+      earlier 6      every 10 → done every 6.98 days on average (-30%)
+      earlier 6      every 14 → done every 13.96 days on average (-0%)
+      earlier 6      every 30 → done every 27.93 days on average (-7%)
+      earlier 1+5    every  7 → done every 7.00 days on average (0%)
+      earlier 1+5    every 10 → done every 7.00 days on average (-30%)
+      earlier 1+5    every 14 → done every 14.00 days on average (0%)
+      earlier 1+5    every 30 → done every 28.00 days on average (-7%)
+      earlier 2+6    every  7 → done every 6.98 days on average (-0%)
+      earlier 2+6    every 10 → done every 7.01 days on average (-30%)
+      earlier 2+6    every 14 → done every 13.96 days on average (-0%)
+      earlier 2+6    every 30 → done every 28.04 days on average (-7%)
+      earlier 1+3+5  every  7 → done every 7.00 days on average (0%)
+      earlier 1+3+5  every 10 → done every 9.33 days on average (-7%)
+      earlier 1+3+5  every 14 → done every 14.00 days on average (0%)
+      earlier 1+3+5  every 30 → done every 28.15 days on average (-6%)
+      closest 1      every  7 → done every 7.00 days on average (0%)
+      closest 1      every 10 → done every 7.00 days on average (-30%)
+      closest 1      every 14 → done every 14.00 days on average (0%)
+      closest 1      every 30 → done every 28.00 days on average (-7%)
+      closest 6      every  7 → done every 6.98 days on average (-0%)
+      closest 6      every 10 → done every 7.05 days on average (-30%)
+      closest 6      every 14 → done every 13.96 days on average (-0%)
+      closest 6      every 30 → done every 28.19 days on average (-6%)
+      closest 1+5    every  7 → done every 7.00 days on average (0%)
+      closest 1+5    every 10 → done every 10.50 days on average (5%)
+      closest 1+5    every 14 → done every 14.00 days on average (0%)
+      closest 1+5    every 30 → done every 28.00 days on average (-7%)
+      closest 2+6    every  7 → done every 7.01 days on average (0%)
+      closest 2+6    every 10 → done every 10.47 days on average (5%)
+      closest 2+6    every 14 → done every 14.02 days on average (0%)
+      closest 2+6    every 30 → done every 28.04 days on average (-7%)
+      closest 1+3+5  every  7 → done every 7.00 days on average (0%)
+      closest 1+3+5  every 10 → done every 9.33 days on average (-7%)
+      closest 1+3+5  every 14 → done every 14.00 days on average (0%)
+      closest 1+3+5  every 30 → done every 30.32 days on average (1%)
+      later   1      every  7 → done every 7.00 days on average (0%)
+      later   1      every 10 → done every 14.00 days on average (40%)
+      later   1      every 14 → done every 14.00 days on average (0%)
+      later   1      every 30 → done every 35.00 days on average (17%)
+      later   6      every  7 → done every 7.05 days on average (1%)
+      later   6      every 10 → done every 13.96 days on average (40%)
+      later   6      every 14 → done every 14.10 days on average (1%)
+      later   6      every 30 → done every 34.90 days on average (16%)
+      later   1+5    every  7 → done every 7.00 days on average (0%)
+      later   1+5    every 10 → done every 10.50 days on average (5%)
+      later   1+5    every 14 → done every 14.00 days on average (0%)
+      later   1+5    every 30 → done every 31.50 days on average (5%)
+      later   2+6    every  7 → done every 7.01 days on average (0%)
+      later   2+6    every 10 → done every 10.51 days on average (5%)
+      later   2+6    every 14 → done every 14.02 days on average (0%)
+      later   2+6    every 30 → done every 31.54 days on average (5%)
+      later   1+3+5  every  7 → done every 7.00 days on average (0%)
+      later   1+3+5  every 10 → done every 10.50 days on average (5%)
+      later   1+3+5  every 14 → done every 14.00 days on average (0%)
+      later   1+3+5  every 30 → done every 30.32 days on average (1%)
+FAILS 1  (fuzz digest 865363e687b86181)

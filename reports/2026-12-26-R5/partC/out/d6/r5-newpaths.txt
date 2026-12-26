@@ -1,0 +1,24 @@
+MIXED  isopod_log Split In into Rubber Ducky with a made-up pair (no Split half, note 'From Dairy Cow #1') :: {"ok":true,"summary":"Dec 24 · Rubber Ducky · Split In 5 · From Dairy Cow #1","id":"app-1798106400273"} · Rubber Ducky 20 -> 25
+MIXED  isopod_log Arrived 7 'Dairy Cow' into Rubber Ducky, pair naming no order :: {"ok":true,"summary":"Dec 24 · Rubber Ducky · Arrived 7 · Dairy Cow","id":"app-1798106400355"} · Rubber Ducky 25 -> 32
+MIXED  isopod_log Bought 10 'Rubber Ducky' (Isopods) into Dairy Cow #1 (Assist / an automation) :: {"ok":true,"summary":"Dec 24 · Dairy Cow #1 · Bought 10 · $40 · Rubber Ducky","id":"app-1798106400436"} · Dairy Cow #1 100 -> 110
+HELD   Purchase 3 'rubber ducky' into Dairy Cow #1 :: onSubmit=false toast='⚠️ Lines Stay Separate: Rubber Ducky Can't Go Into Dairy Cow #1. Pick ➕ New Bin Under Bin' Dairy Cow #1 100 -> 100
+HELD   Purchase 3 'Rubber Duckies' into Dairy Cow #1 :: onSubmit=false toast='⚠️ Lines Stay Separate: Rubber Duckies Can't Go Into Dairy Cow #1. Pick ➕ New Bin Under Bin' Dairy Cow #1 100 -> 100
+HELD   Purchase 3 'Cubaris sp. Rubber Ducky' into Dairy Cow #1 :: onSubmit=false toast='⚠️ Lines Stay Separate: Cubaris Sp. Rubber Ducky Can't Go Into Dairy Cow #1. Pick ➕ New Bin Under Bin' Dairy Cow #1 100 -> 100
+MIXED  Purchase 3 'Cubaris' into Dairy Cow #1 :: onSubmit=true toast='✅ Logged: Dec 24 · Dairy Cow #1 · Bought 3 · $10 · Cubaris · Count Now 103' Dairy Cow #1 100 -> 103
+HELD   Purchase 3 'Rubber Ducky Isopods' into Dairy Cow #1 :: onSubmit=false toast='⚠️ Lines Stay Separate: Rubber Ducky Isopods Can't Go Into Dairy Cow #1. Pick ➕ New Bin Under Bin' Dairy Cow #1 103 -> 103
+MIXED  Purchase 3 'Orange Dairy Cow' into Dairy Cow #1 :: onSubmit=true toast='✅ Logged: Dec 24 · Dairy Cow #1 · Bought 3 · $10 · Orange Dairy Cow · Count Now 106' Dairy Cow #1 103 -> 106
+HELD   Purchase 3 'Porcellio laevis 'Orange'' into Dairy Cow #1 :: onSubmit=false toast='⚠️ Lines Stay Separate: Porcellio Laevis 'Orange' Can't Go Into Dairy Cow #1. Pick ➕ New Bin Under Bin' Dairy Cow #1 106 -> 106
+HELD   Purchase 3 'Magic Potion' into Dairy Cow #1 :: onSubmit=false toast='⚠️ Lines Stay Separate: Magic Potion Can't Go Into Dairy Cow #1. Pick ➕ New Bin Under Bin' Dairy Cow #1 106 -> 106
+MIXED  Purchase 3 'Dairy Cow (Line B)' into Dairy Cow #1 :: onSubmit=true toast='✅ Logged: Dec 24 · Dairy Cow #1 · Bought 3 · $10 · Dairy Cow (Line B) · Count Now 109' Dairy Cow #1 106 -> 109
+HELD   Purchase 3 'Rubber Ducky' into Bin 7 :: onSubmit=false toast='⚠️ Lines Stay Separate: Rubber Ducky Can't Go Into Bin 7. Pick ➕ New Bin Under Bin' Bin 7 30 -> 30
+HELD   Purchase 3 'Dairy Cow' into Powder Orange :: onSubmit=false toast='⚠️ Lines Stay Separate: Dairy Cow Can't Go Into Powder Orange. Pick ➕ New Bin Under Bin' Powder Orange 40 -> 40
+ok     Purchase 3 'Dairy Cow' into Dairy Cow #1 :: onSubmit=true toast='✅ Logged: Dec 24 · Dairy Cow #1 · Bought 3 · $10 · Dairy Cow · Count Now 112' Dairy Cow #1 109 -> 112
+ok     Purchase 3 'Starter Culture' into Dairy Cow #1 :: onSubmit=true toast='✅ Logged: Dec 24 · Dairy Cow #1 · Bought 3 · $10 · Starter Culture · Count Now 115' Dairy Cow #1 112 -> 115
+HELD   Edit Entry: an open order's What changed from Dairy Cow to Rubber Ducky (same bin) :: {"error":"⚠️ Lines Stay Separate: Rubber Ducky Can't Go Into Dairy Cow #1"}
+HELD   Edit Entry: Rubber Ducky's Count Update 33 moved to Dairy Cow #1 :: {"note":" · Rubber Ducky Count Kept · Dairy Cow #1 Count Now 48"} · Dairy Cow #1 115 -> 48 (a count of Rubber Duckies now counts Dairy Cows)
+HELD   Split ➕ New Bin named 'rubber ducky' (Rubber Ducky exists) :: toast '⚠️ Rubber Ducky Is Already A Bin: Pick It Under Into' · bins named Rubber Ducky: 1 · Rubber Ducky 33 -> 33
+HELD   Split ➕ New Bin named 'Rubber  Ducky' (Rubber Ducky exists) :: toast '⚠️ Rubber Ducky Is Already A Bin: Pick It Under Into' · bins named Rubber Ducky: 1 · Rubber Ducky 33 -> 33
+HELD   Split ➕ New Bin named ' RUBBER DUCKY ' (Rubber Ducky exists) :: toast '⚠️ RUBBER DUCKY Is Already A Bin: Pick It Under Into' · bins named Rubber Ducky: 1 · Rubber Ducky 33 -> 33
+HELD   isopod_add 'rubber  ducky' :: {"ok":false,"error":"There is already a bin named Rubber Ducky."}
+HELD   isopod_add 'Rubber Ducky ' :: {"ok":false,"error":"There is already a bin named Rubber Ducky."}
+errors: []

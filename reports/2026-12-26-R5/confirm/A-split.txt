@@ -1,0 +1,20 @@
+== Kim: ✅ Added Kim.
+   1. Split 10 into New Bin "Zebra": ✅ Split 10 From Kim Into Zebra (New Bin) · Kim Now 30
+   2. Add Species Zebra, 25: ⚠️ Zebra Is Already A Bin
+   2b. Add Species "Zebra #2", 25: ✅ Added Zebra #2. Care card and targets from the guide (Zebra).
+   bins now: ["Kim","Zebra","Zebra #2"]
+   3. Split 5 from Zebra #2 (real Zebra) into "Zebra" (Kim's animals): ✅ Split 5 From Zebra #2 Into Zebra · Zebra #2 Now 20
+   4. Split 5 from "Zebra" into Zebra #2: ✅ Split 5 From Zebra Into Zebra #2 · Zebra Now 10
+      "Kim": count 30 · guide null
+      "Zebra": count 10 · guide null
+      "Zebra #2": count 25 · guide "armadillidium-maculatum"
+== Dairy Cow: ✅ Added Dairy Cow. Care card and targets from the guide (Dairy Cow).
+   1. Split 10 into New Bin "Zebra": ✅ Split 10 From Dairy Cow Into Zebra (New Bin) · Dairy Cow Now 30
+   2. Add Species Zebra, 25: ⚠️ Zebra Is Already A Bin
+   2b. Add Species "Zebra #2", 25: ✅ Added Zebra #2. Care card and targets from the guide (Zebra).
+   bins now: ["Dairy Cow","Zebra","Zebra #2"]
+   3. Split 5 from Zebra #2 (real Zebra) into "Zebra" (Dairy Cow's animals): ⚠️ Lines Stay Separate: Zebra #2 Can't Go Into Zebra
+   4. Split 5 from "Zebra" into Zebra #2: ⚠️ Lines Stay Separate: Zebra Can't Go Into Zebra #2
+      "Dairy Cow": count 30 · guide "laevis-dairy-cow"
+      "Zebra": count 10 · guide "laevis-dairy-cow"
+      "Zebra #2": count 25 · guide "armadillidium-maculatum"

@@ -1,0 +1,10 @@
+== /root/w/r5A/d17
+before: {"count":"20-30"} | tile: Open Dairy Cow
+toast: ✅ Logged: May 8 · Dairy Cow · Traded · Count Now 25
+colony row text: 💧 Misted + Fed TodayOpen Dairy Cow
+colony popup, count mentions: ["ecentMay 8 · Traded ✏️✕May 8 · Added · ~20-30 ✏️✕ Details & NotesAddedMay 8, 2026 ✏️ "]
+== /root/w/r5wA
+before: {"count":"20-30"} | tile: Open Dairy Cow
+toast: ✅ Logged: May 8 · Dairy Cow · Traded
+colony row text: 💧 Misted + Fed TodayOpen Dairy Cow
+colony popup, count mentions: ["ecentMay 8 · Traded ✏️✕May 8 · Added · ~20-30 ✏️✕ Details & NotesAddedMay 8, 2026 ✏️ "]

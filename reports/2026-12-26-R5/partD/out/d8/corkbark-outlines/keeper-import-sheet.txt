@@ -1,0 +1,14 @@
+  # Import A Spreadsheet
+  [Close]
+other-app.csv
+  📓 Feeds, Sheds And Weights
+Dates Like 3/4/2026 Mean
+  [Month / Day (Mar 4) (pressed)]
+  [Day / Month (3 Apr)]
+  🦎 2 New Animals: Noodle, Zed
+  📓 1 Feed · 1 Weight
+  Dec 1, 2026 To Dec 3, 2026
+  Columns Read: Animal, Date, Event, Food, Weight (g)
+Adds to what's on this phone; nothing is replaced. Undo takes it all back out.
+  [Cancel]
+  [📥 Import 4]
