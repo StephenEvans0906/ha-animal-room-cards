@@ -141,8 +141,9 @@
       lists[name] = out;
     }
     // photos (kept on the phone, not in the lists): only well-formed ones (a key, a time, base64 image data: the same rule as
-    // ARC.photos.validData) are passed on, the app adds them to the phone's photos
-    const photos = Array.isArray(doc.photos) ? doc.photos.filter((x) => isObj(x) && typeof x.key === "string" && /^(tank:[^:]+|row:[^:]+:[^:]+|plant:[^:]+:[^:]+)$/.test(x.key) && typeof x.data === "string" && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(x.data) && Number.isFinite(+x.at)).map((x) => { const o = { key: x.key, at: +x.at, data: x.data }; if (typeof x.cap === "string" && x.cap.trim()) o.cap = x.cap.trim().slice(0, 140); if (x.cover === true) o.cover = true; return o; }) : [];
+    // ARC.photos.validData) are passed on, the app adds them to the phone's photos. Keys: tank:, row:, plant: and entry:<log id>
+    // (a Health case's photos, test2500)
+    const photos = Array.isArray(doc.photos) ? doc.photos.filter((x) => isObj(x) && typeof x.key === "string" && /^(tank:[^:]+|row:[^:]+:[^:]+|plant:[^:]+:[^:]+|entry:[^:]+)$/.test(x.key) && typeof x.data === "string" && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(x.data) && Number.isFinite(+x.at)).map((x) => { const o = { key: x.key, at: +x.at, data: x.data }; if (typeof x.cap === "string" && x.cap.trim()) o.cap = x.cap.trim().slice(0, 140); if (x.cover === true) o.cover = true; return o; }) : [];
     // the Pet Sitter Sheet's saved settings (app/www/sitter-siphon.js cleans them): passed on as they are, or null
     const sitter = isObj(doc.sitter) ? doc.sitter : null;
     // Stocking Planner plans (optional; older backups have none): passed on as they are, the app cleans and merges them

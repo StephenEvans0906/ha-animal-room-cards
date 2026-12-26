@@ -852,14 +852,15 @@
   // Runs inside lockRun. Nothing but the phone's lists changes unless the import succeeds: the copy for Undo Last
   // Import is put back as it was if it fails, and the sync memory is only changed once the import has worked.
   async function replaceEverything(parsed) {
-    let oldCopy = null, copied = false, saved = false;
+    let oldCopy = null, copied = false, saved = false, same = false, prePhone = null, oldPhone = null;
     {
       oldCopy = await store.backend.read(SyncFiles.IMPORT_FILE).catch(() => null);
       // keep a copy of what's on the phone first, so the import can be undone (Phone Data → Undo Last Import). But when
       // the phone is exactly what the last import or restore made (nothing logged since), the copy from before that one
       // is kept: restoring twice must not swap the older, real data for the first restore's
       let old = null; try { old = oldCopy ? JSON.parse(oldCopy) : null; } catch (e) { old = null; }
-      const same = !!(old && old.phone && old.result && old.result === listsPrint(store.lists));
+      same = !!(old && old.phone && old.result && old.result === listsPrint(store.lists));
+      if (same) { prePhone = {}; for (const n of Object.keys(store.lists)) prePhone[n] = Array.isArray(store.lists[n]) ? store.lists[n].slice() : store.lists[n]; oldPhone = old.phone; } // (a copy: load() refills the lists)
       if (!same) await store.backend.write(SyncFiles.IMPORT_FILE, store.isEmpty() ? "" : JSON.stringify({ at: Date.now(), phone: store.lists, why: "import" }));
       copied = true; saved = same || !store.isEmpty();
     }
@@ -878,6 +879,11 @@
     await store.backend.write(SyncFiles.STATE_FILE, JSON.stringify({ phoneWins: true, at: Date.now() })).catch(() => store.backend.write(SyncFiles.STATE_FILE, "").catch(() => {}));
     await store.backend.write("recount-owed.json", "").catch(() => {}); // a recount owed for the old data means nothing for the new
     await store.load();
+    // the older copy was kept, but it holds just what this import brought back (Restore → Undo Last Import → Restore the same
+    // backup): then the phone as it was is the data only the copy can keep, so it is saved instead (D1 #2, test2501)
+    if (same && oldPhone && prePhone && ["tanks", "log", "supplies"].some((n) => Array.isArray(prePhone[n]) && prePhone[n].length) && contentPrint(oldPhone) === contentPrint(store.lists)) {
+      await store.backend.write(SyncFiles.IMPORT_FILE, JSON.stringify({ at: Date.now(), phone: prePhone, why: "import" }));
+    }
     const limited = await enforceFreeLimit().catch(() => 0);
     await markResult();
     if (sitter && parsed.sitter) await sitter.restore(parsed.sitter).catch((e) => noteProblem(`Error: Pet Sitter Sheet settings not restored: ${(e && e.message) || e}`)); // (a backup without them keeps the phone's)
@@ -886,6 +892,8 @@
   }
   // fingerprint of the phone's lists, and "what the last import / restore made" kept with the undo copy
   const listsPrint = (l) => FishStore.hashText(JSON.stringify([l.tanks, l.log, l.supplies, l.deleted]));
+  // the same without the item uids (a restore gives every item a new one): what the records say
+  const contentPrint = (l) => FishStore.hashText(JSON.stringify(["tanks", "log", "supplies", "deleted"].map((n) => (Array.isArray(l && l[n]) ? l[n] : []).map((it) => JSON.stringify([it && it.summary, it && it.status, it && it.description])).sort())));
   async function markResult() {
     try {
       const t = await store.backend.read(SyncFiles.IMPORT_FILE); const d = t ? JSON.parse(t) : null;
@@ -2635,6 +2643,7 @@
     const pick = si.sheetPick;
     const sheets = pick === "all" ? siTankSheets() : [si.sheets[pick] || si.sheets[0]];
     const first = SI.analyze(sheets[0]);
+    si.siphonLog = !!first.siphonLog;
     if (si.mapping && si.mapFor === `${pick}`) first.mapping = si.mapping.slice(); else { si.mapping = first.mapping.slice(); si.mapFor = `${pick}`; }
     const parts = [{ sheet: sheets[0], an: first, mapping: first.mapping, delim: si.delim }];
     for (const sh of sheets.slice(1)) {
@@ -2808,6 +2817,8 @@
     const n = p.entries.length;
     let h = `<div class="sistep">Step 2 Of 2 · Check And Import</div>`;
     h += `<section class="card"><div class="sisum" id="si_sum">${esc(SI.summaryLine(p, newN) || "Nothing To Import")}</div>`;
+    // Siphon's own Full Log: say what doesn't come back as it was (D1 #9)
+    if (si.siphonLog) h += `<div class="msg warn" id="si_fulllog" style="margin:10px 0">${esc("This is Siphon's own Full Log: water tests come back with their readings, and every other entry (Added, Losses, Health, Doses…) comes in as a note. To move everything to another phone, use Export → Full Backup, then Phone Data → Restore.")}</div>`;
     const c = p.counts, stat = (v, l) => (v ? `<div class="stat"><b>${v.toLocaleString("en-US")}</b><span>${esc(l)}</span></div>` : "");
     const stats = stat(c.test, "Water Tests") + stat(c.wc, "Water Changes") + stat(c.topoff, "Top Offs") + stat(c.feed, "Feedings") + stat(c.added, "Livestock") + stat(c.expense, "Purchases") + stat(c.note, "Notes");
     if (stats) h += `<div class="sistats">${stats}</div>`;
