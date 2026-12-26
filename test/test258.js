@@ -48,7 +48,7 @@ const steps = (start, list, status = "needs_action") => {
 }
 {
   // Split 5 out of 20 → 15; Arrived 8 → 23; Split In 5 into an uncounted bin → 5; a top-up date
-  const [a, b] = steps({ count: 20 }, [[{ event: "Split", quantity: "5", pair: "p-test" }, 1], [{ event: "Arrived", quantity: "8" }, 2]]);
+  const [a, b] = steps({ count: 20 }, [[{ event: "Split", quantity: "5", pair: "p-test" }, 1], [{ event: "Arrived", quantity: "8", pair: "order-1" }, 2]]);
   assert.strictEqual(a.next.count, 15); assert.strictEqual(a.entry.pair, "p-test"); assert.strictEqual(b.next.count, 23);
   const [c] = steps({}, [[{ event: "Split In", quantity: "5", pair: "p-test" }, 4]]); assert.strictEqual(c.next.count, 5);
   const [t] = steps({}, [[{ event: "Litter / Substrate Top-Up" }, 5]]); assert.strictEqual(t.next.topup, TODAY);

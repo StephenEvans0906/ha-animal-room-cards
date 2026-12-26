@@ -77,7 +77,10 @@
   // everyone waiting for a line (a want matches a bin's line, or its species, ignoring case)
   function waitingFor(card, binName) {
     const line = keyOf(lineOf(binName)), sp = keyOf(B().speciesOf ? B().speciesOf(binName) : binName), out = [];
-    for (const e of Object.values(book().b)) for (const w of e.wants || []) { const k = keyOf(w.what); if (k && (k === line || k === sp || k === keyOf(binName))) out.push({ name: e.name, ...w }); }
+    // a want for one Line ("Dairy Cow (Line A)") is that Line's bins only (the Line box joins the name, as on the Available List)
+    const bd = (card._model().bins.find((b) => b.summary === binName) || {})._d || {}, ln = String(bd.line || "").trim();
+    const lined = ln && !/\([^)]*\)\s*$/.test(lineOf(binName)) ? keyOf(`${lineOf(binName)} (${ln})`) : "";
+    for (const e of Object.values(book().b)) for (const w of e.wants || []) { const k = keyOf(w.what); if (k && (k === line || k === sp || k === keyOf(binName) || (lined && k === lined))) out.push({ name: e.name, ...w }); }
     return out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
   }
   // the colony page's quiet chip (beside Could Split Soon): "⏳ 2 Waiting"
@@ -163,7 +166,9 @@
     for (const b of card._model().bins) {
       const d = b._d || {}; if (d.archived) continue;
       const cn = B().countOf ? B().countOf(b) : { n: null };
-      const k = lineOf(b.summary), x = by.get(k) || { line: k, bins: [], n: 0, counted: 0, springtail: d.kind === "springtail", sell: null, quarantine: false };
+      // one list line per Line (Keep Lines Pure): a bin's Line box joins its name, so Line A and Line B are never offered as one
+      const base = lineOf(b.summary), ln = String(d.line || "").trim().replace(/\s+/g, " ");
+      const k0 = ln && !/\([^)]*\)\s*$/.test(base) ? `${base} (${ln})` : base, k = [...by.keys()].find((y) => keyOf(y) === keyOf(k0)) || k0, x = by.get(k) || { line: k, bins: [], n: 0, counted: 0, springtail: d.kind === "springtail", sell: null, quarantine: false };
       x.bins.push(b); if (cn.n != null) { x.n += cn.n; x.counted++; }
       if (!x.sell && d.sell && typeof d.sell === "object") x.sell = d.sell;
       if (d.quarantine && d.quarantine.since) x.quarantine = true;
