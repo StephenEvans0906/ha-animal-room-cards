@@ -61,6 +61,7 @@ Care On Schedule
 • Schedules for misting and feeding, protein, calcium and leaf litter or substrate top-ups
 • Mold and mite problems, treatment courses with a day count, and quarantine
 • An optional daily reminder on days something is due, at the time you pick
+• Maintenance Days: due dates move onto the weekdays you do your care
 • A home screen widget with what's due today
 
 Breeder Tools
@@ -88,7 +89,7 @@ Free, With An Optional Leaflitter Pro
 
 From One More Tank Studio, the makers of Siphon for fish keepers.
 ---
-(3033 of 4000)
+(3103 of 4000)
 
 ## What's New (1.0, Max 500)
 

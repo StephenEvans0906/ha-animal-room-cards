@@ -328,7 +328,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       ${pro}
       <div class="iso-card"><h2>🧺 Supplies</h2>${sup.n ? card._suppliesHtml() : `<div class="muted">Keep leaf litter, substrate, moss, calcium and food here, with a low mark.</div>`}${sup.n ? "" : `<div class="iso-btns"><button class="iso-btn" id="supadd">➕ Add Supply</button></div>`}</div>
       ${ARC.ISOGUIDE ? `<div class="iso-card iso-more">${row('id="guideopen"', "📖", "Species Guide", ARC.ISOGUIDE.count() ? `Care for ${ARC.ISOGUIDE.count()} species and morphs` : "Care for popular species and morphs")}</div>` : ""}
-      ${A ? `<div class="iso-card iso-more">${row('data-app="reminders"', "🔔", "Daily Reminder", info.reminders || "")}</div>` : ""}
+      ${A ? `<div class="iso-card iso-more">${row('data-app="reminders"', "🔔", "Daily Reminder", info.reminders || "")}${A.maint ? row('data-app="maint"', "🗓️", "Maintenance Days", info.maint || "Off") : ""}</div>` : ""}
       ${A && W.IsoSitter ? `<div class="iso-card iso-more">${row('data-app="sitter"', "🧾", "Pet Sitter Sheet", "Feeding days, checks and contacts for whoever looks after your colonies, and Away Dates")}</div>` : ""}
       ${/*@test*/A && A.linkHtml ? A.linkHtml() : /*@end-test*/""}
       <div class="iso-card iso-more"><h2>Your Data</h2>

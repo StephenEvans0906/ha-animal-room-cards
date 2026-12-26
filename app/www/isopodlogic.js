@@ -314,7 +314,37 @@ const dupRename = (phone, ha, base) => {
   return { ops, renamed };
 };
 
-const api = { twoLines, twoNames, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk };
+// ---------- Maintenance Days (tests 2960-2962): the keeper's care weekdays; due dates move onto them ----------
+// set {days: [ISO weekdays, Mon = 1 … Sun = 7], mode: "earlier" | "closest" | "later"}; none on or all 7 on: nothing moves
+const MAINT_MODES = ["earlier", "closest", "later"];
+const maintNorm = (x) => {
+  const o = x && typeof x === "object" ? x : {};
+  const days = [...new Set((Array.isArray(o.days) ? o.days : []).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 7))].sort((a, b) => a - b);
+  return { days, mode: MAINT_MODES.includes(o.mode) ? o.mode : "closest" };
+};
+const maintOn = (set) => { const n = maintNorm(set).days.length; return n > 0 && n < 7; };
+const isoWd = (s) => ((new Date(dnum(s)).getUTCDay() + 6) % 7) + 1;
+// the longest wait between two maintenance days around the week (Mon only → 7; Mon + Fri → 4)
+const maintGap = (days) => { if (!days.length) return 0; let g = days[0] + 7 - days[days.length - 1]; for (let i = 1; i < days.length; i++) g = Math.max(g, days[i] - days[i - 1]); return g; };
+// due: the real due date (from the day the job was last done); ctx {today, lastDone, every, exact} → "YYYY-MM-DD"
+const maintSnap = (due, set, ctx = {}) => {
+  if (typeof due !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(due) || !isFinite(dnum(due))) return due;
+  const s = maintNorm(set); if (!s.days.length || s.days.length >= 7 || (ctx && ctx.exact)) return due;
+  const every = +(ctx && ctx.every); if (every > 0 && every < maintGap(s.days)) return due; // (daily or every-few-days jobs stay exact)
+  const on = (d) => s.days.includes(isoWd(d));
+  let prev = due, next = due;
+  for (let i = 0; i < 7 && !on(prev); i++) prev = addDays(prev, -1);
+  for (let i = 0; i < 7 && !on(next); i++) next = addDays(next, 1);
+  let r = s.mode === "earlier" ? prev : s.mode === "later" ? next : Math.round((dnum(due) - dnum(prev)) / DAY) <= Math.round((dnum(next) - dnum(due)) / DAY) ? prev : next;
+  if (ctx.lastDone && r <= ctx.lastDone) r = next; // never due on the day it was done, or before
+  if (ctx.today && r < ctx.today && due >= ctx.today) r = next; // never make a job late that isn't
+  return r;
+};
+const MAINT_WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+// "Mon, Fri · Closest" (or "Off")
+const maintLabel = (set) => { const s = maintNorm(set); return maintOn(s) ? `${s.days.map((d) => MAINT_WD[d - 1]).join(", ")} · ${s.mode[0].toUpperCase()}${s.mode.slice(1)}` : "Off"; };
+
+const api = { twoLines, twoNames, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, MAINT_WD };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (root) root.IsopodLogic = api;
 })(typeof window !== "undefined" ? window : null);

@@ -32,6 +32,13 @@
   #appsheet .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; margin-top: 10px; border-radius: 14px; border: 1px solid var(--line); background: #2a1c12; color: var(--parch); font: inherit; font-weight: 600; box-sizing: border-box; text-align: center; padding: 4px 12px; }
   #appsheet .btn.primary { background: var(--gold); color: #13240c; border-color: var(--gold); font-weight: 800; }
   #appsheet .btn.danger { background: #8a3b24; border-color: #b8643f; }
+  #appsheet .mdchips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+  #appsheet .mdchips button { min-height: 48px; min-width: 48px; padding: 4px 12px; border-radius: 24px; border: 1px solid var(--line); background: #2a1c12; color: var(--parch); font: inherit; white-space: nowrap; }
+  #appsheet .mdchips button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #13240c; font-weight: 800; }
+  #appsheet .mdseg { display: flex; flex-wrap: wrap; gap: 0; margin: 8px 0 4px; }
+  #appsheet .mdseg button { flex: 1 1 auto; min-height: 48px; min-width: 48px; padding: 4px 12px; border: 1px solid var(--line); background: #2a1c12; color: var(--parch); font: inherit; white-space: nowrap; }
+  #appsheet .mdseg button:first-child { border-radius: 14px 0 0 14px; } #appsheet .mdseg button:last-child { border-radius: 0 14px 14px 0; }
+  #appsheet .mdseg button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #13240c; font-weight: 800; }
   #appsheet .plan { border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin-top: 8px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   #appsheet .plan b { color: var(--parch); }
   #appsheet .kv { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid var(--line); }
