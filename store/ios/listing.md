@@ -16,7 +16,7 @@ Paste-ready. US only, English (U.S.). Written 2026-12-24 from `store/listing.md`
 - **Promotional text (170):**
   Every tank, rack and tub in one place: water changes, tests, livestock and what's due today, plus home screen widgets. No account, no ads.
 - **Keywords (100, commas, no spaces; the name and subtitle are already searched, so they aren't repeated):**
-  shrimp,planted,nitrate,ph,parameters,maintenance,water change,tracker,betta,axolotl,guppy,snail
+  shrimp,planted,reef,coral,pond,koi,betta,cichlid,guppy,axolotl,nitrate,water,change,dosing,tracker
 - **Support URL:** https://stephenevans0906.github.io/ha-animal-room-cards/help/
 - **Marketing URL:** https://stephenevans0906.github.io/ha-animal-room-cards/
 - **Copyright:** 2026 Stephen Evans
