@@ -3241,7 +3241,7 @@ class FishRoomCard extends RoomCardBase {
       <label>Top Off Every (Days)<input id="ed_topDays" inputmode="numeric" placeholder="Off" value="${+t.topDays > 0 ? esc(t.topDays) : ""}"></label>
       <div class="row2"><label>Feed Every (Days)<input id="ed_feedDays" inputmode="numeric" placeholder="Off" value="${+t.feedDays > 0 ? esc(t.feedDays) : ""}"></label>${inp("food", "Usual Food", "e.g. pellets")}</div>
       <div class="esec fastsec"><div class="elabel">Fasting Days</div><div class="days" id="ed_fast">${WDAYS.map((d) => `<label class="day"><input type="checkbox" value="${d}" ${(t.fastDays || []).includes(d) ? "checked" : ""}><span>${d}</span></label>`).join("")}</div></div>
-      ${this._maintSet() ? `<label class="chk"><input type="checkbox" id="ed_maintExact" ${t.maintExact === true ? "checked" : ""}> Keep Exact Date</label><div class="muted small">On: this tank's jobs stay on their own dates, not moved to your Maintenance Days.</div>` : ""}
+      ${this._maintSet() ? `<label class="chk"><input type="checkbox" id="ed_maintExact" ${t.maintExact === true ? "checked" : ""}> Keep Exact Date</label><div class="muted small">On: this tank's jobs stay on their own dates, not moved to your Maintenance Days.</div>${this._mdLandsHtml(t)}` : ""}
       <label class="chk"><input type="checkbox" id="ed_quarantine" ${t.quarantine === true ? "checked" : ""}> Quarantine Tank</label>
       <label>Quarantine Days<input id="ed_qDays" inputmode="numeric" placeholder="28" value="${+t.qDays > 0 ? esc(t.qDays) : ""}"></label>
       `)}
@@ -4129,6 +4129,26 @@ class FishRoomCard extends RoomCardBase {
     return `${set.map(([label, r]) => `<div class="kv"><span>🍂 ${esc(label)}</span><span class="muted small">${esc(SEASON.txt(r))}</span></div>`).join("")}<button class="link small" data-seopen="${esc(t.uid)}" style="min-height:48px">🍂 Seasonal Schedules${set.length ? ` · ${set.length} Set` : ""}</button>`;
   }
   // @lazy extras (dashboard bundle: fetched on first use, build/build.js; the app and tests load this file whole)
+  // a schedule's note when Maintenance Days change its rhythm for good (finding 15): the muted "· Lands Every 7 Days On Your
+  // Days" (_mdLandsTxt) after the tank page's line, else "" (off, Keep Exact Date, or a rhythm the days keep)
+  // Finding 15 (Stephen, Dec 26: keep the simple rule, show it): the gaps a job of `every` days lands at on the maintenance
+  // days, done each time on the day shown, from each of the days. Only when every one differs from its own interval (one
+  // day a week and an interval that isn't a multiple of 7, say) is there a note: "Lands Every 7 Days On Your Days" (the
+  // same words and rule as rmodel / IsopodLogic maintLandsTxt). Off, Keep Exact Date or every under the gap: "".
+  _mdLandsTxt(every, set, exact) {
+    const ev = Number(every); if (exact || !(ev > 0) || !MAINT.on(set)) return "";
+    const s = MAINT.clean(set); if (ev < MAINT.gap(s.days)) return "";
+    const gaps = new Set(s.days.map((wd) => { const d0 = addDays("2026-01-04", wd); return daysBetween(d0, maintSnap(addDays(d0, Math.round(ev)), s, { today: d0, lastDone: d0, every: ev })); })); // (Jan 4 2026 is a Sunday)
+    return gaps.has(Math.round(ev)) ? "" : `Lands Every ${[...gaps].sort((a, b) => a - b).join(" Or ")} Days On Your Days`;
+  }
+  _mdLandsNoteHtml(t, every) { const l = t && t.maintExact !== true && every > 0 ? this._mdLandsTxt(every, this._maintSet()) : ""; return l ? ` <span class="muted small mdlands">· ${esc(l)}</span>` : ""; }
+  // Edit Tank's lines for the schedules whose rhythm changes ("Water Change: Every 10 Days · Lands Every 7 Days On Your Days")
+  _mdLandsHtml(t) {
+    if (!this._maintSet() || !t || t.maintExact === true) return "";
+    const rows = [["Water Change", String(t.wcDays) === "0" ? 0 : +t.wcDays || 30], ["Water Test", +t.testDays || 0], ["Top Off", +t.topDays || 0], ["Feeding", +t.feedDays || 0]]
+      .map(([n, ev]) => { const l = ev > 0 ? this._mdLandsTxt(ev, this._maintSet()) : ""; return l ? `${n}: Every ${ev} Day${ev === 1 ? "" : "s"} · ${l}` : ""; }).filter(Boolean);
+    return rows.length ? `<div class="muted small" id="ed_lands">${rows.map(esc).join("<br>")}</div>` : "";
+  }
   _seHtml() {
     const s = this._state, t = this._model().tanks.find((x) => x.uid === s.open); if (!t) return "";
     const ks = this._seKeys(t), key = s.seKey && ks.find((k) => k[0] === s.seKey), busy = !!s.busy;
@@ -4196,7 +4216,7 @@ class FishRoomCard extends RoomCardBase {
       <div class="sxlab" id="md_dl">Days You Do Tank Work</div><div class="sxchips" role="group" aria-labelledby="md_dl">${MAINT.DN.map((n, i) => `<button type="button" class="sxchip" data-mdday="${i + 1}" aria-pressed="${cur.days.includes(i + 1)}" aria-label="${DAYS[i]}">${n}</button>`).join("")}</div>
       <div class="sxlab" id="md_ml">Move Due Dates</div><div class="sxchips" role="group" aria-labelledby="md_ml">${MAINT.MODES.map((m) => `<button type="button" class="sxchip" data-mdmode="${m}" aria-pressed="${cur.mode === m}">${MAINT.MODE_TXT[m]}</button>`).join("")}</div>
       <div class="muted small">Jobs still follow their schedules; their due dates move to these days.</div>
-      <div class="muted small" id="md_one">With one day a week, a 10-day job lands every 1 or 2 weeks.</div>
+      <div class="muted small" id="md_one">With one day a week, a job lands every 1 or 2 weeks; its schedule line says which.</div>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="mdcancel">Cancel</button><button class="primary" id="mdsave" ${busy ? "disabled" : ""}>Save</button></div></div></div>`;
   }
   _mdBind() {
@@ -5764,8 +5784,10 @@ class FishRoomCard extends RoomCardBase {
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>${this._calcOn() && { wc: 1, dose: 1, treat: 1 }[ev] ? `<div style="text-align:center;margin-top:8px"><button class="link small" data-calc="${ev === "treat" ? "med" : ev}">🧮 ${ev === "wc" ? "Water Change" : ev === "dose" ? "Dose" : "Medication"} Calculator</button></div>` : ""}`;
       const presetName = (WPRESETS.find((x) => x[0] === t.waterPreset) || [])[1];
       const feedInfo = t.feedDays ? `Every ${t.feedDays} Day${t.feedDays === 1 ? "" : "s"}${t.food ? ` · ${t.food}` : ""}${t.fastDays.length ? ` · Fasting ${t.fastDays.join(", ")}` : ""}` : t.food ? `${t.food} (No Schedule)` : "";
+      // (Maintenance Days that change a schedule's rhythm say so, muted, after it: finding 15)
+      const landsOf = { Feeding: this._mdLandsNoteHtml(t, t.feedDays), "Water Changes": String(t.wcDays) === "0" ? "" : this._mdLandsNoteHtml(t, +t.wcDays || 30) };
       const info = [["Water Preset", presetName], ["Feeding", feedInfo], ["Regular Doses", t.doses.map((d) => `${d.what}${d.amount != null ? ` ${fmtNum(d.amount)}` : ""}${d.unit ? ` ${d.unit}` : ""}`).join(", ")], ["Stock Notes", t.stock], ["Equipment Notes", t.equipment], ["Lights", t.lights], [Array.isArray(t.plants2) ? "" : "Plants", Array.isArray(t.plants2) ? "" : t.plants], ["Line", t.line], ["Founders", t.founders], ["Water Changes", String(t.wcDays) === "0" ? "Only As Needed (No Schedule)" : `Every ${t.wcDays || 30} Days`]]
-        .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + (t.notes ? `<div class="notes">${esc(t.notes)}</div>` : "");
+        .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}${landsOf[k] || ""}</span></div>`).join("") + (t.notes ? `<div class="notes">${esc(t.notes)}</div>` : "");
       const recentN = Math.max(12, +s.recentN || 12), newest = t.logs.slice().reverse();
       // opened from a Search result far down the history: just that entry and its neighbours, with a way back to the newest
       const fAt = s.recentFocus ? newest.findIndex((x) => x.uid === s.recentFocus) : -1;

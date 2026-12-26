@@ -345,11 +345,21 @@ const maintSnap = (due, set, ctx) => {
   if (realDate(c.today) && r < c.today) r = next; // a passed care day rolls on to the one on or after the real date
   return r;
 };
+// Finding 15 (Stephen, Dec 26: keep the simple rule, show it): the gaps a job of `every` days lands at on the
+// maintenance days, done each time on the day shown, from each of the days. Only when every one of them differs from
+// its own interval (one day a week and an interval that isn't a multiple of 7, say) is there a note: "Lands Every 7 Days
+// On Your Days" (maintLandsTxt; the same words in all three apps). Off, Keep Exact Date or every under the gap: "".
+const maintLands = (every, set, exact) => {
+  const ev = Number(every), s = maintNorm(set); if (exact || !(ev > 0) || !s.days.length || s.days.length >= 7 || ev < maintGap(s.days)) return null;
+  const gaps = new Set(s.days.map((wd) => { const d0 = addDays("2026-01-04", wd); return Math.round((dnum(maintSnap(addDays(d0, Math.round(ev)), s, { today: d0, lastDone: d0, every: ev })) - dnum(d0)) / DAY); })); // (Jan 4 2026 is a Sunday)
+  return gaps.has(Math.round(ev)) ? null : [...gaps].sort((a, b) => a - b);
+};
+const maintLandsTxt = (every, set, exact) => { const g = maintLands(every, set, exact); return g ? `Lands Every ${g.join(" Or ")} Days On Your Days` : ""; };
 const MAINT_WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // "Mon, Fri · Closest" (or "Off")
 const maintLabel = (set) => { const s = maintNorm(set); return maintOn(s) ? `${s.days.map((d) => MAINT_WD[d - 1]).join(", ")} · ${s.mode[0].toUpperCase()}${s.mode.slice(1)}` : "Off"; };
 
-const api = { twoLines, twoNames, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, MAINT_WD };
+const api = { twoLines, twoNames, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (root) root.IsopodLogic = api;
 })(typeof window !== "undefined" ? window : null);

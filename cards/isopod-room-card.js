@@ -4,7 +4,7 @@
 const { esc, parse, todayStr, dnum, addDays, daysBetween, prettyShort, prettyIn, fmtMoney, readNum, readDate, realDate, RoomCardBase, STYLE } = window.ARC;
 
 // the bin rules (app/www/isopodlogic.js, loaded first in the bundle)
-const { countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn } = window.IsopodLogic;
+const { countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn, maintLandsTxt } = window.IsopodLogic;
 // Maintenance Days (tests 2960-2962): the phone app's setting (isoapp.js IsoApp.maint); the dashboard has none, so nothing moves there
 const maintSet = () => { try { const A = window.IsoApp; return A && typeof A.maint === "function" ? A.maint() : null; } catch (e) { return null; } };
 const I_BINS = "todo.isopods";
@@ -123,6 +123,8 @@ const dueOf = (b, k, today = todayStr()) => {
   return { every, last, next, late, due: !last && !iAddedIso(d.added) ? true : late >= 0, moved: next !== real };
 };
 const dueWord = (x) => (!x ? "Not Scheduled" : x.late > 0 ? `Overdue ${x.late}d` : x.late === 0 ? "Due Today" : `Due In ${-x.late}d`);
+// Maintenance Days that change a schedule's rhythm for good (finding 15): "Lands Every 7 Days On Your Days", else ""
+const landsOf = (d, k) => { const ev = schedEvery(d, k); return ev > 0 && !(d && d.maintExact === true) && maintLandsTxt ? maintLandsTxt(ev, maintSet()) : ""; };
 // the bin popup's wording: a date moved onto a Maintenance Day says so ("Due Mon (Maintenance Day)")
 const dueWordM = (x) => (x && x.moved && x.late < 0 ? `Due ${-x.late <= 6 ? new Date(dnum(x.next)).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }) : showDate(x.next)} (Maintenance Day)` : x && x.moved && x.late === 0 ? "Due Today (Maintenance Day)" : dueWord(x));
 // "added" is YYYY-MM-DD (edit form) or "Dec 10, 2026" (script.isopod_add); returns YYYY-MM-DD or "".
@@ -1270,7 +1272,7 @@ class IsopodRoomCard extends RoomCardBase {
       ${d.parent ? `<div class="muted small">Split From ${esc(d.parent)}</div>` : ""}</details>
       ${this._sect("Care Schedule", { sub: "Days · Blank = Default · 0 = None" })}
       <div class="row2">${SCHED.map(([k, , word]) => { const v = d.every && d.every[k] != null ? d.every[k] : ""; return `<label>${esc(word)} Every<input id="ev_${k}" inputmode="numeric" value="${esc(v)}" placeholder="${(() => { const n = schedEvery({ ...d, every: {} }, k); return n ? String(n) : "None"; })()}"></label>`; }).join("")}</div>
-      ${maintOn(maintSet()) ? `<label class="chk" style="min-height:48px"><input type="checkbox" id="ed_mexact" ${d.maintExact === true ? "checked" : ""}>Keep Exact Date</label>` : ""}
+      ${maintOn(maintSet()) ? `<label class="chk" style="min-height:48px"><input type="checkbox" id="ed_mexact" ${d.maintExact === true ? "checked" : ""}>Keep Exact Date</label>${(() => { const rows = SCHED.map(([k, , word]) => { const l = landsOf(d, k), ev = schedEvery(d, k); return l ? `${word}: Every ${ev} Day${ev === 1 ? "" : "s"} · ${l}` : ""; }).filter(Boolean); return rows.length ? `<div class="muted small" id="ed_lands">${rows.map(esc).join("<br>")}</div>` : ""; })()}` : ""}
       ${this._ig() ? this._ig().editHtml(this, b) : ""}
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave" ${this._state.busy === "bin" ? "disabled" : ""}>Save</button></div>
     </div></div>`;
@@ -1968,14 +1970,14 @@ class IsopodRoomCard extends RoomCardBase {
       const statusHtml = [
         ...this._lineRow(b),
         ["Count", countText(d) || "—"],
-        ["Misted + Fed", (() => { const x = dueOf(b, "mist"), last = d.last_care ? showDate(d.last_care) : ""; return !(this._mistDue ? this._mistDue(b) : b.status !== "completed") ? `✅ ${last || "Tended"}${x ? ` · ${dueWordM(x)}` : ""}` : `⏳ ${x ? dueWordM(x) : "Not Yet"}${last ? ` · Last ${last}` : ""}`; })()],
-        ...(spring ? ["topup"] : ["protein", "calcium", "topup"]).map((k) => { const x = dueOf(b, k), F = SCHED.find((y) => y[0] === k)[1]; return [{ protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate" }[k], [showDate(d[F]), x ? dueWordM(x) : ""].filter(Boolean).join(" · ") || "—"]; }),
+        ["Misted + Fed", (() => { const x = dueOf(b, "mist"), last = d.last_care ? showDate(d.last_care) : ""; return !(this._mistDue ? this._mistDue(b) : b.status !== "completed") ? `✅ ${last || "Tended"}${x ? ` · ${dueWordM(x)}` : ""}` : `⏳ ${x ? dueWordM(x) : "Not Yet"}${last ? ` · Last ${last}` : ""}`; })(), landsOf(d, "mist")],
+        ...(spring ? ["topup"] : ["protein", "calcium", "topup"]).map((k) => { const x = dueOf(b, k), F = SCHED.find((y) => y[0] === k)[1]; return [{ protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate" }[k], [showDate(d[F]), x ? dueWordM(x) : ""].filter(Boolean).join(" · ") || "—", landsOf(d, k)]; }),
         ...(spring ? [] : [["Mancae Seen", showDate(d.mancae) || "—"]]),
         ["Problem", d.problem || "None Logged"],
         ...(this._ig() ? this._ig().statusRows(this, b) : []),
         ...(this._noCount90(b) ? [["Count Checked", "⚠️ No Count In 90 Days"]] : []),
         ["Added", d.added || "—"],
-      ].map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("");
+      ].map(([k, v, note]) => `<div class="kv"><span>${k}</span><span>${esc(v)}${note ? ` <span class="muted small mdlands">· ${esc(note)}</span>` : ""}</span></div>`).join("");
       let careHtml;
       const noResearch = this._config && this._config.research === false;
       if (!d.care) careHtml = `<div class="note">${noResearch ? "No Care Card Yet" : "⏳ Researching Care…"}</div>`;

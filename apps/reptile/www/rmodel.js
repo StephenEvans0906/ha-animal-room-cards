@@ -104,6 +104,16 @@
     if (maintDate(c.today) && r < c.today) r = next; // a passed maintenance day rolls on to the one on or after the real date
     return r;
   }
+  // Finding 15 (Stephen, Dec 26: keep the simple rule, show it): the gaps a job of `every` days lands at on the
+  // maintenance days, done each time on the day shown, from each of the days. Only when every one of them differs from
+  // its own interval (one day a week and an interval that isn't a multiple of 7, say) is there a note: "Lands Every 7 Days
+  // On Your Days" (maintLandsTxt; the same words in all three apps). Off, Keep Exact Date or every under the gap: "".
+  function maintLands(every, set, exact) {
+    const ev = Number(every), m = maintClean(set); if (exact || !(ev > 0) || !m.days.length || m.days.length === 7 || ev < maintGap(m.days)) return null;
+    const gaps = new Set(m.days.map((wd) => { const d0 = addDays("2026-01-04", wd); return daysBetween(d0, maintSnap(addDays(d0, Math.round(ev)), m, { today: d0, lastDone: d0, every: ev })); })); // (Jan 4 2026 is a Sunday)
+    return gaps.has(Math.round(ev)) ? null : [...gaps].sort((a, b) => a - b);
+  }
+  const maintLandsTxt = (every, set, exact) => { const g = maintLands(every, set, exact); return g ? `Lands Every ${g.join(" Or ")} Days On Your Days` : ""; };
   // "Mon, Fri · Closest" (the saved toast and the Settings line)
   const maintLabel = (set) => { const m = maintOf({ maint: set }); return m ? `${m.days.map((d) => MAINT_DAYS[d - 1]).join(", ")} · ${m.mode[0].toUpperCase()}${m.mode.slice(1)}` : ""; };
   const GEAR_MAX = 3;
@@ -561,5 +571,5 @@
     return { ...r, steps, count: n, total: steps.length, allDone: all, doneOn: all ? steps.map((s) => s.doneOn).sort().pop() : "", late: !all && steps.some((s) => !s.done && s.dueDate && s.dueDate < today) };
   }
 
-  return { BULB_TYPES, BULB_MAX, BULB_SOON, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
+  return { BULB_TYPES, BULB_MAX, BULB_SOON, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
 });

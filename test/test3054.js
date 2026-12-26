@@ -39,7 +39,7 @@ const aw = src("app/www/away.js");
 check(/✈️ Away Until \$\{esc\(short\(lastAway\(now\)\)\)\}/.test(aw) && !/Away · Back/.test(aw), "Siphon: ✈️ Away Until the last day away");
 check(/✈️ Away \$\{esc\(span\(soon\.from, lastAway\(soon\)\)\)\}/.test(aw), "Siphon: the pre-trip line ends on the last day away, as Welcome Back");
 // finding 15
-const L15 = "With one day a week, a 10-day job lands every 1 or 2 weeks.";
+const L15 = "With one day a week, a job lands every 1 or 2 weeks; its schedule line says which.";
 for (const f of ["cards/animal-room-cards.js", "apps/reptile/www/rapp.js", "apps/isopod/src/isoapp.js"]) check(src(f).includes(`id="md_one">${L15}<`), `${f}: the muted line under Maintenance Days`);
 console.log(bad ? `test3054: ${bad} failed` : "test3054: all passed");
 process.exit(bad ? 1 : 0);
