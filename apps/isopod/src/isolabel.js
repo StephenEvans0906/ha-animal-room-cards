@@ -104,6 +104,8 @@
     if ((m = /\/leaflitter\/c\/?(?:index\.html)?(?:\?[^#]*)?#(?:b=)?([^&\s]+)/i.exec(s))) return safeId(m[1]);
     return "";
   }
+  // a bin label's link, even one whose id is missing or damaged (isoapp.js openLink then says so)
+  const isLink = (u) => { const s = str(u); return /^leaflitter:\/\/colony\b/i.test(s) || /\/leaflitter\/c\/?(?:index\.html)?(?:[?#]|$)/i.test(s); };
   const safeId = (x) => { let t = ""; try { t = decodeURIComponent(x); } catch (e) { t = x; } return /^[\w.:-]{1,80}$/.test(t) ? t : ""; };
 
   // ---------- the labels ----------
@@ -249,5 +251,5 @@
   }
   const isOpen = (card) => !!(card && card._state && card._state.isoLbl);
 
-  ARC.ISOLABEL = { qr, qrSvg, idFromUrl, linkOf, facts, doc, sheetHtml, bind, open, close, share, wire, isOpen, css, SCHEME, LBL };
+  ARC.ISOLABEL = { qr, qrSvg, idFromUrl, isLink, linkOf, facts, doc, sheetHtml, bind, open, close, share, wire, isOpen, css, SCHEME, LBL };
 })();

@@ -134,7 +134,8 @@
       const gallons = volGal ? wcs.reduce((a, l) => a + (num(l.pct) > 0 ? (volGal * Math.min(100, num(l.pct))) / 100 : 0), 0) : null;
       const params = (Array.isArray(t.params) ? t.params : []).filter((p) => p && typeof p.k === "string" && p.k);
       const tests = of("test").filter((l) => Object.keys(l).some((k) => k.startsWith("p_") && num(l[k]) != null));
-      const arrivals = of("added").map((l) => ({ date: l.date, what: name(l, "Livestock"), count: cnt(l), from: l.move === "in" ? `Moved From ${str(l.moveTankName) || "Another Tank"}` : str(l.seller) || str(l.platform), price: num(l.price) }));
+      // a seller is often a private person ("Jo from the club"): like a buyer, only the platform goes on the page (Duet D7 #4)
+      const arrivals = of("added").map((l) => ({ date: l.date, what: name(l, "Livestock"), count: cnt(l), from: l.move === "in" ? `Moved From ${str(l.moveTankName) || "Another Tank"}` : str(l.platform), price: num(l.price) }));
       const births = of("birth").map((l) => ({ date: l.date, what: name(l, "Young"), count: cnt(l) }));
       // breeding seen (the app's Breeding view): Berried, Spawn (eggs laid), Fry Seen; none of them change a count
       const BREED = { berried: "Berried", spawn: "Spawn", fry: "Fry Seen" };

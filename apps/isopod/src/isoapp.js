@@ -646,7 +646,8 @@
   // a bin label's link (isolabel.js): leaflitter://colony/<bin id> → that colony's page; another link is left alone
   function openLink(u) {
     const id = ARC.ISOLABEL ? ARC.ISOLABEL.idFromUrl(u) : "";
-    if (!id || !card || !card._state) return false;
+    if (!card || !card._state) return false;
+    if (!id) { if (ARC.ISOLABEL && ARC.ISOLABEL.isLink && ARC.ISOLABEL.isLink(u)) { toast("⚠️ That Label's Link Is Damaged"); return true; } return false; } // (Duet D7 #9)
     const b = (card._model().bins || []).find((x) => String((x._d && x._d.id) || "") === id);
     if (!b) { toast("⚠️ That Label's Colony Isn't On This Phone"); return true; }
     if (window.IsoSitter && IsoSitter.isOpen && IsoSitter.isOpen()) IsoSitter.back();

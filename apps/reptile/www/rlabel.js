@@ -4,7 +4,7 @@
 // out for 4 × 2 in sticker sheets (Avery 5163: 2 across, 5 down) that also prints fine on plain paper; the page is drawn
 // with the Vet Sheet's PDF writer (cards/journal.js, ARC.journal.pdf / svg).
 //   qr(text)          → {size, dark: [[bool]]}: QR Model 2, byte mode, error correction M, versions 1-10, the best mask
-//   link(id), idOf(url)  the label's link and back
+//   link(id), idOf(url)  the label's link and back; isLink(url) any corkbark:// link
 //   facts(a, today)   → {name, lines} for one label
 //   doc(animals, o)   → journal doc {pages, images, title, file}; o: {today, appName, copies}
 (function (root, factory) {
@@ -130,6 +130,8 @@
   const SCHEME = "corkbark";
   const link = (id) => `${SCHEME}://a/${encodeURIComponent(String(id))}`;
   // the animal id from a label's link (corkbark://a/<id>), else null
+  // any corkbark:// link, even one whose id is missing or damaged (rapp.js openLink then says so)
+  const isLink = (url) => /^corkbark:\/\//i.test(String(url || "").trim());
   const idOf = (url) => { const m = /^corkbark:\/\/(?:a|animal)\/([^?#]+)/i.exec(String(url || "").trim()); if (!m) return null; try { return decodeURIComponent(m[1]) || null; } catch (e) { return null; } };
 
   // ---------- what a label says ----------
@@ -193,5 +195,5 @@
     const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "animal";
     return { pages, images: {}, title: one ? `${str(one.name)} Label` : `${app} Enclosure Labels`, file: `${slug(app)}-label${one ? "-" + slug(one.name) : "s"}${o.today ? "-" + o.today : ""}.pdf`, count: list.length, creator: app, producer: `${app} Labels` };
   }
-  return { qr, penalty, link, idOf, facts, doc, PAGE, LAB, PER_PAGE, utf8 };
+  return { qr, penalty, link, idOf, isLink, facts, doc, PAGE, LAB, PER_PAGE, utf8 };
 });
