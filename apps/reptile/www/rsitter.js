@@ -44,14 +44,15 @@
     const M = root && root.ReptileModel ? root.ReptileModel : require("./rmodel.js");
     const s = st || {}, every = a.feedDays || 7;
     const feedDay = Number.isInteger(+s.feedDay) && +s.feedDay >= 0 && +s.feedDay <= 6 ? +s.feedDay : -1;
-    const fday = every >= 7 ? feedDay : -1;
+    const md = M.maintOf(s), exact = !!a.keepExact;
+    const fday = every >= 7 && !md ? feedDay : -1; // Maintenance Days replace the Feeding Day while on (rmodel)
     const payAnchor = realDate(s.payday) ? s.payday : "", payEvery = num(s.payEvery) >= 7 && num(s.payEvery) <= 31 ? Math.round(num(s.payEvery)) : 14;
     const payWd = feedDay >= 0 ? feedDay : 6, payday = !!a.payday && !!payAnchor;
-    const roundUp = (d) => (payday ? M.payFeedOnOrAfter(d, payAnchor, payEvery, payWd) : fday >= 0 ? onOrAfterWd(d, fday) : d);
+    const roundUp = (d, last) => (payday ? M.payFeedOnOrAfter(d, payAnchor, payEvery, payWd) : md ? M.maintSnap(d, md, { lastDone: last, every, exact }) : fday >= 0 ? onOrAfterWd(d, fday) : d);
     const gap = fday >= 0 || payday ? Math.max(1, every - 3) : every;
     const out = [], S = SS(), last = (S && S.lastAway && S.lastAway(from, to)) || to; // (Back is the first day home: SitterSheet.lastAway)
     let d = a.due < from ? from : a.due, after = "";
-    for (let i = 0; i < 400; i++) { if (d > last) { after = d; break; } out.push(d); d = roundUp(addDays(d, gap)); }
+    for (let i = 0; i < 400; i++) { if (d > last) { after = d; break; } out.push(d); { const was = d; d = roundUp(addDays(d, gap), was); } }
     return { list: out, after: after || d };
   };
   // the same days in SitterSheet's terms ({every, next}, else the days themselves as `on`), checked against
@@ -110,7 +111,24 @@
     soak: ["Soak", ""],
   };
   // the keeper's own care items (rmodel careOf: own) go on the sheet by their own name, with no how-to
-  const tasksOf = (a, ctx) => (a.careDue || []).filter((c) => (TASK[c.k] || c.own) && c.every > 0).map((c) => ({ key: c.k, label: TASK[c.k] ? TASK[c.k][0] : c.name, how: TASK[c.k] ? TASK[c.k][1] : "", every: c.every, next: c.due < ctx.from ? ctx.from : c.due, src: "you" }));
+  // With Maintenance Days on, each next date moves as the model moves it (worked out from the day before, as if done
+  // the day it fell due), then said as SitterSheet days (encode)
+  const careDays = (c, md, exact, from, to) => {
+    const M = root && root.ReptileModel ? root.ReptileModel : require("./rmodel.js");
+    const S = SS(), last = (S && S.lastAway && S.lastAway(from, to)) || to, out = [];
+    let d = c.due < from ? from : c.due, after = "";
+    for (let i = 0; i < 400; i++) { if (d > last) { after = d; break; } out.push(d); d = M.maintSnap(addDays(d, c.every), md, { lastDone: d, every: c.every, exact }); }
+    return encode(out, after || d, c.every, from, to);
+  };
+  const tasksOf = (a, ctx) => {
+    const M = root && root.ReptileModel ? root.ReptileModel : require("./rmodel.js");
+    const md = M.maintOf(ctx.settings);
+    return (a.careDue || []).filter((c) => (TASK[c.k] || c.own) && c.every > 0).map((c) => {
+      const base = { key: c.k, label: TASK[c.k] ? TASK[c.k][0] : c.name, how: TASK[c.k] ? TASK[c.k][1] : "", every: c.every, next: c.due < ctx.from ? ctx.from : c.due, src: "you" };
+      const enc = md && !a.keepExact ? careDays(c, md, false, ctx.from, ctx.to) : null;
+      return enc ? { ...base, ...enc } : base;
+    });
+  };
 
   // one animal (from ReptileModel.build) → a SitterSheet item. ctx: {from, to, settings (db.settings), photo (data: URL),
   // guide (window.ReptileGuide or null), freezerName(id)}
