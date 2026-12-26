@@ -32,14 +32,15 @@ Claude updates this queue after each report.
 
 | Item | Prompt | Status |
 |---|---|---|
-| D1. New data survives everything (all 3 apps) | docs/duet-campaign3.md, section D1 | |
-| D2. Data-loss fuzz, all 3 apps | docs/duet-campaign3.md, section D2 | |
-| D3. Dates, trips, seasons, reminders | docs/duet-campaign3.md, section D3 | |
-| D4. Importers and hostile files | docs/duet-campaign3.md, section D4 | |
-| D5. Corkbark full first round | docs/duet-campaign3.md, section D5 | |
-| D6. Leaflitter full first round (lines never mixed) | docs/duet-campaign3.md, section D6 | |
-| D7. Privacy, store and Pro promises | docs/duet-campaign3.md, section D7 | |
-| D8. Fresh eyes: not cumbersome, accessibility, screens | docs/duet-campaign3.md, section D8 | |
+| R5. Re-check the D1–D8 fixes, plus Maintenance Days | docs/duet-campaign3.md, section R5 | |
+| D1. New data survives everything (all 3 apps) | docs/duet-campaign3.md, section D1 | ✅ 2026-12-26, fixed |
+| D2. Data-loss fuzz, all 3 apps | docs/duet-campaign3.md, section D2 | ✅ 2026-12-26, fixed |
+| D3. Dates, trips, seasons, reminders | docs/duet-campaign3.md, section D3 | ✅ 2026-12-26, fixed |
+| D4. Importers and hostile files | docs/duet-campaign3.md, section D4 | ✅ 2026-12-26, fixed |
+| D5. Corkbark full first round | docs/duet-campaign3.md, section D5 | ✅ 2026-12-26, fixed |
+| D6. Leaflitter full first round (lines never mixed) | docs/duet-campaign3.md, section D6 | ✅ 2026-12-26, fixed |
+| D7. Privacy, store and Pro promises | docs/duet-campaign3.md, section D7 | ✅ 2026-12-26, fixed |
+| D8. Fresh eyes: not cumbersome, accessibility, screens | docs/duet-campaign3.md, section D8 | ✅ 2026-12-26, fixed |
 | ZR2. Re-check the ZR fixes (build 88) | docs/duet-recheckZR.md | ✅ 2026-12-20, fixed (7b6af5d) |
 | ZR. Re-check the Z fixes (build 87) | docs/duet-recheckZ.md | ✅ 2026-12-20, fixed; released (build 88) |
 | Z1. Full regression | docs/duet-final.md, section Z1 | ✅ 2026-12-19, fixed; released (build 87) |

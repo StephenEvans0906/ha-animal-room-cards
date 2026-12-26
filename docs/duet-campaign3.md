@@ -171,6 +171,14 @@ Check the invariants after every step:
 - **Accessibility:** a screen reader pass and the axe checks.
 - **Known issue:** the Siphon tank page's ⋮ menu sits outside the page dialog, so it isn't announced as part of it. Confirm this and say how bad it is.
 
-## Re-check
+## R5. Re-check the D1–D8 fixes, plus Maintenance Days
 
-After the fixes, Claude adds a re-check item (R5) here and to the queue.
+Test the latest `main`. Re-run every repro from reports/2026-12-26-D1 … D8 and give a table: finding → fixed / still broken / changed on purpose (check against AGENTS.md).
+Then test the new **Maintenance Days** option in all three apps (More → Maintenance Days; per-item "Keep Exact Date" in Edit Tank / Edit Details / Edit Bin):
+- every app's `maintSnap` gives the same answers for the same inputs (the shared vectors are in test2900, test2930 and test2960);
+- Today, the widget, reminders, late counts and the Pet Sitter Sheet agree on the same day;
+- trips still win; nothing drifts over months of logging; a job that isn't late is never made late;
+- jobs more frequent than the maintenance days come around stay exact; medication, quarantine, hatch windows and cycling never move;
+- the setting survives backup, restore and Undo Restore.
+Known and accepted tonight: the dashboard cards don't move dates (the setting is phone only); a job that is already late can move earlier with Closest.
+End with "Release blockers: none" or the list.
