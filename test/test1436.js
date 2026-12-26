@@ -30,6 +30,6 @@ try {
   const app = fs.readFileSync(path.join(dir, "rapp.js"), "utf8");
   assert.ok(/W\.ReptileBreedUI\.attach\(\{[^)]*Gate/.test(app), "rapp.js hands breeding its Gate");
   const ui = fs.readFileSync(path.join(dir, "rbreedui.js"), "utf8");
-  assert.ok(/R\.Gate\.isPro\(\) \? Infinity : Math\.max\(0, R\.Gate\.limit - R\.model\.active\.length\)/.test(ui), "the room for hatchlings comes from the gate's limit and the active animals");
+  assert.ok(/R\.Gate\.isPro\(\) \? Infinity : Math\.max\(0, R\.Gate\.limit - R\.model\.active\.filter\(\(a\) => !a\.sample\)\.length\)/.test(ui), "the room for hatchlings comes from the gate's limit and the active animals");
   console.log("test1436 ok");
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }

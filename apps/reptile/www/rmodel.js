@@ -51,19 +51,26 @@
   // the keeper's own care items (tests 2100-2104): a.careOwn [{k: "own_…", name}], every N days in a.care[k] like the six
   // above; done = the name (the log entry's What). careOf(a): the six, then the animal's own (at most OWN_MAX)
   const OWN_MAX = 8, OWN_KEY = /^own_[a-z0-9_]{1,40}$/;
-  const cleanOwn = (v) => { const seen = new Set(); return (Array.isArray(v) ? v : []).filter((o) => o && typeof o === "object" && OWN_KEY.test(txt(o.k)) && txt(o.name).trim() && !seen.has(o.k) && seen.add(o.k)).slice(0, OWN_MAX).map((o) => ({ k: o.k, name: titleCase(txt(o.name).trim().slice(0, 40)) })); };
-  const careOf = (a) => CARE.concat(cleanOwn(a && a.careOwn).map((o) => [o.k, o.name, o.name, true]));
+  const cleanOwn = (v) => { const seen = new Set(); return (Array.isArray(v) ? v : []).filter((o) => o && typeof o === "object" && OWN_KEY.test(txt(o.k)) && txt(o.name).trim() && !seen.has(o.k) && seen.add(o.k)).slice(0, OWN_MAX).map((o) => { const e = num(o.every); return { k: o.k, name: titleCase(txt(o.name).trim().slice(0, 40)), ...(e > 0 && e <= 3650 ? { every: Math.round(e) } : {}) }; }); };
+  // each own item also keeps its Every in careOwn (D1): the previous release's Edit Animal rewrites care with the six
+  // keys only, so a missing care[k] falls back to it
+  const careOf = (a) => CARE.concat(cleanOwn(a && a.careOwn).map((o) => [o.k, o.name, o.name, true, o.every]));
   const ownKey = (name, taken) => { const b = "own_" + (String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 30) || "item"); let k = b, i = 2; while ((taken || []).includes(k)) k = `${b}_${i++}`; return k; };
   // Away Dates (tests 2105-2109): the Pet Sitter Sheet's saved dates (settings.sitter {from, to}). While away (from up to
   // the Back day) feeds and care don't show as due or late; from the Back day anything that came due on the trip counts
   // from that day. settings.away {off: "from|to" (the keeper said I'm Not Away for these dates), seen: "from|to"
   // (Welcome Back put away)}: keyed by the dates, so new dates start fresh.
+  // Days (D3, the same in all three apps): Back is the first day home; the trip covers Leave up to the day before Back,
+  // inclusive. Leave = Back is a one-day trip (that day, home the next). skip: the ids left off the Pet Sitter Sheet,
+  // which stay with the keeper (nothing about them pauses).
   function awayOf(st, today) {
     const s = st && st.sitter && typeof st.sitter === "object" ? st.sitter : null;
-    if (!s || !realDate(s.from) || !realDate(s.to) || s.to <= s.from || daysBetween(s.from, s.to) > 90) return null;
+    if (!s || !realDate(s.from) || !realDate(s.to) || s.to < s.from || daysBetween(s.from, s.to) > 90) return null;
     const key = `${s.from}|${s.to}`, aw = st.away && typeof st.away === "object" ? st.away : {}, off = aw.off === key;
-    const inTrip = today >= s.from && today < s.to, back = today >= s.to;
-    return { from: s.from, to: s.to, key, off, inTrip, now: inTrip && !off, back: back && !off, seen: aw.seen === key, sinceBack: back ? daysBetween(s.to, today) : null, shifted: [] };
+    const last = s.to > s.from ? addDays(s.to, -1) : s.from, home = addDays(last, 1);
+    const inTrip = today >= s.from && today <= last, back = today >= home;
+    const skip = Array.isArray(s.skip) ? s.skip.filter((x) => typeof x === "string") : [];
+    return { from: s.from, to: s.to, last, home, skip, key, off, inTrip, now: inTrip && !off, back: back && !off, seen: aw.seen === key, sinceBack: back ? daysBetween(home, today) : null, shifted: [] };
   }
   const GEAR_MAX = 3;
   // UVB bulbs: [key, name, typical months] (typical manufacturer guidance for when the UVB output has dropped; the
@@ -223,15 +230,17 @@
         else if (lastOffer) due = lastOffer.d.type === "feed" ? roundUp(addDays(lastOffer.d.date, fday >= 0 || payday ? Math.max(1, every - 3) : every)) : payday ? addDays(lastOffer.d.date, Math.min(retryDays, every)) : roundUp(addDays(lastOffer.d.date, Math.min(retryDays, every)));
         // never fed here: a payday animal is due the next payday feeding; a new arrival on its New Arrival Checklist's first
         // feeding day (Day 7 snakes, Day 2 others: Today agrees with the checklist, D5); others one schedule after the day
-        // they were acquired (so a new animal isn't forgotten), or after the day they were added to the app when Acquired
-        // is more than one schedule before it (an existing collection entered with real Acquired dates isn't hundreds of
-        // days late on its first day, D8; logging a past feed puts it on its real schedule)
+        // they were added to the app (`added`, set by ReptileLogic on every add; older records: Acquired), so an existing
+        // collection entered with real Acquired dates isn't hundreds of days late on its first day (D8); logging a past
+        // feed puts it on its real schedule
         let fresh = false;
         if (!due && !lastOffer && payday) due = roundUp(today);
         else if (!due && !lastOffer && realDate(a.acquired)) {
+          // (the checklist's day only when it isn't before the day the animal was added: a day already gone helps no one)
           const arrFeed = a.arrival && a.arrival.state !== "dismissed" ? a.arrival.steps.find((s) => s.k === "feed" && s.day != null) : null;
-          const from = realDate(a.added) && daysBetween(a.acquired, a.added) > every ? a.added : a.acquired;
-          due = arrFeed ? addDays(a.arrival.on, arrFeed.day) : roundUp(addDays(from, every)); fresh = true;
+          const arrDay = arrFeed ? addDays(a.arrival.on, arrFeed.day) : "";
+          const from = realDate(a.added) && a.added > a.acquired ? a.added : a.acquired;
+          due = arrDay && arrDay >= (realDate(a.added) ? a.added : a.arrival.on) ? arrDay : roundUp(addDays(from, every)); fresh = true;
         }
         if (!due) { status = "new"; statusText = "No Feeds Logged Yet"; }
         else if (fresh && due > today) { status = "new"; statusText = "No Feeds Logged Yet"; }
@@ -281,8 +290,8 @@
         const word = Math.abs(pctCh) < 2 ? "Steady" : delta > 0 ? "Up" : "Down";
         growth = { delta, days: dd, perMonth: (delta / dd) * 30.4, word, text: word === "Steady" ? `Steady Over ${dd} ${dd === 1 ? "Day" : "Days"}` : `${word} ${fmtG(Math.abs(delta))} g (${g2oz(Math.abs(delta))} oz) In ${dd} ${dd === 1 ? "Day" : "Days"}` };
       }
-      const careDue = careOf(a).map(([k, name, done, own]) => {
-        const ev = num(a.care[k]); if (!(ev > 0)) return null;
+      const careDue = careOf(a).map(([k, name, done, own, ownEvery]) => {
+        const ev = num(a.care[k]) > 0 ? num(a.care[k]) : own && ownEvery > 0 ? ownEvery : null; if (!(ev > 0)) return null;
         let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "care" && mine[i].d.care === k) { le = mine[i]; break; }
         // from the last time it was done, else from the day the schedule was set; never done and no start: due today
         const set = a.careSet && typeof a.careSet === "object" && realDate(a.careSet[k]) ? a.careSet[k] : "";
@@ -344,16 +353,27 @@
     const active = animals.filter((a) => !a.archived);
     // away: on the trip, scheduled feeds and care due by today rest with the sitter; back, what came due on the trip counts from the Back day
     const away = awayOf(st, today);
-    if (away && (away.now || away.back)) active.forEach((a) => {
-      const onTrip = (d) => realDate(d) && d >= away.from && d < away.to;
+    if (away && (away.now || away.back)) active.filter((a) => !away.skip.includes(a.id)).forEach((a) => {
+      const onTrip = (d) => realDate(d) && d >= away.from && d <= away.last, home = away.home;
       if (a.feedMode === "schedule" && a.due && (a.status === "due" || a.status === "late")) {
-        if (away.now) { a.away = true; a.status = "ok"; a.statusText = `With The Sitter (Back ${pretty(away.to, today)})`; }
-        else if (onTrip(a.due)) { away.shifted.push({ a, what: "Feeding" }); a.awayDue = a.due; a.status = away.to === today ? "due" : "late"; a.statusText = away.to === today ? "Feed Due Today" : `Feed Overdue Since ${pretty(away.to, today)}`; a.feedFrom = away.to; }
+        if (away.now) { a.away = true; a.status = "ok"; a.statusText = `With The Sitter (Back ${pretty(home, today)})`; }
+        else if (onTrip(a.due)) { away.shifted.push({ a, what: "Feeding" }); a.awayDue = a.due; a.status = home === today ? "due" : "late"; a.statusText = home === today ? "Feed Due Today" : `Feed Overdue Since ${pretty(home, today)}`; a.feedFrom = home; }
       }
       a.careDue.forEach((c) => {
         if (!c.isDue) return;
         if (away.now) { c.away = true; c.isDue = false; }
-        else if (onTrip(c.due)) { away.shifted.push({ a, what: c.name }); c.awayDue = c.due; c.due = away.to; c.late = daysBetween(away.to, today); }
+        else if (onTrip(c.due)) { away.shifted.push({ a, what: c.name }); c.awayDue = c.due; c.due = home; c.late = daysBetween(home, today); }
+      });
+      // gear and UVB bulbs rest with the trip too (D3): no row or reminder on trip days; one that came due counts from Back
+      a.gearList.forEach((g) => {
+        if (!g.isDue) return;
+        if (away.now) { g.away = true; g.isDue = false; }
+        else if (onTrip(g.due)) { away.shifted.push({ a, what: g.name }); g.awayDue = g.due; g.due = home; g.late = daysBetween(home, today); }
+      });
+      a.bulbList.forEach((b) => {
+        if (b.kind !== "uvb" || !["soon", "due", "late"].includes(b.state)) return;
+        if (away.now) { b.away = true; b.awayState = b.state; b.state = "ok"; }
+        else if (b.state !== "soon" && onTrip(b.replaceBy)) { away.shifted.push({ a, what: `${b.label} Bulb` }); b.awayDue = b.replaceBy; b.left = daysBetween(today, home); b.state = b.left === 0 ? "due" : "late"; }
       });
     });
     // the freezer: the last Recount, plus what was bought since, less what was pulled since
@@ -383,7 +403,7 @@
       if (a.course && !a.course.dosed) todayRows.push({ kind: "dose", state: "due", a, text: `${a.course.what}: Day ${a.course.day} Of ${a.course.days}, Dose Due`, rank: 1 });
       if (a.quarantine && a.quarantine.done) todayRows.push({ kind: "quarantine", state: "ok", a, text: "Quarantine Done", rank: 3 });
       a.gearList.filter((g) => g.isDue).forEach((g) => todayRows.push({ kind: "gear", state: g.late > 0 ? "late" : "due", a, gear: g, text: `${g.name}: Replace${g.late > 0 ? ` (${g.late} ${g.late === 1 ? "Day" : "Days"} Late)` : " Today"}`, rank: g.late > 0 ? 0 : 1, late: g.late }));
-      a.bulbList.filter((b) => b.kind === "uvb" && ["soon", "due", "late"].includes(b.state)).forEach((b) => todayRows.push({ kind: "bulb", soon: b.state === "soon", state: b.state === "soon" ? "soon" : b.state, a, bulb: b, text: b.state === "soon" ? `${b.label}: Replace By ${pretty(b.replaceBy, today)} (In ${b.left} ${b.left === 1 ? "Day" : "Days"})` : b.state === "due" ? `${b.label}: Replace Today` : `${b.label}: Replace By ${pretty(b.replaceBy, today)}, ${-b.left} ${b.left === -1 ? "Day" : "Days"} Ago`, rank: b.state === "soon" ? 3 : b.state === "late" ? 0 : 1, late: b.state === "late" ? -b.left : 0 }));
+      a.bulbList.filter((b) => b.kind === "uvb" && ["soon", "due", "late"].includes(b.state)).forEach((b) => todayRows.push({ kind: "bulb", soon: b.state === "soon", state: b.state === "soon" ? "soon" : b.state, a, bulb: b, text: b.state === "soon" ? `${b.label}: Replace By ${pretty(b.replaceBy, today)} (In ${b.left} ${b.left === 1 ? "Day" : "Days"})` : b.state === "due" ? `${b.label}: Replace Today` : `${b.label}: Replace By ${pretty(b.awayDue ? away.home : b.replaceBy, today)}, ${-b.left} ${b.left === -1 ? "Day" : "Days"} Ago`, rank: b.state === "soon" ? 3 : b.state === "late" ? 0 : 1, late: b.state === "late" ? -b.left : 0 }));
       if (a.brum && a.brum.weighDue && a.trackWeight) todayRows.push({ kind: "weigh", state: "due", a, text: `Brumation Weigh-In${a.brum.lastWeigh ? ` (Last ${pretty(a.brum.lastWeigh, today)})` : ""}`, rank: 1 });
       if (a.shedSoon && a.status !== "blue") todayRows.push({ kind: "shed", state: "soon", a, text: a.shedAvg ? `${a.shedSoon} (Every ~${a.shedAvg} Days)` : a.shedSoon, rank: 3 });
     });

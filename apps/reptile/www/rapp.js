@@ -404,7 +404,7 @@
     if (aw.back && !aw.seen && aw.sinceBack <= 3) {
       // one chip per kind of job ("Feeding: 8 Animals"), not one per row: the rows below already name each animal (test2400)
       const list = aw.shifted.map((x) => x.what), kinds = [...new Set(list)].map((w) => { const as = aw.shifted.filter((x) => x.what === w); return as.length === 1 ? `${w}: ${as[0].a.name}` : `${w}: ${as.length} Animals`; });
-      return `<div class="card awaycard" role="note"><div class="sbt">👋 Welcome Back</div><p class="small muted">${list.length ? `${list.length} ${list.length === 1 ? "Thing" : "Things"} came due while you were away (${esc(range)}). ${list.length === 1 ? "It counts" : "They count"} from ${esc(M.pretty(aw.to, m.today))}, not as late.` : `Nothing came due while you were away (${esc(range)}).`}</p>${kinds.length ? `<div class="chips">${kinds.slice(0, 8).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}${kinds.length > 8 ? `<span class="chip">+${kinds.length - 8} More</span>` : ""}</div>` : ""}<div class="sacts"><button type="button" class="btn" data-act="awayseen">Got It</button></div></div>`;
+      return `<div class="card awaycard" role="note"><div class="sbt">👋 Welcome Back</div><p class="small muted">${list.length ? `${list.length} ${list.length === 1 ? "Thing" : "Things"} came due while you were away (${esc(range)}). ${list.length === 1 ? "It counts" : "They count"} from ${esc(M.pretty(aw.home || aw.to, m.today))}, not as late.` : `Nothing came due while you were away (${esc(range)}).`}</p>${kinds.length ? `<div class="chips">${kinds.slice(0, 8).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}${kinds.length > 8 ? `<span class="chip">+${kinds.length - 8} More</span>` : ""}</div>` : ""}<div class="sacts"><button type="button" class="btn" data-act="awayseen">Got It</button></div></div>`;
     }
     return "";
   }
@@ -1029,8 +1029,13 @@
     const id = LB() ? LB().idOf(url) : null; if (!id) return false;
     const a = model && model.byId[id];
     if (!a) { toast("⚠️ That Label's Animal Isn't On This Phone"); return true; }
-    if (W.SitterSheet && W.SitterSheet.back) W.SitterSheet.back();
-    closeSheet(); go(() => { ui.tab = "animals"; ui.more = null; ui.clutch = null; ui.animal = id; ui.atab = "overview"; });
+    const open = () => {
+      if (W.SitterSheet && W.SitterSheet.back) W.SitterSheet.back();
+      closeSheet(); go(() => { ui.tab = "animals"; ui.more = null; ui.clutch = null; ui.animal = id; ui.atab = "overview"; });
+    };
+    // a form with typed text isn't thrown away by a scanned label: it stays, and the toast asks first (D5, D7)
+    if (ui.sheet && ui.sheet.dirty) { toast(`⚠️ Not Saved Yet: Save or cancel this first, or tap Open ${a.name} to leave what you typed.`, null, { label: `Open ${a.name}`, fn: open }); return true; }
+    open();
     return true;
   }
   W.__reptileOpenLink = openLink;
@@ -1109,7 +1114,7 @@
   }
   // Your Own Care Items (tests 2100-2104): the animal's own rows, then one empty row to add another (at most M.OWN_MAX)
   function ownCareRows(a) {
-    const own = a ? a.careOwn || [] : [], care = (a && a.care) || {}, rows = own.map((o) => [o.k, o.name, care[o.k] || ""]);
+    const own = a ? a.careOwn || [] : [], care = (a && a.care) || {}, rows = own.map((o) => [o.k, o.name, care[o.k] || o.every || ""]);
     if (rows.length < M.OWN_MAX) rows.push(["", "", ""]);
     return `<div class="hint">Your own: anything else you do on a schedule (Outdoor Time, Mister Refill, Leaf Litter Top-Up). Clear the name to remove one.</div>` + rows.map(([k, n, e], i) => `<div class="row2 ownrow"><label>${i < own.length ? "Your Own Item" : "Add Your Own"}<input id="a_own_n${i}" data-k="${esc(k)}" value="${esc(n)}" autocomplete="off" maxlength="40" ${i < own.length ? "" : `placeholder="Outdoor Time"`}></label><label>Every (Days)<input id="a_own_e${i}" inputmode="numeric" value="${esc(e)}"></label></div>`).join("");
   }
@@ -1431,12 +1436,16 @@
       return run(() => {
         const r = logEntry(x); if (!r.ok) return { error: r.error };
         if (pull) { const r2 = logEntry({ type: "freezer", item: pull, kind: "pull", qty: 1, animal: a.name, date: dt.v }); if (!r2.ok) return { error: r2.error }; }
+        // a backdated pull is counted on its own date: when the freezer had none then, nothing came off, and the toast says so (D5)
+        let tookNone = "";
+        if (pull) { const was = (model.freezer.find((f) => f.id === pull) || {}).count, now2 = (M.build(db.lists, { today: today(), settings: db.settings }).freezer.find((f) => f.id === pull) || {}).count; if (was != null && now2 === was) tookNone = fzName(pull); }
+        if (tookNone) pull = null;
         // a weight saved on or after the arrival day checks off Weigh On Arrival (and deleting that entry unchecks it)
         const wk = type === "weight" ? arrivalWeighStep(a, dt.v, s.arr && a.id === s.id ? s.arr : "") : "";
         const st = wk ? arrivalMark(a, wk, true, { by: r.id, auto: !s.arr }) : null; if (st && st.error) return st;
         // (a checklist not started yet is checked quietly: it shows as done once started)
         if (st && (s.arr || a.arrival.state === "open")) return { msg: `Logged: ${a.name} ${label} · Checklist: ${st.t} Done` };
-        return { msg: `Logged: ${a.name} ${label}${pull ? ` · ${fzName(pull)} Taken From The Freezer` : none ? ` · The Freezer Shows No ${none} Left: Recount Or Log A Purchase` : ""}` };
+        return { msg: `Logged: ${a.name} ${label}${pull ? ` · ${fzName(pull)} Taken From The Freezer` : tookNone ? ` · No ${tookNone} Taken: The Freezer Had None On ${M.pretty(dt.v)}` : none ? ` · The Freezer Shows No ${none} Left: Recount Or Log A Purchase` : ""}` };
       });
     }
     if (s.kind === "gapply") {
@@ -1461,7 +1470,7 @@
         if (e.v == null) return sheetErr(`${n}: Enter Every How Many Days`, `a_own_e${i}`);
         if (M.CARE.some((c) => c[1].toLowerCase() === n.toLowerCase()) || careOwn.some((o) => o.name.toLowerCase() === n.toLowerCase())) return sheetErr(`${n} Is Already In The List`, `a_own_n${i}`);
         const k0 = $(`a_own_n${i}`).dataset.k, k = k0 && !careOwn.some((o) => o.k === k0) ? k0 : M.ownKey(n, careOwn.map((o) => o.k).concat(((a && a.careOwn) || []).map((o) => o.k)));
-        careOwn.push({ k, name: n }); care[k] = e.v;
+        careOwn.push({ k, name: n, every: e.v }); care[k] = e.v;
       }
       const acq = val("a_acq"); if (acq && (!M.realDate(acq) || acq < "1950-01-01" || acq > today())) return sheetErr("Acquired: Pick A Past Date", "a_acq");
       const hatched = $("a_hatch") ? val("a_hatch") : ""; if (hatched && (!M.realDate(hatched) || hatched < "1900-01-01" || hatched > today())) return sheetErr("Hatched: Pick A Past Date", "a_hatch");
@@ -2153,7 +2162,9 @@
   function openSitter(only) {
     if (!W.CorkbarkSitter || !W.SitterSheet) { toast("⚠️ The Pet Sitter Sheet Couldn't Open"); return; }
     closeSheet();
-    W.CorkbarkSitter.open({ cfg: CFG, model: () => model, db, photo: (id) => photos[id] || "", loadGuide, lock, toast, shareBin, today }, only ? { only } : {})
+    // saving the dates (Away Dates) redraws Today and the widget and reschedules the reminders at once (D2 C1)
+    const redraw = () => { refresh(); render(); pushWidget(); scheduleReminders(); };
+    W.CorkbarkSitter.open({ cfg: CFG, model: () => model, db, photo: (id) => photos[id] || "", loadGuide, lock, toast, shareBin, today, onSaved: redraw, onClose: redraw }, only ? { only } : {})
       .catch(() => toast("⚠️ The Pet Sitter Sheet Couldn't Open"));
   }
   async function doCsv(kind) {
@@ -2256,7 +2267,9 @@
       if (act === "dellog") deleteLog(el.dataset.uid); else if (act === "archive") setAnimal(id, { archived: true, archivedOn: today(), forSale: null }, `Archived ${animalById(id).name}`); else deleteAnimal(id);
       return;
     }
-    if (ui.open && !el.closest(".sheet")) { ui.open = null; }
+    // a tap elsewhere disarms; the armed row is redrawn too, so it no longer says Tap Again (D2 C2). After this tap's
+    // own action, which may open a sheet over it (render() draws only the page behind)
+    if (ui.open && !el.closest(".sheet")) { ui.open = null; Promise.resolve().then(() => { if (!ui.open) render(); }); }
     if (el.closest(".hintcard")) seeHint("first"); // a tap on the first-animal card's buttons puts it away
     if (BR && act.startsWith("br") && BR.click(act, el)) return;
     if (FD && act.startsWith("cf") && FD.click(act, el)) return;

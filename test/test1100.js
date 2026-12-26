@@ -6,7 +6,7 @@ const assert = require("assert");
 const D = require("../apps/reptile/www/rguide-data.js");
 const G = require("../apps/reptile/www/rguide.js");
 assert.ok(D.length >= 250, `at least 250 species (${D.length})`);
-const FIELDS = new Set(["day", "night", "bask", "rh", "rhN", "water", "len", "life", "encl", "uvb", "feed", "sci", "hab", "diet", "zone"]);
+const FIELDS = new Set(["day", "night", "bask", "rh", "rhN", "water", "len", "life", "encl", "uvb", "feed", "sci", "hab", "diet", "zone", "inc"]); // inc: incubation (rbreed.js), always marked unconfirmed
 const HAB = new Set(["Terrestrial", "Arboreal", "Semi-Arboreal", "Fossorial", "Semi-Aquatic", "Aquatic", "Saxicolous"]);
 const ids = new Set(), names = new Map(), scis = new Map();
 const ok = (r, lo, hi) => Array.isArray(r) && r.length === 2 && r.every(Number.isFinite) && r[0] <= r[1] && r[0] >= lo && r[1] <= hi;

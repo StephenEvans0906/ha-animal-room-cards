@@ -9,6 +9,8 @@ const { boot, sleep } = require("./reptile-app-rig.js");
   const { w, $, $$, click, fill, toast, R } = T;
   await T.addFeeder("Small Rats", 5);
   for (const n of ["Ada", "Bo", "Cy"]) await T.addAnimal(n, { a_feed: "7", a_acq: "2026-12-10", a_prey: "Small Rat" });
+  // due from Acquired, as for animals added before the add day counted (a new add counts from the add day, test2650)
+  R.db.lists.animals.forEach((it) => { const d = JSON.parse(it.description); delete d.added; delete d.arrival; it.description = JSON.stringify(d); }); R.refresh(); R.render();
   // the freezer feeder on each (Edit → Freezer Feeder)
   const fz = R.model.freezer[0].id;
   for (const a of R.model.active) { await click('[data-act="tab"][data-t="animals"]'); await click(`[data-act="animal"][data-id="${a.id}"]`); await click(`[data-act="editanimal"][data-id="${a.id}"]`); fill("a_fz", fz); await click('[data-act="save"]'); }

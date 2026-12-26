@@ -15,7 +15,10 @@ const sitter = { from: "2026-12-10", to: "2026-12-17" };
 const b = (today, away) => M.build(lists, { today, settings: { sitter, away } });
 // 1. awayOf: dates needed, Back after Leave, at most 90 days
 assert.strictEqual(M.awayOf({}, "2026-12-12"), null);
-assert.strictEqual(M.awayOf({ sitter: { from: "2026-12-10", to: "2026-12-10" } }, "2026-12-10"), null);
+// a one-day trip (Leave = Back) counts: away that day, home the next (D3 #10)
+assert.ok(M.awayOf({ sitter: { from: "2026-12-10", to: "2026-12-10" } }, "2026-12-10").now);
+assert.ok(M.awayOf({ sitter: { from: "2026-12-10", to: "2026-12-10" } }, "2026-12-11").back);
+assert.strictEqual(M.awayOf({ sitter: { from: "2026-12-10", to: "2026-12-09" } }, "2026-12-10"), null);
 assert.strictEqual(M.awayOf({ sitter: { from: "2026-12-10", to: "bad" } }, "2026-12-10"), null);
 assert.strictEqual(M.awayOf({ sitter: { from: "2026-01-01", to: "2026-12-10" } }, "2026-06-10"), null);
 const aw = M.awayOf({ sitter }, "2026-12-12");

@@ -9,6 +9,8 @@ const day = (d) => Date.parse(`${d}T15:00:00`);
   const T = await boot({}, day("2026-12-09"));
   const { w, $, $$, click, R } = T;
   for (const n of ["Ada", "Bo", "Cy"]) await T.addAnimal(n, { a_feed: "7", a_acq: "2026-12-04" }); // all due Dec 11
+  // due from Acquired, as for animals added before the add day counted (a new add counts from the add day, test2650)
+  R.db.lists.animals.forEach((it) => { const d = JSON.parse(it.description); delete d.added; delete d.arrival; it.description = JSON.stringify(d); }); R.refresh(); R.render();
   const at = async (d) => { T.setNow(day(d)); R.refresh(); R.render(); await click('[data-act="tab"][data-t="today"]'); };
   // Done For All: one row, short labels, a label in front
   await at("2026-12-11");

@@ -144,7 +144,7 @@
 
   // ---------- the host (browser only) ----------
   // deps (from rapp.js): {cfg, model() (ReptileModel.build of now), db, photo(id) → data URL, loadGuide() → Promise,
-  //   lock(fn), toast(msg), shareBin(name, base64, mime, title) → "shared" | "saved", today(), onClose()}
+  //   lock(fn), toast(msg), shareBin(name, base64, mime, title) → "shared" | "saved", today(), onSaved(), onClose()}
   const host = (deps) => {
     const W = root, cfg = deps.cfg || {};
     const copy = async (t) => {
@@ -159,7 +159,7 @@
     };
     return {
       app: cfg.appName || "Corkbark", word: "Animals", one: "Animal", vetLabel: "Emergency Vet",
-      datesHint: "While you're away, Today shows nothing as late, and what's due on the trip counts from your Back day.",
+      datesHint: "While you're away, Today shows nothing as late for the animals on this sheet, and what's due on the trip counts from your Back day, your first day home.",
       today: deps.today,
       items: () => { const m = deps.model(); return m.animals.map((a) => ({ id: a.id, name: a.name, sub: a.species, active: !a.archived })); },
       item: async (id, from, to) => {
@@ -173,6 +173,7 @@
         const before = deps.db.settings.sitter;
         deps.db.settings.sitter = SS().norm(s);
         try { await deps.db.save(); } catch (e) { if (before === undefined) delete deps.db.settings.sitter; else deps.db.settings.sitter = before; throw new Error("The Phone Didn't Save"); }
+        if (deps.onSaved) { try { deps.onSaved(); } catch (e) { /* saved; the next redraw shows it */ } }
       }),
       sharePdf: share("application/pdf", "PDF"),
       sharePng: share("image/png", "Image"),
