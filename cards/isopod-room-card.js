@@ -4,7 +4,7 @@
 const { esc, parse, todayStr, dnum, addDays, daysBetween, prettyShort, prettyIn, fmtMoney, readNum, readDate, realDate, RoomCardBase, STYLE } = window.ARC;
 
 // the bin rules (app/www/isopodlogic.js, loaded first in the bundle)
-const { countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn } = window.IsopodLogic;
+const { countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn, baseName, speciesPart, nameLine, lineKey, sciOf, buyCheck, splitNameCheck } = window.IsopodLogic;
 // Maintenance Days (tests 2960-2962): the phone app's setting (isoapp.js IsoApp.maint); the dashboard has none, so nothing moves there
 const maintSet = () => { try { const A = window.IsoApp; return A && typeof A.maint === "function" ? A.maint() : null; } catch (e) { return null; } };
 const I_BINS = "todo.isopods";
@@ -40,13 +40,8 @@ const KIND_CHIPS = { "Mold / Mites": ["Problem Kind", PROB_KINDS], Loss: ["Cause
 const kindOf = (note, list) => { const t = String(note || "").trim(); return list.find((k) => t === k || t.startsWith(`${k} · `)) || ""; };
 // What Was Fed (Protein / Calcium): saved as the entry's What; the bin's last foods come first, these fill the row
 const FOODS = { Protein: ["Fish Flakes", "Shrimp Pellets", "Dried Mealworms", "Gammarus"], Calcium: ["Cuttlebone", "Eggshell", "Limestone", "Oyster Shell"] };
-// Keep Lines Pure: a bin's line is its Line box, else the "(…)" part of its name ("Dairy Cow (Line B) #3" → "Line B")
-const baseName = (n) => String(n || "").replace(/\s*#\d+$/, "").trim();
-const speciesPart = (n) => baseName(n).replace(/\s*\([^)]*\)\s*$/, "").trim() || String(n || "");
-const nameLine = (n) => { const m = baseName(n).match(/\(([^)]*)\)\s*$/); return m ? m[1].trim() : ""; };
-const lineKey = (t) => String(t || "").trim().toLowerCase().replace(/^line\s+/, "").replace(/\s+/g, " ");
-// the scientific name in a care card's name ("Dairy Cow (Porcellio laevis)" → "porcellio laevis")
-const sciOf = (care) => { const m = String((care && typeof care === "object" && care.name) || "").match(/\b([A-Z][a-z]{2,}) ([a-z]{3,})\b/); return m ? `${m[1]} ${m[2]}`.toLowerCase() : ""; };
+// Keep Lines Pure: a bin's line is its Line box, else the "(…)" part of its name ("Dairy Cow (Line B) #3" → "Line B"; a
+// sync's "(2)" is part of the name, not a Line): baseName, speciesPart, nameLine, lineKey and sciOf are in isopodlogic.js
 // one line per bin: two lines in one box or name ("Line B x Line C", "B/C", "B, C") are refused (twoLines / twoNames,
 // isopodlogic.js)
 const ONE_LINE = "⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin.";
@@ -327,11 +322,13 @@ class IsopodRoomCard extends RoomCardBase {
     const la = lineKey(a.line), lb = lineKey(b.line);
     if (la && lb && la !== lb) return block(`${a.line} and ${b.line} are different lines. Each line keeps its own bin, so mixing them would spoil both lines.`);
     if (!same) return block(`${a.spName} and ${b.spName} have different names, and nothing shows they are the same species and line, so they stay apart.`, true);
-    if (la !== lb) return block(`Only one of them has a Line set. Set the same Line on both in Edit Bin, or use a new bin.`, true);
+    // (never "set the same Line on both": that would let two lines mix)
+    if (la !== lb) return block(`${la ? fromName : toName} is ${la ? a.line : b.line} and ${la ? toName : fromName} has no Line, so nothing shows they are the same line. Split into a new bin instead.`, true);
     return { ok: true };
   }
-  // Purchase into a bin: a What that is plainly another species, morph or line (the guide is sure of it, it is another
-  // bin's name, or its "(Line …)" differs) is refused; a What that names no species ("Starter Add-On") is fine
+  // Purchase into a bin: a What that is another species, morph or line (the guide is sure of it, it is another bin's name,
+  // its Line differs, or it has any word that isn't the bin's own: buyCheck) is refused; a What that names no species
+  // ("Starter Culture", "Restock") is fine (Stephen, 26 Dec 2026)
   _whatCheck(binName, what) {
     const w = String(what || "").trim(), B = this._items(I_BINS).find((x) => x.summary === binName);
     if (!B || !w || BUY_PLAIN.test(speciesPart(w))) return { ok: true };
@@ -341,8 +338,24 @@ class IsopodRoomCard extends RoomCardBase {
     const other = this._items(I_BINS).find((x) => x.summary !== binName && speciesPart(x.summary).toLowerCase() === a.sp);
     if (other) { const o = this._lineInfo(other); Object.assign(a, { guide: a.guide || o.guide, gname: a.gname || o.gname, sci: a.sci || o.sci, line: a.line || (a.sp !== b.sp ? o.line : "") }); }
     const c = this._lineCmp(a, b, titleName(w), binName);
-    if (c.unsure && !(other && a.sp !== b.sp)) return { ok: true };
-    return c;
+    if (c.block && !(c.unsure && !(other && a.sp !== b.sp))) return c;
+    // and only the bin's own species, morph and line, or a What that names none (buyCheck: what script.isopod_log checks too)
+    const k = buyCheck(binName, parse(B.description), w, this._items(I_BINS).map((x) => x.summary));
+    if (k.ok) return { ok: true };
+    if (k.line) return { block: `${binName} Is ${titleName(k.line)} And ${titleName(w)} Doesn't Say That Line`, tail: `Write ${speciesPart(binName)} ${titleName(k.line)} In What Or Pick ➕ New Bin`, why: `${binName} is ${k.line}, and "${w}" doesn't say which line, so it could be another one.` };
+    return { block: `${titleName(w)} Can't Go Into ${binName}`, why: k.other ? `${k.other} is another bin, and each line keeps its own bin.` : `"${k.word}" isn't part of ${binName}'s species, morph or line, and each line keeps its own bin.` };
+  }
+  // Split Into A New Bin: the new name names the source's species and morph (a Line, Generation, "#n" or plain words may be
+  // added), and in the app no species the guide is sure of other than the source's → the refusal, or ""
+  _splitNameCheck(b, target) {
+    const from = b.summary, d = b._d || parse(b.description), k = splitNameCheck(from, d, target);
+    const blank = `Leave New Bin blank for ${this._nextBinName(from)}.`;
+    if (!k.ok) return k.line ? `⚠️ Lines Stay Separate: ${from} is ${k.line}, so its new bin can't be another line. ${blank}` : `⚠️ Lines Stay Separate: ${target} isn't ${from}'s species or morph. ${blank}`;
+    const G = this._ig(), a = this._lineInfo({ summary: from, _d: d });
+    if (G && G.ready && G.match && d.kind !== "springtail") {
+      try { const m = G.match(speciesPart(target)), e = m && m.id && G.byId(m.id); if (e && ((a.guide && e.id !== a.guide) || (!a.guide && a.sci && e.sci && String(e.sci).toLowerCase() !== a.sci))) return `⚠️ Lines Stay Separate: ${target} isn't ${from}'s species or morph. ${blank}`; } catch (e) { /* no guess */ }
+    }
+    return "";
   }
   // the next free "Name #n" for a bin made from this one
   _nextBinName(name) {
@@ -409,6 +422,9 @@ class IsopodRoomCard extends RoomCardBase {
       target = titleName(newName) || this._nextBinName(name);
       if (twoNames(target)) { this._refuse(ONE_LINE); return false; }
       if (this._items(I_BINS).some((y) => String(y.summary || "").toLowerCase() === target.toLowerCase())) { this._refuse(`${target} Is Already A Bin: Pick It Under Into`); return false; }
+      // Keep Lines Pure: a new bin from a split is named after its own species and morph ("Kim" can't make a "Zebra")
+      const nc = this._splitNameCheck(b, target);
+      if (nc) { this._refuse(nc); return false; }
     } else {
       // Keep Lines Pure: another species, morph or line, or one it can't tell is the same, is refused
       const lc = this._lineCheck(name, target);
@@ -1122,7 +1138,7 @@ class IsopodRoomCard extends RoomCardBase {
         // Keep Lines Pure: isopods bought into a bin must be its species and line
         if (forVal && (!cat || cat === "Isopods")) {
           const lc = this._whatCheck(forVal, what);
-          if (lc.block) { this._refuse(`⚠️ Lines Stay Separate: ${lc.block}. Pick ➕ New Bin Under Bin`); return false; }
+          if (lc.block) { this._refuse(`⚠️ Lines Stay Separate: ${lc.block}. ${lc.tail || "Pick ➕ New Bin Under Bin"}`); return false; }
         }
         const d = { event: "Bought", species: forVal || "", what, price, cat };
         if (order) d.order = "open";

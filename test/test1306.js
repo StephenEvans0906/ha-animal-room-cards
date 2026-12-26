@@ -25,42 +25,42 @@ const { boot, tick, check, done } = require("./iso-boot.js");
   const add = async (nm, pick) => { await a.click("#addbtn", 60); a.type("#newname", nm); if (pick && a.$(`[data-gadd="${pick}"]`)) await a.click(`[data-gadd="${pick}"]`, 30); await a.click("#addgo", 300); };
   await add("Scaber Tub", "porcellio-scaber");
   await add("Cow Bin", "laevis-dairy-cow");
-  await add("Mixed Tub", "none");
+  await add("Plain Tub", "none");
   await a.click("#addbtn", 60); a.$("#newkind").value = "springtail"; a.$("#newkind").dispatchEvent(new a.w.Event("change", { bubbles: true })); a.type("#newname", "Springtail Starter"); await a.click("#addgo", 300);
   // (the free plan holds 3 colonies: the 4th and 5th are written straight to the list)
   const mk = async (nm, d) => { await a.card._hass.callService("todo", "add_item", { entity_id: "todo.isopods", item: nm }); await tick(80); await put(nm, d); };
   if (!bin("Springtail Starter")) await mk("Springtail Starter", { id: "bin-sp", kind: "springtail" });
   await mk("Old Bin", { id: "bin-old", archived: true });
-  const handCare = { name: "My Mixed Tub Card", temperature: "Room temperature", edited: "2026-12-20" };
-  await put("Mixed Tub", { tgt: { moist: "dry", t: [60, 70] }, care: handCare });
-  check(bin("Scaber Tub").d.guide === "porcellio-scaber" && bin("Cow Bin").d.guide === "laevis-dairy-cow" && !bin("Mixed Tub").d.guide && bin("Springtail Starter").d.kind === "springtail" && bin("Old Bin").d.archived, `the colonies are set up (${a.bins().map((x) => x.name).join(", ")})`);
+  const handCare = { name: "My Plain Tub Card", temperature: "Room temperature", edited: "2026-12-20" };
+  await put("Plain Tub", { tgt: { moist: "dry", t: [60, 70] }, care: handCare });
+  check(bin("Scaber Tub").d.guide === "porcellio-scaber" && bin("Cow Bin").d.guide === "laevis-dairy-cow" && !bin("Plain Tub").d.guide && bin("Springtail Starter").d.kind === "springtail" && bin("Old Bin").d.archived, `the colonies are set up (${a.bins().map((x) => x.name).join(", ")})`);
 
   await openEntry("porcellio-scaber");
   await a.click("#guseset", 80);
   const picks = a.$$("[data-gusepick]").map((x) => x.dataset.gusepick);
-  check(picks.join("|") === "Scaber Tub|Cow Bin|Mixed Tub", `linked colonies first, then the rest; no springtail culture or archived bin (${picks.join("|")})`);
+  check(picks.join("|") === "Scaber Tub|Cow Bin|Plain Tub", `linked colonies first, then the rest; no springtail culture or archived bin (${picks.join("|")})`);
   const heads = a.$$(".modal [role=heading]").map((x) => x.textContent.trim());
   check(heads.includes("Linked To Porcellio Scaber") && heads.includes("Other Colonies") && heads.every(tc), `headed sections (${heads.join(" | ")})`);
-  check(/Now Dry · 60–70°F/.test(a.$('[data-gusepick="Mixed Tub"]').textContent) && /Linked to Dairy Cow/.test(a.$('[data-gusepick="Cow Bin"]').textContent), "each row says its current targets and link");
+  check(/Now Dry · 60–70°F/.test(a.$('[data-gusepick="Plain Tub"]').textContent) && /Linked to Dairy Cow/.test(a.$('[data-gusepick="Cow Bin"]').textContent), "each row says its current targets and link");
 
   // ---- a hand-written care card is kept ----
-  await a.click('[data-gusepick="Mixed Tub"]', 80);
+  await a.click('[data-gusepick="Plain Tub"]', 80);
   const conf = a.$(".modal").textContent;
-  check(/Use Porcellio Scaber's settings for Mixed Tub\?/.test(conf) && /Care TargetsMedium · 60–85°F \(Was Dry · 60–70°F\)/.test(conf) && /Care CardYour Own Kept/.test(conf) && /Guide LinkPorcellio Scaber/.test(conf) && /Undo puts everything back\./.test(conf), "the confirm says what it sets");
+  check(/Use Porcellio Scaber's settings for Plain Tub\?/.test(conf) && /Care TargetsMedium · 60–85°F \(Was Dry · 60–70°F\)/.test(conf) && /Care CardYour Own Kept/.test(conf) && /Guide LinkPorcellio Scaber/.test(conf) && /Undo puts everything back\./.test(conf), "the confirm says what it sets");
   await a.click("#guseno", 60);
-  check(a.$("#gmixes") && bin("Mixed Tub").d.tgt.moist === "dry", "Cancel goes back to the entry and changes nothing");
-  await a.click("#guseset", 60); await a.click('[data-gusepick="Mixed Tub"]', 60);
+  check(a.$("#gmixes") && bin("Plain Tub").d.tgt.moist === "dry", "Cancel goes back to the entry and changes nothing");
+  await a.click("#guseset", 60); await a.click('[data-gusepick="Plain Tub"]', 60);
   await a.back();
   check(a.$("[data-gusepick]") && !a.$("#gusego"), "Back from the confirm goes back to the colony pick");
-  await a.click('[data-gusepick="Mixed Tub"]', 60);
-  const before = JSON.stringify(bin("Mixed Tub").d);
+  await a.click('[data-gusepick="Plain Tub"]', 60);
+  const before = JSON.stringify(bin("Plain Tub").d);
   await a.click("#gusego", 300);
-  let m = bin("Mixed Tub").d;
+  let m = bin("Plain Tub").d;
   check(m.guide === "porcellio-scaber" && JSON.stringify(m.tgt) === '{"moist":"medium","t":[60,85]}' && JSON.stringify(m.care) === JSON.stringify(handCare), "saved: the guide link and targets; the hand-written care card kept");
   check(/^✅ Guide Linked: Porcellio Scaber · Targets Medium · 60–85°F · Your Care Card Kept/.test(a.toast()) && !a.w.document.getElementById("toastact").classList.contains("hidden"), `the toast confirms, with Undo (${a.toast()})`);
-  check(a.$(".modal") && /Mixed Tub/.test(a.$(".modal").textContent) && /Care Targets/.test(a.$(".modal").textContent) && !a.$("#gq"), "it lands on the colony, showing its targets");
+  check(a.$(".modal") && /Plain Tub/.test(a.$(".modal").textContent) && /Care Targets/.test(a.$(".modal").textContent) && !a.$("#gq"), "it lands on the colony, showing its targets");
   a.w.document.getElementById("toastact").click(); await tick(300);
-  m = bin("Mixed Tub").d;
+  m = bin("Plain Tub").d;
   const strip = (d) => JSON.stringify({ guide: d.guide, tgt: d.tgt, care: d.care });
   check(strip(m) === strip(JSON.parse(before)) && /↩️ Undone/.test(a.toast()), "Undo puts back the exact guide, targets and care card");
 
@@ -85,7 +85,7 @@ const { boot, tick, check, done } = require("./iso-boot.js");
   // ---- picking for a colony (Pick From Guide) keeps Use For and offers no Use These Settings ----
   await a.click("#close", 60);
   await a.tab("colonies");
-  await a.click('[data-open="Mixed Tub"]', 80); await a.click("#gpick", 80);
+  await a.click('[data-open="Plain Tub"]', 80); await a.click("#gpick", 80);
   await a.click('#glist [data-gid="porcellio-scaber"]', 80);
   check(a.$('[data-guse="porcellio-scaber"]') && !a.$("#guseset") && a.$("#gcmp"), "from a colony: Use For it, Compare, no Use These Settings");
   done("test1306");

@@ -78,7 +78,7 @@ Buying And Selling
 
 Your Data Stays Yours
 • Everything is kept on your phone. No account, no ads, no tracking
-• Works offline (scanning a bin label opens a web page first)
+• Works offline (bin labels open the app directly; labels printed before Dec 26, 2026 open a web page first)
 • Search your colonies and notes
 • Export spreadsheets (CSV) and save a full backup you can restore
 
@@ -89,7 +89,7 @@ Free, With An Optional Leaflitter Pro
 
 From One More Tank Studio, the makers of Siphon for fish keepers.
 ---
-(3103 of 4000)
+(3150 of 4000)
 
 ## What's New (1.0, Max 500)
 

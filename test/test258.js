@@ -19,9 +19,9 @@ const bin = (d, status = "needs_action") => ({ description: J(d), status });
   assert.strictEqual(J(r.next), J({ count: 20, archived: true, notes: "temporary test record, safe to delete", updated: 1798003760588, v: 1 }));
 }
 // 2. the other live runs (bin counts and dates after each step)
-const steps = (start, list, status = "needs_action") => {
+const steps = (start, list, status = "needs_action", more = {}) => {
   let b = bin(start, status), out = [];
-  for (const [input, now] of list) { const r = L.isoLog(b, { species: "Zz", ...input }, { now, today: TODAY }); b = bin(r.next, r.status); out.push(r); }
+  for (const [input, now] of list) { const r = L.isoLog(b, { species: "Zz", ...input }, { now, today: TODAY, ...more }); b = bin(r.next, r.status); out.push(r); }
   return out;
 };
 {
@@ -48,9 +48,12 @@ const steps = (start, list, status = "needs_action") => {
 }
 {
   // Split 5 out of 20 → 15; Arrived 8 → 23; Split In 5 into an uncounted bin → 5; a top-up date
-  const [a, b] = steps({ count: 20 }, [[{ event: "Split", quantity: "5", pair: "p-test" }, 1], [{ event: "Arrived", quantity: "8", pair: "order-1" }, 2]]);
+  // (since Duet R5: an Arrived needs its open order on the bin, a Split In its Split on a bin of the same species and line)
+  const ord = { description: J({ type: "event", id: "order-1", species: "Zz", event: "Bought", qty: 8, order: "open" }) };
+  const half = { description: J({ type: "event", id: "s1", species: "Zz #1", event: "Split", qty: 5, pair: "p-test" }) };
+  const [a, b] = steps({ count: 20 }, [[{ event: "Split", quantity: "5", pair: "p-test" }, 1], [{ event: "Arrived", quantity: "8", pair: "order-1" }, 2]], "needs_action", { log: [ord] });
   assert.strictEqual(a.next.count, 15); assert.strictEqual(a.entry.pair, "p-test"); assert.strictEqual(b.next.count, 23);
-  const [c] = steps({}, [[{ event: "Split In", quantity: "5", pair: "p-test" }, 4]]); assert.strictEqual(c.next.count, 5);
+  const [c] = steps({}, [[{ event: "Split In", quantity: "5", pair: "p-test" }, 4]], "needs_action", { log: [half], bins: [{ summary: "Zz #1", description: "{}" }] }); assert.strictEqual(c.next.count, 5);
   const [t] = steps({}, [[{ event: "Litter / Substrate Top-Up" }, 5]]); assert.strictEqual(t.next.topup, TODAY);
 }
 // 2b. a Count Update dated before the bin's added date is logged and leaves the count alone (recorded 2026-12-24 from the script

@@ -165,7 +165,8 @@ const IsoLogic = {
       ents = ents.filter((x) => !preAdded(x.d, b.added)); removed = removed.filter(counts); added = added.filter(counts);
       const cb = b.countBase;
       let base = cb && typeof cb === "object" && isFinite(+cb.at) ? { n: cb.n == null ? null : +cb.n, text: cb.text || "", at: +cb.at, seen: Array.isArray(cb.seen) ? cb.seen.slice(-50) : [] } : null;
-      if (!base) { const c = binCount(pre || b); base = { n: c.n, text: c.n == null ? c.text : "", at: (pre ? t0 : Date.now()) - 1, seen: [] }; }
+      // (a range or text typed with the number stays with it, "20-30" for 25, until an entry changes the number)
+      if (!base) { const c = binCount(pre || b); base = { n: c.n, text: c.text, at: (pre ? t0 : Date.now()) - 1, seen: [] }; }
       // in the baseline: an entry dated before it that was logged before it, or one already put into it (seen)
       const inBase = (d) => base.seen.includes(d.id) || !(d.fx && +d.fx.at > base.at);
       const addedIds = new Set(added.map((a) => a.id));
@@ -213,6 +214,31 @@ const isoLog = (bin, input, opts = {}) => {
   // Keep Lines Pure: a Split / Split In comes only in a pair the card makes after its line check, an Arrived only with its
   // order; one alone (Assist, an automation) could move animals between any two bins, so it is refused
   if (["Split", "Split In", "Arrived"].includes(ev) && !tr(input.pair)) return { ok: false, error: ev === "Arrived" ? "An Arrived needs its order: mark the order Arrived on the colony" : "A split is made in the app or on the dashboard, where the line check runs: open the colony and use Split" };
+  // ...and a Split In only with the real other half: a Split of as many on another bin of the same species and line, with
+  // that pair, not counted in yet; an Arrived only for an open order (a Bought with that id) on this bin (opts.log: the log's
+  // todo items, opts.bins: the bins' todo items; a made-up pair, from Assist or an automation, is refused)
+  if (bin && ["Split In", "Arrived"].includes(ev)) {
+    const log = (Array.isArray(opts.log) ? opts.log : []).map((it) => parse(it && it.description)).filter((x) => x.type === "event");
+    const used = log.some((x) => x.event === ev && String(x.pair ?? "") === pr);
+    if (ev === "Split In") {
+      const half = log.find((x) => x.event === "Split" && String(x.pair ?? "") === pr && x.species !== sp);
+      if (!half) return { ok: false, error: "A Split In comes only with its Split: open the other colony and use Split" };
+      if (used) return { ok: false, error: "That split is already counted in" };
+      if (String(native(half.qty ?? "")) !== String(native(q))) return { ok: false, error: `A Split In moves as many as its Split (${half.qty ?? 0})` };
+      const src = (Array.isArray(opts.bins) ? opts.bins : []).find((b) => b && b.summary === half.species), sd = src ? parse(src.description) : null, td = parse(bin.description);
+      // (a new bin made for this split: nothing in it yet, named after the source's species and morph)
+      const fresh = countParse(td.count ?? "").n == null && !log.some((x) => x.species === sp && !(x.event === "Added" && String(x.qty ?? "") === ""));
+      if (!sd || !(sameLine(binKey(half.species, sd), binKey(sp, td)) || (fresh && splitNameCheck(half.species, sd, sp).ok))) return { ok: false, error: `${half.species} and ${sp} aren't the same species and line, so one can't be split into the other` };
+    } else {
+      const ord = log.find((x) => x.event === "Bought" && String(x.id ?? "") === pr);
+      if (!ord || ord.species !== sp || ord.order !== "open" || used) return { ok: false, error: "An Arrived needs an open order on this colony: mark the order Arrived on the colony" };
+    }
+  }
+  // Keep Lines Pure: isopods bought into a bin are its own species, morph and line, or a What that names none (buyCheck)
+  if (bin && ev === "Bought" && ["", "Isopods"].includes(c) && w) {
+    const k = buyCheck(sp, parse(bin.description), w, (Array.isArray(opts.bins) ? opts.bins : []).map((b) => b && b.summary));
+    if (!k.ok) return { ok: false, error: k.line ? `${sp} is ${k.line}, and ${w} doesn't say that line: write the line in what, or add it as its own bin` : `${w} isn't ${sp}'s species, morph or line, so it can't go into that bin: add it as its own bin` };
+  }
   // the time of day where it was logged (opts.tz: minutes ahead of UTC; Phoenix, the scripts' zone, when not given), on
   // the entry's day: the phone app gives its own, so a day's entries keep their order wherever the phone is
   const tz = Number.isFinite(opts.tz) ? opts.tz : -420;
@@ -265,28 +291,107 @@ const isoLog = (bin, input, opts = {}) => {
 };
 
 // ---------- one line per bin (Keep Lines Pure) ----------
-// a Line / Generation box, or the "(…)" part of a name, that holds two lines: "A x B", "A/B", "A+B", "A & B", "A, B",
-// "A and B", "A with B", "A plus B", "A vs B", "Hybrid", "Mixed Lines", "Crossed"
-const twoLines = (t) => /\s(x|×|\+|&|\/|and|with|plus|vs\.?|versus)\s|[,/&×+]|\b(hybrid|mixed|mix|cross(ed)?)\b/i.test(String(t || ""));
-// a whole bin name: its "(…)" part as above, and a cross written in the name itself ("Dairy Cow x Rubber Ducky"); a morph
-// name with "+" or "Plus" in it ("T+ Albino") is fine
-const twoNames = (n) => { const t = String(n || ""), m = t.replace(/\s*#\d+$/, "").match(/\(([^)]*)\)\s*$/); return (m ? twoLines(m[1]) : false) || /\s(x|×|vs\.?|versus)\s|×|\b(hybrid|mixed lines?|cross(ed)?)\b/i.test(t); };
+// a Line / Generation box, or the "(…)" part of a name, that holds two lines: "A x B", "AxB", "A/B", "A+B", "A & B", "A, B",
+// "A; B", "A | B", "A ✕ B", "A and B", "A or B", "A with B", "A plus B", "A vs B", "Hybrid", "Mixed Lines", "Crossed"
+const twoLines = (t) => { const s = String(t || ""); return /\s(x|×|✕|\+|&|\/|and|or|with|plus|vs\.?|versus)\s|[,/&×✕+;|]|\b(hybrid|mixed|mix|cross(ed)?)\b/i.test(s) || /\b[A-Z\d]x[A-Z\d]\b/.test(s); };
+// a whole bin name: its "(…)" part as above, and two names in the name itself ("Dairy Cow x Rubber Ducky", "A / B",
+// "Rubber Ducky; Zebra", "Mixed Isopods", "Cubaris Mix"); a morph name with "+" or "Plus" in it ("T+ Albino") is fine
+const twoNames = (n) => {
+  const t = String(n || ""), m = t.replace(/\s*#\d+$/, "").match(/\(([^)]*)\)\s*$/);
+  return (m ? twoLines(m[1]) : false) || /\s(x|×|✕|or|vs\.?|versus)\s|[×✕;|]|\S\s*\/\s*\S|\b(hybrid|mixed|mix|cross(ed)?)\b/i.test(t.replace(/\(([^)]*)\)\s*$/, ""))
+    || /\b[A-Z\d]x[A-Z\d]\b/.test(t);
+};
+// a bin name's parts: "Dairy Cow (Line B) #3" → base "Dairy Cow (Line B)", species "Dairy Cow", line "Line B". The "(2)" a
+// sync adds to a name ("Colony 3 (2)") is part of the name, never a Line
+const baseName = (n) => String(n || "").replace(/\s*#\d+$/, "").trim();
+const nameLine = (n) => { const m = baseName(n).match(/\(([^)]*)\)\s*$/); return m && !/^\s*\d+\s*$/.test(m[1]) ? m[1].trim() : ""; };
+const speciesPart = (n) => (nameLine(n) ? baseName(n).replace(/\s*\([^)]*\)\s*$/, "").trim() : baseName(n)) || String(n || "");
+const lineKey = (t) => String(t || "").trim().toLowerCase().replace(/^line\s+/, "").replace(/\s+/g, " ");
+// the scientific name in a care card's name ("Dairy Cow (Porcellio laevis)" → "porcellio laevis")
+const sciOf = (care) => { const m = String((care && typeof care === "object" && care.name) || "").match(/\b([A-Z][a-z]{2,}) ([a-z]{3,})\b/); return m ? `${m[1]} ${m[2]}`.toLowerCase() : ""; };
+
+// ---------- what a bin may take in (Purchase, isoLog's Bought, a split's new bin) ----------
+// words of a What or a name: lower case, letters and digits only, "Duckies" → "ducky", "Cows" → "cow"
+const nameWords = (t) => String(t == null ? "" : t).toLowerCase().replace(/mixed sizes?/g, " ").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean)
+  .map((w) => (w.length > 4 && w.endsWith("ies") ? `${w.slice(0, -3)}y` : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w));
+// words that name no species, morph or line ("Starter Culture", "10 Adults", "Restock", "Breeding Group Of Juvies")
+const PLAIN_WORDS = ["isopod", "springtail", "starter", "culture", "colony", "restock", "more", "extra", "adult", "juvenile", "juvy", "juv", "mancae", "manca",
+  "baby", "young", "breeder", "breeding", "group", "sub", "subadult", "size", "add", "on", "addon", "the", "of", "from", "for", "pack", "lot", "count", "ct",
+  "pc", "piece", "live", "new", "sp", "spp", "bin", "tub", "box", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+// a bin's own words: its name (no "#n"), Line, Generation, care card name and guide id
+const ownWords = (binName, d) => {
+  const o = d && typeof d === "object" ? d : {}, line = String(o.line || nameLine(binName) || "").trim();
+  const care = o.care && typeof o.care === "object" ? o.care.name : "";
+  const w = new Set([baseName(binName), line, o.gen, care, typeof o.guide === "string" ? o.guide.replace(/-/g, " ") : ""].flatMap(nameWords));
+  if (line) w.add("line");
+  return w;
+};
+// Purchase into a bin, and isoLog's Bought (Stephen, 26 Dec 2026: two lines or two species never share a bin): the What is
+// the bin's own species / morph / line (case, plurals and spacing ignored) or names none at all ("Starter Culture"). Any
+// other word ("Orange Dairy Cow", "Dairy Cow Line B", "Dairy Cow F2" into a bin with no Generation, "Cubaris"), or the
+// name of another bin (others: the other bins' names), is refused. → {ok: true} or {ok: false, word}
+const buyCheck = (binName, d, what, others = []) => {
+  const w = String(what == null ? "" : what).trim();
+  if (!w) return { ok: true };
+  const fold = (x) => nameWords(baseName(x)).join(" ");
+  const other = (others || []).find((n) => n !== binName && fold(n) && (fold(n) === fold(w) || fold(speciesPart(n)) === fold(w)) && fold(speciesPart(n)) !== fold(speciesPart(binName)));
+  if (other) return { ok: false, word: w, other };
+  const own = ownWords(binName, d), named = nameWords(w).filter((x) => !PLAIN_WORDS.includes(x) && !/^\d+$/.test(x)), bad = named.find((x) => !own.has(x));
+  if (bad) return { ok: false, word: bad };
+  // a bin with a Line: a What that names the species names the line too ("Dairy Cow Line A"; "Restock" names neither)
+  const line = String((d && d.line) || nameLine(binName) || "").trim(), lw = nameWords(line).filter((x) => x !== "line");
+  if (named.length && lw.length && !lw.every((x) => named.includes(x))) return { ok: false, line };
+  return { ok: true };
+};
+// the name of a bin a split makes (Split Into A New Bin): the source's own species and morph, with a Line, Generation, "#n"
+// or plain words added ("Dairy Cow F2", "Dairy Cow (Line B)", "Dairy Cow Breeders"), never another species or morph
+// ("Zebra" from Kim), and no other Line than the source's. → {ok: true} or {ok: false, word, line}
+const splitNameCheck = (fromName, d, newName) => {
+  const o = d && typeof d === "object" ? d : {}, t = baseName(newName);
+  const nl = nameLine(t) || ((t.match(/\bline\s+([a-z0-9]+)\b/i) || [])[0] || ""), pl = String(o.line || nameLine(fromName) || "").trim();
+  if (nl && pl && lineKey(nl) !== lineKey(pl)) return { ok: false, line: pl };
+  const rest = (nameLine(t) ? t.replace(/\s*\([^)]*\)\s*$/, "") : t).replace(/\bline\s+[a-z0-9]+\b/gi, " ").replace(/\bf\d+\b/gi, " ");
+  // (a letter or number tells two bins apart: "Dairy Cow B", "Kim 2")
+  const own = ownWords(fromName, o), bad = nameWords(rest).find((x) => !own.has(x) && !PLAIN_WORDS.includes(x) && !/^(\d+|[a-z])$/.test(x));
+  return bad ? { ok: false, word: bad } : { ok: true };
+};
+// two bins hold the same species and line (what script.isopod_log checks on a Split In; the card's own line check also asks
+// the guide): springtail or isopod alike; the same guide id when both have one, else the same name (no "#n", no Line), and
+// no two scientific names; and the same Line (or none on both)
+const binKey = (name, d) => { const o = d && typeof d === "object" ? d : {}; return { spring: o.kind === "springtail", guide: typeof o.guide === "string" ? o.guide : "", sci: sciOf(o.care), sp: speciesPart(name).toLowerCase().replace(/\s+/g, " "), line: lineKey(o.line || nameLine(name)) }; };
+const sameLine = (a, b) => {
+  if (a.spring !== b.spring) return false;
+  if (a.guide && b.guide) { if (a.guide !== b.guide) return false; }
+  else if ((a.sci && b.sci && a.sci !== b.sci) || a.sp !== b.sp) return false;
+  return a.line === b.line;
+};
 
 // ---------- two bins with one name (a sync): the log files entries by name, so a name is never shared ----------
-// phone, ha: {tanks, log} todo items; base: the last sync's {lists: {tanks: {id: …}, log: {id: …}}} or null. A bin made on
-// the phone since the last sync whose name (case and spaces ignored) Home Assistant has on another bin is renamed on the
-// phone first, "Name (2)" (the next free on both sides), with its own new entries, a Split's "To …" note pointing at it and
-// the bins split from it → {ops (Store ops on the phone), renamed: [[from, to]]}
+// phone, ha: {tanks, log} todo items; base: the last sync's {lists: {tanks: {id: …}, log: {id: …}}} or null. A bin whose
+// name on the phone is new since the last sync (a new bin, or renamed here) and that Home Assistant will have on another bin
+// after the sync (a bin added there, or renamed there; a bin renamed here as well goes by its name here) is renamed on the
+// phone first, "Name (2)" (the next free on both sides), with all its entries, a Split's "To …" note pointing at it and the
+// bins split from it → {ops (Store ops on the phone), renamed: [[from, to]]}
 const nameFold = (n) => String(n == null ? "" : n).toLowerCase().replace(/\s+/g, " ").trim();
 const dupRename = (phone, ha, base) => {
   const P = (it) => { try { const d = JSON.parse(it.description || ""); return d && typeof d === "object" ? d : {}; } catch (e) { return {}; } };
-  const inBase = (list, id) => !!(base && base.lists && base.lists[list] && id != null && Object.prototype.hasOwnProperty.call(base.lists[list], String(id)));
+  const baseRow = (list, id) => (base && base.lists && base.lists[list] && id != null && Object.prototype.hasOwnProperty.call(base.lists[list], String(id)) ? base.lists[list][String(id)] : null);
+  // the name a record had at the last sync (base rows are JSON [summary, status, description]), or null
+  const baseName = (id) => { const r = baseRow("tanks", id); if (r == null) return null; try { const a = JSON.parse(r); return Array.isArray(a) ? String(a[0]) : null; } catch (e) { return null; } };
   const ops = [], renamed = [], pt = (phone && phone.tanks) || [], ht = (ha && ha.tanks) || [], plog = (phone && phone.log) || [];
   const taken = new Set([...pt, ...ht].map((x) => nameFold(x.summary)));
+  const phoneById = new Map(pt.map((x) => [String(P(x).id || ""), x]));
+  // a Home Assistant bin's name after the sync: renamed on the phone only, the phone's name wins
+  const haAfter = (h) => {
+    const id = String(P(h).id || ""), p = id && phoneById.get(id), was = id ? baseName(id) : null;
+    return p && was != null && p.summary !== was && h.summary === was ? p.summary : h.summary;
+  };
   for (const b of pt) {
     const d = P(b), id = d.id;
-    if (!id || inBase("tanks", id)) continue;
-    const other = ht.find((h) => nameFold(h.summary) === nameFold(b.summary) && String(P(h).id || "") !== String(id));
+    if (!id) continue;
+    const was = baseName(id);
+    if (was != null && was === b.summary) continue; // its name was in the last sync: nothing new here
+    const other = ht.find((h) => String(P(h).id || "") !== String(id) && nameFold(haAfter(h)) === nameFold(b.summary));
     if (!other) continue;
     const from = b.summary;
     let to = ""; for (let i = 2; ; i++) { to = `${from} (${i})`; if (!taken.has(nameFold(to))) break; }
@@ -295,9 +400,10 @@ const dupRename = (phone, ha, base) => {
     ops.push({ op: "update", list: "tanks", uid: b.uid, rename: to, description: JSON.stringify(stamp(d)), status: b.status });
     const swap = (t) => String(t || "").split(` · ${from} · `).join(` · ${to} · `).replace(new RegExp(` · ${from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`), ` · ${to}`);
     const pairs = new Set();
+    // (the phone's names are its own: every entry filed under this name here is this bin's, older ones too)
     for (const it of plog) {
       const e = P(it);
-      if (e.type !== "event" || e.species !== from || inBase("log", e.id)) continue;
+      if (e.type !== "event" || e.species !== from) continue;
       if (e.pair) pairs.add(e.pair);
       const n = { ...e, species: to }; if (n.fx && n.fx.bin === from) n.fx = { ...n.fx, bin: to };
       ops.push({ op: "update", list: "log", uid: it.uid, rename: swap(it.summary), description: JSON.stringify(stamp(n)), status: it.status });
@@ -305,11 +411,11 @@ const dupRename = (phone, ha, base) => {
     // the other half of its splits says where they went ("To Colony 3" → "To Colony 3 (2)")
     for (const it of plog) {
       const e = P(it);
-      if (e.type !== "event" || e.species === from || !e.pair || !pairs.has(e.pair) || inBase("log", e.id)) continue;
-      const note = String(e.note || "").replace(new RegExp(`^To ${from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?= · |$)`), `To ${to}`);
-      if (note !== String(e.note || "")) ops.push({ op: "update", list: "log", uid: it.uid, rename: String(it.summary).replace(`To ${from}`, `To ${to}`), description: JSON.stringify(stamp({ ...e, note })), status: it.status });
+      if (e.type !== "event" || e.species === from || !e.pair || !pairs.has(e.pair)) continue;
+      const note = String(e.note || "").replace(new RegExp(`^(To|From) ${from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?= · |$)`), `$1 ${to}`);
+      if (note !== String(e.note || "")) ops.push({ op: "update", list: "log", uid: it.uid, rename: String(it.summary).replace(new RegExp(`· (To|From) ${from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?= · |$)`), `· $1 ${to}`), description: JSON.stringify(stamp({ ...e, note })), status: it.status });
     }
-    for (const c of pt) { const cd = P(c); if (c !== b && cd.parent === from && !inBase("tanks", cd.id)) ops.push({ op: "update", list: "tanks", uid: c.uid, description: JSON.stringify(stamp({ ...cd, parent: to })), status: c.status }); }
+    for (const c of pt) { const cd = P(c); if (c !== b && cd.parent === from) ops.push({ op: "update", list: "tanks", uid: c.uid, description: JSON.stringify(stamp({ ...cd, parent: to })), status: c.status }); }
   }
   return { ops, renamed };
 };
@@ -344,7 +450,7 @@ const MAINT_WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // "Mon, Fri · Closest" (or "Off")
 const maintLabel = (set) => { const s = maintNorm(set); return maintOn(s) ? `${s.days.map((d) => MAINT_WD[d - 1]).join(", ")} · ${s.mode[0].toUpperCase()}${s.mode.slice(1)}` : "Off"; };
 
-const api = { twoLines, twoNames, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, MAINT_WD };
+const api = { twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, MAINT_WD };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (root) root.IsopodLogic = api;
 })(typeof window !== "undefined" ? window : null);

@@ -54,7 +54,9 @@ const P = (s) => { try { return JSON.parse(s); } catch (e) { return {}; } };
   for (const ev of ["Split", "Split In", "Arrived"]) {
     const r = L.isoLog(binOf(20), { species: "Rubber Ducky", event: ev, quantity: "5", note: "From Dairy Cow" });
     check(!r.ok && /split|order/i.test(r.error), `${ev} without its pair is refused (${r.error})`);
-    const ok = L.isoLog(binOf(20), { species: "Rubber Ducky", event: ev, quantity: "5", pair: "p-1" });
+    // (since Duet R5 the pair must be a real other half: test3001 checks a made-up one is refused)
+    const halves = [{ type: "event", id: "p-1", species: "Rubber Ducky", event: "Bought", qty: 5, order: "open" }, { type: "event", id: "s-1", species: "Rubber Ducky #2", event: "Split", qty: 5, pair: "p-1" }];
+    const ok = L.isoLog(binOf(20), { species: "Rubber Ducky", event: ev, quantity: "5", pair: "p-1" }, { log: halves.map((d) => ({ description: JSON.stringify(d) })), bins: [{ summary: "Rubber Ducky #2", description: "{}" }] });
     check(ok.ok, `${ev} with its pair is saved`);
   }
   const r4 = await run("isopod_log", { species: "Rubber Ducky", event: "Split In", quantity: "5", note: "From Dairy Cow" });
