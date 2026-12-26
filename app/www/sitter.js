@@ -154,13 +154,16 @@
   const kindOf = (k) => (Object.prototype.hasOwnProperty.call(KINDS, k) ? k : "other");
   const uniq = (list) => { const seen = new Set(), out = []; for (const x of list) { const v = str(x, 160); const k = v.toLowerCase(); if (v && !seen.has(k)) { seen.add(k); out.push(v); } } return out; };
 
+  // fields a newer build adds are kept as they are (a plain JSON value, up to 40 of them and 4000 characters each), so
+  // saving here never drops the next new field (Duet D1 #7)
+  const extras = (r, known) => { const o = {}; let n = 0; for (const k of Object.keys(r)) { if (known.has(k) || k === "__proto__" || n >= 40) continue; let t; try { t = JSON.stringify(r[k]); } catch (e) { continue; } if (t === undefined || t.length > 4000) continue; o[k] = JSON.parse(t); n++; } return o; };
   // saved settings (one record per app, in its own store; part of the app's backups). Old or damaged values come back clean.
   const norm = (raw) => {
     const r = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
     const person = (p) => { const o = p && typeof p === "object" ? p : {}; return { name: str(o.name, 80), phone: str(o.phone, 40) }; };
     const notes = {};
     if (r.itemNotes && typeof r.itemNotes === "object" && !Array.isArray(r.itemNotes)) Object.keys(r.itemNotes).slice(0, 200).forEach((k) => { const v = para(r.itemNotes[k], 600); if (v && str(k, 120)) notes[str(k, 120)] = v; });
-    return {
+    const out = {
       v: 1,
       owner: person(r.owner), backup: person(r.backup), vet: person(r.vet),
       notes: para(r.notes, 2000), itemNotes: notes,
@@ -172,6 +175,7 @@
       // edited the sheet follows it; while it is unchanged, what the person changed here stands
       ...(r.trip && typeof r.trip === "object" && !Array.isArray(r.trip) && str(r.trip.id, 60) ? { trip: { id: str(r.trip.id, 60), from: realDate(r.trip.from) ? r.trip.from : "", to: realDate(r.trip.to) ? r.trip.to : "", ...(r.trip.room === true ? { room: true } : {}), tanks: Array.isArray(r.trip.tanks) ? uniq(r.trip.tanks.map((x) => str(x, 120))).sort().slice(0, 200) : [] } } : {}),
     };
+    return { ...extras(r, new Set([...Object.keys(out), "away"])), ...out };
   };
   const isEmpty = (s) => { const n = norm(s); return !n.owner.name && !n.owner.phone && !n.backup.name && !n.backup.phone && !n.vet.name && !n.vet.phone && !n.notes && !Object.keys(n.itemNotes).length; };
 

@@ -31,14 +31,20 @@
 
   // ---------- room.json ----------
   const num = (v, lo, hi) => (v !== null && v !== "" && isFinite(+v) && +v >= lo && +v <= hi ? Math.round(+v * 10) / 10 : null);
+  // fields a newer build adds are kept as they are (a plain JSON value, up to 40 of them and 4000 characters each), so
+  // saving here never drops the next new field (Duet D1 #7)
+  const extras = (r, known) => { const o = {}; let n = 0; for (const k of Object.keys(r)) { if (known.has(k) || k === "__proto__" || n >= 40) continue; let t; try { t = JSON.stringify(r[k]); } catch (e) { continue; } if (t === undefined || t.length > 4000) continue; o[k] = JSON.parse(t); n++; } return o; };
+  const KNOWN = new Set(["v", "readings", "wb"]);
   function norm(raw) {
     const r = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
     const readings = (Array.isArray(r.readings) ? r.readings : []).map((x) => {
-      if (!x || typeof x !== "object" || !Number.isFinite(+x.at) || +x.at <= 0) return null;
+      // (a reading dated more than a day ahead, from a backup or a phone whose clock was wrong, is left out like a damaged
+      // one: it would stay the latest and hide every new reading, Duet D4 #11)
+      if (!x || typeof x !== "object" || !Number.isFinite(+x.at) || +x.at <= 0 || +x.at > Date.now() + 864e5) return null;
       const t = num(x.t, -40, 150); if (t == null) return null;
       const o = { at: Math.round(+x.at), t }; const h = num(x.h, 0, 100); if (h != null) o.h = h; return o;
     }).filter(Boolean).sort((a, b) => a.at - b.at).slice(-MAX);
-    const out = { v: 1, readings };
+    const out = { ...extras(r, KNOWN), v: 1, readings };
     if (typeof r.wb === "string" && /^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/.test(r.wb)) out.wb = r.wb; // a Welcome Back put away
     return out;
   }
@@ -125,13 +131,15 @@
 
   // ---------- Away Dates ----------
   const sitter = () => (A() && A().sitterLoad ? A().sitterLoad() || {} : {});
-  // the trip when its box is ticked: {from, to} or null
+  // the trip when its box is ticked: {from, to, back} or null. Back (the sheet's `to`) is the first day home, the same in
+  // all three apps: the trip is Leave through the day before Back, both included (`to` here: the last day away); a day
+  // trip (Leave = Back) is that one day.
   function trip(s = sitter()) {
     if (!s || s.away !== true || !realDate(s.from) || !realDate(s.to) || s.to < s.from) return null;
-    return { from: s.from, to: s.to };
+    return { from: s.from, to: s.to > s.from ? addDays(s.to, -1) : s.from, back: s.to };
   }
   const awayNow = (t = today(), s = sitter()) => { const x = trip(s); return x && x.from <= t && t <= x.to ? x : null; };
-  const wbKey = (x) => `${x.from}..${x.to}`;
+  const wbKey = (x) => `${x.from}..${x.back || x.to}`;
   // the trip that just ended (Welcome Back), while it hasn't been put away
   const justBack = (t = today(), s = sitter(), room = load()) => { const x = trip(s); return x && t > x.to && daysBetween(x.to, t) <= WB_DAYS && room.wb !== wbKey(x) ? x : null; };
 
@@ -142,7 +150,7 @@
     const x = trip(s); if (!x || !Array.isArray(days) || t > addDays(x.to, 60)) return days;
     const back = addDays(x.to, 1), sinceBack = Math.max(0, daysBetween(back, t)), held = [];
     const key = (it) => `${it.bin}\u0001${it.kind}`;
-    const named = (items) => { const by = {}; items.forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); }); return Object.entries(by).map(([k, v]) => `${k}: ${v.join(", ")}`); };
+    const named = (items) => { const by = Object.create(null); items.forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); }); return Object.entries(by).map(([k, v]) => `${k}: ${v.join(", ")}`); };
     return days.map((d) => {
       let items = (d.items || []).slice();
       if (d.date >= x.from && d.date <= x.to) { items.forEach((it) => { if (!held.some((h) => key(h) === key(it))) held.push({ ...it, late: 0 }); }); return { ...d, items: [], named: [] }; }
@@ -177,7 +185,7 @@
     }
     if (name === "awayback") {
       const s = sitter(), x = awayNow(today(), s); if (!x) { redraw(); return; }
-      const t = today(), y = addDays(t, -1), next = y >= x.from ? { ...s, to: y } : { ...s, away: false };
+      const t = today(), next = t > x.from ? { ...s, to: t } : { ...s, away: false }; // (today is the first day home)
       try { await a.sitterSave(next); } catch (e) { say(`⚠️ Not Saved: ${(e && e.message) || e}`); return; }
       redraw();
       a.toast({ message: "👋 Welcome Back: Today Shows What's Due Again", duration: 8000, action: { text: "Undo", action: async () => {

@@ -279,9 +279,9 @@
     const sold = sales.reduce((a, p) => a + (p.qty || 0), 0), traded = trades.reduce((a, p) => a + (p.qty || 0), 0), paid = sales.filter((p) => !p.noPrice);
     const takeIn = paid.reduce((a, p) => a + (+p.price || 0), 0), paidQty = paid.reduce((a, p) => a + (p.qty || 0), 0);
     const fees = rows.reduce((a, p) => a + (+p.fee || 0), 0);
-    const by = {}; rows.forEach((p) => { const k = String(p.buyer || "").trim(); if (!k) return; const key = k.toLowerCase(); const x = (by[key] = by[key] || { name: k, n: 0, amt: 0, qty: 0 }); if (x.name === x.name.toLowerCase() && k !== k.toLowerCase()) x.name = k; x.n++; x.amt += +p.price || 0; x.qty += p.qty || 0; });
+    const by = Object.create(null); rows.forEach((p) => { const k = String(p.buyer || "").trim(); if (!k) return; const key = k.toLowerCase(); const x = (by[key] = by[key] || { name: k, n: 0, amt: 0, qty: 0 }); if (x.name === x.name.toLowerCase() && k !== k.toLowerCase()) x.name = k; x.n++; x.amt += +p.price || 0; x.qty += p.qty || 0; });
     const top = Object.values(by).sort((a, b) => b.amt - a.amt || b.n - a.n).slice(0, 3);
-    const bySp = {}; sales.forEach((p) => { const k = speciesOf(p.species || p.what || "General"); const x = (bySp[k] = bySp[k] || { name: k, qty: 0, amt: 0 }); x.qty += p.qty || 0; x.amt += +p.price || 0; });
+    const bySp = Object.create(null); sales.forEach((p) => { const k = speciesOf(p.species || p.what || "General"); const x = (bySp[k] = bySp[k] || { name: k, qty: 0, amt: 0 }); x.qty += p.qty || 0; x.amt += +p.price || 0; });
     const topSp = Object.values(bySp).sort((a, b) => b.qty - a.qty).slice(0, 3);
     const n = Math.max(30, +s.isoSalesN || 30);
     const chips = years.length > 1 || (years.length && all.some((p) => !p.date)) ? `<div class="iso-chips" style="margin-bottom:10px">${[...years, "all"].map((y) => `<button data-isosyr="${y}" class="${y === yr ? "on" : ""}" aria-pressed="${y === yr}">${y === "all" ? "All Time" : y}</button>`).join("")}</div>` : "";

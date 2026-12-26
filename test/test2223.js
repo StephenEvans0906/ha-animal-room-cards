@@ -52,7 +52,7 @@ const { boot, tick, check, done, read, ROOT } = require("./iso-boot");
   await a.click(lb);
   check(s.isoLbl && s.isoLbl.names.join() === "Rubber Ducky #2" && /Bin Label$/.test(a.$("#isolblt").textContent) && !s.open, "one label for that colony");
   const F = Q.facts ? a.w.ARC.ISOLABEL.facts(C, C._model().bins.find((b) => b.summary === "Rubber Ducky #2")) : {};
-  check(/\/leaflitter\/c\/#bin-app-/.test(F.url) && F.added === "Dec 24, 2026", `the label's facts (${JSON.stringify(F)})`);
+  check(/^leaflitter:\/\/colony\/bin-app-/.test(F.url) && F.added === "Dec 24, 2026", `the label's facts (${JSON.stringify(F)})`);
   await a.click("#isolblx"); check(!s.isoLbl && s.open === "Rubber Ducky #2", "✕ goes back to the colony");
   await a.click("#close");
   // the deep link opens that colony: appUrlOpen and at launch
