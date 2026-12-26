@@ -54,10 +54,12 @@ const { boot } = require("./suprun-rig.js");
   // Later: Fri Jan 1 → Mon Jan 4; Earlier with Mon + Fri: Mon Dec 28
   A.maintDays = { days: [1], mode: "later" }; assert.strictEqual(tk("Reef").nextWc, "2027-01-04");
   A.maintDays = { days: [1, 5], mode: "earlier" }; assert.strictEqual(tk("Reef").nextWc, "2026-12-28");
-  // late counts from the moved date: Mon Dec 28 seen on Wed Dec 30
+  // a missed Mon Dec 28 rolls on to Mon Jan 4 (the first Monday on or after the real Thu Dec 31; R5 blockers 5 and 6):
+  // the forecast for Dec 30 says not due, and Late counts from Jan 4
   A.maintDays = { days: [1], mode: "closest" };
-  const rowsLate = c.widgetRows("2026-12-30").find((r) => r.kind === "wc" && r.sub === "Reef");
-  assert.strictEqual(rowsLate.late, 2, "2 days late on Dec 30 (from Mon Dec 28, not Thu Dec 31)");
+  assert.ok(!c.widgetRows("2026-12-30").some((r) => r.kind === "wc" && r.sub === "Reef"), "Dec 30: not due (it waits for Mon Jan 4)");
+  const rowsLate = c.widgetRows("2027-01-06").find((r) => r.kind === "wc" && r.sub === "Reef");
+  assert.strictEqual(rowsLate.late, 2, "2 days late on Jan 6 (from Mon Jan 4, the day it rolled on to)");
   // all 7 days, or none: as before
   A.maintDays = { days: [1, 2, 3, 4, 5, 6, 7], mode: "earlier" }; assert.strictEqual(tk("Reef").nextWc, "2026-12-31");
   A.maintDays = null; assert.strictEqual(tk("Reef").nextWc, "2026-12-31"); assert.strictEqual(room().next, "2026-12-31");

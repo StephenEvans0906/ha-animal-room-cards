@@ -261,7 +261,7 @@
     let html = "";
     if (now) {
       const left = between(d, now.to);
-      html += `<section class="awy awynow" role="region" aria-label="Away Now"><h2 class="awyt">✈️ Away · Back ${esc(short(now.to))}</h2><div class="small">${esc(tankNames(card, now))}${now.note ? ` · ${esc(now.note)}` : ""}${left > 0 ? ` · Back In ${left}d` : " · A One-Day Trip"}</div>
+      html += `<section class="awy awynow" role="region" aria-label="Away Now"><h2 class="awyt">✈️ Away Until ${esc(short(lastAway(now)))}</h2><div class="small">${esc(tankNames(card, now))}${now.note ? ` · ${esc(now.note)}` : ""}${left > 0 ? ` · Back In ${left}d` : " · A One-Day Trip"}</div>
         <div class="muted small">Nothing shows as late while you're away, and phone reminders for these tanks wait until you're back. Tasks due now say Sitter.</div>
         <div class="awybtns"><button type="button" class="primary alt small" data-awayopen="" aria-label="Edit Away Dates">Edit Away Dates</button>${ARC.AWAY._sitter ? `<button type="button" class="primary alt small" data-awaysitter="">Pet Sitter Sheet</button>` : ""}</div></section>`;
     }
@@ -277,7 +277,7 @@
         ${rows.length ? `<ul class="awyl">${list}</ul>` : ""}<div class="awybtns"><button type="button" class="primary small" data-awaygot="${esc(back.id)}">Got It</button></div></section>`;
     }
     if (html) return html;
-    if (soon && between(d, soon.from) <= 14) return `<div class="awy awysoon"><button type="button" class="link small" data-awayopen="" aria-label="Away Dates: ${esc(span(soon.from, soon.to))}">✈️ Away ${esc(span(soon.from, soon.to))} · ${esc(tankNames(card, soon))}</button></div>`;
+    if (soon && between(d, soon.from) <= 14) return `<div class="awy awysoon"><button type="button" class="link small" data-awayopen="" aria-label="Away Dates: ${esc(span(soon.from, lastAway(soon)))}">✈️ Away ${esc(span(soon.from, lastAway(soon)))} · ${esc(tankNames(card, soon))}</button></div>`;
     return "";
   }
 
@@ -420,7 +420,7 @@
     if (!C || C.prototype._awayHooked) return;
     C.prototype._awayHooked = true;
     const bm = C.prototype._buildModel;
-    C.prototype._buildModel = function () { const m = bm.call(this); try { fixModel(this, m); } catch (e) { /* the model as built */ } return m; };
+    C.prototype._buildModel = function (...args) { const m = bm.apply(this, args); try { fixModel(this, m); } catch (e) { /* the model as built */ } return m; };
     // Smart Reminders: the days away (habits.js leaves them out of the rhythm)
     C.prototype._awayRanges = function (t) { const all = (this._model().awayAll) || []; const r = t && t.id ? ranges(forTank(all, t.id)) : []; return r.length ? r : null; };
     const due = C.prototype.dueSchedule;

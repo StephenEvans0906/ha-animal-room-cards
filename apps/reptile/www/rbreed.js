@@ -66,7 +66,10 @@
   function hatchWindow(c, inc) {
     if (!c || !realDate(c.laid)) return { kind: "none" };
     if (inc) {
-      let days = inc.days, kind = "guide", label = inc.f ? `At ${fmtF(inc.f)}: ${fmtDays(days)}` : fmtDays(days), about = inc.about;
+      let days = inc.days, kind = "guide", label = inc.f ? `At ${fmtF(inc.f)}: ${fmtDays(days)}` : fmtDays(days), about = inc.about, outside = "";
+      // (an incubator temperature outside the guide's band says so: the window is only a rough guide then; R5 finding 13)
+      const tIn = num(c.incF), warn = (t) => `${Math.round(t * 10) / 10}°F Is Outside The Guide's Range`;
+      if (!inc.bands && inc.f && tIn != null && (tIn < inc.f[0] || tIn > inc.f[1])) { about = true; outside = warn(tIn); }
       if (inc.bands) {
         const t = num(c.incF);
         if (t == null) { kind = "wide"; label = `${fmtDays(days)} (Depends On The Temperature)`; }
@@ -74,10 +77,10 @@
           let b = inc.bands.find((x) => t >= x.f[0] && t <= x.f[1]);
           if (b) kind = "temp";
           else { kind = "near"; about = true; b = inc.bands.reduce((best, x) => { const dist = Math.min(Math.abs(t - x.f[0]), Math.abs(t - x.f[1])); return !best || dist < best.dist ? { x, dist } : best; }, null).x; }
-          days = b.days; label = `At ${fmtF(b.f)}: ${fmtDays(days)}`;
+          days = b.days; label = `At ${fmtF(b.f)}: ${fmtDays(days)}`; if (kind === "near") outside = warn(t);
         }
       }
-      return { kind, days, from: addDays(c.laid, days[0]), to: addDays(c.laid, days[1]), label: (about ? "About " : "") + label, about: !!about };
+      return { kind, days, from: addDays(c.laid, days[0]), to: addDays(c.laid, days[1]), label: (about ? "About " : "") + label + (outside ? ` · ${outside}` : ""), about: !!about, ...(outside ? { outside: true } : {}) };
     }
     if (realDate(c.expect)) return { kind: "manual", from: c.expect, to: c.expect, days: null, label: "Your Expected Date" };
     return { kind: "none" };

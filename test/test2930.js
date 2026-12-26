@@ -28,7 +28,8 @@ assert.strictEqual(S("2026-12-31", { days: [1, 5], mode: "earlier" }, { ...ctx, 
 assert.strictEqual(S("2026-12-31", { days: [1, 5], mode: "earlier" }, { ...ctx, every: 4 }), "2026-12-28", "every 4 = gap: moves");
 // guards: never on or before the day it was done; never makes an on-time job late
 assert.strictEqual(S("2026-12-23", { days: [1], mode: "earlier" }, { today: "2026-12-20", lastDone: "2026-12-21", every: 7 }), "2026-12-28", "Mon Dec 21 = the day done → next");
-assert.strictEqual(S("2026-12-24", { days: [1], mode: "earlier" }, { today: "2026-12-26", lastDone: "2026-12-10", every: 14 }), "2026-12-21", "already late: earlier may stay in the past");
+assert.strictEqual(S("2026-12-24", { days: [1], mode: "earlier" }, { today: "2026-12-26", lastDone: "2026-12-10", every: 14 }), "2026-12-28", "real due Dec 24 passed, Mon Dec 21 passed too: the next Mon on or after it (R5 blocker 6)");
+assert.strictEqual(S("2026-12-17", { days: [1], mode: "closest" }, { today: "2026-12-26", lastDone: "2026-12-07", every: 10 }), "2026-12-21", "late: counts from the first Mon on or after the real date");
 // the setting, cleaned, and its label
 assert.deepStrictEqual(M.maintClean({ days: [5, "1", 9, 5, 0], mode: "x" }), { days: [1, 5], mode: "closest" });
 assert.deepStrictEqual(M.maintClean(null), { days: [], mode: "closest" });

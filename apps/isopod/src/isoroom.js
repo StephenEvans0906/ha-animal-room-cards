@@ -164,7 +164,7 @@
 
   // Today while away: one card instead of the due lists
   function awayHtml(x) {
-    return `<div class="iso-card iso-away"><h2>✈️ Away Until ${esc(dayName(x.to))}</h2><p class="muted">Nothing shows as due while you're away, and reminders wait until you're back. Care due on these days shows on ${esc(dayName(addDays(x.to, 1)))}.</p><div class="iso-btns"><button class="iso-btn" data-app="awayback">I'm Back</button><button class="iso-btn" data-app="sitter">Pet Sitter Sheet</button></div></div>`;
+    return `<div class="iso-card iso-away"><h2>✈️ Away Until ${esc(dayName(x.to))}</h2><p class="muted">Nothing shows as late while you're away, and reminders wait until you're back. Care due on these days shows on ${esc(dayName(addDays(x.to, 1)))}.</p><div class="iso-btns"><button class="iso-btn" data-app="awayback">I'm Back</button><button class="iso-btn" data-app="sitter">Pet Sitter Sheet</button></div></div>`;
   }
   // Today after a trip: what happened while away (entries logged, the room), put away with Got It
   function welcomeHtml(c, x, dueN) {

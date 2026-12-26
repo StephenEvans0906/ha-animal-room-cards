@@ -22,7 +22,7 @@ const day = (d) => Date.parse(`${d}T15:00:00`);
   await at("2026-12-09"); assert.ok(!$(".awaycard")); assert.ok(feedRow("Rex"));
   // on the trip
   await at("2026-12-12");
-  assert.ok(/✈️ Away Until Dec 17/.test($(".awaycard").textContent), $("main").textContent.slice(0, 200));
+  assert.ok(/✈️ Away Until Dec 16/.test($(".awaycard").textContent), $("main").textContent.slice(0, 200));
   assert.ok(!feedRow("Bo") && !feedRow("Rex"), "nothing as late on the trip");
   assert.strictEqual(R.model.dueCount, 0);
   R.db.settings.remind = { on: true, hour: 8 };
@@ -34,7 +34,7 @@ const day = (d) => Date.parse(`${d}T15:00:00`);
   assert.ok(/Pet Sitter Dates: Dec 10 – Dec 17/.test($(".awaycard").textContent));
   await click("#toastact"); await sleep(30); assert.ok(!R.db.settings.away || R.db.settings.away.off !== "2026-12-10|2026-12-17"); assert.ok(!feedRow("Bo"));
   await click('[data-act="awayoff"]'); await click('[data-act="awayon"]');
-  assert.strictEqual(toast(), "✅ I'm Away Until Dec 17: Nothing Shows As Late"); assert.ok(!feedRow("Bo"));
+  assert.strictEqual(toast(), "✅ I'm Away Until Dec 16: Nothing Shows As Late"); assert.ok(!feedRow("Bo"));
   // the sheet, opened mid-trip, keeps the trip's dates and says what Today does
   R.openSitter(); await sleep(80);
   assert.strictEqual($("#st_from").value, "2026-12-10"); assert.strictEqual($("#st_to").value, "2026-12-17");
@@ -45,7 +45,7 @@ const day = (d) => Date.parse(`${d}T15:00:00`);
   const wb = $(".awaycard"); assert.ok(/👋 Welcome Back/.test(wb.textContent), wb.textContent);
   assert.ok(/1 thing came due while you were away \(Dec 10 – Dec 17\)\. It counts from today, not as late\./.test(wb.textContent), wb.textContent);
   assert.ok(/Feeding: Bo/.test(wb.textContent));
-  assert.ok(/Feed Due Today/.test(feedRow("Bo").textContent)); assert.ok(/Late/.test(feedRow("Rex").textContent));
+  assert.ok(/Feed Due Today/.test(feedRow("Bo").textContent)); assert.ok(/Feed Overdue Since/.test(feedRow("Rex").textContent));
   await click('[data-act="awayseen"]'); assert.strictEqual(toast(), "✅ Welcome Back Card Put Away"); assert.ok(!$(".awaycard"));
   // backup round trip keeps the settings; an old backup without them loads
   const text = await R.db.exportBackup(new Date("2026-12-17T16:00:00Z"));

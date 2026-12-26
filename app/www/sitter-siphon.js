@@ -81,9 +81,35 @@
     const ge = k === "shrimp" || k === "snail" ? 2 : 1;
     return { every: ge, skip, next: "", food, amount, src: "guide", lastFed };
   };
+  // Maintenance Days (the app's setting, window.ARC.maintDays; R5 finding 9): each meal of the trip moves as the app would
+  // move it, not only the first. From the first meal (the tank's next feed, or the first day if that's past), each next is
+  // that day + every, moved by maintSnap (counted from that meal, so nothing drifts), then past a fast day, as the card's
+  // model does. Returns the days as `on` for SitterSheet.dates, or null when nothing moves (off, Keep Exact Date, daily).
+  const mealDays = (feed, t, from, to) => {
+    const A = root && root.ARC, ms = A && A.maintDays, snap = A && A.maintSnap;
+    if (!snap || !ms || !feed.every || t.maintExact === true) return null;
+    const S = SPD();
+    const add = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+    // (no trip dates given: from the next meal for the longest trip the sheet takes)
+    if (!realDate(from) || !realDate(to)) { from = realDate(feed.next) ? feed.next : S && S.localToday ? S.localToday() : ""; if (!realDate(from)) return null; to = add(from, ((S && S.MAX_DAYS) || 60) + 1); }
+    const fast = (d) => feed.skip.includes(new Date(Date.parse(d + "T00:00:00Z")).getUTCDay());
+    if (feed.skip.length >= 7) return null;
+    let d = realDate(feed.next) && feed.next >= from ? feed.next : from;
+    for (let i = 0; i < 7 && fast(d); i++) d = add(d, 1);
+    const out = [];
+    for (let i = 0; i < 400 && d <= to; i++) {
+      out.push(d);
+      let n = snap(add(d, feed.every), ms, { today: d, lastDone: d, every: feed.every });
+      for (let j = 0; j < 7 && fast(n); j++) n = add(n, 1);
+      d = n;
+    }
+    if (!S || !S.dates) return out;
+    return JSON.stringify(S.dates({ on: out }, from, to)) === JSON.stringify(S.dates({ every: feed.every, skip: feed.skip, next: feed.next }, from, to)) ? null : out;
+  };
   // a tank → the sheet's item (photo: a data: URL or "")
-  const itemOf = (t, photo = "") => {
+  const itemOf = (t, photo = "", from, to) => {
     const k = kindOf(t), feed = feedOf(t), guide = guideOf(t);
+    if (feed.src === "you") { const on = mealDays(feed, t, from, to); if (on) feed.on = on; }
     if (feed.src === "guide") guide.unshift(k === "shrimp" || k === "snail" ? "No feeding schedule is set for this tank, so this uses the care guide's usual: a little food every 2 days." : "No feeding schedule is set for this tank, so this uses the care guide's usual: a little food once a day.");
     const temp = tempOf(t);
     return { id: txt(t.id), name: txt(t.name) || "Tank", sub: subOf(t), kind: k, photo: typeof photo === "string" ? photo : "", feed, tasks: [], checks: [], donts: [], callIf: [], guide, temp: temp || undefined };
@@ -107,6 +133,8 @@
     const extra = () => (cache && (!SPD().isEmpty(cache) || cache.from || cache.skip.length) ? { sitter: cache } : null);
     // a restored backup's sitter settings (a backup without them keeps the phone's)
     const restore = async (raw) => { if (!isObj(raw)) return false; await save(raw); return true; };
+    // read sitter.json again (Undo Last Import put an older copy of the file back)
+    const reload = () => { loading = null; cache = null; return load(); };
     const tanks = () => { const c = D.card && D.card(); try { return (c && c._model && c._model().tanks) || []; } catch (e) { return []; } };
     const photoOf = async (t) => {
       const P = root && root.ARC && root.ARC.photos;
@@ -151,7 +179,7 @@
     const host = {
       app: "Siphon", word: "Tanks", one: "Tank", vetLabel: "Fish Store Or Vet",
       items: () => listOf(tanks()),
-      item: async (id) => { const t = tanks().find((x) => String(x.id) === String(id)); return t ? itemOf(t, await photoOf(t)) : null; },
+      item: async (id, from, to) => { const t = tanks().find((x) => String(x.id) === String(id)); return t ? itemOf(t, await photoOf(t), from, to) : null; },
       load: async () => fromAway(await load()), save,
       sharePdf: async (o) => { const S = root && root.ARC && root.ARC.sharePdf; return S ? S({ ...o, mode: "share" }) : download(o.name, o.base64, "application/pdf"); },
       sharePng: async (o) => { const S = root && root.ARC && root.ARC.sharePng; return S ? S({ ...o, mode: "share" }) : download(o.name, o.base64, "image/png"); },
@@ -171,7 +199,7 @@
       document.head.appendChild(st);
     };
     const open = async (only) => { fixCss(); await load(); return SPD().open(host, only ? { only: String(only) } : {}); };
-    return { load, save, extra, restore, open, host, back: () => SPD().back(), isOpen: () => !!(SPD() && SPD().isOpen()), cached: () => cache };
+    return { load, save, extra, restore, reload, open, host, back: () => SPD().back(), isOpen: () => !!(SPD() && SPD().isOpen()), cached: () => cache };
   }
   return { FILE, kindOf, subOf, tempOf, feedOf, itemOf, listOf, guideOf, create };
 });

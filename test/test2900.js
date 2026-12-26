@@ -25,8 +25,10 @@ const { boot } = require("./suprun-rig.js");
   assert.strictEqual(snap("2026-12-30", { days: [1, 5], mode: "closest" }, ctx), "2026-12-28", "Wed: Mon 2 back, Fri 2 ahead → Mon");
   // never on or before the day it was done
   assert.strictEqual(snap("2026-12-23", { days: [1], mode: "earlier" }, { today: "2026-12-22", lastDone: "2026-12-21", every: 7 }), "2026-12-28");
-  // a late job may move earlier (it was late anyway)
-  assert.strictEqual(snap("2026-12-17", { days: [1], mode: "closest" }, { today: "2026-12-26", lastDone: "2026-12-07", every: 10 }), "2026-12-14");
+  // a late job counts from the first maintenance day on or after its real due date (never from an earlier one)
+  assert.strictEqual(snap("2026-12-17", { days: [1], mode: "closest" }, { today: "2026-12-26", lastDone: "2026-12-07", every: 10 }), "2026-12-21");
+  // a passed maintenance day rolls on (R5 blocker 6): real Tue Dec 22, Mon only Closest, seen on Thu Dec 24 → Mon Dec 28
+  assert.strictEqual(snap("2026-12-22", { days: [1], mode: "closest" }, { today: "2026-12-24", lastDone: "2026-12-15", every: 7 }), "2026-12-28");
   // gap: Mon only 7, Mon + Fri 4; every below the gap keeps the date exact
   assert.strictEqual(M.gap([1]), 7); assert.strictEqual(M.gap([1, 5]), 4); assert.strictEqual(M.gap([1, 3, 5]), 3);
   assert.strictEqual(snap("2026-12-31", { days: [1, 5], mode: "earlier" }, { ...ctx, every: 3 }), "2026-12-31", "every 3 < gap 4");

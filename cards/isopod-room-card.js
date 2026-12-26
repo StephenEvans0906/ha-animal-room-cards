@@ -1628,12 +1628,15 @@ class IsopodRoomCard extends RoomCardBase {
   // what is due on each of the next `days` days (overdue counts on today), for the header, reminders and a widget:
   // [{date, named: ["Misting: Rubber Ducky, Zebra", …], items: [{bin, kind, late}]}]
   dueSchedule(days = 14) {
-    const today = todayStr(), live = this._model().bins.filter((b) => !b._d.archived), out = [];
+    // (Maintenance Days on: a later day lists what the app will show as due that day if nothing is tended before, worked
+    // out as that day, so a missed care day's job comes back on the care day it rolls on to; R5 blocker 5)
+    const today = todayStr(), live = this._model().bins.filter((b) => !b._d.archived), out = [], mOn = maintOn(maintSet());
     for (let i = 0; i < days; i++) {
       const date = addDays(today, i), items = [];
       for (const b of live) for (const [k, , word] of SCHED) {
         let x = null; try { x = dueOf(b, k, today); } catch (e) { x = null; }
         if (!x) continue;
+        if (mOn && i > 0 && (x.last || k !== "mist")) { let y = null; try { y = dueOf(b, k, date); } catch (e) { y = null; } if (y && y.next === date) items.push({ bin: b.summary, kind: word, late: 0 }); continue; }
         const on = x.next <= today ? today : x.next;
         if (on === date) items.push({ bin: b.summary, kind: word, late: Math.max(0, x.late) });
       }

@@ -883,6 +883,7 @@
   // Import is put back as it was if it fails, and the sync memory is only changed once the import has worked.
   async function replaceEverything(parsed) {
     let oldCopy = null, copied = false, saved = false, same = false, prePhone = null, oldPhone = null;
+    const files = await sideFiles(); // (Maintenance Days and the Pet Sitter Sheet's settings: a restore changes them too)
     {
       oldCopy = await store.backend.read(SyncFiles.IMPORT_FILE).catch(() => null);
       // keep a copy of what's on the phone first, so the import can be undone (Phone Data → Undo Last Import). But when
@@ -891,7 +892,7 @@
       let old = null; try { old = oldCopy ? JSON.parse(oldCopy) : null; } catch (e) { old = null; }
       same = !!(old && old.phone && old.result && old.result === listsPrint(store.lists));
       if (same) { prePhone = {}; for (const n of Object.keys(store.lists)) prePhone[n] = Array.isArray(store.lists[n]) ? store.lists[n].slice() : store.lists[n]; oldPhone = old.phone; } // (a copy: load() refills the lists)
-      if (!same) await store.backend.write(SyncFiles.IMPORT_FILE, store.isEmpty() ? "" : JSON.stringify({ at: Date.now(), phone: store.lists, why: "import" }));
+      if (!same) await store.backend.write(SyncFiles.IMPORT_FILE, store.isEmpty() ? "" : JSON.stringify({ at: Date.now(), phone: store.lists, why: "import", files }));
       copied = true; saved = same || !store.isEmpty();
     }
     let counts;
@@ -912,7 +913,7 @@
     // the older copy was kept, but it holds just what this import brought back (Restore → Undo Last Import → Restore the same
     // backup): then the phone as it was is the data only the copy can keep, so it is saved instead (D1 #2, test2501)
     if (same && oldPhone && prePhone && ["tanks", "log", "supplies"].some((n) => Array.isArray(prePhone[n]) && prePhone[n].length) && contentPrint(oldPhone) === contentPrint(store.lists)) {
-      await store.backend.write(SyncFiles.IMPORT_FILE, JSON.stringify({ at: Date.now(), phone: prePhone, why: "import" }));
+      await store.backend.write(SyncFiles.IMPORT_FILE, JSON.stringify({ at: Date.now(), phone: prePhone, why: "import", files }));
     }
     const limited = await enforceFreeLimit().catch(() => 0);
     await markResult();
@@ -920,6 +921,24 @@
     if (sitter && parsed.sitter) await sitter.restore(parsed.sitter).catch((e) => noteProblem(`Error: Pet Sitter Sheet settings not restored: ${(e && e.message) || e}`)); // (a backup without them keeps the phone's)
     dataDamaged = false; // the phone now holds a backup that was read whole
     return { counts, saved, limited };
+  }
+  // The phone's own settings files that a restore replaces besides the lists (R5 finding 7): kept with the copy for Undo
+  // Last Import (and Put Back Before Undo) as {name: text, or null when the file was never saved}, and put back with it.
+  const SIDE_FILES = [MAINT_FILE, "sitter.json"];
+  async function sideFiles() {
+    const o = {};
+    for (const f of SIDE_FILES) { let t = null; try { t = await store.backend.read(f); } catch (e) { t = null; } o[f] = typeof t === "string" && t ? t : null; }
+    return o;
+  }
+  async function putSideFiles(files) {
+    if (!files || typeof files !== "object") return; // (a copy from an older build: the settings stay as they are)
+    for (const f of SIDE_FILES) {
+      if (!(f in files)) continue;
+      const t = typeof files[f] === "string" ? files[f] : "";
+      await store.backend.write(f, t);
+      if (f === MAINT_FILE) { let v = null; try { v = t ? JSON.parse(t) : null; } catch (e) { v = null; } maintPut(v); }
+      else if (sitter && sitter.reload) await sitter.reload().catch(() => {});
+    }
   }
   // fingerprint of the phone's lists, and "what the last import / restore made" kept with the undo copy
   const listsPrint = (l) => FishStore.hashText(JSON.stringify([l.tanks, l.log, l.supplies, l.deleted]));
@@ -2075,11 +2094,13 @@
       const c = await lockRun(async () => {
         // a safety copy of the phone first (anything logged since the copy would otherwise be gone): ↩️ Put Back Before Undo
         // (with the copy being undone to as `undoOf` until the restore is saved: see fixUndoCopy)
-        const safety = store.isEmpty() ? null : JSON.stringify({ at: Date.now(), phone: store.lists, why: "undo", ...(restoreFile === SyncFiles.IMPORT_FILE ? { undoOf: snap } : {}) });
+        const imp = restoreFile === SyncFiles.IMPORT_FILE, files = imp && await sideFiles();
+        const safety = store.isEmpty() ? null : JSON.stringify({ at: Date.now(), phone: store.lists, why: "undo", ...(imp ? { undoOf: snap, files } : {}) });
         if (safety) await store.backend.write(SyncFiles.IMPORT_FILE, safety);
         let n;
         try { n = await store.restoreLists(snap.phone); }
         catch (e) { if (safety && restoreFile === SyncFiles.IMPORT_FILE) await store.backend.write(SyncFiles.IMPORT_FILE, JSON.stringify(snap)).catch(() => {}); throw e; }
+        if (imp) await putSideFiles(snap.files).catch((e) => noteProblem(`Error: Maintenance Days / Pet Sitter Sheet settings not put back: ${(e && e.message) || e}`));
         if (why !== "sync") limited = await enforceFreeLimit().catch(() => 0);
         // Undo Last Import: the restored phone is what's right, so the next sync (which asks first) makes Home Assistant match it.
         // Undo Last Sync: forget the last sync, so the next one shows its plan first. Written only after the restore worked.

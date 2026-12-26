@@ -51,7 +51,11 @@
     const inP = (l) => l.d.date >= from;
     const id = [["Species", a.species], ["Morph", a.morph], ["Hets", a.hets], ["Sex", a.sex], ["Type", TYPE[a.group] || ""], ["Life Stage", STAGE[a.stage] || ""]];
     if (realDate(a.hatched)) id.push(["Hatched", `${date(a.hatched)} (Age ${span(a.hatched, today) || "Under A Day"})`]);
-    if (realDate(a.acquired)) id.push(["Owned Since", `${date(a.acquired)} (${span(a.acquired, today) || "Today"})`]);
+    // (an Acquired date later than the animal's own log, e.g. set to today on an animal with months of history: the
+    // earliest log date, so the sheet never says "Owned Since … (Today)" above that history; R5 finding 13)
+    const firstLog = (a.logs || []).map((l) => l && l.d && l.d.date).filter((d) => realDate(d) && d <= today).sort()[0] || "";
+    const owned = realDate(a.acquired) && firstLog && firstLog < a.acquired ? firstLog : a.acquired;
+    if (realDate(owned)) id.push(["Owned Since", `${date(owned)} (${span(owned, today) || "Today"})`]);
     else if (str(a.acquired)) id.push(["Owned Since", str(a.acquired)]);
     id.push(["Breeder / Source", a.source]);
     const ws = (a.weights || []).filter((w) => realDate(w.date) && w.date <= today);

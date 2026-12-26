@@ -24,7 +24,8 @@ eq({ days: [1, 5], mode: "earlier" }, "2026-12-31", "2026-12-28", { ...C, every:
 eq({ days: [1], mode: "later" }, "2026-12-28", "2026-12-28", C, "due on a maintenance day stays");
 // ---- guards ----
 eq({ days: [1], mode: "earlier" }, "2026-12-27", "2026-12-28", { today: "2026-12-20", lastDone: "2026-12-21", every: 7 }, "prev Mon Dec 21 is the day it was done → next");
-eq({ days: [1], mode: "closest" }, "2026-12-22", "2026-12-21", { today: "2026-12-24", lastDone: "2026-12-15", every: 7 }, "already late: may move earlier (later = more late)");
+eq({ days: [1], mode: "closest" }, "2026-12-22", "2026-12-28", { today: "2026-12-24", lastDone: "2026-12-15", every: 7 }, "real date passed, Mon Dec 21 passed: rolls on to Mon Dec 28 (R5 blocker 6)");
+eq({ days: [1], mode: "closest" }, "2026-12-17", "2026-12-21", { today: "2026-12-26", lastDone: "2026-12-07", every: 10 }, "late: counts from the first Mon on or after the real date");
 eq({ days: [4], mode: "closest" }, "2026-12-26", "2026-12-24", { today: "2026-12-24", lastDone: "2026-12-19", every: 7 }, "closest can land today");
 // ---- the helpers ----
 check(JSON.stringify(L.maintNorm({ days: [5, "1", 9, 1, 0, 2.5], mode: "sideways" })) === JSON.stringify({ days: [1, 5], mode: "closest" }), "maintNorm: weekdays 1-7, sorted, no repeats; an unknown mode is Closest");

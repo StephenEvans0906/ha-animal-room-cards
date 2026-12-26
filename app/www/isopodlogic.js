@@ -327,17 +327,22 @@ const isoWd = (s) => ((new Date(dnum(s)).getUTCDay() + 6) % 7) + 1;
 // the longest wait between two maintenance days around the week (Mon only → 7; Mon + Fri → 4)
 const maintGap = (days) => { if (!days.length) return 0; let g = days[0] + 7 - days[days.length - 1]; for (let i = 1; i < days.length; i++) g = Math.max(g, days[i] - days[i - 1]); return g; };
 // due: the real due date (from the day the job was last done); ctx {today, lastDone, every, exact} → "YYYY-MM-DD"
-const maintSnap = (due, set, ctx = {}) => {
-  if (typeof due !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(due) || !isFinite(dnum(due))) return due;
-  const s = maintNorm(set); if (!s.days.length || s.days.length >= 7 || (ctx && ctx.exact)) return due;
-  const every = +(ctx && ctx.every); if (every > 0 && every < maintGap(s.days)) return due; // (daily or every-few-days jobs stay exact)
+// A missed care day rolls the job forward to the first care day on or after its real due date, and it stays there; it
+// turns late only once that day has passed. Odd inputs (tests 3050-3099, same in all three apps): every 0, missing or not
+// a number → no gap rule; a null ctx → {}; an impossible date → returned unchanged; a lastDone / today that isn't a date is ignored.
+const maintSnap = (due, set, ctx) => {
+  const c = ctx && typeof ctx === "object" ? ctx : {};
+  if (!realDate(due)) return due;
+  const s = maintNorm(set); if (!s.days.length || s.days.length >= 7 || c.exact) return due;
+  const every = (typeof c.every === "number" || typeof c.every === "string") && c.every !== "" ? Number(c.every) : NaN;
+  if (every > 0 && every < maintGap(s.days)) return due; // (daily or every-few-days jobs stay exact)
   const on = (d) => s.days.includes(isoWd(d));
   let prev = due, next = due;
   for (let i = 0; i < 7 && !on(prev); i++) prev = addDays(prev, -1);
   for (let i = 0; i < 7 && !on(next); i++) next = addDays(next, 1);
   let r = s.mode === "earlier" ? prev : s.mode === "later" ? next : Math.round((dnum(due) - dnum(prev)) / DAY) <= Math.round((dnum(next) - dnum(due)) / DAY) ? prev : next;
-  if (ctx.lastDone && r <= ctx.lastDone) r = next; // never due on the day it was done, or before
-  if (ctx.today && r < ctx.today && due >= ctx.today) r = next; // never make a job late that isn't
+  if (realDate(c.lastDone) && r <= c.lastDone) r = next; // never due on the day it was done, or before
+  if (realDate(c.today) && r < c.today) r = next; // a passed care day rolls on to the one on or after the real date
   return r;
 };
 const MAINT_WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];

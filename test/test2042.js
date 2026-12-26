@@ -60,7 +60,7 @@ const EXTRA = ["app/www/habits.js", "app/www/sitter.js", "app/www/sitter-siphon.
   c.appTab("today"); await h.render();
   const ban = h.R(".awy.awynow");
   assert.ok(ban, "the away card");
-  assert.strictEqual(ban.querySelector("h2").textContent, "✈️ Away · Back Dec 23");
+  assert.strictEqual(ban.querySelector("h2").textContent, "✈️ Away Until Dec 22");
   assert.strictEqual(h.sq(ban.querySelector(".small").textContent), "Whole Room · Beach · Back In 3d");
   assert.ok(!/Overdue/.test(h.R("#today").textContent), "nothing says Overdue");
   assert.ok(h.RA("#today .task:not(.tgroup)").some((x) => /· Sitter/.test(x.textContent)), "a row says Sitter (a group of several tanks opens to rows that do)");
@@ -105,7 +105,7 @@ const EXTRA = ["app/www/habits.js", "app/www/sitter.js", "app/www/sitter-siphon.
   // a trip coming soon: a quiet line on Today that opens Away Dates
   await A.save(c, "", { from: "2026-12-27", to: "2026-12-30", room: true }); await h.tick(80); await h.render();
   const soon = h.R(".awy.awysoon button");
-  assert.ok(soon && h.sq(soon.textContent) === "✈️ Away Dec 27 – Dec 30 · Whole Room", soon && soon.textContent);
+  assert.ok(soon && h.sq(soon.textContent) === "✈️ Away Dec 27 – Dec 29 · Whole Room", soon && soon.textContent);
   assert.ok(c.dueSchedule(14).every((x) => x.date < "2026-12-27" || x.date >= "2026-12-30"), "no reminders on those days (Dec 30 is the first day home)");
   console.log("test2042 ok");
   process.exit(0);

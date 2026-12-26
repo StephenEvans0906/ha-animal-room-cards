@@ -169,6 +169,7 @@
         <p class="muted" style="margin:12px 0 0">Move Due Dates</p>
         <div class="mdseg" role="group" aria-label="Move Due Dates">${[["earlier", "Earlier"], ["closest", "Closest"], ["later", "Later"]].map(([k, t]) => `<button type="button" data-mm="${k}" aria-pressed="${pick.mode === k}">${t}</button>`).join("")}</div>
         <p class="muted">Jobs still follow their schedules; their due dates move to these days.</p>
+        <p class="muted" id="md_one">With one day a week, a 10-day job lands every 1 or 2 weeks.</p>
         <button class="btn primary" id="mdsave">Save</button>`);
       document.querySelectorAll("#sheetbody [data-md]").forEach((b) => { b.onclick = () => { const n = +b.dataset.md; pick.days = pick.days.includes(n) ? pick.days.filter((x) => x !== n) : pick.days.concat(n).sort((a, c) => a - c); b.setAttribute("aria-pressed", String(pick.days.includes(n))); }; });
       document.querySelectorAll("#sheetbody [data-mm]").forEach((b) => { b.onclick = () => { pick.mode = b.dataset.mm; document.querySelectorAll("#sheetbody [data-mm]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.mm === pick.mode))); }; });

@@ -312,7 +312,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const recent = [...m.sales.map((e) => ({ ...e, _in: true })), ...m.spends].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (+b.sortKey || 0) - (+a.sortKey || 0) || ((b.item && b.item._idx) || 0) - ((a.item && a.item._idx) || 0)).slice(0, 8);
     const fm = ARC.fmtMoney || ((v) => `$${(+v || 0).toFixed(2)}`);
     const body = `${card._moneyTileHtml({ sales: m.sales, spends: m.spends, slim: false })}
-      <div class="iso-btns" style="margin:12px 0"><button class="iso-btn" id="buyopen">🧾 Purchase</button><button class="iso-btn" id="saleopen">💵 Sale / Trade</button></div>
+      <div class="iso-btns" style="margin:12px 0"><button class="iso-btn" id="buyopen">🧾 Purchase</button><button class="iso-btn" id="saleopen">💵 Sale Or Trade</button></div>
       ${has ? `<div class="iso-card"><h2>Latest</h2>${recent.map((e) => `<div class="iso-row"><span class="nm">${esc(e.what || (e.noTank ? "General" : e.entity) || "Entry")}<small>${esc([e.date ? (ARC.prettyShort ? ARC.prettyShort(e.date) : e.date) : "", e.what && !e.noTank ? e.entity : "", e.buyer || e.seller || "", e.isTrade ? "Trade" : ""].filter(Boolean).join(" · "))}</small></span><b class="${e._in ? "pos" : "neg"}">${e.isTrade && !(+e.price) ? "" : e._in ? "+" : "−"}${esc(e.isTrade && !(+e.price) ? "Trade" : fm(+e.price || 0))}</b></div>`).join("")}<button class="iso-btn wide" id="moneyopen2">See All Money ›</button></div>`
         : emptyHtml("💰", "No Money Logged Yet", "Log what you buy (cultures, supplies, food) and what you sell or trade, and the totals for the month and year show here.")}`;
     return bar(card, "Money", "") + `<div class="iso-wrap">${body}${X() ? X().moneyRowHtml(card, c) : ""}</div>`;
@@ -355,7 +355,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     return `<div class="overlay iso-sheet" id="isosheetov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="isosheett"><div class="mhead"><div class="mtitle" id="isosheett" tabindex="-1">What Happened?</div><button class="x" id="isosheetx" aria-label="Close">✕</button></div>
       <div class="muted" style="margin:2px 0 8px">Pick a colony to mist, feed, count, split or note something.</div>
       <div class="iso-chips">${c.live.map((b) => `<button data-open="${esc(b.summary)}">${esc(b.summary)}</button>`).join("")}</div>
-      <div class="iso-btns" style="margin-top:14px"><button class="iso-btn" id="isobuy">🧾 Purchase</button><button class="iso-btn" id="isosale">💵 Sale / Trade</button><button class="iso-btn" id="isotend" ${st(card).tendingAll ? "disabled" : ""}>💧 Tend All</button><button class="iso-btn" id="isoadd">🌱 Add Species</button><button class="iso-btn" data-isotool="cull">🧮 Cull Or Sell Out</button><button class="iso-btn" data-isotool="split">✂️ Split Into New Bins</button></div>
+      <div class="iso-btns" style="margin-top:14px"><button class="iso-btn" id="isobuy">🧾 Purchase</button><button class="iso-btn" id="isosale">💵 Sale Or Trade</button><button class="iso-btn" id="isotend" ${st(card).tendingAll ? "disabled" : ""}>💧 Tend All</button><button class="iso-btn" id="isoadd">🌱 Add Species</button><button class="iso-btn" data-isotool="cull">🧮 Cull Or Sell Out</button><button class="iso-btn" data-isotool="split">✂️ Split Into New Bins</button></div>
     </div></div>`;
   }
 
