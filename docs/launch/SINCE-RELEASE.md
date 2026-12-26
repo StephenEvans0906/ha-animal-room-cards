@@ -1,13 +1,17 @@
 # Since The Last Store Release
 
-Made by `node scripts/since-release.js` on 2026-12-26 at `dc6f5b6d`. Each list is what that store's users don't have yet. Commits that only touch tests, docs or CI, and merges, are left out.
+Made by `node scripts/since-release.js` on 2026-12-26 at `3368fbc8`. Each list is what that store's users don't have yet. Commits that only touch tests, docs or CI, and merges, are left out.
 
 ## Siphon
 
 ### Google Play: last 1.0.8 (versionCode 8), Closed testing, from `e2ac8b8` on 2026-12-24 (Live to closed testers)
 
-105 user-facing commits since:
+109 user-facing commits since:
 
+- 2026-12-26 `63b09177` Maintenance Days: show a changed rhythm on schedule lines; Corkbark trip ranges end on the last day away
+- 2026-12-26 `d4b1ac38` Leaflitter Mixed Bin (Cleanup Crew): opt-in mixed bins take any species; their animals go only into Mixed bins; off only while one kind came in; not on the Available List or waitlist; isoLog, isopod_add and the HA prompt honor it (tests 3007, 3008)
+- 2026-12-26 `4d1ef063` R5 Maintenance Days fixes: stable snap, later days worked out as that day, Undo Last Import keeps settings
+- 2026-12-26 `5139621c` Leaflitter Keep Lines Pure (Duet R5 blockers 1-4, findings 10, 11, 12, 16)
 - 2026-12-26 `80eec435` Leaflitter: Maintenance Days (due dates move onto chosen weekdays; Keep Exact Date per bin; tests 2960-2962)
 - 2026-12-26 `47be5e04` Siphon: Maintenance Days (due dates move onto chosen weekdays; Keep Exact Date per tank; tests 2900-2902)
 - 2026-12-26 `cdb7bb6c` Leaflitter: lines and species never mixed (Duet D6 B1-B5, #6, #7, #8, #10, #12-#14)
@@ -114,10 +118,14 @@ Made by `node scripts/since-release.js` on 2026-12-26 at `dc6f5b6d`. Each list i
 - 2026-12-24 `b695030d` Update 1: Share Tank names saltwater and brackish tanks; wording points at More → Backup & Restore
 - 2026-12-24 `ff1e3c35` Android billing: Play's pending state is "2"; honest subscription line; payment hint on lapse (test720)
 
-### App Store: last 1.0 (build 5010), from `096de95` on 2026-12-24 (In App Review)
+### App Store: last 1.0 (build 5010), from `096de95` on 2026-12-24 (Released on the App Store 2026-12-26 (approved and released by Stephen ~12:12 PM AZ))
 
-111 user-facing commits since:
+115 user-facing commits since:
 
+- 2026-12-26 `63b09177` Maintenance Days: show a changed rhythm on schedule lines; Corkbark trip ranges end on the last day away
+- 2026-12-26 `d4b1ac38` Leaflitter Mixed Bin (Cleanup Crew): opt-in mixed bins take any species; their animals go only into Mixed bins; off only while one kind came in; not on the Available List or waitlist; isoLog, isopod_add and the HA prompt honor it (tests 3007, 3008)
+- 2026-12-26 `4d1ef063` R5 Maintenance Days fixes: stable snap, later days worked out as that day, Undo Last Import keeps settings
+- 2026-12-26 `5139621c` Leaflitter Keep Lines Pure (Duet R5 blockers 1-4, findings 10, 11, 12, 16)
 - 2026-12-26 `80eec435` Leaflitter: Maintenance Days (due dates move onto chosen weekdays; Keep Exact Date per bin; tests 2960-2962)
 - 2026-12-26 `47be5e04` Siphon: Maintenance Days (due dates move onto chosen weekdays; Keep Exact Date per tank; tests 2900-2902)
 - 2026-12-26 `cdb7bb6c` Leaflitter: lines and species never mixed (Duet D6 B1-B5, #6, #7, #8, #10, #12-#14)

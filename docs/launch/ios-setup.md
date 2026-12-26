@@ -138,3 +138,4 @@ These steps haven't been tried yet, and its buttons may be named a little differ
   siphon_pro_monthly and the Siphon Pro group. Manual release. Sandbox purchase of Yearly worked on Stephen's iPhone; the
   7-day intro offer was missing and was added afterwards (can't be re-tested on his account). Small Business Program
   enrollment submitted. Privacy Policy URL set on App Privacy. After release: set APP_STORE_APP_ID on GitHub (section 10).
+- 2026-12-26 ~12:12 PM AZ: Apple approved 1.0 (build 5010); Stephen tapped Release This Version (Ready for Distribution). Next: 1.0.1 from main (store/ios/release-1.0.1.md).
