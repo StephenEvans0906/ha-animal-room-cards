@@ -474,6 +474,7 @@
       ${row("journal", "journal", "Tank Journal", "", P.active ? "" : '<span class="pro">PRO</span>')}
       ${window.ARC && window.ARC.AWAY ? row("away", "today", "Away Dates", awaySub()) : ""}
       ${sitter ? row("sitter", "sitter", "Pet Sitter Sheet", "Feeding Days And Contacts For A Trip") : ""}
+      ${row("maint", "today", "Maintenance Days", maintSub())}
       ${row("calc", "calc", "Calculators", "Water Change, Dosing, Volume")}
       ${row("tips", "sparkle", "Quick Tips", "")}
       ${row("help", "help", "Help & Feedback", "Report A Problem, Send An Idea")}
@@ -508,12 +509,39 @@
   const sitter = window.SiphonSitter && window.SitterSheet ? window.SiphonSitter.create({ backend: store.backend, card: () => card, toast: (m) => toast({ message: m }), problem: (m) => noteProblem(m) }) : null;
   if (sitter) {
     sitter.load().catch(() => {});
-    window.ARC = window.ARC || {}; window.ARC.fishBackupExtra = () => sitter.extra();
     document.addEventListener("click", (e) => {
       const b = (e.composedPath ? e.composedPath() : []).find((el) => el && el.dataset && el.dataset.sitter != null);
       if (b) sitterOpen(b.dataset.sitter);
     });
   }
+  // ---- Maintenance Days (free; More → Maintenance Days opens the card's screen, _mdHtml; the rule is the card's MAINT /
+  // maintSnap): the weekdays tank work is done on; due dates move onto them. Kept in the phone's data folder as
+  // maintdays.json, goes into every backup as `maint` (backupExtra: Full Backup, the weekly copy, Cloud Backup) and comes
+  // back with a restore. Not sent to Home Assistant (sync moves the four lists only), so the dashboard's dates don't move. ----
+  const MAINT_FILE = "maintdays.json";
+  let maintSaved = null; // what maintdays.json holds ({days, mode}), null when it was never saved
+  const maintClean = (x) => {
+    const o = x && typeof x === "object" ? x : {};
+    const days = Array.isArray(o.days) ? [...new Set(o.days.map(Number).filter((d) => Number.isInteger(d) && d >= 1 && d <= 7))].sort((a, b) => a - b) : [];
+    return { days, mode: ["earlier", "closest", "later"].includes(o.mode) ? o.mode : "closest" };
+  };
+  const maintPut = (x) => {
+    maintSaved = x ? maintClean(x) : null;
+    window.ARC = window.ARC || {}; window.ARC.maintDays = maintSaved && maintSaved.days.length ? maintSaved : null;
+    try { if (card && card._render) card._render(); } catch (e) {}
+    try { remLater(); } catch (e) {} // (the widget and the phone reminders follow the moved dates)
+  };
+  window.ARC = window.ARC || {};
+  window.ARC.maintSave = async (set) => { const c = maintClean(set); await store.backend.write(MAINT_FILE, JSON.stringify(c)); maintPut(c); return c; };
+  (async () => { try { const t = await store.backend.read(MAINT_FILE); if (t) maintPut(JSON.parse(t)); } catch (e) { noteProblem(`Error: Maintenance Days: ${(e && e.message) || e}`); } })();
+  const maintSub = () => { const m = window.ARC.maintDays, DN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]; return m && m.days.length < 7 ? `${m.days.map((d) => DN[d - 1]).join(", ")} · ${m.mode[0].toUpperCase()}${m.mode.slice(1)}` : "Due Dates On The Days You Do Tank Work"; };
+  function maintOpen() {
+    if (!startCard() || !card._mdOpen) { toast({ message: "⏳ Still Opening: Try Again In A Moment" }); return; }
+    navGo("tanks"); card._mdOpen(); moreBack = { grp: "", modal: "maintdays" };
+  }
+  // what the backups carry besides the lists: the Pet Sitter Sheet's settings and Maintenance Days
+  const backupExtra = () => { const o = { ...((sitter && sitter.extra()) || {}), ...(maintSaved ? { maint: maintSaved } : {}) }; return Object.keys(o).length ? o : null; };
+  window.ARC.fishBackupExtra = backupExtra;
   function sitterOpen(only) {
     if (!sitter) return;
     if (!startCard()) { toast({ message: "⏳ Still Opening: Try Again In A Moment" }); return; }
@@ -537,6 +565,7 @@
     if (k === "studio") { studioOpen(); return; }
     if (k === "sitter") { sitterOpen(); return; }
     if (k === "away") { awayOpen(); return; }
+    if (k === "maint") { maintOpen(); return; }
     if (k === "journal") { $("jnopen").click(); moreBack = { grp: "", modal: "journal" }; return; }
     moreGo(k);
   }
@@ -887,6 +916,7 @@
     }
     const limited = await enforceFreeLimit().catch(() => 0);
     await markResult();
+    if (parsed.maint) await window.ARC.maintSave(parsed.maint).catch((e) => noteProblem(`Error: Maintenance Days not restored: ${(e && e.message) || e}`)); // (a backup without them keeps the phone's)
     if (sitter && parsed.sitter) await sitter.restore(parsed.sitter).catch((e) => noteProblem(`Error: Pet Sitter Sheet settings not restored: ${(e && e.message) || e}`)); // (a backup without them keeps the phone's)
     dataDamaged = false; // the phone now holds a backup that was read whole
     return { counts, saved, limited };
@@ -2342,7 +2372,7 @@
   const AUTO_FILE = "auto-backup.json", AUTO_PREV = "auto-backup.prev.json", AUTO_TRY = "fishroom/pref.autoBackupTry", WEEK = 7 * 86400000;
   // (the sample tank isn't kept in it: it is made up, and Remove Sample Tank must leave no copy behind)
   const kitOut = (name) => { const p = kitTanks().length ? kitParts() : null; if (!p) return store.lists[name]; const skip = new Set(p[name].map((it) => it.uid)); return store.lists[name].filter((it) => !skip.has(it.uid)); };
-  const autoDoc = () => JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: FishStore.BACKUP_VERSION, exported: new Date().toISOString(), ...((sitter && sitter.extra()) || {}), lists: { tanks: kitOut("tanks"), log: kitOut("log"), supplies: store.lists.supplies, notes: [], deleted: store.lists.deleted }, ...(window.ARC && window.ARC.PLANS && window.ARC.PLANS.all().length ? { plans: window.ARC.PLANS.all() } : {}) }, null, 2);
+  const autoDoc = () => JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: FishStore.BACKUP_VERSION, exported: new Date().toISOString(), ...(backupExtra() || {}), lists: { tanks: kitOut("tanks"), log: kitOut("log"), supplies: store.lists.supplies, notes: [], deleted: store.lists.deleted }, ...(window.ARC && window.ARC.PLANS && window.ARC.PLANS.all().length ? { plans: window.ARC.PLANS.all() } : {}) }, null, 2);
   // latest: the main copy, or the ".new" copy written just before it if the main one was cut off mid-write; older: the one before
   const autoStamp = async (which = "latest") => {
     for (const f of which === "older" ? [AUTO_PREV] : [AUTO_FILE, `${AUTO_FILE}.new`]) {
@@ -2448,7 +2478,7 @@
   // Back Up Now was tapped (the "hold"), so a new phone never overwrites the old phone's backup. ----
   const FB = P.SiphonBackup && window.SiphonFolderBackup ? P.SiphonBackup : null;
   const folder = FB ? SiphonFolderBackup.create({
-    plugin: FB, store, keep: (name) => kitOut(name), extra: () => (sitter && sitter.extra()) || null, hashText: FishStore.hashText, photos: () => (window.ARC && window.ARC.photos) || null,
+    plugin: FB, store, keep: (name) => kitOut(name), extra: () => backupExtra(), hashText: FishStore.hashText, photos: () => (window.ARC && window.ARC.photos) || null,
     isPro: () => !!window.SiphonPro.active, unsafe: () => autoUnsafe(null), note: noteProblem, onStatus: () => fbShow(),
   }) : null;
   let fbBusy = false, fbPicking = false, fbChoosing = false, fbOffArmed = -Infinity, fbOffTimer = null, fbWarned = "";

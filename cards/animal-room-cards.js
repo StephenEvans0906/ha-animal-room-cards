@@ -402,6 +402,46 @@ const SEASON = (() => {
   return { MON, MONTHS, clean, of, runs, every, nextOn, runStart, next, monthsTxt, txt, offTxt };
 })();
 window.ARC.SEASON = SEASON;
+// Maintenance Days (free; the Siphon app's More → Maintenance Days; tests 2900-2929): weekdays the keeper does tank work
+// on ({days: ISO weekdays 1-7, Mon = 1; mode: earlier | closest | later}). Jobs keep their intervals; only where a due
+// date lands moves onto one of those days. The due date is always worked out first from the day the job was really done
+// (SEASON.next), then moved, so nothing drifts. No days or all 7: nothing moves. A job that comes round more often than
+// the longest gap between the days (daily feeding, every 3 days with Mon only) stays exact, as does a tank with Keep
+// Exact Date (maintExact). Never moved: treatments, quarantine, cycling, supply run-out, one-off dates.
+// The app keeps the setting in the phone's data folder (maintdays.json, in every backup) and gives it to the card as
+// window.ARC.maintDays; the dashboard has none, so nothing moves there.
+const MAINT = (() => {
+  const DN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], MODES = ["earlier", "closest", "later"];
+  const MODE_TXT = { earlier: "Earlier", closest: "Closest", later: "Later" };
+  const clean = (x) => {
+    if (!x || typeof x !== "object") return { days: [], mode: "closest" };
+    const days = Array.isArray(x.days) ? [...new Set(x.days.map(Number).filter((d) => Number.isInteger(d) && d >= 1 && d <= 7))].sort((a, b) => a - b) : [];
+    return { days, mode: MODES.includes(x.mode) ? x.mode : "closest" };
+  };
+  const on = (x) => { const c = clean(x); return c.days.length > 0 && c.days.length < 7; };
+  const iso = (d) => new Date(dnum(d)).getUTCDay() || 7;
+  // the longest gap in days between one maintenance day and the next, around the week (Mon only: 7; Mon + Fri: 4)
+  const gap = (days) => (days.length < 2 ? 7 : Math.max(...days.map((d, i) => (i ? d - days[i - 1] : d + 7 - days[days.length - 1]))));
+  // due ("YYYY-MM-DD", the schedule's real due date), set (the setting), ctx {today, lastDone, every (days), exact}
+  const maintSnap = (due, set, ctx) => {
+    const c = ctx || {};
+    if (!realDate(due) || !on(set) || c.exact) return due;
+    const s = clean(set), ev = Number(c.every);
+    if (c.every != null && c.every !== "" && Number.isFinite(ev) && ev < gap(s.days)) return due;
+    const has = (d) => s.days.includes(iso(d));
+    let prev = due, next = due;
+    for (let i = 0; i < 7 && !has(prev); i++) prev = addDays(prev, -1);
+    for (let i = 0; i < 7 && !has(next); i++) next = addDays(next, 1);
+    let out = s.mode === "earlier" ? prev : s.mode === "later" ? next : daysBetween(prev, due) <= daysBetween(due, next) ? prev : next;
+    if (realDate(c.lastDone) && out <= c.lastDone) out = next; // never due on (or before) the day it was done
+    if (realDate(c.today) && out < c.today && due >= c.today) out = next; // never late when it isn't
+    return out;
+  };
+  const txt = (x) => { const c = clean(x); return on(c) ? `${c.days.map((d) => DN[d - 1]).join(", ")} · ${MODE_TXT[c.mode]}` : "Off"; };
+  return { DN, MODES, MODE_TXT, clean, on, iso, gap, maintSnap, snap: maintSnap, txt };
+})();
+const maintSnap = MAINT.maintSnap;
+window.ARC.MAINT = MAINT; window.ARC.maintSnap = maintSnap;
 // One value's history as a small SVG chart: target band shaded, water changes as dashed lines, out-of-range dots in red.
 // A test with a time of day sits at that time in its day (two tests on one day side by side, in time order).
 // Graph Overlays (Siphon Pro, test2010-2013): o.p2 / o.pts2 draw a second value on its own axis (right side: a dashed gold
@@ -1522,7 +1562,7 @@ class FishRoomCard extends RoomCardBase {
     const inDays = (n) => (n < 0 ? `Overdue ${-n}d` : n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n}d`);
     const lastWc = t.lastWc ? `Last ${prettyShort(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}` : "None Logged Yet";
     if (String(t.wcDays) === "0") out.push({ icon: "drop", label: "Water Change", value: "As Needed", sub: lastWc });
-    else if (t.nextWc) { const n = leftOf(t.nextWc); out.push({ icon: "drop", label: "Water Change", value: inDays(n), sub: lastWc, level: n < 0 ? "late" : n === 0 ? "due" : "" }); }
+    else if (t.nextWc) { const n = leftOf(t.nextWc); out.push({ icon: "drop", label: "Water Change", value: inDays(n), sub: n > 0 && t.wcMaint ? `${WDAYS[wday(t.nextWc)]} (Maintenance Day) · ${lastWc}` : lastWc, level: n < 0 ? "late" : n === 0 ? "due" : "" }); }
     else out.push({ icon: "drop", label: "Water Change", value: "None Logged Yet", sub: "" });
     // Top Off: only on a tank that tops off (a schedule or one logged), its own dates, never the Water Change's (test1401)
     if (t.topInfo || t.lastTop) {
@@ -1532,7 +1572,7 @@ class FishRoomCard extends RoomCardBase {
     }
     if (t.feedDays || t.lastFed) {
       const fedToday = t.lastFed && t.lastFed._d.date === today;
-      out.push({ icon: "food", label: "Feeding", value: fedToday ? "Fed Today" : t.feedText || "No Schedule", sub: t.nextFeed && t.feedStatus === "ok" && t.nextFeed > today ? `Next ${pretty(t.nextFeed)}` : t.lastFed ? `Last ${prettyShort(t.lastFed._d.date)}` : "", level: t.feedStatus === "late" ? "late" : t.feedStatus === "due" ? "due" : "" });
+      out.push({ icon: "food", label: "Feeding", value: fedToday ? "Fed Today" : t.feedText || "No Schedule", sub: t.nextFeed && t.feedStatus === "ok" && t.nextFeed > today ? `Next ${pretty(t.nextFeed)}${t.feedMaint ? " (Maintenance Day)" : ""}` : t.lastFed ? `Last ${prettyShort(t.lastFed._d.date)}` : "", level: t.feedStatus === "late" ? "late" : t.feedStatus === "due" ? "due" : "" });
     }
     const lt = t.lastTest && t.lastTest._d.date, bad = (t.outRange || [])[0];
     const val = bad ? `${wpName(bad.p)} ${fmtVal(bad.p, bad.v)}` : (() => { const p = (t.wp || []).find((x) => x.k === "no3" && t.latest[x.k]) || (t.wp || []).find((x) => t.latest[x.k]); return p ? `${wpName(p)} ${fmtVal(p, t.latest[p.k].v)}` : ""; })();
@@ -1844,11 +1884,15 @@ class FishRoomCard extends RoomCardBase {
     // otherwise build the model again on every call)
     const key = (e) => { const x = this._items(e); return Array.isArray(x) && !x.length ? "empty" : x; };
     const a = key(F_LOG), b = key(F_TANKS), c = key(F_SUP), today = todayStr(), tu = TU, k = this._modelKey; // TU (shown temperature unit) also changes the tests' in-range checks
-    if (k && k.a === a && k.b === b && k.c === c && k.today === today && k.tu === tu) return this._modelVal;
-    this._modelVal = this._buildModel(); this._modelKey = { a, b, c, today, tu }; this._modelBuilds = (this._modelBuilds || 0) + 1;
+    const md = JSON.stringify(this._maintSet()); // (Maintenance Days moves due dates)
+    if (k && k.a === a && k.b === b && k.c === c && k.today === today && k.tu === tu && k.md === md) return this._modelVal;
+    this._modelVal = this._buildModel(); this._modelKey = { a, b, c, today, tu, md }; this._modelBuilds = (this._modelBuilds || 0) + 1;
     return this._modelVal;
   }
+  // Maintenance Days (MAINT above): the app's setting when it has days on, else null (the dashboard: always null)
+  _maintSet() { try { const m = window.ARC && window.ARC.maintDays; return MAINT.on(m) ? MAINT.clean(m) : null; } catch (e) { return null; } }
   _buildModel() {
+    const MS = this._maintSet();
     // (each entry's parsed record is kept by its description text: a save changes one entry of thousands, so the others
     // aren't parsed again; only this build's entries are kept. The records are read-only: test1932 freezes them.)
     const pc = this._logParsed || new Map(), pc2 = new Map();
@@ -1873,7 +1917,14 @@ class FishRoomCard extends RoomCardBase {
       const from0 = realDate(t.started) && t.started <= today ? t.started : realDate(t.added) && t.added <= today ? t.added : (dated[0] && realDate(dated[0]._d.date) && dated[0]._d.date <= today ? dated[0]._d.date : today);
       const noWc = String(t.wcDays) === "0", wcDays = noWc ? 0 : (+t.wcDays || 30);
       // Seasonal Schedules: a schedule that runs only in some months, or every N days in some (SEASON; tests 2066-2069)
-      const seas = (k) => SEASON.of(t, k), sNext = (k, every, lastD, start) => SEASON.next(seas(k), every, lastD, start || from0, today);
+      // Maintenance Days: the real due date first, then moved onto a maintenance day (MAINT; `moved` says which were)
+      const moved = new Set(), exact = t.maintExact === true;
+      const seas = (k) => SEASON.of(t, k), sNext = (k, every, lastD, start) => {
+        const due = SEASON.next(seas(k), every, lastD, start || from0, today); if (!MS || !due) return due;
+        const sn = maintSnap(due, MS, { today, lastDone: lastD || "", every: SEASON.every(seas(k), every, lastD || start || from0), exact });
+        if (sn === due || !SEASON.runs(seas(k), sn)) return due; // (never moved into months it's off)
+        moved.add(k); return sn;
+      };
       const wcOff = !noWc && !t.planned && !SEASON.runs(seas("wc"), today);
       let status = "none", statusText = "No Water Change Logged", nextWc = null;
       if (t.planned) { status = "planned"; statusText = "Planned"; }
@@ -2086,7 +2137,7 @@ class FishRoomCard extends RoomCardBase {
         }
       }
       const doses = Array.isArray(t.doses) ? t.doses : [];
-      return { ...t, falling, swings, insights, logs: mine, lastWc, lastTop, topInfo, lastFilter, filterLast, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, testInfo, doseAll, doseDue, treats, treatRun, treatDone, qDays, quar, quarNext, quarLeft, quarDone, livestock, wp, tests, lastTest, latest, outRange, rising, lastFed, feedDays, fastDays, feedStatus, feedText, nextFeed, doses };
+      return { ...t, maintMoved: [...moved], wcMaint: moved.has("wc"), feedMaint: moved.has("feed"), falling, swings, insights, logs: mine, lastWc, lastTop, topInfo, lastFilter, filterLast, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, testInfo, doseAll, doseDue, treats, treatRun, treatDone, qDays, quar, quarNext, quarLeft, quarDone, livestock, wp, tests, lastTest, latest, outRange, rising, lastFed, feedDays, fastDays, feedStatus, feedText, nextFeed, doses };
     };
     // one tank that can't be worked out is still listed (as "Can't Show This One") and the others are unaffected
     const tanks = this._items(F_TANKS).filter((it) => it && typeof it === "object").map((it) => { try { return build(it); } catch (e) { return brokenTank(it); } });
@@ -2653,7 +2704,7 @@ class FishRoomCard extends RoomCardBase {
   _edKeep() {
     const r = this.shadowRoot;
     if (!this._edKey || !r.getElementById("rows_ls")) return null;
-    return { key: this._edKey, rows: [...r.querySelectorAll(".erows")], fast: [...r.querySelectorAll("#ed_fast input")].map((c) => [c.value, c.checked]), planned: !!r.getElementById("ed_planned")?.checked, quarantine: !!r.getElementById("ed_quarantine")?.checked };
+    return { key: this._edKey, rows: [...r.querySelectorAll(".erows")], fast: [...r.querySelectorAll("#ed_fast input")].map((c) => [c.value, c.checked]), planned: !!r.getElementById("ed_planned")?.checked, quarantine: !!r.getElementById("ed_quarantine")?.checked, maintExact: !!r.getElementById("ed_maintExact")?.checked };
   }
   _edPut(keep) {
     const r = this.shadowRoot;
@@ -2666,6 +2717,7 @@ class FishRoomCard extends RoomCardBase {
     keep.fast.forEach(([v, on]) => { const c = [...r.querySelectorAll("#ed_fast input")].find((x) => x.value === v); if (c) c.checked = on; });
     const pl = r.getElementById("ed_planned"); if (pl) pl.checked = keep.planned;
     const qb = r.getElementById("ed_quarantine"); if (qb) qb.checked = keep.quarantine;
+    const mx = r.getElementById("ed_maintExact"); if (mx) mx.checked = keep.maintExact;
   }
   _editFields(d) {
     const f = [["date", "Date"], ["tankId", "Tank", "select"], ["type", "What Happened", "select"]];
@@ -3171,6 +3223,7 @@ class FishRoomCard extends RoomCardBase {
       <label>Top Off Every (Days)<input id="ed_topDays" inputmode="numeric" placeholder="Off" value="${+t.topDays > 0 ? esc(t.topDays) : ""}"></label>
       <div class="row2"><label>Feed Every (Days)<input id="ed_feedDays" inputmode="numeric" placeholder="Off" value="${+t.feedDays > 0 ? esc(t.feedDays) : ""}"></label>${inp("food", "Usual Food", "e.g. pellets")}</div>
       <div class="esec fastsec"><div class="elabel">Fasting Days</div><div class="days" id="ed_fast">${WDAYS.map((d) => `<label class="day"><input type="checkbox" value="${d}" ${(t.fastDays || []).includes(d) ? "checked" : ""}><span>${d}</span></label>`).join("")}</div></div>
+      ${this._maintSet() ? `<label class="chk"><input type="checkbox" id="ed_maintExact" ${t.maintExact === true ? "checked" : ""}> Keep Exact Date</label><div class="muted small">On: this tank's jobs stay on their own dates, not moved to your Maintenance Days.</div>` : ""}
       <label class="chk"><input type="checkbox" id="ed_quarantine" ${t.quarantine === true ? "checked" : ""}> Quarantine Tank</label>
       <label>Quarantine Days<input id="ed_qDays" inputmode="numeric" placeholder="28" value="${+t.qDays > 0 ? esc(t.qDays) : ""}"></label>
       `)}
@@ -3391,6 +3444,9 @@ class FishRoomCard extends RoomCardBase {
     if (tpd.v) fields.topDays = tpd.v; else if (rawT.topDays != null && rawT.topDays !== "") fields.topDays = ""; // blank or 0 = no top off reminders; never written onto a tank that never had one (test1402)
     // quarantine tank: stored only once it has been switched on (quarantine true, qDays, blank = 28)
     // Quarantine Days is only checked while the switch is on (1 to 3,650; blank = 28)
+    // Keep Exact Date (Maintenance Days): stored only once switched on (shown only while Maintenance Days are on)
+    const mxEl = r.getElementById("ed_maintExact");
+    if (mxEl) { if (mxEl.checked) fields.maintExact = true; else if (rawT.maintExact != null) fields.maintExact = false; }
     const qOn = !!r.getElementById("ed_quarantine")?.checked;
     const qd = qOn ? readNum(g("ed_qDays"), "days1", "Quarantine Days") : (() => { const x = readNum(g("ed_qDays"), "days1", "Quarantine Days"); return x.err ? { v: null } : x; })();
     if (qOn && bad(qd)) return;
@@ -4111,6 +4167,44 @@ class FishRoomCard extends RoomCardBase {
     return true;
   }
   // @lazy end
+
+  // ---- Maintenance Days (free; the app's More → Maintenance Days; MAINT above; tests 2900-2929): the weekdays tank work
+  // is done on, and which way due dates move. The app saves it (window.ARC.maintSave) and hands it back as ARC.maintDays.
+  _mdOpen() { Object.assign(this._state, { open: null, modal: "maintdays" }); this._render(); }
+  _mdHtml() {
+    const cur = MAINT.clean(window.ARC && window.ARC.maintDays), busy = this._state.busy === "maint";
+    const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><style>${SUPX_CSS}</style><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Maintenance Days</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      <div class="sxlab" id="md_dl">Days You Do Tank Work</div><div class="sxchips" role="group" aria-labelledby="md_dl">${MAINT.DN.map((n, i) => `<button type="button" class="sxchip" data-mdday="${i + 1}" aria-pressed="${cur.days.includes(i + 1)}" aria-label="${DAYS[i]}">${n}</button>`).join("")}</div>
+      <div class="sxlab" id="md_ml">Move Due Dates</div><div class="sxchips" role="group" aria-labelledby="md_ml">${MAINT.MODES.map((m) => `<button type="button" class="sxchip" data-mdmode="${m}" aria-pressed="${cur.mode === m}">${MAINT.MODE_TXT[m]}</button>`).join("")}</div>
+      <div class="muted small">Jobs still follow their schedules; their due dates move to these days.</div>
+      <div class="row2" style="margin-top:12px"><button class="primary alt" id="mdcancel">Cancel</button><button class="primary" id="mdsave" ${busy ? "disabled" : ""}>Save</button></div></div></div>`;
+  }
+  _mdBind() {
+    const r = this.shadowRoot;
+    r.querySelectorAll("[data-mdday]").forEach((el) => el.addEventListener("click", () => el.setAttribute("aria-pressed", String(el.getAttribute("aria-pressed") !== "true"))));
+    r.querySelectorAll("[data-mdmode]").forEach((el) => el.addEventListener("click", () => r.querySelectorAll("[data-mdmode]").forEach((b) => b.setAttribute("aria-pressed", String(b === el)))));
+    r.getElementById("mdcancel")?.addEventListener("click", () => { this._state.modal = null; this._render(); });
+    r.getElementById("mdsave")?.addEventListener("click", this._once("mdsave", () => {
+      const days = [...r.querySelectorAll('[data-mdday][aria-pressed="true"]')].map((el) => +el.dataset.mdday);
+      const mode = (r.querySelector('[data-mdmode][aria-pressed="true"]') || {}).dataset?.mdmode || "closest";
+      return this._mdSave({ days, mode });
+    }));
+  }
+  async _mdSave(set) {
+    const s = this._state, save = window.ARC && window.ARC.maintSave; if (s.busy) return false;
+    if (typeof save !== "function") { this._toast("⚠️ Not Saved: Maintenance Days Are Set In The Siphon App"); return false; }
+    const next = MAINT.clean(set), was = MAINT.clean(window.ARC.maintDays);
+    if (JSON.stringify(next) === JSON.stringify(was)) { this._toast("No Changes"); s.modal = null; this._render(); return false; }
+    s.busy = "maint"; this._render();
+    let err = null; try { await save(next); } catch (e) { err = (e && e.message) || String(e); }
+    s.busy = null;
+    if (err) { this._toast(`⚠️ Not Saved: ${err}`); this._render(); return false; }
+    s.modal = null;
+    this._toast(MAINT.on(next) ? `✅ Maintenance Days: ${MAINT.txt(next)}` : "✅ Maintenance Days Off");
+    this._render();
+    return true;
+  }
 
   // ---- Shopping List (free; tests 2070-2075): supplies that are low or running low (their own records, `shopGot` when
   // checked off) plus items typed in (records in the supplies list with `shop: true`, left out of Supplies). Checking an
@@ -5112,7 +5206,7 @@ class FishRoomCard extends RoomCardBase {
     }
     const raw = (eid) => this._items(eid).map((x) => ({ summary: x.summary, status: x.status, description: x.description }));
     const ext = window.ARC && typeof window.ARC.fishBackupExtra === "function" ? window.ARC.fishBackupExtra() : null; // (the app's own extras, e.g. its Pet Sitter Sheet settings; the dashboard has none)
-    const doc = { format: "fish-room-backup", version: 1, exported: new Date().toISOString(), ...(ext && typeof ext === "object" ? { sitter: ext.sitter } : {}), lists: { tanks: raw(F_TANKS), log: raw(F_LOG), supplies: raw(F_SUP), notes: raw("todo.fish_notes"), deleted: raw(F_DEL) } };
+    const doc = { format: "fish-room-backup", version: 1, exported: new Date().toISOString(), ...(ext && typeof ext === "object" ? { ...(ext.sitter ? { sitter: ext.sitter } : {}), ...(ext.maint ? { maint: ext.maint } : {}) } : {}), lists: { tanks: raw(F_TANKS), log: raw(F_LOG), supplies: raw(F_SUP), notes: raw("todo.fish_notes"), deleted: raw(F_DEL) } };
     const plans = this._app() && window.ARC && window.ARC.PLANS ? window.ARC.PLANS.all() : []; if (plans.length) doc.plans = plans; // (Stocking Planner, app only)
     return { name: `siphon-backup-${today}.json`, text: JSON.stringify(doc, null, 2), mime: "application/json" };
   }
@@ -5561,6 +5655,8 @@ class FishRoomCard extends RoomCardBase {
       modal = this._shopHtml(); // Shopping List
     } else if (s.modal === "autodose" && t) {
       modal = this._adHtml(); // Automatic Doses (Siphon Pro)
+    } else if (s.modal === "maintdays") {
+      modal = this._mdHtml(); // Maintenance Days (the app)
     } else if (s.modal === "seasons" && t) {
       modal = this._seHtml(); // Seasonal Schedules
     } else if (s.modal === "roomgear" && this._rgFormHtml) {
@@ -5751,13 +5847,13 @@ class FishRoomCard extends RoomCardBase {
       const gearBlock = `${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : t.archived ? "" : `${this._sect("Equipment")}${this._onbEmpty("No Equipment Yet. Add a filter or heater to get cleaning reminders.", `<button class="primary alt small" data-onbfix="gear">🧽 Add Equipment</button>`)}`}`;
       const mapHtml = this._tankMapHtml(t);
       const blocksHtml = `${ordHtml}${lsBlock}${mapHtml}${waterHtml}${doseHist}${gearBlock}`;
-      const subtitle = t.archived ? "Archived" : `${t.statusText}${t.nextWc && t.nextWc > todayStr() ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`;
+      const subtitle = t.archived ? "Archived" : `${t.statusText}${t.nextWc && t.nextWc > todayStr() ? ` · Next ${prettyIn(t.nextWc, true)}${t.wcMaint ? " (Maintenance Day)" : ""}` : ""}`;
       if (APP) modal = APP.tankPage(this, t, { alerts, subtitle, quickHtml, statusHtml, ordHtml, lsBlock, mapHtml, waterHtml: waterApp, doseHist, gearBlock, info,
         logFormHtml: t.archived ? `<div class="muted small">Archived: Unarchive To Log</div>` : this._isPaused(t) ? `<div class="muted small">Paused: Siphon Pro Ended</div>` : logFormHtml,
         recentHtml: this._logList(F_LOG, recent, { tanksById, hideTank: true }) + moreHtml });
       else modal = this._itemModalHtml({
         titleHtml: esc(t.name),
-        subtitle: t.archived ? "Archived" : `${t.statusText}${t.nextWc && t.nextWc > todayStr() ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`,
+        subtitle: t.archived ? "Archived" : `${t.statusText}${t.nextWc && t.nextWc > todayStr() ? ` · Next ${prettyIn(t.nextWc, true)}${t.wcMaint ? " (Maintenance Day)" : ""}` : ""}`,
         alerts,
         quickHtml: (window.ARC.photos.available() || this._shareOn() || this._jnOn() ? `<div class="phrow">${window.ARC.photos.available() ? `${this._phThumb(window.ARC.photos.tankKey(t.id), "phbanner", t.name)}${this._phBtn(window.ARC.photos.tankKey(t.id), t.name, "📷 Add Photo")}` : ""}${this._shareOn() ? `<button class="phbtn shbtn" id="sharebtn">📸 Share Tank</button>` : ""}${this._jnOn() ? `<button class="phbtn shbtn" id="jnbtn">📖 Tank Journal</button>` : ""}</div>` : "") + quickHtml,
         statusHtml,
@@ -5934,6 +6030,7 @@ class FishRoomCard extends RoomCardBase {
     if (s.modal === "shop") this._shopBind();
     if (s.modal === "autodose") this._adBind();
     if (s.modal === "seasons") this._seBind();
+    if (s.modal === "maintdays") this._mdBind();
     if (s.modal === "supply") {
       const sup = this._supForm(s.supEdit);
       // Bottle Size's unit: mL Left only for a bottle (mL / fl oz); the hint says what doses come off
@@ -8410,11 +8507,17 @@ Object.assign(FishRoomCard.prototype, {
   // one piece's state today: {next, left (days; < 0 late), galUsed, galLeft, due, late, act}
   _rgState(x, today = todayStr()) {
     const act = RG.actOf(x), base = realDate(x.last) ? x.last : realDate(x.added) ? x.added : null;
-    const next = RG.nextOf(base, x.every, x.everyU), left0 = next ? daysBetween(today, next) : null;
+    const next = this._rgNext(base, x, today), left0 = next ? daysBetween(today, next) : null;
     const left = left0 != null && left0 < 0 ? -this._lateDays(null, next, today) : left0; // (Away Dates: a Whole Room trip's days don't count)
     const gal = Number(x.gal) > 0 ? Number(x.gal) : 0, galUsed = gal ? this._rgGalSince(base) : 0;
     const galDue = gal > 0 && galUsed >= gal, timeDue = left != null && left <= 0;
     return { act, base, next, left, gal, galUsed, galLeft: gal ? Math.max(0, Math.round((gal - galUsed) * 10) / 10) : null, due: galDue || timeDue, late: left != null && left < 0 ? -left : 0, galDue };
+  },
+  // a piece's next due date from base (its last date), moved onto a Maintenance Day (MAINT) when the setting is on
+  _rgNext(base, x, today = todayStr()) {
+    const next = RG.nextOf(base, x.every, x.everyU), ms = this._maintSet(); if (!next || !ms) return next;
+    const n = Number(x.every), days = x.everyU === "mo" ? n * 30 : x.everyU === "w" ? n * 7 : n;
+    return maintSnap(next, ms, { today, lastDone: realDate(x.last) ? x.last : "", every: days, exact: x.maintExact === true });
   },
   _rgTitle(x, act) { const n = titleName(x.name); return act === "Bulb Changed" ? `Change ${n} Bulb` : RG_VERB[act] ? `${RG_VERB[act]} ${n}` : n; },
   _rgDoneToday() {
@@ -8482,7 +8585,7 @@ Object.assign(FishRoomCard.prototype, {
     const w = await this._rgWrite(uid, { last: today, done });
     if (!w.ok) { this._toast(`⚠️ Not Saved: ${w.error}`); return false; }
     const at = w.d.updated;
-    const nx = RG.nextOf(today, x.every, x.everyU), tail = nx ? ` · Next ${prettyIn(nx)}` : st.gal ? ` · Next After ${fmtNum(st.gal)} gal` : "";
+    const nx = this._rgNext(today, { ...x, last: today }, today), tail = nx ? ` · Next ${prettyIn(nx)}` : st.gal ? ` · Next After ${fmtNum(st.gal)} gal` : "";
     this._spUndoToast(`✅ ${st.act}: ${x.name}${tail}`, async () => {
       const now = parse((this._items(F_SUP).find((y) => y.uid === uid) || {}).description);
       if (String(now.updated) !== String(at)) { this._toast(`⚠️ Couldn't Undo: ${x.name} Changed Since`); return; }
