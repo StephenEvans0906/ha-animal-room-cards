@@ -75,6 +75,11 @@
   // a plant eater: a lizard, turtle or "other" whose prey, species or guide diet says plants
   const eatsPlants = (a, diet) => !!a && ["lizard", "turtle", "other"].includes(a.group) && (PLANT_RE.test(a.prey || "") || PLANT_SPECIES.test(`${a.species || ""} ${a.name || ""}`) || /omni|herbi|frugi/i.test(diet || ""));
 
+  // the plant picks for this animal: a fruit eater (crested, gargoyle, day and mourning geckos; a guide diet of fruit and
+  // insects) gets CGD and Fruit only; salad greens and squash are for herbivores and omnivores (D5)
+  const FRUIT_SPECIES = /crested gecko|correlophus|gargoyle|rhacodactylus|leachianus|day gecko|phelsuma|mourning gecko|lepidodactylus/i;
+  const greensFor = (a, diet) => (a && (FRUIT_SPECIES.test(`${a.species || ""}`) || /fruit/i.test(diet || "")) && !/herbi|omni|plant/i.test(diet || "") ? ["CGD", "Fruit"] : GREENS);
+
   // ---------- the screens (browser only) ----------
   function attach(R) {
     const esc = R.esc, M = R.M, W = window, $ = (id) => W.document.getElementById(id);
@@ -146,8 +151,8 @@
       if (act === "cfdel") { R.run(() => write((l) => { l.splice(l.findIndex((o) => o.id === c.id), 1); return { msg: `Deleted ${c.name}` }; })); return true; }
       return false;
     }
-    return { sectionHtml, todayRows, rowBtns, moreSub, sheetHtml, save, click, owns: (k) => k === "cult", DUST, dustName, dustOf, lastDust, dustFacts, GREENS, eatsPlants };
+    return { sectionHtml, todayRows, rowBtns, moreSub, sheetHtml, save, click, owns: (k) => k === "cult", DUST, dustName, dustOf, lastDust, dustFacts, GREENS, greensFor, eatsPlants };
   }
 
-  return { KINDS, LEVELS, kindOf, clean, view, build, DUST, dustName, dustOf, lastDust, dustFacts, GREENS, eatsPlants, attach };
+  return { KINDS, LEVELS, kindOf, clean, view, build, DUST, dustName, dustOf, lastDust, dustFacts, GREENS, greensFor, eatsPlants, attach };
 });

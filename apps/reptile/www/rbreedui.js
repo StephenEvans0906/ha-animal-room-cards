@@ -244,10 +244,10 @@
         const baby = c.kind === "birth" ? "Neonate" : "Hatchling";
         if (!c.waiting) return R.sh(`${baby}s`) + `<p>Every ${esc(baby.toLowerCase())} from ${esc(cname(c))} is already an animal.</p><div class="acts"><button type="button" class="btn acc" data-act="close">Done</button></div>`;
         const names = B.hatchlingNames(c.waiting, c.made.length + 1, R.model.animals.map((a) => a.name));
-        const room = R.Gate.isPro() ? Infinity : Math.max(0, R.Gate.limit - R.model.active.length);
+        const room = R.Gate.isPro() ? Infinity : Math.max(0, R.Gate.limit - R.model.active.filter((a) => !a.sample).length);
         const dam = c.dam || {}, mf = (s.f || {});
         const rows = names.map((n, i) => `<div class="card brkid"><div class="row2"><label>Name<input id="b_n${i}" value="${esc(mf["n" + i] != null ? mf["n" + i] : n)}" autocomplete="off" maxlength="60"></label><label>Morph <span class="opt">(Optional)</span><input id="b_m${i}" value="${esc(mf["m" + i] != null ? mf["m" + i] : dam.morph || "")}" autocomplete="off"></label></div><button type="button" class="btn wide" data-act="brmake" data-i="${i}">➕ Add ${esc(mf["n" + i] || n)}</button></div>`).join("");
-        const lim = room === Infinity ? "" : `<p class="small ${room < c.waiting ? "warn" : "muted"}">${room ? `Free keeps up to ${R.Gate.limit} active animals: room for ${room} more.` : `Free keeps up to ${R.Gate.limit} active animals and you have ${R.model.active.length}.`} ${esc(R.CFG.proName)} removes the limit.</p>`;
+        const lim = room === Infinity ? "" : `<p class="small ${room < c.waiting ? "warn" : "muted"}">${room ? `Free keeps up to ${R.Gate.limit} active animals: room for ${room} more.` : `Free keeps up to ${R.Gate.limit} active animals and you have ${R.model.active.filter((a) => !a.sample).length}.`} ${esc(R.CFG.proName)} removes the limit.</p>`;
         return R.sh(`${baby}s: ${pairName(c)}`) + `<p class="muted small">Each one is added with ${esc([dam.species, c.dam ? `${c.dam.name} as mother` : "", c.sireName ? `${c.sireName} as father` : ""].filter(Boolean).join(", "))} and ${esc(pretty(c.hatchDate || c.laid))} as its ${c.kind === "birth" ? "birthday" : "hatch day"}. Change any name first.</p>${lim}${rows}<div class="err hidden" id="sherr" role="alert"></div><div class="acts"><button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn acc" data-act="brmakeall">➕ Add All ${c.waiting}</button></div>`;
       }
       return R.sh("");
@@ -375,9 +375,9 @@
         if (dup) return err(`Name: ${dup.name} Already Exists${dup.archived ? " (Archived)" : ""}`, "b_n" + w.i);
         if (want.some((o) => o !== w && o.name.toLowerCase() === w.name.toLowerCase())) return err(`Name: ${w.name} Is Used Twice`, "b_n" + w.i);
       }
-      const room = R.Gate.isPro() ? Infinity : Math.max(0, R.Gate.limit - R.model.active.length);
+      const room = R.Gate.isPro() ? Infinity : Math.max(0, R.Gate.limit - R.model.active.filter((a) => !a.sample).length);
       const baby = c.kind === "birth" ? "Neonate" : "Hatchling";
-      if (!room) { R.closeSheet(); R.toast(`⚠️ Free Keeps Up To ${R.Gate.limit} Active Animals: Get ${R.CFG.proName} Or Archive One To Add ${one != null ? want[0].name : `These ${baby}s`}`); R.openSheet("pro"); return false; }
+      if (!room) { R.closeSheet(); R.toast(`⚠️ Free Keeps Up To ${R.Gate.limit} Active Animals: Get ${R.CFG.proName} Or Archive One To Add ${one != null ? want[0].name : `These ${baby}s`}`); R.openSheet("pro", { why: "hatch" }); return false; }
       const add = want.slice(0, room), left = want.length - add.length;
       const dam = c.dam || {}, g = G(), ge = g && dam.guide ? g.byId(dam.guide) : null, gf = ge && g.fill ? g.fill(ge, "baby") : null;
       const born = c.hatchDate || c.laid;

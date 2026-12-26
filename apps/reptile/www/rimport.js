@@ -27,8 +27,8 @@
   // ================= Hand-Over Records =================
   const HANDOVER = "corkbark-handover";
   // what a new keeper needs; the seller's own details (what they paid, the enclosure name, the freezer, gear, money
-  // entries, the buyer) stay on the seller's phone
-  const ANIMAL_KEEP = ["name", "species", "morph", "hets", "sex", "hatched", "group", "stage", "feedMode", "feedDays", "prey", "preyPct", "trackWeight", "tgt", "guide", "care", "notes", "lengthIn"];
+  // entries, the buyer) stay on the seller's phone; Your Own Care Items (careOwn) and the Yearly Checkup go along (D1)
+  const ANIMAL_KEEP = ["name", "species", "morph", "hets", "sex", "hatched", "group", "stage", "feedMode", "feedDays", "prey", "preyPct", "trackWeight", "tgt", "guide", "care", "careOwn", "careSet", "checkup", "notes", "lengthIn"];
   const LOG_SKIP = ["sale", "expense", "freezer", "purchase", "move", "gear", "bulb"];
   const ENTRY_DROP = ["price", "fee", "buyer", "freezerItem", "item", "ship", "importKey", "mateId", "clutchId"];
   // the log entry kinds a hand-over file can carry (the app's own; sales, money, freezer and moves stay with the seller)

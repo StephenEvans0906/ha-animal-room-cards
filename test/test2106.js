@@ -12,6 +12,9 @@ const day = (d) => Date.parse(`${d}T15:00:00`);
   const { w, $, click, toast, R } = T;
   await T.addAnimal("Bo", { a_feed: "7", a_acq: "2026-12-04" }); // due Dec 11, on the trip
   await T.addAnimal("Rex", { a_feed: "7", a_acq: "2026-12-01" }); // due Dec 8, late before leaving
+  // due from Acquired as animals added before `added` and the checklist existed (a new add counts from the add day or
+  // the checklist's first feeding, test2650)
+  R.db.lists.animals.forEach((it) => { const d = JSON.parse(it.description); delete d.added; delete d.arrival; it.description = JSON.stringify(d); });
   R.db.settings.sitter = { v: 1, from: "2026-12-10", to: "2026-12-17" }; await R.db.save();
   const at = async (d) => { T.setNow(day(d)); R.refresh(); R.render(); await click('[data-act="tab"][data-t="today"]'); };
   const feedRow = (n) => [...w.document.querySelectorAll("main .trow")].find((r) => r.querySelector(".tn") && r.querySelector(".tn").textContent === n && r.querySelector('[data-act="quickfeed"]'));

@@ -13,7 +13,7 @@ const WWW = path.join(__dirname, "../apps/reptile/www");
   const T = await boot(seed({ animals }), undefined, (w) => { w.__guideLoader = async () => {
     for (const f of ["rguide-data.js", "rguide.js"]) w.eval(fs.readFileSync(path.join(WWW, f), "utf8"));
     const g = w.ReptileGuide;
-    g.byId("leopard-gecko").inc = { byTemp: [{ f: [79, 80], days: [55, 60] }, { f: [82, 84], days: [45, 53] }, { f: [87, 88], days: [35, 40] }] };
+    const lg = g.byId("leopard-gecko"); lg.inc = { byTemp: [{ f: [79, 80], days: [55, 60] }, { f: [82, 84], days: [45, 53] }, { f: [87, 88], days: [35, 40] }] }; lg.unc = (lg.unc || []).filter((u) => u !== "inc"); // the shipped entry has inc marked About (test2650 checks it)
     const bp = g.byId("ball-python"); bp.inc = { days: [55, 60], f: [88, 90] }; bp.unc = (bp.unc || []).concat("inc");
   }; });
   const { w, $, $$, click, fill, toast, R, setNow } = T;
