@@ -144,6 +144,95 @@ const steps = (start, list, status = "needs_action", more = {}) => {
   for (const [event, error] of [["Split", split], ["Split In", split], ["Arrived", "An Arrived needs its order: mark the order Arrived on the colony"]])
     assert.deepStrictEqual(L.isoLog(bin({ count: 130 }), { species: "Zz", event, quantity: "5", pair: "  " }, { now: 1797973200000, today: TODAY }), { ok: false, error });
 }
+// 2d. Keep Lines Pure and Mixed Bin (Duet R5): what script.isopod_log and script.isopod_add themselves answer to the cases of
+// test3001 and test3007 (recorded 2026-12-26 in a separate Home Assistant; the same cases, with throwaway names, gave the same
+// results on the live scripts). [bins and log, input, error or null, the bin's count after (null: the bin wasn't written to)]
+{
+  const S = require("../apps/isopod/src/isoscripts.js");
+  const sets = [
+    [[["Dairy Cow #1", {"id": "b1", "count": 100, "guide": "laevis-dairy-cow", "care": {"name": "Dairy Cow (Porcellio laevis)"}}], ["Dairy Cow #2", {"id": "b2", "count": 50, "guide": "laevis-dairy-cow", "care": {"name": "Dairy Cow (Porcellio laevis)"}}], ["Rubber Ducky", {"id": "b3", "count": 20, "guide": "cubaris-rubber-ducky"}], ["Kim", {"id": "b4", "count": 40}], ["Zebra", {"id": "b5", "count": ""}], ["Colony 3", {"id": "b6", "count": ""}]], [{"type": "event", "id": "s-dc", "species": "Dairy Cow #1", "event": "Split", "qty": 5, "pair": "p-dc"}, {"type": "event", "id": "s-kim", "species": "Kim", "event": "Split", "qty": 5, "pair": "p-kim"}, {"type": "event", "id": "s-kim2", "species": "Kim", "event": "Split", "qty": 5, "pair": "p-kim2"}, {"type": "event", "id": "ord", "species": "Rubber Ducky", "event": "Bought", "qty": 7, "order": "open", "what": "Rubber Ducky"}, {"type": "event", "id": "ord2", "species": "Rubber Ducky", "event": "Bought", "qty": 7, "order": "arrived"}, {"type": "event", "id": "a-zebra", "species": "Zebra", "event": "Added"}]],
+    [[["Dairy Cow #1", {"id": "b1", "count": 100, "guide": "laevis-dairy-cow", "care": {"name": "Dairy Cow (Porcellio laevis)"}}], ["Dairy Cow #2", {"id": "b2", "count": 50, "guide": "laevis-dairy-cow", "care": {"name": "Dairy Cow (Porcellio laevis)"}}], ["Rubber Ducky", {"id": "b3", "count": 20, "guide": "cubaris-rubber-ducky"}], ["Kim", {"id": "b4", "count": 40}], ["Zebra", {"id": "b5", "count": ""}], ["Colony 3", {"id": "b6", "count": ""}]], [{"type": "event", "id": "s-dc", "species": "Dairy Cow #1", "event": "Split", "qty": 5, "pair": "p-dc"}, {"type": "event", "id": "s-kim", "species": "Kim", "event": "Split", "qty": 5, "pair": "p-kim"}, {"type": "event", "id": "s-kim2", "species": "Kim", "event": "Split", "qty": 5, "pair": "p-kim2"}, {"type": "event", "id": "ord", "species": "Rubber Ducky", "event": "Bought", "qty": 7, "order": "open", "what": "Rubber Ducky"}, {"type": "event", "id": "ord2", "species": "Rubber Ducky", "event": "Bought", "qty": 7, "order": "arrived"}, {"type": "event", "id": "a-zebra", "species": "Zebra", "event": "Added"}, {"type": "event", "id": "app-1798000000000", "date": "2026-12-26", "sortKey": 1798345600000, "species": "Dairy Cow #2", "event": "Split In", "qty": 5, "pair": "p-dc", "fx": {"bin": "Dairy Cow #2", "at": 1798000000000, "count": 50, "countNote": ""}, "updated": 1798000000000, "v": 1}]],
+    [[["Dairy Cow #1", {"id": "b1", "count": 100, "guide": "laevis-dairy-cow", "care": {"name": "Dairy Cow (Porcellio laevis)"}}], ["Dairy Cow #2", {"id": "b2", "count": 50, "guide": "laevis-dairy-cow", "care": {"name": "Dairy Cow (Porcellio laevis)"}, "line": "Line A"}], ["Rubber Ducky", {"id": "b3", "count": 20, "guide": "cubaris-rubber-ducky"}], ["Kim", {"id": "b4", "count": 40}], ["Zebra", {"id": "b5", "count": ""}], ["Colony 3", {"id": "b6", "count": ""}]], [{"type": "event", "id": "s-dc", "species": "Dairy Cow #1", "event": "Split", "qty": 5, "pair": "p-dc"}, {"type": "event", "id": "s-kim", "species": "Kim", "event": "Split", "qty": 5, "pair": "p-kim"}, {"type": "event", "id": "s-kim2", "species": "Kim", "event": "Split", "qty": 5, "pair": "p-kim2"}, {"type": "event", "id": "ord", "species": "Rubber Ducky", "event": "Bought", "qty": 7, "order": "open", "what": "Rubber Ducky"}, {"type": "event", "id": "ord2", "species": "Rubber Ducky", "event": "Bought", "qty": 7, "order": "arrived"}, {"type": "event", "id": "a-zebra", "species": "Zebra", "event": "Added"}]],
+    [[["Dairy Cow", {"id": "b1", "count": 100, "guide": "laevis-dairy-cow"}], ["Rubber Ducky", {"id": "b2", "count": 20, "guide": "cubaris-rubber-ducky"}], ["Mutt Bin", {"id": "b3", "count": 10, "mixed": true}], ["Cleanup Crew", {"id": "b4", "count": 5, "mixed": true}], ["Kim", {"id": "b5", "count": 30}]], [{"type": "event", "id": "s1", "species": "Dairy Cow", "event": "Split", "qty": 5, "pair": "p1"}, {"type": "event", "id": "s2", "species": "Rubber Ducky", "event": "Split", "qty": 3, "pair": "p2"}, {"type": "event", "id": "s3", "species": "Mutt Bin", "event": "Split", "qty": 2, "pair": "p3"}, {"type": "event", "id": "s4", "species": "Mutt Bin", "event": "Split", "qty": 2, "pair": "p4"}]],
+    [[["Dairy Cow", {"id": "b1", "count": 100, "guide": "laevis-dairy-cow"}], ["Rubber Ducky", {"id": "b2", "count": 20, "guide": "cubaris-rubber-ducky"}], ["Mutt Bin", {"id": "b3", "count": 10, "mixed": true}], ["Cleanup Crew", {"id": "b4", "count": 5, "mixed": true}], ["Kim", {"id": "b5", "count": 30}]], [{"type": "event", "id": "s1", "species": "Dairy Cow", "event": "Split", "qty": 5, "pair": "p1"}, {"type": "event", "id": "s2", "species": "Rubber Ducky", "event": "Split", "qty": 3, "pair": "p2"}, {"type": "event", "id": "s3", "species": "Mutt Bin", "event": "Split", "qty": 2, "pair": "p3"}, {"type": "event", "id": "s4", "species": "Mutt Bin", "event": "Split", "qty": 2, "pair": "p4"}, {"type": "event", "id": "app-1798000000000", "date": "2026-12-26", "sortKey": 1798345600000, "species": "Mutt Bin", "event": "Split In", "qty": 5, "pair": "p1", "fx": {"bin": "Mutt Bin", "at": 1798000000000, "count": 10, "countNote": ""}, "updated": 1798000000000, "v": 1}]],
+    [[["Dairy Cow", {"id": "b1", "count": 100, "guide": "laevis-dairy-cow"}], ["Rubber Ducky", {"id": "b2", "count": 20, "guide": "cubaris-rubber-ducky"}], ["Mutt Bin", {"id": "b3", "count": 10, "mixed": true}], ["Cleanup Crew", {"id": "b4", "count": 5, "mixed": true}], ["Kim", {"id": "b5", "count": 30}], ["Mutt Bin #2", {"id": "b6", "count": ""}]], [{"type": "event", "id": "s1", "species": "Dairy Cow", "event": "Split", "qty": 5, "pair": "p1"}, {"type": "event", "id": "s2", "species": "Rubber Ducky", "event": "Split", "qty": 3, "pair": "p2"}, {"type": "event", "id": "s3", "species": "Mutt Bin", "event": "Split", "qty": 2, "pair": "p3"}, {"type": "event", "id": "s4", "species": "Mutt Bin", "event": "Split", "qty": 2, "pair": "p4"}]],
+    [[["Dairy Cow", {"id": "b1", "count": 100, "guide": "laevis-dairy-cow"}], ["Rubber Ducky", {"id": "b2", "count": 20, "guide": "cubaris-rubber-ducky"}], ["Mutt Bin", {"id": "b3", "count": 10, "mixed": true}], ["Cleanup Crew", {"id": "b4", "count": 5, "mixed": true}], ["Kim", {"id": "b5", "count": 30}], ["Mutt Bin #2", {"id": "b6", "count": "", "mixed": true}]], [{"type": "event", "id": "s1", "species": "Dairy Cow", "event": "Split", "qty": 5, "pair": "p1"}, {"type": "event", "id": "s2", "species": "Rubber Ducky", "event": "Split", "qty": 3, "pair": "p2"}, {"type": "event", "id": "s3", "species": "Mutt Bin", "event": "Split", "qty": 2, "pair": "p3"}, {"type": "event", "id": "s4", "species": "Mutt Bin", "event": "Split", "qty": 2, "pair": "p4"}]],
+  ];
+  const rec = [
+    [0, {"species": "Rubber Ducky", "event": "Split In", "quantity": "5", "note": "From Dairy Cow #1", "pair": "made-up-1"}, "A Split In comes only with its Split: open the other colony and use Split", null],
+    [0, {"species": "Rubber Ducky", "event": "Split In", "quantity": "5", "pair": "p-dc"}, "Dairy Cow #1 and Rubber Ducky aren't the same species and line, so one can't be split into the other", null],
+    [0, {"species": "Zebra", "event": "Split In", "quantity": "5", "pair": "p-kim"}, "Kim and Zebra aren't the same species and line, so one can't be split into the other", null],
+    [0, {"species": "Dairy Cow #2", "event": "Split In", "quantity": "4", "pair": "p-dc"}, "A Split In moves as many as its Split (5)", null],
+    [0, {"species": "Dairy Cow #2", "event": "Split In", "quantity": "5", "pair": "p-dc"}, null, 55],
+    [1, {"species": "Dairy Cow #2", "event": "Split In", "quantity": "5", "pair": "p-dc"}, "That split is already counted in", null],
+    [1, {"species": "Colony 3", "event": "Split In", "quantity": "5", "pair": "p-kim2"}, null, 5],
+    [2, {"species": "Dairy Cow #2", "event": "Split In", "quantity": "5", "pair": "p-dc"}, "Dairy Cow #1 and Dairy Cow #2 aren't the same species and line, so one can't be split into the other", null],
+    [0, {"species": "Rubber Ducky", "event": "Arrived", "quantity": "7", "what": "Dairy Cow", "pair": "no-such-order"}, "An Arrived needs an open order on this colony: mark the order Arrived on the colony", null],
+    [0, {"species": "Dairy Cow #1", "event": "Arrived", "quantity": "7", "pair": "ord"}, "An Arrived needs an open order on this colony: mark the order Arrived on the colony", null],
+    [0, {"species": "Rubber Ducky", "event": "Arrived", "quantity": "7", "pair": "ord2"}, "An Arrived needs an open order on this colony: mark the order Arrived on the colony", null],
+    [0, {"species": "Rubber Ducky", "event": "Arrived", "quantity": "7", "pair": "ord"}, null, 27],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "quantity": "10", "what": "Rubber Ducky", "cat": "Isopods"}, "Rubber Ducky isn't Dairy Cow #1's species, morph or line, so it can't go into that bin: add it as its own bin", null],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "quantity": "3", "what": "Orange Dairy Cow", "cat": "Isopods"}, "Orange Dairy Cow isn't Dairy Cow #1's species, morph or line, so it can't go into that bin: add it as its own bin", null],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "quantity": "3", "what": "Dairy Cow F2", "cat": "Isopods"}, "Dairy Cow F2 isn't Dairy Cow #1's species, morph or line, so it can't go into that bin: add it as its own bin", null],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "quantity": "3", "what": "Cubaris", "cat": "Isopods"}, "Cubaris isn't Dairy Cow #1's species, morph or line, so it can't go into that bin: add it as its own bin", null],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "quantity": "3", "what": "Panda King", "cat": "Isopods"}, "Panda King isn't Dairy Cow #1's species, morph or line, so it can't go into that bin: add it as its own bin", null],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "quantity": "3", "what": "rubber duckies", "cat": "Isopods"}, "rubber duckies isn't Dairy Cow #1's species, morph or line, so it can't go into that bin: add it as its own bin", null],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "quantity": "3", "what": "Dairy Cow Line B", "cat": "Isopods"}, "Dairy Cow Line B isn't Dairy Cow #1's species, morph or line, so it can't go into that bin: add it as its own bin", null],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "quantity": "3", "what": "Kim", "cat": "Isopods"}, "Kim isn't Dairy Cow #1's species, morph or line, so it can't go into that bin: add it as its own bin", null],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "quantity": "3", "what": "Cubaris", "cat": ""}, "Cubaris isn't Dairy Cow #1's species, morph or line, so it can't go into that bin: add it as its own bin", null],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "what": "Cubaris", "cat": "Isopods", "order": "open"}, "Cubaris isn't Dairy Cow #1's species, morph or line, so it can't go into that bin: add it as its own bin", null],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "quantity": "3", "what": "Dairy Cow", "cat": "Isopods", "price": "5"}, null, 103],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "quantity": "3", "what": "Dairy Cows", "cat": "Isopods", "price": "5"}, null, 103],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "quantity": "3", "what": "Starter Culture", "cat": "Isopods", "price": "5"}, null, 103],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "quantity": "3", "what": "Culture", "cat": "Isopods", "price": "5"}, null, 103],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "quantity": "3", "what": "Isopods", "cat": "Isopods", "price": "5"}, null, 103],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "quantity": "3", "what": "Restock", "cat": "Isopods", "price": "5"}, null, 103],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "quantity": "3", "what": "", "cat": "Isopods", "price": "5"}, null, 103],
+    [0, {"species": "Dairy Cow #1", "event": "Bought", "what": "Cork Bark", "cat": "Supplies", "price": "5"}, null, null],
+    [2, {"species": "Dairy Cow #2", "event": "Bought", "quantity": "3", "what": "Dairy Cow", "cat": "Isopods"}, "Dairy Cow #2 is Line A, and Dairy Cow doesn't say that line: write the line in what, or add it as its own bin", null],
+    [2, {"species": "Dairy Cow #2", "event": "Bought", "quantity": "3", "what": "Dairy Cow Line A", "cat": "Isopods"}, null, 53],
+    [3, {"species": "Mutt Bin", "event": "Bought", "quantity": "3", "what": "Rubber Ducky", "cat": "Isopods"}, null, 13],
+    [3, {"species": "Mutt Bin", "event": "Bought", "quantity": "3", "what": "Cubaris", "cat": "Isopods"}, null, 13],
+    [3, {"species": "Mutt Bin", "event": "Bought", "quantity": "3", "what": "Orange Dairy Cow", "cat": "Isopods"}, null, 13],
+    [3, {"species": "Mutt Bin", "event": "Bought", "quantity": "3", "what": "Dairy Cow Line B", "cat": "Isopods"}, null, 13],
+    [3, {"species": "Mutt Bin", "event": "Bought", "quantity": "3", "what": "Panda King", "cat": "Isopods"}, null, 13],
+    [3, {"species": "Mutt Bin", "event": "Split In", "quantity": "5", "pair": "p1"}, null, 15],
+    [4, {"species": "Mutt Bin", "event": "Split In", "quantity": "3", "pair": "p2"}, null, 13],
+    [4, {"species": "Mutt Bin", "event": "Split In", "quantity": "5", "pair": "made-up"}, "A Split In comes only with its Split: open the other colony and use Split", null],
+    [4, {"species": "Mutt Bin", "event": "Split In", "quantity": "5", "pair": "p1"}, "That split is already counted in", null],
+    [3, {"species": "Kim", "event": "Split In", "quantity": "2", "pair": "p3"}, "Mutt Bin is a Mixed Bin, so its animals go only into another Mixed Bin", null],
+    [3, {"species": "Dairy Cow", "event": "Split In", "quantity": "2", "pair": "p3"}, "Mutt Bin is a Mixed Bin, so its animals go only into another Mixed Bin", null],
+    [3, {"species": "Cleanup Crew", "event": "Split In", "quantity": "2", "pair": "p3"}, null, 7],
+    [5, {"species": "Mutt Bin #2", "event": "Split In", "quantity": "2", "pair": "p4"}, "Mutt Bin is a Mixed Bin, so its animals go only into another Mixed Bin", null],
+    [6, {"species": "Mutt Bin #2", "event": "Split In", "quantity": "2", "pair": "p4"}, null, 2],
+  ];
+  for (const [i, input, error, count] of rec) {
+    const bins = sets[i][0].map(([summary, d]) => ({ summary, status: "needs_action", description: J(d) })), log = sets[i][1].map((d) => ({ description: J(d) }));
+    const b = bins.find((x) => x.summary === input.species), r = L.isoLog(b, input, { now: 1798318800000, today: "2026-12-26", log, bins }), name = J(input);
+    if (error) { assert.deepStrictEqual(r, { ok: false, error }, name); continue; }
+    assert.ok(r.ok, name);
+    if (count == null) assert.strictEqual(J(r.next), b.description, name); else assert.strictEqual(r.next.count, count, name);
+  }
+  // [input, error or null, saved as a Mixed Bin]
+  const adds = [
+    [{"species": "Dairy Cow (Line A x Line B)"}, "A bin holds one line: give each line or species its own bin.", false],
+    [{"species": "Rubber Ducky / Dairy Cow"}, "A bin holds one line: give each line or species its own bin.", false],
+    [{"species": "Mixed Isopods"}, "A bin holds one line: give each line or species its own bin.", false],
+    [{"species": "Cubaris Mix"}, "A bin holds one line: give each line or species its own bin.", false],
+    [{"species": "Line A; Line B"}, "A bin holds one line: give each line or species its own bin.", false],
+    [{"species": "T+ Albino"}, null, false],
+    [{"species": "Colony 3 (2)"}, null, false],
+    [{"species": "Mixed Isopods", "mixed": true}, null, true],
+    [{"species": "Rubber Ducky / Dairy Cow", "mixed": "true"}, null, true],
+    [{"species": "Mixed Isopods"}, "A bin holds one line: give each line or species its own bin.", false],
+    [{"species": "Zebra"}, null, false],
+  ];
+  for (const [input, error, mixed] of adds) {
+    const r = S.isopodAdd({ tanks: [], log: [] }, input, { now: 1798318800000, today: "2026-12-26" });
+    assert.strictEqual(r.result.error || null, error, J(input)); assert.strictEqual(r.result.ok, !error, J(input));
+    if (!error) assert.strictEqual(JSON.parse(r.ops[0].description).mixed === true, mixed, J(input));
+  }
+}
 // 3. refusals as the script gives them
 assert.strictEqual(J(L.isoLog(null, { species: "Nope", event: "Protein" }, { now: 1, today: TODAY })), J({ ok: false, error: "No bin named Nope" }));
 assert.strictEqual(L.isoLog(null, { event: "Protein" }, { now: 1, today: TODAY }).error, "Pick a bin for Protein");
