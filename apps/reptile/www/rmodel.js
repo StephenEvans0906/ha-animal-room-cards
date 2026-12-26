@@ -171,7 +171,7 @@
   };
   const cleanAnimal = (raw, it) => {
     const a = { ...raw };
-    ["species", "sex", "prey", "freezerItem", "morph", "hets", "enclosure", "notes", "acquired", "hatched", "source", "lineage"].forEach((k) => { if (k in a) a[k] = txt(a[k]); });
+    ["species", "sex", "prey", "freezerItem", "morph", "hets", "enclosure", "notes", "acquired", "added", "hatched", "source", "lineage"].forEach((k) => { if (k in a) a[k] = txt(a[k]); });
     a.id = txt(a.id) || `uid:${it.uid}`;
     const fd = num(a.feedDays); a.feedDays = fd != null && fd > 0 && fd <= 3650 ? Math.round(fd) : "";
     a.archived = !!a.archived; a.noFeedTracking = !!a.noFeedTracking;
@@ -221,10 +221,18 @@
         if (lastEnd && !(lastBlue && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey) && lastBlue.d.sortKey > lastEnd.endKey)) due = roundUp(addDays(lastEnd.end, Math.min(7, every)));
         else if (lastBlue && lastShed && lastShed.d.sortKey > lastBlue.d.sortKey && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey)) due = roundUp(addDays(lastShed.d.date, 1));
         else if (lastOffer) due = lastOffer.d.type === "feed" ? roundUp(addDays(lastOffer.d.date, fday >= 0 || payday ? Math.max(1, every - 3) : every)) : payday ? addDays(lastOffer.d.date, Math.min(retryDays, every)) : roundUp(addDays(lastOffer.d.date, Math.min(retryDays, every)));
-        // never fed here: a payday animal is due the next payday feeding; others one schedule after the day they were acquired (so a new animal isn't forgotten)
+        // never fed here: a payday animal is due the next payday feeding; a new arrival on its New Arrival Checklist's first
+        // feeding day (Day 7 snakes, Day 2 others: Today agrees with the checklist, D5); others one schedule after the day
+        // they were acquired (so a new animal isn't forgotten), or after the day they were added to the app when Acquired
+        // is more than one schedule before it (an existing collection entered with real Acquired dates isn't hundreds of
+        // days late on its first day, D8; logging a past feed puts it on its real schedule)
         let fresh = false;
         if (!due && !lastOffer && payday) due = roundUp(today);
-        else if (!due && !lastOffer && realDate(a.acquired)) { due = roundUp(addDays(a.acquired, every)); fresh = true; }
+        else if (!due && !lastOffer && realDate(a.acquired)) {
+          const arrFeed = a.arrival && a.arrival.state !== "dismissed" ? a.arrival.steps.find((s) => s.k === "feed" && s.day != null) : null;
+          const from = realDate(a.added) && daysBetween(a.acquired, a.added) > every ? a.added : a.acquired;
+          due = arrFeed ? addDays(a.arrival.on, arrFeed.day) : roundUp(addDays(from, every)); fresh = true;
+        }
         if (!due) { status = "new"; statusText = "No Feeds Logged Yet"; }
         else if (fresh && due > today) { status = "new"; statusText = "No Feeds Logged Yet"; }
         else if (due > today) { status = "ok"; statusText = `Next Feed ${pretty(due, today)}`; }
@@ -416,7 +424,7 @@
   // on those days without the app open ("days": {"YYYY-MM-DD": {header, rows, empty}}; today's is also at the top level).
   function widgetDay(m) {
     // every due row (the widgets count "N Late" and "+N More" from the rows they get; 500 at most), then upcoming feeds to 10
-    const rows = m.todayRows.filter(isDueRow).slice(0, 500).map((r) => ({ name: r.a.name, text: r.kind === "feed" ? (r.state === "late" ? `Feed ${r.late} ${r.late === 1 ? "Day" : "Days"} Late` : "Feed Due Today") : r.text, state: r.state }));
+    const rows = m.todayRows.filter(isDueRow).slice(0, 500).map((r) => ({ name: r.a.name, text: r.kind === "feed" ? (r.state === "late" ? `Feed: ${r.late} ${r.late === 1 ? "Day" : "Days"} Late` : "Feed Due Today") : r.text, state: r.state }));
     m.upcoming.slice(0, Math.max(0, 10 - rows.length)).forEach((a) => rows.push({ name: a.name, text: `Feed ${pretty(a.due, m.today)}`, state: "ok" }));
     const n = m.dueCount;
     return { header: n ? `${n} Due Today` : "Nothing Due Today", rows, empty: m.active.length ? "All Caught Up" : "Add Your First Animal" };
