@@ -24,7 +24,7 @@ const sitter = (skip) => J({ v: 1, owner: { name: "Sam", phone: "" }, backup: { 
       check(J(rows) === J(["Zebra"]), `the widget lists Zebra only (${J(rows)})`);
       check(+badge > 0, `the Today badge counts Zebra's care (${badge})`);
     } else {
-      check(!!h.$(".iso-away") && !h.$('[data-tend="Zebra"]') && !h.$('[data-tend="Rubber Ducky"]') && /Nothing shows as due while you're away/.test(after), "everyone on the sheet: nothing shows as due, as before");
+      check(!!h.$(".iso-away") && !h.$('[data-tend="Zebra"]') && !h.$('[data-tend="Rubber Ducky"]') && /Nothing shows as late while you're away/.test(after), "everyone on the sheet: nothing shows as late, as before");
       check(!plan.length || !/Zebra|Rubber Ducky/.test(plan[0][1]) || plan[0][0] >= "2026-12-28", `no reminders on trip days (${J(plan.slice(0, 2))})`);
       check(!badge, "no Today badge while away");
     }
