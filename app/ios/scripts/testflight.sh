@@ -20,7 +20,7 @@ echo "Archiving build $BUILD"
 # Archived unsigned: signing here would want a development profile, and Apple makes none for a team with no registered iPhone.
 # The export below signs for the App Store and reads what each part may do (the App Group) from its signature, so a local one goes on first.
 xcodebuild archive -project app/ios/App/App.xcodeproj -scheme Siphon -configuration Release -destination "generic/platform=iOS" -archivePath "$WORK/Siphon.xcarchive" -derivedDataPath "$WORK/dd" \
-  DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD" SIPHON_APP_STORE_ID="${STORE_APP_ID:-}" > "$WORK/archive.log" 2>&1 || { show "$WORK/archive.log"; exit 1; }
+  DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD" SIPHON_APP_STORE_ID="${STORE_APP_ID:-6851736963}" > "$WORK/archive.log" 2>&1 || { show "$WORK/archive.log"; exit 1; }
 BUILT=$(ls -d "$WORK"/Siphon.xcarchive/Products/Applications/*.app)
 sign() { codesign --force --sign - --timestamp=none "$@"; }
 for f in "$BUILT"/Frameworks/* "$BUILT"/PlugIns/*.appex/Frameworks/*; do if [ -e "$f" ]; then sign "$f"; fi; done
