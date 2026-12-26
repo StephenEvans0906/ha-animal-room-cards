@@ -19,7 +19,7 @@ const BINS = [
   ["Dairy Cow", { id: "b-dc", added: "2026-11-01", last_care: "2026-12-20", every: { mist: 7, ...off } }], // real Sun Dec 27 → Mon Dec 28
   ["Rubber Ducky", { id: "b-rd", added: "2026-11-01", last_care: "2026-12-23", every: { mist: 3, ...off } }], // every 3: stays Sat Dec 26
   ["Zebra", { id: "b-ze", added: "2026-11-01", last_care: "2026-12-20", maintExact: true, every: { mist: 7, ...off } }], // Keep Exact Date: Sun Dec 27
-  ["Orange Vigor", { id: "b-ov", added: "2026-11-01", last_care: "2026-12-15", every: { mist: 7, ...off } }, "needs_action"], // real Tue Dec 22 (2 late) → Mon Dec 21 (3 late)
+  ["Orange Vigor", { id: "b-ov", added: "2026-11-01", last_care: "2026-12-10", every: { mist: 7, ...off } }, "needs_action"], // real Thu Dec 17 (Mon Dec 14 passed) → Mon Dec 21 (3 late)
   ["Quarantined", { id: "b-q", added: "2026-11-01", last_care: "2026-12-23", every: { mist: 0, ...off }, quarantine: { since: "2026-12-01", days: 30 } }], // quarantine ends Thu Dec 31: never moves
 ];
 const onDay = (sch, date) => (sch.find((d) => d.date === date) || { items: [] }).items.map((x) => x.bin).sort();
@@ -54,7 +54,7 @@ const restore = async (h, text) => { await h.w.IsoApp.restore(text); await tick(
   check(dayOf(sch, "Rubber Ducky") === "2026-12-26", "misting every 3 days (shorter than the 7-day gap): stays Sat Dec 26");
   check(dayOf(sch, "Zebra") === "2026-12-27", "Keep Exact Date: stays Sun Dec 27");
   const ov = sch[0].items.find((x) => x.bin === "Orange Vigor");
-  check(ov && ov.late === 3, `overdue counts from the moved date: real Tue Dec 22, moved to Mon Dec 21 → 3 days late (${ov && ov.late})`);
+  check(ov && ov.late === 3, `overdue counts from the moved date: real Thu Dec 17, rolled on to Mon Dec 21 → 3 days late (${ov && ov.late})`);
   check(dayOf(sch, "Quarantined", "Quarantine Done") === "2026-12-31", "a quarantine countdown never moves (Thu Dec 31)");
   // Today, the widget and the reminder agree (all from dueOf)
   const plan = A.remPlan(), dbd = sch;

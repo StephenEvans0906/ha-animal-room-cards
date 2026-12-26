@@ -6,7 +6,7 @@
 // 5. a label link while a form has typed text keeps the form and asks (Open <Name> on the toast)
 // 6. a disarmed Tap Again row is redrawn
 // 7. saving the Pet Sitter Sheet's dates redraws Today at once (Away card, nothing late)
-// 8. the Today badge's count is hidden text ", N Due"; feed rows read "Feed: N Days Late"
+// 8. the Today badge's count is hidden text ", N Due"; feed rows read "Feed Overdue Since …", as the animal page (R5 finding 14)
 const assert = require("assert");
 const { boot, sleep } = require("./reptile-app-rig.js");
 const day = (d) => Date.parse(`${d}T15:00:00`);
@@ -83,7 +83,7 @@ const day = (d) => Date.parse(`${d}T15:00:00`);
   await T.addAnimal("Bo", { a_feed: "7" });
   R.db.lists.animals.forEach((it) => { const d = JSON.parse(it.description); d.acquired = "2026-12-01"; delete d.added; delete d.arrival; it.description = JSON.stringify(d); });
   await R.db.save(); R.refresh(); R.render(); await click('[data-act="tab"][data-t="today"]');
-  assert.ok(/Feed: 4 Days Late/.test($("main").textContent), $("main").textContent.slice(0, 300));
+  assert.ok(/Feed Overdue Since Dec 8/.test($("main").textContent), $("main").textContent.slice(0, 300));
   const badge = $(".nav .badge"); assert.strictEqual(badge.getAttribute("aria-hidden"), "true"); assert.ok(!badge.hasAttribute("aria-label"));
   assert.strictEqual(badge.nextElementSibling.className, "vh"); assert.strictEqual(badge.nextElementSibling.textContent, ", 1 Due");
   R.openSitter(); await sleep(80);

@@ -97,7 +97,7 @@ const onTrip = (p, from, to) => (p.days || []).filter((d) => d.date >= from && d
     await A.save(c, "", { from: "2026-12-18", to: "2026-12-24", ids: ["black-rose"] }); await tick(80);
     c.appTab("today"); await tick(60);
     const now = h.R(".awy.awynow"), wb = h.R(".awy.awyback");
-    assert.ok(now && /Back Dec 24/.test(now.textContent) && /Black Rose/.test(now.textContent), "Black Rose's trip is on");
+    assert.ok(now && /Away Until Dec 23/.test(now.textContent) && /Black Rose/.test(now.textContent), "Black Rose's trip is on");
     assert.ok(wb, "Welcome Back for the room trip too");
     const listed = [...wb.querySelectorAll("li")].map((li) => h.sq(li.textContent));
     assert.ok(listed.length && listed.every((s) => !/Black Rose/.test(s)), `only the tanks that are home: ${J(listed)}`);

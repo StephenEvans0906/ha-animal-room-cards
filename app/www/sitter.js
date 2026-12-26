@@ -179,6 +179,8 @@
   };
   const isEmpty = (s) => { const n = norm(s); return !n.owner.name && !n.owner.phone && !n.backup.name && !n.backup.phone && !n.vet.name && !n.vet.phone && !n.notes && !Object.keys(n.itemNotes).length; };
 
+  // "Feed: 2 Pellets On Friday", but a title with no amount or food already starts with Feed: "Feed On Friday" (R5 finding 13)
+  const feedLine = (t) => (/^Feed\b/.test(t) ? t : `Feed: ${t}`);
   // the sheet: input {app, word (Tanks / Animals / Colonies), vetLabel, from, to, today, items: [item], settings}
   const build = (input) => {
     const I = input || {}, span = days(I.from, I.to), S = norm(I.settings), from = span[0] || "", to = span[span.length - 1] || "";
@@ -239,7 +241,7 @@
       L(""); L(`== ${it.name}${it.sub ? ` (${it.sub})` : ""} ==`);
       if (it.feed.none) L(`Feeding: ${it.feed.title}. ${it.feed.why}`);
       else {
-        L(`Feed: ${it.feed.title}${it.feed.guide ? " (Care Guide)" : ""}`);
+        L(`${feedLine(it.feed.title)}${it.feed.guide ? " (Care Guide)" : ""}`);
         if (it.feed.food) L(`  Food: ${it.feed.food}`);
         if (it.feed.amount) L(`  How Much: ${it.feed.amount}${it.feed.amountGuess ? " (General Tip)" : ""}`);
         if (it.feed.often) L(`  How Often: ${it.feed.often}`);
@@ -327,7 +329,7 @@
         y += 5; r0.h = y - y0;
         y += 8;
       } else {
-        para2(tx, tw, `Feed: ${f.title}`, 12, { bold: true }); y += 3;
+        para2(tx, tw, feedLine(f.title), 12, { bold: true }); y += 3;
         const rows = [["Food", f.food], ["How Much", f.amount ? `${f.amount}${f.amountGuess ? " (General Tip)" : ""}` : ""], ["How Often", `${f.often}${f.guide ? " (Care Guide)" : ""}`], ["Which Days", f.dates.length === sh.n ? "Every Day Of The Trip" : f.dates.map(dayLabel).join(", ")]].filter(([, v]) => v);
         rows.forEach(([k, v]) => { const ls = lines(v, 10, false, tw - 78); need(13.5 * ls.length); T(tx, y + 10, k, 9.5, { bold: true, color: col.soft }); ls.forEach((ln) => { T(tx + 78, y + 10, Jn.unwin(ln), 10); y += 13.5; }); });
         y += 6;
@@ -509,7 +511,8 @@
   // the settings as typed now
   const read = (st) => {
     const v = (id) => { const el = document.getElementById(id); return el ? el.value : ""; };
-    const s = norm({ owner: { name: v("st_on"), phone: v("st_op") }, backup: { name: v("st_bn"), phone: v("st_bp") }, vet: { name: v("st_vn"), phone: v("st_vp") }, notes: v("st_notes"), from: v("st_from"), to: v("st_to"), skip: st.list.filter((x) => !st.pick.has(x.id)).map((x) => x.id), itemNotes: { ...st.saved.itemNotes }, trip: st.saved.trip, away: st.host.awayLabel ? !!(document.getElementById("st_away") || {}).checked : st.saved.away === true });
+    // (starts from what was saved, so a key this build doesn't know, from a later build, is kept: R5 finding 8)
+    const s = norm({ ...(st.saved && typeof st.saved === "object" ? st.saved : {}), owner: { name: v("st_on"), phone: v("st_op") }, backup: { name: v("st_bn"), phone: v("st_bp") }, vet: { name: v("st_vn"), phone: v("st_vp") }, notes: v("st_notes"), from: v("st_from"), to: v("st_to"), skip: st.list.filter((x) => !st.pick.has(x.id)).map((x) => x.id), itemNotes: { ...st.saved.itemNotes }, trip: st.saved.trip, away: st.host.awayLabel ? !!(document.getElementById("st_away") || {}).checked : st.saved.away === true });
     st.list.forEach((x) => { const el = document.getElementById(`st_in_${x.id}`); if (el) { const t = para(el.value, 600); if (t) s.itemNotes[x.id] = t; else delete s.itemNotes[x.id]; } });
     return s;
   };

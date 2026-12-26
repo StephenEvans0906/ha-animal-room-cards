@@ -423,18 +423,22 @@ const MAINT = (() => {
   // the longest gap in days between one maintenance day and the next, around the week (Mon only: 7; Mon + Fri: 4)
   const gap = (days) => (days.length < 2 ? 7 : Math.max(...days.map((d, i) => (i ? d - days[i - 1] : d + 7 - days[days.length - 1]))));
   // due ("YYYY-MM-DD", the schedule's real due date), set (the setting), ctx {today, lastDone, every (days), exact}
+  // A missed maintenance day rolls the job forward to the first maintenance day on or after its real due date ("next"),
+  // and it stays there day after day; it turns late only once that day has passed (a job that isn't late is never made
+  // late, and the shown date never moves earlier). Odd inputs (tests 3050-3099, same in all three apps): every 0, missing
+  // or not a number → no gap rule; a null ctx → {}; an impossible date → returned unchanged.
   const maintSnap = (due, set, ctx) => {
-    const c = ctx || {};
+    const c = ctx && typeof ctx === "object" ? ctx : {};
     if (!realDate(due) || !on(set) || c.exact) return due;
-    const s = clean(set), ev = Number(c.every);
-    if (c.every != null && c.every !== "" && Number.isFinite(ev) && ev < gap(s.days)) return due;
+    const s = clean(set), ev = (typeof c.every === "number" || typeof c.every === "string") && c.every !== "" ? Number(c.every) : NaN;
+    if (ev > 0 && ev < gap(s.days)) return due;
     const has = (d) => s.days.includes(iso(d));
     let prev = due, next = due;
     for (let i = 0; i < 7 && !has(prev); i++) prev = addDays(prev, -1);
     for (let i = 0; i < 7 && !has(next); i++) next = addDays(next, 1);
     let out = s.mode === "earlier" ? prev : s.mode === "later" ? next : daysBetween(prev, due) <= daysBetween(due, next) ? prev : next;
     if (realDate(c.lastDone) && out <= c.lastDone) out = next; // never due on (or before) the day it was done
-    if (realDate(c.today) && out < c.today && due >= c.today) out = next; // never late when it isn't
+    if (realDate(c.today) && out < c.today) out = next; // a passed maintenance day rolls on to the one on or after the real date
     return out;
   };
   const txt = (x) => { const c = clean(x); return on(c) ? `${c.days.map((d) => DN[d - 1]).join(", ")} · ${MODE_TXT[c.mode]}` : "Off"; };
@@ -1136,12 +1140,13 @@ class FishRoomCard extends RoomCardBase {
   // What's due on each of the coming days (for the app's phone reminders): same rules and wording as the header summary.
   // Overdue things keep counting; supplies low only on today's entry. Returns [{ date, text }], only days with something due.
   dueSchedule(days = 14) {
-    const { tanks, supplies } = this._model();
-    const today = todayStr(), live = tanks.filter((t) => !t.archived && !t.planned && !isKitT(t) && !this._isPaused(t)), out = [], alertsOn = this._show("alerts"); // (no phone reminders for the sample tank)
+    const { supplies } = this._model(), MSon = !!this._maintSet();
+    const today = todayStr(), liveOf = (m) => m.tanks.filter((t) => !t.archived && !t.planned && !isKitT(t) && !this._isPaused(t)), out = [], alertsOn = this._show("alerts"); // (no phone reminders for the sample tank)
     // Room Equipment: a piece due by that day (its gallons reached: from today on), like a tank's equipment
     const room = (() => { try { return this._rgList().map((x) => ({ x, st: this._rgState(x, today) })); } catch (e) { return []; } })();
     for (let i = 0; i < days; i++) {
       const d = addDays(today, i); if (!d) continue;
+      const live = liveOf(this._modelOn(d)); // (Maintenance Days: each later day's dates as the app will show them that day)
       const on = (t, k) => SEASON.runs(SEASON.of(t, k), d); // (Seasonal Schedules: nothing is due on a day it's off)
       const wcT = live.filter((t) => t.nextWc && t.nextWc <= d && on(t, "wc"));
       const feedT = live.filter((t) => t.feedDays && (i === 0 ? ["due", "late"].includes(t.feedStatus) : on(t, "feed") && !t.fastDays.includes(WDAYS[wday(d)]) && (!t.lastFed || (t.nextFeed && t.nextFeed <= d))));
@@ -1158,7 +1163,7 @@ class FishRoomCard extends RoomCardBase {
       const riseT = alertsOn ? live.filter((t) => (t.rising || []).some((p) => !t.latest[p.k] || !realDate(t.latest[p.k].date) || daysBetween(t.latest[p.k].date, d) <= 30)) : [];
       const qT = live.filter((t) => (t.quar || []).some((x) => x.since && x.count !== 0 && x.clear === d));
       const doseN = live.reduce((n, t) => n + doseOf(t), 0), treatN = live.reduce((n, t) => n + treatOf(t), 0);
-      const roomL = room.filter(({ st }) => st.due || (i > 0 && st.next && st.next <= d)).map(({ x, st }) => this._rgTitle(x, st.act)), roomN = roomL.length;
+      const roomL = room.filter(({ x, st }) => { if (!i || !MSon) return st.due || (i > 0 && !!st.next && st.next <= d); const s2 = this._rgState(x, d); return s2.due; }).map(({ x, st }) => this._rgTitle(x, st.act)), roomN = roomL.length;
       const wcN = wcT.length, feedN = feedT.length, gearN = gearT.length, supN = supL.length, expN = expL.length, testN = testT.length, riseN = riseT.length;
       const text = [wcN ? `${wcN} Water Change${wcN > 1 ? "s" : ""} Due` : "", topN ? `${topN} Top Off${topN > 1 ? "s" : ""} Due` : "", riseN ? `${riseN} Rising` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", roomN ? `${roomN} Room Equipment Due` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", expN ? `${expN} Suppl${expN > 1 ? "ies" : "y"} Expiring` : "", outN ? `${outN} Suppl${outN > 1 ? "ies" : "y"} Running Out` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
       // the same, naming up to 3 tanks (or supplies) per kind, for the phone reminder
@@ -1202,8 +1207,9 @@ class FishRoomCard extends RoomCardBase {
     // late (days overdue, 0 when due today), text (one line, for older widgets and tests), and log or open.
     // on (a later date, for the phone reminders): what would be due that day if nothing is logged before, by the same
     // rules as dueSchedule; today (or no date) is exactly the widget's list.
-    const { tanks } = this._model(), today = todayStr(), out = [];
+    const today = todayStr(), out = [];
     const d = realDate(on) && on > today ? on : today, fut = d !== today;
+    const { tanks } = fut ? this._modelOn(d) : this._model(); // (Maintenance Days: a later day's dates as the app will show them that day)
     const lateOf = (left) => (left != null && left < 0 ? -left : 0);
     const VERB = { Cleaned: "Clean", Refilled: "Refill", Replaced: "Replace", Changed: "Change", Checked: "Check", Serviced: "Service" };
     const add = (r) => { r.sub = titleName(r.sub); r.text = `${r.sub} · ${r.title}${r.late ? ` · Overdue ${r.late}d` : ""}`; out.push(r); };
@@ -1244,9 +1250,9 @@ class FishRoomCard extends RoomCardBase {
     // sheet: `tank` "rg:<uid>" is what the widget's and a reminder's open note carry back to widgetOpen)
     try {
       for (const x of this._rgList()) {
-        const st = this._rgState(x, today);
-        if (!(st.due || (fut && st.next && st.next <= d))) continue;
-        add({ key: `room|${x.uid}`, tank: `rg:${x.uid}`, room: x.uid, kind: "gear", title: this._rgTitle(x, st.act), sub: "Room Equipment", late: fut && st.next ? this._lateDays(null, st.next, d) : st.late, open: "room" });
+        const st = this._rgState(x, today), sd = fut && this._maintSet() ? this._rgState(x, d) : null; // (Maintenance Days: that day's own state)
+        if (!(sd ? sd.due : st.due || (fut && st.next && st.next <= d))) continue;
+        add({ key: `room|${x.uid}`, tank: `rg:${x.uid}`, room: x.uid, kind: "gear", title: this._rgTitle(x, st.act), sub: "Room Equipment", late: sd ? sd.late : fut && st.next ? this._lateDays(null, st.next, d) : st.late, open: "room" });
       }
     } catch (e) { /* (a piece that can't be read is left off) */ }
     // v2 short forms (test152), so a small widget never cuts a word: name (the task without its amount), amt ("2 ml",
@@ -1891,7 +1897,19 @@ class FishRoomCard extends RoomCardBase {
   }
   // Maintenance Days (MAINT above): the app's setting when it has days on, else null (the dashboard: always null)
   _maintSet() { try { const m = window.ARC && window.ARC.maintDays; return MAINT.on(m) ? MAINT.clean(m) : null; } catch (e) { return null; } }
-  _buildModel() {
+  // Maintenance Days: the model as the app will build it on a later day d if nothing is logged before (maintSnap's today is
+  // d), so the phone reminders, the widget's days and Today's coming days agree with what the app shows on d (R5 blocker 5;
+  // Corkbark builds each later day the same way). Off, today or no date: the model itself. Kept per model and day. When
+  // the model is swapped for one with fewer tanks (away.js leaves a trip's tanks out), the day's model keeps only those.
+  _modelOn(d) {
+    const m = this._model(); if (!this._maintSet() || !realDate(d) || d <= todayStr()) return m;
+    const k = this._modelKey; let c = this._dayModels;
+    if (!c || c.k !== k) c = this._dayModels = { k, by: new Map() };
+    let dm = c.by.get(d); if (!dm) { dm = this._buildModel(d); c.by.set(d, dm); }
+    if (m === this._modelVal) return dm;
+    const keep = new Set(m.tanks.map((t) => t.uid)); return { ...dm, tanks: dm.tanks.filter((t) => keep.has(t.uid)) };
+  }
+  _buildModel(maintDay) {
     const MS = this._maintSet();
     // (each entry's parsed record is kept by its description text: a save changes one entry of thousands, so the others
     // aren't parsed again; only this build's entries are kept. The records are read-only: test1932 freezes them.)
@@ -1921,7 +1939,7 @@ class FishRoomCard extends RoomCardBase {
       const moved = new Set(), exact = t.maintExact === true;
       const seas = (k) => SEASON.of(t, k), sNext = (k, every, lastD, start) => {
         const due = SEASON.next(seas(k), every, lastD, start || from0, today); if (!MS || !due) return due;
-        const sn = maintSnap(due, MS, { today, lastDone: lastD || "", every: SEASON.every(seas(k), every, lastD || start || from0), exact });
+        const sn = maintSnap(due, MS, { today: maintDay || today, lastDone: lastD || "", every: SEASON.every(seas(k), every, lastD || start || from0), exact });
         if (sn === due || !SEASON.runs(seas(k), sn)) return due; // (never moved into months it's off)
         moved.add(k); return sn;
       };
@@ -3223,7 +3241,7 @@ class FishRoomCard extends RoomCardBase {
       <label>Top Off Every (Days)<input id="ed_topDays" inputmode="numeric" placeholder="Off" value="${+t.topDays > 0 ? esc(t.topDays) : ""}"></label>
       <div class="row2"><label>Feed Every (Days)<input id="ed_feedDays" inputmode="numeric" placeholder="Off" value="${+t.feedDays > 0 ? esc(t.feedDays) : ""}"></label>${inp("food", "Usual Food", "e.g. pellets")}</div>
       <div class="esec fastsec"><div class="elabel">Fasting Days</div><div class="days" id="ed_fast">${WDAYS.map((d) => `<label class="day"><input type="checkbox" value="${d}" ${(t.fastDays || []).includes(d) ? "checked" : ""}><span>${d}</span></label>`).join("")}</div></div>
-      ${this._maintSet() ? `<label class="chk"><input type="checkbox" id="ed_maintExact" ${t.maintExact === true ? "checked" : ""}> Keep Exact Date</label><div class="muted small">On: this tank's jobs stay on their own dates, not moved to your Maintenance Days.</div>` : ""}
+      ${this._maintSet() ? `<label class="chk"><input type="checkbox" id="ed_maintExact" ${t.maintExact === true ? "checked" : ""}> Keep Exact Date</label><div class="muted small">On: this tank's jobs stay on their own dates, not moved to your Maintenance Days.</div>${this._mdLandsHtml(t)}` : ""}
       <label class="chk"><input type="checkbox" id="ed_quarantine" ${t.quarantine === true ? "checked" : ""}> Quarantine Tank</label>
       <label>Quarantine Days<input id="ed_qDays" inputmode="numeric" placeholder="28" value="${+t.qDays > 0 ? esc(t.qDays) : ""}"></label>
       `)}
@@ -4111,6 +4129,26 @@ class FishRoomCard extends RoomCardBase {
     return `${set.map(([label, r]) => `<div class="kv"><span>🍂 ${esc(label)}</span><span class="muted small">${esc(SEASON.txt(r))}</span></div>`).join("")}<button class="link small" data-seopen="${esc(t.uid)}" style="min-height:48px">🍂 Seasonal Schedules${set.length ? ` · ${set.length} Set` : ""}</button>`;
   }
   // @lazy extras (dashboard bundle: fetched on first use, build/build.js; the app and tests load this file whole)
+  // a schedule's note when Maintenance Days change its rhythm for good (finding 15): the muted "· Lands Every 7 Days On Your
+  // Days" (_mdLandsTxt) after the tank page's line, else "" (off, Keep Exact Date, or a rhythm the days keep)
+  // Finding 15 (Stephen, Dec 26: keep the simple rule, show it): the gaps a job of `every` days lands at on the maintenance
+  // days, done each time on the day shown, from each of the days. Only when every one differs from its own interval (one
+  // day a week and an interval that isn't a multiple of 7, say) is there a note: "Lands Every 7 Days On Your Days" (the
+  // same words and rule as rmodel / IsopodLogic maintLandsTxt). Off, Keep Exact Date or every under the gap: "".
+  _mdLandsTxt(every, set, exact) {
+    const ev = Number(every); if (exact || !(ev > 0) || !MAINT.on(set)) return "";
+    const s = MAINT.clean(set); if (ev < MAINT.gap(s.days)) return "";
+    const gaps = new Set(s.days.map((wd) => { const d0 = addDays("2026-01-04", wd); return daysBetween(d0, maintSnap(addDays(d0, Math.round(ev)), s, { today: d0, lastDone: d0, every: ev })); })); // (Jan 4 2026 is a Sunday)
+    return gaps.has(Math.round(ev)) ? "" : `Lands Every ${[...gaps].sort((a, b) => a - b).join(" Or ")} Days On Your Days`;
+  }
+  _mdLandsNoteHtml(t, every) { const l = t && t.maintExact !== true && every > 0 ? this._mdLandsTxt(every, this._maintSet()) : ""; return l ? ` <span class="muted small mdlands">· ${esc(l)}</span>` : ""; }
+  // Edit Tank's lines for the schedules whose rhythm changes ("Water Change: Every 10 Days · Lands Every 7 Days On Your Days")
+  _mdLandsHtml(t) {
+    if (!this._maintSet() || !t || t.maintExact === true) return "";
+    const rows = [["Water Change", String(t.wcDays) === "0" ? 0 : +t.wcDays || 30], ["Water Test", +t.testDays || 0], ["Top Off", +t.topDays || 0], ["Feeding", +t.feedDays || 0]]
+      .map(([n, ev]) => { const l = ev > 0 ? this._mdLandsTxt(ev, this._maintSet()) : ""; return l ? `${n}: Every ${ev} Day${ev === 1 ? "" : "s"} · ${l}` : ""; }).filter(Boolean);
+    return rows.length ? `<div class="muted small" id="ed_lands">${rows.map(esc).join("<br>")}</div>` : "";
+  }
   _seHtml() {
     const s = this._state, t = this._model().tanks.find((x) => x.uid === s.open); if (!t) return "";
     const ks = this._seKeys(t), key = s.seKey && ks.find((k) => k[0] === s.seKey), busy = !!s.busy;
@@ -4178,6 +4216,7 @@ class FishRoomCard extends RoomCardBase {
       <div class="sxlab" id="md_dl">Days You Do Tank Work</div><div class="sxchips" role="group" aria-labelledby="md_dl">${MAINT.DN.map((n, i) => `<button type="button" class="sxchip" data-mdday="${i + 1}" aria-pressed="${cur.days.includes(i + 1)}" aria-label="${DAYS[i]}">${n}</button>`).join("")}</div>
       <div class="sxlab" id="md_ml">Move Due Dates</div><div class="sxchips" role="group" aria-labelledby="md_ml">${MAINT.MODES.map((m) => `<button type="button" class="sxchip" data-mdmode="${m}" aria-pressed="${cur.mode === m}">${MAINT.MODE_TXT[m]}</button>`).join("")}</div>
       <div class="muted small">Jobs still follow their schedules; their due dates move to these days.</div>
+      <div class="muted small" id="md_one">With one day a week, a job lands every 1 or 2 weeks; its schedule line says which.</div>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="mdcancel">Cancel</button><button class="primary" id="mdsave" ${busy ? "disabled" : ""}>Save</button></div></div></div>`;
   }
   _mdBind() {
@@ -5745,8 +5784,10 @@ class FishRoomCard extends RoomCardBase {
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>${this._calcOn() && { wc: 1, dose: 1, treat: 1 }[ev] ? `<div style="text-align:center;margin-top:8px"><button class="link small" data-calc="${ev === "treat" ? "med" : ev}">🧮 ${ev === "wc" ? "Water Change" : ev === "dose" ? "Dose" : "Medication"} Calculator</button></div>` : ""}`;
       const presetName = (WPRESETS.find((x) => x[0] === t.waterPreset) || [])[1];
       const feedInfo = t.feedDays ? `Every ${t.feedDays} Day${t.feedDays === 1 ? "" : "s"}${t.food ? ` · ${t.food}` : ""}${t.fastDays.length ? ` · Fasting ${t.fastDays.join(", ")}` : ""}` : t.food ? `${t.food} (No Schedule)` : "";
+      // (Maintenance Days that change a schedule's rhythm say so, muted, after it: finding 15)
+      const landsOf = { Feeding: this._mdLandsNoteHtml(t, t.feedDays), "Water Changes": String(t.wcDays) === "0" ? "" : this._mdLandsNoteHtml(t, +t.wcDays || 30) };
       const info = [["Water Preset", presetName], ["Feeding", feedInfo], ["Regular Doses", t.doses.map((d) => `${d.what}${d.amount != null ? ` ${fmtNum(d.amount)}` : ""}${d.unit ? ` ${d.unit}` : ""}`).join(", ")], ["Stock Notes", t.stock], ["Equipment Notes", t.equipment], ["Lights", t.lights], [Array.isArray(t.plants2) ? "" : "Plants", Array.isArray(t.plants2) ? "" : t.plants], ["Line", t.line], ["Founders", t.founders], ["Water Changes", String(t.wcDays) === "0" ? "Only As Needed (No Schedule)" : `Every ${t.wcDays || 30} Days`]]
-        .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + (t.notes ? `<div class="notes">${esc(t.notes)}</div>` : "");
+        .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}${landsOf[k] || ""}</span></div>`).join("") + (t.notes ? `<div class="notes">${esc(t.notes)}</div>` : "");
       const recentN = Math.max(12, +s.recentN || 12), newest = t.logs.slice().reverse();
       // opened from a Search result far down the history: just that entry and its neighbours, with a way back to the newest
       const fAt = s.recentFocus ? newest.findIndex((x) => x.uid === s.recentFocus) : -1;

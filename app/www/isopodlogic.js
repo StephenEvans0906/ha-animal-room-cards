@@ -459,24 +459,39 @@ const isoWd = (s) => ((new Date(dnum(s)).getUTCDay() + 6) % 7) + 1;
 // the longest wait between two maintenance days around the week (Mon only → 7; Mon + Fri → 4)
 const maintGap = (days) => { if (!days.length) return 0; let g = days[0] + 7 - days[days.length - 1]; for (let i = 1; i < days.length; i++) g = Math.max(g, days[i] - days[i - 1]); return g; };
 // due: the real due date (from the day the job was last done); ctx {today, lastDone, every, exact} → "YYYY-MM-DD"
-const maintSnap = (due, set, ctx = {}) => {
-  if (typeof due !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(due) || !isFinite(dnum(due))) return due;
-  const s = maintNorm(set); if (!s.days.length || s.days.length >= 7 || (ctx && ctx.exact)) return due;
-  const every = +(ctx && ctx.every); if (every > 0 && every < maintGap(s.days)) return due; // (daily or every-few-days jobs stay exact)
+// A missed care day rolls the job forward to the first care day on or after its real due date, and it stays there; it
+// turns late only once that day has passed. Odd inputs (tests 3050-3099, same in all three apps): every 0, missing or not
+// a number → no gap rule; a null ctx → {}; an impossible date → returned unchanged; a lastDone / today that isn't a date is ignored.
+const maintSnap = (due, set, ctx) => {
+  const c = ctx && typeof ctx === "object" ? ctx : {};
+  if (!realDate(due)) return due;
+  const s = maintNorm(set); if (!s.days.length || s.days.length >= 7 || c.exact) return due;
+  const every = (typeof c.every === "number" || typeof c.every === "string") && c.every !== "" ? Number(c.every) : NaN;
+  if (every > 0 && every < maintGap(s.days)) return due; // (daily or every-few-days jobs stay exact)
   const on = (d) => s.days.includes(isoWd(d));
   let prev = due, next = due;
   for (let i = 0; i < 7 && !on(prev); i++) prev = addDays(prev, -1);
   for (let i = 0; i < 7 && !on(next); i++) next = addDays(next, 1);
   let r = s.mode === "earlier" ? prev : s.mode === "later" ? next : Math.round((dnum(due) - dnum(prev)) / DAY) <= Math.round((dnum(next) - dnum(due)) / DAY) ? prev : next;
-  if (ctx.lastDone && r <= ctx.lastDone) r = next; // never due on the day it was done, or before
-  if (ctx.today && r < ctx.today && due >= ctx.today) r = next; // never make a job late that isn't
+  if (realDate(c.lastDone) && r <= c.lastDone) r = next; // never due on the day it was done, or before
+  if (realDate(c.today) && r < c.today) r = next; // a passed care day rolls on to the one on or after the real date
   return r;
 };
+// Finding 15 (Stephen, Dec 26: keep the simple rule, show it): the gaps a job of `every` days lands at on the
+// maintenance days, done each time on the day shown, from each of the days. Only when every one of them differs from
+// its own interval (one day a week and an interval that isn't a multiple of 7, say) is there a note: "Lands Every 7 Days
+// On Your Days" (maintLandsTxt; the same words in all three apps). Off, Keep Exact Date or every under the gap: "".
+const maintLands = (every, set, exact) => {
+  const ev = Number(every), s = maintNorm(set); if (exact || !(ev > 0) || !s.days.length || s.days.length >= 7 || ev < maintGap(s.days)) return null;
+  const gaps = new Set(s.days.map((wd) => { const d0 = addDays("2026-01-04", wd); return Math.round((dnum(maintSnap(addDays(d0, Math.round(ev)), s, { today: d0, lastDone: d0, every: ev })) - dnum(d0)) / DAY); })); // (Jan 4 2026 is a Sunday)
+  return gaps.has(Math.round(ev)) ? null : [...gaps].sort((a, b) => a - b);
+};
+const maintLandsTxt = (every, set, exact) => { const g = maintLands(every, set, exact); return g ? `Lands Every ${g.join(" Or ")} Days On Your Days` : ""; };
 const MAINT_WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // "Mon, Fri · Closest" (or "Off")
 const maintLabel = (set) => { const s = maintNorm(set); return maintOn(s) ? `${s.days.map((d) => MAINT_WD[d - 1]).join(", ")} · ${s.mode[0].toUpperCase()}${s.mode.slice(1)}` : "Off"; };
 
-const api = { isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, MAINT_WD };
+const api = { isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (root) root.IsopodLogic = api;
 })(typeof window !== "undefined" ? window : null);

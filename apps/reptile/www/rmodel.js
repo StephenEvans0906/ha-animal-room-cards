@@ -87,18 +87,33 @@
   const isoWd = (s) => ((new Date(dnum(s)).getUTCDay() + 6) % 7) + 1;
   // the longest gap in days between consecutive maintenance days around the week (Mon only 7; Mon + Fri 4)
   const maintGap = (days) => days.reduce((g, d, i) => Math.max(g, i ? d - days[i - 1] : 7 - days[days.length - 1] + d), 0);
+  // A missed maintenance day rolls the job forward to the first maintenance day on or after its real due date, and it
+  // stays there; it turns late only once that day has passed. Odd inputs (tests 3050-3099): every 0, missing or not a
+  // number → no gap rule; a null ctx → {}; an impossible date ("2026-02-30") → returned unchanged.
+  const maintDate = (s) => realDate(s) && dstr(dnum(s)) === s;
   function maintSnap(due, set, ctx) {
-    const c = ctx || {}, m = maintClean(set);
-    if (!realDate(due) || !m.days.length || m.days.length === 7 || c.exact) return due;
-    if (num(c.every) > 0 && num(c.every) < maintGap(m.days)) return due;
+    const c = ctx && typeof ctx === "object" ? ctx : {}, m = maintClean(set);
+    if (!maintDate(due) || !m.days.length || m.days.length === 7 || c.exact) return due;
+    const ev = (typeof c.every === "number" || typeof c.every === "string") && c.every !== "" ? Number(c.every) : NaN;
+    if (ev > 0 && ev < maintGap(m.days)) return due;
     let prev = due, next = due;
     for (let i = 0; i < 7; i++) { prev = addDays(due, -i); if (m.days.includes(isoWd(prev))) break; }
     for (let i = 0; i < 7; i++) { next = addDays(due, i); if (m.days.includes(isoWd(next))) break; }
     let r = m.mode === "earlier" ? prev : m.mode === "later" ? next : daysBetween(prev, due) <= daysBetween(due, next) ? prev : next;
-    if (realDate(c.lastDone) && r <= c.lastDone) r = next;
-    if (realDate(c.today) && r < c.today && due >= c.today) r = next;
+    if (maintDate(c.lastDone) && r <= c.lastDone) r = next;
+    if (maintDate(c.today) && r < c.today) r = next; // a passed maintenance day rolls on to the one on or after the real date
     return r;
   }
+  // Finding 15 (Stephen, Dec 26: keep the simple rule, show it): the gaps a job of `every` days lands at on the
+  // maintenance days, done each time on the day shown, from each of the days. Only when every one of them differs from
+  // its own interval (one day a week and an interval that isn't a multiple of 7, say) is there a note: "Lands Every 7 Days
+  // On Your Days" (maintLandsTxt; the same words in all three apps). Off, Keep Exact Date or every under the gap: "".
+  function maintLands(every, set, exact) {
+    const ev = Number(every), m = maintClean(set); if (exact || !(ev > 0) || !m.days.length || m.days.length === 7 || ev < maintGap(m.days)) return null;
+    const gaps = new Set(m.days.map((wd) => { const d0 = addDays("2026-01-04", wd); return daysBetween(d0, maintSnap(addDays(d0, Math.round(ev)), m, { today: d0, lastDone: d0, every: ev })); })); // (Jan 4 2026 is a Sunday)
+    return gaps.has(Math.round(ev)) ? null : [...gaps].sort((a, b) => a - b);
+  }
+  const maintLandsTxt = (every, set, exact) => { const g = maintLands(every, set, exact); return g ? `Lands Every ${g.join(" Or ")} Days On Your Days` : ""; };
   // "Mon, Fri · Closest" (the saved toast and the Settings line)
   const maintLabel = (set) => { const m = maintOf({ maint: set }); return m ? `${m.days.map((d) => MAINT_DAYS[d - 1]).join(", ")} · ${m.mode[0].toUpperCase()}${m.mode.slice(1)}` : ""; };
   const GEAR_MAX = 3;
@@ -479,7 +494,8 @@
   // on those days without the app open ("days": {"YYYY-MM-DD": {header, rows, empty}}; today's is also at the top level).
   function widgetDay(m) {
     // every due row (the widgets count "N Late" and "+N More" from the rows they get; 500 at most), then upcoming feeds to 10
-    const rows = m.todayRows.filter(isDueRow).slice(0, 500).map((r) => ({ name: r.a.name, text: r.kind === "feed" ? (r.state === "late" ? `Feed: ${r.late} ${r.late === 1 ? "Day" : "Days"} Late` : "Feed Due Today") : r.text, state: r.state }));
+    // (a late feed: "Feed Overdue Since Dec 22", as the animal page and Today say it; R5 finding 14)
+    const rows = m.todayRows.filter(isDueRow).slice(0, 500).map((r) => ({ name: r.a.name, text: r.kind === "feed" ? (r.state === "late" ? r.text : "Feed Due Today") : r.text, state: r.state }));
     m.upcoming.slice(0, Math.max(0, 10 - rows.length)).forEach((a) => rows.push({ name: a.name, text: `Feed ${pretty(a.due, m.today)}`, state: "ok" }));
     const n = m.dueCount;
     return { header: n ? `${n} Due Today` : "Nothing Due Today", rows, empty: m.active.length ? "All Caught Up" : "Add Your First Animal" };
@@ -555,5 +571,5 @@
     return { ...r, steps, count: n, total: steps.length, allDone: all, doneOn: all ? steps.map((s) => s.doneOn).sort().pop() : "", late: !all && steps.some((s) => !s.done && s.dueDate && s.dueDate < today) };
   }
 
-  return { BULB_TYPES, BULB_MAX, BULB_SOON, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
+  return { BULB_TYPES, BULB_MAX, BULB_SOON, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
 });
