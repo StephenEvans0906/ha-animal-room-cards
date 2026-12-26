@@ -17,20 +17,21 @@ Siphon keeps the whole fish room in one place: every tank, rack and tub, what li
 New to it? Set Up My First Tank takes about a minute, or explore a sample tank first.
 
 Tanks, Today, Money
-• Tanks: every tank at a glance, with photo cards, its next task and any warning. Sort Tanks by photos, name, next due, size, newest or your own order
+• Tanks: every tank at a glance, with photo cards, its next task and any warning, sorted your way
 • Today: everything due across all your tanks, with the same job on several tanks grouped into one row
 • + Log from anywhere, and Log For Several Tanks: one water change, feeding or filter clean for a whole rack at once
 
 For Every Tank
 • One-tap logs: water changes, feeding, filter cleans, trims and doses
-• Learns your usual rhythm from your log and offers a schedule in one tap
+• Learns your rhythm from your log and offers a schedule
+• Maintenance Days: pick your tank-work days and due dates move onto them
 • Phone reminders you can act on (Siphon Pro): Log It, In 2 Hours or Tomorrow, right from the notification
 • Water tests with targets, out-of-range warnings and a graph per value
 • Warnings when KH, pH or GH keeps falling, or pH or temperature swings between tests
 • Water insights (Siphon Pro): how fast nitrate builds and how often to change water to stay under your target
 • Equipment with cleaning schedules: canisters, sponges, CO2, wavemakers
 • Calculators: water change, dosing, medication course, tank volume, hardness and salinity
-• US units: gallons, inches and °F, with the volume worked out from the dimensions
+• US units: gallons, inches and °F, with volume worked out from the dimensions
 
 Livestock That Stays Right
 • Counts that follow what you log: added, born, sold, lost, recounted
