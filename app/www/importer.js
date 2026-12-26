@@ -538,8 +538,12 @@
     const icp = icpOf(cols);
     if (icp === "wide") for (const c of cols) { const e = c.guess === "date" || c.guess === "tank" ? null : elemOf(c.heading); if (!e) continue; if (e.wp) c.guess = `wp:${e.wp}`; else { c.guess = "custom"; c.name = e.name; c.icpUnit = e.unit; } }
     const mapping = cols.map((c) => c.guess);
-    return { icp, header: h, firstHeader: h0, header2: h2, dc, cols, mapping, layout: layoutOf(cols, mapping), name: sheet.name, transposed: !!sheet.transposed, rowsTotal: data.filter((r) => filled(r)).length };
+    return { icp, header: h, firstHeader: h0, header2: h2, dc, cols, mapping, layout: layoutOf(cols, mapping), name: sheet.name, transposed: !!sheet.transposed, rowsTotal: data.filter((r) => filled(r)).length, siphonLog: siphonLogOf(cols) };
   }
+  // Siphon's own Export → Full Log (its first headings, as the card writes them): only its water tests come back with their
+  // readings, every other type (Added, Loss, Health, Dose...) comes in as a note, so the preview says so (D1 #9, test2505)
+  const SIPHON_LOG_HEAD = ["date", "tank", "type", "what", "count", "percent", "price", "fee", "buyer", "platform", "from", "category", "amount", "unit"];
+  const siphonLogOf = (cols) => cols.length >= SIPHON_LOG_HEAD.length && SIPHON_LOG_HEAD.every((h, i) => str(cols[i].heading).trim().toLowerCase() === h);
   const colName = (i) => { let s = ""; i++; while (i > 0) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; };
   const cleanCustomName = (h) => (/[A-Z]/.test(str(h)) ? (x) => x : titleName)(str(h).replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/\b(ppm|mg\/l|ppb|dkh|dgh)\b/gi, " ").replace(/\s+/g, " ").trim() || str(h).trim()).slice(0, 40);
   function layoutOf(cols, mapping) {
@@ -1153,11 +1157,11 @@
         ops.push({ op: "remove", list: "tanks", uid: it.uid }, { op: "add", list: "deleted", summary: String(d.id), description: JSON.stringify({ id: String(d.id), list: "tanks", deleted: now, summary: it.summary, v: 1 }) });
       } else if (u.before && Object.prototype.hasOwnProperty.call(u.before, it.uid)) {
         if (it.description !== u.after[it.uid]) return { ok: false, error: `⚠️ Not Undone: ${it.summary} Was Changed Since The Import` };
-        const old = parseJ(u.before[it.uid]) || {}, cur = parseJ(it.description) || {};
-        // the settings put back are stamped now (fat), so a phone that already synced the import's version can't win them back
-        const fat = { ...(isObj(old.fat) ? old.fat : {}) };
-        for (const k of new Set([...Object.keys(old), ...Object.keys(cur)])) if (!["fat", "updated", "v", "id"].includes(k) && JSON.stringify(old[k]) !== JSON.stringify(cur[k])) fat[k] = now;
-        ops.push({ op: "update", list: "tanks", uid: it.uid, description: JSON.stringify({ ...old, fat, updated: now }) });
+        const old = parseJ(u.before[it.uid]) || {};
+        // the tank goes back exactly as it was, its stamps (fat) too (D2 S2, test2504): not synced yet, nothing changed then,
+        // so a dashboard edit made meanwhile still wins; synced already, the sync sees the stamp (or, with none, the value)
+        // differ from the import's and takes the undo, timed by `updated`
+        ops.push({ op: "update", list: "tanks", uid: it.uid, description: JSON.stringify({ ...old, updated: now }) });
       }
     }
     return { ok: true, ops, removed };

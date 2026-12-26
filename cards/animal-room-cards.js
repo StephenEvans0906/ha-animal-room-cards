@@ -2271,6 +2271,16 @@ class FishRoomCard extends RoomCardBase {
   async _removeItem(eid, it) {
     const d = parse(it.description) || {};
     const out = await this._removeItemCore(eid, it);
+    // deleting the Loss that closed a Health case as Lost (and no other Loss on that case is left) opens the case again,
+    // as the Loss's own Undo does (D2 S1, test2503)
+    if (eid === F_LOG && d.type === "loss" && d.health != null && d.health !== "") {
+      const cid = String(d.health), all = this._items(F_LOG).map((x) => parse(x.description) || {});
+      const cs = all.find((y) => y.type === "health" && String(y.id) === cid);
+      if (cs && cs.outcome === "lost" && !all.some((y) => y.type === "loss" && String(y.health) === cid && String(y.id) !== String(d.id))) {
+        this._hlJustOpened = (await this._hlClose(cid, null, null, true)) ? cid : null;
+        return { ...out, note: `${out.note || ""}${this._hlJustOpened ? " · Health Case Open Again" : " · ⚠️ Its Health Case Still Says Lost"}` };
+      }
+    }
     if (eid !== F_LOG || d.type !== "added" || d.orderId == null) return out;
     let note = "";
     const all = () => this._items(F_LOG).map((x) => ({ x, d: parse(x.description) || {} }));
@@ -6227,7 +6237,9 @@ class FishRoomCard extends RoomCardBase {
       // Undo of a Loss that closed a case as Lost opens the case again (if it is still Lost), in the same Undo
       const hlId = hl.close, reopen = hlId ? async () => {
         const it = this._items(F_LOG).find((x) => String((parse(x.description) || {}).id) === String(hlId));
-        if (!it || (parse(it.description) || {}).outcome !== "lost") return "";
+        if (!it) return "";
+        // (the Undo's delete of the Loss opened it already: _removeItem)
+        if ((parse(it.description) || {}).outcome !== "lost") { const was = this._hlJustOpened === String(hlId); this._hlJustOpened = null; return was ? " · Health Case Open Again" : ""; }
         return (await this._hlClose(hlId, null, null, true)) ? " · Health Case Open Again" : "";
       } : undefined;
       if (await this._logVia("fish_log", d, key, F_LOG, suffix + (hl.close ? " · Health Case Closed: Lost" : ""), "", reopen)) {

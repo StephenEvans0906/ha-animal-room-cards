@@ -129,7 +129,11 @@
   // Three-way join of one value: what only one side changed since the last sync (b) is kept; changed on both, objects are
   // joined key by key and lists of named things (gear) name by name; otherwise the winner's (w) stays.
   const same = (a, b) => JSON.stringify(sortKeys(a)) === JSON.stringify(sortKeys(b));
-  const byName = (a) => { if (!Array.isArray(a) || !a.every((x) => isObj(x) && typeof x.name === "string")) return null; const m = new Map(a.map((x) => [x.name, x])); return m.size === a.length ? m : null; };
+  // a list of named things (gear) or of things with an id (Away Dates trips, Automatic Doses versions) as a Map by that key
+  // (null when an item has no such key, or two share one). byName keeps its name for the gear code below.
+  const byKey = (a, key) => { if (!Array.isArray(a) || !a.every((x) => isObj(x) && (typeof x[key] === "string" || (key === "id" && typeof x[key] === "number")))) return null; const m = new Map(a.map((x) => [String(x[key]), x])); return m.size === a.length ? m : null; };
+  const byName = (a) => byKey(a, "name");
+  const keyOf = (w, l, b) => ["name", "id"].find((k) => byKey(w, k) && byKey(l, k) && byKey(b, k)) || null;
   function merge3(w, l, b) {
     if (same(w, l) || same(l, b)) return w;
     if (same(w, b)) return l;
@@ -138,16 +142,19 @@
       for (const k of new Set([...Object.keys(w), ...Object.keys(l)])) { const v = merge3(w[k], l[k], b[k]); if (v !== undefined) o[k] = v; }
       return o;
     }
-    const W = byName(w), Lm = byName(l), Bm = byName(b);
-    if (!W || !Lm || !Bm) return w;
+    // lists joined item by item: by name (gear), else by id (trips, automatic dose versions: two devices that each added a
+    // trip or changed a pump line keep both, D1 #3 test2502)
+    const key = keyOf(w, l, b);
+    if (!key) return w;
+    const W = byKey(w, key), Lm = byKey(l, key), Bm = byKey(b, key), kk = (x) => String(x[key]);
     const out = [];
     for (const x of w) {
-      const y = Lm.get(x.name), bx = Bm.get(x.name);
+      const y = Lm.get(kk(x)), bx = Bm.get(kk(x));
       if (!bx) out.push(x); // added here
       else if (!y) { if (!same(x, bx)) out.push(x); } // removed there: gone, unless changed here since
       else out.push(merge3(x, y, bx));
     }
-    for (const y of l) if (!W.has(y.name) && !Bm.has(y.name)) out.push(y); // added there
+    for (const y of l) if (!W.has(kk(y)) && !Bm.has(kk(y))) out.push(y); // added there
     return out;
   }
   // the record as it was at the last sync, from its canon: {summary, status, d} (null when it can't be read)
@@ -189,8 +196,12 @@
     };
     // one value: the side that changed it; changed on both, the later change's joined with the other's against the last sync
     // (only objects are joined: a plain value, or an object, the later side set back to the last sync's is its newest change)
+    // (lists of things with an id, as Away Dates' `away` and `autoDoses`, are joined id by id: a list the last sync didn't
+    // have counts as empty then, so trips both sides added are both kept)
+    const idList = (a, b, bv) => Array.isArray(a) && Array.isArray(b) && byKey(a, "id") && byKey(b, "id") && (bv === undefined || byKey(bv, "id"));
     const one = (wv, lv, bv, p) => {
       const [a, b] = p.side === "l" ? [lv, wv] : [wv, lv];
+      if (p.both && known && idList(a, b, bv) && !same(a, bv === undefined ? [] : bv)) return merge3(a, b, bv === undefined ? [] : bv);
       return p.both && known && isObj(a) && isObj(b) && isObj(bv) && !same(a, bv) ? merge3(a, b, bv) : a;
     };
     // the joined stamps: the newer of the two, except a stamped setting a side changed takes the time of the change kept
@@ -231,6 +242,25 @@
     if (fk.length) out.fat = Object.fromEntries(fk.map((k) => [k, has(fat, k) ? fat[k] : Math.max(Number.isFinite(wf[k]) ? wf[k] : 0, Number.isFinite(lf[k]) ? lf[k] : 0)]));
     if (same(out, w) && summary === win.summary) return win;
     return { ...win, summary, description: JSON.stringify(out) };
+  }
+  // A log entry or supply changed on both sides since the last sync (br: its record then): the winner's record, with each
+  // top-level field (and the name) that only the loser changed taken from the loser. A field both changed
+  // keeps the winner's. Returns win itself when nothing is taken.
+  function mergeRecFields(win, lose, br) {
+    const w = parse(win.description), l = parse(lose.description);
+    if (!w || !l || !br || !isObj(br.d)) return win;
+    const bd = br.d, own = (o, k) => (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
+    const out = { ...w }; let took = false;
+    for (const k of new Set([...Object.keys(w), ...Object.keys(l)])) {
+      if (k === "id" || k === "updated" || k === "v") continue;
+      const wv = own(w, k), lv = own(l, k), bv = own(bd, k);
+      if (same(wv, bv) && !same(lv, bv)) { if (lv === undefined) delete out[k]; else out[k] = lv; took = true; }
+    }
+    const summary = win.summary === br.summary && lose.summary !== br.summary && typeof lose.summary === "string" ? lose.summary : win.summary;
+    // (done / not done stays the winner's: a sync cut off part-way leaves an older last-sync copy, and the done state is
+    // toggled back and forth without a stamp, so it can't be judged against it)
+    if (!took && summary === win.summary) return win;
+    return { ...win, summary, description: took ? JSON.stringify(out) : win.description };
   }
   // bd: the tank as it was at the last sync (null when not known). With it, a removal id the winner took out of `gone`
   // since then (a row kept because it was logged after its removal) isn't put back from the other side, and a row the
@@ -457,6 +487,19 @@
           const f = mergeTankFields(win, lose, br);
           const m = joinGone(f, lose, br ? br.d : null) || (f !== win ? f : null);
           if (m) {
+            const cm = canon(m);
+            if (cm !== ch) copy(haOps, counts.toHA, list, m, h);
+            if (cm !== cp) copy(phoneOps, counts.toPhone, list, m, p);
+            continue;
+          }
+        }
+        // a log entry or supply changed on both sides: the newer record wins, with each field only the other side changed since
+        // the last sync kept (a Health case closed on one phone and noted on another stays closed, with the note: D1 #3 test2502).
+        // Siphon only (the apps without mergeTanks keep the newer record whole, as before)
+        // (not when only done / not done differs: that was decided above)
+        if (cfg.mergeTanks && list !== cfg.mergeTanks && pChanged && hChanged && was !== undefined && !(p.summary === h.summary && p.description === h.description)) {
+          const win = phoneWins ? p : h, lose = phoneWins ? h : p, m = mergeRecFields(win, lose, baseRec(was));
+          if (m !== win) {
             const cm = canon(m);
             if (cm !== ch) copy(haOps, counts.toHA, list, m, h);
             if (cm !== cp) copy(phoneOps, counts.toPhone, list, m, p);
