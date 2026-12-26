@@ -25,8 +25,10 @@ assert.deepStrictEqual(all.map((x) => [x.id, x.tanks, !!x.room]), [["r1", ["a", 
 assert.deepStrictEqual(A.forTank(all, "c").map((x) => x.id), ["r1"], "a room trip counts for a tank without the record too");
 assert.deepStrictEqual(A.forTank(all, "a").map((x) => x.id), ["r1", "t1"]);
 assert.deepStrictEqual(A.forTank(all, "b").map((x) => x.id), ["r1"], "a chosen-tanks trip only for its tanks");
-assert.strictEqual(A.onDay(all, "2026-12-15").id, "r1"); assert.strictEqual(A.onDay(all, "2026-12-22").id, "r1", "both ends count");
-assert.strictEqual(A.onDay(all, "2026-12-23"), null);
+// Back is the first day home (test2550): Leave Dec 15, Back Dec 22 = away Dec 15-21
+assert.strictEqual(A.onDay(all, "2026-12-15").id, "r1"); assert.strictEqual(A.onDay(all, "2026-12-21").id, "r1", "the day before Back is away");
+assert.strictEqual(A.onDay(all, "2026-12-22"), null, "the Back day is home");
+assert.deepStrictEqual(A.ranges(all), [["2026-12-15", "2026-12-21"], ["2027-01-10", "2027-01-11"]]);
 
 // late days without the trip
 const rs = [["2026-12-15", "2026-12-22"]];
@@ -41,12 +43,12 @@ assert.strictEqual(A.awayIn([["2026-12-01", "2026-12-05"], ["2026-12-04", "2026-
 
 // the next trip, Welcome Back
 assert.strictEqual(A.nextTrip(all, "2026-12-10").id, "r1"); assert.strictEqual(A.nextTrip(all, "2026-12-20").id, "r1", "the one on now");
-assert.strictEqual(A.nextTrip(all, "2026-12-23").id, "t1"); assert.strictEqual(A.nextTrip(all, "2027-02-01"), null);
-assert.strictEqual(A.backFrom(all, "2026-12-23", []).id, "r1", "the day after");
-assert.strictEqual(A.backFrom(all, "2026-12-25", []).id, "r1", "3 days after");
-assert.strictEqual(A.backFrom(all, "2026-12-26", []), null, "then not");
-assert.strictEqual(A.backFrom(all, "2026-12-23", ["r1"]), null, "seen");
-assert.strictEqual(A.backFrom(all, "2026-12-22", []), null, "not while away");
+assert.strictEqual(A.nextTrip(all, "2026-12-22").id, "t1", "back home: the next one"); assert.strictEqual(A.nextTrip(all, "2027-02-01"), null);
+assert.strictEqual(A.backFrom(all, "2026-12-22", []).id, "r1", "the Back day");
+assert.strictEqual(A.backFrom(all, "2026-12-24", []).id, "r1", "3 days from the Back day");
+assert.strictEqual(A.backFrom(all, "2026-12-25", []), null, "then not");
+assert.strictEqual(A.backFrom(all, "2026-12-22", ["r1"]), null, "seen");
+assert.strictEqual(A.backFrom(all, "2026-12-21", []), null, "not while away");
 
 // checks
 const d = "2026-12-20";

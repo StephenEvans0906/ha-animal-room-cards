@@ -6,7 +6,7 @@
 const fs = require("fs"), path = require("path");
 const { boot, tick, check, done, ROOT } = require("./iso-boot.js");
 const JPEG = "data:image/jpeg;base64," + fs.readFileSync(path.join(ROOT, "store", "photos", "2-blue-crayfish.jpg")).toString("base64");
-const FROM = "2026-12-28", TO = "2027-01-06"; // Mon → Wed, 10 days (the app's clock: Thu Dec 24 2026)
+const FROM = "2026-12-28", TO = "2027-01-07"; // Mon → Wed, 10 days away (Back Thu Jan 7, the first day home) (the app's clock: Thu Dec 24 2026)
 
 // bins straight into the phone's store: [name, JSON, status]
 async function seed(a, list) {
@@ -89,7 +89,7 @@ const SPRING = ["Folsomia", { id: "bin-spring", added: "2026-12-01", kind: "spri
   check(bin.startsWith("%PDF") && /\/Creator \(Leaflitter\)/.test(bin) && /\/Producer \(Leaflitter Pet Sitter Sheet\)/.test(bin) && !/Siphon/.test(bin), "the PDF: starts %PDF, Creator Leaflitter, never Siphon");
   check(/\/Subtype \/Image/.test(bin) && p.name === "leaflitter-sitter-sheet-2026-12-28.pdf" && p.pages >= 2, `the photo is in the PDF; file leaflitter-sitter-sheet-…pdf; ${p.pages} pages (checklist on its own)`);
   const txt = SS.text(sheet);
-  check(/^Pet Sitter Sheet: December 28, 2026 – January 6, 2027 \(10 Days\)/.test(txt) && txt.includes("Me: Sam, 555-0100") && txt.includes("Breeder Or Shop: Bug Shop, 555-0199"), "Copy As Text: dates, Me and Breeder Or Shop");
+  check(/^Pet Sitter Sheet: December 28, 2026 – January 6, 2027 \(10 Days, Back January 7, 2027\)/.test(txt) && txt.includes("Me: Sam, 555-0100") && txt.includes("Breeder Or Shop: Bug Shop, 555-0199"), "Copy As Text: dates, Me and Breeder Or Shop");
   check(txt.includes("== Dairy Cow (Porcellio laevis 'Dairy Cow' · About 60 Isopods) ==") && txt.includes("☐ Add Protein: Dairy Cow") && txt.includes("☐ Mist: Folsomia") && /Made with Leaflitter\.$/.test(txt), "Copy As Text: each colony, checklist boxes, made with Leaflitter");
   check(!/\btick/i.test(txt) && !/Siphon|owner|Home Assistant/i.test(txt), "no tick wording, no Siphon or store-forbidden words");
   done("test1455");

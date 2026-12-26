@@ -30,7 +30,8 @@ const EXTRA = ["app/www/habits.js", "app/www/sitter.js", "app/www/sitter-siphon.
   assert.strictEqual(h.toast(), "↩️ Undone: Trip Removed");
   assert.ok(raws().every((d) => !d.away || !d.away.length), "Undo takes it off every tank");
   assert.strictEqual(tank("murder-bowl").statusText, "Water Change Overdue 9d", "and the model is as before");
-  await A.save(c, "", { from: "2026-12-15", to: "2026-12-22", room: true, note: "Beach" });
+  // (Back is the first day home, test2550: Back Dec 23 = away Dec 15-22)
+  await A.save(c, "", { from: "2026-12-15", to: "2026-12-23", room: true, note: "Beach" });
   await h.tick(80);
 
   // away now: nothing Late
@@ -59,8 +60,8 @@ const EXTRA = ["app/www/habits.js", "app/www/sitter.js", "app/www/sitter-siphon.
   c.appTab("today"); await h.render();
   const ban = h.R(".awy.awynow");
   assert.ok(ban, "the away card");
-  assert.strictEqual(ban.querySelector("h2").textContent, "🧳 Away Until Dec 22");
-  assert.strictEqual(h.sq(ban.querySelector(".small").textContent), "Whole Room · Beach · Back In 2d");
+  assert.strictEqual(ban.querySelector("h2").textContent, "🧳 Away · Back Dec 23");
+  assert.strictEqual(h.sq(ban.querySelector(".small").textContent), "Whole Room · Beach · Back In 3d");
   assert.ok(!/Overdue/.test(h.R("#today").textContent), "nothing says Overdue");
   assert.ok(h.RA("#today .task:not(.tgroup)").some((x) => /· Sitter/.test(x.textContent)), "a row says Sitter (a group of several tanks opens to rows that do)");
   assert.strictEqual(h.RA(".awy button").map((b) => b.textContent).join("|"), "Edit Away Dates|Pet Sitter Sheet");
@@ -72,7 +73,7 @@ const EXTRA = ["app/www/habits.js", "app/www/sitter.js", "app/www/sitter-siphon.
   // a chosen-tanks trip: only that tank
   const all = A.tripsOf(c); assert.strictEqual(all.length, 1);
   await A.remove(c, all[0].id); await h.tick(80);
-  assert.strictEqual(h.toast(), "✅ Trip Deleted: Dec 15 – Dec 22");
+  assert.strictEqual(h.toast(), "✅ Trip Deleted: Dec 15 – Dec 23");
   await A.save(c, "", { from: "2026-12-18", to: "2026-12-21", room: false, ids: ["murder-bowl"] }); await h.tick(80);
   assert.strictEqual(tank("murder-bowl").statusText, "Water Change Due Today");
   assert.strictEqual(tank("black-rose").statusText, "Water Change Overdue 1d", "the other tanks as usual");
@@ -84,7 +85,7 @@ const EXTRA = ["app/www/habits.js", "app/www/sitter.js", "app/www/sitter-siphon.
 
   // back from a trip (Dec 12 – Dec 18): overdue days on it don't count; Welcome Back on Today
   for (const x of A.tripsOf(c)) await A.remove(c, x.id);
-  await A.save(c, "", { from: "2026-12-12", to: "2026-12-18", room: true }); await h.tick(80);
+  await A.save(c, "", { from: "2026-12-12", to: "2026-12-19", room: true }); await h.tick(80); // (away Dec 12-18, home Dec 19)
   assert.strictEqual(tank("murder-bowl").statusText, "Water Change Overdue 2d", "due Dec 11: Dec 11 and Dec 19 count, the trip doesn't");
   assert.strictEqual(tank("black-rose").statusText, "Water Change Overdue 1d", "came due on the trip (Dec 19 after): 1 day");
   await h.render();
@@ -105,7 +106,7 @@ const EXTRA = ["app/www/habits.js", "app/www/sitter.js", "app/www/sitter-siphon.
   await A.save(c, "", { from: "2026-12-27", to: "2026-12-30", room: true }); await h.tick(80); await h.render();
   const soon = h.R(".awy.awysoon button");
   assert.ok(soon && h.sq(soon.textContent) === "🧳 Away Dec 27 – Dec 30 · Whole Room", soon && soon.textContent);
-  assert.ok(c.dueSchedule(14).every((x) => x.date < "2026-12-27" || x.date > "2026-12-30"), "no reminders on those days");
+  assert.ok(c.dueSchedule(14).every((x) => x.date < "2026-12-27" || x.date >= "2026-12-30"), "no reminders on those days (Dec 30 is the first day home)");
   console.log("test2042 ok");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

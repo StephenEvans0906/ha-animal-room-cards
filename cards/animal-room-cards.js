@@ -279,8 +279,14 @@ const SUPRUN = (() => {
   // days left at that rate (whole days, rounded down) and the day it runs out
   const forecast = (left, uses, today, win) => {
     const r = rate(uses, today, win); if (!r || !(Number(left) >= 0)) return null;
-    const days = Math.max(0, Math.floor(Number(left) / r.perDay + 1e-9));
-    return { days, date: addDays(today, days), perDay: r.perDay, n: r.n };
+    return forecastAt(left, r.perDay, today, r.n);
+  };
+  // the same at a rate already known (an Automatic Dose pump's mL a day: its own schedule, so an uneven week or a pump
+  // that hasn't started yet still has a forecast)
+  const forecastAt = (left, perDay, today, n = 0) => {
+    if (!(Number(left) >= 0) || !(perDay > 0)) return null;
+    const days = Math.max(0, Math.floor(Number(left) / perDay + 1e-9));
+    return { days, date: addDays(today, days), perDay, n };
   };
   // CO2: the gaps between refills (a second one within 3 days is the same refill), the newest 6: their average is how long a
   // cylinder usually lasts; the next refill is that long after the last. Needs 2 refills.
@@ -299,7 +305,7 @@ const SUPRUN = (() => {
   const lastsTxt = (c) => (!c ? "" : `${c.n > 1 ? "Usually Lasts" : "Last One Lasted"} ${span(c.avg)}`);
   const LOW_DAYS = 14;
   const lowDays = (s) => { const n = Number(s && s.lowDays); return Number.isFinite(n) && n >= 0 && n <= 365 ? n : LOW_DAYS; };
-  return { ML, unitKey, toMl, sizeMl, isCo2, doseCount, rate, forecast, refill, span, leftTxt, outTxt, nextTxt, lastsTxt, LOW_DAYS, lowDays };
+  return { ML, unitKey, toMl, sizeMl, isCo2, doseCount, rate, forecast, forecastAt, refill, span, leftTxt, outTxt, nextTxt, lastsTxt, LOW_DAYS, lowDays };
 })();
 window.ARC.SUPRUN = SUPRUN;
 // the supply fields Edit Supply's run-out part writes (others, like `refills`, are kept as they are)
@@ -344,8 +350,10 @@ const AUTODOSE = (() => {
 })();
 window.ARC.AUTODOSE = AUTODOSE;
 // Seasonal Schedules (free): a tank's `seasons` {key: rule} (keys wc, feed, test, top, gear:<name key>, dose:<name key>).
-// A rule {on: [months 1-12 it runs], alt: {m: [months], every: N days}}: outside `on` nothing is due; in `alt` months the
-// schedule's interval is N days. The schedule itself is unchanged: `next` only moves its due date.
+// A rule {on: [months 1-12 it runs], alt: {m: [months], every: N days}}: outside `on` nothing is due; after a time done in
+// an `alt` month the schedule's interval is N days (the month it was last done in decides, never today's month, so a due
+// date doesn't jump overnight when the month changes and the reminders made earlier say the same as Today). The schedule
+// itself is unchanged: `next` only moves its due date.
 const SEASON = (() => {
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -370,7 +378,7 @@ const SEASON = (() => {
   // when a schedule every `base` days, last done on lastD (or counting from from0), is next due, as seen on today
   const next = (r, base, lastD, from0, today) => {
     const ref = lastD || from0; if (!r) return addDays(ref, base);
-    let n = addDays(ref, every(r, base, today)); if (!n) return null;
+    let n = addDays(ref, every(r, base, ref)); if (!n) return null; // (the interval of the month it was last done in)
     if (!runs(r, today)) return nextOn(r, n > today ? n : today); // off now: due on its first day back
     const rs = runStart(r, today);
     if (rs && n < rs) n = rs; // it was off since then: due from the season's first day, not overdue all winter
@@ -1081,6 +1089,10 @@ class FishRoomCard extends RoomCardBase {
     }
     return result;
   }
+  // How many days a task due on `next` is late on day `on` (default today; 0 when it isn't late). The one count of late
+  // days for the Tanks list, a tank page, Today, the widget, phone reminders and Room Equipment (t: the tank, null for
+  // Room Equipment), so the app's Away Dates (app/www/away.js) can leave trip days out of all of them at once.
+  _lateDays(t, next, on = todayStr()) { return realDate(next) && realDate(on) && next < on ? daysBetween(next, on) : 0; }
   // What's due on each of the coming days (for the app's phone reminders): same rules and wording as the header summary.
   // Overdue things keep counting; supplies low only on today's entry. Returns [{ date, text }], only days with something due.
   dueSchedule(days = 14) {
@@ -1160,32 +1172,32 @@ class FishRoomCard extends RoomCardBase {
       const on = (k) => !fut || SEASON.runs(SEASON.of(t, k), d); // (Seasonal Schedules: a later day it's off has nothing due)
       if (t.nextWc && t.nextWc <= d && on("wc")) {
         const pct = t.lastWc && +t.lastWc._d.pct > 0 && +t.lastWc._d.pct <= 100 ? +t.lastWc._d.pct : 30;
-        add({ key: `wc|${t.id}`, tank: t.id, kind: "wc", title: `${pct}% Water Change`, sub: t.name, late: lateOf(daysBetween(d, t.nextWc)), log: { type: "wc", pct } });
+        add({ key: `wc|${t.id}`, tank: t.id, kind: "wc", title: `${pct}% Water Change`, sub: t.name, late: this._lateDays(t, t.nextWc, d), log: { type: "wc", pct } });
       }
       const feedDue = fut ? t.feedDays && on("feed") && !t.fastDays.includes(WDAYS[wday(d)]) && (!t.lastFed || (t.nextFeed && t.nextFeed <= d)) : t.feedDays && ["due", "late"].includes(t.feedStatus);
       if (feedDue) add({ key: `feed|${t.id}`, tank: t.id, kind: "feed", title: t.food ? `Feed ${titleName(t.food)}` : "Feed", sub: t.name, late: 0, log: { type: "feed", ...(t.food ? { what: t.food } : {}) } });
       (fut ? (t.gear || []).filter((g) => g.next && g.next <= d && on(`gear:${nameKey(g.name)}`)) : t.gearDue || []).forEach((g) => {
         const act = (g.acts || []).filter(Boolean)[0] || "Cleaned";
         const gn = titleName(g.name), title = act === "Bulb Changed" ? `Change ${gn} Bulb` : VERB[act] ? `${VERB[act]} ${gn}` : gn;
-        add({ key: `gear|${t.id}|${nameKey(g.name)}`, tank: t.id, kind: "gear", title, sub: t.name, late: fut ? lateOf(daysBetween(d, g.next)) : lateOf(g.left), log: { type: "filter", what: g.name, extra: { act } } });
+        add({ key: `gear|${t.id}|${nameKey(g.name)}`, tank: t.id, kind: "gear", title, sub: t.name, late: fut ? this._lateDays(t, g.next, d) : lateOf(g.left), log: { type: "filter", what: g.name, extra: { act } } });
       });
       (fut ? (t.doseAll || []).filter((x) => x.next && x.next <= d && on(`dose:${nameKey(x.what)}`)) : t.doseDue || []).forEach((x) => {
         const dl = { type: "dose", what: x.what };
         if (x.amount != null) { dl.extra = { amount: x.amount, ...(x.unit ? { unit: x.unit } : {}) }; dl.detail = ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}`; }
-        add({ key: `dose|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "dose", title: `Dose ${titleName(x.what)}${x.amount != null ? ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}` : ""}`, sub: t.name, late: fut ? lateOf(daysBetween(d, x.next)) : lateOf(x.left), log: dl });
+        add({ key: `dose|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "dose", title: `Dose ${titleName(x.what)}${x.amount != null ? ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}` : ""}`, sub: t.name, late: fut ? this._lateDays(t, x.next, d) : lateOf(x.left), log: dl });
       });
       (t.treats || []).filter((x) => !x.ended && x.start <= d && x.end > d && !x.dosedOn.has(d)).forEach((x) => {
         add({ key: `treat|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "treat", title: `Treat: ${titleName(x.what)} · Day ${daysBetween(x.start, d) + 1}`, sub: t.name, late: 0, open: "tank" });
       });
       if ((t.quar || []).some((x) => x.since && x.count !== 0 && x.clear === d)) add({ key: `quar|${t.id}`, tank: t.id, kind: "quar", title: "Quarantine Done", sub: t.name, late: 0, open: "tank" });
       const testDue = fut ? t.testInfo && t.testInfo.next && t.testInfo.next <= d && on("test") : t.testInfo && (t.testInfo.due || t.testInfo.late);
-      if (testDue) add({ key: `test|${t.id}`, tank: t.id, kind: "test", title: "Water Test", sub: t.name, late: fut ? lateOf(daysBetween(d, t.testInfo.next)) : lateOf(t.testInfo.left), open: "test" });
+      if (testDue) add({ key: `test|${t.id}`, tank: t.id, kind: "test", title: "Water Test", sub: t.name, late: fut ? this._lateDays(t, t.testInfo.next, d) : lateOf(t.testInfo.left), open: "test" });
       // a top off with its own schedule (Top Off Every N Days): the same gallons as the last one, if it said (test1402)
       const topDue = fut ? t.topInfo && t.topInfo.next && t.topInfo.next <= d && on("top") : t.topInfo && (t.topInfo.due || t.topInfo.late);
       if (topDue) {
         const g = t.lastTop && +t.lastTop._d.gal > 0 ? +t.lastTop._d.gal : null, tl = { type: "topoff" };
         if (g) { tl.extra = { gal: g }; tl.detail = ` · ${fmtNum(g)} gal`; }
-        add({ key: `topoff|${t.id}`, tank: t.id, kind: "topoff", title: `Top Off${g ? ` · ${fmtNum(g)} gal` : ""}`, sub: t.name, late: fut ? lateOf(daysBetween(d, t.topInfo.next)) : lateOf(t.topInfo.left), log: tl });
+        add({ key: `topoff|${t.id}`, tank: t.id, kind: "topoff", title: `Top Off${g ? ` · ${fmtNum(g)} gal` : ""}`, sub: t.name, late: fut ? this._lateDays(t, t.topInfo.next, d) : lateOf(t.topInfo.left), log: tl });
       }
     }
     // Room Equipment (no one tank's): a piece due that day, as a tank's equipment is, but no Log It (its tap opens its
@@ -1194,7 +1206,7 @@ class FishRoomCard extends RoomCardBase {
       for (const x of this._rgList()) {
         const st = this._rgState(x, today);
         if (!(st.due || (fut && st.next && st.next <= d))) continue;
-        add({ key: `room|${x.uid}`, tank: `rg:${x.uid}`, room: x.uid, kind: "gear", title: this._rgTitle(x, st.act), sub: "Room Equipment", late: fut && st.next ? lateOf(daysBetween(d, st.next)) : st.late, open: "room" });
+        add({ key: `room|${x.uid}`, tank: `rg:${x.uid}`, room: x.uid, kind: "gear", title: this._rgTitle(x, st.act), sub: "Room Equipment", late: fut && st.next ? this._lateDays(null, st.next, d) : st.late, open: "room" });
       }
     } catch (e) { /* (a piece that can't be read is left off) */ }
     // v2 short forms (test152), so a small widget never cuts a word: name (the task without its amount), amt ("2 ml",
@@ -1467,7 +1479,7 @@ class FishRoomCard extends RoomCardBase {
       next.sort((a, b) => String(a.d).localeCompare(String(b.d)));
       const n = next[0];
       if (n) {
-        const left = daysBetween(today, n.d);
+        const left0 = daysBetween(today, n.d), left = left0 < 0 ? -this._lateDays(t, n.d, today) : left0; // (Away Dates: trip days don't count)
         status = n.text || (left < 0 ? `${n.label} Overdue ${-left}d` : left === 0 ? `${n.label} Due Today` : `${n.label} In ${left}d`);
         level = left < 0 ? "late" : left <= 1 ? "due" : "muted";
       } else {
@@ -1506,15 +1518,16 @@ class FishRoomCard extends RoomCardBase {
   _appStatusCards(t) {
     if (t.planned || t.archived || t.broken || this._isPaused(t)) return []; // (paused: read-only, nothing is due)
     const today = todayStr(), out = [];
+    const leftOf = (next) => { const n = daysBetween(today, next); return n < 0 ? -this._lateDays(t, next, today) : n; }; // (Away Dates: trip days don't count)
     const inDays = (n) => (n < 0 ? `Overdue ${-n}d` : n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n}d`);
     const lastWc = t.lastWc ? `Last ${prettyShort(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}` : "None Logged Yet";
     if (String(t.wcDays) === "0") out.push({ icon: "drop", label: "Water Change", value: "As Needed", sub: lastWc });
-    else if (t.nextWc) { const n = daysBetween(today, t.nextWc); out.push({ icon: "drop", label: "Water Change", value: inDays(n), sub: lastWc, level: n < 0 ? "late" : n === 0 ? "due" : "" }); }
+    else if (t.nextWc) { const n = leftOf(t.nextWc); out.push({ icon: "drop", label: "Water Change", value: inDays(n), sub: lastWc, level: n < 0 ? "late" : n === 0 ? "due" : "" }); }
     else out.push({ icon: "drop", label: "Water Change", value: "None Logged Yet", sub: "" });
     // Top Off: only on a tank that tops off (a schedule or one logged), its own dates, never the Water Change's (test1401)
     if (t.topInfo || t.lastTop) {
       const lt = t.lastTop ? `Last ${prettyShort(t.lastTop._d.date)}${+t.lastTop._d.gal > 0 ? ` · ${fmtNum(+t.lastTop._d.gal)} gal` : ""}` : "None Logged Yet";
-      if (t.topInfo && t.topInfo.next) { const n = daysBetween(today, t.topInfo.next); out.push({ icon: "topoff", label: "Top Off", value: inDays(n), sub: lt, level: n < 0 ? "late" : n === 0 ? "due" : "" }); }
+      if (t.topInfo && t.topInfo.next) { const n = leftOf(t.topInfo.next); out.push({ icon: "topoff", label: "Top Off", value: inDays(n), sub: lt, level: n < 0 ? "late" : n === 0 ? "due" : "" }); }
       else out.push({ icon: "topoff", label: "Top Off", value: t.lastTop ? agoT(t.lastTop._d.date) : "None Logged Yet", sub: t.lastTop ? lt : "" });
     }
     if (t.feedDays || t.lastFed) {
@@ -1525,7 +1538,7 @@ class FishRoomCard extends RoomCardBase {
     const val = bad ? `${wpName(bad.p)} ${fmtVal(bad.p, bad.v)}` : (() => { const p = (t.wp || []).find((x) => x.k === "no3" && t.latest[x.k]) || (t.wp || []).find((x) => t.latest[x.k]); return p ? `${wpName(p)} ${fmtVal(p, t.latest[p.k].v)}` : ""; })();
     out.push({ icon: "flask", label: "Last Test", value: lt ? agoT(lt) : "None Yet", sub: val, level: t.testInfo && t.testInfo.late ? "late" : t.testInfo && t.testInfo.due ? "due" : "" });
     const g = (t.gear || []).filter((x) => x.next).sort((a, b) => (a.next < b.next ? -1 : a.next > b.next ? 1 : 0))[0];
-    if (g) { const n = daysBetween(today, g.next); out.push({ icon: "wrench", label: "Gear", value: inDays(n), sub: titleName(g.name), level: n < 0 ? "late" : n === 0 ? "due" : "" }); }
+    if (g) { const n = leftOf(g.next); out.push({ icon: "wrench", label: "Gear", value: inDays(n), sub: titleName(g.name), level: n < 0 ? "late" : n === 0 ? "due" : "" }); }
     return out;
   }
   // Today: exactly the widget's rows (widgetRows), what was logged today, and the next six days
@@ -2113,13 +2126,13 @@ class FishRoomCard extends RoomCardBase {
     });
     // supplies running out: each Dose entry counts for the one supply its product names (the longest name that matches)
     // Automatic Doses (a pump's schedule on a tank) count as Dose entries, one a day it runs (AUTODOSE.uses)
-    const autoL = tanks.filter((t) => !t.archived && !t.planned && !t.broken && !isKitT(t)).flatMap((t) => AUTODOSE.uses(t, today).map((u) => ({ _d: { type: "dose", what: u.what, date: u.date, amount: u.amount, unit: u.unit, tankId: t.id } })));
+    const autoL = tanks.filter((t) => !t.archived && !t.planned && !t.broken && !isKitT(t)).flatMap((t) => AUTODOSE.uses(t, today).map((u) => ({ _d: { type: "dose", what: u.what, date: u.date, amount: u.amount, unit: u.unit, tankId: t.id, auto: true } })));
     const supAll = this._supList(), usesOf = this._supUses(supAll, autoL.length ? logs.concat(autoL) : logs);
     const autoBy = this._adBySupply(supAll, tanks, today);
     // CO2 cylinders: the Refilled dates of the CO2 pieces it names (or the only CO2 piece there is), and its own
     const co2Gear = tanks.filter((t) => !t.archived).flatMap((t) => (t.gear || []).filter((g) => g.kind === "co2").map((g) => ({ g, t })));
     const supplies = supAll.map((d) => {
-      const u = this._supRun(d, usesOf.get(d.uid) || [], co2Gear, today);
+      const u = this._supRun(d, usesOf.get(d.uid) || [], co2Gear, today, autoBy.has(d.uid) ? autoBy.get(d.uid).perDay : 0);
       const it = { uid: d.uid, summary: d.name }, qty = u.qty;
       // low: at or under its low point, or none left at all (0 on hand is low even with no low point set)
       const low = qty != null && ((d.low != null && d.low !== "" && !isNaN(+d.low) && qty <= +d.low) || qty <= 0);
@@ -3677,13 +3690,15 @@ class FishRoomCard extends RoomCardBase {
       if (hit === undefined) { hit = (keys.find((k) => w.includes(k.n) || (w.length >= 3 && k.n.includes(w))) || {}).x || null; memo.set(w, hit); }
       if (!hit) continue;
       if (!out.has(hit.uid)) out.set(hit.uid, []);
-      out.get(hit.uid).push({ date: d.date, ts: Number(d.ts) || 0, amount: numOrNull(d.amount), unit: typeof d.unit === "string" ? d.unit : "" });
+      out.get(hit.uid).push({ date: d.date, ts: Number(d.ts) || 0, amount: numOrNull(d.amount), unit: typeof d.unit === "string" ? d.unit : "", ...(d.auto === true ? { auto: true } : {}) });
     }
     return out;
   }
   // what a supply has left and when it runs out (see SUPRUN): {qty, liquid?, bottleMl, mlLeft, co2?, lb, cf, fc, runLow, …}
   // A use counts against the amount set at `at` (ms) when it was logged after then and isn't dated before that day.
-  _supRun(d, uses, co2Gear, today) {
+  // autoPerDay: the mL a day its Automatic Dose pumps use (on now), which the forecast takes as known, plus the rate of
+  // the doses logged by hand
+  _supRun(d, uses, co2Gear, today, autoPerDay = 0) {
     const R = SUPRUN, raw = numOrNull(d.qty), out = { qty: raw, runLow: false };
     // (an entry with no logged time, from an older script: counted from the day after)
     const since = (at, day) => (u) => at > 0 && (u.ts ? u.ts > at && (!realDate(day) || u.date >= day) : realDate(day) && u.date > day);
@@ -3693,7 +3708,8 @@ class FishRoomCard extends RoomCardBase {
       const ml = uses.map((u) => ({ ...u, ml: R.toMl(u.amount, u.unit) })), counted = ml.filter((u) => u.ml);
       const used = counted.filter(since(at, d.mlDay)).reduce((n, u) => n + u.ml, 0);
       Object.assign(out, { liquid: true, bottleMl: bottle, mlLeft: Math.max(0, +(base - used).toFixed(2)) });
-      out.fc = R.forecast(out.mlLeft, counted.map((u) => ({ date: u.date, amt: u.ml })), today);
+      const amts = (xs) => xs.map((u) => ({ date: u.date, amt: u.ml }));
+      out.fc = autoPerDay > 0 ? R.forecastAt(out.mlLeft, autoPerDay + (((R.rate(amts(counted.filter((u) => !u.auto)), today)) || {}).perDay || 0), today, counted.length) : R.forecast(out.mlLeft, amts(counted), today);
     } else if (R.isCo2(d)) {
       // the CO2 pieces it is for: those whose name it has (or that have its name), else the only CO2 piece there is
       const w = supKey(d.name), named = co2Gear.filter(({ g }) => { const n = supKey(g.name); return n && w && (w.includes(n) || n.includes(w)); });
@@ -8375,7 +8391,8 @@ Object.assign(FishRoomCard.prototype, {
   // one piece's state today: {next, left (days; < 0 late), galUsed, galLeft, due, late, act}
   _rgState(x, today = todayStr()) {
     const act = RG.actOf(x), base = realDate(x.last) ? x.last : realDate(x.added) ? x.added : null;
-    const next = RG.nextOf(base, x.every, x.everyU), left = next ? daysBetween(today, next) : null;
+    const next = RG.nextOf(base, x.every, x.everyU), left0 = next ? daysBetween(today, next) : null;
+    const left = left0 != null && left0 < 0 ? -this._lateDays(null, next, today) : left0; // (Away Dates: a Whole Room trip's days don't count)
     const gal = Number(x.gal) > 0 ? Number(x.gal) : 0, galUsed = gal ? this._rgGalSince(base) : 0;
     const galDue = gal > 0 && galUsed >= gal, timeDue = left != null && left <= 0;
     return { act, base, next, left, gal, galUsed, galLeft: gal ? Math.max(0, Math.round((gal - galUsed) * 10) / 10) : null, due: galDue || timeDue, late: left != null && left < 0 ? -left : 0, galDue };
