@@ -49,6 +49,18 @@
       for (const [kk, vv] of Object.entries(v).slice(0, 60)) { if (!/^[\w-]{1,40}$/.test(kk) || kk === "__proto__") continue; if (typeof vv === "number" && isFinite(vv)) o[kk] = vv; else if (Array.isArray(vv) && vv.length <= 2 && vv.every((n) => n == null || (typeof n === "number" && isFinite(n)))) o[kk] = vv.slice(); }
       return o;
     }
+    if (k === "checkup") { const n = numOrNull(v); return n != null && n > 0 && n <= 120 ? n : null; }
+    if (k === "careOwn") {
+      if (!Array.isArray(v)) return null;
+      return v.slice(0, 40).filter((c) => isObj(c) && typeof c.k === "string" && /^own_[\w-]{1,40}$/.test(c.k) && typeof c.name === "string")
+        .map((c) => { const o = { k: c.k, name: c.name.slice(0, 80) }; const n = numOrNull(c.every); if (n != null && n > 0 && n <= 3650) o.every = n; return o; });
+    }
+    if (k === "careSet") {
+      if (!isObj(v)) return null;
+      const o = {};
+      for (const [kk, vv] of Object.entries(v).slice(0, 60)) { if (/^[\w-]{1,40}$/.test(kk) && kk !== "__proto__" && typeof vv === "string" && calDate(vv)) o[kk] = vv; }
+      return o;
+    }
     if (typeof v !== "string") return null;
     return v.slice(0, k === "notes" || k === "guide" ? 4000 : 200);
   }
