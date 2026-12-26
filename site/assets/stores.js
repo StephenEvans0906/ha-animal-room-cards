@@ -14,7 +14,7 @@
 // Pages mark an App Store button as <span class="play soon" data-store="app-store">…</span> (index.html, press/).
 (function () {
   "use strict";
-  var APP_STORE_URL = ""; // e.g. "https://apps.apple.com/us/app/siphon-aquarium-fish-tank/id1234567890"
+  var APP_STORE_URL = "https://apps.apple.com/us/app/id6851736963"; // e.g. "https://apps.apple.com/us/app/siphon-aquarium-fish-tank/id1234567890"
 
   if (!/^https:\/\/apps\.apple\.com\/[^\s"<>]+$/.test(APP_STORE_URL)) return; // not live yet (or not an App Store link)
   var icon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 1.5h8A2.5 2.5 0 0 1 18.5 4v16a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 20V4A2.5 2.5 0 0 1 8 1.5zm0 2a.5.5 0 0 0-.5.5v16a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5V4a.5.5 0 0 0-.5-.5h-1.3l-.4.8a.5.5 0 0 1-.4.2h-2.8a.5.5 0 0 1-.4-.2l-.4-.8zM10 18h4a.75.75 0 0 1 0 1.5h-4A.75.75 0 0 1 10 18z"/></svg>';
