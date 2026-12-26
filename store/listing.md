@@ -14,7 +14,7 @@ Log water changes, tests, livestock and sales for every tank in your fish room.
 ## Full Description (Max 4000)
 Siphon keeps the whole fish room in one place: every tank, rack and tub, what lives in it, and what you did to it.
 
-New to it? Set Up My First Tank takes about a minute, or explore a sample tank first and remove it with one tap.
+New to it? Set Up My First Tank takes about a minute, or explore a sample tank first.
 
 Tanks, Today, Money
 • Tanks: every tank at a glance, with photo cards, its next task and any warning. Sort Tanks by photos, name, next due, size, newest or your own order
@@ -30,18 +30,18 @@ For Every Tank
 • Water insights (Siphon Pro): how fast nitrate builds and how often to change water to stay under your target
 • Equipment with cleaning schedules: canisters, sponges, CO2, wavemakers
 • Calculators: water change, dosing, medication course, tank volume, hardness and salinity
-• US units throughout: gallons, inches and °F, with the volume worked out from the dimensions
+• US units: gallons, inches and °F, with the volume worked out from the dimensions
 
 Livestock That Stays Right
 • Counts that follow what you log: added, born, sold, lost, recounted
 • Shrimp colony estimates, molts, berried females and breeding notes
 • Species & Plant Guide: 745 fish, shrimp, snails, crabs and more, with care cards, Good and Bad Tankmates, Compare, and Use These Settings for a tank's water targets
-• Will It Fit? Check a fish against your tank before you buy: tank size, water, group size and tankmates
+• Will It Fit? Check a fish against your tank's size, water and tankmates before you buy
 • Undo or delete entries: the counts follow
 
 On Your Home Screen
 • A Today widget with everything that's due, plus Next Up, Tank and Water Tests widgets
-• Log tasks right from the widget (Siphon Pro): tap, tap again to confirm, tap once more to undo
+• Log tasks right from the widget (Siphon Pro): tap, tap again to confirm, once more to undo
 
 Photos, Plants And Care
 • Photos for a tank, a livestock row or a plant
@@ -57,7 +57,7 @@ Sales And Spending (Optional)
 
 Free, With An Optional Siphon Pro
 • Siphon Free covers up to 3 active tanks
-• Siphon Pro is an optional subscription ($4.99/month or $39.99/year, with a 7-day free trial on yearly for new customers) or a one-time $99.99 lifetime unlock: unlimited tanks, past years in Money, phone reminders, logging from the widget and right on Today, water insights, Cloud Backup, the Tank Journal, Will It Fit? across all your tanks, and no Made With Siphon mark on Share Tank pictures
+• Siphon Pro is optional: $4.99/month, $39.99/year (7-day free trial for new customers) or $99.99 once for life. It adds unlimited tanks, past years in Money, phone reminders, logging tasks on the widget and Today, water insights, Graph Overlays, Automatic Doses, Health Log loss rate and chart, Breeding colony growth, more than 1 Stocking Plan, Cloud Backup, the Tank Journal, Will It Fit? across all your tanks, and no Made With Siphon mark on Share Tank pictures
 • Subscriptions renew until you cancel, anytime in Google Play. If one ends, nothing is deleted: you keep 3 tanks active and the rest are paused, read-only, until you subscribe again
 
 Your Data Stays Yours

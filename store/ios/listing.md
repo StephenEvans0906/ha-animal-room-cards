@@ -29,12 +29,12 @@ Paste-ready. US only, English (U.S.). Written 2026-12-24 from `store/listing.md`
 ```
 Siphon keeps the whole fish room in one place: every tank, rack and tub, what lives in it, and what you did to it.
 
-New to it? Set Up My First Tank takes about a minute, or explore a sample tank first and remove it with one tap.
+New to it? Set Up My First Tank takes about a minute, or explore a sample tank first.
 
 TANKS, TODAY, MONEY
-• Tanks: every tank at a glance, with photo cards, its next task and any warning. Sort by photos, name, next due, size, newest or your own order
-• Today: everything due across all your tanks, with the same job on several tanks grouped into one row
-• + Log from anywhere, and Log For Several Tanks: one water change, feeding or filter clean for a whole rack at once
+• Tanks: every tank at a glance, with photo cards, its next task and any warning. Sort by photos, name, next due, size or your own order
+• Today: everything due across all your tanks, with the same job on several tanks in one row
+• + Log from anywhere, and Log For Several Tanks: one water change or feeding for a whole rack at once
 
 FOR EVERY TANK
 • One-tap logs: water changes, feeding, filter cleans, trims and doses
@@ -43,15 +43,15 @@ FOR EVERY TANK
 • Water tests with targets, out-of-range warnings and a graph per value
 • Warnings when KH, pH or GH keeps falling, or pH or temperature swings between tests
 • Water insights (Siphon Pro): how fast nitrate builds and how often to change water to stay under your target
-• Equipment with cleaning schedules: canisters, sponges, CO2, wavemakers
+• Equipment with cleaning schedules: canisters, CO2 and more
 • Calculators: water change, dosing, medication course, tank volume, hardness and salinity
-• US units throughout: gallons, inches and °F, with the volume worked out from the dimensions
+• US units: gallons, inches and °F, with the volume worked out from the dimensions
 
 LIVESTOCK THAT STAYS RIGHT
 • Counts that follow what you log: added, born, sold, lost, recounted
 • Shrimp colony estimates, molts, berried females and breeding notes
 • Species & Plant Guide: a guide to 745 fish, shrimp, snails, crabs and more, with care cards, Good and Bad Tankmates, Compare, and Use These Settings for a tank's water targets
-• Will It Fit? Check a fish against your tank before you buy: tank size, water, group size and tankmates
+• Will It Fit? Check a fish against your tank's size, water and tankmates before you buy
 
 ON YOUR HOME SCREEN
 • Due Today, Next Up, Tank and Water Tests widgets
@@ -61,18 +61,18 @@ PHOTOS, PLANTS AND CARE
 • Photos for a tank, a livestock row or a plant
 • A Plant Guide to 303 aquarium plants with light, CO2, growth and height, and Compare
 • A plant list and tank map, quarantine countdowns and treatment courses
-• Supplies with low-stock flags, and Search across tanks, livestock, plants and notes
+• Supplies with low-stock flags, and Search across tanks, livestock and notes
 • Share Tank: a picture of your tank with its stock, plants and gear, ready to post
 • Tank Journal (Siphon Pro): a printable PDF of a tank's year
 
 SALES AND SPENDING (OPTIONAL)
-• Its own Money tab: purchases and sales by tank and category, with a chart
+• A Money tab: purchases and sales by tank and category, with a chart
 • This year on Free; past years with Siphon Pro
 
 FREE, WITH AN OPTIONAL SIPHON PRO
 • Siphon Free covers up to 3 active tanks
-• Siphon Pro: unlimited tanks, past years in Money, phone reminders, logging from the widget, water insights, the Tank Journal, Will It Fit? across all your tanks, and no Made With Siphon mark on Share Tank pictures
-• Siphon Pro Monthly ($4.99) or Yearly ($39.99, with a 7-day free trial for new subscribers), or Lifetime ($99.99, one payment)
+• Siphon Pro: unlimited tanks, past years in Money, phone reminders, logging tasks on the widget and Today, water insights, Graph Overlays, Automatic Doses, Health Log loss rate and chart, Breeding colony growth, more than 1 Stocking Plan, the Tank Journal, Will It Fit? across all your tanks, and no Made With Siphon mark on Share Tank pictures
+• Monthly ($4.99), Yearly ($39.99, 7-day free trial for new subscribers) or Lifetime ($99.99, one payment)
 • Payment is charged to your Apple Account. Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period; manage or cancel in Settings › your name › Subscriptions. If a subscription ends, nothing is deleted: you keep 3 tanks active and the rest are paused, read-only, until you subscribe again
 
 YOUR DATA STAYS YOURS
@@ -94,7 +94,7 @@ Made by a fish keeper with a room full of shrimp racks, for anyone with more tha
 
 ```
 No account or sign-in. To try the app quickly, tap Explore With A Sample Tank on the first screen.
-Siphon Pro (Monthly, Yearly with a 7-day free trial, or Lifetime) is offered in More > Siphon Pro, and appears when adding a 4th tank. Free covers up to 3 active tanks; every other screen works without Pro.
+Siphon Pro (Monthly, Yearly with a 7-day free trial, or Lifetime) is offered in More > Siphon Pro, and appears when adding a 4th tank. Free covers up to 3 active tanks and this year in Money. Pro also adds phone reminders, logging tasks on the widget and Today, water insights, Graph Overlays, Automatic Doses, the Health Log loss rate and chart, Breeding colony growth, more than 1 Stocking Plan, the Tank Journal, Will It Fit? across all tanks and hiding the Made With Siphon mark; each shows a Siphon Pro button that opens the Pro sheet, which names the feature. Everything else, imports included, is free.
 Widgets: touch and hold the Home Screen > Edit > Add Widget > Siphon. Logging from a widget needs Siphon Pro and iOS 17.
 All data stays on the device; the app makes no network requests of its own besides the App Store.
 ```

@@ -983,7 +983,25 @@
   // the card asks for Pro (Add Tank past the limit, past years in Money) and so do Phone Reminders: the Pro sheet opens
   // (Tank Journal on Siphon Free sends a blurred preview of its page 1 to show at the top of the sheet)
   document.addEventListener("siphon-pro", (e) => { proPreview(e && e.detail); proSheetOpen(); });
+  // the Pro sheet says why it opened: one short line naming the feature that was tapped (none from Phone Data's own button)
+  const PRO_WHY = {
+    tanks: `Siphon Free Covers ${FREE_TANKS} Active Tanks`, paused: "Paused Tanks Come Back With Siphon Pro",
+    years: "Past Years In Money Are Part Of Siphon Pro", reminders: "Phone Reminders Are Part Of Siphon Pro",
+    widget: "Logging Today's Tasks Is Part Of Siphon Pro", autodose: "Automatic Doses Are Part Of Siphon Pro",
+    share: "Hiding The Made With Siphon Mark Is Part Of Siphon Pro", journal: "The Tank Journal Is Part Of Siphon Pro",
+    overlay: "Graph Overlays Are Part Of Siphon Pro", losses: "The Loss Rate And Chart Are Part Of Siphon Pro",
+    fit: "Will It Fit? Across All Tanks Is Part Of Siphon Pro", breeding: "Colony Growth Is Part Of Siphon Pro",
+    plans: "Siphon Free Keeps 1 Stocking Plan", cloud: "Cloud Backup Is Part Of Siphon Pro",
+    insights: "Water Insights Are Part Of Siphon Pro",
+  };
+  function proWhy(d) {
+    const el = $("prowhy"); if (!el) return;
+    const t = (d && Object.prototype.hasOwnProperty.call(PRO_WHY, d.why) && PRO_WHY[d.why]) || "";
+    el.textContent = t; el.classList.toggle("hidden", !t);
+  }
+  function proAsk(why) { proPreview(why ? { why } : null); proSheetOpen(); }
   function proPreview(d) {
+    proWhy(d);
     const box = $("proshot"); if (!box) return;
     const ok = d && d.why === "journal" && typeof d.preview === "string" && /^data:image\/svg\+xml;charset=utf-8,/.test(d.preview);
     box.classList.toggle("hidden", !ok);
@@ -996,7 +1014,7 @@
     if (window.SiphonPro.active) show("card");
     card._jnOpen("all", null);
   });
-  $("proget").addEventListener("click", () => proSheetOpen());
+  $("proget").addEventListener("click", () => proAsk(null));
   $("proclose").addEventListener("click", () => proSheetClose());
   $("prosheet").addEventListener("click", (e) => { if (e.target === $("prosheet")) proSheetClose(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("prosheet").classList.contains("hidden")) proSheetClose(); });
@@ -1324,7 +1342,7 @@
       if (open && typeof open.shortcut === "string") shortcutGo(open); // a home screen shortcut, quick action or Siri
       else if (open && open.today === true && APPL) navGo("today"); // the Today widget's header, Next Up or a reminder: Today
       if (open && typeof open.shortcut === "string") { /* (a shortcut opens only its own place) */ }
-      else if (open && open.pro === true && !window.SiphonPro.active) { try { show("card"); } catch (e) {} proSheetOpen(); } // the Free widget's footer
+      else if (open && open.pro === true && !window.SiphonPro.active) { try { show("card"); } catch (e) {} proAsk("widget"); } // the Free widget's footer
       else if (open && open.tank && card.widgetOpen) { try { show("card"); } catch (e) {} card.widgetOpen(open.tank, open.open); }
       widgetLater();
     })().finally(() => { widgetTaking = null; });
@@ -2575,7 +2593,7 @@
     $("fbk_folder").addEventListener("click", () => fbChoose("tree"));
     $("fbk_pickcancel").addEventListener("click", () => { fbPicking = false; fbShow(); });
     $("fbk_change").addEventListener("click", () => { fbPicking = true; fbShow(); try { $("fbk_drive").focus(); } catch (e) {} });
-    $("fbk_pro").addEventListener("click", () => proSheetOpen());
+    $("fbk_pro").addEventListener("click", () => proAsk("cloud"));
     $("fbk_now").addEventListener("click", () => { if (!tooSoon("fbnow")) fbNow(); });
     $("fbk_restore").addEventListener("click", () => { if (!tooSoon("fbrestore")) fbList(); });
     $("fbk_off").addEventListener("click", async () => {

@@ -1026,7 +1026,8 @@
   }
   // a scanned label (corkbark://a/<id>): that animal's page
   function openLink(url) {
-    const id = LB() ? LB().idOf(url) : null; if (!id) return false;
+    const id = LB() ? LB().idOf(url) : null;
+    if (!id) { if (LB() && LB().isLink && LB().isLink(url)) { toast("⚠️ That Label's Link Is Damaged"); return true; } return false; } // (a broken label link says so: Duet D7 #9)
     const a = model && model.byId[id];
     if (!a) { toast("⚠️ That Label's Animal Isn't On This Phone"); return true; }
     const open = () => {

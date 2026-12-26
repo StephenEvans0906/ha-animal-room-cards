@@ -34,7 +34,7 @@ const allText = (doc) => texts(doc).join(" | ");
   assert.strictEqual(t.days, 648, "days running from the start date to today");
   assert.strictEqual(t.wcN, 50, "water changes in the period"); assert.strictEqual(Math.round(t.gallons), 728, "gallons: 40 gal × each percent");
   assert.strictEqual(t.testN, 19, "tests logged in 2026 only");
-  assert.deepStrictEqual(t.arrivals.map((a) => `${a.date} ${a.what} ${a.count} ${a.from} ${a.price}`), ["2026-03-20 Female Bettas 5 Riverside Aquatics 60", "2026-04-11 Ember Tetras 12 Local Fish Club 30", "2026-06-06 Pygmy Corydoras 8  32", "2026-07-02 Otocinclus 4  16", "2026-08-22 Amano Shrimp 6  18", "2026-10-03 Nerite Snails 3  9"], "arrivals: when, from where, the price (last year's left out)");
+  assert.deepStrictEqual(t.arrivals.map((a) => `${a.date} ${a.what} ${a.count} ${a.from} ${a.price}`), ["2026-03-20 Female Bettas 5  60", "2026-04-11 Ember Tetras 12 Local Fish Club 30", "2026-06-06 Pygmy Corydoras 8  32", "2026-07-02 Otocinclus 4  16", "2026-08-22 Amano Shrimp 6  18", "2026-10-03 Nerite Snails 3  9"], "arrivals: when, from where, the price (last year's left out)");
   assert.deepStrictEqual(t.births, [{ date: "2026-11-01", what: "Pygmy Corydoras", count: 7 }]); assert.strictEqual(t.birthsN, 7);
   assert.deepStrictEqual(t.losses, [{ date: "2026-09-03", what: "Ember Tetras", count: 1 }]);
   assert.deepStrictEqual(t.stock.map((x) => `${x.count} ${x.name}`), ["15 Pygmy Corydoras", "11 Ember Tetras", "6 Amano Shrimp", "5 Female Bettas", "4 Otocinclus", "3 Nerite Snails"], "current stock, biggest first, a row at 0 left out");
@@ -53,7 +53,7 @@ const allText = (doc) => texts(doc).join(" | ");
   for (const s of ["TANK JOURNAL", "Betta Sorority", "40 Gallons · 36 × 18 × 16 in", "Planted Freshwater", "Started March 15, 2025", "This Year · January 1 – December 23, 2026", "Kept By Stephen", "648", "DAYS RUNNING", "50", "WATER CHANGES", "728 Gallons In All", "19", "TESTS LOGGED", "SPECIES KEPT", "BORN HERE", "$142", "PURCHASES", "$30 In Sales"])
     assert.ok(p1.includes(s), `cover shows ${s}`);
   const all = allText(doc);
-  for (const s of ["Livestock", "CURRENT STOCK", "Corydoras pygmaeus", "ARRIVALS", "Riverside Aquatics", "BIRTHS", "IN MEMORY", "Water", "Nitrate (ppm)", "Target 0–20 ppm", "WATER CHANGE CALENDAR", "Maintenance And Treatments", "10-Day Course · 5 mL", "6 Doses", "Money", "SPENT BY CATEGORY", "$90", "Photos", "Female Bettas · Oct 2, 2026", "Notes", "monte carlo"])
+  for (const s of ["Livestock", "CURRENT STOCK", "Corydoras pygmaeus", "ARRIVALS", "Local Fish Club", "BIRTHS", "IN MEMORY", "Water", "Nitrate (ppm)", "Target 0–20 ppm", "WATER CHANGE CALENDAR", "Maintenance And Treatments", "10-Day Course · 5 mL", "6 Doses", "Money", "SPENT BY CATEGORY", "$90", "Photos", "Female Bettas · Oct 2, 2026", "Notes", "monte carlo"])
     assert.ok(all.includes(s), `the journal shows ${s}`);
   assert.ok(!all.includes("Last Year's Fish"), "last year's arrival is not in This Year");
   assert.strictEqual(doc.file, "siphon-journal-betta-sorority-2026-so-far.pdf");

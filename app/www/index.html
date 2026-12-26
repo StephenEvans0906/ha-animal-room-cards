@@ -91,6 +91,7 @@
   #proplans .pt { font-weight: 700; font-size: 17px; }
   #proplans .pp { font-weight: 700; font-size: 16px; text-align: right; }
   #proplans .ps { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
+  #prowhy { margin: 8px 0 4px; padding: 10px 12px; border-radius: 14px; font-weight: 700; color: #062124; background: var(--accent); }
   #prohave { white-space: pre-line; margin: 10px 0 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; }
   #prodisclose { margin: 6px 2px 0; line-height: 1.35; }
   #promanage, #prorestore { width: 100%; }
@@ -500,6 +501,7 @@
 </main>
 <div id="prosheet" class="hidden"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="protitle">
   <div class="shead"><h2 id="protitle" tabindex="-1">⭐ Siphon Pro</h2><button id="proclose" aria-label="Close">✕</button></div>
+  <div class="prowhy hidden" id="prowhy" role="status"></div>
   <div class="muted" id="prolead">Everything in Siphon, for every tank. No account, no ads.</div>
   <div id="proplans" class="hidden" role="radiogroup" aria-label="Choose A Plan">
     <button type="button" class="plan" id="plan_yearly" data-plan="yearly" role="radio" aria-checked="true"><span class="pbadge hidden" id="plan_yearly_badge"></span><span class="pt">Yearly</span><span class="pp" id="plan_yearly_price"></span><span class="ps hidden" id="plan_yearly_trial">7-Day Free Trial</span></button>
@@ -521,6 +523,10 @@
     <li>Hide the small Made With Siphon mark on Share Tank pictures</li>
     <li>Bring back tanks archived past the free limit, and import big backups without archiving</li>
     <li>Log Today's tasks right on Today: tap a task's circle twice</li>
+    <li>Automatic Doses: enter a dosing pump's schedule once and Siphon counts every dose for you</li>
+    <li>Health Log Loss Rate and chart: how your losses trend over time</li>
+    <li>Breeding Colony Growth: how your shrimp and snail colonies grow each month</li>
+    <li>More than 1 Stocking Plan: plan every tank's stocking, not just one</li>
   </ul>
   <div class="profoot"><div id="proprice" role="status"></div>
   <div class="muted hidden" id="pronote" role="status"></div>

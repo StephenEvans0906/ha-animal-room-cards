@@ -153,7 +153,7 @@ Check the invariants after every step:
   - share images;
   - the Available List;
   - problem reports;
-  - HA sync;
+  - HA sync: the Buyer Book is never synced. (Stephen's decision after D7 #2: sale buyer names and notes do go to the owner-only HA link, test builds only, to the owner's own Home Assistant, because its dashboard shows them; the privacy pages say so.)
   - logs or toasts.
 - **Deep links:** QR and deep links can't be abused. Check unknown ids, injected text and very long links.
 - **Manifests and plists:** check the new intent filters and URL types for exported components.
