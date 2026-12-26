@@ -228,14 +228,16 @@ const isoLog = (bin, input, opts = {}) => {
       const src = (Array.isArray(opts.bins) ? opts.bins : []).find((b) => b && b.summary === half.species), sd = src ? parse(src.description) : null, td = parse(bin.description);
       // (a new bin made for this split: nothing in it yet, named after the source's species and morph)
       const fresh = countParse(td.count ?? "").n == null && !log.some((x) => x.species === sp && !(x.event === "Added" && String(x.qty ?? "") === ""));
-      if (!sd || !(sameLine(binKey(half.species, sd), binKey(sp, td)) || (fresh && splitNameCheck(half.species, sd, sp).ok))) return { ok: false, error: `${half.species} and ${sp} aren't the same species and line, so one can't be split into the other` };
+      // (a Mixed bin takes any split in; a Mixed bin's animals go only into another Mixed bin)
+      if (sd && isMixed(sd) && !isMixed(td)) return { ok: false, error: `${half.species} is a Mixed Bin, so its animals go only into another Mixed Bin` };
+      if (!sd || !(isMixed(td) || sameLine(binKey(half.species, sd), binKey(sp, td)) || (fresh && splitNameCheck(half.species, sd, sp).ok))) return { ok: false, error: `${half.species} and ${sp} aren't the same species and line, so one can't be split into the other` };
     } else {
       const ord = log.find((x) => x.event === "Bought" && String(x.id ?? "") === pr);
       if (!ord || ord.species !== sp || ord.order !== "open" || used) return { ok: false, error: "An Arrived needs an open order on this colony: mark the order Arrived on the colony" };
     }
   }
   // Keep Lines Pure: isopods bought into a bin are its own species, morph and line, or a What that names none (buyCheck)
-  if (bin && ev === "Bought" && ["", "Isopods"].includes(c) && w) {
+  if (bin && ev === "Bought" && ["", "Isopods"].includes(c) && w && !isMixed(parse(bin.description))) {
     const k = buyCheck(sp, parse(bin.description), w, (Array.isArray(opts.bins) ? opts.bins : []).map((b) => b && b.summary));
     if (!k.ok) return { ok: false, error: k.line ? `${sp} is ${k.line}, and ${w} doesn't say that line: write the line in what, or add it as its own bin` : `${w} isn't ${sp}'s species, morph or line, so it can't go into that bin: add it as its own bin` };
   }
@@ -355,6 +357,30 @@ const splitNameCheck = (fromName, d, newName) => {
   const own = ownWords(fromName, o), bad = nameWords(rest).find((x) => !own.has(x) && !PLAIN_WORDS.includes(x) && !/^(\d+|[a-z])$/.test(x));
   return bad ? { ok: false, word: bad } : { ok: true };
 };
+// ---------- Mixed Bin (Cleanup Crew; Stephen, 26 Dec 2026) ----------
+// a bin with `mixed: true` takes any species, morph or line (Purchase, Split In, Arrived), its name is free and it has no
+// Line or Generation; its animals go only into another Mixed bin (or a new bin, made Mixed). It can be turned off only while
+// what came into it (Split In, Bought of isopods, Arrived) is one species, morph and line. → the kinds that came in
+const isMixed = (d) => !!(d && typeof d === "object" && d.mixed === true);
+const mixedKinds = (binName, logItems, bins = []) => {
+  const log = (logItems || []).map((it) => parse(it && it.description)).filter((x) => x.type === "event");
+  const named = (t) => nameWords(t).filter((x) => !PLAIN_WORDS.includes(x) && !/^\d+$/.test(x)).join(" ");
+  const kinds = new Set();
+  for (const e of log) {
+    if (e.species !== binName) continue;
+    if (e.event === "Bought" && ["", "Isopods"].includes(String(e.cat || "")) && named(e.what)) kinds.add(named(e.what));
+    else if (e.event === "Arrived") { const o = log.find((x) => x.event === "Bought" && String(x.id ?? "") === String(e.pair ?? "")); if (o && named(o.what)) kinds.add(named(o.what)); }
+    else if (e.event === "Split In") {
+      const h = log.find((x) => x.event === "Split" && String(x.pair ?? "") === String(e.pair ?? "") && x.species !== binName);
+      if (!h) continue;
+      const src = (bins || []).find((b) => b && b.summary === h.species), sd = src ? parse(src.description) : {};
+      if (isMixed(sd)) { kinds.add(`* ${h.species}`); kinds.add("* mixed"); continue; } // (a Mixed bin's animals are many kinds)
+      const ln = lineKey(sd.line || nameLine(h.species));
+      kinds.add(`${named(speciesPart(h.species))}${ln ? ` line ${nameWords(ln).join(" ")}` : ""}`);
+    }
+  }
+  return [...kinds].filter(Boolean);
+};
 // two bins hold the same species and line (what script.isopod_log checks on a Split In; the card's own line check also asks
 // the guide): springtail or isopod alike; the same guide id when both have one, else the same name (no "#n", no Line), and
 // no two scientific names; and the same Line (or none on both)
@@ -450,7 +476,7 @@ const MAINT_WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // "Mon, Fri · Closest" (or "Off")
 const maintLabel = (set) => { const s = maintNorm(set); return maintOn(s) ? `${s.days.map((d) => MAINT_WD[d - 1]).join(", ")} · ${s.mode[0].toUpperCase()}${s.mode.slice(1)}` : "Off"; };
 
-const api = { twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, MAINT_WD };
+const api = { isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, MAINT_WD };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (root) root.IsopodLogic = api;
 })(typeof window !== "undefined" ? window : null);

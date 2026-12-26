@@ -9,7 +9,7 @@ prompt again, so run this one whether or not the earlier one was done. Paste eve
 Make the real `script.isopod_log` and `script.isopod_add` on Home Assistant do exactly what their JavaScript copies in the
 repo do (Duet R5 blockers 2 and 3, finding 12). Stephen's rule: two lines or two species are never in one bin, and a bin's
 log is never shared. The JavaScript is the spec: `isoLog`, `buyCheck`, `splitNameCheck`, `binKey` / `sameLine`, `nameWords`,
-`ownWords`, `PLAIN_WORDS`, `twoNames` in `app/www/isopodlogic.js`, and `isopodAdd` in `apps/isopod/src/isoscripts.js`
+`ownWords`, `PLAIN_WORDS`, `twoNames`, `isMixed` in `app/www/isopodlogic.js`, and `isopodAdd` in `apps/isopod/src/isoscripts.js`
 (branch `claude/r5-leaf-lines`, or main once it is merged). Every error text below must match word for word.
 
 **Before you change anything:** save both scripts as they are now to `docs/playbook/backups/isopod_log-2026-12-26.yaml`
@@ -37,6 +37,9 @@ anything is written; each refusal returns `{ok: false, error}` and saves nothing
    - a `Split In` with that `pair` already in the log → "That split is already counted in"
    - its `qty` isn't this quantity (compare as numbers / text the way HA stores them) → "A Split In moves as many as its
      Split (N)" with N its `qty` (0 when it has none)
+   - **Mixed Bin (Cleanup Crew, Stephen 26 Dec 2026):** a bin whose JSON has `mixed: true`. If the Split's bin is Mixed
+     and this bin isn't → "<Split's bin> is a Mixed Bin, so its animals go only into another Mixed Bin". If this bin is
+     Mixed, it takes the split whatever its species (the three checks above still apply), and the next check is skipped.
    - then the Split's bin (look it up in `todo.isopods` by name) and this bin must be the same species and line
      (`sameLine`): springtail on both or neither (`kind == "springtail"`); if both have a `guide`, the same `guide`;
      otherwise no two different scientific names (the first `Genus species` in `care.name`, lower case) and the same
@@ -49,8 +52,8 @@ anything is written; each refusal returns `{ok: false, error}` and saves nothing
 4. **Arrived needs its open order:** the event whose `id` is the `pair` must be a `Bought` on this same bin with `order ==
    "open"`, and no `Arrived` with that `pair` may be in the log yet. Otherwise → "An Arrived needs an open order on this
    colony: mark the order Arrived on the colony".
-5. **Bought into a bin (Stephen, 26 Dec 2026):** when there is a bin, the category is blank or `Isopods` and `what` isn't
-   blank (orders, `no_count` and quantity-less ones too):
+5. **Bought into a bin (Stephen, 26 Dec 2026):** when there is a bin that isn't Mixed (`mixed: true` takes any What),
+   the category is blank or `Isopods` and `what` isn't blank (orders, `no_count` and quantity-less ones too):
    - *words* of a text: lower case; remove "mixed size" / "mixed sizes"; every run of characters that isn't a–z or 0–9
      becomes a space; split; a word longer than 4 letters ending in "ies" ends in "y" instead; else a word longer than 3
      ending in "s" (not "ss") loses the "s".
@@ -73,14 +76,20 @@ anything is written; each refusal returns `{ok: false, error}` and saves nothing
    and its arrival). Never fill it in yourself." and add one line to `script.isopod_assistant`'s prompt: "Never invent a
    pair, and never log a Bought of one species into another species' bin: a new species or line gets its own bin
    (isopod_add first)."
-7. **`isopod_add`:** after the blank-name check, refuse a name with two lines or species in it, exactly as `twoNames` does
+7. **`isopod_add`:** add an optional boolean field `mixed` ("Mixed Bin (Cleanup Crew)": "Optional: true = a bin that takes
+   any species; its animals never go back into a pure bin."). When it is true (true, "true", "on", 1, "1"), save `mixed:
+   true` on the new bin and skip the name rule below. Otherwise, after the blank-name check, refuse a name with two lines or species in it, exactly as `twoNames` does
    (its regular expressions can be copied as they are: the "(…)" part checked with `twoLines`, the rest with the second
    pattern, case ignored, plus the case-sensitive `[A-Z\d]x[A-Z\d]` one) → "A bin holds one line: give each line or species
    its own bin." ("Dairy Cow (Line A x Line B)", "Rubber Ducky / Dairy Cow", "Mixed Isopods", "Cubaris Mix", "Line A;
    Line B" refused; "T+ Albino" and "Colony 3 (2)" fine.)
 
+(An Arrived on a Mixed bin follows step 4 as it is. The Mixed Bin switch, turning it off, the Available List and the
+waitlist are the card's and the app's; nothing else changes on Home Assistant. The dashboard card sets `mixed` itself
+after an `isopod_add` that didn't save it, so the switch works before this change too.)
+
 **Check it:** with a throwaway bin pair on Home Assistant (archived, notes "temporary test record, safe to delete"), run
-each case of `test/test3001.js` against the real scripts and compare the `{ok, error}` and the bin's count with what
+each case of `test/test3001.js` and `test/test3007.js` against the real scripts and compare the `{ok, error}` and the bin's count with what
 `node test/test3001.js` expects; then record them in `test/test258.js` as a new section 2d (as 2c was recorded on 25 Dec),
 delete the throwaway records, and save the new scripts as `…-after-R5.yaml` backups. Add a DECISIONS.md line ("script.isopod_log
 and isopod_add now match isoLog: Keep Lines Pure, Duet R5") with the undo (restore the 2026-12-26 backups). Tell Stephen

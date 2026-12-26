@@ -46,7 +46,9 @@
     const sp = String((data && data.species) || "").trim().replace(/\s+/g, " ");
     if (!sp) return { result: { ok: false, error: "Type a species name first." }, ops: [] };
     // one line per bin: a name with two lines or species in it ("Dairy Cow (Line A x Line B)", "A / B", "Mixed Isopods")
-    if (L().twoNames(sp)) return { result: { ok: false, error: "A bin holds one line: give each line or species its own bin." }, ops: [] };
+    const mixed = [true, "true", "on", 1, "1"].includes(data && data.mixed);
+    // (a Mixed Bin, Cleanup Crew, takes any species: its name is free)
+    if (!mixed && L().twoNames(sp)) return { result: { ok: false, error: "A bin holds one line: give each line or species its own bin." }, ops: [] };
     const dup = lists.tanks.find((x) => String(x.summary).toLowerCase() === sp.toLowerCase());
     if (dup) return { result: { ok: false, error: `There is already a bin named ${dup.summary}.` }, ops: [] };
     const num = (v) => { const s = String(v == null ? "" : v).trim().replace("$", ""); return s === "" ? null : /^\d+(\.\d+)?$/.test(s) ? +s : s; };
@@ -60,6 +62,7 @@
     if (data.tgt && typeof data.tgt === "object") d.tgt = data.tgt;
     if (data.care && typeof data.care === "object") d.care = data.care;
     if (data.kind === "springtail") d.kind = "springtail"; // a split of a springtail culture stays one
+    if (mixed) d.mixed = true;
     Object.assign(d, { updated: now, v: 1 });
     const e = { type: "event", id: freeId(lists, `app-${now}`), date: t, sortKey: now, species: sp, event: "Added", updated: now, v: 1 };
     if (count) e.qty = count;

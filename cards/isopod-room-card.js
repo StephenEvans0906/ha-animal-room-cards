@@ -4,7 +4,7 @@
 const { esc, parse, todayStr, dnum, addDays, daysBetween, prettyShort, prettyIn, fmtMoney, readNum, readDate, realDate, RoomCardBase, STYLE } = window.ARC;
 
 // the bin rules (app/www/isopodlogic.js, loaded first in the bundle)
-const { countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn, baseName, speciesPart, nameLine, lineKey, sciOf, buyCheck, splitNameCheck } = window.IsopodLogic;
+const { countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn, baseName, speciesPart, nameLine, lineKey, sciOf, buyCheck, splitNameCheck, isMixed, mixedKinds } = window.IsopodLogic;
 // Maintenance Days (tests 2960-2962): the phone app's setting (isoapp.js IsoApp.maint); the dashboard has none, so nothing moves there
 const maintSet = () => { try { const A = window.IsoApp; return A && typeof A.maint === "function" ? A.maint() : null; } catch (e) { return null; } };
 const I_BINS = "todo.isopods";
@@ -45,6 +45,10 @@ const FOODS = { Protein: ["Fish Flakes", "Shrimp Pellets", "Dried Mealworms", "G
 // one line per bin: two lines in one box or name ("Line B x Line C", "B/C", "B, C") are refused (twoLines / twoNames,
 // isopodlogic.js)
 const ONE_LINE = "⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin.";
+// a bin's name with two species or lines in it, where the Mixed Bin switch is on the form (Add, Edit Bin)
+const NAME_ONE_LINE = "⚠️ One Line Per Bin: Turn On Mixed Bin (Cleanup Crew) For A Mixed Bin";
+// Mixed Bin (Cleanup Crew; Stephen, 26 Dec 2026): a bin that takes any species (isMixed / mixedKinds in isopodlogic.js)
+const MIXED_HINT = "Any species can go in. Animals from here never go back into a pure bin.";
 const LINE_KEYS = ["line", "lineFrom", "gen", "selFor"];
 // a Purchase's What that names no species ("Starter Culture", "Isopods", "Adults"): fine for any bin
 const BUY_PLAIN = /^(isopods?|springtails?|starter( culture)?|cultures?|colony|colonies|restock|more|extras?|adults?|juveniles?|juvies|mancae|breeders?|breeding group|group|sub ?adults?|mixed sizes?)$/i;
@@ -300,7 +304,7 @@ class IsopodRoomCard extends RoomCardBase {
     // not linked: a name the guide is sure of gives the species only (two morphs of one species are still asked about)
     let sci = sciOf(d.care) || (ge && ge.sci ? String(ge.sci).toLowerCase() : "");
     if (!sci && !g && d.kind !== "springtail" && G && G.ready && G.match) { try { const m = G.match(speciesPart(name)), e = m && m.id && G.byId(m.id); if (e && e.sci) sci = String(e.sci).toLowerCase(); } catch (e) { /* no guess */ } }
-    return { spring: d.kind === "springtail", guide: g, gname: ge ? ge.n : "", sci, sp: speciesPart(name).toLowerCase(), spName: speciesPart(name), line: String(d.line || nameLine(name) || "").trim() };
+    return { mixed: isMixed(d), spring: d.kind === "springtail", guide: g, gname: ge ? ge.n : "", sci, sp: speciesPart(name).toLowerCase(), spName: speciesPart(name), line: String(d.line || nameLine(name) || "").trim() };
   }
   // {ok} the same line, {block, why} two species / morphs / lines, or one it can't tell is the same (never mixed: Stephen's
   // rule, so "can't tell" is refused too, with what would make it tell; ➕ New Bin always works)
@@ -312,6 +316,9 @@ class IsopodRoomCard extends RoomCardBase {
   _lineCmp(a, b, fromName, toName) {
     const nm = (x) => x.gname || x.spName;
     const block = (why, unsure) => ({ block: `${fromName} Can't Go Into ${toName}`, why, ...(unsure ? { unsure: true } : {}) });
+    // a Mixed bin takes any species; a Mixed bin's animals go only into another Mixed bin (or a new one, made Mixed)
+    if (b.mixed) return { ok: true };
+    if (a.mixed) return block(`${fromName} is a Mixed Bin, so its animals go only into another Mixed Bin or a new one.`);
     if (a.spring !== b.spring) return block("A springtail culture and an isopod colony each keep their own bin.");
     let same;
     if (a.guide && b.guide) {
@@ -331,7 +338,7 @@ class IsopodRoomCard extends RoomCardBase {
   // ("Starter Culture", "Restock") is fine (Stephen, 26 Dec 2026)
   _whatCheck(binName, what) {
     const w = String(what || "").trim(), B = this._items(I_BINS).find((x) => x.summary === binName);
-    if (!B || !w || BUY_PLAIN.test(speciesPart(w))) return { ok: true };
+    if (!B || !w || BUY_PLAIN.test(speciesPart(w)) || isMixed(parse(B.description))) return { ok: true };
     const a = this._lineInfo({ summary: w, _d: {} }), b = this._lineInfo(B), G = this._ig();
     if (G && G.ready && G.match) { try { const m = G.match(speciesPart(w)), e = m && m.id && G.byId(m.id); if (e) Object.assign(a, { guide: e.id, gname: e.n, sci: e.sci ? String(e.sci).toLowerCase() : a.sci }); } catch (e) { /* no guess */ } }
     // a What that is another bin's name is that bin's species, guide link and line
@@ -372,11 +379,18 @@ class IsopodRoomCard extends RoomCardBase {
     if (c.block) return `<div class="note lwarn" role="alert">⚠️ Lines Stay Separate: ${esc(c.block)}<div class="small">${esc(c.why)}</div>${btn}</div>`;
     return "";
   }
+  // a Mixed bin added through a script that didn't save the flag gets it here (quietly: the bin itself is saved)
+  async _ensureMixed(name) {
+    const nb = ((await this._fresh(I_BINS)) || this._items(I_BINS)).find((x) => x.summary === name);
+    if (!nb || isMixed(parse(nb.description))) return;
+    try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nb.uid, description: JSON.stringify(this._stamp(I_BINS, { ...parse(nb.description), mixed: true })) }); } catch (e) { /* Edit Bin can turn it on */ }
+  }
   // a bin made by a split carries its parent's line: the parent bin, line, source, generation and Selected For
   async _setLineage(newName, fromName) {
     const bins = (await this._fresh(I_BINS)) || this._items(I_BINS), nb = bins.find((x) => x.summary === newName), pb = bins.find((x) => x.summary === fromName);
     if (!nb || !pb) return;
     const p = parse(pb.description), next = { ...parse(nb.description), parent: fromName };
+    if (isMixed(p)) { next.mixed = true; for (const k of LINE_KEYS) delete next[k]; try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nb.uid, description: JSON.stringify(this._stamp(I_BINS, next)) }); } catch (e) { /* the split is saved */ } return; }
     for (const k of LINE_KEYS) if (p[k] != null && String(p[k]).trim() !== "") next[k] = p[k];
     if (!next.line && nameLine(fromName)) next.line = nameLine(fromName);
     try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nb.uid, description: JSON.stringify(this._stamp(I_BINS, next)) }); } catch (e) { /* the split itself is saved; the Line row just stays empty */ }
@@ -385,9 +399,9 @@ class IsopodRoomCard extends RoomCardBase {
   _lineRow(b) {
     const d = b._d || {}, line = String(d.line || nameLine(b.summary) || "").trim();
     const sel = IsoLogic.ents(this._items(I_LOG), b.summary).filter((x) => x.d.event === "Selected").pop();
-    const bits = [d.line ? line : "", d.gen, d.lineFrom ? `From ${d.lineFrom}` : "", d.parent ? `Split From ${d.parent}` : "", d.selFor ? `Selected For ${d.selFor}` : "",
+    const bits = [isMixed(d) ? "Mixed" : "", d.line ? line : "", d.gen, d.lineFrom ? `From ${d.lineFrom}` : "", d.parent ? `Split From ${d.parent}` : "", d.selFor ? `Selected For ${d.selFor}` : "",
       sel ? `Last Selected ${showDate(sel.d.date)}${sel.d.qty ? ` (Kept ${fmtCount(sel.d.qty)})` : ""}` : ""].map((x) => String(x || "").trim()).filter(Boolean);
-    return bits.length ? [["Line", bits.join(" · ")]] : [];
+    return bits.length ? [[isMixed(d) ? "Lineage" : "Line", bits.join(" · ")]] : [];
   }
   // the room line: a Problem Kind two or more bins share ("2 Bins With Fungus Gnats"), from each bin's problem line
   _kindLine(live) {
@@ -416,14 +430,14 @@ class IsopodRoomCard extends RoomCardBase {
     if (!(x.v > 0)) { this._refuse("Enter How Many Move"); return false; }
     const over = this._overCount(name, x.v); if (over) { this._refuse(over); return false; }
     let target = into;
-    const isNew = into === I_NEW_BIN || !into;
+    const isNew = into === I_NEW_BIN || !into, fromMixed = isMixed(b._d || parse(b.description));
     if (isNew) {
       // a blank name takes the next free number ("Dairy Cow #2"), as the box's hint says
       target = titleName(newName) || this._nextBinName(name);
-      if (twoNames(target)) { this._refuse(ONE_LINE); return false; }
+      if (!fromMixed && twoNames(target)) { this._refuse(ONE_LINE); return false; }
       if (this._items(I_BINS).some((y) => String(y.summary || "").toLowerCase() === target.toLowerCase())) { this._refuse(`${target} Is Already A Bin: Pick It Under Into`); return false; }
       // Keep Lines Pure: a new bin from a split is named after its own species and morph ("Kim" can't make a "Zebra")
-      const nc = this._splitNameCheck(b, target);
+      const nc = fromMixed ? "" : this._splitNameCheck(b, target);
       if (nc) { this._refuse(nc); return false; }
     } else {
       // Keep Lines Pure: another species, morph or line, or one it can't tell is the same, is refused
@@ -433,7 +447,8 @@ class IsopodRoomCard extends RoomCardBase {
     if (s.busy) return false;
     s.busy = name; this._busyMark() || this._render();
     try {
-      if (isNew) { const ar = await this._script("isopod_add", { species: target, ...(this._ig() ? this._ig().inherit(this, name) : {}) }); if (!ar.ok) { this._toast(`⚠️ Not Split: ${ar.error}`); return false; } }
+      // (a new bin from a Mixed bin starts out Mixed)
+      if (isNew) { const ar = await this._script("isopod_add", { species: target, ...(fromMixed ? { mixed: true } : this._ig() ? this._ig().inherit(this, name) : {}) }); if (!ar.ok) { this._toast(`⚠️ Not Split: ${ar.error}`); return false; } }
       const pair = `split-${Date.now().toString(36)}`, extra = dt && dt !== todayStr() ? { date: dt } : {};
       const preOf = (n) => parse((this._items(I_BINS).find((x) => x.summary === n) || {}).description), pre1 = preOf(name), pre2 = isNew ? null : preOf(target), t0 = Date.now();
       const r1 = await this._script("isopod_log", { species: name, event: "Split", quantity: x.v, pair, note: `To ${target}${note ? ` · ${note}` : ""}`, ...extra });
@@ -1280,10 +1295,11 @@ class IsopodRoomCard extends RoomCardBase {
       <div class="row2"><label>Starter Size<input id="ed_starterSize" inputmode="numeric" value="${esc(d.starterSize ?? "")}" placeholder="Optional"></label><label>Starter Price $<input id="ed_starterPrice" inputmode="decimal" value="${esc(d.starterPrice ?? "")}" placeholder="Optional"></label></div>
       <label>Notes<textarea id="ed_notes" rows="4">${esc(d.notes ?? "")}</textarea></label>
       <div class="row2"><label class="chk"><input type="checkbox" id="ed_q" ${d.quarantine && d.quarantine.since ? "checked" : ""}>In Quarantine</label><label>Quarantine Days<input id="ed_qdays" inputmode="numeric" value="${esc(d.quarantine && d.quarantine.days ? d.quarantine.days : "")}" placeholder="28"></label></div>
-      <details class="lineedit" ${LINE_KEYS.some((k) => d[k] != null && String(d[k]).trim() !== "") || d.parent ? "open" : ""} style="margin:10px 0 4px"><summary style="min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600">🧬 Line (Optional) · One Line Per Bin</summary>
+      <label class="chk" style="min-height:48px"><input type="checkbox" id="ed_mixed" ${(this._state.edMixed != null ? this._state.edMixed : isMixed(d)) ? "checked" : ""}>Mixed Bin (Cleanup Crew)</label><div class="muted small">${esc(MIXED_HINT)}</div>
+      ${(this._state.edMixed != null ? this._state.edMixed : isMixed(d)) ? "" : `<details class="lineedit" ${LINE_KEYS.some((k) => d[k] != null && String(d[k]).trim() !== "") || d.parent ? "open" : ""} style="margin:10px 0 4px"><summary style="min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600">🧬 Line (Optional) · One Line Per Bin</summary>
       <div class="row2"><label>Line<input id="ed_line" maxlength="40" value="${esc(d.line ?? "")}" placeholder="${esc(nameLine(b.summary) || "Line B")}"></label><label>Generation<input id="ed_gen" maxlength="12" value="${esc(d.gen ?? "")}" placeholder="F1"></label></div>
       <div class="row2"><label>From (Breeder Or Shop)<input id="ed_lineFrom" maxlength="60" value="${esc(d.lineFrom ?? "")}" placeholder="Optional"></label><label>Selected For<input id="ed_selFor" maxlength="60" value="${esc(d.selFor ?? "")}" placeholder="High White"></label></div>
-      ${d.parent ? `<div class="muted small">Split From ${esc(d.parent)}</div>` : ""}</details>
+      ${d.parent ? `<div class="muted small">Split From ${esc(d.parent)}</div>` : ""}</details>`}
       ${this._sect("Care Schedule", { sub: "Days · Blank = Default · 0 = None" })}
       <div class="row2">${SCHED.map(([k, , word]) => { const v = d.every && d.every[k] != null ? d.every[k] : ""; return `<label>${esc(word)} Every<input id="ev_${k}" inputmode="numeric" value="${esc(v)}" placeholder="${(() => { const n = schedEvery({ ...d, every: {} }, k); return n ? String(n) : "None"; })()}"></label>`; }).join("")}</div>
       ${maintOn(maintSet()) ? `<label class="chk" style="min-height:48px"><input type="checkbox" id="ed_mexact" ${d.maintExact === true ? "checked" : ""}>Keep Exact Date</label>` : ""}
@@ -1299,8 +1315,10 @@ class IsopodRoomCard extends RoomCardBase {
     // sale or count logged meanwhile (voice, another phone) is never written back over
     const base = s.edBase && s.edBase.uid === b.uid ? parse(s.edBase.desc) : b._d;
     const cur = parse((this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description);
-    const keys = ["count", "added", "notes", "starterSize", "starterPrice", ...LINE_KEYS];
-    const fields = Object.fromEntries(keys.map((k) => [k, g(`ed_${k}`)]));
+    // Mixed Bin (Cleanup Crew): on any time (its Line and Generation go); off only while one kind came in
+    const mixEl = r.getElementById("ed_mixed"), mixOn = mixEl ? mixEl.checked : isMixed(base), mixCh = mixOn !== isMixed(base);
+    const keys = ["count", "added", "notes", "starterSize", "starterPrice", ...(mixOn ? [] : LINE_KEYS)];
+    const fields = Object.fromEntries(keys.map((k) => [k, r.getElementById(`ed_${k}`) ? g(`ed_${k}`) : String(base[k] ?? "")]));
     const typedName = String(g("ed_name") || b.summary), newName = titleName(typedName === b.summary ? typedName : typedName.slice(0, 200)), renamed = newName !== b.summary;
     // the care schedule (days; blank = the default; 0 = none)
     const every = { ...((cur.every && typeof cur.every === "object") ? cur.every : {}) }, evBase = (base.every && typeof base.every === "object") ? base.every : {};
@@ -1324,14 +1342,19 @@ class IsopodRoomCard extends RoomCardBase {
       const x = readNum(t, "days", `${word} Every`); if (x.err) { this._toast(x.err); return; }
       every[k] = x.v; evCh = true;
     }
-    if (renamed && twoNames(newName)) { this._refuse(ONE_LINE); return; }
+    if (renamed && !mixOn && twoNames(newName)) { this._refuse(NAME_ONE_LINE); return; }
+    if (mixCh && !mixOn) {
+      const all = mixedKinds(b.summary, (await this._fresh(I_LOG)) || this._items(I_LOG), this._items(I_BINS)), kinds = all.filter((k) => !k.startsWith("* "));
+      if (all.length > 1) { this._refuse(`⚠️ Mixed Bin Stays On: ${b.summary} took in more than one kind${kinds.length ? ` (${kinds.map(titleName).join(", ")})` : ", from a Mixed Bin"}, so it can't become a pure bin.`); return; }
+      if (twoNames(newName)) { this._refuse(NAME_ONE_LINE); return; }
+    }
     if (renamed && this._items(I_BINS).some((x) => x.uid !== b.uid && String(x.summary || "").toLowerCase() === newName.toLowerCase())) { this._refuse(`There Is Already A Bin Named ${newName}`); return; }
     // the care targets (the app's species guide fills them; Edit can change them)
     const gt = this._ig() ? this._ig().editRead(this, base) : { changed: false };
     if (gt.err) { this._refuse(gt.err); return; }
     const shown = (d, k) => (k === "count" ? countBox(d) : d[k] ?? "");
     const ch = this._diff(Object.fromEntries(keys.map((k) => [k, shown(base, k)])), fields);
-    if (!Object.keys(ch).length && !renamed && !evCh && !qCh && !mxCh && !gt.changed) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
+    if (!Object.keys(ch).length && !renamed && !evCh && !qCh && !mxCh && !mixCh && !gt.changed) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
     const moved = Object.keys(ch).filter((k) => String(shown(cur, k)) !== String(shown(base, k)));
     if (moved.length) { this._toast(`⚠️ This Bin Changed While You Were Editing (${moved.map((k) => ({ count: "Count", added: "Added", notes: "Notes", starterSize: "Starter Size", starterPrice: "Starter Price", line: "Line", lineFrom: "From", gen: "Generation", selFor: "Selected For" }[k])).join(", ")}). Close And Reopen Edit.`); return; }
     for (const [k, kind, label] of [["starterSize", "count", "Starter Size"], ["starterPrice", "money", "Starter Price"]]) {
@@ -1361,6 +1384,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (evCh) { if (Object.keys(every).length) next.every = every; else delete next.every; }
     if (qCh) { if (qNext) next.quarantine = qNext; else delete next.quarantine; }
     if (mxCh) { if (mxEl.checked) next.maintExact = true; else delete next.maintExact; }
+    if (mixCh) { if (mixOn) { next.mixed = true; delete next.line; delete next.gen; } else delete next.mixed; }
     if (gt.changed) { if (gt.tgt) next.tgt = gt.tgt; else delete next.tgt; }
     for (const [k, v] of Object.entries(ch)) {
       if (v === "") { delete next[k]; if (k === "count") { delete next.countNote; delete next.countBase; } }
@@ -1369,7 +1393,7 @@ class IsopodRoomCard extends RoomCardBase {
     s.busy = "bin";
     let msg = "";
     try {
-      if (Object.keys(ch).length || renamed || evCh || qCh || mxCh || gt.changed) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, next)), ...(renamed ? { rename: newName } : {}) });
+      if (Object.keys(ch).length || renamed || evCh || qCh || mxCh || mixCh || gt.changed) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, next)), ...(renamed ? { rename: newName } : {}) });
       if (renamed) { msg += await this._renameLog(b.summary, newName); s.open = newName; }
       if (logCount != null) {
         const was = countText(cur);
@@ -1377,8 +1401,8 @@ class IsopodRoomCard extends RoomCardBase {
         msg += res.ok ? ` · Count Logged${this._countNote(newName, "Count Update", logCount)}` : ` · ⚠️ Count Not Saved: ${res.error || "unknown error"}`;
         if (!res.ok && !Object.keys(ch).length && !renamed) { this._toast(`⚠️ Count Not Saved: ${res.error || "unknown error"}`); return; }
       }
-      this._toast(`✅ Saved: ${newName}${msg}`);
-      s.editing = null; s.edBase = null;
+      this._toast(`✅ Saved: ${newName}${mixCh ? (mixOn ? " · Mixed Bin On" : " · Mixed Bin Off") : ""}${msg}`);
+      s.editing = null; s.edBase = null; s.edMixed = null;
     } catch (e) {
       this._toast(`⚠️ Not Saved: ${e.message || e}`);
     } finally { s.busy = null; this._render(); }
@@ -1744,7 +1768,8 @@ class IsopodRoomCard extends RoomCardBase {
     const priceRaw = r.getElementById("newprice") ? r.getElementById("newprice").value.trim().replace(/^\$/, "") : "";
     if (s.adding) return; // a second tap while it is adding
     if (!species) { this._toast("⚠️ Type The Species Name"); return; }
-    if (twoNames(species)) { this._refuse(ONE_LINE); return; }
+    const mixed = !!s.newMixed && (r.getElementById("newkind") || {}).value !== "springtail";
+    if (!mixed && twoNames(species)) { this._refuse(NAME_ONE_LINE); return; }
     if (this._items(I_BINS).some((b) => String(b.summary || "").toLowerCase() === species.toLowerCase())) { this._toast(`⚠️ ${species} Is Already A Bin`); return; }
     const sz = readNum(sizeRaw, "count", "Starter Size"); if (sz.err) { this._toast(sz.err); return; }
     const pr = readNum(priceRaw, "money", "Starter Price"); if (pr.err) { this._toast(pr.err); return; }
@@ -1753,12 +1778,15 @@ class IsopodRoomCard extends RoomCardBase {
     if ((r.getElementById("newkind") || {}).value === "springtail") return this._addCulture(species, data, pr.v, sz.v);
     if (sz.v != null) data.starterSize = sz.v;
     if (pr.v != null) data.starterPrice = pr.v;
-    if (this._ig()) Object.assign(data, this._ig().addData(this, species));
+    if (mixed) data.mixed = true; // (a Mixed bin links no guide species)
+    else if (this._ig()) Object.assign(data, this._ig().addData(this, species));
     // the form stays open (and keeps what was typed) until Home Assistant answers; a failure leaves it there to fix
     s.adding = true; this._render();
     this._toast(`⏳ Adding ${species}…`);
     let res; try { res = await this._script("isopod_add", data); } finally { s.adding = false; }
-    if (res.ok) { if (s.modal === "add") s.modal = null; this._edKey = null; }
+    if (res.ok) { if (s.modal === "add") s.modal = null; this._edKey = null; s.newMixed = false; }
+    // (a Home Assistant whose isopod_add doesn't know `mixed` yet: the card sets it on the new bin itself)
+    if (res.ok && mixed) await this._ensureMixed(species);
     // the starter price is a purchase in Money (How Many = the starter size; the bin's count is the rough count already)
     let buyNote = "";
     if (res.ok && pr.v > 0) {
@@ -1930,6 +1958,7 @@ class IsopodRoomCard extends RoomCardBase {
         <div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Add A Colony</div><button class="x" id="close" aria-label="Close">✕</button></div>
         <label>Kind<select id="newkind"><option value="">Isopods</option><option value="springtail">Springtails (Culture)</option></select></label>
         <label>Species (As On The Bin)<input id="newname" maxlength="80" placeholder="Rubber Ducky"></label>
+        <label class="chk" style="min-height:48px"><input type="checkbox" id="newmixed" ${s.newMixed ? "checked" : ""}>Mixed Bin (Cleanup Crew)</label><div class="muted small">${esc(MIXED_HINT)}</div>
         ${this._ig() ? this._ig().addHtml(this) : ""}
         <label>Rough Count (Optional)<input id="newcount" placeholder="20, 20-30 Or 1.5k"></label>
         <div class="row2"><label>Starter Size<input id="newsize" inputmode="numeric" placeholder="Optional"></label><label>Starter Price $<input id="newprice" inputmode="decimal" placeholder="Optional"></label></div>
@@ -2103,6 +2132,8 @@ class IsopodRoomCard extends RoomCardBase {
     r.getElementById("susave")?.addEventListener("click", () => this._saveSupply(s.supEdit ? this._supplies().find((x) => x.uid === s.supEdit) : null));
     r.getElementById("sudel")?.addEventListener("click", () => { const x = this._supplies().find((y) => y.uid === s.supEdit); if (x) this._delSupply(x); });
     r.getElementById("iorder")?.addEventListener("change", (e) => { s.iOrder = e.target.checked; });
+    r.getElementById("newmixed")?.addEventListener("change", (e) => { s.newMixed = e.target.checked; });
+    r.getElementById("ed_mixed")?.addEventListener("change", (e) => { s.edMixed = e.target.checked; this._render(); });
     r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
     r.getElementById("tendall")?.addEventListener("click", this._once("tendall", () => this._tendAll()));
     // Edit Entry: another event shows that event's boxes (drawn again; the boxes both have keep what was typed)
@@ -2110,7 +2141,7 @@ class IsopodRoomCard extends RoomCardBase {
     r.getElementById("searchbtn")?.addEventListener("click", () => { Object.assign(s, { modal: "search", open: null, editing: null, editLog: null, confirmDel: null }); this._render(); setTimeout(() => r.getElementById("sq")?.focus(), 30); });
     r.getElementById("sq")?.addEventListener("input", (e) => { s.sq = e.target.value; this._render(); });
     r.getElementById("addbtn")?.addEventListener("click", () => {
-      Object.assign(s, { modal: "add", open: null, editing: null, editLog: null });
+      Object.assign(s, { modal: "add", open: null, editing: null, editLog: null, newMixed: false });
       this._render();
       setTimeout(() => r.getElementById("newname")?.focus(), 50);
     });
@@ -2118,8 +2149,8 @@ class IsopodRoomCard extends RoomCardBase {
     if (this._ig()) this._ig().bind(this, b);
     if (!b) return;
     // Edit remembers the bin as it was when it opened (see _saveBin)
-    r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = b.summary; s.edBase = { uid: b.uid, desc: (this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description || "{}" }; this._render(); });
-    r.getElementById("edcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editing = null; s.edBase = null; this._render(); });
+    r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = b.summary; s.edMixed = null; s.edBase = { uid: b.uid, desc: (this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description || "{}" }; this._render(); });
+    r.getElementById("edcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editing = null; s.edBase = null; s.edMixed = null; this._render(); });
     r.getElementById("edsave")?.addEventListener("click", () => this._saveBin(b));
     r.getElementById("archbtn")?.addEventListener("click", () => this._archiveBin(b));
     r.querySelectorAll("[data-arrive]").forEach((el) => el.addEventListener("click", () => { s.arriving = el.dataset.arrive; this._render(); }));
