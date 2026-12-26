@@ -10,7 +10,7 @@ const { boot } = require("./suprun-rig.js");
   const b = await boot({ now: "2026-12-20T10:00:00", layout: "app" });
   const { R, s, card } = b;
   await b.tank("Reef 40", { group: "Fish", volume: 40, volumeUnit: "gal", wcDays: 7 });
-  card.appTab("tanks"); await b.draw();
+  card.appTab("tanks"); s.appGroup = "supplies"; await b.draw(); // (Supplies and Room Equipment: Tanks → the Supplies chip, D8 #5)
   // nothing yet: no section (the Tanks ⋮ menu has Add Room Equipment)
   assert.ok(![...R.querySelectorAll(".sect2")].some((x) => /^Room Equipment/.test(b.txt(x))), "no empty section");
   R.getElementById("appmenu").click(); await b.tick(30);

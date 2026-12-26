@@ -21,14 +21,14 @@ const day = (d) => Date.parse(`${d}T15:00:00`);
   R.db.settings.sitter = { v: 1, from: "2026-12-10", to: "2026-12-14" }; await R.db.save();
   await at("2026-12-12");
   const card = $(".awaycard"); assert.ok(card);
-  assert.strictEqual(card.querySelector("p").textContent, "From your Pet Sitter Sheet (Dec 10 – Dec 14). Nothing shows as late while the sitter has it.");
+  assert.strictEqual(card.querySelector("p").textContent, "From your Pet Sitter Sheet (Dec 10 – Dec 14). Nothing shows as late while you're away, and reminders wait until you're back.");
   assert.strictEqual(card.querySelectorAll("button").length, 1);
   // Welcome Back: one chip for the three feeds
   await at("2026-12-14");
   const wb = $(".awaycard"); assert.ok(/👋 Welcome Back/.test(wb.textContent), wb.textContent);
   const chips = [...wb.querySelectorAll(".chip")].map((c) => c.textContent);
   assert.deepStrictEqual(chips, ["Feeding: 3 Animals"]);
-  assert.ok(/3 Things came due while you were away/.test(wb.textContent), wb.textContent);
+  assert.ok(/3 things came due while you were away/.test(wb.textContent), wb.textContent);
   // Details: Edit Details is the first button
   const a = R.model.active.find((x) => x.name === "Ada");
   await click('[data-act="tab"][data-t="animals"]'); await click(`[data-act="animal"][data-id="${a.id}"]`); await click('[data-act="atab"][data-t="details"]');

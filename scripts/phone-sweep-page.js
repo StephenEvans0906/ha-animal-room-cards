@@ -119,8 +119,8 @@
     ["seasons-form", async function () { await tank(BS); var c = card(); Object.assign(c._state, { modal: "seasons", seKey: null }); c._render(); await wait(600); await click("[data-sekey]", null, 500); }, "#se_every"],
     ["first-tank-guide", async function () { await nav("nav_tanks"); card()._onbGuideOpen(); await wait(800); }],
     ["room-equipment-add", async function () { await nav("nav_tanks"); await click("#appmenu"); await click("#rgmenu", null, 900); }, "first"],
-    ["room-equipment", async function () { await roomGear(); await nav("nav_tanks"); var x = root().querySelector(".rgrow"); if (x) x.scrollIntoView({ block: "center" }); await wait(400); }],
-    ["room-equipment-edit", async function () { await roomGear(); await nav("nav_tanks"); await click("[data-rgopen]", null, 900); }, "first"],
+    ["room-equipment", async function () { await roomGear(); await nav("nav_tanks"); await click('[data-appgroup="supplies"]'); var x = root().querySelector(".rgrow"); if (x) x.scrollIntoView({ block: "center" }); await wait(400); }],
+    ["room-equipment-edit", async function () { await roomGear(); await nav("nav_tanks"); await click('[data-appgroup="supplies"]'); await click("[data-rgopen]", null, 900); }, "first"],
     ["today-room-equipment", async function () { await roomGear(); await nav("nav_today"); }],
     // Away Dates and the Cycling Tracker (app/www/away.js, cycling.js; they save data, so they come last)
     ["tank-cycling", async function () { await reset(); var c = card(), C = window.ARC.CYCLE, t = c._model().tanks.find(function (x) { return x.name === BS; }); if (C && t && !(c._spRaw(t.uid).cycling || {}).on) { await C.start(c, t.uid); await wait(500); } await tank(BS); }],

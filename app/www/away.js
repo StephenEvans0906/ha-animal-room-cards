@@ -239,8 +239,8 @@
     const d = today(), now = onDay(all, d), soon = !now ? nextTrip(all, d) : null;
     if (now) {
       const left = between(d, now.to);
-      return `<section class="awy awynow" role="region" aria-label="Away Now"><h2 class="awyt">🧳 Away Until ${esc(short(now.to))}</h2><div class="small">${esc(tankNames(card, now))}${now.note ? ` · ${esc(now.note)}` : ""}${left ? ` · Back In ${left}d` : " · Back Today"}</div>
-        <div class="muted small">Nothing shows late while you're away, and phone reminders pause for these tanks. Tasks due now say Sitter.</div>
+      return `<section class="awy awynow" role="region" aria-label="Away Now"><h2 class="awyt">✈️ Away Until ${esc(short(now.to))}</h2><div class="small">${esc(tankNames(card, now))}${now.note ? ` · ${esc(now.note)}` : ""}${left ? ` · Back In ${left}d` : " · Back Today"}</div>
+        <div class="muted small">Nothing shows as late while you're away, and phone reminders for these tanks wait until you're back. Tasks due now say Sitter.</div>
         <div class="awybtns"><button type="button" class="primary alt small" data-awayopen="" aria-label="Edit Away Dates">Edit Away Dates</button>${ARC.AWAY._sitter ? `<button type="button" class="primary alt small" data-awaysitter="">Pet Sitter Sheet</button>` : ""}</div></section>`;
     }
     const back = backFrom(all, d, seenList());
@@ -250,7 +250,7 @@
       return `<section class="awy awyback" role="region" aria-label="Welcome Back"><h2 class="awyt">👋 Welcome Back</h2><div class="muted small">You were away ${esc(span(back.from, back.to))}. ${rows.length ? `${rows.length === 1 ? "One thing is" : `${rows.length} things are`} due now; the days away don't count as late.` : "Nothing is due right now."}</div>
         ${rows.length ? `<ul class="awyl">${list}</ul>` : ""}<div class="awybtns"><button type="button" class="primary small" data-awaygot="${esc(back.id)}">Got It</button></div></section>`;
     }
-    if (soon && between(d, soon.from) <= 14) return `<div class="awy awysoon"><button type="button" class="link small" data-awayopen="" aria-label="Away Dates: ${esc(span(soon.from, soon.to))}">🧳 Away ${esc(span(soon.from, soon.to))} · ${esc(tankNames(card, soon))}</button></div>`;
+    if (soon && between(d, soon.from) <= 14) return `<div class="awy awysoon"><button type="button" class="link small" data-awayopen="" aria-label="Away Dates: ${esc(span(soon.from, soon.to))}">✈️ Away ${esc(span(soon.from, soon.to))} · ${esc(tankNames(card, soon))}</button></div>`;
     return "";
   }
 
@@ -277,17 +277,24 @@
     cur = { card, edit: o.edit != null ? o.edit : null, confirm: null, prevFocus: deepActive(), form: null };
     const st = W.document.createElement("style"); st.id = "awaystyle"; st.textContent = CSS; W.document.head.appendChild(st);
     const ov = W.document.createElement("div"); ov.id = "awayov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", "awtitle");
-    W.document.body.appendChild(ov);
+    W.document.body.appendChild(ov); inertBehind(ov, true);
     W.document.documentElement.classList.add("sitter-open"); // (the app lifts its toast above a full-screen sheet with this)
     ov.addEventListener("click", onTap); ov.addEventListener("input", onInput);
     draw(); focusTitle();
     return true;
   }
   const focusTitle = () => { const t = W.document.getElementById("awtitle"); if (t) t.focus(); };
+  // the page behind a full-screen sheet can't be reached by TalkBack or Tab: every other part of the page goes inert while it
+  // is open (not a toast or another live region, which must still be heard), and comes back as it was on close
+  const inertBehind = (ov, on) => {
+    if (!on) { (ov.__inerted || []).forEach((el) => el.removeAttribute("inert")); ov.__inerted = []; return; }
+    ov.__inerted = [...W.document.body.children].filter((el) => el !== ov && !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(el.tagName) && !el.hasAttribute("inert") && !el.matches('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"]'));
+    ov.__inerted.forEach((el) => el.setAttribute("inert", ""));
+  };
   function close() {
     if (!cur) return false;
     const c = cur; cur = null;
-    const ov = W.document.getElementById("awayov"); if (ov) ov.remove();
+    const ov = W.document.getElementById("awayov"); if (ov) { inertBehind(ov, false); ov.remove(); }
     const st = W.document.getElementById("awaystyle"); if (st) st.remove();
     if (!W.document.getElementById("sitterov")) W.document.documentElement.classList.remove("sitter-open");
     try { c.card._render(); } catch (e) { /* the card's own */ }

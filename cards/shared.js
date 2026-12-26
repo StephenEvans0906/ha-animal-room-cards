@@ -827,8 +827,11 @@ class RoomCardBase extends HTMLElement {
   _sect(title, opts = {}) {
     const label = opts.rawTitle ? title : esc(title);
     const sub = opts.sub ? ` <span class="muted small">${opts.sub}</span>` : "";
-    if (opts.major) return `<div class="sect2" role="heading" aria-level="3"><span>${label}${sub}</span>${opts.right || ""}</div>`;
-    if (opts.right) return `<div class="sect sect-row" role="heading" aria-level="4"><span>${label}${sub}</span>${opts.right}</div>`;
+    // (a heading with buttons beside it: the heading is its words only, so a screen reader doesn't read the buttons as part of it)
+    // (the Siphon app only: the dashboard draws exactly as before, test510)
+    const split = opts.right && typeof this._app === "function" && this._app();
+    if (opts.major) return split ? `<div class="sect2"><span role="heading" aria-level="3">${label}${sub}</span>${opts.right}</div>` : `<div class="sect2" role="heading" aria-level="3"><span>${label}${sub}</span>${opts.right || ""}</div>`;
+    if (opts.right) return split ? `<div class="sect sect-row"><span role="heading" aria-level="4">${label}${sub}</span>${opts.right}</div>` : `<div class="sect sect-row" role="heading" aria-level="4"><span>${label}${sub}</span>${opts.right}</div>`;
     return `<div class="sect" role="heading" aria-level="4">${label}${sub}</div>`;
   }
   _archivedHtml(items) {
@@ -1043,7 +1046,7 @@ class RoomCardBase extends HTMLElement {
   // card's own log lines (logOpts). unpriced: sales / purchases saved without a price (only listed under Need A Look)
   // settingsHtml: the card's own Money settings, behind ⚙ in the header
   // byPeriod: the card's By section already follows the period picked (no "covers all years" note)
-  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], unpriced = [], extraKvs = [], byHtml, footHtml = "", settingsHtml = "", hasSource = false, richItems = false, byPeriod = false, emptyHtml = "" }) {
+  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], unpriced = [], extraKvs = [], byHtml, footHtml = "", settingsHtml = "", hasSource = false, richItems = false, byPeriod = false, emptyHtml = "", emptyOnly = false }) {
     const s = this._state, today = todayStr(), yr = today.slice(0, 4);
     const pro = this._proYears();
     // what an open row's details need (the entity's name, all sales for "Bought N Times"); an entry gone since is closed
@@ -1131,7 +1134,7 @@ class RoomCardBase extends HTMLElement {
     const sumFit = [fitCls("msfs", need3(1.15)), fitCls("msfb", need3(1)), cmpW.length ? fitCls("mcfs", cmpNeed(Math.max(cmpW.x || 0, ...cmpW))) : ""].filter(Boolean).join(" ");
     const sumHtml = `<div class="msumc"><div class="msum" data-fit="${sumFit}"><div><div class="muted small"><i class="mdot in"></i>In</div><div class="big">${sumV[0]}</div></div><div><div class="muted small"><i class="mdot out"></i>Spent</div><div class="big">${sumV[1]}</div>${T.fees ? `<div class="small muted mfee">incl. ${fmtMoney(T.fees)} Fees</div>` : ""}</div><div><div class="muted small">Net</div><div class="big ${signCls(T.net)}">${sumV[2]}</div></div></div>
       ${cmps.some(Boolean) ? `<div class="mcmps" data-fit="${sumFit}">${cmps.map((c) => `<div>${c}</div>`).join("")}</div>` : ""}</div>
-      <div class="mcountrow"><span class="muted small mcount">${counts || `Nothing Logged In ${esc(perLabel)}`}</span>${attnHtml}</div>${emptyHtml && !sales.length && !spends.length && !unpriced.length ? emptyHtml : ""}${moLine ? `<div class="muted small mmonthly">${moLine}</div>` : ""}
+      <div class="mcountrow"><span class="muted small mcount">${counts || `Nothing Logged In ${esc(perLabel)}`}</span>${attnHtml}</div>${emptyHtml && !emptyOnly && !sales.length && !spends.length && !unpriced.length ? emptyHtml : ""}${moLine ? `<div class="muted small mmonthly">${moLine}</div>` : ""}
       ${extraKvs.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${v}</span></div>`).join("")}`;
 
     // bar chart: In and Spent bars with a light top-of-scale label; the window never moves when a bar is picked
@@ -1271,10 +1274,13 @@ class RoomCardBase extends HTMLElement {
       bodyHtml = `${search}${list.length ? `<div class="mtxl" data-fit="${fitCls("mmf", mmNeed)}">${listHtml}</div>` : `<div class="muted" style="margin-top:8px">${q.trim() ? `No ${what} Match “${esc(q.trim())}”` : none}</div>`}${this._moreHtml(moreId, n, list.length)}`;
     }
 
+    // nothing logged at all (a card that gives an empty state): just that, with its Purchase / Sale buttons; no $0 totals,
+    // empty chart or tabs to step through
+    const none0 = emptyOnly && !!emptyHtml && !sales.length && !spends.length && !unpriced.length && !ordersOn;
     // Purchase and Sale sit in the header, beside the title, so they are there whenever the popup opens
-    return `<div class="overlay" id="ov"><div class="modal mmodal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Money</div><div class="mhbtns"><button class="primary alt small" id="moneybuy" aria-label="Purchase">🧾<span class="mhl"> Purchase</span></button><button class="primary alt small" id="moneysale" aria-label="Sale">💵<span class="mhl"> Sale</span></button>${settingsHtml ? `<button class="x mgear" id="msettings" aria-label="Money Settings" aria-expanded="${!!s.moneySettings}" aria-controls="msetpanel">⚙</button>` : ""}<button class="x" id="close" aria-label="Close">✕</button></div></div>
+    return `<div class="overlay" id="ov"><div class="modal mmodal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Money</div><div class="mhbtns"><button class="primary alt small" id="moneybuy" aria-label="Purchase">🧾<span class="mhl"> Purchase</span></button><button class="primary alt small" id="moneysale" aria-label="Sale">💵<span class="mhl"> Sale</span></button>${settingsHtml ? `<button class="x mgear" id="msettings" aria-label="Money Settings" aria-expanded="${!!s.moneySettings}"${s.moneySettings ? ' aria-controls="msetpanel"' : ""}>⚙</button>` : ""}<button class="x" id="close" aria-label="Close">✕</button></div></div>
       ${settingsHtml && s.moneySettings ? `<div class="msetpanel" id="msetpanel">${settingsHtml}</div>` : ""}
-      ${ordersOn ? ordersHead : `${perHtml}${locked ? lockHtml : sumHtml}${chartOn ? chartHtml : ""}${perTableHtml}<div class="mtabsc">${tabsHtml}</div>`}<div class="mbody" role="tabpanel">${bodyHtml}</div>
+      ${none0 ? emptyHtml : `${ordersOn ? ordersHead : `${perHtml}${locked ? lockHtml : sumHtml}${chartOn ? chartHtml : ""}${perTableHtml}<div class="mtabsc">${tabsHtml}</div>`}<div class="mbody" role="tabpanel">${bodyHtml}</div>`}
       ${footHtml}
     </div></div>`;
   }

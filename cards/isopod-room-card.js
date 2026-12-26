@@ -1601,7 +1601,7 @@ class IsopodRoomCard extends RoomCardBase {
         + (!bins.length && !logs.length ? `<div class="muted">Nothing Found For “${esc(q)}”</div>` : "");
     }
     return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">🔍 Search</div><button class="x" id="close" aria-label="Close">✕</button></div>
-      <input id="sq" type="search" placeholder="Search" value="${esc(s.sq || "")}" autocomplete="off">${body}</div></div>`;
+      <input id="sq" type="search" placeholder="Search" aria-label="Search" value="${esc(s.sq || "")}" autocomplete="off">${body}</div></div>`;
   }
   // a counted bin whose last Count Update (or its Added day) is over 90 days ago
   _noCount90(b) {
@@ -1836,7 +1836,7 @@ class IsopodRoomCard extends RoomCardBase {
     const b = s.open && bins.find((x) => x.summary === s.open);
     if (s.modal === "add") {
       modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle">
-        <div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Add A Species</div><button class="x" id="close" aria-label="Close">✕</button></div>
+        <div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Add A Colony</div><button class="x" id="close" aria-label="Close">✕</button></div>
         <label>Kind<select id="newkind"><option value="">Isopods</option><option value="springtail">Springtails (Culture)</option></select></label>
         <label>Species (As On The Bin)<input id="newname" maxlength="80" placeholder="Rubber Ducky"></label>
         ${this._ig() ? this._ig().addHtml(this) : ""}
@@ -1911,11 +1911,11 @@ class IsopodRoomCard extends RoomCardBase {
       const bk = this._binKey(b);
       const blocksHtml = `${bk ? this._phThumb(bk, "phbanner", name) : ""}${bk ? this._ptlHtml(bk, name, d) : ""}${this._coursesHtml(b)}${this._ordersHtml(name)}${this._growthHtml(b)}${this._weeksHtml(b, weeks)}${this._ig() ? this._ig().binHtml(this, b) : ""}${this._sect("Care Card", { right: `<button class="link small" id="editcare">✏️ Edit Care</button>` })}${careHtml}`;
       const logFormHtml = `<select id="ev" aria-label="What Happened">${evOpts.map((e) => `<option value="${esc(e)}" ${e === ev ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
-        ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}">` : ""}
+        ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}" aria-label="${esc(qp)}">` : ""}
         ${ev === "Split" ? `<label>Into<select id="fsplit">${bins.filter((x) => !x._d.archived && x.summary !== name).map((x) => `<option value="${esc(x.summary)}">${esc(x.summary)}${this._lineCheck(name, x.summary).block ? " · Other Line" : ""}</option>`).join("")}<option value="${I_NEW_BIN}">➕ New Bin</option></select></label><div id="fsplitwarn"></div><input id="fsplitnew" aria-label="New Bin Name" placeholder="New Bin Name, Like ${esc(this._nextBinName(name))}">` : ""}
         ${KIND_CHIPS[ev] ? `<div class="lchips" role="group" aria-label="${KIND_CHIPS[ev][0]} (Optional)">${KIND_CHIPS[ev][1].map((k, i) => `<button type="button" data-fkind="${esc(k)}" aria-pressed="false" ${i >= 4 ? 'class="fkx" style="display:none"' : ""}>${esc(k)}</button>`).join("")}${KIND_CHIPS[ev][1].length > 4 ? `<button type="button" id="fkmore" aria-expanded="false">More…</button>` : ""}</div>` : ""}
         ${FOODS[ev] ? (() => { const last = this._lastFoods(name, ev), list = [...last, ...FOODS[ev].filter((f) => !last.some((l) => l.toLowerCase() === f.toLowerCase()))].slice(0, Math.max(4, last.length)); return `<div class="lchips" role="group" aria-label="What Was Fed">${list.map((f) => `<button type="button" data-ffood="${esc(f)}" aria-pressed="${f === last[0]}" class="${f === last[0] ? "on" : ""}">${esc(f)}</button>`).join("")}</div><input id="ffood" maxlength="60" aria-label="What Was Fed" placeholder="What Was Fed (Optional)" value="${esc(last[0] || "")}">`; })() : ""}
-        <input id="fnote" placeholder="${esc(np)}">
+        <input id="fnote" placeholder="${esc(np)}" aria-label="${esc(np)}">
         ${ev === "Litter / Substrate Top-Up" && this._supplies().length ? `<label>From Supply (Optional, Takes 1 Off)<select id="fsup"><option value="">—</option>${this._supplies().map((x) => `<option value="${esc(x.uid)}">${esc(x.summary)}${this._supPrepTxt(x._d) ? ` (${esc(this._supPrepTxt(x._d))})` : ""}${x._d.qty !== "" && x._d.qty != null ? ` · ${esc(fmtCount(+x._d.qty || 0))} Left` : ""}</option>`).join("")}</select></label>` : ""}
         <input id="fdate" type="date" value="${todayStr()}" aria-label="Date">
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;

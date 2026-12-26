@@ -394,17 +394,17 @@
       : `${awayHtml(m)}${rows ? `<div class="sect" role="heading" aria-level="2">Needs Doing</div>${bulk}${rows}` : `<div class="empty"><div class="ei">✅</div><h2>All Caught Up</h2><p>Nothing is due today.</p></div>`}${up ? `<div class="sect" role="heading" aria-level="2">Coming Up This Week</div>${up}` : ""}${BR ? BR.todayHtml() : ""}${pay}${fz ? `<div class="sect" role="heading" aria-level="2">Freezer</div>${fz}` : ""}`;
     return appbar("Today", m.active.length ? `<button type="button" class="tbtn" data-act="log">✏️ Log</button>` : "") + `<main>${samplesBar()}${body}</main>`;
   }
-  // Away Dates (tests 2105-2109): from the Pet Sitter Sheet's dates. On the trip: I'm Away (the default) or I'm Not Away;
+  // Away Dates (tests 2105-2109): from the Pet Sitter Sheet's dates. On the trip: I'm Away (the default) or I'm Back;
   // from the Back day, for 3 days: Welcome Back with what came due on the trip (it counts from the Back day, not as late)
   function awayHtml(m) {
     const aw = m.away; if (!aw) return "";
     const range = `${M.pretty(aw.from)} – ${M.pretty(aw.to)}`;
-    if (aw.inTrip && !aw.off) return `<div class="card awaycard" role="note"><div class="sbt">✈️ Away Until ${esc(M.pretty(aw.to, m.today))}</div><p class="small muted">From your Pet Sitter Sheet (${esc(range)}). Nothing shows as late while the sitter has it.</p><div class="sacts"><button type="button" class="btn" data-act="awayoff">I'm Not Away</button></div></div>`;
+    if (aw.inTrip && !aw.off) return `<div class="card awaycard" role="note"><div class="sbt">✈️ Away Until ${esc(M.pretty(aw.to, m.today))}</div><p class="small muted">From your Pet Sitter Sheet (${esc(range)}). Nothing shows as late while you're away, and reminders wait until you're back.</p><div class="sacts"><button type="button" class="btn" data-act="awayoff">I'm Back</button></div></div>`;
     if (aw.inTrip && aw.off) return `<div class="card awaycard" role="note"><div class="small muted">Pet Sitter Dates: ${esc(range)}</div><div class="sacts"><button type="button" class="btn" data-act="awayon">✈️ I'm Away</button></div></div>`;
     if (aw.back && !aw.seen && aw.sinceBack <= 3) {
       // one chip per kind of job ("Feeding: 8 Animals"), not one per row: the rows below already name each animal (test2400)
       const list = aw.shifted.map((x) => x.what), kinds = [...new Set(list)].map((w) => { const as = aw.shifted.filter((x) => x.what === w); return as.length === 1 ? `${w}: ${as[0].a.name}` : `${w}: ${as.length} Animals`; });
-      return `<div class="card awaycard" role="note"><div class="sbt">👋 Welcome Back</div><p class="small muted">${list.length ? `${list.length} ${list.length === 1 ? "Thing" : "Things"} came due while you were away (${esc(range)}). ${list.length === 1 ? "It counts" : "They count"} from ${esc(M.pretty(aw.to, m.today))}, not as late.` : `Nothing came due while you were away (${esc(range)}).`}</p>${kinds.length ? `<div class="chips">${kinds.slice(0, 8).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}${kinds.length > 8 ? `<span class="chip">+${kinds.length - 8} More</span>` : ""}</div>` : ""}<div class="sacts"><button type="button" class="btn" data-act="awayseen">Got It</button></div></div>`;
+      return `<div class="card awaycard" role="note"><div class="sbt">👋 Welcome Back</div><p class="small muted">${list.length ? `${list.length} ${list.length === 1 ? "thing" : "things"} came due while you were away (${esc(range)}). ${list.length === 1 ? "It counts" : "They count"} from ${esc(M.pretty(aw.to, m.today).replace(/^(Today|Yesterday)$/, (w) => w.toLowerCase()))}, not as late.` : `Nothing came due while you were away (${esc(range)}).`}</p>${kinds.length ? `<div class="chips">${kinds.slice(0, 8).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}${kinds.length > 8 ? `<span class="chip">+${kinds.length - 8} More</span>` : ""}</div>` : ""}<div class="sacts"><button type="button" class="btn" data-act="awayseen">Got It</button></div></div>`;
     }
     return "";
   }
@@ -2273,7 +2273,7 @@
       case "log": { const k = el.dataset.kind; if (BR && BR.openFor(k, id || ui.animal || "")) break; openSheet("log", { id: id || (ui.animal || ""), type: k && k !== "more" ? k : "feed" }); break; }
       case "quickfeed": quickFeed(id); break;
       case "bulk": openSheet("bulk", { key: el.dataset.k }); break;
-      case "awayoff": setAway("off", model.away && model.away.key, "I'm Not Away: Due Dates Count As Usual"); break;
+      case "awayoff": setAway("off", model.away && model.away.key, "I'm Back: Due Dates Count As Usual"); break;
       case "awayon": setAway("off", "", model.away ? `I'm Away Until ${M.pretty(model.away.to, model.today)}: Nothing Shows As Late` : "I'm Away"); break;
       case "awayseen": setAway("seen", model.away && model.away.key, "Welcome Back Card Put Away"); break;
       case "arrstart": arrAt = Date.now(); arrivalSet(id, "open", "Arrival Checklist Started").then(() => arrivalFocus(id, "")); break;
