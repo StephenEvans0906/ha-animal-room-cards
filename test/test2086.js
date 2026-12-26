@@ -1,6 +1,5 @@
 // Controller and ICP imports in the app (test2086): a controller datalog comes in free, its toast says how many readings
-// and how many columns were skipped, with Undo for the whole import; an ICP lab file on Siphon Free stops at the check with
-// the Pro sheet; with Pro it asks the Sample Date (from the report's title rows) and the tank, and comes in as one test.
+// and how many columns were skipped, with Undo for the whole import; an ICP lab file is free too (no Pro sheet); it asks the Sample Date (from the report's title rows) and the tank, and comes in as one test.
 const assert = require("assert");
 const { bootApp, tick, P, FREE, PRO, fixture } = require("./import-rig");
 const rec = (s, d) => ({ uid: `u-${d.id}`, summary: s, status: "needs_action", description: JSON.stringify({ updated: 1, v: 1, ...d }) });
@@ -22,16 +21,16 @@ const rec = (s, d) => ({ uid: `u-${d.id}`, summary: s, status: "needs_action", d
   await h.undo();
   assert.ok(/Import Undone: 36 Entries Removed/.test(h.toast()), h.toast());
   assert.strictEqual(h.log().length, 0);
-  // ---- an ICP report on Siphon Free: the Pro sheet, nothing imported ----
+  // ---- an ICP report on Siphon Free: free, like every import (Stephen, 26 Dec 2026: the listings promise import is free) ----
   await h.open("icp-triton-style.csv", fixture("icp-triton-style.csv").toString("utf8"));
-  assert.ok(/ICP Lab Results: Each Sample Comes In As One Water Test · ⭐ Siphon Pro/.test($("si_fnote").textContent), $("si_fnote") && $("si_fnote").textContent);
+  assert.ok(/ICP Lab Results: Each Sample Comes In As One Water Test/.test($("si_fnote").textContent), $("si_fnote") && $("si_fnote").textContent);
+  assert.ok(!/Siphon Pro/.test($("si_fnote").textContent), "no Pro mark on ICP");
   const sd = $("si_q_sampledate");
   assert.ok(sd && sd.type === "date" && sd.value === "2026-12-01", "Sample Date from the report");
   h.select("si_q_tank", "reef-40");
   await h.check();
-  assert.ok(/ICP lab results come in with Siphon Pro/.test($("si_warn").textContent));
-  assert.ok(!$("prosheet").classList.contains("hidden"), "the Pro sheet opens");
-  assert.ok(!$("si_go"), "no preview");
+  assert.ok($("si_go"), "the preview on Free: " + ($("si_warn") && $("si_warn").textContent));
+  assert.ok($("prosheet").classList.contains("hidden"), "no Pro sheet");
   // ---- with Pro: the date asked, one test with every element ----
   h = await bootApp({ "fishroom/tanks.json": JSON.stringify([rec("Reef 40", { id: "reef-40", group: "Fish" })]) }, PRO);
   ({ $ } = h);
