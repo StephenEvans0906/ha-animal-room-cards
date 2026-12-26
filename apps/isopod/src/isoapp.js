@@ -370,10 +370,11 @@
     let a = deepActive(); if (!a || a === document.body || a.shadowRoot) a = lastTap;
     if (!sheetOpen() || !sheetFrom) sheetFrom = a && a !== document.body ? { el: a, id: a.id, root: a.getRootNode() } : null;
     $("sheett").textContent = title; $("sheetbody").innerHTML = html; $("appsheet").classList.remove("hidden");
+    $("host").setAttribute("inert", ""); // (the page behind the sheet can't be reached by TalkBack or Tab)
     setTimeout(() => $("sheett").focus(), 30);
   }
   function closeSheet() {
-    $("appsheet").classList.add("hidden"); $("sheetbody").innerHTML = "";
+    $("appsheet").classList.add("hidden"); $("sheetbody").innerHTML = ""; $("host").removeAttribute("inert");
     const f = sheetFrom; sheetFrom = null;
     try { const el = f && (f.el.isConnected ? f.el : f.id && f.root && f.root.getElementById ? f.root.getElementById(f.id) : null); if (el && el.focus) el.focus(); } catch (e) { /* gone */ }
   }

@@ -1652,7 +1652,7 @@ class FishRoomCard extends RoomCardBase {
     if (!t || (cur === "log" && !(t.archived || this._isPaused(t)))) return false; // (the + Log button comes back: a redraw)
     s.ttab = k;
     TABS.forEach((x, i) => { const on = x === k; if (on) panels[i].removeAttribute("hidden"); else panels[i].setAttribute("hidden", ""); btns[i].setAttribute("aria-selected", String(on)); btns[i].setAttribute("tabindex", on ? "0" : "-1"); });
-    if (k === "log" && fab) fab.remove(); // (none on the Log tab)
+    if (k === "log" && fab) { fab.remove(); ov.querySelector(".tpage").removeAttribute("aria-owns"); } // (none on the Log tab, so the page owns nothing)
     this._appTabQuicks = (this._appTabQuicks || 0) + 1; // (tests)
     return true;
   }
@@ -1772,7 +1772,7 @@ class FishRoomCard extends RoomCardBase {
     menuBtn("appmenu", "tanks"); menuBtn("tpmenu", "tank"); menuBtn("moneyadd", "money");
     this._appFabScroll();
     r.getElementById("menuclose")?.addEventListener("click", () => { s.appMenu = null; this._render(); this._appFocus = mb(); this._appDoFocus(); });
-    r.querySelectorAll("[data-proxy]").forEach((el) => el.addEventListener("click", () => { const b = r.getElementById(el.dataset.proxy); if (b) b.click(); }));
+    r.querySelectorAll("[data-proxy]").forEach((el) => el.addEventListener("click", () => { const b = r.getElementById(el.dataset.proxy); if (b) { b.closest("[inert]")?.removeAttribute("inert"); b.click(); } })); // (the page under an open menu is inert)
     r.querySelector(".amenu")?.addEventListener("keydown", (e) => {
       const items = [...r.querySelectorAll('.amenu [role="menuitem"]')], i = items.indexOf(r.activeElement);
       if (e.key === "Escape" || e.key === "Tab") { if (e.key === "Tab") e.preventDefault(); const m = s.appMenu; s.appMenu = null; this._render(); this._appFocus = m === "money" ? "#moneyadd" : mb(); this._appDoFocus(); } // (Tab leaves a menu by closing it, the menu pattern)
@@ -1829,7 +1829,9 @@ class FishRoomCard extends RoomCardBase {
     // Escape still closes a menu or sheet when focus fell out of the card (onto the page itself)
     if (!this._escDoc) { this._escDoc = true; document.addEventListener("keydown", (e) => { const st = this._state; if (e.key !== "Escape" || e.defaultPrevented || !this.isConnected || !this._app() || document.activeElement === this || !(st.appMenu || st.logSheet || st.sortSheet)) return; e.preventDefault(); this._appBack(1); }); }
     if (ov) { if (s.logSheet) ov.setAttribute("inert", ""); else ov.removeAttribute("inert"); }
-    const tpf = r.getElementById("tpfab"); if (tpf) { if (s.logSheet || s.sortSheet) tpf.setAttribute("inert", ""); else tpf.removeAttribute("inert"); }
+    const tpf = r.getElementById("tpfab"); if (tpf) { if (s.logSheet || s.sortSheet || s.appMenu) tpf.setAttribute("inert", ""); else tpf.removeAttribute("inert"); }
+    // the tank page's ⋮ menu is part of the page (aria-owns): while it is open the rest of the page can't be reached
+    const tpg = ov && ov.querySelector(":scope > .tpage"); if (tpg) [...tpg.children].forEach((c) => { if (s.appMenu === "tank") c.setAttribute("inert", ""); else c.removeAttribute("inert"); });
     window.ARC.APP.headLevels(r);
     this._appTell();
     this._appDoFocus();
@@ -5532,7 +5534,10 @@ class FishRoomCard extends RoomCardBase {
         spends: money.moneySpends,
         unpriced: money.moneyUnpriced,
         // nothing logged at all (onboarding): one line and the button that logs the first one
-        emptyHtml: this._onbEmpty("Nothing logged yet. Purchases and sales you log add up here.", `<button class="primary alt small" id="moneyfirst">🧾 Log A Purchase</button>`),
+        // (the app: only that, with Log A Purchase and Log A Sale, in place of $0 totals, an empty chart and tabs: D8 #9)
+        emptyHtml: APP ? this._onbEmpty("No Money Logged Yet. Purchases and sales you log add up here.", `<button class="primary alt small" id="moneyfirst">🧾 Log A Purchase</button> <button class="primary alt small" id="moneyfirstsale">💵 Log A Sale</button>`)
+          : this._onbEmpty("Nothing logged yet. Purchases and sales you log add up here.", `<button class="primary alt small" id="moneyfirst">🧾 Log A Purchase</button>`),
+        emptyOnly: !!APP,
         // Export: the period shown, as a spreadsheet (not when it has nothing, nor on the open orders, which span every period)
         // (and 📖 Tank Journal: every tank's record as a PDF; its own block, see _jnHtml)
         footHtml: (() => {
@@ -5685,12 +5690,14 @@ class FishRoomCard extends RoomCardBase {
         <div class="row2">${x.dosedToday ? `<div class="pos" style="align-self:center">✅ Dosed Today</div>` : `<button class="primary small" data-tdose="${esc(x.id)}" ${busy ? "disabled" : ""}>💊 Dosed Today</button>`}<button class="primary alt small" data-tend="${esc(x.id)}" ${busy ? "disabled" : ""}>End Course</button></div>`).join("")}${treatDoneHtml}</div>`
         : treatDoneHtml ? `<div class="treat">${this._sect("Treatment")}${treatDoneHtml}</div>` : "";
       // archived: says so, with Unarchive up top instead of the log buttons; planned: a Start button
+      // (the quick buttons in the app: the everyday row first, Fed leading it, then Water Change, then Top Off: D8 #3)
       if (this._isPaused(t)) alerts.length = 0; // (a paused tank asks for nothing)
       const quickHtml = this._isPaused(t) ? this._pausedHtml(t) : t.archived ? `<div class="banner">🗄️ Archived. Its history is kept.</div>${t.archivedWhy === "limit" ? `<div class="muted small">Archived: Past the free limit of ${this._freeTanks()} tanks (Siphon Free)</div>` : ""}<button class="primary wide" id="archbtn" data-unarch="1">♻️ Unarchive</button>`
         : t.planned ? `<button class="primary wide" data-start="1" ${busy ? "disabled" : ""}>▶️ Start This Tank</button>`
-        : `<div class="quick three">${[10, 30, 50].map((p) => `<button class="qb" data-wc="${p}" aria-label="${p}% Water Change" ${busy ? "disabled" : ""}><span class="qwc">💧 ${p}%</span> <span class="qwc">Water Change</span></button>`).join("")}</div>${APP || t.topInfo || t.lastTop ? `
-        <div class="quick">${[0, 1, 2, 5].map((g) => `<button class="qb" data-top="${g}" aria-label="${g ? `Top Off ${g} gal` : "Top Off"}" ${busy ? "disabled" : ""}>🚰 ${g ? `+${g} gal` : "Top Off"}</button>`).join("")}</div>` : ""}
-        <div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button>${actPl.length ? `<button class="qb" data-trimform="1">✂️ Trim</button>` : `<button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>`}<button class="qb" data-treat="1">💊 Treat</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}><span class="qbt">🧪 ${esc(d.what)}</span></button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-doseform="1">🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}><span class="qbt">🦐 ${molters.length === 1 ? "Molted" : esc(w)}</span></button>`).join("")}</div>${treatHtml}`;
+        : (() => { const wcRow = `<div class="quick three">${[10, 30, 50].map((p) => `<button class="qb" data-wc="${p}" aria-label="${p}% Water Change" ${busy ? "disabled" : ""}><span class="qwc">💧 ${p}%</span> <span class="qwc">Water Change</span></button>`).join("")}</div>`, topRow = `${APP || t.topInfo || t.lastTop ? `
+        <div class="quick">${[0, 1, 2, 5].map((g) => `<button class="qb" data-top="${g}" aria-label="${g ? `Top Off ${g} gal` : "Top Off"}" ${busy ? "disabled" : ""}>🚰 ${g ? `+${g} gal` : "Top Off"}</button>`).join("")}</div>` : ""}`, everyRow = `<div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button>${actPl.length ? `<button class="qb" data-trimform="1">✂️ Trim</button>` : `<button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>`}<button class="qb" data-treat="1">💊 Treat</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}><span class="qbt">🧪 ${esc(d.what)}</span></button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-doseform="1">🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}><span class="qbt">🦐 ${molters.length === 1 ? "Molted" : esc(w)}</span></button>`).join("")}</div>`;
+          return APP ? everyRow + wcRow + topRow : `${wcRow}${topRow}
+        ${everyRow}`; })() + `${treatHtml}`;
       const statusHtml = `<div class="kv"><span>Last Water Change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}` : "—"}</span></div>
         ${t.topInfo || t.lastTop ? `<div class="kv"><span>Last Top Off</span><span>${t.lastTop ? `${pretty(t.lastTop._d.date)}${+t.lastTop._d.gal > 0 ? ` · ${esc(fmtNum(+t.lastTop._d.gal))} gal` : ""}` : "—"}${t.topInfo && t.topInfo.next ? `<br><span class="small ${t.topInfo.late ? "neg" : t.topInfo.due ? "warnc" : "muted"}">${t.topInfo.late ? `Top Off Overdue ${-t.topInfo.left}d` : t.topInfo.due ? "Top Off Due Today" : `Next ${pretty(t.topInfo.next)}`}</span>` : ""}</span></div>` : ""}<div class="kv"><span>Last Filter Clean</span><span>${t.filterLast ? `${pretty(t.filterLast.date)}${t.filterLast.what ? ` · ${esc(t.filterLast.what)}` : ""}` : "—"}</span></div>
         <div class="kv"><span>Last Tested</span><span>${t.lastTest ? `${pretty(t.lastTest._d.date)}${t.lastTest._d.time ? ` · ${esc(clockTxt(t.lastTest._d.time))}` : ""} (${esc(agoT(t.lastTest._d.date))})` : "—"}</span></div>
@@ -5740,7 +5747,7 @@ class FishRoomCard extends RoomCardBase {
       }).join("")}`;
       const doseHist0 = doseHist; doseHist = `${doseHist0}${this._adTankHtml(t)}${this._seTankHtml(t)}`;
       const ordHtml = this._hlBlockHtml(t, busy) + (!t.planned && (t.orders || []).length ? `${this._sect("On Order")}${t.orders.map((l) => this._orderHtml(l)).join("")}` : "");
-      const lsBlock = `${this._sect(`Livestock <button class="infob" id="lsinfo" aria-expanded="${!!s.lsInfo}" aria-controls="lsinfotxt" aria-label="How Counts Work">ⓘ</button>`, { rawTitle: true })}${s.lsInfo ? `<div class="muted small" id="lsinfotxt">Counts come from your log: Added, Birth, Loss, Sale and Count entries. ✏️ Edit sets one by hand.</div>` : ""}${lsHtml}${this._hlLossHtml(t)}`;
+      const lsBlock = `${this._sect(`Livestock <button class="infob" id="lsinfo" aria-expanded="${!!s.lsInfo}"${s.lsInfo || !APP ? ' aria-controls="lsinfotxt"' : ""} aria-label="How Counts Work">ⓘ</button>`, { rawTitle: true })}${s.lsInfo ? `<div class="muted small" id="lsinfotxt">Counts come from your log: Added, Birth, Loss, Sale and Count entries. ✏️ Edit sets one by hand.</div>` : ""}${lsHtml}${this._hlLossHtml(t)}`;
       const gearBlock = `${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : t.archived ? "" : `${this._sect("Equipment")}${this._onbEmpty("No Equipment Yet. Add a filter or heater to get cleaning reminders.", `<button class="primary alt small" data-onbfix="gear">🧽 Add Equipment</button>`)}`}`;
       const mapHtml = this._tankMapHtml(t);
       const blocksHtml = `${ordHtml}${lsBlock}${mapHtml}${waterHtml}${doseHist}${gearBlock}`;
@@ -5767,17 +5774,16 @@ class FishRoomCard extends RoomCardBase {
       modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${esc(t ? t.name : "Siphon")}</div><button class="x" id="close" aria-label="Close">✕</button></div><div class="banner">⚠️ Can't Show This One</div><div class="muted small">Something saved here can't be read. The rest of the page still works.</div></div></div>`;
     }
 
-    const generalSales = logs.filter((l) => !l._d.tankId).slice().reverse().slice(0, 6);
+    const generalSales = APP ? [] : logs.filter((l) => !l._d.tankId).slice().reverse().slice(0, 6); // (the app: on Money only)
     // onboarding: a brand-new app (nothing saved at all) shows only the welcome: no empty Purchase / Sale / Money / Supplies
     const fresh = this._onbFresh(tanks, logs, supplies);
     if (APP) {
       // the Siphon app: one tab's page (Today, Tanks, or Money's page under its own popup), the tank page, the Log sheet
       const tab = s.appTab || "tanks";
-      const generalHtml = generalSales.length ? `${this._sect("General Purchases & Sales", { major: true })}${this._logList(F_LOG, generalSales, { tanksById, hideTank: true, noEdit: s.modal === "money" || s.modal === "search" })}` : "";
       const plannedApp = planned.length ? `${this._sect("Planned", { major: true })}<div class="tcards" style="padding:0">${planned.map((x) => (x.broken ? this._tile(x) : APP.tankCard(this, x))).join("")}</div>` : "";
       let page;
       if (!tanks.length) page = `${APP.appBar("Siphon")}<div class="apage" style="padding:0 16px">${sampleBanner}${body}</div>`;
-      else if (tab === "tanks") page = APP.tanksHtml(this, { tanks, live, welcome: body, sampleBanner, plannedHtml: plannedApp, suppliesHtml, generalHtml, archivedHtml: this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name }))), calc: this._calcOn(), orders: ordN, rack: live.some((x) => (x.group || "Other") === "Shrimp") });
+      else if (tab === "tanks") page = APP.tanksHtml(this, { tanks, live, welcome: body, sampleBanner, plannedHtml: plannedApp, suppliesHtml: supplies.length || shopN ? suppliesHtml : suppliesHtml.replace('<button class="primary alt small" id="supadd">➕ Supply</button>', ""), archivedHtml: this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name }))), calc: this._calcOn(), orders: ordN, rack: live.some((x) => (x.group || "Other") === "Shrimp") });
       else if (tab === "money") page = APP.appBar("Money");
       else page = APP.todayHtml(this) + (sampleBanner ? `<div style="padding:0 16px">${sampleBanner}</div>` : "");
       // the main button, the same on every page: + Log on Tanks and Today (a tank page has its own), + Add (Purchase / Sale) on Money
@@ -7758,6 +7764,7 @@ Object.assign(FishRoomCard.prototype, {
     });
     r.getElementById("keepsample")?.addEventListener("click", () => { s.rmSample = 0; this._render(); });
     r.getElementById("moneyfirst")?.addEventListener("click", () => r.getElementById("moneybuy")?.click());
+    r.getElementById("moneyfirstsale")?.addEventListener("click", () => r.getElementById("moneysale")?.click());
     r.getElementById("importbtn")?.addEventListener("click", () => this.dispatchEvent(new CustomEvent("siphon-import", { bubbles: true, composed: true })));
     r.getElementById("celebrate")?.addEventListener("click", () => { s.celebrate = null; clearTimeout(this._celebTimer); this._render(); });
     if (s.modal === "guide" && s.gd) {

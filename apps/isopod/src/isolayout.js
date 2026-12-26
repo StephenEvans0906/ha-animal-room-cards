@@ -241,7 +241,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
         ? `<div class="iso-card iso-empty"><img class="hero" src="icon-leaflitter.png" alt=""><h2>Welcome To ${esc(((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, ""))}</h2><p>Your isopod colonies, their care and their sales, kept on this phone.</p>
           <ul class="iso-steps"><li><span aria-hidden="true">🌱</span>Add a colony: the species is all it needs</li><li><span aria-hidden="true">💧</span>Tap Misted + Fed when you tend them</li><li><span aria-hidden="true">📅</span>Today shows what's due, every day</li></ul>
           <div class="iso-first"><button class="iso-btn gold wide" id="addbtn">🌱 Add Your First Colony</button>${app() ? `<button class="iso-btn wide" data-app="samples">🧪 Try With Sample Colonies</button>` : ""}<button class="iso-btn wide" data-isotool="bulk">📦 Add Several Bins At Once</button></div></div>`
-        : emptyHtml("🪲", "No Active Colonies", "Every colony is archived. Add a species or open an archived one below.", `<div class="iso-btns"><button class="iso-btn" id="addbtn">🌱 Add Species</button></div>`);
+        : emptyHtml("🪲", "No Active Colonies", "Every colony is archived. Add a colony or open an archived one below.", `<div class="iso-btns"><button class="iso-btn" id="addbtn">🌱 Add A Colony</button></div>`);
     } else {
       const test = filterOf(card, c), counts = Object.fromEntries(FILTERS.map(([k]) => [k, c.live.filter(test[k]).length]));
       let f = s.isoFilter && counts[s.isoFilter] ? s.isoFilter : "all";
@@ -254,7 +254,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       const stats = `<div class="iso-stats"><div><b>${c.live.length}</b><span>${c.live.length === 1 ? "Colony" : "Colonies"}</span></div><div><b class="leaf">${anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—"}</b><span>Isopods</span></div><div><b class="${due ? "warn" : ""}">${due}</b><span>Due</span></div><div><b class="${probs ? "warn" : ""}">${probs}</b><span>${probs === 1 ? "Problem" : "Problems"}</span></div></div>`;
       body = `${samplesBar()}${stats}${firstHint(c)}<div class="iso-sum">${esc(c.summary)}</div>${X() ? X().roomRowHtml(card, c) : ""}${chips}${s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;
     }
-    return bar(card, "Colonies", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="addbtn" aria-label="Add Species">🌱<span class="ibt"> Add</span></button>` : ""}<button class="ib" data-isotool="tools" aria-label="Colony Tools">⋯</button>`, true)
+    return bar(card, "Colonies", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="addbtn" aria-label="Add A Colony">🌱<span class="ibt"> Add</span></button>` : ""}<button class="ib" data-isotool="tools" aria-label="Colony Tools">⋯</button>`, true)
       + `<div class="iso-wrap">${body}${card._archivedHtml(c.archived.map((x) => ({ key: x.summary, name: x.summary })))}</div>`
       + (c.live.length && !s.open && !s.modal && !s.isoTool ? `<button class="iso-fab" id="isofab" aria-label="Log Something">＋ Log</button>` : "");
   }
@@ -314,7 +314,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const body = `${card._moneyTileHtml({ sales: m.sales, spends: m.spends, slim: false })}
       <div class="iso-btns" style="margin:12px 0"><button class="iso-btn" id="buyopen">🧾 Purchase</button><button class="iso-btn" id="saleopen">💵 Sale / Trade</button></div>
       ${has ? `<div class="iso-card"><h2>Latest</h2>${recent.map((e) => `<div class="iso-row"><span class="nm">${esc(e.what || (e.noTank ? "General" : e.entity) || "Entry")}<small>${esc([e.date ? (ARC.prettyShort ? ARC.prettyShort(e.date) : e.date) : "", e.what && !e.noTank ? e.entity : "", e.buyer || e.seller || "", e.isTrade ? "Trade" : ""].filter(Boolean).join(" · "))}</small></span><b class="${e._in ? "pos" : "neg"}">${e.isTrade && !(+e.price) ? "" : e._in ? "+" : "−"}${esc(e.isTrade && !(+e.price) ? "Trade" : fm(+e.price || 0))}</b></div>`).join("")}<button class="iso-btn wide" id="moneyopen2">See All Money ›</button></div>`
-        : emptyHtml("💰", "No Money Yet", "Log what you buy (cultures, supplies, food) and what you sell or trade, and the totals for the month and year show here.")}`;
+        : emptyHtml("💰", "No Money Logged Yet", "Log what you buy (cultures, supplies, food) and what you sell or trade, and the totals for the month and year show here.")}`;
     return bar(card, "Money", "") + `<div class="iso-wrap">${body}${X() ? X().moneyRowHtml(card, c) : ""}</div>`;
   }
 

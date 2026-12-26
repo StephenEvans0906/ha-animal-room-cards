@@ -22,7 +22,7 @@ const { boot, check, done, tick } = require("./iso-boot.js");
   await a.tab("log");
   check(/Nothing Logged Yet/.test(txt()) && a.$(".iso-empty #addbtn"), "Log: Add Your First Colony (it had no button before)");
   await a.tab("money");
-  check(/No Money Yet/.test(txt()) && a.$("#buyopen") && a.$("#saleopen"), "Money: Purchase and Sale / Trade");
+  check(/No Money Logged Yet/.test(txt()) && a.$("#buyopen") && a.$("#saleopen"), "Money: Purchase and Sale / Trade");
   await a.tab("more");
   const pro = a.$('[data-app="pro"]');
   check(pro && /Restore a purchase or see what Pro adds/.test(pro.textContent) && !/free colonies used/.test(txt()), "More: Pro row kept for restoring, no limit text yet");

@@ -152,7 +152,7 @@
     const on = !$("prosheet").classList.contains("hidden") || !$("tips").classList.contains("hidden") || rep;
     // Report A Problem sits over everything: what's under it can't be reached either
     for (const id of ["prosheet", "sheetimp"]) { const el = $(id); if (el) { if (rep) el.setAttribute("inert", ""); else el.removeAttribute("inert"); } }
-    for (const id of ["cardview", "dataview"]) { if (on) $(id).setAttribute("inert", ""); else $(id).removeAttribute("inert"); }
+    for (const id of ["cardview", "dataview", "appnav"]) { const el = $(id); if (!el) continue; if (on) el.setAttribute("inert", ""); else el.removeAttribute("inert"); } // (the bottom bar too)
     // the Pro sheet sits on top of Quick Tips (both can be open): the tips behind it can't be reached either
     if (rep || (!$("prosheet").classList.contains("hidden") && !$("tips").classList.contains("hidden"))) $("tips").setAttribute("inert", ""); else $("tips").removeAttribute("inert");
   }
@@ -443,7 +443,8 @@
     show("card");
     if (card.appTab(tab) === false) { navTab = (card._state && card._state.appTab) || "tanks"; navMark(); return; } // a typed form asked first
     navTab = tab; navMark();
-    if (focus) { try { (card.shadowRoot.querySelector("#apptitle") || card.shadowRoot.querySelector("#mtitle")).focus({ preventScroll: true }); } catch (e) {} }
+    // (the screen's own title; Money covers the inert card with its region, so its heading there, as a phone can't focus inside inert)
+    if (focus) { try { [card.shadowRoot.querySelector("#apptitle"), card.shadowRoot.querySelector("#mtitle")].find((el) => el && !el.closest("[inert]")).focus({ preventScroll: true }); } catch (e) {} }
   }
   // More's list, or one screen of it ("backup", "reminders", …)
   function moreGo(grp, focus = true) {

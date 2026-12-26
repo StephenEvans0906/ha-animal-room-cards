@@ -29,7 +29,7 @@ const day = (d) => Date.parse(`${d}T15:00:00`);
   const days = R.reminderPlan().map((p) => p.extra.wall.slice(0, 10));
   assert.ok(!days.some((d) => d < "2026-12-17") && days.includes("2026-12-17"), "no reminder while away, one on the Back day: " + days);
   // I'm Not Away → rows back; Undo; I'm Away again
-  await click('[data-act="awayoff"]'); assert.strictEqual(toast(), "✅ I'm Not Away: Due Dates Count As Usual");
+  await click('[data-act="awayoff"]'); assert.strictEqual(toast(), "✅ I'm Back: Due Dates Count As Usual");
   assert.strictEqual(R.db.settings.away.off, "2026-12-10|2026-12-17"); assert.ok(feedRow("Bo") && feedRow("Rex"));
   assert.ok(/Pet Sitter Dates: Dec 10 – Dec 17/.test($(".awaycard").textContent));
   await click("#toastact"); await sleep(30); assert.ok(!R.db.settings.away || R.db.settings.away.off !== "2026-12-10|2026-12-17"); assert.ok(!feedRow("Bo"));
@@ -43,7 +43,7 @@ const day = (d) => Date.parse(`${d}T15:00:00`);
   // the Back day: Welcome Back; Bo due today (not late), Rex still late
   await at("2026-12-17");
   const wb = $(".awaycard"); assert.ok(/👋 Welcome Back/.test(wb.textContent), wb.textContent);
-  assert.ok(/1 Thing came due while you were away \(Dec 10 – Dec 17\)\. It counts from Today, not as late\./.test(wb.textContent), wb.textContent);
+  assert.ok(/1 thing came due while you were away \(Dec 10 – Dec 17\)\. It counts from today, not as late\./.test(wb.textContent), wb.textContent);
   assert.ok(/Feeding: Bo/.test(wb.textContent));
   assert.ok(/Feed Due Today/.test(feedRow("Bo").textContent)); assert.ok(/Late/.test(feedRow("Rex").textContent));
   await click('[data-act="awayseen"]'); assert.strictEqual(toast(), "✅ Welcome Back Card Put Away"); assert.ok(!$(".awaycard"));

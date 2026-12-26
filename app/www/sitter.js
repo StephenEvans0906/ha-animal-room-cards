@@ -455,10 +455,17 @@
     if (!el || !el.isConnected) el = (f.id && f.root.getElementById && f.root.getElementById(f.id)) || (f.sel && f.root.querySelector && f.root.querySelector(f.sel)) || null;
     if (el && el.focus) el.focus();
   };
+  // the page behind a full-screen sheet can't be reached by TalkBack or Tab: every other part of the page goes inert while it
+  // is open (not a toast or another live region, which must still be heard), and comes back as it was on close
+  const inertBehind = (ov, on) => {
+    if (!on) { (ov.__inerted || []).forEach((el) => el.removeAttribute("inert")); ov.__inerted = []; return; }
+    ov.__inerted = [...ov.ownerDocument.body.children].filter((el) => el !== ov && !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(el.tagName) && !el.hasAttribute("inert") && !el.matches('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"]'));
+    ov.__inerted.forEach((el) => el.setAttribute("inert", ""));
+  };
   const close = () => {
     if (!open1) return false;
     const o = open1; open1 = null;
-    const ov = document.getElementById("sitterov"); if (ov) ov.remove();
+    const ov = document.getElementById("sitterov"); if (ov) { inertBehind(ov, false); ov.remove(); }
     document.documentElement.classList.remove("sitter-open");
     const st = document.getElementById("sitterstyle"); if (st) st.remove();
     try { o.host.onClose && o.host.onClose(); } catch (e) { /* the app's own */ }
@@ -489,7 +496,7 @@
     const style = document.createElement("style"); style.id = "sitterstyle"; style.textContent = CSS; document.head.appendChild(style);
     const ov = document.createElement("div"); ov.id = "sitterov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", "sttitle");
     [["bg", "#FFFFFF"], ["card", "#F6F8F8"], ["ink", "#1D2A2E"], ["soft", "#55676D"], ["accent", "#2D7A6A"], ["line", "#D6DEDF"], ["on", "#FFFFFF"]].forEach(([k, d]) => ov.style.setProperty(`--st-${k}`, th[k === "on" ? "onAccent" : k] || d));
-    document.body.appendChild(ov);
+    document.body.appendChild(ov); inertBehind(ov, true);
     document.documentElement.classList.add("sitter-open"); // (an app lifts its toast above the sheet with html.sitter-open)
     draw(st);
     const t = document.getElementById("sttitle"); if (t) t.focus();

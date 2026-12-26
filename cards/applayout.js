@@ -566,7 +566,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   const xfab = (id, icon, word, label, cls = "", extra = "") => `<button class="xfab ${cls}" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon, 24)}<span class="xl" aria-hidden="true">${esc(word)}</span></button>`;
   const ib = (id, icon, label, extra = "") => `<button class="ib" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon)}</button>`;
   // an overflow menu: items [{id, icon, label, attrs, danger}], with an invisible backdrop that closes it
-  const menu = (items) => `<button class="amenu-back" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu" role="menu">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="${x.danger ? "danger" : ""}">${ic(x.icon, 22)}<span>${esc(x.label)}</span></button>`).join("")}</div>`;
+  const menu = (items) => `<button class="amenu-back" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu" id="amenu" role="menu">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="${x.danger ? "danger" : ""}">${ic(x.icon, 22)}<span>${esc(x.label)}</span></button>`).join("")}</div>`;
   const KIND_ICON = { wc: "drop", topoff: "topoff", feed: "food", test: "flask", gear: "wrench", filter: "cycle", dose: "dropper", treat: "pill", quar: "health", trim: "scissors", note: "note", added: "fish", loss: "loss", health: "health", photo: "camera", expense: "receipt", sale: "dollar" };
   const GROUP_SHOW = { Invert: "Invertebrates" };
   // a tank with no photo: its frame shows water tinted by the tank's group, a waterline and a few bubbles (drawn, never a fake photo)
@@ -598,7 +598,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const rowHtml = (r) => {
       const armed = s.todayArm && s.todayArm.key === r.key && performance.now() - s.todayArm.at < 5000;
       const busy = s.busy === "today" && s.todayArm && s.todayArm.key === r.key;
-      const late = r.late > 0 ? ` · <b>${r.late}d Overdue</b>` : "";
+      const late = r.late > 0 ? ` · <b>Overdue ${r.late}d</b>` : ""; // (as everywhere else in the app: "Overdue 5d")
       const sub = armed ? `<span class="arm">Tap Again To Log</span>` : `${esc(r.sub)}${r.extra ? ` · ${esc(r.extra)}` : ""}${late}`;
       const said = `${esc(r.title)}, ${esc(r.sub)}${r.extra ? `, ${esc(r.extra)}` : ""}${r.late > 0 ? `, ${r.late} ${r.late === 1 ? "Day" : "Days"} Overdue` : ""}${armed ? ", Tap Again To Log" : ""}`;
       const check = r.open || !pro ? `<button class="ck" data-todayopen="${esc(r.key)}" aria-label="Open ${esc(r.sub)}: ${esc(r.title)}">${ic("chev", 22)}</button>`
@@ -710,7 +710,9 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   function tanksHtml(card, ctx) {
     const s = card._state, live = ctx.live;
     const groups = [...new Set(live.map((t) => t.group || "Other"))];
-    const pick = groups.includes(s.appGroup) ? s.appGroup : "all";
+    // the filter row's last chip, Supplies, shows the room's Supplies (Shopping List) and Room Equipment in place of the
+    // tanks: one tap from the top of Tanks, never at the end of a long tank list (D8 #5)
+    const pick = groups.includes(s.appGroup) || s.appGroup === "supplies" ? s.appGroup : "all";
     const chip = (k, label, n) => `<button class="fc" data-appgroup="${esc(k)}" aria-pressed="${pick === k}">${pick === k ? ic("check", 18) : ""}${esc(label)} ${n}</button>`;
     const pref = sortPref(), has = photoState(card, live);
     const shown0 = sortTanks(live.filter((t) => pick === "all" || (t.group || "Other") === pick), pref);
@@ -718,11 +720,11 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const withPh = shown.filter((t) => !t.broken && has[t.uid]), noPh = shown.filter((t) => t.broken || !has[t.uid]);
     const acts = ib("searchbtn", "search", "Search") + (ctx.tanks.length ? ib("addtankbtn", "plus", "Add A Tank") : "") + ib("appmenu", "vmore", "More Options", `aria-haspopup="menu" aria-expanded="${s.appMenu === "tanks"}"`);
     const body = !ctx.tanks.length ? ctx.welcome
-      : `${groups.length > 1 ? `<div class="filters" role="group" aria-label="Show">${chip("all", "All", live.length)}${groups.map((g) => chip(g, GROUP_SHOW[g] || g, live.filter((t) => (t.group || "Other") === g).length)).join("")}</div>` : ""}
-        ${withPh.length ? `<div class="tcards">${withPh.map((t) => tankCard(card, t, true)).join("")}</div>` : ""}
+      : `<div class="filters" role="group" aria-label="Show">${chip("all", groups.length > 1 ? "All" : "Tanks", live.length)}${groups.length > 1 ? groups.map((g) => chip(g, GROUP_SHOW[g] || g, live.filter((t) => (t.group || "Other") === g).length)).join("") : ""}<button class="fc" data-appgroup="supplies" aria-pressed="${pick === "supplies"}">${pick === "supplies" ? ic("check", 18) : ""}Supplies</button></div>
+        ${pick === "supplies" ? `<div style="padding:0 16px" id="supview">${ctx.suppliesHtml}</div>` : `${withPh.length ? `<div class="tcards">${withPh.map((t) => tankCard(card, t, true)).join("")}</div>` : ""}
         ${noPh.length && withPh.length ? `<h3 class="trhead">No Photo Yet</h3>` : ""}
         ${noPh.length ? `<div class="trows">${noPh.map((t) => (t.broken ? card._tile(t) : tankRow(card, t))).join("")}</div>` : ""}
-        <div style="padding:0 16px">${ctx.plannedHtml}${ctx.suppliesHtml}${ctx.generalHtml}${ctx.archivedHtml}</div>`;
+        <div style="padding:0 16px">${ctx.plannedHtml}${ctx.archivedHtml}</div>`}`; // (purchases and sales with no tank: on Money)
     const m = s.appMenu === "tanks" ? menu([
       { id: "buyopen", icon: "receipt", label: "Log A Purchase" }, { id: "saleopen", icon: "dollar", label: "Log A Sale" },
       ctx.orders ? { id: "ordersopen", icon: "box", label: `On Order (${ctx.orders})` } : null,
@@ -775,13 +777,16 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       !t.archived ? { id: "archbtn", icon: "archive", label: s.confirmArch === t.uid ? "Tap Again To Archive" : "Archive Tank", danger: true } : null,
     ]) : "";
     const meta = [facts.size, t.group ? GROUP_SHOW[t.group] || t.group : "", facts.since].filter(Boolean).join(" · ");
-    return `<div class="overlay" id="ov"><div class="modal tpage" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    // the + Log button and the ⋮ menu are drawn after #ov (a fixed button inside a scroll box gets no place on screen
+    // for TalkBack), so the page owns them (aria-owns): a screen reader reads them as part of the tank page dialog
+    const fabOn = !(t.archived || card._isPaused(t) || tab === "log"), owns = [fabOn ? "tpfab" : "", m ? "menuclose amenu" : ""].filter(Boolean).join(" ");
+    return `<div class="overlay" id="ov"><div class="modal tpage" role="dialog" aria-modal="true" aria-labelledby="mtitle"${owns ? ` aria-owns="${owns}"` : ""}>
       <div class="tpbar"><button class="ib" id="close" aria-label="Back">${ic("back")}</button><span class="tpname" aria-hidden="true">${esc(t.name)}</span>${card._shareOn() && !t.archived ? ib("sharebtn", "share", "Share Tank") : ""}${ib("tpmenu", "vmore", "More Options", `aria-haspopup="menu" aria-expanded="${s.appMenu === "tank"}"`)}</div>
       ${photosOn ? `<span class="phthumb phbanner phhero phfill" data-thumb="${esc(W.ARC.photos.tankKey(t.id))}" data-label="${esc(t.name)}"></span>` : ""}
       <div class="tph"><h1 class="mtitle" id="mtitle" tabindex="-1">${esc(t.name)}</h1>${meta ? `<div class="m">${esc(meta)}</div>` : ""}${facts.status ? `<div class="msub due lv-${facts.level}"><i></i>${esc(facts.status)}</div>` : ""}</div>
       <div class="ttabs" role="tablist" aria-label="Tank Sections">${TABS.map(([k, n]) => `<button class="ttab" role="tab" id="tt-${k}" data-ttab="${k}" aria-selected="${k === tab}" aria-controls="tp-${k}" tabindex="${k === tab ? 0 : -1}">${n}</button>`).join("")}</div>
       ${panel("overview", overview)}${panel("water", water)}${panel("livestock", `${p.lsBlock}${W.ARC.BREED ? W.ARC.BREED.tankBlock(card, t) : ""}${p.mapHtml}`)}${ptlOn ? panel("photos", ptlHost(card, t)) : ""}${panel("log", `${card._sect("Log Something")}${p.logFormHtml}${card._sect("Recent")}${p.recentHtml}`)}
-    </div></div>${t.archived || card._isPaused(t) || tab === "log" ? "" : xfab("tpfab", "plus", "Log", `Log Something For ${t.name}`, "tpx")}${m}`; // (outside the page's scroll box: Android gives a fixed button inside one no place on screen for TalkBack; none on the Log tab, whose own form it would cover on a small phone)
+    </div></div>${!fabOn ? "" : xfab("tpfab", "plus", "Log", `Log Something For ${t.name}`, "tpx")}${m}`; // (outside the page's scroll box: Android gives a fixed button inside one no place on screen for TalkBack; none on the Log tab, whose own form it would cover on a small phone)
   }
 
   // ---------- Log sheet ----------
@@ -1087,11 +1092,11 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     if (!root || !root.querySelectorAll) return;
     const lvl = (el) => { if (!el) return 1; const m = /^H([1-6])$/.exec(el.tagName); if (m) return +m[1]; const a = +el.getAttribute("aria-level"); return a >= 1 && a <= 6 ? a : 1; };
     // (the Photo Timeline's heading, an <h3 aria-level>, counts as a major section: test1931)
-    root.querySelectorAll('.sect2[role="heading"], .sect[role="heading"], .ptl-h > h3[aria-level]').forEach((h) => {
+    root.querySelectorAll('.sect2[role="heading"], .sect[role="heading"], .sect2 > [role="heading"], .sect-row > [role="heading"], .ptl-h > h3[aria-level]').forEach((h) => {
       const box = h.closest('[role="dialog"]') || h.closest("ha-card") || root;
       const id = box.getAttribute && box.getAttribute("aria-labelledby");
       const title = (id && root.getElementById && root.getElementById(id)) || (box.querySelector && box.querySelector("h1"));
-      const base = lvl(title), major = h.classList.contains("sect2") || h.tagName === "H3";
+      const base = lvl(title), major = h.classList.contains("sect2") || h.parentElement.classList.contains("sect2") || h.tagName === "H3";
       const n = Math.min(6, base + (major || !box.querySelector(".sect2") ? 1 : 2));
       if (h.getAttribute("aria-level") !== String(n)) h.setAttribute("aria-level", String(n));
     });
