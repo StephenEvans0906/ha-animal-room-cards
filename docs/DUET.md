@@ -32,7 +32,7 @@ Claude updates this queue after each report.
 
 | Item | Prompt | Status |
 |---|---|---|
-| R5. Re-check the D1–D8 fixes, plus Maintenance Days | docs/duet-campaign3.md, section R5 | |
+| R5. Re-check the D1–D8 fixes, plus Maintenance Days | docs/duet-campaign3.md, section R5 | ✅ 2026-12-26, fixed |
 | D1. New data survives everything (all 3 apps) | docs/duet-campaign3.md, section D1 | ✅ 2026-12-26, fixed |
 | D2. Data-loss fuzz, all 3 apps | docs/duet-campaign3.md, section D2 | ✅ 2026-12-26, fixed |
 | D3. Dates, trips, seasons, reminders | docs/duet-campaign3.md, section D3 | ✅ 2026-12-26, fixed |
