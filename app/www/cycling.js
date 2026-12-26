@@ -31,26 +31,27 @@
   // ---------- the stage (pure) ----------
   // tests: [{date, nh3, no2, no3}] (numbers, or null when not tested), any order; since: the start date (tests before it
   // don't count). Returns {key: "start" | "ammonia" | "nitrite" | "nitrate", step (0-3), looks, zeroDays, zeroTests, n,
-  // latest: {nh3, no2, no3, date}, peak: {nh3, no2}, title, say (a sentence or two)}
+  // latest: {nh3, no2, no3, date (the newest test), on: {nh3, no2, no3} (the date each value was read)}, peak: {nh3, no2}, title, say (a sentence or two)}
   function stage(tests, since, d) {
     const ts = (Array.isArray(tests) ? tests : []).filter((x) => x && isDate(x.date) && (!isDate(since) || x.date >= since) && (!isDate(d) || x.date <= d))
       .map((x) => ({ date: x.date, nh3: num(x.nh3), no2: num(x.no2), no3: num(x.no3) })).filter((x) => x.nh3 != null || x.no2 != null || x.no3 != null)
       .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-    const latest = { nh3: null, no2: null, no3: null, date: "" }, peak = { nh3: 0, no2: 0 };
+    const latest = { nh3: null, no2: null, no3: null, date: "", on: { nh3: "", no2: "", no3: "" } }, peak = { nh3: 0, no2: 0 };
     for (const x of ts) {
-      for (const k of ["nh3", "no2", "no3"]) if (x[k] != null) latest[k] = x[k];
+      for (const k of ["nh3", "no2", "no3"]) if (x[k] != null) { latest[k] = x[k]; latest.on[k] = x.date; }
       latest.date = x.date;
       if (x.nh3 != null) peak.nh3 = Math.max(peak.nh3, x.nh3);
       if (x.no2 != null) peak.no2 = Math.max(peak.no2, x.no2);
     }
     const zero = (v) => v != null && v < ZERO;
-    // the newest run of tests where ammonia and nitrite (as far as each test says) read zero
-    let zs = "", zn = 0;
+    // the newest run of tests where ammonia and nitrite (as far as each test says) read zero: from its first test to its
+    // last (a later nitrate-only test doesn't stretch it)
+    let zs = "", ze = "", zn = 0;
     for (let i = ts.length - 1; i >= 0; i--) {
       const x = ts[i]; if (x.nh3 == null && x.no2 == null) continue;
-      if ((x.nh3 == null || zero(x.nh3)) && (x.no2 == null || zero(x.no2))) { zs = x.date; zn++; } else break;
+      if ((x.nh3 == null || zero(x.nh3)) && (x.no2 == null || zero(x.no2))) { zs = x.date; if (!ze) ze = x.date; zn++; } else break;
     }
-    const zeroDays = zs ? between(zs, latest.date) : 0;
+    const zeroDays = zs ? between(zs, ze) : 0;
     const seen = peak.nh3 >= ZERO || peak.no2 >= ZERO || (latest.no3 != null && latest.no3 >= ZERO);
     let key = "start";
     if (zero(latest.nh3) && zero(latest.no2) && seen) key = "nitrate";
@@ -94,7 +95,7 @@
     }
     let st; try { st = stageOf(card, t, r); } catch (e) { return `<style>${CSS}</style><div class="cyc"><b class="bad">⚠️ Can't Show This One</b><span class="muted small">Its saved data can't be read. The rest of the page still works.</span></div>`; }
     const day = isDate(r.since) ? between(r.since, today()) + 1 : 0;
-    const L = st.latest, parts = [["nh3", "Ammonia"], ["no2", "Nitrite"], ["no3", "Nitrate"]].filter(([k]) => L[k] != null).map(([k, n]) => `${n} ${fmt(L[k])}`);
+    const L = st.latest, parts = [["nh3", "Ammonia"], ["no2", "Nitrite"], ["no3", "Nitrate"]].filter(([k]) => L[k] != null).map(([k, n]) => `${n} ${fmt(L[k])}${L.on && L.on[k] && L.on[k] !== L.date ? ` (${short(L.on[k])})` : ""}`); // (a value read on an earlier test says when)
     const steps = STEPS.map(([k, n], i) => {
       const on = st.step === i + 1, done = st.step > i + 1 || (st.looks && i === 2);
       return `<li class="cycst${on ? " on" : ""}${done ? " done" : ""}"${on ? ' aria-current="step"' : ""}><span class="cycdot" aria-hidden="true">${done ? "✓" : i + 1}</span> <span>${n}${done ? '<span class="sr"> (Done)</span>' : ""}</span></li>`;

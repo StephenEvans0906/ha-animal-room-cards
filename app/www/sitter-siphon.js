@@ -129,14 +129,24 @@
       if (!ok) throw new Error("This Phone Wouldn't Copy");
     };
     // Away Dates (app/www/away.js): the sheet's dates come from the trip on now or the next one, and a trip for chosen tanks
-    // picks just those. Dates the person set that already overlap that trip are theirs, and stay.
+    // picks just those. The sheet remembers that trip (saved.trip): while it is unchanged, dates and picks the person
+    // changed on the sheet stand; once the trip is edited (a new Back date, tanks added or taken off) the sheet follows it,
+    // keeping only the person's own left-out tanks that are still on it. Older saved dates (no trip remembered) that
+    // overlap the trip stay the person's.
     const fromAway = (saved) => {
       const A = root && root.ARC && root.ARC.AWAY, c = D.card && D.card();
       if (!A || !c || !isObj(saved)) return saved;
-      let tr = null; try { const d = root.ARC.todayStr(); tr = A.nextTrip(A.tripsOf(c), d); if (tr && tr.from < d) tr = { ...tr, from: d }; } catch (e) { tr = null; }
-      if (!tr || (realDate(saved.from) && realDate(saved.to) && saved.from <= tr.to && saved.to >= tr.from)) return saved;
-      const skip = tr.room ? (Array.isArray(saved.skip) ? saved.skip : []) : listOf(tanks()).map((x) => x.id).filter((id) => !tr.tanks.includes(String(id)));
-      return { ...saved, from: tr.from, to: tr.to, skip };
+      let tr = null, d = ""; try { d = root.ARC.todayStr(); tr = A.nextTrip(A.tripsOf(c), d); } catch (e) { tr = null; }
+      if (!tr) return saved;
+      const sig = norm({ trip: { id: tr.id, from: tr.from, to: tr.to, room: !!tr.room, tanks: tr.room ? [] : tr.tanks } }).trip, prev = saved.trip;
+      if (prev && JSON.stringify(prev) === JSON.stringify(sig)) return saved;
+      if (!prev && realDate(saved.from) && realDate(saved.to) && saved.from <= tr.to && saved.to >= tr.from) return { ...saved, trip: sig };
+      const same = !!prev && prev.id === sig.id, mine = Array.isArray(saved.skip) ? saved.skip.map(String) : [];
+      const all = listOf(tanks()).map((x) => x.id), on = new Set(sig.tanks);
+      // (a whole-room trip keeps the person's left-out tanks, unless it was for chosen tanks before: those were the others)
+      const skip = tr.room ? (same && !prev.room ? [] : mine)
+        : [...new Set([...all.filter((id) => !on.has(id)), ...(same ? mine.filter((id) => on.has(id) && (prev.room || prev.tanks.includes(id))) : [])])];
+      return { ...saved, from: tr.from < d ? d : tr.from, to: tr.to, skip, trip: sig };
     };
     const host = {
       app: "Siphon", word: "Tanks", one: "Tank", vetLabel: "Fish Store Or Vet",

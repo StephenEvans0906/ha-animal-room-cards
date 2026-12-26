@@ -61,7 +61,7 @@ const onPhone = (files) => Object.fromEntries(Object.entries(files).map(([k, v])
   await tap("[data-awsave]", 300);
   assert.strictEqual(h.toast(), "✅ Away Dates Saved: Dec 28 – Jan 2");
   assert.ok(!q("#awft") && /Your Trips/.test(ov().textContent), "back on the list");
-  assert.strictEqual(h.sq(q(".awtrip").textContent), "Dec 28 – Jan 2 Black Rose, Lotl Lounge · Grandma's · 6 Days Edit Delete");
+  assert.strictEqual(h.sq(q(".awtrip").textContent), "Dec 28 – Jan 2 Black Rose, Lotl Lounge · Grandma's · 5 Days Away Edit Delete");
   assert.strictEqual(raws().filter((d) => d.away && d.away.length).map((d) => d.id).sort().join(), "black-rose,lotl-lounge");
   const id = raws().find((d) => d.id === "black-rose").away[0].id;
   // Edit: same id, now the whole room

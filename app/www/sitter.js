@@ -52,23 +52,33 @@
   const rangeF = (r, unit) => (Array.isArray(r) && r.length === 2 && num(r[0]) != null && num(r[1]) != null ? (+r[0] === +r[1] ? `${+r[0]}${unit}` : `${+r[0]}–${+r[1]}${unit}`) : "");
 
   // ---------- 1. the rules ----------
-  // the trip's days, from and to included; [] when the dates aren't real or to is before from; at most MAX_DAYS
-  const days = (from, to) => {
-    if (!realDate(from) || !realDate(to) || to < from) return [];
-    const n = Math.min(daysBetween(from, to) + 1, MAX_DAYS), out = [];
+  // What "Leave" and "Back" mean, the same in all three apps (Siphon away.js, Corkbark rmodel.js, Leaflitter isoroom.js
+  // call these): Back is the first day home, so the days away (the sitter's days) are Leave up to the day before Back,
+  // both included. Leave = Back is a one-day trip: that one day is away. null / [] when the dates aren't real or Back is
+  // before Leave.
+  //   lastAway(from, to): the last day away; firstHome(from, to): the first day home; isAway(from, to, day): true on a
+  //   day away; awayDays(from, to): the days away, at most MAX_DAYS
+  const lastAway = (from, to) => (!realDate(from) || !realDate(to) || to < from ? null : to === from ? from : addDays(to, -1));
+  const firstHome = (from, to) => { const l = lastAway(from, to); return l ? addDays(l, 1) : null; };
+  const isAway = (from, to, day) => { const l = lastAway(from, to); return !!l && realDate(day) && from <= day && day <= l; };
+  const awayDays = (from, to) => {
+    const l = lastAway(from, to); if (!l) return [];
+    const n = Math.min(daysBetween(from, l) + 1, MAX_DAYS), out = [];
     for (let i = 0; i < n; i++) out.push(addDays(from, i));
     return out;
   };
+  // the trip's days with the sitter (the days away above)
+  const days = awayDays;
   // checks the dates a person picked: {ok, from, to, n} or {ok: false, error} (a toast: Title Case headline)
   const trip = (from, to, today) => {
     if (!realDate(from) || !realDate(to)) return { ok: false, error: "⚠️ Pick Both Dates" };
     if (to < from) return { ok: false, error: "⚠️ The Return Date Is Before The Leave Date" };
-    const n = daysBetween(from, to) + 1;
-    if (n > MAX_DAYS) return { ok: false, error: `⚠️ Pick A Trip Of ${MAX_DAYS} Days Or Less` };
-    if (realDate(today) && to < today) return { ok: false, error: "⚠️ That Trip Is Already Over: Pick Dates Ahead" };
+    const n = days(from, to).length;
+    if (daysBetween(from, lastAway(from, to)) + 1 > MAX_DAYS) return { ok: false, error: `⚠️ Pick A Trip Of ${MAX_DAYS} Days Or Less` };
+    if (realDate(today) && lastAway(from, to) < today) return { ok: false, error: "⚠️ That Trip Is Already Over: Pick Dates Ahead" };
     return { ok: true, from, to, n };
   };
-  // the days in [from, to] something on a schedule happens (feeding, misting...). s: {none, every, weekdays, next, skip, snap}
+  // the days away (days(from, to): Leave up to the day before Back) something on a schedule happens (feeding, misting...). s: {none, every, weekdays, next, skip, snap}
   //  - none, or no every and no weekdays: never
   //  - on: [dates] (an app that works its days out itself, e.g. Corkbark's After Payday): those days of the trip
   //  - weekdays only: those weekdays of the trip
@@ -158,6 +168,9 @@
       skip: Array.isArray(r.skip) ? uniq(r.skip.map((x) => str(x, 120))).slice(0, 200) : [],
       // Away Dates (an app that asks for it: host.awayLabel, Leaflitter's isoroom.js): kept only when ticked
       ...(r.away === true ? { away: true } : {}),
+      // the app's own trip these dates and picks came from (Siphon's Away Dates, sitter-siphon.js): when that trip is
+      // edited the sheet follows it; while it is unchanged, what the person changed here stands
+      ...(r.trip && typeof r.trip === "object" && !Array.isArray(r.trip) && str(r.trip.id, 60) ? { trip: { id: str(r.trip.id, 60), from: realDate(r.trip.from) ? r.trip.from : "", to: realDate(r.trip.to) ? r.trip.to : "", ...(r.trip.room === true ? { room: true } : {}), tanks: Array.isArray(r.trip.tanks) ? uniq(r.trip.tanks.map((x) => str(x, 120))).sort().slice(0, 200) : [] } } : {}),
     };
   };
   const isEmpty = (s) => { const n = norm(s); return !n.owner.name && !n.owner.phone && !n.backup.name && !n.backup.phone && !n.vet.name && !n.vet.phone && !n.notes && !Object.keys(n.itemNotes).length; };
@@ -168,7 +181,7 @@
     const items = (Array.isArray(I.items) ? I.items : []).filter((x) => x && typeof x === "object").map((it) => {
       const k = kindOf(it.kind), K = KINDS[k], f = it.feed && typeof it.feed === "object" ? it.feed : {};
       const guideFeed = f.src === "guide";
-      const feedDates = dates(f, from, to);
+      const feedDates = dates(f, I.from, I.to);
       const when = onDays(feedDates, span);
       const amount = str(f.amount, 80) || (f.none ? "" : K.amount), amountGuess = !str(f.amount, 80) && !!amount;
       let feed;
@@ -178,7 +191,7 @@
         feed = { none: true, title: "No Feeding Needed", why: nx ? `The next meal is due ${dayLabel(nx)}, after the trip.` : "No meal falls on these dates.", dates: [], food: str(f.food, 80), often: often(f) };
       } else if (!feedDates.length) feed = { none: true, unknown: true, title: "Feeding Not Set Up", why: "Ask me before feeding.", dates: [] };
       else feed = { none: false, title: [str(f.amount, 80) || str(f.food, 80) || amount || "Feed", feedDates.length <= 3 || span.length <= 7 ? when : often(f)].filter(Boolean).join(" "), food: str(f.food, 80), amount, amountGuess, often: often(f), when, dates: feedDates, guide: guideFeed };
-      const tasks = (Array.isArray(it.tasks) ? it.tasks : []).filter((t) => t && str(t.label)).map((t) => ({ key: str(t.key, 40), label: str(t.label, 60), how: str(t.how, 160), often: often(t), dates: dates(t, from, to), guide: t.src === "guide" })).filter((t) => t.dates.length);
+      const tasks = (Array.isArray(it.tasks) ? it.tasks : []).filter((t) => t && str(t.label)).map((t) => ({ key: str(t.key, 40), label: str(t.label, 60), how: str(t.how, 160), often: often(t), dates: dates(t, I.from, I.to), guide: t.src === "guide" })).filter((t) => t.dates.length);
       const checks = [];
       const L = it.lights && typeof it.lights === "object" ? it.lights : {};
       if (clock(L.on) && clock(L.off)) checks.push(`Lights On At ${clock(L.on)}, Off At ${clock(L.off)}`);
@@ -205,7 +218,7 @@
     const contacts = [["Me", S.owner], ["Backup Contact", S.backup], [str(I.vetLabel, 40) || "Emergency Vet", S.vet]].filter(([, p]) => p.name || p.phone).map(([label, p]) => ({ label, name: p.name, phone: p.phone }));
     const app = str(I.app, 40) || "Siphon";
     return {
-      app, title: "Pet Sitter Sheet", word: str(I.word, 40) || "Tanks", from, to, n: span.length,
+      app, title: "Pet Sitter Sheet", word: str(I.word, 40) || "Tanks", from, to, n: span.length, back: span.length ? firstHome(I.from, I.to) : "",
       range: span.length ? `${longDate(from)} – ${longDate(to)}` : "", rangeShort: span.length ? `${dayLabel(from)} – ${dayLabel(to)}` : "",
       contacts, notes: S.notes, items, days: dayRows, vetLabel: str(I.vetLabel, 40) || "Emergency Vet",
       file: `${app.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-sitter-sheet-${from || "dates"}`,
@@ -215,7 +228,7 @@
   // Copy As Text: the sheet for a message (checkbox characters for the day list)
   const text = (sh) => {
     const out = [], L = (s) => out.push(s);
-    L(`${sh.title}${sh.range ? `: ${sh.range} (${plural(sh.n, "Day")})` : ""}`);
+    L(`${sh.title}${sh.range ? `: ${sh.range} (${plural(sh.n, "Day")}${sh.back ? `, Back ${longDate(sh.back)}` : ""})` : ""}`);
     if (sh.contacts.length) { L(""); sh.contacts.forEach((c) => L(`${c.label}: ${[c.name, c.phone].filter(Boolean).join(", ")}`)); }
     if (sh.notes) { L(""); L("Notes"); L(sh.notes); }
     sh.items.forEach((it) => {
@@ -267,7 +280,7 @@
     // title block
     add({ t: "rect", x: M, y, w: CW, h: 58, fill: col.band, r: 8 });
     T(M + 14, y + 26, sh.title, 20, { bold: true });
-    T(M + 14, y + 44, sh.range ? `${sh.range} · ${plural(sh.n, "Day")}` : "", 10.5, { color: col.soft });
+    T(M + 14, y + 44, sh.range ? `${sh.range} · ${plural(sh.n, "Day")}${sh.back ? ` · Back ${dayLabel(sh.back)}` : ""}` : "", 10.5, { color: col.soft });
     if (!long || W > 380) T(M + CW - 14, y + 26, sh.app, 10, { color: col.soft, align: "right" });
     y += 72;
     // contacts and notes
@@ -414,7 +427,7 @@
 #sitterov .stbtn{min-height:48px;padding:10px 16px;border-radius:12px;border:1px solid var(--st-line);background:var(--st-card);color:var(--st-ink);font:inherit;font-weight:600;cursor:pointer}
 #sitterov .stbtn.p{background:var(--st-accent);border-color:var(--st-accent);color:var(--st-on)}#sitterov .stacts{display:flex;flex-wrap:wrap;gap:10px}#sitterov .stacts .stbtn{flex:1 1 140px}
 #sitterov .stprev{background:#fff;border-radius:8px;overflow:hidden;border:1px solid var(--st-line)}#sitterov .stprev svg{display:block;width:100%;height:auto}
-#sitterov .stpager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}#sitterov details summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+#sitterov .stbtn:disabled{opacity:.45;cursor:default}#sitterov .stpager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}#sitterov details summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 #sitterov .stsum{font-size:15px;margin:6px 0 0}#sitterov .stsum li{margin:2px 0}`;
   // Focus back where the sheet was opened from (screen readers). The opener is the focused element inside any shadow root
   // (document.activeElement is only the card's host), else the control last tapped (a TalkBack double-tap doesn't always
@@ -485,7 +498,7 @@
   // the settings as typed now
   const read = (st) => {
     const v = (id) => { const el = document.getElementById(id); return el ? el.value : ""; };
-    const s = norm({ owner: { name: v("st_on"), phone: v("st_op") }, backup: { name: v("st_bn"), phone: v("st_bp") }, vet: { name: v("st_vn"), phone: v("st_vp") }, notes: v("st_notes"), from: v("st_from"), to: v("st_to"), skip: st.list.filter((x) => !st.pick.has(x.id)).map((x) => x.id), itemNotes: { ...st.saved.itemNotes }, away: st.host.awayLabel ? !!(document.getElementById("st_away") || {}).checked : st.saved.away === true });
+    const s = norm({ owner: { name: v("st_on"), phone: v("st_op") }, backup: { name: v("st_bn"), phone: v("st_bp") }, vet: { name: v("st_vn"), phone: v("st_vp") }, notes: v("st_notes"), from: v("st_from"), to: v("st_to"), skip: st.list.filter((x) => !st.pick.has(x.id)).map((x) => x.id), itemNotes: { ...st.saved.itemNotes }, trip: st.saved.trip, away: st.host.awayLabel ? !!(document.getElementById("st_away") || {}).checked : st.saved.away === true });
     st.list.forEach((x) => { const el = document.getElementById(`st_in_${x.id}`); if (el) { const t = para(el.value, 600); if (t) s.itemNotes[x.id] = t; else delete s.itemNotes[x.id]; } });
     return s;
   };
@@ -505,13 +518,18 @@
     for (const id of ids) { const it = await Promise.resolve(st.host.item(id, tr.from, tr.to)); if (it) { if (it.photo && !/^data:image\/jpe?g;base64,/.test(it.photo)) it.photo = await toJpeg(it.photo); else if (it.photo) it.photo = await toJpeg(it.photo); items.push(it); } }
     return build({ app: st.host.app, word: st.host.word, vetLabel: st.host.vetLabel, from: tr.from, to: tr.to, items, settings: s });
   };
+  // "7 days with the sitter: Dec 27 – Jan 2. Back Jan 3 is your first day home."
+  const daysHint = (from, to) => {
+    const sp = days(from, to); if (!sp.length) return "Pick the dates you're away.";
+    const b = firstHome(from, to);
+    return `${plural(sp.length, "day")} with the sitter: ${sp.length === 1 ? dayLabel(sp[0]) : `${dayLabel(sp[0])} – ${dayLabel(sp[sp.length - 1])}`}.${from === to ? " A one-day trip." : ` Back ${dayLabel(b)} is your first day home.`}`;
+  };
   const draw = (st) => {
     const ov = document.getElementById("sitterov"); if (!ov) return;
     const H = st.host, s = st.saved, one = H.one || "Tank", word = H.word || "Tanks";
-    const n = days(st.from, st.to).length;
     ov.innerHTML = `<div class="stbar"><h1 id="sttitle" tabindex="-1">Pet Sitter Sheet</h1><button class="stx" id="stclose" aria-label="Close">✕</button></div><div class="stwrap">
       <p class="sthint">One sheet for whoever looks after your ${esc(word.toLowerCase())} while you're away: what to feed, on which days, what to check, and who to call.</p>
-      <div class="stcard"><h2>Dates Away</h2><div class="strow"><label>Leave<input type="date" id="st_from" value="${esc(st.from)}"></label><label>Back<input type="date" id="st_to" value="${esc(st.to)}"></label></div><p class="sthint" id="stdays" aria-live="polite">${n ? `${plural(n, "day")} with the sitter.` : "Pick the dates you're away."}</p>${H.datesHint ? `<p class="sthint">${esc(H.datesHint)}</p>` : ""}${H.awayLabel ? `<label class="stcheck"><input type="checkbox" id="st_away" ${s.away ? "checked" : ""}><span>${esc(H.awayLabel)}</span></label>${H.awayHint ? `<p class="sthint">${esc(H.awayHint)}</p>` : ""}` : ""}</div>
+      <div class="stcard"><h2>Dates Away</h2><div class="strow"><label>Leave<input type="date" id="st_from" value="${esc(st.from)}"></label><label>Back<input type="date" id="st_to" value="${esc(st.to)}"></label></div><p class="sthint" id="stdays" aria-live="polite">${esc(daysHint(st.from, st.to))}</p>${H.datesHint ? `<p class="sthint">${esc(H.datesHint)}</p>` : ""}${H.awayLabel ? `<label class="stcheck"><input type="checkbox" id="st_away" ${s.away ? "checked" : ""}><span>${esc(H.awayLabel)}</span></label>${H.awayHint ? `<p class="sthint">${esc(H.awayHint)}</p>` : ""}` : ""}</div>
       <div class="stcard"><h2>Include</h2>${st.list.length ? `<div class="stchips" role="group" aria-label="Include">${st.list.map((x) => `<button type="button" class="stchip" data-stpick="${esc(x.id)}" aria-pressed="${st.pick.has(x.id)}">${esc(x.name)}${x.active === false ? " (Archived)" : ""}</button>`).join("")}</div><div class="stlinks"><button type="button" class="stbtn" id="stall">Pick All</button><button type="button" class="stbtn" id="stnone">Pick None</button></div>` : `<p class="sthint">Nothing to include yet. Add a ${esc(one.toLowerCase())} first.</p>`}</div>
       <div class="stcard"><h2>Contacts</h2><div class="strow"><label>Your Name<input id="st_on" autocomplete="name" maxlength="80" value="${esc(s.owner.name)}"></label><label>Your Phone<input id="st_op" type="tel" autocomplete="tel" maxlength="40" value="${esc(s.owner.phone)}"></label></div>
         <div class="strow"><label>Backup Contact<input id="st_bn" maxlength="80" value="${esc(s.backup.name)}"></label><label>Backup Phone<input id="st_bp" type="tel" maxlength="40" value="${esc(s.backup.phone)}"></label></div>
@@ -519,12 +537,12 @@
       <div class="stcard"><h2>Notes For The Sitter</h2><label for="st_notes" class="sthint">Where the food is, the door code, anything else.</label><textarea id="st_notes" maxlength="2000">${esc(s.notes)}</textarea>
         ${st.list.length ? `<details><summary>Notes For Each ${esc(one)}</summary>${st.list.map((x) => `<label>${esc(x.name)}<input id="st_in_${esc(x.id)}" maxlength="600" value="${esc(s.itemNotes[x.id] || "")}"></label>`).join("")}</details>` : ""}
         <div class="stlinks"><button type="button" class="stbtn" id="stsave">Save Details</button></div></div>
-      <div class="stcard"><h2>Preview</h2><div class="stprev" id="stprev"><p class="sthint" style="padding:12px">Making the preview…</p></div><div class="stpager"><button type="button" class="stbtn" id="stpgp" aria-label="Previous Page">‹ Back</button><span id="stpgn" aria-live="polite"></span><button type="button" class="stbtn" id="stpgn2" aria-label="Next Page">Next ›</button></div></div>
+      <div class="stcard"><h2>Preview</h2><div class="stprev" id="stprev"><p class="sthint" style="padding:12px">Making the preview…</p></div><div class="stpager"><button type="button" class="stbtn" id="stpgp" aria-label="Previous Page" disabled>‹ Back</button><span id="stpgn" aria-live="polite"></span><button type="button" class="stbtn" id="stpgn2" aria-label="Next Page" disabled>Next ›</button></div></div>
       <div class="stcard"><h2>Share</h2><div class="stacts"><button type="button" class="stbtn p" id="stpdf">Share PDF</button><button type="button" class="stbtn" id="stpng">Share Image</button><button type="button" class="stbtn" id="sttext">Copy As Text</button></div><p class="sthint">The PDF has a day-by-day checklist page to print.</p></div>
     </div>`;
     const $ = (id) => document.getElementById(id);
     $("stclose").addEventListener("click", () => { finish(st); });
-    const redate = () => { st.from = $("st_from").value; st.to = $("st_to").value; const k = days(st.from, st.to).length; $("stdays").textContent = k ? `${plural(k, "day")} with the sitter.` : "Pick the dates you're away."; preview(st); };
+    const redate = () => { st.from = $("st_from").value; st.to = $("st_to").value; $("stdays").textContent = daysHint(st.from, st.to); preview(st); };
     $("st_from").addEventListener("change", () => { if (realDate($("st_from").value) && (!realDate($("st_to").value) || $("st_to").value < $("st_from").value)) $("st_to").value = addDays($("st_from").value, 6); redate(); });
     $("st_to").addEventListener("change", redate);
     ov.querySelectorAll("[data-stpick]").forEach((b) => b.addEventListener("click", () => { const id = b.dataset.stpick; if (st.pick.has(id)) st.pick.delete(id); else st.pick.add(id); b.setAttribute("aria-pressed", String(st.pick.has(id))); H.toast(st.pick.has(id) ? `✅ Included ${b.textContent}` : `Left Out ${b.textContent}`); preview(st); }));
@@ -564,12 +582,19 @@
         const d = doc(sh); st.pages = d.pages.length; if (st.pg >= st.pages) st.pg = st.pages - 1;
         box.innerHTML = J().svg(d, st.pg, { label: `Page ${st.pg + 1} Of ${st.pages}` });
         pn.textContent = `Page ${st.pg + 1} Of ${st.pages}`;
-      } catch (e) { box.innerHTML = `<p class="sthint" style="padding:12px">${esc(e && e.refuse ? String(e.message).replace(/^⚠️\s*/, "") : "The preview couldn't be made.")}</p>`; pn.textContent = ""; st.pages = 1; }
+      } catch (e) { box.innerHTML = `<p class="sthint" style="padding:12px">${esc(e && e.refuse ? String(e.message).replace(/^⚠️\s*/, "") : "The preview couldn't be made.")}</p>`; pn.textContent = ""; st.pages = 1; st.pg = 0; }
+      pager(st);
     }, now ? 0 : 250);
+  };
+  // the pager: ‹ Back off on the first page, Next › off on the last (a one-page sheet: both off)
+  const pager = (st) => {
+    const p = document.getElementById("stpgp"), n = document.getElementById("stpgn2"), last = Math.max(0, (st.pages || 1) - 1);
+    if (p) p.disabled = !(st.pg > 0);
+    if (n) n.disabled = !(st.pg < last);
   };
   // closing keeps what was typed (one toast when it saved something)
   const finish = async (st) => { const s = read(st); if (!same(s, st.saved)) await save(st); close(); };
   const back = () => { if (!open1) return false; finish(open1); return true; };
 
-  return { MAX_DAYS, KINDS, days, trip, dates, often, onDays, norm, isEmpty, build, text, lay, doc, pdf, svg, paint, png, toJpeg, open, close, back, isOpen, dayLabel, clock, addDays, localToday };
+  return { MAX_DAYS, KINDS, days, awayDays, lastAway, firstHome, isAway, trip, dates, often, onDays, norm, isEmpty, build, text, lay, doc, pdf, svg, paint, png, toJpeg, open, close, back, isOpen, dayLabel, clock, addDays, localToday };
 });

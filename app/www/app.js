@@ -1072,7 +1072,8 @@
     const mkDay = (date, named) => {
       const at = atOf(date), lines = named.filter((l) => on(remLineKind(l)));
       let tasks = [];
-      try { tasks = card.widgetRows ? card.widgetRows(date).filter((r) => on(remRowKind(r))).slice(0, 20) : []; } catch (e) { tasks = []; }
+      // (a task of a tank away that day says Sitter on the widget and Today: never a phone reminder, Away Dates)
+      try { tasks = card.widgetRows ? card.widgetRows(date).filter((r) => !r.sitter && on(remRowKind(r))).slice(0, 20) : []; } catch (e) { tasks = []; }
       // the day each task became due: a Log It from an earlier day's reminder (queued, the app not opened yet) covers it
       tasks = tasks.map((r) => { const late = +r.late > 0 ? +r.late : 0; if (!late) return { ...r, due: date }; const d0 = atOf(date); d0.setDate(d0.getDate() - late); return { ...r, due: ymd(d0) }; });
       // remind: today too when its time has passed: the native side posts it only if an alarm was set for it (late, or
@@ -1095,10 +1096,13 @@
     // next reminder still to come (a day is made for it if nothing else is due), so a low supply always reaches one
     const todayStr = ymd(new Date(now)), t0 = days.find((d) => d.date === todayStr), supLine = t0 && t0.lines.find((x) => /^Suppl(y|ies) Low: /.test(x));
     if (supLine && !(t0.remind && t0.at > now)) {
-      // the first day after today that isn't quiet (tomorrow, usually), made into a reminder day if nothing else is due
+      // the first day after today that isn't quiet (tomorrow, usually) or on a Whole Room trip (Away Dates), made into a
+      // reminder day if nothing else is due
+      const A = window.ARC && window.ARC.AWAY;
       for (let i = 1; i < 14; i++) {
         const t = new Date(now); t.setDate(t.getDate() + i); const date = ymd(t);
         if (o.quiet.includes(t.getDay())) continue;
+        try { if (A && A.roomAwayOn && A.roomAwayOn(card, date)) continue; } catch (e) { /* no trips */ }
         const e = days.find((d) => d.date === date);
         if (e) { if (!e.lines.includes(supLine)) e.lines.push(supLine); e.remind = true; } else days.push({ date, at: atOf(date).getTime(), remind: true, title: "Siphon", lines: [supLine], tasks: [] });
         break;

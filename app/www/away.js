@@ -57,8 +57,13 @@
     return [...by.values()].sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : a.id < b.id ? -1 : 1));
   }
   const forTank = (all, id) => (all || []).filter((x) => x.room || x.tanks.includes(String(id)));
-  const ranges = (all) => (all || []).map((x) => [x.from, x.to]);
-  const onDay = (all, d) => (all || []).find((x) => x.from <= d && d <= x.to) || null;
+  // Back is the first day home, the same in all three apps (SitterSheet.lastAway / firstHome in sitter.js, which loads
+  // after this file, so the rule is written here too; test2550 checks they agree): a trip's days away are Leave up to the
+  // day before Back, both included; Leave = Back is a one-day trip (that day is away)
+  const lastAway = (x) => (x.to <= x.from ? x.from : addDays(x.to, -1));
+  const firstHome = (x) => addDays(lastAway(x), 1);
+  const ranges = (all) => (all || []).map((x) => [x.from, lastAway(x)]);
+  const onDay = (all, d) => (all || []).find((x) => x.from <= d && d <= lastAway(x)) || null;
   // how many of the days from a to b (both in) are on a trip
   const awayIn = (rs, a, b) => { if (!rs.length || !isDate(a) || !isDate(b) || b < a) return 0; let n = 0; for (let d = dn(a), e = dn(b); d <= e; d++) { const s = ds(d); if (rs.some((r) => r[0] <= s && s <= r[1])) n++; } return n; };
   // the days a task due on `next` is late on `on`, leaving out the days away (0 while away: never Late on a trip)
@@ -68,9 +73,10 @@
     return Math.max(0, between(next, on) - awayIn(rs, next, addDays(on, -1)));
   }
   // the trip on now, else the next one to come (for the Pet Sitter Sheet and Today), else null
-  const nextTrip = (all, d) => (all || []).filter((x) => x.to >= d).sort((a, b) => (a.from < b.from ? -1 : 1))[0] || null;
-  // a trip that ended in the last WELCOME_DAYS days and isn't seen: the Welcome Back card's
-  const backFrom = (all, d, seen) => (all || []).filter((x) => x.to < d && between(x.to, d) <= WELCOME_DAYS && !(seen || []).includes(x.id) && !onDay(all, d)).sort((a, b) => (a.to < b.to ? 1 : -1))[0] || null;
+  const nextTrip = (all, d) => (all || []).filter((x) => lastAway(x) >= d).sort((a, b) => (a.from < b.from ? -1 : 1))[0] || null;
+  // a trip whose first day home is one of the last WELCOME_DAYS days (that day included) and isn't seen: the Welcome
+  // Back card's (another trip on today doesn't hide it: todayBanner shows the tanks that are home)
+  const backFrom = (all, d, seen) => (all || []).filter((x) => firstHome(x) <= d && between(firstHome(x), d) < WELCOME_DAYS && !(seen || []).includes(x.id)).sort((a, b) => (a.to < b.to ? 1 : -1))[0] || null;
   // checks what was typed: {ok, from, to, note} or {ok: false, error} (a toast)
   function check(from, to, note, d) {
     if (!isDate(from) || !isDate(to)) return { ok: false, error: "⚠️ Not Saved: Pick Both Dates" };
@@ -124,17 +130,35 @@
     m.awayAll = all;
     return m;
   }
-  // phone reminders: a day on a trip leaves that trip's tanks out (worked out again for that day without them)
+  // a day's supply lines (Supplies Low / Expiring / Running Out), to move to another day
+  const SUP = /^(Suppl(y|ies) (Low|Expiring)|Running Out Soon)\b|Suppl(y|ies) (Low|Expiring|Running Out)$/;
+  const supOf = (e) => { const named = (e.named || []).filter((l) => SUP.test(l)), text = String(e.text || "").split(" · ").filter((l) => SUP.test(l)); return named.length || text.length ? { named, text } : null; };
+  const withSup = (e, d, c) => {
+    const x = e ? { ...e, named: [...(e.named || [])] } : { date: d, text: "", named: [] };
+    for (const l of c.named) if (!x.named.includes(l)) x.named.push(l);
+    x.text = [x.text, ...c.text].filter(Boolean).join(" · ");
+    return x;
+  };
+  // phone reminders: a day on a trip leaves that trip's tanks out (worked out again for that day without them), and a
+  // Whole Room trip's days leave out Room Equipment and supplies (a low supply waits for the first day home)
   function scheduleWithout(card, orig, days) {
     const out = orig.call(card, days), m = card._model(), all = m.awayAll || [];
     if (!all.length) return out;
-    const d0 = today(), res = [];
+    const d0 = today(), res = [], room = all.filter((x) => x.room);
+    let carry = null; // (today on a Whole Room trip: its supply lines wait for the first day home)
     for (let i = 0; i < days; i++) {
       const d = addDays(d0, i), off = new Set(m.tanks.filter((t) => t && t.id && onDay(forTank(all, t.id), d)).map((t) => t.uid));
-      if (!off.size) { const e = out.find((x) => x.date === d); if (e) res.push(e); continue; }
-      const m2 = { ...m, tanks: m.tanks.filter((t) => !off.has(t.uid)) };
-      card._model = () => m2;
-      let e = null; try { e = orig.call(card, i + 1).find((x) => x.date === d) || null; } finally { delete card._model; }
+      // a Whole Room trip covers the room's own things too: Room Equipment and supplies
+      const roomOff = !!onDay(room, d);
+      let e = null;
+      if (!off.size && !roomOff) e = out.find((x) => x.date === d) || null;
+      else {
+        const m2 = { ...m, tanks: m.tanks.filter((t) => !off.has(t.uid)), ...(roomOff ? { supplies: [] } : {}) };
+        card._model = () => m2; if (roomOff) card._rgList = () => [];
+        try { e = orig.call(card, i + 1).find((x) => x.date === d) || null; } finally { delete card._model; if (roomOff) delete card._rgList; }
+        if (i === 0 && roomOff) { const e0 = out.find((x) => x.date === d); if (e0) carry = supOf(e0); }
+      }
+      if (carry && !roomOff) { e = withSup(e, d, carry); carry = null; }
       if (e) res.push(e);
     }
     return res;
@@ -149,11 +173,8 @@
     for (const r of rows) {
       // (Room Equipment, no one tank's: a Whole Room trip covers it)
       const t = byId.get(r.tank), mine = t ? forTank(all, t.id) : r.room ? all.filter((x) => x.room) : [], trip = onDay(mine, d);
-      if (!trip) {
-        // a later day after a trip: the overdue days on the trip don't count (today's rows come from the fixed model)
-        if (fut && r.late > 0 && mine.length) { const n = lateDays(addDays(d, -r.late), d, ranges(mine)); if (n !== r.late) { out.push({ ...r, late: n, lateText: n ? `${n}d Late` : "Due Today", text: `${r.sub} · ${r.title}${n ? ` · Overdue ${n}d` : ""}` }); continue; } }
-        out.push(r); continue;
-      }
+      // (not on a trip that day: its late days already leave the trips out, through the card's _lateDays below)
+      if (!trip) { out.push(r); continue; }
       if (fut && !kit) continue;
       out.push({ ...r, late: 0, lateText: "Sitter", sitter: true, extra: r.extra ? `${r.extra} · Sitter` : "Sitter", text: `${r.sub} · ${r.title} · Sitter` });
     }
@@ -237,19 +258,25 @@
   function todayBanner(card) {
     const all = (card._model().awayAll) || []; if (!all.length) return "";
     const d = today(), now = onDay(all, d), soon = !now ? nextTrip(all, d) : null;
+    let html = "";
     if (now) {
       const left = between(d, now.to);
-      return `<section class="awy awynow" role="region" aria-label="Away Now"><h2 class="awyt">🧳 Away Until ${esc(short(now.to))}</h2><div class="small">${esc(tankNames(card, now))}${now.note ? ` · ${esc(now.note)}` : ""}${left ? ` · Back In ${left}d` : " · Back Today"}</div>
+      html += `<section class="awy awynow" role="region" aria-label="Away Now"><h2 class="awyt">🧳 Away · Back ${esc(short(now.to))}</h2><div class="small">${esc(tankNames(card, now))}${now.note ? ` · ${esc(now.note)}` : ""}${left > 0 ? ` · Back In ${left}d` : " · A One-Day Trip"}</div>
         <div class="muted small">Nothing shows late while you're away, and phone reminders pause for these tanks. Tasks due now say Sitter.</div>
         <div class="awybtns"><button type="button" class="primary alt small" data-awayopen="" aria-label="Edit Away Dates">Edit Away Dates</button>${ARC.AWAY._sitter ? `<button type="button" class="primary alt small" data-awaysitter="">Pet Sitter Sheet</button>` : ""}</div></section>`;
     }
+    // Welcome Back: also while another trip is on (overlapping trips), for the trip's tanks that are home today
     const back = backFrom(all, d, seenList());
-    if (back) {
-      const rows = card.widgetRows(undefined, { kit: true }).filter((r) => back.room || back.tanks.includes(String(r.tank)));
+    const ts = card._model().tanks.filter((t) => t && t.id && !t.archived && (back && (back.room || back.tanks.includes(String(t.id)))));
+    const home = new Set(ts.filter((t) => !onDay(forTank(all, t.id), d)).map((t) => String(t.id)));
+    if (back && (home.size || (back.room && !ts.length))) {
+      const roomHome = back.room && !onDay(all.filter((x) => x.room), d);
+      const rows = card.widgetRows(undefined, { kit: true }).filter((r) => !r.sitter && (r.room ? roomHome : home.has(String(r.tank))));
       const list = rows.slice(0, 6).map((r) => `<li>${esc(r.title)} · ${esc(r.sub)}</li>`).join("") + (rows.length > 6 ? `<li>+${rows.length - 6} More</li>` : "");
-      return `<section class="awy awyback" role="region" aria-label="Welcome Back"><h2 class="awyt">👋 Welcome Back</h2><div class="muted small">You were away ${esc(span(back.from, back.to))}. ${rows.length ? `${rows.length === 1 ? "One thing is" : `${rows.length} things are`} due now; the days away don't count as late.` : "Nothing is due right now."}</div>
+      html += `<section class="awy awyback" role="region" aria-label="Welcome Back"><h2 class="awyt">👋 Welcome Back</h2><div class="muted small">You were away ${esc(span(back.from, lastAway(back)))}. ${rows.length ? `${rows.length === 1 ? "One thing is" : `${rows.length} things are`} due now; the days away don't count as late.` : "Nothing is due right now."}</div>
         ${rows.length ? `<ul class="awyl">${list}</ul>` : ""}<div class="awybtns"><button type="button" class="primary small" data-awaygot="${esc(back.id)}">Got It</button></div></section>`;
     }
+    if (html) return html;
     if (soon && between(d, soon.from) <= 14) return `<div class="awy awysoon"><button type="button" class="link small" data-awayopen="" aria-label="Away Dates: ${esc(span(soon.from, soon.to))}">🧳 Away ${esc(span(soon.from, soon.to))} · ${esc(tankNames(card, soon))}</button></div>`;
     return "";
   }
@@ -313,6 +340,7 @@
       const tanks = liveTanks(card);
       body = `<div class="awcard awform" role="group" aria-labelledby="awft"><h2 id="awft">${tr ? "Edit Trip" : "Add A Trip"}</h2>
         <div class="awrow"><label>Leave<input type="date" id="aw_from" value="${esc(f.from)}"></label><label>Back<input type="date" id="aw_to" value="${esc(f.to)}"></label></div>
+        <div class="awhint">Back is your first day home. For a one-day trip, pick the same day twice.</div>
         <label>Note (Optional)<input id="aw_note" maxlength="${NOTE_MAX}" value="${esc(f.note)}" placeholder="Where Or Who's Looking After Them"></label>
         <div class="awhint" id="awwh">Which tanks?</div><div class="awchips" role="group" aria-labelledby="awwh">
           <button type="button" class="awchip" data-awroom="" aria-pressed="${f.room}">Whole Room</button>
@@ -322,7 +350,7 @@
       const shown = all.filter((x) => x.to >= addDays(d, -60)).reverse();
       const list = shown.map((x) => {
         const now = x.from <= d && d <= x.to, del = cur.confirm === x.id;
-        return `<div class="awtrip"><b>${esc(span(x.from, x.to))}${now ? ' <span class="awnow">· Away Now</span>' : ""}</b> <span class="awsub">${esc(tankNames(card, x))}${x.note ? ` · ${esc(x.note)}` : ""} · ${between(x.from, x.to) + 1} Days</span>
+        return `<div class="awtrip"><b>${esc(span(x.from, x.to))}${now ? ' <span class="awnow">· Away Now</span>' : ""}</b> <span class="awsub">${esc(tankNames(card, x))}${x.note ? ` · ${esc(x.note)}` : ""} · ${between(x.from, lastAway(x)) + 1 === 1 ? "1 Day Away" : `${between(x.from, lastAway(x)) + 1} Days Away`}</span>
           <div class="awacts"><button type="button" class="awbtn" data-awedit="${esc(x.id)}" aria-label="Edit Trip ${esc(span(x.from, x.to))}">Edit</button> <button type="button" class="awbtn d" data-awdel="${esc(x.id)}" aria-label="${del ? "Tap Again To Delete" : "Delete"} Trip ${esc(span(x.from, x.to))}">${del ? "Tap Again To Delete" : "Delete"}</button></div></div>`;
       }).join("");
       body = `<div class="awcard"><p class="awhint">Mark the days you're away. Nothing shows late on those days, phone reminders pause for those tanks, and Smart Reminders leave the trip out of your usual rhythm.</p>
@@ -390,6 +418,12 @@
     C.prototype._awayRanges = function (t) { const all = (this._model().awayAll) || []; const r = t && t.id ? ranges(forTank(all, t.id)) : []; return r.length ? r : null; };
     const due = C.prototype.dueSchedule;
     C.prototype.dueSchedule = function (days = 14) { try { return scheduleWithout(this, due, days); } catch (e) { return due.call(this, days); } };
+    // the card's one lateness count (Tanks list, tank page, Today, widget, reminders, Room Equipment): trip days left out
+    const ld = C.prototype._lateDays;
+    if (ld) C.prototype._lateDays = function (t, next, on) {
+      const n = ld.call(this, t, next, on); if (!n) return 0;
+      try { const all = (this._model().awayAll) || []; const mine = t && t.id ? forTank(all, t.id) : t ? [] : all.filter((x) => x.room); return mine.length ? lateDays(next, on || today(), ranges(mine)) : n; } catch (e) { return n; }
+    };
     const wr = C.prototype._widgetRowsCalc;
     C.prototype._widgetRowsCalc = function (on, opts) { const rows = wr.call(this, on, opts); try { return rowsWithout(this, rows, on, opts); } catch (e) { return rows; } };
     const APP = ARC.APP;
@@ -410,6 +444,8 @@
 .awy .awyl { margin: 2px 0 0; padding-left: 20px; }
 .awy.awysoon { padding: 0 2px; border: 0; background: transparent; }
 .awy.awysoon button { min-height: 48px; text-align: left; }`;
-  ARC.AWAY = { clean, trips, forTank, ranges, onDay, awayIn, lateDays, nextTrip, backFrom, check, listFor, fixTank, fixModel, rowsWithout, save, remove, gotIt, todayBanner, open, close, back, isOpen, hook, tripsOf, MAX_DAYS, WELCOME_DAYS, SEEN, _sitter: null };
+  // a Whole Room trip on that day (app.js: a low supply's reminder never moves onto one)
+  const roomAwayOn = (card, d) => !!onDay(tripsOf(card).filter((x) => x.room), d);
+  ARC.AWAY = { clean, trips, forTank, lastAway, firstHome, roomAwayOn, ranges, onDay, awayIn, lateDays, nextTrip, backFrom, check, listFor, fixTank, fixModel, rowsWithout, save, remove, gotIt, todayBanner, open, close, back, isOpen, hook, tripsOf, MAX_DAYS, WELCOME_DAYS, SEEN, _sitter: null };
   hook();
 })();

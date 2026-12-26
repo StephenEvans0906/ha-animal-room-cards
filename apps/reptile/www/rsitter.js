@@ -37,7 +37,7 @@
     return a.group === "snake" && lf && txt(lf.prey) ? `1 ${prey}` : "";
   };
 
-  // the days in [from, to] the model would have the animal fed, if each feed is logged the day it falls due:
+  // the days away (Leave up to the day before Back) the model would have the animal fed, if each feed is logged the day it falls due:
   // its next due date (a date already past: the first day), then rmodel's own next date after each feed
   // (every N days; the Feeding Day for weekly-or-longer schedules; the first feeding after each payday)
   const feedDays = (a, st, from, to) => {
@@ -49,9 +49,9 @@
     const payWd = feedDay >= 0 ? feedDay : 6, payday = !!a.payday && !!payAnchor;
     const roundUp = (d) => (payday ? M.payFeedOnOrAfter(d, payAnchor, payEvery, payWd) : fday >= 0 ? onOrAfterWd(d, fday) : d);
     const gap = fday >= 0 || payday ? Math.max(1, every - 3) : every;
-    const out = [];
+    const out = [], S = SS(), last = (S && S.lastAway && S.lastAway(from, to)) || to; // (Back is the first day home: SitterSheet.lastAway)
     let d = a.due < from ? from : a.due, after = "";
-    for (let i = 0; i < 400; i++) { if (d > to) { after = d; break; } out.push(d); d = roundUp(addDays(d, gap)); }
+    for (let i = 0; i < 400; i++) { if (d > last) { after = d; break; } out.push(d); d = roundUp(addDays(d, gap)); }
     return { list: out, after: after || d };
   };
   // the same days in SitterSheet's terms ({every, next}, else the days themselves as `on`), checked against
