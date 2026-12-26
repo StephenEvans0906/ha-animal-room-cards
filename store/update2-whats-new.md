@@ -1,5 +1,7 @@
 # Siphon Update 2: What's New (25 Dec 2026)
 
+**Refreshed 25 Dec, 9:30 PM AZ** for everything merged since the first draft: the ten features from the gap research (Maintenance Days, Away Dates, Health Log, Cause Of Loss, Cycling Tracker, Automatic Doses, Shopping List, Seasonal Schedules, Room Equipment, graph overlays, time of day, controller and ICP imports), and the Duet campaign 3 fixes. The Play text now leads with those; Test Timer, Same As Another Tank, Loss on the Log sheet, Share Tank's water type, photo backup files and reminder timing moved to the fuller list below (all still in the build).
+
 Second closed-test update on Google Play, and the text for iPhone 1.0.1. Covers everything on `main` since the last Play
 bundle (play build 8, from `e2ac8b8`, 24 Dec 15:00 UTC). That bundle is from before Update 1 was merged (24 Dec 18:37 UTC,
 `122fdcb`), so Update 1's fixes (`docs/launch/update1.md`) reach testers with this update too. Since the first draft
@@ -9,20 +11,19 @@ bundle (play build 8, from `e2ac8b8`, 24 Dec 15:00 UTC). That bundle is from bef
 
 ```
 Thanks for testing Siphon! New:
-• Much quicker with lots of tanks and photos.
-• Long-press the icon to log or see what's due.
-• A Test Timer on the Water Test form.
-• Will It Fit? counts all your fish together.
-• Same As Another Tank copies water targets.
-• Loss is on the Log sheet.
-• Share Tank says Saltwater or Brackish.
-• Photos get their own backup files.
-• Reminders keep time after a trip.
-• Log a Top Off, by the gallon.
-• Bigger guides: 745 fish and 303 plants, with sources.
+• Maintenance Days: due dates land on your days
+• Away Dates: nothing goes late while you're away
+• Health Log, Cause Of Loss and a Cycling Tracker
+• Automatic Doses, Shopping List, Room Equipment
+• Graph overlays and time of day on water tests
+• Import controller logs and ICP lab results
+• Much quicker with lots of tanks and photos
+• Long-press the icon to log or see what's due
+• 745 fish and 303 plants, with sources
+• Lots of fixes from a big test round
 ```
 
-(485 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
+(491 characters; the limit is 500. Check the count Play Console shows before saving: it counts each bullet and line break.)
 If something else has to go, ask Stephen which line (Fold and tablet layouts already went out for Top Off).
 
 Top Off (`claude/topoff`) took the place of "• Fold and tablet layouts." (the two together would be 512 of 500).
@@ -32,7 +33,7 @@ In Play Console the release notes box takes the language tags around the text:
 ```
 <en-US>
 Thanks for testing Siphon! New:
-...the 12 lines above...
+...the 11 lines above...
 </en-US>
 ```
 
@@ -46,17 +47,22 @@ which reviewers sometimes question too: if they do, the row can be hidden on iPh
 ```
 Thanks for trying Siphon! New in this update:
 
+• Maintenance Days: pick the days you do tank work, and due dates move onto them.
+• Away Dates: nothing shows as late while you're away, and a Pet Sitter Sheet that matches your trip.
+• Health Log and Cause Of Loss, and a Cycling Tracker for new tanks.
+• Automatic Doses for dosing pumps, a Shopping List, and Room Equipment like RO/DI units.
+• Seasonal Schedules for ponds.
+• Graph overlays to compare values, and the time of day on water tests.
+• Import controller logs (Apex, GHL, Seneye, Hanna) and ICP lab results, free.
 • Much quicker in big fish rooms, with lots of tanks and photos.
 • Bigger care guides: 745 fish and invertebrates and 303 plants, each checked against trusted sources.
 • Quick Actions and Siri for logging and what's due today.
 • A Test Timer on the Water Test form, and Will It Fit? now counts all your fish together.
-• Share Tank says Saltwater or Brackish for reef and brackish tanks.
-• Log a Top Off, by the gallon or with no amount, with its own reminder if you want one. It never counts as a water change.
-• Reminders keep the right time after a trip, and widget ticks stay in time order.
-• Better VoiceOver, clearer large text, and bottom sheets stay above the keyboard.
+• Log a Top Off, by the gallon or with no amount. It never counts as a water change.
+• Better VoiceOver, clearer large text, and many fixes from a big test round.
 ```
 
-(723 characters; App Store Connect allows 4,000.)
+(1053 characters; App Store Connect allows 4,000.)
 
 ## What Landed Since Play Build 8 (Source For The Text Above)
 

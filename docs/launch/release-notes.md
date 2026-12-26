@@ -1,5 +1,7 @@
 # Siphon: Release Notes For The Next Closed-Test Release
 
+> **Out of date:** this was the text for Play build 8 (1.0.8), already released to testers on Dec 24. The text for the next release is in `store/update2-whats-new.md` (Play) and `store/ios/release-1.0.1.md` (iPhone).
+
 Written 2026-12-23 from the git log on `main` (Cloud Backup `c15e2b0`, widgets `51d9d90`, Share Tank `ea9d8c8`, widget
 wording `0bf99d7`, onboarding `115a928`, spreadsheet import `d7b6590`, species guide `edefc0b`, reminders `c47fc74`, calculators `19c9142`).
 Update the "What's New" text before you paste it if more features land before you build the bundle (see the pending list at
