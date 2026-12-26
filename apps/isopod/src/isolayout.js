@@ -173,10 +173,14 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   // colonies whose quarantine is over (the widget and reminders say "Quarantine Done" too): turned off in Edit Bin
   const quarDone = (card, c) => { const t = ARC.todayStr ? ARC.todayStr() : ""; return card._quarantine ? c.live.filter((b) => { const q = card._quarantine(b); return q && t && q.end <= t; }) : []; };
   function dueCount(card, c) {
-    if (W.IsoRoom && W.IsoRoom.awayNow()) return 0; // (Away Dates: nothing is due while away)
-    const mist = c.live.filter((b) => (card._mistDue ? card._mistDue(b) : b.status !== "completed")).length;
-    const sched = ["protein", "calcium", "topup"].reduce((a, k) => a + (((c.sched || {})[k] || []).length), 0);
-    const probs = c.live.filter((b) => String(b._d.problem || "").trim()).length;
+    // (Away Dates: nothing is due while away, except on colonies left off the Pet Sitter Sheet)
+    const own = W.IsoRoom && W.IsoRoom.awayNow() ? (W.IsoRoom.skipped ? W.IsoRoom.skipped() : new Set()) : null;
+    if (own && !own.size) return 0;
+    const mine = (n) => !own || own.has(n), live = c.live.filter((b) => mine(b.summary));
+    const mist = live.filter((b) => (card._mistDue ? card._mistDue(b) : b.status !== "completed")).length;
+    const sched = ["protein", "calcium", "topup"].reduce((a, k) => a + (((c.sched || {})[k] || []).filter(mine).length), 0);
+    const probs = live.filter((b) => String(b._d.problem || "").trim()).length;
+    if (own) return mist + sched + probs;
     return mist + sched + probs + quarDone(card, c).length;
   }
   function nav(card, c) {
@@ -262,8 +266,10 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   function today(card, c) {
     // Room And Trips (isoroom.js): while away the due lists wait (one Away card instead); after a trip, Welcome Back
     const R = app() && W.IsoRoom ? W.IsoRoom : null, away = R ? R.awayNow() : null, wb = R && !away ? R.justBack() : null;
-    const mist = away ? [] : c.live.filter((b) => (card._mistDue ? card._mistDue(b) : b.status !== "completed"));
-    const due = away ? {} : c.sched || {};
+    // (while away, only the colonies left off the Pet Sitter Sheet show as due: nobody else looks after them)
+    const own = away && R.skipped ? R.skipped() : null, mine = (n) => !away || (own && own.has(n));
+    const mist = c.live.filter((b) => mine(b.summary) && (card._mistDue ? card._mistDue(b) : b.status !== "completed"));
+    const due = Object.fromEntries(Object.entries(c.sched || {}).map(([k, v]) => [k, (v || []).filter(mine)]));
     const cards = [];
     if (away) cards.push(R.awayHtml(away));
     if (mist.length) cards.push(`<div class="iso-card"><h2>💧 Mist + Feed (${mist.length})</h2>${mist.map((b) => `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}</button><button class="go" data-tend="${esc(b.summary)}" aria-label="Misted + Fed: ${esc(b.summary)}">💧 Done</button></div>`).join("")}</div>`);
@@ -283,7 +289,9 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     if (sup.length) cards.push(`<div class="iso-card"><h2>🧺 Supplies (${sup.length})</h2>${sup.map((x) => `<div class="iso-row"><span class="nm">${esc(x.summary)}<small>${card._supLow(x) ? "Running Low" : "Expiring Soon"}</small></span><button class="go" data-supedit="${esc(x.uid)}">Edit</button></div>`).join("")}</div>`);
     let next = [];
     try { next = card.dueSchedule(8).slice(1).filter((d) => d.named.length); } catch (e) { next = []; }
-    const tr = R ? R.trip() : null; if (tr) next = next.filter((d) => d.date < tr.from || d.date > tr.to); // (trip days: the sitter's)
+    // (trip days: the sitter's, except for colonies left off the sheet)
+    const tr = R ? R.trip() : null;
+    if (tr) { const sk = R.skipped ? R.skipped() : new Set(); next = next.map((d) => (d.date < tr.from || d.date > tr.to ? d : { ...d, named: (d.items || []).some((it) => sk.has(it.bin)) ? (() => { const by = {}; d.items.filter((it) => sk.has(it.bin)).forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); }); return Object.entries(by).map(([k, v]) => `${k}: ${v.join(", ")}`); })() : [] })).filter((d) => d.named.length); }
     const room = R && c.live.length ? R.todayHtml(card) : { top: "", bottom: "" };
     const wbHtml = wb ? R.welcomeHtml(card, wb, dueCount(card, c)) : "";
     const nextHtml = next.length ? `<div class="iso-card"><h2>🗓️ Coming Up</h2>${next.slice(0, 7).map((d) => `<div class="iso-row"><span class="nm"><b>${esc(ARC.prettyShort ? ARC.prettyShort(d.date) : d.date)}</b><small>${esc(d.named.join(" · "))}</small></span></div>`).join("")}</div>` : "";

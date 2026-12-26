@@ -138,6 +138,13 @@
     if (!s || s.away !== true || !realDate(s.from) || !realDate(s.to) || s.to < s.from) return null;
     return { from: s.from, to: s.to > s.from ? addDays(s.to, -1) : s.from, back: s.to };
   }
+  // the colonies left off the Pet Sitter Sheet (sitter.json `skip`: their ids) aren't with the sitter: they show and remind as
+  // usual during a trip (Duet D3 #9, as Corkbark does) → a Set of their names
+  const idOf = (b) => String((b && b._d && b._d.id) || (b && b.summary) || "");
+  function skipped(s = sitter(), bins = live()) {
+    const ids = new Set((s && Array.isArray(s.skip) ? s.skip : []).map(String));
+    return new Set(bins.filter((b) => ids.has(idOf(b))).map((b) => b.summary));
+  }
   const awayNow = (t = today(), s = sitter()) => { const x = trip(s); return x && x.from <= t && t <= x.to ? x : null; };
   const wbKey = (x) => `${x.from}..${x.back || x.to}`;
   // the trip that just ended (Welcome Back), while it hasn't been put away
@@ -148,23 +155,25 @@
   // after the trip, "days late" counts from the day back, so the sitter's days never look like missed care
   function plan(days, t = today(), s = sitter()) {
     const x = trip(s); if (!x || !Array.isArray(days) || t > addDays(x.to, 60)) return days;
-    const back = addDays(x.to, 1), sinceBack = Math.max(0, daysBetween(back, t)), held = [];
+    const back = addDays(x.to, 1), sinceBack = Math.max(0, daysBetween(back, t)), held = [], own = skipped(s);
     const key = (it) => `${it.bin}\u0001${it.kind}`;
     const named = (items) => { const by = Object.create(null); items.forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); }); return Object.entries(by).map(([k, v]) => `${k}: ${v.join(", ")}`); };
     return days.map((d) => {
       let items = (d.items || []).slice();
-      if (d.date >= x.from && d.date <= x.to) { items.forEach((it) => { if (!held.some((h) => key(h) === key(it))) held.push({ ...it, late: 0 }); }); return { ...d, items: [], named: [] }; }
+      // (a colony left off the sheet keeps its days as they are)
+      if (d.date >= x.from && d.date <= x.to) { items.forEach((it) => { if (!own.has(it.bin) && !held.some((h) => key(h) === key(it))) held.push({ ...it, late: 0 }); }); items = items.filter((it) => own.has(it.bin)); return { ...d, items, named: named(items) }; }
       if (d.date > x.to) {
         for (const h of held) if (!items.some((it) => key(it) === key(h))) items.push({ ...h, late: Math.max(0, daysBetween(back, d.date)) });
-        if (t > x.to) items = items.map((it) => ({ ...it, late: Math.min(it.late || 0, sinceBack) }));
+        if (t > x.to) items = items.map((it) => (own.has(it.bin) ? it : { ...it, late: Math.min(it.late || 0, sinceBack) }));
       }
       return { ...d, items, named: named(items) };
     });
   }
 
   // Today while away: one card instead of the due lists
-  function awayHtml(x) {
-    return `<div class="iso-card iso-away"><h2>✈️ Away Until ${esc(dayName(x.to))}</h2><p class="muted">Nothing shows as due while you're away, and reminders wait until you're back. Care due on these days shows on ${esc(dayName(addDays(x.to, 1)))}.</p><div class="iso-btns"><button class="iso-btn" data-app="awayback">I'm Back</button><button class="iso-btn" data-app="sitter">Pet Sitter Sheet</button></div></div>`;
+  function awayHtml(x, own = skipped()) {
+    const left = [...own];
+    return `<div class="iso-card iso-away"><h2>✈️ Away Until ${esc(dayName(x.to))}</h2><p class="muted">${left.length ? `Only colonies left off the Pet Sitter Sheet (${esc(left.join(", "))}) show as due while you're away; the others' reminders wait until you're back.` : "Nothing shows as due while you're away, and reminders wait until you're back."} Care due on these days shows on ${esc(dayName(addDays(x.to, 1)))}.</p><div class="iso-btns"><button class="iso-btn" data-app="awayback">I'm Back</button><button class="iso-btn" data-app="sitter">Pet Sitter Sheet</button></div></div>`;
   }
   // Today after a trip: what happened while away (entries logged, the room), put away with Got It
   function welcomeHtml(c, x, dueN) {
@@ -194,5 +203,5 @@
     }
   }
 
-  W.IsoRoom = { norm, load, latest, fresh, verdict, range, todayHtml, open, trip, awayNow, justBack, plan, awayHtml, welcomeHtml, action, MAX };
+  W.IsoRoom = { norm, load, latest, fresh, verdict, range, todayHtml, open, trip, awayNow, skipped, justBack, plan, awayHtml, welcomeHtml, action, MAX };
 })();

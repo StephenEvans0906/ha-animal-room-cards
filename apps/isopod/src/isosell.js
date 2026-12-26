@@ -85,7 +85,7 @@
   }
   // the colony page's quiet chip (beside Could Split Soon): "⏳ 2 Waiting"
   function chipHtml(card, b) {
-    if (!b || (b._d && b._d.archived)) return "";
+    if (!b || (b._d && (b._d.archived || b._d.mixed === true))) return ""; // (nobody waits for a Mixed bin)
     const w = waitingFor(card, b.summary); if (!w.length) return "";
     const who = w.slice(0, 3).map((x) => `${x.name}${x.n ? ` (${fmtN(x.n)})` : ""}`).join(", ") + (w.length > 3 ? ` +${w.length - 3}` : "");
     return `<div class="iso-chips isoch-hint"><button class="isoch-chip isosell-chip" id="isowaitchip" aria-label="${esc(`${w.length} Waiting For ${lineOf(b.summary)}: open the waitlist`)}">⏳ ${w.length} Waiting<small>${esc(who)}</small></button></div>`;
@@ -164,7 +164,7 @@
   function lines(card, c) {
     const by = new Map();
     for (const b of card._model().bins) {
-      const d = b._d || {}; if (d.archived) continue;
+      const d = b._d || {}; if (d.archived || d.mixed === true) continue; // (a Mixed bin, Cleanup Crew, is never offered)
       const cn = B().countOf ? B().countOf(b) : { n: null };
       // one list line per Line (Keep Lines Pure): a bin's Line box joins its name, so Line A and Line B are never offered as one
       const base = lineOf(b.summary), ln = String(d.line || "").trim().replace(/\s+/g, " ");
