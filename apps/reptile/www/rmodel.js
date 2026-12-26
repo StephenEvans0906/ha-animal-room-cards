@@ -72,6 +72,35 @@
     const skip = Array.isArray(s.skip) ? s.skip.filter((x) => typeof x === "string") : [];
     return { from: s.from, to: s.to, last, home, skip, key, off, inTrip, now: inTrip && !off, back: back && !off, seen: aw.seen === key, sinceBack: back ? daysBetween(home, today) : null, shifted: [] };
   }
+  // Maintenance Days (tests 2930-2959; the same rule in all three apps): settings.maint {days: [ISO weekdays, Mon = 1],
+  // mode: "earlier" | "closest" | "later"}. Routine due dates (feeds, care, gear, UVB bulbs, checkups, cultures) move onto
+  // those days; the real due date still comes from the day the job was last done, so nothing drifts. No days or all 7:
+  // nothing moves. maintSnap(due, set, ctx {today, lastDone, every, exact}) → "YYYY-MM-DD".
+  const MAINT_MODES = ["earlier", "closest", "later"], MAINT_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const maintClean = (m) => {
+    if (!m || typeof m !== "object" || Array.isArray(m)) return { days: [], mode: "closest" };
+    const days = [...new Set((Array.isArray(m.days) ? m.days : []).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 7))].sort((x, y) => x - y);
+    return { days, mode: MAINT_MODES.includes(m.mode) ? m.mode : "closest" };
+  };
+  // the set when it moves anything (1-6 days on), else null
+  const maintOf = (st) => { const m = maintClean(st && st.maint); return m.days.length && m.days.length < 7 ? m : null; };
+  const isoWd = (s) => ((new Date(dnum(s)).getUTCDay() + 6) % 7) + 1;
+  // the longest gap in days between consecutive maintenance days around the week (Mon only 7; Mon + Fri 4)
+  const maintGap = (days) => days.reduce((g, d, i) => Math.max(g, i ? d - days[i - 1] : 7 - days[days.length - 1] + d), 0);
+  function maintSnap(due, set, ctx) {
+    const c = ctx || {}, m = maintClean(set);
+    if (!realDate(due) || !m.days.length || m.days.length === 7 || c.exact) return due;
+    if (num(c.every) > 0 && num(c.every) < maintGap(m.days)) return due;
+    let prev = due, next = due;
+    for (let i = 0; i < 7; i++) { prev = addDays(due, -i); if (m.days.includes(isoWd(prev))) break; }
+    for (let i = 0; i < 7; i++) { next = addDays(due, i); if (m.days.includes(isoWd(next))) break; }
+    let r = m.mode === "earlier" ? prev : m.mode === "later" ? next : daysBetween(prev, due) <= daysBetween(due, next) ? prev : next;
+    if (realDate(c.lastDone) && r <= c.lastDone) r = next;
+    if (realDate(c.today) && r < c.today && due >= c.today) r = next;
+    return r;
+  }
+  // "Mon, Fri · Closest" (the saved toast and the Settings line)
+  const maintLabel = (set) => { const m = maintOf({ maint: set }); return m ? `${m.days.map((d) => MAINT_DAYS[d - 1]).join(", ")} · ${m.mode[0].toUpperCase()}${m.mode.slice(1)}` : ""; };
   const GEAR_MAX = 3;
   // UVB bulbs: [key, name, typical months] (typical manufacturer guidance for when the UVB output has dropped; the
   // keeper can change the months per bulb to follow the box). Heat bulbs have no Replace By, only Last Changed.
@@ -83,7 +112,7 @@
   const strengthOf = (s) => { const t = txt(s).trim(); const m = /^(?:uvb\s*)?(\d{1,2}(?:\.\d)?)\s*%?$/i.exec(t); return m ? `${+m[1]}%` : t; };
   const bulbLabel = (b) => (b.kind === "heat" ? txt(b.name).trim() || "Heat Bulb" : [txt(b.brand).trim(), (bulbType(b.type) || [0, "UVB"])[1], strengthOf(b.strength)].filter(Boolean).join(" ") + (b.type ? " UVB" : ""));
   // one animal's bulbs, with the newest Bulb Changed entry for each (by its id) taking over the date typed in
-  function bulbsOf(a, mine, today) {
+  function bulbsOf(a, mine, today, snap) {
     return (Array.isArray(a.bulbs) ? a.bulbs : []).filter((b) => b && typeof b === "object" && txt(b.id)).slice(0, BULB_MAX).map((b) => {
       const kind = b.kind === "heat" ? "heat" : "uvb", t = kind === "uvb" ? bulbType(b.type) : null;
       let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "bulb" && mine[i].d.bulb === b.id) { le = mine[i]; break; }
@@ -92,7 +121,7 @@
       const typical = t ? t[2] : null, months = kind === "uvb" ? (num(b.months) > 0 && num(b.months) <= 60 ? Math.round(num(b.months)) : typical || 12) : null;
       const out = { id: txt(b.id), kind, type: t ? t[0] : "", typeName: t ? t[1] : "", brand: txt(b.brand).trim(), strength: kind === "uvb" ? strengthOf(b.strength) : "", name: txt(b.name).trim(), label: bulbLabel({ ...b, kind }), since, changedUid: le ? le.uid : "", months, typical, own: kind === "uvb" && months !== typical };
       if (kind === "uvb" && since) {
-        out.replaceBy = addMonths(since, months); out.left = daysBetween(today, out.replaceBy); out.ageDays = daysBetween(since, today);
+        { const raw = addMonths(since, months); out.replaceBy = snap ? snap(raw, since, months * 30) : raw; out.moved = out.replaceBy !== raw; } out.left = daysBetween(today, out.replaceBy); out.ageDays = daysBetween(since, today);
         out.state = out.left < 0 ? "late" : out.left === 0 ? "due" : out.left <= BULB_SOON ? "soon" : "ok";
       } else { out.state = kind === "uvb" ? "nodate" : "ok"; out.ageDays = since ? daysBetween(since, today) : null; }
       return out;
@@ -201,6 +230,7 @@
     const payAnchor = realDate(st.payday) ? st.payday : "", payEvery = num(st.payEvery) >= 7 && num(st.payEvery) <= 31 ? Math.round(num(st.payEvery)) : 14;
     const payWd = feedDay >= 0 ? feedDay : 6;
     const payNext = payAnchor ? payFeedOnOrAfter(today, payAnchor, payEvery, payWd) : "";
+    const md = maintOf(st);
     const logs = (lists.log || []).map((l) => ({ uid: l.uid, summary: txt(l.summary), d: cleanLog(P(l.description)) })).sort((a, b) => (a.d.sortKey || 0) - (b.d.sortKey || 0) || (a.d.ts || 0) - (b.d.ts || 0));
     const freezer = (lists.freezer || []).map((f) => { const d = P(f.description); return { ...d, uid: f.uid, id: txt(d.id) || `uid:${f.uid}`, name: titleCase(txt(d.name) || txt(f.summary) || "?"), low: num(d.low), grams: num(d.grams) > 0 ? num(d.grams) : null }; });
     const animals = (lists.animals || []).map((it) => {
@@ -212,22 +242,27 @@
       const brum = a.archived ? { now: null, past: brumOf(mine, weights, today).past } : brumOf(mine, weights, today);
       // the newest brumation end with no feed or refusal logged after it: feeding counts again from that day
       const lastEnd = brum.past.find((p) => !lastOffer || p.endKey > lastOffer.d.sortKey) || null;
-      let due = null, status = "none", statusText = "";
+      let due = null, status = "none", statusText = "", feedMoved = false;
       const every = a.feedDays || 7;
-      // the Feeding Day only moves weekly-or-longer schedules (a frog fed every 2 days isn't pushed to Saturdays)
-      const fday = every >= 7 ? feedDay : -1;
+      // Maintenance Days (snap): applied to the real due date, worked out from the day it was last done; Keep Exact Date
+      // (a.keepExact) opts this animal out
+      const snap = (d, last, ev) => (md ? maintSnap(d, md, { today, lastDone: last, every: ev, exact: !!a.keepExact }) : d);
+      // the Feeding Day only moves weekly-or-longer schedules (a frog fed every 2 days isn't pushed to Saturdays);
+      // Maintenance Days replace it while they're on
+      const fday = every >= 7 && !md ? feedDay : -1;
       // "Feeding Days: After Payday" (only with a payday set, and only for scheduled feeding): the first feed weekday on or after each payday
+      // (After Payday wins over Maintenance Days: those feeds aren't moved)
       const payday = a.sched === "payday" && !!payAnchor && a.feedMode === "schedule";
-      const roundUp = (s) => (payday ? payFeedOnOrAfter(s, payAnchor, payEvery, payWd) : fday >= 0 ? onOrAfterWeekday(s, fday) : s);
+      const roundUp = (s, last, ev) => { if (payday) return payFeedOnOrAfter(s, payAnchor, payEvery, payWd); if (md) { const r = snap(s, last, ev || every); feedMoved = r !== s; return r; } return fday >= 0 ? onOrAfterWeekday(s, fday) : s; };
       if (brum.now) { status = "brum"; statusText = `Brumating Since ${pretty(brum.now.start, today)}${a.feedMode === "none" ? "" : ", Feeding Paused"}`; }
       else if (a.feedMode === "none") statusText = "Feeding Not Tracked";
       else if (a.feedMode === "log") { status = "log"; statusText = lastFeed ? `Last Fed ${ago(lastFeed.d.date, today)}` : "No Feeds Logged Yet"; }
       else if (lastBlue && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey) && !(lastShed && lastShed.d.sortKey > lastBlue.d.sortKey)) { status = "blue"; statusText = "In Blue, Feeding Paused"; }
       else {
         // out of brumation: the first offer a week after it ended (or one schedule, when shorter)
-        if (lastEnd && !(lastBlue && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey) && lastBlue.d.sortKey > lastEnd.endKey)) due = roundUp(addDays(lastEnd.end, Math.min(7, every)));
-        else if (lastBlue && lastShed && lastShed.d.sortKey > lastBlue.d.sortKey && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey)) due = roundUp(addDays(lastShed.d.date, 1));
-        else if (lastOffer) due = lastOffer.d.type === "feed" ? roundUp(addDays(lastOffer.d.date, fday >= 0 || payday ? Math.max(1, every - 3) : every)) : payday ? addDays(lastOffer.d.date, Math.min(retryDays, every)) : roundUp(addDays(lastOffer.d.date, Math.min(retryDays, every)));
+        if (lastEnd && !(lastBlue && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey) && lastBlue.d.sortKey > lastEnd.endKey)) due = roundUp(addDays(lastEnd.end, Math.min(7, every)), lastEnd.end);
+        else if (lastBlue && lastShed && lastShed.d.sortKey > lastBlue.d.sortKey && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey)) due = roundUp(addDays(lastShed.d.date, 1), lastShed.d.date);
+        else if (lastOffer) due = lastOffer.d.type === "feed" ? roundUp(addDays(lastOffer.d.date, fday >= 0 || payday ? Math.max(1, every - 3) : every), lastOffer.d.date) : payday ? addDays(lastOffer.d.date, Math.min(retryDays, every)) : roundUp(addDays(lastOffer.d.date, Math.min(retryDays, every)), lastOffer.d.date, Math.min(retryDays, every));
         // never fed here: a payday animal is due the next payday feeding; a new arrival on its New Arrival Checklist's first
         // feeding day (Day 7 snakes, Day 2 others: Today agrees with the checklist, D5); others one schedule after the day
         // they were added to the app (`added`, set by ReptileLogic on every add; older records: Acquired), so an existing
@@ -240,7 +275,7 @@
           const arrFeed = a.arrival && a.arrival.state !== "dismissed" ? a.arrival.steps.find((s) => s.k === "feed" && s.day != null) : null;
           const arrDay = arrFeed ? addDays(a.arrival.on, arrFeed.day) : "";
           const from = realDate(a.added) && a.added > a.acquired ? a.added : a.acquired;
-          due = arrDay && arrDay >= (realDate(a.added) ? a.added : a.arrival.on) ? arrDay : roundUp(addDays(from, every)); fresh = true;
+          due = arrDay && arrDay >= (realDate(a.added) ? a.added : a.arrival.on) ? arrDay : roundUp(addDays(from, every), from); fresh = true;
         }
         if (!due) { status = "new"; statusText = "No Feeds Logged Yet"; }
         else if (fresh && due > today) { status = "new"; statusText = "No Feeds Logged Yet"; }
@@ -296,8 +331,8 @@
         // from the last time it was done, else from the day the schedule was set; never done and no start: due today
         const set = a.careSet && typeof a.careSet === "object" && realDate(a.careSet[k]) ? a.careSet[k] : "";
         const lastD = le ? le.d.date : "", from = lastD || set;
-        const dueD = from ? addDays(from, ev) : today, late = daysBetween(dueD, today);
-        return { k, name, done, own: !!own, every: ev, last: lastD, due: dueD, late, isDue: late >= 0 };
+        const raw = from ? addDays(from, ev) : today, dueD = from ? snap(raw, from, ev) : raw, late = daysBetween(dueD, today);
+        return { k, name, done, own: !!own, every: ev, last: lastD, due: dueD, late, isDue: late >= 0, moved: dueD !== raw };
       }).filter(Boolean);
       const lastW = weights.length ? weights[weights.length - 1] : null;
       // the newest Temp / Humidity reading, checked against the day or night target it was taken for
@@ -343,11 +378,11 @@
         const name = txt(g.name).trim(), every = num(g.every) > 0 ? Math.round(num(g.every)) : 0, f = name.toLowerCase();
         let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "gear" && txt(mine[i].d.what).toLowerCase() === f) { le = mine[i]; break; }
         const lastD = [le ? le.d.date : "", realDate(g.last) ? g.last : ""].filter(Boolean).sort().pop() || "";
-        const dueD = every && lastD ? addDays(lastD, every) : "", late = dueD ? daysBetween(dueD, today) : null;
-        return { name, every, last: lastD, due: dueD, late, isDue: late != null && late >= 0 };
+        const raw = every && lastD ? addDays(lastD, every) : "", dueD = raw ? snap(raw, lastD, every) : "", late = dueD ? daysBetween(dueD, today) : null;
+        return { name, every, last: lastD, due: dueD, late, isDue: late != null && late >= 0, moved: dueD !== raw };
       });
-      const bulbs = bulbsOf(a, mine, today);
-      return { ...a, bulbList: bulbs, brum: brum.now, brumPast: brum.past, trackWeight: trackW, lastReading, targets, logs: mine, lastFeed, lastOffer, lastShed, weights, lastW, due, status, statusText, alerts, streak, sheds, shedAvg, sinceShed, shedSoon, careDue, course, quarantine, gearList: gear, badShed, blueSince, preySize: prey, prey: a.prey === "[object Object]" ? "" : a.prey, growth, payday };
+      const bulbs = bulbsOf(a, mine, today, snap);
+      return { ...a, bulbList: bulbs, brum: brum.now, brumPast: brum.past, trackWeight: trackW, lastReading, targets, logs: mine, lastFeed, lastOffer, lastShed, weights, lastW, due, feedMoved: feedMoved && !!due, keepExact: !!a.keepExact, status, statusText, alerts, streak, sheds, shedAvg, sinceShed, shedSoon, careDue, course, quarantine, gearList: gear, badShed, blueSince, preySize: prey, prey: a.prey === "[object Object]" ? "" : a.prey, growth, payday };
     });
     const byId = Object.create(null); animals.forEach((a) => { byId[a.id] = a; });
     const active = animals.filter((a) => !a.archived);
@@ -436,7 +471,7 @@
     const byCare = new Map();
     todayRows.filter((r) => r.kind === "care").forEach((r) => { const g = r.care.own ? "own:" + r.care.name.toLowerCase() : r.care.k; if (!byCare.has(g)) byCare.set(g, { key: "care:" + g, label: r.care.name, rows: [] }); byCare.get(g).rows.push(r); });
     byCare.forEach((g) => { if (g.rows.length >= 2) bulk.push(g); });
-    return { today, away, bulk, pay, supplies, animals, active, archived: animals.filter((a) => a.archived), byId, logs, freezer: fz, allFreezer: freezer, todayRows, upcoming, money, dueCount };
+    return { today, away, maint: md, bulk, pay, supplies, animals, active, archived: animals.filter((a) => a.archived), byId, logs, freezer: fz, allFreezer: freezer, todayRows, upcoming, money, dueCount };
   }
 
   // the home-screen widget's rows (at most 10; the widget shows as many as its size holds and "+N More"): late and due
@@ -520,5 +555,5 @@
     return { ...r, steps, count: n, total: steps.length, allDone: all, doneOn: all ? steps.map((s) => s.doneOn).sort().pop() : "", late: !all && steps.some((s) => !s.done && s.dueDate && s.dueDate < today) };
   }
 
-  return { BULB_TYPES, BULB_MAX, BULB_SOON, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, isSnake, arrivalSteps, cleanArrival, arrivalView };
+  return { BULB_TYPES, BULB_MAX, BULB_SOON, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
 });
