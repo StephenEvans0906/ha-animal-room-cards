@@ -185,6 +185,11 @@
     // the Store's own checks (ids, dates, damaged records): it reads its own format, so the lists are handed over in it
     const parsed = FishStore.parseBackup(JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: 1, exported: doc.made || null, lists }));
     if (!parsed.ok) return { ok: false, error: parsed.error };
+    // bin names come back whole: the Store cuts a name at 200 characters, and Leaflitter points at a bin by its name, so
+    // a cut name lost the bin's log and two long names became one (Duet D2 L0). The typed name is capped at 200 now.
+    const whole = new Map();
+    for (const x of lists.tanks) { try { const id = String(JSON.parse(x.description).id); if (!whole.has(id) && typeof x.summary === "string" && x.summary.length <= FishStore.LINE_MAX) whole.set(id, x.summary); } catch (e) { /* (a record the Store left out) */ } }
+    for (const it of parsed.lists.tanks) { try { const w = whole.get(String(JSON.parse(it.description).id)); if (w && w.length > it.summary.length && w.startsWith(it.summary)) it.summary = w; } catch (e) { /* (kept as the Store read it) */ } }
     // a file with nothing usable never replaces what's on the phone
     if (!opts.allowEmpty && !parsed.counts.tanks && !parsed.counts.log && !parsed.counts.supplies) return { ok: false, error: parsed.skipped.length ? `None of the backup's ${parsed.skipped.length} records could be read, so nothing was changed.` : "That backup has no colonies, log or supplies in it, so nothing was changed." };
     const photos = Array.isArray(doc.photos) ? doc.photos.filter((x) => x && typeof x === "object" && typeof x.key === "string" && PHOTO_KEY.test(x.key) && typeof x.data === "string" && PHOTO_DATA.test(x.data) && Number.isFinite(+x.at)).map((x) => { const o = { key: x.key, at: +x.at, data: x.data }; if (typeof x.cap === "string" && x.cap.trim()) o.cap = x.cap.trim().slice(0, 140); if (x.cover === true) o.cover = true; return o; }) : [];
@@ -470,7 +475,7 @@
     const out = days.map((d, i) => {
       const items = d.items.slice();
       if (i > 0) for (const it of carry) if (!items.some((x) => x.bin === it.bin && x.kind === it.kind)) items.push(it);
-      const by = {}; items.forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); });
+      const by = Object.create(null); items.forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); });
       return { date: d.date, items, named: Object.entries(by).map(([k, v]) => `${k}: ${v.join(", ")}`) };
     });
     return window.IsoRoom ? IsoRoom.plan(out) : out; // (Away Dates: trip days have nothing due; it waits for the day back)
@@ -480,13 +485,13 @@
     const live = card._model().bins.filter((b) => !b._d.archived);
     // today, and the next 6 days for the widget to show by its own clock when the app isn't open
     const dayOf = (d) => {
-      const by = {}; ((d && d.items) || []).forEach((it) => { const r = (by[it.bin] = by[it.bin] || { kinds: [], late: 0 }); if (!r.kinds.includes(it.kind)) r.kinds.push(it.kind); r.late = Math.max(r.late, it.late || 0); });
+      const by = Object.create(null); ((d && d.items) || []).forEach((it) => { const r = (by[it.bin] = by[it.bin] || { kinds: [], late: 0 }); if (!r.kinds.includes(it.kind)) r.kinds.push(it.kind); r.late = Math.max(r.late, it.late || 0); });
       // most days late first, so a small widget shows what matters; "count" tells it how many there are in all (+N More)
       const rows = Object.entries(by).map(([n, r]) => ({ name: n, what: r.kinds.join(", "), late: r.late })).sort((a, b) => b.late - a.late);
       const all = `${live.length} ${live.length === 1 ? "Colony" : "Colonies"}`;
       return { sub: live.length ? (rows.length ? `${rows.length} Of ${all}` : all) : "No Colonies Yet", rows: rows.slice(0, 10), count: rows.length, empty: live.length ? "Nothing needs care today." : `Open ${CFG.appName} to add your first colony.` };
     };
-    const plan = dueByDay(7), today = dayOf(plan[0]), days = {};
+    const plan = dueByDay(7), today = dayOf(plan[0]), days = Object.create(null);
     plan.forEach((d) => { days[d.date] = dayOf(d); });
     return { title: "Due Today", ...today, days, updated: Date.now() };
   }
@@ -648,13 +653,31 @@
     const id = ARC.ISOLABEL ? ARC.ISOLABEL.idFromUrl(u) : "";
     if (!id || !card || !card._state) return false;
     const b = (card._model().bins || []).find((x) => String((x._d && x._d.id) || "") === id);
-    if (!b) { toast("⚠️ That Label's Colony Isn't On This Phone"); return true; }
+    if (!b) {
+      // a colony removed on this phone left a deletion record with its name (Duet D6 #15)
+      const gone = (store.lists.deleted || []).map((x) => { try { return JSON.parse(x.description); } catch (e) { return null; } }).find((x) => x && x.list === "bins" && String(x.id) === id);
+      toast(gone ? `⚠️ That Label's Colony${gone.summary ? ` (${String(gone.summary).slice(0, 60)})` : ""} Was Removed From This Phone` : "⚠️ That Label's Colony Isn't On This Phone");
+      return true;
+    }
+    // something typed and not saved yet (Edit Bin, the Log form, a Sale, a Buyer Book note): ask before it's dropped
+    // (Duet D6 #11, D7 #7)
+    let typed = false;
+    try { typed = !!(card._edKey && card._edSig() !== card._edClean) || !!(card._state.isoTool && ARC.ISOBREED && ARC.ISOBREED.typed(card)); } catch (e) { typed = false; }
+    if (typed) {
+      sheet(`Open ${b.summary}?`, `<p>What you typed isn't saved yet. Opening this colony throws it away.</p><button class="btn danger" id="lkgo">Open ${esc(b.summary)}</button><button class="btn" id="lkno">Keep Typing</button>`);
+      $("lkno").onclick = () => { closeSheet(); toast("✅ Kept What You Typed"); };
+      $("lkgo").onclick = () => { closeSheet(); openColony(b); toast("Discarded Changes"); };
+      return true;
+    }
+    openColony(b);
+    return true;
+  }
+  function openColony(b) {
     if (window.IsoSitter && IsoSitter.isOpen && IsoSitter.isOpen()) IsoSitter.back();
     if (sheetOpen()) closeSheet();
     Object.assign(card._state, { tab: "colonies", isoSheet: false, isoTool: null, isoChart: null, isoLbl: null, modal: null, editing: null, editLog: null, confirmDel: null, open: b.summary });
     render();
     if (b._d && b._d.archived) toast(`🗄️ ${b.summary} Is Archived`);
-    return true;
   }
   // ---------- photo files (Android and iPhone, test1901): every photo also has a file of its own ----------
   // Siphon's photokeeper.js (lib/photokeeper.js): photos/<name>.json in the app's folder, beside fishroom/. The page's

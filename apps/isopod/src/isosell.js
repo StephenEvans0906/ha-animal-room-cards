@@ -17,7 +17,7 @@
   const ARC = (W.ARC = W.ARC || {});
   if (ARC.ISOSELL) return;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const str = (s) => String(s == null ? "" : s).trim();
+  const str = (s) => (typeof s === "string" ? s : typeof s === "number" && isFinite(s) ? String(s) : "").trim(); // (only text and numbers: a deeply nested list as a note once overflowed the stack, Duet D4 #11)
   const I_LOG = "todo.isopod_log", I_BINS = "todo.isopods";
   const B = () => ARC.ISOBREED || {};
   const A = () => W.IsoApp || null;
@@ -35,8 +35,12 @@
   const TOOLS = ["buyers", "buyer", "saled", "avail"];
 
   // ---------- the Buyer Book file (buyers.json): {v: 1, b: {key: {name, note, wants: [{id, what, n, at}]}}} ----------
+  // fields a newer build adds are kept as they are (a plain JSON value, up to 40 of them and 4000 characters each), so
+  // saving here never drops the next new field (Duet D1 #7)
+  const extras = (r, known) => { const o = {}; let n = 0; for (const k of Object.keys(r)) { if (known.has(k) || k === "__proto__" || n >= 40) continue; let t; try { t = JSON.stringify(r[k]); } catch (e) { continue; } if (t === undefined || t.length > 4000) continue; o[k] = JSON.parse(t); n++; } return o; };
+  const KNOWN = new Set(["v", "b"]), KNOWN_E = new Set(["name", "note", "wants", "keep"]);
   function norm(x) {
-    const src = x && typeof x === "object" && x.b && typeof x.b === "object" && !Array.isArray(x.b) ? x.b : {}, b = {};
+    const src = x && typeof x === "object" && x.b && typeof x.b === "object" && !Array.isArray(x.b) ? x.b : {}, b = Object.create(null);
     for (const [k0, e] of Object.entries(src)) {
       if (!e || typeof e !== "object") continue;
       const name = str(e.name || k0).slice(0, 80), k = keyOf(name); if (!k) continue;
@@ -44,9 +48,9 @@
         .map((w) => { const o = { id: str(w.id) || `w${Math.random().toString(36).slice(2, 9)}`, what: str(w.what).slice(0, 80), at: /^\d{4}-\d{2}-\d{2}$/.test(w.at || "") ? w.at : today() }; const n = Math.round(+w.n); if (n > 0 && n <= 100000) o.n = n; return o; });
       const note = str(e.note).slice(0, MAX_NOTE);
       if (!note && !wants.length && !e.keep) continue; // (an empty entry isn't kept)
-      b[k] = { name, ...(note ? { note } : {}), wants, ...(e.keep ? { keep: true } : {}) };
+      b[k] = { ...extras(e, KNOWN_E), name, ...(note ? { note } : {}), wants, ...(e.keep ? { keep: true } : {}) };
     }
-    return { v: 1, b };
+    return { ...(x && typeof x === "object" && !Array.isArray(x) ? extras(x, KNOWN) : {}), v: 1, b };
   }
   const book = () => norm(A() && A().buyersLoad ? A().buyersLoad() : {});
   async function save(card, next, msg, undoTo) {
@@ -155,7 +159,7 @@
   // ---------- Available List ----------
   // lines with a count: [{line, bins, n, size, price, ready, keep, springtail}]
   function lines(card, c) {
-    const by = new Map(), sales = salesOf(c).filter((p) => p.event === "Sold" && !p.noPrice && +p.price > 0 && p.qty > 0);
+    const by = new Map();
     for (const b of card._model().bins) {
       const d = b._d || {}; if (d.archived) continue;
       const cn = B().countOf ? B().countOf(b) : { n: null };
@@ -166,9 +170,10 @@
       by.set(k, x);
     }
     return [...by.values()].filter((x) => x.counted).map((x) => {
-      const last = sales.find((p) => keyOf(lineOf(p.species)) === keyOf(x.line));
-      const size = +((x.sell && x.sell.size) || (last && last.qty <= 500 ? last.qty : 0) || 10) || 10;
-      const price = x.sell && +x.sell.price > 0 ? +x.sell.price : last ? Math.round((+last.price / last.qty) * size * 100) / 100 : null;
+      // the price and size the keeper set for the line (a bin's `sell`), else 10 ct and no price ("Ask"): never what one
+      // buyer paid, which is between them (Duet D7 #3)
+      const size = Math.round(+((x.sell && x.sell.size) || 10)) || 10;
+      const price = x.sell && +x.sell.price > 0 ? +x.sell.price : null;
       const keep = Math.max(KEEP, size);
       const ready = x.bins.reduce((a, b) => { const cn = B().countOf ? B().countOf(b) : { n: null }; return a + (cn.n != null ? Math.floor(Math.max(0, cn.n - keep) / size) : 0); }, 0);
       return { line: x.line, bins: x.bins, n: x.n, size, price, ready, keep, springtail: x.springtail, quarantine: x.quarantine };
@@ -355,13 +360,16 @@
       if (!(ref >= 0) || !isFinite(ref)) { card._refuse("Refund Must Be A Number"); return; }
       if (ref > (+d.price || 0) && +d.price > 0) { card._refuse(`The Refund Can't Be More Than The Sale (${money(+d.price)})`); return; }
       const doa = { date: today(), n, ...(ref > 0 ? { refund: Math.round(ref * 100) / 100 } : {}), ...(g("sd_dnote") ? { note: g("sd_dnote").slice(0, 200) } : {}) };
-      patch(card, s.isoSaleUid, { doa }, `☠️ DOA Report Saved: ${fmtN(n)} Arrived Dead${ref > 0 ? ` · ${money(ref)} Refund In Money` : ""}`);
+      // (a trade, a gift or a sale with no price has nothing to check a refund against: it may be real, so it's kept, and the
+      // toast says plainly that it counts as Spent, Duet D2 L2)
+      const refTxt = ref > 0 ? (+d.price > 0 ? ` · ${money(ref)} Refund In Money` : ` · ${money(ref)} Refund Counts As Spent In Money: No Price Was Logged`) : "";
+      patch(card, s.isoSaleUid, { doa }, `☠️ DOA Report Saved: ${fmtN(n)} Arrived Dead${refTxt}`);
     });
     r.getElementById("sd_doadel")?.addEventListener("click", () => patch(card, s.isoSaleUid, { doa: null }, "✅ DOA Report Removed"));
     // Available List: typing changes the preview only (no redraw while typing)
     const c = c0(card);
     const keepAv = () => {
-      const rows = lines(card, c), o = {};
+      const rows = lines(card, c), o = Object.create(null);
       rows.forEach((x, i) => { const v = (sel) => (r.querySelector(sel) ? r.querySelector(sel).value : null); const on = r.querySelector(`[data-avon="${i}"]`); o[x.line] = { on: on ? on.checked : undefined, size: v(`[data-avsize="${i}"]`), price: v(`[data-avprice="${i}"]`), ready: v(`[data-avready="${i}"]`) }; });
       s.isoAvail = { ...(s.isoAvail || {}), rows: o, title: (r.getElementById("av_title") || {}).value };
       const pre = r.getElementById("isoavtext"); if (pre) pre.textContent = availText(card, c) || "Nothing ready to list: turn a line on and give it a Ready number.";

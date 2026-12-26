@@ -3,9 +3,9 @@
 // - From a colony page: 🏷️ Label in its footer (beside Edit, Photo and Sitter Sheet), and from the Add Several Bins toast:
 //   Print Labels (every bin that was just made). The sheet shows a preview and shares a PDF (US Letter, 10 labels of
 //   4 × 2 in a page, Avery 5163 size), printed from the phone's share sheet.
-// - The QR holds https://…/leaflitter/c/#<bin id> (site/leaflitter/c/): the page opens leaflitter://colony/<bin id>, which
-//   the app takes (Android intent filter: apps/isopod/scripts/android.js; iPhone URL type: apps/isopod/scripts/ios.js) and
-//   opens on that colony (isoapp.js openLink). A phone without the app sees the page, with a link to get it.
+// - The QR holds leaflitter://colony/<bin id>, which the app takes (Android intent filter: apps/isopod/scripts/android.js;
+//   iPhone URL type: apps/isopod/scripts/ios.js) and opens on that colony (isoapp.js openLink), offline too. Labels printed
+//   before Dec 26 2026 hold https://…/leaflitter/c/#<bin id> (site/leaflitter/c/, which opens the same link): still read.
 // - `qr(text)` is a small QR Code encoder (byte mode, error correction M, versions 1 to 10, the mask with the lowest
 //   penalty), written for this file: no library. Labels carry no buyer or price, only what's on the bin anyway.
 (function () {
@@ -14,7 +14,6 @@
   if (ARC.ISOLABEL) return;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const str = (s) => String(s == null ? "" : s).trim();
-  const PAGES = "https://stephenevans0906.github.io/ha-animal-room-cards/";
   const SCHEME = "leaflitter";
 
   // ---------- QR Code (ISO/IEC 18004), byte mode, ECC level M ----------
@@ -96,7 +95,9 @@
 
   // ---------- links ----------
   const binId = (b) => str((b && b._d && b._d.id) || "");
-  const linkOf = (b) => `${PAGES}leaflitter/c/#${encodeURIComponent(binId(b))}`;
+  // the QR opens the app itself (leaflitter://colony/<id>, as Corkbark's labels do): no internet and no web page needed
+  // (Duet D7 #6). Labels printed before this hold the https page's address, which idFromUrl still reads.
+  const linkOf = (b) => `${SCHEME}://colony/${encodeURIComponent(binId(b))}`;
   // a link the app was opened with → the bin id in it, or "" (leaflitter://colony/<id>, or the https page's own address)
   function idFromUrl(u) {
     const s = str(u); let m;
@@ -175,7 +176,7 @@
     const s = st(card), L = s.isoLbl || {}, list = picked(card);
     const head = `<div class="mhead"><div class="mtitle" id="isolblt" tabindex="-1">${list.length === 1 ? "Bin Label" : "Bin Labels"}</div><button class="x" id="isolblx" aria-label="Close">✕</button></div>`;
     if (!list.length) return `<div class="overlay iso-sheet" id="isolblov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="isolblt">${head}<div class="note">⚠️ Those Bins Aren't Here Any More</div></div></div>`;
-    const show = list.slice(0, 4).map((b) => { const F = facts(card, b); return `<div class="isolbl-card">${F.url ? qrSvg(F.url, 96) : ""}<div class="isolbl-txt"><b>${esc(F.name)}</b>${F.species ? `<span>${esc(F.species)}</span>` : ""}${F.added ? `<span>Added ${esc(F.added)}</span>` : ""}${F.url ? `<small>Scan To Open In Leaflitter</small>` : `<small>No QR: open this colony once to give it one</small>`}</div></div>`; }).join("");
+    const show = list.slice(0, 4).map((b) => { const F = facts(card, b); return `<div class="isolbl-card">${F.url ? qrSvg(F.url, 96) : ""}<div class="isolbl-txt"><b>${esc(F.name)}</b>${F.species ? `<span>${esc(F.species)}</span>` : ""}${F.added ? `<span>Added ${esc(F.added)}</span>` : ""}${F.url ? `<small>Scan To Open In Leaflitter</small>` : `<small>No QR Code Yet: Edit Bin And Save To Give It One</small>`}</div></div>`; }).join("");
     const more = list.length > 4 ? `<div class="muted small">And ${list.length - 4} More</div>` : "";
     const per = LBL.cols * LBL.rows, pages = Math.ceil((list.length + (+L.skip || 0)) / per);
     return `<div class="overlay iso-sheet" id="isolblov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="isolblt">${head}
@@ -197,6 +198,9 @@
     Object.assign(s, { isoLbl: { names: names.slice(0, 200), skip: 0, from: s.open || null }, open: null, modal: null, editing: null, editLog: null, isoTool: null, isoSheet: false, confirmDel: null });
     card._render();
     setTimeout(() => { const el = card.shadowRoot.getElementById("isolblt"); if (el) el.focus(); }, 30);
+    // an older bin with no id gets one now, so its label has a QR code (Duet D6 #9)
+    const need = picked(card).filter((b) => !binId(b));
+    if (need.length && card._ensureBinId) Promise.all(need.map((b) => card._ensureBinId(b))).then((ids) => { if (ids.some(Boolean) && st(card).isoLbl) card._render(); }, () => {});
   }
   // closing goes back to the colony page it was opened from
   function close(card) { const s = st(card), from = s.isoLbl && s.isoLbl.from; s.isoLbl = null; if (from && card._model().bins.some((b) => b.summary === from)) s.open = from; card._render(); }

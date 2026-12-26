@@ -462,6 +462,17 @@
             if (cm !== cp) copy(phoneOps, counts.toPhone, list, m, p);
             continue;
           }
+        } else if (Array.isArray(cfg.mergeFields) && cfg.mergeFields.includes(list) && pChanged && hChanged) {
+          // other apps' records (Leaflitter's bins, log entries and supplies): every field joined three-way against the
+          // last sync the same way, so one device's Edit Bin isn't lost to another's later note (Duet D1 #4)
+          const win = phoneWins ? p : h, lose = phoneWins ? h : p, br = was !== undefined ? baseRec(was) : null;
+          const m = mergeTankFields(win, lose, br);
+          if (m !== win) {
+            const cm = canon(m);
+            if (cm !== ch) copy(haOps, counts.toHA, list, m, h);
+            if (cm !== cp) copy(phoneOps, counts.toPhone, list, m, p);
+            continue;
+          }
         }
         if (phoneWins) copy(haOps, counts.toHA, list, p, h); else copy(phoneOps, counts.toPhone, list, h, p);
       }

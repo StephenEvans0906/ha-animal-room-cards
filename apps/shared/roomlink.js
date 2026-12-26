@@ -52,7 +52,8 @@
         item: { tanks: ["colony", "colonies"], log: ["log entry", "log entries"], supplies: ["supply", "supplies"] },
         noun: { tanks: ["colony", "colonies"], log: ["log entry", "log entries"], supplies: ["supply", "supplies"] },
         // the card's deletion records call todo.isopods "bins" (the phone's Store calls that list "tanks")
-        clean: null, mergeTanks: null, dedupe: false, appName: "Leaflitter", kind: { tanks: "bins" },
+        // (each record changed on both sides is joined field by field, as Siphon joins its tanks: sync.js mergeFields)
+        clean: null, mergeTanks: null, mergeFields: ["tanks", "log", "supplies"], dedupe: false, appName: "Leaflitter", kind: { tanks: "bins" },
       },
     },
   };
