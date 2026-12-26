@@ -73,7 +73,7 @@ const bin = (uid, summary, d) => ({ uid, summary, status: "needs_action", descri
     const h = mount({ "todo.isopods": [bin("b1", "Rubber Ducky", { count: 30 }), bin("b2", "Zebra", { count: 5 })] });
     await tick(); await h.open("Rubber Ducky");
     await h.pick("Split");
-    assert.deepStrictEqual([...h.$("fsplit").options].map((o) => o.textContent), ["Zebra", "➕ New Bin"]);
+    assert.deepStrictEqual([...h.$("fsplit").options].map((o) => o.textContent), ["Zebra · Can't Tell", "➕ New Bin"]);
     h.$("qty").value = "40"; h.$("logbtn").click(); await tick();
     assert.ok(/Only 30 Rubber Ducky In The Bin/.test(h.last()), h.last());
     h.$("fsplit").value = "\u0001new"; h.$("fsplitnew").value = "rubber ducky b"; h.$("qty").value = "10";

@@ -26,12 +26,14 @@
     const now = opts.now != null ? opts.now : Date.now();
     const sp = String((data && data.species) || "").trim();
     const bin = sp ? lists.tanks.find((x) => x.summary === sp) || null : null;
-    const r = L().isoLog(bin, data || {}, { now, today: today(opts), tz: opts.tz != null ? opts.tz : -new Date(now).getTimezoneOffset() }); // (the phone's zone)
+    const r = L().isoLog(bin, data || {}, { now, log: lists.log, today: today(opts), tz: opts.tz != null ? opts.tz : -new Date(now).getTimezoneOffset() }); // (the phone's zone)
     if (!r.ok) return { result: r, ops: [] };
     // ids made on the phone start with "app-" (the dashboard's with "ha-"), so the two never meet
     const entry = { ...r.entry, id: freeId(lists, String(r.entry.id).replace(/^ha-/, "app-")) };
     const ops = [{ op: "add", list: "log", summary: r.summary, description: JSON.stringify(entry) }];
     if (bin && r.next) {
+      // (a backdated Count's baseline names the entry by the id it is saved with)
+      if (r.next.countBase && Array.isArray(r.next.countBase.seen)) r.next = { ...r.next, countBase: { ...r.next.countBase, seen: r.next.countBase.seen.map((x) => (x === r.entry.id ? entry.id : x)) } };
       const desc = JSON.stringify(r.next);
       if (desc !== bin.description || r.status !== bin.status) ops.push({ op: "update", list: "tanks", uid: bin.uid, description: desc, status: r.status });
     }

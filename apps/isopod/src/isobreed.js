@@ -90,6 +90,8 @@
     s.isoBulk = { sp: g("bk_sp"), line: g("bk_line"), n: nT, c: cT, kind };
     if (!sp) { card._refuse("Type The Species First"); return; }
     if (/[·]/.test(sp + line)) { card._refuse("Leave Out The · In Names"); return; }
+    // one line per bin (Keep Lines Pure): "Line A x Line B" in the Line box, or a cross in the species name, is refused
+    if ((L().twoLines && line && L().twoLines(line)) || (L().twoNames && L().twoNames(sp))) { card._refuse("⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin."); return; }
     const n = wholeNum(nT);
     if (!(n >= 1 && n <= MAX_BINS)) { card._refuse(`How Many Bins Must Be A Whole Number From 1 To ${MAX_BINS}`); return; }
     if (cT) {

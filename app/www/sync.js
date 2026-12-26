@@ -639,6 +639,10 @@
       // since then is shown again instead of applied
       const mustAsk = (x) => !x.nothing && x.risky && (review || (approved != null && approved !== x.sig));
       const rawKey = (raw) => JSON.stringify(Object.keys(ENTITY).map((n) => (raw[n] || []).map((x) => [x.uid, x.summary, x.status, x.description])));
+      // an app's own fix-up of the phone before planning (Leaflitter: a new bin named like another bin there is renamed,
+      // since its log files entries by name); it returns what it did ({renamed: [[from, to]]}), said with the result
+      let pre = null;
+      if (cfg.beforePlan && st.base) { try { pre = await cfg.beforePlan({ store, ha: cleanHA(haRaw).lists, base: st.base }); } catch (e) { pre = null; } }
       let P = planFrom(haRaw);
       // Home Assistant is read again just before writing: another device that saved meanwhile (the dashboard, another
       // phone) would otherwise be overwritten by a plan made from the older read. A change means plan again.
@@ -649,7 +653,7 @@
       }
       let { clean, ha } = P, agreed = null;
       const { phoneWins, lost, plan, first, nothing, sig } = P;
-      if (mustAsk(P)) return { status: "review", first, lost, phoneWins, plan, counts: plan.counts, ha, sig };
+      if (mustAsk(P)) return { status: "review", first, lost, phoneWins, plan, counts: plan.counts, ha, sig, pre };
       if (!nothing) {
         // the caller can note what is owed (a recount) before anything is written: if this is cut off, it still knows
         if (beforeWrite) await beforeWrite(plan);
@@ -697,7 +701,7 @@
         // Removed on the phone after the sync's memory was saved, so the next sync removes them in Home Assistant too.
         if (cfg.dedupe) deduped = await dedupeOrders(store, now).catch(() => []);
       } else await store.backend.write(STATE_FILE, JSON.stringify({ ...st, ...(agreed ? { base: agreedBase(store.lists, ha, agreed) } : {}), lastTry: now, left }));
-      return { status: "done", plan, counts: plan.counts, left, ha, changedPhone: plan.phoneOps.length > 0 || deduped.length > 0, deduped };
+      return { status: "done", plan, counts: plan.counts, left, ha, changedPhone: plan.phoneOps.length > 0 || deduped.length > 0 || !!(pre && pre.renamed && pre.renamed.length), deduped, pre };
     });
   }
 

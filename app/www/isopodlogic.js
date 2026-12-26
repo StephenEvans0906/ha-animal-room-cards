@@ -210,6 +210,9 @@ const isoLog = (bin, input, opts = {}) => {
   const nc = [true, "true", "on", 1, "1"].includes(input.no_count), pr = tr(input.pair), od = tr(input.order).toLowerCase();
   const d = /^\d{4}-\d{2}-\d{2}$/.test(String(input.date || "")) ? input.date : today;
   if ((sp && !bin) || (!sp && !["Bought", "Sold", "Traded"].includes(ev))) return { ok: false, error: sp ? `No bin named ${sp}` : `Pick a bin for ${ev}` };
+  // Keep Lines Pure: a Split / Split In comes only in a pair the card makes after its line check, an Arrived only with its
+  // order; one alone (Assist, an automation) could move animals between any two bins, so it is refused
+  if (["Split", "Split In", "Arrived"].includes(ev) && !tr(input.pair)) return { ok: false, error: ev === "Arrived" ? "An Arrived needs its order: mark the order Arrived on the colony" : "A split is made in the app or on the dashboard, where the line check runs: open the colony and use Split" };
   // the time of day where it was logged (opts.tz: minutes ahead of UTC; Phoenix, the scripts' zone, when not given), on
   // the entry's day: the phone app gives its own, so a day's entries keep their order wherever the phone is
   const tz = Number.isFinite(opts.tz) ? opts.tz : -420;
@@ -236,7 +239,17 @@ const isoLog = (bin, input, opts = {}) => {
   let out = next;
   const fwd = (k) => { if (d > (careIso(old[k]) || "")) out = { ...out, [k]: d }; };
   if (ev === "Misted & Fed") fwd("last_care"); else if (ev === "Protein") fwd("protein"); else if (ev === "Calcium") fwd("calcium");
-  else if (ev === "Count Update" && q !== "" && !preAdded({ event: ev, date: d }, old.added)) { out = nq != null ? { ...bare(), count: nq, ...(/^[\d,]+$/.test(q) ? {} : { countNote: q }) } : { ...bare(), count: q, countNote: q }; }
+  else if (ev === "Count Update" && q !== "" && !preAdded({ event: ev, date: d }, old.added)) {
+    out = nq != null ? { ...bare(), count: nq, ...(/^[\d,]+$/.test(q) ? {} : { countNote: q }) } : { ...bare(), count: q, countNote: q };
+    // backdated: the bin's count-changing entries after it still count on top (opts.log: the log's todo items; a Count
+    // dated Dec 20 of 120 with a Split of 10 on Dec 24 leaves 110), and the bin's baseline is that count at its date
+    const later = Array.isArray(opts.log) ? IsoLogic.ents(opts.log, sp).filter((x) => CNT_EV.includes(x.d.event) && evSk(x.d) > sortKey && !preAdded(x.d, old.added)) : [];
+    if (later.length) {
+      const c0 = countParse(q), c = later.reduce((a, x) => IsoLogic.step(a, x.d), { n: c0.n, text: c0.n == null ? c0.text : "" });
+      out = { ...bare(), countBase: { n: c0.n, text: c0.n == null ? c0.text : "", at: sortKey, seen: [id] } };
+      if (c.n != null) out.count = c.n; else { out.count = c.text; out.countNote = c.text; }
+    }
+  }
   else if (["Sold", "Traded", "Loss"].includes(ev) && /^\d+$/.test(q) && have != null) out = { ...bare(), count: Math.max(0, have - +q) };
   else if (buy) out = { ...bare(), count: (have != null ? have : 0) + +q };
   else if (["Split In", "Arrived"].includes(ev) && /^\d+$/.test(q)) out = { ...bare(), count: (have != null ? have : 0) + +q };
@@ -251,7 +264,57 @@ const isoLog = (bin, input, opts = {}) => {
   return { ok: true, entry: e, summary, next: out, status };
 };
 
-const api = { countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk };
+// ---------- one line per bin (Keep Lines Pure) ----------
+// a Line / Generation box, or the "(…)" part of a name, that holds two lines: "A x B", "A/B", "A+B", "A & B", "A, B",
+// "A and B", "A with B", "A plus B", "A vs B", "Hybrid", "Mixed Lines", "Crossed"
+const twoLines = (t) => /\s(x|×|\+|&|\/|and|with|plus|vs\.?|versus)\s|[,/&×+]|\b(hybrid|mixed|mix|cross(ed)?)\b/i.test(String(t || ""));
+// a whole bin name: its "(…)" part as above, and a cross written in the name itself ("Dairy Cow x Rubber Ducky"); a morph
+// name with "+" or "Plus" in it ("T+ Albino") is fine
+const twoNames = (n) => { const t = String(n || ""), m = t.replace(/\s*#\d+$/, "").match(/\(([^)]*)\)\s*$/); return (m ? twoLines(m[1]) : false) || /\s(x|×|vs\.?|versus)\s|×|\b(hybrid|mixed lines?|cross(ed)?)\b/i.test(t); };
+
+// ---------- two bins with one name (a sync): the log files entries by name, so a name is never shared ----------
+// phone, ha: {tanks, log} todo items; base: the last sync's {lists: {tanks: {id: …}, log: {id: …}}} or null. A bin made on
+// the phone since the last sync whose name (case and spaces ignored) Home Assistant has on another bin is renamed on the
+// phone first, "Name (2)" (the next free on both sides), with its own new entries, a Split's "To …" note pointing at it and
+// the bins split from it → {ops (Store ops on the phone), renamed: [[from, to]]}
+const nameFold = (n) => String(n == null ? "" : n).toLowerCase().replace(/\s+/g, " ").trim();
+const dupRename = (phone, ha, base) => {
+  const P = (it) => { try { const d = JSON.parse(it.description || ""); return d && typeof d === "object" ? d : {}; } catch (e) { return {}; } };
+  const inBase = (list, id) => !!(base && base.lists && base.lists[list] && id != null && Object.prototype.hasOwnProperty.call(base.lists[list], String(id)));
+  const ops = [], renamed = [], pt = (phone && phone.tanks) || [], ht = (ha && ha.tanks) || [], plog = (phone && phone.log) || [];
+  const taken = new Set([...pt, ...ht].map((x) => nameFold(x.summary)));
+  for (const b of pt) {
+    const d = P(b), id = d.id;
+    if (!id || inBase("tanks", id)) continue;
+    const other = ht.find((h) => nameFold(h.summary) === nameFold(b.summary) && String(P(h).id || "") !== String(id));
+    if (!other) continue;
+    const from = b.summary;
+    let to = ""; for (let i = 2; ; i++) { to = `${from} (${i})`; if (!taken.has(nameFold(to))) break; }
+    taken.add(nameFold(to)); renamed.push([from, to]);
+    const now = Date.now(), stamp = (o) => ({ ...o, updated: Math.max(now, (+o.updated || 0) + 1), v: o.v || 1 });
+    ops.push({ op: "update", list: "tanks", uid: b.uid, rename: to, description: JSON.stringify(stamp(d)), status: b.status });
+    const swap = (t) => String(t || "").split(` · ${from} · `).join(` · ${to} · `).replace(new RegExp(` · ${from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`), ` · ${to}`);
+    const pairs = new Set();
+    for (const it of plog) {
+      const e = P(it);
+      if (e.type !== "event" || e.species !== from || inBase("log", e.id)) continue;
+      if (e.pair) pairs.add(e.pair);
+      const n = { ...e, species: to }; if (n.fx && n.fx.bin === from) n.fx = { ...n.fx, bin: to };
+      ops.push({ op: "update", list: "log", uid: it.uid, rename: swap(it.summary), description: JSON.stringify(stamp(n)), status: it.status });
+    }
+    // the other half of its splits says where they went ("To Colony 3" → "To Colony 3 (2)")
+    for (const it of plog) {
+      const e = P(it);
+      if (e.type !== "event" || e.species === from || !e.pair || !pairs.has(e.pair) || inBase("log", e.id)) continue;
+      const note = String(e.note || "").replace(new RegExp(`^To ${from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?= · |$)`), `To ${to}`);
+      if (note !== String(e.note || "")) ops.push({ op: "update", list: "log", uid: it.uid, rename: String(it.summary).replace(`To ${from}`, `To ${to}`), description: JSON.stringify(stamp({ ...e, note })), status: it.status });
+    }
+    for (const c of pt) { const cd = P(c); if (c !== b && cd.parent === from && !inBase("tanks", cd.id)) ops.push({ op: "update", list: "tanks", uid: c.uid, description: JSON.stringify(stamp({ ...cd, parent: to })), status: c.status }); }
+  }
+  return { ops, renamed };
+};
+
+const api = { twoLines, twoNames, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (root) root.IsopodLogic = api;
 })(typeof window !== "undefined" ? window : null);

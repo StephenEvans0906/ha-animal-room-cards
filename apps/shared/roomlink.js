@@ -53,6 +53,14 @@
         noun: { tanks: ["colony", "colonies"], log: ["log entry", "log entries"], supplies: ["supply", "supplies"] },
         // the card's deletion records call todo.isopods "bins" (the phone's Store calls that list "tanks")
         clean: null, mergeTanks: null, dedupe: false, appName: "Leaflitter", kind: { tanks: "bins" },
+        // the log files entries by a bin's name: a bin made here that Home Assistant has another of by name is renamed
+        // "Name (2)" first, with its new entries (isopodlogic.js dupRename)
+        beforePlan: async ({ store, ha, base }) => {
+          const L = lib("IsopodLogic", "../../app/www/isopodlogic.js"); if (!L || !L.dupRename) return null;
+          const r = L.dupRename(store.lists, ha, base);
+          if (r.ops.length) await store.applyOps(r.ops);
+          return { renamed: r.renamed };
+        },
       },
     },
   };
@@ -219,7 +227,8 @@
             return r;
           }
           const toHA = S.describeLists(r.counts.byList.toHA), toPh = S.describeLists(r.counts.byList.toPhone);
-          const odd = r.plan && r.plan.notes && r.plan.notes.length ? ` ⚠️ Left alone: ${r.plan.notes.join("; ")}.` : "";
+          const ren = r.pre && Array.isArray(r.pre.renamed) && r.pre.renamed.length ? ` Renamed ${r.pre.renamed.map(([a, b]) => `${a} To ${b}`).join(", ")}: Home Assistant already has a bin with that name.` : "";
+          const odd = (r.plan && r.plan.notes && r.plan.notes.length ? ` ⚠️ Left alone: ${r.plan.notes.join("; ")}.` : "") + ren;
           const did = (toHA || toPh || r.counts.markers ? `Home Assistant ${toHA || "no changes"}; this phone ${toPh || "no changes"}.` : "Nothing to change.") + odd;
           if (r.left.length) {
             set({ status: ok, plan: null, detail: `${did} ⚠️ Still different after syncing: ${r.left.join(", ")}. Tap Sync Now to try again.`, line: "⚠️ Sync Didn't Finish" });

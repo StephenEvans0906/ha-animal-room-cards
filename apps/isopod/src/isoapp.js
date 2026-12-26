@@ -185,6 +185,32 @@
     // the Store's own checks (ids, dates, damaged records): it reads its own format, so the lists are handed over in it
     const parsed = FishStore.parseBackup(JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: 1, exported: doc.made || null, lists }));
     if (!parsed.ok) return { ok: false, error: parsed.error };
+    // Keep Lines Pure: the log files entries by a colony's name, so two colonies with one name (case and spaces ignored)
+    // would share one log; a hand-made backup like that is refused. Two lines in a Line box, or a split between two
+    // species, are said on the Restore sheet (the keeper's own data is still restored)
+    const LG = window.IsopodLogic || {}, fold = LG.nameFold || ((n) => String(n || "").toLowerCase().replace(/\s+/g, " ").trim());
+    const P = (it) => { try { const d = JSON.parse((it && it.description) || ""); return d && typeof d === "object" ? d : {}; } catch (e) { return {}; } };
+    const binsIn = (parsed.lists && parsed.lists.tanks) || [], seen = new Map();
+    for (const b of binsIn) {
+      const k = fold(b.summary); if (!k) continue;
+      if (seen.has(k)) return { ok: false, error: `This backup has two colonies named ${seen.get(k)}, so their logs can't be told apart. Nothing was changed.` };
+      seen.set(k, String(b.summary).trim());
+    }
+    const warn = [], byName = new Map(binsIn.map((b) => [b.summary, P(b)]));
+    const nLines = binsIn.filter((b) => { const d = P(b); return (LG.twoLines && (LG.twoLines(d.line) || LG.twoLines(d.gen))) || (LG.twoNames && LG.twoNames(b.summary)); }).length;
+    if (nLines) warn.push(`${nLines} ${nLines === 1 ? "Colony Has" : "Colonies Have"} Two Lines In Its Line Box Or Name: Give Each Line Its Own Bin`);
+    const sp = (n) => String(n || "").replace(/\s*#\d+$/, "").replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
+    const halves = new Map();
+    for (const it of (parsed.lists && parsed.lists.log) || []) { const e = P(it); if (e.type === "event" && e.pair && ["Split", "Split In"].includes(e.event)) halves.set(`${e.pair}\u0001${e.event}`, e.species); }
+    let nCross = 0;
+    for (const [k, from] of halves) {
+      if (!k.endsWith("\u0001Split")) continue;
+      const to = halves.get(k.replace(/\u0001Split$/, "\u0001Split In")); if (to == null || to === from) continue;
+      const a = byName.get(from) || {}, b = byName.get(to) || {};
+      const other = (a.kind === "springtail") !== (b.kind === "springtail") || (a.guide && b.guide ? a.guide !== b.guide : sp(from) !== sp(to)) || (a.line && b.line && fold(a.line).replace(/^line /, "") !== fold(b.line).replace(/^line /, ""));
+      if (other) nCross++;
+    }
+    if (nCross) warn.push(`${nCross} ${nCross === 1 ? "Split Moved" : "Splits Moved"} Animals Between Two Different Species Or Lines: Check Those Colonies`);
     // a file with nothing usable never replaces what's on the phone
     if (!opts.allowEmpty && !parsed.counts.tanks && !parsed.counts.log && !parsed.counts.supplies) return { ok: false, error: parsed.skipped.length ? `None of the backup's ${parsed.skipped.length} records could be read, so nothing was changed.` : "That backup has no colonies, log or supplies in it, so nothing was changed." };
     const photos = Array.isArray(doc.photos) ? doc.photos.filter((x) => x && typeof x === "object" && typeof x.key === "string" && PHOTO_KEY.test(x.key) && typeof x.data === "string" && PHOTO_DATA.test(x.data) && Number.isFinite(+x.at)).map((x) => { const o = { key: x.key, at: +x.at, data: x.data }; if (typeof x.cap === "string" && x.cap.trim()) o.cap = x.cap.trim().slice(0, 140); if (x.cover === true) o.cover = true; return o; }) : [];
@@ -197,7 +223,7 @@
     const buyers = doc.buyers && typeof doc.buyers === "object" && !Array.isArray(doc.buyers) ? buyersNorm(doc.buyers) : null;
     // room readings (newer backups, isoroom.js): a backup made before them has none, and the phone's are kept
     const room = doc.room && typeof doc.room === "object" && !Array.isArray(doc.room) ? roomNorm(doc.room) : null;
-    return { ok: true, parsed, photos, sitter, remind, buyers, room };
+    return { ok: true, parsed, photos, sitter, remind, buyers, room, warn };
   }
   // a restored reminder setting: on a new phone, notifications are asked for (the tap on Replace Everything); if they're
   // blocked, reminders stay off and the toast says so. Returns a note for the toast ("" when nothing to say).
@@ -217,7 +243,7 @@
     if (!r.ok) { toast(`⚠️ ${r.error}`); return false; }
     const c = r.parsed.counts, skipped = r.parsed.skipped.length;
     const np = r.photos.length;
-    sheet("Restore This Backup?", `<p>It has <b>${c.tanks}</b> ${c.tanks === 1 ? "colony" : "colonies"}, <b>${c.log}</b> log ${c.log === 1 ? "entry" : "entries"}, <b>${c.supplies}</b> ${c.supplies === 1 ? "supply" : "supplies"}${np ? ` and <b>${np}</b> ${np === 1 ? "photo" : "photos"}` : ""}${sitterSome(r.sitter) ? ", plus your Pet Sitter Sheet details" : ""}${skipped ? ` (${skipped} damaged ${skipped === 1 ? "record" : "records"} left out)` : ""}.</p>${np ? `<p class="muted">Photos are added to the ones on this phone; none are removed.</p>` : ""}
+    sheet("Restore This Backup?", `<p>It has <b>${c.tanks}</b> ${c.tanks === 1 ? "colony" : "colonies"}, <b>${c.log}</b> log ${c.log === 1 ? "entry" : "entries"}, <b>${c.supplies}</b> ${c.supplies === 1 ? "supply" : "supplies"}${np ? ` and <b>${np}</b> ${np === 1 ? "photo" : "photos"}` : ""}${sitterSome(r.sitter) ? ", plus your Pet Sitter Sheet details" : ""}${skipped ? ` (${skipped} damaged ${skipped === 1 ? "record" : "records"} left out)` : ""}.</p>${(r.warn || []).map((x) => `<p class="note">⚠️ ${esc(x)}</p>`).join("")}${np ? `<p class="muted">Photos are added to the ones on this phone; none are removed.</p>` : ""}
       <p>Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back.</p>
       <button class="btn danger" id="rgo">Replace Everything</button><button class="btn" id="rno">Cancel</button>`);
     $("rno").onclick = closeSheet;
