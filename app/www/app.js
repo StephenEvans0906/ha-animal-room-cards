@@ -2666,7 +2666,8 @@
     const notes2 = [];
     if (parts.some((p) => p.an.transposed)) notes2.push("Dates Ran Across The Top: Turned So Each Date Is A Row");
     if (parts.some((p) => p.an.header2 != null)) notes2.push("Two Heading Rows: Read As One");
-    if (an.icp) notes2.push(`ICP Lab Results: Each Sample Comes In As One Water Test${limitOff() ? "" : " · ⭐ Siphon Pro"}`);
+    if (an.colsCut) notes2.push(`Only The First 300 Columns Are Read: ${an.colsCut.toLocaleString("en-US")} More Left Out`);
+    if (parts.some((p) => p.an.icp)) notes2.push("ICP Lab Results: Each Sample Comes In As One Water Test");
     h += `<section class="card"><div class="sifile"><span class="ic" aria-hidden="true">${si.kind === "xlsx" ? "📗" : "📄"}</span><div><b>${esc(si.name)}</b><span class="muted">${esc(`${rowsN.toLocaleString("en-US")} Row${rowsN === 1 ? "" : "s"} · ${an.cols.length} Column${an.cols.length === 1 ? "" : "s"} · ${SI.LAYOUT_LABEL[lay]}`)}</span></div></div>`;
     if (si.sheets.length > 1) {
       h += `<label class="lbl" for="si_sheet">Sheet</label><select class="text" id="si_sheet">${si.sheets.map((s, k) => siOpt(String(k), `${s.name}`, String(si.sheetPick))).join("")}${siTankSheets().length > 1 ? siOpt("all", `All ${siTankSheets().length} Tank Sheets (One Tank Each)`, String(si.sheetPick)) : ""}</select>`;
@@ -2731,8 +2732,6 @@
     if (!si || si.busy) return;
     const an = si.parts[0].an, lay = SI.layoutOf(an.cols, si.mapping);
     const has = (t) => si.mapping.includes(t);
-    // ICP lab results are Siphon Pro (water tests, controller and monitor files stay free)
-    if (an.icp && !limitOff()) { siWarn("⭐ ICP lab results come in with Siphon Pro. Water tests and controller files are free."); proSheetOpen(); return; }
     const sq = si.qs.find((q) => q.kind === "date"), sd = sq ? (si.answers[sq.id] != null ? si.answers[sq.id] : sq.value) : null;
     const tmw = new Date(Date.now() + 864e5), tmwS = `${tmw.getFullYear()}-${String(tmw.getMonth() + 1).padStart(2, "0")}-${String(tmw.getDate()).padStart(2, "0")}`;
     if (sq && !(/^\d{4}-\d{2}-\d{2}$/.test(String(sd)) && sd >= "1990-01-01" && sd <= tmwS)) { siWarn("⚠️ Pick The Sample Date (Not In The Future)"); return; }
@@ -2756,12 +2755,16 @@
     si.busy = true;
     const prog = siProgress("Reading Your File");
     try {
-      const keys = new Set();
-      for (const it of store.lists.log) { const d = siRec(it); if (d.importKey) keys.add(d.importKey); if (Array.isArray(d.importParts)) d.importParts.forEach((k) => keys.add(k)); }
+      // labels: each tank's earlier import labels (a tank renamed since an import still finds those rows as duplicates)
+      const keys = new Set(), labels = new Map();
+      for (const it of store.lists.log) {
+        const d = siRec(it); if (d.importKey) keys.add(d.importKey); if (Array.isArray(d.importParts)) d.importParts.forEach((k) => keys.add(k));
+        if (d.importKey && typeof d.importTank === "string" && d.tankId) { if (!labels.has(d.tankId)) labels.set(d.tankId, new Set()); labels.get(d.tankId).add(d.importTank); }
+      }
       const parts = si.parts.map((p, i) => (i === 0 ? { ...p, mapping: si.mapping } : p));
-      si.plan = await SI.plan(parts, answers, { tanks: siTanks(), keys, onProgress: (d, t) => prog(d, t, "Row") });
-      si.planArgs = { parts, answers, keys };
-      si.map = {};
+      si.plan = await SI.plan(parts, answers, { tanks: siTanks(), keys, labels, onProgress: (d, t) => prog(d, t, "Row") });
+      si.planArgs = { parts, answers, keys, labels };
+      si.map = Object.create(null); // keyed by the file's tank names ("__proto__" is one like any other)
       for (const t of si.plan.tankList) si.map[t.label.toLowerCase()] = t.existing ? { id: t.existing } : { name: siTitle(t.label) };
       si.step = "preview";
     } catch (e) {
@@ -2779,7 +2782,7 @@
     si.busy = true;
     const prog = siProgress("Reading Your File"), a = si.planArgs;
     try {
-      const plan = await SI.plan(a.parts, { ...a.answers, thin: v }, { tanks: siTanks(), keys: a.keys, onProgress: (d, t) => prog(d, t, "Row") });
+      const plan = await SI.plan(a.parts, { ...a.answers, thin: v }, { tanks: siTanks(), keys: a.keys, labels: a.labels, onProgress: (d, t) => prog(d, t, "Row") });
       for (const t of plan.tankList) { const k = t.label.toLowerCase(); if (!si.map[k]) si.map[k] = t.existing ? { id: t.existing } : { name: siTitle(t.label) }; }
       si.plan = plan; a.answers = { ...a.answers, thin: v };
     } catch (e) { si.busy = false; siDraw(); siWarn(`⚠️ Couldn't Read That File: ${(e && e.message) || e}`); return; }
@@ -2834,7 +2837,7 @@
     if (n) {
       // a sample spread over the file: first, middle, last
       const idx = [...new Set([0, 1, 2, Math.floor(n / 2), n - 2, n - 1].filter((i) => i >= 0 && i < n))].sort((a, b) => a - b);
-      const names = {};
+      const names = Object.create(null);
       for (const t of p.tankList) { const m = si.map[t.label.toLowerCase()]; const x = m.id ? tanks.find((y) => y.id === m.id) : null; names[t.label.toLowerCase()] = x ? x.name : m.name; }
       h += `<section class="card"><h2>How They'll Look</h2><ul class="sisample" id="si_sample">${idx.map((i) => { const e = p.entries[i]; return `<li>${esc(SI.entryLine(e, e.tankLabel ? names[e.tankLabel.toLowerCase()] : ""))}</li>`; }).join("")}</ul>`;
       h += `</section>`;

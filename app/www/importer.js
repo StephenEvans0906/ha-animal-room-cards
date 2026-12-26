@@ -124,12 +124,15 @@
     if (sym && toks.length <= 3 && elemSym.has(sym[1].toLowerCase()) && !synMap.has(toks[0])) return elemSym.get(sym[1].toLowerCase());
     return null;
   }
-  // ICP: 8 or more elements in the parameter column ("long") or the headings ("wide")
+  // the elements a hobby test kit reads (a kit log can name 8 of them: "Ca, Mg, K, I, Sr, Fe, B, Cu"); only a lab reads the rest
+  const KIT_ELEMS = new Set(["ca", "mg", "k", "i", "sr", "fe", "b", "cu", "si", "mn", "f", "p"]);
+  // ICP: 8 or more elements in the parameter column ("long") or the headings ("wide"), 2 or more of them ones no kit reads (Sodium, Bromine…)
+  const icpSet = (seen) => seen.size >= 8 && [...seen].filter((x) => !KIT_ELEMS.has(x)).length >= 2;
   function icpOf(cols) {
     const pc = cols.find((x) => x.guess === "param");
-    if (pc) { const seen = new Set(); for (const v of pc.vals) { const e = elemOf(v); if (e) seen.add(e.sym); } if (seen.size >= 8) return "long"; }
+    if (pc) { const seen = new Set(); for (const v of pc.vals) { const e = elemOf(v); if (e) seen.add(e.sym); } if (icpSet(seen)) return "long"; }
     const hs = new Set(cols.map((x) => elemOf(x.heading)).filter(Boolean).map((e) => e.sym));
-    return hs.size >= 8 ? "wide" : "";
+    return icpSet(hs) ? "wide" : "";
   }
   // a value in the unit its element is kept in (mg/L ↔ µg/L)
   const toIcp = (v, u, canon) => (canon === "µg/L" && u === "ppm" ? round(v * 1000, 4) : canon === "mg/L" && u === "ppb" ? round(v / 1000, 4) : v);
@@ -189,7 +192,8 @@
   // ---------- reading files ----------
   const BOM = /^\uFEFF/;
   // delimiter: the one that splits the first lines into the same number of fields most often (outside quotes)
-  function sniffDelim(text) {
+  function sniffDelim(text0) {
+    const text = str(text0).slice(0, 65536); // the first lines are enough (a 30 MB cell isn't read through four times)
     const lines = []; let cur = "", q = false;
     for (let i = 0; i < text.length && lines.length < 12; i++) {
       const c = text[i];
@@ -214,18 +218,25 @@
     const t = str(text).replace(BOM, "");
     const d = delim || sniffDelim(t);
     const rows = []; let row = [], f = "", q = false, i = 0, started = false;
-    const endField = () => { row.push(f); f = ""; };
+    const endField = () => { row.push(f.length > MAX_CELL ? f.slice(0, MAX_CELL) : f); f = ""; };
     const endRow = () => { endField(); rows.push(row); row = []; started = false; };
+    // plain text up to the next quote, delimiter or line end is taken in one piece (a huge cell stays quick)
+    const run = new RegExp(`[^"\\r\\n${d.replace(/[\\^\]\-]/g, "\\$&")}]+`, "y");
     while (i < t.length) {
       const c = t[i];
       if (q) {
-        if (c === '"') { if (t[i + 1] === '"') { f += '"'; i += 2; continue; } q = false; i++; continue; }
-        f += c; i++; continue;
+        const j = t.indexOf('"', i);
+        if (j < 0) { f += t.slice(i); i = t.length; break; }
+        f += t.slice(i, j);
+        if (t[j + 1] === '"') { f += '"'; i = j + 2; continue; }
+        q = false; i = j + 1; continue;
       }
       if (c === '"' && f.trim() === "") { f = ""; q = true; started = true; i++; continue; }
       if (c === d) { endField(); started = true; i++; continue; }
       if (c === "\r" || c === "\n") { endRow(); if (c === "\r" && t[i + 1] === "\n") i++; i++; continue; }
-      f += c; started = true; i++;
+      if (c === '"') { f += c; started = true; i++; continue; }
+      run.lastIndex = i; const m = run.exec(t);
+      f += m[0]; started = true; i += m[0].length;
     }
     if (started || f !== "" || row.length) endRow();
     return { rows, delim: d };
@@ -241,11 +252,23 @@
   const SAVE_AS_CSV = "Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Export To → CSV. Then choose that file here.";
 
   // .xlsx: a zip of XML files. Read with the browser's own DecompressionStream (no library)
+  // a sheet's XML is read up to this size (a real 200,000-row workbook is far under it); a zip bomb stops here
+  const MAX_XML = 150 * 1024 * 1024;
   async function inflateRaw(data) {
     if (typeof DecompressionStream === "undefined") throw new Error("no-inflate");
     const ds = new DecompressionStream("deflate-raw");
-    const out = new Response(new Blob([data]).stream().pipeThrough(ds));
-    return new Uint8Array(await out.arrayBuffer());
+    const reader = new Blob([data]).stream().pipeThrough(ds).getReader();
+    const parts = []; let n = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      n += value.length;
+      if (n > MAX_XML) { try { await reader.cancel(); } catch (e) { /* stopped */ } throw new Error("too-big"); }
+      parts.push(value);
+    }
+    const out = new Uint8Array(n); let o = 0;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
   }
   async function unzip(bytes) {
     const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -265,6 +288,7 @@
       const f = files[name]; if (!f) return null;
       const lh = f.off, start = lh + 30 + dv.getUint16(lh + 26, true) + dv.getUint16(lh + 28, true);
       const raw = bytes.subarray(start, start + f.csize);
+      if (f.method === 0 && raw.length > MAX_XML) throw new Error("too-big");
       const out = f.method === 0 ? raw : f.method === 8 ? await inflateRaw(raw) : null;
       if (!out) throw new Error("bad-zip");
       return new TextDecoder().decode(out);
@@ -273,6 +297,25 @@
   }
   const xmlText = (s) => str(s).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d)).replace(/&amp;/g, "&");
   const colIndex = (ref) => { let n = 0; for (const ch of ref.replace(/\d+/g, "")) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; };
+  // Excel's own limits: a cell past them is a damaged or made-up file
+  const XL_ROWS = 1048576, XL_COLS = 16384, MAX_CELL = 20000;
+  // each <name …>body</name> or <name …/> in xml, in order: fn(attrs, body | null). Linear (indexOf, no lazy regex), and
+  // an element that's never closed is a damaged file
+  function eachTag(xml, name, fn) {
+    const open = `<${name}`, close = `</${name}>`;
+    let i = 0;
+    for (;;) {
+      i = xml.indexOf(open, i); if (i < 0) return;
+      const nx = xml.charCodeAt(i + open.length);
+      if (!(nx === 62 || nx === 47 || nx === 32 || nx === 9 || nx === 10 || nx === 13)) { i += open.length; continue; } // "<cols" isn't "<c"
+      const gt = xml.indexOf(">", i); if (gt < 0) throw new Error("bad-xml");
+      const attrs = xml.slice(i + open.length, gt);
+      if (xml.charCodeAt(gt - 1) === 47) { fn(attrs.slice(0, -1), null); i = gt + 1; continue; }
+      const end = xml.indexOf(close, gt + 1); if (end < 0) throw new Error("bad-xml");
+      fn(attrs, xml.slice(gt + 1, end)); i = end + close.length;
+    }
+  }
+  const tText = (body) => { const t = []; eachTag(str(body).replace(/<rPh\b[\s\S]*?<\/rPh>/g, ""), "t", (a, b) => { if (b != null) t.push(b); }); return t.join(""); };
   const DATE_FMTS = new Set([14, 15, 16, 17, 22]), TIME_FMTS = new Set([18, 19, 20, 21, 45, 46, 47]);
   async function readXlsx(bytes) {
     const z = await unzip(bytes);
@@ -283,7 +326,7 @@
     const relMap = {}; for (const m of rels.matchAll(/<Relationship\b[^>]*>/g)) { const id = /Id="([^"]+)"/.exec(m[0]), tg = /Target="([^"]+)"/.exec(m[0]); if (id && tg) relMap[id[1]] = tg[1]; }
     const shared = [];
     const ss = await z.get("xl/sharedStrings.xml");
-    if (ss) for (const m of ss.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)) shared.push(xmlText([...m[1].replace(/<rPh\b[\s\S]*?<\/rPh>/g, "").matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map((x) => x[1]).join("")));
+    if (ss) eachTag(ss, "si", (a, body) => { shared.push(xmlText(tText(body)).slice(0, MAX_CELL)); });
     // which cell styles are dates
     const dateStyle = new Set(), pctStyle = new Set();
     const st = await z.get("xl/styles.xml");
@@ -301,27 +344,33 @@
       const xml = await z.get(`xl/${target}`);
       if (!xml) continue;
       const rows = [];
-      for (const r of xml.matchAll(/<row\b([^>]*)>([\s\S]*?)<\/row>/g)) {
-        const rn = +((/\br="(\d+)"/.exec(r[1]) || [])[1] || rows.length + 1);
+      let rowN = 0; // the sheet's own row number of the last row read (rows.length can be less: long gaps are one row)
+      eachTag(xml, "row", (rAttrs, rBody) => {
+        let rn = +((/\br="(\d+)"/.exec(rAttrs) || [])[1] || rowN + 1);
+        if (!(rn >= 1 && rn <= XL_ROWS)) throw new Error("bad-xml");
+        if (rn <= rowN) rn = rowN + 1;
         const cells = [];
-        for (const c of r[2].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
-          const at = c[1], body = c[2] || "";
+        if (rBody) eachTag(rBody, "c", (at, body0) => {
+          const body = body0 || "";
           const ref = (/\br="([A-Z]+\d+)"/.exec(at) || [])[1];
           const t = (/\bt="([^"]+)"/.exec(at) || [])[1] || "";
           const s = +((/\bs="(\d+)"/.exec(at) || [])[1] || 0);
           const v = (/<v>([\s\S]*?)<\/v>/.exec(body) || [])[1];
           let val = "";
           if (t === "s") val = shared[+v] || "";
-          else if (t === "inlineStr") val = xmlText([...body.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map((x) => x[1]).join(""));
+          else if (t === "inlineStr") val = xmlText(tText(body));
           else if (t === "b") val = v === "1" ? "TRUE" : "FALSE";
           else if (v != null) { val = xmlText(v); if (t !== "str" && t !== "e" && isFinite(+val)) { if (dateStyle.has(s)) val = serialToText(+val >= 1 && d1904 ? +val + 1462 : +val); else if (pctStyle.has(s)) val = `${round(+val * 100, 4)}%`; } }
           const ci = ref ? colIndex(ref) : cells.length;
-          cells[ci] = val;
-        }
+          if (!(ci >= 0 && ci < XL_COLS)) throw new Error("bad-xml");
+          cells[ci] = val.length > MAX_CELL ? val.slice(0, MAX_CELL) : val;
+        });
         for (let k = 0; k < cells.length; k++) if (cells[k] == null) cells[k] = "";
-        while (rows.length < rn - 1) rows.push([]);
-        rows.push(cells);
-      }
+        // empty rows between: kept (row numbers stay right), but a long gap (a stray cell far down) is one empty row
+        const gap = rn - 1 - rowN;
+        if (gap > 0) { if (gap > 1000) rows.push([]); else for (let k = 0; k < gap; k++) rows.push([]); }
+        rows.push(cells); rowN = rn;
+      });
       sheets.push({ name, rows });
     }
     return sheets;
@@ -361,6 +410,7 @@
         return { ok: true, sheets, kind: "xlsx" };
       } catch (e) {
         if (String(e && e.message) === "no-inflate") return { ok: false, error: `This phone can't open Excel files. ${SAVE_AS_CSV}` };
+        if (String(e && e.message) === "too-big") return { ok: false, error: `That Excel file is too big to read here. ${SAVE_AS_CSV}` };
         return { ok: false, error: /\.(numbers|ods)$/i.test(name) ? `Siphon can't read that kind of file. ${SAVE_AS_CSV}` : `That Excel file couldn't be read. ${SAVE_AS_CSV}` };
       }
     }
@@ -381,13 +431,16 @@
   const FALSE_WORDS = /^(n|no|false|0|none|-|—|–|skip|skipped|n\/a|na|not fed|☐)$/i;
   // a number from a cell: "7.2", "7,2" (with decimalComma), "1,500", "<0.25" (below the kit's lowest: its value), "0-5"
   // (a range: the middle), "~20", "20 ppm". Returns {v} | {none: true} (blank) | {err}
-  function readValue(cell, decimalComma) {
+  function readValue(cell, decimalComma, noSg) {
     let s = str(cell).trim().replace(/\u00A0/g, " ");
     if (!s || /^(-|—|–|n\/?a|nt|not tested|none|\?|\.|n\.?d\.?|b\.?d\.?l\.?|not detected|below detection)$/i.test(s)) return { none: true };
     s = s.replace(/^[~≈]|^ca\.?\s*/i, "").replace(/^(<=?|≤|>=?|≥)\s*/, (m) => (/^</.test(m) || m === "≤" ? "<" : ">"));
     const lt = s[0] === "<", gt = s[0] === ">";
     if (lt || gt) s = s.slice(1).trim();
-    if (decimalComma && /\d,\d/.test(s)) s = s.replace(/(\d)\.(\d{3})(?!\d)/g, "$1$2").replace(/(\d),(\d)/g, "$1.$2"); // "1.234,5" / "7,2"; "1.025" stays 1.025
+    if (decimalComma && /\d,\d/.test(s)) s = s.replace(/(\d)\.(\d{3})(?!\d)/g, "$1$2").replace(/(\d),(\d)/g, "$1.$2"); // "1.234,5" / "7,2"
+    // a decimal-comma file's thousands dot: "10.780" is 10780, "1.350" is 1350 (a specific gravity "1.025" stays 1.025
+    // unless noSg: Corkbark has no specific gravity)
+    else if (decimalComma && /^-?\d{1,3}(\.\d{3})+(?![\d.])/.test(s) && (noSg || !/^1\.0[0-4]\d(?![\d.])/.test(s))) s = s.replace(/(?<=\d)\.(?=\d{3}(?!\d))/g, "");
     else s = s.replace(/(\d),(\d{3})(?!\d)/g, "$1$2");
     const range = /^(-?\d*\.?\d+)\s*(?:-|–|to)\s*(\d*\.?\d+)/i.exec(s);
     if (range) return { v: round((+range[1] + +range[2]) / 2, 4), range: true };
@@ -413,11 +466,30 @@
     return ((h * 60 + mi) * 60 + se) * 1000;
   }
   // the parts of a date cell, before the order is known: {kind: "ymd"|"ab"(a/b/y)|"named"|"serial", ...}
+  // a time with a zone ("03:30:00Z", "04:30+01:00", "03:30 UTC", "T03:30:00.000Z"): the date and time on this phone's
+  // clock. Without a zone the time is kept as written. → {y, m, d, time} or null (no zone)
+  const ZONE = /^(.*?\d)(?:\.\d+)?\s*(?:(z|utc|gmt)|(?:utc|gmt)?\s*([+-])(\d{2}):?(\d{2})?)$/i;
+  function zoned(y, m, d, t) {
+    const z = ZONE.exec(str(t).trim()); if (!z) return null;
+    const tm = readTime(z[1]); if (tm == null) return null;
+    const off = z[2] ? 0 : (z[3] === "-" ? -1 : 1) * (+z[4] * 60 + +(z[5] || 0)) * 60000;
+    if (Math.abs(off) > 14 * 3600000) return null;
+    const at = new Date(Date.UTC(y, m - 1, d) + tm - off);
+    return { y: at.getFullYear(), m: at.getMonth() + 1, d: at.getDate(), time: ((at.getHours() * 60 + at.getMinutes()) * 60 + at.getSeconds()) * 1000 };
+  }
+  // a Unix time (seconds or milliseconds since 1970, 2000-2100) → the date and time on this phone's clock
+  function unixParts(s) {
+    if (!/^\d{10}(\d{3})?(\.\d+)?$/.test(s)) return null;
+    const ms = Math.round(s.length >= 13 && !/^\d{10}\./.test(s) ? +s : +s * 1000);
+    if (!(ms >= 946684800000 && ms < 4102444800000)) return null;
+    const at = new Date(ms);
+    return { kind: "ymd", y: at.getFullYear(), m: at.getMonth() + 1, d: at.getDate(), time: ((at.getHours() * 60 + at.getMinutes()) * 60 + at.getSeconds()) * 1000, unix: true };
+  }
   function dateParts(cell) {
     const s = str(cell).trim().replace(/\u00A0/g, " ").replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+(?=\d)/i, "");
     if (!s) return null;
     let m;
-    if ((m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T ]+(.*))?$/.exec(s))) return { kind: "ymd", y: +m[1], m: +m[2], d: +m[3], time: m[4] ? readTime(m[4]) : null };
+    if ((m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T ]+(.*))?$/.exec(s))) { const z = m[4] && validYmd(+m[1], +m[2], +m[3]) ? zoned(+m[1], +m[2], +m[3], m[4]) : null; if (z) return { kind: "ymd", ...z }; return { kind: "ymd", y: +m[1], m: +m[2], d: +m[3], time: m[4] ? readTime(m[4]) : null }; }
     if ((m = /^(\d{1,2})([-/.])(\d{1,2})\2(\d{2}|\d{4})(?:,?\s+(.*))?$/.exec(s))) return { kind: "ab", a: +m[1], b: +m[3], y: yy(+m[4]), dot: m[2] === ".", time: m[5] ? readTime(m[5]) : null };
     // 3-Dec-2026, 3 Dec 2026, Dec 3 2026, December 3, 2026, Thu Dec 3 2026, 2026-Dec-03
     const t = s.replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+/i, "");
@@ -427,6 +499,7 @@
     if ((m = /^(\d{4})[-\s./]+([a-z]{3,9})\.?[-\s./]+(\d{1,2})$/i.exec(t)) && mon(m[2]) > 0) return { kind: "named", y: +m[1], m: mon(m[2]), d: +m[3], time: null };
     if ((m = /^(\d{4,5})(\.\d+)?$/.exec(s)) && +s > 20000 && +s < 80000) { const tx = serialToText(+s); return dateParts(tx); }
     if ((m = /^(\d{4})(\d{2})(\d{2})$/.exec(s))) return { kind: "ymd", y: +m[1], m: +m[2], d: +m[3], time: null };
+    { const u = unixParts(s); if (u) return u; }
     // no year: "1/5", "Jan 5", "5 January", "January 5th" (the year is asked)
     if ((m = /^(\d{1,2})([-/.])(\d{1,2})$/.exec(s)) && +m[1] <= 31 && +m[3] <= 31) return { kind: "ab", a: +m[1], b: +m[3], y: null, dot: m[2] === ".", time: null };
     if ((m = /^([a-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?$/i.exec(t)) && mon(m[1]) > 0) return { kind: "named", y: null, m: mon(m[1]), d: +m[2], time: null };
@@ -493,7 +566,8 @@
       for (let i = sub.length; i < (rows[h0] || []).length; i++) head[i] = str(rows[h0][i]).trim();
       h2 = h0 + 1; h = h0 + 1;
     }
-    const width = Math.max(head.length, ...rows.slice(h + 1, h + 200).map((r) => r.length));
+    // a sheet wider than MAX_COLS (no real log is): the first MAX_COLS columns are read, and the rest said (colsCut)
+    const width0 = Math.max(head.length, ...rows.slice(h + 1, h + 200).map((r) => r.length)), width = Math.min(width0, MAX_COLS);
     const data = rows.slice(h + 1);
     const cols = [];
     for (let i = 0; i < width; i++) {
@@ -533,13 +607,17 @@
     // the price heading "Amount" in a file of water tests (no item) is not money
     if (has("price") && !has("item")) for (const c of cols) if (c.guess === "price" && !c.vals.some((v) => /\$/.test(v))) { c.guess = "custom"; c.name = cleanCustomName(c.heading); }
     // a Seneye monitor's export (light readings beside the water): its NH3 is free ammonia, not the total a kit reads
-    if (cols.some((c) => ["lux", "par", "kelvin"].includes(normHead(c.heading)))) for (const c of cols) if (c.guess === "wp:nh3" && /^(nh3|free ammonia|nh3 free)$/.test(normHead(c.heading))) { c.guess = "custom"; c.name = "Free Ammonia"; }
+    // (also without the light columns: readings to 3 or more decimals, 0.004, are a monitor's; a kit reads 0, 0.25, 0.5)
+    const fine = (c) => { const v = c.vals.filter((x) => /\d/.test(x)); return v.length > 0 && v.filter((x) => /^\s*\d*[.,]\d{3,}/.test(x)).length >= v.length * 0.5; };
+    const seneye = cols.some((c) => ["lux", "par", "kelvin"].includes(normHead(c.heading)));
+    for (const c of cols) if (c.guess === "wp:nh3" && /^(nh3|free ammonia|nh3 free)$/.test(normHead(c.heading)) && (seneye || normHead(c.heading) !== "nh3" || fine(c))) { c.guess = "custom"; c.name = "Free Ammonia"; }
     // ICP lab results: many elements, in the headings (one row per sample) or in the parameter column (one per row)
     const icp = icpOf(cols);
     if (icp === "wide") for (const c of cols) { const e = c.guess === "date" || c.guess === "tank" ? null : elemOf(c.heading); if (!e) continue; if (e.wp) c.guess = `wp:${e.wp}`; else { c.guess = "custom"; c.name = e.name; c.icpUnit = e.unit; } }
     const mapping = cols.map((c) => c.guess);
-    return { icp, header: h, firstHeader: h0, header2: h2, dc, cols, mapping, layout: layoutOf(cols, mapping), name: sheet.name, transposed: !!sheet.transposed, rowsTotal: data.filter((r) => filled(r)).length };
+    return { icp, colsCut: Math.max(0, width0 - width), header: h, firstHeader: h0, header2: h2, dc, cols, mapping, layout: layoutOf(cols, mapping), name: sheet.name, transposed: !!sheet.transposed, rowsTotal: data.filter((r) => filled(r)).length };
   }
+  const MAX_COLS = 300;
   const colName = (i) => { let s = ""; i++; while (i > 0) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; };
   const cleanCustomName = (h) => (/[A-Z]/.test(str(h)) ? (x) => x : titleName)(str(h).replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/\b(ppm|mg\/l|ppb|dkh|dgh)\b/gi, " ").replace(/\s+/g, " ").trim() || str(h).trim()).slice(0, 40);
   function layoutOf(cols, mapping) {
@@ -683,17 +761,26 @@
       const k = str(label).trim().toLowerCase();
       if (!out.tanks.has(k)) {
         const ex = (ctx.tanks || []).find((t) => str(t.name).trim().toLowerCase() === k) || null;
-        out.tanks.set(k, { label: str(label).trim(), existing: ex ? ex.id : null, entries: 0, params: new Map(), firstDate: "", tankObj: ex });
+        // the labels this tank's earlier imports were keyed by (importTank: its name then, or the file's Tank cell), so a
+        // tank renamed since still finds them as duplicates
+        const al = ex && ctx.labels && ctx.labels.get(ex.id);
+        out.tanks.set(k, { label: str(label).trim(), existing: ex ? ex.id : null, entries: 0, params: new Map(), firstDate: "", tankObj: ex, aliases: al ? [...al].filter((x) => x !== k) : [] });
       }
       return out.tanks.get(k);
     };
     // an entry's import key: what it says (tank, day, time, kind and its values), not how the file wrote it, so an updated
     // copy of the file (a value changed, rows added, ISO dates instead of M/D/Y) brings in only what's new
+    const keyBase = (lbl, date, time, kind, content) => `imp-${hash(`${lbl}\u241f${date}\u241f${time == null ? "" : time}\u241f${kind}\u241f${content}`)}`;
+    const dupKeys = new Set(); // keys found on the phone under one of the tank's earlier labels
     const keyOf = (tankLabel, date, time, kind, content) => {
-      const base = `imp-${hash(`${str(tankLabel).trim().toLowerCase()}\u241f${date}\u241f${time == null ? "" : time}\u241f${kind}\u241f${content}`)}`;
+      const lbl = str(tankLabel).trim().toLowerCase(), base = keyBase(lbl, date, time, kind, content);
       const n = (seen.get(base) || 0) + 1; seen.set(base, n);
-      return n === 1 ? base : `${base}~${n}`;
+      const sfx = n === 1 ? "" : `~${n}`, key = base + sfx;
+      const tr = lbl ? out.tanks.get(lbl) : null;
+      if (tr && tr.aliases.length && !keys.has(key) && tr.aliases.some((a) => keys.has(keyBase(a, date, time, kind, content) + sfx))) dupKeys.add(key);
+      return key;
     };
+    const isDup = (key) => keys.has(key) || dupKeys.has(key);
     // every water test the file has (already imported ones too), for One Per Hour / One Per Day below
     const cands = [];
     const valsKey = (vals) => Object.keys(vals).sort().map((k) => `${k}=${vals[k]}`).join(",");
@@ -729,13 +816,17 @@
       let sectionTank = blocks && an.header > 0 && single(rows[an.firstHeader - 1]) ? single(rows[an.firstHeader - 1]) : "";
       let lastTank = "", lastDate = null, yState = { last: null, add: 0 };
       const groups = new Map(); // long layout: (tank, date, time) → test entry
+      const slotOf = new Map(); // long layout: (tank, date, time, parameter) → the next test it goes in (no rescans)
+      // a file of tank blocks: the next filled row after each row (worked out once, so a long file stays linear)
+      let nextFilled = null;
+      if (blocks) { nextFilled = new Int32Array(rows.length + 1).fill(-1); for (let k = rows.length - 1; k >= 0; k--) nextFilled[k] = filled(rows[k + 1] || []) ? k + 1 : nextFilled[k + 1]; }
       for (let r = an.header + 1; r < rows.length; r++) {
         done++; sinceTick++;
         if (sinceTick >= chunk) { sinceTick = 0; if (ctx.onProgress) ctx.onProgress(done, total); await tick(); }
         const cells = rows[r] || [];
         if (!filled(cells)) continue;
         if (isHeader(cells)) continue; // the headings again (a printed sheet, a new block)
-        if (blocks) { const nm = single(cells); if (nm && rows.slice(r + 1).find((x) => filled(x)) && isHeader(rows.slice(r + 1).find((x) => filled(x)))) { sectionTank = nm; lastTank = ""; lastDate = null; continue; } }
+        if (blocks) { const nm = single(cells); const nf = nm ? nextFilled[r] : -1; if (nf >= 0 && isHeader(rows[nf])) { sectionTank = nm; lastTank = ""; lastDate = null; continue; } }
         const rowNo = `${prefix(part)}${r + 1}`;
         out.rows++;
         const skip = (reason) => out.skipped.push({ row: rowNo, reason });
@@ -834,9 +925,10 @@
           else { const nm = m.name || cleanCustomName(pname); k = customKey(nm); v = rv.v; tankRec(tankLabel).params.set(k, { k, name: nm, unit: (uc >= 0 ? str(cells[uc]).trim() : "").slice(0, 12) }); }
           // one test per tank, day and time; the same value twice that day (no time to tell them apart) is a second test
           const gk0 = `${tankLabel.toLowerCase()}\u241f${date}\u241f${time == null ? "" : time}`;
-          let n = 0, g;
-          while ((g = groups.get(`${gk0}\u241f${n}`)) && k in g.vals) n++;
-          if (!g) { g = { tankLabel, date, time, vals: {}, rowNos: [], notes: "" }; groups.set(`${gk0}\u241f${n}`, g); }
+          const sk = `${gk0}\u241f${k}`, n = slotOf.get(sk) || 0;
+          slotOf.set(sk, n + 1);
+          let g = groups.get(`${gk0}\u241f${n}`);
+          if (!g) { g = { tankLabel, date, time, vals: Object.create(null), rowNos: [], notes: "" }; groups.set(`${gk0}\u241f${n}`, g); }
           g.vals[k] = v; g.rowNos.push(rowNo); if (key) tankRec(tankLabel).params.set(k, { k });
           if (note) g.notes = (g.notes ? `${g.notes} · ` : "") + note;
           continue;
@@ -920,7 +1012,7 @@
             const key = keyOf(tankLabel, date || today, e.kind === "added" || e.kind === "expense" ? null : time, e.kind, e.content || "");
             const cand = e.kind === "test" ? { tank: tr ? tr.label.toLowerCase() : "", date: date || today, time, n: cands.length, en: null } : null;
             if (cand) cands.push(cand);
-            if (keys.has(key)) { out.dupes++; continue; }
+            if (isDup(key)) { out.dupes++; continue; }
             const en = { kind: e.kind, tankLabel: tr ? tr.label : "", date: date || today, time, args: e.args, vals: e.vals, gal: e.gal, extra: e.extra || {}, note: [e.ownNote, e.note].filter(Boolean).join(" · "), key, row: rowNo, liveRow: !!e.liveRow };
             out.entries.push(en); out.counts[e.kind]++; if (cand) cand.en = en;
             if (tr) { tr.entries++; if (!tr.firstDate || en.date < tr.firstDate) tr.firstDate = en.date; }
@@ -932,7 +1024,7 @@
       for (const g of groups.values()) {
         const parts2 = Object.keys(g.vals).sort().map((k) => keyOf(g.tankLabel, g.date, g.time, `v:${k}`, String(g.vals[k])));
         const fresh = {}, freshKeys = [];
-        Object.keys(g.vals).sort().forEach((k, j) => { if (keys.has(parts2[j])) out.dupes++; else { fresh[k] = g.vals[k]; freshKeys.push(parts2[j]); } });
+        Object.keys(g.vals).sort().forEach((k, j) => { if (isDup(parts2[j])) out.dupes++; else { fresh[k] = g.vals[k]; freshKeys.push(parts2[j]); } });
         const cand = { tank: str(g.tankLabel).trim().toLowerCase(), date: g.date, time: g.time, n: cands.length, en: null }; cands.push(cand);
         if (!freshKeys.length) continue;
         const tr = tankRec(g.tankLabel);
@@ -1049,10 +1141,10 @@
     };
     const recOf = (it) => parseJ(it.description) || {};
     const tankById = (id) => w.tanks.find((it) => recOf(it).id === id);
-    const madeTanks = [], tankIdOf = {}, tankNameOf = {};
+    const madeTanks = [], tankIdOf = Object.create(null), tankNameOf = Object.create(null); // a tank called "__proto__" is a name like any other
     const WPD = WP_DEFAULT.map((k) => ({ k }));
     for (const t of p.tankList) {
-      const key = t.label.toLowerCase(), m = map[key] || (t.existing ? { id: t.existing } : { name: t.label });
+      const key = t.label.toLowerCase(), m = (Object.prototype.hasOwnProperty.call(map, key) && map[key]) || (t.existing ? { id: t.existing } : { name: t.label });
       const params = [...t.params.values()];
       if (m.id) {
         const it = tankById(m.id); if (!it) return { ok: false, error: `${t.label} Isn't On This Phone Any More` };
@@ -1086,7 +1178,8 @@
       if (i && (i % chunk === 0 || (p.entries[i].liveRow && ++liveSince % 40 === 0))) { if (opts.onProgress) opts.onProgress(i, p.entries.length); await tick(); }
       const e = p.entries[i];
       const key = e.tankLabel.toLowerCase(), tid = e.tankLabel ? tankIdOf[key] : null;
-      const extra = { ...e.extra, importKey: e.key };
+      // importTank: the tank label the key was made with (plan's ctx.labels: a renamed tank still finds its imports)
+      const extra = { ...e.extra, importKey: e.key, ...(e.tankLabel ? { importTank: e.tankLabel.trim().toLowerCase().slice(0, 200) } : {}) };
       if (e.vals) for (const [k, v] of Object.entries(e.vals)) extra[`p_${k}`] = v;
       // a test's time of day from the file, kept on the test as "HH:MM" (shown and edited like one typed in Siphon)
       if (e.kind === "test" && e.time != null && e.time >= 0 && e.time < 86400000) { const mins = Math.floor(e.time / 60000); extra.time = `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`; }

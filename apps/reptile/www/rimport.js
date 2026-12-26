@@ -31,6 +31,27 @@
   const ANIMAL_KEEP = ["name", "species", "morph", "hets", "sex", "hatched", "group", "stage", "feedMode", "feedDays", "prey", "preyPct", "trackWeight", "tgt", "guide", "care", "notes", "lengthIn"];
   const LOG_SKIP = ["sale", "expense", "freezer", "purchase", "move", "gear", "bulb"];
   const ENTRY_DROP = ["price", "fee", "buyer", "freezerItem", "item", "ship", "importKey", "mateId", "clutchId"];
+  // the log entry kinds a hand-over file can carry (the app's own; sales, money, freezer and moves stay with the seller)
+  const HO_TYPES = ["feed", "refuse", "shed", "blue", "weight", "reading", "clean", "waste", "handle", "vet", "note", "med", "dose", "pair", "clutch", "hatch", "brum", "care"];
+  const calDate = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str(s)); if (!m || typeof s !== "string") return false; const t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return t.getUTCFullYear() === +m[1] && t.getUTCMonth() === +m[2] - 1 && t.getUTCDate() === +m[3]; };
+  const smallJson = (v) => { try { const j = JSON.stringify(v); return !!j && j.length <= 2000; } catch (e) { return false; } };
+  const numOrNull = (v) => (typeof v === "number" && isFinite(v) ? v : typeof v === "string" && v.trim() && isFinite(+v) ? +v : null);
+  // one animal field from a hand-over file, in the type the app keeps it (null: left out)
+  function keepField(k, v) {
+    if (v == null) return null;
+    if (k === "feedDays" || k === "lengthIn") { const n = numOrNull(v); return n != null && n > 0 && n <= 3650 ? n : null; }
+    if (k === "trackWeight") return typeof v === "boolean" ? v : null;
+    if (k === "hatched") return calDate(v) ? v : null;
+    if (k === "preyPct") return Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === "number" && isFinite(n) && n > 0) ? v.slice() : null;
+    if (k === "tgt" || k === "care") {
+      if (!isObj(v)) return null;
+      const o = {};
+      for (const [kk, vv] of Object.entries(v).slice(0, 60)) { if (!/^[\w-]{1,40}$/.test(kk) || kk === "__proto__") continue; if (typeof vv === "number" && isFinite(vv)) o[kk] = vv; else if (Array.isArray(vv) && vv.length <= 2 && vv.every((n) => n == null || (typeof n === "number" && isFinite(n)))) o[kk] = vv.slice(); }
+      return o;
+    }
+    if (typeof v !== "string") return null;
+    return v.slice(0, k === "notes" || k === "guide" ? 4000 : 200);
+  }
   // animalItem / logItems: the app's list items ({summary, description}); names: id → name (for mother / father)
   function makeHandover(animalItem, logItems, o = {}) {
     const a = P(animalItem && animalItem.description), out = {};
@@ -56,9 +77,12 @@
     if (!isObj(b) || b.format !== HANDOVER) return null;
     if (!(b.version <= 1)) return { ok: false, error: "This Hand-Over File Is From A Newer Version: Update The App First" };
     if (!isObj(b.animal) || !str(b.animal.name).trim()) return { ok: false, error: "This Hand-Over File Has No Animal In It" };
-    const animal = {}; ANIMAL_KEEP.concat(["damName", "sireName", "source"]).forEach((k) => { if (b.animal[k] != null) animal[k] = b.animal[k]; });
+    // only what the seller's phone writes, in the types it writes them (a crafted or damaged file can't add more)
+    const animal = {};
+    ANIMAL_KEEP.concat(["damName", "sireName", "source"]).forEach((k) => { const v = keepField(k, b.animal[k]); if (v != null) animal[k] = v; });
     animal.name = str(b.animal.name).trim().slice(0, 80);
-    const log = (Array.isArray(b.log) ? b.log : []).filter((e) => isObj(e) && realDate(e.date) && typeof e.type === "string" && !LOG_SKIP.includes(e.type)).slice(0, 20000);
+    const log = (Array.isArray(b.log) ? b.log : []).filter((e) => isObj(e) && calDate(e.date) && typeof e.type === "string" && HO_TYPES.includes(e.type)).slice(0, 20000)
+      .map((e) => { const x = {}; for (const [k, v] of Object.entries(e)) { if (ENTRY_DROP.includes(k) || k === "animalId" || k === "__proto__") continue; if (v == null || typeof v === "string" || typeof v === "number" || typeof v === "boolean") x[k] = typeof v === "string" ? v.slice(0, 2000) : v; else if (smallJson(v)) x[k] = v; } return x; });
     const photo = typeof b.photo === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.photo) ? b.photo : "";
     return { ok: true, animal, log, photo, made: str(b.made), app: str(b.app) || "Corkbark", id: str(b.id) };
   }
@@ -75,7 +99,7 @@
     let name = h.animal.name, n = 2;
     // ("Hatchling #3" becomes "Hatchling #3 (2)", not "Hatchling #3 2")
     while (taken.has(name.toLowerCase())) name = /\d$/.test(h.animal.name) ? `${h.animal.name} (${n++})` : `${h.animal.name} ${n++}`;
-    const counts = {}; entries.forEach((e) => { counts[e.type] = (counts[e.type] || 0) + 1; });
+    const counts = Object.create(null); entries.forEach((e) => { counts[e.type] = (counts[e.type] || 0) + 1; });
     return { name, entries: fresh, again, counts, total: entries.length };
   }
 
@@ -121,7 +145,8 @@
   // a column's unit from its heading or its cells
   const unitOf = (h, samples) => {
     const t = `${str(h)} ${samples.slice(0, 20).join(" ")}`.toLowerCase();
-    return { c: /°\s*c\b|\(c\)|\bcelsius\b|\btemp(erature)? c\b|_c\b/.test(t) && !/°\s*f\b|fahrenheit/.test(t), oz: /\boz\b|ounce/.test(t), lb: /\blbs?\b|pound/.test(t), kg: /\bkg\b|kilo/.test(t), cm: /\bcm\b|centimet/.test(t) };
+    // "Temperature_Celsius", "Temperature(℃)" (SwitchBot), "Temp °C", "24.0 °C", "Temp_C"
+    return { c: /[°º]\s*c\b|℃|\(c\)|celsius|\btemp(erature)?[\s_]*c\b|_c\b|\bdeg\s*c\b/.test(t) && !/[°º]\s*f\b|℉|fahrenheit|\(f\)/.test(t), f: /[°º]\s*f\b|℉|fahrenheit|\(f\)|\btemp(erature)?[\s_]*f\b|_f\b/.test(t), oz: /\boz\b|ounce/.test(t), lb: /\blbs?\b|pound/.test(t), kg: /\bkg\b|kilo/.test(t), cm: /\bcm\b|centimet/.test(t) };
   };
   // what one cell of "What Happened" means
   function eventOf(s) {
@@ -163,6 +188,16 @@
     const ev = cols.find((c) => c.to === "event");
     if (ev && !has("species")) { const vals = data.slice(0, 200).map((r) => str(r[ev.i]).trim()).filter(Boolean); const known = vals.filter((v) => eventOf(v) !== "other").length; if (vals.length && known < vals.length / 2) ev.to = "species"; }
     cols.forEach((c) => { const s = data.slice(0, 40).map((r) => str(r[c.i]).trim()).filter(Boolean); c.samples = s.slice(0, 3); c.unit = unitOf(c.heading, s); });
+    // decimal commas all through the file ("24,0", "1250,5"): a European file (as Siphon reads it)
+    const allV = cols.flatMap((c) => data.slice(0, 100).map((r) => str(r[c.i]).trim()).filter(Boolean));
+    const dcN = allV.filter((v) => /^-?\d+,\d{1,2}(\s*[a-z%°]*)?$/i.test(v)).length, dotN = allV.filter((v) => /^-?\d+\.\d{1,2}(\s*[a-z%°]*)?$/i.test(v)).length;
+    const dc = sheet.delim === ";" ? dotN <= dcN : dcN >= 1 && dotN === 0;
+    // a temperature column that doesn't say its unit: all of it under 50 can't be °F air for a reptile or frog, so it's °C
+    cols.forEach((c) => {
+      if (c.to !== "temp" || c.unit.c || c.unit.f) return;
+      const nums = data.slice(0, 2000).map((r) => X.readValue(str(r[c.i]), dc).v).filter((v) => v != null);
+      if (nums.length && Math.max(...nums) < 50) c.unit = { ...c.unit, c: true, byRange: true };
+    });
     const log = has("event") || has("weight") || has("prey") || has("shed") || has("result");
     let kind = null;
     if ((has("temp") || has("rh")) && has("date") && !has("name")) kind = "sensor";
@@ -170,10 +205,10 @@
     else if (has("name") && !has("date")) kind = "animals";
     else if (has("name") && (has("species") || has("morph") || has("sex") || has("hatched"))) kind = "animals";
     if (!kind) return { ok: false, error: has("name") ? "This File Has Animals But No Dates Or Details: Add A Date Column, Or Species And Sex" : "Couldn't Find Animal Names, Dates Or Readings In This File: The First Row Should Name The Columns (Name, Date, Weight…)" };
-    const dc = cols.filter((c) => ["date", "hatched", "acquired"].includes(c.to));
-    const cells = []; dc.forEach((c) => data.slice(0, 2000).forEach((r) => { const v = str(r[c.i]).trim(); if (v) cells.push(v); }));
+    const dcols = cols.filter((c) => ["date", "hatched", "acquired"].includes(c.to));
+    const cells = []; dcols.forEach((c) => data.slice(0, 2000).forEach((r) => { const v = str(r[c.i]).trim(); if (v) cells.push(v); }));
     const order = X.dateOrder(cells);
-    return { ok: true, kind, cols, rows: data, order: order.order, askOrder: !!order.ask, used: cols.filter((c) => c.to).map((c) => c.heading), unused: cols.filter((c) => !c.to).map((c) => c.heading) };
+    return { ok: true, kind, cols, rows: data, dc, order: order.order, askOrder: !!order.ask, used: cols.filter((c) => c.to).map((c) => c.heading), unused: cols.filter((c) => !c.to).map((c) => c.heading) };
   }
 
   // the analysis → what would be added. ctx: {X, M (ReptileModel: titleCase, guessGroup), existing: {animals, log},
@@ -243,9 +278,9 @@
       an.rows.forEach((r, i) => {
         const dt = X.readDate(cell(r, "date"), order); if (!dt || dt.date > today) { addBad(rowNo(i), "No Date"); return; }
         const tm = dt.time != null ? dt.time : X.readTime(cell(r, "time"));
-        const tv = tc ? X.readValue(str(r[tc.i])) : {}, hv = hc ? X.readValue(str(r[hc.i])) : {};
+        const tv = tc ? X.readValue(str(r[tc.i]), an.dc, true) : {}, hv = hc ? X.readValue(str(r[hc.i]), an.dc, true) : {};
         const t = tv.v != null ? r1(tempF(tv.v, tc.unit)) : null, rh = hv.v != null && hv.v >= 0 && hv.v <= 100 ? r1(hv.v) : null;
-        if (t == null && rh == null) return;
+        if (t == null && rh == null) { addBad(rowNo(i), "No Temperature Or Humidity Read"); return; }
         if (t != null && (t < -40 || t > 150)) { addBad(rowNo(i), "Temperature Out Of Range"); return; }
         out.readingsRead++;
         const day = byDay.get(dt.date) || { hi: null, lo: null };
@@ -273,15 +308,15 @@
       const tm = dt.time != null ? dt.time : X.readTime(cell(r, "time"));
       const time = tm != null ? `${String(Math.floor(tm / 3600000)).padStart(2, "0")}:${String(Math.floor((tm % 3600000) / 60000)).padStart(2, "0")}` : "";
       const note = cell(r, "notes").slice(0, 500), evText = cell(r, "event"), ev = eventOf(evText);
-      const wc = col("weight"), wv = wc ? X.readValue(str(r[wc.i])) : {};
-      const pc = col("preyg"), pv = pc ? X.readValue(str(r[pc.i])) : {};
-      const cc = col("count"), cv = cc ? X.readValue(str(r[cc.i])) : {};
-      const lc = col("length"), lv = lc ? X.readValue(str(r[lc.i])) : {};
+      const wc = col("weight"), wv = wc ? X.readValue(str(r[wc.i]), an.dc, true) : {};
+      const pc = col("preyg"), pv = pc ? X.readValue(str(r[pc.i]), an.dc, true) : {};
+      const cc = col("count"), cv = cc ? X.readValue(str(r[cc.i]), an.dc, true) : {};
+      const lc = col("length"), lv = lc ? X.readValue(str(r[lc.i]), an.dc, true) : {};
       // a "Fed" column of Yes / No is whether it ate, not the food
       let prey = title(cell(r, "prey")).slice(0, 60), res = cell(r, "result");
       if (/^(y|yes|n|no|true|false|x|1|0|refused)$/i.test(prey)) { res = res || prey; prey = ""; }
       const shed = cell(r, "shed");
-      const tc = col("temp"), hc = col("rh"), tv = tc ? X.readValue(str(r[tc.i])) : {}, hv = hc ? X.readValue(str(r[hc.i])) : {};
+      const tc = col("temp"), hc = col("rh"), tv = tc ? X.readValue(str(r[tc.i]), an.dc, true) : {}, hv = hc ? X.readValue(str(r[hc.i]), an.dc, true) : {};
       let n = 0;
       const g = wv.v != null && wv.v > 0 ? r1(grams(wv.v, wc.unit)) : null;
       if (g != null && g <= 100000 && (!ev || ev === "weight" || ev === "feed" || ev === "other" || ev === "refuse" || ev === "shed")) {
@@ -310,13 +345,13 @@
     return finish(out);
   }
   function finish(out) {
-    const counts = {}; out.entries.forEach((e) => { counts[e.type] = (counts[e.type] || 0) + 1; });
+    const counts = Object.create(null); out.entries.forEach((e) => { counts[e.type] = (counts[e.type] || 0) + 1; });
     out.counts = counts;
     return out;
   }
-  const KIND_WORD = { feed: ["Feed", "Feeds"], refuse: ["Refusal", "Refusals"], shed: ["Shed", "Sheds"], weight: ["Weight", "Weights"], reading: ["Reading", "Readings"], blue: ["In Blue", "In Blue"], clean: ["Cleaning", "Cleanings"], waste: ["Waste", "Waste"], handle: ["Handling", "Handlings"], vet: ["Vet Visit", "Vet Visits"], note: ["Note", "Notes"] };
+  const KIND_WORD = { feed: ["Feed", "Feeds"], refuse: ["Refusal", "Refusals"], shed: ["Shed", "Sheds"], weight: ["Weight", "Weights"], reading: ["Reading", "Readings"], blue: ["In Blue", "In Blue"], clean: ["Cleaning", "Cleanings"], waste: ["Waste", "Waste"], handle: ["Handling", "Handlings"], vet: ["Vet Visit", "Vet Visits"], note: ["Note", "Notes"], med: ["Medication", "Medications"], dose: ["Dose", "Doses"], pair: ["Pairing", "Pairings"], clutch: ["Clutch", "Clutches"], hatch: ["Hatching", "Hatchings"], brum: ["Brumation", "Brumations"], care: ["Care", "Care"] };
   // "120 Feeds · 14 Sheds · 30 Weights"
-  const countsLine = (counts) => Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => { const w = KIND_WORD[k] || [k, k]; return `${fmtN(n)} ${n === 1 ? w[0] : w[1]}`; }).join(" · ");
+  const countsLine = (counts) => Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => { const w = Object.prototype.hasOwnProperty.call(KIND_WORD, k) ? KIND_WORD[k] : [k, k]; return `${fmtN(n)} ${n === 1 ? w[0] : w[1]}`; }).join(" · ");
 
   return { HANDOVER, ANIMAL_KEEP, makeHandover, readHandover, handoverPlan, SYN, LABEL, heading, unitOf, eventOf, analyze, plan, countsLine, plural, md, hash };
 });

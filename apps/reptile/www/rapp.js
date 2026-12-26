@@ -1265,7 +1265,7 @@
       return sh("Before & After") + `<div class="ba">${cell(pr[0], "Before")}${cell(pr[1], "After")}</div><div class="apart">${esc(PT.apartText(pr[0].at, pr[1].at))}</div>${row("a", "Before", pr[0].at)}${row("b", "After", pr[1].at)}<div class="acts"><button type="button" class="btn" data-act="close">Close</button><button type="button" class="btn acc" data-act="phshare">📤 Share</button></div>`;
     }
     if (s.kind === "restore") {
-      return sh("Restore This Backup?") + `<p>${esc(s.info.counts.animals)} ${s.info.counts.animals === 1 ? "Animal" : "Animals"}, ${esc(s.info.counts.log)} Log Entries, ${esc(s.info.counts.freezer)} Feeder Sizes${s.info.counts.photos ? `, ${esc(s.info.counts.photos)} ${s.info.counts.photos === 1 ? "Photo" : "Photos"}` : ""}.</p><p class="warn">Everything on this phone now is replaced.</p>` + acts("Restore");
+      return sh("Restore This Backup?") + `<p>${esc(s.info.counts.animals)} ${s.info.counts.animals === 1 ? "Animal" : "Animals"}, ${esc(s.info.counts.log)} Log Entries, ${esc(s.info.counts.freezer)} Feeder Sizes${s.info.counts.photos ? `, ${esc(s.info.counts.photos)} ${s.info.counts.photos === 1 ? "Photo" : "Photos"}` : ""}.</p>${s.info.counts.damaged ? `<p class="small muted">${esc(s.info.counts.damaged)} Damaged ${s.info.counts.damaged === 1 ? "Record" : "Records"} Left Out (A Date That Can't Be Read)</p>` : ""}<p class="warn">Everything on this phone now is replaced.</p>` + acts("Restore");
     }
     return sh("");
   }
@@ -2186,7 +2186,7 @@
       try { const copy = await db.exportBackup(new Date(now())); await db.backend.write("before-restore.json", copy); if ((await db.backend.read("before-restore.json")) !== copy) throw new Error("not saved"); }
       catch (e) { toast("⚠️ Not Restored: A copy of what's on this phone couldn't be kept first, so nothing changed."); return false; }
     }
-    const msg = undoing ? "↩️ Restore Undone" : `✅ Restored ${info.counts.animals} ${info.counts.animals === 1 ? "Animal" : "Animals"} And ${info.counts.log} Log ${info.counts.log === 1 ? "Entry" : "Entries"}`;
+    const msg = undoing ? "↩️ Restore Undone" : `✅ Restored ${info.counts.animals} ${info.counts.animals === 1 ? "Animal" : "Animals"} And ${info.counts.log} Log ${info.counts.log === 1 ? "Entry" : "Entries"}${info.counts.damaged ? ` · ${info.counts.damaged} Damaged ${info.counts.damaged === 1 ? "Record" : "Records"} Left Out` : ""}`;
     const ok = await run(() => { db.lists = info.lists; db.settings = info.settings; return { msg: msg.slice(msg.indexOf(" ") + 1) }; }, { noUndo: true, icon: msg.slice(0, msg.indexOf(" ")) });
     /*@test*/if (ok && LINK) LINK.imported();/*@end-test*/
     if (ok) {
