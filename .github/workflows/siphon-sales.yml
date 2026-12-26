@@ -1,0 +1,32 @@
+# Morning App Store summary for Siphon: yesterday's downloads and Pro purchases, sent to Stephen's phone through
+# Home Assistant (automation "Siphon Sales Pings"). Needs two repository secrets besides the App Store Connect key:
+#   SALES_VENDOR  the vendor number (App Store Connect → Payments and Financial Reports, top left)
+#   SALES_HOOK    the Home Assistant webhook address for the daily summary (given by Claude in chat; never committed)
+# The repository is public: the script prints no numbers, only "sent" or an HTTP status.
+name: siphon-sales
+on:
+  schedule:
+    - cron: "23 15 * * *" # 8:23 AM Phoenix (Apple's daily report is ready by then)
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "PyJWT[crypto]==2.10.1"
+      - name: Send yesterday's summary
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          VENDOR: ${{ secrets.SALES_VENDOR }}
+          SALES_HOOK: ${{ secrets.SALES_HOOK }}
+        run: |
+          if [ -z "$VENDOR" ] || [ -z "$SALES_HOOK" ]; then echo "SALES_VENDOR or SALES_HOOK not set yet"; exit 0; fi
+          python3 scripts/siphon-sales.py
