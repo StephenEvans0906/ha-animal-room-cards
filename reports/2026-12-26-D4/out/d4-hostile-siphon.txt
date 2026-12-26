@@ -1,0 +1,26 @@
+xlsx-row-number-huge: CRASH: exit null SIGABRT <--- Last few GCs ---> / [4806:0x1a77c000]    13575 ms: Scavenge (interleaved) 1517.4 (1542.1) -> 1517.4 (1553.1) MB, pooled: 0 MB, 8.07 / 0.00 ms  (average mu = 0.184, current mu = 0.151) allocation failure;  / [4806:0x1a77c000]    14788 ms: Mark-Compact (reduce) 1518.0 (1553.1) -> 1518.0 (1539.8) 
+xlsx-column-ref-huge: CRASH: exit null SIGABRT <--- Last few GCs ---> / [4837:0x3782d000]     1331 ms: Mark-Compact 388.4 (421.2) -> 292.6 (325.5) MB, pooled: 0 MB, 154.35 / 0.00 ms  (+ 0.0 ms in 0 steps since start of marking, biggest step 0.0 ms, walltime since start of marking 837 ms) (average mu = 0.884, current mu = 0.88[4837:0x3782d000]   
+xlsx-sharedstrings-unclosed: SLOW 7451 ms (file 0.69 MB): imported 1 entries, 1 tanks ("Reef 40"); skipped 0, left out 0
+xlsx-rows-unclosed: SLOW 20227 ms (file 1.89 MB): refused at read: That Workbook Has No Filled-In Sheets
+xlsx-cells-unclosed: SLOW 23327 ms (file 2.35 MB): refused at read: That Workbook Has No Filled-In Sheets
+xlsx-zip-bomb-300MB: CRASH: exit null SIGABRT <--- Last few GCs ---> / [5031:0x39509000]    17428 ms: Scavenge 1532.0 (1555.5) -> 1530.3 (1559.5) MB, pooled: 0 MB, 1.43 / 0.00 ms  (average mu = 0.191, current mu = 0.171) allocation failure;  / [5031:0x39509000]    18210 ms: Mark-Compact (reduce) 1530.9 (1559.5) -> 1530.2 (1552.8) MB, pooled: 0 
+xlsx-not-a-zip: 1 ms (file 0.00 MB): refused at read: That Excel file couldn't be read. Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Export To → CSV. Then choose that file here.
+xlsx-entry-count-lies: 0 ms (file 0.00 MB): refused at read: That Excel file couldn't be read. Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Export To → CSV. Then choose that file here.
+xlsx-many-sheets: 184 ms (file 1.13 MB): imported 2000 entries, 1 tanks ("Reef 40"); skipped 0, left out 0
+csv-empty: 1 ms (file 0.00 MB): refused at read: That File Is Empty
+csv-bom-only: 1 ms (file 0.00 MB): refused at read: That File Is Empty
+csv-newlines-only: 0 ms (file 0.00 MB): refused at read: That File Is Empty
+csv-commas-only: 1 ms (file 0.00 MB): refused at read: That File Has Only One Column: Save It As CSV With A Column For Each Value
+csv-header-only: 6 ms (file 0.00 MB): imported 0 entries, 0 tanks (); skipped 0, left out 0
+csv-binary: 0 ms (file 0.00 MB): refused at read: That doesn't look like a spreadsheet. Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Export To → CSV. Then choose that file here.
+csv-unclosed-quote: 273 ms (file 1.24 MB): imported 0 entries, 0 tanks (); skipped 1, left out 0
+csv-40MB-apex: HANG: still running after 30 s (killed)
+csv-20000-columns: 560 ms (file 0.23 MB): imported 1 entries, 1 tanks ("Reef 40"); skipped 0, left out 0
+csv-50000-date-columns: 1447 ms (file 1.37 MB): imported 2 entries, 1 tanks ("Reef 40"); skipped 0, left out 0
+csv-tank-blocks-single-cells: SLOW 6097 ms (file 1.09 MB): imported 1 entries, 1 tanks ("Reef 40"); skipped 60000, left out 0
+csv-long-same-param-same-day: HANG: still running after 30 s (killed)
+csv-one-huge-cell: SLOW 9411 ms (file 28.61 MB): imported 1 entries, 1 tanks ("Reef 40"); skipped 0, left out 0
+csv-huge-numbers: 11 ms (file 0.00 MB): imported 4 entries, 1 tanks ("Reef 40"); skipped 0, left out 6 · [{"p_c_orp":null},{"what":"NaN"},{"p_c_orp":0},{}]
+csv-proto-headings: 15 ms (file 0.00 MB): imported 1 entries, 1 tanks ("Reef"); skipped 0, left out 0 · tank ids ["reef"] · log tankIds ["reef:undefined"] · Object.prototype keys now [] · values [{"p_c_proto":1,"p_c_constructor":2,"p_c_tostring":3,"p_c_hasownproperty":4,"p_c_prototype":5}] · water params [{"k":"temp"},{"k":"ph"},{"k":"nh3"},{"k":"no2"},{"k":"no3"},{"k":"gh"},{"k":"kh"},{"k":"c_proto","name":"__proto__"},{"k":"c_constructor","name":"Constructor"},{"k":"c_tostring","name":"toString"},{"k":"c_hasownproperty","name":"hasOwnProperty"},{"k":"c_prototype","name":"Prototype"}]
+csv-proto-tank-names: 10 ms (file 0.00 MB): refused at build: Row 2: No tank matches [object Object]
+csv-deep-quotes: 640 ms (file 3.81 MB): imported 0 entries, 0 tanks (); skipped 1, left out 0

@@ -1,0 +1,23 @@
+info  start :: Pro false, 3 active of 3
+held  Add Species (form) :: active 3 -> 3 (bins 4 -> 4) · toast '⭐ The Free Version Keeps 3 Active Colonies: Archive One, Or See Pro In More' · ret undefined
+held  Add a springtail culture (form) :: active 3 -> 3 (bins 4 -> 4) · toast '⭐ The Free Version Keeps 3 Active Colonies: Archive One, Or See Pro In More' · ret undefined
+held  Purchase -> New Bin :: active 3 -> 3 (bins 4 -> 4) · toast '⭐ The Free Version Keeps 3 Active Colonies: Archive One, Or See Pro In More' · ret false
+held  Split -> New Bin (card) :: active 3 -> 3 (bins 4 -> 4) · toast '⭐ The Free Version Keeps 3 Active Colonies: Archive One, Or See Pro In More' · ret false
+held  Split -> New Bin with Into left blank :: active 3 -> 3 (bins 4 -> 4) · toast '⭐ The Free Version Keeps 3 Active Colonies: Archive One, Or See Pro In More' · ret false
+held  Split Into New Bins (Colony Tools) :: active 3 -> 3 (bins 4 -> 4) · toast '⚠️ The Free Version Keeps 3 Active Colonies: Archive One, Or See Pro In More' · ret undefined
+held  Add Several Bins (Colony Tools) :: active 3 -> 3 (bins 4 -> 4) · toast '⚠️ The Free Version Keeps 3 Active Colonies: Archive One, Or See Pro In More' · ret undefined
+held  Unarchive Old Line (footer, tap twice) :: active 3 -> 3 (bins 4 -> 4) · toast '⭐ The Free Version Keeps 3 Active Colonies: Archive One, Or See Pro In More' · ret "⭐ The Free Version Keeps 3 Active Colonies: Archive One, Or See Pro In More"
+held  Undo of "Archived Zebra" when that would make 4 (archived true, undo button true) :: active 3 -> 3 (bins 5 -> 5) · toast '⭐ The Free Version Keeps 3 Active Colonies: Archive One, Or See Pro In More' · ret undefined
+held  Species guide -> Add This Species -> Add :: active 3 -> 3 (bins 5 -> 5) · toast '⭐ The Free Version Keeps 3 Active Colonies: Archive One, Or See Pro In More' · ret undefined
+info  Restore (Store import) of a 6-colony backup on Free :: active now 6 (a restore isn't gated: the keeper's own data comes back); Pro row says '⭐Pro6 of 3 free colonies used›'
+ok    over the limit after a restore: logging on the 6th colony still works :: true ✅ Logged: Dec 24 · R6 · Count Update 12 · Count Now 12
+ok    Pro bought (monthly) :: active true · ⭐ Leaflitter Pro Unlocked: Thank You!
+OVER  Pro on: Add Species beyond 3 :: active 6 -> 7 (bins 6 -> 7) · toast '✅ Added Pro Colony.' · ret undefined
+info  subscription gone from the store, app resumed :: Pro active now false · 7 active colonies · toast '⚠️ Leaflitter Pro Has Ended On This Google Account: Back To The Free Version (Nothing Is Deleted). If A Payment Failed, Update Your Payment Method, Then Tap Restore Purchase'
+OVER  after Pro lapsed: Add Species :: active 7 -> 7 (bins 7 -> 7) · toast '⭐ The Free Version Keeps 3 Active Colonies: Archive One, Or See Pro In More' · ret undefined
+ok    after Pro lapsed: the colony made under Pro is still usable :: true
+info  More after lapse :: ⭐Pro7 of 3 free colonies used›
+
+OVER:
+OVER  Pro on: Add Species beyond 3 :: active 6 -> 7 (bins 6 -> 7) · toast '✅ Added Pro Colony.' · ret undefined
+OVER  after Pro lapsed: Add Species :: active 7 -> 7 (bins 7 -> 7) · toast '⭐ The Free Version Keeps 3 Active Colonies: Archive One, Or See Pro In More' · ret undefined

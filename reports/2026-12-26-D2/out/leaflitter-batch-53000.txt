@@ -1,0 +1,30 @@
+seed 53000: 300 steps, 49 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 53001: 300 steps, 44 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":1}
+seed 53002: 300 steps, 39 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 53003: 300 steps, 45 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L5-food-chip-out-of-sync":1}
+seed 53004: 300 steps, 43 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 53005: 300 steps, 44 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 53006: 300 steps, 42 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":3}
+seed 53007: 300 steps, 44 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 53008: 4 steps, 0 s, FAIL step 3 roundTrip: [import] restore didn't offer Restore (⚠️ That backup has no colonies, log or supplies in it, so nothing was changed.)
+seed 53009: 300 steps, 43 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 53010: 300 steps, 39 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 53011: 300 steps, 38 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":1}
+TOTAL 3304 steps in 12 sessions, 471 s; failures by invariant: {"import/roundTrip":[53008]}
+known findings hit: {"L4-sitter-pager-end":5,"L5-food-chip-out-of-sync":1}
+actions (done/tried): monkey 868/868, logBin 610/670, addBin 91/143, day 108/108, undo 72/207, salesLog 276/292, sale 341/341, quick 166/191, editBin 127/135, roundTrip 51/51, importNew 8/14, splitNew 123/133, restart 51/51, away 92/100

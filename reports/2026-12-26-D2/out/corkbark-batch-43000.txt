@@ -1,0 +1,23 @@
+seed 43000: 300 steps, 22 s, ok
+   known: {"C1-sitter-dates-stale-today":1}
+seed 43001: 300 steps, 24 s, ok
+   known: {"C1-sitter-dates-stale-today":1}
+seed 43002: 300 steps, 20 s, ok
+seed 43003: 300 steps, 20 s, ok
+   known: {"C1-sitter-dates-stale-today":1}
+seed 43004: 300 steps, 21 s, ok
+seed 43005: 300 steps, 20 s, ok
+   known: {"C1-sitter-dates-stale-today":1}
+seed 43006: 300 steps, 19 s, ok
+seed 43007: 300 steps, 20 s, ok
+   known: {"C1-sitter-dates-stale-today":1}
+seed 43008: 300 steps, 26 s, ok
+   known: {"C1-sitter-dates-stale-today":3}
+seed 43009: 300 steps, 25 s, ok
+   known: {"C1-sitter-dates-stale-today":1}
+seed 43010: 300 steps, 17 s, ok
+   known: {"C1-sitter-dates-stale-today":1}
+seed 43011: 300 steps, 18 s, ok
+TOTAL 3600 steps in 12 sessions, 253 s; failures by invariant: {}
+known findings hit: {"C1-sitter-dates-stale-today":10}
+actions (done/tried): away 143/143, culture 245/245, quickfeed 85/221, monkey 1044/1044, bulk 95/247, day 147/147, logEntry 150/285, addAnimal 123/127, money 216/216, freezer 169/169, forSale 217/258, editEntry 135/204, undo 131/175, restart 49/49, roundTrip 58/58, importNew 9/12

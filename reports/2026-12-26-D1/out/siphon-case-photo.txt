@@ -1,0 +1,6 @@
+photo on the case (entry:app-1797786000456): 1 saved
+in the Full Backup file: 1 photo(s) under entry:app-1797786000456
+parseBackup passes on: 0 of them
+restore: ✅ Imported 1 tank, 1 log entry and 0 supplies.
+photos on the case after Restore: 0
+FAIL: the Health case's photo is in the backup file but Restore drops it (store.js parseBackup key filter)

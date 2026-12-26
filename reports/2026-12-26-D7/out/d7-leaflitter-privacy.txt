@@ -1,0 +1,24 @@
+Leaflitter: where each marker shows up
+
+     Available List text (121 chars): price
+     Available List image (canvas text) (131 chars): price
+     Available List copied text (135 chars): none
+     Share Colony preview (SVG) (3244 chars): none
+     Share Colony image (canvas text) (94 chars): none
+     Bin Labels PDF (35121 chars): none
+     Pet Sitter Sheet (screen) (771 chars): none
+     Home screen widget data (2281 chars): none
+     Phone reminders scheduled (2 chars): none
+     Send Feedback mail (163 chars): none
+     HA owner sync: log list (1359 chars): buyer, track, doaNote, saleNote, price, fee
+     HA owner sync: bins and supplies (480 chars): price
+     buyers.json (phone file, goes only in the backup) (284 chars): buyer, bbNote, bbWant, bbOnly
+     Backup file (allowed) (2523 chars): buyer, bbNote, bbWant, bbOnly, track, doaNote, saleNote, price, fee
+LEAK Toasts (349 chars): buyer, saleNote, price
+     Console (0 chars): none
+
+sale entry as saved: {"type":"event","id":"app-1798106400695","date":"2026-12-24","sortKey":1798106400695,"species":"Rubber Ducky","event":"Sold","qty":10,"price":913.57,"cat":"Isopods","buyer":"Zqbuyer Quill","note":"Zqsalenote","fee":71.37,"fx":{"bin":"Rubber Ducky","at":1798106400695,"count":"80","countNote":""},"updated":1798106400696,"v":1,"ship":{"date":"2026-12-24","pack":"heat","carrier":"USPS","track":"ZQTRACK4411"}}
+
+toasts with a marker:
+✅ Logged: Dec 24 · Rubber Ducky · Sold 10 · $913.57 · → Zqbuyer Quill · Zqsalenote · 📦 Shipped Dec 24 · Heat Pack · USPS · Count Now 70
+files on the phone: fishroom/journal.json, fishroom/tanks.json.new, fishroom/tanks.json, fishroom/log.json.new, fishroom/log.json, fishroom/buyers.json, fishroom/sitter.json

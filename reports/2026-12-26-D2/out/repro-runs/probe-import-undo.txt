@@ -1,0 +1,5 @@
+import toast: ✅ Imported 6 Readings Into 1 Tank
+after import: tank waterParams [{"k":"temp"},{"k":"ph"},{"k":"nh3"},{"k":"no2"},{"k":"no3"},{"k":"gh"},{"k":"kh"},{"k":"c_orp","name":"ORP"}] · fat {"group":1778425200000,"wcDays":1778425200000,"order":1778425200000,"name":1778425200000,"waterParams":1778425200000}
+undo toast: ↩️ Import Undone: 2 Entries Removed
+log back as before: true
+tank field fat: before {"group":1778425200000,"wcDays":1778425200000,"order":1778425200000,"name":1778425200000} → after Undo {"group":1778425200000,"wcDays":1778425200000,"order":1778425200000,"name":1778425200000,"waterParams":1778425200000}

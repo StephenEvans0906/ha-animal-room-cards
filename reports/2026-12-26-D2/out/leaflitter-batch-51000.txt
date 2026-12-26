@@ -1,0 +1,32 @@
+seed 51000: 300 steps, 38 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 51001: 300 steps, 43 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":1}
+seed 51002: 300 steps, 38 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":1}
+seed 51003: 300 steps, 37 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":1}
+seed 51004: 280 steps, 39 s, FAIL step 279 monkey: [silent-tap] tap "data-tend=Magic Potion #3" showed nothing
+   notes: restart: the weekly reset set a bin's status
+seed 51005: 300 steps, 39 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 51006: 300 steps, 41 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 51007: 300 steps, 37 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":4}
+seed 51008: 300 steps, 34 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 51009: 300 steps, 45 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":1}
+seed 51010: 300 steps, 41 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":1}
+seed 51011: 300 steps, 38 s, ok
+TOTAL 3580 steps in 12 sessions, 471 s; failures by invariant: {"silent-tap/monkey":[51004]}
+known findings hit: {"L4-sitter-pager-end":9}
+actions (done/tried): monkey 927/927, undo 79/247, addBin 101/162, importNew 8/15, logBin 616/703, quick 146/175, sale 359/359, salesLog 277/334, editBin 147/172, day 110/110, splitNew 128/143, away 120/124, restart 52/52, roundTrip 57/57

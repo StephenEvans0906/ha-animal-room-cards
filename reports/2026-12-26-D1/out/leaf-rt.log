@@ -1,0 +1,72 @@
+## 1. Save A Backup File -> Restore -> Undo Restore
+backup: 3 bins, 5 log, buyers true, room true, sitter.away true
+ok   the backup file has the Buyer Book, the room reading and Away Dates
+restore: ✅ Restored: 3 Colonies, 5 Log Entries
+ok   the restored phone has every bin and entry unchanged (line, gen, selFor, parent, sell, what, ship, doa)
+ok   buyers.json, room.json and sitter.json (with away) are the backup's
+undo: ↩️ Undone: Your Data Is Back As It Was
+ok   Undo Restore: every bin and entry is the phone's own again
+ok   Undo Restore: buyers.json, room.json and sitter.json are the phone's own again
+ok   restore, undo, restore again, undo: the phone's own data is back
+after restoring a backup made before the Buyer Book: {"buyers":true,"room":"{\"v\":1,\"readings\":[{\"at\":1798012800000,\"t\":74,\"h\":70}]}"}
+ok   an older backup with no Buyer Book or room readings keeps the phone's own
+sitter after restoring an older backup over a phone on Away Dates: {"from":"2026-12-26","to":"2026-12-30"}
+
+## 2. Owner-only Home Assistant sync, two phones editing one bin and one sale while out of sync
+phone 1 first sync: done | phone 2 first sync: done
+ok   phone -> Home Assistant -> phone: bins and entries with the new fields arrive unchanged
+ok   the Buyer Book never reaches Home Assistant
+sync 1: done | 2: done | 1: done | 2: done
+ok   both phones agree after the syncs
+Dairy Cow #1: {"selFor":"High White","gen":"F2","sell":{"price":50,"size":10}}
+sale: {"ship":{"date":"2026-12-20","pack":"heat","carrier":"USPS","track":"9400 2222"},"doa":{"date":"2026-12-23","n":2,"refund":12,"note":"cold box"}}
+FAIL phone 1's Edit Bin (Selected For, Generation) kept
+      {"id":"bin-app-1798106400127","added":"Dec 24, 2026","count":"60","updated":1798106460138,"v":1,"line":"Line A","lineFrom":"Bug Barn","gen":"F2","selFor":"High White","sell":{"price":50,"size":10},"protein":"2026-12-24"}
+ok   phone 2's Available List price kept
+FAIL phone 1's DOA report (3 dead, $18 refund) kept
+      {"date":"2026-12-23","n":2,"refund":12,"note":"cold box"}
+ok   phone 2's tracking number kept
+
+## 3. This build's files in the previous release (8546da2), edited there, then this build again
+ok   the previous release starts with no record rewritten
+ok Edit Bin (old form) Dairy Cow #1: Notes
+ok Log Protein (old quick button: no food)
+ok Log a Sale (old)
+ok Split Dairy Cow #1 -> new bin (old)
+ok Pet Sitter Sheet opened and saved (old)
+ok   bin Dairy Cow #1: line kept through the previous release
+ok   bin Dairy Cow #1: lineFrom kept through the previous release
+ok   bin Dairy Cow #1: gen kept through the previous release
+ok   bin Dairy Cow #1: selFor kept through the previous release
+ok   bin Dairy Cow #1: sell kept through the previous release
+ok   bin Dairy Cow #2: line kept through the previous release
+ok   bin Dairy Cow #2: lineFrom kept through the previous release
+ok   bin Dairy Cow #2: gen kept through the previous release
+ok   bin Dairy Cow #2: selFor kept through the previous release
+ok   bin Dairy Cow #2: parent kept through the previous release
+ok   entry Dec 24 · Dairy Cow #1 · Protein: what kept
+ok   entry Dec 24 · Rubber Ducky · Sold 10 · $60 · → Sam Rivera: ship kept
+ok   entry Dec 24 · Rubber Ducky · Sold 10 · $60 · → Sam Rivera: doa kept
+ok   buyers.json untouched by the previous release
+ok   room.json untouched by the previous release
+FAIL sitter.json `away` (Pause Today And Reminders) kept after the previous release saves the Pet Sitter Sheet
+      before {"away":true} after {"notes":"old build note"}
+old restore: ✅ Restored: 3 Colonies, 5 Log Entries
+the previous release's backup has: {"buyers":false,"room":false}
+ok   this build -> backup -> previous release -> its backup -> this build: bins and entries unchanged
+FAIL ... the Buyer Book survives that trip
+      null
+FAIL ... the room readings survive that trip
+      null
+FAIL ... Away Dates survive that trip
+      {"v":1,"owner":{"name":"Stephen","phone":"555-0100"},"backup":{"name":"","phone":""},"vet":{"name":"","phone":""},"notes":"","itemNotes":{},"from":"2026-12-26","to":"2026-12-30","skip":[]}
+ok   the previous release's own data opens here with no record rewritten
+ok   counts the same
+
+FAILS:
+phone 1's Edit Bin (Selected For, Generation) kept
+phone 1's DOA report (3 dead, $18 refund) kept
+sitter.json `away` (Pause Today And Reminders) kept after the previous release saves the Pet Sitter Sheet
+... the Buyer Book survives that trip
+... the room readings survive that trip
+... Away Dates survive that trip

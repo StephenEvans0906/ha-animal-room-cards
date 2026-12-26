@@ -1,0 +1,22 @@
+seed 31000: 300 steps, 85 s, ok
+seed 31001: 300 steps, 86 s, ok
+   notes: after the import's Undo a tank differs from before the import: .2.fat.waterParams: undefined → 1777827864736 ;; after the import's Undo a tank differs from before the import: .2.fat.waterParams: 1777827864736 → 1778458225474 ;; after the import's Undo a tank differs from before the import: .2.fat.waterParams: 1778458225474 → 1778555479916 ;; after the import's Undo a tank differs from before the import: .2.fat.waterParams: undefined → 1779113980022 ;; after the import's Undo a tank differs from before the import: .4.fat.waterParams: undefined → 1779214876677
+seed 31002: 151 steps, 36 s, FAIL step 150 deleteEntry: [health] the Loss that closed health case app-1777652344539 as Lost was removed (deleteEntry), but the case still says Lost (closed 2026-05-01)
+   notes: after the import's Undo a tank differs from before the import: .1.fat.waterParams: undefined → 1777651711060 ;; after the import's Undo a tank differs from before the import: .1.fat.waterParams: 1777651711060 → 1777651951336 ;; after the import's Undo a tank differs from before the import: .1.fat.waterParams: 1777651951336 → 1777651997207
+seed 31003: 300 steps, 102 s, ok
+   notes: after the import's Undo a tank differs from before the import: .1.fat.waterParams: undefined → 1777835309445
+seed 31004: 300 steps, 98 s, ok
+seed 31005: 203 steps, 56 s, FAIL step 202 undoImport: [roundtrip,roundtrip,roundtrip,room-gear] Undo Last Import puts back the phone as before the import: tanks differ (6 expected, 7 now): .0.d.livestock.1.count: 0 → 35
+seed 31006: 300 steps, 85 s, ok
+   notes: after the import's Undo a tank differs from before the import: .0.fat.waterParams: undefined → 1777651782464 ;; after the import's Undo a tank differs from before the import: .3.fat.waterParams: undefined → 1777836810673 ;; after the import's Undo a tank differs from before the import: .1.fat.waterParams: undefined → 1778297969599
+seed 31007: 300 steps, 79 s, ok
+   notes: after the import's Undo a tank differs from before the import: .1.fat.waterParams: undefined → 1778098513313 ;; after the import's Undo a tank differs from before the import: .0.fat.waterParams: undefined → 1778098532526 ;; after the import's Undo a tank differs from before the import: .1.fat.waterParams: 1778098513313 → 1778098597808 ;; after the import's Undo a tank differs from before the import: .0.fat.waterParams: undefined → 1778098815274 ;; after the import's Undo a tank differs from before the import: .2.fat.waterParams: 1778098597808 → 1778099033165
+seed 31008: 300 steps, 98 s, ok
+   notes: after the import's Undo a tank differs from before the import: .2.fat.waterParams: undefined → 1777922666434
+seed 31009: 300 steps, 85 s, ok
+   notes: after the import's Undo a tank differs from before the import: .0.fat.waterParams: undefined → 1777929293072 ;; after the import's Undo a tank differs from before the import: .3.fat.waterParams: undefined → 1778102654556 ;; after the import's Undo a tank differs from before the import: .1.fat.waterParams: undefined → 1778819593797 ;; after the import's Undo a tank differs from before the import: .1.fat.waterParams: 1778819593797 → 1778819679939 ;; after the import's Undo a tank differs from before the import: .3.fat.waterParams: undefined → 1778819759593
+seed 31010: 300 steps, 76 s, ok
+   notes: after the import's Undo a tank differs from before the import: .4.fat.waterParams: undefined → 1778214708415
+seed 31011: 300 steps, 81 s, ok
+TOTAL 3354 steps in 12 sessions, 968 s; failures by invariant: {"health/deleteEntry":[31002],"roundtrip/undoImport":[31005]}
+actions: {"logLivestock":{"n":521,"skip":12},"sheetImport":{"n":77,"skip":2},"sale":{"n":97,"skip":1},"health":{"n":148,"skip":1},"deleteEntry":{"n":166,"skip":12},"treat":{"n":78,"skip":2},"autodose":{"n":130,"skip":3},"addTank":{"n":143,"skip":19},"logOther":{"n":171,"skip":2},"move":{"n":196,"skip":12},"day":{"n":68,"skip":0},"archive":{"n":57,"skip":0},"editTank":{"n":191,"skip":3},"roundTrip":{"n":47,"skip":0},"away":{"n":100,"skip":0},"purchase":{"n":77,"skip":1},"plants":{"n":48,"skip":26},"bottle":{"n":107,"skip":3},"editEntry":{"n":237,"skip":11},"supply":{"n":93,"skip":2},"undo":{"n":200,"skip":143},"restart":{"n":55,"skip":0},"season":{"n":82,"skip":47},"rackwc":{"n":16,"skip":16},"export":{"n":14,"skip":0},"moneyUI":{"n":48,"skip":0},"importNew":{"n":15,"skip":5},"search":{"n":37,"skip":0},"roomGear":{"n":95,"skip":1},"importBack":{"n":14,"skip":6},"undoImport":{"n":26,"skip":7}}

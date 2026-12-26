@@ -1,0 +1,102 @@
+  # 🌙 Armadillidium Maculatum E
+  [Close]
+Zebra (Armadillidium maculatum) · Intermediate; moderate breeding
+  [💧 Misted + Fed]
+  [🍤 Protein]
+  [🦴 Calcium]
+  [💵 Sale]
+# Status
+  Count
+  —
+  Misted + Fed
+  ✅ Tended · Due In 7d
+  Protein
+  Due In 14d
+  Calcium
+  Due In 30d
+  Litter / Substrate
+  —
+  Mancae Seen
+  —
+  Problem
+  None Logged
+  Care Targets
+  Dry · 65–80°F
+  Added
+  Dec 24, 2026
+# Colony Size 📸 Share Colony
+  Colony Size
+  [📸 Share Colony]
+Log a Count Update now and then to see this colony grow.
+# Weekly Tending
+    ✓
+    This Wk
+No Weekly History Yet
+  # New Arrival Checklist
+  A few first-month steps to help Armadillidium Maculatum E settle in, from its guide care.
+    [Start Checklist]
+    [Dismiss New Arrival Checklist]
+# Species Guide 📖 Change ✕ Unlink
+  Species Guide
+  [📖 Change]
+  [✕ Unlink]
+Zebra
+Armadillidium maculatum
+  Difficulty
+  Intermediate
+  Moisture
+  Dry · Mostly Dry With One Damp Corner
+  Temperature
+  65–80°F
+  Ventilation
+  High
+  Breeding
+  About Moderate
+  Adult Size
+  0.7 in
+  Temperament
+  Peaceful
+  Springtails
+  Only On The Damp Side
+  Starter Price
+  About $20–40 (Varies)
+Black and white stripes and rolls into a ball; likes it airy and on the dry side.
+"About" marks values keepers report differently or that are known only for the genus.
+Sources: Wikipedia, Terrarium Tribe, Pangea · Checked Dec 2026
+# Care Card ✏️ Edit Care
+  Care Card
+  [✏️ Edit Care]
+Zebra (Armadillidium maculatum)
+Intermediate; moderate breeding
+  🌡️ Temperature
+  65-80°F.
+  🗓️ Misting Schedule
+  Weekly: water the damp corner only; the rest stays dry.
+  💧 Moisture
+  Mostly dry with one damp corner.
+  🌬️ Ventilation
+  High: plenty of air holes or a mesh panel; stale, wet air harms them.
+  🪵 Substrate
+  Topsoil and coco fiber with crushed limestone, leaf litter and cork bark.
+  🥕 Diet
+  Leaf litter as the base, with vegetables; plenty of calcium.
+  🍤 Protein & Calcium
+  Protein every week or two (fish flakes, dried shrimp); calcium (cuttlebone, limestone) always in.
+  ⚠️ Watch Out
+  Springtails only last on the damp side of a dry bin.
+Confidence: Built-in guide (some values approximate) Sources: Wikipedia, Terrarium Tribe, Pangea (checked Dec 2026)
+# Log Something
+[select: What Happened = Count Update]
+[input: (placeholder) New Count]
+[input: (placeholder) Note (Optional)]
+[input: Date = "2026-12-24"]
+[Log]
+# Recent
+    Dec 24 · Added
+    [Edit Dec 24 · Armadillidium Maculatum E · Added]
+    [Delete Dec 24 · Armadillidium Maculatum E · Added]
+  [summary: Details & Notes]
+  [✏️ Edit]
+  [Bin Label: Armadillidium Maculatum E]
+  [Pet Sitter Sheet: Armadillidium Maculatum E]
+  [🗄️ Archive]

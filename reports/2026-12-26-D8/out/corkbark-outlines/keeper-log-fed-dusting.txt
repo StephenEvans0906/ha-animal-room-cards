@@ -1,0 +1,44 @@
+  # Log For Sample: Azul
+  [Close]
+Animal
+  [select: AnimalSample: MangoSample: NoodleSample: AzulZiggyBiscuitPicklesMangoO = Sample: Azul]
+What Happened
+  [Fed (pressed)]
+  [Refused]
+  [Care]
+  [Waste]
+  [Handled]
+  [Cleaned]
+  [Vet]
+  [Medication]
+  [Paired]
+  [Clutch Laid]
+  [Temp / Humidity]
+  [Note]
+Food
+  (Optional)
+  [Fruit Flies (pressed)]
+  [Springtails]
+  [Crickets]
+  [Dubia Roaches]
+  [Black Soldier Fly Larvae]
+  [Mealworms]
+  [Isopods]
+  [Nightcrawlers]
+  [Fruit Diet]
+[input: Food = "Fruit Flies"]
+  How Many
+    (Optional)
+    [input: How Many (Optional)]
+Dusting
+  [Plain]
+  [Calcium (pressed)]
+  [Calcium + D3]
+  [Multivitamin]
+  Date
+    [input: Date = "2026-12-24"]
+Note
+  (Optional)
+  [textarea: Note (Optional)]
+  [Cancel]
+  [Save]

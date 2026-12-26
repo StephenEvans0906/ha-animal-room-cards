@@ -1,0 +1,4 @@
+# nowrap text at 200% on a 360px phone (estimate; OVER = sticks out, CUT = cut with …, near = within 80%)
+near  ~268px of 328 (font 16px ×2)	siphon/tank-overview	button.qb "10% Water Change"	"10% Water Change"
+near  ~268px of 328 (font 16px ×2)	siphon/tank-overview	button.qb "30% Water Change"	"30% Water Change"
+near  ~268px of 328 (font 16px ×2)	siphon/tank-overview	button.qb "50% Water Change"	"50% Water Change"

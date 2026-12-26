@@ -1,0 +1,15 @@
+            # Siphon : Tanks
+            [Search]
+            [Add A Tank]
+            [More Options]
+            [My First Tank, 20 gal, Water Change In 7d]
+            # Supplies Supply
+            Supplies
+            [Supply]
+            No Supplies Tracked Yet. Add food, test kits or medicine to see when they run low.
+            [Add A Supply]
+          [Log Something]
+    [tab: Tanks (selected)]
+    [tab: Today, 1 Due]
+    [tab: Money]
+    [tab: More]

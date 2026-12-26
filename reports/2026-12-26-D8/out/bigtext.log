@@ -1,0 +1,14 @@
+Error: Not implemented: HTMLCanvasElement.prototype.getContext (without installing the canvas npm package)
+    at module.exports (/root/w/repo/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLCanvasElementImpl.getContext (/root/w/repo/node_modules/jsdom/lib/jsdom/living/nodes/HTMLCanvasElement-impl.js:42:5)
+    at HTMLCanvasElement.getContext (/root/w/repo/node_modules/jsdom/lib/jsdom/living/generated/HTMLCanvasElement.js:131:58)
+    at FishRoomCard._sharePaint (eval at bootSiphon (/root/w/d8/repro/lib.js:256:109), <anonymous>:4401:36)
+    at FishRoomCard._shareBind (eval at bootSiphon (/root/w/d8/repro/lib.js:256:109), <anonymous>:4425:10)
+    at FishRoomCard._shareWire (eval at bootSiphon (/root/w/d8/repro/lib.js:256:109), <anonymous>:4431:81)
+    at FishRoomCard._bind (eval at bootSiphon (/root/w/d8/repro/lib.js:256:109), <anonymous>:6054:17)
+    at FishRoomCard._drawPage (eval at bootSiphon (/root/w/d8/repro/lib.js:256:109), <anonymous>:5792:10)
+    at FishRoomCard._render (eval at bootSiphon (/root/w/d8/repro/lib.js:256:109), <anonymous>:5412:23)
+    at C._render (eval at bootSiphon (/root/w/d8/repro/lib.js:256:109), <anonymous>:199:149) undefined
+near  ~268px of 328 (font 16px ×2)	siphon/tank-overview	button.qb "10% Water Change"	"10% Water Change"
+near  ~268px of 328 (font 16px ×2)	siphon/tank-overview	button.qb "30% Water Change"	"30% Water Change"
+near  ~268px of 328 (font 16px ×2)	siphon/tank-overview	button.qb "50% Water Change"	"50% Water Change"

@@ -1,0 +1,5 @@
+  # Add A Photo
+  [Close]
+[📷 Take Photo]
+[🖼️ Choose From Photos]
+  [Cancel]

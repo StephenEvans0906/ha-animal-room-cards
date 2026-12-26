@@ -1,0 +1,49 @@
+            [Search]
+            Sunday, December 20
+            # Today
+            # 🧳 Away Until Dec 23
+            Whole Room · Beach House · Back In 3d
+            Nothing shows late while you're away, and phone reminders pause for these tanks. Tasks due now say Sitter.
+            [Edit Away Dates]
+            [Pet Sitter Sheet]
+            2 Of 24 Done
+            # Due Now
+            [Replace RO/DI Cartridges, Room Equipment, Sitter]
+            [Open Room Equipment: Replace RO/DI Cartridges]
+            [Water Change · 5 Tanks: Betta Cube, Quarantine 10g, Shrimp Rack A1, Gu]
+            [Log All: Water Change · 5 Tanks]
+            [Clean HOB Filter, Blue Crayfish, Sitter]
+            [Log: Clean HOB Filter, Blue Crayfish]
+            [Clean Sponge Filter · 4 Tanks: Shrimp Rack A1, Shrimp Rack A2, Shrimp ]
+            [Log All: Clean Sponge Filter · 4 Tanks]
+            # Feeding
+            [Feed · 11 Tanks: Axolotl Tank, Betta Cube, Bichir Planted, Blue Crayfi]
+            [Log All: Feed · 11 Tanks]
+            # Health
+            [Health Case: White Spots, Clamped Fins · Neon Tetra, Planted Community]
+            # Done Today
+            [Done: Fed, Planted Community]
+            [Done: Dosed Ich Medicine, Cory Tank]
+            # Upcoming
+            # Tomorrow
+            [Tomorrow: Treat: Ich Medicine · Day 5, Cory Tank]
+            [Tomorrow: 30% Water Change, Planted Community]
+            [Tomorrow: Feed Micro Pellets, Planted Community]
+            # Thu, Dec 24
+            [Thu, Dec 24: 30% Water Change, Bichir Planted]
+            [Thu, Dec 24: 25% Water Change, Cory Tank]
+            [Thu, Dec 24: Clean Canister Filter, Planted Community]
+            [Thu, Dec 24: 20% Water Change, Shrimp Rack A3]
+            [Thu, Dec 24: 20% Water Change, Shrimp Rack A4]
+            # Fri, Dec 25
+            [Fri, Dec 25: 30% Water Change, Axolotl Tank]
+            # Sat, Dec 26
+            [Sat, Dec 26: 30% Water Change, Blue Crayfish]
+            # Sun, Dec 27
+            [Sun, Dec 27: Clean Canister Filter, Bichir Planted]
+          [Log Something]
+    [tab: Tanks]
+    [tab: Today, 22 Due (selected)]
+    [tab: Money]
+    [tab: More]
+  Away Dates Saved: Dec 18 – Dec 23

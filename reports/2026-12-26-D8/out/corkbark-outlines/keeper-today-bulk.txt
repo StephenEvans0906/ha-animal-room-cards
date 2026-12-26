@@ -1,0 +1,47 @@
+  # Feeding: 14 Due
+  [Close]
+Each one gets its usual prey. Clear any that refused (log Refused on its row afterward).
+    [input: Ziggy · Prey Not Set ✓]
+      Ziggy
+      · Prey Not Set
+    [input: Clementine · Prey Not Set ✓]
+      Clementine
+      · Prey Not Set
+    [input: Mango · Prey Not Set ✓]
+      Mango
+      · Prey Not Set
+    [input: Biscuit · Prey Not Set ✓]
+      Biscuit
+      · Prey Not Set
+    [input: Bandit · Prey Not Set ✓]
+      Bandit
+      · Prey Not Set
+    [input: Waffles · Prey Not Set ✓]
+      Waffles
+      · Prey Not Set
+    [input: Olive · Prey Not Set ✓]
+      Olive
+      · Prey Not Set
+    [input: Pickles · Prey Not Set ✓]
+      Pickles
+      · Prey Not Set
+    [input: Pepper · Prey Not Set ✓]
+      Pepper
+      · Prey Not Set
+    [input: Nugget · Prey Not Set ✓]
+      Nugget
+      · Prey Not Set
+    [input: Pretzel · Prey Not Set ✓]
+      Pretzel
+      · Prey Not Set
+    [input: Juniper · Prey Not Set ✓]
+      Juniper
+      · Prey Not Set
+    [input: Sample: Noodle · Small Rat ✓]
+      Sample: Noodle
+      · Small Rat
+    [input: Sample: Mango · Dubia Roaches ✓]
+      Sample: Mango
+      · Dubia Roaches
+  [Cancel]
+  [Log Feeds]

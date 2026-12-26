@@ -1,0 +1,23 @@
+# Add A Trip
+  Leave
+    [input: Leave = "2026-12-21"]
+  Back
+    [input: Back = "2026-12-27"]
+Note (Optional)
+  [input: Note (Optional)]
+Which tanks?
+  [Whole Room (pressed)]
+  [Planted Community]
+  [Blue Crayfish]
+  [Guppy Tank]
+  [Bichir Planted]
+  [Axolotl Tank]
+  [Cory Tank]
+  [Shrimp Rack A1]
+  [Shrimp Rack A2]
+  [Shrimp Rack A3]
+  [Shrimp Rack A4]
+  [Quarantine 10g]
+  [Betta Cube]
+  [Cancel]
+  [Save]

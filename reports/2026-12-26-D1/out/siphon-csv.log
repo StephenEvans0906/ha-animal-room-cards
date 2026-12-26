@@ -1,0 +1,9 @@
+importer reads the Full Log as: {"mapping":["date","tank","note","item","count","skip","price","skip","skip","skip","seller","cat","note","unit","wp:nh3","wp:no2","wp:no3","wp:temp","wp:ph","time","note"]}
+questions asked: []
+entries: 11 on the phone -> 11 imported
+by type, phone: {"added":1,"test":4,"loss":2,"health":2,"dose":1,"expense":1} | imported: {"expense":1,"note":6,"test":4}
+tests with a time, phone: ["07:45","19:30","08:00"] | imported: ["08:00","07:45","19:30"]
+losses with a cause, phone: ["jumped","disease"] | imported: []
+health cases, phone: [[["White Spots","Clamped Fins"],"open"],[["Not Eating"],"lost"]] | imported: [] | imported as other types: ["note","note"]
+dose amounts, phone: [[4,"mL"]] | imported: []
+skipped / notes: []

@@ -1,0 +1,41 @@
+    [Back]
+    # Settings
+      # Feeding Day
+      Feed on one day of the week? Next feeds move to that day.
+        [Any Day (pressed)]
+        [Sunday]
+        [Monday]
+        [Tuesday]
+        [Wednesday]
+        [Thursday]
+        [Friday]
+        [Saturday]
+      # After A Refusal
+      Offer food again after this many days.
+        [2 Days]
+        [3 Days]
+        [4 Days (pressed)]
+        [5 Days]
+        [7 Days]
+      # Daily Reminder
+      A phone notification on days when a feed or care is due. Never between 10 PM and 7 AM.
+        [Off (pressed)]
+        [On]
+      # Payday
+      Animals set to feed after payday get fed on the first Saturday on or after each payday.
+        A Recent Payday
+          [input: A Recent Payday]
+        Paid Every (Days)
+          [input: Paid Every (Days) = "14"]
+        [Clear]
+        [Save Payday]
+      # Units
+      Weights in grams with ounces beside them, temperatures in °F, doses in mL.
+    [Animals]
+    [Today 17 due]
+    [Log]
+    [Money]
+    [More]
+  ✅ Sitter Details Saved
+[input: ]
+[input: ]

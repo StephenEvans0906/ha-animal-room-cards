@@ -1,0 +1,61 @@
+empty:welcome (page) controls 11 words 65 a11y 0
+empty:welcome-add div.modal.small "Add A Species controls 7 words 22 a11y 0
+empty:welcome-bulk div.modal.small "Add Several B controls 7 words 29 a11y 0
+empty:today-empty (page) controls 7 words 31 a11y 0
+empty:log-empty (page) controls 8 words 29 a11y 0
+empty:money-empty (page) controls 10 words 73 a11y 0
+one:first-colony (page) controls 14 words 81 a11y 0
+one:colonies (page) controls 14 words 81 a11y 0
+one:today (page) controls 8 words 50 a11y 0
+one:log (page) controls 10 words 30 a11y 0
+one:more (page) controls 19 words 188 a11y 0
+keeper:colonies (page) controls 38 words 473 a11y 0
+keeper:today (page) controls 10 words 191 a11y 0
+keeper:log (page) controls 68 words 366 a11y 0
+keeper:money (page) controls 12 words 92 a11y 0
+keeper:more (page) controls 19 words 191 a11y 0
+keeper:search div.modal "🔍 Search✕ Bins, Lo controls 2 words 8 a11y 1
+keeper:add-colony div.modal.small "Add A Species controls 7 words 22 a11y 0
+keeper:tools div.modal.small "Colony Tools✕ controls 6 words 84 a11y 0
+keeper:tool-bulk div.modal.small "Add Several B controls 7 words 29 a11y 0
+keeper:tool-split div.modal.small "Split Into Ne controls 6 words 141 a11y 0
+keeper:tool-cull div.modal.small "Cull Or Sell  controls 11 words 143 a11y 0
+keeper:tool-sales div.modal.small "Sales Log✕ 1S controls 7 words 51 a11y 0
+keeper:log-fab div.modal.small "What Happened controls 32 words 140 a11y 0
+keeper:room-chart div.modal.small "Room Over Tim controls 1 words 28 a11y 0
+keeper:colony div.modal "🌙 Armadillidium Ma controls 23 words 355 a11y 2
+keeper:colony-edit div.modal.small "Edit Armadill controls 19 words 67 a11y 0
+keeper:colony-log-mold div.modal "🌙 Armadillidium Ma controls 27 words 363 a11y 1
+keeper:colony-log-protein div.modal "🌙 Armadillidium Ma controls 27 words 362 a11y 1
+keeper:colony-split-line div.modal "🌙 Armadillidium Ma controls 24 words 526 a11y 2
+keeper:colony-photo SKIPPED
+keeper:colony-share div.modal.small "Share Colony✕ controls 5 words 30 a11y 0
+keeper:colony-guide-pick div.modal.small "button.grow{h controls 182 words 1885 a11y 0
+keeper:colony-edit-care div.modal.small "Care Card: Ar controls 14 words 111 a11y 0
+keeper:colony-edit-log div.modal "🌙 Armadillidium Ma controls 28 words 500 a11y 2
+keeper:colony-sale div.modal.small "Sale✕ TypeSol controls 14 words 138 a11y 0
+keeper:colony-sitter div#sitterov "Pet Sitter Sheet controls 45 words 401 a11y 3
+keeper:colony-label div.modal.small "Bin Label✕ A  controls 3 words 76 a11y 0
+keeper:sales-buyers div.modal.small "Buyer Book✕Ev controls 5 words 47 a11y 0
+keeper:sales-buyer div.modal.small "Local Expo✕1E controls 7 words 45 a11y 0
+keeper:sales-sale div.modal.small "Sale: Dairy C controls 4 words 35 a11y 0
+keeper:sales-avail div.modal.small "Available Lis controls 10 words 75 a11y 0
+keeper:sale-shipped div.modal.small "Sale✕ TypeSol controls 18 words 155 a11y 0
+keeper:purchase div.modal.small "Purchase✕ Wha controls 12 words 145 a11y 0
+keeper:sale-trade div.modal.small "Sale✕ TypeSol controls 14 words 138 a11y 0
+keeper:money-all div.modal.mmodal "Money🧾 Purc controls 32 words 77 a11y 1
+keeper:breeder-money div.modal.small "Breeder Money controls 3 words 70 a11y 0
+keeper:pro div.sheet "⭐ Pro✕Free keeps 3  controls 2 words 50 a11y 1
+keeper:supply-add div.modal.small "Add A Supply✕ controls 11 words 22 a11y 0
+keeper:guide div.modal.small "button.grow{h controls 188 words 1948 a11y 0
+keeper:guide-page div.modal.small "button.grow{h controls 11 words 352 a11y 0
+keeper:reminders div.sheet "🔔 Daily Reminder✕O controls 3 words 54 a11y 1
+keeper:sitter div#sitterov "Pet Sitter Sheet controls 45 words 401 a11y 1
+keeper:export div.modal.small "⬇️ Export✕ Bi controls 9 words 45 a11y 0
+keeper:restore (page) controls 19 words 179 a11y 0
+keeper:storage div.sheet "📱 Phone Data✕Colon controls 2 words 43 a11y 1
+keeper:privacy div.sheet "🔒 Privacy✕Leaflitt controls 1 words 42 a11y 1
+keeper:today-room-hot ERROR needs a page reload (skipped in jsdom)
+keeper:room-temp ERROR needs a page reload (skipped in jsdom)
+keeper:today-away ERROR needs a page reload (skipped in jsdom)
+keeper:today-back ERROR needs a page reload (skipped in jsdom)

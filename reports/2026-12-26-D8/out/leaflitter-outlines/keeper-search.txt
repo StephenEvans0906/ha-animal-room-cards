@@ -1,0 +1,4 @@
+  🔍 Search
+  [Close]
+[input: (placeholder) Search]
+Bins, Log Entries And Notes

@@ -1,10 +1,10 @@
-Commit: 6c8ebce
-ordinary names        | Money: shown | Object.prototype gained [] | By Tank: Main$5 in (1 sold) · $3 Spent · +$2Dec 2 | Spending By Category: Fish$3
-tank __proto__        | Money: shown | Object.prototype gained ["spent","rev","n","cnt"] | By Tank: - | Spending By Category: Fish$3
-tank constructor      | Money: shown | Object.prototype gained [] | By Tank: constructor | Spending By Category: Fish$3
-buyer __proto__       | Money: CAN'T SHOW (Cannot read properties of undefined (reading 'add')) | Object.prototype gained ["rev","n"] | By Tank: - | Spending By Category: -
-buyer constructor     | Money: CAN'T SHOW (Cannot read properties of undefined (reading 'add')) | Object.prototype gained [] | By Tank: - | Spending By Category: -
-buyer toString        | Money: CAN'T SHOW (Cannot read properties of undefined (reading 'add')) | Object.prototype gained [] | By Tank: - | Spending By Category: -
-buyer valueOf         | Money: CAN'T SHOW (Cannot read properties of undefined (reading 'add')) | Object.prototype gained [] | By Tank: - | Spending By Category: -
-category __proto__    | Money: shown | Object.prototype gained [] | By Tank: Main$5 in (1 sold) · $3 Spent · +$2Dec 2Every Purchase (1)Food$3Dec 1  | Spending By Category: -
-category constructor  | Money: shown | Object.prototype gained [] | By Tank: Main$5 in (1 sold) · $3 Spent · +$2Dec 2 | Spending By Category: constructor$0
+Commit: 17b4bc7
+ordinary names        | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -
+tank __proto__        | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -
+tank constructor      | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -
+buyer __proto__       | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -
+buyer constructor     | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -
+buyer toString        | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -
+buyer valueOf         | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -
+category __proto__    | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -
+category constructor  | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -

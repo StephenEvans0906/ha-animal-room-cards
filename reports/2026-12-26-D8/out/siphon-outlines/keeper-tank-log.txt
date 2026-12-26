@@ -1,0 +1,57 @@
+  [Back]
+  [Share Tank]
+  [More Options]
+  # Planted Community
+  40 gal · Fish · Since Mar 2025
+  Water Change In 1d
+  [tab: Overview]
+  [tab: Water]
+  [tab: Livestock]
+  [tab: Log (selected)]
+  # Log Something
+  [select: What To Log = Note]
+  Note
+    [input: Note]
+  Date
+    [input: Date = "2026-12-20"]
+  [Log]
+  # Recent
+      Dec 20 · Fed
+      [Edit Sun, Dec 20 · Planted Community · Fed]
+      [Delete Sun, Dec 20 · Planted Community · Fed]
+      Dec 18 · Test · Temp 78°F · pH 6.8 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 11 ppm · GH 6 dGH · KH 3 dKH
+      [Edit Fri, Dec 18 · Planted Community · Test]
+      [Delete Fri, Dec 18 · Planted Community · Test]
+      Dec 15 · Test · Temp 79°F · pH 6.8 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 7 ppm · GH 6 dGH · KH 4 dKH
+      [Edit Tue, Dec 15 · Planted Community · Test]
+      [Delete Tue, Dec 15 · Planted Community · Test]
+      Dec 14 · Water Change · 30%
+      [Edit Mon, Dec 14 · Planted Community · Water Change · 30%]
+      [Delete Mon, Dec 14 · Planted Community · Water Change · 30%]
+      Dec 13 · Test · Temp 78°F · pH 6.8 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 10 ppm · GH 6 dGH · KH 5 dKH
+      [Edit Sun, Dec 13 · Planted Community · Test]
+      [Delete Sun, Dec 13 · Planted Community · Test]
+      Dec 11 · Trim
+      [Edit Fri, Dec 11 · Planted Community · Trim]
+      [Delete Fri, Dec 11 · Planted Community · Trim]
+      Dec 7 · Water Change · 30%
+      [Edit Mon, Dec 7 · Planted Community · Water Change · 30%]
+      [Delete Mon, Dec 7 · Planted Community · Water Change · 30%]
+      Dec 6 · Purchase · Aquarium Plants ·
+        $24
+      [Edit Sun, Dec 6 · Planted Community · Purchase · Aquarium Plants · $24]
+      [Delete Sun, Dec 6 · Planted Community · Purchase · Aquarium Plants · $]
+      Dec 6 · Test · Temp 79°F · pH 6.8 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 14 ppm · GH 6 dGH · KH 5 dKH
+      [Edit Sun, Dec 6 · Planted Community · Test]
+      [Delete Sun, Dec 6 · Planted Community · Test]
+      Nov 30 · Water Change · 30%
+      [Edit Mon, Nov 30 · Planted Community · Water Change · 30%]
+      [Delete Mon, Nov 30 · Planted Community · Water Change · 30%]
+      Nov 29 · Test · Temp 78°F · pH 6.8 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 22 ppm · GH 6 dGH · KH 5 dKH
+      [Edit Sun, Nov 29 · Planted Community · Test]
+      [Delete Sun, Nov 29 · Planted Community · Test]
+      Nov 26 · Water Change · 50%
+      [Edit Thu, Nov 26 · Planted Community · Water Change · 50%]
+      [Delete Thu, Nov 26 · Planted Community · Water Change · 50%]
+  Showing the newest 12 of 33
+  [Show More]

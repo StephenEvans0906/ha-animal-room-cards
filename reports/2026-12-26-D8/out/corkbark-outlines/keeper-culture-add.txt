@@ -1,0 +1,25 @@
+  # Add A Culture
+  [Close]
+What
+  [Fruit Flies (pressed)]
+  [Springtails]
+  [Isopods]
+  [Dubia Roaches]
+  [Crickets]
+  [Black Soldier Fly Larvae]
+  [Mealworms]
+  [Other]
+Name
+  (Optional)
+  [input: Name (Optional)]
+  Started
+    [input: Started = "2026-12-24"]
+  Restart Every (Days)
+    (Optional)
+    [input: Restart Every (Days) (Optional) = "14"]
+  Feed / Water Every (Days)
+    (Optional)
+    [input: Feed / Water Every (Days) (Optional)]
+Fruit fly cultures are usually restarted every 1–2 weeks. Colonies need food and water every few days. Leave a box empty
+  [Cancel]
+  [Add Culture]

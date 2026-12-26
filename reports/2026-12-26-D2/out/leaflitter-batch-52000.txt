@@ -1,0 +1,32 @@
+seed 52000: 300 steps, 41 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":2}
+seed 52001: 300 steps, 41 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":1}
+seed 52002: 272 steps, 33 s, FAIL step 271 logBin: [error,error] window error: Cannot read properties of undefined (reading 'includes')
+   notes: restart: the weekly reset set a bin's status
+seed 52003: 300 steps, 45 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 52004: 300 steps, 46 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":1}
+seed 52005: 300 steps, 46 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":2}
+seed 52006: 300 steps, 45 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 52007: 2 steps, 0 s, FAIL step 1 roundTrip: [import] restore didn't offer Restore (⚠️ That backup has no colonies, log or supplies in it, so nothing was changed.)
+seed 52008: 300 steps, 74 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":1}
+seed 52009: 267 steps, 42 s, FAIL step 266 monkey: [silent-tap] tap "data-tend=Dairy Cow #8" showed nothing
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":1}
+seed 52010: 4 steps, 0 s, FAIL step 3 roundTrip: [import] restore didn't offer Restore (⚠️ That backup has no colonies, log or supplies in it, so nothing was changed.)
+seed 52011: 300 steps, 47 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":1}
+TOTAL 2945 steps in 12 sessions, 462 s; failures by invariant: {"error/logBin":[52002],"import/roundTrip":[52007,52010],"silent-tap/monkey":[52009]}
+known findings hit: {"L4-sitter-pager-end":9}
+actions (done/tried): monkey 724/724, sale 320/320, logBin 545/599, away 107/109, salesLog 222/260, undo 66/188, editBin 115/125, restart 46/46, addBin 62/124, day 98/98, quick 151/160, splitNew 125/131, roundTrip 45/45, importNew 13/16

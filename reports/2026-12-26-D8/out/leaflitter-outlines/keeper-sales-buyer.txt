@@ -1,0 +1,21 @@
+  Local Expo
+  [Close]
+    1
+    Entry
+    10
+    Isopods
+    $35
+    Paid You
+Waiting For
+Nothing yet.
+  Line Or Species
+    [input: Line Or Species]
+  How Many (Optional)
+    [input: How Many (Optional)]
+[⏳ Add To Waitlist]
+Note
+Note About Local Expo
+[textarea: Note About Local Expo]
+[💾 Save Note]
+History
+[Dairy Cow Dec 24 · 10 Sold · To Local Expo $35]

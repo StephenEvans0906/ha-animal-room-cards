@@ -1,0 +1,34 @@
+seed 54000: 300 steps, 44 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":2}
+seed 54001: 300 steps, 37 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 54002: 300 steps, 37 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":2}
+seed 54003: 300 steps, 41 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":1}
+seed 54004: 300 steps, 40 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":1}
+seed 54005: 300 steps, 39 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 54006: 300 steps, 45 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":2}
+seed 54007: 300 steps, 45 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":1}
+seed 54008: 300 steps, 39 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":2}
+seed 54009: 59 steps, 6 s, FAIL step 58 roundTrip: [roundtrip] export → import round trip: tanks differ: .0.s: "Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx → "Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+seed 54010: 300 steps, 42 s, ok
+   notes: restart: the weekly reset set a bin's status
+seed 54011: 300 steps, 40 s, ok
+   notes: restart: the weekly reset set a bin's status
+   known: {"L4-sitter-pager-end":2}
+TOTAL 3359 steps in 12 sessions, 457 s; failures by invariant: {"roundtrip/roundTrip":[54009]}
+known findings hit: {"L4-sitter-pager-end":13}
+actions (done/tried): quick 164/191, monkey 835/835, sale 346/346, day 105/105, logBin 601/679, addBin 80/131, undo 87/240, splitNew 123/141, restart 55/55, away 102/112, salesLog 266/311, editBin 125/144, roundTrip 57/57, importNew 9/12

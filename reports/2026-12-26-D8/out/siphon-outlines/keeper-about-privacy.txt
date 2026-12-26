@@ -1,0 +1,12 @@
+    [Back]
+    # About
+    A rating or review on Google Play helps other fishkeepers find Siphon.
+    [Rate Siphon On Google Play]
+    [Privacy Policy]
+    Saved in the app's private storage on this phone
+    Build: local
+    [tab: Tanks]
+    [tab: Today, 21 Due]
+    [tab: Money]
+    [tab: More (selected)]
+  12 Tanks Picked

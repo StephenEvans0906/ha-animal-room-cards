@@ -1,0 +1,6 @@
+1. ICP sheet alone: stopped: "⭐ ICP lab results come in with Siphon Pro. Water tests and controller files are free."; Pro sheet open
+   sheet choices: 0:Reef 40 | 1:ICP Dec | all:All 2 Tank Sheets (One Tank Each)
+2. All Sheets: NOT stopped. Preview: "2 Tanks (1 New) · 16 Readings In 3 Water Tests"
+   toast: "✅ Imported 16 Readings Into 2 Tanks (1 New)"
+   ICP tests saved on Siphon Free: 1 (2026-12-02 Na 10800, Sr 8.2, Li 182)
+Expected in 2: the same Pro sheet as 1 (ICP lab results are Siphon Pro).

@@ -1,0 +1,33 @@
+  # Money
+    [Previous Month (disabled)]
+      [Period: December 2026. Change Period]
+    [Next Month (disabled)]
+      In
+      $0
+      Spent
+      $0
+      Net
+      $0
+  Nothing Logged In December 2026
+  Nothing logged yet. Purchases and sales you log add up here.
+  [Log A Purchase]
+    [January 2026: In $0, Spent $0]
+    [February 2026: In $0, Spent $0]
+    [March 2026: In $0, Spent $0]
+    [April 2026: In $0, Spent $0]
+    [May 2026: In $0, Spent $0]
+    [June 2026: In $0, Spent $0]
+    [July 2026: In $0, Spent $0]
+    [August 2026: In $0, Spent $0]
+    [September 2026: In $0, Spent $0]
+    [October 2026: In $0, Spent $0]
+    [November 2026: In $0, Spent $0]
+    [December 2026: In $0, Spent $0 (pressed)]
+    In
+    Spent
+    [tab: Breakdown (selected)]
+    [tab: Transactions]
+    [Category (pressed)]
+    [Tank]
+    [Item]
+    [Who]

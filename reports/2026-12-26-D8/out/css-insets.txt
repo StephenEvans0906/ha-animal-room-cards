@@ -1,0 +1,101 @@
+# position fixed/sticky rules
+NO INSET	app/www/index.html:153	#sheetimp .shead	 display: flex; align-items: center; gap: 10px; position: sticky; top: 0; background: var(--bg); padding: 6px 0 8px; margin-bottom: 8px; border-bottom: 1px soli
+NO INSET	app/www/index.html:42	#toast.hidden, #msg.hidden	 display: block !important; position: fixed !important; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; padding: 
+NO INSET	apps/isopod/src/index.html:17	#toast.hidden	 display: block !important; position: fixed !important; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; padding: 
+full-screen	app/www/index.html:151	#sheetimp	 position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1000; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; 
+full-screen	app/www/index.html:201	#probsheet	 position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1001; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center
+full-screen	app/www/index.html:68	#prosheet	 position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1001; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center
+full-screen	app/www/index.html:98	#tips	 position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1001; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; 
+full-screen	cards/animal-room-cards.js:7515	.coachdim	 position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1000; background: rgba(2,10,14,.62); pointer-events: none; 
+full-screen	cards/applayout.js:202	.amenu-back	 position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1003; background: transparent; border: 0; min-height: 0; 
+full-screen	cards/shared.js:619	el.innerHTML = `<style>.phsrc	position:fixed;top:0;right:0;bottom:0;left:0;z-index:99998;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)
+inset-aware	app/www/away.js:258	const CSS = `#awayov	position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:#0a181e;color:#e8eef0;overflow-y:auto;-webkit-overflow-scrolling:touch;font:16px/1.4 
+inset-aware	app/www/away.js:260	#awayov .awbar	position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:calc(var(--it, env(safe-area-inset-top, 0px)) + 8px) 8px 8px 16px;background:#0a181e;borde
+inset-aware	app/www/index.html:225	#appnav	 position: fixed; left: 0; right: 0; bottom: 0; z-index: 998; padding-bottom: var(--ib); background: #0f2128; border-top: 1px solid var(--a-line); 
+inset-aware	app/www/index.html:258	body.app #dataview > header	 position: sticky; top: 0; z-index: 5; background: var(--a-bg); margin: 0; min-height: 64px; padding: var(--it) 4px 0 16px; gap: 4px; 
+inset-aware	app/www/index.html:61	.toast	 position: fixed; left: 12px; right: 12px; bottom: calc(14px + var(--ib)); max-width: 520px; margin: 0 auto; z-index: 1002; display: flex; align-items: center; 
+inset-aware	app/www/index.html:72	#prosheet .profoot	 position: sticky; bottom: calc(-18px - var(--ib, 0px)); margin: 8px -18px calc(-18px - var(--ib, 0px)); padding: 10px 18px calc(18px + var(--ib, 0px)); backgro
+inset-aware	app/www/sitter.js:402	const CSS = `#sitterov	position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:var(--st-bg);color:var(--st-ink);overflow-y:auto;-webkit-overflow-scrolling:touch;fon
+inset-aware	app/www/sitter.js:406	#sitterov .stbar	position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:calc(var(--it, env(safe-area-inset-top, 0px)) + 8px) 8px 8px 16px;background:var(--st-bg);
+inset-aware	apps/isopod/src/index.html:14	#toast	 position: fixed; left: 12px; right: 12px; bottom: calc(var(--ib) + 80px); max-width: 560px; margin: 0 auto; z-index: 100000; /* above the photo source sheet (9
+inset-aware	apps/isopod/src/index.html:19	#appsheet	 position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1001; background: rgba(12,7,4,.6); display: flex; align-items: center; justify-content: center;
+inset-aware	apps/isopod/src/isolayout.js:35	.iso-bar	 position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 6px; padding: calc(var(--it, 0px) + 6px) calc(10px + var(--ir
+inset-aware	apps/isopod/src/isolayout.js:71	.iso-nav	 position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; background: #140b06; border-top: 1px solid var(--iso-line);
+inset-aware	apps/isopod/src/isolayout.js:80	.iso-fab	 position: fixed; z-index: 21; right: calc(16px + var(--ir, 0px)); bottom: calc(var(--ib, 0px) + 84px + var(--toastlift, 0px)); min-height: 56px; padding: 0 24p
+inset-aware	apps/reptile/www/styles.css:15	.appbar	 position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; min-height: 56px; padding: calc(6px + var(--it)) calc(12px + var(--ir)) 6p
+inset-aware	apps/reptile/www/styles.css:153	.overlay	 position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(3,9,5,.7); bo
+inset-aware	apps/reptile/www/styles.css:176	.toast	 position: fixed; left: 12px; right: 12px; bottom: calc(var(--navh) + 12px + var(--ib)); z-index: 2147483600; /* above the Pet Sitter Sheet's full screen */ max
+inset-aware	apps/reptile/www/styles.css:29	.nav	 position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr); padding: 0 var(--ir) var(--ib) var(--il); bac
+inset-aware	apps/reptile/www/styles.css:39	.fab	 position: fixed; z-index: 25; right: calc(18px + var(--ir)); bottom: calc(var(--navh) + 18px + var(--ib) + var(--toastlift, 0px)); transition: bottom .15s; dis
+inset-aware	cards/animal-room-cards.js:7249	.phv	 position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 99999; background: rgba(0,0,0,.92); color: #fff; display: flex; flex-direction: column; outline
+inset-aware	cards/animal-room-cards.js:7547	.onbceleb	 position: fixed; z-index: 1002; left: 12px; right: 12px; top: calc(14px + env(safe-area-inset-top, 0px)); max-width: 420px; margin: 0 auto; display: flex; alig
+inset-aware	cards/applayout.js:168	.modal > .mhead	 position: sticky; top: 0; z-index: 6; background: var(--a-bg); margin: 0 calc(-1 * var(--sp4)) var(--sp2); padding: var(--it) 4px 0 4px; min-height: 64px; gap:
+inset-aware	cards/applayout.js:189	.appbar	 position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: var(--it) calc(4px + var(--ir)) 0 calc(var(--sp4
+inset-aware	cards/applayout.js:204	.amenu	 position: fixed; top: calc(56px + var(--it)); right: 8px; z-index: 1004; min-width: 220px; max-width: calc(100vw - 16px); background: var(--a-s2); border-radiu
+inset-aware	cards/applayout.js:236	.fab	 position: fixed; right: max(16px, var(--ir)); bottom: calc(var(--navh, 80px) + 16px + var(--ib)); z-index: 4; width: 56px; height: 56px; padding: 0; justify-co
+inset-aware	cards/applayout.js:239	.xfab	 position: fixed; right: max(16px, calc(var(--ir) + 16px)); bottom: calc(var(--navh, 80px) + 16px + var(--toastlift, 0px)); z-index: 995; transition: bottom .15
+inset-aware	cards/applayout.js:406	.tpbar	 position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 2px; min-height: 64px; padding: var(--it) 4px 0; background: var(--a-bg); 
+inset-aware	cards/applayout.js:412	.ttabs	 position: sticky; top: calc(64px + var(--it)); z-index: 5; background: var(--a-bg); display: flex; padding: 0 8px; border-bottom: 1px solid var(--a-line); marg
+inset-aware	cards/applayout.js:511	.savebar	 position: sticky; bottom: 0; background: var(--a-bg); padding: var(--sp3) 0 calc(var(--sp3) + var(--ib)); z-index: 3; 
+inset-aware	cards/isopod-room-card.js:2154	.phv	 position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 99999; background: rgba(0,0,0,.92); color: #fff; display: flex; flex-direction: column; outline
+inset-aware	cards/shared.js:1975	.overlay	 position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,.55); z-index: 999; display: flex; align-items: flex-start; justify-content: cent
+other	apps/reptile/www/styles.css:184	.toast.hidden	 display: flex !important; position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; padding: 0; border: 0; pointer-events:
+other	apps/reptile/www/styles.css:326	.sheet .acts.stick	 position: sticky; bottom: -20px; padding: 10px 0 16px; background: linear-gradient(180deg, rgba(9,23,13,0) 0, #09170d 14px); z-index: 2; 
+other	cards/animal-room-cards.js:7514	.coachring	 position: fixed; z-index: 1000; border-radius: 12px; box-shadow: 0 0 0 3px var(--t-accent), 0 0 0 9999px rgba(2,10,14,.62); pointer-events: none; transition: a
+other	cards/animal-room-cards.js:7516	.coachbub	 position: fixed; z-index: 1001; left: 12px; right: 12px; max-width: 420px; margin: 0 auto; padding: 14px 14px 10px; border-radius: 14px; background: #0f2a36; b
+
+# white-space: nowrap rules
+cards/shared.js:1926	.ma-x	clips with … 
+cards/shared.js:1970	.kv > span:first-child	NO CLIP
+cards/shared.js:1985	.qb	NO CLIP
+cards/shared.js:1996	.del	NO CLIP
+cards/shared.js:2013	.fzn	NO CLIP
+cards/shared.js:2023	.logline.two .amt	NO CLIP
+cards/shared.js:2048	.mt-grid > span	NO CLIP
+cards/shared.js:2059	.mchips > .mchip, .mtabs > .mchip	NO CLIP
+cards/shared.js:2066	.mpertail	NO CLIP
+cards/shared.js:2079	.msum .big	NO CLIP
+cards/shared.js:2082	.mcv	NO CLIP
+cards/shared.js:2102	.mtoday	NO CLIP
+cards/shared.js:2118	.msubtabs > .mchip	NO CLIP
+cards/shared.js:2128	.mrow > .mamt	NO CLIP
+cards/shared.js:2136	.mtable .ma-x	clips with … 
+cards/shared.js:2146	.mthb	NO CLIP
+cards/shared.js:2165	.msr	clips with … 
+cards/shared.js:2166	.mitem > .mamt	NO CLIP
+cards/shared.js:2171	.mmt	NO CLIP
+cards/shared.js:2175	.msubtabs.mseg > .mchip	clips with … 
+cards/shared.js:2177	.mattnchip	NO CLIP
+cards/shared.js:2182	.mhbtns > .primary	NO CLIP
+cards/applayout.js:188	.msubtabs.mseg > .mchip	NO CLIP
+cards/applayout.js:195	.vh	clips with … 
+cards/applayout.js:212	.prog span	NO CLIP
+cards/applayout.js:248	) > .segb, .shchips > .segb, .msubtabs:not(.mseg) > .mchip, .mviews > .mchip, .days > .day	NO CLIP
+cards/applayout.js:262	.erow .rfl	clips with … 
+cards/applayout.js:299	.fc	NO CLIP
+cards/applayout.js:325	.tr .trnm .sz	NO CLIP
+cards/applayout.js:407	.tpbar .tpname	clips with … 
+cards/applayout.js:413	.ttab	NO CLIP
+cards/applayout.js:427	.tpanel .quick .qb	NO CLIP
+cards/applayout.js:428	.tpanel .quick .qbt	NO CLIP
+cards/applayout.js:440	.tpacts > button	clips with … 
+cards/animal-room-cards.js:7179	.badge.hab .nw	NO CLIP
+cards/animal-room-cards.js:7276	.kv .badge, .pos, .neg	NO CLIP
+cards/animal-room-cards.js:7339	.wkey span	NO CLIP
+cards/animal-room-cards.js:7495	.onbnav button	NO CLIP
+cards/animal-room-cards.js:7889	.supchip	NO CLIP
+cards/animal-room-cards.js:7938	.fitpill	NO CLIP
+cards/animal-room-cards.js:8403	<style>.suprow .qb.rgdone	NO CLIP
+cards/isopod-room-card.js:2180	.lchips button	NO CLIP
+app/www/index.html:127	.pill	NO CLIP
+app/www/index.html:213	.probhead span	NO CLIP
+app/www/cycling.js:233	.cyc .sr	clips with … 
+apps/reptile/www/styles.css:89	.stat3 b	NO CLIP
+apps/reptile/www/styles.css:212	.sbadge	NO CLIP
+apps/reptile/www/styles.css:240	.nav button > span:not(.ni):not(.badge)	NO CLIP
+apps/isopod/src/isoarrive.js:201	.nac .nacnw	NO CLIP
+apps/isopod/src/isolayout.js:37	.iso-bar h1	clips with … 
+apps/isopod/src/isolayout.js:38	.iso-bar .ib	NO CLIP
+apps/isopod/src/isolayout.js:50	.iso-vh	clips with … 
+apps/isopod/src/isolayout.js:76	.iso-nav button .tl	clips with … 
+apps/isopod/src/isolayout.js:120	.iso-more .soon	NO CLIP

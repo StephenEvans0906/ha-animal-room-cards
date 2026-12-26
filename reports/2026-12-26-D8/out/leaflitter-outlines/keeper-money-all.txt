@@ -1,0 +1,42 @@
+  # Money
+    [Purchase]
+    [Sale]
+    [Money Settings]
+    [Close]
+    [Previous Month (disabled)]
+      [Period: December 2026. Change Period]
+    [Next Month (disabled)]
+      In
+      $35.00
+      Spent
+      $12.99
+      Net
+      +$22.01
+  1 Sale · 1 Purchase · 10 Sold · Avg $3.50 Each
+    [January 2026: In $0, Spent $0]
+    [February 2026: In $0, Spent $0]
+    [March 2026: In $0, Spent $0]
+    [April 2026: In $0, Spent $0]
+    [May 2026: In $0, Spent $0]
+    [June 2026: In $0, Spent $0]
+    [July 2026: In $0, Spent $0]
+    [August 2026: In $0, Spent $0]
+    [September 2026: In $0, Spent $0]
+    [October 2026: In $0, Spent $0]
+    [November 2026: In $0, Spent $0]
+    [December 2026: In $35, Spent $12.99 (pressed)]
+    In
+    Spent
+    [tab: Breakdown (selected)]
+    [tab: Transactions]
+    [Category (pressed)]
+    [Bin]
+    [Item]
+    [Who]
+    [Platform]
+        [Sort By Category]
+        [Sort By In]
+        [Sort By Spent]
+        [Sort By Net]
+    [Isopods $35 — +$35 1 Sale (10 Sold) · Last Dec 24]
+    [Supplies — $12.99 −$12.99 1 Purchase · Last Dec 24]

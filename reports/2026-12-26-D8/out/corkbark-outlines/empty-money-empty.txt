@@ -1,0 +1,36 @@
+    # Money
+      [🧾 Purchase]
+      [💵 Sale]
+      This Month
+          $0
+          In
+          $0
+          Spent
+          $0
+          Net
+      This Year (2026)
+          $0
+          In
+          $0
+          Spent
+          $0
+          Net
+      All Time
+          $0
+          In
+          $0
+          Spent
+          $0
+          Net
+    # Transactions
+      💵
+      # No Money Logged Yet
+      Log what you buy and sell to see where the money goes. Freezer purchases with a price count here too.
+      [🧾 Log A Purchase]
+    [Animals]
+    [Today]
+    [Log]
+    [Money]
+    [More]
+[input: ]
+[input: ]

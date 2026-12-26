@@ -1,0 +1,110 @@
+
+## 1. Full Backup -> Restore -> Undo Last Import (this build)
+backup: 3 tanks, 11 log, 4 supplies, sitter false
+restore: ✅ Imported 3 tanks, 11 log entries and 4 supplies. Changed your mind? Undo Last Import is on this page.
+ok   restored phone has every record of the backup unchanged (new fields included)
+ok   restored phone works it out the same (Today status, mL Left + auto doses, seasons, open cases, shop, room gear)
+undo (Undo Last Import): ✅ Phone restored to before the last import: 3 tanks, 11 log entries, 4 supplies. The import's photos stay on this phone.
+ok   Undo Last Import puts the phone's own records (with their new fields) back exactly
+ok   after Undo the phone works it out as before
+FAIL restore twice then Undo: the phone's own data comes back
+      tanks b-reef-40: {"s":"B Reef 40","st":"needs_action","d":{"autoDoses":[{"from":"2026-12-01","id":"ad1","ml":2,"per":1,"sid":"ad1","to":"2026-12-14","wd":null,"what":"Easy Green"},{"from":"2026-12-15","id":"ad2","ml":3,"per":1,"sid":"ad1","wd":null,"what":"Easy Green"},{"from":"2026-12-02","id":"ad3","ml":5,"paused":true,"per":2,"sid":"ad3","to":"2026-12-10","wd":[1,3,5],"what":"Alk"}],"away":[{"from":"2026-12-21","id":"aw-mxw3d8foaw","note":"Flagstaff","room":true,"to":"2026-12-28"},{"from":"2026-12-02","id":"aw-mxw3d8hvdq","to":"2026-12-04"}],"doses":[{"amt":2,"every":1,"unit":"mL","what":"Easy Green"}],"equipmentList":[{"every":30,"kind":"canister","name":"Canister"}],"fat":{"autoDoses":1797786001094,"away":1797786001219,"doses":1797786000403,"equipmentList":1797786000403,"equipmentList:Canister":1797786000403,"feedDays":1797786000403,"food":1797786000403,"group":1797786000403,"name":1797786000403,"or
+            -> (missing)
+      tanks b-patio-pond: {"s":"B Patio Pond","st":"needs_action","d":{"away":[{"from":"2026-12-21","id":"aw-mxw3d8foaw","note":"Flagstaff","room":true,"to":"2026-12-28"}],"fat":{"away":1797786001141,"feedDays":1797786000462,"group":1797786000462,"name":1797786000462,"order":1797786000462,"seasons":1797786001043,"size":1797786000462,"started":1797786000462,"volume":1797786000462,"volumeUnit":1797786000462,"wcDays":1797786000462},"feedDays":1,"group":"Fish","id":"b-patio-pond","livestock":[],"name":"B Patio Pond","order":50,"seasons":{"feed":{"on":[4,5,6,7,8,9,10]},"wc":{"alt":{"every":7,"m":[6,7,8]},"on":[3,4,5,6,7,8,9,10,11]}},"size":"100 gal","started":"2025-05-01","updated":1797786001141,"v":1,"volume":100,"volumeUnit":"gal","wcDays":14}}
+            -> (missing)
+      tanks b-new-20: {"s":"B New 20","st":"needs_action","d":{"away":[{"from":"2026-12-21","id":"aw-mxw3d8foaw","note":"Flagstaff","room":true,"to":"2026-12-28"}],"cycling":{"on":true,"since":"2026-12-10"},"fat":{"away":1797786001141,"cycling":1797786000957,"group":1797786000512,"name":1797786000512,"order":1797786000512,"size":1797786000512,"started":1797786000512,"volume":1797786000512,"volumeUnit":1797786000512,"waterParams":1797786000957,"wcDays":1797786000512},"group":"Fish","id":"b-new-20","livestock":[],"name":"B New 20","order":50,"size":"20 gal","started":"2026-12-10","updated":1797786001141,"v":1,"volume":20,"volumeUnit":"gal","waterParams":[{"k":"nh3"},{"k":"no2"},{"k":"no3"}],"wcDays":7}}
+            -> (missing)
+      tanks reef-40: (missing)
+            -> {"s":"Reef 40","st":"needs_action","d":{"autoDoses":[{"from":"2026-12-01","id":"ad1","ml":2,"per":1,"sid":"ad1","to":"2026-12-14","wd":null,"what":"Easy Green"},{"from":"2026-12-15","id":"ad2","ml":3,"per":1,"sid":"ad1","wd":null,"what":"Easy Green"},{"from":"2026-12-02","id":"ad3","ml":5,"paused":true,"per":2,"sid":"ad3","to":"2026-12-10","wd":[1,3,5],"what":"Alk"}],"away":[{"from":"2026-12-21","id":"aw-mxw3d8exer","note":"Flagstaff","room":true,"to":"2026-12-28"},{"from":"2026-12-02","id":"aw-mxw3d8heec","to":"2026-12-04"}],"doses":[{"amt":2,"every":1,"unit":"mL","what":"Easy Green"}],"equipmentList":[{"every":30,"kind":"canister","name":"Canister"}],"fat":{"autoDoses":1797786001069,"away":1797786001203,"doses":1797786000440,"equipmentList":1797786000440,"equipmentList:Canister":1797786000440,"feedDays":1797786000440,"food":1797786000440,"group":1797786000440,"name":1797786000440,"orde
+
+## 1b. Full Log CSV -> importer (Time column)
+Full Log CSV heading: Date,Tank,Type,What,Count,Percent,Price,Fee,Buyer,Platform,From,Category,Amount,Unit,Ammonia (ppm),Nitrite (ppm),Nitrate (ppm),Temp (°F),pH,Time,Note
+ok   the Full Log CSV has a Time column (a test has a time)
+test lines: 2026-12-14,New 20,Test,,,,,,,,,,,,2,0.5,5,,,8:00 AM, | 2026-12-18,Reef 40,Test,,,,,,,,,,,,,,,78,8.1,7:45 AM, | 2026-12-18,Reef 40,Test,,,,,,,,,,,,,,,79,8.2,7:30 PM, | 2026-12-19,Reef 40,Test,,,,,,,,,,,,,,,78,,,
+importer global: SiphonImport,SiphonSheetImport,CSSImportRule,importcard
+
+## 2. This build's data opened in the previous release (8546da2), edited there, then this build again
+ok   the previous release starts on this build's files with no error
+ok   starting the previous release rewrites no record
+ok Edit Tank Reef 40 (wcDays 7 -> 5)
+ok Edit Tank Patio Pond (feedDays 1 -> 2)
+ok Feed Reef 40
+ok Water change New 20
+ok Loss Reef 40 (old Loss form, no cause)
+ok Edit Entry (old): note on the 7:30 PM test
+ok Edit Entry (old): count on the Jumped loss 1 -> 1, note
+ok Edit Entry (old): note on the open health case
+ok + on supply "RO/DI Cartridges" (old Supplies list)
+ok + on supply "Filter Floss" (old Supplies list)
+ok   no error in the previous release while editing
+new fields changed by the previous release:
+  log 2026-12-18 · Reef 40 · Test (app-1797786000685): {"date":"2026-12-18","p_temp":79,"sortKey":1797647400000,"time":"19:30","type":"test"} -> {"date":"2026-12-18","note":"after lights out","p_temp":79,"sortKey":1797647400000,"time":"19:30","type":"test"}
+  log 2026-12-12 · Reef 40 · Loss · Clownfish · 1 (app-1797786000766): {"cause":"jumped","date":"2026-12-12","sortKey":1797094800766,"type":"loss","what":"Clownfish"} -> {"cause":"jumped","date":"2026-12-12","note":"found on floor","sortKey":1797094800766,"type":"loss","what":"Clownfish"}
+  log 2026-12-15 · Reef 40 · Health · Clownfish (app-1797786000808): {"date":"2026-12-15","note":"two fish scratching","sortKey":1797354000808,"symptoms":["White Spots","Clamped Fins"],"type":"health","what":"Clownfish"} -> {"date":"2026-12-15","note":"two fish scratching, better today","sortKey":1797354000808,"symptoms":["White Spots","Clamped Fins"],"type":"health","what":"Clownfish"}
+  log 2026-12-20 · Reef 40 · Fed · Pellets (app-1797786000451): undefined -> {"date":"2026-12-20","sortKey":1797786000451,"type":"feed","what":"Pellets"}
+  log 2026-12-20 · New 20 · Water Change · 25% (app-1797786000492): undefined -> {"date":"2026-12-20","sortKey":1797786000492,"type":"wc"}
+  log 2026-12-20 · Reef 40 · Loss · Clownfish · 1 (app-1797786000538): undefined -> {"date":"2026-12-20","sortKey":1797786000538,"type":"loss","what":"Clownfish"}
+ok   this build starts again on the files the previous release wrote
+new fields, this build again vs before the downgrade:
+  log 2026-12-18 · Reef 40 · Test (app-1797786000685): {"date":"2026-12-18","p_temp":79,"sortKey":1797647400000,"time":"19:30","type":"test"} -> {"date":"2026-12-18","note":"after lights out","p_temp":79,"sortKey":1797647400000,"time":"19:30","type":"test"}
+  log 2026-12-12 · Reef 40 · Loss · Clownfish · 1 (app-1797786000766): {"cause":"jumped","date":"2026-12-12","sortKey":1797094800766,"type":"loss","what":"Clownfish"} -> {"cause":"jumped","date":"2026-12-12","note":"found on floor","sortKey":1797094800766,"type":"loss","what":"Clownfish"}
+  log 2026-12-15 · Reef 40 · Health · Clownfish (app-1797786000808): {"date":"2026-12-15","note":"two fish scratching","sortKey":1797354000808,"symptoms":["White Spots","Clamped Fins"],"type":"health","what":"Clownfish"} -> {"date":"2026-12-15","note":"two fish scratching, better today","sortKey":1797354000808,"symptoms":["White Spots","Clamped Fins"],"type":"health","what":"Clownfish"}
+  log 2026-12-20 · Reef 40 · Fed · Pellets (app-1797786000451): undefined -> {"date":"2026-12-20","sortKey":1797786000451,"type":"feed","what":"Pellets"}
+  log 2026-12-20 · New 20 · Water Change · 25% (app-1797786000492): undefined -> {"date":"2026-12-20","sortKey":1797786000492,"type":"wc"}
+  log 2026-12-20 · Reef 40 · Loss · Clownfish · 1 (app-1797786000538): undefined -> {"date":"2026-12-20","sortKey":1797786000538,"type":"loss","what":"Clownfish"}
+ok   tank Reef 40: away kept through the previous release
+ok   tank Reef 40: autoDoses kept through the previous release
+ok   tank Patio Pond: away kept through the previous release
+ok   tank Patio Pond: seasons kept through the previous release
+ok   tank New 20: away kept through the previous release
+ok   tank New 20: cycling kept through the previous release
+ok   log 2026-12-18 · Reef 40 · Test: time kept
+ok   log 2026-12-18 · Reef 40 · Test: time kept
+ok   log 2026-12-12 · Reef 40 · Loss · Clownfish · 1: cause kept
+ok   log 2026-12-15 · Reef 40 · Health · Clownfish: symptoms kept
+ok   log 2026-12-05 · Reef 40 · Health · Clownfish · Not Eating · Lost: symptoms kept
+ok   log 2026-12-05 · Reef 40 · Health · Clownfish · Not Eating · Lost: outcome kept
+ok   log 2026-12-05 · Reef 40 · Health · Clownfish · Not Eating · Lost: closed kept
+ok   log 2026-12-09 · Reef 40 · Loss · Clownfish · 1: cause kept
+ok   log 2026-12-09 · Reef 40 · Loss · Clownfish · 1: health kept
+ok   log 2026-12-14 · New 20 · Test: time kept
+ok   log 2025-01-02 · General · Expense · RO/DI Cartridges · $129.99: roomGear kept
+ok   supply Filter Floss: shop kept
+ok   supply Nitrate Test Kit: shop kept
+ok   supply Nitrate Test Kit: got kept
+ok   supply RO/DI Cartridges: kind kept
+ok   supply RO/DI Cartridges: gk kept
+ok   supply RO/DI Cartridges: every kept
+ok   supply RO/DI Cartridges: everyU kept
+ok   supply RO/DI Cartridges: gal kept
+ok   supply RO/DI Cartridges: last kept
+ok   supply RO/DI Cartridges: done kept
+ok   supply RO/DI Cartridges: buyId kept
+ok   supply RO/DI Cartridges: price kept
+ok   supply RO/DI Cartridges: warranty kept
+ok   the 7:30 PM test keeps its time and its place after an Edit Entry in the previous release
+this build again sees: {"Reef 40":{"status":"late","feed":["ok","Next Feed In 1d"],"away":2,"autoN":3,"open":["app-1797786000808"]},"Patio Pond":{"status":"ok","feed":["ok","Feeding Off Season · Back In April"],"away":1,"autoN":0,"open":[]},"New 20":{"status":"ok","feed":[null,""],"away":1,"autoN":0,"open":[]},"supplies":[["Easy Green",450,3]],"shop":[["Filter Floss",false],["Nitrate Test Kit",true]],"gear":[["RO/DI Cartridges","2026-12-20",1]]}
+ok   the Shopping List is the same after the previous release's + tap
+ok   Room Equipment is the same after the previous release's + tap
+room gear record after: {"id":"rg-1797786001858","kind":"gear","gk":"rodi","every":6,"everyU":"mo","gal":50,"last":"2026-12-20","bought":"2025-01-02","price":129.99,"warranty":"2027-01-02","note":"5-stage","added":"2026-12-20","updated":1797786000714,"v":1,"buyId":"app-1797786001893","done":[{"date":"2026-12-20","act":"Replaced","gal":0}],"qty":1,"qAt":1797786000714,"qDay":"2026-12-20"}
+shop record after: {"id":"shop-mxw3d8nz","shop":true,"updated":1797786000810,"v":1,"qty":1,"qAt":1797786000810,"qDay":"2026-12-20"}
+
+## 3. This build's Full Backup restored in the previous release, its Full Backup restored here
+old restore: ✅ Imported 3 tanks, 11 log entries and 4 supplies.
+ok   the previous release restores this build's backup with every record unchanged
+new restore: ✅ Imported 3 tanks, 11 log entries and 4 supplies.
+ok   and back here from the previous release's backup: every record (new fields) unchanged
+ok   the Pet Sitter Sheet settings in the backup survive the previous release
+
+## 4. The previous release's own data (made there), opened in this build
+ok   this build starts on the previous release's files and rewrites no record
+old sees: {"Old 55":{"status":"late","feed":["due","No Feeding Logged"],"away":0,"autoN":0,"open":[]},"supplies":[["Prime",245,null]],"shop":null,"gear":null}
+new sees: {"Old 55":{"status":"late","feed":["due","No Feeding Logged"],"away":0,"autoN":0,"open":[]},"supplies":[["Prime",245,null]],"shop":[],"gear":[]}
+ok   Prime mL Left the same (nothing double counted)
+ok   livestock numbers the same
+ok   no prompt on the first start of this build
+Old 55 in this build: {"status":"late","open":0,"away":null}
+ok   an old Treatment entry doesn't show as an open Health case
+
+FINDINGS:
+restore twice then Undo: the phone's own data comes back

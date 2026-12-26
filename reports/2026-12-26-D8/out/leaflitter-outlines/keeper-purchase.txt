@@ -1,0 +1,23 @@
+  # Purchase
+  [Close]
+What
+  [input: What]
+Total Paid $
+  [input: Total Paid $]
+How Many (Optional)
+  [input: How Many (Optional)]
+Category
+  [select: CategoryIsopodsSuppliesFoodSubstrateEnclosureOther = Isopods]
+For Which Bin
+  [select: For Which BinGeneral (No Bin)Armadillidium Maculatum EArmadillidium Ma = General (No Bin)]
+From (Optional)
+  [input: From (Optional)]
+Platform (Optional)
+  [input: Platform (Optional)]
+Note (Optional)
+  [input: Note (Optional)]
+Not Arrived Yet (Online Order)
+  [input: Not Arrived Yet (Online Order) ☐]
+Date
+  [input: Date = "2026-12-24"]
+[Save]

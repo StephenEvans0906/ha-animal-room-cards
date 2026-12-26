@@ -1,0 +1,8 @@
+after first sync, phone: Dairy Cow, Rubber Ducky
+phone split ok: true  dashboard split ok: true
+sync: done {"toHA":{"add":4,"update":1,"remove":0},"toPhone":{"add":4,"update":1,"remove":0},"conflicts":0,"markers":0,"byList":{"toHA":{"tanks":{"add":1,"update":1,"remove":0},"log":{"add":3,"update":0,"remove":0}},"toPhone":{"tanks":{"add":1,"update":1,"remove":0},"log":{"add":3,"update":0,"remove":0}}},"pruned":0}
+phone bins: Dairy Cow [count 50, parent -, id bin-app-1798242067980]; Rubber Ducky [count 32, parent -, id bin-app-1798242067981]; Colony 3 [count 10, parent Dairy Cow, id bin-app-1798106401317]; Colony 3 [count 8, parent Rubber Ducky, id bin-app-1798242069459]
+HA bins:    Dairy Cow [count 50, parent -, id bin-app-1798242067980]; Rubber Ducky [count 32, parent -, id bin-app-1798242067981]; Colony 3 [count 8, parent Rubber Ducky, id bin-app-1798242069459]; Colony 3 [count 10, parent Dairy Cow, id bin-app-1798106401317]
+MIXED  two bins named Colony 3 after the sync (one from Dairy Cow, one from Rubber Ducky): their logs share one name (2)
+Count Update 99 on Colony 3: {"ok":true,"summary":"Dec 24 · Colony 3 · Count Update 99","id":"app-1798106402082"} -> Colony 3 [count 99, parent Dairy Cow, id bin-app-1798106401317]; Colony 3 [count 8, parent Rubber Ducky, id bin-app-1798242069459]
+entries filed under Colony 3: Added  () | Split In 10 (From Dairy Cow) | Added  () | Split In 8 (From Rubber Ducky) | Count Update 99 ()

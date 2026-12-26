@@ -1,0 +1,51 @@
+  # Pet Sitter Sheet
+  [Close]
+  One sheet for whoever looks after your tanks while you're away: what to feed, on which days, what to check, and who to c
+    # Dates Away
+      Leave
+        [input: Leave = "2026-12-21"]
+      Back
+        [input: Back = "2026-12-27"]
+    7 days with the sitter.
+    # Include
+      [Planted Community (pressed)]
+      [Blue Crayfish (pressed)]
+      [Guppy Tank (pressed)]
+      [Bichir Planted (pressed)]
+      [Axolotl Tank (pressed)]
+      [Cory Tank (pressed)]
+      [Shrimp Rack A1 (pressed)]
+      [Shrimp Rack A2 (pressed)]
+      [Shrimp Rack A3 (pressed)]
+      [Shrimp Rack A4 (pressed)]
+      [Quarantine 10g (pressed)]
+      [Betta Cube (pressed)]
+      [Pick All]
+      [Pick None]
+    # Contacts
+      Your Name
+        [input: Your Name]
+      Your Phone
+        [input: Your Phone]
+      Backup Contact
+        [input: Backup Contact]
+      Backup Phone
+        [input: Backup Phone]
+      Fish Store Or Vet
+        [input: Fish Store Or Vet]
+      Fish Store Or Vet Phone
+        [input: Fish Store Or Vet Phone]
+    # Notes For The Sitter
+    Where the food is, the door code, anything else.
+    [textarea: Where the food is, the door code, anything else.]
+      [summary: Notes For Each Tank]
+      [Save Details]
+    # Preview
+      [Previous Page]
+      Page 1 Of 11
+      [Next Page]
+    # Share
+      [Share PDF]
+      [Share Image]
+      [Copy As Text]
+    The PDF has a day-by-day checklist page to print.

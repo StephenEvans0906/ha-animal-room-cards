@@ -1,0 +1,8 @@
+local, no zone       2026-12-18T20:30:00          → 2026-12-18 20:30 (sortKey Fri Dec 18 2026 20:30:00)
+UTC Z                2026-12-19T03:30:00Z         → 2026-12-19 03:30 (sortKey Sat Dec 19 2026 03:30:00)
+UTC Z with ms        2026-12-19T03:30:00.000Z     → 2026-12-19 03:30 (sortKey Sat Dec 19 2026 03:30:00)
++01:00 (Europe)      2026-12-19T04:30:00+01:00    → 2026-12-19 04:30 (sortKey Sat Dec 19 2026 04:30:00)
+-07:00 (Arizona)     2026-12-18T20:30:00-07:00    → 2026-12-18 20:30 (sortKey Fri Dec 18 2026 20:30:00)
++0000                2026-12-19T03:30:00+0000     → 2026-12-19 03:30 (sortKey Sat Dec 19 2026 03:30:00)
+space and UTC word   2026-12-19 03:30:00 UTC      → 2026-12-19 03:30 (sortKey Sat Dec 19 2026 03:30:00)
+Expected for every row: 2026-12-18 20:30 (the reading's time on this phone's clock).

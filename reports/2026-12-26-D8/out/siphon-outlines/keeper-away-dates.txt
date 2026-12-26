@@ -1,0 +1,7 @@
+  # Away Dates
+  [Close]
+    Mark the days you're away. Nothing shows late on those days, phone reminders pause for those tanks, and Smart Reminders 
+      [Add A Trip]
+      [Pet Sitter Sheet]
+    # No Trips Yet
+    Add one before you go; the Pet Sitter Sheet picks up its dates.

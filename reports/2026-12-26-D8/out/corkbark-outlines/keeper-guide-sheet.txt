@@ -1,0 +1,63 @@
+      [Back]
+      # Sample: Noodle
+        [Share Sample: Noodle]
+        [Edit Sample: Noodle]
+        [📷 Add A Photo]
+      Feed Overdue Since Dec 22
+      Ball Python · Male
+        [Fed]
+        [Refused]
+        [Weigh]
+        [Shed]
+        [In Blue]
+        [Care]
+        [Temp / RH]
+        [Note]
+        [More]
+        [tab: Overview (selected)]
+        [tab: Growth]
+        [tab: History]
+        [tab: Photos]
+        [tab: Details]
+          Last Fed
+          2 Weeks Ago · Small Rat
+          Feeding
+          Every 7 Days
+          Last Shed
+          3 Days Ago
+          Weight
+          395 g (13.9 oz) · 2 Days Ago
+          Day Temp
+          78–82°F
+          Basking Temp
+          88–92°F
+          Day Humidity
+          55–65%
+          Last Reading
+          None Yet
+      # Prey Size
+          Last Prey
+          No Prey Weight Yet
+          Target
+          10–15% Of 395 g (13.9 oz) (Growing Rule)
+          Aim For
+          39.5–59.3 g (1.39–2.09 oz)
+      # Weight
+        📈 Up 43 g (1.52 oz) In 28 Days
+        [See Growth Charts ›]
+      # Sheds
+          Last Shed
+          3 Days Ago · Complete (One Piece)
+          Average
+          Needs Two Sheds
+          Dec 21
+      [📖 Ball Python Care Guide]
+    [Animals]
+    [Today 17 due]
+    [Log]
+    [Money]
+    [More]
+  ✅ Added Pepper
+  [Undo]
+[input: ]
+[input: ]

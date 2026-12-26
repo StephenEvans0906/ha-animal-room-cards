@@ -1,0 +1,40 @@
+    # Money
+      [🧾 Purchase]
+      [💵 Sale]
+      This Month
+          $0
+          In
+          $0
+          Spent
+          $0
+          Net
+      This Year (2026)
+          $0
+          In
+          $120
+          Spent
+          −$120
+          Net
+      All Time
+          $0
+          In
+          $120
+          Spent
+          −$120
+          Net
+    # Transactions
+    Jun 7
+          Sample: Noodle · Purchase
+          · Ball Python
+          −$120
+          [Edit Entry]
+          [Delete Entry]
+    [Animals]
+    [Today 17 due]
+    [Log]
+    [Money]
+    [More]
+  ✅ Added Pepper
+  [Undo]
+[input: ]
+[input: ]

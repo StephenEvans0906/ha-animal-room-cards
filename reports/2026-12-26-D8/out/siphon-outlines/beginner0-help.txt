@@ -1,0 +1,19 @@
+    [Back]
+    # Help & Feedback
+    # Help
+    [Show Quick Tips]
+      [summary: Supplies: Shopping List And Automatic Doses]
+      [summary: Seasonal Schedules (Ponds)]
+    mark the days you're away from the More tab, for the whole room or chosen tanks. Nothing shows late on those days, phone
+      Away Dates:
+    turn on Track Cycling (New Tank) in Add Tank, or pick Track Cycling in a tank's ⋮ menu. Log ammonia, nitrite and nitrate
+      Cycling Tracker:
+    # Report A Problem
+    Something not working? Send the developer a short report: your build, Android version, phone model and the errors Siphon
+    [Report A Problem]
+      No Problems Logged
+      [Clear Log (disabled)]
+    [tab: Tanks]
+    [tab: Today]
+    [tab: Money]
+    [tab: More (selected)]

@@ -1,0 +1,14 @@
+1. ✅ Added __proto__. · errors so far: 0
+2. nine days later, another colony added: ✅ Added Zebra. Care card and targets from the guide (Zebra).
+errors: 
+window error: Cannot read properties of undefined (reading 'includes')
+---
+jsdomError: TypeError: Cannot read properties of undefined (reading 'includes')
+    at eval (eval at boot (/root/w/d2/repro/leaflitter/lib.js:33:42), <anonymous>:483:139)
+    at Array.forEach (<anonymous>)
+    at dayOf (eval at boot (/root/w/d2/repro/leaflitter/lib.js:33:42), <anonymous>:483:45)
+    at eval (eval at boot (/root/w/d2/repro/leaflitter/lib.js:33:42), <anonymous>:490:42)
+    at Array.forEach (<anonymous>)
+    at widgetJson (eval at boot (/root/w/d2/repro/leaflitter/lib.js:33:42), <anonymous>:490:10)
+    at eval (eval at boot (/root/w/d2/repro/leaflitter/lib.js:33:42), <anonymous>:495:48)
+    at Timeout.task [as _onTimeout] (/root/w/repo/node_modules/jsdom/lib/jsdom/browser/Windo

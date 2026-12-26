@@ -1,0 +1,15 @@
+  ⬇️ Export
+  [Close]
+  Bins (25) · CSV
+    [Download Bins (25) · CSV]
+    [Copy Bins (25) · CSV]
+  Log (30) · CSV
+    [Download Log (30) · CSV]
+    [Copy Log (30) · CSV]
+  Money (2) · CSV
+    [Download Money (2) · CSV]
+    [Copy Money (2) · CSV]
+  Full Backup · JSON
+    [Download Full Backup · JSON]
+    [Copy Full Backup · JSON]
+The backup holds every isopod list and the page settings.

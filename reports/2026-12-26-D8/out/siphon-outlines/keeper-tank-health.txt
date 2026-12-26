@@ -1,0 +1,87 @@
+  [Back]
+  [Share Tank]
+  [More Options]
+  # Planted Community
+  40 gal · Fish · Since Mar 2025
+  Water Change In 1d
+  [tab: Overview (selected)]
+  [tab: Water]
+  [tab: Livestock]
+  [tab: Log]
+      Water Change
+      Tomorrow
+      Last Dec 14 · 30%
+      Feeding
+      Fed Today
+      Next Mon, Dec 21
+      Last Test
+      2d Ago
+      Nitrate 11 ppm
+      Gear
+      In 4d
+      Canister Filter
+    [10% Water Change]
+    [30% Water Change]
+    [50% Water Change]
+    [Top Off]
+    [Top Off 1 gal]
+    [Top Off 2 gal]
+    [Top Off 5 gal]
+    [Fed]
+    [Test]
+    [Filter]
+    [Trim]
+    [Treat]
+    [Dosed]
+    # Health
+          🩺 White Spots, Clamped Fins · Neon Tetra
+            Two fish with salt grains on their fins
+        Ongoing · Day 1
+          Since Sun, Dec 20
+        [Start Treatment]
+        [Recovered: White Spots, Clamped Fins · Neon Tetra]
+        [Lost: White Spots, Clamped Fins · Neon Tetra]
+  # Equipment
+    Canister Filter
+      Canister · Every 30 Days
+    Cleaned 26d Ago
+      Due In 4d
+        [Cleaned Canister Filter]
+    Heater
+      Heater · Every 90 Days
+    Checked 70d Ago
+      Due In 20d
+        [Checked Heater]
+    CO2 Cylinder
+      CO2 · Every 60 Days
+    Checked 41d Ago
+      Due In 19d
+        [Checked CO2 Cylinder]
+        [Refilled CO2 Cylinder]
+    LED Light
+      Light · No Schedule
+        [Cleaned LED Light]
+  # Status
+      Last Water Change
+      Mon, Dec 14 · 30%
+      Last Filter Clean
+      Tue, Nov 24 · Canister Filter
+      Last Tested
+      Fri, Dec 18 (2d Ago)
+      Last Fed
+      Sun, Dec 20
+        Next Feed In 1d · Mon, Dec 21
+      Started
+      Mar 15, 2025 (21 mo)
+      Your Usual Rhythm
+      Water Test: Every 7 Days
+        · Next Around Dec 25
+  # Tank Details
+      Water Preset
+      Planted (CO2)
+      Feeding
+      Every 1 Day · Micro Pellets
+      Water Changes
+      Every 7 Days
+    [Edit Tank]
+    [Move Livestock]

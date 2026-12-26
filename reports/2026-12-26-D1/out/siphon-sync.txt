@@ -1,0 +1,30 @@
+A first sync: done
+B first sync: done
+ok   phone -> Home Assistant -> another phone: every record and new field arrives unchanged
+ok   Home Assistant holds the new fields as the phone wrote them
+A sync: done | B sync: done | A sync: done | B sync: done
+ok   after the syncs both phones hold the same records
+Reef 40 trips: ["Flagstaff","2026-12-02..2026-12-04","B's trip"] | Pond trips: ["Flagstaff","B's trip"]
+FAIL Away Dates: both phones' new trips are kept on Reef 40
+      kept: ["Flagstaff","2026-12-02..2026-12-04","B's trip"]
+Reef 40 automatic doses: ["ad1:Easy Green 2mL 2026-12-01..2026-12-14","ad2:Easy Green 3mL 2026-12-15..","ad3:Alk 5mL 2026-12-02..2026-12-10","ad5:Iron 1mL 2026-12-20.."]
+FAIL Automatic Doses: A's change (4 mL from today) and B's new Iron line are both kept
+      kept: ["ad1:Easy Green 2mL 2026-12-01..2026-12-14","ad2:Easy Green 3mL 2026-12-15..","ad3:Alk 5mL 2026-12-02..2026-12-10","ad5:Iron 1mL 2026-12-20.."]
+ok   Seasonal Schedules: A's water-change months and B's feeding months both kept
+ok   Cycling Tracker: Mark As Cycled kept
+health case: {"note":"two fish scratching; B: dosed salt"}
+FAIL Health case: A's Recovered kept
+      {"symptoms":["White Spots","Clamped Fins"],"id":"app-1797786000780","tankId":"reef-40","type":"health","date":"2026-12-15","sortKey":1797354000780,"ts":1797786000780,"source":"app","updated":1797789900525,"v":1,"what":"Clownfish","note":"two fish scratching; B: dosed salt"}
+ok   Health case: B's note kept
+ok   Shopping List: A's check-off kept
+ok   Shopping List: B's new item kept
+RO/DI: {"every":4,"note":"5-stage"}
+FAIL Room Equipment: B's Every (4 months) and A's note both kept
+      {"every":4,"note":"5-stage"}
+A sees: {"Reef 40":{"status":"late","feed":["due","No Feeding Logged"],"away":3,"autoN":4,"open":["app-1797786000780"]},"Patio Pond":{"status":"ok","feed":["ok","Feeding Off Season · Back In May"],"away":2,"autoN":0,"open":[]},"New 20":{"status":"late","feed":[null,""],"away":2,"autoN":0,"open":[]},"supplies":[["Easy Green",450,3]],"shop":[["Filter Floss",true],["Nitrate Test Kit",true],["Sponge",false]],"gear":[["RO/DI Cartridges","2026-12-20",1]]}
+
+FAILS:
+Away Dates: both phones' new trips are kept on Reef 40
+Automatic Doses: A's change (4 mL from today) and B's new Iron line are both kept
+Health case: A's Recovered kept
+Room Equipment: B's Every (4 months) and A's note both kept

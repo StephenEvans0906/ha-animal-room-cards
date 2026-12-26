@@ -1,0 +1,31 @@
+ok - a short text is a version 1 code (21 × 21)
+ok - three finder patterns
+ok - the timing pattern
+ok - the dark module
+ok - a label's link fits version 6 (6)
+ok - too long for version 10 says so
+ok - the deep link and the https page give the bin id
+ok - other links are left alone
+ok - Add Several Bins' toast: Print Labels (✅ Added 3 Bins: Rubber Ducky #1 To #3 · Care From The Guide: Rubber Ducky)
+ok - Print Labels opens the sheet for the 3 new bins
+ok - a preview of each label with its QR
+ok - starting at label 9 of a part-used sheet runs onto 2 pages
+ok - a PDF is shared (✅ 3 Labels: Ready To Save: leaflitter-labels-bins.pdf (Print It From There))
+ok - toast: ✅ 3 Labels: Ready To Save: leaflitter-labels-bins.pdf (Print It From There)
+ok - a 2-page PDF with the names (/Count 2 (Rubber Ducky #1) Tj (Rubber Ducky \(Cubaris sp. "Rubb...) Tj (Added Dec 24, 2026) Tj (Scan To Open In Leaflitter) Tj)
+ok - Back closes the sheet
+ok - 🏷️ Label in the footer, before Archive
+ok - one label for that colony
+ok - the label's facts ({"name":"Rubber Ducky #2","species":"Rubber Ducky (Cubaris sp. \"Rubber Ducky\")","added":"Dec 24, 2026","springtail":false,"url":"https://stephenevans0906.github.io/ha-animal-room-cards/leaflitter/c/#bin-app-1798106400496"})
+ok - ✕ goes back to the colony
+ok - a label link is taken
+ok - and opens that colony on Colonies
+ok - a label from another phone says so
+ok - another link isn't taken
+ok - the launch link is read at start-up
+ok - Android: the intent filter in the main manifest
+ok - iPhone: the URL type
+ok - the https page hands the id to the app
+ok - a store build keeps the labels and the link
+ok - index.html loads isolabel.js and isosell.js
+test2223: all passed

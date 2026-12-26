@@ -1,0 +1,26 @@
+[today] Today 📅 Nothing Due Yet Once you add a colony, what needs misting, feeding and topping up shows here each day. 🌱 Add Your First Colony Colonies Today Log Money More
+
+[colonies] Colonies 🔍 ⋯ Welcome To Leaflitter Your isopod colonies, their care and their sales, kept on this phone. 🌱 Add a colony: the species is all it needs 💧 Tap Misted + Fed when you tend them 📅 Today shows what's due, every day 🌱 Add Your First Colony 🧪 Try With Sample Colonies 📦 Add Several Bins At Once Colonies Today Log Money More
+
+[log] Log 🔍 📝 Nothing Logged Yet Misting, feeding, counts, splits, sales and problems you log show here, newest first. 🌱 Add Your First Colony Colonies Today Log Money More
+
+[money] Money 💰 Money In Spent Net This Month In $0 $0 $0 Spent $0 $0 $0 Net $0 $0 $0 This Year In $0 $0 $0 Spent $0 $0 $0 Net $0 $0 $0 Nothing Logged Yet Details › 🧾 Purchase 💵 Sale / Trade 💰 No Money Yet Log what you buy (cultures, supplies, food) and what you sell or trade, and the totals for the month and year show here. 🪲 Breeder Money Money in and out, profit and average price per species › Colonies Today Log Money More
+
+[more] More ⭐ Pro Restore a purchase or see what Pro adds › 🧺 Supplies Keep leaf litter, substrate, moss, calcium and food here, with a low mark. ➕ Add Supply 📖 Species Guide Care for 166 species and morphs › 🔔 Daily Reminder Off › 🧾 Pet Sitter Sheet Feeding days, checks and contacts for whoever looks after your colonies, and Away Dates › Your Data ⬇️ Export CSV of colonies, log and money, or a full backup › 💾 Save A Backup File Everything on this phone, in one file › 📂 Restore From A Backup Replaces what's on this phone › 📱 Phone Data 0 Colonies · 0 Log Entries › Help ✉️ Send Feedback Ideas, questions or something that went wrong › 🔒 Privacy No account, no tracking: your data stays on this
+
+[Add form] Add A Species ✕ Kind Isopods Springtails (Culture) Species (As On The Bin) Rough Count (Optional) Starter Size Starter Price $ Add
+
+[Add form after typing 'dairy cow'] Add A Species ✕ Kind Isopods Springtails (Culture) Species (As On The Bin) 📖 Care from the guide: Dairy Cow (Porcellio laevis). Is this the right species? Dairy Cow (Porcellio laevis) None Of These Rough Count (Optional) Starter Size Starter Price $ Add
+
+toast: ✅ Added Dairy Cow. Care card and targets from the guide (Dairy Cow).
+bin saved: Dairy Cow {"count":"","guide":"laevis-dairy-cow","arrival":"offer"}
+
+[colony popup] 🌘 Dairy Cow ✕ Dairy Cow (Porcellio laevis) · Beginner; fast breeding 💧 Misted + Fed 🍤 Protein 🦴 Calcium 💵 Sale Status Count — Misted + Fed ✅ Tended · Due In 7d Protein Due In 14d Calcium Due In 30d Litter / Substrate — Mancae Seen — Problem None Logged Care Targets Medium · 60–85°F Added Dec 24, 2026 Colony Size 📸 Share Colony Log a Count Update now and then to see this colony grow. Weekly Tending ✓ This Wk No Weekly History Yet New Arrival Checklist A few first-month steps to help Dairy Cow settle in, from its guide care. Start Checklist Dismiss Species Guide 📖 Change ✕ Unlink Dairy Cow Porcellio laevis · A morph of Porcellio Laevis Difficulty Beginner Moisture Medium · Half Damp, Half Dry Temperature About 60–85°F Ventilation About High Breeding Fast · About 30–80 Per Brood Adult Size 0.8 in Temperament May Eat Molting Isopods Springtails Good Together Starter Price Under ~$20 (Varies) Black and white patches like a dairy cow. Hardy, fast-breeding, protein-hungry. "About" marks values keepers report differently or that are known only for the genus. Sources: Wikipedia, The Great Invertebrate, Josh's Frogs, The Bio Dude, Reptile Centre · Checked Dec 2026 Care Card ✏️ Edit Care Dairy Cow (Porcellio laevis) Black and white patches like a dairy cow. Hardy, fast-breeding, protein-hungry. Beginner; fast breeding 🌡️ Temperature About 60-85°F. 🗓️ Misting Schedule Weekly: rewe
+
+count toast: ✅ Logged: Dec 24 · Dairy Cow · Count Update 40 · Count Now 40
+[Split form] 🌘 Dairy Cow ✕ Dairy Cow (Porcellio laevis) · Beginner; fast breeding 💧 Misted + Fed 🍤 Protein 🦴 Calcium 💵 Sale Status Count 40 Misted + Fed ✅ Tended · Due In 7d Protein Due In 14d Calcium Due In 30d Litter / Substrate — Mancae Seen — Problem None Logged Care Targets Medium · 60–85°F Added Dec 24, 2026 Colony Size 📸 Share Colony Log a Count Update now and then to see this colony grow. Weekly Tending ✓ This Wk No Weekly History Yet New Arrival Checklist A few first-month steps to help Dairy Cow settle in, from its guide care. Start Checklist Dismiss Species Guide 📖 Change ✕ Unlink Dairy Cow Porcellio laevis · A morph of Porcellio Laevis Difficulty Beginner Moisture Medium · Half Damp, H
+Into options: ➕ New Bin · new name box '' placeholder 'New Bin Name, Like Dairy Cow #2'
+split toast: ⚠️ Type The New Bin's Name
+bins: Dairy Cow=40
+
+[today after] Today 💧 Tend All 🌿 All Caught Up Every colony is tended. Nice work. 🗓️ Coming Up Dec 31 Misting: Dairy Cow 🌡️ Room Temperature Check it against 1 colony's ranges Log Colonies Today Log Money More

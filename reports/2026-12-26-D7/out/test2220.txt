@@ -1,0 +1,39 @@
+ok - added Rubber Ducky #1
+ok - added Rubber Ducky #2
+ok - added Dairy Cow
+ok - Sales Log has 📒 Buyer Book and 📣 Available List
+ok - Top Buyers are buttons, Sam first with $100 (Sam Rivera2 Entries · 20 Isopods$100 | Jo1 Entry · 5 Isopods$0)
+ok - every sale row is a button
+ok - a Top Buyer opens their page
+ok - their history: both sales (names matched loosely)
+ok - their totals: 2 entries, 20 isopods, $100
+ok - toast: ⏳ Sam Rivera Is Waiting For Rubber Ducky (10)
+ok - the want shows on their page
+ok - How Many must be a number
+ok - note saved with a toast
+ok - buyers.json on the phone ({"v":1,"b":{"sam rivera":{"name":"Sam Rivera","note":"Pays fast. Ships to Ohio.","wants":[{"id":"wmy1e4idl","what":"Rubber Ducky","at":"2026-12-24","n":10},{"id":"wmy1e4im3","what":"Dairy Cow","at":"2026-12-24"}]}}})
+ok - the note isn't in any synced list
+ok - Back from a buyer goes to the Sales Log
+ok - the Sales Log shows the waitlist
+ok - Back again closes it
+ok - ⏳ 1 Waiting on a bin of the line, with who
+ok - the chip is a button
+ok - the chip opens that line's waitlist only
+ok - and on to the buyer
+ok - Back: the line's waitlist
+ok - Back again: the colony page it came from
+ok - Buyer Book lists everyone (Jo from a trade)
+ok - someone new is added and opened (✅ Added Pat Lee To The Buyer Book · Waiting For Rubber Ducky)
+ok - ✕ goes back like Back
+ok - ✕ again: the Sales Log
+ok - and its ✕ closes
+ok - ⏳ 2 Waiting with two buyers
+ok - Remove takes it off
+ok - Undo puts it back
+ok - the backup file has the Buyer Book
+ok - a backup's Buyer Book reads back
+ok - an older backup (no Buyer Book) still loads, with none
+ok - restore replaces the Buyer Book ({"v":1,"b":{"kim":{"name":"Kim","wants":[{"id":"w1","what":"Dairy Cow","at":"2026-12-01"}]}}})
+ok - Undo Restore brings the phone's back (↩️ Undone: Your Data Is Back As It Was)
+ok - norm drops empty buyers and bad wants
+test2220: all passed

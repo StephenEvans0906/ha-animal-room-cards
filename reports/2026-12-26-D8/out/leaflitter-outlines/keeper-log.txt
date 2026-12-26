@@ -1,0 +1,102 @@
+        # Log
+        [Search]
+        [Log Something]
+            Dec 24 · Porcellio Laevis Dairy Cow V · Added
+            [Edit Dec 24 · Porcellio Laevis Dairy Cow V · Added]
+            [Delete Dec 24 · Porcellio Laevis Dairy Cow V · Added]
+            Dec 24 · Porcellionides Pruinosus Powder Orange U · Added
+            [Edit Dec 24 · Porcellionides Pruinosus Powder Orange U · Added]
+            [Delete Dec 24 · Porcellionides Pruinosus Powder Orange U · Added]
+            Dec 24 · Porcellio Dilatatus Giant Canyon T · Added
+            [Edit Dec 24 · Porcellio Dilatatus Giant Canyon T · Added]
+            [Delete Dec 24 · Porcellio Dilatatus Giant Canyon T · Added]
+            Dec 24 · Armadillidium Maculatum S · Added
+            [Edit Dec 24 · Armadillidium Maculatum S · Added]
+            [Delete Dec 24 · Armadillidium Maculatum S · Added]
+            Dec 24 · Cubaris Murina Papaya R · Added
+            [Edit Dec 24 · Cubaris Murina Papaya R · Added]
+            [Delete Dec 24 · Cubaris Murina Papaya R · Added]
+            Dec 24 · Porcellio Scaber Orange Q · Added
+            [Edit Dec 24 · Porcellio Scaber Orange Q · Added]
+            [Delete Dec 24 · Porcellio Scaber Orange Q · Added]
+            Dec 24 · Armadillidium Vulgare Magic Potion P · Added
+            [Edit Dec 24 · Armadillidium Vulgare Magic Potion P · Added]
+            [Delete Dec 24 · Armadillidium Vulgare Magic Potion P · Added]
+            Dec 24 · Porcellio Laevis Dairy Cow O · Added
+            [Edit Dec 24 · Porcellio Laevis Dairy Cow O · Added]
+            [Delete Dec 24 · Porcellio Laevis Dairy Cow O · Added]
+            Dec 24 · Porcellionides Pruinosus Powder Orange N · Added
+            [Edit Dec 24 · Porcellionides Pruinosus Powder Orange N · Added]
+            [Delete Dec 24 · Porcellionides Pruinosus Powder Orange N · Added]
+            Dec 24 · Porcellio Dilatatus Giant Canyon M · Added
+            [Edit Dec 24 · Porcellio Dilatatus Giant Canyon M · Added]
+            [Delete Dec 24 · Porcellio Dilatatus Giant Canyon M · Added]
+            Dec 24 · Armadillidium Maculatum L · Added
+            [Edit Dec 24 · Armadillidium Maculatum L · Added]
+            [Delete Dec 24 · Armadillidium Maculatum L · Added]
+            Dec 24 · Cubaris Murina Papaya K · Added
+            [Edit Dec 24 · Cubaris Murina Papaya K · Added]
+            [Delete Dec 24 · Cubaris Murina Papaya K · Added]
+            Dec 24 · Porcellio Scaber Orange J · Added
+            [Edit Dec 24 · Porcellio Scaber Orange J · Added]
+            [Delete Dec 24 · Porcellio Scaber Orange J · Added]
+            Dec 24 · Armadillidium Vulgare Magic Potion I · Added
+            [Edit Dec 24 · Armadillidium Vulgare Magic Potion I · Added]
+            [Delete Dec 24 · Armadillidium Vulgare Magic Potion I · Added]
+            Dec 24 · Porcellio Laevis Dairy Cow H · Added
+            [Edit Dec 24 · Porcellio Laevis Dairy Cow H · Added]
+            [Delete Dec 24 · Porcellio Laevis Dairy Cow H · Added]
+            Dec 24 · Porcellionides Pruinosus Powder Orange G · Added
+            [Edit Dec 24 · Porcellionides Pruinosus Powder Orange G · Added]
+            [Delete Dec 24 · Porcellionides Pruinosus Powder Orange G · Added]
+            Dec 24 · Porcellio Dilatatus Giant Canyon F · Added
+            [Edit Dec 24 · Porcellio Dilatatus Giant Canyon F · Added]
+            [Delete Dec 24 · Porcellio Dilatatus Giant Canyon F · Added]
+            Dec 24 · Armadillidium Maculatum E · Added
+            [Edit Dec 24 · Armadillidium Maculatum E · Added]
+            [Delete Dec 24 · Armadillidium Maculatum E · Added]
+            Dec 24 · Cubaris Murina Papaya D · Added
+            [Edit Dec 24 · Cubaris Murina Papaya D · Added]
+            [Delete Dec 24 · Cubaris Murina Papaya D · Added]
+            Dec 24 · Porcellio Scaber Orange C · Added
+            [Edit Dec 24 · Porcellio Scaber Orange C · Added]
+            [Delete Dec 24 · Porcellio Scaber Orange C · Added]
+            Dec 24 · Armadillidium Vulgare Magic Potion B · Added
+            [Edit Dec 24 · Armadillidium Vulgare Magic Potion B · Added]
+            [Delete Dec 24 · Armadillidium Vulgare Magic Potion B · Added]
+            Dec 24 · Porcellio Laevis Dairy Cow A · Added
+            [Edit Dec 24 · Porcellio Laevis Dairy Cow A · Added]
+            [Delete Dec 24 · Porcellio Laevis Dairy Cow A · Added]
+            Dec 24 · Dairy Cow · Sold 10 · · → Local Expo
+            $35
+            [Edit Dec 24 · Dairy Cow · Sold 10 · $35 · → Local Expo]
+            [Delete Dec 24 · Dairy Cow · Sold 10 · $35 · → Local Expo]
+            Dec 24 · General · Bought · · Leaf Litter
+            $12.99
+            [Edit Dec 24 · General · Bought · $12.99 · Leaf Litter]
+            [Delete Dec 24 · General · Bought · $12.99 · Leaf Litter]
+            Dec 24 · Powder Orange · Calcium
+            [Edit Dec 24 · Powder Orange · Calcium]
+            [Delete Dec 24 · Powder Orange · Calcium]
+            Dec 24 · Dairy Cow · Protein
+            [Edit Dec 24 · Dairy Cow · Protein]
+            [Delete Dec 24 · Dairy Cow · Protein]
+            Dec 24 · Dairy Cow · Mancae Spotted
+            [Edit Dec 24 · Dairy Cow · Mancae Spotted]
+            [Delete Dec 24 · Dairy Cow · Mancae Spotted]
+            Dec 24 · Powder Orange · Added · ~20-30
+            [Edit Dec 24 · Powder Orange · Added · ~20-30]
+            [Delete Dec 24 · Powder Orange · Added · ~20-30]
+            Dec 24 · Dairy Cow · Added · ~60
+            [Edit Dec 24 · Dairy Cow · Added · ~60]
+            [Delete Dec 24 · Dairy Cow · Added · ~60]
+            Dec 24 · Rubber Ducky · Added · ~24
+            [Edit Dec 24 · Rubber Ducky · Added · ~24]
+            [Delete Dec 24 · Rubber Ducky · Added · ~24]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+  ✅ Added Porcellio Laevis Dairy Cow V. Care card and targets from the guide (Dairy Cow).
+[input: ]

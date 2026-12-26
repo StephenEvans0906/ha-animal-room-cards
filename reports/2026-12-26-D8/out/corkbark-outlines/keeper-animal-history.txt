@@ -1,0 +1,70 @@
+      [Back]
+      # Sample: Noodle
+        [Share Sample: Noodle]
+        [Edit Sample: Noodle]
+        [📷 Add A Photo]
+      Feed Overdue Since Dec 22
+      Ball Python · Male
+        [Fed]
+        [Refused]
+        [Weigh]
+        [Shed]
+        [In Blue]
+        [Care]
+        [Temp / RH]
+        [Note]
+        [More]
+        [tab: Overview]
+        [tab: Growth]
+        [tab: History (selected)]
+        [tab: Photos]
+        [tab: Details]
+      Dec 22
+            Weighed
+            · 395 g (13.9 oz)
+            [Edit Entry]
+            [Delete Entry]
+      Dec 21
+            Shed
+            · Complete (One Piece)
+            [Edit Entry]
+            [Delete Entry]
+      Dec 16
+            In Blue
+            [Edit Entry]
+            [Delete Entry]
+      Dec 15
+            Refused
+            · Small Rat
+            [Edit Entry]
+            [Delete Entry]
+      Dec 8
+            Fed
+            · Small Rat
+            [Edit Entry]
+            [Delete Entry]
+      Nov 24
+            Weighed
+            · 352 g (12.4 oz)
+            [Edit Entry]
+            [Delete Entry]
+      Oct 25
+            Weighed
+            · 310 g (10.9 oz)
+            [Edit Entry]
+            [Delete Entry]
+      Jun 7
+            Purchase
+            · Ball Python
+            −$120
+            [Edit Entry]
+            [Delete Entry]
+    [Animals]
+    [Today 17 due]
+    [Log]
+    [Money]
+    [More]
+  ✅ Added Pepper
+  [Undo]
+[input: ]
+[input: ]

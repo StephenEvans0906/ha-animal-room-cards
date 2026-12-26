@@ -1,0 +1,13 @@
+Siphon: where each marker shows up
+
+  Share Tank facts (272 chars): none
+  Tank Journal (built document) (18531 chars): seller
+  Tank Journal PDF (13281 chars): seller
+  Widget file (0 chars): none
+  (problem report) (7 chars): none
+  Problem report: scrubbed error text (62 chars): none
+  HA sync: log list (owner only) (1218 chars): buyer, saleNote, seller, buyNote
+  Toasts (0 chars): none
+  Console (0 chars): none
+
+  the journal's line with the seller: …:"20","size":9.2,"bold":false,"color":"#13262D","align":"right","ls":0},{"t":"text","x":368,"y":390.11199999999997,"s":"Zqseller Ames","size":9.2,"bold":false,"…

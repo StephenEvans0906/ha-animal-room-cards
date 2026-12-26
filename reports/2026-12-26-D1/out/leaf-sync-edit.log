@@ -1,0 +1,5 @@
+phone 1 after Edit Bin: {"line":"Line A","gen":"F2","selFor":"High White"} | ✅ Saved: Dairy Cow #1
+phone 2 after Edit Bin: {"notes":"moved to the top shelf"} | ✅ Saved: Dairy Cow #1
+syncs: done done done done
+after the syncs: phone 1 {} | phone 2 {} | HA {}
+FAIL: phone 1's Line, Generation and Selected For are gone on both phones and in Home Assistant; only phone 2's note is kept

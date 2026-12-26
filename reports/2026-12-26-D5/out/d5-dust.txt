@@ -1,0 +1,13 @@
+     Leopard Gecko: guide leopard-gecko (diet "Insects"), group lizard, Prey box after the guide fill "" → Food picks [], Dusting []
+FAIL Leopard Gecko from the guide: the Fed sheet has Dusting chips
+     Crested Gecko: guide crested-gecko (diet "Fruit Diet And Insects"), group lizard, Prey box after the guide fill "" → Food picks [Salad, Collards, Squash, CGD, Fruit, Fruit Flies, Springtails, Crickets, Dubia Roaches, Black Soldier Fly Larvae, Mealworms, Isopods, Nightcrawlers, Fruit Diet], Dusting [Plain, Calcium, Calcium + D3, Multivitamin]
+ok   Crested Gecko from the guide: the Fed sheet has Dusting chips
+     Bearded Dragon: guide bearded-dragon (diet "Omnivore"), group lizard, Prey box after the guide fill "" → Food picks [Salad, Collards, Squash, CGD, Fruit, Fruit Flies, Springtails, Crickets, Dubia Roaches, Black Soldier Fly Larvae, Mealworms, Isopods, Nightcrawlers, Fruit Diet], Dusting [Plain, Calcium, Calcium + D3, Multivitamin]
+     Veiled Chameleon: guide veiled-chameleon (diet "Insects"), group lizard, Prey box after the guide fill "" → Food picks [], Dusting []
+FAIL Veiled Chameleon from the guide: the Fed sheet has Dusting chips
+     Blue Poison Dart Frog: guide blue-poison-dart-frog (diet "Insects"), group amphibian, Prey box after the guide fill "" → Food picks [Fruit Flies, Springtails, Crickets, Dubia Roaches, Black Soldier Fly Larvae, Mealworms, Isopods, Nightcrawlers, Fruit Diet], Dusting [Plain, Calcium, Calcium + D3, Multivitamin]
+ok   Blue Poison Dart Frog from the guide: the Fed sheet has Dusting chips
+ok   control: a Leopard Gecko with Prey 'Crickets' typed gets the Dusting chips
+ok   no thrown errors
+
+2 FAIL / 6 checks

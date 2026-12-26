@@ -1,0 +1,18 @@
+     import sheet: Import A Spreadsheet✕animals.csv🦎 A List Of Animals🦎 3 New Animals: Лиза, Боб, КузяColumns Read: Name, SpeciesAdds to what's on this phone; nothing is replace
+     toast: ✅ Imported 3 Animals
+     records: Лиза=animal_1798124400 , Боб=animal_1798124400_1798124400 , Кузя=animal_1798124400_1798124400
+FAIL three imported animals with Cyrillic names get three different ids :: Лиза=animal_1798124400 , Боб=animal_1798124400_1798124400 , Кузя=animal_1798124400_1798124400
+     Animals screen shows: 🐍ЛизаBall PythonNo Feeds Logg | 🐍БобCorn SnakeNo Feeds Logged | 🦎КузяLeopard GeckoNo Feeds Lo
+ok   the Animals screen shows all three :: 3
+     tapping Кузя opens: Кузя
+ok   Кузя's label opens Кузя :: opens Кузя
+FAIL tapping Боб's card opens Боб :: opens Кузя
+     Fed from that page: ✅ Logged: Кузя Fed
+     feed entries' animalId: animal_1798124400_1798124400
+     cards after the feed: 🐍ЛизаBall PythonNo Feeds Logged Yet› | 🐍БобCorn SnakeNext Feed Dec 31› | 🦎КузяLeopard GeckoNext Feed Dec 31›
+FAIL the feed shows on one card only :: 🐍ЛизаBall PythonNo Feeds Logged Yet› | 🐍БобCorn SnakeNext Feed Dec 31› | 🦎КузяLeopard GeckoNext Feed Dec 31›
+     added by hand in one second: 🐍=animal_1798124400 , 🦎=animal_1798124400_1798124400 , 🐸=animal_1798124400_1798124400
+FAIL three emoji-named animals added in one second: three ids :: 🐍=animal_1798124400 , 🦎=animal_1798124400_1798124400 , 🐸=animal_1798124400_1798124400
+
+4 FAIL / 6 checks
+

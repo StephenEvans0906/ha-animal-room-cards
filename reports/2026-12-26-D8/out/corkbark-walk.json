@@ -1,0 +1,775 @@
+{
+ "_skipped": [
+  "keeper:care-guide-page",
+  "keeper:for-sale",
+  "keeper:print-label"
+ ],
+ "empty:welcome": {
+  "top": "(page)",
+  "controls": 10,
+  "words": 74,
+  "lines": 19,
+  "a11y": [],
+  "headings": [
+   "h1 Corkbark",
+   "h2 Welcome To Corkbark"
+  ],
+  "ms": 472
+ },
+ "empty:welcome-add": {
+  "top": "div.sheet \"Add An Animal✕NameSpecies (Optional: typ\"",
+  "controls": 20,
+  "words": 85,
+  "lines": 32,
+  "a11y": [],
+  "headings": [
+   "h2 Add An Animal"
+  ],
+  "ms": 667
+ },
+ "empty:today-empty": {
+  "top": "(page)",
+  "controls": 8,
+  "words": 33,
+  "lines": 12,
+  "a11y": [],
+  "headings": [
+   "h1 Today",
+   "h2 Nothing To Do Yet"
+  ],
+  "ms": 540
+ },
+ "empty:log-empty": {
+  "top": "(page)",
+  "controls": 18,
+  "words": 42,
+  "lines": 22,
+  "a11y": [],
+  "headings": [
+   "h1 Log",
+   "h2 Nothing Logged Yet"
+  ],
+  "ms": 563
+ },
+ "empty:money-empty": {
+  "top": "(page)",
+  "controls": 10,
+  "words": 70,
+  "lines": 36,
+  "a11y": [],
+  "headings": [
+   "h1 Money",
+   "h2 Transactions",
+   "h2 No Money Logged Yet"
+  ],
+  "ms": 676
+ },
+ "one:animals": {
+  "top": "(page)",
+  "controls": 18,
+  "words": 60,
+  "lines": 22,
+  "a11y": [],
+  "headings": [
+   "h1 Corkbark"
+  ],
+  "ms": 481
+ },
+ "one:today": {
+  "top": "(page)",
+  "controls": 10,
+  "words": 27,
+  "lines": 15,
+  "a11y": [],
+  "headings": [
+   "h1 Today",
+   "h2 All Caught Up"
+  ],
+  "ms": 551
+ },
+ "one:log": {
+  "top": "(page)",
+  "controls": 20,
+  "words": 46,
+  "lines": 25,
+  "a11y": [],
+  "headings": [
+   "h1 Log",
+   "h2 Nothing Logged Yet"
+  ],
+  "ms": 582
+ },
+ "one:more": {
+  "top": "(page)",
+  "controls": 24,
+  "words": 163,
+  "lines": 32,
+  "a11y": [],
+  "headings": [
+   "h1 More",
+   "h2 Your Room",
+   "h2 Guides & Printouts",
+   "h2 App",
+   "h2 More From One More Tank Studio"
+  ],
+  "ms": 719
+ },
+ "keeper:animals": {
+  "top": "(page)",
+  "controls": 34,
+  "words": 219,
+  "lines": 42,
+  "a11y": [],
+  "headings": [
+   "h1 Corkbark",
+   "h2 🐍 Snakes",
+   "h2 🦎 Lizards",
+   "h2 🐸 Amphibians",
+   "h2 🐾 Other"
+  ],
+  "ms": 701
+ },
+ "keeper:today": {
+  "top": "(page)",
+  "controls": 60,
+  "words": 178,
+  "lines": 65,
+  "a11y": [],
+  "headings": [
+   "h1 Today",
+   "h2 Needs Doing"
+  ],
+  "ms": 789
+ },
+ "keeper:log": {
+  "top": "(page)",
+  "controls": 58,
+  "words": 263,
+  "lines": 115,
+  "a11y": [],
+  "headings": [
+   "h1 Log"
+  ],
+  "ms": 796
+ },
+ "keeper:money": {
+  "top": "(page)",
+  "controls": 12,
+  "words": 58,
+  "lines": 40,
+  "a11y": [],
+  "headings": [
+   "h1 Money",
+   "h2 Transactions"
+  ],
+  "ms": 589
+ },
+ "keeper:more": {
+  "top": "(page)",
+  "controls": 23,
+  "words": 157,
+  "lines": 31,
+  "a11y": [],
+  "headings": [
+   "h1 More",
+   "h2 Your Room",
+   "h2 Guides & Printouts",
+   "h2 App",
+   "h2 More From One More Tank Studio"
+  ],
+  "ms": 717
+ },
+ "keeper:search": {
+  "top": "div.sheet \"Search✕SearchAnimals, log entries, notes\"",
+  "controls": 2,
+  "words": 10,
+  "lines": 5,
+  "a11y": [],
+  "headings": [
+   "h2 Search"
+  ],
+  "ms": 620
+ },
+ "keeper:add-animal": {
+  "top": "div.sheet \"Add An Animal✕NameSpecies (Optional: typ\"",
+  "controls": 20,
+  "words": 85,
+  "lines": 32,
+  "a11y": [],
+  "headings": [
+   "h2 Add An Animal"
+  ],
+  "ms": 749
+ },
+ "keeper:log-sheet": {
+  "top": "div.sheet \"Log For Sample: Mango✕AnimalSample: Mang\"",
+  "controls": 35,
+  "words": 75,
+  "lines": 46,
+  "a11y": [],
+  "headings": [
+   "h2 Log For Sample: Mango"
+  ],
+  "ms": 733
+ },
+ "keeper:animal": {
+  "top": "(page)",
+  "controls": 28,
+  "words": 170,
+  "lines": 63,
+  "a11y": [],
+  "headings": [
+   "h1 Sample: Noodle",
+   "h2 Prey Size",
+   "h2 Weight",
+   "h2 Sheds"
+  ],
+  "ms": 720
+ },
+ "keeper:animal-growth": {
+  "top": "(page)",
+  "controls": 30,
+  "words": 135,
+  "lines": 45,
+  "a11y": [],
+  "headings": [
+   "h1 Sample: Noodle",
+   "h2 Weight",
+   "h2 Sheds",
+   "h2 Feedings A Month"
+  ],
+  "ms": 922
+ },
+ "keeper:animal-history": {
+  "top": "(page)",
+  "controls": 42,
+  "words": 130,
+  "lines": 70,
+  "a11y": [],
+  "headings": [
+   "h1 Sample: Noodle"
+  ],
+  "ms": 919
+ },
+ "keeper:animal-photos": {
+  "top": "(page)",
+  "controls": 27,
+  "words": 87,
+  "lines": 33,
+  "a11y": [],
+  "headings": [
+   "h1 Sample: Noodle",
+   "h2 No Photos Yet"
+  ],
+  "ms": 794
+ },
+ "keeper:animal-details": {
+  "top": "(page)",
+  "controls": 35,
+  "words": 126,
+  "lines": 61,
+  "a11y": [],
+  "headings": [
+   "h1 Sample: Noodle"
+  ],
+  "ms": 844
+ },
+ "keeper:edit-animal": {
+  "top": "div.sheet \"Edit Sample: Noodle✕NameSpecies (Optiona\"",
+  "controls": 62,
+  "words": 308,
+  "lines": 132,
+  "a11y": [],
+  "headings": [
+   "h2 Edit Sample: Noodle",
+   "h2 Care Schedule (Every N Days, Optional)",
+   "h2 Targets (Optional)",
+   "h2 Gear (Optional)",
+   "h2 Quarantine (Optional)"
+  ],
+  "ms": 1148
+ },
+ "keeper:log-weight": {
+  "top": "div.sheet \"Log For Sample: Noodle✕AnimalSample: Man\"",
+  "controls": 23,
+  "words": 60,
+  "lines": 33,
+  "a11y": [],
+  "headings": [
+   "h2 Log For Sample: Noodle"
+  ],
+  "ms": 839
+ },
+ "keeper:log-shed": {
+  "top": "div.sheet \"Log For Sample: Noodle✕AnimalSample: Man\"",
+  "controls": 25,
+  "words": 61,
+  "lines": 32,
+  "a11y": [],
+  "headings": [
+   "h2 Log For Sample: Noodle"
+  ],
+  "ms": 889
+ },
+ "keeper:log-refuse": {
+  "top": "div.sheet \"Log For Sample: Noodle✕AnimalSample: Man\"",
+  "controls": 23,
+  "words": 56,
+  "lines": 33,
+  "a11y": [],
+  "headings": [
+   "h2 Log For Sample: Noodle"
+  ],
+  "ms": 830
+ },
+ "keeper:log-care": {
+  "top": "div.sheet \"Log For Sample: Noodle✕AnimalSample: Man\"",
+  "controls": 22,
+  "words": 62,
+  "lines": 29,
+  "a11y": [],
+  "headings": [
+   "h2 Log For Sample: Noodle"
+  ],
+  "ms": 834
+ },
+ "keeper:log-reading": {
+  "top": "div.sheet \"Log For Sample: Noodle✕AnimalSample: Man\"",
+  "controls": 25,
+  "words": 71,
+  "lines": 37,
+  "a11y": [],
+  "headings": [
+   "h2 Log For Sample: Noodle"
+  ],
+  "ms": 853
+ },
+ "keeper:log-note": {
+  "top": "div.sheet \"Log For Sample: Noodle✕AnimalSample: Man\"",
+  "controls": 21,
+  "words": 50,
+  "lines": 27,
+  "a11y": [],
+  "headings": [
+   "h2 Log For Sample: Noodle"
+  ],
+  "ms": 801
+ },
+ "keeper:log-more": {
+  "top": "div.sheet \"Log For Sample: Noodle✕AnimalSample: Man\"",
+  "controls": 23,
+  "words": 56,
+  "lines": 33,
+  "a11y": [],
+  "headings": [
+   "h2 Log For Sample: Noodle"
+  ],
+  "ms": 836
+ },
+ "keeper:share-card": {
+  "top": "(page)",
+  "controls": 28,
+  "words": 170,
+  "lines": 63,
+  "a11y": [],
+  "headings": [
+   "h1 Sample: Noodle",
+   "h2 Prey Size",
+   "h2 Weight",
+   "h2 Sheds"
+  ],
+  "ms": 871
+ },
+ "keeper:photo-source": {
+  "top": "div.sheet \"Add A Photo✕📷 Take Photo🖼️ Choose From\"",
+  "controls": 4,
+  "words": 12,
+  "lines": 5,
+  "a11y": [],
+  "headings": [
+   "h2 Add A Photo"
+  ],
+  "ms": 749
+ },
+ "keeper:guide-sheet": {
+  "top": "(page)",
+  "controls": 28,
+  "words": 170,
+  "lines": 63,
+  "a11y": [],
+  "headings": [
+   "h1 Sample: Noodle",
+   "h2 Prey Size",
+   "h2 Weight",
+   "h2 Sheds"
+  ],
+  "ms": 852
+ },
+ "keeper:vet-sheet": {
+  "top": "(page)",
+  "controls": 35,
+  "words": 126,
+  "lines": 61,
+  "a11y": [],
+  "headings": [
+   "h1 Sample: Noodle"
+  ],
+  "ms": 1027
+ },
+ "keeper:edit-log": {
+  "top": "div.sheet \"Edit Sample: Noodle · Weighed✕Weight (g)\"",
+  "controls": 7,
+  "words": 17,
+  "lines": 14,
+  "a11y": [],
+  "headings": [
+   "h2 Edit Sample: Noodle · Weighed"
+  ],
+  "ms": 997
+ },
+ "keeper:care-guide": {
+  "top": "(page)",
+  "controls": 11,
+  "words": 58,
+  "lines": 16,
+  "a11y": [],
+  "headings": [
+   "h1 Care Guide"
+  ],
+  "ms": 709
+ },
+ "keeper:care-guide-page": {
+  "skipped": "couldn't reach it"
+ },
+ "keeper:freezer": {
+  "top": "(page)",
+  "controls": 12,
+  "words": 78,
+  "lines": 19,
+  "a11y": [],
+  "headings": [
+   "h1 Freezer & Feeders",
+   "h2 No Feeder Sizes Yet",
+   "h2 Live Cultures"
+  ],
+  "ms": 718
+ },
+ "keeper:freezer-add": {
+  "top": "div.sheet \"Add A Feeder Size✕NameWarn At (Optional)\"",
+  "controls": 7,
+  "words": 36,
+  "lines": 16,
+  "a11y": [],
+  "headings": [
+   "h2 Add A Feeder Size"
+  ],
+  "ms": 948
+ },
+ "keeper:culture-add": {
+  "top": "div.sheet \"Add A Culture✕WhatFruit FliesSpringtails\"",
+  "controls": 15,
+  "words": 58,
+  "lines": 25,
+  "a11y": [],
+  "headings": [
+   "h2 Add A Culture"
+  ],
+  "ms": 949
+ },
+ "keeper:vet-info": {
+  "top": "div.sheet \"Vet✕Clinic Or Vet's NamePhoneOne vet for\"",
+  "controls": 6,
+  "words": 42,
+  "lines": 12,
+  "a11y": [],
+  "headings": [
+   "h2 Vet"
+  ],
+  "ms": 963
+ },
+ "keeper:log-vet-fecal": {
+  "top": "div.sheet \"Log For Sample: Noodle✕AnimalSample: Man\"",
+  "controls": 26,
+  "words": 63,
+  "lines": 36,
+  "a11y": [],
+  "headings": [
+   "h2 Log For Sample: Noodle"
+  ],
+  "ms": 1255
+ },
+ "keeper:log-fed-dusting": {
+  "top": "div.sheet \"Log For Sample: Azul✕AnimalSample: Mango\"",
+  "controls": 33,
+  "words": 73,
+  "lines": 44,
+  "a11y": [],
+  "headings": [
+   "h2 Log For Sample: Azul"
+  ],
+  "ms": 1012
+ },
+ "keeper:supplies": {
+  "top": "(page)",
+  "controls": 11,
+  "words": 46,
+  "lines": 16,
+  "a11y": [],
+  "headings": [
+   "h1 Supplies",
+   "h2 No Supplies Yet"
+  ],
+  "ms": 708
+ },
+ "keeper:supplies-add": {
+  "top": "div.sheet \"Add A Supply✕NameExpires (Optional)Cance\"",
+  "controls": 5,
+  "words": 10,
+  "lines": 9,
+  "a11y": [],
+  "headings": [
+   "h2 Add A Supply"
+  ],
+  "ms": 907
+ },
+ "keeper:breeding": {
+  "top": "(page)",
+  "controls": 13,
+  "words": 62,
+  "lines": 18,
+  "a11y": [],
+  "headings": [
+   "h1 Breeding",
+   "h2 No Breeding Logged Yet"
+  ],
+  "ms": 713
+ },
+ "keeper:breeding-pair": {
+  "top": "div.sheet \"Log Pairing✕FemaleSample: MangoSample: A\"",
+  "controls": 10,
+  "words": 59,
+  "lines": 17,
+  "a11y": [],
+  "headings": [
+   "h2 Log Pairing"
+  ],
+  "ms": 981
+ },
+ "keeper:arrival": {
+  "top": "(page)",
+  "controls": 31,
+  "words": 214,
+  "lines": 42,
+  "a11y": [],
+  "headings": [
+   "h1 Pip",
+   "h2 📋 New Arrival Checklist"
+  ],
+  "ms": 1832
+ },
+ "keeper:sitter": {
+  "top": "div#sitterov \"Pet Sitter Sheet✕ One sheet for whoever \"",
+  "controls": 35,
+  "words": 138,
+  "lines": 56,
+  "a11y": [
+   {
+    "kind": "popup-outside-modal",
+    "msg": "aria-modal popup, but 20 controls outside it are drawn and not inert/hidden (TalkBack may still reach them; anything visibly part of the popup is not announced as in it)",
+    "el": "button \"🧊Freezer & FeedersNo Feeder Sizes Yet›\""
+   }
+  ],
+  "headings": [
+   "h1 More",
+   "h2 Your Room",
+   "h2 Guides & Printouts",
+   "h2 App",
+   "h2 More From One More Tank Studio",
+   "h1 Pet Sitter Sheet",
+   "h2 Dates Away",
+   "h2 Include",
+   "h2 Contacts",
+   "h2 Notes For The Sitter",
+   "h2 Preview",
+   "h2 Share"
+  ],
+  "ms": 885
+ },
+ "keeper:archived": {
+  "top": "(page)",
+  "controls": 8,
+  "words": 34,
+  "lines": 13,
+  "a11y": [],
+  "headings": [
+   "h1 Archived Animals",
+   "h2 Nothing Archived"
+  ],
+  "ms": 714
+ },
+ "keeper:settings": {
+  "top": "(page)",
+  "controls": 27,
+  "words": 125,
+  "lines": 41,
+  "a11y": [],
+  "headings": [
+   "h1 Settings",
+   "h2 Feeding Day",
+   "h2 After A Refusal",
+   "h2 Daily Reminder",
+   "h2 Payday",
+   "h2 Units"
+  ],
+  "ms": 764
+ },
+ "keeper:backup": {
+  "top": "(page)",
+  "controls": 14,
+  "words": 131,
+  "lines": 25,
+  "a11y": [],
+  "headings": [
+   "h1 Backup & Restore",
+   "h2 Save A Backup",
+   "h2 Spreadsheets",
+   "h2 Add From A File",
+   "h2 Restore"
+  ],
+  "ms": 729
+ },
+ "keeper:pro": {
+  "top": "div.sheet \"Corkbark Pro✕Free keeps up to 5 active a\"",
+  "controls": 2,
+  "words": 41,
+  "lines": 7,
+  "a11y": [],
+  "headings": [
+   "h2 Corkbark Pro"
+  ],
+  "ms": 734
+ },
+ "keeper:money-purchase": {
+  "top": "div.sheet \"Log A Purchase✕WhatCost $How Many (Optio\"",
+  "controls": 16,
+  "words": 47,
+  "lines": 27,
+  "a11y": [],
+  "headings": [
+   "h2 Log A Purchase"
+  ],
+  "ms": 789
+ },
+ "keeper:money-sale": {
+  "top": "div.sheet \"Log A Sale✕WhatPrice $How Many (Optional\"",
+  "controls": 16,
+  "words": 51,
+  "lines": 31,
+  "a11y": [],
+  "headings": [
+   "h2 Log A Sale"
+  ],
+  "ms": 794
+ },
+ "keeper:today-bulk": {
+  "top": "div.sheet \"Feeding: 14 Due✕Each one gets its usual \"",
+  "controls": 17,
+  "words": 93,
+  "lines": 47,
+  "a11y": [],
+  "headings": [
+   "h2 Feeding: 14 Due"
+  ],
+  "ms": 867
+ },
+ "keeper:today-away": {
+  "top": "(page)",
+  "controls": 11,
+  "words": 84,
+  "lines": 20,
+  "a11y": [],
+  "headings": [
+   "h1 Today",
+   "h2 All Caught Up"
+  ],
+  "ms": 524
+ },
+ "keeper:today-welcome-back": {
+  "top": "(page)",
+  "controls": 60,
+  "words": 208,
+  "lines": 69,
+  "a11y": [],
+  "headings": [
+   "h1 Today",
+   "h2 Needs Doing"
+  ],
+  "ms": 713
+ },
+ "keeper:sale-shipping": {
+  "top": "div.sheet \"Log A Sale✕WhatPrice $How Many (Optional\"",
+  "controls": 21,
+  "words": 69,
+  "lines": 42,
+  "a11y": [],
+  "headings": [
+   "h2 Log A Sale"
+  ],
+  "ms": 1015
+ },
+ "keeper:for-sale": {
+  "skipped": "couldn't reach it"
+ },
+ "keeper:print-label": {
+  "skipped": "couldn't reach it"
+ },
+ "keeper:labels-all": {
+  "top": "div.sheet \"Enclosure Labels✕Sample: MangoLeopard Ge\"",
+  "controls": 3,
+  "words": 197,
+  "lines": 6,
+  "a11y": [],
+  "headings": [
+   "h2 Enclosure Labels"
+  ],
+  "ms": 3712
+ },
+ "keeper:outage": {
+  "top": "(page)",
+  "controls": 9,
+  "words": 271,
+  "lines": 30,
+  "a11y": [],
+  "headings": [
+   "h1 Power Outage",
+   "h2 Right Away",
+   "h2 If It Lasts Hours",
+   "h2 🐍🦎 Snakes And Lizards",
+   "h2 🐸 Frogs And Salamanders",
+   "h2 When It's Back"
+  ],
+  "ms": 736
+ },
+ "keeper:archive-why": {
+  "top": "(page)",
+  "controls": 38,
+  "words": 135,
+  "lines": 65,
+  "a11y": [],
+  "headings": [
+   "h1 Sample: Noodle"
+  ],
+  "ms": 1040
+ },
+ "keeper:import-sheet": {
+  "top": "div.sheet \"Import A Spreadsheet✕other-app.csv📓 Fee\"",
+  "controls": 5,
+  "words": 70,
+  "lines": 14,
+  "a11y": [],
+  "headings": [
+   "h2 Import A Spreadsheet"
+  ],
+  "ms": 1030
+ }
+}

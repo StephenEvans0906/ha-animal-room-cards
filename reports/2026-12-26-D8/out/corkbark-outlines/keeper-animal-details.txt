@@ -1,0 +1,61 @@
+      [Back]
+      # Sample: Noodle
+        [Share Sample: Noodle]
+        [Edit Sample: Noodle]
+        [📷 Add A Photo]
+      Feed Overdue Since Dec 22
+      Ball Python · Male
+        [Fed]
+        [Refused]
+        [Weigh]
+        [Shed]
+        [In Blue]
+        [Care]
+        [Temp / RH]
+        [Note]
+        [More]
+        [tab: Overview]
+        [tab: Growth]
+        [tab: History]
+        [tab: Photos]
+        [tab: Details (selected)]
+          Species
+          Ball Python
+          Sex
+          Male
+          Prey
+          Small Rat
+          Life Stage
+          Juvenile
+          Type
+          Snake
+          Feeding
+          Every 7 Days
+          Weight
+          Tracked
+          Day Temp
+          78–82°F
+          Basking Temp
+          88–92°F
+          Day Humidity
+          55–65%
+          Acquired
+          Jun 7, 2026
+      [✏️ Edit Details]
+      [🏥 Add Your Vet's Number]
+      [🩺 Vet Sheet]
+      [💡 Add A UVB Or Heat Bulb]
+      [❄️ Start Brumation]
+      [📷 Add A Photo]
+      [📋 Pet Sitter Sheet]
+      [🗃️ Archive]
+      [🗑️ Delete Animal]
+    [Animals]
+    [Today 17 due]
+    [Log]
+    [Money]
+    [More]
+  ✅ Added Pepper
+  [Undo]
+[input: ]
+[input: ]

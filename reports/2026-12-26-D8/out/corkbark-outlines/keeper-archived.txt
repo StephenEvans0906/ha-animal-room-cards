@@ -1,0 +1,13 @@
+    [Back]
+    # Archived Animals
+      🗃️
+      # Nothing Archived
+      An animal you archive (sold, rehomed or passed away) keeps its history here.
+    [Animals]
+    [Today 17 due]
+    [Log]
+    [Money]
+    [More]
+  ✅ Sitter Details Saved
+[input: ]
+[input: ]

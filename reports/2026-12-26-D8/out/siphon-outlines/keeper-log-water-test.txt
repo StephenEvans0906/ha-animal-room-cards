@@ -1,0 +1,59 @@
+  [Back]
+  [Share Tank]
+  [More Options]
+  # Axolotl Tank
+  40 gal · Amphibian · Since Nov 2025
+  Water Change In 5d
+  [tab: Overview]
+  [tab: Water]
+  [tab: Livestock]
+  [tab: Log (selected)]
+  # Log Something
+  [select: What To Log = Test]
+      Temp (°F)
+      [input: Temp]
+      pH
+      [input: pH]
+      Ammonia (ppm)
+      [input: Ammonia]
+      Nitrite (ppm)
+      [input: Nitrite]
+      Nitrate (ppm)
+      [input: Nitrate]
+      GH (dGH)
+      [input: GH]
+      KH (dKH)
+      [input: KH]
+    Test Timer
+    [1 Min]
+    [3 Min]
+    [5 Min]
+  Note (Optional)
+    [input: Note (Optional)]
+    Date
+      [input: Date = "2026-12-20"]
+    Time
+      [input: Time = "10:02"]
+  [Log]
+  # Recent
+      Dec 18 · Fed
+      [Edit Fri, Dec 18 · Axolotl Tank · Fed]
+      [Delete Fri, Dec 18 · Axolotl Tank · Fed]
+      Dec 18 · Test · Temp 63°F · pH 7.4 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 8 ppm
+      [Edit Fri, Dec 18 · Axolotl Tank · Test]
+      [Delete Fri, Dec 18 · Axolotl Tank · Test]
+      Dec 18 · Water Change · 30%
+      [Edit Fri, Dec 18 · Axolotl Tank · Water Change · 30%]
+      [Delete Fri, Dec 18 · Axolotl Tank · Water Change · 30%]
+      Nov 19 · Purchase · Chiller Fan ·
+        $24
+      [Edit Thu, Nov 19 · Axolotl Tank · Purchase · Chiller Fan · $24]
+      [Delete Thu, Nov 19 · Axolotl Tank · Purchase · Chiller Fan · $24]
+      Nov 2 · Added · Axolotl · 1 ·
+        $45
+      [Edit Mon, Nov 2 · Axolotl Tank · Added · Axolotl · 1 · $45]
+      [Delete Mon, Nov 2 · Axolotl Tank · Added · Axolotl · 1 · $45]
+      Oct 20 · Purchase · Axolotl Pellets ·
+        $16
+      [Edit Tue, Oct 20 · Axolotl Tank · Purchase · Axolotl Pellets · $16]
+      [Delete Tue, Oct 20 · Axolotl Tank · Purchase · Axolotl Pellets · $16]

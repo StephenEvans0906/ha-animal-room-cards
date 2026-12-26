@@ -1,0 +1,818 @@
+{
+ "_skipped": [
+  "keeper:colony-photo",
+  "keeper:today-room-hot",
+  "keeper:room-temp",
+  "keeper:today-away",
+  "keeper:today-back"
+ ],
+ "empty:welcome": {
+  "top": "(page)",
+  "controls": 11,
+  "words": 65,
+  "lines": 17,
+  "a11y": [],
+  "headings": [
+   "h1 Colonies",
+   "h2 Welcome To Leaflitter"
+  ],
+  "ms": 399
+ },
+ "empty:welcome-add": {
+  "top": "div.modal.small \"Add A Species✕ KindIsopodsSpringtails (C\"",
+  "controls": 7,
+  "words": 22,
+  "lines": 13,
+  "a11y": [],
+  "headings": [],
+  "ms": 570
+ },
+ "empty:welcome-bulk": {
+  "top": "div.modal.small \"Add Several Bins✕ KindIsopodsSpringtails\"",
+  "controls": 7,
+  "words": 29,
+  "lines": 14,
+  "a11y": [],
+  "headings": [],
+  "ms": 561
+ },
+ "empty:today-empty": {
+  "top": "(page)",
+  "controls": 7,
+  "words": 31,
+  "lines": 10,
+  "a11y": [],
+  "headings": [
+   "h1 Today",
+   "h2 Nothing Due Yet"
+  ],
+  "ms": 540
+ },
+ "empty:log-empty": {
+  "top": "(page)",
+  "controls": 8,
+  "words": 29,
+  "lines": 11,
+  "a11y": [],
+  "headings": [
+   "h1 Log",
+   "h2 Nothing Logged Yet"
+  ],
+  "ms": 535
+ },
+ "empty:money-empty": {
+  "top": "(page)",
+  "controls": 10,
+  "words": 73,
+  "lines": 13,
+  "a11y": [],
+  "headings": [
+   "h1 Money",
+   "h2 No Money Yet"
+  ],
+  "ms": 610
+ },
+ "one:first-colony": {
+  "top": "(page)",
+  "controls": 14,
+  "words": 81,
+  "lines": 27,
+  "a11y": [],
+  "headings": [
+   "h1 Colonies",
+   "h2 🎉 Rubber Ducky Is In"
+  ],
+  "ms": 439
+ },
+ "one:colonies": {
+  "top": "(page)",
+  "controls": 14,
+  "words": 81,
+  "lines": 27,
+  "a11y": [],
+  "headings": [
+   "h1 Colonies",
+   "h2 🎉 Rubber Ducky Is In"
+  ],
+  "ms": 402
+ },
+ "one:today": {
+  "top": "(page)",
+  "controls": 8,
+  "words": 50,
+  "lines": 17,
+  "a11y": [],
+  "headings": [
+   "h1 Today",
+   "h2 All Caught Up",
+   "h2 🗓️ Coming Up"
+  ],
+  "ms": 574
+ },
+ "one:log": {
+  "top": "(page)",
+  "controls": 10,
+  "words": 30,
+  "lines": 13,
+  "a11y": [],
+  "headings": [
+   "h1 Log"
+  ],
+  "ms": 548
+ },
+ "one:more": {
+  "top": "(page)",
+  "controls": 19,
+  "words": 188,
+  "lines": 27,
+  "a11y": [],
+  "headings": [
+   "h1 More",
+   "h2 🧺 Supplies",
+   "h2 Your Data",
+   "h2 Help",
+   "h2 More From One More Tank Studio"
+  ],
+  "ms": 713
+ },
+ "keeper:colonies": {
+  "top": "(page)",
+  "controls": 38,
+  "words": 473,
+  "lines": 51,
+  "a11y": [],
+  "headings": [
+   "h1 Colonies",
+   "h2 🧪 You're Looking At Sample Colonies"
+  ],
+  "ms": 821
+ },
+ "keeper:today": {
+  "top": "(page)",
+  "controls": 10,
+  "words": 191,
+  "lines": 23,
+  "a11y": [],
+  "headings": [
+   "h1 Today",
+   "h2 🧪 You're Looking At Sample Colonies",
+   "h2 All Caught Up",
+   "h2 🗓️ Coming Up"
+  ],
+  "ms": 588
+ },
+ "keeper:log": {
+  "top": "(page)",
+  "controls": 68,
+  "words": 366,
+  "lines": 102,
+  "a11y": [],
+  "headings": [
+   "h1 Log"
+  ],
+  "ms": 1013
+ },
+ "keeper:money": {
+  "top": "(page)",
+  "controls": 12,
+  "words": 92,
+  "lines": 21,
+  "a11y": [],
+  "headings": [
+   "h1 Money",
+   "h2 Latest"
+  ],
+  "ms": 668
+ },
+ "keeper:more": {
+  "top": "(page)",
+  "controls": 19,
+  "words": 191,
+  "lines": 27,
+  "a11y": [],
+  "headings": [
+   "h1 More",
+   "h2 🧺 Supplies",
+   "h2 Your Data",
+   "h2 Help",
+   "h2 More From One More Tank Studio"
+  ],
+  "ms": 736
+ },
+ "keeper:search": {
+  "top": "div.modal \"🔍 Search✕ Bins, Log Entries And Notes\"",
+  "controls": 2,
+  "words": 8,
+  "lines": 4,
+  "a11y": [
+   {
+    "kind": "label-placeholder",
+    "msg": "only a placeholder names it: Search",
+    "el": "input#sq"
+   }
+  ],
+  "headings": [],
+  "ms": 625
+ },
+ "keeper:add-colony": {
+  "top": "div.modal.small \"Add A Species✕ KindIsopodsSpringtails (C\"",
+  "controls": 7,
+  "words": 22,
+  "lines": 13,
+  "a11y": [],
+  "headings": [],
+  "ms": 677
+ },
+ "keeper:tools": {
+  "top": "div.modal.small \"Colony Tools✕ 📦Add Several BinsA new sp\"",
+  "controls": 6,
+  "words": 84,
+  "lines": 7,
+  "a11y": [],
+  "headings": [],
+  "ms": 700
+ },
+ "keeper:tool-bulk": {
+  "top": "div.modal.small \"Add Several Bins✕ KindIsopodsSpringtails\"",
+  "controls": 7,
+  "words": 29,
+  "lines": 14,
+  "a11y": [],
+  "headings": [],
+  "ms": 949
+ },
+ "keeper:tool-split": {
+  "top": "div.modal.small \"Split Into New Bins✕ FromArmadillidium M\"",
+  "controls": 6,
+  "words": 141,
+  "lines": 13,
+  "a11y": [],
+  "headings": [],
+  "ms": 946
+ },
+ "keeper:tool-cull": {
+  "top": "div.modal.small \"Cull Or Sell Out✕ ColonyArmadillidium Ma\"",
+  "controls": 11,
+  "words": 143,
+  "lines": 18,
+  "a11y": [],
+  "headings": [],
+  "ms": 968
+ },
+ "keeper:tool-sales": {
+  "top": "div.modal.small \"Sales Log✕ 1Sale 10Sold $35Taken In $3.5\"",
+  "controls": 7,
+  "words": 51,
+  "lines": 18,
+  "a11y": [],
+  "headings": [],
+  "ms": 921
+ },
+ "keeper:log-fab": {
+  "top": "div.modal.small \"What Happened?✕ Pick a colony to mist, f\"",
+  "controls": 32,
+  "words": 140,
+  "lines": 34,
+  "a11y": [],
+  "headings": [],
+  "ms": 696
+ },
+ "keeper:room-chart": {
+  "top": "div.modal.small \"Room Over Time✕All ColoniesAbout 99 Now.\"",
+  "controls": 1,
+  "words": 28,
+  "lines": 5,
+  "a11y": [],
+  "headings": [],
+  "ms": 636
+ },
+ "keeper:colony": {
+  "top": "div.modal \"🌙 Armadillidium Maculatum E✕ Zebra (Arm\"",
+  "controls": 23,
+  "words": 355,
+  "lines": 102,
+  "a11y": [
+   {
+    "kind": "label-placeholder",
+    "msg": "only a placeholder names it: New Count",
+    "el": "input#qty"
+   },
+   {
+    "kind": "label-placeholder",
+    "msg": "only a placeholder names it: Note (Optional)",
+    "el": "input#fnote"
+   }
+  ],
+  "headings": [
+   "h2 🌙 Armadillidium Maculatum E",
+   "h3 Status",
+   "h3 Colony Size📸 Share Colony",
+   "h3 Weekly Tending",
+   "h3 New Arrival Checklist",
+   "h3 Species Guide📖 Change ✕ Unlink",
+   "h3 Care Card✏️ Edit Care",
+   "h3 Log Something",
+   "h3 Recent"
+  ],
+  "ms": 946
+ },
+ "keeper:colony-edit": {
+  "top": "div.modal.small \"Edit Armadillidium Maculatum E✕ Name Cou\"",
+  "controls": 19,
+  "words": 67,
+  "lines": 37,
+  "a11y": [],
+  "headings": [
+   "h3 Care Schedule Days · Blank = Default · 0 = None",
+   "h3 Care Targets From The Guide Or Your Own"
+  ],
+  "ms": 986
+ },
+ "keeper:colony-log-mold": {
+  "top": "div.modal \"🌙 Armadillidium Maculatum E✕ Zebra (Arm\"",
+  "controls": 27,
+  "words": 363,
+  "lines": 106,
+  "a11y": [
+   {
+    "kind": "label-placeholder",
+    "msg": "only a placeholder names it: What You Saw / Did",
+    "el": "input#fnote"
+   }
+  ],
+  "headings": [
+   "h2 🌙 Armadillidium Maculatum E",
+   "h3 Status",
+   "h3 Colony Size📸 Share Colony",
+   "h3 Weekly Tending",
+   "h3 New Arrival Checklist",
+   "h3 Species Guide📖 Change ✕ Unlink",
+   "h3 Care Card✏️ Edit Care",
+   "h3 Log Something",
+   "h3 Recent"
+  ],
+  "ms": 1112
+ },
+ "keeper:colony-log-protein": {
+  "top": "div.modal \"🌙 Armadillidium Maculatum E✕ Zebra (Arm\"",
+  "controls": 27,
+  "words": 362,
+  "lines": 106,
+  "a11y": [
+   {
+    "kind": "label-placeholder",
+    "msg": "only a placeholder names it: Note (Optional)",
+    "el": "input#fnote"
+   }
+  ],
+  "headings": [
+   "h2 🌙 Armadillidium Maculatum E",
+   "h3 Status",
+   "h3 Colony Size📸 Share Colony",
+   "h3 Weekly Tending",
+   "h3 New Arrival Checklist",
+   "h3 Species Guide📖 Change ✕ Unlink",
+   "h3 Care Card✏️ Edit Care",
+   "h3 Log Something",
+   "h3 Recent"
+  ],
+  "ms": 1090
+ },
+ "keeper:colony-split-line": {
+  "top": "div.modal \"🌙 Armadillidium Maculatum E✕ Zebra (Arm\"",
+  "controls": 24,
+  "words": 526,
+  "lines": 104,
+  "a11y": [
+   {
+    "kind": "label-placeholder",
+    "msg": "only a placeholder names it: How Many",
+    "el": "input#qty"
+   },
+   {
+    "kind": "label-placeholder",
+    "msg": "only a placeholder names it: Note (Optional)",
+    "el": "input#fnote"
+   }
+  ],
+  "headings": [
+   "h2 🌙 Armadillidium Maculatum E",
+   "h3 Status",
+   "h3 Colony Size📸 Share Colony",
+   "h3 Weekly Tending",
+   "h3 New Arrival Checklist",
+   "h3 Species Guide📖 Change ✕ Unlink",
+   "h3 Care Card✏️ Edit Care",
+   "h3 Log Something",
+   "h3 Recent"
+  ],
+  "ms": 1142
+ },
+ "keeper:colony-photo": {
+  "skipped": "couldn't reach it"
+ },
+ "keeper:colony-share": {
+  "top": "div.modal.small \"Share Colony✕ No photo yet: add one on t\"",
+  "controls": 5,
+  "words": 30,
+  "lines": 8,
+  "a11y": [],
+  "headings": [],
+  "ms": 901
+ },
+ "keeper:colony-guide-pick": {
+  "top": "div.modal.small \"button.grow{height:auto;margin:0}.gchips\"",
+  "controls": 182,
+  "words": 1885,
+  "lines": 185,
+  "a11y": [],
+  "headings": [
+   "h2 Species Guide · Armadillidium Maculatum E",
+   "h3 Your Colonies"
+  ],
+  "ms": 1923
+ },
+ "keeper:colony-edit-care": {
+  "top": "div.modal.small \"Care Card: Armadillidium Maculatum E✕ Sp\"",
+  "controls": 14,
+  "words": 111,
+  "lines": 26,
+  "a11y": [],
+  "headings": [],
+  "ms": 908
+ },
+ "keeper:colony-edit-log": {
+  "top": "div.modal \"🌙 Armadillidium Maculatum E✕ Zebra (Arm\"",
+  "controls": 28,
+  "words": 500,
+  "lines": 112,
+  "a11y": [
+   {
+    "kind": "label-placeholder",
+    "msg": "only a placeholder names it: New Count",
+    "el": "input#qty"
+   },
+   {
+    "kind": "label-placeholder",
+    "msg": "only a placeholder names it: Note (Optional)",
+    "el": "input#fnote"
+   }
+  ],
+  "headings": [
+   "h2 🌙 Armadillidium Maculatum E",
+   "h3 Status",
+   "h3 Colony Size📸 Share Colony",
+   "h3 Weekly Tending",
+   "h3 New Arrival Checklist",
+   "h3 Species Guide📖 Change ✕ Unlink",
+   "h3 Care Card✏️ Edit Care",
+   "h3 Log Something",
+   "h3 Recent"
+  ],
+  "ms": 1278
+ },
+ "keeper:colony-sale": {
+  "top": "div.modal.small \"Sale✕ TypeSoldTraded What How Many Total\"",
+  "controls": 14,
+  "words": 138,
+  "lines": 26,
+  "a11y": [],
+  "headings": [
+   "h2 Sale"
+  ],
+  "ms": 1033
+ },
+ "keeper:colony-sitter": {
+  "top": "div#sitterov \"Pet Sitter Sheet✕ One sheet for whoever \"",
+  "controls": 45,
+  "words": 401,
+  "lines": 67,
+  "a11y": [
+   {
+    "kind": "label-placeholder",
+    "msg": "only a placeholder names it: New Count",
+    "el": "input#qty"
+   },
+   {
+    "kind": "label-placeholder",
+    "msg": "only a placeholder names it: Note (Optional)",
+    "el": "input#fnote"
+   },
+   {
+    "kind": "popup-outside-modal",
+    "msg": "aria-modal popup, but 23 controls outside it are drawn and not inert/hidden (TalkBack may still reach them; anything visibly part of the popup is not announced as in it)",
+    "el": "button#close.x \"✕\""
+   }
+  ],
+  "headings": [
+   "h2 🌙 Armadillidium Maculatum E",
+   "h3 Status",
+   "h3 Colony Size📸 Share Colony",
+   "h3 Weekly Tending",
+   "h3 New Arrival Checklist",
+   "h3 Species Guide📖 Change ✕ Unlink",
+   "h3 Care Card✏️ Edit Care",
+   "h3 Log Something",
+   "h3 Recent",
+   "h1 Pet Sitter Sheet",
+   "h2 Dates Away",
+   "h2 Include",
+   "h2 Contacts",
+   "h2 Notes For The Sitter",
+   "h2 Preview",
+   "h2 Share"
+  ],
+  "ms": 1093
+ },
+ "keeper:colony-label": {
+  "top": "div.modal.small \"Bin Label✕ A 4 × 2 in label with a QR co\"",
+  "controls": 3,
+  "words": 76,
+  "lines": 11,
+  "a11y": [],
+  "headings": [],
+  "ms": 936
+ },
+ "keeper:sales-buyers": {
+  "top": "div.modal.small \"Buyer Book✕Everyone you've sold or trade\"",
+  "controls": 5,
+  "words": 47,
+  "lines": 11,
+  "a11y": [],
+  "headings": [],
+  "ms": 1156
+ },
+ "keeper:sales-buyer": {
+  "top": "div.modal.small \"Local Expo✕1Entry10Isopods$35Paid You Wa\"",
+  "controls": 7,
+  "words": 45,
+  "lines": 21,
+  "a11y": [],
+  "headings": [],
+  "ms": 1186
+ },
+ "keeper:sales-sale": {
+  "top": "div.modal.small \"Sale: Dairy Cow✕DateDec 24BinDairy CowSo\"",
+  "controls": 4,
+  "words": 35,
+  "lines": 18,
+  "a11y": [],
+  "headings": [],
+  "ms": 1114
+ },
+ "keeper:sales-avail": {
+  "top": "div.modal.small \"Available List✕From your live counts. Ea\"",
+  "controls": 10,
+  "words": 75,
+  "lines": 24,
+  "a11y": [],
+  "headings": [],
+  "ms": 1214
+ },
+ "keeper:sale-shipped": {
+  "top": "div.modal.small \"Sale✕ TypeSoldTraded What How Many Total\"",
+  "controls": 18,
+  "words": 155,
+  "lines": 34,
+  "a11y": [],
+  "headings": [
+   "h2 Sale"
+  ],
+  "ms": 1154
+ },
+ "keeper:purchase": {
+  "top": "div.modal.small \"Purchase✕ WhatTotal Paid $How Many (Opti\"",
+  "controls": 12,
+  "words": 145,
+  "lines": 23,
+  "a11y": [],
+  "headings": [
+   "h2 Purchase"
+  ],
+  "ms": 905
+ },
+ "keeper:sale-trade": {
+  "top": "div.modal.small \"Sale✕ TypeSoldTraded What How Many Total\"",
+  "controls": 14,
+  "words": 138,
+  "lines": 26,
+  "a11y": [],
+  "headings": [
+   "h2 Sale"
+  ],
+  "ms": 923
+ },
+ "keeper:money-all": {
+  "top": "div.modal.mmodal \"Money🧾 Purchase💵 Sale⚙✕ ‹December 2026\"",
+  "controls": 32,
+  "words": 77,
+  "lines": 42,
+  "a11y": [
+   {
+    "kind": "aria-ref",
+    "msg": "aria-controls points at missing #msetpanel",
+    "el": "button#msettings.x.mgear \"⚙\""
+   }
+  ],
+  "headings": [
+   "h2 Money"
+  ],
+  "ms": 1136
+ },
+ "keeper:breeder-money": {
+  "top": "div.modal.small \"Breeder Money✕2026All Time $35Money In $\"",
+  "controls": 3,
+  "words": 70,
+  "lines": 36,
+  "a11y": [],
+  "headings": [],
+  "ms": 874
+ },
+ "keeper:pro": {
+  "top": "div.sheet \"⭐ Pro✕Free keeps 3 active colonies with \"",
+  "controls": 2,
+  "words": 50,
+  "lines": 13,
+  "a11y": [
+   {
+    "kind": "popup-outside-modal",
+    "msg": "aria-modal popup, but 18 controls outside it are drawn and not inert/hidden (TalkBack may still reach them; anything visibly part of the popup is not announced as in it)",
+    "el": "button.iso-row \"⭐Pro (Unlocked On This Test Build)Unlimi\""
+   }
+  ],
+  "headings": [
+   "h1 More",
+   "h2 🧺 Supplies",
+   "h2 Your Data",
+   "h2 Help",
+   "h2 More From One More Tank Studio",
+   "h2 ⭐ Pro"
+  ],
+  "ms": 799
+ },
+ "keeper:supply-add": {
+  "top": "div.modal.small \"Add A Supply✕ Name On HandUnit Low AtExp\"",
+  "controls": 11,
+  "words": 22,
+  "lines": 20,
+  "a11y": [],
+  "headings": [],
+  "ms": 841
+ },
+ "keeper:guide": {
+  "top": "div.modal.small \"button.grow{height:auto;margin:0}.gchips\"",
+  "controls": 188,
+  "words": 1948,
+  "lines": 191,
+  "a11y": [],
+  "headings": [
+   "h2 Species Guide",
+   "h3 Your Colonies"
+  ],
+  "ms": 1886
+ },
+ "keeper:guide-page": {
+  "top": "div.modal.small \"button.grow{height:auto;margin:0}.gchips\"",
+  "controls": 11,
+  "words": 352,
+  "lines": 57,
+  "a11y": [],
+  "headings": [
+   "h2 Dairy Cow",
+   "h3 Bin Mates",
+   "h4 Springtails For This Bin",
+   "h4 Keep It In Its Own Bin"
+  ],
+  "ms": 1299
+ },
+ "keeper:reminders": {
+  "top": "div.sheet \"🔔 Daily Reminder✕On days a colony needs\"",
+  "controls": 3,
+  "words": 54,
+  "lines": 7,
+  "a11y": [
+   {
+    "kind": "popup-outside-modal",
+    "msg": "aria-modal popup, but 18 controls outside it are drawn and not inert/hidden (TalkBack may still reach them; anything visibly part of the popup is not announced as in it)",
+    "el": "button.iso-row \"⭐Pro (Unlocked On This Test Build)Unlimi\""
+   }
+  ],
+  "headings": [
+   "h1 More",
+   "h2 🧺 Supplies",
+   "h2 Your Data",
+   "h2 Help",
+   "h2 More From One More Tank Studio",
+   "h2 🔔 Daily Reminder"
+  ],
+  "ms": 816
+ },
+ "keeper:sitter": {
+  "top": "div#sitterov \"Pet Sitter Sheet✕ One sheet for whoever \"",
+  "controls": 45,
+  "words": 401,
+  "lines": 67,
+  "a11y": [
+   {
+    "kind": "popup-outside-modal",
+    "msg": "aria-modal popup, but 18 controls outside it are drawn and not inert/hidden (TalkBack may still reach them; anything visibly part of the popup is not announced as in it)",
+    "el": "button.iso-row \"⭐Pro (Unlocked On This Test Build)Unlimi\""
+   }
+  ],
+  "headings": [
+   "h1 More",
+   "h2 🧺 Supplies",
+   "h2 Your Data",
+   "h2 Help",
+   "h2 More From One More Tank Studio",
+   "h1 Pet Sitter Sheet",
+   "h2 Dates Away",
+   "h2 Include",
+   "h2 Contacts",
+   "h2 Notes For The Sitter",
+   "h2 Preview",
+   "h2 Share"
+  ],
+  "ms": 866
+ },
+ "keeper:export": {
+  "top": "div.modal.small \"⬇️ Export✕ Bins (25) · CSV⬇️ Download 📋\"",
+  "controls": 9,
+  "words": 45,
+  "lines": 15,
+  "a11y": [],
+  "headings": [],
+  "ms": 823
+ },
+ "keeper:restore": {
+  "top": "(page)",
+  "controls": 19,
+  "words": 179,
+  "lines": 27,
+  "a11y": [],
+  "headings": [
+   "h1 More",
+   "h2 🧺 Supplies",
+   "h2 Your Data",
+   "h2 Help",
+   "h2 More From One More Tank Studio"
+  ],
+  "ms": 938
+ },
+ "keeper:storage": {
+  "top": "div.sheet \"📱 Phone Data✕Colonies25 Active Log Entr\"",
+  "controls": 2,
+  "words": 43,
+  "lines": 10,
+  "a11y": [
+   {
+    "kind": "popup-outside-modal",
+    "msg": "aria-modal popup, but 18 controls outside it are drawn and not inert/hidden (TalkBack may still reach them; anything visibly part of the popup is not announced as in it)",
+    "el": "button.iso-row \"⭐Pro (Unlocked On This Test Build)Unlimi\""
+   }
+  ],
+  "headings": [
+   "h1 More",
+   "h2 🧺 Supplies",
+   "h2 Your Data",
+   "h2 Help",
+   "h2 More From One More Tank Studio",
+   "h2 📱 Phone Data"
+  ],
+  "ms": 811
+ },
+ "keeper:privacy": {
+  "top": "div.sheet \"🔒 Privacy✕Leaflitter has no account, no\"",
+  "controls": 1,
+  "words": 42,
+  "lines": 4,
+  "a11y": [
+   {
+    "kind": "popup-outside-modal",
+    "msg": "aria-modal popup, but 18 controls outside it are drawn and not inert/hidden (TalkBack may still reach them; anything visibly part of the popup is not announced as in it)",
+    "el": "button.iso-row \"⭐Pro (Unlocked On This Test Build)Unlimi\""
+   }
+  ],
+  "headings": [
+   "h1 More",
+   "h2 🧺 Supplies",
+   "h2 Your Data",
+   "h2 Help",
+   "h2 More From One More Tank Studio",
+   "h2 🔒 Privacy"
+  ],
+  "ms": 788
+ },
+ "keeper:today-room-hot": {
+  "error": "needs a page reload (skipped in jsdom)"
+ },
+ "keeper:room-temp": {
+  "error": "needs a page reload (skipped in jsdom)"
+ },
+ "keeper:today-away": {
+  "error": "needs a page reload (skipped in jsdom)"
+ },
+ "keeper:today-back": {
+  "error": "needs a page reload (skipped in jsdom)"
+ }
+}

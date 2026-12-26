@@ -1,0 +1,11 @@
+Traded: the bin's count before: "20-30"
+  saved: ✅ Logged: May 8 · Dairy Cow · Traded · Count Now 25 · count now 25
+  the entry: qty undefined · price undefined · fx.count "20-30"
+  DOA 7 dead, $18 refund: ☠️ DOA Report Saved: 7 Arrived Dead · $18 Refund In Money
+  Money All Time: In 0 · Spent 18 · Net -18
+Sold: the bin's count before: "20-30"
+  saved: ✅ Logged: May 8 · Dairy Cow · Sold · $10 · Count Now 25 · count now 25
+  the entry: qty undefined · price 10 · fx.count "20-30"
+  DOA 7 dead, $18 refund: ⚠️ The Refund Can't Be More Than The Sale ($10)
+  DOA 7 dead, no refund: ☠️ DOA Report Saved: 7 Arrived Dead
+  Money All Time: In 10 · Spent 0 · Net 10

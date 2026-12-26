@@ -1,0 +1,34 @@
+  # Sale
+  [Close]
+Type
+  [select: TypeSoldTraded = Sold]
+What
+  [input: What]
+  How Many
+    [input: How Many]
+  Total Received $
+    [input: Total Received $]
+Buyer (Optional)
+  [input: Buyer (Optional)]
+Platform (Optional)
+  [input: Platform (Optional)]
+Fees $ (Optional)
+  [input: Fees $ (Optional)]
+Category
+  [select: CategoryIsopodsOther = Isopods]
+For Which Bin
+  [select: For Which BinGeneral (No Bin)Armadillidium Maculatum EArmadillidium Ma = General (No Bin)]
+Note (Optional)
+  [input: Note (Optional)]
+  [summary: 📦 Shipped (Optional)]
+    Ship Date
+      [input: Ship Date = "2026-12-24"]
+    Heat Or Cold Pack
+      [select: Heat Or Cold PackNo Pack🔥 Heat Pack❄️ Cold Pack = No Pack]
+    Carrier
+      [input: Carrier]
+    Tracking (Optional)
+      [input: Tracking (Optional)]
+Date
+  [input: Date = "2026-12-24"]
+[Save]

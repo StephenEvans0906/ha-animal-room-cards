@@ -1,0 +1,35 @@
+-- tank page open
+  ha-card.app inert: true  #ov inert: false
+  dialog: div.modal.tpage[role=dialog][aria-modal=true] < div#ov.overlay < fish-room-card < div#cardhost < div#cardview < body.app.navcover < html
+  menu: none 
+  #tpmenu aria-expanded: false  focus: h1#mtitle.mtitle "Planted Community"  (in dialog: true, in menu: false)
+-- after tapping ⋮
+  ha-card.app inert: true  #ov inert: false
+  dialog: div.modal.tpage[role=dialog][aria-modal=true] < div#ov.overlay < fish-room-card < div#cardhost < div#cardview < body.app.navcover < html
+  menu: div.amenu[role=menu] < fish-room-card < div#cardhost < div#cardview < body.app.navcover < html  inside the dialog: false
+  menu backdrop: button#menuclose.amenu-back < fish-room-card < div#cardhost < div#cardview < body.app.navcover < html tabindex -1 name "Close Menu"
+  #tpmenu aria-expanded: true  focus: button "Edit Tank"  (in dialog: false, in menu: true)
+  items: Edit Tank | Share Tank | Tank Journal | Pet Sitter Sheet | Automatic Doses | Seasonal Schedules | Move Livestock | Calculators | Plan Additions | Archive Tank
+  menu items inside the aria-modal dialog: 0 of 10
+  ArrowDown → focus: button "Share Tank"
+-- after Escape
+  ha-card.app inert: true  #ov inert: false
+  dialog: div.modal.tpage[role=dialog][aria-modal=true] < div#ov.overlay < fish-room-card < div#cardhost < div#cardview < body.app.navcover < html
+  menu: none 
+  #tpmenu aria-expanded: false  focus: button#tpmenu.ib  (in dialog: true, in menu: false)
+-- after Android Back with the menu open
+  ha-card.app inert: true  #ov inert: false
+  dialog: div.modal.tpage[role=dialog][aria-modal=true] < div#ov.overlay < fish-room-card < div#cardhost < div#cardview < body.app.navcover < html
+  menu: none 
+  #tpmenu aria-expanded: false  focus: button#tpmenu.ib  (in dialog: true, in menu: false)
+-- after tapping outside the menu
+  ha-card.app inert: true  #ov inert: false
+  dialog: div.modal.tpage[role=dialog][aria-modal=true] < div#ov.overlay < fish-room-card < div#cardhost < div#cardview < body.app.navcover < html
+  menu: none 
+  #tpmenu aria-expanded: false  focus: button#tpmenu.ib  (in dialog: true, in menu: false)
+-- after Tank Journal from the menu
+  ha-card.app inert: true  #ov inert: false
+  dialog: none
+  menu: none 
+  #tpmenu aria-expanded: null  focus: div#mtitle.mtitle "Tank Journal" 
+-- Tanks screen ⋮ for comparison: div.amenu[role=menu] < ha-card.app < fish-room-card < div#cardhost < div#cardview < body.app < html  focus: button#buyopen "Log A Purchase"

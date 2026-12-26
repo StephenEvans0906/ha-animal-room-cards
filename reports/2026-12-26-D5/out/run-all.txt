@@ -1,0 +1,22 @@
+== d5-fresh
+0 FAIL / 9 checks
+== d5-limit
+4 FAIL / 19 checks
+== d5-feed
+2 FAIL / 19 checks
+== d5-care
+0 FAIL / 14 checks
+== d5-breed
+1 FAIL / 10 checks
+== d5-docs
+0 FAIL / 19 checks
+== d5-pro
+1 FAIL / 14 checks
+== d5-dust
+2 FAIL / 6 checks
+== d5-firstfeed
+2 FAIL / 2 checks
+== d5-qrids
+0 FAIL / 14 checks
+== d5-dupid
+4 FAIL / 6 checks

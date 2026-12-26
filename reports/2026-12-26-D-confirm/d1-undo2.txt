@@ -1,0 +1,7 @@
+0. phone: My Own Tank
+1. restore: ✅ Imported 1 tank, 0 log entries and 0 supplies. Changed your mind? Undo Last Import is on this page. | phone: Backup Tank | copy: why=import undoOf=false result=true tanks=[My Own Tank]
+2. undo: Undo Last Import -> ✅ Phone restored to before the last import: 1 tank, 1 log entry, 0 supplies. The import's photos stay on this phone. | phone: My Own Tank | copy: why=undo undoOf=false result=true tanks=[Backup Tank]
+3. restore again: ✅ Imported 1 tank, 0 log entries and 0 supplies. Changed your mind? Undo Last Import is on this page. | phone: Backup Tank | copy: why=undo undoOf=false result=true tanks=[Backup Tank]
+   Phone Data button now: Put Back Before Undo
+4. undo: Put Back Before Undo -> ✅ Phone restored to before the last undo: 1 tank, 0 log entries, 0 supplies. | phone: Backup Tank | copy: why=undo undoOf=false result=true tanks=[Backup Tank]
+FAIL: the phone's own tank (and its log) is gone; the copy holds only the backup's data

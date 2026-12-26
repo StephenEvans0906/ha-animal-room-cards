@@ -1,0 +1,6 @@
+1. ✅ Logged: Health · Black Rose · Ember Tetras · White Spots
+2. ✅ Logged: Loss · Black Rose · 1 Ember Tetras · Disease · Health Case Closed: Lost · count 9
+   case: lost 2026-05-10 · the loss is tied to it: true
+3. 🗑️ Deleted: Sun, May 10 · Black Rose · Loss · Ember Tetras · 1 · Disease · Ember Tetras Now 10 · count 10
+   the Loss is gone: true · the case: {"outcome":"lost","closed":"2026-05-10"} · open cases: 0
+REPRODUCED: the case still says Lost with no loss behind it

@@ -1,0 +1,11 @@
+  Bin Label
+  [Close]
+A 4 × 2 in label with a QR code: scan it with the phone's camera to open this colony.
+    Armadillidium Maculatum E
+    Zebra (Armadillidium maculatum)
+    Added Dec 24, 2026
+    Scan To Open In Leaflitter
+Start At Label
+  [select: Start At Label1 (Top Left)2345678910 = 1 (Top Left)]
+US Letter, 10 labels a page (Avery 5163 size). Pick a later start to use a part-used sheet.
+  [🖨️ Share PDF To Print]

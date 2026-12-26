@@ -1,0 +1,7 @@
+dialog: div.modal[role=dialog][aria-modal=true] < div#ov.overlay < isopod-room-card < div#host < body < html
+16 controls drawn outside it; first three:
+   button#searchbtn.ib < div.iso-bar < div.iso-app{inert prop} < isopod-room-card < div#host < body < html
+   button#addbtn.ib < div.iso-bar < div.iso-app{inert prop} < isopod-room-card < div#host < body < html
+   button.ib < div.iso-bar < div.iso-app{inert prop} < isopod-room-card < div#host < body < html
+active: div#mtitle.mtitle "🌘 Dairy Cow"
+#file: <input type="file" id="file" accept=".json,application/json,text/plain" aria-hidden="true" tabindex="-1">

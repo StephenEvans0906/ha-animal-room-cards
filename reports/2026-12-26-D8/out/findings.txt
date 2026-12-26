@@ -1,0 +1,18 @@
+1. FOUND tank page ⋮ menu: div.amenu[role=menu] < fish-room-card < div#cardhost < div#cardview < body.app; dialog: div.modal[role=dialog][aria-modal] < div#ov.overlay; 0 of 10 items inside the aria-modal dialog; focus on "Edit Tank" (inside the dialog: false); page behind the menu inert: false
+   items with no other button on the tank page: Tank Journal, Pet Sitter Sheet, Automatic Doses, Seasonal Schedules, Calculators, Plan Additions, Archive Tank
+2. FOUND tank page Log button: button#tpfab.xfab < fish-room-card < div#cardhost < div#cardview < body.app (outside the aria-modal dialog)
+3. FOUND Siphon away-dates: div#awayov[role=dialog][aria-modal] < body.app < html.sitter-open; 13 controls drawn behind it, not inert or aria-hidden (first: button.morepro "Siphon ProUnlocked: Thank You!")
+3. FOUND Siphon pet-sitter: div#sitterov[role=dialog][aria-modal] < body.app < html.sitter-open; 13 controls drawn behind it, not inert or aria-hidden (first: button.morepro "Siphon ProUnlocked: Thank You!")
+4. FOUND Siphon pro-paywall: bottom bar #appnav drawn and not inert (Tanks / Today, 21 Due / Money / More)
+4. FOUND Siphon quick-tips: bottom bar #appnav drawn and not inert (Tanks / Today, 21 Due / Money / More)
+4. FOUND Siphon report-problem: bottom bar #appnav drawn and not inert (Tanks / Today, 21 Due / Money / More)
+9. FOUND Money tab: the app moves focus to h1#apptitle "Money", inside ha-card.app[inert=true] (a phone can't focus an inert element)
+7. FOUND Siphon livestock ⓘ: aria-controls="lsinfotxt", element present: false (aria-expanded=false)
+12. FOUND Siphon Tanks screen headings, top to bottom: Siphon : Tanks | Supplies Supply | Room Equipment Add Room Equipment | General Purchases & Sales
+5. FOUND Corkbark: Rex added today with Acquired Jun 1, 2025 and Feeds Every 7 Days; Today on the day it was added: ["Rex Feed 564 Days Late"]
+6. FOUND Corkbark bottom tab badge: <span aria-label="1 due"> with no role (aria-label on a plain span isn't read by every screen reader); Siphon says "Today, N Due", Leaflitter ", N Due"
+   Corkbark Today row words: ["Feed 564 Days Late"]
+3. FOUND Leaflitter More → reminders: div#appsheet[role=dialog][aria-modal] < body < html; 18 controls drawn behind it, not inert (first: button.iso-row "⭐Pro (Unlocked On This Test Build))
+3. FOUND Leaflitter More → privacy: div#appsheet[role=dialog][aria-modal] < body < html; 18 controls drawn behind it, not inert (first: button.iso-row "⭐Pro (Unlocked On This Test Build))
+7. FOUND Leaflitter Money ⚙: aria-controls="msetpanel", present: false
+11. FOUND Leaflitter colony popup: fields named only by a placeholder: #qty "New Count", #fnote "Note (Optional)"

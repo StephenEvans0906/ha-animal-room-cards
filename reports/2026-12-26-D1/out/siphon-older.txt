@@ -1,0 +1,24 @@
+ok   b82: this build starts on that phone with no record rewritten
+ok   b82: every livestock number the same
+ok   b82: no trip, open health case or automatic dose invented
+ok   b82: no typed Shopping List item or Room Equipment invented (a Low supply listed by itself is by design)
+ok   b82: no prompt
+ok   b82: no error
+ok   b82: its Full Backup restores with the same numbers (✅ Imported 4 tanks, 31 log entries and 1 supply.)
+ok   b83: this build starts on that phone with no record rewritten
+ok   b83: every livestock number the same
+ok   b83: no trip, open health case or automatic dose invented
+ok   b83: no typed Shopping List item or Room Equipment invented (a Low supply listed by itself is by design)
+ok   b83: no prompt
+ok   b83: no error
+ok   b83: its Full Backup restores with the same numbers (✅ Imported 4 tanks, 32 log entries and 1 supply. 3 photos restored.)
+ok   b85: this build starts on that phone with no record rewritten
+ok   b85: every livestock number the same
+ok   b85: no trip, open health case or automatic dose invented
+ok   b85: no typed Shopping List item or Room Equipment invented (a Low supply listed by itself is by design)
+ok   b85: no prompt
+ok   b85: no error
+ok   b85: its Full Backup restores with the same numbers (✅ Imported 4 tanks, 32 log entries and 1 supply. 3 photos restored.)
+
+FAILS:
+(none)

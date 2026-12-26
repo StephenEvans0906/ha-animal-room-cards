@@ -1,0 +1,20 @@
+  Add A Supply
+  [Close]
+Name
+  [input: Name]
+  On Hand
+    [input: On Hand]
+  Unit
+    [input: Unit]
+  Low At
+    [input: Low At]
+  Expires
+    [input: Expires]
+  Prepared (Optional)
+    [input: Prepared (Optional)]
+  How
+    [select: How—BakedFrozenBought Ready = —]
+Note
+  [input: Note]
+  [Cancel]
+  [Save]

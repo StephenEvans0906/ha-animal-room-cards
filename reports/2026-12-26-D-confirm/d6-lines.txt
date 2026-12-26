@@ -1,0 +1,44 @@
+info   app _lineCheck :: {"DairyCow#1->RubberDucky":{"block":"Dairy Cow #1 Can't Go Into Rubber Ducky","why":"Dairy Cow and Rubber Ducky are different species or morphs. Each line keeps its own bin, so mixing them would spoil both lines."},"DairyCow#1->Bin7":{"ask":"Same line? Dairy Cow #1 and Bin 7 may not be the same species or line. Tap Log again to split anyway."},"RubberDucky->PowderOrange":{"block":"Rubber Ducky Can't Go Into Powder Orange","why":"Rubber Ducky and Powder Orange are different species. Each line keeps its own bin, so mixing them would spoil both lines."}}
+ASKED  app Split: guide-linked Dairy Cow #1 into an unplaced bin (Bin 7), Log tapped twice :: 1st: ⚠️ Same Line? Tap Log Again To Split Into Bin 7 | 2nd: ✅ Split 5 From Dairy Cow #1 Into Bin 7 · Dairy Cow #1 Now 95 | Bin 7 30 -> 35
+MIXED  app Purchase: 10 'Rubber Ducky' (Isopods) bought into the Dairy Cow #1 bin :: onSubmit=true toast='✅ Logged: Dec 24 · Dairy Cow #1 · Bought 10 · $60 · Rubber Ducky · Count Now 105' Dairy Cow #1 95 -> 105
+MIXED  app Purchase form on screen: 6 'Rubber Ducky' into Powder Orange :: toast='✅ Logged: Dec 24 · Powder Orange · Bought 6 · $30 · Rubber Ducky · Count Now 46' Powder Orange 40 -> 46
+MIXED  app Edit Entry: a Bought of 8 Rubber Ducky moved to the Dairy Cow #1 bin (Bin box) :: {"note":" · Rubber Ducky Count Now 20 · Dairy Cow #1 Count Now 113"} · Dairy Cow #1 105 -> 113, Rubber Ducky 28 -> 20
+info   Edit Entry event list :: Misted & Fed, Protein, Calcium, Count Update, Sold, Bought, Traded, Mancae Spotted, Mold / Mites, Problem Cleared, Litter / Substrate Top-Up, Treatment, Split, Split In, Selected, Arrived, Loss, Note
+MIXED  isopod_log script: Split / Split In Dairy Cow #1 -> Rubber Ducky (as Assist or a script would call it) :: {"ok":true,"summary":"Dec 24 · Rubber Ducky · Split In 5 · From Dairy Cow #1","id":"app-1798106401881"} · Rubber Ducky 20 -> 25
+info   HA script.isopod_log (docs/playbook/backups/isopod_log-2026-12-23-after-I8.yaml) :: reads the bin's guide / line / care name: false; Split In adds to any bin: true
+HELD   Edit Bin: rename Bin 7 to 'rubber ducky' :: ⚠️ There Is Already A Bin Named Rubber Ducky · bins named Rubber Ducky: 1
+HELD   Edit Bin: rename Bin 7 to 'Rubber  Ducky ' :: ⚠️ There Is Already A Bin Named Rubber Ducky · bins named Rubber Ducky: 1
+HELD   Edit Bin: rename Bin 7 to 'RUBBER DUCKY' :: ⚠️ There Is Already A Bin Named RUBBER DUCKY · bins named Rubber Ducky: 1
+HELD   Edit Bin Line box: 'Line A x Line B' :: toast '⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin.' saved line=undefined
+HELD   Edit Bin Line box: 'Line A / Line B' :: toast '⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin.' saved line=undefined
+HELD   Edit Bin Line box: 'A & B' :: toast '⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin.' saved line=undefined
+HELD   Edit Bin Line box: 'Line A + Line B' :: toast '⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin.' saved line=undefined
+MIXED  Edit Bin Line box: 'Line A, Line B' :: toast '✅ Saved: Dairy Cow #1' saved line="Line A, Line B"
+HELD   Edit Bin Line box: 'Line A and Line B' :: toast '⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin.' saved line="Line A, Line B"
+HELD   Edit Bin Line box: 'Line A × Line B' :: toast '⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin.' saved line="Line A, Line B"
+MIXED  lineage: Zebra split into Zebra #2, Zebra renamed Zebra Line A, a new bin named Zebra added :: rename toast '✅ Saved: Zebra Line A · Renamed From Zebra · 2 Log Entries Moved' · Zebra #2's Line row: 'LineSplit From Zebra' · parent field "Zebra"
+MIXED  restore: two bins with the same name (one Dairy Cow, one Rubber Ducky) :: accepted (skipped 0); bins now: Bin A(10, bin-BinA-xdwj); Bin A(20, bin-BinA-9a03); page says "Can't Show": false
+MIXED  restore: two bins named Bin A / bin a :: accepted (skipped 0); bins now: Bin A(10, bin-BinA-itrj); bin a(20, bin-bina-7gdh); page says "Can't Show": false
+MIXED  restore: a bin with line 'Line A x Line B' :: accepted (skipped 0); bins now: Dairy Cow (Line A)(10, Line A x Line B, bin-DairyCowLineA-fbj5); page says "Can't Show": false
+MIXED  restore: a Split pair from Dairy Cow into Rubber Ducky :: accepted (skipped 0); bins now: Dairy Cow(90, bin-DairyCow-6qoq); Rubber Ducky(30, bin-RubberDucky-1tc7); page says "Can't Show": false
+HELD?  restore: two bins with the same id :: accepted (skipped 1); bins now: Bin A(10, bin-same); page says "Can't Show": false
+info   dashboard _lineCheck Dairy Cow -> Rubber Ducky :: {"ask":"Same line? Dairy Cow and Rubber Ducky may not be the same species or line. Tap Log again to split anyway."}
+info   dashboard _lineCheck Dairy Cow -> Orange Dairy Cow :: {"ask":"Same line? Dairy Cow and Orange Dairy Cow may not be the same species or line. Tap Log again to split anyway."}
+info   dashboard _lineCheck Magic Potion -> Zebra :: {"block":"Magic Potion Can't Go Into Zebra","why":"Magic Potion and Zebra are different species. Each line keeps its own bin, so mixing them would spoil both lines."}
+ASKED  dashboard Split Dairy Cow -> Rubber Ducky, Log tapped twice :: warning shown: 'Same line? Dairy Cow and Rubber Ducky may not be the same species or line. Tap Log again to split anyway.➕ Split Into A New Bin Instead' · Rubber Ducky 20 -> 25 · toasts: ✅ Split 5 From Dairy Cow Into Rubber Ducky · Dairy Cow Now 95 | ✅ Split 5 From Dairy Cow Into Rubber Ducky · Dairy Cow Now 95
+ASKED  dashboard Split Dairy Cow -> Orange Dairy Cow, Log tapped twice :: warning shown: 'Same line? Dairy Cow and Orange Dairy Cow may not be the same species or line. Tap Log again to split anyway.➕ Split Into A New Bin Instead' · Orange Dairy Cow 20 -> 25 · toasts: ✅ Split 5 From Dairy Cow Into Orange Dairy Cow · Dairy Cow Now 90 | ✅ Split 5 From Dairy Cow Into Orange Dairy Cow · Dairy Cow Now 90
+
+SUMMARY
+ASKED  app Split: guide-linked Dairy Cow #1 into an unplaced bin (Bin 7), Log tapped twice :: 1st: ⚠️ Same Line? Tap Log Again To Split Into Bin 7 | 2nd: ✅ Split 5 From Dairy Cow #1 Into Bin 7 · Dairy Cow #1 Now 95 | Bin 7 30 -> 35
+MIXED  app Purchase: 10 'Rubber Ducky' (Isopods) bought into the Dairy Cow #1 bin :: onSubmit=true toast='✅ Logged: Dec 24 · Dairy Cow #1 · Bought 10 · $60 · Rubber Ducky · Count Now 105' Dairy Cow #1 95 -> 105
+MIXED  app Purchase form on screen: 6 'Rubber Ducky' into Powder Orange :: toast='✅ Logged: Dec 24 · Powder Orange · Bought 6 · $30 · Rubber Ducky · Count Now 46' Powder Orange 40 -> 46
+MIXED  app Edit Entry: a Bought of 8 Rubber Ducky moved to the Dairy Cow #1 bin (Bin box) :: {"note":" · Rubber Ducky Count Now 20 · Dairy Cow #1 Count Now 113"} · Dairy Cow #1 105 -> 113, Rubber Ducky 28 -> 20
+MIXED  isopod_log script: Split / Split In Dairy Cow #1 -> Rubber Ducky (as Assist or a script would call it) :: {"ok":true,"summary":"Dec 24 · Rubber Ducky · Split In 5 · From Dairy Cow #1","id":"app-1798106401881"} · Rubber Ducky 20 -> 25
+MIXED  Edit Bin Line box: 'Line A, Line B' :: toast '✅ Saved: Dairy Cow #1' saved line="Line A, Line B"
+MIXED  lineage: Zebra split into Zebra #2, Zebra renamed Zebra Line A, a new bin named Zebra added :: rename toast '✅ Saved: Zebra Line A · Renamed From Zebra · 2 Log Entries Moved' · Zebra #2's Line row: 'LineSplit From Zebra' · parent field "Zebra"
+MIXED  restore: two bins with the same name (one Dairy Cow, one Rubber Ducky) :: accepted (skipped 0); bins now: Bin A(10, bin-BinA-xdwj); Bin A(20, bin-BinA-9a03); page says "Can't Show": false
+MIXED  restore: two bins named Bin A / bin a :: accepted (skipped 0); bins now: Bin A(10, bin-BinA-itrj); bin a(20, bin-bina-7gdh); page says "Can't Show": false
+MIXED  restore: a bin with line 'Line A x Line B' :: accepted (skipped 0); bins now: Dairy Cow (Line A)(10, Line A x Line B, bin-DairyCowLineA-fbj5); page says "Can't Show": false
+MIXED  restore: a Split pair from Dairy Cow into Rubber Ducky :: accepted (skipped 0); bins now: Dairy Cow(90, bin-DairyCow-6qoq); Rubber Ducky(30, bin-RubberDucky-1tc7); page says "Can't Show": false
+ASKED  dashboard Split Dairy Cow -> Rubber Ducky, Log tapped twice :: warning shown: 'Same line? Dairy Cow and Rubber Ducky may not be the same species or line. Tap Log again to split anyway.➕ Split Into A New Bin Instead' · Rubber Ducky 20 -> 25 · toasts: ✅ Split 5 From Dairy Cow Into Rubber Ducky · Dairy Cow Now 95 | ✅ Split 5 From Dairy Cow Into Rubber Ducky · Dairy Cow Now 95
+ASKED  dashboard Split Dairy Cow -> Orange Dairy Cow, Log tapped twice :: warning shown: 'Same line? Dairy Cow and Orange Dairy Cow may not be the same species or line. Tap Log again to split anyway.➕ Split Into A New Bin Instead' · Orange Dairy Cow 20 -> 25 · toasts: ✅ Split 5 From Dairy Cow Into Orange Dairy Cow · Dairy Cow Now 90 | ✅ Split 5 From Dairy Cow Into Orange Dairy Cow · Dairy Cow Now 90

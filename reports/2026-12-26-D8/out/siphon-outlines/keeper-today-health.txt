@@ -1,0 +1,42 @@
+            [Search]
+            Sunday, December 20
+            # Today
+            2 Of 23 Done
+            # Due Now
+            [Clean Sponge Filter · 4 Tanks Overdue: Shrimp Rack A1, Shrimp Rack A2,]
+            [Log All: Clean Sponge Filter · 4 Tanks Overdue]
+            [Water Change · 5 Tanks Overdue: Betta Cube, Quarantine 10g, Shrimp Rac]
+            [Log All: Water Change · 5 Tanks Overdue]
+            [Clean HOB Filter, Blue Crayfish]
+            [Log: Clean HOB Filter, Blue Crayfish]
+            # Feeding
+            [Feed · 11 Tanks: Axolotl Tank, Betta Cube, Bichir Planted, Blue Crayfi]
+            [Log All: Feed · 11 Tanks]
+            # Health
+            [Health Case: White Spots, Clamped Fins · Neon Tetra, Planted Community]
+            # Done Today
+            [Done: Fed, Planted Community]
+            [Done: Dosed Ich Medicine, Cory Tank]
+            # Upcoming
+            # Tomorrow
+            [Tomorrow: Treat: Ich Medicine · Day 5, Cory Tank]
+            [Tomorrow: 30% Water Change, Planted Community]
+            [Tomorrow: Feed Micro Pellets, Planted Community]
+            # Thu, Dec 24
+            [Thu, Dec 24: 30% Water Change, Bichir Planted]
+            [Thu, Dec 24: 25% Water Change, Cory Tank]
+            [Thu, Dec 24: Clean Canister Filter, Planted Community]
+            [Thu, Dec 24: 20% Water Change, Shrimp Rack A3]
+            [Thu, Dec 24: 20% Water Change, Shrimp Rack A4]
+            # Fri, Dec 25
+            [Fri, Dec 25: 30% Water Change, Axolotl Tank]
+            # Sat, Dec 26
+            [Sat, Dec 26: 30% Water Change, Blue Crayfish]
+            # Sun, Dec 27
+            [Sun, Dec 27: Clean Canister Filter, Bichir Planted]
+          [Log Something]
+    [tab: Tanks]
+    [tab: Today, 21 Due (selected)]
+    [tab: Money]
+    [tab: More]
+  Sitter Details Saved

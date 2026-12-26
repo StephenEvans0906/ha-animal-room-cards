@@ -1,0 +1,29 @@
+== settings of the wrong type: sheet "Restore This Backup?" toast "" → "✅ Restored 1 Animal And 0 Log Entries"
+   today 35
+   animals 58
+   money 233
+   more 742
+   page rex: "🐍📷 Add A PhotoNo Feeds Logged YetBall Python🍽️Fed🙅Refuse"
+   settings: "Feeding DayFeed on one day of the week? Next feeds move to that day.Any DaySunda"
+   sitter: "Your Room🧊Freezer & FeedersNo Feeder Sizes Yet›🧴SuppliesSubstrate, supplements"
+   animals ["rex"]; injected 0; __pwned 0; errors []; Object.prototype keys []
+== records of the wrong type and broken JSON: sheet "Restore This Backup?" toast "" → "⚠️ Not Saved: Invalid time value"
+   today 43
+   animals 66
+   money 233
+   more 742
+   page mine: "🐍📷 Add A PhotoFeed Overdue Since Jan 8, 2025Corn Snake🍽️F"
+   settings: "Feeding DayFeed on one day of the week? Next feeds move to that day.Any DaySunda"
+   sitter: "Your Room🧊Freezer & FeedersNo Feeder Sizes Yet›🧴SuppliesSubstrate, supplements"
+   animals ["mine"]; injected 0; __pwned 0; errors []; Object.prototype keys []
+== script in names and built-in ids: sheet "Restore This Backup?" toast "" → "✅ Restored 3 Animals And 2 Log Entries"
+   today 160
+   animals 293
+   money 233
+   more 742
+   page __proto__: "🐾📷 Add A PhotoFeed Overdue Since Dec 8<img src=x onerror=""
+   page constructor: "🐾📷 Add A PhotoFeed Overdue Since Dec 8🍽️Fed🙅Refused⚖️Wei"
+   page toString: "🐾📷 Add A PhotoNo Feeds Logged Yet🍽️Fed🙅Refused⚖️Weigh💦C"
+   settings: "Feeding DayFeed on one day of the week? Next feeds move to that day.Any DaySunda"
+   sitter: "Your Room🧊Freezer & FeedersNo Feeder Sizes Yet›🧴SuppliesSubstrate, supplements"
+   animals ["__proto__","constructor","toString"]; injected 0; __pwned 0; errors []; Object.prototype keys []

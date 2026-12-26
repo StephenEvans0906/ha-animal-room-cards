@@ -1,0 +1,14 @@
+            # Siphon
+            Welcome To Siphon
+            Water changes, tests, livestock and spending for every tank, with reminders when something's due. Everything stays on th
+            [Set Up My First Tank]
+            About A Minute · Skip Any Step
+            Or
+            [Explore With A Sample Tank]
+            [Use The Full Tank Form]
+            [Have A Backup? Restore It]
+            [Import From A Spreadsheet]
+    [tab: Tanks (selected)]
+    [tab: Today]
+    [tab: Money]
+    [tab: More]

@@ -1,0 +1,17 @@
+        # Today
+        [💧 Tend All (disabled)]
+          # All Caught Up
+          Every colony is tended. Nice work.
+          # 🗓️ Coming Up
+            Dec 27
+            Misting: Rubber Ducky
+            🌡️ Room Temperature
+            Check it against 1 colony's ranges
+            [Log Room Temperature]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+  ✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky).
+[input: ]

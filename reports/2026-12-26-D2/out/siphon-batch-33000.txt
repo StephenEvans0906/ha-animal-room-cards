@@ -1,0 +1,25 @@
+seed 33000: 300 steps, 82 s, ok
+seed 33001: 300 steps, 83 s, ok
+   notes: after the import's Undo a tank differs from before the import: .2.fat.waterParams: undefined → 1778177205459 ;; after the import's Undo a tank differs from before the import: .3.fat.waterParams: undefined → 1778177268330 ;; after the import's Undo a tank differs from before the import: .0.fat.waterParams: undefined → 1778177272468 ;; after the import's Undo a tank differs from before the import: .4.fat.waterParams: 1778177205459 → 1778177827499 ;; after the import's Undo a tank differs from before the import: .3.fat.waterParams: undefined → 1778365358843
+seed 33002: 300 steps, 75 s, ok
+   notes: after the import's Undo a tank differs from before the import: .0.fat.waterParams: undefined → 1777910983904 ;; after the import's Undo a tank differs from before the import: .0.fat.waterParams: 1777910983904 → 1777911130775
+seed 33003: 300 steps, 79 s, ok
+   notes: after the import's Undo a tank differs from before the import: .1.fat.waterParams: undefined → 1777853326750 ;; after the import's Undo a tank differs from before the import: .0.fat.waterParams: undefined → 1778304460181 ;; after the import's Undo a tank differs from before the import: .6.fat.waterParams: 1777853830210 → 1778675373811 ;; after the import's Undo a tank differs from before the import: .5.fat.waterParams: 1777853830210 → 1778675472578
+seed 33004: 300 steps, 84 s, ok
+   notes: after the import's Undo a tank differs from before the import: .0.fat.waterParams: undefined → 1777756285747 ;; after the import's Undo a tank differs from before the import: .1.fat.waterParams: undefined → 1777846784656 ;; after the import's Undo a tank differs from before the import: .4.fat.waterParams: undefined → 1778037960048
+seed 33005: 300 steps, 84 s, ok
+   notes: after the import's Undo a tank differs from before the import: .0.fat.waterParams: undefined → 1777749487667
+seed 33006: 300 steps, 78 s, ok
+   notes: after the import's Undo a tank differs from before the import: .1.fat.waterParams: undefined → 1777651845448 ;; after the import's Undo a tank differs from before the import: .2.fat.waterParams: undefined → 1778203670051 ;; after the import's Undo a tank differs from before the import: .2.fat.waterParams: 1778203670051 → 1778203997345
+seed 33007: 300 steps, 86 s, ok
+   notes: after the import's Undo a tank differs from before the import: .2.fat.waterParams: undefined → 1778567866634
+seed 33008: 300 steps, 99 s, ok
+   notes: after the import's Undo a tank differs from before the import: .5.fat.waterParams: undefined → 1778549623262 ;; after the import's Undo a tank differs from before the import: .1.fat.waterParams: undefined → 1778740854855
+seed 33009: 300 steps, 85 s, ok
+   notes: after the import's Undo a tank differs from before the import: .1.fat.waterParams: undefined → 1778574111105 ;; after the import's Undo a tank differs from before the import: .1.fat.waterParams: 1778574111105 → 1778668035115
+seed 33010: 300 steps, 86 s, ok
+   notes: after the import's Undo a tank differs from before the import: .1.fat.waterParams: undefined → 1778455401266
+seed 33011: 300 steps, 78 s, ok
+   notes: after the import's Undo a tank differs from before the import: .3.fat.waterParams: undefined → 1778189550673 ;; after the import's Undo a tank differs from before the import: .4.fat.waterParams: undefined → 1778189568645 ;; after the import's Undo a tank differs from before the import: .4.fat.waterParams: 1778189568645 → 1778189667761 ;; after the import's Undo a tank differs from before the import: .0.fat.waterParams: undefined → 1778190221714
+TOTAL 3600 steps in 12 sessions, 997 s; failures by invariant: {}
+actions: {"search":{"n":47,"skip":1},"health":{"n":126,"skip":4},"undo":{"n":209,"skip":147},"archive":{"n":50,"skip":1},"logLivestock":{"n":613,"skip":9},"away":{"n":109,"skip":4},"move":{"n":224,"skip":12},"editEntry":{"n":256,"skip":12},"bottle":{"n":115,"skip":0},"rackwc":{"n":20,"skip":20},"restart":{"n":56,"skip":0},"purchase":{"n":82,"skip":0},"moneyUI":{"n":40,"skip":0},"addTank":{"n":146,"skip":12},"roomGear":{"n":114,"skip":0},"autodose":{"n":133,"skip":1},"editTank":{"n":208,"skip":0},"importBack":{"n":16,"skip":9},"logOther":{"n":202,"skip":1},"supply":{"n":95,"skip":1},"sale":{"n":101,"skip":1},"treat":{"n":69,"skip":2},"deleteEntry":{"n":166,"skip":7},"export":{"n":19,"skip":0},"roundTrip":{"n":53,"skip":0},"day":{"n":69,"skip":0},"season":{"n":94,"skip":33},"plants":{"n":58,"skip":28},"undoImport":{"n":20,"skip":10},"sheetImport":{"n":74,"skip":0},"importNew":{"n":16,"skip":5}}

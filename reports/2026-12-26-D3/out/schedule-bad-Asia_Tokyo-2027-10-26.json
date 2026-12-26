@@ -1,0 +1,306 @@
+[
+ {
+  "day": "2027-11-01",
+  "today": [
+   "dose|pond|fert@5",
+   "feed|plain@0",
+   "gear|plain|canister@1",
+   "room|u-rg-m@2",
+   "test|leap@9",
+   "test|plain@9",
+   "wc|leap@4",
+   "wc|plain@4"
+  ],
+  "reminderPlan": [
+   "dose|pond|fert@5",
+   "feed|plain@0",
+   "gear|plain|canister@1",
+   "room|u-rg-m@2",
+   "test|leap@9",
+   "test|plain@9",
+   "test|pond@2",
+   "wc|leap@4",
+   "wc|plain@4"
+  ],
+  "lines": [
+   "Water Change Due: Leap, Plain",
+   "Feeding Due: Plain",
+   "Gear Due: Plain",
+   "Clean Pump Lube · Room Equipment",
+   "Test Due: Pond, Leap, Plain",
+   "Dose Due: Pond"
+  ]
+ },
+ {
+  "day": "2027-11-01",
+  "today": [
+   "dose|pond|fert@5",
+   "feed|plain@0",
+   "gear|plain|canister@1",
+   "room|u-rg-m@2",
+   "test|leap@9",
+   "test|plain@9",
+   "wc|leap@4",
+   "wc|plain@4"
+  ],
+  "upcomingOnS": [
+   "dose|pond|fert@5",
+   "feed|plain@0",
+   "gear|plain|canister@1",
+   "room|u-rg-m@2",
+   "test|leap@9",
+   "test|plain@9",
+   "test|pond@2",
+   "wc|leap@4",
+   "wc|plain@4"
+  ]
+ },
+ {
+  "day": "2027-11-02",
+  "today": [
+   "dose|pond|fert@6",
+   "feed|plain@0",
+   "gear|plain|canister@2",
+   "room|u-rg-m@3",
+   "test|leap@10",
+   "test|plain@10",
+   "wc|leap@5",
+   "wc|plain@5"
+  ],
+  "reminderPlan": [
+   "dose|pond|fert@6",
+   "feed|plain@0",
+   "gear|plain|canister@2",
+   "room|u-rg-m@3",
+   "test|leap@10",
+   "test|plain@10",
+   "test|pond@3",
+   "wc|leap@5",
+   "wc|plain@5"
+  ],
+  "lines": [
+   "Water Change Due: Leap, Plain",
+   "Feeding Due: Plain",
+   "Gear Due: Plain",
+   "Clean Pump Lube · Room Equipment",
+   "Test Due: Pond, Leap, Plain",
+   "Dose Due: Pond"
+  ]
+ },
+ {
+  "day": "2027-11-02",
+  "today": [
+   "dose|pond|fert@6",
+   "feed|plain@0",
+   "gear|plain|canister@2",
+   "room|u-rg-m@3",
+   "test|leap@10",
+   "test|plain@10",
+   "wc|leap@5",
+   "wc|plain@5"
+  ],
+  "upcomingOnS": [
+   "dose|pond|fert@6",
+   "feed|plain@0",
+   "gear|plain|canister@2",
+   "room|u-rg-m@3",
+   "test|leap@10",
+   "test|plain@10",
+   "test|pond@3",
+   "wc|leap@5",
+   "wc|plain@5"
+  ]
+ },
+ {
+  "day": "2027-11-03",
+  "today": [
+   "dose|pond|fert@7",
+   "feed|plain@0",
+   "gear|plain|canister@3",
+   "room|u-rg-m@4",
+   "test|leap@11",
+   "test|plain@11",
+   "wc|leap@6",
+   "wc|plain@6"
+  ],
+  "reminderPlan": [
+   "dose|pond|fert@7",
+   "feed|plain@0",
+   "gear|plain|canister@3",
+   "room|u-rg-m@4",
+   "test|leap@11",
+   "test|plain@11",
+   "test|pond@4",
+   "wc|leap@6",
+   "wc|plain@6"
+  ],
+  "lines": [
+   "Water Change Due: Leap, Plain",
+   "Feeding Due: Plain",
+   "Gear Due: Plain",
+   "Clean Pump Lube · Room Equipment",
+   "Test Due: Pond, Leap, Plain",
+   "Dose Due: Pond"
+  ]
+ },
+ {
+  "day": "2027-11-04",
+  "today": [
+   "dose|pond|fert@8",
+   "feed|plain@0",
+   "gear|plain|canister@4",
+   "room|u-rg-m@5",
+   "test|leap@12",
+   "test|plain@12",
+   "wc|leap@7",
+   "wc|plain@7"
+  ],
+  "reminderPlan": [
+   "dose|pond|fert@8",
+   "feed|plain@0",
+   "gear|plain|canister@4",
+   "room|u-rg-m@5",
+   "test|leap@12",
+   "test|plain@12",
+   "test|pond@5",
+   "wc|leap@7",
+   "wc|plain@7"
+  ],
+  "lines": [
+   "Water Change Due: Leap, Plain",
+   "Feeding Due: Plain",
+   "Gear Due: Plain",
+   "Clean Pump Lube · Room Equipment",
+   "Test Due: Pond, Leap, Plain",
+   "Dose Due: Pond"
+  ]
+ },
+ {
+  "day": "2027-11-05",
+  "today": [
+   "dose|pond|fert@9",
+   "feed|plain@0",
+   "gear|plain|canister@5",
+   "room|u-rg-m@6",
+   "test|leap@13",
+   "test|plain@13",
+   "wc|leap@8",
+   "wc|plain@8"
+  ],
+  "reminderPlan": [
+   "dose|pond|fert@9",
+   "feed|plain@0",
+   "gear|plain|canister@5",
+   "room|u-rg-m@6",
+   "test|leap@13",
+   "test|plain@13",
+   "test|pond@6",
+   "wc|leap@8",
+   "wc|plain@8"
+  ],
+  "lines": [
+   "Water Change Due: Leap, Plain",
+   "Feeding Due: Plain",
+   "Gear Due: Plain",
+   "Clean Pump Lube · Room Equipment",
+   "Test Due: Pond, Leap, Plain",
+   "Dose Due: Pond"
+  ]
+ },
+ {
+  "day": "2027-11-06",
+  "today": [
+   "dose|pond|fert@10",
+   "feed|plain@0",
+   "gear|plain|canister@6",
+   "room|u-rg-m@7",
+   "test|leap@14",
+   "test|plain@14",
+   "wc|leap@9",
+   "wc|plain@9"
+  ],
+  "reminderPlan": [
+   "dose|pond|fert@10",
+   "feed|plain@0",
+   "gear|plain|canister@6",
+   "room|u-rg-m@7",
+   "test|leap@14",
+   "test|plain@14",
+   "test|pond@7",
+   "wc|leap@9",
+   "wc|plain@9"
+  ],
+  "lines": [
+   "Water Change Due: Leap, Plain",
+   "Feeding Due: Plain",
+   "Gear Due: Plain",
+   "Clean Pump Lube · Room Equipment",
+   "Test Due: Pond, Leap, Plain",
+   "Dose Due: Pond"
+  ]
+ },
+ {
+  "day": "2027-11-07",
+  "today": [
+   "dose|pond|fert@11",
+   "feed|plain@0",
+   "gear|plain|canister@7",
+   "room|u-rg-m@8",
+   "test|leap@15",
+   "test|plain@15",
+   "wc|leap@10",
+   "wc|plain@10"
+  ],
+  "reminderPlan": [
+   "dose|pond|fert@11",
+   "feed|plain@0",
+   "gear|plain|canister@7",
+   "room|u-rg-m@8",
+   "test|leap@15",
+   "test|plain@15",
+   "test|pond@8",
+   "wc|leap@10",
+   "wc|plain@10"
+  ],
+  "lines": [
+   "Water Change Due: Leap, Plain",
+   "Feeding Due: Plain",
+   "Gear Due: Plain",
+   "Clean Pump Lube · Room Equipment",
+   "Test Due: Pond, Leap, Plain",
+   "Dose Due: Pond"
+  ]
+ },
+ {
+  "day": "2027-11-08",
+  "today": [
+   "dose|pond|fert@12",
+   "feed|plain@0",
+   "gear|plain|canister@8",
+   "room|u-rg-m@9",
+   "test|leap@16",
+   "test|plain@16",
+   "wc|leap@11",
+   "wc|plain@11"
+  ],
+  "reminderPlan": [
+   "dose|pond|fert@12",
+   "feed|plain@0",
+   "gear|plain|canister@8",
+   "room|u-rg-m@9",
+   "test|leap@16",
+   "test|plain@16",
+   "test|pond@9",
+   "wc|leap@11",
+   "wc|plain@11"
+  ],
+  "lines": [
+   "Water Change Due: Leap, Plain",
+   "Feeding Due: Plain",
+   "Gear Due: Plain",
+   "Clean Pump Lube · Room Equipment",
+   "Test Due: Pond, Leap, Plain",
+   "Dose Due: Pond"
+  ]
+ }
+]

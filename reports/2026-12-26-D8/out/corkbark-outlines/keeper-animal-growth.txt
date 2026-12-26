@@ -1,0 +1,45 @@
+      [Back]
+      # Sample: Noodle
+        [Share Sample: Noodle]
+        [Edit Sample: Noodle]
+        [📷 Add A Photo]
+      Feed Overdue Since Dec 22
+      Ball Python · Male
+        [Fed]
+        [Refused]
+        [Weigh]
+        [Shed]
+        [In Blue]
+        [Care]
+        [Temp / RH]
+        [Note]
+        [More]
+        [tab: Overview]
+        [tab: Growth (selected)]
+        [tab: History]
+        [tab: Photos]
+        [tab: Details]
+      # Weight
+          [Previous Point]
+          Now · Up 43 g (1.52 oz) In 28 Days
+            395 g (13.9 oz)
+          [Next Point]
+        Sheds
+      # Sheds
+          1 Shed Logged
+          Last Shed 3 Days Ago
+          Average Needs Two Sheds
+      # Feedings A Month
+          [Previous Point]
+          In The Last 12 Months · 1 In All
+            1
+          [Next Point]
+    [Animals]
+    [Today 17 due]
+    [Log]
+    [Money]
+    [More]
+  ✅ Added Pepper
+  [Undo]
+[input: ]
+[input: ]

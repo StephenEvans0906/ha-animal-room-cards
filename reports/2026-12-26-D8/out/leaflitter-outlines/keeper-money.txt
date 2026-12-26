@@ -1,0 +1,21 @@
+        # Money
+        [Money: This Month In $35, Spent $12.99, Net +$22.01. This Year In $35,]
+          [🧾 Purchase]
+          [💵 Sale / Trade]
+          # Latest
+            Dairy Cow
+            Dec 24 · Local Expo
+            +$35
+            Leaf Litter
+            Dec 24
+            −$12.99
+          [See All Money ›]
+          [Sales Log Every sale with buyers, the Buyer Book and your Available Li]
+          [Breeder Money Money in and out, profit and average price per species]
+        [Colonies]
+        [Today]
+        [Log]
+        [Money]
+        [More]
+  ✅ Added Porcellio Laevis Dairy Cow V. Care card and targets from the guide (Dairy Cow).
+[input: ]

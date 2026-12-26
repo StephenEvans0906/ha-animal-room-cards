@@ -1,0 +1,65 @@
+empty:welcome (page) controls 10 words 74 a11y 0
+empty:welcome-add div.sheet "Add An Animal✕NameS controls 20 words 85 a11y 0
+empty:today-empty (page) controls 8 words 33 a11y 0
+empty:log-empty (page) controls 18 words 42 a11y 0
+empty:money-empty (page) controls 10 words 70 a11y 0
+one:animals (page) controls 18 words 60 a11y 0
+one:today (page) controls 10 words 27 a11y 0
+one:log (page) controls 20 words 46 a11y 0
+one:more (page) controls 24 words 163 a11y 0
+keeper:animals (page) controls 34 words 219 a11y 0
+keeper:today (page) controls 60 words 178 a11y 0
+keeper:log (page) controls 58 words 263 a11y 0
+keeper:money (page) controls 12 words 58 a11y 0
+keeper:more (page) controls 23 words 157 a11y 0
+keeper:search div.sheet "Search✕SearchAnimal controls 2 words 10 a11y 0
+keeper:add-animal div.sheet "Add An Animal✕NameS controls 20 words 85 a11y 0
+keeper:log-sheet div.sheet "Log For Sample: Man controls 35 words 75 a11y 0
+keeper:animal (page) controls 28 words 170 a11y 0
+keeper:animal-growth (page) controls 30 words 135 a11y 0
+keeper:animal-history (page) controls 42 words 130 a11y 0
+keeper:animal-photos (page) controls 27 words 87 a11y 0
+keeper:animal-details (page) controls 35 words 126 a11y 0
+keeper:edit-animal div.sheet "Edit Sample: Noodle controls 62 words 308 a11y 0
+keeper:log-weight div.sheet "Log For Sample: Noo controls 23 words 60 a11y 0
+keeper:log-shed div.sheet "Log For Sample: Noo controls 25 words 61 a11y 0
+keeper:log-refuse div.sheet "Log For Sample: Noo controls 23 words 56 a11y 0
+keeper:log-care div.sheet "Log For Sample: Noo controls 22 words 62 a11y 0
+keeper:log-reading div.sheet "Log For Sample: Noo controls 25 words 71 a11y 0
+keeper:log-note div.sheet "Log For Sample: Noo controls 21 words 50 a11y 0
+keeper:log-more div.sheet "Log For Sample: Noo controls 23 words 56 a11y 0
+keeper:share-card (page) controls 28 words 170 a11y 0
+keeper:photo-source div.sheet "Add A Photo✕📷 Take controls 4 words 12 a11y 0
+keeper:guide-sheet (page) controls 28 words 170 a11y 0
+keeper:vet-sheet (page) controls 35 words 126 a11y 0
+keeper:edit-log div.sheet "Edit Sample: Noodle controls 7 words 17 a11y 0
+keeper:care-guide (page) controls 11 words 58 a11y 0
+keeper:care-guide-page SKIPPED
+keeper:freezer (page) controls 12 words 78 a11y 0
+keeper:freezer-add div.sheet "Add A Feeder Size✕N controls 7 words 36 a11y 0
+keeper:culture-add div.sheet "Add A Culture✕WhatF controls 15 words 58 a11y 0
+keeper:vet-info div.sheet "Vet✕Clinic Or Vet's controls 6 words 42 a11y 0
+keeper:log-vet-fecal div.sheet "Log For Sample: Noo controls 26 words 63 a11y 0
+keeper:log-fed-dusting div.sheet "Log For Sample: Azu controls 33 words 73 a11y 0
+keeper:supplies (page) controls 11 words 46 a11y 0
+keeper:supplies-add div.sheet "Add A Supply✕NameEx controls 5 words 10 a11y 0
+keeper:breeding (page) controls 13 words 62 a11y 0
+keeper:breeding-pair div.sheet "Log Pairing✕FemaleS controls 10 words 59 a11y 0
+keeper:arrival (page) controls 31 words 214 a11y 0
+keeper:sitter div#sitterov "Pet Sitter Sheet controls 35 words 138 a11y 1
+keeper:archived (page) controls 8 words 34 a11y 0
+keeper:settings (page) controls 27 words 125 a11y 0
+keeper:backup (page) controls 14 words 131 a11y 0
+keeper:pro div.sheet "Corkbark Pro✕Free k controls 2 words 41 a11y 0
+keeper:money-purchase div.sheet "Log A Purchase✕What controls 16 words 47 a11y 0
+keeper:money-sale div.sheet "Log A Sale✕WhatPric controls 16 words 51 a11y 0
+keeper:today-bulk div.sheet "Feeding: 14 Due✕Eac controls 17 words 93 a11y 0
+keeper:today-away (page) controls 11 words 84 a11y 0
+keeper:today-welcome-back (page) controls 60 words 208 a11y 0
+keeper:sale-shipping div.sheet "Log A Sale✕WhatPric controls 21 words 69 a11y 0
+keeper:for-sale SKIPPED
+keeper:print-label SKIPPED
+keeper:labels-all div.sheet "Enclosure Labels✕Sa controls 3 words 197 a11y 0
+keeper:outage (page) controls 9 words 271 a11y 0
+keeper:archive-why (page) controls 38 words 135 a11y 0
+keeper:import-sheet div.sheet "Import A Spreadshee controls 5 words 70 a11y 0

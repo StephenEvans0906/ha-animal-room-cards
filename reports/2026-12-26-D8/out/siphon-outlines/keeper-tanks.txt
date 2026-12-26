@@ -1,0 +1,52 @@
+            # Siphon : Tanks
+            [Search]
+            [Add A Tank]
+            [More Options]
+            [All 12 (pressed)]
+            [Fish 6]
+            [Invertebrates 1]
+            [Amphibian 1]
+            [Shrimp 4]
+            [Axolotl Tank, 40 gal, Water Change In 5d]
+            [Betta Cube, 5 gal, Water Change Overdue 5d]
+            [Bichir Planted, 55 gal, Water Change In 4d]
+            [Blue Crayfish, 29 gal, Water Change In 6d]
+            [Cory Tank, 40 gal, Water Change In 4d]
+            [Guppy Tank, 40 gal, Water Change Overdue 1d]
+            [Planted Community, 40 gal, Water Change In 1d]
+            [Quarantine 10g, 10 gal, Water Change Overdue 3d]
+            [Shrimp Rack A1, 10 gal, Water Change Overdue 2d]
+            [Shrimp Rack A2, 10 gal, Water Change Overdue 1d]
+            [Shrimp Rack A3, 10 gal, Water Change In 4d]
+            [Shrimp Rack A4, 10 gal, Water Change In 4d]
+            # Supplies Supply
+            Supplies
+            [Supply]
+            No Supplies Tracked Yet. Add food, test kits or medicine to see when they run low.
+            [Add A Supply]
+            # General Purchases & Sales
+            Dec 10 · Purchase · Water Conditioner ·
+            $11
+            [Edit Thu, Dec 10 · General · Purchase · Water Conditioner · $11]
+            [Delete Thu, Dec 10 · General · Purchase · Water Conditioner · $11]
+            Nov 28 · Purchase · Fish Flakes ·
+            $12
+            [Edit Sat, Nov 28 · General · Purchase · Fish Flakes · $12]
+            [Delete Sat, Nov 28 · General · Purchase · Fish Flakes · $12]
+            Sep 24 · Purchase · Frozen Bloodworms ·
+            $14
+            [Edit Thu, Sep 24 · General · Purchase · Frozen Bloodworms · $14]
+            [Delete Thu, Sep 24 · General · Purchase · Frozen Bloodworms · $14]
+            Aug 14 · Purchase · Test Kit ·
+            $35
+            [Edit Fri, Aug 14 · General · Purchase · Test Kit · $35]
+            [Delete Fri, Aug 14 · General · Purchase · Test Kit · $35]
+            Jul 3 · Purchase · Fish Flakes ·
+            $12
+            [Edit Fri, Jul 3 · General · Purchase · Fish Flakes · $12]
+            [Delete Fri, Jul 3 · General · Purchase · Fish Flakes · $12]
+          [Log Something]
+    [tab: Tanks (selected)]
+    [tab: Today, 21 Due]
+    [tab: Money]
+    [tab: More]

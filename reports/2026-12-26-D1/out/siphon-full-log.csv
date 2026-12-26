@@ -1,0 +1,12 @@
+﻿Date,Tank,Type,What,Count,Percent,Price,Fee,Buyer,Platform,From,Category,Amount,Unit,Ammonia (ppm),Nitrite (ppm),Nitrate (ppm),Temp (°F),pH,Time,Note
+2025-01-02,General,Purchase,RO/DI Cartridges,,,129.99,,,,,Equipment,,,,,,,,,
+2026-11-01,Reef 40,Added,Clownfish,4,,,,,,,Fish,,,,,,,,,
+2026-12-05,Reef 40,Health,Clownfish,,,,,,,,,,,,,,,,,
+2026-12-09,Reef 40,Loss,Clownfish,1,,,,,,,,,,,,,,,,
+2026-12-12,Reef 40,Loss,Clownfish,1,,,,,,,,,,,,,,,,
+2026-12-14,New 20,Test,,,,,,,,,,,,2,0.5,5,,,8:00 AM,
+2026-12-15,Reef 40,Health,Clownfish,,,,,,,,,,,,,,,,,two fish scratching
+2026-12-16,Reef 40,Dose,Easy Green,,,,,,,,,4,mL,,,,,,,
+2026-12-18,Reef 40,Test,,,,,,,,,,,,,,,78,8.1,7:45 AM,
+2026-12-18,Reef 40,Test,,,,,,,,,,,,,,,79,8.2,7:30 PM,
+2026-12-19,Reef 40,Test,,,,,,,,,,,,,,,78,,,

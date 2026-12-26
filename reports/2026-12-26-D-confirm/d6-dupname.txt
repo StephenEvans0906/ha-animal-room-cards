@@ -1,0 +1,6 @@
+restore accepted: true skipped: 0
+colony tiles: ["Bin A","Bin A"]
+tapped the 2nd tile; the popup shows: ?
+logged Count Update 77 from that popup: ✅ Logged: Dec 24 · Bin A · Count Update 77 · Count Now 77
+bins now: Bin A laevis-dairy-cow count=77 · Bin A cubaris-rubber-ducky count=20
+MIXED  the Count meant for the Rubber Ducky bin landed on the Dairy Cow bin (or both show it)

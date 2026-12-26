@@ -1,0 +1,5 @@
+1. app split 10 today: 90 / 10 (expect 90 / 10)
+2. script Count Update 120 dated Dec 20 (true): bin says 120; by the log's order it is 120 then -10 = 110
+3. app split 20 dated Dec 15: 120 / 30 (by the log: 100-20=80 -> count 120 -> -10 = 110 / 30) · toast '✅ Split 20 From Dairy Cow Into Dairy Cow #2 · Dairy Cow Now 120'
+   log: 2026-12-01 Added 100 | 2026-12-15 Split 20 | 2026-12-20 Count Update 120 | 2026-12-24 Split 10
+   countBase: {"n":120,"text":"","at":1798106400985,"seen":["app-1798106400986"]}

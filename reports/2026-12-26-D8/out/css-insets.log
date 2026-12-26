@@ -1,0 +1,4 @@
+NO INSET	app/www/index.html:153	#sheetimp .shead	 display: flex; align-items: center; gap: 10px; position: sticky; top: 0; background: var(--bg); padding: 6px 0 8px; margin-bottom: 8px; border-bottom: 1px soli
+NO INSET	app/www/index.html:42	#toast.hidden, #msg.hidden	 display: block !important; position: fixed !important; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; padding: 
+NO INSET	apps/isopod/src/index.html:17	#toast.hidden	 display: block !important; position: fixed !important; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; padding: 
+42 nowrap rules without clipping of 54

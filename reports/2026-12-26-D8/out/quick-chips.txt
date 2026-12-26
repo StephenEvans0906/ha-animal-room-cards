@@ -1,0 +1,2 @@
+10% Water Change @16px | 30% Water Change @201px | 50% Water Change @386px | Top Off @572px | +1 gal @683px | +2 gal @786px | +5 gal @889px | Fed @993px | Test @1071px | Filter @1158px | Trim @1261px | Treat @1348px | Dosed @1443px
+Fed chip is #8 of 13, starting about 993px from the left at 1x (screen 360px), about 1986px at 200% text

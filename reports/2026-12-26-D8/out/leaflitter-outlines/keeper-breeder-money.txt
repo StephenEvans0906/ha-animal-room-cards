@@ -1,0 +1,36 @@
+  Breeder Money
+  [Close]
+  [2026 (pressed)]
+  [All Time]
+    $35
+    Money In
+    $12.99
+    Money Out
+    +$22.01
+    Profit
+    10
+    Sold
+By Species In 2026
+    Dairy Cow
+    +$35
+    In
+      $35
+    Out
+      $0
+    Sold
+      10
+    Avg
+      $3.50
+  1 Sale
+    Supplies And General
+    −$12.99
+    In
+      $0
+    Out
+      $12.99
+    Sold
+      0
+    Avg
+      —
+  Purchases Only
+Out is purchases plus sale fees. Avg is per animal, from paid sales with How Many. Trades and gifts aren't counted as so

@@ -1,0 +1,42 @@
+      [Back]
+      # Pip
+        [Share Pip]
+        [Edit Pip]
+        [📷 Add A Photo]
+      No Feeds Logged Yet
+        [Fed]
+        [Refused]
+        [Weigh]
+        [Care]
+        [Temp / RH]
+        [Note]
+        [More]
+        [tab: Overview (selected)]
+        [tab: Growth]
+        [tab: History]
+        [tab: Photos]
+        [tab: Details]
+          # 📋 New Arrival Checklist
+          0 Of 6 Done
+          [Check Warm And Cool Sides Set it up warm at one end and cool at the ot]
+          [Check Humidity Read it with a hygrometer inside the enclosure. Arrival]
+          [Leave Alone 5–7 Days Before Handling Let it settle in. Only change wat]
+          [Weigh On Arrival A first weight to track growth from. Arrival Day · De]
+          [Offer Food On Day 2–3 Offer a small meal once it has settled in. Day 2]
+          [Quarantine Separate From Other Animals Keep it in another room for 30–]
+          [Dismiss New Arrival Checklist]
+          Last Fed
+          Not Yet
+          Feeding
+          Every 7 Days
+          Weight
+          Not Weighed Yet
+    [Animals]
+    [Today 17 due]
+    [Log]
+    [Money]
+    [More]
+  ✅ Arrival Checklist Started
+  [Undo]
+[input: ]
+[input: ]

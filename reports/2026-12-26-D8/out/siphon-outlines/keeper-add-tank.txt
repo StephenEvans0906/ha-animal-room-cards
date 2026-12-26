@@ -1,0 +1,65 @@
+  # Add A Tank
+  [Save]
+  [Close]
+  [summary: Basics]
+    Name
+      [input: Name]
+    Group
+      [select: GroupFishAmphibianInvertebratesShrimpOther = Fish]
+    Planned (Not Set Up Yet)
+      [input: Planned (Not Set Up Yet) ☐]
+    Track Cycling (New Tank)
+      [input: Track Cycling (New Tank) ☐]
+      Volume
+          [input: Volumegal]
+          gal
+      Dimensions (L × W × H)
+        [input: Length]
+        [input: Width]
+        [input: Height]
+        in
+      Started
+        [input: Started]
+      Start Note
+        [input: Start Note]
+  [summary: Schedules]
+    Due tasks show on Today. For phone notifications, turn on More → Phone Reminders.
+        [Remind Me Every 7 Days]
+        [Just Track]
+    Water Change Every (Days)
+      [input: Water Change Every (Days)]
+    Test Every (Days)
+      [input: Test Every (Days)]
+    Top Off Every (Days)
+      [input: Top Off Every (Days)]
+      Feed Every (Days)
+        [input: Feed Every (Days)]
+      Usual Food
+        [input: Usual Food]
+          [input: Sun ☐]
+          Sun
+          [input: Mon ☐]
+          Mon
+          [input: Tue ☐]
+          Tue
+          [input: Wed ☐]
+          Wed
+          [input: Thu ☐]
+          Thu
+          [input: Fri ☐]
+          Fri
+          [input: Sat ☐]
+          Sat
+    Quarantine Tank
+      [input: Quarantine Tank ☐]
+    Quarantine Days
+      [input: Quarantine Days]
+  [summary: Livestock]
+      [+ Add Livestock]
+  [summary: Equipment]
+  [summary: Water Targets]
+  [summary: Regular Doses]
+  [summary: Plants]
+  [summary: Other Notes Stock, equipment, lights or anything else]
+  [Cancel]
+  [Save]

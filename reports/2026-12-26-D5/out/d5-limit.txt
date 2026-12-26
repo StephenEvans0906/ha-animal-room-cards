@@ -1,0 +1,33 @@
+ok   Pro (test switch) phone has 8 active :: 8
+     test-build note: a backup made with the test Pro switch on restores with Pro on (settings.pro=true in the file; after restore Gate.isPro()=true). Store builds ignore settings.pro.
+ok   free phone: 5 added through Add An Animal
+ok   6th: ➕ Animal opens the Pro sheet, not the form :: Corkbark Pro✕Free keeps up to 5 active animals with everything else included. Corkbark Pro removes the limit.Prices and purchase come with t
+ok   Add And Start Another at 4 → 5 saved, no new form :: 5 active, form open: false, toasts ["✅ Added A4","✅ Added Fifth"]
+     restore sheet: Restore This Backup?✕8 Animals, 0 Log Entries, 0 Feeder Sizes.Everything on this phone now is replaced.CancelRestore
+FAIL Restore of an 8-animal backup on Free keeps at most 5 active (or says why) :: 8 active after restore; toast "✅ Restored 8 Animals And 0 Log Entries"
+     More → Pro line after the restore: ⭐Corkbark ProFree: Up To 5 Active Animals›
+ok   …and then ➕ Animal opens the Pro sheet :: Corkbark Pro✕Free keeps up to 5 active animals with everything else included. Corkbark Pro removes the limit.Prices and purchase come with the store release. Ar
+FAIL Play build (limit on): Restore of 8 keeps at most 5 active :: 8 active, Gate.isPro()=false; toast "✅ Restored 8 Animals And 0 Log Entries"
+FAIL Restore onto a phone with 2: at most 5 active :: 8 active
+     import sheet: Import A Spreadsheet✕animals.csv🦎 A List Of Animals🦎 8 New Animals: Gecko 1, Gecko 2, Gecko 3, Gecko 4, Gecko 5, Gecko 6 And 2 MoreCorkbark Free keeps 5 active animals: 3 of these go to Archived Animals with their history. Corkbark Pro brings them back.Columns Read: Name, Species, SexAdds to what'
+ok   Spreadsheet import of 8 on Free: 5 active, 3 archived :: 5 active, toast "✅ Imported 8 Animals (3 In Archived Animals)"
+     handover sheet: Add Snake 1?✕Corn SnakeNo Log Entries · Made Dec 20, 2026Corkbark Free keeps 5 active animals: Snake 1 is added to Archived Animals with its history. Corkbark Pro brings it back.Cancel📥 Add Snake 1
+ok   Hand-over at 5 on Free: added archived :: archived=true, 5 active, toast "✅ Added Snake 1 With 0 Entries (In Archived Animals)"
+ok   Hand-over via Restore From A File at 5: archived too :: 5 active
+     archive toast: ✅ Archived A1
+ok   after archiving one, a 5th can be added :: 5
+ok   Bring Back at 5 → Pro sheet, stays archived :: 5 active; sheet "Corkbark Pro✕Free keeps up to 5 active animals with everythi"
+     samples toast: ✅ Added 3 Sample Animals: Remove Them Any Time From The Banner
+ok   Keep The Samples with 3 real + 3 samples on Free → refused (6 > 5) :: 3 active, toast "⚠️ Not Kept: Corkbark Free Holds 5 Animals. Remove The Samples Instead"
+FAIL Make Animals room (rbreedui.js:247/378) agrees with the Gate when samples are on the phone :: Gate: can add, room by Gate 3, room by Make Animals 0 (samples: 3)
+     Pro sheet (test build, off): Corkbark Pro✕Free keeps up to 5 active animals with everything else included. Corkbark Pro removes the limit.Prices and purchase come with the store release. Archived animals don't count toward the limit.Not NowUnlock (Test Build)
+     after Unlock: toast ✅ Corkbark Pro Unlocked (Test Build)
+ok   Pro on: 7 added :: 7
+     Pro sheet (test build, on): Corkbark Pro✕Free keeps up to 5 active animals with everything else included. Corkbark Pro removes the limit.Prices and purchase come with the store release. Archived animals don't count toward the limit.✅ Unlocked On Th
+     after Turn Off: toast ✅ Corkbark Pro Off (Test Build)
+ok   Pro off with 7: all 7 still shown on Animals :: 7
+ok   Pro off with 7: ➕ Animal opens the Pro sheet
+     Pro sheet (off, 7 active): Corkbark Pro✕Free keeps up to 5 active animals with everything else included. Corkbark Pro removes the limit.Prices and purchase come with the store release. Archived animals don't count toward the limit.Not NowUnlock (Test Build)
+ok   no thrown errors (last phone)
+
+4 FAIL / 19 checks

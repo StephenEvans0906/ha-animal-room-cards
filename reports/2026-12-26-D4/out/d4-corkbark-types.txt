@@ -1,0 +1,16 @@
+== wrong types: toast "✅ Added Luna With 3 Entries"
+   Animals list: "🐾Luna5Feed Overdue Since Dec 9›"
+   overview: "🐾📷 Add A PhotoFeed Overdue Since Dec 95🍽️Fed🙅Refused⚖️Weigh🐍Shed💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast Fed3 Weeks AgoFeedingEvery 7 DaysLast Shed3 Weeks AgoWeightNot Weighed YetShedsLast"
+   growth: "🐾📷 Add A PhotoFeed Overdue Since Dec 95🍽️Fed🙅Refused⚖️Weigh🐍Shed💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsWeightNo weights yet. Tap Weigh to start the chart.Sheds1 Shed LoggedLast Shed 3 Weeks A"
+   history: "🐾📷 Add A PhotoFeed Overdue Since Dec 95🍽️Fed🙅Refused⚖️Weigh🐍Shed💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsDec 3Shed · 5✏️✕Dec 2Fed✏️✕Dec 1Weighed✏️✕"
+   details: "🐾📷 Add A PhotoFeed Overdue Since Dec 95🍽️Fed🙅Refused⚖️Weigh🐍Shed💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsSpecies5TypeOtherFeedingEvery 7 DaysWeightTrackedAcquiredDec 24, 2026Breeder / SourceHan"
+   Today drew 99 chars; errors []
+   stored: {"archived":false,"acquired":"2026-12-24","species":5,"morph":["a"],"sex":{"m":1},"hatched":20251201,"group":{"g":1},"stage":7,"feedMode":9,"feedDays":"seven","prey":{"x":1},"preyPct":"lots","trackWeight":"yes","tgt":[1,2,3],"guide":42,"care":"daily","notes":["x"],"lengthIn":"long","source":"Hand-Ov
+== unknown entry types: toast "✅ Added Luna With 3 Entries"
+   Animals list: "🐍LunaBall PythonNo Feeds Logged Yet›"
+   overview: "🐍📷 Add A PhotoNo Feeds Logged YetBall Python🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 7 DaysLast ShedNot YetWeightNot Weighed Yet"
+   growth: "🐍📷 Add A PhotoNo Feeds Logged YetBall Python🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsWeightNo weights yet. Tap Weigh to start the chart.ShedsNo sheds logged ye"
+   history: "🐍📷 Add A PhotoNo Feeds Logged YetBall Python🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsDec 3<b>bold</B>📝 x✏️✕Dec 2function toString() { [native code] }✏️✕Dec 1f"
+   details: "🐍📷 Add A PhotoNo Feeds Logged YetBall Python🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsSpeciesBall PythonTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredDec 24,"
+   Today drew 42 chars; errors []
+   stored: {"archived":false,"acquired":"2026-12-24","species":"Ball Python","source":"Hand-Over Records","id":"luna","name":"Luna","updated":1798124400000,"v":1}

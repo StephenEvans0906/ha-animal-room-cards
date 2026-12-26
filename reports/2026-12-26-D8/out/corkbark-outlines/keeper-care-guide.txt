@@ -1,0 +1,16 @@
+    [Back]
+    # Care Guide
+    Search
+    [input: Search]
+      [All (pressed)]
+      Opening The Care Guide…
+    Long-term keeping ranges from public care sheets, kept conservative. "About" or "Approximate" marks values not yet confi
+    [Animals]
+    [Today 17 due]
+    [Log]
+    [Money]
+    [More]
+  ✅ Added Pepper
+  [Undo]
+[input: ]
+[input: ]

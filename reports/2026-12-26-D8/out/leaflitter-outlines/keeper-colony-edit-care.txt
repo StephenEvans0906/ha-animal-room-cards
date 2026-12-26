@@ -1,0 +1,26 @@
+  Care Card: Armadillidium Maculatum E
+  [Close]
+Species (Scientific + Hobby Name)
+  [textarea: Species (Scientific + Hobby Name)Zebra (Armadillidium maculatum) = "Zebra (Armadillidium maculatum"]
+Looks
+  [textarea: Looks]
+Difficulty
+  [textarea: DifficultyIntermediate; moderate breeding = "Intermediate; moderate breedin"]
+Temperature
+  [textarea: Temperature65-80°F. = "65-80°F."]
+Misting Schedule
+  [textarea: Misting ScheduleWeekly: water the damp corner only; the rest stays dry = "Weekly: water the damp corner "]
+Moisture
+  [textarea: MoistureMostly dry with one damp corner. = "Mostly dry with one damp corne"]
+Ventilation
+  [textarea: VentilationHigh: plenty of air holes or a mesh panel; stale, wet air h = "High: plenty of air holes or a"]
+Substrate
+  [textarea: SubstrateTopsoil and coco fiber with crushed limestone, leaf litter an = "Topsoil and coco fiber with cr"]
+Diet
+  [textarea: DietLeaf litter as the base, with vegetables; plenty of calcium. = "Leaf litter as the base, with "]
+Protein & Calcium
+  [textarea: Protein & CalciumProtein every week or two (fish flakes, dried shrimp) = "Protein every week or two (fis"]
+Watch Out
+  [textarea: Watch OutSpringtails only last on the damp side of a dry bin. = "Springtails only last on the d"]
+  [Cancel]
+  [Save]

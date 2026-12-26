@@ -1,0 +1,42 @@
+     freezer sheet fields: Small Rat
+ok   freezer has 3 Small Rat :: {"Small Rat":3}
+ok   3 animals on Small Rat :: luna,atlas,nova
+     Today Dec 8: Today✏️ LogNeeds Doing✅ Done For All:Feeding (3)LunaFeed Due TodayFedRefusedAtlasFeed Due TodayFedRefusedNovaFeed Due TodayFedRefusedFreezerSmall Rat: 3 Left (About 1 Week)BoughtFreezerFreezer3 Small Rat1 Fuzzy Mouse🦎Animals📅Today3📓Log💵Money☰More
+ok   Today lists 3 feeds due :: 3
+ok   Fed on Today: freezer 3 → 2, toast says so :: ✅ Logged: Luna Fed · Small Rat Taken From The Freezer (2 Left)
+ok   Undo: freezer back to 3 and the feed gone :: 3 null
+ok   Done For All: Feeding (3) shown :: Feeding (3)
+     bulk sheet: Feeding: 3 Due✕Each one gets its usual prey. Clear any that refused (log Refused on its row afterward).Luna · Small Rat · Freezer: 3 LeftAtlas · Small Rat · Freezer: 3 LeftNova · Small Rat · Freezer: 3 LeftCancelLog Feeds
+ok   Done For All: freezer 3 → 0, one toast :: 0 :: ✅ Logged: 3 Fed · 3 Small Rat Taken From The Freezer (0 Left)
+ok   Done For All: all 3 fed
+ok   Done For All Undo: freezer 3 again, no feeds :: 3 :: ↩️ Undone
+     bulk sheet with 2 rats for 2 snakes: Feeding: 2 Due✕Each one gets its usual prey. Clear any that refused (log Refused on its row afterward).Atlas · Small Rat · Freezer: 2 LeftNova · Small Rat · Freezer: 2 LeftCancelLog Feeds
+ok   then Done For All for the other 2: freezer 0 :: 0 :: ✅ Logged: 2 Fed · 2 Small Rat Taken From The Freezer (0 Left)
+ok   feed with 0 left: never below 0, toast explains :: ✅ Logged: Luna Fed · The Freezer Shows No Small Rat Left: Recount Or Log A Purchase
+     Today freezer row at 0: FreezerSmall Rat: None LeftBought
+     freezer screen acts: fzadd: ➕ Size | fzbuy#small_rat: Bought | fzcount#small_rat: Recount | fzedit#small_rat: Edit | fzbuy#fuzzy_mouse: Bought | fzcount#fuzzy_mouse: Recount | fzedit#fuzzy_mouse: Edit
+     buy sheet: Bought Small Rat✕How ManyTotal Paid $ (Optional)Now: 0DateCancelSave fields z_qty,z_price,z_date
+ok   Bought 10 Small Rat: 10 in the freezer :: {"Small Rat":10,"Fuzzy Mouse":1} :: ✅ Bought 10 Small Rat
+ok   …and $25 shows in Money as spent :: Money🧾 Purchase💵 SaleThis Month$0In$25Spent−$25NetThis Year (2026)$0In$25Spent−$25NetAll Time$0In$25Spent−$25NetTransactionsTodayFreezer · Bought 10 Small Rat−$25✏️✕🦎Animals📅Today2📓Log💵Money☰Mor
+ok   Log sheet Feed: Take One Out ticked by default for an animal with a feeder
+FAIL Log sheet feed (backdated a day): 10 → 9 :: 10 :: ✅ Logged: Atlas Fed · Small Rat Taken From The Freezer
+     log acts sample: log: ➕ Log | editlog: ✏️ | dellog: ✕ | editlog: ✏️ | dellog: ✕ | editlog: ✏️
+     pull dates for atlas after date edit: 2026-12-08,2026-12-12
+FAIL still 9 after the date edit :: 10
+     Refused form: pull box ticked; labels: Log For Nova✕AnimalLunaAtlasNovaWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteFeederNot From The FreezerSmall Rat (10 Left)Fuzzy Mouse (1 Left)LivePrey (Optional)Prey Weight (g) (Optio
+     after Refused: freezer 9 :: ✅ Logged: Nova Refused · Small Rat Taken From The Freezer
+ok   weight 1,250 g saved as 1250 :: ✅ Logged: Luna Weighed 1250 g (44.1 oz)
+     weight 0: ⚠️ Weight: Enter A Number Above 0
+     weight abc: ⚠️ Weight: Enter A Number Above 0
+     2nd weight toast: ✅ Logged: Luna Weighed 1190 g (42 oz)
+     In Blue sheet: Log For Luna✕AnimalLunaAtlasNovaWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteDateNote (Option
+     In Blue toast: ✅ Logged: Luna In Blue
+ok   In Blue: no Feed Late row for Luna on Today
+     Shed sheet: Log For Luna✕AnimalLunaAtlasNovaWhat HappenedFedRefusedWeightShedIn BlueCareWasteHandledCleanedVetMedicationPairedClutch LaidTemp / HumidityNoteShedComplete (One Piece)In PiecesStuck ShedEye Caps RetainedDateNote (Optional)CancelSave
+     Shed toast: ✅ Logged: Luna Shed: Stuck Shed
+     Today after the shed: LunaRetained Shed: Check Eye Caps And Tail Tip | LunaNext Feed Tomorrow
+     Luna overview: 🐍📷 Add A PhotoNext Feed TomorrowBall Python🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetails📋 New Arrival Checklist6 first-week steps for Luna. Check them off as you go.Start ChecklistDismissLast Fed7 Days AgoFeedingEvery 7 DaysLast ShedTodayWeight1190 g (42 oz) · 6 Days AgoFeederSmall Rat⚠️ Retained Shed: Check Eye Caps And Tail TipPrey SizeLast PreyNo Prey Weight YetTarget5–7% Of 1190 g (42 oz) (Adult Rule)Aim For59.5–83.3 g (2.1–2.94 oz)Weight📉 Down 60 g (2.12 oz) In 1 Day1250 g (44.1 oz)1190 g (42 oz)Dec 15 → Dec 16See Growth Charts ›ShedsLast ShedToday · Stuck ShedAverageNeeds Two ShedsFlag⚠️ Retained ShedToday · Stuck Shed
+     Growth tab: 🐍📷 Add A PhotoNext Feed TomorrowBall Python🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsWeight1250 g1190 gDec 15, 2026Dec 16, 2026‹Now 1190 g (42 oz) · Down 60 g (2.12 oz) In 1 Day›ShedsSheds1 Shed LoggedLast Shed TodayAverage Needs Two ShedsDec 22, 2026Dec 22, 2026Feedings A MonthJFMAMJJASON2D‹2 In The Last 12 Months · 2 In All›
+ok   no thrown errors
+
+2 FAIL / 19 checks

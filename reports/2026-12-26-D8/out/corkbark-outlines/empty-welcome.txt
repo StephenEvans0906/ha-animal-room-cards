@@ -1,0 +1,19 @@
+    # Corkbark
+      # Welcome To Corkbark
+      Snakes, lizards, frogs and more: feedings, sheds, weights, humidity and the freezer in one place.
+        [➕ Add Your First Animal]
+        [🧪 Try With Sample Animals]
+        [Restore From A Backup]
+        Add an animal: a name and species are all it needs.
+          1.
+        Log feeds, sheds, weights and misting on its page.
+          2.
+        Today shows what's due. Nothing leaves this phone.
+          3.
+    [Animals]
+    [Today]
+    [Log]
+    [Money]
+    [More]
+[input: ]
+[input: ]

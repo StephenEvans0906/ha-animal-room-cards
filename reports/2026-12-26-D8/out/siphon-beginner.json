@@ -1,0 +1,152 @@
+{
+ "tanks": {
+  "top": "(page)",
+  "controls": 9,
+  "words": 59,
+  "lines": 14,
+  "a11y": [],
+  "headings": [
+   "h1 Siphon"
+  ],
+  "ms": 1911
+ },
+ "today": {
+  "top": "(page)",
+  "controls": 9,
+  "words": 59,
+  "lines": 14,
+  "a11y": [],
+  "headings": [
+   "h1 Siphon"
+  ],
+  "ms": 1813
+ },
+ "money": {
+  "top": "div.modal.mmodal \"Money Purchase Sale ‹December 2026›This \"",
+  "controls": 22,
+  "words": 50,
+  "lines": 33,
+  "a11y": [
+   {
+    "kind": "popup-role",
+    "msg": "an open popup without role=dialog",
+    "el": "div.modal.mmodal \"Money Purchase Sale ‹December 2026›This \""
+   },
+   {
+    "kind": "popup-focus",
+    "msg": "focus is not inside the open popup",
+    "el": "h1#apptitle \"Siphon\""
+   }
+  ],
+  "headings": [
+   "h2 Money"
+  ],
+  "ms": 2573
+ },
+ "more": {
+  "top": "(page)",
+  "controls": 16,
+  "words": 104,
+  "lines": 24,
+  "a11y": [],
+  "headings": [
+   "h1 More",
+   "h2 More From One More Tank Studio"
+  ],
+  "ms": 2835
+ },
+ "add-tank": {
+  "error": "not found: #addtankbtn"
+ },
+ "pro-paywall": {
+  "top": "div.sheet \"Siphon Pro✕ Everything in Siphon, for ev\"",
+  "controls": 3,
+  "words": 213,
+  "lines": 18,
+  "a11y": [
+   {
+    "kind": "popup-outside-modal",
+    "msg": "aria-modal popup, but 1 controls outside it are drawn and not inert/hidden (TalkBack may still reach them; anything visibly part of the popup is not announced as in it)",
+    "el": "button#nav_tanks \"Tanks\""
+   }
+  ],
+  "headings": [
+   "h2 Siphon Pro"
+  ],
+  "ms": 2484
+ },
+ "about-privacy": {
+  "top": "(page)",
+  "controls": 7,
+  "words": 35,
+  "lines": 11,
+  "a11y": [],
+  "headings": [
+   "h1 About"
+  ],
+  "ms": 3103
+ },
+ "help": {
+  "top": "(page)",
+  "controls": 10,
+  "words": 177,
+  "lines": 19,
+  "a11y": [],
+  "headings": [
+   "h1 Help & Feedback",
+   "h2 Help",
+   "h2 Report A Problem"
+  ],
+  "ms": 2956
+ },
+ "after1-tanks": {
+  "top": "(page)",
+  "controls": 11,
+  "words": 39,
+  "lines": 15,
+  "a11y": [],
+  "headings": [
+   "h1 Siphon: Tanks",
+   "h2 SuppliesSupply"
+  ],
+  "ms": 2931
+ },
+ "after1-today": {
+  "top": "(page)",
+  "controls": 10,
+  "words": 36,
+  "lines": 16,
+  "a11y": [],
+  "headings": [
+   "h1 Today",
+   "h2 Feeding",
+   "h2 Upcoming",
+   "h3 Sun, Dec 27"
+  ],
+  "ms": 2091
+ },
+ "after1-log-sheet": {
+  "top": "div.modal \"Log Logging for My First Tank · 20 gal M\"",
+  "controls": 16,
+  "words": 28,
+  "lines": 19,
+  "a11y": [],
+  "headings": [
+   "h2 Log"
+  ],
+  "ms": 4016
+ },
+ "after1-more": {
+  "top": "(page)",
+  "controls": 16,
+  "words": 105,
+  "lines": 24,
+  "a11y": [],
+  "headings": [
+   "h1 More",
+   "h2 More From One More Tank Studio"
+  ],
+  "ms": 2816
+ },
+ "_errors": []
+}

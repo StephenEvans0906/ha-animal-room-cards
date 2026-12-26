@@ -1,0 +1,5 @@
+search "Quinn" → {"animals":[],"logs":[{"uid":"seedlog-2","summary":"sale","d":{"sortKey":1797768000002,"ts":2,"updated":2,"v":1,"source":"app","id":"s1","type":"sale","what":"Hatchling","date":"2026-12-20","price":10
+search "marlow" → {"animals":[],"logs":[{"uid":"seedlog-2","summary":"sale","d":{"sortKey":1797768000002,"ts":2,"updated":2,"v":1,"source":"app","id":"s1","type":"sale","what":"Hatchling","date":"2026-12-20","price":10
+search "Pastel" → {"animals":[{"id":"luna","name":"Luna","archived":false,"acquired":"2025-01-01","feedDays":7,"group":"snake","morph":"Pastel","noFeedTracking":false,"feedMode":"schedule","tgt":{},"care":{},"careOwn":
+search "paid cash" → {"animals":[],"logs":[{"uid":"seedlog-2","summary":"sale","d":{"sortKey":1797768000002,"ts":2,"updated":2,"v":1,"source":"app","id":"s1","type":"sale","what":"Hatchling","date":"2026-12-20","price":10
+search "Hatchling" → {"animals":[],"logs":[{"uid":"seedlog-2","summary":"sale","d":{"sortKey":1797768000002,"ts":2,"updated":2,"v":1,"source":"app","id":"s1","type":"sale","what":"Hatchling","date":"2026-12-20","price":10

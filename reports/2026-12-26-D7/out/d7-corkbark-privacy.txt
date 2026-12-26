@@ -1,0 +1,17 @@
+Corkbark: where each marker shows up (private ones must only be in the backup file)
+
+     Hand Over Records file (517 chars): none
+     Share Animal picture (SVG + facts) (3434 chars): enclosure
+     For Sale picture (SVG + facts) (3366 chars): fsPrice, fsNote
+     For Sale list text (106 chars): fsPrice, fsNote
+     Vet Sheet PDF (8247 chars): enclosure
+     Vet Sheet preview (7183 chars): enclosure
+     Pet Sitter Sheet (screen) (724 chars): none
+     Enclosure Label (20625 chars): enclosure
+     Home screen widget data (195 chars): none
+     Reminder plan (2 chars): none
+     Send Feedback mail (153 chars): none
+     HA owner sync: the log list as sent (1304 chars): buyer, saleNote, track, fee, salePrice, expNote, expPrice
+     HA owner sync: the animals list as sent (653 chars): paid, enclosure, fsPrice, fsNote
+     Toasts (177 chars): fsPrice
+     Console (0 chars): none

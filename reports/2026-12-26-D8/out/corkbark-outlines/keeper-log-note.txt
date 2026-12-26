@@ -1,0 +1,27 @@
+  # Log For Sample: Noodle
+  [Close]
+Animal
+  [select: AnimalSample: MangoSample: NoodleSample: AzulZiggyBiscuitPicklesMangoO = Sample: Noodle]
+What Happened
+  [Fed]
+  [Refused]
+  [Weight]
+  [Shed]
+  [In Blue]
+  [Care]
+  [Waste]
+  [Handled]
+  [Cleaned]
+  [Vet]
+  [Medication]
+  [Paired]
+  [Clutch Laid]
+  [Temp / Humidity]
+  [Note (pressed)]
+  Date
+    [input: Date = "2026-12-24"]
+Note
+  (Optional)
+  [textarea: Note (Optional)]
+  [Cancel]
+  [Save]

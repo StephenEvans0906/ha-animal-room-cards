@@ -1,0 +1,10 @@
+Commit: 17b4bc7
+ordinary names        | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -
+tank __proto__        | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -
+tank constructor      | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -
+buyer __proto__       | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -
+buyer constructor     | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -
+buyer toString        | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -
+buyer valueOf         | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -
+category __proto__    | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -
+category constructor  | Money: shown | Object.prototype gained [] | By Tank: - | Spending By Category: -

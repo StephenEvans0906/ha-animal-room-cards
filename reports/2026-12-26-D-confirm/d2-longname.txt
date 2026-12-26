@@ -1,0 +1,8 @@
+a name of 210 characters (no limit on Edit Bin's Name)
+1. Edit Bin: ✅ Saved: Dairy Cow From The Spring Show, Bought From The Table By The Door, The 
+2. two bins: 212 chars, ends "pril A" · 212 chars, ends "pril B" · log entries: 4
+   (closing and opening the app keeps them: 212, 212 chars)
+3. restored from the app's own backup: ✅ Restored: 2 Colonies, 4 Log Entries
+   bins: 200 chars, ends "Starte" · 200 chars, ends "Starte" · distinct names: 1
+   log entries whose bin name matches a bin: 0 of 4
+   the card's colonies: 200 chars, count 40 · 200 chars, count 30

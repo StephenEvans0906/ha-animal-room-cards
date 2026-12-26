@@ -1,0 +1,7 @@
+Commit: 17b4bc7
+
+=== Part 1: names typed into the app ===
+FATAL Error: #addtankbtn not on screen
+    at click (/root/w/dr/reports/2026-12-19-Z5/repro/lib.js:79:96)
+    at addTank (/root/w/dr/reports/2026-12-19-Z5/repro/z5-proto-keys.js:18:3)
+    at async /root/w/dr/reports/2026-12-19-Z5/repro/z5-proto-keys.js:71:33

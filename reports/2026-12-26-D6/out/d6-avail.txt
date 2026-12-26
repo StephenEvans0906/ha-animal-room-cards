@@ -1,0 +1,8 @@
+bins: Dairy Cow #1 line=Line A count=200 · Dairy Cow #2 line=Line B count=150
+lineCheck #1 -> #2: {"block":"Dairy Cow #1 Can't Go Into Dairy Cow #2","why":"Line A and Line B are different lines. Each line keeps its own bin, so mixing them would spoil both lines."}
+Available List rows: [{"line":"Dairy Cow","bins":["Dairy Cow #1","Dairy Cow #2"],"n":350,"ready":31,"size":10,"price":null}]
+Available List text:
+🍂 Available Now · Dec 24
+Dairy Cow · 10 ct · Ask · 31 Ready
+Message me to order.
+MIXED  one Available List line for two lines (Line A and Line B) with their counts added

@@ -1,0 +1,7 @@
+  # 🔔 Daily Reminder
+  [Close]
+  On days a colony needs misting, protein, calcium or a top-up, the phone reminds you once, at the time you pick.
+  [Turn Reminders On]
+  Time
+  [select: Time = 9:00 AM]
+  Reminders are off.

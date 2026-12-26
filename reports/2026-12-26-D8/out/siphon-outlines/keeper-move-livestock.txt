@@ -1,0 +1,13 @@
+  # Move Livestock
+  [Close]
+From Planted Community
+Destination Tank
+  [select: Destination TankAxolotl TankBetta CubeBichir PlantedBlue CrayfishCory  = Axolotl Tank]
+Livestock
+  [select: LivestockHarlequin RasborasEmber TetrasPygmy CorydorasOtocinclusAmano  = Harlequin Rasboras]
+Count
+  [input: Count]
+Date
+  [input: Date = "2026-12-20"]
+  [Cancel]
+  [Save]

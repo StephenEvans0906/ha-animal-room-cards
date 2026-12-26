@@ -1,0 +1,12 @@
+    # Today
+      📅
+      # Nothing To Do Yet
+      Feeds, care and freezer reminders show here once you add an animal.
+      [➕ Add Your First Animal]
+    [Animals]
+    [Today]
+    [Log]
+    [Money]
+    [More]
+[input: ]
+[input: ]

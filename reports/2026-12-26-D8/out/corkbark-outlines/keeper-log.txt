@@ -1,0 +1,115 @@
+    # Log
+      [Search]
+      [➕ Log]
+      [All (pressed)]
+      [Feeds]
+      [Sheds]
+      [Weights]
+      [Care]
+      [Health]
+      [Breeding]
+      [Freezer]
+    Today
+          Sample: Azul · Temp / Humidity
+          · 88% Humidity · 74°F
+          [Edit Entry]
+          [Delete Entry]
+    Yesterday
+          Sample: Azul · Fed
+          · Fruit Flies · Dusted
+          [Edit Entry]
+          [Delete Entry]
+          Sample: Mango · Weighed
+          · 68 g (2.4 oz)
+          [Edit Entry]
+          [Delete Entry]
+    Dec 22
+          Sample: Noodle · Weighed
+          · 395 g (13.9 oz)
+          [Edit Entry]
+          [Delete Entry]
+    Dec 21
+          Sample: Azul · Fed
+          · Fruit Flies · Dusted
+          [Edit Entry]
+          [Delete Entry]
+          Sample: Noodle · Shed
+          · Complete (One Piece)
+          [Edit Entry]
+          [Delete Entry]
+          Sample: Mango · Fed
+          · 6 Dubia Roaches
+          [Edit Entry]
+          [Delete Entry]
+    Dec 19
+          Sample: Azul · Fed
+          · Fruit Flies · Dusted
+          [Edit Entry]
+          [Delete Entry]
+    Dec 18
+          Sample: Mango · Fed
+          · 6 Dubia Roaches
+          [Edit Entry]
+          [Delete Entry]
+    Dec 16
+          Sample: Noodle · In Blue
+          [Edit Entry]
+          [Delete Entry]
+    Dec 15
+          Sample: Noodle · Refused
+          · Small Rat
+          [Edit Entry]
+          [Delete Entry]
+          Sample: Mango · Fed
+          · 6 Dubia Roaches
+          [Edit Entry]
+          [Delete Entry]
+    Dec 14
+          Sample: Mango · Weighed
+          · 66 g (2.33 oz)
+          [Edit Entry]
+          [Delete Entry]
+    Dec 12
+          Sample: Mango · Shed
+          · Complete (One Piece)
+          [Edit Entry]
+          [Delete Entry]
+    Dec 8
+          Sample: Noodle · Fed
+          · Small Rat
+          [Edit Entry]
+          [Delete Entry]
+    Dec 4
+          Sample: Mango · Weighed
+          · 63 g (2.22 oz)
+          [Edit Entry]
+          [Delete Entry]
+    Nov 24
+          Sample: Noodle · Weighed
+          · 352 g (12.4 oz)
+          [Edit Entry]
+          [Delete Entry]
+          Sample: Mango · Weighed
+          · 61 g (2.15 oz)
+          [Edit Entry]
+          [Delete Entry]
+    Oct 25
+          Sample: Noodle · Weighed
+          · 310 g (10.9 oz)
+          [Edit Entry]
+          [Delete Entry]
+    Jun 7
+          Sample: Noodle · Purchase
+          · Ball Python
+          −$120
+          [Edit Entry]
+          [Delete Entry]
+    [Animals]
+    [Today 17 due]
+    [Log]
+    [Money]
+    [More]
+  ✅ Added Pepper
+  [Undo]
+[input: ]
+[input: ]

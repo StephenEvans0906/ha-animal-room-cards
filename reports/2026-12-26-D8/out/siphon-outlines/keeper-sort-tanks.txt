@@ -1,0 +1,8 @@
+  # Sort Tanks
+  [Close]
+  [radio: Photos First (checked)]
+  [radio: Name A–Z]
+  [radio: Next Due First]
+  [radio: Biggest First]
+  [radio: Newest First]
+  [radio: Custom Order]

@@ -1,0 +1,9 @@
+INFO  Asia/Tokyo A: 🔄 Cycling TrackerStarted Dec 1 · Day 20 · Nitrate Only ✓ Ammonia Spike (Done)✓ Nitrite Spike (Done)✓ Nitrate Only (Done) Latest Dec 19: Ammonia 0 · Nitrite 0 · Nitrate 30 ppm ✅ Looks Cycled Ammonia and nitrite have read zero for 9 days. A big water change before adding livestock brings nitrate down; add a few animals at a time. Log A TestMark As CycledStop Tracking
+FAIL  Asia/Tokyo A: zero ammonia/nitrite only Dec 10-12 (2 days), then a nitrate-only test: not "Looks Cycled"  -> 🔄 Cycling TrackerStarted Dec 1 · Day 20 · Nitrate Only ✓ Ammonia Spike (Done)✓ Nitrite Spike (Done)✓ Nitrate Only (Done) Latest Dec 19: Ammonia 0 · Nitrite 0 · Nitrate 30 ppm ✅ Looks Cycled Ammonia and nitrite have read zero for 9 days. A big water change before adding livestock brings nitrate down; add a few animals at a time. Log A TestMark As CycledStop Tracking
+INFO  Asia/Tokyo B: the tank's logs in model order: [["2026-12-03","",2],["2026-12-08","",1],["2026-12-12","",0],["2026-12-19","08:00",0.5],["2026-12-19","20:00",0]]
+INFO  Asia/Tokyo B: 🔄 Cycling TrackerStarted Dec 1 · Day 20 · Nitrate Only ✓ Ammonia Spike (Done)✓ Nitrite Spike (Done)3 Nitrate Only Latest Dec 19: Ammonia 0 · Nitrite 0 · Nitrate 30 ppm Ammonia and nitrite read zero now. Keep the routine and keep testing; once they stay at zero for a week, the tank looks cycled. Log A TestMark As CycledStop Tracking
+PASS  Asia/Tokyo B: the evening test (20:00, ammonia 0) is the latest: "Latest Dec 19: Ammonia 0"
+PASS  Asia/Tokyo B: not Looks Cycled (that morning read 0.5 ammonia, so the zero run starts at 20:00)
+INFO  Asia/Tokyo B: the tank page's tests: ["Dec 19 · 8:00 PM · Test","Dec 19 · 8:00 AM · Test"]
+
+Asia/Tokyo: 2 passed, 1 failed
