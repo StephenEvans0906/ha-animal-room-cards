@@ -20,7 +20,8 @@ async function start(files, now, remTime = "09:00") {
     w.Capacitor.Plugins.SiphonReminders = { async set({ plan }) { plans.push(JSON.parse(plan)); return { ok: true, enabled: true, exact: false, next: 0 }; }, async status() { return { ok: true, enabled: true, next: 0 }; }, async openSettings() { return { ok: true }; }, async test() { return { ok: true }; }, addListener() { return { remove() {} }; } };
   } });
   h.plan = async () => { const n = plans.length, el = h.$("remtime"); el.value = remTime; el.dispatchEvent(new h.w.Event("change")); for (let i = 0; i < 60 && plans.length === n; i++) await tick(40); assert.ok(plans.length > n, "a plan was handed over"); return plans[plans.length - 1]; };
-  h.tanksText = async () => { h.card().appTab("tanks"); await tick(60); return h.sq(h.root().textContent); };
+  h.tanksText = async () => { const c = h.card(); c.appTab("tanks"); c._state && (c._state.appGroup = null); await tick(60); return h.sq(h.root().textContent); };
+  h.suppliesText = async () => { const c = h.card(); c.appTab("tanks"); (c._state || c.s).appGroup = "supplies"; c._render ? c._render() : null; await tick(60); return h.sq(h.root().textContent); }; // (Room Equipment lives under Tanks → Supplies, D8 #5)
   return h;
 }
 const roomFiles = () => ({ "fishroom/supplies.json": J([rec("RO/DI Unit", { id: "rg-1", kind: "gear", gk: "rodi", every: 30, everyU: "d", last: "2026-11-10", added: "2026-11-01" }), rec("Prime", { id: "s1", name: "Prime", qty: 1, low: 2, unit: "bottle" })]) });
@@ -39,7 +40,7 @@ const onTrip = (p, from, to) => (p.days || []).filter((d) => d.date >= from && d
     const tk = await h.tanksText();
     assert.ok(!lateWords.test(tk), `Tanks: nothing Overdue (${(tk.match(/.{0,60}(Overdue|Late).{0,30}/g) || []).join(" | ")})`);
     assert.strictEqual(h.RA(".due.lv-late").length, 0, "no tank drawn red");
-    assert.ok(/RO\/DI Unit.{0,40}Due Today/.test(tk), "Room Equipment: Due Today, not Overdue");
+    const sup = await h.suppliesText(); assert.ok(/RO\/DI Unit.{0,40}Due Today/.test(sup), "Room Equipment: Due Today, not Overdue");
     for (const t of c._model().tanks.filter((x) => !x.archived && x.awayNow)) {
       c._state.open = t.uid; await h.render();
       const pg = h.sq((h.R("#ov") || {}).textContent || "");
@@ -62,7 +63,7 @@ const onTrip = (p, from, to) => (p.days || []).filter((d) => d.date >= from && d
     // due Dec 11: Dec 12-14 and Dec 23-26 late (the trip's Dec 15-22 left out) = 7; the RO/DI unit due Dec 10: 8
     assert.strictEqual(wc && wc.late, 7, J(wc)); assert.strictEqual(mb.statusText, "Water Change Overdue 7d", "the row says what the tank says");
     assert.strictEqual(rg && rg.late, 8, J(rg));
-    const tk2 = await h2.tanksText();
+    const tk2 = await h2.suppliesText();
     assert.ok(/RO\/DI Unit.{0,40}Overdue 8 Days/.test(tk2), (tk2.match(/RO\/DI Unit.{0,60}/) || [""])[0]);
     c2._state.open = mb.uid; await h2.render();
     assert.ok(/Water Change\s*Overdue 7d/.test(h2.sq(h2.R("#ov").textContent)), "the tank page: 7 days too");
