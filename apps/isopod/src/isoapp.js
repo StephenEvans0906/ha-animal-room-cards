@@ -254,6 +254,26 @@
     const whole = new Map();
     for (const x of lists.tanks) { try { const id = String(JSON.parse(x.description).id); if (!whole.has(id) && typeof x.summary === "string" && x.summary.length <= FishStore.LINE_MAX) whole.set(id, x.summary); } catch (e) { /* (a record the Store left out) */ } }
     for (const it of parsed.lists.tanks) { try { const w = whole.get(String(JSON.parse(it.description).id)); if (w && w.length > it.summary.length && w.startsWith(it.summary)) it.summary = w; } catch (e) { /* (kept as the Store read it) */ } }
+    // R6: what no form or isoLog would take is never stored (IsopodLogic.restoreJunk): a colony keeps everything else with
+    // those values left out; a log entry or supply holding one is left out whole. The Restore sheet names them. (Undo
+    // Restore puts the phone's own copy back as it was: opts.asIs)
+    const junk = [];
+    if (!opts.asIs && window.IsopodLogic && IsopodLogic.restoreJunk) {
+      const day = localDay();
+      for (const name of ["tanks", "log", "supplies"]) {
+        const keep = [];
+        for (const it of parsed.lists[name] || []) {
+          let d; try { d = JSON.parse(it.description || ""); } catch (e) { keep.push(it); continue; }
+          const bad = d && typeof d === "object" ? IsopodLogic.restoreJunk(name, d, day) : [];
+          if (!bad.length) { keep.push(it); continue; }
+          const who = name === "log" ? `${d.species || "General"} ${d.event || "Entry"}` : String(it.summary || "").trim() || "A Record";
+          junk.push(`${who}: ${bad.map((x) => x.said).join(", ")}`);
+          if (name === "tanks") keep.push({ ...it, description: JSON.stringify(IsopodLogic.restoreFix(d, bad)) });
+          else parsed.skipped.push(`${name}: ${who}`);
+        }
+        parsed.lists[name] = keep; parsed.counts[name] = keep.length;
+      }
+    }
     // Keep Lines Pure: the log files entries by a colony's name, so two colonies with one name (case and spaces ignored)
     // would share one log; a hand-made backup like that is refused. Two lines in a Line box, or a split between two
     // species, are said on the Restore sheet (the keeper's own data is still restored)
@@ -281,6 +301,7 @@
       const other = (a.kind === "springtail") !== (b.kind === "springtail") || (a.guide && b.guide ? a.guide !== b.guide : sp(from) !== sp(to)) || (a.line && b.line && fold(a.line).replace(/^line /, "") !== fold(b.line).replace(/^line /, ""));
       if (other) nCross++;
     }
+    if (junk.length) warn.push(`${junk.length} ${junk.length === 1 ? "Record Had" : "Records Had"} Values No Form Takes, So ${junk.length === 1 ? "It Was" : "They Were"} Left Out (A Colony Keeps The Rest): ${junk.slice(0, 6).join(" · ")}${junk.length > 6 ? ` · And ${junk.length - 6} More` : ""}`);
     if (nCross) warn.push(`${nCross} ${nCross === 1 ? "Split Moved" : "Splits Moved"} Animals Between Two Different Species Or Lines: Check Those Colonies`);
     // a file with nothing usable never replaces what's on the phone
     if (!opts.allowEmpty && !parsed.counts.tanks && !parsed.counts.log && !parsed.counts.supplies) return { ok: false, error: parsed.skipped.length ? `None of the backup's ${parsed.skipped.length} records could be read, so nothing was changed.` : "That backup has no colonies, log or supplies in it, so nothing was changed." };
@@ -352,7 +373,7 @@
   let restoredPhotos = []; // (the ids of the photos the last restore added: Undo Restore removes them)
   async function undoRestore() {
     let t = null; try { t = await store.backend.read("before-restore.json"); } catch (e) { t = null; }
-    const r = t ? readBackup(t, { allowEmpty: true }) : { ok: false, error: "There's no copy from before the restore." };
+    const r = t ? readBackup(t, { allowEmpty: true, asIs: true }) : { ok: false, error: "There's no copy from before the restore." };
     if (!r.ok) { toast(`⚠️ Couldn't Undo: ${r.error}`); return; }
     try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); if (r.sitter) await sitterSave(r.sitter); if (r.buyers) await buyersSave(r.buyers); if (r.room) await roomSave(r.room); if (r.maint) maintSave(r.maint); await remindRestore(r.remind, false).catch(() => {}); if (restoredPhotos.length && ARC.photos && ARC.photos.removeMany) { const ids = restoredPhotos; restoredPhotos = []; await ARC.photos.removeMany(ids).catch(() => {}); if (card && card._phFill) card._phFill(); } pref("restoredAt", null); local.notify(); /*@test*/if (LINK) LINK.imported();/*@end-test*/ toast("↩️ Undone: Your Data Is Back As It Was"); }
     catch (e) { toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
@@ -654,12 +675,8 @@
   // isopod_add checks a new bin off "until next Monday", and Home Assistant unchecks bins each Monday. Without that, a bin
   // that was never misted stayed "Tended" for ever. So: a bin checked off with no misting on record, added before this
   // week's Monday, is unchecked (due), as Monday's reset would have left it. Bins with a misting date follow their schedule.
-  const isoAdded = (v) => {
-    const t = String(v || "").trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
-    const m = t.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4})$/); if (!m) return "";
-    const mo = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(m[1].toLowerCase());
-    return mo < 0 ? "" : `${m[3]}-${String(mo + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}`;
-  };
+  // (R6: Added is read the card's one way, IsopodLogic.careIso: "12/01/2026", "2026/12/01" and the yearless "Dec 1" too)
+  const isoAdded = (v) => (window.IsopodLogic && IsopodLogic.careIso ? IsopodLogic.careIso(v) : /^\d{4}-\d{2}-\d{2}$/.test(String(v || "").trim()) ? String(v).trim() : "");
   let resetting = false;
   async function weeklyReset() {
     if (resetting || !window.IsopodLogic || !IsopodLogic.weekStartOf) return 0;

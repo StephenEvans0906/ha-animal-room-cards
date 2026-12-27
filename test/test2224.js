@@ -45,7 +45,7 @@ const { boot, tick, check, done } = require("./iso-boot");
   check(sup()[0].d.qty === 1 && !!a.$("#supshop"), `low now: 🛒 Copy Shopping List shows (${sup()[0].d.qty}, ${a.toast()})`);
   let copied = ""; a.w.navigator.clipboard = { writeText: async (t) => { copied = t; } };
   await a.click("#supshop", 200);
-  check(/🛒 Shopping List · Dec 24/.test(copied) && /☐ Oak Leaf Litter \(1 Bags Left\)/.test(copied), `the list (${copied})`);
+  check(/🛒 Shopping List · Dec 24/.test(copied) && /☐ Oak Leaf Litter \(1 Bag Left\)/.test(copied), `the list (${copied})`);
   check(/Copied A Shopping List Of 1 Supply/.test(a.toast()), `toast: ${a.toast()}`);
   // backup round trip keeps the new fields; an old supply without them still draws
   const doc = a.w.IsoApp.backupDoc();

@@ -45,6 +45,7 @@
     const now = opts.now != null ? opts.now : Date.now(), t = today(opts);
     const sp = String((data && data.species) || "").trim().replace(/\s+/g, " ");
     if (!sp) return { result: { ok: false, error: "Type a species name first." }, ops: [] };
+    if (L().binNameErr && L().binNameErr(sp)) return { result: { ok: false, error: L().binNameErr(sp) }, ops: [] };
     // one line per bin: a name with two lines or species in it ("Dairy Cow (Line A x Line B)", "A / B", "Mixed Isopods")
     const mixed = [true, "true", "on", 1, "1"].includes(data && data.mixed);
     // (a Mixed Bin, Cleanup Crew, takes any species: its name is free)
@@ -69,8 +70,26 @@
     if (sz != null) d.starterSize = sz;
     if (pr != null) d.starterPrice = pr;
     // the app's species guide (isoguide.js): the entry, its care targets and care card, when the colony was linked as it was added
-    if (data.guide && typeof data.guide === "string") d.guide = data.guide;
-    if (data.tgt && typeof data.tgt === "object") d.tgt = data.tgt;
+    // (R6: the targets' shape is AGENTS.md's {moist: "dry" | "medium" | "humid", t: [low, high] °F}, 40 to 100 like Edit
+    // Bin's boxes; a guide id must be one of the guide's entries. The YAML side:
+    // docs/playbook/ha-prompt-2026-12-27-r6-leaflitter.md)
+    if (data.guide != null && data.guide !== "") {
+      const G = root && root.ARC && root.ARC.ISOGUIDE;
+      if (typeof data.guide !== "string" || (G && G.isLoaded && G.isLoaded() && !G.byId(data.guide))) return bad("Guide Isn't One Of The Guide's Species");
+      d.guide = data.guide;
+    }
+    if (data.tgt != null) {
+      const tg = data.tgt;
+      if (!tg || typeof tg !== "object" || Array.isArray(tg)) return bad("Care Targets Must Be Moisture And A Temperature Range");
+      const out = {};
+      if (tg.moist != null && tg.moist !== "") { const m = Lg.moistOf(tg.moist); if (!m) return bad("Moisture Must Be Dry, Medium Or Humid"); out.moist = m; }
+      if (tg.t != null && tg.t !== "") {
+        const r = Array.isArray(tg.t) || typeof tg.t === "string" ? Lg.tgtRange({ tgt: { t: tg.t } }) : null; // ("70-80" said aloud is [70, 80])
+        if (!r) return bad("Temperatures Must Be Whole °F From 40 To 100, Low Then High");
+        out.t = r;
+      }
+      if (Object.keys(out).length) d.tgt = out;
+    }
     if (data.care && typeof data.care === "object") d.care = data.care;
     if (data.kind === "springtail") d.kind = "springtail"; // a split of a springtail culture stays one
     if (mixed) d.mixed = true;

@@ -26,7 +26,7 @@ const BASE = () => ({
     check(box && box.value === shown, `Edit Entry shows the price as typed: ${box && box.value}`);
     a.put("le_note", "checked"); await a.click(a.doc("lesave"), 300);
     const now = a.lists().log.find((x) => x.uid === it.uid);
-    check(JSON.parse(now.description).price === JSON.parse(it.description).price && now.summary.includes(id === "e1" ? "$1250.5" : "12.99 each"), `a Note save keeps the price and its line: ${now.summary}`);
+    check(JSON.parse(now.description).price === JSON.parse(it.description).price && now.summary.includes(id === "e1" ? "$1,250.50" : "12.99 each"), `a Note save keeps the price and its line: ${now.summary}`);
   }
   // Details shows "25 each" as typed
   await a.open("Dairy Cow");

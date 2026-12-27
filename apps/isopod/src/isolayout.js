@@ -206,7 +206,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       due: (b) => (card._mistDue ? card._mistDue(b) : b.status !== "completed") || dueNames.has(b.summary),
       problem: (b) => !!String(b._d.problem || "").trim(),
       springtail: (b) => b._d.kind === "springtail",
-      quarantine: (b) => !!(b._d.quarantine && b._d.quarantine.since),
+      quarantine: (b) => !!(W.IsopodLogic && W.IsopodLogic.quarOf ? W.IsopodLogic.quarOf(b._d) : card._quarantine && card._quarantine(b)), // (one reader, R6)
     };
     return test;
   }

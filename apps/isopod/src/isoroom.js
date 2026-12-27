@@ -58,13 +58,8 @@
   const live = (c = card()) => { try { return c && c._model ? c._model().bins.filter((b) => !(b._d && b._d.archived)) : []; } catch (e) { return []; } };
   // a colony's °F range: tgt.t [lo, hi], or older text that plainly is one: tgt.t "70-80", or the care card's temperature
   // "72-80°F is ideal…" (its first range in °F); anything else has no room check
-  const txtRange = (s, needF) => { const m = String(s || "").match(needF ? /(\d{2,3})\s*(?:-|–|to)\s*(\d{2,3})\s*°?\s*F\b/i : /^\s*(\d{2,3})\s*(?:-|–|to)\s*(\d{2,3})\s*(?:°?\s*F)?\s*$/i); return m && +m[1] <= +m[2] && +m[1] >= 40 && +m[2] <= 100 ? [+m[1], +m[2]] : null; };
-  const range = (b) => {
-    const d = (b && b._d) || {}, t = d.tgt && d.tgt.t;
-    if (Array.isArray(t)) return t.length === 2 && t.every((v) => v !== null && v !== "" && isFinite(+v)) && +t[0] <= +t[1] ? [+t[0], +t[1]] : null;
-    if (typeof t === "string" && t.trim()) return txtRange(t, false);
-    return t == null && d.care && typeof d.care.temperature === "string" ? txtRange(d.care.temperature, true) : null;
-  };
+  // (one reader, IsopodLogic.tgtRange, R6: the popup's Care Targets, Edit Bin and the Pet Sitter Sheet read the same range)
+  const range = (b) => (W.IsopodLogic && W.IsopodLogic.tgtRange ? W.IsopodLogic.tgtRange((b && b._d) || {}) : null);
   // → {warm: [{name, lo, hi}], cold: [...], ok: n, ranged: n}
   function verdict(bins, t) {
     const out = { warm: [], cold: [], ok: 0, ranged: 0 };
