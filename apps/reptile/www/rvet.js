@@ -11,18 +11,21 @@
   if (typeof window !== "undefined") window.CorkbarkVet = api;
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
+  const RMOD = () => (typeof window !== "undefined" && window.ReptileModel) || require("./rmodel.js");
   const J = () => { const j = typeof window !== "undefined" && window.ARC && window.ARC.journal; if (!j) throw new Error("journal.js isn't loaded"); return j; };
   const PAGE = { w: 612, h: 792 }, ML = 54, CW = PAGE.w - 2 * ML, TOP = 54, BOTTOM = 736;
   const C = { ink: "#2A1A10", soft: "#6E5A48", faint: "#8C7A69", line: "#E4D6C6", accent: "#A8561A", tint: "#F7EFE6", stripe: "#FBF6F0", white: "#FFFFFF" };
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  const realDate = (s) => typeof s === "string" && /^(19|20)\d{2}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + "T00:00:00Z"));
+  // one reader per value (D9): the model's, so a value never reads in one screen and not in another
+  const realDate = (v) => RMOD().realDate(v);
   const dn = (s) => Date.parse(s + "T00:00:00Z") / 86400000;
   const days = (a, b) => Math.round(dn(b) - dn(a));
   const dstr = (n) => new Date(n * 86400000).toISOString().slice(0, 10);
   const date = (s) => (realDate(s) ? `${MONTHS[+s.slice(5, 7) - 1].slice(0, 3)} ${+s.slice(8)}, ${s.slice(0, 4)}` : "");
   const longDate = (s) => (realDate(s) ? `${MONTHS[+s.slice(5, 7) - 1]} ${+s.slice(8)}, ${s.slice(0, 4)}` : "");
   const str = (x) => (x == null ? "" : String(x)).replace(/\s+/g, " ").trim();
-  const num = (v) => (v == null || v === "" || typeof v === "boolean" || !isFinite(+v) ? null : +v);
+  // one reader per value (D9): the model's, so a value never reads in one screen and not in another
+  const num = (v) => RMOD().num(v);
   const g1 = (g) => String(+(+g).toFixed(1));
   const oz = (g) => (+g / 28.3495).toFixed(+g >= 283 ? 1 : 2).replace(/\.?0+$/, "");
   const wt = (g) => `${g1(g)} g (${oz(g)} oz)`; // as the app shows weights everywhere

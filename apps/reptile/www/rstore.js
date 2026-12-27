@@ -52,7 +52,7 @@
   // ---------- the photo timeline's pure parts (tests reach them as ReptileStore.PT) ----------
   const DAYMS = 86400000;
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const ymd = (x) => { if (typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x)) { const [y, m, d] = x.split("-").map(Number); return { y, m: m - 1, d }; } if (typeof x !== "number" || !(x > 0)) return null; const t = new Date(x); return isNaN(t) ? null : { y: t.getFullYear(), m: t.getMonth(), d: t.getDate() }; };
+  const ymd = (x) => { if (typeof x === "string" && readDate(x)) { const [y, m, d] = readDate(x).split("-").map(Number); return { y, m: m - 1, d }; } if (typeof x !== "number" || !(x > 0)) return null; const t = new Date(x); return isNaN(t) ? null : { y: t.getFullYear(), m: t.getMonth(), d: t.getDate() }; };
   const dayNo = (p) => Math.round(Date.UTC(p.y, p.m, p.d) / DAYMS);
   const PT = {
     CAP_MAX: 140,
@@ -89,7 +89,7 @@
     // an animal's age at a photo: "Age 2 Yr 1 Mo" from its Hatched date when it has one (photos from before it hatched
     // get none), else how long it had been home (ageText from Acquired)
     animalAge: (a, at) => {
-      const h = a && typeof a.hatched === "string" && /^\d{4}-\d{2}-\d{2}$/.test(a.hatched) ? a.hatched : "";
+      const h = a ? readDate(a.hatched) : "";
       if (!h) return PT.ageText(a && a.acquired, at);
       const p = ymd(h), q = ymd(at); if (!p || !q || dayNo(q) < dayNo(p)) return "";
       const s = PT.span(h, at);
@@ -205,7 +205,7 @@
       return PT.fixCover(out);
     };
     const acquiredAt = (id) => {
-      for (const it of db.lists.animals) { const d = parse(it.description) || {}; if (d.id === id && /^\d{4}-\d{2}-\d{2}$/.test(d.acquired || "")) { const [y, m, dd] = d.acquired.split("-").map(Number); return new Date(y, m - 1, dd, 12).getTime(); } }
+      for (const it of db.lists.animals) { const d = parse(it.description) || {}; const acq = readDate(d.acquired); if (d.id === id && acq) { const [y, m, dd] = acq.split("-").map(Number); return new Date(y, m - 1, dd, 12).getTime(); } }
       return null;
     };
     async function readIdx(id) {
