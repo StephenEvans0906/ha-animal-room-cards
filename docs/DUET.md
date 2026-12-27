@@ -34,7 +34,7 @@ Claude updates this queue after each report.
 
 | Item | Prompt | Status |
 |---|---|---|
-| D9. Every field takes only what works, old data, upgrades from the first release | docs/duet-campaign3.md, section D9 | ⏳ queued 2026-12-26 |
+| D9. Every field takes only what works, old data, upgrades from the first release | docs/duet-campaign3.md, section D9 | ✅ 2026-12-27, fixing (4 helpers) |
 | R5. Re-check the D1–D8 fixes, plus Maintenance Days | docs/duet-campaign3.md, section R5 | ✅ 2026-12-26, fixed |
 | D1. New data survives everything (all 3 apps) | docs/duet-campaign3.md, section D1 | ✅ 2026-12-26, fixed |
 | D2. Data-loss fuzz, all 3 apps | docs/duet-campaign3.md, section D2 | ✅ 2026-12-26, fixed |
