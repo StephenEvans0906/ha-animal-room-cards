@@ -64,7 +64,7 @@ const onTrip = (p, from, to) => (p.days || []).filter((d) => d.date >= from && d
     assert.strictEqual(wc && wc.late, 7, J(wc)); assert.strictEqual(mb.statusText, "Water Change Overdue 7d", "the row says what the tank says");
     assert.strictEqual(rg && rg.late, 8, J(rg));
     const tk2 = await h2.suppliesText();
-    assert.ok(/RO\/DI Unit.{0,40}Overdue 8 Days/.test(tk2), (tk2.match(/RO\/DI Unit.{0,60}/) || [""])[0]);
+    assert.ok(/RO\/DI Unit.{0,40}Overdue 8d/.test(tk2), (tk2.match(/RO\/DI Unit.{0,60}/) || [""])[0]);
     c2._state.open = mb.uid; await h2.render();
     assert.ok(/Water Change\s*Overdue 7d/.test(h2.sq(h2.R("#ov").textContent)), "the tank page: 7 days too");
   }

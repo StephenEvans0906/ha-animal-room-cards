@@ -2160,13 +2160,15 @@ class FishRoomCard extends RoomCardBase {
         for (const c of [L, before]) if (realDate(c) && (!L || c <= L) && c !== lastBy[acts[1]] && (!lastBy[acts[0]] || c > lastBy[acts[0]])) { lastBy[acts[0]] = c; break; }
         const eff = Object.values(lastBy).filter(Boolean).sort().pop() || null;
         // never done: due `every` days after the piece was added (`added`, stamped by Edit Tank), else (older pieces) the tank's start
-        const gk = `gear:${nameKey(g.name)}`, next = every ? sNext(gk, every, eff, realDate(g.added) && g.added <= today ? g.added : from0) : null;
+        const gk = `gear:${nameKey(g.name)}`, gStart = realDate(g.added) && g.added <= today ? g.added : from0, next = every ? sNext(gk, every, eff, gStart) : null;
+        // (Seasonal Schedules: the interval it counts with, the month it was last done in: "Every 10 Days" in a 10-day month)
+        const everyNow = every ? SEASON.every(seas(gk), every, eff || gStart) : null;
         const left = next ? daysBetween(today, next) : null;
         const never = !eff;
         // a CO2 cylinder: its next refill from the gaps between its Refilled dates (SUPRUN.refill; 2 refills or more)
         if (lastBy.Refilled) refills.push(lastBy.Refilled);
         const co2f = g.kind === "co2" ? SUPRUN.refill(refills, today) : null;
-        return { ...g, acts, lastBy, eff, next, left, late: left != null && left < 0, due: left === 0, never, refills, co2f, ...(every && !SEASON.runs(seas(gk), today) ? { off: SEASON.offTxt(seas(gk), today) } : {}) };
+        return { ...g, acts, lastBy, eff, next, left, everyNow, late: left != null && left < 0, due: left === 0, never, refills, co2f, ...(every && !SEASON.runs(seas(gk), today) ? { off: SEASON.offTxt(seas(gk), today) } : {}) };
       });
       const gearDue = gear.filter((g) => g.late || g.due);
       // Last Filter Clean: the newest of the filters' own dates (canister, sponge, HOB: the kinds a Filter Clean counts, not a
@@ -2179,7 +2181,7 @@ class FishRoomCard extends RoomCardBase {
         return !lf ? lg : !lg ? lf : lg.date >= lf.date ? lg : lf;
       })();
       // water tests and regular doses with an "every" value: due like gear (never logged: `every` days after the tank's start)
-      const dueOf = (every, lastD, key) => { const next = key ? sNext(key, every, lastD) : addDays(lastD || from0, every), left = next ? daysBetween(today, next) : null; return { next, left, late: left != null && left < 0, due: left === 0, never: !lastD, ...(key && !SEASON.runs(seas(key), today) ? { off: SEASON.offTxt(seas(key), today) } : {}) }; };
+      const dueOf = (every, lastD, key) => { const next = key ? sNext(key, every, lastD) : addDays(lastD || from0, every), left = next ? daysBetween(today, next) : null; return { next, left, everyNow: key ? SEASON.every(seas(key), every, lastD || from0) : every, late: left != null && left < 0, due: left === 0, never: !lastD, ...(key && !SEASON.runs(seas(key), today) ? { off: SEASON.offTxt(seas(key), today) } : {}) }; };
       const testEvery = +t.testDays > 0 ? Math.min(+t.testDays, MAX_DAYS) : 0;
       const testInfo = testEvery ? dueOf(testEvery, (last("test") || { _d: {} })._d.date, "test") : null;
       // top offs: their own last date and optional schedule (topDays); a top off is never a water change (test1401)
@@ -6055,9 +6057,11 @@ class FishRoomCard extends RoomCardBase {
       // Due first: a scheduled piece says when it is due, then (small) which button's date that counts from and how often; the
       // schedule counts from the newest of its buttons' dates (g.eff), so that button is named first ("Checked 11d Ago · Every 30 Days")
       const gearHtml = t.gear.map((g) => { const ago = g.acts.filter((a) => a && g.lastBy[a]).map((a) => `${a} ${esc(agoT(g.lastBy[a]))}`).join(" · ");
-        const drv = g.acts.find((a) => a && g.eff && g.lastBy[a] === g.eff), rest = g.acts.filter((a) => a && a !== drv && g.lastBy[a]).map((a) => ` · ${a} ${esc(agoT(g.lastBy[a]))}`).join("");
-        const dueHtml = g.next ? `<span class="duebig ${dueCls(g.left)}">${dueSay(g.left)}</span><br><span class="muted small">${drv ? `${drv} ${esc(agoT(g.eff))}` : "Never Logged"} · ${esc(everyTxt(g.every))}${rest}</span>` : "";
-        return `<div class="kv gear"><span>${esc(titleName(g.name))}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? "" : " · No Schedule"}</span></span><span>${dueHtml || ago || (g.every ? `<span class="muted">Never Logged</span>` : "")}${g.co2f ? `<br><span class="${g.co2f.days < 0 ? "warnc" : "muted"} small">${esc(SUPRUN.nextTxt(g.co2f))} · ${esc(SUPRUN.lastsTxt(g.co2f))}</span>` : ""}
+        // (the button Today names, the first, leads when it has a date: "Checked 11d Ago · Every 30 Days · Refilled 40d Ago")
+        const a0 = g.acts.filter(Boolean)[0], drv = a0 && g.lastBy[a0] ? a0 : g.acts.find((a) => a && g.eff && g.lastBy[a] === g.eff), rest = g.acts.filter((a) => a && a !== drv && g.lastBy[a]).map((a) => ` · ${a} ${esc(agoT(g.lastBy[a]))}`).join("");
+        // (Seasonal Schedules: off this month says when it is back; the interval is this season's)
+        const dueHtml = g.next ? `<span class="duebig ${g.off ? "" : dueCls(g.left)}">${g.off ? esc(g.off) : dueSay(g.left)}</span><br><span class="muted small">${drv ? `${drv} ${esc(agoT(g.lastBy[drv]))}` : "Never Logged"} · ${esc(everyTxt(g.everyNow || g.every))}${rest}</span>` : "";
+        return `<div class="kv gear"><span>${esc(titleName(g.name))}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? "" : " · No Schedule"}</span></span><span>${dueHtml || `<span class="duebig">${ago || "Never Logged"}</span>`}${g.co2f ? `<br><span class="${g.co2f.days < 0 ? "warnc" : "muted"} small">${esc(SUPRUN.nextTxt(g.co2f))} · ${esc(SUPRUN.lastsTxt(g.co2f))}</span>` : ""}
         <br><span class="gbtns">${g.acts.filter(Boolean).map((a) => `<button class="primary small" data-gear="${esc(g.name)}" data-gact="${esc(a)}" aria-label="${esc(a)} ${esc(g.name)}" ${busy ? "disabled" : ""}>✓ ${esc(a)}</button>`).join("")}</span></span></div>`; }).join("");
       // a course that ended in the last 7 days: how many of its doses were given
       const treatDoneHtml = (t.treatDone || []).map((x) => `<div class="kv"><span>💊 ${x.early ? `Ended ${esc(x.what)} Early` : `Finished ${esc(x.what)}`}</span><span>${x.given} Of ${x.ran} Dose${x.ran === 1 ? "" : "s"} Given</span></div>`).join("");
@@ -6121,7 +6125,8 @@ class FishRoomCard extends RoomCardBase {
         const lastD = lastDose(x.what), due = t.doseAll.find((y) => y.what === x.what);
         // Due first: a dose with an Every says when it is due, then (small) when it was last dosed and how often
         const lastTxt = lastD ? `Dosed ${esc(agoT(lastD))}` : "Never Logged";
-        return `<div class="kv"><span>🧪 ${esc(x.what)}</span><span>${due && due.left != null ? `<span class="duebig ${dueCls(due.left)}">${dueSay(due.left)}</span><br><span class="muted small">${lastTxt} · ${esc(everyTxt(due.every))}</span>` : lastD ? `Last ${esc(pretty(lastD))} (${esc(agoT(lastD))})` : `<span class="muted">Never Logged</span>`}</span></div>`;
+        // (no Every: the last date is the big line, like a piece of equipment with no schedule)
+        return `<div class="kv"><span>🧪 ${esc(x.what)}</span><span>${due && due.left != null ? `<span class="duebig ${due.off ? "" : dueCls(due.left)}">${due.off ? esc(due.off) : dueSay(due.left)}</span><br><span class="muted small">${lastTxt} · ${esc(everyTxt(due.everyNow || due.every))}</span>` : `<span class="duebig">${lastTxt}</span><br><span class="muted small">No Schedule</span>`}</span></div>`;
       }).join("")}`;
       const doseHist0 = doseHist; doseHist = `${doseHist0}${this._adTankHtml(t)}${this._seTankHtml(t)}`;
       const ordHtml = this._hlBlockHtml(t, busy) + (!t.planned && (t.orders || []).length ? `${this._sect("On Order")}${t.orders.map((l) => this._orderHtml(l)).join("")}` : "");
@@ -7591,6 +7596,8 @@ ha-card { background: radial-gradient(70% 45% at 85% 0%, rgba(124,196,255,.14), 
 .title { font-weight: 700; letter-spacing: .02em; background: linear-gradient(90deg, #8fe3dc, #7cc4ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .big { color: var(--t-ink); }
 .muted, .tsub, .kv span:first-child { color: var(--t-soft); }
+/* Due first (AGENTS.md rule 10): the due line is the bigger, bold line; .kv span:first-child (0,2,1) would mute it, so these come after it and outweigh it */
+.kv span.duebig, .rgrow span.duebig { color: inherit; font-size: 1.1em; font-weight: 700; } .kv span.duebig.warnc, .rgrow span.duebig.warnc { color: var(--t-warn); } .kv span.duebig.neg, .rgrow span.duebig.neg { color: var(--t-late); }
 .sect { color: var(--t-accent); letter-spacing: .12em; }
 .sect2 { color: #bfe6ee; border-bottom: 1px solid var(--t-line); padding-bottom: 6px; letter-spacing: .02em; }
 .tile { background: linear-gradient(165deg, rgba(124,196,255,.07), rgba(255,255,255,.02)); border: 1px solid var(--t-line); border-left: 4px solid var(--t-line); border-radius: 14px; color: var(--t-ink); box-shadow: 0 3px 14px rgba(0,0,0,.35); }
@@ -8841,11 +8848,14 @@ Object.assign(FishRoomCard.prototype, {
     const rows = list.sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" })).map((x) => {
       try {
         const st = this._rgState(x, today), ev = RG.everyTxt(x);
-        const due = st.galDue ? "Due Now: Gallons Reached" : st.late ? `Overdue ${st.late} ${st.late === 1 ? "Day" : "Days"}` : st.left === 0 ? "Due Today" : st.next ? `Next: ${prettyIn(st.next)}` : "";
-        const line1 = [ev, due].filter(Boolean).join(" · ");
+        // Due first (AGENTS.md rule 10): the big line is when it is due (Overdue red, due within 3 days amber), the small line when it
+        // was last done and how often; no schedule: the last date is the big line
+        const lastT = realDate(x.last) ? `${st.act} ${agoT(x.last)}` : "Never Logged";
+        const due = st.galDue ? "Due Now: Gallons Reached" : st.next ? dueSay(st.left) : "";
+        const line1 = due || lastT, cls1 = st.galDue ? "neg" : due ? dueCls(st.left) : "";
         const wEnd = realDate(x.warranty) ? (x.warranty < today ? `Warranty Ended ${prettyIn(x.warranty)}` : `Warranty Until ${prettyIn(x.warranty)}`) : "";
-        const line2 = [realDate(x.last) ? `Last ${st.act === "Done" ? "Done" : st.act} ${prettyIn(x.last)}` : "Never Logged", st.gal ? `${fmtNum(st.galUsed)} Of ${fmtNum(st.gal)} gal Used` : "", wEnd].filter(Boolean).join(" · ");
-        return `<div class="suprow rgrow"><button class="supinfo" data-rgopen="${esc(x.uid)}" aria-label="${esc(x.name)}${line1 ? `, ${esc(line1)}` : ""}"><b>${esc(x.name)}</b>${line1 ? `<br><span class="small ${st.due ? "warnc" : "muted"}">${esc(line1)}</span>` : ""}<br><span class="small muted">${esc(line2)}</span></button>
+        const line2 = [due ? lastT : "", ev || "No Schedule", st.gal ? `${fmtNum(st.galUsed)} Of ${fmtNum(st.gal)} gal Used` : "", wEnd].filter(Boolean).join(" · ");
+        return `<div class="suprow rgrow"><button class="supinfo" data-rgopen="${esc(x.uid)}" aria-label="${esc(x.name)}, ${esc(line1)}"><b>${esc(x.name)}</b><br><span class="duebig ${cls1}">${esc(line1)}</span><br><span class="small muted">${esc(line2)}</span></button>
           <button class="qb rgdone" data-rgdone="${esc(x.uid)}" aria-label="${esc(st.act)}: ${esc(x.name)}">✓ ${esc(st.act)}</button></div>`;
       } catch (e) { return `<div class="suprow">⚠️ Can't Show This One</div>`; }
     }).join("");

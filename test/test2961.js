@@ -78,7 +78,7 @@ const restore = async (h, text) => { await h.w.IsoApp.restore(text); await tick(
   // the popup says why the date moved
   await a.tab("colonies");
   await a.click('[data-open="Dairy Cow"]', 80);
-  check(/Due Mon \(Maintenance Day\)/.test(a.sr().textContent), "the colony popup: \"Due Mon (Maintenance Day)\"");
+  check(/Due (In \d+d|Today) \(Maintenance Day\)/.test(a.sr().textContent), "the colony popup: \"Due In 3d (Maintenance Day)\" (R7 #31: one wording)");
   // ---- Edit Bin: Keep Exact Date ----
   await a.click("#editbtn", 80);
   const mx = a.$("#ed_mexact");

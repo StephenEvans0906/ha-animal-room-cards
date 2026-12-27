@@ -123,11 +123,22 @@ const dueWord = (x) => (!x ? "Not Scheduled" : x.late > 0 ? `Overdue ${x.late}d`
 // Maintenance Days that change a schedule's rhythm for good (finding 15): "Lands Every 7 Days On Your Days", else ""
 const landsOf = (d, k) => { const ev = schedEvery(d, k); return ev > 0 && !(d && d.maintExact === true) && maintLandsTxt ? maintLandsTxt(ev, maintSet()) : ""; };
 // the bin popup's wording: a date moved onto a Maintenance Day says so ("Due Mon (Maintenance Day)")
-const dueWordM = (x) => (x && x.moved && x.late < 0 ? `Due ${-x.late <= 6 ? new Date(dnum(x.next)).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }) : showDate(x.next)} (Maintenance Day)` : x && x.moved && x.late === 0 ? "Due Today (Maintenance Day)" : dueWord(x));
+// (one wording in all three apps: "Due In 3d (Maintenance Day)", "Due Today (Maintenance Day)")
+const dueWordM = (x) => (x && x.moved && x.late <= 0 ? `${dueWord(x)} (Maintenance Day)` : dueWord(x));
 // Due first (AGENTS.md): a scheduled row's big line is when it is due (Overdue red, Due Today or within DUE_SOON days amber), the
-// small line under it when it was last done and how often ("Last Dec 20 · Every 14 Days"); returns HTML
+// small line under it what was last done and how often ("Misted 3d Ago · Every 7 Days"); returns HTML. On a Pet Sitter trip a
+// due one says "With The Sitter", as the tile and Today do (away); a misting checked off with no date says "✅ Tended"
 const DUE_SOON = 3;
-const dueFirst = (x, last, pre = "") => `<span class="duebig ${x.late > 0 ? "neg" : x.late >= -DUE_SOON ? "bad" : ""}">${esc(pre + dueWordM(x))}</span><br><span class="muted small">${last ? `Last ${esc(last)}` : "Never Logged"} · Every ${x.every} ${+x.every === 1 ? "Day" : "Days"}</span>`;
+const agoI = (iso) => { const n = iso ? daysBetween(iso, todayStr()) : NaN; return isNaN(n) ? "" : n === 0 ? "Today" : n === 1 ? "Yesterday" : n > 0 ? `${n}d Ago` : showDate(iso); };
+const lastSay = (verb, iso) => (iso && agoI(iso) ? `${verb} ${agoI(iso)}` : "Never Logged");
+const everySay = (n) => `Every ${n} ${+n === 1 ? "Day" : "Days"}`;
+const dueFirst = (x, verb, pre = "", away = false, tendedNoDate = false) => {
+  const big = away && x.late >= 0 ? `<span class="duebig">✈️ With The Sitter</span>` : tendedNoDate ? `<span class="duebig">✅ Tended</span>` : `<span class="duebig ${x.late > 0 ? "neg" : x.late >= -DUE_SOON ? "bad" : ""}">${esc(pre + dueWordM(x))}</span>`;
+  return `${big}<br><span class="muted small">${tendedNoDate ? "No Misting Date Yet" : esc(lastSay(verb, x.last))} · ${everySay(x.every)}</span>`;
+};
+// a row with no schedule: its last date is the big line ("Misted 3d Ago", "Never Logged")
+const noSched = (verb, iso, pre = "") => `<span class="duebig">${esc(pre + lastSay(verb, careIso(iso)))}</span><br><span class="muted small">No Schedule</span>`;
+const SCHED_VERB = { mist: "Misted", protein: "Fed Protein", calcium: "Gave Calcium", topup: "Topped Up" };
 // "added" is YYYY-MM-DD (edit form) or "Dec 10, 2026" (script.isopod_add); returns YYYY-MM-DD or "".
 // (D9: the yearless "Dec 7" the first card saved, and "12/01/2026" / "2026/12/01", are read too: careIso's rule)
 const iAddedIso = (v) => careIso(v);
@@ -2059,11 +2070,13 @@ class IsopodRoomCard extends RoomCardBase {
         ${spring ? "" : [["Protein", "🍤"], ["Calcium", "🦴"]].map(([q, ic]) => { const f = this._lastFoods(name, q)[0]; return `<button class="qb" data-q="${q}" ${f ? `aria-label="${q}: ${esc(f)}"` : ""} ${busy ? "disabled" : ""}>${ic} ${q}${f ? `<span class="qfood">${esc(f)}</span>` : ""}</button>`; }).join("")}
         <button class="qb" id="binsold" ${busy ? "disabled" : ""}>💵 Sale</button>
       </div>`;
+      // (Pet Sitter trip: a colony on the sheet is with the sitter, as on its tile and Today; one left off it stays the owner's)
+      let withSitter = false; try { const R = window.IsoRoom; withSitter = !!(R && R.awayNow && R.awayNow()) && !(R.skipped && R.skipped().has(b.summary)); } catch (e) { withSitter = false; }
       const statusHtml = [
         ...this._lineRow(b),
         ["Count", countText(d) || "—"],
-        ["Misted + Fed", (() => { const x = dueOf(b, "mist"), last = d.last_care ? showDate(d.last_care) : "", tended = !(this._mistDue ? this._mistDue(b) : b.status !== "completed"); return x ? { html: dueFirst(x, last, tended ? "✅ " : "") } : tended ? `✅ ${last || "Tended"}` : `⏳ Not Yet${last ? ` · Last ${last}` : ""}`; })(), landsOf(d, "mist")],
-        ...(spring ? ["topup"] : ["protein", "calcium", "topup"]).map((k) => { const x = dueOf(b, k), F = SCHED.find((y) => y[0] === k)[1]; return [{ protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate" }[k], x ? { html: dueFirst(x, showDate(d[F])) } : showDate(d[F]) || "—", landsOf(d, k)]; }),
+        ["Misted + Fed", (() => { const x = dueOf(b, "mist"), tended = !(this._mistDue ? this._mistDue(b) : b.status !== "completed"); return x ? { html: dueFirst(x, SCHED_VERB.mist, tended ? "✅ " : "", withSitter, tended && !x.last) } : { html: noSched(SCHED_VERB.mist, d.last_care, tended && careIso(d.last_care) ? "✅ " : "") }; })(), landsOf(d, "mist")],
+        ...(spring ? ["topup"] : ["protein", "calcium", "topup"]).map((k) => { const x = dueOf(b, k), F = SCHED.find((y) => y[0] === k)[1]; return [{ protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate" }[k], { html: x ? dueFirst(x, SCHED_VERB[k], "", withSitter) : noSched(SCHED_VERB[k], d[F]) }, landsOf(d, k)]; }),
         ...(spring ? [] : [["Mancae Seen", showDate(d.mancae) || "—"]]),
         ["Problem", d.problem || "None Logged"],
         ...(this._ig() ? this._ig().statusRows(this, b) : []),
@@ -2263,6 +2276,8 @@ ha-card { background: radial-gradient(ellipse at top left, #2f4029 0%, var(--w-b
 .title { font-family: "Cormorant Garamond", "Cinzel", Georgia, "Times New Roman", serif; font-size: 1.7em; font-weight: 600; color: var(--w-gold); letter-spacing: .03em; margin-bottom: 4px; }
 .big { font-family: Georgia, serif; color: var(--w-parch); font-weight: 500; font-style: italic; font-size: 1.3em; }
 .muted, .tsub, .kv span:first-child { color: var(--w-soft); }
+/* Due first (AGENTS.md rule 10): the due line is the bigger, bold line; .kv span:first-child (0,2,1) would mute it, so these come after it and outweigh it */
+.kv span.duebig { color: inherit; font-size: 1.1em; font-weight: 700; } .kv span.duebig.bad { color: #e2a45c; } .kv span.duebig.neg { color: #d9825b; }
 .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .tile { background: linear-gradient(160deg, #2e3b29, #232d20); color: var(--w-ink); border: 1px solid #4b5f40; border-radius: 14px; padding: 12px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.35); transition: transform .12s ease; }
 .tile:active { transform: scale(.97); }

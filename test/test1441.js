@@ -47,7 +47,7 @@ const titleCaseOk = (s) => s.split(/\s+/).filter((w) => /^[a-z]/.test(w) && !/^(
   const bid = a.bulbs[0].id;
   // the overview row and Today's Soon row (Jan 1 is 8 days away)
   await click('[data-act="atab"][data-t="overview"]');
-  assert.ok(/Zoo Med Compact 12% UVB/.test($("main").textContent) && /Went In Jul 1 · Replace By Jan 1, 2027 \(In 8 Days\)/.test($("main").textContent), $("main").textContent);
+  assert.ok(/Zoo Med Compact 12% UVB/.test($("main").textContent) && /Due In 8dWent In Jul 1 · Replace By Jan 1, 2027/.test($("main").textContent) /* (R7 #28: the due line leads) */, $("main").textContent);
   await click('[data-act="tab"][data-t="today"]');
   assert.ok(/Zoo Med Compact 12% UVB: Replace By Jan 1, 2027 \(In 8 Days\)/.test($("main").textContent));
   // Bulb Changed from Today, with Undo

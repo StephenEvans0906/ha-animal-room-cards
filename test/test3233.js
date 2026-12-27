@@ -74,11 +74,11 @@ const lines = (row) => { const big = row.lastElementChild.querySelector(".duebig
     assert.strictEqual(l.big, "Overdue 11d"); assert.ok(/\bneg\b/.test(l.cls), "overdue is red: " + l.cls);
     assert.strictEqual(l.small, "Cleaned 21d Ago · Every 10 Days");
     l = lines(gearRow(h, "Heater"));
-    assert.strictEqual(l.big, "", "no schedule: no due line"); assert.ok(/^Checked 3d Ago ✓ Checked$/.test(l.all), l.all);
+    assert.strictEqual(l.big, "Checked 3d Ago", "no schedule: its last date is the big line"); assert.ok(!/warnc|neg/.test(l.cls), l.cls); assert.ok(/^Checked 3d Ago ✓ Checked$/.test(l.all), l.all);
     assert.ok(/Heater · No Schedule/.test(l.left), l.left);
     l = lines(gearRow(h, "CO2"));
     assert.strictEqual(l.big, "Due In 19d");
-    assert.strictEqual(l.small, "Checked 11d Ago · Every 30 Days · Refilled 40d Ago", "the button the schedule counts from is named first: " + l.small);
+    assert.strictEqual(l.small, "Checked 11d Ago · Every 30 Days · Refilled 40d Ago", " the button Today names (the first) leads: " + l.small);
     l = lines(gearRow(h, "New Canister"));
     assert.strictEqual(l.big, "Due In 50d"); assert.strictEqual(l.small, "Never Logged · Every 60 Days");
     // Regular Doses: due first, then Dosed … · Every; one with no Every keeps its last date
@@ -88,7 +88,7 @@ const lines = (row) => { const big = row.lastElementChild.querySelector(".duebig
     assert.strictEqual(l.big, "Due Today"); assert.ok(/\bwarnc\b/.test(l.cls), l.cls);
     assert.strictEqual(l.small, "Dosed 7d Ago · Every 7 Days");
     const ex = doseRows.find((r) => /Excel/.test(r.textContent));
-    assert.ok(ex && !ex.querySelector(".duebig") && /Never Logged/.test(ex.textContent), ex && ex.textContent);
+    l = lines(ex); assert.strictEqual(l.big, "Never Logged", ex.textContent); assert.ok(!/warnc|neg/.test(l.cls), l.cls); assert.strictEqual(l.small, "No Schedule");
   }
   // ---- Corkbark ----
   {
@@ -105,9 +105,9 @@ const lines = (row) => { const big = row.lastElementChild.querySelector(".duebig
     const cl = (n) => { const r = row(n), b = r.querySelector(".duebig"), s = b.nextElementSibling; return { big: b.textContent.trim(), cls: b.className, small: s && s.tagName === "DIV" ? s.textContent.trim() : "" }; };
     let c = cl("Misting"); assert.strictEqual(c.big, "Due In 1d"); assert.ok(/\bwarnc\b/.test(c.cls), c.cls); assert.strictEqual(c.small, "Misted 2d Ago · Every 3 Days");
     c = cl("Water Change"); assert.strictEqual(c.big, "Overdue 4d"); assert.ok(/\blate\b/.test(c.cls), c.cls); assert.strictEqual(c.small, "Water Changed 11d Ago · Every 7 Days");
-    c = cl("Spot Clean"); assert.strictEqual(c.big, "Due In 20d"); assert.ok(!/late|warnc/.test(c.cls), c.cls); assert.strictEqual(c.small, "Not Logged Yet · Every 30 Days");
+    c = cl("Spot Clean"); assert.strictEqual(c.big, "Due In 20d"); assert.ok(!/late|warnc/.test(c.cls), c.cls); assert.strictEqual(c.small, "Never Logged · Every 30 Days");
     c = cl("Arcadia T5"); assert.strictEqual(c.big, "Due In 162d"); assert.ok(/ 20d Ago · Every 182 Days$/.test(c.small), c.small);
-    c = cl("Cork Hide"); assert.ok(/ 10d Ago$/.test(c.big) && !c.small, "no schedule: its last date is the big line: " + JSON.stringify(c));
+    c = cl("Cork Hide"); assert.ok(/ 10d Ago$/.test(c.big) && c.small === "No Schedule", "no schedule: its last date is the big line: " + JSON.stringify(c));
     assert.ok(!row("Misting").firstElementChild.textContent.includes("Every"), "the schedule isn't said twice");
   }
   // ---- Corkbark app: Care Schedule rows lead with the due line, then last done · Every ----
@@ -122,8 +122,8 @@ const lines = (row) => { const big = row.lastElementChild.querySelector(".duebig
     const kids = [...row.querySelector(".tt").children].map((x) => x.className);
     assert.deepStrictEqual(kids, ["tn", kids[1], "tx"], "name, due line, facts: " + kids);
     assert.ok(/^tdue/.test(kids[1]), kids[1]);
-    assert.ok(/^Due In 3 Days$/.test(row.querySelector(".tdue").textContent) && /\bwarn\b/.test(kids[1]), row.querySelector(".tdue").textContent + " " + kids[1]);
-    assert.ok(/^Not Logged Yet · Every 3 Days/.test(row.querySelector(".tx").textContent), row.querySelector(".tx").textContent);
+    assert.ok(/^Due In 3d$/.test(row.querySelector(".tdue").textContent) && /\bwarn\b/.test(kids[1]), row.querySelector(".tdue").textContent + " " + kids[1]);
+    assert.ok(/^Never Logged · Every 3 Days/.test(row.querySelector(".tx").textContent), row.querySelector(".tx").textContent);
   }
   // ---- Leaflitter ----
   {
@@ -140,9 +140,9 @@ const lines = (row) => { const big = row.lastElementChild.querySelector(".duebig
     R.querySelector("[data-open='Rubber Ducky']").click(); await tick();
     const kv = (k) => [...R.querySelectorAll("#ov .kv")].find((x) => sq(x.children[0].textContent) === k);
     const il = (k) => { const b = kv(k).querySelector(".duebig"); return { big: sq(b.textContent), cls: b.className, small: sq(b.nextElementSibling.nextElementSibling.textContent) }; };
-    let x = il("Protein"); assert.strictEqual(x.big, "Overdue 6d"); assert.ok(/\bneg\b/.test(x.cls), x.cls); assert.ok(/^Last .+ · Every 14 Days$/.test(x.small), x.small);
+    let x = il("Protein"); assert.strictEqual(x.big, "Overdue 6d"); assert.ok(/\bneg\b/.test(x.cls), x.cls); assert.strictEqual(x.small, "Fed Protein 20d Ago · Every 14 Days");
     x = il("Calcium"); assert.strictEqual(x.big, "Due In 29d"); assert.ok(!/neg|bad/.test(x.cls), x.cls); assert.ok(/ · Every 30 Days$/.test(x.small), x.small);
-    x = il("Misted + Fed"); assert.ok(/Due In 2d$/.test(x.big), x.big); assert.ok(/\bbad\b/.test(x.cls), x.cls); assert.ok(/^Last .+ · Every 7 Days$/.test(x.small), x.small);
+    x = il("Misted + Fed"); assert.ok(/Due In 2d$/.test(x.big), x.big); assert.ok(/\bbad\b/.test(x.cls), x.cls); assert.strictEqual(x.small, "Misted 5d Ago · Every 7 Days");
   }
   console.log("test3233: due first in all three apps");
   process.exit(0);
