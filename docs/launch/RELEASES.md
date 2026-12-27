@@ -46,6 +46,11 @@ last store build recorded in `docs/launch/releases.json` (tests, docs, CI and me
    (Closed testing now) → Create new release → upload → paste What's New inside `<en-US>` … `</en-US>` → Send for review.
 7. App Store (after Apple approved the previous version): **Claude starts the TestFlight build itself** through the Codemagic API (the session's proxy adds the token for api.codemagic.io; app id 6b2d1e01831393209a709786; `POST /builds` with workflowId `siphon-testflight`, branch `main`); Stephen never needs to open Codemagic. Then Stephen:
    App Store Connect → new version → pick the build → paste What's New → Submit for review. Never while a version is in review.
+   **Corkbark / Leaflitter on iPhone:** the same, with workflowId `corkbark-testflight` / `leaflitter-testflight` (same
+   Codemagic app id, branch `main`; PRO_FOR_ALL stays "false" except for a tester build). The app's own App Store Connect
+   record, and its What's New from the room app's file in `store/ios-corkbark/` / `store/ios-leaflitter/`. First time only:
+   Stephen's Apple steps in `docs/launch/roomapps-ios-checklist.md`, and `corkbark-check` / `leaflitter-check` green first.
+   Record it under `corkbark.ios` / `leaflitter.ios` in `docs/launch/releases.json`.
 8. Tell Claude what went out (or forward the store's "approved" emails).
 9. Record it: update `docs/launch/releases.json` (version, build, commit, date, status), re-run `since-release.js`, add a line
    to the log below, commit.
