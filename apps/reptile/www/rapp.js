@@ -1186,7 +1186,7 @@
       : `<nav class="nav" aria-label="Sections">${TABS.map(([k, i, t]) => `<button type="button" data-act="tab" data-t="${k}" ${ui.tab === k ? (ui.animal ? 'aria-current="true"' : 'aria-current="page"') : ""}><span class="ni" aria-hidden="true">${i}</span><span>${t}${k === "today" && model.dueCount ? `<span class="badge" aria-hidden="true">${model.dueCount}</span><span class="vh">, ${model.dueCount} Due</span>` : ""}</span></button>`).join("")}</nav>`;
     // (the shared app kit's empty state, step 11: every empty page's picture, title, line and buttons as .k-empty)
     const kEmpty = (h) => h.replace(/<div class="empty"><div class="ei"(?: aria-hidden="true")?>([\s\S]*?)<\/div><h2>([\s\S]*?)<\/h2><p>([\s\S]*?)<\/p>((?:(?!<div|<\/div>)[\s\S])*)<\/div>/g,
-      (m0, e, t, p, acts) => K.empty({ pic: e, title: t, text: p, acts: acts.replace(/(<button type="button" class="k-btn pri[^>]*>)➕ /, `$1${K.icon("plus", 20)}`), cls: "empty" }));
+      (m0, e, t, p, acts) => K.empty({ pic: e, title: t, text: p, acts: acts.replace(/(<button type="button" class="k-btn pri[^>]*>)(➕|✏️|🧾) /, (m1, b, e) => `${b}${K.icon(e === "🧾" ? "receipt" : "plus", 20)}`), cls: "empty" }));
     const next = (K ? K.chips(kEmpty(html), ["fchips", "pick"]).replace(/<span class="cnt">/g, '<span class="cnt k-chip-n">') : html) + nav;
     const app = $("app");
     if (app.__html !== next) { app.innerHTML = next; app.__html = next; if (K) kitKv(app); }
