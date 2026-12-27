@@ -61,7 +61,7 @@ const I = require("../app/www/importer.js");
   // review fixes: "?" in headings, dates named in a heading, what was bought, tank size, liters, colour words after a value
   assert.strictEqual(to("Water change?"), "wc"); assert.strictEqual(to("WC?"), "wc"); assert.strictEqual(to("Water change? (gal)"), "wcgal");
   assert.strictEqual(to("Water Change (L)"), "wcgal"); assert.strictEqual(to("Purchase Date"), "date"); assert.strictEqual(to("Date Added"), "date");
-  assert.strictEqual(to("What I Bought"), "item"); assert.strictEqual(to("Tank Size"), "note"); assert.strictEqual(to("Tank Name"), "tank");
+  assert.strictEqual(to("What I Bought"), "item"); assert.strictEqual(to("Tank Size"), "size", "fills the tank's size (D9, test3173)"); assert.strictEqual(to("Tank Name"), "tank");
   assert.strictEqual(I.readValue("0 ppm (yellow)").v, 0);
   assert.strictEqual(I.readValue("1.025", true).v, 1.025, "a dot without a comma stays a decimal point");
   assert.strictEqual(I.readValue("1.234,5", true).v, 1234.5);

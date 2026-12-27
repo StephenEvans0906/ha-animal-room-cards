@@ -25,7 +25,7 @@ const { boot, seed } = require("./app-boot.js");
   assert.deepStrictEqual(RA("[data-lmin]").map((b) => b.textContent.trim()), ["No Amount", "½ In", "1 In", "2 In"]);
   for (const b of RA("[data-lmin]")) assert.ok(b.classList.contains("fc"), "the usual chips");
   R("#lm_in").value = "-1"; R("#lm_in").dispatchEvent(new h.w.Event("input")); await h.tap("#lmgo", 200);
-  assert.ok(/⚠️ Inches Added Must Be A Number Above 0/.test(h.toast()) && !tops().length, `refused: ${h.toast()}`);
+  assert.ok(/⚠️ Inches Added Can.t Be Negative/.test(h.toast()) && !tops().length, `refused: ${h.toast()}`);
   await h.tap('[data-lmin="1"]');
   assert.strictEqual(R("#lm_in").value, "1"); assert.strictEqual(R('[data-lmin="1"]').getAttribute("aria-pressed"), "true");
   await h.tap("#lmgo", 400);

@@ -216,10 +216,12 @@ const compute = (tab, g, ctx = {}) => {
       const w = wc(vol.v, p.v); rd.remove = w.remove;
       html += row("Remove", V(w.remove)) + row("Refill With", V(w.refill), V(w.refill), "New Water, Conditioned") + row("Left In The Tank", V(w.left));
     }
-    if (a.v != null && vol.v != null) {
+    if (p.v != null && a.v != null) html += `<div class="cxr cxuse"><span class="cxk">Worked Out From The Change % (Clear It To Use The Amount)</span></div>`;
+    else if (p.v != null && vol.v != null) html = `<div class="cxr cxuse"><span class="cxk">Worked Out From The Change %</span></div>` + html;
+    if (a.v != null && p.v == null && vol.v != null) {
       const aV = fromL(toL(a.v, au), vu);
       if (aV > vol.v * 1.0005) errs.cx_wcamt = "⚠️ That's More Than The Whole Tank";
-      else { const pc = wcPct(vol.v, aV); rd.pctOf = pc; html += row(`${withUnit(fmtQ(a.v), au)} Is`, `${fmtDp(pc, 1)}%`, `${fmtDp(pc, 1)}%`, "Of The Tank"); }
+      else { const pc = wcPct(vol.v, aV); rd.pctOf = pc; html += `<div class="cxr cxuse"><span class="cxk">Worked Out From The Amount</span></div>` + row(`${withUnit(fmtQ(a.v), au)} Is`, `${fmtDp(pc, 1)}%`, `${fmtDp(pc, 1)}%`, "Of The Tank"); }
     }
     if ((p.v != null || a.v != null) && vol.v == null && !errs.cx_vol) html += `<div class="cxr"><span class="cxk">Enter The Water Volume Above</span></div>`;
     res.cr_wc = html;
@@ -297,8 +299,10 @@ const compute = (tab, g, ctx = {}) => {
 // the "From Reef 20" line under the volume: says where the number came from, or that the tank has no size yet
 const fromTxt = (ctx, g) => {
   const t = tankOf(ctx); if (!t) return "";
-  if (t.vol == null) return `${t.name} has no size yet. 📐 Tank Volume can work it out.`;
-  const x = num(g("cx_vol")), same = x.v != null && Math.abs(x.v - +fixed(t.vol, 1)) < 0.05 && g("cx_volu") === t.unit;
+  const x = num(g("cx_vol"));
+  // (t.vol is the card's one size reader, ARC.tankGal: a size saved as old text, "90g", has one here too)
+  if (t.vol == null) return x.v != null ? `Using The ${fmtDp(x.v, 1)} ${g("cx_volu") || "gal"} Typed Above (${t.name} Has No Size Saved)` : `${t.name} has no size yet. 📐 Tank Volume can work it out.`;
+  const same = x.v != null && Math.abs(x.v - +fixed(t.vol, 1)) < 0.05 && g("cx_volu") === t.unit;
   return same ? `From ${t.name}${t.approx ? " (From Its Dimensions)" : ""}` : `${t.name} Is ${fmtDp(t.vol, 1)} ${t.unit}`;
 };
 
@@ -328,6 +332,8 @@ const update = (root, ctx) => {
 const bind = (root, ctx) => {
   const h = ctx.hooks || {};
   const keep = (el) => { if (!ctx.v) ctx.v = {}; ctx.v[el.id] = el.value; if (h.save) h.save(ctx.v); };
+  // Change % or Amount: one at a time (ARC.oneOf, before the answers' own listeners so they see the cleared box)
+  if (ARC.oneOf) ARC.oneOf(["cx_wcpct", "cx_wcamt"].map((id) => root.getElementById(id)), keep);
   root.querySelectorAll(".calc input, .calc select").forEach((el) => {
     if (el.id === "cx_tank") { el.addEventListener("change", () => h.tank && h.tank(el.value)); return; }
     const on = () => {

@@ -105,6 +105,7 @@ const realDate = (x) => typeof x === "string" && realDateM(x);
 // Money takes a leading "$", percent a trailing "%"; "5." and ".5" are read as 5 and 0.5 wherever decimals are allowed.
 // Thousands commas in the right places are fine ("1,250", "$1,250.50"); "7,2" is not. Whole-number kinds take digits (and "12.0").
 const NUM_RULES = { count: { whole: true, min: 0, max: 100000 }, pct: { whole: true, min: 1, max: 100 }, days: { whole: true, min: 0, max: 3650 }, days1: { whole: true, min: 1, max: 3650 }, money: { min: 0, max: 1000000, dec: 2 }, amount: { min: 0, max: 1000000, dec: 3 }, value: { min: 0, max: 1000000 } };
+const COMMA_ERR = "⚠️ Use A Period For Decimals (3.5)";
 const readNum = (text, kind, label) => {
   const R = NUM_RULES[kind] || NUM_RULES.value;
   let s = String(text == null ? "" : text).trim();
@@ -115,11 +116,10 @@ const readNum = (text, kind, label) => {
   // an amount (a dose, 3 decimals allowed) written "1,250" could be 1250 or a comma-decimal phone's 1.25: ask, don't guess
   // (a price can't have 3 decimals, and a water value that size, TDS 1,200, is thousands)
   const ask = (a, b) => ({ err: `⚠️ ${label} ${text.trim()}: Write ${a} Or ${b}` });
-  if (/^0,\d+$/.test(s)) s = s.replace(",", "."); // "0,250" can't be thousands: 0.25
-  else if (/^[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(s)) {
-    if (kind === "amount" && /^\d+,\d{3}$/.test(s)) return ask(s.replace(",", ""), s.replace(",", ".").replace(/0+$/, "").replace(/\.$/, ""));
-    s = s.replace(/,/g, "");
-  } else if (/^\d+,\d+$/.test(s) && !/^\d+,\d{3}$/.test(s)) s = s.replace(",", "."); // decimal comma: "25,5"
+  // commas, the same rule in every app (Stephen, 26 Dec 2026): a comma before exactly three digits is a thousands
+  // separator ("1,250" = 1250, "1,250.50" = 1250.5); any other comma is refused, never read as "3,5" = 35 or 3.5
+  if (/^[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(s)) s = s.replace(/,/g, "");
+  else if (s.includes(",")) return { err: COMMA_ERR };
   // a whole number written "1.000" is a thousand in much of Europe and 1 in the US: ask ("12.0", "1.00" are fine)
   if (R.whole && /^[1-9]\d{0,2}\.000$/.test(s)) return ask(s.replace(".", ""), s.split(".")[0]);
   if (R.whole && /^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, "");
@@ -131,6 +131,57 @@ const readNum = (text, kind, label) => {
   const v = +s;
   if (!(v >= R.min && v <= R.max)) return { err: `⚠️ ${label} Must Be ${range}` };
   return { v };
+};
+// ---- competing inputs (D9, Stephen 27 Dec 2026): two boxes that give the same thing two ways ("Change %" or "Amount",
+// "Gallons" or "Size In Inches") never both hold a value. oneOf(boxes, keep): typing in one clears the others (keep(box) is
+// called for each box it clears, so a form that remembers what's typed forgets it too); the result says which one it
+// used. Register every such group in EITHER (test3176 fails on an "Or …" box that isn't listed).
+const oneOf = (boxes, keep) => {
+  const els = boxes.filter(Boolean);
+  els.forEach((el) => el.addEventListener("input", () => {
+    if (!String(el.value).trim()) return;
+    els.forEach((o) => { if (o !== el && o.value !== "") { o.value = ""; if (keep) keep(o); } });
+  }));
+  return els;
+};
+// every group, by box ids: the calculators' Water Change, the Stocking Planner's size. (Deliberately not groups: Top Off
+// In / Gal is one box with a unit picker; Room Equipment's "Or After (Gallons)" is whichever comes first, both kept.)
+const EITHER = [["cx_wcpct", "cx_wcamt"], ["plngal", "plndl", "plndw", "plndh"]];
+// ---- values saved by older versions or the Home Assistant chat, read as what they plainly say (Stephen, 26 Dec 2026) ----
+// oldNum(v, kind) → a number, or null when it can't be read (the record keeps it as it was). "30%", "$12", "78°F",
+// "12 adults", "~20", "<5" (5), "7.2-7.4" (the middle, 7.3), "1,250.50"; "3,5", "0x10", "1e3", "12/26", "abc" → null.
+// kind "temp": a value in °C ("25 C", "25°C") is made °F, as everything is stored.
+const OLD_N = "(\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?|\\.\\d+)";
+const OLD_RE = new RegExp(`^(-)?\\s*\\$?\\s*${OLD_N}(?:\\s*(?:-|–|to)\\s*\\$?\\s*${OLD_N})?\\s*([a-z°%"'.\\s]*)$`, "i");
+const oldNum = (v, kind) => {
+  if (typeof v === "number") return isFinite(v) ? v : null;
+  if (typeof v !== "string") return null;
+  const s = v.trim().replace(/^(about|approx\.?|around|~|≈|<=?|>=?|≤|≥)\s*/i, "");
+  const m = OLD_RE.exec(s);
+  if (!m || (m[1] && m[3])) return null; // (no negative ranges)
+  const n = (x) => +x.replace(/,/g, "");
+  let r = m[3] != null ? (n(m[2]) + n(m[3])) / 2 : n(m[2]);
+  if (m[1]) r = -r;
+  if (kind === "temp" && /^°?\s*c(elsius)?$/i.test(m[4].trim())) r = r * 9 / 5 + 32;
+  return isFinite(r) ? +r.toFixed(4) : null;
+};
+// oldDate(v) → "YYYY-MM-DD", or "" when it can't be read: "2026-12-5", "2026/12/05", "12/19/2026", "12/19/26",
+// "2026-12-18T10:00:00", "Dec 18, 2026", "18 December 2026"
+const MON3 = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const oldDate = (v) => {
+  if (typeof v !== "string") return "";
+  const s = v.trim();
+  if (realDate(s)) return s;
+  const mk = (y, mo, d) => { const x = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`; return realDate(x) ? x : ""; };
+  let m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T ]\d{1,2}:\d{2}.*)?$/.exec(s);
+  if (m) return mk(m[1], m[2], m[3]);
+  m = /^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})$/.exec(s);
+  if (m) return mk(m[3].length === 2 ? `20${m[3]}` : m[3], m[1], m[2]);
+  m = /^([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/i.exec(s);
+  if (m && MON3.includes(m[1].toLowerCase())) return mk(m[3], MON3.indexOf(m[1].toLowerCase()) + 1, m[2]);
+  m = /^(\d{1,2})\s+([a-z]{3})[a-z]*\.?,?\s+(\d{4})$/i.exec(s);
+  if (m && MON3.includes(m[2].toLowerCase())) return mk(m[3], MON3.indexOf(m[2].toLowerCase()) + 1, m[1]);
+  return "";
 };
 // readDate(text, opts) → { v } ("" when blank and not required) or { err }. Not before 1990-01-01 and not after tomorrow
 // (opts.future: an expiry date, any day up to 2100; opts.min / opts.max: other limits, e.g. a tank's start date).
@@ -2450,7 +2501,7 @@ Object.assign(ARC, {
   nameKey, nameMatch, NAME_LEN,
   habitatTgt, resolveTgt, targetsAt,
   MONEY,
-  prettyY, prettyIn, noteTxt, prettyRange, realDate, readNum, readDate, NUM_RULES,
+  prettyY, prettyIn, noteTxt, prettyRange, realDate, readNum, readDate, NUM_RULES, oldNum, oldDate, oneOf, EITHER,
   showLabel, esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
   DISPLAY_NAMES, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
 });

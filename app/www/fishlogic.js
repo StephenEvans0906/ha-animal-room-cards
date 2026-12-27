@@ -54,6 +54,85 @@
   const given = (x) => x !== undefined && x !== null && x !== ""; // Jinja: "is defined and not in [none, '']"
   const toInt = (x) => { const n = Math.trunc(Number(x)); return Number.isFinite(n) ? n : 0; }; // Jinja | int
   const toFloat = (x) => { const n = Number(x); return Number.isFinite(n) ? n : 0; }; // Jinja | float
+  // ---------- what fish_log / fish_tank_update take (D9, Stephen 26 Dec 2026: nothing typed may break a feature) ----------
+  // The Home Assistant chat's scripts once read every number with Jinja's `| int` / `| float`, so "twelve" saved 0, an Added
+  // of -5 took 5 away and "$12" saved $0. Now each value must read plainly as a number, or the call is refused naming the
+  // field and the fix (the same rules as the app's boxes, ARC.readNum): money may start with "$", a percent end with "%",
+  // a comma before exactly three digits is thousands ("1,250"), any other comma is refused, and hex or exponents are not
+  // numbers. The YAML side: docs/playbook/ha-prompt-2026-12-27-d9-scripts.md.
+  const ARG_RULES = { count: { whole: true, min: 0, max: 100000 }, pct: { whole: true, min: 1, max: 100 }, money: { min: 0, max: 1000000, dec: 2 }, amount: { min: 0, max: 1000000, dec: 3 }, value: { min: 0, max: 1000000 }, days: { whole: true, min: 0, max: 3650 }, size: { min: 0, max: 100000, pos: true }, signed: { min: -1000000, max: 1000000 } };
+  const readArg = (x, kind, label) => {
+    const R = ARG_RULES[kind];
+    if (typeof x === "number") {
+      if (!Number.isFinite(x)) return { err: `${label} Must Be A Number` };
+      if (x < 0 && R.min >= 0) return { err: `${label} Can't Be Negative` };
+      if (R.whole && !Number.isInteger(x)) return { err: `${label} Must Be A Whole Number` };
+      if (x > R.max || (R.pos && x === 0)) return { err: R.pos ? `${label} Must Be More Than 0, Up To ${R.max.toLocaleString("en-US")}` : `${label} Must Be ${R.min.toLocaleString("en-US")} To ${R.max.toLocaleString("en-US")}` };
+      if (x < R.min) return { err: `${label} Must Be ${R.min.toLocaleString("en-US")} To ${R.max.toLocaleString("en-US")}` };
+      return { v: x };
+    }
+    if (typeof x !== "string") return { err: `${label} Must Be A Number` };
+    let s = x.trim();
+    if (kind === "signed" && /^-\s*[\d.]/.test(s)) { const r = readArg(s.replace(/^-\s*/, ""), "value", label); return r.err ? r : { v: -r.v }; }
+    if (/^-/.test(s)) return { err: `${label} Can't Be Negative` };
+    if (kind === "money") s = s.replace(/^\$\s*/, "");
+    if (kind === "pct") s = s.replace(/\s*%$/, "");
+    if (/^[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(s)) s = s.replace(/,/g, "");
+    else if (s.includes(",")) return { err: "Use A Period For Decimals (3.5)" };
+    if (R.whole && /^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, "");
+    if (R.whole ? !/^\d+$/.test(s) : !/^(\d+\.?\d*|\.\d+)$/.test(s)) return { err: `${label} Must Be A ${R.whole ? "Whole " : ""}Number` };
+    if (R.dec != null && (s.split(".")[1] || "").length > R.dec) return { err: `${label} Can Have Up To ${R.dec} Decimals` };
+    return readArg(+s, kind, label);
+  };
+  // test results a kit can't give (the card's WP_RANGE): refused
+  const P_RANGE = { ph: [0, 14], temp: [32, 120], gh: [0, 50], kh: [0, 50], nh3: [0, 20], no2: [0, 20], no3: [0, 500], po4: [0, 500], tds: [0, 5000] };
+  const P_LABEL = { temp: "Temp", ph: "pH", gh: "GH", kh: "KH", nh3: "Ammonia", no2: "Nitrite", no3: "Nitrate", po4: "Phosphate", tds: "TDS" };
+  // fish_log's numbers, read and checked; { a } with the numbers as numbers, or { err }
+  const checkLogArgs = (a) => {
+    a = { ...a };
+    // a name of only spaces made a row the card hides
+    if (typeof a.what === "string" && a.what !== "" && !a.what.trim()) {
+      if (["added", "loss", "count", "birth"].includes(str(a.type).toLowerCase().trim())) return { err: "Say Which Animal" };
+      delete a.what;
+    }
+    const one = (k, kind, label) => { if (!given(a[k])) return null; const r = readArg(a[k], kind, label); if (r.err) return r.err; a[k] = r.v; return null; };
+    const bad = one("count", "count", "Count") || one("pct", "pct", "Percent") || one("price", "money", "Price");
+    if (bad) return { err: bad };
+    if (isObj(a.extra)) {
+      const x = { ...a.extra };
+      for (const k of Object.keys(x)) {
+        if (!given(x[k])) continue;
+        // (a custom value, ORP say, can be below 0; the kit values and amounts can't)
+        const kind = k === "amount" ? "amount" : k === "gal" || k === "in" ? "size" : P_LABEL[k.slice(2)] && k.startsWith("p_") ? "value" : k.startsWith("p_") ? "signed" : null;
+        if (!kind) continue;
+        const label = k === "amount" ? "Amount" : k === "gal" ? "Gallons" : k === "in" ? "Inches" : P_LABEL[k.slice(2)] || k.slice(2).toUpperCase();
+        const r = readArg(x[k], kind, label);
+        if (r.err) return { err: r.err };
+        const lim = k.startsWith("p_") && P_RANGE[k.slice(2)];
+        if (lim && (r.v < lim[0] || r.v > lim[1])) return { err: `${label} ${r.v} Is Not Possible (${lim[0].toLocaleString("en-US")} To ${lim[1].toLocaleString("en-US")})` };
+        x[k] = r.v;
+      }
+      a.extra = x;
+    }
+    return { a };
+  };
+  // fish_tank_update: only the fields this call changes are checked, so a record's older text ("7 days") still saves
+  const TANK_NUMS = { volume: ["size", "Volume"], dimL: ["size", "Length"], dimW: ["size", "Width"], dimH: ["size", "Height"], wcDays: ["days", "Water Change Every"], testDays: ["days", "Test Every"], topDays: ["days", "Top Off Every"], feedDays: ["days", "Feed Every"] };
+  const checkTankChanges = (ch, old) => {
+    const out = { ...ch };
+    for (const [k, [kind, label]] of Object.entries(TANK_NUMS)) {
+      if (!(k in out) || JSON.stringify(out[k]) === JSON.stringify(isObj(old) ? old[k] : undefined)) continue;
+      if (out[k] === null || out[k] === "") continue; // blank = none
+      const r = readArg(out[k], kind, label);
+      if (r.err) return { err: r.err };
+      out[k] = r.v;
+    }
+    if ("size" in out && typeof out.size === "string" && out.size !== (isObj(old) ? old.size : undefined)) out.size = out.size.trim().replace(/\s+/g, " ");
+    if ("started" in out && given(out.started) && out.started !== (isObj(old) ? old.started : undefined)) {
+      if (typeof out.started !== "string" || !(/^\d{4}-\d{2}-\d{2}$/.test(out.started.trim()) ? validDate(out.started.trim()) : /\b(19|20)\d{2}\b/.test(out.started))) return { err: "Started Must Be A Date (YYYY-MM-DD)" };
+    }
+    return { ch: out };
+  };
   const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   // Jinja | title: words split at spaces, hyphens and brackets (not underscores); first letter up, rest down
   const title = (s) => s.split(/([-\s({\[<]+)/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join("");
@@ -183,6 +262,7 @@
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return { result: { ok: false, error: `Date must be YYYY-MM-DD, not ${d}` }, ops: [] };
     if (!validDate(d)) return { result: { ok: false, error: `⚠️ Not A Real Date: ${d}` }, ops: [] };
     const ev = str(a.type === undefined ? "note" : a.type).toLowerCase().trim();
+    { const c = checkLogArgs(a); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; a = c.a; }
     const tq = str(a.tank).toLowerCase().trim();
     const tankItems = items(lists, "tanks");
     const tanks = tankItems.map((it) => parse(it.description)).filter(Boolean);
@@ -380,7 +460,7 @@
   function fishTankUpdate(lists, args = {}, opts = {}) {
     const now = opts.now != null ? opts.now : Date.now();
     const a = args || {};
-    const ch = isObj(a.changes) ? a.changes : {};
+    let ch = isObj(a.changes) ? a.changes : {};
     const nm = str(a.tank).trim();
     const tankItems = items(lists, "tanks");
 
@@ -388,6 +468,7 @@
     const nameTaken = (name, but) => tankItems.some((i) => i !== but && (nameKey(i.summary) === nameKey(name) || nameKey((parse(i.description) || {}).name) === nameKey(name)));
     if (a.add) {
       if (cleanName(nm) === "") return { result: { ok: false, error: "Give the tank a name" }, ops: [] };
+      { const c = checkTankChanges(ch, null); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; ch = c.ch; }
       if (nameTaken(nm, null)) return { result: { ok: false, error: `${nm} already exists` }, ops: [] };
       // the id comes from the name; a name with no a-z or 0-9 still gets one, and no two tanks share an id
       const newId = makeTankId(tankItems, nm, now);
@@ -400,6 +481,7 @@
     if (match.length !== 1) return { result: { ok: false, error: tankError(nm, match.map((i) => i.summary)) }, ops: [] };
     const it = match[0];
     const old = parse(it.description) || {};
+    { const c = checkTankChanges(ch, old); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; ch = c.ch; }
     const newname = str(ch.name || it.summary).trim();
     if (ch.name && cleanName(newname) === "") return { result: { ok: false, error: "Give the tank a name" }, ops: [] };
     if (ch.name && nameTaken(newname, it)) return { result: { ok: false, error: `${newname} already exists` }, ops: [] };

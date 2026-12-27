@@ -164,13 +164,14 @@ const day = (n) => { const x = new Date(Date.now() - n * 864e5); return `${x.get
     const h = await boot({});
     const { readNum } = h.w.ARC;
     const eq = (a, b) => assert.deepStrictEqual(P(J(a)), b);
-    eq(readNum("0,250", "amount", "Amount"), { v: 0.25 });
-    eq(readNum("0,25", "value", "Ammonia"), { v: 0.25 });
-    eq(readNum("0,250", "value", "Ammonia"), { v: 0.25 });
-    eq(readNum("1,250", "amount", "Amount"), { err: "⚠️ Amount 1,250: Write 1250 Or 1.25" });
+    // D9 (Stephen, 26 Dec 2026): any comma not before exactly three digits is refused; "1,250" is thousands (test3174)
+    eq(readNum("0,250", "amount", "Amount"), { err: "⚠️ Use A Period For Decimals (3.5)" });
+    eq(readNum("0,25", "value", "Ammonia"), { err: "⚠️ Use A Period For Decimals (3.5)" });
+    eq(readNum("0,250", "value", "Ammonia"), { err: "⚠️ Use A Period For Decimals (3.5)" });
+    eq(readNum("1,250", "amount", "Amount"), { v: 1250 });
     eq(readNum("1.000", "count", "Count"), { err: "⚠️ Count 1.000: Write 1000 Or 1" });
     eq(readNum("1,250", "count", "Count"), { v: 1250 }); eq(readNum("$1,250", "money", "Price"), { v: 1250 });
-    eq(readNum("1,200", "value", "TDS"), { v: 1200 }); eq(readNum("12.0", "count", "Count"), { v: 12 }); eq(readNum("7,5", "amount", "Amount"), { v: 7.5 });
+    eq(readNum("1,200", "value", "TDS"), { v: 1200 }); eq(readNum("12.0", "count", "Count"), { v: 12 }); eq(readNum("7,5", "amount", "Amount"), { err: "⚠️ Use A Period For Decimals (3.5)" });
     h.card.remove();
   }
 

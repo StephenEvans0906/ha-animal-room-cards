@@ -1,7 +1,7 @@
 // Fish Room card for Home Assistant (the Reptile Room card is in cards/reptile-room-card.js).
 // Data lives in local_todo lists; each item's description is a JSON record.
 (() => {
-const { realDate, readNum, readDate } = window.ARC;
+const { realDate, readNum, readDate, oldNum, oldDate } = window.ARC;
 const { esc, parse, todayStr, dnum, DAY, addDays, daysBetween, nextSat, pretty, prettyShort, prettyIn, noteTxt, ago, fmtMoney, g2oz, fmtG, nameKey, nameMatch, readSensor, resolveTgt, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
 
 const SINCE = new Map(); // _appCardFacts' "Since Mon YYYY" by start date
@@ -199,16 +199,7 @@ const oldVal = (v) => {
   if (m && oldNumTxt(m[1]) <= oldNumTxt(m[2])) return { v: oldNumTxt(m[1]), lo: oldNumTxt(m[1]), hi: oldNumTxt(m[2]) };
   return null;
 };
-// a date: YYYY-MM-DD, "2026-12-5", "12/20/2026" (US order), "2026/12/20"; "" otherwise
-const oldDate = (v) => {
-  if (typeof v !== "string") return "";
-  const s = v.trim(); if (realDate(s)) return s;
-  const p = (n) => String(n).padStart(2, "0");
-  let m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(s), d = "";
-  if (m) d = `${m[1]}-${p(m[2])}-${p(m[3])}`;
-  else if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s))) d = `${m[3]}-${p(m[1])}-${p(m[2])}`;
-  return d && realDate(d) ? d : "";
-};
+// a date: ARC.oldDate (cards/shared.js), the one date reader: "2026-12-5", "12/20/2026", "2026/12/20", "Dec 18, 2026"
 // an older free-text size: the volume ("20g", "40g Breeder", "~20 gal", "10g (rack)", "about 31 gal cube") and dimensions
 // anywhere in it ("75 gallon (48x18x21)", '36"x18"x16"', "20x18x20 in"); null when it has neither. US units only (Stephen,
 // 27 Dec 2026): "20L" / "40L" are the 20 Long / 40 Long (gallons); liters only when it says liters or ltr. Read for the
@@ -259,7 +250,7 @@ const cleanTank = (raw, summary) => {
   if (t.feedDays != null && t.feedDays !== "") t.feedDays = days(t.feedDays) || "";
   if (t.testDays != null && t.testDays !== "") t.testDays = days(t.testDays) || ""; // water tests: blank or 0 = no reminder
   if (t.topDays != null && t.topDays !== "") t.topDays = days(t.topDays) || ""; // top offs: blank or 0 = no reminder (test1402)
-  t.livestock = (Array.isArray(t.livestock) ? t.livestock : []).filter((x) => x && typeof x === "object" && txt(x.name).trim()).map((x) => ({ ...x, name: txt(x.name), count: numOrNull(x.count) }));
+  t.livestock = (Array.isArray(t.livestock) ? t.livestock : []).filter((x) => x && typeof x === "object" && txt(x.name).trim()).map((x) => ({ ...x, name: txt(x.name), count: oldNum(x.count) })); // "12 adults" reads as 12
   if (t.equipmentList != null) t.equipmentList = (Array.isArray(t.equipmentList) ? t.equipmentList : []).filter((x) => x && typeof x === "object" && txt(x.name).trim()).map((x) => {
     const g = { ...x, name: txt(x.name) };
     if ("kind" in g) g.kind = txt(g.kind);
@@ -297,13 +288,17 @@ const nowHm = () => { const t = devDates() ? new Date() : new Date(Date.now() - 
 const timeKey = (date, time) => { const [h, m] = time.split(":").map(Number); if (devDates()) { const [y, mo, d] = date.split("-").map(Number); return new Date(y, mo - 1, d, h, m).getTime(); } return dnum(date) + 7 * 3600000 + (h * 60 + m) * 60000; };
 const cleanLog = (raw) => {
   const d = { ...raw };
-  d.date = realDate(d.date) ? d.date : "";
+  // a date an older version or the Home Assistant chat saved in another shape ("12/19/2026", "2026-12-5") is read as that
+  // day (test3170); the record keeps what it had until the entry is edited
+  d.date = oldDate(d.date);
   d.type = txt(d.type) || "note";
   const sk = numOrNull(d.sortKey); d.sortKey = sk != null ? sk : d.date ? dnum(d.date) : 0;
   if (d.type === "test" && "time" in d) { if (!okTime(d.time)) delete d.time; else if (d.date) d.sortKey = timeKey(d.date, d.time); }
   ["what", "buyer", "note", "cat", "unit"].forEach((k) => { if (d[k] != null && typeof d[k] !== "string") d[k] = txt(d[k]); });
   if (d.tankId != null && typeof d.tankId === "object") d.tankId = null;
-  Object.keys(d).forEach((k) => { if (["count", "pct", "price", "amount", "gal", "in"].includes(k) || k.startsWith("p_")) { const n = numOrNull(d[k]); if (n == null) delete d[k]; else d[k] = n; } });
+  // numbers saved as text ("30%", "$12", "78°F", "7.2-7.4", "<5") read as the number they say; text that can't be read
+  // is left out here (shown as no value), never written back
+  Object.keys(d).forEach((k) => { if (["count", "pct", "price", "amount", "gal", "in"].includes(k) || k.startsWith("p_")) { const n = oldNum(d[k], k === "p_temp" ? "temp" : ""); if (n == null) delete d[k]; else d[k] = n; } });
   return d;
 };
 // a tank that couldn't be worked out at all: still listed, so the rest of the page works
@@ -406,6 +401,18 @@ const SUPRUN = (() => {
   return { ML, unitKey, toMl, sizeMl, isCo2, doseCount, rate, forecast, forecastAt, refill, span, leftTxt, outTxt, nextTxt, lastsTxt, LOW_DAYS, lowDays };
 })();
 window.ARC.SUPRUN = SUPRUN;
+// ---- one reader for a tank's water (D9, Stephen 27 Dec 2026: a tank never has a size in one place and "no size yet" in
+// another). Always read a MODEL tank (cleanTank has already turned old text like "90g" or "48x18x21" into volume / dims):
+// its Volume, else what its three dimensions make; gallons, or null. Calculators, stocking, Share, Journal, sort by size,
+// the importer and the planner all use this (test3176). A raw saved record goes through rawTankGal (cleanTank first).
+const tankGal = (t) => {
+  if (!t) return null;
+  const v = sizeNum(t.volume);
+  if (v != null) return t.volumeUnit === "L" ? v / 3.785411784 : v;
+  return calcVol(t.dimL, t.dimW, t.dimH, t.dimUnit === "cm" ? "cm" : "in", "gal");
+};
+const rawTankGal = (rec, name) => { try { return tankGal(cleanTank(rec && typeof rec === "object" ? rec : {}, name != null ? name : rec && rec.name)); } catch (e) { return null; } };
+window.ARC.tankGal = tankGal; window.ARC.rawTankGal = rawTankGal;
 // the supply fields Edit Supply's run-out part writes (others, like `refills`, are kept as they are)
 const SUP_RUN_KEYS = ["size", "sizeU", "ml0", "mlAt", "mlDay", "lowDays", "remind"];
 const mlTxt = (v) => `${fmtNum(Math.round(Number(v) * 10) / 10)} mL`;
@@ -5449,9 +5456,8 @@ class FishRoomCard extends RoomCardBase {
   _calcVolOf(t) {
     const unit = VOL_UNITS.includes(t.volumeUnit) ? t.volumeUnit : "gal", du = DIM_UNITS.includes(t.dimUnit) ? t.dimUnit : "in";
     const dims = [t.dimL, t.dimW, t.dimH].every((x) => sizeNum(x) != null) ? { l: +t.dimL, w: +t.dimW, h: +t.dimH, u: du } : null;
-    if (sizeNum(t.volume) != null) return { vol: +t.volume, unit, approx: false, dims };
-    const c = calcVol(t.dimL, t.dimW, t.dimH, du, unit);
-    return { vol: c, unit, approx: c != null, dims };
+    const g = tankGal(t); // (the one reader; the unit is gallons, US units only)
+    return { vol: g, unit, approx: g != null && sizeNum(t.volume) == null, dims };
   }
   _calcCtx() {
     const s = this._state, C = window.ARC.CALC, c = s.calc || (s.calc = { tab: "wc", tank: "", v: {} });
@@ -7049,15 +7055,11 @@ class FishRoomCard extends RoomCardBase {
   // Top Off by the inch (app/applayout.js's Log For Several Tanks): a tank's gallons for these inches (null: no length and width)
   _topGal(t, inch) { return inGal(t, inch); }
   _topExtra(t, inch) { return topExtra(t, inch); }
+  _topCap(t) { return topCap(t); }
   _topAmt(d) { return topAmt(d); }
   _topDetail(inch, gal) { return topDetail(inch, gal); }
   // a tank's volume in US gallons (typed, or from its dimensions), or null
-  _spGal(t) {
-    const vu = VOL_UNITS.includes(t.volumeUnit) ? t.volumeUnit : "gal";
-    if (sizeNum(t.volume) != null) return vu === "L" ? +t.volume / 3.785411784 : +t.volume;
-    const du = DIM_UNITS.includes(t.dimUnit) ? t.dimUnit : "in";
-    return calcVol(t.dimL, t.dimW, t.dimH, du, "gal");
-  }
+  _spGal(t) { return tankGal(t); }
   _spTargets(t) {
     const out = {}, K = { temp: "t", ph: "ph", gh: "gh", kh: "kh", sg: "sg" };
     for (const p of wpOf(t)) if (K[p.k] && numOrNull(p.lo) != null && numOrNull(p.hi) != null) out[K[p.k]] = [+p.lo, +p.hi];

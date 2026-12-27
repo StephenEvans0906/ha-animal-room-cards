@@ -25,6 +25,10 @@ fx.cases.forEach((c, i) => {
   const want = ha[i];
   const { result, ops } = L.fishLog(lists(), c, { now: fx.ts });
   const tag = `case ${i} ${JSON.stringify(c)}`;
+  // D9 (Stephen, 26 Dec 2026): junk is refused now on both sides (docs/playbook/ha-prompt-2026-12-27-d9-scripts.md,
+  // test3172); this recording is from before, when Home Assistant took any price
+  const D9_REFUSED = { 13: "Price Must Be 0 To 1,000,000" };
+  if (D9_REFUSED[i]) { assert.strictEqual(result.ok, false, tag); assert.strictEqual(result.error, D9_REFUSED[i], tag); return; }
   if (!want.ok) {
     assert.strictEqual(result.ok, false, tag);
     assert.strictEqual(ops.length, 0, tag);
