@@ -185,10 +185,10 @@
   const bulbLabel = (b) => (b.kind === "heat" ? txt(b.name).trim() || "Heat Bulb" : [txt(b.brand).trim(), (bulbType(b.type) || [0, "UVB"])[1], strengthOf(b.strength)].filter(Boolean).join(" ") + (b.type ? " UVB" : ""));
   // one animal's bulbs, with the newest Bulb Changed entry for each (by its id) taking over the date typed in
   function bulbsOf(a, mine, today, snap) {
-    return (Array.isArray(a.bulbs) ? a.bulbs : []).filter((b) => b && typeof b === "object" && txt(b.id)).slice(0, BULB_MAX).map((b) => {
+    return (Array.isArray(a.bulbs) ? a.bulbs : []).filter((b) => b && typeof b === "object" && txt(b.id)).map((b) => {
       const kind = b.kind === "heat" ? "heat" : "uvb", t = kind === "uvb" ? bulbType(b.type) : null;
       let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "bulb" && mine[i].d.bulb === b.id) { le = mine[i]; break; }
-      const typed = realDate(b.installed) ? b.installed : "", logged = le ? le.d.date : "";
+      const typed = readDate(b.installed), logged = le ? le.d.date : "";
       const since = [typed, logged].filter(Boolean).sort().pop() || "";
       const typical = t ? t[2] : null, months = kind === "uvb" ? (num(b.months) > 0 && num(b.months) <= 60 ? Math.round(num(b.months)) : typical || 12) : null;
       const out = { id: txt(b.id), kind, type: t ? t[0] : "", typeName: t ? t[1] : "", brand: txt(b.brand).trim(), strength: kind === "uvb" ? strengthOf(b.strength) : "", name: txt(b.name).trim(), label: bulbLabel({ ...b, kind }), since, changedUid: le ? le.uid : "", months, typical, own: kind === "uvb" && months !== typical };
@@ -250,7 +250,8 @@
   const tracksWeight = (a, hasWeights) => a.trackWeight === true || (a.trackWeight !== false && (groupOf(a) !== "amphibian" || !!hasWeights));
   // targets, the dashboard's shape: tDay / tNight / bask / water (°F), rhDay / rhNight (%), each [min, max]
   const TGT = [["rhDay", "Day Humidity", "%"], ["rhNight", "Night Humidity", "%"], ["tDay", "Day Temp", "°F"], ["tNight", "Night Temp", "°F"], ["bask", "Basking Temp", "°F"], ["water", "Water Temp", "°F"]];
-  const rangeOf = (tgt, k) => { const v = tgt && typeof tgt === "object" ? tgt[k] : null; return Array.isArray(v) && v.length === 2 && num(v[0]) != null && num(v[1]) != null && +v[0] <= +v[1] ? [+v[0], +v[1]] : null; };
+  // R6 #22: read through readRange, so a target stored as text items (["84°F", "88°F"], from the HA chat) is 84–88
+  const rangeOf = (tgt, k) => { const v = tgt && typeof tgt === "object" ? tgt[k] : null; return Array.isArray(v) ? readRange(v) : null; };
   const LABEL = { feed: "Fed", refuse: "Refused", blue: "In Blue", shed: "Shed", weight: "Weighed", waste: "Waste", handle: "Handled", clean: "Cleaned", vet: "Vet", note: "Note", reading: "Temp / Humidity", freezer: "Freezer", expense: "Purchase", sale: "Sale", med: "Medication", dose: "Dose Given", move: "Moved", pair: "Paired", clutch: "Clutch Laid", hatch: "Hatched", care: "Care", gear: "Gear", bulb: "Bulb Changed", brum: "Brumation" };
   // shed quality: the four a keeper picks, plus "retained" from older entries and the dashboard card
   const QUALITY = { clean: "Complete (One Piece)", pieces: "In Pieces", stuck: "Stuck Shed", eyecaps: "Eye Caps Retained", retained: "Retained" };
@@ -298,7 +299,7 @@
     a.careOwn = cleanOwn(a.careOwn);
     ["guide", "stage", "sched"].forEach((k) => { a[k] = txt(a[k]); });
     if (a.stage && !STAGE[a.stage]) a.stage = stageOf(a.stage) || a.stage;
-    if (Object.keys(a.tgt).some((k) => typeof a.tgt[k] === "string" || Array.isArray(a.tgt[k]))) { a.tgt = { ...a.tgt }; TGT.forEach(([k]) => { if (k in a.tgt && a.tgt[k] != null && !Array.isArray(a.tgt[k])) { const r = readRange(a.tgt[k]) || (num(a.tgt[k]) != null ? [num(a.tgt[k]), num(a.tgt[k])] : null); if (r) a.tgt[k] = r; } }); }
+    if (Object.keys(a.tgt).some((k) => typeof a.tgt[k] === "string" || Array.isArray(a.tgt[k]))) { a.tgt = { ...a.tgt }; TGT.forEach(([k]) => { if (k in a.tgt && a.tgt[k] != null) { const r = readRange(a.tgt[k]) || (!Array.isArray(a.tgt[k]) && num(a.tgt[k]) != null ? [num(a.tgt[k]), num(a.tgt[k])] : null); if (r) a.tgt[k] = r; } }); }
     // the first dashboard card's text boxes (Day Temps "88-90°F", Humidity "55-65%") give targets when none are set
     [["tDay", "tempDay"], ["tNight", "tempNight"], ["rhDay", "humidity"]].forEach(([k, f]) => { if (!rangeOf(a.tgt, k) && typeof a[f] === "string") { const r = readRange(a[f]); if (r) { a.tgt = { ...a.tgt, [k]: r }; a.tgtFromText = (a.tgtFromText || []).concat(k); } } });
     if (Object.values(a.care).some((x) => typeof x === "string")) a.care = Object.fromEntries(Object.entries(a.care).map(([k, x]) => [k, typeof x === "string" ? readDays(x) : x]));
@@ -416,7 +417,7 @@
         const ev = num(a.care[k]) > 0 ? num(a.care[k]) : own && ownEvery > 0 ? ownEvery : null; if (!(ev > 0)) return null;
         let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "care" && mine[i].d.care === k) { le = mine[i]; break; }
         // from the last time it was done, else from the day the schedule was set; never done and no start: due today
-        const set = a.careSet && typeof a.careSet === "object" && realDate(a.careSet[k]) ? a.careSet[k] : "";
+        const set = a.careSet && typeof a.careSet === "object" && readDate(a.careSet[k]);
         const lastD = le ? le.d.date : "", from = lastD || set;
         const raw = from ? addDays(from, ev) : today, dueD = from ? snap(raw, from, ev) : raw, late = daysBetween(dueD, today);
         return { k, name, done, own: !!own, every: ev, last: lastD, due: dueD, late, isDue: late >= 0, moved: dueD !== raw };
@@ -464,7 +465,7 @@
       const gear = (Array.isArray(a.gear) ? a.gear : []).filter((g) => g && typeof g === "object" && txt(g.name).trim()).slice(0, GEAR_MAX).map((g) => {
         const name = txt(g.name).trim(), every = num(g.every) > 0 ? Math.round(num(g.every)) : 0, f = name.toLowerCase();
         let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "gear" && txt(mine[i].d.what).toLowerCase() === f) { le = mine[i]; break; }
-        const lastD = [le ? le.d.date : "", realDate(g.last) ? g.last : ""].filter(Boolean).sort().pop() || "";
+        const lastD = [le ? le.d.date : "", readDate(g.last)].filter(Boolean).sort().pop() || "";
         const raw = every && lastD ? addDays(lastD, every) : "", dueD = raw ? snap(raw, lastD, every) : "", late = dueD ? daysBetween(dueD, today) : null;
         return { name, every, last: lastD, due: dueD, late, isDue: late != null && late >= 0, moved: dueD !== raw };
       });

@@ -5,7 +5,9 @@
 const assert = require("assert");
 const fs = require("fs"), path = require("path");
 const WWW = path.join(__dirname, "../apps/reptile/www");
-const OWN = ["rmodel.js", "rstore.js", "rimport.js"]; // the model itself; rstore / rimport check a file's own ISO shape, then ask the model
+const OWN = ["rmodel.js", "rstore.js", "rimport.js", "reptilelogic.js"]; // the model itself; rstore / rimport check a file's own ISO shape, then ask the model
+// (reptilelogic.js is the copy of the Home Assistant scripts, shared with the dashboard card: it checks the YYYY-MM-DD
+// shape the scripts take, R6 #32, and never reads a record for a screen)
 for (const f of fs.readdirSync(WWW).filter((x) => /^r.*\.js$/.test(x) && !/^rguide/.test(x))) {
   const s = fs.readFileSync(path.join(WWW, f), "utf8");
   if (!OWN.includes(f)) {

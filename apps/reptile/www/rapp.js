@@ -832,11 +832,15 @@
   }
   function saveForSale(s, opts = {}) {
     const a = model.byId[s.id]; if (!a) return false;
-    const p = numIn("fs_price", "Price", { min: 0, max: 1e7 }); if (p.err) { sheetErr(p.err, "fs_price"); return false; }
-    const old = forSaleOf(a), fs = { since: (old && old.since) || today() };
-    if (p.v != null) fs.price = p.v;
-    if (val("fs_note")) fs.note = val("fs_note").slice(0, 140);
-    return run(() => { const r = updateAnimal(a, { forSale: fs }); return r.ok ? { msg: `${a.name} Is For Sale${fs.price != null ? `: ${M.money(fs.price)}` : ""}` } : { error: r.error }; }, { close: opts.close !== false });
+    // R6 #8: a listing saved as shown writes nothing; an untouched box keeps what's stored ("150 obo", a platform)
+    const old = forSaleOf(a), same = (id) => !!old && !changed(id);
+    if (old && !anyChanged()) { if (opts.close === false) return true; closeSheet(); toast("No Changes"); return false; }
+    const p = same("fs_price") ? { v: old.price, keep: true } : numIn("fs_price", "Price", { min: 0, max: 1e7 }); if (p.err) { sheetErr(p.err, "fs_price"); return false; }
+    const fs = { ...(old || {}), since: (old && old.since) || today() };
+    if (!p.keep) { if (p.v != null) fs.price = p.v; else delete fs.price; }
+    if (!same("fs_note")) { if (val("fs_note")) fs.note = val("fs_note").slice(0, 140); else delete fs.note; }
+    const shown = M.num(fs.price);
+    return run(() => { const r = updateAnimal(a, { forSale: fs }); return r.ok ? { msg: `${a.name} Is For Sale${shown != null ? `: ${M.money(shown)}` : ""}` } : { error: r.error }; }, { close: opts.close !== false });
   }
   function forSaleFacts(a) {
     const e = a.guide && G() ? G().byId(a.guide) : null, fs = forSaleOf(a) || {};
@@ -906,7 +910,7 @@
     const h = s.h, p = IM().handoverPlan(h, db.lists), a = h.animal;
     const over = !Gate.canAddActive(model);
     const what = IM().countsLine(p.counts);
-    return sh(`Add ${p.name}?`) + `${h.photo ? `<div class="hoimg"><img src="${esc(h.photo)}" alt=""></div>` : ""}<p>${esc([a.species, a.morph, sexWord(a), hatchWord(a)].filter(Boolean).join(" · ") || "Records From Another Keeper")}</p><p class="small muted">${p.total ? `${esc(IM().plural(p.total, "Entry", "Entries"))}: ${esc(what)}` : "No Log Entries"}${M.realDate(String(h.made).slice(0, 10)) ? ` · Made ${esc(M.pretty(h.made.slice(0, 10)))}, ${esc(h.made.slice(0, 4))}` : ""}</p>${a.damName || a.sireName ? `<p class="small muted">Parents: ${esc([a.damName, a.sireName].filter(Boolean).join(" × "))}</p>` : ""}${p.name !== a.name ? `<p class="small">You already have a ${esc(a.name)}: this one is added as <b>${esc(p.name)}</b> (rename it any time).</p>` : ""}${p.again ? `<p class="warn">These records were already added: every entry is on this phone.</p>` : ""}${over && !p.again ? `<p class="small warn">${esc(CFG.appName)} Free keeps ${Gate.limit} active animals: ${esc(p.name)} is added to Archived Animals with its history. ${esc(CFG.proName)} brings it back.</p>` : ""}` + acts(p.again ? "Add Anyway" : `📥 Add ${p.name}`);
+    return sh(`Add ${p.name}?`) + `${h.photo ? `<div class="hoimg"><img src="${esc(h.photo)}" alt=""></div>` : ""}<p>${esc([a.species, a.morph, sexWord(a), hatchWord(a)].filter(Boolean).join(" · ") || "Records From Another Keeper")}</p><p class="small muted">${p.total ? `${esc(IM().plural(p.total, "Entry", "Entries"))}: ${esc(what)}` : "No Log Entries"}${M.realDate(String(h.made).slice(0, 10)) ? ` · Made ${esc(M.pretty(h.made.slice(0, 10)))}, ${esc(h.made.slice(0, 4))}` : ""}</p>${a.damName || a.sireName ? `<p class="small muted">Parents: ${esc([a.damName, a.sireName].filter(Boolean).join(" × "))}</p>` : ""}${p.name !== a.name ? `<p class="small">You already have a ${esc(a.name)}: this one is added as <b>${esc(p.name)}</b> (rename it any time).</p>` : ""}${p.again ? `<p class="warn">These records were already added: every entry is on this phone.</p>` : ""}${h.skipped && h.skipped.length ? `<div class="sect" role="heading" aria-level="2">Left Out</div><p class="small muted">Values the app's own forms wouldn't take. Everything else is added.</p><ul class="small">${h.skipped.map((x) => `<li>${esc(x)}</li>`).join("")}${h.skippedMore ? `<li>${esc(`And ${h.skippedMore} More`)}</li>` : ""}</ul>` : ""}${over && !p.again ? `<p class="small warn">${esc(CFG.appName)} Free keeps ${Gate.limit} active animals: ${esc(p.name)} is added to Archived Animals with its history. ${esc(CFG.proName)} brings it back.</p>` : ""}` + acts(p.again ? "Add Anyway" : `📥 Add ${p.name}`);
   }
   function saveHandover(s) {
     const h = s.h, p = IM().handoverPlan(h, db.lists), over = !Gate.canAddActive(model);
@@ -947,7 +951,7 @@
     if (!IM() || !SX()) { toast("⚠️ Import Isn't Available In This Version"); return; }
     if (bytes[0] !== 0x50 && /^\s*\{/.test(SX().decodeText(bytes.slice(0, 64)).replace(/^\uFEFF/, ""))) {
       const text = SX().decodeText(bytes);
-      const h = IM().readHandover(text); if (h) return h.ok ? openSheet("handover", { h }) : toast(`⚠️ ${h.error}`);
+      const h = IM().readHandover(text, { today: today() }); if (h) return h.ok ? openSheet("handover", { h }) : toast(`⚠️ ${h.error}`);
       if (S.readBackup(text).ok) { toast("That's A Backup File: Use Restore From A File Below"); return; }
       toast("⚠️ That File Isn't A Spreadsheet Or Hand-Over Records"); return;
     }
@@ -1102,7 +1106,8 @@
     $("sheethost").innerHTML = `<div class="overlay" data-act="sheetbg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shtitle"><div class="grab" aria-hidden="true"></div>${html}</div></div>`;
     const first = $("sheethost").querySelector("[autofocus]") || $("shtitle"); if (first) first.focus({ preventScroll: true });
     bindSheet();
-    ui.sheet.init = formState();
+    // a redraw of the same form (a Kind / Type pick) passes keepInit: what it showed when it first opened still counts
+    ui.sheet.init = data.keepInit && data.init ? data.init : formState();
   }
   // what every box and chip row showed when the sheet opened (D9): an Edit save keeps the stored value of every box the
   // person didn't change, so old text the form can't show ("Spring 2024", "male", "every 10 days") is never replaced,
@@ -1384,6 +1389,10 @@
     // weight in, unless the person typed their own (what's saved is always the number in the box)
     const pgb = $("f_preyg");
     if (fzs && pgb) { let auto = pgb.value; pgb.addEventListener("input", () => { auto = null; }); fzs.addEventListener("change", () => { if (auto === null || pgb.value !== auto) return; const f = model.freezer.find((x) => x.id === fzs.value); auto = f && f.grams ? M.fmtG(f.grams) : ""; pgb.value = auto; }); }
+    // R6 #36: Prey follows the Feeder the same way (the feeder's name; the animal's usual prey for its own feeder,
+    // None or Live), so the entry never names a food other than the one taken from the freezer
+    const pnb = $("f_prey");
+    if (fzs && pnb && $("f_preyg")) { const fz0 = fzs.value, p0 = pnb.value; let auto = p0; pnb.addEventListener("input", () => { auto = null; }); fzs.addEventListener("change", () => { if (auto === null || pnb.value !== auto) return; const f = fzs.value !== fz0 && model.freezer.find((x) => x.id === fzs.value); auto = f ? f.name : p0; pnb.value = auto; }); }
     // Feeds Every 0 is the old way to say Don't Track Feeding: the chip follows, so what's saved is what's shown
     const fdb = $("a_feed");
     if (fdb) fdb.addEventListener("input", () => { if (readBox(fdb.value).n !== 0) return; $("sheethost").querySelectorAll('[data-act="pickf"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === "none"))); });
@@ -1802,11 +1811,11 @@
     const pick = b ? "" : `<label>Kind</label><div class="pick" role="group" aria-label="Bulb Kind">${[["uvb", "☀️ UVB"], ["heat", "🔥 Heat / Basking"]].map(([k, t]) => `<button type="button" data-act="pickbk" data-v="${k}" aria-pressed="${kind === k}">${t}</button>`).join("")}</div>`;
     const del = b ? `<button type="button" class="btn wide ${ui.open === "delbulb:" + b.id ? "arm" : "danger"}" data-act="delbulb" data-id="${esc(a.id)}" data-b="${esc(b.id)}">${ui.open === "delbulb:" + b.id ? "Tap Again To Remove" : "🗑️ Remove This Bulb"}</button>` : "";
     const td = today();
-    if (kind === "heat") return sh(b ? `Edit ${b.label}` : `Add A Bulb For ${a.name}`) + pick + `<label>Name<input id="b_name" value="${esc(raw.name || "")}" autocomplete="off" maxlength="60" placeholder="Basking Bulb"></label><div class="row2"><label>Last Changed <span class="opt">(Optional)</span><input id="b_date" type="date" value="${esc(raw.installed || "")}" max="${td}"></label><div></div></div><div class="hint">Heat bulbs have no Replace By date. Tap Bulb Changed when you swap one.</div>` + del + acts(b ? "Save Changes" : "Add Bulb");
+    if (kind === "heat") return sh(b ? `Edit ${b.label}` : `Add A Bulb For ${a.name}`) + pick + `<label>Name<input id="b_name" value="${esc(raw.name || "")}" autocomplete="off" maxlength="60" placeholder="Basking Bulb"></label><div class="row2"><label>Last Changed <span class="opt">(Optional)</span><input id="b_date" type="date" value="${esc(M.readDate(raw.installed) || raw.installed || "")}" max="${td}"></label><div></div></div><div class="hint">Heat bulbs have no Replace By date. Tap Bulb Changed when you swap one.</div>` + del + acts(b ? "Save Changes" : "Add Bulb");
     const type = s.bt || (b ? b.type : "") || "t5", t = M.bulbType(type);
     const gearUvb = !b && (a.gear || []).find((g) => g && /\buvb\b/i.test(String(g.name || "")));
     const gearLast = gearUvb && (a.gearList.find((g) => g.name.toLowerCase() === String(gearUvb.name).trim().toLowerCase()) || {}).last;
-    const went = s.went != null ? s.went : b ? raw.installed || "" : gearLast || td;
+    const went = s.went != null ? s.went : b ? M.readDate(raw.installed) || raw.installed || "" : gearLast || td;
     const mon = s.mon != null ? s.mon : b && b.own ? String(b.months) : String(t[2]);
     return sh(b ? `Edit ${b.label}` : `Add A Bulb For ${a.name}`) + pick + `<label>Type</label><div class="pick" role="group" aria-label="UVB Type">${M.BULB_TYPES.map(([k, n]) => `<button type="button" data-act="pickbt" data-v="${k}" aria-pressed="${k === type}">${esc(n)}</button>`).join("")}</div><div class="row2"><label>Brand <span class="opt">(Optional)</span><input id="b_brand" value="${esc(s.brand != null ? s.brand : raw.brand || "")}" autocomplete="off" maxlength="40" placeholder="Arcadia"></label><label>Strength <span class="opt">(Optional)</span><input id="b_str" value="${esc(s.str != null ? s.str : raw.strength ? M.strengthOf(raw.strength) : "")}" autocomplete="off" maxlength="20" placeholder="12%"></label></div><div class="pick" role="group" aria-label="Pick A Strength">${STRENGTHS.map((x) => `<button type="button" data-act="pickstr" data-v="${x}" aria-pressed="${M.strengthOf(s.str != null ? s.str : raw.strength) === x}">${x}</button>`).join("")}</div><div class="row2"><label>Went In<input id="b_date" type="date" value="${esc(went)}" max="${td}"></label><label>Replace After (Months)<input id="b_mon" inputmode="numeric" value="${esc(mon)}"></label></div><div class="hint" id="b_hint">Typical manufacturer guidance for ${esc(t[1])} bulbs: about ${t[2]} months. Change it to follow your bulb's box. A reminder comes 3 weeks before.${gearUvb ? ` Your Gear item "${esc(gearUvb.name)}" moves here.` : ""}</div>` + del + acts(b ? "Save Changes" : "Add Bulb");
   }
@@ -1817,23 +1826,31 @@
     const raw = (Array.isArray(a.bulbs) ? a.bulbs : []).filter((x) => x && typeof x === "object");
     const old = s.b ? raw.find((x) => x.id === s.b) : null;
     const kind = old ? (old.kind === "heat" ? "heat" : "uvb") : pressed("pickbk") || "uvb";
-    const d = val("b_date");
-    if (d && (!M.realDate(d) || d < "1990-01-01")) return sheetErr("Pick A Real Date", "b_date");
-    if (d > today()) return sheetErr("That Date Is In The Future", "b_date");
+    // R6 #12 / #14: an Edit saved as shown writes nothing; a box left as shown keeps the stored value (Went In
+    // "06/01/2026", months "12", "basking bulb") and isn't checked again
+    const same = (...ids) => !!old && !changed(...ids);
+    if (old && !anyChanged()) { closeSheet(); toast("No Changes"); return false; }
+    const keepD = same("b_date"), d = keepD ? M.readDate(old.installed) : val("b_date");
+    if (!keepD && d && (!M.realDate(d) || d < "1990-01-01")) return sheetErr("Pick A Real Date", "b_date");
+    if (!keepD && d > today()) return sheetErr("That Date Is In The Future", "b_date");
+    const keep = (r, pairs) => { pairs.forEach(([k, ids]) => { if (same(...ids)) { if (k in old) r[k] = old[k]; else delete r[k]; } }); return r; };
     let rec;
     if (kind === "heat") {
       const name = M.titleCase(val("b_name").replace(/\s+/g, " ")); if (!name) return sheetErr("Name: Enter One (Basking Bulb, CHE…)", "b_name");
       rec = { ...(old || {}), id: old ? old.id : `b-${stamp().toString(36)}`, kind, name, installed: d };
+      if (old) keep(rec, [["name", ["b_name"]], ["installed", ["b_date"]]]);
     } else {
-      if (!d) return sheetErr("Went In: Pick The Date The Bulb Went In", "b_date");
-      const type = pressed("pickbt") || "t5", t = M.bulbType(type), mo = numIn("b_mon", "Replace After", { min: 1, max: 60, int: true, req: true });
+      if (!d && !(keepD && old.installed)) return sheetErr("Went In: Pick The Date The Bulb Went In", "b_date");
+      const type = pressed("pickbt") || "t5", t = M.bulbType(type), mo = same("b_mon", "@pickbt") ? { v: M.num(old.months) || t[2] } : numIn("b_mon", "Replace After", { min: 1, max: 60, int: true, req: true });
       if (mo.err) return sheetErr(mo.err, "b_mon");
       const str = M.strengthOf(val("b_str"));
       rec = { ...(old || {}), id: old ? old.id : `b-${stamp().toString(36)}`, kind, type, brand: M.titleCase(val("b_brand")), strength: str, installed: d };
       if (mo.v !== t[2]) rec.months = mo.v; else delete rec.months;
+      if (old) keep(rec, [["type", ["@pickbt"]], ["brand", ["b_brand"]], ["strength", ["b_str", "@pickstr"]], ["installed", ["b_date"]], ["months", ["b_mon", "@pickbt"]]]);
     }
     const bulbs = old ? raw.map((x) => (x === old ? rec : x)) : raw.concat([rec]);
-    if (bulbs.length > M.BULB_MAX) return sheetErr(`Up To ${M.BULB_MAX} Bulbs For One Animal`);
+    // (only adding one is held to the limit: an edit of one of 5 stored by the HA chat still saves, R6 #35)
+    if (!old && bulbs.length > M.BULB_MAX) return sheetErr(`Up To ${M.BULB_MAX} Bulbs For One Animal`);
     const changes = { bulbs };
     // a UVB item kept under Gear before (Replace Every N Days) moves here, so it isn't reminded about twice
     const gearUvb = !old && kind === "uvb" && (a.gear || []).find((g) => g && /\buvb\b/i.test(String(g.name || "")));
@@ -1842,7 +1859,7 @@
     run(() => {
       const plan = L.update(db.forLogic(), { animal: a.name, changes }, stamp(), zone(now())); if (!plan.result.ok) return { error: plan.result.error };
       if (plan.updates[0]) plan.updates[0].item = a.uid; db.apply(plan);
-      const rb = kind === "uvb" ? M.addMonths(d, rec.months || M.bulbType(rec.type)[2]) : "";
+      const rb = kind === "uvb" && d ? M.addMonths(d, M.num(rec.months) || (M.bulbType(rec.type) || [0, 0, 12])[2]) : "";
       const by = rb ? ` · Replace By ${M.pretty(rb, today())}` : "";
       return { msg: `${old ? "Saved" : "Added"}: ${a.name} ${label}${by}${gearUvb ? " (Moved From Gear)" : ""}` };
     });
@@ -1987,10 +2004,12 @@
     return sh("Vet") + `<label>Clinic Or Vet's Name<input id="v_name" value="${esc(v.name)}" autocomplete="off" maxlength="80" ${v.name ? "" : "autofocus"}></label><label>Phone<input id="v_phone" type="tel" inputmode="tel" value="${esc(v.phone)}" autocomplete="off" maxlength="40"></label><div class="hint">One vet for all your animals. It's printed on the Vet Sheet and the Pet Sitter Sheet.</div>${a ? `<label class="check"><input type="checkbox" id="v_chk" ${checkupOf(a, model.today) ? "checked" : ""}> Yearly Checkup Reminder For ${esc(a.name)}</label><div class="hint">Today shows it 12 months after the last Vet entry.</div>` : ""}` + acts("Save");
   }
   function saveVetInfo(s) {
-    const a = model.byId[s.id], name = val("v_name").replace(/\s+/g, " ").trim().slice(0, 80), phone = val("v_phone").replace(/\s+/g, " ").trim().slice(0, 40);
-    if (phone && !/\d/.test(phone)) return sheetErr("Phone: Enter A Number", "v_phone");
+    // R6 #12: a box left as shown keeps the stored text as it is ("Dr  Lee" isn't respaced)
+    const old = vetInfo();
+    const a = model.byId[s.id], name = changed("v_name") ? val("v_name").replace(/\s+/g, " ").trim().slice(0, 80) : old.name, phone = changed("v_phone") ? val("v_phone").replace(/\s+/g, " ").trim().slice(0, 40) : old.phone;
+    if (phone && changed("v_phone") && !/\d/.test(phone)) return sheetErr("Phone: Enter A Number", "v_phone");
     const chk = !!(a && $("v_chk") && $("v_chk").checked), had = !!(a && checkupOf(a, model.today));
-    const old = vetInfo(), same = old.name === name && old.phone === phone;
+    const same = old.name === name && old.phone === phone;
     if (same && chk === had) { closeSheet(); toast("No Changes"); return; }
     return run(() => {
       if (!same) db.settings.sitter = { ...(db.settings.sitter || {}), vet: { ...((db.settings.sitter && db.settings.sitter.vet) || {}), name, phone } };
@@ -2314,7 +2333,7 @@
     inp.click();
   }
   function importText(text) {
-    const ho = IM() ? IM().readHandover(text) : null;
+    const ho = IM() ? IM().readHandover(text, { today: today() }) : null;
     if (ho) return ho.ok ? openSheet("handover", { h: ho }) : toast(`⚠️ ${ho.error}`);
     const info = S.readBackup(text);
     if (!info.ok) return toast(`⚠️ ${info.error}`);
@@ -2490,7 +2509,7 @@
       case "bulbadd": openSheet("bulb", { id }); break;
       case "bulbedit": openSheet("bulb", { id, b: el.dataset.b }); break;
       case "pickbk": if (ui.sheet && ui.sheet.kind === "bulb") openSheet("bulb", { id: ui.sheet.id, bk: el.dataset.v, ...bulbTyped(), dirty: ui.sheet.dirty }); break;
-      case "pickbt": if (ui.sheet && ui.sheet.kind === "bulb") { const t0 = M.bulbType(pressed("pickbt") || "t5"), typed = bulbTyped(); if (typed.mon === String(t0[2])) typed.mon = null; openSheet("bulb", { ...ui.sheet, bt: el.dataset.v, ...typed }); } break;
+      case "pickbt": if (ui.sheet && ui.sheet.kind === "bulb") { const t0 = M.bulbType(pressed("pickbt") || "t5"), typed = bulbTyped(); if (typed.mon === String(t0[2])) typed.mon = null; openSheet("bulb", { ...ui.sheet, bt: el.dataset.v, ...typed, keepInit: true }); } break;
       case "pickstr": { const inp = $("b_str"); if (inp) inp.value = el.dataset.v; el.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === el)); if (ui.sheet) ui.sheet.dirty = true; break; }
       case "brumstart": case "brumend": openSheet("brum", { id }); break;
       case "vetopen": openVet(id); break;
@@ -2596,7 +2615,7 @@
     D.title = CFG.appName;
     db = await S.open(backend);
     if (W.ReptileFeeders && !FD) FD = W.ReptileFeeders.attach({ M, esc, ui, get db() { return db; }, run, stamp, today, sh, acts, openSheet, toast, val, pressed, sheetErr, numIn, dateIn });
-    if (W.ReptileBreedUI && W.ReptileBreed && !BR) BR = W.ReptileBreedUI.attach({ M, L, esc, ui, Gate, CFG, get model() { return model; }, get db() { return db; }, run, logEntry, stamp, zone, now, today, nameOf, logRows, appbar, sh, acts, go, render, openSheet, closeSheet, toast, val, pressed, sheetErr, numIn, dateIn, G, loadGuide });
+    if (W.ReptileBreedUI && W.ReptileBreed && !BR) BR = W.ReptileBreedUI.attach({ M, L, esc, ui, Gate, CFG, get model() { return model; }, get db() { return db; }, run, logEntry, stamp, zone, now, today, nameOf, logRows, appbar, sh, acts, go, render, openSheet, closeSheet, toast, val, pressed, sheetErr, numIn, dateIn, changed, anyChanged, G, loadGuide });
     for (const it of db.lists.animals) { const id = M.P(it.description).id; if (id) { const p = await db.photo(id); if (p) photos[id] = p; } }
     // an older version's photo files move into photos/ (out of Android's cloud backup: rstore.js movePhotos, test1900),
     // then the tidy of photo files no timeline lists (left by an app closed during a delete's Undo)

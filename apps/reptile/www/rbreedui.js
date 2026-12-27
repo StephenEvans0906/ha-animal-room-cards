@@ -173,7 +173,8 @@
       return `<label>Father <span class="opt">(Optional)</span><select id="b_sire">${opts(list, mine ? sel : "", "Not Recorded")}<option value="__other" ${other ? "selected" : ""}>Not One Of Mine (Type The Name)</option></select></label><input id="b_sirename" class="${other ? "" : "hidden"}" value="${esc(other ? typed || "" : "")}" autocomplete="off" aria-label="Father's Name" placeholder="Father's Name">`;
     }
     const readSire = () => { const v = R.val("b_sire"); if (v === "__other") { const t = M.titleCase(R.val("b_sirename").replace(/\s+/g, " ")); return { id: "", name: t }; } const a = v && R.model.byId[v]; return a ? { id: a.id, name: a.name } : { id: "", name: "" }; };
-    const dateBox = (label, v, min) => `<div class="row2"><label>${label}<input id="b_date" type="date" value="${esc(v)}" max="${R.today()}"${min ? ` min="${esc(min)}"` : ""}></label><div></div></div>`;
+    // (an old "10/05/2026" shows read, as Edit Entry does; R6 blocker 1)
+    const dateBox = (label, v, min) => `<div class="row2"><label>${label}<input id="b_date" type="date" value="${esc(M.readDate(v) || v)}" max="${R.today()}"${min ? ` min="${esc(min)}"` : ""}></label><div></div></div>`;
     const noteBox = (v) => `<label>Note <span class="opt">(Optional)</span><textarea id="b_note" maxlength="500">${esc(v || "")}</textarea></label>`;
     const numBox = (id, label, v, opt) => `<label>${label}${opt ? ` <span class="opt">(Optional)</span>` : ""}<input id="${id}" inputmode="numeric" value="${esc(v == null ? "" : v)}"></label>`;
     const PAIR_KINDS = [["pair", "Paired"], ["lock", "Lock Observed"], ["ovul", "Ovulation"], ["preshed", "Pre-lay Shed"], ["gravid", "Gravid"]];
@@ -218,7 +219,7 @@
         let body = "";
         if (kind === "eggs") {
           const inc = B.incOf(G() && dam.guide ? G().byId(dam.guide) : null);
-          const w = inc ? B.hatchWindow({ laid: M.realDate(date) ? date : td, incF: M.num(v("incF")) }, inc) : null;
+          const w = inc ? B.hatchWindow({ laid: M.readDate(date) || td, incF: M.num(v("incF")) }, inc) : null;
           const methods = B.METHODS, mv = String(v("method"));
           body = `<div class="row2">${numBox("b_count", "Eggs Laid", v("count"))}<div></div></div><div class="row2">${numBox("b_good", "Good", v("good"), true)}${numBox("b_slugs", "Slugs / Infertile", v("slugs"), true)}</div><div class="hint">Leave Good blank to count every egg that isn't a slug. Candling later can change both.</div>`
             + `<div class="sect" role="heading" aria-level="2">Incubator <span class="muted small">(Optional)</span></div><label>Incubator<input id="b_incname" value="${esc(v("incName"))}" autocomplete="off" maxlength="60" placeholder="Incubator 1"></label><div class="row2"><label>Temp (°F)<input id="b_incf" inputmode="decimal" value="${esc(v("incF"))}"></label><label>Humidity (%)<input id="b_incrh" inputmode="decimal" value="${esc(v("incRh"))}"></label></div>`
@@ -258,21 +259,35 @@
     const nowTs = () => R.now();
     // an entry changed in place (same id and time, so sync and Undo match it), its line made again by ReptileLogic
     function rewrite(it, nd, old) {
-      const shift = nd.date !== old.date && M.realDate(old.date) ? M.dnum(nd.date) - M.dnum(old.date) : 0;
-      if (shift) nd.sortKey = (+old.sortKey || M.dnum(old.date)) + shift;
+      const d0 = M.readDate(old.date), shift = nd.date !== old.date && d0 ? M.dnum(nd.date) - M.dnum(d0) : 0;
+      if (shift) nd.sortKey = (+old.sortKey || M.dnum(d0)) + shift;
       const an = R.model.byId[nd.animalId];
-      const plan = R.L.log(R.db.forLogic(), { type: nd.type, animal: an ? an.name : "", date: nd.date, note: nd.note, count: nd.count, what: nd.what }, +old.ts || nowTs(), R.zone ? R.zone(+old.ts || nowTs()) : undefined);
+      const plan = R.L.log(R.db.forLogic(), { type: nd.type, animal: an ? an.name : "", date: M.readDate(nd.date) || nd.date, note: nd.note, count: nd.count, what: nd.what }, +old.ts || nowTs(), R.zone ? R.zone(+old.ts || nowTs()) : undefined);
       nd.updated = nowTs(); nd.v = (+old.v || 1) + 1;
       it.description = JSON.stringify(nd);
       if (plan.result.ok) it.summary = plan.result.summary;
     }
     const setOpt = (o, k, v) => { if (v == null || v === "") delete o[k]; else o[k] = v; };
     const err = R.sheetErr;
+    // R6 blocker 1 (the D9 #6 rule, as saveEditLog): an Edit saved as shown writes nothing ("No Changes"); a box left as
+    // shown keeps the stored value ("10/05/2026", Lock "rex", Incubator "88°F", "perlite") and isn't checked again
+    const same = (...ids) => !!R.changed && !R.changed(...ids);
+    const unchanged = () => !!R.anyChanged && !R.anyChanged();
+    const noChanges = () => { R.closeSheet(); R.toast("No Changes"); return false; };
+    // a number box: an untouched one gives the stored value read (for the sums) and is never refused
+    const numK = (id, label, o, oldV) => (oldV !== undefined && same(id) ? { v: M.num(oldV), keep: true } : R.numIn(id, label, o));
+    // the stored date when the box is left as shown
+    const dateK = (old) => (old && same("b_date") ? { v: old.date, keep: true } : R.dateIn("b_date"));
+    // put back the stored value of each field whose boxes weren't touched
+    const keepUntouched = (nd, old, pairs) => pairs.forEach(([keys, ids]) => { if (!ids.some((id) => (id[0] === "@" ? D.querySelector(`#sheethost [data-act="${id.slice(1)}"]`) : $(id)))) return; if (same(...ids)) keys.forEach((k) => { if (k in old) nd[k] = old[k]; else delete nd[k]; }); });
     function save(s) {
       if (s.kind === "brpair") {
+        const it0 = s.uid && logOf(s.uid), old0 = it0 ? M.P(it0.description) : null;
+        if (old0 && unchanged()) return noChanges();
         const dam = R.model.byId[R.val("b_dam")]; if (!dam) return err("Pick The Female", "b_dam");
-        const type = R.pressed("brpk") || "pair", dt = R.dateIn("b_date"); if (dt.err) return err(dt.err, "b_date");
-        const withMale = type === "pair" || type === "lock", m = withMale ? readSire() : { id: "", name: "" };
+        const type = R.pressed("brpk") || "pair", dt = dateK(old0); if (dt.err) return err(dt.err, "b_date");
+        const withMale = type === "pair" || type === "lock", keepM = !!old0 && withMale && same("b_sire", "b_sirename", "@brpk", "b_dam");
+        const m = keepM ? { id: old0.mateId || "", name: old0.what || "" } : withMale ? readSire() : { id: "", name: "" };
         if (type === "pair" && !m.name) return err(R.val("b_sire") === "__other" ? "Male: Type His Name" : "Paired With: Pick The Male", R.val("b_sire") === "__other" ? "b_sirename" : "b_sire");
         if (m.id && m.id === dam.id) return err("Male: Pick Another Animal", "b_sire");
         const note = R.val("b_note");
@@ -281,34 +296,41 @@
           const it = logOf(s.uid); if (!it) return R.closeSheet();
           const old = M.P(it.description), nd = { ...old, type, animalId: dam.id, date: dt.v };
           setOpt(nd, "note", note); setOpt(nd, "mateId", m.id); setOpt(nd, "what", m.name);
+          keepUntouched(nd, old, [[["note"], ["b_note"]], [["type"], ["@brpk"]]]);
+          if (keepM) { setOpt(nd, "mateId", old.mateId); setOpt(nd, "what", old.what); }
           return R.run(() => { if (!R.db.lists.log.includes(it)) return { error: "This Entry Was Deleted" }; rewrite(it, nd, old); return { msg: `Saved: ${msg}` }; });
         }
         const x = { type, animal: dam.name, date: dt.v, note: note || undefined }; if (m.name) x.what = m.name; if (m.id) x.extra = { mateId: m.id };
         return R.run(() => { const r = R.logEntry(x); return r.ok ? { msg: `Logged: ${msg}` } : { error: r.error }; });
       }
       if (s.kind === "brclutch") {
-        const dam = R.model.byId[R.val("b_dam")]; if (!dam) return err("Pick The Mother", "b_dam");
-        const kind = R.pressed("brkind") || "eggs", birth = kind === "birth", dt = R.dateIn("b_date"); if (dt.err) return err(dt.err, "b_date");
-        const m = readSire(); if (R.val("b_sire") === "__other" && !m.name) return err("Father: Type The Name Or Pick Not Recorded", "b_sirename");
         const it = s.uid && logOf(s.uid), old = it ? M.P(it.description) : null;
+        if (old && unchanged()) return noChanges();
+        const o = old || {}, K = old ? (k) => o[k] : () => undefined;
+        const dam = R.model.byId[R.val("b_dam")]; if (!dam) return err("Pick The Mother", "b_dam");
+        const kind = R.pressed("brkind") || "eggs", birth = kind === "birth", dt = dateK(old); if (dt.err) return err(dt.err, "b_date");
+        const keepM = !!old && same("b_sire", "b_sirename", "b_dam");
+        const m = keepM ? { id: o.mateId || "", name: o.what || "" } : readSire(); if (!keepM && R.val("b_sire") === "__other" && !m.name) return err("Father: Type The Name Or Pick Not Recorded", "b_sirename");
         const c0 = it ? bm().byId[old.id] : null;
         const f = {};
-        const cnt = R.numIn("b_count", birth ? "Born Alive" : "Eggs Laid", { min: 0, max: 500, int: true, req: true }); if (cnt.err) return err(cnt.err, "b_count");
-        const sl = R.numIn("b_slugs", "Slugs / Infertile", { min: 0, max: 500, int: true }); if (sl.err) return err(sl.err, "b_slugs");
+        const cnt = numK("b_count", birth ? "Born Alive" : "Eggs Laid", { min: 0, max: 500, int: true, req: true }, K("count")); if (cnt.err) return err(cnt.err, "b_count");
+        const sl = numK("b_slugs", "Slugs / Infertile", { min: 0, max: 500, int: true }, K("slugs")); if (sl.err) return err(sl.err, "b_slugs");
+        // the sums are checked only when one of their boxes was changed (old entries from the HA chat stay as they are)
+        const counts = !old || !same("b_count", "b_good", "b_slugs", "b_still", "@brkind");
         if (birth) {
-          const st = R.numIn("b_still", "Stillborn", { min: 0, max: 500, int: true }); if (st.err) return err(st.err, "b_still");
-          if (!cnt.v && !st.v && !sl.v) return err("Born Alive: Enter How Many", "b_count");
-          if (c0 && c0.made.length > cnt.v) return err(`Born Alive: ${plural(c0.made.length, "Neonate")} Already Added As Animals`, "b_count");
+          const st = numK("b_still", "Stillborn", { min: 0, max: 500, int: true }, K("still")); if (st.err) return err(st.err, "b_still");
+          if (counts && !cnt.v && !st.v && !sl.v) return err("Born Alive: Enter How Many", "b_count");
+          if (counts && c0 && c0.made.length > cnt.v) return err(`Born Alive: ${plural(c0.made.length, "Neonate")} Already Added As Animals`, "b_count");
           f.count = cnt.v; f.still = st.v; f.slugs = sl.v;
         } else {
-          if (!cnt.v) return err("Eggs Laid: Enter How Many (1 Or More)", "b_count");
-          const gd = R.numIn("b_good", "Good", { min: 0, max: 500, int: true }); if (gd.err) return err(gd.err, "b_good");
-          if ((gd.v || 0) + (sl.v || 0) > cnt.v) return err(`Good And Slugs: ${(gd.v || 0) + (sl.v || 0)} Is More Than The ${cnt.v} Eggs Laid`, gd.v != null ? "b_good" : "b_slugs");
+          if (counts && !cnt.v) return err("Eggs Laid: Enter How Many (1 Or More)", "b_count");
+          const gd = numK("b_good", "Good", { min: 0, max: 500, int: true }, K("good")); if (gd.err) return err(gd.err, "b_good");
+          if (counts && (gd.v || 0) + (sl.v || 0) > cnt.v) return err(`Good And Slugs: ${(gd.v || 0) + (sl.v || 0)} Is More Than The ${cnt.v} Eggs Laid`, gd.v != null ? "b_good" : "b_slugs");
           const good = gd.v != null ? gd.v : cnt.v - (sl.v || 0);
-          if (c0 && c0.kind === "eggs" && !c0.updates.some((u) => u.d.type === "candle") && good < c0.hatched + c0.lost) return err(`Good: ${c0.hatched + c0.lost} Have Hatched Or Been Lost Already`, "b_good");
-          const tf = R.numIn("b_incf", "Incubator Temp", { min: -1e6, max: 1e6 }); if (tf.err || (tf.v != null && (tf.v < 50 || tf.v > 110))) return err("Incubator Temp: Enter °F Between 50 And 110", "b_incf");
-          const rh = R.numIn("b_incrh", "Incubator Humidity", { min: -1e6, max: 1e6 }); if (rh.err || (rh.v != null && (rh.v < 0 || rh.v > 100))) return err("Incubator Humidity: Enter A Percent From 0 To 100", "b_incrh");
-          const ex = R.val("b_expect"); if (ex && (!M.realDate(ex) || ex < dt.v)) return err("Expected Hatch: Pick A Date After The Laid Date", "b_expect");
+          if (counts && c0 && c0.kind === "eggs" && !c0.updates.some((u) => u.d.type === "candle") && good < c0.hatched + c0.lost) return err(`Good: ${c0.hatched + c0.lost} Have Hatched Or Been Lost Already`, "b_good");
+          const tf = numK("b_incf", "Incubator Temp", { min: -1e6, max: 1e6 }, K("incF")); if (!tf.keep && (tf.err || (tf.v != null && (tf.v < 50 || tf.v > 110)))) return err("Incubator Temp: Enter °F Between 50 And 110", "b_incf");
+          const rh = numK("b_incrh", "Incubator Humidity", { min: -1e6, max: 1e6 }, K("incRh")); if (!rh.keep && (rh.err || (rh.v != null && (rh.v < 0 || rh.v > 100)))) return err("Incubator Humidity: Enter A Percent From 0 To 100", "b_incrh");
+          const ex = R.val("b_expect"); if (ex && !(old && same("b_expect", "b_date")) && (!M.realDate(ex) || ex < (M.readDate(dt.v) || dt.v))) return err("Expected Hatch: Pick A Date After The Laid Date", "b_expect");
           Object.assign(f, { count: cnt.v, good: gd.v, slugs: sl.v, incName: M.titleCase(R.val("b_incname").replace(/\s+/g, " ")), incF: tf.v, incRh: rh.v, method: M.titleCase(R.val("b_method").replace(/\s+/g, " ")), expect: ex });
         }
         const note = R.val("b_note");
@@ -317,6 +339,9 @@
           const nd = { ...old, type: birth ? "birth" : "clutch", animalId: dam.id, date: dt.v };
           ["good", "slugs", "still", "incName", "incF", "incRh", "method", "expect"].forEach((k) => setOpt(nd, k, f[k]));
           nd.count = f.count; setOpt(nd, "note", note); setOpt(nd, "mateId", m.id); setOpt(nd, "what", m.name);
+          if (same("@brkind")) keepUntouched(nd, old, [[["count"], ["b_count"]], [["good"], ["b_good"]], [["slugs"], ["b_slugs"]], [["still"], ["b_still"]], [["incName"], ["b_incname"]], [["incF"], ["b_incf"]], [["incRh"], ["b_incrh"]], [["method"], ["b_method", "@brmethod"]], [["expect"], ["b_expect"]]]);
+          keepUntouched(nd, old, [[["note"], ["b_note"]]]);
+          if (keepM) { setOpt(nd, "mateId", old.mateId); setOpt(nd, "what", old.what); }
           return R.run(() => { if (!R.db.lists.log.includes(it)) return { error: "This Entry Was Deleted" }; rewrite(it, nd, old); return { msg: `Saved: ${dam.name}'s ${birth ? "Litter" : "Clutch"} · ${what}` }; });
         }
         const extra = {}; ["good", "slugs", "still", "incName", "incF", "incRh", "method", "expect"].forEach((k) => { if (f[k] != null && f[k] !== "") extra[k] = f[k]; });
@@ -328,28 +353,32 @@
       if (["brcandle", "brloss", "brhatch"].includes(s.kind)) {
         const it = s.uid && logOf(s.uid), old = it ? M.P(it.description) : null;
         const c = bm().byId[s.cid || (old && old.clutchId)]; if (!c) return R.closeSheet();
-        const dt = R.dateIn("b_date"); if (dt.err) return err(dt.err, "b_date");
-        if (dt.v < c.laid) return err(`Date: Can't Be Before The Clutch Was Laid (${pretty(c.laid)})`, "b_date");
+        if (old && unchanged()) return noChanges();
+        const K = old ? (k) => old[k] : () => undefined;
+        const dt = dateK(old); if (dt.err) return err(dt.err, "b_date");
+        if (!dt.keep && dt.v < c.laid) return err(`Date: Can't Be Before The Clutch Was Laid (${pretty(c.laid)})`, "b_date");
         const note = R.val("b_note"), mine = it ? M.num(old.count) || 0 : 0, f = {};
         let msg = "";
         if (s.kind === "brcandle") {
-          const gd = R.numIn("b_good", "Good", { min: 0, max: 500, int: true, req: true }); if (gd.err) return err(gd.err, "b_good");
-          const sl = R.numIn("b_slugs", "Slugs / Infertile", { min: 0, max: 500, int: true }); if (sl.err) return err(sl.err, "b_slugs");
-          if (gd.v + (sl.v || 0) > c.eggs) return err(`Good And Slugs: ${gd.v + (sl.v || 0)} Is More Than The ${c.eggs} Eggs Laid`, "b_good");
-          if (gd.v < c.hatched + c.lost) return err(`Good: ${c.hatched + c.lost} Have Hatched Or Been Lost Already`, "b_good");
+          const gd = numK("b_good", "Good", { min: 0, max: 500, int: true, req: true }, K("good")); if (gd.err) return err(gd.err, "b_good");
+          const sl = numK("b_slugs", "Slugs / Infertile", { min: 0, max: 500, int: true }, K("slugs")); if (sl.err) return err(sl.err, "b_slugs");
+          const counts = !old || !same("b_good", "b_slugs");
+          if (counts && gd.v + (sl.v || 0) > c.eggs) return err(`Good And Slugs: ${gd.v + (sl.v || 0)} Is More Than The ${c.eggs} Eggs Laid`, "b_good");
+          if (counts && gd.v < c.hatched + c.lost) return err(`Good: ${c.hatched + c.lost} Have Hatched Or Been Lost Already`, "b_good");
           f.good = gd.v; f.slugs = sl.v != null ? sl.v : c.eggs - gd.v;
           msg = `Candled ${cname(c)} · ${f.good} Good · ${plural(f.slugs, "Slug")}`;
         } else {
           const room = c.left + mine;
-          const n = R.numIn("b_count", s.kind === "brloss" ? "Eggs Lost" : "How Many Hatched", { min: 1, max: 500, int: true, req: true }); if (n.err) return err(n.err, "b_count");
-          if (n.v > room) return err(`${s.kind === "brloss" ? "Eggs Lost" : "How Many Hatched"}: Only ${plural(room, "Egg")} ${room === 1 ? "Is" : "Are"} Still Incubating`, "b_count");
-          if (s.kind === "brhatch" && it && c.hatched - mine + n.v < c.made.length) return err(`How Many Hatched: ${plural(c.made.length, "Hatchling")} Already Added As Animals`, "b_count");
+          const n = numK("b_count", s.kind === "brloss" ? "Eggs Lost" : "How Many Hatched", { min: 1, max: 500, int: true, req: true }, K("count")); if (n.err) return err(n.err, "b_count");
+          if (!n.keep && n.v > room) return err(`${s.kind === "brloss" ? "Eggs Lost" : "How Many Hatched"}: Only ${plural(room, "Egg")} ${room === 1 ? "Is" : "Are"} Still Incubating`, "b_count");
+          if (!n.keep && s.kind === "brhatch" && it && c.hatched - mine + n.v < c.made.length) return err(`How Many Hatched: ${plural(c.made.length, "Hatchling")} Already Added As Animals`, "b_count");
           f.count = n.v;
           msg = s.kind === "brloss" ? `${plural(n.v, "Egg")} Lost From ${cname(c)}` : `${n.v} Hatched From ${cname(c)}${c.left + mine - n.v > 0 ? ` · ${plural(c.left + mine - n.v, "Egg")} Still Incubating` : ""}`;
         }
         const type = { brcandle: "candle", brloss: "eggloss", brhatch: "hatch" }[s.kind];
         if (it) {
           const nd = { ...old, date: dt.v }; setOpt(nd, "note", note); Object.keys(f).forEach((k) => { nd[k] = f[k]; });
+          keepUntouched(nd, old, [[["note"], ["b_note"]], [["good"], ["b_good"]], [["slugs"], ["b_slugs"]], [["count"], ["b_count"]]]);
           return R.run(() => { if (!R.db.lists.log.includes(it)) return { error: "This Entry Was Deleted" }; rewrite(it, nd, old); return { msg: `Saved: ${msg}` }; });
         }
         const dam = c.dam; if (!dam) return err("This Clutch's Mother Is Gone");
@@ -408,13 +437,14 @@
     function redraw(extra) {
       const s = R.ui.sheet; if (!s) return;
       const f = {}; D.querySelectorAll("#sheethost input, #sheethost textarea, #sheethost select").forEach((e) => { if (e.id && e.id.startsWith("b_")) f[e.id.slice(2)] = e.value; });
-      if (s.kind === "brpair") R.openSheet("brpair", { uid: s.uid, dam: f.dam, type: R.pressed("brpk"), sire: f.sire, sirename: f.sirename, date: f.date, note: f.note, ...extra });
+      const keep = { init: s.init, keepInit: true }; // what the form showed when it opened (no-change saves, R6)
+      if (s.kind === "brpair") R.openSheet("brpair", { uid: s.uid, dam: f.dam, type: R.pressed("brpk"), sire: f.sire, sirename: f.sirename, date: f.date, note: f.note, ...extra, ...keep });
       if (s.kind === "brclutch") {
         const map = { count: f.count, good: f.good, slugs: f.slugs, still: f.still, incName: f.incname, incF: f.incf, incRh: f.incrh, method: f.method, expect: f.expect, date: f.date, note: f.note, sire: f.sire, sirename: f.sirename };
         if (extra && "sire" in extra) { delete map.sire; delete map.sirename; } // a new mother: her own male again
         // Eggs / Live Birth follows the mother until the keeper picks one
         const touched = s.kindTouched || (extra && extra.kindTouched);
-        R.openSheet("brclutch", { uid: s.uid, dam: f.dam, ckind: touched || s.uid ? R.pressed("brkind") : "", f: map, ...extra, kindTouched: !!touched });
+        R.openSheet("brclutch", { uid: s.uid, dam: f.dam, ckind: touched || s.uid ? R.pressed("brkind") : "", f: map, ...extra, kindTouched: !!touched, ...keep, typed: s.typed });
       }
       if (R.ui.sheet) R.ui.sheet.dirty = true;
     }
@@ -446,6 +476,19 @@
       const t = e.target; if (!t || !R.ui.sheet || !owns(R.ui.sheet.kind)) return;
       if (t.id === "b_dam") redraw({ sire: undefined, sirename: undefined });
       if (t.id === "b_sire") { const box = $("b_sirename"); if (box) { box.classList.toggle("hidden", t.value !== "__other"); if (t.value === "__other") box.focus(); } }
+    });
+    // R6 #38: Good and Slugs follow each other (Good + Slugs = the eggs) until the other one is typed in itself.
+    // Log A Clutch: a blank Good stays blank (it means every egg that isn't a slug)
+    D.addEventListener("input", (e) => {
+      const t = e.target, s = R.ui.sheet; if (!t || !s || !["brcandle", "brclutch"].includes(s.kind) || !["b_good", "b_slugs", "b_count"].includes(t.id)) return;
+      const typed = s.typed || (s.typed = {}); if (t.id !== "b_count") typed[t.id] = true;
+      let eggs = null;
+      if (s.kind === "brcandle") { const it = s.uid && logOf(s.uid), d = it ? M.P(it.description) : {}, c = bm().byId[s.cid || d.clutchId]; eggs = c ? c.eggs : null; }
+      else if (R.pressed("brkind") !== "birth") { const v = R.val("b_count"); eggs = /^\d+$/.test(v) ? +v : null; }
+      const g = $("b_good"), sl = $("b_slugs"); if (eggs == null || !g || !sl) return;
+      const n = (el) => { const v = el.value.trim(); return /^\d+$/.test(v) ? +v : null; };
+      if (t.id !== "b_slugs" && !typed.b_slugs && n(g) != null && n(g) <= eggs) sl.value = String(eggs - n(g));
+      else if (t.id !== "b_good" && !typed.b_good && g.value.trim() !== "" && n(sl) != null && n(sl) <= eggs) g.value = String(eggs - n(sl));
     });
     // Edit on a breeding entry opens its own form; the Log sheet's Paired and Clutch Laid open these forms
     function openEdit(uid) {

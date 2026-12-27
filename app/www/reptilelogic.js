@@ -23,11 +23,126 @@
     const ex = animals.filter((i) => String(i.summary).toLowerCase() === n);
     return ex.length ? ex : animals.filter((i) => String(i.summary).toLowerCase().startsWith(n));
   };
+  // ---------- what reptile_log / reptile_update take (R6 #32, Stephen 26 Dec 2026: nothing typed may break a feature) ----------
+  // The same rule as fishlogic.js readArg (D9): a value must read plainly as a number or the call is refused, naming the
+  // field and the fix; money may start with "$", a percent end with "%", a comma before exactly three digits is thousands
+  // ("1,250"), any other comma is refused, hex and exponents aren't numbers. Limits are the app's boxes. The YAML side:
+  // docs/playbook/ha-prompt-2026-12-27-r6-corkbark.md.
+  const ARG = { count: { whole: true, min: 0, max: 100000 }, count1: { whole: true, min: 1, max: 100000 }, money: { min: 0, max: 10000000, dec: 2 }, grams: { min: 0.01, max: 100000 }, tempF: { min: -40, max: 150, signed: true }, pct: { min: 0, max: 100 }, days: { whole: true, min: 0, max: 3650 }, days1: { whole: true, min: 1, max: 3650 }, course: { whole: true, min: 1, max: 365 }, dose: { min: 0.001, max: 1000 }, eggs: { whole: true, min: 0, max: 500 }, months: { whole: true, min: 0, max: 120 } };
+  const fmtN = (n) => n.toLocaleString("en-US");
+  const readArg = (x, kind, label) => {
+    const R = ARG[kind], range = `${label} Must Be ${fmtN(R.min)} To ${fmtN(R.max)}`;
+    if (typeof x === "number") {
+      if (!Number.isFinite(x)) return { err: `${label} Must Be A Number` };
+      if (x < 0 && R.min >= 0) return { err: `${label} Can't Be Negative` };
+      if (R.whole && !Number.isInteger(x)) return { err: `${label} Must Be A Whole Number` };
+      if (x < R.min || x > R.max) return { err: range };
+      return { v: x };
+    }
+    if (typeof x !== "string") return { err: `${label} Must Be A Number` };
+    let s = x.trim(), neg = false;
+    if (/^-/.test(s)) { if (!R.signed) return { err: `${label} Can't Be Negative` }; neg = true; s = s.replace(/^-\s*/, ""); }
+    if (kind === "money") s = s.replace(/^\$\s*/, "");
+    if (kind === "pct") s = s.replace(/\s*%$/, "");
+    if (kind === "tempF") s = s.replace(/\s*°?\s*F$/i, "");
+    if (/^[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(s)) s = s.replace(/,/g, "");
+    else if (s.includes(",")) return { err: "Use A Period For Decimals (3.5)" };
+    if (R.whole && /^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, "");
+    if (R.whole ? !/^\d+$/.test(s) : !/^(\d+\.?\d*|\.\d+)$/.test(s)) return { err: `${label} Must Be A ${R.whole ? "Whole " : ""}Number` };
+    if (R.dec != null && (s.split(".")[1] || "").length > R.dec) return { err: `${label} Can Have Up To ${R.dec} Decimals` };
+    return readArg(neg ? -s : +s, kind, label);
+  };
+  const isObj = (v) => v != null && typeof v === "object" && !Array.isArray(v);
+  const realDate = (s) => { if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const t = Date.parse(s + "T00:00:00Z"); return !isNaN(t) && new Date(t).toISOString().slice(0, 10) === s; };
+  // the entry kinds the apps log (Corkbark, the Reptiles card and the scripts)
+  const TYPES = ["feed", "refuse", "blue", "shed", "weight", "waste", "handle", "clean", "vet", "note", "reading", "freezer", "expense", "sale", "med", "dose", "move", "care", "gear", "bulb", "brum", "pair", "lock", "ovul", "preshed", "gravid", "clutch", "birth", "candle", "eggloss", "hatch"];
+  // reptile_log's values, read and checked: { x } with the numbers as numbers, or { err }
+  const checkLog = (x, day) => {
+    x = { ...x };
+    const ev = String(x.type == null ? "note" : x.type).toLowerCase().trim();
+    if (!TYPES.includes(ev)) return { err: `Unknown Entry Type ${String(x.type).slice(0, 20)}` };
+    if (has(x.date)) {
+      if (typeof x.date !== "string" || !realDate(x.date.trim())) return { err: "Date Must Be A Date (YYYY-MM-DD)" };
+      x.date = x.date.trim();
+      if (x.date > day) return { err: "Date Can't Be In The Future" };
+      if (x.date < "1990-01-01") return { err: "Date Must Be 1990 Or Later" };
+    }
+    const one = (o, k, kind, label) => { if (!has(o[k])) return null; const r = readArg(o[k], kind, label); if (r.err) return r.err; o[k] = r.v; return null; };
+    const cnt = ev === "freezer" ? null : ["feed", "refuse", "sale", "expense", "eggloss", "hatch"].includes(ev) ? "count1" : ["clutch", "birth"].includes(ev) ? "eggs" : "count";
+    const bad = one(x, "grams", "grams", ev === "weight" ? "Weight" : "Prey Weight") || (cnt && one(x, "count", cnt, "How Many")) || one(x, "price", "money", "Price")
+      || (ev === "freezer" && one(x, "qty", x.kind === "count" ? "count" : "count1", "How Many"));
+    if (bad) return { err: bad };
+    if (ev === "weight" && !has(x.grams)) return { err: "Weight: Give The Grams" };
+    if (isObj(x.extra)) {
+      const e = { ...x.extra };
+      const b2 = one(e, "tempF", "tempF", "Temp") || one(e, "rh", "pct", "Humidity") || one(e, "days", "course", "Course") || one(e, "doseMl", "dose", "Dose")
+        || one(e, "fee", "money", "Fees") || one(e, "good", "eggs", "Good") || one(e, "slugs", "eggs", "Slugs") || one(e, "still", "eggs", "Stillborn")
+        || one(e, "lengthIn", "grams", "Length");
+      if (b2) return { err: b2 };
+      if (has(e.incF)) { const r = readArg(e.incF, "tempF", "Incubator Temp"); if (r.err || r.v < 50 || r.v > 110) return { err: "Incubator Temp Must Be 50 To 110" }; e.incF = r.v; }
+      if (has(e.incRh)) { const r = readArg(e.incRh, "pct", "Incubator Humidity"); if (r.err) return { err: r.err }; e.incRh = r.v; }
+      x.extra = e;
+    }
+    return { x };
+  };
+  // reptile_update: only the fields this call changes are checked, so a record's older text ("every 10 days") still saves
+  const SEX_RE = /^(m|male|1\.0(\.0)?|f|female|0\.1(\.0)?|u|unknown|unsexed|0\.0\.1)$/i;
+  const TGT_LIM = { tDay: [-40, 150], tNight: [-40, 150], bask: [-40, 150], water: [-40, 150], rhDay: [0, 100], rhNight: [0, 100] };
+  const TGT_NAME = { tDay: "Day Temp", tNight: "Night Temp", bask: "Basking Temp", water: "Water Temp", rhDay: "Day Humidity", rhNight: "Night Humidity" };
+  const checkChanges = (ch, old, day) => {
+    const out = { ...ch }, o = isObj(old) ? old : {};
+    const changing = (k) => k in out && JSON.stringify(out[k]) !== JSON.stringify(o[k]) && out[k] !== null && out[k] !== "";
+    if ("name" in out && out.name != null && !String(out.name).trim()) return { err: "Give The Animal A Name" };
+    for (const [k, kind, label] of [["feedDays", "days", "Feeds Every"], ["qDays", "days1", "Quarantine Days"], ["checkup", "months", "Checkup Every"], ["paid", "money", "Paid"], ["lengthIn", "grams", "Length"]]) {
+      if (!changing(k)) continue; const r = readArg(out[k], kind, label); if (r.err) return { err: r.err }; out[k] = r.v;
+    }
+    if (changing("sex") && !(typeof out.sex === "string" && SEX_RE.test(out.sex.trim()))) return { err: "Sex Must Be Male, Female Or Unknown" };
+    for (const [k, label] of [["acquired", "Acquired"], ["hatched", "Hatched"], ["qSince", "Quarantine Since"], ["added", "Added"]]) {
+      if (!changing(k)) continue;
+      const v = out[k], iso = typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v.trim());
+      // (Acquired / Hatched may be older text, kept as typed by the importer: "Spring 2024", "12/26"; never words alone.
+      // Quarantine Since and Added must be real dates)
+      const text = k === "acquired" || k === "hatched";
+      if (typeof v !== "string" || (text ? !/\d/.test(v) : !(iso && realDate(v.trim())))) return { err: `${label} Must Be A Date (YYYY-MM-DD)` };
+      if (iso && v.trim() > day) return { err: `${label} Can't Be In The Future` };
+    }
+    if (changing("tgt")) {
+      if (!isObj(out.tgt)) return { err: "Targets Must Be Like {tDay: [80, 86]}" };
+      const t = { ...out.tgt };
+      for (const k of Object.keys(t)) {
+        if (t[k] == null || t[k] === "" || !TGT_LIM[k] || JSON.stringify(t[k]) === JSON.stringify(isObj(o.tgt) ? o.tgt[k] : undefined)) continue;
+        const v = t[k], lim = TGT_LIM[k], kind = k.startsWith("rh") ? "pct" : "tempF";
+        if (!Array.isArray(v) || v.length !== 2) return { err: `${TGT_NAME[k]} Must Be [Min, Max]` };
+        const a = readArg(v[0], kind, TGT_NAME[k]), b = readArg(v[1], kind, TGT_NAME[k]);
+        if (a.err || b.err) return { err: a.err || b.err };
+        if (a.v < lim[0] || b.v > lim[1]) return { err: `${TGT_NAME[k]} Must Be ${lim[0]} To ${lim[1]}` };
+        if (a.v > b.v) return { err: `${TGT_NAME[k]}: Min Is More Than Max` };
+        t[k] = [a.v, b.v];
+      }
+      out.tgt = t;
+    }
+    if (changing("care")) {
+      if (!isObj(out.care)) return { err: "Care Must Be Like {mist: 2}" };
+      const c = { ...out.care };
+      for (const k of Object.keys(c)) { if (c[k] == null || c[k] === "" || JSON.stringify(c[k]) === JSON.stringify(isObj(o.care) ? o.care[k] : undefined)) continue; const r = readArg(c[k], "days", "Care Every"); if (r.err) return { err: r.err }; c[k] = r.v; }
+      out.care = c;
+    }
+    if (changing("preyPct")) {
+      const v = out.preyPct; if (!Array.isArray(v) || v.length !== 2) return { err: "Prey Size Must Be [Min %, Max %]" };
+      const a = readArg(v[0], "pct", "Prey Size"), b = readArg(v[1], "pct", "Prey Size"); if (a.err || b.err) return { err: a.err || b.err };
+      if (!(a.v > 0) || a.v > b.v) return { err: "Prey Size: Min Must Be Above 0 And Not More Than Max" };
+      out.preyPct = [a.v, b.v];
+    }
+    for (const k of ["gear", "bulbs", "careOwn"]) if (changing(k) && !Array.isArray(out[k])) return { err: `${k === "careOwn" ? "Own Care Items" : k === "gear" ? "Gear" : "Bulbs"} Must Be A List` };
+    if (changing("bulbs") && out.bulbs.some((b) => isObj(b) && typeof b.installed === "string" && realDate(b.installed) && b.installed > day)) return { err: "Bulb Went In Can't Be In The Future" };
+    return { ch: out };
+  };
   // lists: {"todo.reptiles": items, "todo.reptile_freezer": items} (items as todo.get_items gives them). x: the script's fields.
   // Returns { result: {ok, summary, id} | {ok:false, error}, adds: [{entity_id, item, description}], updates: [{entity_id, item (uid), description}] }
   // opts.tz: the phone's zone (minutes ahead of UTC); Home Assistant's copy is Phoenix
   const log = (lists, x, now = Date.now(), opts = {}) => {
     const tz = Number.isFinite(opts.tz) ? opts.tz : PHX;
+    { const c = checkLog(x, today(now, tz)); if (c.err) return { adds: [], updates: [], result: { ok: false, error: c.err } }; x = c.x; }
     const ts = now, d = x.date || today(now, tz), ev = String(x.type == null ? "note" : x.type).toLowerCase().trim();
     const sortKey = sortKeyOf(d, ts, tz), out = { adds: [], updates: [] };
     const merge = (e) => { if (x.extra && typeof x.extra === "object" && !Array.isArray(x.extra)) Object.entries(x.extra).forEach(([k, v]) => { if (!KEEP.includes(k)) e[k] = v; }); return e; };
@@ -69,9 +184,11 @@
   // reptile_update: merge changes into an animal's record, or add one (add: true). Returns the same shape as log().
   const update = (lists, x, now = Date.now(), opts = {}) => {
     const tz = Number.isFinite(opts.tz) ? opts.tz : PHX;
-    const nm = String(x.animal || "").trim(), ch = x.changes && typeof x.changes === "object" && !Array.isArray(x.changes) ? x.changes : {}, out = { adds: [], updates: [] };
+    const nm = String(x.animal || "").trim(), out = { adds: [], updates: [] };
+    let ch = x.changes && typeof x.changes === "object" && !Array.isArray(x.changes) ? x.changes : {};
     const animals = lists["todo.reptiles"] || [], fzIds = (lists["todo.reptile_freezer"] || []).map((f) => P(f.description).id);
     if (has(ch.freezerItem) && !fzIds.includes(ch.freezerItem)) return { ...out, result: { ok: false, error: `Unknown freezer item ${ch.freezerItem}. Known: ${fzIds.join(", ")}` } };
+    { const m0 = x.add ? [] : find(animals, nm), c = checkChanges(ch, m0.length === 1 ? P(m0[0].description) : null, today(now, tz)); if (c.err) return { ...out, result: { ok: false, error: c.err } }; ch = c.ch; }
     if (x.add) {
       if (!nm || animals.some((i) => i.summary === nm)) return { ...out, result: { ok: false, error: nm ? `${nm} already exists` : "Give the animal a name" } };
       const base = nm.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || `animal_${Math.floor(now / 1000)}`;
@@ -93,7 +210,7 @@
     out.updates.push({ entity_id: "todo.reptiles", item: m[0].uid, rename: newname, description: JSON.stringify(merged) });
     return { ...out, result: { ok: true, summary: `Updated ${newname}: ${Object.keys(ch).join(", ")}` } };
   };
-  const api = { log, update, LABELS, sortKeyOf, today };
+  const api = { log, update, LABELS, sortKeyOf, today, readArg, TYPES };
   if (typeof window !== "undefined") window.ReptileLogic = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();
