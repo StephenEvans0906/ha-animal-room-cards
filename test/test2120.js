@@ -16,13 +16,13 @@ let v = F.view(c[0], "2026-12-15");
 assert.strictEqual(v.restartDue, "2026-12-15");
 assert.deepStrictEqual(v.rows.map((r) => [r.job, r.state, r.text]), [["restart", "due", "Flies #1: Restart Due Today"], ["low", "warn", "Flies #1: Running Low"]]);
 v = F.view(c[0], "2026-12-17");
-assert.strictEqual(v.rows[0].text, "Flies #1: Restart (2 Days Late)"); assert.strictEqual(v.rows[0].state, "late");
+assert.strictEqual(v.rows[0].text, "Flies #1: Restart (Overdue 2d)"); assert.strictEqual(v.rows[0].state, "late");
 assert.deepStrictEqual(F.view(c[0], "2026-12-10").rows.map((r) => r.job), ["low"], "not due yet: only Low");
 // feed / water: counted from the last time it was done, else from Started
 const col = { id: "d", name: "Dubia Colony", kind: "dubia", started: "2026-12-01", restart: null, care: 3, level: "ok", lastCare: "2026-12-20" };
 assert.deepStrictEqual(F.view(col, "2026-12-22").rows, []);
 assert.deepStrictEqual(F.view(col, "2026-12-23").rows.map((r) => r.text), ["Dubia Colony: Feed / Water Due Today"]);
-assert.deepStrictEqual(F.view({ ...col, lastCare: "" }, "2026-12-05").rows.map((r) => r.text), ["Dubia Colony: Feed / Water (1 Day Late)"]);
+assert.deepStrictEqual(F.view({ ...col, lastCare: "" }, "2026-12-05").rows.map((r) => r.text), ["Dubia Colony: Feed / Water (Overdue 1d)"]);
 // crashed: one Crashed row, no feed / water nagging
 assert.deepStrictEqual(F.view({ ...col, level: "crashed", lastCare: "" }, "2026-12-24").rows.map((r) => [r.job, r.text]), [["restart", "Dubia Colony: Crashed"]]);
 // a culture started in the future (a wrong date) makes no rows

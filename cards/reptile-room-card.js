@@ -24,7 +24,8 @@ const R_FORM = ["note", "feed", "refuse", "blue", "shed", "weight", "waste", "ha
 const R_CARE = [["mist", "Misting", "Misted", "💦"], ["water", "Water Change", "Water Changed", "💧"], ["spot", "Spot Clean", "Spot Cleaned", "🧹"], ["substrate", "Full Substrate Change", "Substrate Changed", "🪣"], ["dust", "Calcium / Vitamin Dusting", "Dusted", "🧂"], ["soak", "Soak", "Soaked", "🛁"]];
 // Enclosure gear: `gear: [{name, kind, every, last}]`; a ✓ logs type "gear" with `what` = the name, `act` = the word
 const R_GEAR_KINDS = [["uvb", "UVB Bulb", "Bulb Changed", 182], ["heat", "Heat Bulb", "Replaced", 0], ["other", "Other", "Done", 0]];
-const gearAct = (g) => (R_GEAR_KINDS.find((k) => k[0] === g.kind) || R_GEAR_KINDS[2])[2];
+// (a piece with no kind, as Corkbark makes them, says "Replaced" as Corkbark does: rmodel.js gearAct, R8 #22)
+const gearAct = (g) => (R_GEAR_KINDS.find((k) => k[0] === g.kind) || [0, 0, "Replaced"])[2];
 const R_GEAR_MAX = 3;
 const R_CATS = ["Supplies", "Food", "Enclosure", "Heat / Light", "Vet", "Animal", "Other"];
 const R_SALE_CATS = ["Animal", "Feeders", "Supplies", "Other"];
@@ -96,6 +97,9 @@ const RR = (() => {
     const m = v.trim().match(/^~?\s*(-?\d+(?:\.\d+)?)\s*(?:°?\s*[FfCc%])?\s*(?:-|–|—|to)\s*(-?\d+(?:\.\d+)?)(?![\d,.])/);
     if (!m) return null; const a = +m[1], b = +m[2]; return a <= b ? [a, b] : null;
   };
+  // a temperature range in text (Day / Night Temps): one marked °C ("28-30°C", "28–30 C"), or with no °F and both under 50
+  // ("26-32"), is Celsius and is turned into °F (R8 #14; the importer reads an unmarked column under 50 the same way)
+  const readTemp = (v) => { const r = readRange(v); if (!r || typeof v !== "string") return r; const c = /\d\s*°?\s*C\b/i.test(v) || (!/\d\s*°?\s*F\b/i.test(v) && r[1] < 50); return c ? r.map((x) => Math.round(x * 1.8 + 32)) : r; };
   const MON3 = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], mon = (x) => MON3.indexOf(x.slice(0, 3).toLowerCase()) + 1;
   const readDate = (v) => {
     if (typeof v !== "string") return "";
@@ -129,7 +133,7 @@ const RR = (() => {
   const sexOf = (v) => { const s = typeof v === "string" ? v.trim().toLowerCase() : ""; if (/^(m|male|1\.0(\.0)?)\b/.test(s)) return "Male"; if (/^(f|female|0\.1(\.0)?)\b/.test(s)) return "Female"; if (/^(u|unknown|unsexed|0\.0\.1)\b/.test(s)) return "Unknown"; return ""; };
   // a target: a pair, "84-88", or one value ("84°F" → [84, 84]), as Corkbark reads tgt
   const tgtOf = (v) => readRange(v) || (typeof v === "string" && num(v) != null ? [num(v), num(v)] : null);
-  return { readNum, num, readRange, readDate, readDays, readExpiry, sexOf, tgtOf };
+  return { readNum, num, readRange, readTemp, readDate, readDays, readExpiry, sexOf, tgtOf };
 })();
 // text that is only another record's junk ("[object Object]", left by an older Corkbark's Edit) reads as nothing
 const rJunk = (v) => (v === "[object Object]" ? "" : v);
@@ -155,7 +159,7 @@ const cleanAnimal = (raw, it) => {
   // R7: the Day / Night Temps and Humidity text ("88-90°F") gives a target when none is set, as in Corkbark (rmodel.js); used by the
   // sensor check and shown "Read From …" (tgtUse; the stored tgt and the text stay as they are, so Edit writes nothing new)
   const T0 = a.tgt && typeof a.tgt === "object" && !Array.isArray(a.tgt) ? a.tgt : {};
-  Object.entries(R_TXT_TGT).forEach(([k, [f]]) => { if (!RR.readRange(T0[k]) && typeof a[f] === "string") { const r = RR.readRange(a[f]); if (r) { a.tgtUse = { ...(a.tgtUse || T0), [k]: r }; a.tgtFromText = (a.tgtFromText || []).concat(k); } } });
+  Object.entries(R_TXT_TGT).forEach(([k, [f]]) => { if (!RR.readRange(T0[k]) && typeof a[f] === "string") { const r = k === "rhDay" ? RR.readRange(a[f]) : RR.readTemp(a[f]); if (r) { a.tgtUse = { ...(a.tgtUse || T0), [k]: r }; a.tgtFromText = (a.tgtFromText || []).concat(k); } } });
   if (a.price != null && typeof a.price === "object") a.price = "";
   a.archived = !!a.archived; a.noFeedTracking = !!a.noFeedTracking;
   return a;
@@ -1685,13 +1689,16 @@ class ReptileRoomCard extends RoomCardBase {
       const same = (a && Array.isArray(a.gear) ? a.gear : []).find((x) => x && rFold(x.name) === rFold(name));
       // a row renamed in place keeps its last date (its ✓ entries were logged under the old name)
       const was = !same && a && Array.isArray(a.gear) ? a.gear[i] : null, wasLast = was && (a.gearList || []).find((x) => x.i === i);
-      const old = same || {}, keepLast = last || (was && wasLast && wasLast.last) || "";
+      // (and keeps its note and anything else stored on it: only the boxes shown change, R8 sweep)
+      const old = same || (was && typeof was === "object" ? was : {}), keepLast = last || (was && wasLast && wasLast.last) || "";
       const gr = { ...old, name, kind, every: keepEv ? ev.v : ev.v != null ? ev.v : kind === "uvb" ? 182 : 0, ...(keepLast ? { last: keepLast } : {}) };
       if (asWas && !row.kind && kind === "other") { if ("kind" in row) gr.kind = row.kind; else delete gr.kind; }
       if (keepEv && !("every" in row)) delete gr.every;
       gear.push(gr);
       if (!keepLast) delete gear[gear.length - 1].last;
     }
+    // rows past the three shown (the script copy, a restore or a hand edit) are kept as stored, as Corkbark keeps them (R8 #4)
+    if (a && Array.isArray(a.gear)) gear.push(...a.gear.slice(R_GEAR_MAX));
     if (JSON.stringify(gear) !== JSON.stringify((a && Array.isArray(a.gear) ? a.gear : []))) fields.gear = gear;
     // targets: each pair both or neither (saved into tgt, which Home Assistant's habitat sensor reads); only changed ones
     const T0 = (a && a.tgt) || {}, tch = {};

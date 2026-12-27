@@ -29,6 +29,8 @@
   // what a new keeper needs; the seller's own details (what they paid, the enclosure name, the freezer, gear, money
   // entries, the buyer) stay on the seller's phone; Your Own Care Items (careOwn) and the Yearly Checkup go along (D1)
   // (D9 #17: also the keeper's typed Day / Night Temps and Humidity: care, not the seller's own details)
+  // the longest text reptile_update takes in each field (app/www/reptilelogic.js, R8)
+  const TXT_MAX = { name: [60, "Name"], species: [80, "Species"], morph: [120, "Morph"], hets: [120, "Hets"], prey: [80, "Prey"], source: [120, "Breeder / Source"], notes: [2000, "Notes"], tempDay: [60, "Day Temps"], tempNight: [60, "Night Temps"], humidity: [60, "Humidity"], guide: [80, "Guide"] };
   const ANIMAL_KEEP = ["name", "species", "morph", "hets", "sex", "hatched", "group", "stage", "feedMode", "feedDays", "prey", "preyPct", "trackWeight", "tgt", "guide", "care", "careOwn", "careSet", "checkup", "notes", "lengthIn", "tempDay", "tempNight", "humidity"];
   // the model's readers for old text (rmodel.js: "every 10 days" → 10, "10-15%" → [10, 15], "12/20/2026" → 2026-12-20)
   const RM = () => { const g = typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : null; if (g && g.ReptileModel) return g.ReptileModel; try { return require("./rmodel.js"); } catch (e) { return null; } };
@@ -135,6 +137,10 @@
     // a care start in the future would put the care off for years (R7: "2099-01-01")
     if (animal.careSet) Object.keys(animal.careSet).forEach((k) => { if (animal.careSet[k] > today) { bad.push(`Care Start ${animal.careSet[k]} Is In The Future: Not Used`); delete animal.careSet[k]; } });
     ["feedMode", "stage"].forEach((k) => { if (raw[k] != null && raw[k] !== "" && animal[k] == null) bad.push(`${k === "stage" ? "Life Stage" : "Feeding"} ${show(raw[k])} Not Used`); });
+    // R8: a type the app doesn't have is left out, and text longer than the app's boxes (reptilelogic.js) is cut and named,
+    // so one long note never stops the whole hand-over
+    if (animal.group != null && !["snake", "lizard", "amphibian", "turtle", "other"].includes(animal.group)) { bad.push(`Type ${show(animal.group)} Not Used`); delete animal.group; }
+    Object.entries(TXT_MAX).forEach(([k, [max, label]]) => { if (typeof animal[k] === "string" && animal[k].length > max) { bad.push(`${label} Is Longer Than ${max.toLocaleString("en-US")} Characters: Cut To Fit`); animal[k] = animal[k].slice(0, max); } });
   }
   // one entry: {e} with the fields that fail taken out, or null when the entry itself is left out
   function checkEntry(e, today, bad) {
@@ -339,7 +345,7 @@
     // an animal by name: one already on the phone, one this file adds, or a new one (with what the row says about it)
     const newAnimals = new Map();
     const animalFor = (name, r) => {
-      const nm = title(name.replace(/\s+/g, " ")).slice(0, 80);
+      const nm = title(name.replace(/\s+/g, " ")).slice(0, 60); // (reptile_update takes a name of up to 60, R8)
       if (!nm) return null;
       const ex = byName.get(nm.toLowerCase());
       if (ex) return { id: ex.d.id, name: ex.name, old: true };

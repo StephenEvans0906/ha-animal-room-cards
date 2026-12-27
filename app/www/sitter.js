@@ -40,6 +40,17 @@
   const WD3 = WEEKDAYS.map((w) => w.slice(0, 3));
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const MON = MONTHS.map((m) => m.slice(0, 3));
+  // a saved trip day in an older shape ("12/28/2026", "2026/12/28", "2026-12-7", "Dec 28, 2026") reads as that day, so the
+  // sheet, the save and the app's trip agree (R8 #22); anything else is no date
+  const dayOf = (v) => {
+    if (realDate(v)) return v; if (typeof v !== "string") return "";
+    const t = v.trim(); let x, y, m, d;
+    if ((x = t.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/))) [y, m, d] = [+x[1], +x[2], +x[3]];
+    else if ((x = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) [m, d, y] = [+x[1], +x[2], +x[3]];
+    else if ((x = t.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})$/)) && MON.some((n) => n.toLowerCase() === x[1].slice(0, 3).toLowerCase())) [m, d, y] = [MON.findIndex((n) => n.toLowerCase() === x[1].slice(0, 3).toLowerCase()) + 1, +x[2], +x[3]];
+    else return "";
+    const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`; return realDate(iso) ? iso : "";
+  };
   const str = (x, max = 300) => (x == null ? "" : typeof x === "string" || typeof x === "number" ? String(x) : "").replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").replace(/[ \t]+/g, " ").trim().slice(0, max);
   const para = (x, max = 2000) => (typeof x === "string" ? x : "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
   const num = (n) => (typeof n === "number" && isFinite(n) ? n : typeof n === "string" && n.trim() !== "" && isFinite(+n) ? +n : null);
@@ -167,7 +178,7 @@
       v: 1,
       owner: person(r.owner), backup: person(r.backup), vet: person(r.vet),
       notes: para(r.notes, 2000), itemNotes: notes,
-      from: realDate(r.from) ? r.from : "", to: realDate(r.to) ? r.to : "",
+      from: dayOf(r.from), to: dayOf(r.to),
       skip: Array.isArray(r.skip) ? uniq(r.skip.map((x) => str(x, 120))).slice(0, 200) : [],
       // Away Dates (an app that asks for it: host.awayLabel, Leaflitter's isoroom.js): kept only when ticked
       ...(r.away === true ? { away: true } : {}),

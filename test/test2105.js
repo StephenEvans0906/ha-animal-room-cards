@@ -54,7 +54,7 @@ assert.deepStrictEqual(m.away.shifted.map((x) => `${x.a.name}: ${x.what}`).sort(
 m = b("2026-12-19");
 const bo = m.todayRows.find((r) => r.kind === "feed" && r.a.id === "bo");
 assert.strictEqual(bo.late, 2); assert.strictEqual(m.byId.bo.statusText, "Feed Overdue Since Dec 17");
-assert.strictEqual(m.todayRows.find((r) => r.a && r.a.id === "fr").text, "Misting: 2 Days Late");
+assert.strictEqual(m.todayRows.find((r) => r.a && r.a.id === "fr").text, "Misting: Overdue 2d");
 // 7. a feed logged after coming back: the schedule goes on from it as always
 lists.log.push(feed("f3", "bo", "2026-12-17"));
 m = b("2026-12-19"); assert.strictEqual(m.byId.bo.status, "ok"); assert.strictEqual(m.byId.bo.due, "2026-12-24");
