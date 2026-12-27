@@ -51,8 +51,19 @@
     if (!mixed && L().twoNames(sp)) return { result: { ok: false, error: "A bin holds one line: give each line or species its own bin." }, ops: [] };
     const dup = lists.tanks.find((x) => String(x.summary).toLowerCase() === sp.toLowerCase());
     if (dup) return { result: { ok: false, error: `There is already a bin named ${dup.summary}.` }, ops: [] };
-    const num = (v) => { const s = String(v == null ? "" : v).trim().replace("$", ""); return s === "" ? null : /^\d+(\.\d+)?$/.test(s) ? +s : s; };
+    const num = (v) => { const s = String(v == null ? "" : v).trim().replace(/^\$\s*/, "").replace(/^(\d{1,3})((?:,\d{3})+)(?=\.|$)/, (m, x, y) => x + y.replace(/,/g, "")); return s === "" ? null : /^\d+(\.\d+)?$/.test(s) ? +s : s; };
     const count = String(data.count == null ? "" : data.count).trim();
+    // D9: what the Add Species form refuses is refused here too, naming the field (the YAML's matching change:
+    // docs/playbook/ha-prompt-2026-12-27-d9-isopod.md)
+    const Lg = L(), bad = (error) => ({ result: { ok: false, error }, ops: [] });
+    if (count) {
+      if (/^(~|≈|about\s*|approx\.?\s*)?\s*-\s*\d/i.test(count)) return bad("Rough Count Can't Be Negative");
+      if (Lg.badComma(count)) return bad("Rough Count: Use A Period For Decimals (3.5)");
+      const c = Lg.countParse(count); if (c.n == null) return bad("Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k"); if (c.n > 100000) return bad("Rough Count Must Be 0 To 100,000");
+    }
+    const szT = String(data.starterSize == null ? "" : data.starterSize).trim();
+    const szE = Lg.wholeErr(szT, "Starter Size"); if (szE) return bad(szE);
+    const prE = Lg.moneyErr(data.starterPrice, "Starter Price"); if (prE) return bad(prE);
     const d = { id: freeId(lists, `bin-app-${now}`), added: `${MON[+t.slice(5, 7) - 1]} ${+t.slice(8, 10)}, ${t.slice(0, 4)}`, count };
     const sz = num(data.starterSize), pr = num(data.starterPrice);
     if (sz != null) d.starterSize = sz;

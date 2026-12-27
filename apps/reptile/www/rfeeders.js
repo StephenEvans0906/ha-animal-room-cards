@@ -10,8 +10,10 @@
   if (typeof window !== "undefined") window.ReptileFeeders = api;
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
+  const RMOD = () => (typeof window !== "undefined" && window.ReptileModel) || require("./rmodel.js");
   const DAY = 86400000;
-  const realDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + "T00:00:00Z"));
+  // one reader per value (D9): the model's, so a value never reads in one screen and not in another
+  const realDate = (v) => RMOD().realDate(v);
   const addDays = (s, n) => new Date(Date.parse(s + "T00:00:00Z") + n * DAY).toISOString().slice(0, 10);
   const between = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / DAY);
   const str = (v, n = 60) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");

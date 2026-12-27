@@ -18,26 +18,37 @@ const todayStr = () => (root && root.ARC && root.ARC.todayStr ? root.ARC.todaySt
 // A colony count as typed: "40", "~40", "About 40", "1,500", "1.5k", "20-30" (→ 25), "25 to 34"; anything else ("lots") has no
 // number. → {n: whole number or null, text: what was typed when it wasn't a plain number}. script.isopod_log reads counts the
 // same way (keep the two in step).
+// A comma is a thousands separator only before exactly three digits ("1,500"); "1,5" has no number (D9: never read as 15).
+// A space works the same way ("1 500"), and a word after the number is the count's note: "40 adults", "40ish", "20-30 adults".
+const COUNT_WORDS = /\s*(?:ish|adults?|isopods?|springtails?|juveniles?|juvies|babies|mancae|animals?|ct|count|total|or so|in (?:the )?bin)\.?$/;
 const countParse = (v) => {
   if (typeof v === "number") return isFinite(v) ? { n: Math.max(0, Math.round(v)), text: "" } : { n: null, text: "" };
   const raw = String(v == null ? "" : v).trim();
   if (!raw) return { n: null, text: "" };
-  const t = raw.toLowerCase().replace(/,/g, "").replace(/^(~|≈|about\s*|approx\.?\s*|\+)/, "").replace(/\+$/, "").trim();
+  const thou = (x) => x.replace(/\b(\d{1,3})((?:[, ]\d{3})+)\b/g, (m, a, b) => a + b.replace(/[, ]/g, ""));
+  let t = thou(raw.toLowerCase()).replace(/^(~|≈|about\s*|approx\.?\s*|around\s*|\+)/, "").trim();
+  for (let i = 0; i < 2 && COUNT_WORDS.test(t); i++) t = t.replace(COUNT_WORDS, "").trim();
+  t = t.replace(/\+$/, "").trim();
   let n = null;
   if (/^\d+$/.test(t)) n = +t;
   else if (/^\d+(\.\d+)?k$/.test(t)) n = Math.round(parseFloat(t) * 1000);
   else { const m = t.match(/^(\d+)\s*(?:-|–|to)\s*(\d+)$/); if (m) n = Math.round((+m[1] + +m[2]) / 2); }
-  return { n, text: n != null && /^[\d,]+$/.test(raw) ? "" : raw };
+  return { n, text: n != null && /^\d{1,3}(,\d{3})*$|^\d+$/.test(raw) ? "" : raw };
 };
+// a typed count that has a comma in the wrong place ("1,5"): the form says to use a period (a count has no decimals)
+const badComma = (v) => { const t = String(v == null ? "" : v); return /,/.test(t) && !/^[^,]*\d{1,3}(,\d{3})+(\.\d+)?[^,\d]*$/.test(t.trim()); };
 // a bin's count: the number (count) and, when it was typed as a range or text, that text (countNote)
 const binCount = (d) => {
   const c = countParse(d && d.count), note = d && d.countNote != null ? String(d.countNote).trim() : "";
   return { n: c.n, text: note || c.text };
 };
 // "last_care" is YYYY-MM-DD or "Dec 10" (script.isopod_log, no year: this year, or last year when that would be in the future)
+// (older data and the HA chat also wrote "12/20/2026", "2026/12/20" and "2026-12-7": read as that day)
 const careIso = (v) => {
   const t = String(v || "").trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  const ymd = t.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/), mdy = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (ymd || mdy) { const [y, mo, da] = ymd ? [ymd[1], ymd[2], ymd[3]] : [mdy[3], mdy[1], mdy[2]]; const iso = `${y}-${mo.padStart(2, "0")}-${da.padStart(2, "0")}`; return realDate(iso) ? iso : ""; }
   const m = t.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2})(?:,? (\d{4}))?$/);
   if (!m) return "";
   const mo = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(m[1].toLowerCase());
@@ -199,6 +210,55 @@ const binId = (name) => `bin-${Date.now().toString(36)}-${String(name || "").toL
 // ---------- isoLog: what script.isopod_log does with one entry ----------
 // Home Assistant stores a rendered value as its native type: "5" → 5, "1.50" → 1.5, "20-30" stays text
 const native = (v) => { const t = String(v); return /^-?(0|[1-9]\d*)(\.\d+)?$/.test(t) ? +t : t; };
+// D9: the script refuses what the forms refuse, naming the field: money ($, "1,250.50" fine; "1,5" → use a period; no minus;
+// 0 to 1,000,000, 2 decimals), a How Many (whole, 0 to 100,000; a Count Update takes a range or 1.5k), Treatment days (1 to
+// 3,650) and a date (YYYY-MM-DD or 12/26/2026, not ahead of today). → "" or the error. (docs/playbook/ha-prompt-2026-12-27-d9-isopod.md)
+const moneyErr = (t, label) => {
+  const s0 = String(t == null ? "" : t).trim(); if (s0 === "") return "";
+  if (/^-|^\$\s*-/.test(s0)) return `${label} Can't Be Negative`;
+  let x = s0.replace(/^\$\s*/, "");
+  if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(x)) x = x.replace(/,/g, ""); else if (x.includes(",")) return `${label}: Use A Period For Decimals (3.5)`;
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(x)) return `${label} Must Be A Number`;
+  if ((x.split(".")[1] || "").length > 2) return `${label} Can Have Up To 2 Decimals`;
+  return +x > 1000000 ? `${label} Must Be 0 To 1,000,000` : "";
+};
+// a stored price as Money reads it: a number, or text that plainly is one ("25", "$12", "1,250.50"); anything else
+// ("12.99 each", "-5", "1,5") is null, so the entry goes under Need A Look (never counted as $0 or a negative)
+const priceOf = (v) => {
+  if (typeof v === "number") return isFinite(v) && v >= 0 ? v : null;
+  const t = String(v == null ? "" : v).trim().replace(/^\$\s*/, "");
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) return +t.replace(/,/g, "");
+  return /^(\d+\.?\d*|\.\d+)$/.test(t) ? +t : null;
+};
+// ONE reader per value (D9): stored quantities (a log entry's qty, a starter size) are read with qtyOf (countParse's number:
+// "1,500", "3 adults" → 1500, 3); a typed whole number (How Many, Days, waitlist, Arrived Dead) with wholeErr / wholeNum
+// ("1,000" is a thousand; "1,5", "1.5", "-5", "abc" are refused); prices with priceOf (stored) and moneyErr / moneyNum (typed).
+const qtyOf = (v) => countParse(v).n;
+const wholeNum = (t) => { const s = String(t == null ? "" : t).trim(), x = /^\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, "") : s; return /^\d+$/.test(x) ? +x : NaN; };
+const wholeErr = (t, label, min = 0, max = 100000) => {
+  const s = String(t == null ? "" : t).trim(); if (s === "") return "";
+  if (/^-/.test(s)) return `${label} Can't Be Negative`;
+  if (badComma(s)) return `${label}: Use A Period For Decimals (3.5)`;
+  const n = wholeNum(s); if (!Number.isFinite(n)) return `${label} Must Be A Whole Number`;
+  return n < min || n > max ? `${label} Must Be ${min.toLocaleString("en-US")} To ${max.toLocaleString("en-US")}` : "";
+};
+const moneyNum = (t) => String(t == null ? "" : t).trim().replace(/^\$\s*/, "").replace(/,/g, "");
+const inputErr = (ev, q, input, today) => {
+  for (const [k, label] of [["price", "Price"], ["fee", "Fees"]]) { const e = moneyErr(input[k], label); if (e) return e; }
+  if (q !== "") {
+    if (ev === "Count Update") {
+      if (badComma(q)) return "Count: Use A Period For Decimals (3.5)";
+      const c = countParse(q); if (c.n == null) return "Count Must Be A Number, A Range Like 20-30, Or 1.5k";
+      if (c.n > 100000) return "Count Must Be 0 To 100,000";
+    } else {
+      const e = ev === "Treatment" ? wholeErr(q, "Days", 1, 3650) : wholeErr(q, "How Many"); if (e) return e;
+    }
+  }
+  const dt = String(input.date == null ? "" : input.date).trim();
+  if (dt && !realDate(dt) && !(/\//.test(dt) && realDate(careIso(dt)))) return "Date Must Be A Date Like 2026-12-26";
+  if (dt && (realDate(dt) ? dt : careIso(dt)) > today) return "Date Can't Be In The Future";
+  return "";
+};
 // bin: {description, status} (or null for a General purchase / sale), input: the script's fields, opts {now (ms), today, tz}
 // → {ok, entry, summary, next (the bin's JSON after), status} or {ok:false, error}
 const isoLog = (bin, input, opts = {}) => {
@@ -206,10 +266,14 @@ const isoLog = (bin, input, opts = {}) => {
   const tr = (v) => (v == null ? "" : String(v).trim());
   // the script's variables are typed by Home Assistant ("12.50" → 12.5, "5" → 5) and a 0 counts as empty in its `if`s
   const typed = (v) => { const x = native(v); return x === 0 ? "" : String(x); };
-  const sp = tr(input.species), ev = String(input.event || ""), n = tr(input.note), p = typed(tr(input.price).replace("$", "")), q = tr(input.quantity);
-  const w = tr(input.what), c = tr(input.cat), by = tr(input.buyer), pl = tr(input.platform), fe = tr(input.fee).replace("$", ""), se = tr(input.seller);
+  const sp = tr(input.species), ev = String(input.event || ""), n = tr(input.note), q0t = tr(input.quantity);
+  const bad = inputErr(ev, q0t, input, today); if (bad) return { ok: false, error: bad };
+  const q = ev !== "Count Update" && q0t !== "" ? String(wholeNum(q0t)) : q0t;
+  // (a price of 0 is kept on a sale, trade or purchase: a gift or free cuttings shows Free, not Missing Price)
+  const p0 = moneyNum(input.price), p = p0 !== "" && +p0 === 0 && ["Sold", "Traded", "Bought"].includes(ev) ? "0" : typed(p0);
+  const w = tr(input.what), c = tr(input.cat), by = tr(input.buyer), pl = tr(input.platform), fe = moneyNum(input.fee), se = tr(input.seller);
   const nc = [true, "true", "on", 1, "1"].includes(input.no_count), pr = tr(input.pair), od = tr(input.order).toLowerCase();
-  const d = /^\d{4}-\d{2}-\d{2}$/.test(String(input.date || "")) ? input.date : today;
+  const dIn = tr(input.date), d = realDate(dIn) ? dIn : dIn && careIso(dIn) ? careIso(dIn) : today;
   if ((sp && !bin) || (!sp && !["Bought", "Sold", "Traded"].includes(ev))) return { ok: false, error: sp ? `No bin named ${sp}` : `Pick a bin for ${ev}` };
   // Keep Lines Pure: a Split / Split In comes only in a pair the card makes after its line check, an Arrived only with its
   // order; one alone (Assist, an automation) could move animals between any two bins, so it is refused
@@ -246,9 +310,11 @@ const isoLog = (bin, input, opts = {}) => {
   const tz = Number.isFinite(opts.tz) ? opts.tz : -420;
   const sortKey = Date.parse(`${d}T00:00:00Z`) - tz * 60000 + ((((now + tz * 60000) % DAY) + DAY) % DAY), id = `ha-${now}`;
   const said = prettyShort(d);
-  const summary = `${said} · ${sp || "General"} · ${ev}${q && native(q) !== 0 ? ` ${native(q)}` : ""}${p ? ` · $${p}` : ""}${[w, by ? `→ ${by}` : "", n].filter(Boolean).map((x) => ` · ${x}`).join("")}`;
+  // (a Count Update of 0 keeps its 0: the colony crashed, and the bin's log replay must say 0)
+  const q0 = q !== "" && (native(q) !== 0 || ev === "Count Update");
+  const summary = `${said} · ${sp || "General"} · ${ev}${q0 ? ` ${native(q)}` : ""}${p ? ` · $${p}` : ""}${[w, by ? `→ ${by}` : "", n].filter(Boolean).map((x) => ` · ${x}`).join("")}`;
   const e = { type: "event", id, date: d, sortKey, species: sp, event: ev };
-  if (q && native(q) !== 0) e.qty = native(q); if (p) e.price = native(p); if (w) e.what = w; if (c) e.cat = c; if (by) e.buyer = by; if (n) e.note = n;
+  if (q0) e.qty = native(q); if (p) e.price = native(p); if (w) e.what = w; if (c) e.cat = c; if (by) e.buyer = by; if (n) e.note = n;
   if (pl) e.platform = pl; if (fe) e.fee = native(fe); if (se) e.seller = se; if (nc && ev === "Bought") e.noCount = true;
   if (pr) e.pair = pr; if (["open", "arrived", "cancelled"].includes(od)) e.order = od;
   const stamp = () => { e.updated = now; e.v = 1; };
@@ -491,7 +557,7 @@ const MAINT_WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // "Mon, Fri · Closest" (or "Off")
 const maintLabel = (set) => { const s = maintNorm(set); return maintOn(s) ? `${s.days.map((d) => MAINT_WD[d - 1]).join(", ")} · ${s.mode[0].toUpperCase()}${s.mode.slice(1)}` : "Off"; };
 
-const api = { isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
+const api = { badComma, moneyErr, moneyNum, priceOf, qtyOf, wholeNum, wholeErr, isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (root) root.IsopodLogic = api;
 })(typeof window !== "undefined" ? window : null);

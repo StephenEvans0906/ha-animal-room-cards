@@ -63,7 +63,20 @@ const fmtSigned = (n) => (n < 0 ? `−${fmtMoney(Math.abs(n))}` : fmtMoney(n));
 // Bad-record guard: records are cleaned on the way in, so one odd record (a number where text belongs, a description
 // that isn't an object) can't stop the page; anything still failing shows as "⚠️ Can't Show This Record".
 const rTxt = (v) => (typeof v === "string" ? v : typeof v === "number" && isFinite(v) ? String(v) : "");
-const rNum = (v) => (v == null || v === "" || typeof v === "object" || typeof v === "boolean" || !isFinite(+v) ? null : +v);
+// THE reader for every stored number on this card (D9, one reader per value): a number, or text that plainly is one: "$12",
+// "1,250.50" (a comma only before exactly three digits), "30g" / "30 g", "60%", "7 days". "1,5", "0x10", "1e3", "abc" → null.
+const rNum = (v) => {
+  if (typeof v === "number") return isFinite(v) ? v : null;
+  if (typeof v !== "string") return null;
+  let t = v.trim().replace(/^\$\s*/, "").replace(/\s*(g|grams?|%|days?|d)\.?$/i, "");
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, "");
+  return /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? +t : null;
+};
+const rNum0 = (v) => rNum(v) || 0; // (a sum's term: unreadable is nothing)
+// the targets the warnings use (an animal's own tgt), shown beside the Day / Night Temps and Humidity notes (D9: what's used
+// is visible; the notes are kept as typed)
+const tgtRows = (a) => { const T = (a && a.tgt) || {}, pr = (k, u) => (Array.isArray(T[k]) && rNum(T[k][0]) != null && rNum(T[k][1]) != null ? `${rNum(T[k][0])}–${rNum(T[k][1])}${u}` : ""); return [["Day Target", pr("tDay", "°F")], ["Night Target", pr("tNight", "°F")], ["Day RH Target", pr("rhDay", "%")], ["Night RH Target", pr("rhNight", "%")]]; };
+const rMoneyTxt = (v) => (rNum(v) != null ? `$${+rNum(v).toFixed(2)}` : String(v)); // (a stored price in a line: text that isn't one, as typed)
 const R_TEXT = ["species", "sex", "prey", "freezerItem", "tempDay", "tempNight", "humidity", "enclosure", "morph", "hets", "lineage", "source", "acquired", "notes", "haTemp", "haRh", "encType", "encSize", "qSince"];
 // no feeder sizes yet: the card has no form for them (they live in todo.reptile_freezer)
 const R_FZ_EMPTY = "No Feeder Sizes Yet. Sizes are added to the Reptile Freezer list in Home Assistant.";
@@ -120,7 +133,7 @@ class ReptileRoomCard extends RoomCardBase {
       const mine = logs.filter((l) => l._d.animalId === a.id);
       const last = (t) => { for (let i = mine.length - 1; i >= 0; i--) if (t.includes(mine[i]._d.type)) return mine[i]; return null; };
       const lastOffer = last(["feed", "refuse"]), lastFeed = last(["feed"]), lastBlue = last(["blue"]), lastShed = last(["shed"]);
-      const weights = mine.filter((l) => l._d.type === "weight" && l._d.grams).map((l) => ({ date: l._d.date, g: +l._d.grams, id: l._d.id, uid: l.uid }));
+      const weights = mine.filter((l) => l._d.type === "weight" && rNum(l._d.grams) > 0).map((l) => ({ date: l._d.date, g: rNum(l._d.grams), id: l._d.id, uid: l.uid }));
       let due = null, status = "none", statusText = "";
       if (a.noFeedTracking) { status = "none"; statusText = "No Schedule"; }
       else if (lastBlue && (!lastOffer || lastBlue._d.sortKey > lastOffer._d.sortKey) && !(lastShed && lastShed._d.sortKey > lastBlue._d.sortKey)) { status = "blue"; statusText = "In Blue, Feeding Paused"; }
@@ -153,7 +166,7 @@ class ReptileRoomCard extends RoomCardBase {
       let noHandle = null;
       if (lastFeed && lastFeed._d.ts) { const until = lastFeed._d.ts + 48 * 3600000; if (until > Date.now()) noHandle = until; }
       // prey size vs body weight
-      const pg = mine.filter((l) => l._d.type === "feed" && l._d.preyG).map((l) => +l._d.preyG).slice(-3);
+      const pg = mine.filter((l) => l._d.type === "feed" && rNum(l._d.preyG) > 0).map((l) => rNum(l._d.preyG)).slice(-3);
       const m = /(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*g/.exec(a.prey || "");
       const preyG = pg.length ? pg.reduce((s, x) => s + x, 0) / pg.length : m ? (+m[1] + +m[2]) / 2 : null;
       let preyChk = null;
@@ -165,9 +178,9 @@ class ReptileRoomCard extends RoomCardBase {
       // food cost: freezer unit cost × feeds per month
       const fi0 = freezer.find((f) => f.id === a.freezerItem), uc = fi0 ? this._unitCost(fi0, logs) : null;
       const fi = fi0 ? { ...fi0, unitCost: uc } : null;
-      const costMo = fi && fi.unitCost && a.feedDays && !a.noFeedTracking && !a.archived ? (+fi.unitCost * 30.4) / +a.feedDays : null;
+      const costMo = fi && fi.unitCost && a.feedDays && !a.noFeedTracking && !a.archived && rNum(a.feedDays) > 0 ? (rNum0(fi.unitCost) * 30.4) / rNum(a.feedDays) : null;
       // prey size against the weight at the time of each feed (the newest weighing on or before it), the last 3
-      const preyTrend = mine.filter((l) => l._d.type === "feed" && l._d.preyG > 0).map((l) => { const w = weights.filter((x) => x.date <= l._d.date).pop(); return w && w.g > 0 ? { date: l._d.date, pct: (l._d.preyG / w.g) * 100 } : null; }).filter(Boolean).slice(-3);
+      const preyTrend = mine.filter((l) => l._d.type === "feed" && rNum(l._d.preyG) > 0).map((l) => { const w = weights.filter((x) => x.date <= l._d.date).pop(); return w && w.g > 0 ? { date: l._d.date, pct: (rNum(l._d.preyG) / w.g) * 100 } : null; }).filter(Boolean).slice(-3);
       // care schedules and gear: last done (newest entry, or the gear's own last date), next due, days late
       const care = a.care && typeof a.care === "object" && !Array.isArray(a.care) ? a.care : {}, careSet = a.careSet && typeof a.careSet === "object" ? a.careSet : {};
       const careDue = R_CARE.map(([k, name, done, icon]) => {
@@ -199,8 +212,8 @@ class ReptileRoomCard extends RoomCardBase {
       const counted = (l) => l._d.kind === "buy" && (!l._d.order || l._d.order === "arrived");
       const buys = flogs.filter((l) => counted(l) && at(l) > baseKey);
       const orders = flogs.filter((l) => l._d.kind === "buy" && l._d.order === "open");
-      const used = flogs.filter((l) => l._d.kind === "pull" && l._d.sortKey > baseKey).reduce((n, l) => n + (+l._d.qty || 1), 0);
-      const count = (base ? +base._d.qty : 0) + buys.reduce((s, l) => s + (+l._d.qty || 0), 0) - used;
+      const used = flogs.filter((l) => l._d.kind === "pull" && l._d.sortKey > baseKey).reduce((n, l) => n + (rNum(l._d.qty) || 1), 0);
+      const count = (base ? rNum0(base._d.qty) : 0) + buys.reduce((s, l) => s + (rNum0(l._d.qty)), 0) - used;
       const nextOf = (id) => (freezer.find((x) => x.id === id) || {}).nextItem || "";
       const tracked = animals.filter((a) => !a.archived && !a.noFeedTracking && a.freezerItem);
       const eaters = tracked.filter((a) => a.freezerItem === f.id && !(a.preyChk && a.preyChk.stepUp && nextOf(a.freezerItem)));
@@ -209,32 +222,32 @@ class ReptileRoomCard extends RoomCardBase {
       const perWeek = eaters.concat(coming).reduce((s, a) => s + 7 / (a.feedDays || 7), 0);
       const weeks = perWeek ? count / perWeek : null;
       const allBuys = flogs.filter(counted).slice().reverse();
-      let need = count, oldest = null; for (const b of allBuys) { if (need <= 0) break; oldest = b._d.date; need -= +b._d.qty || 0; }
+      let need = count, oldest = null; for (const b of allBuys) { if (need <= 0) break; oldest = b._d.date; need -= rNum0(b._d.qty); }
       const th = this._st().thresholds || {};
       const old = oldest && daysBetween(oldest, todayStr()) > (+th.oldDays || 270);
-      const low = (f.low != null && f.low !== "" && count <= +f.low) || (weeks != null && weeks < (f.source === "order" ? (+th.orderWeeks || 5) : (+th.shopWeeks || 2)));
-      return { ...f, unitCostNow: this._unitCost(f, logs), count, weeks, eaters, coming, leaving, low, old, oldest, orders, onOrder: orders.reduce((n, l) => n + (+l._d.qty || 0), 0) };
+      const low = (rNum(f.low) != null && count <= rNum(f.low)) || (weeks != null && weeks < (f.source === "order" ? (+th.orderWeeks || 5) : (+th.shopWeeks || 2)));
+      return { ...f, unitCostNow: this._unitCost(f, logs), count, weeks, eaters, coming, leaving, low, old, oldest, orders, onOrder: orders.reduce((n, l) => n + rNum0(l._d.qty), 0) };
     });
     const costMo = animals.reduce((t, a) => t + (a.costMo || 0), 0);
     const byId = Object.create(null); animals.forEach((a) => { byId[a.id] = a; });
-    const buys = logs.filter((l) => (l._d.type === "expense" || (l._d.type === "freezer" && l._d.kind === "buy")) && l._d.price != null && l._d.price !== "");
-    const salesLogs = logs.filter((l) => l._d.type === "sale" && l._d.price != null && l._d.price !== "");
+    const buys = logs.filter((l) => (l._d.type === "expense" || (l._d.type === "freezer" && l._d.kind === "buy")) && rNum(l._d.price) != null);
+    const salesLogs = logs.filter((l) => l._d.type === "sale" && rNum(l._d.price) != null);
     const yr = todayStr().slice(0, 4);
     const catOf = (l) => (l._d.type === "freezer" ? "Food" : l._d.cat || "Other");
-    const sumP = (arr) => arr.reduce((t, l) => t + (+l._d.price || 0), 0);
-    const byCat = Object.create(null); buys.filter((l) => (l._d.date || "").startsWith(yr)).forEach((l) => { byCat[catOf(l)] = (byCat[catOf(l)] || 0) + (+l._d.price || 0); });
+    const sumP = (arr) => arr.reduce((t, l) => t + (rNum0(l._d.price)), 0);
+    const byCat = Object.create(null); buys.filter((l) => (l._d.date || "").startsWith(yr)).forEach((l) => { byCat[catOf(l)] = (byCat[catOf(l)] || 0) + (rNum0(l._d.price)); });
     const moneySpends = buys.map((l) => {
       const an = byId[l._d.animalId];
-      return { item: l, date: l._d.date || "", sortKey: l._d.sortKey || 0, price: +l._d.price || 0, qty: l._d.type === "freezer" ? +l._d.qty || 0 : +l._d.count || 0, entity: an ? an.name : "General", noTank: !an, cat: catOf(l), what: l._d.what || (l._d.type === "freezer" ? (freezer.find((f) => f.id === l._d.item) || {}).name || l._d.item || "" : ""), seller: rTxt(l._d.seller).trim(), platform: rTxt(l._d.platform).trim() };
+      return { item: l, date: l._d.date || "", sortKey: l._d.sortKey || 0, price: rNum0(l._d.price), qty: l._d.type === "freezer" ? rNum0(l._d.qty) : rNum0(l._d.count), entity: an ? an.name : "General", noTank: !an, cat: catOf(l), what: l._d.what || (l._d.type === "freezer" ? (freezer.find((f) => f.id === l._d.item) || {}).name || l._d.item || "" : ""), seller: rTxt(l._d.seller).trim(), platform: rTxt(l._d.platform).trim() };
     });
     const moneySales = salesLogs.map((l) => {
       const an = byId[l._d.animalId];
-      return { item: l, date: l._d.date || "", sortKey: l._d.sortKey || 0, price: +l._d.price || 0, qty: +l._d.count || 0, entity: an ? an.name : "General", noTank: !an, buyer: (l._d.buyer || "").trim(), cat: l._d.cat || "Other", what: l._d.what || "", platform: rTxt(l._d.platform).trim(), fee: rNum(l._d.fee) || 0 };
+      return { item: l, date: l._d.date || "", sortKey: l._d.sortKey || 0, price: rNum0(l._d.price), qty: rNum0(l._d.count), entity: an ? an.name : "General", noTank: !an, buyer: (l._d.buyer || "").trim(), cat: l._d.cat || "Other", what: l._d.what || "", platform: rTxt(l._d.platform).trim(), fee: rNum(l._d.fee) || 0 };
     });
     // sales and purchases saved without a price: listed under Need A Look, not in the totals
-    const moneyUnpriced = logs.filter((l) => ["sale", "expense"].includes(l._d.type) && (l._d.price == null || l._d.price === "")).map((l) => {
+    const moneyUnpriced = logs.filter((l) => ["sale", "expense"].includes(l._d.type) && rNum(l._d.price) == null).map((l) => {
       const an = byId[l._d.animalId], sale = l._d.type === "sale";
-      return { item: l, sale, noPrice: true, noTank: !an, date: l._d.date || "", sortKey: l._d.sortKey || 0, price: 0, qty: +l._d.count || 0, entity: an ? an.name : "General", buyer: sale ? rTxt(l._d.buyer).trim() : "", seller: rTxt(l._d.seller).trim(), platform: rTxt(l._d.platform).trim(), cat: l._d.cat || "Other", what: l._d.what || "" };
+      return { item: l, sale, noPrice: true, noTank: !an, date: l._d.date || "", sortKey: l._d.sortKey || 0, price: 0, qty: rNum0(l._d.count), entity: an ? an.name : "General", buyer: sale ? rTxt(l._d.buyer).trim() : "", seller: rTxt(l._d.seller).trim(), platform: rTxt(l._d.platform).trim(), cat: l._d.cat || "Other", what: l._d.what || "" };
     });
     const spend = {
       buys, sales: salesLogs,
@@ -251,7 +264,7 @@ class ReptileRoomCard extends RoomCardBase {
   _byAnimal(logs, fz, byId, freezer, moneySales, buys, per) {
     {
     const inPer = (d) => !per || per.k === "all" || String(d || "").startsWith(per.a);
-    const sumP = (arr) => arr.reduce((t, l) => t + (+l._d.price || 0), 0);
+    const sumP = (arr) => arr.reduce((t, l) => t + (rNum0(l._d.price)), 0);
     // By Animal food-cost & spending breakdown
     const whole = !per || per.k === "all";
     const fzById = Object.create(null);
@@ -259,10 +272,10 @@ class ReptileRoomCard extends RoomCardBase {
     const buyTotals = Object.create(null);
     logs.forEach((l) => {
       const d = l._d;
-      if (d.type === "freezer" && d.kind === "buy" && d.item && d.price != null && d.price !== "" && !isNaN(+d.price)) {
+      if (d.type === "freezer" && d.kind === "buy" && d.item && rNum(d.price) != null) {
         const b = (buyTotals[d.item] = buyTotals[d.item] || { price: 0, qty: 0 });
-        b.price += +d.price;
-        b.qty += +d.qty || 0;
+        b.price += rNum(d.price);
+        b.qty += rNum0(d.qty);
       }
     });
     const unitCostOf = (id) => {
@@ -270,7 +283,7 @@ class ReptileRoomCard extends RoomCardBase {
       const b = buyTotals[id];
       if (b && b.qty > 0) return b.price / b.qty;
       const f = fzById[id];
-      return f && f.unitCost != null && f.unitCost !== "" && !isNaN(+f.unitCost) ? +f.unitCost : 0;
+      return f ? rNum0(f.unitCost) : 0;
     };
     const anSpend = Object.create(null);
     const ensureAn = (an) => (anSpend[an.id] = anSpend[an.id] || { id: an.id, name: an.name, archived: !!an.archived, food: 0, other: 0 });
@@ -283,13 +296,13 @@ class ReptileRoomCard extends RoomCardBase {
         if (!an) return;
         let cost = 0;
         if (d.live || d.fromShop) {
-          cost = d.price != null && d.price !== "" && !isNaN(+d.price) ? +d.price : 0;
+          cost = rNum0(d.price);
         } else if (d.freezerItem) {
           cost = unitCostOf(d.freezerItem);
         }
         if (cost > 0) ensureAn(an).food += cost;
-      } else if (d.type === "expense" && d.price != null && d.price !== "" && !isNaN(+d.price)) {
-        const p = +d.price;
+      } else if (d.type === "expense" && rNum(d.price) != null) {
+        const p = rNum(d.price);
         const an = byId[d.animalId];
         if (an) ensureAn(an).other += p;
         else generalSpent += p;
@@ -298,7 +311,7 @@ class ReptileRoomCard extends RoomCardBase {
     const salesByAn = Object.create(null);
     let generalSales = null;
     const addSale = (obj, e) => {
-      obj.rev += +e.price || 0; obj.n++; obj.cnt += +e.qty || 0;
+      obj.rev += rNum0(e.price); obj.n++; obj.cnt += rNum0(e.qty);
       if (e.date && e.date < obj.first) obj.first = e.date;
       if (e.date && e.date > obj.last) obj.last = e.date;
     };
@@ -414,11 +427,11 @@ class ReptileRoomCard extends RoomCardBase {
     const parts = oldSummary.split(" · ");
     if (d.type === "freezer") {
       const p = [d.date, "Freezer", `${d.kind === "count" ? "Recount" : d.kind === "pull" ? "Pulled" : "Bought"} ${d.qty ?? 0}`, parts[3] || d.item || ""];
-      if (d.kind === "buy" && d.price != null && d.price !== "") p.push(`$${+(+d.price).toFixed(2)}`);
+      if (d.kind === "buy" && d.price != null && d.price !== "") p.push(rNum(d.price) != null ? `$${+rNum(d.price).toFixed(2)}` : String(d.price));
       return p.filter(Boolean).join(" · ");
     }
-    if (d.type === "expense") { const an = this._items(R_ANIMALS).find((x) => parse(x.description).id === d.animalId); if (!d.animalId) delete d.animalId; return [d.date, an ? an.summary : "General", "Expense", d.what, d.price != null && d.price !== "" ? `$${+(+d.price).toFixed(2)}` : ""].filter(Boolean).join(" · "); }
-    if (d.type === "sale") { const an = this._items(R_ANIMALS).find((x) => parse(x.description).id === d.animalId); if (!d.animalId) delete d.animalId; return [d.date, an ? an.summary : "General", "Sale", d.what, d.count ? String(d.count) : "", d.price != null && d.price !== "" ? `$${+(+d.price).toFixed(2)}` : "", d.buyer ? `→ ${d.buyer}` : ""].filter(Boolean).join(" · "); }
+    if (d.type === "expense") { const an = this._items(R_ANIMALS).find((x) => parse(x.description).id === d.animalId); if (!d.animalId) delete d.animalId; return [d.date, an ? an.summary : "General", "Expense", d.what, d.price != null && d.price !== "" ? rMoneyTxt(d.price) : ""].filter(Boolean).join(" · "); }
+    if (d.type === "sale") { const an = this._items(R_ANIMALS).find((x) => parse(x.description).id === d.animalId); if (!d.animalId) delete d.animalId; return [d.date, an ? an.summary : "General", "Sale", d.what, d.count ? String(d.count) : "", d.price != null && d.price !== "" ? rMoneyTxt(d.price) : "", d.buyer ? `→ ${d.buyer}` : ""].filter(Boolean).join(" · "); }
     let out = `${d.date} · ${parts[1]} · ${R_LABEL[d.type] || d.type}`;
     if (d.prey) out += ` · ${d.prey}`;
     const g = d.type === "weight" ? d.grams : d.preyG; if (g != null && g !== "") out += ` · ${g} g`;
@@ -866,7 +879,7 @@ class ReptileRoomCard extends RoomCardBase {
     const csv = (name, rows) => ({ name: `reptiles-${name}-${day}.csv`, text: rCsv(rows), mime: "text/csv" });
     if (kind === "animals") return csv("animals", [["Name", "Species", "Sex", "Morph", "Hets", "Acquired", "Paid", "Prey", "Feeds Every (Days)", "Freezer Size", "Enclosure", "Enclosure Type", "Enclosure Size", "Quarantine Since", "Archived", "Notes"]].concat(m.animals.map((a) => [a.realName, a.species, a.sex, a.morph, a.hets, a.acquired, a.price, a.prey, a.feedDays, fzName(a.freezerItem), a.enclosure, a.encType, a.encSize, a.qSince, a.archived ? "Yes" : "", a.notes])));
     if (kind === "feeds") return csv("feeds", [["Date", "Animal", "Fed Or Refused", "Prey", "Prey g", "From", "Note"]].concat(L(["feed", "refuse"]).map((l) => [l._d.date, nameOf(l._d.animalId), l._d.type === "feed" ? "Fed" : "Refused", l._d.prey, l._d.preyG, l._d.live ? "Live" : l._d.fromShop ? "Shop" : fzName(l._d.freezerItem), l._d.note])));
-    if (kind === "weights") return csv("weights", [["Date", "Animal", "Grams", "Ounces", "Note"]].concat(L(["weight"]).map((l) => [l._d.date, nameOf(l._d.animalId), l._d.grams, l._d.grams != null ? +g2oz(+l._d.grams) : "", l._d.note])));
+    if (kind === "weights") return csv("weights", [["Date", "Animal", "Grams", "Ounces", "Note"]].concat(L(["weight"]).map((l) => [l._d.date, nameOf(l._d.animalId), l._d.grams, l._d.grams != null ? +g2oz(rNum0(l._d.grams)) : "", l._d.note])));
     if (kind === "sheds") return csv("sheds", [["Date", "Animal", "Quality", "Note"]].concat(L(["shed"]).map((l) => [l._d.date, nameOf(l._d.animalId), l._d.quality ? rTitleCase(l._d.quality) : "", l._d.note])));
     if (kind === "freezer") return csv("freezer", [["Date", "Item", "Kind", "How Many", "Price", "Order", "Animal", "Note"]].concat(L(["freezer"]).map((l) => [l._d.date, fzName(l._d.item), { buy: "Bought", count: "Recount", pull: "Pulled" }[l._d.kind] || l._d.kind, l._d.qty, l._d.price, l._d.order ? rTitleCase(l._d.order) : "", nameOf(l._d.animalId), l._d.note])));
     if (kind === "money") return csv("money", [["Date", "Type", "What", "Animal", "Category", "How Many", "Amount", "Fees", "Buyer / From", "Platform", "Note"]].concat(L(["sale", "expense"]).concat(L(["freezer"]).filter((l) => l._d.kind === "buy" && l._d.price != null)).sort((a, b) => a._d.sortKey - b._d.sortKey).map((l) => [l._d.date, l._d.type === "sale" ? "Sale" : "Purchase", l._d.what || (l._d.type === "freezer" ? fzName(l._d.item) : ""), nameOf(l._d.animalId) || "General", l._d.type === "freezer" ? "Food" : l._d.cat, l._d.type === "freezer" ? l._d.qty : l._d.count, l._d.price, l._d.fee, l._d.buyer || l._d.seller, l._d.platform, l._d.note])));
@@ -1335,7 +1348,7 @@ class ReptileRoomCard extends RoomCardBase {
         ["Food Cost", a.costMo ? `≈${"$"}${a.costMo.toFixed(2)}/Month (${a.costItem.name} At ${"$"}${(+a.costItem.unitCost).toFixed(2)}, Every ${a.feedDays} Days)` : ""],
         ["Handling", a.noHandle ? `🚫 Don't Handle Until ${new Date(a.noHandle).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Phoenix" })}` : (a.feedDays ? "OK To Handle" : "")],
       ].filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + this._sensorHtml(a, true);
-      const details = [["Species", a.species], ["Sex", a.sex], ["Prey", a.prey], ["Feeds Every", a.feedDays ? `${a.feedDays} Days (Saturdays)` : ""], ["Day Temp", a.tempDay], ["Night Temp", a.tempNight], ["Humidity", a.humidity], ["Enclosure", a.enclosure], ["Enclosure Type", a.encType], ["Enclosure Size", a.encSize], ["Morph", a.morph], ["Hets / Possible Hets", a.hets], ["Lineage", a.lineage], ["Breeder / Source", a.source], ["Acquired", realDate(a.acquired) ? prettyIn(a.acquired) : a.acquired], ["Paid", a.price !== undefined && a.price !== "" && a.price != null ? (/^\d+(\.\d+)?$/.test(String(a.price)) ? fmtMoney(a.price) : a.price) : ""]]
+      const details = [["Species", a.species], ["Sex", a.sex], ["Prey", a.prey], ["Feeds Every", a.feedDays ? `${a.feedDays} Days (Saturdays)` : ""], ["Day Temp", a.tempDay], ["Night Temp", a.tempNight], ["Humidity", a.humidity], ...tgtRows(a), ["Enclosure", a.enclosure], ["Enclosure Type", a.encType], ["Enclosure Size", a.encSize], ["Morph", a.morph], ["Hets / Possible Hets", a.hets], ["Lineage", a.lineage], ["Breeder / Source", a.source], ["Acquired", realDate(a.acquired) ? prettyIn(a.acquired) : a.acquired], ["Paid", a.price !== undefined && a.price !== "" && a.price != null ? (rNum(a.price) != null ? fmtMoney(rNum(a.price)) : a.price) : ""]]
         .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + (a.notes ? `<div class="notes">${esc(a.notes)}</div>` : "");
       const ev = s.ev || "note";
       const showPrey = ["feed", "refuse"].includes(ev), showG = ["feed", "refuse", "weight"].includes(ev), showQ = ev === "shed";
@@ -1453,8 +1466,11 @@ class ReptileRoomCard extends RoomCardBase {
 
   _editAnimalHtml(a) {
     const v = (k) => esc(a ? ((k === "name" ? a.realName : a[k]) ?? "") : "");
+    // (older records, the card's first version and the HA chat can hold "Spring 2024" or a time: shown as typed, kept unless changed)
+    const dBox = (k) => { const x = a ? a[k] : null; return x != null && x !== "" && !realDate(x) ? `<input id="ed_${k}" value="${v(k)}" placeholder="YYYY-MM-DD">` : `<input id="ed_${k}" type="date" max="${todayStr()}" value="${v(k)}">`; };
     const pp = a && Array.isArray(a.preyPct) ? a.preyPct : ["", ""];
-    const fzOpts = `<option value="">None</option>` + this._items(R_FREEZER).map((f) => parse(f.description)).filter((f) => !f.unused || (a && a.freezerItem === f.id)).map((f) => `<option value="${esc(f.id)}" ${a && a.freezerItem === f.id ? "selected" : ""}>${esc(rTitleCase(f.name || f.id))}</option>`).join("");
+    const fzOpts = `<option value="">None</option>` + this._items(R_FREEZER).map((f) => parse(f.description)).filter((f) => !f.unused || (a && a.freezerItem === f.id)).map((f) => `<option value="${esc(f.id)}" ${a && a.freezerItem === f.id ? "selected" : ""}>${esc(rTitleCase(f.name || f.id))}</option>`).join("")
+      + (a && a.freezerItem && !this._items(R_FREEZER).some((f) => parse(f.description).id === a.freezerItem) ? `<option value="${esc(a.freezerItem)}" selected>${esc(a.freezerItem)} (Not In The Freezer List)</option>` : "");
     const t = (id, label, ph) => `<label>${label}<input id="ed_${id}" value="${v(id)}" placeholder="${esc(ph || "")}"></label>`;
     return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${a ? `Edit ${esc(a.name)}` : "Add An Animal"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${t("name", "Name")}${t("species", "Species")}${t("sex", "Sex")}
@@ -1466,17 +1482,18 @@ class ReptileRoomCard extends RoomCardBase {
       ${this._sect("Genetics & Value")}
       <div class="row2">${t("morph", "Morph")}${t("hets", "Hets")}</div>
       ${t("lineage", "Lineage")}
-      <div class="row2">${t("source", "Breeder / Source")}<label>Acquired<input id="ed_acquired" type="date" max="${todayStr()}" value="${v("acquired")}"></label></div>
+      <div class="row2">${t("source", "Breeder / Source")}<label>Acquired${dBox("acquired")}</label></div>
       <label>Paid ($)<input id="ed_price" inputmode="decimal" value="${v("price")}"></label>
       ${this._sect("Enclosure & Quarantine")}
       <div class="row2">${t("encType", "Enclosure Type")}${t("encSize", "Enclosure Size")}</div>
-      <div class="row2"><label>Quarantine Since<input id="ed_qSince" type="date" max="${todayStr()}" value="${v("qSince")}"></label><label>Quarantine Days<input id="ed_qDays" inputmode="numeric" value="${v("qDays")}" placeholder="60"></label></div>
+      <div class="row2"><label>Quarantine Since${dBox("qSince")}</label><label>Quarantine Days<input id="ed_qDays" inputmode="numeric" value="${v("qDays")}" placeholder="60"></label></div>
       ${this._sect("Care Schedules")}
       <div class="muted small">Every How Many Days (Blank = Not Tracked)</div>
       <div class="cgrid">${R_CARE.map(([k, name]) => `<label>${esc(name)}<input id="ed_care_${k}" inputmode="numeric" value="${esc(a && a.care && a.care[k] != null ? a.care[k] : "")}" placeholder="Off"></label>`).join("")}</div>
       ${this._sect("Enclosure Gear")}
-      ${Array.from({ length: R_GEAR_MAX }, (_, i) => { const g = (a && Array.isArray(a.gear) ? a.gear : [])[i] || {}; return `<div class="grow2"><label>Name<input id="ed_gname_${i}" value="${esc(g.name || "")}" placeholder="${i === 0 ? "UVB Bulb" : ""}"></label><label>Kind<select id="ed_gkind_${i}">${R_GEAR_KINDS.map(([k, n]) => `<option value="${k}" ${k === (g.kind || (i === 0 ? "uvb" : "other")) ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Every (Days)<input id="ed_gevery_${i}" inputmode="numeric" value="${esc(g.every != null ? g.every : "")}" placeholder="${i === 0 ? "182" : "Off"}"></label><label>Last<input id="ed_glast_${i}" type="date" max="${todayStr()}" value="${esc(realDate(g.last) ? g.last : "")}"></label></div>`; }).join("")}
+      ${Array.from({ length: R_GEAR_MAX }, (_, i) => { const g = (a && Array.isArray(a.gear) ? a.gear : [])[i] || {}; return `<div class="grow2"><label>Name<input id="ed_gname_${i}" value="${esc(g.name || "")}" placeholder="${i === 0 ? "UVB Bulb" : ""}"></label><label>Kind<select id="ed_gkind_${i}">${R_GEAR_KINDS.map(([k, n]) => `<option value="${k}" ${k === (g.kind || (i === 0 && !g.name ? "uvb" : "other")) ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Every (Days)<input id="ed_gevery_${i}" inputmode="numeric" value="${esc(g.every != null ? g.every : "")}" placeholder="${i === 0 ? "182" : "Off"}"></label><label>Last<input id="ed_glast_${i}" type="date" max="${todayStr()}" value="${esc(realDate(g.last) ? g.last : "")}"></label></div>`; }).join("")}
       ${this._sect("Targets")}
+      <div class="muted small">Warnings use these numbers. Day Temps, Night Temps and Humidity above are notes, shown as typed.</div>
       ${(() => { const T = (a && a.tgt) || {}, pair = (k) => (Array.isArray(T[k]) ? T[k] : ["", ""]); const two = (k, label, unit) => `<div class="row2"><label>${label} Min ${unit}<input id="ed_t_${k}_0" inputmode="decimal" value="${esc(pair(k)[0] ?? "")}"></label><label>Max ${unit}<input id="ed_t_${k}_1" inputmode="decimal" value="${esc(pair(k)[1] ?? "")}"></label></div>`;
         return `${two("tDay", "Day", "°F")}${two("tNight", "Night", "°F")}${two("rhDay", "Day RH", "%")}${two("rhNight", "Night RH", "%")}<div class="row2"><label>Lights On (Hour)<input id="ed_t_dayStart" inputmode="numeric" value="${esc(T.dayStart ?? "")}" placeholder="0–23"></label><label>Lights Off (Hour)<input id="ed_t_dayEnd" inputmode="numeric" value="${esc(T.dayEnd ?? "")}" placeholder="0–23"></label></div>`; })()}
       <label>Notes<textarea id="ed_notes" rows="6">${v("notes")}</textarea></label>
@@ -1501,8 +1518,9 @@ class ReptileRoomCard extends RoomCardBase {
     if (!/[a-z0-9]/i.test(fields.name)) { this._refuse("The Name Needs At Least One Letter Or Number"); return; }
     const dup = this._items(R_ANIMALS).find((x) => x.summary.trim().toLowerCase() === fields.name.toLowerCase() && (!a || x.uid !== a.uid));
     if (dup) { this._refuse(`${dup.summary} Is Already In The Room${parse(dup.description).archived ? " (Archived)" : ""}`); return; }
-    const fd = this._num(g("ed_feedDays"), "days1", "Feeds Every (Days)"); if (!fd) return;
-    fields.feedDays = fd.v != null ? fd.v : "";
+    const asShown = (id, k) => a && a[k] != null && a[k] !== "" && g(id) === String(a[k]).trim();
+    if (asShown("ed_feedDays", "feedDays")) fields.feedDays = a.feedDays;
+    else { const fd = this._num(g("ed_feedDays"), "days1", "Feeds Every (Days)"); if (!fd) return; fields.feedDays = fd.v != null ? fd.v : ""; }
     // prey target: both boxes or neither (both empty clears it)
     const p1 = g("ed_pmin"), p2 = g("ed_pmax");
     if (p1 || p2) {
@@ -1516,27 +1534,45 @@ class ReptileRoomCard extends RoomCardBase {
     const shownPrice = a ? String(a.price ?? "") : "";
     if (fields.price !== shownPrice.replace("$", "")) { const px = this._num(g("ed_price"), "money", "Paid"); if (!px) return; fields.price = px.v != null ? px.v : ""; }
     else if (a) fields.price = a.price ?? "";
-    if (fields.acquired && fields.acquired !== (a ? a.acquired || "" : "")) { const ax = readDate(fields.acquired, { max: todayStr(), label: "Acquired Date" }); if (ax.err) { this._toast(ax.err); return; } }
+    // a date left as it was shown is kept as saved; a changed one is read (12/20/2026 too) or refused, naming the box
+    const dateIn = (k, label) => {
+      const t = fields[k]; if (!t || (a && t === String(a[k] ?? "").trim())) { if (a && t) fields[k] = a[k]; return true; }
+      const us = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/), iso = us ? `${us[3]}-${us[1].padStart(2, "0")}-${us[2].padStart(2, "0")}` : t;
+      if (!realDate(iso)) { this._refuse(`${label} Must Be A Date Like ${todayStr()}`); return false; }
+      const x = readDate(iso, { max: todayStr(), label: `${label} Date` }); if (x.err) { this._toast(x.err); return false; }
+      fields[k] = iso; return true;
+    };
+    if (!dateIn("acquired", "Acquired")) return;
     fields.encType = g("ed_encType"); fields.encSize = g("ed_encSize"); fields.qSince = g("ed_qSince");
-    if (fields.qSince && fields.qSince !== (a ? a.qSince || "" : "")) { const qx = readDate(fields.qSince, { max: todayStr(), label: "Quarantine Date" }); if (qx.err) { this._toast(qx.err); return; } }
-    const qd = this._num(g("ed_qDays"), "days1", "Quarantine Days"); if (!qd) return; fields.qDays = qd.v != null ? qd.v : "";
+    if (!dateIn("qSince", "Quarantine Since")) return;
+    if (asShown("ed_qDays", "qDays")) fields.qDays = a.qDays;
+    else { const qd = this._num(g("ed_qDays"), "days1", "Quarantine Days"); if (!qd) return; fields.qDays = qd.v != null ? qd.v : ""; }
     if (fields.qDays !== "" && !fields.qSince) { this._refuse("Quarantine Days Need A Quarantine Since Date"); return; }
     // care schedules: blank = not tracked; a schedule set for the first time remembers the day (it is due `every` days later)
     const care = {}, careSet = { ...((a && a.careSet) || {}) };
     for (const [k, name] of R_CARE) { const x = this._num(g(`ed_care_${k}`), "days", name); if (!x) return; if (x.v != null) { care[k] = x.v; if (!(a && a.care && rNum(a.care[k]) > 0) && x.v > 0) careSet[k] = todayStr(); } }
     const oldCare = a && a.care && typeof a.care === "object" ? a.care : {};
-    if (JSON.stringify(care) !== JSON.stringify(Object.fromEntries(Object.entries(oldCare).filter(([, v]) => v !== "" && v != null)))) { fields.care = care; fields.careSet = careSet; }
+    Object.entries(oldCare).forEach(([k, v]) => { if (!R_CARE.some((c) => c[0] === k)) care[k] = v; else if (k in care && String(v).trim() === String(care[k])) care[k] = v; });
+    const careTxt = (o) => JSON.stringify(Object.keys(o).filter((k) => o[k] !== "" && o[k] != null).sort().map((k) => [k, String(o[k])]));
+    if (careTxt(care) !== careTxt(oldCare)) { fields.care = care; fields.careSet = careSet; }
     // gear: up to 3 rows; a row with no name is left out; a UVB bulb with no Every is every 182 days
     const gear = [];
     for (let i = 0; i < R_GEAR_MAX; i++) {
-      const name = titleName(g(`ed_gname_${i}`)); if (!name) continue;
-      const kind = g(`ed_gkind_${i}`) || "other", ev = this._num(g(`ed_gevery_${i}`), "days", `${name} Every`); if (!ev) return;
+      const row = (a && Array.isArray(a.gear) ? a.gear : [])[i], typed = g(`ed_gname_${i}`);
+      // a row left as it was shown keeps its stored name, kind (none = Other) and Every exactly
+      const asWas = row && typeof row === "object" && typed && typed === String(row.name ?? "").trim();
+      const name = asWas ? row.name : titleName(typed); if (!name) continue;
+      const kind = g(`ed_gkind_${i}`) || "other", evT = g(`ed_gevery_${i}`);
+      const keepEv = asWas && evT === String(row.every ?? "").trim(), ev = keepEv ? { v: row.every } : this._num(evT, "days", `${name} Every`); if (!ev) return;
       const last = g(`ed_glast_${i}`); if (last) { const lx = readDate(last, { max: todayStr(), label: `${name} Last Date` }); if (lx.err) { this._toast(lx.err); return; } }
       const same = (a && Array.isArray(a.gear) ? a.gear : []).find((x) => x && rFold(x.name) === rFold(name));
       // a row renamed in place keeps its last date (its ✓ entries were logged under the old name)
       const was = !same && a && Array.isArray(a.gear) ? a.gear[i] : null, wasLast = was && (a.gearList || []).find((x) => x.i === i);
       const old = same || {}, keepLast = last || (was && wasLast && wasLast.last) || "";
-      gear.push({ ...old, name, kind, every: ev.v != null ? ev.v : kind === "uvb" ? 182 : 0, ...(keepLast ? { last: keepLast } : {}) });
+      const gr = { ...old, name, kind, every: keepEv ? ev.v : ev.v != null ? ev.v : kind === "uvb" ? 182 : 0, ...(keepLast ? { last: keepLast } : {}) };
+      if (asWas && !row.kind && kind === "other") { if ("kind" in row) gr.kind = row.kind; else delete gr.kind; }
+      if (keepEv && !("every" in row)) delete gr.every;
+      gear.push(gr);
       if (!keepLast) delete gear[gear.length - 1].last;
     }
     if (JSON.stringify(gear) !== JSON.stringify((a && Array.isArray(a.gear) ? a.gear : []))) fields.gear = gear;
@@ -1570,7 +1606,7 @@ class ReptileRoomCard extends RoomCardBase {
       // (_diff compares objects as text: care, careSet and tgt are only in fields when they changed)
       ["care", "careSet", "tgt"].forEach((k) => { if (k in fields) ch[k] = fields[k]; else delete ch[k]; });
       if (nofeed !== !!was.noFeedTracking) ch.noFeedTracking = nofeed;
-      if (!Object.keys(ch).length) { s.editing = null; this._render(); return; }
+      if (!Object.keys(ch).length) { this._toast("No Changes"); s.editing = null; this._render(); return; }
       const nowRec = { ...a, name: a.realName };
       const clash = b && Object.keys(ch).filter((k) => JSON.stringify(k === "name" ? wasName : was[k] ?? "") !== JSON.stringify(nowRec[k] ?? "") && JSON.stringify(nowRec[k] ?? "") !== JSON.stringify(ch[k] ?? ""));
       if (clash && clash.length) { this._toast(`⚠️ Not Saved: ${a.name} Was Changed Elsewhere While This Was Open (${clash.join(", ")}). Close And Open It Again.`); return; }

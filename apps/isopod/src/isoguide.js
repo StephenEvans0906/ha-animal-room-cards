@@ -579,9 +579,12 @@
   // ---------- Edit Bin: the care targets ----------
   const editHtml = (card, b) => {
     const t = (b._d && b._d.tgt) || {}, tt = Array.isArray(t.t) ? t.t : [];
+    // (D9: a range the room check reads from older text, "70-80" or the care card's "72-80°F", is shown, so what's used is
+    // visible; typing your own replaces it)
+    const rd = !tt.length && W.IsoRoom && W.IsoRoom.range ? W.IsoRoom.range(b) : null;
     return `${card._sect("Care Targets", { sub: "From The Guide Or Your Own" })}
       <div class="row2"><label>Moisture<select id="gt_moist"><option value="">Not Set</option>${["dry", "medium", "humid"].map((k) => `<option value="${k}" ${t.moist === k ? "selected" : ""}>${MOIST[k]}</option>`).join("")}</select></label><span></span></div>
-      <div class="row2"><label>Temp Low °F<input id="gt_lo" inputmode="numeric" value="${esc(tt[0] ?? "")}" placeholder="Optional"></label><label>Temp High °F<input id="gt_hi" inputmode="numeric" value="${esc(tt[1] ?? "")}" placeholder="Optional"></label></div>`;
+      <div class="row2"><label>Temp Low °F<input id="gt_lo" inputmode="numeric" value="${esc(tt[0] ?? "")}" placeholder="${rd ? esc(rd[0]) : "Optional"}"></label><label>Temp High °F<input id="gt_hi" inputmode="numeric" value="${esc(tt[1] ?? "")}" placeholder="${rd ? esc(rd[1]) : "Optional"}"></label></div>${rd ? `<div class="muted small" id="gt_from">The room check uses ${esc(rd[0])}–${esc(rd[1])}°F from ${typeof t.t === "string" ? "the saved target" : "the care card"} until you type your own.</div>` : ""}`;
   };
   // → {err} | {changed: false} | {changed: true, tgt (null = clear)}; base: the bin as Edit opened it
   const editRead = (card, base) => {

@@ -10,13 +10,16 @@
   if (typeof window !== "undefined") window.CorkbarkSitter = api;
 })(typeof self !== "undefined" ? self : this, function (root) {
   "use strict";
+  const RMOD = () => (typeof window !== "undefined" && window.ReptileModel) || require("./rmodel.js");
   const DAY = 86400000;
-  const realDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + "T00:00:00Z"));
+  // one reader per value (D9): the model's, so a value never reads in one screen and not in another
+  const realDate = (v) => RMOD().realDate(v);
   const dnum = (s) => Date.parse(s + "T00:00:00Z");
   const addDays = (s, n) => new Date(dnum(s) + n * DAY).toISOString().slice(0, 10);
   const between = (a, b) => Math.round((dnum(b) - dnum(a)) / DAY);
   const onOrAfterWd = (s, wd) => addDays(s, (wd - new Date(dnum(s)).getUTCDay() + 7) % 7);
-  const num = (v) => (v == null || v === "" || typeof v === "object" || typeof v === "boolean" || !isFinite(+v) ? null : +v);
+  // one reader per value (D9): the model's, so a value never reads in one screen and not in another
+  const num = (v) => RMOD().num(v);
   const txt = (v) => (typeof v === "string" ? v.trim() : typeof v === "number" && isFinite(v) ? String(v) : "");
   const rng = (r, u) => (Array.isArray(r) && r.length === 2 ? (+r[0] === +r[1] ? `${+r[0]}${u}` : `${+r[0]}–${+r[1]}${u}`) : "");
   const SS = () => (root && root.SitterSheet) || (typeof require === "function" ? require("../../../app/www/sitter.js") : null);
@@ -143,14 +146,20 @@
     if (night && rng(night, "") !== rng(day, "")) checks.push(`Night Temperature ${rng(night, "°F")}`);
     if (water) checks.push(`Water Temperature ${rng(water, "°F")}`);
     if (rhN && rng(rhN, "") !== rng(rhD, "")) checks.push(`Night Humidity ${rng(rhN, "%")}`);
+    // the keeper's own words from the dashboard card (D9 #28) when they don't read as a range: printed as typed, and the
+    // guide's numbers aren't printed over them
+    const typed = (k) => (typeof a[k] === "string" ? a[k].trim() : "");
+    if (!day && typed("tempDay")) checks.push(`Day Temperature: ${typed("tempDay")}`);
+    if (!night && typed("tempNight")) checks.push(`Night Temperature: ${typed("tempNight")}`);
+    if (!rhD && !rhN && typed("humidity")) checks.push(`Humidity: ${typed("humidity")}`);
     if (a.quarantine && !a.quarantine.done) checks.push("Care For This One Last: It's In Quarantine");
     // the care guide fills only what the keeper left blank, labeled
-    if (ge && !day && !night && !bask && !water) {
+    if (ge && !day && !night && !bask && !water && !typed("tempDay") && !typed("tempNight")) {
       const t = [ge.day && `${rng(ge.day, "°F")} by day`, ge.night && `${rng(ge.night, "°F")} at night`].filter(Boolean).join(" and ");
       if (t) guide.push(`Air temperature ${t}${ge.bask ? `, with a basking spot of ${rng(ge.bask, "°F")}` : ""}.`);
       else if (ge.water) guide.push(`Water temperature ${rng(ge.water, "°F")}.`);
     }
-    if (ge && !rhD && !rhN && ge.rh) guide.push(`Humidity ${rng(ge.rh, "%")}${ge.rhN && rng(ge.rhN, "") !== rng(ge.rh, "") ? ` by day, ${rng(ge.rhN, "%")} at night` : ""}.`);
+    if (ge && !rhD && !rhN && !typed("humidity") && ge.rh) guide.push(`Humidity ${rng(ge.rh, "%")}${ge.rhN && rng(ge.rhN, "") !== rng(ge.rh, "") ? ` by day, ${rng(ge.rhN, "%")} at night` : ""}.`);
     const feed = feedOf(a, ctx, ge);
     if (feed.src === "guide") { const age = { baby: "a hatchling", juv: "a juvenile", adult: "an adult" }[STAGE_KEY(a)]; guide.unshift(`Feeding every ${feed.every === 1 ? "day" : `${feed.every} days`} is typical for ${age} ${String(ge.n || "").toLowerCase()}.`); }
     return {

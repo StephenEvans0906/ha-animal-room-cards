@@ -21,7 +21,7 @@ const { boot, sleep } = require("./reptile-app-rig.js");
   assert.strictEqual($("#shtitle").textContent, "Vet");
   assert.strictEqual($("#v_chk").checked, false, "the checkup reminder is off until asked for");
   assert.strictEqual($("#v_phone").getAttribute("type"), "tel");
-  await click('[data-act="save"]'); assert.strictEqual(toast(), "Nothing Changed");
+  await click('[data-act="save"]'); assert.strictEqual(toast(), "No Changes");
   await click(vb()); fill("v_phone", "call me"); await click('[data-act="save"]'); assert.ok(/Phone: Enter A Number/.test($("#sherr").textContent));
   fill("v_name", "Desert  Exotics"); fill("v_phone", "602-555-0100"); $("#v_chk").checked = true; await click('[data-act="save"]');
   assert.strictEqual(toast(), "✅ Vet Saved · Yearly Checkup Reminder On For Biscuit");

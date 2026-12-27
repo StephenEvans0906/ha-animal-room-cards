@@ -24,7 +24,7 @@ const ok = (r) => { if (!r || r.ok === false) throw new Error(JSON.stringify(r))
   assert.strictEqual(h.sq(h.R("#mtitle").textContent), "New Plan");
   await type("#plnname", "Living Room");
   await type("#plndl", "30", "change"); await type("#plndw", "12", "change"); await type("#plndh", "18", "change");
-  assert.ok(/About 28\.1 gal from its size\./.test(body()), body());
+  assert.ok(/Using About 28\.1 gal From Its Size\./.test(body()), body());
   await type("#plnq", "neon tet");
   await h.tap('#plnres [data-plnadd="neon-tetra"]');
   assert.strictEqual(h.toast(), "✅ Added To Plan: 6 Neon Tetras", "a group of the guide's size");

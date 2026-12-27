@@ -1,7 +1,7 @@
 // Fish Room card for Home Assistant (the Reptile Room card is in cards/reptile-room-card.js).
 // Data lives in local_todo lists; each item's description is a JSON record.
 (() => {
-const { realDate, readNum, readDate } = window.ARC;
+const { realDate, readNum, readDate, oldNum, oldDate } = window.ARC;
 const { esc, parse, todayStr, dnum, DAY, addDays, daysBetween, nextSat, pretty, prettyShort, prettyIn, noteTxt, ago, fmtMoney, g2oz, fmtG, nameKey, nameMatch, readSensor, resolveTgt, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
 
 const SINCE = new Map(); // _appCardFacts' "Since Mon YYYY" by start date
@@ -123,9 +123,12 @@ const fmtNum = (v) => (v == null || v === "" || typeof v === "object" || !isFini
 const STD_TANKS = "5.5:16x8x10 10:20x10x12 15:24x12x12 20:24x12x16 29:30x12x18 30:36x12x16 37:30x12x22 40:36x18x16 45:36x12x24 50:36x18x19 55:48x13x21 65:36x18x24 75:48x18x21 90:48x18x24 110:48x18x30 120:48x24x24 125:72x18x21 150:72x18x28 180:72x24x25 210:72x24x29 220:72x24x30 300:72x27x34".split(" ").map((x) => { const [g, d] = x.split(":"), [l, w, h] = d.split("x").map(Number); return { std: g, gal: +g, l, w, h }; });
 const stdFoot = (rec, words) => {
   if (!rec || (sizeNum(rec.dimL) != null && sizeNum(rec.dimW) != null)) return null;
-  // no volume number: a size typed as text ("75g", "75 gal", "40g Breeder") counts as that many gallons (test3117)
-  const sm = sizeNum(rec.volume) == null && /^\s*(?:about\s+|~\s*)?(\d+(?:\.\d+)?)\s*(?:g|gal|gals|gallons?)\b/i.exec(txt(rec.size));
-  const v = sm ? +sm[1] : sizeNum(rec.volume); if (v == null) return null;
+  // no volume number: a size typed as text ("75g", "75 gal", "40g Breeder", "20L") counts as that many gallons (test3117),
+  // read by the one shared reader (parseOldSize); one whose text gives its length and width needs no assumed footprint
+  const o = sizeNum(rec.volume) == null ? parseOldSize(txt(rec.size)) : null;
+  if (o && o.dimL > 0 && o.dimW > 0) return null;
+  const sm = !!(o && o.volume > 0);
+  const v = sm ? o.volume : sizeNum(rec.volume); if (v == null) return null;
   const L = !sm && rec.volumeUnit === "L", gal = L ? v / 3.785411784 : v, wd = `${txt(rec.size)} ${txt(words)}`;
   // the shape is read from the size only, so a tank just named "Murder Bowl" still gets its footprint
   if (/\b(bowl|cube|hex|hexagon|corner|bow ?front|cylinder|column|pentagon|round|vase|jar|kreisel|sphere|globe|tub|stock ?tank|pond|barrel|bucket)\b/i.test(txt(rec.size))) return null;
@@ -133,7 +136,16 @@ const stdFoot = (rec, words) => {
   if (m && (m.gal === 20 || m.gal === 40) && new RegExp(`\\b${m.gal}\\s*(?:g|gal|gallons?)?\\s*(l|long)\\b`, "i").test(wd)) return { std: `${m.gal} Long`, gal: m.gal, l: m.gal === 20 ? 30 : 48, w: 12, h: m.gal === 20 ? 12 : 16 };
   return m || null;
 };
+// the assumed footprint of a saved tank: from its volume number as saved, else from the model's reading of its text (t)
+const stdOf = (raw, t, name) => stdFoot(raw && sizeNum(raw.volume) != null ? raw : t, name);
 const topArea = (t) => { const l = sizeNum(t && t.dimL), w = sizeNum(t && t.dimW); if (l == null || w == null) return t && t._std ? t._std.l * t._std.w : null; const k = t.dimUnit === "cm" ? 1 / 2.54 : 1; return l * k * w * k; };
+// how much one top off can be: the tank's height in inches and what it holds in gallons (null: not known)
+const topCap = (t) => {
+  const k = t && t.dimUnit === "cm" ? 1 / 2.54 : 1, h = sizeNum(t && t.dimH) != null ? +t.dimH * k : t && t._std ? t._std.h : null;
+  const v = sizeNum(t && t.volume), calc = t ? calcVol(t.dimL, t.dimW, t.dimH, t.dimUnit === "cm" ? "cm" : "in", "gal") : null;
+  const gal = v != null ? (t.volumeUnit === "L" ? v / 3.785411784 : v) : calc != null ? calc : t && t._std ? t._std.gal : null;
+  return { h: h != null ? Math.round(h * 10) / 10 : null, gal: gal != null ? Math.round(gal * 10) / 10 : null };
+};
 // a top off's stored fields for these inches: gal, in, and std when the footprint was assumed
 const topExtra = (t, inch) => ({ gal: inGal(t, inch), in: inch, ...(t && t._std && !(sizeNum(t.dimL) != null && sizeNum(t.dimW) != null) ? { std: t._std.std } : {}) });
 const inGal = (t, inch) => { const a = topArea(t); return a && +inch > 0 ? Math.round((a * +inch) / 231 * 10) / 10 : null; };
@@ -159,14 +171,53 @@ const sizeText = (t) => {
   const dim = dims.some((x) => x != null) ? `${dims.map((x) => (x == null ? "?" : oneDec(x))).join(" × ")} ${du}` : "";
   return [vol, dim].filter(Boolean).join(" · ");
 };
-// an older free-text size that reads plainly as a volume ("20g", "40 L") or dimensions ("24x12x16 in"); null otherwise
-const parseOldSize = (text) => {
-  const s = String(text || "").trim();
-  let m = s.match(/^(\d+(?:\.\d+)?)\s*(g|gal|gals|gallons?|l|ltr|liters?|litres?)\.?$/i);
-  if (m) return /^l/i.test(m[2]) ? { volume: +(+m[1] / 3.785411784).toFixed(1), volumeUnit: "gal" } : { volume: +m[1], volumeUnit: "gal" };
-  m = s.match(/^(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*(in|inch|inches|"|cm)?\.?$/i);
-  if (m) { const k = m[4] && /cm/i.test(m[4]) ? 1 / 2.54 : 1, r = (x) => +(+x * k).toFixed(1); return { dimL: r(m[1]), dimW: r(m[2]), dimH: r(m[3]), dimUnit: "in" }; }
+// ---- one reader for older text (D9, Stephen 26 Dec 2026): text that plainly reads as a number or date is read as it;
+// anything else reads as nothing here, and the record keeps it exactly as typed (Edit Tank never rewrites a box not changed).
+// A comma followed by exactly three digits is a thousands separator ("1,250"); any other comma, hex and exponents: not read.
+const OLD_NUM = "(\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?|\\.\\d+)";
+const oldNumTxt = (x) => +String(x).replace(/,/g, "");
+// a schedule in days: 7, "7", "7 days", "3d", "2 weeks", "every 10 days", "daily", "weekly", "monthly"; null otherwise
+const OLD_EVERY = { daily: 1, "every day": 1, "every other day": 2, weekly: 7, "every week": 7, biweekly: 14, fortnightly: 14, "every other week": 14, "every two weeks": 14, monthly: 30, "every month": 30, quarterly: 90 };
+const oldDays = (v) => {
+  if (typeof v === "number") return isFinite(v) ? v : null;
+  if (typeof v !== "string") return null;
+  const s = v.trim().toLowerCase().replace(/\s+/g, " ").replace(/\.$/, "");
+  if (OLD_EVERY[s] != null) return OLD_EVERY[s];
+  const m = new RegExp(`^(?:every )?${OLD_NUM} ?(d|days?|w|wks?|weeks?|mo|mos|months?)?$`).exec(s);
+  if (!m) return null;
+  const u = m[2] || "d", k = /^w/.test(u) ? 7 : /^m/.test(u) ? 30 : 1;
+  return oldNumTxt(m[1]) * k;
+};
+// a number with a unit or sign around it: "20 ppm", "78°F", "$12", "30%"; a range "6.5-7.0" gives both ends; null otherwise
+const oldVal = (v) => {
+  if (typeof v === "number") return isFinite(v) ? { v } : null;
+  if (typeof v !== "string") return null;
+  const s = v.trim();
+  let m = new RegExp(`^[~≈<>≤≥]?\\s*\\$?\\s*${OLD_NUM}\\s*(?:°\\s*[fc]?|%|[a-z/]{1,6})?\\.?$`, "i").exec(s);
+  if (m) return { v: oldNumTxt(m[1]) };
+  m = new RegExp(`^${OLD_NUM}\\s*(?:-|–|to)\\s*${OLD_NUM}\\s*(?:°\\s*[fc]?|%|[a-z/]{1,6})?$`, "i").exec(s);
+  if (m && oldNumTxt(m[1]) <= oldNumTxt(m[2])) return { v: oldNumTxt(m[1]), lo: oldNumTxt(m[1]), hi: oldNumTxt(m[2]) };
   return null;
+};
+// a date: ARC.oldDate (cards/shared.js), the one date reader: "2026-12-5", "12/20/2026", "2026/12/20", "Dec 18, 2026"
+// an older free-text size: the volume ("20g", "40g Breeder", "~20 gal", "10g (rack)", "about 31 gal cube") and dimensions
+// anywhere in it ("75 gallon (48x18x21)", '36"x18"x16"', "20x18x20 in"); null when it has neither. US units only (Stephen,
+// 27 Dec 2026): "20L" / "40L" are the 20 Long / 40 Long (gallons); liters only when it says liters or ltr. Read for the
+// model only: Edit Tank keeps the text as typed unless the size boxes are changed (test3150-3156).
+const parseOldSize = (text) => {
+  const s = String(text || "").trim(); if (!s) return null;
+  const N = "(?:^|[^\\w.,])" + OLD_NUM, out = {};
+  const IN = `\\s*(?:"|''|in(?:ch(?:es)?)?\\b|cm\\b)?\\s*`;
+  let m = new RegExp(`${N}${IN}[x×*]\\s*${OLD_NUM}${IN}[x×*]\\s*${OLD_NUM}\\s*("|''|in(?:ch(?:es)?)?\\b|cm\\b)?`, "i").exec(s);
+  if (m) {
+    const k = /cm/i.test(m[0]) ? 1 / 2.54 : 1, r = (x) => +(oldNumTxt(x) * k).toFixed(1);
+    if ([m[1], m[2], m[3]].every((x) => oldNumTxt(x) > 0)) Object.assign(out, { dimL: r(m[1]), dimW: r(m[2]), dimH: r(m[3]), dimUnit: "in" });
+  }
+  if ((m = new RegExp(`${N}\\s*(?:g|gal|gals|gallons?)\\b\\.?`, "i").exec(s))) out.volume = oldNumTxt(m[1]);
+  else if ((m = new RegExp(`${N}\\s*(?:ltrs?|liters?|litres?)\\b`, "i").exec(s))) out.volume = +(oldNumTxt(m[1]) / 3.785411784).toFixed(1);
+  else if ((m = new RegExp(`${N}\\s*(?:l|long)\\b`, "i").exec(s)) && (/long/i.test(m[0]) || [20, 40].includes(oldNumTxt(m[1])))) out.volume = oldNumTxt(m[1]);
+  if (!(out.volume > 0)) delete out.volume; else out.volumeUnit = "gal";
+  return Object.keys(out).length ? out : null;
 };
 // "1 jar", "2 jars": a plural unit loses its s for exactly one
 const unitTxt = (qty, unit) => { const u = String(unit || ""); return +qty === 1 ? (/(ch|x)es$/i.test(u) ? u.slice(0, -2) : /[^s]s$/i.test(u) && u.length > 3 ? u.slice(0, -1) : u) : u; };
@@ -174,37 +225,46 @@ const unitTxt = (qty, unit) => { const u = String(unit || ""); return +qty === 1
 const txt = (v) => (typeof v === "string" ? v : typeof v === "number" && isFinite(v) ? String(v) : "");
 const numOrNull = (v) => (v == null || v === "" || typeof v === "object" || typeof v === "boolean" || !isFinite(+v) ? null : +v);
 const MAX_DAYS = 3650;
+const NOID = "~noid~"; // the stand-in id of a tank saved without one (never saved: _script swaps it first)
 const cleanTank = (raw, summary) => {
   const t = { ...raw };
   t.name = txt(summary);
   ["size", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes", "food", "waterPreset", "plantLight"].forEach((k) => { if (t[k] != null && typeof t[k] !== "string") t[k] = txt(t[k]); });
   if (t.founders != null && typeof t.founders === "object") t.founders = "";
-  ["volume", "dimL", "dimW", "dimH"].forEach((k) => { if (t[k] != null && t[k] !== "") t[k] = sizeNum(t[k]) ?? ""; });
+  // a number box saved as text ("75g" in Volume, "24 in"): read by the shared reader (the record keeps the text, test3152)
+  ["volume", "dimL", "dimW", "dimH"].forEach((k) => { if (t[k] != null && t[k] !== "") { const o = sizeNum(t[k]) == null && typeof t[k] === "string" ? oldVal(t[k]) : null; t[k] = sizeNum(t[k]) ?? (o && o.lo == null && o.v > 0 ? o.v : ""); } });
   // an older text-only size that reads plainly as a number ("75g", "24x12x16 in") becomes the real fields, so every
   // feature gets a number (Stephen, 26 Dec 2026: typed text must never break features; test3117). The text stays as typed.
-  if (!["volume", "dimL", "dimW", "dimH"].some((k) => sizeNum(t[k]) != null)) { const o = parseOldSize(t.size); if (o) Object.assign(t, o); }
+  // Words around it are fine ("40g Breeder", "75 gallon (48x18x21)"); only the boxes still empty are filled (test3150).
+  { const o = parseOldSize(t.size), dimsSet = ["dimL", "dimW", "dimH"].some((k) => sizeNum(t[k]) != null);
+    if (o && sizeNum(t.volume) == null && o.volume > 0) Object.assign(t, { volume: o.volume, volumeUnit: "gal" });
+    if (o && !dimsSet && o.dimL > 0) Object.assign(t, { dimL: o.dimL, dimW: o.dimW, dimH: o.dimH, dimUnit: "in" }); }
   // US units only (Stephen, 24 Dec 2026): a size saved in liters / centimeters reads as gallons / inches, to 0.1
   if (t.volumeUnit === "L") { if (t.volume !== "" && t.volume != null) t.volume = +(+t.volume / 3.785411784).toFixed(1); t.volumeUnit = "gal"; }
   if (t.dimUnit === "cm") { ["dimL", "dimW", "dimH"].forEach((k) => { if (t[k] !== "" && t[k] != null) t[k] = +(+t[k] / 2.54).toFixed(1); }); t.dimUnit = "in"; }
   if (!VOL_UNITS.includes(t.volumeUnit)) t.volumeUnit = "gal";
   if (!DIM_UNITS.includes(t.dimUnit)) t.dimUnit = "in";
-  const days = (v) => { const n = numOrNull(v); return n != null && n > 0 ? Math.min(MAX_DAYS, Math.max(1, Math.round(n))) : null; };
+  // schedules: "7 days", "3d", "weekly", "monthly" read as days (oldDays); text that can't be read falls back as before
+  const days = (v) => { const n = oldDays(v); return n != null && n > 0 ? Math.min(MAX_DAYS, Math.max(1, Math.round(n))) : null; };
   if (String(t.wcDays) !== "0" && t.wcDays != null && t.wcDays !== "") t.wcDays = days(t.wcDays) || 30;
   if (t.feedDays != null && t.feedDays !== "") t.feedDays = days(t.feedDays) || "";
   if (t.testDays != null && t.testDays !== "") t.testDays = days(t.testDays) || ""; // water tests: blank or 0 = no reminder
   if (t.topDays != null && t.topDays !== "") t.topDays = days(t.topDays) || ""; // top offs: blank or 0 = no reminder (test1402)
-  t.livestock = (Array.isArray(t.livestock) ? t.livestock : []).filter((x) => x && typeof x === "object" && txt(x.name).trim()).map((x) => ({ ...x, name: txt(x.name), count: numOrNull(x.count) }));
+  t.livestock = (Array.isArray(t.livestock) ? t.livestock : []).filter((x) => x && typeof x === "object" && txt(x.name).trim()).map((x) => ({ ...x, name: txt(x.name), count: oldNum(x.count) })); // "12 adults" reads as 12
   if (t.equipmentList != null) t.equipmentList = (Array.isArray(t.equipmentList) ? t.equipmentList : []).filter((x) => x && typeof x === "object" && txt(x.name).trim()).map((x) => {
     const g = { ...x, name: txt(x.name) };
     if ("kind" in g) g.kind = txt(g.kind);
     if (g.every != null && g.every !== "") { const n = days(g.every); if (n) g.every = n; else if (numOrNull(g.every) === 0) g.every = 0; else delete g.every; }
-    if (g.last != null && !realDate(g.last)) delete g.last;
+    if (g.last != null) { const d = oldDate(g.last); if (d) g.last = d; else delete g.last; } // ("12/01/2026" reads as that day)
     return g;
   });
   if (t.waterParams != null) t.waterParams = (Array.isArray(t.waterParams) ? t.waterParams : []).filter((x) => x && typeof x === "object" && typeof x.k === "string" && x.k).map((x) => {
     const q = { ...x };
     ["name", "unit"].forEach((k) => { if (k in q) q[k] = txt(q[k]); });
-    ["lo", "hi"].forEach((k) => { if (k in q) { const n = numOrNull(q[k]); if (n == null) delete q[k]; else q[k] = n; } });
+    // "20 ppm" reads as 20; a range typed in one box ("6.5-7.0") gives both ends when the other box is empty
+    const rd = {}; ["lo", "hi"].forEach((k) => { if (k in q) { const n = numOrNull(q[k]), o = n == null ? oldVal(q[k]) : null; rd[k] = n != null ? { v: n } : o; } });
+    ["lo", "hi"].forEach((k) => { if (!(k in q)) return; const o = rd[k]; if (!o) delete q[k]; else q[k] = o.lo != null ? (k === "lo" ? o.lo : o.hi) : o.v; });
+    for (const k of ["lo", "hi"]) { const o = rd[k], other = k === "lo" ? "hi" : "lo"; if (o && o.lo != null && q[other] == null) q[other] = other === "lo" ? o.lo : o.hi; }
     return q;
   });
   if (t.doses != null) t.doses = (Array.isArray(t.doses) ? t.doses : []).filter((x) => x && typeof x === "object" && txt(x.what).trim()).map((x) => {
@@ -228,13 +288,17 @@ const nowHm = () => { const t = devDates() ? new Date() : new Date(Date.now() - 
 const timeKey = (date, time) => { const [h, m] = time.split(":").map(Number); if (devDates()) { const [y, mo, d] = date.split("-").map(Number); return new Date(y, mo - 1, d, h, m).getTime(); } return dnum(date) + 7 * 3600000 + (h * 60 + m) * 60000; };
 const cleanLog = (raw) => {
   const d = { ...raw };
-  d.date = realDate(d.date) ? d.date : "";
+  // a date an older version or the Home Assistant chat saved in another shape ("12/19/2026", "2026-12-5") is read as that
+  // day (test3170); the record keeps what it had until the entry is edited
+  d.date = oldDate(d.date);
   d.type = txt(d.type) || "note";
   const sk = numOrNull(d.sortKey); d.sortKey = sk != null ? sk : d.date ? dnum(d.date) : 0;
   if (d.type === "test" && "time" in d) { if (!okTime(d.time)) delete d.time; else if (d.date) d.sortKey = timeKey(d.date, d.time); }
   ["what", "buyer", "note", "cat", "unit"].forEach((k) => { if (d[k] != null && typeof d[k] !== "string") d[k] = txt(d[k]); });
   if (d.tankId != null && typeof d.tankId === "object") d.tankId = null;
-  Object.keys(d).forEach((k) => { if (["count", "pct", "price", "amount", "gal", "in"].includes(k) || k.startsWith("p_")) { const n = numOrNull(d[k]); if (n == null) delete d[k]; else d[k] = n; } });
+  // numbers saved as text ("30%", "$12", "78°F", "7.2-7.4", "<5") read as the number they say; text that can't be read
+  // is left out here (shown as no value), never written back
+  Object.keys(d).forEach((k) => { if (["count", "pct", "price", "amount", "gal", "in"].includes(k) || k.startsWith("p_")) { const n = oldNum(d[k], k === "p_temp" ? "temp" : ""); if (n == null) delete d[k]; else d[k] = n; } });
   return d;
 };
 // a tank that couldn't be worked out at all: still listed, so the rest of the page works
@@ -337,6 +401,18 @@ const SUPRUN = (() => {
   return { ML, unitKey, toMl, sizeMl, isCo2, doseCount, rate, forecast, forecastAt, refill, span, leftTxt, outTxt, nextTxt, lastsTxt, LOW_DAYS, lowDays };
 })();
 window.ARC.SUPRUN = SUPRUN;
+// ---- one reader for a tank's water (D9, Stephen 27 Dec 2026: a tank never has a size in one place and "no size yet" in
+// another). Always read a MODEL tank (cleanTank has already turned old text like "90g" or "48x18x21" into volume / dims):
+// its Volume, else what its three dimensions make; gallons, or null. Calculators, stocking, Share, Journal, sort by size,
+// the importer and the planner all use this (test3176). A raw saved record goes through rawTankGal (cleanTank first).
+const tankGal = (t) => {
+  if (!t) return null;
+  const v = sizeNum(t.volume);
+  if (v != null) return t.volumeUnit === "L" ? v / 3.785411784 : v;
+  return calcVol(t.dimL, t.dimW, t.dimH, t.dimUnit === "cm" ? "cm" : "in", "gal");
+};
+const rawTankGal = (rec, name) => { try { return tankGal(cleanTank(rec && typeof rec === "object" ? rec : {}, name != null ? name : rec && rec.name)); } catch (e) { return null; } };
+window.ARC.tankGal = tankGal; window.ARC.rawTankGal = rawTankGal;
 // the supply fields Edit Supply's run-out part writes (others, like `refills`, are kept as they are)
 const SUP_RUN_KEYS = ["size", "sizeU", "ml0", "mlAt", "mlDay", "lowDays", "remind"];
 const mlTxt = (v) => `${fmtNum(Math.round(Number(v) * 10) / 10)} mL`;
@@ -1084,6 +1160,9 @@ class FishRoomCard extends RoomCardBase {
     return data;
   }
   _script(service, data) {
+    // a tank saved without an id (its stand-in id is in data): it is given a real id first (fish_tank_update by its name),
+    // then this runs with that id, so an entry lands on the tank instead of General (D9 finding 13, test3157)
+    if (data && JSON.stringify(data).includes(NOID)) return this._noIdRun(service, data);
     data = this._titleData(service, data);
     if (!this._fishLocal(service)) return super._script(service, data);
     // one save at a time, each worked out from the lists as Home Assistant has them now
@@ -1092,6 +1171,16 @@ class FishRoomCard extends RoomCardBase {
     const p = (window.__fishQ || Promise.resolve()).then(run, run);
     window.__fishQ = p.catch(() => {});
     return p;
+  }
+  async _noIdRun(service, data) {
+    let js = JSON.stringify(data);
+    for (const uid of new Set((js.match(/~noid~[^"]*/g) || []).map((x) => x.slice(NOID.length)))) {
+      const it = this._items(F_TANKS).find((x) => x.uid === uid); if (!it) continue;
+      const res = await this._script("fish_tank_update", { tank: txt(it.summary), changes: {} });
+      const now = this._items(F_TANKS).find((x) => x.uid === uid), id = (now && parse(now.description).id) || (res && res.id);
+      js = js.split(NOID + uid).join(JSON.stringify(String(id != null && String(id).trim() !== "" ? id : txt(it.summary))).slice(1, -1));
+    }
+    return this._script(service, JSON.parse(js.replace(/~noid~[^"]*/g, ""))); // (a tank gone meanwhile: General)
   }
   async _fishRead(eid) {
     const res = await this._hass.connection.sendMessagePromise({ type: "call_service", domain: "todo", service: "get_items", target: { entity_id: eid }, service_data: { status: ["needs_action", "completed"] }, return_response: true });
@@ -1950,7 +2039,11 @@ class FishRoomCard extends RoomCardBase {
     const byTank = new Map(); for (const l of logs) { const g = byTank.get(l._d.tankId); if (g) g.push(l); else byTank.set(l._d.tankId, [l]); }
     const build = (it) => {
       const raw = parse(it.description), t = cleanTank(raw, it.summary); t.uid = it.uid;
-      { const sf = stdFoot(raw, it.summary); if (sf) Object.defineProperty(t, "_std", { value: sf, enumerable: false }); } // (an assumed footprint: never written back)
+      // a tank saved without an id: a stand-in one, so every button and form works; the first save or entry gives it a
+      // real id (_script, test3157)
+      // (a record that can't be read at all, {}, stays without one: it is shown as unreadable)
+      if ((t.id == null || String(t.id).trim() === "") && raw && typeof raw === "object" && Object.keys(raw).length) t.id = NOID + it.uid;
+      { const sf = stdOf(raw, t, it.summary); if (sf) Object.defineProperty(t, "_std", { value: sf, enumerable: false }); } // (an assumed footprint: never written back)
       const mine = byTank.get(t.id) || [];
       // a top off with inches but no gallons (another source): its gallons from the tank's length and width (test3112)
       if (topArea(t)) for (const l of mine) if (l._d.type === "topoff" && +l._d.in > 0 && !(+l._d.gal > 0)) l._d = { ...l._d, gal: inGal(t, l._d.in) };
@@ -2190,7 +2283,7 @@ class FishRoomCard extends RoomCardBase {
       return { ...t, maintMoved: [...moved], wcMaint: moved.has("wc"), feedMaint: moved.has("feed"), falling, swings, insights, logs: mine, lastWc, lastTop, topInfo, lastFilter, filterLast, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, testInfo, doseAll, doseDue, treats, treatRun, treatDone, qDays, quar, quarNext, quarLeft, quarDone, livestock, wp, tests, lastTest, latest, outRange, rising, lastFed, feedDays, fastDays, feedStatus, feedText, nextFeed, doses };
     };
     // one tank that can't be worked out is still listed (as "Can't Show This One") and the others are unaffected
-    const tanks = this._items(F_TANKS).filter((it) => it && typeof it === "object").map((it) => { try { const x = build(it), sf = stdFoot(parse(it.description), it.summary); if (sf) Object.defineProperty(x, "_std", { value: sf, enumerable: false }); return x; } catch (e) { return brokenTank(it); } }); // (an assumed standard footprint, test3115: never written back)
+    const tanks = this._items(F_TANKS).filter((it) => it && typeof it === "object").map((it) => { try { const x = build(it), sf = stdOf(parse(it.description), x, it.summary); if (sf) Object.defineProperty(x, "_std", { value: sf, enumerable: false }); return x; } catch (e) { return brokenTank(it); } }); // (an assumed standard footprint, test3115: never written back)
     // keyed by ids and names people type: no prototype, so a tank called "__proto__" or "constructor" is an ordinary key
     const tanksById = Object.create(null); tanks.forEach((t) => { tanksById[t.id] = t; });
     // online orders not arrived yet (a purchase with order "open"), oldest first, on their tank
@@ -3049,7 +3142,9 @@ class FishRoomCard extends RoomCardBase {
     const vu = v("ed_volumeUnit") || "gal", calc = calcVol(v("ed_dimL"), v("ed_dimW"), v("ed_dimH"), v("ed_dimUnit") || "in", vu);
     // Use: whenever Volume is empty or differs from it (to one decimal)
     const same = calc != null && v("ed_volume") !== "" && Math.abs(+v("ed_volume") - +calc.toFixed(1)) < 0.05;
-    const html = calc == null ? "" : `≈ ${esc(oneDec(calc))} ${esc(vu)} From Dimensions${same ? "" : ` <button class="link" id="ed_usevol">Use</button>`}`;
+    // which one is saved when both are there (D9): a typed Volume always wins; with Volume empty the dimensions' volume is used
+    const which = same ? "" : v("ed_volume") !== "" ? ` · Saved: Your Volume (${esc(oneDec(+v("ed_volume")))} ${esc(vu)})` : " · Used As The Volume";
+    const html = calc == null ? "" : `≈ ${esc(oneDec(calc))} ${esc(vu)} From Dimensions${which}${same ? "" : ` <button class="link" id="ed_usevol">Use</button>`}`;
     // unchanged: leave the button in place (a "change" on leaving a box would otherwise swap it out from under the tap)
     if (box.dataset.html === html) return;
     box.dataset.html = html; box.innerHTML = html;
@@ -3348,6 +3443,12 @@ class FishRoomCard extends RoomCardBase {
     const rv = (row, cls) => { const el = row.querySelector(`.${cls}`); return el ? el.value.trim() : ""; };
     const bad = (x) => { if (x.err) this._toast(x.err); return !!x.err; };
     const rawT = t ? parse((this._items(F_TANKS).find((x) => x.uid === t.uid) || {}).description) : {};
+    // a box left as the form drew it keeps what the record has, exactly as saved (Stephen, 26 Dec 2026: an Edit save never
+    // deletes or replaces old text, "7 days", "75g", "6.5-7.0", unless the person changed that box; test3150-3158)
+    const untouched = (el) => !el || (el.tagName === "SELECT" ? el.selectedIndex === Math.max(0, [...el.options].findIndex((o) => o.defaultSelected)) : el.type === "checkbox" ? el.checked === el.defaultChecked : el.value === el.defaultValue);
+    const same = (id) => !!t && untouched(r.getElementById(id));
+    const keepRaw = (k) => { if (rawT[k] === undefined) delete fields[k]; else fields[k] = rawT[k]; };
+    const keepCount = new Set();
     // Undo or a delete changed this tank after the form opened: saving now would put the old values back
     if (t && String(rawT.updated ?? "") !== String(this._edBase ?? "")) { this._refuse("This tank changed while you were editing. Close it and open it again."); return; }
     const ls = [];
@@ -3375,7 +3476,9 @@ class FishRoomCard extends RoomCardBase {
       // by the row's own id (data-rid) when it has one, else its exact name: never a near name ("Guppy" isn't the Guppies row)
       const rawLs = (Array.isArray(rawT.livestock) ? rawT.livestock : []).filter((x) => x && typeof x === "object"), rid = row.dataset.rid || "";
       const prev = t && was ? (rid && rawLs.find((x) => x.base && typeof x.base === "object" && String(x.base.rid ?? "") === rid)) || rawLs.find((x) => x.name === was) || rawLs.find((x) => String(x.name ?? "").trim() === was) || null : null;
-      ls.push(this._spRowOut(row, { ...(prev ? (({ renamedFrom, fresh, ...keep }) => keep)(prev) : {}), name, count: c.v, ...(was && was !== name && t ? { renamedFrom: was } : {}), ...(!was && t ? { fresh: true } : {}), ...(!was && t && r.getElementById("ed_quarantine")?.checked ? { qSince: todayStr() } : {}) })); // a blank count stays null: "not counted"
+      const cnt0 = prev && untouched(row.querySelector(".r-count")) && prev.count !== undefined; // ("12 adults", "lots" stay as saved)
+      if (cnt0) keepCount.add(name);
+      ls.push(this._spRowOut(row, { ...(prev ? (({ renamedFrom, fresh, ...keep }) => keep)(prev) : {}), name, count: cnt0 ? prev.count : c.v, ...(was && was !== name && t ? { renamedFrom: was } : {}), ...(!was && t ? { fresh: true } : {}), ...(!was && t && r.getElementById("ed_quarantine")?.checked ? { qSince: todayStr() } : {}) })); // a blank count stays null: "not counted"
     }
     fields.livestock = ls;
     const gear = [];
@@ -3383,7 +3486,9 @@ class FishRoomCard extends RoomCardBase {
       const name = gearName(rv(row, "r-name")), kind = GEAR_KINDS.includes(rv(row, "r-kind")) ? rv(row, "r-kind") : "other", days = rv(row, "r-every");
       if (!name) { if (days) { this._refuse("An Equipment Row Has Days But No Name"); return; } continue; }
       if (gear.some((x) => x.name.toLowerCase() === name.toLowerCase())) { this._refuse(`"${name}" is in the equipment list twice. Give each a different name.`); return; }
-      const dx = readNum(days, "days", `Days For ${name}`); if (bad(dx)) return;
+      const orig0 = row.dataset.orig || "", rawG = t && orig0 ? (Array.isArray(rawT.equipmentList) ? rawT.equipmentList : []).find((x) => x && typeof x === "object" && String(x.name ?? "").toLowerCase() === orig0.toLowerCase()) : null;
+      const keepEv = !!rawG && untouched(row.querySelector(".r-every")), keepKind = !!rawG && untouched(row.querySelector(".r-kind")), keepLast = !!rawG && untouched(row.querySelector(".r-last"));
+      const dx = keepEv ? { v: null } : readNum(days, "days", `Days For ${name}`); if (bad(dx)) return;
       // (names are saved capitalized, like livestock and plants: "fx4 canister" → "Fx4 Canister"; a capitals-only change is a
       // rename too, so its Filter Clean entries follow)
       // a renamed row is still the same piece of equipment: it keeps its last-cleaned date
@@ -3405,10 +3510,14 @@ class FishRoomCard extends RoomCardBase {
       } else if (!actBox && prev) { if (prev.act != null) gr.act = prev.act; if (prev.act2 != null) gr.act2 = prev.act2; }
       // Last Cleaned: as typed (a date up to today), blank = none; a row from an older form without the box keeps its date
       const lastBox = row.querySelector(".r-last");
-      if (lastBox) {
+      if (lastBox && keepLast) { if (rawG.last !== undefined) gr.last = rawG.last; }
+      else if (lastBox) {
         const lv = lastBox.value.trim();
         if (lv) { const dx2 = readDate(lv, { label: `Last ${gearActs(gr)[0]} For ${name}`, max: todayStr() }); if (dx2.err) { this._toast(dx2.err); return; } gr.last = dx2.v || lv; }
       } else if (prev && prev.last) gr.last = prev.last;
+      // Kind and Every left as drawn: as saved (no kind stays no kind; Every null or "monthly" stays, test3154)
+      if (keepKind) { if (rawG.kind !== undefined) gr.kind = rawG.kind; else delete gr.kind; }
+      if (keepEv) { if (rawG.every !== undefined) gr.every = rawG.every; else delete gr.every; }
       gear.push(gr);
     }
     fields.equipmentList = gear;
@@ -3426,7 +3535,11 @@ class FishRoomCard extends RoomCardBase {
         p = { k: had ? had.k : customKey(name), name, unit: rv(row, "r-cunit") };
       } else p = { k: k0 };
       const nm = wpName(p);
+      // the row's saved values (by its key, or a custom value's name), kept for each box left as drawn (test3155)
+      const rawP = t && !row.dataset.fresh && untouched(row.querySelector(".r-k")) ? (Array.isArray(rawT.waterParams) ? rawT.waterParams : []).find((x) => x && x.k === p.k) : null;
       for (const [txtV, w] of [[lo, "Min"], [hi, "Max"]]) {
+        const kk = w === "Min" ? "lo" : "hi";
+        if (rawP && untouched(row.querySelector(`.r-${kk}`))) { if (rawP[kk] !== undefined) p[kk] = rawP[kk]; continue; }
         if (!txtV) continue;
         if (/^-/.test(txtV)) { this._refuse(`${w} For ${nm} Can't Be Below 0`); return; }
         const x = readNum(txtV, "value", `${w} For ${nm}`); if (bad(x)) return;
@@ -3434,15 +3547,19 @@ class FishRoomCard extends RoomCardBase {
           const keep = (row.querySelector(w === "Min" ? ".r-lo" : ".r-hi") || {}).dataset;
           x.v = keep && keep.f != null && keep.f !== "" && txtV === fmtNum(f2c(keep.f)) ? +keep.f : c2f(x.v);
         }
-        p[w === "Min" ? "lo" : "hi"] = x.v;
+        // a limit a test can't have (pH Max 34, Temp Min 1.5 °F) is refused, as the test itself would be (test3160)
+        const lim = WP_RANGE[p.k];
+        if (lim && (x.v < lim[0] || x.v > lim[1])) { const [a, b] = k0 === "temp" && TU === "C" ? [0, 49] : lim; this._refuse(`${w} For ${nm} Must Be ${a.toLocaleString("en-US")} To ${b.toLocaleString("en-US")}`); return; }
+        p[kk] = x.v;
       }
-      if (p.lo != null && p.hi != null && p.lo > p.hi) { this._refuse(`${nm}: Min Is Higher Than Max`); return; }
+      if (rawP && [...row.querySelectorAll("input,select")].every(untouched)) { if (wps.some((x) => x.k === p.k)) { this._refuse(`${nm} Is Listed Twice`); return; } wps.push(rawP); continue; }
+      if (typeof p.lo === "number" && typeof p.hi === "number" && p.lo > p.hi) { this._refuse(`${nm}: Min Is Higher Than Max`); return; }
       if (wps.some((x) => x.k === p.k)) { this._refuse(`${nm} Is Listed Twice`); return; }
       wps.push(p);
     }
     fields.waterParams = wps;
-    const fd = readNum(g("ed_feedDays"), "days", "Feed Every (Days)"); if (bad(fd)) return;
-    fields.feedDays = fd.v > 0 ? fd.v : "";
+    if (same("ed_feedDays")) keepRaw("feedDays");
+    else { const fd = readNum(g("ed_feedDays"), "days", "Feed Every (Days)"); if (bad(fd)) return; fields.feedDays = fd.v > 0 ? fd.v : ""; }
     fields.food = g("ed_food");
     fields.fastDays = [...r.querySelectorAll("#ed_fast input:checked")].map((x) => x.value).filter((d) => WDAYS.includes(d));
     const doses = [];
@@ -3499,12 +3616,12 @@ class FishRoomCard extends RoomCardBase {
     // don't write empty lists onto tanks that never had them
     ["waterParams", "fastDays", "doses"].forEach((k) => { if (!fields[k].length && !(Array.isArray(rawT[k]) && rawT[k].length)) delete fields[k]; });
     if (!fields.name) { this._refuse("Give It A Name"); return; }
-    const wc = readNum(g("ed_wcDays"), "days", "Water Change Every (Days)"); if (bad(wc)) return;
-    fields.wcDays = wc.v != null ? wc.v : 0; // blank = no schedule (Stephen, 2026-12-16)
-    const td = readNum(g("ed_testDays"), "days", "Test Every (Days)"); if (bad(td)) return;
-    fields.testDays = td.v ? td.v : ""; // blank or 0 = no water test reminders
-    const tpd = readNum(g("ed_topDays"), "days", "Top Off Every (Days)"); if (bad(tpd)) return;
-    if (tpd.v) fields.topDays = tpd.v; else if (rawT.topDays != null && rawT.topDays !== "") fields.topDays = ""; // blank or 0 = no top off reminders; never written onto a tank that never had one (test1402)
+    if (same("ed_wcDays")) keepRaw("wcDays");
+    else { const wc = readNum(g("ed_wcDays"), "days", "Water Change Every (Days)"); if (bad(wc)) return; fields.wcDays = wc.v != null ? wc.v : 0; } // blank = no schedule (Stephen, 2026-12-16)
+    if (same("ed_testDays")) keepRaw("testDays");
+    else { const td = readNum(g("ed_testDays"), "days", "Test Every (Days)"); if (bad(td)) return; fields.testDays = td.v ? td.v : ""; } // blank or 0 = no water test reminders
+    const tpd = same("ed_topDays") ? null : readNum(g("ed_topDays"), "days", "Top Off Every (Days)"); if (tpd && bad(tpd)) return;
+    if (!tpd) keepRaw("topDays"); else if (tpd.v) fields.topDays = tpd.v; else if (rawT.topDays != null && rawT.topDays !== "") fields.topDays = ""; // blank or 0 = no top off reminders; never written onto a tank that never had one (test1402)
     // quarantine tank: stored only once it has been switched on (quarantine true, qDays, blank = 28)
     // Quarantine Days is only checked while the switch is on (1 to 3,650; blank = 28)
     // Keep Exact Date (Maintenance Days): stored only once switched on (shown only while Maintenance Days are on)
@@ -3524,8 +3641,11 @@ class FishRoomCard extends RoomCardBase {
       const hit = (d, x) => (d.rid && x.base && x.base.rid ? d.rid === x.base.rid : d.row ? d.row === x.name || nameKey(d.row) === nameKey(x.name) : nameKey(d.what) === nameKey(x.name));
       fields.livestock = fields.livestock.map((x) => (realDate(x.qSince) || adds.some((d) => hit(d, x)) ? x : { ...x, qSince: todayStr() }));
     }
-    // size: Volume and Dimensions (each optional); "size" keeps a readable copy for the tile, exports and older versions
-    for (const [k, label] of [["volume", "Volume"], ["dimL", "Length"], ["dimW", "Width"], ["dimH", "Height"]]) {
+    // size: Volume and Dimensions (each optional); "size" keeps a readable copy for the tile, exports and older versions.
+    // None of the size boxes changed: the size stays exactly as saved ("20g long", volume "75g"; test3151-3153)
+    // (a size saved in L / cm is still saved in US units, as the boxes show it: Stephen, 24 Dec 2026, test58)
+    const sizeSame = !(rawT.volumeUnit === "L" || rawT.dimUnit === "cm") && ["ed_volume", "ed_dimL", "ed_dimW", "ed_dimH", "ed_volumeUnit", "ed_dimUnit"].every(same);
+    if (!sizeSame) for (const [k, label] of [["volume", "Volume"], ["dimL", "Length"], ["dimW", "Width"], ["dimH", "Height"]]) {
       const x = readNum(g(`ed_${k}`), "value", label); if (bad(x)) return;
       if (x.v === 0) { this._refuse(`${label} Must Be More Than 0`); return; }
       fields[k] = x.v != null ? x.v : "";
@@ -3539,6 +3659,15 @@ class FishRoomCard extends RoomCardBase {
     // all boxes emptied: the readable copy goes too (it is kept only when it never filled the boxes, such as "big bowl")
     const shown = ["volume", "dimL", "dimW", "dimH"].some((k) => sizeNum(rawT[k]) != null) || !!parseOldSize(rawT.size);
     fields.size = sized ? sizeText(fields) : shown ? "" : txt(rawT.size);
+    // the typed numbers are the ones its text already says ("20g long" and Volume 20): the text stays as typed, so its
+    // words and the long footprint are kept; a Height added to a long tank keeps "Long"
+    if (sized && txt(rawT.size).trim()) {
+      const o = parseOldSize(rawT.size) || {}, n = (x) => (x == null || x === "" ? null : +x), eq = (k) => n(o[k]) === n(fields[k]);
+      const longOld = !!stdFoot({ volume: fields.volume, size: rawT.size }) && /Long/.test(stdFoot({ volume: fields.volume, size: rawT.size }).std);
+      if (eq("volume") && ["dimL", "dimW", "dimH"].every(eq)) fields.size = txt(rawT.size);
+      else if (eq("volume") && longOld && !(n(fields.dimL) && n(fields.dimW))) fields.size = fields.size.replace(/^([\d.,]+ gal)/, "$1 Long");
+    }
+    if (sizeSame) ["volume", "dimL", "dimW", "dimH", "volumeUnit", "dimUnit", "size"].forEach(keepRaw);
     const planned = !!r.getElementById("ed_planned")?.checked;
     // a start date follows the date rules (free text such as "2024-05" or "spring" is still fine); one left as saved is not re-checked,
     // unless Planned was just unticked and it is still ahead.
@@ -3596,7 +3725,7 @@ class FishRoomCard extends RoomCardBase {
     if (ch.livestock) {
       const was = new Map((Array.isArray(raw.livestock) ? raw.livestock : []).filter((x) => x && x.name).map((x) => [String(x.name), x.count == null || x.count === "" ? null : +x.count]));
       for (const x of ls) {
-        if (x.count == null) continue;
+        if (x.count == null || keepCount.has(x.name)) continue;
         // the row it was: its old name when renamed here, none when added here (fresh), else its own name
         const prior = x.renamedFrom ? String(x.renamedFrom) : x.fresh ? null : x.name;
         if (prior && was.has(prior)) { if (was.get(prior) !== x.count) counted.push({ name: x.name, count: x.count, from: was.get(prior) }); }
@@ -5327,9 +5456,8 @@ class FishRoomCard extends RoomCardBase {
   _calcVolOf(t) {
     const unit = VOL_UNITS.includes(t.volumeUnit) ? t.volumeUnit : "gal", du = DIM_UNITS.includes(t.dimUnit) ? t.dimUnit : "in";
     const dims = [t.dimL, t.dimW, t.dimH].every((x) => sizeNum(x) != null) ? { l: +t.dimL, w: +t.dimW, h: +t.dimH, u: du } : null;
-    if (sizeNum(t.volume) != null) return { vol: +t.volume, unit, approx: false, dims };
-    const c = calcVol(t.dimL, t.dimW, t.dimH, du, unit);
-    return { vol: c, unit, approx: c != null, dims };
+    const g = tankGal(t); // (the one reader; the unit is gallons, US units only)
+    return { vol: g, unit, approx: g != null && sizeNum(t.volume) == null, dims };
   }
   _calcCtx() {
     const s = this._state, C = window.ARC.CALC, c = s.calc || (s.calc = { tab: "wc", tank: "", v: {} });
@@ -6200,12 +6328,12 @@ class FishRoomCard extends RoomCardBase {
       const from = e.target.value.startsWith("tank:") ? this._model().tanks.find((x) => `tank:${x.uid}` === e.target.value) : null;
       if (from) { // Same As Another Tank (test851): its values, targets and custom values; its preset when it has one
         const list = Array.isArray(from.waterParams) ? from.waterParams : [];
-        box.innerHTML = list.map(ROWS.wp.html).join("");
+        box.innerHTML = list.map(ROWS.wp.html).join(""); box.querySelectorAll(".erow").forEach((x) => { x.dataset.fresh = "1"; }); // (filled in here: saved as shown)
         e.target.value = WPRESETS.some((x) => x[0] === from.waterPreset) ? from.waterPreset : "";
         this._toast(`✅ Copied ${list.length} Water Value${list.length === 1 ? "" : "s"} From ${titleName(from.name)}: Change Any Target, Then Save`);
         return;
       }
-      if (e.target.value) { box.innerHTML = presetParams(e.target.value).map(ROWS.wp.html).join(""); this._toast(`Filled in ${presetParams(e.target.value).length} water values. Change any target, then save.`); }
+      if (e.target.value) { box.innerHTML = presetParams(e.target.value).map(ROWS.wp.html).join(""); box.querySelectorAll(".erow").forEach((x) => { x.dataset.fresh = "1"; }); this._toast(`Filled in ${presetParams(e.target.value).length} water values. Change any target, then save.`); }
       else this._toast("Preset Cleared, Rows Kept"); // the rows may hold targets typed by hand
     });
     r.querySelectorAll("[data-addrow]").forEach((b) => b.addEventListener("click", () => {
@@ -6366,7 +6494,9 @@ class FishRoomCard extends RoomCardBase {
       for (const f of fFields(ev, this._app())) {
         const val = f === "what" && usePick ? (v("f_what_sel") === "__other__" ? v("f_what") : v("f_what_sel")) : v(`f_${f}`);
         if (!val) continue;
-        if (F_NUM.includes(f)) { const x = readNum(val, this._numKind(f, ev), this._numLabel(f)); if (x.err) { this._toast(x.err); return; } d[f] = x.v; }
+        // (a Top Off typed in inches is named Inches Added in its refusals, test3161)
+        const lbl = f === "gal" && ev === "topoff" && v("f_topu") === "in" && topArea(t) ? "Inches Added" : this._numLabel(f);
+        if (F_NUM.includes(f)) { const x = readNum(val, this._numKind(f, ev), lbl); if (x.err) { this._toast(x.err); return; } d[f] = x.v; }
         else d[f] = val;
       }
       if (ev === "dose" && !d.what) { this._refuse("Type The Product"); return; }
@@ -6388,6 +6518,10 @@ class FishRoomCard extends RoomCardBase {
       const inU = ev === "topoff" && v("f_topu") === "in" && !!topArea(t), inMsg = { in: null, gal: null };
       if (d.gal != null) {
         if (!(d.gal > 0)) { this._refuse(`${inU ? "Inches" : "Gallons"} Added Must Be Above 0`); return; }
+        // never more than the tank is tall or holds (test3162)
+        const cap = topCap(t);
+        if (inU && cap.h != null && d.gal > cap.h) { this._refuse(`Inches Added Can't Be More Than The Tank Is Tall (${fmtNum(cap.h)} In)`); return; }
+        if (!inU && cap.gal != null && d.gal > cap.gal) { this._refuse(`Gallons Added Can't Be More Than The Tank Holds (${fmtNum(cap.gal)} Gal)`); return; }
         if (inU) { if (d.gal > 100) { this._refuse("Inches Added Must Be 100 Or Less"); return; } const g = inGal(t, d.gal); Object.assign(extra, topExtra(t, d.gal)); detail += topDetail(d.gal, g); Object.assign(inMsg, { in: d.gal, gal: g }); }
         else { extra.gal = d.gal; detail += ` · ${fmtNum(d.gal)} gal`; }
       }
@@ -6921,15 +7055,11 @@ class FishRoomCard extends RoomCardBase {
   // Top Off by the inch (app/applayout.js's Log For Several Tanks): a tank's gallons for these inches (null: no length and width)
   _topGal(t, inch) { return inGal(t, inch); }
   _topExtra(t, inch) { return topExtra(t, inch); }
+  _topCap(t) { return topCap(t); }
   _topAmt(d) { return topAmt(d); }
   _topDetail(inch, gal) { return topDetail(inch, gal); }
   // a tank's volume in US gallons (typed, or from its dimensions), or null
-  _spGal(t) {
-    const vu = VOL_UNITS.includes(t.volumeUnit) ? t.volumeUnit : "gal";
-    if (sizeNum(t.volume) != null) return vu === "L" ? +t.volume / 3.785411784 : +t.volume;
-    const du = DIM_UNITS.includes(t.dimUnit) ? t.dimUnit : "in";
-    return calcVol(t.dimL, t.dimW, t.dimH, du, "gal");
-  }
+  _spGal(t) { return tankGal(t); }
   _spTargets(t) {
     const out = {}, K = { temp: "t", ph: "ph", gh: "gh", kh: "kh", sg: "sg" };
     for (const p of wpOf(t)) if (K[p.k] && numOrNull(p.lo) != null && numOrNull(p.hi) != null) out[K[p.k]] = [+p.lo, +p.hi];

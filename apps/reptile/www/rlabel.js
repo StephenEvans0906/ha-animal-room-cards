@@ -13,6 +13,7 @@
   if (root) root.CorkbarkLabel = api;
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
+  const RMOD = () => (typeof window !== "undefined" && window.ReptileModel) || require("./rmodel.js");
   // ---------- QR code ----------
   // GF(256) with the QR polynomial x^8 + x^4 + x^3 + x^2 + 1
   const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11d); z ^= ((y >>> i) & 1) * x; } return z & 255; };
@@ -137,7 +138,8 @@
   // ---------- what a label says ----------
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const str = (x) => (x == null ? "" : String(x).trim());
-  const realDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(str(s));
+  // one reader per value (D9): the model's, so a value never reads in one screen and not in another
+  const realDate = (v) => RMOD().realDate(v);
   const monYr = (d) => `${MON[+d.slice(5, 7) - 1]} ${d.slice(8, 10).replace(/^0/, "")}, ${d.slice(0, 4)}`;
   function facts(a) {
     const sex = /^m/i.test(str(a.sex)) ? "Male" : /^f/i.test(str(a.sex)) ? "Female" : "";

@@ -20,11 +20,13 @@ Thanks for trying Siphon! New in this update:
 • Bigger care guides: 745 fish and invertebrates and 303 plants, each checked against trusted sources.
 • Quick Actions and Siri for logging and what's due today.
 • A Test Timer on the Water Test form, and Will It Fit? now counts all your fish together.
-• Log a Top Off, by the gallon or with no amount. It never counts as a water change.
+• Log a Top Off by the inch or by the gallon. Standard tank sizes fill in on their own. It never counts as a water change.
+• What's New after each update, and a heads-up when a newer version is out.
+• Every box now catches typos and says what to fix, and older entries are never lost.
 • Better VoiceOver, clearer large text, and many fixes from a big test round.
 ```
 
-(1053 characters; App Store Connect allows 4,000.) Updated 2026-12-25 with everything merged into `main` since this file was
+(1253 characters; App Store Connect allows 4,000.) Updated 2026-12-26 (inch Top Offs, update notice, D9 input checks) and 2026-12-25 with everything merged into `main` since this file was
 first written (shortcuts, Test Timer, Will It Fit?, reminders, the speed work); the same text and its sources are in
 `store/update2-whats-new.md`. 1.0.1 is built from `main` (step 3), so it carries all of it. If it is ever built from an
 older commit, check that list first and drop the bullets that aren't in that build.

@@ -50,6 +50,16 @@ def summary():
     except urllib.error.HTTPError as e:
         if e.code != 404:  # 404 = Apple has no sales rows for that day
             print("report HTTP", e.code)
+            try:
+                for er in json.loads(e.read().decode()).get("errors", []):
+                    print("apple says:", er.get("code"), "|", er.get("title"), "|", er.get("detail"))
+            except Exception:
+                pass
+            try:
+                call(f"{API}/v1/apps?limit=1")
+                print("key check: the key works for /v1/apps, so it lacks Sales access")
+            except urllib.error.HTTPError as e2:
+                print("key check: /v1/apps also fails, HTTP", e2.code)
             sys.exit(1)
     first = again = 0
     plans, money = {}, {}

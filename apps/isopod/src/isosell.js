@@ -14,6 +14,8 @@
 // Drawn as Colony Tools sheets (isobreed.js sheetHtml / bind call html / bind here).
 (function () {
   const W = typeof window !== "undefined" ? window : globalThis;
+  // a comma that is not a thousands separator ("1,5"): refused, never read as 15 (IsopodLogic.badComma, D9)
+  const commaBad = (t) => !!(W.IsopodLogic && W.IsopodLogic.badComma && W.IsopodLogic.badComma(t));
   const ARC = (W.ARC = W.ARC || {});
   if (ARC.ISOSELL) return;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -142,7 +144,7 @@
     if (!it || !p) return wrap("isosaled", "Sale", `<div class="note">⚠️ That Sale Isn't Here Any More</div>`);
     const d = parse(it.description), sh = d.ship, doa = d.doa, f = s.isoSaleForm || "";
     const kv = (k, v) => (v ? `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>` : "");
-    const facts = [kv("Date", p.date ? pretty(p.date) : ""), kv("Bin", p.species || "General"), kv("What", p.what || ""), kv(p.event === "Traded" ? "Traded" : "Sold", p.qty ? fmtN(p.qty) : ""), kv("Total", saleWord(p)), kv(p.event === "Traded" ? "Traded With" : "Buyer", p.buyer || ""), kv("Platform", d.platform || ""), kv("Fees", +d.fee ? money(+d.fee) : "")].join("");
+    const facts = [kv("Date", p.date ? pretty(p.date) : ""), kv("Bin", p.species || "General"), kv("What", p.what || ""), kv(p.event === "Traded" ? "Traded" : "Sold", p.qty ? fmtN(p.qty) : ""), kv("Total", saleWord(p)), kv(p.event === "Traded" ? "Traded With" : "Buyer", p.buyer || ""), kv("Platform", d.platform || ""), kv("Fees", W.IsopodLogic.priceOf(d.fee) ? money(W.IsopodLogic.priceOf(d.fee)) : "")].join("");
     const shipBlock = f === "ship" ? `<div class="row2"><label>Ship Date<input id="sd_date" type="date" value="${esc((sh && sh.date) || p.date || today())}"></label><label>Heat Or Cold Pack<select id="sd_pack"><option value="">No Pack</option><option value="heat" ${sh && sh.pack === "heat" ? "selected" : ""}>🔥 Heat Pack</option><option value="cold" ${sh && sh.pack === "cold" ? "selected" : ""}>❄️ Cold Pack</option></select></label></div>
         <div class="row2"><label>Carrier<input id="sd_car" maxlength="40" autocomplete="off" list="sd_carl" placeholder="USPS, UPS, FedEx" value="${esc((sh && sh.carrier) || "")}"></label><label>Tracking (Optional)<input id="sd_trk" maxlength="60" autocomplete="off" value="${esc((sh && sh.track) || "")}"></label></div>
         <datalist id="sd_carl"><option value="USPS"></option><option value="UPS"></option><option value="FedEx"></option></datalist>
@@ -152,7 +154,7 @@
     const doaBlock = f === "doa" ? `<div class="row2"><label>How Many Arrived Dead<input id="sd_dead" inputmode="numeric" autocomplete="off" value="${esc(doa && doa.n != null ? doa.n : p.qty || "")}"></label><label>Refund $ (Optional)<input id="sd_ref" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(doa && doa.refund ? doa.refund : "")}"></label></div>
         <label>Note (Optional)<input id="sd_dnote" maxlength="200" autocomplete="off" placeholder="Photo sent, box was cold, reshipped" value="${esc((doa && doa.note) || "")}"></label>
         <div class="iso-btns"><button class="iso-btn" data-isosaleform="">Cancel</button><button class="iso-btn gold" id="sd_doago">💾 Save DOA Report</button></div>`
-      : doa ? `${kv("Reported", doa.date ? pretty(doa.date) : "")}${kv("Arrived Dead", doa.n != null ? `${fmtN(doa.n)}${p.qty ? ` Of ${fmtN(p.qty)}` : ""}` : "")}${kv("Refunded", +doa.refund ? `${money(+doa.refund)} (In Money With Fees)` : "")}${doa.note ? `<div class="notes">${esc(doa.note)}</div>` : ""}<div class="iso-btns"><button class="iso-btn" data-isosaleform="doa">✏️ Change</button><button class="iso-btn" id="sd_doadel">🗑️ Remove DOA Report</button></div>`
+      : doa ? `${kv("Reported", doa.date ? pretty(doa.date) : "")}${kv("Arrived Dead", doa.n != null ? `${fmtN(doa.n)}${p.qty ? ` Of ${fmtN(p.qty)}` : ""}` : "")}${kv("Refunded", W.IsopodLogic.priceOf(doa.refund) ? `${money(W.IsopodLogic.priceOf(doa.refund))} (In Money With Fees)` : "")}${doa.note ? `<div class="notes">${esc(doa.note)}</div>` : ""}<div class="iso-btns"><button class="iso-btn" data-isosaleform="doa">✏️ Change</button><button class="iso-btn" id="sd_doadel">🗑️ Remove DOA Report</button></div>`
       : `<div class="iso-btns"><button class="iso-btn" data-isosaleform="doa">☠️ Buyer Reports DOA</button></div>`;
     const body = `${facts}<div class="sect2">📦 Shipping</div>${shipBlock}<div class="sect2">Arrival</div>${doaBlock}
       ${p.buyer ? `<div class="iso-btns" style="margin-top:12px"><button class="iso-btn" data-isobuyer="${esc(keyOf(p.buyer))}">📒 ${esc(p.buyer)}'s Page</button></div>` : ""}`;
@@ -177,21 +179,43 @@
     return [...by.values()].filter((x) => x.counted).map((x) => {
       // the price and size the keeper set for the line (a bin's `sell`), else 10 ct and no price ("Ask"): never what one
       // buyer paid, which is between them (Duet D7 #3)
-      const size = Math.round(+((x.sell && x.sell.size) || 10)) || 10;
-      const price = x.sell && +x.sell.price > 0 ? +x.sell.price : null;
-      const keep = Math.max(KEEP, size);
-      const ready = x.bins.reduce((a, b) => { const cn = B().countOf ? B().countOf(b) : { n: null }; return a + (cn.n != null ? Math.floor(Math.max(0, cn.n - keep) / size) : 0); }, 0);
+      const LG = W.IsopodLogic, size = (x.sell && LG.qtyOf(x.sell.size)) || 10;
+      const price = x.sell && LG.priceOf(x.sell.price) > 0 ? LG.priceOf(x.sell.price) : null;
+      const keep = Math.max(KEEP, size), ready = readyFor(x.bins, size);
       return { line: x.line, bins: x.bins, n: x.n, size, price, ready, keep, springtail: x.springtail, quarantine: x.quarantine };
     }).sort((a, b) => b.ready - a.ready || a.line.localeCompare(b.line));
   }
+  // a typed box, read by the shared number rules ("$12" is 12; "1,5", "abc", "-5" and too big are refused: avCheck)
+  const AV_BOX = { size: ["Starter Size", "count", 1], price: ["Price", "money", 0], ready: ["Ready", "count", 0] };
+  const avRead = (k, v) => {
+    const [label, kind, min] = AV_BOX[k], t = String(v == null ? "" : v).trim();
+    if (t === "") return { v: null };
+    if (commaBad(t)) return { err: `${label}: Use A Period For Decimals (3.5)` };
+    const x = ARC.readNum ? ARC.readNum(t, kind, label) : { err: `${label} Must Be A Number` };
+    if (x.err) return { err: x.err.replace(/^⚠️\s*/, "") };
+    return x.v < min ? { err: `${label} Must Be At Least ${min}` } : x;
+  };
+  // → the first box on a line that's turned on and can't be used, as a refusal naming the line and the box; or ""
+  function avCheck(card, c) {
+    const o = (card._state.isoAvail && card._state.isoAvail.rows) || {};
+    for (const x of rowsNow(card, c).filter((r) => r.on)) {
+      const t = o[x.line] || {};
+      for (const k of ["size", "price", "ready"]) { if (t[k] == null) continue; const e = avRead(k, t[k]).err; if (e) return `${x.line}: ${e}`; }
+    }
+    return "";
+  }
+  // how many starters a line's bins can spare at this starter size (each bin keeps KEEP, or a starter's worth, to breed)
+  const readyFor = (bins, size) => { const keep = Math.max(KEEP, size); return bins.reduce((a, b) => { const cn = B().countOf ? B().countOf(b) : { n: null }; return a + (cn.n != null ? Math.floor(Math.max(0, cn.n - keep) / size) : 0); }, 0); };
   // what's typed in the sheet, over the defaults
   function rowsNow(card, c) {
     const s = card._state, o = (s.isoAvail && s.isoAvail.rows) || {};
     return lines(card, c).map((x) => {
-      const t = o[x.line] || {}, size = t.size != null && t.size !== "" ? Math.round(+t.size) : x.size, price = t.price != null ? (t.price === "" ? null : +t.price) : x.price;
-      const ready = t.ready != null && t.ready !== "" ? Math.round(+t.ready) : x.ready;
+      const t = o[x.line] || {}, rd = (k) => avRead(k, t[k]).v;
+      const size = t.size != null && t.size !== "" ? rd("size") : x.size, price = t.price != null ? (t.price === "" ? null : rd("price")) : x.price;
+      // (Ready follows the Starter Size until the keeper types a Ready of their own: D9, competing boxes)
+      const sz0 = size > 0 ? size : x.size, ready = t.ready != null && t.ready !== "" ? rd("ready") : sz0 !== x.size ? readyFor(x.bins, sz0) : x.ready;
       const on = t.on != null ? !!t.on : x.ready > 0 && !x.quarantine;
-      return { ...x, size: size > 0 ? size : x.size, price: price > 0 ? price : null, ready: ready >= 0 ? ready : 0, on };
+      return { ...x, size: size > 0 ? size : x.size, price: price > 0 ? price : null, ready: ready != null && ready >= 0 ? ready : 0, on, typed: t };
     });
   }
   const sizeWord = (x) => (x.springtail ? `${fmtN(x.size)} ct Culture` : `${fmtN(x.size)} ct`);
@@ -227,7 +251,7 @@
     const text = availText(card, c);
     const rowHtml = (x, i) => `<div class="isosell-av${x.on ? "" : " off"}">
         <label class="isosell-on"><input type="checkbox" data-avon="${i}" ${x.on ? "checked" : ""}><span><b>${esc(x.line)}</b><small>${esc([`About ${fmtN(x.n)}${x.bins.length > 1 ? ` In ${x.bins.length} Bins` : ""}`, x.quarantine ? "In Quarantine" : ""].filter(Boolean).join(" · "))}</small></span></label>
-        <div class="row3"><label>Starter Size<input data-avsize="${i}" inputmode="numeric" autocomplete="off" value="${esc(x.size)}"></label><label>Price $<input data-avprice="${i}" inputmode="decimal" autocomplete="off" placeholder="Ask" value="${esc(x.price != null ? x.price : "")}"></label><label>Ready<input data-avready="${i}" inputmode="numeric" autocomplete="off" value="${esc(x.ready)}"></label></div>
+        <div class="row3"><label>Starter Size<input data-avsize="${i}" inputmode="numeric" autocomplete="off" value="${esc(x.typed.size != null ? x.typed.size : x.size)}"></label><label>Price $<input data-avprice="${i}" inputmode="decimal" autocomplete="off" placeholder="Ask" value="${esc(x.typed.price != null ? x.typed.price : x.price != null ? x.price : "")}"></label><label>Ready<input data-avready="${i}" inputmode="numeric" autocomplete="off" value="${esc(x.typed.ready != null ? x.typed.ready : x.ready)}"></label></div>
       </div>`;
     const prev = X && X.svg ? `<div class="isoch-prev square"><img id="isoavimg" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(X.svg(availList(card, c)))}" alt="Preview Of The Available List Image"></div>` : "";
     const body = `<div class="muted" style="margin:0 0 8px">From your live counts. Each bin keeps ${KEEP} (or a starter's worth) to breed; change any number. Prices you type are kept for next time.</div>
@@ -245,7 +269,7 @@
     for (const x of rowsNow(card, c).filter((r) => r.on)) {
       for (const b of x.bins) {
         const cur = (b._d && b._d.sell) || {}, want = { size: x.size, ...(x.price ? { price: x.price } : {}) };
-        if (+cur.size === want.size && (+cur.price || 0) === (want.price || 0)) continue;
+        const LG = W.IsopodLogic; if (LG.qtyOf(cur.size) === want.size && (LG.priceOf(cur.price) || 0) === (want.price || 0)) continue;
         try {
           const items = (await card._fresh(I_BINS)) || card._items(I_BINS), it = items.find((y) => y.uid === b.uid); if (!it) continue;
           await card._hass.callService("todo", "update_item", { entity_id: I_BINS, item: it.uid, description: JSON.stringify(card._stamp(I_BINS, { ...parse(it.description), sell: want })) });
@@ -328,7 +352,8 @@
     r.getElementById("bb_want")?.addEventListener("click", async () => {
       const g = (id) => str((r.getElementById(id) || {}).value), what = wantName(card, g("bb_what")), nT = g("bb_n");
       if (!what) { card._refuse("Type The Line Or Species They Want"); return; }
-      const n = nT ? Math.round(+nT.replace(/,/g, "")) : 0; if (nT && !(n > 0 && n <= 100000)) { card._refuse("How Many Must Be A Whole Number From 1 To 100,000"); return; }
+      if (nT && commaBad(nT)) { card._refuse("How Many: Use A Period For Decimals (3.5)"); return; }
+      const n = nT ? W.IsopodLogic.wholeNum(nT) : 0; if (nT && !(n > 0 && n <= 100000)) { card._refuse("How Many Must Be A Whole Number From 1 To 100,000"); return; }
       const x = people(card, c0(card)).find((p) => p.key === s.isoBuyer); if (!x) return;
       const bk = book(), cur = bk.b[x.key] || { name: x.name, wants: [] };
       if ((cur.wants || []).length >= MAX_WANTS) { card._refuse(`Up To ${MAX_WANTS} On One Buyer's Waitlist`); return; }
@@ -359,38 +384,50 @@
     r.getElementById("sd_trkcopy")?.addEventListener("click", async () => { const it = saleItem(card, s.isoSaleUid), d = it ? parse(it.description) : {}; try { await copyText(String((d.ship && d.ship.track) || "")); card._toast("✅ Tracking Number Copied"); } catch (e) { card._toast(`⚠️ Couldn't Copy: ${(e && e.message) || e}`); } });
     r.getElementById("sd_doago")?.addEventListener("click", () => {
       const it = saleItem(card, s.isoSaleUid), d = it ? parse(it.description) : {}, g = (id) => str((r.getElementById(id) || {}).value);
-      const n = g("sd_dead") === "" ? null : Math.round(+g("sd_dead").replace(/,/g, "")), refT = g("sd_ref").replace("$", ""), ref = refT === "" ? 0 : +refT;
+      if (commaBad(g("sd_dead"))) { card._refuse("Arrived Dead: Use A Period For Decimals (3.5)"); return; }
+      const LG = W.IsopodLogic, dT = g("sd_dead"), n = dT === "" ? null : LG.wholeNum(dT), dq = LG.qtyOf(d.qty), dp = LG.priceOf(d.price) || 0;
+      const refE = g("sd_ref") && W.IsopodLogic && W.IsopodLogic.moneyErr ? W.IsopodLogic.moneyErr(g("sd_ref"), "Refund") : ""; if (refE) { card._refuse(refE); return; }
+      const refT = LG.moneyNum(g("sd_ref")), ref = refT === "" ? 0 : +refT;
+      if (dT !== "" && !(n >= 0)) { card._refuse("Arrived Dead Must Be A Whole Number"); return; }
       if (n == null || !(n >= 0)) { card._refuse("Type How Many Arrived Dead (0 If None)"); return; }
-      if (d.qty && n > +d.qty) { card._refuse(`Only ${fmtN(+d.qty)} Were In This Sale`); return; }
+      if (dq != null && n > dq) { card._refuse(`Only ${fmtN(dq)} Were In This Sale`); return; }
       if (!(ref >= 0) || !isFinite(ref)) { card._refuse("Refund Must Be A Number"); return; }
-      if (ref > (+d.price || 0) && +d.price > 0) { card._refuse(`The Refund Can't Be More Than The Sale (${money(+d.price)})`); return; }
+      if (ref > dp && dp > 0) { card._refuse(`The Refund Can't Be More Than The Sale (${money(dp)})`); return; }
       const doa = { date: today(), n, ...(ref > 0 ? { refund: Math.round(ref * 100) / 100 } : {}), ...(g("sd_dnote") ? { note: g("sd_dnote").slice(0, 200) } : {}) };
       // (a trade, a gift or a sale with no price has nothing to check a refund against: it may be real, so it's kept, and the
       // toast says plainly that it counts as Spent, Duet D2 L2)
-      const refTxt = ref > 0 ? (+d.price > 0 ? ` · ${money(ref)} Refund In Money` : ` · ${money(ref)} Refund Counts As Spent In Money: No Price Was Logged`) : "";
+      const refTxt = ref > 0 ? (dp > 0 ? ` · ${money(ref)} Refund In Money` : ` · ${money(ref)} Refund Counts As Spent In Money: No Price Was Logged`) : "";
       patch(card, s.isoSaleUid, { doa }, `☠️ DOA Report Saved: ${fmtN(n)} Arrived Dead${refTxt}`);
     });
     r.getElementById("sd_doadel")?.addEventListener("click", () => patch(card, s.isoSaleUid, { doa: null }, "✅ DOA Report Removed"));
     // Available List: typing changes the preview only (no redraw while typing)
     const c = c0(card);
+    // a Ready the keeper typed is theirs; typing a new Starter Size clears it, so Ready is worked out again (and shown)
+    const typedR = new Set((s.isoAvail && s.isoAvail.readyTyped) || []);
     const keepAv = () => {
       const rows = lines(card, c), o = Object.create(null);
-      rows.forEach((x, i) => { const v = (sel) => (r.querySelector(sel) ? r.querySelector(sel).value : null); const on = r.querySelector(`[data-avon="${i}"]`); o[x.line] = { on: on ? on.checked : undefined, size: v(`[data-avsize="${i}"]`), price: v(`[data-avprice="${i}"]`), ready: v(`[data-avready="${i}"]`) }; });
-      s.isoAvail = { ...(s.isoAvail || {}), rows: o, title: (r.getElementById("av_title") || {}).value };
+      rows.forEach((x, i) => { const v = (sel) => (r.querySelector(sel) ? r.querySelector(sel).value : null); const on = r.querySelector(`[data-avon="${i}"]`); o[x.line] = { on: on ? on.checked : undefined, size: v(`[data-avsize="${i}"]`), price: v(`[data-avprice="${i}"]`), ready: typedR.has(x.line) ? v(`[data-avready="${i}"]`) : undefined }; });
+      s.isoAvail = { ...(s.isoAvail || {}), rows: o, readyTyped: [...typedR], title: (r.getElementById("av_title") || {}).value };
       const pre = r.getElementById("isoavtext"); if (pre) pre.textContent = availText(card, c) || "Nothing ready to list: turn a line on and give it a Ready number.";
     };
     if (s.isoTool === "avail") {
+      r.querySelectorAll("[data-avready]").forEach((el) => el.addEventListener("input", () => { const x = lines(card, c)[+el.dataset.avready]; if (x) typedR.add(x.line); }));
+      r.querySelectorAll("[data-avsize]").forEach((el) => el.addEventListener("input", () => {
+        const i = +el.dataset.avsize, x = lines(card, c)[i]; if (!x) return; typedR.delete(x.line); keepAv();
+        const rb = r.querySelector(`[data-avready="${i}"]`), now = rowsNow(card, c)[i]; if (rb && now) rb.value = String(now.ready);
+      }));
       r.querySelectorAll("[data-avsize], [data-avprice], [data-avready], #av_title").forEach((el) => { el.addEventListener("input", keepAv); el.addEventListener("change", () => { keepAv(); card._render(); }); });
       r.querySelectorAll("[data-avon]").forEach((el) => el.addEventListener("change", () => { keepAv(); card._render(); }));
       r.getElementById("av_copy")?.addEventListener("click", async () => {
-        keepAv(); const t = availText(card, c);
+        keepAv(); const bad = avCheck(card, c); if (bad) { card._refuse(bad); return; }
+        const t = availText(card, c);
         if (!t) { card._refuse("Nothing Is Ready To List"); return; }
         try { await copyText(t); } catch (e) { card._toast(`⚠️ Couldn't Copy: ${(e && e.message) || e}`); return; }
         const n = await keepPrices(card, c), k = t.split("\n").length - 2;
         card._toast(`✅ Copied The Available List (${k} ${k === 1 ? "Line" : "Lines"})${n ? " · Prices Kept For Next Time" : ""}`);
       });
       r.getElementById("av_img")?.addEventListener("click", async () => {
-        keepAv();
+        keepAv(); const bad = avCheck(card, c); if (bad) { card._refuse(bad); return; }
         if (!availText(card, c)) { card._refuse("Nothing Is Ready To List"); return; }
         const X = ARC.ISOCHARTS; if (!X || !X.draw || !X.sendPng) { card._toast("⚠️ Images Can't Be Made In This Build"); return; }
         const st = s.isoAvail; st.busy = true; card._render();

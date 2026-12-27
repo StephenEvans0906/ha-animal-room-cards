@@ -12,10 +12,67 @@
   const DAY = 86400000;
   const P = (s) => { try { const x = JSON.parse(s); return x && typeof x === "object" && !Array.isArray(x) ? x : {}; } catch (e) { return {}; } };
   const txt = (v) => (typeof v === "string" ? v : typeof v === "number" && isFinite(v) ? String(v) : "");
-  const num = (v) => (v == null || v === "" || typeof v === "object" || typeof v === "boolean" || !isFinite(+v) ? null : +v);
-  const realDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + "T00:00:00Z"));
+  // D9: old text that plainly reads as a number is read ("52g", "60%", "$12", "1,250", "every 10 days", "10-14" → 10);
+  // a comma that isn't a thousands separator ("3,5"), hex ("0x10") and exponents ("1e3") aren't (the text is kept as stored)
+  const NUM_RE = /^[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|^[-+]?\.\d+/;
+  const readNum = (v) => {
+    if (typeof v === "number") return isFinite(v) ? v : null;
+    if (typeof v !== "string") return null;
+    let s = v.trim().replace(/^(?:about|approx\.?|around|every|~|\$|≈)\s*/i, "").replace(/^\$/, "");
+    const m = s.match(NUM_RE); if (!m) return null;
+    const rest = s.slice(m[0].length);
+    if (/^\s*[,./:]\s*\d|^[xXeEbBoO]\s*\d|^\d|^\s+\d/.test(rest)) return null;
+    const n = +m[0].replace(/,/g, "");
+    return isFinite(n) ? n : null;
+  };
+  const num = (v) => (v == null || v === "" || typeof v === "object" || typeof v === "boolean" ? null : readNum(v));
+  // "84-88", "10-15%", "88-90°F warm hide", "55 to 65%" → [84, 88]; an array of two readable numbers too
+  const readRange = (v) => {
+    if (Array.isArray(v)) return v.length === 2 && num(v[0]) != null && num(v[1]) != null && num(v[0]) <= num(v[1]) ? [num(v[0]), num(v[1])] : null;
+    if (typeof v !== "string") return null;
+    const m = v.trim().match(/^~?\s*(-?\d+(?:\.\d+)?)\s*(?:°?\s*[FfCc%])?\s*(?:-|–|—|to)\s*(-?\d+(?:\.\d+)?)(?![\d,.])/);
+    if (!m) return null;
+    const a = +m[1], b = +m[2]; return a <= b ? [a, b] : null;
+  };
+  // a calendar date that really exists (Feb 30 doesn't)
+  const realDate = (s) => { if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const t = Date.parse(s + "T00:00:00Z"); return !isNaN(t) && new Date(t).toISOString().slice(0, 10) === s; };
+  const MON3 = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  // D9: old dates in other shapes are read: "2026-12-18T10:00:00", "2026-12-5", "2026/12/20", "12/20/2026", "Dec 21, 2026",
+  // "21 Dec 2026". Anything else ("Spring 2024", "2024", "12/26") reads as "" (the text itself is kept where it's stored)
+  const readDate = (v) => {
+    if (typeof v !== "string") return "";
+    const s = v.trim(); if (realDate(s)) return s;
+    let y, m, d, x;
+    if ((x = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T\s].*)?$/))) [y, m, d] = [x[1], x[2], x[3]];
+    else if ((x = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) [m, d, y] = [x[1], x[2], x[3]];
+    else if ((x = s.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/)) && MON3.includes(x[1].slice(0, 3).toLowerCase())) [m, d, y] = [MON3.indexOf(x[1].slice(0, 3).toLowerCase()) + 1, x[2], x[3]];
+    else if ((x = s.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})$/)) && MON3.includes(x[2].slice(0, 3).toLowerCase())) [m, d, y] = [MON3.indexOf(x[2].slice(0, 3).toLowerCase()) + 1, x[1], x[3]];
+    else return "";
+    const out = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    return +y >= 1900 && +y <= 2100 && realDate(out) ? out : "";
+  };
+  // sex and life stage typed as text by older versions ("male", "F", "1.0", "Adult")
+  const sexOf = (v) => { const s = typeof v === "string" ? v.trim().toLowerCase() : ""; if (/^(m|male|1\.0(\.0)?)\b/.test(s)) return "Male"; if (/^(f|female|0\.1(\.0)?)\b/.test(s)) return "Female"; if (/^(u|unknown|unsexed|0\.0\.1)\b/.test(s)) return "Unknown"; return ""; };
+  const stageOf = (v) => { const s = typeof v === "string" ? v.trim().toLowerCase() : ""; if (["baby", "juv", "adult"].includes(s)) return s; if (/^(hatchling|baby|neonate)/.test(s)) return "baby"; if (/^(juv|sub-?adult|yearling)/.test(s)) return "juv"; if (/^adult/.test(s)) return "adult"; return ""; };
+  // Feeds Every typed as text: "every 10 days", "10-14" (the shorter), "weekly", "2 weeks"
+  const readDays = (v) => {
+    if (typeof v === "string") { const s = v.trim().toLowerCase(); const W = { daily: 1, "every day": 1, weekly: 7, "every week": 7, biweekly: 14, fortnightly: 14, "every other week": 14, monthly: 30, "every month": 30 }; if (W[s]) return W[s]; const r = readRange(s); if (r) return r[0]; const n = readNum(s); if (n != null && /\bweeks?\b|\bwk/.test(s)) return n * 7; return n; }
+    return num(v);
+  };
+  // a supply's Expires: a date, or a month ("06/2027", "Jan 2027", "2027-06") read as the last day of that month
+  const readExpiry = (v) => {
+    const d = readDate(v); if (d || typeof v !== "string") return d;
+    const s = v.trim(); let y, m, x;
+    if ((x = s.match(/^(\d{1,2})\s*[/.-]\s*(\d{4})$/))) [m, y] = [+x[1], +x[2]];
+    else if ((x = s.match(/^(\d{4})[-/](\d{1,2})$/))) [y, m] = [+x[1], +x[2]];
+    else if ((x = s.match(/^([A-Za-z]{3,9})\.?,?\s+(\d{4})$/)) && MON3.includes(x[1].slice(0, 3).toLowerCase())) [m, y] = [MON3.indexOf(x[1].slice(0, 3).toLowerCase()) + 1, +x[2]];
+    else return "";
+    if (!(m >= 1 && m <= 12 && y >= 1900 && y <= 2100)) return "";
+    return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+  };
   const dnum = (s) => Date.parse(s + "T00:00:00Z");
-  const dstr = (n) => new Date(n).toISOString().slice(0, 10);
+  // (never throws: a date that can't be read gives "", so one odd entry can't stop the app starting, D9)
+  const dstr = (n) => (isFinite(n) ? new Date(n).toISOString().slice(0, 10) : "");
   const addDays = (s, n) => dstr(dnum(s) + n * DAY);
   const daysBetween = (a, b) => Math.round((dnum(b) - dnum(a)) / DAY);
   const localToday = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -214,9 +271,14 @@
   const cleanLog = (raw) => {
     const d = { ...raw };
     d.type = txt(d.type) || "note";
-    d.date = realDate(d.date) ? d.date : "";
-    const sk = num(d.sortKey); d.sortKey = sk != null ? sk : d.date ? dnum(d.date) : 0;
-    ["grams", "preyG", "qty", "price", "count", "fee"].forEach((k) => { if (k in d && d[k] !== "" && num(d[k]) == null) delete d[k]; });
+    // other date shapes are read ("12/20/2026" is Dec 20); one that can't be read is "" here (no date: left out of due
+    // dates), and the stored entry keeps its text
+    if (d.date != null && d.date !== "" && !realDate(d.date)) d.dateText = txt(d.date);
+    d.date = readDate(d.date);
+    const sk = typeof d.sortKey === "number" && isFinite(d.sortKey) ? d.sortKey : null; d.sortKey = sk != null ? sk : d.date ? dnum(d.date) : 0;
+    ["grams", "preyG", "qty", "price", "count", "fee", "rh", "tempF", "doseMl", "lengthIn"].forEach((k) => { if (k in d && d[k] !== "" && d[k] != null) { const n = num(d[k]); if (n == null) delete d[k]; else d[k] = n; } });
+    // the dashboard card's "In Sections" shed
+    if (d.type === "shed" && d.quality === "sections") d.quality = "pieces";
     ["animalId", "item", "kind", "freezerItem", "prey", "quality", "what", "cat", "buyer", "note", "care", "bulb", "phase"].forEach((k) => { if (k in d && d[k] != null && typeof d[k] !== "string") d[k] = txt(d[k]); });
     return d;
   };
@@ -224,15 +286,24 @@
     const a = { ...raw };
     ["species", "sex", "prey", "freezerItem", "morph", "hets", "enclosure", "notes", "acquired", "added", "hatched", "source", "lineage"].forEach((k) => { if (k in a) a[k] = txt(a[k]); });
     a.id = txt(a.id) || `uid:${it.uid}`;
-    const fd = num(a.feedDays); a.feedDays = fd != null && fd > 0 && fd <= 3650 ? Math.round(fd) : "";
+    const fd = readDays(a.feedDays); a.feedDays = fd != null && fd > 0 && fd <= 3650 ? Math.round(fd) : "";
+    // D9: old text read for every feature; the stored text stays as typed (rapp's Edit keeps it unless that box changes)
+    ["acquired", "hatched", "added", "qSince", "archivedOn"].forEach((k) => { if (typeof a[k] === "string" && a[k] && !realDate(a[k])) { const r = readDate(a[k]); if (r) a[k] = r; } });
+    if (a.sex && sexOf(a.sex)) a.sex = sexOf(a.sex);
+    { const q = num(a.qDays); a.qDays = q != null && q > 0 && q <= 3650 ? Math.round(q) : a.qDays === "" || a.qDays == null ? "" : txt(a.qDays); }
     a.archived = !!a.archived; a.noFeedTracking = !!a.noFeedTracking;
     a.group = groupOf(a); a.feedMode = feedModeOf(a); if (a.feedMode === "none") a.noFeedTracking = true;
     a.tgt = a.tgt && typeof a.tgt === "object" && !Array.isArray(a.tgt) ? a.tgt : {};
     a.care = a.care && typeof a.care === "object" && !Array.isArray(a.care) ? a.care : {};
     a.careOwn = cleanOwn(a.careOwn);
     ["guide", "stage", "sched"].forEach((k) => { a[k] = txt(a[k]); });
+    if (a.stage && !STAGE[a.stage]) a.stage = stageOf(a.stage) || a.stage;
+    if (Object.keys(a.tgt).some((k) => typeof a.tgt[k] === "string" || Array.isArray(a.tgt[k]))) { a.tgt = { ...a.tgt }; TGT.forEach(([k]) => { if (k in a.tgt && a.tgt[k] != null && !Array.isArray(a.tgt[k])) { const r = readRange(a.tgt[k]) || (num(a.tgt[k]) != null ? [num(a.tgt[k]), num(a.tgt[k])] : null); if (r) a.tgt[k] = r; } }); }
+    // the first dashboard card's text boxes (Day Temps "88-90°F", Humidity "55-65%") give targets when none are set
+    [["tDay", "tempDay"], ["tNight", "tempNight"], ["rhDay", "humidity"]].forEach(([k, f]) => { if (!rangeOf(a.tgt, k) && typeof a[f] === "string") { const r = readRange(a[f]); if (r) { a.tgt = { ...a.tgt, [k]: r }; a.tgtFromText = (a.tgtFromText || []).concat(k); } } });
+    if (Object.values(a.care).some((x) => typeof x === "string")) a.care = Object.fromEntries(Object.entries(a.care).map(([k, x]) => [k, typeof x === "string" ? readDays(x) : x]));
     a.arrival = cleanArrival(a.arrival);
-    a.preyPct = Array.isArray(a.preyPct) && a.preyPct.length === 2 && a.preyPct.every((n) => num(n) != null && +n > 0) && +a.preyPct[0] <= +a.preyPct[1] ? a.preyPct.map(Number) : null;
+    { const r = readRange(a.preyPct); a.preyPct = r && r[0] > 0 ? r : null; }
     return a;
   };
 
@@ -242,7 +313,7 @@
     const st = opts.settings || {};
     const feedDay = Number.isInteger(+st.feedDay) && +st.feedDay >= 0 && +st.feedDay <= 6 ? +st.feedDay : -1;
     const retryDays = num(st.retryDays) > 0 ? Math.round(num(st.retryDays)) : 4;
-    const payAnchor = realDate(st.payday) ? st.payday : "", payEvery = num(st.payEvery) >= 7 && num(st.payEvery) <= 31 ? Math.round(num(st.payEvery)) : 14;
+    const payAnchor = readDate(st.payday), payEvery = num(st.payEvery) >= 7 && num(st.payEvery) <= 31 ? Math.round(num(st.payEvery)) : 14;
     const payWd = feedDay >= 0 ? feedDay : 6;
     const payNext = payAnchor ? payFeedOnOrAfter(today, payAnchor, payEvery, payWd) : "";
     const md = maintOf(st);
@@ -251,7 +322,8 @@
     const animals = (lists.animals || []).map((it) => {
       const a = cleanAnimal(P(it.description), it); a.uid = it.uid; a.name = txt(it.summary) || "?";
       const mine = logs.filter((l) => l.d.animalId === a.id);
-      const last = (t) => { for (let i = mine.length - 1; i >= 0; i--) if (t.includes(mine[i].d.type)) return mine[i]; return null; };
+      // (an entry whose date can't be read is left out of due dates)
+      const last = (t) => { for (let i = mine.length - 1; i >= 0; i--) if (t.includes(mine[i].d.type) && mine[i].d.date) return mine[i]; return null; };
       const lastOffer = last(["feed", "refuse"]), lastFeed = last(["feed"]), lastBlue = last(["blue"]), lastShed = last(["shed"]);
       const weights = mine.filter((l) => l.d.type === "weight" && num(l.d.grams) > 0).map((l) => ({ date: l.d.date, g: +l.d.grams, uid: l.uid }));
       const brum = a.archived ? { now: null, past: brumOf(mine, weights, today).past } : brumOf(mine, weights, today);
@@ -459,7 +531,7 @@
     });
     fz.filter((f) => f.low).forEach((f) => todayRows.push({ kind: "freezer", state: f.empty ? "late" : "warn", f, text: f.empty ? `${f.name}: None Left` : `${f.name}: ${f.count} Left${f.weeks != null ? ` (About ${Math.max(0, Math.floor(f.weeks))} ${Math.floor(f.weeks) === 1 ? "Week" : "Weeks"})` : ""}`, rank: 2 }));
     // supplies: Low / Out, and anything expiring within 14 days (or expired)
-    const supplies = (lists.supplies || []).map((it) => { const d = P(it.description); return { ...d, uid: it.uid, id: txt(d.id) || `uid:${it.uid}`, name: titleCase(txt(d.name) || txt(it.summary) || "?"), level: ["ok", "low", "out"].includes(d.level) ? d.level : "ok", expires: realDate(d.expires) ? d.expires : "" }; })
+    const supplies = (lists.supplies || []).map((it) => { const d = P(it.description); return { ...d, uid: it.uid, id: txt(d.id) || `uid:${it.uid}`, name: titleCase(txt(d.name) || txt(it.summary) || "?"), level: ["ok", "low", "out"].includes(d.level) ? d.level : "ok", expires: readExpiry(d.expires), expiresText: realDate(d.expires) ? "" : txt(d.expires) }; })
       .map((x) => ({ ...x, expIn: x.expires ? daysBetween(today, x.expires) : null })).sort((x, y) => x.name.localeCompare(y.name));
     supplies.forEach((x) => {
       if (x.level !== "ok") todayRows.push({ kind: "supply", state: x.level === "out" ? "late" : "warn", sup: x, text: x.level === "out" ? `${x.name}: Out` : `${x.name}: Running Low`, rank: 2 });
@@ -571,5 +643,5 @@
     return { ...r, steps, count: n, total: steps.length, allDone: all, doneOn: all ? steps.map((s) => s.doneOn).sort().pop() : "", late: !all && steps.some((s) => !s.done && s.dueDate && s.dueDate < today) };
   }
 
-  return { BULB_TYPES, BULB_MAX, BULB_SOON, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
+  return { BULB_TYPES, BULB_MAX, BULB_SOON, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, readNum, readRange, readDate, readDays, readExpiry, sexOf, stageOf, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
 });

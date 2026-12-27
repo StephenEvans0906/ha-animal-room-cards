@@ -199,6 +199,44 @@
     catch (e) { doc.photosError = String((e && e.message) || e); }
     return doc;
   }
+  // Keep Lines Pure, checked over whole lists (a restore, and after a sync: an older phone has no line checks, D9 #33):
+  // → [{bin, key, kind: "lines" | "split" | "buy", what}] for bins with two lines in the name or Line box, a split between two
+  // species or lines, and a purchase into a bin of another species or line
+  function lineIssues(binsIn, logIn) {
+    const LG = window.IsopodLogic || {}, fold = LG.nameFold || ((n) => String(n || "").toLowerCase().replace(/\s+/g, " ").trim());
+    const P = (it) => { try { const d = JSON.parse((it && it.description) || ""); return d && typeof d === "object" ? d : {}; } catch (e) { return {}; } };
+    const out = [], byName = new Map(binsIn.map((b) => [b.summary, P(b)]));
+    for (const b of binsIn) { const d = P(b); if (!(LG.isMixed && LG.isMixed(d)) && ((LG.twoLines && (LG.twoLines(d.line) || LG.twoLines(d.gen))) || (LG.twoNames && LG.twoNames(b.summary)))) out.push({ bin: b.summary, key: `lines:${b.summary}`, kind: "lines" }); }
+    const sp = (n) => String(n || "").replace(/\s*#\d+$/, "").replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
+    const halves = new Map(), ents = (logIn || []).map(P);
+    for (const e of ents) if (e.type === "event" && e.pair && ["Split", "Split In"].includes(e.event)) halves.set(`${e.pair}\u0001${e.event}`, e.species);
+    for (const [k, from] of halves) {
+      if (!k.endsWith("\u0001Split")) continue;
+      const to = halves.get(k.replace(/\u0001Split$/, "\u0001Split In")); if (to == null || to === from) continue;
+      const a = byName.get(from) || {}, b = byName.get(to) || {};
+      if (LG.isMixed && LG.isMixed(b)) continue; // (a Mixed Bin takes any split in)
+      const other = (a.kind === "springtail") !== (b.kind === "springtail") || (a.guide && b.guide ? a.guide !== b.guide : sp(from) !== sp(to)) || (a.line && b.line && fold(a.line).replace(/^line /, "") !== fold(b.line).replace(/^line /, ""));
+      if (other) out.push({ bin: to, key: `split:${k}`, kind: "split", what: from });
+    }
+    for (const e of ents) {
+      if (e.type !== "event" || e.event !== "Bought" || !e.species || !e.what || !["", undefined, "Isopods"].includes(e.cat) || !byName.has(e.species)) continue;
+      const d = byName.get(e.species); if (LG.isMixed && LG.isMixed(d)) continue;
+      const k = LG.buyCheck ? LG.buyCheck(e.species, d, e.what, binsIn.map((b) => b.summary)) : { ok: true };
+      if (!k.ok) out.push({ bin: e.species, key: `buy:${e.id || e.sortKey || e.what}`, kind: "buy", what: e.what });
+    }
+    return out;
+  }
+  // after a sync brought the other phone's changes: say once, plainly, which colonies got another species or line
+  function syncLineCheck() {
+    let seen; try { seen = new Set(JSON.parse(pref("lineWarned") || "[]")); } catch (e) { seen = new Set(); }
+    const fresh = lineIssues(store.lists.tanks || [], store.lists.log || []).filter((x) => !seen.has(x.key));
+    if (!fresh.length) return "";
+    fresh.forEach((x) => seen.add(x.key)); pref("lineWarned", JSON.stringify([...seen].slice(-500)));
+    const said = [...new Set(fresh.map((x) => x.kind === "lines" ? `${x.bin} Has Two Lines In Its Name Or Line Box` : `${x.bin} Got ${x.what} (${x.kind === "split" ? "A Split" : "A Purchase"})`))];
+    const msg = `⚠️ After The Sync, ${said.slice(0, 3).join("; ")}${said.length > 3 ? `; And ${said.length - 3} More` : ""}. Another Phone Without Line Checks Did This: Check Those Colonies And Update That Phone.`;
+    toast({ message: msg, duration: 15000 });
+    return msg;
+  }
   // → {ok, parsed (FishStore.parseBackup's result), counts} or {ok:false, error}
   function readBackup(text, opts = {}) {
     let doc; try { doc = JSON.parse(String(text || "").replace(/^\uFEFF/, "")); } catch (e) { return { ok: false, error: `That file isn't a ${BRAND} backup (it can't be read).` }; }
@@ -209,7 +247,7 @@
     const asItem = (x) => (x && typeof x === "object" && typeof x.description !== "string" && x.data && typeof x.data === "object" ? { summary: x.summary, status: x.status, description: JSON.stringify(x.data) } : x);
     for (const [k, n] of Object.entries(LIST_OF)) { if (doc.lists[k] != null && !Array.isArray(doc.lists[k])) return { ok: false, error: `The backup's ${k} list is damaged.` }; lists[n] = (doc.lists[k] || []).map(asItem); }
     // the Store's own checks (ids, dates, damaged records): it reads its own format, so the lists are handed over in it
-    const parsed = FishStore.parseBackup(JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: 1, exported: doc.made || null, lists }));
+    const parsed = FishStore.parseBackup(JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: 1, exported: doc.made || null, lists }), { keepOld: true });
     if (!parsed.ok) return { ok: false, error: parsed.error };
     // bin names come back whole: the Store cuts a name at 200 characters, and Leaflitter points at a bin by its name, so
     // a cut name lost the bin's log and two long names became one (Duet D2 L0). The typed name is capped at 200 now.
@@ -229,6 +267,8 @@
     }
     const warn = [], byName = new Map(binsIn.map((b) => [b.summary, P(b)]));
     const nLines = binsIn.filter((b) => { const d = P(b); return (LG.twoLines && (LG.twoLines(d.line) || LG.twoLines(d.gen))) || (LG.twoNames && LG.twoNames(b.summary)); }).length;
+    const nBuys = lineIssues(binsIn, (parsed.lists && parsed.lists.log) || []).filter((x) => x.kind === "buy").length;
+    if (nBuys) warn.push(`${nBuys} ${nBuys === 1 ? "Purchase Put" : "Purchases Put"} Another Species Or Line Into A Colony: Check Those Colonies`);
     if (nLines) warn.push(`${nLines} ${nLines === 1 ? "Colony Has" : "Colonies Have"} Two Lines In Its Line Box Or Name: Give Each Line Its Own Bin`);
     const sp = (n) => String(n || "").replace(/\s*#\d+$/, "").replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
     const halves = new Map();
@@ -495,6 +535,7 @@
     if (name === "pro") return proSheet();
     if (name === "storage") return dataSheet();
     if (name === "privacy") return privacySheet();
+    if (name === "whatsnew") { startUpdates(); return AUL ? AUL.openList().catch(() => toast("⚠️ Couldn't Open What's New")) : toast("⚠️ Couldn't Open What's New"); }
     if (name === "feedback") return feedback();
     if (name === "samples") return samples();
     if (name === "samplesclear") return clearSamples();
@@ -521,7 +562,7 @@
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
   }
-  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), maint, maintSave, action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead, sheet, closeSheet, openLink: (u) => openLink(u), info, restore, readBackup, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), maint, maintSave, action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead, sheet, closeSheet, openLink: (u) => openLink(u), info, restore, readBackup, lineIssues, syncLineCheck, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
@@ -676,6 +717,8 @@
   // Android Back: the app's sheet, then a card popup (its own Back history), then the Log sheet / other tabs, then leave
   if (P.App && P.App.addListener) {
     P.App.addListener("backButton", (e) => {
+      if (AU && AU.isBlocked()) { if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp(); return; } // Update Required
+      if (AUL && AUL.back()) return; // What's New (the card or the list)
       // the Pet Sitter Sheet covers everything: it closes first (keeping what was typed)
       if (window.IsoSitter && IsoSitter.back()) return;
       if (sheetOpen()) { closeSheet(); return; }
@@ -687,7 +730,7 @@
       if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp();
     });
     P.App.addListener("appUrlOpen", (ev) => { try { openLink(ev && ev.url); } catch (e) { /* not a label link */ } });
-    P.App.addListener("resume", () => { weeklyReset(); render(); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
+    P.App.addListener("resume", () => { weeklyReset(); render(); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
   }
   // a new day while the app stays open: Today and the widget follow
   let day = new Date().toDateString();
@@ -702,10 +745,38 @@
     if (store.lists.tanks.some((x) => !isSampleIt(x))) pref("hintFirst", "1"); // a phone with colonies already never sees first-run hints
     startCard();
     startPhotoFiles();
+    startUpdates();
     /*@test*/loadLink();/*@end-test*/
     // opened from a bin label's QR code (leaflitter://colony/<id>): that colony
     try { const l = P.App && P.App.getLaunchUrl ? await P.App.getLaunchUrl() : null; if (l && l.url) openLink(l.url); } catch (e) { /* no launch link */ }
   })();
+  // Store updates (a banner when the store has a newer version, Update Required below the minimum) and What's New
+  // (lib/appupdate.js from app/www/appupdate.js; tests 3130-3149): store builds only; More → What's New on any build
+  let AU = null, AUL = null;
+  function startUpdates() {
+    if (AUL || !window.AppUpdate) return;
+    let ai = null;
+    const realCount = () => store.lists.tanks.filter((x) => !isSampleIt(x)).length;
+    AUL = window.AppUpdate.create({
+      app: "leaflitter", name: CFG.appName,
+      store: () => (!native || TEST ? null : IOS || (CFG.build && CFG.build.store === "ios") ? "ios" : CFG.build && CFG.build.store === "play" ? "play" : null),
+      version: async () => { if (!ai && P.App && P.App.getInfo) ai = await P.App.getInfo(); return ai && ai.version; },
+      ids: () => ({ package: (ai && ai.id) || CFG.appId }),
+      http: P.CapacitorHttp ? (url, ms) => P.CapacitorHttp.request({ url, method: "GET", headers: { Accept: "application/json" }, connectTimeout: ms, readTimeout: ms }) : null,
+      notes: () => fetch("whatsnew.json").then((r) => r.json()),
+      toast: (m) => toast(m),
+      open: async (url) => { if (P.Browser && P.Browser.open) await P.Browser.open({ url }); else (window.__openUrl || ((u) => { window.open(u, "_blank", "noopener"); }))(url); },
+      busy: () => !realCount() || sheetOpen() || !!(window.IsoSitter && IsoSitter.isOpen()) || !!(card && card._state && (card._state.open || card._state.modal)),
+      hasData: () => realCount() > 0,
+      exportData: async () => {
+        const doc = await backupFile();
+        const ok = await shareFile(`${BRAND.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-backup-${localDay()}.json`, JSON.stringify(doc, null, 1), "application/json");
+        return ok ? "Backup Ready To Save" : null;
+      },
+      colors: { bg: "#140b06", card: "#2e1f14", fg: "#e9e2cf", muted: "#b8ac98", accent: "#b9eaa0", onAccent: "#140b06" },
+    });
+    if (native && !TEST) { AU = AUL; AU.start().catch(() => {}); }
+  }
   // a bin label's link (isolabel.js): leaflitter://colony/<bin id> → that colony's page; another link is left alone
   function openLink(u) {
     const id = ARC.ISOLABEL ? ARC.ISOLABEL.idFromUrl(u) : "";
@@ -755,7 +826,7 @@
   /*@test*/
   function loadLink() {
     if (LINK || !TEST || IOS) return;
-    const done = () => { if (!LINK && window.LeaflitterLink) { LINK = window.LeaflitterLink.attach({ store, local, card: () => card, toast, render, hasSamples, changed: () => { widgetSoon(); remSoon(); } }); render(); } };
+    const done = () => { if (!LINK && window.LeaflitterLink) { LINK = window.LeaflitterLink.attach({ store, local, card: () => card, toast, render, hasSamples, changed: () => { widgetSoon(); remSoon(); setTimeout(syncLineCheck, 2500); /* (after the sync's own "✅ Synced" toast) */ } }); render(); } };
     if (window.LeaflitterLink) return done();
     if (window.__noLinkFile) return;
     const el = document.createElement("script"); el.src = "link.js"; el.onload = done; el.onerror = () => {}; document.head.appendChild(el);
