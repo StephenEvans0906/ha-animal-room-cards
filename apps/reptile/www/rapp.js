@@ -153,12 +153,14 @@
   // ---------- toast ----------
   let toastT = null, undoFn = null, goFn = null;
   // act (optional): a second button {label, fn}, e.g. the add toast's "Arrival Checklist"
-  // the toast's room, whatever shows or hides it: --toasth (a sheet starts below the toast, which sits at the top while one is
-  // open), --toastlift (the Log button rises over it), --arc-overlay-bottom (the Pet Sitter Sheet's end clears it)
+  // the toast's room, whatever shows or hides it: --toasth (a sheet ends above the toast, which stays at the bottom while one
+  // is open), --toastlift (only then: what sits at the bottom rises over it), --arc-overlay-bottom (the Pet Sitter Sheet's end clears it)
   function fitToast() {
     const t = $("toast"); if (!t) return;
+    // (the shared kit's .k-toast: just above + Log; with a sheet open it stays at the bottom, .k-low, under the sheet)
+    const low = !!D.querySelector(".overlay"); t.classList.toggle("k-low", low);
     const on = !t.classList.contains("hidden"), r = t.getBoundingClientRect(), st = D.documentElement.style, h = on ? Math.ceil(r.height) + 8 : 0;
-    st.setProperty("--toasth", `${h}px`); st.setProperty("--toastlift", `${h}px`);
+    st.setProperty("--toasth", `${h}px`); st.setProperty("--toastlift", `${low ? h : 0}px`);
     st.setProperty("--arc-overlay-bottom", `${on ? Math.max(0, Math.ceil(W.innerHeight - r.top) + 8) : 0}px`);
   }
   function toast(msg, undo, act) {
@@ -2620,6 +2622,8 @@
   W.__reptileToast = toast; // (the app kit tests show a toast with it: test/kit-rig.js)
   $("toastact").addEventListener("click", () => { const f = undoFn; undoFn = null; $("toast").classList.add("hidden"); if (f) f(); });
   if ($("toastgo")) $("toastgo").addEventListener("click", () => { const f = goFn; goFn = null; $("toast").classList.add("hidden"); if (f) f(); });
+  // a tap on the message (not its buttons) puts it away, as in Siphon and Leaflitter (the shared kit's toast)
+  $("toast").addEventListener("click", (e) => { if (e.target.closest && e.target.closest("button")) return; clearTimeout(toastT); $("toast").classList.add("hidden"); undoFn = null; goFn = null; });
 
   // large text (Android font size up to 200%): when the screen is under ~21 lines of text wide, "bigtext" stacks the
   // two-column parts (facts, form rows, the studio row) and lets tabs wrap, so no word is ever cut in half
@@ -2643,6 +2647,7 @@
   async function start(backend) {
     fitText(); W.addEventListener("resize", () => { fitText(); fitNav(); fitToast(); });
     if (W.MutationObserver && $("toast")) new W.MutationObserver(fitToast).observe($("toast"), { attributes: true, attributeFilter: ["class"], childList: true, subtree: true, characterData: true });
+    if (W.MutationObserver && $("sheethost")) new W.MutationObserver(fitToast).observe($("sheethost"), { childList: true }); // (a sheet opening or closing moves the toast: .k-low)
     D.title = CFG.appName;
     db = await S.open(backend);
     if (W.ReptileFeeders && !FD) FD = W.ReptileFeeders.attach({ M, esc, ui, get db() { return db; }, run, stamp, today, sh, acts, openSheet, closeSheet, toast, val, pressed, sheetErr, numIn, dateIn, changed, anyChanged });

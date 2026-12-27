@@ -245,6 +245,7 @@
     #appnav button { flex: none; min-height: 72px; padding: 6px 2px 8px; }
     #appnav .npill { width: 56px; }
     body.app .toast { left: calc(var(--navw) + 12px); }
+    body.app .k-toast:not(.k-low) { bottom: calc(var(--ib) + 16px + 56px + 12px); } /* (no bottom bar: just above + Log) */
   }
   /* the snackbar: above the bottom bar (or the screen's foot on a full-screen page), light on dark */
   /* the toast never takes a tap meant for what's under it: only its button (Undo, Report) answers */
@@ -252,11 +253,8 @@
   body.app .shic { display: inline-flex; vertical-align: -4px; margin-right: 8px; } body.app .shic svg { width: 20px; height: 20px; }
   body.app .toast { pointer-events: none; } body.app .toast #toastact, body.app .toast #toastact2 { pointer-events: auto; }
   #toastact, #toastact2 { position: relative; } #toastact::before { content: ""; position: absolute; top: -4px; right: 0; bottom: -4px; left: 0; } #toastact2::before { content: ""; position: absolute; top: -4px; right: 0; bottom: -4px; left: 0; } /* (Undo: 48px to tap, drawn 40px) */
-  body.app .toast { bottom: calc(var(--navh) + 12px + var(--ib)); background: #dcebec; color: #0a181e; border: 0; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.45); min-height: 48px; padding: 6px 8px 6px 16px; }
-  body.app.navcover .toast { bottom: calc(16px + var(--ib)); }
-  body.app .toast .tico { display: inline-block; vertical-align: -4px; margin-right: 8px; color: #0b5e57; }
-  body.app .toast .temoji { display: none; }
-  body.app .toast button { border: 0; color: #00675e; font-weight: 700; min-height: 48px; background: transparent; }
+  /* (the snackbar itself is the shared kit's .k-toast: apps/shared/appkit.js; it starts with its emoji, as in the other two apps) */
+  body.app .toast .tico { display: none; }
   /* More: a list of settings screens; each screen shows its own cards */
   body.app main#dataview { max-width: 640px; padding: 0 0 calc(var(--navh) + 32px + var(--ib)); }
   body.app #dataview > header { position: sticky; top: 0; z-index: 5; background: var(--a-bg); margin: 0; min-height: 64px; padding: var(--it) 4px 0 16px; gap: 4px; }
@@ -564,7 +562,7 @@
   <div id="si_body"></div>
 </div></div>
 <nav id="appnav" class="hidden" aria-label="Siphon"></nav>
-<div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toasttext"></span><button id="toastact" class="hidden"></button><button id="toastact2" class="hidden"></button></div>
+<div id="toast" class="toast k-toast hidden" role="status" aria-live="polite"><span id="toasttext"></span><button id="toastact" class="hidden"></button><button id="toastact2" class="hidden"></button></div>
 <!-- card/ is copied from ../../cards by `npm run card` (and in the APK build); it's the same code the HA dashboard runs -->
 <script>window.ARC_DEVICE_DATES = true; // dates follow this phone's clock, like app/www/fishlogic.js
 window.SIPHON_FEEDBACK_EMAIL = "siphon.app.help@gmail.com"; // Send Feedback on the Phone Data page</script>

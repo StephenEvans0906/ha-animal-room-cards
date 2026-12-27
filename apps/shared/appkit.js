@@ -6,8 +6,8 @@
 //   - mount(root): adopts css into a shadow root or a document, once per root (a constructable stylesheet; an older
 //     WebView gets a <style> tag at the end instead). The document is mounted as soon as this file loads.
 //   - icon(name): a 24px line icon (<svg>) for the kit's parts (tab bar, header buttons, edit / delete).
-// Copied by each app's builder: app/scripts/copy-card.js → app/www/card/appkit.js, apps/reptile/scripts/configure.js →
-// apps/reptile/www/appkit.js, apps/isopod/scripts/build.js → apps/isopod/www/lib/appkit.js. Edit only this file.
+// Copied by each app's builder: Siphon's copy-card.js → www/card/appkit.js, Corkbark's configure.js → www/appkit.js,
+// Leaflitter's build.js → www/lib/appkit.js. Edit only this file (apps/shared/appkit.js).
 (function () {
   "use strict";
   const W = typeof window !== "undefined" ? window : null;
@@ -26,7 +26,24 @@
   --k-font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }`;
 
-  const css = FIXED;
+  // ---------- toast (step 2): Corkbark's dark snackbar with an Undo text button, at the bottom just above the + Log button
+  // (64 tab bar + 16 + 56 FAB + 12), never over it. .k-low: a sheet or a full-screen page is open (no tab bar, no FAB): the
+  // toast sits at the very bottom and the sheet ends above it (each app's --toasth / --arc-overlay-bottom); it never jumps
+  // to the top. A tap on the message puts it away (each app's own handler); the buttons are 48px text buttons.
+  const TOAST = `
+.k-toast { position: fixed; left: calc(12px + var(--il, 0px)); right: calc(12px + var(--ir, 0px)); max-width: 560px; margin: 0 auto; box-sizing: border-box;
+  bottom: calc(var(--k-ib) + var(--k-navh) + var(--k-sp4) + var(--k-fabh) + var(--k-sp3)); top: auto;
+  min-height: 56px; padding: 4px 4px 4px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px;
+  border: 0; border-radius: var(--k-r1); background: var(--k-surface-3); color: var(--k-ink); box-shadow: 0 8px 24px rgba(0,0,0,.5);
+  font: 500 15px/1.35 var(--k-font-body); text-align: left; }
+.k-toast.k-low { bottom: calc(var(--k-ib) + var(--k-sp3)); }
+.k-toast > span:first-child { flex: 1 1 14rem; min-width: 0; padding: 8px 0; overflow-wrap: anywhere; }
+.k-toast button { min-height: var(--k-tap); min-width: var(--k-tap); margin: 0 0 0 auto; padding: 0 12px; box-sizing: border-box;
+  border: 0; border-radius: var(--k-r3); background: transparent; color: var(--k-accent); font: 600 15px/1.2 var(--k-font-body); box-shadow: none; }
+.k-toast button + button { margin-left: 0; }
+.k-toast button:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -2px; }`;
+
+  const css = FIXED + TOAST;
 
   // ---------- line icons (24 × 24, stroked in currentColor) ----------
   const P = {

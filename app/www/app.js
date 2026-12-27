@@ -587,6 +587,7 @@
     const cover = !!told.cover && !(told.tpage && isWide());
     document.body.classList.toggle("navcover", cover && navTab !== "more");
     if (cover) $("appnav").setAttribute("inert", ""); else $("appnav").removeAttribute("inert");
+    fitToast(); // (the toast moves down to the bottom while a page covers the bar)
   }
   document.addEventListener("siphon-apptab", (e) => {
     const d = e.detail || {};
@@ -614,10 +615,13 @@
   // popups end above the toast, however tall it is (a long message with Undo is taller than a short one)
   function fitToast() {
     if (!card) return;
-    const t = $("toast"), h = t.classList.contains("hidden") ? 0 : Math.ceil(window.innerHeight - t.getBoundingClientRect().top) + 8;
+    // the snackbar (the shared kit's .k-toast) sits just above + Log; with a page or sheet over the bottom bar it sits at the
+    // very bottom (.k-low) and the page's own button rises over it
+    const t = $("toast"), low = !APPL || document.body.classList.contains("navcover");
+    t.classList.toggle("k-low", low);
+    const h = t.classList.contains("hidden") ? 0 : Math.ceil(window.innerHeight - t.getBoundingClientRect().top) + 8;
     card.style.setProperty("--arc-overlay-bottom", `${Math.max(96, h)}px`);
-    // the main button and a sheet's last row rise above the toast while it shows (it no longer sits over + Log / + Add)
-    const lift = h ? Math.ceil(t.getBoundingClientRect().height) + 8 : 0;
+    const lift = h && low ? Math.ceil(t.getBoundingClientRect().height) + 8 : 0;
     card.style.setProperty("--toastlift", `${lift}px`);
   }
   const hideToast = () => { clearTimeout(toastTimer); $("toast").classList.add("hidden"); fitToast(); };
