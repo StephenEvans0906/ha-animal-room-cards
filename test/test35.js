@@ -27,7 +27,8 @@ fx.cases.forEach((c, i) => {
   const tag = `case ${i} ${JSON.stringify(c)}`;
   // D9 (Stephen, 26 Dec 2026): junk is refused now on both sides (docs/playbook/ha-prompt-2026-12-27-d9-scripts.md,
   // test3172); this recording is from before, when Home Assistant took any price
-  const D9_REFUSED = { 13: "Price Must Be 0 To 1,000,000" };
+  // R7 (docs/playbook/ha-prompt-2026-12-27-r7-siphon.md, test3354): a type the card doesn't have is refused on both sides now
+  const D9_REFUSED = { 13: "Price Must Be 0 To 1,000,000", 15: `Type Must Be One Of: ${[...Object.keys(L.LABEL), "health"].join(", ")}` };
   if (D9_REFUSED[i]) { assert.strictEqual(result.ok, false, tag); assert.strictEqual(result.error, D9_REFUSED[i], tag); return; }
   if (!want.ok) {
     assert.strictEqual(result.ok, false, tag);

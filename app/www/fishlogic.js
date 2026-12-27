@@ -146,8 +146,8 @@
   const okEvery = (v) => { if (typeof v === "number") return Number.isInteger(v) && v >= 0 && v <= 3650; if (typeof v !== "string") return false; const t = v.trim().toLowerCase(); if (OLD_EVERY.includes(t)) return true; const m = /^(every )?(\d{1,4}) ?(d|days?|w|weeks?|mo|months?)?$/i.exec(t); return !!m && +m[2] * (/^w/.test(m[3] || "") ? 7 : /^m/.test(m[3] || "") ? 30 : 1) <= 3650; };
   const GEAR_ACTS = ["Cleaned", "Refilled", "Replaced", "Changed", "Bulb Changed", "Checked", "Serviced", "Done"]; // (the card's GEAR_ACTS)
   const TYPES = [...Object.keys(LABEL), "health"]; // (the card's F_LABEL)
-  // the day after `day` (YYYY-MM-DD): the forms take dates up to tomorrow
-  const nextDay = (day) => { const [y, m, d] = day.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10); };
+  // the day after `day` (YYYY-MM-DD): the forms take dates up to tomorrow (today: the later of the call's clock and this device's)
+  const nextDay = (day) => { const [y, m, d] = String(day).split("-").map(Number), t = new Date(Date.UTC(y, m - 1, d + 1)); return isNaN(t) ? "" : t.toISOString().slice(0, 10); };
   // a real day as YYYY-MM-DD ("12/26/2026" too), or ""
   const dayOf = (v) => { const t = str(v).trim(); let m; if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t))) { const x = `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`; return validDate(x) ? x : ""; } if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(t))) { const x = `${m[3].length === 2 ? `20${m[3]}` : m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`; return validDate(x) ? x : ""; } return ""; };
   // what a tank holds and how tall it is, from its numbers (the app and the dashboard use the card's one size reader)
@@ -387,7 +387,9 @@
     if (!validDate(d)) return { result: { ok: false, error: `⚠️ Not A Real Date: ${d}` }, ops: [] };
     const ev = str(a.type === undefined ? "note" : a.type).toLowerCase().trim();
     // the forms' rules (R7): a date up to tomorrow; a kind the card has
-    if (d > nextDay(localDate(now, opts.tz))) return { result: { ok: false, error: "⚠️ That Date Is In The Future" }, ops: [] };
+    // (the Home Assistant copy, source "ha": the app's own forms check their dates against the phone's day themselves)
+    const lim = opts.source === "ha" ? nextDay(localDate(Math.max(Number(now) || 0, Date.now()), opts.tz)) : "";
+    if (lim && d > lim) return { result: { ok: false, error: "⚠️ That Date Is In The Future" }, ops: [] };
     if (!TYPES.includes(ev)) return { result: { ok: false, error: `Type Must Be One Of: ${TYPES.join(", ")}` }, ops: [] };
     { const c = checkLogArgs(a); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; a = c.a; }
     const tq = str(a.tank).toLowerCase().trim();
@@ -601,7 +603,7 @@
     const nameTaken = (name, but) => tankItems.some((i) => i !== but && (nameKey(i.summary) === nameKey(name) || nameKey((parse(i.description) || {}).name) === nameKey(name)));
     if (a.add) {
       if (cleanName(nm) === "") return { result: { ok: false, error: "Give the tank a name" }, ops: [] };
-      { const c = checkTankChanges(ch, null, localDate(now, opts.tz)); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; ch = c.ch; }
+      { const c = checkTankChanges(ch, null, opts.source === "ha" ? localDate(Math.max(Number(now) || 0, Date.now()), opts.tz) : "9999-12-31"); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; ch = c.ch; }
       if (nameTaken(nm, null)) return { result: { ok: false, error: `${nm} already exists` }, ops: [] };
       // the id comes from the name; a name with no a-z or 0-9 still gets one, and no two tanks share an id
       const newId = makeTankId(tankItems, nm, now);
@@ -614,7 +616,7 @@
     if (match.length !== 1) return { result: { ok: false, error: tankError(nm, match.map((i) => i.summary)) }, ops: [] };
     const it = match[0];
     const old = parse(it.description) || {};
-    { const c = checkTankChanges(ch, old, localDate(now, opts.tz)); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; ch = c.ch; }
+    { const c = checkTankChanges(ch, old, opts.source === "ha" ? localDate(Math.max(Number(now) || 0, Date.now()), opts.tz) : "9999-12-31"); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; ch = c.ch; }
     const newname = str(ch.name || it.summary).trim();
     if (ch.name && cleanName(newname) === "") return { result: { ok: false, error: "Give the tank a name" }, ops: [] };
     if (ch.name && nameTaken(newname, it)) return { result: { ok: false, error: `${newname} already exists` }, ops: [] };

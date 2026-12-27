@@ -96,6 +96,8 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
     assert.strictEqual(run(ls, L.fishLog, { tank: "t", type: "count", what: "Guppy", count: "0" }).result.summary, "2026-12-15 · T · Count · Guppy · 0");
     for (const type of ["loss", "sale", "added", "birth"]) for (const count of [0, undefined, ""]) {
       const z = run(ls, L.fishLog, { tank: "t", type, what: "Guppy", count });
+      // (R7, test3354: a Sale of 0 is refused, as in the forms)
+      if (type === "sale" && count === 0) { assert.strictEqual(z.result.error, "Count Must Be 1 To 100,000"); continue; }
       assert.ok(z.result.ok); assert.strictEqual(z.ops.length, 1, `${type} ${count} changes no tank`);
       assert.ok(!z.result.summary.endsWith(" · 0")); assert.deepStrictEqual(entry(z).fx, { tank: "t" }, "changed nothing");
     }

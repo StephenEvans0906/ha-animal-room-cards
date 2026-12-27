@@ -15,13 +15,14 @@ const T0 = { id: "br", name: "Black Rose", group: "Fish", wcDays: 7, volume: 20,
   equipmentList: [{ name: "Canister", kind: "canister", every: 30, act: "Polished", added: "abc" }],
   waterParams: [{ k: "ph", lo: 6.5, hi: 7.5 }, { k: "ph2", name: "pH Probe", lo: "6,5" }], plants2: [{ name: "Java Fern" }], quarantine: "abc", updated: 1, v: 1 };
 const lists = () => ({ tanks: [{ uid: "u-br", summary: "Black Rose", status: "needs_action", description: J(T0) }], log: [], supplies: [], deleted: [] });
-const log = (a) => FL.fishLog(lists(), { tank: "Black Rose", date: "2026-12-20", ...a }, { now: NOW, tz: -420 }).result;
-const upd = (ch) => FL.fishTankUpdate(lists(), { tank: "Black Rose", changes: ch }, { now: NOW, tz: -420 }).result;
+const log = (a) => FL.fishLog(lists(), { tank: "Black Rose", date: "2026-12-20", ...a }, { now: NOW, tz: -420, source: "ha" }).result;
+const upd = (ch) => FL.fishTankUpdate(lists(), { tank: "Black Rose", changes: ch }, { now: NOW, tz: -420, source: "ha" }).result;
 const no = (r, msg) => { assert.strictEqual(r.ok, false, J(r)); assert.strictEqual(r.error, msg); };
 const yes = (r) => assert.ok(r.ok, J(r));
 // fish_log
 no(log({ type: "wc", pct: 30, date: "2027-03-01" }), "⚠️ That Date Is In The Future");
 yes(log({ type: "wc", pct: 30, date: "2026-12-21" })); // (tomorrow is fine, as in the forms)
+assert.ok(FL.fishLog(lists(), { tank: "Black Rose", type: "wc", pct: 30, date: "2027-03-01" }, { now: NOW }).result.ok, "the app's own call: its forms check dates");
 no(log({ type: "xyz" }), "Type Must Be One Of: wc, topoff, test, loss, birth, filter, dose, sale, count, added, note, trim, molt, berried, expense, feed, treat, spawn, fry, health");
 yes(log({ type: "health", what: "Otos" }));
 no(log({ type: "expense", what: "Food", count: 0, price: 5 }), "Count Must Be 1 To 100,000");
