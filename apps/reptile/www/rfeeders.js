@@ -34,7 +34,7 @@
     (Array.isArray(list) ? list : []).forEach((c) => {
       if (!c || typeof c !== "object" || typeof c.id !== "string" || !c.id || seen.has(c.id)) return;
       seen.add(c.id);
-      out.push({ ...c, name: str(c.name) || kindOf(c.kind)[1], kind: kindOf(c.kind)[0], started: realDate(c.started) ? c.started : "", restart: days(c.restart), care: days(c.care), level: LEVELS.some((l) => l[0] === c.level) ? c.level : "ok", lastCare: realDate(c.lastCare) ? c.lastCare : "" });
+      out.push({ ...c, name: str(c.name) || kindOf(c.kind)[1], kind: kindOf(c.kind)[0], started: realDate(c.started) ? c.started : RMOD().readDate(c.started), restart: days(c.restart), care: days(c.care), level: LEVELS.some((l) => l[0] === c.level) ? c.level : "ok", lastCare: realDate(c.lastCare) ? c.lastCare : "" });
     });
     return out;
   }
@@ -90,7 +90,12 @@
     const list = () => clean(R.db.settings.cultures);
     const views = () => { const td = R.today(), md = M.maintOf(R.db.settings); return build(R.db.settings.cultures, td, md ? (d, last, ev) => M.maintSnap(d, md, { today: td, lastDone: last, every: ev }) : null); };
     const find = (id) => list().find((c) => c.id === id);
-    const write = (fn) => { const l = list(); const r = fn(l); if (r && r.error) return r; R.db.settings.cultures = l; return r; };
+    // (R7: a culture the change didn't touch is written back exactly as it was stored: "12/01/2026", "fruit flies #1")
+    const write = (fn) => {
+      const raw = Array.isArray(R.db.settings.cultures) ? R.db.settings.cultures : [], l = list(), was = new Map(l.map((c) => [c.id, JSON.stringify(c)]));
+      const r = fn(l); if (r && r.error) return r;
+      R.db.settings.cultures = l.map((c) => (was.get(c.id) === JSON.stringify(c) && raw.find((o) => o && o.id === c.id)) || c); return r;
+    };
     const pretty = (d) => M.pretty(d, R.today());
     const sub = (c) => [
       c.started ? `Started ${pretty(c.started)}${c.age != null && c.age > 0 ? ` (${plural(c.age, "Day")})` : ""}` : "",
@@ -119,14 +124,19 @@
     }
     function save(s) {
       const k = R.pressed("cfkind") || "ff", c = s.id ? find(s.id) : null;
+      // R7 (the D9 rule): nothing changed → "No Changes", nothing written; a box left as shown keeps what was stored
+      const same = (id) => !!c && !!R.changed && !R.changed(id);
+      if (c && R.anyChanged && !R.anyChanged()) { R.closeSheet(); R.toast("No Changes"); return false; }
+      const raw = c ? (Array.isArray(R.db.settings.cultures) ? R.db.settings.cultures : []).find((o) => o && o.id === c.id) || {} : {};
       const start = R.dateIn("cf_start"); if (start.err) return R.sheetErr(start.err, "cf_start");
       const rs = R.numIn("cf_restart", "Restart Every", { min: 1, max: 365, int: true }); if (rs.err) return R.sheetErr(rs.err, "cf_restart");
       const cs = R.numIn("cf_care", "Feed / Water Every", { min: 1, max: 365, int: true }); if (cs.err) return R.sheetErr(cs.err, "cf_care");
-      const name = M.titleCase(str(R.val("cf_name"))) || kindOf(k)[1];
+      const name = same("cf_name") ? c.name : M.titleCase(str(R.val("cf_name"))) || kindOf(k)[1];
       if (list().some((o) => o.name.toLowerCase() === name.toLowerCase() && (!c || o.id !== c.id))) return R.sheetErr(`${name} Is Already On The List: Give This One Another Name (Fruit Flies #2)`, "cf_name");
       return R.run(() => write((l) => {
-        const rec = { name, kind: k, started: start.v || R.today(), restart: rs.v, care: cs.v };
-        if (c) { const i = l.findIndex((o) => o.id === c.id); l[i] = { ...l[i], ...rec }; return { msg: `Saved ${name}` }; }
+        const rec = { name, kind: k, started: same("cf_start") && "started" in raw ? raw.started : start.v || R.today(), restart: same("cf_restart") && "restart" in raw ? raw.restart : rs.v, care: same("cf_care") && "care" in raw ? raw.care : cs.v };
+        if (same("cf_name") && "name" in raw) rec.name = raw.name;
+        if (c) { const i = l.findIndex((o) => o.id === c.id); l[i] = { ...l[i], ...raw, ...rec }; return { msg: `Saved ${name}` }; }
         l.push({ id: `cf-${R.stamp().toString(36)}`, ...rec, level: "ok", lastCare: "" });
         return { msg: `Added ${name}` };
       }));

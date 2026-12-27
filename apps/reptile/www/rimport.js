@@ -66,7 +66,7 @@
     if (k === "checkup") { const n = numOrNull(v); return n != null && n > 0 && n <= 120 ? n : null; }
     if (k === "careOwn") {
       if (!Array.isArray(v)) return null;
-      return v.slice(0, 40).filter((c) => isObj(c) && typeof c.k === "string" && /^own_[\w-]{1,40}$/.test(c.k) && typeof c.name === "string")
+      return v.slice(0, 40).filter((c) => isObj(c) && typeof c.k === "string" && /^own_[\w-]{1,40}$/.test(c.k) && typeof c.name === "string" && c.name.trim())
         .map((c) => { const o = { k: c.k, name: c.name.slice(0, 80) }; const n = numOrNull(c.every); if (n != null && n > 0 && n <= 3650) o.every = n; return o; });
     }
     if (k === "careSet") {
@@ -76,6 +76,9 @@
       return o;
     }
     if (typeof v !== "string") return null;
+    // (R7: a feeding mode or life stage the app doesn't have is left out)
+    if (k === "feedMode") { const m = RM(); return m && !m.FEED_MODES.includes(v) ? null : v; }
+    if (k === "stage") { const m = RM(), st = m ? (m.STAGE[v] ? v : m.stageOf(v)) : v; return st || null; }
     return v.slice(0, k === "notes" || k === "guide" ? 4000 : 200);
   }
   // animalItem / logItems: the app's list items ({summary, description}); names: id → name (for mother / father)
@@ -104,8 +107,12 @@
   const T_KEYS = ["tDay", "tNight", "bask", "water"], RH_KEYS = ["rhDay", "rhNight"];
   const TGT_NAME = { tDay: "Day Temp", tNight: "Night Temp", bask: "Basking Temp", water: "Water Temp", rhDay: "Day Humidity", rhNight: "Night Humidity" };
   // entry fields: [min, max, whole number?, the label, the unit]
-  const ENTRY_NUM = { grams: [0.01, 100000, false, "Weight", " g"], preyG: [0.01, 100000, false, "Prey Weight", " g"], count: [0, 100000, true, "How Many", ""], lengthIn: [0.1, 600, false, "Length", " in"], tempF: [-40, 150, false, "Temp", "°F"], rh: [0, 100, false, "Humidity", "%"], days: [1, 365, true, "Course", " Days"], doseMl: [0.001, 1000, false, "Dose", " mL"], good: [0, 500, true, "Good", ""], slugs: [0, 500, true, "Slugs", ""], still: [0, 500, true, "Stillborn", ""], incF: [50, 110, false, "Incubator Temp", "°F"], incRh: [0, 100, false, "Incubator Humidity", "%"] };
+  const ENTRY_NUM = { grams: [0.01, 100000, false, "Weight", " g"], preyG: [0.01, 100000, false, "Prey Weight", " g"], count: [0, 100000, true, "How Many", ""], lengthIn: [0.1, 600, false, "Length", " in"], minutes: [1, 1440, false, "Minutes", " min"], tempF: [-40, 150, false, "Temp", "°F"], rh: [0, 100, false, "Humidity", "%"], days: [1, 365, true, "Course", " Days"], doseMl: [0.001, 1000, false, "Dose", " mL"], good: [0, 500, true, "Good", ""], slugs: [0, 500, true, "Slugs", ""], still: [0, 500, true, "Stillborn", ""], incF: [50, 110, false, "Incubator Temp", "°F"], incRh: [0, 100, false, "Incubator Humidity", "%"] };
   const rNum = (v) => { const m = RM(); return m ? m.num(v) : numOrNull(v); };
+  const B_COUNT = ["clutch", "birth", "hatch", "eggloss"];
+  // text with a year after this one ("2099", "Spring 2099") is in the future (the scripts refuse it, R7)
+  const futureYear = (v, today) => (str(v).match(/\b\d{4}\b/g) || []).some((y) => +y > +String(today).slice(0, 4));
+  const addDaysIso = (s, n) => new Date(Date.parse(s + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
   const show = (v) => { try { return str(v && typeof v === "object" ? JSON.stringify(v) : v).slice(0, 24); } catch (e) { return "?"; } };
   function checkAnimal(animal, raw, today, bad) {
     const name = (k) => ({ feedDays: "Feeds Every", preyPct: "Prey Size", checkup: "Checkup", hatched: "Hatched", sex: "Sex", lengthIn: "Length" })[k] || k;
@@ -114,6 +121,7 @@
     if (animal.sex != null) { const m = RM(), sx = m ? m.sexOf(animal.sex) : ["Male", "Female", "Unknown"].includes(animal.sex) ? animal.sex : ""; if (sx) animal.sex = sx; else { bad.push(`Sex ${show(animal.sex)} Not Used`); delete animal.sex; } }
     if (animal.hatched != null) {
       if (calDate(animal.hatched) && (animal.hatched > today || animal.hatched < "1900-01-01")) { bad.push(`Hatched ${animal.hatched} ${animal.hatched > today ? "Is In The Future" : "Is Too Long Ago"}: Not Used`); delete animal.hatched; }
+      else if (!calDate(animal.hatched) && futureYear(animal.hatched, today)) { bad.push(`Hatched ${show(animal.hatched)} Is In The Future: Not Used`); delete animal.hatched; }
       else if (!calDate(animal.hatched) && /^\d{1,4}[-/.]\d{1,2}(?:[-/.]\d{1,4})?$/.test(animal.hatched)) bad.push(`Hatched ${show(animal.hatched)} Isn't A Date: Kept As Typed`);
     }
     if (animal.tgt) Object.keys(animal.tgt).forEach((k) => {
@@ -122,23 +130,37 @@
       if (!ok) { bad.push(`${TGT_NAME[k]} ${show(v)} Not Used`); delete animal.tgt[k]; }
     });
     const rawCare = isObj(raw.care) ? raw.care : {};
-    if (animal.care) Object.keys(rawCare).forEach((k) => { const n = animal.care[k]; if (n == null || !(n >= 1 && n <= 3650)) { bad.push(`Care Every ${show(rawCare[k])} Days Not Used`); delete animal.care[k]; } });
+    // (a care left blank in the file loses nothing, so it isn't listed, R7)
+    if (animal.care) Object.keys(rawCare).forEach((k) => { const n = animal.care[k]; if (n == null || !(n >= 1 && n <= 3650)) { if (rawCare[k] != null && rawCare[k] !== "") bad.push(`Care Every ${show(rawCare[k])} Days Not Used`); delete animal.care[k]; } });
+    // a care start in the future would put the care off for years (R7: "2099-01-01")
+    if (animal.careSet) Object.keys(animal.careSet).forEach((k) => { if (animal.careSet[k] > today) { bad.push(`Care Start ${animal.careSet[k]} Is In The Future: Not Used`); delete animal.careSet[k]; } });
+    ["feedMode", "stage"].forEach((k) => { if (raw[k] != null && raw[k] !== "" && animal[k] == null) bad.push(`${k === "stage" ? "Life Stage" : "Feeding"} ${show(raw[k])} Not Used`); });
   }
   // one entry: {e} with the fields that fail taken out, or null when the entry itself is left out
   function checkEntry(e, today, bad) {
     const m = RM(), lab = (m && m.LABEL[e.type]) || e.type, d = rDate(e.date), when = d ? md(d) : show(e.date);
     if (d && (d > today || d < "1990-01-01")) { bad.push(`${lab} ${md(d)}: ${d > today ? "Date Is In The Future" : "Date Is Too Long Ago"}, Not Used`); return null; }
-    if (e.date != null && e.date !== "" && !d) bad.push(`${lab} ${show(e.date)}: Date Not Read, Kept Without A Date`);
+    if (e.date != null && e.date !== "" && !d) bad.push(`${lab} ${show(e.date)}: Date Not Read, Kept As Typed`);
     const x = { ...e }, why = [];
+    // R7: the order comes from the date, never the file's own sort key (a Dec 1 feed keyed after a Dec 19 one isn't the last
+    // feed); a key or time stamp that sits on the entry's own day is kept, for the order within a day
+    const base = d ? Date.parse(d + "T00:00:00Z") : null, onDay = (v) => typeof v === "number" && isFinite(v) && base != null && Math.abs(v - base) < 2 * 86400000;
+    if (!onDay(x.sortKey)) { if (base != null) x.sortKey = base + 43200000; else delete x.sortKey; }
+    if (x.ts != null && !onDay(x.ts)) delete x.ts;
+    // the forms' own limits by kind: a clutch or litter of 1 to 500, hatched / lost 1 to 500, an Expected Hatch on or after
+    // the laid date and within a year (R7: 9,999 eggs due in 2099)
+    const lim = (k) => (k === "count" && (B_COUNT.includes(x.type)) ? [1, 500, true, x.type === "hatch" ? "How Many Hatched" : "Eggs Laid", ""] : ENTRY_NUM[k]);
+    if (x.expect != null && x.expect !== "") { const ex = rDate(x.expect); if (!ex || (d && (ex < d || ex > addDaysIso(d, 365)))) { why.push(`Expected Hatch ${show(x.expect)}`); delete x.expect; } }
+    if (x.type === "care" && !(typeof x.care === "string" && /^(own_[\w-]{1,40}|mist|water|spot|substrate|dust|soak)$/.test(x.care))) { bad.push(`${lab} ${when}: Care ${show(x.care) || "(None)"} Isn't One The App Knows, Entry Not Used`); return null; }
     Object.keys(ENTRY_NUM).forEach((k) => {
       if (x[k] == null || x[k] === "") return;
-      const [lo, hi, int, label, unit] = ENTRY_NUM[k], n = rNum(x[k]);
+      const [lo, hi, int, label, unit] = lim(k), n = rNum(x[k]);
       if (n == null || n < lo || n > hi || (int && n !== Math.trunc(n))) { why.push(`${label} ${show(x[k])}${n != null ? unit : ""}`); delete x[k]; }
     });
     if (x.quality != null && !/^[\w\s'-]{1,40}$/.test(str(x.quality))) { why.push(`Shed Quality ${show(x.quality)}`); delete x.quality; }
     // (a weight with no grams or a reading with neither number left is no entry at all: one line for it)
-    const gone = (x.type === "weight" && x.grams == null) || (x.type === "reading" && x.tempF == null && x.rh == null);
-    if (gone) { bad.push(`${lab} ${when}: ${why.join(" · ") || (x.type === "weight" ? "No Weight" : "No Temp Or Humidity")} · Entry Not Used`); return null; }
+    const gone = (x.type === "weight" && x.grams == null) || (x.type === "reading" && x.tempF == null && x.rh == null) || (x.type === "clutch" && x.count == null);
+    if (gone) { bad.push(`${lab} ${when}: ${why.join(" · ") || (x.type === "weight" ? "No Weight" : x.type === "clutch" ? "No Eggs Laid" : "No Temp Or Humidity")} · Entry Not Used`); return null; }
     why.forEach((w) => bad.push(`${lab} ${when}: ${w} Not Used`));
     return x;
   }
@@ -327,20 +349,31 @@
       if (r) {
         const ch = a.changes, put = (k, v) => { if (v && ch[k] == null) ch[k] = v; };
         put("species", title(cell(r, "species")).slice(0, 80)); put("morph", cell(r, "morph").slice(0, 120)); put("hets", cell(r, "hets").slice(0, 120));
-        const sx = cell(r, "sex").toLowerCase(); put("sex", /^(m|male|1\.0|♂)/.test(sx) ? "Male" : /^(f|female|0\.1|♀)/.test(sx) ? "Female" : "");
+        const sx = cell(r, "sex").toLowerCase(), sxv = /^(m|male|1\.0|♂)/.test(sx) ? "Male" : /^(f|female|0\.1|♀)/.test(sx) ? "Female" : /^(u|unknown|unsexed|0\.0\.1)\b/.test(sx) ? "Unknown" : "";
+        if (sx && !sxv && !ch.sex) addBad(rowNo(an.rows.indexOf(r)), `Sex ${cell(r, "sex").slice(0, 20)} Not Read: Not Used`);
+        put("sex", sxv);
         // a Hatched / Acquired that isn't a date ("Spring 2024", "2024") is kept as typed; a future one is named
         for (const k of ["hatched", "acquired"]) {
           const raw = cell(r, k); if (!raw) continue;
           const d = X.readDate(raw, order);
-          if (d && d.date > today) addBad(rowNo(an.rows.indexOf(r)), `${LABEL[k]} ${raw.slice(0, 20)} Is In The Future: Not Used`);
+          if ((d && d.date > today) || (!d && futureYear(raw, today))) addBad(rowNo(an.rows.indexOf(r)), `${LABEL[k]} ${raw.slice(0, 20)} Is In The Future: Not Used`);
           else {
             // (R6 #35: a date shape that isn't a real date, "2026-02-30", "13/40/2025", "12/26", is named; "Spring 2024" isn't)
+            // (R7: a real date before 1900 is named and not used, not called "Isn't A Date")
+            const ys = raw.trim().match(/^(\d{4})-\d{2}-\d{2}$/);
+            if (!d && ys && +ys[1] < 1900) { if (!ch[k]) addBad(rowNo(an.rows.indexOf(r)), `${LABEL[k]} ${raw.slice(0, 20)} Is Too Long Ago: Not Used`); continue; }
             if (!d && /^\d{1,4}\s*[-/.]\s*\d{1,2}(?:\s*[-/.]\s*\d{1,4})?$/.test(raw.trim()) && !ch[k]) addBad(rowNo(an.rows.indexOf(r)), `${LABEL[k]} ${raw.slice(0, 20)} Isn't A Date: Kept As Typed`);
             put(k, d ? d.date : raw.slice(0, 40));
           }
         }
         // Temp and Humidity in an animals list: kept as typed, the way the dashboard keeps them (a range also reads as a target)
-        if (an.kind === "animals") { put("tempDay", cell(r, "temp").slice(0, 60)); put("humidity", cell(r, "rh").slice(0, 60)); }
+        // (R7: a number outside the boxes' limits, °F -40 to 150, % 0 to 100, is named and not used)
+        if (an.kind === "animals") [["tempDay", "temp", -40, 150, "Temp"], ["humidity", "rh", 0, 100, "Humidity"]].forEach(([k, c, lo, hi, lab]) => {
+          const raw = cell(r, c); if (!raw || ch[k] != null) return;
+          const rg = rRange(raw) || [rNum(raw)].filter((x) => x != null);
+          if (rg.some((x) => x < lo || x > hi)) { addBad(rowNo(an.rows.indexOf(r)), `${lab} ${raw.slice(0, 20)} Out Of Range (${lo} To ${hi}): Not Used`); return; }
+          put(k, raw.slice(0, 60));
+        });
         put("enclosure", cell(r, "enclosure").slice(0, 60));
         if (an.kind === "animals") put("notes", cell(r, "notes").slice(0, 2000));
       }
@@ -409,11 +442,15 @@
       if (/^(y|yes|n|no|true|false|x|1|0|refused)$/i.test(prey)) { res = res || prey; prey = ""; }
       const shed = cell(r, "shed");
       const tc = col("temp"), hc = col("rh"), tv = tc ? X.readValue(str(r[tc.i]), an.dc, true) : {}, hv = hc ? X.readValue(str(r[hc.i]), an.dc, true) : {};
-      let n = 0;
+      let n = 0, named = 0;
+      const bad = (why) => { addBad(rowNo(i), why); named++; };
+      const raw = (c) => str(r[c.i]).trim().slice(0, 20);
+      const lenIn = lv.v != null && lv.v > 0 && lv.v <= 1000 ? r1(lc.unit.cm ? lv.v / 2.54 : lv.v) : null;
+      if (lc && raw(lc) && lenIn == null) bad(`Length ${raw(lc)} Not Read: Not Used`);
       const g = wv.v != null && wv.v > 0 ? r1(grams(wv.v, cellUnit(r[wc.i], wc.unitHead || wc.unit))) : null;
-      if (wc && str(r[wc.i]).trim() && (g == null || g > 100000) && (!ev || ev === "weight")) addBad(rowNo(i), `Weight ${str(r[wc.i]).trim().slice(0, 20)} Not Read`);
+      if (wc && str(r[wc.i]).trim() && (g == null || g > 100000) && (!ev || ev === "weight")) bad(`Weight ${str(r[wc.i]).trim().slice(0, 20)} Not Read`);
       if (g != null && g <= 100000 && (!ev || ev === "weight" || ev === "feed" || ev === "other" || ev === "refuse" || ev === "shed")) {
-        const f = { grams: g, time }; if (lv.v != null && lv.v > 0) f.lengthIn = r1(lc.unit.cm ? lv.v / 2.54 : lv.v);
+        const f = { grams: g, time }; if (lenIn != null) f.lengthIn = lenIn;
         if (ev === "weight" && note) f.note = note;
         push(aRef, "weight", date, f, i, g); n++;
       }
@@ -421,19 +458,24 @@
       if (fedRow) {
         const type = ev === "refuse" || REFUSED(res) ? "refuse" : "feed", f = { time };
         if (prey) f.prey = prey;
-        if (pv.v != null && pv.v > 0) f.preyG = r1(grams(pv.v, cellUnit(r[pc.i], pc.unitHead || pc.unit)));
-        if (type === "feed" && cv.v != null && cv.v >= 1 && cv.v <= 1000) f.count = Math.trunc(cv.v);
+        // (R7: the Fed form's limits: prey 0.01 to 100,000 g, a whole count 1 to 1,000; anything else is named, not used)
+        const pg = pv.v != null && pv.v > 0 ? r1(grams(pv.v, cellUnit(r[pc.i], pc.unitHead || pc.unit))) : null;
+        if (pg != null && pg >= 0.01 && pg <= 100000) f.preyG = pg; else if (pc && raw(pc)) bad(`Prey Weight ${raw(pc)} Not Read: Not Used (0.01 To 100,000 g)`);
+        if (type === "feed" && cv.v != null && cv.v >= 1 && cv.v <= 1000 && Number.isInteger(cv.v)) f.count = cv.v; else if (type === "feed" && cc && raw(cc)) bad(`Count ${raw(cc)} Not Read: Not Used (A Whole Number 1 To 1,000)`);
         if (note) f.note = note;
         push(aRef, type, date, f, i, prey); n++;
       }
       if (ev === "shed" || (!ev && shed && !/^(n|no|false|0)$/i.test(shed))) { const f = { quality: SHED_Q(shed), time }; if (note) f.note = note; push(aRef, "shed", date, f, i, f.quality); n++; }
       if (["blue", "clean", "waste", "handle", "vet"].includes(ev)) { const f = { time }; if (note) f.note = note; if (ev === "vet") f.what = note || "Vet Visit"; push(aRef, ev, date, f, i, null); n++; }
       if ((tv.v != null || hv.v != null) && (!ev || ev === "reading" || ev === "other")) {
-        const f = { time }; if (tv.v != null) f.tempF = r1(tempF(tv.v, tc.unit)); if (hv.v != null && hv.v >= 0 && hv.v <= 100) f.rh = r1(hv.v);
+        // (R7: °F -40 to 150 and % 0 to 100, as the sensor path and the Reading form; one outside is named, not used)
+        const f = { time }, tF = tv.v != null ? r1(tempF(tv.v, tc.unit)) : null;
+        if (tF != null && tF >= -40 && tF <= 150) f.tempF = tF; else if (tF != null) bad(`Temp ${raw(tc)} Out Of Range (-40 To 150°F): Not Used`);
+        if (hv.v != null && hv.v >= 0 && hv.v <= 100) f.rh = r1(hv.v); else if (hv.v != null) bad(`Humidity ${raw(hc)} Out Of Range (0 To 100%): Not Used`);
         if (f.tempF != null || f.rh != null) { push(aRef, "reading", date, f, i, `${f.tempF}|${f.rh}`); n++; }
       }
-      if (!n && (note || (ev && evText))) { push(aRef, "note", date, { note: [ev === "other" || ev === "note" ? evText : "", note].filter(Boolean).join(": ").slice(0, 500) || evText, time }, i, null); n++; }
-      if (!n) addBad(rowNo(i), "Nothing To Log");
+      if (!n && (note || (ev && evText && !named))) { push(aRef, "note", date, { note: [ev === "other" || ev === "note" ? evText : "", note].filter(Boolean).join(": ").slice(0, 500) || evText, time }, i, null); n++; }
+      if (!n && !named) addBad(rowNo(i), "Nothing To Log");
     });
     return finish(out);
   }

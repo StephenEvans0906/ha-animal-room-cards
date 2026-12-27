@@ -28,7 +28,7 @@
   // field and the fix; money may start with "$", a percent end with "%", a comma before exactly three digits is thousands
   // ("1,250"), any other comma is refused, hex and exponents aren't numbers. Limits are the app's boxes. The YAML side:
   // docs/playbook/ha-prompt-2026-12-27-r6-corkbark.md.
-  const ARG = { count: { whole: true, min: 0, max: 100000 }, count1: { whole: true, min: 1, max: 100000 }, money: { min: 0, max: 10000000, dec: 2 }, grams: { min: 0.01, max: 100000 }, tempF: { min: -40, max: 150, signed: true }, pct: { min: 0, max: 100 }, days: { whole: true, min: 0, max: 3650 }, days1: { whole: true, min: 1, max: 3650 }, course: { whole: true, min: 1, max: 365 }, dose: { min: 0.001, max: 1000 }, eggs: { whole: true, min: 0, max: 500 }, months: { whole: true, min: 0, max: 120 } };
+  const ARG = { count: { whole: true, min: 0, max: 100000 }, count1: { whole: true, min: 1, max: 100000 }, money: { min: 0, max: 10000000, dec: 2 }, grams: { min: 0.01, max: 100000 }, tempF: { min: -40, max: 150, signed: true }, pct: { min: 0, max: 100 }, days: { whole: true, min: 0, max: 3650 }, days1: { whole: true, min: 1, max: 3650 }, course: { whole: true, min: 1, max: 365 }, dose: { min: 0.001, max: 1000 }, eggs: { whole: true, min: 0, max: 500 }, eggs1: { whole: true, min: 1, max: 500 }, minutes: { min: 1, max: 1440 }, months: { whole: true, min: 0, max: 120 } };
   const fmtN = (n) => n.toLocaleString("en-US");
   const readArg = (x, kind, label) => {
     const R = ARG[kind], range = `${label} Must Be ${fmtN(R.min)} To ${fmtN(R.max)}`;
@@ -57,7 +57,22 @@
   // the entry kinds the apps log (Corkbark, the Reptiles card and the scripts)
   const TYPES = ["feed", "refuse", "blue", "shed", "weight", "waste", "handle", "clean", "vet", "note", "reading", "freezer", "expense", "sale", "med", "dose", "move", "care", "gear", "bulb", "brum", "pair", "lock", "ovul", "preshed", "gravid", "clutch", "birth", "candle", "eggloss", "hatch"];
   // reptile_log's values, read and checked: { x } with the numbers as numbers, or { err }
-  const checkLog = (x, day) => {
+  // R7: true / false read as such ("no", "false", 0 are false; "yes", "true", 1 are true); anything else refused
+  const readBool = (v) => (typeof v === "boolean" ? v : v === 1 || v === 0 ? !!v : typeof v === "string" && /^(true|yes|y|on|1)$/i.test(v.trim()) ? true : typeof v === "string" && /^(false|no|n|off|0)$/i.test(v.trim()) ? false : null);
+  const CARE_KEY = /^(mist|water|spot|substrate|dust|soak|own_[a-z0-9_]{1,40})$/;
+  const addDaysIso = (s, n) => new Date(Date.parse(s + "T00:00:00Z") + n * DAY).toISOString().slice(0, 10);
+  // a clutch's eggs still incubating, from the log (rbreed.js eggCounts: Good after candling, less hatched and lost)
+  const eggsLeft = (logs, cid, skipId) => {
+    const all = (logs || []).map((it) => P(it.description)), c = all.find((d) => d.id === cid && (d.type === "clutch" || d.type === "birth"));
+    if (!c) return null;
+    const eggs = Math.trunc(+c.count) || 0; let good = has(c.good) ? +c.good : Math.max(0, eggs - (+c.slugs || 0)), gone = 0;
+    all.filter((d) => d.clutchId === cid && d.id !== skipId).sort((a, b) => (+a.sortKey || 0) - (+b.sortKey || 0)).forEach((d) => {
+      if (d.type === "candle") { if (has(d.good)) good = +d.good; else if (has(d.slugs)) good = Math.max(0, eggs - +d.slugs); }
+      if (d.type === "hatch" || d.type === "eggloss") gone += Math.trunc(+d.count) || 0;
+    });
+    return { eggs, left: Math.max(0, good - gone) };
+  };
+  const checkLog = (x, day, logs) => {
     x = { ...x };
     const ev = String(x.type == null ? "note" : x.type).toLowerCase().trim();
     if (!TYPES.includes(ev)) return { err: `Unknown Entry Type ${String(x.type).slice(0, 20)}` };
@@ -68,17 +83,36 @@
       if (x.date < "1990-01-01") return { err: "Date Must Be 1990 Or Later" };
     }
     const one = (o, k, kind, label) => { if (!has(o[k])) return null; const r = readArg(o[k], kind, label); if (r.err) return r.err; o[k] = r.v; return null; };
-    const cnt = ev === "freezer" ? null : ["feed", "refuse", "sale", "expense", "eggloss", "hatch"].includes(ev) ? "count1" : ["clutch", "birth"].includes(ev) ? "eggs" : "count";
+    const cnt = ev === "freezer" ? null : ["feed", "refuse", "sale", "expense"].includes(ev) ? "count1" : ["eggloss", "hatch", "clutch"].includes(ev) ? "eggs1" : ev === "birth" ? "eggs" : "count";
     const bad = one(x, "grams", "grams", ev === "weight" ? "Weight" : "Prey Weight") || (cnt && one(x, "count", cnt, "How Many")) || one(x, "price", "money", "Price")
       || (ev === "freezer" && one(x, "qty", x.kind === "count" ? "count" : "count1", "How Many"));
     if (bad) return { err: bad };
     if (ev === "weight" && !has(x.grams)) return { err: "Weight: Give The Grams" };
+    if (ev === "clutch" && !has(x.count)) return { err: "Eggs Laid: Give How Many (1 Or More)" };
+    if (has(x.quality) && !(typeof x.quality === "string" && /^[\w\s'-]{1,40}$/.test(x.quality))) return { err: "Shed Quality Must Be A Word Like Complete" };
+    const xe = isObj(x.extra) ? x.extra : {};
+    // R7: an empty reading, a care with no care the app knows, and breeding counts that can't add up are refused
+    if (ev === "reading" && !has(xe.tempF) && !has(xe.rh)) return { err: "Reading: Give A Temp Or Humidity" };
+    if (ev === "care" && !(typeof xe.care === "string" && CARE_KEY.test(xe.care))) return { err: "Care: Give Which Care (mist, water, spot, substrate, dust, soak)" };
     if (isObj(x.extra)) {
       const e = { ...x.extra };
       const b2 = one(e, "tempF", "tempF", "Temp") || one(e, "rh", "pct", "Humidity") || one(e, "days", "course", "Course") || one(e, "doseMl", "dose", "Dose")
         || one(e, "fee", "money", "Fees") || one(e, "good", "eggs", "Good") || one(e, "slugs", "eggs", "Slugs") || one(e, "still", "eggs", "Stillborn")
-        || one(e, "lengthIn", "grams", "Length");
+        || one(e, "lengthIn", "grams", "Length") || one(e, "minutes", "minutes", "Minutes");
       if (b2) return { err: b2 };
+      if (has(e.expect)) {
+        const laid = x.date || day;
+        if (typeof e.expect !== "string" || !realDate(e.expect.trim())) return { err: "Expected Hatch Must Be A Date (YYYY-MM-DD)" };
+        e.expect = e.expect.trim();
+        if (e.expect < laid || e.expect > addDaysIso(laid, 365)) return { err: "Expected Hatch Must Be On Or After The Laid Date, Within A Year" };
+      }
+      if ((ev === "clutch" || ev === "birth") && (+e.good || 0) + (+e.slugs || 0) + (ev === "birth" ? +e.still || 0 : 0) > (ev === "birth" ? Infinity : +x.count)) return { err: `Good And Slugs Are More Than The ${x.count} Eggs Laid` };
+      if (["candle", "hatch", "eggloss"].includes(ev) && has(e.clutchId) && Array.isArray(logs)) {
+        const c = eggsLeft(logs, e.clutchId, e.id);
+        if (!c) return { err: "No Clutch With That clutchId" };
+        if (ev === "candle" && (+e.good || 0) + (+e.slugs || 0) > c.eggs) return { err: `Good And Slugs Are More Than The ${c.eggs} Eggs Laid` };
+        if (ev !== "candle" && +x.count > c.left) return { err: `Only ${c.left} ${c.left === 1 ? "Egg Is" : "Eggs Are"} Still Incubating` };
+      }
       if (has(e.incF)) { const r = readArg(e.incF, "tempF", "Incubator Temp"); if (r.err || r.v < 50 || r.v > 110) return { err: "Incubator Temp Must Be 50 To 110" }; e.incF = r.v; }
       if (has(e.incRh)) { const r = readArg(e.incRh, "pct", "Incubator Humidity"); if (r.err) return { err: r.err }; e.incRh = r.v; }
       x.extra = e;
@@ -93,10 +127,15 @@
     const out = { ...ch }, o = isObj(old) ? old : {};
     const changing = (k) => k in out && JSON.stringify(out[k]) !== JSON.stringify(o[k]) && out[k] !== null && out[k] !== "";
     if ("name" in out && out.name != null && !String(out.name).trim()) return { err: "Give The Animal A Name" };
-    for (const [k, kind, label] of [["feedDays", "days", "Feeds Every"], ["qDays", "days1", "Quarantine Days"], ["checkup", "months", "Checkup Every"], ["paid", "money", "Paid"], ["lengthIn", "grams", "Length"]]) {
+    for (const [k, kind, label] of [["feedDays", "days", "Feeds Every"], ["qDays", "days1", "Quarantine Days"], ["checkup", "months", "Checkup Every"], ["paid", "money", "Paid"], ["price", "money", "Paid"], ["lengthIn", "grams", "Length"]]) {
       if (!changing(k)) continue; const r = readArg(out[k], kind, label); if (r.err) return { err: r.err }; out[k] = r.v;
     }
     if (changing("sex") && !(typeof out.sex === "string" && SEX_RE.test(out.sex.trim()))) return { err: "Sex Must Be Male, Female Or Unknown" };
+    // R7: yes / no fields are read as true / false ("no" never archives); feedMode is one the apps have
+    for (const [k, label] of [["archived", "Archived"], ["noFeedTracking", "Don't Track Feeding"], ["trackWeight", "Track Weight"], ["keepExact", "Keep Exact Dates"], ["qEnded", "Quarantine Ended"]]) {
+      if (!changing(k)) continue; const b = readBool(out[k]); if (b == null) return { err: `${label} Must Be true Or false` }; out[k] = b;
+    }
+    if (changing("feedMode") && !["schedule", "log", "none"].includes(out.feedMode)) return { err: "Feeding Must Be schedule, log Or none" };
     for (const [k, label] of [["acquired", "Acquired"], ["hatched", "Hatched"], ["qSince", "Quarantine Since"], ["added", "Added"]]) {
       if (!changing(k)) continue;
       const v = out[k], iso = typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v.trim());
@@ -104,13 +143,17 @@
       // Quarantine Since and Added must be real dates)
       const text = k === "acquired" || k === "hatched";
       if (typeof v !== "string" || (text ? !/\d/.test(v) : !(iso && realDate(v.trim())))) return { err: `${label} Must Be A Date (YYYY-MM-DD)` };
-      if (iso && v.trim() > day) return { err: `${label} Can't Be In The Future` };
+      // (a year after this one is in the future, "2099"; a date-shaped text that isn't a date, "2026-02-30", is kept as typed
+      // for Acquired / Hatched, as the importer keeps it, R6 #35)
+      if (!text && iso && !realDate(v.trim())) return { err: `${label} Must Be A Date (YYYY-MM-DD)` };
+      if ((iso && v.trim() > day) || (v.match(/\b\d{4}\b/g) || []).some((y) => +y > +day.slice(0, 4))) return { err: `${label} Can't Be In The Future` };
     }
     if (changing("tgt")) {
       if (!isObj(out.tgt)) return { err: "Targets Must Be Like {tDay: [80, 86]}" };
       const t = { ...out.tgt };
       for (const k of Object.keys(t)) {
-        if (t[k] == null || t[k] === "" || !TGT_LIM[k] || JSON.stringify(t[k]) === JSON.stringify(isObj(o.tgt) ? o.tgt[k] : undefined)) continue;
+        if (t[k] == null || t[k] === "" || JSON.stringify(t[k]) === JSON.stringify(isObj(o.tgt) ? o.tgt[k] : undefined)) continue;
+        if (!TGT_LIM[k]) return { err: `Unknown Target ${String(k).slice(0, 20)}: Use tDay, tNight, bask, water, rhDay Or rhNight` };
         const v = t[k], lim = TGT_LIM[k], kind = k.startsWith("rh") ? "pct" : "tempF";
         if (!Array.isArray(v) || v.length !== 2) return { err: `${TGT_NAME[k]} Must Be [Min, Max]` };
         const a = readArg(v[0], kind, TGT_NAME[k]), b = readArg(v[1], kind, TGT_NAME[k]);
@@ -124,7 +167,7 @@
     if (changing("care")) {
       if (!isObj(out.care)) return { err: "Care Must Be Like {mist: 2}" };
       const c = { ...out.care };
-      for (const k of Object.keys(c)) { if (c[k] == null || c[k] === "" || JSON.stringify(c[k]) === JSON.stringify(isObj(o.care) ? o.care[k] : undefined)) continue; const r = readArg(c[k], "days", "Care Every"); if (r.err) return { err: r.err }; c[k] = r.v; }
+      for (const k of Object.keys(c)) { if (!CARE_KEY.test(k) && JSON.stringify(c[k]) !== JSON.stringify(isObj(o.care) ? o.care[k] : undefined)) return { err: `Unknown Care ${String(k).slice(0, 20)}: Use mist, water, spot, substrate, dust, soak Or an own_ key` }; if (c[k] == null || c[k] === "" || JSON.stringify(c[k]) === JSON.stringify(isObj(o.care) ? o.care[k] : undefined)) continue; const r = readArg(c[k], "days", "Care Every"); if (r.err) return { err: r.err }; c[k] = r.v; }
       out.care = c;
     }
     if (changing("preyPct")) {
@@ -134,7 +177,42 @@
       out.preyPct = [a.v, b.v];
     }
     for (const k of ["gear", "bulbs", "careOwn"]) if (changing(k) && !Array.isArray(out[k])) return { err: `${k === "careOwn" ? "Own Care Items" : k === "gear" ? "Gear" : "Bulbs"} Must Be A List` };
-    if (changing("bulbs") && out.bulbs.some((b) => isObj(b) && typeof b.installed === "string" && realDate(b.installed) && b.installed > day)) return { err: "Bulb Went In Can't Be In The Future" };
+    // R7: each new or changed row in a list is checked like its form (a row as it was saved before is left alone)
+    // (and in a changed row only the fields that differ from the row saved in its place: old text such as every "2 weeks" stays)
+    const newRows = (k) => (changing(k) ? out[k].map((r, i) => [r, Array.isArray(o[k]) && isObj(o[k][i]) ? o[k][i] : {}]).filter(([r]) => !(Array.isArray(o[k]) && o[k].some((x) => JSON.stringify(x) === JSON.stringify(r)))) : []);
+    const diff = (r, w, f) => JSON.stringify(r[f]) !== JSON.stringify(w[f]);
+    const pastDate = (v, label) => { if (!has(v)) return null; if (typeof v !== "string" || !realDate(v.trim())) return `${label} Must Be A Date (YYYY-MM-DD)`; return v.trim() > day ? `${label} Can't Be In The Future` : null; };
+    for (const [g, w] of newRows("gear")) {
+      if (!isObj(g) || typeof g.name !== "string" || !g.name.trim()) return { err: "Gear: Give Each Piece A Name" };
+      if (has(g.every) && diff(g, w, "every")) { const r = readArg(g.every, "days1", `${g.name.trim()} Every`); if (r.err) return { err: r.err }; }
+      const e = diff(g, w, "last") && pastDate(g.last, `${g.name.trim()} Last`); if (e) return { err: e };
+    }
+    for (const [b, w] of newRows("bulbs")) {
+      if (!isObj(b)) return { err: "Bulbs: Each Bulb Must Be Like {type, installed, months}" };
+      const e = diff(b, w, "installed") && pastDate(b.installed, "Bulb Went In"); if (e) return { err: e };
+      if (has(b.months) && diff(b, w, "months")) { const r = readArg(b.months, "months", "Bulb Replace After"); if (r.err || r.v < 1) return { err: r.err || "Bulb Replace After Must Be 1 To 120" }; }
+    }
+    for (const [c, w] of newRows("careOwn")) {
+      if (!isObj(c) || typeof c.name !== "string" || !c.name.trim()) return { err: "Own Care Items: Give Each One A Name" };
+      if (has(c.every) && diff(c, w, "every")) { const r = readArg(c.every, "days1", `${c.name.trim()} Every`); if (r.err) return { err: r.err }; }
+    }
+    if (changing("careSet")) {
+      if (!isObj(out.careSet)) return { err: "Care Start Must Be Like {mist: \"2026-12-01\"}" };
+      for (const k of Object.keys(out.careSet)) {
+        if (JSON.stringify(out.careSet[k]) === JSON.stringify(isObj(o.careSet) ? o.careSet[k] : undefined)) continue;
+        if (!CARE_KEY.test(k)) return { err: `Unknown Care ${String(k).slice(0, 20)}` };
+        const e = pastDate(out.careSet[k], "Care Start"); if (e) return { err: e };
+      }
+    }
+    if (changing("forSale")) {
+      const f = out.forSale;
+      if (f !== false && !isObj(f)) return { err: "For Sale Must Be Like {price: 150, since: \"2026-12-01\"}" };
+      if (isObj(f)) {
+        const was = isObj(o.forSale) ? o.forSale : {};
+        if (has(f.price) && JSON.stringify(f.price) !== JSON.stringify(was.price)) { const r = readArg(f.price, "money", "For Sale Price"); if (r.err) return { err: r.err }; }
+        if (JSON.stringify(f.since) !== JSON.stringify(was.since)) { const e = pastDate(f.since, "For Sale Since"); if (e) return { err: e }; }
+      }
+    }
     return { ch: out };
   };
   // lists: {"todo.reptiles": items, "todo.reptile_freezer": items} (items as todo.get_items gives them). x: the script's fields.
@@ -142,7 +220,7 @@
   // opts.tz: the phone's zone (minutes ahead of UTC); Home Assistant's copy is Phoenix
   const log = (lists, x, now = Date.now(), opts = {}) => {
     const tz = Number.isFinite(opts.tz) ? opts.tz : PHX;
-    { const c = checkLog(x, today(now, tz)); if (c.err) return { adds: [], updates: [], result: { ok: false, error: c.err } }; x = c.x; }
+    { const c = checkLog(x, today(now, tz), lists["todo.reptile_log"]); if (c.err) return { adds: [], updates: [], result: { ok: false, error: c.err } }; x = c.x; }
     const ts = now, d = x.date || today(now, tz), ev = String(x.type == null ? "note" : x.type).toLowerCase().trim();
     const sortKey = sortKeyOf(d, ts, tz), out = { adds: [], updates: [] };
     const merge = (e) => { if (x.extra && typeof x.extra === "object" && !Array.isArray(x.extra)) Object.entries(x.extra).forEach(([k, v]) => { if (!KEEP.includes(k)) e[k] = v; }); return e; };

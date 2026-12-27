@@ -11,7 +11,7 @@ const block = src.slice(src.indexOf("const RR = (() => {"), src.indexOf("// text
 ok(block.length > 500, "RR block found");
 const ctx = { realDate: M.realDate }; vm.createContext(ctx); vm.runInContext(block + "\nthis.RR = RR;", ctx);
 const RR = ctx.RR;
-const VALUES = ["", " ", "7", "7 days", "every 10 days", "10-14", "2 weeks", "1 week", "weekly", "Daily", "monthly", "every other week", "10 days", "abc", "3,5", "1,250", "1,250.50", "$12", "$ 12", "30g", "52 g", "60%", "84°F", "88-90°F warm hide", "84-88", "10-15%", "55 to 65%", "90-80", "0x10", "1e3", "1 5", "-3", "0.5", "~20", "about 40", "2 bags", "1.5 bags",
+const VALUES = ["", " ", "7", "7 days", "every 10 days", "10-14", "2 weeks", "1 week", "weekly", "Daily", "monthly", "every other week", "10 days", "6 months", "1 month", "every 2 weeks", "Every Other Day", "quarterly", "3 wks", "2 mos", "1 year", "6-12 months", "monthly.", "abc", "3,5", "1,250", "1,250.50", "$12", "$ 12", "30g", "52 g", "60%", "84°F", "88-90°F warm hide", "84-88", "10-15%", "55 to 65%", "90-80", "0x10", "1e3", "1 5", "-3", "0.5", "~20", "about 40", "2 bags", "1.5 bags",
   "2026-12-18", "2026-12-18T10:00:00", "2026-12-5", "2026/12/20", "12/20/2026", "1/5/2026", "Dec 21, 2026", "December 21 2026", "21 Dec 2026", "Spring 2024", "2024", "12/26", "2026-02-30", "13/40/2025", "06/2027", "Jan 2027", "2027-06", "13/2027",
   "male", "Male", "M", "F", "female", "0.1", "1.0", "0.0.1", "unsexed", "Mael", "🐍", "probably female", "Unknown", null, undefined, 7, 0, -1, 12.5, NaN, Infinity, [], {}, ["10", "15"], [10, 15], [15, 10], ["84°F", "88°F"], ["a", 1], true];
 const J = (x) => JSON.stringify(x === undefined ? "undef" : x);

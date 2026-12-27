@@ -109,12 +109,12 @@ const RR = (() => {
     const out = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     return +y >= 1900 && +y <= 2100 && realDate(out) ? out : "";
   };
-  const W = { daily: 1, "every day": 1, weekly: 7, "every week": 7, biweekly: 14, fortnightly: 14, "every other week": 14, monthly: 30, "every month": 30 };
+  const DAYS_W = { daily: 1, "every day": 1, "every other day": 2, weekly: 7, "every week": 7, biweekly: 14, fortnightly: 14, "every other week": 14, "every two weeks": 14, monthly: 30, "every month": 30, quarterly: 90, yearly: 365, "every year": 365 };
   const readDays = (v) => {
     if (typeof v !== "string") return num(v);
-    const s = v.trim().toLowerCase(); if (W[s]) return W[s];
-    const r = readRange(s); if (r) return r[0];
-    const n = readNum(s); return n != null && /\bweeks?\b|\bwk/.test(s) ? n * 7 : n;
+    const s = v.trim().toLowerCase().replace(/\s+/g, " ").replace(/\.$/, ""); if (DAYS_W[s]) return DAYS_W[s];
+    const r = readRange(s), n = r ? r[0] : readNum(s); if (n == null) return null;
+    return n * (/\bweeks?\b|\bwks?\b/.test(s) ? 7 : /\bmonths?\b|\bmos?\b/.test(s) ? 30 : /\byears?\b|\byrs?\b/.test(s) ? 365 : 1);
   };
   const readExpiry = (v) => {
     const d = readDate(v); if (d || typeof v !== "string") return d;
@@ -135,7 +135,8 @@ const RR = (() => {
 const rJunk = (v) => (v === "[object Object]" ? "" : v);
 // the targets the warnings use (an animal's own tgt), shown beside the Day / Night Temps and Humidity notes (D9: what's used
 // is visible; the notes are kept as typed)
-const tgtRows = (a) => { const T = (a && a.tgt) || {}, pr = (k, u) => (Array.isArray(T[k]) && rNum(T[k][0]) != null && rNum(T[k][1]) != null ? `${rNum(T[k][0])}–${rNum(T[k][1])}${u}` : ""); return [["Day Target", pr("tDay", "°F")], ["Night Target", pr("tNight", "°F")], ["Day RH Target", pr("rhDay", "%")], ["Night RH Target", pr("rhNight", "%")]]; };
+const R_TXT_TGT = { tDay: ["tempDay", "Day Temps"], tNight: ["tempNight", "Night Temps"], rhDay: ["humidity", "Humidity"] };
+const tgtRows = (a) => { const T = (a && (a.tgtUse || a.tgt)) || {}, from = (a && a.tgtFromText) || [], pr = (k, u) => (Array.isArray(T[k]) && rNum(T[k][0]) != null && rNum(T[k][1]) != null ? `${rNum(T[k][0])}–${rNum(T[k][1])}${u}${from.includes(k) ? ` (Read From ${R_TXT_TGT[k][1]})` : ""}` : ""); return [["Day Target", pr("tDay", "°F")], ["Night Target", pr("tNight", "°F")], ["Day RH Target", pr("rhDay", "%")], ["Night RH Target", pr("rhNight", "%")]]; };
 const rMoneyTxt = (v) => (rNum(v) != null ? `$${+rNum(v).toFixed(2)}` : String(v)); // (a stored price in a line: text that isn't one, as typed)
 const R_TEXT = ["species", "sex", "prey", "freezerItem", "tempDay", "tempNight", "humidity", "enclosure", "morph", "hets", "lineage", "source", "acquired", "notes", "haTemp", "haRh", "encType", "encSize", "qSince"];
 // no feeder sizes yet: the card has no form for them (they live in todo.reptile_freezer)
@@ -151,6 +152,10 @@ const cleanAnimal = (raw, it) => {
   if ("preyPct" in a) { const r = RR.readRange(a.preyPct); if (r && r[0] > 0) a.preyPct = r; else delete a.preyPct; }
   if (a.tgt && typeof a.tgt === "object" && !Array.isArray(a.tgt)) { a.tgt = { ...a.tgt }; ["tDay", "tNight", "rhDay", "rhNight"].forEach((k) => { const r = a.tgt[k] != null ? RR.tgtOf(a.tgt[k]) : null; if (r) a.tgt[k] = r; }); }
   if (a.care && typeof a.care === "object" && !Array.isArray(a.care) && Object.values(a.care).some((x) => typeof x === "string")) a.care = Object.fromEntries(Object.entries(a.care).map(([k, x]) => [k, typeof x === "string" ? RR.readDays(x) : x]));
+  // R7: the Day / Night Temps and Humidity text ("88-90°F") gives a target when none is set, as in Corkbark (rmodel.js); used by the
+  // sensor check and shown "Read From …" (tgtUse; the stored tgt and the text stay as they are, so Edit writes nothing new)
+  const T0 = a.tgt && typeof a.tgt === "object" && !Array.isArray(a.tgt) ? a.tgt : {};
+  Object.entries(R_TXT_TGT).forEach(([k, [f]]) => { if (!RR.readRange(T0[k]) && typeof a[f] === "string") { const r = RR.readRange(a[f]); if (r) { a.tgtUse = { ...(a.tgtUse || T0), [k]: r }; a.tgtFromText = (a.tgtFromText || []).concat(k); } } });
   if (a.price != null && typeof a.price === "object") a.price = "";
   a.archived = !!a.archived; a.noFeedTracking = !!a.noFeedTracking;
   return a;
@@ -250,7 +255,7 @@ class ReptileRoomCard extends RoomCardBase {
       // care schedules and gear: last done (newest entry, or the gear's own last date), next due, days late
       const care = a.care && typeof a.care === "object" && !Array.isArray(a.care) ? a.care : {}, careSet = a.careSet && typeof a.careSet === "object" ? a.careSet : {};
       const careDue = R_CARE.map(([k, name, done, icon]) => {
-        const every = RR.num(care[k]); if (!(every > 0)) return null;
+        const every = RR.num(care[k]); if (!(every > 0 && every <= 3650)) return null;
         const le = mine.slice().reverse().find((l) => l._d.type === "care" && l._d.care === k);
         // from the last time it was done, else the day the schedule was set; never done and no start (the HA chat, older
         // versions): due today, as Corkbark counts it (R6)
@@ -259,7 +264,7 @@ class ReptileRoomCard extends RoomCardBase {
         return { k, name, done, icon, every, last: lastD, due: dueD, late, isDue: late >= 0 };
       }).filter(Boolean);
       const gear = (Array.isArray(a.gear) ? a.gear : []).filter((g) => g && typeof g === "object" && rTxt(g.name).trim()).slice(0, R_GEAR_MAX).map((g, i) => {
-        const name = rTxt(g.name).trim(), every = RR.num(g.every) > 0 ? Math.round(RR.num(g.every)) : 0, le = mine.slice().reverse().find((l) => l._d.type === "gear" && rFold(l._d.what) === rFold(name));
+        const name = rTxt(g.name).trim(), ev = RR.readDays(g.every), every = ev > 0 && ev <= 3650 ? Math.round(ev) : 0, le = mine.slice().reverse().find((l) => l._d.type === "gear" && rFold(l._d.what).trim() === rFold(name));
         // (the gear's own Last is read like every date: "06/01/2026" is Jun 1)
         const lastD = [le ? le._d.date : "", RR.readDate(g.last)].filter(Boolean).sort().pop() || "";
         const dueD = every > 0 && lastD ? addDays(lastD, every) : "", late = dueD ? daysBetween(dueD, today) : null;
@@ -532,7 +537,7 @@ class ReptileRoomCard extends RoomCardBase {
     if (!a.haTemp || !this._hass || !this._hass.states) return null;
     const st = this._hass.states[a.haTemp], at = st && Date.parse(st.last_updated || st.last_changed || "");
     if (st && isFinite(at) && Date.now() - at > 3 * 3600000) return null;
-    return readSensor(this._hass, a);
+    return readSensor(this._hass, a.tgtUse ? { ...a, tgt: a.tgtUse } : a);
   }
   _sensorHtml(a, big) {
     const s = this._sensor(a); if (!s || isNaN(s.tf)) return "";

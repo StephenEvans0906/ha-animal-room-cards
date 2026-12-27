@@ -156,7 +156,7 @@
     };
     db.snapshot = () => JSON.stringify({ lists: db.lists, settings: db.settings });
     db.restore = (snap) => { const s = parse(snap); if (!s) return false; db.lists = s.lists; db.settings = s.settings; return true; };
-    db.forLogic = () => ({ "todo.reptiles": db.lists.animals.map((x) => ({ ...x })), "todo.reptile_freezer": db.lists.freezer.map((x) => ({ ...x })) });
+    db.forLogic = () => ({ "todo.reptiles": db.lists.animals.map((x) => ({ ...x })), "todo.reptile_freezer": db.lists.freezer.map((x) => ({ ...x })), "todo.reptile_log": db.lists.log }); // (the log only read: breeding counts, R7)
     // ---------- photos: a timeline per animal ----------
     // Each photo is its own file (a downscaled JPEG data URL): photo-<id>.<at>.txt, where <at> is when it was added (ms).
     // photos-<id>.json is the animal's index: [{at, cap, cover}], one of them the cover. A photo kept before the
