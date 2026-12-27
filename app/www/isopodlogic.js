@@ -46,7 +46,7 @@ const binCount = (d) => {
 // (older data and the HA chat also wrote "12/20/2026", "2026/12/20" and "2026-12-7": read as that day)
 const careIso = (v) => {
   const t = String(v || "").trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return realDate(t) ? t : "";
   const ymd = t.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/), mdy = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   if (ymd || mdy) { const [y, mo, da] = ymd ? [ymd[1], ymd[2], ymd[3]] : [mdy[3], mdy[1], mdy[2]]; const iso = `${y}-${mo.padStart(2, "0")}-${da.padStart(2, "0")}`; return realDate(iso) ? iso : ""; }
   const m = t.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2})(?:,? (\d{4}))?$/);
@@ -55,8 +55,14 @@ const careIso = (v) => {
   if (mo < 0) return "";
   const today = todayStr(), md = `${String(mo + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}`;
   const y = m[3] || (`${today.slice(0, 4)}-${md}` > today ? String(+today.slice(0, 4) - 1) : today.slice(0, 4));
-  return `${y}-${md}`;
+  // (R8: "Dec 99", "Feb 30", "Jun 31", "Dec 0" are no day: no date, never NaN or rolled on to Mar 2)
+  return realDate(`${y}-${md}`) ? `${y}-${md}` : "";
 };
+// (R8) a stored value written like a date that is no real day ("Dec 99", "Feb 30", "2026-02-30", "13/45/2026"): read as no
+// date everywhere (careIso), and the screens say so (badDateSay) instead of keeping it quietly
+const DATE_SHAPE = /^(\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}\/\d{1,2}\/\d{4}|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}(,? \d{4})?)$/i;
+const badDate = (v) => { const t = String(v == null ? "" : v).trim(); return !!t && DATE_SHAPE.test(t) && !careIso(t); };
+const badDateSay = (v) => `${String(v).trim().slice(0, 24)} Isn't A Real Date`;
 // ---------- one reader per bin value (R6: the card, Today, the Pet Sitter Sheet, the room check, Edit Bin and the popup all
 // read a bin's schedules, care targets and quarantine through these, never a copy of their own) ----------
 // a schedule as stored in every[k]: a number, or older text read as Siphon and Corkbark read it: "14 days" / "every 14 days" /
@@ -66,16 +72,21 @@ const EVERY_WORDS = { daily: 1, "every day": 1, "every other day": 2, weekly: 7,
 const daysTxt = (v0) => {
   const s = v0.trim().toLowerCase().replace(/\s+/g, " ").replace(/\.$/, "");
   if (EVERY_WORDS[s] != null) return EVERY_WORDS[s];
-  const m = /^(?:every )?(\d+(?:\.\d+)?) ?(d|days?|w|wks?|weeks?|mo|mos|months?)?$/.exec(s);
+  // (R8: "1 year" / "2 yrs" as Corkbark's readDays reads them, 365 a year; "yearly" / "annually" too)
+  if (s === "yearly" || s === "annually" || s === "every year") return 365;
+  const m = /^(?:every )?(\d+(?:\.\d+)?) ?(d|days?|w|wks?|weeks?|mo|mos|months?|y|yrs?|years?)?$/.exec(s);
   if (!m) return null;
   const u = m[2] || "d";
-  return +m[1] * (/^w/.test(u) ? 7 : /^m/.test(u) ? 30 : 1);
+  return +m[1] * (/^w/.test(u) ? 7 : /^m/.test(u) ? 30 : /^y/.test(u) ? 365 : 1);
 };
-const everyOf = (d, k) => {
+const everyRaw = (d, k) => {
   const v0 = d && d.every && typeof d.every === "object" ? d.every[k] : undefined;
   const v = typeof v0 === "string" ? (v0.trim() === "" ? "" : daysTxt(v0)) : v0;
-  return v !== undefined && v !== null && v !== "" && typeof v !== "boolean" && isFinite(+v) ? Math.max(0, Math.round(+v)) : null;
+  return v !== undefined && v !== null && v !== "" && typeof v !== "boolean" && isFinite(+v) ? Math.max(0, +v) : null;
 };
+// (R8: Edit Bin's box is whole 0 to 3,650, so text past it, "100000 days" or "999 months", is no value of its own and the
+// default applies, as Restore leaves it out; a part day such as "0.4" is daily (1), never a silent 0 = no schedule)
+const everyOf = (d, k) => { const v = everyRaw(d, k); return v == null || v > 3650 ? null : v > 0 ? Math.max(1, Math.round(v)) : 0; };
 // the days a schedule runs every: the bin's own (everyOf), else the default (mist 7, protein 14, calcium 30, top-up none;
 // a springtail culture has no protein or calcium; a care card that says twice a week mists every 3 days). 0 = none
 const SCHED_DEF = { mist: 7, protein: 14, calcium: 30, topup: 0 };
@@ -335,6 +346,9 @@ const isoLog = (bin, input, opts = {}) => {
   // (a price of 0 is kept on a sale, trade or purchase: a gift or free cuttings shows Free, not Missing Price)
   const p0 = moneyNum(input.price), p = p0 !== "" && +p0 === 0 && ["Sold", "Traded", "Bought"].includes(ev) ? "0" : typed(p0);
   const w = tr(input.what), c = tr(input.cat), by = tr(input.buyer), pl = tr(input.platform), fe = moneyNum(input.fee), se = tr(input.seller);
+  // (R8: What and Buyer as the forms cap them, 200 characters; Seller and Platform the same; a longer one is refused, never
+  // stored whole or cut without a word)
+  for (const [v, label] of [[w, "What"], [by, "Buyer"], [se, "Seller"], [pl, "Platform"]]) if (v.length > 200) return { ok: false, error: `${label} Can Be At Most 200 Characters` };
   const nc = [true, "true", "on", 1, "1"].includes(input.no_count), pr = tr(input.pair), od = tr(input.order).toLowerCase();
   const dIn = tr(input.date), d = realDate(dIn) ? dIn : dIn && careIso(dIn) ? careIso(dIn) : today;
   if ((sp && !bin) || (!sp && !["Bought", "Sold", "Traded"].includes(ev))) return { ok: false, error: sp ? `No bin named ${sp}` : `Pick a bin for ${ev}` };
@@ -438,7 +452,7 @@ const restoreJunk = (list, d, today = todayStr()) => {
   const qtyBad = (v, max = 100000) => has(v) && (neg(v) || oddNum(v) || (typeof v === "number" && !Number.isFinite(v)) || (countParse(v).n != null && countParse(v).n > max));
   const moneyBad = (v) => has(v) && (neg(v) || oddNum(v) || (typeof v === "number" && !Number.isFinite(v)) || (priceOf(v) != null && priceOf(v) > 1000000));
   // a date: an impossible one ("2026-02-30") or one ahead of today (2099) can't be right; text that isn't a date passes
-  const dateBad = (v, future = false) => { if (!has(v)) return false; const t = String(v).trim(); if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(t) && !careIso(t)) return true; if (/^\d{4}-\d{2}-\d{2}$/.test(t) && !realDate(t)) return true; const i = careIso(t); return !!i && !future && i > today; };
+  const dateBad = (v, future = false) => { if (!has(v)) return false; const t = String(v).trim(); if (badDate(t)) return true; const i = careIso(t); return !!i && !future && i > today; };
   if (list === "tanks") {
     if (qtyBad(o.count)) bad("count", `Count ${show(o.count)}`);
     // (R7) the count's baseline is a count too
@@ -446,7 +460,7 @@ const restoreJunk = (list, d, today = todayStr()) => {
     if (qtyBad(o.starterSize)) bad("starterSize", `Starter Size ${show(o.starterSize)}`);
     if (moneyBad(o.starterPrice)) bad("starterPrice", `Starter Price ${show(o.starterPrice)}`);
     for (const [k, w] of [["added", "Added"], ["last_care", "Misted & Fed"], ["protein", "Protein"], ["calcium", "Calcium"], ["mancae", "Mancae Spotted"], ["topup", "Top-Up"]]) if (dateBad(o[k])) bad(k, `${w} ${show(o[k])}`);
-    if (o.every && typeof o.every === "object") for (const k of Object.keys(SCHED_DEF)) { const v = o.every[k]; if (has(v) && (neg(v) || (everyOf(o, k) != null && everyOf(o, k) > 3650))) bad(`every.${k}`, `Every ${show(v)} Days`); }
+    if (o.every && typeof o.every === "object") for (const k of Object.keys(SCHED_DEF)) { const v = o.every[k]; if (has(v) && (neg(v) || (everyRaw(o, k) != null && everyRaw(o, k) > 3650))) bad(`every.${k}`, `Every ${show(v)} Days`); }
     if (o.tgt != null) {
       const t = o.tgt && typeof o.tgt === "object" ? o.tgt : null;
       if (!t) bad("tgt", `Care Targets ${show(o.tgt)}`);
@@ -478,7 +492,10 @@ const restoreJunk = (list, d, today = todayStr()) => {
     // (R7) an event in another case or with outer spaces, "sold ", is that event: put right, the entry kept. One no form
     // offers is kept as it is: older data has "Misted" / "Fed" lines (the upgrade fixtures: hundreds), history that moves
     // nothing; isoLog refuses new ones
-    if (has(o.event) && evOf(o.event, true) && evOf(o.event, true) !== o.event) out.push({ k: "event", said: "", part: true, fix: true, to: evOf(o.event, true) });
+    // (R8: except one that moves a count or money, "sold 5", "loss 3", "bought 10": on the phone it came from it moved
+    // nothing, so put right it would change Money now and the count at the next recount without a word. It stays history
+    // as written (hist), and the Restore sheet says so)
+    if (has(o.event) && evOf(o.event, true) && evOf(o.event, true) !== o.event) out.push(CNT_EV.includes(evOf(o.event, true)) ? { k: "event", said: "", part: true, fix: true, hist: evOf(o.event, true) } : { k: "event", said: "", part: true, fix: true, to: evOf(o.event, true) });
     // the parts a form adds later are checked as their forms check them; a bad one leaves out only that part (part: the entry
     // is kept): a sale's DOA report (Arrived Dead no more than the sale, a refund 0 to the sale's price, not dated ahead),
     // its shipping (not dated ahead, tracking 60 characters like the box), an arrived order's Alive / DOA (no more than ordered)
@@ -510,7 +527,7 @@ const restoreJunk = (list, d, today = todayStr()) => {
 const restoreFix = (d, junk) => {
   const n = { ...d };
   for (const { k, to } of junk) {
-    if (k === "event" && to) { n.event = to; continue; }
+    if (k === "event") { if (to) n.event = to; continue; }
     const [a, b] = k.split(".");
     if (b && n[a] && typeof n[a] === "object") { n[a] = { ...n[a] }; delete n[a][b]; if (!Object.keys(n[a]).length) delete n[a]; }
     else { delete n[a]; if (a === "count") { delete n.countNote; delete n.countBase; } if (a === "alive" || (a === "doa" && evOf(n.event) === "Bought")) { delete n.alive; delete n.doa; } }
@@ -717,7 +734,7 @@ const MAINT_WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // "Mon, Fri · Closest" (or "Off")
 const maintLabel = (set) => { const s = maintNorm(set); return maintOn(s) ? `${s.days.map((d) => MAINT_WD[d - 1]).join(", ")} · ${s.mode[0].toUpperCase()}${s.mode.slice(1)}` : "Off"; };
 
-const api = { LOG_EVENTS, evOf, binNameErr, restoreJunk, restoreFix, everyOf, schedEvery, SCHED_DEF, tgtRange, moistOf, MOISTS, quarOf, badComma, moneyErr, moneyNum, priceOf, qtyOf, wholeNum, wholeErr, isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
+const api = { LOG_EVENTS, evOf, binNameErr, restoreJunk, restoreFix, everyOf, schedEvery, SCHED_DEF, tgtRange, moistOf, MOISTS, quarOf, badComma, moneyErr, moneyNum, priceOf, qtyOf, wholeNum, wholeErr, isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, badDate, badDateSay, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (root) root.IsopodLogic = api;
 })(typeof window !== "undefined" ? window : null);

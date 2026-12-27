@@ -4,7 +4,7 @@
 const { esc, parse, todayStr, dnum, addDays, daysBetween, prettyShort, prettyIn, fmtMoney, readNum: readNum0, readDate, realDate, RoomCardBase, STYLE } = window.ARC;
 
 // the bin rules (app/www/isopodlogic.js, loaded first in the bundle)
-const { badComma, priceOf, qtyOf, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn, baseName, speciesPart, nameLine, lineKey, sciOf, buyCheck, splitNameCheck, isMixed, mixedKinds, maintLandsTxt, schedEvery: schedEvery0, quarOf, tgtRange, moistOf, binNameErr } = window.IsopodLogic;
+const { badComma, priceOf, qtyOf, countParse, binCount, careIso, badDate, badDateSay, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn, baseName, speciesPart, nameLine, lineKey, sciOf, buyCheck, splitNameCheck, isMixed, mixedKinds, maintLandsTxt, schedEvery: schedEvery0, quarOf, tgtRange, moistOf, binNameErr } = window.IsopodLogic;
 // every number box (D9, Stephen 26 Dec): a comma is thousands only before exactly three digits; "1,5" is refused, never 15 or 1.5
 const readNum = (text, kind, label) => (badComma(text) ? { err: `⚠️ ${label}: Use A Period For Decimals (3.5)` } : readNum0(text, kind, label));
 // Maintenance Days (tests 2960-2962): the phone app's setting (isoapp.js IsoApp.maint); the dashboard has none, so nothing moves there
@@ -100,7 +100,8 @@ const unitFor = (n, u) => { const t = String(u || ""); return Number(n) === 1 &&
 // "Count" as shown: "25 (20-30)", "1,500", "Not Counted (lots)", or "" when there is none
 const countText = (d) => { const c = binCount(d); return c.n != null ? `${fmtCount(c.n)}${c.text && c.text !== String(c.n) ? ` (${c.text})` : ""}` : c.text ? `Not Counted (${c.text})` : ""; };
 // a stored date as the screen shows it ("Dec 15"; another year says the year); old text is shown as it is
-const showDate = (v) => { const i = careIso(v); return i ? prettyIn(i) : String(v || ""); };
+// (R8: one written like a date that is no real day, "Dec 0" or "Feb 30", says so: "Dec 0 Isn't A Real Date")
+const showDate = (v) => { const i = careIso(v); return i ? prettyIn(i) : badDate(v) ? badDateSay(v) : String(v || ""); };
 const MONEY_FOLD = (x) => String(x || "").trim().replace(/\s+/g, " ").toLowerCase();
 // care schedules per bin (Edit Bin, stored in every {mist, protein, calcium, topup}; blank = the default, 0 = none):
 // [key, the bin's date field, what is due, the event that does it, default days]
@@ -110,7 +111,11 @@ const schedEvery = (d, k) => schedEvery0(d, k);
 // one schedule of a bin → null (not scheduled) or {every, last, next, late (days overdue, 0 = due today), due}
 const dueOf = (b, k, today = todayStr()) => {
   const d = b._d || parse(b.description), every = schedEvery(d, k); if (!every) return null;
-  const F = SCHED.find((x) => x[0] === k)[1], last = careIso(d[F]);
+  const F = SCHED.find((x) => x[0] === k)[1], last = careIso(d[F]), r = dueOf0(d, k, F, last, b, every, today);
+  // (R8: a stored date that is no real day, "Dec 99", is no date, and the row names it: bad)
+  return r && badDate(d[F]) ? { ...r, bad: String(d[F]).trim() } : r;
+};
+const dueOf0 = (d, k, F, last, b, every, today) => {
   // a misting with no date on record: the tended check says it (older bins)
   if (!last && k === "mist") return b.status === "completed" ? { every, last: "", next: addDays(today, every), late: -every, due: false } : { every, last: "", next: today, late: 0, due: true };
   // the real due date counts from the day it was last done; Maintenance Days then move it onto a care day (never from a
@@ -135,12 +140,14 @@ const DUE_SOON = 3;
 const agoI = (iso) => { const n = iso ? daysBetween(iso, todayStr()) : NaN; return isNaN(n) ? "" : n === 0 ? "Today" : n === 1 ? "Yesterday" : n > 0 ? `${n}d Ago` : showDate(iso); };
 const lastSay = (verb, iso) => (iso && agoI(iso) ? `${verb} ${agoI(iso)}` : "Never Logged");
 const everySay = (n) => `Every ${n} ${+n === 1 ? "Day" : "Days"}`;
-const dueFirst = (x, verb, pre = "", away = false, tendedNoDate = false) => {
-  const big = away && x.late >= 0 ? `<span class="duebig">✈️ With The Sitter</span>` : tendedNoDate ? `<span class="duebig">✅ Tended</span>` : `<span class="duebig ${x.late > 0 ? "neg" : x.late >= -DUE_SOON ? "bad" : ""}">${esc(pre + dueWordM(x))}</span>`;
-  return `${big}<br><span class="muted small">${tendedNoDate ? "No Misting Date Yet" : esc(lastSay(verb, x.last))} · ${everySay(x.every)}</span>`;
+// (away: the trip's last day, YYYY-MM-DD; R8: a job falling due any day of the trip is the sitter's too, as the tile, Today
+// and the Pet Sitter Sheet say, not only one due now)
+const dueFirst = (x, verb, pre = "", away = "", tendedNoDate = false) => {
+  const big = away && (x.late >= 0 || (x.next && x.next <= away)) ? `<span class="duebig">✈️ With The Sitter</span>` : tendedNoDate ? `<span class="duebig">✅ Tended</span>` : `<span class="duebig ${x.late > 0 ? "neg" : x.late >= -DUE_SOON ? "bad" : ""}">${esc(pre + dueWordM(x))}</span>`;
+  return `${big}<br><span class="muted small">${x.bad ? esc(badDateSay(x.bad)) : tendedNoDate ? "No Misting Date Yet" : esc(lastSay(verb, x.last))} · ${everySay(x.every)}</span>`;
 };
 // a row with no schedule: its last date is the big line ("Misted 3d Ago", "Never Logged")
-const noSched = (verb, iso, pre = "") => `<span class="duebig">${esc(pre + lastSay(verb, careIso(iso)))}</span><br><span class="muted small">No Schedule</span>`;
+const noSched = (verb, iso, pre = "") => `<span class="duebig">${esc(badDate(iso) ? badDateSay(iso) : pre + lastSay(verb, careIso(iso)))}</span><br><span class="muted small">No Schedule</span>`;
 const SCHED_VERB = { mist: "Misted", protein: "Fed Protein", calcium: "Gave Calcium", topup: "Topped Up" };
 // "added" is YYYY-MM-DD (edit form) or "Dec 10, 2026" (script.isopod_add); returns YYYY-MM-DD or "".
 // (D9: the yearless "Dec 7" the first card saved, and "12/01/2026" / "2026/12/01", are read too: careIso's rule)
@@ -1048,9 +1055,12 @@ class IsopodRoomCard extends RoomCardBase {
         const buyer = (j.buyer || (j.event === "Sold" && !j.what && j.note ? String(j.note).split(" (")[0] : "") || "").trim();
         // (one date reader: an older "12/12/2026" is that day in Money, Today and the Log; the entry keeps what was typed)
         const dIso = realDate(j.date) ? j.date : careIso(j.date) || "";
+        // (R8: one written like a date that is no real day, "2026-02-30" or "Dec 99", is undated, never Mar 2 or Dec 2025 in
+        // Money; badDate keeps it so the sale's sheet can say so)
+        const dBad = badDate(j.date) ? String(j.date).trim() : "";
         return {
           item, kind: "event",
-          date: dIso || j.date || "",
+          date: dIso || (dBad ? "" : j.date || ""), badDate: dBad,
           sortKey: j.sortKey || (dIso ? dnum(dIso) : idx),
           species: String(j.species || ""),
           event: String(j.event || ""),
@@ -2078,7 +2088,7 @@ class IsopodRoomCard extends RoomCardBase {
         <button class="qb" id="binsold" ${busy ? "disabled" : ""}>💵 Sale</button>
       </div>`;
       // (Pet Sitter trip: a colony on the sheet is with the sitter, as on its tile and Today; one left off it stays the owner's)
-      let withSitter = false; try { const R = window.IsoRoom; withSitter = !!(R && R.awayNow && R.awayNow()) && !(R.skipped && R.skipped().has(b.summary)); } catch (e) { withSitter = false; }
+      let withSitter = ""; try { const R = window.IsoRoom, t = R && R.awayNow ? R.awayNow() : null; withSitter = t && !(R.skipped && R.skipped().has(b.summary)) ? String(t.to || "") || "9999-12-31" : ""; } catch (e) { withSitter = ""; }
       const statusHtml = [
         ...this._lineRow(b),
         ["Count", countText(d) || "—"],
