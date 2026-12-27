@@ -105,9 +105,13 @@
   const USER = /\bdata-(open|logtank|trimpl|supopen|spinfo|thumb)=|class="[^"]*\b(tname|lsn|lsname|tpname|nm|t|s|supinfo|fc)\b/;
   const CHROME = /class="[^"]*\b(badge|banner|sect2?|insight|insights|rising|warnc|qbt|qwc|catline|elabel|rfl|cxti|mtitle|habl|habhd|fiti|pgline|nw)\b/;
   const chrome = (open) => { const tag = /^<(\w+)/.exec(open)[1]; if (USER.test(open)) return false; return tag === "button" || tag === "summary" || tag === "label" || CHROME.test(open) || /\bid="f_tdosedl"/.test(open); };
+  // the shared app kit (apps/shared/appkit.js, when the app loads it): the card's primary buttons are its 48px pills
+  // (primary / alt = secondary) and a log row's Edit / Delete its quiet round icon buttons
+  const kitClasses = (part) => !window.APPKIT ? part : window.APPKIT.lineBtns(part)
+    .replace(/(<button\b[^>]*?\bclass=")primary( alt)?(?=[ "])/g, (m, a, alt) => `${a}k-btn ${alt ? "sec" : "pri"} primary${alt || ""}`);
   function deEmoji(html) {
     return String(html).split(/(<textarea\b[^>]*>[\s\S]*?<\/textarea>)/).map((part, i) => (i % 2 ? part
-      : part.replace(ORE, "$1").replace(ERE, (m, open, e) => (chrome(open) ? `${open}${ic(EMOJI[e] || EMOJI[e.replace(/\uFE0F/g, "")] || "note", 20, "ie")}` : m))
+      : kitClasses(part).replace(ORE, "$1").replace(ERE, (m, open, e) => (chrome(open) ? `${open}${ic(EMOJI[e] || EMOJI[e.replace(/\uFE0F/g, "")] || "note", 20, "ie")}` : m))
         .replace(/(<button\b[^>]*class="[^"]*\bx\b[^"]*"[^>]*>)✕(<\/button>)/g, `$1${ic("close", 24)}$2`))).join("");
   }
   // an element whose words were set after the page was drawn (its own tag counts, as in deEmoji): true when it changed
@@ -564,7 +568,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     ? `<div class="appbar"><span style="flex:1"></span>${actions}</div><div class="lt">${date ? `<div class="d">${esc(date)}</div>` : ""}<h1 id="apptitle" tabindex="-1">${esc(title)}</h1></div>`
     : `<div class="appbar"><h1 id="apptitle" tabindex="-1">${esc(title)}</h1>${actions}</div>`;
   // the one main button (the same place on every page): an icon and its word; it shrinks to the icon while scrolling down
-  const xfab = (id, icon, word, label, cls = "", extra = "") => `<button class="xfab ${cls}" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon, 24)}<span class="xl" aria-hidden="true">${esc(word)}</span></button>`;
+  const xfab = (id, icon, word, label, cls = "", extra = "") => `<button class="xfab k-fab ${cls}" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon, 24)}<span class="xl" aria-hidden="true">${esc(word)}</span></button>`;
   const ib = (id, icon, label, extra = "") => `<button class="ib" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon)}</button>`;
   // an overflow menu: items [{id, icon, label, attrs, danger}], with an invisible backdrop that closes it
   const menu = (items) => `<button class="amenu-back" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu" id="amenu" role="menu">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="${x.danger ? "danger" : ""}">${ic(x.icon, 22)}<span>${esc(x.label)}</span></button>`).join("")}</div>`;

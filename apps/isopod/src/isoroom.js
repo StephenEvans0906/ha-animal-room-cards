@@ -177,7 +177,7 @@
   // Today while away: one card instead of the due lists
   function awayHtml(x, own = skipped()) {
     const left = [...own];
-    return `<div class="iso-card iso-away"><h2>✈️ Away Until ${esc(dayName(x.to))}</h2><p class="muted">${left.length ? `Only colonies left off the Pet Sitter Sheet (${esc(left.join(", "))}) show as due while you're away; the others' reminders wait until you're back.` : "Nothing shows as late while you're away, and reminders wait until you're back."} Care due on these days shows on ${esc(dayName(addDays(x.to, 1)))}.</p><div class="iso-btns"><button class="iso-btn" data-app="awayback">I'm Back</button><button class="iso-btn" data-app="sitter">Pet Sitter Sheet</button></div></div>`;
+    return `<div class="iso-card iso-away"><h2>✈️ Away Until ${esc(dayName(x.to))}</h2><p class="muted">${left.length ? `Only colonies left off the Pet Sitter Sheet (${esc(left.join(", "))}) show as due while you're away; the others' reminders wait until you're back.` : "Nothing shows as late while you're away, and reminders wait until you're back."} Care due on these days shows on ${esc(dayName(addDays(x.to, 1)))}.</p><div class="iso-btns"><button class="k-btn sec iso-btn" data-app="awayback">I'm Back</button><button class="k-btn sec iso-btn" data-app="sitter">Pet Sitter Sheet</button></div></div>`;
   }
   // Today after a trip: what happened while away (entries logged, the room), put away with Got It
   function welcomeHtml(c, x, dueN) {
@@ -185,7 +185,7 @@
     const rs = load().readings.filter((r) => { const d = localDay(new Date(r.at)); return d >= x.from && d <= x.to; });
     const bits = [logged ? `${plural(logged, "entry", "entries")} logged for those days` : "nothing was logged for those days"];
     if (rs.length) { const ts = rs.map((r) => r.t), lo = Math.min(...ts), hi = Math.max(...ts); bits.push(`the room was ${lo === hi ? deg(lo) : `${deg(lo)}–${deg(hi)}`}`); }
-    return `<div class="iso-card iso-away"><div class="iso-hhead"><h2>👋 Welcome Back</h2><button class="iso-btn" data-app="welcomeok">Got It</button></div><p>While you were away (${esc(x.from === x.to ? pretty(x.from) : `${pretty(x.from)} – ${pretty(x.to)}`)}): ${esc(bits.join("; "))}. ${dueN ? `${esc(plural(dueN, "thing needs", "things need"))} care now, listed below.` : "Nothing needs care now."}</p><p class="muted small">To log what the sitter did, open the colony and set the entry's date, so its schedule carries on from that day.</p></div>`;
+    return `<div class="iso-card iso-away"><div class="iso-hhead"><h2>👋 Welcome Back</h2><button class="k-btn sec iso-btn" data-app="welcomeok">Got It</button></div><p>While you were away (${esc(x.from === x.to ? pretty(x.from) : `${pretty(x.from)} – ${pretty(x.to)}`)}): ${esc(bits.join("; "))}. ${dueN ? `${esc(plural(dueN, "thing needs", "things need"))} care now, listed below.` : "Nothing needs care now."}</p><p class="muted small">To log what the sitter did, open the colony and set the entry's date, so its schedule carries on from that day.</p></div>`;
   }
 
   async function action(name, c) {

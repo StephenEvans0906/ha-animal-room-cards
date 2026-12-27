@@ -116,7 +116,7 @@
       <div class="sect2">Add Someone</div>
       <div class="row2"><label>Name<input id="bb_new" maxlength="80" autocomplete="off" placeholder="Who"></label><label>Waiting For (Optional)<input id="bb_newwant" maxlength="80" list="bb_lines" autocomplete="off" placeholder="Rubber Ducky"></label></div>
       ${linesList(card)}
-      <button class="iso-btn wide" id="bb_add">➕ Add To Buyer Book</button>`}`;
+      <button class="k-btn sec iso-btn wide" id="bb_add">➕ Add To Buyer Book</button>`}`;
     return wrap("isobuyers", only ? `Waiting For ${lineOf(only)}` : "Buyer Book", body);
   }
   const linesList = (card) => `<datalist id="bb_lines">${[...new Set(card._model().bins.filter((b) => !b._d.archived).map((b) => lineOf(b.summary)))].sort().map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>`;
@@ -126,13 +126,13 @@
     const spent = x.amt, rows = x.rows;
     const body = `<div class="iso-stats"><div><b>${fmtN(x.n)}</b><span>${x.n === 1 ? "Entry" : "Entries"}</span></div><div><b>${fmtN(x.qty)}</b><span>Isopods</span></div><div><b class="pos">${esc(money(spent))}</b><span>Paid You</span></div></div>
       <div class="sect2">Waiting For</div>
-      ${x.wants.length ? x.wants.map((w) => `<div class="iso-row"><span class="nm">${esc(w.what)}<small>${esc([w.n ? `${fmtN(w.n)} Wanted` : "", `Since ${short(w.at)}`].filter(Boolean).join(" · "))}</small></span><button class="iso-btn" data-isowantx="${esc(w.id)}" aria-label="${esc(`Remove ${w.what} From ${x.name}'s Waitlist`)}">Remove</button></div>`).join("") : `<div class="muted small">Nothing yet.</div>`}
+      ${x.wants.length ? x.wants.map((w) => `<div class="iso-row"><span class="nm">${esc(w.what)}<small>${esc([w.n ? `${fmtN(w.n)} Wanted` : "", `Since ${short(w.at)}`].filter(Boolean).join(" · "))}</small></span><button class="k-btn sec iso-btn" data-isowantx="${esc(w.id)}" aria-label="${esc(`Remove ${w.what} From ${x.name}'s Waitlist`)}">Remove</button></div>`).join("") : `<div class="muted small">Nothing yet.</div>`}
       <div class="row2"><label>Line Or Species<input id="bb_what" maxlength="80" list="bb_lines" autocomplete="off" placeholder="Rubber Ducky"></label><label>How Many (Optional)<input id="bb_n" inputmode="numeric" autocomplete="off" placeholder="10"></label></div>
       ${linesList(card)}
-      <button class="iso-btn wide" id="bb_want">⏳ Add To Waitlist</button>
+      <button class="k-btn sec iso-btn wide" id="bb_want">⏳ Add To Waitlist</button>
       <div class="sect2">Note</div>
       <label class="iso-vh" for="bb_note">Note About ${esc(x.name)}</label><textarea id="bb_note" rows="3" maxlength="${MAX_NOTE}" placeholder="Pays fast, ships to a cold state, prefers Mondays">${esc(x.note)}</textarea>
-      <button class="iso-btn wide" id="bb_notesave">💾 Save Note</button>
+      <button class="k-btn sec iso-btn wide" id="bb_notesave">💾 Save Note</button>
       <div class="sect2">History</div>
       ${rows.length ? rows.map(saleRowHtml).join("") : `<div class="muted small">No sales or trades to ${esc(x.name)} yet.</div>`}`;
     return wrap("isobuyer", x.name, body);
@@ -151,16 +151,16 @@
     const shipBlock = f === "ship" ? `<div class="row2"><label>Ship Date${shD && !/^\d{4}-\d{2}-\d{2}$/.test(shD) ? `<input id="sd_date" value="${esc(shD)}" placeholder="YYYY-MM-DD">` : `<input id="sd_date" type="date" value="${esc(shD || p.date || today())}">`}</label><label>Heat Or Cold Pack<select id="sd_pack"><option value="">No Pack</option><option value="heat" ${sh && sh.pack === "heat" ? "selected" : ""}>🔥 Heat Pack</option><option value="cold" ${sh && sh.pack === "cold" ? "selected" : ""}>❄️ Cold Pack</option>${oddPack ? `<option value="${esc(oddPack)}" selected>${esc(oddPack)} (As Saved)</option>` : ""}</select></label></div>
         <div class="row2"><label>Carrier<input id="sd_car" maxlength="40" autocomplete="off" list="sd_carl" placeholder="USPS, UPS, FedEx" value="${esc((sh && sh.carrier) || "")}"></label><label>Tracking (Optional)<input id="sd_trk" maxlength="60" autocomplete="off" value="${esc((sh && sh.track) || "")}"></label></div>
         <datalist id="sd_carl"><option value="USPS"></option><option value="UPS"></option><option value="FedEx"></option></datalist>
-        <div class="iso-btns"><button class="iso-btn" data-isosaleform="">Cancel</button><button class="iso-btn gold" id="sd_shipgo">💾 Save Shipping</button></div>`
-      : sh ? `${kv("Shipped", sh.date ? pretty(sh.date) : "Yes")}${kv("Pack", sh.pack === "heat" ? "🔥 Heat Pack" : sh.pack === "cold" ? "❄️ Cold Pack" : "No Pack")}${kv("Carrier", sh.carrier || "")}${kv("Tracking", sh.track || "")}<div class="iso-btns"><button class="iso-btn" data-isosaleform="ship">✏️ Change Shipping</button>${sh.track ? `<button class="iso-btn" id="sd_trkcopy">📋 Copy Tracking</button>` : ""}</div>`
-      : `<div class="muted small">Not marked as shipped.</div><div class="iso-btns"><button class="iso-btn" data-isosaleform="ship">📦 Add Shipping</button></div>`;
+        <div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="">Cancel</button><button class="k-btn pri iso-btn gold" id="sd_shipgo">💾 Save Shipping</button></div>`
+      : sh ? `${kv("Shipped", sh.date ? pretty(sh.date) : "Yes")}${kv("Pack", sh.pack === "heat" ? "🔥 Heat Pack" : sh.pack === "cold" ? "❄️ Cold Pack" : "No Pack")}${kv("Carrier", sh.carrier || "")}${kv("Tracking", sh.track || "")}<div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="ship">✏️ Change Shipping</button>${sh.track ? `<button class="k-btn sec iso-btn" id="sd_trkcopy">📋 Copy Tracking</button>` : ""}</div>`
+      : `<div class="muted small">Not marked as shipped.</div><div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="ship">📦 Add Shipping</button></div>`;
     const doaBlock = f === "doa" ? `<div class="row2"><label>How Many Arrived Dead<input id="sd_dead" inputmode="numeric" autocomplete="off" placeholder="${p.qty ? `Of ${esc(String(p.qty))}` : "0"}" value="${esc(doa && doa.n != null ? doa.n : "")}"></label><label>Refund $ (Optional)<input id="sd_ref" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(doa && doa.refund ? doa.refund : "")}"></label></div>
         <label>Note (Optional)<input id="sd_dnote" maxlength="200" autocomplete="off" placeholder="Photo sent, box was cold, reshipped" value="${esc((doa && doa.note) || "")}"></label>
-        <div class="iso-btns"><button class="iso-btn" data-isosaleform="">Cancel</button><button class="iso-btn gold" id="sd_doago">💾 Save DOA Report</button></div>`
-      : doa ? `${kv("Reported", doa.date ? pretty(doa.date) : "")}${kv("Arrived Dead", doa.n != null ? `${fmtN(doa.n)}${p.qty ? ` Of ${fmtN(p.qty)}` : ""}` : "")}${kv("Refunded", W.IsopodLogic.priceOf(doa.refund) ? `${money(W.IsopodLogic.priceOf(doa.refund))} (In Money With Fees)` : "")}${doa.note ? `<div class="notes">${esc(doa.note)}</div>` : ""}<div class="iso-btns"><button class="iso-btn" data-isosaleform="doa">✏️ Change</button><button class="iso-btn" id="sd_doadel">🗑️ Remove DOA Report</button></div>`
-      : `<div class="iso-btns"><button class="iso-btn" data-isosaleform="doa">☠️ Buyer Reports DOA</button></div>`;
+        <div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="">Cancel</button><button class="k-btn pri iso-btn gold" id="sd_doago">💾 Save DOA Report</button></div>`
+      : doa ? `${kv("Reported", doa.date ? pretty(doa.date) : "")}${kv("Arrived Dead", doa.n != null ? `${fmtN(doa.n)}${p.qty ? ` Of ${fmtN(p.qty)}` : ""}` : "")}${kv("Refunded", W.IsopodLogic.priceOf(doa.refund) ? `${money(W.IsopodLogic.priceOf(doa.refund))} (In Money With Fees)` : "")}${doa.note ? `<div class="notes">${esc(doa.note)}</div>` : ""}<div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="doa">✏️ Change</button><button class="k-btn sec iso-btn" id="sd_doadel">🗑️ Remove DOA Report</button></div>`
+      : `<div class="iso-btns"><button class="k-btn sec iso-btn" data-isosaleform="doa">☠️ Buyer Reports DOA</button></div>`;
     const body = `${facts}<div class="sect2">📦 Shipping</div>${shipBlock}<div class="sect2">Arrival</div>${doaBlock}
-      ${p.buyer ? `<div class="iso-btns" style="margin-top:12px"><button class="iso-btn" data-isobuyer="${esc(keyOf(p.buyer))}">📒 ${esc(p.buyer)}'s Page</button></div>` : ""}`;
+      ${p.buyer ? `<div class="iso-btns" style="margin-top:12px"><button class="k-btn sec iso-btn" data-isobuyer="${esc(keyOf(p.buyer))}">📒 ${esc(p.buyer)}'s Page</button></div>` : ""}`;
     return wrap("isosaled", `${p.event === "Traded" ? "Trade" : "Sale"}: ${p.species || p.what || "General"}`, body);
   }
 
@@ -268,7 +268,7 @@
       <div class="sect2">Preview</div>
       <pre class="isosell-pre" id="isoavtext" aria-live="polite">${esc(text || "Nothing ready to list: turn a line on and give it a Ready number.")}</pre>
       ${prev}
-      <div class="iso-btns"><button class="iso-btn" id="av_copy">📋 Copy As Text</button><button class="iso-btn gold" id="av_img" ${(s.isoAvail || {}).busy ? "disabled" : ""}>${(s.isoAvail || {}).busy ? "⏳ Making The Image…" : `📤 Share Square Image${pro ? "" : " (Pro)"}`}</button></div>`;
+      <div class="iso-btns"><button class="k-btn sec iso-btn" id="av_copy">📋 Copy As Text</button><button class="k-btn pri iso-btn gold" id="av_img" ${(s.isoAvail || {}).busy ? "disabled" : ""}>${(s.isoAvail || {}).busy ? "⏳ Making The Image…" : `📤 Share Square Image${pro ? "" : " (Pro)"}`}</button></div>`;
     return wrap("isoavail", "Available List", body);
   }
   // prices and sizes typed are kept on the bins (`sell`), quietly; → how many bins changed. Only a box the keeper changed
@@ -473,7 +473,7 @@
   const c0 = (card) => { const m = card._model(); return { parsed: m.parsed, live: m.bins.filter((b) => !b._d.archived) }; };
   // the Sales Log's extra parts (isobreed.js salesHtml)
   function salesExtraHtml(card) { return waitlistHtml(card, ""); }
-  const buttonsHtml = () => `<div class="iso-btns" style="margin:4px 0 10px"><button class="iso-btn" id="isobuyersopen">📒 Buyer Book</button><button class="iso-btn" id="isoavailopen">📣 Available List</button></div>`;
+  const buttonsHtml = () => `<div class="iso-btns" style="margin:4px 0 10px"><button class="k-btn sec iso-btn" id="isobuyersopen">📒 Buyer Book</button><button class="k-btn sec iso-btn" id="isoavailopen">📣 Available List</button></div>`;
   const css = `
 .isosell-row { width: 100%; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 48px; }
 .isosell-b { font-size: .8em; color: var(--w-soft); font-weight: 400; }

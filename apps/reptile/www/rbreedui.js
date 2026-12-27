@@ -68,7 +68,7 @@
     function screen() {
       const b = bm();
       const acts = `<button type="button" class="tbtn" data-act="brpairnew">💞 Pairing</button><button type="button" class="tbtn" data-act="brclutchnew">🥚 Clutch</button>`;
-      if (!b.any) return R.appbar("Breeding", acts, true) + `<main><div class="empty"><div class="ei">🥚</div><h2>No Breeding Logged Yet</h2><p>Log pairings, locks and clutches to follow the eggs from the day they're laid to the day they hatch, then add the hatchlings as animals in one tap.</p><button type="button" class="btn acc" data-act="brpairnew">💞 Log A Pairing</button><div><button type="button" class="link" data-act="brclutchnew">Or Log A Clutch</button></div></div></main>`;
+      if (!b.any) return R.appbar("Breeding", acts, true) + `<main><div class="empty"><div class="ei">🥚</div><h2>No Breeding Logged Yet</h2><p>Log pairings, locks and clutches to follow the eggs from the day they're laid to the day they hatch, then add the hatchlings as animals in one tap.</p><button type="button" class="k-btn pri btn acc" data-act="brpairnew">💞 Log A Pairing</button><div><button type="button" class="link" data-act="brclutchnew">Or Log A Clutch</button></div></div></main>`;
       let h = "";
       if (b.incubating.length) h += sect(`Incubating (${b.incubating.length})`) + b.incubating.map((c) => clutchRow(c)).join("");
       if (b.waiting.length) h += sect("Hatchlings Waiting") + b.waiting.map((c) => clutchRow(c, { btn: `<button type="button" class="qb acc" data-act="brhatchlings" data-id="${esc(c.id)}">Add ${c.waiting}</button>` })).join("");
@@ -98,7 +98,7 @@
       if (f.gravid) h += gravidRow(f.gravid); else if (f.pairing) h += pairRow(f.pairing);
       f.asMale.forEach((p) => { h += `<div class="trow s-ok"><button type="button" class="tt" data-act="animal" data-id="${esc(p.dam.id)}"><div class="tn">💞 With ${esc(p.dam.name)}</div><div class="tx">${esc(p.gravidSince ? `Gravid Since ${pretty(p.gravidSince)}` : `Paired Since ${pretty(p.since)}${p.locks ? ` · ${plural(p.locks, "Lock")}` : ""}`)}</div></button></div>`; });
       h += f.clutches.slice(0, 4).map((c) => clutchRow(c)).join("");
-      if (f.clutches.length > 4) h += `<button type="button" class="btn wide" data-act="more:breeding">All ${f.clutches.length} In Breeding ›</button>`;
+      if (f.clutches.length > 4) h += `<button type="button" class="k-btn sec btn wide" data-act="more:breeding">All ${f.clutches.length} In Breeding ›</button>`;
       if (!a.archived && !isMale(a)) h += `<div class="chips"><button type="button" class="qb" data-act="brpairnew" data-id="${esc(a.id)}">💞 Log Pairing</button><button type="button" class="qb" data-act="brclutchnew" data-id="${esc(a.id)}">🥚 ${B.liveGuess(a) ? "Clutch / Birth" : "Clutch Laid"}</button></div>`;
       return h;
     }
@@ -192,7 +192,7 @@
       if (s.kind === "brpair") {
         const it = s.uid && logOf(s.uid), d = it ? M.P(it.description) : {};
         const fl = females(s.dam || d.animalId);
-        if (!fl.length) return R.sh("Log Pairing") + `<p class="muted">Add the female first: pairings are logged on her.</p><div class="acts"><button type="button" class="btn acc" data-act="addanimal">➕ Add An Animal</button></div>`;
+        if (!fl.length) return R.sh("Log Pairing") + `<p class="muted">Add the female first: pairings are logged on her.</p><div class="acts"><button type="button" class="k-btn pri btn acc" data-act="addanimal">➕ Add An Animal</button></div>`;
         const dam = R.model.byId[s.dam] || fl[0];
         const type = s.type || d.type || "pair";
         const kinds = PAIR_KINDS.filter(([k]) => k === type || !B.SNAKE_ONLY.includes(k) || isSnake(dam));
@@ -206,7 +206,7 @@
       if (s.kind === "brclutch") {
         const it = s.uid && logOf(s.uid), d = it ? M.P(it.description) : {};
         const fl = females(s.dam || d.animalId);
-        if (!fl.length) return R.sh("Log A Clutch") + `<p class="muted">Add the mother first: clutches are logged on her.</p><div class="acts"><button type="button" class="btn acc" data-act="addanimal">➕ Add An Animal</button></div>`;
+        if (!fl.length) return R.sh("Log A Clutch") + `<p class="muted">Add the mother first: clutches are logged on her.</p><div class="acts"><button type="button" class="k-btn pri btn acc" data-act="addanimal">➕ Add An Animal</button></div>`;
         const dam = R.model.byId[s.dam || d.animalId] || fl[0];
         const kind = s.ckind || (it ? (d.type === "birth" ? "birth" : "eggs") : B.liveGuess(dam) ? "birth" : "eggs");
         const v = (k, dv) => (s.f && s.f[k] != null ? s.f[k] : it ? (d[k] == null ? "" : d[k]) : dv == null ? "" : dv);
@@ -243,13 +243,13 @@
       if (s.kind === "brhatchlings") {
         const c = bm().byId[s.cid]; if (!c) return R.sh("Hatchlings") + `<p class="muted">This clutch is gone.</p>`;
         const baby = c.kind === "birth" ? "Neonate" : "Hatchling";
-        if (!c.waiting) return R.sh(`${baby}s`) + `<p>Every ${esc(baby.toLowerCase())} from ${esc(cname(c))} is already an animal.</p><div class="acts"><button type="button" class="btn acc" data-act="close">Done</button></div>`;
+        if (!c.waiting) return R.sh(`${baby}s`) + `<p>Every ${esc(baby.toLowerCase())} from ${esc(cname(c))} is already an animal.</p><div class="acts"><button type="button" class="k-btn pri btn acc" data-act="close">Done</button></div>`;
         const names = B.hatchlingNames(c.waiting, c.made.length + 1, R.model.animals.map((a) => a.name));
         const room = R.Gate.isPro() ? Infinity : Math.max(0, R.Gate.limit - R.model.active.filter((a) => !a.sample).length);
         const dam = c.dam || {}, mf = (s.f || {});
-        const rows = names.map((n, i) => `<div class="card brkid"><div class="row2"><label>Name<input id="b_n${i}" value="${esc(mf["n" + i] != null ? mf["n" + i] : n)}" autocomplete="off" maxlength="60"></label><label>Morph <span class="opt">(Optional)</span><input id="b_m${i}" value="${esc(mf["m" + i] != null ? mf["m" + i] : dam.morph || "")}" autocomplete="off"></label></div><button type="button" class="btn wide" data-act="brmake" data-i="${i}">➕ Add ${esc(mf["n" + i] || n)}</button></div>`).join("");
+        const rows = names.map((n, i) => `<div class="card brkid"><div class="row2"><label>Name<input id="b_n${i}" value="${esc(mf["n" + i] != null ? mf["n" + i] : n)}" autocomplete="off" maxlength="60"></label><label>Morph <span class="opt">(Optional)</span><input id="b_m${i}" value="${esc(mf["m" + i] != null ? mf["m" + i] : dam.morph || "")}" autocomplete="off"></label></div><button type="button" class="k-btn sec btn wide" data-act="brmake" data-i="${i}">➕ Add ${esc(mf["n" + i] || n)}</button></div>`).join("");
         const lim = room === Infinity ? "" : `<p class="small ${room < c.waiting ? "warn" : "muted"}">${room ? `Free keeps up to ${R.Gate.limit} active animals: room for ${room} more.` : `Free keeps up to ${R.Gate.limit} active animals and you have ${R.model.active.filter((a) => !a.sample).length}.`} ${esc(R.CFG.proName)} removes the limit.</p>`;
-        return R.sh(`${baby}s: ${pairName(c)}`) + `<p class="muted small">Each one is added with ${esc([dam.species, c.dam ? `${c.dam.name} as mother` : "", c.sireName ? `${c.sireName} as father` : ""].filter(Boolean).join(", "))} and ${esc(pretty(c.hatchDate || c.laid))} as its ${c.kind === "birth" ? "birthday" : "hatch day"}. Change any name first.</p>${lim}${rows}<div class="err hidden" id="sherr" role="alert"></div><div class="acts"><button type="button" class="btn" data-act="close">Cancel</button><button type="button" class="btn acc" data-act="brmakeall">➕ Add All ${c.waiting}</button></div>`;
+        return R.sh(`${baby}s: ${pairName(c)}`) + `<p class="muted small">Each one is added with ${esc([dam.species, c.dam ? `${c.dam.name} as mother` : "", c.sireName ? `${c.sireName} as father` : ""].filter(Boolean).join(", "))} and ${esc(pretty(c.hatchDate || c.laid))} as its ${c.kind === "birth" ? "birthday" : "hatch day"}. Change any name first.</p>${lim}${rows}<div class="err hidden" id="sherr" role="alert"></div><div class="acts"><button type="button" class="k-btn sec btn" data-act="close">Cancel</button><button type="button" class="k-btn pri btn acc" data-act="brmakeall">➕ Add All ${c.waiting}</button></div>`;
       }
       return R.sh("");
     }

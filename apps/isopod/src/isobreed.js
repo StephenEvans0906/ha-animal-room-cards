@@ -198,7 +198,7 @@
       <label>Colony<select id="cu_bin">${binOpts(card, b.summary)}</select></label>
       <div class="muted" style="margin:-2px 0 8px">${c.n != null ? `About ${fmtN(c.n)} In ${esc(b.summary)} Now` : `${esc(b.summary)} Isn't Counted Yet, So Its Count Won't Change`}</div>
       <div class="iso-chips" role="radiogroup" aria-label="What Happened">${WHY.map(([k, ic, t]) => `<button role="radio" aria-checked="${k === why}" class="${k === why ? "on" : ""}" data-cuwhy="${k}">${ic} ${t}</button>`).join("")}</div>
-      <div class="row2" style="margin-top:8px"><label>How Many<input id="cu_qty" inputmode="numeric" placeholder="10" value="${esc(f.qty || "")}"></label>${c.n != null ? `<button class="iso-btn" id="cu_all" style="align-self:end">All ${fmtN(c.n)}</button>` : "<span></span>"}</div>
+      <div class="row2" style="margin-top:8px"><label>How Many<input id="cu_qty" inputmode="numeric" placeholder="10" value="${esc(f.qty || "")}"></label>${c.n != null ? `<button class="k-btn sec iso-btn" id="cu_all" style="align-self:end">All ${fmtN(c.n)}</button>` : "<span></span>"}</div>
       ${why === "Sold" ? `<div class="row2"><label>Total Price $ (Optional)<input id="cu_price" inputmode="decimal" placeholder="35" value="${esc(f.price || "")}"></label><label>Buyer (Optional)<input id="cu_who" maxlength="60" placeholder="Local Expo" value="${esc(f.who || "")}"></label></div><div class="muted small" id="cu_each" aria-live="polite">${esc(cullEach(f.qty, f.price))}</div>` : ""}
       ${why === "Gave Away" ? `<label>To (Optional)<input id="cu_who" maxlength="60" placeholder="A Friend" value="${esc(f.who || "")}"></label>` : ""}
       <label>Note (Optional)<input id="cu_note" maxlength="120" placeholder="${why === "Culled" ? "Off-Color, Small" : "Optional"}" value="${esc(f.note || "")}"></label>
@@ -309,8 +309,8 @@
         ${topSp.length > 1 ? `<div class="sect2">Best Sellers</div>${topSp.map((x) => `<div class="iso-row"><span class="nm">${esc(x.name)}</span><b>${fmtN(x.qty)} Sold</b></div>`).join("")}` : ""}
         <div class="sect2">${yr === "all" ? "All Sales" : `Sales In ${yr}`}</div>
         ${rows.slice(0, n).map((p) => SELL() && p.item && p.item.uid ? SELL().saleRowHtml(p) : `<div class="iso-row"><span class="nm">${esc(p.species || p.what || "General")}${p.event === "Traded" ? " · Trade" : ""}<small>${esc([p.date ? (ARC.prettyIn ? ARC.prettyIn(p.date) : pretty(p.date)) : "", p.qty ? `${fmtN(p.qty)} ${p.event === "Traded" ? "Traded" : "Sold"}` : "", p.buyer ? `To ${p.buyer}` : ""].filter(Boolean).join(" · "))}</small></span><b class="${p.noPrice ? "" : "pos"}">${p.event === "Traded" && !(+p.price) ? "Trade" : p.noPrice ? "No Price" : !(+p.price) ? "Free" : esc(money(+p.price || 0))}</b></div>`).join("")}
-        ${rows.length > n ? `<button class="iso-btn wide" id="isosalesmore">Show More (${rows.length - n} Older)</button>` : ""}
-        <div class="iso-btns" style="margin-top:12px"><button class="iso-btn" id="isosalescsv">⬇️ Export Money CSV</button><button class="iso-btn" id="isosalesmoney">💰 Open Money</button></div>`;
+        ${rows.length > n ? `<button class="k-btn sec iso-btn wide" id="isosalesmore">Show More (${rows.length - n} Older)</button>` : ""}
+        <div class="iso-btns" style="margin-top:12px"><button class="k-btn sec iso-btn" id="isosalescsv">⬇️ Export Money CSV</button><button class="k-btn sec iso-btn" id="isosalesmoney">💰 Open Money</button></div>`;
     return wrap("isosales", "Sales Log", body);
   }
 

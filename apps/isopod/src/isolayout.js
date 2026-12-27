@@ -189,11 +189,11 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   }
   // the sample banner (Colonies and Today) and the card under your first colony (once; Got It or a tap on it puts it away)
   const appInfo = () => { const A = app(); return (A && A.info && A.info()) || {}; };
-  const samplesBar = () => appInfo().samples ? `<div class="iso-card iso-sample" role="note"><h2>🧪 You're Looking At Sample Colonies</h2><p>Made up to show how ${esc(((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, ""))} works. They stay on this phone, aren't in backup files and don't count toward your free colonies.</p><div class="iso-btns"><button class="iso-btn gold" data-app="samplesclear">Remove Samples</button><button class="iso-btn" data-app="sampleskeep">Keep Them</button></div></div>` : "";
+  const samplesBar = () => appInfo().samples ? `<div class="iso-card iso-sample" role="note"><h2>🧪 You're Looking At Sample Colonies</h2><p>Made up to show how ${esc(((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, ""))} works. They stay on this phone, aren't in backup files and don't count toward your free colonies.</p><div class="iso-btns"><button class="k-btn pri iso-btn gold" data-app="samplesclear">Remove Samples</button><button class="k-btn sec iso-btn" data-app="sampleskeep">Keep Them</button></div></div>` : "";
   const firstHint = (c) => {
     const i = appInfo(); if (!app() || i.samples || i.hintSeen || c.live.length !== 1) return "";
     const b = c.live[0];
-    return `<div class="iso-card iso-sample iso-hint" role="note"><div class="iso-hhead"><h2>🎉 ${esc(b.summary)} Is In</h2><button class="iso-btn" data-app="hintok">Got It</button></div><p>Tap 💧 when you mist and feed. Open the colony to log counts, mancae and sales. Today shows what's due.</p><div class="iso-btns"><button class="iso-btn gold" data-tend="${esc(b.summary)}">💧 Misted + Fed Today</button><button class="iso-btn" data-open="${esc(b.summary)}">Open ${esc(b.summary)}</button></div></div>`;
+    return `<div class="iso-card iso-sample iso-hint" role="note"><div class="iso-hhead"><h2>🎉 ${esc(b.summary)} Is In</h2><button class="k-btn sec iso-btn" data-app="hintok">Got It</button></div><p>Tap 💧 when you mist and feed. Open the colony to log counts, mancae and sales. Today shows what's due.</p><div class="iso-btns"><button class="k-btn pri iso-btn gold" data-tend="${esc(b.summary)}">💧 Misted + Fed Today</button><button class="k-btn sec iso-btn" data-open="${esc(b.summary)}">Open ${esc(b.summary)}</button></div></div>`;
   };
   const emptyHtml = (icon, title, text, btn = "") => `<div class="iso-card iso-empty"><div class="big" aria-hidden="true">${icon}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${btn}</div>`;
 
@@ -244,8 +244,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       body = first
         ? `<div class="iso-card iso-empty"><img class="hero" src="icon-leaflitter.png" alt=""><h2>Welcome To ${esc(((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, ""))}</h2><p>Your isopod colonies, their care and their sales, kept on this phone.</p>
           <ul class="iso-steps"><li><span aria-hidden="true">🌱</span>Add a colony: the species is all it needs</li><li><span aria-hidden="true">💧</span>Tap Misted + Fed when you tend them</li><li><span aria-hidden="true">📅</span>Today shows what's due, every day</li></ul>
-          <div class="iso-first"><button class="iso-btn gold wide" id="addbtn">🌱 Add Your First Colony</button>${app() ? `<button class="iso-btn wide" data-app="samples">🧪 Try With Sample Colonies</button>` : ""}<button class="iso-btn wide" data-isotool="bulk">📦 Add Several Bins At Once</button></div></div>`
-        : emptyHtml("🪲", "No Active Colonies", "Every colony is archived. Add a colony or open an archived one below.", `<div class="iso-btns"><button class="iso-btn" id="addbtn">🌱 Add A Colony</button></div>`);
+          <div class="iso-first"><button class="k-btn pri iso-btn gold wide" id="addbtn">🌱 Add Your First Colony</button>${app() ? `<button class="k-btn sec iso-btn wide" data-app="samples">🧪 Try With Sample Colonies</button>` : ""}<button class="k-btn sec iso-btn wide" data-isotool="bulk">📦 Add Several Bins At Once</button></div></div>`
+        : emptyHtml("🪲", "No Active Colonies", "Every colony is archived. Add a colony or open an archived one below.", `<div class="iso-btns"><button class="k-btn sec iso-btn" id="addbtn">🌱 Add A Colony</button></div>`);
     } else {
       const test = filterOf(card, c), counts = Object.fromEntries(FILTERS.map(([k]) => [k, c.live.filter(test[k]).length]));
       let f = s.isoFilter && counts[s.isoFilter] ? s.isoFilter : "all";
@@ -260,7 +260,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     }
     return bar(card, "Colonies", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="addbtn" aria-label="Add A Colony">🌱<span class="ibt"> Add</span></button>` : ""}<button class="ib" data-isotool="tools" aria-label="Colony Tools">⋯</button>`, true)
       + `<div class="iso-wrap">${body}${card._archivedHtml(c.archived.map((x) => ({ key: x.summary, name: x.summary })))}</div>`
-      + (c.live.length && !s.open && !s.modal && !s.isoTool ? `<button class="iso-fab" id="isofab" aria-label="Log Something">＋ Log</button>` : "");
+      + (c.live.length && !s.open && !s.modal && !s.isoTool ? `<button class="iso-fab k-fab" id="isofab" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "＋ Log"}</button>` : "");
   }
 
   function today(card, c) {
@@ -296,7 +296,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const wbHtml = wb ? R.welcomeHtml(card, wb, dueCount(card, c)) : "";
     const nextHtml = next.length ? `<div class="iso-card"><h2>🗓️ Coming Up</h2>${next.slice(0, 7).map((d) => `<div class="iso-row"><span class="nm"><b>${esc(ARC.prettyShort ? ARC.prettyShort(d.date) : d.date)}</b><small>${esc(d.named.join(" · "))}</small></span></div>`).join("")}</div>` : "";
     const body = !c.live.length
-      ? emptyHtml("📅", "Nothing Due Yet", "Once you add a colony, what needs misting, feeding and topping up shows here each day.", `<div class="iso-btns"><button class="iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`)
+      ? emptyHtml("📅", "Nothing Due Yet", "Once you add a colony, what needs misting, feeding and topping up shows here each day.", `<div class="iso-btns"><button class="k-btn pri iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`)
       : wbHtml + room.top + (cards.length ? cards.join("") : wbHtml ? "" : emptyHtml("🌿", "All Caught Up", "Every colony is tended. Nice work.")) + nextHtml + room.bottom;
     return bar(card, "Today", c.live.length ? `<button class="ib" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>💧 Tend All</button>` : "")
       + `<div class="iso-wrap">${samplesBar()}${body}</div>`;
@@ -309,8 +309,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const n = Math.max(30, +s.isoLogN || 30);
     const list = all.slice(0, n).map((p) => p.item);
     const body = all.length
-      ? `<div class="iso-card">${card._logList(I_LOG, list, [])}${all.length > n ? `<button class="iso-btn wide" id="isologmore">Show More (${all.length - n} Older)</button>` : ""}</div>`
-      : emptyHtml("📝", "Nothing Logged Yet", "Misting, feeding, counts, splits, sales and problems you log show here, newest first.", c.live.length ? `<div class="iso-btns"><button class="iso-btn" id="isofab2">📝 Log Something</button></div>` : `<div class="iso-btns"><button class="iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`);
+      ? `<div class="iso-card">${W.APPKIT ? W.APPKIT.lineBtns(card._logList(I_LOG, list, [])) : card._logList(I_LOG, list, [])}${all.length > n ? `<button class="k-btn sec iso-btn wide" id="isologmore">Show More (${all.length - n} Older)</button>` : ""}</div>`
+      : emptyHtml("📝", "Nothing Logged Yet", "Misting, feeding, counts, splits, sales and problems you log show here, newest first.", c.live.length ? `<div class="iso-btns"><button class="k-btn sec iso-btn" id="isofab2">📝 Log Something</button></div>` : `<div class="iso-btns"><button class="k-btn pri iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`);
     return bar(card, "Log", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="isofab3" aria-label="Log Something">➕</button>` : ""}`) + `<div class="iso-wrap">${body}</div>`;
   }
 
@@ -320,8 +320,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const recent = [...m.sales.map((e) => ({ ...e, _in: true })), ...m.spends].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (+b.sortKey || 0) - (+a.sortKey || 0) || ((b.item && b.item._idx) || 0) - ((a.item && a.item._idx) || 0)).slice(0, 8);
     const fm = ARC.fmtMoney || ((v) => `$${(+v || 0).toFixed(2)}`);
     const body = `${card._moneyTileHtml({ sales: m.sales, spends: m.spends, slim: false })}
-      <div class="iso-btns" style="margin:12px 0"><button class="iso-btn" id="buyopen">🧾 Purchase</button><button class="iso-btn" id="saleopen">💵 Sale Or Trade</button></div>
-      ${has ? `<div class="iso-card"><h2>Latest</h2>${recent.map((e) => `<div class="iso-row"><span class="nm">${esc(e.what || (e.noTank ? "General" : e.entity) || "Entry")}<small>${esc([e.date ? (ARC.prettyShort ? ARC.prettyShort(e.date) : e.date) : "", e.what && !e.noTank ? e.entity : "", e.buyer || e.seller || "", e.isTrade ? "Trade" : ""].filter(Boolean).join(" · "))}</small></span><b class="${e._in ? "pos" : "neg"}">${e.isTrade && !(+e.price) ? "" : e._in ? "+" : "−"}${esc(e.isTrade && !(+e.price) ? "Trade" : fm(+e.price || 0))}</b></div>`).join("")}<button class="iso-btn wide" id="moneyopen2">See All Money ›</button></div>`
+      <div class="iso-btns" style="margin:12px 0"><button class="k-btn sec iso-btn" id="buyopen">🧾 Purchase</button><button class="k-btn sec iso-btn" id="saleopen">💵 Sale Or Trade</button></div>
+      ${has ? `<div class="iso-card"><h2>Latest</h2>${recent.map((e) => `<div class="iso-row"><span class="nm">${esc(e.what || (e.noTank ? "General" : e.entity) || "Entry")}<small>${esc([e.date ? (ARC.prettyShort ? ARC.prettyShort(e.date) : e.date) : "", e.what && !e.noTank ? e.entity : "", e.buyer || e.seller || "", e.isTrade ? "Trade" : ""].filter(Boolean).join(" · "))}</small></span><b class="${e._in ? "pos" : "neg"}">${e.isTrade && !(+e.price) ? "" : e._in ? "+" : "−"}${esc(e.isTrade && !(+e.price) ? "Trade" : fm(+e.price || 0))}</b></div>`).join("")}<button class="k-btn sec iso-btn wide" id="moneyopen2">See All Money ›</button></div>`
         : emptyHtml("💰", "No Money Logged Yet", "Log what you buy (cultures, supplies, food) and what you sell or trade, and the totals for the month and year show here.")}`;
     return bar(card, "Money", "") + `<div class="iso-wrap">${body}${X() ? X().moneyRowHtml(card, c) : ""}</div>`;
   }
@@ -334,7 +334,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const pro = info.pro ? "" : `<div class="iso-card iso-more iso-pro">${row('data-app="pro"', "⭐", info.proName || "Pro", A && !info.realColonies && !info.samples ? "Restore a purchase or see what Pro adds" : info.limitText || "")}</div>`;
     return bar(card, "More", "") + `<div class="iso-wrap">
       ${pro}
-      <div class="iso-card"><h2>🧺 Supplies</h2>${sup.n ? card._suppliesHtml() : `<div class="muted">Keep leaf litter, substrate, moss, calcium and food here, with a low mark.</div>`}${sup.n ? "" : `<div class="iso-btns"><button class="iso-btn" id="supadd">➕ Add Supply</button></div>`}</div>
+      <div class="iso-card"><h2>🧺 Supplies</h2>${sup.n ? card._suppliesHtml() : `<div class="muted">Keep leaf litter, substrate, moss, calcium and food here, with a low mark.</div>`}${sup.n ? "" : `<div class="iso-btns"><button class="k-btn sec iso-btn" id="supadd">➕ Add Supply</button></div>`}</div>
       ${ARC.ISOGUIDE ? `<div class="iso-card iso-more">${row('id="guideopen"', "📖", "Species Guide", ARC.ISOGUIDE.count() ? `Care for ${ARC.ISOGUIDE.count()} species and morphs` : "Care for popular species and morphs")}</div>` : ""}
       ${A ? `<div class="iso-card iso-more">${row('data-app="reminders"', "🔔", "Daily Reminder", info.reminders || "")}${A.maint ? row('data-app="maint"', "🗓️", "Maintenance Days", info.maint || "Off") : ""}</div>` : ""}
       ${A && W.IsoSitter ? `<div class="iso-card iso-more">${row('data-app="sitter"', "🧾", "Pet Sitter Sheet", "Feeding days, checks and contacts for whoever looks after your colonies, and Away Dates")}</div>` : ""}
@@ -364,7 +364,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     return `<div class="overlay iso-sheet" id="isosheetov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="isosheett"><div class="mhead"><div class="mtitle" id="isosheett" tabindex="-1">What Happened?</div><button class="x" id="isosheetx" aria-label="Close">✕</button></div>
       <div class="muted" style="margin:2px 0 8px">Pick a colony to mist, feed, count, split or note something.</div>
       <div class="iso-chips">${c.live.map((b) => `<button data-open="${esc(b.summary)}">${esc(b.summary)}</button>`).join("")}</div>
-      <div class="iso-btns" style="margin-top:14px"><button class="iso-btn" id="isobuy">🧾 Purchase</button><button class="iso-btn" id="isosale">💵 Sale Or Trade</button><button class="iso-btn" id="isotend" ${st(card).tendingAll ? "disabled" : ""}>💧 Tend All</button><button class="iso-btn" id="isoadd">🌱 Add Species</button><button class="iso-btn" data-isotool="cull">🧮 Cull Or Sell Out</button><button class="iso-btn" data-isotool="split">✂️ Split Into New Bins</button></div>
+      <div class="iso-btns" style="margin-top:14px"><button class="k-btn sec iso-btn" id="isobuy">🧾 Purchase</button><button class="k-btn sec iso-btn" id="isosale">💵 Sale Or Trade</button><button class="k-btn sec iso-btn" id="isotend" ${st(card).tendingAll ? "disabled" : ""}>💧 Tend All</button><button class="k-btn sec iso-btn" id="isoadd">🌱 Add Species</button><button class="k-btn sec iso-btn" data-isotool="cull">🧮 Cull Or Sell Out</button><button class="k-btn sec iso-btn" data-isotool="split">✂️ Split Into New Bins</button></div>
     </div></div>`;
   }
 
@@ -430,6 +430,9 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   function bind(card) {
     const r = card.shadowRoot, s = st(card);
     headLevels(r);
+    // the shared app kit (lib/appkit.js): the card's own popups get its 48px pills (primary / alt = secondary); the class is
+    // added after the draw, so the popup markup (the dashboard card's) stays as it is
+    if (W.APPKIT) r.querySelectorAll(".overlay button.primary").forEach((b) => b.classList.add("k-btn", b.classList.contains("alt") ? "sec" : "pri"));
     if (ARC.photoTL && r.getElementById("isophsize")) ARC.photoTL.sizeNote(r.getElementById("isophsize")); // (Photo Timeline: what the photos add to a backup)
     // a colony opened from the Log sheet closes the sheet
     if (s.open && s.isoSheet) s.isoSheet = false;

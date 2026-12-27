@@ -43,7 +43,27 @@
 .k-toast button + button { margin-left: 0; }
 .k-toast button:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -2px; }`;
 
-  const css = FIXED + TOAST;
+  // ---------- buttons (step 3): 48px pills (weight 600; primary = accent fill, secondary = tonal), 48px round quiet icon
+  // buttons for edit / delete (no fill), the 56px r16 "+ Log" button. Each app keeps where its + Log sits until the tab bar
+  // step (5) puts that in the kit too. (button.k-btn: as specific as a card's own button.primary / button.del, and later)
+  const BTN = `
+.k-btn, button.k-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--k-sp2); box-sizing: border-box; min-height: var(--k-tap); min-width: var(--k-tap);
+  padding: 0 20px; border: 0; border-radius: var(--k-r3); font: 600 15px/1.2 var(--k-font-body); text-align: center; box-shadow: none; cursor: pointer; }
+.k-btn.pri { background: var(--k-accent); color: var(--k-on-accent); }
+.k-btn.sec { background: var(--k-surface-3); color: var(--k-ink); }
+.k-btn.text { background: transparent; color: var(--k-accent); padding: 0 12px; }
+.k-btn:disabled { opacity: .5; }
+.k-btn .k-svg { width: 20px; height: 20px; flex: none; }
+.k-ibtn, button.k-ibtn { display: inline-grid; place-items: center; box-sizing: border-box; width: var(--k-tap); height: var(--k-tap); min-width: var(--k-tap); min-height: var(--k-tap); flex: 0 0 var(--k-tap);
+  padding: 0; margin: 0; border: 0; border-radius: var(--k-r3); background: transparent; color: var(--k-muted); font: 600 15px/1 var(--k-font-body); box-shadow: none; cursor: pointer; }
+.k-ibtn:active { background: var(--k-surface-2); }
+.k-ibtn .k-svg, .k-ibtn svg { width: 20px; height: 20px; }
+.k-fab, button.k-fab { display: flex; align-items: center; justify-content: center; gap: var(--k-sp2); box-sizing: border-box; height: var(--k-fabh); min-height: var(--k-fabh); min-width: var(--k-fabh);
+  padding: 0 20px 0 16px; border: 0; border-radius: var(--k-r2); background: var(--k-accent); color: var(--k-on-accent); font: 600 16px/1 var(--k-font-body); box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; }
+.k-fab .k-svg, .k-fab svg { width: 24px; height: 24px; flex: none; }
+.k-btn:focus-visible, .k-ibtn:focus-visible, .k-fab:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }`;
+
+  const css = FIXED + TOAST + BTN;
 
   // ---------- line icons (24 × 24, stroked in currentColor) ----------
   const P = {
@@ -86,6 +106,17 @@
   }
   const mounted = (root) => done.has(root || W.document);
 
-  W.APPKIT = { version: 1, css, mount, mounted, icon, ICONS: P };
+  // the log rows the cards draw (shared.js _lineBtns: <button class="del" data-editlog>✏️ and data-del>✕): Edit and Delete as
+  // the kit's quiet round icon buttons (a delete waiting for its second tap keeps its words). A string in, a string out, the
+  // same every time (Siphon's quick redraw compares pages as strings).
+  function lineBtns(html) {
+    return String(html)
+      .replace(/<button class="del" (data-editlog="[^"]*"[^>]*)>✏️<\/button>/g, (m, rest) => `<button class="k-ibtn del" ${rest}>${icon("edit", 20)}</button>`)
+      .replace(/<button class="del ?" (data-del="[^"]*"[^>]*)>✕<\/button>/g, (m, rest) => `<button class="k-ibtn del" ${rest}>${icon("del", 20)}</button>`);
+  }
+  // the + Log button's face: the plus line icon and the word
+  const fab = (word = "Log") => `${icon("plus", 24)}<span class="k-fab-l">${word}</span>`;
+
+  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, fab, ICONS: P };
   if (W.document) mount(W.document);
 })();
