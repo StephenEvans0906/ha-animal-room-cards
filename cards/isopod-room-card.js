@@ -115,9 +115,12 @@ const dueOf = (b, k, today = todayStr()) => {
   if (!last && k === "mist") return b.status === "completed" ? { every, last: "", next: addDays(today, every), late: -every, due: false } : { every, last: "", next: today, late: 0, due: true };
   // the real due date counts from the day it was last done; Maintenance Days then move it onto a care day (never from a
   // moved date, so nothing drifts); "Keep Exact Date" on the bin (maintExact) keeps it as it is
-  const from = last || iAddedIso(d.added) || today, real = addDays(from, every);
-  const next = maintSnap(real, maintSet(), { today, lastDone: last || iAddedIso(d.added) || "", every, exact: d.maintExact === true }), late = daysBetween(next, today);
-  return { every, last, next, late, due: !last && !iAddedIso(d.added) ? true : late >= 0, moved: next !== real };
+  // (R7: never done and no readable Added, so nothing to count from: due today everywhere, as Corkbark's "never done, no
+  // start"; the tile, Tend All, the popup, Today, reminders, the widget and the Pet Sitter Sheet all give that one answer)
+  if (!last && !iAddedIso(d.added)) return { every, last: "", next: today, late: 0, due: true, none: true };
+  const from = last || iAddedIso(d.added), real = addDays(from, every);
+  const next = maintSnap(real, maintSet(), { today, lastDone: from, every, exact: d.maintExact === true }), late = daysBetween(next, today);
+  return { every, last, next, late, due: late >= 0, moved: next !== real };
 };
 const dueWord = (x) => (!x ? "Not Scheduled" : x.late > 0 ? `Overdue ${x.late}d` : x.late === 0 ? "Due Today" : `Due In ${-x.late}d`);
 // Maintenance Days that change a schedule's rhythm for good (finding 15): "Lands Every 7 Days On Your Days", else ""
@@ -290,7 +293,8 @@ class IsopodRoomCard extends RoomCardBase {
   }
   _summaryFor(d0) {
     const d = d0 && d0.type === "event" && d0.event ? this._isoStrip({ ...d0 }) : d0;
-    const monD = prettyShort(d.date) || d.date || "";
+    // (R7: an older date, "12/12/2026" or "Dec 12", is read once, careIso, so the rebuilt line says "Dec 12" as the log does)
+    const monD = prettyShort(careIso(d.date)) || d.date || "";
     // (an old text price stays in the line: "$1,250.50" as its number, "12.99 each" as typed)
     // (R6: as Money shows it, "$1,250.50", "$25"; a $0 sale or purchase says "$0", as isopod_log writes it)
     const pv = priceOf(d.price), priceStr = d.price == null || d.price === "" ? "" : pv == null ? ` · ${String(d.price).trim()}` : ` · $${pv.toLocaleString("en-US", { minimumFractionDigits: pv % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
@@ -493,8 +497,10 @@ class IsopodRoomCard extends RoomCardBase {
       out.push(end <= today ? `🩺 Quarantine Done (Since ${prettyIn(q.since)}): Turn It Off In Edit Bin` : `🩺 Quarantine: Day ${Math.max(1, day)} Of ${days} · Clears ${prettyIn(end)}`);
     }
     for (const x of IsoLogic.ents(this._items(I_LOG), b.summary).filter((y) => y.d.event === "Treatment")) {
-      const n = Math.max(1, qtyOf(x.d.qty) || 1), end = addDays(x.d.date, n - 1), what = x.d.note || "Treatment";
-      if (x.d.date <= today && today <= end) out.push(`🧪 ${what}: Day ${daysBetween(x.d.date, today) + 1} Of ${n}`);
+      // (R7: the date read once, careIso: "12/20/2026" and "Dec 20" run the course as "2026-12-20" does)
+      const on = careIso(x.d.date); if (!on) continue;
+      const n = Math.max(1, qtyOf(x.d.qty) || 1), end = addDays(on, n - 1), what = x.d.note || "Treatment";
+      if (on <= today && today <= end) out.push(`🧪 ${what}: Day ${daysBetween(on, today) + 1} Of ${n}`);
       else if (end < today && daysBetween(end, today) <= 7) out.push(`🧪 Finished ${what} (${prettyIn(end)})`);
     }
     return out.map((t) => `<div class="note course">${esc(t)}</div>`).join("");
@@ -538,10 +544,11 @@ class IsopodRoomCard extends RoomCardBase {
     const s = this._state, list = this._openOrders(name);
     if (!list.length) return "";
     return this._sect("On Order") + list.map((p) => {
-      const d = p.item._d, uid = p.item.uid, days = d.date ? daysBetween(d.date, todayStr()) : 0, said = `${qtyOf(d.qty) ? `${fmtCount(qtyOf(d.qty))} ` : ""}${d.what || name}`;
-      const head = `<div class="kv order"><span>📦 ${esc(said)}</span><span>${esc(prettyIn(d.date) || "")}${days > 14 ? ` (${days}d)` : ""}${p.price ? ` · ${esc(fmtMoney(p.price))}` : ""}</span></div>`;
+      // (R7: the order's date read once, careIso: "Dec 20", "December 20" and "2026/12/20" show and count as Dec 20)
+      const d = p.item._d, uid = p.item.uid, on = careIso(d.date), days = on ? daysBetween(on, todayStr()) : 0, said = `${qtyOf(d.qty) ? `${fmtCount(qtyOf(d.qty))} ` : ""}${d.what || name}`;
+      const head = `<div class="kv order"><span>📦 ${esc(said)}</span><span>${esc(showDate(d.date))}${days > 14 ? ` (${days}d)` : ""}${p.price ? ` · ${esc(fmtMoney(p.price))}` : ""}</span></div>`;
       if (s.arriving === uid) {
-        return `${head}<div class="logedit"><div class="row2"><label>Arrived On<input id="oarrdate" type="date" value="${todayStr()}"></label><label>Arrived Alive<input id="oalive" inputmode="numeric" value="${esc(d.qty ?? "")}"></label><label>Dead On Arrival<input id="odoa" inputmode="numeric" placeholder="0"></label></div>
+        return `${head}<div class="logedit"><div class="row2"><label>Arrived On<input id="oarrdate" type="date" value="${todayStr()}"></label><label>Arrived Alive<input id="oalive" inputmode="numeric" value="${esc(qtyOf(d.qty) != null ? String(qtyOf(d.qty)) : "")}"></label><label>Dead On Arrival<input id="odoa" inputmode="numeric" placeholder="0"></label></div>
           <div class="row2" style="margin-top:8px"><button class="primary alt" id="oarrcancel">Cancel</button><button class="primary" id="oarrsave" data-uid="${esc(uid)}">Save</button></div></div>`;
       }
       const conf = s.confirmCancelOrder === uid;
@@ -553,7 +560,7 @@ class IsopodRoomCard extends RoomCardBase {
     const r = this.shadowRoot, s = this._state, it = this._items(I_LOG).find((x) => x.uid === uid); if (!it) return false;
     const d = parse(it.description), g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
     const date = g("oarrdate");
-    if (!this._okDate(date, { required: true, min: d.date || undefined, label: "Arrived Date" })) return false;
+    if (!this._okDate(date, { required: true, min: careIso(d.date) || undefined, label: "Arrived Date" })) return false;
     const a = readNum(g("oalive"), "count", "Arrived Alive"); if (a.err) { this._toast(a.err); return false; }
     const z = readNum(g("odoa"), "count", "Dead On Arrival"); if (z.err) { this._toast(z.err); return false; }
     const alive = a.v || 0, doa = z.v || 0;
@@ -937,7 +944,7 @@ class IsopodRoomCard extends RoomCardBase {
     const html = super._lineBtns(eid, l, conf);
     if (eid !== I_LOG || !window.ARC.photos.available()) return html;
     const d = l._d || parse(l.description), pk = d.type === "event" ? this._entryKey(d) : "";
-    const label = `${d.event || "Entry"} ${prettyIn(d.date) || ""}`.trim();
+    const label = `${d.event || "Entry"} ${prettyIn(careIso(d.date)) || ""}`.trim();
     return pk ? html.replace('<span class="lbtns">', `<span class="lbtns">${this._phThumb(pk, "", label)}${this._phBtn(pk, label)}`) : html;
   }
   _logList(eid, logs, opts) { return logs.length ? super._logList(eid, logs, opts) : `<div class="muted">Nothing Logged Yet</div>`; }
@@ -1731,7 +1738,7 @@ class IsopodRoomCard extends RoomCardBase {
       for (const b of live) for (const [k, , word] of SCHED) {
         let x = null; try { x = dueOf(b, k, today); } catch (e) { x = null; }
         if (!x) continue;
-        if (mOn && i > 0 && (x.last || k !== "mist")) { let y = null; try { y = dueOf(b, k, date); } catch (e) { y = null; } if (y && y.next === date) items.push({ bin: b.summary, kind: word, late: 0 }); continue; }
+        if (mOn && i > 0 && (x.last || (k !== "mist" && !x.none))) { let y = null; try { y = dueOf(b, k, date); } catch (e) { y = null; } if (y && y.next === date) items.push({ bin: b.summary, kind: word, late: 0 }); continue; }
         const on = x.next <= today ? today : x.next;
         if (on === date) items.push({ bin: b.summary, kind: word, late: Math.max(0, x.late) });
       }

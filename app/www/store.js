@@ -179,7 +179,9 @@
     for (const k of ["buyer", "note", "what", "notes"]) text(d, k);
     if (typeof d.name === "string" && d.name.length > NAME_MAX) d.name = d.name.slice(0, NAME_MAX);
     // numbers: a price is a real amount, a percent is 0 to 100, a count is a whole non-negative number
-    const num = (v) => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN);
+    // (keepOld, Leaflitter's Restore: text is a number only when it plainly is one, "12.5"; "1e3", "0x10" or "Infinity"
+    // stay as typed for its own checks, never $1,000 / $16. Siphon passes nothing and reads as before; R7)
+    const num = (v) => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? (opts.keepOld && !/^\s*-?(\d+(\.\d+)?|\.\d+)\s*$/.test(v) ? NaN : Number(v)) : NaN);
     if (!unset(d.price)) {
       let n = num(d.price);
       // (keepOld: "$1,250.50" is 1250.5; a text price that isn't plainly a number, "12.99 each", is kept as typed)

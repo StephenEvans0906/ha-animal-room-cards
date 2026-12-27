@@ -46,6 +46,8 @@
     const sp = String((data && data.species) || "").trim().replace(/\s+/g, " ");
     if (!sp) return { result: { ok: false, error: "Type a species name first." }, ops: [] };
     if (L().binNameErr && L().binNameErr(sp)) return { result: { ok: false, error: L().binNameErr(sp) }, ops: [] };
+    // (R7: as long as Add Species's box takes, 80 characters; a 3,000-character name is refused, never stored)
+    if (sp.length > 80) return { result: { ok: false, error: "A Species Name Can Be At Most 80 Characters" }, ops: [] };
     // one line per bin: a name with two lines or species in it ("Dairy Cow (Line A x Line B)", "A / B", "Mixed Isopods")
     const mixed = [true, "true", "on", 1, "1"].includes(data && data.mixed);
     // (a Mixed Bin, Cleanup Crew, takes any species: its name is free)
