@@ -46,8 +46,8 @@ const JPG = path.join(__dirname, "..", "store", "photos", fs.readdirSync(path.jo
       await p.evaluate(() => { document.getElementById("toastmsg").textContent = ""; });
       await p.waitForTimeout(500);
     };
-    // no photo yet: the hero's Add A Photo (the camera)
-    await one("camera", '.hero [data-act="photo"]');
+    // no photo yet: the page's Add A Photo (the camera; with the shared kit, the last of the quick pills)
+    await one("camera", '.k-pills [data-act="photo"]');
     // Details' Change Photo (Choose From Photos)
     await p.click('[data-act="atab"][data-t="details"]'); await p.waitForTimeout(200);
     const before = await p.evaluate(() => document.querySelector(".hero img").src.length);

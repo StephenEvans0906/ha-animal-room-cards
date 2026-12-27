@@ -42,7 +42,7 @@ const { boot, sleep } = require("./reptile-app-rig.js");
   assert.strictEqual(toast(), "✅ Logged: Pip Fed"); assert.strictEqual(lastLog("Pip").d.dusted, false);
   // the animal page's facts
   await click('[data-act="atab"][data-t="overview"]');
-  const kv = () => { const s = [...$("main .kv").children].map((x) => x.textContent); const o = {}; for (let i = 0; i < s.length; i += 2) o[s[i]] = s[i + 1]; return o; };
+  const kv = () => { const s = [...$("main .kv").children].flatMap((x) => (x.classList.contains("k-kv") ? [...x.children] : [x])).map((x) => x.textContent); /* (the kit's key / value rows: one .k-kv per pair) */ const o = {}; for (let i = 0; i < s.length; i += 2) o[s[i]] = s[i + 1]; return o; };
   assert.strictEqual(kv().Dusting, "D3 Last: Today");
   // an older entry's "dusted: true" starts the chips on Calcium
   await add("Old Frog", "amphibian");

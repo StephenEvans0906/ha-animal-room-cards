@@ -34,7 +34,7 @@ const V = require("../apps/reptile/www/rvet.js");
   fill("f_para", "pinworms"); await click('[data-act="save"]');
   assert.strictEqual(toast(), "✅ Logged: Rex Vet · Fecal: Positive");
   const l = R.model.logs.filter((x) => x.d.type === "vet").pop(); assert.strictEqual(l.d.fecal, "pos"); assert.strictEqual(l.d.parasite, "Pinworms");
-  const kv = () => { const s = [...$("main .kv").children].map((x) => x.textContent); const o = {}; for (let i = 0; i < s.length; i += 2) o[s[i]] = s[i + 1]; return o; };
+  const kv = () => { const s = [...$("main .kv").children].flatMap((x) => (x.classList.contains("k-kv") ? [...x.children] : [x])).map((x) => x.textContent); /* (the kit's key / value rows: one .k-kv per pair) */ const o = {}; for (let i = 0; i < s.length; i += 2) o[s[i]] = s[i + 1]; return o; };
   assert.strictEqual(kv()["Last Fecal"], "Positive (Pinworms) · Today");
   await click('[data-act="atab"][data-t="history"]'); assert.ok(/Fecal: Positive \(Pinworms\)/.test($("main").textContent));
   // a Negative later, after the days are up: Today's Quarantine Done row says it

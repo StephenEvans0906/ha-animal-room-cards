@@ -238,13 +238,13 @@ main .card .acts .btn { flex: 1 1 9rem; }
 
 /* large text (the "bigtext" class, set by rapp.js fitText when the screen is under ~21 rem wide): stack instead of cutting words */
 .kv > span { overflow-wrap: break-word; }
-.bigtext .kv:not(.k-group) { grid-template-columns: 1fr; }
+.bigtext .kv { grid-template-columns: 1fr; }
 .bigtext .kv > span:nth-child(even) { margin-bottom: 6px; }
 .bigtext .sheet .row2, .bigtext main .row2 { grid-template-columns: 1fr; }
 .sheet input, .sheet select, .sheet textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
-.bigtext .tabs:not(.k-tabs) { flex-wrap: wrap; }
-.bigtext .tabs:not(.k-tabs) button { flex: 1 1 auto; padding: 0 12px; }
-.bigtext .tabs:not(.k-tabs) button + button { border-left: 0; }
+.bigtext .tabs { flex-wrap: wrap; }
+.bigtext .tabs button { flex: 1 1 auto; padding: 0 12px; }
+.bigtext .tabs button + button { border-left: 0; }
 .nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .nav button { min-width: 0; }
 .nav button > span:not(.ni):not(.badge) { max-width: 100%; font-size: calc(min(1em, 3.6vw) * var(--navk, 1)); overflow-wrap: normal; white-space: nowrap; }

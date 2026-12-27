@@ -298,9 +298,9 @@ button.k-stats { cursor: pointer; }
 .k-pill:disabled { opacity: .5; }
 .k-pill .k-svg, .k-pill svg { width: 20px; height: 20px; flex: none; color: var(--k-accent); }
 .k-pill:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }
-.k-tabs, div.k-tabs { display: flex; flex-wrap: nowrap; gap: 0; box-sizing: border-box; margin: var(--k-sp2) calc(-1 * var(--k-sp4)) var(--k-sp3); padding: 0 var(--k-sp2); overflow-x: auto; scrollbar-width: none;
+.k-tabs, div.k-tabs { display: flex; flex-wrap: wrap; gap: 0; box-sizing: border-box; margin: var(--k-sp2) calc(-1 * var(--k-sp4)) var(--k-sp3); padding: 0 var(--k-sp2); overflow: visible;
   background: var(--k-bg); border: 0; border-bottom: 1px solid var(--k-line); border-radius: 0; }
-.k-tabs::-webkit-scrollbar { display: none; }
+/* (big text: a second row of tabs, never a row that scrolls sideways or a tab cut at the edge) */
 .k-tabs > button, .k-tabs > [role="tab"] { flex: 1 0 auto; position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: var(--k-tap); min-height: var(--k-tap); margin: 0; padding: 0 var(--k-sp3);
   border: 0; border-radius: 0; background: transparent; color: var(--k-muted); font: 600 15px/1.2 var(--k-font-body); white-space: nowrap; box-shadow: none; cursor: pointer; }
 .k-tabs > [aria-selected="true"] { color: var(--k-accent); background: transparent; }

@@ -447,7 +447,8 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .ttab[aria-selected=true] { color: var(--a-ac); }
 .ttabs:not(.k-tabs) .ttab[aria-selected=true]::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--a-ac); }
 .tpanel { padding: var(--sp3) var(--sp4) 0; }
-.tpanel * { scroll-margin-top: calc(64px + var(--tth, 52px) + 8px + var(--it)); } /* (scrolled to, a button stays clear of the sticky bar and tabs: the tour's ring) */
+.tpanel * { scroll-margin-top: calc(64px + var(--tth, 52px) + 8px + var(--it)); }
+.tpage > .k-pills > * { scroll-margin-top: calc(64px + 8px + var(--it)); } /* (the quick pills sit above the tabs: clear of the sticky bar only) */ /* (scrolled to, a button stays clear of the sticky bar and tabs: the tour's ring) */
 .tpanel > .banner { margin-bottom: 8px; }
 .nexts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 4px; }
 .nc { border-radius: var(--r2); background: var(--a-s1); padding: 12px 14px; min-width: 0; }
