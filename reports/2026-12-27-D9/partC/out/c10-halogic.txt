@@ -1,0 +1,14 @@
+log {"type":"weight","animal":"Rex","grams":"75g"} → ok · stores {"id":"ha-1798124400000","animalId":"rex","type":"weight","date":"2026-12-24","sortKey":1798124400000,"ts":1798124400000,"source":"ha","grams":null,"updated":1798124400000,"v":1}
+log {"type":"weight","animal":"Rex","grams":"1,5"} → ok · stores {"id":"ha-1798124400000","animalId":"rex","type":"weight","date":"2026-12-24","sortKey":1798124400000,"ts":1798124400000,"source":"ha","grams":null,"updated":1798124400000,"v":1}
+log {"type":"weight","animal":"Rex","grams":"-3"} → ok · stores {"id":"ha-1798124400000","animalId":"rex","type":"weight","date":"2026-12-24","sortKey":1798124400000,"ts":1798124400000,"source":"ha","grams":-3,"updated":1798124400000,"v":1}
+log {"type":"weight","animal":"Rex","grams":"½"} → ok · stores {"id":"ha-1798124400000","animalId":"rex","type":"weight","date":"2026-12-24","sortKey":1798124400000,"ts":1798124400000,"source":"ha","grams":null,"updated":1798124400000,"v":1}
+log {"type":"feed","animal":"Rex","grams":"40","date":"12/26"} → ok · stores {"id":"ha-1798124400000","animalId":"rex","type":"feed","date":"12/26","sortKey":null,"ts":1798124400000,"source":"ha","preyG":40,"updated":1798124400000,"v":1}
+log {"type":"feed","animal":"Rex","date":"2026-12-26T08:00"} → ok · stores {"id":"ha-1798124400000","animalId":"rex","type":"feed","date":"2026-12-26T08:00","sortKey":null,"ts":1798124400000,"source":"ha","updated":1798124400000,"v":1}
+log {"type":"sale","what":"Hatchling","price":"$100","count":"a few"} → ok · stores {"id":"ha-1798124400000","animalId":null,"type":"sale","date":"2026-12-24","sortKey":1798124400000,"ts":1798124400000,"source":"ha","price":null,"what":"Hatchling","cat":"Other","count":null,"updated":1798124400000,"v":1}
+log {"type":"freezer","item":"small_rat","kind":"buy","qty":"10 bags","price":"20,50"} → ok · stores {"id":"ha-1798124400000","type":"freezer","item":"small_rat","kind":"buy","qty":0,"date":"2026-12-24","animalId":null,"sortKey":1798124400000,"ts":1798124400000,"note":null,"price":null,"updated":1798124400000,"v":1}
+log {"type":"shed","animal":"Rex","quality":"in sections"} → ok · stores {"id":"ha-1798124400000","animalId":"rex","type":"shed","date":"2026-12-24","sortKey":1798124400000,"ts":1798124400000,"source":"ha","quality":"in sections","updated":1798124400000,"v":1}
+update {"feedDays":"every 10 days"} → ok · stores {"id":"rex","name":"Rex","feedDays":"every 10 days","updated":1798124400000,"v":1}
+update {"sex":"F"} → ok · stores {"id":"rex","name":"Rex","sex":"F","updated":1798124400000,"v":1}
+update {"tgt":{"tDay":"84-88"}} → ok · stores {"id":"rex","name":"Rex","tgt":{"tDay":"84-88"},"updated":1798124400000,"v":1}
+update {"feedDays":-3} → ok · stores {"id":"rex","name":"Rex","feedDays":-3,"updated":1798124400000,"v":1}
+update {"acquired":"12/26/2025"} → ok · stores {"id":"rex","name":"Rex","acquired":"12/26/2025","updated":1798124400000,"v":1}

@@ -1,0 +1,4294 @@
+[
+ {
+  "ctx": "log:wc",
+  "field": "f_pct",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Percent Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "f_pct",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Percent Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "f_pct",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Percent Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "f_pct",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Percent Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "f_pct",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Percent Can't Be Negative"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "f_pct",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ Percent Must Be 1 To 100"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "f_pct",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Percent Must Be 1 To 100"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "f_pct",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Percent Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "f_pct",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Enter The Percent Changed"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "f_pct",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Percent Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "f_pct",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Water Change · Black Rose · 34%"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Water Change · Black Rose · 30%"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Water Change · Black Rose · 30%"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Water Change · Black Rose · 30%"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Water Change · Black Rose · 30%"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Water Change · Black Rose · 30%"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Water Change · Black Rose · 30%"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Water Change · Black Rose · 30%"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Water Change · Black Rose · 30%"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Water Change · Black Rose · 30%"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Water Change · Black Rose · 30%"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Water Change · Black Rose · 30%"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Water Change · Black Rose · 30%"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Water Change · Black Rose · 30%"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Water Change · Black Rose · 30%"
+ },
+ {
+  "ctx": "log:wc",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Water Change · Black Rose · 30%"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "f_gal",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Gallons Must Be A Number"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "f_gal",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Gallons Must Be A Number"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "f_gal",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "4.2",
+  "toast": "✅ Top Off: 1½ In (≈4.2 Gal) · Ember Tetras · ok"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "f_gal",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Gallons Must Be A Number"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "f_gal",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Gallons Can't Be Negative"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "f_gal",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ Inches Added Must Be Above 0"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "f_gal",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Gallons Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "f_gal",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Gallons Must Be A Number"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "f_gal",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Top Off · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "f_gal",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Gallons Must Be A Number"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "f_gal",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "95.4",
+  "toast": "✅ Top Off: 34 In (≈95.4 Gal) · Ember Tetras · ok"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "f_what",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · ok"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "f_what",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · 🐟🐟 · ok"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "f_what",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · line oneline two · ok"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "f_what",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · <b>x</b> · ok"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · Ember Tetras"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · Ember Tetras · 🐟🐟"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · Ember Tetras · line oneline two"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · Ember Tetras · <b>x</b>"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · Ember Tetras · ok"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · Ember Tetras · ok"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · Ember Tetras · ok"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · Ember Tetras · ok"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · Ember Tetras · ok"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · Ember Tetras · ok"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · Ember Tetras · ok"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · Ember Tetras · ok"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · Ember Tetras · ok"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · Ember Tetras · ok"
+ },
+ {
+  "ctx": "log:topoff",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Top Off: 1 In (≈2.8 Gal) · Ember Tetras · ok"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_temp",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Temp Must Be A Number"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_temp",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Temp Must Be A Number"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_temp",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Temp 1.5 Is Not Possible (32 To 120)"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_temp",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Temp Must Be A Number"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_temp",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Temp Can't Be Negative"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_temp",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ Temp 0 Is Not Possible (32 To 120)"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_temp",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Temp Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_temp",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Temp Must Be A Number"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_temp",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Test · Black Rose · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_temp",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Temp Must Be A Number"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_temp",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Test · Black Rose · Temp 34°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_ph",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ pH Must Be A Number"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_ph",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ pH Must Be A Number"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_ph",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "1.5",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 1.5 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_ph",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ pH Must Be A Number"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_ph",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ pH Can't Be Negative"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_ph",
+  "junk": "0",
+  "saved": true,
+  "stored": "0",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 0 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_ph",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ pH Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_ph",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ pH Must Be A Number"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_ph",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_ph",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ pH Must Be A Number"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_ph",
+  "junk": "3\n4",
+  "saved": false,
+  "toast": "⚠️ pH 34 Is Not Possible (0 To 14)"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_no3",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Nitrate Must Be A Number"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_no3",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Nitrate Must Be A Number"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_no3",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "1.5",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 1.5 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_no3",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Nitrate Must Be A Number"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_no3",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Nitrate Can't Be Negative"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_no3",
+  "junk": "0",
+  "saved": true,
+  "stored": "0",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 0 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_no3",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Nitrate Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_no3",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Nitrate Must Be A Number"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_no3",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_no3",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Nitrate Must Be A Number"
+ },
+ {
+  "ctx": "log:test",
+  "field": "f_p_no3",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 34 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "ftime",
+  "junk": "abc",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "ftime",
+  "junk": "75g",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "ftime",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "ftime",
+  "junk": "½",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "ftime",
+  "junk": "-5",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "ftime",
+  "junk": "0",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "ftime",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "ftime",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "ftime",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "ftime",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:test",
+  "field": "ftime",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Test · Black Rose · Temp 78°F · pH 7 · Nitrate 10 ppm"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "f_what",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Fed · Black Rose · 2"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "f_what",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Fed · Black Rose · 2 🐟🐟"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "f_what",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Fed · Black Rose · 2 line oneline two"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "f_what",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Fed · Black Rose · 2 <b>x</b>"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "f_amount",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "f_amount",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "f_amount",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "1.5",
+  "toast": "✅ Logged: Fed · Black Rose · Micro Pellets · 1.5"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "f_amount",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "f_amount",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Amount Can't Be Negative"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "f_amount",
+  "junk": "0",
+  "saved": true,
+  "stored": "0",
+  "toast": "✅ Logged: Fed · Black Rose · 0 Micro Pellets"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "f_amount",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "f_amount",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "f_amount",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Fed · Black Rose · Micro Pellets"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "f_amount",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "f_amount",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Fed · Black Rose · 34 Micro Pellets"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Fed · Black Rose · 2 Micro Pellets"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Fed · Black Rose · 2 Micro Pellets"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Fed · Black Rose · 2 Micro Pellets"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Fed · Black Rose · 2 Micro Pellets"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fed · Black Rose · 2 Micro Pellets"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fed · Black Rose · 2 Micro Pellets"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fed · Black Rose · 2 Micro Pellets"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fed · Black Rose · 2 Micro Pellets"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fed · Black Rose · 2 Micro Pellets"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fed · Black Rose · 2 Micro Pellets"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fed · Black Rose · 2 Micro Pellets"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fed · Black Rose · 2 Micro Pellets"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fed · Black Rose · 2 Micro Pellets"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fed · Black Rose · 2 Micro Pellets"
+ },
+ {
+  "ctx": "log:feed",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fed · Black Rose · 2 Micro Pellets"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "f_count",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "f_count",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "f_count",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "f_count",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "f_count",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Count Can't Be Negative"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "f_count",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be At Least 1"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "f_count",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Count Must Be 0 To 100,000"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "f_count",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "f_count",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Enter How Many"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "f_count",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "f_count",
+  "junk": "3\n4",
+  "saved": false,
+  "toast": "⚠️ Only 12 Ember Tetras In Black Rose"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Loss · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Loss · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Loss · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Loss · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Loss · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Loss · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Loss · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Loss · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Loss · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Loss · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Loss · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Loss · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Loss · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Loss · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:loss",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Loss · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "f_count",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "f_count",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "f_count",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "f_count",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "f_count",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Count Can't Be Negative"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "f_count",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be At Least 1"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "f_count",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Count Must Be 0 To 100,000"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "f_count",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "f_count",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Birth · Black Rose · Ember Tetras · Count Not Changed"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "f_count",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "f_count",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Birth · Black Rose · 34 Ember Tetras"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Birth · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Birth · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Birth · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Birth · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Birth · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Birth · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Birth · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Birth · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Birth · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Birth · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Birth · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Birth · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Birth · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Birth · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:birth",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Birth · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "f_count",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "f_count",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "f_count",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "f_count",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "f_count",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Count Can't Be Negative"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "f_count",
+  "junk": "0",
+  "saved": true,
+  "stored": "0",
+  "toast": "✅ Logged: Berried · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "f_count",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Count Must Be 0 To 100,000"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "f_count",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "f_count",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Berried · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "f_count",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "f_count",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Berried · Black Rose · 34 Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Berried · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Berried · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Berried · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Berried · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Berried · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Berried · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Berried · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Berried · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Berried · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Berried · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Berried · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Berried · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Berried · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Berried · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:berried",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Berried · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:molt",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Molt · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:molt",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Molt · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:molt",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Molt · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:molt",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Molt · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:molt",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Molt · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:molt",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Molt · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:molt",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Molt · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:molt",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Molt · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:molt",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Molt · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:molt",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Molt · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:molt",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Molt · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:molt",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Molt · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:molt",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Molt · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:molt",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Molt · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:molt",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Molt · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "f_what",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Filter Clean · Black Rose"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "f_what",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Filter Clean · Black Rose · 🐟🐟"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "f_what",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Filter Clean · Black Rose · line oneline two"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "f_what",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Filter Clean · Black Rose · <b>x</b>"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Filter Clean · Black Rose · Canister Filter"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Filter Clean · Black Rose · Canister Filter"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Filter Clean · Black Rose · Canister Filter"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Filter Clean · Black Rose · Canister Filter"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Filter Clean · Black Rose · Canister Filter"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Filter Clean · Black Rose · Canister Filter"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Filter Clean · Black Rose · Canister Filter"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Filter Clean · Black Rose · Canister Filter"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Filter Clean · Black Rose · Canister Filter"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Filter Clean · Black Rose · Canister Filter"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Filter Clean · Black Rose · Canister Filter"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Filter Clean · Black Rose · Canister Filter"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Filter Clean · Black Rose · Canister Filter"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Filter Clean · Black Rose · Canister Filter"
+ },
+ {
+  "ctx": "log:filter",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Filter Clean · Black Rose · Canister Filter"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "f_what",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Type The Product"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "f_what",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Dose · Black Rose · 2 🐟🐟"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "f_what",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Dose · Black Rose · 2 line oneline two"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "f_what",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Dose · Black Rose · 2 <b>x</b>"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "f_amount",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "f_amount",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "f_amount",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "1.5",
+  "toast": "✅ Logged: Dose · Black Rose · Prime · 1.5"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "f_amount",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "f_amount",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Amount Can't Be Negative"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "f_amount",
+  "junk": "0",
+  "saved": true,
+  "stored": "0",
+  "toast": "✅ Logged: Dose · Black Rose · 0 Prime"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "f_amount",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "f_amount",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "f_amount",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Dose · Black Rose · Prime"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "f_amount",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "f_amount",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Dose · Black Rose · 34 Prime"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Dose · Black Rose · 2 Prime"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Dose · Black Rose · 2 Prime"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Dose · Black Rose · 2 Prime"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Dose · Black Rose · 2 Prime"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Dose · Black Rose · 2 Prime"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Dose · Black Rose · 2 Prime"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Dose · Black Rose · 2 Prime"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Dose · Black Rose · 2 Prime"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Dose · Black Rose · 2 Prime"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Dose · Black Rose · 2 Prime"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Dose · Black Rose · 2 Prime"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Dose · Black Rose · 2 Prime"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Dose · Black Rose · 2 Prime"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Dose · Black Rose · 2 Prime"
+ },
+ {
+  "ctx": "log:dose",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Dose · Black Rose · 2 Prime"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_what",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Type The Medicine"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_what",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Treatment · Black Rose · 🐟🐟 · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_what",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Treatment · Black Rose · line oneline two · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_what",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Treatment · Black Rose · <b>x</b> · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_days",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Days Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_days",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Days Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_days",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Days Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_days",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Days Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_days",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Days Can't Be Negative"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_days",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ Days Must Be 1 To 3,650"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_days",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Days Must Be 1 To 3,650"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_days",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Days Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_days",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Enter The Course Length In Days"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_days",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Days Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_days",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 34 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_amount",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_amount",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_amount",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "1.5",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 1.5"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_amount",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_amount",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Amount Can't Be Negative"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_amount",
+  "junk": "0",
+  "saved": true,
+  "stored": "0",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 0"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_amount",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_amount",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_amount",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_amount",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "f_amount",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 34"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:treat",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Treatment · Black Rose · Paraguard · 5 Days · Dosed · 2"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_count",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_count",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_count",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_count",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_count",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Count Can't Be Negative"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_count",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be At Least 1"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_count",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Count Must Be 0 To 100,000"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_count",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_count",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Sale · Black Rose · Ember Tetras · $5 · Count Not Changed"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_count",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_count",
+  "junk": "3\n4",
+  "saved": false,
+  "toast": "⚠️ Only 12 Ember Tetras In Black Rose"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_price",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Price Must Be A Number"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_price",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Price Must Be A Number"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_price",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "1.5",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $1.50"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_price",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Price Must Be A Number"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_price",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Price Can't Be Negative"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_price",
+  "junk": "0",
+  "saved": true,
+  "stored": "0",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $0"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_price",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Price Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_price",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Price Must Be A Number"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_price",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Enter The Price"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_price",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Price Must Be A Number"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_price",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $34"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_buyer",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_buyer",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_buyer",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "f_buyer",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:sale",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Sale · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_what",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Say What You Bought"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_what",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 🐟🐟 · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_what",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 line oneline two · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_what",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 <b>x</b> · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_count",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_count",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_count",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_count",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_count",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Count Can't Be Negative"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_count",
+  "junk": "0",
+  "saved": true,
+  "stored": "0",
+  "toast": "✅ Logged: Purchase · Black Rose · Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_count",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Count Must Be 0 To 100,000"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_count",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_count",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Purchase · Black Rose · Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_count",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_count",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Purchase · Black Rose · 34 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_price",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Price Must Be A Number"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_price",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Price Must Be A Number"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_price",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "1.5",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $1.50"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_price",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Price Must Be A Number"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_price",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Price Can't Be Negative"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_price",
+  "junk": "0",
+  "saved": true,
+  "stored": "0",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $0"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_price",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Price Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_price",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Price Must Be A Number"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_price",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Enter The Price"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_price",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Price Must Be A Number"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "f_price",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $34"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:expense",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Purchase · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:count",
+  "field": "f_count",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:count",
+  "field": "f_count",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:count",
+  "field": "f_count",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:count",
+  "field": "f_count",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:count",
+  "field": "f_count",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Count Can't Be Negative"
+ },
+ {
+  "ctx": "log:count",
+  "field": "f_count",
+  "junk": "0",
+  "saved": true,
+  "stored": "0",
+  "toast": "✅ Logged: Count · Black Rose · 0 Ember Tetras"
+ },
+ {
+  "ctx": "log:count",
+  "field": "f_count",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Count Must Be 0 To 100,000"
+ },
+ {
+  "ctx": "log:count",
+  "field": "f_count",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:count",
+  "field": "f_count",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Enter The Count"
+ },
+ {
+  "ctx": "log:count",
+  "field": "f_count",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:count",
+  "field": "f_count",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Count · Black Rose · 34 Ember Tetras"
+ },
+ {
+  "ctx": "log:count",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Count · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:count",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Count · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:count",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Count · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:count",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Count · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:count",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Count · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:count",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Count · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:count",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Count · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:count",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Count · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:count",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Count · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:count",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Count · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:count",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Count · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:count",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Count · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:count",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Count · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:count",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Count · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:count",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Count · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_count",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_count",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_count",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_count",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_count",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Count Can't Be Negative"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_count",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be At Least 1"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_count",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Count Must Be 0 To 100,000"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_count",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_count",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Added · Black Rose · Ember Tetras · $5 · Count Not Changed"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_count",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_count",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Added · Black Rose · 34 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_price",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Price Must Be A Number"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_price",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Price Must Be A Number"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_price",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "1.5",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $1.50"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_price",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Price Must Be A Number"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_price",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Price Can't Be Negative"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_price",
+  "junk": "0",
+  "saved": true,
+  "stored": "0",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $0"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_price",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Price Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_price",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Price Must Be A Number"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_price",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_price",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Price Must Be A Number"
+ },
+ {
+  "ctx": "log:added",
+  "field": "f_price",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $34"
+ },
+ {
+  "ctx": "log:added",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:added",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:added",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:added",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:added",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:added",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:added",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:added",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:added",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:added",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:added",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:added",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:added",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:added",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:added",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Added · Black Rose · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "log:note",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Type The Note First"
+ },
+ {
+  "ctx": "log:note",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Note · Black Rose"
+ },
+ {
+  "ctx": "log:note",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Note · Black Rose"
+ },
+ {
+  "ctx": "log:note",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Note · Black Rose"
+ },
+ {
+  "ctx": "log:note",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Note · Black Rose"
+ },
+ {
+  "ctx": "log:note",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Note · Black Rose"
+ },
+ {
+  "ctx": "log:note",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Note · Black Rose"
+ },
+ {
+  "ctx": "log:note",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Note · Black Rose"
+ },
+ {
+  "ctx": "log:note",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Note · Black Rose"
+ },
+ {
+  "ctx": "log:note",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Note · Black Rose"
+ },
+ {
+  "ctx": "log:note",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Note · Black Rose"
+ },
+ {
+  "ctx": "log:note",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Note · Black Rose"
+ },
+ {
+  "ctx": "log:note",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Note · Black Rose"
+ },
+ {
+  "ctx": "log:note",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Note · Black Rose"
+ },
+ {
+  "ctx": "log:note",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Note · Black Rose"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "f_what",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Trim · Black Rose"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "f_what",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Trim · Black Rose · 🐟🐟"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "f_what",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Trim · Black Rose · line oneline two"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "f_what",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Trim · Black Rose · <b>x</b>"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Trim · Black Rose · Stem Plants"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Trim · Black Rose · Stem Plants"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Trim · Black Rose · Stem Plants"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Trim · Black Rose · Stem Plants"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Trim · Black Rose · Stem Plants"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Trim · Black Rose · Stem Plants"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Trim · Black Rose · Stem Plants"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Trim · Black Rose · Stem Plants"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Trim · Black Rose · Stem Plants"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Trim · Black Rose · Stem Plants"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Trim · Black Rose · Stem Plants"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Trim · Black Rose · Stem Plants"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Trim · Black Rose · Stem Plants"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Trim · Black Rose · Stem Plants"
+ },
+ {
+  "ctx": "log:trim",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Trim · Black Rose · Stem Plants"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "f_count",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "f_count",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "f_count",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "f_count",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "f_count",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Count Can't Be Negative"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "f_count",
+  "junk": "0",
+  "saved": true,
+  "stored": "0",
+  "toast": "✅ Logged: Spawn · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "f_count",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Count Must Be 0 To 100,000"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "f_count",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "f_count",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Spawn · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "f_count",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "f_count",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Spawn · Black Rose · 34 Ember Tetras"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Spawn · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Spawn · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Spawn · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Spawn · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Spawn · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Spawn · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Spawn · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Spawn · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Spawn · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Spawn · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Spawn · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Spawn · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Spawn · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Spawn · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:spawn",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Spawn · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "f_count",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "f_count",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "f_count",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "f_count",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "f_count",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Count Can't Be Negative"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "f_count",
+  "junk": "0",
+  "saved": true,
+  "stored": "0",
+  "toast": "✅ Logged: Fry Seen · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "f_count",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Count Must Be 0 To 100,000"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "f_count",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "f_count",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Fry Seen · Black Rose · Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "f_count",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Count Must Be A Whole Number"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "f_count",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Fry Seen · Black Rose · 34 Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "fnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Fry Seen · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "fnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Fry Seen · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "fnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Fry Seen · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "fnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Fry Seen · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "fdate",
+  "junk": "abc",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fry Seen · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "fdate",
+  "junk": "75g",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fry Seen · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "fdate",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fry Seen · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "fdate",
+  "junk": "½",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fry Seen · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "fdate",
+  "junk": "-5",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fry Seen · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "fdate",
+  "junk": "0",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fry Seen · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "fdate",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fry Seen · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "fdate",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fry Seen · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "fdate",
+  "junk": "   ",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fry Seen · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "fdate",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fry Seen · Black Rose · 2 Ember Tetras"
+ },
+ {
+  "ctx": "log:fry",
+  "field": "fdate",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "\"2026-12-20\"",
+  "toast": "✅ Logged: Fry Seen · Black Rose · 2 Ember Tetras"
+ }
+]

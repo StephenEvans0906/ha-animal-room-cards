@@ -1,0 +1,8 @@
+as the card saved it: [{"name":"Heat Lamp","kind":"heat","every":null,"last":"2026-11-01"},{"name":"Mister Filter","kind":"other","every":90},{"name":"UVB Bulb","kind":"uvb","every":365,"last":"2026-06-01"}]
+Corkbark before: GearHeat LampLast Nov 1ReplacedMister FilterEvery 90 Days · Not Logged YetReplacedUVB BulbEvery 365 Days · Last Jun 1 · Next Jun 1, 2027Replaced
+after Corkbark's Edit Animal → Save Changes (nothing typed): [{"name":"Heat Lamp","every":0,"last":"2026-11-01"},{"name":"Mister Filter","every":90,"last":"2026-12-24"},{"name":"UVB Bulb","every":365,"last":"2026-06-01"}]
+Corkbark after: GearHeat LampLast Nov 1ReplacedMister FilterEvery 90 Days · Last Today · Next Mar 24, 2027ReplacedUVB BulbEvery 365 Days · Last Jun 1 · Next Jun 1, 2027Replaced
+card popup: Care💡 Heat LampDone 53d Ago✓ Done💡 Mister FilterDone Today · Every 90dDue In 90d ✓ Done💡 UVB BulbDone 206d Ago · Every 365dDue In 159d ✓ Done Log Something
+card Edit form kinds: Heat Lamp=uvb, Mister Filter=other, UVB Bulb=other
+after the card's Edit → Save (nothing typed): [{"name":"Heat Lamp","every":0,"last":"2026-11-01","kind":"uvb"},{"name":"Mister Filter","every":90,"last":"2026-12-24","kind":"other"},{"name":"UVB Bulb","every":365,"last":"2026-06-01","kind":"other"}] · toast ✅ Saved Kyle
+card popup now: Care💡 Heat LampBulb Changed 53d Ago✓ Bulb Changed💡 Mister FilterDone Today · Every 90dDue In 90d ✓ Done💡 UVB BulbDone 206d Ago · Every 365dDue In 159d ✓ Done Log Something

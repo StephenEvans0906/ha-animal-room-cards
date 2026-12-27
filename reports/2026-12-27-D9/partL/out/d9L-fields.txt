@@ -1,0 +1,595 @@
+Add Species · Name · "abc" → toast "✅ Added Abc." · stored [{"name":"Abc","count":""}]
+Add Species · Name · "75g" → toast "✅ Added 75g." · stored [{"name":"75g","count":""}]
+Add Species · Name · "1,5" → toast "✅ Added 1,5." · stored [{"name":"1,5","count":""}]
+Add Species · Name · "½" → toast "✅ Added ½." · stored [{"name":"½","count":""}]
+Add Species · Name · "-5" → toast "✅ Added -5." · stored [{"name":"-5","count":""}]
+Add Species · Name · "0" → toast "✅ Added 0." · stored [{"name":"0","count":""}]
+Add Species · Name · "999999999" → toast "✅ Added 999999999." · stored [{"name":"999999999","count":""}]
+Add Species · Name · "🐛" → toast "✅ Added 🐛." · stored [{"name":"🐛","count":""}]
+Add Species · Name · "   " → toast "⚠️ Type The Species Name" · stored []
+Add Species · Name · "12/26" → toast "⚠️ One Line Per Bin: Turn On Mixed Bin (Cleanup Crew) For A Mixed Bin" · stored []
+Add Species · Name · "10\n20" (box took "1020") → toast "✅ Added 1020." · stored [{"name":"1020","count":""}]
+Add Species · Rough Count · "abc" → toast "✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky)." · stored [{"name":"Rubber Ducky","count":"abc"}]
+Add Species · Rough Count · "75g" → toast "✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky)." · stored [{"name":"Rubber Ducky","count":"75g"}]
+Add Species · Rough Count · "1,5" → toast "✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky)." · stored [{"name":"Rubber Ducky","count":"1,5"}]
+Add Species · Rough Count · "½" → toast "✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky)." · stored [{"name":"Rubber Ducky","count":"½"}]
+Add Species · Rough Count · "-5" → toast "⚠️ Rough Count Must Be 0 To 100,000" · stored []
+Add Species · Rough Count · "0" → toast "✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky)." · stored [{"name":"Rubber Ducky","count":"0"}]
+Add Species · Rough Count · "999999999" → toast "⚠️ Rough Count Must Be 0 To 100,000" · stored []
+Add Species · Rough Count · "🐛" → toast "✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky)." · stored [{"name":"Rubber Ducky","count":"🐛"}]
+Add Species · Rough Count · "   " → toast "✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky)." · stored [{"name":"Rubber Ducky","count":""}]
+Add Species · Rough Count · "12/26" → toast "✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky)." · stored [{"name":"Rubber Ducky","count":"12/26"}]
+Add Species · Rough Count · "10\n20" (box took "1020") → toast "✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky)." · stored [{"name":"Rubber Ducky","count":"1020"}]
+Add Species · Starter Size · "abc" → toast "⚠️ Starter Size Must Be A Whole Number" · stored []
+Add Species · Starter Size · "75g" → toast "⚠️ Starter Size Must Be A Whole Number" · stored []
+Add Species · Starter Size · "1,5" → toast "⚠️ Starter Size Must Be A Whole Number" · stored []
+Add Species · Starter Size · "½" → toast "⚠️ Starter Size Must Be A Whole Number" · stored []
+Add Species · Starter Size · "-5" → toast "⚠️ Starter Size Can't Be Negative" · stored []
+Add Species · Starter Size · "0" → toast "✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky)." · stored [{"name":"Rubber Ducky","count":"","starterSize":0}]
+Add Species · Starter Size · "999999999" → toast "⚠️ Starter Size Must Be 0 To 100,000" · stored []
+Add Species · Starter Size · "🐛" → toast "⚠️ Starter Size Must Be A Whole Number" · stored []
+Add Species · Starter Size · "   " → toast "✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky)." · stored [{"name":"Rubber Ducky","count":""}]
+Add Species · Starter Size · "12/26" → toast "⚠️ Starter Size Must Be A Whole Number" · stored []
+Add Species · Starter Size · "10\n20" (box took "1020") → toast "✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky)." · stored [{"name":"Rubber Ducky","count":"1020","starterSize":1020}]
+Add Species · Starter Price · "abc" → toast "⚠️ Starter Price Must Be A Number" · stored []
+Add Species · Starter Price · "75g" → toast "⚠️ Starter Price Must Be A Number" · stored []
+Add Species · Starter Price · "1,5" → toast "✅ Added Rubber Ducky. · $1.50 In Money Care card and targets from the guide (Rubber Ducky)." · stored [{"name":"Rubber Ducky","count":"","starterPrice":1.5}]
+Add Species · Starter Price · "½" → toast "⚠️ Starter Price Must Be A Number" · stored []
+Add Species · Starter Price · "-5" → toast "⚠️ Starter Price Can't Be Negative" · stored []
+Add Species · Starter Price · "0" → toast "✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky)." · stored [{"name":"Rubber Ducky","count":"","starterPrice":0}]
+Add Species · Starter Price · "999999999" → toast "⚠️ Starter Price Must Be 0 To 1,000,000" · stored []
+Add Species · Starter Price · "🐛" → toast "⚠️ Starter Price Must Be A Number" · stored []
+Add Species · Starter Price · "   " → toast "✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky)." · stored [{"name":"Rubber Ducky","count":""}]
+Add Species · Starter Price · "12/26" → toast "⚠️ Starter Price Must Be A Number" · stored []
+Add Species · Starter Price · "10\n20" (box took "1020") → toast "✅ Added Rubber Ducky. · $1,020 In Money Care card and targets from the guide (Rubber Ducky)." · stored [{"name":"Rubber Ducky","count":"","starterPrice":1020}]
+Edit Bin · Name · "abc" → toast "✅ Saved: Abc · Renamed From Dairy Cow · 2 Log Entries Moved" · stored ["Abc","Zebra"]
+Edit Bin · Name · "75g" → toast "✅ Saved: 75g · Renamed From Dairy Cow · 2 Log Entries Moved" · stored ["75g","Zebra"]
+Edit Bin · Name · "1,5" → toast "✅ Saved: 1,5 · Renamed From Dairy Cow · 2 Log Entries Moved" · stored ["1,5","Zebra"]
+Edit Bin · Name · "½" → toast "✅ Saved: ½ · Renamed From Dairy Cow · 2 Log Entries Moved" · stored ["½","Zebra"]
+Edit Bin · Name · "-5" → toast "✅ Saved: -5 · Renamed From Dairy Cow · 2 Log Entries Moved" · stored ["-5","Zebra"]
+Edit Bin · Name · "0" → toast "✅ Saved: 0 · Renamed From Dairy Cow · 2 Log Entries Moved" · stored ["0","Zebra"]
+Edit Bin · Name · "999999999" → toast "✅ Saved: 999999999 · Renamed From Dairy Cow · 2 Log Entries Moved" · stored ["999999999","Zebra"]
+Edit Bin · Name · "🐛" → toast "✅ Saved: 🐛 · Renamed From Dairy Cow · 2 Log Entries Moved" · stored ["🐛","Zebra"]
+Edit Bin · Name · "   " → toast "No Changes" · stored ["Dairy Cow","Zebra"]
+Edit Bin · Name · "12/26" → toast "⚠️ One Line Per Bin: Turn On Mixed Bin (Cleanup Crew) For A Mixed Bin" · stored ["Dairy Cow","Zebra"]
+Edit Bin · Name · "10\n20" (box took "1020") → toast "✅ Saved: 1020 · Renamed From Dairy Cow · 2 Log Entries Moved" · stored ["1020","Zebra"]
+Edit Bin · Count · "abc" → toast "⚠️ Count Must Be A Number, A Range Like 20-30, Or 1.5k" · stored {"count":40,"shown":{"n":40,"text":""}}
+Edit Bin · Count · "75g" → toast "⚠️ Count Must Be A Number, A Range Like 20-30, Or 1.5k" · stored {"count":40,"shown":{"n":40,"text":""}}
+Edit Bin · Count · "1,5" → toast "✅ Saved: Dairy Cow · Count Logged · Count Now 15" · stored {"count":15,"shown":{"n":15,"text":""}}
+Edit Bin · Count · "½" → toast "⚠️ Count Must Be A Number, A Range Like 20-30, Or 1.5k" · stored {"count":40,"shown":{"n":40,"text":""}}
+Edit Bin · Count · "-5" → toast "⚠️ Count Must Be A Number, A Range Like 20-30, Or 1.5k" · stored {"count":40,"shown":{"n":40,"text":""}}
+Edit Bin · Count · "0" → toast "✅ Saved: Dairy Cow · Count Logged · Count Now 0" · stored {"count":0,"shown":{"n":0,"text":""}}
+Edit Bin · Count · "999999999" → toast "⚠️ Count Must Be 0 To 100,000" · stored {"count":40,"shown":{"n":40,"text":""}}
+Edit Bin · Count · "🐛" → toast "⚠️ Count Must Be A Number, A Range Like 20-30, Or 1.5k" · stored {"count":40,"shown":{"n":40,"text":""}}
+Edit Bin · Count · "   " → toast "✅ Saved: Dairy Cow" · stored {"shown":{"n":null,"text":""}}
+Edit Bin · Count · "12/26" → toast "⚠️ Count Must Be A Number, A Range Like 20-30, Or 1.5k" · stored {"count":40,"shown":{"n":40,"text":""}}
+Edit Bin · Count · "10\n20" (box took "1020") → toast "✅ Saved: Dairy Cow · Count Logged · Count Now 1,020" · stored {"count":1020,"shown":{"n":1020,"text":""}}
+Edit Bin · Added · "abc" → toast "⚠️ Added Must Be A Date Like 2026-12-07" · stored "2026-12-01"
+Edit Bin · Added · "75g" → toast "⚠️ Added Must Be A Date Like 2026-12-07" · stored "2026-12-01"
+Edit Bin · Added · "1,5" → toast "⚠️ Added Must Be A Date Like 2026-12-07" · stored "2026-12-01"
+Edit Bin · Added · "½" → toast "⚠️ Added Must Be A Date Like 2026-12-07" · stored "2026-12-01"
+Edit Bin · Added · "-5" → toast "⚠️ Added Must Be A Date Like 2026-12-07" · stored "2026-12-01"
+Edit Bin · Added · "0" → toast "⚠️ Added Must Be A Date Like 2026-12-07" · stored "2026-12-01"
+Edit Bin · Added · "999999999" → toast "⚠️ Added Must Be A Date Like 2026-12-07" · stored "2026-12-01"
+Edit Bin · Added · "🐛" → toast "⚠️ Added Must Be A Date Like 2026-12-07" · stored "2026-12-01"
+Edit Bin · Added · "   " → toast "✅ Saved: Dairy Cow" · stored undefined
+Edit Bin · Added · "12/26" → toast "⚠️ Added Must Be A Date Like 2026-12-07" · stored "2026-12-01"
+Edit Bin · Added · "10\n20" (box took "1020") → toast "⚠️ Added Must Be A Date Like 2026-12-07" · stored "2026-12-01"
+Edit Bin · Starter Size · "abc" → toast "⚠️ Starter Size Must Be A Whole Number" · stored undefined
+Edit Bin · Starter Size · "75g" → toast "⚠️ Starter Size Must Be A Whole Number" · stored undefined
+Edit Bin · Starter Size · "1,5" → toast "⚠️ Starter Size Must Be A Whole Number" · stored undefined
+Edit Bin · Starter Size · "½" → toast "⚠️ Starter Size Must Be A Whole Number" · stored undefined
+Edit Bin · Starter Size · "-5" → toast "⚠️ Starter Size Can't Be Negative" · stored undefined
+Edit Bin · Starter Size · "0" → toast "✅ Saved: Dairy Cow" · stored 0
+Edit Bin · Starter Size · "999999999" → toast "⚠️ Starter Size Must Be 0 To 100,000" · stored undefined
+Edit Bin · Starter Size · "🐛" → toast "⚠️ Starter Size Must Be A Whole Number" · stored undefined
+Edit Bin · Starter Size · "   " → toast "No Changes" · stored undefined
+Edit Bin · Starter Size · "12/26" → toast "⚠️ Starter Size Must Be A Whole Number" · stored undefined
+Edit Bin · Starter Size · "10\n20" (box took "1020") → toast "✅ Saved: Dairy Cow" · stored 1020
+Edit Bin · Starter Price · "abc" → toast "⚠️ Starter Price Must Be A Number" · stored undefined
+Edit Bin · Starter Price · "75g" → toast "⚠️ Starter Price Must Be A Number" · stored undefined
+Edit Bin · Starter Price · "1,5" → toast "✅ Saved: Dairy Cow" · stored 1.5
+Edit Bin · Starter Price · "½" → toast "⚠️ Starter Price Must Be A Number" · stored undefined
+Edit Bin · Starter Price · "-5" → toast "⚠️ Starter Price Can't Be Negative" · stored undefined
+Edit Bin · Starter Price · "0" → toast "✅ Saved: Dairy Cow" · stored 0
+Edit Bin · Starter Price · "999999999" → toast "⚠️ Starter Price Must Be 0 To 1,000,000" · stored undefined
+Edit Bin · Starter Price · "🐛" → toast "⚠️ Starter Price Must Be A Number" · stored undefined
+Edit Bin · Starter Price · "   " → toast "No Changes" · stored undefined
+Edit Bin · Starter Price · "12/26" → toast "⚠️ Starter Price Must Be A Number" · stored undefined
+Edit Bin · Starter Price · "10\n20" (box took "1020") → toast "✅ Saved: Dairy Cow" · stored 1020
+Edit Bin · Notes · "abc" → toast "✅ Saved: Dairy Cow" · stored "abc"
+Edit Bin · Notes · "75g" → toast "✅ Saved: Dairy Cow" · stored "75g"
+Edit Bin · Notes · "1,5" → toast "✅ Saved: Dairy Cow" · stored "1,5"
+Edit Bin · Notes · "½" → toast "✅ Saved: Dairy Cow" · stored "½"
+Edit Bin · Notes · "-5" → toast "✅ Saved: Dairy Cow" · stored "-5"
+Edit Bin · Notes · "0" → toast "✅ Saved: Dairy Cow" · stored "0"
+Edit Bin · Notes · "999999999" → toast "✅ Saved: Dairy Cow" · stored "999999999"
+Edit Bin · Notes · "🐛" → toast "✅ Saved: Dairy Cow" · stored "🐛"
+Edit Bin · Notes · "   " → toast "No Changes" · stored undefined
+Edit Bin · Notes · "12/26" → toast "✅ Saved: Dairy Cow" · stored "12/26"
+Edit Bin · Notes · "10\n20" → toast "✅ Saved: Dairy Cow" · stored "10\n20"
+Edit Bin · Quarantine Days · "abc" → toast "⚠️ Quarantine Days Must Be A Whole Number" · stored undefined
+Edit Bin · Quarantine Days · "75g" → toast "⚠️ Quarantine Days Must Be A Whole Number" · stored undefined
+Edit Bin · Quarantine Days · "1,5" → toast "⚠️ Quarantine Days Must Be A Whole Number" · stored undefined
+Edit Bin · Quarantine Days · "½" → toast "⚠️ Quarantine Days Must Be A Whole Number" · stored undefined
+Edit Bin · Quarantine Days · "-5" → toast "⚠️ Quarantine Days Can't Be Negative" · stored undefined
+Edit Bin · Quarantine Days · "0" → toast "⚠️ Quarantine Days Must Be 1 To 3,650" · stored undefined
+Edit Bin · Quarantine Days · "999999999" → toast "⚠️ Quarantine Days Must Be 1 To 3,650" · stored undefined
+Edit Bin · Quarantine Days · "🐛" → toast "⚠️ Quarantine Days Must Be A Whole Number" · stored undefined
+Edit Bin · Quarantine Days · "   " → toast "✅ Saved: Dairy Cow" · stored {"since":"2026-12-24","days":28}
+Edit Bin · Quarantine Days · "12/26" → toast "⚠️ Quarantine Days Must Be A Whole Number" · stored undefined
+Edit Bin · Quarantine Days · "10\n20" (box took "1020") → toast "✅ Saved: Dairy Cow" · stored {"since":"2026-12-24","days":1020}
+Edit Bin · Line · "abc" → toast "✅ Saved: Dairy Cow" · stored "Abc"
+Edit Bin · Line · "75g" → toast "✅ Saved: Dairy Cow" · stored "75g"
+Edit Bin · Line · "1,5" → toast "⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin." · stored undefined
+Edit Bin · Line · "½" → toast "✅ Saved: Dairy Cow" · stored "½"
+Edit Bin · Line · "-5" → toast "✅ Saved: Dairy Cow" · stored "-5"
+Edit Bin · Line · "0" → toast "✅ Saved: Dairy Cow" · stored "0"
+Edit Bin · Line · "999999999" → toast "✅ Saved: Dairy Cow" · stored "999999999"
+Edit Bin · Line · "🐛" → toast "✅ Saved: Dairy Cow" · stored "🐛"
+Edit Bin · Line · "   " → toast "No Changes" · stored undefined
+Edit Bin · Line · "12/26" → toast "⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin." · stored undefined
+Edit Bin · Line · "10\n20" (box took "1020") → toast "✅ Saved: Dairy Cow" · stored "1020"
+Edit Bin · Generation · "abc" → toast "✅ Saved: Dairy Cow" · stored "abc"
+Edit Bin · Generation · "75g" → toast "✅ Saved: Dairy Cow" · stored "75g"
+Edit Bin · Generation · "1,5" → toast "⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin." · stored undefined
+Edit Bin · Generation · "½" → toast "✅ Saved: Dairy Cow" · stored "½"
+Edit Bin · Generation · "-5" → toast "✅ Saved: Dairy Cow" · stored "-5"
+Edit Bin · Generation · "0" → toast "✅ Saved: Dairy Cow" · stored "0"
+Edit Bin · Generation · "999999999" → toast "✅ Saved: Dairy Cow" · stored "999999999"
+Edit Bin · Generation · "🐛" → toast "✅ Saved: Dairy Cow" · stored "🐛"
+Edit Bin · Generation · "   " → toast "No Changes" · stored undefined
+Edit Bin · Generation · "12/26" → toast "⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin." · stored undefined
+Edit Bin · Generation · "10\n20" (box took "1020") → toast "✅ Saved: Dairy Cow" · stored "1020"
+Edit Bin · From (Breeder) · "abc" → toast "✅ Saved: Dairy Cow" · stored "abc"
+Edit Bin · From (Breeder) · "75g" → toast "✅ Saved: Dairy Cow" · stored "75g"
+Edit Bin · From (Breeder) · "1,5" → toast "✅ Saved: Dairy Cow" · stored "1,5"
+Edit Bin · From (Breeder) · "½" → toast "✅ Saved: Dairy Cow" · stored "½"
+Edit Bin · From (Breeder) · "-5" → toast "✅ Saved: Dairy Cow" · stored "-5"
+Edit Bin · From (Breeder) · "0" → toast "✅ Saved: Dairy Cow" · stored "0"
+Edit Bin · From (Breeder) · "999999999" → toast "✅ Saved: Dairy Cow" · stored "999999999"
+Edit Bin · From (Breeder) · "🐛" → toast "✅ Saved: Dairy Cow" · stored "🐛"
+Edit Bin · From (Breeder) · "   " → toast "No Changes" · stored undefined
+Edit Bin · From (Breeder) · "12/26" → toast "✅ Saved: Dairy Cow" · stored "12/26"
+Edit Bin · From (Breeder) · "10\n20" (box took "1020") → toast "✅ Saved: Dairy Cow" · stored "1020"
+Edit Bin · Selected For · "abc" → toast "✅ Saved: Dairy Cow" · stored "abc"
+Edit Bin · Selected For · "75g" → toast "✅ Saved: Dairy Cow" · stored "75g"
+Edit Bin · Selected For · "1,5" → toast "✅ Saved: Dairy Cow" · stored "1,5"
+Edit Bin · Selected For · "½" → toast "✅ Saved: Dairy Cow" · stored "½"
+Edit Bin · Selected For · "-5" → toast "✅ Saved: Dairy Cow" · stored "-5"
+Edit Bin · Selected For · "0" → toast "✅ Saved: Dairy Cow" · stored "0"
+Edit Bin · Selected For · "999999999" → toast "✅ Saved: Dairy Cow" · stored "999999999"
+Edit Bin · Selected For · "🐛" → toast "✅ Saved: Dairy Cow" · stored "🐛"
+Edit Bin · Selected For · "   " → toast "No Changes" · stored undefined
+Edit Bin · Selected For · "12/26" → toast "✅ Saved: Dairy Cow" · stored "12/26"
+Edit Bin · Selected For · "10\n20" (box took "1020") → toast "✅ Saved: Dairy Cow" · stored "1020"
+Edit Bin · mist Every · "abc" → toast "⚠️ Misting Every Must Be A Whole Number" · stored undefined
+Edit Bin · mist Every · "75g" → toast "⚠️ Misting Every Must Be A Whole Number" · stored undefined
+Edit Bin · mist Every · "1,5" → toast "⚠️ Misting Every Must Be A Whole Number" · stored undefined
+Edit Bin · mist Every · "½" → toast "⚠️ Misting Every Must Be A Whole Number" · stored undefined
+Edit Bin · mist Every · "-5" → toast "⚠️ Misting Every Can't Be Negative" · stored undefined
+Edit Bin · mist Every · "0" → toast "✅ Saved: Dairy Cow" · stored 0
+Edit Bin · mist Every · "999999999" → toast "⚠️ Misting Every Must Be 0 To 3,650" · stored undefined
+Edit Bin · mist Every · "🐛" → toast "⚠️ Misting Every Must Be A Whole Number" · stored undefined
+Edit Bin · mist Every · "   " → toast "No Changes" · stored undefined
+Edit Bin · mist Every · "12/26" → toast "⚠️ Misting Every Must Be A Whole Number" · stored undefined
+Edit Bin · mist Every · "10\n20" (box took "1020") → toast "✅ Saved: Dairy Cow" · stored 1020
+Edit Bin · protein Every · "abc" → toast "⚠️ Protein Every Must Be A Whole Number" · stored undefined
+Edit Bin · protein Every · "75g" → toast "⚠️ Protein Every Must Be A Whole Number" · stored undefined
+Edit Bin · protein Every · "1,5" → toast "⚠️ Protein Every Must Be A Whole Number" · stored undefined
+Edit Bin · protein Every · "½" → toast "⚠️ Protein Every Must Be A Whole Number" · stored undefined
+Edit Bin · protein Every · "-5" → toast "⚠️ Protein Every Can't Be Negative" · stored undefined
+Edit Bin · protein Every · "0" → toast "✅ Saved: Dairy Cow" · stored 0
+Edit Bin · protein Every · "999999999" → toast "⚠️ Protein Every Must Be 0 To 3,650" · stored undefined
+Edit Bin · protein Every · "🐛" → toast "⚠️ Protein Every Must Be A Whole Number" · stored undefined
+Edit Bin · protein Every · "   " → toast "No Changes" · stored undefined
+Edit Bin · protein Every · "12/26" → toast "⚠️ Protein Every Must Be A Whole Number" · stored undefined
+Edit Bin · protein Every · "10\n20" (box took "1020") → toast "✅ Saved: Dairy Cow" · stored 1020
+Edit Bin · calcium Every · "abc" → toast "⚠️ Calcium Every Must Be A Whole Number" · stored undefined
+Edit Bin · calcium Every · "75g" → toast "⚠️ Calcium Every Must Be A Whole Number" · stored undefined
+Edit Bin · calcium Every · "1,5" → toast "⚠️ Calcium Every Must Be A Whole Number" · stored undefined
+Edit Bin · calcium Every · "½" → toast "⚠️ Calcium Every Must Be A Whole Number" · stored undefined
+Edit Bin · calcium Every · "-5" → toast "⚠️ Calcium Every Can't Be Negative" · stored undefined
+Edit Bin · calcium Every · "0" → toast "✅ Saved: Dairy Cow" · stored 0
+Edit Bin · calcium Every · "999999999" → toast "⚠️ Calcium Every Must Be 0 To 3,650" · stored undefined
+Edit Bin · calcium Every · "🐛" → toast "⚠️ Calcium Every Must Be A Whole Number" · stored undefined
+Edit Bin · calcium Every · "   " → toast "No Changes" · stored undefined
+Edit Bin · calcium Every · "12/26" → toast "⚠️ Calcium Every Must Be A Whole Number" · stored undefined
+Edit Bin · calcium Every · "10\n20" (box took "1020") → toast "✅ Saved: Dairy Cow" · stored 1020
+Edit Bin · topup Every · "abc" → toast "⚠️ Top-Up Every Must Be A Whole Number" · stored undefined
+Edit Bin · topup Every · "75g" → toast "⚠️ Top-Up Every Must Be A Whole Number" · stored undefined
+Edit Bin · topup Every · "1,5" → toast "⚠️ Top-Up Every Must Be A Whole Number" · stored undefined
+Edit Bin · topup Every · "½" → toast "⚠️ Top-Up Every Must Be A Whole Number" · stored undefined
+Edit Bin · topup Every · "-5" → toast "⚠️ Top-Up Every Can't Be Negative" · stored undefined
+Edit Bin · topup Every · "0" → toast "✅ Saved: Dairy Cow" · stored 0
+Edit Bin · topup Every · "999999999" → toast "⚠️ Top-Up Every Must Be 0 To 3,650" · stored undefined
+Edit Bin · topup Every · "🐛" → toast "⚠️ Top-Up Every Must Be A Whole Number" · stored undefined
+Edit Bin · topup Every · "   " → toast "No Changes" · stored undefined
+Edit Bin · topup Every · "12/26" → toast "⚠️ Top-Up Every Must Be A Whole Number" · stored undefined
+Edit Bin · topup Every · "10\n20" (box took "1020") → toast "✅ Saved: Dairy Cow" · stored 1020
+Edit Bin · Temp Low (Guide Target) · "abc" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp Low (Guide Target) · "75g" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp Low (Guide Target) · "1,5" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp Low (Guide Target) · "½" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp Low (Guide Target) · "-5" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp Low (Guide Target) · "0" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp Low (Guide Target) · "999999999" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp Low (Guide Target) · "🐛" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp Low (Guide Target) · "   " → toast "No Changes" · stored undefined
+Edit Bin · Temp Low (Guide Target) · "12/26" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp Low (Guide Target) · "10\n20" (box took "1020") → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp High (Guide Target) · "abc" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp High (Guide Target) · "75g" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp High (Guide Target) · "1,5" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp High (Guide Target) · "½" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp High (Guide Target) · "-5" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp High (Guide Target) · "0" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp High (Guide Target) · "999999999" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp High (Guide Target) · "🐛" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp High (Guide Target) · "   " → toast "No Changes" · stored undefined
+Edit Bin · Temp High (Guide Target) · "12/26" → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Edit Bin · Temp High (Guide Target) · "10\n20" (box took "1020") → toast "⚠️ Enter Both Temp Low And Temp High, Or Neither" · stored undefined
+Log · Count Update: New Count · "abc" → toast "⚠️ Count Must Be A Number, A Range Like 20-30, Or 1.5k" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Count Update: New Count · "75g" → toast "⚠️ Count Must Be A Number, A Range Like 20-30, Or 1.5k" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Count Update: New Count · "1,5" → toast "✅ Logged: Dec 24 · Dairy Cow · Count Update 15 · Count Now 15" · stored {"entry":{"type":"event","id":"app-1798106719550","date":"2026-12-24","sortKey":1798106719550,"species":"Dairy Cow","event":"Count Update","qty":15,"fx":{"bin":"Dairy Cow","at":1798106719550,"count":40,"countNote":""},"updated":1798106719550,"v":1},"count":15}
+Log · Count Update: New Count · "½" → toast "⚠️ Count Must Be A Number, A Range Like 20-30, Or 1.5k" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Count Update: New Count · "-5" → toast "⚠️ Count Must Be A Number, A Range Like 20-30, Or 1.5k" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Count Update: New Count · "0" → toast "✅ Logged: Dec 24 · Dairy Cow · Count Update · Count Now 40" · stored {"entry":{"type":"event","id":"app-1798106723395","date":"2026-12-24","sortKey":1798106723395,"species":"Dairy Cow","event":"Count Update","fx":{"bin":"Dairy Cow","at":1798106723395,"count":40,"countNote":""},"updated":1798106723395,"v":1},"count":40}
+Log · Count Update: New Count · "999999999" → toast "⚠️ Count Must Be 0 To 100,000" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Count Update: New Count · "🐛" → toast "⚠️ Count Must Be A Number, A Range Like 20-30, Or 1.5k" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Count Update: New Count · "   " → toast "⚠️ Enter The New Count" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Count Update: New Count · "12/26" → toast "⚠️ Count Must Be A Number, A Range Like 20-30, Or 1.5k" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Count Update: New Count · "10\n20" (box took "1020") → toast "✅ Logged: Dec 24 · Dairy Cow · Count Update 1020 · Count Now 1,020" · stored {"entry":{"type":"event","id":"app-1798106729006","date":"2026-12-24","sortKey":1798106729006,"species":"Dairy Cow","event":"Count Update","qty":1020,"fx":{"bin":"Dairy Cow","at":1798106729006,"count":40,"countNote":""},"updated":1798106729006,"v":1},"count":1020}
+Log · Treatment: Days · "abc" → toast "⚠️ Days Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Treatment: Days · "75g" → toast "⚠️ Days Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Treatment: Days · "1,5" → toast "⚠️ Days Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Treatment: Days · "½" → toast "⚠️ Days Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Treatment: Days · "-5" → toast "⚠️ Days Can't Be Negative" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Treatment: Days · "0" → toast "⚠️ Days Must Be 1 To 3,650" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Treatment: Days · "999999999" → toast "⚠️ Days Must Be 1 To 3,650" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Treatment: Days · "🐛" → toast "⚠️ Days Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Treatment: Days · "   " → toast "⚠️ Enter How Many Days The Course Runs" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Treatment: Days · "12/26" → toast "⚠️ Days Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Treatment: Days · "10\n20" (box took "1020") → toast "⚠️ Type What The Treatment Is" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Split: How Many · "abc" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Split: How Many · "75g" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Split: How Many · "1,5" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Split: How Many · "½" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Split: How Many · "-5" → toast "⚠️ How Many Can't Be Negative" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Split: How Many · "0" → toast "⚠️ Enter How Many Move" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Split: How Many · "999999999" → toast "⚠️ How Many Must Be 0 To 100,000" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Split: How Many · "🐛" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Split: How Many · "   " → toast "⚠️ Enter How Many Move" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Split: How Many · "12/26" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Split: How Many · "10\n20" (box took "1020") → toast "⚠️ Only 40 Dairy Cow In The Bin" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Split: New Bin Name · "abc" → toast "⚠️ Lines Stay Separate: Abc isn't Dairy Cow's species or morph. Leave New Bin blank for Dairy Cow #2." · stored {"bins":["Dairy Cow","Zebra"],"entry":"Bought"}
+Log · Split: New Bin Name · "75g" → toast "⚠️ Lines Stay Separate: 75g isn't Dairy Cow's species or morph. Leave New Bin blank for Dairy Cow #2." · stored {"bins":["Dairy Cow","Zebra"],"entry":"Bought"}
+Log · Split: New Bin Name · "1,5" → toast "✅ Split 5 From Dairy Cow Into 1,5 (New Bin) · Dairy Cow Now 35" · stored {"bins":["Dairy Cow","Zebra","1,5"],"entry":"Split In"}
+Log · Split: New Bin Name · "½" → toast "✅ Split 5 From Dairy Cow Into ½ (New Bin) · Dairy Cow Now 35" · stored {"bins":["Dairy Cow","Zebra","½"],"entry":"Split In"}
+Log · Split: New Bin Name · "-5" → toast "✅ Split 5 From Dairy Cow Into -5 (New Bin) · Dairy Cow Now 35" · stored {"bins":["Dairy Cow","Zebra","-5"],"entry":"Split In"}
+Log · Split: New Bin Name · "0" → toast "✅ Split 5 From Dairy Cow Into 0 (New Bin) · Dairy Cow Now 35" · stored {"bins":["Dairy Cow","Zebra","0"],"entry":"Split In"}
+Log · Split: New Bin Name · "999999999" → toast "✅ Split 5 From Dairy Cow Into 999999999 (New Bin) · Dairy Cow Now 35" · stored {"bins":["Dairy Cow","Zebra","999999999"],"entry":"Split In"}
+Log · Split: New Bin Name · "🐛" → toast "✅ Split 5 From Dairy Cow Into 🐛 (New Bin) · Dairy Cow Now 35" · stored {"bins":["Dairy Cow","Zebra","🐛"],"entry":"Split In"}
+Log · Split: New Bin Name · "   " → toast "✅ Split 5 From Dairy Cow Into Dairy Cow #2 (New Bin) · Dairy Cow Now 35" · stored {"bins":["Dairy Cow","Zebra","Dairy Cow #2"],"entry":"Split In"}
+Log · Split: New Bin Name · "12/26" → toast "⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin." · stored {"bins":["Dairy Cow","Zebra"],"entry":"Bought"}
+Log · Split: New Bin Name · "10\n20" (box took "1020") → toast "✅ Split 5 From Dairy Cow Into 1020 (New Bin) · Dairy Cow Now 35" · stored {"bins":["Dairy Cow","Zebra","1020"],"entry":"Split In"}
+Log · Selected: How Many Kept · "abc" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Selected: How Many Kept · "75g" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Selected: How Many Kept · "1,5" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Selected: How Many Kept · "½" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Selected: How Many Kept · "-5" → toast "⚠️ How Many Can't Be Negative" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Selected: How Many Kept · "0" → toast "⚠️ Type What You Kept Them For" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Selected: How Many Kept · "999999999" → toast "⚠️ How Many Must Be 0 To 100,000" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Selected: How Many Kept · "🐛" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Selected: How Many Kept · "   " → toast "⚠️ Type What You Kept Them For" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Selected: How Many Kept · "12/26" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Selected: How Many Kept · "10\n20" (box took "1020") → toast "⚠️ Type What You Kept Them For" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Loss: How Many · "abc" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Loss: How Many · "75g" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Loss: How Many · "1,5" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Loss: How Many · "½" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Loss: How Many · "-5" → toast "⚠️ How Many Can't Be Negative" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Loss: How Many · "0" → toast "✅ Logged: Dec 24 · Dairy Cow · Loss" · stored {"entry":{"type":"event","id":"app-1798106785057","date":"2026-12-24","sortKey":1798106785057,"species":"Dairy Cow","event":"Loss","fx":{"bin":"Dairy Cow","at":1798106785057,"count":40,"countNote":""},"updated":1798106785057,"v":1},"count":40}
+Log · Loss: How Many · "999999999" → toast "⚠️ How Many Must Be 0 To 100,000" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Loss: How Many · "🐛" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Loss: How Many · "   " → toast "✅ Logged: Dec 24 · Dairy Cow · Loss" · stored {"entry":{"type":"event","id":"app-1798106788891","date":"2026-12-24","sortKey":1798106788891,"species":"Dairy Cow","event":"Loss","fx":{"bin":"Dairy Cow","at":1798106788891,"count":40,"countNote":""},"updated":1798106788891,"v":1},"count":40}
+Log · Loss: How Many · "12/26" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Loss: How Many · "10\n20" (box took "1020") → toast "⚠️ Only 40 Dairy Cow In The Bin" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Protein: What Was Fed · "abc" → toast "✅ Logged: Dec 24 · Dairy Cow · Protein · Abc" · stored {"entry":{"type":"event","id":"app-1798106792753","date":"2026-12-24","sortKey":1798106792753,"species":"Dairy Cow","event":"Protein","what":"Abc","fx":{"bin":"Dairy Cow","at":1798106792753,"protein":""},"updated":1798106792753,"v":1},"count":40}
+Log · Protein: What Was Fed · "75g" → toast "✅ Logged: Dec 24 · Dairy Cow · Protein · 75g" · stored {"entry":{"type":"event","id":"app-1798106794685","date":"2026-12-24","sortKey":1798106794685,"species":"Dairy Cow","event":"Protein","what":"75g","fx":{"bin":"Dairy Cow","at":1798106794685,"protein":""},"updated":1798106794685,"v":1},"count":40}
+Log · Protein: What Was Fed · "1,5" → toast "✅ Logged: Dec 24 · Dairy Cow · Protein · 1,5" · stored {"entry":{"type":"event","id":"app-1798106796652","date":"2026-12-24","sortKey":1798106796652,"species":"Dairy Cow","event":"Protein","what":"1,5","fx":{"bin":"Dairy Cow","at":1798106796652,"protein":""},"updated":1798106796652,"v":1},"count":40}
+Log · Protein: What Was Fed · "½" → toast "✅ Logged: Dec 24 · Dairy Cow · Protein · ½" · stored {"entry":{"type":"event","id":"app-1798106798667","date":"2026-12-24","sortKey":1798106798667,"species":"Dairy Cow","event":"Protein","what":"½","fx":{"bin":"Dairy Cow","at":1798106798667,"protein":""},"updated":1798106798667,"v":1},"count":40}
+Log · Protein: What Was Fed · "-5" → toast "✅ Logged: Dec 24 · Dairy Cow · Protein · -5" · stored {"entry":{"type":"event","id":"app-1798106800683","date":"2026-12-24","sortKey":1798106800683,"species":"Dairy Cow","event":"Protein","what":"-5","fx":{"bin":"Dairy Cow","at":1798106800683,"protein":""},"updated":1798106800683,"v":1},"count":40}
+Log · Protein: What Was Fed · "0" → toast "✅ Logged: Dec 24 · Dairy Cow · Protein · 0" · stored {"entry":{"type":"event","id":"app-1798106802623","date":"2026-12-24","sortKey":1798106802623,"species":"Dairy Cow","event":"Protein","what":"0","fx":{"bin":"Dairy Cow","at":1798106802623,"protein":""},"updated":1798106802623,"v":1},"count":40}
+Log · Protein: What Was Fed · "999999999" → toast "✅ Logged: Dec 24 · Dairy Cow · Protein · 999999999" · stored {"entry":{"type":"event","id":"app-1798106804595","date":"2026-12-24","sortKey":1798106804595,"species":"Dairy Cow","event":"Protein","what":"999999999","fx":{"bin":"Dairy Cow","at":1798106804595,"protein":""},"updated":1798106804595,"v":1},"count":40}
+Log · Protein: What Was Fed · "🐛" → toast "✅ Logged: Dec 24 · Dairy Cow · Protein · 🐛" · stored {"entry":{"type":"event","id":"app-1798106806601","date":"2026-12-24","sortKey":1798106806601,"species":"Dairy Cow","event":"Protein","what":"🐛","fx":{"bin":"Dairy Cow","at":1798106806601,"protein":""},"updated":1798106806601,"v":1},"count":40}
+Log · Protein: What Was Fed · "   " → toast "✅ Logged: Dec 24 · Dairy Cow · Protein" · stored {"entry":{"type":"event","id":"app-1798106808562","date":"2026-12-24","sortKey":1798106808562,"species":"Dairy Cow","event":"Protein","fx":{"bin":"Dairy Cow","at":1798106808562,"protein":""},"updated":1798106808562,"v":1},"count":40}
+Log · Protein: What Was Fed · "12/26" → toast "✅ Logged: Dec 24 · Dairy Cow · Protein · 12/26" · stored {"entry":{"type":"event","id":"app-1798106810474","date":"2026-12-24","sortKey":1798106810474,"species":"Dairy Cow","event":"Protein","what":"12/26","fx":{"bin":"Dairy Cow","at":1798106810474,"protein":""},"updated":1798106810474,"v":1},"count":40}
+Log · Protein: What Was Fed · "10\n20" (box took "1020") → toast "✅ Logged: Dec 24 · Dairy Cow · Protein · 1020" · stored {"entry":{"type":"event","id":"app-1798106812471","date":"2026-12-24","sortKey":1798106812471,"species":"Dairy Cow","event":"Protein","what":"1020","fx":{"bin":"Dairy Cow","at":1798106812471,"protein":""},"updated":1798106812471,"v":1},"count":40}
+Log · Note · "abc" → toast "✅ Logged: Dec 24 · Dairy Cow · Note · abc" · stored {"entry":{"type":"event","id":"app-1798106814419","date":"2026-12-24","sortKey":1798106814419,"species":"Dairy Cow","event":"Note","note":"abc","fx":{"bin":"Dairy Cow","at":1798106814419},"updated":1798106814419,"v":1},"count":40}
+Log · Note · "75g" → toast "✅ Logged: Dec 24 · Dairy Cow · Note · 75g" · stored {"entry":{"type":"event","id":"app-1798106816435","date":"2026-12-24","sortKey":1798106816435,"species":"Dairy Cow","event":"Note","note":"75g","fx":{"bin":"Dairy Cow","at":1798106816435},"updated":1798106816435,"v":1},"count":40}
+Log · Note · "1,5" → toast "✅ Logged: Dec 24 · Dairy Cow · Note · 1,5" · stored {"entry":{"type":"event","id":"app-1798106818432","date":"2026-12-24","sortKey":1798106818432,"species":"Dairy Cow","event":"Note","note":"1,5","fx":{"bin":"Dairy Cow","at":1798106818432},"updated":1798106818432,"v":1},"count":40}
+Log · Note · "½" → toast "✅ Logged: Dec 24 · Dairy Cow · Note · ½" · stored {"entry":{"type":"event","id":"app-1798106820377","date":"2026-12-24","sortKey":1798106820377,"species":"Dairy Cow","event":"Note","note":"½","fx":{"bin":"Dairy Cow","at":1798106820377},"updated":1798106820377,"v":1},"count":40}
+Log · Note · "-5" → toast "✅ Logged: Dec 24 · Dairy Cow · Note · -5" · stored {"entry":{"type":"event","id":"app-1798106822315","date":"2026-12-24","sortKey":1798106822315,"species":"Dairy Cow","event":"Note","note":"-5","fx":{"bin":"Dairy Cow","at":1798106822315},"updated":1798106822315,"v":1},"count":40}
+Log · Note · "0" → toast "✅ Logged: Dec 24 · Dairy Cow · Note · 0" · stored {"entry":{"type":"event","id":"app-1798106824330","date":"2026-12-24","sortKey":1798106824330,"species":"Dairy Cow","event":"Note","note":"0","fx":{"bin":"Dairy Cow","at":1798106824330},"updated":1798106824330,"v":1},"count":40}
+Log · Note · "999999999" → toast "✅ Logged: Dec 24 · Dairy Cow · Note · 999999999" · stored {"entry":{"type":"event","id":"app-1798106826254","date":"2026-12-24","sortKey":1798106826254,"species":"Dairy Cow","event":"Note","note":"999999999","fx":{"bin":"Dairy Cow","at":1798106826254},"updated":1798106826254,"v":1},"count":40}
+Log · Note · "🐛" → toast "✅ Logged: Dec 24 · Dairy Cow · Note · 🐛" · stored {"entry":{"type":"event","id":"app-1798106828194","date":"2026-12-24","sortKey":1798106828194,"species":"Dairy Cow","event":"Note","note":"🐛","fx":{"bin":"Dairy Cow","at":1798106828194},"updated":1798106828194,"v":1},"count":40}
+Log · Note · "   " → toast "⚠️ Type The Note First" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Log · Note · "12/26" → toast "✅ Logged: Dec 24 · Dairy Cow · Note · 12/26" · stored {"entry":{"type":"event","id":"app-1798106831009","date":"2026-12-24","sortKey":1798106831009,"species":"Dairy Cow","event":"Note","note":"12/26","fx":{"bin":"Dairy Cow","at":1798106831009},"updated":1798106831009,"v":1},"count":40}
+Log · Note · "10\n20" (box took "1020") → toast "✅ Logged: Dec 24 · Dairy Cow · Note · 1020" · stored {"entry":{"type":"event","id":"app-1798106832984","date":"2026-12-24","sortKey":1798106832984,"species":"Dairy Cow","event":"Note","note":"1020","fx":{"bin":"Dairy Cow","at":1798106832984},"updated":1798106832984,"v":1},"count":40}
+Purchase · What · "abc" → toast "⚠️ Lines Stay Separate: Abc Can't Go Into Dairy Cow. Pick ➕ New Bin Under Bin" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · What · "75g" → toast "⚠️ Lines Stay Separate: 75g Can't Go Into Dairy Cow. Pick ➕ New Bin Under Bin" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · What · "1,5" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · 1,5 · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106836681","date":"2026-12-24","sortKey":1798106836681,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"1,5","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106836681,"count":40,"countNote":""},"updated":1798106836681,"v":1},"count":50}
+Purchase · What · "½" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · ½ · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106838536","date":"2026-12-24","sortKey":1798106838536,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"½","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106838536,"count":40,"countNote":""},"updated":1798106838536,"v":1},"count":50}
+Purchase · What · "-5" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · -5 · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106840415","date":"2026-12-24","sortKey":1798106840415,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"-5","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106840415,"count":40,"countNote":""},"updated":1798106840415,"v":1},"count":50}
+Purchase · What · "0" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · 0 · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106842244","date":"2026-12-24","sortKey":1798106842244,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"0","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106842244,"count":40,"countNote":""},"updated":1798106842244,"v":1},"count":50}
+Purchase · What · "999999999" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · 999999999 · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106844127","date":"2026-12-24","sortKey":1798106844127,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"999999999","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106844127,"count":40,"countNote":""},"updated":1798106844127,"v":1},"count":50}
+Purchase · What · "🐛" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · 🐛 · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106845967","date":"2026-12-24","sortKey":1798106845967,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"🐛","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106845967,"count":40,"countNote":""},"updated":1798106845967,"v":1},"count":50}
+Purchase · What · "   " → toast "⚠️ Say What You Bought" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · What · "12/26" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · 12/26 · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106848709","date":"2026-12-24","sortKey":1798106848709,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"12/26","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106848709,"count":40,"countNote":""},"updated":1798106848709,"v":1},"count":50}
+Purchase · What · "10\n20" (box took "1020") → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · 1020 · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106850534","date":"2026-12-24","sortKey":1798106850534,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"1020","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106850534,"count":40,"countNote":""},"updated":1798106850534,"v":1},"count":50}
+Purchase · Price · "abc" → toast "⚠️ Total Paid Must Be A Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · Price · "75g" → toast "⚠️ Total Paid Must Be A Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · Price · "1,5" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $1.5 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106854144","date":"2026-12-24","sortKey":1798106854144,"species":"Dairy Cow","event":"Bought","qty":10,"price":1.5,"what":"Starter Culture","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106854144,"count":40,"countNote":""},"updated":1798106854144,"v":1},"count":50}
+Purchase · Price · "½" → toast "⚠️ Total Paid Must Be A Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · Price · "-5" → toast "⚠️ Total Paid Can't Be Negative" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · Price · "0" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106857704","date":"2026-12-24","sortKey":1798106857704,"species":"Dairy Cow","event":"Bought","qty":10,"what":"Starter Culture","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106857704,"count":40,"countNote":""},"updated":1798106857704,"v":1},"count":50}
+Purchase · Price · "999999999" → toast "⚠️ Total Paid Must Be 0 To 1,000,000" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · Price · "🐛" → toast "⚠️ Total Paid Must Be A Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · Price · "   " → toast "⚠️ Enter The Total Paid" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · Price · "12/26" → toast "⚠️ Total Paid Must Be A Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · Price · "10\n20" (box took "1020") → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $1020 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106863008","date":"2026-12-24","sortKey":1798106863008,"species":"Dairy Cow","event":"Bought","qty":10,"price":1020,"what":"Starter Culture","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106863008,"count":40,"countNote":""},"updated":1798106863008,"v":1},"count":50}
+Purchase · How Many · "abc" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · How Many · "75g" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · How Many · "1,5" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · How Many · "½" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · How Many · "-5" → toast "⚠️ How Many Can't Be Negative" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · How Many · "0" → toast "⚠️ How Many Must Be At Least 1" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · How Many · "999999999" → toast "⚠️ How Many Must Be 0 To 100,000" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · How Many · "🐛" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · How Many · "   " → toast "✅ Logged: Dec 24 · Dairy Cow · Bought · $25 · Starter Culture · Count Now 40" · stored {"entry":{"type":"event","id":"app-1798106871809","date":"2026-12-24","sortKey":1798106871809,"species":"Dairy Cow","event":"Bought","price":25,"what":"Starter Culture","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106871809},"updated":1798106871809,"v":1},"count":40}
+Purchase · How Many · "12/26" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Purchase · How Many · "10\n20" (box took "1020") → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 1020 · $25 · Starter Culture · Count Now 1,060" · stored {"entry":{"type":"event","id":"app-1798106874526","date":"2026-12-24","sortKey":1798106874526,"species":"Dairy Cow","event":"Bought","qty":1020,"price":25,"what":"Starter Culture","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106874526,"count":40,"countNote":""},"updated":1798106874526,"v":1},"count":1060}
+Purchase · From · "abc" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106876375","date":"2026-12-24","sortKey":1798106876375,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","seller":"abc","fx":{"bin":"Dairy Cow","at":1798106876375,"count":40,"countNote":""},"updated":1798106876375,"v":1},"count":50}
+Purchase · From · "75g" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106878241","date":"2026-12-24","sortKey":1798106878241,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","seller":"75g","fx":{"bin":"Dairy Cow","at":1798106878241,"count":40,"countNote":""},"updated":1798106878241,"v":1},"count":50}
+Purchase · From · "1,5" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106880097","date":"2026-12-24","sortKey":1798106880097,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","seller":"1,5","fx":{"bin":"Dairy Cow","at":1798106880097,"count":40,"countNote":""},"updated":1798106880097,"v":1},"count":50}
+Purchase · From · "½" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106881939","date":"2026-12-24","sortKey":1798106881939,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","seller":"½","fx":{"bin":"Dairy Cow","at":1798106881939,"count":40,"countNote":""},"updated":1798106881939,"v":1},"count":50}
+Purchase · From · "-5" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106883788","date":"2026-12-24","sortKey":1798106883788,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","seller":"-5","fx":{"bin":"Dairy Cow","at":1798106883788,"count":40,"countNote":""},"updated":1798106883788,"v":1},"count":50}
+Purchase · From · "0" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106885657","date":"2026-12-24","sortKey":1798106885657,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","seller":"0","fx":{"bin":"Dairy Cow","at":1798106885657,"count":40,"countNote":""},"updated":1798106885657,"v":1},"count":50}
+Purchase · From · "999999999" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106887503","date":"2026-12-24","sortKey":1798106887503,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","seller":"999999999","fx":{"bin":"Dairy Cow","at":1798106887503,"count":40,"countNote":""},"updated":1798106887503,"v":1},"count":50}
+Purchase · From · "🐛" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106889378","date":"2026-12-24","sortKey":1798106889378,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","seller":"🐛","fx":{"bin":"Dairy Cow","at":1798106889378,"count":40,"countNote":""},"updated":1798106889378,"v":1},"count":50}
+Purchase · From · "   " → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106891213","date":"2026-12-24","sortKey":1798106891213,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106891213,"count":40,"countNote":""},"updated":1798106891213,"v":1},"count":50}
+Purchase · From · "12/26" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106893043","date":"2026-12-24","sortKey":1798106893043,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","seller":"12/26","fx":{"bin":"Dairy Cow","at":1798106893043,"count":40,"countNote":""},"updated":1798106893043,"v":1},"count":50}
+Purchase · From · "10\n20" (box took "1020") → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106894893","date":"2026-12-24","sortKey":1798106894893,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","seller":"1020","fx":{"bin":"Dairy Cow","at":1798106894893,"count":40,"countNote":""},"updated":1798106894893,"v":1},"count":50}
+Purchase · Platform · "abc" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106896756","date":"2026-12-24","sortKey":1798106896756,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","platform":"abc","fx":{"bin":"Dairy Cow","at":1798106896756,"count":40,"countNote":""},"updated":1798106896756,"v":1},"count":50}
+Purchase · Platform · "75g" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106898620","date":"2026-12-24","sortKey":1798106898620,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","platform":"75g","fx":{"bin":"Dairy Cow","at":1798106898620,"count":40,"countNote":""},"updated":1798106898620,"v":1},"count":50}
+Purchase · Platform · "1,5" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106900434","date":"2026-12-24","sortKey":1798106900434,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","platform":"1,5","fx":{"bin":"Dairy Cow","at":1798106900434,"count":40,"countNote":""},"updated":1798106900434,"v":1},"count":50}
+Purchase · Platform · "½" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106902290","date":"2026-12-24","sortKey":1798106902290,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","platform":"½","fx":{"bin":"Dairy Cow","at":1798106902290,"count":40,"countNote":""},"updated":1798106902290,"v":1},"count":50}
+Purchase · Platform · "-5" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106904133","date":"2026-12-24","sortKey":1798106904133,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","platform":"-5","fx":{"bin":"Dairy Cow","at":1798106904133,"count":40,"countNote":""},"updated":1798106904133,"v":1},"count":50}
+Purchase · Platform · "0" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106906002","date":"2026-12-24","sortKey":1798106906002,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","platform":"0","fx":{"bin":"Dairy Cow","at":1798106906002,"count":40,"countNote":""},"updated":1798106906002,"v":1},"count":50}
+Purchase · Platform · "999999999" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106907835","date":"2026-12-24","sortKey":1798106907835,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","platform":"999999999","fx":{"bin":"Dairy Cow","at":1798106907835,"count":40,"countNote":""},"updated":1798106907835,"v":1},"count":50}
+Purchase · Platform · "🐛" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106909713","date":"2026-12-24","sortKey":1798106909713,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","platform":"🐛","fx":{"bin":"Dairy Cow","at":1798106909713,"count":40,"countNote":""},"updated":1798106909713,"v":1},"count":50}
+Purchase · Platform · "   " → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106911522","date":"2026-12-24","sortKey":1798106911522,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106911522,"count":40,"countNote":""},"updated":1798106911522,"v":1},"count":50}
+Purchase · Platform · "12/26" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106913352","date":"2026-12-24","sortKey":1798106913352,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","platform":"12/26","fx":{"bin":"Dairy Cow","at":1798106913352,"count":40,"countNote":""},"updated":1798106913352,"v":1},"count":50}
+Purchase · Platform · "10\n20" (box took "1020") → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106915175","date":"2026-12-24","sortKey":1798106915175,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","platform":"1020","fx":{"bin":"Dairy Cow","at":1798106915175,"count":40,"countNote":""},"updated":1798106915175,"v":1},"count":50}
+Purchase · Note · "abc" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · abc · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106917018","date":"2026-12-24","sortKey":1798106917018,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","note":"abc","fx":{"bin":"Dairy Cow","at":1798106917018,"count":40,"countNote":""},"updated":1798106917018,"v":1},"count":50}
+Purchase · Note · "75g" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · 75g · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106918873","date":"2026-12-24","sortKey":1798106918873,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","note":"75g","fx":{"bin":"Dairy Cow","at":1798106918873,"count":40,"countNote":""},"updated":1798106918873,"v":1},"count":50}
+Purchase · Note · "1,5" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · 1,5 · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106920730","date":"2026-12-24","sortKey":1798106920730,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","note":"1,5","fx":{"bin":"Dairy Cow","at":1798106920730,"count":40,"countNote":""},"updated":1798106920730,"v":1},"count":50}
+Purchase · Note · "½" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · ½ · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106922570","date":"2026-12-24","sortKey":1798106922570,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","note":"½","fx":{"bin":"Dairy Cow","at":1798106922570,"count":40,"countNote":""},"updated":1798106922570,"v":1},"count":50}
+Purchase · Note · "-5" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · -5 · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106924371","date":"2026-12-24","sortKey":1798106924371,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","note":"-5","fx":{"bin":"Dairy Cow","at":1798106924371,"count":40,"countNote":""},"updated":1798106924371,"v":1},"count":50}
+Purchase · Note · "0" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · 0 · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106926236","date":"2026-12-24","sortKey":1798106926236,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","note":"0","fx":{"bin":"Dairy Cow","at":1798106926236,"count":40,"countNote":""},"updated":1798106926236,"v":1},"count":50}
+Purchase · Note · "999999999" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · 999999999 · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106928064","date":"2026-12-24","sortKey":1798106928064,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","note":"999999999","fx":{"bin":"Dairy Cow","at":1798106928064,"count":40,"countNote":""},"updated":1798106928064,"v":1},"count":50}
+Purchase · Note · "🐛" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · 🐛 · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106929864","date":"2026-12-24","sortKey":1798106929864,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","note":"🐛","fx":{"bin":"Dairy Cow","at":1798106929864,"count":40,"countNote":""},"updated":1798106929864,"v":1},"count":50}
+Purchase · Note · "   " → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106931692","date":"2026-12-24","sortKey":1798106931692,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106931692,"count":40,"countNote":""},"updated":1798106931692,"v":1},"count":50}
+Purchase · Note · "12/26" → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · 12/26 · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106933538","date":"2026-12-24","sortKey":1798106933538,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","note":"12/26","fx":{"bin":"Dairy Cow","at":1798106933538,"count":40,"countNote":""},"updated":1798106933538,"v":1},"count":50}
+Purchase · Note · "10\n20" (box took "1020") → toast "✅ Logged: Dec 24 · Dairy Cow · Bought 10 · $25 · Starter Culture · 1020 · Count Now 50" · stored {"entry":{"type":"event","id":"app-1798106935325","date":"2026-12-24","sortKey":1798106935325,"species":"Dairy Cow","event":"Bought","qty":10,"price":25,"what":"Starter Culture","cat":"Isopods","note":"1020","fx":{"bin":"Dairy Cow","at":1798106935325,"count":40,"countNote":""},"updated":1798106935325,"v":1},"count":50}
+Sale · What · "abc" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · abc · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106937271","date":"2026-12-24","sortKey":1798106937271,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"abc","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106937271,"count":40,"countNote":""},"updated":1798106937271,"v":1},"count":30}
+Sale · What · "75g" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 75g · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106939202","date":"2026-12-24","sortKey":1798106939202,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"75g","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106939202,"count":40,"countNote":""},"updated":1798106939202,"v":1},"count":30}
+Sale · What · "1,5" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 1,5 · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106941122","date":"2026-12-24","sortKey":1798106941122,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"1,5","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106941122,"count":40,"countNote":""},"updated":1798106941122,"v":1},"count":30}
+Sale · What · "½" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · ½ · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106942997","date":"2026-12-24","sortKey":1798106942997,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"½","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106942997,"count":40,"countNote":""},"updated":1798106942997,"v":1},"count":30}
+Sale · What · "-5" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · -5 · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106944887","date":"2026-12-24","sortKey":1798106944887,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"-5","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106944887,"count":40,"countNote":""},"updated":1798106944887,"v":1},"count":30}
+Sale · What · "0" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 0 · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106946790","date":"2026-12-24","sortKey":1798106946790,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"0","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106946790,"count":40,"countNote":""},"updated":1798106946790,"v":1},"count":30}
+Sale · What · "999999999" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 999999999 · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106948695","date":"2026-12-24","sortKey":1798106948695,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"999999999","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106948695,"count":40,"countNote":""},"updated":1798106948695,"v":1},"count":30}
+Sale · What · "🐛" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 🐛 · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106950537","date":"2026-12-24","sortKey":1798106950537,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"🐛","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106950537,"count":40,"countNote":""},"updated":1798106950537,"v":1},"count":30}
+Sale · What · "   " → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106952406","date":"2026-12-24","sortKey":1798106952406,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106952406,"count":40,"countNote":""},"updated":1798106952406,"v":1},"count":30}
+Sale · What · "12/26" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 12/26 · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106954266","date":"2026-12-24","sortKey":1798106954266,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"12/26","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106954266,"count":40,"countNote":""},"updated":1798106954266,"v":1},"count":30}
+Sale · What · "10\n20" (box took "1020") → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 1020 · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106956152","date":"2026-12-24","sortKey":1798106956152,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"1020","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106956152,"count":40,"countNote":""},"updated":1798106956152,"v":1},"count":30}
+Sale · How Many · "abc" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · How Many · "75g" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · How Many · "1,5" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · How Many · "½" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · How Many · "-5" → toast "⚠️ How Many Can't Be Negative" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · How Many · "0" → toast "⚠️ How Many Must Be At Least 1" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · How Many · "999999999" → toast "⚠️ How Many Must Be 0 To 100,000" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · How Many · "🐛" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · How Many · "   " → toast "✅ Logged: Dec 24 · Dairy Cow · Sold · $35 · 10ct Starter" · stored {"entry":{"type":"event","id":"app-1798106965388","date":"2026-12-24","sortKey":1798106965388,"species":"Dairy Cow","event":"Sold","price":35,"what":"10ct Starter","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106965388,"count":40,"countNote":""},"updated":1798106965388,"v":1},"count":40}
+Sale · How Many · "12/26" → toast "⚠️ How Many Must Be A Whole Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · How Many · "10\n20" (box took "1020") → toast "⚠️ Only 40 Dairy Cow In The Bin" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · Price · "abc" → toast "⚠️ Total Received Must Be A Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · Price · "75g" → toast "⚠️ Total Received Must Be A Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · Price · "1,5" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $1.5 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106970971","date":"2026-12-24","sortKey":1798106970971,"species":"Dairy Cow","event":"Sold","qty":10,"price":1.5,"what":"10ct Starter","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106970971,"count":40,"countNote":""},"updated":1798106970971,"v":1},"count":30}
+Sale · Price · "½" → toast "⚠️ Total Received Must Be A Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · Price · "-5" → toast "⚠️ Total Received Can't Be Negative" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · Price · "0" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106974744","date":"2026-12-24","sortKey":1798106974744,"species":"Dairy Cow","event":"Sold","qty":10,"what":"10ct Starter","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106974744,"count":40,"countNote":""},"updated":1798106974744,"v":1},"count":30}
+Sale · Price · "999999999" → toast "⚠️ Total Received Must Be 0 To 1,000,000" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · Price · "🐛" → toast "⚠️ Total Received Must Be A Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · Price · "   " → toast "⚠️ Enter The Total Received" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · Price · "12/26" → toast "⚠️ Total Received Must Be A Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · Price · "10\n20" (box took "1020") → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $1020 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106980335","date":"2026-12-24","sortKey":1798106980335,"species":"Dairy Cow","event":"Sold","qty":10,"price":1020,"what":"10ct Starter","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106980335,"count":40,"countNote":""},"updated":1798106980335,"v":1},"count":30}
+Sale · Buyer · "abc" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106982247","date":"2026-12-24","sortKey":1798106982247,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","buyer":"abc","fx":{"bin":"Dairy Cow","at":1798106982247,"count":40,"countNote":""},"updated":1798106982247,"v":1},"count":30}
+Sale · Buyer · "75g" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106984119","date":"2026-12-24","sortKey":1798106984119,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","buyer":"75g","fx":{"bin":"Dairy Cow","at":1798106984119,"count":40,"countNote":""},"updated":1798106984119,"v":1},"count":30}
+Sale · Buyer · "1,5" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106986016","date":"2026-12-24","sortKey":1798106986016,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","buyer":"1,5","fx":{"bin":"Dairy Cow","at":1798106986016,"count":40,"countNote":""},"updated":1798106986016,"v":1},"count":30}
+Sale · Buyer · "½" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106987879","date":"2026-12-24","sortKey":1798106987879,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","buyer":"½","fx":{"bin":"Dairy Cow","at":1798106987879,"count":40,"countNote":""},"updated":1798106987879,"v":1},"count":30}
+Sale · Buyer · "-5" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106989759","date":"2026-12-24","sortKey":1798106989759,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","buyer":"-5","fx":{"bin":"Dairy Cow","at":1798106989759,"count":40,"countNote":""},"updated":1798106989759,"v":1},"count":30}
+Sale · Buyer · "0" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106991640","date":"2026-12-24","sortKey":1798106991640,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","buyer":"0","fx":{"bin":"Dairy Cow","at":1798106991640,"count":40,"countNote":""},"updated":1798106991640,"v":1},"count":30}
+Sale · Buyer · "999999999" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106993512","date":"2026-12-24","sortKey":1798106993512,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","buyer":"999999999","fx":{"bin":"Dairy Cow","at":1798106993512,"count":40,"countNote":""},"updated":1798106993512,"v":1},"count":30}
+Sale · Buyer · "🐛" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106995412","date":"2026-12-24","sortKey":1798106995412,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","buyer":"🐛","fx":{"bin":"Dairy Cow","at":1798106995412,"count":40,"countNote":""},"updated":1798106995412,"v":1},"count":30}
+Sale · Buyer · "   " → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106997323","date":"2026-12-24","sortKey":1798106997323,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798106997323,"count":40,"countNote":""},"updated":1798106997323,"v":1},"count":30}
+Sale · Buyer · "12/26" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798106999221","date":"2026-12-24","sortKey":1798106999221,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","buyer":"12/26","fx":{"bin":"Dairy Cow","at":1798106999221,"count":40,"countNote":""},"updated":1798106999221,"v":1},"count":30}
+Sale · Buyer · "10\n20" (box took "1020") → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107001090","date":"2026-12-24","sortKey":1798107001090,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","buyer":"1020","fx":{"bin":"Dairy Cow","at":1798107001090,"count":40,"countNote":""},"updated":1798107001090,"v":1},"count":30}
+Sale · Platform · "abc" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107002962","date":"2026-12-24","sortKey":1798107002962,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","platform":"abc","fx":{"bin":"Dairy Cow","at":1798107002962,"count":40,"countNote":""},"updated":1798107002962,"v":1},"count":30}
+Sale · Platform · "75g" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107004822","date":"2026-12-24","sortKey":1798107004822,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","platform":"75g","fx":{"bin":"Dairy Cow","at":1798107004822,"count":40,"countNote":""},"updated":1798107004822,"v":1},"count":30}
+Sale · Platform · "1,5" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107006674","date":"2026-12-24","sortKey":1798107006674,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","platform":"1,5","fx":{"bin":"Dairy Cow","at":1798107006674,"count":40,"countNote":""},"updated":1798107006674,"v":1},"count":30}
+Sale · Platform · "½" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107008509","date":"2026-12-24","sortKey":1798107008509,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","platform":"½","fx":{"bin":"Dairy Cow","at":1798107008509,"count":40,"countNote":""},"updated":1798107008509,"v":1},"count":30}
+Sale · Platform · "-5" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107010380","date":"2026-12-24","sortKey":1798107010380,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","platform":"-5","fx":{"bin":"Dairy Cow","at":1798107010380,"count":40,"countNote":""},"updated":1798107010380,"v":1},"count":30}
+Sale · Platform · "0" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107012263","date":"2026-12-24","sortKey":1798107012263,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","platform":"0","fx":{"bin":"Dairy Cow","at":1798107012263,"count":40,"countNote":""},"updated":1798107012263,"v":1},"count":30}
+Sale · Platform · "999999999" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107014129","date":"2026-12-24","sortKey":1798107014129,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","platform":"999999999","fx":{"bin":"Dairy Cow","at":1798107014129,"count":40,"countNote":""},"updated":1798107014129,"v":1},"count":30}
+Sale · Platform · "🐛" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107016028","date":"2026-12-24","sortKey":1798107016028,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","platform":"🐛","fx":{"bin":"Dairy Cow","at":1798107016028,"count":40,"countNote":""},"updated":1798107016028,"v":1},"count":30}
+Sale · Platform · "   " → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107017920","date":"2026-12-24","sortKey":1798107017920,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798107017920,"count":40,"countNote":""},"updated":1798107017920,"v":1},"count":30}
+Sale · Platform · "12/26" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107019831","date":"2026-12-24","sortKey":1798107019831,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","platform":"12/26","fx":{"bin":"Dairy Cow","at":1798107019831,"count":40,"countNote":""},"updated":1798107019831,"v":1},"count":30}
+Sale · Platform · "10\n20" (box took "1020") → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107021724","date":"2026-12-24","sortKey":1798107021724,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","platform":"1020","fx":{"bin":"Dairy Cow","at":1798107021724,"count":40,"countNote":""},"updated":1798107021724,"v":1},"count":30}
+Sale · Fees · "abc" → toast "⚠️ Fees Must Be A Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · Fees · "75g" → toast "⚠️ Fees Must Be A Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · Fees · "1,5" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107025452","date":"2026-12-24","sortKey":1798107025452,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","fee":1.5,"fx":{"bin":"Dairy Cow","at":1798107025452,"count":40,"countNote":""},"updated":1798107025452,"v":1},"count":30}
+Sale · Fees · "½" → toast "⚠️ Fees Must Be A Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · Fees · "-5" → toast "⚠️ Fees Can't Be Negative" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · Fees · "0" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107029182","date":"2026-12-24","sortKey":1798107029182,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798107029182,"count":40,"countNote":""},"updated":1798107029182,"v":1},"count":30}
+Sale · Fees · "999999999" → toast "⚠️ Fees Must Be 0 To 1,000,000" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · Fees · "🐛" → toast "⚠️ Fees Must Be A Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · Fees · "   " → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107032900","date":"2026-12-24","sortKey":1798107032900,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798107032900,"count":40,"countNote":""},"updated":1798107032900,"v":1},"count":30}
+Sale · Fees · "12/26" → toast "⚠️ Fees Must Be A Number" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · Fees · "10\n20" (box took "1020") → toast "⚠️ Fees more than the price? Tap Save again to keep them" · stored {"entry":{"type":"event","id":"e2","date":"2026-12-20","sortKey":1797800000000,"species":"Dairy Cow","event":"Bought","qty":"10","price":30,"what":"Starter Culture","cat":"Isopods","order":"open","updated":1,"v":1},"count":40}
+Sale · Note · "abc" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107036611","date":"2026-12-24","sortKey":1798107036611,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","note":"abc","fx":{"bin":"Dairy Cow","at":1798107036611,"count":40,"countNote":""},"updated":1798107036611,"v":1},"count":30}
+Sale · Note · "75g" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107038487","date":"2026-12-24","sortKey":1798107038487,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","note":"75g","fx":{"bin":"Dairy Cow","at":1798107038487,"count":40,"countNote":""},"updated":1798107038487,"v":1},"count":30}
+Sale · Note · "1,5" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107040382","date":"2026-12-24","sortKey":1798107040382,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","note":"1,5","fx":{"bin":"Dairy Cow","at":1798107040382,"count":40,"countNote":""},"updated":1798107040382,"v":1},"count":30}
+Sale · Note · "½" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107042268","date":"2026-12-24","sortKey":1798107042268,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","note":"½","fx":{"bin":"Dairy Cow","at":1798107042268,"count":40,"countNote":""},"updated":1798107042268,"v":1},"count":30}
+Sale · Note · "-5" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107044180","date":"2026-12-24","sortKey":1798107044180,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","note":"-5","fx":{"bin":"Dairy Cow","at":1798107044180,"count":40,"countNote":""},"updated":1798107044180,"v":1},"count":30}
+Sale · Note · "0" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107046063","date":"2026-12-24","sortKey":1798107046063,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","note":"0","fx":{"bin":"Dairy Cow","at":1798107046063,"count":40,"countNote":""},"updated":1798107046063,"v":1},"count":30}
+Sale · Note · "999999999" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107047957","date":"2026-12-24","sortKey":1798107047957,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","note":"999999999","fx":{"bin":"Dairy Cow","at":1798107047957,"count":40,"countNote":""},"updated":1798107047957,"v":1},"count":30}
+Sale · Note · "🐛" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107049799","date":"2026-12-24","sortKey":1798107049799,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","note":"🐛","fx":{"bin":"Dairy Cow","at":1798107049799,"count":40,"countNote":""},"updated":1798107049799,"v":1},"count":30}
+Sale · Note · "   " → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107051668","date":"2026-12-24","sortKey":1798107051668,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798107051668,"count":40,"countNote":""},"updated":1798107051668,"v":1},"count":30}
+Sale · Note · "12/26" → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107053541","date":"2026-12-24","sortKey":1798107053541,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","note":"12/26","fx":{"bin":"Dairy Cow","at":1798107053541,"count":40,"countNote":""},"updated":1798107053541,"v":1},"count":30}
+Sale · Note · "10\n20" (box took "1020") → toast "✅ Logged: Dec 24 · Dairy Cow · Sold 10 · $35 · 10ct Starter · Count Now 30" · stored {"entry":{"type":"event","id":"app-1798107055369","date":"2026-12-24","sortKey":1798107055369,"species":"Dairy Cow","event":"Sold","qty":10,"price":35,"what":"10ct Starter","cat":"Isopods","note":"1020","fx":{"bin":"Dairy Cow","at":1798107055369,"count":40,"countNote":""},"updated":1798107055369,"v":1},"count":30}
+Supply · Name · "abc" → toast "✅ Saved: Abc" · stored [{"name":"Abc"}]
+Supply · Name · "75g" → toast "✅ Saved: 75g" · stored [{"name":"75g"}]
+Supply · Name · "1,5" → toast "✅ Saved: 1,5" · stored [{"name":"1,5"}]
+Supply · Name · "½" → toast "✅ Saved: ½" · stored [{"name":"½"}]
+Supply · Name · "-5" → toast "✅ Saved: -5" · stored [{"name":"-5"}]
+Supply · Name · "0" → toast "✅ Saved: 0" · stored [{"name":"0"}]
+Supply · Name · "999999999" → toast "✅ Saved: 999999999" · stored [{"name":"999999999"}]
+Supply · Name · "🐛" → toast "✅ Saved: 🐛" · stored [{"name":"🐛"}]
+Supply · Name · "   " → toast "⚠️ Type The Supply's Name" · stored []
+Supply · Name · "12/26" → toast "✅ Saved: 12/26" · stored [{"name":"12/26"}]
+Supply · Name · "10\n20" (box took "1020") → toast "✅ Saved: 1020" · stored [{"name":"1020"}]
+Supply · On Hand · "abc" → toast "⚠️ On Hand Must Be A Number" · stored []
+Supply · On Hand · "75g" → toast "⚠️ On Hand Must Be A Number" · stored []
+Supply · On Hand · "1,5" → toast "✅ Saved: Moss" · stored [{"name":"Moss","qty":1.5}]
+Supply · On Hand · "½" → toast "⚠️ On Hand Must Be A Number" · stored []
+Supply · On Hand · "-5" → toast "⚠️ On Hand Can't Be Negative" · stored []
+Supply · On Hand · "0" → toast "✅ Saved: Moss" · stored [{"name":"Moss","qty":0}]
+Supply · On Hand · "999999999" → toast "⚠️ On Hand Must Be 0 To 1,000,000" · stored []
+Supply · On Hand · "🐛" → toast "⚠️ On Hand Must Be A Number" · stored []
+Supply · On Hand · "   " → toast "✅ Saved: Moss" · stored [{"name":"Moss"}]
+Supply · On Hand · "12/26" → toast "⚠️ On Hand Must Be A Number" · stored []
+Supply · On Hand · "10\n20" (box took "1020") → toast "✅ Saved: Moss" · stored [{"name":"Moss","qty":1020}]
+Supply · Unit · "abc" → toast "✅ Saved: Moss" · stored [{"name":"Moss","unit":"abc"}]
+Supply · Unit · "75g" → toast "✅ Saved: Moss" · stored [{"name":"Moss","unit":"75g"}]
+Supply · Unit · "1,5" → toast "✅ Saved: Moss" · stored [{"name":"Moss","unit":"1,5"}]
+Supply · Unit · "½" → toast "✅ Saved: Moss" · stored [{"name":"Moss","unit":"½"}]
+Supply · Unit · "-5" → toast "✅ Saved: Moss" · stored [{"name":"Moss","unit":"-5"}]
+Supply · Unit · "0" → toast "✅ Saved: Moss" · stored [{"name":"Moss","unit":"0"}]
+Supply · Unit · "999999999" → toast "✅ Saved: Moss" · stored [{"name":"Moss","unit":"999999999"}]
+Supply · Unit · "🐛" → toast "✅ Saved: Moss" · stored [{"name":"Moss","unit":"🐛"}]
+Supply · Unit · "   " → toast "✅ Saved: Moss" · stored [{"name":"Moss"}]
+Supply · Unit · "12/26" → toast "✅ Saved: Moss" · stored [{"name":"Moss","unit":"12/26"}]
+Supply · Unit · "10\n20" (box took "1020") → toast "✅ Saved: Moss" · stored [{"name":"Moss","unit":"1020"}]
+Supply · Low At · "abc" → toast "⚠️ Low At Must Be A Number" · stored []
+Supply · Low At · "75g" → toast "⚠️ Low At Must Be A Number" · stored []
+Supply · Low At · "1,5" → toast "✅ Saved: Moss" · stored [{"name":"Moss","low":1.5}]
+Supply · Low At · "½" → toast "⚠️ Low At Must Be A Number" · stored []
+Supply · Low At · "-5" → toast "⚠️ Low At Can't Be Negative" · stored []
+Supply · Low At · "0" → toast "✅ Saved: Moss" · stored [{"name":"Moss","low":0}]
+Supply · Low At · "999999999" → toast "⚠️ Low At Must Be 0 To 1,000,000" · stored []
+Supply · Low At · "🐛" → toast "⚠️ Low At Must Be A Number" · stored []
+Supply · Low At · "   " → toast "✅ Saved: Moss" · stored [{"name":"Moss"}]
+Supply · Low At · "12/26" → toast "⚠️ Low At Must Be A Number" · stored []
+Supply · Low At · "10\n20" (box took "1020") → toast "✅ Saved: Moss" · stored [{"name":"Moss","low":1020}]
+Supply · Note · "abc" → toast "✅ Saved: Moss" · stored [{"name":"Moss","note":"abc"}]
+Supply · Note · "75g" → toast "✅ Saved: Moss" · stored [{"name":"Moss","note":"75g"}]
+Supply · Note · "1,5" → toast "✅ Saved: Moss" · stored [{"name":"Moss","note":"1,5"}]
+Supply · Note · "½" → toast "✅ Saved: Moss" · stored [{"name":"Moss","note":"½"}]
+Supply · Note · "-5" → toast "✅ Saved: Moss" · stored [{"name":"Moss","note":"-5"}]
+Supply · Note · "0" → toast "✅ Saved: Moss" · stored [{"name":"Moss","note":"0"}]
+Supply · Note · "999999999" → toast "✅ Saved: Moss" · stored [{"name":"Moss","note":"999999999"}]
+Supply · Note · "🐛" → toast "✅ Saved: Moss" · stored [{"name":"Moss","note":"🐛"}]
+Supply · Note · "   " → toast "✅ Saved: Moss" · stored [{"name":"Moss"}]
+Supply · Note · "12/26" → toast "✅ Saved: Moss" · stored [{"name":"Moss","note":"12/26"}]
+Supply · Note · "10\n20" (box took "1020") → toast "✅ Saved: Moss" · stored [{"name":"Moss","note":"1020"}]
+Arrived · Arrived Alive · "abc" → ERROR no Arrived button
+Arrived · Arrived Alive · "75g" → ERROR no Arrived button
+Arrived · Arrived Alive · "1,5" → ERROR no Arrived button
+Arrived · Arrived Alive · "½" → ERROR no Arrived button
+Arrived · Arrived Alive · "-5" → ERROR no Arrived button
+Arrived · Arrived Alive · "0" → ERROR no Arrived button
+Arrived · Arrived Alive · "999999999" → ERROR no Arrived button
+Arrived · Arrived Alive · "🐛" → ERROR no Arrived button
+Arrived · Arrived Alive · "   " → ERROR no Arrived button
+Arrived · Arrived Alive · "12/26" → ERROR no Arrived button
+Arrived · Arrived Alive · "10\n20" → ERROR no Arrived button
+Arrived · Dead On Arrival · "abc" → ERROR no Arrived button
+Arrived · Dead On Arrival · "75g" → ERROR no Arrived button
+Arrived · Dead On Arrival · "1,5" → ERROR no Arrived button
+Arrived · Dead On Arrival · "½" → ERROR no Arrived button
+Arrived · Dead On Arrival · "-5" → ERROR no Arrived button
+Arrived · Dead On Arrival · "0" → ERROR no Arrived button
+Arrived · Dead On Arrival · "999999999" → ERROR no Arrived button
+Arrived · Dead On Arrival · "🐛" → ERROR no Arrived button
+Arrived · Dead On Arrival · "   " → ERROR no Arrived button
+Arrived · Dead On Arrival · "12/26" → ERROR no Arrived button
+Arrived · Dead On Arrival · "10\n20" → ERROR no Arrived button
+Room Reading · Temperature · "abc" → toast "⚠️ Temperature Must Be A Number From 20 To 130°F" · stored null
+Room Reading · Temperature · "75g" → toast "⚠️ Temperature Must Be A Number From 20 To 130°F" · stored null
+Room Reading · Temperature · "1,5" → toast "⚠️ Temperature Must Be A Number From 20 To 130°F" · stored null
+Room Reading · Temperature · "½" → toast "⚠️ Temperature Must Be A Number From 20 To 130°F" · stored null
+Room Reading · Temperature · "-5" → toast "⚠️ Temperature Must Be A Number From 20 To 130°F" · stored null
+Room Reading · Temperature · "0" → toast "⚠️ Temperature Must Be A Number From 20 To 130°F" · stored null
+Room Reading · Temperature · "999999999" → toast "⚠️ Temperature Must Be A Number From 20 To 130°F" · stored null
+Room Reading · Temperature · "🐛" → toast "⚠️ Temperature Must Be A Number From 20 To 130°F" · stored null
+Room Reading · Temperature · "   " → toast "⚠️ Not Saved: Type The Temperature" · stored null
+Room Reading · Temperature · "12/26" → toast "⚠️ Temperature Must Be A Number From 20 To 130°F" · stored null
+Room Reading · Temperature · "10\n20" (box took "1020") → toast "⚠️ Temperature Must Be A Number From 20 To 130°F" · stored null
+Room Reading · Humidity · "abc" → toast "⚠️ Humidity Must Be A Number From 0 To 100" · stored null
+Room Reading · Humidity · "75g" → toast "⚠️ Humidity Must Be A Number From 0 To 100" · stored null
+Room Reading · Humidity · "1,5" → toast "⚠️ Humidity Must Be A Number From 0 To 100" · stored null
+Room Reading · Humidity · "½" → toast "⚠️ Humidity Must Be A Number From 0 To 100" · stored null
+Room Reading · Humidity · "-5" → toast "⚠️ Humidity Must Be A Number From 0 To 100" · stored null
+Room Reading · Humidity · "0" → toast "✅ Room Temperature Logged: 75°F" · stored {"at":1798107158821,"t":75,"h":0}
+Room Reading · Humidity · "999999999" → toast "⚠️ Humidity Must Be A Number From 0 To 100" · stored null
+Room Reading · Humidity · "🐛" → toast "⚠️ Humidity Must Be A Number From 0 To 100" · stored null
+Room Reading · Humidity · "   " → toast "✅ Room Temperature Logged: 75°F" · stored {"at":1798107161309,"t":75}
+Room Reading · Humidity · "12/26" → toast "⚠️ Humidity Must Be A Number From 0 To 100" · stored null
+Room Reading · Humidity · "10\n20" (box took "1020") → toast "⚠️ Humidity Must Be A Number From 0 To 100" · stored null
+Buyer Book · Name · "abc" → toast "✅ Added Abc To The Buyer Book" · stored ["Abc"]
+Buyer Book · Name · "75g" → toast "✅ Added 75g To The Buyer Book" · stored ["75g"]
+Buyer Book · Name · "1,5" → toast "✅ Added 1,5 To The Buyer Book" · stored ["1,5"]
+Buyer Book · Name · "½" → toast "✅ Added ½ To The Buyer Book" · stored ["½"]
+Buyer Book · Name · "-5" → toast "✅ Added -5 To The Buyer Book" · stored ["-5"]
+Buyer Book · Name · "0" → toast "✅ Added 0 To The Buyer Book" · stored ["0"]
+Buyer Book · Name · "999999999" → toast "✅ Added 999999999 To The Buyer Book" · stored ["999999999"]
+Buyer Book · Name · "🐛" → toast "✅ Added 🐛 To The Buyer Book" · stored ["🐛"]
+Buyer Book · Name · "   " → toast "⚠️ Type A Name First" · stored []
+Buyer Book · Name · "12/26" → toast "✅ Added 12/26 To The Buyer Book" · stored ["12/26"]
+Buyer Book · Name · "10\n20" (box took "1020") → toast "✅ Added 1020 To The Buyer Book" · stored ["1020"]
+Buyer Book · Waiting For · "abc" → toast "✅ Added Kim To The Buyer Book · Waiting For Abc" · stored [{"name":"Kim","wants":["Abc"]}]
+Buyer Book · Waiting For · "75g" → toast "✅ Added Kim To The Buyer Book · Waiting For 75g" · stored [{"name":"Kim","wants":["75g"]}]
+Buyer Book · Waiting For · "1,5" → toast "✅ Added Kim To The Buyer Book · Waiting For 1,5" · stored [{"name":"Kim","wants":["1,5"]}]
+Buyer Book · Waiting For · "½" → toast "✅ Added Kim To The Buyer Book · Waiting For ½" · stored [{"name":"Kim","wants":["½"]}]
+Buyer Book · Waiting For · "-5" → toast "✅ Added Kim To The Buyer Book · Waiting For -5" · stored [{"name":"Kim","wants":["-5"]}]
+Buyer Book · Waiting For · "0" → toast "✅ Added Kim To The Buyer Book · Waiting For 0" · stored [{"name":"Kim","wants":["0"]}]
+Buyer Book · Waiting For · "999999999" → toast "✅ Added Kim To The Buyer Book · Waiting For 999999999" · stored [{"name":"Kim","wants":["999999999"]}]
+Buyer Book · Waiting For · "🐛" → toast "✅ Added Kim To The Buyer Book · Waiting For 🐛" · stored [{"name":"Kim","wants":["🐛"]}]
+Buyer Book · Waiting For · "   " → toast "✅ Added Kim To The Buyer Book" · stored [{"name":"Kim","wants":[]}]
+Buyer Book · Waiting For · "12/26" → toast "✅ Added Kim To The Buyer Book · Waiting For 12/26" · stored [{"name":"Kim","wants":["12/26"]}]
+Buyer Book · Waiting For · "10\n20" (box took "1020") → toast "✅ Added Kim To The Buyer Book · Waiting For 1020" · stored [{"name":"Kim","wants":["1020"]}]
+Buyer Book · Waitlist How Many · "abc" → toast "⚠️ How Many Must Be A Whole Number From 1 To 100,000" · stored [[]]
+Buyer Book · Waitlist How Many · "75g" → toast "⚠️ How Many Must Be A Whole Number From 1 To 100,000" · stored [[]]
+Buyer Book · Waitlist How Many · "1,5" → toast "⏳ Kim Is Waiting For Dairy Cow (15)" · stored [[{"what":"Dairy Cow","n":15}]]
+Buyer Book · Waitlist How Many · "½" → toast "⚠️ How Many Must Be A Whole Number From 1 To 100,000" · stored [[]]
+Buyer Book · Waitlist How Many · "-5" → toast "⚠️ How Many Must Be A Whole Number From 1 To 100,000" · stored [[]]
+Buyer Book · Waitlist How Many · "0" → toast "⚠️ How Many Must Be A Whole Number From 1 To 100,000" · stored [[]]
+Buyer Book · Waitlist How Many · "999999999" → toast "⚠️ How Many Must Be A Whole Number From 1 To 100,000" · stored [[]]
+Buyer Book · Waitlist How Many · "🐛" → toast "⚠️ How Many Must Be A Whole Number From 1 To 100,000" · stored [[]]
+Buyer Book · Waitlist How Many · "   " → toast "⏳ Kim Is Waiting For Dairy Cow" · stored [[{"what":"Dairy Cow"}]]
+Buyer Book · Waitlist How Many · "12/26" → toast "⚠️ How Many Must Be A Whole Number From 1 To 100,000" · stored [[]]
+Buyer Book · Waitlist How Many · "10\n20" (box took "1020") → toast "⏳ Kim Is Waiting For Dairy Cow (1,020)" · stored [[{"what":"Dairy Cow","n":1020}]]
+EXIT 0

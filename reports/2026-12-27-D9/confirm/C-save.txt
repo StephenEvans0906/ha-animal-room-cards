@@ -1,0 +1,107 @@
+== Edit Animal, saved without changes
+Loki: saved · toast ✅ Saved Loki
+   animals Loki: species: "ball python" → "Ball Python" · sex: "male" → "" · prey: "f/t small rat" → "F/T Small Rat" · feedDays: "7" → 7 · acquired: "Spring 2024" → "" · morph: "pastel enchi" → "Pastel Enchi" · preyPct: ["10","15"] → [10,15] · group: (new) "snake" · hatched: (new) "" · care: (new) {} · careOwn: (new) [] · feedMode: (new) "schedule" · noFeedTracking: (new) false · trackWeight: (new) true · stage: (new) "" · sched: (new) "days" · guide: (new) "" · keepExact: (new) false · gear: (new) [] · qSince: (new) "" · qDays: (new) "" · careSet: (new) {}
+   the form showed: {"a_name":"Loki","a_species":"ball python","a_feed":"7","a_prey":"f/t small rat","a_morph":"pastel enchi","a_tw":true,"a_fz":"small_rat","a_enc":"4x2x2 PVC","a_src":"Repticon Phoenix","a_pp_0":"10","a_pp_1":"15","a_notes":"Eats every Saturday.\nShy at night."} · chips pickt=snake pickf=schedule picksch=days
+Betty: REFUSED ⚠️ Quarantine Days: Enter A Whole Number Above 0 · toast ✅ Saved Loki
+   nothing written
+   the form showed: {"a_name":"Betty","a_species":"Carpet Python","a_morph":"Jungle Jaguar","a_tw":true,"a_care_mist":"2","a_care_water":"3","a_t_tNight_0":"72","a_t_tNight_1":"76","a_t_rhDay_0":"60","a_t_rhDay_1":"80","a_qdays":"60 days"} · chips pickt=snake pickf=schedule picksch=days
+Kyle: saved · toast ✅ Saved Kyle
+   animals Kyle: feedDays: 0 → 7 · preyPct: "10-15%" → "" · freezerItem: "gone_item" → "" · gear: [{"name":"UVB Bulb","kind":"uvb","every":null,"last":"2026-06-01"},{"name":"Mister Filter","kind":"other","every":90},{"name":"Heat Lamp","kind":"heat","every":null}] → [{"name":"UVB Bulb","every":0,"last":"2026-06-01"},{"name":"Mister Filter","every":90,"last":"2026-12-24"},{"name":"Heat Lamp","every":0,"last":"2026-12-24"}] · group: (new) "lizard" · morph: (new) "" · prey: (new) "" · acquired: (new) "" · hatched: (new) "" · enclosure: (new) "" · source: (new) "" · notes: (new) "" · care: (new) {} · careOwn: (new) [] · feedMode: (new) "schedule" · noFeedTracking: (new) false · trackWeight: (new) true · stage: (new) "" · sched: (new) "days" · guide: (new) "" · keepExact: (new) false · qSince: (new) "" · qDays: (new) "" · careSet: (new) {}
+   the form showed: {"a_name":"Kyle","a_species":"Veiled Chameleon","a_tw":true,"a_t_tDay_0":"75","a_t_tDay_1":"85","a_gear0":"UVB Bulb","a_gear1":"Mister Filter","a_gevery1":"90","a_gear2":"Heat Lamp"} · chips pickt=lizard pickf=schedule picks=Male picksch=days
+Snakey: saved · toast ✅ Saved Snakey
+   animals Snakey: feedDays: "10-14" → 7 · careOwn: [{"k":"own_perch","name":"perch check","every":"14"}] → [{"k":"own_perch","name":"Perch Check","every":14}] · care: {"own_perch":"14","water":3} → {"water":3,"own_perch":14} · gear: [{"name":"Thermostat","every":"365","last":"2026-01-01"}] → [{"name":"Thermostat","every":365,"last":"2026-01-01"}] · morph: (new) "" · freezerItem: (new) "" · enclosure: (new) "" · source: (new) "" · notes: (new) "" · feedMode: (new) "schedule" · trackWeight: (new) true · stage: (new) "" · sched: (new) "days" · guide: (new) "" · preyPct: (new) "" · keepExact: (new) false · qSince: (new) "" · qDays: (new) "" · careSet: (new) {}
+   the form showed: {"a_name":"Snakey","a_species":"Green Tree Python","a_prey":"Weaned Rat","a_tw":true,"a_acq":"2026-10-01","a_hatch":"2025-03-01","a_care_water":"3","a_own_n0":"Perch Check","a_own_e0":"14","a_gear0":"Thermostat","a_gevery0":"365"} · chips pickt=snake pickf=schedule picks=Unknown picksch=days
+Mystery: saved · toast ✅ Saved Mystery
+   animals Mystery: feedDays: "14" → 14 · acquired: "2026-12-01T09:00:00" → "" · sex: "female" → "" · species: (new) "" · group: (new) "other" · morph: (new) "" · prey: (new) "" · freezerItem: (new) "" · hatched: (new) "" · enclosure: (new) "" · source: (new) "" · notes: (new) "" · care: (new) {} · careOwn: (new) [] · feedMode: (new) "schedule" · noFeedTracking: (new) false · trackWeight: (new) true · stage: (new) "" · sched: (new) "days" · guide: (new) "" · preyPct: (new) "" · keepExact: (new) false · gear: (new) [] · qSince: (new) "" · qDays: (new) "" · careSet: (new) {}
+   the form showed: {"a_name":"Mystery","a_feed":"14","a_tw":true} · chips pickt=other pickf=schedule picksch=days
+
+== Edit Animal, one change (Notes)
+Loki: saved · toast ✅ Saved Loki
+   animals Loki: species: "ball python" → "Ball Python" · sex: "male" → "" · prey: "f/t small rat" → "F/T Small Rat" · feedDays: "7" → 7 · acquired: "Spring 2024" → "" · morph: "pastel enchi" → "Pastel Enchi" · notes: "Eats every Saturday.\nShy at night." → "Eats every Saturday.\nShy at night. Checked." · preyPct: ["10","15"] → [10,15] · group: (new) "snake" · hatched: (new) "" · care: (new) {} · careOwn: (new) [] · feedMode: (new) "schedule" · noFeedTracking: (new) false · trackWeight: (new) true · stage: (new) "" · sched: (new) "days" · guide: (new) "" · keepExact: (new) false · gear: (new) [] · qSince: (new) "" · qDays: (new) "" · careSet: (new) {}
+Betty: REFUSED ⚠️ Quarantine Days: Enter A Whole Number Above 0 · toast ✅ Saved Loki
+   nothing written
+Kyle: saved · toast ✅ Saved Kyle
+   animals Kyle: feedDays: 0 → 7 · preyPct: "10-15%" → "" · freezerItem: "gone_item" → "" · gear: [{"name":"UVB Bulb","kind":"uvb","every":null,"last":"2026-06-01"},{"name":"Mister Filter","kind":"other","every":90},{"name":"Heat Lamp","kind":"heat","every":null}] → [{"name":"UVB Bulb","every":0,"last":"2026-06-01"},{"name":"Mister Filter","every":90,"last":"2026-12-24"},{"name":"Heat Lamp","every":0,"last":"2026-12-24"}] · group: (new) "lizard" · morph: (new) "" · prey: (new) "" · acquired: (new) "" · hatched: (new) "" · enclosure: (new) "" · source: (new) "" · notes: (new) "Checked." · care: (new) {} · careOwn: (new) [] · feedMode: (new) "schedule" · noFeedTracking: (new) false · trackWeight: (new) true · stage: (new) "" · sched: (new) "days" · guide: (new) "" · keepExact: (new) false · qSince: (new) "" · qDays: (new) "" · careSet: (new) {}
+Snakey: saved · toast ✅ Saved Snakey
+   animals Snakey: feedDays: "10-14" → 7 · careOwn: [{"k":"own_perch","name":"perch check","every":"14"}] → [{"k":"own_perch","name":"Perch Check","every":14}] · care: {"own_perch":"14","water":3} → {"water":3,"own_perch":14} · gear: [{"name":"Thermostat","every":"365","last":"2026-01-01"}] → [{"name":"Thermostat","every":365,"last":"2026-01-01"}] · morph: (new) "" · freezerItem: (new) "" · enclosure: (new) "" · source: (new) "" · notes: (new) "Checked." · feedMode: (new) "schedule" · trackWeight: (new) true · stage: (new) "" · sched: (new) "days" · guide: (new) "" · preyPct: (new) "" · keepExact: (new) false · qSince: (new) "" · qDays: (new) "" · careSet: (new) {}
+Mystery: saved · toast ✅ Saved Mystery
+   animals Mystery: feedDays: "14" → 14 · acquired: "2026-12-01T09:00:00" → "" · sex: "female" → "" · species: (new) "" · group: (new) "other" · morph: (new) "" · prey: (new) "" · freezerItem: (new) "" · hatched: (new) "" · enclosure: (new) "" · source: (new) "" · notes: (new) "Checked." · care: (new) {} · careOwn: (new) [] · feedMode: (new) "schedule" · noFeedTracking: (new) false · trackWeight: (new) true · stage: (new) "" · sched: (new) "days" · guide: (new) "" · preyPct: (new) "" · keepExact: (new) false · gear: (new) [] · qSince: (new) "" · qDays: (new) "" · careSet: (new) {}
+
+== Betty, the Quarantine Days box fixed to 60 (the only box the save asked about), saved
+Betty (Quarantine Days 60): saved · toast ✅ Saved Betty
+   animals Betty: sex: "F" → "" · feedDays: "every 10 days" → 7 · acquired: "10/15/2026" → "" · hatched: "2024" → "" · stage: "Adult" → "" · tgt: {"tDay":"84-88","rhDay":["60","80"],"tNight":[72,"76"]} → {"tDay":null,"rhDay":[60,80],"tNight":[72,76]} · care: {"mist":"2","water":"3","spot":null} → {"mist":2,"water":3} · qSince: "12/01/2026" → "" · qDays: "60 days" → 60 · group: (new) "snake" · prey: (new) "" · freezerItem: (new) "" · enclosure: (new) "" · source: (new) "" · notes: (new) "" · careOwn: (new) [] · feedMode: (new) "schedule" · noFeedTracking: (new) false · trackWeight: (new) true · sched: (new) "days" · guide: (new) "" · preyPct: (new) "" · keepExact: (new) false · gear: (new) [] · qEnded: (new) false · careSet: (new) {}
+
+== Edit Entry, saved without changes
+12/20/2026 · Loki · Weighed · 1500 g: saved · toast ✅ Saved: Loki Weighed
+   log 2026-12-24 · Loki · Weighed · 1500 g: grams: "1500" → 1500 · date: "12/20/2026" → "2026-12-24"
+2026-12-18 · Loki · Fed · Small Rat: saved · toast ✅ Saved: Loki Fed
+   log 2026-12-18 · Loki · Fed · Small Rat · 40 g: preyG: "40" → 40 · count: null → (gone)
+2026-12-15 · Loki · Shed · sections: saved · toast ✅ Saved: Loki Shed
+   log 2026-12-15 · Loki · Shed · clean: quality: "sections" → "clean"
+2026-12-16 · Betty · Temp / RH: REFUSED ⚠️ Humidity: Enter A Number · toast ✅ Saved: Loki Shed
+   nothing written
+2026-12-12 · General · Sale · 2 hatchlings: saved · toast ✅ Saved: Sale
+   log 2026-12-12 · General · Sale · 2 · Hatchlings · $100 · → sam: what: "hatchlings" → "Hatchlings" · price: "100" → 100 · count: "2" → 2 · fee: null → (gone)
+2026-12-01 · Freezer · Bought 10 · Small Rat · $20: saved · toast ✅ Saved: Freezer
+   log 2026-12-01 · Freezer · Bought 10 · small rat · $20: qty: "10" → 10 · price: "20" → 20
+2026-12-13 · Loki · Medication · Baytril: saved · toast ✅ Saved: Loki Medication
+   log 2026-12-13 · Loki · Medication · Baytril: doseMl: "0.2" → 0.2
+2026-12-19 · Snakey · Fed: saved · toast ✅ Saved: Snakey Fed
+   log 2026-12-19 · Snakey · Fed · Weaned Rat: (only updated / v)
+2026-12-10 · Snakey · Shed · retained: saved · toast ✅ Saved: Snakey Shed
+   log 2026-12-10 · Snakey · Shed · retained: (only updated / v)
+Dec 21 · Kyle · Weighed: REFUSED ⚠️ Weight: Enter A Number Above 0 · toast ✅ Saved: Snakey Shed
+   nothing written
+2026-12-22 · Mystery · Fed: saved · toast ✅ Saved: Mystery Fed
+   log 2026-12-22 · Mystery · Fed: (only updated / v)
+
+== Edit Entry, one change (Note)
+12/20/2026 · Loki · Weighed · 1500 g: saved · toast ✅ Saved: Loki Weighed
+   log 2026-12-24 · Loki · Weighed · 1500 g: grams: "1500" → 1500 · date: "12/20/2026" → "2026-12-24" · note: (new) "Checked"
+2026-12-18 · Loki · Fed · Small Rat: saved · toast ✅ Saved: Loki Fed
+   log 2026-12-18 · Loki · Fed · Small Rat · 40 g: preyG: "40" → 40 · count: null → (gone) · note: (new) "Checked"
+2026-12-15 · Loki · Shed · sections: saved · toast ✅ Saved: Loki Shed
+   log 2026-12-15 · Loki · Shed · clean: quality: "sections" → "clean" · note: (new) "Checked"
+2026-12-16 · Betty · Temp / RH: REFUSED ⚠️ Humidity: Enter A Number · toast ✅ Saved: Loki Shed
+   nothing written
+2026-12-12 · General · Sale · 2 hatchlings: saved · toast ✅ Saved: Sale
+   log 2026-12-12 · General · Sale · 2 · Hatchlings · $100 · → sam: what: "hatchlings" → "Hatchlings" · price: "100" → 100 · count: "2" → 2 · fee: null → (gone) · note: (new) "Checked"
+2026-12-01 · Freezer · Bought 10 · Small Rat · $20: saved · toast ✅ Saved: Freezer
+   log 2026-12-01 · Freezer · Bought 10 · small rat · $20: qty: "10" → 10 · price: "20" → 20 · note: (new) "Checked"
+2026-12-13 · Loki · Medication · Baytril: saved · toast ✅ Saved: Loki Medication
+   log 2026-12-13 · Loki · Medication · Baytril: doseMl: "0.2" → 0.2 · note: (new) "Checked"
+2026-12-19 · Snakey · Fed: saved · toast ✅ Saved: Snakey Fed
+   log 2026-12-19 · Snakey · Fed · Weaned Rat: note: (new) "Checked"
+2026-12-10 · Snakey · Shed · retained: saved · toast ✅ Saved: Snakey Shed
+   log 2026-12-10 · Snakey · Shed · retained: note: (new) "Checked"
+Dec 21 · Kyle · Weighed: REFUSED ⚠️ Weight: Enter A Number Above 0 · toast ✅ Saved: Snakey Shed
+   nothing written
+2026-12-22 · Mystery · Fed: saved · toast ✅ Saved: Mystery Fed
+   log 2026-12-22 · Mystery · Fed: note: (new) "Checked"
+
+== Feeder sizes and supplies, saved without changes, then one change
+Feeder Small Rat: saved · toast ✅ Saved Small Rat
+   freezer Small Rat: name: "small rat" → "Small Rat" · low: "2" → 2 · grams: "40" → 40 · unused: (new) false
+Feeder Small Rat (Warn At 3): saved · toast ✅ Saved Small Rat
+   freezer Small Rat: low: 2 → 3
+Feeder Weaned Rat: saved · toast ✅ Saved Weaned Rat
+   freezer Weaned Rat: grams: "30g" → null · unused: (new) false
+Feeder Weaned Rat (Warn At 3): saved · toast ✅ Saved Weaned Rat
+   freezer Weaned Rat: low: null → 3
+Supply Cypress Mulch: saved · toast ✅ Saved Cypress Mulch
+   supplies Cypress Mulch: (only updated / v)
+Supply Cypress Mulch (renamed): saved · toast ✅ Saved Cypress Mulch 2
+   supplies Cypress Mulch 2: name: "Cypress Mulch" → "Cypress Mulch 2"
+Supply Repashy Calcium Plus: saved · toast ✅ Saved Repashy Calcium Plus
+   supplies Repashy Calcium Plus: expires: "06/2027" → ""
+Supply Repashy Calcium Plus (renamed): saved · toast ✅ Saved Repashy Calcium Plus 2
+   supplies Repashy Calcium Plus 2: name: "Repashy Calcium Plus" → "Repashy Calcium Plus 2"
+
+== Settings: payday sheet saved as shown, vet contact saved as shown
+   Settings screen: Maintenance DaysMonTueWedThuFriSatSunMove Due DatesEarlierClosestLaterJobs still follow their schedules; their due dates move to these days.With one day a week, a job lands every 1 or 2 weeks; its schedule line says which.Feeding DayMaintenance Days are on: next feeds move to those days instead.Any DaySundayMondayTuesdayWednesdayThursdayFridaySaturdayAfter A RefusalOffer food again after this many days.2 Days3 Days4 Days5 Days7 DaysDaily ReminderA phone notification on days when a feed or care is due. Never between 10 PM and 7 AM.OffOnPaydayAnimals set to feed after payday get fed on the first
+   payday box shows "" (stored "12/19/2026"), Paid Every shows "14"
+   Save payday as shown → ⚠️ Payday: Pick A Date · settings.payday now "12/19/2026"
+   vet contact as shown → Nothing Changed · {"name":"Dr Lee","phone":"555 0100"}
+   settings changed: false → {"pro":true,"feedDay":"6","payday":"12/19/2026","payEvery":"14","retryDays":"4","maint":{"days":["1","5"],"mode":"Closest"},"sitter":{"from":"2026-12-28","to":"2027-01-03","notes":"Door code 1234","vet":{"name":"Dr Lee","phone":"555 0100"}}}
+
+errors: []

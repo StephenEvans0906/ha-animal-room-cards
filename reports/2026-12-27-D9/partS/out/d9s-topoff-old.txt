@@ -1,0 +1,7 @@
+Several Tanks (75g, 40g Breeder, 20g long): inch choices: true gallon box: false
+  +1 In saved: [["ax",1,3.7,"75"],["br",1,2.8,"40"],["lg",1,1.6,"20 Long"]]
+Several Tanks (75g + the cube whose size text has 20x18x20 in): inch choices: false gallon box: true
+20g long (12 in tall, 20 gal): typed 34 in → SAVED {"in":34,"gal":53} "✅ Top Off: 34 In (≈53 Gal)"
+20g long (12 in tall, 20 gal): typed 99 in → SAVED {"in":99,"gal":154.3} "✅ Top Off: 99 In (≈154.3 Gal)"
+20g long (12 in tall, 20 gal): typed 500 gal → SAVED {"gal":500} "✅ Logged: Top Off · Pluto's · 500 gal"
+20g long (12 in tall, 20 gal): typed 99999 gal → SAVED {"gal":99999} "✅ Logged: Top Off · Pluto's · 99999 gal"

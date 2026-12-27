@@ -1,0 +1,122 @@
+## fish_log count (Added Ember Tetras)
+count "abc" → OK "2026-12-20 · Black Rose · Added · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "twelve" → OK "2026-12-20 · Black Rose · Added · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "75g" → OK "2026-12-20 · Black Rose · Added · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "1,5" → OK "2026-12-20 · Black Rose · Added · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "½" → OK "2026-12-20 · Black Rose · Added · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "-5" → OK "2026-12-20 · Black Rose · Added · Ember Tetras · -5" | stored {"date":"2026-12-20","what":"Ember Tetras","count":-5} | tank [[["Ember Tetras",7]]]
+count "0" → OK "2026-12-20 · Black Rose · Added · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "99999999" → OK "2026-12-20 · Black Rose · Added · Ember Tetras · 99999999" | stored {"date":"2026-12-20","what":"Ember Tetras","count":99999999} | tank [[["Ember Tetras",100000011]]]
+count "🐟" → OK "2026-12-20 · Black Rose · Added · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "   " → OK "2026-12-20 · Black Rose · Added · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "12/26" → OK "2026-12-20 · Black Rose · Added · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "3\n4" → OK "2026-12-20 · Black Rose · Added · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "$12" → OK "2026-12-20 · Black Rose · Added · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "12.7" → OK "2026-12-20 · Black Rose · Added · Ember Tetras · 12" | stored {"date":"2026-12-20","what":"Ember Tetras","count":12} | tank [[["Ember Tetras",24]]]
+## fish_log count (Loss Ember Tetras)
+count "abc" → OK "2026-12-20 · Black Rose · Loss · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "twelve" → OK "2026-12-20 · Black Rose · Loss · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "75g" → OK "2026-12-20 · Black Rose · Loss · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "1,5" → OK "2026-12-20 · Black Rose · Loss · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "½" → OK "2026-12-20 · Black Rose · Loss · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "-5" → OK "2026-12-20 · Black Rose · Loss · Ember Tetras · -5" | stored {"date":"2026-12-20","what":"Ember Tetras","count":-5} | tank [[["Ember Tetras",17]]]
+count "0" → OK "2026-12-20 · Black Rose · Loss · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "99999999" → REFUSED "Only 12 Ember Tetras On 2026-12-20"
+count "🐟" → OK "2026-12-20 · Black Rose · Loss · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "   " → OK "2026-12-20 · Black Rose · Loss · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "12/26" → OK "2026-12-20 · Black Rose · Loss · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "3\n4" → OK "2026-12-20 · Black Rose · Loss · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "$12" → OK "2026-12-20 · Black Rose · Loss · Ember Tetras · 0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":0} | tank [[["Ember Tetras",12]]]
+count "12.7" → OK "2026-12-20 · Black Rose · Loss · Ember Tetras · 12" | stored {"date":"2026-12-20","what":"Ember Tetras","count":12} | tank [[["Ember Tetras",0]]]
+## fish_log pct (Water Change)
+pct "abc" → OK "2026-12-20 · Black Rose · Water Change · 0%" | stored {"date":"2026-12-20","pct":0}
+pct "twelve" → OK "2026-12-20 · Black Rose · Water Change · 0%" | stored {"date":"2026-12-20","pct":0}
+pct "75g" → OK "2026-12-20 · Black Rose · Water Change · 0%" | stored {"date":"2026-12-20","pct":0}
+pct "1,5" → OK "2026-12-20 · Black Rose · Water Change · 0%" | stored {"date":"2026-12-20","pct":0}
+pct "½" → OK "2026-12-20 · Black Rose · Water Change · 0%" | stored {"date":"2026-12-20","pct":0}
+pct "-5" → OK "2026-12-20 · Black Rose · Water Change · -5%" | stored {"date":"2026-12-20","pct":-5}
+pct "0" → OK "2026-12-20 · Black Rose · Water Change · 0%" | stored {"date":"2026-12-20","pct":0}
+pct "99999999" → OK "2026-12-20 · Black Rose · Water Change · 99999999%" | stored {"date":"2026-12-20","pct":99999999}
+pct "🐟" → OK "2026-12-20 · Black Rose · Water Change · 0%" | stored {"date":"2026-12-20","pct":0}
+pct "   " → OK "2026-12-20 · Black Rose · Water Change · 0%" | stored {"date":"2026-12-20","pct":0}
+pct "12/26" → OK "2026-12-20 · Black Rose · Water Change · 0%" | stored {"date":"2026-12-20","pct":0}
+pct "3\n4" → OK "2026-12-20 · Black Rose · Water Change · 0%" | stored {"date":"2026-12-20","pct":0}
+pct "$12" → OK "2026-12-20 · Black Rose · Water Change · 0%" | stored {"date":"2026-12-20","pct":0}
+pct "12.7" → OK "2026-12-20 · Black Rose · Water Change · 12%" | stored {"date":"2026-12-20","pct":12}
+## fish_log price (Sale)
+price "abc" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":1,"price":0} | tank [[["Ember Tetras",11]]]
+price "twelve" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":1,"price":0} | tank [[["Ember Tetras",11]]]
+price "75g" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":1,"price":0} | tank [[["Ember Tetras",11]]]
+price "1,5" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":1,"price":0} | tank [[["Ember Tetras",11]]]
+price "½" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":1,"price":0} | tank [[["Ember Tetras",11]]]
+price "-5" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $-5" | stored {"date":"2026-12-20","what":"Ember Tetras","count":1,"price":-5} | tank [[["Ember Tetras",11]]]
+price "0" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":1,"price":0} | tank [[["Ember Tetras",11]]]
+price "99999999" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $99999999" | stored {"date":"2026-12-20","what":"Ember Tetras","count":1,"price":99999999} | tank [[["Ember Tetras",11]]]
+price "🐟" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":1,"price":0} | tank [[["Ember Tetras",11]]]
+price "   " → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":1,"price":0} | tank [[["Ember Tetras",11]]]
+price "12/26" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":1,"price":0} | tank [[["Ember Tetras",11]]]
+price "3\n4" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":1,"price":0} | tank [[["Ember Tetras",11]]]
+price "$12" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $0" | stored {"date":"2026-12-20","what":"Ember Tetras","count":1,"price":0} | tank [[["Ember Tetras",11]]]
+price "12.7" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $12.70" | stored {"date":"2026-12-20","what":"Ember Tetras","count":1,"price":12.7} | tank [[["Ember Tetras",11]]]
+## fish_log date
+date "12/26" → REFUSED "Date must be YYYY-MM-DD, not 12/26"
+date "2026-12-5" → REFUSED "Date must be YYYY-MM-DD, not 2026-12-5"
+date "yesterday" → REFUSED "Date must be YYYY-MM-DD, not yesterday"
+date "2026-13-01" → REFUSED "⚠️ Not A Real Date: 2026-13-01"
+date "2027-06-01" → OK "2027-06-01 · Black Rose · Water Change · 30%" | stored {"date":"2027-06-01","pct":30}
+date "1900-01-01" → OK "1900-01-01 · Black Rose · Water Change · 30%" | stored {"date":"1900-01-01","pct":30}
+date "   " → REFUSED "Date must be YYYY-MM-DD, not    "
+## fish_log test values (extra)
+p_temp "abc" → OK "2026-12-20 · Black Rose · Test" | stored {"p_temp":"abc","date":"2026-12-20"}
+p_temp "twelve" → OK "2026-12-20 · Black Rose · Test" | stored {"p_temp":"twelve","date":"2026-12-20"}
+p_temp "75g" → OK "2026-12-20 · Black Rose · Test" | stored {"p_temp":"75g","date":"2026-12-20"}
+p_temp "1,5" → OK "2026-12-20 · Black Rose · Test" | stored {"p_temp":"1,5","date":"2026-12-20"}
+p_temp "½" → OK "2026-12-20 · Black Rose · Test" | stored {"p_temp":"½","date":"2026-12-20"}
+p_temp "-5" → OK "2026-12-20 · Black Rose · Test" | stored {"p_temp":"-5","date":"2026-12-20"}
+p_temp "0" → OK "2026-12-20 · Black Rose · Test" | stored {"p_temp":"0","date":"2026-12-20"}
+p_temp "99999999" → OK "2026-12-20 · Black Rose · Test" | stored {"p_temp":"99999999","date":"2026-12-20"}
+p_temp "🐟" → OK "2026-12-20 · Black Rose · Test" | stored {"p_temp":"🐟","date":"2026-12-20"}
+p_temp "   " → OK "2026-12-20 · Black Rose · Test" | stored {"p_temp":"   ","date":"2026-12-20"}
+p_temp "12/26" → OK "2026-12-20 · Black Rose · Test" | stored {"p_temp":"12/26","date":"2026-12-20"}
+p_temp "3\n4" → OK "2026-12-20 · Black Rose · Test" | stored {"p_temp":"3\n4","date":"2026-12-20"}
+p_temp "$12" → OK "2026-12-20 · Black Rose · Test" | stored {"p_temp":"$12","date":"2026-12-20"}
+p_temp "12.7" → OK "2026-12-20 · Black Rose · Test" | stored {"p_temp":"12.7","date":"2026-12-20"}
+## fish_log top off (extra.gal / in)
+gal "abc" → OK "2026-12-20 · Black Rose · Top Off" | stored {"gal":"abc","date":"2026-12-20"}
+gal "-5" → OK "2026-12-20 · Black Rose · Top Off" | stored {"gal":"-5","date":"2026-12-20"}
+gal "0" → OK "2026-12-20 · Black Rose · Top Off" | stored {"gal":"0","date":"2026-12-20"}
+gal "99999999" → OK "2026-12-20 · Black Rose · Top Off" | stored {"gal":"99999999","date":"2026-12-20"}
+gal "2 gal" → OK "2026-12-20 · Black Rose · Top Off" | stored {"gal":"2 gal","date":"2026-12-20"}
+## fish_log what (spaces / line breaks)
+what "   " → OK "2026-12-20 · Black Rose · Added ·     · 2" | stored {"date":"2026-12-20","what":"   ","count":2} | tank [[["Ember Tetras",12],["   ",2]]]
+what "line one\nline two" → OK "2026-12-20 · Black Rose · Added · Line One Line Two · 2" | stored {"date":"2026-12-20","what":"Line One Line Two","count":2} | tank [[["Ember Tetras",12],["Line One Line Two",2]]]
+what "🐟" → OK "2026-12-20 · Black Rose · Added · 🐟 · 2" | stored {"date":"2026-12-20","what":"🐟","count":2} | tank [[["Ember Tetras",12],["🐟",2]]]
+## fish_tank_update changes
+volume "75g" → OK "Updated Black Rose: volume" | stored volume="75g"
+volume "abc" → OK "Updated Black Rose: volume" | stored volume="abc"
+volume "-5" → OK "Updated Black Rose: volume" | stored volume="-5"
+volume "0" → OK "Updated Black Rose: volume" | stored volume="0"
+volume "99999999" → OK "Updated Black Rose: volume" | stored volume="99999999"
+volume "1,5" → OK "Updated Black Rose: volume" | stored volume="1,5"
+wcDays "7 days" → OK "Updated Black Rose: wcDays" | stored wcDays="7 days"
+wcDays "weekly" → OK "Updated Black Rose: wcDays" | stored wcDays="weekly"
+wcDays "-7" → OK "Updated Black Rose: wcDays" | stored wcDays="-7"
+wcDays "0" → OK "Updated Black Rose: wcDays" | stored wcDays="0"
+wcDays "99999" → OK "Updated Black Rose: wcDays" | stored wcDays="99999"
+wcDays "abc" → OK "Updated Black Rose: wcDays" | stored wcDays="abc"
+size "40g Breeder" → OK "Updated Black Rose: size" | stored size="40g Breeder"
+size "   " → OK "Updated Black Rose: size" | stored size="   "
+started "12/26/2025" → OK "Updated Black Rose: started" | stored started="12/26/2025"
+started "abc" → OK "Updated Black Rose: started" | stored started="abc"
+feedDays "daily" → OK "Updated Black Rose: feedDays" | stored feedDays="daily"
+topDays "3d" → OK "Updated Black Rose: topDays" | stored topDays="3d"
+## fish_tank_update add with junk
+add name "   " → REFUSED "Give the tank a name"
+add name "🐟" volume "75g" → OK "Added 🐟" "tank-mxw3d7k0"
+## fish_move count
+move count "abc" → REFUSED "Count must be a whole number above 0"
+move count "-5" → REFUSED "Count must be a whole number above 0"
+move count "0" → REFUSED "Count must be a whole number above 0"
+move count "99999999" → REFUSED "Only 12 Ember Tetras On 2026-12-20"
+move count "1,5" → REFUSED "Count must be a whole number above 0"
+move count "3" → OK "Moved 3 Ember Tetras to Lotl Lounge"

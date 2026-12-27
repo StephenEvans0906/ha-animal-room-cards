@@ -1,0 +1,4 @@
+feed dated "2026-12-18T10:00:00": sheet "Add Luna?✕Ball Python1 Entry: 1 Weight · Made Dec 20, 2026Cancel📥 Add Luna" · toast ✅ Added Luna With 1 Entry · stored weight "2026-12-10" · errors [] · next start: restarts fine (1 animal)
+feed dated "12/18/2026": sheet "Add Luna?✕Ball Python1 Entry: 1 Weight · Made Dec 20, 2026Cancel📥 Add Luna" · toast ✅ Added Luna With 1 Entry · stored weight "2026-12-10" · errors [] · next start: restarts fine (1 animal)
+feed dated "": sheet "Add Luna?✕Ball Python1 Entry: 1 Weight · Made Dec 20, 2026Cancel📥 Add Luna" · toast ✅ Added Luna With 1 Entry · stored weight "2026-12-10" · errors [] · next start: restarts fine (1 animal)
+feed dated "2026-02-30": sheet "Add Luna?✕Ball Python1 Entry: 1 Weight · Made Dec 20, 2026Cancel📥 Add Luna" · toast ✅ Added Luna With 1 Entry · stored weight "2026-12-10" · errors [] · next start: restarts fine (1 animal)

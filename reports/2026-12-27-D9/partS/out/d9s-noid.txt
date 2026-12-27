@@ -1,0 +1,6 @@
+model id: undefined broken: false status: Water Change Due (None Logged Yet)
+quick buttons: ["Fed","Test","Filter","Trim","Treat","Dosed","10% Water Change","30% Water Change"]
+after Water Change tap toast: "✅ Logged: Water Change · 10%" log: [{"tankId":null,"type":"wc","summary":"2026-12-20 · General · Water Change · 10%"}]
+status after: Water Change Due (None Logged Yet)
+Edit Tank one change toast: "⚠️ Not Saved: No tank matches "
+fish_tank_update by name: {"ok":true,"summary":"Updated No Id Tank: wcDays"}

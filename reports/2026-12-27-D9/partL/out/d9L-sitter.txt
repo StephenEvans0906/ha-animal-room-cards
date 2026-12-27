@@ -1,0 +1,7 @@
+Save → "✅ Sitter Details Saved" · boxes took {"st_on":"🐛 KimSmith","st_op":"abc-75g ½","st_bn":"   ","st_vp":"12/26","st_notes":"Mist 10\n20 times 🐛\n\nKey under the mat x… (2139 chars)"}
+stored: owner {"name":"🐛 KimSmith","phone":"abc-75g ½"} backup {"name":"","phone":""} vet {"name":"","phone":"12/26"} notes "Mist 10\n20 times 🐛\n\nKey under the mat xxxxxxxxxxx"… (2000 chars, typed 2139) · item notes {"b1":"Feed ½ tspfish food 🐟"}
+sheet text has the notes' line break: ? · NaN/undefined: no
+backup keeps the sitter: yes · readBackup ok true
+Added "Dec 7" (no year): starter culture in Money [{"date":"","price":25,"summary":"Undated · First Card · Starter Culture"}] · This Year Spent 0
+  popup: "AddedDec 7 Colony Size" · colony age shown: ""
+  Money tab text: " ha-card { padding: 16px; } .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; } @media (max-width: 560px) { .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: wrap; justify-content: "

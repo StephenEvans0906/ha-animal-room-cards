@@ -1,0 +1,59 @@
+# Step 4 Siphon Play 1.0.8: old build /root/w/d9U/old-sp (e2ac8b8 2026-12-24) -> main /root/w/d9wU
+ok   the old build did every step
+ok   no page error in the old build
+ok   the old build wrote its Full Backup (exports/siphon-backup-2026-12-20.json)
+old phone: 5 tanks, 30 log, 1 supplies, 1 photos; files fishroom/tanks.json, fishroom/log.json, fishroom/deleted.json, fishroom/supplies.json, fishroom/journal.json, fishroom/tanks.json.new, fishroom/log.json.new, fishroom/supplies.json.new, widget/photo_20-long-shrimp.jpg, widget/widget.json
+ok   main starts on the old phone with no page error
+ok   main rewrites no record just by starting
+ok   no prompt or warning on the first start
+ok   Community 75: same livestock, water change, test, feeding and gear dates (2026-12-20 · Neon Tetra=19,Panda Cory=7)
+ok   Planted 40 Breeder: same livestock, water change, test, feeding and gear dates (2026-12-20 · Harlequin Rasbora=12)
+ok   20 Long Shrimp: same livestock, water change, test, feeding and gear dates (2026-12-25 · Cherry Shrimp=35,Nerite Snail=2)
+ok   Nano 12: same livestock, water change, test, feeding and gear dates (2026-12-22 · Betta=1)
+ok   Quarantine 10: same livestock, water change, test, feeding and gear dates (2026-12-18 · Otocinclus=4)
+ok   every photo kept (1)
+ok   Money totals the same ({"in":25,"spent":12.99,"n":2})
+ok   Today / widget rows on 2026-12-20 the same
+ok   Today / widget rows on 2026-12-22 the same
+ok   Today / widget rows on 2026-12-25 the same
+ok   Community 75: Top Off buttons by the inch (+½ In +1 In +2 In)
+ok   Planted 40 Breeder: Top Off buttons by the inch (+½ In +1 In +2 In)
+ok   20 Long Shrimp: Top Off buttons by the inch (+½ In +1 In +2 In)
+ok   Nano 12: Top Off buttons by the gallon (Top Off +1 gal +2 gal +5 gal)
+ok   Quarantine 10: Top Off buttons by the inch (+½ In +1 In +2 In)
+ok   Community 75: [data-topin="1"] logs {"in":1,"gal":3.7,"std":"75"} (✅ Top Off: 1 In (≈3.7 Gal))
+ok   Planted 40 Breeder: [data-topin="0.5"] logs {"in":0.5,"gal":1.4} (✅ Top Off: ½ In (≈1.4 Gal))
+ok   20 Long Shrimp: [data-topin="2"] logs {"in":2,"gal":3.1,"std":"20 Long"} (✅ Top Off: 2 In (≈3.1 Gal))
+ok   Quarantine 10: [data-topin="1"] logs {"in":1,"gal":0.9,"std":"10"} (✅ Top Off: 1 In (≈0.9 Gal))
+ok   Nano 12: [data-top="1"] logs {"gal":1} (✅ Logged: Top Off · Nano 12 · 1 gal)
+ok   Community 75: Edit Tank says "Assumed Standard 75 Gal: 48 × 18 × 21 In. Type your own to change it." (placeholders 48/18/21)
+ok   Community 75: saved unchanged, nothing assumed written (toast No Changes)
+ok   20 Long Shrimp: Edit Tank says "Assumed Standard 20 Gal Long: 30 × 12 × 12 In. Type your own to change it." (placeholders 30/12/12)
+ok   20 Long Shrimp: saved unchanged, nothing assumed written (toast No Changes)
+ok   Quarantine 10: Edit Tank says "Assumed Standard 10 Gal: 20 × 10 × 12 In. Type your own to change it." (placeholders 20/10/12)
+ok   Quarantine 10: saved unchanged, nothing assumed written (toast No Changes)
+ok   Nano 12: Edit Tank says "(none)" (placeholders L/W/H)
+ok   Nano 12: saved unchanged, nothing assumed written (toast No Changes)
+ok   Maintenance Days opens with the weekday chips
+ok   saved ({"days":[6],"mode":"closest"})
+ok   Community 75: water change 2026-12-20 -> 2026-12-26 (Sat); reminders on 2026-12-26,2026-12-27,2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09; gear Canister Filter:2027-01-09 -> Canister Filter:2027-01-09
+ok   Community 75: gear Canister Filter:2027-01-09 on a Saturday
+ok   Planted 40 Breeder: water change 2026-12-20 -> 2026-12-26 (Sat); reminders on 2026-12-26,2026-12-27,2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09; gear Sponge Filter:2026-12-27 -> Sponge Filter:2026-12-26
+ok   Planted 40 Breeder: gear Sponge Filter:2026-12-26 on a Saturday
+ok   20 Long Shrimp: water change 2026-12-25 -> 2026-12-26 (Sat); reminders on 2026-12-26,2026-12-27,2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-01-01,2027-01-02,2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09; gear - -> -
+ok   Nano 12: water change 2026-12-22 -> 2026-12-26 (Sat); reminders on (none in 21 days); gear - -> -
+ok   Quarantine 10: water change 2026-12-18 -> 2026-12-18 (Fri); reminders on 2026-12-20,2026-12-21,2026-12-22,2026-12-23,2026-12-24,2026-12-25; gear - -> -
+ok   Community 75: Today's rows list the water change on 2026-12-26
+ok   Planted 40 Breeder: Today's rows list the water change on 2026-12-26
+ok   20 Long Shrimp: Today's rows list the water change on 2026-12-26
+ok   Nano 12: Today's rows list the water change on 2026-12-26
+reminders Dec 26: {"date":"2026-12-26","text":"5 Water Changes Due · 2 Feedings Due · Gear Due On 1 Tank · 1 Test Due","named":["Water Change Due: Community 75, Planted 40 Breeder, 20 Long Shrimp +2","Feeding Due: Community 75, Planted 40 Breeder","Gear Due: Planted 40 Breeder","Test Due: Community 75"]}
+ok   Maintenance Days off: every date back as before ({"days":[],"mode":"closest"})
+ok   no page error in main after all of that
+ok   the old Full Backup restores in main with every number (✅ Imported 5 tanks, 30 log entries and 1 supply. 1 photo restored.)
+ok   every record of the old backup restored unchanged
+ok   the backup's photos restored (1 of 1)
+ok   no page error restoring
+
+FAILS:
+(none)

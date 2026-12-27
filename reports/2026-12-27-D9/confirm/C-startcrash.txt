@@ -1,0 +1,84 @@
+feed   date "2026-12-18"             → starts · Next Feed Tomorrow · due 2026-12-25
+feed   date "2026-12-18T10:00:00"    → APP DOESN'T START: Invalid time value
+feed   date "12/18/2026"             → APP DOESN'T START: Invalid time value
+feed   date "Dec 18, 2026"           → APP DOESN'T START: Invalid time value
+feed   date "2026-12-18 10:00"       → APP DOESN'T START: Invalid time value
+feed   date "12/18"                  → APP DOESN'T START: Invalid time value
+feed   date ""                       → APP DOESN'T START: Invalid time value
+feed   date null                     → APP DOESN'T START: Invalid time value
+feed   date "2026-02-30"             → starts · Feed Overdue Since Mar 9 · due 2026-03-09
+refuse date "2026-12-18"             → starts · Feed Overdue Since Dec 22 · due 2026-12-22
+refuse date "2026-12-18T10:00:00"    → APP DOESN'T START: Invalid time value
+refuse date "12/18/2026"             → APP DOESN'T START: Invalid time value
+refuse date "Dec 18, 2026"           → APP DOESN'T START: Invalid time value
+refuse date "2026-12-18 10:00"       → APP DOESN'T START: Invalid time value
+refuse date "12/18"                  → APP DOESN'T START: Invalid time value
+refuse date ""                       → APP DOESN'T START: Invalid time value
+refuse date null                     → APP DOESN'T START: Invalid time value
+refuse date "2026-02-30"             → starts · Feed Overdue Since Mar 6 · due 2026-03-06
+weight date "2026-12-18"             → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+weight date "2026-12-18T10:00:00"    → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+weight date "12/18/2026"             → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+weight date "Dec 18, 2026"           → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+weight date "2026-12-18 10:00"       → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+weight date "12/18"                  → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+weight date ""                       → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+weight date null                     → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+weight date "2026-02-30"             → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+shed   date "2026-12-18"             → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+shed   date "2026-12-18T10:00:00"    → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+shed   date "12/18/2026"             → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+shed   date "Dec 18, 2026"           → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+shed   date "2026-12-18 10:00"       → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+shed   date "12/18"                  → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+shed   date ""                       → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+shed   date null                     → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+shed   date "2026-02-30"             → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+blue   date "2026-12-18"             → starts · In Blue, Feeding Paused · due null
+blue   date "2026-12-18T10:00:00"    → starts · In Blue, Feeding Paused · due null
+blue   date "12/18/2026"             → starts · In Blue, Feeding Paused · due null
+blue   date "Dec 18, 2026"           → starts · In Blue, Feeding Paused · due null
+blue   date "2026-12-18 10:00"       → starts · In Blue, Feeding Paused · due null
+blue   date "12/18"                  → starts · In Blue, Feeding Paused · due null
+blue   date ""                       → starts · In Blue, Feeding Paused · due null
+blue   date null                     → starts · In Blue, Feeding Paused · due null
+blue   date "2026-02-30"             → starts · In Blue, Feeding Paused · due null
+care   date "2026-12-18"             → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+care   date "2026-12-18T10:00:00"    → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+care   date "12/18/2026"             → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+care   date "Dec 18, 2026"           → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+care   date "2026-12-18 10:00"       → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+care   date "12/18"                  → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+care   date ""                       → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+care   date null                     → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+care   date "2026-02-30"             → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+vet    date "2026-12-18"             → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+vet    date "2026-12-18T10:00:00"    → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+vet    date "12/18/2026"             → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+vet    date "Dec 18, 2026"           → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+vet    date "2026-12-18 10:00"       → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+vet    date "12/18"                  → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+vet    date ""                       → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+vet    date null                     → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+vet    date "2026-02-30"             → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+med    date "2026-12-18"             → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+med    date "2026-12-18T10:00:00"    → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+med    date "12/18/2026"             → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+med    date "Dec 18, 2026"           → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+med    date "2026-12-18 10:00"       → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+med    date "12/18"                  → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+med    date ""                       → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+med    date null                     → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+med    date "2026-02-30"             → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+brum   date "2026-12-18"             → starts · Brumating Since Dec 18, Feeding Paused · due null
+brum   date "2026-12-18T10:00:00"    → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+brum   date "12/18/2026"             → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+brum   date "Dec 18, 2026"           → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+brum   date "2026-12-18 10:00"       → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+brum   date "12/18"                  → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+brum   date ""                       → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+brum   date null                     → starts · Feed Overdue Since Jan 8, 2025 · due 2025-01-08
+brum   date "2026-02-30"             → starts · Brumating Since Feb 30, Feeding Paused · due null
+
+Restore: readBackup keeps 0 of 1 entry, damaged 1 (left out: the person's feed is dropped, not kept with its date fixed)
+Home Assistant link object present in this build: false; cleanItem: undefined

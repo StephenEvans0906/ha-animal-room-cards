@@ -1,0 +1,75 @@
+• [old] Add Tank Community 75
+    toast: ✅ Reminders Every 7 Days
+    toast: Filled in 7 water values. Change any target, then save.
+    toast: ✅ Added Community 75 · 2 Added Entries
+• [old] Add Tank Planted 40 Breeder
+    toast: ✅ Reminders Every 7 Days
+    toast: ✅ Added Planted 40 Breeder · 1 Added Entry
+• [old] Add Tank 20 Long Shrimp
+    toast: ✅ Reminders Every 7 Days
+    toast: ✅ Added 20 Long Shrimp · 2 Added Entries
+• [old] Add Tank Nano 12
+    toast: ✅ Reminders Every 7 Days
+    toast: ✅ Added Nano 12 · 1 Added Entry
+• [old] Add Tank Quarantine 10
+    toast: ✅ Reminders Every 7 Days
+    toast: ✅ Added Quarantine 10 · 1 Added Entry
+• [old] Community 75: 🍽️ Fed
+    toast: ✅ Logged: Fed · Community 75
+• [old] Planted 40 Breeder: 🍽️ Fed
+    toast: ✅ Logged: Fed · Planted 40 Breeder
+• [old] Community 75: 🍽️ Fed
+    toast: ✅ Logged: Fed · Community 75
+• [old] Planted 40 Breeder: 🍽️ Fed
+    toast: ✅ Logged: Fed · Planted 40 Breeder
+• [old] Community 75: 🍽️ Fed
+    toast: ✅ Logged: Fed · Community 75
+• [old] Planted 40 Breeder: 🍽️ Fed
+    toast: ✅ Logged: Fed · Planted 40 Breeder
+• [old] Community 75: 🍽️ Fed
+    toast: ✅ Logged: Fed · Community 75
+• [old] Planted 40 Breeder: 🍽️ Fed
+    toast: ✅ Logged: Fed · Planted 40 Breeder
+• [old] Community 75: 🍽️ Fed
+    toast: ✅ Logged: Fed · Community 75
+• [old] Planted 40 Breeder: 🍽️ Fed
+    toast: ✅ Logged: Fed · Planted 40 Breeder
+• [old] Community 75: 💧 30% Water Change
+    toast: ✅ Logged: Water Change · Community 75 · 30%
+• [old] Community 75: 🧪 Easy Green
+    toast: ✅ Logged: Dose · Community 75 · 2 Easy Green
+• [old] Community 75: 📊 Test (nitrate 20, pH 6.8)
+    toast: ✅ Logged: Test · Community 75 · pH 6.8 · Nitrate 20 ppm
+• [old] Planted 40 Breeder: 💧 50% Water Change
+    toast: ✅ Logged: Water Change · Planted 40 Breeder · 50%
+• [old] Planted 40 Breeder: 🧽 Filter
+    toast: ✅ Logged: Filter Clean · Planted 40 Breeder
+• [old] 20 Long Shrimp: 💧 10% Water Change
+    toast: ✅ Logged: Water Change · 20 Long Shrimp · 10%
+• [old] 20 Long Shrimp: Birth: 15 Cherry Shrimp
+    toast: ✅ Logged: Birth · 20 Long Shrimp · 15 Cherry Shrimp
+• [old] 20 Long Shrimp: Sale: 10 Cherry Shrimp to Club, $25
+    toast: ✅ Logged: Sale · 20 Long Shrimp · 10 Cherry Shrimp · $25
+• [old] Community 75: Loss: 1 Neon Tetra
+    toast: ✅ Logged: Loss · Community 75 · 1 Neon Tetra
+• [old] Nano 12: 💧 30% Water Change
+    toast: ✅ Logged: Water Change · Nano 12 · 30%
+• [old] Quarantine 10: 💧 30% Water Change
+    toast: ✅ Logged: Water Change · Quarantine 10 · 30%
+• [old] Purchase: Seachem Prime $12.99
+    toast: ✅ Logged: Purchase · Seachem Prime · $12.99
+• [old] Supply: Seachem Prime, 1 bottle, low at 1
+    toast: ✅ Added Seachem Prime
+• [old] Community 75: ✏️ Edit Tank, Panda Cory 6 → 7
+    toast: ✅ Saved Community 75 · Count Logged
+• [old] 📷 tank photo
+    toast: ✅ Photo Saved
+MISS []
+errors []
+[{"name":"Community 75","size":"75 gal","volume":75,"unit":"gal","nextWc":"2026-12-20","test":"2026-12-27","feed":"2026-12-20","gear":"Canister Filter:2027-01-09","doses":"","livestock":"Neon Tetra=19,Panda Cory=7","status":"Water Change Due Today"},{"name":"Planted 40 Breeder","size":"40 gal · 36 × 18 × 16 in","volume":40,"unit":"gal","nextWc":"2026-12-20","test":null,"feed":"2026-12-20","gear":"Sponge Filter:2026-12-27","doses":"","livestock":"Harlequin Rasbora=12","status":"Water Change Due Today"},{"name":"20 Long Shrimp","size":"20 gal","volume":20,"unit":"gal","nextWc":"2026-12-25","test":null,"feed":null,"gear":"","doses":"","livestock":"Cherry Shrimp=35,Nerite Snail=2","status":"Water Change In 5d"},{"name":"Nano 12","size":"12 gal","volume":12,"unit":"gal","nextWc":"2026-12-22","test":null,"feed":null,"gear":"","doses":"","livestock":"Betta=1","status":"Water Change In 2d"},{"name":"Quarantine 10","size":"10 gal","volume":10,"unit":"gal","nextWc":"2026-12-18","test":null,"feed":null,"gear":"","doses":"","livestock":"Otocinclus=4","status":"Water Change Overdue 2d"}]
+30 log entries
+Community 75 {"size":"75 gal","volume":75,"volumeUnit":"gal"}
+Planted 40 Breeder {"size":"40 gal · 36 × 18 × 16 in","volume":40,"volumeUnit":"gal","dimL":36}
+20 Long Shrimp {"size":"20 gal","volume":20,"volumeUnit":"gal"}
+Nano 12 {"size":"12 gal","volume":12,"volumeUnit":"gal"}
+Quarantine 10 {"size":"10 gal","volume":10,"volumeUnit":"gal"}

@@ -1,0 +1,687 @@
+[
+ {
+  "ctx": "money:buy",
+  "field": "bwhat",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Say What You Bought"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bwhat",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Purchase · 2 🐟🐟 · $5"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bwhat",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Purchase · 2 line oneline two · $5"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bwhat",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Purchase · 2 <b>x</b> · $5"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bqty",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be A Whole Number"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bqty",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be A Whole Number"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bqty",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be A Whole Number"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bqty",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be A Whole Number"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bqty",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ How Many Can't Be Negative"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bqty",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be At Least 1"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bqty",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be 0 To 100,000"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bqty",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be A Whole Number"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bqty",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Purchase · Ember Tetras · $5"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bqty",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be A Whole Number"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bqty",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Purchase · 34 Ember Tetras · $5"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bprice",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Total Paid Must Be A Number"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bprice",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Total Paid Must Be A Number"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bprice",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "1.5",
+  "toast": "✅ Logged: Purchase · 2 Ember Tetras · $1.50"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bprice",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Total Paid Must Be A Number"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bprice",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Total Paid Can't Be Negative"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bprice",
+  "junk": "0",
+  "saved": true,
+  "stored": "0",
+  "toast": "✅ Logged: Purchase · 2 Ember Tetras · $0"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bprice",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Total Paid Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bprice",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Total Paid Must Be A Number"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bprice",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Enter The Total Paid"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bprice",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Total Paid Must Be A Number"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bprice",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Purchase · 2 Ember Tetras · $34"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bdate",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bdate",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bdate",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bdate",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bdate",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bdate",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bdate",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bdate",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bdate",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bdate",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bdate",
+  "junk": "3\n4",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bnote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Purchase · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bnote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Purchase · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bnote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Purchase · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "money:buy",
+  "field": "bnote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Purchase · 2 Ember Tetras · $5"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "swhat",
+  "junk": "   ",
+  "saved": false,
+  "toast": "(box not shown: the picker is used)"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sqty",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be A Whole Number"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sqty",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be A Whole Number"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sqty",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be A Whole Number"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sqty",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be A Whole Number"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sqty",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ How Many Can't Be Negative"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sqty",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be At Least 1"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sqty",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be 0 To 100,000"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sqty",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be A Whole Number"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sqty",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Sale · Black Rose · Ember Tetras · $5 · Count Not Changed"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sqty",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ How Many Must Be A Whole Number"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sqty",
+  "junk": "3\n4",
+  "saved": false,
+  "toast": "⚠️ Only 12 Ember Tetras In Black Rose"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sprice",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Total Received Must Be A Number"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sprice",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Total Received Must Be A Number"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sprice",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "1.5",
+  "toast": "✅ Logged: Sale · Black Rose · 1 Ember Tetras · $1.50"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sprice",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Total Received Must Be A Number"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sprice",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Total Received Can't Be Negative"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sprice",
+  "junk": "0",
+  "saved": true,
+  "stored": "0",
+  "toast": "✅ Logged: Sale · Black Rose · 1 Ember Tetras · $0"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sprice",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Total Received Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sprice",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Total Received Must Be A Number"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sprice",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Enter The Total Received"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sprice",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Total Received Must Be A Number"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sprice",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "34",
+  "toast": "✅ Logged: Sale · Black Rose · 1 Ember Tetras · $34"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sfee",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Fees Must Be A Number"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sfee",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Fees Must Be A Number"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sfee",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "1.5",
+  "toast": "✅ Logged: Sale · Black Rose · 1 Ember Tetras · $5"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sfee",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Fees Must Be A Number"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sfee",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Fees Can't Be Negative"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sfee",
+  "junk": "0",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Sale · Black Rose · 1 Ember Tetras · $5"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sfee",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Fees Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sfee",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Fees Must Be A Number"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sfee",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Sale · Black Rose · 1 Ember Tetras · $5"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sfee",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Fees Must Be A Number"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sfee",
+  "junk": "3\n4",
+  "saved": false,
+  "toast": "⚠️ Fees more than the price? Tap Save again to keep them"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sbuyer",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Sale · Black Rose · 1 Ember Tetras · $5"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sbuyer",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Sale · Black Rose · 1 Ember Tetras · $5"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sbuyer",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Sale · Black Rose · 1 Ember Tetras · $5"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sbuyer",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Sale · Black Rose · 1 Ember Tetras · $5"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sdate",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sdate",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sdate",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sdate",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sdate",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sdate",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sdate",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sdate",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sdate",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sdate",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "sdate",
+  "junk": "3\n4",
+  "saved": false,
+  "toast": "⚠️ Pick A Date"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "snote",
+  "junk": "   ",
+  "saved": true,
+  "stored": "null",
+  "toast": "✅ Logged: Sale · Black Rose · 1 Ember Tetras · $5"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "snote",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "\"🐟🐟\"",
+  "toast": "✅ Logged: Sale · Black Rose · 1 Ember Tetras · $5"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "snote",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "\"line oneline two\"",
+  "toast": "✅ Logged: Sale · Black Rose · 1 Ember Tetras · $5"
+ },
+ {
+  "ctx": "money:sale",
+  "field": "snote",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "\"<b>x</b>\"",
+  "toast": "✅ Logged: Sale · Black Rose · 1 Ember Tetras · $5"
+ }
+]

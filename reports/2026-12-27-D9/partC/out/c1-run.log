@@ -1,0 +1,89 @@
+Add An Animal a_name
+Add An Animal a_species
+Add An Animal a_feed
+Add An Animal a_prey
+Add An Animal a_morph
+Add An Animal a_enc
+Add An Animal a_src
+Add An Animal a_notes
+Add An Animal a_paid
+Add An Animal a_acq
+Add An Animal a_hatch
+Add An Animal a_care_mist
+Add An Animal a_care_soak
+Add An Animal a_own_e0
+Add An Animal a_own_n0
+Add An Animal a_t_tDay_0
+Add An Animal a_t_rhDay_1
+Add An Animal a_t_bask_0
+Add An Animal a_t_water_0
+Add An Animal a_pp_0
+Add An Animal a_gevery0
+Add An Animal a_gear0
+Add An Animal a_qdays
+Add An Animal a_qsince
+Edit Animal (Rex) a_feed
+Edit Animal (Rex) a_name
+Edit Animal (Rex) a_notes
+Edit Animal (Rex) a_acq
+Edit Animal (Rex) a_t_tNight_0
+Log feed f_preyg
+Log feed f_prey
+Log feed f_date
+Log feed f_note
+Log feed f_cnt
+Log weight f_g
+Log weight f_len
+Log reading f_tf
+Log reading f_rh
+Log med f_dose
+Log med f_days
+Log med f_what
+Log vet f_para
+Log pair f_what
+Purchase m_price
+Purchase m_count
+Purchase m_what
+Purchase m_date
+Sale m_fee
+Sale m_buyer
+Sale m_track
+Add Feeder Size z_name
+Add Feeder Size z_low
+Add Feeder Size z_qty
+Add Feeder Size z_grams
+Bought (Freezer) z_qty
+Bought (Freezer) z_price
+Recount (Freezer) z_qty
+Add Supply u_name
+Add Supply u_exp
+Edit Entry (u-lw) e_g
+Edit Entry (u-lw) e_date
+Edit Entry (u-lf) e_preyg
+Edit Entry (u-ls) e_price
+Edit Entry (u-ls) e_count
+Edit Entry (u-ls) e_fee
+Edit Entry (u-lbuy) e_qty
+Edit Entry (u-lm) e_dose
+Edit Entry (u-lr) e_tf
+Edit Entry (u-lr) e_rh
+Edit Entry (u-lw) e_note
+Add Bulb (UVB) b_mon
+Add Bulb (UVB) b_str
+Start Brumation b_note
+Vet Contact v_phone
+Vet Contact v_name
+For Sale fs_price
+For Sale fs_note
+Add Culture cf_restart
+Add Culture cf_care
+Add Culture cf_name
+Log Clutch b_count
+Log Clutch b_incf
+Log Clutch b_incrh
+Log Clutch b_good
+850 lines
+
+real	2m37.462s
+user	0m19.806s
+sys	0m0.917s

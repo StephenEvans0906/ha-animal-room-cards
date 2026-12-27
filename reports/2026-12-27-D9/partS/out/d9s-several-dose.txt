@@ -1,0 +1,6 @@
+dose lm_amt="2" → toast "✅ Logged: Dosed Prime · 2 Tanks"; last entry amount=undefined unit=undefined pct=undefined summary="2026-12-20 · Lotl Lounge · Dose · Prime"
+dose lm_amt="1,5" → toast "⚠️ Amount Must Be A Number Above 0"; last entry amount=undefined unit=undefined pct=undefined summary="2026-12-20 · Lotl Lounge · Fed · Axolotl Pellets"
+wc lm_pct="75g" → toast "✅ Logged: Water Change 75% · 2 Tanks"; last entry amount=undefined unit=undefined pct=75 summary="2026-12-20 · Lotl Lounge · Water Change · 75%"
+wc lm_pct="-5" → toast "✅ Logged: Water Change 5% · 2 Tanks"; last entry amount=undefined unit=undefined pct=5 summary="2026-12-20 · Lotl Lounge · Water Change · 5%"
+wc lm_pct="1,5" → toast "✅ Logged: Water Change 15% · 2 Tanks"; last entry amount=undefined unit=undefined pct=15 summary="2026-12-20 · Lotl Lounge · Water Change · 15%"
+wc lm_pct="30%" → toast "✅ Logged: Water Change 30% · 2 Tanks"; last entry amount=undefined unit=undefined pct=30 summary="2026-12-20 · Lotl Lounge · Water Change · 30%"

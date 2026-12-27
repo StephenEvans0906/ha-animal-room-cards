@@ -1,0 +1,154 @@
+isopod_log Count Update quantity · "abc" → ok · entry {"date":"2026-12-24","qty":"abc"} · bin {"count":"abc","countNote":"abc"} · card reads {"count":null,"countText":"abc","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "75g" → ok · entry {"date":"2026-12-24","qty":"75g"} · bin {"count":"75g","countNote":"75g"} · card reads {"count":null,"countText":"75g","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "1,5" → ok · entry {"date":"2026-12-24","qty":"1,5"} · bin {"count":15} · card reads {"count":15,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "½" → ok · entry {"date":"2026-12-24","qty":"½"} · bin {"count":"½","countNote":"½"} · card reads {"count":null,"countText":"½","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "-5" → ok · entry {"date":"2026-12-24","qty":-5} · bin {"count":"-5","countNote":"-5"} · card reads {"count":null,"countText":"-5","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "0" → ok · entry {"date":"2026-12-24"} · bin {"count":0} · card reads {"count":0,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "999999999" → ok · entry {"date":"2026-12-24","qty":999999999} · bin {"count":999999999} · card reads {"count":999999999,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "🐛" → ok · entry {"date":"2026-12-24","qty":"🐛"} · bin {"count":"🐛","countNote":"🐛"} · card reads {"count":null,"countText":"🐛","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "   " → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "12/26" → ok · entry {"date":"2026-12-24","qty":"12/26"} · bin {"count":"12/26","countNote":"12/26"} · card reads {"count":null,"countText":"12/26","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "10\n20" → ok · entry {"date":"2026-12-24","qty":"10\n20"} · bin {"count":"10\n20","countNote":"10\n20"} · card reads {"count":null,"countText":"10\n20","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "1,500" → ok · entry {"date":"2026-12-24","qty":"1,500"} · bin {"count":1500} · card reads {"count":1500,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "$1,250.50" → ok · entry {"date":"2026-12-24","qty":"$1,250.50"} · bin {"count":"$1,250.50","countNote":"$1,250.50"} · card reads {"count":null,"countText":"$1,250.50","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "25 each" → ok · entry {"date":"2026-12-24","qty":"25 each"} · bin {"count":"25 each","countNote":"25 each"} · card reads {"count":null,"countText":"25 each","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold quantity · "abc" → ok · entry {"date":"2026-12-24","qty":"abc","price":30} · bin {"count":40} · card reads {"count":40,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold quantity · "75g" → ok · entry {"date":"2026-12-24","qty":"75g","price":30} · bin {"count":40} · card reads {"count":40,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold quantity · "1,5" → ok · entry {"date":"2026-12-24","qty":"1,5","price":30} · bin {"count":40} · card reads {"count":40,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold quantity · "½" → ok · entry {"date":"2026-12-24","qty":"½","price":30} · bin {"count":40} · card reads {"count":40,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold quantity · "-5" → ok · entry {"date":"2026-12-24","qty":-5,"price":30} · bin {"count":40} · card reads {"count":40,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold quantity · "0" → ok · entry {"date":"2026-12-24","price":30} · bin {"count":40} · card reads {"count":40,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold quantity · "999999999" → ok · entry {"date":"2026-12-24","qty":999999999,"price":30} · bin {"count":0} · card reads {"count":0,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold quantity · "🐛" → ok · entry {"date":"2026-12-24","qty":"🐛","price":30} · bin {"count":40} · card reads {"count":40,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold quantity · "   " → ok · entry {"date":"2026-12-24","price":30} · bin {"count":40} · card reads {"count":40,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold quantity · "12/26" → ok · entry {"date":"2026-12-24","qty":"12/26","price":30} · bin {"count":40} · card reads {"count":40,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold quantity · "10\n20" → ok · entry {"date":"2026-12-24","qty":"10\n20","price":30} · bin {"count":40} · card reads {"count":40,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold quantity · "1,500" → ok · entry {"date":"2026-12-24","qty":"1,500","price":30} · bin {"count":40} · card reads {"count":40,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold quantity · "$1,250.50" → ok · entry {"date":"2026-12-24","qty":"$1,250.50","price":30} · bin {"count":40} · card reads {"count":40,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold quantity · "25 each" → ok · entry {"date":"2026-12-24","qty":"25 each","price":30} · bin {"count":40} · card reads {"count":40,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold price · "abc" → ok · entry {"date":"2026-12-24","qty":5,"price":"abc"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[0],"spent":[],"needLook":0,"fee":[0]} · DOWNSTREAM backup log "Dec 24 · Dairy Cow · Sold 5 · $abc": price "abc" → undefined
+isopod_log Sold price · "75g" → ok · entry {"date":"2026-12-24","qty":5,"price":"75g"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[0],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold price · "1,5" → ok · entry {"date":"2026-12-24","qty":5,"price":"1,5"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[15],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold price · "½" → ok · entry {"date":"2026-12-24","qty":5,"price":"½"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[0],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold price · "-5" → ok · entry {"date":"2026-12-24","qty":5,"price":-5} · bin {"count":35} · card reads {"count":35,"countText":"","in":[-5],"spent":[],"needLook":0,"fee":[0]} · DOWNSTREAM backup log "Dec 24 · Dairy Cow · Sold 5 · $-5": price -5 → undefined
+isopod_log Sold price · "0" → ok · entry {"date":"2026-12-24","qty":5} · bin {"count":35} · card reads {"count":35,"countText":"","in":[],"spent":[],"needLook":1,"fee":[]}
+isopod_log Sold price · "999999999" → ok · entry {"date":"2026-12-24","qty":5,"price":999999999} · bin {"count":35} · card reads {"count":35,"countText":"","in":[999999999],"spent":[],"needLook":0,"fee":[0]} · DOWNSTREAM backup log "Dec 24 · Dairy Cow · Sold 5 · $999999999": price 999999999 → undefined
+isopod_log Sold price · "🐛" → ok · entry {"date":"2026-12-24","qty":5,"price":"🐛"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[0],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold price · "   " → ok · entry {"date":"2026-12-24","qty":5} · bin {"count":35} · card reads {"count":35,"countText":"","in":[],"spent":[],"needLook":1,"fee":[]}
+isopod_log Sold price · "12/26" → ok · entry {"date":"2026-12-24","qty":5,"price":"12/26"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[0],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold price · "10\n20" → ok · entry {"date":"2026-12-24","qty":5,"price":"10\n20"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[0],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold price · "1,500" → ok · entry {"date":"2026-12-24","qty":5,"price":"1,500"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[1500],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold price · "$1,250.50" → ok · entry {"date":"2026-12-24","qty":5,"price":"1,250.50"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[1250.5],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold price · "25 each" → ok · entry {"date":"2026-12-24","qty":5,"price":"25 each"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[0],"spent":[],"needLook":0,"fee":[0]} · DOWNSTREAM backup log "Dec 24 · Dairy Cow · Sold 5 · $25 each": price "25 each" → undefined
+isopod_log Sold fee · "abc" → ok · entry {"date":"2026-12-24","qty":5,"price":30,"fee":"abc"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold fee · "75g" → ok · entry {"date":"2026-12-24","qty":5,"price":30,"fee":"75g"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold fee · "1,5" → ok · entry {"date":"2026-12-24","qty":5,"price":30,"fee":"1,5"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[15]}
+isopod_log Sold fee · "½" → ok · entry {"date":"2026-12-24","qty":5,"price":30,"fee":"½"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold fee · "-5" → ok · entry {"date":"2026-12-24","qty":5,"price":30,"fee":-5} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[-5]}
+isopod_log Sold fee · "0" → ok · entry {"date":"2026-12-24","qty":5,"price":30,"fee":0} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold fee · "999999999" → ok · entry {"date":"2026-12-24","qty":5,"price":30,"fee":999999999} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[999999999]}
+isopod_log Sold fee · "🐛" → ok · entry {"date":"2026-12-24","qty":5,"price":30,"fee":"🐛"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold fee · "   " → ok · entry {"date":"2026-12-24","qty":5,"price":30} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold fee · "12/26" → ok · entry {"date":"2026-12-24","qty":5,"price":30,"fee":"12/26"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold fee · "10\n20" → ok · entry {"date":"2026-12-24","qty":5,"price":30,"fee":"10\n20"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold fee · "1,500" → ok · entry {"date":"2026-12-24","qty":5,"price":30,"fee":"1,500"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[1500]}
+isopod_log Sold fee · "$1,250.50" → ok · entry {"date":"2026-12-24","qty":5,"price":30,"fee":"1,250.50"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[1250.5]}
+isopod_log Sold fee · "25 each" → ok · entry {"date":"2026-12-24","qty":5,"price":30,"fee":"25 each"} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Loss quantity · "abc" → ok · entry {"date":"2026-12-24","qty":"abc"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "75g" → ok · entry {"date":"2026-12-24","qty":"75g"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "1,5" → ok · entry {"date":"2026-12-24","qty":"1,5"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "½" → ok · entry {"date":"2026-12-24","qty":"½"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "-5" → ok · entry {"date":"2026-12-24","qty":-5} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "0" → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "999999999" → ok · entry {"date":"2026-12-24","qty":999999999} · bin {"count":0} · card reads {"count":0,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "🐛" → ok · entry {"date":"2026-12-24","qty":"🐛"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "   " → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "12/26" → ok · entry {"date":"2026-12-24","qty":"12/26"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "10\n20" → ok · entry {"date":"2026-12-24","qty":"10\n20"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "1,500" → ok · entry {"date":"2026-12-24","qty":"1,500"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "$1,250.50" → ok · entry {"date":"2026-12-24","qty":"$1,250.50"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "25 each" → ok · entry {"date":"2026-12-24","qty":"25 each"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "abc" → ok · entry {"date":"2026-12-24","price":"abc"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[0],"needLook":0,"fee":[]} · DOWNSTREAM backup log "Dec 24 · General · Bought · $abc · Leaf Litter": price "abc" → undefined
+isopod_log Bought price (General) · "75g" → ok · entry {"date":"2026-12-24","price":"75g"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[0],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "1,5" → ok · entry {"date":"2026-12-24","price":"1,5"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[15],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "½" → ok · entry {"date":"2026-12-24","price":"½"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[0],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "-5" → ok · entry {"date":"2026-12-24","price":-5} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[-5],"needLook":0,"fee":[]} · DOWNSTREAM backup log "Dec 24 · General · Bought · $-5 · Leaf Litter": price -5 → undefined
+isopod_log Bought price (General) · "0" → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":1,"fee":[]}
+isopod_log Bought price (General) · "999999999" → ok · entry {"date":"2026-12-24","price":999999999} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[999999999],"needLook":0,"fee":[]} · DOWNSTREAM backup log "Dec 24 · General · Bought · $999999999 · Leaf Litter": price 999999999 → undefined
+isopod_log Bought price (General) · "🐛" → ok · entry {"date":"2026-12-24","price":"🐛"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[0],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "   " → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":1,"fee":[]}
+isopod_log Bought price (General) · "12/26" → ok · entry {"date":"2026-12-24","price":"12/26"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[0],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "10\n20" → ok · entry {"date":"2026-12-24","price":"10\n20"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[0],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "1,500" → ok · entry {"date":"2026-12-24","price":"1,500"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[1500],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "$1,250.50" → ok · entry {"date":"2026-12-24","price":"1,250.50"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[1250.5],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "25 each" → ok · entry {"date":"2026-12-24","price":"25 each"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[0],"needLook":0,"fee":[]} · DOWNSTREAM backup log "Dec 24 · General · Bought · $25 each · Leaf Litter": price "25 each" → undefined
+isopod_log Treatment days · "abc" → ok · entry {"date":"2026-12-24","qty":"abc"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "75g" → ok · entry {"date":"2026-12-24","qty":"75g"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "1,5" → ok · entry {"date":"2026-12-24","qty":"1,5"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "½" → ok · entry {"date":"2026-12-24","qty":"½"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "-5" → ok · entry {"date":"2026-12-24","qty":-5} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "0" → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "999999999" → ok · entry {"date":"2026-12-24","qty":999999999} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "🐛" → ok · entry {"date":"2026-12-24","qty":"🐛"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "   " → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "12/26" → ok · entry {"date":"2026-12-24","qty":"12/26"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "10\n20" → ok · entry {"date":"2026-12-24","qty":"10\n20"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "1,500" → ok · entry {"date":"2026-12-24","qty":"1,500"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "$1,250.50" → ok · entry {"date":"2026-12-24","qty":"$1,250.50"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "25 each" → ok · entry {"date":"2026-12-24","qty":"25 each"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "abc" → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "75g" → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "1,5" → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "½" → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "-5" → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "0" → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "999999999" → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "🐛" → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "   " → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "12/26" → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "10\n20" → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "1,500" → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "$1,250.50" → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "25 each" → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "abc" → ok · entry {"date":"2026-12-24","qty":"abc"} · bin {"count":"abc"} · card reads {"count":null,"countText":"abc","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "75g" → ok · entry {"date":"2026-12-24","qty":"75g"} · bin {"count":"75g"} · card reads {"count":null,"countText":"75g","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "1,5" → ok · entry {"date":"2026-12-24","qty":"1,5"} · bin {"count":"1,5"} · card reads {"count":15,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "½" → ok · entry {"date":"2026-12-24","qty":"½"} · bin {"count":"½"} · card reads {"count":null,"countText":"½","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "-5" → ok · entry {"date":"2026-12-24","qty":"-5"} · bin {"count":"-5"} · card reads {"count":null,"countText":"-5","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "0" → ok · entry {"date":"2026-12-24","qty":"0"} · bin {"count":"0"} · card reads {"count":0,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "999999999" → ok · entry {"date":"2026-12-24","qty":"999999999"} · bin {"count":"999999999"} · card reads {"count":999999999,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "🐛" → ok · entry {"date":"2026-12-24","qty":"🐛"} · bin {"count":"🐛"} · card reads {"count":null,"countText":"🐛","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "   " → ok · entry {"date":"2026-12-24"} · bin {"count":""} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "12/26" → ok · entry {"date":"2026-12-24","qty":"12/26"} · bin {"count":"12/26"} · card reads {"count":null,"countText":"12/26","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "10\n20" → ok · entry {"date":"2026-12-24","qty":"10\n20"} · bin {"count":"10\n20"} · card reads {"count":null,"countText":"10\n20","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "1,500" → ok · entry {"date":"2026-12-24","qty":"1,500"} · bin {"count":"1,500"} · card reads {"count":1500,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "$1,250.50" → ok · entry {"date":"2026-12-24","qty":"$1,250.50"} · bin {"count":"$1,250.50"} · card reads {"count":null,"countText":"$1,250.50","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "25 each" → ok · entry {"date":"2026-12-24","qty":"25 each"} · bin {"count":"25 each"} · card reads {"count":null,"countText":"25 each","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "abc" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterSize":"abc"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "75g" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterSize":"75g"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "1,5" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterSize":"1,5"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "½" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterSize":"½"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "-5" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterSize":"-5"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "0" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterSize":0} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "999999999" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterSize":999999999} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "🐛" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterSize":"🐛"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "   " → ok · entry {"date":"2026-12-24"} · bin {"count":""} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "12/26" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterSize":"12/26"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "10\n20" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterSize":"10\n20"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "1,500" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterSize":"1,500"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "$1,250.50" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterSize":"1,250.50"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "25 each" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterSize":"25 each"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "abc" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterPrice":"abc"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "75g" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterPrice":"75g"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "1,5" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterPrice":"1,5"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "½" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterPrice":"½"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "-5" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterPrice":"-5"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "0" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterPrice":0} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "999999999" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterPrice":999999999} · card reads {"count":null,"countText":"","in":[],"spent":[999999999],"needLook":0,"fee":[]}
+isopod_add starterPrice · "🐛" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterPrice":"🐛"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "   " → ok · entry {"date":"2026-12-24"} · bin {"count":""} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "12/26" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterPrice":"12/26"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "10\n20" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterPrice":"10\n20"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "1,500" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterPrice":"1,500"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "$1,250.50" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterPrice":"1,250.50"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "25 each" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterPrice":"25 each"} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}

@@ -1,0 +1,2272 @@
+[
+ {
+  "ctx": "edit",
+  "field": "ed_name",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Give It A Name"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_name",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "name=\"🐟🐟\"",
+  "toast": "✅ Saved 🐟🐟"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_name",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "name=\"line oneline two\"",
+  "toast": "✅ Saved line oneline two"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_name",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "name=\"<b>x</b>\"",
+  "toast": "✅ Saved <b>x</b>"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_volume",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Volume Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_volume",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Volume Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_volume",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "size=\"1.5 gal\"; volume=1.5",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_volume",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Volume Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_volume",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Volume Can't Be Negative"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_volume",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ Volume Must Be More Than 0"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_volume",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Volume Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_volume",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Volume Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_volume",
+  "junk": "   ",
+  "saved": true,
+  "stored": "size=\"\"; volume=\"\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_volume",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Volume Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_volume",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "size=\"34 gal\"; volume=34",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimL",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Length Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimL",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Length Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimL",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "size=\"40 gal · 1.5 × ? × ? in\"; dimL=1.5; dimUnit=\"in\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimL",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Length Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimL",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Length Can't Be Negative"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimL",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ Length Must Be More Than 0"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimL",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Length Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimL",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Length Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimL",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimL",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Length Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimL",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "size=\"40 gal · 34 × ? × ? in\"; dimL=34; dimUnit=\"in\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimW",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Width Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimW",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Width Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimW",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "size=\"40 gal · ? × 1.5 × ? in\"; dimW=1.5; dimUnit=\"in\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimW",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Width Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimW",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Width Can't Be Negative"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimW",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ Width Must Be More Than 0"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimW",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Width Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimW",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Width Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimW",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimW",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Width Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimW",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "size=\"40 gal · ? × 34 × ? in\"; dimW=34; dimUnit=\"in\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimH",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Height Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimH",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Height Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimH",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "size=\"40 gal · ? × ? × 1.5 in\"; dimH=1.5; dimUnit=\"in\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimH",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Height Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimH",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Height Can't Be Negative"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimH",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ Height Must Be More Than 0"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimH",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Height Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimH",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Height Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimH",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimH",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Height Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_dimH",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "size=\"40 gal · ? × ? × 34 in\"; dimH=34; dimUnit=\"in\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_line",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_line",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "line=\"🐟🐟\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_line",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "line=\"line oneline two\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_line",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "line=\"<b>x</b>\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_started",
+  "junk": "abc",
+  "saved": true,
+  "stored": "started=\"\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_started",
+  "junk": "75g",
+  "saved": true,
+  "stored": "started=\"\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_started",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "started=\"\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_started",
+  "junk": "½",
+  "saved": true,
+  "stored": "started=\"\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_started",
+  "junk": "-5",
+  "saved": true,
+  "stored": "started=\"\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_started",
+  "junk": "0",
+  "saved": true,
+  "stored": "started=\"\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_started",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "started=\"\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_started",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "started=\"\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_started",
+  "junk": "   ",
+  "saved": true,
+  "stored": "started=\"\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_started",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "started=\"\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_started",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "started=\"\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_startedNote",
+  "junk": "abc",
+  "saved": true,
+  "stored": "startedNote=\"abc\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_startedNote",
+  "junk": "75g",
+  "saved": true,
+  "stored": "startedNote=\"75g\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_startedNote",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "startedNote=\"1,5\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_startedNote",
+  "junk": "½",
+  "saved": true,
+  "stored": "startedNote=\"½\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_startedNote",
+  "junk": "-5",
+  "saved": true,
+  "stored": "startedNote=\"-5\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_startedNote",
+  "junk": "0",
+  "saved": true,
+  "stored": "startedNote=\"0\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_startedNote",
+  "junk": "99999999",
+  "saved": true,
+  "stored": "startedNote=\"99999999\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_startedNote",
+  "junk": "🐟",
+  "saved": true,
+  "stored": "startedNote=\"🐟\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_startedNote",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_startedNote",
+  "junk": "12/26",
+  "saved": true,
+  "stored": "startedNote=\"12/26\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_startedNote",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "startedNote=\"34\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_wcDays",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Water Change Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_wcDays",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Water Change Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_wcDays",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Water Change Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_wcDays",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Water Change Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_wcDays",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Water Change Every (Days) Can't Be Negative"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_wcDays",
+  "junk": "0",
+  "saved": true,
+  "stored": "wcDays=0",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_wcDays",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Water Change Every (Days) Must Be 0 To 3,650"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_wcDays",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Water Change Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_wcDays",
+  "junk": "   ",
+  "saved": true,
+  "stored": "wcDays=0",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_wcDays",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Water Change Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_wcDays",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "wcDays=34",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_testDays",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Test Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_testDays",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Test Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_testDays",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Test Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_testDays",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Test Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_testDays",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Test Every (Days) Can't Be Negative"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_testDays",
+  "junk": "0",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_testDays",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Test Every (Days) Must Be 0 To 3,650"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_testDays",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Test Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_testDays",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_testDays",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Test Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_testDays",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "testDays=34",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_topDays",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Top Off Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_topDays",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Top Off Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_topDays",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Top Off Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_topDays",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Top Off Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_topDays",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Top Off Every (Days) Can't Be Negative"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_topDays",
+  "junk": "0",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_topDays",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Top Off Every (Days) Must Be 0 To 3,650"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_topDays",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Top Off Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_topDays",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_topDays",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Top Off Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_topDays",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "topDays=34",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_feedDays",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Feed Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_feedDays",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Feed Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_feedDays",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Feed Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_feedDays",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Feed Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_feedDays",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Feed Every (Days) Can't Be Negative"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_feedDays",
+  "junk": "0",
+  "saved": true,
+  "stored": "feedDays=\"\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_feedDays",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Feed Every (Days) Must Be 0 To 3,650"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_feedDays",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Feed Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_feedDays",
+  "junk": "   ",
+  "saved": true,
+  "stored": "feedDays=\"\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_feedDays",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Feed Every (Days) Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_feedDays",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "feedDays=34",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_food",
+  "junk": "   ",
+  "saved": true,
+  "stored": "food=\"\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_food",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "food=\"🐟🐟\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_food",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "food=\"line oneline two\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_food",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "food=\"<b>x</b>\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_qDays",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Quarantine Days Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_qDays",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Quarantine Days Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_qDays",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Quarantine Days Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_qDays",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Quarantine Days Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_qDays",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Quarantine Days Can't Be Negative"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_qDays",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ Quarantine Days Must Be 1 To 3,650"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_qDays",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Quarantine Days Must Be 1 To 3,650"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_qDays",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Quarantine Days Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_qDays",
+  "junk": "   ",
+  "saved": true,
+  "stored": "quarantine=true; qDays=28",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_qDays",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Quarantine Days Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_qDays",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "quarantine=true; qDays=34",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-name",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ A Livestock Row Has A Count But No Name"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-name",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "livestock=[{\"name\":\"🐟🐟\",\"count\":12,\"base\":{\"rid\":\"r-black-rose-embertetras\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true,\"names\":[\"Ember Tetras\"]}}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-name",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "livestock=[{\"name\":\"Line Oneline Two\",\"count\":12,\"base\":{\"rid\":\"r-black-rose-embertetras\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true,\"names\":[\"Ember Tetras\"]}}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-name",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "livestock=[{\"name\":\"<b>x</b>\",\"count\":12,\"base\":{\"rid\":\"r-black-rose-embertetras\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true,\"names\":[\"Ember Tetras\"]}}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-count",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Count For Ember Tetras Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-count",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Count For Ember Tetras Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-count",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Count For Ember Tetras Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-count",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Count For Ember Tetras Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-count",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Count For Ember Tetras Can't Be Negative"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-count",
+  "junk": "0",
+  "saved": true,
+  "stored": "livestock=[{\"name\":\"Ember Tetras\",\"count\":0,\"base\":{\"rid\":\"r-black-rose-embertetras\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}]",
+  "toast": "✅ Saved Black Rose · Count Logged"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-count",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Count For Ember Tetras Must Be 0 To 100,000"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-count",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Count For Ember Tetras Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-count",
+  "junk": "   ",
+  "saved": true,
+  "stored": "livestock=[{\"name\":\"Ember Tetras\",\"count\":null,\"base\":{\"rid\":\"r-black-rose-embertetras\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-count",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Count For Ember Tetras Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-count",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "livestock=[{\"name\":\"Ember Tetras\",\"count\":34,\"base\":{\"rid\":\"r-black-rose-embertetras\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}]",
+  "toast": "✅ Saved Black Rose · Count Logged"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-paid",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-paid",
+  "junk": "🐟🐟",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-paid",
+  "junk": "line one\nline two",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_ls[0].r-paid",
+  "junk": "<b>x</b>",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-name",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ An Equipment Row Has Days But No Name"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-name",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "equipmentList=[{\"name\":\"🐟🐟\",\"kind\":\"canister\",\"every\":30}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-name",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "equipmentList=[{\"name\":\"Line Oneline Two\",\"kind\":\"canister\",\"every\":30}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-name",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "equipmentList=[{\"name\":\"<b>x</b>\",\"kind\":\"canister\",\"every\":30}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-every",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Days For Canister Filter Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-every",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Days For Canister Filter Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-every",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Days For Canister Filter Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-every",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Days For Canister Filter Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-every",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Days For Canister Filter Can't Be Negative"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-every",
+  "junk": "0",
+  "saved": true,
+  "stored": "equipmentList=[{\"name\":\"Canister Filter\",\"kind\":\"canister\",\"every\":0}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-every",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Days For Canister Filter Must Be 0 To 3,650"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-every",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Days For Canister Filter Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-every",
+  "junk": "   ",
+  "saved": true,
+  "stored": "equipmentList=[{\"name\":\"Canister Filter\",\"kind\":\"canister\",\"every\":60}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-every",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Days For Canister Filter Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-every",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "equipmentList=[{\"name\":\"Canister Filter\",\"kind\":\"canister\",\"every\":34}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-last",
+  "junk": "abc",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-last",
+  "junk": "75g",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-last",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-last",
+  "junk": "½",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-last",
+  "junk": "-5",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-last",
+  "junk": "0",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-last",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-last",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-last",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-last",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_gear[0].r-last",
+  "junk": "3\n4",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-lo",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Min For Temp Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-lo",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Min For Temp Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-lo",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "waterParams=[{\"k\":\"temp\",\"lo\":1.5,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.2},{\"k\":\"no3\",\"lo\":0,\"hi\":20}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-lo",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Min For Temp Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-lo",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Min For Temp Can't Be Below 0"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-lo",
+  "junk": "0",
+  "saved": true,
+  "stored": "waterParams=[{\"k\":\"temp\",\"lo\":0,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.2},{\"k\":\"no3\",\"lo\":0,\"hi\":20}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-lo",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Min For Temp Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-lo",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Min For Temp Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-lo",
+  "junk": "   ",
+  "saved": true,
+  "stored": "waterParams=[{\"k\":\"temp\",\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.2},{\"k\":\"no3\",\"lo\":0,\"hi\":20}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-lo",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Min For Temp Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-lo",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "waterParams=[{\"k\":\"temp\",\"lo\":34,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.2},{\"k\":\"no3\",\"lo\":0,\"hi\":20}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-hi",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Max For Temp Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-hi",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Max For Temp Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-hi",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Temp: Min Is Higher Than Max"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-hi",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Max For Temp Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-hi",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Max For Temp Can't Be Below 0"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-hi",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ Temp: Min Is Higher Than Max"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-hi",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Max For Temp Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-hi",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Max For Temp Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-hi",
+  "junk": "   ",
+  "saved": true,
+  "stored": "waterParams=[{\"k\":\"temp\",\"lo\":72},{\"k\":\"ph\",\"lo\":6,\"hi\":7.2},{\"k\":\"no3\",\"lo\":0,\"hi\":20}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-hi",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Max For Temp Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-hi",
+  "junk": "3\n4",
+  "saved": false,
+  "toast": "⚠️ Temp: Min Is Higher Than Max"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-cname",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-cname",
+  "junk": "🐟🐟",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-cname",
+  "junk": "line one\nline two",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-cname",
+  "junk": "<b>x</b>",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-cunit",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-cunit",
+  "junk": "🐟🐟",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-cunit",
+  "junk": "line one\nline two",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[0].r-cunit",
+  "junk": "<b>x</b>",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-lo",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Min For pH Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-lo",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Min For pH Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-lo",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "waterParams=[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":1.5,\"hi\":7.2},{\"k\":\"no3\",\"lo\":0,\"hi\":20}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-lo",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Min For pH Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-lo",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Min For pH Can't Be Below 0"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-lo",
+  "junk": "0",
+  "saved": true,
+  "stored": "waterParams=[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":0,\"hi\":7.2},{\"k\":\"no3\",\"lo\":0,\"hi\":20}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-lo",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Min For pH Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-lo",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Min For pH Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-lo",
+  "junk": "   ",
+  "saved": true,
+  "stored": "waterParams=[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"hi\":7.2},{\"k\":\"no3\",\"lo\":0,\"hi\":20}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-lo",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Min For pH Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-lo",
+  "junk": "3\n4",
+  "saved": false,
+  "toast": "⚠️ pH: Min Is Higher Than Max"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-hi",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Max For pH Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-hi",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Max For pH Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-hi",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ pH: Min Is Higher Than Max"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-hi",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Max For pH Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-hi",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Max For pH Can't Be Below 0"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-hi",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ pH: Min Is Higher Than Max"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-hi",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Max For pH Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-hi",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Max For pH Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-hi",
+  "junk": "   ",
+  "saved": true,
+  "stored": "waterParams=[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6},{\"k\":\"no3\",\"lo\":0,\"hi\":20}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-hi",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Max For pH Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-hi",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "waterParams=[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":34},{\"k\":\"no3\",\"lo\":0,\"hi\":20}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-cname",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-cname",
+  "junk": "🐟🐟",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-cname",
+  "junk": "line one\nline two",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-cname",
+  "junk": "<b>x</b>",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-cunit",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-cunit",
+  "junk": "🐟🐟",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-cunit",
+  "junk": "line one\nline two",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[1].r-cunit",
+  "junk": "<b>x</b>",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-lo",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Min For Nitrate Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-lo",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Min For Nitrate Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-lo",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "waterParams=[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.2},{\"k\":\"no3\",\"lo\":1.5,\"hi\":20}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-lo",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Min For Nitrate Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-lo",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Min For Nitrate Can't Be Below 0"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-lo",
+  "junk": "0",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-lo",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Min For Nitrate Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-lo",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Min For Nitrate Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-lo",
+  "junk": "   ",
+  "saved": true,
+  "stored": "waterParams=[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.2},{\"k\":\"no3\",\"hi\":20}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-lo",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Min For Nitrate Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-lo",
+  "junk": "3\n4",
+  "saved": false,
+  "toast": "⚠️ Nitrate: Min Is Higher Than Max"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-hi",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Max For Nitrate Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-hi",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Max For Nitrate Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-hi",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "waterParams=[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.2},{\"k\":\"no3\",\"lo\":0,\"hi\":1.5}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-hi",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Max For Nitrate Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-hi",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Max For Nitrate Can't Be Below 0"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-hi",
+  "junk": "0",
+  "saved": true,
+  "stored": "waterParams=[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.2},{\"k\":\"no3\",\"lo\":0,\"hi\":0}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-hi",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Max For Nitrate Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-hi",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Max For Nitrate Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-hi",
+  "junk": "   ",
+  "saved": true,
+  "stored": "waterParams=[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.2},{\"k\":\"no3\",\"lo\":0}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-hi",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Max For Nitrate Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-hi",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "waterParams=[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.2},{\"k\":\"no3\",\"lo\":0,\"hi\":34}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-cname",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-cname",
+  "junk": "🐟🐟",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-cname",
+  "junk": "line one\nline two",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-cname",
+  "junk": "<b>x</b>",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-cunit",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-cunit",
+  "junk": "🐟🐟",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-cunit",
+  "junk": "line one\nline two",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_wp[2].r-cunit",
+  "junk": "<b>x</b>",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-name",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ A Dose Row Has An Amount But No Product"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-name",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "doses=[{\"what\":\"🐟🐟\",\"amount\":2,\"unit\":\"mL\",\"every\":7}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-name",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "doses=[{\"what\":\"line oneline two\",\"amount\":2,\"unit\":\"mL\",\"every\":7}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-name",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "doses=[{\"what\":\"<b>x</b>\",\"amount\":2,\"unit\":\"mL\",\"every\":7}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-amt",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Dose Amount For Prime Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-amt",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Dose Amount For Prime Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-amt",
+  "junk": "1,5",
+  "saved": true,
+  "stored": "doses=[{\"what\":\"Prime\",\"amount\":1.5,\"unit\":\"mL\",\"every\":7}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-amt",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Dose Amount For Prime Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-amt",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Dose Amount For Prime Can't Be Negative"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-amt",
+  "junk": "0",
+  "saved": true,
+  "stored": "doses=[{\"what\":\"Prime\",\"amount\":0,\"unit\":\"mL\",\"every\":7}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-amt",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Dose Amount For Prime Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-amt",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Dose Amount For Prime Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-amt",
+  "junk": "   ",
+  "saved": true,
+  "stored": "doses=[{\"what\":\"Prime\",\"unit\":\"mL\",\"every\":7}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-amt",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Dose Amount For Prime Must Be A Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-amt",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "doses=[{\"what\":\"Prime\",\"amount\":34,\"unit\":\"mL\",\"every\":7}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-every",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Every (Days) For Prime Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-every",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Every (Days) For Prime Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-every",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Every (Days) For Prime Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-every",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Every (Days) For Prime Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-every",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Every (Days) For Prime Can't Be Negative"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-every",
+  "junk": "0",
+  "saved": true,
+  "stored": "doses=[{\"what\":\"Prime\",\"amount\":2,\"unit\":\"mL\"}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-every",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Every (Days) For Prime Must Be 0 To 3,650"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-every",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Every (Days) For Prime Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-every",
+  "junk": "   ",
+  "saved": true,
+  "stored": "doses=[{\"what\":\"Prime\",\"amount\":2,\"unit\":\"mL\"}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-every",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Every (Days) For Prime Must Be A Whole Number"
+ },
+ {
+  "ctx": "edit",
+  "field": "rows_dose[0].r-every",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "doses=[{\"what\":\"Prime\",\"amount\":2,\"unit\":\"mL\",\"every\":34}]",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_stock",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_stock",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "stock=\"🐟🐟\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_stock",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "stock=\"line one\\nline two\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_stock",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "stock=\"<b>x</b>\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_equipment",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_equipment",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "equipment=\"🐟🐟\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_equipment",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "equipment=\"line one\\nline two\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_equipment",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "equipment=\"<b>x</b>\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_lights",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_lights",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "lights=\"🐟🐟\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_lights",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "lights=\"line one\\nline two\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_lights",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "lights=\"<b>x</b>\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_notes",
+  "junk": "   ",
+  "saved": false,
+  "toast": "No Changes"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_notes",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "notes=\"🐟🐟\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_notes",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "notes=\"line one\\nline two\"",
+  "toast": "✅ Saved Black Rose"
+ },
+ {
+  "ctx": "edit",
+  "field": "ed_notes",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "notes=\"<b>x</b>\"",
+  "toast": "✅ Saved Black Rose"
+ }
+]
