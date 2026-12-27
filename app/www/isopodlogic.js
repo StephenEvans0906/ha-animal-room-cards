@@ -405,8 +405,17 @@ const isoLog = (bin, input, opts = {}) => {
     } else {
       const ord = log.find((x) => x.event === "Bought" && String(x.id ?? "") === pr);
       if (!ord || ord.species !== sp || ord.order !== "open" || used) return { ok: false, error: "An Arrived needs an open order on this colony: mark the order Arrived on the colony" };
+      // (R10: only an order of isopods is counted in, and only one of the colony's own species, morph and line: its What
+      // and Category may have changed since it was made, in Edit Entry, a restored backup or the HA chat)
+      if (!isoCat(ord.cat)) return { ok: false, error: `Only Isopods Arrive Into A Colony: This Order Is ${ord.cat}` };
+      if (ord.what && !isMixed(parse(bin.description))) {
+        const k = buyCheck(sp, parse(bin.description), String(ord.what).trim(), (Array.isArray(opts.bins) ? opts.bins : []).map((b) => b && b.summary));
+        if (!k.ok) return { ok: false, error: `Lines Stay Separate: ${String(ord.what).trim()} Can't Go Into ${sp}` };
+      }
     }
   }
+  // (R10: an online order is counted into its bin when it arrives, so it is isopods, as the Purchase form makes it)
+  if (ev === "Bought" && od === "open" && (!bin || !isoCat(c))) return { ok: false, error: "An Online Order Needs A Bin And The Isopods Category" };
   // Keep Lines Pure: isopods bought into a bin are its own species, morph and line, or a What that names none (buyCheck)
   if (bin && ev === "Bought" && isoCat(c) && w && !isMixed(parse(bin.description))) {
     const k = buyCheck(sp, parse(bin.description), w, (Array.isArray(opts.bins) ? opts.bins : []).map((b) => b && b.summary));

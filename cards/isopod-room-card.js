@@ -189,7 +189,8 @@ class IsopodRoomCard extends RoomCardBase {
   }
   _editOptions(k, d) {
     // Split / Split In / Arrived need their other half, so an entry can't be turned into one (it keeps its own)
-    if (k === "event") return I_ALL_EVENTS.filter((e) => !I_PAIRED.includes(e) || e === d.event).concat(I_ALL_EVENTS.includes(d.event) || !d.event ? [] : [d.event]).map((e) => [e, e]);
+    // (R10: an entry stored with no Event shows "Not Set", so a save that leaves it keeps it as stored)
+    if (k === "event") return (d.event == null || d.event === "" ? [["", "Not Set"]] : []).concat(I_ALL_EVENTS.filter((e) => !I_PAIRED.includes(e) || e === d.event).concat(I_ALL_EVENTS.includes(d.event) || !d.event ? [] : [d.event]).map((e) => [e, e]));
     if (k === "species") {
       const names = this._items(I_BINS).map((b) => String(b.summary || "")).filter(Boolean).sort((a, b) => a.localeCompare(b));
       if (d.species && !names.includes(d.species)) names.unshift(d.species);
@@ -209,7 +210,8 @@ class IsopodRoomCard extends RoomCardBase {
   _editRequired(d) { return I_EV_REQ[d.event] || []; }
   _editCheck(d, old) {
     const has = (k) => d[k] != null && String(d[k]).trim() !== "";
-    if (!d.species && !I_MONEY_EV.includes(d.event)) return `⚠️ Pick A Bin For ${d.event}`;
+    // (R10: only when the Bin or Event was changed: a Note-only save on an older General line changes only the note)
+    if (!d.species && !I_MONEY_EV.includes(d.event) && (d.species !== old.species || d.event !== old.event)) return `⚠️ Pick A Bin For ${d.event || "This Entry"}`;
     // a changed event must have what that event needs (a Count Update its count, a sale its price)
     const miss = (I_EV_REQ[d.event] || []).find((k) => !has(k));
     if (miss && d.event !== old.event) return `⚠️ ${I_EV_LBL[miss] || miss} Can't Be Empty For ${d.event}`;
@@ -237,7 +239,10 @@ class IsopodRoomCard extends RoomCardBase {
     // order's bin, and animals counted into a bin (Bought, Arrived, Added, Split In) can't move to another species or line
     if (d.event !== old.event && I_PAIRED.includes(d.event)) return { error: d.event === "Arrived" ? "⚠️ Arrived Can't Be Picked Here: Mark The Order 📦 Arrived" : `⚠️ ${d.event} Can't Be Picked Here: Use Split On The Colony` };
     if (old.event === "Arrived" && d.species !== old.species) return { error: "⚠️ An Arrival's Bin Can't Be Changed Here: Delete It And Mark The Order 📦 Arrived Again" };
-    const isoBuy = d.event === "Bought" && isoCat(d.cat);
+    // (R10: an online order is a purchase of isopods whatever its Category says: it is counted when it arrives)
+    const isoOrder = d.event === "Bought" && (d.order === "open" || old.order === "open");
+    if (isoOrder && old.event === "Bought" && !isoCat(d.cat) && (d.cat || "") !== (old.cat || "")) return { error: "⚠️ An Online Order Stays In Isopods: Cancel The Order And Log The Purchase Again For Another Category" };
+    const isoBuy = d.event === "Bought" && (isoCat(d.cat) || isoOrder);
     if (["Arrived", "Added", "Split In"].concat(isoBuy ? ["Bought"] : []).includes(d.event) && d.species && old.species && d.species !== old.species) {
       const lc = this._lineCheck(old.species, d.species); if (lc.block) return { error: `⚠️ Lines Stay Separate: ${lc.block}` };
     }
@@ -312,7 +317,8 @@ class IsopodRoomCard extends RoomCardBase {
     // (an old text price stays in the line: "$1,250.50" as its number, "12.99 each" as typed)
     // (R6: as Money shows it, "$1,250.50", "$25"; a $0 sale or purchase says "$0", as isopod_log writes it)
     const pv = priceOf(d.price), priceStr = d.price == null || d.price === "" ? "" : pv == null ? ` · ${String(d.price).trim()}` : ` · $${pv.toLocaleString("en-US", { minimumFractionDigits: pv % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
-    const head = `${monD} · ${d.species || "General"} · ${d.event || ""}${d.qty ? ` ${d.qty}` : ""}${priceStr}`;
+    // (R10: an entry stored with no Event says "Not Set", as Edit Entry's Event box does; one with outer spaces shows trimmed)
+    const head = `${monD} · ${String(d.species ?? "").trim() || "General"} · ${String(d.event ?? "").trim() || "Not Set"}${d.qty ? ` ${d.qty}` : ""}${priceStr}`;
     const tail = [d.what, d.buyer ? `→ ${d.buyer}` : "", d.note].filter(Boolean);
     return [head, ...tail].join(" · ");
   }
@@ -582,6 +588,10 @@ class IsopodRoomCard extends RoomCardBase {
     const alive = a.v || 0, doa = z.v || 0;
     if (!alive && !doa) { this._refuse("Type How Many Arrived Alive (Or Dead On Arrival)"); return false; }
     if (qtyOf(d.qty) > 0 && alive + doa > qtyOf(d.qty)) { this._refuse(`Only ${fmtCount(qtyOf(d.qty))} Were Ordered`); return false; }
+    // (R10: only isopods arrive into a colony, and only its own species, morph and line: the Purchase form's line check runs
+    // again, on the order as it is now, so an order renamed or moved out of Isopods since, or restored that way, isn't counted)
+    if (!isoCat(d.cat)) { this._refuse(`⚠️ Only Isopods Arrive Into A Colony: This Order Is ${d.cat}. Set Its Category To Isopods In Edit Entry, Or Cancel The Order`); return false; }
+    { const lc = this._whatCheck(name, d.what); if (lc.block) { this._refuse(`⚠️ Lines Stay Separate: ${lc.block}`); return false; } }
     if (s.busy) return false;
     s.busy = name; this._render();
     const pre = parse((this._items(I_BINS).find((x) => x.summary === name) || {}).description), t0 = Date.now();

@@ -219,7 +219,9 @@
       if (other) out.push({ bin: to, key: `split:${k}`, kind: "split", what: from });
     }
     for (const e of ents) {
-      if (e.type !== "event" || e.event !== "Bought" || !e.species || !e.what || !(LG.isoCat ? LG.isoCat(e.cat) : ["", undefined, "Isopods"].includes(e.cat)) || !byName.has(e.species)) continue;
+      // (R10: an online order that arrived was counted into its bin whatever its Category says; an open one of another
+      // Category can't arrive, 📦 Arrived refuses it)
+      if (e.type !== "event" || e.event !== "Bought" || !e.species || !e.what || !(e.order === "arrived" || (LG.isoCat ? LG.isoCat(e.cat) : ["", undefined, "Isopods"].includes(e.cat))) || !byName.has(e.species)) continue;
       const d = byName.get(e.species); if (LG.isMixed && LG.isMixed(d)) continue;
       const k = LG.buyCheck ? LG.buyCheck(e.species, d, e.what, binsIn.map((b) => b.summary)) : { ok: true };
       if (!k.ok) out.push({ bin: e.species, key: `buy:${e.id || e.sortKey || e.what}`, kind: "buy", what: e.what });
