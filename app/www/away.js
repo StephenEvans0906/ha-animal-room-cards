@@ -440,8 +440,9 @@
       const n = ld.call(this, t, next, on); if (!n) return 0;
       try { const all = (this._model().awayAll) || []; const mine = t && t.id ? forTank(all, t.id) : t ? [] : all.filter((x) => x.room); return mine.length ? lateDays(next, on || today(), ranges(mine)) : n; } catch (e) { return n; }
     };
-    // a trip on today for this tank (null: a Whole Room trip, Room Equipment): its rows due now say "With The Sitter" (R8)
-    C.prototype._awaySitter = function (t) { try { const all = (this._model().awayAll) || []; return !!onDay(t && t.id ? forTank(all, t.id) : all.filter((x) => x.room), today()); } catch (e) { return false; } };
+    // a trip on today for this tank (null: a Whole Room trip, Room Equipment): its rows due now or later in the trip, up to its
+    // last night away, say "With The Sitter" (R8; R9, as Leaflitter and Corkbark): {left: days to that night}, or false
+    C.prototype._awaySitter = function (t) { try { const all = (this._model().awayAll) || [], d = today(), x = onDay(t && t.id ? forTank(all, t.id) : all.filter((y) => y.room), d); return x ? { left: between(d, lastAway(x)) } : false; } catch (e) { return false; } };
     const wr = C.prototype._widgetRowsCalc;
     C.prototype._widgetRowsCalc = function (on, opts) { const rows = wr.call(this, on, opts); try { return rowsWithout(this, rows, on, opts); } catch (e) { return rows; } };
     const APP = ARC.APP;

@@ -32,9 +32,11 @@ const agoT = (s) => ago(s).replace(/(^|\s)([a-z])/g, (m, sp, c) => sp + c.toUppe
 const DUE_SOON = 3;
 const dueSay = (left) => (left < 0 ? `Overdue ${-left}d` : left === 0 ? "Due Today" : `Due In ${left}d`);
 const dueCls = (left) => (left == null ? "" : left < 0 ? "neg" : left <= DUE_SOON ? "warnc" : "");
-// (on a Pet Sitter trip, sit: a job due now says "With The Sitter", not colored; R8)
-const dueSayS = (left, sit) => (sit && left != null && left <= 0 ? "With The Sitter" : dueSay(left));
-const dueClsS = (left, sit) => (sit && left != null && left <= 0 ? "" : dueCls(left));
+// (on a Pet Sitter trip, sit = {left: days from today to the trip's last night away}: a job due now or later in the trip, up to
+// that night, says "With The Sitter", not colored, as Leaflitter and Corkbark do; R8, R9)
+const sitIn = (left, sit) => !!sit && left != null && left <= (sit && typeof sit === "object" && sit.left > 0 ? sit.left : 0);
+const dueSayS = (left, sit) => (sitIn(left, sit) ? "With The Sitter" : dueSay(left));
+const dueClsS = (left, sit) => (sitIn(left, sit) ? "" : dueCls(left));
 const everyTxt = (n) => `Every ${n} Day${+n === 1 ? "" : "s"}`;
 // a piece's clean stamp, fat["equipmentList:<name>"], found whatever the name's capitals (Edit Tank saves names
 // capitalized, so "Sponge filter" becomes "Sponge Filter" on the next save; an older stamp still counts)
@@ -248,9 +250,13 @@ const keepHidden = (out, rawArr, hidden) => {
 const START_MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const startApprox = (s) => {
   const x = s.trim(), m = /^((?:19|20)\d{2})-(0?[1-9]|1[0-2])$/.exec(x), m2 = /^(0?[1-9]|1[0-2])\/((?:19|20)\d{2})$/.exec(x);
-  const m3 = /^([a-z]{3})[a-z]*\.?,?\s+(?:'|’)?(\d{2}|(?:19|20)\d{2})$/i.exec(x), mi = m3 ? START_MON.indexOf(m3[1].toLowerCase()) : -1;
+  const m3 = /^([a-z]{3})[a-z]*\.?,?\s+(?:'|’)?(\d{1,2}|(?:19|20)\d{2})$/i.exec(x), mi = m3 ? START_MON.indexOf(m3[1].toLowerCase()) : -1;
+  // (a month and a day with no year, "Dec 15" or "Mar 24", is that day in the latest year it has passed: Dec 15, 2026 on Dec 27,
+  // 2026, never December 2015; a year is written with an apostrophe or 4 digits, "Nov '24", R9)
+  const md = m3 && mi >= 0 && /^\d{1,2}$/.test(m3[2]) && !/['’]/.test(x) && +m3[2] >= 1 && +m3[2] <= 31 ? +m3[2] : 0;
+  if (md) { const td = todayStr(), mk = (y) => `${y}-${String(mi + 1).padStart(2, "0")}-${String(md).padStart(2, "0")}`; let y = +td.slice(0, 4); if (mk(y) > td) y--; const d0 = realDate(mk(y)) ? mk(y) : realDate(mk(y - 1)) ? mk(y - 1) : ""; return d0 && d0 >= "1990-01-01" ? d0 : ""; }
   const ys = (x.match(/(?<!\d)(?:19|20)\d{2}(?!\d)/g) || []).sort();
-  const ym = m ? [m[1], m[2]] : m2 ? [m2[2], m2[1]] : mi >= 0 ? [m3[2].length === 2 ? `20${m3[2]}` : m3[2], String(mi + 1)] : null;
+  const ym = m ? [m[1], m[2]] : m2 ? [m2[2], m2[1]] : mi >= 0 && m3[2].length !== 1 ? [m3[2].length === 2 ? `20${m3[2]}` : m3[2], String(mi + 1)] : null;
   const d = ym ? `${ym[0]}-${ym[1].padStart(2, "0")}-01` : ys.length ? `${ys[0]}-01-01` : "";
   return d && realDate(d) && d >= "1990-01-01" && d <= todayStr() ? d : "";
 };
@@ -335,7 +341,9 @@ const cleanLog = (raw) => {
   if (d.tankId != null && typeof d.tankId === "object") d.tankId = null;
   // numbers saved as text ("30%", "$12", "78°F", "7.2-7.4", "<5") read as the number they say; text that can't be read
   // is left out here (shown as no value), never written back
-  Object.keys(d).forEach((k) => { if (["count", "pct", "price", "fee", "days", "amount", "gal", "in"].includes(k) || k.startsWith("p_")) { const n = oldNum(d[k], k === "p_temp" ? "temp" : ""); if (n == null) delete d[k]; else d[k] = n; } });
+  // (within the ranges the Siphon sync keeps, R9: a "150%" water change, a "-$5" sale or "-3 fish" is no value, as 150 is)
+  const LOG_RANGE = { count: [0, 1e6], pct: [0, 100], price: [0, 1e7], fee: [0, 1e7], days: [0, 3650] };
+  Object.keys(d).forEach((k) => { if (["count", "pct", "price", "fee", "days", "amount", "gal", "in"].includes(k) || k.startsWith("p_")) { const n = oldNum(d[k], k === "p_temp" ? "temp" : ""), lim = LOG_RANGE[k]; if (n == null || (lim && !(n >= lim[0] && n <= lim[1]))) delete d[k]; else d[k] = n; } });
   return d;
 };
 // a tank that couldn't be worked out at all: still listed, so the rest of the page works
@@ -505,10 +513,12 @@ window.ARC.AUTODOSE = AUTODOSE;
 const SEASON = (() => {
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  const ms = (a) => (Array.isArray(a) ? [...new Set(a.map(Number).filter((m) => Number.isInteger(m) && m >= 1 && m <= 12))].sort((x, y) => x - y) : []);
+  // (a month or a count is a number, or digits as text: true, [4] and "" are no month, R9; fish_tank_update refuses them too)
+  const numOk = (v) => typeof v === "number" || (typeof v === "string" && /^\s*\d+\s*$/.test(v));
+  const ms = (a) => (Array.isArray(a) ? [...new Set(a.filter(numOk).map(Number).filter((m) => Number.isInteger(m) && m >= 1 && m <= 12))].sort((x, y) => x - y) : []);
   const clean = (r) => {
     if (!r || typeof r !== "object") return null;
-    const on = ms(r.on), am = r.alt && typeof r.alt === "object" ? ms(r.alt.m) : [], ev = r.alt ? Math.round(Number(r.alt.every)) : 0;
+    const on = ms(r.on), am = r.alt && typeof r.alt === "object" ? ms(r.alt.m) : [], ev = r.alt && numOk(r.alt.every) ? Math.round(Number(r.alt.every)) : 0;
     const alt = am.length && ev >= 1 && ev <= MAX_DAYS ? { m: am, every: ev } : null;
     const out = {}; if (on.length && on.length < 12) out.on = on; if (alt) out.alt = alt;
     return Object.keys(out).length ? out : null;
@@ -3014,14 +3024,17 @@ class FishRoomCard extends RoomCardBase {
     const fmtMoney = (n) => `$${(+n || 0).toFixed(2).replace(/\.00$/, "")}`;
     const t = this._tankRec(d.tankId).item;
     if (!d.tankId) delete d.tankId;
-    let out = `${d.date} · ${t ? t.summary : "General"} · ${fLabel(d) === "Purchase" ? "Expense" : fLabel(d)}`; // stored summaries keep the script's word
+    // (values kept in an older shape, "12/19/2026", "30%", "$12.50", "5 fish", are read with the card's readers, as the
+    // page shows them, R9: never "30%%" or a sale with no price)
+    const c = cleanLog(d);
+    let out = `${c.date || d.date} · ${t ? t.summary : "General"} · ${fLabel(d) === "Purchase" ? "Expense" : fLabel(d)}`; // stored summaries keep the script's word
     if (d.what) out += ` · ${d.what}`;
-    if (d.count || (d.type === "count" && d.count === 0)) out += ` · ${d.count}`; // (a Count of 0 is a real count)
-    if (d.pct) out += ` · ${d.pct}%`;
+    if (c.count || (d.type === "count" && c.count === 0)) out += ` · ${fmtNum(c.count)}`; // (a Count of 0 is a real count)
+    if (c.pct) out += ` · ${fmtNum(c.pct)}%`;
     if (d.type === "topoff" && +d.in > 0) out += topDetail(+d.in, +d.gal > 0 ? +d.gal : 0);
     else if (d.type === "topoff" && +d.gal > 0) out += ` · ${fmtNum(+d.gal)} gal`;
-    if (d.price != null && d.price !== "" && isFinite(+d.price)) out += ` · ${fmtMoney(d.price)}`;
-    if (d.type === "treat" && d.days) out += ` · ${d.days} Day${+d.days === 1 ? "" : "s"}`;
+    if (c.price != null && c.price !== "" && isFinite(+c.price)) out += ` · ${fmtMoney(c.price)}`;
+    if (d.type === "treat" && c.days) out += ` · ${fmtNum(c.days)} Day${+c.days === 1 ? "" : "s"}`;
     if (d.type === "loss" && hlCause(d.cause)) out += ` · ${hlCause(d.cause)}`;
     if (d.type === "health") { if (hlSyms(d).length) out += ` · ${hlSyms(d).join(", ")}`; if (d.outcome) out += ` · ${hlOutcome(d)}`; }
     if (d.amount != null && d.amount !== "") out += ` · ${fmtNum(d.amount)}${d.unit ? ` ${d.unit}` : ""}`;
@@ -3626,7 +3639,11 @@ class FishRoomCard extends RoomCardBase {
         // new name on another row keeps that row's key, so two rows never share one)
         const byName = rawW.find((x) => x && x.name === name && /^c_/.test(String(x.k)));
         const had = (own && typeof own.k === "string" && own.k && !WP[own.k] && (txt(own.name) === name || !byName || byName === own) && !row.dataset.fresh ? own : null) || byName;
-        p = { k: had ? had.k : customKey(name), name, unit: rv(row, "r-cunit") };
+        // a new name whose key another row still holds (that value was renamed and kept its key, R9) gets a key of its own:
+        // "c_copper_2", so the old name is free to use again and the two never share readings
+        let k1 = had ? had.k : customKey(name);
+        if (!had) { const taken = (k) => rawW.some((x) => x && x.k === k) || WP[k]; for (let n = 2; taken(k1) && n < 100; n++) k1 = `${customKey(name)}_${n}`; }
+        p = { k: k1, name, unit: rv(row, "r-cunit") };
       } else p = { k: k0 };
       const nm = wpName(p);
       // the row's saved values (by its key, or a custom value's name), kept for each box left as drawn (test3155)
@@ -3677,6 +3694,11 @@ class FishRoomCard extends RoomCardBase {
       const renD = rawD && txt(rawD.what).trim() && nameKey(rawD.what) !== nameKey(what) && this._hass && (this._hass.local || this._fishLocal("fish_tank_update")) ? { renamedFrom: txt(rawD.what) } : {};
       doses.push([{ what, ...(amt0 ? (rawD.amount !== undefined ? { amount: rawD.amount } : {}) : a.v != null ? { amount: a.v } : {}), unit: rv(row, "r-unit"), ...(ev0 ? (rawD.every !== undefined ? { every: rawD.every } : {}) : ev.v ? { every: ev.v } : {}), ...(was ? { rate: was.rate } : {}), ...renD }, ri]);
     }
+    // two dose rows with one name (a rename onto another dose's name, R9) are refused, as water values are: their histories
+    // would merge for good; rows saved twice before (both phones added it) still save
+    { const nk = (a) => a.filter((x) => x && typeof x === "object").map((x) => nameKey(x.what)), now0 = nk(doses.map(([x]) => x)), was0 = nk(Array.isArray(rawT.doses) ? rawT.doses : []);
+      const dup = now0.find((k, i) => k && now0.indexOf(k) !== i && now0.filter((y) => y === k).length > was0.filter((y) => y === k).length);
+      if (dup) { this._refuse(`${doses.find(([x]) => nameKey(x.what) === dup)[0].what} Is Listed Twice`); return; } }
     // a saved dose row with no product (the form can't show it) is kept where it was (R7)
     fields.doses = t ? keepHidden(doses, rawT.doses, (x) => !(x && typeof x === "object" && txt(x.what).trim())) : doses.map(([x]) => x);
     // plants: the list as edited in the Plants section ("null": the tank has no list yet and none was made here)

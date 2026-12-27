@@ -183,7 +183,8 @@
     const plain = (v) => /^\s*-?(\d+(\.\d+)?|\.\d+)\s*$/.test(v);
     const days = (o, k) => {
       if (unset(o[k])) return;
-      if (typeof o[k] === "string" && !plain(o[k]) && reads(A.oldDays, o[k]) && A.oldDays(o[k]) > 0) return;
+      // (text only within the range a plain number keeps, R9: "5000 days" is dropped as 5000 is)
+      if (typeof o[k] === "string" && !plain(o[k]) && reads(A.oldDays, o[k]) && A.oldDays(o[k]) > 0 && A.oldDays(o[k]) <= 3650) return;
       const n = typeof o[k] === "number" ? o[k] : typeof o[k] === "string" ? Number(o[k]) : NaN;
       if (Number.isFinite(n) && n >= 0 && n <= 3650) o[k] = n; else delete o[k];
     };
@@ -197,16 +198,19 @@
     // (Siphon too since R8: the same rule as Leaflitter's Restore, R7)
     const num = (v) => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? (!plain(v) ? NaN : Number(v)) : NaN);
     // (text kept as typed: Leaflitter's Restore, any text; Siphon, text the card's ARC.oldNum reads)
-    const isText = (v) => typeof v === "string" && !Number.isFinite(num(v)) && (opts.keepOld || reads(A.oldNum, v));
+    // (Siphon, R9: only when what it reads is in the range a plain number keeps, lo to hi: "150%", "-$5", "-3 fish",
+    // "$20,000,000" are dropped as 150, -5, -3 and 20000000 are)
+    const inRange = (v, lo, hi) => { const x = reads(A.oldNum, v) ? Number(A.oldNum(v)) : NaN; return Number.isFinite(x) && x >= lo && x <= hi; };
+    const isText = (v, lo, hi) => typeof v === "string" && !Number.isFinite(num(v)) && (opts.keepOld || inRange(v, lo, hi));
     if (!unset(d.price)) {
       let n = num(d.price);
       // (keepOld: "$1,250.50" is 1250.5; a text price that isn't plainly a number, "12.99 each", is kept as typed)
       const t = typeof d.price === "string" ? d.price.trim().replace(/^\$\s*/, "") : "";
       if (opts.keepOld && !Number.isFinite(n) && /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) n = Number(t.replace(/,/g, ""));
-      if (Number.isFinite(n) && n >= 0 && n <= 1e7) d.price = n; else if (!isText(d.price) || Number.isFinite(n)) delete d.price;
+      if (Number.isFinite(n) && n >= 0 && n <= 1e7) d.price = n; else if (!isText(d.price, 0, 1e7) || Number.isFinite(n)) delete d.price;
     }
-    if (!unset(d.pct)) { const n = num(d.pct); if (Number.isFinite(n) && n >= 0 && n <= 100) d.pct = n; else if (!(isText(d.pct) && reads(A.oldNum, d.pct))) delete d.pct; }
-    if (list === "log" && !unset(d.count)) { const n = num(d.count); if (Number.isFinite(n) && n >= 0 && n <= 1e6) d.count = n; else if (!isText(d.count)) delete d.count; }
+    if (!unset(d.pct)) { const n = num(d.pct); if (Number.isFinite(n) && n >= 0 && n <= 100) d.pct = n; else if (!(isText(d.pct, 0, 100) && reads(A.oldNum, d.pct))) delete d.pct; }
+    if (list === "log" && !unset(d.count)) { const n = num(d.count); if (Number.isFinite(n) && n >= 0 && n <= 1e6) d.count = n; else if (!isText(d.count, 0, 1e6)) delete d.count; }
     if (list !== "tanks") return;
     // rows are kept when they are objects with the text field the card reads: name (livestock, gear), k (water values), what (doses)
     for (const [k, key] of [["livestock", "name"], ["equipmentList", "name"], ["waterParams", "k"], ["doses", "what"]]) {

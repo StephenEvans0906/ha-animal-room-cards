@@ -767,6 +767,14 @@
     const total = parts.reduce((n, p) => n + Math.max(0, p.sheet.rows.length - p.an.header - 1), 0);
     let done = 0, sinceTick = 0;
     const chunk = ctx.chunk || 500;
+    // a custom value's key on this tank: the one its custom value of that name already has (a renamed value keeps its key,
+    // so "Copper" may be c_copper_2 there), else the name's own key, made unique when another value holds it (R9)
+    const ckey = (label, nm) => {
+      const wp = (tankRec(label).tankObj || {}).wp || [], by = wp.find((x) => x.name.trim().toLowerCase() === str(nm).trim().toLowerCase());
+      if (by) return by.k;
+      let k = customKey(nm); for (let n = 2; wp.some((x) => x.k === k) && n < 100; n++) k = `${customKey(nm)}_${n}`;
+      return k;
+    };
     const tankRec = (label) => {
       const k = str(label).trim().toLowerCase();
       if (!out.tanks.has(k)) {
@@ -805,6 +813,9 @@
       const dcCol = {};
       // (a money sign in front, "€12,50", is left out of the check: a Price column follows the same rule, R8)
       const noCur = (v) => String(v).replace(/^\s*[$£€]\s*/, "");
+      // (a whole-number column, Qty or Count, has no comma of its own: it follows the file's, so "1.000" beside a "12,50" Price
+      // is 1,000, never 1 without a word, R9)
+      const countDc = () => { const cc = col("count"); return cc >= 0 && (dcCol[cc] || cols.some((c) => dcCol[c.i] && c.to !== "count")); };
       for (const c of cols) { const vals = c.vals.map(noCur), withC = vals.filter((v) => /\d,\d/.test(v)); dcCol[c.i] = !!an.dc || (withC.length > 0 && withC.every((v) => /^[<>~]?\s*\d+,\d{1,2}(\s*[a-z%°]*)?$/i.test(v)) && !vals.some((v) => /^\d+\.\d+/.test(v))); }
       const dIdx = col("date"), tIdx = col("time"), tankIdx = col("tank");
       const dVals = dIdx >= 0 ? an.cols[mapping.indexOf("date")].vals : [];
@@ -892,7 +903,7 @@
           if (pr.v == null || pr.v < 0 || pr.v > 1e6 || !cents) { const why = pr.v != null && !cents ? "Has More Than 2 Decimals" : "Isn't A Price"; if (layout === "purchases") { skip(`Can't Read The Price "${str(cells[pc]).slice(0, 20)}"`); continue; } problem("Price", cells[pc], why, "Purchase Left Out"); }
           else if (!date) { skip("No Date"); continue; }
           else {
-            const qn = col("count") >= 0 ? readValue(cells[col("count")]) : { none: true };
+            const qn = col("count") >= 0 ? readValue(cells[col("count")], countDc(), true) : { none: true };
             // a Qty that can't be a count is listed, never dropped without a word (R6; the purchase is kept without it)
             if (!qn.none && !(qn.v > 0 && Number.isInteger(qn.v) && qn.v <= 100000)) problem("Qty", cells[col("count")], "Isn't A Whole Number From 1 To 100,000");
             const catRaw = col("cat") >= 0 ? str(cells[col("cat")]).trim() : "";
@@ -906,7 +917,7 @@
         // livestock (a name and a count); no date: dated today, said in the preview
         if (layout === "livestock" || (col("live") >= 0 && str(cells[col("live")]).trim())) {
           const name = str(cells[col("live")]).trim();
-          const qn = col("count") >= 0 ? readValue(cells[col("count")]) : { none: true };
+          const qn = col("count") >= 0 ? readValue(cells[col("count")], countDc(), true) : { none: true };
           if (!name) { skip("No Livestock Name"); continue; }
           if (qn.v == null || qn.v < 0 || !Number.isInteger(qn.v) || qn.v > 100000) { if (layout === "livestock") { skip(qn.none ? `No Count For ${name.slice(0, 30)}` : `Can't Read The Count "${str(cells[col("count")]).slice(0, 20)}"`); continue; } problem("Count", cells[col("count")], "Isn't A Whole Number"); }
           else if (qn.v > 0) push({ kind: "added", args: { type: "added", what: titleName(name).slice(0, 200), count: qn.v }, content: `${titleName(name).toLowerCase()}|${qn.v}`, liveRow: true });
@@ -941,8 +952,8 @@
           const unit = (uc >= 0 ? unitHint(cells[uc]) : "") || rv.unit || m.unit || "";
           let k, v;
           if (key) { const u = !UNIT_OPTS[key] ? unit : answers[`unit:${key}`] && !unit ? answers[`unit:${key}`] : unit ? normUnit(key, unit) : unitOf(key, "", [rawV], [unit], an.dc).unit; v = toStored(key, rv.v, u); k = key; if (v == null) { skip(`${WP[key].n} ${rawV} Is Not Possible`); continue; } }
-          else if (el) { k = customKey(el.name); v = toIcp(rv.v, unit, el.unit); tankRec(tankLabel).params.set(k, { k, name: el.name, unit: el.unit }); }
-          else { const nm = m.name || cleanCustomName(pname); k = customKey(nm); v = rv.v; tankRec(tankLabel).params.set(k, { k, name: nm, unit: (uc >= 0 ? str(cells[uc]).trim() : "").slice(0, 12) }); }
+          else if (el) { k = ckey(tankLabel, el.name); v = toIcp(rv.v, unit, el.unit); tankRec(tankLabel).params.set(k, { k, name: el.name, unit: el.unit }); }
+          else { const nm = m.name || cleanCustomName(pname); k = ckey(tankLabel, nm); v = rv.v; tankRec(tankLabel).params.set(k, { k, name: nm, unit: (uc >= 0 ? str(cells[uc]).trim() : "").slice(0, 12) }); }
           // one test per tank, day and time; the same value twice that day (no time to tell them apart) is a second test
           const gk0 = `${tankLabel.toLowerCase()}\u241f${date}\u241f${time == null ? "" : time}`;
           const sk = `${gk0}\u241f${k}`, n = slotOf.get(sk) || 0;
@@ -981,7 +992,7 @@
             const rv = readValue(raw, dcCol[c.i]);
             if (rv.none) continue;
             if (rv.v == null) { problem(c.name || c.heading, raw, "Isn't A Number"); continue; }
-            const nm = c.name || cleanCustomName(c.heading), k = customKey(nm);
+            const nm = c.name || cleanCustomName(c.heading), k = ckey(tankLabel, nm);
             if (c.icpUnit) {
               if (rv.lt) { problem(nm, raw, "Is Under What The Lab Can Measure"); continue; }
               vals[k] = toIcp(rv.v, rv.unit || unitHint(c.heading), c.icpUnit); tankRec(tankLabel).params.set(k, { k, name: nm, unit: c.icpUnit }); continue;
@@ -1002,9 +1013,18 @@
           if (rv.v === 0) continue;
           if (!(rv.v > 0 && rv.v <= 100)) { problem(c.heading, cells[c.i], rv.v < 0 ? "Can't Be Negative" : "Is More Than 100 In"); continue; }
           const inch = round(rv.v, 2), e = made.find((x) => x.kind === "topoff");
+          // (gallons and inches both filled in: both kept as typed, as Siphon's own Log CSV writes them, test3113. A "1" there is
+          // a tick to the gallons column alone, but beside inches it is 1 gallon, never dropped without a word, R9; gallons the
+          // tank's size says are far from those inches are listed below)
+          const gc = cols.find((x) => x.to === "topoff"), graw = gc ? str(cells[gc.i]).trim() : "", gv = graw && /^\d/.test(graw) ? readValue(graw, dcCol[gc.i]) : { v: null };
+          if (e && !(e.extra && e.extra.gal > 0) && gv.v > 0 && !gv.range) { const L = unitHint(gc.heading) === "L", g = round(L ? gv.v / 3.785 : gv.v, 2); if (g <= 100000) e.extra = { ...(e.extra || {}), gal: g }; }
           if (e) { e.extra = { ...(e.extra || {}), in: inch }; e.content = `${e.content || ""}|${inch}in`; }
           else push({ kind: "topoff", args: { type: "topoff" }, extra: { in: inch }, content: `${inch}in` });
         }
+        // Water Change (%) and Water Change (Gallons) both filled in: one water change, the percent's; the gallons are checked
+        // against the tank below and listed when they disagree (R9: never two water changes from one row)
+        { const wp = made.find((x) => x.kind === "wc" && x.args && x.args.pct > 0), wg = made.find((x) => x.kind === "wc" && x.gal > 0);
+          if (wp && wg) { made.splice(made.indexOf(wg), 1); const gc = cols.find((x) => x.to === "wcgal"); wp.galAlso = { gal: wg.gal, raw: wg.ownNote || `${wg.gal} gal`, heading: gc ? gc.heading : "Water Change (Gallons)" }; } }
         if (!made.length && note) push({ kind: "note", args: { type: "note" }, content: note.toLowerCase() });
         if (!made.length) { skip(out.problems.length && out.problems[out.problems.length - 1].row === rowNo ? "Nothing Readable In This Row" : "Nothing To Import In This Row"); continue; }
         if (note) made[0].note = note;
@@ -1064,7 +1084,7 @@
             const cand = e.kind === "test" ? { tank: tr ? tr.label.toLowerCase() : "", date: date || today, time, n: cands.length, en: null } : null;
             if (cand) cands.push(cand);
             if (isDup(key)) { out.dupes++; continue; }
-            const en = { kind: e.kind, tankLabel: tr ? tr.label : "", date: date || today, time, args: e.args, vals: e.vals, gal: e.gal, extra: e.extra || {}, note: [e.ownNote, e.note].filter(Boolean).join(" · "), key, row: rowNo, liveRow: !!e.liveRow };
+            const en = { kind: e.kind, tankLabel: tr ? tr.label : "", date: date || today, time, args: e.args, vals: e.vals, gal: e.gal, extra: e.extra || {}, note: [e.ownNote, e.note].filter(Boolean).join(" · "), key, row: rowNo, liveRow: !!e.liveRow, ...(e.galAlso ? { galAlso: e.galAlso } : {}) };
             out.entries.push(en); out.counts[e.kind]++; if (cand) cand.en = en;
             if (tr) { tr.entries++; if (!tr.firstDate || en.date < tr.firstDate) tr.firstDate = en.date; }
           }
@@ -1092,6 +1112,17 @@
       const cap = capOf(tr.tankObj, tr.size), say = (what, v, why) => out.problems.push({ row: e.row, reason: `${what} "${v}" ${why} (Left Out)` });
       if (e.kind === "topoff" && e.extra && cap.gal && e.extra.gal > cap.gal) { say("Top Off", `${e.extra.gal} gal`, `Is More Than ${tr.label} Holds (${cap.gal} Gal)`); delete e.extra.gal; }
       if (e.kind === "topoff" && e.extra && cap.h && e.extra.in > cap.h) { say("Top Off", `${e.extra.in} in`, `Is More Than ${tr.label} Is Tall (${cap.h} In)`); delete e.extra.in; }
+      // (a top off with both: the inches say about cap.gal / cap.h gal an inch; gallons far from that are listed, kept as typed)
+      if (e.kind === "topoff" && e.extra && e.extra.gal > 0 && e.extra.in > 0 && cap.gal && cap.h) {
+        const want = Math.round((cap.gal / cap.h) * e.extra.in * 10) / 10;
+        if (Math.abs(want - e.extra.gal) > Math.max(0.5, want * 0.25)) out.problems.push({ row: e.row, reason: `Top Off "${e.extra.gal} gal" Isn't ${e.extra.in} In Of ${tr.label} (≈${want} Gal) (Kept Both As Typed)` });
+      }
+      if (e.galAlso) {
+        const g = e.galAlso, pct = cap.gal ? Math.round((g.gal / cap.gal) * 100) : 0;
+        if (!cap.gal) out.problems.push({ row: e.row, reason: `${g.heading} "${g.raw}" And The Percent Are Both Filled In (Used ${e.args.pct}%)` });
+        else if (Math.abs(pct - e.args.pct) > 1) out.problems.push({ row: e.row, reason: `${g.heading} "${g.raw}" Is ${pct}% Of ${tr.label}, Not ${e.args.pct}% (Used ${e.args.pct}%)` });
+        delete e.galAlso;
+      }
       if (e.kind === "wc" && e.gal && cap.gal && e.gal > cap.gal) { say("Water Change", `${e.gal} gal`, `Is More Than ${tr.label} Holds (${cap.gal} Gal)`); delete e.gal; }
     }
     // a controller or monitor (Apex, GHL, Seneye...) logs every 10-30 minutes: with more than 2 tests a day per tank the
