@@ -194,3 +194,13 @@ Asked by Stephen on 26 Dec 2026, after his Axolotl tank (size saved as the text 
 5. **Two phones on different versions.** One phone on the first release and one on `main`, syncing the same Home Assistant lists: nothing the older phone writes may break the newer one, and the newer one must not write anything the older one destroys.
 
 Give a table per app: field → type → junk tried → result → pass/fail. End with "Release blockers: none" or the list.
+
+## R6. Re-check D9, and hunt each problem's whole class
+
+Test the latest `main`. Re-run every repro from reports/2026-12-27-D9 (all parts) and give a table: finding → fixed / still broken / changed on purpose (check against AGENTS.md).
+Then, because Stephen asked that every fix be checked for the whole class it belongs to, go looking for new cases of each class in all three apps and the dashboard cards:
+- **Competing inputs:** any two boxes where filling both is ambiguous ("Or" fields, gallons vs inches, % vs amount, a box another box computes). Typing in one must clear the other, and what the result uses must be visible.
+- **Two readers for one value:** any screen that reads a size, date, count, price, weight or temperature with its own code, so the same record reads in one place and not in another (for example "no size yet" next to results that use the size).
+- **Saves that change what wasn't touched:** any Edit screen whose no-change save writes anything.
+- **Junk that gets through:** any box, voice script copy or importer column that stores something a feature can't use.
+List every case found, with the file and line. End with "Release blockers: none" or the list.
