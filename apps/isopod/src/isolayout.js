@@ -146,7 +146,7 @@
 .k-group > .iso-row.k-row:first-of-type { border-top: 0; } .k-group .muted.small { padding: 6px 16px 10px !important; }
 .k-krow { position: relative; display: block !important; padding: 0 !important; border: 0 !important; min-height: 0 !important; } .k-krow > .k-row.k-card { width: 100%; }
 .k-krow > .go.k-ibtn { position: absolute; right: 44px; top: 12px; color: var(--k-accent); } .k-krow:has(> .go) > .k-row .k-row-main { padding-right: 44px; }
-.k-row-av, .k-pcard-ph { position: relative; } .k-row-av .kph, .k-pcard-ph .kph { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; } .kph img, .kph canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+.k-row-av, .k-pcard-ph { position: relative; } .k-row-av .kph, .k-pcard-ph .kph { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; } .kph img, .kph canvas { width: 100%; height: 100%; object-fit: cover; display: block; } .k-row-av .kph, .k-pcard-ph .kph, .kph img { border-radius: 0 !important; margin: 0 !important; max-width: none !important; max-height: none !important; }
 .iso-group > .k-sect small { margin-left: 8px; font: 400 13px var(--k-font-body); color: var(--k-muted); }
 .iso-sup { margin-bottom: 8px; } .iso-wrap.iso-money { padding-top: 16px; } .iso-row .go.k-btn { border-radius: var(--k-r3); border: 0; padding: 0 16px; }
 .iso-more .soon { flex: 0 0 auto; padding: 4px 10px; border-radius: 12px; border: 1px solid var(--iso-line); color: var(--w-soft); font-size: .82em; white-space: nowrap; }
