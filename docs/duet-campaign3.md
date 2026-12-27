@@ -182,3 +182,15 @@ Then test the new **Maintenance Days** option in all three apps (More → Mainte
 - the setting survives backup, restore and Undo Restore.
 Known and accepted tonight: the dashboard cards don't move dates (the setting is phone only); a job that is already late can move earlier with Closest.
 End with "Release blockers: none" or the list.
+
+## D9. Every field takes only what works, old data, and upgrades from the first release
+
+Asked by Stephen on 26 Dec 2026, after his Axolotl tank (size saved as the text "75g" with no volume number) showed gallon buttons instead of the new inch Top Off buttons. Test the latest `main`, all three apps plus the dashboard cards.
+
+1. **Every input, every app.** List every field a person can type or pick in Siphon, Corkbark and Leaflitter (add/edit screens, Log forms, Several Tanks, settings, the importer's column mapping, Pet Sitter notes, HA voice scripts). For each, record: what type it stores, what it refuses, and what happens with junk (letters in a number, "75g", "1,5", "½", negative, 0, huge, emoji, only spaces, a date like "12/26", pasted text with line breaks). A field fails if the junk is saved and anything downstream (reminders, Today, widget, totals, dosing, inch Top Off, footprints, charts, CSV export, backup, sync, the dashboard) then shows wrong or missing results. A refusal must name the field and the fix in a toast ("Volume Must Be A Number").
+2. **Old data.** Seed each app with the shapes older versions and the Home Assistant chat actually wrote: text sizes ("75g", "90 gal", "10g (rack)", "40g Breeder", "20g long", "about 31 gal cube (20x18x20 in)", "150g stock tank"), numbers stored as strings, counts of null, temperatures and humidity as text ranges ("88-90°F warm hide", "55-65%"), missing ids, missing `v`, dates in other formats, livestock rows without species, equipment with `every: null`. Check every feature works on each, or falls back plainly, and that nothing typed by the person is ever thrown away. Report every field where old text should be read as a number and isn't.
+3. **Saving an old record.** Open each old-shape record in its Edit screen and save without changes, then with one change. Nothing the person typed may be lost (for example "40g Breeder" or "20g long" turned into "40 gal" / "20 gal" loses the shape, and the long footprint with it).
+4. **Upgrading from the first release.** Install the first store release of each app (Siphon Play 1.0 / iOS 1.0; Corkbark and Leaflitter first releases), create data in it, then upgrade to `main`. Everything must carry over and every new feature (inch Top Off, standard footprints, Maintenance Days, Mixed Bin, line checks) must work on the carried-over data without the person editing anything.
+5. **Two phones on different versions.** One phone on the first release and one on `main`, syncing the same Home Assistant lists: nothing the older phone writes may break the newer one, and the newer one must not write anything the older one destroys.
+
+Give a table per app: field → type → junk tried → result → pass/fail. End with "Release blockers: none" or the list.
