@@ -5,6 +5,7 @@
 - `shots/sheet-NN-<screen>.png`: one sheet per screen, three apps across (Siphon, Corkbark, Leaflitter), 412×915.
 - `shots/NN-<screen>-<app>.png`: the single pictures (deviceScaleFactor 2, sample data, reduced to 256 colors to keep the repo small).
 - `capture.js`: makes them again (runs the existing phone sweeps; `scripts/phone-sweep.js` got a `--toastshot` flag for this).
+- `draft.html` and `draft/*.png`: the final draft of the unified layout in all three themes (see "Best Of Each").
 - `metrics.js` → `metrics.json`: live measurements of the shared parts in all three apps. It is the prototype of the per-step test below.
 
 How to read the pictures: Siphon's have pink bands at the top and bottom. Those show where the phone's status bar and
@@ -126,6 +127,42 @@ Rank 1 is the one a user notices first when switching apps.
 Already the same or close: the 48px tap targets everywhere measured; the bottom-bar idea; a FAB labeled Log; a
 `#toast` with Undo; inset handling (`--sat/--sab`); Title Case; US units with grams + ounces.
 
+## Best Of Each: Which App Each Piece Comes From
+
+Each piece is taken from the app that already does it best, then used in all three. You can see the result in the
+final draft: `draft.html` (one self-contained page that opens in any browser) and one side-by-side picture per screen
+in `draft/` (each phone 412×915, deviceScaleFactor 2): `01-main.png`, `02-today.png`, `03-log.png`, `04-money.png`,
+`05-detail.png`, `06-edit.png`, `07-empty.png`. To make them again, run `node docs/design/ecosystem/draft.js`. It
+writes draft.html from `draft.src.html` and checks that every tap target is at least 48px.
+
+| Piece | From | Why |
+|---|---|---|
+| App bar | **Leaflitter** (36px logo + title in the app's display font), with **Siphon**'s round icon-only buttons on a tonal fill | The logo and display title are what make each app recognizable at a glance. Icon-only buttons stay 48px and never wrap at 2× text, which "➕ Animal" / "🌱 Add" do. |
+| Tab bar | **Siphon / Leaflitter**: 64px, a pill behind the active icon, line icons, 12px labels | Already a standard Android pattern in two apps, and the pill shows the current tab without relying on color alone. Corkbark's grayscale emoji can't show the accent color. Each app keeps its own icon for the first tab (tank, lizard, isopod). |
+| Stat tiles | **Leaflitter**'s 4-up strip on the main list; **Siphon**'s tiles with a "vs last month" line on Money | Four counts take one 64px row and answer "is anything wrong?" before the list. Siphon's change line makes Money tiles more than numbers. |
+| List rows | **Siphon**'s row: 48 avatar, name + size, a status line with a colored dot, chevron | It's the densest of the three: 5 tanks fit where Corkbark shows 2 animals. The colored dot plus the word means status never relies on color alone. |
+| Filter chips | **Corkbark**: 48px pills with counts | The counts show what each filter holds, and the pill matches the button shape. |
+| Edit / delete | **Siphon**'s quiet 48px round icon buttons (line pencil and bin, no fill) | Filled squares (Corkbark) and emoji (Leaflitter) shout on every row of a long log. Quiet buttons keep the entry text first, and the tap area is the same. |
+| Log | **Corkbark**'s room-wide Log: day headings and filter chips | The one log layout that reads like a diary. Siphon gets the same tab. |
+| Money | **Siphon**'s month switcher + In / Spent / Net; **Leaflitter**'s Purchase + Sale buttons and Latest list | Month-by-month is how people check spending. The two big buttons are the actions people come to Money for. Siphon's chart and Breakdown stay below as a Pro extra. |
+| Today | **Siphon**'s checklist (date, progress bar, Due Now / Done Today / Coming Up) + **Corkbark**'s one-tap buttons in each row (Fed / Refused, Done, Misted + Fed) | The progress bar gives a sense of done. Inline buttons log in one tap without opening a sheet. |
+| Detail page | **Siphon**'s full page (back arrow, hero, quick-action chips, underline tabs, 2×2 status tiles) + **Corkbark**'s key/value card | A page keeps Back and the tab bar working the same everywhere, and Leaflitter's popup was the biggest break. Underline tabs are lighter than Corkbark's filled segmented bar. |
+| Sheets | **Siphon**: full screen for long forms (Add/Edit), a bottom sheet with a grab handle for short ones (Log, Purchase); **Corkbark**'s sticky footer (Cancel + primary pill) | Long forms need the whole screen and the keyboard. A bottom sheet is in thumb reach. A footer that is always visible means Save is never scrolled away. |
+| Toast | **Corkbark**: a dark snackbar with an Undo text button, at the bottom (not Corkbark's move to the top) | It matches the dark apps (Siphon's light toast flashes), and Undo is 48px. It now sits just above the FAB so it never covers it. |
+| Empty state | **Corkbark**: picture, display-font title, one line, one primary; the app icon as the picture; Siphon's tonal pill as the optional second button | Clear and friendly, and the app icon ties the empty screen to the brand. |
+| Buttons | **Siphon**: 48px pills, weight 600; primary = accent fill, secondary = tonal | One shape for every button. Pills match the chips and the FAB family. |
+| FAB | **Siphon**: 56px, r16, "+ Log" | The standard Android extended FAB. Leaflitter's r28 looks like a chip. |
+
+### The Three Open Decisions, As Drawn In The Draft
+
+- **Siphon gets a Log tab**: 5 tabs (Main / Today / Log / Money / More) in every app.
+- **Leaflitter uses rows, not tiles.** A colony tile shows an emoji, a name and two short lines, all of which fit in a
+  row. Rows show more colonies per screen, leave room for the status line, and keep one main-list pattern in all three
+  apps. The grid isn't clearly better for colonies, so it goes. (A photo grid could come back later for all three as
+  a shared `.k-tile` view option.)
+- **Corkbark gets line icons in the tab bar**, as the other two have, with a lizard for Animals. Emoji stay in its
+  content (avatars, Money rows), where they carry the app's character.
+
 ## The Shared Kit
 
 ### Where It Lives
@@ -221,7 +258,7 @@ The test pattern for every step, from `metrics.js`: boot each app at 412×915 wi
 `window.__deep(".k-<part>")` must find the part in all three apps, and its box, radius and font size must match
 across the apps within 2px. The palette and fonts are deliberately not compared.
 
-### Decisions For Stephen (Before Steps 5, 8 And 10)
+### Decisions For Stephen (Before Steps 5, 8 And 10; The Draft Uses The Defaults In "Best Of Each")
 
 - **Siphon gets a Log tab** (5 tabs like the others)? It is the only app without one; its log lives on each tank.
   Recommended: yes, a room-wide log like Corkbark's and Leaflitter's.
