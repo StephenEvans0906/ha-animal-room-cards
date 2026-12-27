@@ -754,6 +754,7 @@
     guardCard(card);
     $("host").appendChild(card);
     card.hass = local.hass;
+    if (window.APPKIT && card.shadowRoot) window.APPKIT.mount(card.shadowRoot); // (the shared app kit: apps/shared/appkit.js)
     fitToast();
     $("boot").classList.add("hidden");
     widgetSoon(); remSoon(); weeklyReset();

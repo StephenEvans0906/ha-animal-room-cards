@@ -8,3 +8,6 @@ for (const f of ["shared.js", "share-card.js", "calculators.js", "journal.js", "
   fs.copyFileSync(path.join(root, "cards", f), path.join(out, f));
   console.log(`copied cards/${f} -> www/card/${f}`);
 }
+// the shared app kit (all three apps; never in the dashboard bundle)
+fs.copyFileSync(path.join(root, "apps", "shared", "appkit.js"), path.join(out, "appkit.js"));
+console.log("copied apps/shared/appkit.js -> www/card/appkit.js");

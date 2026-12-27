@@ -218,6 +218,8 @@
   #probsheet .sheet > button.primary { margin-top: 14px; }
   #probaddr { text-align: center; margin-top: 8px; overflow-wrap: anywhere; }
   /* ---- Redesign B (layout "app", cards/applayout.js): bottom bar, More, snackbar. body.app only. ---- */
+  /* the shared app kit's palette (apps/shared/appkit.js; the card's shadow root inherits it) */
+  body.app { --k-bg: #0a181e; --k-surface: #10232a; --k-surface-2: #163038; --k-surface-3: #1d3b45; --k-line: rgba(147,174,181,.16); --k-ink: #e8eef0; --k-muted: #a3bbc1; --k-accent: #5fe0d0; --k-on-accent: #03272b; --k-accent-soft: rgba(95,224,208,.16); --k-title: #e8eef0; --k-warn: #f2b14c; --k-late: #ff8a7a; --k-ok: #5fd39b; --k-font-display: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; --k-display-weight: 600; }
   body.app { --navh: 80px; --a-bg: #0a181e; --a-s1: #10232a; --a-s2: #163038; --a-tx: #e8eef0; --a-mu: #a3bbc1; --a-ac: #5fe0d0; --a-acc: rgba(95,224,208,.16); --a-on: #03272b; --a-line: rgba(147,174,181,.16); background: var(--a-bg); font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; }
   html:has(body.app) { background: #0a181e; }
   body.app #cardview { padding: 0; }
@@ -572,6 +574,7 @@ window.SIPHON_FEEDBACK_EMAIL = "siphon.app.help@gmail.com"; // Send Feedback on 
 <script src="card/share-card.js"></script>
 <script src="card/calculators.js"></script>
 <script src="card/journal.js"></script>
+<script src="card/appkit.js"></script>
 <script src="card/applayout.js"></script>
 <script src="card/phototimeline.js"></script>
 <script src="card/animal-room-cards.js"></script>

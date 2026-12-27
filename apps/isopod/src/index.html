@@ -8,6 +8,8 @@
 <style>
   /* system insets: the larger of what the WebView reports (env) and what Android says natively (MainActivity sets --sat..) */
   :root { --it: max(env(safe-area-inset-top, 0px), var(--sat, 0px)); --ib: max(env(safe-area-inset-bottom, 0px), var(--sab, 0px)); --il: max(env(safe-area-inset-left, 0px), var(--sal, 0px)); --ir: max(env(safe-area-inset-right, 0px), var(--sar, 0px)); }
+  /* the shared app kit's palette (apps/shared/appkit.js; the card's shadow root inherits it) */
+  :root { --k-bg: #140b06; --k-surface: #2e1f14; --k-surface-2: #22160d; --k-surface-3: #3a2818; --k-line: #4a3423; --k-ink: #e9e2cf; --k-muted: #b8a98c; --k-accent: #b9eaa0; --k-on-accent: #13240c; --k-accent-soft: rgba(185,234,160,.16); --k-title: #b9eaa0; --k-warn: #e3a857; --k-late: #e8735a; --k-ok: #b9eaa0; --k-font-display: "Cormorant Garamond", Georgia, serif; --k-display-weight: 700; }
   :root { --bg: #140b06; --card: #2e1f14; --line: #4a3423; --ink: #e9e2cf; --soft: #b8ac98; --gold: #b9eaa0; --leaf: #b9eaa0; --parch: #efe6d0; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
   #boot { min-height: 100vh; display: flex; align-items: center; justify-content: center; color: var(--soft); font-family: Georgia, serif; font-size: 1.2em; }
@@ -56,6 +58,7 @@
 <script src="lib/shared.js"></script>
 <script src="lib/isopodlogic.js"></script>
 <script src="isobreed.js"></script>
+<script src="lib/appkit.js"></script>
 <script src="isolayout.js"></script>
 <script src="isoguide.js"></script>
 <script src="isoarrive.js"></script>

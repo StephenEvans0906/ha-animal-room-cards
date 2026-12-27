@@ -171,7 +171,7 @@ function serve() {
     const srv = http.createServer((q, r) => {
       let p = decodeURIComponent(q.url.split("?")[0]); if (p === "/") p = "/index.html";
       if (p === "/build.json") { r.writeHead(200, { "content-type": "application/json" }); return r.end(JSON.stringify({ number: 1, commit: "0000000", date: "2026-12-20" })); }
-      const file = p.startsWith("/card/") ? path.join(ROOT, "cards", path.basename(p)) : path.join(WWW, path.normalize(p));
+      const file = p === "/card/appkit.js" ? path.join(ROOT, "apps/shared/appkit.js") : p.startsWith("/card/") ? path.join(ROOT, "cards", path.basename(p)) : path.join(WWW, path.normalize(p));
       fs.readFile(file, (e, d) => { if (e) { r.writeHead(404); return r.end("no"); } r.writeHead(200, { "content-type": TYPES[path.extname(p)] || "text/plain" }); r.end(d); });
     });
     srv.listen(0, "127.0.0.1", () => res(srv));
@@ -207,8 +207,10 @@ async function addPhotos(page, skip = []) {
   if (bad.length) throw new Error("Photos: " + bad.join("; "));
 }
 
-async function openApp(browser, url, { photos = true, noPhoto = [] } = {}) {
-  const ctx = await browser.newContext({ viewport: VIEW, deviceScaleFactor: DPR, hasTouch: true, isMobile: true, timezoneId: TZ, colorScheme: "dark", locale: "en-US" });
+// (view, dpr, init: a test's own phone size, scale and first script, e.g. test/kit-rig.js)
+async function openApp(browser, url, { photos = true, noPhoto = [], view = VIEW, dpr = DPR, init = null } = {}) {
+  const ctx = await browser.newContext({ viewport: view, deviceScaleFactor: dpr, hasTouch: true, isMobile: true, timezoneId: TZ, colorScheme: "dark", locale: "en-US" });
+  if (init) await ctx.addInitScript(init);
   // a pretend Capacitor shell, just enough for the app to start (no network, no Home Assistant)
   await ctx.addInitScript(() => {
     try { window.localStorage.setItem("fishroom/pref.moneyTile", "small"); window.localStorage.setItem("fishroom/pref.tipsSeen", "1"); } catch (e) {} // Main Page: Money On The Main Page = Small; Quick Tips already seen

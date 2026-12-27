@@ -47,7 +47,7 @@ if (fs.existsSync(src)) {
 // which the Vet Sheet (www/rvet.js) also lays its pages out with
 // and Siphon's spreadsheet reader app/www/importer.js, which Import A Spreadsheet (www/rimport.js) reads files with
 // and the store update check and What's New (app/www/appupdate.js, shared with Siphon and Leaflitter)
-for (const [from, to] of [['app/www/sitter.js', 'sitter.js'], ['cards/journal.js', 'journal.js'], ['app/www/importer.js', 'importer.js'], ['app/www/appupdate.js', 'appupdate.js']]) {
+for (const [from, to] of [['app/www/sitter.js', 'sitter.js'], ['cards/journal.js', 'journal.js'], ['app/www/importer.js', 'importer.js'], ['app/www/appupdate.js', 'appupdate.js'], ['apps/shared/appkit.js', 'appkit.js']]) {
   const p = path.join(root, '..', '..', from);
   if (!fs.existsSync(p)) { console.error(from + ' not found'); process.exit(1); }
   fs.copyFileSync(p, path.join(www, to));

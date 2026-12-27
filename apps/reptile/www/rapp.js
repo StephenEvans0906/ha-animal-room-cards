@@ -2617,6 +2617,7 @@
     return false;
   }
   W.__reptileBack = back;
+  W.__reptileToast = toast; // (the app kit tests show a toast with it: test/kit-rig.js)
   $("toastact").addEventListener("click", () => { const f = undoFn; undoFn = null; $("toast").classList.add("hidden"); if (f) f(); });
   if ($("toastgo")) $("toastgo").addEventListener("click", () => { const f = goFn; goFn = null; $("toast").classList.add("hidden"); if (f) f(); });
 

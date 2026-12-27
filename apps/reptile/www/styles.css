@@ -5,6 +5,10 @@
   --il: max(env(safe-area-inset-left, 0px), var(--sal, 0px)); --ir: max(env(safe-area-inset-right, 0px), var(--sar, 0px));
   --bg: #06140a; --card: #0d2013; --card2: #112918; --line: #1e4129; --ink: #f6eadb; --soft: #8ca995; --accent: #f0a344;
   --sand: #ecc58c; --ok: #93b46c; --warn: #e8a640; --late: #dc664d; --blue: #6f9bd1; --navh: 64px;
+  /* the shared app kit's palette (apps/shared/appkit.js) */
+  --k-bg: #06140a; --k-surface: #0d2013; --k-surface-2: #112918; --k-surface-3: #173822; --k-line: #1e4129; --k-ink: #f6eadb; --k-muted: #8ca995;
+  --k-accent: #f0a344; --k-on-accent: #1f1004; --k-accent-soft: rgba(240,163,68,.18); --k-title: #ecc58c; --k-warn: #e8a640; --k-late: #dc664d; --k-ok: #93b46c;
+  --k-font-display: Georgia, "Iowan Old Style", "Palatino Linotype", serif; --k-display-weight: 600;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }

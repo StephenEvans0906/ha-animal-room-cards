@@ -199,6 +199,7 @@
     if (APPL) card.style.setProperty("--navh", document.body.style.getPropertyValue("--navh") || "80px");
     $("cardhost").appendChild(card);
     card.hass = local.hass;
+    if (window.APPKIT && card.shadowRoot) window.APPKIT.mount(card.shadowRoot); // (the shared app kit: apps/shared/appkit.js)
     setTimeout(proFollow, 600); // (Pro ended while the app was closed: asked once the tanks are drawn)
     return true;
   }
