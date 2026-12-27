@@ -102,7 +102,8 @@ async function boot(lists, { without = [] } = {}) {
     const h = await boot({ tanks: [rec("Old", { id: "o", name: "Old", group: "Fish", size: "20g" }), rec("Odd", { id: "d", name: "Odd", group: "Fish", size: "the big one" }), rec("Box", { id: "b", name: "Box", group: "Fish", size: "24 x 12 x 16\"" })] });
     const edit = async (name) => { await h.open(name); h.$("editbtn").click(); await tick(); };
     await edit("Old"); assert.strictEqual(h.$("ed_volume").value, "20"); assert.ok(!h.$("ed_volumeUnit"), "gallons (the only unit)");
-    h.$("edsave").click(); await tick(80); assert.strictEqual(h.tankByName("Old").size, "20 gal"); assert.strictEqual(h.tankByName("Old").volume, 20);
+    // (D9, test3153: a save with no change writes nothing, so the text stays as typed and is read again each time)
+    h.$("edsave").click(); await tick(80); assert.strictEqual(h.last(), "No Changes"); assert.strictEqual(h.tankByName("Old").size, "20g"); assert.strictEqual(h.tankByName("Old").volume, undefined);
     h.R.getElementById("close")?.click(); await tick();
     await edit("Box"); assert.deepStrictEqual([h.$("ed_dimL").value, h.$("ed_dimW").value, h.$("ed_dimH").value], ["24", "12", "16"]);
     h.R.getElementById("edcancel").click(); await tick(); h.R.getElementById("close")?.click(); await tick();

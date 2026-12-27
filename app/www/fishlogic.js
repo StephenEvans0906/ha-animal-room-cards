@@ -449,6 +449,14 @@
   }
 
   // ---------- script.fish_tank_update ----------
+  // a tank's id, made from its name; a name with no a-z or 0-9 still gets one, and no two tanks share an id
+  function makeTankId(tankItems, nm, now) {
+    const base = str(nm).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || `tank-${now.toString(36)}`;
+    const ids = new Set(tankItems.map((i) => str((parse(i.description) || {}).id).toLowerCase()));
+    let newId = base;
+    for (let k = 2; ids.has(newId); k++) newId = `${base}-${k}`;
+    return newId;
+  }
   function fishTankUpdate(lists, args = {}, opts = {}) {
     const now = opts.now != null ? opts.now : Date.now();
     const a = args || {};
@@ -463,10 +471,7 @@
       { const c = checkTankChanges(ch, null); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; ch = c.ch; }
       if (nameTaken(nm, null)) return { result: { ok: false, error: `${nm} already exists` }, ops: [] };
       // the id comes from the name; a name with no a-z or 0-9 still gets one, and no two tanks share an id
-      const base = nm.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || `tank-${now.toString(36)}`;
-      const ids = new Set(tankItems.map((i) => str((parse(i.description) || {}).id).toLowerCase()));
-      let newId = base;
-      for (let k = 2; ids.has(newId); k++) newId = `${base}-${k}`;
+      const newId = makeTankId(tankItems, nm, now);
       // every initial setting is stamped (as script.fish_tank_update does), so a sync can tell a later change of it from this
       const rec = fieldStamp({}, { group: "Fish", wcDays: 30, order: 50, ...ch, id: newId, name: nm, updated: now, v: DATA_VERSION }, now);
       return { result: { ok: true, summary: `Added ${nm}`, id: newId }, ops: [{ op: "add", list: "tanks", summary: nm, description: JSON.stringify(rec) }] };
@@ -480,7 +485,9 @@
     const newname = str(ch.name || it.summary).trim();
     if (ch.name && cleanName(newname) === "") return { result: { ok: false, error: "Give the tank a name" }, ops: [] };
     if (ch.name && nameTaken(newname, it)) return { result: { ok: false, error: `${newname} already exists` }, ops: [] };
-    const merged = { ...old, ...ch, id: old.id, name: newname, updated: now, v: DATA_VERSION };
+    // a tank saved without an id (an older or hand-made record) gets one here, so its entries land on it (D9, test3157)
+    const hasId = old.id != null && str(old.id).trim() !== "";
+    const merged = { ...old, ...ch, id: hasId ? old.id : makeTankId(tankItems, newname, now), name: newname, updated: now, v: DATA_VERSION };
     // a gear piece renamed in Edit Tank (renamedFrom, not stored): its Filter Clean entries on this tank take the new name (what,
     // the summary and the fx.gear key), in the same save, so its dates, Undo and Delete still find it
     const logOps = [];
