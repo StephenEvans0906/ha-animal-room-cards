@@ -108,7 +108,9 @@
   // the shared app kit (apps/shared/appkit.js, when the app loads it): the card's primary buttons are its 48px pills
   // (primary / alt = secondary) and a log row's Edit / Delete its quiet round icon buttons
   const kitClasses = (part) => !window.APPKIT ? part : window.APPKIT.lineBtns(part)
-    .replace(/(<button\b[^>]*?\bclass=")primary( alt)?(?=[ "])/g, (m, a, alt) => `${a}k-btn ${alt ? "sec" : "pri"} primary${alt || ""}`);
+    .replace(/(<button\b[^>]*?\bclass=")primary( alt)?(?=[ "])/g, (m, a, alt) => `${a}k-btn ${alt ? "sec" : "pri"} primary${alt || ""}`)
+    // Money as a tab: its popup's header is the kit's bar too (the mark, the title, no ring when focus moves to it)
+    .replace(/(<div class="overlay apptab" id="ov"><div class="modal mmodal"[^>]*>)<div class="mhead"><div class="mtitle" id="mtitle"/, (m, a) => `${a}<div class="mhead k-bar">${MARK.replace('class="mark"', 'class="mark k-bar-logo"')}<div class="mtitle k-title" id="mtitle"`);
   function deEmoji(html) {
     return String(html).split(/(<textarea\b[^>]*>[\s\S]*?<\/textarea>)/).map((part, i) => (i % 2 ? part
       : kitClasses(part).replace(ORE, "$1").replace(ERE, (m, open, e) => (chrome(open) ? `${open}${ic(EMOJI[e] || EMOJI[e.replace(/\uFE0F/g, "")] || "note", 20, "ie")}` : m))
@@ -148,6 +150,7 @@ button.link, button.del, button.x, .phbtn, .infob, button.primary.small, button.
 /* the plain Due First line keeps the text color (the label rule above matched it too; R8) */ .kv span.duebig { color: inherit; }
 .small { font-size: var(--fs-c); }
 button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--a-ac); outline-offset: 2px; }
+/* a heading the app moves focus to (a popup's or page's title) shows no ring: the shared kit's rule (AUDIT.md item 15) */ .mtitle[tabindex="-1"]:focus, h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, [role=heading][tabindex="-1"]:focus { outline: none; }
 .sect { color: var(--a-tx); letter-spacing: 0; text-transform: none; font-size: var(--fs-l); font-weight: 600; margin: var(--sp5) 4px var(--sp2); }
 .sect2 { color: var(--a-tx); border-bottom: 0; font-size: var(--fs-h); font-weight: 600; letter-spacing: 0; margin: var(--sp5) 0 var(--sp3); padding: 0 4px; }
 .kv { border-bottom: 1px solid var(--a-line); padding: 12px 4px; }
@@ -186,6 +189,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .overlay.apptab { bottom: var(--navh, 80px) !important; z-index: 990 !important; } /* (under the bottom bar, which always draws on top) */
 .overlay.apptab #close { display: none; }
 .overlay.apptab .modal > .mhead { padding-left: var(--sp4); }
+.overlay.apptab .modal > .mhead.k-bar { min-height: calc(64px + var(--it)); padding-right: calc(8px + var(--ir)); } /* (the shared kit's bar: 64 + the status bar, as on the other tabs) */
 .overlay.apptab .modal { padding-bottom: 104px !important; } /* (the last row scrolls clear of + Add) */
 /* Money's rows of tabs never cut a word: at large text they scroll sideways (audit: "Categ…") */
 .msubtabs { overflow-x: auto; scrollbar-width: none; }

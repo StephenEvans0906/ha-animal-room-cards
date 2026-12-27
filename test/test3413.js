@@ -16,6 +16,7 @@ const assert = require("assert");
       for (const scr of ["main", "today"]) {
         if (scr === "today") await h.click(TODAY[app], 800);
         const bar = await h.k(".k-bar"), logo = await h.k(".k-bar .k-bar-logo"), title = await h.k(".k-bar .k-title"), btns = await h.kAll(".k-bar .k-hbtn");
+        const allBtns = await h.kAll(".k-bar button"); // (the rightmost: Leaflitter's Today ends with its Tend All pill)
         assert.ok(bar && logo && title, `${app} ${scr}: a .k-bar with the logo and a .k-title`);
         assert.ok(btns.length >= 1, `${app} ${scr}: header buttons are .k-hbtn`);
         assert.strictEqual(bar.borderBottom, "0px", `${app} ${scr}: no hard line under the bar`);
@@ -28,7 +29,7 @@ const assert = require("assert");
         // focus moved to the heading by the app: no ring
         const ring = await h.deep(".k-bar .k-title", "e.setAttribute('tabindex', e.getAttribute('tabindex') || '-1'); e.focus(); const c = getComputedStyle(e); return c.outlineStyle + ' ' + c.outlineWidth");
         assert.ok(/^none|0px$/.test(ring), `${app} ${scr}: no focus ring on the heading (${ring})`);
-        got[scr][app] = { bar, logo, title, hb: btns[0], last: btns[btns.length - 1] };
+        got[scr][app] = { bar, logo, title, hb: btns[0], last: allBtns.sort((a, b) => a.x - b.x)[allBtns.length - 1] };
       }
       assert.deepStrictEqual(h.errors, [], `${app}: no page errors`);
     }
