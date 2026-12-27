@@ -233,3 +233,32 @@ only its name (✓ since Last kept, kind/note/brand/id kept, swaps and duplicate
 Animals and Edit Animal save with older long names; Leaflitter Edit Entry never deletes untouched fields and a Category
 change can't bypass the line check. Then hunt the four classes again. End with the release blockers line and a plain
 GO / NO-GO for starting the Google Play closed test of Corkbark and of Leaflitter on this build.
+
+## R11. The release test: everything, on the new shared look
+
+This is the last big round before Corkbark and Leaflitter go to Apple (TestFlight and App Review) and to Google Play
+closed testing, and before Siphon's halfway beta update and iPhone 1.0.2, all from one build. The owner wants it massive:
+everything that makes sense. Budget: about 70 credit (the owner has about 100 until Thursday; keep about 30 back).
+What changed since R10: the shared look in all three apps (apps/shared/appkit.js; docs/design/ecosystem/AUDIT.md and the
+round-a/b/c pictures), the R10 blocker fixes, and the iPhone release prep (codemagic.yaml, scripts/roomapp-ios/,
+store/ios-corkbark/, store/ios-leaflitter/, iPhone wording in the billing files).
+
+Run five parts in parallel, each on its own clean worktree, plus your own confirm/ of every blocker:
+- **S, C, L (one per app, with its dashboard card):** re-run every repro from D9 through R10 (all parts and confirm/),
+  hunt the four classes again, and walk EVERY flow on the new look in jsdom: add, edit, delete and undo every kind of item
+  and log entry; every form's Cancel, Save and validation message; toasts confirm every action; Today ✓/Done; search;
+  List / Photo Cards; Money (month switcher, tiles, Purchase, Sale, chart, Breakdown, See All Money); the detail page;
+  More and the ⋮ menu; every empty state; Pro locks and the free limits (Siphon 3 tanks, Corkbark 5 animals, Leaflitter
+  3 colonies); backup, Restore and Hand Over; the sitter sheet and trips. Anything that worked on R10 and doesn't now is a
+  blocker.
+- **U (upgrades and sync):** upgrade from every earlier build (including 2dc9f773 and the R10 fix build) to this one
+  with nothing lost, view preferences included; two-phone sync; no-change saves write nothing; app and card readers agree.
+- **K (the new look, new this round):** check the three apps actually match: the same kit parts, sizes, tap targets
+  (48px), fonts, spacing and colors via --k-* tokens only; every button has an accessible name; nothing overlaps the
+  tab bar, + Log, the toast or the safe areas; large text (2×) doesn't break the tab bar, headers or sheets. Also review the
+  iPhone builds' text: no "Google Play", "Play Store" or Android wording on iPhone, and the store kits fit Apple's limits.
+- Re-check Duet's R10 backlog (new findings 4-16) and say which are still open.
+
+Browser tests and screen pictures are covered by the build session; say "covered by the build session" for those.
+End with the release blockers line, then a plain GO / NO-GO for each: Corkbark to Apple and Google Play, Leaflitter to
+Apple and Google Play, and Siphon's beta update and iPhone 1.0.2.

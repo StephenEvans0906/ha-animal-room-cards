@@ -38,6 +38,7 @@ Claude updates this queue after each report.
 
 | Item | Prompt | Status |
 |---|---|---|
+| R11. The release test: everything, on the new shared look (massive) | docs/duet-campaign3.md, section R11 | ⏸ wait for the merged look build |
 | R10. Re-check the R9 fixes and give the closed-test go/no-go for Corkbark and Leaflitter | docs/duet-campaign3.md, section R10 | ✅ 2026-12-27: NO-GO both (3 blockers); fixed: Duet's 3 blocker repros pass on the merged code (only the repro's own '?' line check and the zero-width Category, new finding 15, still print ✗); closed tests wait for the new look + R11 (owner) |
 | R9. Re-check the R8 fixes (Corkbark gear blockers first), and hunt each class again | docs/duet-campaign3.md, section R9 | ✅ 2026-12-27, fixed in 2dc9f773; closed test: yes with caveats |
 | R8. Re-check the R7 fixes (and the Due First colors), and hunt each class again | docs/duet-campaign3.md, section R8 | ✅ 2026-12-27, fixed |
