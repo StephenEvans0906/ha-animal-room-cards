@@ -38,7 +38,8 @@ Claude updates this queue after each report.
 
 | Item | Prompt | Status |
 |---|---|---|
-| R6. Re-check D9, and hunt each problem's whole class | docs/duet-campaign3.md, section R6 | ready (D9 fix build is green: Siphon apk #200, Corkbark #31, Leaflitter #33, commit 66587a23) |
+| R7. Re-check the R6 fixes (and the Due-first rows), and hunt each class again | docs/duet-campaign3.md, section R7 | ⏸ wait for the R6 fix build |
+| R6. Re-check D9, and hunt each problem's whole class | docs/duet-campaign3.md, section R6 | ✅ 2026-12-27, fixing (4 helpers) |
 | D9. Every field takes only what works, old data, upgrades from the first release | docs/duet-campaign3.md, section D9 | ✅ 2026-12-27, fixing (4 helpers) |
 | R5. Re-check the D1–D8 fixes, plus Maintenance Days | docs/duet-campaign3.md, section R5 | ✅ 2026-12-26, fixed |
 | D1. New data survives everything (all 3 apps) | docs/duet-campaign3.md, section D1 | ✅ 2026-12-26, fixed |

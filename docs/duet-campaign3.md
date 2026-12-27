@@ -204,3 +204,10 @@ Then, because Stephen asked that every fix be checked for the whole class it bel
 - **Saves that change what wasn't touched:** any Edit screen whose no-change save writes anything.
 - **Junk that gets through:** any box, voice script copy or importer column that stores something a feature can't use.
 List every case found, with the file and line. End with "Release blockers: none" or the list.
+
+## R7. Re-check the R6 fixes, and hunt each class again
+
+Test the latest `main`. Re-run every repro from reports/2026-12-27-R6 (all parts and confirm/) and give a table: finding → fixed / still broken / changed on purpose (check against AGENTS.md).
+Then hunt the same four classes again in all three apps and the dashboard cards (competing inputs, two readers for one value, saves that change what wasn't touched, junk that gets through), listing every new case with file and line.
+Also check the new "Due first" schedule rows in all three apps: the big line is the due status (Due In / Due Today / Overdue, colored by urgency), the small line says what was last done and the schedule, rows with two actions name which one is due, and rows with no schedule still lead with when it was last done.
+End with "Release blockers: none" or the list.
