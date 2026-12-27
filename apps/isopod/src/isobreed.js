@@ -199,11 +199,17 @@
       <div class="muted" style="margin:-2px 0 8px">${c.n != null ? `About ${fmtN(c.n)} In ${esc(b.summary)} Now` : `${esc(b.summary)} Isn't Counted Yet, So Its Count Won't Change`}</div>
       <div class="iso-chips" role="radiogroup" aria-label="What Happened">${WHY.map(([k, ic, t]) => `<button role="radio" aria-checked="${k === why}" class="${k === why ? "on" : ""}" data-cuwhy="${k}">${ic} ${t}</button>`).join("")}</div>
       <div class="row2" style="margin-top:8px"><label>How Many<input id="cu_qty" inputmode="numeric" placeholder="10" value="${esc(f.qty || "")}"></label>${c.n != null ? `<button class="iso-btn" id="cu_all" style="align-self:end">All ${fmtN(c.n)}</button>` : "<span></span>"}</div>
-      ${why === "Sold" ? `<div class="row2"><label>Price $ (Optional)<input id="cu_price" inputmode="decimal" placeholder="35" value="${esc(f.price || "")}"></label><label>Buyer (Optional)<input id="cu_who" maxlength="60" placeholder="Local Expo" value="${esc(f.who || "")}"></label></div>` : ""}
+      ${why === "Sold" ? `<div class="row2"><label>Total Price $ (Optional)<input id="cu_price" inputmode="decimal" placeholder="35" value="${esc(f.price || "")}"></label><label>Buyer (Optional)<input id="cu_who" maxlength="60" placeholder="Local Expo" value="${esc(f.who || "")}"></label></div><div class="muted small" id="cu_each" aria-live="polite">${esc(cullEach(f.qty, f.price))}</div>` : ""}
       ${why === "Gave Away" ? `<label>To (Optional)<input id="cu_who" maxlength="60" placeholder="A Friend" value="${esc(f.who || "")}"></label>` : ""}
       <label>Note (Optional)<input id="cu_note" maxlength="120" placeholder="${why === "Culled" ? "Off-Color, Small" : "Optional"}" value="${esc(f.note || "")}"></label>
       ${c.n != null ? `<label class="iso-check"><input type="checkbox" id="cu_arch" ${f.arch != null ? (f.arch ? "checked" : "") : all ? "checked" : ""}> Archive ${esc(b.summary)} When It's Empty</label>` : ""}
       <button class="primary wide" id="cu_go" ${s.isoBusy ? "disabled" : ""}>${s.isoBusy ? "⏳ Saving…" : "Save"}</button>`);
+  }
+  // the Sale form's "= $x each" under the total (R6: the price is the total for all of them, as on the Sale form)
+  function cullEach(qty, price) {
+    const q = wholeNum(qty || ""), p = String(price || "").trim(), m = L().moneyNum ? L().moneyNum(p) : p;
+    if (!(q > 1) || p === "" || (L().moneyErr && L().moneyErr(p, "Price")) || !/^\d+(\.\d{1,2})?$/.test(m)) return "";
+    return +m === 0 ? "Free" : `= ${money(Math.round((+m / q) * 100) / 100)} each`;
   }
   function cullKeep(card) {
     const s = card._state, r = card.shadowRoot, g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : undefined);
@@ -216,9 +222,9 @@
     cullKeep(card);
     const f = s.isoCull;
     let why = WHY.some((w) => w[0] === f.why) ? f.why : "Sold";
-    // a $0 sale is a gift (the log script keeps no $0 price, so it would read "No Price"): logged as Gave Away
+    // a $0 sale stays a Sold of $0 (Free), as the Sale form saves it: Money and the Buyer Book count it the same way (R6;
+    // isopod_log keeps a $0 price since D9)
     const freeSale = why === "Sold" && !!f.price && /^\$?\s*0+(\.0+)?$/.test(String(f.price).trim());
-    if (freeSale) why = "Gave Away";
     const b = liveBins(card).find((x) => x.summary === f.bin);
     if (!b) { card._refuse("Pick The Colony"); return; }
     const q = wholeNum(f.qty || "");
@@ -254,7 +260,7 @@
     Object.assign(s, { isoTool: null, isoCull: null });
     const verb = { Sold: "Sold", Culled: "Culled", "Gave Away": "Gave Away", Died: "Logged Loss Of" }[why];
     const now = s.isoCullNow;
-    const msg = `✅ ${verb} ${fmtN(q)} ${b.summary}${why === "Sold" && price ? ` · ${money(+price)}` : ""}${freeSale ? " (Free)" : ""}${now != null ? ` · Count Now ${fmtN(now)}` : " · Count Not Changed (Not Counted Yet)"}${archived ? " · Archived" : ""}${archErr ? ` · ⚠️ Not Archived: ${archErr}` : ""}${fix.err ? ` · ⚠️ ${fix.err}` : ""}`;
+    const msg = `✅ ${verb} ${fmtN(q)} ${b.summary}${why === "Sold" && price && !freeSale ? ` · ${money(+price)}` : ""}${freeSale ? " · $0 (Free)" : ""}${now != null ? ` · Count Now ${fmtN(now)}` : " · Count Not Changed (Not Counted Yet)"}${archived ? " · Archived" : ""}${archErr ? ` · ⚠️ Not Archived: ${archErr}` : ""}${fix.err ? ` · ⚠️ ${fix.err}` : ""}`;
     const wasStatus = s.isoCullWas || "completed";
     card._toastUndo(msg, I_LOG, res.id, archived ? async () => {
       try {
@@ -361,7 +367,7 @@
     const setQty = (v) => { const el = card.shadowRoot.getElementById("cu_qty"); if (el) el.value = v; const a = card.shadowRoot.getElementById("cu_arch"); if (a) a.checked = !!s.isoCull.arch; };
     r.getElementById("cu_bin")?.addEventListener("change", () => { cullKeep(card); s.isoCull.qty = ""; s.isoCull.arch = undefined; card._render(); setQty(""); });
     r.getElementById("cu_all")?.addEventListener("click", () => { cullKeep(card); const b = liveBins(card).find((x) => x.summary === s.isoCull.bin); const c = b ? countOf(b) : { n: null }; if (c.n != null) { s.isoCull.qty = String(c.n); s.isoCull.arch = true; } card._render(); setQty(s.isoCull.qty || ""); });
-    ["cu_qty", "cu_price", "cu_who", "cu_note"].forEach((id) => r.getElementById(id)?.addEventListener("input", () => cullKeep(card)));
+    ["cu_qty", "cu_price", "cu_who", "cu_note"].forEach((id) => r.getElementById(id)?.addEventListener("input", () => { cullKeep(card); const e = r.getElementById("cu_each"); if (e) e.textContent = cullEach(s.isoCull.qty, s.isoCull.price); }));
     r.getElementById("cu_arch")?.addEventListener("change", () => cullKeep(card));
     r.getElementById("cu_go")?.addEventListener("click", () => cullSave(card));
     r.querySelectorAll("[data-isosyr]").forEach((el) => el.addEventListener("click", () => { s.isoSalesYr = el.dataset.isosyr; s.isoSalesN = 30; card._render(); }));

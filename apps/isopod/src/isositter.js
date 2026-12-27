@@ -21,22 +21,13 @@
   const localDay = (t = new Date()) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   const today = () => (W.ARC && W.ARC.todayStr ? W.ARC.todayStr() : localDay());
   const careIso = (v) => (W.IsopodLogic && W.IsopodLogic.careIso ? W.IsopodLogic.careIso(v) : /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : "");
-  // "added" is YYYY-MM-DD or "Dec 10, 2026"
-  const addedIso = (v) => {
-    const t = String(v || "").trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
-    const m = t.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4})$/); if (!m) return "";
-    const mo = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(m[1].toLowerCase());
-    return mo < 0 ? "" : `${m[3]}-${String(mo + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}`;
-  };
+  // "added" as the card reads it (careIso: YYYY-MM-DD, "Dec 10, 2026", "12/01/2026", "2026/12/01", the yearless "Dec 7"; R6)
+  const addedIso = (v) => careIso(v);
 
   // ---------- the schedules: the same rule as the card's dueOf (cards/isopod-room-card.js; test1455 checks they agree) ----------
+  // (R6: one reader, IsopodLogic.schedEvery, the card's own: "every 3 days", "10 days", "21 days" read as the card reads them)
   const SCHED = { mist: ["last_care", 7], protein: ["protein", 14], calcium: ["calcium", 30], topup: ["topup", 0] };
-  const every = (d, k) => {
-    const v = d && d.every && typeof d.every === "object" ? d.every[k] : undefined;
-    if (v !== undefined && v !== null && v !== "" && isFinite(+v)) return Math.max(0, Math.round(+v));
-    if (d && d.kind === "springtail" && (k === "protein" || k === "calcium")) return 0;
-    return k === "mist" && /twice/i.test(String((d && d.care && d.care.mist_schedule) || "")) ? 3 : SCHED[k] ? SCHED[k][1] : 0;
-  };
+  const every = (d, k) => (W.IsopodLogic && W.IsopodLogic.schedEvery ? W.IsopodLogic.schedEvery(d, k) : SCHED[k] ? SCHED[k][1] : 0);
   // one schedule of a bin ({_d or description, status}) → null (none) or {every, last, next}
   const sched = (b, k, t = today()) => {
     const d = b._d || parse(b.description), n = every(d, k); if (!n) return null;
@@ -59,7 +50,7 @@
     return out;
   };
   // the keeper set this schedule themself (Edit Bin), rather than the app's default
-  const ownSched = (d, k) => { const v = d && d.every && typeof d.every === "object" ? d.every[k] : undefined; return v !== undefined && v !== null && v !== "" && isFinite(+v); };
+  const ownSched = (d, k) => !!(W.IsopodLogic && W.IsopodLogic.everyOf && W.IsopodLogic.everyOf(d, k) != null);
 
   // ---------- the adapter ----------
   const card = () => (A() && A().card) || null;
@@ -119,9 +110,10 @@
       const x = sched(b, k, t); if (x) it.tasks.push({ key: k, label: TASK[k][0], every: x.every, next: x.next, ...(x.snap && o.from ? { on: snapDays(x, o.from, o.to) } : {}), how: TASK[k][1], src: "you" });
     }
     // per-bin targets (stored on the bin when it was linked to the guide): the temperature in °F
-    if (d.tgt && Array.isArray(d.tgt.t) && d.tgt.t.length === 2 && d.tgt.t.every((v) => isFinite(+v))) it.temp = [+d.tgt.t[0], +d.tgt.t[1]];
+    // (one reader, IsopodLogic.tgtRange, R6: "70-80" text and the care card's "72-80°F" are ranges; ["", 80] or [80, 70] aren't)
+    const tr = W.IsopodLogic && W.IsopodLogic.tgtRange ? W.IsopodLogic.tgtRange(d) : null; if (tr) it.temp = tr;
     if (d.problem) it.callIf.push("The Mold Or Mites I Saw Come Back Or Spread");
-    if (d.quarantine && d.quarantine.since) it.donts.push("Don't Use The Same Spoon Or Mister In Other Bins (In Quarantine)");
+    if (W.IsopodLogic && W.IsopodLogic.quarOf && W.IsopodLogic.quarOf(d)) it.donts.push("Don't Use The Same Spoon Or Mister In Other Bins (In Quarantine)");
     // the care card fills gaps, labeled, while the guide's own words: what they eat, and how often to mist unless the keeper set it
     if (guideCard(care)) {
       if (care.diet) it.guide.push(`They eat: ${sentence(care.diet).replace(/^./, (c) => c.toLowerCase())}`);

@@ -57,6 +57,48 @@ const careIso = (v) => {
   const y = m[3] || (`${today.slice(0, 4)}-${md}` > today ? String(+today.slice(0, 4) - 1) : today.slice(0, 4));
   return `${y}-${md}`;
 };
+// ---------- one reader per bin value (R6: the card, Today, the Pet Sitter Sheet, the room check, Edit Bin and the popup all
+// read a bin's schedules, care targets and quarantine through these, never a copy of their own) ----------
+// a schedule as stored in every[k]: a number, or older text "14 days" / "every 14 days" / "3d" → 14 / 3; anything else
+// (blank, "1,5", "lots") → null (not set: the default applies)
+const everyOf = (d, k) => {
+  const v0 = d && d.every && typeof d.every === "object" ? d.every[k] : undefined;
+  const v = typeof v0 === "string" ? v0.trim().replace(/^every\s+/i, "").replace(/\s*d(ays?)?\.?$/i, "") : v0;
+  return v !== undefined && v !== null && v !== "" && typeof v !== "boolean" && isFinite(+v) ? Math.max(0, Math.round(+v)) : null;
+};
+// the days a schedule runs every: the bin's own (everyOf), else the default (mist 7, protein 14, calcium 30, top-up none;
+// a springtail culture has no protein or calcium; a care card that says twice a week mists every 3 days). 0 = none
+const SCHED_DEF = { mist: 7, protein: 14, calcium: 30, topup: 0 };
+const schedEvery = (d, k) => {
+  const own = everyOf(d, k); if (own != null) return own;
+  if (d && d.kind === "springtail" && (k === "protein" || k === "calcium")) return 0;
+  return k === "mist" && /twice/i.test(String((d && d.care && d.care.mist_schedule) || "")) ? 3 : SCHED_DEF[k] || 0;
+};
+// a bin's °F range for the room check, the popup's Care Targets and the Pet Sitter Sheet: tgt.t [lo, hi] (two numbers, lo ≤ hi,
+// 40 to 100 °F like Edit Bin's boxes), or older text that plainly is one: tgt.t "70-80", or (no tgt.t at all) the care card's
+// temperature "72-80°F is ideal…" (its first range in °F). ["", 80], [80, 70] or [150, 200] are no range. → [lo, hi] or null
+const tgtTxt = (s, needF) => { const m = String(s || "").match(needF ? /(\d{2,3})\s*(?:-|–|to)\s*(\d{2,3})\s*°?\s*F\b/i : /^\s*(\d{2,3})\s*(?:-|–|to)\s*(\d{2,3})\s*(?:°?\s*F)?\s*$/i); return m && +m[1] <= +m[2] && +m[1] >= 40 && +m[2] <= 100 ? [+m[1], +m[2]] : null; };
+const tgtRange = (d) => {
+  const o = d && typeof d === "object" ? d : {}, t = o.tgt && typeof o.tgt === "object" ? o.tgt.t : undefined;
+  const num = (v) => (typeof v === "number" || (typeof v === "string" && v.trim() !== "")) && isFinite(+v) ? +v : NaN;
+  if (Array.isArray(t)) { const a = num(t[0]), z = num(t[1]); return t.length === 2 && a <= z && a >= 40 && z <= 100 ? [a, z] : null; }
+  if (typeof t === "string" && t.trim()) return tgtTxt(t, false);
+  return t == null && o.care && typeof o.care.temperature === "string" ? tgtTxt(o.care.temperature, true) : null;
+};
+// a bin's moisture target: "dry" | "medium" | "humid" (case and spaces ignored: "Humid" is humid), else "" (none, or text
+// such as "wet" that isn't one of the three: kept as stored, never shown as a choice it isn't)
+const MOISTS = ["dry", "medium", "humid"];
+const moistOf = (v) => { const t = String(v == null ? "" : v).trim().toLowerCase(); return MOISTS.includes(t) ? t : ""; };
+// quarantine {since, days}: on when since reads as a date (careIso: "2026-12-20", "12/20/2026", "Dec 20"), for its days
+// (28 when blank or not a number) → {since (YYYY-MM-DD), days, end} or null. The tile, the popup, Edit Bin's tick, the
+// Pet Sitter Sheet, the Available List, the Quarantine filter and "Quarantine Done" all use this one rule.
+const quarOf = (d) => {
+  const q = d && typeof d === "object" ? d.quarantine : null;
+  if (!q || typeof q !== "object") return null;
+  const since = careIso(q.since); if (!since) return null;
+  const n = countParse(q.days).n, days = n > 0 ? n : 28;
+  return { since, days, end: addDays(since, days) };
+};
 // ---------- the bin rules: what the log says a bin's dates, tended check, problem and count are ----------
 // script.isopod_log does the same for each new entry (dates only move forward and are YYYY-MM-DD; a Misted & Fed checks the
 // bin off only when dated this week; each entry keeps fx, the bin's values it replaced). The card uses these rules after a
@@ -72,7 +114,8 @@ const buyCounts = (d) => d.event === "Bought" && !d.noCount && !!d.fx && typeof 
 // a Count Update dated before the bin was added says nothing about this bin: it stays in the log and the count is left alone
 const preAdded = (d, added) => d.event === "Count Update" && String(d.date || "") < careIso(added);
 const evSk = (d) => (isFinite(+d.sortKey) && +d.sortKey ? +d.sortKey : d.date ? dnum(d.date) : 0);
-const subQty = (d) => { const t = String(d.qty ?? "").trim(); return /^\d+$/.test(t) ? +t : null; };
+// (a stored How Many is read with the one quantity reader: "1,000" is a thousand, as Money counts it; R6 U10)
+const subQty = (d) => (String(d.qty ?? "").trim() === "" ? null : countParse(d.qty).n);
 const IsoLogic = {
   // the bin's JSON entries, oldest first
   ents(items, name) {
@@ -252,6 +295,8 @@ const inputErr = (ev, q, input, today) => {
       if (c.n > 100000) return "Count Must Be 0 To 100,000";
     } else {
       const e = ev === "Treatment" ? wholeErr(q, "Days", 1, 3650) : wholeErr(q, "How Many"); if (e) return e;
+      // (R6: a Sold, Traded, Loss or Split of 0 moves nothing; the forms refuse it with these words)
+      if (["Sold", "Traded", "Loss", "Split", "Split In"].includes(ev) && wholeNum(q) === 0) return "How Many Must Be At Least 1";
     }
   }
   const dt = String(input.date == null ? "" : input.date).trim();
@@ -356,6 +401,75 @@ const isoLog = (bin, input, opts = {}) => {
   // a bin it changed is stamped too
   if (JSON.stringify(out) !== JSON.stringify(old)) out = { ...out, updated: now, v: out.v || 1 };
   return { ok: true, entry: e, summary, next: out, status };
+};
+
+// a bin's name needs a letter (R6: "🐛", "½" or "0" names no colony; the log files entries by the name). → "" or the refusal
+const binNameErr = (name) => (/\p{L}/u.test(String(name == null ? "" : name)) ? "" : "A Bin Name Needs A Letter, Like Dairy Cow B");
+// ---------- Restore From A Backup (R6): a value no form or isoLog would take is never stored ----------
+// list: "tanks" (bins) | "log" | "supplies"; d: the record. → [{k, said}] each value that can't be right ("Count -40",
+// "Date 2099-01-01"). Old text the forms can't read but that isn't wrong ("lots", "12.99 each", "Dec 7") passes: D9 keeps it.
+// Bins keep everything else (the bad values are left out); a log entry or supply with any is left out whole.
+const restoreJunk = (list, d, today = todayStr()) => {
+  const o = d && typeof d === "object" ? d : {}, out = [], bad = (k, said) => out.push({ k, said });
+  const show = (v) => { const t = String(v).trim(); return t.length > 24 ? `${t.slice(0, 24)}…` : t; };
+  const neg = (v) => (typeof v === "number" && v < 0) || (typeof v === "string" && /^\s*(\$\s*)?-\s*\d/.test(v));
+  const has = (v) => v != null && v !== "";
+  // a whole number from 0 to max (a How Many, a count); text with no number ("lots") passes
+  const qtyBad = (v, max = 100000) => has(v) && (neg(v) || (typeof v === "number" && !Number.isFinite(v)) || (countParse(v).n != null && countParse(v).n > max));
+  const moneyBad = (v) => has(v) && (neg(v) || (typeof v === "number" && !Number.isFinite(v)) || (priceOf(v) != null && priceOf(v) > 1000000));
+  // a date: an impossible one ("2026-02-30") or one ahead of today (2099) can't be right; text that isn't a date passes
+  const dateBad = (v, future = false) => { if (!has(v)) return false; const t = String(v).trim(); if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(t) && !careIso(t)) return true; if (/^\d{4}-\d{2}-\d{2}$/.test(t) && !realDate(t)) return true; const i = careIso(t); return !!i && !future && i > today; };
+  if (list === "tanks") {
+    if (qtyBad(o.count)) bad("count", `Count ${show(o.count)}`);
+    if (qtyBad(o.starterSize)) bad("starterSize", `Starter Size ${show(o.starterSize)}`);
+    if (moneyBad(o.starterPrice)) bad("starterPrice", `Starter Price ${show(o.starterPrice)}`);
+    for (const [k, w] of [["added", "Added"], ["last_care", "Misted & Fed"], ["protein", "Protein"], ["calcium", "Calcium"], ["mancae", "Mancae Spotted"], ["topup", "Top-Up"]]) if (dateBad(o[k])) bad(k, `${w} ${show(o[k])}`);
+    if (o.every && typeof o.every === "object") for (const k of Object.keys(SCHED_DEF)) { const v = o.every[k]; if (has(v) && (neg(v) || (everyOf(o, k) != null && everyOf(o, k) > 3650))) bad(`every.${k}`, `Every ${show(v)} Days`); }
+    if (o.tgt != null) {
+      const t = o.tgt && typeof o.tgt === "object" ? o.tgt : null;
+      if (!t) bad("tgt", `Care Targets ${show(o.tgt)}`);
+      else {
+        if (has(t.moist) && !moistOf(t.moist)) bad("tgt.moist", `Moisture ${show(t.moist)}`);
+        if (t.t != null && !tgtRange({ tgt: { t: t.t } })) bad("tgt.t", `Temperature ${show(Array.isArray(t.t) ? t.t.join("-") : t.t)}`);
+      }
+    }
+    if (o.quarantine != null) {
+      const q = o.quarantine && typeof o.quarantine === "object" ? o.quarantine : null;
+      if (!q || dateBad(q.since) || qtyBad(q.days, 3650)) bad("quarantine", `Quarantine ${q ? `Since ${show(q.since)} For ${show(q.days)} Days` : show(o.quarantine)}`);
+    }
+    if (o.sell != null) {
+      const sl = o.sell && typeof o.sell === "object" ? o.sell : null;
+      if (!sl) bad("sell", `Available List ${show(o.sell)}`);
+      else {
+        if (has(sl.size) && (qtyBad(sl.size) || countParse(sl.size).n == null || countParse(sl.size).n < 1)) bad("sell.size", `Starter Size ${show(sl.size)}`);
+        if (has(sl.price) && (moneyBad(sl.price) || priceOf(sl.price) == null)) bad("sell.price", `Available List Price ${show(sl.price)}`);
+      }
+    }
+    if (o.kind != null && o.kind !== "springtail" && o.kind !== "isopod" && o.kind !== "") bad("kind", `Kind ${show(o.kind)}`);
+    if (o.mixed != null && typeof o.mixed !== "boolean") bad("mixed", `Mixed ${show(o.mixed)}`);
+  } else if (list === "log" && o.type === "event") {
+    const max = o.event === "Treatment" ? 3650 : 100000;
+    if (qtyBad(o.qty, max)) bad("qty", `How Many ${show(o.qty)}`);
+    if (moneyBad(o.price)) bad("price", `Price ${show(o.price)}`);
+    if (moneyBad(o.fee)) bad("fee", `Fees ${show(o.fee)}`);
+    if (dateBad(o.date)) bad("date", `Date ${show(o.date)}`);
+  } else if (list === "supplies") {
+    if (has(o.qty) && (neg(o.qty) || (typeof o.qty === "number" && !(o.qty <= 100000)))) bad("qty", `On Hand ${show(o.qty)}`);
+    if (has(o.low) && (neg(o.low) || (typeof o.low === "number" && !(o.low <= 100000)))) bad("low", `Low At ${show(o.low)}`);
+    if (dateBad(o.expires, true)) bad("expires", `Expires ${show(o.expires)}`);
+    if (dateBad(o.prepared)) bad("prepared", `Prepared ${show(o.prepared)}`);
+  }
+  return out;
+};
+// a bin with its bad values left out (restoreJunk's keys; "every.mist" drops one schedule, "tgt.t" the range only)
+const restoreFix = (d, junk) => {
+  const n = { ...d };
+  for (const { k } of junk) {
+    const [a, b] = k.split(".");
+    if (b && n[a] && typeof n[a] === "object") { n[a] = { ...n[a] }; delete n[a][b]; if (!Object.keys(n[a]).length) delete n[a]; }
+    else { delete n[a]; if (a === "count") { delete n.countNote; delete n.countBase; } }
+  }
+  return n;
 };
 
 // ---------- one line per bin (Keep Lines Pure) ----------
@@ -557,7 +671,7 @@ const MAINT_WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // "Mon, Fri · Closest" (or "Off")
 const maintLabel = (set) => { const s = maintNorm(set); return maintOn(s) ? `${s.days.map((d) => MAINT_WD[d - 1]).join(", ")} · ${s.mode[0].toUpperCase()}${s.mode.slice(1)}` : "Off"; };
 
-const api = { badComma, moneyErr, moneyNum, priceOf, qtyOf, wholeNum, wholeErr, isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
+const api = { binNameErr, restoreJunk, restoreFix, everyOf, schedEvery, SCHED_DEF, tgtRange, moistOf, MOISTS, quarOf, badComma, moneyErr, moneyNum, priceOf, qtyOf, wholeNum, wholeErr, isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (root) root.IsopodLogic = api;
 })(typeof window !== "undefined" ? window : null);

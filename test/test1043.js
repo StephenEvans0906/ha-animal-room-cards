@@ -82,8 +82,9 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   check(boxes.includes("0 Due") && boxes.includes("1 Problem"), `Due leaves problems to their box (${boxes.join(" | ")})`);
   d.w.ARC.ISOBREED.open(d.card, "cull"); await tick(60);
   d.type("#cu_qty", "2"); d.type("#cu_price", "0"); await d.click("#cu_go", 500);
-  check(/Gave Away 2 A1 \(Free\)/.test(d.toast()), `a $0 sale is logged as a gift (${d.toast()})`);
+  // (R6 finding 39: a $0 sale stays a Sold of $0 (Free), as the Sale form saves it, so Money and the Buyer Book agree)
+  check(/Sold 2 A1 · \$0 \(Free\)/.test(d.toast()), `a $0 sale is logged as a free sale (${d.toast()})`);
   d.w.ARC.ISOBREED.open(d.card, "sales"); await tick(60);
-  check(/Trade/.test(d.$("#isotoolov").textContent) && !/No Price/.test(d.$("#isotoolov").textContent), "and the Sales Log lists it as a gift, not as No Price");
+  check(/Free/.test(d.$("#isotoolov").textContent) && !/No Price/.test(d.$("#isotoolov").textContent), `and the Sales Log lists it as Free, not as No Price (${d.$("#isotoolov").textContent.replace(/\s+/g, " ").slice(0, 300)})`);
   done("test1043");
 })().catch((e) => { console.error(e); process.exit(1); });

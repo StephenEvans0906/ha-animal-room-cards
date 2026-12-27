@@ -13,7 +13,7 @@ const LISTS = { tanks: [{ summary: "Dairy Cow", d: { id: "b1", added: "2026-12-0
   await a.tab("more");
   check(/Leaf Litter 2 bags/.test(row("Leaf Litter")), `row: ${row("Leaf Litter")}`);
   await a.click(btn("data-supused", "Leaf Litter"), 200);
-  check(sup("Leaf Litter").qty === 1 && sup("Leaf Litter").unit === "bags" && /Now 1 bags · Low/.test(a.toast()), `− Used counts from 2: ${a.toast()} · ${JSON.stringify(sup("Leaf Litter"))}`);
+  check(sup("Leaf Litter").qty === 1 && sup("Leaf Litter").unit === "bags" && /Now 1 bag · Low/.test(a.toast()), `− Used counts from 2: ${a.toast()} · ${JSON.stringify(sup("Leaf Litter"))}`);
   await a.tab("more"); await a.click(btn("data-supbought", "Moss"), 200);
   check(sup("Moss").qty === "some" && /Edit It To A Number First/.test(a.toast()), `+ Bought on "some" changes nothing: ${a.toast()}`);
   // Edit → Save with only the Note changed keeps "2 bags" and "Jan 2027"

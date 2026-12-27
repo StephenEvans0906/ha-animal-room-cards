@@ -34,7 +34,8 @@ const { boot, tick, check, done } = require("./iso-boot");
   check(/Rubber Ducky · 10 ct/.test(copied) && /Message me to order/.test(copied), "Copy As Text copies the list");
   check(/Copied The Available List \(2 Lines\) · Prices Kept For Next Time/.test(a.toast()), `toast: ${a.toast()}`);
   const bd = (n) => a.bins().find((b) => b.name === n).d;
-  check(bd("Dairy Cow").sell && bd("Dairy Cow").sell.price === 45 && bd("Dairy Cow").sell.size === 10 && bd("Rubber Ducky #2").sell.size === 10 && bd("Rubber Ducky #2").sell.price == null, "prices kept on the bins (`sell`), every bin of a line");
+  // (R6 finding 5: only what was typed is kept, on every bin of that line; a line nothing was typed for is left alone)
+  check(bd("Dairy Cow").sell && bd("Dairy Cow").sell.price === 45 && bd("Dairy Cow").sell.size == null && !bd("Rubber Ducky #2").sell, `prices kept on the bins (\`sell\`), only what was typed (${JSON.stringify([bd("Dairy Cow").sell, bd("Rubber Ducky #2").sell])})`);
   check(a.w.IsoApp.backupDoc().lists.bins.some((x) => JSON.parse(x.description).sell), "and they're in the backup (the bins list)");
   // a bin in quarantine starts off
   const dc = a.lists().tanks.find((x) => x.summary === "Dairy Cow"), dd = JSON.parse(dc.description); dd.quarantine = { since: "2026-12-20", days: 30 };

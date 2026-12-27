@@ -133,6 +133,7 @@
     return close.length === 1 && r[0].score >= 95 ? { id: r[0].id, score: r[0].score } : { choices: close.slice(0, 4).map((x) => x.id) };
   };
   const byId = (id) => BY.get(String(id || "")) || null;
+  const isLoaded = () => loaded && BY.size > 0; // (isoscripts.js checks a guide id only once the guide is here)
   // " · A Morph Of Porcellio Scaber" under a morph's scientific name; when the species' guide name is that scientific name,
   // just " · A Morph" (not "Porcellio laevis · A morph of Porcellio Laevis")
   const morphOfTxt = (e) => (!e || !e.morphOf ? "" : String(e.ofN || "").toLowerCase() === String(e.sci || "").toLowerCase() ? " · A Morph" : ` · A Morph Of ${esc(e.ofN)}`);
@@ -169,7 +170,13 @@
   const titleCase = (s) => String(s || "").replace(/(^|[\s(-])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
   const about = (e, k) => (e && Array.isArray(e.unc) && e.unc.includes(k) ? "About " : "");
   const range = (t) => (Array.isArray(t) && t.length === 2 ? (+t[0] === +t[1] ? `${+t[0]}°F` : `${+t[0]}–${+t[1]}°F`) : "");
-  const tgtText = (tgt) => (tgt && typeof tgt === "object" ? [MOIST[tgt.moist] || "", range(tgt.t)].filter(Boolean).join(" · ") : "");
+  // a colony's targets in words, read the one way the room check reads them (IsopodLogic.tgtRange, moistOf; R6): "70-80"
+  // text is 70–80°F, ["", 80] or [80, 70] is no range; a moisture that isn't one of the three is shown as stored
+  const L = () => W.IsopodLogic || {};
+  const moistWord = (m) => { const k = L().moistOf ? L().moistOf(m) : String(m || "").trim().toLowerCase(); return MOIST[k] || (typeof m === "string" && m.trim() ? titleCase(m.trim()) : ""); };
+  const rangeTxt = (r) => (r ? (r[0] === r[1] ? `${r[0]}°F` : `${r[0]}–${r[1]}°F`) : "");
+  const binRange = (d) => { if (L().tgtRange) return L().tgtRange(d); const t = d && d.tgt && d.tgt.t; return Array.isArray(t) && t.length === 2 && t.every((v) => v !== "" && v != null && isFinite(+v)) && +t[0] <= +t[1] ? [+t[0], +t[1]] : null; };
+  const tgtText = (tgt) => (tgt && typeof tgt === "object" ? [moistWord(tgt.moist), rangeTxt(binRange({ tgt }))].filter(Boolean).join(" · ") : "");
   // the short care card: [label, value] rows
   const facts = (e) => [
     ["Difficulty", e.diff],
@@ -364,7 +371,11 @@
     const b = card._items ? card._items("todo.isopods").find((x) => x.summary === fromName) : null, d = b ? parse(b.description) : {}, out = {};
     if (d.kind === "springtail") out.kind = "springtail";
     if (d.guide && typeof d.guide === "string") out.guide = d.guide;
-    if (d.tgt && typeof d.tgt === "object") out.tgt = { ...d.tgt };
+    // (the targets as the room check reads them, R6: "Humid" → humid, "70-80" text → [70, 80]; isopod_add takes only that shape)
+    if (d.tgt && typeof d.tgt === "object") {
+      const Lg = W.IsopodLogic || {}, m = Lg.moistOf ? Lg.moistOf(d.tgt.moist) : "", t = Lg.tgtRange && d.tgt.t != null ? Lg.tgtRange({ tgt: { t: d.tgt.t } }) : null;
+      if (m || t) out.tgt = { ...(m ? { moist: m } : {}), ...(t ? { t } : {}) };
+    }
     if (d.care && typeof d.care === "object" && !d.care.error) out.care = { ...d.care };
     return out;
   };
@@ -401,7 +412,8 @@
     return `${CSS}${card._sect("Species Guide", { right: pick })}${ask}`;
   };
   // extra Status rows
-  const statusRows = (card, b) => { const t = tgtText(b._d && b._d.tgt); return t ? [["Care Targets", t]] : []; };
+  // (the bin's own range as the room check uses it, the care card's "72-80°F" too when there's no target of its own)
+  const statusRows = (card, b) => { const d = (b && b._d) || {}, tg = d.tgt && typeof d.tgt === "object" ? d.tgt : {}, t = [moistWord(tg.moist), rangeTxt(binRange(d))].filter(Boolean).join(" · "); return t ? [["Care Targets", t]] : []; };
 
   // link a colony to an entry: targets always, the care card when it has none of its own
   const useFor = async (card, name, id) => {
@@ -581,26 +593,36 @@
     const t = (b._d && b._d.tgt) || {}, tt = Array.isArray(t.t) ? t.t : [];
     // (D9: a range the room check reads from older text, "70-80" or the care card's "72-80°F", is shown, so what's used is
     // visible; typing your own replaces it)
-    const rd = !tt.length && W.IsoRoom && W.IsoRoom.range ? W.IsoRoom.range(b) : null;
+    const rd = !tt.length ? binRange(b._d) : null;
+    // (R6: "Humid" is humid; a moisture that isn't one of the three, "wet", stays a choice of its own as saved, so a save
+    // with nothing changed keeps it)
+    const mk = L().moistOf ? L().moistOf(t.moist) : t.moist, odd = !mk && typeof t.moist === "string" && t.moist.trim() ? t.moist : "";
     return `${card._sect("Care Targets", { sub: "From The Guide Or Your Own" })}
-      <div class="row2"><label>Moisture<select id="gt_moist"><option value="">Not Set</option>${["dry", "medium", "humid"].map((k) => `<option value="${k}" ${t.moist === k ? "selected" : ""}>${MOIST[k]}</option>`).join("")}</select></label><span></span></div>
+      <div class="row2"><label>Moisture<select id="gt_moist"><option value="">Not Set</option>${["dry", "medium", "humid"].map((k) => `<option value="${k}" ${mk === k ? "selected" : ""}>${MOIST[k]}</option>`).join("")}${odd ? `<option value="${esc(odd)}" selected>${esc(titleCase(odd.trim()))} (As Saved)</option>` : ""}</select></label><span></span></div>
       <div class="row2"><label>Temp Low °F<input id="gt_lo" inputmode="numeric" value="${esc(tt[0] ?? "")}" placeholder="${rd ? esc(rd[0]) : "Optional"}"></label><label>Temp High °F<input id="gt_hi" inputmode="numeric" value="${esc(tt[1] ?? "")}" placeholder="${rd ? esc(rd[1]) : "Optional"}"></label></div>${rd ? `<div class="muted small" id="gt_from">The room check uses ${esc(rd[0])}–${esc(rd[1])}°F from ${typeof t.t === "string" ? "the saved target" : "the care card"} until you type your own.</div>` : ""}`;
   };
   // → {err} | {changed: false} | {changed: true, tgt (null = clear)}; base: the bin as Edit opened it
   const editRead = (card, base) => {
     const r = card.shadowRoot; if (!r.getElementById("gt_moist")) return { changed: false };
-    const was = (base && base.tgt) || {}, wt = Array.isArray(was.t) ? was.t : [];
+    const was = (base && base.tgt && typeof base.tgt === "object") ? base.tgt : {}, wt = Array.isArray(was.t) ? was.t : [];
     const m = r.getElementById("gt_moist").value, lo = r.getElementById("gt_lo").value.trim(), hi = r.getElementById("gt_hi").value.trim();
-    if (m === (was.moist || "") && lo === String(wt[0] ?? "") && hi === String(wt[1] ?? "")) return { changed: false };
-    if ((lo === "") !== (hi === "")) return { err: "⚠️ Enter Both Temp Low And Temp High, Or Neither" };
-    let t = null;
-    if (lo !== "") {
-      const a = +lo, z = +hi;
-      if (!/^\d{2,3}$/.test(lo) || !/^\d{2,3}$/.test(hi) || a < 40 || z > 100) return { err: "⚠️ Temperatures Must Be Whole °F From 40 To 100" };
-      if (a > z) return { err: "⚠️ Temp Low Must Not Be Above Temp High" };
-      t = [a, z];
+    // (the moisture as the select showed it: "Humid" shows as Humid, "wet" as itself; R6)
+    const mWas = (L().moistOf ? L().moistOf(was.moist) : "") || (typeof was.moist === "string" ? was.moist : "");
+    const mCh = m !== mWas, tCh = lo !== String(wt[0] ?? "") || hi !== String(wt[1] ?? "");
+    if (!mCh && !tCh) return { changed: false };
+    // only what was changed is written: an untouched "70-80" text range stays when only Moisture changes, and fields
+    // the form doesn't show are kept
+    const tgt = { ...was };
+    if (mCh) { if (m) tgt.moist = m; else delete tgt.moist; }
+    if (tCh) {
+      if ((lo === "") !== (hi === "")) return { err: "⚠️ Enter Both Temp Low And Temp High, Or Neither" };
+      if (lo !== "") {
+        const a = +lo, z = +hi;
+        if (!/^\d{2,3}$/.test(lo) || !/^\d{2,3}$/.test(hi) || a < 40 || z > 100) return { err: "⚠️ Temperatures Must Be Whole °F From 40 To 100" };
+        if (a > z) return { err: "⚠️ Temp Low Must Not Be Above Temp High" };
+        tgt.t = [a, z];
+      } else delete tgt.t;
     }
-    const tgt = {}; if (m) tgt.moist = m; if (t) tgt.t = t;
     return { changed: true, tgt: Object.keys(tgt).length ? tgt : null };
   };
 
@@ -666,7 +688,7 @@
 
   ARC.ISOGUIDE = {
     // rules
-    load, ensure, search, match, byId, sources, srcLine, careCard, targets, facts, tgtText, tokens, replaceable, mixes, compare, recent, remember, overlap,
+    load, ensure, search, match, byId, isLoaded, sources, srcLine, careCard, targets, facts, tgtText, tokens, replaceable, mixes, compare, recent, remember, overlap,
     get list() { return LIST; }, get ready() { return loaded; }, // count: isopod species and morphs; springCount: springtail cultures
     count: () => (loaded ? LIST.filter((e) => !isSpring(e)).length : 0), springCount: () => (loaded ? LIST.filter(isSpring).length : 0),
     // card hooks

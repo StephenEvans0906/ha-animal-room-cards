@@ -53,8 +53,11 @@
     const Lg = L(), added = Lg.careIso ? Lg.careIso(bd && bd.added) : "";
     const pts = [], marks = [];
     let c = { n: null, text: "" };
-    for (const x of ents || []) {
-      const d = x.d || x, kind = KIND[d.event];
+    // (R6: dates read the card model's one way, careIso: an entry dated "12/20/2026" is Dec 20 here too; in date order)
+    const iso = (v) => (Lg.careIso ? Lg.careIso(v) : realDate(v) ? v : "");
+    const list = (ents || []).map((x, i) => ({ d: { ...(x.d || x), date: iso((x.d || x).date) }, i })).sort((a, b) => (a.d.date < b.d.date ? -1 : a.d.date > b.d.date ? 1 : a.i - b.i));
+    for (const x of list) {
+      const d = x.d, kind = KIND[d.event];
       if (!kind || !realDate(d.date) || d.date > t) continue;
       // the backdated rule (IsopodLogic's preAdded): a Count Update dated before the bin was added isn't this bin's count
       if (d.event === "Count Update" && added && d.date < added) continue;
@@ -65,8 +68,8 @@
       if (kind !== "count" && before === c.n && before != null) { /* an entry that moved nothing (no How Many) is still marked */ }
       const last = pts[pts.length - 1];
       if (last && last.date === d.date) last.n = c.n; else pts.push({ date: d.date, n: c.n });
-      const q = String(d.qty ?? "").trim();
-      marks.push({ date: d.date, kind, n: c.n, delta: before == null ? null : c.n - before, event: d.event, qty: /^\d+$/.test(q) ? +q : null });
+      const q = String(d.qty ?? "").trim() === "" ? null : Lg.qtyOf ? Lg.qtyOf(d.qty) : null; // (one quantity reader: "1,000" is 1000)
+      marks.push({ date: d.date, kind, n: c.n, delta: before == null ? null : c.n - before, event: d.event, qty: q });
     }
     const bc = Lg.binCount ? Lg.binCount(bd || {}) : { n: null };
     const cur = bc.n != null ? bc.n : pts.length ? pts[pts.length - 1].n : null;

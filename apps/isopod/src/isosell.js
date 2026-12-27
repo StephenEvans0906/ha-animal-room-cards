@@ -145,7 +145,10 @@
     const d = parse(it.description), sh = d.ship, doa = d.doa, f = s.isoSaleForm || "";
     const kv = (k, v) => (v ? `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>` : "");
     const facts = [kv("Date", p.date ? pretty(p.date) : ""), kv("Bin", p.species || "General"), kv("What", p.what || ""), kv(p.event === "Traded" ? "Traded" : "Sold", p.qty ? fmtN(p.qty) : ""), kv("Total", saleWord(p)), kv(p.event === "Traded" ? "Traded With" : "Buyer", p.buyer || ""), kv("Platform", d.platform || ""), kv("Fees", W.IsopodLogic.priceOf(d.fee) ? money(W.IsopodLogic.priceOf(d.fee)) : "")].join("");
-    const shipBlock = f === "ship" ? `<div class="row2"><label>Ship Date<input id="sd_date" type="date" value="${esc((sh && sh.date) || p.date || today())}"></label><label>Heat Or Cold Pack<select id="sd_pack"><option value="">No Pack</option><option value="heat" ${sh && sh.pack === "heat" ? "selected" : ""}>🔥 Heat Pack</option><option value="cold" ${sh && sh.pack === "cold" ? "selected" : ""}>❄️ Cold Pack</option></select></label></div>
+    // (R6: a ship date the date box can't show, "Dec 16", is shown as text and kept; a pack that isn't one of the choices
+    // is a choice of its own as saved)
+    const shD = sh && sh.date != null ? String(sh.date) : "", oddPack = sh && sh.pack && !["heat", "cold"].includes(sh.pack) ? String(sh.pack) : "";
+    const shipBlock = f === "ship" ? `<div class="row2"><label>Ship Date${shD && !/^\d{4}-\d{2}-\d{2}$/.test(shD) ? `<input id="sd_date" value="${esc(shD)}" placeholder="YYYY-MM-DD">` : `<input id="sd_date" type="date" value="${esc(shD || p.date || today())}">`}</label><label>Heat Or Cold Pack<select id="sd_pack"><option value="">No Pack</option><option value="heat" ${sh && sh.pack === "heat" ? "selected" : ""}>🔥 Heat Pack</option><option value="cold" ${sh && sh.pack === "cold" ? "selected" : ""}>❄️ Cold Pack</option>${oddPack ? `<option value="${esc(oddPack)}" selected>${esc(oddPack)} (As Saved)</option>` : ""}</select></label></div>
         <div class="row2"><label>Carrier<input id="sd_car" maxlength="40" autocomplete="off" list="sd_carl" placeholder="USPS, UPS, FedEx" value="${esc((sh && sh.carrier) || "")}"></label><label>Tracking (Optional)<input id="sd_trk" maxlength="60" autocomplete="off" value="${esc((sh && sh.track) || "")}"></label></div>
         <datalist id="sd_carl"><option value="USPS"></option><option value="UPS"></option><option value="FedEx"></option></datalist>
         <div class="iso-btns"><button class="iso-btn" data-isosaleform="">Cancel</button><button class="iso-btn gold" id="sd_shipgo">💾 Save Shipping</button></div>`
@@ -173,7 +176,7 @@
       const k0 = ln && !/\([^)]*\)\s*$/.test(base) ? `${base} (${ln})` : base, k = [...by.keys()].find((y) => keyOf(y) === keyOf(k0)) || k0, x = by.get(k) || { line: k, bins: [], n: 0, counted: 0, springtail: d.kind === "springtail", sell: null, quarantine: false };
       x.bins.push(b); if (cn.n != null) { x.n += cn.n; x.counted++; }
       if (!x.sell && d.sell && typeof d.sell === "object") x.sell = d.sell;
-      if (d.quarantine && d.quarantine.since) x.quarantine = true;
+      if (W.IsopodLogic.quarOf(d)) x.quarantine = true; // (one reader: a since of "Dec 20" is in quarantine here as on the tile)
       by.set(k, x);
     }
     return [...by.values()].filter((x) => x.counted).map((x) => {
@@ -187,13 +190,15 @@
   }
   // a typed box, read by the shared number rules ("$12" is 12; "1,5", "abc", "-5" and too big are refused: avCheck)
   const AV_BOX = { size: ["Starter Size", "count", 1], price: ["Price", "money", 0], ready: ["Ready", "count", 0] };
+  // (R6: a refusal says one range, too small or too big alike: "Starter Size Must Be 1 To 100,000")
   const avRead = (k, v) => {
     const [label, kind, min] = AV_BOX[k], t = String(v == null ? "" : v).trim();
     if (t === "") return { v: null };
     if (commaBad(t)) return { err: `${label}: Use A Period For Decimals (3.5)` };
     const x = ARC.readNum ? ARC.readNum(t, kind, label) : { err: `${label} Must Be A Number` };
-    if (x.err) return { err: x.err.replace(/^⚠️\s*/, "") };
-    return x.v < min ? { err: `${label} Must Be At Least ${min}` } : x;
+    const span = kind === "count" ? `${label} Must Be ${fmtN(min)} To 100,000` : "";
+    if (x.err) return { err: span && /Must Be \d[\d,]* To /.test(x.err) ? span : x.err.replace(/^⚠️\s*/, "") };
+    return x.v < min ? { err: span || `${label} Must Be At Least ${min}` } : x;
   };
   // → the first box on a line that's turned on and can't be used, as a refusal naming the line and the box; or ""
   function avCheck(card, c) {
@@ -201,6 +206,9 @@
     for (const x of rowsNow(card, c).filter((r) => r.on)) {
       const t = o[x.line] || {};
       for (const k of ["size", "price", "ready"]) { if (t[k] == null) continue; const e = avRead(k, t[k]).err; if (e) return `${x.line}: ${e}`; }
+      // (R6: this text goes to buyers, so a Ready is never more than the bins can spare at this starter size)
+      const spare = readyFor(x.bins, x.size);
+      if (x.ready > spare) return `${x.line}: Ready Can Be At Most ${fmtN(spare)}, What The Bins Can Spare At ${fmtN(x.size)} Ct (Each Keeps ${fmtN(Math.max(KEEP, x.size))})`;
     }
     return "";
   }
@@ -263,13 +271,21 @@
       <div class="iso-btns"><button class="iso-btn" id="av_copy">📋 Copy As Text</button><button class="iso-btn gold" id="av_img" ${(s.isoAvail || {}).busy ? "disabled" : ""}>${(s.isoAvail || {}).busy ? "⏳ Making The Image…" : `📤 Share Square Image${pro ? "" : " (Pro)"}`}</button></div>`;
     return wrap("isoavail", "Available List", body);
   }
-  // prices and sizes typed are kept on the bins (`sell`), quietly; → how many bins changed
+  // prices and sizes typed are kept on the bins (`sell`), quietly; → how many bins changed. Only a box the keeper changed
+  // from what the sheet showed is kept, and only that field: nothing typed writes nothing, and a second bin of a line keeps
+  // its own size and price until one is typed for the line (R6)
   async function keepPrices(card, c) {
     let n = 0;
+    const LG = W.IsopodLogic, shown = new Map(lines(card, c).map((x) => [x.line, x]));
     for (const x of rowsNow(card, c).filter((r) => r.on)) {
+      const d0 = shown.get(x.line); if (!d0) continue;
+      const t = x.typed || {}, sizeCh = t.size != null && String(t.size).trim() !== String(d0.size), priceCh = t.price != null && String(t.price).trim() !== String(d0.price != null ? d0.price : "");
+      if (!sizeCh && !priceCh) continue;
       for (const b of x.bins) {
-        const cur = (b._d && b._d.sell) || {}, want = { size: x.size, ...(x.price ? { price: x.price } : {}) };
-        const LG = W.IsopodLogic; if (LG.qtyOf(cur.size) === want.size && (LG.priceOf(cur.price) || 0) === (want.price || 0)) continue;
+        const cur = (b._d && b._d.sell && typeof b._d.sell === "object") ? b._d.sell : {}, want = { ...cur };
+        if (sizeCh) want.size = x.size;
+        if (priceCh) { if (x.price) want.price = x.price; else delete want.price; }
+        if (LG.qtyOf(cur.size) === LG.qtyOf(want.size) && (LG.priceOf(cur.price) || 0) === (LG.priceOf(want.price) || 0) && ("price" in cur) === ("price" in want)) continue;
         try {
           const items = (await card._fresh(I_BINS)) || card._items(I_BINS), it = items.find((y) => y.uid === b.uid); if (!it) continue;
           await card._hass.callService("todo", "update_item", { entity_id: I_BINS, item: it.uid, description: JSON.stringify(card._stamp(I_BINS, { ...parse(it.description), sell: want })) });
@@ -369,16 +385,25 @@
     r.getElementById("bb_notesave")?.addEventListener("click", async () => {
       const note = str((r.getElementById("bb_note") || {}).value).slice(0, MAX_NOTE);
       const x = people(card, c0(card)).find((p) => p.key === s.isoBuyer); if (!x) return;
-      const bk = book(), cur = bk.b[x.key] || { name: x.name, wants: [] }; cur.note = note; bk.b[x.key] = cur;
+      const bk = book(), cur = bk.b[x.key] || { name: x.name, wants: [] };
+      if (note === str(cur.note)) { card._toast("No Changes"); return; }
+      cur.note = note; bk.b[x.key] = cur;
       await save(card, bk, note ? `✅ Note Saved For ${x.name}` : `✅ Note Cleared For ${x.name}`);
     });
     // a sale: shipping and DOA
     r.querySelectorAll("[data-isosaleform]").forEach((el) => el.addEventListener("click", () => { s.isoSaleForm = el.dataset.isosaleform; card._render(); }));
     r.getElementById("sd_shipgo")?.addEventListener("click", () => {
-      const g = (id) => str((r.getElementById(id) || {}).value), date = g("sd_date") || today();
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { card._refuse("Ship Date Isn't A Real Date"); return; }
-      const ship = { date, pack: ["heat", "cold"].includes(g("sd_pack")) ? g("sd_pack") : "" }, car = g("sd_car").slice(0, 40), trk = g("sd_trk").replace(/\s+/g, "").slice(0, 60);
-      if (car) ship.carrier = car; if (trk) ship.track = trk;
+      const it = saleItem(card, s.isoSaleUid), was = it ? parse(it.description).ship : null, w = was && typeof was === "object" ? was : null;
+      // a box left as it was drawn keeps what was stored (R6: "Dec 16", a pack "Heat", "9400 1000 0000" with its spaces)
+      const el = (id) => r.getElementById(id), keep = (id, k) => !!w && w[k] != null && !!el(id) && (el(id).value === el(id).defaultValue || el(id).value === String(w[k])) && str(el(id).value) === str(w[k]);
+      // (a shipping record saved with no date keeps none while the box is left as drawn)
+      const dateAsWas = keep("sd_date", "date") || (!!w && w.date == null && !!el("sd_date") && el("sd_date").value === el("sd_date").defaultValue);
+      const g = (id) => str((el(id) || {}).value), date = dateAsWas ? w.date : g("sd_date") || today();
+      if (!dateAsWas && !/^\d{4}-\d{2}-\d{2}$/.test(date)) { card._refuse("Ship Date Isn't A Real Date"); return; }
+      const pk = g("sd_pack"), ship = { ...(w || {}), date, pack: w && pk === String(w.pack || "") ? w.pack : ["heat", "cold"].includes(pk) ? pk : "" }, car = keep("sd_car", "carrier") ? w.carrier : g("sd_car").slice(0, 40), trk = keep("sd_trk", "track") ? w.track : g("sd_trk").replace(/\s+/g, "").slice(0, 60);
+      if (car) ship.carrier = car; else delete ship.carrier; if (trk) ship.track = trk; else delete ship.track;
+      if (ship.pack === undefined) delete ship.pack; if (ship.date === undefined) delete ship.date;
+      if (w && JSON.stringify(ship) === JSON.stringify(w)) { s.isoSaleForm = ""; card._render(); card._toast("No Changes"); return; }
       patch(card, s.isoSaleUid, { ship }, `✅ Saved: ${card._shipTxt ? card._shipTxt(ship) : "Shipping"}`);
     });
     r.getElementById("sd_trkcopy")?.addEventListener("click", async () => { const it = saleItem(card, s.isoSaleUid), d = it ? parse(it.description) : {}; try { await copyText(String((d.ship && d.ship.track) || "")); card._toast("✅ Tracking Number Copied"); } catch (e) { card._toast(`⚠️ Couldn't Copy: ${(e && e.message) || e}`); } });
@@ -393,7 +418,14 @@
       if (dq != null && n > dq) { card._refuse(`Only ${fmtN(dq)} Were In This Sale`); return; }
       if (!(ref >= 0) || !isFinite(ref)) { card._refuse("Refund Must Be A Number"); return; }
       if (ref > dp && dp > 0) { card._refuse(`The Refund Can't Be More Than The Sale (${money(dp)})`); return; }
-      const doa = { date: today(), n, ...(ref > 0 ? { refund: Math.round(ref * 100) / 100 } : {}), ...(g("sd_dnote") ? { note: g("sd_dnote").slice(0, 200) } : {}) };
+      // (R6: changing a report keeps the day it was reported, and a save with nothing changed writes nothing)
+      const w = d.doa && typeof d.doa === "object" ? d.doa : null, noteEl = r.getElementById("sd_dnote");
+      const note = w && w.note != null && noteEl && (noteEl.value === noteEl.defaultValue || noteEl.value === String(w.note)) ? w.note : g("sd_dnote").slice(0, 200);
+      const refW = w ? LG.priceOf(w.refund) || 0 : 0;
+      const doa = { ...(w || {}), date: (w && w.date) || today(), n, ...(note ? { note } : {}) };
+      if (ref > 0) doa.refund = Math.round(ref * 100) / 100; else delete doa.refund;
+      if (!note) delete doa.note;
+      if (w && LG.qtyOf(w.n) === n && refW === (doa.refund || 0) && String(w.note ?? "") === String(doa.note ?? "")) { s.isoSaleForm = ""; card._render(); card._toast("No Changes"); return; }
       // (a trade, a gift or a sale with no price has nothing to check a refund against: it may be real, so it's kept, and the
       // toast says plainly that it counts as Spent, Duet D2 L2)
       const refTxt = ref > 0 ? (dp > 0 ? ` · ${money(ref)} Refund In Money` : ` · ${money(ref)} Refund Counts As Spent In Money: No Price Was Logged`) : "";

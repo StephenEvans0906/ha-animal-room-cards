@@ -174,7 +174,7 @@ const bin = (uid, summary, d) => ({ uid, summary, status: "needs_action", descri
     assert.strictEqual(it().summary, "Leaf Litter");
     h.R.querySelector("[data-supused]").click(); await tick(60);
     assert.strictEqual(JSON.parse(it().description).qty, 1);
-    assert.ok(/Leaf Litter: Used 1 · Now 1 Bags · Low/.test(h.last()), h.last());
+    assert.ok(/Leaf Litter: Used 1 · Now 1 Bag · Low/.test(h.last()), h.last());
     assert.ok(/1 Supply Low/.test(sq(h.R.querySelector(".big").textContent)));
     await h.notes.filter((x) => x.action).pop().action.action(); await tick(60);
     assert.strictEqual(JSON.parse(it().description).qty, 2, "Undo");
