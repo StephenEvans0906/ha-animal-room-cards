@@ -31,7 +31,7 @@ const RG = require("../apps/reptile/www/rguide.js");
   assert.strictEqual(sh.querySelector("h3").textContent, "Can Share An Enclosure?");
   const exp = RG.share(RG.byId("ball-python"));
   assert.ok(sh.textContent.includes(exp.title) && sh.textContent.includes(exp.reason), sh.textContent);
-  assert.ok(sh.classList.contains("k-alone"));
+  assert.ok(sh.classList.contains("ks-alone"));
   assert.deepStrictEqual(JSON.parse(w.localStorage.getItem("corkbark/guide.recent")), ["ball-python"]);
   // a group species shows its own words
   const grp = RG.data().find((e) => RG.share(e).kind === "group");
@@ -51,7 +51,7 @@ const RG = require("../apps/reptile/www/rguide.js");
   assert.strictEqual(rec2[0], ids[3]); assert.strictEqual(rec2.length, 10); assert.strictEqual(new Set(rec2).size, 10);
   // group species page
   await type("g_q", grp.n); await click(`#glist [data-act="gshow"][data-id="${grp.id}"]`); await sleep(20);
-  assert.ok($("#sheethost .gshare.k-group") && sheet().includes(RG.share(grp).reason), "group species: " + sheet());
+  assert.ok($("#sheethost .gshare.ks-group") && sheet().includes(RG.share(grp).reason), "group species: " + sheet());
   await click('[data-act="close"]'); await type("g_q", "");
   // Compare 2 Species
   await click('main [data-act="gshow"][data-id="ball-python"]'); await sleep(20);

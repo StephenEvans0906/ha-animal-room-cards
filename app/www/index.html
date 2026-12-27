@@ -284,17 +284,21 @@
   body.app #dataview button:not(.primary):not(.link):not(.mrow):not(.morepro):not(#moreback) { background: #163038; border-color: transparent; border-radius: 24px; }
   #morehome .morepro { display: flex; align-items: center; gap: 16px; width: calc(100% - 32px); margin: 8px 16px 12px; padding: 16px 12px 16px 16px; min-height: 88px; border: 0; border-radius: 28px; background: linear-gradient(135deg, #17414a, #12313a); color: var(--a-tx); text-align: left; justify-content: flex-start; font-weight: 400; }
   #morehome .morepro .c { width: 56px; height: 56px; border-radius: 16px; background: #f2b14c; color: #3a2400; display: grid; place-items: center; flex: none; }
-  #morehome .mrow { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; margin: 0; padding: 8px 12px 8px 20px; border: 0; border-radius: 0; background: none; color: var(--a-tx); text-align: left; justify-content: flex-start; font-weight: 400; }
-  #morehome .mrow .c { width: 40px; height: 40px; border-radius: 12px; background: var(--a-s2); color: var(--a-ac); display: grid; place-items: center; flex: none; }
-  #morehome .tx { flex: 1; min-width: 0; }
-  #morehome .t { display: block; font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
-  #morehome .s { display: block; font-size: 13px; color: var(--a-mu); margin-top: 2px; overflow-wrap: anywhere; }
+  /* rows, groups and headings: the shared kit's (.k-row / .k-group / .k-sect); only what the kit doesn't say is here */
+  #morehome { padding: 0 16px; } #morehome .morepro { width: 100%; margin: 8px 0 12px; }
+  #morehome .k-group .mstudio + .k-row, #morehome .mstudio li + li { border-top: 1px solid var(--k-line); }
+  #morehome .mrow:not(.k-row) { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; margin: 0; padding: 8px 12px 8px 20px; border: 0; border-radius: 0; background: none; color: var(--a-tx); text-align: left; justify-content: flex-start; font-weight: 400; }
+  #morehome .mrow:not(.k-row) .c { width: 40px; height: 40px; border-radius: 12px; background: var(--a-s2); color: var(--a-ac); display: grid; place-items: center; flex: none; }
+  #morehome .tx:not(.k-row-main) { flex: 1; min-width: 0; }
+  #morehome .t:not(.k-row-t) { display: block; font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
+  #morehome .s:not(.k-row-sub) { display: block; font-size: 13px; color: var(--a-mu); margin-top: 2px; overflow-wrap: anywhere; }
   #morehome .ch { color: var(--a-mu); flex: none; }
   #morehome .pro { font-size: 12px; font-weight: 700; color: #3a2400; background: #f2b14c; border-radius: 8px; padding: 2px 8px; flex: none; }
-  #morehome .mgh { margin: 20px 20px 4px; font-size: 14px; font-weight: 600; color: var(--a-mu); }
+  #morehome .mgh:not(.k-sect) { margin: 20px 20px 4px; font-size: 14px; font-weight: 600; color: var(--a-mu); }
   #morehome .mstudio { list-style: none; margin: 0; padding: 0; } #morehome li.mrow { box-sizing: border-box; }
-  body.app #dataview #morehome h2.mgh { font-size: 14px; font-weight: 600; }
+  body.app #dataview #morehome h2.mgh { font-size: 14px; font-weight: 600; margin: 24px 4px 8px; color: var(--k-muted); }
   #morehome .msis img.c { width: 40px; height: 40px; border-radius: 12px; padding: 0; background: none; }
+  body.app { --k-sect: var(--k-muted); } /* Siphon's section headings: muted, as before */
   #morehome .soon { font-size: 12px; font-weight: 600; color: var(--a-mu); border: 1px solid var(--a-mu); border-radius: 8px; padding: 2px 8px; flex: none; }
   #morehome svg, #appnav svg, #moreback svg { display: block; }
   body.app #tips .sheet, body.app #prosheet .sheet, body.app #probsheet .sheet { background: var(--a-s1); border: 0; border-radius: 28px; }

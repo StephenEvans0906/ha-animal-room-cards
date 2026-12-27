@@ -389,17 +389,20 @@
       let el = R.elementFromPoint ? R.elementFromPoint(x, y) : null;
       if (el && el.closest) el = el.closest(".tcw, .trw, li, .kv, .mrow") || el;
       if (!el || el === card || !card.shadowRoot.contains(el) || el.closest("#ov, #sheetov")) { pin = null; return; }
-      pin = { el, top: el.getBoundingClientRect().top };
+      const k = el.querySelector && el.querySelector("[data-open]"); // (a card drawn again on the resize is found by its tank)
+      pin = { el, top: el.getBoundingClientRect().top, key: k ? k.dataset.open : null };
     };
     let t = 0;
     window.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(note, 120); }, { passive: true });
     window.addEventListener("resize", () => {
       if (window.innerWidth === w) return; // (height only: the keyboard, the address bar)
       w = window.innerWidth;
-      const p = pin; if (!p || !p.el.isConnected) return;
+      const p = pin; if (!p || (!p.el.isConnected && !p.key)) return;
       busy = true;
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (p.el.isConnected) window.scrollBy(0, p.el.getBoundingClientRect().top - p.top);
+        const el = p.el.isConnected ? p.el : p.key && card.shadowRoot ? [...card.shadowRoot.querySelectorAll("[data-open]")].find((x) => x.dataset.open === p.key) : null;
+        const box = el && el !== p.el && el.closest ? el.closest(".tcw, .trw") || el : el;
+        if (box) window.scrollBy(0, box.getBoundingClientRect().top - p.top);
         setTimeout(() => { busy = false; note(); }, 200);
       }));
     });
@@ -478,24 +481,25 @@
   function moreRows() {
     const A = window.ARC.APP, P = window.SiphonPro || {};
     const txt = (id) => { const el = $(id); return el && !el.closest(".hidden") ? el.textContent.trim() : ""; };
-    const row = (k, icon, title, sub, extra = "") => `<button class="mrow" data-more="${k}"><span class="c">${A.ic(icon)}</span><span class="tx"><span class="t">${esc(title)}</span>${sub ? `<span class="s">${esc(sub)}</span>` : ""}</span>${extra}<span class="ch">${A.ic("chev", 22)}</span></button>`;
+    // (the shared app kit's rows in groups under headings: apps/shared/appkit.js .k-row / .k-group / .k-sect)
+    const row = (k, icon, title, sub, extra = "") => `<button class="mrow k-row" data-more="${k}"><span class="c k-row-av">${A.ic(icon)}</span><span class="tx k-row-main"><span class="t k-row-t">${esc(title)}</span>${sub ? `<span class="s k-row-sub">${esc(sub)}</span>` : ""}</span>${extra}<span class="ch k-chev">${A.ic("chev", 22)}</span></button>`;
+    const grp = (id, title, rows) => (rows.trim() ? `<h2 class="mgh k-sect" id="${id}">${title}</h2><div class="k-group" role="group" aria-labelledby="${id}">${rows}</div>` : "");
     const rem = (() => { try { const r = JSON.parse(window.localStorage.getItem("fishroom/pref.reminders") || "null"); return r && r.on ? `On · ${fmtTime(r.time || "09:00")}` : "Off"; } catch (e) { return ""; } })();
     const backupSub = txt("fbk_title") && !/Checking/.test(txt("fbk_title")) ? txt("fbk_title") : txt("auto_info").split("\n")[0];
     $("morehome").innerHTML = `<button class="morepro" data-more="pro"><span class="c">${A.ic("star", 28)}</span><span class="tx"><span class="t">Siphon Pro</span><span class="s">${esc(P.active ? "Unlocked: Thank You!" : IOS ? "Unlimited Tanks, Reminders, Widgets" : "Unlimited Tanks, Reminders, Cloud Backup")}</span></span><span class="ch">${A.ic("chev", 22)}</span></button>
-      ${row("backup", "cloud", "Backup & Restore", backupSub)}
+      ${grp("mghdata", "Your Data", `${row("backup", "cloud", "Backup & Restore", backupSub)}
       ${$("remcard").classList.contains("hidden") ? "" : row("reminders", "bell", "Phone Reminders", rem)}
-
       ${row("import", "upload", "Import From A Spreadsheet", "Also Controller Logs And ICP Results")}
-      ${row("journal", "journal", "Tank Journal", "", P.active ? "" : '<span class="pro">PRO</span>')}
-      ${window.ARC && window.ARC.AWAY ? row("away", "today", "Away Dates", awaySub()) : ""}
+      ${row("journal", "journal", "Tank Journal", "", P.active ? "" : '<span class="pro">PRO</span>')}`)}
+      ${grp("mghtools", "Tools", `${window.ARC && window.ARC.AWAY ? row("away", "today", "Away Dates", awaySub()) : ""}
       ${sitter ? row("sitter", "sitter", "Pet Sitter Sheet", "Feeding Days And Contacts For A Trip") : ""}
       ${row("maint", "today", "Maintenance Days", maintSub())}
-      ${row("calc", "calc", "Calculators", "Water Change, Dosing, Volume")}
-      ${row("tips", "sparkle", "Quick Tips", "")}
+      ${row("calc", "calc", "Calculators", "Water Change, Dosing, Volume")}`)}
+      ${grp("mghhelp", "Help", `${row("tips", "sparkle", "Quick Tips", "")}
       ${window.AppUpdate ? row("whatsnew", "sparkle", "What's New", "Notes For Recent Versions") : ""}
       ${row("help", "help", "Help & Feedback", "Report A Problem, Send An Idea")}
       ${row("about", "info", "About", txt("build"))}
-      ${owner ? row("sync", "cycle", "Home Assistant", txt("ha_status")) : ""}
+      ${owner ? row("sync", "cycle", "Home Assistant", txt("ha_status")) : ""}`)}
       ${studioRows(A)}`;
     $("morehome").querySelectorAll("[data-more]").forEach((b) => b.addEventListener("click", () => moreAct(b.dataset.more)));
   }
@@ -506,9 +510,9 @@
     { id: "leaflitter", name: "Leaflitter", sub: "For Isopod Colonies" },
   ];
   function studioRows(A) {
-    const apps = STUDIO_APPS.map((a) => `<li class="mrow msis" id="studio_${a.id}"><img class="c" src="studio/${a.id}-128.png" width="40" height="40" alt=""><span class="tx"><span class="t">${esc(a.name)}</span><span class="s">${esc(a.sub)}</span></span><span class="soon">Coming Soon</span></li>`).join("");
-    return `<h2 class="mgh" id="studiohead">More From One More Tank Studio</h2><ul class="mstudio" aria-labelledby="studiohead">${apps}</ul>
-      <button class="mrow" data-more="studio" id="studioopen"><span class="c">${A.ic("leaf")}</span><span class="tx"><span class="t">Visit One More Tank Studio</span><span class="s">Our Apps On The Web</span></span><span class="ch">${A.ic("chev", 22)}</span></button>`;
+    const apps = STUDIO_APPS.map((a) => `<li class="mrow msis k-row" id="studio_${a.id}"><img class="c k-row-av" src="studio/${a.id}-128.png" width="40" height="40" alt=""><span class="tx k-row-main"><span class="t k-row-t">${esc(a.name)}</span><span class="s k-row-sub">${esc(a.sub)}</span></span><span class="soon">Coming Soon</span></li>`).join("");
+    return `<h2 class="mgh k-sect" id="studiohead">More From One More Tank Studio</h2><div class="k-group"><ul class="mstudio" aria-labelledby="studiohead">${apps}</ul>
+      <button class="mrow k-row" data-more="studio" id="studioopen"><span class="c k-row-av">${A.ic("leaf")}</span><span class="tx k-row-main"><span class="t k-row-t">Visit One More Tank Studio</span><span class="s k-row-sub">Our Apps On The Web</span></span><span class="ch k-chev">${A.ic("chev", 22)}</span></button></div>`;
   }
   async function studioOpen() {
     if (tooSoon("studioopen")) return;

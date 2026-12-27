@@ -31,7 +31,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tbtn.icon { padding: 0; font-size: 1.2rem; }
 .tbtn.acc { background: var(--accent); border-color: var(--accent); color: #1f1004; }
 
-main { max-width: 760px; margin: 0 auto; padding: 12px calc(14px + var(--ir)) calc(var(--navh) + 96px + var(--ib)) calc(14px + var(--il)); }
+main { max-width: 760px; margin: 0 auto; padding: 12px calc(16px + var(--ir)) calc(var(--navh) + 96px + var(--ib)) calc(16px + var(--il)); }
 
 /* bottom tabs */
 .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr);
@@ -263,8 +263,8 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .gshare { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card2); }
 .gshare .gsh { margin-top: 0; }
 .gshare p { margin: 4px 0; overflow-wrap: break-word; }
-.gshare.k-alone { border-left: 4px solid var(--warn); }
-.gshare.k-group, .gshare.k-pairs { border-left: 4px solid var(--ok); }
+.gshare.ks-alone { border-left: 4px solid var(--warn); }
+.gshare.ks-group, .gshare.ks-pairs { border-left: 4px solid var(--ok); }
 .cmp { display: flex; flex-direction: column; gap: 6px; }
 .cmp-row { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 .cmp-row.diff { border-color: var(--accent); background: rgba(240,163,68,.08); }
@@ -377,3 +377,9 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .famh { margin-top: 10px; } .chips.fam, .chips.sharemore, .chips.archwhy { margin-top: 6px; }
 .imbad { margin: 4px 0 0; padding-left: 1.2em; }
 .fsline { display: block; margin: 2px auto 0; }
+/* the shared kit's rows (apps/shared/appkit.js .k-row, step 6): a row's own buttons are 48px pills (Fed, Refused, Done) */
+.k-row .tdo .qb { border-radius: var(--k-r3); border: 0; padding: 0 16px; background: var(--k-surface-3); color: var(--k-ink); }
+.k-row .tdo .qb.acc { background: var(--k-accent); color: var(--k-on-accent); }
+.trow.k-row { margin: 0; border-left: 0; flex-wrap: nowrap; } .k-group > .lrow.k-row { border-bottom: 0; }
+.mlist.k-group .k-row-av { font-size: 1.3rem; }
+.lrow.k-row { flex-wrap: nowrap; }

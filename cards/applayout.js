@@ -314,6 +314,10 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 #applog .alogf { display: flex; flex-wrap: wrap; gap: 8px; margin: var(--sp2) 0 var(--sp1); }
 #applog .alog { background: var(--a-s1); border-radius: var(--r2); padding: 0 var(--sp3); }
 #applog .alog > .logline:last-child { border-bottom: 0; }
+/* the shared kit (apps/shared/appkit.js): Log's days and Today's sections are kit groups of kit rows, 16 in from the edges */
+#applog .alog.k-group { padding: 0; } #applog .alog.k-group > .logline.k-row { border-bottom: 0; }
+#today > section, #today > .todayfoot { padding: 0 var(--sp4); } #today .gh.k-sect { margin: var(--sp5) var(--sp1) var(--sp2); }
+#today .k-group .task.k-row { padding-left: var(--sp4); padding-right: var(--sp1); } #today .k-group .tgkids .task.k-row { border-top: 1px solid var(--k-line); padding-left: 28px; }
 .tcards { display: grid; grid-template-columns: 1fr; gap: var(--sp3); padding: 0 var(--sp4); align-items: start; }
 @media (min-width: 640px) { .tcards { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 840px) { .tcards { grid-template-columns: 1fr 1fr 1fr; } }
@@ -636,9 +640,12 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const n = Math.max(60, +s.appLogN || 60), shown = list.slice(0, n);
     const days = [];
     for (const l of shown) { const d = logDay(l._d.date); const g = days[days.length - 1]; if (g && g.d === d) g.items.push(l); else days.push({ d, items: [l] }); }
-    const chipRow = all.length ? `<div class="alogf" role="group" aria-label="Show">${chips.map(([k, label]) => `<button class="fc" data-alogf="${k}" aria-pressed="${k === f}">${esc(label)}</button>`).join("")}</div>` : "";
+    const K = W.APPKIT;
+    const chipRow = all.length ? `<div class="alogf${K ? " k-chips" : ""}" role="group" aria-label="Show">${chips.map(([k, label]) => `<button class="fc${K ? " k-chip" : ""}" data-alogf="${k}" aria-pressed="${k === f}">${esc(label)}</button>`).join("")}</div>` : "";
+    // (with the shared kit: each entry is a kit row in one card per day, its kind's icon first and no date: the heading says it)
+    const rows = (items) => (K ? items.map((l) => K.logRow(card._logList(F, [l], { tanksById: m.tanksById }), ic(KIND_ICON[l._d.type] || "note", 22))).join("") : card._logList(F, items, { tanksById: m.tanksById }));
     const body = !all.length ? `<div class="muted" style="padding:8px 4px">Nothing Logged Yet. Water changes, tests, feedings and everything else you log show here, newest first.</div>`
-      : days.map((g) => `<div class="sect" role="heading" aria-level="2">${esc(g.d)}</div><div class="alog">${card._logList(F, g.items, { tanksById: m.tanksById })}</div>`).join("")
+      : days.map((g) => `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2">${esc(g.d)}</div><div class="alog${K ? " k-group" : ""}">${rows(g.items)}</div>`).join("")
         + (list.length > n ? `<button class="primary alt" id="applogmore" style="width:100%;margin-top:12px">Show More (${list.length - n} Older)</button>` : "");
     const live = (m.tanks || []).filter((t) => !t.archived && !t.planned && !t.broken);
     return `${appBar("Log", ib("searchbtn", "search", "Search"))}<div class="apage" id="applog">${chipRow}${body}</div>${live.length ? xfab("appfab", "plus", "Log", "Log Something") : ""}`;
@@ -650,7 +657,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   }
   function todayHtml(card) {
     if (card._state.appTab === "log") return logHtml(card);
-    const s = card._state, d = card._appToday(), pro = card._pro();
+    const s = card._state, d = card._appToday(), pro = card._pro(), K = !!W.APPKIT;
     const total = d.due.length + d.done.length, doneN = d.done.length;
     const rowHtml = (r) => {
       const armed = s.todayArm && s.todayArm.key === r.key && performance.now() - s.todayArm.at < 5000;
@@ -660,9 +667,9 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       const said = `${esc(r.title)}, ${esc(r.sub)}${r.extra ? `, ${esc(r.extra)}` : ""}${r.late > 0 ? `, ${r.late} ${r.late === 1 ? "Day" : "Days"} Overdue` : ""}${armed ? ", Tap Again To Log" : ""}`;
       const check = r.open || !pro ? `<button class="ck" data-todayopen="${esc(r.key)}" aria-label="Open ${esc(r.sub)}: ${esc(r.title)}">${ic("chev", 22)}</button>`
         : `<button class="ck${armed ? " armed" : ""}" data-todaycheck="${esc(r.key)}" aria-label="${armed ? "Tap Again To Log" : "Log"}: ${esc(r.title)}, ${esc(r.sub)}" ${busy ? "disabled" : ""}><i>${armed ? ic("check", 18) : ""}</i></button>`;
-      return `<div class="task" data-taskkey="${esc(r.key)}"><button class="trow" data-todayopen="${esc(r.key)}" aria-label="${said}"><span class="ti">${ic(KIND_ICON[r.kind] || "note", 22)}</span><span class="tx"><span class="t">${esc(r.title)}</span><span class="s">${sub}</span></span></button>${check}</div>`;
+      return `<div class="task${K ? " k-row" : ""}" data-taskkey="${esc(r.key)}"><button class="trow${K ? " k-row-tap" : ""}" data-todayopen="${esc(r.key)}" aria-label="${said}"><span class="ti${K ? " k-row-av" : ""}">${ic(KIND_ICON[r.kind] || "note", 22)}</span><span class="tx${K ? " k-row-main" : ""}"><span class="t${K ? " k-row-t" : ""}">${esc(r.title)}</span><span class="s${K ? " k-row-sub" : ""}">${sub}</span></span></button>${check}</div>`;
     };
-    const doneHtml = (r) => `<div class="task done"><button class="trow" data-todaydone="${esc(r.tank)}" aria-label="Done: ${esc(r.title)}, ${esc(r.sub)}"><span class="ti">${ic(KIND_ICON[r.kind] || "note", 22)}</span><span class="tx"><span class="t">${esc(r.title)}</span><span class="s">${esc(r.sub)}</span></span></button><span class="ck on" role="img" aria-label="Done"><i>${ic("check", 18)}</i></span></div>`;
+    const doneHtml = (r) => `<div class="task done${K ? " k-row" : ""}"><button class="trow${K ? " k-row-tap" : ""}" data-todaydone="${esc(r.tank)}" aria-label="Done: ${esc(r.title)}, ${esc(r.sub)}"><span class="ti${K ? " k-row-av" : ""}">${ic(KIND_ICON[r.kind] || "note", 22)}</span><span class="tx${K ? " k-row-main" : ""}"><span class="t${K ? " k-row-t" : ""}">${esc(r.title)}</span><span class="s${K ? " k-row-sub" : ""}">${esc(r.sub)}</span></span></button><span class="ck on" role="img" aria-label="Done"><i>${ic("check", 18)}</i></span></div>`;
     const groupHtml = (g) => {
       const open = !!(s.todayOpen && s.todayOpen[g.gkey]), key = `g:${g.gkey}`;
       const armed = s.todayArm && s.todayArm.key === key && performance.now() - s.todayArm.at < 5000;
@@ -670,15 +677,19 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       const names = g.rows.map((r) => r.sub), peek = names.slice(0, 3).join(", ") + (names.length > 3 ? ` +${names.length - 3}` : "");
       const sub = armed ? `<span class="arm">Tap Again To Log All ${g.rows.length}</span>` : esc(peek);
       const check = !g.log || !pro ? "" : `<button class="ck${armed ? " armed" : ""}" data-todaygcheck="${esc(g.gkey)}" aria-label="${armed ? "Tap Again To Log All" : "Log All"}: ${esc(g.title)}" ${busy ? "disabled" : ""}><i>${armed ? ic("check", 18) : ""}</i></button>`;
-      return `<div class="task tgroup${open ? " open" : ""}"><button class="trow" data-tgopen="${esc(g.gkey)}" aria-expanded="${open}" aria-label="${esc(g.title)}: ${esc(names.join(", "))}${armed ? ", Tap Again To Log All" : ""}"><span class="ti">${ic(KIND_ICON[g.kind] || "note", 22)}</span><span class="tx"><span class="t">${esc(g.title)}</span><span class="s">${sub}</span></span><span class="gchev" aria-hidden="true">${ic("chev", 20)}</span></button>${check}</div>${open ? `<div class="tgkids" role="group" aria-label="${esc(g.title)}">${g.rows.map(rowHtml).join("")}</div>` : ""}`;
+      const head = `<div class="task tgroup${open ? " open" : ""}${K ? " k-row" : ""}"><button class="trow${K ? " k-row-tap" : ""}" data-tgopen="${esc(g.gkey)}" aria-expanded="${open}" aria-label="${esc(g.title)}: ${esc(names.join(", "))}${armed ? ", Tap Again To Log All" : ""}"><span class="ti${K ? " k-row-av" : ""}">${ic(KIND_ICON[g.kind] || "note", 22)}</span><span class="tx${K ? " k-row-main" : ""}"><span class="t${K ? " k-row-t" : ""}">${esc(g.title)}</span><span class="s${K ? " k-row-sub" : ""}">${sub}</span></span><span class="gchev" aria-hidden="true">${ic("chev", 20)}</span></button>${check}</div>`;
+      const kids = open ? `<div class="tgkids" role="group" aria-label="${esc(g.title)}">${g.rows.map(rowHtml).join("")}</div>` : "";
+      return K && open ? `<div class="k-rowx">${head}${kids}</div>` : head + kids;
     };
     const listHtml = (rows) => todayGroups(rows).map((x) => (x.row ? rowHtml(x.row) : groupHtml(x))).join("");
     const dueNow = d.due.filter((r) => r.kind !== "feed"), feeding = d.due.filter((r) => r.kind === "feed");
-    const grp = (title, html, id) => (html ? `<section aria-labelledby="${id}"><h2 class="gh" id="${id}">${esc(title)}</h2>${html}</section>` : "");
-    const upcoming = d.upcoming.map((g) => `<h3 class="gh" style="font-weight:500;margin-top:12px">${esc(g.label)}</h3>${g.rows.map((r) => `<div class="task"><button class="trow" data-todayopen="${esc(r.key)}" data-upcoming="1" aria-label="${esc(g.label)}: ${esc(r.title)}, ${esc(r.sub)}"><span class="ti">${ic(KIND_ICON[r.kind] || "note", 22)}</span><span class="tx"><span class="t">${esc(r.title)}</span><span class="s">${esc(r.sub)}</span></span></button></div>`).join("")}`).join("");
+    // (with the shared kit: each section's rows in one card under a kit heading; Coming Up's days are rows' first line)
+    const grp = (title, html, id) => (html ? `<section aria-labelledby="${id}"><h2 class="gh${K ? " k-sect" : ""}" id="${id}">${esc(title)}</h2>${K ? `<div class="k-group">${html}</div>` : html}</section>` : "");
+    const upcoming = K ? d.upcoming.map((g) => g.rows.map((r) => `<div class="task k-row"><button class="trow k-row-tap" data-todayopen="${esc(r.key)}" data-upcoming="1" aria-label="${esc(g.label)}: ${esc(r.title)}, ${esc(r.sub)}"><span class="ti k-row-av">${ic(KIND_ICON[r.kind] || "note", 22)}</span><span class="tx k-row-main"><span class="t k-row-t">${esc(r.title)}</span><span class="s k-row-sub">${esc(g.label)} · ${esc(r.sub)}</span></span></button></div>`).join("")).join("")
+      : d.upcoming.map((g) => `<h3 class="gh" style="font-weight:500;margin-top:12px">${esc(g.label)}</h3>${g.rows.map((r) => `<div class="task"><button class="trow" data-todayopen="${esc(r.key)}" data-upcoming="1" aria-label="${esc(g.label)}: ${esc(r.title)}, ${esc(r.sub)}"><span class="ti">${ic(KIND_ICON[r.kind] || "note", 22)}</span><span class="tx"><span class="t">${esc(r.title)}</span><span class="s">${esc(r.sub)}</span></span></button></div>`).join("")}`).join("");
     // open health cases (the Health Log): one row each, opening its tank
     const hl = card.hlOpenAll ? card.hlOpenAll() : [];
-    const hlSec = grp("Health", hl.map((x) => `<div class="task"><button class="trow" data-open="${esc(x.uid)}" aria-label="Health Case: ${esc(x.title)}, ${esc(x.tank)}${x.day ? `, Day ${x.day}` : ""}"><span class="ti">${ic("health", 22)}</span><span class="tx"><span class="t">${esc(x.title)}</span><span class="s">${esc(x.tank)}${x.day ? ` · Day ${x.day}` : ""}</span></span></button></div>`).join(""), "thealth");
+    const hlSec = grp("Health", hl.map((x) => `<div class="task${K ? " k-row" : ""}"><button class="trow${K ? " k-row-tap" : ""}" data-open="${esc(x.uid)}" aria-label="Health Case: ${esc(x.title)}, ${esc(x.tank)}${x.day ? `, Day ${x.day}` : ""}"><span class="ti${K ? " k-row-av" : ""}">${ic("health", 22)}</span><span class="tx${K ? " k-row-main" : ""}"><span class="t${K ? " k-row-t" : ""}">${esc(x.title)}</span><span class="s${K ? " k-row-sub" : ""}">${esc(x.tank)}${x.day ? ` · Day ${x.day}` : ""}</span></span></button></div>`).join(""), "thealth");
     const body = !total && !d.upcoming.length
       ? (() => { // no tank has a schedule ("No Reminders" at setup): say so, not "All Caught Up"
         const live = card._model().tanks.filter((t) => !t.archived && !t.broken && !t.planned);
@@ -764,14 +775,15 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     // the filter row's last chip, Supplies, shows the room's Supplies (Shopping List) and Room Equipment in place of the
     // tanks: one tap from the top of Tanks, never at the end of a long tank list (D8 #5)
     const pick = groups.includes(s.appGroup) || s.appGroup === "supplies" ? s.appGroup : "all";
-    const chip = (k, label, n) => `<button class="fc" data-appgroup="${esc(k)}" aria-pressed="${pick === k}">${pick === k ? ic("check", 18) : ""}${esc(label)} ${n}</button>`;
+    // (with the shared kit: Corkbark's pills with a quiet count, no check mark)
+    const chip = (k, label, n) => W.APPKIT ? `<button class="fc k-chip" data-appgroup="${esc(k)}" aria-pressed="${pick === k}">${W.APPKIT.chipN(esc(label), n)}</button>` : `<button class="fc" data-appgroup="${esc(k)}" aria-pressed="${pick === k}">${pick === k ? ic("check", 18) : ""}${esc(label)} ${n}</button>`;
     const pref = sortPref(), has = photoState(card, live);
     const shown0 = sortTanks(live.filter((t) => pick === "all" || (t.group || "Other") === pick), pref);
     const shown = shown0.filter((t) => !card._isPaused(t)).concat(shown0.filter((t) => card._isPaused(t))); // (paused tanks after the active ones)
     const withPh = shown.filter((t) => !t.broken && has[t.uid]), noPh = shown.filter((t) => t.broken || !has[t.uid]);
     const acts = ib("searchbtn", "search", "Search") + (ctx.tanks.length ? ib("addtankbtn", "plus", "Add A Tank") : "") + ib("appmenu", "vmore", "More Options", `aria-haspopup="menu" aria-expanded="${s.appMenu === "tanks"}"`);
     const body = !ctx.tanks.length ? ctx.welcome
-      : `<div class="filters" role="group" aria-label="Show">${chip("all", groups.length > 1 ? "All" : "Tanks", live.length)}${groups.length > 1 ? groups.map((g) => chip(g, GROUP_SHOW[g] || g, live.filter((t) => (t.group || "Other") === g).length)).join("") : ""}<button class="fc" data-appgroup="supplies" aria-pressed="${pick === "supplies"}">${pick === "supplies" ? ic("check", 18) : ""}Supplies</button></div>
+      : `<div class="filters${W.APPKIT ? " k-chips" : ""}" role="group" aria-label="Show">${chip("all", groups.length > 1 ? "All" : "Tanks", live.length)}${groups.length > 1 ? groups.map((g) => chip(g, GROUP_SHOW[g] || g, live.filter((t) => (t.group || "Other") === g).length)).join("") : ""}<button class="fc${W.APPKIT ? " k-chip" : ""}" data-appgroup="supplies" aria-pressed="${pick === "supplies"}">${pick === "supplies" && !W.APPKIT ? ic("check", 18) : ""}Supplies</button></div>
         ${pick === "supplies" ? `<div style="padding:0 16px" id="supview">${ctx.suppliesHtml}</div>` : `${withPh.length ? `<div class="tcards">${withPh.map((t) => tankCard(card, t, true)).join("")}</div>` : ""}
         ${noPh.length && withPh.length ? `<h3 class="trhead">No Photo Yet</h3>` : ""}
         ${noPh.length ? `<div class="trows">${noPh.map((t) => (t.broken ? card._tile(t) : tankRow(card, t))).join("")}</div>` : ""}

@@ -102,7 +102,58 @@
   background: var(--k-late); color: #1a0703; font: 700 11px/18px var(--k-font-body); text-align: center; }
 .k-fab, button.k-fab { position: fixed; right: calc(var(--k-sp4) + var(--ir, 0px)); bottom: calc(var(--k-navbar) + var(--k-sp4) + var(--toastlift, 0px)); }`;
 
-  const css = FIXED + TOAST + BTN + BAR + NAV;
+
+  // ---------- rows, groups, section headings, chips (step 6): Siphon's row (a 40px round icon, a title and a muted line,
+  // then a chevron or the row's own buttons), grouped in one card (a line between rows), under a 14px heading in the app's
+  // display font; filter and choice chips are Corkbark's 48px pills with an optional count. A row that stands alone (the main
+  // list, step 8) is a card of its own (.k-card) with a 48px avatar. (button.k-row: as specific as an app's own button rules)
+  const ROWS = `
+.k-sect, h2.k-sect, h3.k-sect, div.k-sect { display: block; margin: var(--k-sp5) var(--k-sp1) var(--k-sp2); padding: 0; border: 0; background: none;
+  font: 600 var(--k-fs-l)/1.3 var(--k-font-display); color: var(--k-sect, var(--k-title)); letter-spacing: 0; text-transform: none; font-variant: normal; font-style: normal; }
+.k-sect:first-child { margin-top: var(--k-sp2); }
+.k-group, div.k-group { display: block; box-sizing: border-box; margin: 0 0 var(--k-sp2); padding: 0; background: var(--k-surface); border: 1px solid var(--k-line); border-radius: var(--k-r2); overflow: hidden; box-shadow: none; }
+.k-row, button.k-row, div.k-row, li.k-row { display: flex; align-items: center; gap: var(--k-sp3); box-sizing: border-box; width: 100%; min-height: 64px; margin: 0;
+  padding: var(--k-sp2) var(--k-sp2) var(--k-sp2) var(--k-sp4); background: transparent; border: 0; border-radius: 0; color: var(--k-ink);
+  font: 400 var(--k-fs-b)/1.3 var(--k-font-body); text-align: left; box-shadow: none; list-style: none; cursor: default; }
+button.k-row, a.k-row { cursor: pointer; }
+.k-group > .k-row + .k-row, .k-group > .k-row + .k-rowx, .k-group > .k-rowx + .k-row, .k-group > .k-rowx + .k-rowx { border-top: 1px solid var(--k-line); }
+.k-rowx { display: block; } /* a row with something under it (an open group, an editor): the line goes above it */
+.k-rowx > .k-row { border: 0; }
+.k-row-av, .k-row .k-row-av { flex: none; display: grid; place-items: center; box-sizing: border-box; width: 40px; height: 40px; margin: 0; padding: 0; border-radius: 20px; overflow: hidden;
+  background: var(--k-surface-2); color: var(--k-accent); font-size: 20px; line-height: 1; }
+.k-row .k-row-av .k-svg, .k-row .k-row-av svg { width: 22px; height: 22px; }
+.k-row .k-row-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.k-row-main, .k-row .k-row-main, button.k-row-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; margin: 0; padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; text-align: left; box-shadow: none; }
+.k-row .k-row-tap, button.k-row-tap { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--k-sp3); align-self: stretch; box-sizing: border-box; min-height: 48px;
+  margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; box-shadow: none; cursor: pointer; }
+.k-row:has(> .k-row-tap) { padding-top: 0; padding-bottom: 0; }
+.k-row .k-row-tap:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -2px; }
+button.k-row-main { align-self: stretch; min-height: 48px; cursor: pointer; }
+.k-row-t, .k-row .k-row-t { display: block; font: 600 var(--k-fs-b)/1.3 var(--k-font-body); color: var(--k-ink); overflow-wrap: anywhere; }
+.k-row-t .k-sz { font-weight: 400; font-size: var(--k-fs-l); color: var(--k-muted); margin-left: 6px; }
+.k-row-sub, .k-row .k-row-sub { display: block; font: 400 var(--k-fs-l)/1.35 var(--k-font-body); color: var(--k-muted); overflow-wrap: anywhere; }
+.k-row-sub.ok { color: var(--k-ok); } .k-row-sub.warn { color: var(--k-warn); } .k-row-sub.late { color: var(--k-late); }
+.k-row-end { flex: none; display: flex; align-items: center; gap: var(--k-sp1); margin-left: auto; }
+.k-row-amt { flex: none; font: 600 var(--k-fs-b)/1.2 var(--k-font-body); white-space: nowrap; }
+.k-row-amt.in { color: var(--k-ok); } .k-row-amt.out { color: var(--k-late); }
+.k-chev, .k-row .k-chev { flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin: 0 4px 0 auto; color: var(--k-muted); font-size: 20px; line-height: 1; }
+.k-chev .k-svg, .k-chev svg { width: 20px; height: 20px; }
+.k-dot { display: inline-block; flex: none; width: 8px; height: 8px; margin: 0 6px 1px 0; border-radius: 50%; background: var(--k-muted); vertical-align: middle; }
+.k-dot.ok { background: var(--k-ok); } .k-dot.warn { background: var(--k-warn); } .k-dot.late { background: var(--k-late); }
+.k-card, .k-row.k-card, button.k-row.k-card { min-height: 72px; margin: 0 0 var(--k-sp2); padding: var(--k-sp3) var(--k-sp2) var(--k-sp3) var(--k-sp3); background: var(--k-surface); border: 1px solid var(--k-line); border-radius: var(--k-r2); }
+.k-row.k-card .k-row-av, .k-card .k-row-tap .k-row-av { width: 48px; height: 48px; border-radius: var(--k-r1); font-size: 26px; }
+.k-row:focus-visible, .k-row-main:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -2px; }
+.k-chips, div.k-chips { display: flex; flex-wrap: wrap; gap: var(--k-sp2); overflow: visible; }
+.k-chip, button.k-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; min-height: var(--k-tap); min-width: var(--k-tap); margin: 0;
+  padding: 0 var(--k-sp4); border: 1px solid var(--k-line); border-radius: var(--k-r3); background: transparent; color: var(--k-ink); font: 600 15px/1.2 var(--k-font-body);
+  text-align: center; white-space: nowrap; box-shadow: none; cursor: pointer; filter: none; opacity: 1; }
+.k-chip[aria-pressed="true"], .k-chip[aria-checked="true"], .k-chip.on, button.k-chip.on, button.k-chip[aria-pressed="true"], button.k-chip[aria-checked="true"] { background: var(--k-accent-soft); border-color: var(--k-accent); color: var(--k-ink); }
+.k-chip-n, .k-chip .k-chip-n, button.k-chip .k-chip-n { margin: 0; font-weight: 400; color: var(--k-muted); }
+.k-chip:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }
+.k-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }`;
+
+  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS;
 
   // ---------- line icons (24 × 24, stroked in currentColor) ----------
   const P = {
@@ -127,6 +178,24 @@
     print: '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14.5h10V21H7z"/>',
     share: '<circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="M8.7 10.8l6.6-4M8.7 13.2l6.6 4"/>',
     camera: '<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/>',
+    chev: '<path d="M9.5 6l6 6-6 6"/>',
+    bolt: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
+    next: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    food: '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M9 4.5c-.8 1 .8 1.8 0 3M13 4.5c-.8 1 .8 1.8 0 3"/>',
+    scale: '<path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.5 6a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/>',
+    thermo: '<path d="M10 4.5a2 2 0 0 1 4 0V14a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
+    leaf: '<path d="M5 19.5C5 11 10 5 20 4.5 20 14.5 14 19.5 5.5 19.5"/><path d="M5 19.5l8-8"/>',
+    flask: '<path d="M9 3h6M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.2 15h9.6"/>',
+    wrench: '<path d="M15 3.5a4.5 4.5 0 0 0-4.3 5.9L3.8 16.3a1.9 1.9 0 0 0 2.7 2.7l6.9-6.9A4.5 4.5 0 0 0 19.3 8l-2.6 2.6-2.4-.5-.5-2.4L16.4 5A4.5 4.5 0 0 0 15 3.5z"/>',
+    warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5h.01"/>',
+    note: '<path d="M6 3.5h9l4 4V20.5H6z"/><path d="M14.5 3.5v4.5H19M9 12h7M9 16h5"/>',
+    shed: '<path d="M6 19c0-3 2.5-4 5-4s5-1 5-4-2.5-4-5-4-3.5-1.5-3.5-3"/><path d="M18 19c-1.5 0-2.5-1-2.5-2"/>',
+    health: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path d="M8.5 12h2l1-2 1.5 4 1-2h1.5"/>',
+    egg: '<path d="M12 3.5c3.6 0 6.5 5.4 6.5 9.6a6.5 6.5 0 0 1-13 0c0-4.2 2.9-9.6 6.5-9.6z"/>',
+    box: '<path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9"/>',
+    split: '<path d="M12 20v-6M12 14 6 8M12 14l6-6M6 4v4h4M18 4v4h-4"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11"/><rect x="3.5" y="4.5" width="3" height="3" rx=".8"/><rect x="3.5" y="10.5" width="3" height="3" rx=".8"/><rect x="3.5" y="16.5" width="3" height="3" rx=".8"/>',
   };
   const icon = (name, size = 24) => P[name] ? `<svg class="k-svg" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[name]}</svg>` : "";
 
@@ -158,6 +227,32 @@
       .replace(/<button class="del" (data-editlog="[^"]*"[^>]*)>✏️<\/button>/g, (m, rest) => `<button class="k-ibtn del" ${rest}>${icon("edit", 20)}</button>`)
       .replace(/<button class="del ?" (data-del="[^"]*"[^>]*)>✕<\/button>/g, (m, rest) => `<button class="k-ibtn del" ${rest}>${icon("del", 20)}</button>`);
   }
+
+  // a log line the cards draw (shared.js _logList: <div class="logline"><div><div>Dec 20 · Cory Tank · Dose · Ich Medicine</div>
+  // [note]</div><span class="lbtns">✏️ ✕</span></div>) as a kit row: an icon, "Cory Tank · Dose" over "Ich Medicine · 5 mL",
+  // then Edit and Delete (the " · " between them stays for a screen reader). The date goes (the day heading above says it). Anything else (an entry being edited) is left alone.
+  // A string in, a string out, the same every time.
+  const DAYLIKE = /^(Today|Yesterday|Undated|[A-Z][a-z]{2} \d{1,2}(, \d{4})?|\d{4}-\d{2}-\d{2})$/;
+  function logRow(html, iconHtml = "") {
+    const m = /^\s*<div class="logline( two)?">([\s\S]*?)<span class="lbtns">([\s\S]*)<\/span><\/div>\s*$/.exec(String(html));
+    if (!m) return String(html);
+    let body = m[2].trim(), note = "";
+    const nm = /^<div><div>([\s\S]*?)<\/div>(?:<div class="muted small">([\s\S]*?)<\/div>)?<\/div>$/.exec(body);
+    if (!nm) return `<div class="logline k-row">${iconHtml ? `<span class="k-row-av" aria-hidden="true">${iconHtml}</span>` : ""}<div class="k-row-main">${body}</div><span class="lbtns k-row-end">${lineBtns(m[3])}</span></div>`;
+    const parts = nm[1].split(" · ");
+    if (parts.length > 1 && DAYLIKE.test(parts[0].replace(/<[^>]*>/g, "").trim())) parts.shift();
+    note = nm[2] || "";
+    const title = parts.slice(0, Math.min(2, parts.length)).join(" · "), sub = parts.slice(2).join(" · ");
+    return `<div class="logline k-row">${iconHtml ? `<span class="k-row-av" aria-hidden="true">${iconHtml}</span>` : ""}<div class="k-row-main"><span class="k-row-t">${title}</span>${sub ? `<span class="k-vh"> · </span><span class="k-row-sub">${sub}</span>` : ""}${note ? `<span class="k-row-sub">${note}</span>` : ""}</div><span class="lbtns k-row-end">${lineBtns(m[3])}</span></div>`;
+  }
+  // the buttons of an app's chip rows (<div class="fchips">, a list of class names) as kit chips: class k-chip added (and k-chips
+  // on the row). A string in, a string out, the same every time.
+  function chips(html, rows = ["fchips"]) {
+    const re = new RegExp(`(<div class="((?:${rows.join("|")})\\b[^"]*)"([^>]*)>)([\\s\\S]*?)(</div>)`, "g");
+    return String(html).replace(re, (m, open, cls, rest, inner, close) => `<div class="${/\bk-chips\b/.test(cls) ? cls : `${cls} k-chips`}"${rest}>${inner.replace(/<button\b([^>]*)>/g, (b, at) => (/\bk-chip\b/.test(at) ? b : /\bclass="/.test(at) ? `<button${at.replace(/\bclass="/, 'class="k-chip ')}>` : `<button class="k-chip"${at}>`))}${close}`);
+  }
+  // a chip's face: its words and a quiet count ("All 6")
+  const chipN = (words, n) => `${words}${n != null && n !== "" ? ` <span class="k-chip-n">${n}</span>` : ""}`;
   // the tab bar at big text (Android's font size up to 200%): when a label doesn't fit its fifth of the bar, all five shrink by
   // the same factor (--k-navk) until the widest fits (whole words, never "Mon…"; as Corkbark's fitNav did). Call it after
   // the bar is drawn and on resize.
@@ -191,6 +286,6 @@
     });
   }
 
-  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, fab, hbtns, fitNav, ICONS: P };
+  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, fab, hbtns, fitNav, ICONS: P };
   if (W.document) mount(W.document);
 })();
