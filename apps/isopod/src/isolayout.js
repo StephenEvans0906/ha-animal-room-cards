@@ -56,6 +56,7 @@
 :host { display: block; --w-bg1: #140b06; --w-moss: #3a2818; --w-leaf: #b9eaa0; --w-gold: #b9eaa0; --t-accent: #b9eaa0; --w-terra: #e3a857; --iso-line: #4a3423; --iso-card: #2e1f14; --iso-card2: #22160d; --iso-amber: #e3a857; }
 .iso-app { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: calc(var(--it, 0px) + 60px) calc(16px + var(--ir, 0px)) calc(var(--ib, 0px) + 88px) calc(16px + var(--il, 0px)); /* (16 from the edges: the shared kit's page margin) */ background: radial-gradient(ellipse 120% 70% at top left, #4a3020 0%, #24150c 50%, #140b06 100%) fixed, #140b06; color: var(--w-ink); }
 .iso-wrap { max-width: 760px; margin: 0 auto; padding-top: 10px; }
+.iso-wrap > .k-empty:first-child { margin-top: calc(var(--k-sp3) - 6px); } /* (the page's own top (10) and the bar's shadow edge: 12 under the bar, as the empty state sits in every app) */
 .iso-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 6px; padding: calc(var(--it, 0px) + 6px) calc(10px + var(--ir, 0px)) 6px calc(16px + var(--il, 0px)); background: #140b06; border-bottom: 1px solid var(--iso-line); }
 .iso-bar .iso-logo { width: 36px; height: 36px; border-radius: 10px; flex: 0 0 auto; box-shadow: 0 1px 6px rgba(0,0,0,.5); }
 .iso-bar h1 { flex: 1; min-width: 0; margin: 0; line-height: 48px; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.45em; font-weight: 600; color: var(--w-gold); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

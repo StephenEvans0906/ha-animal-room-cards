@@ -388,3 +388,4 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .k-stats.summary { margin: 0 0 var(--k-sp3); }
 .k-row-sub.ast::before, .k-row-sub.ast::after { display: none !important; content: none !important; }
 .acard .k-row-sub.ast { margin-top: 0; font-weight: 400; }
+main > .k-empty:first-child { margin-top: 0; } /* (the page already starts 12 under the bar, as the empty state does in every app) */

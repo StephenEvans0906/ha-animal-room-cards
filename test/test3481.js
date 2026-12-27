@@ -21,7 +21,7 @@ const assert = require("assert");
     const all = await R.openAll(b, { samples: false, photos: false }), g = {};
     for (const [app, h] of Object.entries(all)) {
       g[app] = {};
-      for (const tab of ["main", "today", "log", "money"]) { await h.tab(tab); g[app][tab] = await look(h, tab, app === "siphon" && tab === "money" ? ".overlay.apptab " : ""); }
+      for (const tab of ["main", "today", "log", "money"]) { await h.tab(tab); const sc = app === "siphon" && tab === "money" ? ".overlay.apptab " : ""; g[app][tab] = await look(h, tab, sc); const bar = await h.k(`${sc}.k-bar`); g[app][tab].gap = g[app][tab].e.y - (bar.y + bar.h); }
       assert.deepStrictEqual(h.errors, [], `${app}: no page errors`);
     }
     for (const tab of ["main", "today", "log", "money"]) {
@@ -30,6 +30,7 @@ const assert = require("assert");
       R.same(`${tab}: picture left`, v((x) => x.pic.x)); R.same(`${tab}: title size`, v((x) => x.t.fontSize), 0);
       R.same(`${tab}: help size`, v((x) => x.p.fontSize), 0); R.same(`${tab}: button height`, v((x) => x.pri.h), 0); R.same(`${tab}: button width`, v((x) => x.pri.w));
       R.same(`${tab}: picture below the title bar`, v((x) => x.pic.y - x.e.y), 2);
+      if (tab === "main" || tab === "today") R.same(`${tab}: 12 under the bar`, { ...v((x) => x.gap), want: 12 });
     }
     await R.closeAll(all);
     // Search with no results (sample data)
