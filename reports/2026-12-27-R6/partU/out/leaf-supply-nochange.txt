@@ -1,0 +1,5 @@
+edit button: true
+form: su_name="Leaf Litter" su_qty="2" su_unit="" su_low="" su_exp="" su_note="" su_prep="" su_how=""
+before [{"uid":"local-mxhbtgyt-g-y3byrq","summary":"Leaf Litter","status":"needs_action","description":"{\"id\":\"sup-mxhbtgyt\",\"qty\":2,\"updated\":1796893202981,\"v\":1}"}]
+toast ✅ Saved: Leaf Litter
+after  [{"uid":"local-mxhbtgyt-g-y3byrq","summary":"Leaf Litter","status":"needs_action","description":"{\"id\":\"sup-mxhbtgyt\",\"qty\":2,\"updated\":1796904000600,\"v\":1}"}]

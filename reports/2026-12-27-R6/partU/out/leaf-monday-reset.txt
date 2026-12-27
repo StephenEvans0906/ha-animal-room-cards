@@ -1,0 +1,4 @@
+added "2026-12-01": after start needs_action, the reset now unchecked 0, status needs_action; Misting due today on the card: yes
+added "12/01/2026": after start completed, the reset now unchecked 0, status completed; Misting due today on the card: no
+added "Dec 7": after start completed, the reset now unchecked 0, status completed; Misting due today on the card: no
+added "Dec 1, 2026": after start needs_action, the reset now unchecked 0, status needs_action; Misting due today on the card: yes

@@ -1,0 +1,332 @@
+[
+ {
+  "ctx": "several:wc",
+  "field": "lm_pct",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Percent Changed Must Be A Whole Number"
+ },
+ {
+  "ctx": "several:wc",
+  "field": "lm_pct",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Percent Changed Must Be A Whole Number"
+ },
+ {
+  "ctx": "several:wc",
+  "field": "lm_pct",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Use A Period For Decimals (3.5)"
+ },
+ {
+  "ctx": "several:wc",
+  "field": "lm_pct",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Percent Changed Must Be A Whole Number"
+ },
+ {
+  "ctx": "several:wc",
+  "field": "lm_pct",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Percent Changed Can't Be Negative"
+ },
+ {
+  "ctx": "several:wc",
+  "field": "lm_pct",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ Percent Changed Must Be 1 To 100"
+ },
+ {
+  "ctx": "several:wc",
+  "field": "lm_pct",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Percent Changed Must Be 1 To 100"
+ },
+ {
+  "ctx": "several:wc",
+  "field": "lm_pct",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Percent Changed Must Be A Whole Number"
+ },
+ {
+  "ctx": "several:wc",
+  "field": "lm_pct",
+  "junk": "   ",
+  "saved": true,
+  "stored": "2 entries; pct=30",
+  "toast": "✅ Logged: Water Change 30% · 2 Tanks"
+ },
+ {
+  "ctx": "several:wc",
+  "field": "lm_pct",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Percent Changed Must Be A Whole Number"
+ },
+ {
+  "ctx": "several:wc",
+  "field": "lm_pct",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "2 entries; pct=34",
+  "toast": "✅ Logged: Water Change 34% · 2 Tanks"
+ },
+ {
+  "ctx": "several:topoff",
+  "field": "lm_in",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Inches Added Must Be A Number"
+ },
+ {
+  "ctx": "several:topoff",
+  "field": "lm_in",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Inches Added Must Be A Number"
+ },
+ {
+  "ctx": "several:topoff",
+  "field": "lm_in",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Use A Period For Decimals (3.5)"
+ },
+ {
+  "ctx": "several:topoff",
+  "field": "lm_in",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Inches Added Must Be A Number"
+ },
+ {
+  "ctx": "several:topoff",
+  "field": "lm_in",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Inches Added Can't Be Negative"
+ },
+ {
+  "ctx": "several:topoff",
+  "field": "lm_in",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ Inches Added Must Be More Than 0, Up To 100"
+ },
+ {
+  "ctx": "several:topoff",
+  "field": "lm_in",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Inches Added Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "several:topoff",
+  "field": "lm_in",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Inches Added Must Be A Number"
+ },
+ {
+  "ctx": "several:topoff",
+  "field": "lm_in",
+  "junk": "   ",
+  "saved": true,
+  "stored": "2 entries; in=null",
+  "toast": "✅ Logged: Top Off · 2 Tanks"
+ },
+ {
+  "ctx": "several:topoff",
+  "field": "lm_in",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Inches Added Must Be A Number"
+ },
+ {
+  "ctx": "several:topoff",
+  "field": "lm_in",
+  "junk": "3\n4",
+  "saved": false,
+  "toast": "⚠️ Inches Added Can't Be More Than Black Rose Is Tall (16 In)"
+ },
+ {
+  "ctx": "several:topoff",
+  "field": "lm_what",
+  "junk": "   ",
+  "saved": true,
+  "stored": "2 entries; what=null",
+  "toast": "✅ Logged: Top Off 1 In · 2 Tanks"
+ },
+ {
+  "ctx": "several:topoff",
+  "field": "lm_what",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "2 entries; what=\"🐟🐟\"",
+  "toast": "✅ Logged: Top Off 1 In · 2 Tanks"
+ },
+ {
+  "ctx": "several:topoff",
+  "field": "lm_what",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "2 entries; what=\"line oneline two\"",
+  "toast": "✅ Logged: Top Off 1 In · 2 Tanks"
+ },
+ {
+  "ctx": "several:topoff",
+  "field": "lm_what",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "2 entries; what=\"<b>x</b>\"",
+  "toast": "✅ Logged: Top Off 1 In · 2 Tanks"
+ },
+ {
+  "ctx": "several:dose",
+  "field": "lm_what",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Say What Was Dosed"
+ },
+ {
+  "ctx": "several:dose",
+  "field": "lm_what",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "2 entries; what=\"🐟🐟\"",
+  "toast": "✅ Logged: Dosed 🐟🐟 2 mL · 2 Tanks"
+ },
+ {
+  "ctx": "several:dose",
+  "field": "lm_what",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "2 entries; what=\"line oneline two\"",
+  "toast": "✅ Logged: Dosed Line Oneline Two 2 mL · 2 Tanks"
+ },
+ {
+  "ctx": "several:dose",
+  "field": "lm_what",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "2 entries; what=\"<b>x</b>\"",
+  "toast": "✅ Logged: Dosed <b>x</b> 2 mL · 2 Tanks"
+ },
+ {
+  "ctx": "several:dose",
+  "field": "lm_amt",
+  "junk": "abc",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "several:dose",
+  "field": "lm_amt",
+  "junk": "75g",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "several:dose",
+  "field": "lm_amt",
+  "junk": "1,5",
+  "saved": false,
+  "toast": "⚠️ Use A Period For Decimals (3.5)"
+ },
+ {
+  "ctx": "several:dose",
+  "field": "lm_amt",
+  "junk": "½",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "several:dose",
+  "field": "lm_amt",
+  "junk": "-5",
+  "saved": false,
+  "toast": "⚠️ Amount Can't Be Negative"
+ },
+ {
+  "ctx": "several:dose",
+  "field": "lm_amt",
+  "junk": "0",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be More Than 0"
+ },
+ {
+  "ctx": "several:dose",
+  "field": "lm_amt",
+  "junk": "99999999",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be 0 To 1,000,000"
+ },
+ {
+  "ctx": "several:dose",
+  "field": "lm_amt",
+  "junk": "🐟",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "several:dose",
+  "field": "lm_amt",
+  "junk": "   ",
+  "saved": true,
+  "stored": "2 entries; amount=null",
+  "toast": "✅ Logged: Dosed Prime · 2 Tanks"
+ },
+ {
+  "ctx": "several:dose",
+  "field": "lm_amt",
+  "junk": "12/26",
+  "saved": false,
+  "toast": "⚠️ Amount Must Be A Number"
+ },
+ {
+  "ctx": "several:dose",
+  "field": "lm_amt",
+  "junk": "3\n4",
+  "saved": true,
+  "stored": "2 entries; amount=34",
+  "toast": "✅ Logged: Dosed Prime 34 mL · 2 Tanks"
+ },
+ {
+  "ctx": "several:note",
+  "field": "lm_note",
+  "junk": "   ",
+  "saved": false,
+  "toast": "⚠️ Write The Note First"
+ },
+ {
+  "ctx": "several:note",
+  "field": "lm_note",
+  "junk": "🐟🐟",
+  "saved": true,
+  "stored": "2 entries; note=\"🐟🐟\"",
+  "toast": "✅ Logged: Note · 2 Tanks"
+ },
+ {
+  "ctx": "several:note",
+  "field": "lm_note",
+  "junk": "line one\nline two",
+  "saved": true,
+  "stored": "2 entries; note=\"line one\\nline two\"",
+  "toast": "✅ Logged: Note · 2 Tanks"
+ },
+ {
+  "ctx": "several:note",
+  "field": "lm_note",
+  "junk": "<b>x</b>",
+  "saved": true,
+  "stored": "2 entries; note=\"<b>x</b>\"",
+  "toast": "✅ Logged: Note · 2 Tanks"
+ }
+]

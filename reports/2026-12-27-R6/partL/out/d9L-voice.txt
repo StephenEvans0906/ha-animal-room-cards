@@ -1,0 +1,154 @@
+isopod_log Count Update quantity · "abc" → refused "Count Must Be A Number, A Range Like 20-30, Or 1.5k" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "75g" → refused "Count Must Be A Number, A Range Like 20-30, Or 1.5k" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "1,5" → refused "Count: Use A Period For Decimals (3.5)" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "½" → refused "Count Must Be A Number, A Range Like 20-30, Or 1.5k" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "-5" → refused "Count Must Be A Number, A Range Like 20-30, Or 1.5k" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "0" → ok · entry {"date":"2026-12-24","qty":0} · bin {"count":0} · card reads {"count":0,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "999999999" → refused "Count Must Be 0 To 100,000" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "🐛" → refused "Count Must Be A Number, A Range Like 20-30, Or 1.5k" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "   " → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "12/26" → refused "Count Must Be A Number, A Range Like 20-30, Or 1.5k" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "10\n20" → refused "Count Must Be A Number, A Range Like 20-30, Or 1.5k" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "1,500" → ok · entry {"date":"2026-12-24","qty":"1,500"} · bin {"count":1500} · card reads {"count":1500,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "$1,250.50" → refused "Count Must Be A Number, A Range Like 20-30, Or 1.5k" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Count Update quantity · "25 each" → refused "Count Must Be A Number, A Range Like 20-30, Or 1.5k" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold quantity · "abc" → refused "How Many Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold quantity · "75g" → refused "How Many Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold quantity · "1,5" → refused "How Many: Use A Period For Decimals (3.5)" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold quantity · "½" → refused "How Many Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold quantity · "-5" → refused "How Many Can't Be Negative" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold quantity · "0" → ok · entry {"date":"2026-12-24","price":30} · bin {"count":40} · card reads {"count":40,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold quantity · "999999999" → refused "How Many Must Be 0 To 100,000" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold quantity · "🐛" → refused "How Many Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold quantity · "   " → ok · entry {"date":"2026-12-24","price":30} · bin {"count":40} · card reads {"count":40,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold quantity · "12/26" → refused "How Many Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold quantity · "10\n20" → refused "How Many Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold quantity · "1,500" → ok · entry {"date":"2026-12-24","qty":1500,"price":30} · bin {"count":0} · card reads {"count":0,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold quantity · "$1,250.50" → refused "How Many Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold quantity · "25 each" → refused "How Many Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold price · "abc" → refused "Price Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold price · "75g" → refused "Price Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold price · "1,5" → refused "Price: Use A Period For Decimals (3.5)" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold price · "½" → refused "Price Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold price · "-5" → refused "Price Can't Be Negative" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold price · "0" → ok · entry {"date":"2026-12-24","qty":5,"price":0} · bin {"count":35} · card reads {"count":35,"countText":"","in":[0],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold price · "999999999" → refused "Price Must Be 0 To 1,000,000" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold price · "🐛" → refused "Price Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold price · "   " → ok · entry {"date":"2026-12-24","qty":5} · bin {"count":35} · card reads {"count":35,"countText":"","in":[],"spent":[],"needLook":1,"fee":[]}
+isopod_log Sold price · "12/26" → refused "Price Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold price · "10\n20" → refused "Price Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold price · "1,500" → ok · entry {"date":"2026-12-24","qty":5,"price":1500} · bin {"count":35} · card reads {"count":35,"countText":"","in":[1500],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold price · "$1,250.50" → ok · entry {"date":"2026-12-24","qty":5,"price":1250.5} · bin {"count":35} · card reads {"count":35,"countText":"","in":[1250.5],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold price · "25 each" → refused "Price Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold fee · "abc" → refused "Fees Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold fee · "75g" → refused "Fees Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold fee · "1,5" → refused "Fees: Use A Period For Decimals (3.5)" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold fee · "½" → refused "Fees Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold fee · "-5" → refused "Fees Can't Be Negative" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold fee · "0" → ok · entry {"date":"2026-12-24","qty":5,"price":30,"fee":0} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold fee · "999999999" → refused "Fees Must Be 0 To 1,000,000" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold fee · "🐛" → refused "Fees Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold fee · "   " → ok · entry {"date":"2026-12-24","qty":5,"price":30} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[0]}
+isopod_log Sold fee · "12/26" → refused "Fees Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold fee · "10\n20" → refused "Fees Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Sold fee · "1,500" → ok · entry {"date":"2026-12-24","qty":5,"price":30,"fee":1500} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[1500]}
+isopod_log Sold fee · "$1,250.50" → ok · entry {"date":"2026-12-24","qty":5,"price":30,"fee":1250.5} · bin {"count":35} · card reads {"count":35,"countText":"","in":[30],"spent":[],"needLook":0,"fee":[1250.5]}
+isopod_log Sold fee · "25 each" → refused "Fees Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "abc" → refused "How Many Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "75g" → refused "How Many Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "1,5" → refused "How Many: Use A Period For Decimals (3.5)" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "½" → refused "How Many Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "-5" → refused "How Many Can't Be Negative" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "0" → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "999999999" → refused "How Many Must Be 0 To 100,000" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "🐛" → refused "How Many Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "   " → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "12/26" → refused "How Many Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "10\n20" → refused "How Many Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "1,500" → ok · entry {"date":"2026-12-24","qty":1500} · bin {"count":0} · card reads {"count":0,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "$1,250.50" → refused "How Many Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Loss quantity · "25 each" → refused "How Many Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "abc" → refused "Price Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "75g" → refused "Price Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "1,5" → refused "Price: Use A Period For Decimals (3.5)" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "½" → refused "Price Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "-5" → refused "Price Can't Be Negative" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "0" → ok · entry {"date":"2026-12-24","price":0} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[0],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "999999999" → refused "Price Must Be 0 To 1,000,000" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "🐛" → refused "Price Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "   " → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":1,"fee":[]}
+isopod_log Bought price (General) · "12/26" → refused "Price Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "10\n20" → refused "Price Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "1,500" → ok · entry {"date":"2026-12-24","price":1500} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[1500],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "$1,250.50" → ok · entry {"date":"2026-12-24","price":1250.5} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[1250.5],"needLook":0,"fee":[]}
+isopod_log Bought price (General) · "25 each" → refused "Price Must Be A Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "abc" → refused "Days Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "75g" → refused "Days Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "1,5" → refused "Days: Use A Period For Decimals (3.5)" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "½" → refused "Days Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "-5" → refused "Days Can't Be Negative" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "0" → refused "Days Must Be 1 To 3,650" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "999999999" → refused "Days Must Be 1 To 3,650" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "🐛" → refused "Days Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "   " → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "12/26" → refused "Days Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "10\n20" → refused "Days Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "1,500" → ok · entry {"date":"2026-12-24","qty":1500} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "$1,250.50" → refused "Days Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log Treatment days · "25 each" → refused "Days Must Be A Whole Number" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "abc" → refused "Date Must Be A Date Like 2026-12-26" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "75g" → refused "Date Must Be A Date Like 2026-12-26" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "1,5" → refused "Date Must Be A Date Like 2026-12-26" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "½" → refused "Date Must Be A Date Like 2026-12-26" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "-5" → refused "Date Must Be A Date Like 2026-12-26" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "0" → refused "Date Must Be A Date Like 2026-12-26" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "999999999" → refused "Date Must Be A Date Like 2026-12-26" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "🐛" → refused "Date Must Be A Date Like 2026-12-26" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "   " → ok · entry {"date":"2026-12-24"} · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "12/26" → refused "Date Must Be A Date Like 2026-12-26" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "10\n20" → refused "Date Must Be A Date Like 2026-12-26" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "1,500" → refused "Date Must Be A Date Like 2026-12-26" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "$1,250.50" → refused "Date Must Be A Date Like 2026-12-26" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_log date · "25 each" → refused "Date Must Be A Date Like 2026-12-26" · entry null · bin {"count":40} · card reads {"count":40,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "abc" → refused "Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "75g" → refused "Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "1,5" → refused "Rough Count: Use A Period For Decimals (3.5)" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "½" → refused "Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "-5" → refused "Rough Count Can't Be Negative" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "0" → ok · entry {"date":"2026-12-24","qty":"0"} · bin {"count":"0"} · card reads {"count":0,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "999999999" → refused "Rough Count Must Be 0 To 100,000" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "🐛" → refused "Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "   " → ok · entry {"date":"2026-12-24"} · bin {"count":""} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "12/26" → refused "Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "10\n20" → refused "Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "1,500" → ok · entry {"date":"2026-12-24","qty":"1,500"} · bin {"count":"1,500"} · card reads {"count":1500,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "$1,250.50" → refused "Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add count · "25 each" → refused "Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "abc" → refused "Starter Size Must Be A Whole Number" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "75g" → refused "Starter Size Must Be A Whole Number" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "1,5" → refused "Starter Size: Use A Period For Decimals (3.5)" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "½" → refused "Starter Size Must Be A Whole Number" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "-5" → refused "Starter Size Can't Be Negative" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "0" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterSize":0} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "999999999" → refused "Starter Size Must Be 0 To 100,000" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "🐛" → refused "Starter Size Must Be A Whole Number" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "   " → ok · entry {"date":"2026-12-24"} · bin {"count":""} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "12/26" → refused "Starter Size Must Be A Whole Number" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "10\n20" → refused "Starter Size Must Be A Whole Number" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "1,500" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterSize":1500} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "$1,250.50" → refused "Starter Size Must Be A Whole Number" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterSize · "25 each" → refused "Starter Size Must Be A Whole Number" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "abc" → refused "Starter Price Must Be A Number" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "75g" → refused "Starter Price Must Be A Number" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "1,5" → refused "Starter Price: Use A Period For Decimals (3.5)" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "½" → refused "Starter Price Must Be A Number" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "-5" → refused "Starter Price Can't Be Negative" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "0" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterPrice":0} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "999999999" → refused "Starter Price Must Be 0 To 1,000,000" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "🐛" → refused "Starter Price Must Be A Number" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "   " → ok · entry {"date":"2026-12-24"} · bin {"count":""} · card reads {"count":null,"countText":"","in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "12/26" → refused "Starter Price Must Be A Number" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "10\n20" → refused "Starter Price Must Be A Number" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}
+isopod_add starterPrice · "1,500" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterPrice":1500} · card reads {"count":null,"countText":"","in":[],"spent":[1500],"needLook":0,"fee":[]}
+isopod_add starterPrice · "$1,250.50" → ok · entry {"date":"2026-12-24"} · bin {"count":"","starterPrice":1250.5} · card reads {"count":null,"countText":"","in":[],"spent":[1250.5],"needLook":0,"fee":[]}
+isopod_add starterPrice · "25 each" → refused "Starter Price Must Be A Number" · entry null · bin null · card reads {"count":null,"countText":null,"in":[],"spent":[],"needLook":0,"fee":[]}

@@ -1,0 +1,71 @@
+boot errors: []
+== Bulbs (UVB & Heat), Edit → Save with nothing typed
+Bulb b1 (UVB t8, brand 'zoo med', strength '10.0', went in '06/01/2026' (HA chat shape)): REFUSED "⚠️ Went In: Pick The Date The Bulb Went In" · box(es) shown {"b_brand":"zoo med","b_str":"10%","b_date":"","b_mon":"6"}
+Bulb b2 (UVB t5 Arcadia 12%, months '12' (text)): toast "✅ Saved: Luna Arcadia T5 HO 12% UVB · Replace By Jun 1, 2027" · WROTE animals/Luna: bulbs[b2]: months: "12" → (gone) [updated/v stamped]
+     shown {"b_brand":"Arcadia","b_str":"12%","b_date":"2026-06-01","b_mon":"12"} · pressed pickbt=t5,pickstr=12%
+Bulb b3 (heat 'basking bulb'): toast "✅ Saved: Luna Basking Bulb" · WROTE animals/Luna: bulbs[b3]: name: "basking bulb" → "Basking Bulb" [updated/v stamped]
+     shown {"b_name":"basking bulb","b_date":"2026-11-01"} · pressed 
+Bulb b4 (UVB with no type, brand or strength): toast "✅ Saved: Luna T5 HO UVB · Replace By May 1, 2027" · WROTE animals/Luna: bulbs[b4]: type: (new) "t5", brand: (new) "", strength: (new) "" [updated/v stamped]
+     shown {"b_brand":"","b_str":"","b_date":"2026-05-01","b_mon":"12"} · pressed pickbt=t5
+Ivy (5 bulbs stored, e.g. from Home Assistant's chat): bulb v1: REFUSED "⚠️ Up To 4 Bulbs For One Animal" · box(es) shown {"b_brand":"Arcadia","b_str":"12%","b_date":"2026-06-01","b_mon":"12"}
+     Ivy's page lists 4 of 5 stored bulbs; bulb v5 opens: Bulb✕This bulb is gone.
+
+== For Sale, opened and saved with nothing typed
+For Sale luna (price '$150', note, platform 'MorphMarket'): toast "✅ Luna Is For Sale: $150" · WROTE animals/Luna: forSale: {"since":"2026-12-01","price":"$150","note":"Proven breeder, eats f/t","platform":"MorphMarket"} → {"since":"2026-12-01","price":150,"note":"Proven breeder, eats f/t"} [updated/v stamped]
+     shown {"fs_price":"$150","fs_note":"Proven breeder, eats f/t"} · pressed 
+For Sale bo (price '150 obo'): REFUSED "⚠️ Price: Enter A Number" · box(es) shown {"fs_price":"150 obo","fs_note":""}
+For Sale cy (price 120, note (Corkbark's own shape: control)): toast "✅ Cy Is For Sale: $120" · WROTE animals/Cy: (only updated / v) [updated/v stamped]
+     shown {"fs_price":"120","fs_note":"Ready now"} · pressed 
+
+== Breeding and other entries: Edit Entry (data-act editlog) → Save with nothing typed
+2026-10-01 · Luna · Paired · Rex: toast "✅ Saved: Luna Paired With Rex" · WROTE log/2026-10-01 · Luna · Paired · Rex: (only updated / v) [updated/v stamped]
+     shown {"b_dam":"luna","b_sire":"rex","b_sirename":"","b_date":"2026-10-01","b_note":"first try"} · pressed brpk=pair
+2026-10-03 · Luna · Lock Observed · rex: toast "✅ Saved: Luna Lock Observed With Rex" · WROTE log/2026-10-03 · Luna · Lock · Rex: what: "rex" → "Rex" [updated/v stamped]
+     shown {"b_dam":"luna","b_sire":"__other","b_sirename":"rex","b_date":"2026-10-03","b_note":""} · pressed brpk=lock
+2026-11-25 · Luna · Clutch Laid · 8 · Rex: toast "✅ Saved: Luna's Clutch · 8 Eggs" · WROTE log/2026-11-25 · Luna · Clutch Laid · 8 · Rex: (only updated / v) [updated/v stamped]
+     shown {"b_dam":"luna","b_sire":"rex","b_sirename":"","b_date":"2026-11-25","b_count":"8","b_good":"6","b_slugs":"2","b_incname":"Hovabator","b_incf":"88","b_incrh":"90","b_method":"Vermiculite","b_expect":"2027-01-28","b_note":""} · pressed brkind=eggs,brmethod=Vermiculite
+11/30/2026 · Luna · Clutch Laid · 8: REFUSED "⚠️ Incubator Temp: Enter °F Between 50 And 110" · box(es) shown {"b_dam":"luna","b_sire":"","b_sirename":"","b_date":"","b_count":"8","b_good":"","b_slugs":"","b_incname":"","b_incf":"88°F","b_incrh":"90%","b_method":"perlite","b_expect":"","b_note":""}
+2026-12-05 · Luna · Candled: toast "✅ Saved: Candled Luna's Clutch · 6 Good · 2 Slugs" · WROTE log/2026-12-05 · Luna · Candle: slugs: (new) 2 [updated/v stamped]
+     shown {"b_good":"6","b_slugs":"","b_date":"2026-12-05","b_note":""} · pressed 
+2026-12-10 · Luna · Egg Loss · 1: toast "✅ Saved: 1 Egg Lost From Luna's Clutch" · WROTE log/2026-12-10 · Luna · Eggloss · 1: count: "1" → 1 [updated/v stamped]
+     shown {"b_count":"1","b_date":"2026-12-10","b_note":""} · pressed 
+2026-12-20 · Luna · Hatched · 2: toast "✅ Saved: 2 Hatched From Luna's Clutch · 3 Eggs Still Incubating" · WROTE log/2026-12-20 · Luna · Hatch · 2: (only updated / v) [updated/v stamped]
+     shown {"b_count":"2","b_date":"2026-12-20","b_note":""} · pressed 
+10/05/2026 · Luna · Paired · Rex: toast "✅ Saved: Luna Paired With Rex" · WROTE log/2026-12-24 · Luna · Paired · Rex: date: "10/05/2026" → "2026-12-24" [updated/v stamped]
+     shown {"b_dam":"luna","b_sire":"rex","b_sirename":"","b_date":"","b_note":""} · pressed brpk=pair
+12/06/2026 · Luna · Candled: toast "✅ Saved: Candled Luna's Clutch · 6 Good · 2 Slugs" · WROTE log/2026-12-24 · Luna · Candle: date: "12/06/2026" → "2026-12-24" [updated/v stamped]
+     shown {"b_good":"6","b_slugs":"2","b_date":"","b_note":""} · pressed 
+2026-12-21 · Luna · Note · looks good: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-21","e_note":"looks good"} · pressed 
+2026-12-21 · Luna · Waste: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-21","e_note":"urate"} · pressed 
+2026-12-21 · Luna · Handled: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-21","e_note":""} · pressed 
+2026-12-21 · Luna · Cleaned: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-21","e_note":""} · pressed 
+2026-12-14 · Luna · Vet · checkup · $85: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-14","e_note":"fecal clear"} · pressed 
+2026-12-15 · Luna · Moved: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-15","e_note":"to rack"} · pressed 
+2026-12-16 · Luna · Dose Given · Baytril: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-16","e_note":""} · pressed 
+2026-12-17 · Luna · Care · Misted: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-17","e_note":""} · pressed 
+2026-12-17 · Luna · Gear · Thermostat: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-17","e_note":""} · pressed 
+2026-11-01 · Rex · Brumation · Started: toast "No Changes" · nothing written
+     shown {"e_date":"2026-11-01","e_note":""} · pressed 
+2026-12-01 · Luna · Bulb Changed: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-01","e_note":""} · pressed 
+2026-12-02 · General · Expense · heat tape · $24.99: toast "No Changes" · nothing written
+     shown {"e_what":"heat tape","e_price":"24.99","e_count":"2","e_date":"2026-12-02","e_note":""} · pressed 
+2026-12-02 · Luna · Expense · Rack: toast "No Changes" · nothing written
+     shown {"e_what":"Rack","e_price":"120","e_count":"","e_date":"2026-12-02","e_note":""} · pressed 
+11/30/2026 clutch, after typing 88 in Incubator Temp and 90 in Humidity (the boxes it refused): toast "✅ Saved: Luna's Clutch · 8 Eggs" · WROTE log/2026-12-24 · Luna · Clutch Laid · 8: count: "8" → 8 · incF: "88°F" → 88 · incRh: "90%" → 90 · method: "perlite" → "Perlite" · date: "11/30/2026" → "2026-12-24" [updated/v stamped]
+     shown {"b_dam":"luna","b_sire":"","b_sirename":"","b_date":"","b_count":"8","b_good":"","b_slugs":"","b_incname":"","b_incf":"88°F","b_incrh":"90%","b_method":"perlite","b_expect":"","b_note":""} · pressed brkind=eggs,brmethod=Perlite
+
+== Vet contact (Details → Vet), saved as shown
+Vet 'Dr  Lee' / '555-0100 ext 2': toast "✅ Vet Saved" · nothing written · SETTINGS {"pro":true,"sitter":{"vet":{"name":"Dr  Lee","phone":"555-0100 ext 2"},"notes":"Door code 1234"}} → {"pro":true,"sitter":{"vet":{"name":"Dr Lee","phone":"555-0100 ext 2"},"notes":"Door code 1234"}}
+     shown {"v_name":"Dr  Lee","v_phone":"555-0100 ext 2","v_chk":true} · pressed 
+
+all errors: []

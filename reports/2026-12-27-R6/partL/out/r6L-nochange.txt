@@ -1,0 +1,103 @@
+WROTE  Edit Bin "dairy cow" no change → "✅ Saved: Dairy Cow · Renamed From dairy cow · 2 Log Entries Moved"
+         tanks:seed-tanks-0 summary "dairy cow" → "Dairy Cow"
+         tanks:seed-tanks-0 updated undefined → 1798106400883
+         tanks:seed-tanks-0 v undefined → 1
+         log:seed-log-0 summary "Dec 10 · dairy cow · Count Update 40 adults" → "Dec 10 · Dairy Cow · Count Update 40 adults"
+         log:seed-log-0 species "dairy cow" → "Dairy Cow"
+         log:seed-log-0 updated undefined → 1798106400913
+         log:seed-log-0 v undefined → 1
+         log:seed-log-1 summary "Dec 11 · dairy cow · Treatment 14 days" → "Dec 11 · Dairy Cow · Treatment 14 days"
+         log:seed-log-1 species "dairy cow" → "Dairy Cow"
+         log:seed-log-1 updated undefined → 1798106400939
+         log:seed-log-1 v undefined → 1
+WROTE  Edit Bin "Rubber  Ducky" no change → "✅ Saved: Rubber Ducky · Renamed From Rubber  Ducky"
+         tanks:seed-tanks-1 summary "Rubber  Ducky" → "Rubber Ducky"
+         tanks:seed-tanks-1 updated undefined → 1798106401962
+         tanks:seed-tanks-1 v undefined → 1
+KEPT   Edit Bin "Zebra / Magic Potion" no change → "No Changes"
+KEPT   Edit Bin "Sell Kept" no change → "No Changes"
+KEPT   Edit Bin "Tgt Half" no change → "No Changes"
+KEPT   Edit Bin "Tgt Reversed" no change → "No Changes"
+WROTE  Edit Bin "Tgt Text" no change → "✅ Saved: Tgt Text"
+         tanks:seed-tanks-6 tgt {"moist":"Humid","t":"70-80"} → undefined
+         tanks:seed-tanks-6 updated undefined → 1798106407451
+         tanks:seed-tanks-6 v undefined → 1
+KEPT   Edit Bin "Split Added" no change → "No Changes"
+WROTE  Edit Bin "Note Spaces" no change → "✅ Saved: Note Spaces"
+         tanks:seed-tanks-8 notes "  mist the left side  " → "mist the left side"
+         tanks:seed-tanks-8 updated undefined → 1798106409587
+         tanks:seed-tanks-8 v undefined → 1
+KEPT   Edit Bin "Gen Number" no change → "No Changes"
+KEPT   Edit Bin "Every Numbers" no change → "No Changes"
+WROTE  Edit Bin "Count Spaces" no change → "✅ Saved: Count Spaces · Count Logged · Count Now 40"
+         tanks:seed-tanks-11 count " 40 " → 40
+         tanks:seed-tanks-11 updated undefined → 1798106412825
+         tanks:seed-tanks-11 v undefined → 1
+         log:local-my1e4rob-1-ktuq99 ADDED "Dec 24 · Count Spaces · Count Update 40 · Changed in Edit Bin (was 40)"
+KEPT   Edit Bin "Count Zero Text" no change → "No Changes"
+KEPT   Edit Bin "Starter Dollar" no change → "No Changes"
+KEPT   Edit Bin "Quarantine No Days" no change → "No Changes"
+KEPT   Edit Bin "Springtail Lower" no change → "No Changes"
+WROTE  Edit Bin "Long xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" no change → "✅ Saved: Long Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx · Renamed From Long xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+         tanks:seed-tanks-16 summary "Long xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" → "Long Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+         tanks:seed-tanks-16 updated undefined → 1798106418230
+         tanks:seed-tanks-16 v undefined → 1
+KEPT   Edit Bin "Moist Caps" no change → "No Changes"
+KEPT   Edit Entry "Dec 10 · dairy cow · Count Update 40 adults" no change (boxes {"date":"2026-12-10","event":"Count Update","species":"dairy cow","qty":"40 adults","note":""}) → "No Changes"
+KEPT   Edit Entry "Dec 11 · dairy cow · Treatment 14 days" no change (boxes {"date":"2026-12-11","event":"Treatment","species":"dairy cow","qty":"14 days","note":"mites"}) → "No Changes"
+KEPT   Edit Entry "Dec 12 · Sell Kept · Sold 5 · $25 · → kim" no change (boxes {"date":"2026-12-12","event":"Sold","species":"Sell Kept","qty":"5","price":"$25","what":"","cat":"","buyer":"kim","platform":"facebook","fee":"2.50","note":""}) → "No Changes"
+KEPT   Edit Entry "Dec 12 · Sell Kept · Traded 3 · → Lee" no change (boxes {"date":"2026-12-12","event":"Traded","species":"Sell Kept","qty":"3","what":"","cat":"","buyer":"Lee","note":""}) → "No Changes"
+KEPT   Edit Entry "Dec 13 · Sell Kept · Bought 10 · $30 · Starter Culture" no change (boxes {"date":"","event":"Bought","species":"Sell Kept","qty":"10","price":"30","what":"starter culture","cat":"Isopods","seller":"bob","platform":"","note":""}) → "⚠️ Pick A Date"
+KEPT   Edit Entry "Dec 14 · Sell Kept · Loss 1,5" no change (boxes {"date":"2026-12-14","event":"Loss","species":"Sell Kept","qty":"1,5","note":""}) → "No Changes"
+WROTE  Edit Entry "Dec 15 · Sell Kept · Protein · Fish Flakes" no change (boxes {"date":"2026-12-15","event":"Protein","species":"Sell Kept","what":"fish flakes","note":"  half a pinch  "}) → "✅ Saved: Dec 15 · Sell Kept · Protein · fish flakes · half a pinch"
+         tanks:seed-tanks-3 protein undefined → "2026-12-15"
+         tanks:seed-tanks-3 updated undefined → 1798106425184
+         tanks:seed-tanks-3 v undefined → 1
+         log:seed-log-6 summary "Dec 15 · Sell Kept · Protein · Fish Flakes" → "Dec 15 · Sell Kept · Protein · fish flakes · half a pinch"
+         log:seed-log-6 note "  half a pinch  " → "half a pinch"
+         log:seed-log-6 updated undefined → 1798106425162
+         log:seed-log-6 v undefined → 1
+KEPT   Edit Entry "Dec 16 · Sell Kept · Sold 2 · $25.5" no change (boxes {"date":"2026-12-16","event":"Sold","species":"Sell Kept","qty":"2","price":"25.50","what":"","cat":"","buyer":"","platform":"","fee":"0","note":""}) → "No Changes"
+KEPT   Edit Entry "Dec 16 · Sell Kept · Sold 2 · $10" no change (boxes {"date":"2026-12-16","event":"Sold","species":"Sell Kept","qty":"2","price":"10","what":"","cat":"","buyer":"","platform":"","fee":"","note":""}) → "No Changes"
+KEPT   Edit Entry "Dec 17 · Sell Kept · Split 5 → Split Added" no change (boxes {"date":"2026-12-17","event":"Split","species":"Sell Kept","qty":"5","note":""}) → "No Changes"
+KEPT   Edit Entry "Dec 18 · Sell Kept · Count Update 0" no change (boxes {"date":"2026-12-18","event":"Count Update","species":"Sell Kept","qty":"0","note":""}) → "No Changes"
+KEPT   Edit Entry "Dec 19 · Sell Kept · Mancae Spotted" no change (boxes {"date":"2026-12-19","event":"Mancae Spotted","species":"Sell Kept","note":""}) → "No Changes"
+WROTE  Edit Supply "leaf litter" no change (boxes {"su_name":"leaf litter","su_qty":"2","su_unit":"","su_low":"1","su_exp":"","su_prep":"","su_how":"","su_note":""}) → "✅ Saved: Leaf Litter"
+         supplies:seed-supplies-0 summary "leaf litter" → "Leaf Litter"
+         supplies:seed-supplies-0 updated undefined → 1798106430127
+         supplies:seed-supplies-0 v undefined → 1
+WROTE  Edit Supply "Leaf Mix" no change (boxes {"su_name":"Leaf Mix","su_qty":"2 bags","su_unit":"","su_low":"1","su_exp":"Jan 2027","su_prep":"Dec 1","su_how":"","su_note":""}) → "✅ Saved: Leaf Mix"
+         supplies:seed-supplies-1 updated undefined → 1798106430943
+         supplies:seed-supplies-1 v undefined → 1
+WROTE  Edit Supply "Cuttlebone" no change (boxes {"su_name":"Cuttlebone","su_qty":"3","su_unit":"pieces","su_low":"1","su_exp":"","su_prep":"","su_how":"","su_note":" top shelf "}) → "✅ Saved: Cuttlebone"
+         supplies:seed-supplies-2 prep "Baked" → undefined
+         supplies:seed-supplies-2 note " top shelf " → "top shelf"
+         supplies:seed-supplies-2 updated undefined → 1798106431757
+         supplies:seed-supplies-2 v undefined → 1
+WROTE  Sale l3 Change Shipping no change (boxes {"sd_date":"2026-12-13","sd_pack":"heat","sd_car":"USPS","sd_trk":"9400 1000 0000"}) → "✅ Saved: 📦 Shipped Dec 13 · Heat Pack · USPS"
+         log:seed-log-2 ship {"date":"2026-12-13","pack":"heat","carrier":"USPS","track":"9400 1000 0000"} → {"date":"2026-12-13","pack":"heat","carrier":"USPS","track":"940010000000"}
+         log:seed-log-2 updated undefined → 1798106432618
+         log:seed-log-2 v undefined → 1
+WROTE  Sale l3 DOA Change no change (boxes {"sd_dead":"1","sd_ref":"5","sd_dnote":"cold box"}) → "☠️ DOA Report Saved: 1 Arrived Dead · $5 Refund In Money"
+         log:seed-log-2 doa {"date":"2026-12-15","n":1,"refund":5,"note":"cold box"} → {"date":"2026-12-24","n":1,"refund":5,"note":"cold box"}
+         log:seed-log-2 updated undefined → 1798106433478
+         log:seed-log-2 v undefined → 1
+WROTE  Sale l8 Change Shipping no change (boxes {"sd_date":"","sd_pack":"","sd_car":"","sd_trk":""}) → "✅ Saved: 📦 Shipped Dec 24"
+         log:seed-log-7 ship {"date":"Dec 16"} → {"date":"2026-12-24","pack":""}
+         log:seed-log-7 updated undefined → 1798106434337
+         log:seed-log-7 v undefined → 1
+WROTE  Sale l8 DOA Change no change (boxes {"sd_dead":"2","sd_ref":"","sd_dnote":""}) → "☠️ DOA Report Saved: 2 Arrived Dead"
+         log:seed-log-7 doa undefined → {"date":"2026-12-24","n":2}
+         log:seed-log-7 updated undefined → 1798106435194
+         log:seed-log-7 v undefined → 1
+WROTE  Sale l9 Change Shipping no change (boxes {"sd_date":"2026-12-16","sd_pack":"","sd_car":"","sd_trk":"1Z 999 AA1"}) → "✅ Saved: 📦 Shipped Dec 16"
+         log:seed-log-8 ship {"pack":"Heat","track":"1Z 999 AA1"} → {"date":"2026-12-16","pack":"","track":"1Z999AA1"}
+         log:seed-log-8 updated undefined → 1798106436052
+         log:seed-log-8 v undefined → 1
+WROTE  Sale l9 DOA Change no change (boxes {"sd_dead":"2","sd_ref":"","sd_dnote":""}) → "☠️ DOA Report Saved: 2 Arrived Dead"
+         log:seed-log-8 doa undefined → {"date":"2026-12-24","n":2}
+         log:seed-log-8 updated undefined → 1798106436909
+         log:seed-log-8 v undefined → 1
+KEPT   Edit Care "Care Mixed" no change (boxes {"ce_name":"Porcellio laevis","ce_looks":"","ce_difficulty":"","ce_temperature":"75","ce_mist_schedule":"","ce_moisture":" damp ","ce_ventilation":"","ce_substrate":"","ce_diet":"leaves,fish flakes","ce_protein_calcium":"","ce_watch_out":""}) → "No Changes"
+KEPT   Available List, nothing typed, "📋 Copy As Text" → "⚠️ Couldn't Copy: this phone won't copy"
+KEPT   Buyer Book "kim" Save Note no change → "✅ Note Cleared For kim"

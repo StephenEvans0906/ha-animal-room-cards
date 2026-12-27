@@ -1,0 +1,30 @@
+Split 5 Dairy Cow into new bin "🐛": "✅ Split 5 From Dairy Cow Into 🐛 (New Bin) · Dairy Cow Now 35" · new bin {"id":"bin-app-1798106400746","added":"Dec 24, 2026","count":5,"guide":"laevis-dairy-cow","updated":1798106400866,"v":1,"parent":"Dairy Cow"}
+  HELD  Purchase 'Zebra' into "🐛": 5 → 5 · "⚠️ Lines Stay Separate: Zebra Can't Go Into 🐛. Pick ➕ New Bin Under Bin"
+  HELD  Split 3 Zebra into "🐛": 5 → 5 · "⚠️ Lines Stay Separate: Zebra Can't Go Into 🐛" · Into options ["🐛 \"🐛 · Other Line\"","Dairy Cow \"Dairy Cow · Other Line\"","Kim \"Kim · Can't Tell\"","\u0001new \"➕ New Bin\""]
+  HELD  Split 3 Kim into "🐛": 5 → 5 · "⚠️ Lines Stay Separate: Kim Can't Go Into 🐛"
+  HELD  isopod_log Bought 'Zebra' into "🐛": "Zebra isn't 🐛's species, morph or line, so it can't go into that bin: add it as its own bin"
+Split 5 Dairy Cow into new bin "½": "✅ Split 5 From Dairy Cow Into ½ (New Bin) · Dairy Cow Now 35" · new bin {"id":"bin-app-1798106404723","added":"Dec 24, 2026","count":5,"guide":"laevis-dairy-cow","updated":1798106404792,"v":1,"parent":"Dairy Cow"}
+  HELD  Purchase 'Zebra' into "½": 5 → 5 · "⚠️ Lines Stay Separate: Zebra Can't Go Into ½. Pick ➕ New Bin Under Bin"
+  HELD  Split 3 Zebra into "½": 5 → 5 · "⚠️ Lines Stay Separate: Zebra Can't Go Into ½" · Into options ["½ \"½ · Other Line\"","Dairy Cow \"Dairy Cow · Other Line\"","Kim \"Kim · Can't Tell\"","\u0001new \"➕ New Bin\""]
+  HELD  Split 3 Kim into "½": 5 → 5 · "⚠️ Lines Stay Separate: Kim Can't Go Into ½"
+  HELD  isopod_log Bought 'Zebra' into "½": "Zebra isn't ½'s species, morph or line, so it can't go into that bin: add it as its own bin"
+Split 5 Dairy Cow into new bin "0": "✅ Split 5 From Dairy Cow Into 0 (New Bin) · Dairy Cow Now 35" · new bin {"id":"bin-app-1798106408657","added":"Dec 24, 2026","count":5,"guide":"laevis-dairy-cow","updated":1798106408726,"v":1,"parent":"Dairy Cow"}
+  HELD  Purchase 'Zebra' into "0": 5 → 5 · "⚠️ Lines Stay Separate: Zebra Can't Go Into 0. Pick ➕ New Bin Under Bin"
+  HELD  Split 3 Zebra into "0": 5 → 5 · "⚠️ Lines Stay Separate: Zebra Can't Go Into 0" · Into options ["0 \"0 · Other Line\"","Dairy Cow \"Dairy Cow · Other Line\"","Kim \"Kim · Can't Tell\"","\u0001new \"➕ New Bin\""]
+  HELD  Split 3 Kim into "0": 5 → 5 · "⚠️ Lines Stay Separate: Kim Can't Go Into 0"
+  HELD  isopod_log Bought 'Zebra' into "0": "Zebra isn't 0's species, morph or line, so it can't go into that bin: add it as its own bin"
+Split 5 Dairy Cow into new bin "1,5": "✅ Split 5 From Dairy Cow Into 1,5 (New Bin) · Dairy Cow Now 35" · new bin {"id":"bin-app-1798106412569","added":"Dec 24, 2026","count":5,"guide":"laevis-dairy-cow","updated":1798106412643,"v":1,"parent":"Dairy Cow"}
+  HELD  Purchase 'Zebra' into "1,5": 5 → 5 · "⚠️ Lines Stay Separate: Zebra Can't Go Into 1,5. Pick ➕ New Bin Under Bin"
+  HELD  Split 3 Zebra into "1,5": 5 → 5 · "⚠️ Lines Stay Separate: Zebra Can't Go Into 1,5" · Into options ["1,5 \"1,5 · Other Line\"","Dairy Cow \"Dairy Cow · Other Line\"","Kim \"Kim · Can't Tell\"","\u0001new \"➕ New Bin\""]
+  HELD  Split 3 Kim into "1,5": 5 → 5 · "⚠️ Lines Stay Separate: Kim Can't Go Into 1,5"
+  HELD  isopod_log Bought 'Zebra' into "1,5": "Zebra isn't 1,5's species, morph or line, so it can't go into that bin: add it as its own bin"
+Split 5 Kim into new bin "🐛": "✅ Split 5 From Kim Into 🐛 (New Bin) · Kim Now 15" · new bin {"id":"bin-app-1798106416468","added":"Dec 24, 2026","count":5,"updated":1798106416536,"v":1,"parent":"Kim"}
+  HELD  Purchase "Zebra" into "🐛" (split from Kim): 5 → 5 · "⚠️ Lines Stay Separate: Zebra Can't Go Into 🐛. Pick ➕ New Bin Under Bin"
+  HELD  Purchase "Dairy Cow" into "🐛" (split from Kim): 5 → 5 · "⚠️ Lines Stay Separate: Dairy Cow Can't Go Into 🐛. Pick ➕ New Bin Under Bin"
+  HELD  Purchase "Cubaris" into "🐛" (split from Kim): 5 → 5 · "⚠️ Lines Stay Separate: Cubaris Can't Go Into 🐛. Pick ➕ New Bin Under Bin"
+  HELD  Split 3 Dairy Cow into "🐛" (split from Kim): 5 → 5 · "⚠️ Lines Stay Separate: Dairy Cow Can't Go Into 🐛"
+Split 5 Kim into new bin "½": "✅ Split 5 From Kim Into ½ (New Bin) · Kim Now 15" · new bin {"id":"bin-app-1798106420597","added":"Dec 24, 2026","count":5,"updated":1798106420663,"v":1,"parent":"Kim"}
+  HELD  Purchase "Zebra" into "½" (split from Kim): 5 → 5 · "⚠️ Lines Stay Separate: Zebra Can't Go Into ½. Pick ➕ New Bin Under Bin"
+  HELD  Purchase "Dairy Cow" into "½" (split from Kim): 5 → 5 · "⚠️ Lines Stay Separate: Dairy Cow Can't Go Into ½. Pick ➕ New Bin Under Bin"
+  HELD  Purchase "Cubaris" into "½" (split from Kim): 5 → 5 · "⚠️ Lines Stay Separate: Cubaris Can't Go Into ½. Pick ➕ New Bin Under Bin"
+  HELD  Split 3 Dairy Cow into "½" (split from Kim): 5 → 5 · "⚠️ Lines Stay Separate: Dairy Cow Can't Go Into ½"

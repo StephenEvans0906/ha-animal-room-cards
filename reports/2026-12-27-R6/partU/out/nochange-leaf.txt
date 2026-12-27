@@ -1,0 +1,53 @@
+# old-room: main /root/w/r6wU on the old phone
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow · Added · ~60 (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Rubber Ducky · Added · ~30 (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Powder Blue · Added · ~40 (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow · Misted & Fed (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Rubber Ducky · Misted & Fed (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Powder Blue · Misted & Fed (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow · Protein (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Rubber Ducky · Sold 10 · $60 · → Sam (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow #2 · Added (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow · Split 10 · To Dairy Cow #2 (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow #2 · Split In 10 · From Dairy Cow (No Changes)
+FAIL Edit Supply → Save, no change: Leaf Litter (✅ Saved: Leaf Litter)
+     the lists changed
+ok   old-room: no page error
+old-room: 11 of 11 log lines saved through Edit Entry
+# old-l0: main /root/w/r6wU on the old phone
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow · Added · ~60 (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Rubber Ducky · Added · ~30 (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Powder Blue · Added · ~40 (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow · Misted & Fed (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Rubber Ducky · Misted & Fed (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Powder Blue · Misted & Fed (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow · Protein (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Rubber Ducky · Sold 10 · $60 · → Sam (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow #2 · Added (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow · Split 10 · To Dairy Cow #2 (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow #2 · Split In 10 · From Dairy Cow (No Changes)
+FAIL Edit Supply → Save, no change: Leaf Litter (✅ Saved: Leaf Litter)
+     the lists changed
+ok   old-l0: no page error
+old-l0: 11 of 11 log lines saved through Edit Entry
+# old-27: main /root/w/r6wU on the old phone
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow · Added · ~60 (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Rubber Ducky · Added · ~30 (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Powder Blue · Added · ~40 (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow · Misted & Fed (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Rubber Ducky · Misted & Fed (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Powder Blue · Misted & Fed (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow · Protein (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Rubber Ducky · Sold 10 · $60 · → Sam (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow #2 · Added (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow · Split 10 · To Dairy Cow #2 (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow #2 · Split In 10 · From Dairy Cow (No Changes)
+FAIL Edit Supply → Save, no change: Leaf Litter (✅ Saved: Leaf Litter)
+     the lists changed
+ok   old-27: no page error
+old-27: 11 of 11 log lines saved through Edit Entry
+
+FAILS:
+Edit Supply → Save, no change: Leaf Litter (✅ Saved: Leaf Litter)
+Edit Supply → Save, no change: Leaf Litter (✅ Saved: Leaf Litter)
+Edit Supply → Save, no change: Leaf Litter (✅ Saved: Leaf Litter)

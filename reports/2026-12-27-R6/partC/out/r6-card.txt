@@ -1,0 +1,27 @@
+== 1. Edit Entry on the card, saved with nothing typed (old-shape entries)
+12/20/2026 · Loki · Weighed · 1500 g: ⚠️ Pick A Date · nothing changed
+     shown {"le_date":"","le_type":"weight","le_grams":"1500","le_note":""}
+2026-12-18 · Loki · Fed · Small Rat: No Changes · nothing changed
+     shown {"le_date":"2026-12-18","le_type":"feed","le_prey":"Small Rat","le_freezerItem":"","le_preyG":"40","le_note":""}
+2026-12-15 · Loki · Shed · sections: No Changes · nothing changed
+     shown {"le_date":"2026-12-15","le_type":"shed","le_quality":"sections","le_note":""}
+2026-12-16 · Betty · Temp / RH: (its animal isn't listed under that id: skipped)
+2026-12-13 · Loki · Medication · Baytril: No Changes · nothing changed
+     shown {"le_date":"2026-12-13","le_type":"med","le_note":""}
+2026-12-19 · Snakey · Fed: No Changes · nothing changed
+     shown {"le_date":"2026-12-19","le_type":"feed","le_prey":"Weaned Rat","le_freezerItem":"","le_preyG":"","le_note":""}
+2026-12-10 · Snakey · Shed · retained: No Changes · nothing changed
+     shown {"le_date":"2026-12-10","le_type":"shed","le_quality":"retained","le_note":""}
+Dec 21 · Kyle · Weighed: ⚠️ Pick A Date · nothing changed
+     shown {"le_date":"","le_type":"weight","le_grams":"52g","le_note":""}
+2026-12-22 · Mystery · Fed: No Changes · nothing changed
+     shown {"le_date":"2026-12-22","le_type":"feed","le_prey":"","le_freezerItem":"","le_preyG":"","le_note":""}
+
+== 2. Supplies on the card
+   card reads: [{"name":"Calcium","qty":0,"low":null,"isLow":true,"expires":""},{"name":"Cypress Mulch","qty":0,"low":null,"isLow":true,"expires":"2027-06-30"},{"name":"Paper Towels","qty":6,"low":2,"isLow":false,"expires":""},{"name":"Sphagnum","qty":0,"low":1,"isLow":true,"expires":""}]
+   main page: Supplies🧊 UpdateNo Feeder Sizes Yet. Sizes are added to the Reptile Freezer list in Home Assistant.📦
+   Corkbark reads: [{"name":"Calcium","level":"out","expires":""},{"name":"Cypress Mulch","level":"ok","expires":"2027-06-30"},{"name":"Paper Towels","level":"ok","expires":"","qty":6},{"name":"Sphagnum","level":"ok","expires":"2027-06-30","qty":"2 bags"}] · Today rows ["Calcium: Out"]
+   Edit Cypress Mulch → Save with nothing typed: toast "✅ Saved Cypress Mulch" · qty: (new) 0
+        form showed sup_name="Cypress Mulch" sup_qty="0" sup_unit="" sup_low="" sup_expires="2027-06-30" sup_note=""
+   Edit Sphagnum → Save with nothing typed: toast "✅ Saved Sphagnum" · qty: "2 bags" → 0 · expires: "06/2027" → (gone)
+        form showed sup_name="Sphagnum" sup_qty="0" sup_unit="" sup_low="1" sup_expires="" sup_note=""

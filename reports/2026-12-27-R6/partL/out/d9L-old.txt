@@ -1,0 +1,119 @@
+loaded: 26 of 26 bins, 9 of 9 log, 3 of 3 supplies; problems: []
+BIN HA Add Text: tile "🪴 HA Add Text 🕯️ Needs Tending About 40 · 🍤 Protein Overdue" · count read 40 (means 40) · starter in Money [] ✗
+BIN First Card: tile "🪨 First Card 🕯️ Needs Tending About 40 · 🍤 Protein Overdue" · count read 40 (means 40) · CSV row "First Card,Isopods,40,about 40,2026-12-07,2026-12-10,2026-12-03,,,,,,10,25,\r" · last_care "Dec 10" read as "2026-12-10" · protein "Dec 3" read as "2026-12-03" · starter in Money [25]
+BIN Count Approx: tile "🪴 Count Approx 🕯️ Needs Tending About 40 · 🍤 Protein Overdue" · count read 40 (means 40)
+BIN Count Ish: tile "🕯️ Count Ish 🕯️ Needs Tending About 40 · 🍤 Protein Overdue" · count read 40 (means 40)
+BIN Count Range Adults: tile "🕯️ Count Range Adults 🕯️ Needs Tending About 25 · 🍤 Protein Overdue" · count read 25 (means 25)
+BIN Count Spaced Thousands: tile "🍄 Count Spaced Thousands 🕯️ Needs Tending About 1,500 · 🍤 Protein Overdue" · count read 1500 (means 1500)
+BIN Count Plus: tile "🍂 Count Plus 🕯️ Needs Tending About 50 · 🍤 Protein Overdue" · count read 50 (means 50)
+BIN Count Null: tile "🪨 Count Null 🕯️ Needs Tending 🍤 Protein Overdue" · count read null (means null)
+BIN Count Number String: tile "🍂 Count Number String 🕯️ Needs Tending About 40 · 🍤 Protein Overdue" · count read 40 (means 40)
+BIN Count Comma Wrong: tile "🕯️ Count Comma Wrong 🕯️ Needs Tending Not Counted · 🍤 Protein Overdue" · count read null (means null)
+BIN Count Lots: tile "🪴 Count Lots 🕯️ Needs Tending Not Counted · 🍤 Protein Overdue" · count read null (means null)
+BIN Count Tilde K: tile "🪲 Count Tilde K 🕯️ Needs Tending About 1,500 · 🍤 Protein Overdue" · count read 1500 (means 1500)
+BIN Dates US: tile "🌿 Dates US 🌿 Tended About 30 · 👶 Dec 15 · 🍤 Protein Overdue" · count read 30 · CSV row "Dates US,Isopods,30,,2026-12-01,2026-12-20,2026-12-07,2026-12-01,2026-12-15,,,,,,\r" · last_care "12/20/2026" read as "2026-12-20" · protein "2026-12-7" read as "2026-12-07" · calcium "Dec 1, 2026" read as "2026-12-01" · mancae "December 15" read as "2026-12-15" · every undefined → due ["2026-12-24:Protein","2026-12-27:Misting","2026-12-31:Calcium"]
+BIN Dates Slash: tile "🪲 Dates Slash 🌿 Tended About 30 · 🍤 Protein Overdue" · count read 30 · CSV row "Dates Slash,Isopods,30,,2026-12-01,2026-12-20,,,,,,,,,\r" · last_care "2026/12/20" read as "2026-12-20"
+BIN Every Null: tile "🌱 Every Null 🕯️ Needs Tending About 30 · 🍤 Protein Overdue" · count read 30 · every null → due ["2026-12-24:Misting","2026-12-24:Protein","2026-12-31:Calcium"]
+BIN Every Text: tile "🪲 Every Text 🕯️ Needs Tending About 30 · 🍤 Protein Overdue" · count read 30 · protein undefined read as "" ✗ · every {"mist":"3","protein":"14 days","calcium":null,"topup":""} → due ["2026-12-24:Misting","2026-12-24:Protein","2026-12-31:Calcium"]
+BIN Every Number: tile "🌙 Every Number 🕯️ Needs Tending About 30 · 🍤 Protein Overdue" · count read 30 · every "7" → due ["2026-12-24:Misting","2026-12-24:Protein","2026-12-31:Calcium"]
+BIN Tgt Strings: tile "🔮 Tgt Strings 🕯️ Needs Tending About 30 · 🍤 Protein Overdue" · count read 30 · room range [70,80] (means [70,80])
+BIN Tgt Text Range: tile "🪵 Tgt Text Range 🕯️ Needs Tending About 30 · 🍤 Protein Overdue" · count read 30 · room range [70,80] (means [70,80])
+BIN Care Text Only: tile "🪨 Care Text Only 🕯️ Needs Tending About 30 · 🍤 Protein Overdue" · count read 30 · room range [72,80] (means [72,80])
+BIN Quarantine Old: tile "🌿 Quarantine Old 🕯️ Needs Tending About 30 · 🍤 Protein Overdue" · count read 30 · quarantine {"since":"Dec 1","days":"28"} → tile "shown"
+BIN Quarantine True: tile "🪨 Quarantine True 🕯️ Needs Tending About 30 · 🍤 Protein Overdue" · count read 30 · quarantine true → tile "shown"
+BIN Old Problem: tile "🌘 Old Problem 🕯️ Needs Tending About 30 · 🍤 Protein Overdue · ⚠️ Dec 7" · count read 30
+BIN Line Lower: tile "🪵 Line Lower 🕯️ Needs Tending About 30 · 🍤 Protein Overdue" · count read 30
+BIN Kind Caps: tile "🕯️ Kind Caps 🕯️ Needs Tending 🍤 Protein Overdue" · count read null
+BIN Numbers As Strings: tile "🌙 Numbers As Strings 🕯️ Needs Tending About 30 · 🍤 Protein Overdue" · count read 30 (means 30) · starter in Money [25]
+POPUP HA Add Text: "Starter Price25 each ✏️ " · "Starter Size10 adults" · Added "AddedDec 7, 2026 Colony Size"
+POPUP Numbers As Strings: "Starter Price$25 ✏️ " · "Starter Size10" · Added "Added2026"
+POPUP First Card: "Starter Price$25 ✏️ " · "Starter Size10" · Added "AddedDec 7 Colony Size"
+LOG parsed: legacy:::qty=undefined:price=undefined:date="" | event:Sold:HA Add Text:qty=5:price=25:date="2026-12-08" | event:Sold:Numbers As Strings:qty=1500:price=1250.5:date="2026-12-09" | event:Bought::qty=0:price=0:date="2026-12-10" | event:Loss:Count Approx:qty=3:price=0:date="2026-12-11" | event:Protein:Count Approx:qty=0:price=0:date="2026-12-12" | event:Treatment:Count Approx:qty=14:price=0:date="2026-12-13" | event:Misted & Fed:Count Approx:qty=0:price=0:date="2026-12-14" | week:::qty=undefined:price=undefined:date=undefined
+MONEY sales [["HA Add Text",5,25],["Numbers As Strings",1500,1250.5]] spends [["First Card","Starter Culture",25],["Numbers As Strings","Starter Culture",25]] unpriced [["General","Leaf Litter"]]
+SUPPLIES on screen: []
+HEALTH: backup log: name "Dec 7 · First Card · Added · ~about 40" → "Week of Dec 7"
+   backup log "Dec 8 · HA Add Text · Sold 5 · $25 · → Kim": price "25" → 25
+   backup log "Dec 9 · Numbers As Strings · Sold 1,500": price "$1,250.50" → 1250.5
+   backup log "Dec 14 · Count Approx · Misted & Fed": type "event" → "week"
+   backup log "Dec 14 · Count Approx · Misted & Fed": date "2026-12-14" → undefined
+   backup log "Dec 14 · Count Approx · Misted & Fed": species "Count Approx" → undefined
+   backup log "Dec 14 · Count Approx · Misted & Fed": event "Misted & Fed" → undefined
+   backup log: name "Dec 14 · Count Approx · Misted & Fed" → "Week of Dec 7"
+SAVE HA Add Text: boxes {"ed_name":"HA Add Text","ed_count":"40 adults","ed_added":"Dec 7, 2026","ed_starterSize":"10 adults","ed_starterPrice":"25 each","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_m
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: HA Add Text" (everything else kept)
+SAVE First Card: boxes {"ed_name":"First Card","ed_count":"about 40","ed_added":"Dec 7","ed_starterSize":"10","ed_starterPrice":"25","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_protein"
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: First Card" (everything else kept)
+SAVE Count Approx: boxes {"ed_name":"Count Approx","ed_count":"approx. 40","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_pro
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Count Approx" (everything else kept)
+SAVE Count Ish: boxes {"ed_name":"Count Ish","ed_count":"40ish","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_protein":""
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Count Ish" (everything else kept)
+SAVE Count Range Adults: boxes {"ed_name":"Count Range Adults","ed_count":"20-30 adults","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":""
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Count Range Adults" (everything else kept)
+SAVE Count Spaced Thousands: boxes {"ed_name":"Count Spaced Thousands","ed_count":"1 500","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","e
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Count Spaced Thousands" (everything else kept)
+SAVE Count Plus: boxes {"ed_name":"Count Plus","ed_count":"50+","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_protein":"",
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Count Plus" (everything else kept)
+SAVE Count Null: boxes {"ed_name":"Count Null","ed_count":"","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_protein":"","ev
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Count Null" (everything else kept)
+SAVE Count Number String: boxes {"ed_name":"Count Number String","ed_count":"40","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_prot
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Count Number String" (everything else kept)
+SAVE Count Comma Wrong: boxes {"ed_name":"Count Comma Wrong","ed_count":"1,5","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_prote
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Count Comma Wrong" (everything else kept)
+SAVE Count Lots: boxes {"ed_name":"Count Lots","ed_count":"lots","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_protein":""
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Count Lots" (everything else kept)
+SAVE Count Tilde K: boxes {"ed_name":"Count Tilde K","ed_count":"~1.5K","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_protein
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Count Tilde K" (everything else kept)
+SAVE Dates US: boxes {"ed_name":"Dates US","ed_count":"30","ed_added":"12/01/2026","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_protein":"","ev
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Dates US" (everything else kept)
+SAVE Dates Slash: boxes {"ed_name":"Dates Slash","ed_count":"30","ed_added":"2026/12/01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_protein":"",
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Dates Slash" (everything else kept)
+SAVE Every Null: boxes {"ed_name":"Every Null","ed_count":"30","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_protein":"","
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Every Null" (everything else kept)
+SAVE Every Text: boxes {"ed_name":"Every Text","ed_count":"30","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"3","ev_protein":"14
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Every Text" (everything else kept)
+SAVE Every Number: boxes {"ed_name":"Every Number","ed_count":"30","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_protein":""
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Every Number" (everything else kept)
+SAVE Tgt Strings: boxes {"ed_name":"Tgt Strings","ed_count":"30","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_protein":"",
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Tgt Strings" (everything else kept)
+SAVE Tgt Text Range: boxes {"ed_name":"Tgt Text Range","ed_count":"30","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_protein":
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Tgt Text Range" (everything else kept)
+SAVE Care Text Only: boxes {"ed_name":"Care Text Only","ed_count":"30","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_protein":
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Care Text Only" (everything else kept)
+SAVE Quarantine Old: boxes {"ed_name":"Quarantine Old","ed_count":"30","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"28","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_protein
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Quarantine Old" (everything else kept)
+SAVE Quarantine True: boxes {"ed_name":"Quarantine True","ed_count":"30","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_protein"
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Quarantine True" (everything else kept)
+SAVE Old Problem: boxes {"ed_name":"Old Problem","ed_count":"30","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_protein":"",
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Old Problem" (everything else kept)
+SAVE Line Lower: boxes {"ed_name":"Line Lower","ed_count":"30","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"line a","ed_gen":"f2","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_prote
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Line Lower" (everything else kept)
+SAVE Kind Caps: boxes {"ed_name":"Kind Caps","ed_count":"","ed_added":"2026-12-01","ed_starterSize":"","ed_starterPrice":"","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","ev_protein":"","ev_
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Kind Caps" (everything else kept)
+SAVE Numbers As Strings: boxes {"ed_name":"Numbers As Strings","ed_count":"30","ed_added":"2026-12-01","ed_starterSize":"10","ed_starterPrice":"25.00","ed_notes":"","ed_qdays":"","ed_line":"","ed_gen":"","ed_lineFrom":"","ed_selFor":"","ev_mist":"","e
+   no change → "No Changes" (kept exactly)
+   Notes changed → "✅ Saved: Numbers As Strings" (everything else kept)

@@ -1,0 +1,39 @@
+## fish_log sale extra.fee
+fee "abc" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $10" | stored {"fee":"abc","date":"2026-12-20","what":"Ember Tetras","count":1,"price":10,"cat":"Fish"}
+fee "-5" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $10" | stored {"fee":"-5","date":"2026-12-20","what":"Ember Tetras","count":1,"price":10,"cat":"Fish"}
+fee "99999999" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $10" | stored {"fee":"99999999","date":"2026-12-20","what":"Ember Tetras","count":1,"price":10,"cat":"Fish"}
+fee "1,5" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $10" | stored {"fee":"1,5","date":"2026-12-20","what":"Ember Tetras","count":1,"price":10,"cat":"Fish"}
+fee "$3" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $10" | stored {"fee":"$3","date":"2026-12-20","what":"Ember Tetras","count":1,"price":10,"cat":"Fish"}
+## fish_log test extra.time
+time "25:99" → OK "2026-12-20 · Black Rose · Test" | stored {"time":"25:99","date":"2026-12-20"}
+time "abc" → OK "2026-12-20 · Black Rose · Test" | stored {"time":"abc","date":"2026-12-20"}
+time "7pm" → OK "2026-12-20 · Black Rose · Test" | stored {"time":"7pm","date":"2026-12-20"}
+time "07:45" → OK "2026-12-20 · Black Rose · Test" | stored {"time":"07:45","date":"2026-12-20"}
+## fish_log treat days (top level and extra)
+days "abc" → OK "2026-12-20 · Black Rose · Treatment · Paraguard" | stored {"date":"2026-12-20","what":"Paraguard"}
+extra.days "abc" → OK "2026-12-20 · Black Rose · Treatment · Paraguard" | stored {"days":"abc","date":"2026-12-20","what":"Paraguard"}
+days "-5" → OK "2026-12-20 · Black Rose · Treatment · Paraguard" | stored {"date":"2026-12-20","what":"Paraguard"}
+extra.days "-5" → OK "2026-12-20 · Black Rose · Treatment · Paraguard" | stored {"days":"-5","date":"2026-12-20","what":"Paraguard"}
+days "0" → OK "2026-12-20 · Black Rose · Treatment · Paraguard" | stored {"date":"2026-12-20","what":"Paraguard"}
+extra.days "0" → OK "2026-12-20 · Black Rose · Treatment · Paraguard" | stored {"days":"0","date":"2026-12-20","what":"Paraguard"}
+days "99999" → OK "2026-12-20 · Black Rose · Treatment · Paraguard" | stored {"date":"2026-12-20","what":"Paraguard"}
+extra.days "99999" → OK "2026-12-20 · Black Rose · Treatment · Paraguard" | stored {"days":"99999","date":"2026-12-20","what":"Paraguard"}
+## fish_log cat / unit / cause
+cat "🐟" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $10" | stored {"date":"2026-12-20","what":"Ember Tetras","count":1,"price":10,"cat":"🐟"}
+dose unit "   " amount 2 → OK "2026-12-20 · Black Rose · Dose · Prime" | stored {"amount":2,"unit":"   ","date":"2026-12-20","what":"Prime"}
+loss cause "abc" → OK "2026-12-20 · Black Rose · Loss · Ember Tetras · 1" | stored {"cause":"abc","date":"2026-12-20","what":"Ember Tetras","count":1}
+## fish_tank_update lists
+livestock count abc → OK "Updated Black Rose: livestock" | stored {"livestock":[{"name":"Ember Tetras","count":"abc","base":{"rid":"r-br-embertetras","n":12,"ids":[],"own":[],"text":"abc","textAt":1797786000000}}]}
+livestock count -5 → OK "Updated Black Rose: livestock" | stored {"livestock":[{"name":"Ember Tetras","count":-5,"base":{"rid":"r-br-embertetras","n":12,"ids":[],"own":[]}}]}
+livestock name spaces → OK "Updated Black Rose: livestock" | stored {"livestock":[{"name":"Ember Tetras","count":12},{"name":"   ","count":3,"base":{"rid":"r-br-u","n":3,"ids":[],"not":[]}}]}
+doses amount abc → OK "Updated Black Rose: doses" | stored {"doses":[{"what":"Prime","amount":"abc","unit":"mL","every":7}]}
+doses every -7 → OK "Updated Black Rose: doses" | stored {"doses":[{"what":"Prime","amount":2,"unit":"mL","every":-7}]}
+gear every abc → OK "Updated Black Rose: equipmentList" | stored {"equipmentList":[{"name":"Canister","kind":"canister","every":"abc"}]}
+gear last 12/26 → OK "Updated Black Rose: equipmentList" | stored {"equipmentList":[{"name":"Canister","kind":"canister","every":30,"last":"12/26"}]}
+gear kind 🐟 → OK "Updated Black Rose: equipmentList" | stored {"equipmentList":[{"name":"Canister","kind":"🐟","every":30}]}
+range pH hi 34 → OK "Updated Black Rose: waterParams" | stored {"waterParams":[{"k":"ph","lo":6,"hi":34}]}
+range temp lo abc → OK "Updated Black Rose: waterParams" | stored {"waterParams":[{"k":"temp","lo":"abc","hi":80}]}
+qDays abc → OK "Updated Black Rose: quarantine, qDays" | stored {"quarantine":true,"qDays":"abc"}
+started Spring 2024 → OK "Updated Black Rose: started" | stored {"started":"Spring 2024"}
+started 13/45/2024 → OK "Updated Black Rose: started" | stored {"started":"13/45/2024"}
+group 🐟 → OK "Updated Black Rose: group" | stored {"group":"🐟"}

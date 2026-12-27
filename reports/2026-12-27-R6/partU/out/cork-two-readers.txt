@@ -1,0 +1,42 @@
+# Corkbark (rmodel.js) vs the Reptiles card (_model0), the same Home Assistant items, /root/w/r6wU
+Corkbark errors: none
+DIFF rex.feedDays: app 10 | card ""
+DIFF rex.lastFeed: app "2026-12-18" | card ""
+DIFF rex.due: app "2026-12-28" | card null
+SAME rex.care: app "water every 3: due 2026-12-04" | card "water every 3: due 2026-12-04"
+DIFF rex.gear: app "UVB every 180: due 2027-05-31" | card "UVB every 180: due 2026-12-28"
+SAME rex.lastW: app "1450 g 2026-12-19" | card "1450 g 2026-12-19"
+SAME rex.targets: app "tDay 80-88" | card "tDay 80-88"
+SAME rex.prey: app "Small Mice" | card "Small Mice"
+DIFF rex.status: app "Next Feed Dec 28" | card "No Feeds Logged"
+DIFF mo.feedDays: app 10 | card ""
+DIFF mo.lastFeed: app "2026-12-18" | card ""
+DIFF mo.due: app "2026-12-28" | card null
+DIFF mo.care: app "spot every 7: due 2026-12-21" | card "spot every 7: due 2026-12-28"
+SAME mo.gear: app "" | card ""
+DIFF mo.lastW: app "52 g 2026-12-19" | card "52 g "
+SAME mo.targets: app "none" | card "none"
+DIFF mo.prey: app "" | card "[object Object]"
+DIFF mo.status: app "Next Feed Dec 28" | card "No Feeds Logged"
+SAME cy.feedDays: app 7 | card 7
+SAME cy.lastFeed: app "2026-12-18" | card "2026-12-18"
+DIFF cy.due: app "2026-12-25" | card "2026-12-26"
+DIFF cy.care: app "water every 3: due 2026-12-22" | card ""
+SAME cy.gear: app "Heat Mat every 0: due -" | card "Heat Mat every 0: due -"
+SAME cy.lastW: app null | card null
+SAME cy.targets: app "none" | card "none"
+SAME cy.prey: app undefined | card undefined
+DIFF cy.status: app "Next Feed Dec 25" | card "Next Feed Sat, Dec 26"
+SAME ada.feedDays: app 14 | card 14
+DIFF ada.lastFeed: app "2026-12-18" | card ""
+DIFF ada.due: app "2027-01-01" | card null
+SAME ada.care: app "" | card ""
+SAME ada.gear: app "" | card ""
+SAME ada.lastW: app null | card null
+DIFF ada.targets: app "none" | card "tDay 84°F-88°F, rhDay 55%-65%"
+SAME ada.prey: app undefined | card undefined
+DIFF ada.status: app "Next Feed Jan 1, 2027" | card "No Feeds Logged"
+money: app {"month":{"spent":1250.5,"in":120}} | card {"yearSpent":0,"yearIn":0,"unpriced":0}
+card sensor chip for Ada at 86°F with tgt {"tDay":["84°F","88°F"],"rhDay":["55%","65%"]}: inT=false (Corkbark targets: none)
+card quick Fed on Mo: tapped; newest Mo feed saved prey "[object Object]" (Corkbark shows Mo's Prey as "")
+19 DIFF rows

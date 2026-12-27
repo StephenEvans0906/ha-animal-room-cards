@@ -1,0 +1,77 @@
+== A. Hand Over Records: a file with junk values (as a damaged or hand-edited file can carry)
+   sheet: Add Pip?✕Leopard Gecko · Hatched Jan 1, 20998 Entries: 3 Weights · 2 Feeds · 1 Reading · 1 Medication · 1 Shed · Made Dec 20, 2026Cancel📥 Add Pip
+   toast: ✅ Added Pip With 8 Entries
+   animal stored: {"archived":false,"acquired":"2026-12-21","added":"2026-12-21","species":"Leopard Gecko","sex":"🐍🐍","hatched":"2099-01-01","trackWeight":true,"tgt":{"tDay":[500,-40],"rhDay":[-5,900]},"care":{"mist":-2,"water":99999},"checkup":6,"name":"Pip"}
+   entry stored: {"type":"weight","date":"2026-12-10","grams":-5}
+   entry stored: {"type":"weight","date":"2026-12-11","grams":99999999}
+   entry stored: {"type":"weight","date":"2026-12-12","grams":"abc"}
+   entry stored: {"type":"feed","date":"2099-01-01","preyG":-3,"count":1000000000}
+   entry stored: {"type":"reading","date":"2026-12-13","tempF":999,"rh":500}
+   entry stored: {"type":"med","date":"2026-12-14","what":"Baytril","days":-4,"doseMl":1000000000}
+   entry stored: {"type":"shed","date":"2026-02-30","quality":"<b>bad</b>"}
+   entry stored: {"type":"feed","date":"2026-12-15","prey":"Cricket","preyG":0.4}
+   model: feedDays "" · "Next Feed Jan 8, 2099" · lastW {"date":"2026-12-11","g":99999999,"uid":"local-my5h8gae-3-18yrpi"} · targets [["rhDay",-5,900]] · care {"mist":-2,"water":99999} · sex "🐍🐍" · lastFeed 2099-01-01
+   overview: 🦎📷 Add A PhotoNext Feed Jan 8, 2099Leopard Gecko · 🐍🐍🍽️Fed🙅Refused⚖️Weigh🐍Shed💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast FedJan 1, 2099FeedingEvery 7 DaysLast ShedNot YetWeight99999999 g (3527399 oz) · 10 Days AgoNext CheckupJun 21, 2027Day Humidity-5–900%Last Reading500% Humidity · 999°F · 8 Days AgoCare ScheduleFresh WaterEvery 99999 Days · Due TodayDone
+   growth: WeightWeigh again to see a chart.‹Now 99999999 g (3527399 oz)›ShedsNo sheds logged yet.Feedings A MonthJFMAMJJASON1D‹1 In The Last 12 Months · 2 In All›
+   errors: []
+
+== B. reptilelogic.js (the copy of script.reptile_update / reptile_log the card and Corkbark write through)
+   update {"feedDays":"abc"} → ok · stores {"name":"Rex","feedDays":"abc"}
+   update {"feedDays":-3} → ok · stores {"name":"Rex","feedDays":-3}
+   update {"feedDays":0.5} → ok · stores {"name":"Rex","feedDays":0.5}
+   update {"acquired":"2099-01-01"} → ok · stores {"name":"Rex","feedDays":7,"acquired":"2099-01-01"}
+   update {"acquired":"not a date"} → ok · stores {"name":"Rex","feedDays":7,"acquired":"not a date"}
+   update {"sex":"🐍"} → ok · stores {"name":"Rex","feedDays":7,"sex":"🐍"}
+   update {"qDays":"forever"} → ok · stores {"name":"Rex","feedDays":7,"qDays":"forever"}
+   update {"qSince":"2099-01-01"} → ok · stores {"name":"Rex","feedDays":7,"qSince":"2099-01-01"}
+   update {"tgt":{"tDay":[90,80]}} → ok · stores {"name":"Rex","feedDays":7,"tgt":{"tDay":[90,80]}}
+   update {"tgt":{"tDay":"hot"}} → ok · stores {"name":"Rex","feedDays":7,"tgt":{"tDay":"hot"}}
+   update {"care":{"mist":-2}} → ok · stores {"name":"Rex","feedDays":7,"care":{"mist":-2}}
+   update {"preyPct":[50,5]} → ok · stores {"name":"Rex","feedDays":7,"preyPct":[50,5]}
+   update {"name":"   "} → ok · stores {"name":"","feedDays":7}
+   update {"gear":"UVB"} → ok · stores {"name":"Rex","feedDays":7,"gear":"UVB"}
+   update {"bulbs":[{"id":"x","kind":"uvb","installed":"2099-01-01"}]} → ok · stores {"name":"Rex","feedDays":7,"bulbs":[{"id":"x","kind":"uvb","installed":"2099-01-01"}]}
+   log {"type":"weight","animal":"Rex","grams":0} → ok · stores {"type":"weight","date":"2026-12-21","grams":0}
+   log {"type":"weight","animal":"Rex","grams":-1500} → ok · stores {"type":"weight","date":"2026-12-21","grams":-1500}
+   log {"type":"feed","animal":"Rex","grams":1000000000,"count":-2} → ok · stores {"type":"feed","date":"2026-12-21","preyG":1000000000,"count":-2}
+   log {"type":"feed","animal":"Rex","date":"2099-01-01"} → ok · stores {"type":"feed","date":"2099-01-01"}
+   log {"type":"feed","animal":"Rex","date":"yesterday"} → ok · stores {"type":"feed","date":"yesterday"}
+   log {"type":"reading","animal":"Rex","extra":{"tempF":999,"rh":-5}} → ok · stores {"type":"reading","date":"2026-12-21","tempF":999,"rh":-5}
+   log {"type":"med","animal":"Rex","what":"Baytril","extra":{"days":-3,"doseMl":"lots"}} → ok · stores {"type":"med","date":"2026-12-21","what":"Baytril","days":-3,"doseMl":"lots"}
+   log {"type":"sale","what":"Hatchling","price":-100,"count":0} → ok · stores {"type":"sale","date":"2026-12-21","price":-100,"what":"Hatchling","cat":"Other","count":0}
+   log {"type":"freezer","item":"small_rat","kind":"buy","qty":-10,"price":-20} → ok · stores {"type":"freezer","item":"small_rat","kind":"buy","qty":-10,"date":"2026-12-21","note":null,"price":-20}
+   log {"type":"bogus","animal":"Rex"} → ok · stores {"type":"bogus","date":"2026-12-21"}
+   Corkbark with {"feedDays":-3}: feedDays "" · "Next Feed Dec 25" · targets [] · preyPct null · acquired 2025-01-01 · errors 0
+   Corkbark with {"feedDays":0.5}: feedDays 1 · "Feed Overdue Since Dec 19" · targets [] · preyPct null · acquired 2025-01-01 · errors 0
+   Corkbark with {"acquired":"2099-01-01"}: feedDays 7 · "Next Feed Dec 25" · targets [] · preyPct null · acquired 2099-01-01 · errors 0
+   Corkbark with {"tgt":{"tDay":[90,80]}}: feedDays 7 · "Next Feed Dec 25" · targets [] · preyPct null · acquired 2025-01-01 · errors 0
+   Corkbark with {"preyPct":[50,5]}: feedDays 7 · "Next Feed Dec 25" · targets [] · preyPct null · acquired 2025-01-01 · errors 0
+
+== C. The card's Edit → Sex box takes any text; Corkbark then
+   card saved sex "Mael" (toast "✅ Saved Rex") → Corkbark sex "Mael" · Details "SexMaelTypeSnakeFeeding" · Pair button offered as male: false
+   card saved sex "🐍" (toast "✅ Saved Rex") → Corkbark sex "🐍" · Details "Sex🐍TypeSnakeFeedingEver" · Pair button offered as male: false
+   card saved sex "probably female" (toast "✅ Saved Rex") → Corkbark sex "probably female" · Details "Sexprobably femaleTypeSnakeFeedingEver" · Pair button offered as male: false
+   card saved sex "0.1" (toast "✅ Saved Rex") → Corkbark sex "Female" · Details "SexFemaleTypeSnakeFeedi" · Pair button offered as male: false
+
+== D. Import A Spreadsheet: "12/26" (no year) in Hatched and in Acquired
+   sheet: Import A Spreadsheet✕animals.csv🦎 A List Of Animals🦎 3 New Animals: Bo, Cy, DiColumns Read: Name, Species, Hatched, AcquiredAdds to what's on this phone; nothing is replaced. Undo takes it all back out.Cancel📥 Import 3
+   Bo: hatched "12/26" · acquired "12/26"
+   Cy: hatched "2026-02-30" · acquired "2026-02-30"
+   Di: hatched "13/40/2025" · acquired "13/40/2025"
+   Bo details: Hatched12/26Acquired12/26Breeder / SourceImport
+   Cy details: Hatched2026-02-30Acquired2026-02-30Breeder / So
+   Di details: Hatched13/40/2025Acquired13/40/2025Breeder / So
+
+== E1. Corkbark Fed: the Prey box starts as the animal's usual prey; picking another Feeder changes Prey Weight, not Prey
+   form opens: Feeder small_rat · Prey "Small Rat" · Prey Weight "40"
+   after picking Weaned Rat: Prey "Small Rat" · Prey Weight "30" · Take One Out true
+   saved feed: prey "Small Rat" · preyG 30 · freezerItem weaned_rat · toast "✅ Logged: Rex Fed · Weaned Rat Taken From The Freezer"
+   freezer now: Small Rat 10, Weaned Rat 9 · History: Small Rat
+
+== E2. Candled: Good typed, the Slugs box left as it starts (0)
+   Candled sheet: Candled Luna's Clutch✕Luna · Laid Nov 25 · 8 Good, 0 HatchedGoodSlugs / InfertileOf the 8 eggs laid. Veins and a pink glow mean good; yellow and no veins usually means a slug.DateNote (Optional)CancelSave
+   boxes start as: Good "8" · Slugs "0"
+   the clutch now: {"eggs":8,"good":5,"slugs":0,"stillIncubating":5,"hatched":0,"lost":0} (3 of the 8 eggs are in no count)
+   stored candle: {"type":"candle","date":"2026-12-21","clutchId":"c1","good":5,"slugs":0} · toast "✅ Logged: Candled Luna's Clutch · 5 Good · 0 Slugs"
+   reopened: Good "5" · Slugs "0"
+   Good changed to 6, Slugs not touched: saved · stored {"type":"candle","date":"2026-12-21","clutchId":"c1","good":6,"slugs":0}
