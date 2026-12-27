@@ -115,6 +115,7 @@ h2 { font-size:20px; font-weight:700; letter-spacing:0; text-transform:none; col
 .sheet button, .sheet .so { font:inherit; color:inherit; border:0; border-radius:14px; background:var(--in); min-height:52px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; padding:8px; text-align:center; user-select:none; -webkit-tap-highlight-color:transparent; }
 .sh { display:flex; align-items:center; gap:12px; } .sh h2 { flex:1; font-size:26px; } .sheet .sx { width:44px; min-height:44px; padding:0; background:none; font-size:20px; color:var(--muted); }
 .sv { display:grid; grid-template-columns:64px 1fr 64px; align-items:center; text-align:center; } .sv b { grid-column:2; font-family:var(--hf,inherit); font-size:72px; font-weight:var(--hw,800); line-height:1; letter-spacing:-.03em; color:var(--acc); } .sv .so { box-sizing:border-box; width:64px; height:64px; min-height:0; padding:0; font-size:30px; border-radius:50%; touch-action:manipulation; user-select:none; -webkit-user-select:none; } .sl { text-align:center; color:var(--muted); }
+.sm { height:min(46vh,480px); overflow:hidden; border-radius:14px; } .sm img { width:100%; height:100%; object-fit:contain; display:block; }
 .sg { display:grid; grid-template-columns:repeat(var(--n,3),minmax(0,1fr)); gap:8px; } .sheet .so.on, .sheet button.on { background:var(--acc); color:var(--bg); } .so ha-icon { --mdc-icon-size:22px; }
 .sheet input[type=range] { width:100%; height:44px; margin:0; accent-color:var(--acc); cursor:pointer; } .sheet .lk { background:none; color:var(--acc); min-height:44px; }
 :host([data-look=ember]) { --bg:#1b1512; --surface:#261d18; --in:#32271f; --line:#3f322b; --text:#f3e9de; --muted:#b8a493; --acc:#e8915f; --good:#a3c087; --warn:#ecb35f; --bad:#f28673; --on:#f3cf7c; --info:#9dbbd0; --stageink:#f3e9de; color-scheme:dark;
@@ -192,7 +193,7 @@ const define = (Base) => {
       if (config.look === "ember") { this.dataset.look = "ember"; loadSerif(); } else delete this.dataset.look;
       this.toggleAttribute("data-wide", Boolean(config.wide));
       this._sheet = null;
-      this._entities = [...new Set([...this._entities, "sun.sun", ...(((config.scene || {}).windows) || []), (config.scene || {}).car].filter(Boolean))];
+      this._entities = [...new Set([...this._entities, "sun.sun", ...(((config.scene || {}).windows) || []), (config.scene || {}).car, ...Object.values(config.sheets || {}).map((x) => x && x.map && x.map.entity)].filter(Boolean))];
     }
 
     _initShadow() {
@@ -299,7 +300,10 @@ const define = (Base) => {
       } else {
         const items = (c.items || []).filter((i) => this._isShown(i)), chips = (c.chips || []).map((x) => this._renderChip(x)).filter(Boolean);
         const now = c.dial ? this._dialNow(c.dial) : null, by = (n) => (c.dial ? now && { action: "dial", by: n, dial: c.dial } : n < 0 ? c.minus : c.plus);
-        body = `${c.big_t ? `<div class="sv">${step(by(-1), "−", "Down")}<b class="num">${esc(now && now.wait ? `${now.v}°` : this._tv(c.big_t))}</b>${step(by(1), "+", "Up")}</div>` : ""}${c.line_t ? `<div class="sl">${esc(now && now.wait ? "Setting…" : this._tv(c.line_t))}</div>` : ""}${c.lines_t ? `<div class="sr">${lines(this._tv(c.lines_t)) || `<div>${esc(c.empty || "Nothing Here")}</div>`}</div>` : ""}${items.length ? `<div class="sg" style="--n:${Math.min(3, items.length === 4 ? 2 : items.length)}">${items.map((i) => btn(i)).join("")}</div>` : ""}${chips.length ? `<div class="meta" style="justify-content:center">${chips.join("")}</div>` : ""}${c.link ? btn({ name: c.link.name, tap: { action: "navigate", path: c.link.path } }, "lk") : ""}`;
+        // map: { entity: "image.x", zoom: 1.2 } shows a picture; its time is in the address so a new one loads
+        const m = c.map && this._st(c.map.entity), pic = m && m.state !== "unavailable" && m.attributes && m.attributes.entity_picture;
+        const map = pic ? `<div class="sm"><img src="${esc(`${pic}${pic.includes("?") ? "&" : "?"}at=${encodeURIComponent(m.state)}`)}" alt="${esc(c.map.name || c.title || "")}" style="transform:scale(${Number(c.map.zoom) || 1})"></div>` : "";
+        body = `${c.big_t ? `<div class="sv">${step(by(-1), "−", "Down")}<b class="num">${esc(now && now.wait ? `${now.v}°` : this._tv(c.big_t))}</b>${step(by(1), "+", "Up")}</div>` : ""}${c.line_t ? `<div class="sl">${esc(now && now.wait ? "Setting…" : this._tv(c.line_t))}</div>` : ""}${map}${c.lines_t ? `<div class="sr">${lines(this._tv(c.lines_t)) || `<div>${esc(c.empty || "Nothing Here")}</div>`}</div>` : ""}${items.length ? `<div class="sg" style="--n:${Math.min(3, items.length === 4 ? 2 : items.length)}">${items.map((i) => btn(i)).join("")}</div>` : ""}${chips.length ? `<div class="meta" style="justify-content:center">${chips.join("")}</div>` : ""}${c.link ? btn({ name: c.link.name, tap: { action: "navigate", path: c.link.path } }, "lk") : ""}`;
       }
       const title = c.light ? c.name : c.title, had = el.contains(this.shadowRoot.activeElement) ? [...el.querySelectorAll("button,.so,input")].indexOf(this.shadowRoot.activeElement) : -1;
       // Nothing changed: leave the buttons alone, or a tap that is under way gets lost
