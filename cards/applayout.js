@@ -252,9 +252,6 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .todayrun { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: var(--sp4) var(--sp4) 0; color: var(--a-mu); font-size: 14px; }
 .todayrun .trb { min-height: 48px; padding: 0 4px; background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
 .todayfoot button { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
-.tempty { margin: var(--sp6) var(--sp5); text-align: center; color: var(--a-mu); }
-.tempty .ic { margin: 0 auto var(--sp3); color: var(--a-ac); width: 48px; height: 48px; }
-.tempty b { display: block; color: var(--a-tx); font-size: var(--fs-h); margin-bottom: 4px; }
 /* FAB */
 .fab { position: fixed; right: max(16px, var(--ir)); bottom: calc(var(--navh, 80px) + 16px + var(--ib)); z-index: 4; width: 56px; height: 56px; padding: 0; justify-content: center; border-radius: 16px; border: 0; background: var(--a-ac); color: var(--a-on); display: flex; align-items: center; gap: 10px; font: inherit; font-weight: 600; font-size: var(--fs-b); box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; }
 .logpill { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; height: 48px; margin: 0 4px; padding: 0 18px 0 14px; border: 0; border-radius: 20px; background: var(--a-ac); color: var(--a-on); font: inherit; font-size: var(--fs-l); font-weight: 600; cursor: pointer; flex: none; position: relative; }
@@ -306,7 +303,6 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tpage > .phhero:not(:empty) ~ .tpanel .addphoto { display: none; } /* (Add Photo on Overview only while the tank has none; ⋮ adds more. Not :has(): a photo put in would restyle the whole tank page) */
 /* Share Tank's layout cards wrap onto more rows when the words don't fit (big text) */
 .seg.shlayouts { display: flex; flex-wrap: wrap; gap: 6px; } .seg.shlayouts .segb { flex: 1 1 7.5em; margin-left: 0 !important; overflow-wrap: normal; word-break: normal; hyphens: manual; }
-.nc .v, .nc .s { overflow-wrap: break-word; word-break: normal; }
 .phthumb:not(.phfill):not(.phbanner) { position: relative; } .phthumb:not(.phfill):not(.phbanner)::after { content: ""; position: absolute; top: -10px; right: -10px; bottom: -10px; left: -10px; } /* (a small photo, a 48px tap) */
 /* a short landscape screen: the main button is just its icon from the start, and steps aside while a form field is in use */
 @media (orientation: landscape) and (max-height: 600px) {
@@ -376,10 +372,6 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 /* quiet: nothing due soon (or no schedule): the muted text and a hollow dot, never a warning color */
 .tc .due.lv-muted, .tr .due.lv-muted, .tph .due.lv-muted { color: var(--a-mu); }
 .tc .due.lv-muted i, .tr .due.lv-muted i, .tph .due.lv-muted i { background: none; box-shadow: inset 0 0 0 1.5px var(--a-mu); }
-.tph:not(.k-hero) .msub.due { display: flex; align-items: flex-start; gap: 8px; }
-.tph:not(.k-hero) .msub.due i { width: 8px; height: 8px; border-radius: 4px; flex: none; margin-top: .5em; background: var(--a-mu); }
-.tph:not(.k-hero) .msub.lv-due { color: var(--a-warn); } .tph:not(.k-hero) .msub.lv-due i { background: var(--a-warn); }
-.tph:not(.k-hero) .msub.lv-late { color: var(--a-late); } .tph:not(.k-hero) .msub.lv-late i { background: var(--a-late); }
 .tr .go { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); color: var(--a-mu); }
 .trw .addmini { position: absolute; left: 38px; top: calc(50% - 4px); width: 40px !important; height: 40px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 20px; box-sizing: border-box; z-index: 1; background: radial-gradient(circle, var(--a-s2) 0 12px, var(--a-s1) 12.5px 14px, transparent 14.5px) !important; background: var(--a-s2); color: var(--a-tx); display: grid; place-items: center; cursor: pointer; }
 .trw .addmini .ic { width: 16px; height: 16px; }
@@ -449,35 +441,21 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 /* tank page */
 .tpage { padding: 0 0 calc(88px + var(--ib)) !important; } /* (the end clears the floating + Log: 16px + 56px + 16px) */
 .tpbar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 2px; min-height: 64px; padding: var(--it) 4px 0; background: var(--a-bg); }
-.tpbar .tpname:not(.k-title) { flex: 1; min-width: 0; font-size: var(--fs-h); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
-.tpage > .phthumb.k-hero-ph { width: auto; margin-bottom: var(--k-sp3); } .tpage > .phthumb.k-hero-ph img.phfg { max-height: none; }
-.tph:not(.k-hero) { padding: var(--sp4) var(--sp5) 0; }
-.tph:not(.k-hero) h1 { color: var(--a-tx); margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -.3px; line-height: 1.2; overflow-wrap: break-word; }
-.tph:not(.k-hero) .m { color: var(--a-mu); font-size: var(--fs-l); margin-top: 4px; }
-.tph:not(.k-hero) .msub { margin-top: 2px; font-size: var(--fs-l); }
 .ttabs { position: sticky; top: calc(64px + var(--it)); z-index: 5; background: var(--a-bg); display: flex; padding: 0 8px; border-bottom: 1px solid var(--a-line); margin-top: var(--sp3); flex-wrap: wrap; } /* (big text: a second row of tabs, never one cut at the edge) */
 .ttab { flex: 1 0 auto; min-height: 48px; min-width: 48px; padding: 0 10px; background: none; border: 0; color: var(--a-mu); font: inherit; font-size: var(--fs-l); font-weight: 500; position: relative; cursor: pointer; white-space: nowrap; }
 .ttab[aria-selected=true] { color: var(--a-ac); }
-.ttabs:not(.k-tabs) .ttab[aria-selected=true]::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--a-ac); }
 .tpanel { padding: var(--sp3) var(--sp4) 0; }
-.tpanel * { scroll-margin-top: calc(64px + var(--tth, 52px) + 8px + var(--it)); }
-.tpage > .k-pills > * { scroll-margin-top: calc(64px + 8px + var(--it)); } /* (the quick pills sit above the tabs: clear of the sticky bar only) */ /* (scrolled to, a button stays clear of the sticky bar and tabs: the tour's ring) */
+.tpanel * { scroll-margin-top: calc(64px + var(--tth, 52px) + 8px + var(--it)); } /* (scrolled to, a button stays clear of the sticky bar and tabs: the tour's ring) */
+.tpage > .k-pills > * { scroll-margin-top: calc(64px + 8px + var(--it)); } /* (the quick pills sit above the tabs: clear of the sticky bar only) */
 .tpanel > .banner { margin-bottom: 8px; }
-.nexts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 4px; }
-.nc { border-radius: var(--r2); background: var(--a-s1); padding: 12px 14px; min-width: 0; }
-.nc .l { display: flex; align-items: center; gap: 8px; font-size: var(--fs-c); color: var(--a-mu); }
-.nc .l .ic { color: var(--a-ac); width: 18px; height: 18px; }
-.nc .v { font-size: var(--fs-b); font-weight: 600; margin-top: 6px; overflow-wrap: break-word; }
-.nc .s { font-size: var(--fs-c); color: var(--a-mu); margin-top: 2px; overflow-wrap: break-word; }
-.nc.due .v { color: var(--a-warn); } .nc.late .v { color: var(--a-late); }
 /* the tank page with the shared app kit (apps/shared/appkit.js .k-hero / .k-pills / .k-tabs): the page has no side padding of its own, so its parts get the 16px gutter here */
 .tpage > .k-hero, .tpage > .k-hero-ph { margin-left: var(--k-sp4); margin-right: var(--k-sp4); }
+.tpage > .phthumb.k-hero-ph { width: auto; margin-bottom: var(--k-sp3); } .tpage > .phthumb.k-hero-ph img.phfg { max-height: none; }
 .tpage > .tpbar + .k-hero, .tpage > .tpbar + .k-hero-ph, .tpage > .tpbar + .k-hero-ph:empty + .k-hero { margin-top: var(--k-sp3); }
 .tpage > .k-pills, .tpage > .k-tabs { margin-left: 0; margin-right: 0; }
 .tpanel .quick { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: var(--sp3) -16px 0; padding: 0 16px 2px; scrollbar-width: none; }
 .tpanel .quick .qb { flex: none; white-space: nowrap; width: auto; }
 .tpanel .quick .qbt { white-space: nowrap; }
-.tpanel .lcard:not(.k-group) { background: var(--a-s1); border-radius: var(--r2); padding: 0 12px; }
 .tpanel .lcard .kv:last-child { border-bottom: 0; }
 .tpanel details > summary { display: flex; align-items: center; }
 .tpanel .wchart2 { height: auto; aspect-ratio: 300 / 180; border-radius: 8px; }
