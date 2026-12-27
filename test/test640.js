@@ -162,6 +162,17 @@ const tick = (ms = 45) => new Promise((r) => setTimeout(r, ms));
   const fl = [...feed.shadowRoot.querySelectorAll(".li")]; assert.strictEqual(fl.length, 2);
   assert.strictEqual(txt(fl[0]), "Siphon$1,284.6012 DownloadsiPhone"); assert.ok(fl[1].querySelector(".what.bad") && !fl[1].querySelector(".what b"), "colored, and text stays text");
   fl[0].click(); await tick(); assert.strictEqual(txt(feed.shadowRoot.querySelector(".sheet h2")), "Siphon", "a line opens its pop-up");
+  // a pop-up can show a picture, a new one loads when it changes, and a missing one leaves no gap
+  const mp = { "image.map": st("2026-12-27T05:00:00+00:00", { entity_picture: "/api/image_proxy/image.map?token=a" }) };
+  const mc = mk("truck-xray-card", { sheets: { vac: { title: "Vacuum", map: { entity: "image.map", name: "Map", zoom: 1.2 }, items: [{ name: "Rooms", tap: { action: "sheet", sheet: "rooms" } }] }, rooms: { title: "Clean A Room", items: [{ name: "Kitchen", tap: { action: "perform", service: "vacuum.send_command", data: { entity_id: "vacuum.x", command: "app_segment_clean", params: [{ segments: [19], repeat: 1 }] } } }] } }, sections: [{ type: "rows", title: "A", rows: [{ label: "V", tap: { action: "sheet", sheet: "vac" } }] }] }, mp);
+  mc.shadowRoot.querySelector(".li").click(); await tick();
+  const src = () => { const i = mc.shadowRoot.querySelector(".sm img"); return i && i.getAttribute("src"); };
+  assert.ok(src().startsWith("/api/image_proxy/image.map?token=a&at=2026-12-27T05"), src());
+  mc.hass = { ...mc._hass, states: { "image.map": st("2026-12-27T05:01:00+00:00", { entity_picture: "/api/image_proxy/image.map?token=a" }) } }; await tick(); mc._requestRender(false); await tick();
+  assert.ok(decodeURIComponent(src()).includes("05:01"), "new picture");
+  mc.hass = { ...mc._hass, states: { "image.map": st("unavailable") } }; await tick(); mc._requestRender(true); assert.strictEqual(src(), null);
+  mc.shadowRoot.querySelector(".sheet .so").click(); await tick(); assert.strictEqual(txt(mc.shadowRoot.querySelector(".sheet h2")), "Clean A Room");
+  mc.shadowRoot.querySelector(".sheet .so").click(); await tick(); same(calls[calls.length - 1], ["vacuum", "send_command", { entity_id: "vacuum.x", command: "app_segment_clean", params: [{ segments: [19], repeat: 1 }] }]);
   const none = w.document.createElement("stat-bars-card"); none.setConfig({ entity: "sensor.odo", title: "Heat", unit: "hr" }); none.hass = { callWS: async () => ({}) }; await tick();
   assert.ok(!none.shadowRoot.querySelector(".b") && txt(none.shadowRoot.querySelector("p")) === "Nothing Yet", "no empty chart");
   const bad = w.document.createElement("stat-bars-card"); bad.setConfig({ entity: "sensor.odo", title: "Driven" }); bad.hass = { callWS: () => Promise.reject(new Error("x")) }; await tick();
