@@ -319,7 +319,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .k-full > .savebar.k-sheet-foot { margin-bottom: 0; }
 #tanks .kmain { padding: 0 var(--sp4); } #tanks .kmain .k-stats { margin-top: var(--sp3); } #tanks .kmain .k-listhead { margin-top: var(--sp2); } #tanks .kmain .tcards, #tanks .kmain .trows { padding: 0; } #tanks .kmain .trows { gap: 0; }
 #tanks .tr.k-card { padding: var(--sp3) var(--sp2) var(--sp3) var(--sp3) !important; border: 1px solid var(--k-line); border-radius: var(--k-r2); background: var(--k-surface); }
-#tanks .tr.k-card .k-row-av { position: relative; } #tanks .tr.k-card .k-row-av .phfill { position: absolute; top: 0; right: 0; bottom: 0; left: 0; } #tanks .tr.k-card .k-row-av .phfill img { width: 100%; height: 100%; object-fit: cover; }
+#tanks .tr.k-card .k-row-av { position: relative; } #tanks .tr.k-card .k-row-av .phfill { position: absolute; top: 0; right: 0; bottom: 0; left: 0; } /* (the 48px avatar crops the photo to its circle with the kit's own rule; card and tank page photos stay whole) */
 #tanks .tr.k-card .kemo { font-size: 26px; line-height: 1; }
 #tanks .trw.hasadd .addmini { left: 44px; top: calc(50% + 2px); }
 #tanks .tr.k-card .k-row-sub.due { display: block; } #tanks .tr.k-card .k-row-sub.due.lv-muted { color: var(--k-muted); }
