@@ -211,3 +211,10 @@ Test the latest `main`. Re-run every repro from reports/2026-12-27-R6 (all parts
 Then hunt the same four classes again in all three apps and the dashboard cards (competing inputs, two readers for one value, saves that change what wasn't touched, junk that gets through), listing every new case with file and line.
 Also check the new "Due first" schedule rows in all three apps: the big line is the due status (Due In / Due Today / Overdue, colored by urgency), the small line says what was last done and the schedule, rows with two actions name which one is due, and rows with no schedule still lead with when it was last done.
 End with "Release blockers: none" or the list.
+
+## R8. Re-check the R7 fixes, and hunt each class again
+
+Test the latest `main`. Re-run every repro from reports/2026-12-27-R7 (all parts and confirm/) and give a table: finding → fixed / still broken / changed on purpose (check against AGENTS.md).
+Check the Due First rows' colors and size by reading the CSS cascade (specificity and order), not only class names, and render with Chromium if it is available.
+Then hunt the four classes again in all three apps and the dashboard cards (competing inputs, two readers for one value, saves that change what wasn't touched, junk that gets through), listing every new case with file and line.
+End with "Release blockers: none" or the list.
