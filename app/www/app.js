@@ -477,6 +477,7 @@
       ${row("maint", "today", "Maintenance Days", maintSub())}
       ${row("calc", "calc", "Calculators", "Water Change, Dosing, Volume")}
       ${row("tips", "sparkle", "Quick Tips", "")}
+      ${window.AppUpdate ? row("whatsnew", "sparkle", "What's New", "Notes For Recent Versions") : ""}
       ${row("help", "help", "Help & Feedback", "Report A Problem, Send An Idea")}
       ${row("about", "info", "About", txt("build"))}
       ${owner ? row("sync", "cycle", "Home Assistant", txt("ha_status")) : ""}
@@ -558,10 +559,18 @@
     try { const A = window.ARC && window.ARC.AWAY, all = A && card ? A.tripsOf(card) : [], d = window.ARC.todayStr(), n = A ? A.nextTrip(all, d) : null; return n ? `${A.onDay([n], d) ? "Away Now" : "Next"}: ${window.ARC.prettyShort(n.from)} – ${window.ARC.prettyShort(n.to)}` : "Mark A Trip So Nothing Shows Late"; } catch (e) { return ""; }
   }
   if (window.ARC && window.ARC.AWAY) window.ARC.AWAY._sitter = sitter ? () => sitterOpen() : null;
+  // More → What's New: the notes shipped in the app (whatsnew.json), also on a test build
+  let auList = null;
+  function whatsNewList() {
+    if (!auList) auList = AU || (window.AppUpdate && window.AppUpdate.create({ app: "siphon", name: "Siphon", store: () => (IOS ? "ios" : "play"), notes: () => fetch("whatsnew.json").then((r) => r.json()), toast: (m) => toast({ message: m }) }));
+    if (!auList) { toast({ message: "⚠️ Couldn't Open What's New" }); return; }
+    auList.openList().catch((e) => toast({ message: `⚠️ Couldn't Open What's New: ${(e && e.message) || e}` }));
+  }
   let moreBack = null; // a More row that opened one of the card's pages (Calculators, Tank Journal, Export): Back returns to More
   function moreAct(k) {
     if (k === "calc") { navGo("tanks"); if (card && card._calcOpen) card._calcOpen(null, null); moreBack = { grp: "", modal: "calc" }; return; }
     if (k === "tips") { $("tipsopen").click(); return; }
+    if (k === "whatsnew") { whatsNewList(); return; }
     if (k === "studio") { studioOpen(); return; }
     if (k === "sitter") { sitterOpen(); return; }
     if (k === "away") { awayOpen(); return; }
@@ -1636,6 +1645,32 @@
     if (P.Browser) P.Browser.open({ url: APK_URL }).catch((e) => toast({ message: `⚠️ Couldn't open the download: ${(e && e.message) || e}` }));
     toast({ message: "Downloading the update. Open it from the notification to install." });
   });
+  // ---- store updates and What's New (app/www/appupdate.js; tests 3130-3149): store builds only, never a test build ----
+  let appInfo = null;
+  const AU = window.AppUpdate && native ? window.AppUpdate.create({
+    app: "siphon", name: "Siphon",
+    store: () => (IOS ? "ios" : buildInfo && buildInfo.store === "play" ? "play" : null),
+    version: async () => { if (!appInfo && P.App && P.App.getInfo) appInfo = await P.App.getInfo(); return appInfo && appInfo.version; },
+    ids: () => ({ package: (appInfo && appInfo.id) || "app.siphon.tanks", iosId: "6851736963" }),
+    http: P.CapacitorHttp ? (url, ms) => P.CapacitorHttp.request({ url, method: "GET", headers: { Accept: "application/json" }, connectTimeout: ms, readTimeout: ms }) : null,
+    notes: () => fetch("whatsnew.json").then((r) => r.json()),
+    toast: (m) => toast({ message: m }),
+    open: async (url) => { if (P.Browser && P.Browser.open) await P.Browser.open({ url }); else (window.__openUrl || ((u) => { window.open(u, "_blank", "noopener"); }))(url); },
+    busy: () => store.isEmpty() || kitLook || !!document.querySelector("#prosheet:not(.hidden),#tips:not(.hidden),#probsheet:not(.hidden),#sheetimp:not(.hidden)") || !!(card && card._state && (card._state.modal || card._state.celebrate || card._state.coach != null)) || !!(sitter && sitter.isOpen()),
+    hasData: () => !store.isEmpty(),
+    backup: async () => { await autoBackup(true).catch(() => {}); if (folder && folder.health && (folder.health() || {}).where) await folder.run("app", true).catch(() => {}); },
+    exportData: async () => {
+      const save = window.ARC && window.ARC.saveFile; if (!save) throw new Error("sharing works in the phone app");
+      const d = new Date(), name = `siphon-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.json`;
+      const msg = await save({ name, text: autoDoc(), mime: "application/json" });
+      return msg === "Not Shared" ? msg : `Exported ${name}`;
+    },
+    colors: { bg: "#0b1a26", card: "#13293a", fg: "#e8f2f8", muted: "#9fb6c6", accent: "#3fb6e0", onAccent: "#05131c" },
+  }) : null;
+  window.SiphonUpdate = AU; // (tests)
+  let auWait = 2; // starts once build.json is read and the phone's data is loaded
+  const auGo = () => { if (--auWait === 0 && AU) AU.start().catch(() => {}); };
+  proReady.then(() => setTimeout(auGo, 0)); // (build.json read or failed)
   const canSignIn = !!(native && !IOS && window.HAAuth && P.Browser && P.App && P.CapacitorHttp);
   // Native requests have a timeout of their own (connect and read), and this one backs it up: a request that never
   // answers ends with a clear message, so a sync can't stay "busy" until the app is restarted.
@@ -1958,6 +1993,8 @@
   window.ARC = window.ARC || {}; window.ARC.appBack = true;
   // Android back button: step back inside the app (inline edit -> popup -> Phone Data -> card) before leaving it.
   function goBack() {
+    if (AU && AU.isBlocked()) return false; // Update Required: Back leaves the app
+    if (AU && AU.back()) return true; // What's New (the card or the list)
     if (sitter && sitter.isOpen()) return sitter.back(); // the Pet Sitter Sheet sits over everything (closing saves what was typed)
     if (window.ARC && window.ARC.AWAY && window.ARC.AWAY.isOpen()) return window.ARC.AWAY.back(); // Away Dates (its form first, then the screen)
     if (probForm && probForm.isOpen()) return probForm.close(); // Report A Problem sits over everything
@@ -2037,7 +2074,7 @@
     P.App.addListener("appUrlOpen", (ev) => haCallback(ev && ev.url));
   }
   // back in the app: pick up changes made in Home Assistant, and look for a newer build
-  if (native && P.App && P.App.addListener) P.App.addListener("resume", () => { newDay(); try { widgetTake(); } catch (e) {} if (billing) billing.check("resume"); try { remLater(); } catch (e) {} if (canSignIn && owner) haSync(); checkUpdate(); autoBackup().catch(() => {}); try { fbStart().catch(() => {}); } catch (e) {} });
+  if (native && P.App && P.App.addListener) P.App.addListener("resume", () => { newDay(); try { widgetTake(); } catch (e) {} if (billing) billing.check("resume"); try { remLater(); } catch (e) {} if (canSignIn && owner) haSync(); checkUpdate(); if (AU && auWait <= 0) AU.check(false).catch(() => {}); autoBackup().catch(() => {}); try { fbStart().catch(() => {}); } catch (e) {} });
   // left open overnight: "due today" and the like are worked out again when the date changes
   const dayOf = () => new Date().toDateString();
   let shownDay = dayOf();
@@ -2416,16 +2453,16 @@
   const autoUnsafe = (a) => dataDamaged || (store.problems && store.problems.length > 0) || Object.keys(store.lost || {}).length > 0 || (!!a && a.tanks > 0 && !store.lists.tanks.length);
   let autoBusy = false, autoSkipNoted = false;
   window.SiphonAutoBackup = () => autoBackup(); // (tests)
-  async function autoBackup() {
+  async function autoBackup(now) { // now: before Update Required (a copy whatever its age)
     if (autoBusy) return false;
     autoBusy = true;
     try {
       if (store.isEmpty()) return false;
       const a = await autoStamp();
-      if (a && Date.now() - a.at < WEEK && a.at <= Date.now() + 86400000) return false;
+      if (!now && a && Date.now() - a.at < WEEK && a.at <= Date.now() + 86400000) return false;
       if (autoUnsafe(a)) { if (!autoSkipNoted) { autoSkipNoted = true; noteProblem("Automatic backup skipped: the phone's data looks damaged, so the last good copy was kept"); } return false; }
       let tried = 0; try { tried = Number(window.localStorage.getItem(AUTO_TRY)) || 0; } catch (e) {}
-      if (tried && Date.now() - tried < WEEK && tried <= Date.now()) return false; // a failed try is not repeated for a week
+      if (!now && tried && Date.now() - tried < WEEK && tried <= Date.now()) return false; // a failed try is not repeated for a week
       try { window.localStorage.setItem(AUTO_TRY, String(Date.now())); } catch (e) {}
       try {
         // written safely: the last good copy becomes the older one, then the new copy first, then the real one, then read back
@@ -3206,5 +3243,5 @@
       });
     } catch (e) { /* a screen that can't come back starts fresh */ }
   }
-  store.load().finally(() => { probStart().catch(() => {}); }).then(async () => { await loadOwner(); render(); navBuild(); setTimeout(keepRestore, 0); show("card"); setTimeout(maybeTips, 600); setTimeout(() => { try { widgetTake(); } catch (e) {} }, 300); started = window.HAAuth && !IOS ? haStart() : IOS ? phoneStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); fbStart().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
+  store.load().finally(() => { probStart().catch(() => {}); }).then(async () => { await loadOwner(); render(); navBuild(); setTimeout(keepRestore, 0); show("card"); setTimeout(maybeTips, 600); setTimeout(() => { try { widgetTake(); } catch (e) {} }, 300); started = window.HAAuth && !IOS ? haStart() : IOS ? phoneStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); fbStart().catch(() => {}); setTimeout(auGo, 0); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
 })();

@@ -350,6 +350,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       <div class="iso-card iso-more"><h2>Help</h2>
         ${A ? row('data-app="feedback"', "✉️", "Send Feedback", "Ideas, questions or something that went wrong") : ""}
         ${A ? row('data-app="privacy"', "🔒", "Privacy", "No account, no tracking: your data stays on this phone") : ""}
+        ${A && W.AppUpdate ? row('data-app="whatsnew"', "✨", "What's New", "Notes for recent versions") : ""}
       </div>
       <div class="iso-card iso-more"><h2>More From One More Tank Studio</h2>
         <button class="iso-row" id="isosiphon"><img class="ico" src="icon-siphon.png" alt=""><span class="nm">Siphon<small>Aquarium keeper: tanks, water tests and livestock</small></span><span class="iso-vh">, On Google Play</span><span class="chev" aria-hidden="true">›</span></button>

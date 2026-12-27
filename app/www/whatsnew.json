@@ -1,0 +1,14 @@
+{
+ "_note": "What's New in Siphon (app/www/appupdate.js). Newest first. play / ios: the store version each entry is for. At most 3 short lines.",
+ "notes": [
+  {
+   "play": "1.0.9",
+   "ios": "1.0.1",
+   "lines": [
+    "Maintenance Days: pick the days you do tank work, and due dates move onto them.",
+    "Away Dates: nothing shows as late while you're away, with a Pet Sitter Sheet for the trip.",
+    "Log a Top Off by the gallon or by the inch. It never counts as a water change."
+   ]
+  }
+ ]
+}

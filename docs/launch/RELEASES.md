@@ -30,6 +30,9 @@ last store build recorded in `docs/launch/releases.json` (tests, docs, CI and me
 3. Write What's New: Google Play at most 500 characters (count in Play Console before saving) and the App Store text (no
    Android-only items, nothing about apps that aren't out). Keep them in `store/` (e.g. `store/update2-whats-new.md`) and
    in the iPhone release notes file. Plain words, Title Case feature names, no hype.
+   Also add the 3 biggest lines to the app's in-app What's New file (`app/www/whatsnew.json`, `apps/reptile/www/whatsnew.json`,
+   `apps/isopod/src/whatsnew.json`): a new entry at the top with the store version it ships in (`play` / `ios`), at most 3
+   short sentences, no "WC" or "tick". People who update see it once; a fresh install never does.
 4. Check the store-only rules: Pro for everyone only for closed testing; no test-build words or Home Assistant in the bundle
    (the workflows check this); version numbers only go up (Play: versionCode = the play workflow's run number).
 5. Ping Stephen with the exact steps for this release, and Codemagic minutes left if it's an iPhone release.
@@ -41,6 +44,25 @@ last store build recorded in `docs/launch/releases.json` (tests, docs, CI and me
 8. Tell Claude what went out (or forward the store's "approved" emails).
 9. Record it: update `docs/launch/releases.json` (version, build, commit, date, status), re-run `since-release.js`, add a line
    to the log below, commit.
+10. Bump `latest` in `site/app-versions.json` after the store version is live (the app, then `play` or `ios`), and push
+    to `main` (the Pages workflow publishes it to https://stephenevans0906.github.io/ha-animal-room-cards/app-versions.json).
+    Phones on an older store version then see one dismissible "<App> <version> Is Available · Update" banner, once per new
+    version. Only after the version is live for everyone: a staged rollout that hasn't reached a phone would point it at
+    an update it can't get yet. Leave `min` alone (see Emergency below).
+
+## Emergency: Update Required (raising `min`)
+`min` in `site/app-versions.json` is the oldest version allowed to open. Normally it is the oldest released version, so
+nobody is blocked. Raise it only for a real emergency, rarely: a version that loses or damages records, or a store or
+legal problem that can't wait. Every phone below it shows a full-screen Update Required screen (after making a backup the
+normal way, with Export My Data so nobody is locked out of their records) until it updates.
+1. Make sure the fixed version is live in that store for everyone first (otherwise people are blocked with nowhere to go).
+2. Set `min` to the fixed version and write `reason`: one short plain sentence for the screen (at most 300 characters),
+   e.g. "This version can lose a log entry when it saves. The update fixes it."
+3. Push to `main`; phones pick it up at their next launch or resume (they read the file at most every 6 hours).
+4. Lower `min` back to the oldest released version once the emergency is over, and clear `reason`.
+Never blocked whatever the file says: test builds from GitHub (they keep their own update check), a phone that is offline,
+a fetch error, bad JSON, a missing entry or a request slower than about 4 seconds. An iOS entry with no App Store `id` (or
+`url`) shows nothing at all.
 
 ## Log
 | Date | App | Store | Version / build | Commit | Notes |
