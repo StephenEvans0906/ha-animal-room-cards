@@ -36,12 +36,14 @@
     });
     return out;
   }
-  // what a culture shows: its due dates and the Today rows it makes
-  function view(c, today) {
+  // what a culture shows: its due dates and the Today rows it makes. snap (optional): Maintenance Days
+  // (ReptileModel.maintSnap with the saved set), given (due, last done, every)
+  function view(c, today, snap) {
+    const sn = typeof snap === "function" ? snap : (d) => d;
     const started = c.started && c.started <= today ? c.started : "";
-    const restartDue = c.restart && started ? addDays(started, c.restart) : "";
+    const restartDue = c.restart && started ? sn(addDays(started, c.restart), started, c.restart) : "";
     const careFrom = c.lastCare && c.lastCare > (started || "") ? c.lastCare : started;
-    const careDue = c.care && careFrom ? addDays(careFrom, c.care) : "";
+    const careDue = c.care && careFrom ? sn(addDays(careFrom, c.care), careFrom, c.care) : "";
     const late = (d) => (d ? between(d, today) : null);
     const rows = [];
     if (c.level === "crashed") rows.push({ job: "restart", state: "late", text: `${c.name}: Crashed`, rank: 1 });
@@ -52,7 +54,7 @@
     if (careDue && careDue <= today && c.level !== "crashed") { const n = late(careDue); rows.push({ job: "care", state: n > 0 ? "late" : "due", late: n, text: `${c.name}: Feed / Water ${n > 0 ? `(${plural(n, "Day")} Late)` : "Due Today"}`, rank: n > 0 ? 0 : 1 }); }
     return { ...c, age: started ? between(started, today) : null, restartDue, careDue, careFrom, rows };
   }
-  const build = (list, today) => clean(list).map((c) => view(c, today));
+  const build = (list, today, snap) => clean(list).map((c) => view(c, today, snap));
 
   // ---------- the Fed sheet's food helpers ----------
   // dusting powders: [key, label]. "plain" is no powder. The choice is remembered per animal (from its last feed).
@@ -75,11 +77,16 @@
   // a plant eater: a lizard, turtle or "other" whose prey, species or guide diet says plants
   const eatsPlants = (a, diet) => !!a && ["lizard", "turtle", "other"].includes(a.group) && (PLANT_RE.test(a.prey || "") || PLANT_SPECIES.test(`${a.species || ""} ${a.name || ""}`) || /omni|herbi|frugi/i.test(diet || ""));
 
+  // the plant picks for this animal: a fruit eater (crested, gargoyle, day and mourning geckos; a guide diet of fruit and
+  // insects) gets CGD and Fruit only; salad greens and squash are for herbivores and omnivores (D5)
+  const FRUIT_SPECIES = /crested gecko|correlophus|gargoyle|rhacodactylus|leachianus|day gecko|phelsuma|mourning gecko|lepidodactylus/i;
+  const greensFor = (a, diet) => (a && (FRUIT_SPECIES.test(`${a.species || ""}`) || /fruit/i.test(diet || "")) && !/herbi|omni|plant/i.test(diet || "") ? ["CGD", "Fruit"] : GREENS);
+
   // ---------- the screens (browser only) ----------
   function attach(R) {
     const esc = R.esc, M = R.M, W = window, $ = (id) => W.document.getElementById(id);
     const list = () => clean(R.db.settings.cultures);
-    const views = () => build(R.db.settings.cultures, R.today());
+    const views = () => { const td = R.today(), md = M.maintOf(R.db.settings); return build(R.db.settings.cultures, td, md ? (d, last, ev) => M.maintSnap(d, md, { today: td, lastDone: last, every: ev }) : null); };
     const find = (id) => list().find((c) => c.id === id);
     const write = (fn) => { const l = list(); const r = fn(l); if (r && r.error) return r; R.db.settings.cultures = l; return r; };
     const pretty = (d) => M.pretty(d, R.today());
@@ -146,8 +153,8 @@
       if (act === "cfdel") { R.run(() => write((l) => { l.splice(l.findIndex((o) => o.id === c.id), 1); return { msg: `Deleted ${c.name}` }; })); return true; }
       return false;
     }
-    return { sectionHtml, todayRows, rowBtns, moreSub, sheetHtml, save, click, owns: (k) => k === "cult", DUST, dustName, dustOf, lastDust, dustFacts, GREENS, eatsPlants };
+    return { sectionHtml, todayRows, rowBtns, moreSub, sheetHtml, save, click, owns: (k) => k === "cult", DUST, dustName, dustOf, lastDust, dustFacts, GREENS, greensFor, eatsPlants };
   }
 
-  return { KINDS, LEVELS, kindOf, clean, view, build, DUST, dustName, dustOf, lastDust, dustFacts, GREENS, eatsPlants, attach };
+  return { KINDS, LEVELS, kindOf, clean, view, build, DUST, dustName, dustOf, lastDust, dustFacts, GREENS, greensFor, eatsPlants, attach };
 });

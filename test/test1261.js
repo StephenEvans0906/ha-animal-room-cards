@@ -14,7 +14,7 @@ const { boot } = require("./reptile-app-rig.js");
   assert.strictEqual(w.__reptileBack(), true);
   assert.ok($(".sheet"), "the sheet stays open after the first Back");
   assert.strictEqual($("#a_name").value, "Noodle", "and keeps the typing");
-  assert.ok(/Press Back Again To Throw Away What You Typed/.test(toast()), toast());
+  assert.ok(/Press Back again to throw away what you typed/.test(toast()), toast());
   assert.strictEqual(w.__reptileBack(), true);
   assert.ok(!$(".sheet"), "a second Back closes it");
   assert.ok(/Threw Away What You Typed/.test(toast()), toast());

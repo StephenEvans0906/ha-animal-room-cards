@@ -37,7 +37,7 @@ assert.strictEqual(HAAuth.PAGES_CLIENT_ID.replace(/\/$/, "") + "/", "https://ste
   // ---- privacy policy ----
   const priv = read("site/privacy.html");
   const items = read("test/fixtures/privacy-policy-items.txt").trim().split("\n");
-  assert.strictEqual(items.length, 11, "fixture has the 11 policy points");
+  assert.strictEqual(items.length, 12, "fixture has the 12 policy points");
   const doc = new JSDOM(priv).window.document;
   const lis = [...doc.querySelectorAll("main li")].map((li) => li.innerHTML.trim());
   assert.deepStrictEqual(lis, items, "privacy policy points are unchanged, in order");

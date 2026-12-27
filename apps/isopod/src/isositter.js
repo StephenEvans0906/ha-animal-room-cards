@@ -42,8 +42,21 @@
     const d = b._d || parse(b.description), n = every(d, k); if (!n) return null;
     const last = careIso(d[SCHED[k][0]]);
     if (!last && k === "mist") return b.status === "completed" ? { every: n, last: "", next: addDays(t, n) } : { every: n, last: "", next: t };
-    const from = last || addedIso(d.added) || t;
-    return { every: n, last, next: addDays(from, n) };
+    const from = last || addedIso(d.added) || t, real = addDays(from, n), L = W.IsopodLogic, set = maint();
+    // Maintenance Days (isoapp.js, tests 2960-2962): the same move onto a care day as the card's dueOf
+    if (!L || !L.maintSnap) return { every: n, last, next: real };
+    const ctx = { today: t, lastDone: last || addedIso(d.added) || "", every: n, exact: d.maintExact === true };
+    const next = L.maintSnap(real, set, ctx);
+    return { every: n, last, next, snap: L.maintOn(set) && !ctx.exact && n >= L.maintGap(L.maintNorm(set).days) ? { set, ctx } : null };
+  };
+  const maint = () => { try { const a = A(); return a && a.maint ? a.maint() : null; } catch (e) { return null; } };
+  // the days on a trip a moved schedule falls on: the sitter does it on the care day, and the next one counts from there
+  // (a date already past counts as the first day of the trip, as the sheet's own rule)
+  const snapDays = (x, from, to) => {
+    const L = W.IsopodLogic, out = []; if (!from || !to) return null;
+    let d = x.next < from ? from : x.next;
+    for (let i = 0; i < 400 && d < to; i++) { out.push(d); const real = addDays(d, x.every); d = L.maintSnap(real, x.snap.set, { ...x.snap.ctx, today: from, lastDone: d }); }
+    return out;
   };
   // the keeper set this schedule themself (Edit Bin), rather than the app's default
   const ownSched = (d, k) => { const v = d && d.every && typeof d.every === "object" ? d.every[k] : undefined; return v !== undefined && v !== null && v !== "" && isFinite(+v); };
@@ -92,10 +105,10 @@
     const sci = care.name && String(care.name).toLowerCase() !== String(b.summary).toLowerCase() ? String(care.name) : "";
     const it = {
       id: idOf(b), name: b.summary, sub: [sci, countWords(d, spring)].filter(Boolean).join(" · "), kind: spring ? "springtail" : "isopod",
-      feed: mist ? { every: mist.every, next: mist.next, food: foodOf(d, spring), src: "you" } : {},
+      feed: mist ? { every: mist.every, next: mist.next, ...(mist.snap && o.from ? { on: snapDays(mist, o.from, o.to) } : {}), food: foodOf(d, spring), src: "you" } : {},
       tasks: [], checks: [], donts: [], callIf: [], guide: [],
     };
-    if (mist) it.tasks.push({ key: "mist", label: "Mist", every: mist.every, next: mist.next, how: spring ? "Add a few drops of water if the top looks dry" : "A light spray on the damp side; never flood the bin", src: "you" });
+    if (mist) it.tasks.push({ key: "mist", label: "Mist", every: mist.every, next: mist.next, ...(mist.snap && o.from ? { on: snapDays(mist, o.from, o.to) } : {}), how: spring ? "Add a few drops of water if the top looks dry" : "A light spray on the damp side; never flood the bin", src: "you" });
     const TASK = {
       protein: ["Add Protein", "A pinch of fish flakes or dried shrimp in one spot; take out what's left after a day or two"],
       calcium: ["Add Calcium", "Put a piece of cuttlebone or crushed eggshell on top if the last piece is gone"],
@@ -103,7 +116,7 @@
     };
     for (const k of ["protein", "calcium", "topup"]) {
       if (spring && k !== "topup") continue; // a springtail culture has no protein or calcium schedule
-      const x = sched(b, k, t); if (x) it.tasks.push({ key: k, label: TASK[k][0], every: x.every, next: x.next, how: TASK[k][1], src: "you" });
+      const x = sched(b, k, t); if (x) it.tasks.push({ key: k, label: TASK[k][0], every: x.every, next: x.next, ...(x.snap && o.from ? { on: snapDays(x, o.from, o.to) } : {}), how: TASK[k][1], src: "you" });
     }
     // per-bin targets (stored on the bin when it was linked to the guide): the temperature in °F
     if (d.tgt && Array.isArray(d.tgt.t) && d.tgt.t.length === 2 && d.tgt.t.every((v) => isFinite(+v))) it.temp = [+d.tgt.t[0], +d.tgt.t[1]];
@@ -137,7 +150,7 @@
     awayLabel: "Pause Today And Reminders While I'm Away", awayHint: "Care that falls due on these days shows the day you're back, not as missed.",
     today,
     items: () => live().map((b) => ({ id: idOf(b), name: b.summary, sub: "", active: true })),
-    item: (id, from, to) => { const b = live().find((x) => idOf(x) === id); return b ? item(b) : null; },
+    item: (id, from, to) => { const b = live().find((x) => idOf(x) === id); return b ? item(b, { from, to }) : null; },
     load: () => (A() && A().sitterLoad ? A().sitterLoad() : {}),
     save: (s) => { if (!A() || !A().sitterSave) return Promise.reject(new Error("This Phone Can't Keep Them")); return A().sitterSave(s); },
     sharePdf: (f) => A().shareB64(f.name, f.base64, "application/pdf"),

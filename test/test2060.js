@@ -45,7 +45,7 @@ const { boot } = require("./suprun-rig.js");
   await b.dose("Reef 25", "Easy Green", 5, "mL");
   m = b.sup("Easy Green"); assert.strictEqual(m.mlLeft, 500 - 28 - 5);
   // the Supplies row says it's on a pump
-  b.s.open = null; b.s.modal = null; await b.draw();
+  b.s.open = null; b.s.modal = null; b.s.appGroup = "supplies"; await b.draw(); // (Tanks → Supplies chip, D8 #5)
   assert.ok(/⚙️ Auto 4 mL A Day/.test(b.txt(b.R.querySelector(".suplist"))), b.txt(b.R.querySelector(".suplist")));
   // a change counts from today: the old version ends yesterday
   b.s.open = b.tankUid("Reef 25"); b.s.modal = "autodose"; await b.draw();

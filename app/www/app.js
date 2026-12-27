@@ -152,7 +152,7 @@
     const on = !$("prosheet").classList.contains("hidden") || !$("tips").classList.contains("hidden") || rep;
     // Report A Problem sits over everything: what's under it can't be reached either
     for (const id of ["prosheet", "sheetimp"]) { const el = $(id); if (el) { if (rep) el.setAttribute("inert", ""); else el.removeAttribute("inert"); } }
-    for (const id of ["cardview", "dataview"]) { if (on) $(id).setAttribute("inert", ""); else $(id).removeAttribute("inert"); }
+    for (const id of ["cardview", "dataview", "appnav"]) { const el = $(id); if (!el) continue; if (on) el.setAttribute("inert", ""); else el.removeAttribute("inert"); } // (the bottom bar too)
     // the Pro sheet sits on top of Quick Tips (both can be open): the tips behind it can't be reached either
     if (rep || (!$("prosheet").classList.contains("hidden") && !$("tips").classList.contains("hidden"))) $("tips").setAttribute("inert", ""); else $("tips").removeAttribute("inert");
   }
@@ -443,7 +443,8 @@
     show("card");
     if (card.appTab(tab) === false) { navTab = (card._state && card._state.appTab) || "tanks"; navMark(); return; } // a typed form asked first
     navTab = tab; navMark();
-    if (focus) { try { (card.shadowRoot.querySelector("#apptitle") || card.shadowRoot.querySelector("#mtitle")).focus({ preventScroll: true }); } catch (e) {} }
+    // (the screen's own title; Money covers the inert card with its region, so its heading there, as a phone can't focus inside inert)
+    if (focus) { try { [card.shadowRoot.querySelector("#apptitle"), card.shadowRoot.querySelector("#mtitle")].find((el) => el && !el.closest("[inert]")).focus({ preventScroll: true }); } catch (e) {} }
   }
   // More's list, or one screen of it ("backup", "reminders", …)
   function moreGo(grp, focus = true) {
@@ -473,6 +474,7 @@
       ${row("journal", "journal", "Tank Journal", "", P.active ? "" : '<span class="pro">PRO</span>')}
       ${window.ARC && window.ARC.AWAY ? row("away", "today", "Away Dates", awaySub()) : ""}
       ${sitter ? row("sitter", "sitter", "Pet Sitter Sheet", "Feeding Days And Contacts For A Trip") : ""}
+      ${row("maint", "today", "Maintenance Days", maintSub())}
       ${row("calc", "calc", "Calculators", "Water Change, Dosing, Volume")}
       ${row("tips", "sparkle", "Quick Tips", "")}
       ${row("help", "help", "Help & Feedback", "Report A Problem, Send An Idea")}
@@ -507,12 +509,39 @@
   const sitter = window.SiphonSitter && window.SitterSheet ? window.SiphonSitter.create({ backend: store.backend, card: () => card, toast: (m) => toast({ message: m }), problem: (m) => noteProblem(m) }) : null;
   if (sitter) {
     sitter.load().catch(() => {});
-    window.ARC = window.ARC || {}; window.ARC.fishBackupExtra = () => sitter.extra();
     document.addEventListener("click", (e) => {
       const b = (e.composedPath ? e.composedPath() : []).find((el) => el && el.dataset && el.dataset.sitter != null);
       if (b) sitterOpen(b.dataset.sitter);
     });
   }
+  // ---- Maintenance Days (free; More → Maintenance Days opens the card's screen, _mdHtml; the rule is the card's MAINT /
+  // maintSnap): the weekdays tank work is done on; due dates move onto them. Kept in the phone's data folder as
+  // maintdays.json, goes into every backup as `maint` (backupExtra: Full Backup, the weekly copy, Cloud Backup) and comes
+  // back with a restore. Not sent to Home Assistant (sync moves the four lists only), so the dashboard's dates don't move. ----
+  const MAINT_FILE = "maintdays.json";
+  let maintSaved = null; // what maintdays.json holds ({days, mode}), null when it was never saved
+  const maintClean = (x) => {
+    const o = x && typeof x === "object" ? x : {};
+    const days = Array.isArray(o.days) ? [...new Set(o.days.map(Number).filter((d) => Number.isInteger(d) && d >= 1 && d <= 7))].sort((a, b) => a - b) : [];
+    return { days, mode: ["earlier", "closest", "later"].includes(o.mode) ? o.mode : "closest" };
+  };
+  const maintPut = (x) => {
+    maintSaved = x ? maintClean(x) : null;
+    window.ARC = window.ARC || {}; window.ARC.maintDays = maintSaved && maintSaved.days.length ? maintSaved : null;
+    try { if (card && card._render) card._render(); } catch (e) {}
+    try { remLater(); } catch (e) {} // (the widget and the phone reminders follow the moved dates)
+  };
+  window.ARC = window.ARC || {};
+  window.ARC.maintSave = async (set) => { const c = maintClean(set); await store.backend.write(MAINT_FILE, JSON.stringify(c)); maintPut(c); return c; };
+  (async () => { try { const t = await store.backend.read(MAINT_FILE); if (t) maintPut(JSON.parse(t)); } catch (e) { noteProblem(`Error: Maintenance Days: ${(e && e.message) || e}`); } })();
+  const maintSub = () => { const m = window.ARC.maintDays, DN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]; return m && m.days.length < 7 ? `${m.days.map((d) => DN[d - 1]).join(", ")} · ${m.mode[0].toUpperCase()}${m.mode.slice(1)}` : "Due Dates On The Days You Do Tank Work"; };
+  function maintOpen() {
+    if (!startCard() || !card._mdOpen) { toast({ message: "⏳ Still Opening: Try Again In A Moment" }); return; }
+    navGo("tanks"); card._mdOpen(); moreBack = { grp: "", modal: "maintdays" };
+  }
+  // what the backups carry besides the lists: the Pet Sitter Sheet's settings and Maintenance Days
+  const backupExtra = () => { const o = { ...((sitter && sitter.extra()) || {}), ...(maintSaved ? { maint: maintSaved } : {}) }; return Object.keys(o).length ? o : null; };
+  window.ARC.fishBackupExtra = backupExtra;
   function sitterOpen(only) {
     if (!sitter) return;
     if (!startCard()) { toast({ message: "⏳ Still Opening: Try Again In A Moment" }); return; }
@@ -536,6 +565,7 @@
     if (k === "studio") { studioOpen(); return; }
     if (k === "sitter") { sitterOpen(); return; }
     if (k === "away") { awayOpen(); return; }
+    if (k === "maint") { maintOpen(); return; }
     if (k === "journal") { $("jnopen").click(); moreBack = { grp: "", modal: "journal" }; return; }
     moreGo(k);
   }
@@ -852,15 +882,17 @@
   // Runs inside lockRun. Nothing but the phone's lists changes unless the import succeeds: the copy for Undo Last
   // Import is put back as it was if it fails, and the sync memory is only changed once the import has worked.
   async function replaceEverything(parsed) {
-    let oldCopy = null, copied = false, saved = false;
+    let oldCopy = null, copied = false, saved = false, same = false, prePhone = null, oldPhone = null;
+    const files = await sideFiles(); // (Maintenance Days and the Pet Sitter Sheet's settings: a restore changes them too)
     {
       oldCopy = await store.backend.read(SyncFiles.IMPORT_FILE).catch(() => null);
       // keep a copy of what's on the phone first, so the import can be undone (Phone Data → Undo Last Import). But when
       // the phone is exactly what the last import or restore made (nothing logged since), the copy from before that one
       // is kept: restoring twice must not swap the older, real data for the first restore's
       let old = null; try { old = oldCopy ? JSON.parse(oldCopy) : null; } catch (e) { old = null; }
-      const same = !!(old && old.phone && old.result && old.result === listsPrint(store.lists));
-      if (!same) await store.backend.write(SyncFiles.IMPORT_FILE, store.isEmpty() ? "" : JSON.stringify({ at: Date.now(), phone: store.lists, why: "import" }));
+      same = !!(old && old.phone && old.result && old.result === listsPrint(store.lists));
+      if (same) { prePhone = {}; for (const n of Object.keys(store.lists)) prePhone[n] = Array.isArray(store.lists[n]) ? store.lists[n].slice() : store.lists[n]; oldPhone = old.phone; } // (a copy: load() refills the lists)
+      if (!same) await store.backend.write(SyncFiles.IMPORT_FILE, store.isEmpty() ? "" : JSON.stringify({ at: Date.now(), phone: store.lists, why: "import", files }));
       copied = true; saved = same || !store.isEmpty();
     }
     let counts;
@@ -878,14 +910,40 @@
     await store.backend.write(SyncFiles.STATE_FILE, JSON.stringify({ phoneWins: true, at: Date.now() })).catch(() => store.backend.write(SyncFiles.STATE_FILE, "").catch(() => {}));
     await store.backend.write("recount-owed.json", "").catch(() => {}); // a recount owed for the old data means nothing for the new
     await store.load();
+    // the older copy was kept, but it holds just what this import brought back (Restore → Undo Last Import → Restore the same
+    // backup): then the phone as it was is the data only the copy can keep, so it is saved instead (D1 #2, test2501)
+    if (same && oldPhone && prePhone && ["tanks", "log", "supplies"].some((n) => Array.isArray(prePhone[n]) && prePhone[n].length) && contentPrint(oldPhone) === contentPrint(store.lists)) {
+      await store.backend.write(SyncFiles.IMPORT_FILE, JSON.stringify({ at: Date.now(), phone: prePhone, why: "import", files }));
+    }
     const limited = await enforceFreeLimit().catch(() => 0);
     await markResult();
+    if (parsed.maint) await window.ARC.maintSave(parsed.maint).catch((e) => noteProblem(`Error: Maintenance Days not restored: ${(e && e.message) || e}`)); // (a backup without them keeps the phone's)
     if (sitter && parsed.sitter) await sitter.restore(parsed.sitter).catch((e) => noteProblem(`Error: Pet Sitter Sheet settings not restored: ${(e && e.message) || e}`)); // (a backup without them keeps the phone's)
     dataDamaged = false; // the phone now holds a backup that was read whole
     return { counts, saved, limited };
   }
+  // The phone's own settings files that a restore replaces besides the lists (R5 finding 7): kept with the copy for Undo
+  // Last Import (and Put Back Before Undo) as {name: text, or null when the file was never saved}, and put back with it.
+  const SIDE_FILES = [MAINT_FILE, "sitter.json"];
+  async function sideFiles() {
+    const o = {};
+    for (const f of SIDE_FILES) { let t = null; try { t = await store.backend.read(f); } catch (e) { t = null; } o[f] = typeof t === "string" && t ? t : null; }
+    return o;
+  }
+  async function putSideFiles(files) {
+    if (!files || typeof files !== "object") return; // (a copy from an older build: the settings stay as they are)
+    for (const f of SIDE_FILES) {
+      if (!(f in files)) continue;
+      const t = typeof files[f] === "string" ? files[f] : "";
+      await store.backend.write(f, t);
+      if (f === MAINT_FILE) { let v = null; try { v = t ? JSON.parse(t) : null; } catch (e) { v = null; } maintPut(v); }
+      else if (sitter && sitter.reload) await sitter.reload().catch(() => {});
+    }
+  }
   // fingerprint of the phone's lists, and "what the last import / restore made" kept with the undo copy
   const listsPrint = (l) => FishStore.hashText(JSON.stringify([l.tanks, l.log, l.supplies, l.deleted]));
+  // the same without the item uids (a restore gives every item a new one): what the records say
+  const contentPrint = (l) => FishStore.hashText(JSON.stringify(["tanks", "log", "supplies", "deleted"].map((n) => (Array.isArray(l && l[n]) ? l[n] : []).map((it) => JSON.stringify([it && it.summary, it && it.status, it && it.description])).sort())));
   async function markResult() {
     try {
       const t = await store.backend.read(SyncFiles.IMPORT_FILE); const d = t ? JSON.parse(t) : null;
@@ -975,7 +1033,25 @@
   // the card asks for Pro (Add Tank past the limit, past years in Money) and so do Phone Reminders: the Pro sheet opens
   // (Tank Journal on Siphon Free sends a blurred preview of its page 1 to show at the top of the sheet)
   document.addEventListener("siphon-pro", (e) => { proPreview(e && e.detail); proSheetOpen(); });
+  // the Pro sheet says why it opened: one short line naming the feature that was tapped (none from Phone Data's own button)
+  const PRO_WHY = {
+    tanks: `Siphon Free Covers ${FREE_TANKS} Active Tanks`, paused: "Paused Tanks Come Back With Siphon Pro",
+    years: "Past Years In Money Are Part Of Siphon Pro", reminders: "Phone Reminders Are Part Of Siphon Pro",
+    widget: "Logging Today's Tasks Is Part Of Siphon Pro", autodose: "Automatic Doses Are Part Of Siphon Pro",
+    share: "Hiding The Made With Siphon Mark Is Part Of Siphon Pro", journal: "The Tank Journal Is Part Of Siphon Pro",
+    overlay: "Graph Overlays Are Part Of Siphon Pro", losses: "The Loss Rate And Chart Are Part Of Siphon Pro",
+    fit: "Will It Fit? Across All Tanks Is Part Of Siphon Pro", breeding: "Colony Growth Is Part Of Siphon Pro",
+    plans: "Siphon Free Keeps 1 Stocking Plan", cloud: "Cloud Backup Is Part Of Siphon Pro",
+    insights: "Water Insights Are Part Of Siphon Pro",
+  };
+  function proWhy(d) {
+    const el = $("prowhy"); if (!el) return;
+    const t = (d && Object.prototype.hasOwnProperty.call(PRO_WHY, d.why) && PRO_WHY[d.why]) || "";
+    el.textContent = t; el.classList.toggle("hidden", !t);
+  }
+  function proAsk(why) { proPreview(why ? { why } : null); proSheetOpen(); }
   function proPreview(d) {
+    proWhy(d);
     const box = $("proshot"); if (!box) return;
     const ok = d && d.why === "journal" && typeof d.preview === "string" && /^data:image\/svg\+xml;charset=utf-8,/.test(d.preview);
     box.classList.toggle("hidden", !ok);
@@ -988,7 +1064,7 @@
     if (window.SiphonPro.active) show("card");
     card._jnOpen("all", null);
   });
-  $("proget").addEventListener("click", () => proSheetOpen());
+  $("proget").addEventListener("click", () => proAsk(null));
   $("proclose").addEventListener("click", () => proSheetClose());
   $("prosheet").addEventListener("click", (e) => { if (e.target === $("prosheet")) proSheetClose(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("prosheet").classList.contains("hidden")) proSheetClose(); });
@@ -1064,7 +1140,8 @@
     const mkDay = (date, named) => {
       const at = atOf(date), lines = named.filter((l) => on(remLineKind(l)));
       let tasks = [];
-      try { tasks = card.widgetRows ? card.widgetRows(date).filter((r) => on(remRowKind(r))).slice(0, 20) : []; } catch (e) { tasks = []; }
+      // (a task of a tank away that day says Sitter on the widget and Today: never a phone reminder, Away Dates)
+      try { tasks = card.widgetRows ? card.widgetRows(date).filter((r) => !r.sitter && on(remRowKind(r))).slice(0, 20) : []; } catch (e) { tasks = []; }
       // the day each task became due: a Log It from an earlier day's reminder (queued, the app not opened yet) covers it
       tasks = tasks.map((r) => { const late = +r.late > 0 ? +r.late : 0; if (!late) return { ...r, due: date }; const d0 = atOf(date); d0.setDate(d0.getDate() - late); return { ...r, due: ymd(d0) }; });
       // remind: today too when its time has passed: the native side posts it only if an alarm was set for it (late, or
@@ -1087,10 +1164,13 @@
     // next reminder still to come (a day is made for it if nothing else is due), so a low supply always reaches one
     const todayStr = ymd(new Date(now)), t0 = days.find((d) => d.date === todayStr), supLine = t0 && t0.lines.find((x) => /^Suppl(y|ies) Low: /.test(x));
     if (supLine && !(t0.remind && t0.at > now)) {
-      // the first day after today that isn't quiet (tomorrow, usually), made into a reminder day if nothing else is due
+      // the first day after today that isn't quiet (tomorrow, usually) or on a Whole Room trip (Away Dates), made into a
+      // reminder day if nothing else is due
+      const A = window.ARC && window.ARC.AWAY;
       for (let i = 1; i < 14; i++) {
         const t = new Date(now); t.setDate(t.getDate() + i); const date = ymd(t);
         if (o.quiet.includes(t.getDay())) continue;
+        try { if (A && A.roomAwayOn && A.roomAwayOn(card, date)) continue; } catch (e) { /* no trips */ }
         const e = days.find((d) => d.date === date);
         if (e) { if (!e.lines.includes(supLine)) e.lines.push(supLine); e.remind = true; } else days.push({ date, at: atOf(date).getTime(), remind: true, title: "Siphon", lines: [supLine], tasks: [] });
         break;
@@ -1312,7 +1392,7 @@
       if (open && typeof open.shortcut === "string") shortcutGo(open); // a home screen shortcut, quick action or Siri
       else if (open && open.today === true && APPL) navGo("today"); // the Today widget's header, Next Up or a reminder: Today
       if (open && typeof open.shortcut === "string") { /* (a shortcut opens only its own place) */ }
-      else if (open && open.pro === true && !window.SiphonPro.active) { try { show("card"); } catch (e) {} proSheetOpen(); } // the Free widget's footer
+      else if (open && open.pro === true && !window.SiphonPro.active) { try { show("card"); } catch (e) {} proAsk("widget"); } // the Free widget's footer
       else if (open && open.tank && card.widgetOpen) { try { show("card"); } catch (e) {} card.widgetOpen(open.tank, open.open); }
       widgetLater();
     })().finally(() => { widgetTaking = null; });
@@ -2014,11 +2094,13 @@
       const c = await lockRun(async () => {
         // a safety copy of the phone first (anything logged since the copy would otherwise be gone): ↩️ Put Back Before Undo
         // (with the copy being undone to as `undoOf` until the restore is saved: see fixUndoCopy)
-        const safety = store.isEmpty() ? null : JSON.stringify({ at: Date.now(), phone: store.lists, why: "undo", ...(restoreFile === SyncFiles.IMPORT_FILE ? { undoOf: snap } : {}) });
+        const imp = restoreFile === SyncFiles.IMPORT_FILE, files = imp && await sideFiles();
+        const safety = store.isEmpty() ? null : JSON.stringify({ at: Date.now(), phone: store.lists, why: "undo", ...(imp ? { undoOf: snap, files } : {}) });
         if (safety) await store.backend.write(SyncFiles.IMPORT_FILE, safety);
         let n;
         try { n = await store.restoreLists(snap.phone); }
         catch (e) { if (safety && restoreFile === SyncFiles.IMPORT_FILE) await store.backend.write(SyncFiles.IMPORT_FILE, JSON.stringify(snap)).catch(() => {}); throw e; }
+        if (imp) await putSideFiles(snap.files).catch((e) => noteProblem(`Error: Maintenance Days / Pet Sitter Sheet settings not put back: ${(e && e.message) || e}`));
         if (why !== "sync") limited = await enforceFreeLimit().catch(() => 0);
         // Undo Last Import: the restored phone is what's right, so the next sync (which asks first) makes Home Assistant match it.
         // Undo Last Sync: forget the last sync, so the next one shows its plan first. Written only after the restore worked.
@@ -2311,7 +2393,7 @@
   const AUTO_FILE = "auto-backup.json", AUTO_PREV = "auto-backup.prev.json", AUTO_TRY = "fishroom/pref.autoBackupTry", WEEK = 7 * 86400000;
   // (the sample tank isn't kept in it: it is made up, and Remove Sample Tank must leave no copy behind)
   const kitOut = (name) => { const p = kitTanks().length ? kitParts() : null; if (!p) return store.lists[name]; const skip = new Set(p[name].map((it) => it.uid)); return store.lists[name].filter((it) => !skip.has(it.uid)); };
-  const autoDoc = () => JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: FishStore.BACKUP_VERSION, exported: new Date().toISOString(), ...((sitter && sitter.extra()) || {}), lists: { tanks: kitOut("tanks"), log: kitOut("log"), supplies: store.lists.supplies, notes: [], deleted: store.lists.deleted }, ...(window.ARC && window.ARC.PLANS && window.ARC.PLANS.all().length ? { plans: window.ARC.PLANS.all() } : {}) }, null, 2);
+  const autoDoc = () => JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: FishStore.BACKUP_VERSION, exported: new Date().toISOString(), ...(backupExtra() || {}), lists: { tanks: kitOut("tanks"), log: kitOut("log"), supplies: store.lists.supplies, notes: [], deleted: store.lists.deleted }, ...(window.ARC && window.ARC.PLANS && window.ARC.PLANS.all().length ? { plans: window.ARC.PLANS.all() } : {}) }, null, 2);
   // latest: the main copy, or the ".new" copy written just before it if the main one was cut off mid-write; older: the one before
   const autoStamp = async (which = "latest") => {
     for (const f of which === "older" ? [AUTO_PREV] : [AUTO_FILE, `${AUTO_FILE}.new`]) {
@@ -2417,7 +2499,7 @@
   // Back Up Now was tapped (the "hold"), so a new phone never overwrites the old phone's backup. ----
   const FB = P.SiphonBackup && window.SiphonFolderBackup ? P.SiphonBackup : null;
   const folder = FB ? SiphonFolderBackup.create({
-    plugin: FB, store, keep: (name) => kitOut(name), extra: () => (sitter && sitter.extra()) || null, hashText: FishStore.hashText, photos: () => (window.ARC && window.ARC.photos) || null,
+    plugin: FB, store, keep: (name) => kitOut(name), extra: () => backupExtra(), hashText: FishStore.hashText, photos: () => (window.ARC && window.ARC.photos) || null,
     isPro: () => !!window.SiphonPro.active, unsafe: () => autoUnsafe(null), note: noteProblem, onStatus: () => fbShow(),
   }) : null;
   let fbBusy = false, fbPicking = false, fbChoosing = false, fbOffArmed = -Infinity, fbOffTimer = null, fbWarned = "";
@@ -2563,7 +2645,7 @@
     $("fbk_folder").addEventListener("click", () => fbChoose("tree"));
     $("fbk_pickcancel").addEventListener("click", () => { fbPicking = false; fbShow(); });
     $("fbk_change").addEventListener("click", () => { fbPicking = true; fbShow(); try { $("fbk_drive").focus(); } catch (e) {} });
-    $("fbk_pro").addEventListener("click", () => proSheetOpen());
+    $("fbk_pro").addEventListener("click", () => proAsk("cloud"));
     $("fbk_now").addEventListener("click", () => { if (!tooSoon("fbnow")) fbNow(); });
     $("fbk_restore").addEventListener("click", () => { if (!tooSoon("fbrestore")) fbList(); });
     $("fbk_off").addEventListener("click", async () => {
@@ -2635,6 +2717,7 @@
     const pick = si.sheetPick;
     const sheets = pick === "all" ? siTankSheets() : [si.sheets[pick] || si.sheets[0]];
     const first = SI.analyze(sheets[0]);
+    si.siphonLog = !!first.siphonLog;
     if (si.mapping && si.mapFor === `${pick}`) first.mapping = si.mapping.slice(); else { si.mapping = first.mapping.slice(); si.mapFor = `${pick}`; }
     const parts = [{ sheet: sheets[0], an: first, mapping: first.mapping, delim: si.delim }];
     for (const sh of sheets.slice(1)) {
@@ -2666,7 +2749,8 @@
     const notes2 = [];
     if (parts.some((p) => p.an.transposed)) notes2.push("Dates Ran Across The Top: Turned So Each Date Is A Row");
     if (parts.some((p) => p.an.header2 != null)) notes2.push("Two Heading Rows: Read As One");
-    if (an.icp) notes2.push(`ICP Lab Results: Each Sample Comes In As One Water Test${limitOff() ? "" : " · ⭐ Siphon Pro"}`);
+    if (an.colsCut) notes2.push(`Only The First 300 Columns Are Read: ${an.colsCut.toLocaleString("en-US")} More Left Out`);
+    if (parts.some((p) => p.an.icp)) notes2.push("ICP Lab Results: Each Sample Comes In As One Water Test");
     h += `<section class="card"><div class="sifile"><span class="ic" aria-hidden="true">${si.kind === "xlsx" ? "📗" : "📄"}</span><div><b>${esc(si.name)}</b><span class="muted">${esc(`${rowsN.toLocaleString("en-US")} Row${rowsN === 1 ? "" : "s"} · ${an.cols.length} Column${an.cols.length === 1 ? "" : "s"} · ${SI.LAYOUT_LABEL[lay]}`)}</span></div></div>`;
     if (si.sheets.length > 1) {
       h += `<label class="lbl" for="si_sheet">Sheet</label><select class="text" id="si_sheet">${si.sheets.map((s, k) => siOpt(String(k), `${s.name}`, String(si.sheetPick))).join("")}${siTankSheets().length > 1 ? siOpt("all", `All ${siTankSheets().length} Tank Sheets (One Tank Each)`, String(si.sheetPick)) : ""}</select>`;
@@ -2731,8 +2815,6 @@
     if (!si || si.busy) return;
     const an = si.parts[0].an, lay = SI.layoutOf(an.cols, si.mapping);
     const has = (t) => si.mapping.includes(t);
-    // ICP lab results are Siphon Pro (water tests, controller and monitor files stay free)
-    if (an.icp && !limitOff()) { siWarn("⭐ ICP lab results come in with Siphon Pro. Water tests and controller files are free."); proSheetOpen(); return; }
     const sq = si.qs.find((q) => q.kind === "date"), sd = sq ? (si.answers[sq.id] != null ? si.answers[sq.id] : sq.value) : null;
     const tmw = new Date(Date.now() + 864e5), tmwS = `${tmw.getFullYear()}-${String(tmw.getMonth() + 1).padStart(2, "0")}-${String(tmw.getDate()).padStart(2, "0")}`;
     if (sq && !(/^\d{4}-\d{2}-\d{2}$/.test(String(sd)) && sd >= "1990-01-01" && sd <= tmwS)) { siWarn("⚠️ Pick The Sample Date (Not In The Future)"); return; }
@@ -2756,12 +2838,16 @@
     si.busy = true;
     const prog = siProgress("Reading Your File");
     try {
-      const keys = new Set();
-      for (const it of store.lists.log) { const d = siRec(it); if (d.importKey) keys.add(d.importKey); if (Array.isArray(d.importParts)) d.importParts.forEach((k) => keys.add(k)); }
+      // labels: each tank's earlier import labels (a tank renamed since an import still finds those rows as duplicates)
+      const keys = new Set(), labels = new Map();
+      for (const it of store.lists.log) {
+        const d = siRec(it); if (d.importKey) keys.add(d.importKey); if (Array.isArray(d.importParts)) d.importParts.forEach((k) => keys.add(k));
+        if (d.importKey && typeof d.importTank === "string" && d.tankId) { if (!labels.has(d.tankId)) labels.set(d.tankId, new Set()); labels.get(d.tankId).add(d.importTank); }
+      }
       const parts = si.parts.map((p, i) => (i === 0 ? { ...p, mapping: si.mapping } : p));
-      si.plan = await SI.plan(parts, answers, { tanks: siTanks(), keys, onProgress: (d, t) => prog(d, t, "Row") });
-      si.planArgs = { parts, answers, keys };
-      si.map = {};
+      si.plan = await SI.plan(parts, answers, { tanks: siTanks(), keys, labels, onProgress: (d, t) => prog(d, t, "Row") });
+      si.planArgs = { parts, answers, keys, labels };
+      si.map = Object.create(null); // keyed by the file's tank names ("__proto__" is one like any other)
       for (const t of si.plan.tankList) si.map[t.label.toLowerCase()] = t.existing ? { id: t.existing } : { name: siTitle(t.label) };
       si.step = "preview";
     } catch (e) {
@@ -2779,7 +2865,7 @@
     si.busy = true;
     const prog = siProgress("Reading Your File"), a = si.planArgs;
     try {
-      const plan = await SI.plan(a.parts, { ...a.answers, thin: v }, { tanks: siTanks(), keys: a.keys, onProgress: (d, t) => prog(d, t, "Row") });
+      const plan = await SI.plan(a.parts, { ...a.answers, thin: v }, { tanks: siTanks(), keys: a.keys, labels: a.labels, onProgress: (d, t) => prog(d, t, "Row") });
       for (const t of plan.tankList) { const k = t.label.toLowerCase(); if (!si.map[k]) si.map[k] = t.existing ? { id: t.existing } : { name: siTitle(t.label) }; }
       si.plan = plan; a.answers = { ...a.answers, thin: v };
     } catch (e) { si.busy = false; siDraw(); siWarn(`⚠️ Couldn't Read That File: ${(e && e.message) || e}`); return; }
@@ -2808,6 +2894,8 @@
     const n = p.entries.length;
     let h = `<div class="sistep">Step 2 Of 2 · Check And Import</div>`;
     h += `<section class="card"><div class="sisum" id="si_sum">${esc(SI.summaryLine(p, newN) || "Nothing To Import")}</div>`;
+    // Siphon's own Full Log: say what doesn't come back as it was (D1 #9)
+    if (si.siphonLog) h += `<div class="msg warn" id="si_fulllog" style="margin:10px 0">${esc("This is Siphon's own Full Log: water tests come back with their readings, and every other entry (Added, Losses, Health, Doses…) comes in as a note. To move everything to another phone, use Export → Full Backup, then Phone Data → Restore.")}</div>`;
     const c = p.counts, stat = (v, l) => (v ? `<div class="stat"><b>${v.toLocaleString("en-US")}</b><span>${esc(l)}</span></div>` : "");
     const stats = stat(c.test, "Water Tests") + stat(c.wc, "Water Changes") + stat(c.topoff, "Top Offs") + stat(c.feed, "Feedings") + stat(c.added, "Livestock") + stat(c.expense, "Purchases") + stat(c.note, "Notes");
     if (stats) h += `<div class="sistats">${stats}</div>`;
@@ -2834,7 +2922,7 @@
     if (n) {
       // a sample spread over the file: first, middle, last
       const idx = [...new Set([0, 1, 2, Math.floor(n / 2), n - 2, n - 1].filter((i) => i >= 0 && i < n))].sort((a, b) => a - b);
-      const names = {};
+      const names = Object.create(null);
       for (const t of p.tankList) { const m = si.map[t.label.toLowerCase()]; const x = m.id ? tanks.find((y) => y.id === m.id) : null; names[t.label.toLowerCase()] = x ? x.name : m.name; }
       h += `<section class="card"><h2>How They'll Look</h2><ul class="sisample" id="si_sample">${idx.map((i) => { const e = p.entries[i]; return `<li>${esc(SI.entryLine(e, e.tankLabel ? names[e.tankLabel.toLowerCase()] : ""))}</li>`; }).join("")}</ul>`;
       h += `</section>`;

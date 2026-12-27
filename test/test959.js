@@ -9,7 +9,7 @@ const entry = (a, re) => a.lists().log.find((x) => re.test(x.summary));
   const a = await boot();
   const got = await a.w.IsoApp.local.hass.connection.sendMessagePromise({ type: "call_service", domain: "todo", service: "get_items", target: { entity_id: "todo.isopods" }, return_response: true });
   check(got.response["todo.isopods"].items.length === 0, "todo.get_items answered");
-  for (const [n, c] of [["Alpha", "20"], ["Beta", "50"]]) await a.w.IsoApp.local.hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "isopod_add", service_data: { species: n, count: c } });
+  for (const [n, c] of [["Alpha", "20"], ["Beta", "50"]]) await a.w.IsoApp.local.hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "isopod_add", service_data: { species: n, count: c, guide: "laevis-dairy-cow" } }); // (one guide entry: Keep Lines Pure lets Alpha split into Beta)
   await tick(100);
   // Loss 5 then Undo (the card's own path: _logVia → Undo toast)
   await a.click(a.$('[data-open="Alpha"]'), 80);
@@ -30,7 +30,6 @@ const entry = (a, re) => a.lists().log.find((x) => re.test(x.summary));
   check(+cnt(a, "Alpha") === 19, "editing the Loss to 1 recounts: 19");
   // a Split, then delete it: both colonies back
   const b0 = a.card._model().bins.find((x) => x.summary === "Alpha");
-  await a.card._split(b0, "4", "Beta", "", "", "2026-12-24"); // (Keep Lines Pure, test2200: other names with no species are asked once)
   await a.card._split(b0, "4", "Beta", "", "", "2026-12-24"); await tick(400);
   check(+cnt(a, "Alpha") === 15 && +cnt(a, "Beta") === 54, "Split 4 into Beta: 15 / 54");
   await del(/Alpha · Split/);

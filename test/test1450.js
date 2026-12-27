@@ -16,11 +16,13 @@ const texts = (doc) => doc.pages.flatMap((p) => p.ops.filter((o) => o.t === "tex
 
 // 1. days and trip checks
 {
-  assert.deepStrictEqual(S.days("2026-12-30", "2027-01-02"), ["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"], "across the new year");
+  // Back is the first day home (test2550): the days with the sitter are Leave up to the day before Back
+  assert.deepStrictEqual(S.days("2026-12-30", "2027-01-02"), ["2026-12-30", "2026-12-31", "2027-01-01"], "across the new year");
+  assert.deepStrictEqual(S.days("2026-12-30", "2026-12-30"), ["2026-12-30"], "a one-day trip: Leave = Back");
   assert.deepStrictEqual(S.days("2027-01-02", "2026-12-30"), [], "return before leave");
   assert.deepStrictEqual(S.days("2026-02-30", "2026-03-02"), [], "not a real date");
   assert.strictEqual(S.days("2026-01-01", "2026-12-31").length, S.MAX_DAYS, "capped");
-  assert.strictEqual(S.trip("2026-12-27", "2027-01-03", "2026-12-25").n, 8);
+  assert.strictEqual(S.trip("2026-12-27", "2027-01-03", "2026-12-25").n, 7);
   assert.strictEqual(S.trip("", "2027-01-03").error, "⚠️ Pick Both Dates");
   assert.strictEqual(S.trip("2027-01-03", "2026-12-27").error, "⚠️ The Return Date Is Before The Leave Date");
   assert.strictEqual(S.trip("2026-01-01", "2026-12-31").error, "⚠️ Pick A Trip Of 60 Days Or Less");
@@ -29,7 +31,7 @@ const texts = (doc) => doc.pages.flatMap((p) => p.ops.filter((o) => o.t === "tex
 
 // 2. schedule math
 {
-  const F = "2026-12-27", T = "2027-01-03"; // Sun to Sun, 8 days
+  const F = "2026-12-27", T = "2027-01-04"; // Sun to Sun, 8 days (back Mon)
   assert.deepStrictEqual(S.dates({ every: 1 }, F, T).length, 8, "every day");
   assert.deepStrictEqual(S.dates({ every: 2, next: "2026-12-28" }, F, T), ["2026-12-28", "2026-12-30", "2027-01-01", "2027-01-03"], "from the next due date");
   assert.deepStrictEqual(S.dates({ every: 3, next: "2026-12-20" }, F, T), ["2026-12-27", "2026-12-30", "2027-01-02"], "overdue: the first day, then every 3");
@@ -65,7 +67,7 @@ const sparse = { id: "b1", name: "Bin 3", kind: "isopod" };
 const nofeed = { id: "a2", name: "Fasting Boa", kind: "snake", feed: { none: true } };
 const guided = { id: "a3", name: "Gex", sub: "Leopard Gecko", kind: "lizard", feed: { food: "Crickets", amount: "4 Crickets", every: 2, src: "guide" } };
 const settings = { owner: { name: "Sam", phone: "555-0101" }, vet: { name: "Desert Vet", phone: "555-0199" }, notes: "Food is in the hall closet.\n\nDoor code 1234.", itemNotes: { t1: "The light is on a timer." } };
-const sh = S.build({ app: "Siphon", word: "Tanks", vetLabel: "Fish Store Or Vet", from: "2026-12-27", to: "2027-01-03", items: [full, snake, sparse, nofeed, guided], settings });
+const sh = S.build({ app: "Siphon", word: "Tanks", vetLabel: "Fish Store Or Vet", from: "2026-12-27", to: "2027-01-04", items: [full, snake, sparse, nofeed, guided], settings });
 {
   assert.strictEqual(sh.n, 8);
   assert.strictEqual(sh.range, "December 27, 2026 – January 3, 2027");
@@ -93,7 +95,7 @@ const sh = S.build({ app: "Siphon", word: "Tanks", vetLabel: "Fish Store Or Vet"
 // 4. Copy As Text
 {
   const t = S.text(sh);
-  assert.ok(t.startsWith("Pet Sitter Sheet: December 27, 2026 – January 3, 2027 (8 Days)"));
+  assert.ok(t.startsWith("Pet Sitter Sheet: December 27, 2026 – January 3, 2027 (8 Days, Back January 4, 2027)"), t.split("\n")[0]);
   assert.ok(t.includes("Me: Sam, 555-0101") && t.includes("Fish Store Or Vet: Desert Vet, 555-0199"));
   assert.ok(t.includes("== Noodle (Ball Python) ==") && t.includes("Feeding: No Feeding Needed. The next meal is due Sun, Jan 10, after the trip."));
   assert.ok(t.includes("Feed: 4 Crickets Every 2 Days (Care Guide)"));

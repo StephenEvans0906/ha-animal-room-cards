@@ -1,6 +1,6 @@
 // Leaflitter lines and log chips (test2200, Groups A+B of docs/playbook/leaflitter-gaps-2026-12.md):
 // Keep Lines Pure: Split into another species, morph or line is refused with why and "➕ Split Into A New Bin Instead";
-// a bin it can't tell about is asked once; the same line splits with no extra tap. Lineage: Edit Bin's Line boxes, one line
+// a bin it can't tell about is refused too (D6 B5: never mixed); the same line splits with no extra tap. Lineage: Edit Bin's Line boxes, one line
 // per bin, the colony's Line row, a split's new bin carrying its parent and line, the Selected entry. Problem Kind and
 // Cause Of Loss chips go first in the note; the room line counts a kind two bins share. What Was Fed: Protein / Calcium
 // remember the bin's last food, the quick button repeats it. Everything round-trips through a backup.
@@ -29,8 +29,8 @@ const { seed } = require("./test1350.js");
   const rd = card._lineCheck("Dairy Cow #1", "Rubber Ducky");
   check(rd.block && /Dairy Cow #1 Can't Go Into Rubber Ducky/.test(rd.block) && /different species or morphs/.test(rd.why), `another species is refused (${rd.block})`);
   check(card._lineCheck("Dairy Cow #1", "Orange Springtails").block, "isopods never go into a springtail culture");
-  check(card._lineCheck("Dairy Cow #1", "Dairy Cow (Line B)").ask, "a line on one side only: asked once");
-  check(card._lineCheck("Zebra", "Striped Thing").ask && !card._lineCheck("Zebra", "Striped Thing").block, "no guide and other names: asked, not refused");
+  check(card._lineCheck("Dairy Cow #1", "Dairy Cow (Line B)").unsure, "a line on one side only: refused as can't tell (D6 B5)");
+  check(card._lineCheck("Zebra", "Striped Thing").block && card._lineCheck("Zebra", "Striped Thing").unsure, "no guide and other names: refused (can't tell), never mixed");
   // not linked to the guide: a name it is sure of still tells two species apart
   await seed(t, [["isopod_add", { species: "Dairy Cow", count: "10" }, D], ["isopod_add", { species: "Rubber Ducky #5", count: "10" }, D]]);
   check(card._lineCheck("Dairy Cow", "Rubber Ducky #5").block, "unlinked Dairy Cow into unlinked Rubber Ducky: refused from the guide's names");
@@ -74,21 +74,21 @@ const { seed } = require("./test1350.js");
 
   // two lines of the same morph: refused
   check(card._lineCheck("Dairy Cow #1", "Dairy Cow (Line B)").block, "Line A into Line B is refused");
-  // can't tell: asked once, the second Log splits
+  // can't tell: refused every time, never split on a second tap (D6 B5)
   await open("Zebra");
   await pickEv("Split");
   t.$("#fsplit").value = "Striped Thing"; t.$("#fsplit").dispatchEvent(new w.Event("change", { bubbles: true }));
   t.type("#qty", "5");
   await t.click("#logbtn", 200);
-  check(/Same Line\? Tap Log Again To Split Into Striped Thing/.test(t.toast()) && !entries().some((e) => e.event === "Split" && e.species === "Zebra"), `asked first (${t.toast()})`);
+  check(/Lines Stay Separate: Zebra Can't Go Into Striped Thing/.test(t.toast()) && !entries().some((e) => e.event === "Split" && e.species === "Zebra"), `refused (${t.toast()})`);
   await t.click("#logbtn", 300);
-  check(entries().some((e) => e.event === "Split" && e.species === "Zebra") && /✅ Split 5 From Zebra Into Striped Thing/.test(t.toast()), `the second Log splits (${t.toast()})`);
+  check(!entries().some((e) => e.event === "Split" && e.species === "Zebra") && /Lines Stay Separate/.test(t.toast()), `the second Log is refused too (${t.toast()})`);
 
   // the same line: no warning, no extra tap
   await open("Dairy Cow #2");
   await pickEv("Split");
   t.$("#fsplit").value = "Dairy Cow #1"; t.$("#fsplit").dispatchEvent(new w.Event("change", { bubbles: true }));
-  check(card._lineCheck("Dairy Cow #2", "Dairy Cow #1").ask, "a line set on the target only: asked");
+  check(card._lineCheck("Dairy Cow #2", "Dairy Cow #1").unsure, "a line set on the target only: refused as can't tell");
   t.$("#fsplit").value = "\u0001new"; t.$("#fsplit").dispatchEvent(new w.Event("change", { bubbles: true }));
   t.type("#fsplitnew", "Dairy Cow #9"); t.$("#fsplit").value = "\u0001new";
   t.type("#qty", "4");

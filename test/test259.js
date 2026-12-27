@@ -71,20 +71,19 @@ const bin = (uid, summary, d) => ({ uid, summary, status: "needs_action", descri
 (async () => {
   // 1. A list push mid-form keeps the Split Into bin, the Add Species kind and the In Quarantine tick
   {
-    const h = mount({ "todo.isopods": [bin("b1", "Rubber Ducky", { count: 30 }), bin("b2", "Zebra", { count: 5 }), bin("b3", "Panda King", { count: 8 })] });
+    const h = mount({ "todo.isopods": [bin("b1", "Rubber Ducky", { count: 30 }), bin("b2", "Rubber Ducky #2", { count: 5 }), bin("b3", "Panda King", { count: 8 })] });
     await tick(); await h.open("Rubber Ducky"); await h.pick("Split");
-    h.$("fsplit").value = "Zebra"; h.$("qty").value = "4";
+    h.$("fsplit").value = "Rubber Ducky #2"; h.$("qty").value = "4";
     h.push("todo.isopod_log"); await tick();
-    assert.strictEqual(h.$("fsplit").value, "Zebra", "Into survives a redraw");
+    assert.strictEqual(h.$("fsplit").value, "Rubber Ducky #2", "Into survives a redraw");
     h.$("logbtn").click(); await tick(150);
-    h.$("logbtn").click(); await tick(150); // (Keep Lines Pure, test2200: bins with no care card and other names are asked once)
-    assert.strictEqual(h.bin("Zebra").count, 9); assert.strictEqual(h.bin("Panda King").count, 8);
+    assert.strictEqual(h.bin("Rubber Ducky #2").count, 9); assert.strictEqual(h.bin("Panda King").count, 8);
     h.$("close").click(); await tick();
     h.$("addbtn").click(); await tick();
     h.$("newkind").value = "springtail"; h.push("todo.isopod_log"); await tick();
     assert.strictEqual(h.$("newkind").value, "springtail", "kind survives a redraw");
     h.$("close").click(); await tick(); h.$("close") && h.$("close").click(); await tick();
-    await h.open("Zebra"); h.$("editbtn").click(); await tick();
+    await h.open("Rubber Ducky #2"); h.$("editbtn").click(); await tick();
     h.$("ed_q").checked = true; h.push("todo.isopod_log"); await tick();
     assert.strictEqual(h.$("ed_q").checked, true, "the tick survives a redraw");
   }

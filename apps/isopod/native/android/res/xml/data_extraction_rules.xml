@@ -2,12 +2,14 @@
 <!-- Android 12+ (scripts/android.js points the manifest here): Google's cloud backup stops at 25 MB per app, and past that
      NOTHING is backed up (colonies and log too). Photos live in the page's storage (IndexedDB, under app_webview) and can
      pass that alone, so they stay out of the cloud backup; the lists (fishroom/) are small and always fit. Photos go in the
-     backup file instead (More → Save A Backup File). The owner-only Home Assistant sign-in never moves to another phone.
+     backup file instead (More → Save A Backup File). The owner-only Home Assistant sign-in and its sync memory never move to another phone
+     (signing in again starts with a first-sync plan).
      Phone-to-phone transfer has no such limit: everything comes along, photos included. Same rule as Siphon's. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="fishroom/ha-auth.json" />
         <exclude domain="file" path="fishroom/ha-auth-pending.json" />
+        <exclude domain="file" path="fishroom/sync-state.json" />
         <exclude domain="root" path="app_webview/Default/IndexedDB" />
         <exclude domain="root" path="app_webview/IndexedDB" />
         <!-- the photo files (photos/, isoapp.js startPhotoFiles: Siphon's photokeeper.js), the same photos again -->
@@ -18,6 +20,7 @@
     <device-transfer>
         <exclude domain="file" path="fishroom/ha-auth.json" />
         <exclude domain="file" path="fishroom/ha-auth-pending.json" />
+        <exclude domain="file" path="fishroom/sync-state.json" />
         <exclude domain="external" path="Pictures" />
     </device-transfer>
 </data-extraction-rules>

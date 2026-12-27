@@ -81,9 +81,35 @@
     const ge = k === "shrimp" || k === "snail" ? 2 : 1;
     return { every: ge, skip, next: "", food, amount, src: "guide", lastFed };
   };
+  // Maintenance Days (the app's setting, window.ARC.maintDays; R5 finding 9): each meal of the trip moves as the app would
+  // move it, not only the first. From the first meal (the tank's next feed, or the first day if that's past), each next is
+  // that day + every, moved by maintSnap (counted from that meal, so nothing drifts), then past a fast day, as the card's
+  // model does. Returns the days as `on` for SitterSheet.dates, or null when nothing moves (off, Keep Exact Date, daily).
+  const mealDays = (feed, t, from, to) => {
+    const A = root && root.ARC, ms = A && A.maintDays, snap = A && A.maintSnap;
+    if (!snap || !ms || !feed.every || t.maintExact === true) return null;
+    const S = SPD();
+    const add = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+    // (no trip dates given: from the next meal for the longest trip the sheet takes)
+    if (!realDate(from) || !realDate(to)) { from = realDate(feed.next) ? feed.next : S && S.localToday ? S.localToday() : ""; if (!realDate(from)) return null; to = add(from, ((S && S.MAX_DAYS) || 60) + 1); }
+    const fast = (d) => feed.skip.includes(new Date(Date.parse(d + "T00:00:00Z")).getUTCDay());
+    if (feed.skip.length >= 7) return null;
+    let d = realDate(feed.next) && feed.next >= from ? feed.next : from;
+    for (let i = 0; i < 7 && fast(d); i++) d = add(d, 1);
+    const out = [];
+    for (let i = 0; i < 400 && d <= to; i++) {
+      out.push(d);
+      let n = snap(add(d, feed.every), ms, { today: d, lastDone: d, every: feed.every });
+      for (let j = 0; j < 7 && fast(n); j++) n = add(n, 1);
+      d = n;
+    }
+    if (!S || !S.dates) return out;
+    return JSON.stringify(S.dates({ on: out }, from, to)) === JSON.stringify(S.dates({ every: feed.every, skip: feed.skip, next: feed.next }, from, to)) ? null : out;
+  };
   // a tank → the sheet's item (photo: a data: URL or "")
-  const itemOf = (t, photo = "") => {
+  const itemOf = (t, photo = "", from, to) => {
     const k = kindOf(t), feed = feedOf(t), guide = guideOf(t);
+    if (feed.src === "you") { const on = mealDays(feed, t, from, to); if (on) feed.on = on; }
     if (feed.src === "guide") guide.unshift(k === "shrimp" || k === "snail" ? "No feeding schedule is set for this tank, so this uses the care guide's usual: a little food every 2 days." : "No feeding schedule is set for this tank, so this uses the care guide's usual: a little food once a day.");
     const temp = tempOf(t);
     return { id: txt(t.id), name: txt(t.name) || "Tank", sub: subOf(t), kind: k, photo: typeof photo === "string" ? photo : "", feed, tasks: [], checks: [], donts: [], callIf: [], guide, temp: temp || undefined };
@@ -107,6 +133,8 @@
     const extra = () => (cache && (!SPD().isEmpty(cache) || cache.from || cache.skip.length) ? { sitter: cache } : null);
     // a restored backup's sitter settings (a backup without them keeps the phone's)
     const restore = async (raw) => { if (!isObj(raw)) return false; await save(raw); return true; };
+    // read sitter.json again (Undo Last Import put an older copy of the file back)
+    const reload = () => { loading = null; cache = null; return load(); };
     const tanks = () => { const c = D.card && D.card(); try { return (c && c._model && c._model().tanks) || []; } catch (e) { return []; } };
     const photoOf = async (t) => {
       const P = root && root.ARC && root.ARC.photos;
@@ -129,19 +157,29 @@
       if (!ok) throw new Error("This Phone Wouldn't Copy");
     };
     // Away Dates (app/www/away.js): the sheet's dates come from the trip on now or the next one, and a trip for chosen tanks
-    // picks just those. Dates the person set that already overlap that trip are theirs, and stay.
+    // picks just those. The sheet remembers that trip (saved.trip): while it is unchanged, dates and picks the person
+    // changed on the sheet stand; once the trip is edited (a new Back date, tanks added or taken off) the sheet follows it,
+    // keeping only the person's own left-out tanks that are still on it. Older saved dates (no trip remembered) that
+    // overlap the trip stay the person's.
     const fromAway = (saved) => {
       const A = root && root.ARC && root.ARC.AWAY, c = D.card && D.card();
       if (!A || !c || !isObj(saved)) return saved;
-      let tr = null; try { const d = root.ARC.todayStr(); tr = A.nextTrip(A.tripsOf(c), d); if (tr && tr.from < d) tr = { ...tr, from: d }; } catch (e) { tr = null; }
-      if (!tr || (realDate(saved.from) && realDate(saved.to) && saved.from <= tr.to && saved.to >= tr.from)) return saved;
-      const skip = tr.room ? (Array.isArray(saved.skip) ? saved.skip : []) : listOf(tanks()).map((x) => x.id).filter((id) => !tr.tanks.includes(String(id)));
-      return { ...saved, from: tr.from, to: tr.to, skip };
+      let tr = null, d = ""; try { d = root.ARC.todayStr(); tr = A.nextTrip(A.tripsOf(c), d); } catch (e) { tr = null; }
+      if (!tr) return saved;
+      const sig = norm({ trip: { id: tr.id, from: tr.from, to: tr.to, room: !!tr.room, tanks: tr.room ? [] : tr.tanks } }).trip, prev = saved.trip;
+      if (prev && JSON.stringify(prev) === JSON.stringify(sig)) return saved;
+      if (!prev && realDate(saved.from) && realDate(saved.to) && saved.from <= tr.to && saved.to >= tr.from) return { ...saved, trip: sig };
+      const same = !!prev && prev.id === sig.id, mine = Array.isArray(saved.skip) ? saved.skip.map(String) : [];
+      const all = listOf(tanks()).map((x) => x.id), on = new Set(sig.tanks);
+      // (a whole-room trip keeps the person's left-out tanks, unless it was for chosen tanks before: those were the others)
+      const skip = tr.room ? (same && !prev.room ? [] : mine)
+        : [...new Set([...all.filter((id) => !on.has(id)), ...(same ? mine.filter((id) => on.has(id) && (prev.room || prev.tanks.includes(id))) : [])])];
+      return { ...saved, from: tr.from < d ? d : tr.from, to: tr.to, skip, trip: sig };
     };
     const host = {
       app: "Siphon", word: "Tanks", one: "Tank", vetLabel: "Fish Store Or Vet",
       items: () => listOf(tanks()),
-      item: async (id) => { const t = tanks().find((x) => String(x.id) === String(id)); return t ? itemOf(t, await photoOf(t)) : null; },
+      item: async (id, from, to) => { const t = tanks().find((x) => String(x.id) === String(id)); return t ? itemOf(t, await photoOf(t), from, to) : null; },
       load: async () => fromAway(await load()), save,
       sharePdf: async (o) => { const S = root && root.ARC && root.ARC.sharePdf; return S ? S({ ...o, mode: "share" }) : download(o.name, o.base64, "application/pdf"); },
       sharePng: async (o) => { const S = root && root.ARC && root.ARC.sharePng; return S ? S({ ...o, mode: "share" }) : download(o.name, o.base64, "image/png"); },
@@ -161,7 +199,7 @@
       document.head.appendChild(st);
     };
     const open = async (only) => { fixCss(); await load(); return SPD().open(host, only ? { only: String(only) } : {}); };
-    return { load, save, extra, restore, open, host, back: () => SPD().back(), isOpen: () => !!(SPD() && SPD().isOpen()), cached: () => cache };
+    return { load, save, extra, restore, reload, open, host, back: () => SPD().back(), isOpen: () => !!(SPD() && SPD().isOpen()), cached: () => cache };
   }
   return { FILE, kindOf, subOf, tempOf, feedOf, itemOf, listOf, guideOf, create };
 });

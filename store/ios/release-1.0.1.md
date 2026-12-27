@@ -9,17 +9,22 @@ number stays automatic: 5000 + Codemagic's counter.
 ```
 Thanks for trying Siphon! New in this update:
 
+• Maintenance Days: pick the days you do tank work, and due dates move onto them.
+• Away Dates: nothing shows as late while you're away, and a Pet Sitter Sheet that matches your trip.
+• Health Log and Cause Of Loss, and a Cycling Tracker for new tanks.
+• Automatic Doses for dosing pumps, a Shopping List, and Room Equipment like RO/DI units.
+• Seasonal Schedules for ponds.
+• Graph overlays to compare values, and the time of day on water tests.
+• Import controller logs (Apex, GHL, Seneye, Hanna) and ICP lab results, free.
 • Much quicker in big fish rooms, with lots of tanks and photos.
 • Bigger care guides: 745 fish and invertebrates and 303 plants, each checked against trusted sources.
 • Quick Actions and Siri for logging and what's due today.
 • A Test Timer on the Water Test form, and Will It Fit? now counts all your fish together.
-• Share Tank says Saltwater or Brackish for reef and brackish tanks.
-• Log a Top Off, by the gallon or with no amount, with its own reminder if you want one. It never counts as a water change.
-• Reminders keep the right time after a trip, and widget ticks stay in time order.
-• Better VoiceOver, clearer large text, and bottom sheets stay above the keyboard.
+• Log a Top Off, by the gallon or with no amount. It never counts as a water change.
+• Better VoiceOver, clearer large text, and many fixes from a big test round.
 ```
 
-(723 characters; App Store Connect allows 4,000.) Updated 2026-12-25 with everything merged into `main` since this file was
+(1053 characters; App Store Connect allows 4,000.) Updated 2026-12-25 with everything merged into `main` since this file was
 first written (shortcuts, Test Timer, Will It Fit?, reminders, the speed work); the same text and its sources are in
 `store/update2-whats-new.md`. 1.0.1 is built from `main` (step 3), so it carries all of it. If it is ever built from an
 older commit, check that list first and drop the bullets that aren't in that build.

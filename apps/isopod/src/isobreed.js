@@ -90,6 +90,8 @@
     s.isoBulk = { sp: g("bk_sp"), line: g("bk_line"), n: nT, c: cT, kind };
     if (!sp) { card._refuse("Type The Species First"); return; }
     if (/[·]/.test(sp + line)) { card._refuse("Leave Out The · In Names"); return; }
+    // one line per bin (Keep Lines Pure): "Line A x Line B" in the Line box, or a cross in the species name, is refused
+    if ((L().twoLines && line && L().twoLines(line)) || (L().twoNames && L().twoNames(sp))) { card._refuse("⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin."); return; }
     const n = wholeNum(nT);
     if (!(n >= 1 && n <= MAX_BINS)) { card._refuse(`How Many Bins Must Be A Whole Number From 1 To ${MAX_BINS}`); return; }
     if (cT) {
@@ -279,9 +281,9 @@
     const sold = sales.reduce((a, p) => a + (p.qty || 0), 0), traded = trades.reduce((a, p) => a + (p.qty || 0), 0), paid = sales.filter((p) => !p.noPrice);
     const takeIn = paid.reduce((a, p) => a + (+p.price || 0), 0), paidQty = paid.reduce((a, p) => a + (p.qty || 0), 0);
     const fees = rows.reduce((a, p) => a + (+p.fee || 0), 0);
-    const by = {}; rows.forEach((p) => { const k = String(p.buyer || "").trim(); if (!k) return; const key = k.toLowerCase(); const x = (by[key] = by[key] || { name: k, n: 0, amt: 0, qty: 0 }); if (x.name === x.name.toLowerCase() && k !== k.toLowerCase()) x.name = k; x.n++; x.amt += +p.price || 0; x.qty += p.qty || 0; });
+    const by = Object.create(null); rows.forEach((p) => { const k = String(p.buyer || "").trim(); if (!k) return; const key = k.toLowerCase(); const x = (by[key] = by[key] || { name: k, n: 0, amt: 0, qty: 0 }); if (x.name === x.name.toLowerCase() && k !== k.toLowerCase()) x.name = k; x.n++; x.amt += +p.price || 0; x.qty += p.qty || 0; });
     const top = Object.values(by).sort((a, b) => b.amt - a.amt || b.n - a.n).slice(0, 3);
-    const bySp = {}; sales.forEach((p) => { const k = speciesOf(p.species || p.what || "General"); const x = (bySp[k] = bySp[k] || { name: k, qty: 0, amt: 0 }); x.qty += p.qty || 0; x.amt += +p.price || 0; });
+    const bySp = Object.create(null); sales.forEach((p) => { const k = speciesOf(p.species || p.what || "General"); const x = (bySp[k] = bySp[k] || { name: k, qty: 0, amt: 0 }); x.qty += p.qty || 0; x.amt += +p.price || 0; });
     const topSp = Object.values(bySp).sort((a, b) => b.qty - a.qty).slice(0, 3);
     const n = Math.max(30, +s.isoSalesN || 30);
     const chips = years.length > 1 || (years.length && all.some((p) => !p.date)) ? `<div class="iso-chips" style="margin-bottom:10px">${[...years, "all"].map((y) => `<button data-isosyr="${y}" class="${y === yr ? "on" : ""}" aria-pressed="${y === yr}">${y === "all" ? "All Time" : y}</button>`).join("")}</div>` : "";

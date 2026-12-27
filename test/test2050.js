@@ -22,7 +22,7 @@ r = say(S([T("2026-12-02", 0, 0, 0)], "2026-12-01", "2026-12-20"));
 assert.deepStrictEqual([r.key, r.title], ["start", "Waiting For Ammonia"], "all zero, nothing seen: not cycled, waiting");
 r = say(S([T("2026-12-02", 2, 0, 0), T("2026-12-04", 4, 0, null)], "2026-12-01", "2026-12-20"));
 assert.deepStrictEqual([r.key, r.step, r.title], ["ammonia", 1, "Ammonia Spike"]);
-assert.deepStrictEqual(r.latest, { nh3: 4, no2: 0, no3: 0, date: "2026-12-04" }, "each value's latest, from the test that had it");
+assert.deepStrictEqual(r.latest, { nh3: 4, no2: 0, no3: 0, date: "2026-12-04", on: { nh3: "2026-12-04", no2: "2026-12-04", no3: "2026-12-02" } }, "each value's latest, from the test that had it");
 r = say(S([T("2026-12-02", 4, 0, 0), T("2026-12-08", 1, 2, 5)], "2026-12-01", "2026-12-20"));
 assert.deepStrictEqual([r.key, r.step, r.title], ["nitrite", 2, "Nitrite Spike"]);
 r = say(S([T("2026-12-02", 4, 0, 0), T("2026-12-08", 1, 2, 5), T("2026-12-14", 0, 0, 20)], "2026-12-01", "2026-12-20"));

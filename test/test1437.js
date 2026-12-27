@@ -13,7 +13,7 @@ const WWW = path.join(__dirname, "../apps/reptile/www");
   const T = await boot(seed({ animals }), undefined, (w) => { w.__guideLoader = async () => {
     for (const f of ["rguide-data.js", "rguide.js"]) w.eval(fs.readFileSync(path.join(WWW, f), "utf8"));
     const g = w.ReptileGuide;
-    g.byId("leopard-gecko").inc = { byTemp: [{ f: [79, 80], days: [55, 60] }, { f: [82, 84], days: [45, 53] }, { f: [87, 88], days: [35, 40] }] };
+    const lg = g.byId("leopard-gecko"); lg.inc = { byTemp: [{ f: [79, 80], days: [55, 60] }, { f: [82, 84], days: [45, 53] }, { f: [87, 88], days: [35, 40] }] }; lg.unc = (lg.unc || []).filter((u) => u !== "inc"); // the shipped entry has inc marked About (test2650 checks it)
     const bp = g.byId("ball-python"); bp.inc = { days: [55, 60], f: [88, 90] }; bp.unc = (bp.unc || []).concat("inc");
   }; });
   const { w, $, $$, click, fill, toast, R, setNow } = T;
@@ -33,14 +33,14 @@ const WWW = path.join(__dirname, "../apps/reptile/www");
   fill("b_count", "2"); fill("b_date", "2026-12-01"); fill("b_incf", "83"); await redraw();
   assert.ok(/From the care guide \(At 82–84°F: 45–53 Days\): hatching Jan 15–Jan 23/.test($("#sheethost").textContent), $("#sheethost").textContent);
   fill("b_incf", "90"); await redraw();
-  assert.ok(/\(About At 87–88°F: 35–40 Days\): hatching Jan 5–Jan 10/.test($("#sheethost").textContent));
+  assert.ok(/\(About At 87–88°F: 35–40 Days · 90°F Is Outside The Guide's Range\): hatching Jan 5–Jan 10/.test($("#sheethost").textContent));
   fill("b_incf", "83"); await click('[data-act="save"]');
   assert.strictEqual(toast(), "✅ Logged: Ruby Clutch Laid · 2 Eggs");
   let k = kv(); assert.strictEqual(k["Hatch Window"], "Jan 15–Jan 23 (At 82–84°F: 45–53 Days)", JSON.stringify(k));
   assert.strictEqual($(".status").textContent, "Hatch In 22–30 Days");
   // the incubator's temperature changed in Edit: the window follows it
   await click('.appbar [data-act="bredit"]'); fill("b_incf", "90"); await click('[data-act="save"]');
-  k = kv(); assert.strictEqual(k["Hatch Window"], "Jan 5–Jan 10 (About At 87–88°F: 35–40 Days)");
+  k = kv(); assert.strictEqual(k["Hatch Window"], "Jan 5–Jan 10 (About At 87–88°F: 35–40 Days · 90°F Is Outside The Guide's Range)");
   assert.strictEqual($(".status").textContent, "Hatch In 12–17 Days");
   // Hatching Soon in the window's last week before it opens
   setNow(Date.parse("2026-12-29T15:00:00")); R.refresh(); R.render();

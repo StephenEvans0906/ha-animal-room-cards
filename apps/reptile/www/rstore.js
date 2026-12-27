@@ -14,6 +14,8 @@
   const parse = (t) => { try { return JSON.parse(t); } catch (e) { return undefined; } };
   const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
   const goodItem = (x) => isObj(x) && typeof x.description === "string" && typeof x.summary === "string";
+  // a real calendar day, "YYYY-MM-DD" (not Feb 30)
+  const calDate = (s) => { const m = typeof s === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); if (!m) return false; const t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return t.getUTCFullYear() === +m[1] && t.getUTCMonth() === +m[2] - 1 && t.getUTCDate() === +m[3]; };
   let seq = 0;
   const newUid = () => `local-${Date.now().toString(36)}-${(++seq).toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -308,7 +310,20 @@
     if (!isObj(b) || b.format !== FORMAT) return { ok: false, error: `This Isn't A ${APP()} Backup File` };
     if (!(b.version <= VERSION)) return { ok: false, error: "This Backup Is From A Newer Version: Update The App First" };
     const lists = {};
-    for (const l of LISTS) lists[l] = Array.isArray(b.lists && b.lists[l]) ? b.lists[l].filter(goodItem).map((x) => ({ uid: typeof x.uid === "string" && x.uid ? x.uid : newUid(), summary: x.summary.slice(0, 2000), status: "needs_action", description: x.description })) : [];
+    // a log entry with an impossible date ("2026-13-45", "not a date") is left out and counted (the rest restores), and an
+    // animal's impossible Hatched / Acquired date is cleared: the app works out due dates from them
+    let damaged = 0;
+    const fix = (l, x) => {
+      if (l !== "log" && l !== "animals") return x;
+      let d; try { d = JSON.parse(x.description); } catch (e) { return x; }
+      if (!isObj(d)) return x;
+      if (l === "log") { if (d.date != null && !calDate(d.date)) { damaged++; return null; } return x; }
+      const bad = ["hatched", "acquired", "archivedOn"].filter((k) => d[k] != null && d[k] !== "" && !calDate(d[k]));
+      if (!bad.length) return x;
+      bad.forEach((k) => { d[k] = ""; });
+      return { ...x, description: JSON.stringify(d) };
+    };
+    for (const l of LISTS) lists[l] = Array.isArray(b.lists && b.lists[l]) ? b.lists[l].filter(goodItem).map((x) => fix(l, x)).filter(Boolean).map((x) => ({ uid: typeof x.uid === "string" && x.uid ? x.uid : newUid(), summary: x.summary.slice(0, 2000), status: "needs_action", description: x.description })) : [];
     const photos = isObj(b.photos) ? Object.fromEntries(Object.entries(b.photos).filter(([k, v]) => PT.okData(v) && /^[\w-]{1,120}$/.test(k))) : {};
     // every photo (newer backups): {id: [{at, cap, cover, data}]}, checked the same way; an older backup gives each
     // animal its one photo
@@ -320,7 +335,7 @@
       if (t.length) timeline[k] = PT.order(PT.fixCover(t));
     }
     const nPhotos = Object.keys(photos).filter((k) => !timeline[k]).length + Object.values(timeline).reduce((n, t) => n + t.length, 0);
-    return { ok: true, lists, settings: isObj(b.settings) ? b.settings : {}, photos, timeline, counts: { animals: lists.animals.length, log: lists.log.length, freezer: lists.freezer.length, photos: nPhotos } };
+    return { ok: true, lists, settings: isObj(b.settings) ? b.settings : {}, photos, timeline, counts: { animals: lists.animals.length, log: lists.log.length, freezer: lists.freezer.length, photos: nPhotos, damaged } };
   }
 
   return { open, readBackup, localBackend, LISTS, FORMAT, newUid, PT };

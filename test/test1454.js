@@ -85,7 +85,7 @@ const NOW = new Date(2026, 11, 24, 10, 0).getTime();
   await click("#sttext"); await sleep(200);
   assert.strictEqual(t.toast(), "✅ Copied: Paste It Into A Message");
   const text = w.__lastCopy;
-  assert.ok(/^Pet Sitter Sheet: December 25, 2026 – December 31, 2026 \(7 Days\)/.test(text), text.slice(0, 80));
+  assert.ok(/^Pet Sitter Sheet: December 25, 2026 – December 30, 2026 \(6 Days, Back December 31, 2026\)/.test(text), text.slice(0, 80));
   assert.ok(/Me: Sam Keeper, 555-0100/.test(text) && /Emergency Vet: Desert Exotics Vet, 555-0199/.test(text));
   assert.ok(/== Noodle \(Ball Python\) ==/.test(text) && /Feed: 1 Small Mouse On Saturday/.test(text), text);
   assert.ok(/Mist: Every 2 Days/.test(text) && !/Old Timer/.test(text) && /Made with Corkbark\./.test(text));

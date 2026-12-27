@@ -32,7 +32,7 @@ const [siphon, cork, leaf] = cards;
 assert.ok(siphon.querySelector('a[href="privacy.html"]'), "Siphon links its privacy policy");
 assert.ok(siphon.querySelector('a[href="./"]'), "Siphon links its site");
 assert.ok(siphon.innerHTML.includes("<!--play-->") && siphon.querySelector('[data-store="app-store"]'), "Siphon has the same flip-live store buttons");
-assert.ok(/closed testing on Google Play and in review for the App Store/.test(siphon.textContent), "Siphon's status");
+assert.ok(/On the App Store now, and in closed testing on Google Play/.test(siphon.textContent), "Siphon's status");
 for (const c of [cork, leaf]) {
   assert.strictEqual(sq(c.querySelector(".status").textContent), "Coming Soon");
   assert.ok(!c.querySelector('a[href*="play.google"], a[href*="apps.apple"], [data-store]'), "no store links yet");

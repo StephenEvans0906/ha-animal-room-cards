@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Morning App Store summary for Siphon, sent to Stephen's phone through Home Assistant.
+
+Run by .github/workflows/siphon-sales.yml. Reads yesterday's (Pacific time) daily SALES report from the App Store
+Connect API and posts one short line to the SALES_HOOK webhook (the "Siphon Sales Pings" automation in Home Assistant).
+The repository is public, so this script never prints numbers, URLs or keys: only "sent" or an HTTP status.
+"""
+import gzip, io, json, os, sys, time, urllib.error, urllib.request
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+import jwt  # PyJWT[crypto]
+
+API = "https://api.appstoreconnect.apple.com"
+FIRST = {"1", "1F", "1T", "F1", "1E", "1EP", "1EU"}
+AGAIN = {"3", "3F", "3T", "F3"}
+IAP = {"IA1", "IA9", "IAY", "IAC", "FI1"}
+PLAN = {"siphon_pro_yearly": "Yearly", "siphon_pro_monthly": "Monthly", "siphon_pro": "Lifetime"}
+
+
+def token():
+    now = int(time.time())
+    return jwt.encode({"iss": os.environ["ISSUER"], "iat": now, "exp": now + 900, "aud": "appstoreconnect-v1"},
+                      os.environ["KEY_P8"], algorithm="ES256", headers={"kid": os.environ["KEY_ID"], "typ": "JWT"})
+
+
+def call(url):
+    req = urllib.request.Request(url, headers={"Authorization": "Bearer " + token(), "Accept": "application/a-gzip, application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read()
+
+
+def post_hook(title, message):
+    req = urllib.request.Request(os.environ["SALES_HOOK"], data=json.dumps({"title": title, "message": message}).encode(),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=30) as r:
+        print("sent", r.status)
+
+
+def summary():
+    day = (datetime.now(ZoneInfo("America/Los_Angeles")) - timedelta(days=1)).date()
+    q = ("filter[frequency]=DAILY&filter[reportType]=SALES&filter[reportSubType]=SUMMARY&filter[version]=1_1"
+         f"&filter[vendorNumber]={os.environ['VENDOR']}&filter[reportDate]={day.isoformat()}")
+    rows = []
+    try:
+        raw = gzip.decompress(call(f"{API}/v1/salesReports?{q}")).decode("utf-8")
+        lines = raw.strip().split("\n")
+        head = lines[0].split("\t")
+        rows = [dict(zip(head, l.split("\t"))) for l in lines[1:] if l.strip()]
+    except urllib.error.HTTPError as e:
+        if e.code != 404:  # 404 = Apple has no sales rows for that day
+            print("report HTTP", e.code)
+            sys.exit(1)
+    first = again = 0
+    plans, money = {}, {}
+    for r in rows:
+        t = r.get("Product Type Identifier", "")
+        n = int(float(r.get("Units", "0") or 0))
+        if t in FIRST:
+            first += n
+        elif t in AGAIN:
+            again += n
+        elif t in IAP:
+            name = PLAN.get(r.get("SKU", ""), r.get("Title", "Pro"))
+            plans[name] = plans.get(name, 0) + n
+            cur = r.get("Currency of Proceeds", "USD")
+            money[cur] = money.get(cur, 0.0) + n * float(r.get("Developer Proceeds", "0") or 0)
+    label = f"{day.strftime('%a, %b')} {day.day}"
+    parts = [f"{first} Download{'' if first == 1 else 's'}"]
+    if again:
+        parts.append(f"{again} Re-Download{'' if again == 1 else 's'}")
+    if plans:
+        parts.append("Pro: " + ", ".join(f"{v} {k}" for k, v in sorted(plans.items())))
+    if money:
+        parts.append("You Earn " + ", ".join(("$%.2f" % v) if c == "USD" else f"{v:.2f} {c}" for c, v in money.items()))
+    elif not plans:
+        parts.append("No Purchases")
+    post_hook(f"📊 Siphon · {label}", " · ".join(parts))
+
+
+if __name__ == "__main__":
+    summary()

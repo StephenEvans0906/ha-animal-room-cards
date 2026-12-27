@@ -112,6 +112,17 @@ function fakeHA() {
               if (fk.length) d.fat = Object.fromEntries(fk.map((k) => [k, Math.max(wf[k] || 0, lf[k] || 0)]));
               out = { ...out, d };
             }
+            // a log entry or supply changed on both sides: the newer record, with each field (and the name)
+            // only the other side changed since the last sync taken from it (sync.js mergeRecFields)
+            else if (!key.startsWith("tanks:") && cur && !(J([p.s, p.status, p.d]) === J([h.s, h.status, h.d]) || (p.s === h.s && J(p.d) === J(h.d)))) {
+              const lose = out.d === p.d && out.s === p.s ? h : p, d = { ...out.d };
+              for (const k of new Set([...Object.keys(out.d), ...Object.keys(lose.d)])) {
+                if (["updated", "id", "v"].includes(k)) continue;
+                if (J(out.d[k]) === J(cur.d[k]) && J(lose.d[k]) !== J(cur.d[k])) { if (lose.d[k] === undefined) delete d[k]; else d[k] = lose.d[k]; }
+              }
+              const s2 = out.s === cur.s && lose.s !== cur.s ? lose.s : out.s;
+              out = { s: s2, d, status: out.status };
+            }
           }
           else if (p.k === "edit") out = h.k === "gone" ? val(p) : (p.t > h.t ? val(p) : null);
           else if (h.k === "edit") out = p.k === "gone" ? val(h) : (h.t > p.t ? val(h) : null);

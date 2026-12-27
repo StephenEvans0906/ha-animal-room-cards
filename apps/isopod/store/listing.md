@@ -4,10 +4,8 @@ Checked against the app on `main` (`apps/isopod/src` plus the Isopod Grove card 
 line below is in the app. Character counts are in brackets and were counted by script. Paste the text between the
 rules; never paste the notes.
 
-⚠️ **Before the production release:** `apps/isopod/app.config.json` has `"proOnSale": false`. A store build then stops
-at 3 active colonies with no way to buy Pro. Turn it on (an app change, with a build and a test purchase) before
-production, or the "Free, With An Optional Pro" block below is untrue. The closed test can go out either way: test
-builds give every tester Pro.
+Pro: `apps/isopod/app.config.json` has `"proOnSale": true`, so a store build without `pro_for_all` sells Leaflitter Pro
+through Google Play Billing; the closed test's `pro_for_all` builds give every tester Pro.
 
 | Field | Value |
 | --- | --- |
@@ -23,7 +21,7 @@ builds give every tester Pro.
 | Website | optional; leave blank or use https://stephenevans0906.github.io/ha-animal-room-cards/ |
 | Privacy policy | https://stephenevans0906.github.io/ha-animal-room-cards/isopod/privacy.html (`site/isopod/privacy.html`; it has `noindex` until release, which Play doesn't mind) |
 | Contains ads | No |
-| In-app purchases | Yes: Leaflitter Pro (optional), through Google Play Billing (once `proOnSale` is on) |
+| In-app purchases | Yes: Leaflitter Pro (optional), through Google Play Billing |
 
 ## Short Description (Max 80)
 
@@ -63,6 +61,7 @@ Care On Schedule
 • Schedules for misting and feeding, protein, calcium and leaf litter or substrate top-ups
 • Mold and mite problems, treatment courses with a day count, and quarantine
 • An optional daily reminder on days something is due, at the time you pick
+• Maintenance Days: due dates move onto the weekdays you do your care
 • A home screen widget with what's due today
 
 Breeder Tools
@@ -79,7 +78,7 @@ Buying And Selling
 
 Your Data Stays Yours
 • Everything is kept on your phone. No account, no ads, no tracking
-• Works fully offline
+• Works offline (bin labels open the app directly; labels printed before Dec 26, 2026 open a web page first)
 • Search your colonies and notes
 • Export spreadsheets (CSV) and save a full backup you can restore
 
@@ -90,7 +89,7 @@ Free, With An Optional Leaflitter Pro
 
 From One More Tank Studio, the makers of Siphon for fish keepers.
 ---
-(2993 of 4000)
+(3150 of 4000)
 
 ## What's New (1.0, Max 500)
 

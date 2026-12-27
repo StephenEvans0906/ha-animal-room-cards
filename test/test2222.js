@@ -13,15 +13,15 @@ const { boot, tick, check, done } = require("./iso-boot");
   const c = { parsed: C._model().parsed };
   const L = SELL.lines(C, c), by = (n) => L.find((x) => x.line === n);
   check(L.length === 3 && !by("Orange Cream"), `lines with a count only (${L.map((x) => x.line).join(", ")})`);
-  // Rubber Ducky: 50 + 45 left; size 10 from the last sale, $60; keeps 20 each → 3 + 2 = 5 ready
-  check(by("Rubber Ducky").n === 95 && by("Rubber Ducky").size === 10 && by("Rubber Ducky").price === 60 && by("Rubber Ducky").ready === 5, `Rubber Ducky: ${JSON.stringify({ n: by("Rubber Ducky").n, size: by("Rubber Ducky").size, price: by("Rubber Ducky").price, ready: by("Rubber Ducky").ready })}`);
+  // Rubber Ducky: 50 + 45 left; 10 ct and no price: a buyer's price never goes on the public list (Duet D7 #3); keeps 20 each → 3 + 2 = 5 ready
+  check(by("Rubber Ducky").n === 95 && by("Rubber Ducky").size === 10 && by("Rubber Ducky").price == null && by("Rubber Ducky").ready === 5, `Rubber Ducky: ${JSON.stringify({ n: by("Rubber Ducky").n, size: by("Rubber Ducky").size, price: by("Rubber Ducky").price, ready: by("Rubber Ducky").ready })}`);
   check(by("Dairy Cow").size === 10 && by("Dairy Cow").price == null && by("Dairy Cow").ready === 1, "Dairy Cow: default 10 ct, no price yet, 1 ready");
   check(by("Zebra").ready === 0, "Zebra (12) has none ready: it keeps its breeding group");
   // the sheet
   await a.click('[data-isotool="tools"]'); await a.click('#isotoolov [data-isotool="sales"]'); await a.click("#isoavailopen");
   check(s.isoTool === "avail" && /Available List/.test(a.$("#isoavailt").textContent), "📣 Available List opens from the Sales Log");
   const pre = () => a.$("#isoavtext").textContent;
-  check(/Available Now · Dec 24/.test(pre()) && /Rubber Ducky · 10 ct · \$60(\.00)? · 5 Ready/.test(pre()) && /Dairy Cow · 10 ct · Ask · 1 Ready/.test(pre()) && !/Zebra/.test(pre()), `text preview:\n${pre()}`);
+  check(/Available Now · Dec 24/.test(pre()) && /Rubber Ducky · 10 ct · Ask · 5 Ready/.test(pre()) && /Dairy Cow · 10 ct · Ask · 1 Ready/.test(pre()) && !/Zebra/.test(pre()), `text preview:\n${pre()}`);
   check(!/Sam/.test(pre()), "no buyer on the list");
   const zi = L.findIndex((x) => x.line === "Zebra"), di = L.findIndex((x) => x.line === "Dairy Cow");
   check(!a.$(`[data-avon="${zi}"]`).checked, "a line with none ready starts off");
@@ -34,7 +34,7 @@ const { boot, tick, check, done } = require("./iso-boot");
   check(/Rubber Ducky · 10 ct/.test(copied) && /Message me to order/.test(copied), "Copy As Text copies the list");
   check(/Copied The Available List \(2 Lines\) · Prices Kept For Next Time/.test(a.toast()), `toast: ${a.toast()}`);
   const bd = (n) => a.bins().find((b) => b.name === n).d;
-  check(bd("Dairy Cow").sell && bd("Dairy Cow").sell.price === 45 && bd("Dairy Cow").sell.size === 10 && bd("Rubber Ducky #2").sell.price === 60, "prices kept on the bins (`sell`), every bin of a line");
+  check(bd("Dairy Cow").sell && bd("Dairy Cow").sell.price === 45 && bd("Dairy Cow").sell.size === 10 && bd("Rubber Ducky #2").sell.size === 10 && bd("Rubber Ducky #2").sell.price == null, "prices kept on the bins (`sell`), every bin of a line");
   check(a.w.IsoApp.backupDoc().lists.bins.some((x) => JSON.parse(x.description).sell), "and they're in the backup (the bins list)");
   // a bin in quarantine starts off
   const dc = a.lists().tanks.find((x) => x.summary === "Dairy Cow"), dd = JSON.parse(dc.description); dd.quarantine = { since: "2026-12-20", days: 30 };

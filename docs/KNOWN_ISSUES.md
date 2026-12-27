@@ -32,4 +32,4 @@ Count or rename on one device.
 
 ## Other
 - **Photos stay on the device** that took them (they're in that device's backups, not synced to Home Assistant).
-- **Pro can't be bought in the Play Store build yet:** Play Billing comes before the public release.
+- **Pro in the store builds:** all three apps sell Pro through Google Play Billing (and the App Store on iPhone) once a build without `proForAll` / `pro_for_all` goes to production; the closed test's builds give every tester Pro.

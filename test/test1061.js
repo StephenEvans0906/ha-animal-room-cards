@@ -56,7 +56,7 @@ const { JSDOM } = require("jsdom");
   a.type("#gq", "dairy");
   check(a.$$("#glist [data-gid]").length >= 1 && a.$('#glist [data-gid="laevis-dairy-cow"]'), "search narrows the list in place");
   await a.click('#glist [data-gid="laevis-dairy-cow"]', 80);
-  check(/Dairy Cow/.test(a.$("#mtitle").textContent) && /A morph of Porcellio Laevis/.test(a.$(".modal").textContent) && a.$('[data-guse="laevis-dairy-cow"]'), "the entry shows its care and Use For Dairy Cow");
+  check(/Dairy Cow/.test(a.$("#mtitle").textContent) && /Porcellio laevis · A Morph(?! Of)/.test(a.$(".modal").textContent) && a.$('[data-guse="laevis-dairy-cow"]'), "the entry shows its care and Use For Dairy Cow");
   await a.back();
   check(a.$("#gq") && !a.$("#gback"), "Back from an entry goes to the list");
   await a.click('#glist [data-gid="laevis-dairy-cow"]', 80);

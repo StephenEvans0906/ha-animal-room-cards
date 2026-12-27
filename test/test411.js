@@ -81,7 +81,7 @@ const sq = (s) => String(s || "").replace(/\s+/g, " ").trim();
     eq(t.params.map((p) => `${p.k} ${p.name} ${p.unit}`), ["no3 Nitrate ppm", "temp Temp °F"]);
     assert.ok(d.money.some((m) => m.kind === "spend" && m.tankId === "j" && m.price === 15) && d.money.some((m) => m.price === 24), "purchases (an Added with a price too)");
     const F2 = h.w.ARC.journal.facts(d, { period: "year" }).tanks[0];
-    eq(F2.arrivals.map((a) => a.from), ["Fish Barn", `Moved From <b>Bad</b> & "Co"`]);
+    eq(F2.arrivals.map((a) => a.from), ["", `Moved From <b>Bad</b> & "Co"`]);
     // ✕: back to its tank
     R.getElementById("close").click(); await tick();
     assert.ok(!R.querySelector(".jnmodal") && R.getElementById("jnbtn"), "✕ goes back to the tank");

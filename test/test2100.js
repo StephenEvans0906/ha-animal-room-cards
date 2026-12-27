@@ -18,7 +18,7 @@ assert.strictEqual(M.ownKey("Mister Refill", ["own_mister_refill"]), "own_mister
 assert.strictEqual(M.ownKey("???", []), "own_item");
 // 3. careOf: the six, then the animal's own, with done = the name and own = true
 const co = M.careOf({ careOwn: [{ k: "own_outdoor_time", name: "Outdoor Time" }] });
-assert.strictEqual(co.length, 7); assert.deepStrictEqual(co[6], ["own_outdoor_time", "Outdoor Time", "Outdoor Time", true]);
+assert.strictEqual(co.length, 7); assert.deepStrictEqual(co[6], ["own_outdoor_time", "Outdoor Time", "Outdoor Time", true, undefined]);
 assert.strictEqual(M.careOf({}).length, 6);
 // 4. due from the day it was set; Today shows it like the fixed ones; a care entry with the key clears it
 const lists = { animals: [animal("tt", "Tank", { care: { mist: 2, own_outdoor_time: 3 }, careSet: { mist: "2026-12-22", own_outdoor_time: "2026-12-21" }, careOwn: [{ k: "own_outdoor_time", name: "Outdoor Time" }] })], log: [] };

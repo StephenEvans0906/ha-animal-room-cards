@@ -155,6 +155,32 @@
   async function roomRead() { try { ROOM = roomNorm(JSON.parse((await store.backend.read(ROOM_FILE)) || "{}")); } catch (e) { ROOM = roomNorm({}); } return ROOM; }
   async function roomSave(x) { const n = roomNorm(x); await store.backend.write(ROOM_FILE, JSON.stringify(n)); ROOM = n; return true; }
   const roomLoad = () => ROOM;
+  // ---------- Maintenance Days (tests 2960-2962): {days: [Mon = 1 … Sun = 7], mode}, this phone's setting, in the backup file ----------
+  // due dates of routine care (misting, protein, calcium, top-up) move onto these days (IsopodLogic.maintSnap via the card's dueOf)
+  // (read once and kept: the card's dueOf asks for it for every colony and day)
+  let MAINT = null;
+  function maint() { const L = window.IsopodLogic; if (MAINT) return { days: MAINT.days.slice(), mode: MAINT.mode }; let x = null; try { x = JSON.parse(pref("maint") || "null"); } catch (e) { x = null; } const n = L ? L.maintNorm(x) : { days: [], mode: "closest" }; if (L) MAINT = n; return { days: n.days.slice(), mode: n.mode }; }
+  function maintSave(x) { const L = window.IsopodLogic, n = L ? L.maintNorm(x) : x; if (!n.days.length && n.mode === "closest") pref("maint", null); else pref("maint", JSON.stringify(n)); MAINT = L ? n : null; widgetSoon(); remSoon(); if (card) card._render(); return n; }
+  function maintSheet() {
+    const L = window.IsopodLogic, cur = maint(), pick = { days: cur.days.slice(), mode: cur.mode };
+    const draw = () => {
+      sheet("🗓️ Maintenance Days", `<p class="muted">The days you do your care.</p>
+        <div class="mdchips" role="group" aria-label="Maintenance Days">${L.MAINT_WD.map((w, i) => `<button type="button" data-md="${i + 1}" aria-pressed="${pick.days.includes(i + 1)}">${w}</button>`).join("")}</div>
+        <p class="muted" style="margin:12px 0 0">Move Due Dates</p>
+        <div class="mdseg" role="group" aria-label="Move Due Dates">${[["earlier", "Earlier"], ["closest", "Closest"], ["later", "Later"]].map(([k, t]) => `<button type="button" data-mm="${k}" aria-pressed="${pick.mode === k}">${t}</button>`).join("")}</div>
+        <p class="muted">Jobs still follow their schedules; their due dates move to these days.</p>
+        <p class="muted" id="md_one">With one day a week, a job lands every 1 or 2 weeks; its schedule line says which.</p>
+        <button class="btn primary" id="mdsave">Save</button>`);
+      document.querySelectorAll("#sheetbody [data-md]").forEach((b) => { b.onclick = () => { const n = +b.dataset.md; pick.days = pick.days.includes(n) ? pick.days.filter((x) => x !== n) : pick.days.concat(n).sort((a, c) => a - c); b.setAttribute("aria-pressed", String(pick.days.includes(n))); }; });
+      document.querySelectorAll("#sheetbody [data-mm]").forEach((b) => { b.onclick = () => { pick.mode = b.dataset.mm; document.querySelectorAll("#sheetbody [data-mm]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.mm === pick.mode))); }; });
+      $("mdsave").onclick = () => {
+        try { const n = maintSave(pick); closeSheet(); toast(L.maintOn(n) ? `✅ Maintenance Days: ${L.maintLabel(n)}` : "✅ Maintenance Days Off"); }
+        catch (e) { toast(`⚠️ Not Saved: ${(e && e.message) || e}`); }
+      };
+    };
+    if (!L) return toast("⚠️ Maintenance Days Aren't In This Build");
+    draw();
+  }
   const sitterSome = (x) => !!x && !(window.SitterSheet && SitterSheet.isEmpty ? SitterSheet.isEmpty(x) : !Object.keys(x).length);
 
   // ---------- backup and restore (the card's Full Backup format, "isopod-backup") ----------
@@ -163,7 +189,7 @@
   // restore has everything
   function backupDoc({ skipSamples = false } = {}) {
     const l = store.lists, keep = skipSamples ? notSample() : () => true;
-    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks.filter((x) => keep("tanks", x)), log: l.log.filter((x) => keep("log", x)), supplies: l.supplies.filter((x) => keep("supplies", x)), deleted: l.deleted, notes: [] }, sitter: SITTER, buyers: BUYERS, room: ROOM, remind: { on: pref("remind") === "on", at: /^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00" } };
+    return { format: "isopod-backup", v: 1, app: CFG.appName, made: new Date().toISOString(), lists: { bins: l.tanks.filter((x) => keep("tanks", x)), log: l.log.filter((x) => keep("log", x)), supplies: l.supplies.filter((x) => keep("supplies", x)), deleted: l.deleted, notes: [] }, sitter: SITTER, buyers: BUYERS, room: ROOM, remind: { on: pref("remind") === "on", at: /^\d{2}:\d{2}$/.test(pref("remindAt") || "") ? pref("remindAt") : "09:00" }, maint: maint() };
   }
   // the backup file: the lists plus every photo on this phone (photos stay on the phone otherwise, never synced)
   const PHOTO_KEY = /^(tank:iso-[^:]+|row:iso-[^:]+:[^:]+)$/, PHOTO_DATA = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
@@ -185,6 +211,37 @@
     // the Store's own checks (ids, dates, damaged records): it reads its own format, so the lists are handed over in it
     const parsed = FishStore.parseBackup(JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: 1, exported: doc.made || null, lists }));
     if (!parsed.ok) return { ok: false, error: parsed.error };
+    // bin names come back whole: the Store cuts a name at 200 characters, and Leaflitter points at a bin by its name, so
+    // a cut name lost the bin's log and two long names became one (Duet D2 L0). The typed name is capped at 200 now.
+    const whole = new Map();
+    for (const x of lists.tanks) { try { const id = String(JSON.parse(x.description).id); if (!whole.has(id) && typeof x.summary === "string" && x.summary.length <= FishStore.LINE_MAX) whole.set(id, x.summary); } catch (e) { /* (a record the Store left out) */ } }
+    for (const it of parsed.lists.tanks) { try { const w = whole.get(String(JSON.parse(it.description).id)); if (w && w.length > it.summary.length && w.startsWith(it.summary)) it.summary = w; } catch (e) { /* (kept as the Store read it) */ } }
+    // Keep Lines Pure: the log files entries by a colony's name, so two colonies with one name (case and spaces ignored)
+    // would share one log; a hand-made backup like that is refused. Two lines in a Line box, or a split between two
+    // species, are said on the Restore sheet (the keeper's own data is still restored)
+    const LG = window.IsopodLogic || {}, fold = LG.nameFold || ((n) => String(n || "").toLowerCase().replace(/\s+/g, " ").trim());
+    const P = (it) => { try { const d = JSON.parse((it && it.description) || ""); return d && typeof d === "object" ? d : {}; } catch (e) { return {}; } };
+    const binsIn = (parsed.lists && parsed.lists.tanks) || [], seen = new Map();
+    for (const b of binsIn) {
+      const k = fold(b.summary); if (!k) continue;
+      if (seen.has(k)) return { ok: false, error: `This backup has two colonies named ${seen.get(k)}, so their logs can't be told apart. Nothing was changed.` };
+      seen.set(k, String(b.summary).trim());
+    }
+    const warn = [], byName = new Map(binsIn.map((b) => [b.summary, P(b)]));
+    const nLines = binsIn.filter((b) => { const d = P(b); return (LG.twoLines && (LG.twoLines(d.line) || LG.twoLines(d.gen))) || (LG.twoNames && LG.twoNames(b.summary)); }).length;
+    if (nLines) warn.push(`${nLines} ${nLines === 1 ? "Colony Has" : "Colonies Have"} Two Lines In Its Line Box Or Name: Give Each Line Its Own Bin`);
+    const sp = (n) => String(n || "").replace(/\s*#\d+$/, "").replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
+    const halves = new Map();
+    for (const it of (parsed.lists && parsed.lists.log) || []) { const e = P(it); if (e.type === "event" && e.pair && ["Split", "Split In"].includes(e.event)) halves.set(`${e.pair}\u0001${e.event}`, e.species); }
+    let nCross = 0;
+    for (const [k, from] of halves) {
+      if (!k.endsWith("\u0001Split")) continue;
+      const to = halves.get(k.replace(/\u0001Split$/, "\u0001Split In")); if (to == null || to === from) continue;
+      const a = byName.get(from) || {}, b = byName.get(to) || {};
+      const other = (a.kind === "springtail") !== (b.kind === "springtail") || (a.guide && b.guide ? a.guide !== b.guide : sp(from) !== sp(to)) || (a.line && b.line && fold(a.line).replace(/^line /, "") !== fold(b.line).replace(/^line /, ""));
+      if (other) nCross++;
+    }
+    if (nCross) warn.push(`${nCross} ${nCross === 1 ? "Split Moved" : "Splits Moved"} Animals Between Two Different Species Or Lines: Check Those Colonies`);
     // a file with nothing usable never replaces what's on the phone
     if (!opts.allowEmpty && !parsed.counts.tanks && !parsed.counts.log && !parsed.counts.supplies) return { ok: false, error: parsed.skipped.length ? `None of the backup's ${parsed.skipped.length} records could be read, so nothing was changed.` : "That backup has no colonies, log or supplies in it, so nothing was changed." };
     const photos = Array.isArray(doc.photos) ? doc.photos.filter((x) => x && typeof x === "object" && typeof x.key === "string" && PHOTO_KEY.test(x.key) && typeof x.data === "string" && PHOTO_DATA.test(x.data) && Number.isFinite(+x.at)).map((x) => { const o = { key: x.key, at: +x.at, data: x.data }; if (typeof x.cap === "string" && x.cap.trim()) o.cap = x.cap.trim().slice(0, 140); if (x.cover === true) o.cover = true; return o; }) : [];
@@ -197,7 +254,9 @@
     const buyers = doc.buyers && typeof doc.buyers === "object" && !Array.isArray(doc.buyers) ? buyersNorm(doc.buyers) : null;
     // room readings (newer backups, isoroom.js): a backup made before them has none, and the phone's are kept
     const room = doc.room && typeof doc.room === "object" && !Array.isArray(doc.room) ? roomNorm(doc.room) : null;
-    return { ok: true, parsed, photos, sitter, remind, buyers, room };
+    // Maintenance Days (newer backups, tests 2960-2962): a backup made before them has none, and the phone's are kept
+    const mt = doc.maint && typeof doc.maint === "object" && !Array.isArray(doc.maint) && window.IsopodLogic ? IsopodLogic.maintNorm(doc.maint) : null;
+    return { ok: true, parsed, photos, sitter, remind, buyers, room, maint: mt, warn };
   }
   // a restored reminder setting: on a new phone, notifications are asked for (the tap on Replace Everything); if they're
   // blocked, reminders stay off and the toast says so. Returns a note for the toast ("" when nothing to say).
@@ -217,7 +276,7 @@
     if (!r.ok) { toast(`⚠️ ${r.error}`); return false; }
     const c = r.parsed.counts, skipped = r.parsed.skipped.length;
     const np = r.photos.length;
-    sheet("Restore This Backup?", `<p>It has <b>${c.tanks}</b> ${c.tanks === 1 ? "colony" : "colonies"}, <b>${c.log}</b> log ${c.log === 1 ? "entry" : "entries"}, <b>${c.supplies}</b> ${c.supplies === 1 ? "supply" : "supplies"}${np ? ` and <b>${np}</b> ${np === 1 ? "photo" : "photos"}` : ""}${sitterSome(r.sitter) ? ", plus your Pet Sitter Sheet details" : ""}${skipped ? ` (${skipped} damaged ${skipped === 1 ? "record" : "records"} left out)` : ""}.</p>${np ? `<p class="muted">Photos are added to the ones on this phone; none are removed.</p>` : ""}
+    sheet("Restore This Backup?", `<p>It has <b>${c.tanks}</b> ${c.tanks === 1 ? "colony" : "colonies"}, <b>${c.log}</b> log ${c.log === 1 ? "entry" : "entries"}, <b>${c.supplies}</b> ${c.supplies === 1 ? "supply" : "supplies"}${np ? ` and <b>${np}</b> ${np === 1 ? "photo" : "photos"}` : ""}${sitterSome(r.sitter) ? ", plus your Pet Sitter Sheet details" : ""}${skipped ? ` (${skipped} damaged ${skipped === 1 ? "record" : "records"} left out)` : ""}.</p>${(r.warn || []).map((x) => `<p class="note">⚠️ ${esc(x)}</p>`).join("")}${np ? `<p class="muted">Photos are added to the ones on this phone; none are removed.</p>` : ""}
       <p>Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back.</p>
       <button class="btn danger" id="rgo">Replace Everything</button><button class="btn" id="rno">Cancel</button>`);
     $("rno").onclick = closeSheet;
@@ -234,6 +293,7 @@
         if (r.buyers) { try { await buyersSave(r.buyers); } catch (e) { toast(`⚠️ Buyer Book Not Restored: ${(e && e.message) || e}`); } }
         if (r.room) { try { await roomSave(r.room); } catch (e) { toast(`⚠️ Room Readings Not Restored: ${(e && e.message) || e}`); } }
         let remNote = ""; try { remNote = await remindRestore(r.remind, true); } catch (e) { remNote = ""; }
+        if (r.maint) maintSave(r.maint);
         // photos: added after the lists are safe; a photo that can't be kept doesn't undo the restore. Which ones were
         // added is noted, so Undo Restore takes exactly those away again (with their photo files, test1901).
         let phNote = ""; restoredPhotos = [];
@@ -254,7 +314,7 @@
     let t = null; try { t = await store.backend.read("before-restore.json"); } catch (e) { t = null; }
     const r = t ? readBackup(t, { allowEmpty: true }) : { ok: false, error: "There's no copy from before the restore." };
     if (!r.ok) { toast(`⚠️ Couldn't Undo: ${r.error}`); return; }
-    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); if (r.sitter) await sitterSave(r.sitter); if (r.buyers) await buyersSave(r.buyers); if (r.room) await roomSave(r.room); await remindRestore(r.remind, false).catch(() => {}); if (restoredPhotos.length && ARC.photos && ARC.photos.removeMany) { const ids = restoredPhotos; restoredPhotos = []; await ARC.photos.removeMany(ids).catch(() => {}); if (card && card._phFill) card._phFill(); } pref("restoredAt", null); local.notify(); /*@test*/if (LINK) LINK.imported();/*@end-test*/ toast("↩️ Undone: Your Data Is Back As It Was"); }
+    try { await local.run(async () => { await store.importBackup(r.parsed); await store.load(); }); if (card && card._dropUndos) card._dropUndos(); if (r.sitter) await sitterSave(r.sitter); if (r.buyers) await buyersSave(r.buyers); if (r.room) await roomSave(r.room); if (r.maint) maintSave(r.maint); await remindRestore(r.remind, false).catch(() => {}); if (restoredPhotos.length && ARC.photos && ARC.photos.removeMany) { const ids = restoredPhotos; restoredPhotos = []; await ARC.photos.removeMany(ids).catch(() => {}); if (card && card._phFill) card._phFill(); } pref("restoredAt", null); local.notify(); /*@test*/if (LINK) LINK.imported();/*@end-test*/ toast("↩️ Undone: Your Data Is Back As It Was"); }
     catch (e) { toast(`⚠️ Couldn't Undo: ${(e && e.message) || e}`); }
   }
   $("file").addEventListener("change", (e) => {
@@ -370,10 +430,11 @@
     let a = deepActive(); if (!a || a === document.body || a.shadowRoot) a = lastTap;
     if (!sheetOpen() || !sheetFrom) sheetFrom = a && a !== document.body ? { el: a, id: a.id, root: a.getRootNode() } : null;
     $("sheett").textContent = title; $("sheetbody").innerHTML = html; $("appsheet").classList.remove("hidden");
+    $("host").setAttribute("inert", ""); // (the page behind the sheet can't be reached by TalkBack or Tab)
     setTimeout(() => $("sheett").focus(), 30);
   }
   function closeSheet() {
-    $("appsheet").classList.add("hidden"); $("sheetbody").innerHTML = "";
+    $("appsheet").classList.add("hidden"); $("sheetbody").innerHTML = ""; $("host").removeAttribute("inert");
     const f = sheetFrom; sheetFrom = null;
     try { const el = f && (f.el.isConnected ? f.el : f.id && f.root && f.root.getElementById ? f.root.getElementById(f.id) : null); if (el && el.focus) el.focus(); } catch (e) { /* gone */ }
   }
@@ -442,6 +503,7 @@
     if (name === "hintseen") { pref("hintFirst", "1"); return; }
     if (name === "undorestore") return undoRestore();
     if (name === "reminders") return remSheet();
+    if (name === "maint") return maintSheet();
     if (name === "room" || name === "awayback" || name === "welcomeok") return window.IsoRoom ? IsoRoom.action(name, card) : toast("⚠️ Room And Trips Aren't In This Build");
     if (name === "sitter") return window.IsoSitter ? IsoSitter.open() : toast("⚠️ The Pet Sitter Sheet Isn't In This Build");
     /*@test*/if (name === "owner") { if (LINK) return LINK.tap(); return toast("The Home Assistant Link Isn't In This Build"); }/*@end-test*/
@@ -455,10 +517,11 @@
       limitText: PRO.active ? "Unlimited colonies" : `${PRO.activeCount()} of ${PRO.limit} free colonies used`,
       restoredAt: +pref("restoredAt") || 0,
       reminders: remOn() ? `On · ${hourLabel(remAt())}` : "Off",
+      maint: window.IsopodLogic ? IsopodLogic.maintLabel(maint()) : "Off",
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
   }
-  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead, sheet, closeSheet, openLink: (u) => openLink(u), info, restore, readBackup, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), maint, maintSave, action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead, sheet, closeSheet, openLink: (u) => openLink(u), info, restore, readBackup, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
@@ -470,7 +533,7 @@
     const out = days.map((d, i) => {
       const items = d.items.slice();
       if (i > 0) for (const it of carry) if (!items.some((x) => x.bin === it.bin && x.kind === it.kind)) items.push(it);
-      const by = {}; items.forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); });
+      const by = Object.create(null); items.forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); });
       return { date: d.date, items, named: Object.entries(by).map(([k, v]) => `${k}: ${v.join(", ")}`) };
     });
     return window.IsoRoom ? IsoRoom.plan(out) : out; // (Away Dates: trip days have nothing due; it waits for the day back)
@@ -480,13 +543,13 @@
     const live = card._model().bins.filter((b) => !b._d.archived);
     // today, and the next 6 days for the widget to show by its own clock when the app isn't open
     const dayOf = (d) => {
-      const by = {}; ((d && d.items) || []).forEach((it) => { const r = (by[it.bin] = by[it.bin] || { kinds: [], late: 0 }); if (!r.kinds.includes(it.kind)) r.kinds.push(it.kind); r.late = Math.max(r.late, it.late || 0); });
+      const by = Object.create(null); ((d && d.items) || []).forEach((it) => { const r = (by[it.bin] = by[it.bin] || { kinds: [], late: 0 }); if (!r.kinds.includes(it.kind)) r.kinds.push(it.kind); r.late = Math.max(r.late, it.late || 0); });
       // most days late first, so a small widget shows what matters; "count" tells it how many there are in all (+N More)
       const rows = Object.entries(by).map(([n, r]) => ({ name: n, what: r.kinds.join(", "), late: r.late })).sort((a, b) => b.late - a.late);
       const all = `${live.length} ${live.length === 1 ? "Colony" : "Colonies"}`;
       return { sub: live.length ? (rows.length ? `${rows.length} Of ${all}` : all) : "No Colonies Yet", rows: rows.slice(0, 10), count: rows.length, empty: live.length ? "Nothing needs care today." : `Open ${CFG.appName} to add your first colony.` };
     };
-    const plan = dueByDay(7), today = dayOf(plan[0]), days = {};
+    const plan = dueByDay(7), today = dayOf(plan[0]), days = Object.create(null);
     plan.forEach((d) => { days[d.date] = dayOf(d); });
     return { title: "Due Today", ...today, days, updated: Date.now() };
   }
@@ -646,15 +709,34 @@
   // a bin label's link (isolabel.js): leaflitter://colony/<bin id> → that colony's page; another link is left alone
   function openLink(u) {
     const id = ARC.ISOLABEL ? ARC.ISOLABEL.idFromUrl(u) : "";
-    if (!id || !card || !card._state) return false;
+    if (!card || !card._state) return false;
+    if (!id) { if (ARC.ISOLABEL && ARC.ISOLABEL.isLink && ARC.ISOLABEL.isLink(u)) { toast("⚠️ That Label's Link Is Damaged"); return true; } return false; } // (Duet D7 #9)
     const b = (card._model().bins || []).find((x) => String((x._d && x._d.id) || "") === id);
-    if (!b) { toast("⚠️ That Label's Colony Isn't On This Phone"); return true; }
+    if (!b) {
+      // a colony removed on this phone left a deletion record with its name (Duet D6 #15)
+      const gone = (store.lists.deleted || []).map((x) => { try { return JSON.parse(x.description); } catch (e) { return null; } }).find((x) => x && x.list === "bins" && String(x.id) === id);
+      toast(gone ? `⚠️ That Label's Colony${gone.summary ? ` (${String(gone.summary).slice(0, 60)})` : ""} Was Removed From This Phone` : "⚠️ That Label's Colony Isn't On This Phone");
+      return true;
+    }
+    // something typed and not saved yet (Edit Bin, the Log form, a Sale, a Buyer Book note): ask before it's dropped
+    // (Duet D6 #11, D7 #7)
+    let typed = false;
+    try { typed = !!(card._edKey && card._edSig() !== card._edClean) || !!(card._state.isoTool && ARC.ISOBREED && ARC.ISOBREED.typed(card)); } catch (e) { typed = false; }
+    if (typed) {
+      sheet(`Open ${b.summary}?`, `<p>What you typed isn't saved yet. Opening this colony throws it away.</p><button class="btn danger" id="lkgo">Open ${esc(b.summary)}</button><button class="btn" id="lkno">Keep Typing</button>`);
+      $("lkno").onclick = () => { closeSheet(); toast("✅ Kept What You Typed"); };
+      $("lkgo").onclick = () => { closeSheet(); openColony(b); toast("Discarded Changes"); };
+      return true;
+    }
+    openColony(b);
+    return true;
+  }
+  function openColony(b) {
     if (window.IsoSitter && IsoSitter.isOpen && IsoSitter.isOpen()) IsoSitter.back();
     if (sheetOpen()) closeSheet();
     Object.assign(card._state, { tab: "colonies", isoSheet: false, isoTool: null, isoChart: null, isoLbl: null, modal: null, editing: null, editLog: null, confirmDel: null, open: b.summary });
     render();
     if (b._d && b._d.archived) toast(`🗄️ ${b.summary} Is Archived`);
-    return true;
   }
   // ---------- photo files (Android and iPhone, test1901): every photo also has a file of its own ----------
   // Siphon's photokeeper.js (lib/photokeeper.js): photos/<name>.json in the app's folder, beside fishroom/. The page's

@@ -174,7 +174,7 @@ final class SiphonReviewPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "openListing", returnType: CAPPluginReturnPromise),
     ]
 
-    /// The app's number in the App Store (Info.plist SiphonAppStoreID, filled in by ios.yml once there is a listing).
+    /// The app's number in the App Store (Info.plist SiphonAppStoreID, 6851736963, set in the project; ios.yml can override it).
     private var storeId: String? {
         let s = Bundle.main.object(forInfoDictionaryKey: "SiphonAppStoreID") as? String ?? ""
         return s.isEmpty || !s.allSatisfy(\.isNumber) ? nil : s

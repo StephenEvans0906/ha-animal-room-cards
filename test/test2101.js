@@ -27,7 +27,7 @@ const eq = (a, b, m) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b),
   fill("a_own_n0", "outdoor time"); await click('[data-act="save"]');
   assert.ok(/^✅/.test(toast()), toast());
   const rec = JSON.parse(R.db.lists.animals[0].description);
-  assert.deepStrictEqual(rec.careOwn, [{ k: "own_outdoor_time", name: "Outdoor Time" }]);
+  assert.deepStrictEqual(rec.careOwn, [{ k: "own_outdoor_time", name: "Outdoor Time", every: 3 }]);
   assert.strictEqual(rec.care.own_outdoor_time, 3); assert.strictEqual(rec.careSet.own_outdoor_time, "2026-12-24");
   // the page: its own row in Care Schedule
   assert.ok(/Outdoor Time/.test($("main").textContent));

@@ -133,6 +133,9 @@
     return close.length === 1 && r[0].score >= 95 ? { id: r[0].id, score: r[0].score } : { choices: close.slice(0, 4).map((x) => x.id) };
   };
   const byId = (id) => BY.get(String(id || "")) || null;
+  // " · A Morph Of Porcellio Scaber" under a morph's scientific name; when the species' guide name is that scientific name,
+  // just " · A Morph" (not "Porcellio laevis · A morph of Porcellio Laevis")
+  const morphOfTxt = (e) => (!e || !e.morphOf ? "" : String(e.ofN || "").toLowerCase() === String(e.sci || "").toLowerCase() ? " · A Morph" : ` · A Morph Of ${esc(e.ofN)}`);
   const isSpring = (e) => !!e && e.kind === "springtail";
   // where an entry's values come from: [{key, label, url}] and the line the screens show
   const sources = (e) => (e && Array.isArray(e.src) ? e.src : []).map((k) => (Array.isArray(SRC[k]) ? { key: k, label: String(SRC[k][0] || k), url: String(SRC[k][1] || "") } : null)).filter(Boolean);
@@ -384,7 +387,7 @@
     const pick = `<button class="link small" id="gpick">📖 ${e ? "Change" : "Pick From Guide"}</button>`;
     if (e) {
       return `${CSS}${card._sect("Species Guide", { right: `${pick} <button class="link small" id="gunlink">✕ Unlink</button>` })}
-        <div class="tname">${esc(e.n)}</div><div class="gsci">${esc(e.sci)}${e.morphOf ? ` · A morph of ${esc(e.ofN)}` : ""}</div>
+        <div class="tname">${esc(e.n)}</div><div class="gsci">${esc(e.sci)}${morphOfTxt(e)}</div>
         ${factsHtml(e)}${e.note ? `<div class="note gnote">${esc(e.note)}</div>` : ""}${e.unc.length ? `<div class="muted small">"About" marks values keepers report differently or that are known only for the genus.</div>` : ""}${srcLine(e) ? `<div class="muted small">${esc(srcLine(e))}</div>` : ""}`;
     }
     const m = match(b.summary, noFor(b.summary));
@@ -541,7 +544,7 @@
       const act = forB && isSpring(e) ? `<div class="muted small">A springtail culture can't be an isopod colony's species.</div>` : forB ? `<button class="primary wide" data-guse="${esc(e.id)}">✅ Use For ${esc(s.guideFor)}</button>` : `<button class="primary wide" id="gaddsp" data-gid2="${esc(e.id)}">🌱 ${isSpring(e) ? "Add This Culture" : "Add This Species"}</button>`;
       const sl = srcLine(e);
       return `${head(e.n)}<button class="link small" id="gback">‹ All Species</button>
-        <div class="gsci">${esc(e.sci)}${e.morphOf ? ` · A morph of ${esc(e.ofN)}` : ""}</div>
+        <div class="gsci">${esc(e.sci)}${morphOfTxt(e)}</div>
         ${factsHtml(e)}${e.note ? `<div class="note gnote">${esc(e.note)}</div>` : ""}
         ${rows.map(([i, t, v]) => `<div class="care"><div class="ct">${i} ${esc(t)}</div><div>${esc(v)}</div></div>`).join("")}
         ${morphs.length ? `${card._sect("Morphs")}<div class="gchips">${morphs.map((m) => chip(`data-gid="${esc(m.id)}"`, m.n)).join("")}</div>` : e.morphOf ? `<div class="gchips">${chip(`data-gid="${esc(e.morphOf)}"`, `‹ ${e.ofN}`)}</div>` : ""}

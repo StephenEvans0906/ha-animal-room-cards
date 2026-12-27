@@ -76,7 +76,11 @@
       if (!nm || animals.some((i) => i.summary === nm)) return { ...out, result: { ok: false, error: nm ? `${nm} already exists` : "Give the animal a name" } };
       const base = nm.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || `animal_${Math.floor(now / 1000)}`;
       const ids = animals.map((i) => P(i.description).id);
-      const rec = { archived: false, acquired: today(now, tz), ...ch, id: ids.includes(base) ? `${base}_${Math.floor(now / 1000)}` : base, name: nm, updated: now, v: 1 };
+      // a free id: the name's letters, else animal_<seconds>; taken → _<seconds>, then _2, _3… until free (D5: three
+      // non-Latin names in one second got one id and merged)
+      let id = base;
+      if (ids.includes(id)) { const b2 = `${base}_${Math.floor(now / 1000)}`; id = b2; for (let i = 2; ids.includes(id); i++) id = `${b2}_${i}`; }
+      const rec = { archived: false, acquired: today(now, tz), added: today(now, tz), ...ch, id, name: nm, updated: now, v: 1 };
       out.adds.push({ entity_id: "todo.reptiles", item: nm, description: JSON.stringify(rec) });
       return { ...out, result: { ok: true, summary: `Added ${nm}` } };
     }

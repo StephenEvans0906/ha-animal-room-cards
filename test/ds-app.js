@@ -7,7 +7,7 @@ const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
 const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 
-async function boot({ lists = null, files = {}, hooks = {}, now = null, pro = true } = {}) {
+async function boot({ lists = null, files = {}, hooks = {}, now = null, pro = true, extra = [] } = {}) { // (extra: more app/www scripts, loaded before app.js)
   if (lists) for (const k of ["tanks", "log", "deleted", "supplies"]) if (!(`fishroom/${k}.json` in files)) files[`fishroom/${k}.json`] = J(lists[k] || []);
   const dom = new JSDOM(read("app/www/index.html").replace(/<script src="[^"]+"><\/script>/g, ""), { runScripts: "outside-only", url: "https://localhost/", pretendToBeVisual: true });
   const w = dom.window; w.Element.prototype.scrollIntoView = () => {}; w.scrollTo = () => {};
@@ -30,7 +30,7 @@ async function boot({ lists = null, files = {}, hooks = {}, now = null, pro = tr
     App: { addListener(ev, cb) { (w.__ls = w.__ls || {})[ev] = cb; return { remove() {} }; } },
   } };
   w.ARC_DEVICE_DATES = true;
-  for (const f of ["cards/shared.js", "cards/animal-room-cards.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/app.js"]) w.eval(read(f));
+  for (const f of ["cards/shared.js", "cards/animal-room-cards.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", ...extra, "app/www/app.js"]) w.eval(read(f));
   await tick(300);
   if (w.SiphonPro) w.SiphonPro.active = pro;
   const $ = (id) => w.document.getElementById(id);

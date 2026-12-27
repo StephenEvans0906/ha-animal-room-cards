@@ -19,7 +19,7 @@ const RS = require("../apps/reptile/www/rsitter.js");
 const it = (summary, d) => ({ uid: "u-" + summary, summary, description: JSON.stringify(d) });
 let k = 0;
 const log = (d) => it("x" + (++k), { sortKey: Date.parse(d.date) + k, ts: Date.parse(d.date) + k, ...d });
-const T = "2026-12-24", FROM = "2026-12-26", TO = "2027-01-08"; // Thu; trip Sat Dec 26 – Fri Jan 8 (14 days)
+const T = "2026-12-24", FROM = "2026-12-26", TO = "2027-01-09"; // Thu; trip Sat Dec 26 – Fri Jan 8 (14 days; Back Sat Jan 9, the first day home)
 const photo = "data:image/jpeg;base64," + fs.readFileSync(path.join(__dirname, "..", "store/photos/5-axolotl-ledges.jpg")).toString("base64");
 const items = (lists, settings, from = FROM, to = TO, extra = {}) => {
   const m = M.build(lists, { today: T, settings });
@@ -29,7 +29,7 @@ const sheet = (its, from = FROM, to = TO, settings) => S.build({ app: "Corkbark"
 // the model's truth: feed the animal each day it is due (a feed logged that day), from the trip's first day to its last
 const simulate = (lists, settings, id, from = FROM, to = TO) => {
   const out = [], L = lists.log.slice();
-  for (let d = from; d <= to; d = M.addDays(d, 1)) {
+  for (let d = from, last = S.lastAway(from, to); d <= last; d = M.addDays(d, 1)) { // (Back is the first day home)
     const a = M.build({ ...lists, log: L }, { today: d, settings }).byId[id];
     if (a.due && a.due <= d) { out.push(d); L.push(log({ type: "feed", animalId: id, date: d })); }
   }
@@ -154,7 +154,7 @@ const simulate = (lists, settings, id, from = FROM, to = TO) => {
   assert.ok(/corkbark-sitter-sheet-2026-12-26\.pdf/.test(p.name));
   assert.ok(p.pages >= 3 && /\/MediaBox \[0 0 612 792\]/.test(bin));
   const t = S.text(sh);
-  assert.ok(t.startsWith("Pet Sitter Sheet: December 26, 2026 – January 8, 2027 (14 Days)"));
+  assert.ok(t.startsWith("Pet Sitter Sheet: December 26, 2026 – January 8, 2027 (14 Days, Back January 9, 2027)"));
   assert.ok(/== Axl \(Axolotl\) ==/.test(t) && /How Much: 2 Earthworms/.test(t) && /Made with Corkbark\./.test(t) && !/Siphon/.test(t));
 }
 // 9. amounts in plain words

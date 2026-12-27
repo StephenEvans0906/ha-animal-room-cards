@@ -25,7 +25,7 @@ const fs = require("fs"), path = require("path");
   t.type("#ev", "Split"); await tick(80);
   const nb = () => t.$("#fsplitnew");
   check(t.$("#fsplit").value === "\u0001new" && nb().style.display !== "none", "Into starts on ➕ New Bin with its name box showing");
-  check(/Like Dairy Cow #2/.test(nb().placeholder), `the name box suggests the next number (${nb().placeholder})`);
+  check(/Blank: Dairy Cow #2/.test(nb().placeholder), `the name box suggests the next number (${nb().placeholder})`);
   const opts = [...t.$("#fsplit").options].map((o) => o.textContent);
   check(opts.includes("Powder Orange · Other Line") && opts.includes("Rubber Ducky · Other Line"), `bins of another species say so in the list (${opts.join(" | ")})`);
   t.$("#fsplit").value = "Powder Orange"; t.$("#fsplit").dispatchEvent(new w.Event("change", { bubbles: true })); await tick(20);

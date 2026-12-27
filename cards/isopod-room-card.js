@@ -4,7 +4,9 @@
 const { esc, parse, todayStr, dnum, addDays, daysBetween, prettyShort, prettyIn, fmtMoney, readNum, readDate, realDate, RoomCardBase, STYLE } = window.ARC;
 
 // the bin rules (app/www/isopodlogic.js, loaded first in the bundle)
-const { countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId } = window.IsopodLogic;
+const { countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn, baseName, speciesPart, nameLine, lineKey, sciOf, buyCheck, splitNameCheck, isMixed, mixedKinds, maintLandsTxt } = window.IsopodLogic;
+// Maintenance Days (tests 2960-2962): the phone app's setting (isoapp.js IsoApp.maint); the dashboard has none, so nothing moves there
+const maintSet = () => { try { const A = window.IsoApp; return A && typeof A.maint === "function" ? A.maint() : null; } catch (e) { return null; } };
 const I_BINS = "todo.isopods";
 const I_LOG = "todo.isopod_log";
 const I_NOTES = "todo.isopod_notes";
@@ -38,22 +40,26 @@ const KIND_CHIPS = { "Mold / Mites": ["Problem Kind", PROB_KINDS], Loss: ["Cause
 const kindOf = (note, list) => { const t = String(note || "").trim(); return list.find((k) => t === k || t.startsWith(`${k} · `)) || ""; };
 // What Was Fed (Protein / Calcium): saved as the entry's What; the bin's last foods come first, these fill the row
 const FOODS = { Protein: ["Fish Flakes", "Shrimp Pellets", "Dried Mealworms", "Gammarus"], Calcium: ["Cuttlebone", "Eggshell", "Limestone", "Oyster Shell"] };
-// Keep Lines Pure: a bin's line is its Line box, else the "(…)" part of its name ("Dairy Cow (Line B) #3" → "Line B")
-const baseName = (n) => String(n || "").replace(/\s*#\d+$/, "").trim();
-const speciesPart = (n) => baseName(n).replace(/\s*\([^)]*\)\s*$/, "").trim() || String(n || "");
-const nameLine = (n) => { const m = baseName(n).match(/\(([^)]*)\)\s*$/); return m ? m[1].trim() : ""; };
-const lineKey = (t) => String(t || "").trim().toLowerCase().replace(/^line\s+/, "").replace(/\s+/g, " ");
-// the scientific name in a care card's name ("Dairy Cow (Porcellio laevis)" → "porcellio laevis")
-const sciOf = (care) => { const m = String((care && typeof care === "object" && care.name) || "").match(/\b([A-Z][a-z]{2,}) ([a-z]{3,})\b/); return m ? `${m[1]} ${m[2]}`.toLowerCase() : ""; };
-// one line per bin: two names joined ("Line B x Line C", "B + C") are refused
-const twoLines = (t) => /\s(x|×|\+|&|\/|and)\s|×|\bcross(ed)?\b/i.test(String(t || ""));
+// Keep Lines Pure: a bin's line is its Line box, else the "(…)" part of its name ("Dairy Cow (Line B) #3" → "Line B"; a
+// sync's "(2)" is part of the name, not a Line): baseName, speciesPart, nameLine, lineKey and sciOf are in isopodlogic.js
+// one line per bin: two lines in one box or name ("Line B x Line C", "B/C", "B, C") are refused (twoLines / twoNames,
+// isopodlogic.js)
+const ONE_LINE = "⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin.";
+// a bin's name with two species or lines in it, where the Mixed Bin switch is on the form (Add, Edit Bin)
+const NAME_ONE_LINE = "⚠️ One Line Per Bin: Turn On Mixed Bin (Cleanup Crew) For A Mixed Bin";
+// Mixed Bin (Cleanup Crew; Stephen, 26 Dec 2026): a bin that takes any species (isMixed / mixedKinds in isopodlogic.js)
+const MIXED_HINT = "Any species can go in. Animals from here never go back into a pure bin.";
 const LINE_KEYS = ["line", "lineFrom", "gen", "selFor"];
+// a Purchase's What that names no species ("Starter Culture", "Isopods", "Adults"): fine for any bin
+const BUY_PLAIN = /^(isopods?|springtails?|starter( culture)?|cultures?|colony|colonies|restock|more|extras?|adults?|juveniles?|juvies|mancae|breeders?|breeding group|group|sub ?adults?|mixed sizes?)$/i;
 // a species name as saved: trimmed, one space between words, each word starting with a capital ("rubber ducky" → "Rubber
 // Ducky"); capitals typed are kept (the Fish card's titleName)
 const titleName = (x) => String(x == null ? "" : x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
 // every event the script takes, and the boxes Edit Entry shows for each
 const I_ALL_EVENTS = ["Misted & Fed", "Protein", "Calcium", "Count Update", "Sold", "Bought", "Traded", "Mancae Spotted", "Mold / Mites", "Problem Cleared", "Litter / Substrate Top-Up", "Treatment", "Split", "Split In", "Selected", "Arrived", "Loss", "Note"];
 const I_MONEY_EV = ["Sold", "Bought", "Traded"];
+// entries made only with their other half (Split ↔ Split In, Arrived ↔ its order)
+const I_PAIRED = ["Split", "Split In", "Arrived"];
 const I_EV_FIELDS = {
   "Misted & Fed": ["note"], Protein: ["what", "note"], Calcium: ["what", "note"], Selected: ["qty", "note"], "Mancae Spotted": ["note"], "Problem Cleared": ["note"],
   "Mold / Mites": ["note"], "Litter / Substrate Top-Up": ["note"], "Count Update": ["qty", "note"], Added: ["qty", "note"], Treatment: ["qty", "note"], "Split In": ["qty", "note"], Arrived: ["qty", "note"], Loss: ["qty", "note"], Split: ["qty", "note"], Note: ["note"],
@@ -109,10 +115,17 @@ const dueOf = (b, k, today = todayStr()) => {
   const F = SCHED.find((x) => x[0] === k)[1], last = careIso(d[F]);
   // a misting with no date on record: the tended check says it (older bins)
   if (!last && k === "mist") return b.status === "completed" ? { every, last: "", next: addDays(today, every), late: -every, due: false } : { every, last: "", next: today, late: 0, due: true };
-  const from = last || iAddedIso(d.added) || today, next = addDays(from, every), late = daysBetween(next, today);
-  return { every, last, next, late, due: !last && !iAddedIso(d.added) ? true : late >= 0 };
+  // the real due date counts from the day it was last done; Maintenance Days then move it onto a care day (never from a
+  // moved date, so nothing drifts); "Keep Exact Date" on the bin (maintExact) keeps it as it is
+  const from = last || iAddedIso(d.added) || today, real = addDays(from, every);
+  const next = maintSnap(real, maintSet(), { today, lastDone: last || iAddedIso(d.added) || "", every, exact: d.maintExact === true }), late = daysBetween(next, today);
+  return { every, last, next, late, due: !last && !iAddedIso(d.added) ? true : late >= 0, moved: next !== real };
 };
 const dueWord = (x) => (!x ? "Not Scheduled" : x.late > 0 ? `Overdue ${x.late}d` : x.late === 0 ? "Due Today" : `Due In ${-x.late}d`);
+// Maintenance Days that change a schedule's rhythm for good (finding 15): "Lands Every 7 Days On Your Days", else ""
+const landsOf = (d, k) => { const ev = schedEvery(d, k); return ev > 0 && !(d && d.maintExact === true) && maintLandsTxt ? maintLandsTxt(ev, maintSet()) : ""; };
+// the bin popup's wording: a date moved onto a Maintenance Day says so ("Due Mon (Maintenance Day)")
+const dueWordM = (x) => (x && x.moved && x.late < 0 ? `Due ${-x.late <= 6 ? new Date(dnum(x.next)).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }) : showDate(x.next)} (Maintenance Day)` : x && x.moved && x.late === 0 ? "Due Today (Maintenance Day)" : dueWord(x));
 // "added" is YYYY-MM-DD (edit form) or "Dec 10, 2026" (script.isopod_add); returns YYYY-MM-DD or "".
 const iAddedIso = (v) => {
   const t = String(v || "").trim();
@@ -158,7 +171,8 @@ class IsopodRoomCard extends RoomCardBase {
     return f;
   }
   _editOptions(k, d) {
-    if (k === "event") return I_ALL_EVENTS.concat(I_ALL_EVENTS.includes(d.event) || !d.event ? [] : [d.event]).map((e) => [e, e]);
+    // Split / Split In / Arrived need their other half, so an entry can't be turned into one (it keeps its own)
+    if (k === "event") return I_ALL_EVENTS.filter((e) => !I_PAIRED.includes(e) || e === d.event).concat(I_ALL_EVENTS.includes(d.event) || !d.event ? [] : [d.event]).map((e) => [e, e]);
     if (k === "species") {
       const names = this._items(I_BINS).map((b) => String(b.summary || "")).filter(Boolean).sort((a, b) => a.localeCompare(b));
       if (d.species && !names.includes(d.species)) names.unshift(d.species);
@@ -196,6 +210,17 @@ class IsopodRoomCard extends RoomCardBase {
   async _commitEdit(eid, it, old, d, summary) {
     this._isoStrip(d);
     if (old.pair && ["Split", "Split In"].includes(old.event) && (d.species !== old.species || d.event !== old.event)) return { error: "⚠️ A Split's Bins Can't Be Changed Here: Delete The Split And Split Again" };
+    // Keep Lines Pure: an entry can't become a Split / Split In / Arrived (they need their pair), an Arrived stays on its
+    // order's bin, and animals counted into a bin (Bought, Arrived, Added, Split In) can't move to another species or line
+    if (d.event !== old.event && I_PAIRED.includes(d.event)) return { error: d.event === "Arrived" ? "⚠️ Arrived Can't Be Picked Here: Mark The Order 📦 Arrived" : `⚠️ ${d.event} Can't Be Picked Here: Use Split On The Colony` };
+    if (old.event === "Arrived" && d.species !== old.species) return { error: "⚠️ An Arrival's Bin Can't Be Changed Here: Delete It And Mark The Order 📦 Arrived Again" };
+    const isoBuy = d.event === "Bought" && (!d.cat || d.cat === "Isopods");
+    if (["Arrived", "Added", "Split In"].concat(isoBuy ? ["Bought"] : []).includes(d.event) && d.species && old.species && d.species !== old.species) {
+      const lc = this._lineCheck(old.species, d.species); if (lc.block) return { error: `⚠️ Lines Stay Separate: ${lc.block}` };
+    }
+    if (isoBuy && d.species && (d.species !== old.species || d.what !== old.what || d.event !== old.event)) {
+      const lc = this._whatCheck(d.species, d.what); if (lc.block) return { error: `⚠️ Lines Stay Separate: ${lc.block}` };
+    }
     // an edit takes out no more than a new entry could: what the bin holds now plus what this entry already took
     const OUT = ["Sold", "Traded", "Loss", "Split"];
     if (OUT.includes(d.event) && d.species) {
@@ -281,14 +306,21 @@ class IsopodRoomCard extends RoomCardBase {
     // not linked: a name the guide is sure of gives the species only (two morphs of one species are still asked about)
     let sci = sciOf(d.care) || (ge && ge.sci ? String(ge.sci).toLowerCase() : "");
     if (!sci && !g && d.kind !== "springtail" && G && G.ready && G.match) { try { const m = G.match(speciesPart(name)), e = m && m.id && G.byId(m.id); if (e && e.sci) sci = String(e.sci).toLowerCase(); } catch (e) { /* no guess */ } }
-    return { spring: d.kind === "springtail", guide: g, gname: ge ? ge.n : "", sci, sp: speciesPart(name).toLowerCase(), spName: speciesPart(name), line: String(d.line || nameLine(name) || "").trim() };
+    return { mixed: isMixed(d), spring: d.kind === "springtail", guide: g, gname: ge ? ge.n : "", sci, sp: speciesPart(name).toLowerCase(), spName: speciesPart(name), line: String(d.line || nameLine(name) || "").trim() };
   }
-  // {ok} the same line (0 taps), {block, why} two species / morphs / lines (refused), {ask} can't tell (asked once)
+  // {ok} the same line, {block, why} two species / morphs / lines, or one it can't tell is the same (never mixed: Stephen's
+  // rule, so "can't tell" is refused too, with what would make it tell; ➕ New Bin always works)
   _lineCheck(fromName, toName) {
     const bins = this._items(I_BINS), A = bins.find((x) => x.summary === fromName), B = bins.find((x) => x.summary === toName);
     if (!A || !B) return { ok: true };
-    const a = this._lineInfo(A), b = this._lineInfo(B), nm = (x) => x.gname || x.spName;
-    const block = (why) => ({ block: `${fromName} Can't Go Into ${toName}`, why });
+    return this._lineCmp(this._lineInfo(A), this._lineInfo(B), fromName, toName);
+  }
+  _lineCmp(a, b, fromName, toName) {
+    const nm = (x) => x.gname || x.spName;
+    const block = (why, unsure) => ({ block: `${fromName} Can't Go Into ${toName}`, why, ...(unsure ? { unsure: true } : {}) });
+    // a Mixed bin takes any species; a Mixed bin's animals go only into another Mixed bin (or a new one, made Mixed)
+    if (b.mixed) return { ok: true };
+    if (a.mixed) return block(`${fromName} is a Mixed Bin, so its animals go only into another Mixed Bin or a new one.`);
     if (a.spring !== b.spring) return block("A springtail culture and an isopod colony each keep their own bin.");
     let same;
     if (a.guide && b.guide) {
@@ -298,8 +330,41 @@ class IsopodRoomCard extends RoomCardBase {
     else same = a.sp === b.sp;
     const la = lineKey(a.line), lb = lineKey(b.line);
     if (la && lb && la !== lb) return block(`${a.line} and ${b.line} are different lines. Each line keeps its own bin, so mixing them would spoil both lines.`);
-    if (!same || la !== lb) return { ask: `Same line? ${fromName} and ${toName} may not be the same species or line. Tap Log again to split anyway.` };
+    if (!same) return block(`${a.spName} and ${b.spName} have different names, and nothing shows they are the same species and line, so they stay apart.`, true);
+    // (never "set the same Line on both": that would let two lines mix)
+    if (la !== lb) return block(`${la ? fromName : toName} is ${la ? a.line : b.line} and ${la ? toName : fromName} has no Line, so nothing shows they are the same line. Split into a new bin instead.`, true);
     return { ok: true };
+  }
+  // Purchase into a bin: a What that is another species, morph or line (the guide is sure of it, it is another bin's name,
+  // its Line differs, or it has any word that isn't the bin's own: buyCheck) is refused; a What that names no species
+  // ("Starter Culture", "Restock") is fine (Stephen, 26 Dec 2026)
+  _whatCheck(binName, what) {
+    const w = String(what || "").trim(), B = this._items(I_BINS).find((x) => x.summary === binName);
+    if (!B || !w || BUY_PLAIN.test(speciesPart(w)) || isMixed(parse(B.description))) return { ok: true };
+    const a = this._lineInfo({ summary: w, _d: {} }), b = this._lineInfo(B), G = this._ig();
+    if (G && G.ready && G.match) { try { const m = G.match(speciesPart(w)), e = m && m.id && G.byId(m.id); if (e) Object.assign(a, { guide: e.id, gname: e.n, sci: e.sci ? String(e.sci).toLowerCase() : a.sci }); } catch (e) { /* no guess */ } }
+    // a What that is another bin's name is that bin's species, guide link and line
+    const other = this._items(I_BINS).find((x) => x.summary !== binName && speciesPart(x.summary).toLowerCase() === a.sp);
+    if (other) { const o = this._lineInfo(other); Object.assign(a, { guide: a.guide || o.guide, gname: a.gname || o.gname, sci: a.sci || o.sci, line: a.line || (a.sp !== b.sp ? o.line : "") }); }
+    const c = this._lineCmp(a, b, titleName(w), binName);
+    if (c.block && !(c.unsure && !(other && a.sp !== b.sp))) return c;
+    // and only the bin's own species, morph and line, or a What that names none (buyCheck: what script.isopod_log checks too)
+    const k = buyCheck(binName, parse(B.description), w, this._items(I_BINS).map((x) => x.summary));
+    if (k.ok) return { ok: true };
+    if (k.line) return { block: `${binName} Is ${titleName(k.line)} And ${titleName(w)} Doesn't Say That Line`, tail: `Write ${speciesPart(binName)} ${titleName(k.line)} In What Or Pick ➕ New Bin`, why: `${binName} is ${k.line}, and "${w}" doesn't say which line, so it could be another one.` };
+    return { block: `${titleName(w)} Can't Go Into ${binName}`, why: k.other ? `${k.other} is another bin, and each line keeps its own bin.` : `"${k.word}" isn't part of ${binName}'s species, morph or line, and each line keeps its own bin.` };
+  }
+  // Split Into A New Bin: the new name names the source's species and morph (a Line, Generation, "#n" or plain words may be
+  // added), and in the app no species the guide is sure of other than the source's → the refusal, or ""
+  _splitNameCheck(b, target) {
+    const from = b.summary, d = b._d || parse(b.description), k = splitNameCheck(from, d, target);
+    const blank = `Leave New Bin blank for ${this._nextBinName(from)}.`;
+    if (!k.ok) return k.line ? `⚠️ Lines Stay Separate: ${from} is ${k.line}, so its new bin can't be another line. ${blank}` : `⚠️ Lines Stay Separate: ${target} isn't ${from}'s species or morph. ${blank}`;
+    const G = this._ig(), a = this._lineInfo({ summary: from, _d: d });
+    if (G && G.ready && G.match && d.kind !== "springtail") {
+      try { const m = G.match(speciesPart(target)), e = m && m.id && G.byId(m.id); if (e && ((a.guide && e.id !== a.guide) || (!a.guide && a.sci && e.sci && String(e.sci).toLowerCase() !== a.sci))) return `⚠️ Lines Stay Separate: ${target} isn't ${from}'s species or morph. ${blank}`; } catch (e) { /* no guess */ }
+    }
+    return "";
   }
   // the next free "Name #n" for a bin made from this one
   _nextBinName(name) {
@@ -314,14 +379,20 @@ class IsopodRoomCard extends RoomCardBase {
     const c = this._lineCheck(fromName, toName);
     const btn = `<button class="primary alt" id="fsplitnewbtn" data-name="${esc(this._nextBinName(fromName))}">➕ Split Into A New Bin Instead</button>`;
     if (c.block) return `<div class="note lwarn" role="alert">⚠️ Lines Stay Separate: ${esc(c.block)}<div class="small">${esc(c.why)}</div>${btn}</div>`;
-    if (c.ask) return `<div class="note lwarn"><div class="small">${esc(c.ask)}</div>${btn}</div>`;
     return "";
+  }
+  // a Mixed bin added through a script that didn't save the flag gets it here (quietly: the bin itself is saved)
+  async _ensureMixed(name) {
+    const nb = ((await this._fresh(I_BINS)) || this._items(I_BINS)).find((x) => x.summary === name);
+    if (!nb || isMixed(parse(nb.description))) return;
+    try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nb.uid, description: JSON.stringify(this._stamp(I_BINS, { ...parse(nb.description), mixed: true })) }); } catch (e) { /* Edit Bin can turn it on */ }
   }
   // a bin made by a split carries its parent's line: the parent bin, line, source, generation and Selected For
   async _setLineage(newName, fromName) {
     const bins = (await this._fresh(I_BINS)) || this._items(I_BINS), nb = bins.find((x) => x.summary === newName), pb = bins.find((x) => x.summary === fromName);
     if (!nb || !pb) return;
     const p = parse(pb.description), next = { ...parse(nb.description), parent: fromName };
+    if (isMixed(p)) { next.mixed = true; for (const k of LINE_KEYS) delete next[k]; try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nb.uid, description: JSON.stringify(this._stamp(I_BINS, next)) }); } catch (e) { /* the split is saved */ } return; }
     for (const k of LINE_KEYS) if (p[k] != null && String(p[k]).trim() !== "") next[k] = p[k];
     if (!next.line && nameLine(fromName)) next.line = nameLine(fromName);
     try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: nb.uid, description: JSON.stringify(this._stamp(I_BINS, next)) }); } catch (e) { /* the split itself is saved; the Line row just stays empty */ }
@@ -330,9 +401,9 @@ class IsopodRoomCard extends RoomCardBase {
   _lineRow(b) {
     const d = b._d || {}, line = String(d.line || nameLine(b.summary) || "").trim();
     const sel = IsoLogic.ents(this._items(I_LOG), b.summary).filter((x) => x.d.event === "Selected").pop();
-    const bits = [d.line ? line : "", d.gen, d.lineFrom ? `From ${d.lineFrom}` : "", d.parent ? `Split From ${d.parent}` : "", d.selFor ? `Selected For ${d.selFor}` : "",
+    const bits = [isMixed(d) ? "Mixed" : "", d.line ? line : "", d.gen, d.lineFrom ? `From ${d.lineFrom}` : "", d.parent ? `Split From ${d.parent}` : "", d.selFor ? `Selected For ${d.selFor}` : "",
       sel ? `Last Selected ${showDate(sel.d.date)}${sel.d.qty ? ` (Kept ${fmtCount(sel.d.qty)})` : ""}` : ""].map((x) => String(x || "").trim()).filter(Boolean);
-    return bits.length ? [["Line", bits.join(" · ")]] : [];
+    return bits.length ? [[isMixed(d) ? "Lineage" : "Line", bits.join(" · ")]] : [];
   }
   // the room line: a Problem Kind two or more bins share ("2 Bins With Fungus Gnats"), from each bin's problem line
   _kindLine(live) {
@@ -361,23 +432,25 @@ class IsopodRoomCard extends RoomCardBase {
     if (!(x.v > 0)) { this._refuse("Enter How Many Move"); return false; }
     const over = this._overCount(name, x.v); if (over) { this._refuse(over); return false; }
     let target = into;
-    const isNew = into === I_NEW_BIN || !into;
+    const isNew = into === I_NEW_BIN || !into, fromMixed = isMixed(b._d || parse(b.description));
     if (isNew) {
-      target = titleName(newName);
-      if (!target) { this._refuse("Type The New Bin's Name"); return false; }
+      // a blank name takes the next free number ("Dairy Cow #2"), as the box's hint says
+      target = titleName(newName) || this._nextBinName(name);
+      if (!fromMixed && twoNames(target)) { this._refuse(ONE_LINE); return false; }
       if (this._items(I_BINS).some((y) => String(y.summary || "").toLowerCase() === target.toLowerCase())) { this._refuse(`${target} Is Already A Bin: Pick It Under Into`); return false; }
+      // Keep Lines Pure: a new bin from a split is named after its own species and morph ("Kim" can't make a "Zebra")
+      const nc = fromMixed ? "" : this._splitNameCheck(b, target);
+      if (nc) { this._refuse(nc); return false; }
     } else {
-      // Keep Lines Pure: another species, morph or line is refused; a bin it can't tell about is asked once
+      // Keep Lines Pure: another species, morph or line, or one it can't tell is the same, is refused
       const lc = this._lineCheck(name, target);
       if (lc.block) { this._refuse(`⚠️ Lines Stay Separate: ${lc.block}`); return false; }
-      const askKey = `${name}\u0001${target}`;
-      if (lc.ask && s.splitAsk !== askKey) { s.splitAsk = askKey; this._refuse(`⚠️ Same Line? Tap Log Again To Split Into ${target}`); return false; }
     }
-    s.splitAsk = null;
     if (s.busy) return false;
     s.busy = name; this._busyMark() || this._render();
     try {
-      if (isNew) { const ar = await this._script("isopod_add", { species: target, ...(this._ig() ? this._ig().inherit(this, name) : {}) }); if (!ar.ok) { this._toast(`⚠️ Not Split: ${ar.error}`); return false; } }
+      // (a new bin from a Mixed bin starts out Mixed)
+      if (isNew) { const ar = await this._script("isopod_add", { species: target, ...(fromMixed ? { mixed: true } : this._ig() ? this._ig().inherit(this, name) : {}) }); if (!ar.ok) { this._toast(`⚠️ Not Split: ${ar.error}`); return false; } }
       const pair = `split-${Date.now().toString(36)}`, extra = dt && dt !== todayStr() ? { date: dt } : {};
       const preOf = (n) => parse((this._items(I_BINS).find((x) => x.summary === n) || {}).description), pre1 = preOf(name), pre2 = isNew ? null : preOf(target), t0 = Date.now();
       const r1 = await this._script("isopod_log", { species: name, event: "Split", quantity: x.v, pair, note: `To ${target}${note ? ` · ${note}` : ""}`, ...extra });
@@ -539,8 +612,10 @@ class IsopodRoomCard extends RoomCardBase {
     } finally { this._holdPush = false; if (busyKey) this._state.busy = null; }
     let suffix = toastSuffix;
     if (fix.err) suffix += ` · ⚠️ Bin Not Updated: ${fix.err}`;
-    else if (fix.now != null && CNT_EV.includes(data.event) && data.order !== "open") suffix = ` · Count Now ${fmtCount(fix.now)}`;
-    const okMsg = toastMsg || `✅ Logged: ${this._nice(r.summary, data.date)}${suffix}`;
+    // (a Sale, Trade or Loss with no How Many took nothing out: no "Count Now", Duet D2 L3)
+    else if (fix.now != null && CNT_EV.includes(data.event) && data.order !== "open" && !(["Sold", "Traded", "Loss"].includes(data.event) && !(+data.quantity > 0))) suffix = ` · Count Now ${fmtCount(fix.now)}`;
+    // a sale's or trade's toast leaves out the buyer and the note (they'd show in a screenshot or screen recording, Duet D7 #8)
+    const okMsg = toastMsg || `✅ Logged: ${this._nice(this._toastSum(data, r), data.date)}${suffix}`;
     if (r.ok && r.id && eid) this._toastUndo(okMsg, eid, r.id);
     else if (r.ok) this._toast(okMsg);
     else this._toast(this._failTxt(r.error));
@@ -555,6 +630,11 @@ class IsopodRoomCard extends RoomCardBase {
     } catch (e) { return { err: e.message || String(e) }; }
   }
   // "Dec 7 · …": the log line's date as the screen shows dates (another year says the year)
+  // the entry as a toast says it: a sale's or trade's leaves out the buyer and the note
+  _toastSum(data, r) {
+    if (!r || !r.ok || !(data.buyer || data.event === "Sold" || data.event === "Traded")) return r && r.summary;
+    return this._summaryFor({ date: realDate(data.date || "") ? data.date : todayStr(), species: data.species, event: data.event, qty: data.quantity, price: data.price, what: data.what });
+  }
   _nice(summary, date) {
     const t = String(summary || "");
     return date && realDate(date) && date.slice(0, 4) !== todayStr().slice(0, 4) ? t.replace(/^[A-Z][a-z]{2} \d{1,2}(?= · )/, prettyIn(date)) : t;
@@ -601,6 +681,14 @@ class IsopodRoomCard extends RoomCardBase {
   // an entry deletes its photos. (The methods below are copied from the Reptile card, which copied them from the Fish card.)
   _binKey(b) { const id = b && (b._d || parse(b.description)).id; return id ? `tank:iso-${String(id).replace(/:/g, "_")}` : ""; }
   _entryKey(d) { const b = d && d.species ? this._items(I_BINS).find((x) => x.summary === d.species) : null, id = b && parse(b.description).id; return id && d.id ? `row:iso-${String(id).replace(/:/g, "_")}:${String(d.id).replace(/:/g, "_")}` : ""; }
+  // a bin without an id yet gets one (older bins, or one made in Home Assistant's own list): its label's QR code needs it
+  // (Leaflitter's isolabel.js, Duet D6 #9). → the id, or "" when it couldn't be saved
+  async _ensureBinId(b) {
+    const it = b && this._items(I_BINS).find((x) => x.uid === b.uid); if (!it) return "";
+    const cur = parse(it.description); if (cur.id) return String(cur.id);
+    const id = binId(b.summary);
+    try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, { ...cur, id })) }); return id; } catch (e) { return ""; }
+  }
   // a bin without an id yet gets one before its first photo (older bins)
   async _binPhoto(b) {
     let key = this._binKey(b);
@@ -1064,6 +1152,11 @@ class IsopodRoomCard extends RoomCardBase {
         const order = !!this._state.iOrder;
         if (order && (!forVal || (cat && cat !== "Isopods"))) { this._refuse("An Online Order Needs A Bin And The Isopods Category"); return false; }
         if (forVal === I_NEW_BIN) { const ok = await this._buyNewBin({ what, price, qty, note, date, seller, platform, order }); if (ok) this._state.iOrder = false; return ok; }
+        // Keep Lines Pure: isopods bought into a bin must be its species and line
+        if (forVal && (!cat || cat === "Isopods")) {
+          const lc = this._whatCheck(forVal, what);
+          if (lc.block) { this._refuse(`⚠️ Lines Stay Separate: ${lc.block}. ${lc.tail || "Pick ➕ New Bin Under Bin"}`); return false; }
+        }
         const d = { event: "Bought", species: forVal || "", what, price, cat };
         if (order) d.order = "open";
         if (qty != null) d.quantity = qty;
@@ -1084,6 +1177,7 @@ class IsopodRoomCard extends RoomCardBase {
   async _buyNewBin({ what, price, qty, note, date, seller, platform, order = false }) {
     const s = this._state, species = titleName(what);
     if (!species) { this._refuse("Type The Species In What"); return false; }
+    if (twoNames(species)) { this._refuse(ONE_LINE); return false; }
     if (this._items(I_BINS).some((b) => String(b.summary || "").toLowerCase() === species.toLowerCase())) { this._refuse(`${species} Is Already A Bin: Pick It Under For Which Bin`); return false; }
     if (s.busy) return false;
     s.busy = "buy"; this._render();
@@ -1141,7 +1235,7 @@ class IsopodRoomCard extends RoomCardBase {
     let r; try { r = await this._script("isopod_log", data); } finally { this._holdPush = false; s.busy = null; }
     if (!r.ok) { this._toast(this._failTxt(r.error)); this._render(); return false; }
     let x = {}; try { x = (await after(r)) || {}; } catch (e) { x = { note: ` · ⚠️ ${e.message || e}` }; }
-    this._toastUndo(`✅ Logged: ${r.summary}${r.note ? ` · ${r.note}` : ""}${x.note || ""}`, I_LOG, r.id, x.undo);
+    this._toastUndo(`✅ Logged: ${this._toastSum(data, r)}${r.note ? ` · ${r.note}` : ""}${x.note || ""}`, I_LOG, r.id, x.undo);
     this._render();
     return true;
   }
@@ -1197,18 +1291,20 @@ class IsopodRoomCard extends RoomCardBase {
   _editBinHtml(b) {
     const d = b._d;
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Edit ${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div>
-      <label>Name<input id="ed_name" value="${esc(b.summary)}"></label>
+      <label>Name<input id="ed_name" maxlength="200" value="${esc(b.summary)}"></label>
       <label>Count<input id="ed_count" value="${esc(countBox(d))}" placeholder="40, 20-30 Or 1.5k"></label>
       <label>Added<input id="ed_added" value="${esc(d.added ?? "")}" placeholder="YYYY-MM-DD"></label>
       <div class="row2"><label>Starter Size<input id="ed_starterSize" inputmode="numeric" value="${esc(d.starterSize ?? "")}" placeholder="Optional"></label><label>Starter Price $<input id="ed_starterPrice" inputmode="decimal" value="${esc(d.starterPrice ?? "")}" placeholder="Optional"></label></div>
       <label>Notes<textarea id="ed_notes" rows="4">${esc(d.notes ?? "")}</textarea></label>
       <div class="row2"><label class="chk"><input type="checkbox" id="ed_q" ${d.quarantine && d.quarantine.since ? "checked" : ""}>In Quarantine</label><label>Quarantine Days<input id="ed_qdays" inputmode="numeric" value="${esc(d.quarantine && d.quarantine.days ? d.quarantine.days : "")}" placeholder="28"></label></div>
-      <details class="lineedit" ${LINE_KEYS.some((k) => d[k] != null && String(d[k]).trim() !== "") || d.parent ? "open" : ""} style="margin:10px 0 4px"><summary style="min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600">🧬 Line (Optional) · One Line Per Bin</summary>
+      <label class="chk" style="min-height:48px"><input type="checkbox" id="ed_mixed" ${(this._state.edMixed != null ? this._state.edMixed : isMixed(d)) ? "checked" : ""}>Mixed Bin (Cleanup Crew)</label><div class="muted small">${esc(MIXED_HINT)}</div>
+      ${(this._state.edMixed != null ? this._state.edMixed : isMixed(d)) ? "" : `<details class="lineedit" ${LINE_KEYS.some((k) => d[k] != null && String(d[k]).trim() !== "") || d.parent ? "open" : ""} style="margin:10px 0 4px"><summary style="min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600">🧬 Line (Optional) · One Line Per Bin</summary>
       <div class="row2"><label>Line<input id="ed_line" maxlength="40" value="${esc(d.line ?? "")}" placeholder="${esc(nameLine(b.summary) || "Line B")}"></label><label>Generation<input id="ed_gen" maxlength="12" value="${esc(d.gen ?? "")}" placeholder="F1"></label></div>
       <div class="row2"><label>From (Breeder Or Shop)<input id="ed_lineFrom" maxlength="60" value="${esc(d.lineFrom ?? "")}" placeholder="Optional"></label><label>Selected For<input id="ed_selFor" maxlength="60" value="${esc(d.selFor ?? "")}" placeholder="High White"></label></div>
-      ${d.parent ? `<div class="muted small">Split From ${esc(d.parent)}</div>` : ""}</details>
+      ${d.parent ? `<div class="muted small">Split From ${esc(d.parent)}</div>` : ""}</details>`}
       ${this._sect("Care Schedule", { sub: "Days · Blank = Default · 0 = None" })}
       <div class="row2">${SCHED.map(([k, , word]) => { const v = d.every && d.every[k] != null ? d.every[k] : ""; return `<label>${esc(word)} Every<input id="ev_${k}" inputmode="numeric" value="${esc(v)}" placeholder="${(() => { const n = schedEvery({ ...d, every: {} }, k); return n ? String(n) : "None"; })()}"></label>`; }).join("")}</div>
+      ${maintOn(maintSet()) ? `<label class="chk" style="min-height:48px"><input type="checkbox" id="ed_mexact" ${d.maintExact === true ? "checked" : ""}>Keep Exact Date</label>${(() => { const rows = SCHED.map(([k, , word]) => { const l = landsOf(d, k), ev = schedEvery(d, k); return l ? `${word}: Every ${ev} Day${ev === 1 ? "" : "s"} · ${l}` : ""; }).filter(Boolean); return rows.length ? `<div class="muted small" id="ed_lands">${rows.map(esc).join("<br>")}</div>` : ""; })()}` : ""}
       ${this._ig() ? this._ig().editHtml(this, b) : ""}
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave" ${this._state.busy === "bin" ? "disabled" : ""}>Save</button></div>
     </div></div>`;
@@ -1221,12 +1317,16 @@ class IsopodRoomCard extends RoomCardBase {
     // sale or count logged meanwhile (voice, another phone) is never written back over
     const base = s.edBase && s.edBase.uid === b.uid ? parse(s.edBase.desc) : b._d;
     const cur = parse((this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description);
-    const keys = ["count", "added", "notes", "starterSize", "starterPrice", ...LINE_KEYS];
-    const fields = Object.fromEntries(keys.map((k) => [k, g(`ed_${k}`)]));
-    const newName = titleName(g("ed_name") || b.summary), renamed = newName !== b.summary;
+    // Mixed Bin (Cleanup Crew): on any time (its Line and Generation go); off only while one kind came in
+    const mixEl = r.getElementById("ed_mixed"), mixOn = mixEl ? mixEl.checked : isMixed(base), mixCh = mixOn !== isMixed(base);
+    const keys = ["count", "added", "notes", "starterSize", "starterPrice", ...(mixOn ? [] : LINE_KEYS)];
+    const fields = Object.fromEntries(keys.map((k) => [k, r.getElementById(`ed_${k}`) ? g(`ed_${k}`) : String(base[k] ?? "")]));
+    const typedName = String(g("ed_name") || b.summary), newName = titleName(typedName === b.summary ? typedName : typedName.slice(0, 200)), renamed = newName !== b.summary;
     // the care schedule (days; blank = the default; 0 = none)
     const every = { ...((cur.every && typeof cur.every === "object") ? cur.every : {}) }, evBase = (base.every && typeof base.every === "object") ? base.every : {};
     let evCh = false;
+    // Keep Exact Date (shown while Maintenance Days are on): this bin's due dates don't move
+    const mxEl = r.getElementById("ed_mexact"), mxCh = !!mxEl && mxEl.checked !== (base.maintExact === true);
     // quarantine: on from today (or the day it was turned on), for its days (28 when blank)
     const qEl = r.getElementById("ed_q"), qWas = !!(base.quarantine && base.quarantine.since), qOn = !!(qEl && qEl.checked), qDaysT = g("ed_qdays");
     let qCh = false, qNext = cur.quarantine;
@@ -1244,13 +1344,19 @@ class IsopodRoomCard extends RoomCardBase {
       const x = readNum(t, "days", `${word} Every`); if (x.err) { this._toast(x.err); return; }
       every[k] = x.v; evCh = true;
     }
+    if (renamed && !mixOn && twoNames(newName)) { this._refuse(NAME_ONE_LINE); return; }
+    if (mixCh && !mixOn) {
+      const all = mixedKinds(b.summary, (await this._fresh(I_LOG)) || this._items(I_LOG), this._items(I_BINS)), kinds = all.filter((k) => !k.startsWith("* "));
+      if (all.length > 1) { this._refuse(`⚠️ Mixed Bin Stays On: ${b.summary} took in more than one kind${kinds.length ? ` (${kinds.map(titleName).join(", ")})` : ", from a Mixed Bin"}, so it can't become a pure bin.`); return; }
+      if (twoNames(newName)) { this._refuse(NAME_ONE_LINE); return; }
+    }
     if (renamed && this._items(I_BINS).some((x) => x.uid !== b.uid && String(x.summary || "").toLowerCase() === newName.toLowerCase())) { this._refuse(`There Is Already A Bin Named ${newName}`); return; }
     // the care targets (the app's species guide fills them; Edit can change them)
     const gt = this._ig() ? this._ig().editRead(this, base) : { changed: false };
     if (gt.err) { this._refuse(gt.err); return; }
     const shown = (d, k) => (k === "count" ? countBox(d) : d[k] ?? "");
     const ch = this._diff(Object.fromEntries(keys.map((k) => [k, shown(base, k)])), fields);
-    if (!Object.keys(ch).length && !renamed && !evCh && !qCh && !gt.changed) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
+    if (!Object.keys(ch).length && !renamed && !evCh && !qCh && !mxCh && !mixCh && !gt.changed) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
     const moved = Object.keys(ch).filter((k) => String(shown(cur, k)) !== String(shown(base, k)));
     if (moved.length) { this._toast(`⚠️ This Bin Changed While You Were Editing (${moved.map((k) => ({ count: "Count", added: "Added", notes: "Notes", starterSize: "Starter Size", starterPrice: "Starter Price", line: "Line", lineFrom: "From", gen: "Generation", selFor: "Selected For" }[k])).join(", ")}). Close And Reopen Edit.`); return; }
     for (const [k, kind, label] of [["starterSize", "count", "Starter Size"], ["starterPrice", "money", "Starter Price"]]) {
@@ -1259,7 +1365,7 @@ class IsopodRoomCard extends RoomCardBase {
       ch[k] = x.v;
     }
     // Keep Lines Pure: a bin holds one line ("Line B x Line C" is two)
-    if (("line" in ch && twoLines(ch.line)) || ("gen" in ch && twoLines(ch.gen))) { this._refuse("⚠️ One Line Per Bin: Lines stay pure, so give each line its own bin."); return; }
+    if (("line" in ch && twoLines(ch.line)) || ("gen" in ch && twoLines(ch.gen))) { this._refuse(ONE_LINE); return; }
     if (ch.line) ch.line = titleName(ch.line);
     if (ch.gen) ch.gen = /^f\d+$/i.test(ch.gen) ? ch.gen.toUpperCase() : ch.gen;
     // Added: a date (as the date box gives it), or the older "Dec 7" style already on a bin
@@ -1279,6 +1385,8 @@ class IsopodRoomCard extends RoomCardBase {
     if (!next.id) next.id = binId(b.summary);
     if (evCh) { if (Object.keys(every).length) next.every = every; else delete next.every; }
     if (qCh) { if (qNext) next.quarantine = qNext; else delete next.quarantine; }
+    if (mxCh) { if (mxEl.checked) next.maintExact = true; else delete next.maintExact; }
+    if (mixCh) { if (mixOn) { next.mixed = true; delete next.line; delete next.gen; } else delete next.mixed; }
     if (gt.changed) { if (gt.tgt) next.tgt = gt.tgt; else delete next.tgt; }
     for (const [k, v] of Object.entries(ch)) {
       if (v === "") { delete next[k]; if (k === "count") { delete next.countNote; delete next.countBase; } }
@@ -1287,7 +1395,7 @@ class IsopodRoomCard extends RoomCardBase {
     s.busy = "bin";
     let msg = "";
     try {
-      if (Object.keys(ch).length || renamed || evCh || qCh || gt.changed) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, next)), ...(renamed ? { rename: newName } : {}) });
+      if (Object.keys(ch).length || renamed || evCh || qCh || mxCh || mixCh || gt.changed) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, next)), ...(renamed ? { rename: newName } : {}) });
       if (renamed) { msg += await this._renameLog(b.summary, newName); s.open = newName; }
       if (logCount != null) {
         const was = countText(cur);
@@ -1295,8 +1403,8 @@ class IsopodRoomCard extends RoomCardBase {
         msg += res.ok ? ` · Count Logged${this._countNote(newName, "Count Update", logCount)}` : ` · ⚠️ Count Not Saved: ${res.error || "unknown error"}`;
         if (!res.ok && !Object.keys(ch).length && !renamed) { this._toast(`⚠️ Count Not Saved: ${res.error || "unknown error"}`); return; }
       }
-      this._toast(`✅ Saved: ${newName}${msg}`);
-      s.editing = null; s.edBase = null;
+      this._toast(`✅ Saved: ${newName}${mixCh ? (mixOn ? " · Mixed Bin On" : " · Mixed Bin Off") : ""}${msg}`);
+      s.editing = null; s.edBase = null; s.edMixed = null;
     } catch (e) {
       this._toast(`⚠️ Not Saved: ${e.message || e}`);
     } finally { s.busy = null; this._render(); }
@@ -1315,6 +1423,12 @@ class IsopodRoomCard extends RoomCardBase {
       else if (!d.type && swap(it.summary) !== it.summary) sum = swap(it.summary);
       if (!nd && sum === it.summary) continue;
       try { await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: it.uid, ...(sum !== it.summary ? { rename: sum } : {}), ...(nd ? { description: JSON.stringify(this._stamp(I_LOG, nd)) } : {}) }); n++; } catch (e) { bad++; }
+    }
+    // the bins split from it point at the new name (a new bin given the old name later isn't their parent)
+    const bins = (await this._fresh(I_BINS)) || this._items(I_BINS);
+    for (const c of bins) {
+      const cd = parse(c.description); if (cd.parent !== from) continue;
+      try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: c.uid, description: JSON.stringify(this._stamp(I_BINS, { ...cd, parent: to })) }); } catch (e) { bad++; }
     }
     return ` · Renamed From ${from}${n ? ` · ${n} Log Entr${n === 1 ? "y" : "ies"} Moved` : ""}${bad ? ` · ⚠️ ${bad} Not Moved` : ""}`;
   }
@@ -1556,12 +1670,15 @@ class IsopodRoomCard extends RoomCardBase {
   // what is due on each of the next `days` days (overdue counts on today), for the header, reminders and a widget:
   // [{date, named: ["Misting: Rubber Ducky, Zebra", …], items: [{bin, kind, late}]}]
   dueSchedule(days = 14) {
-    const today = todayStr(), live = this._model().bins.filter((b) => !b._d.archived), out = [];
+    // (Maintenance Days on: a later day lists what the app will show as due that day if nothing is tended before, worked
+    // out as that day, so a missed care day's job comes back on the care day it rolls on to; R5 blocker 5)
+    const today = todayStr(), live = this._model().bins.filter((b) => !b._d.archived), out = [], mOn = maintOn(maintSet());
     for (let i = 0; i < days; i++) {
       const date = addDays(today, i), items = [];
       for (const b of live) for (const [k, , word] of SCHED) {
         let x = null; try { x = dueOf(b, k, today); } catch (e) { x = null; }
         if (!x) continue;
+        if (mOn && i > 0 && (x.last || k !== "mist")) { let y = null; try { y = dueOf(b, k, date); } catch (e) { y = null; } if (y && y.next === date) items.push({ bin: b.summary, kind: word, late: 0 }); continue; }
         const on = x.next <= today ? today : x.next;
         if (on === date) items.push({ bin: b.summary, kind: word, late: Math.max(0, x.late) });
       }
@@ -1601,7 +1718,7 @@ class IsopodRoomCard extends RoomCardBase {
         + (!bins.length && !logs.length ? `<div class="muted">Nothing Found For “${esc(q)}”</div>` : "");
     }
     return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">🔍 Search</div><button class="x" id="close" aria-label="Close">✕</button></div>
-      <input id="sq" type="search" placeholder="Search" value="${esc(s.sq || "")}" autocomplete="off">${body}</div></div>`;
+      <input id="sq" type="search" placeholder="Search" aria-label="Search" value="${esc(s.sq || "")}" autocomplete="off">${body}</div></div>`;
   }
   // a counted bin whose last Count Update (or its Added day) is over 90 days ago
   _noCount90(b) {
@@ -1656,6 +1773,8 @@ class IsopodRoomCard extends RoomCardBase {
     const priceRaw = r.getElementById("newprice") ? r.getElementById("newprice").value.trim().replace(/^\$/, "") : "";
     if (s.adding) return; // a second tap while it is adding
     if (!species) { this._toast("⚠️ Type The Species Name"); return; }
+    const mixed = !!s.newMixed && (r.getElementById("newkind") || {}).value !== "springtail";
+    if (!mixed && twoNames(species)) { this._refuse(NAME_ONE_LINE); return; }
     if (this._items(I_BINS).some((b) => String(b.summary || "").toLowerCase() === species.toLowerCase())) { this._toast(`⚠️ ${species} Is Already A Bin`); return; }
     const sz = readNum(sizeRaw, "count", "Starter Size"); if (sz.err) { this._toast(sz.err); return; }
     const pr = readNum(priceRaw, "money", "Starter Price"); if (pr.err) { this._toast(pr.err); return; }
@@ -1664,12 +1783,15 @@ class IsopodRoomCard extends RoomCardBase {
     if ((r.getElementById("newkind") || {}).value === "springtail") return this._addCulture(species, data, pr.v, sz.v);
     if (sz.v != null) data.starterSize = sz.v;
     if (pr.v != null) data.starterPrice = pr.v;
-    if (this._ig()) Object.assign(data, this._ig().addData(this, species));
+    if (mixed) data.mixed = true; // (a Mixed bin links no guide species)
+    else if (this._ig()) Object.assign(data, this._ig().addData(this, species));
     // the form stays open (and keeps what was typed) until Home Assistant answers; a failure leaves it there to fix
     s.adding = true; this._render();
     this._toast(`⏳ Adding ${species}…`);
     let res; try { res = await this._script("isopod_add", data); } finally { s.adding = false; }
-    if (res.ok) { if (s.modal === "add") s.modal = null; this._edKey = null; }
+    if (res.ok) { if (s.modal === "add") s.modal = null; this._edKey = null; s.newMixed = false; }
+    // (a Home Assistant whose isopod_add doesn't know `mixed` yet: the card sets it on the new bin itself)
+    if (res.ok && mixed) await this._ensureMixed(species);
     // the starter price is a purchase in Money (How Many = the starter size; the bin's count is the rough count already)
     let buyNote = "";
     if (res.ok && pr.v > 0) {
@@ -1764,7 +1886,9 @@ class IsopodRoomCard extends RoomCardBase {
   // ---------- render ----------
   _tileHtml(b, weekStart, weekEnd) {
     const d = b._d;
-    const ok = !(this._mistDue ? this._mistDue(b) : b.status !== "completed");
+    // Away Dates (Leaflitter's isoroom.js; the dashboard has none): on a trip day nothing is Due or Overdue, as on Today
+    let away = null; try { away = window.IsoRoom && window.IsoRoom.awayNow ? window.IsoRoom.awayNow() : null; } catch (e) { away = null; }
+    const ok = !!away || !(this._mistDue ? this._mistDue(b) : b.status !== "completed");
     const addedIso = iAddedIso(d.added);
     const isNew = !d.last_care && !!addedIso && addedIso >= weekStart && addedIso <= weekEnd;
     const care = d.care || {};
@@ -1777,7 +1901,7 @@ class IsopodRoomCard extends RoomCardBase {
     // alerts age out: mancae for 30 days, a count with no Count Update for 90 days says so
     const man = careIso(d.mancae);
     if (this._show("flags") && d.mancae && (!man || daysBetween(man, todayStr()) <= 30)) flagBits.push(`👶 ${esc(showDate(d.mancae))}`);
-    if (this._show("flags")) for (const k of ["protein", "calcium", "topup"]) { const x = dueOf(b, k); if (x && x.due) flagBits.push(`${{ protein: "🍤", calcium: "🦴", topup: "🍂" }[k]} ${SCHED.find((y) => y[0] === k)[2]} ${x.late > 0 ? "Overdue" : "Due"}`); }
+    if (this._show("flags") && !away) for (const k of ["protein", "calcium", "topup"]) { const x = dueOf(b, k); if (x && x.due) flagBits.push(`${{ protein: "🍤", calcium: "🦴", topup: "🍂" }[k]} ${SCHED.find((y) => y[0] === k)[2]} ${x.late > 0 ? "Overdue" : "Due"}`); }
     if (this._show("flags") && this._noCount90(b)) flagBits.push("🔢 No Count In 90d");
     const qq = this._quarantine(b);
     if (qq) { const left = daysBetween(todayStr(), qq.end); flagBits.push(left > 0 ? `🩺 Quarantine: ${left} Day${left === 1 ? "" : "s"} Left` : "🩺 Quarantine Done"); }
@@ -1789,7 +1913,7 @@ class IsopodRoomCard extends RoomCardBase {
     return `<button class="tile ${ok ? "done" : "due"}" data-open="${esc(b.summary)}">
       <div class="temoji">${cute(b.summary)}</div>
       <div class="tname">${this._binKey(b) ? this._phThumb(this._binKey(b), "tthumb", b.summary) : ""}${esc(b.summary)}</div>
-      ${this._show("status") ? `<div class="tstat">${isNew ? "🌱 New" : ok ? "🌿 Tended" : "🕯️ Needs Tending"}</div>` : ""}
+      ${this._show("status") ? `<div class="tstat">${away ? "✈️ With The Sitter" : isNew ? "🌱 New" : ok ? "🌿 Tended" : "🕯️ Needs Tending"}</div>` : ""}
       ${this._show("care") ? `<div class="tsub">${diff}</div>` : ""}
       ${flags ? `<div class="tsub">${flags}</div>` : ""}
     </button>`;
@@ -1836,9 +1960,10 @@ class IsopodRoomCard extends RoomCardBase {
     const b = s.open && bins.find((x) => x.summary === s.open);
     if (s.modal === "add") {
       modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle">
-        <div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Add A Species</div><button class="x" id="close" aria-label="Close">✕</button></div>
+        <div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Add A Colony</div><button class="x" id="close" aria-label="Close">✕</button></div>
         <label>Kind<select id="newkind"><option value="">Isopods</option><option value="springtail">Springtails (Culture)</option></select></label>
         <label>Species (As On The Bin)<input id="newname" maxlength="80" placeholder="Rubber Ducky"></label>
+        <label class="chk" style="min-height:48px"><input type="checkbox" id="newmixed" ${s.newMixed ? "checked" : ""}>Mixed Bin (Cleanup Crew)</label><div class="muted small">${esc(MIXED_HINT)}</div>
         ${this._ig() ? this._ig().addHtml(this) : ""}
         <label>Rough Count (Optional)<input id="newcount" placeholder="20, 20-30 Or 1.5k"></label>
         <div class="row2"><label>Starter Size<input id="newsize" inputmode="numeric" placeholder="Optional"></label><label>Starter Price $<input id="newprice" inputmode="decimal" placeholder="Optional"></label></div>
@@ -1890,14 +2015,14 @@ class IsopodRoomCard extends RoomCardBase {
       const statusHtml = [
         ...this._lineRow(b),
         ["Count", countText(d) || "—"],
-        ["Misted + Fed", (() => { const x = dueOf(b, "mist"), last = d.last_care ? showDate(d.last_care) : ""; return !(this._mistDue ? this._mistDue(b) : b.status !== "completed") ? `✅ ${last || "Tended"}${x ? ` · ${dueWord(x)}` : ""}` : `⏳ ${x ? dueWord(x) : "Not Yet"}${last ? ` · Last ${last}` : ""}`; })()],
-        ...(spring ? ["topup"] : ["protein", "calcium", "topup"]).map((k) => { const x = dueOf(b, k), F = SCHED.find((y) => y[0] === k)[1]; return [{ protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate" }[k], [showDate(d[F]), x ? dueWord(x) : ""].filter(Boolean).join(" · ") || "—"]; }),
+        ["Misted + Fed", (() => { const x = dueOf(b, "mist"), last = d.last_care ? showDate(d.last_care) : ""; return !(this._mistDue ? this._mistDue(b) : b.status !== "completed") ? `✅ ${last || "Tended"}${x ? ` · ${dueWordM(x)}` : ""}` : `⏳ ${x ? dueWordM(x) : "Not Yet"}${last ? ` · Last ${last}` : ""}`; })(), landsOf(d, "mist")],
+        ...(spring ? ["topup"] : ["protein", "calcium", "topup"]).map((k) => { const x = dueOf(b, k), F = SCHED.find((y) => y[0] === k)[1]; return [{ protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate" }[k], [showDate(d[F]), x ? dueWordM(x) : ""].filter(Boolean).join(" · ") || "—", landsOf(d, k)]; }),
         ...(spring ? [] : [["Mancae Seen", showDate(d.mancae) || "—"]]),
         ["Problem", d.problem || "None Logged"],
         ...(this._ig() ? this._ig().statusRows(this, b) : []),
         ...(this._noCount90(b) ? [["Count Checked", "⚠️ No Count In 90 Days"]] : []),
         ["Added", d.added || "—"],
-      ].map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("");
+      ].map(([k, v, note]) => `<div class="kv"><span>${k}</span><span>${esc(v)}${note ? ` <span class="muted small mdlands">· ${esc(note)}</span>` : ""}</span></div>`).join("");
       let careHtml;
       const noResearch = this._config && this._config.research === false;
       if (!d.care) careHtml = `<div class="note">${noResearch ? "No Care Card Yet" : "⏳ Researching Care…"}</div>`;
@@ -1911,11 +2036,11 @@ class IsopodRoomCard extends RoomCardBase {
       const bk = this._binKey(b);
       const blocksHtml = `${bk ? this._phThumb(bk, "phbanner", name) : ""}${bk ? this._ptlHtml(bk, name, d) : ""}${this._coursesHtml(b)}${this._ordersHtml(name)}${this._growthHtml(b)}${this._weeksHtml(b, weeks)}${this._ig() ? this._ig().binHtml(this, b) : ""}${this._sect("Care Card", { right: `<button class="link small" id="editcare">✏️ Edit Care</button>` })}${careHtml}`;
       const logFormHtml = `<select id="ev" aria-label="What Happened">${evOpts.map((e) => `<option value="${esc(e)}" ${e === ev ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
-        ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}">` : ""}
-        ${ev === "Split" ? `<label>Into<select id="fsplit">${bins.filter((x) => !x._d.archived && x.summary !== name).map((x) => `<option value="${esc(x.summary)}">${esc(x.summary)}${this._lineCheck(name, x.summary).block ? " · Other Line" : ""}</option>`).join("")}<option value="${I_NEW_BIN}">➕ New Bin</option></select></label><div id="fsplitwarn"></div><input id="fsplitnew" aria-label="New Bin Name" placeholder="New Bin Name, Like ${esc(this._nextBinName(name))}">` : ""}
+        ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}" aria-label="${esc(qp)}">` : ""}
+        ${ev === "Split" ? `<label>Into<select id="fsplit">${bins.filter((x) => !x._d.archived && x.summary !== name).map((x) => `<option value="${esc(x.summary)}">${esc(x.summary)}${(() => { const c = this._lineCheck(name, x.summary); return c.unsure ? " · Can't Tell" : c.block ? " · Other Line" : ""; })()}</option>`).join("")}<option value="${I_NEW_BIN}">➕ New Bin</option></select></label><div id="fsplitwarn"></div><input id="fsplitnew" maxlength="200" aria-label="New Bin Name" placeholder="New Bin Name (Blank: ${esc(this._nextBinName(name))})">` : ""}
         ${KIND_CHIPS[ev] ? `<div class="lchips" role="group" aria-label="${KIND_CHIPS[ev][0]} (Optional)">${KIND_CHIPS[ev][1].map((k, i) => `<button type="button" data-fkind="${esc(k)}" aria-pressed="false" ${i >= 4 ? 'class="fkx" style="display:none"' : ""}>${esc(k)}</button>`).join("")}${KIND_CHIPS[ev][1].length > 4 ? `<button type="button" id="fkmore" aria-expanded="false">More…</button>` : ""}</div>` : ""}
         ${FOODS[ev] ? (() => { const last = this._lastFoods(name, ev), list = [...last, ...FOODS[ev].filter((f) => !last.some((l) => l.toLowerCase() === f.toLowerCase()))].slice(0, Math.max(4, last.length)); return `<div class="lchips" role="group" aria-label="What Was Fed">${list.map((f) => `<button type="button" data-ffood="${esc(f)}" aria-pressed="${f === last[0]}" class="${f === last[0] ? "on" : ""}">${esc(f)}</button>`).join("")}</div><input id="ffood" maxlength="60" aria-label="What Was Fed" placeholder="What Was Fed (Optional)" value="${esc(last[0] || "")}">`; })() : ""}
-        <input id="fnote" placeholder="${esc(np)}">
+        <input id="fnote" placeholder="${esc(np)}" aria-label="${esc(np)}">
         ${ev === "Litter / Substrate Top-Up" && this._supplies().length ? `<label>From Supply (Optional, Takes 1 Off)<select id="fsup"><option value="">—</option>${this._supplies().map((x) => `<option value="${esc(x.uid)}">${esc(x.summary)}${this._supPrepTxt(x._d) ? ` (${esc(this._supPrepTxt(x._d))})` : ""}${x._d.qty !== "" && x._d.qty != null ? ` · ${esc(fmtCount(+x._d.qty || 0))} Left` : ""}</option>`).join("")}</select></label>` : ""}
         <input id="fdate" type="date" value="${todayStr()}" aria-label="Date">
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
@@ -2012,6 +2137,8 @@ class IsopodRoomCard extends RoomCardBase {
     r.getElementById("susave")?.addEventListener("click", () => this._saveSupply(s.supEdit ? this._supplies().find((x) => x.uid === s.supEdit) : null));
     r.getElementById("sudel")?.addEventListener("click", () => { const x = this._supplies().find((y) => y.uid === s.supEdit); if (x) this._delSupply(x); });
     r.getElementById("iorder")?.addEventListener("change", (e) => { s.iOrder = e.target.checked; });
+    r.getElementById("newmixed")?.addEventListener("change", (e) => { s.newMixed = e.target.checked; });
+    r.getElementById("ed_mixed")?.addEventListener("change", (e) => { s.edMixed = e.target.checked; this._render(); });
     r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
     r.getElementById("tendall")?.addEventListener("click", this._once("tendall", () => this._tendAll()));
     // Edit Entry: another event shows that event's boxes (drawn again; the boxes both have keep what was typed)
@@ -2019,7 +2146,7 @@ class IsopodRoomCard extends RoomCardBase {
     r.getElementById("searchbtn")?.addEventListener("click", () => { Object.assign(s, { modal: "search", open: null, editing: null, editLog: null, confirmDel: null }); this._render(); setTimeout(() => r.getElementById("sq")?.focus(), 30); });
     r.getElementById("sq")?.addEventListener("input", (e) => { s.sq = e.target.value; this._render(); });
     r.getElementById("addbtn")?.addEventListener("click", () => {
-      Object.assign(s, { modal: "add", open: null, editing: null, editLog: null });
+      Object.assign(s, { modal: "add", open: null, editing: null, editLog: null, newMixed: false });
       this._render();
       setTimeout(() => r.getElementById("newname")?.focus(), 50);
     });
@@ -2027,8 +2154,8 @@ class IsopodRoomCard extends RoomCardBase {
     if (this._ig()) this._ig().bind(this, b);
     if (!b) return;
     // Edit remembers the bin as it was when it opened (see _saveBin)
-    r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = b.summary; s.edBase = { uid: b.uid, desc: (this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description || "{}" }; this._render(); });
-    r.getElementById("edcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editing = null; s.edBase = null; this._render(); });
+    r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = b.summary; s.edMixed = null; s.edBase = { uid: b.uid, desc: (this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description || "{}" }; this._render(); });
+    r.getElementById("edcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editing = null; s.edBase = null; s.edMixed = null; this._render(); });
     r.getElementById("edsave")?.addEventListener("click", () => this._saveBin(b));
     r.getElementById("archbtn")?.addEventListener("click", () => this._archiveBin(b));
     r.querySelectorAll("[data-arrive]").forEach((el) => el.addEventListener("click", () => { s.arriving = el.dataset.arrive; this._render(); }));
@@ -2058,6 +2185,7 @@ class IsopodRoomCard extends RoomCardBase {
     const markFood = () => r.querySelectorAll("[data-ffood]").forEach((x) => { const on = !!ffood && x.dataset.ffood.toLowerCase() === ffood.value.trim().toLowerCase(); x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
     r.querySelectorAll("[data-ffood]").forEach((el) => el.addEventListener("click", () => { if (ffood) ffood.value = ffood.value.trim().toLowerCase() === el.dataset.ffood.toLowerCase() ? "" : el.dataset.ffood; markFood(); }));
     ffood?.addEventListener("input", markFood);
+    if (ffood) markFood(); // (a redraw puts back what the box held: the chips show it, Duet D2 L5)
     // Keep Lines Pure: the Into box says at once when the bin picked is another species or line
     const fsp = r.getElementById("fsplit"), fwarn = r.getElementById("fsplitwarn");
     if (fsp && fwarn) {

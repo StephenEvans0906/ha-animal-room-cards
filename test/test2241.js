@@ -42,25 +42,25 @@ const badge = (h) => { const n = h.$('.iso-nav [data-tab="today"] .nb'); return 
   // ---- Today while away ----
   await o.tab("today");
   const aw = o.$(".iso-away");
-  check(aw && /Away Until Sun, Dec 27/.test(aw.textContent) && /Mon, Dec 28/.test(aw.textContent), `Today: the Away card (${aw && aw.textContent.replace(/\s+/g, " ")})`);
+  check(aw && /Away Until Sat, Dec 26/.test(aw.textContent) && /Sun, Dec 27/.test(aw.textContent), `Today: the Away card (${aw && aw.textContent.replace(/\s+/g, " ")})`);
   check(!o.$("[data-tend]") && !o.$("[data-qlog]"), "no due lists while away");
   check(badge(o) === "0", `the Today badge is 0 (${badge(o)})`);
   check(o.$("#tendall").disabled, "Tend All has nothing to do");
-  // reminders: nothing on Dec 24-27, the day back has everything that fell due
+  // reminders: nothing on Dec 24-26 (Back, Dec 27, is the first day home: Duet D3 #10), the day back has everything that fell due
   const plan = o.w.IsoApp.remPlan(), days = plan.map((n) => n.extra.wall.slice(0, 10));
-  check(!days.some((d) => d >= "2026-12-24" && d <= "2026-12-27"), `no reminder on trip days (${days.join(",")})`);
+  check(!days.some((d) => d >= "2026-12-24" && d <= "2026-12-26"), `no reminder on trip days (${days.join(",")})`);
   const back = plan.find((n) => n.extra.wall.startsWith("2026-12-28"));
   check(back && /Rubber Ducky/.test(back.body) && /Zebra/.test(back.body), `the day back reminds about both (${back && back.body})`);
   // the widget
   await tick(600);
   const wj = o.widget[o.widget.length - 1];
-  check(wj && wj.count === 0 && (!wj.days["2026-12-26"] || wj.days["2026-12-26"].count === 0) && wj.days["2026-12-28"] && wj.days["2026-12-28"].count === 2, `widget: nothing today or on trip days; 2 on the day back (${wj && JSON.stringify({ c: wj.count, d28: wj.days["2026-12-28"] && wj.days["2026-12-28"].count })})`);
-  check(wj.days["2026-12-28"].rows.every((r) => r.late === 0), "the day back: nothing counts as days late");
+  check(wj && wj.count === 0 && (!wj.days["2026-12-26"] || wj.days["2026-12-26"].count === 0) && wj.days["2026-12-27"] && wj.days["2026-12-27"].count === 2, `widget: nothing today or on trip days; 2 on the day back (${wj && JSON.stringify({ c: wj.count, d27: wj.days["2026-12-27"] && wj.days["2026-12-27"].count })})`);
+  check(wj.days["2026-12-27"].rows.every((r) => r.late === 0), "the day back: nothing counts as days late");
 
   // ---- I'm Back (early), Undo ----
   await o.click('[data-app="awayback"]', 150);
   const s2 = JSON.parse(o.files["fishroom/sitter.json"]);
-  check(s2.to === "2026-12-23" && s2.away === true, `I'm Back ends the trip yesterday (${s2.to})`);
+  check(s2.to === "2026-12-24" && s2.away === true, `I'm Back makes today the day back (${s2.to})`);
   check(/Welcome Back: Today Shows What's Due Again/.test(o.toast()), `toast (${o.toast()})`);
   check(o.$('[data-tend="Rubber Ducky"]') && badge(o) !== "0", "Today lists what's due again");
   const wb = o.$(".iso-away");
@@ -71,7 +71,7 @@ const badge = (h) => { const n = h.$('.iso-nav [data-tab="today"] .nb'); return 
   // ---- after a trip: Welcome Back with the sitter's entries and the room ----
   const logs = [{ uid: "l1", summary: "Dec 21 · Zebra · Misted & Fed", status: "needs_action", description: JSON.stringify({ type: "event", id: "e1", date: "2026-12-21", sortKey: 1, species: "Zebra", event: "Misted & Fed", v: 1 }) }, { uid: "l2", summary: "Dec 22 · Zebra · Protein", status: "needs_action", description: JSON.stringify({ type: "event", id: "e2", date: "2026-12-22", sortKey: 2, species: "Zebra", event: "Protein", v: 1 }) }];
   const room = JSON.stringify({ v: 1, readings: [{ at: Date.parse("2026-12-21T12:00:00"), t: 71 }, { at: Date.parse("2026-12-22T12:00:00"), t: 84 }] });
-  const a = await B.boot({ files: { ...files(sitter({ from: "2026-12-19", to: "2026-12-22", away: true })), "fishroom/log.json": JSON.stringify(logs), "fishroom/room.json": room } }); await tick(300);
+  const a = await B.boot({ files: { ...files(sitter({ from: "2026-12-19", to: "2026-12-23", away: true })), "fishroom/log.json": JSON.stringify(logs), "fishroom/room.json": room } }); await tick(300);
   await a.tab("today");
   const w2 = a.$(".iso-away");
   check(w2 && /Welcome Back/.test(w2.textContent) && /2 entries logged/.test(w2.textContent) && /71°F–84°F/.test(w2.textContent), `Welcome Back: 2 entries, the room 71–84°F (${w2 && w2.textContent.replace(/\s+/g, " ")})`);
@@ -79,14 +79,14 @@ const badge = (h) => { const n = h.$('.iso-nav [data-tab="today"] .nb'); return 
   // days late count from the day back (Dec 23): Rubber Ducky was due Dec 24 anyway; widget lates never pass 1
   const p2 = a.w.IsoApp.remPlan(); check(p2.length > 0, "reminders carry on after the trip");
   await a.click('[data-app="welcomeok"]', 150);
-  check(!a.$(".iso-away") && /Welcome Back Put Away/.test(a.toast()) && JSON.parse(a.files["fishroom/room.json"]).wb === "2026-12-19..2026-12-22", `Got It puts it away for good (${a.toast()})`);
+  check(!a.$(".iso-away") && /Welcome Back Put Away/.test(a.toast()) && JSON.parse(a.files["fishroom/room.json"]).wb === "2026-12-19..2026-12-23", `Got It puts it away for good (${a.toast()})`);
   // plan(): days late after the trip count from the day back
   const P = a.w.IsoRoom.plan([{ date: "2026-12-24", items: [{ bin: "X", kind: "Misting", late: 9 }], named: [] }], "2026-12-24", { away: true, from: "2026-12-10", to: "2026-12-20" });
-  check(P[0].items[0].late === 3, `late counts from the day back (${P[0].items[0].late})`);
+  check(P[0].items[0].late === 4, `late counts from the day back, Dec 20 (${P[0].items[0].late})`);
   const P2 = a.w.IsoRoom.plan([{ date: "2026-12-24", items: [{ bin: "X", kind: "Misting", late: 9 }], named: [] }], "2026-12-24", { away: false, from: "2026-12-10", to: "2026-12-20" });
   check(P2[0].items[0].late === 9, "with the box off nothing changes");
   // ---- the backup carries `away` (in sitter) ----
   const bk = a.w.IsoApp.backupDoc();
-  check(bk.sitter.away === true && bk.room.wb === "2026-12-19..2026-12-22", "the backup has Away Dates and the Welcome Back state");
+  check(bk.sitter.away === true && bk.room.wb === "2026-12-19..2026-12-23", "the backup has Away Dates and the Welcome Back state");
   done("test2241");
 })().catch((e) => { console.log("FAIL - crashed:", e && e.stack); process.exit(1); });

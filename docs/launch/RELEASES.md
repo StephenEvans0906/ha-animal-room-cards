@@ -1,5 +1,8 @@
 # Store Releases: Rhythm And Checklist
 
+## Remind Stephen At The Next Store Release
+- **Siphon Play listing:** paste the new Full Description from `store/listing.md` into Play Console (Grow → Store presence → Main store listing). Changed 2026-12-25: the Maintenance Days line, ICP import free, and the Pro features named. Also paste the iPhone description from `store/ios/listing.md` into App Store Connect with the next iPhone version.
+
 Two tracks:
 
 | | Stephen's phone (test APKs) | Testers and customers (Google Play, App Store) |
@@ -33,7 +36,7 @@ last store build recorded in `docs/launch/releases.json` (tests, docs, CI and me
 6. Google Play (Stephen): Actions → `play` (Siphon) or `roomapps-play` (Corkbark / Leaflitter) → Run workflow on `main`
    (tick Pro for everyone only for closed testing) → download the `.aab` from the release it makes → Play Console → the track
    (Closed testing now) → Create new release → upload → paste What's New inside `<en-US>` … `</en-US>` → Send for review.
-7. App Store (Stephen, after Apple approved the previous version): Codemagic → the app's TestFlight workflow on `main` →
+7. App Store (after Apple approved the previous version): **Claude starts the TestFlight build itself** through the Codemagic API (the session's proxy adds the token for api.codemagic.io; app id 6b2d1e01831393209a709786; `POST /builds` with workflowId `siphon-testflight`, branch `main`); Stephen never needs to open Codemagic. Then Stephen:
    App Store Connect → new version → pick the build → paste What's New → Submit for review. Never while a version is in review.
 8. Tell Claude what went out (or forward the store's "approved" emails).
 9. Record it: update `docs/launch/releases.json` (version, build, commit, date, status), re-run `since-release.js`, add a line

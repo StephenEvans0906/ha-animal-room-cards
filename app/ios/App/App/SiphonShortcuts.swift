@@ -91,7 +91,7 @@ struct WhatsDueIntent: AppIntent {
 
 struct MarkDoneIntent: AppIntent {
     static var title: LocalizedStringResource = "Mark A Task Done"
-    static var description = IntentDescription("With Siphon Pro, logs the most overdue water change or feeding without opening Siphon. Siri asks first.")
+    static var description = IntentDescription("With Siphon Pro, logs the most overdue water change or feeding without opening Siphon. It asks you first.")
 
     @Parameter(title: "Task", default: .wc) var task: SiphonTask
     @Parameter(title: "Tank", description: "Leave empty for the tank where it's most overdue.") var tank: TankEntity?
@@ -101,7 +101,7 @@ struct MarkDoneIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let store = SiphonStore.shared, now = Date()
         guard let snap = store.snapshot(), !snap.outOfDate(now) else { return .result(dialog: "Open Siphon once to update it, then ask again.") }
-        guard snap.pro else { return .result(dialog: "Logging from Siri comes with Siphon Pro. Say “Log a \(task.name) in Siphon” to open the form instead.") }
+        guard snap.pro else { return .result(dialog: "Logging by voice comes with Siphon Pro. Say “Log a \(task.name) in Siphon” to open the form instead.") }
         if task == .test { return .result(dialog: "A water test needs its values. Say “Log a Water Test in Siphon” to open the form.") }
         guard let row = SiriWords.pick(snap, store.state(), now, kind: task.rawValue, tank: tank?.id) else {
             let whose = tank.map { " for \($0.name)" } ?? ""
