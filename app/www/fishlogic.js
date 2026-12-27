@@ -99,6 +99,9 @@
     const bad = one("count", "count", "Count") || one("pct", "pct", "Percent") || one("price", "money", "Price");
     if (bad) return { err: bad };
     const ty = str(a.type).toLowerCase().trim();
+    // what the forms refuse too (R7): a Sale or Purchase of 0, a Dose or Treatment with no product
+    if (["sale", "expense"].includes(ty) && a.count === 0) return { err: "Count Must Be 1 To 100,000" };
+    if (["dose", "treat"].includes(ty) && !cleanName(a.what)) return { err: ty === "dose" ? "Say Which Product" : "Say Which Medicine" };
     // the rest of what the forms check (R6): a category or cause the card can show, a unit that says something
     if (given(a.cat) && !/\p{L}/u.test(str(a.cat))) return { err: "Category Must Be A Word (Like Fish Or Food)" };
     if (given(a.cause) && !CAUSES.includes(str(a.cause).trim().toLowerCase())) return { err: `Cause Must Be One Of: ${CAUSES.join(", ")}` };
@@ -128,6 +131,7 @@
         const r = readArg(x[k], lim ? "big" : kind, label);
         if (r.err) return { err: r.err };
         if (lim && (r.v < lim[0] || r.v > lim[1])) return { err: `${label} ${r.v} Is Not Possible (${lim[0].toLocaleString("en-US")} To ${lim[1].toLocaleString("en-US")})` };
+        if (k === "amount" && ["dose", "feed", "treat"].includes(ty) && !(r.v > 0)) return { err: "Amount Must Be More Than 0, Up To 1,000,000" };
         x[k] = r.v;
       }
       a.extra = x;
@@ -138,7 +142,22 @@
   const GROUPS = ["fish", "amphibian", "invert", "shrimp", "other"]; // (the card's F_GROUPS)
   const OLD_EVERY = ["daily", "weekly", "biweekly", "fortnightly", "monthly", "quarterly"];
   // a schedule in days a list row may hold: a whole number 0-3650 (0 = no schedule), or plain words ("monthly", "30 days")
-  const okEvery = (v) => (typeof v === "number" ? Number.isInteger(v) && v >= 0 && v <= 3650 : typeof v === "string" && (OLD_EVERY.includes(v.trim().toLowerCase()) || /^(every )?\d{1,4} ?(d|days?|w|weeks?|mo|months?)?$/i.test(v.trim())));
+  // (words count as their days: "9999 months" is more than 3,650 days, R7)
+  const okEvery = (v) => { if (typeof v === "number") return Number.isInteger(v) && v >= 0 && v <= 3650; if (typeof v !== "string") return false; const t = v.trim().toLowerCase(); if (OLD_EVERY.includes(t)) return true; const m = /^(every )?(\d{1,4}) ?(d|days?|w|weeks?|mo|months?)?$/i.exec(t); return !!m && +m[2] * (/^w/.test(m[3] || "") ? 7 : /^m/.test(m[3] || "") ? 30 : 1) <= 3650; };
+  const GEAR_ACTS = ["Cleaned", "Refilled", "Replaced", "Changed", "Bulb Changed", "Checked", "Serviced", "Done"]; // (the card's GEAR_ACTS)
+  const TYPES = [...Object.keys(LABEL), "health"]; // (the card's F_LABEL)
+  // the day after `day` (YYYY-MM-DD): the forms take dates up to tomorrow (today: the later of the call's clock and this device's)
+  const nextDay = (day) => { const [y, m, d] = String(day).split("-").map(Number), t = new Date(Date.UTC(y, m - 1, d + 1)); return isNaN(t) ? "" : t.toISOString().slice(0, 10); };
+  // a real day as YYYY-MM-DD ("12/26/2026" too), or ""
+  const dayOf = (v) => { const t = str(v).trim(); let m; if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t))) { const x = `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`; return validDate(x) ? x : ""; } if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(t))) { const x = `${m[3].length === 2 ? `20${m[3]}` : m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`; return validDate(x) ? x : ""; } return ""; };
+  // what a tank holds and how tall it is, from its numbers (the app and the dashboard use the card's one size reader)
+  const tankCap = (t) => {
+    const n = (v) => (typeof v === "number" || (typeof v === "string" && /^\s*\d+(\.\d+)?\s*$/.test(v)) ? +v : null);
+    const A = typeof self !== "undefined" && self.ARC && self.ARC.rawTankGal ? self.ARC.rawTankGal : null;
+    const L = n(t.dimL), W = n(t.dimW), H = n(t.dimH), cm = t.dimUnit === "cm" ? 1 / 2.54 : 1;
+    const v = n(t.volume), gal = A ? A(t) : v > 0 ? (t.volumeUnit === "L" ? v / 3.785411784 : v) : L > 0 && W > 0 && H > 0 ? (L * W * H * cm * cm * cm) / 231 : null;
+    return { gal: gal > 0 ? Math.round(gal * 10) / 10 : null, h: H > 0 ? Math.round(H * cm * 10) / 10 : null };
+  };
   // a date a person wrote: YYYY-MM-DD, M/D/YYYY or M/D/YY that is a real day; "12/26", "13/45/2024" are not
   const realDay = (v) => {
     const t = str(v).trim(); let m;
@@ -148,10 +167,21 @@
   };
   // list rows sent by fish_tank_update (R6, the forms' rules): only a row that differs from the saved one is checked, so a
   // record's older rows ("12 adults", a row kept as typed) still save
-  const checkRows = (ch, old) => {
+  const checkRows = (ch, old, today) => {
     const was = (k) => (isObj(old) && Array.isArray(old[k]) ? old[k] : []).map((x) => JSON.stringify(x));
     const fresh = (k) => (Array.isArray(ch[k]) ? ch[k] : []).filter((x) => !was(k).includes(JSON.stringify(x)));
+    // a value the row in the same place already had (a renamed row keeps its "2 mL"): never refused (R7)
+    let cur = null;
+    const had = (k, f, v) => { const i = Array.isArray(ch[k]) ? ch[k].indexOf(cur) : -1, r = i >= 0 && isObj(old) && Array.isArray(old[k]) ? old[k][i] : null; return isObj(r) && given(r[f]) && JSON.stringify(r[f]) === JSON.stringify(v); };
     const oldRow = (k, key, v) => (isObj(old) && Array.isArray(old[k]) ? old[k] : []).find((x) => isObj(x) && str(x[key]).trim().toLowerCase() === str(v).trim().toLowerCase()) || {};
+    // two rows with one name, ignoring case ("Otos" / "otos"): refused unless the tank already had that many (R7)
+    const twice = (k, key, label) => {
+      const rows = (Array.isArray(ch[k]) ? ch[k] : []).filter((x) => isObj(x) && cleanName(x[key]));
+      const n = (a, w) => a.filter((x) => isObj(x) && nameKey(x[key]) === w).length, olds = isObj(old) && Array.isArray(old[k]) ? old[k] : [];
+      for (let i = 0; i < rows.length; i++) for (let j = 0; j < i; j++) if (nameKey(rows[i][key]) === nameKey(rows[j][key]) && n(rows, nameKey(rows[i][key])) > n(olds, nameKey(rows[i][key]))) return `"${cleanName(rows[i][key])}" is in the ${label} list twice. ${k === "livestock" ? "Put them on one row." : "Give each a different name."}`;
+      return "";
+    };
+    { const e = twice("livestock", "name", "livestock") || twice("equipmentList", "name", "equipment"); if (e) return e; }
     for (const x of fresh("livestock")) {
       if (!isObj(x)) return "A Livestock Row Must Be A Name And A Count";
       if (!cleanName(x.name)) { if (JSON.stringify(x) === JSON.stringify(oldRow("livestock", "name", x.name))) continue; return "A Livestock Row Needs A Name"; }
@@ -161,34 +191,49 @@
     }
     for (const x of fresh("doses")) {
       if (!isObj(x)) continue;
+      cur = x;
       const nm = cleanName(x.what) || "A Dose", o = oldRow("doses", "what", x.what);
-      if (given(x.amount) && x.amount !== o.amount) { const r = readArg(x.amount, "amount", `Dose Amount For ${nm}`); if (r.err) return r.err; if (!(r.v > 0)) return `Dose Amount For ${nm} Must Be More Than 0`; }
-      if (given(x.every) && x.every !== o.every && !okEvery(x.every)) return `Every (Days) For ${nm} Must Be 0 To 3,650`;
+      if (!cleanName(x.what)) return "A Dose Row Needs A Product";
+      if (given(x.amount) && x.amount !== o.amount && !had("doses", "amount", x.amount)) { const r = readArg(x.amount, "amount", `Dose Amount For ${nm}`); if (r.err) return r.err; if (!(r.v > 0)) return `Dose Amount For ${nm} Must Be More Than 0`; }
+      if (given(x.every) && x.every !== o.every && !had("doses", "every", x.every) && !okEvery(x.every)) return `Every (Days) For ${nm} Must Be 0 To 3,650`;
     }
     for (const x of fresh("equipmentList")) {
       if (!isObj(x)) continue;
+      cur = x;
       const nm = cleanName(x.name) || "A Piece Of Equipment", o = oldRow("equipmentList", "name", x.name);
-      if (given(x.every) && x.every !== o.every && !okEvery(x.every)) return `Every (Days) For ${nm} Must Be 0 To 3,650`;
-      if (given(x.last) && x.last !== o.last && !realDay(x.last)) return `Last Done For ${nm} Must Be A Date (YYYY-MM-DD)`;
+      if (!cleanName(x.name)) return "An Equipment Row Needs A Name";
+      if (given(x.every) && x.every !== o.every && !had("equipmentList", "every", x.every) && !okEvery(x.every)) return `Every (Days) For ${nm} Must Be 0 To 3,650`;
+      if (given(x.last) && x.last !== o.last && !had("equipmentList", "last", x.last) && !realDay(x.last)) return `Last Done For ${nm} Must Be A Date (YYYY-MM-DD)`;
+      // (R7) no date ahead of today (Edit Tank refuses a future Last); the button words are the card's
+      if (given(x.last) && x.last !== o.last && !had("equipmentList", "last", x.last) && dayOf(x.last) > today) return `Last Done For ${nm} Is In The Future`;
+      if (given(x.added) && x.added !== o.added && !had("equipmentList", "added", x.added) && (!dayOf(x.added) || dayOf(x.added) > today)) return `Added For ${nm} Must Be A Date Up To Today (YYYY-MM-DD)`;
+      for (const f of ["act", "act2"]) if (given(x[f]) && x[f] !== o[f] && !had("equipmentList", f, x[f]) && !GEAR_ACTS.includes(str(x[f]))) return `${f === "act" ? "Button" : "Second Button"} For ${nm} Must Be One Of: ${GEAR_ACTS.join(", ")}`;
       // (any word: older and Home Assistant records use kinds the form doesn't list, "filter"; "🐟" or "123" isn't one)
-      if (given(x.kind) && x.kind !== o.kind && !/^\p{L}[\p{L}\d _/-]{0,39}$/u.test(str(x.kind).trim())) return `Kind For ${nm} Must Be A Word (Like Canister Or Heater)`;
+      if (given(x.kind) && x.kind !== o.kind && !had("equipmentList", "kind", x.kind) && !/^\p{L}[\p{L}\d _/-]{0,39}$/u.test(str(x.kind).trim())) return `Kind For ${nm} Must Be A Word (Like Canister Or Heater)`;
     }
     for (const x of fresh("waterParams")) {
       if (!isObj(x)) continue;
+      cur = x;
       const k = str(x.k), lim = P_RANGE[k], nm = P_LABEL[k] || cleanName(x.name) || k.toUpperCase(), o = oldRow("waterParams", "k", k);
+      // a key is a short word ("ph", "c_copper"); "🐟" or nothing is refused (R7)
+      if (!/^[a-z][a-z0-9_]{0,39}$/i.test(k)) return "A Water Value Needs A Key Made Of Letters (Like ph Or c_copper)";
       for (const [f, w] of [["lo", "Min"], ["hi", "Max"]]) {
-        if (!given(x[f]) || x[f] === o[f]) continue;
+        if (!given(x[f]) || x[f] === o[f] || had("waterParams", f, x[f])) continue;
         const r = readArg(x[f], lim ? "value" : "signed", `${w} For ${nm}`);
         if (r.err && lim && /^\s*-/.test(str(x[f]))) return `${w} For ${nm} Must Be ${lim[0].toLocaleString("en-US")} To ${lim[1].toLocaleString("en-US")}`;
         if (r.err) return r.err;
         if (lim && (r.v < lim[0] || r.v > lim[1])) return `${w} For ${nm} Must Be ${lim[0].toLocaleString("en-US")} To ${lim[1].toLocaleString("en-US")}`;
       }
+      const lo = readArg(x.lo, "signed", "Min"), hi = readArg(x.hi, "signed", "Max");
+      if (given(x.lo) && given(x.hi) && !lo.err && !hi.err && lo.v > hi.v) return `${nm}: Min Is Higher Than Max`;
     }
+    // plants: each new or changed one needs an id and a name, as the card's plant list (R7)
+    for (const x of fresh("plants2")) if (!isObj(x) || x.id == null || str(x.id).trim() === "" || !cleanName(x.name)) return "Each Plant Needs An Id And A Name";
     return "";
   };
   // fish_tank_update: only the fields this call changes are checked, so a record's older text ("7 days") still saves
   const TANK_NUMS = { volume: ["size", "Volume"], dimL: ["size", "Length"], dimW: ["size", "Width"], dimH: ["size", "Height"], wcDays: ["days", "Water Change Every"], testDays: ["days", "Test Every"], topDays: ["days", "Top Off Every"], feedDays: ["days", "Feed Every"] };
-  const checkTankChanges = (ch, old) => {
+  const checkTankChanges = (ch, old, today) => {
     const out = { ...ch };
     for (const [k, [kind, label]] of Object.entries(TANK_NUMS)) {
       if (!(k in out) || JSON.stringify(out[k]) === JSON.stringify(isObj(old) ? old[k] : undefined)) continue;
@@ -207,7 +252,9 @@
     }
     if (changed("qDays")) { const r = readArg(out.qDays, "days", "Quarantine Days"); if (r.err) return { err: r.err }; out.qDays = r.v; }
     if (changed("group") && !GROUPS.includes(str(out.group).trim().toLowerCase())) return { err: "Group Must Be One Of: Fish, Amphibian, Invert, Shrimp, Other" };
-    { const e = checkRows(out, old); if (e) return { err: e }; }
+    // yes / no fields take true or false only ("yes", "abc" are refused; R7)
+    for (const [k, label] of [["archived", "Archived"], ["quarantine", "Quarantine Tank"], ["planned", "Planned"], ["maintExact", "Keep Exact Date"]]) if (changed(k) && typeof out[k] !== "boolean") return { err: `${label} Must Be True Or False` };
+    { const e = checkRows(out, old, today); if (e) return { err: e }; }
     return { ch: out };
   };
   const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -339,6 +386,11 @@
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return { result: { ok: false, error: `Date must be YYYY-MM-DD, not ${d}` }, ops: [] };
     if (!validDate(d)) return { result: { ok: false, error: `⚠️ Not A Real Date: ${d}` }, ops: [] };
     const ev = str(a.type === undefined ? "note" : a.type).toLowerCase().trim();
+    // the forms' rules (R7): a date up to tomorrow; a kind the card has
+    // (the Home Assistant copy, source "ha": the app's own forms check their dates against the phone's day themselves)
+    const lim = opts.source === "ha" ? nextDay(localDate(Math.max(Number(now) || 0, Date.now()), opts.tz)) : "";
+    if (lim && d > lim) return { result: { ok: false, error: "⚠️ That Date Is In The Future" }, ops: [] };
+    if (!TYPES.includes(ev)) return { result: { ok: false, error: `Type Must Be One Of: ${TYPES.join(", ")}` }, ops: [] };
     { const c = checkLogArgs(a); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; a = c.a; }
     const tq = str(a.tank).toLowerCase().trim();
     const tankItems = items(lists, "tanks");
@@ -347,6 +399,12 @@
     const match = tq ? pickTank(tanks.map((t) => ({ id: t.id, name: t.name, ref: t })), a.tank, true) : [];
     if (tq && match.length !== 1) return { result: { ok: false, error: tankError(a.tank, match.map((t) => t.name)) }, ops: [] };
     const t = match[0] || null;
+    // never more water than the tank holds, or a top off more than it is tall (Log Something's topCap, R7)
+    if (t && (ev === "topoff" || ev === "wc") && isObj(a.extra)) {
+      const cap = tankCap(t), x = a.extra;
+      if (cap.gal && +x.gal > cap.gal) return { result: { ok: false, error: `${ev === "wc" ? "Water Change" : "Top Off"} Can't Be More Than ${t.name} Holds (${cap.gal} gal)` }, ops: [] };
+      if (ev === "topoff" && cap.h && +x.in > cap.h) return { result: { ok: false, error: `Top Off Can't Be More Than ${t.name} Is Tall (${cap.h} in)` }, ops: [] };
+    }
     // a livestock name is saved capitalized (titleName): the livestock kinds, and a sale or purchase of animals (an animal
     // category, or the name of one of the tank's rows)
     if (given(a.what) && str(a.what).trim()) {
@@ -545,7 +603,7 @@
     const nameTaken = (name, but) => tankItems.some((i) => i !== but && (nameKey(i.summary) === nameKey(name) || nameKey((parse(i.description) || {}).name) === nameKey(name)));
     if (a.add) {
       if (cleanName(nm) === "") return { result: { ok: false, error: "Give the tank a name" }, ops: [] };
-      { const c = checkTankChanges(ch, null); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; ch = c.ch; }
+      { const c = checkTankChanges(ch, null, opts.source === "ha" ? localDate(Math.max(Number(now) || 0, Date.now()), opts.tz) : "9999-12-31"); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; ch = c.ch; }
       if (nameTaken(nm, null)) return { result: { ok: false, error: `${nm} already exists` }, ops: [] };
       // the id comes from the name; a name with no a-z or 0-9 still gets one, and no two tanks share an id
       const newId = makeTankId(tankItems, nm, now);
@@ -558,7 +616,7 @@
     if (match.length !== 1) return { result: { ok: false, error: tankError(nm, match.map((i) => i.summary)) }, ops: [] };
     const it = match[0];
     const old = parse(it.description) || {};
-    { const c = checkTankChanges(ch, old); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; ch = c.ch; }
+    { const c = checkTankChanges(ch, old, opts.source === "ha" ? localDate(Math.max(Number(now) || 0, Date.now()), opts.tz) : "9999-12-31"); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; ch = c.ch; }
     const newname = str(ch.name || it.summary).trim();
     if (ch.name && cleanName(newname) === "") return { result: { ok: false, error: "Give the tank a name" }, ops: [] };
     if (ch.name && nameTaken(newname, it)) return { result: { ok: false, error: `${newname} already exists` }, ops: [] };

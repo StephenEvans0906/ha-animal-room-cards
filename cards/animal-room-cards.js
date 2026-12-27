@@ -232,6 +232,19 @@ const txt = (v) => (typeof v === "string" ? v : typeof v === "number" && isFinit
 const numOrNull = (v) => (v == null || v === "" || typeof v === "object" || typeof v === "boolean" || !isFinite(+v) ? null : +v);
 const MAX_DAYS = 3650;
 const NOID = "~noid~"; // the stand-in id of a tank saved without one (never saved: _script swaps it first)
+// a list row's place in the saved list (not saved, not copied by a spread): Edit Tank keeps a row left as drawn exactly as saved
+const rowAt = (q, i) => Object.defineProperty(q, "_ri", { value: i, enumerable: false });
+// rows the form can't show (no name, no key, no id) go back into the saved list at their own places (R7)
+const keepHidden = (out, rawArr, hidden) => {
+  const res = [...out]; // [row, its place in the saved list or null]
+  (Array.isArray(rawArr) ? rawArr : []).forEach((x, i) => { if (!hidden(x)) return; let at = res.findIndex(([, ri]) => ri != null && ri > i); if (at < 0) at = res.length; res.splice(at, 0, [x, i]); });
+  return res.map(([x]) => x);
+};
+const startApprox = (s) => {
+  const m = /^((?:19|20)\d{2})-(0?[1-9]|1[0-2])$/.exec(s.trim()), ys = s.match(/(?<!\d)(?:19|20)\d{2}(?!\d)/g);
+  const d = m ? `${m[1]}-${m[2].padStart(2, "0")}-01` : ys && ys.length === 1 ? `${ys[0]}-01-01` : "";
+  return d && realDate(d) && d >= "1990-01-01" && d <= todayStr() ? d : "";
+};
 const cleanTank = (raw, summary) => {
   const t = { ...raw };
   t.name = txt(summary);
@@ -240,6 +253,9 @@ const cleanTank = (raw, summary) => {
   // a Started / Added date in another shape ("12/26/2025", "Dec 26, 2025", "2025-12-5") is read by the one date reader
   // (ARC.oldDate, R6), so schedules, the popup, Share, Journal and cycling all see the same day; the record keeps the text
   ["started", "added"].forEach((k) => { if (typeof t[k] === "string" && t[k] && !realDate(t[k])) { const d = oldDate(t[k]); if (d) t[k] = d; } });
+  // a Started that is only a month or a year, alone or in words ("2024-05", "2025", "Spring 2024"): schedules count from the
+  // 1st of it (R7; never "In 7d" forever). The text stays as typed and is shown as typed.
+  if (typeof t.started === "string" && t.started && !realDate(t.started)) { const y = startApprox(t.started); if (y) t._from = y; }
   // a number box saved as text ("75g" in Volume, "24 in", "about 75 gal", "75-80 gal" = 77.5): read by ARC.oldNum, the one
   // reader for old numbers (R6; the record keeps the text, test3152). oldVal is only for a water range's two ends.
   ["volume", "dimL", "dimW", "dimH"].forEach((k) => { if (t[k] != null && t[k] !== "") { const o = sizeNum(t[k]) == null && typeof t[k] === "string" ? oldNum(t[k]) : null; t[k] = sizeNum(t[k]) ?? (o > 0 ? o : ""); } });
@@ -266,10 +282,11 @@ const cleanTank = (raw, summary) => {
     if ("kind" in g) g.kind = txt(g.kind);
     if (g.every != null && g.every !== "") { const n = days(g.every); if (n) g.every = n; else if (numOrNull(g.every) === 0) g.every = 0; else delete g.every; }
     if (g.last != null) { const d = oldDate(g.last); if (d) g.last = d; else delete g.last; } // ("12/01/2026" reads as that day)
+    if (g.added != null) { const d = oldDate(g.added); if (d) g.added = d; else delete g.added; } // (R7: the one date reader too)
     return g;
   });
-  if (t.waterParams != null) t.waterParams = (Array.isArray(t.waterParams) ? t.waterParams : []).filter((x) => x && typeof x === "object" && typeof x.k === "string" && x.k).map((x) => {
-    const q = { ...x };
+  if (t.waterParams != null) t.waterParams = (Array.isArray(t.waterParams) ? t.waterParams : []).map((x, i) => [x, i]).filter(([x]) => x && typeof x === "object" && typeof x.k === "string" && x.k).map(([x, i]) => {
+    const q = rowAt({ ...x }, i);
     ["name", "unit"].forEach((k) => { if (k in q) q[k] = txt(q[k]); });
     // "20 ppm" reads as 20; a range typed in one box ("6.5-7.0") gives both ends when the other box is empty
     const rd = {}; ["lo", "hi"].forEach((k) => { if (k in q) { const n = numOrNull(q[k]), o = n == null ? oldVal(q[k]) : null; rd[k] = n != null ? { v: n } : o; } });
@@ -277,13 +294,14 @@ const cleanTank = (raw, summary) => {
     for (const k of ["lo", "hi"]) { const o = rd[k], other = k === "lo" ? "hi" : "lo"; if (o && o.lo != null && q[other] == null) q[other] = other === "lo" ? o.lo : o.hi; }
     return q;
   });
-  if (t.doses != null) t.doses = (Array.isArray(t.doses) ? t.doses : []).filter((x) => x && typeof x === "object" && txt(x.what).trim()).map((x) => {
-    const q = { ...x, what: txt(x.what) };
+  if (t.doses != null) t.doses = (Array.isArray(t.doses) ? t.doses : []).map((x, i) => [x, i]).filter(([x]) => x && typeof x === "object" && txt(x.what).trim()).map(([x, i]) => {
+    const q = rowAt({ ...x, what: txt(x.what) }, i);
     if ("unit" in q) q.unit = txt(q.unit);
     if ("every" in q) { const n = days(q.every); if (n) q.every = n; else delete q.every; }
-    if ("amount" in q) { const n = numOrNull(q.amount); if (n == null) delete q.amount; else q.amount = n; }
+    if ("amount" in q) { const n = oldNum(q.amount); if (n == null) delete q.amount; else q.amount = n; } // ("2 mL" reads as 2, R7)
     return q;
   });
+  if (t.qDays != null && t.qDays !== "") t.qDays = days(t.qDays) || ""; // ("14 days" reads as 14, R7; unreadable: the default 28)
   if (t.fastDays != null) t.fastDays = Array.isArray(t.fastDays) ? t.fastDays.filter((d) => typeof d === "string") : [];
   if (Array.isArray(t.plants2)) t.plants2 = cleanPlants(t.plants2); else delete t.plants2; // no list yet: the Plants note is offered for review
   return t;
@@ -308,7 +326,7 @@ const cleanLog = (raw) => {
   if (d.tankId != null && typeof d.tankId === "object") d.tankId = null;
   // numbers saved as text ("30%", "$12", "78°F", "7.2-7.4", "<5") read as the number they say; text that can't be read
   // is left out here (shown as no value), never written back
-  Object.keys(d).forEach((k) => { if (["count", "pct", "price", "amount", "gal", "in"].includes(k) || k.startsWith("p_")) { const n = oldNum(d[k], k === "p_temp" ? "temp" : ""); if (n == null) delete d[k]; else d[k] = n; } });
+  Object.keys(d).forEach((k) => { if (["count", "pct", "price", "fee", "days", "amount", "gal", "in"].includes(k) || k.startsWith("p_")) { const n = oldNum(d[k], k === "p_temp" ? "temp" : ""); if (n == null) delete d[k]; else d[k] = n; } });
   return d;
 };
 // a tank that couldn't be worked out at all: still listed, so the rest of the page works
@@ -679,8 +697,8 @@ const gearActSel = (x) => {
 const ROWS = {
   ls: { add: "+ Add Livestock", head: ["Name", "Count"], html: (x = {}) => `<div class="erow" data-row="ls" data-orig="${esc(x.name || "")}" data-rid="${esc((x.base && typeof x.base === "object" && x.base.rid != null) ? x.base.rid : "")}" data-sp="${esc(typeof x.species === "string" ? x.species : "")}"><input class="r-name" maxlength="200" placeholder="e.g. Cherry shrimp" value="${esc(x.name || "")}" aria-label="Livestock Name"><input class="r-count" inputmode="numeric" placeholder="?" value="${x.count == null ? "" : esc(x.count)}" aria-label="Count (Blank If Unknown)">${rowX}<label class="rf rpaid"><span class="rfl">Paid $ For These (Optional)</span><input class="r-paid" inputmode="decimal" aria-label="Paid For These (Optional)"></label></div>` },
   gear: { add: "+ Add Equipment", head: ["Name", "Kind", "Every"], html: (x = {}) => { const kind = GEAR_KINDS.includes(x.kind) ? x.kind : "canister"; return `<div class="erow" data-row="gear" data-orig="${esc(x.name || "")}">${rf("Name", `<input class="r-name" maxlength="200" placeholder="e.g. FX6" value="${esc(x.name || "")}" aria-label="Equipment Name">`)}${rf("Kind", `<select class="r-kind" aria-label="Kind">${GEAR_KINDS.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${GEAR_LABEL[k]}</option>`).join("")}</select>`)}${rf("Every", sfx(`<input class="r-every" inputmode="numeric" placeholder="${GEAR_DAYS[kind] || "Off"}" value="${x.every != null && x.every !== "" ? esc(x.every) : ""}" aria-label="Every How Many Days">`, "days"))}${rowX}<div class="gacts">${gearActSel(x)}${rf(`Last ${gearActs(x)[0]}`, `<input class="r-last" type="date" max="${todayStr()}" value="${esc(realDate(x.last) ? x.last : "")}" aria-label="Last ${gearActs(x)[0]}">`).replace('class="rf"', 'class="rf rf-last"')}</div></div>`; } },
-  wp: { add: "+ Add Water Value", head: ["Value", "Min", "Max"], html: (x = {}) => { const custom = !!x.k && !WP[x.k]; const k = custom ? "custom" : x.k || ""; return `<div class="erow" data-row="wp">${rf("Value", `<select class="r-k" aria-label="Water Value"><option value="" ${!k ? "selected" : ""} disabled>Pick A Value</option>${Object.keys(WP).map((key) => `<option value="${key}" ${key === k ? "selected" : ""}>${esc(WP[key].n)}${WP[key].u ? ` (${esc(WP[key].u)})` : ""}</option>`).join("")}<option value="custom" ${custom ? "selected" : ""}>Custom…</option></select>`)}${rf("Min", `<input class="r-lo" inputmode="decimal" placeholder="No Limit" value="${numV(dispV(x.k, x.lo))}" ${tdf(x, "lo")} aria-label="Minimum">`)}${rf("Max", `<input class="r-hi" inputmode="decimal" placeholder="No Limit" value="${numV(dispV(x.k, x.hi))}" ${tdf(x, "hi")} aria-label="Maximum">`)}${rowX}<div class="cust" ${custom ? "" : "hidden"}><input class="r-cname" maxlength="200" placeholder="Name, e.g. Copper" value="${esc(custom ? x.name || "" : "")}" aria-label="Custom Value Name"><input class="r-cunit" placeholder="Unit, e.g. ppm" value="${esc(custom ? x.unit || "" : "")}" aria-label="Custom Value Unit"></div></div>`; } },
-  dose: { add: "+ Add Dose", head: ["Product", "Amount", "Unit", "Every"], html: (x = {}) => `<div class="erow" data-row="dose">${rf("Product", `<input class="r-name" maxlength="200" placeholder="e.g. Easy Green" value="${esc(x.what || "")}" aria-label="Product">`)}${rf("Amount", `<input class="r-amt" inputmode="decimal" placeholder="—" value="${numV(x.amount)}" aria-label="Amount">`)}${rf("Unit", `<select class="r-unit" aria-label="Unit"><option value="">—</option>${DOSE_UNITS.concat(x.unit && !DOSE_UNITS.includes(x.unit) ? [x.unit] : []).map((u) => `<option value="${esc(u)}" ${u === x.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>`)}${rf("Every", sfx(`<input class="r-every" inputmode="numeric" placeholder="Off" value="${x.every ? esc(x.every) : ""}" aria-label="Every How Many Days">`, "days"))}${rowX}</div>` },
+  wp: { add: "+ Add Water Value", head: ["Value", "Min", "Max"], html: (x = {}) => { const custom = !!x.k && !WP[x.k]; const k = custom ? "custom" : x.k || ""; return `<div class="erow" data-row="wp" data-ri="${x._ri ?? ""}">${rf("Value", `<select class="r-k" aria-label="Water Value"><option value="" ${!k ? "selected" : ""} disabled>Pick A Value</option>${Object.keys(WP).map((key) => `<option value="${key}" ${key === k ? "selected" : ""}>${esc(WP[key].n)}${WP[key].u ? ` (${esc(WP[key].u)})` : ""}</option>`).join("")}<option value="custom" ${custom ? "selected" : ""}>Custom…</option></select>`)}${rf("Min", `<input class="r-lo" inputmode="decimal" placeholder="No Limit" value="${numV(dispV(x.k, x.lo))}" ${tdf(x, "lo")} aria-label="Minimum">`)}${rf("Max", `<input class="r-hi" inputmode="decimal" placeholder="No Limit" value="${numV(dispV(x.k, x.hi))}" ${tdf(x, "hi")} aria-label="Maximum">`)}${rowX}<div class="cust" ${custom ? "" : "hidden"}><input class="r-cname" maxlength="200" placeholder="Name, e.g. Copper" value="${esc(custom ? x.name || "" : "")}" aria-label="Custom Value Name"><input class="r-cunit" placeholder="Unit, e.g. ppm" value="${esc(custom ? x.unit || "" : "")}" aria-label="Custom Value Unit"></div></div>`; } },
+  dose: { add: "+ Add Dose", head: ["Product", "Amount", "Unit", "Every"], html: (x = {}) => `<div class="erow" data-row="dose" data-ri="${x._ri ?? ""}">${rf("Product", `<input class="r-name" maxlength="200" placeholder="e.g. Easy Green" value="${esc(x.what || "")}" aria-label="Product">`)}${rf("Amount", `<input class="r-amt" inputmode="decimal" placeholder="—" value="${numV(x.amount)}" aria-label="Amount">`)}${rf("Unit", `<select class="r-unit" aria-label="Unit"><option value="">—</option>${DOSE_UNITS.concat(x.unit && !DOSE_UNITS.includes(x.unit) ? [x.unit] : []).map((u) => `<option value="${esc(u)}" ${u === x.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>`)}${rf("Every", sfx(`<input class="r-every" inputmode="numeric" placeholder="Off" value="${x.every ? esc(x.every) : ""}" aria-label="Every How Many Days">`, "days"))}${rowX}</div>` },
 };
 const rowsBlock = (kind, title, items, hint = "") => `<div class="esec"><div class="elabel">${title}</div>${kind === "ls" ? `<div class="erow rhead" data-row="${kind}">${ROWS[kind].head.map((h) => `<span>${h}</span>`).join("")}</div>` : ""}<div class="erows" id="rows_${kind}">${items.map(ROWS[kind].html).join("")}</div>${hint ? `<div class="muted small">${hint}</div>` : ""}<button type="button" class="qb addrow" data-addrow="${kind}">${ROWS[kind].add}</button></div>`;
 // ---- plants: plants2 on the tank record [{id, name, cells, tags, note?, added?, gone?}] (docs/PLANTS_SPEC.md) ----
@@ -2073,7 +2091,7 @@ class FishRoomCard extends RoomCardBase {
       const lastFilter = (() => { for (let i = dated.length - 1; i >= 0; i--) { const d = dated[i]._d; if (d.type === "filter" && (!nameKey(d.what) || (!eqk.has(nameKey(d.what)) && /^(the )?filters?$/.test(nameKey(d.what))))) return dated[i]; } return null; })();
       // where every schedule counts from when nothing has been logged yet: Started, else the day the tank was added,
       // else (older tanks with neither) its first log entry, else today
-      const from0 = realDate(t.started) && t.started <= today ? t.started : realDate(t.added) && t.added <= today ? t.added : (dated[0] && realDate(dated[0]._d.date) && dated[0]._d.date <= today ? dated[0]._d.date : today);
+      const from0 = realDate(t.started) && t.started <= today ? t.started : realDate(t.added) && t.added <= today ? t.added : t._from && t._from <= today ? t._from : (dated[0] && realDate(dated[0]._d.date) && dated[0]._d.date <= today ? dated[0]._d.date : today);
       const noWc = String(t.wcDays) === "0", wcDays = noWc ? 0 : (+t.wcDays || 30);
       // Seasonal Schedules: a schedule that runs only in some months, or every N days in some (SEASON; tests 2066-2069)
       // Maintenance Days: the real due date first, then moved onto a maintenance day (MAINT; `moved` says which were)
@@ -2975,7 +2993,8 @@ class FishRoomCard extends RoomCardBase {
     if (k === "cause") return [["", "Not Set"], ...HL_CAUSES].concat(d && d.cause && !hlCause(d.cause) ? [[txt(d.cause), txt(d.cause)]] : []);
     if (k === "outcome") return [["", "Ongoing"], ["recovered", "Recovered"], ["lost", "Lost"]].concat(d && d.outcome && !["recovered", "lost"].includes(d.outcome) ? [[txt(d.outcome), txt(d.outcome)]] : []);
     if (k === "cat") return [...new Set(CATS.concat(EXP_CATS, d && d.cat ? [txt(d.cat)] : []))].filter(Boolean).map((c) => [c, window.ARC.showLabel(c)]);
-    if (k === "tankId") return [["", "General (No Tank)"]].concat(this._items(F_TANKS).map((t) => [parse(t.description).id, t.summary]).sort((a, b) => a[1].localeCompare(b[1])));
+    // an entry whose tank is gone (removed on the Home Assistant side) keeps its saved tank as an option, so a save leaves it (R7)
+    if (k === "tankId") { const o = [["", "General (No Tank)"]].concat(this._items(F_TANKS).map((t) => [parse(t.description).id, t.summary]).sort((a, b) => a[1].localeCompare(b[1]))); const id = d && d.tankId; return id != null && id !== "" && typeof id !== "object" && !o.some(([v]) => String(v) === String(id)) ? o.concat([[txt(id), `Tank Not Found (${txt(id)})`]]) : o; }
     return [];
   }
   // the stored summary matches what the scripts write: no thousands commas
@@ -3401,6 +3420,8 @@ class FishRoomCard extends RoomCardBase {
     const raw0 = isNew ? {} : parse((this._items(F_TANKS).find((x) => x.uid === t.uid) || {}).description) || {};
     if (typeof raw0.started === "string" && raw0.started !== t.started) t = { ...t, started: raw0.started }; // (the box shows the start as saved)
     const bef = (k) => { const x = raw0[k]; if (x == null || x === "" || String(x).trim() === "0" || (oldDays(x) != null && oldDays(x) > 0)) return ""; return `<div class="muted small">Saved Before: ${esc(typeof x === "object" ? JSON.stringify(x) : String(x))} (Can't Be Read; Kept Until You Change This Box)</div>`; };
+    // a Started saved as text that isn't a day: what it is read as, under the box (R7)
+    const startBef = () => { const x = raw0.started; if (typeof x !== "string" || !x.trim() || realDate(x) || oldDate(x)) return ""; const y = startApprox(x); return `<div class="muted small">Saved Before: ${esc(x)} (${y ? `Schedules Count From ${esc(window.ARC.prettyY(y))}` : "Can't Be Read As A Date; Schedules Count From The First Entry"}; Kept Until You Change This Box)</div>`; };
     const inp = (id, label, ph) => `<label>${label}<input id="ed_${id}" maxlength="200" value="${v(id)}" placeholder="${esc(ph || "")}"></label>`;
     const ta = (id, label, rows) => `<label>${label}<textarea id="ed_${id}" rows="${rows || 3}">${v(id)}</textarea></label>`;
     const oldPl = !isNew && Array.isArray(t.plants2) && String(t.plants || "").trim() !== ""; // the old free-text Plants note, once there is a plant list
@@ -3416,7 +3437,7 @@ class FishRoomCard extends RoomCardBase {
       <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (Not Set Up Yet)</label>
       ${isNew && this._cycAddHtml ? this._cycAddHtml() : ""}
       ${this._sizeHtml(t)}
-      <div id="ed_lineWrap" ${t.group === "Shrimp" || String(t.line || "").trim() ? "" : "hidden"}>${inp("line", "Strain / Line")}</div><div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>
+      <div id="ed_lineWrap" ${t.group === "Shrimp" || String(t.line || "").trim() ? "" : "hidden"}>${inp("line", "Strain / Line")}</div><div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>${startBef()}
       `)}
       ${sec("schedule", "Schedules", `
       ${window.ARC && window.ARC.APP ? `<div class="muted small" id="ed_remhint">${this._pro() ? "Due tasks show on Today. For phone notifications, turn on More → Phone Reminders." : "Due tasks show on Today. Phone notifications come with Siphon Pro."}</div>` : ""}
@@ -3463,7 +3484,7 @@ class FishRoomCard extends RoomCardBase {
       <label class="chk"><input type="checkbox" id="ed_quarantine" ${t.quarantine === true ? "checked" : ""}> Quarantine Tank</label>
       <label>Quarantine Days<input id="ed_qDays" inputmode="numeric" placeholder="28" value="${+t.qDays > 0 ? esc(t.qDays) : ""}"></label>
       ${this._sizeHtml(t)}
-      <div id="ed_lineWrap" ${t.group === "Shrimp" || String(t.line || "").trim() ? "" : "hidden"}>${inp("line", "Strain / Line")}</div><div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>
+      <div id="ed_lineWrap" ${t.group === "Shrimp" || String(t.line || "").trim() ? "" : "hidden"}>${inp("line", "Strain / Line")}</div><div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>${startBef()}
       ${rowsBlock("ls", "Livestock", t.livestock)}
       ${rowsBlock("gear", "Equipment To Maintain", t.gear)}
       ${this._spEdHtml()}
@@ -3497,13 +3518,17 @@ class FishRoomCard extends RoomCardBase {
     // Undo or a delete changed this tank after the form opened: saving now would put the old values back
     if (t && String(rawT.updated ?? "") !== String(this._edBase ?? "")) { this._refuse("This tank changed while you were editing. Close it and open it again."); return; }
     const ls = [];
-    const startAdds = [], order = []; // order: every row's name as the form lists them (kept on save)
+    const startAdds = [], order = [], savedRows = new Set(); // order: every row's name as the form lists them (kept on save)
     for (const row of rows("ls")) {
-      const name = titleName(rv(row, "r-name")), cnt = rv(row, "r-count"); // (saved capitalized: "BN pleco" → "BN Pleco")
+      let name = titleName(rv(row, "r-name")); const cnt = rv(row, "r-count"); // (saved capitalized: "BN pleco" → "BN Pleco")
       if (!name) { if (cnt) { this._refuse("A Livestock Row Has A Count But No Name"); return; } continue; }
       order.push(name);
       const isNew = !t || !row.dataset.orig; // a row added in this form (a new tank's rows are all new)
-      if (ls.some((x) => nameKey(x.name) === nameKey(name) || x.name.toLowerCase() === name.toLowerCase())) { this._refuse(`"${name}" is in the livestock list twice. Put them on one row.`); return; }
+      // two rows saved that way before ("Otos" / "otos" from the chat), both left as drawn: kept, never a reason to refuse (R7)
+      const asSaved = !isNew && untouched(row.querySelector(".r-name")) && row.dataset.orig === rv(row, "r-name");
+      const twin = (x) => nameKey(x.name) === nameKey(name) || x.name.toLowerCase() === name.toLowerCase();
+      if (asSaved && ls.some(twin) && ls.filter(twin).every((x) => savedRows.has(x))) name = row.dataset.orig; // (each keeps its exact saved name)
+      if (ls.some((x) => twin(x) && !(asSaved && savedRows.has(x) && x.name !== name))) { this._refuse(`"${name}" is in the livestock list twice. Put them on one row.`); return; }
       const c = readNum(cnt, "count", `Count For ${name}`); if (bad(c)) return;
       if (isNew && rv(row, "r-paid") && !(c.v > 0)) { this._refuse(`Paid For ${name} Needs A Count`); return; }
       // a new row with a count (a new tank, or a row added in Edit Tank): logged as Added (with what was paid), the same as
@@ -3524,6 +3549,7 @@ class FishRoomCard extends RoomCardBase {
       const cnt0 = prev && untouched(row.querySelector(".r-count")); // ("12 adults", "lots" stay as saved; no count stays none)
       if (cnt0) keepCount.add(name);
       ls.push(this._spRowOut(row, { ...(prev ? (({ renamedFrom, fresh, ...keep }) => keep)(prev) : {}), name, count: cnt0 ? prev.count : c.v, ...(was && was !== name && t ? { renamedFrom: was } : {}), ...(!was && t ? { fresh: true } : {}), ...(!was && t && r.getElementById("ed_quarantine")?.checked ? { qSince: todayStr() } : {}) })); // a blank count stays null: "not counted"
+      if (asSaved) savedRows.add(ls[ls.length - 1]);
     }
     for (const x of ls) if (x.count === undefined) delete x.count; // (a row saved with no count, left as drawn, stays with none)
     // a saved row with no name (the form can't show it) is kept exactly as it was, never removed by a save (R6)
@@ -3546,12 +3572,15 @@ class FishRoomCard extends RoomCardBase {
       const every = dx.v != null ? dx.v : GEAR_DAYS[kind], gr = { name, kind };
       if (every != null) gr.every = every;
       // the day a piece was added (a new row: today), so one never cleaned is due `every` days after that, not after the tank's start
-      if (prev && realDate(prev.added)) gr.added = prev.added; else if (!prev) gr.added = todayStr();
+      // (one saved in another shape, "12/01/2026" or "abc", stays as saved: R7)
+      if (rawG && rawG.added !== undefined) gr.added = rawG.added; else if (prev && realDate(prev.added)) gr.added = prev.added; else if (!prev) gr.added = todayStr();
       // renamed here: its Filter Clean entries take the new name in the same save (where the fish rules run here: app, dashboard)
       if (prev && prev.name !== name && this._hass && (this._hass.local || this._fishLocal("fish_tank_update"))) gr.renamedFrom = prev.name;
       // the button words: saved only when they differ from the defaults for this name and kind (act2 "" = no second button)
       const actBox = row.querySelector(".r-act");
-      if (actBox && !actBox.dataset.auto) {
+      // both button boxes left as drawn: the words as saved ("Polished" isn't one of the list's words; R7)
+      if (actBox && rawG && untouched(actBox) && untouched(row.querySelector(".r-act2"))) { if (rawG.act !== undefined) gr.act = rawG.act; if (rawG.act2 !== undefined) gr.act2 = rawG.act2; }
+      else if (actBox && !actBox.dataset.auto) {
         const a = GEAR_ACTS.includes(actBox.value) ? actBox.value : GEAR_ACT_DEFAULT(gr)[0], a2v = (row.querySelector(".r-act2") || {}).value || "";
         const a2 = GEAR_ACTS.includes(a2v) && a2v !== a ? a2v : null, d0 = GEAR_ACT_DEFAULT(gr);
         if (a !== d0[0] || a2 !== d0[1]) { gr.act = a; gr.act2 = a2 || ""; }
@@ -3579,7 +3608,9 @@ class FishRoomCard extends RoomCardBase {
       if (k0 === "custom") {
         const name = rv(row, "r-cname"); if (!name) { this._refuse("Give The Custom Water Value A Name"); return; }
         // a custom value already saved under this name keeps its key (its past test results use it)
-        const had = (Array.isArray(rawT.waterParams) ? rawT.waterParams : []).find((x) => x && x.name === name && /^c_/.test(String(x.k)));
+        // (or the row's own saved key, "ph2", while its name is unchanged: R7)
+        const rawW = Array.isArray(rawT.waterParams) ? rawT.waterParams : [], own = row.dataset.ri !== "" ? rawW[+row.dataset.ri] : null;
+        const had = (own && typeof own.k === "string" && own.k && !WP[own.k] && txt(own.name) === name ? own : null) || rawW.find((x) => x && x.name === name && /^c_/.test(String(x.k)));
         p = { k: had ? had.k : customKey(name), name, unit: rv(row, "r-cunit") };
       } else p = { k: k0 };
       const nm = wpName(p);
@@ -3601,12 +3632,14 @@ class FishRoomCard extends RoomCardBase {
         if (lim && (x.v < lim[0] || x.v > lim[1])) { const [a, b] = k0 === "temp" && TU === "C" ? [0, 49] : lim; this._refuse(`${w} For ${nm} Must Be ${a.toLocaleString("en-US")} To ${b.toLocaleString("en-US")}`); return; }
         p[kk] = x.v;
       }
-      if (rawP && [...row.querySelectorAll("input,select")].every(untouched)) { if (wps.some((x) => x.k === p.k)) { this._refuse(`${nm} Is Listed Twice`); return; } wps.push(rawP); continue; }
+      const ri = row.dataset.ri !== "" && !row.dataset.fresh ? +row.dataset.ri : null;
+      if (rawP && [...row.querySelectorAll("input,select")].every(untouched)) { if (wps.some(([x]) => x.k === p.k)) { this._refuse(`${nm} Is Listed Twice`); return; } wps.push([rawP, ri]); continue; }
       if (typeof p.lo === "number" && typeof p.hi === "number" && p.lo > p.hi) { this._refuse(`${nm}: Min Is Higher Than Max`); return; }
-      if (wps.some((x) => x.k === p.k)) { this._refuse(`${nm} Is Listed Twice`); return; }
-      wps.push(p);
+      if (wps.some(([x]) => x.k === p.k)) { this._refuse(`${nm} Is Listed Twice`); return; }
+      wps.push([p, ri]);
     }
-    fields.waterParams = wps;
+    // a saved row with no key (the form can't show it) is kept where it was (R7)
+    fields.waterParams = t ? keepHidden(wps, rawT.waterParams, (x) => !(x && typeof x === "object" && typeof x.k === "string" && x.k)) : wps.map(([x]) => x);
     if (same("ed_feedDays")) keepRaw("feedDays");
     else { const fd = readNum(g("ed_feedDays"), "days", "Feed Every (Days)"); if (bad(fd)) return; fields.feedDays = fd.v > 0 ? fd.v : ""; }
     fields.food = g("ed_food");
@@ -3616,12 +3649,17 @@ class FishRoomCard extends RoomCardBase {
       const what = rv(row, "r-name"), amt = rv(row, "r-amt");
       if (!what) { if (amt) { this._refuse("A Dose Row Has An Amount But No Product"); return; } continue; }
       // a typed amount must be more than 0 (R6); one left as drawn is read as before (an older 0 still saves)
-      const a = readNum(amt, untouched(row.querySelector(".r-amt")) ? "amount" : "pos", `Dose Amount For ${what}`); if (bad(a)) return;
-      const ev = readNum(rv(row, "r-every"), "days", `Every (Days) For ${what}`); if (bad(ev)) return;
+      // the row as saved (R7): kept exactly when nothing in it changed ("2 mL", every "weekly"), else box by box
+      const ri = t && row.dataset.ri !== "" ? +row.dataset.ri : null, rawD = ri != null && Array.isArray(rawT.doses) && rawT.doses[ri] && typeof rawT.doses[ri] === "object" ? rawT.doses[ri] : null;
+      if (rawD && [...row.querySelectorAll("input,select")].every(untouched)) { doses.push([rawD, ri]); continue; }
+      const amt0 = rawD && untouched(row.querySelector(".r-amt")), ev0 = rawD && untouched(row.querySelector(".r-every"));
+      const a = amt0 ? { v: null } : readNum(amt, "pos", `Dose Amount For ${what}`); if (bad(a)) return;
+      const ev = ev0 ? { v: null } : readNum(rv(row, "r-every"), "days", `Every (Days) For ${what}`); if (bad(ev)) return;
       const was = (Array.isArray(rawT.doses) ? rawT.doses : []).find((x) => x && x.rate && nameKey(x.what) === nameKey(what)); // a rate saved by Calculators stays
-      doses.push({ what, ...(a.v != null ? { amount: a.v } : {}), unit: rv(row, "r-unit"), ...(ev.v ? { every: ev.v } : {}), ...(was ? { rate: was.rate } : {}) });
+      doses.push([{ what, ...(amt0 ? (rawD.amount !== undefined ? { amount: rawD.amount } : {}) : a.v != null ? { amount: a.v } : {}), unit: rv(row, "r-unit"), ...(ev0 ? (rawD.every !== undefined ? { every: rawD.every } : {}) : ev.v ? { every: ev.v } : {}), ...(was ? { rate: was.rate } : {}) }, ri]);
     }
-    fields.doses = doses;
+    // a saved dose row with no product (the form can't show it) is kept where it was (R7)
+    fields.doses = t ? keepHidden(doses, rawT.doses, (x) => !(x && typeof x === "object" && txt(x.what).trim())) : doses.map(([x]) => x);
     // plants: the list as edited in the Plants section ("null": the tank has no list yet and none was made here)
     let pl = null; try { pl = JSON.parse(r.getElementById("ed_plants2")?.value || "null"); } catch (e) { pl = null; }
     // Save while the plant review is still showing keeps the reviewed list, the same as tapping Use These
@@ -3652,6 +3690,8 @@ class FishRoomCard extends RoomCardBase {
           const nm = [...new Set([...(Array.isArray(p.names) ? p.names.map(String) : []), oldName])].filter((x) => plKey(x) !== k);
           if (nm.length) p.names = nm; else delete p.names;
         }
+        // a plant nothing was changed on stays exactly as saved (no cells: [] added; R7)
+        if (w0 && plCanon(p) === plCanon(cleanPlants([w0])[0])) { list.push(w0); continue; }
         if (!w0 || plCanon(p) !== plCanon(w0)) p.upd = now;
         list.push(p);
       }
@@ -3659,6 +3699,11 @@ class FishRoomCard extends RoomCardBase {
       if (mg.merged.length) {
         list.splice(0, list.length, ...mg.list.map((p) => (mg.merged.some(([n]) => n === p.name) && Array.isArray(p.ids) ? { ...p, upd: now } : p)));
         plMerged = mg.merged.map(([n, c]) => `Merged ${c} ${n} Rows`).join(" · ");
+      }
+      // a saved plant the list can't show (no id or no name, or not a plant record) is kept where it was (R7)
+      if (Array.isArray(rawT.plants2)) {
+        const at = new Map(rawT.plants2.map((x, i) => [x && typeof x === "object" && x.id != null ? String(x.id) : null, i]));
+        list.splice(0, list.length, ...keepHidden(list.map((x) => [x, at.has(String(x.id)) ? at.get(String(x.id)) : null]), rawT.plants2, (x) => !cleanPlants([x]).length));
       }
       // a tank that never had a plant list gets one only when something is in it, or the note's plants were skipped on purpose
       if (list.length || Array.isArray(rawT.plants2) || r.getElementById("rows_pl")?.dataset.skip === "1") fields.plants2 = list;
@@ -3678,12 +3723,15 @@ class FishRoomCard extends RoomCardBase {
     const mxEl = r.getElementById("ed_maintExact");
     if (mxEl) { if (mxEl.checked) fields.maintExact = true; else if (rawT.maintExact != null) fields.maintExact = false; }
     const qOn = !!r.getElementById("ed_quarantine")?.checked;
+    // the switch and its days left as drawn: both as saved ("abc", "14 days"; R7)
+    const qSame = !!t && same("ed_quarantine") && same("ed_qDays");
     const qd = qOn ? readNum(g("ed_qDays"), "days1", "Quarantine Days") : (() => { const x = readNum(g("ed_qDays"), "days1", "Quarantine Days"); return x.err ? { v: null } : x; })();
-    if (qOn && bad(qd)) return;
+    if (qOn && !qSame && bad(qd)) return;
     // typed (or changed) without the switch: say so instead of dropping it
     const qTyped = g("ed_qDays").trim();
-    if (!qOn && qTyped && qTyped !== (t && +t.qDays > 0 ? String(t.qDays) : "")) { this._refuse("Turn On Quarantine Tank To Use Quarantine Days"); return; }
-    if (qOn) { fields.quarantine = true; fields.qDays = qd.v > 0 ? qd.v : 28; }
+    if (!qSame && !qOn && qTyped && qTyped !== (t && +t.qDays > 0 ? String(t.qDays) : "")) { this._refuse("Turn On Quarantine Tank To Use Quarantine Days"); return; }
+    if (qSame) { keepRaw("quarantine"); keepRaw("qDays"); }
+    else if (qOn) { fields.quarantine = true; fields.qDays = qd.v > 0 ? qd.v : 28; }
     else if (rawT.quarantine != null) { fields.quarantine = false; if (qd.v > 0) fields.qDays = qd.v; }
     // the switch turned on: rows with no Added / Move In entry on this tank are in quarantine from today
     if (qOn && t && rawT.quarantine !== true) {
@@ -3982,7 +4030,7 @@ class FishRoomCard extends RoomCardBase {
       const num0 = (v) => { const n = numOrNull(v) ?? oldNum(v); return n != null && n >= 0 ? n : null; };
       if (d.low != null) { const n = num0(d.low); if (n == null) delete d.low; else d.low = n; }
       if (d.expires && !realDate(d.expires)) d.expires = oldDate(d.expires) || d.expires;
-      return { ...d, uid: it.uid, name: txt(it.summary), qty: num0(d.qty) };
+      return { ...d, uid: it.uid, name: txt(it.summary), qty: num0(d.qty), ...(d.qty != null && d.qty !== "" && num0(d.qty) == null ? { qtyWas: txt(d.qty) || JSON.stringify(d.qty) } : {}) };
     });
   }
   _supMatch(what) {
@@ -4090,7 +4138,7 @@ class FishRoomCard extends RoomCardBase {
   _supForm(uid) {
     const d = uid ? this._supList().find((x) => x.uid === uid) : null; if (!d) return null;
     const m = this._model().supplies.find((x) => x.uid === uid) || {};
-    return { ...d, qty: m.qty !== undefined ? m.qty : d.qty, liquid: !!m.liquid, mlLeft: m.mlLeft, counted: !!m.counted };
+    return { ...d, qty: m.qty !== undefined ? m.qty : d.qty, qty0: d.qtyWas, liquid: !!m.liquid, mlLeft: m.mlLeft, counted: !!m.counted };
   }
   // Edit Supply: bottle (or CO2 cylinder) size, mL Left, the Running Low point in days and the reminder
   _supRunFormHtml(sup) {
@@ -4298,7 +4346,9 @@ class FishRoomCard extends RoomCardBase {
     if (!wd.length) { this._refuse("Pick At Least One Day"); return; }
     const today = todayStr(), yest = addDays(today, -1), arr0 = this._adRaw(t), lines = AUTODOSE.lines(t);
     const cur = s.adEdit && s.adEdit !== "new" ? lines.find((x) => String(x.sid || x.id) === s.adEdit) : null;
-    const fields = { what, ml: ml.v, per: per.v, wd: wd.length === 7 ? null : wd.sort() };
+    // the product box left as drawn keeps the name as saved ("easy green" from the chat is not a change; R7)
+    const whatEl = r.getElementById("ad_what"), whatSame = !!cur && !!whatEl && whatEl.value === whatEl.defaultValue && titleName(txt(cur.what)) === what;
+    const fields = { what: whatSame ? cur.what : what, ml: ml.v, per: per.v, wd: wd.length === 7 ? null : wd.sort() };
     let arr;
     if (!cur) {
       const from = g("ad_from") || today;
@@ -4590,7 +4640,7 @@ class FishRoomCard extends RoomCardBase {
     const s = this._state, v = (k) => esc(sup && sup[k] != null ? sup[k] : "");
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${sup ? `Edit ${esc(sup.name)}` : "Add A Supply"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <label>Name<input id="sp_name" maxlength="200" value="${v("name")}" placeholder="e.g. Prime, API Master Kit"></label>
-      <div class="row2"><label>On Hand<input id="sp_qty" inputmode="decimal" value="${sup && sup.qty != null ? esc(fmtNum(sup.qty)) : ""}" placeholder="e.g. 2"></label><label>Unit<input id="sp_unit" list="spunits" value="${v("unit")}" placeholder="e.g. bottles"></label></div>
+      <div class="row2"><label>On Hand<input id="sp_qty" inputmode="decimal" value="${sup && sup.qty != null ? esc(fmtNum(sup.qty)) : ""}" placeholder="e.g. 2"></label><label>Unit<input id="sp_unit" list="spunits" value="${v("unit")}" placeholder="e.g. bottles"></label></div>${sup && sup.qty == null && sup.qty0 != null && String(sup.qty0).trim() !== "" ? `<div class="muted small">Saved Before: ${esc(typeof sup.qty0 === "object" ? JSON.stringify(sup.qty0) : String(sup.qty0))} (Can't Be Read; Kept Until You Change This Box)</div>` : ""}
       <datalist id="spunits">${["bottles", "boxes", "bags", "jars", "kits", "packs", "cartridges", "pads", "tubs", "tabs", "oz", "lb"].map((u) => `<option value="${u}">`).join("")}</datalist>
       <div class="row2"><label>Low When At Or Below<input id="sp_low" inputmode="decimal" value="${v("low")}" placeholder="Optional"></label><label>Expires<input id="sp_exp" ${sup && sup.expires && !realDate(sup.expires) ? 'placeholder="MM/DD/YYYY"' : 'type="date"'} value="${v("expires")}"></label></div>
       ${this._supRunFormHtml(sup)}
