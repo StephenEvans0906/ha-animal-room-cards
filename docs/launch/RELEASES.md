@@ -1,6 +1,7 @@
 # Store Releases: Rhythm And Checklist
 
 ## Remind Stephen At The Next Store Release
+- **Next store release waits for the shared layout (Stephen, 2026-12-27):** no Siphon 1.0.2 (App Store) or new Play build until every shared-look round is done and Duet-checked. Then one release per store with the new layout, the R6-R9 fixes, Due First, the keyword pass (store/keywords-2026-12-27.md) and the corrected guide counts. Big changes in progress means no store builds in between.
 - **Siphon Play listing:** paste the new Full Description from `store/listing.md` into Play Console (Grow → Store presence → Main store listing). Changed 2026-12-25: the Maintenance Days line, ICP import free, and the Pro features named. Also paste the iPhone description from `store/ios/listing.md` into App Store Connect with the next iPhone version.
 
 Two tracks:
