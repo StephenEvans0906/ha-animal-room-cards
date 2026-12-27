@@ -315,6 +315,8 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 #applog .alog { background: var(--a-s1); border-radius: var(--r2); padding: 0 var(--sp3); }
 #applog .alog > .logline:last-child { border-bottom: 0; }
 /* the shared kit (apps/shared/appkit.js): Log's days and Today's sections are kit groups of kit rows, 16 in from the edges */
+.bsheet .k-sheet::before { display: none; } /* (Siphon's bottom sheets draw their own handle) */
+.k-full > .savebar.k-sheet-foot { margin-bottom: 0; }
 #applog .alog.k-group { padding: 0; } #applog .alog.k-group > .logline.k-row { border-bottom: 0; }
 #today > section, #today > .todayfoot { padding: 0 var(--sp4); } #today .gh.k-sect { margin: var(--sp5) var(--sp1) var(--sp2); }
 #today .k-group .task.k-row { padding-left: var(--sp4); padding-right: var(--sp1); } #today .k-group .tgkids .task.k-row { border-top: 1px solid var(--k-line); padding-left: 28px; }
@@ -1107,7 +1109,26 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     if (typeof row.scrollTo === "function") { try { row.scrollTo({ left, behavior: "smooth" }); return; } catch (e) { /* older WebView */ } }
     row.scrollLeft = left;
   }
+  // the shared app kit's sheets (apps/shared/appkit.js): every form page is .k-full (× at the left, the title, the sticky
+  // Cancel / Save footer), the bottom sheets .k-sheet; added after the draw, so the popup markup (the dashboard card's) stays
+  // as it is. (Siphon lays its own overlays out, so no .k-scrim.)
+  function kitSheets(card, r) {
+    if (!W.APPKIT) return;
+    r.querySelectorAll(".overlay > .modal").forEach((m) => {
+      const ov = m.parentElement;
+      if (ov.classList.contains("adlg") || ov.classList.contains("apptab") || m.classList.contains("tpage") || m.classList.contains("mmodal")) return;
+      m.classList.add(ov.classList.contains("bsheet") ? "k-sheet" : "k-full");
+      const h = m.querySelector(":scope > .mhead"); if (!h) return;
+      h.classList.add("k-sheet-head");
+      h.querySelector(".mtitle")?.classList.add("k-sheet-title");
+      h.querySelector(":scope > .x")?.classList.add("k-x");
+      // (the last row with a primary button and at most three buttons: Cancel / Save)
+      const rows = [...m.querySelectorAll(".savebar, .row2")].filter((x) => !x.closest(".logedit") && x.querySelector("button.primary:not(.alt)") && x.querySelectorAll("button").length <= 3);
+      if (rows.length) rows[rows.length - 1].classList.add("k-sheet-foot");
+    });
+  }
   function multiBind(card, r, s) {
+    kitSheets(card, r);
     logBind(card, r, s); // (the Log tab's chips and Show More)
     // several tanks at once: the toggle, the checkboxes, Select All / Clear, Find, and the one-value form
     r.getElementById("logmulti")?.addEventListener("click", () => { s.logMulti = !s.logMulti; s.logMk = null; s.logSel = s.logMulti ? (s.logTank ? [s.logTank] : []) : s.logSel; card._render(); card._appFocus = "#logmulti"; card._appDoFocus(); });

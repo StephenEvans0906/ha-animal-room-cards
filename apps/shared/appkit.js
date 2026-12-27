@@ -153,7 +153,48 @@ button.k-row-main { align-self: stretch; min-height: 48px; cursor: pointer; }
 .k-chip:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }
 .k-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }`;
 
-  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS;
+  // ---------- sheets (step 7): Siphon's full screen for long forms (Add / Edit: × at the left, the title, the page's
+  // background) and its bottom sheet for short ones (top corners 28, a grab handle, × at the right), both with Corkbark's
+  // sticky footer (Cancel + the primary pill); labels 14, boxes 48 with 16px text. .k-scrim is the dim layer an app's
+  // sheet sits in (an app that lays its own out, Siphon, leaves it off); --k-sheet-b lifts a bottom sheet above a toast.
+  // Fold and tablet (840 and wider) keep a centered dialog (AGENTS.md "Fold and tablet").
+  const SHEET = `
+.k-scrim, div.k-scrim { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; box-sizing: border-box;
+  margin: 0; padding: calc(var(--k-it) + var(--k-sp2)) var(--ir, 0px) var(--k-sheet-b, 0px) var(--il, 0px); background: rgba(0,0,0,.62); overflow: hidden; backdrop-filter: none; }
+.k-scrim:has(> .k-full) { padding: 0 var(--ir, 0px) 0 var(--il, 0px); background: var(--k-bg); overflow-y: auto; overscroll-behavior: contain; justify-content: flex-start; }
+.k-sheet, div.k-sheet { position: relative; box-sizing: border-box; width: 100%; max-width: 640px; max-height: 100%; margin: auto auto 0; padding: 0 var(--k-sp4) calc(var(--k-sp4) + var(--k-ib));
+  overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: var(--k-r4) var(--k-r4) 0 0; background: var(--k-surface); color: var(--k-ink); box-shadow: 0 -8px 24px rgba(0,0,0,.4); --k-sheet-bg: var(--k-surface); }
+.k-sheet::before { content: ""; display: block; width: 32px; height: 4px; margin: 10px auto 2px; border-radius: 2px; background: var(--k-muted); opacity: .5; }
+.k-full, div.k-full { position: relative; box-sizing: border-box; width: 100%; max-width: none; min-height: 100%; max-height: none; margin: 0; padding: 0 var(--k-sp4) 0;
+  border: 0; border-radius: 0; background: var(--k-bg); color: var(--k-ink); box-shadow: none; overflow: visible; --k-sheet-bg: var(--k-bg); }
+.k-sheet .k-grab, .k-full .k-grab { display: none; }
+.k-sheet-head, div.k-sheet-head { display: flex; align-items: center; flex-wrap: nowrap; gap: var(--k-sp1); box-sizing: border-box; min-height: 56px; margin: 0 0 var(--k-sp2); padding: 0; background: var(--k-sheet-bg); }
+.k-full > .k-sheet-head { position: sticky; top: 0; z-index: 6; min-height: calc(var(--k-barh) + var(--k-it)); margin: 0 calc(-1 * var(--k-sp4)) var(--k-sp2); padding: var(--k-it) var(--k-sp4) 0 var(--k-sp1); }
+.k-sheet-title, .k-sheet-head .k-sheet-title, h2.k-sheet-title { flex: 1 1 0; min-width: 0; margin: 0; padding: 0; font: var(--k-display-weight, 600) var(--k-fs-t)/1.25 var(--k-font-display); color: var(--k-title); letter-spacing: 0; overflow-wrap: break-word; }
+.k-sheet-title:focus { outline: none; }
+.k-x, button.k-x { display: grid; place-items: center; flex: 0 0 var(--k-tap); box-sizing: border-box; width: var(--k-tap); height: var(--k-tap); min-width: var(--k-tap); min-height: var(--k-tap); margin: 0; padding: 0;
+  border: 0; border-radius: var(--k-r3); background: transparent; color: var(--k-ink); font: 400 22px/1 var(--k-font-body); box-shadow: none; cursor: pointer; }
+.k-x .k-svg, .k-x svg { width: 24px; height: 24px; }
+.k-x:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -2px; }
+.k-full > .k-sheet-head > .k-x { order: -1; }
+.k-sheet .k-sheet-head > .k-x { order: 9; }
+.k-sheet-foot, div.k-sheet-foot { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: nowrap; gap: var(--k-sp3); box-sizing: border-box; margin: var(--k-sp4) calc(-1 * var(--k-sp4)) 0;
+  padding: var(--k-sp3) var(--k-sp4) calc(var(--k-sp3) + var(--k-ib)); background: var(--k-sheet-bg); border-top: 1px solid var(--k-line); }
+.k-sheet .k-sheet-foot { bottom: calc(-1 * (var(--k-sp4) + var(--k-ib))); margin-bottom: calc(-1 * (var(--k-sp4) + var(--k-ib))); } /* (to the sheet's very bottom edge, over its padding) */
+.k-sheet-foot > button, .k-sheet-foot > .k-btn { flex: 1 1 0; min-width: 0; min-height: var(--k-tap); margin: 0; }
+.k-sheet-foot > .k-btn.pri, .k-sheet-foot > button.k-btn.pri { flex: 1.4 1 0; }
+:is(.k-sheet, .k-full) label { font-size: var(--k-fs-l); font-weight: 600; line-height: 1.3; }
+:is(.k-sheet, .k-full) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) { box-sizing: border-box; min-height: var(--k-tap); border-radius: var(--k-r1); font-size: var(--k-fs-b); }
+@media (min-width: 840px) {
+  .k-scrim, .k-scrim:has(> .k-full) { justify-content: center; align-items: center; padding: calc(var(--k-it) + var(--k-sp5)) calc(var(--ir, 0px) + var(--k-sp5)) calc(var(--k-ib) + var(--k-sp5)) calc(var(--il, 0px) + var(--k-sp5)); background: rgba(0,0,0,.62); overflow: hidden; }
+  .k-sheet, .k-full { width: 100%; max-width: 560px; max-height: 100%; min-height: 0; margin: auto; overflow-y: auto; border-radius: var(--k-r4); border: 1px solid var(--k-line); padding-bottom: var(--k-sp4); }
+  .k-full { max-width: 720px; background: var(--k-surface); --k-sheet-bg: var(--k-surface); }
+  .k-sheet::before { visibility: hidden; }
+  .k-full > .k-sheet-head { min-height: 64px; padding-top: 0; }
+  .k-sheet-foot { padding-bottom: var(--k-sp3); } .k-sheet .k-sheet-foot { bottom: calc(-1 * var(--k-sp4)); margin-bottom: calc(-1 * var(--k-sp4)); }
+}`;
+
+  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET;
 
   // ---------- line icons (24 × 24, stroked in currentColor) ----------
   const P = {

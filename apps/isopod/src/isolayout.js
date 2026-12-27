@@ -166,8 +166,13 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 /* the card's popups float in the middle of the screen, with or without the keyboard (a bottom sheet jumped to the bottom
    when the keyboard closed), clear of the status bar, the gesture bar and the toast; a long one scrolls inside itself */
 .overlay { align-items: center; padding: calc(var(--it, 0px) + 12px) 12px calc(max(var(--arc-overlay-bottom, 0px), var(--ib, 0px)) + 12px); bottom: 0; overflow: hidden; z-index: 30; box-sizing: border-box; }
-.modal, .modal.small { max-width: 640px; width: 100%; box-sizing: border-box; border-radius: 22px; padding: 14px 16px 20px; margin: 0 auto; min-width: 0; background: linear-gradient(170deg, #2e1f14, #140b06); }
-.modal { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.modal:not(.k-sheet):not(.k-full), .modal.small:not(.k-sheet):not(.k-full) { max-width: 640px; width: 100%; box-sizing: border-box; border-radius: 22px; padding: 14px 16px 20px; margin: 0 auto; min-width: 0; background: linear-gradient(170deg, #2e1f14, #140b06); }
+.modal:not(.k-full) { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+/* the shared kit's sheets: a bottom sheet ends above the toast (--arc-overlay-bottom) */
+.overlay.k-scrim { --k-sheet-b: var(--arc-overlay-bottom, 0px); }
+.overlay.k-scrim:has(> .k-full) { padding-bottom: var(--arc-overlay-bottom, 0px); }
+.modal.k-full { display: flex; flex-direction: column; } .modal.k-full > .k-sheet-foot { margin-top: auto; } /* (a short form's Cancel / Add still at the bottom) */
+.k-sheet-foot > button.primary { flex: 1 1 0; } .k-sheet-foot > button.primary:not(.alt) { flex: 1.4 1 0; }
 .modal input, .modal select, .modal textarea { min-height: 48px; font-size: 16px; max-width: 100%; box-sizing: border-box; }
 .modal button.primary { min-height: 48px; }
 .modal .x { min-width: 48px; min-height: 48px; }
@@ -498,6 +503,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // the shared app kit (lib/appkit.js): the card's own popups get its 48px pills (primary / alt = secondary); the class is
     // added after the draw, so the popup markup (the dashboard card's) stays as it is
     if (W.APPKIT) r.querySelectorAll(".overlay button.primary").forEach((b) => b.classList.add("k-btn", b.classList.contains("alt") ? "sec" : "pri"));
+    if (W.APPKIT) kitSheets(card, r, s);
     if (ARC.photoTL && r.getElementById("isophsize")) ARC.photoTL.sizeNote(r.getElementById("isophsize")); // (Photo Timeline: what the photos add to a backup)
     // a colony opened from the Log sheet closes the sheet
     if (s.open && s.isoSheet) s.isoSheet = false;
@@ -576,6 +582,29 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     /*@end-test*/
   }
 
+  // the shared app kit's sheets (lib/appkit.js .k-scrim / .k-sheet / .k-full), added after the draw so the card's popup markup
+  // (the dashboard's) stays as it is: Add A Colony and Edit Bin full screen, every other popup a bottom sheet; the head's title
+  // and ×; Cancel + the primary pill as a sticky footer (Add A Colony gets a Cancel beside Add, as its × does)
+  function kitSheets(card, r, s) {
+    const Kt = K();
+    r.querySelectorAll(".overlay").forEach((ov) => {
+      const m = ov.querySelector(":scope > .modal"); if (!m) return;
+      const full = ov.id === "ov" && (s.modal === "add" || !!s.editing);
+      ov.classList.add("k-scrim"); m.classList.add(full ? "k-full" : "k-sheet");
+      const h = m.querySelector(":scope > .mhead"); if (!h) return;
+      h.classList.add("k-sheet-head");
+      const t = h.querySelector(".mtitle"); if (t) t.classList.add("k-sheet-title");
+      const x = h.querySelector(".x"); if (x && !x.classList.contains("k-x")) { x.classList.add("k-x"); x.innerHTML = Kt.icon("close"); }
+      const save = m.querySelector("#edsave, #addgo, #bsave, #ssave");
+      let foot = save && save.parentElement !== m ? save.parentElement : null;
+      if (save && !foot) { foot = document.createElement("div"); foot.className = "row2"; save.before(foot); foot.appendChild(save); }
+      if (save && save.id === "addgo" && foot && !foot.querySelector("#addcancel")) {
+        const c = document.createElement("button"); c.type = "button"; c.id = "addcancel"; c.className = "primary alt k-btn sec"; c.textContent = "Cancel";
+        c.addEventListener("click", () => r.getElementById("close")?.click()); foot.insertBefore(c, save); save.classList.remove("wide");
+      }
+      if (foot && foot.querySelectorAll("button").length >= 2 && foot.querySelectorAll("button").length <= 3) foot.classList.add("k-sheet-foot");
+    });
+  }
   // an entry edited in the Log tab (not in a popup, so the card's own check doesn't see it): leaving it says so if anything typed is dropped
   function editTyped(card) {
     const box = card.shadowRoot.querySelector(".logedit");

@@ -1140,12 +1140,24 @@
   // TalkBack: while a sheet is open the page behind is inert (focus stays in the sheet); closing it puts focus back on
   // the button that opened it (or the same button drawn again), else the screen's title
   let opener = null;
+  // the shared app kit's sheets (apps/shared/appkit.js): Add / Edit An Animal full screen, every other sheet a bottom sheet;
+  // the head's title and ×, the last row of buttons a sticky footer (Cancel + the primary pill), chip rows kit chips
+  const FULL_SHEETS = ["animal"];
+  function kitSheet(html) {
+    const K = W.APPKIT; if (!K) return html;
+    let out = K.chips(html, ["fchips", "pick"]).replace(/<span class="cnt">/g, '<span class="cnt k-chip-n">')
+      .replace('<div class="sh"><h2 id="shtitle" tabindex="-1">', '<div class="sh k-sheet-head"><h2 id="shtitle" class="k-sheet-title" tabindex="-1">')
+      .replace('<button type="button" class="tbtn icon" data-act="close" aria-label="Close">✕</button>', `<button type="button" class="tbtn k-x" data-act="close" aria-label="Close">${K.icon("close")}</button>`);
+    const i = out.lastIndexOf('<div class="acts');
+    if (i >= 0) out = out.slice(0, i) + '<div class="k-sheet-foot acts' + out.slice(i + '<div class="acts'.length);
+    return out;
+  }
   function openSheet(kind, data = {}) {
     const ae = D.activeElement; if (!ui.sheet && ae && ae !== D.body && !$("sheethost").contains(ae)) opener = { el: ae, act: ae.dataset && ae.dataset.act, id: ae.dataset && ae.dataset.id };
     $("app").inert = true;
     ui.sheet = { kind, ...data };
-    const html = sheetHtml(ui.sheet);
-    $("sheethost").innerHTML = `<div class="overlay" data-act="sheetbg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shtitle"><div class="grab" aria-hidden="true"></div>${html}</div></div>`;
+    const html = kitSheet(sheetHtml(ui.sheet)), K = W.APPKIT, full = K && FULL_SHEETS.includes(kind);
+    $("sheethost").innerHTML = `<div class="overlay${K ? " k-scrim" : ""}" data-act="sheetbg"><div class="sheet${K ? (full ? " k-full" : " k-sheet") : ""}" role="dialog" aria-modal="true" aria-labelledby="shtitle"><div class="grab${K ? " k-grab" : ""}" aria-hidden="true"></div>${html}</div></div>`;
     const first = $("sheethost").querySelector("[autofocus]") || $("shtitle"); if (first) first.focus({ preventScroll: true });
     bindSheet();
     // a redraw of the same form (a Kind / Type pick) passes keepInit: what it showed when it first opened still counts

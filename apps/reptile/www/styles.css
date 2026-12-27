@@ -383,3 +383,12 @@ main .card .acts .btn { flex: 1 1 9rem; }
 .trow.k-row { margin: 0; border-left: 0; flex-wrap: nowrap; } .k-group > .lrow.k-row { border-bottom: 0; }
 .mlist.k-group .k-row-av { font-size: 1.3rem; }
 .lrow.k-row { flex-wrap: nowrap; }
+/* the shared kit's sheets (step 7): a bottom sheet ends above the toast (--toasth), a full-screen one keeps its footer clear of it */
+.overlay.k-scrim { --k-sheet-b: var(--toasth, 0px); }
+.overlay.k-scrim:has(> .k-full) { padding-bottom: var(--toasth, 0px); }
+.sheet.k-full .acts.stick, .sheet .k-sheet-foot.acts { margin-top: 18px; }
+.k-sheet-foot.acts .btn { flex: 1 1 0; }
+.k-sheet-foot.acts .btn.acc { flex: 1.4 1 0; }
+.sheet .k-sheet-foot.acts, .sheet .k-sheet-foot.acts.stick { position: sticky; bottom: 0; display: flex; flex-wrap: nowrap; gap: var(--k-sp3); margin: var(--k-sp4) calc(-1 * var(--k-sp4)) 0; padding: var(--k-sp3) var(--k-sp4) calc(var(--k-sp3) + var(--k-ib)); background: var(--k-sheet-bg); }
+.sheet.k-sheet .k-sheet-foot.acts { bottom: calc(-1 * (var(--k-sp4) + var(--k-ib))); margin-bottom: calc(-1 * (var(--k-sp4) + var(--k-ib))); }
+@media (min-width: 840px) { .sheet.k-sheet .k-sheet-foot.acts { bottom: calc(-1 * var(--k-sp4)); margin-bottom: calc(-1 * var(--k-sp4)); } .sheet .k-sheet-foot.acts { padding-bottom: var(--k-sp3); } }
