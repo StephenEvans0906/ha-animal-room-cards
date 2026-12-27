@@ -366,9 +366,14 @@
 
   // ---------- screens ----------
   function appbar(title, acts = "", back = false, lead = "") {
-    return `<header class="appbar">${back ? `<button type="button" class="tbtn icon" data-act="back" aria-label="Back">←</button>` : ""}${lead}<h1 id="ptitle" tabindex="-1">${esc(title)}</h1><div class="acts">${acts}</div></header>`;
+    // the shared app kit's header (apps/shared/appkit.js): the logo on every main tab, the title in Georgia, round icon-only
+    // buttons (tonal on a main tab), a soft shadow under it
+    const K = W.APPKIT;
+    if (K) { acts = K.hbtns(acts, { tonal: !back, drop: ["acc", "icon"] }); if (!back && !lead) lead = logo; }
+    const bk = back ? (K ? `<button type="button" class="k-hbtn tbtn" data-act="back" aria-label="Back" style="margin-left:-8px">${K.icon("back")}</button>` : `<button type="button" class="tbtn icon" data-act="back" aria-label="Back">←</button>`) : "";
+    return `<header class="appbar${K ? " k-bar" : ""}">${bk}${lead}<h1 id="ptitle" tabindex="-1"${K ? ' class="k-title"' : ""}>${esc(title)}</h1><div class="acts">${acts}</div></header>`;
   }
-  const logo = `<img class="logo" src="img/corkbark.png" alt="" aria-hidden="true">`;
+  const logo = `<img class="logo k-bar-logo" src="img/corkbark.png" alt="" aria-hidden="true">`;
   function animalCard(a) {
     const chips = [
       a.lastW && a.trackWeight ? `<span class="chip">⚖️ ${esc(M.fmtWeight(a.lastW.g))}</span>` : "",

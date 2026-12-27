@@ -26,6 +26,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .appbar .tbtn.icon + h1 { min-width: 0; }
 .appbar h1:focus { outline: none; }
 .appbar .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.appbar.k-bar .acts { flex-wrap: nowrap; gap: var(--k-sp1); } /* (the kit's round buttons: one row, 4 apart) */
 .tbtn { min-height: 48px; min-width: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-weight: 600; font-size: .95rem; }
 .tbtn.icon { padding: 0; font-size: 1.2rem; }
 .tbtn.acc { background: var(--accent); border-color: var(--accent); color: #1f1004; }
@@ -197,7 +198,7 @@ svg.chart { width: 100%; height: auto; display: block; }
 .lrow .lacts { display: flex; align-items: center; gap: 8px; flex: none; margin-left: auto; }
 
 /* polish (Dec 2026): the app icon in the top bar, the Animals summary and type sections, the studio row */
-.appbar .logo { width: 34px; height: 34px; border-radius: 9px; flex: none; box-shadow: 0 1px 0 rgba(255,255,255,.06), 0 2px 8px rgba(0,0,0,.4); }
+.appbar .logo:not(.k-bar-logo) { width: 34px; height: 34px; border-radius: 9px; flex: none; box-shadow: 0 1px 0 rgba(255,255,255,.06), 0 2px 8px rgba(0,0,0,.4); }
 .summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; width: 100%; min-height: 52px; margin: 2px 0 10px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--line);
   background: radial-gradient(120% 140% at 0% 0%, #1d4529 0%, #0e2214 55%, #0a180e 100%); text-align: left; font-size: .95rem; color: #9bb6a3; /* 4.97:1 on the lightest corner (--soft was 4.25) */ }
 .summary b { color: var(--ink); font-size: 1.15rem; margin-right: 3px; font-variant-numeric: tabular-nums; }

@@ -63,7 +63,23 @@
 .k-fab .k-svg, .k-fab svg { width: 24px; height: 24px; flex: none; }
 .k-btn:focus-visible, .k-ibtn:focus-visible, .k-fab:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }`;
 
-  const css = FIXED + TOAST + BTN;
+  // ---------- header (step 4): the app's logo + its title in its own display font, round icon-only buttons on a tonal fill;
+  // 64 + the status bar; no hard line under it, a soft shadow instead. A heading the app moves focus to shows no ring.
+  const BAR = `
+.k-bar { display: flex; align-items: center; gap: var(--k-sp1); box-sizing: border-box; min-height: calc(var(--k-barh) + var(--k-it));
+  padding-top: var(--k-it); padding-bottom: 0; padding-left: calc(var(--k-sp4) + var(--il, 0px)); padding-right: calc(var(--k-sp2) + var(--ir, 0px));
+  background: var(--k-bg); border: 0; border-bottom: 0; box-shadow: 0 6px 14px -6px rgba(0,0,0,.65); flex-wrap: nowrap; }
+.k-bar-logo { width: 36px; height: 36px; flex: none; border-radius: 10px; margin: 0 var(--k-sp2) 0 0; box-shadow: 0 1px 6px rgba(0,0,0,.5); object-fit: cover; }
+.k-title, h1.k-title { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; font: var(--k-display-weight, 600) var(--k-fs-t)/1.2 var(--k-font-display); letter-spacing: 0; color: var(--k-title); overflow-wrap: break-word; }
+.k-title:focus, .k-title:focus-visible { outline: none; }
+.k-hbtn, button.k-hbtn { display: grid; place-items: center; box-sizing: border-box; width: var(--k-tap); height: var(--k-tap); min-width: var(--k-tap); min-height: var(--k-tap); flex: 0 0 var(--k-tap);
+  margin: 0; padding: 0; border: 0; border-radius: var(--k-r3); background: transparent; color: var(--k-ink); font: 600 16px/1 var(--k-font-body); box-shadow: none; cursor: pointer; }
+.k-hbtn.tonal, button.k-hbtn.tonal { background: var(--k-surface-2); }
+.k-hbtn:disabled { opacity: .45; }
+.k-hbtn .k-svg, .k-hbtn svg { width: 24px; height: 24px; }
+.k-hbtn:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }`;
+
+  const css = FIXED + TOAST + BTN + BAR;
 
   // ---------- line icons (24 × 24, stroked in currentColor) ----------
   const P = {
@@ -82,6 +98,11 @@
     lizard: '<ellipse cx="12" cy="5.2" rx="2.2" ry="2.4"/><path d="M12 7.6c-1.8 0-2.6 1.6-2.6 4s.8 4.6 2.6 4.6 2.6-2.2 2.6-4.6-.8-4-2.6-4z"/><path d="M12 16.2c0 2.6 1.2 3.8 3 4.3"/><path d="M9.7 9.6 6.5 8.4 5.6 6.5M14.3 9.6l3.2-1.2.9-1.9M9.8 14.4l-3 1.4-.6 2M14.2 14.4l3 1.4.6 2"/>',
     isopod: '<ellipse cx="12" cy="12.5" rx="5.6" ry="7.5"/><path d="M6.6 10h10.8M6.4 13h11.2M6.8 16h10.4M10 5.4 8.2 3M14 5.4 15.8 3"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
+    drop: '<path d="M12 3.2c3.6 4.3 6 7.7 6 10.6a6 6 0 0 1-12 0c0-2.9 2.4-6.3 6-10.6z"/>',
+    print: '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14.5h10V21H7z"/>',
+    share: '<circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="M8.7 10.8l6.6-4M8.7 13.2l6.6 4"/>',
     camera: '<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/>',
   };
   const icon = (name, size = 24) => P[name] ? `<svg class="k-svg" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[name]}</svg>` : "";
@@ -117,6 +138,26 @@
   // the + Log button's face: the plus line icon and the word
   const fab = (word = "Log") => `${icon("plus", 24)}<span class="k-fab-l">${word}</span>`;
 
-  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, fab, ICONS: P };
+  // a header's buttons ("🔍", "➕ Animal", "🌱 Add", "⋯"...): round icon-only .k-hbtn (tonal on a main tab), the words kept
+  // as the button's aria-label. A button whose emoji has no line icon here keeps its words. drop: classes to take off (an
+  // app's own header-button classes whose colors would win over the kit's).
+  const EMO = { "🔍": "search", "➕": "plus", "＋": "plus", "✏️": "edit", "⋯": "dots", "…": "dots", "📸": "camera", "📷": "camera", "🧾": "receipt", "💵": "cash", "💧": "drop", "🌱": "plus", "←": "back", "✕": "close", "🖨️": "print", "📤": "share" };
+  const unq = (t) => String(t).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const q = (t) => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function hbtns(html, { tonal = true, drop = [] } = {}) {
+    return String(html).replace(/<button\b([^>]*)>([\s\S]*?)<\/button>/g, (m, attrs, inner) => {
+      if (/<svg\b/.test(inner)) return m;
+      const text = unq(inner.replace(/<[^>]*>/g, "")).trim(), em = Object.keys(EMO).find((e) => text.startsWith(e));
+      if (!em) return m;
+      const words = text.slice(em.length).trim();
+      let a = attrs.replace(/\bclass="([^"]*)"/, (x, c) => `class="${["k-hbtn", ...(tonal ? ["tonal"] : []), ...c.split(/\s+/).filter((k) => k && !drop.includes(k))].join(" ")}"`);
+      if (!/\bclass="/.test(a)) a += ` class="k-hbtn${tonal ? " tonal" : ""}"`;
+      const plus = EMO[em] === "plus", label = plus && words === "Log" ? "Log Something" : plus && words && !/^(Add|Log)\b/.test(words) ? `Add ${words}` : words;
+      if (!/\baria-label="/.test(a) && label) a += ` aria-label="${q(label)}"`;
+      return `<button${a}>${icon(EMO[em])}</button>`;
+    });
+  }
+
+  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, fab, hbtns, ICONS: P };
   if (W.document) mount(W.document);
 })();

@@ -163,6 +163,8 @@ flows.corkbark = async (run, h) => {
   await step(run, "restore (replace)", async () => {
     await tab("animals"); await h.tap(act("addanimal")); await h.fill("#a_name", "Extra"); await save(); must((await animals()).includes("Extra"), "Extra not added");
     await tab("more"); await h.tap(act("more:backup"));
+    // (the "Extra" toast sits just above where + Log would be, over Restore: tapped away first, as a person would)
+    await h.page.evaluate(() => { const t = document.getElementById("toastmsg"); if (t && !document.getElementById("toast").classList.contains("hidden")) t.click(); });
     const [fc] = await Promise.all([h.page.waitForEvent("filechooser", { timeout: 4000 }), h.page.locator(act("import")).click()]);
     await fc.setFiles({ name: backup.name, mimeType: "application/json", buffer: backup.data }); await sleep(600);
     await save(); must((await animals()) === "Noodle", "after restore: " + (await animals())); must((await logs()).includes("weight:475:first"), "log lost"); return h.toast();

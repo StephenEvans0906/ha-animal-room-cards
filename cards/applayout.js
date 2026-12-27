@@ -203,6 +203,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .ib:active { background: var(--a-s2); }
 .lt { padding: 0 calc(var(--sp5) + var(--ir)) var(--sp2) calc(var(--sp5) + var(--il)); }
 .lt .d { font-size: var(--fs-l); color: var(--a-mu); font-weight: 500; }
+.lt.kdate { padding-top: var(--sp3); } /* (the shared kit's header: Today's date under it) */
 .lt h1 { margin: 2px 0 0; font-size: var(--fs-d); font-weight: 600; letter-spacing: -.4px; line-height: 1.15; }
 .apage { max-width: 760px; margin: 0 auto; }
 /* overflow menu */
@@ -562,7 +563,10 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   // the Siphon mark (the launcher icon's fish, drawn) and wordmark: the Tanks home screen's title
   const MARK = '<svg class="mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><linearGradient id="mkbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16404b"/><stop offset="1" stop-color="#0b1f26"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#mkbg)"/><circle cx="11.5" cy="13" r="2.1" fill="none" stroke="#5fe0d0" stroke-width="1.4"/><circle cx="13.5" cy="18.5" r="2.7" fill="none" stroke="#5fe0d0" stroke-width="1.4"/><path d="M15 27c3-6 9-9 15-8.2 3.3.5 5.6 2.3 7 4.2l5-4.4v15.4l-5-4.4c-1.4 1.9-3.7 3.7-7 4.2C24 36.6 18 33.6 15 27z" fill="#3fc8c0"/><path d="M26 19.4c1.4-2.4 4-3.6 6.6-3.2l-1.4 3.6z" fill="#2fa9a3"/><path d="M31 23.5c1 2.3 1 4.7 0 7" fill="none" stroke="#2a9690" stroke-width="1.3" stroke-linecap="round"/><circle cx="21" cy="25.6" r="1.7" fill="#06232a"/></svg>';
   const brandTitle = () => `<h1 id="apptitle" class="brand" tabindex="-1">${MARK}<span class="wm">Siphon</span><span class="vh">: Tanks</span></h1>`;
-  const appBar = (title, actions = "", { large = false, date = "", brand = false } = {}) => brand
+  // with the shared app kit (apps/shared/appkit.js): one header on every main tab, as in Corkbark and Leaflitter: the Siphon
+  // mark, the title, round icon-only buttons on a tonal fill (Today's date moves under the bar)
+  const kitBar = (title, actions, { date = "", brand = false } = {}) => `<div class="appbar k-bar">${MARK.replace('class="mark"', 'class="mark k-bar-logo"')}<h1 id="apptitle" class="k-title" tabindex="-1">${brand ? `Siphon<span class="vh">: Tanks</span>` : esc(title)}</h1>${String(actions).replace(/class="ib"/g, 'class="ib k-hbtn tonal"')}</div>${date ? `<div class="lt kdate"><div class="d">${esc(date)}</div></div>` : ""}`;
+  const appBar = (title, actions = "", { large = false, date = "", brand = false } = {}) => window.APPKIT ? kitBar(title, actions, { date: large ? date : "", brand }) : brand
     ? `<div class="appbar">${brandTitle()}${actions}</div>`
     : large
     ? `<div class="appbar"><span style="flex:1"></span>${actions}</div><div class="lt">${date ? `<div class="d">${esc(date)}</div>` : ""}<h1 id="apptitle" tabindex="-1">${esc(title)}</h1></div>`

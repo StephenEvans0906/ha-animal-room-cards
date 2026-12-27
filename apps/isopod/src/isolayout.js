@@ -167,6 +167,10 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   const tab = (card) => (TABS.some((t) => t[0] === st(card).tab) ? st(card).tab : "colonies");
 
   function bar(card, title, btns, logo) {
+    // the shared app kit's header (lib/appkit.js): the logo on every main tab, the title in Cormorant, round icon-only
+    // buttons on a tonal fill, a soft shadow under it
+    const K = W.APPKIT;
+    if (K) return `<div class="iso-bar k-bar"><img class="iso-logo k-bar-logo" src="icon-leaflitter.png" alt="" aria-hidden="true"><h1 role="heading" aria-level="1" class="k-title">${esc(title)}</h1>${K.hbtns(btns, { drop: ["ib"] })}</div>`;
     return `<div class="iso-bar">${logo ? `<img class="iso-logo" src="icon-leaflitter.png" alt="" aria-hidden="true">` : ""}<h1 role="heading" aria-level="1">${esc(title)}</h1>${btns}</div>`;
   }
   // how many things Today lists as due (misting, protein / calcium / top-up, problems): the Today tab's badge

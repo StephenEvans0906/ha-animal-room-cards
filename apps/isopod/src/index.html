@@ -16,6 +16,7 @@
   .hidden { display: none !important; }
   /* the toast is the shared kit's .k-toast (lib/appkit.js): a dark snackbar just above + Log, Undo as a text button */
   #toast { z-index: 100000; /* above the photo source sheet (99998) too */ }
+  #toast button { min-height: 48px; } /* (the kit's too: a 48px tap target) */
   #toast.hidden { display: block !important; position: fixed !important; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; padding: 0; margin: 0; border: 0; pointer-events: none; }
   #toast.hidden button { display: none; }
   /* the app's own sheets (Pro, Phone Data, Restore, Privacy): above the card's popups, below the toast */
