@@ -519,6 +519,13 @@
   const same = (a, b) => JSON.stringify(norm(a)) === JSON.stringify(norm(b));
   const save = async (st, quiet) => {
     const s = read(st);
+    // a phone with no digits in it ("call me") isn't saved, the way the apps' own Vet box refuses it (R6 part C 16);
+    // one saved that way before is left as it is
+    const sv = st.saved && typeof st.saved === "object" ? st.saved : {};
+    for (const [now1, was1, label] of [[s.owner, sv.owner, "Your Phone"], [s.backup, sv.backup, "Backup Phone"], [s.vet, sv.vet, `${st.host.vetLabel || "Emergency Vet"} Phone`]]) {
+      const ph = now1 && now1.phone, was = was1 && was1.phone;
+      if (ph && ph !== was && !/\d/.test(ph)) { st.host.toast(`⚠️ ${label}: Enter A Number`); return false; }
+    }
     if (same(s, st.saved)) { if (!quiet) st.host.toast("✅ Sitter Details Already Saved"); return true; }
     try { await st.host.save(s); st.saved = s; if (!quiet) st.host.toast("✅ Sitter Details Saved"); return true; }
     catch (e) { st.host.toast(`⚠️ Not Saved: ${(e && e.message) || e}`); return false; }
@@ -535,6 +542,8 @@
   // "7 days with the sitter: Dec 27 – Jan 2. Back Jan 3 is your first day home."
   const daysHint = (from, to) => {
     const sp = days(from, to); if (!sp.length) return "Pick the dates you're away.";
+    // (a trip over the limit says so, not the first 60 days and a far-off day home: R6 part C 16)
+    const all = daysBetween(from, lastAway(from, to)) + 1; if (all > MAX_DAYS) return `That's ${plural(all, "day")} away: pick ${MAX_DAYS} days or less.`;
     const b = firstHome(from, to);
     return `${plural(sp.length, "day")} with the sitter: ${sp.length === 1 ? dayLabel(sp[0]) : `${dayLabel(sp[0])} – ${dayLabel(sp[sp.length - 1])}`}.${from === to ? " A one-day trip." : ` Back ${dayLabel(b)} is your first day home.`}`;
   };

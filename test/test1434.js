@@ -73,7 +73,9 @@ const animals = ANIMALS().concat([animal("Bo", { species: "Boa Constrictor", sex
   C.fill("b_expect", "2027-01-28"); await C.click('[data-act="save"]');
   assert.strictEqual(C.toast(), "✅ Saved: Noodle's Clutch · 5 Eggs");
   const oc = JSON.parse(C.R.db.lists.log.find((x) => JSON.parse(x.description).id === "app-11").description);
-  assert.deepStrictEqual([oc.expect, oc.count, oc.mateId, oc.what, oc.v], ["2027-01-28", 5, "bob", "Bob", 2]);
+  // (R6: the Father box was left as shown, so nothing is written for it; the clutch still reads Bob from the pairing)
+  assert.deepStrictEqual([oc.expect, oc.count, oc.mateId, oc.what, oc.v], ["2027-01-28", 5, undefined, undefined, 2]);
+  assert.ok(/Noodle × Bob/.test(C.$("main").textContent + C.$(".muted").textContent), "still Bob's clutch");
   assert.strictEqual(C.$(".status").textContent, "Hatch Expected In 35 Days");
   // ---- the Log spreadsheet and Search
   const csv = A.R.csvOf("log");

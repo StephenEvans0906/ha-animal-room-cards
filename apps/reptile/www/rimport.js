@@ -97,8 +97,54 @@
     if (o.photo && /^data:image\/(jpeg|png|webp);base64,/.test(o.photo) && o.photo.length < 3e6) file.photo = o.photo;
     return JSON.stringify(file);
   }
-  // → null (not a hand-over file), {ok: false, error}, or {ok: true, animal, log, photo, made, app, id}
-  function readHandover(text) {
+  // R6 #27: the values in a hand-over file get the forms' own checks (weights over 0 up to 100,000 g, °F -40 to 150,
+  // % 0 to 100, days 1 to 3,650, no future dates, a sex the app can read); a value that fails is left out and named
+  // on the Add sheet (skipped), and an entry that can't stand without it (a weight with no grams, a future date) is too
+  const LOCAL_TODAY = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const T_KEYS = ["tDay", "tNight", "bask", "water"], RH_KEYS = ["rhDay", "rhNight"];
+  const TGT_NAME = { tDay: "Day Temp", tNight: "Night Temp", bask: "Basking Temp", water: "Water Temp", rhDay: "Day Humidity", rhNight: "Night Humidity" };
+  // entry fields: [min, max, whole number?, the label, the unit]
+  const ENTRY_NUM = { grams: [0.01, 100000, false, "Weight", " g"], preyG: [0.01, 100000, false, "Prey Weight", " g"], count: [0, 100000, true, "How Many", ""], lengthIn: [0.1, 600, false, "Length", " in"], tempF: [-40, 150, false, "Temp", "°F"], rh: [0, 100, false, "Humidity", "%"], days: [1, 365, true, "Course", " Days"], doseMl: [0.001, 1000, false, "Dose", " mL"], good: [0, 500, true, "Good", ""], slugs: [0, 500, true, "Slugs", ""], still: [0, 500, true, "Stillborn", ""], incF: [50, 110, false, "Incubator Temp", "°F"], incRh: [0, 100, false, "Incubator Humidity", "%"] };
+  const rNum = (v) => { const m = RM(); return m ? m.num(v) : numOrNull(v); };
+  const show = (v) => { try { return str(v && typeof v === "object" ? JSON.stringify(v) : v).slice(0, 24); } catch (e) { return "?"; } };
+  function checkAnimal(animal, raw, today, bad) {
+    const name = (k) => ({ feedDays: "Feeds Every", preyPct: "Prey Size", checkup: "Checkup", hatched: "Hatched", sex: "Sex", lengthIn: "Length" })[k] || k;
+    ["feedDays", "preyPct", "checkup", "lengthIn"].forEach((k) => { if (raw[k] != null && raw[k] !== "" && animal[k] == null) bad.push(`${name(k)} ${show(raw[k])} Not Used`); });
+    if (animal.preyPct && !(animal.preyPct[1] <= 100)) { bad.push(`Prey Size ${show(raw.preyPct)} Not Used`); delete animal.preyPct; }
+    if (animal.sex != null) { const m = RM(), sx = m ? m.sexOf(animal.sex) : ["Male", "Female", "Unknown"].includes(animal.sex) ? animal.sex : ""; if (sx) animal.sex = sx; else { bad.push(`Sex ${show(animal.sex)} Not Used`); delete animal.sex; } }
+    if (animal.hatched != null) {
+      if (calDate(animal.hatched) && (animal.hatched > today || animal.hatched < "1900-01-01")) { bad.push(`Hatched ${animal.hatched} ${animal.hatched > today ? "Is In The Future" : "Is Too Long Ago"}: Not Used`); delete animal.hatched; }
+      else if (!calDate(animal.hatched) && /^\d{1,4}[-/.]\d{1,2}(?:[-/.]\d{1,4})?$/.test(animal.hatched)) bad.push(`Hatched ${show(animal.hatched)} Isn't A Date: Kept As Typed`);
+    }
+    if (animal.tgt) Object.keys(animal.tgt).forEach((k) => {
+      const v = animal.tgt[k], lim = T_KEYS.includes(k) ? [-40, 150] : RH_KEYS.includes(k) ? [0, 100] : null; if (!lim) return;
+      const r = Array.isArray(v) ? v : [v, v], ok = r.length === 2 && r.every((n) => n == null || (typeof n === "number" && n >= lim[0] && n <= lim[1])) && r.some((n) => n != null) && !(r[0] != null && r[1] != null && r[0] > r[1]);
+      if (!ok) { bad.push(`${TGT_NAME[k]} ${show(v)} Not Used`); delete animal.tgt[k]; }
+    });
+    const rawCare = isObj(raw.care) ? raw.care : {};
+    if (animal.care) Object.keys(rawCare).forEach((k) => { const n = animal.care[k]; if (n == null || !(n >= 1 && n <= 3650)) { bad.push(`Care Every ${show(rawCare[k])} Days Not Used`); delete animal.care[k]; } });
+  }
+  // one entry: {e} with the fields that fail taken out, or null when the entry itself is left out
+  function checkEntry(e, today, bad) {
+    const m = RM(), lab = (m && m.LABEL[e.type]) || e.type, d = rDate(e.date), when = d ? md(d) : show(e.date);
+    if (d && (d > today || d < "1990-01-01")) { bad.push(`${lab} ${md(d)}: ${d > today ? "Date Is In The Future" : "Date Is Too Long Ago"}, Not Used`); return null; }
+    if (e.date != null && e.date !== "" && !d) bad.push(`${lab} ${show(e.date)}: Date Not Read, Kept Without A Date`);
+    const x = { ...e }, why = [];
+    Object.keys(ENTRY_NUM).forEach((k) => {
+      if (x[k] == null || x[k] === "") return;
+      const [lo, hi, int, label, unit] = ENTRY_NUM[k], n = rNum(x[k]);
+      if (n == null || n < lo || n > hi || (int && n !== Math.trunc(n))) { why.push(`${label} ${show(x[k])}${n != null ? unit : ""}`); delete x[k]; }
+    });
+    if (x.quality != null && !/^[\w\s'-]{1,40}$/.test(str(x.quality))) { why.push(`Shed Quality ${show(x.quality)}`); delete x.quality; }
+    // (a weight with no grams or a reading with neither number left is no entry at all: one line for it)
+    const gone = (x.type === "weight" && x.grams == null) || (x.type === "reading" && x.tempF == null && x.rh == null);
+    if (gone) { bad.push(`${lab} ${when}: ${why.join(" · ") || (x.type === "weight" ? "No Weight" : "No Temp Or Humidity")} · Entry Not Used`); return null; }
+    why.forEach((w) => bad.push(`${lab} ${when}: ${w} Not Used`));
+    return x;
+  }
+  // → null (not a hand-over file), {ok: false, error}, or {ok: true, animal, log, photo, made, app, id, skipped}
+  // o.today: the phone's day (YYYY-MM-DD) that no date may be after
+  function readHandover(text, o = {}) {
     const raw = str(text).replace(/^\uFEFF/, "").trim();
     if (!/^\{/.test(raw) || !raw.slice(0, 300).includes(HANDOVER)) return null;
     let b; try { b = JSON.parse(raw); } catch (e) { return { ok: false, error: "This Hand-Over File Is Damaged Or Cut Off: Nothing Was Changed" }; }
@@ -109,11 +155,14 @@
     const animal = {};
     ANIMAL_KEEP.concat(["damName", "sireName", "source"]).forEach((k) => { const v = keepField(k, b.animal[k]); if (v != null) animal[k] = v; });
     animal.name = str(b.animal.name).trim().slice(0, 80);
+    const today = calDate(o.today) ? o.today : LOCAL_TODAY(), skipped = [];
+    checkAnimal(animal, b.animal, today, skipped);
     const log = (Array.isArray(b.log) ? b.log : []).filter((e) => isObj(e) && (e.date == null || typeof e.date === "string") && typeof e.type === "string" && HO_TYPES.includes(e.type)).slice(0, 20000)
       .map((e) => (calDate(e.date) || !rDate(e.date) ? e : { ...e, date: rDate(e.date) }))
-      .map((e) => { const x = {}; for (const [k, v] of Object.entries(e)) { if (ENTRY_DROP.includes(k) || k === "animalId" || k === "__proto__") continue; if (v == null || typeof v === "string" || typeof v === "number" || typeof v === "boolean") x[k] = typeof v === "string" ? v.slice(0, 2000) : v; else if (smallJson(v)) x[k] = v; } return x; });
+      .map((e) => { const x = {}; for (const [k, v] of Object.entries(e)) { if (ENTRY_DROP.includes(k) || k === "animalId" || k === "__proto__") continue; if (v == null || typeof v === "string" || typeof v === "number" || typeof v === "boolean") x[k] = typeof v === "string" ? v.slice(0, 2000) : v; else if (smallJson(v)) x[k] = v; } return x; })
+      .map((e) => checkEntry(e, today, skipped)).filter(Boolean);
     const photo = typeof b.photo === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.photo) ? b.photo : "";
-    return { ok: true, animal, log, photo, made: str(b.made), app: str(b.app) || "Corkbark", id: str(b.id) };
+    return { ok: true, animal, log, photo, made: str(b.made), app: str(b.app) || "Corkbark", id: str(b.id), skipped: skipped.slice(0, 50), skippedMore: Math.max(0, skipped.length - 50) };
   }
   // what adding it would do: the name it gets (a second "Pumpkin" becomes "Pumpkin 2"), its entries, and whether it was
   // added before (the same file again: every entry already in). existing: the app's animal and log items.
@@ -284,7 +333,11 @@
           const raw = cell(r, k); if (!raw) continue;
           const d = X.readDate(raw, order);
           if (d && d.date > today) addBad(rowNo(an.rows.indexOf(r)), `${LABEL[k]} ${raw.slice(0, 20)} Is In The Future: Not Used`);
-          else put(k, d ? d.date : raw.slice(0, 40));
+          else {
+            // (R6 #35: a date shape that isn't a real date, "2026-02-30", "13/40/2025", "12/26", is named; "Spring 2024" isn't)
+            if (!d && /^\d{1,4}\s*[-/.]\s*\d{1,2}(?:\s*[-/.]\s*\d{1,4})?$/.test(raw.trim()) && !ch[k]) addBad(rowNo(an.rows.indexOf(r)), `${LABEL[k]} ${raw.slice(0, 20)} Isn't A Date: Kept As Typed`);
+            put(k, d ? d.date : raw.slice(0, 40));
+          }
         }
         // Temp and Humidity in an animals list: kept as typed, the way the dashboard keeps them (a range also reads as a target)
         if (an.kind === "animals") { put("tempDay", cell(r, "temp").slice(0, 60)); put("humidity", cell(r, "rh").slice(0, 60)); }

@@ -63,9 +63,9 @@ assert.strictEqual(m.animals[0].bulbList[0].state, "nodate"); assert.ok(!m.today
 m = M.build({ animals: [animal([{ id: "h", kind: "heat", name: "Basking Bulb", installed: "2020-01-01" }])], log: [] }, { today: "2026-12-24" });
 b = m.animals[0].bulbList[0];
 assert.strictEqual(b.kind, "heat"); assert.strictEqual(b.replaceBy, undefined); assert.strictEqual(b.label, "Basking Bulb"); assert.ok(!m.todayRows.some((r) => r.kind === "bulb"));
-// at most 4 bulbs; bad records are skipped
+// bad records are skipped; every stored bulb shows (R6 #35: a 5th from the HA chat is no longer hidden; only adding is held to 4)
 m = M.build({ animals: [animal([null, "x", { kind: "uvb" }, ...[1, 2, 3, 4, 5].map((i) => ({ id: "b" + i, kind: "uvb", type: "t5", installed: "2026-01-01" }))])], log: [] }, { today: "2026-12-24" });
-assert.strictEqual(m.animals[0].bulbList.length, 4);
+assert.strictEqual(m.animals[0].bulbList.length, 5);
 // an archived animal's bulbs don't remind
 m = M.build({ animals: [animal(bulb, { archived: true })], log: [] }, { today: "2027-01-10" });
 assert.ok(!m.todayRows.some((r) => r.kind === "bulb"));

@@ -168,7 +168,7 @@
       const c = {
         id: d.id, uid: l.uid, kind: birth ? "birth" : "eggs", laid: d.date, season: (d.date || "").slice(0, 4), dam, damId: d.animalId, sire,
         sireName: sire ? sire.name : txt(d.what) || (guess ? guess.name : ""), sireId: sire ? sire.id : txt(d.mateId) || "", sireGuessed: !!guess, note: txt(d.note),
-        incName: txt(d.incName), incF: num(d.incF), incRh: num(d.incRh), method: txt(d.method), expect: realDate(d.expect) ? d.expect : "",
+        incName: txt(d.incName), incF: num(d.incF), incRh: num(d.incRh), method: txt(d.method), expect: RMOD().readDate(d.expect),
         ...n, made, waiting: Math.max(0, n.hatched - made.length), updates: mine.slice(), entry: l,
         hatchDate: birth ? d.date : hatches.length ? hatches[hatches.length - 1] : "",
       };
