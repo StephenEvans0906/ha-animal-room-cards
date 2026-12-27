@@ -144,7 +144,7 @@
     if (!it || !p) return wrap("isosaled", "Sale", `<div class="note">⚠️ That Sale Isn't Here Any More</div>`);
     const d = parse(it.description), sh = d.ship, doa = d.doa, f = s.isoSaleForm || "";
     const kv = (k, v) => (v ? `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>` : "");
-    const facts = [kv("Date", p.date ? pretty(p.date) : ""), kv("Bin", p.species || "General"), kv("What", p.what || ""), kv(p.event === "Traded" ? "Traded" : "Sold", p.qty ? fmtN(p.qty) : ""), kv("Total", saleWord(p)), kv(p.event === "Traded" ? "Traded With" : "Buyer", p.buyer || ""), kv("Platform", d.platform || ""), kv("Fees", W.IsopodLogic.priceOf(d.fee) ? money(W.IsopodLogic.priceOf(d.fee)) : "")].join("");
+    const facts = [kv("Date", p.date ? pretty(p.date) : p.badDate && W.IsopodLogic.badDateSay ? W.IsopodLogic.badDateSay(p.badDate) : ""), kv("Bin", p.species || "General"), kv("What", p.what || ""), kv(p.event === "Traded" ? "Traded" : "Sold", p.qty ? fmtN(p.qty) : ""), kv("Total", saleWord(p)), kv(p.event === "Traded" ? "Traded With" : "Buyer", p.buyer || ""), kv("Platform", d.platform || ""), kv("Fees", W.IsopodLogic.priceOf(d.fee) ? money(W.IsopodLogic.priceOf(d.fee)) : "")].join("");
     // (R6: a ship date the date box can't show, "Dec 16", is shown as text and kept; a pack that isn't one of the choices
     // is a choice of its own as saved)
     const shD = sh && sh.date != null ? String(sh.date) : "", oddPack = sh && sh.pack && !["heat", "cold"].includes(sh.pack) ? String(sh.pack) : "";

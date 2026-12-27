@@ -21,7 +21,8 @@
   const I_LOG = "todo.isopod_log";
   const DAY = 864e5;
   const dnum = (s) => Date.parse(`${s}T00:00:00Z`);
-  const realDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(dnum(s));
+  // (R8: a day the month doesn't have, "2026-02-30", is no date: never rolled on to Mar 2)
+  const realDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(dnum(s)) && new Date(dnum(s)).toISOString().slice(0, 10) === s;
   const addDays = (s, n) => new Date(dnum(s) + n * DAY).toISOString().slice(0, 10);
   const daysBetween = (a, b) => Math.round((dnum(b) - dnum(a)) / DAY);
   const today = () => (ARC.todayStr ? ARC.todayStr() : new Date().toISOString().slice(0, 10));

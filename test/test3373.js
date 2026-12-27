@@ -2,7 +2,7 @@
 // back as "Colony 🐛" / "Colony 0", with its log entries; a count baseline of -500 is left out; a sale's DOA report with
 // more dead than the sale, a negative refund, a refund over the sale or a 2099 date is left out (the sale is kept), as is
 // shipping dated 2099 or a 3,000-character tracking number, and an arrived order's Alive -5 / DOA 999; an event no form
-// offers ("Teleported", like older data's "Misted" / "Fed") is kept; "sold " is read as Sold. A price of "1e3" or "0x10" is never $1,000 / $16:
+// offers ("Teleported", like older data's "Misted" / "Fed") is kept; "sold " stays history as written (R8). A price of "1e3" or "0x10" is never $1,000 / $16:
 // the Store keeps such text as typed for Leaflitter (keepOld) and restoreJunk leaves the entry out. Siphon's
 // parseBackup (no keepOld) reads as before. From Duet's r7L-restore.js.
 const { app, tick, check, done, P } = require("./r6leaf.js");
@@ -47,7 +47,10 @@ const doc = { format: "isopod-backup", v: 1, app: "Leaflitter", made: "2026-12-2
   check(log.g4 && log.g4.event === "Teleported", "an event no form offers is kept as history (older data has \"Misted\" / \"Fed\" lines)");
   check(!log.g5, `a "1e3" price is never $1,000: ${JSON.stringify(log.g5)}`);
   check(log.g7 && !log.g7.ship, `shipping dated 2099 with a 3,000-character tracking number is left out: ${JSON.stringify(log.g7 && log.g7.ship)}`);
-  check(log.g8 && log.g8.event === "Sold", `"sold " is read as Sold: ${JSON.stringify(log.g8)}`);
+  // (R8 finding 11: a lower-case "sold " moved nothing on the phone it came from, so it stays history as written, named on
+  // the sheet, never a Sold that changes Money and a later count without a word)
+  check(log.g8 && log.g8.event === "sold ", `"sold " stays history as written: ${JSON.stringify(log.g8)}`);
+  check(/1 Older Line \("sold"\) Kept As History/.test(w), `the sheet names it: ${w.slice(0, 600)}`);
   check(log.g9 && log.g9.doa && log.g9.doa.refund === 6 && log.g9.ship && log.g9.ship.track === "9400", "a real DOA report and shipping are kept");
   const m = a.card._model(), spent = (m.money.refunds || []).reduce((s, x) => s + (+x.refund || +x.price || 0), 0);
   check(!m.money.sales.some((e) => e.price === 1000), `Money has no $1,000 sale: ${JSON.stringify(m.money.sales.map((e) => e.price))}`);

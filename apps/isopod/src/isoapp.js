@@ -257,7 +257,7 @@
     // R6: what no form or isoLog would take is never stored (IsopodLogic.restoreJunk): a colony keeps everything else with
     // those values left out; a log entry or supply holding one is left out whole. The Restore sheet names them. (Undo
     // Restore puts the phone's own copy back as it was: opts.asIs)
-    const junk = [];
+    const junk = [], hist = [];
     if (!opts.asIs && window.IsopodLogic && IsopodLogic.restoreJunk) {
       const day = localDay();
       for (const name of ["tanks", "log", "supplies"]) {
@@ -268,6 +268,8 @@
           if (!bad.length) { keep.push(it); continue; }
           const who = name === "log" ? `${d.species || "General"} ${d.event || "Entry"}` : String(it.summary || "").trim() || "A Record";
           // (an event in another case, "sold ", is only put right: nothing to name)
+          // (R8: an older lower-case "sold 5" / "loss 3" stays history that moves nothing, as it did on that phone: named)
+          for (const x of bad) if (x.hist) hist.push(String(d.event).trim());
           if (bad.some((x) => !x.fix)) junk.push(`${who}: ${bad.filter((x) => !x.fix).map((x) => x.said).join(", ")}`);
           // (R7: a log entry whose only bad values are parts a form adds later, a DOA report, shipping, an order's Alive /
           // DOA, keeps the rest; any other bad value leaves it out whole)
@@ -279,11 +281,15 @@
     }
     // R7: a colony name with no letter ("🐛", "0") is one no form takes (binNameErr): it comes back as "Colony 🐛", and its log
     // entries with it, so nothing is lost and the name can be changed in Edit Bin
+    const fold0 = (window.IsopodLogic && IsopodLogic.nameFold) || ((n) => String(n || "").toLowerCase().replace(/\s+/g, " ").trim());
     if (!opts.asIs && window.IsopodLogic && IsopodLogic.binNameErr) {
       for (const b of parsed.lists.tanks || []) {
         const was = String(b.summary == null ? "" : b.summary);
         if (!IsopodLogic.binNameErr(was)) continue;
-        const now = `Colony ${was.trim()}`.trim();
+        // (R8: onto a free name: "Colony 🐛 2" when the file already has a "Colony 🐛", never a clash that refuses the file)
+        const taken = new Set((parsed.lists.tanks || []).filter((o) => o !== b).map((o) => fold0(o.summary)));
+        let now = `Colony ${was.trim()}`.trim();
+        for (let i = 2; taken.has(fold0(now)); i++) now = `Colony ${was.trim()} ${i}`.trim();
         b.summary = now;
         try { const bd = JSON.parse(b.description || "{}"); if (bd && typeof bd === "object" && bd.name != null) { bd.name = now; b.description = JSON.stringify(bd); } } catch (e) { /* (kept as read) */ }
         for (const it of parsed.lists.log || []) {
@@ -323,6 +329,7 @@
       if (other) nCross++;
     }
     if (junk.length) warn.push(`${junk.length} ${junk.length === 1 ? "Record Had" : "Records Had"} Values No Form Takes, So ${junk.length === 1 ? "It Was" : "They Were"} Left Out (A Colony Keeps The Rest): ${junk.slice(0, 6).join(" · ")}${junk.length > 6 ? ` · And ${junk.length - 6} More` : ""}`);
+    if (hist.length) { const ws = [...new Set(hist.map((x) => `"${x.slice(0, 20)}"`))]; warn.push(`${hist.length} Older ${hist.length === 1 ? "Line" : "Lines"} (${ws.slice(0, 4).join(", ")}${ws.length > 4 ? ", …" : ""}) Kept As History: ${hist.length === 1 ? "It Doesn't" : "They Don't"} Change A Count Or Money, As On The Phone ${hist.length === 1 ? "It" : "They"} Came From`); }
     if (nCross) warn.push(`${nCross} ${nCross === 1 ? "Split Moved" : "Splits Moved"} Animals Between Two Different Species Or Lines: Check Those Colonies`);
     // a file with nothing usable never replaces what's on the phone
     if (!opts.allowEmpty && !parsed.counts.tanks && !parsed.counts.log && !parsed.counts.supplies) return { ok: false, error: parsed.skipped.length ? `None of the backup's ${parsed.skipped.length} records could be read, so nothing was changed.` : "That backup has no colonies, log or supplies in it, so nothing was changed." };

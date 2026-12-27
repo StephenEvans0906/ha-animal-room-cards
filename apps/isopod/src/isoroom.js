@@ -17,7 +17,8 @@
   const FRESH = DAY; // a reading this new is "now"
   const WB_DAYS = 3; // the Welcome Back card shows this many days after the trip
   const dnum = (s) => Date.parse(s + "T00:00:00Z");
-  const realDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) && isFinite(dnum(s));
+  // (R8: a day the month doesn't have, "2026-02-30", is no date: never rolled on to Mar 2)
+  const realDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) && isFinite(dnum(s)) && new Date(dnum(s)).toISOString().slice(0, 10) === String(s);
   const addDays = (s, n) => new Date(dnum(s) + n * DAY).toISOString().slice(0, 10);
   const daysBetween = (a, b) => Math.round((dnum(b) - dnum(a)) / DAY);
   const localDay = (t = new Date()) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
