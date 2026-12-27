@@ -645,7 +645,7 @@
     } else if (ui.atab === "history") {
       body += logRows(a.logs.slice().reverse().slice(0, 200), { noAnimal: true, empty: "Nothing Logged Yet For This Animal" });
     } else {
-      const rows = [["Species", a.species], ["Sex", a.sex], ["Morph", a.morph], ["Hets", a.hets], ["Prey", a.prey], ["Freezer Feeder", fzName(a.freezerItem)], ["Life Stage", M.STAGE[a.stage] || a.stage || ""], ["Type", (M.GROUPS.find((g) => g[0] === a.group) || M.GROUPS[4])[2]], ["Feeding", a.feedMode === "none" ? "Not Tracked" : a.feedMode === "log" ? "Logged, No Schedule" : `Every ${a.feedDays || 7} Days${a.payday ? ` · ${M.WEEKDAYS[model.pay ? model.pay.weekday : 6]} After Payday` : ""}`, a.feedMode === "none" || a.feedMode === "log" || a.payday ? "" : mdLands(a, a.feedDays || 7)], ["Weight", a.trackWeight ? "Tracked" : "Not Tracked"], ...a.targets.map((t) => [t.label, fmtRange(t), (a.tgtFromText || []).includes(t.k) ? `Read From ${t.k === "rhDay" ? "Humidity" : t.k === "tDay" ? "Day Temps" : "Night Temps"}` : ""]), ["Prey Size Target", a.preyPct ? `${a.preyPct[0]}–${a.preyPct[1]}% Of Body Weight` : ""], ["Enclosure", a.enclosure], ...dashRows(a), ["Hatched", M.realDate(a.hatched) ? M.pretty(a.hatched) + ", " + a.hatched.slice(0, 4) : a.hatched || ""], ["Acquired", M.realDate(a.acquired) ? M.pretty(a.acquired) + ", " + a.acquired.slice(0, 4) : a.acquired], ["Breeder / Source", a.source], ...(BR ? BR.detailRows(a) : []), ["Quarantine", a.qSince ? `Since ${M.realDate(a.qSince) ? `${M.pretty(a.qSince)}, ${a.qSince.slice(0, 4)}` : a.qSince} (${typeof a.qDays === "number" ? `${a.qDays} Days` : a.qDays || "60 Days"})${a.qEnded ? ", Ended" : ""}` : ""], ["Gear", (a.gear || []).map((g) => g.name + (g.every ? ` (Every ${g.every} Days)` : "")).join(", ")], ["Bulbs", a.bulbList.map((b) => b.label).join(", ")], ["Notes", a.notes]].filter((r) => r[1]);
+      const rows = [["Species", a.species], ["Sex", a.sex], ["Morph", a.morph], ["Hets", a.hets], ["Prey", a.prey], ["Freezer Feeder", fzName(a.freezerItem)], ["Life Stage", M.STAGE[a.stage] || a.stage || ""], ["Type", (M.GROUPS.find((g) => g[0] === a.group) || M.GROUPS[4])[2]], ["Feeding", a.feedMode === "none" ? "Not Tracked" : a.feedMode === "log" ? "Logged, No Schedule" : `Every ${a.feedDays || 7} Days${a.payday ? ` · ${M.WEEKDAYS[model.pay ? model.pay.weekday : 6]} After Payday` : ""}`, a.feedMode === "none" || a.feedMode === "log" || a.payday ? "" : mdLands(a, a.feedDays || 7)], ["Weight", a.trackWeight ? "Tracked" : "Not Tracked"], ...a.targets.map((t) => [t.label, fmtRange(t), (a.tgtFromText || []).includes(t.k) ? `Read From ${t.k === "rhDay" ? "Humidity" : t.k === "tDay" ? "Day Temps" : "Night Temps"}` : ""]), ["Prey Size Target", a.preyPct ? `${a.preyPct[0]}–${a.preyPct[1]}% Of Body Weight` : ""], ["Enclosure", a.enclosure], ...dashRows(a), ["Hatched", M.realDate(a.hatched) ? M.pretty(a.hatched) + ", " + a.hatched.slice(0, 4) : a.hatched || ""], ["Acquired", M.realDate(a.acquired) ? M.pretty(a.acquired) + ", " + a.acquired.slice(0, 4) : a.acquired], ["Breeder / Source", a.source], ...(BR ? BR.detailRows(a) : []), ["Quarantine", a.qSince ? `Since ${M.realDate(a.qSince) ? `${M.pretty(a.qSince)}, ${a.qSince.slice(0, 4)}` : a.qSince} (${typeof a.qDays === "number" ? `${a.qDays} Days` : a.qDays || "60 Days"})${a.qEnded ? ", Ended" : ""}` : ""], ["Gear", (a.gearList || []).map((g) => g.name + (g.every ? ` (Every ${g.every} Days)` : "")).join(", ")], ["Bulbs", a.bulbList.map((b) => b.label).join(", ")], ["Notes", a.notes]].filter((r) => r[1]);
       // Edit Details first, right under the facts it changes (flow review, test2400); then family, health, gear, sharing, archive
       body += `<div class="card"><div class="kv">${rows.map(([k, v, note]) => `<span>${k}</span><span>${esc(v)}${note ? ` <span class="muted small mdlands">· ${esc(note)}</span>` : ""}</span>`).join("")}</div></div><button type="button" class="btn wide" data-act="editanimal" data-id="${esc(a.id)}">✏️ Edit Details</button>${BR && BR.familyHtml ? BR.familyHtml(a) : ""}${brumPastHtml(a)}${(() => { const v = vetInfo(); return a.archived && !v.name && !v.phone ? "" : `<button type="button" class="btn wide" data-act="vetinfo" data-id="${esc(a.id)}" ${a.archived ? "disabled" : ""}>🏥 ${v.name || v.phone ? `Vet: ${esc([v.name, v.phone].filter(Boolean).join(" · "))}` : "Add Your Vet's Number"}</button>`; })()}<button type="button" class="btn wide" data-act="vetopen" data-id="${esc(a.id)}">🩺 Vet Sheet</button>${a.archived ? "" : `${a.bulbList.length < M.BULB_MAX ? `<button type="button" class="btn wide" data-act="bulbadd" data-id="${esc(a.id)}">💡 Add A UVB Or Heat Bulb</button>` : ""}${a.brum ? "" : `<button type="button" class="btn wide" data-act="brumstart" data-id="${esc(a.id)}">❄️ Start Brumation</button>`}`}${encMates(a).length ? `<button type="button" class="btn wide" data-act="shareenc" data-id="${esc(a.id)}">📸 Share Whole Enclosure (${encMates(a).length} Animals)</button>` : ""}<button type="button" class="btn wide" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>${a.archived ? "" : `<button type="button" class="btn wide" data-act="sitter" data-id="${esc(a.id)}">📋 Pet Sitter Sheet</button>`}${a.archived ? `<button type="button" class="btn wide" data-act="unarchive" data-id="${esc(a.id)}">Bring Back From Archive</button>` : `<button type="button" class="btn wide ${ui.open === "arch:" + a.id ? "arm" : ""}" data-act="archive" data-id="${esc(a.id)}">${ui.open === "arch:" + a.id ? "Tap Again To Archive" : "🗃️ Archive"}</button>${ui.open === "arch:" + a.id ? `<div class="small muted">Or Archive As (Optional)</div><div class="chips archwhy">${ARCH_WHY.map(([k, t]) => `<button type="button" class="qb" data-act="archwhy" data-id="${esc(a.id)}" data-v="${k}">${t}</button>`).join("")}</div>` : ""}`}<button type="button" class="btn wide ${ui.open === "delanimal:" + a.id ? "arm" : "danger"}" data-act="delanimal" data-id="${esc(a.id)}">${ui.open === "delanimal:" + a.id ? `Tap Again: Delete ${esc(a.name)} And Its History` : "🗑️ Delete Animal"}</button>`;
     }
@@ -989,7 +989,7 @@
     if (pl.entries.length) lines.push(`<p>📓 ${esc(IM().countsLine(pl.counts))}</p>${pl.since ? `<p class="small muted">${pl.since === pl.until ? esc(IM().md(pl.since)) : `${esc(IM().md(pl.since))} To ${esc(IM().md(pl.until))}`}</p>` : ""}`);
     if (an.kind === "sensor" && pl.readingsRead) lines.push(`<p class="small muted">${esc(IM().plural(pl.readingsRead, "Reading"))} In The File${pl.thinned ? ": Each Day's Warmest And Coolest Are Kept" : ""}</p>`);
     if (pl.dupes) lines.push(`<p class="small">↩️ ${esc(IM().plural(pl.dupes, "Row"))} Already On This Phone (Skipped)</p>`);
-    if (pl.bad.length) lines.push(`<p class="small warn">⚠️ ${esc(IM().plural(pl.bad.length + (pl.badMore || 0), "Row"))} Skipped</p><ul class="small muted imbad">${pl.bad.slice(0, 5).map((b) => `<li>${esc(b)}</li>`).join("")}</ul>`);
+    if (pl.bad.length) lines.push(`<p class="small warn">⚠️ ${esc(IM().plural(pl.bad.length + (pl.badMore || 0), "Row"))} Skipped</p><ul class="small muted imbad">${pl.bad.slice(0, 10).map((b) => `<li>${esc(b)}</li>`).join("")}${pl.bad.length + (pl.badMore || 0) > 10 ? `<li>…And ${pl.bad.length + (pl.badMore || 0) - 10} More</li>` : ""}</ul>`);
     lines.push(`<p class="small muted">Columns Read: ${esc(an.used.join(", "))}${an.unused.length ? ` · Not Used: ${esc(an.unused.slice(0, 8).join(", "))}` : ""}</p>`);
     const total = newA + pl.entries.length;
     return h + `<div class="card">${lines.join("")}</div><div class="hint">Adds to what's on this phone; nothing is replaced. Undo takes it all back out.</div>` + acts(total ? `📥 Import ${total}` : "Nothing New");
@@ -1010,7 +1010,7 @@
         if (!plan.result.ok) return { error: plan.result.error };
         db.apply(plan); names[a.name.toLowerCase()] = a.name;
       }
-      const lists = db.forLogic();
+      const lists = db.forLogic(), left = [];
       for (const e of pl.entries) {
         const x = { type: e.type, animal: e.animal, date: e.date, source: "import", extra: { importKey: e.importKey } };
         if (e.prey) x.prey = e.prey;
@@ -1021,13 +1021,15 @@
         if (e.what) x.what = e.what;
         ["tempF", "rh", "night", "lengthIn"].forEach((k) => { if (e[k] != null) x.extra[k] = e[k]; });
         const t = stamp(), plan = appIds(L.log(lists, x, t, zone(t)));
-        if (!plan.result.ok) return { error: plan.result.error };
+        // R7: one entry the rules refuse is left out and named; the rest still imports
+        if (!plan.result.ok) { left.push(`Row ${e.row}: ${String(plan.result.error).replace(/^⚠️\s*/, "")}`); continue; }
         // an old feed never comes out of today's freezer count
         plan.adds.forEach((o) => { const d = JSON.parse(o.description); delete d.freezerItem; o.description = JSON.stringify(d); });
         db.apply(plan);
       }
-      const bits = [pl.animals.length ? IM().plural(pl.animals.length, "Animal") : "", pl.entries.length ? IM().plural(pl.entries.length, "Entry", "Entries") : ""].filter(Boolean);
-      return { msg: `Imported ${bits.join(" And ")}${archived ? ` (${archived} In Archived Animals)` : ""}` };
+      const nE = pl.entries.length - left.length, bits = [pl.animals.length ? IM().plural(pl.animals.length, "Animal") : "", nE ? IM().plural(nE, "Entry", "Entries") : ""].filter(Boolean);
+      if (!bits.length) return { error: `Nothing Imported: ${left[0]}` };
+      return { msg: `Imported ${bits.join(" And ")}${archived ? ` (${archived} In Archived Animals)` : ""}${left.length ? ` · Left Out ${left.length === 1 ? left[0] : `${left.length} Rows (${left[0]} …)`}` : ""}` };
     });
   }
   // ---- Print Label ----
@@ -2113,7 +2115,12 @@
   }
   function supplyLevel(id, level) {
     const x = model.supplies.find((y) => y.id === id); if (!x) return;
-    run(() => { const it = db.lists.supplies.find((y) => y.uid === x.uid); const d = M.P(it.description); d.level = level; d.updated = now(); d.v = (+d.v || 1) + 1; it.description = JSON.stringify(d); return { msg: `${x.name}: ${{ ok: "Plenty", low: "Low", out: "Out" }[level]}` }; }, { close: false });
+    run(() => { const it = db.lists.supplies.find((y) => y.uid === x.uid); const d = M.P(it.description); d.level = level;
+      // R7: a count the dashboard card keeps follows the level, so both apps say the same (Out = 0; Plenty clears a count at or
+      // under Low At, which would read Low / Out on the card; Low keeps it)
+      const q = M.num(d.qty), lo = M.num(d.low) == null ? 0 : M.num(d.low);
+      if (q != null && level === "out") d.qty = 0; else if (q != null && level === "ok" && q <= lo) delete d.qty;
+      d.updated = now(); d.v = (+d.v || 1) + 1; it.description = JSON.stringify(d); return { msg: `${x.name}: ${{ ok: "Plenty", low: "Low", out: "Out" }[level]}` }; }, { close: false });
   }
   function setAnimal(id, changes, msg) {
     const a = animalById(id); if (!a) return;
@@ -2619,7 +2626,7 @@
     if (W.MutationObserver && $("toast")) new W.MutationObserver(fitToast).observe($("toast"), { attributes: true, attributeFilter: ["class"], childList: true, subtree: true, characterData: true });
     D.title = CFG.appName;
     db = await S.open(backend);
-    if (W.ReptileFeeders && !FD) FD = W.ReptileFeeders.attach({ M, esc, ui, get db() { return db; }, run, stamp, today, sh, acts, openSheet, toast, val, pressed, sheetErr, numIn, dateIn });
+    if (W.ReptileFeeders && !FD) FD = W.ReptileFeeders.attach({ M, esc, ui, get db() { return db; }, run, stamp, today, sh, acts, openSheet, closeSheet, toast, val, pressed, sheetErr, numIn, dateIn, changed, anyChanged });
     if (W.ReptileBreedUI && W.ReptileBreed && !BR) BR = W.ReptileBreedUI.attach({ M, L, esc, ui, Gate, CFG, get model() { return model; }, get db() { return db; }, run, logEntry, stamp, zone, now, today, nameOf, logRows, appbar, sh, acts, go, render, openSheet, closeSheet, toast, val, pressed, sheetErr, numIn, dateIn, changed, anyChanged, G, loadGuide });
     for (const it of db.lists.animals) { const id = M.P(it.description).id; if (id) { const p = await db.photo(id); if (p) photos[id] = p; } }
     // an older version's photo files move into photos/ (out of Android's cloud backup: rstore.js movePhotos, test1900),

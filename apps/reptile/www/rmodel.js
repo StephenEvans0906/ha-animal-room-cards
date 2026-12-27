@@ -52,12 +52,18 @@
     return +y >= 1900 && +y <= 2100 && realDate(out) ? out : "";
   };
   // sex and life stage typed as text by older versions ("male", "F", "1.0", "Adult")
+  // names matched the way the dashboard card matches them (R7: "Cafe Bulb" is "Café Bulb"; case, accents and outer spaces aside)
+  const fold = (x) => txt(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const sexOf = (v) => { const s = typeof v === "string" ? v.trim().toLowerCase() : ""; if (/^(m|male|1\.0(\.0)?)\b/.test(s)) return "Male"; if (/^(f|female|0\.1(\.0)?)\b/.test(s)) return "Female"; if (/^(u|unknown|unsexed|0\.0\.1)\b/.test(s)) return "Unknown"; return ""; };
   const stageOf = (v) => { const s = typeof v === "string" ? v.trim().toLowerCase() : ""; if (["baby", "juv", "adult"].includes(s)) return s; if (/^(hatchling|baby|neonate)/.test(s)) return "baby"; if (/^(juv|sub-?adult|yearling)/.test(s)) return "juv"; if (/^adult/.test(s)) return "adult"; return ""; };
-  // Feeds Every typed as text: "every 10 days", "10-14" (the shorter), "weekly", "2 weeks"
+  // Feeds Every / care / gear Replace Every typed as text: "every 10 days", "10-14" (the shorter), "weekly", "2 weeks",
+  // "6 months" (30 days a month, as Siphon reads it), "every other day", "quarterly" (R7: one schedule reader for all three)
+  const DAYS_W = { daily: 1, "every day": 1, "every other day": 2, weekly: 7, "every week": 7, biweekly: 14, fortnightly: 14, "every other week": 14, "every two weeks": 14, monthly: 30, "every month": 30, quarterly: 90, yearly: 365, "every year": 365 };
   const readDays = (v) => {
-    if (typeof v === "string") { const s = v.trim().toLowerCase(); const W = { daily: 1, "every day": 1, weekly: 7, "every week": 7, biweekly: 14, fortnightly: 14, "every other week": 14, monthly: 30, "every month": 30 }; if (W[s]) return W[s]; const r = readRange(s); if (r) return r[0]; const n = readNum(s); if (n != null && /\bweeks?\b|\bwk/.test(s)) return n * 7; return n; }
-    return num(v);
+    if (typeof v !== "string") return num(v);
+    const s = v.trim().toLowerCase().replace(/\s+/g, " ").replace(/\.$/, ""); if (DAYS_W[s]) return DAYS_W[s];
+    const r = readRange(s), n = r ? r[0] : readNum(s); if (n == null) return null;
+    return n * (/\bweeks?\b|\bwks?\b/.test(s) ? 7 : /\bmonths?\b|\bmos?\b/.test(s) ? 30 : /\byears?\b|\byrs?\b/.test(s) ? 365 : 1);
   };
   // a supply's Expires: a date, or a month ("06/2027", "Jan 2027", "2027-06") read as the last day of that month
   const readExpiry = (v) => {
@@ -108,7 +114,7 @@
   // the keeper's own care items (tests 2100-2104): a.careOwn [{k: "own_…", name}], every N days in a.care[k] like the six
   // above; done = the name (the log entry's What). careOf(a): the six, then the animal's own (at most OWN_MAX)
   const OWN_MAX = 8, OWN_KEY = /^own_[a-z0-9_]{1,40}$/;
-  const cleanOwn = (v) => { const seen = new Set(); return (Array.isArray(v) ? v : []).filter((o) => o && typeof o === "object" && OWN_KEY.test(txt(o.k)) && txt(o.name).trim() && !seen.has(o.k) && seen.add(o.k)).slice(0, OWN_MAX).map((o) => { const e = num(o.every); return { k: o.k, name: titleCase(txt(o.name).trim().slice(0, 40)), ...(e > 0 && e <= 3650 ? { every: Math.round(e) } : {}) }; }); };
+  const cleanOwn = (v) => { const seen = new Set(); return (Array.isArray(v) ? v : []).filter((o) => o && typeof o === "object" && OWN_KEY.test(txt(o.k)) && txt(o.name).trim() && !seen.has(o.k) && seen.add(o.k)).slice(0, OWN_MAX).map((o) => { const e = readDays(o.every); return { k: o.k, name: titleCase(txt(o.name).trim().slice(0, 40)), ...(e > 0 && e <= 3650 ? { every: Math.round(e) } : {}) }; }); };
   // each own item also keeps its Every in careOwn (D1): the previous release's Edit Animal rewrites care with the six
   // keys only, so a missing care[k] falls back to it
   const careOf = (a) => CARE.concat(cleanOwn(a && a.careOwn).map((o) => [o.k, o.name, o.name, true, o.every]));
@@ -414,7 +420,7 @@
         growth = { delta, days: dd, perMonth: (delta / dd) * 30.4, word, text: word === "Steady" ? `Steady Over ${dd} ${dd === 1 ? "Day" : "Days"}` : `${word} ${fmtG(Math.abs(delta))} g (${g2oz(Math.abs(delta))} oz) In ${dd} ${dd === 1 ? "Day" : "Days"}` };
       }
       const careDue = careOf(a).map(([k, name, done, own, ownEvery]) => {
-        const ev = num(a.care[k]) > 0 ? num(a.care[k]) : own && ownEvery > 0 ? ownEvery : null; if (!(ev > 0)) return null;
+        const ev = num(a.care[k]) > 0 && num(a.care[k]) <= 3650 ? num(a.care[k]) : own && ownEvery > 0 ? ownEvery : null; if (!(ev > 0)) return null;
         let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "care" && mine[i].d.care === k) { le = mine[i]; break; }
         // from the last time it was done, else from the day the schedule was set; never done and no start: due today
         const set = a.careSet && typeof a.careSet === "object" && readDate(a.careSet[k]);
@@ -449,9 +455,9 @@
       let course = null;
       for (let i = mine.length - 1; i >= 0; i--) { const e = mine[i].d; if (e.type === "med" && num(e.days) > 0 && realDate(e.date)) { course = e; break; } }
       if (course) {
-        const days = Math.round(num(course.days)), day = daysBetween(course.date, today) + 1, what = txt(course.what) || "Medication", f = what.toLowerCase();
-        const dosed = mine.some((l) => l.d.date === today && ((l.d.type === "dose" && txt(l.d.what).toLowerCase() === f) || l.d === course));
-        const done = mine.filter((l) => l.d.date >= course.date && ((l.d.type === "dose" && txt(l.d.what).toLowerCase() === f) || l.d === course)).length;
+        const days = Math.round(num(course.days)), day = daysBetween(course.date, today) + 1, what = txt(course.what) || "Medication", f = fold(what);
+        const dosed = mine.some((l) => l.d.date === today && ((l.d.type === "dose" && fold(l.d.what) === f) || l.d === course));
+        const done = mine.filter((l) => l.d.date >= course.date && ((l.d.type === "dose" && fold(l.d.what) === f) || l.d === course)).length;
         course = day >= 1 && day <= days && !a.archived ? { what, days, day, dosed, done, doseMl: num(course.doseMl) } : null;
       }
       // quarantine: from qSince for qDays (60 when not set); "Quarantine Done" once the days are up, until ended
@@ -463,8 +469,8 @@
       }
       // gear (up to 3): replace every N days, from the newest Gear entry with its name or the date typed in
       const gear = (Array.isArray(a.gear) ? a.gear : []).filter((g) => g && typeof g === "object" && txt(g.name).trim()).slice(0, GEAR_MAX).map((g) => {
-        const name = txt(g.name).trim(), every = num(g.every) > 0 ? Math.round(num(g.every)) : 0, f = name.toLowerCase();
-        let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "gear" && txt(mine[i].d.what).toLowerCase() === f) { le = mine[i]; break; }
+        const name = txt(g.name).trim(), ev = readDays(g.every), every = ev > 0 && ev <= 3650 ? Math.round(ev) : 0, f = fold(name);
+        let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "gear" && fold(mine[i].d.what) === f) { le = mine[i]; break; }
         const lastD = [le ? le.d.date : "", readDate(g.last)].filter(Boolean).sort().pop() || "";
         const raw = every && lastD ? addDays(lastD, every) : "", dueD = raw ? snap(raw, lastD, every) : "", late = dueD ? daysBetween(dueD, today) : null;
         return { name, every, last: lastD, due: dueD, late, isDue: late != null && late >= 0, moved: dueD !== raw };
@@ -531,8 +537,11 @@
       if (a.shedSoon && a.status !== "blue") todayRows.push({ kind: "shed", state: "soon", a, text: a.shedAvg ? `${a.shedSoon} (Every ~${a.shedAvg} Days)` : a.shedSoon, rank: 3 });
     });
     fz.filter((f) => f.low).forEach((f) => todayRows.push({ kind: "freezer", state: f.empty ? "late" : "warn", f, text: f.empty ? `${f.name}: None Left` : `${f.name}: ${f.count} Left${f.weeks != null ? ` (About ${Math.max(0, Math.floor(f.weeks))} ${Math.floor(f.weeks) === 1 ? "Week" : "Weeks"})` : ""}`, rank: 2 }));
+    // supplies: Low / Out, and anything expiring within 14 days (or expired). One with only the card's count (no level) reads
+    // its level from the count as the card does (R7): 0 is Out, at or under Low At is Low
+    const levelOfCount = (d) => { const q = num(d.qty), lo = num(d.low) == null ? 0 : num(d.low); return q == null ? "ok" : q <= 0 ? "out" : q <= lo ? "low" : "ok"; };
     // supplies: Low / Out, and anything expiring within 14 days (or expired)
-    const supplies = (lists.supplies || []).map((it) => { const d = P(it.description); return { ...d, uid: it.uid, id: txt(d.id) || `uid:${it.uid}`, name: titleCase(txt(d.name) || txt(it.summary) || "?"), level: ["ok", "low", "out"].includes(d.level) ? d.level : "ok", expires: readExpiry(d.expires), expiresText: realDate(d.expires) ? "" : txt(d.expires) }; })
+    const supplies = (lists.supplies || []).map((it) => { const d = P(it.description); return { ...d, uid: it.uid, id: txt(d.id) || `uid:${it.uid}`, name: titleCase(txt(d.name) || txt(it.summary) || "?"), level: ["ok", "low", "out"].includes(d.level) ? d.level : levelOfCount(d), expires: readExpiry(d.expires), expiresText: realDate(d.expires) ? "" : txt(d.expires) }; })
       .map((x) => ({ ...x, expIn: x.expires ? daysBetween(today, x.expires) : null })).sort((x, y) => x.name.localeCompare(y.name));
     supplies.forEach((x) => {
       if (x.level !== "ok") todayRows.push({ kind: "supply", state: x.level === "out" ? "late" : "warn", sup: x, text: x.level === "out" ? `${x.name}: Out` : `${x.name}: Running Low`, rank: 2 });
@@ -644,5 +653,5 @@
     return { ...r, steps, count: n, total: steps.length, allDone: all, doneOn: all ? steps.map((s) => s.doneOn).sort().pop() : "", late: !all && steps.some((s) => !s.done && s.dueDate && s.dueDate < today) };
   }
 
-  return { BULB_TYPES, BULB_MAX, BULB_SOON, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, readNum, readRange, readDate, readDays, readExpiry, sexOf, stageOf, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
+  return { BULB_TYPES, BULB_MAX, BULB_SOON, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, readNum, readRange, readDate, readDays, readExpiry, sexOf, stageOf, fold, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
 });

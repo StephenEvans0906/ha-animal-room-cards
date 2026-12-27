@@ -486,6 +486,8 @@
       if (s.kind === "brcandle") { const it = s.uid && logOf(s.uid), d = it ? M.P(it.description) : {}, c = bm().byId[s.cid || d.clutchId]; eggs = c ? c.eggs : null; }
       else if (R.pressed("brkind") !== "birth") { const v = R.val("b_count"); eggs = /^\d+$/.test(v) ? +v : null; }
       const g = $("b_good"), sl = $("b_slugs"); if (eggs == null || !g || !sl) return;
+      // R7: on Edit, Good and Slugs as saved count as typed when only Eggs Laid changes (8 → 10 keeps Slugs 2)
+      if (t.id === "b_count" && s.uid && (g.defaultValue !== "" || sl.defaultValue !== "")) return;
       const n = (el) => { const v = el.value.trim(); return /^\d+$/.test(v) ? +v : null; };
       if (t.id !== "b_slugs" && !typed.b_slugs && n(g) != null && n(g) <= eggs) sl.value = String(eggs - n(g));
       else if (t.id !== "b_good" && !typed.b_good && g.value.trim() !== "" && n(sl) != null && n(sl) <= eggs) g.value = String(eggs - n(sl));

@@ -495,6 +495,8 @@
     const from = saved.from && (saved.from >= today || (saved.to && saved.to >= today)) ? saved.from : addDays(today, 1);
     const to = saved.to && saved.to >= from ? saved.to : addDays(from, 6);
     st.from = from; st.to = to;
+    // (R7: dates the sheet filled in itself, not the saved trip; Save with them untouched doesn't store them as a trip)
+    st.pre = saved.from === from && saved.to === to ? null : { from, to };
     st.pick = new Set(o.only && list.some((x) => x.id === o.only) ? [o.only] : list.filter((x) => x.active !== false && !saved.skip.includes(x.id)).map((x) => x.id));
     if (!st.pick.size && !o.only) list.filter((x) => x.active !== false).forEach((x) => st.pick.add(x.id));
     open1 = st;
@@ -517,8 +519,11 @@
     return s;
   };
   const same = (a, b) => JSON.stringify(norm(a)) === JSON.stringify(norm(b));
+  // (R7: the dates the sheet filled in itself, left as they were, aren't saved as a trip: the saved ones stay)
+  const unPre = (st, s) => { if (!st.pre || s.from !== st.pre.from || s.to !== st.pre.to) return s; const sv0 = st.saved && typeof st.saved === "object" ? st.saved : {}; s.from = sv0.from || ""; s.to = sv0.to || ""; return s; };
   const save = async (st, quiet) => {
     const s = read(st);
+    if (!quiet) unPre(st, s);
     // a phone with no digits in it ("call me") isn't saved, the way the apps' own Vet box refuses it (R6 part C 16);
     // one saved that way before is left as it is
     const sv = st.saved && typeof st.saved === "object" ? st.saved : {};
@@ -616,7 +621,7 @@
     if (n) n.disabled = !(st.pg < last);
   };
   // closing keeps what was typed (one toast when it saved something)
-  const finish = async (st) => { const s = read(st); if (!same(s, st.saved)) await save(st); close(); };
+  const finish = async (st) => { const s = unPre(st, read(st)); if (!same(s, st.saved)) await save(st); close(); };
   const back = () => { if (!open1) return false; finish(open1); return true; };
 
   return { MAX_DAYS, KINDS, days, awayDays, lastAway, firstHome, isAway, trip, dates, often, onDays, norm, isEmpty, build, text, lay, doc, pdf, svg, paint, png, toJpeg, open, close, back, isOpen, dayLabel, clock, addDays, localToday };
