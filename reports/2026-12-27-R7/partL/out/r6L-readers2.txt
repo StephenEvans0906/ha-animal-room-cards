@@ -1,0 +1,7 @@
+Added US {"added":"12/01/2026"}: card's next Protein "2026-12-24 (9 days late)" · Pet Sitter Sheet's Protein {"every":14,"last":"","next":"2026-12-15"}
+Added Yearless {"added":"Dec 7"}: card's next Protein "2026-12-24 (3 days late)" · Pet Sitter Sheet's Protein {"every":14,"last":"","next":"2026-12-21"}
+Added ISO {"added":"2026-12-01"}: card's next Protein "2026-12-24 (9 days late)" · Pet Sitter Sheet's Protein {"every":14,"last":"","next":"2026-12-15"}
+Every 21 Days {"added":"2026-12-01","protein":"2026-12-10","every":{"protein":"21 days"}}: card's next Protein "2026-12-31" · Pet Sitter Sheet's Protein {"every":21,"last":"2026-12-10","next":"2026-12-31"}
+Protein US {"added":"2026-12-01","protein":"12/20/2026"}: card's next Protein "2027-01-03" · Pet Sitter Sheet's Protein {"every":14,"last":"2026-12-20","next":"2027-01-03"}
+Monday reset unchecked 4 of 4: [["Reset ISO","2026-12-01","needs_action"],["Reset US","12/01/2026","needs_action"],["Reset Yearless","Dec 1","needs_action"],["Reset Slash","2026/12/01","needs_action"]]
+   the card's own mist due for them: [["Reset ISO",true],["Reset US",true],["Reset Yearless",true],["Reset Slash",true]]

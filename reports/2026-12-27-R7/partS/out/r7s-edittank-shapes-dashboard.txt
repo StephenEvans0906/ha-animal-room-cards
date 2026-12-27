@@ -1,0 +1,29 @@
+# Dashboard card: Edit Tank on odd shapes
+Nameless Gear | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Nameless Gear" | changed: wcDays: 7 → 5
+Odd Button | no change: "✅ Saved Odd Button" | changed: equipmentList: [{"name":"Canister","kind":"canister","every":30,"act":"Polished"},{"name":"CO2","kind":"co2","every":30,"act":"Checked","act2":"Polished"}] → [{"name":"Canister","kind":"canister","every":30},{"name":"CO2","kind":"co2","every":30,"act":"Checked","act2":""}]
+   one change (Water Change Every 5): "✅ Saved Odd Button" | changed: wcDays: 7 → 5
+Odd Dates | no change: "✅ Saved Odd Dates" | changed: equipmentList: [{"name":"Canister","kind":"canister","every":30,"added":"abc"},{"name":"HOB","kind":"hob","every":7,"added":"12/01/2026"},{"name":"Light","kind":"light","every":30,"last":"2027-06-01"}] → [{"name":"Canister","kind":"canister","every":30},{"name":"HOB","kind":"hob","every":7},{"name":"Light","kind":"light","last":"2027-06-01","every":30}]
+   one change (Water Change Every 5): "✅ Saved Odd Dates" | changed: wcDays: 7 → 5
+Gear Every Words | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Gear Every Words" | changed: wcDays: 7 → 5
+Odd Doses | no change: "✅ Saved Odd Doses" | changed: doses: [{"what":"Prime","amount":"2 mL","unit":"mL","every":7},{"what":"   ","amount":1},{"amount":3,"unit":"mL"},{"what":"Excel","amount":1,"unit":"mL","every":"weekly"}] → [{"what":"Prime","unit":"mL","every":7},{"what":"Excel","amount":1,"unit":"mL","every":7}]
+   one change (Water Change Every 5): "✅ Saved Odd Doses" | changed: wcDays: 7 → 5
+Odd Ranges | no change: "✅ Saved Odd Ranges" | changed: waterParams: [{"k":"ph","lo":6.5,"hi":7.5},{"lo":1,"hi":2},{"k":"","hi":5},{"k":"ph2","name":"pH Probe","lo":"6,5","hi":"abc"}] → [{"k":"ph","lo":6.5,"hi":7.5},{"k":"c_ph_probe","name":"pH Probe","unit":""}]
+   one change (Water Change Every 5): "✅ Saved Odd Ranges" | changed: wcDays: 7 → 5
+Flag Words | no change: "✅ Saved Flag Words" | changed: quarantine: "abc" → false; qDays: undefined → 28
+   one change (Water Change Every 5): "✅ Saved Flag Words" | changed: wcDays: 7 → 5
+Founders Object | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Founders Object" | changed: wcDays: 7 → 5
+Odd Plants | no change: "✅ Saved Odd Plants" | changed: plants2: [{"name":"Java Fern"},{"name":"   "},"Anubias",{"id":"p3","name":"Moss","count":"lots"}] → [{"id":"p3","name":"Moss","count":"lots","cells":[],"tags":[]}]
+   one change (Water Change Every 5): "✅ Saved Odd Plants" | changed: wcDays: 7 → 5
+Odd Trips | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Odd Trips" | changed: wcDays: 7 → 5
+Odd Seasons | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Odd Seasons" | changed: wcDays: 7 → 5
+Dup Rows | no change: "⚠️ \"Otos\" is in the livestock list twice. Put them on one row." | changed: (nothing)
+   one change (Water Change Every 5): "⚠️ \"Otos\" is in the livestock list twice. Put them on one row." | changed: (nothing)
+Volume Words | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Volume Words" | changed: wcDays: 7 → 5
+Food Number | no change: "No Changes" | changed: (nothing)
+   one change (Water Change Every 5): "✅ Saved Food Number" | changed: wcDays: 7 → 5

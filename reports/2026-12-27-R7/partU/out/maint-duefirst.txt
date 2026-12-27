@@ -1,0 +1,6 @@
+# Maintenance Days (Mon, Closest) on 10-day jobs: app vs its dashboard card; /root/w/r7wU
+Leaflitter app (maint on): Protein "Due Mon (Maintenance Day)Last Dec 17 · Every 10 Days · Lands Every 7 Days On Your Days"; listed for 2026-12-28
+Leaflitter dashboard card (no maint): Protein "Due In 3dLast Dec 17 · Every 10 Days"
+Corkbark app (maint on): Water "Due In 7 Days" / "Water Changed 4 Days Ago · Every 10 Days · Lands Every 7 Days On Your Days"; settings {"maint":{"days":[1],"mode":"closest"}}
+Reptiles card (no maint): Water "Due In 6d" / "Water Changed 4d Ago · Every 10 Days"
+(different on purpose: Maintenance Days are phone only; not reported)

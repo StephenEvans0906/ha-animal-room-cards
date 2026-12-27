@@ -1,0 +1,4 @@
+log 0 486s
+edit 0 229s
+several 0 79s
+money 0 58s

@@ -1,0 +1,31 @@
+== sip-upgrade OLD=/root/w/r7U/old-r6 TAG=old-r6
+exit 0
+== cork-upgrade OLD=/root/w/r7U/old-r6
+exit 0
+== leaf-upgrade OLD=/root/w/r7U/old-r6
+exit 0
+== sip-twophones OLD=/root/w/r7U/old-r6
+exit 0
+== cork-twophones OLD=/root/w/r7U/old-r6
+exit 0
+== leaf-twophones OLD=/root/w/r7U/old-r6
+exit 0
+== nochange-sip TAGS=old-r6
+exit 0
+== nochange-cork TAGS=old-r6
+exit 0
+== nochange-leaf TAGS=old-r6
+exit 0
+/root/w/r7U/out/cork-twophones-old-r6.txt:FAILS:
+/root/w/r7U/out/cork-upgrade-old-r6.txt:FAILS:
+/root/w/r7U/out/leaf-twophones-old-r6.txt:FAIL R6: main names the old phone's line mixing after the sync (⚠️ toast)
+/root/w/r7U/out/leaf-twophones-old-r6.txt:FAILS:
+/root/w/r7U/out/leaf-upgrade-old-r6.txt:FAILS:
+/root/w/r7U/out/nochange-cork-old-r6.txt:FAILS:
+/root/w/r7U/out/nochange-leaf-old-r6.txt:FAILS:
+/root/w/r7U/out/nochange-sip-old-r6.txt:FAILS:
+/root/w/r7U/out/sip-twophones-old-r6.txt:FAIL the old phone made its data
+/root/w/r7U/out/sip-twophones-old-r6.txt:FAILS:
+/root/w/r7U/out/sip-upgrade-old-r6.txt:FAIL the old build did every step
+/root/w/r7U/out/sip-upgrade-old-r6.txt:FAILS:
+done

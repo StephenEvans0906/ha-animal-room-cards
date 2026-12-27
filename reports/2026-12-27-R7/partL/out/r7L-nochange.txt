@@ -1,0 +1,63 @@
+== 1. Edit Entry → Save with nothing changed
+KEPT   Edit Entry "Dec 10 · Dairy Cow · protein · fish flakes" (boxes {"date":"2026-12-10","event":"protein","species":"Dairy Cow","note":""}) → "No Changes"
+KEPT   Edit Entry "Dec 10 · Dairy Cow · misted & fed" (boxes {"date":"2026-12-10","event":"misted & fed","species":"Dairy Cow","note":""}) → "No Changes"
+KEPT   Edit Entry "Dec 7 · Dairy Cow · Calcium · cuttlebone" (boxes {"date":"Dec 7","event":"Calcium","species":"Dairy Cow","what":"cuttlebone","note":""}) → "No Changes"
+KEPT   Edit Entry "2026-12-11 · Dairy Cow · Mold / Mites" (boxes {"date":"2026-12-11","event":"Mold / Mites","species":"Dairy Cow","note":"  grain mites  "}) → "No Changes"
+KEPT   Edit Entry "2026-12-12 · Dairy Cow · Litter / Substrate Top-Up" (boxes {"date":"2026-12-12","event":"Litter / Substrate Top-Up","species":"Dairy Cow","note":""}) → "No Changes"
+KEPT   Edit Entry "2026-12-12 · Dairy Cow · Selected" (boxes {"date":"2026-12-12","event":"Selected","species":"Dairy Cow","qty":"5 kept","note":""}) → "No Changes"
+KEPT   Edit Entry "2026-12-13 · Dairy Cow · Note" (boxes {"date":"2026-12-13","event":"Note","species":"Dairy Cow","note":"nnnnnnnnnnnnnnnnnnnn…(2500)"}) → "No Changes"
+KEPT   Edit Entry "2026-12-13 · Dairy Cow · Bought" (boxes {"date":"2026-12-13","event":"Bought","species":"Dairy Cow","qty":"10 adults","price":"12.99 each","what":"  starter culture  ","cat":"isopods","seller":"Kim","platform":"facebook","note":""}) → "No Changes"
+KEPT   Edit Entry "2026-12-14 · Dairy Cow · Sold" (boxes {"date":"2026-12-14","event":"Sold","species":"Dairy Cow","qty":"5","price":"25","what":"","cat":"","buyer":"  Kim  ","platform":"craigslist","fee":"$1.50","note":""}) → "No Changes"
+KEPT   Edit Entry "Dec 15 · Dairy Cow · Sold 2 · $10" (boxes {"date":"Dec 15","event":"Sold","species":"Dairy Cow","qty":"2","price":"10","what":"","cat":"","buyer":"","platform":"","fee":"","note":""}) → "No Changes"
+KEPT   Edit Entry "2026-12-15 · Dairy Cow · Traded" (boxes {"date":"2026-12-15","event":"Traded","species":"Dairy Cow","qty":"3","what":"for 5 zebra","cat":"","buyer":"Lee","note":""}) → "No Changes"
+KEPT   Edit Entry "2026-12-16 · Dairy Cow · Loss" (boxes {"date":"2026-12-16","event":"Loss","species":"Dairy Cow","qty":"3 adults","note":""}) → "No Changes"
+KEPT   Edit Entry "2026-12-16 · Dairy Cow · Bought" (boxes {"date":"2026-12-16","event":"Bought","species":"Dairy Cow","qty":"10","price":"30","what":"Dairy Cow","cat":"","seller":"","platform":"","note":""}) → "No Changes"
+KEPT   Edit Entry "2026-12-17 · Dairy Cow · Arrived" (boxes {"date":"2026-12-17","event":"Arrived","species":"Dairy Cow","qty":"8","note":"2 Dead On Arrival"}) → "No Changes"
+KEPT   Edit Entry "2026-12-18 · Dairy Cow · Count Update" (boxes {"date":"2026-12-18","event":"Count Update","species":"Dairy Cow","qty":"~40","note":""}) → "No Changes"
+KEPT   Edit Entry "2026-12-18 · Dairy Cow · Problem Cleared" (boxes {"date":"2026-12-18","event":"Problem Cleared","species":"Dairy Cow","note":""}) → "No Changes"
+(no ✏️) Edit Entry "Dec 7 · Dairy Cow · Added · ~about 40"
+
+== 2. An open order: 📦 Arrived, then Save with the boxes as drawn
+WROTE  order o1 (date "2026-12-20", qty 10): row "📦 10 Dairy CowDec 20 · $30" · boxes {"date":"2026-12-24","alive":"10","doa":""} → "📦 Arrived: 10 Dairy Cow · Count Now 50"
+         tanks:seed-tanks-0 count 40 → 50
+         tanks:seed-tanks-0 updated undefined → 1798106416759
+         tanks:seed-tanks-0 v undefined → 1
+         log:seed-log-0 order "open" → "arrived"
+         log:seed-log-0 arrived undefined → "2026-12-24"
+         log:seed-log-0 alive undefined → 10
+         log:seed-log-0 doa undefined → 0
+         log:seed-log-0 updated undefined → 1798106416798
+         log:seed-log-0 v undefined → 1
+         log:local-my1e4upl-1-vljasu ADDED "Dec 24 · Dairy Cow · Arrived 10"
+KEPT   order o2 (date "Dec 20", qty 11): row "📦 11 Dairy Cow · $30" · boxes {"date":"2026-12-24","alive":"11","doa":""} → "⚠️ That Arrived Date Is Before Dec "
+KEPT   order o3 (date "2026/12/20", qty 12): row "📦 12 Dairy Cow · $30" · boxes {"date":"2026-12-24","alive":"12","doa":""} → "⚠️ That Arrived Date Is Before 2026"
+WROTE  order o4 (date "12/20/2026", qty 13): row "📦 13 Dairy Cow · $30" · boxes {"date":"2026-12-24","alive":"13","doa":""} → "📦 Arrived: 13 Dairy Cow · Count Now 53"
+         tanks:seed-tanks-0 count 40 → 53
+         tanks:seed-tanks-0 updated undefined → 1798106425182
+         tanks:seed-tanks-0 v undefined → 1
+         log:seed-log-0 order "open" → "arrived"
+         log:seed-log-0 arrived undefined → "2026-12-24"
+         log:seed-log-0 alive undefined → 13
+         log:seed-log-0 doa undefined → 0
+         log:seed-log-0 updated undefined → 1798106425218
+         log:seed-log-0 v undefined → 1
+         log:local-my1e517i-2-8g0vbw ADDED "Dec 24 · Dairy Cow · Arrived 13"
+KEPT   order o5 (date "2026-12-20", qty "14 adults"): row "📦 14 Dairy CowDec 20 · $30" · boxes {"date":"2026-12-24","alive":"14 adults","doa":""} → "⚠️ Arrived Alive Must Be A Whole Number"
+KEPT   order o6 (date "December 20", qty 15): row "📦 15 Dairy Cow · $30" · boxes {"date":"2026-12-24","alive":"15","doa":""} → "⚠️ That Arrived Date Is Before Dece"
+
+== 3. Pet Sitter Sheet: Save with nothing typed, on an older sitter file
+WROTE  Pet Sitter Sheet Save, nothing typed (boxes {"st_from":"2026-12-25","st_to":"2026-12-31","st_away":"on","st_on":"Stephen","st_op":"(480) 555-0100","st_bn":"Kim","st_bp":"480.555.0101","st_vn":"","st_vp":"","st_notes":"Mist daily. nnnnnnnn…(2000)","st_in_b9":"","st_in_b5":"","st_in_b1":"half a pinch","st_in_b3":"","st_in_b4":"","st_in_b6":"","st_in_b7":"","st_in_b10":"","st_in_b8":"","st_in_b2":""}) → "✅ Sitter Details Saved"
+         sitter from "" → "2026-12-25"
+         sitter to "" → "2026-12-31"
+
+== 4. Edit Bin → Save with nothing changed
+KEPT   Edit Bin "Dairy Cow" → "No Changes"
+KEPT   Edit Bin "Zebra" → "No Changes"
+KEPT   Edit Bin "Every Text" → "No Changes"
+KEPT   Edit Bin "Exact Text" → "No Changes"
+KEPT   Edit Bin "Count Tilde" → "No Changes"
+KEPT   Edit Bin "Problem Old" → "No Changes"
+KEPT   Edit Bin "Quar Strings" → "No Changes"
+KEPT   Edit Bin "Tgt Medium Space" → "No Changes"
+KEPT   Edit Bin "Care Error" → "No Changes"
+KEPT   Edit Bin "Starter Each" → "No Changes"

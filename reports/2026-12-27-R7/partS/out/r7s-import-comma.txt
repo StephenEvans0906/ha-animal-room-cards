@@ -1,0 +1,18 @@
+
+## europe.csv
+mapping: Date → date | Tank → tank | pH → wp:ph | Water Change (Gallons) → wcgal | Top Off (Gallons) → topoff | Top Off (Inches) → topoffin
+summary: 1 Tank · 2 Water Tests · 1 Water Change · 1 Top Off
+problems: 1 Value Left OutRow 3: Top Off (Inches) "0,5" Isn't A Number (Left Out)
+toast: ✅ Imported 2 Water Tests, 1 Water Change, 1 Top Off Into 1 Tank
+entry: {"p_ph":7.2,"type":"test","date":"2026-12-01"}
+entry: {"type":"wc","date":"2026-12-01","note":"5,5"}
+entry: {"type":"topoff","date":"2026-12-01","note":"1,5"}
+entry: {"p_ph":7.4,"type":"test","date":"2026-12-02"}
+
+## comma-only-col.csv
+mapping: Date → date | Tank → tank | Top Off (Gallons) → topoff
+summary: 1 Tank · 2 Top Offs
+problems: null
+toast: ✅ Imported 2 Top Offs Into 1 Tank
+entry: {"type":"topoff","date":"2026-12-01","note":"1,5"}
+entry: {"type":"topoff","date":"2026-12-02","note":"0,5"}

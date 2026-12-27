@@ -1,0 +1,6 @@
+Log form, Count Update 0: toast "✅ Logged: Dec 24 · Dairy Cow · Count Update 0 · Count Now 0" · entry qty 0 · bin count 0 (expected 0)
+  tile: "🌘 Dairy Cow 🕯️ Needs Tending About 0 · 🍤 Protein Overdue"
+Edit Bin, Count 0: toast "✅ Saved: Dairy Cow · Count Logged · Count Now 0" · bin count 0 · last entry qty 0
+script.isopod_log Count Update quantity "0": {"ok":true,"summary":"Dec 24 · Dairy Cow · Count Update 0","id":"app-1798106402215"} · bin count 0 (expected 0)
+Edit Bin Count 0 (bin 0), then Purchase 5 into it: toast "✅ Logged: Dec 24 · Dairy Cow · Bought 5 · $20 · Starter Culture · Count Now 5" · bin count 5 (expected 5)
+Loss 40 (all of them): toast "✅ Logged: Dec 24 · Dairy Cow · Loss 40 · Count Now 0" · bin count 0

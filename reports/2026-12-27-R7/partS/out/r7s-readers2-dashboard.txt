@@ -1,0 +1,19 @@
+## Sale fees: "$3" (s1) and 3 (s2)
+Money sales as read: [{"what":"Ember Tetras","date":"2026-12-12","price":12,"fee":0},{"what":"Ember Tetras","date":"2026-12-13","price":12,"fee":3}]
+Money CSV: ["﻿Date,Kind,Tank,What,Qty,Amount $,Fee $,Category,Buyer,Platform,From,Status,Note\r","2026-12-12,Sale,Reef 20,Ember Tetras,1,12,$3,Fish,,,,,\r","2026-12-13,Sale,Reef 20,Ember Tetras,1,12,3,Fish,,,,,\r",""]
+
+## Treatments: days "7 days" (Reef 20) and 7 (QT), both started Dec 18
+Reef 20 treatRun: []
+QT treatRun: [["Paraguard",3,7]]
+
+## Regular Dose amounts: "2 mL" (Prime) and 2 (Excel)
+model doses: [{"what":"Prime","unit":"mL","every":7},{"what":"Excel","amount":2,"unit":"mL","every":7}]
+Today rows: ["Dose Prime","Dose Excel · 2 mL"]
+
+## Equipment Added: "12/01/2026" (Canister) and "2026-12-01" (HOB), every 30, never cleaned
+Canister: added="12/01/2026" next=2026-01-31 left=-323
+HOB: added="2026-12-01" next=2026-12-31 left=11
+
+## Quarantine Days "14 days"
+QT qDays as used: [["Otos","2026-12-15","2027-01-12"]]
+Edit Tank Quarantine Days box shows: "28"

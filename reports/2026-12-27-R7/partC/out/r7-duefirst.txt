@@ -1,0 +1,67 @@
+== Corkbark (today Dec 24, 2026): animal page → Overview
+   [Care Schedule] <tn> "Misting"  <tdue warn> "Due In 1 Day"  <tx> "Misted 2 Days Ago · Every 3 Days"  buttons: Done
+   [Care Schedule] <tn> "Fresh Water"  <tdue late> "5 Days Late"  <tx> "Water Changed 12 Days Ago · Every 7 Days"  buttons: Done
+   [Care Schedule] <tn> "Spot Clean"  <tdue > "Due In 30 Days"  <tx> "Not Logged Yet · Every 30 Days"  buttons: Done
+   [Care Schedule] <tn> "Substrate Change"  <tdue > "Due In 4 Days"  <tx> "Substrate Changed 4 Days Ago · Every 8 Days"  buttons: Done
+   [Care Schedule] <tn> "Calcium / Vitamins"  <tdue warn> "Due In 3 Days"  <tx> "Dusted 4 Days Ago · Every 7 Days"  buttons: Done
+   [Care Schedule] <tn> "Soak"  <tdue warn> "Due Today"  <tx> "Soaked 2 Days Ago · Every 2 Days"  buttons: Done
+   [Care Schedule] <tn> "Check Drip"  <tdue warn> "Due Today"  <tx> "Not Logged Yet · Every 5 Days"  buttons: Done
+   [UVB & Heat Bulbs] <tn> "☀️ T5 HO 6% UVB"  <tx> "Went In Jan 10 · Replace By Jan 10, 2027 (In 17 Days) · Typical For T5 HO: 12 Months"  buttons: Bulb Changed
+   [UVB & Heat Bulbs] <tn> "🔥 Basking Bulb"  <tx> "Last Changed Nov 1 (8 Weeks Ago)"  buttons: Bulb Changed
+   [UVB & Heat Bulbs] <tn> "☀️ T8 UVB"  <tx> "Went In Nov 1, 2025 · Replace By May 1 (237 Days Ago) · Typical For T8: 6 Months"  buttons: Bulb Changed
+   [Gear] <tn> "Thermostat"  <tdue late> "26 Days Late"  <tx> "Replaced 7 Months Ago · Every 180 Days"  buttons: Replaced
+   [Gear] <tn> "Mister Filter"  <tx> "Every 90 Days · Not Logged Yet"  buttons: Replaced
+   [Gear] <tn> "Cork Hide"  <tx> "Last Nov 1"  buttons: Replaced
+
+== Reptiles card (today Dec 21, 2026): Duo popup → Care
+   💦 Misting: <span.duebig.warnc> "Due In 1d"  <div.muted.small> "Misted 2d Ago · Every 3 Days"  <button.small> "✓ Misted"
+   💧 Water Change: <span.duebig.late> "Overdue 5d"  <div.muted.small> "Water Changed 12d Ago · Every 7 Days"  <button.small> "✓ Water Changed"
+   🧹 Spot Clean: <span.duebig.> "Due In 30d"  <div.muted.small> "Not Logged Yet · Every 30 Days"  <button.small> "✓ Spot Cleaned"
+   🪣 Full Substrate Change: <span.duebig.> "Due In 4d"  <div.muted.small> "Substrate Changed 4d Ago · Every 8 Days"  <button.small> "✓ Substrate Changed"
+   🧂 Calcium / Vitamin Dusting: <span.duebig.warnc> "Due In 3d"  <div.muted.small> "Dusted 4d Ago · Every 7 Days"  <button.small> "✓ Dusted"
+   🛁 Soak: <span.duebig.warnc> "Due Today"  <div.muted.small> "Soaked 2d Ago · Every 2 Days"  <button.small> "✓ Soaked"
+   💡 Thermostat: <span.duebig.late> "Overdue 23d"  <div.muted.small> "Done 203d Ago · Every 180 Days"  <button.small> "✓ Done"
+   💡 Mister Filter: <span.duebig> "No Date Yet"  <div.muted.small> "Every 90 Days"  <button.small> "✓ Done"
+   💡 Cork Hide: <span.duebig> "Done 50d Ago"  <button.small> "✓ Done"
+
+== Checks against the spec
+ok   Corkbark Misting: big line "Due In 1 Day" class "tdue warn" · small "Misted 2 Days Ago · Every 3 Days"
+ok   Corkbark Fresh Water: big line "5 Days Late" class "tdue late" · small "Water Changed 12 Days Ago · Every 7 Days"
+ok   Corkbark Spot Clean: big line "Due In 30 Days" class "tdue " · small "Not Logged Yet · Every 30 Days"
+ok   Corkbark Soak: big line "Due Today" class "tdue warn" · small "Soaked 2 Days Ago · Every 2 Days"
+ok   Corkbark Calcium: big line "Due In 3 Days" class "tdue warn" · small "Dusted 4 Days Ago · Every 7 Days"
+ok   Corkbark Substrate: big line "Due In 4 Days" class "tdue " · small "Substrate Changed 4 Days Ago · Every 8 Days"
+ok   Corkbark Check Drip: big line "Due Today" class "tdue warn" · small "Not Logged Yet · Every 5 Days"
+FAIL Corkbark overdue wording: "5 Days Late" (spec and the card: "Overdue 5d")
+FAIL Corkbark gear with a schedule but never logged: [{"cls":"tn","t":"Mister Filter"},{"cls":"tx","t":"Every 90 Days · Not Logged Yet"}]
+FAIL Corkbark gear with no schedule leads with its last date as the big line: [{"cls":"tn","t":"Cork Hide"},{"cls":"tx","t":"Last Nov 1"}]
+FAIL Corkbark bulb row leads with a due line: [{"cls":"tn","t":"☀️ T5 HO 6% UVB"},{"cls":"tx","t":"Went In Jan 10 · Replace By Jan 10, 2027 (In 17 Days) · Typical For T5 HO: 12 Months"}]
+FAIL Corkbark bulb row leads with a due line: [{"cls":"tn","t":"🔥 Basking Bulb"},{"cls":"tx","t":"Last Changed Nov 1 (8 Weeks Ago)"}]
+FAIL Corkbark bulb row leads with a due line: [{"cls":"tn","t":"☀️ T8 UVB"},{"cls":"tx","t":"Went In Nov 1, 2025 · Replace By May 1 (237 Days Ago) · Typical For T8: 6 Months"}]
+ok   card Misting: big line "Due In 1d" class "duebig warnc" · small "Misted 2d Ago · Every 3 Days"
+ok   card Water Change: big line "Overdue 5d" class "duebig late" · small "Water Changed 12d Ago · Every 7 Days"
+ok   card Spot Clean: big line "Due In 30d" class "duebig " · small "Not Logged Yet · Every 30 Days"
+ok   card Soak: big line "Due Today" class "duebig warnc" · small "Soaked 2d Ago · Every 2 Days"
+ok   card Dusting: big line "Due In 3d" class "duebig warnc" · small "Dusted 4d Ago · Every 7 Days"
+ok   card Substrate: big line "Due In 4d" class "duebig " · small "Substrate Changed 4d Ago · Every 8 Days"
+FAIL card gear with a schedule but never logged: [{"tag":"SPAN","cls":"duebig","t":"No Date Yet"},{"tag":"DIV","cls":"muted small","t":"Every 90 Days"},{"tag":"BUTTON","cls":"small","t":"✓ Done"}]
+ok   card gear with no schedule leads with its last date: [{"tag":"SPAN","cls":"duebig","t":"Done 50d Ago"},{"tag":"BUTTON","cls":"small","t":"✓ Done"}]
+
+== Corkbark on a Pet Sitter trip (Leave Dec 22, Back Dec 28; today Dec 24): animal page rows
+   [Care Schedule] <tn> "Misting"  <tdue warn> "Due In 1 Day"  <tx> "Misted 2 Days Ago · Every 3 Days" · row class trow s-ok
+   [Care Schedule] <tn> "Fresh Water"  <tdue> "With The Sitter"  <tx> "Water Changed 12 Days Ago · Every 7 Days" · row class trow s-ok
+   [Care Schedule] <tn> "Spot Clean"  <tdue > "Due In 30 Days"  <tx> "Not Logged Yet · Every 30 Days" · row class trow s-ok
+   [Care Schedule] <tn> "Substrate Change"  <tdue > "Due In 4 Days"  <tx> "Substrate Changed 4 Days Ago · Every 8 Days" · row class trow s-ok
+   [Care Schedule] <tn> "Calcium / Vitamins"  <tdue warn> "Due In 3 Days"  <tx> "Dusted 4 Days Ago · Every 7 Days" · row class trow s-ok
+   [Care Schedule] <tn> "Soak"  <tdue> "With The Sitter"  <tx> "Soaked 2 Days Ago · Every 2 Days" · row class trow s-ok
+   [Care Schedule] <tn> "Check Drip"  <tdue> "With The Sitter"  <tx> "Not Logged Yet · Every 5 Days" · row class trow s-ok
+   [UVB & Heat Bulbs] <tn> "☀️ T5 HO 6% UVB"  <tx> "Went In Jan 10 · Replace By Jan 10, 2027 · Typical For T5 HO: 12 Months" · row class trow s-ok
+   [UVB & Heat Bulbs] <tn> "🔥 Basking Bulb"  <tx> "Last Changed Nov 1 (8 Weeks Ago)" · row class trow s-ok
+   [UVB & Heat Bulbs] <tn> "☀️ T8 UVB"  <tx> "Went In Nov 1, 2025 · Replace By May 1 · Typical For T8: 6 Months" · row class trow s-ok
+   [Gear] <tn> "Thermostat"  <tdue late> "26 Days Late"  <tx> "Replaced 7 Months Ago · Every 180 Days" · row class trow s-ok
+   [Gear] <tn> "Mister Filter"  <tx> "Every 90 Days · Not Logged Yet" · row class trow s-ok
+   [Gear] <tn> "Cork Hide"  <tx> "Last Nov 1" · row class trow s-ok
+FAIL Corkbark on a trip: overdue gear says With The Sitter like care: "Thermostat26 Days LateReplaced 7 Months Ago · Every 180 Days" (care: "Fresh WaterWith The SitterWater Changed 12 Days Ago · Every 7 Days")
+   Today tab rows: []
+
+Corkbark errors []

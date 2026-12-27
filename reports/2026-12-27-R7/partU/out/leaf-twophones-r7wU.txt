@@ -1,0 +1,58 @@
+# Step 5 Leaflitter: old phone r7wU (9839512e) and main, one Home Assistant
+  ⇄ old signed in, first sync: ✅ Synced: Home Assistant 3 colonies added, 5 log entries added; this phone no changes.
+  ⇄ main signed in, first sync: ✅ Synced: Home Assistant no changes; this phone 3 colonies added, 5 log entries added.
+ok   main got the old phone's bins
+main: Edit Bin Dairy Cow → Line: ✅ Saved: Dairy Cow
+main: Powder Blue → Mixed Bin Cleanup Crew: ✅ Saved: Cleanup Crew · Mixed Bin On · Renamed From Powder Blue · 1 Log Entry Moved
+main's new things: {"line":"Line A|F2|High White|Bug Barn","mixed":true,"maintExact":true,"food":"Shrimp Pellets","ship":"{\"date\":\"2026-12-10\",\"carrier\":\"USPS\",\"track\":\"9400 1000\"}","doa":"{\"date\":\"2026-12-12\",\"n\":2,\"refund\":12}"}
+  ⇄ main Sync Now: done · ✅ Synced: Home Assistant 3 colonies changed, 3 log entries changed; this phone no changes.
+ok   Home Assistant holds them as main wrote them
+  ⇄ old Sync Now: done · ✅ Synced: Nothing To Change
+ok   the old phone holds them as they came
+ok   the old phone shows them with no page error
+old: Dairy Cow: quick care (first quick button): ✅ Logged: Dec 10 · Dairy Cow · Misted & Fed
+old: Edit Bin Cleanup Crew: notes: ✅ Saved: Cleanup Crew
+old: Edit Bin Rubber Ducky: count 20 → 22: ✅ Saved: Rubber Ducky · Count Logged · Count Now 22
+old: Split 5 Dairy Cow into a new bin Dairy Cow #2: ✅ Split 5 From Dairy Cow Into Dairy Cow #2 (New Bin) · Dairy Cow Now 55
+old: Split 3 Dairy Cow into Cleanup Crew (an old phone has no Mixed Bin check): ✅ Split 3 From Dairy Cow Into Cleanup Crew · Dairy Cow Now 52
+old: Split 3 Rubber Ducky into Dairy Cow #2 (another species into a lined bin): ⚠️ Lines Stay Separate: Rubber Ducky Can't Go Into Dairy Cow #2
+old: Purchase 4 Orange Dairy Cow into Dairy Cow: ⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow. Pick ➕ New Bin Under Bin
+old phone after its edits: {"line":"Line A|F2|High White|Bug Barn","mixed":true,"maintExact":true,"food":"Shrimp Pellets","ship":"{\"date\":\"2026-12-10\",\"carrier\":\"USPS\",\"track\":\"9400 1000\"}","doa":"{\"date\":\"2026-12-12\",\"n\":2,\"refund\":12}"} | bins Dairy Cow=52[Line A],Rubber Ducky=22,Cleanup Crew=43,Dairy Cow #2=5[Line A]
+  ⇄ old Sync Now: done · ✅ Synced: Home Assistant 1 colony added, 3 colonies changed, 7 log entries added; this phone no changes.
+  ⇄ main Sync Now: done · ✅ Synced: Nothing To Change
+  ⇄ old Sync Now: done · ✅ Synced: Nothing To Change
+  ⇄ main Sync Now: done · ✅ Synced: Nothing To Change
+R6: main's line check after the sync: issues []; warned once in a toast: []
+FAIL R6: main names the old phone's line mixing after the sync (⚠️ toast)
+      {"iss":[],"warned":[]}
+ok   main still has line ("Line A|F2|High White|Bug Barn")
+ok   main still has mixed (true)
+ok   main still has maintExact (true)
+ok   main still has food ("Shrimp Pellets")
+ok   main still has ship ("{\"date\":\"2026-12-10\",\"carrier\":\"USPS\",\"track\":\"9400 1000\"}")
+ok   main still has doa ("{\"date\":\"2026-12-12\",\"n\":2,\"refund\":12}")
+ok   main has the old phone's note
+main after the old phone's splits and purchase: Dairy Cow {"count":52,"line":"Line A"}, Dairy Cow #2 {"count":5,"line":"Line A","parent":"Dairy Cow"}
+ok   no page error on main
+ok   both phones hold the same records at the end of A
+  ⇄ old signed in, first sync: ✅ Synced: Home Assistant 1 colony added, 1 log entry added; this phone no changes.
+  ⇄ main signed in, first sync: ✅ Synced: Home Assistant no changes; this phone 1 colony added, 1 log entry added.
+  ⇄ main Sync Now: done · ✅ Synced: Home Assistant 1 colony changed; this phone no changes.
+  ⇄ old Sync Now: done · ✅ Synced: Home Assistant 1 colony changed, 1 log entry added; this phone 1 colony changed.
+  ⇄ main Sync Now: done · ✅ Synced: Home Assistant no changes; this phone 1 colony changed, 1 log entry added.
+  ⇄ old Sync Now: done · ✅ Synced: Nothing To Change
+B (main syncs first): main set Line A / F1; old: ✅ Logged: Dec 11 · Zebra · Misted & Fed. After: main {"line":"Line A","gen":"F1","last_care":"2026-12-11"} · HA {"line":"Line A","last_care":"2026-12-11"} · old {"line":"Line A","last_care":"2026-12-11"}
+ok   B, main syncs first: main's Line A / F1 survives the old phone's care on the same bin
+ok   B, main syncs first: the old phone's care is kept too (2026-12-11)
+  ⇄ old signed in, first sync: ✅ Synced: Home Assistant 1 colony added, 1 log entry added; this phone no changes.
+  ⇄ main signed in, first sync: ✅ Synced: Home Assistant no changes; this phone 1 colony added, 1 log entry added.
+  ⇄ old Sync Now: done · ✅ Synced: Home Assistant 1 colony changed, 1 log entry added; this phone no changes.
+  ⇄ main Sync Now: done · ✅ Synced: Home Assistant 1 colony changed; this phone 1 colony changed, 1 log entry added.
+  ⇄ old Sync Now: done · ✅ Synced: Home Assistant no changes; this phone 1 colony changed.
+  ⇄ main Sync Now: done · ✅ Synced: Nothing To Change
+B (old syncs first): main set Line A / F1; old: ✅ Logged: Dec 11 · Zebra · Misted & Fed. After: main {"line":"Line A","gen":"F1","last_care":"2026-12-11"} · HA {"line":"Line A","last_care":"2026-12-11"} · old {"line":"Line A","last_care":"2026-12-11"}
+ok   B, old syncs first: main's Line A / F1 survives the old phone's care on the same bin
+ok   B, old syncs first: the old phone's care is kept too (2026-12-11)
+
+FAILS:
+R6: main names the old phone's line mixing after the sync (⚠️ toast)

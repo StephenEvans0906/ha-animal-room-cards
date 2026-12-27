@@ -1,0 +1,346 @@
+==== Step 1: junk in every box of the Reptiles card
+Edit Animal · ed_feedDays · "abc" (box "abc") → REFUSED ⚠️ Feeds Every (Days) Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_feedDays · "75g" (box "75g") → REFUSED ⚠️ Feeds Every (Days) Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_feedDays · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Edit Animal · ed_feedDays · "½" (box "½") → REFUSED ⚠️ Feeds Every (Days) Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_feedDays · "-3" (box "-3") → REFUSED ⚠️ Feeds Every (Days) Can't Be Negative · stored (not saved)
+Edit Animal · ed_feedDays · "0" (box "0") → REFUSED ⚠️ Feeds Every (Days) Must Be 1 To 3,650 · stored (not saved)
+Edit Animal · ed_feedDays · "99999999" (box "99999999") → REFUSED ⚠️ Feeds Every (Days) Must Be 1 To 3,650 · stored (not saved)
+Edit Animal · ed_feedDays · "🐍" (box "🐍") → REFUSED ⚠️ Feeds Every (Days) Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_feedDays · "   " (box "   ") → SAVED · stored ""
+Edit Animal · ed_feedDays · "12/26" (box "12/26") → REFUSED ⚠️ Feeds Every (Days) Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_feedDays · "4\n5" (box "45") → SAVED · stored 45
+Edit Animal · ed_feedDays · "0x10" (box "0x10") → REFUSED ⚠️ Feeds Every (Days) Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_feedDays · "1e3" (box "1e3") → REFUSED ⚠️ Feeds Every (Days) Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_feedDays · "1 5" (box "1 5") → REFUSED ⚠️ Feeds Every (Days) Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_pmin · "abc" (box "abc") → REFUSED ⚠️ Prey Target Min Must Be A Number · stored (not saved)
+Edit Animal · ed_pmin · "75g" (box "75g") → REFUSED ⚠️ Prey Target Min Must Be A Number · stored (not saved)
+Edit Animal · ed_pmin · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Edit Animal · ed_pmin · "½" (box "½") → REFUSED ⚠️ Prey Target Min Must Be A Number · stored (not saved)
+Edit Animal · ed_pmin · "-3" (box "-3") → REFUSED ⚠️ Prey Target Min Can't Be Negative · stored (not saved)
+Edit Animal · ed_pmin · "0" (box "0") → SAVED · stored [0,15]
+Edit Animal · ed_pmin · "99999999" (box "99999999") → REFUSED ⚠️ Prey Target Min Must Be 0 To 1,000,000 · stored (not saved)
+Edit Animal · ed_pmin · "🐍" (box "🐍") → REFUSED ⚠️ Prey Target Min Must Be A Number · stored (not saved)
+Edit Animal · ed_pmin · "   " (box "   ") → REFUSED ⚠️ Prey Target Needs Both Min And Max (Or Clear Both) · stored (not saved)
+Edit Animal · ed_pmin · "12/26" (box "12/26") → REFUSED ⚠️ Prey Target Min Must Be A Number · stored (not saved)
+Edit Animal · ed_pmin · "4\n5" (box "45") → REFUSED ⚠️ Prey Target Min Is More Than Max · stored (not saved)
+Edit Animal · ed_pmin · "0x10" (box "0x10") → REFUSED ⚠️ Prey Target Min Must Be A Number · stored (not saved)
+Edit Animal · ed_pmin · "1e3" (box "1e3") → REFUSED ⚠️ Prey Target Min Must Be A Number · stored (not saved)
+Edit Animal · ed_pmin · "1 5" (box "1 5") → REFUSED ⚠️ Prey Target Min Must Be A Number · stored (not saved)
+Edit Animal · ed_t_tDay_0 · "abc" (box "abc") → REFUSED ⚠️ Day Temp Min Must Be A Number · stored (not saved)
+Edit Animal · ed_t_tDay_0 · "75g" (box "75g") → REFUSED ⚠️ Day Temp Min Must Be A Number · stored (not saved)
+Edit Animal · ed_t_tDay_0 · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Edit Animal · ed_t_tDay_0 · "½" (box "½") → REFUSED ⚠️ Day Temp Min Must Be A Number · stored (not saved)
+Edit Animal · ed_t_tDay_0 · "-3" (box "-3") → REFUSED ⚠️ Day Temp Min Can't Be Negative · stored (not saved)
+Edit Animal · ed_t_tDay_0 · "0" (box "0") → SAVED · stored [0,90]
+Edit Animal · ed_t_tDay_0 · "99999999" (box "99999999") → REFUSED ⚠️ Day Temp Min Must Be 0 To 1,000,000 · stored (not saved)
+Edit Animal · ed_t_tDay_0 · "🐍" (box "🐍") → REFUSED ⚠️ Day Temp Min Must Be A Number · stored (not saved)
+Edit Animal · ed_t_tDay_0 · "   " (box "   ") → REFUSED ⚠️ Day Temp Needs Both Min And Max (Or Clear Both) · stored (not saved)
+Edit Animal · ed_t_tDay_0 · "12/26" (box "12/26") → REFUSED ⚠️ Day Temp Min Must Be A Number · stored (not saved)
+Edit Animal · ed_t_tDay_0 · "4\n5" (box "45") → SAVED · stored [45,90]
+Edit Animal · ed_t_tDay_0 · "0x10" (box "0x10") → REFUSED ⚠️ Day Temp Min Must Be A Number · stored (not saved)
+Edit Animal · ed_t_tDay_0 · "1e3" (box "1e3") → REFUSED ⚠️ Day Temp Min Must Be A Number · stored (not saved)
+Edit Animal · ed_t_tDay_0 · "1 5" (box "1 5") → REFUSED ⚠️ Day Temp Min Must Be A Number · stored (not saved)
+Edit Animal · ed_t_rhNight_1 · "abc" (box "abc") → REFUSED ⚠️ Night RH Max Must Be A Number · stored (not saved)
+Edit Animal · ed_t_rhNight_1 · "75g" (box "75g") → REFUSED ⚠️ Night RH Max Must Be A Number · stored (not saved)
+Edit Animal · ed_t_rhNight_1 · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Edit Animal · ed_t_rhNight_1 · "½" (box "½") → REFUSED ⚠️ Night RH Max Must Be A Number · stored (not saved)
+Edit Animal · ed_t_rhNight_1 · "-3" (box "-3") → REFUSED ⚠️ Night RH Max Can't Be Negative · stored (not saved)
+Edit Animal · ed_t_rhNight_1 · "0" (box "0") → REFUSED ⚠️ Night RH Min Is More Than Max · stored (not saved)
+Edit Animal · ed_t_rhNight_1 · "99999999" (box "99999999") → REFUSED ⚠️ Night RH Max Must Be 0 To 1,000,000 · stored (not saved)
+Edit Animal · ed_t_rhNight_1 · "🐍" (box "🐍") → REFUSED ⚠️ Night RH Max Must Be A Number · stored (not saved)
+Edit Animal · ed_t_rhNight_1 · "   " (box "   ") → REFUSED ⚠️ Night RH Needs Both Min And Max (Or Clear Both) · stored (not saved)
+Edit Animal · ed_t_rhNight_1 · "12/26" (box "12/26") → REFUSED ⚠️ Night RH Max Must Be A Number · stored (not saved)
+Edit Animal · ed_t_rhNight_1 · "4\n5" (box "45") → REFUSED ⚠️ Night RH Min Is More Than Max · stored (not saved)
+Edit Animal · ed_t_rhNight_1 · "0x10" (box "0x10") → REFUSED ⚠️ Night RH Max Must Be A Number · stored (not saved)
+Edit Animal · ed_t_rhNight_1 · "1e3" (box "1e3") → REFUSED ⚠️ Night RH Max Must Be A Number · stored (not saved)
+Edit Animal · ed_t_rhNight_1 · "1 5" (box "1 5") → REFUSED ⚠️ Night RH Max Must Be A Number · stored (not saved)
+Edit Animal · ed_t_dayStart · "abc" (box "abc") → REFUSED ⚠️ Lights On Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_t_dayStart · "75g" (box "75g") → REFUSED ⚠️ Lights On Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_t_dayStart · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Edit Animal · ed_t_dayStart · "½" (box "½") → REFUSED ⚠️ Lights On Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_t_dayStart · "-3" (box "-3") → REFUSED ⚠️ Lights On Can't Be Negative · stored (not saved)
+Edit Animal · ed_t_dayStart · "0" (box "0") → SAVED · stored 0
+Edit Animal · ed_t_dayStart · "99999999" (box "99999999") → REFUSED ⚠️ Lights On Must Be 0 To 100,000 · stored (not saved)
+Edit Animal · ed_t_dayStart · "🐍" (box "🐍") → REFUSED ⚠️ Lights On Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_t_dayStart · "   " (box "   ") → REFUSED ⚠️ Lights On And Lights Off Go Together (Or Clear Both) · stored (not saved)
+Edit Animal · ed_t_dayStart · "12/26" (box "12/26") → REFUSED ⚠️ Lights On Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_t_dayStart · "4\n5" (box "45") → REFUSED ⚠️ Lights On Must Be An Hour From 0 To 23 · stored (not saved)
+Edit Animal · ed_t_dayStart · "0x10" (box "0x10") → REFUSED ⚠️ Lights On Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_t_dayStart · "1e3" (box "1e3") → REFUSED ⚠️ Lights On Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_t_dayStart · "1 5" (box "1 5") → REFUSED ⚠️ Lights On Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_care_mist · "abc" (box "abc") → REFUSED ⚠️ Misting Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_care_mist · "75g" (box "75g") → REFUSED ⚠️ Misting Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_care_mist · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Edit Animal · ed_care_mist · "½" (box "½") → REFUSED ⚠️ Misting Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_care_mist · "-3" (box "-3") → REFUSED ⚠️ Misting Can't Be Negative · stored (not saved)
+Edit Animal · ed_care_mist · "0" (box "0") → SAVED · stored 0
+Edit Animal · ed_care_mist · "99999999" (box "99999999") → REFUSED ⚠️ Misting Must Be 0 To 3,650 · stored (not saved)
+Edit Animal · ed_care_mist · "🐍" (box "🐍") → REFUSED ⚠️ Misting Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_care_mist · "   " (box "   ") → no change · stored (not saved)
+Edit Animal · ed_care_mist · "12/26" (box "12/26") → REFUSED ⚠️ Misting Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_care_mist · "4\n5" (box "45") → SAVED · stored 45
+Edit Animal · ed_care_mist · "0x10" (box "0x10") → REFUSED ⚠️ Misting Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_care_mist · "1e3" (box "1e3") → REFUSED ⚠️ Misting Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_care_mist · "1 5" (box "1 5") → REFUSED ⚠️ Misting Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_gevery_0 · "abc" (box "abc") → REFUSED ⚠️ UVB Bulb Every Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_gevery_0 · "75g" (box "75g") → REFUSED ⚠️ UVB Bulb Every Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_gevery_0 · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Edit Animal · ed_gevery_0 · "½" (box "½") → REFUSED ⚠️ UVB Bulb Every Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_gevery_0 · "-3" (box "-3") → REFUSED ⚠️ UVB Bulb Every Can't Be Negative · stored (not saved)
+Edit Animal · ed_gevery_0 · "0" (box "0") → SAVED · stored 0
+Edit Animal · ed_gevery_0 · "99999999" (box "99999999") → REFUSED ⚠️ UVB Bulb Every Must Be 0 To 3,650 · stored (not saved)
+Edit Animal · ed_gevery_0 · "🐍" (box "🐍") → REFUSED ⚠️ UVB Bulb Every Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_gevery_0 · "   " (box "   ") → SAVED · stored 182
+Edit Animal · ed_gevery_0 · "12/26" (box "12/26") → REFUSED ⚠️ UVB Bulb Every Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_gevery_0 · "4\n5" (box "45") → SAVED · stored 45
+Edit Animal · ed_gevery_0 · "0x10" (box "0x10") → REFUSED ⚠️ UVB Bulb Every Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_gevery_0 · "1e3" (box "1e3") → REFUSED ⚠️ UVB Bulb Every Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_gevery_0 · "1 5" (box "1 5") → REFUSED ⚠️ UVB Bulb Every Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_qDays · "abc" (box "abc") → REFUSED ⚠️ Quarantine Days Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_qDays · "75g" (box "75g") → REFUSED ⚠️ Quarantine Days Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_qDays · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Edit Animal · ed_qDays · "½" (box "½") → REFUSED ⚠️ Quarantine Days Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_qDays · "-3" (box "-3") → REFUSED ⚠️ Quarantine Days Can't Be Negative · stored (not saved)
+Edit Animal · ed_qDays · "0" (box "0") → REFUSED ⚠️ Quarantine Days Must Be 1 To 3,650 · stored (not saved)
+Edit Animal · ed_qDays · "99999999" (box "99999999") → REFUSED ⚠️ Quarantine Days Must Be 1 To 3,650 · stored (not saved)
+Edit Animal · ed_qDays · "🐍" (box "🐍") → REFUSED ⚠️ Quarantine Days Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_qDays · "   " (box "   ") → SAVED · stored (not saved)
+Edit Animal · ed_qDays · "12/26" (box "12/26") → REFUSED ⚠️ Quarantine Days Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_qDays · "4\n5" (box "45") → SAVED · stored 45
+Edit Animal · ed_qDays · "0x10" (box "0x10") → REFUSED ⚠️ Quarantine Days Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_qDays · "1e3" (box "1e3") → REFUSED ⚠️ Quarantine Days Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_qDays · "1 5" (box "1 5") → REFUSED ⚠️ Quarantine Days Must Be A Whole Number · stored (not saved)
+Edit Animal · ed_price · "abc" (box "abc") → REFUSED ⚠️ Paid Must Be A Number · stored (not saved)
+Edit Animal · ed_price · "75g" (box "75g") → REFUSED ⚠️ Paid Must Be A Number · stored (not saved)
+Edit Animal · ed_price · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Edit Animal · ed_price · "½" (box "½") → REFUSED ⚠️ Paid Must Be A Number · stored (not saved)
+Edit Animal · ed_price · "-3" (box "-3") → REFUSED ⚠️ Paid Can't Be Negative · stored (not saved)
+Edit Animal · ed_price · "0" (box "0") → SAVED · stored 0
+Edit Animal · ed_price · "99999999" (box "99999999") → REFUSED ⚠️ Paid Must Be 0 To 1,000,000 · stored (not saved)
+Edit Animal · ed_price · "🐍" (box "🐍") → REFUSED ⚠️ Paid Must Be A Number · stored (not saved)
+Edit Animal · ed_price · "   " (box "   ") → no change · stored (not saved)
+Edit Animal · ed_price · "12/26" (box "12/26") → REFUSED ⚠️ Paid Must Be A Number · stored (not saved)
+Edit Animal · ed_price · "4\n5" (box "45") → SAVED · stored 45
+Edit Animal · ed_price · "0x10" (box "0x10") → REFUSED ⚠️ Paid Must Be A Number · stored (not saved)
+Edit Animal · ed_price · "1e3" (box "1e3") → REFUSED ⚠️ Paid Must Be A Number · stored (not saved)
+Edit Animal · ed_price · "1 5" (box "1 5") → REFUSED ⚠️ Paid Must Be A Number · stored (not saved)
+Edit Animal · ed_acquired · "12/26" (box "") → no change · stored (not saved)
+Edit Animal · ed_acquired · "2026-02-30" (box "") → no change · stored (not saved)
+Edit Animal · ed_acquired · "2099-01-01" (box "2099-01-01") → REFUSED ⚠️ That Acquired Date Is In The Future · stored (not saved)
+Edit Animal · ed_acquired · "2026-12-20" (box "2026-12-20") → SAVED · stored "2026-12-20"
+Edit Animal · ed_sex · "🐍🦎" (box "") → SAVED · stored ""
+Edit Animal · ed_sex · "   " (box "") → SAVED · stored ""
+Edit Animal · ed_sex · "line1\nline2" (box "") → SAVED · stored ""
+Edit Animal · ed_sex · "<b>x</b>" (box "") → SAVED · stored ""
+Edit Animal · ed_tempDay · "🐍🦎" (box "🐍🦎") → SAVED · stored "🐍🦎"
+Edit Animal · ed_tempDay · "   " (box "   ") → no change · stored (not saved)
+Edit Animal · ed_tempDay · "line1\nline2" (box "line1line2") → SAVED · stored "line1line2"
+Edit Animal · ed_tempDay · "<b>x</b>" (box "<b>x</b>") → SAVED · stored "<b>x</b>"
+Edit Animal · ed_tempDay · "88-90°F warm hide" (box "88-90°F warm hide") → SAVED · stored "88-90°F warm hide"
+Edit Animal · ed_humidity · "🐍🦎" (box "🐍🦎") → SAVED · stored "🐍🦎"
+Edit Animal · ed_humidity · "   " (box "   ") → no change · stored (not saved)
+Edit Animal · ed_humidity · "line1\nline2" (box "line1line2") → SAVED · stored "line1line2"
+Edit Animal · ed_humidity · "<b>x</b>" (box "<b>x</b>") → SAVED · stored "<b>x</b>"
+Edit Animal · ed_humidity · "55-65%" (box "55-65%") → SAVED · stored "55-65%"
+Edit Animal · ed_notes · "🐍🦎" (box "🐍🦎") → SAVED · stored "🐍🦎"
+Edit Animal · ed_notes · "   " (box "   ") → no change · stored (not saved)
+Edit Animal · ed_notes · "line1\nline2" (box "line1\nline2") → SAVED · stored "line1\nline2"
+Edit Animal · ed_notes · "<b>x</b>" (box "<b>x</b>") → SAVED · stored "<b>x</b>"
+Add An Animal · ed_feedDays · "abc" (box "abc") → REFUSED ⚠️ Feeds Every (Days) Must Be A Whole Number · stored (not saved)
+Add An Animal · ed_feedDays · "75g" (box "75g") → REFUSED ⚠️ Feeds Every (Days) Must Be A Whole Number · stored (not saved)
+Add An Animal · ed_feedDays · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Add An Animal · ed_feedDays · "½" (box "½") → REFUSED ⚠️ Feeds Every (Days) Must Be A Whole Number · stored (not saved)
+Add An Animal · ed_feedDays · "-3" (box "-3") → REFUSED ⚠️ Feeds Every (Days) Can't Be Negative · stored (not saved)
+Add An Animal · ed_feedDays · "0" (box "0") → REFUSED ⚠️ Feeds Every (Days) Must Be 1 To 3,650 · stored (not saved)
+Add An Animal · ed_feedDays · "99999999" (box "99999999") → REFUSED ⚠️ Feeds Every (Days) Must Be 1 To 3,650 · stored (not saved)
+Add An Animal · ed_feedDays · "🐍" (box "🐍") → REFUSED ⚠️ Feeds Every (Days) Must Be A Whole Number · stored (not saved)
+Add An Animal · ed_feedDays · "   " (box "   ") → SAVED · stored (not saved)
+Add An Animal · ed_feedDays · "12/26" (box "12/26") → REFUSED ⚠️ Feeds Every (Days) Must Be A Whole Number · stored (not saved)
+Add An Animal · ed_feedDays · "4\n5" (box "45") → SAVED · stored 45
+Add An Animal · ed_feedDays · "0x10" (box "0x10") → REFUSED ⚠️ Feeds Every (Days) Must Be A Whole Number · stored (not saved)
+Add An Animal · ed_feedDays · "1e3" (box "1e3") → REFUSED ⚠️ Feeds Every (Days) Must Be A Whole Number · stored (not saved)
+Add An Animal · ed_feedDays · "1 5" (box "1 5") → REFUSED ⚠️ Feeds Every (Days) Must Be A Whole Number · stored (not saved)
+Add An Animal · ed_name · "🐍🦎" (box "🐍🦎") → REFUSED ⚠️ The Name Needs At Least One Letter Or Number · stored (not saved)
+Add An Animal · ed_name · "   " (box "   ") → REFUSED ⚠️ Give It A Name · stored (not saved)
+Add An Animal · ed_name · "line1\nline2" (box "line1line2") → SAVED · stored "Line1line2"
+Add An Animal · ed_name · "<b>x</b>" (box "<b>x</b>") → SAVED · stored "<b>x</b>"
+Weigh · wq · "abc" (box "abc") → REFUSED ⚠️ Weight Must Be A Number · stored (not saved)
+Weigh · wq · "75g" (box "75g") → REFUSED ⚠️ Weight Must Be A Number · stored (not saved)
+Weigh · wq · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Weigh · wq · "½" (box "½") → REFUSED ⚠️ Weight Must Be A Number · stored (not saved)
+Weigh · wq · "-3" (box "-3") → REFUSED ⚠️ Weight Can't Be Negative · stored (not saved)
+Weigh · wq · "0" (box "0") → REFUSED ⚠️ Weight Must Be More Than 0 · stored (not saved)
+Weigh · wq · "99999999" (box "99999999") → REFUSED ⚠️ Weight Must Be 0 To 1,000,000 · stored (not saved)
+Weigh · wq · "🐍" (box "🐍") → REFUSED ⚠️ Weight Must Be A Number · stored (not saved)
+Weigh · wq · "   " (box "   ") → REFUSED ⚠️ Enter The Weight In Grams · stored (not saved)
+Weigh · wq · "12/26" (box "12/26") → REFUSED ⚠️ Weight Must Be A Number · stored (not saved)
+Weigh · wq · "4\n5" (box "45") → SAVED · stored 45
+Weigh · wq · "0x10" (box "0x10") → REFUSED ⚠️ Weight Must Be A Number · stored (not saved)
+Weigh · wq · "1e3" (box "1e3") → REFUSED ⚠️ Weight Must Be A Number · stored (not saved)
+Weigh · wq · "1 5" (box "1 5") → REFUSED ⚠️ Weight Must Be A Number · stored (not saved)
+Log Fed · fg · "abc" (box "abc") → REFUSED ⚠️ Prey Weight Must Be A Number · stored (not saved)
+Log Fed · fg · "75g" (box "75g") → REFUSED ⚠️ Prey Weight Must Be A Number · stored (not saved)
+Log Fed · fg · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Log Fed · fg · "½" (box "½") → REFUSED ⚠️ Prey Weight Must Be A Number · stored (not saved)
+Log Fed · fg · "-3" (box "-3") → REFUSED ⚠️ Prey Weight Can't Be Negative · stored (not saved)
+Log Fed · fg · "0" (box "0") → REFUSED ⚠️ Prey Weight Must Be More Than 0 · stored (not saved)
+Log Fed · fg · "99999999" (box "99999999") → REFUSED ⚠️ Prey Weight Must Be 0 To 1,000,000 · stored (not saved)
+Log Fed · fg · "🐍" (box "🐍") → REFUSED ⚠️ Prey Weight Must Be A Number · stored (not saved)
+Log Fed · fg · "   " (box "   ") → SAVED · stored (not saved)
+Log Fed · fg · "12/26" (box "12/26") → REFUSED ⚠️ Prey Weight Must Be A Number · stored (not saved)
+Log Fed · fg · "4\n5" (box "45") → SAVED · stored 45
+Log Fed · fg · "0x10" (box "0x10") → REFUSED ⚠️ Prey Weight Must Be A Number · stored (not saved)
+Log Fed · fg · "1e3" (box "1e3") → REFUSED ⚠️ Prey Weight Must Be A Number · stored (not saved)
+Log Fed · fg · "1 5" (box "1 5") → REFUSED ⚠️ Prey Weight Must Be A Number · stored (not saved)
+Log Fed · fprey · "🐍🦎" (box "🐍🦎") → SAVED · stored "🐍🦎"
+Log Fed · fprey · "   " (box "   ") → SAVED · stored "Weaned rat (30-37 g)"
+Log Fed · fprey · "line1\nline2" (box "line1line2") → SAVED · stored "line1line2"
+Log Fed · fprey · "<b>x</b>" (box "<b>x</b>") → SAVED · stored "<b>x</b>"
+Log Weight · fg · "abc" (box "abc") → REFUSED ⚠️ Body Weight Must Be A Number · stored (not saved)
+Log Weight · fg · "75g" (box "75g") → REFUSED ⚠️ Body Weight Must Be A Number · stored (not saved)
+Log Weight · fg · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Log Weight · fg · "½" (box "½") → REFUSED ⚠️ Body Weight Must Be A Number · stored (not saved)
+Log Weight · fg · "-3" (box "-3") → REFUSED ⚠️ Body Weight Can't Be Negative · stored (not saved)
+Log Weight · fg · "0" (box "0") → REFUSED ⚠️ Body Weight Must Be More Than 0 · stored (not saved)
+Log Weight · fg · "99999999" (box "99999999") → REFUSED ⚠️ Body Weight Must Be 0 To 1,000,000 · stored (not saved)
+Log Weight · fg · "🐍" (box "🐍") → REFUSED ⚠️ Body Weight Must Be A Number · stored (not saved)
+Log Weight · fg · "   " (box "   ") → REFUSED ⚠️ Enter The Weight In Grams · stored (not saved)
+Log Weight · fg · "12/26" (box "12/26") → REFUSED ⚠️ Body Weight Must Be A Number · stored (not saved)
+Log Weight · fg · "4\n5" (box "45") → SAVED · stored 45
+Log Weight · fg · "0x10" (box "0x10") → REFUSED ⚠️ Body Weight Must Be A Number · stored (not saved)
+Log Weight · fg · "1e3" (box "1e3") → REFUSED ⚠️ Body Weight Must Be A Number · stored (not saved)
+Log Weight · fg · "1 5" (box "1 5") → REFUSED ⚠️ Body Weight Must Be A Number · stored (not saved)
+Log Note · fdate · "12/26" (box "") → REFUSED ⚠️ Pick A Date · stored (not saved)
+Log Note · fdate · "2026-02-30" (box "") → REFUSED ⚠️ Pick A Date · stored (not saved)
+Log Note · fdate · "2099-01-01" (box "2099-01-01") → REFUSED ⚠️ That Date Is In The Future · stored (not saved)
+Log Note · fdate · "2026-12-20" (box "2026-12-20") → SAVED · stored "2026-12-20"
+Log Note · fnote · "🐍🦎" (box "🐍🦎") → SAVED · stored "🐍🦎"
+Log Note · fnote · "   " (box "   ") → REFUSED ⚠️ Type The Note First · stored (not saved)
+Log Note · fnote · "line1\nline2" (box "line1line2") → SAVED · stored "line1line2"
+Log Note · fnote · "<b>x</b>" (box "<b>x</b>") → SAVED · stored "<b>x</b>"
+Log Medication · fdays · "abc" (box "abc") → REFUSED ⚠️ Course Length Must Be A Whole Number · stored (not saved)
+Log Medication · fdays · "75g" (box "75g") → REFUSED ⚠️ Course Length Must Be A Whole Number · stored (not saved)
+Log Medication · fdays · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Log Medication · fdays · "½" (box "½") → REFUSED ⚠️ Course Length Must Be A Whole Number · stored (not saved)
+Log Medication · fdays · "-3" (box "-3") → REFUSED ⚠️ Course Length Can't Be Negative · stored (not saved)
+Log Medication · fdays · "0" (box "0") → REFUSED ⚠️ Course Length Must Be 1 To 3,650 · stored (not saved)
+Log Medication · fdays · "99999999" (box "99999999") → REFUSED ⚠️ Course Length Must Be 1 To 3,650 · stored (not saved)
+Log Medication · fdays · "🐍" (box "🐍") → REFUSED ⚠️ Course Length Must Be A Whole Number · stored (not saved)
+Log Medication · fdays · "   " (box "   ") → REFUSED ⚠️ Enter The Course Length In Days · stored (not saved)
+Log Medication · fdays · "12/26" (box "12/26") → REFUSED ⚠️ Course Length Must Be A Whole Number · stored (not saved)
+Log Medication · fdays · "4\n5" (box "45") → SAVED · stored 45
+Log Medication · fdays · "0x10" (box "0x10") → REFUSED ⚠️ Course Length Must Be A Whole Number · stored (not saved)
+Log Medication · fdays · "1e3" (box "1e3") → REFUSED ⚠️ Course Length Must Be A Whole Number · stored (not saved)
+Log Medication · fdays · "1 5" (box "1 5") → REFUSED ⚠️ Course Length Must Be A Whole Number · stored (not saved)
+Freezer Bought · fzqty · "abc" (box "abc") → REFUSED ⚠️ How Many Must Be A Whole Number · stored (not saved)
+Freezer Bought · fzqty · "75g" (box "75g") → REFUSED ⚠️ How Many Must Be A Whole Number · stored (not saved)
+Freezer Bought · fzqty · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Freezer Bought · fzqty · "½" (box "½") → REFUSED ⚠️ How Many Must Be A Whole Number · stored (not saved)
+Freezer Bought · fzqty · "-3" (box "-3") → REFUSED ⚠️ How Many Can't Be Negative · stored (not saved)
+Freezer Bought · fzqty · "0" (box "0") → REFUSED ⚠️ How Many Must Be More Than 0 · stored (not saved)
+Freezer Bought · fzqty · "99999999" (box "99999999") → REFUSED ⚠️ How Many Must Be 0 To 100,000 · stored (not saved)
+Freezer Bought · fzqty · "🐍" (box "🐍") → REFUSED ⚠️ How Many Must Be A Whole Number · stored (not saved)
+Freezer Bought · fzqty · "   " (box "   ") → REFUSED ⚠️ Enter How Many · stored (not saved)
+Freezer Bought · fzqty · "12/26" (box "12/26") → REFUSED ⚠️ How Many Must Be A Whole Number · stored (not saved)
+Freezer Bought · fzqty · "4\n5" (box "45") → SAVED · stored 45
+Freezer Bought · fzqty · "0x10" (box "0x10") → REFUSED ⚠️ How Many Must Be A Whole Number · stored (not saved)
+Freezer Bought · fzqty · "1e3" (box "1e3") → REFUSED ⚠️ How Many Must Be A Whole Number · stored (not saved)
+Freezer Bought · fzqty · "1 5" (box "1 5") → REFUSED ⚠️ How Many Must Be A Whole Number · stored (not saved)
+Freezer Bought · fzprice · "abc" (box "abc") → REFUSED ⚠️ Total Paid Must Be A Number · stored (not saved)
+Freezer Bought · fzprice · "75g" (box "75g") → REFUSED ⚠️ Total Paid Must Be A Number · stored (not saved)
+Freezer Bought · fzprice · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Freezer Bought · fzprice · "½" (box "½") → REFUSED ⚠️ Total Paid Must Be A Number · stored (not saved)
+Freezer Bought · fzprice · "-3" (box "-3") → REFUSED ⚠️ Total Paid Can't Be Negative · stored (not saved)
+Freezer Bought · fzprice · "0" (box "0") → SAVED · stored 0
+Freezer Bought · fzprice · "99999999" (box "99999999") → REFUSED ⚠️ Total Paid Must Be 0 To 1,000,000 · stored (not saved)
+Freezer Bought · fzprice · "🐍" (box "🐍") → REFUSED ⚠️ Total Paid Must Be A Number · stored (not saved)
+Freezer Bought · fzprice · "   " (box "   ") → SAVED · stored (not saved)
+Freezer Bought · fzprice · "12/26" (box "12/26") → REFUSED ⚠️ Total Paid Must Be A Number · stored (not saved)
+Freezer Bought · fzprice · "4\n5" (box "45") → SAVED · stored 45
+Freezer Bought · fzprice · "0x10" (box "0x10") → REFUSED ⚠️ Total Paid Must Be A Number · stored (not saved)
+Freezer Bought · fzprice · "1e3" (box "1e3") → REFUSED ⚠️ Total Paid Must Be A Number · stored (not saved)
+Freezer Bought · fzprice · "1 5" (box "1 5") → REFUSED ⚠️ Total Paid Must Be A Number · stored (not saved)
+Freezer Recount · fzqty · "abc" (box "abc") → REFUSED ⚠️ How Many Must Be A Whole Number · stored (not saved)
+Freezer Recount · fzqty · "75g" (box "75g") → REFUSED ⚠️ How Many Must Be A Whole Number · stored (not saved)
+Freezer Recount · fzqty · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Freezer Recount · fzqty · "½" (box "½") → REFUSED ⚠️ How Many Must Be A Whole Number · stored (not saved)
+Freezer Recount · fzqty · "-3" (box "-3") → REFUSED ⚠️ How Many Can't Be Negative · stored (not saved)
+Freezer Recount · fzqty · "0" (box "0") → SAVED · stored 0
+Freezer Recount · fzqty · "99999999" (box "99999999") → REFUSED ⚠️ How Many Must Be 0 To 100,000 · stored (not saved)
+Freezer Recount · fzqty · "🐍" (box "🐍") → REFUSED ⚠️ How Many Must Be A Whole Number · stored (not saved)
+Freezer Recount · fzqty · "   " (box "   ") → REFUSED ⚠️ Enter How Many · stored (not saved)
+Freezer Recount · fzqty · "12/26" (box "12/26") → REFUSED ⚠️ How Many Must Be A Whole Number · stored (not saved)
+Freezer Recount · fzqty · "4\n5" (box "45") → SAVED · stored 45
+Freezer Recount · fzqty · "0x10" (box "0x10") → REFUSED ⚠️ How Many Must Be A Whole Number · stored (not saved)
+Freezer Recount · fzqty · "1e3" (box "1e3") → REFUSED ⚠️ How Many Must Be A Whole Number · stored (not saved)
+Freezer Recount · fzqty · "1 5" (box "1 5") → REFUSED ⚠️ How Many Must Be A Whole Number · stored (not saved)
+Freezer Bought · fzdate · "12/26" (box "") → REFUSED ⚠️ Pick A Date · stored (not saved)
+Freezer Bought · fzdate · "2026-02-30" (box "") → REFUSED ⚠️ Pick A Date · stored (not saved)
+Freezer Bought · fzdate · "2099-01-01" (box "2099-01-01") → REFUSED ⚠️ That Date Is In The Future · stored (not saved)
+Freezer Bought · fzdate · "2026-12-20" (box "2026-12-20") → SAVED · stored "2026-12-20"
+Add Supply · sup_qty · "abc" (box "abc") → REFUSED ⚠️ On Hand Must Be A Number · stored (not saved)
+Add Supply · sup_qty · "75g" (box "75g") → REFUSED ⚠️ On Hand Must Be A Number · stored (not saved)
+Add Supply · sup_qty · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Add Supply · sup_qty · "½" (box "½") → REFUSED ⚠️ On Hand Must Be A Number · stored (not saved)
+Add Supply · sup_qty · "-3" (box "-3") → REFUSED ⚠️ On Hand Can't Be Negative · stored (not saved)
+Add Supply · sup_qty · "0" (box "0") → SAVED · stored 0
+Add Supply · sup_qty · "99999999" (box "99999999") → REFUSED ⚠️ On Hand Must Be 0 To 1,000,000 · stored (not saved)
+Add Supply · sup_qty · "🐍" (box "🐍") → REFUSED ⚠️ On Hand Must Be A Number · stored (not saved)
+Add Supply · sup_qty · "   " (box "   ") → SAVED · stored 0
+Add Supply · sup_qty · "12/26" (box "12/26") → REFUSED ⚠️ On Hand Must Be A Number · stored (not saved)
+Add Supply · sup_qty · "4\n5" (box "45") → SAVED · stored 45
+Add Supply · sup_qty · "0x10" (box "0x10") → REFUSED ⚠️ On Hand Must Be A Number · stored (not saved)
+Add Supply · sup_qty · "1e3" (box "1e3") → REFUSED ⚠️ On Hand Must Be A Number · stored (not saved)
+Add Supply · sup_qty · "1 5" (box "1 5") → REFUSED ⚠️ On Hand Must Be A Number · stored (not saved)
+Add Supply · sup_low · "abc" (box "abc") → REFUSED ⚠️ Low At Must Be A Number · stored (not saved)
+Add Supply · sup_low · "75g" (box "75g") → REFUSED ⚠️ Low At Must Be A Number · stored (not saved)
+Add Supply · sup_low · "1,5" (box "1,5") → REFUSED ⚠️ Use A Period For Decimals (3.5) · stored (not saved)
+Add Supply · sup_low · "½" (box "½") → REFUSED ⚠️ Low At Must Be A Number · stored (not saved)
+Add Supply · sup_low · "-3" (box "-3") → REFUSED ⚠️ Low At Can't Be Negative · stored (not saved)
+Add Supply · sup_low · "0" (box "0") → SAVED · stored 0
+Add Supply · sup_low · "99999999" (box "99999999") → REFUSED ⚠️ Low At Must Be 0 To 1,000,000 · stored (not saved)
+Add Supply · sup_low · "🐍" (box "🐍") → REFUSED ⚠️ Low At Must Be A Number · stored (not saved)
+Add Supply · sup_low · "   " (box "   ") → SAVED · stored (not saved)
+Add Supply · sup_low · "12/26" (box "12/26") → REFUSED ⚠️ Low At Must Be A Number · stored (not saved)
+Add Supply · sup_low · "4\n5" (box "45") → SAVED · stored 45
+Add Supply · sup_low · "0x10" (box "0x10") → REFUSED ⚠️ Low At Must Be A Number · stored (not saved)
+Add Supply · sup_low · "1e3" (box "1e3") → REFUSED ⚠️ Low At Must Be A Number · stored (not saved)
+Add Supply · sup_low · "1 5" (box "1 5") → REFUSED ⚠️ Low At Must Be A Number · stored (not saved)
+Add Supply · sup_expires · "12/26" (box "") → SAVED · stored (not saved)
+Add Supply · sup_expires · "2026-02-30" (box "") → SAVED · stored (not saved)
+Add Supply · sup_expires · "2099-01-01" (box "2099-01-01") → SAVED · stored "2099-01-01"
+Add Supply · sup_expires · "2026-12-20" (box "2026-12-20") → SAVED · stored "2026-12-20"
+
+==== Steps 2 and 3: the old shapes on the card
+main page:  🦎 Reptile RoomNobody Due To Feed · 3 Care Due · 2 Alerts · 1 Supply ExpiringEverything feeds on Saturdays. 🧾 Purchase💵 Sale🔍➕ Animal Send 🥩 Next Feed: Sat, Dec 26Feeding: Snakey, Loki🌿 Care💦 MistingBetty💧 Water ChangeBetty, Snakey💦 Mist: All Due (1)💧 Change Water: All Due (2) Snakey Green Tree Python Next Feed Sat, Dec 26 Fed 2d Ago ⚠️ Retained Shed: Check Eye Caps And Tail Tip Loki ball python Next Feed Sat, Dec 26 Fed 3d Ago ⚠️ Prey Is 2.7% Of Body Weight: Time To Step Up Mystery Next Feed Sat, Jan 2 Fed Tomorrow Betty Carpet Python No Feeds Logged 🩺 Quarantine: 40 Days Left Kyle Veiled Chameleon No Feeds Logged 🧊 Freezer · Food ≈ $8.69/mo ($104/yr)📦 Supplies🧊 UpdateSmall Rat🏪 Shop · Loki 10$2.00 ea10 wkWeaned Rat🏪 Shop · No Animal On This Size 0📦 SuppliesCypress MulchExpires Jan 15, 2027📦 All Supplies › 💰 MoneyInSpentNet This MonthIn$100$100$100Spent$20$20$20Net+$80+$80+$80This YearIn$100$100$100Spent$20$20$20Net+$80+$80+$80 Food Rate ≈$8.69/mo Details › ⬇️ Export 
+
+== Loki popup: Loki✕ ball python · pastel enchi · male ⚠️ Prey Is 2.7% Of Body Weight: Time To Step Up 🍽️ Fed🙅 Refused🔵 In Blue 🐍 Shed ⚖️ Weigh Fed Logs: f/t small rat StatusFeedingNext Feed Sat, Dec 26Last FedFri, Dec 18 · Small Rat 40 g (1.41 oz)Last ShedTue, Dec 15 · Sections · 6d AgoWeight1500 g (52.9 oz) · Sun, Dec 20Prey Size40 g = 2.7% Of Body Weight (Target 10–15%) · ⬆️ Step UpFood Cost≈$8.69/Month (Small Rat At $2.00, Every 7 Days)HandlingOK To Handle Medication💊 BaytrilFinished Dec 19: 0 Of 7 Doses GivenWeightsDec 201500 g (52.9 oz) ShedsDec 15Sections Log SomethingNoteFedRefusedIn BlueShedWeighedWasteHandledCleanedVetMedicationDose GivenMovedPairedClutch Laid Log Recent12/20/2026 · Weighed · 1500 g ✏️✕Dec 15 · Shed · sections ✏️✕Dec 13 · Medication · Baytril ✏️✕Dec 18 · Fed · Small Rat ✏️✕ Details & NotesSpeciesball pythonSexmalePreyf/t small ratFeeds Every7 Days (Saturdays)Day Temp88-90°F warm hideNight Temp75-78°FHumidity55-65%Enclosure4x2x2 PVCMorphpastel enchiHets / Possible Hetshet pied 66%LineageNERD x localBreeder / SourceRepticon PhoenixAcquiredSpring 2024Paid$150Eats every Saturday. Shy at night. ✏️ Edit🧾 Purchase💵 Sale🗄️ Archive 
+
+== Betty popup: Betty✕ Carpet Python · Jungle Jaguar · F 🍽️ Fed🙅 Refused🔵 In Blue 🐍 Shed ⚖️ Weigh StatusFeedingNo Feeds LoggedLast Fed—Last Shed—Weight—HandlingOK To Handle 🩺 Quarantine40 Days Left (Until Jan 30, 2027)Care💦 MistingDue TodayNot Logged Yet · Every 2 Days✓ Misted💧 Water ChangeDue TodayNot Logged Yet · Every 3 Days✓ Water Changed Log SomethingNoteFedRefusedIn BlueShedWeighedWasteHandledCleanedVetMedicationDose GivenMovedPairedClutch Laid Log RecentNothing logged yet. Details & NotesSpeciesCarpet PythonSexFFeeds Every10 Days (Saturdays)Day Target84–88°FNight Target72–76°FDay RH Target60–80%MorphJungle JaguarAcquired10/15/2026 ✏️ Edit🧾 Purchase💵 Sale🗄️ Archive 
+
+== Kyle popup: Kyle✕ Veiled Chameleon · Male 🍽️ Fed🙅 Refused🔵 In Blue 🐍 Shed ⚖️ Weigh StatusFeedingNo Feeds LoggedLast Fed—Last Shed—Weight52 g (1.83 oz) · Mon, Dec 21Prey SizeTarget 10–15% (Needs A Weight And Prey Grams) Care💡 UVB BulbBulb Changed 203d Ago✓ Bulb Changed💡 Mister FilterNo Date YetEvery 90 Days✓ Done💡 Heat LampNo Date Yet✓ ReplacedWeightsDec 2152 g (1.83 oz) Log SomethingNoteFedRefusedIn BlueShedWeighedWasteHandledCleanedVetMedicationDose GivenMovedPairedClutch Laid Log RecentDec 21 · Weighed ✏️✕ Details & NotesSpeciesVeiled ChameleonSexMaleDay Target75–85°FEnclosure TypeScreenEnclosure Size48x24x48 in ✏️ Edit🧾 Purchase💵 Sale🗄️ Archive 
+
+== Snakey popup: Snakey✕ Green Tree Python · Unknown ⚠️ Retained Shed: Check Eye Caps And Tail Tip 🍽️ Fed🙅 Refused🔵 In Blue 🐍 Shed ⚖️ Weigh Fed Logs: Weaned Rat StatusFeedingNext Feed Sat, Dec 26Last FedSat, Dec 19 · Weaned RatLast ShedThu, Dec 10 · Retained · 11d AgoWeight—HandlingOK To Handle Care💧 Water ChangeDue TodayNot Logged Yet · Every 3 Days✓ Water Changed💡 ThermostatDue In 11dDone 354d Ago · Every 365 Days✓ DoneShedsDec 10Retained Log SomethingNoteFedRefusedIn BlueShedWeighedWasteHandledCleanedVetMedicationDose GivenMovedPairedClutch Laid Log RecentDec 19 · Fed ✏️✕Dec 10 · Shed · retained ✏️✕ Details & NotesSpeciesGreen Tree PythonSexUnknownPreyWeaned RatFeeds Every10 Days (Saturdays)AcquiredOct 1 ✏️ Edit🧾 Purchase💵 Sale🗄️ Archive 
+
+== Mystery popup: Mystery✕ female 🍽️ Fed🙅 Refused🔵 In Blue 🐍 Shed ⚖️ Weigh StatusFeedingNext Feed Sat, Jan 2Last FedTue, Dec 22Last Shed—Weight—HandlingOK To Handle Log SomethingNoteFedRefusedIn BlueShedWeighedWasteHandledCleanedVetMedicationDose GivenMovedPairedClutch Laid Log RecentDec 22 · Fed ✏️✕ Details & NotesSexfemaleFeeds Every14 Days (Saturdays)Acquired2026-12-01T09:00:00 ✏️ Edit🧾 Purchase💵 Sale🗄️ Archive 
+errors while drawing: []
+
+== Edit Animal on the card, saved with no changes
+Loki: No Changes · nothing changed
+   the form showed: {"ed_name":"Loki","ed_species":"ball python","ed_sex":"male","ed_prey":"f/t small rat","ed_feedDays":"7","ed_freezerItem":"small_rat","ed_pmin":"10","ed_pmax":"15","ed_tempDay":"88-90°F warm hide","ed_tempNight":"75-78°F","ed_humidity":"55-65%","ed_enclosure":"4x2x2 PVC","ed_morph":"pastel enchi","ed_hets":"het pied 66%","ed_lineage":"NERD x local","ed_source":"Repticon Phoenix","ed_acquired":"Spring 2024","ed_price":"150","ed_gkind_0":"uvb","ed_gkind_1":"other","ed_gkind_2":"other","ed_notes":"Eats every Saturday.\nShy at night."}
+Betty: No Changes · nothing changed
+   the form showed: {"ed_name":"Betty","ed_species":"Carpet Python","ed_sex":"F","ed_feedDays":"10","ed_morph":"Jungle Jaguar","ed_acquired":"10/15/2026","ed_qSince":"12/01/2026","ed_qDays":"60 days","ed_care_mist":"2","ed_care_water":"3","ed_gkind_0":"uvb","ed_gkind_1":"other","ed_gkind_2":"other","ed_t_tDay_0":"84","ed_t_tDay_1":"88","ed_t_tNight_0":"72","ed_t_tNight_1":"76","ed_t_rhDay_0":"60","ed_t_rhDay_1":"80"}
+Kyle: No Changes · nothing changed
+   the form showed: {"ed_name":"Kyle","ed_species":"Veiled Chameleon","ed_sex":"Male","ed_freezerItem":"gone_item","ed_pmin":"10","ed_pmax":"15","ed_encType":"Screen","ed_encSize":"48x24x48 in","ed_gname_0":"UVB Bulb","ed_gkind_0":"uvb","ed_glast_0":"2026-06-01","ed_gname_1":"Mister Filter","ed_gkind_1":"other","ed_gevery_1":"90","ed_gname_2":"Heat Lamp","ed_gkind_2":"heat","ed_t_tDay_0":"75","ed_t_tDay_1":"85","ed_t_dayStart":"7","ed_t_dayEnd":"19"}
+Snakey: No Changes · nothing changed
+   the form showed: {"ed_name":"Snakey","ed_species":"Green Tree Python","ed_sex":"Unknown","ed_prey":"Weaned Rat","ed_feedDays":"10","ed_acquired":"2026-10-01","ed_care_water":"3","ed_gname_0":"Thermostat","ed_gkind_0":"other","ed_gevery_0":"365","ed_glast_0":"2026-01-01","ed_gkind_1":"other","ed_gkind_2":"other"}
+Mystery: No Changes · nothing changed
+   the form showed: {"ed_name":"Mystery","ed_sex":"female","ed_feedDays":"14","ed_acquired":"2026-12-01T09:00:00","ed_gkind_0":"uvb","ed_gkind_1":"other","ed_gkind_2":"other"}
+
+== Edit Animal on the card, saved with Notes changed
+Loki: ✅ Saved Loki · notes: "Eats every Saturday.\nShy at night." → "Eats every Saturday.\nShy at night. Checked."
+Betty: ✅ Saved Betty · notes: (new) "Checked."
+Kyle: ✅ Saved Kyle · notes: (new) "Checked."
+Snakey: ✅ Saved Snakey · notes: (new) "Checked."
+Mystery: ✅ Saved Mystery · notes: (new) "Checked."

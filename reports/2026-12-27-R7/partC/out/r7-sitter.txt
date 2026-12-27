@@ -1,0 +1,3 @@
+st_vp = "call me" → toast "⚠️ Emergency Vet Phone: Enter A Number" · saved undefined
+st_op = "abc" → toast "⚠️ Your Phone: Enter A Number" · saved undefined
+st_vp = "555-0100 ext 2" → toast "✅ Sitter Details Saved" · saved {"name":"","phone":"555-0100 ext 2"}

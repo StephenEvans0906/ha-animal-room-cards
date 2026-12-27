@@ -1,0 +1,22 @@
+# Corkbark app vs Reptiles card, Due first rows, the same items; app today 2026-12-21; /root/w/r7wU
+Corkbark errors: none
+SAME rex Fresh Water: app "17 Days Late" [red] "Not Logged Yet · Every 3 Days" | card "Overdue 17d" [red] "Not Logged Yet · Every 3 Days"
+SAME rex Spot Clean: app "Due Today" [amber] "Not Logged Yet · Every 7 Days" | card "Due Today" [amber] "Not Logged Yet · Every 7 Days"
+SAME rex Substrate Change: app "Due In 3 Days" [amber] "Not Logged Yet · Every 14 Days" | card "Due In 3d" [amber] "Not Logged Yet · Every 14 Days"
+SAME rex Soak: app "Due In 1 Day" [amber] "Not Logged Yet · Every 3 Days" | card "Due In 1d" [amber] "Not Logged Yet · Every 3 Days"
+SAME mo Misting: app "Due Today" [amber] "Not Logged Yet · Every 1 Day" | card "Due Today" [amber] "Not Logged Yet · Every 1 Day"
+SAME mo Spot Clean: app "Due Today" [amber] "Not Logged Yet · Every 7 Days" | card "Due Today" [amber] "Not Logged Yet · Every 7 Days"
+SAME cy Misting: app "Due Today" [amber] "Misted Yesterday · Every 1 Day" | card "Due Today" [amber] "Misted Yesterday · Every 1 Day"
+SAME cy Fresh Water: app "Due In 1 Day" [amber] "Water Changed 2 Days Ago · Every 3 Days" | card "Due In 1d" [amber] "Water Changed 2d Ago · Every 3 Days"
+SAME cy Calcium / Vitamins: app "Due In 1 Day" [amber] "Dusted Yesterday · Every 2 Days" | card "Due In 1d" [amber] "Dusted Yesterday · Every 2 Days"
+SAME ada UVB: app "Due In 7 Days" [plain] "Replaced 6 Months Ago · Every 180 Days" | card "Due In 7d" [plain] "Bulb Changed 173d Ago · Every 180 Days"
+SAME ada Heat Mat: app "Last Dec 1" [plain] "" | card "Done 20d Ago" [plain] ""
+SAME ada Hide: app "Last Dec 15" [plain] "" | card "Done 6d Ago" [plain] ""
+SAME kai Misting: app "Due In 1 Day" [amber] "Misted Today · Every 1 Day" | card "Due In 1d" [amber] "Misted Today · Every 1 Day"
+SAME kai Mister Filter: app "18 Days Late" [red] "Replaced 3 Weeks Ago · Every 2 Days" | card "Overdue 18d" [red] "Done 20d Ago · Every 2 Days"
+DIFF kai Café Bulb: app "20 Days Late" [red] "Replaced 7 Weeks Ago · Every 30 Days" | card "Due In 14d" [plain] "Replaced 16d Ago · Every 30 Days"
+SAME zed Fresh Water: app "Due In 4 Days" [plain] "Not Logged Yet · Every 10 Days" | card "Due In 4d" [plain] "Not Logged Yet · Every 10 Days"
+SAME zed Substrate Change: app "Due Today" [amber] "Not Logged Yet · Every 99999 Days" | card "Due Today" [amber] "Not Logged Yet · Every 99999 Days"
+SAME zed Soak: app "Due In 25 Days" [plain] "Not Logged Yet · Every 5 Days" | card "Due In 25d" [plain] "Not Logged Yet · Every 5 Days"
+app Today care/gear rows: ["Kai: Café Bulb: Replace (20 Days Late)","Kai: Mister Filter: Replace (18 Days Late)","Rex: Fresh Water: 17 Days Late","Rex: Spot Clean Due Today","Mo: Misting Due Today","Mo: Spot Clean Due Today","Cy: Misting Due Today","Zed: Substrate Change Due Today"]
+1 DIFF rows; 12 rows agree on the status but word it differently

@@ -1,0 +1,58 @@
+
+== Animals list with junk in each column
+   sheet: Import A Spreadsheet✕file.csv🦎 A List Of AnimalsDates Like 3/4/2026 MeanMonth / Day (Mar 4)Day / Month (3 Apr)🦎 4 New Animals: Ana, Bo, Cy, 🐍⚠️ 5 Rows SkippedRow 3: Hatched 12/26 Isn't A Date: Kept As TypedRow 4: Hatched 2026-02-30 Isn't A Date: Kept As TypedRow 4: Acquired 2099-01-01 Is In The Future: Not UsedRow 5: No NameRow 6: Hatched 26/12/2025 Isn't A Date: Kept As TypedColumns Read: Name, Species, Sex, Hatched, Acquired, Morph, Hets, Enclosure, Notes, Temp, Humidity · Not Used: Feeds EveryAdds to what's on this phone; nothing is replaced. Undo takes it all back out.Cancel📥 Import 4
+   toast: ✅ Imported 4 Animals
+   animal Ana: {"archived":false,"acquired":"Spring 2024","added":"2026-12-24","species":"Ball Python","morph":"pastel","hets":"het pied","sex":"Female","hatched":"2024","tempDay":"88-90°F warm hide","humidity":"55-65%","enclosure":"Rack 3","notes":"quiet","source":"Imported","group":"snake","id":"ana","name":"Ana","updated":1798124400000,"v":1}
+   animal Bo: {"archived":false,"acquired":"2025-12-26","added":"2026-12-24","species":"Corn Snake","morph":"amel","sex":"Male","hatched":"12/26","enclosure":"Tub 2","notes":"two\nlines","source":"Imported","group":"snake","id":"bo","name":"Bo","updated":1798124400001,"v":1}
+   animal Cy: {"archived":false,"acquired":"2026-12-24","added":"2026-12-24","species":"Leopard Gecko","morph":"🦎","sex":"Female","hatched":"2026-02-30","source":"Imported","group":"lizard","id":"cy","name":"Cy","updated":1798124400002,"v":1}
+   animal 🐍: {"archived":false,"acquired":"2025-12-26","added":"2026-12-24","species":"Hognose","hatched":"26/12/2025","source":"Imported","group":"snake","id":"animal_1798124400","name":"🐍","updated":1798124400003,"v":1}
+
+== Log with junk weights, dates, foods and sheds
+   sheet: Import A Spreadsheet✕file.csv📓 Feeds, Sheds And Weights📓 6 Notes · 4 Weights · 2 Feeds · 2 ShedsDec 1, 2026 To Dec 15, 2026⚠️ 6 Rows SkippedRow 4: Weight ½ Not ReadRow 5: Weight -3 Not ReadRow 6: Weight 0 Not ReadRow 7: Weight 99999999 Not ReadRow 8: Weight 🐍 Not ReadColumns Read: Name, Date, What Happened, Weight, Food, Prey Weight, Shed, NoteAdds to what's on this phone; nothing is replaced. Undo takes it all back out.Cancel📥 Import 14
+   toast: ✅ Imported 14 Entries
+   entry weight 2026-12-01: {"type":"weight","date":"2026-12-01","grams":1.5,"note":"comma"}
+   entry weight 2026-12-02: {"type":"weight","date":"2026-12-02","grams":75,"note":"grams written in"}
+   entry note 2026-12-03: {"type":"note","date":"2026-12-03","note":"half"}
+   entry note 2026-12-04: {"type":"note","date":"2026-12-04","note":"negative"}
+   entry note 2026-12-05: {"type":"note","date":"2026-12-05","note":"zero"}
+   entry note 2026-12-06: {"type":"note","date":"2026-12-06","note":"huge"}
+   entry note 2026-12-07: {"type":"note","date":"2026-12-07","note":"emoji"}
+   entry note 2026-12-08: {"type":"note","date":"2026-12-08","note":"spaces"}
+   entry weight 2026-12-10: {"type":"weight","date":"2026-12-10","grams":1510,"note":"iso time"}
+   entry feed 2026-12-11: {"type":"feed","date":"2026-12-11","prey":"Small Rat","preyG":40.5,"note":"words date"}
+   entry feed 2026-12-12: {"type":"feed","date":"2026-12-12","prey":"Small Rat","preyG":453.6,"note":"prey in lb"}
+   entry shed 2026-12-13: {"type":"shed","date":"2026-12-13","quality":"pieces"}
+   entry shed 2026-12-14: {"type":"shed","date":"2026-12-14","quality":"stuck"}
+   entry weight 2026-12-15: {"type":"weight","date":"2026-12-15","grams":1.5,"note":"thousands"}
+
+== Sensor readings with text ranges
+   sheet: Import A Spreadsheet✕file.csv🌡️ Temperature And Humidity ReadingsReadings ForRex📓 3 ReadingsDec 1, 2026 To Dec 3, 20263 Readings In The File⚠️ 2 Rows SkippedRow 5: No Temperature Or Humidity ReadRow 6: Temperature Out Of RangeColumns Read: Date, Temperature, HumidityAdds to what's on this phone; nothing is replaced. Undo takes it all back out.Cancel📥 Import 3
+   toast: ✅ Imported 3 Entries
+   entry reading 2026-12-01: {"type":"reading","date":"2026-12-01","tempF":89,"rh":60,"night":false}
+   entry reading 2026-12-02: {"type":"reading","date":"2026-12-02","tempF":85.5,"rh":60,"night":false}
+   entry reading 2026-12-03: {"type":"reading","date":"2026-12-03","tempF":86,"night":false}
+
+== Hand Over Loki: file has 4 entries; sheet "Add Loki?✕ball python · pastel enchi · Male4 Entries: 1 Weight · 1 Feed · 1 Medication · 1 Shed · Made Dec 24, 2026Cancel📥 Add Loki"; toast ✅ Added Loki With 4 Entries
+   file's animal: {"name":"Loki","species":"ball python","morph":"pastel enchi","hets":"het pied 66%","sex":"male","feedDays":"7","prey":"f/t small rat","preyPct":["10","15"],"notes":"Eats every Saturday.\nShy at night.","tempDay":"88-90°F warm hide","tempNight":"75-78°F","humidity":"55-65%"}
+   arrived: sex "male" → "Male" · acquired "Spring 2024" → "2026-12-24" · feedDays "7" → 7 · tempDay "88-90°F warm hide" → "88-90°F warm hide" · tempNight "75-78°F" → "75-78°F" · humidity "55-65%" → "55-65%" · preyPct ["10","15"] → [10,15] · morph "pastel enchi" → "pastel enchi" · hets "het pied 66%" → "het pied 66%" · notes "Eats every Saturday.\nShy at night." → "Eats every Saturday.\nShy at night."
+   entries arrived: 4 · weight 2026-12-20 "1500", feed 2026-12-18, med 2026-12-13, shed 2026-12-15 sections
+
+== Hand Over Betty: file has 0 entries; sheet "Add Betty?✕Carpet Python · Jungle Jaguar · FemaleNo Log Entries · Made Dec 24, 2026Left OutValues the app's own forms wouldn't take. Everything else is added.Ca"; toast ✅ Added Betty With 0 Entries
+   file's animal: {"name":"Betty","species":"Carpet Python","morph":"Jungle Jaguar","sex":"F","hatched":"2024","stage":"Adult","feedDays":"every 10 days","tgt":{"tDay":"84-88","rhDay":["60","80"],"tNight":[72,"76"]},"care":{"mist":"2","water":"3","spot":null}}
+   arrived: sex "F" → "Female" · acquired "10/15/2026" → "2026-12-24" · hatched "2024" → "2024" · feedDays "every 10 days" → 10 · tgt {"tDay":"84-88","rhDay":["60","80"],"tNight":[72,"76"]} → {"tDay":[84,88],"rhDay":[60,80],"tNight":[72,76]} · stage "Adult" → "Adult" · qSince "12/01/2026" → (left out) · qDays "60 days" → (left out) · morph "Jungle Jaguar" → "Jungle Jaguar" · care {"mist":"2","water":"3","spot":null} → {"mist":2,"water":3}
+   entries arrived: 0 · 
+
+== Hand Over Kyle: file has 1 entries; sheet "Add Kyle?✕Veiled Chameleon · Male1 Entry: 1 Weight · Made Dec 24, 2026Left OutValues the app's own forms wouldn't take. Everything else is added.Feeds Every 0 N"; toast ✅ Added Kyle With 1 Entry
+   file's animal: {"name":"Kyle","species":"Veiled Chameleon","sex":"Male","feedDays":0,"preyPct":"10-15%","tgt":{"tDay":[75,85],"dayStart":"7","dayEnd":"19"}}
+   arrived: sex "Male" → "Male" · feedDays 0 → (left out) · tgt {"tDay":[75,85],"dayStart":"7","dayEnd":"19"} → {"tDay":[75,85],"dayStart":7,"dayEnd":19} · preyPct "10-15%" → [10,15]
+   entries arrived: 1 · weight 2026-12-21 "52g"
+
+== Hand Over Snakey: file has 2 entries; sheet "Add Snakey?✕Green Tree Python · Hatched Mar 1, 20252 Entries: 1 Feed · 1 Shed · Made Dec 24, 2026Cancel📥 Add Snakey"; toast ✅ Added Snakey With 2 Entries
+   file's animal: {"name":"Snakey","species":"Green Tree Python","sex":"Unknown","hatched":"2025-03-01","group":"snake","feedDays":"10-14","prey":"Weaned Rat","care":{"own_perch":"14","water":3},"careOwn":[{"k":"own_perch","name":"perch check","every":"14"}]}
+   arrived: sex "Unknown" → "Unknown" · acquired "2026-10-01" → "2026-12-24" · hatched "2025-03-01" → "2025-03-01" · feedDays "10-14" → 10 · care {"own_perch":"14","water":3} → {"own_perch":14,"water":3} · careOwn [{"k":"own_perch","name":"perch check","every":"14"}] → [{"k":"own_perch","name":"perch check","every":14}]
+   entries arrived: 2 · feed 2026-12-19, shed 2026-12-10 retained
+
+== Hand Over Mystery: file has 1 entries; sheet "Add Mystery?✕Female1 Entry: 1 Feed · Made Dec 24, 2026Cancel📥 Add Mystery"; toast ✅ Added Mystery With 1 Entry
+   file's animal: {"name":"Mystery","sex":"female","feedDays":"14"}
+   arrived: sex "female" → "Female" · acquired "2026-12-01T09:00:00" → "2026-12-24" · feedDays "14" → 14
+   entries arrived: 1 · feed 2026-12-22

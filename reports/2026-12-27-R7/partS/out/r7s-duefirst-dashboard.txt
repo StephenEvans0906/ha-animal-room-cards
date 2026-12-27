@@ -1,0 +1,72 @@
+# Dashboard card: Equipment rows (tank page)
+piece | left (name / kind) | big line [class] | small line | other text on the right
+CanisterCanister | Due In 20d [plain] | Cleaned 10d Ago · Every 30 Days | 
+SpongeSponge | Due In 2d [warnc] | Cleaned 28d Ago · Every 30 Days | 
+HOBHOB | Due Today [warnc] | Cleaned 10d Ago · Every 10 Days | 
+Old HOBHOB | Overdue 12d [neg] | Cleaned 19d Ago · Every 7 Days | 
+CO2CO2 | Overdue 5d [neg] | Refilled 35d Ago · Every 30 Days · Checked 40d Ago | 
+CO2 BCO2 | Due In 25d [plain] | Refilled 5d Ago · Every 30 Days · Checked 49d Ago | 
+HeaterHeater · No Schedule | (none) |  | Checked 5d Ago
+LightLight · No Schedule | (none) |  | 
+WavemakerWavemaker · No Schedule | (none) |  | Cleaned 2d Ago
+New CanisterCanister | Due In 52d [plain] | Never Logged · Every 60 Days | 
+Winter FilterCanister | Overdue 5d [neg] | Cleaned 15d Ago · Every 30 Days | 
+Summer ChillerChiller | Due In 102d [plain] | Cleaned 91d Ago · Every 14 Days | 
+Huge EveryOther | Due In 3631d [plain] | Done 19d Ago · Every 3650 Days | 
+Text EveryCanister | Due In 11d [plain] | Cleaned 19d Ago · Every 30 Days | 
+Future CleanCanister | Due In 46d [plain] | Cleaned In 16d · Every 30 Days | 
+
+## Regular Doses rows
+dose | big line [class] | small line | right text
+🧪 Easy Green | Due In 2d [warnc] | Dosed 5d Ago · Every 7 Days | Due In 2dDosed 5d Ago · Every 7 Days
+🧪 Excel | (none) |  | Last Sat, Dec 19 (Yesterday)
+🧪 Iron | (none) |  | Never Logged
+🧪 Potassium | Overdue 346d [neg] | Never Logged · Every 7 Days | Overdue 346dNever Logged · Every 7 Days
+🧪 Winter Dose | Overdue 3d [neg] | Dosed 6d Ago · Every 14 Days | Overdue 3dDosed 6d Ago · Every 14 Days
+🧪 Treat Dose | Due In 5d [plain] | Dosed 2d Ago · Every 7 Days | Due In 5dDosed 2d Ago · Every 7 Days
+🧪 Future Dose | Due In 23d [plain] | Dosed In 16d · Every 7 Days | Due In 23dDosed In 16d · Every 7 Days
+
+## Model per piece (next, left, eff, lastBy, off)
+Canister: every=30 next=2027-01-09 left=20 eff=2026-12-10 lastBy={"Cleaned":"2026-12-10"}
+Sponge: every=30 next=2026-12-22 left=2 eff=2026-11-22 lastBy={"Cleaned":"2026-11-22"}
+HOB: every=10 next=2026-12-20 left=0 eff=2026-12-10 lastBy={"Cleaned":"2026-12-10"}
+Old HOB: every=7 next=2026-12-08 left=-12 eff=2026-12-01 lastBy={"Cleaned":"2026-12-01"}
+CO2: every=30 next=2026-12-15 left=-5 eff=2026-11-15 lastBy={"Checked":"2026-11-10","Refilled":"2026-11-15"}
+CO2 B: every=30 next=2027-01-14 left=25 eff=2026-12-15 lastBy={"Checked":"2026-11-01","Refilled":"2026-12-15"}
+Heater: every=undefined next=null left=null eff=2026-12-15 lastBy={"Checked":"2026-12-15"}
+Light: every=undefined next=null left=null eff=null lastBy={}
+Wavemaker: every=undefined next=null left=null eff=2026-12-18 lastBy={"Cleaned":"2026-12-18"}
+New Canister: every=60 next=2027-02-10 left=52 eff=null lastBy={}
+Winter Filter: every=30 next=2026-12-15 left=-5 eff=2026-12-05 lastBy={"Cleaned":"2026-12-05"}
+Summer Chiller: every=14 next=2027-04-01 left=102 eff=2026-09-20 lastBy={"Cleaned":"2026-09-20"} off="Off Season · Back In April"
+Huge Every: every=3650 next=2036-11-28 left=3631 eff=2026-12-01 lastBy={"Done":"2026-12-01"}
+Text Every: every=30 next=2026-12-31 left=11 eff=2026-12-01 lastBy={"Cleaned":"2026-12-01"}
+Future Clean: every=30 next=2027-02-04 left=46 eff=2027-01-05 lastBy={"Cleaned":"2027-01-05"}
+dose Easy Green: every=7 next=2026-12-22 left=2 lastD=2026-12-15
+dose Potassium: every=7 next=2026-01-08 left=-346 lastD=
+dose Winter Dose: every=14 next=2026-12-17 left=-3 lastD=2026-12-14
+dose Treat Dose: every=7 next=2026-12-25 left=5 lastD=2026-12-18
+dose Future Dose: every=7 next=2027-01-12 left=23 lastD=2027-01-05
+
+## Banner lines on the tank page (alerts)
+⚠️ HOB Due Today
+⚠️ Old HOB Overdue 12d
+⚠️ CO2 Check Overdue 5d
+⚠️ Winter Filter Overdue 5d
+⚠️ Potassium Dose Overdue 346d
+⚠️ Winter Dose Dose Overdue 3d
+
+## Today / widget rows (widgetRows)
+dose | Dose Potassium · 1 mL | Planted | late=346
+gear | Replace RO Filter | Room Equipment | late=19
+gear | Clean Old HOB | Planted | late=12
+gear | UV Bulb | Room Equipment | late=10
+gear | Check CO2 | Planted | late=5
+gear | Clean Winter Filter | Planted | late=5
+dose | Dose Winter Dose · 1 mL | Planted | late=3
+gear | Clean HOB | Planted | late=0
+
+## Room Equipment rows (_rgHtml)
+Air Pump / Every 30 Days · Next: Jan 17, 2027 / Last Checked Dec 18
+RO Filter / Every 3 Months · Overdue 19 Days [warnc] / Last Replaced Sep 1
+UV Bulb / Every 30 Days · Overdue 10 Days [warnc] / Last Done Nov 10

@@ -1,0 +1,71 @@
+== A. reptile_update (changes) with values R6 didn't try
+   update {"price":-150} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","price":-150}
+   update {"price":"abc"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","price":"abc"}
+   update {"paid":-150} → refused: Paid Can't Be Negative · stores -
+   update {"careSet":{"mist":"2099-01-01"}} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","careSet":{"mist":"2099-01-01"}}
+   update {"care":{"mist":3},"careSet":{"mist":"2099-01-01"}} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","care":{"mist":3},"careSet":{"mist":"2099-01-01"}}
+   update {"careSet":{"mist":"soon"}} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","careSet":{"mist":"soon"}}
+   update {"gear":[{"name":"UVB Tube","every":-5,"last":"2099-12-01"}]} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","gear":[{"name":"UVB Tube","every":-5,"last":"2099-12-01"}]}
+   update {"gear":[{"name":"Thermostat","every":"abc","last":"yesterday"}]} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","gear":[{"name":"Thermostat","every":"abc","last":"yesterday"}]}
+   update {"bulbs":[{"id":"b9","kind":"uvb","type":"t5","installed":"not a date","months":999}]} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","bulbs":[{"id":"b9","kind":"uvb","type":"t5","installed":"not a date","months":999}]}
+   update {"careOwn":[{"k":"own_x","name":"","every":-3}]} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","careOwn":[{"k":"own_x","name":"","every":-3}]}
+   update {"forSale":{"since":"2099-01-01","price":"-5"}} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","forSale":{"since":"2099-01-01","price":"-5"}}
+   update {"archived":"no"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","archived":"no"}
+   update {"archived":"false"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","archived":"false"}
+   update {"noFeedTracking":"false"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","noFeedTracking":"false"}
+   update {"trackWeight":"no"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","trackWeight":"no"}
+   update {"keepExact":"no"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","keepExact":"no"}
+   update {"feedMode":"bogus"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","feedMode":"bogus"}
+   update {"qSince":"2026-02-30"} → refused: Quarantine Since Must Be A Date (YYYY-MM-DD) · stores -
+   update {"acquired":"2026-02-30"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2026-02-30","added":"2025-01-01"}
+   update {"acquired":"2099"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2099","added":"2025-01-01"}
+   update {"hatched":"13/40/2099"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","hatched":"13/40/2099"}
+   update {"tgt":{"foo":999,"tDay":[80,90]}} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","tgt":{"foo":999,"tDay":[80,90]}}
+   update {"name":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01"}
+   update {"species":"<b>Snake</b>yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy → ok · stores {"species":"<b>Snake</b>yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy… (5097 chars)
+
+== B. reptile_log with values R6 didn't try (Luna has an 8-egg clutch c1)
+   log {"type":"clutch","animal":"Luna","count":0} → ok · stores {"type":"clutch","date":"2026-12-21","count":0}
+   log {"type":"clutch","animal":"Luna","count":8,"extra":{"good":50,"slugs":40}} → ok · stores {"type":"clutch","date":"2026-12-21","count":8,"good":50,"slugs":40}
+   log {"type":"candle","animal":"Luna","extra":{"clutchId":"c1","good":50}} → ok · stores {"type":"candle","date":"2026-12-21","clutchId":"c1","good":50}
+   log {"type":"hatch","animal":"Luna","count":400,"extra":{"clutchId":"c1"}} → ok · stores {"type":"hatch","date":"2026-12-21","count":400,"clutchId":"c1"}
+   log {"type":"eggloss","animal":"Luna","count":300,"extra":{"clutchId":"c1"}} → ok · stores {"type":"eggloss","date":"2026-12-21","count":300,"clutchId":"c1"}
+   log {"type":"candle","animal":"Luna","extra":{"clutchId":"nope","good":3}} → ok · stores {"type":"candle","date":"2026-12-21","clutchId":"nope","good":3}
+   log {"type":"reading","animal":"Rex"} → ok · stores {"type":"reading","date":"2026-12-21"}
+   log {"type":"care","animal":"Rex","extra":{"care":"bogus"}} → ok · stores {"type":"care","date":"2026-12-21","care":"bogus"}
+   log {"type":"care","animal":"Rex"} → ok · stores {"type":"care","date":"2026-12-21"}
+   log {"type":"bulb","animal":"Rex","extra":{"bulb":"nope"}} → ok · stores {"type":"bulb","date":"2026-12-21","bulb":"nope"}
+   log {"type":"gear","animal":"Rex"} → ok · stores {"type":"gear","date":"2026-12-21"}
+   log {"type":"med","animal":"Rex","extra":{"days":7}} → ok · stores {"type":"med","date":"2026-12-21","days":7}
+   log {"type":"dose","animal":"Rex","extra":{"doseMl":0.0001}} → refused: Dose Must Be 0.001 To 1,000 · stores -
+   log {"type":"feed","animal":"Rex","prey":"pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp → ok · stores {"type":"feed","date":"2026-12-21","prey":"ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp… (3045 chars)
+   log {"type":"clutch","animal":"Luna","count":8,"extra":{"expect":"2099-99-99","incF":88}} → ok · stores {"type":"clutch","date":"2026-12-21","count":8,"expect":"2099-99-99","incF":88}
+   log {"type":"brum","animal":"Rex","extra":{"phase":"bogus"}} → ok · stores {"type":"brum","date":"2026-12-21","phase":"bogus"}
+   log {"type":"handle","animal":"Rex","extra":{"minutes":-30}} → ok · stores {"type":"handle","date":"2026-12-21","minutes":-30}
+   log {"type":"shed","animal":"Rex","quality":"<img src=x onerror=1>"} → ok · stores {"type":"shed","date":"2026-12-21","quality":"<img src=x onerror=1>"}
+
+== C. Corkbark with the stored results
+   {"price":-150}: archived false · feedMode schedule · status "Feed Overdue Since Jan 8, 2025" · care [] · gear []
+      overview: 🐍📷 Add A PhotoFeed Overdue Since Jan 8, 2025Ball Python · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 7 DaysLast ShedNot YetWeightNot Weighed Yet
+      details: SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedPaid-150AcquiredJan 1, 2025✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+   {"price":"abc"}: archived false · feedMode schedule · status "Feed Overdue Since Jan 8, 2025" · care [] · gear []
+      overview: 🐍📷 Add A PhotoFeed Overdue Since Jan 8, 2025Ball Python · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 7 DaysLast ShedNot YetWeightNot Weighed Yet
+      details: SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedPaidabcAcquiredJan 1, 2025✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+   {"care":{"mist":3},"careSet":{"mist":"2099-01-01"}}: archived false · feedMode schedule · status "Feed Overdue Since Jan 8, 2025" · care [["mist","2099-01-04",-26312]] · gear []
+      overview: 🐍📷 Add A PhotoFeed Overdue Since Jan 8, 2025Ball Python · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 7 DaysLast ShedNot YetWeightNot Weighed YetCare ScheduleMistingDue In 26312 DaysNot Logged Yet · Every 3 Day
+      details: SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredJan 1, 2025✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+   {"gear":[{"name":"UVB Tube","every":-5,"last":"2099-12-01"}]}: archived false · feedMode schedule · status "Feed Overdue Since Jan 8, 2025" · care [] · gear [["UVB Tube",0,"2099-12-01",""]]
+      overview: 🐍📷 Add A PhotoFeed Overdue Since Jan 8, 2025Ball Python · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 7 DaysLast ShedNot YetWeightNot Weighed YetGearUVB TubeLast Dec 1, 2099Replaced
+      details: SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredJan 1, 2025GearUVB Tube (Every -5 Days)✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delet
+   {"archived":"no"}: archived true · feedMode schedule · status "Feed Overdue Since Jan 8, 2025" · care [] · gear []
+      overview: 🐍ArchivedBall Python · MaleOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 7 DaysLast ShedNot YetWeightNot Weighed Yet
+      details: SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredJan 1, 2025✏️ Edit Details🩺 Vet Sheet📷 Add A PhotoBring Back From Archive🗑️ Delete Animal
+   {"noFeedTracking":"false"}: archived false · feedMode none · status "Feeding Not Tracked" · care [] · gear []
+      overview: 🐍📷 Add A PhotoFeeding Not TrackedBall Python · Male⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsFeedingNot TrackedLast ShedNot YetWeightNot Weighed Yet
+      details: SpeciesBall PythonSexMaleTypeSnakeFeedingNot TrackedWeightTrackedAcquiredJan 1, 2025✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+   {"acquired":"2099"}: archived false · feedMode schedule · status "No Feeds Logged Yet" · care [] · gear []
+      overview: 🐍📷 Add A PhotoNo Feeds Logged YetBall Python · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 7 DaysLast ShedNot YetWeightNot Weighed Yet
+      details: SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquired2099✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+   Luna after a scripted candle {"clutchId":"c1","good":50}: Breeding🥚 Luna · 8 EggsIncubating: Day 27 · Laid Nov 25💞 Log Pairing🥚 Clutch Laid · errors []
+   Luna after a scripted hatch {"clutchId":"c1"} count 400: Breeding🥚 Luna · 8 EggsLaid Nov 25 · 400 Of 8 Hatched · 400 Waiting To Be Added💞 Log Pairing🥚 Clutch Laid · errors []
+   Luna after a scripted eggloss {"clutchId":"c1"} count 300: Breeding🥚 Luna · 8 EggsLaid Nov 25 · None Hatched💞 Log Pairing🥚 Clutch Laid · errors []

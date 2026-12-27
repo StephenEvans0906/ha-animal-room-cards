@@ -1,0 +1,5 @@
+== sip-twophones OLD=/root/w/r7U/old-r6
+exit 0
+== sip-twophones OLD=/root/w/r7wU
+exit 0
+done

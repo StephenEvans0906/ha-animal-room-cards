@@ -1,0 +1,5 @@
+date "2026-12-20": the card model reads [["Treatment","2026-12-20"],["Bought","2026-12-20"]] · popup course note ["🧪 mites: Day 5 Of 14"] · On Order row ["📦 10 Dairy CowDec 20 · $30"]
+date "12/20/2026": the card model reads [["Treatment","2026-12-20"],["Bought","2026-12-20"]] · popup course note [] · On Order row ["📦 10 Dairy Cow · $30"]
+date "Dec 20": the card model reads [["Treatment","2026-12-20"],["Bought","2026-12-20"]] · popup course note [] · On Order row ["📦 10 Dairy Cow · $30"]
+date "2026/12/20": the card model reads [["Treatment","2026-12-20"],["Bought","2026-12-20"]] · popup course note [] · On Order row ["📦 10 Dairy Cow · $30"]
+date "December 20, 2026": the card model reads [["Treatment","2026-12-20"],["Bought","2026-12-20"]] · popup course note [] · On Order row ["📦 10 Dairy Cow · $30"]

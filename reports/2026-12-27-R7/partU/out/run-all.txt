@@ -1,0 +1,92 @@
+Preparing worktree (detached HEAD e2ac8b85)
+Preparing worktree (detached HEAD 096de95a)
+Preparing worktree (detached HEAD 3541799d)
+Updating files:  73% (1299/1763)Updating files:  74% (1305/1763)Updating files:  75% (1323/1763)Updating files:  76% (1340/1763)Updating files:  77% (1358/1763)Updating files:  78% (1376/1763)Updating files:  79% (1393/1763)Updating files:  80% (1411/1763)Updating files:  81% (1429/1763)Updating files:  82% (1446/1763)Updating files:  83% (1464/1763)Updating files:  84% (1481/1763)Updating files:  85% (1499/1763)Updating files:  86% (1517/1763)Updating files:  87% (1534/1763)Updating files:  88% (1552/1763)Updating files:  89% (1570/1763)Updating files:  90% (1587/1763)Updating files:  91% (1605/1763)Updating files:  92% (1622/1763)Updating files:  93% (1640/1763)Updating files:  94% (1658/1763)Updating files:  95% (1675/1763)Updating files:  96% (1693/1763)Updating files:  97% (1711/1763)Updating files:  98% (1728/1763)Updating files:  99% (1746/1763)Updating files: 100% (1763/1763)Updating files: 100% (1763/1763), done.
+Preparing worktree (detached HEAD b7284353)
+Preparing worktree (detached HEAD a56859d6)
+Preparing worktree (detached HEAD 8546da2d)
+Updating files:  50% (1143/2255)Updating files:  51% (1151/2255)Updating files:  52% (1173/2255)Updating files:  53% (1196/2255)Updating files:  54% (1218/2255)Updating files:  55% (1241/2255)Updating files:  56% (1263/2255)Updating files:  57% (1286/2255)Updating files:  58% (1308/2255)Updating files:  59% (1331/2255)Updating files:  60% (1353/2255)Updating files:  61% (1376/2255)Updating files:  62% (1399/2255)Updating files:  63% (1421/2255)Updating files:  64% (1444/2255)Updating files:  65% (1466/2255)Updating files:  66% (1489/2255)Updating files:  67% (1511/2255)Updating files:  68% (1534/2255)Updating files:  69% (1556/2255)Updating files:  70% (1579/2255)Updating files:  71% (1602/2255)Updating files:  72% (1624/2255)Updating files:  73% (1647/2255)Updating files:  74% (1669/2255)Updating files:  75% (1692/2255)Updating files:  76% (1714/2255)Updating files:  77% (1737/2255)Updating files:  78% (1759/2255)Updating files:  79% (1782/2255)Updating files:  80% (1804/2255)Updating files:  81% (1827/2255)Updating files:  82% (1850/2255)Updating files:  83% (1872/2255)Updating files:  84% (1895/2255)Updating files:  85% (1917/2255)Updating files:  86% (1940/2255)Updating files:  87% (1962/2255)Updating files:  88% (1985/2255)Updating files:  89% (2007/2255)Updating files:  90% (2030/2255)Updating files:  91% (2053/2255)Updating files:  92% (2075/2255)Updating files:  93% (2098/2255)Updating files:  94% (2120/2255)Updating files:  95% (2143/2255)Updating files:  96% (2165/2255)Updating files:  97% (2188/2255)Updating files:  98% (2210/2255)Updating files:  99% (2233/2255)Updating files: 100% (2255/2255)Updating files: 100% (2255/2255), done.
+== sip-upgrade
+exit 0
+== sip-upgrade
+exit 0
+== cork-upgrade
+exit 0
+== cork-upgrade
+exit 0
+== leaf-upgrade
+exit 0
+== leaf-upgrade
+exit 0
+== sip-twophones
+exit 0
+== cork-twophones
+exit 0
+== leaf-twophones
+exit 0
+== sip-twophones
+exit 0
+== cork-twophones
+exit 0
+== leaf-twophones
+exit 0
+== sip-twophones
+exit 0
+== leaf-twophones
+exit 0
+== sip-upgrade
+exit 0
+== cork-upgrade
+exit 0
+== leaf-upgrade
+exit 0
+== nochange-sip
+exit 0
+== nochange-cork
+exit 0
+== nochange-leaf
+exit 0
+== cards-nochange
+exit 0
+== cork-two-readers
+exit 0
+== leaf-two-readers
+exit 0
+== cork-supply-two-readers
+exit 0
+== leaf-monday-reset
+exit 0
+/root/w/r7U/out/cards-nochange.txt:FAILS:
+/root/w/r7U/out/cork-twophones-old-27.txt:FAILS:
+/root/w/r7U/out/cork-twophones-old-room.txt:FAIL main keeps each animal's Prey (Kyle: "", Snakey: "", Loki: "[object Object]")
+/root/w/r7U/out/cork-twophones-old-room.txt:FAILS:
+/root/w/r7U/out/cork-upgrade-old-27.txt:FAILS:
+/root/w/r7U/out/cork-upgrade-old-c0.txt:FAIL Kyle: same next feed, care and gear (2026-12-19 · mist:2026-12-19,substrate:2026-12-20 · )
+/root/w/r7U/out/cork-upgrade-old-c0.txt:FAIL Snakey: same next feed, care and gear (2026-12-25 · water:2026-12-20,spot:2026-12-20 · )
+/root/w/r7U/out/cork-upgrade-old-c0.txt:FAILS:
+/root/w/r7U/out/cork-upgrade-old-room.txt:FAILS:
+/root/w/r7U/out/leaf-twophones-old-27.txt:FAIL B, main syncs first: main's Line A / F1 survives the old phone's care on the same bin
+/root/w/r7U/out/leaf-twophones-old-27.txt:FAILS:
+/root/w/r7U/out/leaf-twophones-old-room.txt:FAIL B, main syncs first: main's Line A / F1 survives the old phone's care on the same bin
+/root/w/r7U/out/leaf-twophones-old-room.txt:FAILS:
+/root/w/r7U/out/leaf-twophones-r7wU.txt:FAIL R6: main names the old phone's line mixing after the sync (⚠️ toast)
+/root/w/r7U/out/leaf-twophones-r7wU.txt:FAILS:
+/root/w/r7U/out/leaf-upgrade-old-27.txt:FAILS:
+/root/w/r7U/out/leaf-upgrade-old-l0.txt:FAILS:
+/root/w/r7U/out/leaf-upgrade-old-room.txt:FAILS:
+/root/w/r7U/out/nochange-cork.txt:FAILS:
+/root/w/r7U/out/nochange-leaf.txt:FAILS:
+/root/w/r7U/out/nochange-sip.txt:FAILS:
+grep: /root/w/r7U/out/run-all.txt: input file is also the output
+/root/w/r7U/out/sip-twophones-old-27.txt:FAIL B: the case stays Recovered (main) with the old phone's note
+/root/w/r7U/out/sip-twophones-old-27.txt:FAIL B: the cartridges stay ✓ Replaced (main) after the old phone's Qty edit
+/root/w/r7U/out/sip-twophones-old-27.txt:FAILS:
+/root/w/r7U/out/sip-twophones-old-sp.txt:FAIL B: the case stays Recovered (main) with the old phone's note
+/root/w/r7U/out/sip-twophones-old-sp.txt:FAIL B: the cartridges stay ✓ Replaced (main) after the old phone's Qty edit
+/root/w/r7U/out/sip-twophones-old-sp.txt:FAILS:
+/root/w/r7U/out/sip-twophones-r7wU.txt:FAIL the old phone made its data
+/root/w/r7U/out/sip-twophones-r7wU.txt:FAILS:
+/root/w/r7U/out/sip-upgrade-ios.txt:FAILS:
+/root/w/r7U/out/sip-upgrade-old-27.txt:FAILS:
+/root/w/r7U/out/sip-upgrade-play.txt:FAILS:
+done

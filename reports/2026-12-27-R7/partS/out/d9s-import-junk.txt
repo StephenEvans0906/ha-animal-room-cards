@@ -1,0 +1,16 @@
+mapping guesses: Date → date | Tank → tank | Tank Size → size | Temp → wp:temp | pH → wp:ph | Nitrate → wp:no3 | Water Change % → wc | Notes → note
+summary: 1 Tank · 6 Water Tests · 4 Water Changes
+skipped: null
+problems: 6 Values Left OutRow 2: pH "½" Isn't A Number (Left Out)Row 3: pH "1,5" Isn't A Number (Left Out)Row 4: Temp "-5" Is Not Possible (Left Out)Row 4: Nitrate "🐟" Isn't A Number (Left Out)Row 4: Water Change % "-10" Isn't A Percent (Left Out)Row 5: Temp "99999999" Is Not Possible (Left Out)
+toast: ✅ Imported 6 Water Tests, 4 Water Changes Into 1 Tank
+entry: {"p_temp":78,"p_no3":10,"type":"test","date":"2026-12-01","note":"first"}
+entry: {"type":"wc","date":"2026-12-01","pct":30}
+entry: {"p_temp":78,"p_no3":7.5,"type":"test","date":"2026-12-02","note":"line one\nline two"}
+entry: {"type":"wc","date":"2026-12-02","pct":7,"note":"5 gal"}
+entry: {"p_ph":7.3,"type":"test","date":"2026-12-03"}
+entry: {"p_ph":7,"p_no3":5,"type":"test","date":"2026-12-04"}
+entry: {"p_temp":77,"p_ph":7,"p_no3":5,"type":"test","date":"2026-12-06"}
+entry: {"type":"wc","date":"2026-12-06","note":"abc"}
+entry: {"p_temp":78,"p_ph":7,"p_no3":5,"type":"test","date":"2026-12-26","note":"date without a year"}
+entry: {"type":"wc","date":"2026-12-26","pct":30}
+tank: [{"name":"Big One","size":"75g"}]

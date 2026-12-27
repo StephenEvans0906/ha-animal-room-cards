@@ -1,0 +1,72 @@
+== A. Hand Over Records: a file with junk values (as a damaged or hand-edited file can carry)
+   sheet: Add Pip?✕Leopard Gecko3 Entries: 1 Medication · 1 Shed · 1 Feed · Made Dec 20, 2026Left OutValues the app's own forms wouldn't take. Everything else is added.Feeds Every -3 Not UsedPrey Size 0-0% Not UsedLength 5000 Not 
+   toast: ✅ Added Pip With 3 Entries
+   animal stored: {"archived":false,"acquired":"2026-12-21","added":"2026-12-21","species":"Leopard Gecko","trackWeight":true,"tgt":{},"care":{},"checkup":6,"name":"Pip"}
+   entry stored: {"type":"med","date":"2026-12-14","what":"Baytril"}
+   entry stored: {"type":"shed","date":"2026-02-30"}
+   entry stored: {"type":"feed","date":"2026-12-15","prey":"Cricket","preyG":0.4}
+   model: feedDays "" · "Next Feed Tomorrow" · lastW null · targets [] · care {} · sex "undefined" · lastFeed 2026-12-15
+   overview: 🦎📷 Add A PhotoNext Feed TomorrowLeopard Gecko🍽️Fed🙅Refused⚖️Weigh🐍Shed💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast Fed6 Days Ago · CricketFeedingEvery 7 DaysLast ShedNot YetWeightNot Weighed YetNext CheckupJun 21, 2027
+   growth: WeightNo weights yet. Tap Weigh to start the chart.ShedsNo sheds logged yet.Feedings A MonthJFMAMJJASON1D‹1 In The Last 12 Months · 1 In All›
+   errors: []
+
+== B. reptilelogic.js (the copy of script.reptile_update / reptile_log the card and Corkbark write through)
+   update {"feedDays":"abc"} → refused: Feeds Every Must Be A Whole Number · stores -
+   update {"feedDays":-3} → refused: Feeds Every Can't Be Negative · stores -
+   update {"feedDays":0.5} → refused: Feeds Every Must Be A Whole Number · stores -
+   update {"acquired":"2099-01-01"} → refused: Acquired Can't Be In The Future · stores -
+   update {"acquired":"not a date"} → refused: Acquired Must Be A Date (YYYY-MM-DD) · stores -
+   update {"sex":"🐍"} → refused: Sex Must Be Male, Female Or Unknown · stores -
+   update {"qDays":"forever"} → refused: Quarantine Days Must Be A Whole Number · stores -
+   update {"qSince":"2099-01-01"} → refused: Quarantine Since Can't Be In The Future · stores -
+   update {"tgt":{"tDay":[90,80]}} → refused: Day Temp: Min Is More Than Max · stores -
+   update {"tgt":{"tDay":"hot"}} → refused: Day Temp Must Be [Min, Max] · stores -
+   update {"care":{"mist":-2}} → refused: Care Every Can't Be Negative · stores -
+   update {"preyPct":[50,5]} → refused: Prey Size: Min Must Be Above 0 And Not More Than Max · stores -
+   update {"name":"   "} → refused: Give The Animal A Name · stores -
+   update {"gear":"UVB"} → refused: Gear Must Be A List · stores -
+   update {"bulbs":[{"id":"x","kind":"uvb","installed":"2099-01-01"}]} → refused: Bulb Went In Can't Be In The Future · stores -
+   log {"type":"weight","animal":"Rex","grams":0} → refused: Weight Must Be 0.01 To 100,000 · stores -
+   log {"type":"weight","animal":"Rex","grams":-1500} → refused: Weight Can't Be Negative · stores -
+   log {"type":"feed","animal":"Rex","grams":1000000000,"count":-2} → refused: Prey Weight Must Be 0.01 To 100,000 · stores -
+   log {"type":"feed","animal":"Rex","date":"2099-01-01"} → refused: Date Can't Be In The Future · stores -
+   log {"type":"feed","animal":"Rex","date":"yesterday"} → refused: Date Must Be A Date (YYYY-MM-DD) · stores -
+   log {"type":"reading","animal":"Rex","extra":{"tempF":999,"rh":-5}} → refused: Temp Must Be -40 To 150 · stores -
+   log {"type":"med","animal":"Rex","what":"Baytril","extra":{"days":-3,"doseMl":"lots"}} → refused: Course Can't Be Negative · stores -
+   log {"type":"sale","what":"Hatchling","price":-100,"count":0} → refused: How Many Must Be 1 To 100,000 · stores -
+   log {"type":"freezer","item":"small_rat","kind":"buy","qty":-10,"price":-20} → refused: Price Can't Be Negative · stores -
+   log {"type":"bogus","animal":"Rex"} → refused: Unknown Entry Type bogus · stores -
+   Corkbark with {"feedDays":-3}: feedDays "" · "Next Feed Dec 25" · targets [] · preyPct null · acquired 2025-01-01 · errors 0
+   Corkbark with {"feedDays":0.5}: feedDays 1 · "Feed Overdue Since Dec 19" · targets [] · preyPct null · acquired 2025-01-01 · errors 0
+   Corkbark with {"acquired":"2099-01-01"}: feedDays 7 · "Next Feed Dec 25" · targets [] · preyPct null · acquired 2099-01-01 · errors 0
+   Corkbark with {"tgt":{"tDay":[90,80]}}: feedDays 7 · "Next Feed Dec 25" · targets [] · preyPct null · acquired 2025-01-01 · errors 0
+   Corkbark with {"preyPct":[50,5]}: feedDays 7 · "Next Feed Dec 25" · targets [] · preyPct null · acquired 2025-01-01 · errors 0
+
+== C. The card's Edit → Sex box takes any text; Corkbark then
+   card saved sex "" (toast "✅ Saved Rex") → Corkbark sex "" · Details "" · Pair button offered as male: false
+   card saved sex "" (toast "✅ Saved Rex") → Corkbark sex "" · Details "" · Pair button offered as male: false
+   card saved sex "" (toast "✅ Saved Rex") → Corkbark sex "" · Details "" · Pair button offered as male: false
+   card saved sex "" (toast "✅ Saved Rex") → Corkbark sex "" · Details "" · Pair button offered as male: false
+
+== D. Import A Spreadsheet: "12/26" (no year) in Hatched and in Acquired
+   sheet: Import A Spreadsheet✕animals.csv🦎 A List Of Animals🦎 3 New Animals: Bo, Cy, Di⚠️ 6 Rows SkippedRow 2: Hatched 12/26 Isn't A Date: Kept As TypedRow 2: Acquired 12/26 Isn't A Date: Kept As TypedRow 3: Hatched 2026-02-30 Isn't A Date: Kept As TypedRow 3: Acquired 2026-02-30 Isn't A Date: Kept As TypedRow 4: Hatched 13/40/2025 Isn't A Date: Kept As TypedColumns Read: Name, Species, Hatched, Acquired
+   Bo: hatched "12/26" · acquired "12/26"
+   Cy: hatched "2026-02-30" · acquired "2026-02-30"
+   Di: hatched "13/40/2025" · acquired "13/40/2025"
+   Bo details: Hatched12/26Acquired12/26Breeder / SourceImport
+   Cy details: Hatched2026-02-30Acquired2026-02-30Breeder / So
+   Di details: Hatched13/40/2025Acquired13/40/2025Breeder / So
+
+== E1. Corkbark Fed: the Prey box starts as the animal's usual prey; picking another Feeder changes Prey Weight, not Prey
+   form opens: Feeder small_rat · Prey "Small Rat" · Prey Weight "40"
+   after picking Weaned Rat: Prey "Weaned Rat" · Prey Weight "30" · Take One Out true
+   saved feed: prey "Weaned Rat" · preyG 30 · freezerItem weaned_rat · toast "✅ Logged: Rex Fed · Weaned Rat Taken From The Freezer"
+   freezer now: Small Rat 10, Weaned Rat 9 · History: Weaned Rat
+
+== E2. Candled: Good typed, the Slugs box left as it starts (0)
+   Candled sheet: Candled Luna's Clutch✕Luna · Laid Nov 25 · 8 Good, 0 HatchedGoodSlugs / InfertileOf the 8 eggs laid. Veins and a pink glow mean good; yellow and no veins usually means a slug.DateNote (Optional)CancelSave
+   boxes start as: Good "8" · Slugs "0"
+   the clutch now: {"eggs":8,"good":5,"slugs":3,"stillIncubating":5,"hatched":0,"lost":0} (3 of the 8 eggs are in no count)
+   stored candle: {"type":"candle","date":"2026-12-21","clutchId":"c1","good":5,"slugs":3} · toast "✅ Logged: Candled Luna's Clutch · 5 Good · 3 Slugs"
+   reopened: Good "5" · Slugs "3"
+   Good changed to 6, Slugs not touched: saved · stored {"type":"candle","date":"2026-12-21","clutchId":"c1","good":6,"slugs":2}

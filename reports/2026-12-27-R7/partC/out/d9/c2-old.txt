@@ -1,0 +1,116 @@
+boot errors: []
+model: 5 animals (Loki=loki, Betty=uid:o-betty, Kyle=kyle, Snakey=gtp, Mystery=42), 11 log entries, 2 feeders, 2 supplies
+
+== Loki (id loki)
+   model: feedMode schedule · feedDays 7 · due 2026-12-25 · status ok "Next Feed Tomorrow" · sex "Male" · stage "" · group snake · targets [["tDay",88,90],["tNight",75,78],["rhDay",55,65]] · preyPct [10,15] · lastW {"date":"2026-12-20","g":1500,"uid":"ol-1"} · gear [] · care {} · qSince undefined qDays "" · acquired "Spring 2024" hatched undefined
+   overview: 🐍📷 Add A PhotoNext Feed Tomorrowball python · pastel enchi · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast Fed6 Days Ago · Small RatFeedingEvery 7 DaysLast Shed9 Days AgoWeight1500 g (52.9 oz) · 4 Days AgoFeederSmall RatDay Temp88–90°FNight Temp75–78°FDay Humidity55–65%Last ReadingNone Yet⚠️ Time To Size Up: Prey Is 3% Of Body WeightPrey SizeLast Prey40 g (1.41 oz)Of Body Weight3% · ⬆️ Time To Size UpTarget10–15% Of 1500 g (52.9 oz)Aim For150–225 g (5.29–7.94 oz)ShedsLast Shed9 Days Ago · In PiecesAverageNeeds Two ShedsDec 15
+   growth: 🐍📷 Add A PhotoNext Feed Tomorrowball python · pastel enchi · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsWeightWeigh again to see a chart.‹Now 1500 g (52.9 oz)›Sheds1 Shed LoggedLast Shed 9 Days AgoAverage Needs Two ShedsDec 15, 2026Dec 15, 2026Feedings A MonthJFMAMJJASON1D‹1 In The Last 12 Months · 1 In All›
+   history: 🐍📷 Add A PhotoNext Feed Tomorrowball python · pastel enchi · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsDec 20Weighed · 1500 g (52.9 oz)✏️✕Dec 18Fed · Small Rat · 40 g✏️✕Dec 15Shed · In Pieces✏️✕Dec 13Medication · Baytril · 0.2 mL · 7-Day Course✏️✕
+   details: 🐍📷 Add A PhotoNext Feed Tomorrowball python · pastel enchi · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsSpeciesball pythonSexMaleMorphpastel enchiHetshet pied 66%Preyf/t small ratFreezer FeederSmall RatTypeSnakeFeedingEvery 7 DaysWeightTrackedDay Temp88–90°F · Read From Day TempsNight Temp75–78°F · Read From Night TempsDay Humidity55–65% · Read From HumidityPrey Size Target10–15% Of Body WeightEnclosure4x2x2 PVCDay Temps88-90°F warm hideNight Temps75-78°FHumidity55-65%LineageNERD x localPaid$150AcquiredSpring 2024Breeder / SourceRepticon PhoenixNotesEats every Saturday. Shy at night.✏️ Edit Details🏥 Vet: Dr Lee · 555 0100🩺 Vet 
+
+== Betty (id uid:o-betty)
+   model: feedMode schedule · feedDays 10 · due 2026-10-26 · status late "Feed Overdue Since Oct 26" · sex "Female" · stage "adult" · group snake · targets [["tDay",84,88],["tNight",72,76],["rhDay",60,80]] · preyPct null · lastW null · gear [] · care {"mist":2,"water":3,"spot":null} · qSince "2026-12-01" qDays 60 · acquired "2026-10-15" hatched "2024"
+   overview: 🐍📷 Add A PhotoFeed Overdue Since Oct 26Carpet Python · Jungle Jaguar · Female🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 10 DaysLast ShedNot YetWeightNot Weighed YetDay Temp84–88°FNight Temp72–76°FDay Humidity60–80%Last ReadingNone Yet🚧 Quarantine: Day 24 Of 6037 Days Left · Ends Jan 30, 2027 · Service This One Last · Fecal: Not Done YetEnd QuarantineCare ScheduleMistingDue TodayNot Logged Yet · Every 2 DaysDoneFresh WaterDue TodayNot Logged Yet · Every 3 DaysDone
+   growth: 🐍📷 Add A PhotoFeed Overdue Since Oct 26Carpet Python · Jungle Jaguar · Female🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsWeightNo weights yet. Tap Weigh to start the chart.ShedsNo sheds logged yet.Feedings A MonthNo feedings logged yet.
+   history: 🐍📷 Add A PhotoFeed Overdue Since Oct 26Carpet Python · Jungle Jaguar · Female🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsNothing Logged Yet For This Animal
+   details: 🐍📷 Add A PhotoFeed Overdue Since Oct 26Carpet Python · Jungle Jaguar · Female🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsSpeciesCarpet PythonSexFemaleMorphJungle JaguarLife StageAdultTypeSnakeFeedingEvery 10 DaysWeightTrackedDay Temp84–88°FNight Temp72–76°FDay Humidity60–80%Hatched2024AcquiredOct 15, 2026QuarantineSince Dec 1, 2026 (60 Days)✏️ Edit Details🏥 Vet: Dr Lee · 555 0100🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+
+== Kyle (id kyle)
+   model: feedMode schedule · feedDays "" · due null · status new "No Feeds Logged Yet" · sex "Male" · stage "" · group lizard · targets [["tDay",75,85]] · preyPct [10,15] · lastW {"date":"2026-12-21","g":52,"uid":"ol-10"} · gear [{"name":"UVB Bulb","every":0,"last":"2026-06-01","due":"","late":null,"isDue":false,"moved":false},{"name":"Mister Filter","every":90,"last":"","due":"","late":null,"isDue":false,"moved":false},{"name":"Heat Lamp","every":0,"last":"","due":"","late":null,"isDue":false,"moved":false}] · care {} · qSince undefined qDays "" · acquired undefined hatched undefined
+   overview: 🦎📷 Add A PhotoNo Feeds Logged YetVeiled Chameleon · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 7 DaysLast ShedNot YetWeight52 g (1.83 oz) · 3 Days AgoFeederDay Temp75–85°FLast ReadingNone YetPrey SizeLast PreyNo Prey Weight YetTarget10–15% Of 52 g (1.83 oz)Aim For5.2–7.8 g (0.18–0.28 oz)GearUVB BulbLast Jun 1ReplacedMister FilterEvery 90 Days · Not Logged YetReplacedHeat LampNot Logged YetReplaced
+   growth: 🦎📷 Add A PhotoNo Feeds Logged YetVeiled Chameleon · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsWeightWeigh again to see a chart.‹Now 52 g (1.83 oz)›ShedsNo sheds logged yet.Feedings A MonthNo feedings logged yet.
+   history: 🦎📷 Add A PhotoNo Feeds Logged YetVeiled Chameleon · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsDec 21Weighed · 52 g (1.83 oz)✏️✕
+   details: 🦎📷 Add A PhotoNo Feeds Logged YetVeiled Chameleon · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsSpeciesVeiled ChameleonSexMaleTypeLizardFeedingEvery 7 DaysWeightTrackedDay Temp75–85°FPrey Size Target10–15% Of Body WeightEnclosure TypeScreenEnclosure Size48x24x48 inGearUVB Bulb, Mister Filter (Every 90 Days), Heat Lamp✏️ Edit Details🏥 Vet: Dr Lee · 555 0100🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+
+== Snakey (id gtp)
+   model: feedMode schedule · feedDays 10 · due 2026-12-28 · status ok "Next Feed Dec 28" · sex "Unknown" · stage "" · group snake · targets [] · preyPct null · lastW null · gear [{"name":"Thermostat","every":365,"last":"2026-01-01","due":"2027-01-01","late":-8,"isDue":false,"moved":false}] · care {"own_perch":14,"water":3} · qSince undefined qDays "" · acquired "2026-10-01" hatched "2025-03-01"
+   overview: 🐍📷 Add A PhotoNext Feed Dec 28Green Tree Python · Unknown🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast Fed5 Days Ago · Weaned RatFeedingEvery 10 Days · Next Dec 28 (Maintenance Day)Last Shed2 Weeks AgoWeightNot Weighed Yet⚠️ Retained Shed: Check Eye Caps And Tail TipShedsLast Shed2 Weeks Ago · RetainedAverageNeeds Two ShedsFlag⚠️ Retained ShedDec 10 · RetainedCare ScheduleFresh WaterDue TodayNot Logged Yet · Every 3 DaysDonePerch CheckDue TodayNot Logged Yet · Every 14 DaysDoneGearThermostatDue In 8 DaysReplaced 12 Months Ago · Every 365 DaysReplaced
+   growth: 🐍📷 Add A PhotoNext Feed Dec 28Green Tree Python · Unknown🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsWeightNo weights yet. Tap Weigh to start the chart.Sheds1 Shed LoggedLast Shed 2 Weeks AgoAverage Needs Two ShedsDec 10, 2026Dec 10, 2026Feedings A MonthJFMAMJJASON1D‹1 In The Last 12 Months · 1 In All›
+   history: 🐍📷 Add A PhotoNext Feed Dec 28Green Tree Python · Unknown🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsDec 19Fed · Weaned Rat✏️✕Dec 10Shed · Retained✏️✕
+   details: 🐍📷 Add A PhotoNext Feed Dec 28Green Tree Python · Unknown🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsSpeciesGreen Tree PythonSexUnknownPreyWeaned RatTypeSnakeFeedingEvery 10 DaysWeightTrackedHatchedMar 1, 2025AcquiredOct 1, 2026GearThermostat (Every 365 Days)✏️ Edit Details🏥 Vet: Dr Lee · 555 0100🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+
+== Mystery (id 42)
+   model: feedMode schedule · feedDays 14 · due 2027-01-04 · status ok "Next Feed Jan 4, 2027" · sex "Female" · stage "" · group other · targets [] · preyPct null · lastW null · gear [] · care {} · qSince undefined qDays "" · acquired "2026-12-01" hatched undefined
+   overview: 🐾📷 Add A PhotoNext Feed Jan 4, 2027🍽️Fed🙅Refused⚖️Weigh💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast Fed2 Days AgoFeedingEvery 14 Days · Next Jan 4, 2027 (Maintenance Day)WeightNot Weighed Yet
+   growth: 🐾📷 Add A PhotoNext Feed Jan 4, 2027🍽️Fed🙅Refused⚖️Weigh💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsWeightNo weights yet. Tap Weigh to start the chart.Feedings A MonthJFMAMJJASON1D‹1 In The Last 12 Months · 1 In All›
+   history: 🐾📷 Add A PhotoNext Feed Jan 4, 2027🍽️Fed🙅Refused⚖️Weigh💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsDec 22Fed✏️✕
+   details: 🐾📷 Add A PhotoNext Feed Jan 4, 2027🍽️Fed🙅Refused⚖️Weigh💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsSexFemaleTypeOtherFeedingEvery 14 DaysWeightTrackedAcquiredDec 1, 2026✏️ Edit Details🏥 Vet: Dr Lee · 555 0100🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+
+== Today: Needs Doing✅ Done For All:Fresh Water (2)SnakeyFresh Water Due TodayDoneSnakeyPerch Check Due TodayDoneLokiTime To Size Up: Prey Is 3% Of Body WeightSnakeyRetained Shed: Check Eye Caps And Tail TipBettyFeed Overdue Since Oct 26 · 🧤 Quarantine: Service LastFedRefusedBettyMisting Due Today · 🧤 Quarantine: Service LastDoneBettyFresh Water Due Today · 🧤 Quarantine: Service LastDoneComing Up This WeekLokiNext Feed TomorrowSnakeyNext Feed Dec 28FreezerFreezer10 Small Rat0 Weaned Rat
+
+== Log tab: AllFeedsShedsWeightsCareHealthBreedingFreezerDec 22Mystery · Fed✏️✕Dec 21Kyle · Weighed · 52 g (1.83 oz)✏️✕Dec 20Loki · Weighed · 1500 g (52.9 oz)✏️✕Dec 19Snakey · Fed · Weaned Rat✏️✕Dec 18Loki · Fed · Small Rat · 40 g✏️✕Dec 16 · Temp / Humidity · 60% Humidity · 88°F✏️✕Dec 15Loki · Shed · In Pieces✏️✕Dec 13Loki · Medication · Baytril · 0.2 mL · 7-Day Course✏️✕Dec 12Sale · hatchlings · To sam+$100✏️✕Dec 10Snakey · Shed · Retained✏️✕Dec 1Freezer · Bought 10 Small Rat−$20✏️✕
+
+== Widget data: {"header":"5 Due Today","rows":[{"name":"Snakey","text":"Fresh Water Due Today","state":"due"},{"name":"Snakey","text":"Perch Check Due Today","state":"due"},{"name":"Betty","text":"Feed Overdue Since Oct 26","state":"late"},{"name":"Betty","text":"Misting Due Today","state":"due"},{"name":"Betty","text":"Fresh Water Due Today","state":"due"},{"name":"Loki","text":"Feed Tomorrow","state":"ok"},{"name":"Snakey","text":"Feed Dec 28","state":"ok"}],"empty":"All Caught Up","stamp":1798373439461,"days":{"2026-12-24":{"header":"5 Due Today","rows":[{"name":"Snakey","text":"Fresh Water Due Today","state":"due"},{"name":"Snakey","text":"Perch Check Due Today","state":"due"},{"name":"Betty","text":"Feed Overdue Since Oct 26","state":"late"},{"name":"Betty","text":"Misting Due Today","state":"due"},{"name":"Betty","text":"Fresh Water Due Today","state":"due"},{"name":"Loki","text":"Feed Tomorrow",
+
+== CSV animals:
+﻿Name,Species,Morph,Sex,Hets,Acquired,Feeds Every (Days),Prey,Freezer Feeder,Enclosure,Breeder / Source,Last Fed,Last Shed,Weight (g),Weight (oz),Archived,Notes,Day Temps,Night Temps,Humidity,Lineage,Enclosure Type,Enclosure Size
+Loki,ball python,pastel enchi,Male,het pied 66%,Spring 2024,7,f/t small rat,Small Rat,4x2x2 PVC,Repticon Phoenix,2026-12-18,2026-12-15,1500,52.9,,"Eats every Saturday.
+Shy at night.",88-90°F warm hide,75-78°F,55-65%,NERD x local,,
+Betty,Carpet Python,Jungle Jaguar,Female,,2026-10-15,10,,,,,,,,,,,,,,,,
+Kyle,Veiled Chameleon,,Male,,,7,,,,,,,52,1.83,,,,,,,Screen,48x24x48 in
+Snakey,Green Tree Python,,Unknown,,2026-10-01,10,Weaned Rat,,,,2026-12-19,2026-12-10,,,,,,,,,,
+Mystery,,,Female,,2026-12-01,14,,,,,2026-12-22,,,,,,,,,,,
+
+
+== CSV log:
+﻿Date,Animal,What,Details,Weight (g),Prey,Prey Weight (g),Shed,Freezer Item,Quantity,Note
+2026-12-22,Mystery,Fed,,,,,,,,
+2026-12-21,Kyle,Weighed,52 g (1.83 oz),52,,,,,,
+2026-12-20,Loki,Weighed,1500 g (52.9 oz),1500,,,,,,
+2026-12-19,Snakey,Fed,Weaned Rat,,Weaned Rat,,,,,
+2026-12-18,Loki,Fed,Small Rat · 40 g,,Small Rat,40,,,,
+2026-12-16,,Temp / Humidity,60% Humidity · 88°F,,,,,,,
+2026-12-15,Loki,Shed,In Pieces,,,,In Pieces,,,
+2026-12-13,Loki,Medication,Baytril · 0.2 mL · 7-Day Course,,,,,,,
+2026-12-12,,Sale,hatchlings · To sam,,,,,,2,
+2026-12-10,Snakey,Shed,Retained,,,,Retained,,,
+2026-12-01,,Freezer,Bought 10 Small Rat,,,,,Small Rat,10,
+
+
+== CSV money:
+﻿Date,Type,What,Category,Animal,How Many,Amount ($),Fees ($),Buyer,Note
+2026-12-12,Sale,hatchlings,Animal,,2,100.00,,sam,
+2026-12-01,Purchase,Small Rat,Food,,10,20.00,,,
+
+
+== Loki: typed values on the animal page / Animals CSV: "88-90°F warm hide": shown · "75-78°F": shown · "55-65%": shown · "NERD x local": shown · "Spring 2024": shown · "150": shown
+
+== Betty: typed values on the animal page / Animals CSV: "84-88": NOT SHOWN ANYWHERE · "10/15/2026": NOT SHOWN ANYWHERE · "2024": shown · "60 days": NOT SHOWN ANYWHERE · "12/01/2026": NOT SHOWN ANYWHERE · "every 10 days": NOT SHOWN ANYWHERE
+
+== Kyle: typed values on the animal page / Animals CSV: "10-15%": NOT SHOWN ANYWHERE · "48x24x48 in": shown · "Screen": shown
+
+== Snakey: typed values on the animal page / Animals CSV: "10-14": NOT SHOWN ANYWHERE
+== Search "warm hide": Search✕SearchAnimals (1)Lokiball python · pastel enchi
+== Search "pied": Search✕SearchAnimals (1)Lokiball python · pastel enchi
+== Search "Repticon": Search✕SearchAnimals (1)Lokiball python · pastel enchi
+== Search "Jaguar": Search✕SearchAnimals (1)BettyCarpet Python · Jungle Jaguar
+
+== Pet Sitter Sheet preview: Pet Sitter Sheet · Mon, Dec 28 – Sat, Jan 2Page 1Pet Sitter SheetDecember 28, 2026 – January 2, 2027 · 6 Days · Back Sun, Jan 3CorkbarkContactsEmergency VetDr Lee · 555 0100NotesDoor code 1234Lokiball pythonFeed: 1 Small Rat On MondayFoodf/t small ratHow Much1 Small RatHow OftenOnce A WeekWhich DaysMon, Dec 28Check Every DayTemperature 88–90°FHumidity 55–65%Night Temperature 75–78°FLid Closed And LockedSnake Is Inside: Look Under The HidesPlease Don'tDon't HandleDon't Feed Extra: A Skipped Meal Is FineDon't Leave The Lid Unlocked: Snakes EscapeCall Me IfThe Snake Is Out Or The Lid Is OpenThe Heat Lamp Or Heat Mat Isn't WorkingIt Looks Hurt Or Breathes With Its Mouth OpenIt Leaves Food Uneaten Overnight
+   sitter mentions "88-90" / "55-65": true / true; Betty's targets "84" false
+
+== Vet Sheet loki: 
+   vet sheet mentions temps typed on the dashboard: false; humidity false
+
+== Vet Sheet uid:o-betty: 
+   vet sheet mentions temps typed on the dashboard: false; humidity false
+
+== Backup: counts {"animals":5,"log":11,"freezer":2,"photos":0,"damaged":0,"undated":0}
+   restore sheet: Restore This Backup?✕5 Animals, 11 Log Entries, 2 Feeder Sizes.Everything on this phone now is replaced.CancelRestore
+   after restore: 5 animals, 11 log entries · toast ✅ Restored 5 Animals And 11 Log Entries
+
+== Hand Over Loki: toast ✅ Added Loki With 4 Entries · 4 entries arrived of 4
+   fields left out on arrival: [] · changed: sex: "male" → "Male"; feedDays: "7" → 7; source: "Repticon Phoenix" → "Hand-Over Records"; preyPct: ["10","15"] → [10,15]
+
+== Hand Over Betty: toast ✅ Added Betty With 0 Entries · 0 entries arrived of 2
+   fields left out on arrival: ["qSince","qDays"] · changed: sex: "F" → "Female"; feedDays: "every 10 days" → 10; tgt: {"tDay":"84-88","rhDay":["60","80"],"tNight":[72,"76"]} → {"tDay":[84,88],"rhDay":[60,80],"tNight":[72,76]}; care: {"mist":"2","water":"3","spot":null} → {"mist":2,"water":3}
+
+== Hand Over Kyle: toast ✅ Added Kyle With 1 Entry · 1 entries arrived of 1
+   fields left out on arrival: ["feedDays","encType","encSize"] · changed: preyPct: "10-15%" → [10,15]; tgt: {"tDay":[75,85],"dayStart":"7","dayEnd":"19"} → {"tDay":[75,85],"dayStart":7,"dayEnd":19}
+
+== Hand Over Snakey: toast ✅ Added Snakey With 2 Entries · 2 entries arrived of 2
+   fields left out on arrival: ["noFeedTracking"] · changed: feedDays: "10-14" → 10; careOwn: [{"k":"own_perch","name":"perch check","every":"14"}] → [{"k":"own_perch","name":"perch check","every":14}]; care: {"own_perch":"14","water":3} → {"own_perch":14,"water":3}
+
+== Hand Over Mystery: toast ✅ Added Mystery With 1 Entry · 1 entries arrived of 1
+   fields left out on arrival: [] · changed: feedDays: "14" → 14; sex: "female" → "Female"
+
+all errors: []

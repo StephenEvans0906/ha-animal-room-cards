@@ -1,0 +1,18 @@
+# Leaflitter Due first: popup vs tile vs _dueNow vs dueSchedule vs Pet Sitter Sheet; today 2026-12-24; /root/w/r7wU
+SAME Dairy Cow mist: popup "Overdue 7d" / "Last Dec 10 · Every 7 Days" [neg] | tile - | _dueNow true | dueSchedule 2026-12-24 | sitter every 7 next 2026-12-17
+SAME Dairy Cow protein: popup "Due Today" / "Last Dec 10 · Every 14 Days" [bad] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 14 next 2026-12-24
+SAME Dairy Cow calcium: popup "Due In 16d" / "Never Logged · Every 30 Days" [plain] | tile no flag | _dueNow false | dueSchedule 2027-01-09 | sitter every 30 next 2027-01-09
+SAME Dairy Cow topup: popup "—" [-] | tile no flag | _dueNow false | dueSchedule - | sitter none
+SAME Dairy Cow #2 mist: popup "Due Today" / "Never Logged · Every 7 Days" [bad] | tile - | _dueNow true | dueSchedule 2026-12-24 | sitter every 7 next 2026-12-24
+SAME Dairy Cow #2 protein: popup "Due Today" / "Never Logged · Every 14 Days" [bad] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 14 next 2026-12-24
+SAME Dairy Cow #2 calcium: popup "Due In 16d" / "Never Logged · Every 30 Days" [plain] | tile no flag | _dueNow false | dueSchedule 2027-01-09 | sitter every 30 next 2027-01-09
+SAME Dairy Cow #2 topup: popup "—" [-] | tile no flag | _dueNow false | dueSchedule - | sitter none
+SAME Powder Blue mist: popup "Overdue 7d" / "Last Dec 10 · Every 7 Days" [neg] | tile - | _dueNow true | dueSchedule 2026-12-24 | sitter every 7 next 2026-12-17
+SAME Powder Blue protein: popup "Due Today" / "Never Logged · Every 14 Days" [bad] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 14 next 2026-12-24
+SAME Powder Blue calcium: popup "Due In 16d" / "Never Logged · Every 30 Days" [plain] | tile no flag | _dueNow false | dueSchedule 2027-01-09 | sitter every 30 next 2027-01-09
+SAME Powder Blue topup: popup "—" [-] | tile no flag | _dueNow false | dueSchedule - | sitter none
+SAME Rubber Ducky mist: popup "Overdue 7d" / "Last Dec 10 · Every 7 Days" [neg] | tile - | _dueNow true | dueSchedule 2026-12-24 | sitter every 7 next 2026-12-17
+SAME Rubber Ducky protein: popup "Due Today" / "Never Logged · Every 14 Days" [bad] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 14 next 2026-12-24
+SAME Rubber Ducky calcium: popup "Due In 16d" / "Never Logged · Every 30 Days" [plain] | tile no flag | _dueNow false | dueSchedule 2027-01-09 | sitter every 30 next 2027-01-09
+SAME Rubber Ducky topup: popup "—" [-] | tile no flag | _dueNow false | dueSchedule - | sitter none
+0 DIFF rows

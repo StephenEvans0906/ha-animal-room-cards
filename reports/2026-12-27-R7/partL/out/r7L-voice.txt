@@ -1,0 +1,45 @@
+== isopod_log (species Dairy Cow)
+Sold price 1e3 → refused "Price Must Be A Number"
+Sold price 0x10 → refused "Price Must Be A Number"
+Sold price Infinity → refused "Price Must Be A Number"
+Sold price number 1e9 → refused "Price Must Be 0 To 1,000,000"
+Sold price number 0.001 → refused "Price Can Have Up To 2 Decimals"
+Sold quantity number 1.5 → refused "How Many Must Be A Whole Number"
+Sold quantity 1e2 → refused "How Many Must Be A Whole Number"
+Sold quantity number -0 → refused "How Many Must Be At Least 1"
+Sold fee bigger than price → ok · entry {"type":"event","id":"app-1798106402151","date":"2026-12-24","sortKey":1798106402151,"species":"Dair… (250 chars) · summary Dec 24 · Dairy Cow · Sold 5 · $10 · bin count 35 · Money In [10] fee [50]
+Sold buyer 5000 chars → ok · entry {"type":"event","id":"app-1798106402375","date":"2026-12-24","sortKey":1798106402375,"species":"Dair… (5252 chars) · summary Dec 24 · Dairy Cow · Sold 5 · $10 · → BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB… (5038 chars) · bin count 35 · Money In [10] fee [0]
+Protein what 5000 chars → ok · entry {"type":"event","id":"app-1798106402599","date":"2026-12-24","sortKey":1798106402599,"species":"Dair… (5222 chars) · summary Dec 24 · Dairy Cow · Protein · WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW… (5031 chars) · bin count 40 · Money In [] fee []
+Note note 100000 chars → ok · entry {"type":"event","id":"app-1798106402822","date":"2026-12-24","sortKey":1798106402822,"species":"Dair… (100206 chars) · summary Dec 24 · Dairy Cow · Note · nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn… (100028 chars) · bin count 40 · Money In [] fee []
+event lower case sold → ok · entry {"type":"event","id":"app-1798106403066","date":"2026-12-24","sortKey":1798106403066,"species":"Dair… (215 chars) · summary Dec 24 · Dairy Cow · sold 5 · $10 · bin count 40 · Money In [] fee []
+event unknown → ok · entry {"type":"event","id":"app-1798106403289","date":"2026-12-24","sortKey":1798106403289,"species":"Dair… (210 chars) · summary Dec 24 · Dairy Cow · Teleported 5 · bin count 40 · Money In [] fee []
+Count Update 1e3 → refused "Count Must Be A Number, A Range Like 20-30, Or 1.5k"
+Count Update number 40.5 → refused "Count Must Be A Number, A Range Like 20-30, Or 1.5k"
+date yesterday → refused "Date Must Be A Date Like 2026-12-26"
+date Dec 99 → refused "Date Must Be A Date Like 2026-12-26"
+date 1999-01-01 → ok · entry {"type":"event","id":"app-1798106404398","date":"1999-01-01","sortKey":915184804398,"species":"Dairy… (211 chars) · summary Jan 1 · Dairy Cow · Protein · bin count 40 · Money In [] fee []
+Treatment quantity 1e3 → refused "Days Must Be A Whole Number"
+Bought what Orange Dairy Cow → refused "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+Bought what Cubaris → refused "Cubaris isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+
+== isopod_add
+count 1e3 → refused "Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k"
+count number 1.5 → refused "Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k"
+starterPrice 1e3 → refused "Starter Price Must Be A Number"
+starterPrice number 1e9 → refused "Starter Price Must Be 0 To 1,000,000"
+species 3000 chars → ok · bin RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR… (3000 chars) {"id":"bin-app-1798106406181","added":"Dec 24, 2026","count":"","updated":1798106406181,"v":1}
+line A x B (two lines) → ok · bin Rubber Ducky {"id":"bin-app-1798106406404","added":"Dec 24, 2026","count":"","updated":1798106406404,"v":1}
+name with two lines → refused "A bin holds one line: give each line or species its own bin."
+added 2099-01-01 → ok · bin Rubber Ducky {"id":"bin-app-1798106406849","added":"Dec 24, 2026","count":"","updated":1798106406849,"v":1}
+every protein -3 → ok · bin Rubber Ducky {"id":"bin-app-1798106407071","added":"Dec 24, 2026","count":"","updated":1798106407071,"v":1}
+every mist 99999 → ok · bin Rubber Ducky {"id":"bin-app-1798106407293","added":"Dec 24, 2026","count":"","updated":1798106407293,"v":1}
+kind beetle → ok · bin Rubber Ducky {"id":"bin-app-1798106407515","added":"Dec 24, 2026","count":"","updated":1798106407515,"v":1}
+mixed yes → ok · bin Rubber Ducky {"id":"bin-app-1798106407738","added":"Dec 24, 2026","count":"","updated":1798106407738,"v":1}
+notes 100000 chars → ok · bin Rubber Ducky {"id":"bin-app-1798106407960","added":"Dec 24, 2026","count":"","updated":1798106407960,"v":1}
+quarantine days 99999 → ok · bin Rubber Ducky {"id":"bin-app-1798106408182","added":"Dec 24, 2026","count":"","updated":1798106408182,"v":1}
+
+== the phone's Sale form (Dairy Cow → 💵 Sale) for comparison
+Sale Price "1e3" → "⚠️ Total Received Must Be A Number"
+Sale Price "0x10" → "⚠️ Total Received Must Be A Number"
+Sale Price "Infinity" → "⚠️ Total Received Must Be A Number"
+Sale Price "1.5e2" → "⚠️ Total Received Must Be A Number"

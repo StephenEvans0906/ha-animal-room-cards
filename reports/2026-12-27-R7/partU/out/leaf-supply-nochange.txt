@@ -1,0 +1,5 @@
+edit button: true
+form: su_name="Leaf Litter" su_qty="2" su_unit="" su_low="" su_exp="" su_note="" su_prep="" su_how=""
+before [{"uid":"local-mxhbth2a-g-n00jys","summary":"Leaf Litter","status":"needs_action","description":"{\"id\":\"sup-mxhbth29\",\"qty\":2,\"updated\":1796893203105,\"v\":1}"}]
+toast No Changes
+after  [{"uid":"local-mxhbth2a-g-n00jys","summary":"Leaf Litter","status":"needs_action","description":"{\"id\":\"sup-mxhbth29\",\"qty\":2,\"updated\":1796893203105,\"v\":1}"}]
