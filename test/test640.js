@@ -133,6 +133,12 @@ const tick = (ms = 45) => new Promise((r) => setTimeout(r, ms));
   tpl(truck, "chg", "True"); tpl(truck, "plan", `charging|${sec(20)}|${sec(23)}|85`); truck._requestRender(true);
   assert.strictEqual(x.querySelectorAll(".next").length, 1, "the cell being filled pulses");
   assert.strictEqual(txt(x.querySelectorAll("h2")[0]), "Ready About 11 PM");
+  // stops at the minimum tonight and finishes in the cheap hours
+  tpl(truck, "plan", `split|${sec(22)}|${sec(23)}|80|60|${sec(32)}|${sec(34)}`); truck._requestRender(true);
+  assert.strictEqual(txt(x.querySelectorAll("h2")[0]), "Pausing At 60%, Then 8 AM To 80%");
+  assert.strictEqual(txt(x.querySelector(".rdy")), "At 60% About 11 PM · Ready About 10 AM");
+  assert.strictEqual(x.querySelectorAll(".tbar .chg").length, 2, "one bar tonight, one in the morning");
+  assert.ok(/\.chip:not\(:has\(b\)\) \{ flex-wrap:nowrap/.test(x.innerHTML + [...x.querySelectorAll("style")].map((q) => q.textContent).join("")), "a dot stays beside its text");
   tpl(truck, "plan", "unplugged|||85"); tpl(truck, "pct", ""); truck._requestRender(true);
   assert.strictEqual(txt(x.querySelectorAll("h2")[0]), "Power Price"); assert.ok(/^–(?!%)/.test(txt(x.querySelector(".xh"))), "no reading is not shown as zero");
 
@@ -143,6 +149,19 @@ const tick = (ms = 45) => new Promise((r) => setTimeout(r, ms));
   await tick();
   assert.strictEqual(bars.shadowRoot.querySelectorAll(".b button").length, 3); assert.ok(txt(bars.shadowRoot.querySelector("p")).startsWith("Longest: 42 mi"));
   bars.shadowRoot.querySelector(".b button").click(); assert.ok(txt(bars.shadowRoot.querySelector("p")).startsWith("0 mi"), "a tapped day shows its number");
+  // a report that comes a day later counts for the day before it
+  const lag = w.document.createElement("stat-bars-card"); lag.setConfig({ entity: "sensor.dl", title: "Downloads", unit: "Downloads", days: 3, lag: 1, best: "Most" });
+  lag.hass = { callWS: () => { const d = new w.Date(); d.setHours(0, 0, 0, 0); return Promise.resolve({ "sensor.dl": [{ start: d.getTime(), change: 7 }] }); } }; await tick();
+  const yest = new w.Date(); yest.setDate(yest.getDate() - 1);
+  assert.strictEqual(txt(lag.shadowRoot.querySelector("p")), `Most: 7 Downloads · ${yest.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}`);
+  assert.strictEqual(lag.shadowRoot.querySelectorAll(".b button").length, 3);
+  // a list made from data: names, small text, colors and taps; an empty one says so
+  const feed = mk("truck-xray-card", { templates: { f: "a", g: "b" }, sheets: { siphon: { title: "Siphon", lines_t: "g" } }, sections: [{ type: "rows", title: "Apps", feed_t: "f", empty: "No Sales Yet" }] }, {});
+  tpl(feed, "f", ""); feed._requestRender(true); assert.strictEqual(txt(feed.shadowRoot.querySelector(".li")), "No Sales Yet");
+  tpl(feed, "f", "Siphon|$1,284.60|12 Downloads|iPhone|sheet:siphon|\n\nCorkbark|Refund <b>|||/x|bad"); tpl(feed, "g", "Downloads||12"); feed._requestRender(true);
+  const fl = [...feed.shadowRoot.querySelectorAll(".li")]; assert.strictEqual(fl.length, 2);
+  assert.strictEqual(txt(fl[0]), "Siphon$1,284.6012 DownloadsiPhone"); assert.ok(fl[1].querySelector(".what.bad") && !fl[1].querySelector(".what b"), "colored, and text stays text");
+  fl[0].click(); await tick(); assert.strictEqual(txt(feed.shadowRoot.querySelector(".sheet h2")), "Siphon", "a line opens its pop-up");
   const none = w.document.createElement("stat-bars-card"); none.setConfig({ entity: "sensor.odo", title: "Heat", unit: "hr" }); none.hass = { callWS: async () => ({}) }; await tick();
   assert.ok(!none.shadowRoot.querySelector(".b") && txt(none.shadowRoot.querySelector("p")) === "Nothing Yet", "no empty chart");
   const bad = w.document.createElement("stat-bars-card"); bad.setConfig({ entity: "sensor.odo", title: "Driven" }); bad.hass = { callWS: () => Promise.reject(new Error("x")) }; await tick();

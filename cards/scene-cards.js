@@ -125,7 +125,8 @@ h2 { font-size:20px; font-weight:700; letter-spacing:0; text-transform:none; col
 :host([data-look=ember]) .stage .meta { gap:4px 20px; } :host([data-look=ember]) .stage .chip { background:none; padding:6px 0; font-size:15px; color:var(--muted); }
 :host([data-look=ember]) .wrap { padding:8px 24px 0; gap:0; } @media (min-width:720px) { :host([data-look=ember]) .cols { columns:2; column-gap:40px; } .cols > * { break-inside:avoid; } .cols > :not(.c6) { column-span:all; } } :host([data-look=ember]) .wrap.under { margin-top:0; padding-bottom:0; }
 :host([data-look=ember]) .card:not(.hero) { background:none; border-radius:0; border-top:1px solid var(--line); padding:20px 0; } :host([data-look=ember]) .card:has(> .embed) { border:0; padding:0; } :host([data-look=ember]) .card.xray { border:0; }
-:host([data-look=ember]) .chip { background:none; border:1px solid var(--line); font-size:14px; } :host([data-look=ember]) .stage .chip { border:0; }
+:host([data-look=ember]) .chip { background:none; border:1px solid var(--line); font-size:14px; } .chip:not(:has(b)) { flex-wrap:nowrap; text-wrap:pretty; }
+.li .what small { display:block; font-size:14px; font-weight:500; color:var(--muted); } .li .what.good { color:var(--good); } .li .what.warn { color:var(--warn); } .li .what.bad { color:var(--bad); } :host([data-look=ember]) .stage .chip { border:0; }
 :host([data-look=ember]) .nw > b { font-family:var(--hf); font-weight:500; font-size:19px; } :host([data-look=ember]) .nw div { font-weight:600; }
 :host([data-look=ember]) .ln > b, :host([data-look=ember]) .trow b, :host([data-look=ember]) .xh b { font-family:var(--hf); font-weight:400; color:var(--acc); } :host([data-look=ember]) .ln > b { font-size:48px; } :host([data-look=ember]) .trow b { font-size:44px; line-height:1; }
 :host([data-look=ember]) .plan { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; gap:0 32px; background:none; padding:0; border-radius:0; } :host([data-look=ember]) .rm { grid-column:auto !important; grid-row:auto !important; background:none !important; border-radius:0; padding:0; min-height:48px; flex-direction:row; align-items:center; gap:10px; font-size:16px; font-weight:600; } :host([data-look=ember]) .rm small { font-size:15px; text-align:right; white-space:nowrap; } :host([data-look=ember]) .rm { position:relative; } :host([data-look=ember]) .rm small.q { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } :host([data-look=ember]) .rm.lit { color:var(--acc); }
@@ -420,6 +421,11 @@ const define = (Base) => {
 
     _renderRows(sec) {
       if (sec.timeline) return this._timeline(sec);
+      // feed_t: a list that comes from the data, one line each: "Label|Text|Small text|Right side|Where a tap goes|bad, warn or good"
+      if (sec.feed_t) {
+        const rows = this._tv(sec.feed_t).split(/\r?\n/).map((x) => x.split("|").map((y) => y.trim())).filter((x) => x[0]).map(([a, b, sub, tag, go, tone]) => `<div class="li${sec.wide_labels ? " wide" : ""}"${this._regAction(this._goTo(go))}><span class="when">${esc(a)}</span><span class="what${/^(bad|warn|good)$/.test(tone) ? ` ${tone}` : ""}">${esc(b)}${sub ? `<small>${esc(sub)}</small>` : ""}</span>${tag ? `<span class="tag">${esc(tag)}</span>` : ""}</div>`).join("");
+        return this._sectionHeader(sec) + (rows || `<div class="li muted"><span class="what">${esc(sec.empty || "Nothing Yet")}</span></div>`);
+      }
       if (sec.line) {
         const chips = (sec.chips || []).map((c) => this._renderChip(c)).filter(Boolean);
         return `<div class="ln"${this._regAction(sec.tap, sec.hold)}><div><h2>${esc(sec.title)}</h2>${sec.sub_t ? `<small>${esc(this._tv(sec.sub_t))}</small>` : ""}</div><b class="num">${esc(this._tv(sec.big_t))}</b></div>${chips.length ? `<div class="meta">${chips.join("")}</div>` : ""}`;
@@ -512,19 +518,20 @@ const define = (Base) => {
       return this._sectionHeader(sec) + `<div class="plan">${rooms.join("")}</div>`;
     }
 
-    // plan_t: "state|start|end|limit" and bands_t: "peak,start,end;cheap,start,end", times in epoch seconds.
+    // plan_t: "state|start|end|limit" (or "split|start|pause|limit|pause at %|start again|end": stops part way and finishes later) and bands_t: "peak,start,end;cheap,start,end", times in epoch seconds.
     _timeline(sec) {
-      const [state, a, b, limit] = this._tv(sec.plan_t).split("|").map((x) => x.trim());
+      const [state, a, b, limit, stop, a2, b2] = this._tv(sec.plan_t).split("|").map((x) => x.trim());
       const t0 = Date.now() - 3600000, span = (sec.hours || 16) * 3600000, t1 = t0 + span;
       const pos = (ms) => Math.max(0, Math.min(100, ((ms - t0) / span) * 100));
       const bar = (cls, s, e, text) => { const l = pos(s), w = pos(e) - l; return w > 1.5 ? `<i class="${cls}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%">${w > 22 ? esc(text) : ""}</i>` : ""; };
       const bands = this._tv(sec.bands_t).split(";").map((x) => x.split(",")).filter((x) => x.length === 3).map(([k, s, e]) => bar(k === "peak" ? "peak" : "cheap", s * 1000, e * 1000, k === "peak" ? "Peak Price" : "Cheapest")).join("");
       const s = Number(a) * 1000, e = Number(b) * 1000, has = s > 0 && e > s, day = (ms) => (new Date(ms).toDateString() === new Date(Date.now()).toDateString() ? "" : new Date(ms).getHours() < 12 && ms - Date.now() < 86400000 ? "" : " Tomorrow");
-      const title = { charging: has ? `Ready About ${clock(e)}` : "Charging Now", waiting: has ? `Charging Starts At ${clock(s)}${day(s)}` : "Waiting To Charge", done: "Charged To The Limit", unplugged: "Power Price", unknown: "Power Price", paused: "Charging Is Paused" }[state] || "Charging";
+      const s2 = Number(a2) * 1000, e2 = Number(b2) * 1000, split = state === "split";
+      const title = { split: `Pausing At ${stop}%, Then ${clock(s2)} To ${limit}%`, charging: has ? `Ready About ${clock(e)}` : "Charging Now", waiting: has ? `Charging Starts At ${clock(s)}${day(s)}` : "Waiting To Charge", done: "Charged To The Limit", unplugged: "Power Price", unknown: "Power Price", paused: "Charging Is Paused" }[state] || "Charging";
       const step = span / 4, first = Math.ceil(t0 / 3600000) * 3600000, ticks = [];
       for (let i = 0; i < 4; i++) { const m = first + i * step; ticks.push(`<span style="left:${Math.max(7, pos(m)).toFixed(1)}%">${clock(m)}</span>`); }
-      const sub = /^un/.test(state) ? "" : state === "charging" ? `${esc(limit)}% Limit` : has ? `Ready About ${clock(e)} · ${esc(limit)}% Limit` : limit ? `${esc(limit)}% Limit` : "";
-      return `<h2>${esc(title)}</h2><div class="tlw" aria-label="${esc(title)}"${this._regAction(sec.tap)}><div class="tbar">${bands}${has ? bar("chg", Math.max(s, t0), e, `To ${limit}%`) : ""}</div><div class="nowm" style="left:${pos(Date.now()).toFixed(2)}%"></div></div><div class="tk">${ticks.join("")}</div>${sub ? `<div class="rdy">${sub}</div>` : ""}`;
+      const sub = /^un/.test(state) ? "" : split ? `At ${esc(stop)}% About ${clock(e)} · Ready About ${clock(e2)}` : state === "charging" ? `${esc(limit)}% Limit` : has ? `Ready About ${clock(e)} · ${esc(limit)}% Limit` : limit ? `${esc(limit)}% Limit` : "";
+      return `<h2>${esc(title)}</h2><div class="tlw" aria-label="${esc(title)}"${this._regAction(sec.tap)}><div class="tbar">${bands}${has ? bar("chg", Math.max(s, t0), e, `To ${split ? stop : limit}%`) : ""}${split ? bar("chg", s2, e2, `To ${limit}%`) : ""}</div><div class="nowm" style="left:${pos(Date.now()).toFixed(2)}%"></div></div><div class="tk">${ticks.join("")}</div>${sub ? `<div class="rdy">${sub}</div>` : ""}`;
     }
 
     // Truck from above: the battery fills between the axles, tires and buttons sit where they are on the truck.
@@ -654,12 +661,12 @@ class StatBars extends HTMLElement {
   async _load() {
     if (!this._h || !this._c) return;
     this._at = Date.now();
-    const days = this._c.days || 14, d = new Date();
-    const from = new Date(d.getFullYear(), d.getMonth(), d.getDate() - days + 1);
+    const days = this._c.days || 14, lag = this._c.lag || 0, d = new Date(); // lag: the number for a day arrives this many days later
+    const from = new Date(d.getFullYear(), d.getMonth(), d.getDate() - days + 1 - lag);
     try {
       const r = await this._h.callWS({ type: "recorder/statistics_during_period", start_time: from.toISOString(), statistic_ids: [this._c.entity], period: "day", types: ["change"] });
       const got = new Map(((r && r[this._c.entity]) || []).map((x) => [new Date(x.start).toDateString(), Math.max(0, Number(x.change) || 0)]));
-      this._rows = [...Array(days)].map((_, i) => { const t = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i); return [t, got.get(t.toDateString()) || 0]; });
+      this._rows = [...Array(days)].map((_, i) => { const t = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i); return [t, got.get(new Date(t.getFullYear(), t.getMonth(), t.getDate() + lag).toDateString()) || 0]; });
       this._err = false;
     } catch (e) { this._err = !this._rows; }
     this._draw();
@@ -668,7 +675,7 @@ class StatBars extends HTMLElement {
     const c = this._c, r = this._rows || [], max = Math.max(1, ...r.map((x) => x[1])), top = r.reduce((a, b) => (b[1] > (a ? a[1] : 0) ? b : a), null);
     const n = (v) => v.toLocaleString("en-US", { maximumFractionDigits: v < 10 ? 1 : 0 }), u = c.unit || "";
     const at = (x) => `${n(x[1])} ${u} · ${x[0].toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}`;
-    const text = this._err ? "Couldn't Load This" : !this._rows ? "Loading…" : !top ? "Nothing Yet" : `Longest: ${at(top)}`;
+    const text = this._err ? "Couldn't Load This" : !this._rows ? "Loading…" : !top ? "Nothing Yet" : `${c.best || "Longest"}: ${at(top)}`;
     this.shadowRoot.innerHTML = `<style>:host{display:block;background:var(--cb,var(--surface));border-radius:var(--cr,26px);border-top:var(--ct,0);padding:var(--cp,20px);color:var(--text);font-family:var(--font)}h2{margin:0;font-family:var(--hf,inherit);font-size:var(--hs,20px);font-weight:var(--hh,700)}.b{display:flex;gap:4px;height:120px;margin:16px 0 6px}.b button{border:0;background:none;padding:0;font:inherit;cursor:pointer;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px;font-weight:600;color:var(--muted)}.b i{display:block;background:var(--acc);border-radius:5px 5px 0 0;min-height:3px;opacity:.55;margin-bottom:4px}.b .top i{opacity:1}h2+p{margin-top:8px}p{margin:0;font-size:14px;font-weight:600;color:var(--muted)}</style><h2>${esc(c.title)}</h2>${top ? `<div class="b" role="group" aria-label="${esc(text)}">${r.map((x) => `<button type="button" class="${x === top ? "top" : ""}" aria-label="${esc(at(x))}"><i style="height:${((x[1] / max) * 92).toFixed(1)}px"></i>${"SMTWTFS"[x[0].getDay()]}</button>`).join("")}</div>` : ""}<p aria-live="polite">${esc(text)}</p>`;
     // tapping a day shows its number
     this.shadowRoot.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => { this.shadowRoot.querySelectorAll("button").forEach((o) => o.classList.toggle("top", o === b)); this.shadowRoot.querySelector("p").textContent = at(r[i]); }));
