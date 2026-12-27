@@ -17,7 +17,8 @@
   const addDays = (s, n) => new Date(Date.parse(s + "T00:00:00Z") + n * DAY).toISOString().slice(0, 10);
   const between = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / DAY);
   const str = (v, n = 60) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
-  const days = (v) => { const n = Math.round(+v); return v != null && v !== "" && isFinite(n) && n >= 1 && n <= 365 ? n : null; };
+  // (schedule text "14 days", "every 3 days", "2 weeks" read with the model's readDays, R8 #22)
+  const days = (v) => { if (v == null || v === "" || typeof v === "boolean" || typeof v === "object") return null; const r = typeof v === "number" ? v : RMOD().readDays(v); const n = Math.round(+r); return r != null && isFinite(n) && n >= 1 && n <= 365 ? n : null; };
   const plural = (n, w) => `${n} ${n === 1 ? w : w + "s"}`;
 
   // [key, name, restart every (days) by default, feed / water every (days) by default]
@@ -28,13 +29,15 @@
   const kindOf = (k) => KINDS.find((x) => x[0] === k) || KINDS[KINDS.length - 1];
   const LEVELS = [["ok", "Plenty"], ["low", "Low"], ["crashed", "Crashed"]];
 
+  // a level in another case or with spaces ("LOW") is read as that level (R8 #22)
+  const lvl = (v) => (typeof v === "string" ? v.trim().toLowerCase() : v);
   // a saved list, cleaned (anything unreadable is left out; unknown fields a newer build added are kept)
   function clean(list) {
     const out = [], seen = new Set();
     (Array.isArray(list) ? list : []).forEach((c) => {
       if (!c || typeof c !== "object" || typeof c.id !== "string" || !c.id || seen.has(c.id)) return;
       seen.add(c.id);
-      out.push({ ...c, name: str(c.name) || kindOf(c.kind)[1], kind: kindOf(c.kind)[0], started: realDate(c.started) ? c.started : RMOD().readDate(c.started), restart: days(c.restart), care: days(c.care), level: LEVELS.some((l) => l[0] === c.level) ? c.level : "ok", lastCare: realDate(c.lastCare) ? c.lastCare : "" });
+      out.push({ ...c, name: str(c.name) || kindOf(c.kind)[1], kind: kindOf(c.kind)[0], started: realDate(c.started) ? c.started : RMOD().readDate(c.started), restart: days(c.restart), care: days(c.care), level: LEVELS.some((l) => l[0] === lvl(c.level)) ? lvl(c.level) : "ok", lastCare: realDate(c.lastCare) ? c.lastCare : RMOD().readDate(c.lastCare) });
     });
     return out;
   }
@@ -50,10 +53,10 @@
     const rows = [];
     if (c.level === "crashed") rows.push({ job: "restart", state: "late", text: `${c.name}: Crashed`, rank: 1 });
     else {
-      if (restartDue && restartDue <= today) { const n = late(restartDue); rows.push({ job: "restart", state: n > 0 ? "late" : "due", late: n, text: `${c.name}: Restart ${n > 0 ? `(${plural(n, "Day")} Late)` : "Due Today"}`, rank: n > 0 ? 0 : 1 }); }
+      if (restartDue && restartDue <= today) { const n = late(restartDue); rows.push({ job: "restart", state: n > 0 ? "late" : "due", late: n, text: `${c.name}: Restart ${n > 0 ? `(Overdue ${n}d)` : "Due Today"}`, rank: n > 0 ? 0 : 1 }); }
       if (c.level === "low") rows.push({ job: "low", state: "warn", text: `${c.name}: Running Low`, rank: 2 });
     }
-    if (careDue && careDue <= today && c.level !== "crashed") { const n = late(careDue); rows.push({ job: "care", state: n > 0 ? "late" : "due", late: n, text: `${c.name}: Feed / Water ${n > 0 ? `(${plural(n, "Day")} Late)` : "Due Today"}`, rank: n > 0 ? 0 : 1 }); }
+    if (careDue && careDue <= today && c.level !== "crashed") { const n = late(careDue); rows.push({ job: "care", state: n > 0 ? "late" : "due", late: n, text: `${c.name}: Feed / Water ${n > 0 ? `(Overdue ${n}d)` : "Due Today"}`, rank: n > 0 ? 0 : 1 }); }
     return { ...c, age: started ? between(started, today) : null, restartDue, careDue, careFrom, rows };
   }
   const build = (list, today, snap) => clean(list).map((c) => view(c, today, snap));

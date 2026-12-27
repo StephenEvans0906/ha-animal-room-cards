@@ -9,9 +9,9 @@ const J = JSON.stringify;
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL:", m); } };
 const sup = (uid, name, d) => ({ uid, summary: name, status: "needs_action", description: J({ id: uid, name, ...d }) });
 (async () => {
-  // Corkbark reads a count-only supply like the card
+  // Corkbark reads a count-only supply like the card (R8 #17: a count of 0 is Out whatever the level, as the card reads it)
   const m = M.build({ supplies: [sup("s1", "Paper Towels", { qty: 0, low: 1 }), sup("s2", "Calcium", { qty: 1, low: 2 }), sup("s3", "Mulch", { qty: 5, low: 1 }), sup("s4", "Moss", { qty: 0, level: "ok" })] }, { today: "2026-12-24" });
-  ok(J(Object.fromEntries(m.supplies.map((x) => [x.name, x.level]))) === J({ Calcium: "low", Moss: "ok", Mulch: "ok", "Paper Towels": "out" }), `Corkbark levels from the count: ${J(m.supplies.map((x) => [x.name, x.level]))}`);
+  ok(J(Object.fromEntries(m.supplies.map((x) => [x.name, x.level]))) === J({ Calcium: "low", Moss: "out", Mulch: "ok", "Paper Towels": "out" }), `Corkbark levels from the count: ${J(m.supplies.map((x) => [x.name, x.level]))}`);
   // Corkbark's level taps keep the count in step
   const T = await boot({ "reptileroom/supplies.json": J([sup("s1", "Paper Towels", { qty: 0, low: 1, level: "out" }), sup("s2", "Calcium", { qty: 5, low: 1, level: "ok" }), sup("s3", "Mulch", { qty: 4, low: 1, level: "ok" })]), "reptileroom/settings.json": J({ pro: true }) });
   const tap = async (id, v) => { const b = T.w.document.createElement("button"); b.dataset.act = "suplevel"; b.dataset.id = id; b.dataset.v = v; T.w.document.body.appendChild(b); b.click(); await sleep(120); b.remove(); };

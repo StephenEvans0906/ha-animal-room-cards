@@ -28,10 +28,10 @@ checked, so old text ("every 2 weeks", "06/01/2026") still saves.
 | `feedMode` | schedule, log or none | `"Feeding Must Be schedule, log Or none"` |
 | `acquired`, `hatched` | as R6, and also: any 4-digit year after this year is in the future ("2099", "Spring 2099"). (A date-shaped text that isn't a date, "2026-02-30", stays allowed for these two: the app's importer keeps it as typed.) | `"Acquired Can't Be In The Future"` |
 | `qSince`, `added` | as R6: a `YYYY-MM-DD` that isn't a real date ("2026-02-30") is refused | `"Quarantine Since Must Be A Date (YYYY-MM-DD)"` |
-| `tgt` | a changed key that isn't tDay, tNight, bask, water, rhDay or rhNight | `"Unknown Target <key>: Use tDay, tNight, bask, water, rhDay Or rhNight"` |
+| `tgt` | a changed key that isn't tDay, tNight, bask, water, rhDay, rhNight, dayStart or dayEnd. dayStart / dayEnd (Lights On / Off, the Reptiles card writes them) are a whole hour 0 to 23 (corrected in R8) | `"Unknown Target <key>: Use tDay, tNight, bask, water, rhDay, rhNight, dayStart Or dayEnd"`, `"Lights On Must Be An Hour From 0 To 23"` |
 | `care` | a changed key that isn't mist, water, spot, substrate, dust, soak or `own_<letters, digits, _>` | `"Unknown Care <key>: Use mist, water, spot, substrate, dust, soak Or an own_ key"` |
 | `careSet` | an object; each changed key one of the care keys above, its value a real `YYYY-MM-DD`, not after today | `"Care Start Must Be Like {mist: \"2026-12-01\"}"`, `"Unknown Care <key>"`, `"Care Start Must Be A Date (YYYY-MM-DD)"`, `"Care Start Can't Be In The Future"` |
-| `gear` rows (each row that is new or changed) | `name` text that isn't only spaces; `every` (when given and changed) whole, 1 to 3,650; `last` (when given and changed) a real `YYYY-MM-DD`, not after today | `"Gear: Give Each Piece A Name"`, `"<Name> Every Can't Be Negative"`, `"<Name> Every Must Be A Whole Number"`, `"<Name> Last Can't Be In The Future"` |
+| `gear` rows (each row that is new or changed) | `name` text that isn't only spaces; `every` (when given and changed) whole, 0 to 3,650, where 0 (or blank) is No Schedule: both apps store a piece with no Every as `every: 0`, never refuse it (corrected in R8); `last` (when given and changed) a real `YYYY-MM-DD`, not after today | `"Gear: Give Each Piece A Name"`, `"<Name> Every Can't Be Negative"`, `"<Name> Every Must Be A Whole Number"`, `"<Name> Last Can't Be In The Future"` |
 | `bulbs` rows (new or changed) | an object; `installed` (when changed) a real `YYYY-MM-DD`, not after today; `months` (when changed) whole, 1 to 120 | `"Bulb Went In Must Be A Date (YYYY-MM-DD)"`, `"Bulb Replace After Must Be 1 To 120"` |
 | `careOwn` rows (new or changed) | `name` not only spaces; `every` (when changed) whole, 1 to 3,650 | `"Own Care Items: Give Each One A Name"`, `"<Name> Every Can't Be Negative"` |
 | `forSale` | none / null takes the listing down (not checked); otherwise an object: `price` (when changed) money 0 to 10,000,000, `since` (when changed) a real `YYYY-MM-DD` not after today | `"For Sale Price Can't Be Negative"`, `"For Sale Since Can't Be In The Future"` |
@@ -62,6 +62,8 @@ Use a test animal (or Rex; Luna for the clutch rows, with a clutch of 8, Good 6,
 | reptile_update `changes: {price: -150}` | refused, "Paid Can't Be Negative" |
 | reptile_update `changes: {careSet: {mist: "2099-01-01"}}` | refused, "Care Start Can't Be In The Future" |
 | reptile_update `changes: {gear: [{name: "UVB Tube", every: -5}]}` | refused, "UVB Tube Every Can't Be Negative" |
+| reptile_update `changes: {gear: [{name: "Cork Hide", every: 0}]}` | ok, a No Schedule row (R8) |
+| reptile_update `changes: {tgt: {dayStart: 7, dayEnd: 19}}` | ok (R8) |
 | reptile_update `changes: {acquired: "2099"}` | refused, "Acquired Can't Be In The Future" |
 | reptile_update `changes: {tgt: {foo: 999}}` | refused, "Unknown Target foo: …" |
 | reptile_update on an animal with gear every "2 weeks", renaming that gear row only | ok, every still "2 weeks" |

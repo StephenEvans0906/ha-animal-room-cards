@@ -30,6 +30,10 @@
   // docs/playbook/ha-prompt-2026-12-27-r6-corkbark.md.
   const ARG = { count: { whole: true, min: 0, max: 100000 }, count1: { whole: true, min: 1, max: 100000 }, money: { min: 0, max: 10000000, dec: 2 }, grams: { min: 0.01, max: 100000 }, tempF: { min: -40, max: 150, signed: true }, pct: { min: 0, max: 100 }, days: { whole: true, min: 0, max: 3650 }, days1: { whole: true, min: 1, max: 3650 }, course: { whole: true, min: 1, max: 365 }, dose: { min: 0.001, max: 1000 }, eggs: { whole: true, min: 0, max: 500 }, eggs1: { whole: true, min: 1, max: 500 }, minutes: { min: 1, max: 1440 }, months: { whole: true, min: 0, max: 120 } };
   const fmtN = (n) => n.toLocaleString("en-US");
+  const fold = (v) => String(v == null ? "" : v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  // (R8 #16) a value one of a list, and text no longer than its box: the refusal, or null
+  const oneOf = (v, l, label) => (l.includes(v) ? null : `${label} Must Be ${l.slice(0, -1).join(", ")} Or ${l[l.length - 1]}`);
+  const tooLong = (v, max, label) => ((typeof v === "string" || typeof v === "number") && String(v).length <= max ? null : `${label} Can Be Up To ${fmtN(max)} Characters`);
   const readArg = (x, kind, label) => {
     const R = ARG[kind], range = `${label} Must Be ${fmtN(R.min)} To ${fmtN(R.max)}`;
     if (typeof x === "number") {
@@ -91,6 +95,11 @@
     if (ev === "clutch" && !has(x.count)) return { err: "Eggs Laid: Give How Many (1 Or More)" };
     if (has(x.quality) && !(typeof x.quality === "string" && /^[\w\s'-]{1,40}$/.test(x.quality))) return { err: "Shed Quality Must Be A Word Like Complete" };
     const xe = isObj(x.extra) ? x.extra : {};
+    // R8 #16: text as long as the forms allow, the values the apps offer, and entries that name what they are about
+    for (const [v, max, label] of [[x.note, 2000, "Note"], [x.what, 120, "What"], [xe.parasite, 120, "Parasite"], [xe.method, 80, "Method"], [xe.incName, 80, "Incubator"]]) { const e = has(v) && tooLong(v, max, label); if (e) return { err: e }; }
+    { const e = (has(xe.dust) && oneOf(xe.dust, ["plain", "cal", "d3", "multi"], "Dusting")) || (has(xe.fecal) && oneOf(xe.fecal, ["neg", "pos", "pending"], "Fecal")) || (ev === "brum" && has(xe.phase) && oneOf(xe.phase, ["start", "end"], "Brumation")); if (e) return { err: e }; }
+    const gv = (v) => typeof v === "string" && !!v.trim(), mate = ev === "pair" || ev === "lock";
+    if ((mate || ["med", "dose", "move"].includes(ev)) && !gv(x.what) && !(mate && gv(xe.mateId))) return { err: `${LABELS[ev] || "Lock"}: Give ${mate ? "Who With (what or mateId)" : ev === "move" ? "The New Enclosure (what)" : "The Medicine (what)"}` };
     // R7: an empty reading, a care with no care the app knows, and breeding counts that can't add up are refused
     if (ev === "reading" && !has(xe.tempF) && !has(xe.rh)) return { err: "Reading: Give A Temp Or Humidity" };
     if (ev === "care" && !(typeof xe.care === "string" && CARE_KEY.test(xe.care))) return { err: "Care: Give Which Care (mist, water, spot, substrate, dust, soak)" };
@@ -130,6 +139,16 @@
     for (const [k, kind, label] of [["feedDays", "days", "Feeds Every"], ["qDays", "days1", "Quarantine Days"], ["checkup", "months", "Checkup Every"], ["paid", "money", "Paid"], ["price", "money", "Paid"], ["lengthIn", "grams", "Length"]]) {
       if (!changing(k)) continue; const r = readArg(out[k], kind, label); if (r.err) return { err: r.err }; out[k] = r.v;
     }
+    // R8 #16: a changed text field is text no longer than its box (the forms' and Hand Over's limits)
+    for (const [k, max, label] of [["name", 60, "Name"], ["species", 80, "Species"], ["morph", 120, "Morph"], ["hets", 120, "Hets"], ["prey", 80, "Prey"], ["enclosure", 120, "Enclosure"], ["source", 120, "Breeder / Source"], ["notes", 2000, "Notes"], ["tempDay", 60, "Day Temps"], ["tempNight", 60, "Night Temps"], ["humidity", 60, "Humidity"], ["guide", 80, "Guide"]]) {
+      const e = changing(k) && tooLong(out[k], max, label); if (e) return { err: e };
+    }
+    // (a stage and a type the apps have: Hatchling / Juvenile / Adult are read as their keys, as Hand Over's stageOf reads them)
+    if (changing("stage")) {
+      const sv = String(out.stage).trim().toLowerCase(), st = { hatchling: "baby", juvenile: "juv" }[sv] || sv, e = oneOf(st, ["baby", "juv", "adult"], "Life Stage");
+      if (e) return { err: e }; out.stage = st;
+    }
+    { const e = changing("group") && oneOf(out.group, ["snake", "lizard", "amphibian", "turtle", "other"], "Type"); if (e) return { err: e }; }
     if (changing("sex") && !(typeof out.sex === "string" && SEX_RE.test(out.sex.trim()))) return { err: "Sex Must Be Male, Female Or Unknown" };
     // R7: yes / no fields are read as true / false ("no" never archives); feedMode is one the apps have
     for (const [k, label] of [["archived", "Archived"], ["noFeedTracking", "Don't Track Feeding"], ["trackWeight", "Track Weight"], ["keepExact", "Keep Exact Dates"], ["qEnded", "Quarantine Ended"]]) {
@@ -153,7 +172,13 @@
       const t = { ...out.tgt };
       for (const k of Object.keys(t)) {
         if (t[k] == null || t[k] === "" || JSON.stringify(t[k]) === JSON.stringify(isObj(o.tgt) ? o.tgt[k] : undefined)) continue;
-        if (!TGT_LIM[k]) return { err: `Unknown Target ${String(k).slice(0, 20)}: Use tDay, tNight, bask, water, rhDay Or rhNight` };
+        // (Lights On / Off: a whole hour 0-23, the card's own rule; R8 #5)
+        if (k === "dayStart" || k === "dayEnd") {
+          const lb = k === "dayStart" ? "Lights On" : "Lights Off", r = readArg(t[k], "count", lb);
+          if (r.err || r.v > 23) return { err: `${lb} Must Be An Hour From 0 To 23` };
+          t[k] = r.v; continue;
+        }
+        if (!TGT_LIM[k]) return { err: `Unknown Target ${String(k).slice(0, 20)}: Use tDay, tNight, bask, water, rhDay, rhNight, dayStart Or dayEnd` };
         const v = t[k], lim = TGT_LIM[k], kind = k.startsWith("rh") ? "pct" : "tempF";
         if (!Array.isArray(v) || v.length !== 2) return { err: `${TGT_NAME[k]} Must Be [Min, Max]` };
         const a = readArg(v[0], kind, TGT_NAME[k]), b = readArg(v[1], kind, TGT_NAME[k]);
@@ -184,12 +209,18 @@
     const pastDate = (v, label) => { if (!has(v)) return null; if (typeof v !== "string" || !realDate(v.trim())) return `${label} Must Be A Date (YYYY-MM-DD)`; return v.trim() > day ? `${label} Can't Be In The Future` : null; };
     for (const [g, w] of newRows("gear")) {
       if (!isObj(g) || typeof g.name !== "string" || !g.name.trim()) return { err: "Gear: Give Each Piece A Name" };
-      if (has(g.every) && diff(g, w, "every")) { const r = readArg(g.every, "days1", `${g.name.trim()} Every`); if (r.err) return { err: r.err }; }
+      // (Every 0 or blank is No Schedule, as both apps store it: R8 blocker 1)
+      if (has(g.every) && diff(g, w, "every")) { const r = readArg(g.every, "days", `${g.name.trim()} Every`); if (r.err) return { err: r.err.replace(/Must Be 0 To/, "Must Be 0 (No Schedule) To") }; }
       const e = diff(g, w, "last") && pastDate(g.last, `${g.name.trim()} Last`); if (e) return { err: e };
+      const e2 = tooLong(g.name, 60, "Gear: A Name") || (has(g.kind) && diff(g, w, "kind") && oneOf(g.kind, ["uvb", "heat", "other"], `${g.name.trim()} Kind`)); if (e2) return { err: e2 };
+      // (two pieces with one name share one set of ✓ entries, so a new or renamed row can't take a name already in the list)
+      if (out.gear.filter((x) => isObj(x) && fold(x.name) === fold(g.name)).length > 1) return { err: `${g.name.trim()} Is Already In The Gear List` };
     }
+    if (changing("bulbs") && out.bulbs.length > 4 && out.bulbs.length > (Array.isArray(o.bulbs) ? o.bulbs.length : 0)) return { err: "Bulbs: Up To 4 Per Animal" };
     for (const [b, w] of newRows("bulbs")) {
       if (!isObj(b)) return { err: "Bulbs: Each Bulb Must Be Like {type, installed, months}" };
       const e = diff(b, w, "installed") && pastDate(b.installed, "Bulb Went In"); if (e) return { err: e };
+      const e2 = (has(b.kind) && diff(b, w, "kind") && oneOf(b.kind, ["uvb", "heat"], "Bulb Kind")) || (has(b.type) && diff(b, w, "type") && oneOf(b.type, ["t5", "t8", "compact", "mvb"], "Bulb Type")); if (e2) return { err: e2 };
       if (has(b.months) && diff(b, w, "months")) { const r = readArg(b.months, "months", "Bulb Replace After"); if (r.err || r.v < 1) return { err: r.err || "Bulb Replace After Must Be 1 To 120" }; }
     }
     for (const [c, w] of newRows("careOwn")) {
@@ -210,6 +241,7 @@
       if (isObj(f)) {
         const was = isObj(o.forSale) ? o.forSale : {};
         if (has(f.price) && JSON.stringify(f.price) !== JSON.stringify(was.price)) { const r = readArg(f.price, "money", "For Sale Price"); if (r.err) return { err: r.err }; }
+        for (const [k, max, label] of [["platform", 80, "For Sale Platform"], ["note", 140, "For Sale Note"]]) { const e = has(f[k]) && JSON.stringify(f[k]) !== JSON.stringify(was[k]) && tooLong(f[k], max, label); if (e) return { err: e }; }
         if (JSON.stringify(f.since) !== JSON.stringify(was.since)) { const e = pastDate(f.since, "For Sale Since"); if (e) return { err: e }; }
       }
     }

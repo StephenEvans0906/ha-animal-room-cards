@@ -415,7 +415,7 @@
         let k = c.made.length;
         for (const w of add) {
           k++;
-          const ch = { species: dam.species || "", guide: dam.guide || "", group: dam.group || "", morph: w.morph, hets: "", sex: "", stage: "baby", feedMode: dam.feedMode || "schedule", noFeedTracking: dam.feedMode === "none", feedDays: (gf && gf.feedDays) || dam.feedDays || 7, trackWeight: dam.trackWeight !== false, prey: "", freezerItem: "", acquired: born, hatched: born, dam: c.damId, sire: c.sireId || "", sireName: c.sireId ? "" : c.sireName, clutchId: c.id, hatchNo: k, source: "Own Breeding", lineage: pairName(c), care: { ...(dam.care || {}) }, careSet: {}, gear: [], qSince: "", qDays: "" };
+          const ch = { species: dam.species || "", guide: dam.guide || "", group: M.groupOf(dam), morph: w.morph, hets: "", sex: "", stage: "baby", feedMode: dam.feedMode || "schedule", noFeedTracking: dam.feedMode === "none", feedDays: (gf && gf.feedDays) || dam.feedDays || 7, trackWeight: dam.trackWeight !== false, prey: "", freezerItem: "", acquired: born, hatched: born, dam: c.damId, sire: c.sireId || "", sireName: c.sireId ? "" : c.sireName, clutchId: c.id, hatchNo: k, source: "Own Breeding", lineage: pairName(c), care: { ...(dam.care || {}) }, careSet: {}, gear: [], qSince: "", qDays: "" };
           Object.keys(ch.care).forEach((x) => { ch.careSet[x] = R.today(); });
           const tgt = (gf && gf.tgt && Object.keys(gf.tgt).length ? gf.tgt : dam.tgt) || {}; if (Object.keys(tgt).length) ch.tgt = JSON.parse(JSON.stringify(tgt));
           if (gf && gf.preyPct && dam.group === "snake") ch.preyPct = gf.preyPct.slice();

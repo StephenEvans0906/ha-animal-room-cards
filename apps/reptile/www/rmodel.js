@@ -34,6 +34,9 @@
     if (!m) return null;
     const a = +m[1], b = +m[2]; return a <= b ? [a, b] : null;
   };
+  // a temperature range in text (Day / Night Temps): one marked °C ("28-30°C", "28–30 C"), or with no °F and both under 50
+  // ("26-32"), is Celsius and is turned into °F (R8 #14; the importer reads an unmarked column under 50 the same way)
+  const readTemp = (v) => { const r = readRange(v); if (!r || typeof v !== "string") return r; const c = /\d\s*°?\s*C\b/i.test(v) || (!/\d\s*°?\s*F\b/i.test(v) && r[1] < 50); return c ? r.map((x) => Math.round(x * 1.8 + 32)) : r; };
   // a calendar date that really exists (Feb 30 doesn't)
   const realDate = (s) => { if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const t = Date.parse(s + "T00:00:00Z"); return !isNaN(t) && new Date(t).toISOString().slice(0, 10) === s; };
   const MON3 = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -113,6 +116,9 @@
   const CARE = [["mist", "Misting", "Misted"], ["water", "Fresh Water", "Water Changed"], ["spot", "Spot Clean", "Spot Cleaned"], ["substrate", "Substrate Change", "Substrate Changed"], ["dust", "Calcium / Vitamins", "Dusted"], ["soak", "Soak", "Soaked"]];
   // the keeper's own care items (tests 2100-2104): a.careOwn [{k: "own_…", name}], every N days in a.care[k] like the six
   // above; done = the name (the log entry's What). careOf(a): the six, then the animal's own (at most OWN_MAX)
+  // a gear piece's verb, from its kind as the Reptiles card sets it (the card's gearAct, R8 #22): UVB "Bulb Changed",
+  // Other "Done", a heat bulb or no kind (Corkbark's own pieces) "Replaced"
+  const gearAct = (g) => ({ uvb: "Bulb Changed", other: "Done" })[g && g.kind] || "Replaced";
   const OWN_MAX = 8, OWN_KEY = /^own_[a-z0-9_]{1,40}$/;
   const cleanOwn = (v) => { const seen = new Set(); return (Array.isArray(v) ? v : []).filter((o) => o && typeof o === "object" && OWN_KEY.test(txt(o.k)) && txt(o.name).trim() && !seen.has(o.k) && seen.add(o.k)).slice(0, OWN_MAX).map((o) => { const e = readDays(o.every); return { k: o.k, name: titleCase(txt(o.name).trim().slice(0, 40)), ...(e > 0 && e <= 3650 ? { every: Math.round(e) } : {}) }; }); };
   // each own item also keeps its Every in careOwn (D1): the previous release's Edit Animal rewrites care with the six
@@ -127,7 +133,8 @@
   // inclusive. Leave = Back is a one-day trip (that day, home the next). skip: the ids left off the Pet Sitter Sheet,
   // which stay with the keeper (nothing about them pauses).
   function awayOf(st, today) {
-    const s = st && st.sitter && typeof st.sitter === "object" ? st.sitter : null;
+    // (a trip saved in an older shape, "12/28/2026", is read with readDate as the Pet Sitter Sheet reads it: R8 #22)
+    const s0 = st && st.sitter && typeof st.sitter === "object" ? st.sitter : null, s = s0 && !(realDate(s0.from) && realDate(s0.to)) ? { ...s0, from: readDate(s0.from), to: readDate(s0.to) } : s0;
     if (!s || !realDate(s.from) || !realDate(s.to) || s.to < s.from || daysBetween(s.from, s.to) > 90) return null;
     const key = `${s.from}|${s.to}`, aw = st.away && typeof st.away === "object" ? st.away : {}, off = aw.off === key;
     const last = s.to > s.from ? addDays(s.to, -1) : s.from, home = addDays(last, 1);
@@ -307,7 +314,7 @@
     if (a.stage && !STAGE[a.stage]) a.stage = stageOf(a.stage) || a.stage;
     if (Object.keys(a.tgt).some((k) => typeof a.tgt[k] === "string" || Array.isArray(a.tgt[k]))) { a.tgt = { ...a.tgt }; TGT.forEach(([k]) => { if (k in a.tgt && a.tgt[k] != null) { const r = readRange(a.tgt[k]) || (!Array.isArray(a.tgt[k]) && num(a.tgt[k]) != null ? [num(a.tgt[k]), num(a.tgt[k])] : null); if (r) a.tgt[k] = r; } }); }
     // the first dashboard card's text boxes (Day Temps "88-90°F", Humidity "55-65%") give targets when none are set
-    [["tDay", "tempDay"], ["tNight", "tempNight"], ["rhDay", "humidity"]].forEach(([k, f]) => { if (!rangeOf(a.tgt, k) && typeof a[f] === "string") { const r = readRange(a[f]); if (r) { a.tgt = { ...a.tgt, [k]: r }; a.tgtFromText = (a.tgtFromText || []).concat(k); } } });
+    [["tDay", "tempDay"], ["tNight", "tempNight"], ["rhDay", "humidity"]].forEach(([k, f]) => { if (!rangeOf(a.tgt, k) && typeof a[f] === "string") { const r = k === "rhDay" ? readRange(a[f]) : readTemp(a[f]); if (r) { a.tgt = { ...a.tgt, [k]: r }; a.tgtFromText = (a.tgtFromText || []).concat(k); } } });
     if (Object.values(a.care).some((x) => typeof x === "string")) a.care = Object.fromEntries(Object.entries(a.care).map(([k, x]) => [k, typeof x === "string" ? readDays(x) : x]));
     a.arrival = cleanArrival(a.arrival);
     { const r = readRange(a.preyPct); a.preyPct = r && r[0] > 0 ? r : null; }
@@ -473,7 +480,7 @@
         let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "gear" && fold(mine[i].d.what) === f) { le = mine[i]; break; }
         const lastD = [le ? le.d.date : "", readDate(g.last)].filter(Boolean).sort().pop() || "";
         const raw = every && lastD ? addDays(lastD, every) : "", dueD = raw ? snap(raw, lastD, every) : "", late = dueD ? daysBetween(dueD, today) : null;
-        return { name, every, last: lastD, due: dueD, late, isDue: late != null && late >= 0, moved: dueD !== raw };
+        return { name, act: gearAct(g), every, last: lastD, due: dueD, late, isDue: late != null && late >= 0, moved: dueD !== raw };
       });
       const bulbs = bulbsOf(a, mine, today, snap);
       return { ...a, bulbList: bulbs, brum: brum.now, brumPast: brum.past, trackWeight: trackW, lastReading, targets, logs: mine, lastFeed, lastOffer, lastShed, weights, lastW, due, feedMoved: feedMoved && !!due, keepExact: !!a.keepExact, status, statusText, alerts, streak, sheds, shedAvg, sinceShed, shedSoon, careDue, course, quarantine, gearList: gear, badShed, blueSince, preySize: prey, prey: a.prey === "[object Object]" ? "" : a.prey, growth, payday };
@@ -501,7 +508,8 @@
       });
       a.bulbList.forEach((b) => {
         if (b.kind !== "uvb" || !["soon", "due", "late"].includes(b.state)) return;
-        if (away.now) { b.away = true; b.awayState = b.state; b.state = "ok"; }
+        // (only a bulb due now rests with the sitter, as care and gear: one due after today keeps its "Due In 17d", R8 #13)
+        if (away.now) { if (b.state !== "soon") { b.away = true; b.awayState = b.state; b.state = "ok"; } }
         else if (b.state !== "soon" && onTrip(b.replaceBy)) { away.shifted.push({ a, what: `${b.label} Bulb` }); b.awayDue = b.replaceBy; b.left = daysBetween(today, home); b.state = b.left === 0 ? "due" : "late"; }
       });
     });
@@ -527,25 +535,25 @@
     active.forEach((a) => {
       if (a.status === "late") todayRows.push({ kind: "feed", state: "late", a, text: a.statusText, rank: 0, late: daysBetween(a.feedFrom || a.due, today) });
       else if (a.status === "due") todayRows.push({ kind: "feed", state: "due", a, text: a.statusText, rank: 1, late: 0 });
-      a.careDue.filter((c) => c.isDue).forEach((c) => todayRows.push({ kind: "care", state: c.late > 0 ? "late" : "due", a, care: c, text: c.late > 0 ? `${c.name}: ${c.late} ${c.late === 1 ? "Day" : "Days"} Late` : `${c.name} Due Today`, rank: c.late > 0 ? 0 : 1, late: c.late }));
+      a.careDue.filter((c) => c.isDue).forEach((c) => todayRows.push({ kind: "care", state: c.late > 0 ? "late" : "due", a, care: c, text: c.late > 0 ? `${c.name}: Overdue ${c.late}d` : `${c.name} Due Today`, rank: c.late > 0 ? 0 : 1, late: c.late }));
       a.alerts.forEach((al) => todayRows.push({ kind: "alert", state: "warn", a, text: al.text, rank: 2 }));
       if (a.course && !a.course.dosed) todayRows.push({ kind: "dose", state: "due", a, text: `${a.course.what}: Day ${a.course.day} Of ${a.course.days}, Dose Due`, rank: 1 });
       if (a.quarantine && a.quarantine.done) todayRows.push({ kind: "quarantine", state: "ok", a, text: "Quarantine Done", rank: 3 });
-      a.gearList.filter((g) => g.isDue).forEach((g) => todayRows.push({ kind: "gear", state: g.late > 0 ? "late" : "due", a, gear: g, text: `${g.name}: Replace${g.late > 0 ? ` (${g.late} ${g.late === 1 ? "Day" : "Days"} Late)` : " Today"}`, rank: g.late > 0 ? 0 : 1, late: g.late }));
-      a.bulbList.filter((b) => b.kind === "uvb" && ["soon", "due", "late"].includes(b.state)).forEach((b) => todayRows.push({ kind: "bulb", soon: b.state === "soon", state: b.state === "soon" ? "soon" : b.state, a, bulb: b, text: b.state === "soon" ? `${b.label}: Replace By ${pretty(b.replaceBy, today)} (In ${b.left} ${b.left === 1 ? "Day" : "Days"})` : b.state === "due" ? `${b.label}: Replace Today` : `${b.label}: Replace By ${pretty(b.awayDue ? away.home : b.replaceBy, today)}, ${-b.left} ${b.left === -1 ? "Day" : "Days"} Ago`, rank: b.state === "soon" ? 3 : b.state === "late" ? 0 : 1, late: b.state === "late" ? -b.left : 0 }));
+      a.gearList.filter((g) => g.isDue).forEach((g) => todayRows.push({ kind: "gear", state: g.late > 0 ? "late" : "due", a, gear: g, text: `${g.name}: Replace${g.late > 0 ? ` (Overdue ${g.late}d)` : " Today"}`, rank: g.late > 0 ? 0 : 1, late: g.late }));
+      a.bulbList.filter((b) => b.kind === "uvb" && ["soon", "due", "late"].includes(b.state) && !(b.state === "soon" && away && away.now && !away.skip.includes(a.id))).forEach((b) => todayRows.push({ kind: "bulb", soon: b.state === "soon", state: b.state === "soon" ? "soon" : b.state, a, bulb: b, text: b.state === "soon" ? `${b.label}: Replace By ${pretty(b.replaceBy, today)} (In ${b.left} ${b.left === 1 ? "Day" : "Days"})` : b.state === "due" ? `${b.label}: Replace Today` : `${b.label}: Replace By ${pretty(b.awayDue ? away.home : b.replaceBy, today)}, ${-b.left} ${b.left === -1 ? "Day" : "Days"} Ago`, rank: b.state === "soon" ? 3 : b.state === "late" ? 0 : 1, late: b.state === "late" ? -b.left : 0 }));
       if (a.brum && a.brum.weighDue && a.trackWeight) todayRows.push({ kind: "weigh", state: "due", a, text: `Brumation Weigh-In${a.brum.lastWeigh ? ` (Last ${pretty(a.brum.lastWeigh, today)})` : ""}`, rank: 1 });
       if (a.shedSoon && a.status !== "blue") todayRows.push({ kind: "shed", state: "soon", a, text: a.shedAvg ? `${a.shedSoon} (Every ~${a.shedAvg} Days)` : a.shedSoon, rank: 3 });
     });
     fz.filter((f) => f.low).forEach((f) => todayRows.push({ kind: "freezer", state: f.empty ? "late" : "warn", f, text: f.empty ? `${f.name}: None Left` : `${f.name}: ${f.count} Left${f.weeks != null ? ` (About ${Math.max(0, Math.floor(f.weeks))} ${Math.floor(f.weeks) === 1 ? "Week" : "Weeks"})` : ""}`, rank: 2 }));
-    // supplies: Low / Out, and anything expiring within 14 days (or expired). One with only the card's count (no level) reads
+    // supplies: Low / Out, and anything expiring within 30 days (or expired), as the Reptiles card says Expiring (R8 #17). One with only the card's count (no level) reads
     // its level from the count as the card does (R7): 0 is Out, at or under Low At is Low
     const levelOfCount = (d) => { const q = num(d.qty), lo = num(d.low) == null ? 0 : num(d.low); return q == null ? "ok" : q <= 0 ? "out" : q <= lo ? "low" : "ok"; };
-    // supplies: Low / Out, and anything expiring within 14 days (or expired)
-    const supplies = (lists.supplies || []).map((it) => { const d = P(it.description); return { ...d, uid: it.uid, id: txt(d.id) || `uid:${it.uid}`, name: titleCase(txt(d.name) || txt(it.summary) || "?"), level: ["ok", "low", "out"].includes(d.level) ? d.level : levelOfCount(d), expires: readExpiry(d.expires), expiresText: realDate(d.expires) ? "" : txt(d.expires) }; })
+    // (a count of 0 is Out whatever the level says, as the card reads it: R8 #17)
+    const supplies = (lists.supplies || []).map((it) => { const d = P(it.description); return { ...d, uid: it.uid, id: txt(d.id) || `uid:${it.uid}`, name: titleCase(txt(d.name) || txt(it.summary) || "?"), level: num(d.qty) === 0 ? "out" : ["ok", "low", "out"].includes(d.level) ? d.level : levelOfCount(d), expires: readExpiry(d.expires), expiresText: realDate(d.expires) ? "" : txt(d.expires) }; })
       .map((x) => ({ ...x, expIn: x.expires ? daysBetween(today, x.expires) : null })).sort((x, y) => x.name.localeCompare(y.name));
     supplies.forEach((x) => {
       if (x.level !== "ok") todayRows.push({ kind: "supply", state: x.level === "out" ? "late" : "warn", sup: x, text: x.level === "out" ? `${x.name}: Out` : `${x.name}: Running Low`, rank: 2 });
-      else if (x.expIn != null && x.expIn <= 14) todayRows.push({ kind: "supply", state: x.expIn < 0 ? "late" : "warn", sup: x, text: x.expIn < 0 ? `${x.name}: Expired ${pretty(x.expires, today)}` : `${x.name}: Expires ${pretty(x.expires, today)}`, rank: 2 });
+      else if (x.expIn != null && x.expIn <= 30) todayRows.push({ kind: "supply", state: x.expIn < 0 ? "late" : "warn", sup: x, text: x.expIn < 0 ? `${x.name}: Expired ${pretty(x.expires, today)}` : `${x.name}: Expires ${pretty(x.expires, today)}`, rank: 2 });
     });
     // an animal still in quarantine is serviced last: its rows sort after everyone else's
     todayRows.forEach((r) => { r.q = !!(r.a && r.a.quarantine && !r.a.quarantine.done); });
@@ -653,5 +661,5 @@
     return { ...r, steps, count: n, total: steps.length, allDone: all, doneOn: all ? steps.map((s) => s.doneOn).sort().pop() : "", late: !all && steps.some((s) => !s.done && s.dueDate && s.dueDate < today) };
   }
 
-  return { BULB_TYPES, BULB_MAX, BULB_SOON, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, readNum, readRange, readDate, readDays, readExpiry, sexOf, stageOf, fold, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
+  return { BULB_TYPES, BULB_MAX, BULB_SOON, gearAct, addMonths, bulbType, strengthOf, bulbLabel, isDueRow, GEAR_MAX, GROUPS, guessGroup, groupOf, FEED_MODES, feedModeOf, TGT, rangeOf, readNum, readRange, readTemp, readDate, readDays, readExpiry, sexOf, stageOf, fold, build, widgetData, P, txt, num, realDate, addDays, daysBetween, localToday, pretty, ago, fmtG, g2oz, fmtWeight, money, titleCase, CARE, careOf, cleanOwn, ownKey, OWN_MAX, awayOf, LABEL, QUALITY, QPICK, BADSHED, STAGE, PREY_RULE, WEEKDAYS, dnum, payFeedOnOrAfter, maintSnap, maintOf, maintClean, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_MODES, MAINT_DAYS, onOrAfterWeekday, isSnake, arrivalSteps, cleanArrival, arrivalView };
 });

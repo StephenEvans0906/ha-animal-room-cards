@@ -34,7 +34,7 @@ assert.ok(!m.todayRows.some((r) => r.kind === "care" && r.care.k === "own_outdoo
 assert.strictEqual(m.byId.tt.careDue.find((x) => x.k === "own_outdoor_time").due, "2026-12-27");
 // 5. late: 2 days past
 m = M.build(lists, { today: "2026-12-29" });
-assert.strictEqual(m.todayRows.find((r) => r.kind === "care" && r.care.k === "own_outdoor_time").text, "Outdoor Time: 2 Days Late");
+assert.strictEqual(m.todayRows.find((r) => r.kind === "care" && r.care.k === "own_outdoor_time").text, "Outdoor Time: Overdue 2d");
 // 6. no every → not scheduled; an old record (no careOwn) works; a care key with no own row is ignored
 const old = M.build({ animals: [animal("o", "Old", { care: { soak: 7, own_gone: 2 } })], log: [] }, { today: T });
 assert.deepStrictEqual(old.byId.o.careDue.map((x) => x.k), ["soak"]); assert.deepStrictEqual(old.byId.o.careOwn, []);
