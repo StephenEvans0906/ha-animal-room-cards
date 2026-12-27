@@ -27,8 +27,9 @@ const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg || ""}
   assert.strictEqual(C.num("200000", o).err, "⚠️ Volume Looks Too Big (Over 100,000)");
   assert.strictEqual(C.num("1,250", o).v, 1250, "thousands commas");
   assert.strictEqual(C.num("12,345.5", o).v, 12345.5);
-  assert.strictEqual(C.num("0,5", o).v, 0.5, "a decimal comma"); assert.strictEqual(C.num("12,5", o).v, 12.5); assert.strictEqual(C.num("0,500", o).v, 0.5, "0,500 isn't thousands");
-  assert.strictEqual(C.num("1,2,3", o).err, "⚠️ Volume Must Be A Number"); assert.strictEqual(C.num("12,5.5", o).err, "⚠️ Volume Must Be A Number");
+  // (R6: the one comma rule, ARC.readNum: a decimal comma is refused, never read)
+  for (const x of ["0,5", "12,5", "0,500"]) { assert.strictEqual(C.num(x, o).v, null, x); assert.strictEqual(C.num(x, o).err, "⚠️ Use A Period For Decimals (3.5)", x); }
+  assert.strictEqual(C.num("1,2,3", o).err, "⚠️ Use A Period For Decimals (3.5)"); assert.strictEqual(C.num("12,5.5", o).err, "⚠️ Use A Period For Decimals (3.5)");
   assert.strictEqual(C.num(".5", o).v, 0.5);
   assert.strictEqual(C.num(" 7 ", o).v, 7);
   assert.strictEqual(C.num("0", { label: "Change %", zero: true }).v, 0, "0 where it's allowed");

@@ -299,8 +299,8 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     // water rows: no negative Min / Max; counts with commas and "12.0"
     h.$("editbtn").click(); await tick();
     h.R.querySelector("[data-addrow='wp']").click(); const wr = h.R.querySelector("#rows_wp .erow:last-child"); wr.querySelector(".r-k").value = "ph"; wr.querySelector(".r-lo").value = "-1";
-    h.$("edsave").click(); await tick(40); assert.strictEqual(h.last(), "⚠️ Min For pH Can't Be Below 0");
-    wr.querySelector(".r-lo").value = "6.5"; wr.querySelector(".r-hi").value = "-7"; h.$("edsave").click(); await tick(40); assert.strictEqual(h.last(), "⚠️ Max For pH Can't Be Below 0");
+    h.$("edsave").click(); await tick(40); assert.strictEqual(h.last(), "⚠️ Min For pH Must Be 0 To 14"); // (R6: the kit's range, never "Can't Be Below 0")
+    wr.querySelector(".r-lo").value = "6.5"; wr.querySelector(".r-hi").value = "-7"; h.$("edsave").click(); await tick(40); assert.strictEqual(h.last(), "⚠️ Max For pH Must Be 0 To 14");
     wr.querySelector(".r-hi").value = "7.5"; h.R.querySelector("#rows_ls .r-count").value = "1,000"; h.set("ed_wcDays", "12.0"); h.$("edsave").click(); await tick(80);
     assert.strictEqual(h.last(), "✅ Saved Beta · Count Logged"); assert.strictEqual(h.count("b", "Green Neon Tetra"), 1000);
     { const c = h.logs().find((l) => l.type === "count" && l.what === "Green Neon Tetra"); assert.ok(c && c.count === 1000 && /Changed in Edit Tank/.test(c.note), "a count changed by hand is logged as a Count"); } assert.strictEqual(h.tank("b").wcDays, 12);

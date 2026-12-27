@@ -104,7 +104,11 @@ const realDate = (x) => typeof x === "string" && realDateM(x);
 //   amount: 0..1000000, up to 3 decimals · value: 0..1000000
 // Money takes a leading "$", percent a trailing "%"; "5." and ".5" are read as 5 and 0.5 wherever decimals are allowed.
 // Thousands commas in the right places are fine ("1,250", "$1,250.50"); "7,2" is not. Whole-number kinds take digits (and "12.0").
-const NUM_RULES = { count: { whole: true, min: 0, max: 100000 }, pct: { whole: true, min: 1, max: 100 }, days: { whole: true, min: 0, max: 3650 }, days1: { whole: true, min: 1, max: 3650 }, money: { min: 0, max: 1000000, dec: 2 }, amount: { min: 0, max: 1000000, dec: 3 }, value: { min: 0, max: 1000000 } };
+const NUM_RULES = { count: { whole: true, min: 0, max: 100000 }, pct: { whole: true, min: 1, max: 100 }, days: { whole: true, min: 0, max: 3650 }, days1: { whole: true, min: 1, max: 3650 }, money: { min: 0, max: 1000000, dec: 2 }, amount: { min: 0, max: 1000000, dec: 3 }, value: { min: 0, max: 1000000 },
+  // more than 0 (a dose, feed or treatment amount, an Expense's How Many): the refusal names the real range (R6)
+  pos: { min: 0, gt: true, max: 1000000, dec: 3 }, count1: { whole: true, min: 1, max: 100000 },
+  // any size, for a box whose own limits are checked after (a water test's kit range, a top off's tank size)
+  big: { min: 0, max: Number.MAX_SAFE_INTEGER } };
 const COMMA_ERR = "⚠️ Use A Period For Decimals (3.5)";
 const readNum = (text, kind, label) => {
   const R = NUM_RULES[kind] || NUM_RULES.value;
@@ -129,6 +133,7 @@ const readNum = (text, kind, label) => {
   } else if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return { err: `⚠️ ${label} Must Be A Number` };
   else if (R.dec != null && (s.split(".")[1] || "").length > R.dec) return { err: `⚠️ ${label} Can Have Up To ${R.dec} Decimals` };
   const v = +s;
+  if (R.gt && !(v > R.min && v <= R.max)) return { err: `⚠️ ${label} Must Be More Than 0, Up To ${R.max.toLocaleString("en-US")}` };
   if (!(v >= R.min && v <= R.max)) return { err: `⚠️ ${label} Must Be ${range}` };
   return { v };
 };
@@ -146,7 +151,7 @@ const oneOf = (boxes, keep) => {
 };
 // every group, by box ids: the calculators' Water Change, the Stocking Planner's size. (Deliberately not groups: Top Off
 // In / Gal is one box with a unit picker; Room Equipment's "Or After (Gallons)" is whichever comes first, both kept.)
-const EITHER = [["cx_wcpct", "cx_wcamt"], ["plngal", "plndl", "plndw", "plndh"]];
+const EITHER = [["cx_wcpct", "cx_wcamt"], ["plngal", "plndl", "plndw", "plndh"], ["le_gal", "le_in"]];
 // ---- values saved by older versions or the Home Assistant chat, read as what they plainly say (Stephen, 26 Dec 2026) ----
 // oldNum(v, kind) → a number, or null when it can't be read (the record keeps it as it was). "30%", "$12", "78°F",
 // "12 adults", "~20", "<5" (5), "7.2-7.4" (the middle, 7.3), "1,250.50"; "3,5", "0x10", "1e3", "12/26", "abc" → null.
@@ -1675,6 +1680,9 @@ class RoomCardBase extends HTMLElement {
     for (const [k, label, kind] of this._editFields(old)) {
       const el = r.getElementById(`le_${k}`); if (!el) continue;
       const v = el.value.trim();
+      // a box left exactly as it was drawn keeps the saved value as it is, even when the form showed it read ("12/19/2026"
+      // shown as 2026-12-19, "7.2-7.4" as 7.3, "$12" as 12): an Edit save never rewrites a box that wasn't changed (R6)
+      if (kind !== "select" && el.tagName === "INPUT" && el.value === el.defaultValue) continue;
       if (k === "date") {
         if (this._rules()) { if (!(v === old.date && /^\d{4}-\d{2}-\d{2}$/.test(v)) && !this._okDate(v, { required: true })) return; }
         else if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { this._refuse("Pick A Date"); return; }

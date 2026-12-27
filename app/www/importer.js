@@ -883,10 +883,12 @@
           else if (!date) { skip("No Date"); continue; }
           else {
             const qn = col("count") >= 0 ? readValue(cells[col("count")]) : { none: true };
+            // a Qty that can't be a count is listed, never dropped without a word (R6; the purchase is kept without it)
+            if (!qn.none && !(qn.v > 0 && Number.isInteger(qn.v) && qn.v <= 100000)) problem("Qty", cells[col("count")], "Isn't A Whole Number From 1 To 100,000");
             const catRaw = col("cat") >= 0 ? str(cells[col("cat")]).trim() : "";
             const cat = EXP_CATS.find((c) => c.toLowerCase() === catRaw.toLowerCase() || c.toLowerCase().replace(/s$/, "") === catRaw.toLowerCase().replace(/s$/, "")) || (catRaw ? "Other" : "Supplies");
             const seller = col("seller") >= 0 ? str(cells[col("seller")]).trim() : "";
-            const args = { type: "expense", what: item.slice(0, 200), price: round(pr.v, 2), cat, ...(qn.v > 0 && Number.isInteger(qn.v) ? { count: qn.v } : {}) };
+            const args = { type: "expense", what: item.slice(0, 200), price: round(pr.v, 2), cat, ...(qn.v > 0 && Number.isInteger(qn.v) && qn.v <= 100000 ? { count: qn.v } : {}) };
             push({ kind: "expense", args, content: `${item.toLowerCase()}|${args.price}|${args.count || ""}`, extra: { ...(seller ? { seller: seller.slice(0, 200) } : {}), ...(catRaw && cat === "Other" && catRaw.toLowerCase() !== "other" ? { note: `Category: ${catRaw}` } : {}) } });
           }
           if (layout === "purchases") { if (note && made.length) made[0].note = note; finishRow(); continue; }
@@ -945,7 +947,8 @@
         if (!date) { if (made.length && made.every((e) => e.kind === "expense")) { skip("No Date"); continue; } skip(dIdx >= 0 ? "No Date" : "No Date Column: Pick Which Column Is The Date"); continue; }
         if (!tankLabel) { if (made.length && made.every((e) => e.kind === "expense")) { if (note) made[0].note = note; finishRow(); continue; } skip("No Tank"); continue; }
         const vals = {};
-        for (const c of cols) if (c.to === "size") { const raw = str(cells[c.i]).trim().slice(0, 100); if (raw && !tankRec(tankLabel).size) tankRec(tankLabel).size = raw; }
+        // a Tank Size must say a size (a number above 0: "75", "40g Breeder", "24x12x16"); "abc", "🐟", "-5 gal" are listed (R6)
+        for (const c of cols) if (c.to === "size") { const raw = str(cells[c.i]).trim().slice(0, 100); if (!raw) continue; if (!okSize(raw)) { problem("Tank Size", raw, "Isn't A Size"); continue; } if (!tankRec(tankLabel).size) tankRec(tankLabel).size = raw; }
         for (const c of cols) {
           const raw = str(cells[c.i]).trim();
           if (!raw) continue;
@@ -974,7 +977,11 @@
         // a Top Off's inches (test3113): beside the row's Top Off gallons, or a top off of their own (its gallons worked out when read)
         for (const c of cols) if (c.to === "topoffin" && str(cells[c.i]).trim()) {
           const rv = readValue(str(cells[c.i]).trim());
-          if (rv.v == null || !(rv.v > 0 && rv.v <= 1000)) continue;
+          // the same limits as Log Something (R6): more than 0, up to 100 in (the tank's own height is checked below)
+          if (rv.none || FALSE_WORDS.test(str(cells[c.i]).trim())) continue;
+          if (rv.v == null) { problem(c.heading, cells[c.i], "Isn't A Number"); continue; }
+          if (rv.v === 0) continue;
+          if (!(rv.v > 0 && rv.v <= 100)) { problem(c.heading, cells[c.i], rv.v < 0 ? "Can't Be Negative" : "Is More Than 100 In"); continue; }
           const inch = round(rv.v, 2), e = made.find((x) => x.kind === "topoff");
           if (e) { e.extra = { ...(e.extra || {}), in: inch }; e.content = `${e.content || ""}|${inch}in`; }
           else push({ kind: "topoff", args: { type: "topoff" }, extra: { in: inch }, content: `${inch}in` });
@@ -999,6 +1006,9 @@
             if (TRUE_WORDS.test(raw) || /^top(ped)?[ -]?off$/i.test(raw)) { push({ kind: "topoff", args: { type: "topoff" }, content: "" }); return; }
             if (rv.v != null) {
               const L = rv.unit === "L" || (rv.unit !== "gal" && unit === "L"), gal = round(L ? rv.v / 3.785 : rv.v, 2);
+              // fish_log's own limits, listed here instead of stopping the whole import at the save (R6)
+              if (gal < 0) { problem(heading, raw, "Can't Be Negative"); return; }
+              if (gal > 100000) { problem(heading, raw, "Is More Than 100,000 Gal"); return; }
               if (gal > 0) push({ kind: "topoff", args: { type: "topoff" }, extra: { gal }, ...(L ? { ownNote: `${rv.v} L` } : {}), content: `${gal}gal` });
               return;
             }
@@ -1011,6 +1021,8 @@
               // gallons (or liters) changed: the percent comes from the tank it goes into (worked out when saving)
               const L = rv.unit === "L" || (rv.unit !== "gal" && unit === "L");
               const gal = round(L ? rv.v / 3.785 : rv.v, 2);
+              if (gal < 0) { problem(heading, raw, "Can't Be Negative"); return; }
+              if (gal > 100000) { problem(heading, raw, "Is More Than 100,000 Gal"); return; }
               if (gal > 0) push({ kind: "wc", args: { type: "wc" }, gal, ownNote: `${rv.v} ${L ? "L" : "gal"}`, content: `${gal}gal` });
               return;
             }
@@ -1051,6 +1063,15 @@
       }
     }
     if (ctx.onProgress) ctx.onProgress(total, total);
+    // never more than the tank holds or is tall (Log Something's topCap, R6): a Top Off over it loses that amount and a
+    // Water Change's gallons over it give no percent, each listed under problems; the tank: one on the phone, or the file's Tank Size
+    for (const e of out.entries) {
+      const tr = e.tankLabel ? out.tanks.get(e.tankLabel.toLowerCase()) : null; if (!tr) continue;
+      const cap = capOf(tr.tankObj, tr.size), say = (what, v, why) => out.problems.push({ row: e.row, reason: `${what} "${v}" ${why} (Left Out)` });
+      if (e.kind === "topoff" && e.extra && cap.gal && e.extra.gal > cap.gal) { say("Top Off", `${e.extra.gal} gal`, `Is More Than ${tr.label} Holds (${cap.gal} Gal)`); delete e.extra.gal; }
+      if (e.kind === "topoff" && e.extra && cap.h && e.extra.in > cap.h) { say("Top Off", `${e.extra.in} in`, `Is More Than ${tr.label} Is Tall (${cap.h} In)`); delete e.extra.in; }
+      if (e.kind === "wc" && e.gal && cap.gal && e.gal > cap.gal) { say("Water Change", `${e.gal} gal`, `Is More Than ${tr.label} Holds (${cap.gal} Gal)`); delete e.gal; }
+    }
     // a controller or monitor (Apex, GHL, Seneye...) logs every 10-30 minutes: with more than 2 tests a day per tank the
     // import keeps One Per Hour by default (answers.thin: "all" | "hour" | "day"). Each hour (or day) keeps its reading
     // nearest the start (the earliest; a real reading, not an average). Already imported readings count, so an updated
@@ -1143,6 +1164,14 @@
 
   // a tank's gallons from a size typed as text ("75g", "40g Breeder", "29 gallon"), for a tank with no volume number; 0 if none
   const sizeGal = (x) => { const m = /^\D{0,10}?(\d+(?:\.\d+)?)\s*(g|gal|gals|gallons?)\b/i.exec(str(x).trim()); return m && +m[1] > 0 ? +m[1] : 0; };
+  // a Tank Size cell that says a size: a number above 0, with no minus in front of it
+  const okSize = (x) => { const t = str(x).trim(); return /\d/.test(t) && !/(^|[^\w.])-\s*\.?\d/.test(t) && /[1-9]/.test(t); };
+  // what a tank holds (gal) and how tall it is (in), as far as known: a tank on the phone (siTanks: volume, h), else the file's size
+  const capOf = (tank, size) => {
+    const gal = tank && +tank.volume > 0 ? (tank.volumeUnit === "L" ? +tank.volume / 3.785 : +tank.volume) : sizeGal(size);
+    const h = tank && +tank.h > 0 ? +tank.h : 0;
+    return { gal: gal > 0 ? Math.round(gal * 10) / 10 : 0, h: h > 0 ? Math.round(h * 10) / 10 : 0 };
+  };
   // ---------- building the changes (FishLogic's own rules) ----------
   // lists: the phone's lists ({tanks, log, ...} of todo items); p: a plan; map: tank label (lowercase) → {id} (an existing
   // tank) or {name, archive?} (a new one); FL: FishLogic. Returns {ok, ops, undo, made} or {ok: false, error}
@@ -1208,6 +1237,8 @@
       // a test's time of day from the file, kept on the test as "HH:MM" (shown and edited like one typed in Siphon)
       if (e.kind === "test" && e.time != null && e.time >= 0 && e.time < 86400000) { const mins = Math.floor(e.time / 60000); extra.time = `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`; }
       const args = { ...e.args, date: e.date, ...(tid ? { tank: tid } : {}), ...(e.note ? { note: e.note } : {}), extra };
+      // (the tank it goes into: never more than it holds, as plan checked; Import Into may name another tank)
+      if (e.kind === "topoff" && tid) { const r = recOf(tankById(tid)), vol = galOf(r), h = +r.dimH > 0 ? (r.dimUnit === "cm" ? +r.dimH / 2.54 : +r.dimH) : 0; if (vol && extra.gal > vol + 0.05) delete extra.gal; if (h && extra.in > h + 0.05) delete extra.in; }
       if (e.kind === "topoff" && extra.in > 0) args.detail = ` · ${extra.in} in${extra.gal > 0 ? ` (≈${extra.gal} gal)` : ""}`;
       else if (e.kind === "topoff" && extra.gal > 0) args.detail = ` · ${extra.gal} gal`;
       // gallons changed: the percent of the tank it goes into (as Import Into says), when its volume is known

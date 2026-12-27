@@ -818,7 +818,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     if (mk) { // what was done, for all of them: the one value it needs
       const name = KINDS.find(([k]) => k === mk)[1];
       const f = {
-        wc: `<label class="lmf">Percent Changed<input id="lm_pct" inputmode="numeric" maxlength="3" value="${esc(v.pct || "30")}"></label><div class="lmchips">${[10, 25, 30, 50].map((x) => `<button class="fc" data-lmpct="${x}" aria-pressed="${String(v.pct || "30") === String(x)}">${x}%</button>`).join("")}</div>`,
+        wc: `<label class="lmf">Percent Changed<input id="lm_pct" inputmode="numeric" maxlength="3" value="${esc(v.pct ?? "30")}"></label><div class="lmchips">${[10, 25, 30, 50].map((x) => `<button class="fc" data-lmpct="${x}" aria-pressed="${String(v.pct ?? "30") === String(x)}">${x}%</button>`).join("")}</div>`,
         // a top off is by volume (gallons, or none measured), never a percent (test1403)
         // every tank picked has its length and width: by the inch, each tank's own gallons worked out (test3114)
         topoff: byIn ? `<label class="lmf">Inches Added (Optional)<input id="lm_in" inputmode="decimal" maxlength="6" value="${esc(v.in || "")}" placeholder="Blank = Not Measured"></label><div class="lmchips">${["", "0.5", "1", "2"].map((x) => `<button class="fc" data-lmin="${x}" aria-pressed="${String(v.in || "") === x}">${x ? card._topAmt({ in: +x }) : "No Amount"}</button>`).join("")}</div><label class="lmf">Water (Optional)<input id="lm_what" maxlength="80" value="${esc(v.what || "")}" placeholder="e.g. RO/DI, Tap"></label>`
@@ -912,7 +912,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     let data, label, perTank = null;
     if (k === "topoff" && topByIn(card, tanks)) {
       // every box reads through ARC.readNum, as Log Something's do (D9: "75g", "-5", "1,5" were read as other numbers)
-      const x = window.ARC.readNum(v.in, "value", "Inches Added"), inch = x.v;
+      const x = window.ARC.readNum(v.in, "big", "Inches Added"), inch = x.v;
       if (x.err) { card._toast(x.err); return; }
       if (inch != null && !(inch > 0 && inch <= 100)) { card._toast("⚠️ Inches Added Must Be More Than 0, Up To 100"); return; }
       // never more than a tank is tall (topCap, as Log Something; the shortest tank picked names the limit)
@@ -922,11 +922,13 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       if (inch) perTank = (t) => { const x = card._topExtra(t, inch); return { extra: x, detail: card._topDetail(inch, x.gal) }; };
       label = inch ? `Top Off ${card._topAmt({ in: inch })}` : "Top Off";
     } else if (k === "wc") {
-      const x = window.ARC.readNum(String(v.pct == null ? "" : v.pct).trim() || "30", "pct", "Percent Changed"), pct = x.v;
+      // a cleared Percent is refused, as Log Something and Shrimp Water Change do (R6: it logged 30% for every tank)
+      const x = window.ARC.readNum(String(v.pct == null ? "30" : v.pct).trim(), "pct", "Percent Changed"), pct = x.v;
       if (x.err) { card._toast(x.err); return; }
+      if (pct == null) { card._toast("⚠️ Enter The Percent Changed"); return; }
       data = { type: "wc", pct }; label = `Water Change ${pct}%`;
     } else if (k === "topoff") {
-      const x = window.ARC.readNum(v.gal, "value", "Gallons Added"), gal = x.v;
+      const x = window.ARC.readNum(v.gal, "big", "Gallons Added"), gal = x.v;
       if (x.err) { card._toast(x.err); return; }
       if (gal != null && !(gal > 0 && gal <= 100000)) { card._toast("⚠️ Gallons Added Must Be More Than 0, Up To 100,000"); return; }
       const full = gal != null && card._topCap ? tanks.map((t) => ({ t, g: card._topCap(t).gal })).filter((x) => x.g != null && gal > x.g).sort((a, b) => a.g - b.g)[0] : null;
@@ -935,9 +937,8 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       label = gal ? `Top Off ${Math.round(gal * 1000) / 1000} gal` : "Top Off";
     } else if (k === "dose") {
       if (!what) { card._toast("⚠️ Say What Was Dosed"); return; }
-      const x = window.ARC.readNum(v.amt, "amount", "Amount"), amt = x.v;
+      const x = window.ARC.readNum(v.amt, "pos", "Amount"), amt = x.v; // (more than 0: one range in every refusal)
       if (x.err) { card._toast(x.err); return; }
-      if (amt != null && !(amt > 0)) { card._toast("⚠️ Amount Must Be More Than 0"); return; }
       // the amount goes in `extra`, the only place fish_log takes it from (D9 blocker 2: it was sent outside and dropped)
       const unit = String(v.unit || "mL").trim() || "mL";
       data = { type: "dose", what, ...(amt != null ? { extra: { amount: amt, unit }, detail: ` · ${amt} ${unit}` } : {}) };

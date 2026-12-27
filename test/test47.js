@@ -382,10 +382,11 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
       [{ from: "a", to: "a", what: "Neon Tetra", count: 1 }, "Choose a different tank to move to"],
       [{ from: "a", to: "zzz", what: "Neon Tetra", count: 1 }, "No tank matches zzz"],
       [{ from: "", to: "b", what: "Neon Tetra", count: 1 }, "Choose a tank"],
-      [{ from: "a", to: "b", what: "Neon Tetra", count: 0 }, "Count must be a whole number above 0"],
-      [{ from: "a", to: "b", what: "Neon Tetra", count: 1.5 }, "Count must be a whole number above 0"],
-      [{ from: "a", to: "b", what: "Neon Tetra" }, "Count must be a whole number above 0"],
-      [{ from: "a", to: "b", what: "Neon Tetra", count: -2 }, "Count must be a whole number above 0"],
+      [{ from: "a", to: "b", what: "Neon Tetra", count: 0 }, "Count Must Be A Whole Number From 1 To 100,000"],
+      [{ from: "a", to: "b", what: "Neon Tetra", count: 1.5 }, "Count Must Be A Whole Number From 1 To 100,000"],
+      [{ from: "a", to: "b", what: "Neon Tetra" }, "Count Must Be A Whole Number From 1 To 100,000"],
+      [{ from: "a", to: "b", what: "Neon Tetra", count: -2 }, "Count Must Be A Whole Number From 1 To 100,000"],
+      [{ from: "a", to: "b", what: "Neon Tetra", count: 99999999 }, "Count Must Be A Whole Number From 1 To 100,000"],
     ]) assert.deepStrictEqual(L.fishMove(base(), a, { now: NOW }), { result: { ok: false, error }, ops: [] }, J(a));
     assert.ok(L.fishMove(base(), { from: "a", to: "b", what: "neon tetra ", count: "2" }, { now: NOW }).result.ok, "the row name ignoring case; count typed as text");
 
