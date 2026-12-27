@@ -2,6 +2,8 @@
 
 You're testing the Siphon fish-tank app in the repo StephenEvans0906/ha-animal-room-cards. Read this file from branch `main` (it used to be `counts-from-log`; that branch is old now). Read AGENTS.md first. You test all three apps now: Siphon (fish), Corkbark (reptiles, apps/reptile) and Leaflitter (isopods, apps/isopod).
 
+**When Stephen says "You're up" (or anything like it), that is the whole instruction:** fetch `main`, re-read this file fresh (Claude adds new items between runs) and run the queue as below. Never ask him to paste a prompt.
+
 1. **Run every item in the queue below that isn't marked ✅ or ⏸ (⏸ means wait), one after another, top to bottom, without stopping to ask.** If Stephen named items ("run F" or "run J and K"), run only those.
 2. Each item's prompt is in the file it points to. Follow that prompt in full, then push its report (step 5) before starting the next item, so Claude can start fixing while you work. If an item can't be done (a tool is missing, say), push a short report saying why and go on to the next one.
 3. Rules for every run:
