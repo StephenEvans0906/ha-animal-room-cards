@@ -130,6 +130,10 @@ const dueWord = (x) => (!x ? "Not Scheduled" : x.late > 0 ? `Overdue ${x.late}d`
 const landsOf = (d, k) => { const ev = schedEvery(d, k); return ev > 0 && !(d && d.maintExact === true) && maintLandsTxt ? maintLandsTxt(ev, maintSet()) : ""; };
 // the bin popup's wording: a date moved onto a Maintenance Day says so ("Due Mon (Maintenance Day)")
 const dueWordM = (x) => (x && x.moved && x.late < 0 ? `Due ${-x.late <= 6 ? new Date(dnum(x.next)).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }) : showDate(x.next)} (Maintenance Day)` : x && x.moved && x.late === 0 ? "Due Today (Maintenance Day)" : dueWord(x));
+// Due first (AGENTS.md): a scheduled row's big line is when it is due (Overdue red, Due Today or within DUE_SOON days amber), the
+// small line under it when it was last done and how often ("Last Dec 20 · Every 14 Days"); returns HTML
+const DUE_SOON = 3;
+const dueFirst = (x, last, pre = "") => `<span class="duebig ${x.late > 0 ? "neg" : x.late >= -DUE_SOON ? "bad" : ""}">${esc(pre + dueWordM(x))}</span><br><span class="muted small">${last ? `Last ${esc(last)}` : "Never Logged"} · Every ${x.every} ${+x.every === 1 ? "Day" : "Days"}</span>`;
 // "added" is YYYY-MM-DD (edit form) or "Dec 10, 2026" (script.isopod_add); returns YYYY-MM-DD or "".
 // (D9: the yearless "Dec 7" the first card saved, and "12/01/2026" / "2026/12/01", are read too: careIso's rule)
 const iAddedIso = (v) => careIso(v);
@@ -2040,14 +2044,14 @@ class IsopodRoomCard extends RoomCardBase {
       const statusHtml = [
         ...this._lineRow(b),
         ["Count", countText(d) || "—"],
-        ["Misted + Fed", (() => { const x = dueOf(b, "mist"), last = d.last_care ? showDate(d.last_care) : ""; return !(this._mistDue ? this._mistDue(b) : b.status !== "completed") ? `✅ ${last || "Tended"}${x ? ` · ${dueWordM(x)}` : ""}` : `⏳ ${x ? dueWordM(x) : "Not Yet"}${last ? ` · Last ${last}` : ""}`; })(), landsOf(d, "mist")],
-        ...(spring ? ["topup"] : ["protein", "calcium", "topup"]).map((k) => { const x = dueOf(b, k), F = SCHED.find((y) => y[0] === k)[1]; return [{ protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate" }[k], [showDate(d[F]), x ? dueWordM(x) : ""].filter(Boolean).join(" · ") || "—", landsOf(d, k)]; }),
+        ["Misted + Fed", (() => { const x = dueOf(b, "mist"), last = d.last_care ? showDate(d.last_care) : "", tended = !(this._mistDue ? this._mistDue(b) : b.status !== "completed"); return x ? { html: dueFirst(x, last, tended ? "✅ " : "") } : tended ? `✅ ${last || "Tended"}` : `⏳ Not Yet${last ? ` · Last ${last}` : ""}`; })(), landsOf(d, "mist")],
+        ...(spring ? ["topup"] : ["protein", "calcium", "topup"]).map((k) => { const x = dueOf(b, k), F = SCHED.find((y) => y[0] === k)[1]; return [{ protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate" }[k], x ? { html: dueFirst(x, showDate(d[F])) } : showDate(d[F]) || "—", landsOf(d, k)]; }),
         ...(spring ? [] : [["Mancae Seen", showDate(d.mancae) || "—"]]),
         ["Problem", d.problem || "None Logged"],
         ...(this._ig() ? this._ig().statusRows(this, b) : []),
         ...(this._noCount90(b) ? [["Count Checked", "⚠️ No Count In 90 Days"]] : []),
         ["Added", d.added || "—"],
-      ].map(([k, v, note]) => `<div class="kv"><span>${k}</span><span>${esc(v)}${note ? ` <span class="muted small mdlands">· ${esc(note)}</span>` : ""}</span></div>`).join("");
+      ].map(([k, v, note]) => `<div class="kv"><span>${k}</span><span>${v && v.html ? v.html : esc(v)}${note ? ` <span class="muted small mdlands">· ${esc(note)}</span>` : ""}</span></div>`).join("");
       let careHtml;
       const noResearch = this._config && this._config.research === false;
       if (!d.care) careHtml = `<div class="note">${noResearch ? "No Care Card Yet" : "⏳ Researching Care…"}</div>`;

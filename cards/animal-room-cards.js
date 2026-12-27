@@ -27,6 +27,12 @@ const F_LBL_BY = { health: { what: "Which Animals (Optional)" }, molt: { what: "
 // the livestock line on a tile: a shrimp tank's estimate or total; otherwise the two biggest groups and how many more
 // "today", "3d ago" as a label: "Today", "3d Ago"
 const agoT = (s) => ago(s).replace(/(^|\s)([a-z])/g, (m, sp, c) => sp + c.toUpperCase());
+// Due first (AGENTS.md): a scheduled row's big line is when it is due, colored by urgency (Overdue red, Due Today or within
+// DUE_SOON days amber), and its small line under it is when it was last done and how often ("Cleaned 26d Ago · Every 60 Days")
+const DUE_SOON = 3;
+const dueSay = (left) => (left < 0 ? `Overdue ${-left}d` : left === 0 ? "Due Today" : `Due In ${left}d`);
+const dueCls = (left) => (left == null ? "" : left < 0 ? "neg" : left <= DUE_SOON ? "warnc" : "");
+const everyTxt = (n) => `Every ${n} Day${+n === 1 ? "" : "s"}`;
 // a piece's clean stamp, fat["equipmentList:<name>"], found whatever the name's capitals (Edit Tank saves names
 // capitalized, so "Sponge filter" becomes "Sponge Filter" on the next save; an older stamp still counts)
 const gearStamp = (fat, name) => { if (!fat || typeof fat !== "object") return 0; const k = `equipmentList:${name}`; if (fat[k]) return +fat[k] || 0; const lk = k.toLowerCase(); let v = 0; for (const x of Object.keys(fat)) if (x.toLowerCase() === lk) v = Math.max(v, +fat[x] || 0); return v; };
@@ -5994,7 +6000,12 @@ class FishRoomCard extends RoomCardBase {
       const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? lsOn.map(lsRow).join("") + (lsOn.length ? "" : `<div class="muted small">None Here Now.</div>`) + outHtml : t.archived ? `<div class="muted small">No Livestock Yet.</div>` : this._onbEmpty("No Livestock Yet. Add the fish, shrimp or snails that live here.", `<button class="primary alt small" data-onbfix="added">➕ Add Livestock</button>`)) + this._spTipsHtml(t) + this._fitEntryHtml(t);
       // every piece has its ✓ buttons (one with no schedule too: it just has no Due line); the line says each button's last date
       // (or the piece's date), all from the same date as Due and Last Filter Clean (g.eff, see the model)
-      const gearHtml = t.gear.map((g) => { const ago = g.acts.filter((a) => a && g.lastBy[a]).map((a) => `${a} ${esc(agoT(g.lastBy[a]))}`).join(" · "); return `<div class="kv gear"><span>${esc(titleName(g.name))}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : " · No Schedule"}</span></span><span>${ago || (g.every ? `<span class="muted">Never Logged</span>` : "")}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}${g.co2f ? `<br><span class="${g.co2f.days < 0 ? "warnc" : "muted"} small">${esc(SUPRUN.nextTxt(g.co2f))} · ${esc(SUPRUN.lastsTxt(g.co2f))}</span>` : ""}
+      // Due first: a scheduled piece says when it is due, then (small) which button's date that counts from and how often; the
+      // schedule counts from the newest of its buttons' dates (g.eff), so that button is named first ("Checked 11d Ago · Every 30 Days")
+      const gearHtml = t.gear.map((g) => { const ago = g.acts.filter((a) => a && g.lastBy[a]).map((a) => `${a} ${esc(agoT(g.lastBy[a]))}`).join(" · ");
+        const drv = g.acts.find((a) => a && g.eff && g.lastBy[a] === g.eff), rest = g.acts.filter((a) => a && a !== drv && g.lastBy[a]).map((a) => ` · ${a} ${esc(agoT(g.lastBy[a]))}`).join("");
+        const dueHtml = g.next ? `<span class="duebig ${dueCls(g.left)}">${dueSay(g.left)}</span><br><span class="muted small">${drv ? `${drv} ${esc(agoT(g.eff))}` : "Never Logged"} · ${esc(everyTxt(g.every))}${rest}</span>` : "";
+        return `<div class="kv gear"><span>${esc(titleName(g.name))}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? "" : " · No Schedule"}</span></span><span>${dueHtml || ago || (g.every ? `<span class="muted">Never Logged</span>` : "")}${g.co2f ? `<br><span class="${g.co2f.days < 0 ? "warnc" : "muted"} small">${esc(SUPRUN.nextTxt(g.co2f))} · ${esc(SUPRUN.lastsTxt(g.co2f))}</span>` : ""}
         <br><span class="gbtns">${g.acts.filter(Boolean).map((a) => `<button class="primary small" data-gear="${esc(g.name)}" data-gact="${esc(a)}" aria-label="${esc(a)} ${esc(g.name)}" ${busy ? "disabled" : ""}>✓ ${esc(a)}</button>`).join("")}</span></span></div>`; }).join("");
       // a course that ended in the last 7 days: how many of its doses were given
       const treatDoneHtml = (t.treatDone || []).map((x) => `<div class="kv"><span>💊 ${x.early ? `Ended ${esc(x.what)} Early` : `Finished ${esc(x.what)}`}</span><span>${x.given} Of ${x.ran} Dose${x.ran === 1 ? "" : "s"} Given</span></div>`).join("");
@@ -6056,8 +6067,9 @@ class FishRoomCard extends RoomCardBase {
       const lastDose = (what) => { for (let i = t.logs.length - 1; i >= 0; i--) { const d = t.logs[i]._d; if (d.type === "dose" && d.date && nameKey(d.what) === nameKey(what)) return d.date; } return ""; };
       let doseHist = t.planned || t.archived || !t.doses.length ? "" : `${this._sect("Regular Doses")}${t.doses.map((x) => {
         const lastD = lastDose(x.what), due = t.doseAll.find((y) => y.what === x.what);
-        const dueTxt = !due ? "" : due.late ? `Overdue ${-due.left}d` : due.left === 0 ? "Due Today" : `Due In ${due.left}d`;
-        return `<div class="kv"><span>🧪 ${esc(x.what)}</span><span>${lastD ? `Last ${esc(pretty(lastD))} (${esc(agoT(lastD))})` : `<span class="muted">Never Logged</span>`}${dueTxt ? `<br><span class="small ${due.late ? "neg" : due.left === 0 ? "warnc" : "muted"}">${dueTxt}</span>` : ""}</span></div>`;
+        // Due first: a dose with an Every says when it is due, then (small) when it was last dosed and how often
+        const lastTxt = lastD ? `Dosed ${esc(agoT(lastD))}` : "Never Logged";
+        return `<div class="kv"><span>🧪 ${esc(x.what)}</span><span>${due && due.left != null ? `<span class="duebig ${dueCls(due.left)}">${dueSay(due.left)}</span><br><span class="muted small">${lastTxt} · ${esc(everyTxt(due.every))}</span>` : lastD ? `Last ${esc(pretty(lastD))} (${esc(agoT(lastD))})` : `<span class="muted">Never Logged</span>`}</span></div>`;
       }).join("")}`;
       const doseHist0 = doseHist; doseHist = `${doseHist0}${this._adTankHtml(t)}${this._seTankHtml(t)}`;
       const ordHtml = this._hlBlockHtml(t, busy) + (!t.planned && (t.orders || []).length ? `${this._sect("On Order")}${t.orders.map((l) => this._orderHtml(l)).join("")}` : "");

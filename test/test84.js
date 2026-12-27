@@ -105,7 +105,7 @@ const lg = (tankId, type, date, x = {}) => { n++; return rec(`${date} · ${type}
     const h = await boot({ tanks: [tk("alpha", { doses: [{ what: "Prime", amount: 2, unit: "mL", every: 7 }, { what: "Excel" }] })], log: [lg("alpha", "dose", addD(T, -3), { what: "Prime", amount: 2, unit: "mL" })] });
     await h.open("Alpha");
     const t = txt(h.R.querySelector(".modal"));
-    assert.ok(t.includes("Regular Doses") && t.includes(`Last ${pr(addD(T, -3))}`) && t.includes("Due In 4d"), "dose history: " + t);
+    assert.ok(t.includes("Regular Doses") && t.includes("Due In 4d") && t.includes("Dosed 3d Ago · Every 7 Days") && t.indexOf("Due In 4d") < t.indexOf("Dosed 3d Ago"), "dose history: " + t);
     assert.ok(/Excel\s*Never Logged/.test(t), "a dose not logged yet");
     h.set("ev", "dose", "change"); await tick();
     const opts = [...h.R.querySelectorAll("#whatlist option")].map((o) => o.value);

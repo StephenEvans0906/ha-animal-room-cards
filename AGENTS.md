@@ -91,6 +91,13 @@ the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a
 9. Keep the page settings layer working: `_lbl`, `_show`, `_sections`, `_styleExtra` (see below).
    If you add a section or tile field, also add its key to `script.page_settings_update`'s whitelist
    in the PR description so the owner can add it on the Home Assistant side.
+10. **Due first (test3233):** a recurring schedule row (Siphon Equipment and Regular Doses, Corkbark Care / Gear, Leaflitter
+   bin Misted + Fed / Protein / Calcium / Litter) leads with when it is due: the big line is "Due In 34d" (plain), "Due Today" or
+   due within 3 days amber (`warnc`; Leaflitter `bad`, Corkbark app `warn`), "Overdue 5d" red (`neg` / `late`); the small line
+   under it says when it was last done and how often ("Cleaned 26d Ago · Every 60 Days", "Never Logged · Every 60 Days"), so the
+   left subline keeps only the kind. A row with two buttons names the one the schedule counts from first ("Checked 11d Ago ·
+   Every 30 Days · Refilled 40d Ago"). A row with no schedule keeps its last date as the big line. History lines (Last Water
+   Change, Last Filter Clean, log lists) stay dates.
 
 ## Data model
 Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the display text and its

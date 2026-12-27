@@ -169,7 +169,7 @@ async function boot(lists, { without = [] } = {}) {
     const h = await boot({ tanks: [rec("Gq", { id: "gq", name: "Gq", group: "Fish", equipmentList: [{ name: "FX6", kind: "canister", every: 60, last: today }, { name: "Lamp", kind: "light" }] })] });
     await h.open("Gq");
     const rows = [...h.R.querySelectorAll(".kv.gear")].map((x) => x.textContent.replace(/\s+/g, " ").trim());
-    assert.ok(/Canister · Every 60 Days/.test(rows[0]) && /Cleaned Today/.test(rows[0]), rows[0]);
+    assert.ok(/Canister.*Due In 60d.*Cleaned Today · Every 60 Days/.test(rows[0]) && !/Canister · Every/.test(rows[0]), rows[0]);
     assert.ok(/Lamp ?Light/.test(rows[1]) && !/Never Logged/.test(rows[1]), rows[1]);
   }
   // a Dose needs a product

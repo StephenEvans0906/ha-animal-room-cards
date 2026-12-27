@@ -75,7 +75,7 @@ const tankOf = (eq, more = {}) => rec("Planted", { id: "pl", name: "Planted", gr
     await editEntry(h, id, { date: "2026-12-01" });
     assert.strictEqual(piece(h, "Canister").last, "2026-12-01", "re-dated clean moves the date");
     await reopen(h);
-    assert.ok(/^Cleaned 21d Ago Due In 39d/.test(gearLine(h, "Canister")), gearLine(h, "Canister"));
+    assert.ok(/^Due In 39d Cleaned 21d Ago · Every 60 Days/.test(gearLine(h, "Canister")), gearLine(h, "Canister"));
     await editEntry(h, id, { what: "Sponge" });
     assert.strictEqual(piece(h, "Canister").last, "2026-11-15", "Canister back to its date before");
     assert.strictEqual(piece(h, "Sponge").last, "2026-12-01", "Sponge takes the clean");
@@ -133,12 +133,12 @@ const tankOf = (eq, more = {}) => rec("Planted", { id: "pl", name: "Planted", gr
     const h = await boot({ tanks: [tankOf([{ name: "CO2", kind: "co2", every: 30, last: "2026-12-10" }])] });
     await open(h);
     gearRow(h, "CO2").querySelector('[data-gact="Checked"]').click(); await tick(250);
-    assert.ok(/^Checked Today/.test(gearLine(h, "CO2")), gearLine(h, "CO2"));
+    assert.ok(/^Due In 30d Checked Today/.test(gearLine(h, "CO2")), gearLine(h, "CO2"));
     h.$("editbtn").click(); await tick();
     editRow(h, "CO2").querySelector(".r-last").value = "2026-12-01";
     h.$("edsave").click(); await tick(300);
     await reopen(h);
-    assert.ok(/^Checked 21d Ago Due In 9d/.test(gearLine(h, "CO2")), gearLine(h, "CO2"));
+    assert.ok(/^Due In 9d Checked 21d Ago · Every 30 Days/.test(gearLine(h, "CO2")), gearLine(h, "CO2"));
   }
   // 4. a cleared date: Equipment and Last Filter Clean agree (Never Logged, —)
   {
@@ -150,7 +150,7 @@ const tankOf = (eq, more = {}) => rec("Planted", { id: "pl", name: "Planted", gr
     editRow(h, "Canister").querySelector(".r-last").value = "";
     h.$("edsave").click(); await tick(300);
     await reopen(h);
-    assert.ok(/^Never Logged/.test(gearLine(h, "Canister")), gearLine(h, "Canister"));
+    assert.ok(/^Overdue \d+d Never Logged · Every 60 Days/.test(gearLine(h, "Canister")), gearLine(h, "Canister"));
     assert.strictEqual(lfc(h), "—");
   }
   // 5. a piece added in Edit Tank remembers the day (due `every` days after that, not after the tank's start); the future
@@ -171,7 +171,7 @@ const tankOf = (eq, more = {}) => rec("Planted", { id: "pl", name: "Planted", gr
     assert.strictEqual(piece(h, "New Sponge").added, "2026-12-22");
     assert.strictEqual(piece(h, "Heater").added, undefined, "an old piece isn't given one");
     await reopen(h);
-    assert.ok(/^Never Logged Due In 90d/.test(gearLine(h, "New Sponge")), gearLine(h, "New Sponge"));
+    assert.ok(/^Due In 90d Never Logged · Every 90 Days/.test(gearLine(h, "New Sponge")), gearLine(h, "New Sponge"));
   }
   // 6. the tile says Overdue only for the late ones
   {
