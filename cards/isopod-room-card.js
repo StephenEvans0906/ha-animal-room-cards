@@ -4,7 +4,7 @@
 const { esc, parse, todayStr, dnum, addDays, daysBetween, prettyShort, prettyIn, fmtMoney, readNum: readNum0, readDate, realDate, RoomCardBase, STYLE } = window.ARC;
 
 // the bin rules (app/www/isopodlogic.js, loaded first in the bundle)
-const { badComma, priceOf, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn, baseName, speciesPart, nameLine, lineKey, sciOf, buyCheck, splitNameCheck, isMixed, mixedKinds, maintLandsTxt } = window.IsopodLogic;
+const { badComma, priceOf, qtyOf, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn, baseName, speciesPart, nameLine, lineKey, sciOf, buyCheck, splitNameCheck, isMixed, mixedKinds, maintLandsTxt } = window.IsopodLogic;
 // every number box (D9, Stephen 26 Dec): a comma is thousands only before exactly three digits; "1,5" is refused, never 15 or 1.5
 const readNum = (text, kind, label) => (badComma(text) ? { err: `⚠️ ${label}: Use A Period For Decimals (3.5)` } : readNum0(text, kind, label));
 // Maintenance Days (tests 2960-2962): the phone app's setting (isoapp.js IsoApp.maint); the dashboard has none, so nothing moves there
@@ -224,7 +224,7 @@ class IsopodRoomCard extends RoomCardBase {
     const OUT = ["Sold", "Traded", "Loss", "Split"];
     if (OUT.includes(d.event) && d.species) {
       const b = this._items(I_BINS).find((x) => x.summary === d.species), c = b ? binCount(parse(b.description)) : { n: null };
-      const took = OUT.includes(old.event) && old.species === d.species ? +old.qty || 0 : 0, q = +d.qty || 0;
+      const took = OUT.includes(old.event) && old.species === d.species ? qtyOf(old.qty) || 0 : 0, q = qtyOf(d.qty) || 0;
       if (c.n != null && q > c.n + took) return { error: `⚠️ Only ${fmtCount(c.n + took)} ${d.species} In The Bin` };
     }
     const out = await super._commitEdit(eid, it, old, d, summary);
@@ -526,7 +526,7 @@ class IsopodRoomCard extends RoomCardBase {
     const s = this._state, list = this._openOrders(name);
     if (!list.length) return "";
     return this._sect("On Order") + list.map((p) => {
-      const d = p.item._d, uid = p.item.uid, days = d.date ? daysBetween(d.date, todayStr()) : 0, said = `${d.qty ? `${fmtCount(+d.qty || 0)} ` : ""}${d.what || name}`;
+      const d = p.item._d, uid = p.item.uid, days = d.date ? daysBetween(d.date, todayStr()) : 0, said = `${qtyOf(d.qty) ? `${fmtCount(qtyOf(d.qty))} ` : ""}${d.what || name}`;
       const head = `<div class="kv order"><span>📦 ${esc(said)}</span><span>${esc(prettyIn(d.date) || "")}${days > 14 ? ` (${days}d)` : ""}${p.price ? ` · ${esc(fmtMoney(p.price))}` : ""}</span></div>`;
       if (s.arriving === uid) {
         return `${head}<div class="logedit"><div class="row2"><label>Arrived On<input id="oarrdate" type="date" value="${todayStr()}"></label><label>Arrived Alive<input id="oalive" inputmode="numeric" value="${esc(d.qty ?? "")}"></label><label>Dead On Arrival<input id="odoa" inputmode="numeric" placeholder="0"></label></div>
@@ -546,7 +546,7 @@ class IsopodRoomCard extends RoomCardBase {
     const z = readNum(g("odoa"), "count", "Dead On Arrival"); if (z.err) { this._toast(z.err); return false; }
     const alive = a.v || 0, doa = z.v || 0;
     if (!alive && !doa) { this._refuse("Type How Many Arrived Alive (Or Dead On Arrival)"); return false; }
-    if (+d.qty > 0 && alive + doa > +d.qty) { this._refuse(`Only ${fmtCount(+d.qty)} Were Ordered`); return false; }
+    if (qtyOf(d.qty) > 0 && alive + doa > qtyOf(d.qty)) { this._refuse(`Only ${fmtCount(qtyOf(d.qty))} Were Ordered`); return false; }
     if (s.busy) return false;
     s.busy = name; this._render();
     const pre = parse((this._items(I_BINS).find((x) => x.summary === name) || {}).description), t0 = Date.now();
@@ -1024,12 +1024,14 @@ class IsopodRoomCard extends RoomCardBase {
       if (j.type === "event") {
         // (a text price that isn't plainly a number, "12.99 each", is shown as typed and goes under Need A Look: never $0)
         const pv = priceOf(j.price), noPrice = j.price == null || String(j.price).trim() === "" || pv == null;
-        const price = noPrice ? 0 : pv, qn = countParse(j.qty).n;
+        const price = noPrice ? 0 : pv, qn = qtyOf(j.qty);
         const buyer = (j.buyer || (j.event === "Sold" && !j.what && j.note ? String(j.note).split(" (")[0] : "") || "").trim();
+        // (one date reader: an older "12/12/2026" is that day in Money, Today and the Log; the entry keeps what was typed)
+        const dIso = realDate(j.date) ? j.date : careIso(j.date) || "";
         return {
           item, kind: "event",
-          date: j.date || "",
-          sortKey: j.sortKey || (j.date ? dnum(j.date) : idx),
+          date: dIso || j.date || "",
+          sortKey: j.sortKey || (dIso ? dnum(dIso) : idx),
           species: String(j.species || ""),
           event: String(j.event || ""),
           qty: qn != null ? qn : parseInt(j.qty, 10) || 0,
@@ -1073,7 +1075,7 @@ class IsopodRoomCard extends RoomCardBase {
     const row = (e, sale) => ({
       item: e.item, date: e.date, sortKey: e.sortKey, price: e.price, qty: e.qty, entity: e.species || "General", noTank: !e.species,
       cat: e.cat || (sale || e.species ? "Isopods" : "Other"), what: e.what || "", seller: e.seller || "", platform: e.platform || "",
-      ...(sale ? { buyer: e.buyer, isTrade: e.event === "Traded", fee: (+e.fee || 0) + (e.item && e.item._d && e.item._d.doa && +e.item._d.doa.refund > 0 ? +e.item._d.doa.refund : 0) } : {}),
+      ...(sale ? { buyer: e.buyer, isTrade: e.event === "Traded", fee: (+e.fee || 0) + (e.item && e.item._d && e.item._d.doa && priceOf(e.item._d.doa.refund) > 0 ? priceOf(e.item._d.doa.refund) : 0) } : {}),
     });
     // a trade has no price; a sale or purchase saved without one is listed under Need A Look, not in the totals
     const moneySales = moneyEvs.filter((e) => (e.event === "Sold" && !e.noPrice) || e.event === "Traded").map((e) => row(e, true));
@@ -1090,7 +1092,7 @@ class IsopodRoomCard extends RoomCardBase {
       if (!(pr > 0) || moneyEvs.some((e) => e.event === "Bought" && first(e) && ((e.species === bn.summary && animals(e)) || MONEY_FOLD(e.what) === MONEY_FOLD(bn.summary)))) return;
       const date = iAddedIso(d.added) || "";
       moneySpends.push({ item: { uid: `starter:${bn.uid}`, summary: `${prettyShort(date) || "Undated"} · ${bn.summary} · Starter Culture`, description: "", _d: { starter: true } }, starter: true,
-        date, sortKey: date ? dnum(date) : 0, price: pr, qty: +d.starterSize || 0, entity: bn.summary, noTank: false, cat: "Isopods", what: "Starter Culture", seller: "", platform: "" });
+        date, sortKey: date ? dnum(date) : 0, price: pr, qty: qtyOf(d.starterSize) || 0, entity: bn.summary, noTank: false, cat: "Isopods", what: "Starter Culture", seller: "", platform: "" });
     });
     const sumYr = (arr) => arr.filter((e) => (e.date || "").startsWith(yr)).reduce((s, e) => s + (+e.price || 0), 0);
     const byCat = {};
@@ -1890,11 +1892,12 @@ class IsopodRoomCard extends RoomCardBase {
       const ok = await this._logWith(payload, name, async () => {
         const now = this._supplies().find((x) => x.uid === sup.uid); if (!now) return { note: ` · ⚠️ ${sup.summary} Isn't A Supply Any More` };
         if (now._d.qty === "" || now._d.qty == null) return {};
-        const was = now._d.qty, n = Math.max(0, Math.round(((+was || 0) - 1) * 1000) / 1000);
-        try { await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: now.uid, description: JSON.stringify(this._stamp(I_SUP, { ...now._d, qty: n, updated: Date.now() })) }); }
+        const was = now._d.qty, sq = this._supQty(now._d); if (sq.n == null) return { note: ` · ⚠️ ${sup.summary} Not Taken Off: Its On Hand Is "${String(was)}"` };
+        const n = Math.max(0, Math.round((sq.n - 1) * 1000) / 1000);
+        try { await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: now.uid, description: JSON.stringify(this._stamp(I_SUP, { ...now._d, qty: n, ...(sq.unit && !now._d.unit ? { unit: sq.unit } : {}), updated: Date.now() })) }); }
         catch (e) { return { note: ` · ⚠️ ${sup.summary} Not Taken Off: ${e.message || e}` }; }
-        return { note: ` · ${sup.summary} Now ${fmtCount(n)}${now._d.unit ? ` ${now._d.unit}` : ""}${this._supLow({ _d: { ...now._d, qty: n } }) ? " (Low)" : ""}`, undo: async () => {
-          try { const cur = this._supplies().find((x) => x.uid === now.uid); if (!cur) return ""; await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: now.uid, description: JSON.stringify(this._stamp(I_SUP, { ...cur._d, qty: +cur._d.qty === n ? was : (+cur._d.qty || 0) + 1, updated: Date.now() })) }); return ` · ${sup.summary} Back To ${fmtCount(+was || 0)}`; }
+        return { note: ` · ${sup.summary} Now ${fmtCount(n)}${now._d.unit || sq.unit ? ` ${now._d.unit || sq.unit}` : ""}${this._supLow({ _d: { ...now._d, qty: n } }) ? " (Low)" : ""}`, undo: async () => {
+          try { const cur = this._supplies().find((x) => x.uid === now.uid); if (!cur) return ""; await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: now.uid, description: JSON.stringify(this._stamp(I_SUP, { ...cur._d, qty: this._supQty(cur._d).n === n ? was : (this._supQty(cur._d).n || 0) + 1, updated: Date.now() })) }); return ` · ${sup.summary} Back To ${fmtCount(+was || 0)}`; }
           catch (e) { return ` · ⚠️ ${sup.summary} Not Put Back: ${e.message || e}`; } } };
       });
       if (ok) ["qty", "fnote"].forEach((id) => { const el = r.getElementById(id); if (el) el.value = ""; });

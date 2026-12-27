@@ -62,7 +62,7 @@
       const c = Lg.countParse(count); if (c.n == null) return bad("Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k"); if (c.n > 100000) return bad("Rough Count Must Be 0 To 100,000");
     }
     const szT = String(data.starterSize == null ? "" : data.starterSize).trim();
-    if (szT) { const x = /^\d{1,3}(,\d{3})+$/.test(szT) ? szT.replace(/,/g, "") : szT; if (/^-/.test(x)) return bad("Starter Size Can't Be Negative"); if (x.includes(",")) return bad("Starter Size: Use A Period For Decimals (3.5)"); if (!/^\d+$/.test(x)) return bad("Starter Size Must Be A Whole Number"); if (+x > 100000) return bad("Starter Size Must Be 0 To 100,000"); }
+    const szE = Lg.wholeErr(szT, "Starter Size"); if (szE) return bad(szE);
     const prE = Lg.moneyErr(data.starterPrice, "Starter Price"); if (prE) return bad(prE);
     const d = { id: freeId(lists, `bin-app-${now}`), added: `${MON[+t.slice(5, 7) - 1]} ${+t.slice(8, 10)}, ${t.slice(0, 4)}`, count };
     const sz = num(data.starterSize), pr = num(data.starterPrice);

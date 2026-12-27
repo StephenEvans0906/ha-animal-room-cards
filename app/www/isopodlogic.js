@@ -230,6 +230,18 @@ const priceOf = (v) => {
   if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) return +t.replace(/,/g, "");
   return /^(\d+\.?\d*|\.\d+)$/.test(t) ? +t : null;
 };
+// ONE reader per value (D9): stored quantities (a log entry's qty, a starter size) are read with qtyOf (countParse's number:
+// "1,500", "3 adults" → 1500, 3); a typed whole number (How Many, Days, waitlist, Arrived Dead) with wholeErr / wholeNum
+// ("1,000" is a thousand; "1,5", "1.5", "-5", "abc" are refused); prices with priceOf (stored) and moneyErr / moneyNum (typed).
+const qtyOf = (v) => countParse(v).n;
+const wholeNum = (t) => { const s = String(t == null ? "" : t).trim(), x = /^\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, "") : s; return /^\d+$/.test(x) ? +x : NaN; };
+const wholeErr = (t, label, min = 0, max = 100000) => {
+  const s = String(t == null ? "" : t).trim(); if (s === "") return "";
+  if (/^-/.test(s)) return `${label} Can't Be Negative`;
+  if (badComma(s)) return `${label}: Use A Period For Decimals (3.5)`;
+  const n = wholeNum(s); if (!Number.isFinite(n)) return `${label} Must Be A Whole Number`;
+  return n < min || n > max ? `${label} Must Be ${min.toLocaleString("en-US")} To ${max.toLocaleString("en-US")}` : "";
+};
 const moneyNum = (t) => String(t == null ? "" : t).trim().replace(/^\$\s*/, "").replace(/,/g, "");
 const inputErr = (ev, q, input, today) => {
   for (const [k, label] of [["price", "Price"], ["fee", "Fees"]]) { const e = moneyErr(input[k], label); if (e) return e; }
@@ -239,11 +251,7 @@ const inputErr = (ev, q, input, today) => {
       const c = countParse(q); if (c.n == null) return "Count Must Be A Number, A Range Like 20-30, Or 1.5k";
       if (c.n > 100000) return "Count Must Be 0 To 100,000";
     } else {
-      const label = ev === "Treatment" ? "Days" : "How Many", x = /^\d{1,3}(,\d{3})+$/.test(q) ? q.replace(/,/g, "") : q;
-      if (/^-/.test(x)) return `${label} Can't Be Negative`;
-      if (x.includes(",")) return `${label}: Use A Period For Decimals (3.5)`;
-      if (!/^\d+$/.test(x)) return `${label} Must Be A Whole Number`;
-      if (ev === "Treatment" ? +x < 1 || +x > 3650 : +x > 100000) return ev === "Treatment" ? "Days Must Be 1 To 3,650" : "How Many Must Be 0 To 100,000";
+      const e = ev === "Treatment" ? wholeErr(q, "Days", 1, 3650) : wholeErr(q, "How Many"); if (e) return e;
     }
   }
   const dt = String(input.date == null ? "" : input.date).trim();
@@ -260,7 +268,7 @@ const isoLog = (bin, input, opts = {}) => {
   const typed = (v) => { const x = native(v); return x === 0 ? "" : String(x); };
   const sp = tr(input.species), ev = String(input.event || ""), n = tr(input.note), q0t = tr(input.quantity);
   const bad = inputErr(ev, q0t, input, today); if (bad) return { ok: false, error: bad };
-  const q = ev !== "Count Update" && /^\d{1,3}(,\d{3})+$/.test(q0t) ? q0t.replace(/,/g, "") : q0t;
+  const q = ev !== "Count Update" && q0t !== "" ? String(wholeNum(q0t)) : q0t;
   // (a price of 0 is kept on a sale, trade or purchase: a gift or free cuttings shows Free, not Missing Price)
   const p0 = moneyNum(input.price), p = p0 !== "" && +p0 === 0 && ["Sold", "Traded", "Bought"].includes(ev) ? "0" : typed(p0);
   const w = tr(input.what), c = tr(input.cat), by = tr(input.buyer), pl = tr(input.platform), fe = moneyNum(input.fee), se = tr(input.seller);
@@ -549,7 +557,7 @@ const MAINT_WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // "Mon, Fri · Closest" (or "Off")
 const maintLabel = (set) => { const s = maintNorm(set); return maintOn(s) ? `${s.days.map((d) => MAINT_WD[d - 1]).join(", ")} · ${s.mode[0].toUpperCase()}${s.mode.slice(1)}` : "Off"; };
 
-const api = { badComma, moneyErr, priceOf, isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
+const api = { badComma, moneyErr, moneyNum, priceOf, qtyOf, wholeNum, wholeErr, isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (root) root.IsopodLogic = api;
 })(typeof window !== "undefined" ? window : null);
