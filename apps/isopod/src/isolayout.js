@@ -114,7 +114,7 @@
 .iso-row button.nmb { flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 0; cursor: pointer; min-height: 44px; }
 .iso-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
 .iso-btn.wide { width: 100%; }
-.iso-empty { text-align: center; padding: 28px 14px; }
+.iso-empty:not(.k-empty) { text-align: center; padding: 28px 14px; }
 .iso-first { display: flex; flex-direction: column; gap: 8px; max-width: 26rem; margin: 6px auto 0; }
 .iso-first .iso-btn { width: 100%; }
 .iso-sample { border-color: var(--w-gold); }
@@ -122,10 +122,10 @@
 .iso-sample p { color: var(--w-soft); margin: 0 0 10px; }
 .iso-sample .iso-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .iso-sample .iso-btns .iso-btn { flex: 1 1 8rem; }
-.iso-empty .big { font-size: 2.6em; font-style: normal; }
-.iso-empty .hero { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 6px 22px rgba(0,0,0,.55); }
-.iso-empty h2 { font-family: Georgia, serif; color: var(--w-gold); margin: 8px 0 4px; font-weight: 600; }
-.iso-empty p { color: var(--w-soft); margin: 0 auto 14px; max-width: 34ch; }
+.iso-empty:not(.k-empty) .big { font-size: 2.6em; font-style: normal; }
+.iso-empty:not(.k-empty) .hero { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 6px 22px rgba(0,0,0,.55); }
+.iso-empty:not(.k-empty) h2 { font-family: Georgia, serif; color: var(--w-gold); margin: 8px 0 4px; font-weight: 600; }
+.iso-empty:not(.k-empty) p { color: var(--w-soft); margin: 0 auto 14px; max-width: 34ch; }
 .iso-steps { text-align: left; max-width: 34ch; margin: 0 auto 14px; padding: 0; list-style: none; color: var(--w-ink); }
 .iso-steps li { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; }
 .iso-steps li span { flex: 0 0 auto; }
@@ -237,7 +237,16 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const b = c.live[0];
     return `<div class="iso-card iso-sample iso-hint" role="note"><div class="iso-hhead"><h2>🎉 ${esc(b.summary)} Is In</h2><button class="k-btn sec iso-btn" data-app="hintok">Got It</button></div><p>Tap 💧 when you mist and feed. Open the colony to log counts, mancae and sales. Today shows what's due.</p><div class="iso-btns"><button class="k-btn pri iso-btn gold" data-tend="${esc(b.summary)}">💧 Misted + Fed Today</button><button class="k-btn sec iso-btn" data-open="${esc(b.summary)}">Open ${esc(b.summary)}</button></div></div>`;
   };
-  const emptyHtml = (icon, title, text, btn = "") => `<div class="iso-card iso-empty"><div class="big" aria-hidden="true">${icon}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${btn}</div>`;
+  // an empty page: with the shared app kit (step 11) its empty state (.k-empty: the picture, the title, one line, the first
+  // button the primary pill, the others tonal); a 🌱 / ➕ on the primary becomes the kit's plus
+  const emptyHtml = (icon, title, text, btn = "") => {
+    const Kt = K();
+    if (!Kt) return `<div class="iso-card iso-empty"><div class="big" aria-hidden="true">${icon}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${btn}</div>`;
+    let n = 0;
+    const acts = String(btn).replace(/^\s*<div class="iso-btns">([\s\S]*)<\/div>\s*$/, "$1").replace(/<button class="k-btn (?:pri|sec)( [^"]*)?"([^>]*)>(?:🌱|➕) ?/g, (m, cls, rest) => `<button class="k-btn ${n++ ? "sec" : "pri"}${cls || ""}"${rest}>${n === 1 ? Kt.icon("plus", 20) : ""}`)
+      .replace(/<button class="k-btn sec( [^"]*)?"/, (m, cls) => (n ? m : (n++, `<button class="k-btn pri${cls || ""}"`)));
+    return Kt.empty({ pic: icon, title: esc(title), text: esc(text), acts, cls: "iso-empty" });
+  };
 
   // the filters a big collection needs (only those with something in them, from 4 colonies up)
   const FILTERS = [["all", "All"], ["due", "Needs Care"], ["problem", "Problems"], ["springtail", "Springtails"], ["quarantine", "Quarantine"]];
@@ -318,7 +327,11 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     let body;
     if (!c.live.length) {
       const first = !c.archived.length;
-      body = first
+      body = first && K()
+        ? K().empty({ cls: "iso-empty", logo: true, pic: `<img src="icon-leaflitter.png" alt="">`, title: `Welcome To ${esc(((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, ""))}`, text: "Your isopod colonies, their care and their sales, kept on this phone.",
+          acts: `<button class="k-btn pri iso-btn gold wide" id="addbtn">${kic("plus", 20)}Add Your First Colony</button>${app() ? `<button class="k-btn sec iso-btn wide" data-app="samples">🧪 Try With Sample Colonies</button>` : ""}<button class="k-btn sec iso-btn wide" data-isotool="bulk">📦 Add Several Bins At Once</button>`,
+          after: `<ul class="iso-steps"><li><span aria-hidden="true">🌱</span>Add a colony: the species is all it needs</li><li><span aria-hidden="true">💧</span>Tap Misted + Fed when you tend them</li><li><span aria-hidden="true">📅</span>Today shows what's due, every day</li></ul>` })
+        : first
         ? `<div class="iso-card iso-empty"><img class="hero" src="icon-leaflitter.png" alt=""><h2>Welcome To ${esc(((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, ""))}</h2><p>Your isopod colonies, their care and their sales, kept on this phone.</p>
           <ul class="iso-steps"><li><span aria-hidden="true">🌱</span>Add a colony: the species is all it needs</li><li><span aria-hidden="true">💧</span>Tap Misted + Fed when you tend them</li><li><span aria-hidden="true">📅</span>Today shows what's due, every day</li></ul>
           <div class="iso-first"><button class="k-btn pri iso-btn gold wide" id="addbtn">🌱 Add Your First Colony</button>${app() ? `<button class="k-btn sec iso-btn wide" data-app="samples">🧪 Try With Sample Colonies</button>` : ""}<button class="k-btn sec iso-btn wide" data-isotool="bulk">📦 Add Several Bins At Once</button></div></div>`
@@ -383,7 +396,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       : `<div class="iso-card"><h2>🗓️ Coming Up</h2>${next.slice(0, 7).map((d) => `<div class="iso-row"><span class="nm"><b>${esc(ARC.prettyShort ? ARC.prettyShort(d.date) : d.date)}</b><small>${esc(d.named.join(" · "))}</small></span></div>`).join("")}</div>`;
     const body = !c.live.length
       ? emptyHtml("📅", "Nothing Due Yet", "Once you add a colony, what needs misting, feeding and topping up shows here each day.", `<div class="iso-btns"><button class="k-btn pri iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`)
-      : wbHtml + room.top + (cards.length ? cards.join("") : wbHtml ? "" : emptyHtml("🌿", "All Caught Up", "Every colony is tended. Nice work.")) + nextHtml + room.bottom;
+      : wbHtml + room.top + (cards.length ? cards.join("") : wbHtml ? "" : emptyHtml("🌿", "All Caught Up", "Every colony is tended. Nice work.", K() ? `<button class="k-btn pri iso-btn" id="isofab2">${kic("plus", 20)}Log Something</button>` : "")) + nextHtml + room.bottom;
     // (with the shared kit: Search as on the other tabs, and Tend All keeps its words: a lone drop wouldn't say what it does)
     return bar(card, "Today", W.APPKIT ? `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="k-btn sec" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>Tend All</button>` : ""}`
       : c.live.length ? `<button class="ib" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>💧 Tend All</button>` : "")
@@ -433,7 +446,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     for (const e of m.spends) E.push({ date: e.date, amt: +e.price || 0, in: false, cat: e.cat || "Supplies", title: e.what || (e.noTank ? "General" : e.entity) || "Purchase", sub: [pd(e.date), e.cat || "Purchase", e.what && !e.noTank ? e.entity : "", e.seller || ""].filter(Boolean).join(" · "), sk: +e.sortKey || 0 });
     const mine = E.filter((e) => !e.fee && String(e.date || "").slice(0, 7) === ym).sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.sk - a.sk).slice(0, 4);
     const btns = `<div class="k-btns"><button class="k-btn sec" id="buyopen">${kic("receipt", 20)}Purchase</button><button class="k-btn sec" id="saleopen">${kic("cash", 20)}Sale Or Trade</button></div>`;
-    const latest = has ? `<h2 class="k-sect">Latest</h2><div class="k-group">${mine.length ? MK.latest(mine) : `<div class="k-row"><span class="k-row-main"><span class="k-row-sub">Nothing Logged In ${esc(MK.label(ym))}</span></span></div>`}</div><button class="k-more" id="moneyopen2">See All Money ›</button>` : emptyHtml("💰", "No Money Logged Yet", "Log what you buy (cultures, supplies, food) and what you sell or trade, and the totals for the month and year show here.");
+    const latest = has ? `<h2 class="k-sect">Latest</h2><div class="k-group">${mine.length ? MK.latest(mine) : `<div class="k-row"><span class="k-row-main"><span class="k-row-sub">Nothing Logged In ${esc(MK.label(ym))}</span></span></div>`}</div><button class="k-more" id="moneyopen2">See All Money ›</button>` : emptyHtml("💰", "No Money Logged Yet", "Log what you buy (cultures, supplies, food) and what you sell or trade, and the totals for the month and year show here.", `<button class="k-btn pri" id="buyfirst">${kic("receipt", 20)}Log A Purchase</button>`);
     const chart = has ? `<h2 class="k-sect">${esc(ym.slice(0, 4))}</h2>${MK.chart(E, ym, today)}<h2 class="k-sect">Breakdown</h2>${MK.breakdown(E, ym)}` : "";
     return bar(card, "Money", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>`) + `<div class="iso-wrap iso-money">${MK.nav(ym, today)}${MK.tiles(E, ym)}${btns}${latest}${chart}${X() ? X().moneyRowHtml(card, c) : ""}</div>`;
   }
@@ -597,6 +610,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const shut = { isoSheet: false, open: null, editing: null, editLog: null, confirmDel: null };
     r.getElementById("isobuy")?.addEventListener("click", () => { Object.assign(s, shut, { modal: "buy", bcat: null, bfor: card._soleFor(), bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false }); card._render(); });
     r.getElementById("isosale")?.addEventListener("click", () => { Object.assign(s, shut, { modal: "sale", saleType: "Sold", saleFor: card._soleFor(), saleCat: null, saleWhat: null }); card._render(); });
+    r.getElementById("buyfirst")?.addEventListener("click", () => r.getElementById("buyopen")?.click()); // (an empty Money's Log A Purchase: the page's own Purchase)
     r.getElementById("isoadd")?.addEventListener("click", () => { Object.assign(s, shut, { modal: "add" }); card._render(); setTimeout(() => r.getElementById("newname")?.focus(), 50); });
     r.getElementById("isotend")?.addEventListener("click", card._once("tendall", () => { s.isoSheet = false; return card._tendAll(); }));
     r.getElementById("isologmore")?.addEventListener("click", () => { s.isoLogN = Math.max(30, +s.isoLogN || 30) + 30; card._render(); });
@@ -678,6 +692,14 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       if (foot && foot.querySelectorAll("button").length >= 2 && foot.querySelectorAll("button").length <= 3) foot.classList.add("k-sheet-foot");
     });
   }
+      // Search with no results: the kit's empty state, with Clear Search (step 11)
+      const none = [...m.querySelectorAll(":scope > .muted")].find((e) => /^Nothing Found For /.test(e.textContent));
+      if (none) {
+        const q = none.textContent.replace(/^Nothing Found For /, ""), box = document.createElement("div");
+        box.innerHTML = Kt.empty({ pic: Kt.icon("search", 36), title: "No Matches", text: `Nothing matches ${esc(q)}. Try fewer words or another name.`, acts: `<button class="k-btn pri" type="button" data-ksqclear="1">Clear Search</button>`, tag: "div" });
+        none.replaceWith(box.firstElementChild);
+        m.querySelector("[data-ksqclear]").addEventListener("click", () => { const i = r.getElementById("sq"); if (!i) return; i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); i.focus(); });
+      }
   // a colony's page with the shared app kit (step 10): the card's popup (the dashboard's markup) becomes the kit's detail page
   // after the draw, as Siphon's tank and Corkbark's animal: the bar (← back, the name, Share Colony and Edit as round icon
   // buttons), a hero (its photo wide above, else its emoji; the name, the species and count, the status line), the quick

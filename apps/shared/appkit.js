@@ -330,7 +330,8 @@ button.k-stats { cursor: pointer; }
 .k-empty-pic, .k-empty .k-empty-pic { display: grid; place-items: center; box-sizing: border-box; width: 72px; height: 72px; margin: 0 0 var(--k-sp2); padding: 0; border-radius: 18px; overflow: hidden;
   background: var(--k-surface-2); color: var(--k-accent); font-size: 40px; line-height: 1; box-shadow: none; filter: none; }
 .k-empty-pic img { width: 100%; height: 100%; object-fit: cover; display: block; margin: 0; border-radius: 0; box-shadow: none; }
-.k-empty-pic .k-svg { width: 36px; height: 36px; }
+.k-empty-pic .k-svg, .k-empty-pic svg { width: 36px; height: 36px; }
+.k-empty-pic.k-logo { background: none; box-shadow: 0 8px 24px rgba(0,0,0,.5); } .k-empty-pic.k-logo > img, .k-empty-pic.k-logo > svg { width: 100%; height: 100%; } /* (a first run: the app's own icon) */
 .k-empty-t, .k-empty .k-empty-t, h2.k-empty-t, h3.k-empty-t { display: block; margin: 0; padding: 0; font: var(--k-display-weight, 600) var(--k-fs-h)/1.3 var(--k-font-display); color: var(--k-title); letter-spacing: 0; text-transform: none; }
 .k-empty-p, .k-empty .k-empty-p, p.k-empty-p { display: block; max-width: 34em; margin: 0; padding: 0; font: 400 15px/1.45 var(--k-font-body); color: var(--k-muted); }
 .k-empty-acts, .k-empty .k-empty-acts { display: flex; flex-direction: column; align-items: stretch; gap: var(--k-sp2); box-sizing: border-box; width: 100%; max-width: 360px; margin: var(--k-sp3) 0 0; }
@@ -510,7 +511,7 @@ button.k-stats { cursor: pointer; }
   // the detail page's hero: { av (photo / emoji / icon html), title, sub, status, lv: ok|warn|late, id (the title's id), tag }
   const hero = ({ av = "", title = "", sub = "", status = "", lv = "", id = "", tag = "h1", attrs = "" }) => `<div class="k-hero"><span class="k-hero-av" aria-hidden="true">${av}</span><div class="k-hero-main"><${tag} class="k-hero-t"${id ? ` id="${id}" tabindex="-1"` : ""}${attrs ? ` ${attrs}` : ""}>${title}</${tag}>${sub ? `<span class="k-hero-sub">${sub}</span>` : ""}${status ? `<span class="k-hero-st${lv ? ` ${lv}` : ""}"><i class="k-dot${lv ? ` ${lv}` : ""}"></i>${status}</span>` : ""}</div></div>`;
   // an empty state: { pic (html: the app icon <img>, an emoji or a line icon), title, text, acts (buttons html), cls }
-  const empty = ({ pic = "", title = "", text = "", acts = "", cls = "", tag = "h2" }) => `<div class="k-empty${cls ? ` ${cls}` : ""}">${pic ? `<span class="k-empty-pic" aria-hidden="true">${pic}</span>` : ""}<${tag} class="k-empty-t">${title}</${tag}>${text ? `<p class="k-empty-p">${text}</p>` : ""}${acts ? `<div class="k-empty-acts">${acts}</div>` : ""}</div>`;
+  const empty = ({ pic = "", title = "", text = "", acts = "", cls = "", tag = "h2", logo = false, after = "" }) => `<div class="k-empty${cls ? ` ${cls}` : ""}">${pic ? `<span class="k-empty-pic${logo ? " k-logo" : ""}" aria-hidden="true">${pic}</span>` : ""}<${tag} class="k-empty-t">${title}</${tag}>${text ? `<p class="k-empty-p">${text}</p>` : ""}${acts ? `<div class="k-empty-acts">${acts}</div>` : ""}${after}</div>`;
   // the + Log button's face: the plus line icon and the word
   const fab = (word = "Log") => `${icon("plus", 24)}<span class="k-fab-l">${word}</span>`;
 

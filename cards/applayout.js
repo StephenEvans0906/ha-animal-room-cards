@@ -107,10 +107,21 @@
   const chrome = (open) => { const tag = /^<(\w+)/.exec(open)[1]; if (USER.test(open)) return false; return tag === "button" || tag === "summary" || tag === "label" || CHROME.test(open) || /\bid="f_tdosedl"/.test(open); };
   // the shared app kit (apps/shared/appkit.js, when the app loads it): the card's primary buttons are its 48px pills
   // (primary / alt = secondary) and a log row's Edit / Delete its quiet round icon buttons
-  const kitClasses = (part) => !window.APPKIT ? part : window.APPKIT.lineBtns(part)
+  // the card's one-line empty states (_onbEmpty: "No Equipment Yet. Add a filter…" and its buttons) as the kit's empty state
+  // (a picture, the title, one line of help, the first button the primary pill, the others tonal); Search's No Matches too
+  const EMPTY_IC = [[/Money|Purchase/, "receipt"], [/Supplies|Supply/, "box"], [/Equipment/, "wrench"], [/Plant/, "leaf"], [/Livestock/, "fish"], [/Water Test/, "flask"], [/Match/, "search"]];
+  const kitEmpty = (part) => String(part)
+    .replace(/<div class="muted" style="margin-top:12px">No Matches<\/div><div class="onbempty"><span>Try Fewer Words<\/span>/g, '<div class="onbempty"><span>No Matches. Try fewer words or another name.</span>')
+    .replace(/<div class="onbempty"><span>([\s\S]*?)<\/span>([\s\S]*?)<\/div>/g, (m, line, btns) => {
+      const i = line.indexOf(". "), title = i > 0 ? line.slice(0, i) : line.replace(/\.$/, ""), text = i > 0 ? line.slice(i + 2) : "";
+      let n = 0;
+      const acts = btns.replace(/<button\b([^>]*?)\bclass="([^"]*)"/g, (b, pre, cls) => `<button${pre}class="${n ? "k-btn sec" : "k-btn pri"} ${cls.replace(n++ ? /\b(k-btn|sec|pri|small)\b/g : /\b(k-btn|sec|pri|small|alt)\b/g, "").replace(/\s+/g, " ").trim()}"`).trim();
+      return window.APPKIT.empty({ pic: ic((EMPTY_IC.find(([re]) => re.test(line)) || [0, "note"])[1], 36), title, text, acts, cls: "onbempty", tag: "div" });
+    });
+  const kitClasses = (part) => !window.APPKIT ? part : kitEmpty(window.APPKIT.lineBtns(part)
     .replace(/(<button\b[^>]*?\bclass=")primary( alt)?(?=[ "])/g, (m, a, alt) => `${a}k-btn ${alt ? "sec" : "pri"} primary${alt || ""}`)
     // Money as a tab: its popup's header is the kit's bar too (the mark, the title, no ring when focus moves to it)
-    .replace(/(<div class="overlay apptab" id="ov"><div class="modal mmodal"[^>]*>)<div class="mhead"><div class="mtitle" id="mtitle"/, (m, a) => `${a}<div class="mhead k-bar">${MARK.replace('class="mark"', 'class="mark k-bar-logo"')}<div class="mtitle k-title" id="mtitle"`);
+    .replace(/(<div class="overlay apptab" id="ov"><div class="modal mmodal"[^>]*>)<div class="mhead"><div class="mtitle" id="mtitle"/, (m, a) => `${a}<div class="mhead k-bar">${MARK.replace('class="mark"', 'class="mark k-bar-logo"')}<div class="mtitle k-title" id="mtitle"`));
   function deEmoji(html) {
     return String(html).split(/(<textarea\b[^>]*>[\s\S]*?<\/textarea>)/).map((part, i) => (i % 2 ? part
       : kitClasses(part).replace(ORE, "$1").replace(ERE, (m, open, e) => (chrome(open) ? `${open}${ic(EMOJI[e] || EMOJI[e.replace(/\uFE0F/g, "")] || "note", 20, "ie")}` : m))
@@ -662,7 +673,9 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const chipRow = all.length ? `<div class="alogf${K ? " k-chips" : ""}" role="group" aria-label="Show">${chips.map(([k, label]) => `<button class="fc${K ? " k-chip" : ""}" data-alogf="${k}" aria-pressed="${k === f}">${esc(label)}</button>`).join("")}</div>` : "";
     // (with the shared kit: each entry is a kit row in one card per day, its kind's icon first and no date: the heading says it)
     const rows = (items) => (K ? items.map((l) => K.logRow(card._logList(F, [l], { tanksById: m.tanksById }), ic(KIND_ICON[l._d.type] || "note", 22))).join("") : card._logList(F, items, { tanksById: m.tanksById }));
-    const body = !all.length ? `<div class="muted" style="padding:8px 4px">Nothing Logged Yet. Water changes, tests, feedings and everything else you log show here, newest first.</div>`
+    const live0 = (m.tanks || []).filter((t) => !t.archived && !t.planned && !t.broken);
+    const body = !all.length ? (K ? K.empty({ pic: ic("log", 36), title: "Nothing Logged Yet", text: "Water changes, tests, feedings and everything else you log show here, newest first.", acts: live0.length ? `<button class="k-btn pri" id="applogfirst">${ic("plus", 20)}Log Something</button>` : "" })
+      : `<div class="muted" style="padding:8px 4px">Nothing Logged Yet. Water changes, tests, feedings and everything else you log show here, newest first.</div>`)
       : days.map((g) => `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2">${esc(g.d)}</div><div class="alog${K ? " k-group" : ""}">${rows(g.items)}</div>`).join("")
         + (list.length > n ? `<button class="primary alt" id="applogmore" style="width:100%;margin-top:12px">Show More (${list.length - n} Older)</button>` : "");
     const live = (m.tanks || []).filter((t) => !t.archived && !t.planned && !t.broken);
@@ -714,8 +727,11 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
         const sched = live.some((t) => +t.wcDays > 0 || +t.testDays > 0 || +t.feedDays > 0 || (t.gear || []).some((g) => +g.every > 0) || (Array.isArray(t.doses) && t.doses.length));
         return live.length && !sched ? `<div class="tempty">${ic("check")}<b>Nothing Scheduled Yet</b>Set how often you change water in a tank's Edit Tank → Schedules, and it shows here when it's due.</div>`
           : `<div class="tempty">${ic("check")}<b>All Caught Up</b>Nothing is due in the next week.</div>`; })() + hlSec
-      : `${total ? `<div class="prog"><div class="bar" role="progressbar" aria-label="Done Today" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${doneN}" aria-valuetext="${doneN} Of ${total} Done"><i style="width:${total ? Math.round((100 * doneN) / total) : 0}%"></i></div><span>${doneN} Of ${total} Done</span></div>` : `<div class="tempty" style="margin-top:8px">${ic("check")}<b>Nothing Due Today</b></div>`}
+      : `${total ? `<div class="prog"><div class="bar" role="progressbar" aria-label="Done Today" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${doneN}" aria-valuetext="${doneN} Of ${total} Done"><i style="width:${total ? Math.round((100 * doneN) / total) : 0}%"></i></div><span>${doneN} Of ${total} Done</span></div>` : K ? K.empty({ pic: ic("check", 36), title: "Nothing Due Today", text: "What's coming up this week is below.", cls: "tempty" }) : `<div class="tempty" style="margin-top:8px">${ic("check")}<b>Nothing Due Today</b></div>`}
         ${grp("Due Now", listHtml(dueNow), "tdue")}${grp("Feeding", listHtml(feeding), "tfeed")}${hlSec}${grp("Done Today", d.done.map(doneHtml).join(""), "tdone")}
+        const logBtn = live.length ? `<button class="k-btn pri" id="todayfirst">${ic("plus", 20)}Log Something</button>` : "";
+        if (K) return live.length && !sched ? K.empty({ pic: ic("today", 36), title: "Nothing Scheduled Yet", text: "Set how often you change water in a tank's Edit Tank → Schedules, and it shows here when it's due.", acts: logBtn, cls: "tempty" })
+          : K.empty({ pic: ic("check", 36), title: "All Caught Up", text: "Nothing is due in the next week.", acts: logBtn, cls: "tempty" });
         ${!pro && d.due.some((r) => !r.open) ? `<div class="todayfoot"><button class="primary alt" id="todaypro">${ic("star", 20)}Log These From Here With Siphon Pro</button></div>` : ""}
         ${grp("Upcoming", upcoming, "tup")}`;
     // supplies running low: one quiet line, each name opens its supply
@@ -1186,6 +1202,23 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const pg = W.APPKIT && r.querySelector(".overlay > .modal.tpage"); if (!pg) return;
     pg.querySelectorAll(".tpanel .sect").forEach((h) => h.classList.add("k-sect"));
     pg.querySelectorAll(".tpanel .lcard").forEach((g) => { g.classList.add("k-group"); g.querySelectorAll(":scope > .kv").forEach((x) => x.classList.add("k-kv")); });
+  // the welcome (no tanks yet: every tab shows it) as the kit's empty state: the Siphon mark as its picture, the title, the
+  // line, Set Up My First Tank as the primary pill, Explore With A Sample Tank tonal, the links as text buttons (step 11)
+  function kitWelcome(card, r) {
+    if (!W.APPKIT) return;
+    r.querySelectorAll(".first:not(.k-empty)").forEach((w) => {
+      w.classList.add("k-empty");
+      const pic = document.createElement("span"); pic.className = "k-empty-pic k-logo"; pic.setAttribute("aria-hidden", "true"); pic.innerHTML = MARK;
+      const t = w.querySelector(":scope > .big"), p = w.querySelector(":scope > .onblead, :scope > .muted");
+      if (t) t.classList.add("k-empty-t"); if (p) p.classList.add("k-empty-p");
+      const acts = document.createElement("div"); acts.className = "k-empty-acts";
+      [...w.children].filter((c) => c !== t && c !== p).forEach((c) => acts.appendChild(c));
+      w.prepend(pic); w.appendChild(acts);
+      acts.querySelectorAll("button.link").forEach((b) => b.classList.add("k-btn", "text"));
+    });
+    // (an empty page's Log Something: the page's own + Log)
+    [["applogfirst", "appfab"], ["todayfirst", "appfab"]].forEach(([a, b]) => r.getElementById(a)?.addEventListener("click", () => (r.getElementById(b) || r.querySelector(".xfab"))?.click()));
+  }
     // (rows the card draws straight on the page, Equipment's: one kit group per run of them)
     pg.querySelectorAll(".tpanel > .kv:not(.k-kv)").forEach((x) => {
       if (x.previousElementSibling && x.previousElementSibling.classList.contains("k-group") && x.previousElementSibling.dataset.krun) { x.previousElementSibling.appendChild(x); x.classList.add("k-kv"); return; }
@@ -1236,6 +1269,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       card._render(); card._appFocus = `#tanks [data-kview="${v}"]`; card._appDoFocus();
       card._toast(ok ? `✅ Showing Tanks As ${v === "cards" ? "Photo Cards" : "A List"}` : "⚠️ Couldn't Keep That Choice On This Phone");
     }));
+    kitWelcome(card, r);
     logBind(card, r, s); // (the Log tab's chips and Show More)
     // several tanks at once: the toggle, the checkboxes, Select All / Clear, Find, and the one-value form
     r.getElementById("logmulti")?.addEventListener("click", () => { s.logMulti = !s.logMulti; s.logMk = null; s.logSel = s.logMulti ? (s.logTank ? [s.logTank] : []) : s.logSel; card._render(); card._appFocus = "#logmulti"; card._appDoFocus(); });
