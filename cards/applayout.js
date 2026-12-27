@@ -141,6 +141,7 @@ button { font-family: inherit; }
 button.link, button.del, button.x, .phbtn, .infob, button.primary.small, button.link.small, .segb, .qb, .mtab, [data-msort] { min-height: 48px; min-width: 48px; }
 .x { display: grid; place-items: center; padding: 0; width: 48px; height: 48px; border-radius: 24px; color: var(--a-tx) !important; }
 .muted, .tsub, .kv span:first-child, .msub { color: var(--a-mu); }
+/* the plain Due First line keeps the text color (the label rule above matched it too; R8) */ .kv span.duebig { color: inherit; }
 .small { font-size: var(--fs-c); }
 button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--a-ac); outline-offset: 2px; }
 .sect { color: var(--a-tx); letter-spacing: 0; text-transform: none; font-size: var(--fs-l); font-weight: 600; margin: var(--sp5) 4px var(--sp2); }

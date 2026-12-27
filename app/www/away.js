@@ -89,8 +89,17 @@
   // a tank's new `away` list: its trips without `id`, plus rec when it covers the tank; trips over a year old dropped
   function listFor(rawAway, id, rec, covers, d) {
     const old = (Array.isArray(rawAway) ? rawAway : []).filter((x) => obj(x));
-    let next = old.filter((x) => String(x.id) !== String(id) && !(isDate(x.to) && x.to < addDays(d, -KEEP_DAYS)));
-    if (rec && covers) next.push(rec);
+    // an edited trip stays where it was in the list and keeps the fields this form doesn't write; a note the form showed cut
+    // (over NOTE_MAX, or with spaces around it) and left as it was stays exactly as saved (R8: a no-change save writes nothing)
+    const was = old.find((x) => String(x.id) === String(id));
+    const mergeRec = (x) => {
+      const m = { ...x, ...rec };
+      if (!rec.note) delete m.note; if (!rec.room) delete m.room;
+      if (typeof x.note === "string" && x.note.trim().slice(0, NOTE_MAX) === (rec.note || "") && (rec.note || x.note === "")) m.note = x.note;
+      return m;
+    };
+    let next = old.filter((x) => (rec && covers && x === was) || (String(x.id) !== String(id) && !(isDate(x.to) && x.to < addDays(d, -KEEP_DAYS)))).map((x) => (x === was ? mergeRec(x) : x));
+    if (rec && covers && !was) next.push(rec);
     if (next.length > KEEP) next = next.slice(next.length - KEEP);
     return next;
   }
@@ -226,7 +235,7 @@
     const rec = { id: id || newId(), from: c.from, to: c.to, ...(c.note ? { note: c.note } : {}), ...(room ? { room: true } : {}) };
     const r = await write(card, rec.id, rec, ids);
     if (!r.ok) { card._toast(`⚠️ Not Saved: ${r.error}`); card._render(); return false; }
-    if (r.none) { card._toast("✅ Nothing To Change"); return true; }
+    if (r.none) { card._toast("No Changes"); return true; }
     undoToast(card, `✅ Away Dates Saved: ${span(rec.from, rec.to)}`, undoWith(card, r.before, id ? "↩️ Undone: Trip Back As It Was" : "↩️ Undone: Trip Removed"));
     card._render();
     return rec;
@@ -431,6 +440,8 @@
       const n = ld.call(this, t, next, on); if (!n) return 0;
       try { const all = (this._model().awayAll) || []; const mine = t && t.id ? forTank(all, t.id) : t ? [] : all.filter((x) => x.room); return mine.length ? lateDays(next, on || today(), ranges(mine)) : n; } catch (e) { return n; }
     };
+    // a trip on today for this tank (null: a Whole Room trip, Room Equipment): its rows due now say "With The Sitter" (R8)
+    C.prototype._awaySitter = function (t) { try { const all = (this._model().awayAll) || []; return !!onDay(t && t.id ? forTank(all, t.id) : all.filter((x) => x.room), today()); } catch (e) { return false; } };
     const wr = C.prototype._widgetRowsCalc;
     C.prototype._widgetRowsCalc = function (on, opts) { const rows = wr.call(this, on, opts); try { return rowsWithout(this, rows, on, opts); } catch (e) { return rows; } };
     const APP = ARC.APP;

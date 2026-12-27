@@ -33,6 +33,23 @@ for (const [file, urg] of CARDS) {
     assert.ok(win.length, `${file}: .duebig.${u} has a color rule that beats .kv span:first-child`);
   }
 }
+// the Siphon app (R8 finding 21): its style is the card's STYLE + theme, then APP.CSS (cards/applayout.js), then the extras
+// (animal-room-cards.js `_appPut`). APP.CSS re-declares `.kv span:first-child`, so in the combined style a plain `.duebig`
+// color rule must still come after the LAST label rule with at least its specificity, and each urgency color must beat it
+{
+  const card = read("cards/animal-room-cards.js"), lay = read("cards/applayout.js");
+  const put = card.match(/this\._appPut\(`\$\{STYLE\}\$\{this\.THEME \|\| ""\}\$\{APP\.CSS\}/);
+  assert.ok(put, "the app's style order is STYLE, theme, APP.CSS (animal-room-cards.js _appPut)");
+  const appCss = lay.slice(lay.indexOf("const CSS = `"));
+  const css = `${card}\n/*APP*/\n${appCss.slice(0, appCss.indexOf("`;"))}`;
+  const R = rules(css), labels = R.filter((r) => r.sel === ".kv span:first-child" && colorOf(r));
+  const label = labels[labels.length - 1];
+  assert.ok(label && label.at > css.indexOf("/*APP*/"), "the app re-declares the label rule (the case this checks)");
+  assert.ok(R.some((r) => /^\.kv span\.duebig$/.test(r.sel) && colorOf(r) && cmp(spec(r.sel), spec(label.sel)) >= 0 && r.at > label.at), "app: the plain due line isn't muted by APP.CSS's label rule");
+  for (const u of ["warnc", "neg"]) assert.ok(R.some((r) => new RegExp(`^\\.kv span\\.duebig\\.${u}$`).test(r.sel) && colorOf(r) && cmp(spec(r.sel), spec(label.sel)) > 0), `app: .duebig.${u} still beats the label rule`);
+  // and nothing later in APP.CSS sets a color on the plain due line that would mute it again
+  assert.ok(!R.some((r) => r.at > label.at && /duebig/.test(r.sel) && colorOf(r) && !/inherit/.test(colorOf(r)) && !/\.duebig\.[\w-]/.test(r.sel)), "app: no later rule colors the plain due line");
+}
 // Corkbark app: .tdue sits in its own div (no muting rule over it); bigger and bold, and the colors are the plain classes
 {
   const R = rules(read("apps/reptile/www/styles.css"));

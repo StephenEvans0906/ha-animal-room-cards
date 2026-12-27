@@ -85,6 +85,7 @@
     return readArg(+s, kind, label);
   };
   // test results a kit can't give (the card's WP_RANGE): refused
+  const UNIT_RE = /^\p{L}[\p{L}\d _/.-]{0,19}$/u;
   const P_RANGE = { ph: [0, 14], temp: [32, 120], gh: [0, 50], kh: [0, 50], nh3: [0, 20], no2: [0, 20], no3: [0, 500], po4: [0, 500], tds: [0, 5000] };
   const P_LABEL = { temp: "Temp", ph: "pH", gh: "GH", kh: "KH", nh3: "Ammonia", no2: "Nitrite", no3: "Nitrate", po4: "Phosphate", tds: "TDS" };
   // fish_log's numbers, read and checked; { a } with the numbers as numbers, or { err }
@@ -112,6 +113,8 @@
     if (isObj(a.extra)) {
       const x = { ...a.extra };
       if ("unit" in x && typeof x.unit === "string" && !x.unit.trim()) delete x.unit;
+      // (a unit is a word, as the dose row's: "mL", "drops"; "🐟" or "123" is refused, R8)
+      if (given(x.unit) && !UNIT_RE.test(str(x.unit).trim())) return { err: "Unit Must Be A Word (Like mL Or Drops)" };
       if (given(x.fee)) { const r = readArg(x.fee, "money", "Fees"); if (r.err) return { err: r.err }; x.fee = r.v; }
       if (given(x.days)) { const r = readArg(x.days, ty === "treat" ? "days1" : "days", "Days"); if (r.err) return { err: r.err }; x.days = r.v; }
       if (given(x.cause) && !CAUSES.includes(str(x.cause).trim().toLowerCase())) return { err: `Cause Must Be One Of: ${CAUSES.join(", ")}` };
@@ -196,6 +199,8 @@
       if (!cleanName(x.what)) return "A Dose Row Needs A Product";
       if (given(x.amount) && x.amount !== o.amount && !had("doses", "amount", x.amount)) { const r = readArg(x.amount, "amount", `Dose Amount For ${nm}`); if (r.err) return r.err; if (!(r.v > 0)) return `Dose Amount For ${nm} Must Be More Than 0`; }
       if (given(x.every) && x.every !== o.every && !had("doses", "every", x.every) && !okEvery(x.every)) return `Every (Days) For ${nm} Must Be 0 To 3,650`;
+      // (a unit is a word: "mL", "drops", an older "scoop"; "🐟" or "123" isn't one, R8)
+      if (given(x.unit) && x.unit !== o.unit && !had("doses", "unit", x.unit) && !UNIT_RE.test(str(x.unit).trim())) return `Unit For ${nm} Must Be A Word (Like mL Or Drops)`;
     }
     for (const x of fresh("equipmentList")) {
       if (!isObj(x)) continue;
@@ -231,6 +236,42 @@
     for (const x of fresh("plants2")) if (!isObj(x) || x.id == null || str(x.id).trim() === "" || !cleanName(x.name)) return "Each Plant Needs An Id And A Name";
     return "";
   };
+  // Seasonal Schedules (seasons) and Away Dates (away) in the shapes the card reads (R8; the card's SEASON and app/www/away.js):
+  // only a rule or trip this call changes is checked, so one saved before in an older shape still goes back on an Undo
+  const SEASON_KEY = /^(wc|feed|test|top|(gear|dose):\S(.*\S)?)$/;
+  const monthsOk = (a) => Array.isArray(a) && a.length > 0 && a.every((m) => String(m).trim() !== "" && Number.isInteger(+m) && m >= 1 && m <= 12);
+  const checkSeasons = (ch, old) => {
+    const S = ch.seasons; if (!("seasons" in ch) || S === null || S === "") return "";
+    if (!isObj(S)) return "Seasons Must Be A Set Of Rules";
+    const was = isObj(old) && isObj(old.seasons) ? old.seasons : {};
+    for (const [k, r] of Object.entries(S)) {
+      if (JSON.stringify(r) === JSON.stringify(was[k])) continue;
+      // (a gear / dose key is the card's name key: "gear:Winter Filters" should be "gear:winter filter")
+      const q = `Season Key "${k.slice(0, 40)}"`, g = /^(gear|dose):/.test(k) && k.slice(0, 5) + cardKey(k.slice(5));
+      if (!SEASON_KEY.test(k)) return `${q} Must Be wc, feed, test, top, gear:<name> Or dose:<name>`;
+      if (g && g !== k) return `${q} Should Be "${g}"`;
+      if (r === null) continue;
+      const a = isObj(r) ? r.alt : 0, ev = a && +a.every;
+      if (!isObj(r) || (r.on !== undefined && !monthsOk(r.on)) || (a != null && (!isObj(a) || !monthsOk(a.m)))) return `Months For ${k} Must Be 1 To 12`;
+      if (a && !(Number.isInteger(ev) && ev >= 1 && ev <= 3650)) return `Every (Days) For ${k} Must Be 1 To 3,650`;
+    }
+    return "";
+  };
+  const checkAway = (ch, old) => {
+    if (!("away" in ch) || ch.away === null) return "";
+    if (!Array.isArray(ch.away)) return "Away Must Be A List Of Trips";
+    const prev = isObj(old) && Array.isArray(old.away) ? old.away : [], was = new Set(prev.map((x) => JSON.stringify(x))), ymd = (v) => /^\d{4}-\d\d-\d\d$/.test(str(v)) && realDay(v);
+    for (const x of ch.away) { // (each tank keeps its own copy: {id, from, to, note?, room?})
+      if (was.has(JSON.stringify(x))) continue;
+      if (!isObj(x) || !given(x.id)) return "Each Trip Needs An Id";
+      if (!ymd(x.from) || !ymd(x.to)) return "A Trip's From And To Must Be Dates (YYYY-MM-DD)";
+      if (x.to < x.from) return "A Trip's Back Date Is Before Its Leave Date";
+      if (x.room !== undefined && typeof x.room !== "boolean") return "A Trip's Room Must Be True Or False";
+      const o = prev.find((y) => isObj(y) && str(y.id) === str(x.id)) || {};
+      if (x.note !== undefined && x.note !== o.note && !(typeof x.note === "string" && x.note.length <= 140)) return "A Trip's Note Can Be Up To 140 Characters";
+    }
+    return "";
+  };
   // fish_tank_update: only the fields this call changes are checked, so a record's older text ("7 days") still saves
   const TANK_NUMS = { volume: ["size", "Volume"], dimL: ["size", "Length"], dimW: ["size", "Width"], dimH: ["size", "Height"], wcDays: ["days", "Water Change Every"], testDays: ["days", "Test Every"], topDays: ["days", "Top Off Every"], feedDays: ["days", "Feed Every"] };
   const checkTankChanges = (ch, old, today) => {
@@ -255,6 +296,8 @@
     // yes / no fields take true or false only ("yes", "abc" are refused; R7)
     for (const [k, label] of [["archived", "Archived"], ["quarantine", "Quarantine Tank"], ["planned", "Planned"], ["maintExact", "Keep Exact Date"]]) if (changed(k) && typeof out[k] !== "boolean") return { err: `${label} Must Be True Or False` };
     { const e = checkRows(out, old, today); if (e) return { err: e }; }
+    { const e = checkSeasons(out, old); if (e) return { err: e }; }
+    { const e = checkAway(out, old); if (e) return { err: e }; }
     return { ch: out };
   };
   const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -307,6 +350,10 @@
   // a name with zero-width characters and outer spaces removed ("" = nothing a person can see)
   const cleanName = (x) => str(x).replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "").trim();
   const nameKey = (x) => str(x).trim().toLowerCase();
+  // the card's own name key (ARC.nameKey, cards/shared.js): case, punctuation, spacing and plurals taken out ("Winter Ferts" =
+  // "winter fert"). Seasonal Schedules keys (gear:<key>, dose:<key>) and a dose's entries are matched with it, as the card
+  // does (R8). Without the page (Node tests): trimmed and lower case.
+  const cardKey = (n) => (typeof self !== "undefined" && self.ARC && self.ARC.nameKey ? self.ARC.nameKey(n) : nameKey(n));
   // the looser key (as cards/shared.js nameKey): case, punctuation, spacing and simple plurals taken out ("Guppies" = "guppy")
   const lkey = (x) => {
     const raw = str(x).toLowerCase();
@@ -625,17 +672,21 @@
     const merged = { ...old, ...ch, id: hasId ? old.id : makeTankId(tankItems, newname, now), name: newname, updated: now, v: DATA_VERSION };
     // a gear piece renamed in Edit Tank (renamedFrom, not stored): its Filter Clean entries on this tank take the new name (what,
     // the summary and the fx.gear key), in the same save, so its dates, Undo and Delete still find it
-    const logOps = [];
+    const logOps = [], seaMv = []; // (seaMv: Seasonal Schedules keys a rename moves, [from, to])
+    // rows sent with renamedFrom (not stored): ren gets old key → new name; an entry's update keeps its summary in step
+    const unRen = (arr, f, ren, k) => arr.map((g) => {
+      if (!isObj(g) || !Object.prototype.hasOwnProperty.call(g, "renamedFrom")) return g;
+      const { renamedFrom: r, ...x } = g;
+      if (given(r) && k(r) && k(r) !== k(x[f])) ren.set(k(r), str(x[f]));
+      return x;
+    });
+    const renOp = (li, o, to, o2) => { const sm = to ? str(li.summary).split(" · ").map((p) => (p === str(o.what) ? to : p)).join(" · ") : null; return { op: "update", list: "log", uid: li.uid, ...(sm && sm !== str(li.summary) ? { rename: sm } : {}), description: JSON.stringify(o2) }; };
     if (Array.isArray(ch.equipmentList)) {
       const ren = new Map();
-      merged.equipmentList = ch.equipmentList.map((g) => {
-        if (!isObj(g) || !Object.prototype.hasOwnProperty.call(g, "renamedFrom")) return g;
-        const { renamedFrom, ...x } = g;
-        if (given(renamedFrom) && str(renamedFrom) !== str(x.name)) ren.set(str(renamedFrom), str(x.name));
-        return x;
-      });
+      merged.equipmentList = unRen(ch.equipmentList, "name", ren, str);
       // (not when the old name is still a piece here: its entries stay its own)
       for (const k of [...ren.keys()]) if (merged.equipmentList.some((x) => isObj(x) && str(x.name) === k)) ren.delete(k);
+      for (const [k, to] of ren) seaMv.push([`gear:${cardKey(k)}`, `gear:${cardKey(to)}`]);
       if (ren.size) for (const li of items(lists, "log")) {
         const o = parse(li.description);
         if (!isObj(o) || o.type !== "filter" || !onTank(o, old.id)) continue;
@@ -645,9 +696,28 @@
         const o2 = { ...o, updated: now };
         if (to) o2.what = to;
         if (gk.length) { const g = {}; for (const [k, v] of Object.entries(g0)) g[ren.has(k) ? ren.get(k) : k] = v; o2.fx = { ...o.fx, gear: g }; }
-        const sm = to ? str(li.summary).split(" · ").map((p) => (p === str(o.what) ? to : p)).join(" · ") : null;
-        logOps.push({ op: "update", list: "log", uid: li.uid, ...(sm && sm !== str(li.summary) ? { rename: sm } : {}), description: JSON.stringify(o2) });
+        logOps.push(renOp(li, o, to, o2));
       }
+    }
+    // a Regular Dose renamed in Edit Tank (renamedFrom, not stored; R8): its Dose entries on this tank take the new name (what and
+    // the summary), so its last dose and schedule still count, as a gear piece's Filter Clean entries do
+    const doseRen = new Map();
+    if (Array.isArray(ch.doses)) {
+      merged.doses = unRen(ch.doses, "what", doseRen, cardKey);
+      // (not when a dose of the old name is still here: its entries stay its own)
+      for (const k of [...doseRen.keys()]) if (merged.doses.some((x) => isObj(x) && cardKey(x.what) === k)) doseRen.delete(k);
+      if (doseRen.size) for (const li of items(lists, "log")) {
+        const o = parse(li.description), to = isObj(o) && o.type === "dose" && onTank(o, old.id) && doseRen.get(cardKey(o.what));
+        if (to) logOps.push(renOp(li, o, to, { ...o, what: to, updated: now }));
+      }
+    }
+    // a renamed gear piece or dose keeps its Seasonal Schedules rule (seasons gear:<name key> / dose:<name key>; R8), unless this
+    // call sets the rules itself or a rule is already saved under the new name
+    if (!("seasons" in ch) && isObj(old.seasons)) {
+      for (const [k, to] of doseRen) seaMv.push([`dose:${k}`, `dose:${cardKey(to)}`]);
+      const sea = { ...old.seasons }; let moved = false;
+      for (const [a0, b0] of seaMv) if (a0 !== b0 && sea[a0] !== undefined && sea[b0] === undefined) { sea[b0] = sea[a0]; delete sea[a0]; moved = true; }
+      if (moved) merged.seasons = sea;
     }
     // livestock rows sent by a form keep their baseline (by name); a row typed new starts from what was typed
     if (Array.isArray(ch.livestock)) {

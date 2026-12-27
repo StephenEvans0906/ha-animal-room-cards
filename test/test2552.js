@@ -40,7 +40,7 @@ const onTrip = (p, from, to) => (p.days || []).filter((d) => d.date >= from && d
     const tk = await h.tanksText();
     assert.ok(!lateWords.test(tk), `Tanks: nothing Overdue (${(tk.match(/.{0,60}(Overdue|Late).{0,30}/g) || []).join(" | ")})`);
     assert.strictEqual(h.RA(".due.lv-late").length, 0, "no tank drawn red");
-    const sup = await h.suppliesText(); assert.ok(/RO\/DI Unit.{0,40}Due Today/.test(sup), "Room Equipment: Due Today, not Overdue");
+    const sup = await h.suppliesText(); assert.ok(/RO\/DI Unit.{0,40}With The Sitter/.test(sup), "Room Equipment: With The Sitter, not Overdue");
     for (const t of c._model().tanks.filter((x) => !x.archived && x.awayNow)) {
       c._state.open = t.uid; await h.render();
       const pg = h.sq((h.R("#ov") || {}).textContent || "");

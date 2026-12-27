@@ -448,7 +448,9 @@
     else s = s.replace(/(\d),(\d{3})(?!\d)/g, "$1$2");
     const range = /^(-?\d*\.?\d+)\s*(?:-|–|to)\s*(\d*\.?\d+)/i.exec(s);
     if (range) return { v: round((+range[1] + +range[2]) / 2, 4), range: true };
-    const m = /^-?\d*\.?\d+(e-?\d+)?/i.exec(s);
+    // (an exponent, "1e3", isn't read: every form refuses it, R8)
+    if (/^-?\d*\.?\d+\s*e[-+]?\d/i.test(s)) return { err: true };
+    const m = /^-?\d*\.?\d+/.exec(s);
     if (!m) return { err: true };
     const rest = s.slice(m[0].length).trim();
     const rest2 = rest.replace(/\([^)]*\)|\[[^\]]*\]/g, "").trim(); // "0 ppm (yellow)"
@@ -801,7 +803,9 @@
       // read as decimals ("0,25") with no "7.2" and no thousands ("1,200") in it. readValue only reads a comma as a
       // decimal point when the cell has one ("1.025" stays 1.025)
       const dcCol = {};
-      for (const c of cols) { const withC = c.vals.filter((v) => /\d,\d/.test(v)); dcCol[c.i] = !!an.dc || (withC.length > 0 && withC.every((v) => /^[<>~]?\s*\d+,\d{1,2}(\s*[a-z%°]*)?$/i.test(v)) && !c.vals.some((v) => /^\d+\.\d+/.test(v))); }
+      // (a money sign in front, "€12,50", is left out of the check: a Price column follows the same rule, R8)
+      const noCur = (v) => String(v).replace(/^\s*[$£€]\s*/, "");
+      for (const c of cols) { const vals = c.vals.map(noCur), withC = vals.filter((v) => /\d,\d/.test(v)); dcCol[c.i] = !!an.dc || (withC.length > 0 && withC.every((v) => /^[<>~]?\s*\d+,\d{1,2}(\s*[a-z%°]*)?$/i.test(v)) && !vals.some((v) => /^\d+\.\d+/.test(v))); }
       const dIdx = col("date"), tIdx = col("time"), tankIdx = col("tank");
       const dVals = dIdx >= 0 ? an.cols[mapping.indexOf("date")].vals : [];
       const order = answers.dates || (dIdx >= 0 ? dateOrder(dVals).order : "mdy");
@@ -838,7 +842,7 @@
         const rowNo = `${prefix(part)}${r + 1}`;
         out.rows++;
         const skip = (reason) => out.skipped.push({ row: rowNo, reason });
-        const problem = (c, v, why) => out.problems.push({ row: rowNo, reason: `${c} "${str(v).slice(0, 20)}" ${why} (Left Out)` });
+        const problem = (c, v, why, left) => out.problems.push({ row: rowNo, reason: `${c} "${str(v).slice(0, 20)}" ${why} (${left || "Left Out"})` });
         // tank (a blank cell repeats the one above: sheets often leave repeats blank)
         let tankLabel = sectionTank || fixedTank;
         if (tankIdx >= 0) { const v = str(cells[tankIdx]).trim(); if (v) lastTank = v; tankLabel = v || lastTank; }
@@ -861,12 +865,15 @@
           } else if (lastDate) { date = lastDate.date; time = lastDate.time; }
         }
         if (sDate) date = sDate;
-        if (tIdx >= 0 && str(cells[tIdx]).trim()) { const tm = readTime(cells[tIdx]); if (tm != null) time = tm; }
+        // (a Time cell that can't be read is listed, never dropped without a word: R8)
+        let badTime = null;
+        if (tIdx >= 0 && str(cells[tIdx]).trim()) { const tm = readTime(cells[tIdx]); if (tm != null) time = tm; else badTime = cells[tIdx]; }
         if (dIdx >= 0 && str(cells[dIdx]).trim()) lastDate = { date, time };
         const valuesFilled = cols.some((c) => c.i !== dIdx && c.i !== tIdx && c.i !== tankIdx && c.to !== "skip" && str(cells[c.i]).trim());
         if (!valuesFilled) { out.empty++; continue; } // a date with nothing else: a template row not filled in yet
         if (date && date > tomorrow) { skip(`Date Is In The Future (${fmtDate(date)})`); continue; }
         if (date && date < "1990-01-01") { skip(`Date Is Before 1990 (${fmtDate(date)})`); continue; }
+        if (badTime != null) problem("Time", badTime, "Isn't A Time", "Saved Without A Time");
         const notes = [];
         const noteCols = cols.filter((x) => x.to === "note");
         noteCols.forEach((c) => { const v = str(cells[c.i]).trim(); if (v) notes.push(/^(notes?|comments?|remarks|memo|journal|observations|details|description)$/i.test(normHead(c.heading)) || noteCols.length === 1 ? v : `${c.heading}: ${v}`); });
@@ -877,9 +884,12 @@
         const ic = col("item"), pc = col("price");
         if (pc >= 0 && str(cells[pc]).trim() && (ic < 0 || !str(cells[ic]).trim()) && layout !== "purchases") problem("Price", cells[pc], ic < 0 ? "Has No Item Column" : "Has No Item");
         if (layout === "purchases" || (ic >= 0 && pc >= 0 && str(cells[pc]).trim() && str(cells[ic]).trim())) {
-          const item = str(cells[ic]).trim(), pr = readValue(str(cells[pc]).replace(/[$£€]/g, ""));
+          // the Price column follows its decimal comma, as the other number columns ("12,50", "1.234,50"; R8); more than 2
+          // decimals ("$5.999") isn't a price, as in the forms (never rounded without a word)
+          const item = str(cells[ic]).trim(), prTxt = str(cells[pc]).replace(/[$£€]/g, "").trim(), pr = readValue(prTxt, dcCol[pc]);
+          const cents = pr.v != null && !pr.range && !/[.,]\d{3,}\s*$/.test(dcCol[pc] ? prTxt.replace(/\.(?=\d{3}(?!\d))/g, "") : prTxt.replace(/,(?=\d{3}(?!\d))/g, ""));
           if (!item) { skip("No Item Name"); continue; }
-          if (pr.v == null || pr.v < 0 || pr.v > 1e6) { if (layout === "purchases") { skip(`Can't Read The Price "${str(cells[pc]).slice(0, 20)}"`); continue; } problem("Price", cells[pc], "Isn't A Price"); }
+          if (pr.v == null || pr.v < 0 || pr.v > 1e6 || !cents) { const why = pr.v != null && !cents ? "Has More Than 2 Decimals" : "Isn't A Price"; if (layout === "purchases") { skip(`Can't Read The Price "${str(cells[pc]).slice(0, 20)}"`); continue; } problem("Price", cells[pc], why, "Purchase Left Out"); }
           else if (!date) { skip("No Date"); continue; }
           else {
             const qn = col("count") >= 0 ? readValue(cells[col("count")]) : { none: true };
@@ -948,7 +958,15 @@
         if (!tankLabel) { if (made.length && made.every((e) => e.kind === "expense")) { if (note) made[0].note = note; finishRow(); continue; } skip("No Tank"); continue; }
         const vals = {};
         // a Tank Size must say a size (a number above 0: "75", "40g Breeder", "24x12x16"); "abc", "🐟", "-5 gal" are listed (R6)
-        for (const c of cols) if (c.to === "size") { const raw = str(cells[c.i]).trim().slice(0, 100); if (!raw) continue; if (!okSize(raw)) { problem("Tank Size", raw, "Isn't A Size"); continue; } if (!tankRec(tankLabel).size) tankRec(tankLabel).size = raw; }
+        // a decimal comma ("1,5 gal") is saved with a point, so the card reads it (R8); a size the card's one size reader
+        // (ARC.rawTankGal, in the app) can't read is listed
+        for (const c of cols) if (c.to === "size") {
+          let raw = str(cells[c.i]).trim().slice(0, 100); if (!raw) continue;
+          if (dcCol[c.i] || !/\d,\d{3}(?!\d)/.test(raw)) raw = raw.replace(/(\d),(\d{1,2})(?!\d)/g, "$1.$2");
+          const rg = typeof self !== "undefined" && self.ARC && self.ARC.rawTankGal;
+          if (!okSize(raw) || (rg && !(rg({ size: raw }) > 0))) { problem("Tank Size", raw, "Isn't A Size"); continue; }
+          if (!tankRec(tankLabel).size) tankRec(tankLabel).size = raw;
+        }
         for (const c of cols) {
           const raw = str(cells[c.i]).trim();
           if (!raw) continue;
