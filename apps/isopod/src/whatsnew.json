@@ -1,0 +1,13 @@
+{
+ "_note": "What's New in Leaflitter (app/www/appupdate.js, copied in by scripts/build.js). Newest first. At most 3 short lines.",
+ "notes": [
+  {
+   "version": "1.0",
+   "lines": [
+    "The first version of Leaflitter. Thanks for trying it!",
+    "Track colony counts, misting, feeding, splits and sales.",
+    "A care guide for each species, kept on your phone."
+   ]
+  }
+ ]
+}

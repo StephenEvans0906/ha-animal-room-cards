@@ -34,6 +34,7 @@
     billing = W.ReptileBilling.create({ plugin: NP || null, storage: W.localStorage, ios: build.store === "ios", name: CFG.proName, freeName: `${CFG.appName} Free`, products: CFG.products, toast: (m) => toast(m), onChange: () => { render(); if (ui.sheet && ui.sheet.kind === "pro") openSheet("pro", { why: ui.sheet.why }); } });
     billing.start().catch(() => {});
   }
+  let AU = null, AUL = null; // store updates and What's New (appupdate.js, copied in by scripts/configure.js; tests 3130-3149)
   const ui = { tab: "animals", group: "all", animal: null, clutch: null, atab: "overview", more: null, logFilter: "all", logShow: 60, moneyShow: 40, sheet: null, open: null };
   const photos = Object.create(null); // id -> the cover's data URL (loaded once)
   // the photo timeline: id -> [{at, cap, cover, data}] newest first, read the first time the Photos tab needs it
@@ -466,7 +467,7 @@
     const fzs = [model.freezer.length ? model.freezer.map((f) => `${f.count} ${f.name}`).join(" · ") : FD && FD.moreSub() ? "" : "No Feeder Sizes Yet", FD ? FD.moreSub() : ""].filter(Boolean).join(" · ");
     const grp = (t, rows) => `<div class="sect" role="heading" aria-level="2">${t}</div><div class="card mlist" style="padding:0 4px">${rows}</div>`;
     // three short groups with one-line subtitles, not one 12-row list (flow review, test2401)
-    return appbar("More") + `<main>${grp("Your Room", `${item("freezer", "🧊", FD ? "Freezer & Feeders" : "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, insects…")}${BR ? item("breeding", "🥚", "Breeding", BR.moreSub()) : ""}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}`)}${grp("Guides & Printouts", `${item("guide", "📖", "Care Guide", "Temps and prey size for 333 species")}${item("outage", "🔦", "Power Outage", "What to do when the heat goes off")}${item("sitter", "📋", "Pet Sitter Sheet", "A care plan to print or send")}${LB() ? item("labels", "🔖", "Enclosure Labels", "QR labels that open each animal") : ""}`)}${grp("App", `${/*@test*/LINK && LINK.isOwner() ? item("sync", "🏠", esc(LINK.title), LINK.summary()) : /*@end-test*/""}${item("settings", "⚙️", "Settings", "Maintenance days, payday, reminders")}${item("backup", "💾", "Backup & Restore", "Backups, spreadsheets, imports")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : realAnimals().length ? `Free: Up To ${Gate.limit} Active Animals${model.active.filter((a) => !a.sample).length > Gate.limit ? ` · You Have ${model.active.filter((a) => !a.sample).length}` : ""}` : "Restore A Purchase Or See What Pro Adds")}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}`)}<div class="sect" role="heading" aria-level="2">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${x.url ? `<span class="sbadge">Google Play ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? (/*@test*/!storeBuild() ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : /*@end-test*/`Version 1.0 · Build ${esc(build.number)}`) : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
+    return appbar("More") + `<main>${grp("Your Room", `${item("freezer", "🧊", FD ? "Freezer & Feeders" : "Freezer", fzs)}${item("supplies", "🧴", "Supplies", model.supplies.length ? `${model.supplies.filter((x) => x.level !== "ok").length} Low Or Out · ${model.supplies.length} In All` : "Substrate, supplements, insects…")}${BR ? item("breeding", "🥚", "Breeding", BR.moreSub()) : ""}${item("archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}`)}${grp("Guides & Printouts", `${item("guide", "📖", "Care Guide", "Temps and prey size for 333 species")}${item("outage", "🔦", "Power Outage", "What to do when the heat goes off")}${item("sitter", "📋", "Pet Sitter Sheet", "A care plan to print or send")}${LB() ? item("labels", "🔖", "Enclosure Labels", "QR labels that open each animal") : ""}`)}${grp("App", `${/*@test*/LINK && LINK.isOwner() ? item("sync", "🏠", esc(LINK.title), LINK.summary()) : /*@end-test*/""}${item("settings", "⚙️", "Settings", "Maintenance days, payday, reminders")}${item("backup", "💾", "Backup & Restore", "Backups, spreadsheets, imports")}${item("pro", "⭐", CFG.proName, Gate.isPro() ? "Unlocked" : realAnimals().length ? `Free: Up To ${Gate.limit} Active Animals${model.active.filter((a) => !a.sample).length > Gate.limit ? ` · You Have ${model.active.filter((a) => !a.sample).length}` : ""}` : "Restore A Purchase Or See What Pro Adds")}${item("feedback", "✉️", "Send Feedback", "Ideas, problems, questions")}${W.AppUpdate ? `<button type="button" data-act="whatsnew"><span class="mi" aria-hidden="true">✨</span><span class="mt">What's New<span class="ms">Notes for recent versions</span></span><span class="chev" aria-hidden="true">›</span></button>` : ""}`)}<div class="sect" role="heading" aria-level="2">More From One More Tank Studio</div><div class="card mlist studio" style="padding:0 4px">${STUDIO.map((x) => `<button type="button" data-act="studio" data-id="${x.id}"><img class="sicon" src="${x.icon}" alt="" aria-hidden="true"><span class="mt">${esc(x.name)}<span class="ms">${esc(x.what)}</span></span>${x.url ? `<span class="sbadge">Google Play ›</span>` : `<span class="sbadge soon">Coming Soon</span>`}</button>`).join("")}</div><div class="foot"><div>${esc(CFG.appName)} by ${esc(CFG.developer || "One More Tank Studio")}</div><button type="button" data-act="buildline">${build ? (/*@test*/!storeBuild() ? `Test Build ${esc(build.number)} · ${esc(String(build.commit || "").slice(0, 7))}` : /*@end-test*/`Version 1.0 · Build ${esc(build.number)}`) : "Version 1.0"}</button><div>Your data stays on this phone.</div></div></main>`;
   }
   // the studio's other apps (a store link once one ships; until then "Coming Soon")
   const STUDIO = [
@@ -2316,6 +2317,7 @@
       case "gstep": chartStep(el); break;
       case "agroup": ui.group = el.dataset.g; render(); break;
       case "studio": openStudio(id); break;
+      case "whatsnew": if (!AUL) startUpdates(); if (AUL) AUL.openList().catch(() => toast("⚠️ Couldn't Open What's New")); else toast("⚠️ Couldn't Open What's New"); break;
       case "addanimal": if (!Gate.canAddActive(model)) { openSheet("pro", { why: "add" }); if (billing) billing.loadPrices().catch(() => {}); } else openSheet("animal"); break;
       case "editanimal": openSheet("animal", { id }); break;
       case "log": { const k = el.dataset.kind; if (BR && BR.openFor(k, id || ui.animal || "")) break; openSheet("log", { id: id || (ui.animal || ""), type: k && k !== "more" ? k : "feed" }); break; }
@@ -2441,6 +2443,8 @@
   D.addEventListener("keydown", (e) => { if (e.key === "Escape") back(); });
   // Android Back: Pet Sitter Sheet → sheet → animal page → More screen → Animals → leave
   function back() {
+    if (AU && AU.isBlocked()) return false; // Update Required: Back leaves the app
+    if (AUL && AUL.back()) return true; // What's New (the card or the list)
     if (W.SitterSheet && W.SitterSheet.back()) return true;
     // Back on a sheet with typing in it warns first (as a tap outside does); a second Back within 5 s throws it away
     if (ui.sheet) {
@@ -2492,6 +2496,7 @@
     try { if (location.protocol === "file:") throw 0; const r = await fetch("build.json", { cache: "no-store" }); if (r.ok) build = await r.json(); } catch (e) { build = null; }
     startBilling();
     render(); pushWidget();
+    startUpdates();
     /*@test*/loadLink();/*@end-test*/
     const C = W.Capacitor, App = C && C.Plugins && C.Plugins.App;
     if (App && App.addListener) {
@@ -2499,7 +2504,7 @@
       // a scanned Enclosure Label (corkbark://a/<id>) opens its animal, while running or from a cold start
       App.addListener("appUrlOpen", (ev) => { if (ev && ev.url) openLink(ev.url); });
       if (App.getLaunchUrl) App.getLaunchUrl().then((r) => { if (r && r.url) openLink(r.url); }).catch(() => {});
-      App.addListener("resume", () => { refresh(); render(); pushWidget(); scheduleReminders(); if (billing) billing.check("resume"); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
+      App.addListener("resume", () => { refresh(); render(); pushWidget(); scheduleReminders(); if (billing) billing.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
     }
     const LN = C && C.Plugins && C.Plugins.LocalNotifications;
     if (LN && LN.addListener) LN.addListener("localNotificationActionPerformed", () => { closeSheet(); go(() => { ui.tab = "today"; ui.animal = null; ui.more = null; }); });
@@ -2507,6 +2512,33 @@
     // the day changes at midnight: redraw so "Today" moves on
     setInterval(() => { if (model && model.today !== today()) { refresh(); render(); pushWidget(); scheduleReminders(); } }, 60000);
     W.__reptile = { /*@test*/get link() { return LINK; },/*@end-test*/ addFileBytes, openLink, saleListText, lock, hasSamples, addSamples, clearSamples, keepSamples, get billing() { return billing; }, db, ui, csvOf, openSitter, searchResults, scheduleReminders, reminderPlan, get model() { return model; }, render, refresh, importText, Gate, start, photos, tl, addPhotoUrl, beforeAfterPng };
+  }
+  // Store updates (a banner when the store has a newer version, Update Required below the minimum) and What's New,
+  // store builds only; More → What's New lists the notes on any build
+  function startUpdates() {
+    if (AUL || !W.AppUpdate) return;
+    const C = W.Capacitor, P = (C && C.Plugins) || {}, native = !!(C && C.isNativePlatform && C.isNativePlatform());
+    const ios = !!(C && C.getPlatform && C.getPlatform() === "ios");
+    let info = null;
+    AUL = W.AppUpdate.create({
+      app: "corkbark", name: CFG.appName,
+      store: () => (!native ? null : ios || (build && build.store === "ios") ? "ios" : build && build.store === "play" ? "play" : null),
+      version: async () => { if (!info && P.App && P.App.getInfo) info = await P.App.getInfo(); return info && info.version; },
+      ids: () => ({ package: (info && info.id) || CFG.appId }),
+      http: P.CapacitorHttp ? (url, ms) => P.CapacitorHttp.request({ url, method: "GET", headers: { Accept: "application/json" }, connectTimeout: ms, readTimeout: ms }) : null,
+      notes: () => fetch("whatsnew.json").then((r) => r.json()),
+      toast: (m) => toast(m),
+      open: async (url) => { W.__lastOpen = url; if (P.Browser && P.Browser.open) await P.Browser.open({ url }); else if (!W.__noDownload) W.open(url, "_system"); },
+      busy: () => !realAnimals().length || !!ui.sheet || !!($("sheethost") && $("sheethost").children.length),
+      hasData: () => realAnimals().length > 0,
+      exportData: async () => {
+        const skip = hasSamples(), text = await db.exportBackup(new Date(now()), skip ? notSample() : null);
+        const how = await shareFile(`${SLUG}-backup-${today()}.json`, text, "application/json", `${CFG.appName} Backup`);
+        return how === "shared" ? "Backup Ready: Pick Where To Keep It" : "Backup File Saved";
+      },
+      colors: { bg: "#06140a", card: "#0d2013", fg: "#f6eadb", muted: "#8ca995", accent: "#f0a344", onAccent: "#1f1004" },
+    });
+    if (native) { AU = AUL; AU.start().catch(() => {}); }
   }
   /*@test*/
   // the owner-only link: only a test build has www/link.js (scripts/configure.js); never a store or iPhone build

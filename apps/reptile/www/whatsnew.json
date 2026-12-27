@@ -1,0 +1,13 @@
+{
+ "_note": "What's New in Corkbark (app/www/appupdate.js, copied in by scripts/configure.js). Newest first. At most 3 short lines.",
+ "notes": [
+  {
+   "version": "1.0",
+   "lines": [
+    "The first version of Corkbark. Thanks for trying it!",
+    "Feedings, sheds, weights and the freezer for snakes, lizards and frogs.",
+    "A care guide for each animal, kept on your phone."
+   ]
+  }
+ ]
+}

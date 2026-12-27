@@ -495,6 +495,7 @@
     if (name === "pro") return proSheet();
     if (name === "storage") return dataSheet();
     if (name === "privacy") return privacySheet();
+    if (name === "whatsnew") { startUpdates(); return AUL ? AUL.openList().catch(() => toast("⚠️ Couldn't Open What's New")) : toast("⚠️ Couldn't Open What's New"); }
     if (name === "feedback") return feedback();
     if (name === "samples") return samples();
     if (name === "samplesclear") return clearSamples();
@@ -676,6 +677,8 @@
   // Android Back: the app's sheet, then a card popup (its own Back history), then the Log sheet / other tabs, then leave
   if (P.App && P.App.addListener) {
     P.App.addListener("backButton", (e) => {
+      if (AU && AU.isBlocked()) { if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp(); return; } // Update Required
+      if (AUL && AUL.back()) return; // What's New (the card or the list)
       // the Pet Sitter Sheet covers everything: it closes first (keeping what was typed)
       if (window.IsoSitter && IsoSitter.back()) return;
       if (sheetOpen()) { closeSheet(); return; }
@@ -687,7 +690,7 @@
       if (P.App.minimizeApp) P.App.minimizeApp(); else if (P.App.exitApp) P.App.exitApp();
     });
     P.App.addListener("appUrlOpen", (ev) => { try { openLink(ev && ev.url); } catch (e) { /* not a label link */ } });
-    P.App.addListener("resume", () => { weeklyReset(); render(); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
+    P.App.addListener("resume", () => { weeklyReset(); render(); widgetSoon(); remSoon(); if (BILL) BILL.check("resume"); if (AU) AU.check(false).catch(() => {}); /*@test*/if (LINK) LINK.resume();/*@end-test*/ });
   }
   // a new day while the app stays open: Today and the widget follow
   let day = new Date().toDateString();
@@ -702,10 +705,38 @@
     if (store.lists.tanks.some((x) => !isSampleIt(x))) pref("hintFirst", "1"); // a phone with colonies already never sees first-run hints
     startCard();
     startPhotoFiles();
+    startUpdates();
     /*@test*/loadLink();/*@end-test*/
     // opened from a bin label's QR code (leaflitter://colony/<id>): that colony
     try { const l = P.App && P.App.getLaunchUrl ? await P.App.getLaunchUrl() : null; if (l && l.url) openLink(l.url); } catch (e) { /* no launch link */ }
   })();
+  // Store updates (a banner when the store has a newer version, Update Required below the minimum) and What's New
+  // (lib/appupdate.js from app/www/appupdate.js; tests 3130-3149): store builds only; More → What's New on any build
+  let AU = null, AUL = null;
+  function startUpdates() {
+    if (AUL || !window.AppUpdate) return;
+    let ai = null;
+    const realCount = () => store.lists.tanks.filter((x) => !isSampleIt(x)).length;
+    AUL = window.AppUpdate.create({
+      app: "leaflitter", name: CFG.appName,
+      store: () => (!native || TEST ? null : IOS || (CFG.build && CFG.build.store === "ios") ? "ios" : CFG.build && CFG.build.store === "play" ? "play" : null),
+      version: async () => { if (!ai && P.App && P.App.getInfo) ai = await P.App.getInfo(); return ai && ai.version; },
+      ids: () => ({ package: (ai && ai.id) || CFG.appId }),
+      http: P.CapacitorHttp ? (url, ms) => P.CapacitorHttp.request({ url, method: "GET", headers: { Accept: "application/json" }, connectTimeout: ms, readTimeout: ms }) : null,
+      notes: () => fetch("whatsnew.json").then((r) => r.json()),
+      toast: (m) => toast(m),
+      open: async (url) => { if (P.Browser && P.Browser.open) await P.Browser.open({ url }); else (window.__openUrl || ((u) => { window.open(u, "_blank", "noopener"); }))(url); },
+      busy: () => !realCount() || sheetOpen() || !!(window.IsoSitter && IsoSitter.isOpen()) || !!(card && card._state && (card._state.open || card._state.modal)),
+      hasData: () => realCount() > 0,
+      exportData: async () => {
+        const doc = await backupFile();
+        const ok = await shareFile(`${BRAND.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-backup-${localDay()}.json`, JSON.stringify(doc, null, 1), "application/json");
+        return ok ? "Backup Ready To Save" : null;
+      },
+      colors: { bg: "#140b06", card: "#2e1f14", fg: "#e9e2cf", muted: "#b8ac98", accent: "#b9eaa0", onAccent: "#140b06" },
+    });
+    if (native && !TEST) { AU = AUL; AU.start().catch(() => {}); }
+  }
   // a bin label's link (isolabel.js): leaflitter://colony/<bin id> → that colony's page; another link is left alone
   function openLink(u) {
     const id = ARC.ISOLABEL ? ARC.ISOLABEL.idFromUrl(u) : "";
