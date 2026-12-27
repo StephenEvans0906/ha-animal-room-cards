@@ -225,3 +225,11 @@ Re-run every R8 repro (all parts and confirm/) on the R8 fix build. Release bloc
 blank must save as No Schedule, and renaming a gear piece must change only its name (Last, kind and note kept). Then hunt
 the four classes again in all three apps and the dashboard cards, the same way as R8. End with the release blockers line.
 Also say, per app, whether you'd call Corkbark and Leaflitter release ready for a Google Play closed test.
+
+## R10
+
+Re-run every R9 repro (all parts and confirm/) on the R9 fix build. Blockers first: a Reptiles card gear rename changes
+only its name (✓ since Last kept, kind/note/brand/id kept, swaps and duplicates handled like Corkbark); Corkbark Make
+Animals and Edit Animal save with older long names; Leaflitter Edit Entry never deletes untouched fields and a Category
+change can't bypass the line check. Then hunt the four classes again. End with the release blockers line and a plain
+GO / NO-GO for starting the Google Play closed test of Corkbark and of Leaflitter on this build.
