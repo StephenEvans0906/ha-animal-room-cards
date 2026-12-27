@@ -2684,7 +2684,9 @@
   const siOpen = () => !$("sheetimp").classList.contains("hidden");
   const siTitle = (x) => String(x == null ? "" : x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
   const siRec = (it) => { try { return JSON.parse(it.description) || {}; } catch (e) { return {}; } };
-  const siTanks = () => store.lists.tanks.map((it) => { const d = siRec(it); return { id: d.id, name: String(it.summary || d.name || ""), volume: d.volume, volumeUnit: d.volumeUnit, archived: !!d.archived }; }).filter((t) => t.id);
+  // (volume through the card's one size reader, so a tank saved as "75g" or "48x18x21" has its size here too)
+  const siGal = (d, name) => (window.ARC && window.ARC.rawTankGal ? window.ARC.rawTankGal(d, name) : null);
+  const siTanks = () => store.lists.tanks.map((it) => { const d = siRec(it), g = siGal(d, it.summary); return { id: d.id, name: String(it.summary || d.name || ""), volume: g != null ? +g.toFixed(1) : d.volume, volumeUnit: g != null ? "gal" : d.volumeUnit, archived: !!d.archived }; }).filter((t) => t.id);
   function siShow() {
     $("sheetimp").classList.remove("hidden");
     for (const id of ["cardview", "dataview"]) $(id).setAttribute("inert", "");
@@ -2970,7 +2972,7 @@
     let res;
     try {
       res = await lockRun(async () => {
-        const b = await SI.build(store.lists, p, map, FishLogic, { onProgress: (d, t) => prog(d, t, "Entry") });
+        const b = await SI.build(store.lists, p, map, FishLogic, { onProgress: (d, t) => prog(d, t, "Entry"), galOf: (r) => siGal(r) });
         if (!b.ok) return b;
         const t = $("si_ptext"); if (t) t.textContent = "Saving…";
         await store.applyOps(b.ops); // one journalled save: all of it, or none of it

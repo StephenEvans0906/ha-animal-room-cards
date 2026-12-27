@@ -1148,6 +1148,8 @@
   // tank) or {name, archive?} (a new one); FL: FishLogic. Returns {ok, ops, undo, made} or {ok: false, error}
   async function build(lists, p, map, FL, opts = {}) {
     const now = opts.now || Date.now();
+    // a saved tank's gallons: the app passes the card's one size reader (ARC.rawTankGal); node tests fall back to sizeGal
+    const galOf = (r) => { const g = typeof opts.galOf === "function" ? opts.galOf(r) : null; return g > 0 ? g : +r.volume > 0 ? (r.volumeUnit === "L" ? +r.volume / 3.785 : +r.volume) : sizeGal(r.size); };
     const orig = {}; const w = {};
     for (const n of ["tanks", "log", "supplies", "deleted"]) { orig[n] = new Map((lists[n] || []).map((it) => [it.uid, it])); w[n] = (lists[n] || []).slice(); }
     let seq = 0;
@@ -1172,7 +1174,7 @@
         const had = Array.isArray(r.waterParams) && r.waterParams.length ? r.waterParams : WPD;
         const add = params.filter((x) => !had.some((h) => h.k === x.k));
         // the file's Tank Size fills a tank that has no size yet (one already set is never replaced)
-        const size = t.size && !str(r.size).trim() && !(+r.volume > 0) ? { size: t.size } : {};
+        const size = t.size && !str(r.size).trim() && !(galOf(r) > 0) ? { size: t.size } : {};
         if (add.length || size.size) {
           const res = FL.fishTankUpdate(w, { tank: r.id, changes: { ...(add.length ? { waterParams: had.concat(add.map(cleanParam)) } : {}), ...size } }, { now });
           if (!res.result.ok) return { ok: false, error: res.result.error };
@@ -1209,7 +1211,7 @@
       if (e.kind === "topoff" && extra.in > 0) args.detail = ` · ${extra.in} in${extra.gal > 0 ? ` (≈${extra.gal} gal)` : ""}`;
       else if (e.kind === "topoff" && extra.gal > 0) args.detail = ` · ${extra.gal} gal`;
       // gallons changed: the percent of the tank it goes into (as Import Into says), when its volume is known
-      if (e.gal && tid) { const r = recOf(tankById(tid)), vol = +r.volume > 0 ? (r.volumeUnit === "L" ? +r.volume / 3.785 : +r.volume) : sizeGal(r.size); const pct = vol ? Math.round((e.gal / vol) * 100) : 0; if (pct >= 1 && pct <= 100) args.pct = pct; }
+      if (e.gal && tid) { const r = recOf(tankById(tid)), vol = galOf(r); const pct = vol ? Math.round((e.gal / vol) * 100) : 0; if (pct >= 1 && pct <= 100) args.pct = pct; }
       const ms = nextStamp();
       let res;
       if (e.liveRow) {

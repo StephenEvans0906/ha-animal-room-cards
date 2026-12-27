@@ -60,6 +60,12 @@ Store the number you read (as a number, not the text). "$12" stores 12, "30%" st
 - `started`, when it changes and isn't blank: a real `YYYY-MM-DD` date, or older free text that has a year in it
   ("12/26/2025", "2025", "Spring 2024"). Otherwise refuse: `"Started Must Be A Date (YYYY-MM-DD)"`.
 
+- A tank with no `id` (saved long ago, or by hand) gets one on its next update, the same way a new tank does: from
+  its name, lowercase, every run of other characters made one "-", no "-" at either end ("Black Rose" → `black-rose`;
+  a name with no a-z or 0-9 gets `tank-<time in base 36>`), and "-2", "-3"… added when another tank has that id
+  (ignoring case). Keep an id that's already there. Without one, every entry for that tank lands in "General".
+  (The app does this in `makeTankId`, `app/www/fishlogic.js`.)
+
 ## Check it
 
 Run each of these against a test tank (or with the script's check mode if it has one) and tell me the result:
@@ -76,6 +82,7 @@ Run each of these against a test tank (or with the script's check mode if it has
 | fish_tank_update `changes: {volume: "75g"}` | refused, "Volume Must Be A Number" |
 | fish_tank_update `changes: {wcDays: "weekly"}` | refused, "Water Change Every Must Be A Whole Number" |
 | fish_tank_update on a tank with `wcDays: "7 days"`, `changes: {notes: "x"}` | ok, `wcDays` still "7 days" |
+| fish_tank_update on a tank with no `id`, named "Black Rose", `changes: {notes: "x"}` | ok, the tank now has `id: "black-rose"` |
 
 Then tell me what you changed, in one or two lines. The app's recorded parity cases are in `test/test35.js` in the repo,
 if anything there needs a new recording.

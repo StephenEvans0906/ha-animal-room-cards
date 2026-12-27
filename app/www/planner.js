@@ -23,7 +23,8 @@
   const WWORD = { fresh: "freshwater", brackish: "brackish water", salt: "saltwater" };
   const KEYS = ["t", "ph", "gh", "kh", "sg"];
   const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
-  const posNum = (v, max) => { const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v.replace(/,/g, "")) : NaN; return Number.isFinite(n) && n > 0 && n <= max ? Math.round(n * 10) / 10 : null; };
+  // (a comma only as thousands, "1,250"; "1,5" is not 15: the one comma rule, ARC.readNum)
+  const posNum = (v, max) => { const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" && (!v.includes(",") || /^\s*[1-9]\d{0,2}(,\d{3})+(\.\d*)?\s*$/.test(v)) && /^[\d,.\s]+$/.test(v) ? Number(v.replace(/,/g, "")) : NaN; return Number.isFinite(n) && n > 0 && n <= max ? Math.round(n * 10) / 10 : null; };
   const cnt = (v) => { const n = Math.round(+v); return Number.isFinite(n) && n >= 1 ? Math.min(n, 9999) : 1; };
   const finned = (s) => s && (s.g === "Fish" || s.g === "Amphibian");
   const unc = (s, k) => Array.isArray(s && s.unc) && s.unc.includes(k);
@@ -293,7 +294,7 @@
     const setup = t ? `<div class="muted small">Based on ${esc(t.name)}: ${inp.base.filter((r) => r.sp).length ? "its linked livestock counts as already in" : "it has no livestock linked to the species guide yet"}${inp.gal ? ` · ${inp.gal} gal` : ""}.</div>`
       : `<div class="plnsize"><label class="lf">Gallons<input id="plngal" inputmode="decimal" autocomplete="off" maxlength="8" value="${esc(d.gal || "")}" placeholder="e.g. 29"></label><span class="muted small plnor">Or Size In Inches</span>
         <div class="plndims">${["l", "w", "h"].map((k) => `<label class="lf">${{ l: "Length", w: "Width", h: "Height" }[k]}<input id="plnd${k}" inputmode="decimal" autocomplete="off" maxlength="6" value="${esc((d.dims && d.dims[k]) || "")}"></label>`).join("")}</div>
-        ${!d.gal && galOf(d) ? `<div class="muted small">About ${galOf(d)} gal from its size.</div>` : ""}</div>
+        ${!d.gal && galOf(d) ? `<div class="muted small">Using About ${galOf(d)} gal From Its Size.</div>` : d.gal ? `<div class="muted small">Using ${d.gal} gal.</div>` : ""}</div>
         <div class="sgdchips" role="radiogroup" aria-label="Water">${WATERS.map(([k, n]) => `<button type="button" class="sgdchip" role="radio" data-plnw="${k}" aria-checked="${d.w === k}" aria-pressed="${d.w === k}">${n}</button>`).join("")}</div>`;
     const rows = d.rows.map((r, i) => {
       const s = S.byId(r.sp), have = inp.base.filter((b) => b.sp === r.sp).reduce((a, b) => a + (+b.count || 0), 0);
@@ -396,9 +397,16 @@
     if (g.view !== "plan" || !g.draft) return;
     const d = g.draft;
     r.getElementById("plnname")?.addEventListener("input", (e) => { d.name = e.target.value; });
-    const num = (id, set) => r.getElementById(id)?.addEventListener("change", (e) => { set(posNum(e.target.value, 100000)); draw(card); });
-    num("plngal", (v) => { d.gal = v; });
-    for (const k of ["l", "w", "h"]) num(`plnd${k}`, (v) => { d.dims = { ...(d.dims || {}), [k]: v }; });
+    // junk is refused naming the box (ARC.readNum), never dropped without a word; Gallons or Size In Inches, one at a time
+    // (ARC.EITHER): a gallon number clears the size, a size clears the gallons, and the line under them says which is used
+    const num = (id, label, set) => r.getElementById(id)?.addEventListener("change", (e) => {
+      const A = window.ARC, x = A && A.readNum ? A.readNum(e.target.value, "value", label) : { v: posNum(e.target.value, 100000) };
+      if (x.err) { card._toast(x.err); return; }
+      if (x.v != null && !(x.v > 0 && x.v <= 100000)) { card._toast(`⚠️ ${label} Must Be More Than 0`); return; }
+      set(x.v); draw(card);
+    });
+    num("plngal", "Gallons", (v) => { d.gal = v; if (v != null) d.dims = null; });
+    for (const k of ["l", "w", "h"]) num(`plnd${k}`, { l: "Length", w: "Width", h: "Height" }[k], (v) => { d.dims = { ...(d.dims || {}), [k]: v }; if (v != null) d.gal = null; });
     r.querySelectorAll("[data-plnw]").forEach((b) => b.addEventListener("click", () => { d.w = b.dataset.plnw; draw(card); }));
     r.getElementById("plnplanted")?.addEventListener("click", () => { d.planted = !d.planted; draw(card); });
     r.querySelectorAll("[data-plnplus]").forEach((b) => b.addEventListener("click", () => { const x = d.rows[+b.dataset.plnplus]; if (x) { x.count = cnt(x.count + 1); draw(card); } }));

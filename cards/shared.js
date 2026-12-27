@@ -132,6 +132,21 @@ const readNum = (text, kind, label) => {
   if (!(v >= R.min && v <= R.max)) return { err: `⚠️ ${label} Must Be ${range}` };
   return { v };
 };
+// ---- competing inputs (D9, Stephen 27 Dec 2026): two boxes that give the same thing two ways ("Change %" or "Amount",
+// "Gallons" or "Size In Inches") never both hold a value. oneOf(boxes, keep): typing in one clears the others (keep(box) is
+// called for each box it clears, so a form that remembers what's typed forgets it too); the result says which one it
+// used. Register every such group in EITHER (test3176 fails on an "Or …" box that isn't listed).
+const oneOf = (boxes, keep) => {
+  const els = boxes.filter(Boolean);
+  els.forEach((el) => el.addEventListener("input", () => {
+    if (!String(el.value).trim()) return;
+    els.forEach((o) => { if (o !== el && o.value !== "") { o.value = ""; if (keep) keep(o); } });
+  }));
+  return els;
+};
+// every group, by box ids: the calculators' Water Change, the Stocking Planner's size. (Deliberately not groups: Top Off
+// In / Gal is one box with a unit picker; Room Equipment's "Or After (Gallons)" is whichever comes first, both kept.)
+const EITHER = [["cx_wcpct", "cx_wcamt"], ["plngal", "plndl", "plndw", "plndh"]];
 // ---- values saved by older versions or the Home Assistant chat, read as what they plainly say (Stephen, 26 Dec 2026) ----
 // oldNum(v, kind) → a number, or null when it can't be read (the record keeps it as it was). "30%", "$12", "78°F",
 // "12 adults", "~20", "<5" (5), "7.2-7.4" (the middle, 7.3), "1,250.50"; "3,5", "0x10", "1e3", "12/26", "abc" → null.
@@ -2486,7 +2501,7 @@ Object.assign(ARC, {
   nameKey, nameMatch, NAME_LEN,
   habitatTgt, resolveTgt, targetsAt,
   MONEY,
-  prettyY, prettyIn, noteTxt, prettyRange, realDate, readNum, readDate, NUM_RULES, oldNum, oldDate,
+  prettyY, prettyIn, noteTxt, prettyRange, realDate, readNum, readDate, NUM_RULES, oldNum, oldDate, oneOf, EITHER,
   showLabel, esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
   DISPLAY_NAMES, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
 });

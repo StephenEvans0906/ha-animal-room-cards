@@ -401,6 +401,18 @@ const SUPRUN = (() => {
   return { ML, unitKey, toMl, sizeMl, isCo2, doseCount, rate, forecast, forecastAt, refill, span, leftTxt, outTxt, nextTxt, lastsTxt, LOW_DAYS, lowDays };
 })();
 window.ARC.SUPRUN = SUPRUN;
+// ---- one reader for a tank's water (D9, Stephen 27 Dec 2026: a tank never has a size in one place and "no size yet" in
+// another). Always read a MODEL tank (cleanTank has already turned old text like "90g" or "48x18x21" into volume / dims):
+// its Volume, else what its three dimensions make; gallons, or null. Calculators, stocking, Share, Journal, sort by size,
+// the importer and the planner all use this (test3176). A raw saved record goes through rawTankGal (cleanTank first).
+const tankGal = (t) => {
+  if (!t) return null;
+  const v = sizeNum(t.volume);
+  if (v != null) return t.volumeUnit === "L" ? v / 3.785411784 : v;
+  return calcVol(t.dimL, t.dimW, t.dimH, t.dimUnit === "cm" ? "cm" : "in", "gal");
+};
+const rawTankGal = (rec, name) => { try { return tankGal(cleanTank(rec && typeof rec === "object" ? rec : {}, name != null ? name : rec && rec.name)); } catch (e) { return null; } };
+window.ARC.tankGal = tankGal; window.ARC.rawTankGal = rawTankGal;
 // the supply fields Edit Supply's run-out part writes (others, like `refills`, are kept as they are)
 const SUP_RUN_KEYS = ["size", "sizeU", "ml0", "mlAt", "mlDay", "lowDays", "remind"];
 const mlTxt = (v) => `${fmtNum(Math.round(Number(v) * 10) / 10)} mL`;
@@ -5444,9 +5456,8 @@ class FishRoomCard extends RoomCardBase {
   _calcVolOf(t) {
     const unit = VOL_UNITS.includes(t.volumeUnit) ? t.volumeUnit : "gal", du = DIM_UNITS.includes(t.dimUnit) ? t.dimUnit : "in";
     const dims = [t.dimL, t.dimW, t.dimH].every((x) => sizeNum(x) != null) ? { l: +t.dimL, w: +t.dimW, h: +t.dimH, u: du } : null;
-    if (sizeNum(t.volume) != null) return { vol: +t.volume, unit, approx: false, dims };
-    const c = calcVol(t.dimL, t.dimW, t.dimH, du, unit);
-    return { vol: c, unit, approx: c != null, dims };
+    const g = tankGal(t); // (the one reader; the unit is gallons, US units only)
+    return { vol: g, unit, approx: g != null && sizeNum(t.volume) == null, dims };
   }
   _calcCtx() {
     const s = this._state, C = window.ARC.CALC, c = s.calc || (s.calc = { tab: "wc", tank: "", v: {} });
@@ -7044,15 +7055,11 @@ class FishRoomCard extends RoomCardBase {
   // Top Off by the inch (app/applayout.js's Log For Several Tanks): a tank's gallons for these inches (null: no length and width)
   _topGal(t, inch) { return inGal(t, inch); }
   _topExtra(t, inch) { return topExtra(t, inch); }
+  _topCap(t) { return topCap(t); }
   _topAmt(d) { return topAmt(d); }
   _topDetail(inch, gal) { return topDetail(inch, gal); }
   // a tank's volume in US gallons (typed, or from its dimensions), or null
-  _spGal(t) {
-    const vu = VOL_UNITS.includes(t.volumeUnit) ? t.volumeUnit : "gal";
-    if (sizeNum(t.volume) != null) return vu === "L" ? +t.volume / 3.785411784 : +t.volume;
-    const du = DIM_UNITS.includes(t.dimUnit) ? t.dimUnit : "in";
-    return calcVol(t.dimL, t.dimW, t.dimH, du, "gal");
-  }
+  _spGal(t) { return tankGal(t); }
   _spTargets(t) {
     const out = {}, K = { temp: "t", ph: "ph", gh: "gh", kh: "kh", sg: "sg" };
     for (const p of wpOf(t)) if (K[p.k] && numOrNull(p.lo) != null && numOrNull(p.hi) != null) out[K[p.k]] = [+p.lo, +p.hi];
