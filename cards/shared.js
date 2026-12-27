@@ -387,7 +387,7 @@ const MONEY = {
   qtyOf(e) { const d = (e && e.item && e.item._d) || {}; const q = +(e && e.qty) || +d.count || 0; return q > 0 ? q : 0; },
   sellerOf(e) { const d = (e && e.item && e.item._d) || {}; return String((e && e.seller) || d.seller || "").trim(); },
   // a sale's fees (platform / auction cut, shipping paid): kept apart from the price, which stays what the buyer paid
-  feeOf(e) { const d = (e && e.item && e.item._d) || {}; const f = +((e && e.fee) ?? d.fee) || 0; return f > 0 ? f : 0; },
+  feeOf(e) { const d = (e && e.item && e.item._d) || {}; const f = oldNum((e && e.fee) ?? d.fee) || 0; /* ("$3" reads as 3: the one reader, R7) */ return f > 0 ? f : 0; },
   fees(arr) { return Math.round(arr.reduce((s, e) => s + MONEY.feeOf(e), 0) * 100) / 100; },
   // an entry with no tank / animal (the card says so with noTank; "General" is the old way)
   noTank(e) { return !!(e && (e.noTank || !e.entity || e.entity === "General" || e.entity === "No Tank")); },

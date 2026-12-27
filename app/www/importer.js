@@ -916,7 +916,7 @@
             // "Water Change | 25" in a one-value-per-row file
             if (!date) { skip("No Date"); continue; }
             if (!tankLabel) { skip("No Tank"); continue; }
-            rowEntries(m.to, rawV, (uc >= 0 ? unitHint(cells[uc]) : "") || m.unit || unitHint(rawV), pname);
+            rowEntries(m.to, rawV, (uc >= 0 ? unitHint(cells[uc]) : "") || m.unit || unitHint(rawV), pname, dcCol[vc]);
             if (note && made.length) made[0].note = note;
             finishRow(); continue;
           }
@@ -973,10 +973,11 @@
           }
         }
         if (Object.keys(vals).length) push({ kind: "test", args: { type: "test" }, vals, content: valsKey(vals) });
-        for (const c of cols) if (["wc", "wcgal", "topoff", "fed"].includes(c.to) && str(cells[c.i]).trim()) rowEntries(c.to, str(cells[c.i]).trim(), c.to === "wcgal" || c.to === "topoff" ? (unitHint(c.heading) === "L" ? "L" : "gal") : unitHint(c.heading), c.heading);
+        for (const c of cols) if (["wc", "wcgal", "topoff", "fed"].includes(c.to) && str(cells[c.i]).trim()) rowEntries(c.to, str(cells[c.i]).trim(), c.to === "wcgal" || c.to === "topoff" ? (unitHint(c.heading) === "L" ? "L" : "gal") : unitHint(c.heading), c.heading, dcCol[c.i]);
         // a Top Off's inches (test3113): beside the row's Top Off gallons, or a top off of their own (its gallons worked out when read)
         for (const c of cols) if (c.to === "topoffin" && str(cells[c.i]).trim()) {
-          const rv = readValue(str(cells[c.i]).trim());
+          const rv = readValue(str(cells[c.i]).trim(), dcCol[c.i]); // (the column's decimal comma, as the test columns: R7)
+          if (rv.err && /\d,\d/.test(str(cells[c.i]))) { problem(c.heading, cells[c.i], "Use A Period For Decimals (3.5)"); continue; }
           // the same limits as Log Something (R6): more than 0, up to 100 in (the tank's own height is checked below)
           if (rv.none || FALSE_WORDS.test(str(cells[c.i]).trim())) continue;
           if (rv.v == null) { problem(c.heading, cells[c.i], "Isn't A Number"); continue; }
@@ -991,7 +992,7 @@
         if (note) made[0].note = note;
         finishRow();
 
-        function rowEntries(to, raw, unit, heading) {
+        function rowEntries(to, raw, unit, heading, dc) {
           if (to === "note") { if (raw) push({ kind: "note", args: { type: "note" }, ownNote: `${heading}: ${raw}`, content: `${heading}: ${raw}`.toLowerCase() }); return; }
           if (to === "fed") {
             if (FALSE_WORDS.test(raw)) return;
@@ -1000,7 +1001,10 @@
             return;
           }
           if (FALSE_WORDS.test(raw)) return;
-          const rv = readValue(raw);
+          // gallons, inches and percents follow the column's decimal comma, as the test columns do; any other comma ("5,5" in a
+          // file that uses periods) is listed, never kept silently as a note (R7, the comma rule)
+          const rv = readValue(raw, dc);
+          if (rv.err && /\d,\d/.test(raw)) { problem(heading, raw, "Use A Period For Decimals (3.5)"); return; }
           if (to === "topoff") {
             // gallons (or liters, made gallons) added; a tick is a top off with no amount; words are its note
             if (TRUE_WORDS.test(raw) || /^top(ped)?[ -]?off$/i.test(raw)) { push({ kind: "topoff", args: { type: "topoff" }, content: "" }); return; }
