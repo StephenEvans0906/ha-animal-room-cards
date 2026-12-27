@@ -1107,11 +1107,16 @@
   }
 
   const TABS = [["animals", "🦎", "Animals"], ["today", "📅", "Today"], ["log", "📓", "Log"], ["money", "💵", "Money"], ["more", "☰", "More"]];
+  const KIT_TAB = { animals: "lizard", today: "today", log: "log", money: "money", more: "more" };
   function render() {
     if (!model) return;
     const scr = (BR && ui.clutch ? BR.page() : null) || (ui.animal ? animalPage() : null);
     const html = scr || (ui.tab === "today" ? todayScreen() : ui.tab === "log" ? logScreen() : ui.tab === "money" ? moneyScreen() : ui.tab === "more" ? moreScreen() : animalsScreen());
-    const nav = `<nav class="nav" aria-label="Sections">${TABS.map(([k, i, t]) => `<button type="button" data-act="tab" data-t="${k}" ${ui.tab === k ? (ui.animal ? 'aria-current="true"' : 'aria-current="page"') : ""}><span class="ni" aria-hidden="true">${i}</span><span>${t}${k === "today" && model.dueCount ? `<span class="badge" aria-hidden="true">${model.dueCount}</span><span class="vh">, ${model.dueCount} Due</span>` : ""}</span></button>`).join("")}</nav>`;
+    // the shared app kit's tab bar (apps/shared/appkit.js): line icons (a lizard for Animals; emoji stay in the content), a pill
+    // behind the active one; Today's badge on the pill
+    const K = W.APPKIT;
+    const nav = K ? `<nav class="nav k-nav" aria-label="Sections"><div class="k-nav-in">${TABS.map(([k, , t]) => `<button type="button" class="k-tab" data-act="tab" data-t="${k}" ${ui.tab === k ? (ui.animal ? 'aria-current="true"' : 'aria-current="page"') : ""}><span class="ni k-tab-ic" aria-hidden="true">${K.icon(KIT_TAB[k])}</span><span class="k-tab-l">${t}</span>${k === "today" && model.dueCount ? `<span class="badge k-badge" aria-hidden="true">${model.dueCount}</span><span class="vh">, ${model.dueCount} Due</span>` : ""}</button>`).join("")}</div></nav>`
+      : `<nav class="nav" aria-label="Sections">${TABS.map(([k, i, t]) => `<button type="button" data-act="tab" data-t="${k}" ${ui.tab === k ? (ui.animal ? 'aria-current="true"' : 'aria-current="page"') : ""}><span class="ni" aria-hidden="true">${i}</span><span>${t}${k === "today" && model.dueCount ? `<span class="badge" aria-hidden="true">${model.dueCount}</span><span class="vh">, ${model.dueCount} Due</span>` : ""}</span></button>`).join("")}</nav>`;
     const next = html + nav;
     const app = $("app");
     if (app.__html !== next) { app.innerHTML = next; app.__html = next; }

@@ -12,10 +12,10 @@ const { boot, seed } = require("./app-boot.js");
   assert.ok(w.document.body.classList.contains("app"), "body.app");
   assert.strictEqual(R("ha-card").className, "app", "the card draws the app layout");
   const tabs = [...$("appnav").querySelectorAll('[role="tab"]')];
-  assert.deepStrictEqual(tabs.map((b) => h.sq(b.textContent).replace(/\d+$/, "").trim()), ["Tanks", "Today", "Money", "More"]);
-  assert.deepStrictEqual(tabs.map((b) => b.getAttribute("aria-selected")), ["true", "false", "false", "false"], "Tanks first, and open");
+  assert.deepStrictEqual(tabs.map((b) => h.sq(b.textContent).replace(/\d+$/, "").trim()), ["Tanks", "Today", "Log", "Money", "More"]); // (the shared app kit's 5 tabs: test3414)
+  assert.deepStrictEqual(tabs.map((b) => b.getAttribute("aria-selected")), ["true", "false", "false", "false", "false"], "Tanks first, and open");
   assert.ok(R("#tanks") && R("#apptitle .wm").textContent === "Siphon" && R("#apptitle").textContent === "Siphon: Tanks" && R("#apptitle svg.mark[aria-hidden=true]"), "the app opens on Tanks, under the Siphon mark and wordmark (a screen reader hears Siphon: Tanks)");
-  assert.deepStrictEqual(tabs.map((b) => b.tabIndex), [0, -1, -1, -1], "one tab in the Tab order");
+  assert.deepStrictEqual(tabs.map((b) => b.tabIndex), [0, -1, -1, -1, -1], "one tab in the Tab order");
   tabs.forEach((b) => assert.ok(b.querySelector("svg[aria-hidden=true]"), "line icon, hidden from screen readers"));
   const due = h.card().widgetRows().length;
   assert.ok(due > 0 && $("nav_today").getAttribute("aria-label") === `Today, ${due} Due`, "the Today tab says how many are due");
@@ -26,6 +26,9 @@ const { boot, seed } = require("./app-boot.js");
   assert.ok(R("#today") && R("#apptitle").textContent === "Today", "Today's page");
   // arrow keys move between tabs
   $("nav_today").dispatchEvent(new w.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); await h.tick(60);
+  assert.strictEqual($("nav_log").getAttribute("aria-selected"), "true", "→ Log");
+  assert.ok(R("#applog") && R("#apptitle").textContent === "Log", "the room's Log is the tab's page");
+  $("nav_log").dispatchEvent(new w.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); await h.tick(60);
   assert.strictEqual($("nav_money").getAttribute("aria-selected"), "true", "→ Money");
   assert.ok(R("#ov.apptab") && R(".mmodal"), "Money is the tab's page");
   // More

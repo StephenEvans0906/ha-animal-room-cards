@@ -336,7 +336,9 @@
   // Today, Tanks, Money and the full-screen pages (config layout: "app"); More is the Phone Data page split into screens.
   // Without applayout.js (older test rigs) the app stays as it was. ----
   // Tanks first, and Siphon opens on it (Stephen, 2026-12-23: the showcase page); Today keeps its count of tasks due
-  const navTabs = [["tanks", "Tanks", "tank"], ["today", "Today", "today"], ["money", "Money", "wallet"], ["more", "More", "menu"]];
+  // the shared app kit's five tabs, the same in Corkbark and Leaflitter (Log: every entry in the room, applayout.js)
+  const navTabs = [["tanks", "Tanks", "tank"], ["today", "Today", "today"], ["log", "Log", "journal"], ["money", "Money", "wallet"], ["more", "More", "menu"]];
+  const KIT_IC = { tanks: "tank", today: "today", log: "log", money: "money", more: "more" };
   let navTab = "tanks", moreGrp = "";
   // Fold inner screen / tablet sideways (index.html and applayout.js use the same query): the bottom bar becomes a rail on
   // the left and a tank opens beside the list, so the rail stays usable then (docs/launch/fold-tablet.md)
@@ -348,7 +350,9 @@
     if (!APPL) return;
     const A = window.ARC.APP;
     document.body.classList.add("app");
-    $("appnav").innerHTML = `<div role="tablist" aria-label="Sections">${navTabs.map(([k, n, ic]) => `<button role="tab" id="nav_${k}" data-nav="${k}" aria-controls="${k === "more" ? "dataview" : "cardview"}" aria-selected="${k === navTab}" tabindex="${k === navTab ? 0 : -1}"><span class="npill">${A.ic(ic)}</span><span>${n}</span>${k === "today" ? '<span class="nbadge hidden" id="navdue" aria-hidden="true"></span>' : ""}</button>`).join("")}</div>`;
+    const K = window.APPKIT;
+    $("appnav").classList.toggle("k-nav", !!K);
+    $("appnav").innerHTML = `<div role="tablist" aria-label="Sections"${K ? ' class="k-nav-in"' : ""}>${navTabs.map(([k, n, ic]) => `<button role="tab" id="nav_${k}" data-nav="${k}"${K ? ' class="k-tab"' : ""} aria-controls="${k === "more" ? "dataview" : "cardview"}" aria-selected="${k === navTab}" tabindex="${k === navTab ? 0 : -1}"><span class="npill${K ? " k-tab-ic" : ""}">${K ? K.icon(KIT_IC[k]) : A.ic(ic)}</span><span${K ? ' class="k-tab-l"' : ""}>${n}</span>${k === "today" ? `<span class="nbadge${K ? " k-badge" : ""} hidden" id="navdue" aria-hidden="true"></span>` : ""}</button>`).join("")}</div>`;
     $("appnav").classList.remove("hidden");
     const btns = [...$("appnav").querySelectorAll("[data-nav]")];
     btns.forEach((b) => {
@@ -426,6 +430,7 @@
     const h = isWide() ? 0 : Math.max(64, Math.ceil($("appnav").getBoundingClientRect().height || 80)); // (a rail takes no height)
     document.body.style.setProperty("--navh", `${h}px`);
     if (card) card.style.setProperty("--navh", `${h}px`);
+    if (window.APPKIT && !isWide()) window.APPKIT.fitNav($("appnav")); // (big text: whole tab names)
   }
   function navMark() {
     if (!APPL) return;
@@ -442,10 +447,19 @@
     }
     if (!startCard()) return;
     show("card");
-    if (card.appTab(tab) === false) { navTab = (card._state && card._state.appTab) || "tanks"; navMark(); return; } // a typed form asked first
+    if (cardTab(tab) === false) { navTab = (card._state && card._state.appTab) || "tanks"; navMark(); return; } // a typed form asked first
     navTab = tab; navMark();
     // (the screen's own title; Money covers the inert card with its region, so its heading there, as a phone can't focus inside inert)
     if (focus) { try { [card.shadowRoot.querySelector("#apptitle"), card.shadowRoot.querySelector("#mtitle")].find((el) => el && !el.closest("[inert]")).focus({ preventScroll: true }); } catch (e) {} }
+  }
+  // the card's tab: Log is drawn by applayout.js (the card itself knows Tanks / Today / Money): the card switches as for Today
+  // (a typed form asks first, popups close), then shows Log
+  function cardTab(tab) {
+    if (tab !== "log") return card.appTab(tab);
+    if (card._state && card._state.appTab === "log" && !card._state.open && !card._state.modal) { card._render(); return true; }
+    if (card.appTab("today") === false) return false;
+    card._state.appTab = "log"; card._tabSwitch = true; card._render();
+    return true;
   }
   // More's list, or one screen of it ("backup", "reminders", …)
   function moreGo(grp, focus = true) {

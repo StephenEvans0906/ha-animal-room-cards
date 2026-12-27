@@ -189,7 +189,9 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   }
   function nav(card, c) {
     const t = tab(card), n = c ? dueCount(card, c) : 0;
-    return `<nav class="iso-nav" aria-label="Pages"><div class="in">${TABS.map(([k, nm]) => `<button data-tab="${k}" ${k === t ? 'aria-current="page"' : ""} ><span class="ic" aria-hidden="true">${ICONS[k]}</span><span class="tl">${nm}</span>${k === "today" && n ? `<span class="nb" aria-hidden="true">${n > 99 ? "99+" : n}</span><span class="iso-vh">, ${n} Due</span>` : ""}</button>`).join("")}</div></nav>`;
+    // the shared app kit's tab bar (lib/appkit.js): the same line icons and pill as Siphon and Corkbark (an isopod for Colonies)
+    const K = W.APPKIT, KT = { colonies: "isopod", today: "today", log: "log", money: "money", more: "more" };
+    return `<nav class="iso-nav${K ? " k-nav" : ""}" aria-label="Pages"><div class="in${K ? " k-nav-in" : ""}">${TABS.map(([k, nm]) => `<button data-tab="${k}"${K ? ' class="k-tab"' : ""} ${k === t ? 'aria-current="page"' : ""} ><span class="ic${K ? " k-tab-ic" : ""}" aria-hidden="true">${K ? K.icon(KT[k]) : ICONS[k]}</span><span class="tl${K ? " k-tab-l" : ""}">${nm}</span>${k === "today" && n ? `<span class="nb${K ? " k-badge" : ""}" aria-hidden="true">${n > 99 ? "99+" : n}</span><span class="iso-vh">, ${n} Due</span>` : ""}</button>`).join("")}</div></nav>`;
   }
   // the sample banner (Colonies and Today) and the card under your first colony (once; Got It or a tap on it puts it away)
   const appInfo = () => { const A = app(); return (A && A.info && A.info()) || {}; };

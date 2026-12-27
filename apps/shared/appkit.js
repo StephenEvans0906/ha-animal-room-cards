@@ -15,14 +15,16 @@
 
   // ---------- fixed in the kit (SAME in every app; apps never set these) ----------
   // spacing 4 / 8 / 12 / 16 / 24 / 32, radii 12 / 16 / 24 / 28, type 13 / 14 / 16 / 18 / 22 / 30, tap 48, bar and tab bar 64,
-  // FAB 56. --k-it / --k-ib: the system insets, as each app already works them out (--it / --ib).
+  // FAB 56. --k-it / --k-ib: the system insets, as each app already works them out (--it / --ib). Set on the document only:
+  // a card's shadow root inherits them (and an app's own override, e.g. Siphon's --k-navh: 0 when the bar is a rail).
   const FIXED = `
-:root, :host {
+:root {
   --k-sp1: 4px; --k-sp2: 8px; --k-sp3: 12px; --k-sp4: 16px; --k-sp5: 24px; --k-sp6: 32px;
   --k-r1: 12px; --k-r2: 16px; --k-r3: 24px; --k-r4: 28px;
   --k-fs-c: 13px; --k-fs-l: 14px; --k-fs-b: 16px; --k-fs-h: 18px; --k-fs-t: 22px; --k-fs-d: 30px;
   --k-tap: 48px; --k-barh: 64px; --k-navh: 64px; --k-fabh: 56px;
   --k-it: var(--it, 0px); --k-ib: var(--ib, 0px);
+  --k-navbar: calc(var(--k-navh) + var(--k-ib)); /* the tab bar's whole height (an app that measures its bar sets it: Siphon) */
   --k-font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }`;
 
@@ -32,7 +34,7 @@
   // to the top. A tap on the message puts it away (each app's own handler); the buttons are 48px text buttons.
   const TOAST = `
 .k-toast { position: fixed; left: calc(12px + var(--il, 0px)); right: calc(12px + var(--ir, 0px)); max-width: 560px; margin: 0 auto; box-sizing: border-box;
-  bottom: calc(var(--k-ib) + var(--k-navh) + var(--k-sp4) + var(--k-fabh) + var(--k-sp3)); top: auto;
+  bottom: calc(var(--k-navbar) + var(--k-sp4) + var(--k-fabh) + var(--k-sp3)); top: auto;
   min-height: 56px; padding: 4px 4px 4px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px;
   border: 0; border-radius: var(--k-r1); background: var(--k-surface-3); color: var(--k-ink); box-shadow: 0 8px 24px rgba(0,0,0,.5);
   font: 500 15px/1.35 var(--k-font-body); text-align: left; }
@@ -57,6 +59,7 @@
 .k-ibtn, button.k-ibtn { display: inline-grid; place-items: center; box-sizing: border-box; width: var(--k-tap); height: var(--k-tap); min-width: var(--k-tap); min-height: var(--k-tap); flex: 0 0 var(--k-tap);
   padding: 0; margin: 0; border: 0; border-radius: var(--k-r3); background: transparent; color: var(--k-muted); font: 600 15px/1 var(--k-font-body); box-shadow: none; cursor: pointer; }
 .k-ibtn:active { background: var(--k-surface-2); }
+.k-ibtn.on, button.k-ibtn.on { width: auto; flex: 0 0 auto; padding: 0 14px; background: var(--k-late); color: #1a0703; font-weight: 700; } /* (a delete waiting for its second tap says so) */
 .k-ibtn .k-svg, .k-ibtn svg { width: 20px; height: 20px; }
 .k-fab, button.k-fab { display: flex; align-items: center; justify-content: center; gap: var(--k-sp2); box-sizing: border-box; height: var(--k-fabh); min-height: var(--k-fabh); min-width: var(--k-fabh);
   padding: 0 20px 0 16px; border: 0; border-radius: var(--k-r2); background: var(--k-accent); color: var(--k-on-accent); font: 600 16px/1 var(--k-font-body); box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; }
@@ -79,7 +82,27 @@
 .k-hbtn .k-svg, .k-hbtn svg { width: 24px; height: 24px; }
 .k-hbtn:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }`;
 
-  const css = FIXED + TOAST + BTN + BAR;
+  // ---------- tab bar (step 5): 64 + the gesture bar, 5 tabs (main list, Today, Log, Money, More), a 56 × 32 pill behind the
+  // active tab's line icon, 12px labels, Today's badge at the pill's top right; a soft shadow above it (no hard line, as the
+  // header). The + Log button sits 16 above it in every app. (.k-nav .k-tab: more specific than each app's own tab rules.)
+  const NAV = `
+.k-nav { position: fixed; left: 0; right: 0; bottom: 0; box-sizing: border-box; display: flex; justify-content: center; min-height: calc(var(--k-navh) + var(--k-ib));
+  margin: 0; padding: 0 var(--ir, 0px) var(--k-ib) var(--il, 0px); background: var(--k-surface); border: 0; box-shadow: 0 -6px 14px -6px rgba(0,0,0,.65); }
+.k-nav-in { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; max-width: 640px; margin: 0 auto; }
+.k-nav .k-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--k-sp1); box-sizing: border-box;
+  min-width: 0; width: auto; min-height: var(--k-navh); margin: 0; padding: 0 2px; border: 0; border-radius: 0; background: transparent; color: var(--k-muted);
+  font: 600 12px/1.2 var(--k-font-body); text-align: center; box-shadow: none; cursor: pointer; filter: none; opacity: 1; }
+.k-nav .k-tab .k-tab-ic { display: grid; place-items: center; width: 56px; max-width: 100%; height: 32px; border-radius: var(--k-r2); line-height: 1; font-size: 20px; filter: none; opacity: 1; }
+.k-nav .k-tab-ic .k-svg, .k-nav .k-tab-ic svg { width: 24px; height: 24px; }
+.k-nav .k-tab .k-tab-l { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-size: calc(12px * var(--k-navk, 1)); }
+.k-nav .k-tab.on, .k-nav .k-tab[aria-selected="true"], .k-nav .k-tab[aria-current] { color: var(--k-ink); font-weight: 600; }
+.k-nav .k-tab.on .k-tab-ic, .k-nav .k-tab[aria-selected="true"] .k-tab-ic, .k-nav .k-tab[aria-current] .k-tab-ic { background: var(--k-accent-soft); color: var(--k-accent); }
+.k-tab:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -4px; }
+.k-nav .k-badge { position: absolute; top: 6px; left: calc(50% + 8px); box-sizing: border-box; min-width: 18px; height: 18px; margin: 0; padding: 0 5px; border-radius: 9px;
+  background: var(--k-late); color: #1a0703; font: 700 11px/18px var(--k-font-body); text-align: center; }
+.k-fab, button.k-fab { position: fixed; right: calc(var(--k-sp4) + var(--ir, 0px)); bottom: calc(var(--k-navbar) + var(--k-sp4) + var(--toastlift, 0px)); }`;
+
+  const css = FIXED + TOAST + BTN + BAR + NAV;
 
   // ---------- line icons (24 × 24, stroked in currentColor) ----------
   const P = {
@@ -135,6 +158,16 @@
       .replace(/<button class="del" (data-editlog="[^"]*"[^>]*)>✏️<\/button>/g, (m, rest) => `<button class="k-ibtn del" ${rest}>${icon("edit", 20)}</button>`)
       .replace(/<button class="del ?" (data-del="[^"]*"[^>]*)>✕<\/button>/g, (m, rest) => `<button class="k-ibtn del" ${rest}>${icon("del", 20)}</button>`);
   }
+  // the tab bar at big text (Android's font size up to 200%): when a label doesn't fit its fifth of the bar, all five shrink by
+  // the same factor (--k-navk) until the widest fits (whole words, never "Mon…"; as Corkbark's fitNav did). Call it after
+  // the bar is drawn and on resize.
+  function fitNav(nav) {
+    if (!nav || !nav.style) return;
+    nav.style.setProperty("--k-navk", "1");
+    let k = 1;
+    for (const l of nav.querySelectorAll(".k-tab-l")) { const room = l.parentElement.clientWidth - 4, need = l.scrollWidth; if (room > 0 && need > room) k = Math.min(k, room / need); }
+    if (k < 1) nav.style.setProperty("--k-navk", String(Math.max(0.5, Math.floor(k * 100) / 100)));
+  }
   // the + Log button's face: the plus line icon and the word
   const fab = (word = "Log") => `${icon("plus", 24)}<span class="k-fab-l">${word}</span>`;
 
@@ -152,12 +185,12 @@
       const words = text.slice(em.length).trim();
       let a = attrs.replace(/\bclass="([^"]*)"/, (x, c) => `class="${["k-hbtn", ...(tonal ? ["tonal"] : []), ...c.split(/\s+/).filter((k) => k && !drop.includes(k))].join(" ")}"`);
       if (!/\bclass="/.test(a)) a += ` class="k-hbtn${tonal ? " tonal" : ""}"`;
-      const plus = EMO[em] === "plus", label = plus && words === "Log" ? "Log Something" : plus && words && !/^(Add|Log)\b/.test(words) ? `Add ${words}` : words;
+      const plus = EMO[em] === "plus" || words === "Log", label = plus && words === "Log" ? "Log Something" : plus && words && !/^(Add|Log)\b/.test(words) ? `Add ${words}` : words;
       if (!/\baria-label="/.test(a) && label) a += ` aria-label="${q(label)}"`;
-      return `<button${a}>${icon(EMO[em])}</button>`;
+      return `<button${a}>${icon(words === "Log" ? "plus" : EMO[em])}</button>`;
     });
   }
 
-  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, fab, hbtns, ICONS: P };
+  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, fab, hbtns, fitNav, ICONS: P };
   if (W.document) mount(W.document);
 })();

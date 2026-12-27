@@ -20,7 +20,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
   }
   assert.ok(ratio(tok("on"), tok("ac")) >= 4.5, "text on the accent (Log button, primary)");
   const html = fs.readFileSync(path.join(__dirname, "../app/www/index.html"), "utf8");
-  assert.ok(ratio("#a3bbc1", "#0f2128") >= 4.5, "bottom bar labels"); assert.ok(/#appnav button \{[^}]*color: var\(--a-mu\)/.test(html));
+  assert.ok(ratio("#a3bbc1", "#0f2128") >= 4.5, "bottom bar labels"); assert.ok(/#appnav(:not\(\.k-nav\))? button \{[^}]*color: var\(--a-mu\)/.test(html)); // (with the shared kit: .k-nav .k-tab, --k-muted, test3414)
   assert.ok(ratio("#0a181e", "#dcebec") >= 4.5 && ratio("#00675e", "#dcebec") >= 4.5, "snackbar text and its Undo");
   assert.ok(/prefers-reduced-motion: reduce/.test(APP.CSS) && /prefers-reduced-motion: reduce/.test(html), "reduced motion");
   assert.strictEqual($("toast").getAttribute("role"), "status"); assert.strictEqual($("toast").getAttribute("aria-live"), "polite");

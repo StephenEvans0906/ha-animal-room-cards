@@ -305,6 +305,11 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .filters::-webkit-scrollbar { display: none; }
 .fc { flex: none; min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(163,187,193,.4); background: none; color: var(--a-tx); display: flex; align-items: center; gap: 6px; font: inherit; font-size: var(--fs-l); font-weight: 500; white-space: nowrap; cursor: pointer; }
 .fc[aria-pressed=true], .fc[aria-checked=true] { background: var(--a-acc); border-color: transparent; color: var(--a-ac); }
+/* Log (the kit's fifth tab): chips that wrap, then each day's entries in one card */
+#applog { padding: 0 var(--sp4); }
+#applog .alogf { display: flex; flex-wrap: wrap; gap: 8px; margin: var(--sp2) 0 var(--sp1); }
+#applog .alog { background: var(--a-s1); border-radius: var(--r2); padding: 0 var(--sp3); }
+#applog .alog > .logline:last-child { border-bottom: 0; }
 .tcards { display: grid; grid-template-columns: 1fr; gap: var(--sp3); padding: 0 var(--sp4); align-items: start; }
 @media (min-width: 640px) { .tcards { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 840px) { .tcards { grid-template-columns: 1fr 1fr 1fr; } }
@@ -601,7 +606,46 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     }
     return out;
   }
+  // ---------- Log: the shared kit's fifth tab (app only; apps/shared/appkit.js): every entry in the room, newest first, under
+  // day headings, with filter chips (Corkbark's room-wide Log). Rows are the card's own log lines (_logList), so Edit (inline)
+  // and Delete (tap twice) work as on a tank's Log. app.js switches to it (the card's appTab knows Tanks / Today / Money:
+  // todayHtml draws this page when appTab is "log").
+  const LOGF = [["all", "All", null], ["water", "Water", ["wc", "topoff", "filter"]], ["tests", "Tests", ["test"]], ["feeding", "Feeding", ["feed"]],
+    ["livestock", "Livestock", ["added", "loss", "birth", "berried", "molt", "count", "spawn", "fry", "trim"]], ["health", "Health", ["dose", "treat", "health"]], ["money", "Money", ["sale", "expense"]]];
+  const isoDay = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function logDay(date) {
+    const now = new Date(), t = isoDay(now), y = isoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+    if (date === t) return "Today";
+    if (date === y) return "Yesterday";
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(date || ""));
+    if (!m) return "Undated";
+    return `${MON[+m[2] - 1]} ${+m[3]}${+m[1] !== now.getFullYear() ? `, ${m[1]}` : ""}`;
+  }
+  function logHtml(card) {
+    const s = card._state, m = card._model(), F = card._appFLog();
+    const all = (m.logs || []).filter((l) => l && l._d).slice().sort((a, b) => String(b._d.date || "").localeCompare(String(a._d.date || "")) || (b._d.sortKey || 0) - (a._d.sortKey || 0));
+    const chips = LOGF.filter(([k, , ty]) => !ty || all.some((l) => ty.includes(l._d.type)));
+    const f = chips.some(([k]) => k === s.appLogF) ? s.appLogF : "all";
+    const ty = (LOGF.find(([k]) => k === f) || [])[2];
+    const list = ty ? all.filter((l) => ty.includes(l._d.type)) : all;
+    const n = Math.max(60, +s.appLogN || 60), shown = list.slice(0, n);
+    const days = [];
+    for (const l of shown) { const d = logDay(l._d.date); const g = days[days.length - 1]; if (g && g.d === d) g.items.push(l); else days.push({ d, items: [l] }); }
+    const chipRow = all.length ? `<div class="alogf" role="group" aria-label="Show">${chips.map(([k, label]) => `<button class="fc" data-alogf="${k}" aria-pressed="${k === f}">${esc(label)}</button>`).join("")}</div>` : "";
+    const body = !all.length ? `<div class="muted" style="padding:8px 4px">Nothing Logged Yet. Water changes, tests, feedings and everything else you log show here, newest first.</div>`
+      : days.map((g) => `<div class="sect" role="heading" aria-level="2">${esc(g.d)}</div><div class="alog">${card._logList(F, g.items, { tanksById: m.tanksById })}</div>`).join("")
+        + (list.length > n ? `<button class="primary alt" id="applogmore" style="width:100%;margin-top:12px">Show More (${list.length - n} Older)</button>` : "");
+    const live = (m.tanks || []).filter((t) => !t.archived && !t.planned && !t.broken);
+    return `${appBar("Log", ib("searchbtn", "search", "Search"))}<div class="apage" id="applog">${chipRow}${body}</div>${live.length ? xfab("appfab", "plus", "Log", "Log Something") : ""}`;
+  }
+  function logBind(card, r, s) {
+    if (s.appTab !== "log") return;
+    r.querySelectorAll("[data-alogf]").forEach((el) => el.addEventListener("click", () => { s.appLogF = el.dataset.alogf; s.appLogN = 0; card._render(); card._appFocus = `[data-alogf="${el.dataset.alogf}"]`; card._appDoFocus(); }));
+    r.getElementById("applogmore")?.addEventListener("click", () => { s.appLogN = (Math.max(60, +s.appLogN || 60)) + 60; card._render(); });
+  }
   function todayHtml(card) {
+    if (card._state.appTab === "log") return logHtml(card);
     const s = card._state, d = card._appToday(), pro = card._pro();
     const total = d.due.length + d.done.length, doneN = d.done.length;
     const rowHtml = (r) => {
@@ -1048,6 +1092,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     row.scrollLeft = left;
   }
   function multiBind(card, r, s) {
+    logBind(card, r, s); // (the Log tab's chips and Show More)
     // several tanks at once: the toggle, the checkboxes, Select All / Clear, Find, and the one-value form
     r.getElementById("logmulti")?.addEventListener("click", () => { s.logMulti = !s.logMulti; s.logMk = null; s.logSel = s.logMulti ? (s.logTank ? [s.logTank] : []) : s.logSel; card._render(); card._appFocus = "#logmulti"; card._appDoFocus(); });
     r.querySelectorAll("[data-logsel]").forEach((el) => el.addEventListener("click", () => { const u = el.dataset.logsel, a = new Set(s.logSel || []); if (a.has(u)) a.delete(u); else a.add(u); s.logSel = [...a]; card._render(); card._appFocus = `[data-logsel="${String(u).replace(/["\\]/g, "\\$&")}"]`; card._appDoFocus(); }));
