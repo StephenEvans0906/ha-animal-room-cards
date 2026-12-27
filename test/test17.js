@@ -10,8 +10,9 @@ w.eval(fs.readFileSync(path.join(__dirname, "../cards/shared.js"), "utf8"));
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/animal-room-cards.js"), "utf8"));
 
 const J = JSON.stringify;
-const yr = new Date().toLocaleDateString("en-CA", { timeZone: "America/Phoenix" }).slice(0, 4);
-const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Phoenix" });
+// Phoenix is UTC-7 all year. (Not toLocaleDateString("en-CA"): Node 24 writes that as 12/27/2026.)
+const today = new Date(Date.now() - 7 * 3600000).toISOString().slice(0, 10);
+const yr = today.slice(0, 4);
 
 const calls = [];
 const removals = [];
