@@ -13,8 +13,9 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const num = (raw, o = {}) => {
   const label = o.label || "Value";
   let s = String(raw == null ? "" : raw).trim().replace(/\s+/g, "");
-  // "1,250" is thousands; "12,5" or "0,5" (no dot) is a decimal comma; anything else with a comma isn't a number
-  if (/^[-+]?[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(s)) s = s.replace(/,/g, ""); else if (/^[-+]?\d*,\d+$/.test(s)) s = s.replace(",", ".");
+  // commas, the one rule in every app (ARC.readNum, R6): a comma before exactly three digits is thousands ("1,250");
+  // any other comma is refused, never read as "0,5" = 0.5 or 5
+  if (/^[-+]?[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(s)) s = s.replace(/,/g, ""); else if (s.includes(",")) return { v: null, err: "⚠️ Use A Period For Decimals (3.5)" };
   if (!s) return { blank: true, v: null, err: "" };
   if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return { v: null, err: `⚠️ ${label} Must Be A Number` };
   const v = +s;

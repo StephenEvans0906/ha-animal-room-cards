@@ -60,7 +60,7 @@
   // field and the fix (the same rules as the app's boxes, ARC.readNum): money may start with "$", a percent end with "%",
   // a comma before exactly three digits is thousands ("1,250"), any other comma is refused, and hex or exponents are not
   // numbers. The YAML side: docs/playbook/ha-prompt-2026-12-27-d9-scripts.md.
-  const ARG_RULES = { count: { whole: true, min: 0, max: 100000 }, pct: { whole: true, min: 1, max: 100 }, money: { min: 0, max: 1000000, dec: 2 }, amount: { min: 0, max: 1000000, dec: 3 }, value: { min: 0, max: 1000000 }, days: { whole: true, min: 0, max: 3650 }, size: { min: 0, max: 100000, pos: true }, signed: { min: -1000000, max: 1000000 } };
+  const ARG_RULES = { count: { whole: true, min: 0, max: 100000 }, pct: { whole: true, min: 1, max: 100 }, money: { min: 0, max: 1000000, dec: 2 }, amount: { min: 0, max: 1000000, dec: 3 }, value: { min: 0, max: 1000000 }, days: { whole: true, min: 0, max: 3650 }, days1: { whole: true, min: 1, max: 3650 }, size: { min: 0, max: 100000, pos: true }, big: { min: 0, max: Number.MAX_SAFE_INTEGER }, signed: { min: -1000000, max: 1000000 } };
   const readArg = (x, kind, label) => {
     const R = ARG_RULES[kind];
     if (typeof x === "number") {
@@ -98,23 +98,93 @@
     const one = (k, kind, label) => { if (!given(a[k])) return null; const r = readArg(a[k], kind, label); if (r.err) return r.err; a[k] = r.v; return null; };
     const bad = one("count", "count", "Count") || one("pct", "pct", "Percent") || one("price", "money", "Price");
     if (bad) return { err: bad };
+    const ty = str(a.type).toLowerCase().trim();
+    // the rest of what the forms check (R6): a category or cause the card can show, a unit that says something
+    if (given(a.cat) && !/\p{L}/u.test(str(a.cat))) return { err: "Category Must Be A Word (Like Fish Or Food)" };
+    if (given(a.cause) && !CAUSES.includes(str(a.cause).trim().toLowerCase())) return { err: `Cause Must Be One Of: ${CAUSES.join(", ")}` };
+    if (given(a.cause)) a.cause = str(a.cause).trim().toLowerCase();
+    // a treatment's days said outside extra (as the HA chat may) are its course length, read the same way
+    if (given(a.days) && !(isObj(a.extra) && given(a.extra.days))) { a.extra = { ...(isObj(a.extra) ? a.extra : {}), days: a.days }; }
+    delete a.days;
     if (isObj(a.extra)) {
       const x = { ...a.extra };
+      if ("unit" in x && typeof x.unit === "string" && !x.unit.trim()) delete x.unit;
+      if (given(x.fee)) { const r = readArg(x.fee, "money", "Fees"); if (r.err) return { err: r.err }; x.fee = r.v; }
+      if (given(x.days)) { const r = readArg(x.days, ty === "treat" ? "days1" : "days", "Days"); if (r.err) return { err: r.err }; x.days = r.v; }
+      if (given(x.cause) && !CAUSES.includes(str(x.cause).trim().toLowerCase())) return { err: `Cause Must Be One Of: ${CAUSES.join(", ")}` };
+      if (given(x.cause)) x.cause = str(x.cause).trim().toLowerCase();
+      // a test's time of day that isn't HH:MM ("25:99", "7pm") is not kept (test2001: the entry is ordered by when it was logged)
+      if (given(x.time)) { if (typeof x.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time.trim())) x.time = x.time.trim(); else delete x.time; }
       for (const k of Object.keys(x)) {
         if (!given(x[k])) continue;
         // (a custom value, ORP say, can be below 0; the kit values and amounts can't)
         const kind = k === "amount" ? "amount" : k === "gal" || k === "in" ? "size" : P_LABEL[k.slice(2)] && k.startsWith("p_") ? "value" : k.startsWith("p_") ? "signed" : null;
         if (!kind) continue;
         const label = k === "amount" ? "Amount" : k === "gal" ? "Gallons" : k === "in" ? "Inches" : P_LABEL[k.slice(2)] || k.slice(2).toUpperCase();
-        const r = readArg(x[k], kind, label);
-        if (r.err) return { err: r.err };
         const lim = k.startsWith("p_") && P_RANGE[k.slice(2)];
+        // a kit value's refusal names its own range (R6: never "Can't Be Negative" or "0 To 1,000,000" for a pH)
+        const rng = lim ? `(${lim[0].toLocaleString("en-US")} To ${lim[1].toLocaleString("en-US")})` : "";
+        if (lim && /^\s*-\s*[\d.]/.test(str(x[k]))) return { err: `${label} ${str(x[k]).trim()} Is Not Possible ${rng}` };
+        const r = readArg(x[k], lim ? "big" : kind, label);
+        if (r.err) return { err: r.err };
         if (lim && (r.v < lim[0] || r.v > lim[1])) return { err: `${label} ${r.v} Is Not Possible (${lim[0].toLocaleString("en-US")} To ${lim[1].toLocaleString("en-US")})` };
         x[k] = r.v;
       }
       a.extra = x;
     }
     return { a };
+  };
+  const CAUSES = ["disease", "age", "jumped", "water", "aggression", "new", "unknown", "other"]; // (the card's HL_CAUSES keys)
+  const GROUPS = ["fish", "amphibian", "invert", "shrimp", "other"]; // (the card's F_GROUPS)
+  const OLD_EVERY = ["daily", "weekly", "biweekly", "fortnightly", "monthly", "quarterly"];
+  // a schedule in days a list row may hold: a whole number 0-3650 (0 = no schedule), or plain words ("monthly", "30 days")
+  const okEvery = (v) => (typeof v === "number" ? Number.isInteger(v) && v >= 0 && v <= 3650 : typeof v === "string" && (OLD_EVERY.includes(v.trim().toLowerCase()) || /^(every )?\d{1,4} ?(d|days?|w|weeks?|mo|months?)?$/i.test(v.trim())));
+  // a date a person wrote: YYYY-MM-DD, M/D/YYYY or M/D/YY that is a real day; "12/26", "13/45/2024" are not
+  const realDay = (v) => {
+    const t = str(v).trim(); let m;
+    if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(t)) { const [y, mo, d] = t.split("-"); return validDate(`${y}-${mo.padStart(2, "0")}-${d.padStart(2, "0")}`); }
+    if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(t))) { const y = m[3].length === 2 ? `20${m[3]}` : m[3]; return validDate(`${y}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`); }
+    return false;
+  };
+  // list rows sent by fish_tank_update (R6, the forms' rules): only a row that differs from the saved one is checked, so a
+  // record's older rows ("12 adults", a row kept as typed) still save
+  const checkRows = (ch, old) => {
+    const was = (k) => (isObj(old) && Array.isArray(old[k]) ? old[k] : []).map((x) => JSON.stringify(x));
+    const fresh = (k) => (Array.isArray(ch[k]) ? ch[k] : []).filter((x) => !was(k).includes(JSON.stringify(x)));
+    const oldRow = (k, key, v) => (isObj(old) && Array.isArray(old[k]) ? old[k] : []).find((x) => isObj(x) && str(x[key]).trim().toLowerCase() === str(v).trim().toLowerCase()) || {};
+    for (const x of fresh("livestock")) {
+      if (!isObj(x)) return "A Livestock Row Must Be A Name And A Count";
+      if (!cleanName(x.name)) { if (JSON.stringify(x) === JSON.stringify(oldRow("livestock", "name", x.name))) continue; return "A Livestock Row Needs A Name"; }
+      const o = oldRow("livestock", "name", x.name);
+      // a count is a whole number 0-100,000, or words ("lots"); never below 0
+      if (given(x.count) && x.count !== o.count && (typeof x.count === "number" || /^\s*[-\d$.,]/.test(str(x.count)))) { const r = readArg(x.count, "count", `Count For ${cleanName(x.name)}`); if (r.err) return r.err; }
+    }
+    for (const x of fresh("doses")) {
+      if (!isObj(x)) continue;
+      const nm = cleanName(x.what) || "A Dose", o = oldRow("doses", "what", x.what);
+      if (given(x.amount) && x.amount !== o.amount) { const r = readArg(x.amount, "amount", `Dose Amount For ${nm}`); if (r.err) return r.err; if (!(r.v > 0)) return `Dose Amount For ${nm} Must Be More Than 0`; }
+      if (given(x.every) && x.every !== o.every && !okEvery(x.every)) return `Every (Days) For ${nm} Must Be 0 To 3,650`;
+    }
+    for (const x of fresh("equipmentList")) {
+      if (!isObj(x)) continue;
+      const nm = cleanName(x.name) || "A Piece Of Equipment", o = oldRow("equipmentList", "name", x.name);
+      if (given(x.every) && x.every !== o.every && !okEvery(x.every)) return `Every (Days) For ${nm} Must Be 0 To 3,650`;
+      if (given(x.last) && x.last !== o.last && !realDay(x.last)) return `Last Done For ${nm} Must Be A Date (YYYY-MM-DD)`;
+      // (any word: older and Home Assistant records use kinds the form doesn't list, "filter"; "🐟" or "123" isn't one)
+      if (given(x.kind) && x.kind !== o.kind && !/^\p{L}[\p{L}\d _/-]{0,39}$/u.test(str(x.kind).trim())) return `Kind For ${nm} Must Be A Word (Like Canister Or Heater)`;
+    }
+    for (const x of fresh("waterParams")) {
+      if (!isObj(x)) continue;
+      const k = str(x.k), lim = P_RANGE[k], nm = P_LABEL[k] || cleanName(x.name) || k.toUpperCase(), o = oldRow("waterParams", "k", k);
+      for (const [f, w] of [["lo", "Min"], ["hi", "Max"]]) {
+        if (!given(x[f]) || x[f] === o[f]) continue;
+        const r = readArg(x[f], lim ? "value" : "signed", `${w} For ${nm}`);
+        if (r.err && lim && /^\s*-/.test(str(x[f]))) return `${w} For ${nm} Must Be ${lim[0].toLocaleString("en-US")} To ${lim[1].toLocaleString("en-US")}`;
+        if (r.err) return r.err;
+        if (lim && (r.v < lim[0] || r.v > lim[1])) return `${w} For ${nm} Must Be ${lim[0].toLocaleString("en-US")} To ${lim[1].toLocaleString("en-US")}`;
+      }
+    }
+    return "";
   };
   // fish_tank_update: only the fields this call changes are checked, so a record's older text ("7 days") still saves
   const TANK_NUMS = { volume: ["size", "Volume"], dimL: ["size", "Length"], dimW: ["size", "Width"], dimH: ["size", "Height"], wcDays: ["days", "Water Change Every"], testDays: ["days", "Test Every"], topDays: ["days", "Top Off Every"], feedDays: ["days", "Feed Every"] };
@@ -128,9 +198,16 @@
       out[k] = r.v;
     }
     if ("size" in out && typeof out.size === "string" && out.size !== (isObj(old) ? old.size : undefined)) out.size = out.size.trim().replace(/\s+/g, " ");
-    if ("started" in out && given(out.started) && out.started !== (isObj(old) ? old.started : undefined)) {
-      if (typeof out.started !== "string" || !(/^\d{4}-\d{2}-\d{2}$/.test(out.started.trim()) ? validDate(out.started.trim()) : /\b(19|20)\d{2}\b/.test(out.started))) return { err: "Started Must Be A Date (YYYY-MM-DD)" };
+    const changed = (k) => k in out && given(out[k]) && JSON.stringify(out[k]) !== JSON.stringify(isObj(old) ? old[k] : undefined);
+    if (changed("started")) {
+      // a date written in numbers must be a real day ("13/45/2024" is refused); words with a year ("Spring 2024") are fine
+      const t = typeof out.started === "string" ? out.started.trim() : "";
+      const ok = /\d{1,4}[/.-]\d{1,2}/.test(t) ? realDay(t) : /\b(19|20)\d{2}\b/.test(t);
+      if (!ok) return { err: "Started Must Be A Date (YYYY-MM-DD)" };
     }
+    if (changed("qDays")) { const r = readArg(out.qDays, "days", "Quarantine Days"); if (r.err) return { err: r.err }; out.qDays = r.v; }
+    if (changed("group") && !GROUPS.includes(str(out.group).trim().toLowerCase())) return { err: "Group Must Be One Of: Fish, Amphibian, Invert, Shrimp, Other" };
+    { const e = checkRows(out, old); if (e) return { err: e }; }
     return { ch: out };
   };
   const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -1038,7 +1115,8 @@
     if (dst.error) return bad(dst.error);
     if (src.t === dst.t || (given(src.t.id) && src.t.id === dst.t.id)) return bad("Choose a different tank to move to");
     const n = Number(a.count);
-    if (!given(a.count) || !Number.isInteger(n) || n <= 0) return bad("Count must be a whole number above 0");
+    // one wording for every count it can't move (R6: 0 and 99,999,999 no longer get two answers that disagree)
+    if (!given(a.count) || !Number.isInteger(n) || n <= 0 || n > 100000) return bad("Count Must Be A Whole Number From 1 To 100,000");
     const ls = Array.isArray(src.t.livestock) ? src.t.livestock : [];
     const i = given(a.what) ? rowIndex(ls, a.what) : -1;
     if (i < 0) return bad(`No ${str(a.what) || "livestock"} in ${src.t.name}`);

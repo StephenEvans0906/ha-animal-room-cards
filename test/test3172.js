@@ -38,7 +38,7 @@ assert.strictEqual(rec({ type: "sale", what: "Ember Tetras", count: 1, price: "$
 // extra numbers: test values within what a kit can give, top off amounts, dose amounts
 no(log({ type: "test", extra: { p_temp: "abc" } }), "Temp Must Be A Number");
 no(log({ type: "test", extra: { p_ph: "34" } }), "pH 34 Is Not Possible (0 To 14)");
-no(log({ type: "test", extra: { p_temp: "-5" } }), "Temp Can't Be Negative");
+no(log({ type: "test", extra: { p_temp: "-5" } }), "Temp -5 Is Not Possible (32 To 120)"); // (R6: its own range)
 no(log({ type: "test", extra: { p_no3: "7,5" } }), "Use A Period For Decimals (3.5)");
 let e = rec({ type: "test", extra: { p_temp: "78", p_ph: 7.2, p_orp: "-40", time: "09:30" } });
 assert.deepStrictEqual([e.p_temp, e.p_ph, e.p_orp, e.time], [78, 7.2, -40, "09:30"], "numbers as numbers; a custom value may be below 0");

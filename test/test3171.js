@@ -24,7 +24,7 @@ const { boot, seed } = require("./app-boot.js");
   assert.ok(/2 mL/.test(r.toast) && /^✅/.test(r.toast), r.toast);
   r = await run("dose", { lm_what: "Prime", lm_amt: "1,250" });
   r.added.forEach((d) => assert.strictEqual(d.amount, 1250, "a comma before three digits is thousands"));
-  for (const [v, msg] of [["1,5", "⚠️ Use A Period For Decimals (3.5)"], ["abc", "⚠️ Amount Must Be A Number"], ["-2", "⚠️ Amount Can't Be Negative"], ["0", "⚠️ Amount Must Be More Than 0"]]) {
+  for (const [v, msg] of [["1,5", "⚠️ Use A Period For Decimals (3.5)"], ["abc", "⚠️ Amount Must Be A Number"], ["-2", "⚠️ Amount Can't Be Negative"], ["0", "⚠️ Amount Must Be More Than 0, Up To 1,000,000"], ["99999999", "⚠️ Amount Must Be More Than 0, Up To 1,000,000"]]) {
     r = await run("dose", { lm_what: "Prime", lm_amt: v });
     assert.strictEqual(r.added.length, 0, v); assert.strictEqual(r.toast, msg, v);
   }

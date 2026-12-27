@@ -2723,7 +2723,7 @@
   const siRec = (it) => { try { return JSON.parse(it.description) || {}; } catch (e) { return {}; } };
   // (volume through the card's one size reader, so a tank saved as "75g" or "48x18x21" has its size here too)
   const siGal = (d, name) => (window.ARC && window.ARC.rawTankGal ? window.ARC.rawTankGal(d, name) : null);
-  const siTanks = () => store.lists.tanks.map((it) => { const d = siRec(it), g = siGal(d, it.summary); return { id: d.id, name: String(it.summary || d.name || ""), volume: g != null ? +g.toFixed(1) : d.volume, volumeUnit: g != null ? "gal" : d.volumeUnit, archived: !!d.archived }; }).filter((t) => t.id);
+  const siTanks = () => store.lists.tanks.map((it) => { const d = siRec(it), g = siGal(d, it.summary); return { id: d.id, name: String(it.summary || d.name || ""), volume: g != null ? +g.toFixed(1) : d.volume, volumeUnit: g != null ? "gal" : d.volumeUnit, h: +d.dimH > 0 ? (d.dimUnit === "cm" ? +d.dimH / 2.54 : +d.dimH) : 0, archived: !!d.archived }; }).filter((t) => t.id);
   function siShow() {
     $("sheetimp").classList.remove("hidden");
     for (const id of ["cardview", "dataview"]) $(id).setAttribute("inert", "");
