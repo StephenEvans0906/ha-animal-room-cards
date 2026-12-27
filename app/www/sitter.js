@@ -40,16 +40,22 @@
   const WD3 = WEEKDAYS.map((w) => w.slice(0, 3));
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const MON = MONTHS.map((m) => m.slice(0, 3));
-  // a saved trip day in an older shape ("12/28/2026", "2026/12/28", "2026-12-7", "Dec 28, 2026") reads as that day, so the
-  // sheet, the save and the app's trip agree (R8 #22); anything else is no date
+  // a saved trip day in an older shape ("12/28/2026", "12/28/26", "2026/12/28", "2026.12.28", "2026-12-28T09:00:00",
+  // "Dec 28, 2026", "December 28th, 2026", "28 Dec 2026") reads as that day, so the sheet, the save and the app's trip agree
+  // (R8 #22). One reader (R9): the cards' ARC.oldDate (cards/shared.js), loaded first in all three apps; the same rules are
+  // written here for a page without it (test3446 checks they agree). Anything else is no date
+  const MON3 = MON.map((n) => n.toLowerCase());
   const dayOf = (v) => {
     if (realDate(v)) return v; if (typeof v !== "string") return "";
-    const t = v.trim(); let x, y, m, d;
-    if ((x = t.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/))) [y, m, d] = [+x[1], +x[2], +x[3]];
-    else if ((x = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) [m, d, y] = [+x[1], +x[2], +x[3]];
-    else if ((x = t.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})$/)) && MON.some((n) => n.toLowerCase() === x[1].slice(0, 3).toLowerCase())) [m, d, y] = [MON.findIndex((n) => n.toLowerCase() === x[1].slice(0, 3).toLowerCase()) + 1, +x[2], +x[3]];
-    else return "";
-    const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`; return realDate(iso) ? iso : "";
+    const A = typeof window !== "undefined" && window.ARC;
+    if (A && typeof A.oldDate === "function") { const x = A.oldDate(v); return realDate(x) ? x : ""; }
+    const t = v.trim(), mk = (y, m, d) => { const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`; return realDate(iso) ? iso : ""; };
+    let x;
+    if ((x = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T ]\d{1,2}:\d{2}.*)?$/.exec(t))) return mk(x[1], x[2], x[3]);
+    if ((x = /^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})$/.exec(t))) return mk(x[3].length === 2 ? `20${x[3]}` : x[3], x[1], x[2]);
+    if ((x = /^([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/i.exec(t)) && MON3.includes(x[1].toLowerCase())) return mk(x[3], MON3.indexOf(x[1].toLowerCase()) + 1, x[2]);
+    if ((x = /^(\d{1,2})\s+([a-z]{3})[a-z]*\.?,?\s+(\d{4})$/i.exec(t)) && MON3.includes(x[2].toLowerCase())) return mk(x[3], MON3.indexOf(x[2].toLowerCase()) + 1, x[1]);
+    return "";
   };
   const str = (x, max = 300) => (x == null ? "" : typeof x === "string" || typeof x === "number" ? String(x) : "").replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").replace(/[ \t]+/g, " ").trim().slice(0, max);
   const para = (x, max = 2000) => (typeof x === "string" ? x : "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
@@ -635,5 +641,5 @@
   const finish = async (st) => { const s = unPre(st, read(st)); if (!same(s, st.saved)) await save(st); close(); };
   const back = () => { if (!open1) return false; finish(open1); return true; };
 
-  return { MAX_DAYS, KINDS, days, awayDays, lastAway, firstHome, isAway, trip, dates, often, onDays, norm, isEmpty, build, text, lay, doc, pdf, svg, paint, png, toJpeg, open, close, back, isOpen, dayLabel, clock, addDays, localToday };
+  return { MAX_DAYS, KINDS, days, awayDays, lastAway, firstHome, isAway, trip, dates, often, onDays, norm, isEmpty, build, text, lay, doc, pdf, svg, paint, png, toJpeg, open, close, back, isOpen, dayLabel, clock, addDays, localToday, dayOf };
 });

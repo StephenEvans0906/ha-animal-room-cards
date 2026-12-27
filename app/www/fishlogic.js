@@ -115,6 +115,7 @@
       if ("unit" in x && typeof x.unit === "string" && !x.unit.trim()) delete x.unit;
       // (a unit is a word, as the dose row's: "mL", "drops"; "🐟" or "123" is refused, R8)
       if (given(x.unit) && !UNIT_RE.test(str(x.unit).trim())) return { err: "Unit Must Be A Word (Like mL Or Drops)" };
+      if (typeof x.unit === "string") x.unit = x.unit.trim(); // (stored as the check read it: " mL " is "mL", R9)
       if (given(x.fee)) { const r = readArg(x.fee, "money", "Fees"); if (r.err) return { err: r.err }; x.fee = r.v; }
       if (given(x.days)) { const r = readArg(x.days, ty === "treat" ? "days1" : "days", "Days"); if (r.err) return { err: r.err }; x.days = r.v; }
       if (given(x.cause) && !CAUSES.includes(str(x.cause).trim().toLowerCase())) return { err: `Cause Must Be One Of: ${CAUSES.join(", ")}` };
@@ -184,7 +185,7 @@
       for (let i = 0; i < rows.length; i++) for (let j = 0; j < i; j++) if (nameKey(rows[i][key]) === nameKey(rows[j][key]) && n(rows, nameKey(rows[i][key])) > n(olds, nameKey(rows[i][key]))) return `"${cleanName(rows[i][key])}" is in the ${label} list twice. ${k === "livestock" ? "Put them on one row." : "Give each a different name."}`;
       return "";
     };
-    { const e = twice("livestock", "name", "livestock") || twice("equipmentList", "name", "equipment"); if (e) return e; }
+    { const e = twice("livestock", "name", "livestock") || twice("equipmentList", "name", "equipment") || twice("doses", "what", "dose"); if (e) return e; }
     for (const x of fresh("livestock")) {
       if (!isObj(x)) return "A Livestock Row Must Be A Name And A Count";
       if (!cleanName(x.name)) { if (JSON.stringify(x) === JSON.stringify(oldRow("livestock", "name", x.name))) continue; return "A Livestock Row Needs A Name"; }
@@ -239,7 +240,9 @@
   // Seasonal Schedules (seasons) and Away Dates (away) in the shapes the card reads (R8; the card's SEASON and app/www/away.js):
   // only a rule or trip this call changes is checked, so one saved before in an older shape still goes back on an Undo
   const SEASON_KEY = /^(wc|feed|test|top|(gear|dose):\S(.*\S)?)$/;
-  const monthsOk = (a) => Array.isArray(a) && a.length > 0 && a.every((m) => String(m).trim() !== "" && Number.isInteger(+m) && m >= 1 && m <= 12);
+  // (a month is a number or digits as text: true or [4] is no month, though +true is 1, R9)
+  const numOk = (v) => typeof v === "number" || (typeof v === "string" && /^\s*\d+\s*$/.test(v));
+  const monthsOk = (a) => Array.isArray(a) && a.length > 0 && a.length <= 12 && a.every((m) => numOk(m) && Number.isInteger(+m) && m >= 1 && m <= 12);
   const checkSeasons = (ch, old) => {
     const S = ch.seasons; if (!("seasons" in ch) || S === null || S === "") return "";
     if (!isObj(S)) return "Seasons Must Be A Set Of Rules";
@@ -251,30 +254,44 @@
       if (!SEASON_KEY.test(k)) return `${q} Must Be wc, feed, test, top, gear:<name> Or dose:<name>`;
       if (g && g !== k) return `${q} Should Be "${g}"`;
       if (r === null) continue;
-      const a = isObj(r) ? r.alt : 0, ev = a && +a.every;
+      const a = isObj(r) ? r.alt : 0, ev = a && numOk(a.every) ? +a.every : NaN;
       if (!isObj(r) || (r.on !== undefined && !monthsOk(r.on)) || (a != null && (!isObj(a) || !monthsOk(a.m)))) return `Months For ${k} Must Be 1 To 12`;
+      // (a rule is on and alt only, alt is m and every: what the card reads and writes, R9)
+      if (Object.keys(r).some((x) => x !== "on" && x !== "alt") || (a && Object.keys(a).some((x) => x !== "m" && x !== "every"))) return `A Rule For ${k} Can Only Have on And alt (m, every)`;
       if (a && !(Number.isInteger(ev) && ev >= 1 && ev <= 3650)) return `Every (Days) For ${k} Must Be 1 To 3,650`;
     }
     return "";
   };
-  const checkAway = (ch, old) => {
+  // (the Away Dates form's own limits, away.js check / listFor: up to 120 days, not over a year ago, leave within 2 years, 20
+  // trips kept, one trip per id; R9). day: today here (YYYY-MM-DD)
+  const AWAY_DAYS = 120, AWAY_KEEP = 20, dNum = (s) => Math.round(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5);
+  const checkAway = (ch, old, day) => {
     if (!("away" in ch) || ch.away === null) return "";
     if (!Array.isArray(ch.away)) return "Away Must Be A List Of Trips";
     const prev = isObj(old) && Array.isArray(old.away) ? old.away : [], was = new Set(prev.map((x) => JSON.stringify(x))), ymd = (v) => /^\d{4}-\d\d-\d\d$/.test(str(v)) && realDay(v);
+    if (ch.away.length > Math.max(AWAY_KEEP, prev.length)) return `Up To ${AWAY_KEEP} Trips Are Kept`;
+    const idOf = (x) => (isObj(x) && (typeof x.id === "string" || typeof x.id === "number") ? str(x.id).trim() : null);
+    const ids = ch.away.map(idOf), oldIds = prev.map(idOf);
+    for (const i of ids) if (i && ids.filter((y) => y === i).length > Math.max(1, oldIds.filter((y) => y === i).length)) return `Two Trips Have The Id "${i.slice(0, 40)}"`;
     for (const x of ch.away) { // (each tank keeps its own copy: {id, from, to, note?, room?})
       if (was.has(JSON.stringify(x))) continue;
-      if (!isObj(x) || !given(x.id)) return "Each Trip Needs An Id";
+      if (!isObj(x) || !given(x.id) || !idOf(x) || idOf(x).length > 40) return "Each Trip Needs An Id (Up To 40 Letters Or Digits)";
       if (!ymd(x.from) || !ymd(x.to)) return "A Trip's From And To Must Be Dates (YYYY-MM-DD)";
       if (x.to < x.from) return "A Trip's Back Date Is Before Its Leave Date";
+      if (dNum(x.to) - dNum(x.from) + 1 > AWAY_DAYS) return `A Trip Can Be Up To ${AWAY_DAYS} Days`;
+      if (day && dNum(x.to) < dNum(day) - 365) return "That Trip Is Over A Year Ago";
+      if (day && dNum(x.from) > dNum(day) + 730) return "A Trip's Leave Date Must Be In The Next 2 Years";
       if (x.room !== undefined && typeof x.room !== "boolean") return "A Trip's Room Must Be True Or False";
       const o = prev.find((y) => isObj(y) && str(y.id) === str(x.id)) || {};
+      // (a field the form doesn't write is kept only where the trip already had it, as Edit Trip keeps it, R9)
+      { const bad = Object.keys(x).find((f) => !["id", "from", "to", "note", "room"].includes(f) && !(f in o)); if (bad) return `A Trip Can Only Have id, from, to, note And room (Not "${bad.slice(0, 40)}")`; }
       if (x.note !== undefined && x.note !== o.note && !(typeof x.note === "string" && x.note.length <= 140)) return "A Trip's Note Can Be Up To 140 Characters";
     }
     return "";
   };
   // fish_tank_update: only the fields this call changes are checked, so a record's older text ("7 days") still saves
   const TANK_NUMS = { volume: ["size", "Volume"], dimL: ["size", "Length"], dimW: ["size", "Width"], dimH: ["size", "Height"], wcDays: ["days", "Water Change Every"], testDays: ["days", "Test Every"], topDays: ["days", "Top Off Every"], feedDays: ["days", "Feed Every"] };
-  const checkTankChanges = (ch, old, today) => {
+  const checkTankChanges = (ch, old, today, day) => {
     const out = { ...ch };
     for (const [k, [kind, label]] of Object.entries(TANK_NUMS)) {
       if (!(k in out) || JSON.stringify(out[k]) === JSON.stringify(isObj(old) ? old[k] : undefined)) continue;
@@ -296,8 +313,10 @@
     // yes / no fields take true or false only ("yes", "abc" are refused; R7)
     for (const [k, label] of [["archived", "Archived"], ["quarantine", "Quarantine Tank"], ["planned", "Planned"], ["maintExact", "Keep Exact Date"]]) if (changed(k) && typeof out[k] !== "boolean") return { err: `${label} Must Be True Or False` };
     { const e = checkRows(out, old, today); if (e) return { err: e }; }
+    // a dose row's unit stored as the check read it (" mL " is "mL", R9); a row as saved before stays exactly as it was
+    if (Array.isArray(out.doses)) { const was = new Set((isObj(old) && Array.isArray(old.doses) ? old.doses : []).map((x) => JSON.stringify(x))); out.doses = out.doses.map((x) => (isObj(x) && typeof x.unit === "string" && x.unit !== x.unit.trim() && !was.has(JSON.stringify(x)) ? { ...x, unit: x.unit.trim() } : x)); }
     { const e = checkSeasons(out, old); if (e) return { err: e }; }
-    { const e = checkAway(out, old); if (e) return { err: e }; }
+    { const e = checkAway(out, old, day); if (e) return { err: e }; }
     return { ch: out };
   };
   const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -650,7 +669,7 @@
     const nameTaken = (name, but) => tankItems.some((i) => i !== but && (nameKey(i.summary) === nameKey(name) || nameKey((parse(i.description) || {}).name) === nameKey(name)));
     if (a.add) {
       if (cleanName(nm) === "") return { result: { ok: false, error: "Give the tank a name" }, ops: [] };
-      { const c = checkTankChanges(ch, null, opts.source === "ha" ? localDate(Math.max(Number(now) || 0, Date.now()), opts.tz) : "9999-12-31"); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; ch = c.ch; }
+      { const c = checkTankChanges(ch, null, opts.source === "ha" ? localDate(Math.max(Number(now) || 0, Date.now()), opts.tz) : "9999-12-31", localDate(Number(now) || Date.now(), opts.tz)); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; ch = c.ch; }
       if (nameTaken(nm, null)) return { result: { ok: false, error: `${nm} already exists` }, ops: [] };
       // the id comes from the name; a name with no a-z or 0-9 still gets one, and no two tanks share an id
       const newId = makeTankId(tankItems, nm, now);
@@ -663,7 +682,7 @@
     if (match.length !== 1) return { result: { ok: false, error: tankError(nm, match.map((i) => i.summary)) }, ops: [] };
     const it = match[0];
     const old = parse(it.description) || {};
-    { const c = checkTankChanges(ch, old, opts.source === "ha" ? localDate(Math.max(Number(now) || 0, Date.now()), opts.tz) : "9999-12-31"); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; ch = c.ch; }
+    { const c = checkTankChanges(ch, old, opts.source === "ha" ? localDate(Math.max(Number(now) || 0, Date.now()), opts.tz) : "9999-12-31", localDate(Number(now) || Date.now(), opts.tz)); if (c.err) return { result: { ok: false, error: c.err }, ops: [] }; ch = c.ch; }
     const newname = str(ch.name || it.summary).trim();
     if (ch.name && cleanName(newname) === "") return { result: { ok: false, error: "Give the tank a name" }, ops: [] };
     if (ch.name && nameTaken(newname, it)) return { result: { ok: false, error: `${newname} already exists` }, ops: [] };
@@ -684,8 +703,9 @@
     if (Array.isArray(ch.equipmentList)) {
       const ren = new Map();
       merged.equipmentList = unRen(ch.equipmentList, "name", ren, str);
-      // (not when the old name is still a piece here: its entries stay its own)
-      for (const k of [...ren.keys()]) if (merged.equipmentList.some((x) => isObj(x) && str(x.name) === k)) ren.delete(k);
+      // (not when the old name is still a piece here: its entries stay its own; unless that piece was renamed to it in this
+      // save, a swap: then both move at once, each entry once, R9)
+      { const to = new Set([...ren.values()]); for (const k of [...ren.keys()]) if (!to.has(k) && merged.equipmentList.some((x) => isObj(x) && str(x.name) === k)) ren.delete(k); }
       for (const [k, to] of ren) seaMv.push([`gear:${cardKey(k)}`, `gear:${cardKey(to)}`]);
       if (ren.size) for (const li of items(lists, "log")) {
         const o = parse(li.description);
@@ -705,7 +725,10 @@
     if (Array.isArray(ch.doses)) {
       merged.doses = unRen(ch.doses, "what", doseRen, cardKey);
       // (not when a dose of the old name is still here: its entries stay its own)
-      for (const k of [...doseRen.keys()]) if (merged.doses.some((x) => isObj(x) && cardKey(x.what) === k)) doseRen.delete(k);
+      { const to = new Set([...doseRen.values()].map(cardKey)); for (const k of [...doseRen.keys()]) if (!to.has(k) && merged.doses.some((x) => isObj(x) && cardKey(x.what) === k)) doseRen.delete(k); }
+      // (nor onto a name another dose already had, R9: the two histories would merge for good)
+      const had0 = (Array.isArray(old.doses) ? old.doses : []).filter(isObj).map((x) => cardKey(x.what));
+      { const from = new Set(doseRen.keys()); for (const [k, to] of [...doseRen]) if (had0.includes(cardKey(to)) && !from.has(cardKey(to))) doseRen.delete(k); } // (a swap still moves)
       if (doseRen.size) for (const li of items(lists, "log")) {
         const o = parse(li.description), to = isObj(o) && o.type === "dose" && onTank(o, old.id) && doseRen.get(cardKey(o.what));
         if (to) logOps.push(renOp(li, o, to, { ...o, what: to, updated: now }));
@@ -715,8 +738,14 @@
     // call sets the rules itself or a rule is already saved under the new name
     if (!("seasons" in ch) && isObj(old.seasons)) {
       for (const [k, to] of doseRen) seaMv.push([`dose:${k}`, `dose:${cardKey(to)}`]);
-      const sea = { ...old.seasons }; let moved = false;
-      for (const [a0, b0] of seaMv) if (a0 !== b0 && sea[a0] !== undefined && sea[b0] === undefined) { sea[b0] = sea[a0]; delete sea[a0]; moved = true; }
+      // (all at once, R9: two names swapped in one save trade their rules, never keep each other's; a rule left under the new
+      // name by a piece gone before is replaced by the renamed piece's own, or dropped when it has none, never taken over)
+      const src = old.seasons, sea = { ...src }, mv = seaMv.filter(([a0, b0]) => a0 !== b0), from = new Set(mv.map(([a0]) => a0)); let moved = false;
+      for (const [a0] of mv) if (sea[a0] !== undefined) { delete sea[a0]; moved = true; }
+      for (const [a0, b0] of mv) {
+        if (src[a0] !== undefined) { sea[b0] = src[a0]; moved = true; }
+        else if (!from.has(b0) && sea[b0] !== undefined) { delete sea[b0]; moved = true; }
+      }
       if (moved) merged.seasons = sea;
     }
     // livestock rows sent by a form keep their baseline (by name); a row typed new starts from what was typed
