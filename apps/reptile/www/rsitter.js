@@ -143,14 +143,20 @@
     if (night && rng(night, "") !== rng(day, "")) checks.push(`Night Temperature ${rng(night, "°F")}`);
     if (water) checks.push(`Water Temperature ${rng(water, "°F")}`);
     if (rhN && rng(rhN, "") !== rng(rhD, "")) checks.push(`Night Humidity ${rng(rhN, "%")}`);
+    // the keeper's own words from the dashboard card (D9 #28) when they don't read as a range: printed as typed, and the
+    // guide's numbers aren't printed over them
+    const typed = (k) => (typeof a[k] === "string" ? a[k].trim() : "");
+    if (!day && typed("tempDay")) checks.push(`Day Temperature: ${typed("tempDay")}`);
+    if (!night && typed("tempNight")) checks.push(`Night Temperature: ${typed("tempNight")}`);
+    if (!rhD && !rhN && typed("humidity")) checks.push(`Humidity: ${typed("humidity")}`);
     if (a.quarantine && !a.quarantine.done) checks.push("Care For This One Last: It's In Quarantine");
     // the care guide fills only what the keeper left blank, labeled
-    if (ge && !day && !night && !bask && !water) {
+    if (ge && !day && !night && !bask && !water && !typed("tempDay") && !typed("tempNight")) {
       const t = [ge.day && `${rng(ge.day, "°F")} by day`, ge.night && `${rng(ge.night, "°F")} at night`].filter(Boolean).join(" and ");
       if (t) guide.push(`Air temperature ${t}${ge.bask ? `, with a basking spot of ${rng(ge.bask, "°F")}` : ""}.`);
       else if (ge.water) guide.push(`Water temperature ${rng(ge.water, "°F")}.`);
     }
-    if (ge && !rhD && !rhN && ge.rh) guide.push(`Humidity ${rng(ge.rh, "%")}${ge.rhN && rng(ge.rhN, "") !== rng(ge.rh, "") ? ` by day, ${rng(ge.rhN, "%")} at night` : ""}.`);
+    if (ge && !rhD && !rhN && !typed("humidity") && ge.rh) guide.push(`Humidity ${rng(ge.rh, "%")}${ge.rhN && rng(ge.rhN, "") !== rng(ge.rh, "") ? ` by day, ${rng(ge.rhN, "%")} at night` : ""}.`);
     const feed = feedOf(a, ctx, ge);
     if (feed.src === "guide") { const age = { baby: "a hatchling", juv: "a juvenile", adult: "an adult" }[STAGE_KEY(a)]; guide.unshift(`Feeding every ${feed.every === 1 ? "day" : `${feed.every} days`} is typical for ${age} ${String(ge.n || "").toLowerCase()}.`); }
     return {

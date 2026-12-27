@@ -28,7 +28,13 @@
   const HANDOVER = "corkbark-handover";
   // what a new keeper needs; the seller's own details (what they paid, the enclosure name, the freezer, gear, money
   // entries, the buyer) stay on the seller's phone; Your Own Care Items (careOwn) and the Yearly Checkup go along (D1)
-  const ANIMAL_KEEP = ["name", "species", "morph", "hets", "sex", "hatched", "group", "stage", "feedMode", "feedDays", "prey", "preyPct", "trackWeight", "tgt", "guide", "care", "careOwn", "careSet", "checkup", "notes", "lengthIn"];
+  // (D9 #17: also the keeper's typed Day / Night Temps and Humidity: care, not the seller's own details)
+  const ANIMAL_KEEP = ["name", "species", "morph", "hets", "sex", "hatched", "group", "stage", "feedMode", "feedDays", "prey", "preyPct", "trackWeight", "tgt", "guide", "care", "careOwn", "careSet", "checkup", "notes", "lengthIn", "tempDay", "tempNight", "humidity"];
+  // the model's readers for old text (rmodel.js: "every 10 days" → 10, "10-15%" → [10, 15], "12/20/2026" → 2026-12-20)
+  const RM = () => { const g = typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : null; if (g && g.ReptileModel) return g.ReptileModel; try { return require("./rmodel.js"); } catch (e) { return null; } };
+  const rDays = (v) => { const m = RM(); return m ? m.readDays(v) : numOrNull(v); };
+  const rRange = (v) => { const m = RM(); return m ? m.readRange(v) : null; };
+  const rDate = (v) => { const m = RM(); return m ? m.readDate(v) : calDate(v) ? v : ""; };
   const LOG_SKIP = ["sale", "expense", "freezer", "purchase", "move", "gear", "bulb"];
   const ENTRY_DROP = ["price", "fee", "buyer", "freezerItem", "item", "ship", "importKey", "mateId", "clutchId"];
   // the log entry kinds a hand-over file can carry (the app's own; sales, money, freezer and moves stay with the seller)
@@ -39,14 +45,22 @@
   // one animal field from a hand-over file, in the type the app keeps it (null: left out)
   function keepField(k, v) {
     if (v == null) return null;
-    if (k === "feedDays" || k === "lengthIn") { const n = numOrNull(v); return n != null && n > 0 && n <= 3650 ? n : null; }
+    // (old text that reads as a number or range is read: "every 10 days", "10-15%", care "2", targets "84-88")
+    if (k === "feedDays") { const n = rDays(v); return n != null && n > 0 && n <= 3650 ? Math.round(n) : null; }
+    if (k === "lengthIn") { const n = numOrNull(v); return n != null && n > 0 && n <= 3650 ? n : null; }
     if (k === "trackWeight") return typeof v === "boolean" ? v : null;
-    if (k === "hatched") return calDate(v) ? v : null;
-    if (k === "preyPct") return Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === "number" && isFinite(n) && n > 0) ? v.slice() : null;
+    // Hatched: a date (other shapes read), else the text as typed ("2024")
+    if (k === "hatched") return calDate(v) ? v : rDate(v) || (typeof v === "string" && v.trim() ? v.trim().slice(0, 40) : null);
+    if (k === "preyPct") { const r = rRange(v); return r && r[0] > 0 ? r : null; }
     if (k === "tgt" || k === "care") {
       if (!isObj(v)) return null;
       const o = {};
-      for (const [kk, vv] of Object.entries(v).slice(0, 60)) { if (!/^[\w-]{1,40}$/.test(kk) || kk === "__proto__") continue; if (typeof vv === "number" && isFinite(vv)) o[kk] = vv; else if (Array.isArray(vv) && vv.length <= 2 && vv.every((n) => n == null || (typeof n === "number" && isFinite(n)))) o[kk] = vv.slice(); }
+      for (const [kk, vv] of Object.entries(v).slice(0, 60)) {
+        if (!/^[\w-]{1,40}$/.test(kk) || kk === "__proto__") continue;
+        if (typeof vv === "number" && isFinite(vv)) o[kk] = vv;
+        else if (Array.isArray(vv) && vv.length <= 2 && vv.every((n) => n == null || (typeof n === "number" && isFinite(n)))) o[kk] = vv.slice();
+        else if (Array.isArray(vv) || typeof vv === "string") { if (k === "care") { const n = rDays(vv); if (n != null && n >= 0 && n <= 3650) o[kk] = Math.round(n); } else { const r = rRange(vv); if (r) o[kk] = r; else if (typeof vv === "string" && numOrNull(vv) != null) o[kk] = numOrNull(vv); } }
+      }
       return o;
     }
     if (k === "checkup") { const n = numOrNull(v); return n != null && n > 0 && n <= 120 ? n : null; }
@@ -74,8 +88,10 @@
     if (a.sire && nm[a.sire]) out.sireName = nm[a.sire]; else if (typeof a.sireName === "string" && a.sireName) out.sireName = a.sireName;
     if (!out.damName && typeof a.damName === "string" && a.damName) out.damName = a.damName;
     if (str(o.breeder)) out.source = str(o.breeder).slice(0, 120);
-    const log = (logItems || []).map((it) => P(it.description)).filter((d) => d.animalId === a.id && realDate(d.date) && d.type && !LOG_SKIP.includes(d.type))
-      .map((d) => { const e = { ...d }; ENTRY_DROP.forEach((k) => delete e[k]); delete e.animalId; return e; })
+    // every entry goes along (D9 #17): a date in another shape is sent read ("12/20/2026" as 2026-12-20), one that
+    // can't be read as typed
+    const log = (logItems || []).map((it) => P(it.description)).filter((d) => d.animalId === a.id && d.type && !LOG_SKIP.includes(d.type))
+      .map((d) => { const e = { ...d }; ENTRY_DROP.forEach((k) => delete e[k]); delete e.animalId; if (!realDate(e.date) && rDate(e.date)) e.date = rDate(e.date); return e; })
       .sort((x, y) => (+x.sortKey || 0) - (+y.sortKey || 0));
     const file = { format: HANDOVER, version: 1, app: str(o.appName) || "Corkbark", made: str(o.made), id: str(a.id), animal: out, log };
     if (o.photo && /^data:image\/(jpeg|png|webp);base64,/.test(o.photo) && o.photo.length < 3e6) file.photo = o.photo;
@@ -93,7 +109,8 @@
     const animal = {};
     ANIMAL_KEEP.concat(["damName", "sireName", "source"]).forEach((k) => { const v = keepField(k, b.animal[k]); if (v != null) animal[k] = v; });
     animal.name = str(b.animal.name).trim().slice(0, 80);
-    const log = (Array.isArray(b.log) ? b.log : []).filter((e) => isObj(e) && calDate(e.date) && typeof e.type === "string" && HO_TYPES.includes(e.type)).slice(0, 20000)
+    const log = (Array.isArray(b.log) ? b.log : []).filter((e) => isObj(e) && (e.date == null || typeof e.date === "string") && typeof e.type === "string" && HO_TYPES.includes(e.type)).slice(0, 20000)
+      .map((e) => (calDate(e.date) || !rDate(e.date) ? e : { ...e, date: rDate(e.date) }))
       .map((e) => { const x = {}; for (const [k, v] of Object.entries(e)) { if (ENTRY_DROP.includes(k) || k === "animalId" || k === "__proto__") continue; if (v == null || typeof v === "string" || typeof v === "number" || typeof v === "boolean") x[k] = typeof v === "string" ? v.slice(0, 2000) : v; else if (smallJson(v)) x[k] = v; } return x; });
     const photo = typeof b.photo === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b.photo) ? b.photo : "";
     return { ok: true, animal, log, photo, made: str(b.made), app: str(b.app) || "Corkbark", id: str(b.id) };
@@ -177,7 +194,7 @@
     if (/note|comment|observ/.test(t)) return "note";
     return "other";
   }
-  const SHED_Q = (s) => { const t = str(s).toLowerCase(); if (!t || /^(y|yes|x|1|true|✓|done)$/.test(t)) return "clean"; if (/eye ?cap/.test(t)) return "eyecaps"; if (/stuck|retain|bad|poor/.test(t)) return "stuck"; if (/piece|partial|patch/.test(t)) return "pieces"; return "clean"; };
+  const SHED_Q = (s) => { const t = str(s).toLowerCase(); if (!t || /^(y|yes|x|1|true|✓|done)$/.test(t)) return "clean"; if (/eye ?cap/.test(t)) return "eyecaps"; if (/stuck|retain|bad|poor/.test(t)) return "stuck"; if (/piece|partial|patch|section/.test(t)) return "pieces"; return "clean"; };
   const REFUSED = (s) => /^(n|no|false|0|refused|reject|rejected|declined|x\s*refused|didn'?t eat|not eaten|missed)$/i.test(str(s).trim());
 
   // one sheet → {ok, kind: "animals" | "log" | "sensor", cols, rows, ask: {order}} or {ok: false, error}
@@ -199,7 +216,7 @@
     // "Type" holding species names, not events: it's the species
     const ev = cols.find((c) => c.to === "event");
     if (ev && !has("species")) { const vals = data.slice(0, 200).map((r) => str(r[ev.i]).trim()).filter(Boolean); const known = vals.filter((v) => eventOf(v) !== "other").length; if (vals.length && known < vals.length / 2) ev.to = "species"; }
-    cols.forEach((c) => { const s = data.slice(0, 40).map((r) => str(r[c.i]).trim()).filter(Boolean); c.samples = s.slice(0, 3); c.unit = unitOf(c.heading, s); });
+    cols.forEach((c) => { const s = data.slice(0, 40).map((r) => str(r[c.i]).trim()).filter(Boolean); c.samples = s.slice(0, 3); c.unit = unitOf(c.heading, s); c.unitHead = unitOf(c.heading, []); });
     // decimal commas all through the file ("24,0", "1250,5"): a European file (as Siphon reads it)
     const allV = cols.flatMap((c) => data.slice(0, 100).map((r) => str(r[c.i]).trim()).filter(Boolean));
     const dcN = allV.filter((v) => /^-?\d+,\d{1,2}(\s*[a-z%°]*)?$/i.test(v)).length, dotN = allV.filter((v) => /^-?\d+\.\d{1,2}(\s*[a-z%°]*)?$/i.test(v)).length;
@@ -240,6 +257,8 @@
     logs.forEach((d) => { if (!d.animalId) return; hand.add(handKey(d.animalId, d.type, d.date)); if (d.type === "weight") hand.add(handKey(d.animalId, "weight", d.date, +d.grams)); });
     const dateOf = (s) => { const r = X.readDate(s, order); return r && r.date <= today ? r : null; };
     const grams = (v, u) => (u.kg ? v * 1000 : u.lb ? v * 453.592 : u.oz ? v * 28.3495 : v);
+    // a unit written in the cell wins over the heading's ("1 lb" in a Prey Weight (g) column is 453.6 g, D9 #30)
+    const cellUnit = (s, u) => { const t = str(s).toLowerCase(); if (/\d\s*(lbs?|pounds?)\b/.test(t)) return { lb: true }; if (/\d\s*(oz|ounces?)\b/.test(t)) return { oz: true }; if (/\d\s*(kg|kilos?|kilograms?)\b/.test(t)) return { kg: true }; if (/\d\s*(g|grams?|gr)\b/.test(t)) return {}; return u || {}; };
     const tempF = (v, u) => (u.c ? v * 9 / 5 + 32 : v);
     const r1 = (x) => Math.round(x * 10) / 10;
     const out = { kind: an.kind, animals: [], entries: [], dupes: 0, bad: [], since: null, until: null, readingsRead: 0 };
@@ -260,7 +279,15 @@
         const ch = a.changes, put = (k, v) => { if (v && ch[k] == null) ch[k] = v; };
         put("species", title(cell(r, "species")).slice(0, 80)); put("morph", cell(r, "morph").slice(0, 120)); put("hets", cell(r, "hets").slice(0, 120));
         const sx = cell(r, "sex").toLowerCase(); put("sex", /^(m|male|1\.0|♂)/.test(sx) ? "Male" : /^(f|female|0\.1|♀)/.test(sx) ? "Female" : "");
-        const hd = dateOf(cell(r, "hatched")); put("hatched", hd && hd.date); const ad = dateOf(cell(r, "acquired")); put("acquired", ad && ad.date);
+        // a Hatched / Acquired that isn't a date ("Spring 2024", "2024") is kept as typed; a future one is named
+        for (const k of ["hatched", "acquired"]) {
+          const raw = cell(r, k); if (!raw) continue;
+          const d = X.readDate(raw, order);
+          if (d && d.date > today) addBad(rowNo(an.rows.indexOf(r)), `${LABEL[k]} ${raw.slice(0, 20)} Is In The Future: Not Used`);
+          else put(k, d ? d.date : raw.slice(0, 40));
+        }
+        // Temp and Humidity in an animals list: kept as typed, the way the dashboard keeps them (a range also reads as a target)
+        if (an.kind === "animals") { put("tempDay", cell(r, "temp").slice(0, 60)); put("humidity", cell(r, "rh").slice(0, 60)); }
         put("enclosure", cell(r, "enclosure").slice(0, 60));
         if (an.kind === "animals") put("notes", cell(r, "notes").slice(0, 2000));
       }
@@ -330,7 +357,8 @@
       const shed = cell(r, "shed");
       const tc = col("temp"), hc = col("rh"), tv = tc ? X.readValue(str(r[tc.i]), an.dc, true) : {}, hv = hc ? X.readValue(str(r[hc.i]), an.dc, true) : {};
       let n = 0;
-      const g = wv.v != null && wv.v > 0 ? r1(grams(wv.v, wc.unit)) : null;
+      const g = wv.v != null && wv.v > 0 ? r1(grams(wv.v, cellUnit(r[wc.i], wc.unitHead || wc.unit))) : null;
+      if (wc && str(r[wc.i]).trim() && (g == null || g > 100000) && (!ev || ev === "weight")) addBad(rowNo(i), `Weight ${str(r[wc.i]).trim().slice(0, 20)} Not Read`);
       if (g != null && g <= 100000 && (!ev || ev === "weight" || ev === "feed" || ev === "other" || ev === "refuse" || ev === "shed")) {
         const f = { grams: g, time }; if (lv.v != null && lv.v > 0) f.lengthIn = r1(lc.unit.cm ? lv.v / 2.54 : lv.v);
         if (ev === "weight" && note) f.note = note;
@@ -340,7 +368,7 @@
       if (fedRow) {
         const type = ev === "refuse" || REFUSED(res) ? "refuse" : "feed", f = { time };
         if (prey) f.prey = prey;
-        if (pv.v != null && pv.v > 0) f.preyG = r1(pv.v);
+        if (pv.v != null && pv.v > 0) f.preyG = r1(grams(pv.v, cellUnit(r[pc.i], pc.unitHead || pc.unit)));
         if (type === "feed" && cv.v != null && cv.v >= 1 && cv.v <= 1000) f.count = Math.trunc(cv.v);
         if (note) f.note = note;
         push(aRef, type, date, f, i, prey); n++;
