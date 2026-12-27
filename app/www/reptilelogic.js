@@ -76,7 +76,7 @@
     });
     return { eggs, left: Math.max(0, good - gone) };
   };
-  const checkLog = (x, day, logs) => {
+  const checkLog = (x, day, logs, stored) => {
     x = { ...x };
     const ev = String(x.type == null ? "note" : x.type).toLowerCase().trim();
     if (!TYPES.includes(ev)) return { err: `Unknown Entry Type ${String(x.type).slice(0, 20)}` };
@@ -96,7 +96,7 @@
     if (has(x.quality) && !(typeof x.quality === "string" && /^[\w\s'-]{1,40}$/.test(x.quality))) return { err: "Shed Quality Must Be A Word Like Complete" };
     const xe = isObj(x.extra) ? x.extra : {};
     // R8 #16: text as long as the forms allow, the values the apps offer, and entries that name what they are about
-    for (const [v, max, label] of [[x.note, 2000, "Note"], [x.what, 120, "What"], [xe.parasite, 120, "Parasite"], [xe.method, 80, "Method"], [xe.incName, 80, "Incubator"], [x.prey, 80, "Prey"], [x.buyer, 80, "Buyer"], [x.cat, 40, "Category"]]) { const e = has(v) && tooLong(v, max, label); if (e) return { err: e }; }
+    for (const [v, max, label] of [[x.note, 2000, "Note"], [x.what, 120, "What"], [xe.parasite, 120, "Parasite"], [xe.method, 80, "Method"], [xe.incName, 80, "Incubator"], [x.prey, 80, "Prey"], [x.buyer, 80, "Buyer"], [x.cat, 40, "Category"]]) { const e = has(v) && !(stored && typeof v === "string" && stored.has(v)) && tooLong(v, max, label); if (e) return { err: e }; }
     // (R9 #13: any other extra value is a plain field name with a value no longer than a note)
     for (const [k, v] of Object.entries(xe)) {
       if (!/^[A-Za-z_][\w]{0,39}$/.test(k)) return { err: `Extra Field ${String(k).slice(0, 20)}: Use A Plain Field Name` };
@@ -211,7 +211,10 @@
     // (and in a changed row only the fields that differ from the row saved in its place: old text such as every "2 weeks" stays)
     // (a gear row is compared with the stored row of its name when there is one, else the row in its place: a swap of two
     // names brings each whole row, R9 #20)
-    const byName = (k, r) => (k === "gear" && isObj(r) && Array.isArray(o[k]) ? o[k].find((x) => isObj(x) && fold(x.name) === fold(r.name)) : null);
+    // (R10 #4: only when the stored row's own place moves too, onto a stored name or blank; a row renamed to a new name while
+    // another row takes its old name keeps its own piece, and the other row is compared with its own place)
+    const gMoves = (j) => { const r = Array.isArray(out.gear) ? out.gear[j] : undefined; return !isObj(r) || !String(r.name == null ? "" : r.name).trim() || (Array.isArray(o.gear) && o.gear.some((x) => isObj(x) && fold(x.name) === fold(r.name))); };
+    const byName = (k, r) => (k === "gear" && isObj(r) && Array.isArray(o[k]) ? o[k].find((x, j) => isObj(x) && fold(x.name) === fold(r.name) && gMoves(j)) : null);
     const newRows = (k) => (changing(k) ? out[k].map((r, i) => [r, byName(k, r) || (Array.isArray(o[k]) && isObj(o[k][i]) ? o[k][i] : {})]).filter(([r]) => !(Array.isArray(o[k]) && o[k].some((x) => JSON.stringify(x) === JSON.stringify(r)))) : []);
     const diff = (r, w, f) => JSON.stringify(r[f]) !== JSON.stringify(w[f]);
     const pastDate = (v, label) => { if (!has(v)) return null; if (typeof v !== "string" || !realDate(v.trim())) return `${label} Must Be A Date (YYYY-MM-DD)`; return v.trim() > day ? `${label} Can't Be In The Future` : null; };
@@ -274,7 +277,11 @@
   // opts.tz: the phone's zone (minutes ahead of UTC); Home Assistant's copy is Phoenix
   const log = (lists, x, now = Date.now(), opts = {}) => {
     const tz = Number.isFinite(opts.tz) ? opts.tz : PHX;
-    { const c = checkLog(x, today(now, tz), lists["todo.reptile_log"]); if (c.err) return { adds: [], updates: [], result: { ok: false, error: c.err } }; x = c.x; }
+    // (R10 #5: a value already stored on the animal or in its log, sent back as it is, never blocks a save; only newly typed text is capped)
+    const stored = new Set();
+    { const m0 = find(lists["todo.reptiles"] || [], x && x.animal), a0 = m0.length === 1 ? P(m0[0].description) : null;
+      if (a0) { if (typeof a0.prey === "string") stored.add(a0.prey); (lists["todo.reptile_log"] || []).forEach((it) => { const d = P(it.description); if (d && d.animalId === a0.id) ["prey", "buyer", "cat"].forEach((k) => { if (typeof d[k] === "string" && d[k].length > 40) stored.add(d[k]); }); }); } }
+    { const c = checkLog(x, today(now, tz), lists["todo.reptile_log"], stored); if (c.err) return { adds: [], updates: [], result: { ok: false, error: c.err } }; x = c.x; }
     const ts = now, d = x.date || today(now, tz), ev = String(x.type == null ? "note" : x.type).toLowerCase().trim();
     const sortKey = sortKeyOf(d, ts, tz), out = { adds: [], updates: [] };
     const merge = (e) => { if (x.extra && typeof x.extra === "object" && !Array.isArray(x.extra)) Object.entries(x.extra).forEach(([k, v]) => { if (!KEEP.includes(k)) e[k] = v; }); return e; };
@@ -297,7 +304,7 @@
     // (R9 #13: an entry names something the animal has: a mate here, a bulb of its own, a gear piece in its list)
     const xe = isObj(x.extra) ? x.extra : {};
     if (has(xe.mateId) && !animals.some((it) => P(it.description).id === xe.mateId)) return { ...out, result: { ok: false, error: "No Animal With That mateId" } };
-    if (ev === "bulb" && has(xe.bulb) && !(Array.isArray(a.bulbs) && a.bulbs.some((b) => isObj(b) && b.id === xe.bulb))) return { ...out, result: { ok: false, error: `${aname} Has No Bulb ${String(xe.bulb).slice(0, 20)}` } };
+    if (ev === "bulb" && has(xe.bulb) && !(Array.isArray(a.bulbs) && a.bulbs.some((b) => isObj(b) && b.id != null && String(b.id) === String(xe.bulb)))) return { ...out, result: { ok: false, error: `${aname} Has No Bulb ${String(xe.bulb).slice(0, 20)}` } };
     if (ev === "gear" && m.length === 1 && !(Array.isArray(a.gear) && a.gear.some((g) => isObj(g) && fold(g.name) === fold(x.what)))) return { ...out, result: { ok: false, error: `${String(x.what || "That Piece").slice(0, 60)} Isn't In ${aname}'s Gear` } };
     const fz = x.freezer_item || a.freezerItem || null;
     let e = { id: "ha-" + ts, animalId: a.id, type: ev, date: d, sortKey, ts, source: x.source || "ha" };

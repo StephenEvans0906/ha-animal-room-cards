@@ -30,7 +30,7 @@
   // entries, the buyer) stay on the seller's phone; Your Own Care Items (careOwn) and the Yearly Checkup go along (D1)
   // (D9 #17: also the keeper's typed Day / Night Temps and Humidity: care, not the seller's own details)
   // the longest text reptile_update takes in each field (app/www/reptilelogic.js, R8)
-  const TXT_MAX = { name: [60, "Name"], species: [80, "Species"], morph: [120, "Morph"], hets: [120, "Hets"], prey: [80, "Prey"], source: [120, "Breeder / Source"], notes: [2000, "Notes"], tempDay: [60, "Day Temps"], tempNight: [60, "Night Temps"], humidity: [60, "Humidity"], guide: [80, "Guide"] };
+  const TXT_MAX = { name: [60, "Name"], species: [80, "Species"], morph: [120, "Morph"], hets: [120, "Hets"], prey: [80, "Prey"], source: [120, "Breeder / Source"], notes: [2000, "Notes"], tempDay: [60, "Day Temps"], tempNight: [60, "Night Temps"], humidity: [60, "Humidity"], guide: [80, "Guide"], sireName: [80, "Father's Name"] };
   const ANIMAL_KEEP = ["name", "species", "morph", "hets", "sex", "hatched", "group", "stage", "feedMode", "feedDays", "prey", "preyPct", "trackWeight", "tgt", "guide", "care", "careOwn", "careSet", "checkup", "notes", "lengthIn", "tempDay", "tempNight", "humidity"];
   // the model's readers for old text (rmodel.js: "every 10 days" → 10, "10-15%" → [10, 15], "12/20/2026" → 2026-12-20)
   const RM = () => { const g = typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : null; if (g && g.ReptileModel) return g.ReptileModel; try { return require("./rmodel.js"); } catch (e) { return null; } };
@@ -143,6 +143,8 @@
     // so one long note never stops the whole hand-over
     if (animal.group != null && !["snake", "lizard", "amphibian", "turtle", "other"].includes(animal.group)) { bad.push(`Type ${show(animal.group)} Not Used`); delete animal.group; }
     Object.entries(TXT_MAX).forEach(([k, [max, label]]) => { if (typeof animal[k] === "string" && animal[k].length > max) { bad.push(`${label} Is Longer Than ${max.toLocaleString("en-US")} Characters: Cut To Fit`); animal[k] = animal[k].slice(0, max); } });
+    // (R10 #6: an own care item's name longer than its box is cut and named too, as the other text is)
+    if (Array.isArray(animal.careOwn)) animal.careOwn.forEach((c) => { if (c.name.length > 40) { bad.push(`Own Care Item ${show(c.name.slice(0, 20).trim())}… Is Longer Than 40 Characters: Cut To Fit`); c.name = c.name.slice(0, 40).trim(); } });
   }
   // one entry: {e} with the fields that fail taken out, or null when the entry itself is left out
   function checkEntry(e, today, bad) {

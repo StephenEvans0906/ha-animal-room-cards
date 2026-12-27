@@ -170,7 +170,7 @@
     function sireField(damId, sel, typed) {
       const list = malesFor(damId, sel), mine = sel && list.some((a) => a.id === sel);
       const other = !mine && (sel === "__other" || !!typed);
-      return `<label>Father <span class="opt">(Optional)</span><select id="b_sire">${opts(list, mine ? sel : "", "Not Recorded")}<option value="__other" ${other ? "selected" : ""}>Not One Of Mine (Type The Name)</option></select></label><input id="b_sirename" class="${other ? "" : "hidden"}" value="${esc(other ? typed || "" : "")}" autocomplete="off" aria-label="Father's Name" placeholder="Father's Name">`;
+      return `<label>Father <span class="opt">(Optional)</span><select id="b_sire">${opts(list, mine ? sel : "", "Not Recorded")}<option value="__other" ${other ? "selected" : ""}>Not One Of Mine (Type The Name)</option></select></label><input id="b_sirename" class="${other ? "" : "hidden"}" value="${esc(other ? typed || "" : "")}" maxlength="80" autocomplete="off" aria-label="Father's Name" placeholder="Father's Name">`;
     }
     const readSire = () => { const v = R.val("b_sire"); if (v === "__other") { const t = M.titleCase(R.val("b_sirename").replace(/\s+/g, " ")); return { id: "", name: t }; } const a = v && R.model.byId[v]; return a ? { id: a.id, name: a.name } : { id: "", name: "" }; };
     // (an old "10/05/2026" shows read, as Edit Entry does; R6 blocker 1)
@@ -200,7 +200,7 @@
         const lm = !it && s.sire == null ? lastMale(dam.id) : null;
         const sire = s.sire != null ? s.sire : it ? d.mateId || (d.what ? "__other" : "") : lm ? lm.id || "__other" : "";
         const typed = s.sirename != null ? s.sirename : it ? (d.mateId ? "" : d.what || "") : lm && !lm.id ? lm.name : "";
-        const male = `<label>${type === "pair" ? "Paired With" : "Male"}${type === "lock" ? ` <span class="opt">(Optional)</span>` : ""}<select id="b_sire">${opts(malesFor(dam.id, sire), sire === "__other" ? "" : sire, "Pick The Male")}<option value="__other" ${sire === "__other" ? "selected" : ""}>Not One Of Mine (Type The Name)</option></select></label><input id="b_sirename" class="${sire === "__other" ? "" : "hidden"}" value="${esc(sire === "__other" ? typed : "")}" autocomplete="off" aria-label="Male's Name" placeholder="Male's Name">`;
+        const male = `<label>${type === "pair" ? "Paired With" : "Male"}${type === "lock" ? ` <span class="opt">(Optional)</span>` : ""}<select id="b_sire">${opts(malesFor(dam.id, sire), sire === "__other" ? "" : sire, "Pick The Male")}<option value="__other" ${sire === "__other" ? "selected" : ""}>Not One Of Mine (Type The Name)</option></select></label><input id="b_sirename" class="${sire === "__other" ? "" : "hidden"}" value="${esc(sire === "__other" ? typed : "")}" maxlength="80" autocomplete="off" aria-label="Male's Name" placeholder="Male's Name">`;
         return R.sh(it ? `Edit ${B.LABEL[d.type] || "Pairing"}` : "Log Pairing") + `<label>Female<select id="b_dam">${opts(fl, dam.id)}</select></label><label>What Happened</label><div class="pick" role="group">${kinds.map(([k, t]) => `<button type="button" data-act="brpk" data-v="${k}" aria-pressed="${k === type}">${t}</button>`).join("")}</div>${withMale ? male : ""}${type === "preshed" ? `<div class="hint">Most snakes lay about four weeks after the pre-lay shed. Get the nest box ready.</div>` : type === "ovul" ? `<div class="hint">Ovulation shows as a big mid-body swelling for a day or so. The pre-lay shed usually follows in two to three weeks.</div>` : ""}${dateBox("Date", s.date || d.date || td)}${noteBox(s.note != null ? s.note : d.note)}` + R.acts("Save");
       }
       if (s.kind === "brclutch") {
@@ -413,11 +413,15 @@
       const kept = keepForm(s);
       // (a mother's older species longer than the Species box is cut to fit and named, as Hand Over cuts it: never 0 added, R9 #8)
       const sp0 = typeof dam.species === "string" ? dam.species : "", spCut = sp0.length > 80, species = spCut ? sp0.slice(0, 80).trim() : sp0;
+      // (the same for a typed father's name over 80 and a pairing line over 200, R10 #1: cut and named, never 0 added)
+      const sn0 = c.sireId ? "" : String(c.sireName || ""), snCut = sn0.length > 80, sireName = snCut ? sn0.slice(0, 80).trim() : sn0;
+      const gd0 = typeof dam.guide === "string" ? dam.guide : "", gdBad = gd0.length > 80, guide = gdBad ? "" : dam.guide || ""; // (a guide id longer than any guide's is no guide: left off and named)
+      const ln0 = String(pairName(c) || ""), lnCut = ln0.length > 200, lineage = lnCut ? ln0.slice(0, 200).trim() : ln0;
       return R.run(() => {
         let k = c.made.length;
         for (const w of add) {
           k++;
-          const ch = { species, guide: dam.guide || "", group: M.groupOf(dam), morph: w.morph, hets: "", sex: "", stage: "baby", feedMode: dam.feedMode || "schedule", noFeedTracking: dam.feedMode === "none", feedDays: (gf && gf.feedDays) || dam.feedDays || 7, trackWeight: dam.trackWeight !== false, prey: "", freezerItem: "", acquired: born, hatched: born, dam: c.damId, sire: c.sireId || "", sireName: c.sireId ? "" : c.sireName, clutchId: c.id, hatchNo: k, source: "Own Breeding", lineage: pairName(c), care: { ...(dam.care || {}) }, careSet: {}, gear: [], qSince: "", qDays: "" };
+          const ch = { species, guide, group: M.groupOf(dam), morph: w.morph, hets: "", sex: "", stage: "baby", feedMode: dam.feedMode || "schedule", noFeedTracking: dam.feedMode === "none", feedDays: (gf && gf.feedDays) || dam.feedDays || 7, trackWeight: dam.trackWeight !== false, prey: "", freezerItem: "", acquired: born, hatched: born, dam: c.damId, sire: c.sireId || "", sireName, clutchId: c.id, hatchNo: k, source: "Own Breeding", lineage, care: { ...(dam.care || {}) }, careSet: {}, gear: [], qSince: "", qDays: "" };
           Object.keys(ch.care).forEach((x) => { ch.careSet[x] = R.today(); });
           const tgt = (gf && gf.tgt && Object.keys(gf.tgt).length ? gf.tgt : dam.tgt) || {}; if (Object.keys(tgt).length) ch.tgt = JSON.parse(JSON.stringify(tgt));
           if (gf && gf.preyPct && dam.group === "snake") ch.preyPct = gf.preyPct.slice();
@@ -426,7 +430,7 @@
           R.db.apply(plan);
         }
         const what = add.length === 1 ? `Added ${add[0].name}` : `Added ${add.length} ${baby}s From ${cname(c)}`;
-        const cut = spCut ? " · Species Is Longer Than 80 Characters: Cut To Fit" : "";
+        const cut = (spCut ? " · Species Is Longer Than 80 Characters: Cut To Fit" : "") + (snCut ? " · Father's Name Is Longer Than 80 Characters: Cut To Fit" : "") + (lnCut ? " · Lineage Is Longer Than 200 Characters: Cut To Fit" : "") + (gdBad ? " · The Mother's Care Guide Link Isn't One Corkbark Knows: Not Copied" : "");
         return { msg: (left ? `${what} · Free Keeps Up To ${R.Gate.limit} Active Animals: ${left} Still Waiting For ${R.CFG.proName}` : `${what}${c.waiting - add.length > 0 ? ` · ${c.waiting - add.length} Still Waiting` : ""}`) + cut };
       }).then((ok) => {
         // one added and more waiting: the sheet stays open with the rest (names typed for them kept)
