@@ -242,6 +242,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .task .s b { color: var(--a-late); font-weight: 500; }
 .task .s .arm { color: var(--a-ac); font-weight: 600; }
 .ck:not(.k-btn) { width: 48px; height: 48px; min-width: 48px; display: grid; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; color: var(--a-mu); }
+.ck.k-btn { flex: none; white-space: nowrap; padding: 0 var(--k-sp4); } /* (Today's Done pill keeps its word whole at big text; the row's words wrap instead) */
 .ck i { width: 26px; height: 26px; border-radius: 15px; border: 2px solid currentColor; display: grid; place-items: center; box-sizing: border-box; }
 .ck.armed i { border-color: var(--a-ac); background: var(--a-acc); color: var(--a-ac); }
 .ck.on i { background: var(--a-ac); border-color: var(--a-ac); color: var(--a-on); }

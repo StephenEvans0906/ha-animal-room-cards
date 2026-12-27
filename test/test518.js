@@ -2,7 +2,7 @@
 // is never cropped. On the Tanks cards and the tank page every photo is drawn with object-fit: contain at its own shape
 // (the box it sits in has the photo's own aspect, or the photo is letterboxed inside it), the blurred copy behind it is
 // stretched (fill), never cropped, and nothing in the app shows a photo with object-fit: cover or background-size: cover.
-// And one main button on every page (+ Log; + Add on Money), bottom right, never over a check circle, a quick button
+// And one main button on every page (+ Log; on Money it still offers Purchase or Sale), bottom right, never over a check circle, a quick button
 // or the last card; it shrinks to its icon while scrolling down.
 const assert = require("assert");
 let S, chromium;
@@ -51,7 +51,7 @@ try { ({ chromium } = require("playwright")); S = require("../scripts/store-shot
     await h.page.click("#nav_today"); await h.wait(400);
     u = await under("Today"); assert.deepStrictEqual(u.bad, []); assert.strictEqual(u.word, "Log");
     await h.page.click("#nav_money"); await h.wait(500);
-    u = await under("Money", "#ov"); assert.deepStrictEqual(u.bad, []); assert.strictEqual(u.word, "Add");
+    u = await under("Money", "#ov"); assert.deepStrictEqual(u.bad, []); assert.strictEqual(u.word, "Log"); // (with the shared kit Money's button says + Log too)
     assert.strictEqual(await h.page.evaluate(() => [...document.querySelector("fish-room-card").shadowRoot.querySelectorAll("#moneybuy, #moneysale")].filter((e) => e.getClientRects().length).length), 0, "Money: no Purchase / Sale pills in its top bar");
     // scrolling down shrinks it to its icon
     const mini = await h.page.evaluate(async () => { const R = document.querySelector("fish-room-card").shadowRoot, ov = R.getElementById("ov"); ov.scrollTop = 0; await new Promise((r) => setTimeout(r, 50)); ov.scrollTop = 200; ov.dispatchEvent(new Event("scroll")); await new Promise((r) => setTimeout(r, 100)); return [...R.querySelectorAll(".xfab")].find((x) => !x.closest("[inert]")).classList.contains("mini"); });
