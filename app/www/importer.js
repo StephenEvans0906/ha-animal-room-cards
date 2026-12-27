@@ -47,7 +47,7 @@
 
   // ---------- what each column can be (the mapping screen's choices, in this order) ----------
   const TARGETS = [
-    ["skip", "Skip"], ["note", "Keep As Note"], ["date", "Date"], ["time", "Time"], ["tank", "Tank"],
+    ["skip", "Skip"], ["note", "Keep As Note"], ["date", "Date"], ["time", "Time"], ["tank", "Tank"], ["size", "Tank Size"],
     ...Object.keys(WP).map((k) => [`wp:${k}`, WP[k].n]),
     ["custom", "Other Number (Named After Heading)"],
     ["wc", "Water Change (%)"], ["wcgal", "Water Change (Gallons)"], ["topoff", "Top Off (Gallons)"], ["topoffin", "Top Off (Inches)"], ["fed", "Fed / Feeding"],
@@ -82,7 +82,9 @@
     ["topoffin", ["inches", "top off inches", "top off in", "top off inch", "inches topped off", "inches added", "top off (in)"]],
     ["wcgal", ["gallons changed", "gal changed", "water change gal", "wc gal", "water change gallons", "gallons", "gal"]],
     ["fed", ["fed", "feeding", "food", "fed today", "fed?", "feed", "fed food"]],
-    ["note", ["notes", "note", "comments", "comment", "remarks", "observations", "journal", "details", "memo", "log", "what i did", "maintenance", "action", "actions", "description", "tank size", "size", "volume", "tank volume", "capacity", "gallons total"]],
+    ["note", ["notes", "note", "comments", "comment", "remarks", "observations", "journal", "details", "memo", "log", "what i did", "maintenance", "action", "actions", "description"]],
+    // the tank's size (D9 finding 30): it fills a new tank's size, or one with none, as typed ("75g", "40g Breeder")
+    ["size", ["tank size", "size", "volume", "tank volume", "capacity", "gallons total", "tank gallons", "aquarium size"]],
     ["live", ["livestock", "species", "fish", "animal", "animals", "inhabitant", "inhabitants", "stock", "common name", "fish name", "species name", "critter", "strain", "shrimp", "morph"]],
     ["count", ["count", "qty", "quantity", "how many", "number", "no", "#", "amount of", "pcs", "units bought"]],
     ["item", ["item", "product", "purchase", "purchased", "bought", "what", "what i bought", "item bought", "what bought", "purchased item", "item name", "product name", "thing"]],
@@ -595,7 +597,7 @@
     // only one of each (the first): a second Date is kept as a note, a second Nitrate (API and Salifert) as its own number
     const seen = new Set();
     for (const c of cols) {
-      if (["date", "tank", "time", "live", "item", "price", "param", "value", "unit", "cat", "seller", "wc", "wcgal", "topoff", "topoffin", "fed", "count"].includes(c.guess) || /^wp:/.test(c.guess)) {
+      if (["date", "tank", "time", "size", "live", "item", "price", "param", "value", "unit", "cat", "seller", "wc", "wcgal", "topoff", "topoffin", "fed", "count"].includes(c.guess) || /^wp:/.test(c.guess)) {
         if (seen.has(c.guess)) { c.guess = /^wp:/.test(c.guess) ? "custom" : "note"; if (c.guess === "custom") c.name = cleanCustomName(c.heading); }
         else seen.add(c.guess);
       }
@@ -943,6 +945,7 @@
         if (!date) { if (made.length && made.every((e) => e.kind === "expense")) { skip("No Date"); continue; } skip(dIdx >= 0 ? "No Date" : "No Date Column: Pick Which Column Is The Date"); continue; }
         if (!tankLabel) { if (made.length && made.every((e) => e.kind === "expense")) { if (note) made[0].note = note; finishRow(); continue; } skip("No Tank"); continue; }
         const vals = {};
+        for (const c of cols) if (c.to === "size") { const raw = str(cells[c.i]).trim().slice(0, 100); if (raw && !tankRec(tankLabel).size) tankRec(tankLabel).size = raw; }
         for (const c of cols) {
           const raw = str(cells[c.i]).trim();
           if (!raw) continue;
@@ -1138,6 +1141,8 @@
     return bits.join(" · ");
   }
 
+  // a tank's gallons from a size typed as text ("75g", "40g Breeder", "29 gallon"), for a tank with no volume number; 0 if none
+  const sizeGal = (x) => { const m = /^\D{0,10}?(\d+(?:\.\d+)?)\s*(g|gal|gals|gallons?)\b/i.exec(str(x).trim()); return m && +m[1] > 0 ? +m[1] : 0; };
   // ---------- building the changes (FishLogic's own rules) ----------
   // lists: the phone's lists ({tanks, log, ...} of todo items); p: a plan; map: tank label (lowercase) → {id} (an existing
   // tank) or {name, archive?} (a new one); FL: FishLogic. Returns {ok, ops, undo, made} or {ok: false, error}
@@ -1166,8 +1171,10 @@
         const r = recOf(it);
         const had = Array.isArray(r.waterParams) && r.waterParams.length ? r.waterParams : WPD;
         const add = params.filter((x) => !had.some((h) => h.k === x.k));
-        if (add.length) {
-          const res = FL.fishTankUpdate(w, { tank: r.id, changes: { waterParams: had.concat(add.map(cleanParam)) } }, { now });
+        // the file's Tank Size fills a tank that has no size yet (one already set is never replaced)
+        const size = t.size && !str(r.size).trim() && !(+r.volume > 0) ? { size: t.size } : {};
+        if (add.length || size.size) {
+          const res = FL.fishTankUpdate(w, { tank: r.id, changes: { ...(add.length ? { waterParams: had.concat(add.map(cleanParam)) } : {}), ...size } }, { now });
           if (!res.result.ok) return { ok: false, error: res.result.error };
           apply(res.ops);
         }
@@ -1175,7 +1182,7 @@
       } else {
         const name = titleName(m.name || t.label).slice(0, 200);
         const wps = WPD.concat(params.filter((x) => !WP_DEFAULT.includes(x.k)).map(cleanParam));
-        const ch = { group: "Fish", wcDays: 0, livestock: [], equipmentList: [], waterParams: wps, added: todayStr(now), importedFrom: "import", ...(m.archive ? { archived: true, archivedWhy: "limit" } : {}) };
+        const ch = { group: "Fish", wcDays: 0, livestock: [], equipmentList: [], waterParams: wps, added: todayStr(now), importedFrom: "import", ...(t.size ? { size: t.size } : {}), ...(m.archive ? { archived: true, archivedWhy: "limit" } : {}) };
         const res = FL.fishTankUpdate(w, { add: true, tank: name, changes: ch }, { now });
         if (!res.result.ok) return { ok: false, error: res.result.error };
         apply(res.ops);
@@ -1202,7 +1209,7 @@
       if (e.kind === "topoff" && extra.in > 0) args.detail = ` · ${extra.in} in${extra.gal > 0 ? ` (≈${extra.gal} gal)` : ""}`;
       else if (e.kind === "topoff" && extra.gal > 0) args.detail = ` · ${extra.gal} gal`;
       // gallons changed: the percent of the tank it goes into (as Import Into says), when its volume is known
-      if (e.gal && tid) { const r = recOf(tankById(tid)), vol = +r.volume > 0 ? (r.volumeUnit === "L" ? +r.volume / 3.785 : +r.volume) : 0; const pct = vol ? Math.round((e.gal / vol) * 100) : 0; if (pct >= 1 && pct <= 100) args.pct = pct; }
+      if (e.gal && tid) { const r = recOf(tankById(tid)), vol = +r.volume > 0 ? (r.volumeUnit === "L" ? +r.volume / 3.785 : +r.volume) : sizeGal(r.size); const pct = vol ? Math.round((e.gal / vol) * 100) : 0; if (pct >= 1 && pct <= 100) args.pct = pct; }
       const ms = nextStamp();
       let res;
       if (e.liveRow) {

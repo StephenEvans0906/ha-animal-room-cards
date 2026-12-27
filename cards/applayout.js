@@ -917,25 +917,32 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const what = String(v.what || "").trim(), note = String(v.note || "").trim();
     let data, label, perTank = null;
     if (k === "topoff" && topByIn(card, tanks)) {
-      const is = String(v.in || "").trim(), inch = is ? +is.replace(",", ".") : null;
-      if (is && !(inch > 0 && inch <= 100)) { card._toast("⚠️ Inches Added Must Be A Number Above 0"); return; }
+      // every box reads through ARC.readNum, as Log Something's do (D9: "75g", "-5", "1,5" were read as other numbers)
+      const x = window.ARC.readNum(v.in, "value", "Inches Added"), inch = x.v;
+      if (x.err) { card._toast(x.err); return; }
+      if (inch != null && !(inch > 0 && inch <= 100)) { card._toast("⚠️ Inches Added Must Be More Than 0, Up To 100"); return; }
       data = { type: "topoff", ...(what ? { what } : {}) };
       if (inch) perTank = (t) => { const x = card._topExtra(t, inch); return { extra: x, detail: card._topDetail(inch, x.gal) }; };
       label = inch ? `Top Off ${card._topAmt({ in: inch })}` : "Top Off";
     } else if (k === "wc") {
-      const pct = Math.round(+String(v.pct || "30").replace(/[^\d.]/g, ""));
-      if (!(pct >= 1 && pct <= 100)) { card._toast("⚠️ Percent Changed Must Be 1 To 100"); return; }
+      const x = window.ARC.readNum(String(v.pct == null ? "" : v.pct).trim() || "30", "pct", "Percent Changed"), pct = x.v;
+      if (x.err) { card._toast(x.err); return; }
       data = { type: "wc", pct }; label = `Water Change ${pct}%`;
     } else if (k === "topoff") {
-      const gs = String(v.gal || "").trim(), gal = gs ? +gs.replace(",", ".") : null;
-      if (gs && !(gal > 0 && gal <= 100000)) { card._toast("⚠️ Gallons Added Must Be A Number Above 0"); return; }
+      const x = window.ARC.readNum(v.gal, "value", "Gallons Added"), gal = x.v;
+      if (x.err) { card._toast(x.err); return; }
+      if (gal != null && !(gal > 0 && gal <= 100000)) { card._toast("⚠️ Gallons Added Must Be More Than 0, Up To 100,000"); return; }
       data = { type: "topoff", ...(what ? { what } : {}), ...(gal ? { extra: { gal: Math.round(gal * 1000) / 1000 }, detail: ` · ${Math.round(gal * 1000) / 1000} gal` } : {}) };
       label = gal ? `Top Off ${Math.round(gal * 1000) / 1000} gal` : "Top Off";
     } else if (k === "dose") {
       if (!what) { card._toast("⚠️ Say What Was Dosed"); return; }
-      const amt = String(v.amt || "").trim();
-      if (amt && !(+amt > 0)) { card._toast("⚠️ Amount Must Be A Number Above 0"); return; }
-      data = { type: "dose", what, ...(amt ? { amount: +amt, unit: v.unit || "mL" } : {}) }; label = `Dosed ${card._appTitle(what)}`;
+      const x = window.ARC.readNum(v.amt, "amount", "Amount"), amt = x.v;
+      if (x.err) { card._toast(x.err); return; }
+      if (amt != null && !(amt > 0)) { card._toast("⚠️ Amount Must Be More Than 0"); return; }
+      // the amount goes in `extra`, the only place fish_log takes it from (D9 blocker 2: it was sent outside and dropped)
+      const unit = String(v.unit || "mL").trim() || "mL";
+      data = { type: "dose", what, ...(amt != null ? { extra: { amount: amt, unit }, detail: ` · ${amt} ${unit}` } : {}) };
+      label = `Dosed ${card._appTitle(what)}${amt != null ? ` ${amt} ${unit}` : ""}`;
     } else if (k === "note") {
       if (!note) { card._toast("⚠️ Write The Note First"); return; }
       data = { type: "note", note }; label = "Note";

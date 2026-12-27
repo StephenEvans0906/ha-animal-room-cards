@@ -42,9 +42,11 @@ const recs = (files, n) => P(files[`fishroom/${n}.json`] || "[]").map((x) => ({ 
   // ---- 3. decimal comma ----
   {
     const n = (t, k = "value") => A.readNum(t, k, "Temp");
-    assert.strictEqual(n("25,5").v, 25.5); assert.strictEqual(n("6,8").v, 6.8); assert.ok(n(",5").err, "no digit before the comma");
+    // D9 (Stephen, 26 Dec 2026): a decimal comma is refused with the fix, the same rule in every app (test3174)
+    const COMMA = "⚠️ Use A Period For Decimals (3.5)";
+    assert.strictEqual(n("25,5").err, COMMA); assert.strictEqual(n("6,8").err, COMMA); assert.ok(n(",5").err, "no digit before the comma");
     assert.strictEqual(n("1,000", "money").v, 1000, "thousands separator stays"); assert.strictEqual(n("12,345.5", "money").v, 12345.5);
-    assert.strictEqual(n("2,50", "money").v, 2.5);
+    assert.strictEqual(n("2,50", "money").err, COMMA);
     assert.ok(n("25,5", "count").err, "a whole-number box still refuses a decimal");
     assert.ok(n("1,2,3").err, "two commas are not a number");
   }

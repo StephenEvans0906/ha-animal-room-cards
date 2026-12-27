@@ -1,7 +1,7 @@
 // Fish Room card for Home Assistant (the Reptile Room card is in cards/reptile-room-card.js).
 // Data lives in local_todo lists; each item's description is a JSON record.
 (() => {
-const { realDate, readNum, readDate } = window.ARC;
+const { realDate, readNum, readDate, oldNum, oldDate } = window.ARC;
 const { esc, parse, todayStr, dnum, DAY, addDays, daysBetween, nextSat, pretty, prettyShort, prettyIn, noteTxt, ago, fmtMoney, g2oz, fmtG, nameKey, nameMatch, readSensor, resolveTgt, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
 
 const SINCE = new Map(); // _appCardFacts' "Since Mon YYYY" by start date
@@ -193,7 +193,7 @@ const cleanTank = (raw, summary) => {
   if (t.feedDays != null && t.feedDays !== "") t.feedDays = days(t.feedDays) || "";
   if (t.testDays != null && t.testDays !== "") t.testDays = days(t.testDays) || ""; // water tests: blank or 0 = no reminder
   if (t.topDays != null && t.topDays !== "") t.topDays = days(t.topDays) || ""; // top offs: blank or 0 = no reminder (test1402)
-  t.livestock = (Array.isArray(t.livestock) ? t.livestock : []).filter((x) => x && typeof x === "object" && txt(x.name).trim()).map((x) => ({ ...x, name: txt(x.name), count: numOrNull(x.count) }));
+  t.livestock = (Array.isArray(t.livestock) ? t.livestock : []).filter((x) => x && typeof x === "object" && txt(x.name).trim()).map((x) => ({ ...x, name: txt(x.name), count: oldNum(x.count) })); // "12 adults" reads as 12
   if (t.equipmentList != null) t.equipmentList = (Array.isArray(t.equipmentList) ? t.equipmentList : []).filter((x) => x && typeof x === "object" && txt(x.name).trim()).map((x) => {
     const g = { ...x, name: txt(x.name) };
     if ("kind" in g) g.kind = txt(g.kind);
@@ -228,13 +228,17 @@ const nowHm = () => { const t = devDates() ? new Date() : new Date(Date.now() - 
 const timeKey = (date, time) => { const [h, m] = time.split(":").map(Number); if (devDates()) { const [y, mo, d] = date.split("-").map(Number); return new Date(y, mo - 1, d, h, m).getTime(); } return dnum(date) + 7 * 3600000 + (h * 60 + m) * 60000; };
 const cleanLog = (raw) => {
   const d = { ...raw };
-  d.date = realDate(d.date) ? d.date : "";
+  // a date an older version or the Home Assistant chat saved in another shape ("12/19/2026", "2026-12-5") is read as that
+  // day (test3170); the record keeps what it had until the entry is edited
+  d.date = oldDate(d.date);
   d.type = txt(d.type) || "note";
   const sk = numOrNull(d.sortKey); d.sortKey = sk != null ? sk : d.date ? dnum(d.date) : 0;
   if (d.type === "test" && "time" in d) { if (!okTime(d.time)) delete d.time; else if (d.date) d.sortKey = timeKey(d.date, d.time); }
   ["what", "buyer", "note", "cat", "unit"].forEach((k) => { if (d[k] != null && typeof d[k] !== "string") d[k] = txt(d[k]); });
   if (d.tankId != null && typeof d.tankId === "object") d.tankId = null;
-  Object.keys(d).forEach((k) => { if (["count", "pct", "price", "amount", "gal", "in"].includes(k) || k.startsWith("p_")) { const n = numOrNull(d[k]); if (n == null) delete d[k]; else d[k] = n; } });
+  // numbers saved as text ("30%", "$12", "78°F", "7.2-7.4", "<5") read as the number they say; text that can't be read
+  // is left out here (shown as no value), never written back
+  Object.keys(d).forEach((k) => { if (["count", "pct", "price", "amount", "gal", "in"].includes(k) || k.startsWith("p_")) { const n = oldNum(d[k], k === "p_temp" ? "temp" : ""); if (n == null) delete d[k]; else d[k] = n; } });
   return d;
 };
 // a tank that couldn't be worked out at all: still listed, so the rest of the page works
