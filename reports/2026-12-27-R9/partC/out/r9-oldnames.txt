@@ -1,0 +1,10 @@
+Corkbark Edit Animal, name 70 characters, only Notes typed: toast "⚠️ Name Can Be Up To 60 Characters" · error "" · nothing written
+   card (use_logic), same: toast "✅ Saved Rex rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+Corkbark Edit Animal, name in lower case "rex", only Notes typed: toast "✅ Saved Rex" · error "" · wrote ["name","notes"] (name "rex" → "Rex")
+   card (use_logic), same: toast "✅ Saved rex"
+Corkbark Edit Animal, species 100 characters, only Notes typed: toast "✅ Saved Rex" · error "" · wrote ["notes"]
+   card (use_logic), same: toast "✅ Saved Rex"
+Corkbark Edit Animal, gear name 70 characters, only Notes typed: toast "✅ Saved Rex" · error "" · wrote ["notes"]
+   card (use_logic), same: toast "✅ Saved Rex"
+Corkbark Edit Animal, notes 2,500 characters (Notes is the box typed in), only Notes typed: toast "⚠️ Notes Can Be Up To 2,000 Characters" · error "" · nothing written
+   card (use_logic), same: toast "⚠️ Not Saved: Notes Can Be Up To 2,000 Characters"

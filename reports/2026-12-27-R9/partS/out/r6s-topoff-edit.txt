@@ -1,0 +1,6 @@
+gal only 3 | boxes before: gal="1.2" in="1" | boxes after typing: gal="3" in="" | "✅ Saved: Sat, Dec 19 · Reef 20 · Top Off · 3 gal" | saved in=undefined gal=3
+inches only 2 | boxes before: gal="1.2" in="1" | boxes after typing: gal="" in="2" | "✅ Saved: Sat, Dec 19 · Reef 20 · Top Off · 2 in (≈2.5 gal)" | saved in=2 gal=2.5
+both: gal 3, inches 2 | boxes before: gal="1.2" in="1" | boxes after typing: gal="" in="2" | "✅ Saved: Sat, Dec 19 · Reef 20 · Top Off · 2 in (≈2.5 gal)" | saved in=2 gal=2.5
+inches typed, then gal 5 (in the same visit) | boxes before: gal="1.2" in="1" | boxes after typing: gal="5" in="" | "✅ Saved: Sat, Dec 19 · Reef 20 · Top Off · 5 gal" | saved in=undefined gal=5
+gal 500 (tank holds 20) | boxes before: gal="1.2" in="1" | boxes after typing: gal="500" in="" | "⚠️ Gallons Added Can't Be More Than The Tank Holds (20 Gal)" | saved in=1 gal=1.2
+inches 99 (tank is 16 in tall) | boxes before: gal="1.2" in="1" | boxes after typing: gal="" in="99" | "⚠️ Inches Added Can't Be More Than The Tank Is Tall (16 In)" | saved in=1 gal=1.2

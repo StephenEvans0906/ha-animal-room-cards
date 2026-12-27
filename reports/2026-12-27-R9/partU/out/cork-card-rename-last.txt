@@ -1,0 +1,9 @@
+# gear renamed in place after a ✓ newer than its stored Last; /root/w/r9wU
+card before: 💡 ThermostatDue In 24dReplaced 6d Ago · Every 30 Days✓ Replaced
+card Edit: Last box shows "2026-11-01"
+card (stand-in) rename → "Thermostat Probe": "✅ Saved Rex" · stored {"name":"Thermostat Probe","kind":"heat","every":30,"last":"2026-11-01","note":"Herpstat"} · row now: 💡 Thermostat ProbeOverdue 20dReplaced 50d Ago · Every 30 Days✓ Replaced
+card before: 💡 ThermostatDue In 24dReplaced 6d Ago · Every 30 Days✓ Replaced
+card Edit: Last box shows "2026-11-01"
+card (script copy) rename → "Thermostat Probe": "✅ Saved Rex" · stored {"name":"Thermostat Probe","kind":"heat","every":30,"last":"2026-11-01","note":"Herpstat"} · row now: 💡 Thermostat ProbeOverdue 20dReplaced 50d Ago · Every 30 Days✓ Replaced
+Corkbark before: ThermostatDue In 24dReplaced 6d Ago · Every 30 DaysReplaced
+Corkbark rename → "Thermostat Probe": "✅ Saved Rex" · stored {"name":"Thermostat Probe","kind":"heat","every":30,"last":"2026-12-15","note":"Herpstat"} · row now: Thermostat ProbeDue In 24dReplaced 6d Ago · Every 30 DaysReplaced

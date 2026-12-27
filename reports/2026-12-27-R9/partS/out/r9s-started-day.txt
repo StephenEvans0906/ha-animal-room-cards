@@ -1,0 +1,6 @@
+"Dec 15" → counts from "2015-12-01" | Saved Before: Dec 15 (Schedules Count From Dec 1, 2015; Kept Until You Change This Box)
+"Mar 24" → counts from "2024-03-01" | Saved Before: Mar 24 (Schedules Count From Mar 1, 2024; Kept Until You Change This Box)
+"Dec 05" → counts from "2005-12-01" | Saved Before: Dec 05 (Schedules Count From Dec 1, 2005; Kept Until You Change This Box)
+"Nov '24" → counts from "2024-11-01" | Saved Before: Nov '24 (Schedules Count From Nov 1, 2024; Kept Until You Change This Box)
+"Dec 2024" → counts from "2024-12-01" | Saved Before: Dec 2024 (Schedules Count From Dec 1, 2024; Kept Until You Change This Box)
+"12/15" → counts from "" | Saved Before: 12/15 (Can't Be Read As A Date; Schedules Count From The First Entry; Kept Until You Change This Box)

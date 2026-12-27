@@ -1,0 +1,115 @@
+== 1. Edit Entry on older lower-case lines kept as history: change only the Note
+WROTE "Dec 20 · Dairy Cow · sold 5 · $10" (boxes {"date":"2026-12-20","event":"sold","species":"Dairy Cow","note":""}) → "✅ Saved: Dec 20 · Dairy Cow · sold · checked in R9"
+         log:seed-log-0 summary "Dec 20 · Dairy Cow · sold 5 · $10" → "Dec 20 · Dairy Cow · sold · checked in R9"
+         log:seed-log-0 qty 5 → undefined
+         log:seed-log-0 price 10 → undefined
+         log:seed-log-0 note undefined → "checked in R9"
+         count 40 → 40 · Money {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]} → {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]}
+WROTE "Dec 21 · Dairy Cow · bought 10 · $30 · Orange Dairy Cow" (boxes {"date":"2026-12-21","event":"bought","species":"Dairy Cow","note":""}) → "✅ Saved: Dec 21 · Dairy Cow · bought · checked in R9"
+         log:seed-log-1 summary "Dec 21 · Dairy Cow · bought 10 · $30 · Orange Dairy Cow" → "Dec 21 · Dairy Cow · bought · checked in R9"
+         log:seed-log-1 qty 10 → undefined
+         log:seed-log-1 price 30 → undefined
+         log:seed-log-1 what "Orange Dairy Cow" → undefined
+         log:seed-log-1 note undefined → "checked in R9"
+         count 40 → 40 · Money {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]} → {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]}
+WROTE "Dec 22 · Dairy Cow · loss 3" (boxes {"date":"2026-12-22","event":"loss","species":"Dairy Cow","note":""}) → "✅ Saved: Dec 22 · Dairy Cow · loss · checked in R9"
+         log:seed-log-2 summary "Dec 22 · Dairy Cow · loss 3" → "Dec 22 · Dairy Cow · loss · checked in R9"
+         log:seed-log-2 qty 3 → undefined
+         log:seed-log-2 note undefined → "checked in R9"
+         count 40 → 40 · Money {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]} → {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]}
+WROTE "Dec 22 · Dairy Cow · bought 12 · $20 · Starter Culture" (boxes {"date":"2026-12-22","event":"bought","species":"Dairy Cow","note":""}) → "✅ Saved: Dec 22 · Dairy Cow · bought · checked in R9"
+         log:seed-log-3 summary "Dec 22 · Dairy Cow · bought 12 · $20 · Starter Culture" → "Dec 22 · Dairy Cow · bought · checked in R9"
+         log:seed-log-3 qty 12 → undefined
+         log:seed-log-3 price 20 → undefined
+         log:seed-log-3 what "Starter Culture" → undefined
+         log:seed-log-3 note undefined → "checked in R9"
+         count 40 → 40 · Money {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]} → {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]}
+WROTE "Dec 23 · Dairy Cow · count update 55" (boxes {"date":"2026-12-23","event":"count update","species":"Dairy Cow","note":""}) → "✅ Saved: Dec 23 · Dairy Cow · count update · checked in R9"
+         log:seed-log-4 summary "Dec 23 · Dairy Cow · count update 55" → "Dec 23 · Dairy Cow · count update · checked in R9"
+         log:seed-log-4 qty 55 → undefined
+         log:seed-log-4 note undefined → "checked in R9"
+         count 40 → 40 · Money {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]} → {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]}
+WROTE "Dec 10 · Dairy Cow · Fed · carrot" (boxes {"date":"2026-12-10","event":"Fed","species":"Dairy Cow","note":""}) → "✅ Saved: Dec 10 · Dairy Cow · Fed · checked in R9"
+         log:seed-log-5 summary "Dec 10 · Dairy Cow · Fed · carrot" → "Dec 10 · Dairy Cow · Fed · checked in R9"
+         log:seed-log-5 what "carrot" → undefined
+         log:seed-log-5 note undefined → "checked in R9"
+         count 40 → 40 · Money {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]} → {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]}
+WROTE "Dec 11 · Dairy Cow · Teleported 5" (boxes {"date":"2026-12-11","event":"Teleported","species":"Dairy Cow","note":""}) → "✅ Saved: Dec 11 · Dairy Cow · Teleported · checked in R9"
+         log:seed-log-6 summary "Dec 11 · Dairy Cow · Teleported 5" → "Dec 11 · Dairy Cow · Teleported · checked in R9"
+         log:seed-log-6 qty 5 → undefined
+         log:seed-log-6 note undefined → "checked in R9"
+         count 40 → 40 · Money {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]} → {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]}
+WROTE "Dec 12 · Dairy Cow · Sold 4 · $12 · → Kim" (boxes {"date":"2026-12-12","event":"Sold","species":"Dairy Cow","qty":"4","price":"12","what":"","cat":"","buyer":"Kim","platform":"Facebook","fee":"1","note":""}) → "✅ Saved: Dec 12 · Dairy Cow · Sold 4 · $12 · → Kim · checked in R9"
+         tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106406414,"seen":["h8"]}
+         log:seed-log-7 summary "Dec 12 · Dairy Cow · Sold 4 · $12 · → Kim" → "Dec 12 · Dairy Cow · Sold 4 · $12 · → Kim · checked in R9"
+         log:seed-log-7 note undefined → "checked in R9"
+         count 40 → 40 · Money {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]} → {"sales":[["Dairy Cow","2026-12-12",12]],"spends":[]}
+KEPT  "Dec 20 · Dairy Cow · sold 5 · $10" nothing changed → "No Changes"
+KEPT  "Dec 21 · Dairy Cow · bought 10 · $30 · Orange Dairy Cow" nothing changed → "No Changes"
+KEPT  "Dec 22 · Dairy Cow · loss 3" nothing changed → "No Changes"
+KEPT  "Dec 22 · Dairy Cow · bought 12 · $20 · Starter Culture" nothing changed → "No Changes"
+KEPT  "Dec 23 · Dairy Cow · count update 55" nothing changed → "No Changes"
+KEPT  "Dec 10 · Dairy Cow · Fed · carrot" nothing changed → "No Changes"
+KEPT  "Dec 11 · Dairy Cow · Teleported 5" nothing changed → "No Changes"
+KEPT  "Dec 12 · Dairy Cow · Sold 4 · $12 · → Kim" nothing changed → "No Changes"
+
+== 2. A purchase in Dairy Cow renamed to another line (owner's rule: refused)
+HELD  Edit Entry "Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture" set {"what":"Orange Dairy Cow"} → "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow"
+HELD  Edit Entry "Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture" set {"what":"Cubaris"} → "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow"
+HELD  Edit Entry "Dec 21 · Dairy Cow · Bought 2 · $8 · Cork Bark" set {"what":"Cubaris","cat":"Isopods"} → "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow"
+WROTE Edit Entry "Dec 21 · Dairy Cow · Bought 2 · $8 · Cork Bark" set {"what":"Cubaris"} → "✅ Saved: Dec 21 · Dairy Cow · Bought 2 · $8 · Cubaris"
+         tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106416234,"seen":["p2"]}
+         log:seed-log-1 summary "Dec 21 · Dairy Cow · Bought 2 · $8 · Cork Bark" → "Dec 21 · Dairy Cow · Bought 2 · $8 · Cubaris"
+         log:seed-log-1 what "Cork Bark" → "Cubaris"
+HELD  Edit Entry "Dec 22 · Dairy Cow · Bought 5 · $20 · Dairy Cow" set {"what":"Cubaris"} → "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow"
+WROTE Edit Entry "Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture" set {"what":"Dairy Cow"} → "✅ Saved: Dec 20 · Dairy Cow · Bought 10 · $30 · Dairy Cow"
+         tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106417899,"seen":["p1"]}
+         log:seed-log-0 summary "Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture" → "Dec 20 · Dairy Cow · Bought 10 · $30 · Dairy Cow"
+         log:seed-log-0 what "Starter Culture" → "Dairy Cow"
+WROTE Edit Entry "Dec 21 · Dairy Cow · Bought 5 · $20 · Cubaris" only Category → "Isopods" (choices ["","Isopods","Supplies","Food","Substrate","Enclosure","Other"]) → "✅ Saved: Dec 21 · Dairy Cow · Bought 5 · $20 · Cubaris"
+         tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106418965,"seen":["p4"]}
+         log:seed-log-0 cat "Supplies" → "Isopods" · Dairy Cow count 40 → 40
+         Dairy Cow line warning on the popup: [] · app lineIssues [{"bin":"Dairy Cow","key":"buy:p4","kind":"buy","what":"Cubaris"}]
+         this phone's backup, Restore warns: ["1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"]
+         then a backdated Count Update 40 on Dec 19 → true · Dairy Cow count 40
+WROTE Edit Entry "Dec 22 · Dairy Cow · Bought 10 · $30 · Orange Dairy Cow" only Category → "Isopods" (choices ["","Isopods","Supplies","Food","Substrate","Enclosure","Other","isopods"]) → "✅ Saved: Dec 22 · Dairy Cow · Bought 10 · $30 · Orange Dairy Cow"
+         tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106420716,"seen":["p5"]}
+         log:seed-log-1 cat "isopods" → "Isopods" · Dairy Cow count 40 → 40
+         Dairy Cow line warning on the popup: [] · app lineIssues [{"bin":"Dairy Cow","key":"buy:p5","kind":"buy","what":"Orange Dairy Cow"}]
+         this phone's backup, Restore warns: ["1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"]
+         then a backdated Count Update 40 on Dec 19 → true · Dairy Cow count 40
+HELD  Money Rename "Starter Culture" (1 entries) → "Cubaris" → "⚠️ Renamed 0 Of 1: ⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow"
+WROTE Money Rename "Cork Bark" (1 entries) → "Cubaris" → "✅ Renamed 1 Entry To Cubaris"
+         tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106422438,"seen":["p2"]}
+         log:seed-log-1 summary "Dec 21 · Dairy Cow · Bought 2 · $8 · Cork Bark" → "Dec 21 · Dairy Cow · Bought 2 · $8 · Cubaris"
+         log:seed-log-1 what "Cork Bark" → "Cubaris"
+HELD  Money Rename "Starter Culture" (1 entries) → "Orange Dairy Cow" → "⚠️ Renamed 0 Of 1: ⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow"
+WROTE Money Rename "Cork Bark" (1 entries) → "Orange Dairy Cow" → "✅ Renamed 1 Entry To Orange Dairy Cow"
+         tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106423485,"seen":["p2"]}
+         log:seed-log-1 summary "Dec 21 · Dairy Cow · Bought 2 · $8 · Cork Bark" → "Dec 21 · Dairy Cow · Bought 2 · $8 · Orange Dairy Cow"
+         log:seed-log-1 what "Cork Bark" → "Orange Dairy Cow"
+HELD  Money Rename "Starter Culture" (1 entries) → "Cork Bark Cubaris" → "⚠️ Renamed 0 Of 1: ⚠️ Lines Stay Separate: Cork Bark Cubaris Can't Go Into Dairy Cow"
+WROTE Money Rename "Cork Bark" (1 entries) → "Cork Bark Cubaris" → "✅ Renamed 1 Entry To Cork Bark Cubaris"
+         tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106424543,"seen":["p2"]}
+         log:seed-log-1 summary "Dec 21 · Dairy Cow · Bought 2 · $8 · Cork Bark" → "Dec 21 · Dairy Cow · Bought 2 · $8 · Cork Bark Cubaris"
+         log:seed-log-1 what "Cork Bark" → "Cork Bark Cubaris"
+
+== 3. isopod_log copy: Bought another line into Dairy Cow with Category spelled another way
+cat "Isopods" → refused "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+cat "isopods" → ok · wrote 1 fields · count 40 · Money spends [["Dairy Cow","2026-12-24",30,"isopods"]] · history ["Dec 24 · Bought 10 · $30 · Orange Dairy Cow ✏️✕"] · its backup's Restore warns []
+         Edit Entry, nothing changed: cat box "isopods" → "No Changes"
+cat "ISOPODS" → ok · wrote 1 fields · count 40 · Money spends [["Dairy Cow","2026-12-24",30,"ISOPODS"]] · history ["Dec 24 · Bought 10 · $30 · Orange Dairy Cow ✏️✕"] · its backup's Restore warns []
+         Edit Entry, nothing changed: cat box "ISOPODS" → "No Changes"
+cat "Isopods " → refused "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+cat "Isopod" → ok · wrote 1 fields · count 40 · Money spends [["Dairy Cow","2026-12-24",30,"Isopod"]] · history ["Dec 24 · Bought 10 · $30 · Orange Dairy Cow ✏️✕"] · its backup's Restore warns []
+         Edit Entry, nothing changed: cat box "Isopod" → "No Changes"
+cat "Livestock" → ok · wrote 1 fields · count 40 · Money spends [["Dairy Cow","2026-12-24",30,"Livestock"]] · history ["Dec 24 · Bought 10 · $30 · Orange Dairy Cow ✏️✕"] · its backup's Restore warns []
+         Edit Entry, nothing changed: cat box "Livestock" → "No Changes"
+cat "Supplies" → ok · wrote 1 fields · count 40 · Money spends [["Dairy Cow","2026-12-24",30,"Supplies"]] · history ["Dec 24 · Bought 10 · $30 · Orange Dairy Cow ✏️✕"] · its backup's Restore warns []
+         Edit Entry, nothing changed: cat box "Supplies" → "No Changes"
+
+== 4. Dates ARC.oldDate reads but careIso doesn't (today Thu Dec 24)
+THREW TypeError: a.L.badDate is not a function
+    at /root/w/r9L/repro/r9L-hunt.js:171:86
+    at Array.map (<anonymous>)
+    at /root/w/r9L/repro/r9L-hunt.js:171:51

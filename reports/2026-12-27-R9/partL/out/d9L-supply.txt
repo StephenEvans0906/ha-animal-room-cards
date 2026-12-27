@@ -1,0 +1,8 @@
+row Leaf Litter: "Leaf Litter 2 bags" · stored {"id":"s1","qty":"2 bags","low":"1","expires":"Jan 2027"}
+row Moss: "Moss 3 Bags" · stored {"id":"s2","qty":"3","low":"1","unit":"Bags"}
+row Coco Fiber: "Coco Fiber 3" · stored {"qty":3,"low":1}
+Leaf Litter − Used → "✅ Leaf Litter: Used 1 · Now 1 bag · Low" · stored qty 1
+Leaf Litter + Bought → "✅ Leaf Litter: Bought 1 · Now 2 bags" · stored qty 2 (was "2 bags")
+Edit Leaf Litter, change Note only: boxes {"su_name":"Leaf Litter","su_qty":"2 bags","su_unit":"","su_low":"1","su_exp":"Jan 2027","su_prep":"","su_how":"","su_note":""} → "✅ Saved: Leaf Litter" · stored {"id":"s1","qty":"2 bags","low":"1","expires":"Jan 2027","note":"from the garden center","updated":1798106401253,"v":1}
+Edit Coco Fiber (no id), change Note: "✅ Saved: Coco Fiber" · stored {"qty":3,"low":1,"note":"x","updated":1798106401944,"v":1}
+Edit Leaf Litter, On Hand 2 + Unit Bags + Note: "✅ Saved: Leaf Litter" · stored {"id":"s1","qty":2,"low":"1","expires":"Jan 2027","unit":"Bags","note":"from the garden center","updated":1798106402607,"v":1} (Expires was "Jan 2027")

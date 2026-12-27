@@ -1,0 +1,23 @@
+# Siphon app
+A1 rename 'Copper' → 'Copper (Seachem)': "✅ Saved Copper Tank" | changed: waterParams: [{"k":"c_copper","name":"Copper","lo":0,"hi":0.1}] → [{"k":"c_copper_seachem","name":"Copper (Seachem)","unit":"","lo":0,"hi":0.1}]
+A2 then add a new custom value 'Copper': "✅ Saved Copper Tank" | changed: waterParams: [{"k":"c_copper_seachem","name":"Copper (Seachem)","unit":"","lo":0,"hi":0.1}] → [{"k":"c_copper_seachem","name":"Copper (Seachem)","unit":"","lo":0,"hi":0.1},{"k":"c_copper","name":"Copper","unit":"","hi":1}]
+   waterParams: [{"k":"c_copper_seachem","name":"Copper (Seachem)","unit":"","lo":0,"hi":0.1},{"k":"c_copper","name":"Copper","unit":"","hi":1}] | latest per key: {"c_copper":0.05} | rows: Copper (≤1)0.05
+B rename 'Iron' → 'Copper' (another row's name): "⚠️ Copper Is Listed Twice" | changed: (nothing)
+   waterParams: [{"k":"c_copper","name":"Copper","lo":0,"hi":0.1},{"k":"c_iron","name":"Iron","lo":0,"hi":0.5}] | latest: {"c_copper":0.06,"c_iron":0.2} | rows: Copper (0–0.1)0.06 / Iron (0–0.5)0.2
+C before: 🧪 Easy GreenDue In 1dDosed 2d Ago · Every 3 Days / 🧪 PotassiumOverdue 3dDosed 10d Ago · Every 7 Days
+C1 rename 'Potassium' → 'Easy Green' (the other row's name): "✅ Saved Doses" | changed: doses: [{"what":"Easy Green","amount":1,"unit":"mL","every":3},{"what":"Potassium","amount":2,"unit":"mL","every":7}] → [{"what":"Easy Green","amount":1,"unit":"mL","every":3},{"what":"Easy Green","amount":2,"unit":"mL","every":7}]
+   doses: [{"what":"Easy Green","amount":1,"unit":"mL","every":3},{"what":"Easy Green","amount":2,"unit":"mL","every":7}] | entries: ["Easy Green","Potassium"] | rows: 🧪 Easy GreenDue In 1dDosed 2d Ago · Every 3 Days / 🧪 Easy GreenDue In 1dDosed 2d Ago · Every 3 Days
+C2 rename 'Easy Green' → 'Easy Green Plus': "✅ Saved Doses" | changed: doses: [{"what":"Easy Green","amount":1,"unit":"mL","every":3},{"what":"Easy Green","amount":2,"unit":"mL","every":7}] → [{"what":"Easy Green Plus","amount":1,"unit":"mL","every":3},{"what":"Easy Green","amount":2,"unit":"mL","every":7}]
+C3 and back to 'Easy Green': "✅ Saved Doses" | changed: doses: [{"what":"Easy Green Plus","amount":1,"unit":"mL","every":3},{"what":"Easy Green","amount":2,"unit":"mL","every":7}] → [{"what":"Easy Green","amount":1,"unit":"mL","every":3},{"what":"Easy Green","amount":2,"unit":"mL","every":7}]
+   doses: ["Easy Green","Easy Green"] | entries: ["Easy Green","Potassium"] | rows: 🧪 Easy GreenDue In 1dDosed 2d Ago · Every 3 Days / 🧪 Easy GreenDue In 1dDosed 2d Ago · Every 3 Days
+D before: Several: 🧪 PrimeDue In 6dDosed Yesterday · Every 7 Days
+   Other Tank: 🧪 PrimeDue In 3dDosed 4d Ago · Every 7 Days
+D rename 'Prime' → 'Prime Pro' on Several: "✅ Saved Several" | changed: doses: [{"what":"Prime","amount":2,"unit":"mL","every":7}] → [{"what":"Prime Pro","amount":2,"unit":"mL","every":7}]
+   entries what: [["ld1","Prime","Several · Dose · Prime"],["ld2","Prime","Several Tanks · Dose · Prime"],["ld3","Prime","Other Tank · Dose · Prime"]]
+   Several now: 🧪 Prime ProOverdue 42dNever Logged · Every 7 Days
+   Other Tank now: 🧪 PrimeDue In 3dDosed 4d Ago · Every 7 Days
+E rename 'Old Filter' → 'New Filter' (a rule is already saved under new filter): "✅ Saved Gear Seasons" | changed: equipmentList: [{"name":"Old Filter","kind":"hob","every":30,"last":"2026-12-05"}] → [{"name":"New Filter","kind":"hob","every":30,"last":"2026-12-05"}]
+   seasons: {"gear:old filter":{"alt":{"m":[12],"every":10}},"gear:new filter":{"alt":{"m":[12],"every":5}}} | row: New FilterHOBOverdue 10dCleaned 15d Ago · Every 5 Days 
+F before: LeftHOBOverdue 5dCleaned 15d Ago · Every 10 Days  / RightSpongeOverdue 11dCleaned 15d Ago · Every 4 Days 
+F swap 'Left' ↔ 'Right' in one save: "✅ Saved Swap" | changed: equipmentList: [{"name":"Left","kind":"hob","every":30,"last":"2026-12-05"},{"name":"Right","kind":"sponge","every":14,"last":"2026-12-05"}] → [{"name":"Right","kind":"hob","every":30,"last":"2026-12-05"},{"name":"Left","kind":"sponge","every":14,"last":"2026-12-05"}]
+   seasons: {"gear:left":{"alt":{"m":[12],"every":10}},"gear:right":{"alt":{"m":[12],"every":4}}} | rows: RightHOBOverdue 11dCleaned 15d Ago · Every 4 Days  / LeftSpongeOverdue 5dCleaned 15d Ago · Every 10 Days 

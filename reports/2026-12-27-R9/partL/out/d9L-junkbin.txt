@@ -1,0 +1,6 @@
+Split 5 Dairy Cow into new bin "🐛": "⚠️ A Bin Name Needs A Letter, Like Dairy Cow B" · new bin undefined
+Split 5 Dairy Cow into new bin "½": "⚠️ A Bin Name Needs A Letter, Like Dairy Cow B" · new bin undefined
+Split 5 Dairy Cow into new bin "0": "⚠️ A Bin Name Needs A Letter, Like Dairy Cow B" · new bin undefined
+Split 5 Dairy Cow into new bin "1,5": "⚠️ A Bin Name Needs A Letter, Like Dairy Cow B" · new bin undefined
+Split 5 Kim into new bin "🐛": "⚠️ A Bin Name Needs A Letter, Like Dairy Cow B" · new bin undefined
+Split 5 Kim into new bin "½": "⚠️ A Bin Name Needs A Letter, Like Dairy Cow B" · new bin undefined

@@ -1,0 +1,5 @@
+5 gear pieces stored: Corkbark says "2 more gear pieces are saved but not shown here." · the card's popup lists 3 and says "(nothing)"
+Corkbark Today, Mister Filter (kind Other, overdue) and UVB Tube (kind UVB): rows ["UVB Tube: Replace (Overdue 26d)","Mister Filter: Replace (Overdue 3d)"] · buttons ["gearrep#rex: Bulb Changed","gearrep#rex: Done"]
+New piece "Thermostat" every 180, added today: Corkbark stores [{"name":"Thermostat","every":180,"last":"2026-12-24"}] → page "Replaced 2026-12-24" due 2027-06-22 · the card stores [{"name":"Thermostat","kind":"heat","every":180}] → popup last "" due ""
+Card Edit saved as shown, gear ["heat mat" (a string), Thermostat]: toast "✅ Saved Rex" · stored gear [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"}]
+Corkbark Edit, only Notes typed, same record: toast "✅ Saved Rex" · stored gear ["heat mat",{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"}]

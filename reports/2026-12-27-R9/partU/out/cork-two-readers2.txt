@@ -1,0 +1,11 @@
+# Corkbark vs Reptiles card, more two readers; /root/w/r9wU
+a) Tex (tempDay "88-90°F", humidity "30-40%", no tgt), a 95°F / 70% reading or sensor:
+   Corkbark targets: ["tDay 88-90","rhDay 30-40"]; alerts: ["Humidity High: 70% (Day Target 30–40%)","Too Warm: 95°F (Day Target 88–90°F)"]
+   card tgt: null; sensor chip inT=false inH=false (null = no target to check)
+   card main page says anything about Tex being off target: true
+   SAME
+b) Gil: care substrate "2 weeks" / soak "6 months", gear Screen Clean "2 weeks" / UVB "6 months" (all from Dec 1):
+   Corkbark care: ["substrate every 14 due 2026-12-15","soak every 180 due 2027-05-30"]; gear: ["Screen Clean every 14 due 2026-12-15","UVB every 180 due 2027-05-30"]
+   card care: ["substrate every 14 due 2026-12-15","soak every 180 due 2027-05-30"]; gear: ["Screen Clean every 14 due 2026-12-15","UVB every 180 due 2027-05-30"]
+   SAME the same "2 weeks" is 14 days for care and 14 for gear (both apps)
+c) Kai: gear "Café Bulb", entry "Cafe Bulb" Dec 5: Corkbark last 2026-12-05 due 2027-01-04 | card last 2026-12-05 due 2027-01-04 SAME

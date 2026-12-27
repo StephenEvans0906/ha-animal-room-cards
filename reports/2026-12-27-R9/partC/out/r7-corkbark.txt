@@ -1,0 +1,47 @@
+== A. Hand Over Records: values R6 didn't try
+   sheet: Add Ivy?✕Crested Gecko4 Entries: 2 Feeds · 1 Handling · 1 Shed · Made Dec 20, 2026Left OutValues the app's own forms wouldn't take. Everything else is added.Care Start 2099-01-01 Is In The Future: Not UsedFeeding bogus Not UsedLife Stage <b>x</b> Not UsedClutch Laid Dec 1, 2026: Expected Hatch 2099-01-01 · Eggs Laid 9999 · Entry Not UsedCare Dec 18, 2026: Care bogus Isn't One The App Knows, Entry Not UsedHandled Dec 18, 2026: Minutes -30 min Not UsedShed 2026-02-30: Date Not Read, Kept As TypedCancel📥 Add Ivy
+   toast: ✅ Added Ivy With 4 Entries
+   animal stored (summary "Ivy"): {"archived":false,"acquired":"2026-12-21","added":"2026-12-21","species":"Crested Gecko","feedDays":7,"care":{"mist":3},"careOwn":[],"careSet":{},"name":"Ivy"}
+   entry stored: {"type":"feed","date":"2026-12-01","prey":"Old Feed","sortKey":1796126400000}
+   entry stored: {"type":"feed","date":"2026-12-19","prey":"Newest Feed","sortKey":1797681600000}
+   entry stored: {"type":"handle","date":"2026-12-18","sortKey":1797595200000}
+   entry stored: {"type":"shed","date":"2026-02-30"}
+   model: name "Ivy" · last fed 2026-12-19 "Newest Feed" · status "Next Feed Dec 26" · care [["Misting","2026-12-21",0]]
+   Animals list: 1 Animal1 Care Due›🎉 Ivy Is InLog things as they happen. Today shows what's due next.🍽️ Fed Today⚖️ Weigh📷 Add A PhotoGot It🦎IvyCrested GeckoNext Feed Dec 26›
+   overview: 🦎📷 Add A PhotoNext Feed Dec 26Crested Gecko🍽️Fed🙅Refused⚖️Weigh🐍Shed💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast Fed2 Days Ago · Newest FeedFeedingEvery 7 DaysLast ShedNot YetWeightNot Weighed YetCare ScheduleMistingDue TodayNever Logged · Every 3 DaysDone
+   errors: []
+
+== B. Breeding Edit, competing inputs
+   B1 clutch Edit opens: Eggs "8" · Good "6" · Slugs "2"
+      Eggs Laid typed 10 (nothing else touched): Good "6" · Slugs "2"
+      saved → toast "✅ Saved: Luna's Clutch · 10 Eggs" · 2026-11-25 · Luna · Clutch Laid · 8: count: 8 → 10
+   B2 Kind → Live Birth → Eggs: boxes Eggs "8" · Good "6" · Slugs "2"
+      saved → toast "No Changes" · nothing written
+   B3 new Candled: Slugs typed 3 → Good shows "5"; then Good typed 4 → Slugs "3"
+      saved → ✅ Logged: Candled Luna's Clutch · 4 Good · 3 Slugs
+
+== C. Feeder cultures: Edit → Save with nothing changed
+   fruit flies #1 ({"started":"2026-12-10","restart":14,"care":null}): toast "No Changes" · nothing changed · shown {"cf_name":"fruit flies #1","cf_start":"2026-12-10","cf_restart":"14","cf_care":""}
+   Dubia Colony ({"started":"12/01/2026","restart":null,"care":"3"}): toast "No Changes" · nothing changed · shown {"cf_name":"Dubia Colony","cf_start":"2026-12-01","cf_restart":"","cf_care":"3"}
+
+== D. Import A Spreadsheet: junk in every column
+   animals sheet: Import A Spreadsheet✕animals.csv🦎 A List Of Animals🦎 3 New Animals: <b>Bold</B>, Zed, Ann⚠️ 8 Rows SkippedRow 2: Sex probably female Not Read: Not UsedRow 2: Temp 999 Out Of Range (-40 To 150): Not UsedRow 2: Humidity 500% Out Of Range (0 To 100): Not UsedRow 3: No NameRow 4: Sex 🐍 Not Read: Not UsedRow 4: Hatched 1800-01-01 Is Too Long Ago: Not UsedRow 4: Acquired 1850-06-01 Is Too Long Ago: Not UsedRow 4: Humidity -5 Out Of Range (0 To 100): Not UsedColumns Read: Name, Species, Sex, Hatched, Acquired, Morph, Hets, Enclosure, Notes, Temp, HumidityAdds to what's on this phone; nothing is replaced. Undo takes it all back out.Cancel📥 Import 3
+   model "<b>Bold</B>": targets [] · sex undefined
+   model "Zed": targets [] · sex undefined
+   model "Ann": targets [["tDay",88,90],["rhDay",55,65]] · sex "Female"
+   stored "<b>Bold</B>": {"archived":false,"acquired":"2026-12-01","added":"2026-12-21","species":"Corn Snake","morph":"mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm","hets":"het?","hatched":"2026-12-01","enclosure":"Rack 1","notes":"ok","group":"snake","name":"<b>Bold</B>"}
+   stored "Zed": {"archived":false,"acquired":"2026-12-21","added":"2026-12-21","species":"Ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss","tempDay":"abc","notes":"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn… (2212)
+   stored "Ann": {"archived":false,"acquired":"2026-11-01","added":"2026-12-21","species":"Ball Python","sex":"Female","hatched":"2026-12-01","tempDay":"88-90°F","humidity":"55-65%","group":"snake","name":"Ann"}
+   log sheet: Import A Spreadsheet✕log.csv📓 Feeds, Sheds And Weights📓 1 Feed · 1 ShedDec 13, 2026 To Dec 14, 2026⚠️ 10 Rows SkippedRow 2: Weight -5 Not ReadRow 3: Weight 99999999 Not ReadRow 4: Weight abc Not ReadRow 5: Prey Weight -3 Not Read: Not Used (0.01 To 100,000 g)Row 5: Count 1000000000 Not Read: Not Used (A Whole Number 1 To 1,000)Row 6: Date Not ReadRow 8: Temp 999 Out Of Range (-40 To 150°F): Not UsedRow 8: Humidity 500 Out Of Range (0 To 100%): Not UsedRow 9: Length -40 Not Read: Not UsedRow 10: Date Not ReadColumns Read: Animal, Date, Event, Weight, Prey, Prey Weight, Count, Shed, Length, Temp, HumidityAdds to what's on this phone; nothing is replaced. Undo takes it all back out.Cancel📥 Import 2
+   log import saved → toast "✅ Imported 2 Entries" · sheet error "" · sheet still open false
+   log stored: {"type":"feed","date":"2026-12-13","sortKey":1797188400003,"prey":"Mouse"}
+   log stored: {"type":"shed","date":"2026-12-14","sortKey":1797274800004,"quality":"stuck"}
+   errors: []
+
+== E. Supplies, two readers (Corkbark and the card read todo.reptile_supplies over the owner link)
+   Corkbark: Paper Towels (qty 0, Out) → Restocked: "✅ Paper Towels: Plenty" · Calcium (qty 5) → Low: "✅ Calcium: Low"
+      stored Paper Towels: {"name":"Paper Towels","low":1,"level":"ok"}
+      stored Calcium: {"name":"Calcium","qty":5,"low":1,"level":"low"}
+      Corkbark reads: [["Calcium","low"],["Paper Towels","ok"]]
+      the card reads: [{"name":"Calcium","qty":5,"level":"low","isLow":true,"out":false},{"name":"Paper Towels","qty":null,"level":"ok","isLow":false,"out":false}]
+      the card's main page Supplies: 📦 Supplies🧊 UpdateNo Feeder Sizes Yet. Sizes are added to the Reptile Freezer list in Home Assistant.📦 SuppliesCalciumLow: 5📦 All Supplies › 💰 MoneyInSpentNet This Mo

@@ -1,0 +1,49 @@
+# The Fish Room card on the dashboard reads Home Assistant's records:
+  dashboard  Sponge: Overdue 12dCleaned 26d Ago · Every 14 Days
+  dashboard  HOB: Due In 8dCleaned 22d Ago · Every 30 Days
+  dashboard  FX6: Due In 29dCleaned 31d Ago · Every 60 Days
+  dashboard  Last Water ChangeSat, Dec 19 · 30%
+  ⇄ main Sync Now (asked first: First sync. This is what it will do: • Home Assistant: no changes • This phone: 1 tank added, 4 log entries added If it changes or removes anything on this phone, a copy of the phone is saved first.): Last sync: Home Assistant no changes; this phone 1 tank added, 4 log entries added. Synced 12:00 PM. In Home Assistant: 1 Active, 0 Archived · 0 removed items.
+  ⇄ main (again) Sync Now: Last sync: nothing to change. Synced 12:00 PM. In Home Assistant: 1 Active, 0 Archived · 0 removed items.
+# After the sync:
+  Home Assistant's tank:  wcDays "every 7 days" · gear [["Sponge","2 weeks","12/01/2026"],["HOB","monthly","Dec 5, 2026"],["FX6",60,"2026-11-26"]]
+  the phone's tank:       wcDays "every 7 days" · gear [["Sponge","2 weeks","12/01/2026"],["HOB","monthly","Dec 5, 2026"],["FX6",60,"2026-11-26"]]
+  Home Assistant's log:   [["l1","12/19/2026"],["l2","2026-12-10"],["l3","2026-12-12"],["l4","2026-12-05"]]
+  the phone's log:        [["l1","12/19/2026"],["l2","2026-12-10"],["l3","2026-12-12"],["l4","2026-12-05"]]
+  Home Assistant was written by the sync: no
+  phone      Sponge: Overdue 7dCleaned 21d Ago · Every 14 Days
+  phone      HOB: Due In 13dCleaned 17d Ago · Every 30 Days
+  phone      FX6: Due In 34dCleaned 26d Ago · Every 60 Days
+  phone      Last Water ChangeSat, Dec 19 · 30%
+  dashboard after the sync  Sponge: Overdue 12dCleaned 26d Ago · Every 14 Days
+  dashboard after the sync  HOB: Due In 8dCleaned 22d Ago · Every 30 Days
+  dashboard after the sync  FX6: Due In 29dCleaned 31d Ago · Every 60 Days
+  dashboard after the sync  Last Water ChangeSat, Dec 19 · 30%
+ok   the phone keeps the sale's price "$12.50" (has "$12.50"; fee "$1.50")
+ok   the phone keeps the water change's "30%" (has "30%")
+  (the dashboard's Money counts the sale: In $12.50, Spent $1.50 fee; the phone has no price for it)
+# On the phone: a note on the sale (fish_edit): {"ok":true,"summary":"Planted · Sale","id":"l3"}
+# On the phone: tap "✓ Cleaned" on HOB, then Sync Now
+  ⇄ main Sync Now: Last sync: Home Assistant 1 tank changed, 1 log entry added, 1 log entry changed; this phone no changes. Synced 12:05 PM. In Home Assistant: 1 Active, 0 Archived · 0 removed items.
+  Home Assistant's tank now: wcDays "every 7 days" · gear [["Sponge","2 weeks","12/01/2026"],["HOB","monthly","2026-12-22"],["FX6",60,"2026-11-26"]]
+  dashboard after the phone's Cleaned + sync  Sponge: Overdue 12dCleaned 26d Ago · Every 14 Days
+  dashboard after the phone's Cleaned + sync  HOB: Due In 25dCleaned 5d Ago · Every 30 Days
+  dashboard after the phone's Cleaned + sync  FX6: Due In 29dCleaned 31d Ago · Every 60 Days
+ok   after the phone's Cleaned on HOB and a sync, Home Assistant keeps Sponge's Every "2 weeks" (has "2 weeks")
+ok   after the phone's Cleaned on HOB and a sync, Home Assistant keeps FX6's Every 60 (has 60)
+ok   after the phone's Cleaned on HOB and a sync, Home Assistant keeps a schedule on HOB ("monthly" before; has "monthly")
+ok   after the phone's note on the sale and a sync, Home Assistant keeps its price "$12.50" (has "$12.50", note "paid cash")
+ok   after the sync, Home Assistant keeps Water Change Every "every 7 days" (has "every 7 days")
+ok   the phone keeps Sponge's Every "2 weeks" and Last "12/01/2026" (has "2 weeks" / "12/01/2026")
+ok   Home Assistant keeps Sponge's Every "2 weeks" and Last "12/01/2026" (has "2 weeks" / "12/01/2026")
+ok   the phone keeps HOB's Every "monthly" and Last "Dec 5, 2026" (has "monthly" / "Dec 5, 2026")
+ok   Home Assistant keeps HOB's Every "monthly" and Last "Dec 5, 2026" (has "monthly" / "Dec 5, 2026")
+ok   the phone keeps FX6's Every 60 and Last "2026-11-26" (has 60 / "2026-11-26")
+ok   Home Assistant keeps FX6's Every 60 and Last "2026-11-26" (has 60 / "2026-11-26")
+ok   the phone keeps Water Change Every "every 7 days" (has "every 7 days")
+ok   Home Assistant keeps Water Change Every "every 7 days" (has "every 7 days")
+ok   the phone gets the Water Change dated "12/19/2026" the dashboard shows (phone log ids: l1, l2, l3, l4)
+FAIL the phone's Equipment rows read as the dashboard's did before the sync
+      dashboard: ["Sponge: Overdue 12dCleaned 26d Ago · Every 14 Days","HOB: Due In 8dCleaned 22d Ago · Every 30 Days","FX6: Due In 29dCleaned 31d Ago · Every 60 Days"]
+      phone:     ["Sponge: Overdue 7dCleaned 21d Ago · Every 14 Days","HOB: Due In 13dCleaned 17d Ago · Every 30 Days","FX6: Due In 34dCleaned 26d Ago · Every 60 Days"]
+1 FAIL

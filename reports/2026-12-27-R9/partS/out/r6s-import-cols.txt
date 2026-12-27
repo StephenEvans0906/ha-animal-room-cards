@@ -1,0 +1,199 @@
+
+## water: 12/1/2026,Reef 20,5,1,,yes
+mapping guesses: Date → date | Tank → tank | Water Change (Gallons) → wcgal | Top Off (Gallons) → topoff | Top Off (Inches) → topoffin | Fed → fed
+summary: 1 Tank · 1 Water Change · 1 Top Off · 1 Feeding
+problems: null
+skipped rows: null
+toast: ✅ Imported 1 Water Change, 1 Top Off, 1 Feeding Into 1 Tank
+entry: {"type":"wc","date":"2026-12-01","pct":25,"note":"5 gal"}
+entry: {"type":"topoff","date":"2026-12-01"}
+entry: {"type":"feed","date":"2026-12-01"}
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## water: 12/2/2026,Reef 20,99999999,,,
+mapping guesses: Date → date | Tank → tank | Water Change (Gallons) → wcgal | Top Off (Gallons) → topoff | Top Off (Inches) → topoffin | Fed → fed
+summary: 1 Row Skipped
+problems: 1 Value Left OutRow 2: Water Change (Gallons) "99999999" Is More Than 100,000 Gal (Left Out)
+skipped rows: 1 Row SkippedRow 2: Nothing Readable In This Row
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Nothing Readable In This Ro | warn: null | into: []
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Nothing Readable In This Ro | warn: null | into: []
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Nothing Readable In This Ro | warn: null | into: []
+toast: 
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## water: 12/2/2026,Reef 20,,99999999,,
+mapping guesses: Date → date | Tank → tank | Water Change (Gallons) → wcgal | Top Off (Gallons) → topoff | Top Off (Inches) → topoffin | Fed → fed
+summary: 1 Row Skipped
+problems: 1 Value Left OutRow 2: Top Off (Gallons) "99999999" Is More Than 100,000 Gal (Left Out)
+skipped rows: 1 Row SkippedRow 2: Nothing Readable In This Row
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Nothing Readable In This Ro | warn: null | into: []
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Nothing Readable In This Ro | warn: null | into: []
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Nothing Readable In This Ro | warn: null | into: []
+toast: 
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## water: 12/3/2026,Reef 20,30,,,
+mapping guesses: Date → date | Tank → tank | Water Change (Gallons) → wcgal | Top Off (Gallons) → topoff | Top Off (Inches) → topoffin | Fed → fed
+summary: 1 Tank · 1 Water Change
+problems: 1 Value Left OutRow 2: Water Change "30 gal" Is More Than Reef 20 Holds (20 Gal) (Left Out)
+skipped rows: null
+toast: ✅ Imported 1 Water Change Into 1 Tank
+entry: {"type":"wc","date":"2026-12-03","note":"30 gal"}
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## water: 12/3/2026,Reef 20,,40,,
+mapping guesses: Date → date | Tank → tank | Water Change (Gallons) → wcgal | Top Off (Gallons) → topoff | Top Off (Inches) → topoffin | Fed → fed
+summary: 1 Tank · 1 Top Off
+problems: 1 Value Left OutRow 2: Top Off "40 gal" Is More Than Reef 20 Holds (20 Gal) (Left Out)
+skipped rows: null
+toast: ✅ Imported 1 Top Off Into 1 Tank
+entry: {"type":"topoff","date":"2026-12-03"}
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## water: 12/4/2026,Reef 20,-5,-5,-5,
+mapping guesses: Date → date | Tank → tank | Water Change (Gallons) → wcgal | Top Off (Gallons) → topoff | Top Off (Inches) → topoffin | Fed → fed
+summary: 1 Row Skipped
+problems: 3 Values Left OutRow 2: Water Change (Gallons) "-5" Can't Be Negative (Left Out)Row 2: Top Off (Gallons) "-5" Can't Be Negative (Left Out)Row 2: Top Off (Inches) "-5" Can't Be Negative (Left Out)
+skipped rows: 1 Row SkippedRow 2: Nothing Readable In This Row
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Nothing Readable In This Ro | warn: null | into: []
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Nothing Readable In This Ro | warn: null | into: []
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Nothing Readable In This Ro | warn: null | into: []
+toast: 
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## water: 12/5/2026,Reef 20,abc,abc,,🐟
+mapping guesses: Date → date | Tank → tank | Water Change (Gallons) → wcgal | Top Off (Gallons) → topoff | Top Off (Inches) → topoffin | Fed → fed
+summary: 1 Tank · 1 Water Change · 1 Top Off · 1 Feeding
+problems: null
+skipped rows: null
+toast: ✅ Imported 1 Water Change, 1 Top Off, 1 Feeding Into 1 Tank
+entry: {"type":"wc","date":"2026-12-05","note":"abc"}
+entry: {"type":"topoff","date":"2026-12-05","note":"abc"}
+entry: {"type":"feed","date":"2026-12-05","what":"🐟"}
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## water: 12/5/2026,Reef 20,,,999,
+mapping guesses: Date → date | Tank → tank | Water Change (Gallons) → wcgal | Top Off (Gallons) → topoff | Top Off (Inches) → topoffin | Fed → fed
+summary: 1 Row Skipped
+problems: 1 Value Left OutRow 2: Top Off (Inches) "999" Is More Than 100 In (Left Out)
+skipped rows: 1 Row SkippedRow 2: Nothing Readable In This Row
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Nothing Readable In This Ro | warn: null | into: []
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Nothing Readable In This Ro | warn: null | into: []
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Nothing Readable In This Ro | warn: null | into: []
+toast: 
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## water: 12/6/2026,Reef 20,,,40,
+mapping guesses: Date → date | Tank → tank | Water Change (Gallons) → wcgal | Top Off (Gallons) → topoff | Top Off (Inches) → topoffin | Fed → fed
+summary: 1 Tank · 1 Top Off
+problems: 1 Value Left OutRow 2: Top Off "40 in" Is More Than Reef 20 Is Tall (16 In) (Left Out)
+skipped rows: null
+toast: ✅ Imported 1 Top Off Into 1 Tank
+entry: {"type":"topoff","date":"2026-12-06"}
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## water: 12/6/2026,Reef 20,"1,5","1,5",,
+mapping guesses: Date → date | Tank → tank | Water Change (Gallons) → wcgal | Top Off (Gallons) → topoff | Top Off (Inches) → topoffin | Fed → fed
+summary: 1 Tank · 1 Water Change · 1 Top Off
+problems: null
+skipped rows: null
+toast: ✅ Imported 1 Water Change, 1 Top Off Into 1 Tank
+entry: {"type":"wc","date":"2026-12-06","pct":8,"note":"1.5 gal"}
+entry: {"gal":1.5,"type":"topoff","date":"2026-12-06"}
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## water: 12/7/2026,Reef 20,0,0,0,no
+mapping guesses: Date → date | Tank → tank | Water Change (Gallons) → wcgal | Top Off (Gallons) → topoff | Top Off (Inches) → topoffin | Fed → fed
+summary: 1 Row Skipped
+problems: null
+skipped rows: 1 Row SkippedRow 2: Nothing To Import In This Row
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Nothing To Import In This R | warn: null | into: []
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Nothing To Import In This R | warn: null | into: []
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Nothing To Import In This R | warn: null | into: []
+toast: 
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## newtank.csv
+mapping guesses: Date → date | Tank → tank | Tank Size → size | Water Change % → wc
+summary: 3 Tanks (3 New) · 3 Water Changes
+problems: 3 Values Left OutRow 2: Tank Size "abc" Isn't A Size (Left Out)Row 3: Tank Size "🐟🐟" Isn't A Size (Left Out)Row 4: Tank Size "-5 gal" Isn't A Size (Left Out)
+skipped rows: null
+toast: ✅ Imported 3 Water Changes Into 3 Tanks (3 New)
+entry: {"type":"wc","date":"2026-12-01","pct":30}
+entry: {"type":"wc","date":"2026-12-01","pct":30}
+entry: {"type":"wc","date":"2026-12-01","pct":30}
+tanks: [{"name":"Brand New","livestock":[]},{"name":"Second New","livestock":[]},{"name":"Third New","livestock":[]}]
+
+## purchase: 12/1/2026,Reef 20,Clownfish,$25,2,Fish,LFS
+mapping guesses: Date → date | Tank → tank | Item → item | Price → price | Qty → count | Category → cat | From → seller
+summary: 1 Tank · 1 Purchase
+problems: null
+skipped rows: null
+toast: ✅ Imported 1 Purchase Into 1 Tank
+entry: {"seller":"LFS","type":"expense","date":"2026-12-01","what":"Clownfish","count":2,"price":25,"cat":"Fish"}
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## purchase: 12/2/2026,Reef 20,Salt,-5,1,Supplies,
+mapping guesses: Date → date | Tank → tank | Item → item | Price → price | Qty → count | Category → cat | From → seller
+summary: 1 Row Skipped
+problems: null
+skipped rows: 1 Row SkippedRow 2: Can't Read The Price "-5"
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Can't Read The Price "-5"No | warn: null | into: []
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Can't Read The Price "-5"No | warn: null | into: []
+still open:  Import Your History✕ Step 2 Of 2 · Check And Import1 Row SkippedLeft Out1 Row SkippedRow 2: Can't Read The Price "-5"No | warn: null | into: []
+toast: 
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## purchase: 12/5/2026,Reef 20,Coral,10,-3,Coral,
+mapping guesses: Date → date | Tank → tank | Item → item | Price → price | Qty → count | Category → cat | From → seller
+summary: 1 Tank · 1 Purchase
+problems: 1 Value Left OutRow 2: Qty "-3" Isn't A Whole Number From 1 To 100,000 (Left Out)
+skipped rows: null
+toast: ✅ Imported 1 Purchase Into 1 Tank
+entry: {"note":"Category: Coral","type":"expense","date":"2026-12-05","what":"Coral","price":10,"cat":"Other"}
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## purchase: 12/6/2026,Reef 20,Snails,10,abc,Inverts,
+mapping guesses: Date → date | Tank → tank | Item → item | Price → price | Qty → count | Category → cat | From → seller
+summary: 1 Tank · 1 Purchase
+problems: 1 Value Left OutRow 2: Qty "abc" Isn't A Whole Number From 1 To 100,000 (Left Out)
+skipped rows: null
+toast: ✅ Imported 1 Purchase Into 1 Tank
+entry: {"type":"expense","date":"2026-12-06","what":"Snails","price":10,"cat":"Inverts"}
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## purchase: 12/7/2026,Reef 20,Gobies,12,99999999,Fish,
+mapping guesses: Date → date | Tank → tank | Item → item | Price → price | Qty → count | Category → cat | From → seller
+summary: 1 Tank · 1 Purchase
+problems: 1 Value Left OutRow 2: Qty "99999999" Isn't A Whole Number From 1 To 100,000 (Left Out)
+skipped rows: null
+toast: ✅ Imported 1 Purchase Into 1 Tank
+entry: {"type":"expense","date":"2026-12-07","what":"Gobies","price":12,"cat":"Fish"}
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## purchase: 12/7/2026,Reef 20,Gobies,12,"1,5",Fish,
+mapping guesses: Date → date | Tank → tank | Item → item | Price → price | Qty → count | Category → cat | From → seller
+summary: 1 Tank · 1 Purchase
+problems: 1 Value Left OutRow 2: Qty "1,5" Isn't A Whole Number From 1 To 100,000 (Left Out)
+skipped rows: null
+toast: ✅ Imported 1 Purchase Into 1 Tank
+entry: {"type":"expense","date":"2026-12-07","what":"Gobies","price":12,"cat":"Fish"}
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## purchase: 12/7/2026,Reef 20,Gobies,12,0,Fish,
+mapping guesses: Date → date | Tank → tank | Item → item | Price → price | Qty → count | Category → cat | From → seller
+summary: 1 Tank · 1 Purchase
+problems: 1 Value Left OutRow 2: Qty "0" Isn't A Whole Number From 1 To 100,000 (Left Out)
+skipped rows: null
+toast: ✅ Imported 1 Purchase Into 1 Tank
+entry: {"type":"expense","date":"2026-12-07","what":"Gobies","price":12,"cat":"Fish"}
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]
+
+## purchase: 12/8/2026,Reef 20,🐟,5,1,🐟,🐟
+mapping guesses: Date → date | Tank → tank | Item → item | Price → price | Qty → count | Category → cat | From → seller
+summary: 1 Tank · 1 Purchase
+problems: null
+skipped rows: null
+toast: ✅ Imported 1 Purchase Into 1 Tank
+entry: {"seller":"🐟","note":"Category: 🐟","type":"expense","date":"2026-12-08","what":"🐟","count":1,"price":5,"cat":"Other"}
+tanks: [{"name":"Reef 20","size":"20 gal","volume":20,"livestock":[]}]

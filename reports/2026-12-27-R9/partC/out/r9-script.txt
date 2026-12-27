@@ -1,0 +1,33 @@
+== gear Every with no schedule, through the script copy
+   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":"   "}]} → refused: Cork Hide Every Must Be A Whole Number
+   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":" 0 "}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":" 0 "}]}
+   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":"0"}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":"0"}]}
+   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":0}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":0}]}
+   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":""}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":""}]}
+   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":null}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":null}]}
+
+== reptile_update: text and values R8 still takes
+   update {"guide":"no-such-guide"} → ok · stores {"guide":"no-such-guide"}
+   update {"careOwn":[{"k":"own_x","name":"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC… (5066 chars) → ok · stores {"careOwn":[{"k":"own_x","name":"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC… (5066 chars)
+   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN… (50088 chars) → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN… (50088 chars)
+   update {"bulbs":[{"id":"b1","kind":"uvb","type":"t5","installed":"2026-06-01","months":12,"brand":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB… (5096 chars) → ok · stores {"bulbs":[{"id":"b1","kind":"uvb","type":"t5","installed":"2026-06-01","months":12,"brand":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB… (5096 chars)
+   update {"bulbs":[{"id":"b2","kind":"heat","name":"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH… (5072 chars) → ok · stores {"bulbs":[{"id":"b2","kind":"heat","name":"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH… (5072 chars)
+   update {"lineage":"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL… (5014 chars) → ok · stores {"lineage":"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL… (5014 chars)
+   update {"encType":"<img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img sr… (4414 chars) → ok · stores {"encType":"<img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img sr… (4414 chars)
+   update {"sireName":"SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS… (5015 chars) → ok · stores {"sireName":"SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS… (5015 chars)
+   update {"preyPct":[0.01,99]} → ok · stores {"preyPct":[0.01,99]}
+   update {"sex":"0.0.1"} → ok · stores {"sex":"0.0.1"}
+   update {"tgt":{"dayStart":"7","dayEnd":7}} → ok · stores {"tgt":{"dayStart":7,"dayEnd":7}}
+
+== reptile_log: values R8 still takes
+   log {"type":"pair","animal":"Luna","extra":{"mateId":"nobody"}} → ok
+   log {"type":"bulb","animal":"Rex","extra":{"bulb":"nope"}} → ok
+   log {"type":"gear","animal":"Rex","what":"No Such Gear"} → ok
+   log {"type":"feed","animal":"Rex","prey":"PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP… (5040 chars) → ok
+   log {"type":"sale","animal":"Rex","what":"Rex","price":100,"buyer":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB… (5066 chars) → ok
+   log {"type":"expense","what":"Tubs","price":10,"cat":"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC… (5052 chars) → ok
+   log {"type":"feed","animal":"Rex","prey":"Mouse","extra":{"foo":"<script>x</script><script>x</script><script>x</script><script>x</script><script… (5464 chars) → ok
+   log {"type":"vet","animal":"Rex","what":"Checkup","extra":{"parasite":"<b>x</b>"}} → ok
+
+== reptile_log: a vet note the importer puts in What (R9 import finding)
+   log {"type":"vet","animal":"Rex","what":"vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv… (309 chars) → refused: What Can Be Up To 120 Characters

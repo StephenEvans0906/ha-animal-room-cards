@@ -1,0 +1,9 @@
+tempDay "28-30°C" (R8 case: °C, an 84°F reading is fine), a 84°F reading → Corkbark target {"tDay":[82,86]} · alerts [] · card: "Day Target82–86°F (Read From Day Temps)"
+tempDay "80-85°F" (control), a 84°F reading → Corkbark target {"tDay":[80,85]} · alerts [] · card: "Day Target80–85°F (Read From Day Temps)"
+tempDay "84-88°F (29-31°C)" (both units in one box), a 86°F reading → Corkbark target {"tDay":[183,190]} · alerts ["Too Cool: 86°F (Day Target 183–190°F)"] · card: "Day Target183–190°F (Read From Day Temps)"
+tempDay "29-31°C (84-88°F)" (both units, °C first), a 86°F reading → Corkbark target {"tDay":[84,88]} · alerts [] · card: "Day Target84–88°F (Read From Day Temps)"
+tempNight "40-45" (Night Temps for a hibernating tortoise, in °F with no unit), a 42°F reading → Corkbark target {"tNight":[104,113]} · alerts [] · card: "Night Target104–113°F (Read From Night Temps)"
+tempDay "39-46" (Day Temps: hibernation fridge, °F, no unit), a 42°F reading → Corkbark target {"tDay":[102,115]} · alerts ["Too Cool: 42°F (Day Target 102–115°F)"] · card: "Day Target102–115°F (Read From Day Temps)"
+tempDay "Hibernation 41-46" (words and °F, no unit), a 43°F reading → Corkbark target {} · alerts [] · card: null
+tempDay "75" (one number, no unit), a 75°F reading → Corkbark target {} · alerts [] · card: null
+tempDay "24" (one number under 50 (°C)), a 75°F reading → Corkbark target {} · alerts [] · card: null

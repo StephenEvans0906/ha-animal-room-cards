@@ -1,0 +1,2 @@
+card: add "Water Filter" Every 30, Last blank: "✅ Saved Rex" · stored [{"name":"Water Filter","kind":"other","every":30}] · row ["💡 Water FilterNever LoggedEvery 30 Days✓ Done"]
+Corkbark: add "Water Filter" Every 30: "✅ Saved Rex" · stored [{"name":"Water Filter","every":30,"last":"2026-12-21"}] · row ["Water FilterDue In 30dReplaced Today · Every 30 DaysReplaced"]

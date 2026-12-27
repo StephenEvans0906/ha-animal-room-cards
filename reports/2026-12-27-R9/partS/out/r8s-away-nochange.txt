@@ -1,0 +1,20 @@
+## first of two trips
+form shows: {"from":"2026-12-28","to":"2027-01-03","note":""}
+toast: "No Changes"
+  Reef: unchanged [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true},{"id":"aw-b","from":"2027-02-10","to":"2027-02-14","room":true}]
+  Shrimp: unchanged [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true},{"id":"aw-b","from":"2027-02-10","to":"2027-02-14","room":true}]
+## note over 140
+form shows: {"from":"2026-12-28","to":"2027-01-03","note":"Grandma is looking after them; feed once a day, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+toast: "No Changes"
+  Reef: unchanged [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true,"note":"Grandma is looking after them; feed once a day, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}]
+  Shrimp: unchanged [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true,"note":"Grandma is looking after them; feed once a day, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}]
+## note with spaces
+form shows: {"from":"2026-12-28","to":"2027-01-03","note":"Grandma"}
+toast: "No Changes"
+  Reef: unchanged [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true,"note":"  Grandma  "}]
+  Shrimp: unchanged [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true,"note":"  Grandma  "}]
+## an extra field
+form shows: {"from":"2026-12-28","to":"2027-01-03","note":""}
+toast: "No Changes"
+  Reef: unchanged [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true,"by":"ha"}]
+  Shrimp: unchanged [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true,"by":"ha"}]

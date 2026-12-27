@@ -1,0 +1,3 @@
+3-year trip Dec 1 2026 - Dec 1 2029 (today Dec 20): Old HOB row: Old HOBHOBWith The SitterCleaned 49d Ago · Every 7 Days  [duebig ] | trips the app reads: [["aw-1","2026-12-01","2029-12-01"]]
+two trips with id aw-1: Dec 1-3 and Dec 18-27 (today Dec 20): Old HOB row: Old HOBHOBOverdue 40dCleaned 49d Ago · Every 7 Days  [duebig neg] | trips the app reads: [["aw-1","2026-12-01","2026-12-03"]]
+an ordinary trip Dec 18-27, the piece due Dec 22 (during the trip) (today Dec 20): Old HOB row: Old HOBHOBDue In 2dCleaned 5d Ago · Every 7 Days  [duebig warnc] | trips the app reads: [["aw-1","2026-12-18","2026-12-27"]]

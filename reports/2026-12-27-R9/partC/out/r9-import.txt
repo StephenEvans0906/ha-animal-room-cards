@@ -1,0 +1,13 @@
+ok   control: preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"Ann","species":11,"morph":6,"hets":0,"prey":0,"notes":4,"tempDay":5,"sex":"Female"}
+ok   Name 70 characters: preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"AAAAAAAAAAAA…(60)","species":11,"morph":0,"hets":0,"prey":0,"notes":0}
+ok   Species 100 characters: preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"Ann","species":80,"morph":0,"hets":0,"prey":0,"notes":0}
+ok   Morph 150 characters: preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"Ann","species":11,"morph":120,"hets":0,"prey":0,"notes":0}
+ok   Hets 150 characters: preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"Ann","species":11,"morph":0,"hets":120,"prey":0,"notes":0}
+ok   Prey 100 characters: preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"Ann","species":11,"morph":0,"hets":0,"prey":0,"notes":0}
+ok   Notes 2,500 characters: preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"Ann","species":11,"morph":0,"hets":0,"prey":0,"notes":2000}
+ok   Temp text 80 characters: preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"Ann","species":11,"morph":0,"hets":0,"prey":0,"notes":0,"tempDay":60}
+ok   Sex 0.1 (hobby shorthand): preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"Ann","species":11,"morph":0,"hets":0,"prey":0,"notes":0,"sex":"Female"}
+ok   log control: 📥 Import 2 → toast "✅ Imported 2 Entries" · 2 stored [{"type":"feed","prey":5,"note":2},{"type":"shed"}]
+ok   log Prey 200 characters: 📥 Import 2 → toast "✅ Imported 2 Entries" · 2 stored [{"type":"feed","prey":60},{"type":"shed"}]
+ok   log Note 600 characters: 📥 Import 2 → toast "✅ Imported 2 Entries" · 2 stored [{"type":"note","note":500},{"type":"shed"}]
+FAIL log Vet with a 200-character note: 📥 Import 2 → toast "✅ Imported 1 Entry · Left Out Row 2: What Can Be Up To 120 Characters" · 1 stored [{"type":"shed"}]

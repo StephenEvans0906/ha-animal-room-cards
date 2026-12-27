@@ -1,0 +1,47 @@
+## seasons
+on [true] → OK "Updated Black Rose: seasons" | stored {"on":[true]} | card SEASON.clean reads {"on":[1]}
+on [[4]] → OK "Updated Black Rose: seasons" | stored {"on":[[4]]} | card SEASON.clean reads {"on":[4]}
+on ['4.0'] → OK "Updated Black Rose: seasons" | stored {"on":["4.0"]} | card SEASON.clean reads {"on":[4]}
+on [' 4 '] → OK "Updated Black Rose: seasons" | stored {"on":[" 4 "]} | card SEASON.clean reads {"on":[4]}
+on [4, 4, 4] → OK "Updated Black Rose: seasons" | stored {"on":[4,4,4]} | card SEASON.clean reads {"on":[4]}
+on {} → REFUSED "Months For wc Must Be 1 To 12"
+alt every '10' → OK "Updated Black Rose: seasons" | stored {"alt":{"m":[12],"every":"10"}} | card SEASON.clean reads {"alt":{"m":[12],"every":10}}
+alt every 10.5 → REFUSED "Every (Days) For wc Must Be 1 To 3,650"
+alt every true → OK "Updated Black Rose: seasons" | stored {"alt":{"m":[12],"every":true}} | card SEASON.clean reads {"alt":{"m":[12],"every":1}}
+alt m []  → REFUSED "Months For wc Must Be 1 To 12"
+alt with no m → REFUSED "Months For wc Must Be 1 To 12"
+rule {} (no on, no alt) → OK "Updated Black Rose: seasons" | stored {} | card SEASON.clean reads null
+rule with extra key → OK "Updated Black Rose: seasons" | stored {"on":[4],"junk":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"} | card SEASON.clean reads {"on":[4]}
+rule 'abc' → REFUSED "Months For wc Must Be 1 To 12"
+key dose:nothing (no such dose) → OK "Updated Black Rose: seasons" | stored {"on":[4]} | card SEASON.clean reads {"on":[4]}
+key gear:winter filter → OK "Updated Black Rose: seasons" | stored {"on":[4]} | card SEASON.clean reads {"on":[4]}
+key top → OK "Updated Black Rose: seasons" | stored {"on":[4]} | card SEASON.clean reads {"on":[4]}
+key test → OK "Updated Black Rose: seasons" | stored {"on":[4]} | card SEASON.clean reads {"on":[4]}
+key 'gear:winter  filter' (two spaces) → OK "Updated Black Rose: seasons" | stored {"on":[4]} | card SEASON.clean reads {"on":[4]}
+seasons [] (an array) → REFUSED "Seasons Must Be A Set Of Rules"
+
+## away
+id {} → OK "Updated Black Rose: away" | stored [{"id":{},"from":"2027-01-10","to":"2027-01-12"}] (49 chars)
+id '' → REFUSED "Each Trip Needs An Id"
+from 2026-02-30 → REFUSED "A Trip's From And To Must Be Dates (YYYY-MM-DD)"
+room 'yes' → REFUSED "A Trip's Room Must Be True Or False"
+note 141 chars → REFUSED "A Trip's Note Can Be Up To 140 Characters"
+note 5 (a number) → REFUSED "A Trip's Note Can Be Up To 140 Characters"
+two trips, same id → OK "Updated Black Rose: away" | stored [{"id":"x","from":"2027-01-10","to":"2027-01-12"},{"id":"x","from":"2027-02-10","to":"2027-02-12"}] (99 chars)
+trip 3 years long → OK "Updated Black Rose: away" | stored [{"id":"x","from":"2027-01-01","to":"2030-01-01"}] (50 chars)
+trip in 1990 → OK "Updated Black Rose: away" | stored [{"id":"x","from":"1990-01-01","to":"1990-01-05"}] (50 chars)
+extra field 5,000 chars → OK "Updated Black Rose: away" | stored [{"id":"x","from":"2027-01-10","to":"2027-01-12","junk":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (5060 chars)
+a trip that is a string → REFUSED "Each Trip Needs An Id"
+400 trips → OK "Updated Black Rose: away" | stored [{"id":"t0","from":"2027-01-10","to":"2027-01-12"},{"id":"t1","from":"2027-01-10","to":"2027-01-12"},{"id":"t2","from":"2027-01-10","to":"2027-01-12"},{"id":"t3 (20691 chars)
+
+## dose units
+unit "mL" → fish_log OK (stored "mL") | fish_tank_update OK (stored "mL")
+unit "ml/gal" → fish_log OK (stored "ml/gal") | fish_tank_update OK (stored "ml/gal")
+unit "drops" → fish_log OK (stored "drops") | fish_tank_update OK (stored "drops")
+unit "%" → fish_log REFUSED "Unit Must Be A Word (Like mL Or Drops)" | fish_tank_update REFUSED "Unit For Prime Must Be A Word (Like mL Or Drops)"
+unit "µL" → fish_log OK (stored "µL") | fish_tank_update OK (stored "µL")
+unit "1/2 tsp" → fish_log REFUSED "Unit Must Be A Word (Like mL Or Drops)" | fish_tank_update REFUSED "Unit For Prime Must Be A Word (Like mL Or Drops)"
+unit "tsp." → fish_log OK (stored "tsp.") | fish_tank_update OK (stored "tsp.")
+unit "aaaaaaaaaaaaaaaaaaaaa" → fish_log REFUSED "Unit Must Be A Word (Like mL Or Drops)" | fish_tank_update REFUSED "Unit For Prime Must Be A Word (Like mL Or Drops)"
+unit "mL\n" → fish_log OK (stored "mL\n") | fish_tank_update OK (stored "mL\n")
+unit " mL " → fish_log OK (stored " mL ") | fish_tank_update OK (stored " mL ")

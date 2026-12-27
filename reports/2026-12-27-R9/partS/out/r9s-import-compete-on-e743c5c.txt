@@ -1,0 +1,13 @@
+
+## compete.csv
+file: ["Date,Tank,Water Change (%),Water Change (Gallons),Top Off (Gallons),Top Off (Inches)","12/1/2026,Reef 20,30,10,,","12/2/2026,Reef 20,,,1,2","12/3/2026,Reef 20,50,,,",""]
+mapping: Date → date | Tank → tank | Water Change (%) → wc | Water Change (Gallons) → wcgal | Top Off (Gallons) → topoff | Top Off (Inches) → topoffin
+summary: 1 Tank · 3 Water Changes · 1 Top Off
+problems: null
+skipped: null
+toast: ✅ Imported 3 Water Changes, 1 Top Off Into 1 Tank
+entry: {"type":"wc","date":"2026-12-01","pct":30}
+entry: {"type":"wc","date":"2026-12-01","pct":50,"note":"10 gal"}
+entry: {"in":2,"type":"topoff","date":"2026-12-02"}
+entry: {"type":"wc","date":"2026-12-03","pct":50}
+tank after: {"name":"Reef 20","size":"20 gal","volume":20,"livestock":[{"name":"Ember Tetras","count":12}]}

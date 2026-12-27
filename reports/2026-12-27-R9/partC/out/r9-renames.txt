@@ -1,0 +1,30 @@
+Feeder culture: rename Fruit Flies #1 → Hydei Culture: toast "✅ Saved Hydei Culture" · error ""
+   written: cultures: ["0.name \"Fruit Flies #1\" → \"Hydei Culture\""]
+   page: culture: "Fruit Flies #1 care 3 last 2026-12-19 level low" → "Hydei Culture care 3 last 2026-12-19 level low"
+Feeder culture: saved as shown: toast "No Changes" · error ""
+   written: nothing
+   page: same
+Heat bulb: rename basking bulb → Basking Bulb 75W: toast "✅ Saved: Ann Basking Bulb 75W" · error ""
+   written: animals/Ann: ["bulbs.1.name \"basking bulb\" → \"Basking Bulb 75W\""]
+   page: bulbs: ["zoo med T5 HO 12% UVB 2026-06-01 ok","basking bulb 2026-12-01 ok"] → ["zoo med T5 HO 12% UVB 2026-06-01 ok","Basking Bulb 75W 2026-12-01 ok"]
+UVB bulb: brand zoo med → Zoo Med (only that box): toast "✅ Saved: Ann Zoo Med T5 HO 12% UVB · Replace By Jun 1, 2027" · error ""
+   written: animals/Ann: ["bulbs.0.brand \"zoo med\" → \"Zoo Med\""]
+   page: bulbs: ["zoo med T5 HO 12% UVB 2026-06-01 ok","basking bulb 2026-12-01 ok"] → ["Zoo Med T5 HO 12% UVB 2026-06-01 ok","basking bulb 2026-12-01 ok"]
+Freezer item: rename Small Rats → Small Rats (F/T): toast "✅ Saved Small Rats (F/T)" · error ""
+   written: freezer/Small Rats (F/T): ["name \"Small Rats\" → \"Small Rats (F/T)\""]
+   page: feeder: ["Small Rats 10"] → ["Small Rats (F/T) 10"]
+Freezer item: saved as shown: toast "No Changes" · error ""
+   written: nothing
+   page: same
+Supply: rename cypress mulch → Cypress Mulch Bag: toast "✅ Saved Cypress Mulch Bag" · error ""
+   written: supplies/Cypress Mulch Bag: ["name \"cypress mulch\" → \"Cypress Mulch Bag\""]
+   page: supply: ["Cypress Mulch ok 2027-01-15"] → ["Cypress Mulch Bag ok 2027-01-15"]
+Supply: saved as shown: toast "No Changes" · error ""
+   written: nothing
+   page: same
+Own care: rename Perch Check → Perch Wipe: toast "✅ Saved Ann" · error ""
+   written: animals/Ann: ["careOwn.0.name \"Perch Check\" → \"Perch Wipe\""]
+   page: careDue: ["Fresh Water last  due 2026-12-21","Perch Check last 2026-12-18 due 2027-01-01"] → ["Fresh Water last  due 2026-12-21","Perch Wipe last 2026-12-18 due 2027-01-01"]
+Animal: rename Ann → Annie: toast "✅ Saved Annie" · error ""
+   written: animals/Annie: ["name \"Ann\" → \"Annie\""]
+   page: same

@@ -1,0 +1,13 @@
+# Corkbark app vs Reptiles card, Due first rows, the same items; app today 2026-12-21; /root/w/r9wU
+Corkbark errors: none
+SAME hal Cork Hide: app "Replaced 50d Ago" [plain] "No Schedule" | card "Replaced 50d Ago" [plain] "No Schedule"
+SAME hal Water Dish: app "Replaced 20d Ago" [plain] "No Schedule" | card "Replaced 20d Ago" [plain] "No Schedule"
+SAME hal Heat Mat: app "Replaced 16d Ago" [plain] "No Schedule" | card "Replaced 16d Ago" [plain] "No Schedule"
+SAME ivy Misting: app "Due Today" [amber] "Never Logged · Every 1 Day" | card "Due Today" [amber] "Never Logged · Every 1 Day"
+SAME ivy Mister Nozzle: app "Due In 8d" [plain] "Done 6d Ago · Every 14 Days" | card "Due In 8d" [plain] "Done 6d Ago · Every 14 Days"
+SAME ivy Basking Bulb: app "Due In 4d" [plain] "Replaced 26d Ago · Every 30 Days" | card "Due In 4d" [plain] "Replaced 26d Ago · Every 30 Days"
+SAME ivy UVB: app "Bulb Changed 203d Ago" [plain] "No Schedule" | card "Bulb Changed 203d Ago" [plain] "No Schedule"
+SAME jax Thermostat 2: app "Overdue 23d" [red] "Replaced 203d Ago · Every 180 Days" | card "Overdue 23d" [red] "Replaced 203d Ago · Every 180 Days"
+SAME jax Hide: app "Replaced 11d Ago" [plain] "No Schedule" | card "Replaced 11d Ago" [plain] "No Schedule"
+app Today care/gear rows: ["Jax: Thermostat 2: Replace (Overdue 23d)","Ivy: Misting Due Today"]
+0 DIFF rows; 0 rows agree on the status but word it differently

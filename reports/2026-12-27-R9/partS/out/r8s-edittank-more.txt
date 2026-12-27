@@ -1,0 +1,17 @@
+# Siphon app
+A1 before: Due First row: Winter FilterCanisterOverdue 5dCleaned 15d Ago · Every 10 Days 
+A1 rename gear 'Winter Filter' → 'Winter Canister': "✅ Saved Rename Gear" | changed: equipmentList: [{"name":"Winter Filter","kind":"canister","every":30,"last":"2026-12-05"}] → [{"name":"Winter Canister","kind":"canister","every":30,"last":"2026-12-05"}]; seasons: {"gear:winter filter":{"alt":{"m":[12],"every":10}}} → {"gear:winter canister":{"alt":{"m":[12],"every":10}}}
+   seasons now: {"gear:winter canister":{"alt":{"m":[12],"every":10}}} | Due First row: Winter CanisterCanisterOverdue 5dCleaned 15d Ago · Every 10 Days  | Filter Clean entry what: "Winter Canister"
+A2 before: dose model: [["Winter Dose",14,3,"2026-12-17",-3]] | rows: 🧪 Winter DoseOverdue 3dDosed 6d Ago · Every 3 Days
+A2 rename dose 'Winter Dose' → 'Winter Ferts': "✅ Saved Rename Dose" | changed: doses: [{"what":"Winter Dose","amount":1,"unit":"mL","every":14}] → [{"what":"Winter Ferts","amount":1,"unit":"mL","every":14}]; seasons: {"dose:winter dose":{"alt":{"m":[12],"every":3}}} → {"dose:winter fert":{"alt":{"m":[12],"every":3}}}
+   seasons now: {"dose:winter fert":{"alt":{"m":[12],"every":3}}} | dose model: [["Winter Ferts",14,3,"2026-12-17",-3]] | rows: 🧪 Winter FertsOverdue 3dDosed 6d Ago · Every 3 Days | Dose entry what: "Winter Ferts"
+B rename custom range 'Copper' → 'Copper (Seachem)': "✅ Saved Rename Range" | changed: waterParams: [{"k":"ph","lo":6.5,"hi":7.5},{"k":"c_copper","name":"Copper","lo":0,"hi":0.1}] → [{"k":"ph","lo":6.5,"hi":7.5},{"k":"c_copper","name":"Copper (Seachem)","lo":0,"hi":0.1}]
+   ranges: [{"k":"ph","lo":6.5,"hi":7.5},{"k":"c_copper","name":"Copper (Seachem)","lo":0,"hi":0.1}] | latest per key: {"c_copper":0.05} | water rows: Copper (Seachem) (0–0.1)0.05
+C remove dose row 'Prime': "✅ Saved Remove Dose" | changed: doses: [{"what":"Prime","amount":2,"unit":"mL","every":7},{"what":"   ","amount":1},{"what":"Excel","amount":"2 mL","unit":"mL","every":"weekly"},{"what":"Iron","amount":1,"unit":"mL"}] → [{"what":"   ","amount":1},{"what":"Excel","amount":"2 mL","unit":"mL","every":"weekly"},{"what":"Iron","amount":1,"unit":"mL"}]
+C2 then change Iron's Every to 5: "✅ Saved Remove Dose" | changed: doses: [{"what":"   ","amount":1},{"what":"Excel","amount":"2 mL","unit":"mL","every":"weekly"},{"what":"Iron","amount":1,"unit":"mL"}] → [{"what":"   ","amount":1},{"what":"Excel","amount":"2 mL","unit":"mL","every":"weekly"},{"what":"Iron","amount":1,"unit":"mL","every":5}]
+D Season Shapes · Water Changes (wc) saved as {"on":["4","5","6","7","8","9","10"]}: "No Changes" | seasons unchanged
+D Season Shapes · Feeding (feed) saved as {"on":[10,4,5,6,7,8,9]}: "No Changes" | seasons unchanged
+D Season Shapes · Winter Filter (gear:winter filter) saved as {"alt":{"m":[12],"every":"10"}}: "No Changes" | seasons unchanged
+D Season Shapes · Chiller (gear:chiller) saved as {"on":[1,2,3,4,5,6,7,8,9,10,11,12],"alt":{"m":[7],"every":7}}: "No Changes" | seasons unchanged
+D Season Old Key · Water Changes (wc) saved as undefined: "No Changes" | seasons unchanged
+D Season Old Key · Winter Filter (gear:winter filter) saved as undefined: "No Changes" | seasons unchanged

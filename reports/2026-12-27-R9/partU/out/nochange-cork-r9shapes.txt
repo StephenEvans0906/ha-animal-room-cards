@@ -1,0 +1,10 @@
+# r9shapes: main /root/w/r9wU on the old phone
+ok   Edit Animal Hal → Save, no change (No Changes)
+ok   Edit Animal Ivy → Save, no change (No Changes)
+ok   Edit Animal Jax → Save, no change (No Changes)
+ok   Edit Entry Jax thermo → Save, no change (No Changes)
+ok   Edit Entry Ivy nozzle → Save, no change (No Changes)
+ok   r9shapes: no page error
+
+FAILS:
+(none)

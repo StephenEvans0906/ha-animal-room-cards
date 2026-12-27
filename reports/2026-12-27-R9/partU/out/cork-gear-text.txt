@@ -1,0 +1,37 @@
+# Corkbark gear Every as text: page vs Edit; /root/w/r9wU
+
+stored gear [{"name":"Screen Clean","every":"2 weeks","last":"12/01/2026"},{"name":"Heat Mat","kind":"heat","every":"monthly","last":"Dec 5, 2026","note":"Herpstat"},{"name":"UVB","kind":"uvb","every":"6 months","last":"Jun 1, 2026"}]
+Corkbark page: ["Screen Clean: Overdue 6d · Replaced 20d Ago · Every 14 Days","Heat Mat: Due In 14d · Replaced 16d Ago · Every 30 Days","UVB: Overdue 23d · Bulb Changed 203d Ago · Every 180 Days"]
+Corkbark Edit Animal's Replace Every boxes show: ["2 weeks","monthly","6 months"]
+Corkbark no-change Save: "No Changes" · gear changed: nothing
+Corkbark: rename "Screen Clean" → "Screen Clean 2" only: toast "" · sheet "⚠️ Replace Every: Enter A Whole Number" · gear changed: nothing
+Corkbark: rename "Heat Mat" → "Heat Mat 2" only: toast "" · sheet "⚠️ Replace Every: Enter A Whole Number" · gear changed: nothing
+Corkbark: rename "UVB" → "UVB 2" only: toast "" · sheet "⚠️ Replace Every: Enter A Whole Number" · gear changed: nothing
+card page: ["💡 Screen CleanOverdue 6dReplaced 20d Ago · Every 14 Days✓ Replaced","💡 Heat MatDue In 14dReplaced 16d Ago · Every 30 Days✓ Replaced","💡 UVBOverdue 23dBulb Changed 203d Ago · Every 180 Days✓ Bulb Changed"]
+card Edit's Every / Last boxes: [["2 weeks","2026-12-01"],["monthly","2026-12-05"],["6 months","2026-06-01"]]
+card (stand-in) no-change Save: "No Changes" · gear changed: nothing
+card (stand-in): rename "Screen Clean" only: "⚠️ Screen Clean 2 Every Must Be A Whole Number" · gear changed: nothing
+card (stand-in): rename "Heat Mat" only: "⚠️ Heat Mat 2 Every Must Be A Whole Number" · gear changed: nothing
+card (stand-in): rename "UVB" only: "⚠️ UVB 2 Every Must Be A Whole Number" · gear changed: nothing
+card (script copy) no-change Save: "No Changes" · gear changed: nothing
+card (script copy): rename "Screen Clean" only: "⚠️ Screen Clean 2 Every Must Be A Whole Number" · gear changed: nothing
+card (script copy): rename "Heat Mat" only: "⚠️ Heat Mat 2 Every Must Be A Whole Number" · gear changed: nothing
+card (script copy): rename "UVB" only: "⚠️ UVB 2 Every Must Be A Whole Number" · gear changed: nothing
+
+stored gear [{"name":"Water Bowl","every":"10-14","last":"2026-12-10"},{"name":"Hide","every":"every 3 weeks","last":"2026-12-01"},{"name":"Mister","every":" 30 ","last":"2026-12-01"}]
+Corkbark page: ["Water Bowl: Overdue 1d · Replaced 11d Ago · Every 10 Days","Hide: Due In 1d · Replaced 20d Ago · Every 21 Days","Mister: Due In 10d · Replaced 20d Ago · Every 30 Days"]
+Corkbark Edit Animal's Replace Every boxes show: ["10-14","every 3 weeks"," 30 "]
+Corkbark no-change Save: "No Changes" · gear changed: nothing
+Corkbark: rename "Water Bowl" → "Water Bowl 2" only: toast "" · sheet "⚠️ Replace Every: Enter A Whole Number" · gear changed: nothing
+Corkbark: rename "Hide" → "Hide 2" only: toast "" · sheet "⚠️ Replace Every: Enter A Whole Number" · gear changed: nothing
+Corkbark: rename "Mister" → "Mister 2" only: toast "✅ Saved Gus" · gear changed: name "Mister" -> "Mister 2", every " 30 " -> 30
+card page: ["💡 Water BowlOverdue 1dReplaced 11d Ago · Every 10 Days✓ Replaced","💡 HideDue In 1dReplaced 20d Ago · Every 21 Days✓ Replaced","💡 MisterDue In 10dReplaced 20d Ago · Every 30 Days✓ Replaced"]
+card Edit's Every / Last boxes: [["10-14","2026-12-10"],["every 3 weeks","2026-12-01"],[" 30 ","2026-12-01"]]
+card (stand-in) no-change Save: "No Changes" · gear changed: nothing
+card (stand-in): rename "Water Bowl" only: "⚠️ Water Bowl 2 Every Must Be A Whole Number" · gear changed: nothing
+card (stand-in): rename "Hide" only: "⚠️ Hide 2 Every Must Be A Whole Number" · gear changed: nothing
+card (stand-in): rename "Mister" only: "✅ Saved Gus" · gear changed: name "Mister" -> "Mister 2", every " 30 " -> 30, kind undefined -> "other"
+card (script copy) no-change Save: "No Changes" · gear changed: nothing
+card (script copy): rename "Water Bowl" only: "⚠️ Water Bowl 2 Every Must Be A Whole Number" · gear changed: nothing
+card (script copy): rename "Hide" only: "⚠️ Hide 2 Every Must Be A Whole Number" · gear changed: nothing
+card (script copy): rename "Mister" only: "✅ Saved Gus" · gear changed: name "Mister" -> "Mister 2", every " 30 " -> 30, kind undefined -> "other"

@@ -1,0 +1,16 @@
+# Leaflitter Due first: popup vs tile vs _dueNow vs dueSchedule vs Pet Sitter Sheet; today 2026-12-24; /root/w/r9wU
+SAME Bad Added mist: popup "✅ Due In 5d" / "Misted 2d Ago · Every 7 Days" [plain] | tile - | _dueNow false | dueSchedule 2026-12-29 | sitter every 7 next 2026-12-29
+SAME Bad Added protein: popup "Due Today" / "Never Logged · Every 14 Days" [bad] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 14 next 2026-12-24
+SAME Bad Added calcium: popup "Due Today" / "Never Logged · Every 30 Days" [bad] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 30 next 2026-12-24
+SAME Bad Added topup: popup "Never Logged" / "No Schedule" [plain] | tile no flag | _dueNow false | dueSchedule - | sitter none
+SAME Bad Care mist: popup "✅ Tended" / "Dec 99 Isn't A Real Date · Every 3 Days" [plain] | tile - | _dueNow false | dueSchedule 2026-12-27 | sitter every 3 next 2026-12-27
+SAME Bad Care protein: popup "Overdue 39d" / "2026-02-30 Isn't A Real Date · Every 14 Days" [neg] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 14 next 2026-11-15
+SAME Bad Care calcium: popup "Overdue 23d" / "13/45/2026 Isn't A Real Date · Every 30 Days" [neg] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 30 next 2026-12-01
+SAME Bad Care topup: popup "Never Logged" / "No Schedule" [plain] | tile no flag | _dueNow false | dueSchedule - | sitter none
+SAME Jun Last mist: popup "✅ Tended" / "Jun 31 Isn't A Real Date · Every 1 Day" [plain] | tile - | _dueNow false | dueSchedule 2026-12-25 | sitter every 1 next 2026-12-25
+SAME Jun Last protein: popup "Due In 159d" / "Dec 0 Isn't A Real Date · Every 365 Days" [plain] | tile no flag | _dueNow false | dueSchedule - | sitter every 365 next 2027-06-01
+SAME Jun Last calcium: popup "Overdue 176d" / "Never Logged · Every 30 Days" [neg] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 30 next 2026-07-01
+SAME Jun Last topup: popup "Never Logged" / "No Schedule" [plain] | tile no flag | _dueNow false | dueSchedule - | sitter none
+SAME Spring Bad mist: popup "Due Today" / "Never Logged · Every 7 Days" [bad] | tile - | _dueNow true | dueSchedule 2026-12-24 | sitter every 7 next 2026-12-24
+SAME Spring Bad topup: popup "Overdue 9d" / "Feb 30, 2026 Isn't A Real Date · Every 14 Days" [neg] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 14 next 2026-12-15
+0 DIFF rows

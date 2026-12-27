@@ -1,0 +1,48 @@
+== A. Breeding counts on Luna's clutch c1 (8 eggs, Good 6)
+   {"type":"hatch","animal":"Luna","count":400,"extra":{"clutchId":"c1"}} → with todo.reptile_log: refused: Only 6 Eggs Are Still Incubating · without (the card's call): ok
+   {"type":"eggloss","animal":"Luna","count":300,"extra":{"clutchId":"c1"}} → with todo.reptile_log: refused: Only 6 Eggs Are Still Incubating · without (the card's call): ok
+   {"type":"candle","animal":"Luna","extra":{"clutchId":"c1","good":50}} → with todo.reptile_log: refused: Good And Slugs Are More Than The 8 Eggs Laid · without (the card's call): ok
+   {"type":"candle","animal":"Luna","extra":{"clutchId":"nope","good":3}} → with todo.reptile_log: refused: No Clutch With That clutchId · without (the card's call): ok
+   {"type":"hatch","animal":"Luna","count":2,"extra":{"clutchId":"c1"}} → with todo.reptile_log: ok · without (the card's call): ok
+
+== B. reptile_update fields R7 didn't try
+   update {"name":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… (3011 chars) → refused: Name Can Be Up To 60 Characters
+   update {"species":"<b>Snake</b>yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy… (3026 chars) → refused: Species Can Be Up To 80 Characters
+   update {"stage":"<b>x</b>"} → refused: Life Stage Must Be baby, juv Or adult
+   update {"group":"bogus"} → refused: Type Must Be snake, lizard, amphibian, turtle Or other
+   update {"guide":"no-such-guide"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","guide":"no-such-guide"} · renamed to 3 chars
+   update {"freezerItem":"gone_item"} → refused: Unknown freezer item gone_item. Known: 
+   update {"gear":[{"name":"UVB Tube","kind":"bogus","every":90}]} → refused: UVB Tube Kind Must Be uvb, heat Or other
+   update {"gear":[{"name":"Thermostat","every":30},{"name":"thermostat","every":90}]} → refused: Thermostat Is Already In The Gear List
+   update {"bulbs":[{"id":"b1","kind":"bogus","type":"zzz","installed":"2026-06-01"}]} → refused: Bulb Kind Must Be uvb Or heat
+   update {"bulbs":[{"id":"b0","kind":"uvb","type":"t5","installed":"2026-06-01"},{"id":"b1","kind":"uvb","type":"t5","i… (569 chars) → refused: Bulbs: Up To 4 Per Animal
+   update {"morph":"mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm… (5012 chars) → refused: Morph Can Be Up To 120 Characters
+   update {"notes":"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn… (50012 chars) → refused: Notes Can Be Up To 2,000 Characters
+   update {"enclosure":"<img src=x>"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","enclosure":"<img src=x>"} · renamed to 3 chars
+   update {"tgt":{"tDay":[80,90],"rhDay":[0,100]}} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","tgt":{"tDay":[80,90],"rhDay":[0,100]}} · renamed to 3 chars
+   update {"preyPct":[0.01,99]} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","preyPct":[0.01,99]} · renamed to 3 chars
+   update {"sex":"0.0.1"} → ok · stores {"species":"Ball Python","sex":"0.0.1","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01"} · renamed to 3 chars
+   update {"hatched":"Spring 2099"} → refused: Hatched Can't Be In The Future
+   update {"checkup":0} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","checkup":0} · renamed to 3 chars
+   update {"checkup":9999} → refused: Checkup Every Must Be 0 To 120
+   update {"forSale":{"price":150,"since":"2026-12-01","platform":"<b>x</b>ppppppppppppppppppppppppppppppppppppppppppppp… (568 chars) → refused: For Sale Platform Can Be Up To 80 Characters
+
+== B2. reptile_log fields R7 didn't try
+   log {"type":"note","animal":"Rex","note":"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn… (50040 chars) → refused: Note Can Be Up To 2,000 Characters
+   log {"type":"feed","animal":"Rex","prey":"Mouse","extra":{"dust":"bogus"}} → refused: Dusting Must Be plain, cal, d3 Or multi
+   log {"type":"vet","animal":"Rex","extra":{"fecal":"bogus"}} → refused: Fecal Must Be neg, pos Or pending
+   log {"type":"pair","animal":"Luna","extra":{"mateId":"nobody"}} → ok · stores {"type":"pair","date":"2026-12-21","mateId":"nobody"}
+   log {"type":"brum","animal":"Rex","extra":{"phase":"bogus"}} → refused: Brumation Must Be start Or end
+   log {"type":"move","animal":"Rex","what":""} → refused: Moved: Give The New Enclosure (what)
+   log {"type":"dose","animal":"Rex"} → refused: Dose Given: Give The Medicine (what)
+   log {"type":"med","animal":"Rex","what":"Baytril","extra":{"days":0}} → refused: Course Must Be 1 To 365
+   log {"type":"bulb","animal":"Rex","extra":{"bulb":"nope"}} → ok · stores {"type":"bulb","date":"2026-12-21","bulb":"nope"}
+   log {"type":"gear","animal":"Rex","what":"No Such Gear"} → ok · stores {"type":"gear","date":"2026-12-21","what":"No Such Gear"}
+   log {"type":"lock","animal":"Luna"} → refused: Lock: Give Who With (what or mateId)
+
+== C. Corkbark with some stored results
+   {"stage":"<b>x</b>"}: refused
+   {"group":"bogus"}: refused
+   {"gear":[{"name":"UVB Tube","kind":"bogus","every":90}]}: refused
+   {"gear":[{"name":"Thermostat","every":30},{"name":"thermostat","every":90}]}: refused
+   {"bulbs":[{"id":"b1","kind":"bogus","type":"zzz","installed":"2026-06-01"}]}: refused

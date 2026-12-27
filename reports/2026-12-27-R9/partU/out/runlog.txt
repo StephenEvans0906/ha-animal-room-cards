@@ -1,0 +1,235 @@
+##### run-all 19:23:04
+Preparing worktree (detached HEAD e2ac8b85)
+Preparing worktree (detached HEAD 096de95a)
+Preparing worktree (detached HEAD 3541799d)
+Preparing worktree (detached HEAD b7284353)
+Preparing worktree (detached HEAD a56859d6)
+Preparing worktree (detached HEAD 8546da2d)
+== sip-upgrade
+exit 0
+== sip-upgrade
+exit 0
+== cork-upgrade
+exit 0
+== cork-upgrade
+exit 0
+== leaf-upgrade
+exit 0
+== leaf-upgrade
+exit 0
+== sip-twophones
+exit 0
+== cork-twophones
+exit 0
+== leaf-twophones
+exit 0
+== sip-twophones
+exit 0
+== cork-twophones
+exit 0
+== leaf-twophones
+exit 0
+== sip-twophones
+exit 0
+== leaf-twophones
+exit 0
+== sip-upgrade
+exit 0
+== cork-upgrade
+exit 0
+== leaf-upgrade
+exit 0
+== nochange-sip
+exit 0
+== nochange-cork
+exit 0
+== nochange-leaf
+exit 0
+== cards-nochange
+exit 0
+== cork-two-readers
+exit 0
+== leaf-two-readers
+exit 0
+== cork-supply-two-readers
+exit 0
+== leaf-monday-reset
+exit 0
+/root/w/r9U/out/cards-nochange.txt:FAILS:
+/root/w/r9U/out/cork-gear-old.txt:FAIL old-27: card (stand-in scripts) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+/root/w/r9U/out/cork-gear-old.txt:FAIL old-27: card (script copy) rename Cork Hide → Cork Hide XL changes only its name ("✅ Saved Gus")
+/root/w/r9U/out/cork-gear-old.txt:FAIL old-27: Home Assistant still holds main's gear after the old phone's edits
+/root/w/r9U/out/cork-gear-old.txt:FAIL old-27: main still holds Heat Pad (Last, kind, note) and the No Schedule rows
+/root/w/r9U/out/cork-gear-old.txt:FAILS:
+/root/w/r9U/out/cork-twophones-old-27.txt:FAILS:
+/root/w/r9U/out/cork-twophones-old-room.txt:FAIL main keeps each animal's Prey (Kyle: "", Snakey: "", Loki: "[object Object]")
+/root/w/r9U/out/cork-twophones-old-room.txt:FAILS:
+/root/w/r9U/out/cork-upgrade-old-27.txt:FAILS:
+/root/w/r9U/out/cork-upgrade-old-c0.txt:FAIL Kyle: same next feed, care and gear (2026-12-19 · mist:2026-12-19,substrate:2026-12-20 · )
+/root/w/r9U/out/cork-upgrade-old-c0.txt:FAIL Snakey: same next feed, care and gear (2026-12-25 · water:2026-12-20,spot:2026-12-20 · )
+/root/w/r9U/out/cork-upgrade-old-c0.txt:FAILS:
+/root/w/r9U/out/cork-upgrade-old-room.txt:FAILS:
+/root/w/r9U/out/leaf-twophones-old-27.txt:FAIL B, main syncs first: main's Line A / F1 survives the old phone's care on the same bin
+/root/w/r9U/out/leaf-twophones-old-27.txt:FAILS:
+/root/w/r9U/out/leaf-twophones-old-room.txt:FAIL B, main syncs first: main's Line A / F1 survives the old phone's care on the same bin
+/root/w/r9U/out/leaf-twophones-old-room.txt:FAILS:
+/root/w/r9U/out/leaf-twophones-r9wU.txt:FAIL R6: main names the old phone's line mixing after the sync (⚠️ toast)
+/root/w/r9U/out/leaf-twophones-r9wU.txt:FAILS:
+/root/w/r9U/out/leaf-upgrade-old-27.txt:FAILS:
+/root/w/r9U/out/leaf-upgrade-old-l0.txt:FAILS:
+/root/w/r9U/out/leaf-upgrade-old-room.txt:FAILS:
+/root/w/r9U/out/nochange-cork.txt:FAILS:
+/root/w/r9U/out/nochange-leaf.txt:FAILS:
+/root/w/r9U/out/nochange-sip.txt:FAILS:
+/root/w/r9U/out/sip-twophones-old-27.txt:FAIL B: the case stays Recovered (main) with the old phone's note
+/root/w/r9U/out/sip-twophones-old-27.txt:FAIL B: the cartridges stay ✓ Replaced (main) after the old phone's Qty edit
+/root/w/r9U/out/sip-twophones-old-27.txt:FAILS:
+/root/w/r9U/out/sip-twophones-old-sp.txt:FAIL B: the case stays Recovered (main) with the old phone's note
+/root/w/r9U/out/sip-twophones-old-sp.txt:FAIL B: the cartridges stay ✓ Replaced (main) after the old phone's Qty edit
+/root/w/r9U/out/sip-twophones-old-sp.txt:FAILS:
+/root/w/r9U/out/sip-twophones-r9wU.txt:FAIL the old phone made its data
+/root/w/r9U/out/sip-twophones-r9wU.txt:FAILS:
+/root/w/r9U/out/sip-upgrade-ios.txt:FAILS:
+/root/w/r9U/out/sip-upgrade-old-27.txt:FAILS:
+/root/w/r9U/out/sip-upgrade-play.txt:FAILS:
+##### run-r6 19:31:18
+Preparing worktree (detached HEAD 9061e608)
+== sip-upgrade OLD=/root/w/r9U/old-r6 TAG=old-r6
+exit 0
+== cork-upgrade OLD=/root/w/r9U/old-r6
+exit 0
+== leaf-upgrade OLD=/root/w/r9U/old-r6
+exit 0
+== sip-twophones OLD=/root/w/r9U/old-r6
+exit 0
+== cork-twophones OLD=/root/w/r9U/old-r6
+exit 0
+== leaf-twophones OLD=/root/w/r9U/old-r6
+exit 0
+== nochange-sip TAGS=old-r6
+exit 0
+== nochange-cork TAGS=old-r6
+exit 0
+== nochange-leaf TAGS=old-r6
+exit 0
+/root/w/r9U/out/cork-twophones-old-r6.txt:FAILS:
+/root/w/r9U/out/cork-upgrade-old-r6.txt:FAILS:
+/root/w/r9U/out/leaf-twophones-old-r6.txt:FAIL R6: main names the old phone's line mixing after the sync (⚠️ toast)
+/root/w/r9U/out/leaf-twophones-old-r6.txt:FAILS:
+/root/w/r9U/out/leaf-upgrade-old-r6.txt:FAILS:
+/root/w/r9U/out/nochange-cork-old-r6.txt:FAILS:
+/root/w/r9U/out/nochange-leaf-old-r6.txt:FAILS:
+/root/w/r9U/out/nochange-sip-old-r6.txt:FAILS:
+/root/w/r9U/out/sip-twophones-old-r6.txt:FAIL the old phone made its data
+/root/w/r9U/out/sip-twophones-old-r6.txt:FAILS:
+/root/w/r9U/out/sip-upgrade-old-r6.txt:FAIL the old build did every step
+/root/w/r9U/out/sip-upgrade-old-r6.txt:FAILS:
+##### run-r7old 19:34:00
+Preparing worktree (detached HEAD 9839512e)
+== sip-upgrade OLD=/root/w/r9U/old-r7 TAG=old-r7
+exit 0
+== cork-upgrade OLD=/root/w/r9U/old-r7
+exit 0
+== leaf-upgrade OLD=/root/w/r9U/old-r7
+exit 0
+== sip-twophones OLD=/root/w/r9U/old-r7
+exit 0
+== cork-twophones OLD=/root/w/r9U/old-r7
+exit 0
+== leaf-twophones OLD=/root/w/r9U/old-r7
+exit 0
+== nochange-sip TAGS=old-r7
+exit 0
+== nochange-cork TAGS=old-r7
+exit 0
+== nochange-leaf TAGS=old-r7
+exit 0
+/root/w/r9U/out/cork-twophones-old-r7.txt:FAILS:
+/root/w/r9U/out/cork-upgrade-old-r7.txt:FAILS:
+/root/w/r9U/out/leaf-twophones-old-r7.txt:FAIL R6: main names the old phone's line mixing after the sync (⚠️ toast)
+/root/w/r9U/out/leaf-twophones-old-r7.txt:FAILS:
+/root/w/r9U/out/leaf-upgrade-old-r7.txt:FAILS:
+/root/w/r9U/out/nochange-cork-old-r7.txt:FAILS:
+/root/w/r9U/out/nochange-leaf-old-r7.txt:FAILS:
+/root/w/r9U/out/nochange-sip-old-r7.txt:FAILS:
+/root/w/r9U/out/sip-twophones-old-r7.txt:FAIL the old phone made its data
+/root/w/r9U/out/sip-twophones-old-r7.txt:FAILS:
+/root/w/r9U/out/sip-upgrade-old-r7.txt:FAIL the old build did every step
+/root/w/r9U/out/sip-upgrade-old-r7.txt:FAILS:
+##### run-r8old 19:36:42
+Preparing worktree (detached HEAD e743c5c4)
+== sip-upgrade OLD=/root/w/r9U/old-r8 TAG=old-r8
+exit 0
+== cork-upgrade OLD=/root/w/r9U/old-r8
+exit 0
+== leaf-upgrade OLD=/root/w/r9U/old-r8
+exit 0
+== sip-twophones OLD=/root/w/r9U/old-r8
+exit 0
+== cork-twophones OLD=/root/w/r9U/old-r8
+exit 0
+== leaf-twophones OLD=/root/w/r9U/old-r8
+exit 0
+== nochange-sip TAGS=old-r8
+exit 0
+== nochange-cork TAGS=old-r8
+exit 0
+== nochange-leaf TAGS=old-r8
+exit 0
+/root/w/r9U/out/cork-twophones-old-r8.txt:FAILS:
+/root/w/r9U/out/cork-upgrade-old-r8.txt:FAILS:
+/root/w/r9U/out/leaf-twophones-old-r8.txt:FAIL R6: main names the old phone's line mixing after the sync (⚠️ toast)
+/root/w/r9U/out/leaf-twophones-old-r8.txt:FAILS:
+/root/w/r9U/out/leaf-upgrade-old-r8.txt:FAILS:
+/root/w/r9U/out/nochange-cork-old-r8.txt:FAILS:
+/root/w/r9U/out/nochange-leaf-old-r8.txt:FAILS:
+/root/w/r9U/out/nochange-sip-old-r8.txt:FAILS:
+/root/w/r9U/out/sip-twophones-old-r8.txt:FAIL the old phone made its data
+/root/w/r9U/out/sip-twophones-old-r8.txt:FAILS:
+/root/w/r9U/out/sip-upgrade-old-r8.txt:FAIL the old build did every step
+/root/w/r9U/out/sip-upgrade-old-r8.txt:FAILS:
+##### run-r7 19:39:22
+== cork-duefirst
+exit 0
+== leaf-duefirst
+exit 0
+== sip-duefirst
+exit 0
+== maint-duefirst
+exit 0
+== sched-text
+exit 0
+== cork-two-readers2
+exit 0
+== leaf-everytext
+exit 0
+== leaf-supply-nochange
+exit 0
+/root/w/r9U/out/cork-duefirst-old-27.txt:0 DIFF rows; 0 rows agree on the status but word it differently
+/root/w/r9U/out/cork-duefirst-old-c0.txt:0 DIFF rows; 0 rows agree on the status but word it differently
+/root/w/r9U/out/cork-duefirst-old-r6.txt:0 DIFF rows; 0 rows agree on the status but word it differently
+/root/w/r9U/out/cork-duefirst-old-r7.txt:0 DIFF rows; 0 rows agree on the status but word it differently
+/root/w/r9U/out/cork-duefirst-old-r8.txt:0 DIFF rows; 0 rows agree on the status but word it differently
+/root/w/r9U/out/cork-duefirst-old-room.txt:0 DIFF rows; 0 rows agree on the status but word it differently
+/root/w/r9U/out/cork-duefirst.txt:0 DIFF rows; 0 rows agree on the status but word it differently
+/root/w/r9U/out/leaf-duefirst-old-27.txt:0 DIFF rows
+/root/w/r9U/out/leaf-duefirst-old-l0.txt:0 DIFF rows
+/root/w/r9U/out/leaf-duefirst-old-r6.txt:0 DIFF rows
+/root/w/r9U/out/leaf-duefirst-old-r7.txt:0 DIFF rows
+/root/w/r9U/out/leaf-duefirst-old-r8.txt:0 DIFF rows
+/root/w/r9U/out/leaf-duefirst-old-room.txt:0 DIFF rows
+/root/w/r9U/out/leaf-duefirst.txt:0 DIFF rows
+/root/w/r9U/out/sip-duefirst.txt:0 DIFF rows
+/root/w/r9U/out/leaf-everytext.txt:0 DIFF rows
+##### run-r8 19:39:50
+== css-cascade
+exit 0
+== sip-sync-clean
+exit 0
+== sip-clean-table
+exit 0
+/root/w/r9U/out/sip-sync-clean.txt:FAIL the phone's Equipment rows read as the dashboard's did before the sync
+/root/w/r9U/out/sip-sync-clean.txt:1 FAIL
+/root/w/r9U/out/cork-duefirst-r8shapes.txt:0 DIFF rows; 0 rows agree on the status but word it differently
+##### done 19:40:07
+FINISHED
