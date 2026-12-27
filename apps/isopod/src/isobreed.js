@@ -97,6 +97,7 @@
     if (cT) {
       const q = L().countParse ? L().countParse(cT) : { n: null };
       if (/^\s*-/.test(cT) || (q.n != null && q.n < 0)) { card._refuse("Rough Count Can't Be Negative"); return; }
+      if (L().badComma && L().badComma(cT)) { card._refuse("Rough Count: Use A Period For Decimals (3.5)"); return; }
       // a set of bins is counted in numbers: 20, ~20, 20-30 or 1.5k (whole, up to 100,000)
       if (q.n == null || !Number.isInteger(q.n) || q.n > 100000) { card._refuse("Rough Count Must Be A Whole Number From 0 To 100,000 (Like 20, 20-30 Or 1.5k)"); return; }
     }
@@ -225,7 +226,8 @@
     const c = countOf(b);
     if (c.n != null && q > c.n) { card._refuse(`Only ${fmtN(c.n)} In ${b.summary}`); return; }
     let price = "";
-    if (why === "Sold" && f.price) { const p = String(f.price).replace(/[$,\s]/g, ""); if (!/^\d+(\.\d{1,2})?$/.test(p)) { card._refuse("Price Must Be An Amount Like 35 Or 12.50"); return; } price = p; }
+    // (the shared money rule: "1,250" is thousands, "1,5" is refused, never read as 15)
+    if (why === "Sold" && f.price) { const e = L().moneyErr ? L().moneyErr(f.price, "Price") : ""; if (e && !/Must Be A Number$/.test(e)) { card._refuse(e); return; } const p = String(f.price).trim().replace(/^\$\s*/, "").replace(/,/g, ""); if (!/^\d+(\.\d{1,2})?$/.test(p)) { card._refuse("Price Must Be An Amount Like 35 Or 12.50"); return; } price = p; }
     const note = [why === "Culled" ? "Culled" : why === "Died" ? "" : "", f.note || ""].filter(Boolean).join(" · ");
     const data = why === "Sold" ? { species: b.summary, event: "Sold", quantity: q, cat: "Isopods", ...(price ? { price } : {}), ...(f.who ? { buyer: f.who } : {}), ...(f.note ? { note: f.note } : {}) }
       : why === "Gave Away" ? { species: b.summary, event: "Traded", quantity: q, cat: "Isopods", ...(f.who ? { buyer: f.who } : {}), note: ["Gave Away", f.note || ""].filter(Boolean).join(" · ") }

@@ -25,11 +25,13 @@ const steps = (start, list, status = "needs_action", more = {}) => {
   return out;
 };
 {
-  // Count Update "40-50" → 45 with its note; Loss 3 → 42 (note dropped); Count Update "lots" → text
-  const [a, b, c] = steps({ count: 20 }, [[{ event: "Count Update", quantity: "40-50" }, 1], [{ event: "Loss", quantity: "3" }, 2], [{ event: "Count Update", quantity: "lots" }, 3]]);
+  // Count Update "40-50" → 45 with its note; Loss 3 → 42 (note dropped); Count Update "lots" (recorded as text) is refused
+  // since D9, as the forms refuse it (the script's matching change: docs/playbook/ha-prompt-2026-12-27-d9-isopod.md)
+  const [a, b] = steps({ count: 20 }, [[{ event: "Count Update", quantity: "40-50" }, 1], [{ event: "Loss", quantity: "3" }, 2]]);
   assert.deepStrictEqual([a.next.count, a.next.countNote], [45, "40-50"]);
   assert.deepStrictEqual([b.next.count, "countNote" in b.next], [42, false]);
-  assert.deepStrictEqual([c.next.count, c.next.countNote], ["lots", "lots"]);
+  const c = L.isoLog(bin({ count: 42 }), { species: "Zz", event: "Count Update", quantity: "lots" }, { now: 3, today: TODAY });
+  assert.deepStrictEqual([c.ok, c.error], [false, "Count Must Be A Number, A Range Like 20-30, Or 1.5k"]);
   assert.strictEqual(a.entry.qty, "40-50"); assert.strictEqual(b.entry.qty, 3);
 }
 {
@@ -136,6 +138,8 @@ const steps = (start, list, status = "needs_action", more = {}) => {
       {"type": "event", "id": "ha-1797973200000", "date": "2026-12-10", "sortKey": 1796936400000, "species": "Zz", "event": "Count Update", "qty": "1.5k", "fx": {"bin": "Zz", "at": 1797973200000, "count": 130, "countNote": "~130"}, "updated": 1797973200000, "v": 1}, {"count": 1496, "added": "Dec 1, 2026", "countBase": {"n": 1500, "text": "", "at": 1796936400000, "seen": ["ha-1797973200000"]}, "updated": 1797973200000, "v": 1}],
   ];
   for (const [name, start, input, log, entry, after] of rec) {
+    // (a Count Update of text, "lots", was recorded as the script took it; since D9 it is refused, as the forms refuse it)
+    if (name === "text then in") { assert.deepStrictEqual(L.isoLog(bin(start), { species: "Zz", ...input }, { now: 1797973200000, today: TODAY }).ok, false, name); continue; }
     const r = L.isoLog(bin(start), { species: "Zz", ...input }, { now: 1797973200000, today: TODAY, log: log.map((d) => ({ description: J(d) })) });
     assert.deepStrictEqual(r.entry, entry, name);
     assert.deepStrictEqual(r.next, after || start, name);
