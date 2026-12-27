@@ -208,7 +208,7 @@
   function bulbsOf(a, mine, today, snap) {
     return (Array.isArray(a.bulbs) ? a.bulbs : []).filter((b) => b && typeof b === "object" && txt(b.id)).map((b) => {
       const kind = b.kind === "heat" ? "heat" : "uvb", t = kind === "uvb" ? bulbType(b.type) : null;
-      let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "bulb" && mine[i].d.bulb === b.id) { le = mine[i]; break; }
+      let le = null; for (let i = mine.length - 1; i >= 0; i--) if (mine[i].d.type === "bulb" && mine[i].d.bulb != null && txt(mine[i].d.bulb) === txt(b.id)) { le = mine[i]; break; }
       const typed = readDate(b.installed), logged = le ? le.d.date : "";
       const since = [typed, logged].filter(Boolean).sort().pop() || "";
       const typical = t ? t[2] : null, months = kind === "uvb" ? (num(b.months) > 0 && num(b.months) <= 60 ? Math.round(num(b.months)) : typical || 12) : null;

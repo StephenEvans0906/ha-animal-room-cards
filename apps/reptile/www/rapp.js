@@ -1506,7 +1506,8 @@
         if (fz && fz !== "__live" && $("f_pull") && $("f_pull").checked) pull = fz;
         const pf = pull && model.freezer.find((f) => f.id === pull); if (pf && pf.count <= 0) { pull = null; x.__none = pf.name; }
         if ($("f_cnt")) { const c = numIn("f_cnt", "How Many", { min: 1, max: 100000, int: true }); if (c.err) return sheetErr(c.err, "f_cnt"); if (c.v != null) x.count = c.v; }
-        if (x.prey) x.prey = M.titleCase(x.prey);
+        // (a Prey box left as it was filled keeps the stored text as it is, never refused for its length: R10 #5)
+        if (x.prey) { const pb = $("f_prey"); x.prey = pb && x.prey.length > 80 && pb.value === pb.defaultValue ? pb.defaultValue : M.titleCase(x.prey); }
         if ($("f_dust") && $("f_dust").checked) x.extra = { dusted: true };
         { const dk = type === "feed" ? pressed("pickdust") : ""; if (dk) x.extra = { dust: dk, dusted: dk !== "plain" }; }
       }
@@ -1615,15 +1616,19 @@
       const rawGear = Array.isArray(RAW.gear) ? RAW.gear : [];
       if (!same(...gIds)) {
         const gear = [];
+        // (the name each shown row ends up with; a stored row is brought by its name only when its own row moves too, onto
+        // a stored name or blank, as in a swap; when its own row is renamed to a new name, each row keeps its own piece, R10 #4)
+        const isObjRow = (g) => g && typeof g === "object";
+        const nameAt = (j) => { const r = rawGear[j]; return same(`a_gear${j}`) && isObjRow(r) && r.name ? r.name : M.titleCase(val(`a_gear${j}`)); };
+        const movesOff = (j) => j > 2 || !nameAt(j) || rawGear.some((g) => isObjRow(g) && M.fold(g.name) === M.fold(nameAt(j)));
         for (const i of [0, 1, 2]) {
-          const r0 = rawGear[i], n = same(`a_gear${i}`) && r0 && typeof r0 === "object" && r0.name ? r0.name : M.titleCase(val(`a_gear${i}`));
+          const r0 = rawGear[i], n = nameAt(i);
           if (same(`a_gear${i}`, `a_gevery${i}`)) { if (r0) gear.push(r0); continue; }
           const e = same(`a_gevery${i}`) ? { v: null } : numIn(`a_gevery${i}`, "Replace Every", { min: 0, max: 3650, int: true }); /* (0 or blank: No Schedule, R8 sweep) */ if (e.err) return sheetErr(e.err, `a_gevery${i}`);
           if (!n) continue;
           // (matched by name with M.fold, else the row saved in this place: a rename in place keeps its last date, kind and
           // note, R8 #2, as the card's "a row renamed in place keeps its last date"; only a row in a new place is new)
-          const isObjRow = (g) => g && typeof g === "object";
-          const old = (isObjRow(r0) && M.fold(r0.name) === M.fold(n) ? r0 : rawGear.find((g) => isObjRow(g) && M.fold(g.name) === M.fold(n))) || (isObjRow(r0) ? r0 : null);
+          const old = (isObjRow(r0) && M.fold(r0.name) === M.fold(n) ? r0 : rawGear.find((g, j) => isObjRow(g) && M.fold(g.name) === M.fold(n) && movesOff(j))) || (isObjRow(r0) ? r0 : null);
           // (an Every box left as shown keeps the Every stored on the row it found: "2 weeks", null and a swapped row's own
           // schedule are kept, R9 #10, #20; a typed one, blank or 0 included, is read)
           const row = { ...(old && typeof old === "object" ? old : {}), name: n };
@@ -1841,7 +1846,7 @@
     const a = model.byId[s.id]; if (!a) return sh("Bulb") + `<p class="muted">This animal is gone.</p>`;
     const b = s.b ? a.bulbList.find((x) => x.id === s.b) : null;
     if (s.b && !b) return sh("Bulb") + `<p class="muted">This bulb is gone.</p>`;
-    const kind = b ? b.kind : s.bk || "uvb", raw = b ? (a.bulbs || []).find((x) => x && x.id === b.id) || {} : {};
+    const kind = b ? b.kind : s.bk || "uvb", raw = b ? (a.bulbs || []).find((x) => x && x.id != null && String(x.id) === b.id) || {} : {};
     const pick = b ? "" : `<label>Kind</label><div class="pick" role="group" aria-label="Bulb Kind">${[["uvb", "☀️ UVB"], ["heat", "🔥 Heat / Basking"]].map(([k, t]) => `<button type="button" data-act="pickbk" data-v="${k}" aria-pressed="${kind === k}">${t}</button>`).join("")}</div>`;
     const del = b ? `<button type="button" class="btn wide ${ui.open === "delbulb:" + b.id ? "arm" : "danger"}" data-act="delbulb" data-id="${esc(a.id)}" data-b="${esc(b.id)}">${ui.open === "delbulb:" + b.id ? "Tap Again To Remove" : "🗑️ Remove This Bulb"}</button>` : "";
     const td = today();
@@ -1858,7 +1863,7 @@
   function saveBulb(s) {
     const a = model.byId[s.id]; if (!a) return;
     const raw = (Array.isArray(a.bulbs) ? a.bulbs : []).filter((x) => x && typeof x === "object");
-    const old = s.b ? raw.find((x) => x.id === s.b) : null;
+    const old = s.b ? raw.find((x) => x.id != null && String(x.id) === String(s.b)) : null;
     const kind = old ? (old.kind === "heat" ? "heat" : "uvb") : pressed("pickbk") || "uvb";
     // R6 #12 / #14: an Edit saved as shown writes nothing; a box left as shown keeps the stored value (Went In
     // "06/01/2026", months "12", "basking bulb") and isn't checked again
@@ -1902,7 +1907,7 @@
     const a = model.byId[id]; if (!a) return;
     const b = a.bulbList.find((x) => x.id === bid); if (!b) return;
     run(() => {
-      const plan = L.update(db.forLogic(), { animal: a.name, changes: { bulbs: (a.bulbs || []).filter((x) => x && x.id !== bid) } }, stamp(), zone(now())); if (!plan.result.ok) return { error: plan.result.error };
+      const plan = L.update(db.forLogic(), { animal: a.name, changes: { bulbs: (a.bulbs || []).filter((x) => x && !(x.id != null && String(x.id) === String(bid))) } }, stamp(), zone(now())); if (!plan.result.ok) return { error: plan.result.error };
       if (plan.updates[0]) plan.updates[0].item = a.uid; db.apply(plan); return { msg: `Removed: ${a.name} ${b.label}` };
     });
   }

@@ -1699,6 +1699,13 @@ class ReptileRoomCard extends RoomCardBase {
     // brings that whole row (a swap swaps whole rows); two rows with one name are refused; Every blank or 0 is No Schedule;
     // a new piece with Last blank starts today, as in Corkbark (R9 #17); a row that isn't an object is kept as stored (#22)
     const rawGear = a && Array.isArray(a.gear) ? a.gear : [], gF = (x) => rFold(rTxt(x)).trim(), gear = [];
+    // (the name each shown row ends up with; a stored row is brought by its name only when its own row moves too, onto a
+    // stored name or blank, as in a swap; when its own row is renamed to a new name, each row keeps its own piece, R10 #4)
+    const nameAt = (j) => {
+      const r = rawGear[j], o = rGearObj(r) ? r : null, sh = rGearShown(r), nb = g(`ed_gname_${j}`);
+      return nb === sh.name && o ? o.name : titleName(nb);
+    };
+    const movesOff = (j) => j >= R_GEAR_MAX || !rTxt(nameAt(j)).trim() || rawGear.some((x) => rGearObj(x) && gF(x.name) === gF(nameAt(j)));
     for (let i = 0; i < R_GEAR_MAX; i++) {
       const r0 = rawGear[i], o0 = rGearObj(r0) ? r0 : null, sh = rGearShown(r0);
       const box = { name: g(`ed_gname_${i}`), kind: g(`ed_gkind_${i}`), every: g(`ed_gevery_${i}`), last: g(`ed_glast_${i}`) };
@@ -1706,7 +1713,7 @@ class ReptileRoomCard extends RoomCardBase {
       if (as("name") && as("kind") && as("every") && as("last")) { if (r0 !== undefined) gear.push(r0); continue; }
       const name = as("name") && o0 ? o0.name : titleName(box.name);
       if (!rTxt(name).trim()) { if (r0 !== undefined && !o0 && as("name")) gear.push(r0); continue; }
-      const old = (o0 && gF(o0.name) === gF(name) ? o0 : rawGear.find((x) => rGearObj(x) && gF(x.name) === gF(name))) || o0;
+      const old = (o0 && gF(o0.name) === gF(name) ? o0 : rawGear.find((x, j) => rGearObj(x) && gF(x.name) === gF(name) && movesOff(j))) || o0;
       const gr = { ...(old || {}), name };
       if (!as("kind")) { if (box.kind) gr.kind = box.kind; else delete gr.kind; }
       if (!as("every")) { const ev = this._num(box.every, "days", `${titleName(name)} Every`); if (!ev) return; gr.every = ev.v != null ? ev.v : 0; }
