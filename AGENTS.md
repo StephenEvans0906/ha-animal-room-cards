@@ -91,13 +91,20 @@ the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a
 9. Keep the page settings layer working: `_lbl`, `_show`, `_sections`, `_styleExtra` (see below).
    If you add a section or tile field, also add its key to `script.page_settings_update`'s whitelist
    in the PR description so the owner can add it on the Home Assistant side.
-10. **Due first (test3233):** a recurring schedule row (Siphon Equipment and Regular Doses, Corkbark Care / Gear, Leaflitter
-   bin Misted + Fed / Protein / Calcium / Litter) leads with when it is due: the big line is "Due In 34d" (plain), "Due Today" or
-   due within 3 days amber (`warnc`; Leaflitter `bad`, Corkbark app `warn`), "Overdue 5d" red (`neg` / `late`); the small line
-   under it says when it was last done and how often ("Cleaned 26d Ago · Every 60 Days", "Never Logged · Every 60 Days"), so the
-   left subline keeps only the kind. A row with two buttons names the one the schedule counts from first ("Checked 11d Ago ·
-   Every 30 Days · Refilled 40d Ago"). A row with no schedule keeps its last date as the big line. History lines (Last Water
-   Change, Last Filter Clean, log lists) stay dates.
+10. **Due first (test3233, test3340-3343):** a recurring schedule row (Siphon Equipment, Regular Doses and Room Equipment,
+   Corkbark Care / Gear / UVB bulbs, Leaflitter bin Misted + Fed / Protein / Calcium / Litter) leads with when it is due: the
+   big line is bigger and bold (`.duebig` / Corkbark `.tdue`): "Due In 34d" (plain), "Due Today" or due within 3 days amber
+   (`warnc`; Leaflitter `bad`, Corkbark app `warn`), "Overdue 5d" red (`neg` / `late`). One wording everywhere: "Overdue 5d",
+   "Due Today", "Due In 3d" (Maintenance Days add " (Maintenance Day)"), "5d Ago", "Never Logged" (never "Days Late",
+   "Not Logged Yet", "No Date Yet"). The small line under it says what was last done, with a verb, and how often
+   ("Cleaned 26d Ago · Every 60 Days", "Misted 3d Ago · Every 7 Days", "Never Logged · Every 60 Days"), so the left subline
+   keeps only the kind. A row with two buttons names first the one Today names (the first button), when it has a date
+   ("Checked 11d Ago · Every 30 Days · Refilled 40d Ago"). Seasonal Schedules (Siphon): the interval said is the season's,
+   and a schedule off this month says "Off Season · Back In March" (not colored). On a Pet Sitter trip a due row says
+   "With The Sitter" (not colored), as the tile and Today do. A row with no schedule keeps its last date as the big line
+   ("Replaced 10d Ago", or "Never Logged") with "No Schedule" under it. History lines (Last Water Change, Last Filter Clean,
+   log lists) stay dates. CSS: `.kv span:first-child` (0,2,1) mutes the label and also matches the due span, so every
+   `.duebig` rule is written `.kv span.duebig…` after it (test3340 checks the rule text and, with Chromium, the colors).
 
 ## Data model
 Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the display text and its

@@ -87,7 +87,7 @@ const change = (h, el, v) => { el.value = v; el.dispatchEvent(new h.w.Event("cha
     assert.deepStrictEqual([e.what, e.act, e.date], ["CO2", "Refilled", "2026-12-21"]);
     assert.strictEqual(piece(h, "CO2").last, "2026-12-21", "either button resets the schedule");
     const line = sq(gearRow(h, "CO2").lastElementChild.textContent);
-    assert.ok(/^Due In 30d ?Refilled Today · Every 30 Days · Checked 6d Ago/.test(line), line);
+    assert.ok(/^Due In 30d ?Checked 6d Ago · Every 30 Days · Refilled Today/.test(line), line); // (R7 #11: the button Today names leads)
     assert.ok([...h.R.querySelectorAll("#ov .logline")].some((x) => /Refilled CO2/.test(x.textContent)), "Recent: Refilled CO2");
     assert.ok(/Last Filter CleanMon, Nov 30 · FX6/.test(sq(h.$("ov").textContent)), "a CO2 refill is not a filter clean");
     // ✓ Checked the same day: its own tap (not swallowed as a double tap of Refilled)

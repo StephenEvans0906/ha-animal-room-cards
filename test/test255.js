@@ -76,7 +76,7 @@ const data = {
   [...R.querySelectorAll("[data-open]")].find((b) => b.dataset.open === "Zebra").click(); await tick();
   const kv = Object.fromEntries([...R.querySelectorAll("#ov .kv")].map((k) => [sq(k.children[0].textContent), sq(k.children[1].textContent)]));
   assert.ok(/Due Today|Overdue/.test(kv["Misted + Fed"]), kv["Misted + Fed"]);
-  assert.strictEqual(kv.Protein, "—");
+  assert.strictEqual(kv.Protein, "Never LoggedNo Schedule"); // (R7 #30: never logged, no schedule, says so)
   const cells = [...R.querySelectorAll(".wkc")].map((x) => x.className);
   assert.ok(cells[1].includes(" y"), "Dec 14 week tended from the log: " + cells.join());
 

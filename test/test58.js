@@ -170,7 +170,7 @@ async function boot(lists, { without = [] } = {}) {
     await h.open("Gq");
     const rows = [...h.R.querySelectorAll(".kv.gear")].map((x) => x.textContent.replace(/\s+/g, " ").trim());
     assert.ok(/Canister.*Due In 60d.*Cleaned Today · Every 60 Days/.test(rows[0]) && !/Canister · Every/.test(rows[0]), rows[0]);
-    assert.ok(/Lamp ?Light/.test(rows[1]) && !/Never Logged/.test(rows[1]), rows[1]);
+    assert.ok(/Lamp ?Light/.test(rows[1]) && /Never Logged/.test(rows[1]), rows[1]); // (R7 #30: a piece never logged with no schedule says so)
   }
   // a Dose needs a product
   {

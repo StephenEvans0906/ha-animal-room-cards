@@ -900,8 +900,8 @@ class ReptileRoomCard extends RoomCardBase {
     // when it was last done and how often; gear with no schedule keeps its last date as the big line
     const cls = (late) => (late > 0 ? "late" : late >= -R_DUE_SOON ? "warnc" : "");
     const every = (n) => `Every ${n} ${+n === 1 ? "Day" : "Days"}`;
-    const rows = (a.careDue || []).map((c) => `<div class="kv care${c.isDue ? " due" : ""}"><span>${c.icon} ${esc(c.name)}</span><span><span class="duebig ${cls(c.late)}">${esc(this._lateTxt(c.late))}</span><div class="muted small">${c.last ? `${esc(c.done)} ${esc(agoT(c.last))}` : "Not Logged Yet"} · ${every(c.every)}</div><button class="small" data-care="${esc(c.k)}" aria-label="${esc(c.done)}">✓ ${esc(c.done)}</button></span></div>`)
-      .concat((a.gearList || []).map((g) => `<div class="kv care${g.isDue ? " due" : ""}"><span>💡 ${esc(g.name)}</span><span>${g.due ? `<span class="duebig ${cls(g.late)}">${esc(this._lateTxt(g.late))}</span><div class="muted small">${g.last ? `${esc(g.act)} ${esc(agoT(g.last))}` : "No Date Yet"} · ${every(g.every)}</div>` : `<span class="duebig">${g.last ? `${esc(g.act)} ${esc(agoT(g.last))}` : "No Date Yet"}</span>${g.every ? `<div class="muted small">${every(g.every)}</div>` : ""}`}<button class="small" data-gear="${g.i}" aria-label="${esc(g.act)}: ${esc(g.name)}">✓ ${esc(g.act)}</button></span></div>`));
+    const rows = (a.careDue || []).map((c) => `<div class="kv care${c.isDue ? " due" : ""}"><span>${c.icon} ${esc(c.name)}</span><span><span class="duebig ${cls(c.late)}">${esc(this._lateTxt(c.late))}</span><div class="muted small">${c.last ? `${esc(c.done)} ${esc(agoT(c.last))}` : "Never Logged"} · ${every(c.every)}</div><button class="small" data-care="${esc(c.k)}" aria-label="${esc(c.done)}">✓ ${esc(c.done)}</button></span></div>`)
+      .concat((a.gearList || []).map((g) => `<div class="kv care${g.isDue ? " due" : ""}"><span>💡 ${esc(g.name)}</span><span>${g.due ? `<span class="duebig ${cls(g.late)}">${esc(this._lateTxt(g.late))}</span><div class="muted small">${g.last ? `${esc(g.act)} ${esc(agoT(g.last))}` : "Never Logged"} · ${every(g.every)}</div>` : `<span class="duebig">${g.last ? `${esc(g.act)} ${esc(agoT(g.last))}` : "Never Logged"}</span><div class="muted small">${g.every ? every(g.every) : "No Schedule"}</div>`}<button class="small" data-gear="${g.i}" aria-label="${esc(g.act)}: ${esc(g.name)}">✓ ${esc(g.act)}</button></span></div>`));
     return rows.length ? `${this._sect("Care")}${rows.join("")}` : "";
   }
   // log a care entry (or a gear one) for an animal; returns the result
@@ -1921,6 +1921,8 @@ ha-card { background: radial-gradient(120% 70% at 0% 0%, #33281c 0%, #1c1814 55%
 .title { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; font-weight: 600; color: var(--t-sand); letter-spacing: .01em; }
 .big { color: var(--t-ink); }
 .muted, .tsub, .kv span:first-child { color: var(--t-soft); }
+/* Due first (AGENTS.md rule 10): the due line is the bigger, bold line; .kv span:first-child (0,2,1) would mute it, so these come after it and outweigh it */
+.kv span.duebig { color: inherit; font-size: 1.1em; font-weight: 700; } .kv span.duebig.warnc { color: var(--t-warn); } .kv span.duebig.late, .kv span.duebig.neg { color: var(--t-late); }
 .sect { color: var(--t-accent); letter-spacing: .12em; }
 .sect2 { color: var(--t-sand); font-family: Georgia, serif; font-weight: 600; border-bottom: 1px solid var(--t-line); padding-bottom: 6px; }
 .tile { background: linear-gradient(165deg, #2b241c 0%, #201b16 100%); border: 1px solid var(--t-line); border-left: 4px solid var(--t-line); border-radius: 14px; color: var(--t-ink); box-shadow: 0 3px 12px rgba(0,0,0,.35); }

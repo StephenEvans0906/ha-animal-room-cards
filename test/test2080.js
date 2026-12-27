@@ -48,7 +48,7 @@ const { boot } = require("./suprun-rig.js");
   // the row: every, due (6 months after Jun 20 = today), last, gallons, warranty
   let row = R.querySelector(".rgrow");
   assert.ok(row, "listed");
-  assert.strictEqual(b.txt(row.querySelector(".supinfo")), "RO/DI CartridgesEvery 6 Months Or 50 gal · Due TodayLast Replaced Jun 20 · 0 Of 50 gal Used · Warranty Until Jan 2, 2027");
+  assert.strictEqual(b.txt(row.querySelector(".supinfo")), "RO/DI CartridgesDue TodayReplaced 183d Ago · Every 6 Months Or 50 gal · 0 Of 50 gal Used · Warranty Until Jan 2, 2027"); // (R7 #27: due first)
   assert.strictEqual(b.txt(row.querySelector("[data-rgdone]")), "✓ Replaced");
   assert.ok(row.querySelector(".supinfo .warnc"), "due shows as a warning");
   // a second piece with the same name is refused
@@ -92,7 +92,7 @@ const { boot } = require("./suprun-rig.js");
   st = card._rgState(card._rgList()[0]);
   assert.deepStrictEqual([st.galUsed, st.due, st.galDue], [55, true, true]);
   card.appTab("tanks"); await b.draw();
-  assert.ok(/Every 50 gal · Due Now: Gallons Reached/.test(b.txt(R.querySelector(".rgrow"))), b.txt(R.querySelector(".rgrow")));
+  assert.ok(/^RO\/DI CartridgesDue Now: Gallons Reached.*Every 50 gal/.test(b.txt(R.querySelector(".rgrow"))), b.txt(R.querySelector(".rgrow")));
   // the row's ✓ logs it too, and the gallons it had used go into its history
   await b.tick(1600); // (a second tap within 1.5 s is the same tap)
   R.querySelector("[data-rgdone]").click(); await b.tick(80);
