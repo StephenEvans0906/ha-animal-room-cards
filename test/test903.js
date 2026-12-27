@@ -45,7 +45,9 @@ const { boot } = require("./reptile-app-rig.js");
   await t.click('[data-act="save"]'); assert.ok(!t.$(".sheet") || /gone|Deleted/.test(t.toast() + t.$(".sheet").textContent));
   // money entries are editable from the Money tab too
   await t.click('[data-act="tab"][data-t="money"]'); await t.click('[data-act="purchase"]'); t.fill("m_what", "uvb bulb"); t.fill("m_price", "30"); await t.click('[data-act="save"]');
-  await t.click(t.$$(".lrow").find((r) => /Uvb Bulb|UVB/i.test(r.textContent)).querySelector('[data-act="editlog"]'));
+  // (the shared kit's Latest: the row itself opens Edit)
+  const uvb = t.$$(".lrow").find((r) => /Uvb Bulb|UVB/i.test(r.textContent));
+  await t.click(uvb.matches('[data-act="editlog"]') ? uvb : uvb.querySelector('[data-act="editlog"]'));
   t.fill("e_price", "34.99"); await t.click('[data-act="save"]');
   assert.strictEqual(t.R.model.money.month.out, 34.99);
   console.log("test903 ok");

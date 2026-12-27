@@ -26,19 +26,44 @@
   const SCHED_WORD = { protein: ["🍤", "Protein"], calcium: ["🦴", "Calcium"], topup: ["🍂", "Litter / Substrate Top-Up"] };
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many || `${one}s`}`;
   const app = () => W.IsoApp || null;
+  // ---- the shared app kit (lib/appkit.js): rows in groups under headings, kit chips, kit log rows ----
+  const K = () => W.APPKIT || null;
+  const kic = (n, size = 22) => (K() ? K().icon(n, size) : "");
+  // a log entry's line icon, from what happened
+  const EV_IC = [[/mist|fed|water|humid/i, "drop"], [/protein|food|feed/i, "food"], [/calcium|cuttle/i, "egg"], [/litter|substrate|top-?up|moss/i, "leaf"], [/sold|traded|trade|sale/i, "cash"], [/bought|purchase|order/i, "receipt"], [/problem|mite|mold|loss|died|crash/i, "warn"], [/split/i, "split"], [/count|added|manca|cull|bred|born/i, "isopod"], [/photo/i, "camera"]];
+  const evIcon = (ev) => (EV_IC.find(([re]) => re.test(String(ev || ""))) || [0, "note"])[1];
+  // a section: a kit heading, then its rows in one kit group (the rows are .k-row)
+  const kSect = (title, rows, id = "") => `<h2 class="k-sect"${id ? ` id="${id}"` : ""}>${esc(title)}</h2><div class="k-group">${rows}</div>`;
+  // a row: an icon, a title and a muted line, opening data-open; then the row's own buttons
+  const kRow = (icon, title, sub, openAttrs, end = "", subCls = "") => `<div class="iso-row k-row">${openAttrs ? `<button class="nmb k-row-tap" ${openAttrs}>` : `<span class="nm k-row-tap">`}<span class="k-row-av" aria-hidden="true">${icon}</span><span class="k-row-main"><span class="k-row-t">${title}</span>${sub ? `<span class="k-row-sub${subCls ? ` ${subCls}` : ""}">${sub}</span>` : ""}</span>${openAttrs ? "</button>" : "</span>"}${end ? `<span class="k-row-end">${end}</span>` : ""}</div>`;
+  // day headings for the Log (Today, Yesterday, Dec 22, Dec 22, 2025)
+  const isoDay = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function dayWord(date) {
+    const now = new Date(), t = isoDay(now), y = isoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+    if (date === t) return "Today";
+    if (date === y) return "Yesterday";
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(date || ""));
+    if (!m) return "Undated";
+    return `${MON[+m[2] - 1]} ${+m[3]}${+m[1] !== now.getFullYear() ? `, ${m[1]}` : ""}`;
+  }
+  // the Log's filter chips: [key, words, test on the entry's event]
+  const LOGF = [["all", "All", null], ["care", "Care", /mist|fed|protein|calcium|litter|substrate|top-?up|moss|water/i], ["counts", "Counts", /count|added|split|manca|cull|bred|born/i], ["sales", "Sales", /sold|traded|trade|bought|sale|purchase/i], ["problems", "Problems", /problem|mite|mold|loss|died|crash/i]];
 
   const css = `
 /* Leaflitter's palette, from its icon (leaf-litter brown #4a3020 → #140b06, slate-gray isopod, leaf green #b9eaa0): the app only; the dashboard keeps Isopod Grove's.
    Leaf green is the accent (14:1 on the background, dark text on it 12:1); warm amber marks what's due. */
 :host { display: block; --w-bg1: #140b06; --w-moss: #3a2818; --w-leaf: #b9eaa0; --w-gold: #b9eaa0; --t-accent: #b9eaa0; --w-terra: #e3a857; --iso-line: #4a3423; --iso-card: #2e1f14; --iso-card2: #22160d; --iso-amber: #e3a857; }
-.iso-app { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: calc(var(--it, 0px) + 60px) calc(12px + var(--ir, 0px)) calc(var(--ib, 0px) + 88px) calc(12px + var(--il, 0px)); background: radial-gradient(ellipse 120% 70% at top left, #4a3020 0%, #24150c 50%, #140b06 100%) fixed, #140b06; color: var(--w-ink); }
+.iso-app { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: calc(var(--it, 0px) + 60px) calc(16px + var(--ir, 0px)) calc(var(--ib, 0px) + 88px) calc(16px + var(--il, 0px)); /* (16 from the edges: the shared kit's page margin) */ background: radial-gradient(ellipse 120% 70% at top left, #4a3020 0%, #24150c 50%, #140b06 100%) fixed, #140b06; color: var(--w-ink); }
 .iso-wrap { max-width: 760px; margin: 0 auto; padding-top: 10px; }
+.iso-wrap > .k-empty:first-child { margin-top: calc(var(--k-sp3) - 6px); } /* (the page's own top (10) and the bar's shadow edge: 12 under the bar, as the empty state sits in every app) */
 .iso-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 6px; padding: calc(var(--it, 0px) + 6px) calc(10px + var(--ir, 0px)) 6px calc(16px + var(--il, 0px)); background: #140b06; box-shadow: 0 6px 14px -6px rgba(0,0,0,.65); }
 /* a soft shadow, not a hard line: content scrolls under the bar without a seam (Stephen, Dec 27) */
 .iso-bar .iso-logo { width: 36px; height: 36px; border-radius: 10px; flex: 0 0 auto; box-shadow: 0 1px 6px rgba(0,0,0,.5); }
 .iso-bar h1 { flex: 1; min-width: 0; margin: 0; line-height: 48px; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.45em; font-weight: 600; color: var(--w-gold); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .iso-bar .ib { min-width: 48px; min-height: 48px; padding: 0 12px; border-radius: 24px; border: 1px solid var(--iso-line); background: rgba(74,48,32,.5); color: var(--w-parch); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .iso-bar .ib:disabled { opacity: .55; }
+/* a heading the app moves focus to (a popup's title) shows no ring: the shared kit's rule */ .mtitle[tabindex="-1"]:focus, h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, [role=heading][tabindex="-1"]:focus { outline: none; }
 .iso-sum { font-family: Georgia, serif; font-style: italic; color: var(--w-parch); font-size: 1.08em; margin: 6px 2px 12px; overflow-wrap: anywhere; }
 .iso-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 2px 0 12px; }
 .iso-stats > div { background: linear-gradient(160deg, var(--iso-card), var(--iso-card2)); border: 1px solid var(--iso-line); border-radius: 14px; padding: 8px 6px; text-align: center; min-width: 0; }
@@ -91,18 +116,11 @@
 .iso-row button.nmb { flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 0; cursor: pointer; min-height: 44px; }
 .iso-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
 .iso-btn.wide { width: 100%; }
-.iso-empty { text-align: center; padding: 28px 14px; }
-.iso-first { display: flex; flex-direction: column; gap: 8px; max-width: 26rem; margin: 6px auto 0; }
-.iso-first .iso-btn { width: 100%; }
 .iso-sample { border-color: var(--w-gold); }
 .iso-sample h2 { font-family: Georgia, serif; color: var(--w-gold); margin: 0 0 4px; font-size: 1.1em; }
 .iso-sample p { color: var(--w-soft); margin: 0 0 10px; }
 .iso-sample .iso-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .iso-sample .iso-btns .iso-btn { flex: 1 1 8rem; }
-.iso-empty .big { font-size: 2.6em; font-style: normal; }
-.iso-empty .hero { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 6px 22px rgba(0,0,0,.55); }
-.iso-empty h2 { font-family: Georgia, serif; color: var(--w-gold); margin: 8px 0 4px; font-weight: 600; }
-.iso-empty p { color: var(--w-soft); margin: 0 auto 14px; max-width: 34ch; }
 .iso-steps { text-align: left; max-width: 34ch; margin: 0 auto 14px; padding: 0; list-style: none; color: var(--w-ink); }
 .iso-steps li { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; }
 .iso-steps li span { flex: 0 0 auto; }
@@ -119,6 +137,13 @@
 .iso-more button.iso-row:disabled { opacity: .5; }
 .iso-more .chev { color: var(--w-soft); }
 .iso-more .ico { width: 44px; height: 44px; border-radius: 11px; flex: 0 0 auto; }
+/* the shared kit's rows (lib/appkit.js .k-row) keep none of the older row's spacing */
+.k-group > .iso-row.k-row:first-of-type { border-top: 0; } .k-group .muted.small { padding: 6px 16px 10px !important; }
+.k-krow { position: relative; display: block !important; padding: 0 !important; border: 0 !important; min-height: 0 !important; } .k-krow > .k-row.k-card { width: 100%; }
+.k-krow > .go.k-ibtn { position: absolute; right: 44px; top: 12px; color: var(--k-accent); } .k-krow:has(> .go) > .k-row .k-row-main { padding-right: 44px; }
+.k-row-av, .k-pcard-ph { position: relative; } .k-row-av .kph, .k-pcard-ph .kph { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; } .kph img, .kph canvas { width: 100%; height: 100%; object-fit: cover; display: block; } .k-row-av .kph, .k-pcard-ph .kph, .kph img { border-radius: 0 !important; margin: 0 !important; max-width: none !important; max-height: none !important; }
+.iso-group > .k-sect small { margin-left: var(--k-sp2); font: 400 var(--k-fs-c) var(--k-font-body); color: var(--k-muted); }
+.iso-sup { margin-bottom: 8px; } .iso-wrap.iso-money { padding-top: 16px; } .iso-row .go.k-btn { border-radius: var(--k-r3); border: 0; padding: 0 16px; }
 .iso-more .soon { flex: 0 0 auto; padding: 4px 10px; border-radius: 12px; border: 1px solid var(--iso-line); color: var(--w-soft); font-size: .82em; white-space: nowrap; }
 .iso-check { display: flex; align-items: center; gap: 10px; min-height: 48px; }
 .iso-check input { width: 24px; height: 24px; min-height: 24px; }
@@ -140,8 +165,13 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 /* the card's popups float in the middle of the screen, with or without the keyboard (a bottom sheet jumped to the bottom
    when the keyboard closed), clear of the status bar, the gesture bar and the toast; a long one scrolls inside itself */
 .overlay { align-items: center; padding: calc(var(--it, 0px) + 12px) 12px calc(max(var(--arc-overlay-bottom, 0px), var(--ib, 0px)) + 12px); bottom: 0; overflow: hidden; z-index: 30; box-sizing: border-box; }
-.modal, .modal.small { max-width: 640px; width: 100%; box-sizing: border-box; border-radius: 22px; padding: 14px 16px 20px; margin: 0 auto; min-width: 0; background: linear-gradient(170deg, #2e1f14, #140b06); }
-.modal { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.modal:not(.k-sheet):not(.k-full), .modal.small:not(.k-sheet):not(.k-full) { max-width: 640px; width: 100%; box-sizing: border-box; border-radius: 22px; padding: 14px 16px 20px; margin: 0 auto; min-width: 0; background: linear-gradient(170deg, #2e1f14, #140b06); }
+.modal:not(.k-full) { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+/* the shared kit's sheets: a bottom sheet ends above the toast (--arc-overlay-bottom) */
+.overlay.k-scrim { --k-sheet-b: var(--arc-overlay-bottom, 0px); }
+.overlay.k-scrim:has(> .k-full) { padding-bottom: var(--arc-overlay-bottom, 0px); }
+.modal.k-full { display: flex; flex-direction: column; } .modal.k-full > * { flex: none; } .modal.k-full > .k-sheet-foot { margin-top: auto; } /* (a short form's Cancel / Add still at the bottom) */
+.k-sheet-foot > button.primary { flex: 1 1 0; } .k-sheet-foot > button.primary:not(.alt) { flex: 1.4 1 0; }
 .modal input, .modal select, .modal textarea { min-height: 48px; font-size: 16px; max-width: 100%; box-sizing: border-box; }
 .modal button.primary { min-height: 48px; }
 .modal .x { min-width: 48px; min-height: 48px; }
@@ -168,6 +198,12 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   const tab = (card) => (TABS.some((t) => t[0] === st(card).tab) ? st(card).tab : "colonies");
 
   function bar(card, title, btns, logo) {
+    // the shared app kit's header (lib/appkit.js): the logo on every main tab, the title in Cormorant, round icon-only
+    // buttons on a tonal fill, a soft shadow under it
+    const K = W.APPKIT;
+    // (the main tab's title is the app's name, as Siphon's and Corkbark's; a screen reader still hears which tab it is)
+    const name = ((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, "");
+    if (K) return `<div class="iso-bar k-bar"><img class="iso-logo k-bar-logo" src="icon-leaflitter.png" alt="" aria-hidden="true"><h1 role="heading" aria-level="1" class="k-title">${title === "Colonies" ? `${esc(name)}<span class="k-vh">: Colonies</span>` : esc(title)}</h1>${K.hbtns(btns, { drop: ["ib"] })}</div>`;
     return `<div class="iso-bar">${logo ? `<img class="iso-logo" src="icon-leaflitter.png" alt="" aria-hidden="true">` : ""}<h1 role="heading" aria-level="1">${esc(title)}</h1>${btns}</div>`;
   }
   // how many things Today lists as due (misting, protein / calcium / top-up, problems): the Today tab's badge
@@ -186,17 +222,28 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   }
   function nav(card, c) {
     const t = tab(card), n = c ? dueCount(card, c) : 0;
-    return `<nav class="iso-nav" aria-label="Pages"><div class="in">${TABS.map(([k, nm]) => `<button data-tab="${k}" ${k === t ? 'aria-current="page"' : ""} ><span class="ic" aria-hidden="true">${ICONS[k]}</span><span class="tl">${nm}</span>${k === "today" && n ? `<span class="nb" aria-hidden="true">${n > 99 ? "99+" : n}</span><span class="iso-vh">, ${n} Due</span>` : ""}</button>`).join("")}</div></nav>`;
+    // the shared app kit's tab bar (lib/appkit.js): the same line icons and pill as Siphon and Corkbark (an isopod for Colonies)
+    const K = W.APPKIT, KT = { colonies: "isopod", today: "today", log: "log", money: "money", more: "more" };
+    return `<nav class="iso-nav${K ? " k-nav" : ""}" aria-label="Pages"><div class="in${K ? " k-nav-in" : ""}">${TABS.map(([k, nm]) => `<button data-tab="${k}"${K ? ' class="k-tab"' : ""} ${k === t ? 'aria-current="page"' : ""} ><span class="ic${K ? " k-tab-ic" : ""}" aria-hidden="true">${K ? K.icon(KT[k]) : ICONS[k]}</span><span class="tl${K ? " k-tab-l" : ""}">${nm}</span>${k === "today" && n ? `<span class="nb${K ? " k-badge" : ""}" aria-hidden="true">${n > 99 ? "99+" : n}</span><span class="iso-vh">, ${n} Due</span>` : ""}</button>`).join("")}</div></nav>`;
   }
   // the sample banner (Colonies and Today) and the card under your first colony (once; Got It or a tap on it puts it away)
   const appInfo = () => { const A = app(); return (A && A.info && A.info()) || {}; };
-  const samplesBar = () => appInfo().samples ? `<div class="iso-card iso-sample" role="note"><h2>🧪 You're Looking At Sample Colonies</h2><p>Made up to show how ${esc(((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, ""))} works. They stay on this phone, aren't in backup files and don't count toward your free colonies.</p><div class="iso-btns"><button class="iso-btn gold" data-app="samplesclear">Remove Samples</button><button class="iso-btn" data-app="sampleskeep">Keep Them</button></div></div>` : "";
+  const samplesBar = () => appInfo().samples ? `<div class="iso-card iso-sample" role="note"><h2>🧪 You're Looking At Sample Colonies</h2><p>Made up to show how ${esc(((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, ""))} works. They stay on this phone, aren't in backup files and don't count toward your free colonies.</p><div class="iso-btns"><button class="k-btn pri iso-btn gold" data-app="samplesclear">Remove Samples</button><button class="k-btn sec iso-btn" data-app="sampleskeep">Keep Them</button></div></div>` : "";
   const firstHint = (c) => {
     const i = appInfo(); if (!app() || i.samples || i.hintSeen || c.live.length !== 1) return "";
     const b = c.live[0];
-    return `<div class="iso-card iso-sample iso-hint" role="note"><div class="iso-hhead"><h2>🎉 ${esc(b.summary)} Is In</h2><button class="iso-btn" data-app="hintok">Got It</button></div><p>Tap 💧 when you mist and feed. Open the colony to log counts, mancae and sales. Today shows what's due.</p><div class="iso-btns"><button class="iso-btn gold" data-tend="${esc(b.summary)}">💧 Misted + Fed Today</button><button class="iso-btn" data-open="${esc(b.summary)}">Open ${esc(b.summary)}</button></div></div>`;
+    return `<div class="iso-card iso-sample iso-hint" role="note"><div class="iso-hhead"><h2>🎉 ${esc(b.summary)} Is In</h2><button class="k-btn sec iso-btn" data-app="hintok">Got It</button></div><p>Tap 💧 when you mist and feed. Open the colony to log counts, mancae and sales. Today shows what's due.</p><div class="iso-btns"><button class="k-btn pri iso-btn gold" data-tend="${esc(b.summary)}">💧 Misted + Fed Today</button><button class="k-btn sec iso-btn" data-open="${esc(b.summary)}">Open ${esc(b.summary)}</button></div></div>`;
   };
-  const emptyHtml = (icon, title, text, btn = "") => `<div class="iso-card iso-empty"><div class="big" aria-hidden="true">${icon}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${btn}</div>`;
+  // an empty page: with the shared app kit (step 11) its empty state (.k-empty: the picture, the title, one line, the first
+  // button the primary pill, the others tonal); a 🌱 / ➕ on the primary becomes the kit's plus
+  const emptyHtml = (icon, title, text, btn = "") => {
+    const Kt = K();
+    if (!Kt) return `<div class="iso-card iso-empty"><div class="big" aria-hidden="true">${icon}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${btn}</div>`;
+    let n = 0;
+    const acts = String(btn).replace(/^\s*<div class="iso-btns">([\s\S]*)<\/div>\s*$/, "$1").replace(/<button class="k-btn (?:pri|sec)( [^"]*)?"([^>]*)>(?:🌱|➕) ?/g, (m, cls, rest) => `<button class="k-btn ${n++ ? "sec" : "pri"}${cls || ""}"${rest}>${n === 1 ? Kt.icon("plus", 20) : ""}`)
+      .replace(/<button class="k-btn sec( [^"]*)?"/, (m, cls) => (n ? m : (n++, `<button class="k-btn pri${cls || ""}"`)));
+    return Kt.empty({ pic: icon, title: esc(title), text: esc(text), acts, cls: "iso-empty" });
+  };
 
   // the filters a big collection needs (only those with something in them, from 4 colonies up)
   const FILTERS = [["all", "All"], ["due", "Needs Care"], ["problem", "Problems"], ["springtail", "Springtails"], ["quarantine", "Quarantine"]];
@@ -236,32 +283,71 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       return `<div class="iso-card iso-group"><h3>${esc(sp)}<small>${bs.length} ${bs.length === 1 ? "Bin" : "Bins"}${any ? ` · About ${tot.toLocaleString("en-US")}` : ""}</small></h3>${rows}</div>`;
     }).join("");
   }
+  // the shared app kit's main list (lib/appkit.js): a colony as a row (.k-row.k-card: its own photo over its emoji as the
+  // avatar, the name and count, the status dot and words, a chevron; 💧 Misted + Fed when it's due) or a big photo card
+  // (.k-pcard). The words come from the card's own tile, so they say what the tile said.
+  function kBin(card, b, ws, we) {
+    let t = ""; try { t = card._tileHtml(b, ws, we); } catch (e) { t = ""; }
+    const pick = (cls) => { const m = new RegExp(`<div class="${cls}">([\\s\\S]*?)</div>`).exec(t); return m ? m[1].replace(/<[^>]*>/g, "").trim() : ""; };
+    const emo = pick("temoji") || "🪲", stat = pick("tstat").replace(/^\P{L}+/u, ""), Bt = B(), cn = Bt ? Bt.countOf(b) : { n: null };
+    const due = card._mistDue ? card._mistDue(b) : b.status !== "completed", key = card._binKey ? card._binKey(b) : "";
+    const flags = [...t.matchAll(/<div class="tsub">([\s\S]*?)<\/div>/g)].map((m) => m[1].replace(/<[^>]*>/g, "").trim()).filter(Boolean).pop() || "";
+    const due2 = /Overdue/.test(flags) ? "late" : due ? "warn" : "";
+    return { emo, stat: stat || (due ? "Needs Tending" : "Tended"), n: cn.n, due, key, lv: due2, flags };
+  }
+  function kRowBin(card, b, ws, we) {
+    const x = kBin(card, b, ws, we), ph = x.key ? card._phThumb(x.key, "kph", b.summary) : "";
+    // (the tile's flags that say something is due, waiting or wrong; the count is in the title)
+    const keep = x.flags.split(" · ").map((f) => f.replace(/[^\p{L}\p{N}:~ ,.()+'/-]/gu, "").trim()).filter((f) => /Due|Overdue|Quarantine|Springtails|On Order|No Count|\d+×/.test(f) || /^[A-Z].*:/.test(f));
+    const sub = [x.stat, ...keep].filter(Boolean).join(" · ");
+    return `<div class="iso-row k-krow"><button class="nmb k-row k-card" data-open="${esc(b.summary)}"><span class="k-row-av" aria-hidden="true">${x.emo}${ph}</span><span class="k-row-main"><span class="k-row-t">${esc(b.summary)}${x.n != null ? `<span class="k-sz">~${esc(x.n.toLocaleString("en-US"))}</span>` : ""}</span><span class="k-row-sub${x.lv ? ` ${x.lv}` : ""}"><i class="k-dot ${x.lv || "ok"}"></i>${esc(sub)}</span></span><span class="k-chev">${kic("chev", 20)}</span></button>${x.due ? `<button class="go k-ibtn" data-tend="${esc(b.summary)}" aria-label="Misted + Fed: ${esc(b.summary)}">${kic("drop", 20)}</button>` : ""}</div>`;
+  }
+  function kCardBin(card, b, ws, we) {
+    const x = kBin(card, b, ws, we), ph = x.key ? card._phThumb(x.key, "kph", b.summary) : "";
+    return `<button class="k-pcard" data-open="${esc(b.summary)}"><span class="k-pcard-ph" aria-hidden="true">${x.emo}${ph}</span><span class="k-pcard-bd"><span class="k-row-main"><span class="k-row-t">${esc(b.summary)}${x.n != null ? `<span class="k-sz">~${esc(x.n.toLocaleString("en-US"))}</span>` : ""}</span><span class="k-row-sub${x.lv ? ` ${x.lv}` : ""}"><i class="k-dot ${x.lv || "ok"}"></i>${esc(x.stat)}</span></span><span class="k-chev">${kic("chev", 20)}</span></span></button>`;
+  }
+  // the list view with the kit: grouped by species, each a heading (its bins and count) over its rows
+  function kColonyList(card, list) {
+    const Bt = B(), groups = new Map(), [ws, we] = weekBounds();
+    for (const b of list) { const k = Bt ? Bt.speciesOf(b.summary) : b.summary; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
+    return [...groups.entries()].sort((x, y) => x[0].localeCompare(y[0])).map(([sp, bs]) => {
+      let tot = 0, any = false;
+      for (const b of bs) { const cn = Bt ? Bt.countOf(b) : { n: null }; if (cn.n != null) { tot += cn.n; any = true; } }
+      // (a species with one bin: its heading is for screen readers only; the row already says its name)
+      return `<section class="iso-group"><h3 class="k-sect${bs.length === 1 ? " k-vh" : ""}">${esc(sp)}<small>${bs.length} ${bs.length === 1 ? "Bin" : "Bins"}${any ? ` · About ${tot.toLocaleString("en-US")}` : ""}</small></h3><div class="k-rows">${bs.map((b) => kRowBin(card, b, ws, we)).join("")}</div></section>`;
+    }).join("");
+  }
   function colonies(card, c) {
     const s = st(card);
-    if (s.isoView == null) { const v = LS() && LS().getItem("isopod/view"); s.isoView = v === "list" ? "list" : "tiles"; }
+    // (with the shared kit: a list unless Photo Cards was picked; "tiles" is Photo Cards, as it was the tile grid)
+    if (s.isoView == null) { const v = LS() && LS().getItem("isopod/view"); s.isoView = v === "list" ? "list" : v === "tiles" ? "tiles" : K() ? "list" : "tiles"; }
     let body;
     if (!c.live.length) {
       const first = !c.archived.length;
-      body = first
+      body = first && K()
+        ? K().empty({ cls: "iso-empty", logo: true, pic: `<img src="icon-leaflitter.png" alt="">`, title: `Welcome To ${esc(((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, ""))}`, text: "Your isopod colonies, their care and their sales, kept on this phone.",
+          acts: `<button class="k-btn pri iso-btn gold wide" id="addbtn">${kic("plus", 20)}Add Your First Colony</button>${app() ? `<button class="k-btn sec iso-btn wide" data-app="samples">🧪 Try With Sample Colonies</button>` : ""}<button class="k-btn sec iso-btn wide" data-isotool="bulk">📦 Add Several Bins At Once</button>`,
+          after: `<ul class="iso-steps"><li><span aria-hidden="true">🌱</span>Add a colony: the species is all it needs</li><li><span aria-hidden="true">💧</span>Tap Misted + Fed when you tend them</li><li><span aria-hidden="true">📅</span>Today shows what's due, every day</li></ul>` })
+        : first
         ? `<div class="iso-card iso-empty"><img class="hero" src="icon-leaflitter.png" alt=""><h2>Welcome To ${esc(((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, ""))}</h2><p>Your isopod colonies, their care and their sales, kept on this phone.</p>
           <ul class="iso-steps"><li><span aria-hidden="true">🌱</span>Add a colony: the species is all it needs</li><li><span aria-hidden="true">💧</span>Tap Misted + Fed when you tend them</li><li><span aria-hidden="true">📅</span>Today shows what's due, every day</li></ul>
-          <div class="iso-first"><button class="iso-btn gold wide" id="addbtn">🌱 Add Your First Colony</button>${app() ? `<button class="iso-btn wide" data-app="samples">🧪 Try With Sample Colonies</button>` : ""}<button class="iso-btn wide" data-isotool="bulk">📦 Add Several Bins At Once</button></div></div>`
-        : emptyHtml("🪲", "No Active Colonies", "Every colony is archived. Add a colony or open an archived one below.", `<div class="iso-btns"><button class="iso-btn" id="addbtn">🌱 Add A Colony</button></div>`);
+          <div class="iso-first"><button class="k-btn pri iso-btn gold wide" id="addbtn">🌱 Add Your First Colony</button>${app() ? `<button class="k-btn sec iso-btn wide" data-app="samples">🧪 Try With Sample Colonies</button>` : ""}<button class="k-btn sec iso-btn wide" data-isotool="bulk">📦 Add Several Bins At Once</button></div></div>`
+        : emptyHtml("🪲", "No Active Colonies", "Every colony is archived. Add a colony or open an archived one below.", `<div class="iso-btns"><button class="k-btn sec iso-btn" id="addbtn">🌱 Add A Colony</button></div>`);
     } else {
       const test = filterOf(card, c), counts = Object.fromEntries(FILTERS.map(([k]) => [k, c.live.filter(test[k]).length]));
       let f = s.isoFilter && counts[s.isoFilter] ? s.isoFilter : "all";
       if (f !== s.isoFilter && s.isoFilter) s.isoFilter = "all"; // an emptied filter is let go, so it doesn't come back on its own later
       const shown = c.live.filter(test[f]);
-      const chips = c.live.length >= 4 && FILTERS.some(([k]) => k !== "all" && counts[k]) ? `<div class="iso-chips iso-filter" role="group" aria-label="Show">${FILTERS.filter(([k]) => k === "all" || counts[k]).map(([k, n]) => `<button data-isofilter="${k}" class="${k === f ? "on" : ""}" aria-pressed="${k === f}">${n} ${counts[k]}</button>`).join("")}</div>` : "";
+      const chips = c.live.length >= 4 && FILTERS.some(([k]) => k !== "all" && counts[k]) ? `<div class="iso-chips iso-filter${K() ? " k-chips" : ""}" role="group" aria-label="Show">${FILTERS.filter(([k]) => k === "all" || counts[k]).map(([k, n]) => `<button data-isofilter="${k}" class="${K() ? "k-chip" : ""}${k === f ? " on" : ""}" aria-pressed="${k === f}">${K() ? K().chipN(n, counts[k]) : `${n} ${counts[k]}`}</button>`).join("")}</div>` : "";
       const Bt = B(); let tot = 0, anyCount = false;
       if (Bt) for (const b of c.live) { if ((b._d || {}).kind === "springtail") continue; const x = Bt.countOf(b); if (x.n != null) { tot += x.n; anyCount = true; } }
       const probs = counts.problem, due = dueCount(card, c) - probs; // (problems have their own box)
-      const stats = `<div class="iso-stats"><div><b>${c.live.length}</b><span>${c.live.length === 1 ? "Colony" : "Colonies"}</span></div><div><b class="leaf">${anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—"}</b><span>Isopods</span></div><div><b class="${due ? "warn" : ""}">${due}</b><span>Due</span></div><div><b class="${probs ? "warn" : ""}">${probs}</b><span>${probs === 1 ? "Problem" : "Problems"}</span></div></div>`;
-      body = `${samplesBar()}${stats}${firstHint(c)}<div class="iso-sum">${esc(c.summary)}</div>${X() ? X().roomRowHtml(card, c) : ""}${chips}${s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;
+      const stats = K() ? K().stats([[c.live.length, c.live.length === 1 ? "Colony" : "Colonies"], [anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—", "Isopods", "ok"], [due, "Due", due ? "warn" : ""], [probs, probs === 1 ? "Problem" : "Problems", probs ? "late" : ""]]) : `<div class="iso-stats"><div><b>${c.live.length}</b><span>${c.live.length === 1 ? "Colony" : "Colonies"}</span></div><div><b class="leaf">${anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—"}</b><span>Isopods</span></div><div><b class="${due ? "warn" : ""}">${due}</b><span>Due</span></div><div><b class="${probs ? "warn" : ""}">${probs}</b><span>${probs === 1 ? "Problem" : "Problems"}</span></div></div>`;
+      body = `${samplesBar()}${stats}${firstHint(c)}<div class="iso-sum">${esc(c.summary)}</div>${X() ? X().roomRowHtml(card, c) : ""}${chips}${K() ? `<div class="k-listhead"><h2 class="k-sect">Your Colonies</h2>${K().viewSwitch(s.isoView === "list" ? "list" : "cards", "Show Colonies As")}</div>${s.isoView === "list" ? kColonyList(card, shown) : `<div class="k-pcards">${(() => { const [ws, we] = weekBounds(); return shown.map((b) => kCardBin(card, b, ws, we)).join(""); })()}</div>`}` : s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;
     }
     return bar(card, "Colonies", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="addbtn" aria-label="Add A Colony">🌱<span class="ibt"> Add</span></button>` : ""}<button class="ib" data-isotool="tools" aria-label="Colony Tools">⋯</button>`, true)
       + `<div class="iso-wrap">${body}${card._archivedHtml(c.archived.map((x) => ({ key: x.summary, name: x.summary })))}</div>`
-      + (c.live.length && !s.open && !s.modal && !s.isoTool ? `<button class="iso-fab" id="isofab" aria-label="Log Something">＋ Log</button>` : "");
+      + (c.live.length && !s.open && !s.modal && !s.isoTool ? `<button class="iso-fab k-fab" id="isofab" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "＋ Log"}</button>` : "");
   }
 
   function today(card, c) {
@@ -273,21 +359,29 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const due = Object.fromEntries(Object.entries(c.sched || {}).map(([k, v]) => [k, (v || []).filter(mine)]));
     const cards = [];
     if (away) cards.push(R.awayHtml(away));
-    if (mist.length) cards.push(`<div class="iso-card"><h2>💧 Mist + Feed (${mist.length})</h2>${mist.map((b) => `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}</button><button class="go" data-tend="${esc(b.summary)}" aria-label="Misted + Fed: ${esc(b.summary)}">💧 Done</button></div>`).join("")}</div>`);
+    // (with the shared kit: each kind of job is a kit heading over one card of kit rows: the colony, then its one-tap button)
+    const k = !!K(), go = (attrs, label, words) => `<button class="go${k ? " k-btn pri" : ""}" ${attrs}${label ? ` aria-label="${esc(label)}"` : ""}>${words}</button>`;
+    const sect = (title, rows) => (k ? kSect(title, rows) : `<div class="iso-card"><h2>${title}</h2>${rows}</div>`);
+    if (mist.length) cards.push(sect(`💧 Mist + Feed (${mist.length})`, mist.map((b) => k ? kRow(kic("drop"), esc(b.summary), "Misted + Fed Due", `data-open="${esc(b.summary)}"`, go(`data-tend="${esc(b.summary)}"`, `Misted + Fed: ${b.summary}`, "💧 Done"), "warn")
+      : `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}</button><button class="go" data-tend="${esc(b.summary)}" aria-label="Misted + Fed: ${esc(b.summary)}">💧 Done</button></div>`).join("")));
     for (const k of ["protein", "calcium", "topup"]) {
       const names = due[k] || [];
       if (!names.length) continue;
       const [ic, word] = SCHED_WORD[k], ev = k === "topup" ? "Litter / Substrate Top-Up" : word;
-      cards.push(`<div class="iso-card"><h2>${ic} ${esc(word)} (${names.length})</h2>${names.map((n) => `<div class="iso-row"><button class="nmb" data-open="${esc(n)}">${esc(n)}</button><button class="go" data-qlog="${esc(ev)}" data-bin="${esc(n)}" aria-label="${esc(word)}: ${esc(n)}">${ic} Done</button></div>`).join("")}</div>`);
+      cards.push(sect(`${ic} ${esc(word)} (${names.length})`, names.map((n) => k ? kRow(kic(evIcon(word)), esc(n), `${esc(word)} Due`, `data-open="${esc(n)}"`, go(`data-qlog="${esc(ev)}" data-bin="${esc(n)}"`, `${word}: ${n}`, `${ic} Done`), "warn")
+        : `<div class="iso-row"><button class="nmb" data-open="${esc(n)}">${esc(n)}</button><button class="go" data-qlog="${esc(ev)}" data-bin="${esc(n)}" aria-label="${esc(word)}: ${esc(n)}">${ic} Done</button></div>`).join("")));
     }
     const probs = c.live.filter((b) => String(b._d.problem || "").trim());
-    if (probs.length) cards.push(`<div class="iso-card"><h2>⚠️ Problems (${probs.length})</h2>${probs.map((b) => `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}<small>${esc(b._d.problem)}</small></button><button class="go" data-qlog="Problem Cleared" data-bin="${esc(b.summary)}">✅ Cleared</button></div>`).join("")}</div>`);
+    if (probs.length) cards.push(sect(`⚠️ Problems (${probs.length})`, probs.map((b) => k ? kRow(kic("warn"), esc(b.summary), esc(b._d.problem), `data-open="${esc(b.summary)}"`, go(`data-qlog="Problem Cleared" data-bin="${esc(b.summary)}"`, "", "✅ Cleared"), "late")
+      : `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}<small>${esc(b._d.problem)}</small></button><button class="go" data-qlog="Problem Cleared" data-bin="${esc(b.summary)}">✅ Cleared</button></div>`).join("")));
     const qd = quarDone(card, c);
-    if (qd.length) cards.push(`<div class="iso-card"><h2>🩺 Quarantine Done (${qd.length})</h2>${qd.map((b) => `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}<small>Turn It Off In Edit Bin</small></button><button class="go" data-open="${esc(b.summary)}" aria-label="Open ${esc(b.summary)}">Open</button></div>`).join("")}</div>`);
+    if (qd.length) cards.push(sect(`🩺 Quarantine Done (${qd.length})`, qd.map((b) => k ? kRow(kic("health"), esc(b.summary), "Turn It Off In Edit Bin", `data-open="${esc(b.summary)}"`, `<button class="go k-btn sec" data-open="${esc(b.summary)}" aria-label="Open ${esc(b.summary)}">Open</button>`)
+      : `<div class="iso-row"><button class="nmb" data-open="${esc(b.summary)}">${esc(b.summary)}<small>Turn It Off In Edit Bin</small></button><button class="go" data-open="${esc(b.summary)}" aria-label="Open ${esc(b.summary)}">Open</button></div>`).join("")));
     const orders = card._openOrders ? card._openOrders() : [];
-    if (orders.length) cards.push(`<div class="iso-card"><h2>📦 On Order (${orders.length})</h2>${orders.map((o) => { const d = (o.item && o.item._d) || o._d || {}; const to = d.species || o.species || ""; return `<div class="iso-row"><span class="nm">${esc(d.what || to || "Order")}<small>${esc([to, d.date ? (ARC.prettyShort && W.IsopodLogic ? ARC.prettyShort(W.IsopodLogic.careIso(d.date)) || d.date : d.date) : ""].filter(Boolean).join(" · "))}</small></span>${to ? `<button class="go" data-open="${esc(to)}">Open</button>` : ""}</div>`; }).join("")}</div>`);
+    if (orders.length) cards.push(sect(`📦 On Order (${orders.length})`, orders.map((o) => { const d = (o.item && o.item._d) || o._d || {}; const to = d.species || o.species || ""; const sub = esc([to, d.date ? (ARC.prettyShort && W.IsopodLogic ? ARC.prettyShort(W.IsopodLogic.careIso(d.date)) || d.date : d.date) : ""].filter(Boolean).join(" · ")); return k ? kRow(kic("box"), esc(d.what || to || "Order"), sub, "", to ? `<button class="go k-btn sec" data-open="${esc(to)}">Open</button>` : "") : `<div class="iso-row"><span class="nm">${esc(d.what || to || "Order")}<small>${sub}</small></span>${to ? `<button class="go" data-open="${esc(to)}">Open</button>` : ""}</div>`; }).join("")));
     const sup = card._supplies ? card._supplies().filter((x) => card._supLow(x) || card._supExp(x)) : [];
-    if (sup.length) cards.push(`<div class="iso-card"><h2>🧺 Supplies (${sup.length})</h2>${sup.map((x) => `<div class="iso-row"><span class="nm">${esc(x.summary)}<small>${card._supLow(x) ? "Running Low" : "Expiring Soon"}</small></span><button class="go" data-supedit="${esc(x.uid)}">Edit</button></div>`).join("")}</div>`);
+    if (sup.length) cards.push(sect(`🧺 Supplies (${sup.length})`, sup.map((x) => k ? kRow(kic("box"), esc(x.summary), card._supLow(x) ? "Running Low" : "Expiring Soon", "", `<button class="go k-btn sec" data-supedit="${esc(x.uid)}">Edit</button>`, "warn")
+      : `<div class="iso-row"><span class="nm">${esc(x.summary)}<small>${card._supLow(x) ? "Running Low" : "Expiring Soon"}</small></span><button class="go" data-supedit="${esc(x.uid)}">Edit</button></div>`).join("")));
     let next = [];
     try { next = card.dueSchedule(8).slice(1).filter((d) => d.named.length); } catch (e) { next = []; }
     // (trip days: the sitter's, except for colonies left off the sheet)
@@ -295,11 +389,14 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     if (tr) { const sk = R.skipped ? R.skipped() : new Set(); next = next.map((d) => (d.date < tr.from || d.date > tr.to ? d : { ...d, named: (d.items || []).some((it) => sk.has(it.bin)) ? (() => { const by = {}; d.items.filter((it) => sk.has(it.bin)).forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); }); return Object.entries(by).map(([k, v]) => `${k}: ${v.join(", ")}`); })() : [] })).filter((d) => d.named.length); }
     const room = R && c.live.length ? R.todayHtml(card) : { top: "", bottom: "" };
     const wbHtml = wb ? R.welcomeHtml(card, wb, dueCount(card, c)) : "";
-    const nextHtml = next.length ? `<div class="iso-card"><h2>🗓️ Coming Up</h2>${next.slice(0, 7).map((d) => `<div class="iso-row"><span class="nm"><b>${esc(ARC.prettyShort ? ARC.prettyShort(d.date) : d.date)}</b><small>${esc(d.named.join(" · "))}</small></span></div>`).join("")}</div>` : "";
+    const nextHtml = !next.length ? "" : k ? kSect("Coming Up", next.slice(0, 7).map((d) => kRow(kic("today"), esc(ARC.prettyShort ? ARC.prettyShort(d.date) : d.date), esc(d.named.join(" · ")), "")).join(""))
+      : `<div class="iso-card"><h2>🗓️ Coming Up</h2>${next.slice(0, 7).map((d) => `<div class="iso-row"><span class="nm"><b>${esc(ARC.prettyShort ? ARC.prettyShort(d.date) : d.date)}</b><small>${esc(d.named.join(" · "))}</small></span></div>`).join("")}</div>`;
     const body = !c.live.length
-      ? emptyHtml("📅", "Nothing Due Yet", "Once you add a colony, what needs misting, feeding and topping up shows here each day.", `<div class="iso-btns"><button class="iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`)
-      : wbHtml + room.top + (cards.length ? cards.join("") : wbHtml ? "" : emptyHtml("🌿", "All Caught Up", "Every colony is tended. Nice work.")) + nextHtml + room.bottom;
-    return bar(card, "Today", c.live.length ? `<button class="ib" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>💧 Tend All</button>` : "")
+      ? emptyHtml("📅", "Nothing Due Yet", "Once you add a colony, what needs misting, feeding and topping up shows here each day.", `<div class="iso-btns"><button class="k-btn pri iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`)
+      : wbHtml + room.top + (cards.length ? cards.join("") : wbHtml ? "" : emptyHtml("🌿", "All Caught Up", "Every colony is tended. Nice work.", K() ? `<button class="k-btn pri iso-btn" id="isofab2">${kic("plus", 20)}Log Something</button>` : "")) + nextHtml + room.bottom;
+    // (with the shared kit: Search as on the other tabs, and Tend All keeps its words: a lone drop wouldn't say what it does)
+    return bar(card, "Today", W.APPKIT ? `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="k-btn sec" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>Tend All</button>` : ""}`
+      : c.live.length ? `<button class="ib" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>💧 Tend All</button>` : "")
       + `<div class="iso-wrap">${samplesBar()}${body}</div>`;
   }
 
@@ -308,39 +405,78 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const all = c.parsed.filter((p) => p.kind !== "week" && p.kind !== "week-legacy")
       .sort((x, y) => (y.sortKey || 0) - (x.sortKey || 0) || y.item._idx - x.item._idx);
     const n = Math.max(30, +s.isoLogN || 30);
-    const list = all.slice(0, n).map((p) => p.item);
+    const Kt = K();
+    // (with the shared kit: Corkbark's room-wide Log: filter chips, then the entries under day headings, each a kit row in one
+    // card per day: its icon, "Colony · What" over the details, then 📷, Edit and Delete as quiet round buttons)
+    const evOf = (p) => String(p.event || (p.item && p.item._d && p.item._d.event) || "");
+    const chips = Kt ? LOGF.filter(([, , re]) => !re || all.some((p) => re.test(evOf(p)))) : [];
+    const lf = chips.some(([k]) => k === s.isoLogF) ? s.isoLogF : "all", lre = (LOGF.find(([k]) => k === lf) || [])[2];
+    const shown = lre ? all.filter((p) => lre.test(evOf(p))) : all;
+    const list = shown.slice(0, n).map((p) => p.item);
+    const cam = (h) => h.replace(/<button class="phbtn"([^>]*)>📷<\/button>/g, (m, at) => `<button class="phbtn k-ibtn"${at}>${Kt.icon("camera", 20)}</button>`);
+    const kitBody = () => {
+      const days = [];
+      for (const p of shown.slice(0, n)) { const d = dayWord(p.date || ""); const g = days[days.length - 1]; if (g && g.d === d) g.items.push(p); else days.push({ d, items: [p] }); }
+      return `${chips.length > 2 ? `<div class="iso-chips k-chips" role="group" aria-label="Show">${chips.map(([k, w]) => `<button class="k-chip${k === lf ? " on" : ""}" data-isologf="${k}" aria-pressed="${k === lf}">${w}</button>`).join("")}</div>` : ""}`
+        + days.map((g) => `<h2 class="k-sect">${esc(g.d)}</h2><div class="k-group iso-log">${g.items.map((p) => Kt.logRow(cam(card._logList(I_LOG, [p.item], [])), kic(evIcon(evOf(p))))).join("")}</div>`).join("")
+        + (shown.length > n ? `<button class="k-btn sec iso-btn wide" id="isologmore">Show More (${shown.length - n} Older)</button>` : "");
+    };
     const body = all.length
-      ? `<div class="iso-card">${card._logList(I_LOG, list, [])}${all.length > n ? `<button class="iso-btn wide" id="isologmore">Show More (${all.length - n} Older)</button>` : ""}</div>`
-      : emptyHtml("📝", "Nothing Logged Yet", "Misting, feeding, counts, splits, sales and problems you log show here, newest first.", c.live.length ? `<div class="iso-btns"><button class="iso-btn" id="isofab2">📝 Log Something</button></div>` : `<div class="iso-btns"><button class="iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`);
+      ? Kt ? kitBody() : `<div class="iso-card">${card._logList(I_LOG, list, [])}${all.length > n ? `<button class="k-btn sec iso-btn wide" id="isologmore">Show More (${all.length - n} Older)</button>` : ""}</div>`
+      : emptyHtml("📝", "Nothing Logged Yet", "Misting, feeding, counts, splits, sales and problems you log show here, newest first.", c.live.length ? `<div class="iso-btns"><button class="k-btn sec iso-btn" id="isofab2">📝 Log Something</button></div>` : `<div class="iso-btns"><button class="k-btn pri iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`);
     return bar(card, "Log", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="isofab3" aria-label="Log Something">➕</button>` : ""}`) + `<div class="iso-wrap">${body}</div>`;
   }
 
+  // the shared app kit's Money (lib/appkit.js, step 9): ← Month →, In / Spent / Net with the change from last month,
+  // Purchase and Sale Or Trade, the month's Latest, See All Money (the card's own Money, every entry), then the chart (a
+  // month's bars pick it) and the Breakdown by category
+  function moneyKit(card, c) {
+    const Kt = K(), MK = Kt.money, s = st(card), m = c.money || { sales: [], spends: [] }, has = m.sales.length || m.spends.length;
+    const today = ARC.todayStr ? ARC.todayStr() : isoDay(new Date());
+    const ym = /^\d{4}-\d{2}$/.test(s.isoMoneyYm || "") ? s.isoMoneyYm : today.slice(0, 7), M0 = ARC.MONEY;
+    const pd = (d) => (d ? (ARC.prettyShort ? ARC.prettyShort(d) : d) : "");
+    const E = [];
+    for (const e of m.sales) {
+      E.push({ date: e.date, amt: +e.price || 0, in: true, cat: e.cat || "Isopods", title: e.what || (e.noTank ? "General" : e.entity) || "Sale", sub: [pd(e.date), e.isTrade ? "Traded" : "Sold", e.buyer || ""].filter(Boolean).join(" · "), sk: +e.sortKey || 0 });
+      const fee = M0 && M0.feeOf ? M0.feeOf(e) : 0; if (fee) E.push({ date: e.date, amt: fee, in: false, cat: "Fees", fee: true });
+    }
+    for (const e of m.spends) E.push({ date: e.date, amt: +e.price || 0, in: false, cat: e.cat || "Supplies", title: e.what || (e.noTank ? "General" : e.entity) || "Purchase", sub: [pd(e.date), e.cat || "Purchase", e.what && !e.noTank ? e.entity : "", e.seller || ""].filter(Boolean).join(" · "), sk: +e.sortKey || 0 });
+    const mine = E.filter((e) => !e.fee && String(e.date || "").slice(0, 7) === ym).sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.sk - a.sk).slice(0, 4);
+    const btns = `<div class="k-btns"><button class="k-btn sec" id="buyopen">${kic("receipt", 20)}Purchase</button><button class="k-btn sec" id="saleopen">${kic("cash", 20)}Sale Or Trade</button></div>`;
+    const latest = has ? `<h2 class="k-sect">Latest</h2><div class="k-group">${mine.length ? MK.latest(mine) : `<div class="k-row"><span class="k-row-main"><span class="k-row-sub">Nothing Logged In ${esc(MK.label(ym))}</span></span></div>`}</div><button class="k-more" id="moneyopen2">See All Money ›</button>` : emptyHtml("💰", "No Money Logged Yet", "Log what you buy (cultures, supplies, food) and what you sell or trade, and the totals for the month and year show here.", `<button class="k-btn pri" id="buyfirst">${kic("receipt", 20)}Log A Purchase</button>`);
+    const chart = has ? `<h2 class="k-sect">${esc(ym.slice(0, 4))}</h2>${MK.chart(E, ym, today)}<h2 class="k-sect">Breakdown</h2>${MK.breakdown(E, ym)}` : "";
+    return bar(card, "Money", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>`) + `<div class="iso-wrap iso-money">${MK.nav(ym, today)}${MK.tiles(E, ym)}${btns}${latest}${chart}${X() ? X().moneyRowHtml(card, c) : ""}</div>`;
+  }
   function money(card, c) {
+    if (K()) return moneyKit(card, c);
     const m = c.money || { sales: [], spends: [] };
     const has = m.sales.length || m.spends.length;
     const recent = [...m.sales.map((e) => ({ ...e, _in: true })), ...m.spends].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (+b.sortKey || 0) - (+a.sortKey || 0) || ((b.item && b.item._idx) || 0) - ((a.item && a.item._idx) || 0)).slice(0, 8);
     const fm = ARC.fmtMoney || ((v) => `$${(+v || 0).toFixed(2)}`);
     const body = `${card._moneyTileHtml({ sales: m.sales, spends: m.spends, slim: false })}
-      <div class="iso-btns" style="margin:12px 0"><button class="iso-btn" id="buyopen">🧾 Purchase</button><button class="iso-btn" id="saleopen">💵 Sale Or Trade</button></div>
-      ${has ? `<div class="iso-card"><h2>Latest</h2>${recent.map((e) => `<div class="iso-row"><span class="nm">${esc(e.what || (e.noTank ? "General" : e.entity) || "Entry")}<small>${esc([e.date ? (ARC.prettyShort ? ARC.prettyShort(e.date) : e.date) : "", e.what && !e.noTank ? e.entity : "", e.buyer || e.seller || "", e.isTrade ? "Trade" : ""].filter(Boolean).join(" · "))}</small></span><b class="${e._in ? "pos" : "neg"}">${e.isTrade && !(+e.price) ? "" : e._in ? "+" : "−"}${esc(e.isTrade && !(+e.price) ? "Trade" : fm(+e.price || 0))}</b></div>`).join("")}<button class="iso-btn wide" id="moneyopen2">See All Money ›</button></div>`
+      <div class="iso-btns" style="margin:12px 0"><button class="k-btn sec iso-btn" id="buyopen">🧾 Purchase</button><button class="k-btn sec iso-btn" id="saleopen">💵 Sale Or Trade</button></div>
+      ${has ? `<div class="iso-card"><h2>Latest</h2>${recent.map((e) => `<div class="iso-row"><span class="nm">${esc(e.what || (e.noTank ? "General" : e.entity) || "Entry")}<small>${esc([e.date ? (ARC.prettyShort ? ARC.prettyShort(e.date) : e.date) : "", e.what && !e.noTank ? e.entity : "", e.buyer || e.seller || "", e.isTrade ? "Trade" : ""].filter(Boolean).join(" · "))}</small></span><b class="${e._in ? "pos" : "neg"}">${e.isTrade && !(+e.price) ? "" : e._in ? "+" : "−"}${esc(e.isTrade && !(+e.price) ? "Trade" : fm(+e.price || 0))}</b></div>`).join("")}<button class="k-btn sec iso-btn wide" id="moneyopen2">See All Money ›</button></div>`
         : emptyHtml("💰", "No Money Logged Yet", "Log what you buy (cultures, supplies, food) and what you sell or trade, and the totals for the month and year show here.")}`;
     return bar(card, "Money", "") + `<div class="iso-wrap">${body}${X() ? X().moneyRowHtml(card, c) : ""}</div>`;
   }
 
   function more(card, c) {
     const A = app(), info = (A && A.info && A.info()) || {};
-    const row = (attrs, icon, title, sub = "") => `<button class="iso-row" ${attrs}><span aria-hidden="true">${icon}</span><span class="nm">${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ""}</span><span class="chev" aria-hidden="true">›</span></button>`;
+    // (with the shared kit: kit rows in kit groups under kit headings; the emoji stay as the row icons)
+    const k = !!K();
+    const row = k ? (attrs, icon, title, sub = "") => `<button class="iso-row k-row" ${attrs}><span class="k-row-av" aria-hidden="true">${icon}</span><span class="nm k-row-main"><span class="k-row-t">${esc(title)}</span>${sub ? `<span class="k-row-sub">${esc(sub)}</span>` : ""}</span><span class="chev k-chev" aria-hidden="true">${kic("chev", 20)}</span></button>`
+      : (attrs, icon, title, sub = "") => `<button class="iso-row" ${attrs}><span aria-hidden="true">${icon}</span><span class="nm">${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ""}</span><span class="chev" aria-hidden="true">›</span></button>`;
+    // a group: an optional heading, then its rows in one card
+    const grp = (title, rows) => (k ? `${title ? `<h2 class="k-sect">${esc(title)}</h2>` : ""}<div class="k-group iso-mgrp">${rows}</div>` : `<div class="iso-card iso-more">${title ? `<h2>${esc(title)}</h2>` : ""}${rows}</div>`);
     const sup = card._supplyState ? card._supplyState() : { n: 0 };
     // (before the first colony of your own the Pro row talks no limits: value first; it stays for restoring a purchase)
-    const pro = info.pro ? "" : `<div class="iso-card iso-more iso-pro">${row('data-app="pro"', "⭐", info.proName || "Pro", A && !info.realColonies && !info.samples ? "Restore a purchase or see what Pro adds" : info.limitText || "")}</div>`;
+    const pro = info.pro ? "" : k ? `<div class="k-group iso-mgrp iso-pro">${row('data-app="pro"', "⭐", info.proName || "Pro", A && !info.realColonies && !info.samples ? "Restore a purchase or see what Pro adds" : info.limitText || "")}</div>` : `<div class="iso-card iso-more iso-pro">${row('data-app="pro"', "⭐", info.proName || "Pro", A && !info.realColonies && !info.samples ? "Restore a purchase or see what Pro adds" : info.limitText || "")}</div>`;
     return bar(card, "More", "") + `<div class="iso-wrap">
       ${pro}
-      <div class="iso-card"><h2>🧺 Supplies</h2>${sup.n ? card._suppliesHtml() : `<div class="muted">Keep leaf litter, substrate, moss, calcium and food here, with a low mark.</div>`}${sup.n ? "" : `<div class="iso-btns"><button class="iso-btn" id="supadd">➕ Add Supply</button></div>`}</div>
-      ${ARC.ISOGUIDE ? `<div class="iso-card iso-more">${row('id="guideopen"', "📖", "Species Guide", ARC.ISOGUIDE.count() ? `Care for ${ARC.ISOGUIDE.count()} species and morphs` : "Care for popular species and morphs")}</div>` : ""}
-      ${A ? `<div class="iso-card iso-more">${row('data-app="reminders"', "🔔", "Daily Reminder", info.reminders || "")}${A.maint ? row('data-app="maint"', "🗓️", "Maintenance Days", info.maint || "Off") : ""}</div>` : ""}
-      ${A && W.IsoSitter ? `<div class="iso-card iso-more">${row('data-app="sitter"', "🧾", "Pet Sitter Sheet", "Feeding days, checks and contacts for whoever looks after your colonies, and Away Dates")}</div>` : ""}
+      ${k ? `<h2 class="k-sect">Supplies</h2><div class="iso-card iso-sup">` : `<div class="iso-card"><h2>🧺 Supplies</h2>`}${sup.n ? card._suppliesHtml() : `<div class="muted">Keep leaf litter, substrate, moss, calcium and food here, with a low mark.</div>`}${sup.n ? "" : `<div class="iso-btns"><button class="k-btn sec iso-btn" id="supadd">➕ Add Supply</button></div>`}</div>
+      ${grp(k ? "Your Room" : "", `${ARC.ISOGUIDE ? row('id="guideopen"', "📖", "Species Guide", ARC.ISOGUIDE.count() ? `Care for ${ARC.ISOGUIDE.count()} species and morphs` : "Care for popular species and morphs") : ""}${A ? `${row('data-app="reminders"', "🔔", "Daily Reminder", info.reminders || "")}${A.maint ? row('data-app="maint"', "🗓️", "Maintenance Days", info.maint || "Off") : ""}` : ""}${A && W.IsoSitter ? row('data-app="sitter"', "🧾", "Pet Sitter Sheet", "Feeding days, checks and contacts for whoever looks after your colonies, and Away Dates") : ""}`)}
       ${/*@test*/A && A.linkHtml ? A.linkHtml() : /*@end-test*/""}
-      <div class="iso-card iso-more"><h2>Your Data</h2>
+      ${k ? `<h2 class="k-sect">Your Data</h2><div class="k-group iso-mgrp">` : `<div class="iso-card iso-more"><h2>Your Data</h2>`}
         ${row('id="exportopen"', "⬇️", "Export", "CSV of colonies, log and money, or a full backup")}
         ${A ? row('data-app="backup"', "💾", "Save A Backup File", "Everything on this phone, in one file") : ""}
         ${A ? row('data-app="restore"', "📂", "Restore From A Backup", "Replaces what's on this phone") : ""}
@@ -348,15 +484,18 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
         ${ARC.photoTL ? `<div class="muted small" id="isophsize" style="padding:6px 4px 2px" aria-live="polite"></div>` : ""}
         ${A && info.restoredAt ? row('data-app="undorestore"', "↩️", "Undo Last Restore", `Puts back what was here before the restore on ${new Date(info.restoredAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`) : ""}
       </div>
-      <div class="iso-card iso-more"><h2>Help</h2>
+      ${k ? `<h2 class="k-sect">Help</h2><div class="k-group iso-mgrp">` : `<div class="iso-card iso-more"><h2>Help</h2>`}
         ${A ? row('data-app="feedback"', "✉️", "Send Feedback", "Ideas, questions or something that went wrong") : ""}
         ${A ? row('data-app="privacy"', "🔒", "Privacy", "No account, no tracking: your data stays on this phone") : ""}
         ${A && W.AppUpdate ? row('data-app="whatsnew"', "✨", "What's New", "Notes for recent versions") : ""}
       </div>
-      <div class="iso-card iso-more"><h2>More From One More Tank Studio</h2>
+      ${k ? `<h2 class="k-sect">More From One More Tank Studio</h2><div class="k-group iso-mgrp">
+        <button class="iso-row k-row" id="isosiphon"><img class="ico k-row-av" src="icon-siphon.png" alt=""><span class="nm k-row-main"><span class="k-row-t">Siphon</span><span class="k-row-sub">Aquarium keeper: tanks, water tests and livestock</span></span><span class="iso-vh">, On Google Play</span><span class="chev k-chev" aria-hidden="true">${kic("chev", 20)}</span></button>
+        <button class="iso-row k-row" id="isocorkbark"><img class="ico k-row-av" src="icon-corkbark.png" alt=""><span class="nm k-row-main"><span class="k-row-t">Corkbark</span><span class="k-row-sub">Reptile keeper: feeding, sheds and weights</span></span><span class="soon">Coming Soon</span></button>
+      </div>` : `<div class="iso-card iso-more"><h2>More From One More Tank Studio</h2>
         <button class="iso-row" id="isosiphon"><img class="ico" src="icon-siphon.png" alt=""><span class="nm">Siphon<small>Aquarium keeper: tanks, water tests and livestock</small></span><span class="iso-vh">, On Google Play</span><span class="chev" aria-hidden="true">›</span></button>
         <button class="iso-row" id="isocorkbark"><img class="ico" src="icon-corkbark.png" alt=""><span class="nm">Corkbark<small>Reptile keeper: feeding, sheds and weights</small></span><span class="soon">Coming Soon</span></button>
-      </div>
+      </div>`}
       <div class="iso-ver" id="isover">${esc(info.version || "")}</div>
     </div>`;
   }
@@ -365,7 +504,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     return `<div class="overlay iso-sheet" id="isosheetov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="isosheett"><div class="mhead"><div class="mtitle" id="isosheett" tabindex="-1">What Happened?</div><button class="x" id="isosheetx" aria-label="Close">✕</button></div>
       <div class="muted" style="margin:2px 0 8px">Pick a colony to mist, feed, count, split or note something.</div>
       <div class="iso-chips">${c.live.map((b) => `<button data-open="${esc(b.summary)}">${esc(b.summary)}</button>`).join("")}</div>
-      <div class="iso-btns" style="margin-top:14px"><button class="iso-btn" id="isobuy">🧾 Purchase</button><button class="iso-btn" id="isosale">💵 Sale Or Trade</button><button class="iso-btn" id="isotend" ${st(card).tendingAll ? "disabled" : ""}>💧 Tend All</button><button class="iso-btn" id="isoadd">🌱 Add Species</button><button class="iso-btn" data-isotool="cull">🧮 Cull Or Sell Out</button><button class="iso-btn" data-isotool="split">✂️ Split Into New Bins</button></div>
+      <div class="iso-btns" style="margin-top:14px"><button class="k-btn sec iso-btn" id="isobuy">🧾 Purchase</button><button class="k-btn sec iso-btn" id="isosale">💵 Sale Or Trade</button><button class="k-btn sec iso-btn" id="isotend" ${st(card).tendingAll ? "disabled" : ""}>💧 Tend All</button><button class="k-btn sec iso-btn" id="isoadd">🌱 Add Species</button><button class="k-btn sec iso-btn" data-isotool="cull">🧮 Cull Or Sell Out</button><button class="k-btn sec iso-btn" data-isotool="split">✂️ Split Into New Bins</button></div>
     </div></div>`;
   }
 
@@ -431,6 +570,10 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   function bind(card) {
     const r = card.shadowRoot, s = st(card);
     headLevels(r);
+    // the shared app kit (lib/appkit.js): the card's own popups get its 48px pills (primary / alt = secondary); the class is
+    // added after the draw, so the popup markup (the dashboard card's) stays as it is
+    if (W.APPKIT) r.querySelectorAll(".overlay button.primary").forEach((b) => b.classList.add("k-btn", b.classList.contains("alt") ? "sec" : "pri"));
+    if (W.APPKIT) kitSheets(card, r, s);
     if (ARC.photoTL && r.getElementById("isophsize")) ARC.photoTL.sizeNote(r.getElementById("isophsize")); // (Photo Timeline: what the photos add to a backup)
     // a colony opened from the Log sheet closes the sheet
     if (s.open && s.isoSheet) s.isoSheet = false;
@@ -462,6 +605,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     r.getElementById("isosheetov")?.addEventListener("click", (e) => { if (e.target.id === "isosheetov") closeSheet(); });
     // Purchase / Sale / Tend All / Add from the sheet: the card's own forms (the same state its header buttons set)
     const shut = { isoSheet: false, open: null, editing: null, editLog: null, confirmDel: null };
+    r.getElementById("buyfirst")?.addEventListener("click", () => r.getElementById("buyopen")?.click()); // (an empty Money's Log A Purchase: the page's own Purchase)
     r.getElementById("isobuy")?.addEventListener("click", () => { Object.assign(s, shut, { modal: "buy", bcat: null, bfor: card._soleFor(), bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false }); card._render(); });
     r.getElementById("isosale")?.addEventListener("click", () => { Object.assign(s, shut, { modal: "sale", saleType: "Sold", saleFor: card._soleFor(), saleCat: null, saleWhat: null }); card._render(); });
     r.getElementById("isoadd")?.addEventListener("click", () => { Object.assign(s, shut, { modal: "add" }); card._render(); setTimeout(() => r.getElementById("newname")?.focus(), 50); });
@@ -480,6 +624,18 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     if (X()) X().bind(card);
     if (ARC.ISOLABEL) ARC.ISOLABEL.bind(card); // (🏷️ Label in a colony's footer, and the label sheet)
     r.querySelectorAll("[data-isofilter]").forEach((el) => el.addEventListener("click", () => { s.isoFilter = el.dataset.isofilter; card._render(); }));
+    r.querySelectorAll(".iso-money [data-kmonth]").forEach((el) => el.addEventListener("click", () => {
+      if (el.disabled) return; const nav = !!el.closest(".k-month"), lab = el.getAttribute("aria-label");
+      s.isoMoneyYm = el.dataset.kmonth; card._render();
+      if (nav) r.querySelector(`.iso-money .k-month [aria-label="${lab}"]`)?.focus();
+    }));
+    r.querySelectorAll(".iso-app [data-kview]").forEach((el) => el.addEventListener("click", () => {
+      s.isoView = el.dataset.kview === "cards" ? "tiles" : "list";
+      let ok = true; try { W.localStorage.setItem("isopod/view", s.isoView); } catch (e) { ok = false; }
+      card._render(); r.querySelector(`.iso-app [data-kview="${el.dataset.kview}"]`)?.focus();
+      card._toast(ok ? `✅ Showing Colonies As ${s.isoView === "list" ? "A List" : "Photo Cards"}` : "⚠️ Couldn't Keep That Choice On This Phone");
+    }));
+    r.querySelectorAll("[data-isologf]").forEach((el) => el.addEventListener("click", () => { s.isoLogF = el.dataset.isologf; s.isoLogN = 0; card._render(); r.querySelector(`[data-isologf="${el.dataset.isologf}"]`)?.focus(); }));
     // More From One More Tank Studio
     r.getElementById("isosiphon")?.addEventListener("click", () => {
       try { (W.__openUrl || ((u) => { W.open(u, "_blank", "noopener"); }))(SIPHON_URL); card._toast("Opening Siphon On Google Play…"); }
@@ -508,6 +664,79 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     /*@end-test*/
   }
 
+  // the shared app kit's sheets (lib/appkit.js .k-scrim / .k-sheet / .k-full), added after the draw so the card's popup markup
+  // (the dashboard's) stays as it is: Add A Colony and Edit Bin full screen, every other popup a bottom sheet; the head's title
+  // and ×; Cancel + the primary pill as a sticky footer (Add A Colony gets a Cancel beside Add, as its × does)
+  function kitSheets(card, r, s) {
+    const Kt = K();
+    r.querySelectorAll(".overlay").forEach((ov) => {
+      const m = ov.querySelector(":scope > .modal"); if (!m) return;
+      const detail = ov.id === "ov" && !!s.open && !s.modal && !s.editing && !!m.querySelector(":scope > .quick, :scope > .foot");
+      const full = ov.id === "ov" && (s.modal === "add" || !!s.editing || detail);
+      ov.classList.add("k-scrim"); m.classList.add(full ? "k-full" : "k-sheet");
+      if (detail) { kitDetail(card, r, s, m); return; }
+      const h = m.querySelector(":scope > .mhead"); if (!h) return;
+      h.classList.add("k-sheet-head");
+      const t = h.querySelector(".mtitle"); if (t) t.classList.add("k-sheet-title");
+      const x = h.querySelector(".x"); if (x && !x.classList.contains("k-x")) { x.classList.add("k-x"); x.innerHTML = Kt.icon("close"); }
+      const save = m.querySelector("#edsave, #addgo, #bsave, #ssave");
+      let foot = save && save.parentElement !== m ? save.parentElement : null;
+      if (save && !foot) { foot = document.createElement("div"); foot.className = "row2"; save.before(foot); foot.appendChild(save); }
+      if (save && save.id === "addgo" && foot && !foot.querySelector("#addcancel")) {
+        const c = document.createElement("button"); c.type = "button"; c.id = "addcancel"; c.className = "primary alt k-btn sec"; c.textContent = "Cancel";
+        c.addEventListener("click", () => r.getElementById("close")?.click()); foot.insertBefore(c, save); save.classList.remove("wide");
+      }
+      if (foot && foot.querySelectorAll("button").length >= 2 && foot.querySelectorAll("button").length <= 3) foot.classList.add("k-sheet-foot");
+      // Search with no results: the kit's empty state, with Clear Search (step 11)
+      const none = [...m.querySelectorAll(":scope > .muted")].find((e) => /^Nothing Found For /.test(e.textContent));
+      if (none) {
+        const q = none.textContent.replace(/^Nothing Found For /, ""), box = document.createElement("div");
+        box.innerHTML = Kt.empty({ pic: Kt.icon("search", 36), title: "No Matches", text: `Nothing matches ${esc(q)}. Try fewer words or another name.`, acts: `<button class="k-btn pri" type="button" data-ksqclear="1">Clear Search</button>`, tag: "div" });
+        none.replaceWith(box.firstElementChild);
+        m.querySelector("[data-ksqclear]").addEventListener("click", () => { const i = r.getElementById("sq"); if (!i) return; i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); i.focus(); });
+      }
+    });
+  }
+  // a colony's page with the shared app kit (step 10): the card's popup (the dashboard's markup) becomes the kit's detail page
+  // after the draw, as Siphon's tank and Corkbark's animal: the bar (← back, the name, Share Colony and Edit as round icon
+  // buttons), a hero (its photo wide above, else its emoji; the name, the species and count, the status line), the quick
+  // buttons as one row of pills, the sections as kit headings and groups of key / value rows, the footer's links as pills
+  function kitDetail(card, r, s, m) {
+    const Kt = K(); if (!Kt || m.dataset.kdetail === s.open) return;
+    m.dataset.kdetail = s.open; m.classList.add("k-detail");
+    const h = m.querySelector(":scope > .mhead");
+    if (h) {
+      h.classList.add("k-sheet-head", "k-dhead");
+      const t = h.querySelector(".mtitle"); if (t) { t.classList.add("k-sheet-title"); t.textContent = s.open; }
+      const x = h.querySelector(".x"); if (x) { x.classList.add("k-x"); x.innerHTML = Kt.icon("back"); x.setAttribute("aria-label", "Back"); }
+      const proxy = (sel, icon, label) => { const src = m.querySelector(sel); if (!src) return; const b = document.createElement("button"); b.type = "button"; b.className = "k-hbtn"; b.setAttribute("aria-label", label); b.innerHTML = Kt.icon(icon); b.addEventListener("click", () => src.click()); h.appendChild(b); };
+      const share = [...m.querySelectorAll("button")].find((b) => /Share Colony/.test(b.textContent));
+      if (share) { if (!share.id) share.dataset.kshare = "1"; proxy(share.id ? `#${share.id}` : "[data-kshare]", "share", `Share ${s.open}`); }
+      proxy("#editbtn", "edit", `Edit ${s.open}`);
+    }
+    const b = (card._model().bins || []).find((x) => x.summary === s.open);
+    let x = { emo: "🪲", stat: "", lv: "", n: null };
+    if (b) { try { const wb = weekBounds(); x = kBin(card, b, wb[0], wb[1]); } catch (e) { /* the popup still works without the hero's words */ } }
+    const sub0 = m.querySelector(":scope > .msub"), sub = [sub0 ? sub0.textContent.trim() : "", x.n != null ? `~${x.n.toLocaleString("en-US")}` : ""].filter(Boolean).join(" · ");
+    if (sub0) sub0.hidden = true;
+    const hero = document.createElement("div");
+    hero.innerHTML = Kt.hero({ av: esc(x.emo), title: esc(s.open), sub: esc(sub), status: esc(x.stat), lv: x.lv || (x.stat ? "ok" : ""), tag: "div", attrs: 'aria-hidden="true"' });
+    const hEl = hero.firstElementChild;
+    const ph = m.querySelector(".phthumb.phbanner");
+    if (h) h.after(hEl); else m.prepend(hEl);
+    if (ph) { ph.classList.add("k-hero-ph"); hEl.before(ph); }
+    m.querySelectorAll(":scope > .quick").forEach((q) => { q.classList.add("k-pills"); q.setAttribute("role", "group"); q.setAttribute("aria-label", "Log Something"); q.querySelectorAll(":scope > button").forEach((bt) => bt.classList.add("k-pill")); hEl.after(q); });
+    m.querySelectorAll(".sect").forEach((e) => { if (!e.closest(".k-group")) e.classList.add("k-sect"); });
+    // (each run of key / value rows: one kit group)
+    m.querySelectorAll(".kv").forEach((kv) => {
+      if (kv.closest(".k-group") && !kv.parentElement.dataset.krun) return;
+      const prev = kv.previousElementSibling;
+      if (prev && prev.dataset.krun) { prev.appendChild(kv); kv.classList.add("k-kv"); return; }
+      const g = document.createElement("div"); g.className = "k-group"; g.dataset.krun = "1"; kv.before(g); g.appendChild(kv); kv.classList.add("k-kv");
+    });
+    const foot = m.querySelector(":scope > .foot");
+    if (foot) { foot.classList.add("k-dfoot"); foot.querySelectorAll(":scope > button").forEach((bt) => bt.classList.add("k-btn", "sec")); }
+  }
   // an entry edited in the Log tab (not in a popup, so the card's own check doesn't see it): leaving it says so if anything typed is dropped
   function editTyped(card) {
     const box = card.shadowRoot.querySelector(".logedit");

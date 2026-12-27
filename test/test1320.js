@@ -49,6 +49,7 @@ const JPG = path.join(__dirname, "..", "store", "photos", fs.readdirSync(path.jo
       assert.strictEqual(await count(key), before + 1, `${name}: one photo more`);
       await h.wait(200);
     };
+    await p.evaluate(() => localStorage.setItem("fishroom/pref.tankView", "list")); // (the rows: the shared kit's List view)
     await p.click("#nav_tanks"); await h.wait(400);
     const T = await inCard((c) => c._model().tanks.filter((t) => !t.archived).map((t) => ({ id: t.id, uid: t.uid, name: t.name, rows: (t.livestock || []).length })));
     const t0 = T[0], t1 = T.find((t) => t.rows && t.id !== t0.id) || T[1];

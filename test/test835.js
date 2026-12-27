@@ -20,6 +20,7 @@ function bundle() {
   fs.rmSync(path.join(d, "card"), { recursive: true, force: true });
   fs.mkdirSync(path.join(d, "card"));
   for (const f of CARD) fs.copyFileSync(path.join(ROOT, "cards", f), path.join(d, "card", f));
+  fs.copyFileSync(path.join(ROOT, "apps/shared/appkit.js"), path.join(d, "card", "appkit.js")); // (as app/scripts/copy-card.js)
   return d;
 }
 

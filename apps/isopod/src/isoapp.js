@@ -43,14 +43,20 @@
   function hideToast() { clearTimeout(toastTimer); $("toast").classList.add("hidden"); fitToast(); }
   // (as Siphon: popups and sheets end above the toast, however tall it is, and the Log button rises over it)
   function fitToast() {
-    const t = $("toast"), shown = !t.classList.contains("hidden");
+    // (the shared kit's .k-toast: just above + Log; with a sheet, a card popup or the Pet Sitter Sheet open it stays at the
+    // very bottom, .k-low, and those end above it)
+    const t = $("toast"), sr = card && card.shadowRoot;
+    const low = !$("appsheet").classList.contains("hidden") || document.documentElement.classList.contains("sitter-open") || !!(sr && sr.querySelector('.overlay, [role="dialog"][aria-modal="true"]'));
+    t.classList.toggle("k-low", low);
+    const shown = !t.classList.contains("hidden");
     const h = shown ? Math.max(0, Math.ceil(window.innerHeight - t.getBoundingClientRect().top) + 8) : 0;
-    const lift = shown ? Math.ceil(t.getBoundingClientRect().height) + 8 : 0;
+    const lift = shown && low ? Math.ceil(t.getBoundingClientRect().height) + 8 : 0;
     for (const el of [card, document.documentElement]) if (el) { el.style.setProperty("--arc-overlay-bottom", `${h}px`); el.style.setProperty("--toastlift", `${lift}px`); }
   }
   // a tap on the message (not its Undo) puts it away
   $("toast").addEventListener("click", (e) => { if (e.target !== $("toastact") && e.target !== $("toastact2")) hideToast(); });
   window.addEventListener("resize", () => fitToast());
+  if (window.MutationObserver) new MutationObserver(() => fitToast()).observe($("appsheet"), { attributes: true, attributeFilter: ["class"] }); // (the app's own sheets too)
   document.addEventListener("hass-notification", (e) => toast(e.detail || {}));
 
   // ---------- Pro: the free-tier gate, in this one place ----------
@@ -765,6 +771,7 @@
         if (t) { if (t.tagName === "H1" && !t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1"); try { t.focus({ preventScroll: true }); } catch (e) { /* nothing */ } }
       }
       wasOpen = !!dlg;
+      fitToast(); // (a popup opening or closing moves the toast: .k-low)
     };
     const watch = () => { if (card.shadowRoot) new MutationObserver(trap).observe(card.shadowRoot, { childList: true, subtree: true }); else setTimeout(watch, 50); };
     watch();
@@ -772,6 +779,7 @@
     guardCard(card);
     $("host").appendChild(card);
     card.hass = local.hass;
+    if (window.APPKIT && card.shadowRoot) window.APPKIT.mount(card.shadowRoot); // (the shared app kit: apps/shared/appkit.js)
     fitToast();
     $("boot").classList.add("hidden");
     widgetSoon(); remSoon(); weeklyReset();

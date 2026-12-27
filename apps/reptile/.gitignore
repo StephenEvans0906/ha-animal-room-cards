@@ -10,3 +10,5 @@ www/importer.js
 www/link.js
 # copied from ../../app/www/appupdate.js by scripts/configure.js (store updates and What's New)
 www/appupdate.js
+# copied from ../shared/appkit.js by scripts/configure.js (the shared app kit)
+www/appkit.js

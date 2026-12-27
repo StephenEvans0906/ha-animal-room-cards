@@ -55,13 +55,19 @@
   // ---------- the Colony Tools menu (Colonies' ⋯ button) ----------
   function toolsHtml(card) {
     const s = card._state, n = liveBins(card).length, list = s.isoView === "list";
+    // (with the shared app kit: kit rows in one group, as Corkbark's ⋮ More Options)
+    const K = window.APPKIT;
+    if (K) {
+      const krow = (attrs, icon, title, sub, dis) => `<button class="iso-tool k-row" ${attrs} ${dis ? "disabled" : ""}><span class="k-row-av" aria-hidden="true">${icon}</span><span class="k-row-main"><span class="k-row-t">${esc(title)}</span><span class="k-row-sub">${esc(sub)}</span></span><span class="k-chev" aria-hidden="true">${K.icon("chev", 20)}</span></button>`;
+      return wrap("isotools", "Colony Tools", `<div class="iso-more k-group">${krow('data-isotool="bulk"', "📦", "Add Several Bins", "A new species or line in numbered bins, all at once")}${krow('data-isotool="split"', "✂️", "Split Into New Bins", n ? "Move part of a colony into one or more new bins" : "Add a colony first", !n)}${krow('data-isotool="cull"', "🧮", "Cull Or Sell Out", n ? "Take some or all out of a colony: sold, culled, given away or lost" : "Add a colony first", !n)}${krow('data-isotool="sales"', "🧾", "Sales Log", "Every sale and trade, with totals and top buyers")}${krow('id="isoview"', list ? "▦" : "☰", list ? "Show As Photo Cards" : "Show As A List", list ? "Big cards with each colony's photo" : "A compact list grouped by species, for big collections")}</div>`);
+    }
     const row = (tool, icon, title, sub, dis) => `<button class="iso-row iso-tool" data-isotool="${tool}" ${dis ? "disabled" : ""}><span aria-hidden="true">${icon}</span><span class="nm">${esc(title)}<small>${esc(sub)}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
     return wrap("isotools", "Colony Tools", `<div class="iso-more">
       ${row("bulk", "📦", "Add Several Bins", "A new species or line in numbered bins, all at once")}
       ${row("split", "✂️", "Split Into New Bins", n ? "Move part of a colony into one or more new bins" : "Add a colony first", !n)}
       ${row("cull", "🧮", "Cull Or Sell Out", n ? "Take some or all out of a colony: sold, culled, given away or lost" : "Add a colony first", !n)}
       ${row("sales", "🧾", "Sales Log", "Every sale and trade, with totals and top buyers")}
-      <button class="iso-row iso-tool" id="isoview"><span aria-hidden="true">${list ? "▦" : "☰"}</span><span class="nm">${list ? "Show As Tiles" : "Show As A List"}<small>${list ? "Big tiles with photos" : "A compact list grouped by species, for big collections"}</small></span><span class="chev" aria-hidden="true">›</span></button>
+      <button class="iso-row iso-tool" id="isoview"><span aria-hidden="true">${list ? "▦" : "☰"}</span><span class="nm">${list ? "Show As Photo Cards" : "Show As A List"}<small>${list ? "Big cards with each colony's photo" : "A compact list grouped by species, for big collections"}</small></span><span class="chev" aria-hidden="true">›</span></button>
     </div>`);
   }
 
@@ -198,7 +204,7 @@
       <label>Colony<select id="cu_bin">${binOpts(card, b.summary)}</select></label>
       <div class="muted" style="margin:-2px 0 8px">${c.n != null ? `About ${fmtN(c.n)} In ${esc(b.summary)} Now` : `${esc(b.summary)} Isn't Counted Yet, So Its Count Won't Change`}</div>
       <div class="iso-chips" role="radiogroup" aria-label="What Happened">${WHY.map(([k, ic, t]) => `<button role="radio" aria-checked="${k === why}" class="${k === why ? "on" : ""}" data-cuwhy="${k}">${ic} ${t}</button>`).join("")}</div>
-      <div class="row2" style="margin-top:8px"><label>How Many<input id="cu_qty" inputmode="numeric" placeholder="10" value="${esc(f.qty || "")}"></label>${c.n != null ? `<button class="iso-btn" id="cu_all" style="align-self:end">All ${fmtN(c.n)}</button>` : "<span></span>"}</div>
+      <div class="row2" style="margin-top:8px"><label>How Many<input id="cu_qty" inputmode="numeric" placeholder="10" value="${esc(f.qty || "")}"></label>${c.n != null ? `<button class="k-btn sec iso-btn" id="cu_all" style="align-self:end">All ${fmtN(c.n)}</button>` : "<span></span>"}</div>
       ${why === "Sold" ? `<div class="row2"><label>Total Price $ (Optional)<input id="cu_price" inputmode="decimal" placeholder="35" value="${esc(f.price || "")}"></label><label>Buyer (Optional)<input id="cu_who" maxlength="60" placeholder="Local Expo" value="${esc(f.who || "")}"></label></div><div class="muted small" id="cu_each" aria-live="polite">${esc(cullEach(f.qty, f.price))}</div>` : ""}
       ${why === "Gave Away" ? `<label>To (Optional)<input id="cu_who" maxlength="60" placeholder="A Friend" value="${esc(f.who || "")}"></label>` : ""}
       <label>Note (Optional)<input id="cu_note" maxlength="120" placeholder="${why === "Culled" ? "Off-Color, Small" : "Optional"}" value="${esc(f.note || "")}"></label>
@@ -309,8 +315,8 @@
         ${topSp.length > 1 ? `<div class="sect2">Best Sellers</div>${topSp.map((x) => `<div class="iso-row"><span class="nm">${esc(x.name)}</span><b>${fmtN(x.qty)} Sold</b></div>`).join("")}` : ""}
         <div class="sect2">${yr === "all" ? "All Sales" : `Sales In ${yr}`}</div>
         ${rows.slice(0, n).map((p) => SELL() && p.item && p.item.uid ? SELL().saleRowHtml(p) : `<div class="iso-row"><span class="nm">${esc(p.species || p.what || "General")}${p.event === "Traded" ? " · Trade" : ""}<small>${esc([p.date ? (ARC.prettyIn ? ARC.prettyIn(p.date) : pretty(p.date)) : "", p.qty ? `${fmtN(p.qty)} ${p.event === "Traded" ? "Traded" : "Sold"}` : "", p.buyer ? `To ${p.buyer}` : ""].filter(Boolean).join(" · "))}</small></span><b class="${p.noPrice ? "" : "pos"}">${p.event === "Traded" && !(+p.price) ? "Trade" : p.noPrice ? "No Price" : !(+p.price) ? "Free" : esc(money(+p.price || 0))}</b></div>`).join("")}
-        ${rows.length > n ? `<button class="iso-btn wide" id="isosalesmore">Show More (${rows.length - n} Older)</button>` : ""}
-        <div class="iso-btns" style="margin-top:12px"><button class="iso-btn" id="isosalescsv">⬇️ Export Money CSV</button><button class="iso-btn" id="isosalesmoney">💰 Open Money</button></div>`;
+        ${rows.length > n ? `<button class="k-btn sec iso-btn wide" id="isosalesmore">Show More (${rows.length - n} Older)</button>` : ""}
+        <div class="iso-btns" style="margin-top:12px"><button class="k-btn sec iso-btn" id="isosalescsv">⬇️ Export Money CSV</button><button class="k-btn sec iso-btn" id="isosalesmoney">💰 Open Money</button></div>`;
     return wrap("isosales", "Sales Log", body);
   }
 

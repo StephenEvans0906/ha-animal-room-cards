@@ -21,17 +21,16 @@ try { ({ chromium } = require("playwright")); S = require("../scripts/store-shot
     const p = h.page, R = (sel) => p.locator("fish-room-card").locator(sel);
     await p.click("#nav_tanks"); await h.wait(500);
     // the brand
-    const brand = await p.evaluate(() => { const t = document.querySelector("fish-room-card").shadowRoot.getElementById("apptitle"); return { text: t.textContent, mark: !!t.querySelector("svg.mark[aria-hidden=true]"), w: t.querySelector("svg.mark").getBoundingClientRect().width }; });
-    assert.strictEqual(brand.text, "Siphon: Tanks"); assert.ok(brand.mark && brand.w >= 28 && brand.w <= 32, `the mark, ~30px (${brand.w})`);
-    // filter chips keep their scroll
+    // (the shared app kit's header, test3413: the mark is the bar's 36px logo, beside the title)
+    const brand = await p.evaluate(() => { const t = document.querySelector("fish-room-card").shadowRoot.getElementById("apptitle"), m = t.closest(".appbar").querySelector("svg.mark"); return { text: t.textContent, mark: !!(m && m.getAttribute("aria-hidden") === "true"), w: m.getBoundingClientRect().width }; });
+    assert.strictEqual(brand.text, "Siphon: Tanks"); assert.ok(brand.mark && brand.w >= 28 && brand.w <= 36, `the mark, 30-36px (${brand.w})`);
+    // filter chips: the shared kit's chips wrap onto more lines (apps/shared/appkit.js .k-chips), so every one shows at 360 wide
     const f = await p.evaluate(async () => {
       const R = document.querySelector("fish-room-card").shadowRoot, row = R.querySelector(".filters");
-      row.scrollLeft = 60; const was = row.scrollLeft;
-      row.querySelectorAll("[data-appgroup]")[2].click(); await new Promise((r) => setTimeout(r, 300));
-      const row2 = R.querySelector(".filters"); return { was, now: row2.scrollLeft, same: row2 !== row };
+      const chips = [...row.querySelectorAll("[data-appgroup]")], rr = row.getBoundingClientRect();
+      return { fits: row.scrollWidth <= row.clientWidth + 1, inside: chips.every((c) => { const b = c.getBoundingClientRect(); return b.left >= rr.left - 1 && b.right <= rr.right + 1; }), lines: new Set(chips.map((c) => Math.round(c.getBoundingClientRect().top))).size };
     });
-    assert.ok(f.was > 0, "the filter row scrolls at 360 wide");
-    assert.ok(f.same && Math.abs(f.now - f.was) <= 1, `the filter row, redrawn, keeps its place (${f.was} -> ${f.now})`);
+    assert.ok(f.fits && f.inside && f.lines >= 2, `the filter row wraps at 360 wide, every chip in view (${JSON.stringify(f)})`);
     await p.evaluate(() => document.querySelector("fish-room-card").shadowRoot.querySelector('[data-appgroup="all"]').click()); await h.wait(300);
     // the Log sheet's tank chips
     await R("#appfab").click(); await h.wait(500);

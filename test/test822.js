@@ -17,7 +17,10 @@ rig("test822", COVER, async (open) => {
   await h.until(() => document.getElementById("appnav").getBoundingClientRect().height === innerHeight, null, "rail");
   await h.wait(300);
   const now = await h.ev((name) => { const R = document.querySelector("fish-room-card").shadowRoot, c = [...R.querySelectorAll(".tcw, .trw")].find((e) => e.textContent.trim().startsWith(name)); return c.getBoundingClientRect().top; }, pick.name);
-  assert.ok(Math.abs(now - pick.top) < 30, `the same card stays at the top after unfolding (${pick.top} → ${now})`);
+  // (or as near as the page goes: unfolded, the shared kit's filter chips take one line instead of two, and the list may
+  // end before that card can reach the top)
+  const end = await h.ev(() => Math.abs(scrollY - (document.documentElement.scrollHeight - innerHeight)) <= 1);
+  assert.ok(Math.abs(now - pick.top) < 30 || (end && now < pick.top), `the same card stays at the top after unfolding (${pick.top} → ${now}${end ? ", the page at its end" : ""})`);
   let n = await h.nav(); assert.ok(n.navh === 0 && n.w < 100, "unfolded: the rail");
   // a tank page and the Log sheet, then unfold
   await p.setViewportSize(COVER); await h.wait(300);

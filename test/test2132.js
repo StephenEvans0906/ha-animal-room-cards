@@ -11,7 +11,7 @@ const { boot, sleep } = require("./reptile-app-rig.js");
   const { w, $, $$, click, fill, toast, R, setNow } = T;
   const a = (n) => R.model.animals.find((x) => x.name === n);
   const page = async (n, tab) => { await click('[data-act="tab"][data-t="animals"]'); await click(`[data-act="animal"][data-id="${a(n).id}"]`); if (tab) await click(`[data-act="atab"][data-t="${tab}"]`); };
-  const kv = () => { const s = [...$("main .kv").children].map((x) => x.textContent); const o = {}; for (let i = 0; i < s.length; i += 2) o[s[i]] = s[i + 1]; return o; };
+  const kv = () => { const s = [...$("main .kv").children].flatMap((x) => (x.classList.contains("k-kv") ? [...x.children] : [x])).map((x) => x.textContent); /* (the kit's key / value rows: one .k-kv per pair) */ const o = {}; for (let i = 0; i < s.length; i += 2) o[s[i]] = s[i + 1]; return o; };
   await T.addAnimal("Biscuit", { a_acq: "2025-10-01" });
   await T.addAnimal("Mango");
   await page("Biscuit", "details");

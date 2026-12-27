@@ -28,7 +28,7 @@ rig("test821", { width: 880, height: 720 }, async (open) => {
     await h.until(() => /Guppy Tank/.test(document.querySelector("fish-room-card").shadowRoot.querySelector("#mtitle").textContent), null, "another tank from the list");
     await h.page.click("#nav_today"); await h.until(() => { const R = document.querySelector("fish-room-card").shadowRoot; return !R.querySelector("#ov .tpage") && !!R.querySelector("#today"); }, null, "rail → Today");
     // Today's header over its list
-    const lt = await h.box(".lt h1"), pg = await h.box("#today");
+    const lt = await h.box(".lt h1, .lt.kdate .d"), pg = await h.box("#today"); // (the shared kit's header: Today's title is in the bar, its date over the list)
     assert.ok(lt.x - pg.x >= 0 && lt.x - pg.x <= 40, `${tag}: Today's title lines up with its list (${lt.x} vs ${pg.x})`);
     // the Log sheet: a centered dialog
     await h.R("#appfab").click(); await h.until(() => !!document.querySelector("fish-room-card").shadowRoot.querySelector("#sheetov .modal"), null, "sheet");

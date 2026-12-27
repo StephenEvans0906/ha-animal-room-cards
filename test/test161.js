@@ -21,7 +21,7 @@ const seed = JSON.parse(seedText);
     await page.reload(); await h.wait(600);
     // a tank first, as on the emulator (so the import says Replace Everything)
     await h.R("#firsttank").click(); await h.wait(300);
-    await h.R("#ed_name").fill("Living Room Tank"); await h.R("#edsave2").click(); await h.wait(600);
+    await h.R("#ed_name").fill("Living Room Tank"); await h.R("#edsave").click(); await h.wait(600);
     assert.match(await h.toast(), /✅ Added Living Room Tank/);
     await h.wait(800);
     if (await page.isVisible("text=Skip")) await page.click("text=Skip"); // Quick Tips, as on the emulator
