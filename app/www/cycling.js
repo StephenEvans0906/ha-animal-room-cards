@@ -79,7 +79,9 @@
   const testsOf = (t) => (t.logs || []).map((l) => l && l._d).filter((x) => x && x.type === "test" && isDate(x.date)).map((x) => ({ date: x.date, nh3: x.p_nh3, no2: x.p_no2, no3: x.p_no3 }));
   const can = (t) => t && !t.broken && !t.archived && t.uid && t.id;
   const NEW_DAYS = 120;
-  const recent = (t) => !isDate(t.started) || between(t.started, today()) <= NEW_DAYS
+  // (a Started that isn't a day, "Since 2019", counts from the day the card reads it as, t._from; none at all: new; R8)
+  const startOf = (t) => (isDate(t.started) ? t.started : isDate(t._from) ? t._from : "");
+  const recent = (t) => !startOf(t) || between(startOf(t), today()) <= NEW_DAYS
     || testsOf(t).some((x) => between(x.date, today()) <= 30 && ((num(x.nh3) || 0) >= ZERO || (num(x.no2) || 0) >= ZERO));
   const stageOf = (card, t, r) => stage(testsOf(t), isDate(r && r.since) ? r.since : "", today());
 

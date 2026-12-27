@@ -158,8 +158,7 @@ const tankOf = (eq, more = {}) => rec("Planted", { id: "pl", name: "Planted", gr
   {
     const h = await boot({ tanks: [tankOf([{ name: "Heater", kind: "heater", last: "2026-12-19" }])] });
     await open(h);
-    assert.strictEqual(gearLine(h, "Heater"), "Checked 3d Ago ✓ Checked");
-    assert.ok(/Heater · No Schedule/.test(sq(gearRow(h, "Heater").firstElementChild.textContent)));
+    assert.strictEqual(gearLine(h, "Heater"), "Checked 3d Ago No Schedule ✓ Checked"); // ("No Schedule" under the big line, R8)
     h.$("editbtn").click(); await tick();
     editRow(h, "Heater").querySelector(".r-last").value = "2026-12-23";
     h.$("edsave").click(); await tick(200);

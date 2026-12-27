@@ -32,6 +32,9 @@ const agoT = (s) => ago(s).replace(/(^|\s)([a-z])/g, (m, sp, c) => sp + c.toUppe
 const DUE_SOON = 3;
 const dueSay = (left) => (left < 0 ? `Overdue ${-left}d` : left === 0 ? "Due Today" : `Due In ${left}d`);
 const dueCls = (left) => (left == null ? "" : left < 0 ? "neg" : left <= DUE_SOON ? "warnc" : "");
+// (on a Pet Sitter trip, sit: a job due now says "With The Sitter", not colored; R8)
+const dueSayS = (left, sit) => (sit && left != null && left <= 0 ? "With The Sitter" : dueSay(left));
+const dueClsS = (left, sit) => (sit && left != null && left <= 0 ? "" : dueCls(left));
 const everyTxt = (n) => `Every ${n} Day${+n === 1 ? "" : "s"}`;
 // a piece's clean stamp, fat["equipmentList:<name>"], found whatever the name's capitals (Edit Tank saves names
 // capitalized, so "Sponge filter" becomes "Sponge Filter" on the next save; an older stamp still counts)
@@ -240,9 +243,15 @@ const keepHidden = (out, rawArr, hidden) => {
   (Array.isArray(rawArr) ? rawArr : []).forEach((x, i) => { if (!hidden(x)) return; let at = res.findIndex(([, ri]) => ri != null && ri > i); if (at < 0) at = res.length; res.splice(at, 0, [x, i]); });
   return res.map(([x]) => x);
 };
+// (a month: "2024-12", "12/2024", "Dec 2024", "December 2024", "Nov '24" count from its 1st; years only: the earliest one's
+// Jan 1, "2024-2025" too; R8)
+const START_MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const startApprox = (s) => {
-  const m = /^((?:19|20)\d{2})-(0?[1-9]|1[0-2])$/.exec(s.trim()), ys = s.match(/(?<!\d)(?:19|20)\d{2}(?!\d)/g);
-  const d = m ? `${m[1]}-${m[2].padStart(2, "0")}-01` : ys && ys.length === 1 ? `${ys[0]}-01-01` : "";
+  const x = s.trim(), m = /^((?:19|20)\d{2})-(0?[1-9]|1[0-2])$/.exec(x), m2 = /^(0?[1-9]|1[0-2])\/((?:19|20)\d{2})$/.exec(x);
+  const m3 = /^([a-z]{3})[a-z]*\.?,?\s+(?:'|’)?(\d{2}|(?:19|20)\d{2})$/i.exec(x), mi = m3 ? START_MON.indexOf(m3[1].toLowerCase()) : -1;
+  const ys = (x.match(/(?<!\d)(?:19|20)\d{2}(?!\d)/g) || []).sort();
+  const ym = m ? [m[1], m[2]] : m2 ? [m2[2], m2[1]] : mi >= 0 ? [m3[2].length === 2 ? `20${m3[2]}` : m3[2], String(mi + 1)] : null;
+  const d = ym ? `${ym[0]}-${ym[1].padStart(2, "0")}-01` : ys.length ? `${ys[0]}-01-01` : "";
   return d && realDate(d) && d >= "1990-01-01" && d <= todayStr() ? d : "";
 };
 const cleanTank = (raw, summary) => {
@@ -540,7 +549,7 @@ const SEASON = (() => {
   const offTxt = (r, today) => (runs(r, today) ? "" : `Off Season · Back In ${MONTHS[mon(nextOn(r, today)) - 1]}`);
   return { MON, MONTHS, clean, of, runs, every, nextOn, runStart, next, monthsTxt, txt, offTxt };
 })();
-window.ARC.SEASON = SEASON;
+window.ARC.SEASON = SEASON; window.ARC.oldDays = oldDays; // (the Siphon sync's cleaner reads schedules with it, R8)
 // Maintenance Days (free; the Siphon app's More → Maintenance Days; tests 2900-2929): weekdays the keeper does tank work
 // on ({days: ISO weekdays 1-7, Mon = 1; mode: earlier | closest | later}). Jobs keep their intervals; only where a due
 // date lands moves onto one of those days. The due date is always worked out first from the day the job was really done
@@ -1289,6 +1298,9 @@ class FishRoomCard extends RoomCardBase {
   // days for the Tanks list, a tank page, Today, the widget, phone reminders and Room Equipment (t: the tank, null for
   // Room Equipment), so the app's Away Dates (app/www/away.js) can leave trip days out of all of them at once.
   _lateDays(t, next, on = todayStr()) { return realDate(next) && realDate(on) && next < on ? daysBetween(next, on) : 0; }
+  // a Pet Sitter trip on today for this tank (t null: a Whole Room trip, for Room Equipment); the app's Away Dates hook it, the
+  // dashboard has none. A job due now on a trip day says "With The Sitter", not colored (AGENTS.md item 10; R8 13)
+  _awaySitter(t) { return false; }
   // What's due on each of the coming days (for the app's phone reminders): same rules and wording as the header summary.
   // Overdue things keep counting; supplies low only on today's entry. Returns [{ date, text }], only days with something due.
   dueSchedule(days = 14) {
@@ -3610,12 +3622,16 @@ class FishRoomCard extends RoomCardBase {
         // a custom value already saved under this name keeps its key (its past test results use it)
         // (or the row's own saved key, "ph2", while its name is unchanged: R7)
         const rawW = Array.isArray(rawT.waterParams) ? rawT.waterParams : [], own = row.dataset.ri !== "" ? rawW[+row.dataset.ri] : null;
-        const had = (own && typeof own.k === "string" && own.k && !WP[own.k] && txt(own.name) === name ? own : null) || rawW.find((x) => x && x.name === name && /^c_/.test(String(x.k)));
+        // (renamed here, R8: the row keeps its own key too, so its readings stay with it; a custom value already saved under the
+        // new name on another row keeps that row's key, so two rows never share one)
+        const byName = rawW.find((x) => x && x.name === name && /^c_/.test(String(x.k)));
+        const had = (own && typeof own.k === "string" && own.k && !WP[own.k] && (txt(own.name) === name || !byName || byName === own) && !row.dataset.fresh ? own : null) || byName;
         p = { k: had ? had.k : customKey(name), name, unit: rv(row, "r-cunit") };
       } else p = { k: k0 };
       const nm = wpName(p);
       // the row's saved values (by its key, or a custom value's name), kept for each box left as drawn (test3155)
       const rawP = t && !row.dataset.fresh && untouched(row.querySelector(".r-k")) ? (Array.isArray(rawT.waterParams) ? rawT.waterParams : []).find((x) => x && x.k === p.k) : null;
+      if (rawP && k0 === "custom" && untouched(row.querySelector(".r-cunit"))) { if (rawP.unit !== undefined) p.unit = rawP.unit; else delete p.unit; } // (the unit as saved, R8)
       for (const [txtV, w] of [[lo, "Min"], [hi, "Max"]]) {
         const kk = w === "Min" ? "lo" : "hi";
         if (rawP && untouched(row.querySelector(`.r-${kk}`))) { if (rawP[kk] !== undefined) p[kk] = rawP[kk]; continue; }
@@ -3655,8 +3671,11 @@ class FishRoomCard extends RoomCardBase {
       const amt0 = rawD && untouched(row.querySelector(".r-amt")), ev0 = rawD && untouched(row.querySelector(".r-every"));
       const a = amt0 ? { v: null } : readNum(amt, "pos", `Dose Amount For ${what}`); if (bad(a)) return;
       const ev = ev0 ? { v: null } : readNum(rv(row, "r-every"), "days", `Every (Days) For ${what}`); if (bad(ev)) return;
-      const was = (Array.isArray(rawT.doses) ? rawT.doses : []).find((x) => x && x.rate && nameKey(x.what) === nameKey(what)); // a rate saved by Calculators stays
-      doses.push([{ what, ...(amt0 ? (rawD.amount !== undefined ? { amount: rawD.amount } : {}) : a.v != null ? { amount: a.v } : {}), unit: rv(row, "r-unit"), ...(ev0 ? (rawD.every !== undefined ? { every: rawD.every } : {}) : ev.v ? { every: ev.v } : {}), ...(was ? { rate: was.rate } : {}) }, ri]);
+      // a rate saved by Calculators stays (the row's own, also when it is renamed here; else one saved under this name)
+      const was = (rawD && rawD.rate ? rawD : null) || (Array.isArray(rawT.doses) ? rawT.doses : []).find((x) => x && x.rate && nameKey(x.what) === nameKey(what));
+      // renamed here (R8): its Dose entries and its Seasonal Schedules rule follow in the same save (where the fish rules run here)
+      const renD = rawD && txt(rawD.what).trim() && nameKey(rawD.what) !== nameKey(what) && this._hass && (this._hass.local || this._fishLocal("fish_tank_update")) ? { renamedFrom: txt(rawD.what) } : {};
+      doses.push([{ what, ...(amt0 ? (rawD.amount !== undefined ? { amount: rawD.amount } : {}) : a.v != null ? { amount: a.v } : {}), unit: rv(row, "r-unit"), ...(ev0 ? (rawD.every !== undefined ? { every: rawD.every } : {}) : ev.v ? { every: ev.v } : {}), ...(was ? { rate: was.rate } : {}), ...renD }, ri]);
     }
     // a saved dose row with no product (the form can't show it) is kept where it was (R7)
     fields.doses = t ? keepHidden(doses, rawT.doses, (x) => !(x && typeof x === "object" && txt(x.what).trim())) : doses.map(([x]) => x);
@@ -4466,7 +4485,8 @@ class FishRoomCard extends RoomCardBase {
     const raw = this._spRaw(t.uid), before = raw.seasons && typeof raw.seasons === "object" ? raw.seasons : null;
     const next = { ...(before || {}) }; if (rule) next[key] = rule; else delete next[key];
     const label = (this._seKeys(t).find((k) => k[0] === key) || [key, "Schedule"])[1];
-    if (JSON.stringify(before && before[key] || null) === JSON.stringify(rule)) { this._toast("No Changes"); s.seKey = null; this._render(); return false; }
+    // (a rule saved in another shape, months as text or out of order, all 12 months, "10" days, that means the same: No Changes, R8)
+    if (JSON.stringify(SEASON.clean(before && before[key])) === JSON.stringify(rule || null)) { this._toast("No Changes"); s.seKey = null; this._render(); return false; }
     s.busy = "seasons"; this._render();
     const res = await this._script("fish_tank_update", { tank: t.id, changes: { seasons: Object.keys(next).length ? next : null } });
     s.busy = null;
@@ -5638,6 +5658,7 @@ class FishRoomCard extends RoomCardBase {
     if (!it) { this._refuse("That Tank Is Gone"); return null; }
     return { T, raw: parse(it.description) };
   }
+  // @lazy extras (dashboard bundle: fetched on first use, build/build.js; the Calculators saves, only with Calculators open)
   // a tank save with its own Undo (puts back exactly what this save changed, unless it was changed again since)
   async _calcTankSave(T, changes, before, okMsg, undoName) {
     const s = this._state; if (s.busy) { this._toast("⚠️ Still Saving. Try Again In A Moment"); return false; }
@@ -5693,6 +5714,7 @@ class FishRoomCard extends RoomCardBase {
     const ok = await this._calcTankSave(T, changes, before, `✅ Saved To ${T.name}: ${ch.size}`, "Size");
     if (ok) { Object.assign(this._state.calc.v, { cx_vol: String(vol), cx_volu: u.rd.calcUnit }); this._skipIds = /^c[xu]_/; this._render(); }
   }
+  // @lazy end
   // Start Treatment: the tank's Log Something on Treatment, filled in from the calculator (nothing is logged until Log)
   _calcTreat(ctx, u) {
     const got = this._calcTank(ctx, "Start A Treatment On"); if (!got) return;
@@ -6082,9 +6104,13 @@ class FishRoomCard extends RoomCardBase {
       const molters = t.moltInfo.map((m) => m.who);
       const alerts = [];
       t.moltInfo.filter((m) => m.soft).forEach((m) => alerts.push(`${m.who} molted ${ago(m.last)} — don't net until ${pretty(m.safeOn)}`));
-      if (!t.planned) t.gearDue.forEach((g) => alerts.push(`${g.name}${actNoun(g) ? ` ${actNoun(g)}` : ""} ${g.late ? `Overdue ${-g.left}d` : g.never ? "Never Logged" : "Due Today"}`));
-      if (!t.planned && t.testInfo && (t.testInfo.due || t.testInfo.late)) alerts.push(`Water Test ${t.testInfo.late ? `Overdue ${-t.testInfo.left}d` : t.testInfo.never ? "Never Logged" : "Due Today"}`);
-      if (!t.planned) t.doseDue.forEach((x) => alerts.push(`${x.what} Dose ${x.late ? `Overdue ${-x.left}d` : x.never ? "Never Logged" : "Due Today"}`));
+      // (on a Pet Sitter trip a job due now is "With The Sitter"; a name that already ends in the word isn't doubled: "Winter
+      // Dose Overdue 3d", not "Winter Dose Dose …"; R8)
+      const sitB = this._awaySitter(t), dueW = (x) => (x.late ? `Overdue ${-x.left}d` : x.never && !sitB ? "Never Logged" : sitB ? "With The Sitter" : "Due Today");
+      const withNoun = (nm, noun) => (noun && !new RegExp(`\\b${noun}$`, "i").test(String(nm).trim()) ? `${nm} ${noun}` : nm);
+      if (!t.planned) t.gearDue.forEach((g) => alerts.push(`${withNoun(g.name, actNoun(g))} ${dueW(g)}`));
+      if (!t.planned && t.testInfo && (t.testInfo.due || t.testInfo.late)) alerts.push(`Water Test ${dueW(t.testInfo)}`);
+      if (!t.planned) t.doseDue.forEach((x) => alerts.push(`${withNoun(x.what, "Dose")} ${dueW(x)}`));
       if (t.health && ["gone", "stalled"].includes(t.health.k)) alerts.push(t.health.text);
       t.outRange.forEach((x) => alerts.push(`${wpName(x.p)} ${fmtVal(x.p, x.v)} (Target ${rangeTxt(x.p)})`));
       if (t.feedStatus === "late") alerts.push(t.feedText);
@@ -6106,12 +6132,13 @@ class FishRoomCard extends RoomCardBase {
       // (or the piece's date), all from the same date as Due and Last Filter Clean (g.eff, see the model)
       // Due first: a scheduled piece says when it is due, then (small) which button's date that counts from and how often; the
       // schedule counts from the newest of its buttons' dates (g.eff), so that button is named first ("Checked 11d Ago · Every 30 Days")
+      const sitNow = this._awaySitter(t);
       const gearHtml = t.gear.map((g) => { const ago = g.acts.filter((a) => a && g.lastBy[a]).map((a) => `${a} ${esc(agoT(g.lastBy[a]))}`).join(" · ");
         // (the button Today names, the first, leads when it has a date: "Checked 11d Ago · Every 30 Days · Refilled 40d Ago")
         const a0 = g.acts.filter(Boolean)[0], drv = a0 && g.lastBy[a0] ? a0 : g.acts.find((a) => a && g.eff && g.lastBy[a] === g.eff), rest = g.acts.filter((a) => a && a !== drv && g.lastBy[a]).map((a) => ` · ${a} ${esc(agoT(g.lastBy[a]))}`).join("");
         // (Seasonal Schedules: off this month says when it is back; the interval is this season's)
-        const dueHtml = g.next ? `<span class="duebig ${g.off ? "" : dueCls(g.left)}">${g.off ? esc(g.off) : dueSay(g.left)}</span><br><span class="muted small">${drv ? `${drv} ${esc(agoT(g.lastBy[drv]))}` : "Never Logged"} · ${esc(everyTxt(g.everyNow || g.every))}${rest}</span>` : "";
-        return `<div class="kv gear"><span>${esc(titleName(g.name))}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? "" : " · No Schedule"}</span></span><span>${dueHtml || `<span class="duebig">${ago || "Never Logged"}</span>`}${g.co2f ? `<br><span class="${g.co2f.days < 0 ? "warnc" : "muted"} small">${esc(SUPRUN.nextTxt(g.co2f))} · ${esc(SUPRUN.lastsTxt(g.co2f))}</span>` : ""}
+        const dueHtml = g.next ? `<span class="duebig ${g.off ? "" : dueClsS(g.left, sitNow)}">${g.off ? esc(g.off) : dueSayS(g.left, sitNow)}</span><br><span class="muted small">${drv ? `${drv} ${esc(agoT(g.lastBy[drv]))}` : "Never Logged"} · ${esc(everyTxt(g.everyNow || g.every))}${rest}</span>` : "";
+        return `<div class="kv gear"><span>${esc(titleName(g.name))}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}</span></span><span>${dueHtml || `<span class="duebig">${ago || "Never Logged"}</span><br><span class="muted small">No Schedule</span>`}${g.co2f ? `<br><span class="${g.co2f.days < 0 ? "warnc" : "muted"} small">${esc(SUPRUN.nextTxt(g.co2f))} · ${esc(SUPRUN.lastsTxt(g.co2f))}</span>` : ""}
         <br><span class="gbtns">${g.acts.filter(Boolean).map((a) => `<button class="primary small" data-gear="${esc(g.name)}" data-gact="${esc(a)}" aria-label="${esc(a)} ${esc(g.name)}" ${busy ? "disabled" : ""}>✓ ${esc(a)}</button>`).join("")}</span></span></div>`; }).join("");
       // a course that ended in the last 7 days: how many of its doses were given
       const treatDoneHtml = (t.treatDone || []).map((x) => `<div class="kv"><span>💊 ${x.early ? `Ended ${esc(x.what)} Early` : `Finished ${esc(x.what)}`}</span><span>${x.given} Of ${x.ran} Dose${x.ran === 1 ? "" : "s"} Given</span></div>`).join("");
@@ -6176,7 +6203,7 @@ class FishRoomCard extends RoomCardBase {
         // Due first: a dose with an Every says when it is due, then (small) when it was last dosed and how often
         const lastTxt = lastD ? `Dosed ${esc(agoT(lastD))}` : "Never Logged";
         // (no Every: the last date is the big line, like a piece of equipment with no schedule)
-        return `<div class="kv"><span>🧪 ${esc(x.what)}</span><span>${due && due.left != null ? `<span class="duebig ${due.off ? "" : dueCls(due.left)}">${due.off ? esc(due.off) : dueSay(due.left)}</span><br><span class="muted small">${lastTxt} · ${esc(everyTxt(due.everyNow || due.every))}</span>` : `<span class="duebig">${lastTxt}</span><br><span class="muted small">No Schedule</span>`}</span></div>`;
+        return `<div class="kv"><span>🧪 ${esc(x.what)}</span><span>${due && due.left != null ? `<span class="duebig ${due.off ? "" : dueClsS(due.left, sitNow)}">${due.off ? esc(due.off) : dueSayS(due.left, sitNow)}</span><br><span class="muted small">${lastTxt} · ${esc(everyTxt(due.everyNow || due.every))}</span>` : `<span class="duebig">${lastTxt}</span><br><span class="muted small">No Schedule</span>`}</span></div>`;
       }).join("")}`;
       const doseHist0 = doseHist; doseHist = `${doseHist0}${this._adTankHtml(t)}${this._seTankHtml(t)}`;
       const ordHtml = this._hlBlockHtml(t, busy) + (!t.planned && (t.orders || []).length ? `${this._sect("On Order")}${t.orders.map((l) => this._orderHtml(l)).join("")}` : "");
@@ -8901,8 +8928,9 @@ Object.assign(FishRoomCard.prototype, {
         // Due first (AGENTS.md rule 10): the big line is when it is due (Overdue red, due within 3 days amber), the small line when it
         // was last done and how often; no schedule: the last date is the big line
         const lastT = realDate(x.last) ? `${st.act} ${agoT(x.last)}` : "Never Logged";
-        const due = st.galDue ? "Due Now: Gallons Reached" : st.next ? dueSay(st.left) : "";
-        const line1 = due || lastT, cls1 = st.galDue ? "neg" : due ? dueCls(st.left) : "";
+        const sitR = this._awaySitter(null);
+        const due = st.galDue && !sitR ? "Due Now: Gallons Reached" : st.next || st.galDue ? dueSayS(st.galDue ? 0 : st.left, sitR) : "";
+        const line1 = due || lastT, cls1 = st.galDue && !sitR ? "neg" : due ? dueClsS(st.galDue ? 0 : st.left, sitR) : "";
         const wEnd = realDate(x.warranty) ? (x.warranty < today ? `Warranty Ended ${prettyIn(x.warranty)}` : `Warranty Until ${prettyIn(x.warranty)}`) : "";
         const line2 = [due ? lastT : "", ev || "No Schedule", st.gal ? `${fmtNum(st.galUsed)} Of ${fmtNum(st.gal)} gal Used` : "", wEnd].filter(Boolean).join(" · ");
         return `<div class="suprow rgrow"><button class="supinfo" data-rgopen="${esc(x.uid)}" aria-label="${esc(x.name)}, ${esc(line1)}"><b>${esc(x.name)}</b><br><span class="duebig ${cls1}">${esc(line1)}</span><br><span class="small muted">${esc(line2)}</span></button>
@@ -8982,6 +9010,9 @@ Object.assign(FishRoomCard.prototype, {
     const ev = rd("rg_every", (t) => readNum(t, "days", "Every")), gal = rd("rg_gal", (t) => readNum(t, "amount", "Gallons")), pr = rd("rg_price", (t) => readNum(t, "money", "Price"));
     const last = rd("rg_last", (t) => readDate(t, { label: "Last Done Date" })), bought = rd("rg_bought", (t) => readDate(t, { label: "Bought On Date" })), warr = rd("rg_warr", (t) => readDate(t, { future: true, label: "Warranty Date" }));
     for (const y of [ev, gal, pr, last, bought, warr]) if (y.err) { this._toast(y.err); return; }
+    // Every is up to 3,650 days in its unit too (520 weeks, 121 months), as equipment on a tank (R8)
+    { const u = g("rg_unit"), k = u === "mo" ? 30 : u === "w" ? 7 : 1, n = ev.keep ? (un("rg_unit") ? 0 : Number(x && x.every)) : ev.v;
+      if (n > 0 && n * k > MAX_DAYS) { const cap = Math.floor(MAX_DAYS / k); this._refuse(`Every Must Be 0 To ${cap.toLocaleString("en-US")} ${u === "mo" ? "Months" : u === "w" ? "Weeks" : "Days"}`); return; } }
     if (this._rgList().some((y) => supKey(y.name) === supKey(name) && (!x || y.uid !== x.uid))) { this._refuse(`${name} is already in Room Equipment`); return; }
     const gk = RG.kindOf(g("rg_kind"))[0];
     const d = { ...old, id: old.id || `rg-${Date.now()}`, kind: "gear", gk };

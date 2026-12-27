@@ -30,6 +30,11 @@
     const t = new Date(Date.UTC(2000, m - 1, d)); t.setUTCFullYear(y);
     return m >= 1 && m <= 12 && d >= 1 && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
   };
+  // a date the card reads (R8 3): YYYY-MM-DD, or another shape ARC.oldDate reads ("12/19/2026", "Dec 19, 2026"); the card
+  // shows that day, so the sync and Restore keep the entry as stored (never rewritten here). Without ARC (Node): YYYY-MM-DD only.
+  const arc = () => (typeof self !== "undefined" && self.ARC) || (typeof window !== "undefined" && window.ARC) || null;
+  const readableDate = (x) => validDate(x) || (typeof x === "string" && !!(arc() && arc().oldDate && arc().oldDate(x)));
+
   const blank = (x) => typeof x !== "string" || x.replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "").trim() === "";
   // short fingerprint of a file's text (FNV-1a plus the length): tells "still the same content" apart from "changed"
   const hashText = (text) => { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); } return `${(h >>> 0).toString(36)}.${text.length.toString(36)}`; };
@@ -144,7 +149,7 @@
         if (sc.bad) { skip(it.summary, "damaged"); continue; }
         // records the card can't show: a tank or supply with no name, a log entry with no real date
         if ((name === "tanks" || name === "supplies") && blank(it.summary)) { skip(`a ${name === "tanks" ? "tank" : "supply"} with no name (${id})`); continue; }
-        if (name === "log" && !validDate(d.date) && !keepOld) { skip(it.summary.trim() || `an entry (${id})`, "no date on"); continue; }
+        if (name === "log" && !readableDate(d.date) && !keepOld) { skip(it.summary.trim() || `an entry (${id})`, "no date on"); continue; }
         seen.add(id);
         // fields of the wrong kind are cleaned out; the text is only rewritten when something had to change
         const before = sc.dropped ? "" : JSON.stringify(d);
@@ -169,9 +174,17 @@
   // Make one backup record safe for the card, in place. null and "" (the card's "not set") are left as they are.
   function cleanRecord(list, d, opts = {}) {
     const unset = (v) => v === undefined || v === null || v === "";
+    // text that isn't plainly a number but that the card reads ("2 weeks", "monthly", "$12.50", "30%", "12/01/2026") is kept
+    // as stored: the card reads it with its own readers (ARC.oldDays, ARC.oldNum, ARC.oldDate) on the phone as on the
+    // dashboard, and a phone write never removes it from Home Assistant (R8 3). Text nothing reads, a plain number out of
+    // range, or a value of the wrong kind is fixed as before. (Without the card's readers, in Node: fixed as before.)
+    const A = arc() || {};
+    const reads = (f, v) => typeof v === "string" && typeof f === "function" && f(v) != null && f(v) !== "";
+    const plain = (v) => /^\s*-?(\d+(\.\d+)?|\.\d+)\s*$/.test(v);
     const days = (o, k) => {
       if (unset(o[k])) return;
-      const n = typeof o[k] === "number" ? o[k] : typeof o[k] === "string" && o[k].trim() !== "" ? Number(o[k]) : NaN;
+      if (typeof o[k] === "string" && !plain(o[k]) && reads(A.oldDays, o[k]) && A.oldDays(o[k]) > 0) return;
+      const n = typeof o[k] === "number" ? o[k] : typeof o[k] === "string" ? Number(o[k]) : NaN;
       if (Number.isFinite(n) && n >= 0 && n <= 3650) o[k] = n; else delete o[k];
     };
     const text = (o, k) => { if (o[k] !== undefined && o[k] !== null && typeof o[k] !== "string") delete o[k]; };
@@ -181,16 +194,19 @@
     // numbers: a price is a real amount, a percent is 0 to 100, a count is a whole non-negative number
     // (keepOld, Leaflitter's Restore: text is a number only when it plainly is one, "12.5"; "1e3", "0x10" or "Infinity"
     // stay as typed for its own checks, never $1,000 / $16. Siphon passes nothing and reads as before; R7)
-    const num = (v) => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? (opts.keepOld && !/^\s*-?(\d+(\.\d+)?|\.\d+)\s*$/.test(v) ? NaN : Number(v)) : NaN);
+    // (Siphon too since R8: the same rule as Leaflitter's Restore, R7)
+    const num = (v) => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? (!plain(v) ? NaN : Number(v)) : NaN);
+    // (text kept as typed: Leaflitter's Restore, any text; Siphon, text the card's ARC.oldNum reads)
+    const isText = (v) => typeof v === "string" && !Number.isFinite(num(v)) && (opts.keepOld || reads(A.oldNum, v));
     if (!unset(d.price)) {
       let n = num(d.price);
       // (keepOld: "$1,250.50" is 1250.5; a text price that isn't plainly a number, "12.99 each", is kept as typed)
       const t = typeof d.price === "string" ? d.price.trim().replace(/^\$\s*/, "") : "";
       if (opts.keepOld && !Number.isFinite(n) && /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) n = Number(t.replace(/,/g, ""));
-      if (Number.isFinite(n) && n >= 0 && n <= 1e7) d.price = n; else if (!(opts.keepOld && typeof d.price === "string" && !Number.isFinite(n))) delete d.price;
+      if (Number.isFinite(n) && n >= 0 && n <= 1e7) d.price = n; else if (!isText(d.price) || Number.isFinite(n)) delete d.price;
     }
-    if (!unset(d.pct)) { const n = num(d.pct); if (Number.isFinite(n) && n >= 0 && n <= 100) d.pct = n; else delete d.pct; }
-    if (list === "log" && !unset(d.count)) { const n = num(d.count); if (Number.isFinite(n) && n >= 0 && n <= 1e6) d.count = n; else if (!(opts.keepOld && typeof d.count === "string" && !Number.isFinite(n))) delete d.count; }
+    if (!unset(d.pct)) { const n = num(d.pct); if (Number.isFinite(n) && n >= 0 && n <= 100) d.pct = n; else if (!(isText(d.pct) && reads(A.oldNum, d.pct))) delete d.pct; }
+    if (list === "log" && !unset(d.count)) { const n = num(d.count); if (Number.isFinite(n) && n >= 0 && n <= 1e6) d.count = n; else if (!isText(d.count)) delete d.count; }
     if (list !== "tanks") return;
     // rows are kept when they are objects with the text field the card reads: name (livestock, gear), k (water values), what (doses)
     for (const [k, key] of [["livestock", "name"], ["equipmentList", "name"], ["waterParams", "k"], ["doses", "what"]]) {
@@ -207,7 +223,8 @@
       }
       if (g.name.length > NAME_MAX) g.name = g.name.slice(0, NAME_MAX);
     }
-    for (const g of d.equipmentList || []) { if (!unset(g.last) && !validDate(g.last)) delete g.last; days(g, "every"); }
+    // (a Last in another shape the card reads, "12/01/2026", is kept: ARC.oldDate)
+    for (const g of d.equipmentList || []) { if (!unset(g.last) && !validDate(g.last) && !reads(A.oldDate, g.last)) delete g.last; days(g, "every"); }
     text(d, "started");
     days(d, "wcDays"); days(d, "feedDays");
   }
@@ -218,7 +235,7 @@
     const d = isObj(it) && typeof it.description === "string" ? parseJson(it.description) : undefined;
     if (!isObj(d)) return { summary: it && it.summary, description: it && it.description, changed: false, bad: null };
     let summary = typeof it.summary === "string" ? it.summary : "";
-    if (list === "log" && d.date !== undefined && d.date !== null && d.date !== "" && !validDate(d.date)) return { summary, description: it.description, changed: false, bad: "not a real date" };
+    if (list === "log" && d.date !== undefined && d.date !== null && d.date !== "" && !readableDate(d.date)) return { summary, description: it.description, changed: false, bad: "not a real date" };
     const sc = scrubTree(d);
     if (sc.bad) return { summary, description: it.description, changed: false, bad: sc.bad };
     const before = sc.dropped ? "" : JSON.stringify(d);

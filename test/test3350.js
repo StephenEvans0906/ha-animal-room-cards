@@ -36,7 +36,7 @@ const setWc = (hh) => { const el = hh.R("#ed_wcDays"); el.value = "5"; el.dispat
     assert.strictEqual(J(d2.after.doses[3]), J({ what: "Excel", amount: 4, unit: "mL", every: "weekly" }), `${tag} ${J(d2.after.doses)}`);
     // the custom range is drawn with its saved name; a typed Max keeps its key
     const w = await editTank("u-w1", (hh) => { const hi = hh.RA('[data-row="wp"] .r-hi')[1]; hi.value = "8"; hi.dispatchEvent(new hh.w.Event("input")); });
-    assert.strictEqual(J(w.after.waterParams), J([{ k: "ph", lo: 6.5, hi: 7.5 }, { lo: 1, hi: 2 }, { k: "", hi: 5 }, { k: "ph2", name: "pH Probe", unit: "", lo: "6,5", hi: 8 }]), `${tag} ${J(w.after.waterParams)}`);
+    assert.strictEqual(J(w.after.waterParams), J([{ k: "ph", lo: 6.5, hi: 7.5 }, { lo: 1, hi: 2 }, { k: "", hi: 5 }, { k: "ph2", name: "pH Probe", lo: "6,5", hi: 8 }]), `${tag} (its unit box left as drawn: no unit added, R8) ${J(w.after.waterParams)}`);
     // the duplicate rows from the chat: a new duplicate typed here is still refused
     const dup = await editTank("u-l1", (hh) => { const n = hh.RA('[data-row="ls"] .r-name')[0]; n.value = "OTOS"; n.dispatchEvent(new hh.w.Event("input")); });
     assert.ok(/in the livestock list twice/.test(dup.toast), `${tag} ${dup.toast}`);

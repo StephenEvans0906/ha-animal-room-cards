@@ -61,9 +61,11 @@ async function dashboard(lists) {
   const L2 = r2.parsed.lists.log.map((x) => { try { return JSON.parse(x.description); } catch (e) { return {}; } });
   check(L2.some((d) => d.date === "12/12/2026" && d.price === "12.99 each"), "an entry dated 12/12/2026 with price \"12.99 each\" is kept as typed");
   check(L2.some((d) => d.id === "ha-10" && d.price === 1250.5), "\"$1,250.50\" is read as 1250.5");
-  // Siphon is unchanged: no option, the same records are left out as before
+  // Siphon: no option, the same records are left out as before; a price the card reads ("$1,250.50") is kept as typed
+  // since R8 (the card's ARC.oldNum reads it; the sync and Restore never drop text the card reads)
   const S = a.w.FishStore, lists = { tanks: HA().tanks, log: HA().log, supplies: [], deleted: [] };
   const p = S.parseBackup(JSON.stringify({ format: S.BACKUP_FORMAT, version: 1, lists }));
-  check(p.ok && p.skipped.length === 4 && !JSON.parse(p.lists.log.find((x) => /Sold/.test(x.summary)).description).price, `Siphon's parseBackup unchanged: ${JSON.stringify(p.skipped)}`);
+  const sipSold = p.ok && JSON.parse(p.lists.log.find((x) => /Sold/.test(x.summary)).description);
+  check(p.ok && p.skipped.length === 4 && (sipSold.price === undefined || a.w.ARC.oldNum(sipSold.price) === 1250.5), `Siphon's parseBackup: ${JSON.stringify(p.skipped)} ${JSON.stringify(sipSold)}`);
   done("test3221");
 })().catch((e) => { console.error(e); process.exit(1); });

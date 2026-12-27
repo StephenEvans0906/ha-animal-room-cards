@@ -61,7 +61,7 @@ const doc = { format: "isopod-backup", v: 1, app: "Leaflitter", made: "2026-12-2
   const S = W.FishStore, mk = (price) => JSON.stringify({ format: S.BACKUP_FORMAT, version: 1, lists: { tanks: [], log: [{ summary: "x", description: JSON.stringify({ id: "z", type: "event", date: "2026-12-01", price }) }], supplies: [], deleted: [] } });
   const keep = S.parseBackup(mk("1e3"), { keepOld: true }), sip = S.parseBackup(mk("1e3")), plain = S.parseBackup(mk("12.5"), { keepOld: true });
   check(JSON.parse(keep.lists.log[0].description).price === "1e3", `keepOld keeps "1e3" as typed: ${keep.lists.log[0].description}`);
-  check(JSON.parse(sip.lists.log[0].description).price === 1000, "Siphon's parseBackup reads as before");
+  check(JSON.parse(sip.lists.log[0].description).price !== 1000, "Siphon's parseBackup never makes \"1e3\" $1,000 either (R8: the forms refuse it; the card reads it as no price)");
   check(JSON.parse(plain.lists.log[0].description).price === 12.5, '"12.5" is still 12.5');
   done("test3373");
 })().catch((e) => { console.error(e); process.exit(1); });

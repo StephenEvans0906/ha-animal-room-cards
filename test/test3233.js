@@ -74,8 +74,8 @@ const lines = (row) => { const big = row.lastElementChild.querySelector(".duebig
     assert.strictEqual(l.big, "Overdue 11d"); assert.ok(/\bneg\b/.test(l.cls), "overdue is red: " + l.cls);
     assert.strictEqual(l.small, "Cleaned 21d Ago · Every 10 Days");
     l = lines(gearRow(h, "Heater"));
-    assert.strictEqual(l.big, "Checked 3d Ago", "no schedule: its last date is the big line"); assert.ok(!/warnc|neg/.test(l.cls), l.cls); assert.ok(/^Checked 3d Ago ✓ Checked$/.test(l.all), l.all);
-    assert.ok(/Heater · No Schedule/.test(l.left), l.left);
+    assert.strictEqual(l.big, "Checked 3d Ago", "no schedule: its last date is the big line"); assert.ok(!/warnc|neg/.test(l.cls), l.cls); assert.ok(/^Checked 3d AgoNo Schedule ✓ Checked$/.test(l.all), l.all);
+    assert.strictEqual(l.small, "No Schedule"); assert.ok(!/No Schedule/.test(l.left), l.left); // (under the big line, R8)
     l = lines(gearRow(h, "CO2"));
     assert.strictEqual(l.big, "Due In 19d");
     assert.strictEqual(l.small, "Checked 11d Ago · Every 30 Days · Refilled 40d Ago", " the button Today names (the first) leads: " + l.small);

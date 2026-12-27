@@ -63,7 +63,7 @@ assert.ok(A.check("2026-12-21", "2026-12-21", "", d).ok, "a one-day trip");
 
 // listFor
 const old = [{ id: "x", from: "2025-01-01", to: "2025-01-05" }, { id: "r1", from: "2026-12-15", to: "2026-12-22" }, { id: "k", from: "2026-11-01", to: "2026-11-02", zz: 1 }];
-assert.deepStrictEqual(A.listFor(old, "r1", { id: "r1", from: "2026-12-16", to: "2026-12-22" }, true, d).map((x) => x.id), ["k", "r1"], "replaced by id; over a year old dropped; others kept as they are");
+assert.deepStrictEqual(A.listFor(old, "r1", { id: "r1", from: "2026-12-16", to: "2026-12-22" }, true, d).map((x) => x.id), ["r1", "k"], "replaced by id, in its place (R8: an Edit Trip never reorders); over a year old dropped; others kept as they are");
 assert.deepStrictEqual(A.listFor(old, "r1", null, false, d).map((x) => x.id), ["k"]);
 assert.deepStrictEqual(A.listFor(old, "n", { id: "n", from: "2026-12-30", to: "2027-01-02" }, false, d).map((x) => x.id), ["r1", "k"], "not covered: not added");
 assert.strictEqual(A.listFor(old, "k", null, false, d).find((x) => x.id === "r1").from, "2026-12-15");
