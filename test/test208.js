@@ -11,7 +11,7 @@ const R = require("./reptile-rig.js");
   await h.click("[data-open='a1']"); await h.click("#editbtn");
   h.set("ed_care_mist", "2"); h.set("ed_care_soak", "abc");
   await h.click("#edsave"); assert.ok(/Soak Must Be A Whole Number/.test(h.last()), h.last());
-  h.set("ed_care_soak", ""); h.set("ed_gname_0", "arcadia t5"); h.set("ed_glast_0", "2026-06-04");
+  h.set("ed_care_soak", ""); h.set("ed_gname_0", "arcadia t5"); h.set("ed_gkind_0", "uvb"); h.set("ed_gevery_0", "182"); h.set("ed_glast_0", "2026-06-04"); // (R9: a new row has no kind and blank Every is No Schedule, so both are picked)
   h.set("ed_t_tDay_0", "82"); h.set("ed_t_tDay_1", "88"); h.set("ed_t_dayStart", "7"); h.set("ed_t_dayEnd", "22");
   await h.click("#edsave");
   const ch = h.scriptCalls("reptile_update").pop().data.changes;

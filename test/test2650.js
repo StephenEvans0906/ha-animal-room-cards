@@ -86,7 +86,7 @@ assert.ok(on.byId.rex.away && !on.byId.bo.away, "Bo, left off the sheet, isn't w
 assert.ok(on.todayRows.some((r) => r.a && r.a.id === "bo" && r.kind === "feed"), "Bo stays on Today");
 const back = M.build(zoo, { today: "2026-12-22", settings: sitter("2026-12-10", "2026-12-20", ["bo"]) });
 const gr = back.todayRows.find((r) => r.kind === "gear"), br = back.todayRows.find((r) => r.kind === "bulb");
-assert.strictEqual(gr.late, 2, "gear counts from the Back day"); assert.strictEqual(gr.text, "Water Bowl: Replace (Overdue 2d)");
+assert.strictEqual(gr.late, 2, "gear counts from the Back day"); assert.strictEqual(gr.text, "Water Bowl: Overdue 2d");
 assert.strictEqual(br.late, 2); assert.ok(/Replace By Dec 20, 2 Days Ago/.test(br.text), br.text);
 assert.ok(back.away.shifted.some((x) => x.what === "Water Bowl") && back.away.shifted.some((x) => /Bulb/.test(x.what)));
 console.log("test2650 ok");

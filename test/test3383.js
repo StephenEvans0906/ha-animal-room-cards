@@ -38,7 +38,7 @@ const an = (uid, d) => ({ uid, summary: d.name, description: J({ id: uid, group:
 {
   const m = M.build({ animals: [an("rex", { name: "Rex", care: { water: 2 }, careSet: { water: "2026-12-17" }, gear: [{ name: "Thermostat", every: 180, last: "2026-05-28" }] })], log: [] }, { today: "2026-12-24", settings: {} });
   const t = m.todayRows.map((r) => r.text);
-  assert.ok(t.includes("Fresh Water: Overdue 5d") && t.includes("Thermostat: Replace (Overdue 30d)") && !t.some((x) => /Days? Late/.test(x)), J(t));
+  assert.ok(t.includes("Water Change: Overdue 5d") && t.includes("Thermostat: Overdue 30d") && !t.some((x) => /Days? Late/.test(x)), J(t));
   assert.strictEqual(m.byId.rex.gearList[0].act, "Replaced");
   assert.deepStrictEqual([M.gearAct({ kind: "uvb" }), M.gearAct({ kind: "other" }), M.gearAct({ kind: "heat" }), M.gearAct({})], ["Bulb Changed", "Done", "Replaced", "Replaced"]);
 }

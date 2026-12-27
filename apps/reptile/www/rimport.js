@@ -127,6 +127,8 @@
       else if (!calDate(animal.hatched) && /^\d{1,4}[-/.]\d{1,2}(?:[-/.]\d{1,4})?$/.test(animal.hatched)) bad.push(`Hatched ${show(animal.hatched)} Isn't A Date: Kept As Typed`);
     }
     if (animal.tgt) Object.keys(animal.tgt).forEach((k) => {
+      // (Lights On / Off: a whole hour 0-23; another value is left out and named, never failing the whole hand-over: R9 #13)
+      if (k === "dayStart" || k === "dayEnd") { const h = typeof animal.tgt[k] === "string" && /^\s*\d{1,2}\s*$/.test(animal.tgt[k]) ? +animal.tgt[k] : animal.tgt[k]; if (Number.isInteger(h) && h >= 0 && h <= 23) animal.tgt[k] = h; else { bad.push(`${k === "dayStart" ? "Lights On" : "Lights Off"} ${show(animal.tgt[k])} Not Used`); delete animal.tgt[k]; } return; }
       const v = animal.tgt[k], lim = T_KEYS.includes(k) ? [-40, 150] : RH_KEYS.includes(k) ? [0, 100] : null; if (!lim) return;
       const r = Array.isArray(v) ? v : [v, v], ok = r.length === 2 && r.every((n) => n == null || (typeof n === "number" && n >= lim[0] && n <= lim[1])) && r.some((n) => n != null) && !(r[0] != null && r[1] != null && r[0] > r[1]);
       if (!ok) { bad.push(`${TGT_NAME[k]} ${show(v)} Not Used`); delete animal.tgt[k]; }
@@ -344,17 +346,20 @@
     const span = (d) => { if (!out.since || d < out.since) out.since = d; if (!out.until || d > out.until) out.until = d; };
     // an animal by name: one already on the phone, one this file adds, or a new one (with what the row says about it)
     const newAnimals = new Map();
+    // (R9 #18: text longer than the app's boxes is cut to fit and named, as Hand Over names it, AGENTS.md Corkbark R8)
+    const cutTo = (v, max, label, row) => { if (v.length <= max) return v; if (row != null) addBad(row, `${label} Is Longer Than ${max.toLocaleString("en-US")} Characters: Cut To Fit`); return v.slice(0, max).trim(); };
     const animalFor = (name, r) => {
-      const nm = title(name.replace(/\s+/g, " ")).slice(0, 60); // (reptile_update takes a name of up to 60, R8)
+      const nm0 = title(name.replace(/\s+/g, " ")), nm = nm0.slice(0, 60).trim(); // (reptile_update takes a name of up to 60, R8)
       if (!nm) return null;
       const ex = byName.get(nm.toLowerCase());
       if (ex) return { id: ex.d.id, name: ex.name, old: true };
       let a = newAnimals.get(nm.toLowerCase());
-      if (!a) { a = { name: nm, changes: {}, rows: 0 }; newAnimals.set(nm.toLowerCase(), a); out.animals.push(a); }
+      if (!a) { a = { name: nm, changes: {}, rows: 0 }; newAnimals.set(nm.toLowerCase(), a); out.animals.push(a); if (r && nm0.length > 60) cutTo(nm0, 60, "Name", rowNo(an.rows.indexOf(r))); }
       a.rows++;
       if (r) {
-        const ch = a.changes, put = (k, v) => { if (v && ch[k] == null) ch[k] = v; };
-        put("species", title(cell(r, "species")).slice(0, 80)); put("morph", cell(r, "morph").slice(0, 120)); put("hets", cell(r, "hets").slice(0, 120));
+        const ch = a.changes, put = (k, v) => { if (v && ch[k] == null) ch[k] = v; }, rn = rowNo(an.rows.indexOf(r));
+        const putT = (k, v, max, label) => { if (v && ch[k] == null) ch[k] = cutTo(v, max, label, rn); };
+        putT("species", title(cell(r, "species")), 80, "Species"); putT("morph", cell(r, "morph"), 120, "Morph"); putT("hets", cell(r, "hets"), 120, "Hets");
         const sx = cell(r, "sex").toLowerCase(), sxv = /^(m|male|1\.0|♂)/.test(sx) ? "Male" : /^(f|female|0\.1|♀)/.test(sx) ? "Female" : /^(u|unknown|unsexed|0\.0\.1)\b/.test(sx) ? "Unknown" : "";
         if (sx && !sxv && !ch.sex) addBad(rowNo(an.rows.indexOf(r)), `Sex ${cell(r, "sex").slice(0, 20)} Not Read: Not Used`);
         put("sex", sxv);
@@ -378,10 +383,10 @@
           const raw = cell(r, c); if (!raw || ch[k] != null) return;
           const rg = rRange(raw) || [rNum(raw)].filter((x) => x != null);
           if (rg.some((x) => x < lo || x > hi)) { addBad(rowNo(an.rows.indexOf(r)), `${lab} ${raw.slice(0, 20)} Out Of Range (${lo} To ${hi}): Not Used`); return; }
-          put(k, raw.slice(0, 60));
+          putT(k, raw, 60, lab);
         });
-        put("enclosure", cell(r, "enclosure").slice(0, 60));
-        if (an.kind === "animals") put("notes", cell(r, "notes").slice(0, 2000));
+        putT("enclosure", cell(r, "enclosure"), 60, "Enclosure");
+        if (an.kind === "animals") putT("notes", cell(r, "notes"), 2000, "Notes");
       }
       return { key: nm.toLowerCase(), name: nm, add: a };
     };
@@ -438,14 +443,15 @@
       const aRef = animalFor(nm, r); const date = dt.date;
       const tm = dt.time != null ? dt.time : X.readTime(cell(r, "time"));
       const time = tm != null ? `${String(Math.floor(tm / 3600000)).padStart(2, "0")}:${String(Math.floor((tm % 3600000) / 60000)).padStart(2, "0")}` : "";
-      const note = cell(r, "notes").slice(0, 500), evText = cell(r, "event"), ev = eventOf(evText);
+      const note = cutTo(cell(r, "notes"), 500, "Note", rowNo(i)), evText = cell(r, "event"), ev = eventOf(evText);
       const wc = col("weight"), wv = wc ? X.readValue(str(r[wc.i]), an.dc, true) : {};
       const pc = col("preyg"), pv = pc ? X.readValue(str(r[pc.i]), an.dc, true) : {};
       const cc = col("count"), cv = cc ? X.readValue(str(r[cc.i]), an.dc, true) : {};
       const lc = col("length"), lv = lc ? X.readValue(str(r[lc.i]), an.dc, true) : {};
       // a "Fed" column of Yes / No is whether it ate, not the food
-      let prey = title(cell(r, "prey")).slice(0, 60), res = cell(r, "result");
+      let prey = title(cell(r, "prey")), res = cell(r, "result");
       if (/^(y|yes|n|no|true|false|x|1|0|refused)$/i.test(prey)) { res = res || prey; prey = ""; }
+      prey = cutTo(prey, 60, "Prey", rowNo(i));
       const shed = cell(r, "shed");
       const tc = col("temp"), hc = col("rh"), tv = tc ? X.readValue(str(r[tc.i]), an.dc, true) : {}, hv = hc ? X.readValue(str(r[hc.i]), an.dc, true) : {};
       let n = 0, named = 0;
@@ -472,7 +478,7 @@
         push(aRef, type, date, f, i, prey); n++;
       }
       if (ev === "shed" || (!ev && shed && !/^(n|no|false|0)$/i.test(shed))) { const f = { quality: SHED_Q(shed), time }; if (note) f.note = note; push(aRef, "shed", date, f, i, f.quality); n++; }
-      if (["blue", "clean", "waste", "handle", "vet"].includes(ev)) { const f = { time }; if (note) f.note = note; if (ev === "vet") f.what = note || "Vet Visit"; push(aRef, ev, date, f, i, null); n++; }
+      if (["blue", "clean", "waste", "handle", "vet"].includes(ev)) { const f = { time }; if (note) f.note = note; if (ev === "vet") f.what = note && note.length <= 120 ? note : "Vet Visit"; /* (a longer note stays the note: R9 #18) */ push(aRef, ev, date, f, i, null); n++; }
       if ((tv.v != null || hv.v != null) && (!ev || ev === "reading" || ev === "other")) {
         // (R7: °F -40 to 150 and % 0 to 100, as the sensor path and the Reading form; one outside is named, not used)
         const f = { time }, tF = tv.v != null ? r1(tempF(tv.v, tc.unit)) : null;

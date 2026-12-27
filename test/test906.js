@@ -32,7 +32,7 @@ const DAY = 86400000, T0 = new Date(2026, 11, 24, 10, 0).getTime();
   t.setNow(T0 + 3 * DAY); t.R.refresh(); t.R.render();
   main = t.$("main").textContent;
   assert.ok(!/Baytril/.test(main), "course ended"); assert.strictEqual(t.R.model.animals[0].course, null);
-  assert.ok(/UVB Bulb: Replace \(Overdue 1d\)/.test(main), main);
+  assert.ok(/UVB Bulb: Overdue 1d/.test(main), main); // (R9: the button says the verb)
   await t.click('[data-act="gearrep"]'); assert.strictEqual(t.toast(), "✅ Logged: Noodle UVB Bulb Replaced");
   assert.strictEqual(t.R.model.animals[0].gearList[0].due, "2026-12-29");
   // supplies

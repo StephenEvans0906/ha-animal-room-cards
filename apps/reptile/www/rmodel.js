@@ -34,9 +34,17 @@
     if (!m) return null;
     const a = +m[1], b = +m[2]; return a <= b ? [a, b] : null;
   };
-  // a temperature range in text (Day / Night Temps): one marked °C ("28-30°C", "28–30 C"), or with no °F and both under 50
-  // ("26-32"), is Celsius and is turned into °F (R8 #14; the importer reads an unmarked column under 50 the same way)
-  const readTemp = (v) => { const r = readRange(v); if (!r || typeof v !== "string") return r; const c = /\d\s*°?\s*C\b/i.test(v) || (!/\d\s*°?\s*F\b/i.test(v) && r[1] < 50); return c ? r.map((x) => Math.round(x * 1.8 + 32)) : r; };
+  // a temperature range in text (Day / Night Temps), in °F unless it is Celsius: the unit written on the range itself wins
+  // ("84-88°F (29-31°C)" is °F, "29-31°C (84-88°F)" is °C, "28–30 C"); with none on it, °F written elsewhere and no °C
+  // means °F, °C written elsewhere means °C only under 50; with no unit at all, a range up to 35 ("26-32") is °C and one
+  // above ("39-46", a hibernation fridge) stays °F (R8 #14, R9 #6). Celsius is turned into °F.
+  const readTemp = (v) => {
+    const r = readRange(v); if (!r || typeof v !== "string") return r;
+    const m = v.trim().match(/^~?\s*-?\d+(?:\.\d+)?\s*(°?\s*[FfCc](?![a-z]))?\s*(?:-|–|—|to)\s*-?\d+(?:\.\d+)?\s*(°?\s*[FfCc](?![a-z]))?/);
+    const own = m ? (m[2] || m[1] || "").replace(/[°\s]/g, "").toUpperCase() : "", hasF = /\d\s*°?\s*F(?![a-z])/i.test(v), hasC = /\d\s*°?\s*C(?![a-z])/i.test(v);
+    const c = own ? own === "C" : hasC ? r[1] < 50 : !hasF && r[1] <= 35;
+    return c ? r.map((x) => Math.round(x * 1.8 + 32)) : r;
+  };
   // a calendar date that really exists (Feb 30 doesn't)
   const realDate = (s) => { if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const t = Date.parse(s + "T00:00:00Z"); return !isNaN(t) && new Date(t).toISOString().slice(0, 10) === s; };
   const MON3 = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -113,7 +121,7 @@
   const ACRO = { uvb: "UVB", uva: "UVA", uv: "UV", led: "LED", che: "CHE", dhp: "DHP", d3: "D3", diy: "DIY", rh: "RH" };
   const titleCase = (s) => String(s || "").replace(/(^|[\s(/-])([a-z])/g, (m, a, c) => a + c.toUpperCase()).replace(/\b[A-Za-z]+\d?\b/g, (w) => (Object.prototype.hasOwnProperty.call(ACRO, w.toLowerCase()) ? ACRO[w.toLowerCase()] : w));
 
-  const CARE = [["mist", "Misting", "Misted"], ["water", "Fresh Water", "Water Changed"], ["spot", "Spot Clean", "Spot Cleaned"], ["substrate", "Substrate Change", "Substrate Changed"], ["dust", "Calcium / Vitamins", "Dusted"], ["soak", "Soak", "Soaked"]];
+  const CARE = [["mist", "Misting", "Misted"], ["water", "Water Change", "Water Changed"], ["spot", "Spot Clean", "Spot Cleaned"], ["substrate", "Substrate Change", "Substrate Changed"], ["dust", "Calcium / Vitamins", "Dusted"], ["soak", "Soak", "Soaked"]];
   // the keeper's own care items (tests 2100-2104): a.careOwn [{k: "own_…", name}], every N days in a.care[k] like the six
   // above; done = the name (the log entry's What). careOf(a): the six, then the animal's own (at most OWN_MAX)
   // a gear piece's verb, from its kind as the Reptiles card sets it (the card's gearAct, R8 #22): UVB "Bulb Changed",
@@ -539,7 +547,7 @@
       a.alerts.forEach((al) => todayRows.push({ kind: "alert", state: "warn", a, text: al.text, rank: 2 }));
       if (a.course && !a.course.dosed) todayRows.push({ kind: "dose", state: "due", a, text: `${a.course.what}: Day ${a.course.day} Of ${a.course.days}, Dose Due`, rank: 1 });
       if (a.quarantine && a.quarantine.done) todayRows.push({ kind: "quarantine", state: "ok", a, text: "Quarantine Done", rank: 3 });
-      a.gearList.filter((g) => g.isDue).forEach((g) => todayRows.push({ kind: "gear", state: g.late > 0 ? "late" : "due", a, gear: g, text: `${g.name}: Replace${g.late > 0 ? ` (Overdue ${g.late}d)` : " Today"}`, rank: g.late > 0 ? 0 : 1, late: g.late }));
+      a.gearList.filter((g) => g.isDue).forEach((g) => todayRows.push({ kind: "gear", state: g.late > 0 ? "late" : "due", a, gear: g, text: g.late > 0 ? `${g.name}: Overdue ${g.late}d` : `${g.name} Due Today` /* (as the care rows: the button says the verb, R9 #22) */, rank: g.late > 0 ? 0 : 1, late: g.late }));
       a.bulbList.filter((b) => b.kind === "uvb" && ["soon", "due", "late"].includes(b.state) && !(b.state === "soon" && away && away.now && !away.skip.includes(a.id))).forEach((b) => todayRows.push({ kind: "bulb", soon: b.state === "soon", state: b.state === "soon" ? "soon" : b.state, a, bulb: b, text: b.state === "soon" ? `${b.label}: Replace By ${pretty(b.replaceBy, today)} (In ${b.left} ${b.left === 1 ? "Day" : "Days"})` : b.state === "due" ? `${b.label}: Replace Today` : `${b.label}: Replace By ${pretty(b.awayDue ? away.home : b.replaceBy, today)}, ${-b.left} ${b.left === -1 ? "Day" : "Days"} Ago`, rank: b.state === "soon" ? 3 : b.state === "late" ? 0 : 1, late: b.state === "late" ? -b.left : 0 }));
       if (a.brum && a.brum.weighDue && a.trackWeight) todayRows.push({ kind: "weigh", state: "due", a, text: `Brumation Weigh-In${a.brum.lastWeigh ? ` (Last ${pretty(a.brum.lastWeigh, today)})` : ""}`, rank: 1 });
       if (a.shedSoon && a.status !== "blue") todayRows.push({ kind: "shed", state: "soon", a, text: a.shedAvg ? `${a.shedSoon} (Every ~${a.shedAvg} Days)` : a.shedSoon, rank: 3 });

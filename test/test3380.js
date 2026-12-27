@@ -56,6 +56,6 @@ refused(lg({ type: "move", animal: "Rex" }), /Moved: Give The New Enclosure/);
 refused(lg({ type: "dose", animal: "Rex", what: "  " }), /Dose Given: Give The Medicine/);
 okp(lg({ type: "move", animal: "Rex", what: "Rack 2" }), "move");
 refused(lg({ type: "lock", animal: "Rex" }), /Lock: Give Who With/);
-okp(lg({ type: "pair", animal: "Rex", extra: { mateId: "luna" } }), "pair by id");
+{ const l2 = lists(); l2["todo.reptiles"].push({ uid: "u-luna", summary: "Luna", description: J({ id: "luna", name: "Luna" }) }); okp(L.log(l2, { type: "pair", animal: "Rex", extra: { mateId: "luna" } }, NOW), "pair by id"); } // (R9: the mate must be in the list)
 refused(lg({ type: "note", animal: "Rex", note: "n".repeat(50000) }), /Note Can Be Up To 2,000 Characters/);
 console.log("test3380 ok");

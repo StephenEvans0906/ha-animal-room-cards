@@ -411,11 +411,13 @@
       const dam = c.dam || {}, g = G(), ge = g && dam.guide ? g.byId(dam.guide) : null, gf = ge && g.fill ? g.fill(ge, "baby") : null;
       const born = c.hatchDate || c.laid;
       const kept = keepForm(s);
+      // (a mother's older species longer than the Species box is cut to fit and named, as Hand Over cuts it: never 0 added, R9 #8)
+      const sp0 = typeof dam.species === "string" ? dam.species : "", spCut = sp0.length > 80, species = spCut ? sp0.slice(0, 80).trim() : sp0;
       return R.run(() => {
         let k = c.made.length;
         for (const w of add) {
           k++;
-          const ch = { species: dam.species || "", guide: dam.guide || "", group: M.groupOf(dam), morph: w.morph, hets: "", sex: "", stage: "baby", feedMode: dam.feedMode || "schedule", noFeedTracking: dam.feedMode === "none", feedDays: (gf && gf.feedDays) || dam.feedDays || 7, trackWeight: dam.trackWeight !== false, prey: "", freezerItem: "", acquired: born, hatched: born, dam: c.damId, sire: c.sireId || "", sireName: c.sireId ? "" : c.sireName, clutchId: c.id, hatchNo: k, source: "Own Breeding", lineage: pairName(c), care: { ...(dam.care || {}) }, careSet: {}, gear: [], qSince: "", qDays: "" };
+          const ch = { species, guide: dam.guide || "", group: M.groupOf(dam), morph: w.morph, hets: "", sex: "", stage: "baby", feedMode: dam.feedMode || "schedule", noFeedTracking: dam.feedMode === "none", feedDays: (gf && gf.feedDays) || dam.feedDays || 7, trackWeight: dam.trackWeight !== false, prey: "", freezerItem: "", acquired: born, hatched: born, dam: c.damId, sire: c.sireId || "", sireName: c.sireId ? "" : c.sireName, clutchId: c.id, hatchNo: k, source: "Own Breeding", lineage: pairName(c), care: { ...(dam.care || {}) }, careSet: {}, gear: [], qSince: "", qDays: "" };
           Object.keys(ch.care).forEach((x) => { ch.careSet[x] = R.today(); });
           const tgt = (gf && gf.tgt && Object.keys(gf.tgt).length ? gf.tgt : dam.tgt) || {}; if (Object.keys(tgt).length) ch.tgt = JSON.parse(JSON.stringify(tgt));
           if (gf && gf.preyPct && dam.group === "snake") ch.preyPct = gf.preyPct.slice();
@@ -424,7 +426,8 @@
           R.db.apply(plan);
         }
         const what = add.length === 1 ? `Added ${add[0].name}` : `Added ${add.length} ${baby}s From ${cname(c)}`;
-        return { msg: left ? `${what} · Free Keeps Up To ${R.Gate.limit} Active Animals: ${left} Still Waiting For ${R.CFG.proName}` : `${what}${c.waiting - add.length > 0 ? ` · ${c.waiting - add.length} Still Waiting` : ""}` };
+        const cut = spCut ? " · Species Is Longer Than 80 Characters: Cut To Fit" : "";
+        return { msg: (left ? `${what} · Free Keeps Up To ${R.Gate.limit} Active Animals: ${left} Still Waiting For ${R.CFG.proName}` : `${what}${c.waiting - add.length > 0 ? ` · ${c.waiting - add.length} Still Waiting` : ""}`) + cut };
       }).then((ok) => {
         // one added and more waiting: the sheet stays open with the rest (names typed for them kept)
         if (ok && one != null) { const c2 = bm().byId[c.id]; if (c2 && c2.waiting) { const f = {}; let j = 0; names.forEach((n, i) => { if (i === one) return; f["n" + j] = kept["n" + i]; f["m" + j] = kept["m" + i]; j++; }); R.openSheet("brhatchlings", { cid: c.id, f }); } }

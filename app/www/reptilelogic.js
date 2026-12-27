@@ -96,7 +96,12 @@
     if (has(x.quality) && !(typeof x.quality === "string" && /^[\w\s'-]{1,40}$/.test(x.quality))) return { err: "Shed Quality Must Be A Word Like Complete" };
     const xe = isObj(x.extra) ? x.extra : {};
     // R8 #16: text as long as the forms allow, the values the apps offer, and entries that name what they are about
-    for (const [v, max, label] of [[x.note, 2000, "Note"], [x.what, 120, "What"], [xe.parasite, 120, "Parasite"], [xe.method, 80, "Method"], [xe.incName, 80, "Incubator"]]) { const e = has(v) && tooLong(v, max, label); if (e) return { err: e }; }
+    for (const [v, max, label] of [[x.note, 2000, "Note"], [x.what, 120, "What"], [xe.parasite, 120, "Parasite"], [xe.method, 80, "Method"], [xe.incName, 80, "Incubator"], [x.prey, 80, "Prey"], [x.buyer, 80, "Buyer"], [x.cat, 40, "Category"]]) { const e = has(v) && tooLong(v, max, label); if (e) return { err: e }; }
+    // (R9 #13: any other extra value is a plain field name with a value no longer than a note)
+    for (const [k, v] of Object.entries(xe)) {
+      if (!/^[A-Za-z_][\w]{0,39}$/.test(k)) return { err: `Extra Field ${String(k).slice(0, 20)}: Use A Plain Field Name` };
+      if (typeof v === "string" && v.length > 500) return { err: `${k} Can Be Up To 500 Characters` };
+    }
     { const e = (has(xe.dust) && oneOf(xe.dust, ["plain", "cal", "d3", "multi"], "Dusting")) || (has(xe.fecal) && oneOf(xe.fecal, ["neg", "pos", "pending"], "Fecal")) || (ev === "brum" && has(xe.phase) && oneOf(xe.phase, ["start", "end"], "Brumation")); if (e) return { err: e }; }
     const gv = (v) => typeof v === "string" && !!v.trim(), mate = ev === "pair" || ev === "lock";
     if ((mate || ["med", "dose", "move"].includes(ev)) && !gv(x.what) && !(mate && gv(xe.mateId))) return { err: `${LABELS[ev] || "Lock"}: Give ${mate ? "Who With (what or mateId)" : ev === "move" ? "The New Enclosure (what)" : "The Medicine (what)"}` };
@@ -140,7 +145,7 @@
       if (!changing(k)) continue; const r = readArg(out[k], kind, label); if (r.err) return { err: r.err }; out[k] = r.v;
     }
     // R8 #16: a changed text field is text no longer than its box (the forms' and Hand Over's limits)
-    for (const [k, max, label] of [["name", 60, "Name"], ["species", 80, "Species"], ["morph", 120, "Morph"], ["hets", 120, "Hets"], ["prey", 80, "Prey"], ["enclosure", 120, "Enclosure"], ["source", 120, "Breeder / Source"], ["notes", 2000, "Notes"], ["tempDay", 60, "Day Temps"], ["tempNight", 60, "Night Temps"], ["humidity", 60, "Humidity"], ["guide", 80, "Guide"]]) {
+    for (const [k, max, label] of [["name", 60, "Name"], ["species", 80, "Species"], ["morph", 120, "Morph"], ["hets", 120, "Hets"], ["prey", 80, "Prey"], ["enclosure", 120, "Enclosure"], ["source", 120, "Breeder / Source"], ["notes", 2000, "Notes"], ["tempDay", 60, "Day Temps"], ["tempNight", 60, "Night Temps"], ["humidity", 60, "Humidity"], ["guide", 80, "Guide"], ["lineage", 200, "Lineage"], ["encType", 80, "Enclosure Type"], ["encSize", 80, "Enclosure Size"], ["sireName", 80, "Sire"]]) {
       const e = changing(k) && tooLong(out[k], max, label); if (e) return { err: e };
     }
     // (a stage and a type the apps have: Hatchling / Juvenile / Adult are read as their keys, as Hand Over's stageOf reads them)
@@ -204,27 +209,44 @@
     for (const k of ["gear", "bulbs", "careOwn"]) if (changing(k) && !Array.isArray(out[k])) return { err: `${k === "careOwn" ? "Own Care Items" : k === "gear" ? "Gear" : "Bulbs"} Must Be A List` };
     // R7: each new or changed row in a list is checked like its form (a row as it was saved before is left alone)
     // (and in a changed row only the fields that differ from the row saved in its place: old text such as every "2 weeks" stays)
-    const newRows = (k) => (changing(k) ? out[k].map((r, i) => [r, Array.isArray(o[k]) && isObj(o[k][i]) ? o[k][i] : {}]).filter(([r]) => !(Array.isArray(o[k]) && o[k].some((x) => JSON.stringify(x) === JSON.stringify(r)))) : []);
+    // (a gear row is compared with the stored row of its name when there is one, else the row in its place: a swap of two
+    // names brings each whole row, R9 #20)
+    const byName = (k, r) => (k === "gear" && isObj(r) && Array.isArray(o[k]) ? o[k].find((x) => isObj(x) && fold(x.name) === fold(r.name)) : null);
+    const newRows = (k) => (changing(k) ? out[k].map((r, i) => [r, byName(k, r) || (Array.isArray(o[k]) && isObj(o[k][i]) ? o[k][i] : {})]).filter(([r]) => !(Array.isArray(o[k]) && o[k].some((x) => JSON.stringify(x) === JSON.stringify(r)))) : []);
     const diff = (r, w, f) => JSON.stringify(r[f]) !== JSON.stringify(w[f]);
     const pastDate = (v, label) => { if (!has(v)) return null; if (typeof v !== "string" || !realDate(v.trim())) return `${label} Must Be A Date (YYYY-MM-DD)`; return v.trim() > day ? `${label} Can't Be In The Future` : null; };
+    if (changing("gear") && Array.isArray(out.gear)) out.gear = out.gear.map((r) => (isObj(r) ? { ...r } : r)); // (read Every values are written on copies)
     for (const [g, w] of newRows("gear")) {
       if (!isObj(g) || typeof g.name !== "string" || !g.name.trim()) return { err: "Gear: Give Each Piece A Name" };
-      // (Every 0 or blank is No Schedule, as both apps store it: R8 blocker 1)
-      if (has(g.every) && diff(g, w, "every")) { const r = readArg(g.every, "days", `${g.name.trim()} Every`); if (r.err) return { err: r.err.replace(/Must Be 0 To/, "Must Be 0 (No Schedule) To") }; }
+      // (Every 0, blank or spaces is No Schedule, as both apps store it: R8 blocker 1, R9 #13; a changed Every is stored as
+      // the number it reads as, " 0 " → 0)
+      if (has(g.every) && diff(g, w, "every")) {
+        if (typeof g.every === "string" && !g.every.trim()) g.every = 0;
+        else { const r = readArg(g.every, "days", `${g.name.trim()} Every`); if (r.err) return { err: r.err.replace(/Must Be 0 To/, "Must Be 0 (No Schedule) To") }; g.every = r.v; }
+      }
+      { const e = has(g.note) && diff(g, w, "note") && tooLong(g.note, 500, `${g.name.trim()} Note`); if (e) return { err: e }; }
       const e = diff(g, w, "last") && pastDate(g.last, `${g.name.trim()} Last`); if (e) return { err: e };
       const e2 = tooLong(g.name, 60, "Gear: A Name") || (has(g.kind) && diff(g, w, "kind") && oneOf(g.kind, ["uvb", "heat", "other"], `${g.name.trim()} Kind`)); if (e2) return { err: e2 };
       // (two pieces with one name share one set of ✓ entries, so a new or renamed row can't take a name already in the list)
       if (out.gear.filter((x) => isObj(x) && fold(x.name) === fold(g.name)).length > 1) return { err: `${g.name.trim()} Is Already In The Gear List` };
     }
+    // (a row that isn't the one saved in its place, even a whole stored row brought from another place, can't share its name
+    // with another row: renaming row 1 onto row 3's name would leave two pieces with one set of ✓ entries, R9)
+    if (changing("gear")) for (let i = 0; i < out.gear.length; i++) {
+      const g = out.gear[i]; if (!isObj(g) || (Array.isArray(o.gear) && JSON.stringify(g) === JSON.stringify(o.gear[i]))) continue;
+      if (out.gear.filter((x) => isObj(x) && fold(x.name) === fold(g.name)).length > 1) return { err: `${String(g.name).trim()} Is Already In The Gear List` };
+    }
     if (changing("bulbs") && out.bulbs.length > 4 && out.bulbs.length > (Array.isArray(o.bulbs) ? o.bulbs.length : 0)) return { err: "Bulbs: Up To 4 Per Animal" };
     for (const [b, w] of newRows("bulbs")) {
       if (!isObj(b)) return { err: "Bulbs: Each Bulb Must Be Like {type, installed, months}" };
       const e = diff(b, w, "installed") && pastDate(b.installed, "Bulb Went In"); if (e) return { err: e };
+      { const e = (has(b.brand) && diff(b, w, "brand") && tooLong(b.brand, 40, "Bulb Brand")) || (has(b.name) && diff(b, w, "name") && tooLong(b.name, 60, "Bulb Name")); if (e) return { err: e }; }
       const e2 = (has(b.kind) && diff(b, w, "kind") && oneOf(b.kind, ["uvb", "heat"], "Bulb Kind")) || (has(b.type) && diff(b, w, "type") && oneOf(b.type, ["t5", "t8", "compact", "mvb"], "Bulb Type")); if (e2) return { err: e2 };
       if (has(b.months) && diff(b, w, "months")) { const r = readArg(b.months, "months", "Bulb Replace After"); if (r.err || r.v < 1) return { err: r.err || "Bulb Replace After Must Be 1 To 120" }; }
     }
     for (const [c, w] of newRows("careOwn")) {
       if (!isObj(c) || typeof c.name !== "string" || !c.name.trim()) return { err: "Own Care Items: Give Each One A Name" };
+      { const e = diff(c, w, "name") && tooLong(c.name, 40, "Own Care Item Name"); if (e) return { err: e }; }
       if (has(c.every) && diff(c, w, "every")) { const r = readArg(c.every, "days1", `${c.name.trim()} Every`); if (r.err) return { err: r.err }; }
     }
     if (changing("careSet")) {
@@ -272,6 +294,11 @@
     }
     if (m.length !== 1 && !(["expense", "sale"].includes(ev) && !x.animal)) return { ...out, result: { ok: false, error: m.length === 0 ? `No animal named ${x.animal || ""}` : `More than one animal matches ${x.animal}` } };
     const a = m.length === 1 ? P(m[0].description) : { id: null }, aname = m.length === 1 ? m[0].summary : "General";
+    // (R9 #13: an entry names something the animal has: a mate here, a bulb of its own, a gear piece in its list)
+    const xe = isObj(x.extra) ? x.extra : {};
+    if (has(xe.mateId) && !animals.some((it) => P(it.description).id === xe.mateId)) return { ...out, result: { ok: false, error: "No Animal With That mateId" } };
+    if (ev === "bulb" && has(xe.bulb) && !(Array.isArray(a.bulbs) && a.bulbs.some((b) => isObj(b) && b.id === xe.bulb))) return { ...out, result: { ok: false, error: `${aname} Has No Bulb ${String(xe.bulb).slice(0, 20)}` } };
+    if (ev === "gear" && m.length === 1 && !(Array.isArray(a.gear) && a.gear.some((g) => isObj(g) && fold(g.name) === fold(x.what)))) return { ...out, result: { ok: false, error: `${String(x.what || "That Piece").slice(0, 60)} Isn't In ${aname}'s Gear` } };
     const fz = x.freezer_item || a.freezerItem || null;
     let e = { id: "ha-" + ts, animalId: a.id, type: ev, date: d, sortKey, ts, source: x.source || "ha" };
     if (x.prey) e.prey = x.prey;
