@@ -274,9 +274,10 @@ button.k-stats { cursor: pointer; }
 .k-full.k-detail > .k-sheet-head { padding-left: var(--k-sp2); gap: var(--k-sp1); margin-bottom: var(--k-sp3); } /* (a detail page drawn as a full-screen sheet: its back arrow where the bar's is) */
 .k-full.k-detail > .k-sheet-head > .k-sheet-title { padding-left: var(--k-sp1); }
 .k-hero-ph:empty { display: none; }
+.k-hero-ph img { display: block; width: 100%; height: 100%; max-height: none; object-fit: cover; } /* (the item's photo fills one 16:9 box in every app) */
 .k-hero-ph:not(:empty) + .k-hero .k-hero-av, .k-hero-ph:not(:empty) ~ .k-hero .k-hero-av { display: none; } /* (a wide photo above is the item's photo: no second small copy) */
 .k-bar > .k-hbtn:first-child:not(.tonal) { margin-left: calc(-1 * var(--k-sp2)); } /* (a page's back arrow lines its icon up with the content) */
-.k-hero-ph, div.k-hero-ph, span.k-hero-ph { display: block; box-sizing: border-box; width: auto; margin: 0 0 var(--k-sp3); border-radius: var(--k-r2); overflow: hidden; background: var(--k-surface-2); }
+.k-hero-ph, div.k-hero-ph, span.k-hero-ph { display: block; box-sizing: border-box; width: auto; max-width: none; aspect-ratio: 16 / 9; max-height: 280px; margin: 0 0 var(--k-sp3); position: relative; border-radius: var(--k-r2); overflow: hidden; background: var(--k-surface-2); }
 .k-hero, div.k-hero { display: flex; align-items: center; gap: var(--k-sp4); box-sizing: border-box; margin: 0; padding: var(--k-sp1) 0 var(--k-sp2); border: 0; background: none; text-align: left; } /* (the page above it gives 12px: every app's content starts 12 under its bar) */
 .k-hero-av, .k-hero .k-hero-av { flex: none; display: grid; place-items: center; box-sizing: border-box; width: 64px; height: 64px; margin: 0; padding: 0; border-radius: var(--k-r2); overflow: hidden;
   background: var(--k-surface-2); color: var(--k-accent); font-size: 36px; line-height: 1; position: relative; }

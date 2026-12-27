@@ -12,7 +12,7 @@ fs.mkdirSync(TMP, { recursive: true });
 const ADD = { siphon: "#addtankbtn", corkbark: "[data-act=addanimal]", leaflitter: "#addbtn" };
 const OPEN = { siphon: "[data-open]", corkbark: "[data-act=animal]", leaflitter: "[data-open]" };
 const EDIT = { siphon: "#editbtn", corkbark: "[data-act=editanimal]", leaflitter: "#editbtn" };
-const SCREENS = [["01-main-list", "Main List: List"], ["02-main-photos", "Main List: Photo Cards"], ["03-detail", "Detail Page (No Photo)"], ["04-detail-photo", "Detail Page (With A Photo)"], ["05-detail-more", "Detail Page: Further Down"], ["06-today", "Today"], ["07-log", "Log"], ["08-money", "Money"], ["09-money-chart", "Money: Chart And Breakdown"], ["10-add", "Add Sheet"], ["11-edit", "Edit Sheet"], ["12-more", "More"], ["13-menu", "The Main List's ⋮ Menu"], ["14-empty-main", "Empty: Main List (First Run)"], ["15-empty-today", "Empty: Today"], ["16-empty-log", "Empty: Log"], ["17-empty-money", "Empty: Money"], ["18-empty-search", "Empty: Search With No Results"], ["19-caught-up", "Today: All Caught Up"]];
+const SCREENS = [["01-main-list", "Main List: List"], ["02-main-photos", "Main List: Photo Cards"], ["03-detail", "Detail Page (No Photo)"], ["04-detail-photo", "Detail Page (With A Photo)"], ["05-detail-more", "Detail Page: Further Down"], ["06-today", "Today"], ["07-log", "Log"], ["08-money", "Money"], ["09-money-chart", "Money: Chart And Breakdown"], ["10-add", "Add Sheet"], ["11-edit", "Edit Sheet"], ["12-more", "More"], ["13-menu", "The Main List's ⋮ Menu"], ["14-empty-main", "Empty: Main List (First Run)"], ["15-empty-today", "Empty: Today"], ["16-empty-log", "Empty: Log"], ["17-empty-money", "Empty: Money"], ["18-empty-search", "Empty: Search With No Results"]];
 const MENU = { siphon: "#appmenu", corkbark: "[data-act=mainmenu]", leaflitter: "[data-isotool=tools]" };
 const SEARCH = { siphon: ["#searchbtn", "#sq"], corkbark: ["[data-act=search]", "#q_text"], leaflitter: ["#searchbtn", "#sq"] };
 const want = process.argv.slice(2);
@@ -63,10 +63,6 @@ async function view(h, v) { await h.page.evaluate((v) => { const b = window.__de
     if (on("11")) { h = await R.open(b, app, { dpr: 2, photos: false }); await openItem(h); await h.click(EDIT[app], 900); await shot(h, "11-edit"); await h.close(); }
     if (on("18")) { h = await R.open(b, app, { dpr: 2, photos: false }); await h.click(SEARCH[app][0], 700);
       await h.page.evaluate((sel) => { const i = window.__deep(sel)[0]; i.value = "zzqqxx"; i.dispatchEvent(new Event("input", { bubbles: true })); i.blur(); }, SEARCH[app][1]); await shot(h, "18-empty-search"); await h.close(); }
-    if (on("19")) { h = await R.open(b, app, { dpr: 2, photos: false });
-      // everything due logged through the app's own one-tap buttons (Siphon: the tap-twice Done), until Today is clear
-      for (let i = 0; i < 40; i++) { const did = await h.page.evaluate(() => { const b = window.__deep("[data-todaycheck], [data-tend], [data-qlog], [data-act=quickfeed], [data-act=caredone], [data-act=gearrep], [data-act=dosegiven]").find(window.__vis); if (!b) return false; b.click(); if (b.dataset.todaycheck) setTimeout(() => { const c = window.__deep(`[data-todaycheck="${b.dataset.todaycheck}"]`)[0]; if (c) c.click(); }, 700); return true; }); if (!did) break; await h.wait(1600); }
-      await h.tab("today"); await top(h); await shot(h, "19-caught-up"); await h.close(); }
     if (on("14") || on("15") || on("16") || on("17")) { h = await R.open(b, app, { dpr: 2, samples: false, photos: false });
       for (const [k, t] of [["14-empty-main", "main"], ["15-empty-today", "today"], ["16-empty-log", "log"], ["17-empty-money", "money"]]) if (on(k.slice(0, 2))) { await h.tab(t); await shot(h, k); }
       await h.close(); }

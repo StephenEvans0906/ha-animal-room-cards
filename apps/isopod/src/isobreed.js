@@ -55,6 +55,12 @@
   // ---------- the Colony Tools menu (Colonies' ⋯ button) ----------
   function toolsHtml(card) {
     const s = card._state, n = liveBins(card).length, list = s.isoView === "list";
+    // (with the shared app kit: kit rows in one group, as Corkbark's ⋮ More Options)
+    const K = window.APPKIT;
+    if (K) {
+      const krow = (attrs, icon, title, sub, dis) => `<button class="iso-tool k-row" ${attrs} ${dis ? "disabled" : ""}><span class="k-row-av" aria-hidden="true">${icon}</span><span class="k-row-main"><span class="k-row-t">${esc(title)}</span><span class="k-row-sub">${esc(sub)}</span></span><span class="k-chev" aria-hidden="true">${K.icon("chev", 20)}</span></button>`;
+      return wrap("isotools", "Colony Tools", `<div class="iso-more k-group">${krow('data-isotool="bulk"', "📦", "Add Several Bins", "A new species or line in numbered bins, all at once")}${krow('data-isotool="split"', "✂️", "Split Into New Bins", n ? "Move part of a colony into one or more new bins" : "Add a colony first", !n)}${krow('data-isotool="cull"', "🧮", "Cull Or Sell Out", n ? "Take some or all out of a colony: sold, culled, given away or lost" : "Add a colony first", !n)}${krow('data-isotool="sales"', "🧾", "Sales Log", "Every sale and trade, with totals and top buyers")}${krow('id="isoview"', list ? "▦" : "☰", list ? "Show As Photo Cards" : "Show As A List", list ? "Big cards with each colony's photo" : "A compact list grouped by species, for big collections")}</div>`);
+    }
     const row = (tool, icon, title, sub, dis) => `<button class="iso-row iso-tool" data-isotool="${tool}" ${dis ? "disabled" : ""}><span aria-hidden="true">${icon}</span><span class="nm">${esc(title)}<small>${esc(sub)}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
     return wrap("isotools", "Colony Tools", `<div class="iso-more">
       ${row("bulk", "📦", "Add Several Bins", "A new species or line in numbered bins, all at once")}

@@ -115,7 +115,7 @@
     .replace(/<div class="onbempty"><span>([\s\S]*?)<\/span>([\s\S]*?)<\/div>/g, (m, line, btns) => {
       const i = line.indexOf(". "), title = i > 0 ? line.slice(0, i) : line.replace(/\.$/, ""), text = i > 0 ? line.slice(i + 2) : "";
       let n = 0;
-      const acts = btns.replace(/<button\b([^>]*?)\bclass="([^"]*)"/g, (b, pre, cls) => `<button${pre}class="${n ? "k-btn sec" : "k-btn pri"} ${cls.replace(n++ ? /\b(k-btn|sec|pri|small)\b/g : /\b(k-btn|sec|pri|small|alt)\b/g, "").replace(/\s+/g, " ").trim()}"`).trim();
+      const acts = btns.replace(/<button\b([^>]*?)\bclass="([^"]*)"/g, (b, pre, cls) => `<button${pre}class="${n ? "k-btn sec" : "k-btn pri"} ${cls.replace(n++ ? /\b(k-btn|sec|pri|small)\b/g : /\b(k-btn|sec|pri|small|alt)\b/g, "").replace(/\s+/g, " ").trim()}"`).replace(/(<button\b[^>]*>)✕ /g, "$1").trim();
       return window.APPKIT.empty({ pic: ic((EMPTY_IC.find(([re]) => re.test(line)) || [0, "note"])[1], 36), title, text, acts, cls: "onbempty", tag: "div" });
     });
   const kitClasses = (part) => !window.APPKIT ? part : kitEmpty(window.APPKIT.lineBtns(part)
@@ -450,6 +450,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tpage { padding: 0 0 calc(88px + var(--ib)) !important; } /* (the end clears the floating + Log: 16px + 56px + 16px) */
 .tpbar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 2px; min-height: 64px; padding: var(--it) 4px 0; background: var(--a-bg); }
 .tpbar .tpname:not(.k-title) { flex: 1; min-width: 0; font-size: var(--fs-h); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
+.tpage > .phthumb.k-hero-ph { width: auto; margin-bottom: var(--k-sp3); } .tpage > .phthumb.k-hero-ph img.phfg { max-height: none; }
 .tph:not(.k-hero) { padding: var(--sp4) var(--sp5) 0; }
 .tph:not(.k-hero) h1 { color: var(--a-tx); margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -.3px; line-height: 1.2; overflow-wrap: break-word; }
 .tph:not(.k-hero) .m { color: var(--a-mu); font-size: var(--fs-l); margin-top: 4px; }
