@@ -1,0 +1,28 @@
+# Corkbark Privacy Policy: iPhone Wording (Proposed, Needs Stephen's OK)
+
+`site/reptile-privacy.html` says Corkbark "is a phone app" and names only Android's backup and Google Play. App Review reads
+that page, so it has to cover the iPhone app before the first submission, the same way Siphon's did
+(`store/ios/privacy-iphone.md`). Leaflitter's page (`site/isopod/privacy.html`) already covers both. The Android points stay
+word for word; this changes the first sentence and adds one section. **Stephen approves it first**: it is a public promise.
+Nothing here is published until then.
+
+**First sentence:** "Corkbark is an app for Android and iPhone for keeping a log of your reptiles: feedings, sheds, weights,
+care, the freezer, supplies and money."
+
+**New section after the list, "On An iPhone":**
+
+> Everything you enter is kept on your iPhone, in Corkbark's own storage, and is never sent to us. There is no account, no
+> ads, no analytics and no tracking.
+>
+> If your iPhone's own iCloud Backup is turned on, Apple may keep a copy of Corkbark's data in your iCloud, as it does for
+> other apps. That copy is managed by you and Apple, not by us.
+>
+> Backups, spreadsheets, sheets and pictures leave the iPhone only when you save or share them, and go only where you send
+> them. Deleting the app deletes its data from the iPhone.
+>
+> Send Feedback opens an email you can read and edit first. Nothing is sent unless you send it.
+>
+> Corkbark Pro is bought through the App Store, and Apple handles the payment under Apple's privacy policy. Corkbark never
+> sees your card or payment details. The app asks the App Store whether your Apple Account has Corkbark Pro and keeps the
+> answer on the iPhone so Pro works offline. Apple gives us sales reports for payouts and taxes; they aren't linked to
+> anything you enter in Corkbark.

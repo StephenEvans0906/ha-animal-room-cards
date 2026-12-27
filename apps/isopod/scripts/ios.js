@@ -35,7 +35,15 @@ if (!pl.includes("<key>NSCameraUsageDescription</key>")) throw new Error("Info.p
 // Bin Labels: a label's QR code opens leaflitter://colony/<bin id> in the app (isolabel.js; Capacitor's appUrlOpen)
 if (!pl.includes("<string>leaflitter</string>")) pl = pl.replace(/(\n?)(\s*)<\/dict>\s*<\/plist>\s*$/, `\n\t<key>CFBundleURLTypes</key>\n\t<array>\n\t\t<dict>\n\t\t\t<key>CFBundleURLName</key>\n\t\t\t<string>${cfg.appId}.colony</string>\n\t\t\t<key>CFBundleURLSchemes</key>\n\t\t\t<array>\n\t\t\t\t<string>leaflitter</string>\n\t\t\t</array>\n\t\t</dict>\n\t</array>$1$2</dict>\n</plist>\n`);
 if (!pl.includes("<string>leaflitter</string>")) throw new Error("Info.plist: could not add the bin label link");
+// App Store upload rules (the same as Siphon's Info.plist): an arm64-only app (Capacitor's template still asks for armv7, which
+// an arm64-only iOS 16 build doesn't have and upload validation can turn down), and no encryption beyond HTTPS, so no export question on every build
+pl = pl.replace(/<string>armv7<\/string>/g, "<string>arm64</string>");
+if (!pl.includes("<key>ITSAppUsesNonExemptEncryption</key>")) pl = pl.replace(/(\n?)(\s*)<\/dict>\s*<\/plist>\s*$/, `\n\t<key>ITSAppUsesNonExemptEncryption</key>\n\t<false/>$1$2</dict>\n</plist>\n`);
+if (!pl.includes("<key>ITSAppUsesNonExemptEncryption</key>")) throw new Error("Info.plist: could not add ITSAppUsesNonExemptEncryption");
 fs.writeFileSync(plist, pl);
+// iPhone only, like Siphon (an iPad build would need iPad screenshots and an iPad check): app and widget
+const pbx = path.join(here, "ios", "App", "App.xcodeproj", "project.pbxproj");
+fs.writeFileSync(pbx, fs.readFileSync(pbx, "utf8").replace(/TARGETED_DEVICE_FAMILY = "1,2";/g, "TARGETED_DEVICE_FAMILY = 1;"));
 // an iPhone build never has the owner-only Home Assistant link (Siphon's iPhone build strips it the same way)
 fs.rmSync(path.join(here, "www", "link.js"), { force: true });
 run("npx cap sync ios");

@@ -50,11 +50,10 @@ Use the real values from app.config.json (`appId`); below, `<appId>` stands for 
   (Xcode reads it from the entitlements files; if it shows red, press the refresh button there). Don't type the ID into
   Xcode's General tab: it would write the literal ID into the project and test902/test907 fail. Change it in
   app.config.json instead.
-- **On Codemagic:** an App Store Connect API key (Team settings › Integrations › Developer Portal), then in the workflow:
-  `app-store-connect fetch-signing-files "<appId>" --type IOS_APP_STORE --create` **and** the same for
-  `"<appId>.widget"`, then `xcode-project use-profiles` (it signs both targets). The two profiles must include the App
-  Group capability, so do steps 1–3 above first. Codemagic workflows for Siphon are not to be reused or changed; add a
-  new `reptile-ios` workflow when there are minutes.
+- **On Codemagic:** `corkbark-check` (simulator build and start, no Apple account) and `corkbark-testflight` in
+  `codemagic.yaml`, through `scripts/roomapp-ios/` (web.sh, check.sh, testflight.sh, apple.js): Siphon's signing, the same
+  Apple key (group `apple`). The archive is unsigned; testflight.sh signs app and widget with `group.<appId>` and Xcode makes
+  the App Store profiles while exporting. Do steps 1–3 above first (owner steps: `docs/launch/roomapps-ios-checklist.md`).
 - Signing files (`*.p12`, `*.p8`, `*.mobileprovision`) never go in the repo (gitignored here).
 
 ## What hasn't been checked (needs a Mac)
@@ -62,4 +61,5 @@ Use the real values from app.config.json (`appId`); below, `<appId>` stands for 
   background on 16).
 - The widget on a real home screen: colors, how many rows fit (small 3, medium 4, "+N More"), and that a tap opens the app.
 - That `ReptileWidget.update` reaches the widget (App Group set up on both IDs, same group in both profiles).
-- App icon and splash are still Capacitor's defaults (`App/Assets.xcassets`): replace them before the store.
+- The splash is still Capacitor's default (`App/Assets.xcassets/Splash.imageset`); the app icon comes from `scripts/make-icons.js`.
+- iPhone only (`TARGETED_DEVICE_FAMILY = 1`, as Siphon), arm64, `ITSAppUsesNonExemptEncryption` false (test3521).

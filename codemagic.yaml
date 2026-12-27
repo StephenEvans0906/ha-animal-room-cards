@@ -93,3 +93,77 @@ workflows:
       - shots/**/*.png
       - sweep/*
       - "*.log"
+  # Corkbark (apps/reptile) and Leaflitter (apps/isopod): the same as Siphon's check and TestFlight workflows above, through
+  # scripts/roomapp-ios/ (copies of app/ios/scripts' web.sh, testflight.sh and apple.js for the room apps). The same Apple key
+  # (group "apple": one team, one key for every app). Nothing runs until someone starts a build. Owner steps first:
+  # docs/launch/roomapps-ios-checklist.md.
+  corkbark-check:
+    name: Corkbark iPhone Check (No Apple Account Needed)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      xcode: latest
+      node: 24
+    scripts:
+      - &roomchecks
+        name: The room apps' iPhone checks
+        script: npm install --no-audit --no-fund && node test/test907.js && node test/test2223.js && node test/test3520.js && node test/test3521.js && node test/test3522.js
+      - name: Web files, stamped as an iPhone build (no Home Assistant link)
+        script: scripts/roomapp-ios/web.sh corkbark "$PROJECT_BUILD_NUMBER" "$CM_COMMIT" true
+      - name: Build app and widget for the simulator, then start it
+        script: scripts/roomapp-ios/check.sh corkbark
+    artifacts:
+      - shots/**/*.png
+      - "*.log"
+  corkbark-testflight:
+    name: Corkbark To TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      node: 24
+      groups:
+        - apple # APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_P8, APPLE_TEAM_ID (all "Secure")
+      vars:
+        PRO_FOR_ALL: "false" # "true" only for testers, never for the App Store
+        BUILD_BASE: 5000 # Siphon's scheme: build numbers only go up, and Apple refuses a number it has already had
+    scripts:
+      - *roomchecks
+      - name: Web files, stamped as an iPhone build (no Home Assistant link)
+        script: scripts/roomapp-ios/web.sh corkbark "$((BUILD_BASE + PROJECT_BUILD_NUMBER))" "$CM_COMMIT" "$PRO_FOR_ALL"
+      - name: Sign, build and send to TestFlight
+        script: KEY_ID="$APP_STORE_CONNECT_KEY_ID" ISSUER="$APP_STORE_CONNECT_ISSUER_ID" KEY_P8="$APP_STORE_CONNECT_KEY_P8" TEAM="$APPLE_TEAM_ID" RUNNER_TEMP="${TMPDIR:-/tmp}" scripts/roomapp-ios/testflight.sh corkbark "$((BUILD_BASE + PROJECT_BUILD_NUMBER))"
+  leaflitter-check:
+    name: Leaflitter iPhone Check (No Apple Account Needed)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      xcode: latest
+      node: 24
+    scripts:
+      - *roomchecks
+      - name: Web files, stamped as an iPhone build (no Home Assistant link), and the generated iOS project
+        script: scripts/roomapp-ios/web.sh leaflitter "$PROJECT_BUILD_NUMBER" "$CM_COMMIT" true
+      - name: Build app and widget for the simulator, then start it
+        script: scripts/roomapp-ios/check.sh leaflitter
+    artifacts:
+      - shots/**/*.png
+      - "*.log"
+  leaflitter-testflight:
+    name: Leaflitter To TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      node: 24
+      groups:
+        - apple # APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_P8, APPLE_TEAM_ID (all "Secure")
+      vars:
+        PRO_FOR_ALL: "false" # "true" only for testers, never for the App Store
+        BUILD_BASE: 5000 # Siphon's scheme: build numbers only go up, and Apple refuses a number it has already had
+    scripts:
+      - *roomchecks
+      - name: Web files, stamped as an iPhone build (no Home Assistant link), and the generated iOS project
+        script: scripts/roomapp-ios/web.sh leaflitter "$((BUILD_BASE + PROJECT_BUILD_NUMBER))" "$CM_COMMIT" "$PRO_FOR_ALL"
+      - name: Sign, build and send to TestFlight
+        script: KEY_ID="$APP_STORE_CONNECT_KEY_ID" ISSUER="$APP_STORE_CONNECT_ISSUER_ID" KEY_P8="$APP_STORE_CONNECT_KEY_P8" TEAM="$APPLE_TEAM_ID" RUNNER_TEMP="${TMPDIR:-/tmp}" scripts/roomapp-ios/testflight.sh leaflitter "$((BUILD_BASE + PROJECT_BUILD_NUMBER))"
