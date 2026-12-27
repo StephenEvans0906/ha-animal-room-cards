@@ -70,19 +70,21 @@
   const salesOf = (c) => (B().salesRows ? B().salesRows(c) : []);
   function people(card, c) {
     const by = new Map(), bk = book().b;
-    const row = (k, name) => { if (!by.has(k)) by.set(k, { key: k, name, n: 0, amt: 0, qty: 0, last: "", rows: [], wants: [], note: "" }); return by.get(k); };
+    const row = (k, name) => { if (!by.has(k)) by.set(k, { key: k, name, n: 0, amt: 0, qty: 0, last: "", rows: [], wants: [], note: "", undated: 0 }); return by.get(k); };
     for (const p of salesOf(c)) { const nm = str(p.buyer).replace(/\s+/g, " "); if (!nm) continue; const x = row(keyOf(nm), nm); if (x.name === x.name.toLowerCase() && nm !== nm.toLowerCase()) x.name = nm; // (the capitalized spelling, when one was typed)
- x.n++; x.amt += p.event === "Sold" && !p.noPrice ? +p.price || 0 : 0; x.qty += p.qty || 0; x.rows.push(p); if (String(p.date || "") > x.last) x.last = String(p.date || ""); }
+ x.n++; if (!p.date) x.undated++; x.amt += p.event === "Sold" && !p.noPrice ? +p.price || 0 : 0; x.qty += p.qty || 0; x.rows.push(p); if (String(p.date || "") > x.last) x.last = String(p.date || ""); }
     for (const [k, e] of Object.entries(bk)) { const x = row(k, e.name); if (!x.rows.length || x.name === x.name.toLowerCase()) x.name = e.name; x.wants = e.wants || []; x.note = e.note || ""; }
     return [...by.values()];
   }
   // everyone waiting for a line (a want matches a bin's line, or its species, ignoring case)
   function waitingFor(card, binName) {
+    // (R9: "A" and "Line A" are one line here too, as on the Available List)
+    const lk = (x) => keyOf(x).replace(/\(line /g, "(");
     const line = keyOf(lineOf(binName)), sp = keyOf(B().speciesOf ? B().speciesOf(binName) : binName), out = [];
     // a want for one Line ("Dairy Cow (Line A)") is that Line's bins only (the Line box joins the name, as on the Available List)
     const bd = (card._model().bins.find((b) => b.summary === binName) || {})._d || {}, ln = String(bd.line || "").trim();
     const lined = ln && !/\([^)]*\)\s*$/.test(lineOf(binName)) ? keyOf(`${lineOf(binName)} (${ln})`) : "";
-    for (const e of Object.values(book().b)) for (const w of e.wants || []) { const k = keyOf(w.what); if (k && (k === line || k === sp || k === keyOf(binName) || (lined && k === lined))) out.push({ name: e.name, ...w }); }
+    for (const e of Object.values(book().b)) for (const w of e.wants || []) { const k = keyOf(w.what); if (k && (k === line || k === sp || k === keyOf(binName) || (lined && lk(k) === lk(lined)))) out.push({ name: e.name, ...w }); }
     return out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
   }
   // the colony page's quiet chip (beside Could Split Soon): "⏳ 2 Waiting"
@@ -112,7 +114,7 @@
     const only = s.isoSellBin || "";
     const body = `${only ? "" : `<div class="muted" style="margin:0 0 8px">Everyone you've sold or traded to, with a note and what they're waiting for. Kept on this phone and in your backup file.</div>`}
       ${waitlistHtml(card, only)}
-      ${only ? "" : `<div class="sect2">Buyers</div>${list.length ? list.map((x) => `<button class="iso-row isosell-row" data-isobuyer="${esc(x.key)}"><span class="nm">${esc(x.name)}<small>${esc([x.n ? `${x.n} ${x.n === 1 ? "Entry" : "Entries"}` : "No Sales Yet", x.last ? `Last ${short(x.last)}` : "", x.wants.length ? `Waiting For ${x.wants.map((w) => w.what).join(", ")}` : ""].filter(Boolean).join(" · "))}</small></span>${x.amt ? `<b class="pos">${esc(money(x.amt))}</b>` : `<span class="chev" aria-hidden="true">›</span>`}</button>`).join("") : `<div class="muted">No buyers yet: sales with a Buyer show here.</div>`}
+      ${only ? "" : `<div class="sect2">Buyers</div>${list.length ? list.map((x) => `<button class="iso-row isosell-row" data-isobuyer="${esc(x.key)}"><span class="nm">${esc(x.name)}<small>${esc([x.n ? `${x.n} ${x.n === 1 ? "Entry" : "Entries"}` : "No Sales Yet", x.last ? `Last ${short(x.last)}` : "", x.undated ? `${x.undated} Undated` : "", x.wants.length ? `Waiting For ${x.wants.map((w) => w.what).join(", ")}` : ""].filter(Boolean).join(" · "))}</small></span>${x.amt ? `<b class="pos">${esc(money(x.amt))}</b>` : `<span class="chev" aria-hidden="true">›</span>`}</button>`).join("") : `<div class="muted">No buyers yet: sales with a Buyer show here.</div>`}
       <div class="sect2">Add Someone</div>
       <div class="row2"><label>Name<input id="bb_new" maxlength="80" autocomplete="off" placeholder="Who"></label><label>Waiting For (Optional)<input id="bb_newwant" maxlength="80" list="bb_lines" autocomplete="off" placeholder="Rubber Ducky"></label></div>
       ${linesList(card)}
@@ -125,6 +127,7 @@
     if (!x) return wrap("isobuyer", "Buyer", `<div class="note">⚠️ That Buyer Isn't Here Any More</div>`);
     const spent = x.amt, rows = x.rows;
     const body = `<div class="iso-stats"><div><b>${fmtN(x.n)}</b><span>${x.n === 1 ? "Entry" : "Entries"}</span></div><div><b>${fmtN(x.qty)}</b><span>Isopods</span></div><div><b class="pos">${esc(money(spent))}</b><span>Paid You</span></div></div>
+      ${x.undated ? `<div class="muted small">${x.undated === 1 ? "1 entry has" : `${x.undated} entries have`} no readable date, so Money and the Sales Log count ${x.undated === 1 ? "it" : "them"} only under All Time. Fix the date with ✏️ on the Log tab.</div>` : ""}
       <div class="sect2">Waiting For</div>
       ${x.wants.length ? x.wants.map((w) => `<div class="iso-row"><span class="nm">${esc(w.what)}<small>${esc([w.n ? `${fmtN(w.n)} Wanted` : "", `Since ${short(w.at)}`].filter(Boolean).join(" · "))}</small></span><button class="iso-btn" data-isowantx="${esc(w.id)}" aria-label="${esc(`Remove ${w.what} From ${x.name}'s Waitlist`)}">Remove</button></div>`).join("") : `<div class="muted small">Nothing yet.</div>`}
       <div class="row2"><label>Line Or Species<input id="bb_what" maxlength="80" list="bb_lines" autocomplete="off" placeholder="Rubber Ducky"></label><label>How Many (Optional)<input id="bb_n" inputmode="numeric" autocomplete="off" placeholder="10"></label></div>
@@ -173,10 +176,13 @@
       const cn = B().countOf ? B().countOf(b) : { n: null };
       // one list line per Line (Keep Lines Pure): a bin's Line box joins its name, so Line A and Line B are never offered as one
       const base = lineOf(b.summary), ln = String(d.line || "").trim().replace(/\s+/g, " ");
-      const k0 = ln && !/\([^)]*\)\s*$/.test(base) ? `${base} (${ln})` : base, k = [...by.keys()].find((y) => keyOf(y) === keyOf(k0)) || k0, x = by.get(k) || { line: k, bins: [], n: 0, counted: 0, springtail: d.kind === "springtail", sell: null, quarantine: false };
+      // (R9: "A" and "Line A" are one line, as the app's line check reads them: the key leaves out a leading "Line")
+      const k0 = ln && !/\([^)]*\)\s*$/.test(base) ? `${base} (${ln})` : base, k = keyOf(k0).replace(/\(line /g, "("), x = by.get(k) || { line: k0, bins: [], n: 0, counted: 0, springtail: d.kind === "springtail", sell: null, quarantine: false, quarBad: "" };
       x.bins.push(b); if (cn.n != null) { x.n += cn.n; x.counted++; }
       if (!x.sell && d.sell && typeof d.sell === "object") x.sell = d.sell;
       if (W.IsopodLogic.quarOf(d)) x.quarantine = true; // (one reader: a since of "Dec 20" is in quarantine here as on the tile)
+      // (R9: a quarantine saved with a since no reader takes isn't offered until Edit Bin puts it right)
+      const qb = W.IsopodLogic.quarBad ? W.IsopodLogic.quarBad(d) : ""; if (qb && !x.quarBad) x.quarBad = `${b.summary}: Quarantine Since ${qb.slice(0, 24)} Isn't A Real Date`;
       by.set(k, x);
     }
     return [...by.values()].filter((x) => x.counted).map((x) => {
@@ -185,7 +191,7 @@
       const LG = W.IsopodLogic, size = (x.sell && LG.qtyOf(x.sell.size)) || 10;
       const price = x.sell && LG.priceOf(x.sell.price) > 0 ? LG.priceOf(x.sell.price) : null;
       const keep = Math.max(KEEP, size), ready = readyFor(x.bins, size);
-      return { line: x.line, bins: x.bins, n: x.n, size, price, ready, keep, springtail: x.springtail, quarantine: x.quarantine };
+      return { line: x.line, bins: x.bins, n: x.n, size, price, ready, keep, springtail: x.springtail, quarantine: x.quarantine, quarBad: x.quarBad };
     }).sort((a, b) => b.ready - a.ready || a.line.localeCompare(b.line));
   }
   // a typed box, read by the shared number rules ("$12" is 12; "1,5", "abc", "-5" and too big are refused: avCheck)
@@ -222,7 +228,7 @@
       const size = t.size != null && t.size !== "" ? rd("size") : x.size, price = t.price != null ? (t.price === "" ? null : rd("price")) : x.price;
       // (Ready follows the Starter Size until the keeper types a Ready of their own: D9, competing boxes)
       const sz0 = size > 0 ? size : x.size, ready = t.ready != null && t.ready !== "" ? rd("ready") : sz0 !== x.size ? readyFor(x.bins, sz0) : x.ready;
-      const on = t.on != null ? !!t.on : x.ready > 0 && !x.quarantine;
+      const on = x.quarBad ? false : t.on != null ? !!t.on : x.ready > 0 && !x.quarantine;
       return { ...x, size: size > 0 ? size : x.size, price: price > 0 ? price : null, ready: ready != null && ready >= 0 ? ready : 0, on, typed: t };
     });
   }
@@ -258,7 +264,7 @@
     if (!rows.length) return wrap("isoavail", "Available List", `<div class="iso-empty"><div class="big" aria-hidden="true">📣</div><h2>No Counts Yet</h2><p>The list is made from your colonies' counts. Log a Count Update on the colonies you sell from.</p></div>`);
     const text = availText(card, c);
     const rowHtml = (x, i) => `<div class="isosell-av${x.on ? "" : " off"}">
-        <label class="isosell-on"><input type="checkbox" data-avon="${i}" ${x.on ? "checked" : ""}><span><b>${esc(x.line)}</b><small>${esc([`About ${fmtN(x.n)}${x.bins.length > 1 ? ` In ${x.bins.length} Bins` : ""}`, x.quarantine ? "In Quarantine" : ""].filter(Boolean).join(" · "))}</small></span></label>
+        <label class="isosell-on"><input type="checkbox" data-avon="${i}" ${x.on ? "checked" : ""}${x.quarBad ? " disabled" : ""}><span><b>${esc(x.line)}</b><small>${esc([`About ${fmtN(x.n)}${x.bins.length > 1 ? ` In ${x.bins.length} Bins` : ""}`, x.quarantine ? "In Quarantine" : "", x.quarBad ? `⚠️ ${x.quarBad}: Fix It In Edit Bin` : ""].filter(Boolean).join(" · "))}</small></span></label>
         <div class="row3"><label>Starter Size<input data-avsize="${i}" inputmode="numeric" autocomplete="off" value="${esc(x.typed.size != null ? x.typed.size : x.size)}"></label><label>Price $<input data-avprice="${i}" inputmode="decimal" autocomplete="off" placeholder="Ask" value="${esc(x.typed.price != null ? x.typed.price : x.price != null ? x.price : "")}"></label><label>Ready<input data-avready="${i}" inputmode="numeric" autocomplete="off" value="${esc(x.typed.ready != null ? x.typed.ready : x.ready)}"></label></div>
       </div>`;
     const prev = X && X.svg ? `<div class="isoch-prev square"><img id="isoavimg" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(X.svg(availList(card, c)))}" alt="Preview Of The Available List Image"></div>` : "";

@@ -44,14 +44,26 @@ const binCount = (d) => {
 };
 // "last_care" is YYYY-MM-DD or "Dec 10" (script.isopod_log, no year: this year, or last year when that would be in the future)
 // (older data and the HA chat also wrote "12/20/2026", "2026/12/20" and "2026-12-7": read as that day)
+// (R9: one reader for every date shape older data, the HA chat or a hand edit wrote, as ARC.oldDate reads them: "12/19/26",
+// "12-19-2026", "2026.12.19", Home Assistant's "2026-12-19T10:00:00", "19 December 2026", "Dec 19th, 2026")
+const MON3 = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const monOf = (w) => { const x = String(w || "").toLowerCase().replace(/\.$/, ""); const i = MON3.indexOf(x.slice(0, 3)); return i >= 0 && (x.length === 3 || (x === "sept" && i === 8) || ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"][i] === x) ? i : -1; };
+const isoOf = (y, mo, da) => { const iso = `${y}-${String(mo).padStart(2, "0")}-${String(da).padStart(2, "0")}`; return realDate(iso) ? iso : ""; };
 const careIso = (v) => {
-  const t = String(v || "").trim();
+  let t = String(v || "").trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return realDate(t) ? t : "";
-  const ymd = t.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/), mdy = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (ymd || mdy) { const [y, mo, da] = ymd ? [ymd[1], ymd[2], ymd[3]] : [mdy[3], mdy[1], mdy[2]]; const iso = `${y}-${mo.padStart(2, "0")}-${da.padStart(2, "0")}`; return realDate(iso) ? iso : ""; }
-  const m = t.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2})(?:,? (\d{4}))?$/);
+  // a time after the day (Home Assistant's datetime, "2026-12-19 10:00"): the day as written
+  const tm = t.match(/^(\d{4}-\d{1,2}-\d{1,2})[T ]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/i);
+  if (tm) t = tm[1];
+  const ymd = t.match(/^(\d{4})([-/.])(\d{1,2})\2(\d{1,2})$/), mdy = t.match(/^(\d{1,2})([-/.])(\d{1,2})\2(\d{4}|\d{2})$/);
+  if (ymd) return isoOf(ymd[1], ymd[3], ymd[4]);
+  if (mdy) return isoOf(mdy[4].length === 2 ? `20${mdy[4]}` : mdy[4], mdy[1], mdy[3]);
+  // "19 December 2026", "19 Dec, 2026"
+  const dmy = t.match(/^(\d{1,2})(?:st|nd|rd|th)? ([A-Za-z]{3,}\.?),? (\d{4})$/);
+  if (dmy) { const mo = monOf(dmy[2]); return mo < 0 ? "" : isoOf(dmy[3], mo + 1, dmy[1]); }
+  const m = t.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?(?:,? (\d{4}))?$/);
   if (!m) return "";
-  const mo = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(m[1].toLowerCase());
+  const mo = MON3.indexOf(m[1].toLowerCase());
   if (mo < 0) return "";
   const today = todayStr(), md = `${String(mo + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}`;
   const y = m[3] || (`${today.slice(0, 4)}-${md}` > today ? String(+today.slice(0, 4) - 1) : today.slice(0, 4));
@@ -59,8 +71,9 @@ const careIso = (v) => {
   return realDate(`${y}-${md}`) ? `${y}-${md}` : "";
 };
 // (R8) a stored value written like a date that is no real day ("Dec 99", "Feb 30", "2026-02-30", "13/45/2026"): read as no
-// date everywhere (careIso), and the screens say so (badDateSay) instead of keeping it quietly
-const DATE_SHAPE = /^(\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}\/\d{1,2}\/\d{4}|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}(,? \d{4})?)$/i;
+// date everywhere (careIso), and the screens say so (badDateSay) instead of keeping it quietly. (R9: every shape careIso
+// reads: "13/45/26", "2026.02.30", "2026-02-30T10:00:00", "30 February 2026", "Feb 30th, 2026")
+const DATE_SHAPE = /^(\d{4}([-/.])\d{1,2}\2\d{1,2}([T ]\d{1,2}:\d{2}.*)?|\d{1,2}([-/.])\d{1,2}\4(\d{4}|\d{2})|\d{1,2}(st|nd|rd|th)? [a-z]{3,}\.?,? \d{4}|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}(st|nd|rd|th)?(,? \d{4})?)$/i;
 const badDate = (v) => { const t = String(v == null ? "" : v).trim(); return !!t && DATE_SHAPE.test(t) && !careIso(t); };
 const badDateSay = (v) => `${String(v).trim().slice(0, 24)} Isn't A Real Date`;
 // ---------- one reader per bin value (R6: the card, Today, the Pet Sitter Sheet, the room check, Edit Bin and the popup all
@@ -120,6 +133,9 @@ const quarOf = (d) => {
   const n = countParse(q.days).n, days = n > 0 ? n : 28;
   return { since, days, end: addDays(since, days) };
 };
+// (R9) a quarantine whose since no reader takes ("Dec 99", "sometime"): quarOf has none, so this names it → the since as
+// stored, else "". The popup says so and the Available List doesn't offer the colony until Edit Bin puts it right.
+const quarBad = (d) => { const q = d && typeof d === "object" ? d.quarantine : null; if (!q || typeof q !== "object" || q.since == null) return ""; const t = String(q.since).trim(); return t && !careIso(t) ? t : ""; };
 // ---------- the bin rules: what the log says a bin's dates, tended check, problem and count are ----------
 // script.isopod_log does the same for each new entry (dates only move forward and are YYYY-MM-DD; a Misted & Fed checks the
 // bin off only when dated this week; each entry keeps fx, the bin's values it replaced). The card uses these rules after a
@@ -131,6 +147,14 @@ const CNT_EV = ["Count Update", "Sold", "Traded", "Loss", "Bought", "Split", "Sp
 const LOG_EVENTS = ["Misted & Fed", "Protein", "Calcium", "Count Update", "Sold", "Bought", "Traded", "Mancae Spotted", "Mold / Mites", "Problem Cleared", "Litter / Substrate Top-Up", "Treatment", "Split", "Split In", "Selected", "Arrived", "Loss", "Note"];
 // an event as sent or stored, read as one of them: case, outer and doubled spaces ignored ("sold", "Sold ", "misted &  fed");
 // "Added" (the bin's first line, isopod_add's) only when allowed. → the event as the log spells it, or "" (not one of them)
+// (R9) the categories the Purchase and Sale forms offer (the card's I_BUY_CATS / I_SALE_CATS), and one reader for a stored or
+// typed one: case, spaces and a plural "s" ignored ("isopods", "ISOPODS", "Isopod" → "Isopods"); "" when none, null when it
+// is none of them. isoCat(c) is true for a purchase or sale of isopods (no category, or Isopods in any spelling).
+const I_MONEY_EVS = ["Sold", "Bought", "Traded"];
+const BUY_CATS = ["Isopods", "Supplies", "Food", "Substrate", "Enclosure", "Other"], SALE_CATS = ["Isopods", "Other"];
+const catFold = (v) => String(v == null ? "" : v).trim().replace(/\s+/g, " ").toLowerCase().replace(/ies$/, "y").replace(/s$/, "");
+const catOf = (v, ev) => { const t = catFold(v); if (!t) return ""; return (ev === "Bought" ? BUY_CATS : ev === "Sold" || ev === "Traded" ? SALE_CATS : BUY_CATS).find((c) => catFold(c) === t) || null; };
+const isoCat = (v) => { const t = catFold(v); return !t || t === "isopod"; };
 const evOf = (v, added = false) => { const t = String(v == null ? "" : v).trim().replace(/\s+/g, " ").toLowerCase(); return (added ? LOG_EVENTS.concat("Added") : LOG_EVENTS).find((e) => e.toLowerCase() === t) || ""; };
 // Split / Split In / Arrived move a count only when script.isopod_log counted them (fx has the count; older Splits were notes)
 const fxCounted = (d) => !!d.fx && typeof d.fx === "object" && "count" in d.fx;
@@ -216,17 +240,17 @@ const IsoLogic = {
       let v = cur;
       const rem = removed.filter((r) => r.event === ev);
       // the bin's date came from a removed entry: the newest of what it replaced and the entries left
-      if (rem.some((r) => r.date === cur)) {
+      if (rem.some((r) => careIso(r.date) === cur)) {
         const prev = rem.map((r) => careIso(r.fx && r.fx[F])).filter(Boolean);
-        const left = ents.filter((x) => x.d.event === ev && realDate(x.d.date)).map((x) => x.d.date);
+        const left = ents.filter((x) => x.d.event === ev && careIso(x.d.date)).map((x) => careIso(x.d.date));
         v = [...prev, ...left].sort().pop() || "";
       }
-      added.filter((a) => a.event === ev && realDate(a.date)).forEach((a) => { if (a.date > v) v = a.date; });
+      added.filter((a) => a.event === ev && careIso(a.date)).forEach((a) => { if (careIso(a.date) > v) v = careIso(a.date); }); // (R9: one date reader)
       if (v !== cur) { if (v) next[F] = v; else delete next[F]; }
     }
     const wk = weekStartOf(todayStr());
-    if (!b.archived && all.some((x) => x.event === "Misted & Fed" && x.date >= wk)) {
-      const done = ents.some((x) => x.d.event === "Misted & Fed" && x.d.date >= wk && x.d.date <= todayStr())
+    if (!b.archived && all.some((x) => x.event === "Misted & Fed" && careIso(x.date) >= wk)) {
+      const done = ents.some((x) => x.d.event === "Misted & Fed" && careIso(x.d.date) >= wk && careIso(x.d.date) <= todayStr())
         || removed.some((r) => r.event === "Misted & Fed" && r.fx && r.fx.status === "completed" && +r.fx.at >= dnum(wk) + 7 * 3600000);
       status = done ? "completed" : "needs_action";
     }
@@ -345,10 +369,16 @@ const isoLog = (bin, input, opts = {}) => {
   const q = ev !== "Count Update" && q0t !== "" ? String(wholeNum(q0t)) : q0t;
   // (a price of 0 is kept on a sale, trade or purchase: a gift or free cuttings shows Free, not Missing Price)
   const p0 = moneyNum(input.price), p = p0 !== "" && +p0 === 0 && ["Sold", "Traded", "Bought"].includes(ev) ? "0" : typed(p0);
-  const w = tr(input.what), c = tr(input.cat), by = tr(input.buyer), pl = tr(input.platform), fe = moneyNum(input.fee), se = tr(input.seller);
+  const w = tr(input.what), c0 = tr(input.cat), by = tr(input.buyer), pl = tr(input.platform), fe = moneyNum(input.fee), se = tr(input.seller);
   // (R8: What and Buyer as the forms cap them, 200 characters; Seller and Platform the same; a longer one is refused, never
   // stored whole or cut without a word)
-  for (const [v, label] of [[w, "What"], [by, "Buyer"], [se, "Seller"], [pl, "Platform"]]) if (v.length > 200) return { ok: false, error: `${label} Can Be At Most 200 Characters` };
+  // (R9: Category and Pair capped the same)
+  for (const [v, label] of [[w, "What"], [by, "Buyer"], [se, "Seller"], [pl, "Platform"], [c0, "Category"], [tr(input.pair), "Pair"]]) if (v.length > 200) return { ok: false, error: `${label} Can Be At Most 200 Characters` };
+  // (R9: Category read as the forms offer it, case and a plural ignored, "isopods" is Isopods and counts and runs the line
+  // check; on a sale or purchase one the form doesn't offer is refused, never stored as a category Money can't group)
+  const c1 = catOf(c0, ev);
+  if (c1 === null && I_MONEY_EVS.includes(ev)) return { ok: false, error: `Category Must Be One Of ${(ev === "Bought" ? BUY_CATS : SALE_CATS).join(", ")}` };
+  const c = c1 === null ? c0 : c1;
   const nc = [true, "true", "on", 1, "1"].includes(input.no_count), pr = tr(input.pair), od = tr(input.order).toLowerCase();
   const dIn = tr(input.date), d = realDate(dIn) ? dIn : dIn && careIso(dIn) ? careIso(dIn) : today;
   if ((sp && !bin) || (!sp && !["Bought", "Sold", "Traded"].includes(ev))) return { ok: false, error: sp ? `No bin named ${sp}` : `Pick a bin for ${ev}` };
@@ -378,7 +408,7 @@ const isoLog = (bin, input, opts = {}) => {
     }
   }
   // Keep Lines Pure: isopods bought into a bin are its own species, morph and line, or a What that names none (buyCheck)
-  if (bin && ev === "Bought" && ["", "Isopods"].includes(c) && w && !isMixed(parse(bin.description))) {
+  if (bin && ev === "Bought" && isoCat(c) && w && !isMixed(parse(bin.description))) {
     const k = buyCheck(sp, parse(bin.description), w, (Array.isArray(opts.bins) ? opts.bins : []).map((b) => b && b.summary));
     if (!k.ok) return { ok: false, error: k.line ? `${sp} is ${k.line}, and ${w} doesn't say that line: write the line in what, or add it as its own bin` : `${w} isn't ${sp}'s species, morph or line, so it can't go into that bin: add it as its own bin` };
   }
@@ -397,7 +427,7 @@ const isoLog = (bin, input, opts = {}) => {
   const stamp = () => { e.updated = now; e.v = 1; };
   if (!bin) { stamp(); return { ok: true, entry: e, summary, next: null, status: null }; }
   const old = parse(bin.description), next = { ...old };
-  const buy = ev === "Bought" && /^\d+$/.test(q) && ["", "Isopods"].includes(c) && !nc && od !== "open";
+  const buy = ev === "Bought" && /^\d+$/.test(q) && isoCat(c) && !nc && od !== "open";
   const have = countParse(old.count ?? "").n, nq = countParse(q).n;
   const f = { bin: sp, at: now };
   if (ev === "Misted & Fed") Object.assign(f, { last_care: old.last_care ?? "", status: bin.status });
@@ -611,7 +641,7 @@ const mixedKinds = (binName, logItems, bins = []) => {
   const kinds = new Set();
   for (const e of log) {
     if (e.species !== binName) continue;
-    if (e.event === "Bought" && ["", "Isopods"].includes(String(e.cat || "")) && named(e.what)) kinds.add(named(e.what));
+    if (e.event === "Bought" && isoCat(e.cat) && named(e.what)) kinds.add(named(e.what));
     else if (e.event === "Arrived") { const o = log.find((x) => x.event === "Bought" && String(x.id ?? "") === String(e.pair ?? "")); if (o && named(o.what)) kinds.add(named(o.what)); }
     else if (e.event === "Split In") {
       const h = log.find((x) => x.event === "Split" && String(x.pair ?? "") === String(e.pair ?? "") && x.species !== binName);
@@ -734,7 +764,7 @@ const MAINT_WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // "Mon, Fri · Closest" (or "Off")
 const maintLabel = (set) => { const s = maintNorm(set); return maintOn(s) ? `${s.days.map((d) => MAINT_WD[d - 1]).join(", ")} · ${s.mode[0].toUpperCase()}${s.mode.slice(1)}` : "Off"; };
 
-const api = { LOG_EVENTS, evOf, binNameErr, restoreJunk, restoreFix, everyOf, schedEvery, SCHED_DEF, tgtRange, moistOf, MOISTS, quarOf, badComma, moneyErr, moneyNum, priceOf, qtyOf, wholeNum, wholeErr, isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, badDate, badDateSay, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
+const api = { quarBad, LOG_EVENTS, evOf, BUY_CATS, SALE_CATS, catOf, isoCat, binNameErr, restoreJunk, restoreFix, everyOf, schedEvery, SCHED_DEF, tgtRange, moistOf, MOISTS, quarOf, badComma, moneyErr, moneyNum, priceOf, qtyOf, wholeNum, wholeErr, isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, badDate, badDateSay, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (root) root.IsopodLogic = api;
 })(typeof window !== "undefined" ? window : null);
