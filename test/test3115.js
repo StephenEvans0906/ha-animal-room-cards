@@ -15,7 +15,7 @@ const J = JSON.stringify;
     mk("d", "20 Long", { volume: 20, volumeUnit: "gal" }),
     mk("e", "Shrimp Rack", { volume: 20, volumeUnit: "gal", size: "20L" }),
     mk("f", "Odd One", { volume: 33, volumeUnit: "gal" }),
-    mk("g", "Betta Bowl", { volume: 10, volumeUnit: "gal" }),
+    mk("g", "Betta Bowl", { volume: 10, volumeUnit: "gal", size: "10 gal bowl" }),
     mk("h", "Typed", { volume: 75, volumeUnit: "gal", dimL: 60, dimW: 15, dimH: 20, dimUnit: "in" }),
     mk("i", "Twenty High", { volume: 20, volumeUnit: "gal" }),
     mk("j", "Forty Long", { volume: 40, volumeUnit: "gal", size: "40 long" }),
@@ -32,7 +32,7 @@ const J = JSON.stringify;
   assert.strictEqual(foot("i"), "20:24x12", "a plain 20 is the high");
   assert.strictEqual(foot("j"), "40 Long:48x12");
   assert.strictEqual(foot("f"), "none", "33 gal: no standard size");
-  assert.strictEqual(foot("g"), "none", "never a bowl");
+  assert.strictEqual(foot("g"), "none", "never a bowl (by its size)");
   assert.strictEqual(foot("h"), "none", "typed dimensions win");
   assert.strictEqual(card()._topGal(by("h"), 1), 3.9, "60 × 15 typed: 3.9 gal");
   assert.ok(!("_std" in JSON.parse(J(by("a")))), "never written into a record");

@@ -123,11 +123,14 @@ const fmtNum = (v) => (v == null || v === "" || typeof v === "object" || !isFini
 const STD_TANKS = "5.5:16x8x10 10:20x10x12 15:24x12x12 20:24x12x16 29:30x12x18 30:36x12x16 37:30x12x22 40:36x18x16 45:36x12x24 50:36x18x19 55:48x13x21 65:36x18x24 75:48x18x21 90:48x18x24 110:48x18x30 120:48x24x24 125:72x18x21 150:72x18x28 180:72x24x25 210:72x24x29 220:72x24x30 300:72x27x34".split(" ").map((x) => { const [g, d] = x.split(":"), [l, w, h] = d.split("x").map(Number); return { std: g, gal: +g, l, w, h }; });
 const stdFoot = (rec, words) => {
   if (!rec || (sizeNum(rec.dimL) != null && sizeNum(rec.dimW) != null)) return null;
-  const v = sizeNum(rec.volume); if (v == null) return null;
-  const L = rec.volumeUnit === "L", gal = L ? v / 3.785411784 : v, wd = `${txt(rec.size)} ${txt(words)}`;
-  if (/\b(bowl|cube|hex|hexagon|corner|bow ?front|cylinder|column|pentagon|round|vase|jar|kreisel|sphere|globe)\b/i.test(wd)) return null;
+  // no volume number: a size typed as text ("75g", "75 gal", "40g Breeder") counts as that many gallons (test3117)
+  const sm = sizeNum(rec.volume) == null && /^\s*(?:about\s+|~\s*)?(\d+(?:\.\d+)?)\s*(?:g|gal|gals|gallons?)\b/i.exec(txt(rec.size));
+  const v = sm ? +sm[1] : sizeNum(rec.volume); if (v == null) return null;
+  const L = !sm && rec.volumeUnit === "L", gal = L ? v / 3.785411784 : v, wd = `${txt(rec.size)} ${txt(words)}`;
+  // the shape is read from the size only, so a tank just named "Murder Bowl" still gets its footprint
+  if (/\b(bowl|cube|hex|hexagon|corner|bow ?front|cylinder|column|pentagon|round|vase|jar|kreisel|sphere|globe|tub|stock ?tank|pond|barrel|bucket)\b/i.test(txt(rec.size))) return null;
   const m = STD_TANKS.find((x) => Math.abs(x.gal - gal) <= (L ? x.gal * 0.02 : 0.5));
-  if (m && (m.gal === 20 || m.gal === 40) && new RegExp(`\\b${m.gal}\\s*(l|long)\\b`, "i").test(wd)) return { std: `${m.gal} Long`, gal: m.gal, l: m.gal === 20 ? 30 : 48, w: 12, h: m.gal === 20 ? 12 : 16 };
+  if (m && (m.gal === 20 || m.gal === 40) && new RegExp(`\\b${m.gal}\\s*(?:g|gal|gallons?)?\\s*(l|long)\\b`, "i").test(wd)) return { std: `${m.gal} Long`, gal: m.gal, l: m.gal === 20 ? 30 : 48, w: 12, h: m.gal === 20 ? 12 : 16 };
   return m || null;
 };
 const topArea = (t) => { const l = sizeNum(t && t.dimL), w = sizeNum(t && t.dimW); if (l == null || w == null) return t && t._std ? t._std.l * t._std.w : null; const k = t.dimUnit === "cm" ? 1 / 2.54 : 1; return l * k * w * k; };
@@ -177,6 +180,9 @@ const cleanTank = (raw, summary) => {
   ["size", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes", "food", "waterPreset", "plantLight"].forEach((k) => { if (t[k] != null && typeof t[k] !== "string") t[k] = txt(t[k]); });
   if (t.founders != null && typeof t.founders === "object") t.founders = "";
   ["volume", "dimL", "dimW", "dimH"].forEach((k) => { if (t[k] != null && t[k] !== "") t[k] = sizeNum(t[k]) ?? ""; });
+  // an older text-only size that reads plainly as a number ("75g", "24x12x16 in") becomes the real fields, so every
+  // feature gets a number (Stephen, 26 Dec 2026: typed text must never break features; test3117). The text stays as typed.
+  if (!["volume", "dimL", "dimW", "dimH"].some((k) => sizeNum(t[k]) != null)) { const o = parseOldSize(t.size); if (o) Object.assign(t, o); }
   // US units only (Stephen, 24 Dec 2026): a size saved in liters / centimeters reads as gallons / inches, to 0.1
   if (t.volumeUnit === "L") { if (t.volume !== "" && t.volume != null) t.volume = +(+t.volume / 3.785411784).toFixed(1); t.volumeUnit = "gal"; }
   if (t.dimUnit === "cm") { ["dimL", "dimW", "dimH"].forEach((k) => { if (t[k] !== "" && t[k] != null) t[k] = +(+t[k] / 2.54).toFixed(1); }); t.dimUnit = "in"; }

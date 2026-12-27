@@ -5,6 +5,7 @@ const assert = require("assert");
 const { boot, seed } = require("./app-boot.js");
 (async () => {
   const h = await boot(); await seed(h);
+  await h.send("fish_tank_update", { tank: "Black Rose", changes: { volume: 33 } }); await h.tick(100); // (not a standard size: gallon chips for several tanks, test3115/test3117)
   const { R, RA, card } = h;
   const tops = () => h.recs("log").filter((x) => x.d.type === "topoff");
   await h.tap(h.$("nav_tanks"));
