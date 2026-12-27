@@ -3135,7 +3135,9 @@ class FishRoomCard extends RoomCardBase {
     const vu = v("ed_volumeUnit") || "gal", calc = calcVol(v("ed_dimL"), v("ed_dimW"), v("ed_dimH"), v("ed_dimUnit") || "in", vu);
     // Use: whenever Volume is empty or differs from it (to one decimal)
     const same = calc != null && v("ed_volume") !== "" && Math.abs(+v("ed_volume") - +calc.toFixed(1)) < 0.05;
-    const html = calc == null ? "" : `≈ ${esc(oneDec(calc))} ${esc(vu)} From Dimensions${same ? "" : ` <button class="link" id="ed_usevol">Use</button>`}`;
+    // which one is saved when both are there (D9): a typed Volume always wins; with Volume empty the dimensions' volume is used
+    const which = same ? "" : v("ed_volume") !== "" ? ` · Saved: Your Volume (${esc(oneDec(+v("ed_volume")))} ${esc(vu)})` : " · Used As The Volume";
+    const html = calc == null ? "" : `≈ ${esc(oneDec(calc))} ${esc(vu)} From Dimensions${which}${same ? "" : ` <button class="link" id="ed_usevol">Use</button>`}`;
     // unchanged: leave the button in place (a "change" on leaving a box would otherwise swap it out from under the tap)
     if (box.dataset.html === html) return;
     box.dataset.html = html; box.innerHTML = html;

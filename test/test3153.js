@@ -30,6 +30,11 @@ const J = JSON.stringify;
   // a different volume: the size is written from the boxes
   await open("rk"); R("#ed_volume").value = "29"; await h.tap("#edsave", 300);
   assert.strictEqual(raw("rk").size, "29 gal"); assert.strictEqual(raw("rk").volume, 29);
+  // Volume and the dimensions' volume: the hint says which one is saved
+  await open("rk"); R("#ed_dimL").value = "24"; R("#ed_dimW").value = "12"; R("#ed_dimH").value = "16"; R("#ed_dimH").dispatchEvent(new h.w.Event("input")); R("#ed_dimH").dispatchEvent(new h.w.Event("change")); await h.tick(30);
+  assert.match(R("#ed_volcalc").textContent, /≈ 19\.9 gal From Dimensions · Saved: Your Volume \(29 gal\)/);
+  R("#ed_volume").value = ""; R("#ed_volume").dispatchEvent(new h.w.Event("input")); R("#ed_volume").dispatchEvent(new h.w.Event("change")); await h.tick(30);
+  assert.match(R("#ed_volcalc").textContent, /From Dimensions · Used As The Volume/);
   console.log("test3153 ok");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });
