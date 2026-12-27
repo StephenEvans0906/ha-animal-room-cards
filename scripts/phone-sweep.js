@@ -6,7 +6,7 @@
 // sheet above the bar; for a scene with a text box, the keyboard up (the WebView 45% shorter, as adjustResize does)
 // and down again (the focused field stays on screen, the sheet doesn't jump); and Android Back closing only the top layer.
 //   node scripts/phone-sweep.js [siphon] [out dir] [--phones=p360,fold344] [--scenes=tanks,edit-tank] [--dpr=2]
-// (--eval=<js> prints that expression after each scroll: for debugging a check.)
+// (--toastshot also saves <scene>-toast.png with the toast showing; --eval=<js> prints that expression after each scroll: for debugging a check.)
 // Writes <out>/<phone>/<nn>-<scene>[-end|-kb|-kbdown].png and <out>/report.json + report.md. Exit code 0 always
 // (it's a report); `--strict` exits 1 when anything but contrast is found.
 const { chromium } = require("playwright");
@@ -119,6 +119,7 @@ let URL = "";
         await shot(page, ph, base + "-end.png");
         // a toast showing over the sheet's end
         await page.evaluate(() => window.__PS.toast()); await page.waitForTimeout(350);
+        if (args.includes("--toastshot")) await shot(page, ph, base + "-toast.png"); // (a picture with the toast showing, for design audits)
         note("toast", (await page.evaluate((o) => window.__PS.audit({ ...o, toast: true }), ins)).filter((x) => x.kind === "toast"));
         await page.evaluate(() => document.getElementById("toast").classList.add("hidden"));
         await page.evaluate(() => window.__PS.scrollAt("top"));
