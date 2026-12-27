@@ -194,7 +194,41 @@ button.k-row-main { align-self: stretch; min-height: 48px; cursor: pointer; }
   .k-sheet-foot { padding-bottom: var(--k-sp3); } .k-sheet .k-sheet-foot { bottom: calc(-1 * var(--k-sp4)); margin-bottom: calc(-1 * var(--k-sp4)); }
 }`;
 
-  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET;
+  // ---------- the main list (step 8): Leaflitter's 4-up stat strip (.k-stats of .k-stat), a heading with the List / Photo
+  // Cards switch (.k-listhead, .k-view), then Siphon's rows (.k-row.k-card: the item's own photo as its 48px avatar, an emoji
+  // when it has none) or big photo cards (.k-pcards of .k-pcard: the photo across the top, drawn art or the emoji without one).
+  const LIST = `
+.k-stats, div.k-stats, button.k-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--k-sp2); box-sizing: border-box; width: 100%; margin: 0 0 var(--k-sp3); padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; text-align: center; box-shadow: none; }
+button.k-stats { cursor: pointer; }
+.k-stats.k-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.k-stat, div.k-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-sizing: border-box; min-width: 0; min-height: 72px; margin: 0; padding: var(--k-sp2) var(--k-sp1);
+  background: var(--k-surface); border: 1px solid var(--k-line); border-radius: var(--k-r2); text-align: center; }
+.k-stat-n, .k-stat .k-stat-n { display: block; max-width: 100%; font: var(--k-display-weight, 600) 24px/1.15 var(--k-font-display); color: var(--k-ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.k-stat-n.warn { color: var(--k-warn); } .k-stat-n.late { color: var(--k-late); } .k-stat-n.ok { color: var(--k-ok); }
+.k-stat-l, .k-stat .k-stat-l { display: block; max-width: 100%; font: 400 var(--k-fs-c)/1.25 var(--k-font-body); color: var(--k-muted); overflow-wrap: anywhere; }
+.k-listhead { display: flex; align-items: center; justify-content: space-between; gap: var(--k-sp2); margin: var(--k-sp4) 0 var(--k-sp2); }
+.k-listhead > .k-sect { margin: 0 var(--k-sp1); }
+.k-view, div.k-view { display: inline-flex; flex: none; margin: 0 0 0 auto; padding: 0; border: 1px solid var(--k-line); border-radius: var(--k-r3); overflow: hidden; background: none; }
+.k-view button, .k-view > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; min-height: var(--k-tap); min-width: var(--k-tap); margin: 0; padding: 0 12px;
+  border: 0; border-radius: 0; background: transparent; color: var(--k-muted); font: 600 var(--k-fs-l)/1 var(--k-font-body); box-shadow: none; cursor: pointer; }
+.k-view button + button { border-left: 1px solid var(--k-line); }
+.k-view button[aria-pressed="true"] { background: var(--k-accent-soft); color: var(--k-ink); }
+.k-view .k-svg { width: 20px; height: 20px; }
+.k-view button:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -2px; }
+.k-rows { display: grid; grid-template-columns: 1fr; gap: 0; }
+.k-row.k-card .k-row-av { background: var(--k-surface-2); }
+.k-pcards { display: grid; grid-template-columns: 1fr; gap: var(--k-sp3); }
+@media (min-width: 600px) { .k-pcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .k-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--k-sp2); } }
+@media (min-width: 1000px) { .k-pcards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.k-pcard, button.k-pcard { display: flex; flex-direction: column; box-sizing: border-box; width: 100%; margin: 0; padding: 0; border: 1px solid var(--k-line); border-radius: var(--k-r2); overflow: hidden;
+  background: var(--k-surface); color: var(--k-ink); font: inherit; text-align: left; box-shadow: none; cursor: pointer; }
+.k-pcard-ph { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--k-surface-2); font-size: 64px; line-height: 1; }
+.k-pcard-ph img, .k-pcard-ph canvas { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.k-pcard-bd { display: flex; align-items: center; gap: var(--k-sp3); min-height: 72px; padding: var(--k-sp3) var(--k-sp2) var(--k-sp3) var(--k-sp4); box-sizing: border-box; }
+.k-pcard:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }`;
+
+  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST;
 
   // ---------- line icons (24 × 24, stroked in currentColor) ----------
   const P = {
@@ -294,6 +328,13 @@ button.k-row-main { align-self: stretch; min-height: 48px; cursor: pointer; }
   }
   // a chip's face: its words and a quiet count ("All 6")
   const chipN = (words, n) => `${words}${n != null && n !== "" ? ` <span class="k-chip-n">${n}</span>` : ""}`;
+
+  // the List / Photo Cards switch: two 48px halves (a list icon, a grid icon), the one showing pressed; data-kview="list" / "cards"
+  const viewSwitch = (on, label = "Show As") => `<div class="k-view" role="group" aria-label="${q(label)}"><button type="button" data-kview="list" aria-pressed="${on !== "cards"}" aria-label="List">${icon("list", 20)}</button><button type="button" data-kview="cards" aria-pressed="${on === "cards"}" aria-label="Photo Cards">${icon("grid", 20)}</button></div>`;
+  // a remembered per-app choice (localStorage), read and saved without ever throwing
+  const pref = (key, val) => { try { if (val === undefined) return W.localStorage.getItem(key); W.localStorage.setItem(key, val); return val; } catch (e) { return null; } };
+  // the 4-up (or 3-up) stat strip: [[number, label, cls]...]; as a button when attrs are given (Corkbark's goes to Today)
+  const stats = (items, attrs = "") => { const inner = items.map(([n, l, c]) => `<span class="k-stat"><span class="k-stat-n${c ? ` ${c}` : ""}">${n}</span><span class="k-stat-l">${l}</span></span>`).join(""); return attrs ? `<button type="button" class="k-stats${items.length === 3 ? " k-3" : ""}" ${attrs}>${inner}</button>` : `<div class="k-stats${items.length === 3 ? " k-3" : ""}">${inner}</div>`; };
   // the tab bar at big text (Android's font size up to 200%): when a label doesn't fit its fifth of the bar, all five shrink by
   // the same factor (--k-navk) until the widest fits (whole words, never "Mon…"; as Corkbark's fitNav did). Call it after
   // the bar is drawn and on resize.
@@ -327,6 +368,6 @@ button.k-row-main { align-self: stretch; min-height: 48px; cursor: pointer; }
     });
   }
 
-  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, fab, hbtns, fitNav, ICONS: P };
+  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, fab, hbtns, fitNav, ICONS: P };
   if (W.document) mount(W.document);
 })();

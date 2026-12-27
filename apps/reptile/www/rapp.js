@@ -391,6 +391,24 @@
     ].join("");
     return `<button type="button" class="acard st-${a.status}" data-act="animal" data-id="${esc(a.id)}">${photoHtml(a)}<div class="ab"><div class="an">${esc(a.name)}</div>${a.species || a.morph ? `<div class="as">${esc([a.species, a.morph].filter(Boolean).join(" · "))}</div>` : ""}<div class="ast ${statusCls(a)}">${esc(a.statusText)}</div>${chips ? `<div class="chips">${chips}</div>` : ""}</div><span class="chev" aria-hidden="true">›</span></button>`;
   }
+  // the shared app kit's main list (apps/shared/appkit.js): a row (.k-row.k-card: the animal's own photo as its avatar, its
+  // type's emoji without one, the name and species, the status dot and words, a chevron) or a big photo card (.k-pcard);
+  // List or Photo Cards is kept on this phone
+  const VIEW_KEY = "corkbark/pref.view";
+  const viewNow = () => (W.APPKIT && W.APPKIT.pref(VIEW_KEY) === "cards" ? "cards" : "list");
+  const stCls = (a) => { const c = statusCls(a); return /late/.test(c) ? "late" : /warn|due/.test(c) ? "warn" : ""; };
+  // what the old card's chips said (weight, humidity, shed soon, a course, for sale, quarantine, alerts), as one quiet line
+  const chipLine = (a) => [a.lastW && a.trackWeight ? `⚖️ ${M.fmtWeight(a.lastW.g)}` : "", a.lastReading && a.lastReading.rh != null && a.group === "amphibian" ? `💧 ${M.fmtG(a.lastReading.rh)}%` : "", a.shedSoon ? `🐍 ${a.shedSoon}` : "",
+    a.course ? `💊 ${a.course.what} Day ${a.course.day} Of ${a.course.days}` : "", forSaleOf(a) ? `🏷️ For Sale${forSaleOf(a).price != null ? ` ${M.money(forSaleOf(a).price)}` : ""}` : "",
+    a.quarantine ? `🚧 ${a.quarantine.done ? "Quarantine Done" : `Quarantine Day ${a.quarantine.day} Of ${a.quarantine.days}`}` : "", ...a.alerts.map((x) => `⚠️ ${x.text}`)].filter(Boolean).join(" · ");
+  function animalRow(a) {
+    const K = W.APPKIT, p = photos[a.id], lv = stCls(a), extra = chipLine(a);
+    return `<button type="button" class="acard k-row k-card st-${a.status}" data-act="animal" data-id="${esc(a.id)}"><span class="k-row-av" aria-hidden="true">${p ? `<img src="${p}" alt="">` : emoji(a)}</span><span class="k-row-main"><span class="k-row-t">${esc(a.name)}${a.species ? `<span class="k-sz">${esc(a.species)}</span>` : ""}</span><span class="k-row-sub ast${lv ? ` ${lv}` : ""}"><i class="k-dot${lv ? ` ${lv}` : a.status === "ok" ? " ok" : ""}"></i>${esc(a.statusText)}</span>${extra ? `<span class="k-row-sub achips">${esc(extra)}</span>` : ""}</span><span class="k-chev" aria-hidden="true">${K.icon("chev", 20)}</span></button>`;
+  }
+  function animalPCard(a) {
+    const K = W.APPKIT, p = photos[a.id], lv = stCls(a), extra = chipLine(a);
+    return `<button type="button" class="acard k-pcard st-${a.status}" data-act="animal" data-id="${esc(a.id)}"><span class="k-pcard-ph" aria-hidden="true">${p ? `<img src="${p}" alt="">` : emoji(a)}</span><span class="k-pcard-bd"><span class="k-row-main"><span class="k-row-t">${esc(a.name)}${a.species ? `<span class="k-sz">${esc(a.species)}</span>` : ""}</span><span class="k-row-sub ast${lv ? ` ${lv}` : ""}"><i class="k-dot${lv ? ` ${lv}` : a.status === "ok" ? " ok" : ""}"></i>${esc(a.statusText)}</span>${extra ? `<span class="k-row-sub achips">${esc(extra)}</span>` : ""}</span><span class="k-chev" aria-hidden="true">${K.icon("chev", 20)}</span></span></button>`;
+  }
   function animalsScreen() {
     const m = model;
     if (!m.animals.length) return appbar(CFG.appName, "", false, logo) + `<main><div class="empty first"><img class="hero-logo" src="img/corkbark.png" alt=""><h2>Welcome To ${esc(CFG.appName)}</h2><p>Snakes, lizards, frogs and more: feedings, sheds, weights, humidity and the freezer in one place.</p><div class="firstacts"><button type="button" class="k-btn pri btn acc wide" data-act="addanimal">➕ Add Your First Animal</button><button type="button" class="k-btn sec btn wide" data-act="samples">🧪 Try With Sample Animals</button></div><div><button type="button" class="link" data-act="more:backup">Restore From A Backup</button></div><ul class="firsthow"><li><b>1.</b> Add an animal: a name and species are all it needs.</li><li><b>2.</b> Log feeds, sheds, weights and misting on its page.</li><li><b>3.</b> Today shows what's due. Nothing leaves this phone.</li></ul></div></main>`;
@@ -403,12 +421,16 @@
     if (ui.group !== "all" && !(ui.group === "sale" && onSale.length) && !present.some((g) => g[0] === ui.group)) ui.group = "all";
     const chips = present.length > 1 || onSale.length ? `<div class="fchips" role="group" aria-label="Show">${[["all", "All", m.active.length]].concat(present.length > 1 ? present.map((g) => [g[0], g[1], m.active.filter((a) => a.group === g[0]).length]) : [], onSale.length ? [["sale", "🏷️ For Sale", onSale.length]] : []).map(([k, t, n]) => `<button type="button" data-act="agroup" data-g="${k}" aria-pressed="${ui.group === k}">${esc(t)} <span class="cnt">${n}</span></button>`).join("")}</div>` : "";
     const looks = m.active.filter((a) => a.alerts.length).length, feeds = m.todayRows.filter((r) => r.kind === "feed").length;
-    const summary = `<button type="button" class="summary" data-act="tab" data-t="today"><span><b>${m.active.length}</b> ${m.active.length === 1 ? "Animal" : "Animals"}</span>${feeds ? `<span class="warn"><b>${feeds}</b> ${feeds === 1 ? "Feed" : "Feeds"} Due</span>` : ""}${m.dueCount - feeds > 0 ? `<span class="warn"><b>${m.dueCount - feeds}</b> Care Due</span>` : ""}${looks ? `<span class="late"><b>${looks}</b> Need A Look</span>` : ""}${!m.dueCount && !looks ? `<span class="ok">All Caught Up</span>` : ""}<span class="chev" aria-hidden="true">›</span></button>`;
+    const K = W.APPKIT, view = viewNow(), item = K ? (view === "cards" ? animalPCard : animalRow) : animalCard, wrap = (h) => (K ? `<div class="${view === "cards" ? "k-pcards" : "k-rows"}">${h}</div>` : `<div class="grid">${h}</div>`);
+    const lateN = m.todayRows.filter((r) => r.state === "late").length;
+    const summary = K ? K.stats([[m.active.length, m.active.length === 1 ? "Animal" : "Animals"], [feeds, feeds === 1 ? "Feed Due" : "Feeds Due", feeds ? "warn" : ""], [lateN, "Overdue", lateN ? "late" : ""], [Math.max(0, m.dueCount - feeds), "Care Due", m.dueCount - feeds > 0 ? "warn" : ""]], 'class="summary" data-act="tab" data-t="today" aria-label="Today: ' + `${m.dueCount} Due${looks ? `, ${looks} Need A Look` : ""}"`).replace('<button type="button" class="k-stats" class="summary"', '<button type="button" class="k-stats summary"') : `<button type="button" class="summary" data-act="tab" data-t="today"><span><b>${m.active.length}</b> ${m.active.length === 1 ? "Animal" : "Animals"}</span>${feeds ? `<span class="warn"><b>${feeds}</b> ${feeds === 1 ? "Feed" : "Feeds"} Due</span>` : ""}${m.dueCount - feeds > 0 ? `<span class="warn"><b>${m.dueCount - feeds}</b> Care Due</span>` : ""}${looks ? `<span class="late"><b>${looks}</b> Need A Look</span>` : ""}${!m.dueCount && !looks ? `<span class="ok">All Caught Up</span>` : ""}<span class="chev" aria-hidden="true">›</span></button>`;
     let body = "";
-    if (ui.group === "sale") body = `<div class="grid">${onSale.map(animalCard).join("")}</div><button type="button" class="k-btn sec btn wide" data-act="salelist">📤 Share The For Sale List</button>`;
-    else if (ui.group === "all" && present.length > 1) body = present.map((g) => `<div class="sect gsect" role="heading" aria-level="2">${g[3]} ${esc(g[1])}</div><div class="grid">${m.active.filter((a) => a.group === g[0]).map(animalCard).join("")}</div>`).join("");
-    else body = `<div class="grid">${m.active.filter((a) => ui.group === "all" || a.group === ui.group).map(animalCard).join("")}</div>`;
-    return appbar(CFG.appName, acts, false, logo) + `<main>${samplesBar()}${summary}${firstHint()}${chips}${body}${arch}</main><button type="button" class="fab k-fab" data-act="log" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "✏️ Log"}</button>`;
+    if (ui.group === "sale") body = `${wrap(onSale.map(item).join(""))}<button type="button" class="k-btn sec btn wide" data-act="salelist">📤 Share The For Sale List</button>`;
+    else if (ui.group === "all" && present.length > 1) body = present.map((g) => `<div class="sect gsect${K ? " k-sect" : ""}" role="heading" aria-level="2">${K ? "" : `${g[3]} `}${esc(g[1])}</div>${wrap(m.active.filter((a) => a.group === g[0]).map(item).join(""))}`).join("");
+    else body = wrap(m.active.filter((a) => ui.group === "all" || a.group === ui.group).map(item).join(""));
+    // (with the shared kit: the stat strip, the chips, then Your Animals with the List / Photo Cards switch)
+    const head = K ? `<div class="k-listhead"><h2 class="k-sect">Your Animals</h2>${K.viewSwitch(view, "Show Animals As").replace(/data-kview=/g, 'data-act="kview" data-kview=')}</div>` : "";
+    return appbar(CFG.appName, acts, false, logo) + `<main>${samplesBar()}${summary}${firstHint()}${chips}${head}${body}${arch}</main><button type="button" class="fab k-fab" data-act="log" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "✏️ Log"}</button>`;
   }
   function todayScreen() {
     const m = model;
@@ -2513,6 +2535,7 @@
       case "gpt": chartTap(el, ev); break;
       case "gstep": chartStep(el); break;
       case "agroup": ui.group = el.dataset.g; render(); break;
+      case "kview": { const ok = W.APPKIT.pref(VIEW_KEY, el.dataset.kview) != null; render(); const b = $("app").querySelector(`[data-kview="${el.dataset.kview}"]`); if (b) b.focus({ preventScroll: true }); toast(ok ? `✅ Showing Animals As ${el.dataset.kview === "cards" ? "Photo Cards" : "A List"}` : "⚠️ Couldn't Keep That Choice On This Phone"); break; }
       case "studio": openStudio(id); break;
       case "whatsnew": if (!AUL) startUpdates(); if (AUL) AUL.openList().catch(() => toast("⚠️ Couldn't Open What's New")); else toast("⚠️ Couldn't Open What's New"); break;
       case "addanimal": if (!Gate.canAddActive(model)) { openSheet("pro", { why: "add" }); if (billing) billing.loadPrices().catch(() => {}); } else openSheet("animal"); break;

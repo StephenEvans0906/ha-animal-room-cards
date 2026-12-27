@@ -1,6 +1,6 @@
-// Redesign B (test522), in Chromium: Tanks splits photo tanks from the rest and sorts them. Tanks with a photo are the
-// big cards and come first; the rest are compact rows under "No Photo Yet" (the label only when both are there; with
-// no photos at all, only rows). Sort Tanks (⋮) offers Photos First (default), Name A–Z, Next Due First, Biggest First,
+// Redesign B (test522), in Chromium: Tanks puts photo tanks first and sorts them. With the shared app kit (round B) every
+// tank is a big card in Photo Cards (where Tanks opens once a tank has a photo) or a row in List (where it opens with no
+// photos at all); either way the tanks with a photo come first. Sort Tanks (⋮) offers Photos First (default), Name A–Z, Next Due First, Biggest First,
 // Newest First and Custom Order (Move Up / Move Down, kept on this phone), each with a toast, and every one keeps the
 // split. A row opens its tank; a row's Add Photo opens the photo picker for that tank, not the tank.
 // - Equipment saved with lower-case names is renamed once on start (Title Case, acronyms such as CO2 / HOB in capitals).
@@ -28,8 +28,10 @@ const PHOTO_TANKS = ["Guppy Tank", "Cory Tank"];
       P.rev = (P.rev || 0) + 1; c._render();
     }, PHOTO_TANKS);
     await h.wait(800);
-    const look = () => p.evaluate(() => { const R = document.querySelector("fish-room-card").shadowRoot, nm = (e) => e.getAttribute("aria-label").split(",")[0];
-      return { cards: [...R.querySelectorAll(".tcards .tc")].map(nm), rows: [...R.querySelectorAll(".trows .tr")].map(nm), head: (R.querySelector(".trhead") || {}).textContent || "" }; });
+    // (the photo tanks are "cards" and the rest "rows" here: in Photo Cards all are cards, the photo ones first)
+    const look = () => p.evaluate((photo) => { const R = document.querySelector("fish-room-card").shadowRoot, nm = (e) => e.getAttribute("aria-label").split(",")[0];
+      const all = [...R.querySelectorAll(".tcards .tc, .trows .tr")].map(nm), first = all.findIndex((n) => !photo.includes(n));
+      return { cards: all.filter((n) => photo.includes(n)), rows: all.filter((n) => !photo.includes(n)), head: first < 0 || all.slice(first).every((n) => !photo.includes(n)) ? "Photo Tanks First" : "Mixed", view: R.querySelector(".tcards .tc") ? "cards" : "list" }; }, PHOTO_TANKS);
     const want = (mode) => p.evaluate(([mode, photo]) => {
       const c = document.querySelector("fish-room-card"), A = window.ARC.APP;
       const live = c._model().tanks.filter((x) => !x.archived && !x.planned && !x.broken && !/^Sample: /.test(x.name));
@@ -39,7 +41,7 @@ const PHOTO_TANKS = ["Guppy Tank", "Cory Tank"];
     v = await look();
     assert.deepStrictEqual(v.cards, ["Cory Tank", "Guppy Tank"], "Photos First: the photo tanks as cards, A–Z");
     assert.deepStrictEqual(v.rows, [...v.rows].sort((a, c) => a.localeCompare(c)), "then the rest A–Z");
-    assert.strictEqual(v.rows.length, 4); assert.strictEqual(v.head, "No Photo Yet");
+    assert.strictEqual(v.rows.length, 4); assert.strictEqual(v.head, "Photo Tanks First"); assert.strictEqual(v.view, "cards", "a tank with a photo: Photo Cards");
     const toast = () => p.evaluate(() => (document.getElementById("toast") || {}).textContent || "");
     const sortBy = async (k) => {
       await R("#appmenu").click(); await h.wait(200);
@@ -79,9 +81,10 @@ const PHOTO_TANKS = ["Guppy Tank", "Cory Tank"];
     assert.deepStrictEqual([...v.cards, ...v.rows].sort(), [...after].sort());
     assert.deepStrictEqual(v.cards, after.filter((n) => PHOTO_TANKS.includes(n)), "Custom: the cards in the custom order");
     assert.deepStrictEqual(v.rows, after.filter((n) => !PHOTO_TANKS.includes(n)), "Custom: the rows in the custom order");
-    // a row opens its tank; its Add Photo opens the picker for that tank (not the tank)
+    // a row opens its tank; its Add Photo opens the picker for that tank (not the tank) (List)
+    await R('[data-kview="list"]').click(); await h.wait(400);
     const r = await p.evaluate(() => {
-      const c = document.querySelector("fish-room-card"), R = c.shadowRoot, row = R.querySelector(".trows .trw"), uid = row.querySelector(".tr").dataset.open;
+      const c = document.querySelector("fish-room-card"), R = c.shadowRoot, row = R.querySelector(".trows .trw.hasadd"), uid = row.querySelector(".tr").dataset.open;
       const t = c._model().tanks.find((x) => x.uid === uid), P = window.ARC.photos; let key = null; const pick = c._phPick; c._phPick = (k) => { key = k; };
       const add = row.querySelector(".addmini"); const label = add.getAttribute("aria-label"); add.click();
       const opened = c._state.open; c._phPick = pick;

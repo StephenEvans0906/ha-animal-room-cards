@@ -61,7 +61,7 @@
       ${row("split", "✂️", "Split Into New Bins", n ? "Move part of a colony into one or more new bins" : "Add a colony first", !n)}
       ${row("cull", "🧮", "Cull Or Sell Out", n ? "Take some or all out of a colony: sold, culled, given away or lost" : "Add a colony first", !n)}
       ${row("sales", "🧾", "Sales Log", "Every sale and trade, with totals and top buyers")}
-      <button class="iso-row iso-tool" id="isoview"><span aria-hidden="true">${list ? "▦" : "☰"}</span><span class="nm">${list ? "Show As Tiles" : "Show As A List"}<small>${list ? "Big tiles with photos" : "A compact list grouped by species, for big collections"}</small></span><span class="chev" aria-hidden="true">›</span></button>
+      <button class="iso-row iso-tool" id="isoview"><span aria-hidden="true">${list ? "▦" : "☰"}</span><span class="nm">${list ? "Show As Photo Cards" : "Show As A List"}<small>${list ? "Big cards with each colony's photo" : "A compact list grouped by species, for big collections"}</small></span><span class="chev" aria-hidden="true">›</span></button>
     </div>`);
   }
 

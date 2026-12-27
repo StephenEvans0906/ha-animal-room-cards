@@ -144,6 +144,10 @@
 .iso-more .ico { width: 44px; height: 44px; border-radius: 11px; flex: 0 0 auto; }
 /* the shared kit's rows (lib/appkit.js .k-row) keep none of the older row's spacing */
 .k-group > .iso-row.k-row:first-of-type { border-top: 0; } .k-group .muted.small { padding: 6px 16px 10px !important; }
+.k-krow { position: relative; display: block !important; padding: 0 !important; border: 0 !important; min-height: 0 !important; } .k-krow > .k-row.k-card { width: 100%; }
+.k-krow > .go.k-ibtn { position: absolute; right: 44px; top: 12px; color: var(--k-accent); } .k-krow:has(> .go) > .k-row .k-row-main { padding-right: 44px; }
+.k-row-av, .k-pcard-ph { position: relative; } .k-row-av .kph, .k-pcard-ph .kph { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; } .kph img, .kph canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+.iso-group > .k-sect small { margin-left: 8px; font: 400 13px var(--k-font-body); color: var(--k-muted); }
 .iso-sup { margin-bottom: 8px; } .iso-row .go.k-btn { border-radius: var(--k-r3); border: 0; padding: 0 16px; }
 .iso-more .soon { flex: 0 0 auto; padding: 4px 10px; border-radius: 12px; border: 1px solid var(--iso-line); color: var(--w-soft); font-size: .82em; white-space: nowrap; }
 .iso-check { display: flex; align-items: center; gap: 10px; min-height: 48px; }
@@ -273,9 +277,44 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       return `<div class="iso-card iso-group"><h3>${esc(sp)}<small>${bs.length} ${bs.length === 1 ? "Bin" : "Bins"}${any ? ` · About ${tot.toLocaleString("en-US")}` : ""}</small></h3>${rows}</div>`;
     }).join("");
   }
+  // the shared app kit's main list (lib/appkit.js): a colony as a row (.k-row.k-card: its own photo over its emoji as the
+  // avatar, the name and count, the status dot and words, a chevron; 💧 Misted + Fed when it's due) or a big photo card
+  // (.k-pcard). The words come from the card's own tile, so they say what the tile said.
+  function kBin(card, b, ws, we) {
+    let t = ""; try { t = card._tileHtml(b, ws, we); } catch (e) { t = ""; }
+    const pick = (cls) => { const m = new RegExp(`<div class="${cls}">([\\s\\S]*?)</div>`).exec(t); return m ? m[1].replace(/<[^>]*>/g, "").trim() : ""; };
+    const emo = pick("temoji") || "🪲", stat = pick("tstat").replace(/^\P{L}+/u, ""), Bt = B(), cn = Bt ? Bt.countOf(b) : { n: null };
+    const due = card._mistDue ? card._mistDue(b) : b.status !== "completed", key = card._binKey ? card._binKey(b) : "";
+    const flags = [...t.matchAll(/<div class="tsub">([\s\S]*?)<\/div>/g)].map((m) => m[1].replace(/<[^>]*>/g, "").trim()).filter(Boolean).pop() || "";
+    const due2 = /Overdue/.test(flags) ? "late" : due ? "warn" : "";
+    return { emo, stat: stat || (due ? "Needs Tending" : "Tended"), n: cn.n, due, key, lv: due2, flags };
+  }
+  function kRowBin(card, b, ws, we) {
+    const x = kBin(card, b, ws, we), ph = x.key ? card._phThumb(x.key, "kph", b.summary) : "";
+    // (the tile's flags that say something is due, waiting or wrong; the count is in the title)
+    const keep = x.flags.split(" · ").map((f) => f.replace(/[^\p{L}\p{N}:~ ,.()+'/-]/gu, "").trim()).filter((f) => /Due|Overdue|Quarantine|Springtails|On Order|No Count|\d+×/.test(f) || /^[A-Z].*:/.test(f));
+    const sub = [x.stat, ...keep].filter(Boolean).join(" · ");
+    return `<div class="iso-row k-krow"><button class="nmb k-row k-card" data-open="${esc(b.summary)}"><span class="k-row-av" aria-hidden="true">${x.emo}${ph}</span><span class="k-row-main"><span class="k-row-t">${esc(b.summary)}${x.n != null ? `<span class="k-sz">~${esc(x.n.toLocaleString("en-US"))}</span>` : ""}</span><span class="k-row-sub${x.lv ? ` ${x.lv}` : ""}"><i class="k-dot ${x.lv || "ok"}"></i>${esc(sub)}</span></span><span class="k-chev">${kic("chev", 20)}</span></button>${x.due ? `<button class="go k-ibtn" data-tend="${esc(b.summary)}" aria-label="Misted + Fed: ${esc(b.summary)}">${kic("drop", 20)}</button>` : ""}</div>`;
+  }
+  function kCardBin(card, b, ws, we) {
+    const x = kBin(card, b, ws, we), ph = x.key ? card._phThumb(x.key, "kph", b.summary) : "";
+    return `<button class="k-pcard" data-open="${esc(b.summary)}"><span class="k-pcard-ph" aria-hidden="true">${x.emo}${ph}</span><span class="k-pcard-bd"><span class="k-row-main"><span class="k-row-t">${esc(b.summary)}${x.n != null ? `<span class="k-sz">~${esc(x.n.toLocaleString("en-US"))}</span>` : ""}</span><span class="k-row-sub${x.lv ? ` ${x.lv}` : ""}"><i class="k-dot ${x.lv || "ok"}"></i>${esc(x.stat)}</span></span><span class="k-chev">${kic("chev", 20)}</span></span></button>`;
+  }
+  // the list view with the kit: grouped by species, each a heading (its bins and count) over its rows
+  function kColonyList(card, list) {
+    const Bt = B(), groups = new Map(), [ws, we] = weekBounds();
+    for (const b of list) { const k = Bt ? Bt.speciesOf(b.summary) : b.summary; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
+    return [...groups.entries()].sort((x, y) => x[0].localeCompare(y[0])).map(([sp, bs]) => {
+      let tot = 0, any = false;
+      for (const b of bs) { const cn = Bt ? Bt.countOf(b) : { n: null }; if (cn.n != null) { tot += cn.n; any = true; } }
+      // (a species with one bin: its heading is for screen readers only; the row already says its name)
+      return `<section class="iso-group"><h3 class="k-sect${bs.length === 1 ? " k-vh" : ""}">${esc(sp)}<small>${bs.length} ${bs.length === 1 ? "Bin" : "Bins"}${any ? ` · About ${tot.toLocaleString("en-US")}` : ""}</small></h3><div class="k-rows">${bs.map((b) => kRowBin(card, b, ws, we)).join("")}</div></section>`;
+    }).join("");
+  }
   function colonies(card, c) {
     const s = st(card);
-    if (s.isoView == null) { const v = LS() && LS().getItem("isopod/view"); s.isoView = v === "list" ? "list" : "tiles"; }
+    // (with the shared kit: a list unless Photo Cards was picked; "tiles" is Photo Cards, as it was the tile grid)
+    if (s.isoView == null) { const v = LS() && LS().getItem("isopod/view"); s.isoView = v === "list" ? "list" : v === "tiles" ? "tiles" : K() ? "list" : "tiles"; }
     let body;
     if (!c.live.length) {
       const first = !c.archived.length;
@@ -293,8 +332,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       const Bt = B(); let tot = 0, anyCount = false;
       if (Bt) for (const b of c.live) { if ((b._d || {}).kind === "springtail") continue; const x = Bt.countOf(b); if (x.n != null) { tot += x.n; anyCount = true; } }
       const probs = counts.problem, due = dueCount(card, c) - probs; // (problems have their own box)
-      const stats = `<div class="iso-stats"><div><b>${c.live.length}</b><span>${c.live.length === 1 ? "Colony" : "Colonies"}</span></div><div><b class="leaf">${anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—"}</b><span>Isopods</span></div><div><b class="${due ? "warn" : ""}">${due}</b><span>Due</span></div><div><b class="${probs ? "warn" : ""}">${probs}</b><span>${probs === 1 ? "Problem" : "Problems"}</span></div></div>`;
-      body = `${samplesBar()}${stats}${firstHint(c)}<div class="iso-sum">${esc(c.summary)}</div>${X() ? X().roomRowHtml(card, c) : ""}${chips}${s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;
+      const stats = K() ? K().stats([[c.live.length, c.live.length === 1 ? "Colony" : "Colonies"], [anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—", "Isopods", "ok"], [due, "Due", due ? "warn" : ""], [probs, probs === 1 ? "Problem" : "Problems", probs ? "late" : ""]]) : `<div class="iso-stats"><div><b>${c.live.length}</b><span>${c.live.length === 1 ? "Colony" : "Colonies"}</span></div><div><b class="leaf">${anyCount ? (tot >= 10000 ? `${(tot / 1000).toFixed(tot >= 100000 ? 0 : 1)}k` : tot.toLocaleString("en-US")) : "—"}</b><span>Isopods</span></div><div><b class="${due ? "warn" : ""}">${due}</b><span>Due</span></div><div><b class="${probs ? "warn" : ""}">${probs}</b><span>${probs === 1 ? "Problem" : "Problems"}</span></div></div>`;
+      body = `${samplesBar()}${stats}${firstHint(c)}<div class="iso-sum">${esc(c.summary)}</div>${X() ? X().roomRowHtml(card, c) : ""}${chips}${K() ? `<div class="k-listhead"><h2 class="k-sect">Your Colonies</h2>${K().viewSwitch(s.isoView === "list" ? "list" : "cards", "Show Colonies As")}</div>${s.isoView === "list" ? kColonyList(card, shown) : `<div class="k-pcards">${(() => { const [ws, we] = weekBounds(); return shown.map((b) => kCardBin(card, b, ws, we)).join(""); })()}</div>`}` : s.isoView === "list" ? colonyList(card, shown) : `<div class="grid">${colonyTiles(card, shown)}</div>`}`;
     }
     return bar(card, "Colonies", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="addbtn" aria-label="Add A Colony">🌱<span class="ibt"> Add</span></button>` : ""}<button class="ib" data-isotool="tools" aria-label="Colony Tools">⋯</button>`, true)
       + `<div class="iso-wrap">${body}${card._archivedHtml(c.archived.map((x) => ({ key: x.summary, name: x.summary })))}</div>`
@@ -553,6 +592,12 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     if (X()) X().bind(card);
     if (ARC.ISOLABEL) ARC.ISOLABEL.bind(card); // (🏷️ Label in a colony's footer, and the label sheet)
     r.querySelectorAll("[data-isofilter]").forEach((el) => el.addEventListener("click", () => { s.isoFilter = el.dataset.isofilter; card._render(); }));
+    r.querySelectorAll(".iso-app [data-kview]").forEach((el) => el.addEventListener("click", () => {
+      s.isoView = el.dataset.kview === "cards" ? "tiles" : "list";
+      let ok = true; try { W.localStorage.setItem("isopod/view", s.isoView); } catch (e) { ok = false; }
+      card._render(); r.querySelector(`.iso-app [data-kview="${el.dataset.kview}"]`)?.focus();
+      card._toast(ok ? `✅ Showing Colonies As ${s.isoView === "list" ? "A List" : "Photo Cards"}` : "⚠️ Couldn't Keep That Choice On This Phone");
+    }));
     r.querySelectorAll("[data-isologf]").forEach((el) => el.addEventListener("click", () => { s.isoLogF = el.dataset.isologf; s.isoLogN = 0; card._render(); r.querySelector(`[data-isologf="${el.dataset.isologf}"]`)?.focus(); }));
     // More From One More Tank Studio
     r.getElementById("isosiphon")?.addEventListener("click", () => {

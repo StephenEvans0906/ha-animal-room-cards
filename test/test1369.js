@@ -146,7 +146,7 @@ if (!B.SCRIPTS.includes("apps/isopod/src/isoarrive.js")) B.SCRIPTS.splice(B.SCRI
       await R("#addbtn").click(); await pg.waitForTimeout(250);
       await R("#newname").fill("Rubber Ducky"); await R("#newcount").fill("12");
       await R("#addgo").click(); await pg.waitForTimeout(700);
-      await R('.tile[data-open="Rubber Ducky"]').first().click(); await pg.waitForTimeout(500);
+      await R('.iso-app [data-open="Rubber Ducky"]').first().click(); // (a tile, a row or a photo card: the shared kit's main list) await pg.waitForTimeout(500);
       const audit = () => pg.evaluate(() => {
         const nac = document.querySelector("isopod-room-card").shadowRoot.getElementById("nac"), bad = [];
         if (!nac) return ["no checklist"];
