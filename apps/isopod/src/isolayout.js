@@ -206,7 +206,9 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // the shared app kit's header (lib/appkit.js): the logo on every main tab, the title in Cormorant, round icon-only
     // buttons on a tonal fill, a soft shadow under it
     const K = W.APPKIT;
-    if (K) return `<div class="iso-bar k-bar"><img class="iso-logo k-bar-logo" src="icon-leaflitter.png" alt="" aria-hidden="true"><h1 role="heading" aria-level="1" class="k-title">${esc(title)}</h1>${K.hbtns(btns, { drop: ["ib"] })}</div>`;
+    // (the main tab's title is the app's name, as Siphon's and Corkbark's; a screen reader still hears which tab it is)
+    const name = ((W.ISO_CONFIG && W.ISO_CONFIG.appName) || "Leaflitter").replace(/ Test$/, "");
+    if (K) return `<div class="iso-bar k-bar"><img class="iso-logo k-bar-logo" src="icon-leaflitter.png" alt="" aria-hidden="true"><h1 role="heading" aria-level="1" class="k-title">${title === "Colonies" ? `${esc(name)}<span class="k-vh">: Colonies</span>` : esc(title)}</h1>${K.hbtns(btns, { drop: ["ib"] })}</div>`;
     return `<div class="iso-bar">${logo ? `<img class="iso-logo" src="icon-leaflitter.png" alt="" aria-hidden="true">` : ""}<h1 role="heading" aria-level="1">${esc(title)}</h1>${btns}</div>`;
   }
   // how many things Today lists as due (misting, protein / calcium / top-up, problems): the Today tab's badge
@@ -608,9 +610,9 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     r.getElementById("isosheetov")?.addEventListener("click", (e) => { if (e.target.id === "isosheetov") closeSheet(); });
     // Purchase / Sale / Tend All / Add from the sheet: the card's own forms (the same state its header buttons set)
     const shut = { isoSheet: false, open: null, editing: null, editLog: null, confirmDel: null };
+    r.getElementById("buyfirst")?.addEventListener("click", () => r.getElementById("buyopen")?.click()); // (an empty Money's Log A Purchase: the page's own Purchase)
     r.getElementById("isobuy")?.addEventListener("click", () => { Object.assign(s, shut, { modal: "buy", bcat: null, bfor: card._soleFor(), bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false }); card._render(); });
     r.getElementById("isosale")?.addEventListener("click", () => { Object.assign(s, shut, { modal: "sale", saleType: "Sold", saleFor: card._soleFor(), saleCat: null, saleWhat: null }); card._render(); });
-    r.getElementById("buyfirst")?.addEventListener("click", () => r.getElementById("buyopen")?.click()); // (an empty Money's Log A Purchase: the page's own Purchase)
     r.getElementById("isoadd")?.addEventListener("click", () => { Object.assign(s, shut, { modal: "add" }); card._render(); setTimeout(() => r.getElementById("newname")?.focus(), 50); });
     r.getElementById("isotend")?.addEventListener("click", card._once("tendall", () => { s.isoSheet = false; return card._tendAll(); }));
     r.getElementById("isologmore")?.addEventListener("click", () => { s.isoLogN = Math.max(30, +s.isoLogN || 30) + 30; card._render(); });
@@ -690,8 +692,6 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
         c.addEventListener("click", () => r.getElementById("close")?.click()); foot.insertBefore(c, save); save.classList.remove("wide");
       }
       if (foot && foot.querySelectorAll("button").length >= 2 && foot.querySelectorAll("button").length <= 3) foot.classList.add("k-sheet-foot");
-    });
-  }
       // Search with no results: the kit's empty state, with Clear Search (step 11)
       const none = [...m.querySelectorAll(":scope > .muted")].find((e) => /^Nothing Found For /.test(e.textContent));
       if (none) {
@@ -700,6 +700,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
         none.replaceWith(box.firstElementChild);
         m.querySelector("[data-ksqclear]").addEventListener("click", () => { const i = r.getElementById("sq"); if (!i) return; i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); i.focus(); });
       }
+    });
+  }
   // a colony's page with the shared app kit (step 10): the card's popup (the dashboard's markup) becomes the kit's detail page
   // after the draw, as Siphon's tank and Corkbark's animal: the bar (← back, the name, Share Colony and Edit as round icon
   // buttons), a hero (its photo wide above, else its emoji; the name, the species and count, the status line), the quick

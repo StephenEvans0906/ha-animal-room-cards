@@ -363,6 +363,13 @@
       });
     });
     $("moreback").innerHTML = A.ic("back");
+    // the shared app kit's header on More too (as on every other tab, and in Corkbark and Leaflitter): the Siphon mark on the
+    // list (a screen of it shows ← instead), the title, a round back button
+    if (window.APPKIT && A.MARK) {
+      const hd = $("dataview").querySelector(":scope > header"), lg = hd && hd.querySelector(".logo");
+      if (hd) { hd.classList.add("k-bar"); $("datatitle").classList.add("k-title"); $("moreback").classList.add("k-hbtn"); }
+      if (lg) lg.outerHTML = A.MARK.replace('class="mark"', 'class="mark logo k-bar-logo"');
+    }
     $("moreback").addEventListener("click", () => moreGo(""));
     // Backup & Restore: a backup file of everything (the card's Export, Full Backup), Free too
     $("moreexport").classList.remove("hidden");

@@ -415,7 +415,8 @@
       acts: `<button type="button" class="k-btn pri btn acc wide" data-act="addanimal">${W.APPKIT.icon("plus", 20)}Add Your First Animal</button><button type="button" class="k-btn sec btn wide" data-act="samples">🧪 Try With Sample Animals</button><button type="button" class="k-btn text link" data-act="more:backup">Restore From A Backup</button>`,
       after: `<ul class="firsthow"><li><b>1.</b> Add an animal: a name and species are all it needs.</li><li><b>2.</b> Log feeds, sheds, weights and misting on its page.</li><li><b>3.</b> Today shows what's due. Nothing leaves this phone.</li></ul>` })}</main>`;
     if (!m.animals.length) return appbar(CFG.appName, "", false, logo) + `<main><div class="empty first"><img class="hero-logo" src="img/corkbark.png" alt=""><h2>Welcome To ${esc(CFG.appName)}</h2><p>Snakes, lizards, frogs and more: feedings, sheds, weights, humidity and the freezer in one place.</p><div class="firstacts"><button type="button" class="k-btn pri btn acc wide" data-act="addanimal">➕ Add Your First Animal</button><button type="button" class="k-btn sec btn wide" data-act="samples">🧪 Try With Sample Animals</button></div><div><button type="button" class="link" data-act="more:backup">Restore From A Backup</button></div><ul class="firsthow"><li><b>1.</b> Add an animal: a name and species are all it needs.</li><li><b>2.</b> Log feeds, sheds, weights and misting on its page.</li><li><b>3.</b> Today shows what's due. Nothing leaves this phone.</li></ul></div></main>`;
-    const acts = `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button><button type="button" class="tbtn" data-act="addanimal">➕ Animal</button>`;
+    // (with the shared app kit: Search, Add and ⋮ More Options, the same three as Siphon's and Leaflitter's main tab)
+    const acts = `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button><button type="button" class="tbtn" data-act="addanimal">➕ Animal</button>${W.APPKIT ? `<button type="button" class="tbtn icon" data-act="mainmenu" aria-label="More Options" aria-haspopup="dialog">⋯</button>` : ""}`;
     const arch = m.archived.length ? `<div class="foot"><button type="button" data-act="more:archived">Archived (${m.archived.length}) ›</button></div>` : "";
     if (!m.active.length) return appbar(CFG.appName, acts, false, logo) + `<main><div class="empty"><div class="ei">🗃️</div><h2>Every Animal Is Archived</h2><p>Archived animals keep their history.</p><button type="button" class="k-btn pri btn acc" data-act="addanimal">➕ Add An Animal</button></div>${arch}</main>`;
     // the type chips (only with more than one type), then the animals grouped by type under "All"
@@ -1374,6 +1375,11 @@
     if (s.kind === "supply") {
       const x = s.id ? model.supplies.find((y) => y.id === s.id) : null;
       return sh(x ? `Edit ${x.name}` : "Add A Supply") + `<label>Name<input id="u_name" value="${esc(x ? x.name : "")}" autocomplete="off" maxlength="80" placeholder="Calcium With D3" ${x ? "" : "autofocus"}></label><div class="row2"><label>Expires <span class="opt">(Optional)</span><input id="u_exp" type="date" value="${esc(x ? x.expires : "")}"></label><div></div></div>${x ? `<button type="button" class="k-btn sec btn wide ${ui.open === "delsup:" + x.id ? "arm" : "danger"}" data-act="delsup" data-id="${esc(x.id)}">${ui.open === "delsup:" + x.id ? "Tap Again To Remove" : "🗑️ Remove This Supply"}</button>` : ""}` + acts(x ? "Save Changes" : "Add Supply");
+    }
+    // ⋮ More Options on Animals: the room's tools one tap from the main list (Siphon's and Leaflitter's ⋮ hold theirs)
+    if (s.kind === "mainmenu") {
+      const K = W.APPKIT, row = (v, i, t, sub) => `<button type="button" class="k-row" data-act="menugo" data-v="${v}"><span class="k-row-av" aria-hidden="true">${i}</span><span class="k-row-main"><span class="k-row-t">${t}</span>${sub ? `<span class="k-row-sub">${esc(sub)}</span>` : ""}</span><span class="k-chev" aria-hidden="true">${K ? K.icon("chev", 20) : "›"}</span></button>`;
+      return sh("More Options") + `<div class="k-group">${row("purchase", "🧾", "Log A Purchase", "Food, gear, supplies")}${row("sale", "💵", "Log A Sale", "An animal or anything else sold")}${row("more:freezer", "🧊", FD ? "Freezer & Feeders" : "Freezer", "")}${row("more:supplies", "🧴", "Supplies", "")}${BR ? row("more:breeding", "🥚", "Breeding", "") : ""}${row("more:guide", "📖", "Care Guide", "")}${row("more:archived", "🗃️", "Archived Animals", `${model.archived.length} Archived`)}${row("more:backup", "💾", "Backup & Restore", "")}</div>`;
     }
     if (s.kind === "search") {
       return sh("Search") + `<label class="vh" for="q_text">Search</label><input id="q_text" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" autofocus><div id="q_res" aria-live="polite"><p class="muted small">Animals, log entries, notes, prey, morphs, buyers.</p></div>`;
@@ -2664,6 +2670,9 @@
       case "supedit": openSheet("supply", { id }); break;
       case "csv": doCsv(el.dataset.v); break;
       case "search": openSheet("search"); break;
+      case "mainmenu": openSheet("mainmenu"); break;
+      case "menugo": { const v = el.dataset.v || ""; closeSheet(); if (v === "purchase" || v === "sale") openSheet("money", { sale: v === "sale" }); else if (v.startsWith("more:")) go(() => { ui.tab = "more"; ui.animal = null; ui.more = v.slice(5); ui.clutch = null; }); break; }
+      case "srclear": { const q = $("q_text"); if (q) { q.value = ""; if (ui.sheet) ui.sheet.q = ""; $("q_res").innerHTML = searchHtml(""); q.focus(); } break; }
       case "srani": closeSheet(); go(() => { ui.animal = id; ui.atab = "overview"; ui.clutch = null; }); break;
       case "srlog": if (BR && BR.openEdit(el.dataset.uid)) break; openSheet("editlog", { uid: el.dataset.uid }); break;
       case "remon": setReminder(el.dataset.v === "1"); break;

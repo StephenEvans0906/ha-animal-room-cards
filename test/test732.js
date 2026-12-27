@@ -12,7 +12,7 @@ require("../app/scripts/copy-card.js");
     // (as test161: a first tank, then a backup pasted in More → Backup & Restore replaces it)
     const lists = { tanks: [rec("Alpha", { id: "a", name: "Alpha", group: "Fish", wcDays: 7, livestock: [{ name: "Neon Tetra", count: 10 }] }), rec("Beta", { id: "b", name: "Beta", group: "Fish", wcDays: 7, livestock: [] })], log: [], supplies: [], deleted: [] };
     await h.R("#firsttank").click(); await h.wait(300);
-    await h.R("#ed_name").fill("First"); await h.R("#edsave2").click(); await h.wait(1200);
+    await h.R("#ed_name").fill("First"); await h.R("#edsave").click(); await h.wait(1200);
     if (await page.isVisible("text=Skip")) await page.click("text=Skip");
     await page.click("#nav_more"); await h.wait(300); await page.click('[data-more="backup"]'); await h.wait(300);
     await page.click("#pasteopen"); await page.fill("#pastetext", J({ format: "fish-room-backup", version: 1, exported: new Date().toISOString(), lists })); await page.click("#pastego"); await h.wait(300);
