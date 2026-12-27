@@ -46,8 +46,8 @@ const strip = (d) => { const x = { ...d }; return x; };
     assert.strictEqual(h.scriptCalls("reptile_log").length, 0, "no script call");
     const e = h.logs().pop(); assert.ok(e.type === "feed" && e.animalId === "gtp" && e.updated && e.v === 1, JSON.stringify(e));
     assert.ok(/Logged: Dec 21 · Snakey · Fed/.test(h.last()) && h.lastT().action, h.last());
-    await h.click("#editbtn"); h.set("ed_sex", "M"); await h.click("#edsave", 30);
-    assert.strictEqual(h.animal("Snakey").sex, "M"); assert.strictEqual(h.scriptCalls("reptile_update").length, 0);
+    await h.click("#editbtn"); h.set("ed_sex", "Male"); await h.click("#edsave", 30); // (Sex is a pick list since R6)
+    assert.strictEqual(h.animal("Snakey").sex, "Male"); assert.strictEqual(h.scriptCalls("reptile_update").length, 0);
   }
   // ---- stamps on edits and deletion markers
   {

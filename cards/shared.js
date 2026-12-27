@@ -244,9 +244,12 @@ const readSensor = (hass, { haTemp, haRh, tgt, sensorId, id } = {}) => {
   const tg = resolveTgt(hass, { tgt, sensorId, id }) || {};
   const { day, ramp = false, tr, hrng } = targetsAt(tg, hr);
   const tf = t && t.attributes && t.attributes.unit_of_measurement === "°C" ? tv * 9 / 5 + 32 : tv;
-  const inT = tr && !isNaN(tf) ? tf >= tr[0] && tf <= tr[1] : null;
-  const inH = hrng && !isNaN(hv) ? hv >= hrng[0] && hv <= hrng[1] : null;
-  return { tf, hv, inT, inH, tr, hrng, day, ramp, tg };
+  // (a target saved as text, ["84°F", "88°F"], is read as 84–88; one that can't be read gives no check, never "out of range")
+  const pair = (r) => { const a = Array.isArray(r) && r.length === 2 ? r.map((x) => oldNum(x)) : null; return a && a[0] != null && a[1] != null && a[0] <= a[1] ? a : null; };
+  const trN = pair(tr), hrN = pair(hrng);
+  const inT = trN && !isNaN(tf) ? tf >= trN[0] && tf <= trN[1] : null;
+  const inH = hrN && !isNaN(hv) ? hv >= hrN[0] && hv <= hrN[1] : null;
+  return { tf, hv, inT, inH, tr: trN || tr, hrng: hrN || hrng, day, ramp, tg };
 };
 
 const loadHist = async (hass, { haTemp, haRh, hrs = 24 } = {}) => {
@@ -1646,9 +1649,16 @@ class RoomCardBase extends HTMLElement {
     const f = this._editFields(d);
     const val = (k) => this._editInput(k, d) ?? (k === "price" && d[k] != null && d[k] !== "" ? (+d[k]).toFixed(2).replace(/\.00$/, "") : d[k] ?? "");
     return `<div class="logedit"><div class="muted small">Editing ${esc(this._editLogHeader(l))}</div>
-      ${f.map(([k, label, kind]) => kind === "select" ? `<label>${esc(label)}<select id="le_${esc(k)}">${(this._editOptions(k, d) || []).map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(this._editShown(k, d)) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
+      ${f.map(([k, label, kind]) => k === "date" ? this._editDateBox(l, label) : kind === "select" ? `<label>${esc(label)}<select id="le_${esc(k)}">${(this._editOptions(k, d) || []).map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(this._editShown(k, d)) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
         : `<label>${esc(label)}<input id="le_${esc(k)}" ${kind === "num" ? 'inputmode="decimal"' : ""} ${k === "date" ? 'type="date"' : kind === "time" ? 'type="time"' : ""} value="${esc(val(k))}"${(this._editList(k, d) || []).length ? ` list="le_${esc(k)}_l" autocomplete="off"` : ""}></label>${(this._editList(k, d) || []).length ? `<datalist id="le_${esc(k)}_l">${this._editList(k, d).map((x) => `<option value="${esc(x)}"></option>`).join("")}</datalist>` : ""}`).join("")}
       <div class="row2" style="margin-top:10px"><button class="primary alt" id="lecancel">Cancel</button><button class="primary" id="lesave">Save</button></div>${this._editDelHtml(l)}</div>`;
+  }
+  // Edit Entry's date (R6, every card): a stored date in another shape ("12/20/2026", "2026-12-7") shows as the day it reads
+  // as; one that can't be read shows as typed in a text box. Left as shown, the stored date is kept exactly (no "Pick A Date").
+  _editDateOf(o) { const v = o && o.date; return typeof v !== "string" ? "" : realDate(v) ? v : oldDate(v) || v; }
+  _editDateBox(l, label) {
+    const raw = parse(l.description) || {}, v = this._editDateOf(raw);
+    return `<label>${esc(label)}<input id="le_date" ${v === "" || realDate(v) ? 'type="date"' : 'placeholder="YYYY-MM-DD"'} value="${esc(v)}"></label>`;
   }
   _editOptions() { return []; }
   // suggestions for a text box in Edit Entry (a datalist), e.g. the names already used
@@ -1674,9 +1684,11 @@ class RoomCardBase extends HTMLElement {
     const old = parse(it.description), d = { ...old };
     for (const [k, label, kind] of this._editFields(old)) {
       const el = r.getElementById(`le_${k}`); if (!el) continue;
-      const v = el.value.trim();
+      let v = el.value.trim();
       if (k === "date") {
-        if (this._rules()) { if (!(v === old.date && /^\d{4}-\d{2}-\d{2}$/.test(v)) && !this._okDate(v, { required: true })) return; }
+        if (old.date != null && old.date !== "" && v === this._editDateOf(old)) continue; // (left as shown: the stored date is kept)
+        if (v && !realDate(v) && oldDate(v)) v = oldDate(v); // (one typed in the text box: "12/21/2026" too)
+        if (this._rules()) { if (!this._okDate(v, { required: true })) return; }
         else if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { this._refuse("Pick A Date"); return; }
         if (v !== old.date) {
           // keep the time-of-day part of the sort key, move the day
