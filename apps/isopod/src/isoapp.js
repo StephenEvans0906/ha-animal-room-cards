@@ -219,7 +219,7 @@
       if (other) out.push({ bin: to, key: `split:${k}`, kind: "split", what: from });
     }
     for (const e of ents) {
-      if (e.type !== "event" || e.event !== "Bought" || !e.species || !e.what || !["", undefined, "Isopods"].includes(e.cat) || !byName.has(e.species)) continue;
+      if (e.type !== "event" || e.event !== "Bought" || !e.species || !e.what || !(LG.isoCat ? LG.isoCat(e.cat) : ["", undefined, "Isopods"].includes(e.cat)) || !byName.has(e.species)) continue;
       const d = byName.get(e.species); if (LG.isMixed && LG.isMixed(d)) continue;
       const k = LG.buyCheck ? LG.buyCheck(e.species, d, e.what, binsIn.map((b) => b.summary)) : { ok: true };
       if (!k.ok) out.push({ bin: e.species, key: `buy:${e.id || e.sortKey || e.what}`, kind: "buy", what: e.what });
@@ -282,7 +282,9 @@
     // R7: a colony name with no letter ("🐛", "0") is one no form takes (binNameErr): it comes back as "Colony 🐛", and its log
     // entries with it, so nothing is lost and the name can be changed in Edit Bin
     const fold0 = (window.IsopodLogic && IsopodLogic.nameFold) || ((n) => String(n || "").toLowerCase().replace(/\s+/g, " ").trim());
+    const renames = []; // (R9: [was, now], so the Buyer Book's wants follow the colony)
     if (!opts.asIs && window.IsopodLogic && IsopodLogic.binNameErr) {
+      const noLetter = (parsed.lists.tanks || []).map((o) => String(o.summary == null ? "" : o.summary)).filter((n) => IsopodLogic.binNameErr(n));
       for (const b of parsed.lists.tanks || []) {
         const was = String(b.summary == null ? "" : b.summary);
         if (!IsopodLogic.binNameErr(was)) continue;
@@ -298,7 +300,10 @@
           d.species = now; it.description = JSON.stringify(d);
           if (typeof it.summary === "string") it.summary = it.summary.split(` · ${was} · `).join(` · ${now} · `);
         }
-        junk.unshift(`${was.trim() || "A Colony"}: Renamed ${now} (A Bin Name Needs A Letter)`);
+        // (R9: "🐛" and "🐛 " are told apart on the sheet: quoted with their spaces when two would read the same)
+        const said = noLetter.filter((n) => n.trim() === was.trim()).length > 1 ? `"${was}"` : was.trim() || "A Colony";
+        renames.push([was, now]);
+        junk.unshift(`${said}: Renamed ${now} (A Bin Name Needs A Letter)`);
       }
     }
     // Keep Lines Pure: the log files entries by a colony's name, so two colonies with one name (case and spaces ignored)
@@ -328,7 +333,9 @@
       const other = (a.kind === "springtail") !== (b.kind === "springtail") || (a.guide && b.guide ? a.guide !== b.guide : sp(from) !== sp(to)) || (a.line && b.line && fold(a.line).replace(/^line /, "") !== fold(b.line).replace(/^line /, ""));
       if (other) nCross++;
     }
-    if (junk.length) warn.push(`${junk.length} ${junk.length === 1 ? "Record Had" : "Records Had"} Values No Form Takes, So ${junk.length === 1 ? "It Was" : "They Were"} Left Out (A Colony Keeps The Rest): ${junk.slice(0, 6).join(" · ")}${junk.length > 6 ? ` · And ${junk.length - 6} More` : ""}`);
+    // (R9: a renamed colony was kept, so the headline says renamed as well as left out)
+    const nRen = renames.length, nOut = junk.length - nRen, outSaid = [nOut ? `${nOut === junk.length ? (nOut === 1 ? "It Was" : "They Were") : nOut} Left Out (A Colony Keeps The Rest)` : "", nRen ? `${nRen === junk.length ? (nRen === 1 ? "It Was" : "They Were") : nRen} Renamed` : ""].filter(Boolean).join(", ");
+    if (junk.length) warn.push(`${junk.length} ${junk.length === 1 ? "Record Had" : "Records Had"} Values No Form Takes, So ${outSaid}: ${junk.slice(0, 6).join(" · ")}${junk.length > 6 ? ` · And ${junk.length - 6} More` : ""}`);
     if (hist.length) { const ws = [...new Set(hist.map((x) => `"${x.slice(0, 20)}"`))]; warn.push(`${hist.length} Older ${hist.length === 1 ? "Line" : "Lines"} (${ws.slice(0, 4).join(", ")}${ws.length > 4 ? ", …" : ""}) Kept As History: ${hist.length === 1 ? "It Doesn't" : "They Don't"} Change A Count Or Money, As On The Phone ${hist.length === 1 ? "It" : "They"} Came From`); }
     if (nCross) warn.push(`${nCross} ${nCross === 1 ? "Split Moved" : "Splits Moved"} Animals Between Two Different Species Or Lines: Check Those Colonies`);
     // a file with nothing usable never replaces what's on the phone
@@ -341,6 +348,15 @@
     const rm = doc.remind, remind = rm && typeof rm === "object" && typeof rm.on === "boolean" ? { on: rm.on, at: /^([01]\d|2[0-3]):[0-5]\d$/.test(rm.at || "") ? rm.at : "09:00" } : null;
     // the Buyer Book (newer backups): a backup made before it has none, and the phone's is kept
     const buyers = doc.buyers && typeof doc.buyers === "object" && !Array.isArray(doc.buyers) ? buyersNorm(doc.buyers) : null;
+    // (R9: a want for a colony Restore renamed follows it, "🐛" → "Colony 🐛", so its ⏳ Waiting chip stays; said on the sheet)
+    if (buyers && buyers.b && renames.length) {
+      const moved = [];
+      for (const e of Object.values(buyers.b)) for (const w of e.wants || []) {
+        const r = renames.find(([was]) => was === w.what) || renames.find(([was]) => was.trim() === String(w.what).trim());
+        if (r) { moved.push(`${e.name}: ${String(w.what).trim()} → ${r[1]}`); w.what = r[1]; }
+      }
+      if (moved.length) warn.push(`${moved.length} Waitlist ${moved.length === 1 ? "Want Follows Its Renamed Colony" : "Wants Follow Their Renamed Colonies"}: ${moved.slice(0, 6).join(" · ")}`);
+    }
     // room readings (newer backups, isoroom.js): a backup made before them has none, and the phone's are kept
     const room = doc.room && typeof doc.room === "object" && !Array.isArray(doc.room) ? roomNorm(doc.room) : null;
     // Maintenance Days (newer backups, tests 2960-2962): a backup made before them has none, and the phone's are kept

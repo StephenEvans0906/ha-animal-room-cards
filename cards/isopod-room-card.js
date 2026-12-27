@@ -4,7 +4,7 @@
 const { esc, parse, todayStr, dnum, addDays, daysBetween, prettyShort, prettyIn, fmtMoney, readNum: readNum0, readDate, realDate, RoomCardBase, STYLE } = window.ARC;
 
 // the bin rules (app/www/isopodlogic.js, loaded first in the bundle)
-const { badComma, priceOf, qtyOf, countParse, binCount, careIso, badDate, badDateSay, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn, baseName, speciesPart, nameLine, lineKey, sciOf, buyCheck, splitNameCheck, isMixed, mixedKinds, maintLandsTxt, schedEvery: schedEvery0, quarOf, tgtRange, moistOf, binNameErr } = window.IsopodLogic;
+const { badComma, catOf, isoCat, quarBad, everyOf, priceOf, qtyOf, countParse, binCount, careIso, badDate, badDateSay, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn, baseName, speciesPart, nameLine, lineKey, sciOf, buyCheck, splitNameCheck, isMixed, mixedKinds, maintLandsTxt, schedEvery: schedEvery0, quarOf, tgtRange, moistOf, binNameErr } = window.IsopodLogic;
 // every number box (D9, Stephen 26 Dec): a comma is thousands only before exactly three digits; "1,5" is refused, never 15 or 1.5
 const readNum = (text, kind, label) => (badComma(text) ? { err: `⚠️ ${label}: Use A Period For Decimals (3.5)` } : readNum0(text, kind, label));
 // Maintenance Days (tests 2960-2962): the phone app's setting (isoapp.js IsoApp.maint); the dashboard has none, so nothing moves there
@@ -202,6 +202,8 @@ class IsopodRoomCard extends RoomCardBase {
     return [];
   }
   _editShown(k, d) { return d[k] ?? ""; }
+  // (R9: Edit Entry reads a stored or typed date as every other screen does, careIso; an impossible one shows as typed)
+  _editRead(v) { return careIso(v); }
   _editInput(k, d) { return (k === "price" || k === "fee") && typeof d[k] === "string" && d[k].trim() !== "" ? d[k] : null; }
   // Edit Entry: values an entry of that event can't lose
   _editRequired(d) { return I_EV_REQ[d.event] || []; }
@@ -219,24 +221,28 @@ class IsopodRoomCard extends RoomCardBase {
     // the boxes an event doesn't have are dropped (a misting with a price left over from a sale)
     return super._saveLogEdit();
   }
-  // the boxes an event doesn't have (a Note keeps no How Many; a Loss no price or buyer)
-  _isoStrip(d) {
+  // the boxes an event doesn't have (a Note keeps no How Many; a Loss no price or buyer), dropped only when the Event was
+  // changed (R9: a field the form didn't show was never touched, so it is never deleted: an older "sold 5 · $10" or
+  // "Fed · carrot" line whose event no form offers keeps its How Many, price and What on a Note-only save)
+  _isoStrip(d, old) {
+    if (old && d.event === old.event) return d;
     const keep = new Set(["type", "id", "date", "sortKey", "species", "event", ...(I_EV_FIELDS[d.event] || I_EV_FIELDS.Note)]);
     Object.keys(d).forEach((k) => { if (!keep.has(k) && ["qty", "price", "what", "cat", "buyer", "seller", "platform", "fee", "note"].includes(k)) delete d[k]; });
     return d;
   }
   async _commitEdit(eid, it, old, d, summary) {
-    this._isoStrip(d);
+    this._isoStrip(d, old);
     if (old.pair && ["Split", "Split In"].includes(old.event) && (d.species !== old.species || d.event !== old.event)) return { error: "⚠️ A Split's Bins Can't Be Changed Here: Delete The Split And Split Again" };
     // Keep Lines Pure: an entry can't become a Split / Split In / Arrived (they need their pair), an Arrived stays on its
     // order's bin, and animals counted into a bin (Bought, Arrived, Added, Split In) can't move to another species or line
     if (d.event !== old.event && I_PAIRED.includes(d.event)) return { error: d.event === "Arrived" ? "⚠️ Arrived Can't Be Picked Here: Mark The Order 📦 Arrived" : `⚠️ ${d.event} Can't Be Picked Here: Use Split On The Colony` };
     if (old.event === "Arrived" && d.species !== old.species) return { error: "⚠️ An Arrival's Bin Can't Be Changed Here: Delete It And Mark The Order 📦 Arrived Again" };
-    const isoBuy = d.event === "Bought" && (!d.cat || d.cat === "Isopods");
+    const isoBuy = d.event === "Bought" && isoCat(d.cat);
     if (["Arrived", "Added", "Split In"].concat(isoBuy ? ["Bought"] : []).includes(d.event) && d.species && old.species && d.species !== old.species) {
       const lc = this._lineCheck(old.species, d.species); if (lc.block) return { error: `⚠️ Lines Stay Separate: ${lc.block}` };
     }
-    if (isoBuy && d.species && (d.species !== old.species || d.what !== old.what || d.event !== old.event)) {
+    // (R9: a Category changed into Isopods is a purchase of isopods now, so it gets the Purchase form's line check too)
+    if (isoBuy && d.species && (d.species !== old.species || d.what !== old.what || d.event !== old.event || (d.cat || "") !== (old.cat || ""))) {
       const lc = this._whatCheck(d.species, d.what); if (lc.block) return { error: `⚠️ Lines Stay Separate: ${lc.block}` };
     }
     // an edit takes out no more than a new entry could: what the bin holds now plus what this entry already took
@@ -289,7 +295,7 @@ class IsopodRoomCard extends RoomCardBase {
     this._toast(`✅ Money On The Main Page: ${{ auto: "Auto", show: "Always Big", small: "Always Small" }[v]}`); this._render();
   }
   // Money's Rename: isopods (and entries without a category) are saved capitalized, as bins are
-  _moneySavedName(eid, old, d) { return d.what && (!d.cat || d.cat === "Isopods") ? titleName(d.what) : d.what; }
+  _moneySavedName(eid, old, d) { return d.what && isoCat(d.cat) ? titleName(d.what) : d.what; }
   // Money's drill-down offers Edit only on entries that can be edited
   // Money → Rename leaves out a bin's read-only starter price (it isn't a log entry; Edit Bin changes it)
   _moneyRenameList(key) { return super._moneyRenameList(key).filter((x) => !(x.e.starter || (x.e.item && x.e.item._d && x.e.item._d.starter))); }
@@ -299,7 +305,8 @@ class IsopodRoomCard extends RoomCardBase {
     return x && x.e && x.e.item && !this._canEditLog(x.e.item) ? html.replace(/<button class="primary alt" id="mentryedit"[^>]*>✏️ Edit<\/button>/, "") : html;
   }
   _summaryFor(d0) {
-    const d = d0 && d0.type === "event" && d0.event ? this._isoStrip({ ...d0 }) : d0;
+    // (R9: a line whose event no form offers, an older "sold 5 · $10", keeps every part it has)
+    const d = d0 && d0.type === "event" && d0.event && I_EV_FIELDS[d0.event] ? this._isoStrip({ ...d0 }) : d0;
     // (R7: an older date, "12/12/2026" or "Dec 12", is read once, careIso, so the rebuilt line says "Dec 12" as the log does)
     const monD = prettyShort(careIso(d.date)) || d.date || "";
     // (an old text price stays in the line: "$1,250.50" as its number, "12.99 each" as typed)
@@ -498,7 +505,9 @@ class IsopodRoomCard extends RoomCardBase {
   // a mite (or other) treatment course: running "Day N Of M", for 7 days after it ends "Finished X"; quarantine as its own line
   _coursesHtml(b) {
     const today = todayStr(), out = [];
-    const q = quarOf(b._d);
+    const q = quarOf(b._d), qBad = quarBad(b._d);
+    // (R9: a quarantine with a since no reader takes is said, never silently off)
+    if (qBad) out.push(`⚠️ Quarantine Since ${badDate(qBad) ? badDateSay(qBad) : `"${qBad.slice(0, 24)}" Isn't A Date`}: Fix It In Edit Bin`);
     if (q) {
       const { days, end } = q, day = daysBetween(q.since, today) + 1;
       out.push(end <= today ? `🩺 Quarantine Done (Since ${prettyIn(q.since)}): Turn It Off In Edit Bin` : `🩺 Quarantine: Day ${Math.max(1, day)} Of ${days} · Clears ${prettyIn(end)}`);
@@ -1057,17 +1066,20 @@ class IsopodRoomCard extends RoomCardBase {
         const dIso = realDate(j.date) ? j.date : careIso(j.date) || "";
         // (R8: one written like a date that is no real day, "2026-02-30" or "Dec 99", is undated, never Mar 2 or Dec 2025 in
         // Money; badDate keeps it so the sale's sheet can say so)
-        const dBad = badDate(j.date) ? String(j.date).trim() : "";
+        // (R9: and any other date no reader takes, "sometime", is undated and named the same way, never kept as text Money
+        // files by its first four letters)
+        const dBad = badDate(j.date) || (!dIso && typeof j.date === "string" && j.date.trim()) ? String(j.date).trim() : "";
         return {
           item, kind: "event",
-          date: dIso || (dBad ? "" : j.date || ""), badDate: dBad,
+          date: dIso, badDate: dBad,
           sortKey: j.sortKey || (dIso ? dnum(dIso) : idx),
           species: String(j.species || ""),
           event: String(j.event || ""),
           qty: qn != null ? qn : parseInt(j.qty, 10) || 0,
           price,
           what: j.what || "",
-          cat: j.cat || "",
+          // (R9: one reader for a stored Category: "isopods" or "Isopod" from the HA chat is Isopods in Money, as in the count)
+          cat: j.cat ? catOf(j.cat, String(j.event || "")) || String(j.cat) : "",
           buyer,
           note: j.note || "",
           noPrice,
@@ -1333,14 +1345,18 @@ class IsopodRoomCard extends RoomCardBase {
       <label>Added<input id="ed_added" value="${esc(d.added ?? "")}" placeholder="YYYY-MM-DD"></label>
       <div class="row2"><label>Starter Size<input id="ed_starterSize" inputmode="numeric" value="${esc(d.starterSize ?? "")}" placeholder="Optional"></label><label>Starter Price $<input id="ed_starterPrice" inputmode="decimal" value="${esc(d.starterPrice ?? "")}" placeholder="Optional"></label></div>
       <label>Notes<textarea id="ed_notes" rows="4">${esc(d.notes ?? "")}</textarea></label>
-      <div class="row2"><label class="chk"><input type="checkbox" id="ed_q" ${quarOf(d) ? "checked" : ""}>In Quarantine</label><label>Quarantine Days<input id="ed_qdays" inputmode="numeric" value="${esc(d.quarantine && d.quarantine.days ? d.quarantine.days : "")}" placeholder="28"></label></div>
+      <div class="row2"><label class="chk"><input type="checkbox" id="ed_q" ${quarOf(d) ? "checked" : ""}>In Quarantine</label><label>Quarantine Days<input id="ed_qdays" inputmode="numeric" value="${esc(d.quarantine && d.quarantine.days ? d.quarantine.days : "")}" placeholder="28"></label></div>${quarBad(d) ? `<div class="muted small">Quarantine was saved since ${esc(quarBad(d).slice(0, 24))}, which isn't a real date, so it is off. Tick In Quarantine to start it today.</div>` : ""}
       <label class="chk" style="min-height:48px"><input type="checkbox" id="ed_mixed" ${(this._state.edMixed != null ? this._state.edMixed : isMixed(d)) ? "checked" : ""}>Mixed Bin (Cleanup Crew)</label><div class="muted small">${esc(MIXED_HINT)}</div>
       ${(this._state.edMixed != null ? this._state.edMixed : isMixed(d)) ? "" : `<details class="lineedit" ${LINE_KEYS.some((k) => d[k] != null && String(d[k]).trim() !== "") || d.parent ? "open" : ""} style="margin:10px 0 4px"><summary style="min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600">🧬 Line (Optional) · One Line Per Bin</summary>
       <div class="row2"><label>Line<input id="ed_line" maxlength="40" value="${esc(d.line ?? "")}" placeholder="${esc(nameLine(b.summary) || "Line B")}"></label><label>Generation<input id="ed_gen" maxlength="12" value="${esc(d.gen ?? "")}" placeholder="F1"></label></div>
       <div class="row2"><label>From (Breeder Or Shop)<input id="ed_lineFrom" maxlength="60" value="${esc(d.lineFrom ?? "")}" placeholder="Optional"></label><label>Selected For<input id="ed_selFor" maxlength="60" value="${esc(d.selFor ?? "")}" placeholder="High White"></label></div>
       ${d.parent ? `<div class="muted small">Split From ${esc(d.parent)}</div>` : ""}</details>`}
       ${this._sect("Care Schedule", { sub: "Days · Blank = Default · 0 = None" })}
-      <div class="row2">${SCHED.map(([k, , word]) => { const v = d.every && d.every[k] != null ? d.every[k] : ""; return `<label>${esc(word)} Every<input id="ev_${k}" inputmode="numeric" value="${esc(v)}" placeholder="${(() => { const n = schedEvery({ ...d, every: {} }, k); return n ? String(n) : "None"; })()}"></label>`; }).join("")}</div>
+      <div class="row2">${SCHED.map(([k, , word]) => { const v = d.every && d.every[k] != null ? d.every[k] : ""; return `<label>${esc(word)} Every<input id="ev_${k}" inputmode="numeric" value="${esc(v)}" placeholder="${(() => { const n = schedEvery({ ...d, every: {} }, k); return n ? String(n) : "None"; })()}"></label>`; }).join("")}</div>${SCHED.map(([k, , word]) => {
+        // (R9: a stored schedule the row reads another way is said under the boxes: "100000 days" is no value, "0.4" is daily)
+        const v = d.every && d.every[k] != null ? String(d.every[k]).trim() : "", own = everyOf(d, k), used = schedEvery(d, k);
+        if (v === "" || v === String(own)) return "";
+        return `<div class="muted small">${esc(word)}: "${esc(v.slice(0, 24))}" ${own == null ? `isn't read, so ${used ? `every ${used} ${used === 1 ? "day" : "days"}` : "no schedule"} (the default) is used` : own === 0 ? "means no schedule" : `is read as every ${own} ${own === 1 ? "day" : "days"}`}.</div>`; }).join("")}
       ${maintOn(maintSet()) ? `<label class="chk" style="min-height:48px"><input type="checkbox" id="ed_mexact" ${d.maintExact === true ? "checked" : ""}>Keep Exact Date</label>${(() => { const rows = SCHED.map(([k, , word]) => { const l = landsOf(d, k), ev = schedEvery(d, k); return l ? `${word}: Every ${ev} Day${ev === 1 ? "" : "s"} · ${l}` : ""; }).filter(Boolean); return rows.length ? `<div class="muted small" id="ed_lands">${rows.map(esc).join("<br>")}</div>` : ""; })()}` : ""}
       ${this._ig() ? this._ig().editHtml(this, b) : ""}
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave" ${this._state.busy === "bin" ? "disabled" : ""}>Save</button></div>

@@ -1660,7 +1660,9 @@ class RoomCardBase extends HTMLElement {
   }
   // Edit Entry's date (R6, every card): a stored date in another shape ("12/20/2026", "2026-12-7") shows as the day it reads
   // as; one that can't be read shows as typed in a text box. Left as shown, the stored date is kept exactly (no "Pick A Date").
-  _editDateOf(o) { const v = o && o.date; return typeof v !== "string" ? "" : realDate(v) ? v : oldDate(v) || v; }
+  _editDateOf(o) { const v = o && o.date; return typeof v !== "string" ? "" : realDate(v) ? v : this._editRead(v) || v; }
+  // the card's one date reader for Edit Entry (Leaflitter: IsopodLogic.careIso)
+  _editRead(v) { return oldDate(v); }
   _editDateBox(l, label) {
     const raw = parse(l.description) || {}, v = this._editDateOf(raw);
     return `<label>${esc(label)}<input id="le_date" ${v === "" || realDate(v) ? 'type="date"' : 'placeholder="YYYY-MM-DD"'} value="${esc(v)}"></label>`;
@@ -1695,7 +1697,7 @@ class RoomCardBase extends HTMLElement {
       if (kind !== "select" && el.tagName === "INPUT" && el.value === el.defaultValue) continue;
       if (k === "date") {
         if (old.date != null && old.date !== "" && v === this._editDateOf(old)) continue; // (left as shown: the stored date is kept)
-        if (v && !realDate(v) && oldDate(v)) v = oldDate(v); // (one typed in the text box: "12/21/2026" too)
+        if (v && !realDate(v) && this._editRead(v)) v = this._editRead(v); // (one typed in the text box: "12/21/2026" too)
         if (this._rules()) { if (!this._okDate(v, { required: true })) return; }
         else if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { this._refuse("Pick A Date"); return; }
         if (v !== old.date) {
