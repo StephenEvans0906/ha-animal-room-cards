@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<!-- Final draft of the unified layout (docs/design/ecosystem/AUDIT.md, "Best Of Each"). A static mockup: no app code.
+     The same kit (the .k-* classes and --k-* tokens proposed for apps/shared/appkit.js) drawn three times, once per app
+     theme. draft.html is made from this file by draft.js, which inlines the three app icons, so it opens on its own.
+     ?screen=main|today|log|money|detail|edit|empty shows one screen; no query shows them all. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Ecosystem: Final Draft</title>
+<style>
+/* ===== page around the phones (not part of the kit) ===== */
+body { margin: 0; background: #1b1b1d; color: #eee; font: 15px/1.4 system-ui, sans-serif; }
+.screen { padding: 16px 16px 28px; }
+.screen > h2 { margin: 0 0 4px; font: 600 20px system-ui; } .screen > p { margin: 0 0 12px; color: #aaa; max-width: 1240px; }
+.row3 { display: flex; gap: 16px; } .cap { font: 600 15px system-ui; margin: 0 0 6px; color: #ddd; }
+
+/* ===== theme tokens: the ONLY per-app part ===== */
+.t-siphon { --k-bg: #0a181e; --k-surface: #10232a; --k-surface-2: #163038; --k-surface-3: #1d3b45; --k-line: rgba(147,174,181,.16);
+  --k-ink: #e8eef0; --k-muted: #a3bbc1; --k-accent: #5fe0d0; --k-on-accent: #03272b; --k-accent-soft: rgba(95,224,208,.16);
+  --k-title: #e8eef0; --k-warn: #f2b14c; --k-late: #ff8a7a; --k-ok: #5fd39b; --k-font-display: Roboto, system-ui, sans-serif; --k-display-weight: 600; }
+.t-corkbark { --k-bg: #06140a; --k-surface: #0d2013; --k-surface-2: #112918; --k-surface-3: #173822; --k-line: #1e4129;
+  --k-ink: #f6eadb; --k-muted: #8ca995; --k-accent: #f0a344; --k-on-accent: #1f1004; --k-accent-soft: rgba(240,163,68,.18);
+  --k-title: #ecc58c; --k-warn: #e8a640; --k-late: #dc664d; --k-ok: #93b46c; --k-font-display: Georgia, "Iowan Old Style", serif; --k-display-weight: 600; }
+.t-leaflitter { --k-bg: #140b06; --k-surface: #2e1f14; --k-surface-2: #22160d; --k-surface-3: #3a2818; --k-line: #4a3423;
+  --k-ink: #e9e2cf; --k-muted: #b8a98c; --k-accent: #b9eaa0; --k-on-accent: #13240c; --k-accent-soft: rgba(185,234,160,.16);
+  --k-title: #b9eaa0; --k-warn: #e3a857; --k-late: #e8735a; --k-ok: #b9eaa0; --k-font-display: "Cormorant Garamond", Georgia, serif; --k-display-weight: 700; }
+
+/* ===== the kit (SAME in every app) ===== */
+.phone { --k-tap: 48px; --sat: 32px; --sab: 24px; position: relative; width: 412px; height: 915px; overflow: hidden; flex: 0 0 auto;
+  background: var(--k-bg); color: var(--k-ink); font: 16px/1.4 system-ui, Roboto, sans-serif; border-radius: 0; }
+.phone * { box-sizing: border-box; }
+.k-status { position: absolute; top: 0; left: 0; right: 0; height: var(--sat); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font: 600 13px system-ui; color: var(--k-ink); opacity: .85; z-index: 40; }
+.k-gest { position: absolute; bottom: 0; left: 0; right: 0; height: var(--sab); z-index: 40; display: grid; place-items: center; }
+.k-gest::after { content: ""; width: 108px; height: 4px; border-radius: 2px; background: var(--k-ink); opacity: .5; }
+.k-scroll { position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; padding: calc(var(--sat) + 64px + 12px) 16px calc(var(--sab) + 64px + 96px); }
+/* app bar */
+.k-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 30; height: calc(var(--sat) + 64px); padding: var(--sat) 8px 0 16px; display: flex; align-items: center; gap: 4px; background: var(--k-bg); border-bottom: 1px solid var(--k-line); }
+.k-bar-logo { width: 36px; height: 36px; border-radius: 10px; margin-right: 8px; box-shadow: 0 1px 6px rgba(0,0,0,.5); }
+.k-title { flex: 1; min-width: 0; margin: 0; font: var(--k-display-weight) 22px/1.2 var(--k-font-display); color: var(--k-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-title.sm { font-size: 20px; }
+.k-hbtn { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 24px; border: 0; display: grid; place-items: center; background: transparent; color: var(--k-ink); }
+.k-hbtn.tonal { background: var(--k-surface-2); }
+.k-hbtn svg, .k-ibtn svg, .k-tab-ic svg, .k-btn svg, .k-chip svg, .k-fab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* tab bar */
+.k-nav { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; height: calc(64px + var(--sab)); padding-bottom: var(--sab); display: grid; grid-template-columns: repeat(5, 1fr); background: var(--k-surface); border-top: 1px solid var(--k-line); }
+.k-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--k-muted); font: 600 12px/1.2 system-ui; position: relative; }
+.k-tab-ic { width: 56px; height: 32px; border-radius: 16px; display: grid; place-items: center; }
+.k-tab.on { color: var(--k-ink); } .k-tab.on .k-tab-ic { background: var(--k-accent-soft); color: var(--k-accent); }
+.k-badge { position: absolute; top: 4px; left: calc(50% + 8px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--k-late); color: #fff; font: 700 11px/18px system-ui; text-align: center; }
+/* FAB */
+.k-fab { position: absolute; right: 16px; bottom: calc(var(--sab) + 64px + 16px); z-index: 25; height: 56px; padding: 0 20px 0 16px; border-radius: 16px; border: 0; display: flex; align-items: center; gap: 8px; background: var(--k-accent); color: var(--k-on-accent); font: 600 16px system-ui; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+/* stat tiles */
+.k-stats { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
+.k-stat { background: var(--k-surface); border: 1px solid var(--k-line); border-radius: 16px; padding: 10px 8px; text-align: center; min-height: 64px; }
+.k-stat b { display: block; font: var(--k-display-weight) 22px/1.2 var(--k-font-display); color: var(--k-ink); }
+.k-stat b.warn { color: var(--k-warn); } .k-stat b.late { color: var(--k-late); } .k-stat b.ok { color: var(--k-ok); }
+.k-stat span { font: 500 12px/1.3 system-ui; color: var(--k-muted); } .k-stat small { display: block; font: 500 12px system-ui; color: var(--k-muted); margin-top: 2px; }
+.k-stat.left { text-align: left; padding: 12px; }
+/* chips */
+.k-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.k-chip { height: 48px; min-width: 48px; padding: 0 16px; border-radius: 24px; border: 1px solid var(--k-line); background: transparent; color: var(--k-ink); display: inline-flex; align-items: center; gap: 6px; font: 600 14px system-ui; white-space: nowrap; }
+.k-chip.on { background: var(--k-accent-soft); border-color: var(--k-accent); color: var(--k-ink); }
+.k-chip .n { color: var(--k-muted); font-weight: 500; } .k-chip svg { width: 18px; height: 18px; }
+/* section heading */
+.k-sect { margin: 16px 4px 8px; font: 600 14px/1.3 var(--k-font-display); color: var(--k-title); letter-spacing: .01em; }
+.t-siphon .k-sect { color: var(--k-muted); }
+/* rows and groups */
+.k-group { background: var(--k-surface); border: 1px solid var(--k-line); border-radius: 16px; overflow: hidden; margin: 0 0 8px; }
+.k-row { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 10px 8px 10px 12px; background: var(--k-surface); border: 1px solid var(--k-line); border-radius: 16px; margin: 0 0 8px; }
+.k-group .k-row { border: 0; border-radius: 0; margin: 0; border-top: 1px solid var(--k-line); min-height: 64px; }
+.k-group .k-row:first-child { border-top: 0; }
+.k-row-av { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; background: var(--k-surface-3); color: var(--k-accent); overflow: hidden; }
+.k-row-av.sm { width: 40px; height: 40px; flex-basis: 40px; border-radius: 20px; font-size: 20px; }
+.k-row-av svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.k-row-main { flex: 1; min-width: 0; }
+.k-row-t { font: 600 16px/1.3 system-ui; color: var(--k-ink); } .k-row-t .sz { font-weight: 400; color: var(--k-muted); font-size: 14px; margin-left: 4px; }
+.k-row-sub { font: 400 14px/1.35 system-ui; color: var(--k-muted); margin-top: 2px; }
+.k-dot { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-right: 6px; vertical-align: 1px; background: var(--k-muted); }
+.k-dot.ok { background: var(--k-ok); } .k-dot.warn { background: var(--k-warn); } .k-dot.late { background: var(--k-late); }
+.warn-t { color: var(--k-warn); } .late-t { color: var(--k-late); } .ok-t { color: var(--k-ok); }
+.k-chev { width: 24px; color: var(--k-muted); font-size: 22px; text-align: center; }
+.k-amt { font: 600 16px system-ui; padding-right: 8px; } .k-amt.in { color: var(--k-ok); } .k-amt.out { color: var(--k-late); }
+/* buttons */
+.k-btn { height: 48px; min-width: 48px; padding: 0 20px; border-radius: 24px; border: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 600 15px system-ui; white-space: nowrap; }
+.k-btn.pri { background: var(--k-accent); color: var(--k-on-accent); } .k-btn.sec { background: var(--k-surface-3); color: var(--k-ink); }
+.k-btn.text { background: transparent; color: var(--k-accent); padding: 0 12px; } .k-btn.sm { height: 40px; padding: 0 14px; font-size: 14px; } /* (.sm: a 40px pill inside a 48px tap box) */
+.k-btn svg { width: 20px; height: 20px; }
+.k-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+.k-ibtn { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 24px; border: 0; background: transparent; color: var(--k-muted); display: grid; place-items: center; }
+.k-ibtn svg { width: 20px; height: 20px; }
+/* Today */
+.k-date { font: 500 14px system-ui; color: var(--k-muted); margin: 4px 4px 0; }
+.k-h1 { font: var(--k-display-weight) 30px/1.2 var(--k-font-display); color: var(--k-title); margin: 0 4px 10px; }
+.k-prog { display: flex; align-items: center; gap: 12px; margin: 0 4px 8px; font: 500 14px system-ui; color: var(--k-muted); }
+.k-prog i { flex: 1; height: 6px; border-radius: 3px; background: var(--k-surface-3); position: relative; overflow: hidden; }
+.k-prog i::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--p); background: var(--k-accent); border-radius: 3px; }
+.k-check { width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center; }
+.k-check::before { content: ""; width: 26px; height: 26px; border-radius: 13px; border: 2px solid var(--k-muted); box-sizing: border-box; }
+.k-check.done::before { background: var(--k-accent); border-color: var(--k-accent); }
+.k-check.done::after { content: "✓"; position: absolute; color: var(--k-on-accent); font: 800 15px system-ui; }
+.k-check { position: relative; }
+.done-t { text-decoration: line-through; opacity: .65; }
+/* toast */
+.k-toast { position: absolute; left: 12px; right: 12px; bottom: calc(var(--sab) + 64px + 16px + 56px + 12px); z-index: 35; min-height: 56px; padding: 6px 6px 6px 16px; display: flex; align-items: center; gap: 8px; border-radius: 12px; background: var(--k-surface-3); color: var(--k-ink); font: 500 15px/1.35 system-ui; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.k-toast span { flex: 1; } .k-toast .k-btn { height: 48px; }
+/* page tabs */
+.k-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--k-line); margin: 4px -16px 12px; padding: 0 8px; }
+.k-tabs span { height: 48px; padding: 0 12px; display: flex; align-items: center; font: 600 14px system-ui; color: var(--k-muted); border-bottom: 3px solid transparent; }
+.k-tabs span.on { color: var(--k-accent); border-bottom-color: var(--k-accent); }
+.k-hero { display: flex; gap: 14px; align-items: center; margin: 4px 4px 12px; }
+.k-hero .k-row-av { width: 64px; height: 64px; flex-basis: 64px; border-radius: 18px; font-size: 36px; }
+.k-hero h3 { margin: 0; font: var(--k-display-weight) 26px/1.2 var(--k-font-display); color: var(--k-title); }
+.k-hero p { margin: 2px 0 0; font: 400 14px system-ui; color: var(--k-muted); }
+.k-hscroll { display: flex; gap: 8px; margin: 0 -16px 12px; padding: 0 16px; overflow: hidden; }
+.k-hscroll > * { flex: 0 0 auto; } .k-chip svg { flex: 0 0 18px; }
+.k-kv { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--k-line); font: 400 15px system-ui; }
+.k-kv:first-child { border-top: 0; } .k-kv span { color: var(--k-muted); } .k-kv b { font-weight: 600; text-align: right; }
+/* full-screen form (Edit) */
+.k-full .k-scroll { padding-bottom: calc(var(--sab) + 80px + 16px); }
+.k-field { margin: 0 0 12px; } .k-field label { display: block; font: 600 14px system-ui; color: var(--k-ink); margin: 0 0 6px; } .k-field label i { font-style: normal; font-weight: 400; color: var(--k-muted); }
+.k-input { height: 48px; border-radius: 12px; border: 1px solid var(--k-line); background: var(--k-bg); padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font: 400 16px system-ui; color: var(--k-ink); }
+.k-input.ph { color: var(--k-muted); } .k-input .u { color: var(--k-muted); font-size: 14px; }
+.k-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.k-card { background: var(--k-surface); border: 1px solid var(--k-line); border-radius: 16px; padding: 4px 14px 6px; margin: 0 0 12px; }
+.k-card-h { display: flex; justify-content: space-between; align-items: center; height: 48px; font: 600 16px var(--k-font-display); color: var(--k-title); }
+.k-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; padding: 12px 16px calc(var(--sab) + 12px); display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; background: var(--k-bg); border-top: 1px solid var(--k-line); }
+/* empty state */
+.k-empty { text-align: center; padding: 28px 20px 24px; background: var(--k-surface); border: 1px solid var(--k-line); border-radius: 16px; }
+.k-empty img { width: 72px; height: 72px; border-radius: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.k-empty h4 { margin: 14px 0 6px; font: var(--k-display-weight) 20px/1.25 var(--k-font-display); color: var(--k-title); }
+.k-empty p { margin: 0 0 16px; color: var(--k-muted); font-size: 15px; }
+.k-empty .k-btn { width: 100%; margin-top: 8px; }
+.k-banner { border: 1px solid var(--k-accent); background: var(--k-accent-soft); border-radius: 16px; padding: 12px 14px; margin: 0 0 12px; font-size: 14px; color: var(--k-ink); }
+.k-banner b { display: block; font: 600 16px var(--k-font-display); color: var(--k-title); margin-bottom: 2px; }
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+const LOGO = /*LOGOS*/ { siphon: "icon-siphon.png", corkbark: "icon-corkbark.png", leaflitter: "icon-leaflitter.png" };
+// ---------- one line-icon set (24px grid, 1.8 stroke), as Siphon's applayout.js draws them; the main tab's icon is per app ----------
+const P = {
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  dots: '<circle cx="12" cy="5.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="18.5" r="1.2"/>',
+  back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', share: '<circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="M8.7 10.8l6.6-4M8.7 13.2l6.6 4"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>', del: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>',
+  today: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/><path d="M8.5 14.5l2.2 2.2 4.6-4.6"/>',
+  log: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+  money: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M16 14.5h2"/>', more: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  tank: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10.5c2.2 1 4 1 6 0s3.8-1 6 0 3.8 1 6 0"/><path d="M8 19v-3.5M12 19v-5M16 19v-2.5"/>',
+  lizard: '<ellipse cx="12" cy="5.2" rx="2.2" ry="2.4"/><path d="M12 7.6c-1.8 0-2.6 1.6-2.6 4s.8 4.6 2.6 4.6 2.6-2.2 2.6-4.6-.8-4-2.6-4z"/><path d="M12 16.2c0 2.6 1.2 3.8 3 4.3"/><path d="M9.7 9.6 6.5 8.4 5.6 6.5M14.3 9.6l3.2-1.2.9-1.9M9.8 14.4l-3 1.4-.6 2M14.2 14.4l3 1.4.6 2"/>',
+  isopod: '<ellipse cx="12" cy="12.5" rx="5.6" ry="7.5"/><path d="M6.6 10h10.8M6.4 13h11.2M6.8 16h10.4M10 5.4 8.2 3M14 5.4 15.8 3"/>',
+  drop: '<path d="M12 3.2c3.6 4.3 6 7.7 6 10.6a6 6 0 0 1-12 0c0-2.9 2.4-6.3 6-10.6z"/>', food: '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M9 4.5c-.8 1 .8 1.8 0 3M13 4.5c-.8 1 .8 1.8 0 3"/>',
+  flask: '<path d="M9 3h6M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.2 15h9.6"/>', wrench: '<path d="M15 3.5a4.5 4.5 0 0 0-4.3 5.9L3.8 16.3a1.9 1.9 0 0 0 2.7 2.7l6.9-6.9A4.5 4.5 0 0 0 19.3 8l-2.6 2.6-2.4-.5-.5-2.4L16.4 5A4.5 4.5 0 0 0 15 3.5z"/>',
+  scale: '<path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a2.5 2.5 0 0 0 5 0zM19 8l-2.5 6a2.5 2.5 0 0 0 5 0z"/>', snake: '<path d="M6 19c4 0 3-5 7-5s4 3 6 2-1-6-5-7-6-1-6-3 2-3 4-2"/><circle cx="14.5" cy="4.5" r=".6"/>',
+  leaf: '<path d="M5 19.5C5 11 10 5 20 4.5 20 14.5 14 19.5 5.5 19.5"/><path d="M5 19.5l8-8"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>', cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
+  thermo: '<path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>', note: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/>',
+};
+const I = (k) => `<svg viewBox="0 0 24 24">${P[k]}</svg>`;
+
+// ---------- each app's own content (PER-APP): names, words, emoji ----------
+const APPS = {
+  siphon: { name: "Siphon", main: "Tanks", mainIc: "tank", badge: 7,
+    stats: [["6", "Tanks"], ["3", "Due Today", "warn"], ["1", "Overdue", "late"], ["84", "Livestock"]],
+    chips: [["All", 6], ["Fish", 4], ["Invertebrates", 1], ["Amphibians", 1]],
+    sect: "Fish",
+    rows: [["🐟", "Guppy Tank", "40 gal", "late", "Water Change Overdue 1d"], ["🌿", "Planted Community", "40 gal", "warn", "Water Change In 1d"], ["🐠", "Bichir Planted", "55 gal", "", "Water Change In 4d"], ["🐡", "Cory Tank", "40 gal", "", "Water Change In 4d"], ["🦎", "Axolotl Tank", "40 gal", "", "Water Change In 5d"]],
+    today: { prog: [2, 7], due: [["drop", "50% Water Change", "Guppy Tank", "late", "Overdue 1d", ["Done"]], ["wrench", "Clean HOB Filter", "Blue Crayfish", "", "Due Today", ["Done"]], ["food", "Feed · 5 Tanks", "Axolotl, Bichir, Cory +2", "", "Daily", ["Fed"]]],
+      done: [["food", "Fed", "Planted Community"], ["flask", "Dosed Ich Medicine", "Cory Tank"]], next: [["Tomorrow", "Treat: Ich Medicine · Day 5 · Cory Tank"], ["Mon, Dec 28", "Water Test · Planted Community"]],
+      toast: "✅ Logged: Guppy Tank · 50% Water Change" },
+    log: { chips: [["All"], ["Water"], ["Tests"], ["Feeding"], ["Livestock"], ["Health"]], days: [["Today", [["drop", "Guppy Tank · Water Change", "50% · Gravel vacuumed"], ["food", "Planted Community · Fed", "Flakes"]]], ["Yesterday", [["flask", "Planted Community · Test", "pH 6.8 · Ammonia 0 ppm · Nitrate 11 ppm"], ["wrench", "Blue Crayfish · Filter Cleaned", "HOB filter"]]], ["Dec 18", [["flask", "Cory Tank · Dosed", "Ich Medicine · Day 3"]]]] },
+    money: { stats: [["$30", "In", "ok", "↑ 20% vs Nov"], ["$49", "Spent", "", "↓ 40% vs Nov"], ["−$19", "Net", "late", "↑ $37 vs Nov"]], buy: "Purchase", sell: "Sale",
+      latest: [["🐟", "6 Endler Guppies", "Dec 12 · Sold · Local Club", "+$30", "in"], ["🧪", "API Test Kit", "Dec 17 · Supplies", "−$25", "out"], ["🌿", "Java Fern", "Dec 9 · Planted Community", "−$12", "out"], ["🦐", "Cherry Shrimp ×10", "Dec 3 · Planted Community", "−$12", "out"]] },
+    detail: { av: "🌿", title: "Planted Community", sub: "40 gal · Fish · Since Mar 2025", status: ["warn", "Water Change In 1d"],
+      quick: [["food", "Fed"], ["flask", "Test"], ["drop", "Water Change"], ["wrench", "Filter"]], tabs: ["Overview", "Water", "Livestock", "Photos", "Log"],
+      tiles: [["Water Change", "Tomorrow", "Last Dec 14 · 30%"], ["Feeding", "Fed Today", "Next Mon, Dec 28"], ["Last Test", "2d Ago", "Nitrate 11 ppm"], ["Gear", "In 4d", "Canister Filter"]],
+      sect: "Water", kv: [["Temperature", "78°F"], ["pH", "6.8"], ["Nitrate", "11 ppm"], ["Last Water Change", "Dec 14 · 30%"]] },
+    edit: { title: "Edit Planted Community", sect1: "Basics", f: [["Name", "Planted Community"]], chipsL: "Group", chips: [["Fish", 1], ["Invertebrates"], ["Amphibians"], ["Plants Only"]],
+      two: [["Volume", "40", "gal"], ["Started", "03/15/2025", ""]], dims: ["Dimensions (L × W × H)", "36 × 18 × 16", "in"], sect2: "Schedules", f2: [["Water Change Every", "7", "days"], ["Water Test Every", "14", "days"]] },
+    empty: { h: "Nothing To Do Yet", p: "Water changes, tests and feedings show here once you add a tank.", b: "Add Your First Tank", b2: "Explore With A Sample Tank" } },
+  corkbark: { name: "Corkbark", main: "Animals", mainIc: "lizard", badge: 5,
+    stats: [["3", "Animals"], ["2", "Feeds Due", "warn"], ["1", "Overdue", "late"], ["3", "Care Due"]],
+    chips: [["All", 3], ["Snakes", 1], ["Lizards", 1], ["Amphibians", 1]],
+    sect: "Your Animals",
+    rows: [["🐍", "Sample: Noodle", "Ball Python", "late", "Feed Overdue Since Dec 22"], ["🦎", "Sample: Mango", "Leopard Gecko", "warn", "Feed Due Today"], ["🐸", "Sample: Azul", "Dart Frog", "ok", "Fed 2 Days Ago"]],
+    today: { prog: [1, 5], due: [["food", "Sample: Noodle", "Feed Overdue Since Dec 22", "late", "", ["Fed", "Refused"]], ["food", "Sample: Mango", "Feed Due Today", "warn", "", ["Fed", "Refused"]], ["leaf", "Sample: Mango", "Spot Clean · Overdue 1d", "late", "", ["Done"]]],
+      done: [["drop", "Misted", "Sample: Azul"]], next: [["Tomorrow", "Fresh Water · Sample: Mango"], ["Mon, Dec 28", "Weigh · Sample: Noodle"]], toast: "✅ Saved: Sample: Noodle · Fed · Small Rat" },
+    log: { chips: [["All"], ["Feeds"], ["Sheds"], ["Weights"], ["Care"], ["Health"]], days: [["Today", [["thermo", "Sample: Azul · Temp / Humidity", "74°F · 88% Humidity"]]], ["Yesterday", [["food", "Sample: Azul · Fed", "Fruit Flies · Dusted"], ["scale", "Sample: Mango · Weighed", "68 g (2.4 oz)"]]], ["Dec 22", [["scale", "Sample: Noodle · Weighed", "395 g (13.9 oz)"], ["snake", "Sample: Noodle · Shed", "Complete · In One Piece"]]]] },
+    money: { stats: [["$0", "In", "ok", "Nothing Sold"], ["$120", "Spent", "", "↑ $95 vs Nov"], ["−$120", "Net", "late", "This Month"]], buy: "Purchase", sell: "Sale",
+      latest: [["🐍", "Sample: Noodle", "Dec 7 · Purchase · Ball Python", "−$120", "out"], ["🧊", "Frozen Small Rats ×10", "Dec 5 · Freezer", "−$28", "out"], ["🪱", "Dubia Roaches", "Nov 30 · Feeders", "−$18", "out"]] },
+    detail: { av: "🐍", title: "Sample: Noodle", sub: "Ball Python · Male · Juvenile", status: ["late", "Feed Overdue Since Dec 22"],
+      quick: [["food", "Fed"], ["scale", "Weigh"], ["snake", "Shed"], ["thermo", "Temp / RH"], ["note", "Note"]], tabs: ["Overview", "Growth", "History", "Photos", "Details"],
+      tiles: [["Last Fed", "2 Weeks Ago", "Small Rat"], ["Last Shed", "3 Days Ago", "In One Piece"], ["Weight", "395 g", "13.9 oz · 2 Days Ago"], ["Humidity", "55–65%", "Last Reading None"]],
+      sect: "Enclosure", kv: [["Day Temp", "78–82°F"], ["Basking Temp", "88–92°F"], ["Feeding", "Every 7 Days"], ["Prey Size", "Small Rat"]] },
+    edit: { title: "Edit Sample: Noodle", sect1: "Basics", f: [["Name", "Sample: Noodle"], ["Species", "Ball Python"]], chipsL: "Life Stage", chips: [["Hatchling"], ["Juvenile", 1], ["Adult"]],
+      two: [["Feeds Every", "7", "days"], ["Prey", "Small Rat", ""]], sect2: "Enclosure", f2: [["Day Temp", "78–82", "°F"], ["Humidity", "55–65", "%"]] },
+    empty: { h: "Nothing To Do Yet", p: "Feeds, care and freezer reminders show here once you add an animal.", b: "Add Your First Animal", b2: "Try With Sample Animals" } },
+  leaflitter: { name: "Leaflitter", main: "Colonies", mainIc: "isopod", badge: 2,
+    stats: [["3", "Colonies"], ["~99", "Isopods"], ["1", "Due", "warn"], ["1", "Overdue", "late"]],
+    chips: [["All", 3], ["Porcellio", 2], ["Armadillidium", 1]],
+    sect: "Your Colonies",
+    rows: [["🌘", "Dairy Cow", "~50", "ok", "Tended · Protein In 14d"], ["🍊", "Powder Orange", "~25", "warn", "Protein Due Today"], ["🦆", "Rubber Ducky", "~24", "late", "Misting Overdue 1d"]],
+    today: { prog: [1, 4], due: [["drop", "Rubber Ducky", "Misted + Fed · Overdue 1d", "late", "", ["Misted + Fed"]], ["food", "Powder Orange", "Protein Due Today", "warn", "", ["Fed Protein"]]],
+      done: [["drop", "Misted + Fed", "Dairy Cow"]], next: [["Dec 31", "Misting · Dairy Cow, Powder Orange"], ["Jan 7", "Calcium · Rubber Ducky"]], toast: "✅ Logged: Rubber Ducky · Misted + Fed" },
+    log: { chips: [["All"], ["Care"], ["Counts"], ["Sales"], ["Problems"]], days: [["Today", [["cash", "Dairy Cow · Sold 10", "$35 · Local Expo"], ["drop", "Dairy Cow · Misted + Fed", "Leaf litter"]]], ["Yesterday", [["food", "Powder Orange · Protein", "Shrimp Pellets"], ["leaf", "Rubber Ducky · Count Update", "~24"]]], ["Dec 22", [["receipt", "General · Bought", "$12.99 · Leaf Litter"]]]] },
+    money: { stats: [["$35", "In", "ok", "1 Sale"], ["$12.99", "Spent", "", "1 Purchase"], ["+$22.01", "Net", "ok", "This Month"]], buy: "Purchase", sell: "Sale Or Trade",
+      latest: [["🌘", "Dairy Cow ×10", "Dec 24 · Sold · Local Expo", "+$35", "in"], ["🍂", "Leaf Litter", "Dec 24 · Supplies", "−$12.99", "out"], ["🍊", "Powder Orange Starter", "Dec 2 · Purchase", "−$25", "out"]] },
+    detail: { av: "🌘", title: "Dairy Cow", sub: "Porcellio laevis · ~50 · Since Dec 24", status: ["ok", "Tended This Week"],
+      quick: [["drop", "Misted + Fed"], ["food", "Protein"], ["leaf", "Calcium"], ["cash", "Sale"]], tabs: ["Overview", "Care", "Log", "Photos", "Sales"],
+      tiles: [["Count", "~50", "Last Count Dec 24"], ["Misted + Fed", "Tended", "Every 7 Days"], ["Protein", "In 14d", "Fed Today"], ["Calcium", "In 30d", "Never Logged"]],
+      sect: "Bin", kv: [["Temperature", "70–78°F"], ["Moisture", "Medium"], ["Substrate Top-Up", "No Schedule"], ["Mancae Seen", "Dec 24"]] },
+    edit: { title: "Edit Dairy Cow", sect1: "Basics", f: [["Name", "Dairy Cow"], ["Species", "Porcellio laevis"]], chipsL: "Bin", chips: [["Pure Line", 1], ["Mixed (Cleanup Crew)"]],
+      two: [["Count", "~50", ""], ["Added", "12/24/2026", ""]], sect2: "Care Schedule", f2: [["Misting Every", "7", "days"], ["Protein Every", "14", "days"]] },
+    empty: { h: "Nothing Due Yet", p: "What needs misting, feeding and topping up shows here once you add a colony.", b: "Add Your First Colony", b2: "Try With Sample Colonies" } },
+};
+
+// ---------- the shared frame and screens (SAME) ----------
+const status = () => `<div class="k-status"><span>10:00</span><span>▾ ▴ ▮</span></div><div class="k-gest"></div>`;
+const nav = (A, on, badge = true) => `<nav class="k-nav">${[[A.mainIc, A.main], ["today", "Today"], ["log", "Log"], ["money", "Money"], ["more", "More"]].map(([ic, l], i) => `<div class="k-tab${i === on ? " on" : ""}"><span class="k-tab-ic">${I(ic)}</span>${l}${i === 1 && badge && A.badge ? `<span class="k-badge">${A.badge}</span>` : ""}</div>`).join("")}</nav>`;
+const fab = () => `<button class="k-fab">${I("plus")}Log</button>`;
+const mainBar = (A, title, btns) => `<header class="k-bar"><img class="k-bar-logo" src="${LOGO[A.key]}" alt=""><h1 class="k-title">${title}</h1>${btns.map((b) => `<button class="k-hbtn tonal">${I(b)}</button>`).join("")}</header>`;
+const pageBar = (title, btns, lead = "back") => `<header class="k-bar"><button class="k-hbtn" style="margin-left:-8px">${I(lead)}</button><h1 class="k-title sm">${title}</h1>${btns.map((b) => `<button class="k-hbtn">${I(b)}</button>`).join("")}</header>`;
+const row = ([av, t, sz, dot, sub], chev = true) => `<div class="k-row"><div class="k-row-av">${av}</div><div class="k-row-main"><div class="k-row-t">${t}<span class="sz">${sz}</span></div><div class="k-row-sub"><span class="k-dot ${dot}"></span><span class="${dot && dot !== "ok" ? dot + "-t" : ""}">${sub}</span></div></div>${chev ? `<span class="k-chev">›</span>` : ""}</div>`;
+const SCREENS = {
+  main: { t: "Main List", d: "App bar from Leaflitter (logo + display title) with Siphon's round icon-only buttons; Leaflitter's stat strip; Corkbark's filter chips with counts; Siphon's list row (avatar, name + size, status dot line, chevron); Siphon/Leaflitter's 64px tab bar with the pill, 5 tabs, line icons in every app.",
+    f: (A) => `${mainBar(A, A.name, ["search", "plus", "dots"])}<div class="k-scroll"><div class="k-stats">${A.stats.map(([n, l, c]) => `<div class="k-stat"><b class="${c || ""}">${n}</b><span>${l}</span></div>`).join("")}</div>
+      <div class="k-chips">${A.chips.map(([l, n], i) => `<span class="k-chip${i ? "" : " on"}">${l} <span class="n">${n}</span></span>`).join("")}</div><div class="k-sect">${A.sect}</div>${A.rows.map((r) => row(r)).join("")}</div>${fab()}${nav(A, 0)}` },
+  today: { t: "Today (with a toast)", d: "Siphon's Today (date, progress, Due Now / Done Today / Coming Up) with Corkbark's one-tap action buttons in each row; the toast is Corkbark's dark snackbar with an Undo text button, at the bottom just above the FAB (never over it).",
+    f: (A) => { const T = A.today; return `${mainBar(A, "Today", ["search"])}<div class="k-scroll"><div class="k-date" style="margin-bottom:8px">Sunday, December 27</div>
+      <div class="k-prog" style="--p:${Math.round(T.prog[0] / T.prog[1] * 100)}%"><i></i>${T.prog[0]} Of ${T.prog[1]} Done</div><div class="k-sect">Due Now</div>
+      <div class="k-group">${T.due.map(([ic, t, s, c, extra, acts]) => `<div class="k-row"><div class="k-row-av sm">${I(ic)}</div><div class="k-row-main"><div class="k-row-t">${t}</div><div class="k-row-sub"><span class="${c ? c + "-t" : ""}">${s}${extra ? " · " + extra : ""}</span></div></div>${acts.map((a, i) => `<button class="k-btn sm ${i ? "sec" : "pri"}">${a}</button>`).join("")}</div>`).join("")}</div>
+      <div class="k-sect">Done Today</div><div class="k-group">${T.done.map(([ic, t, s]) => `<div class="k-row"><div class="k-row-av sm">${I(ic)}</div><div class="k-row-main"><div class="k-row-t done-t">${t}</div><div class="k-row-sub">${s}</div></div><span class="k-check done"></span></div>`).join("")}</div>
+      <div class="k-sect">Coming Up</div><div class="k-group">${T.next.map(([d, s]) => `<div class="k-row"><div class="k-row-main"><div class="k-row-t">${d}</div><div class="k-row-sub">${s}</div></div></div>`).join("")}</div></div>
+      <div class="k-toast"><span>${T.toast}</span><button class="k-btn text">Undo</button></div>${fab()}${nav(A, 1)}`; } },
+  log: { t: "Log (edit and delete)", d: "Corkbark's room-wide Log with day headings and filter chips (Siphon gets this tab); each entry is a row in a group with Siphon's quiet 48px round Edit and Delete buttons (line icons, no fill).",
+    f: (A) => `${mainBar(A, "Log", ["search"])}<div class="k-scroll"><div class="k-chips">${A.log.chips.map(([l], i) => `<span class="k-chip${i ? "" : " on"}">${l}</span>`).join("")}</div>
+      ${A.log.days.map(([d, list]) => `<div class="k-sect">${d}</div><div class="k-group">${list.map(([ic, t, s]) => `<div class="k-row"><div class="k-row-av sm">${I(ic)}</div><div class="k-row-main"><div class="k-row-t" style="font-size:15px">${t}</div><div class="k-row-sub">${s}</div></div><button class="k-ibtn" aria-label="Edit">${I("edit")}</button><button class="k-ibtn" aria-label="Delete">${I("del")}</button></div>`).join("")}</div>`).join("")}</div>${fab()}${nav(A, 2)}` },
+  money: { t: "Money", d: "Siphon's month switcher and In / Spent / Net tiles with the change from last month; Leaflitter's two buttons (Purchase, Sale) and Latest list; amounts in the status colors. Siphon's chart and Breakdown stay below as a Pro extra.",
+    f: (A) => `${mainBar(A, "Money", ["search"])}<div class="k-scroll"><div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 10px"><button class="k-hbtn tonal">${I("back")}</button><b style="font:600 18px var(--k-font-display);color:var(--k-title)">December 2026</b><button class="k-hbtn tonal" style="transform:scaleX(-1)">${I("back")}</button></div>
+      <div class="k-stats" style="--n:3">${A.money.stats.map(([n, l, c, s]) => `<div class="k-stat left"><span>${l}</span><b class="${c}">${n}</b><small>${s}</small></div>`).join("")}</div>
+      <div class="k-btns"><button class="k-btn sec">${I("receipt")}${A.money.buy}</button><button class="k-btn sec">${I("cash")}${A.money.sell}</button></div>
+      <div class="k-sect">Latest</div><div class="k-group">${A.money.latest.map(([av, t, s, amt, c]) => `<div class="k-row"><div class="k-row-av sm">${av}</div><div class="k-row-main"><div class="k-row-t">${t}</div><div class="k-row-sub">${s}</div></div><span class="k-amt ${c}">${amt}</span></div>`).join("")}</div>
+      <button class="k-btn text" style="width:100%">See All Money ›</button></div>${fab()}${nav(A, 3)}` },
+  detail: { t: "Detail Page", d: "Siphon's full page (back arrow, hero with the status line, quick-action chips, underline tabs, 2×2 status tiles); Corkbark's key/value card below. Leaflitter's colony becomes a page instead of a popup.",
+    f: (A) => { const D = A.detail; return `${pageBar(D.title, ["share", "dots"])}<div class="k-scroll"><div class="k-hero"><div class="k-row-av">${D.av}</div><div><h3>${D.title}</h3><p>${D.sub}</p><p><span class="k-dot ${D.status[0]}"></span><span class="${D.status[0] !== "ok" ? D.status[0] + "-t" : "ok-t"}">${D.status[1]}</span></p></div></div>
+      <div class="k-hscroll">${D.quick.map(([ic, l]) => `<span class="k-chip">${I(ic)}${l}</span>`).join("")}</div><div class="k-tabs">${D.tabs.map((t, i) => `<span class="${i ? "" : "on"}">${t}</span>`).join("")}</div>
+      <div class="k-stats" style="--n:2">${D.tiles.map(([l, v, s]) => `<div class="k-stat left"><span>${l}</span><b style="font-size:19px">${v}</b><small>${s}</small></div>`).join("")}</div>
+      <div class="k-sect">${D.sect}</div><div class="k-group">${D.kv.map(([k, v]) => `<div class="k-kv"><span>${k}</span><b>${v}</b></div>`).join("")}</div></div>${fab()}${nav(A, 0)}`; } },
+  edit: { t: "Edit Sheet (full screen)", d: "Siphon's full-screen form for long forms (× at the left, title) with Corkbark's sticky footer (Cancel + the primary pill); fields in section cards, 14px labels, 48px boxes, choice chips. Short forms (Log, Purchase) use the same parts in a bottom sheet with a grab handle.",
+    f: (A) => { const E = A.edit, fld = ([l, v, u]) => `<div class="k-field"><label>${l}</label><div class="k-input">${v}<span class="u">${u || ""}</span></div></div>`;
+      return `<div class="k-full">${pageBar(E.title, [], "close")}<div class="k-scroll"><div class="k-card"><div class="k-card-h">${E.sect1}<span style="color:var(--k-muted)">⌃</span></div>${E.f.map(fld).join("")}
+      <div class="k-field"><label>${E.chipsL}</label><div class="k-chips" style="margin:0">${E.chips.map(([l, on]) => `<span class="k-chip${on ? " on" : ""}">${l}</span>`).join("")}</div></div><div class="k-two">${E.two.map(fld).join("")}</div>${E.dims ? fld(E.dims) : ""}</div>
+      <div class="k-card"><div class="k-card-h">${E.sect2}<span style="color:var(--k-muted)">⌃</span></div><div class="k-two">${E.f2.map(fld).join("")}</div></div></div>
+      <div class="k-foot"><button class="k-btn sec">Cancel</button><button class="k-btn pri">Save Changes</button></div></div>`; } },
+  empty: { t: "Empty State (Today, first run)", d: "Corkbark's empty state (picture, display-font title, one line, one primary) with the app icon as the picture; the secondary is a tonal pill (Siphon's).",
+    f: (A) => `${mainBar(A, "Today", [])}<div class="k-scroll"><div class="k-date" style="margin-bottom:12px">Sunday, December 27</div><div class="k-empty"><img src="${LOGO[A.key]}" alt=""><h4>${A.empty.h}</h4><p>${A.empty.p}</p><button class="k-btn pri">${I("plus")}${A.empty.b}</button><button class="k-btn sec">${A.empty.b2}</button></div></div>${nav(A, 1, false)}` },
+};
+const q = new URLSearchParams(location.search), only = q.get("screen");
+document.getElementById("root").innerHTML = Object.entries(SCREENS).filter(([k]) => !only || k === only).map(([k, S]) =>
+  `<section class="screen" id="s-${k}"><h2>${S.t}</h2><p>${S.d}</p><div class="row3">${Object.entries(APPS).map(([key, A]) => (A.key = key, `<div><div class="cap">${A.name}</div><div class="phone t-${key}">${status()}${S.f(A)}</div></div>`)).join("")}</div></section>`).join("");
+</script>
+</body></html>
