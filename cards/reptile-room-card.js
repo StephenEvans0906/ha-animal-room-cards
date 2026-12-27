@@ -1453,8 +1453,11 @@ class ReptileRoomCard extends RoomCardBase {
 
   _editAnimalHtml(a) {
     const v = (k) => esc(a ? ((k === "name" ? a.realName : a[k]) ?? "") : "");
+    // (older records, the card's first version and the HA chat can hold "Spring 2024" or a time: shown as typed, kept unless changed)
+    const dBox = (k) => { const x = a ? a[k] : null; return x != null && x !== "" && !realDate(x) ? `<input id="ed_${k}" value="${v(k)}" placeholder="YYYY-MM-DD">` : `<input id="ed_${k}" type="date" max="${todayStr()}" value="${v(k)}">`; };
     const pp = a && Array.isArray(a.preyPct) ? a.preyPct : ["", ""];
-    const fzOpts = `<option value="">None</option>` + this._items(R_FREEZER).map((f) => parse(f.description)).filter((f) => !f.unused || (a && a.freezerItem === f.id)).map((f) => `<option value="${esc(f.id)}" ${a && a.freezerItem === f.id ? "selected" : ""}>${esc(rTitleCase(f.name || f.id))}</option>`).join("");
+    const fzOpts = `<option value="">None</option>` + this._items(R_FREEZER).map((f) => parse(f.description)).filter((f) => !f.unused || (a && a.freezerItem === f.id)).map((f) => `<option value="${esc(f.id)}" ${a && a.freezerItem === f.id ? "selected" : ""}>${esc(rTitleCase(f.name || f.id))}</option>`).join("")
+      + (a && a.freezerItem && !this._items(R_FREEZER).some((f) => parse(f.description).id === a.freezerItem) ? `<option value="${esc(a.freezerItem)}" selected>${esc(a.freezerItem)} (Not In The Freezer List)</option>` : "");
     const t = (id, label, ph) => `<label>${label}<input id="ed_${id}" value="${v(id)}" placeholder="${esc(ph || "")}"></label>`;
     return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${a ? `Edit ${esc(a.name)}` : "Add An Animal"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${t("name", "Name")}${t("species", "Species")}${t("sex", "Sex")}
@@ -1466,16 +1469,16 @@ class ReptileRoomCard extends RoomCardBase {
       ${this._sect("Genetics & Value")}
       <div class="row2">${t("morph", "Morph")}${t("hets", "Hets")}</div>
       ${t("lineage", "Lineage")}
-      <div class="row2">${t("source", "Breeder / Source")}<label>Acquired<input id="ed_acquired" type="date" max="${todayStr()}" value="${v("acquired")}"></label></div>
+      <div class="row2">${t("source", "Breeder / Source")}<label>Acquired${dBox("acquired")}</label></div>
       <label>Paid ($)<input id="ed_price" inputmode="decimal" value="${v("price")}"></label>
       ${this._sect("Enclosure & Quarantine")}
       <div class="row2">${t("encType", "Enclosure Type")}${t("encSize", "Enclosure Size")}</div>
-      <div class="row2"><label>Quarantine Since<input id="ed_qSince" type="date" max="${todayStr()}" value="${v("qSince")}"></label><label>Quarantine Days<input id="ed_qDays" inputmode="numeric" value="${v("qDays")}" placeholder="60"></label></div>
+      <div class="row2"><label>Quarantine Since${dBox("qSince")}</label><label>Quarantine Days<input id="ed_qDays" inputmode="numeric" value="${v("qDays")}" placeholder="60"></label></div>
       ${this._sect("Care Schedules")}
       <div class="muted small">Every How Many Days (Blank = Not Tracked)</div>
       <div class="cgrid">${R_CARE.map(([k, name]) => `<label>${esc(name)}<input id="ed_care_${k}" inputmode="numeric" value="${esc(a && a.care && a.care[k] != null ? a.care[k] : "")}" placeholder="Off"></label>`).join("")}</div>
       ${this._sect("Enclosure Gear")}
-      ${Array.from({ length: R_GEAR_MAX }, (_, i) => { const g = (a && Array.isArray(a.gear) ? a.gear : [])[i] || {}; return `<div class="grow2"><label>Name<input id="ed_gname_${i}" value="${esc(g.name || "")}" placeholder="${i === 0 ? "UVB Bulb" : ""}"></label><label>Kind<select id="ed_gkind_${i}">${R_GEAR_KINDS.map(([k, n]) => `<option value="${k}" ${k === (g.kind || (i === 0 ? "uvb" : "other")) ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Every (Days)<input id="ed_gevery_${i}" inputmode="numeric" value="${esc(g.every != null ? g.every : "")}" placeholder="${i === 0 ? "182" : "Off"}"></label><label>Last<input id="ed_glast_${i}" type="date" max="${todayStr()}" value="${esc(realDate(g.last) ? g.last : "")}"></label></div>`; }).join("")}
+      ${Array.from({ length: R_GEAR_MAX }, (_, i) => { const g = (a && Array.isArray(a.gear) ? a.gear : [])[i] || {}; return `<div class="grow2"><label>Name<input id="ed_gname_${i}" value="${esc(g.name || "")}" placeholder="${i === 0 ? "UVB Bulb" : ""}"></label><label>Kind<select id="ed_gkind_${i}">${R_GEAR_KINDS.map(([k, n]) => `<option value="${k}" ${k === (g.kind || (i === 0 && !g.name ? "uvb" : "other")) ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Every (Days)<input id="ed_gevery_${i}" inputmode="numeric" value="${esc(g.every != null ? g.every : "")}" placeholder="${i === 0 ? "182" : "Off"}"></label><label>Last<input id="ed_glast_${i}" type="date" max="${todayStr()}" value="${esc(realDate(g.last) ? g.last : "")}"></label></div>`; }).join("")}
       ${this._sect("Targets")}
       ${(() => { const T = (a && a.tgt) || {}, pair = (k) => (Array.isArray(T[k]) ? T[k] : ["", ""]); const two = (k, label, unit) => `<div class="row2"><label>${label} Min ${unit}<input id="ed_t_${k}_0" inputmode="decimal" value="${esc(pair(k)[0] ?? "")}"></label><label>Max ${unit}<input id="ed_t_${k}_1" inputmode="decimal" value="${esc(pair(k)[1] ?? "")}"></label></div>`;
         return `${two("tDay", "Day", "°F")}${two("tNight", "Night", "°F")}${two("rhDay", "Day RH", "%")}${two("rhNight", "Night RH", "%")}<div class="row2"><label>Lights On (Hour)<input id="ed_t_dayStart" inputmode="numeric" value="${esc(T.dayStart ?? "")}" placeholder="0–23"></label><label>Lights Off (Hour)<input id="ed_t_dayEnd" inputmode="numeric" value="${esc(T.dayEnd ?? "")}" placeholder="0–23"></label></div>`; })()}
@@ -1501,8 +1504,9 @@ class ReptileRoomCard extends RoomCardBase {
     if (!/[a-z0-9]/i.test(fields.name)) { this._refuse("The Name Needs At Least One Letter Or Number"); return; }
     const dup = this._items(R_ANIMALS).find((x) => x.summary.trim().toLowerCase() === fields.name.toLowerCase() && (!a || x.uid !== a.uid));
     if (dup) { this._refuse(`${dup.summary} Is Already In The Room${parse(dup.description).archived ? " (Archived)" : ""}`); return; }
-    const fd = this._num(g("ed_feedDays"), "days1", "Feeds Every (Days)"); if (!fd) return;
-    fields.feedDays = fd.v != null ? fd.v : "";
+    const asShown = (id, k) => a && a[k] != null && a[k] !== "" && g(id) === String(a[k]).trim();
+    if (asShown("ed_feedDays", "feedDays")) fields.feedDays = a.feedDays;
+    else { const fd = this._num(g("ed_feedDays"), "days1", "Feeds Every (Days)"); if (!fd) return; fields.feedDays = fd.v != null ? fd.v : ""; }
     // prey target: both boxes or neither (both empty clears it)
     const p1 = g("ed_pmin"), p2 = g("ed_pmax");
     if (p1 || p2) {
@@ -1516,27 +1520,45 @@ class ReptileRoomCard extends RoomCardBase {
     const shownPrice = a ? String(a.price ?? "") : "";
     if (fields.price !== shownPrice.replace("$", "")) { const px = this._num(g("ed_price"), "money", "Paid"); if (!px) return; fields.price = px.v != null ? px.v : ""; }
     else if (a) fields.price = a.price ?? "";
-    if (fields.acquired && fields.acquired !== (a ? a.acquired || "" : "")) { const ax = readDate(fields.acquired, { max: todayStr(), label: "Acquired Date" }); if (ax.err) { this._toast(ax.err); return; } }
+    // a date left as it was shown is kept as saved; a changed one is read (12/20/2026 too) or refused, naming the box
+    const dateIn = (k, label) => {
+      const t = fields[k]; if (!t || (a && t === String(a[k] ?? "").trim())) { if (a && t) fields[k] = a[k]; return true; }
+      const us = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/), iso = us ? `${us[3]}-${us[1].padStart(2, "0")}-${us[2].padStart(2, "0")}` : t;
+      if (!realDate(iso)) { this._refuse(`${label} Must Be A Date Like ${todayStr()}`); return false; }
+      const x = readDate(iso, { max: todayStr(), label: `${label} Date` }); if (x.err) { this._toast(x.err); return false; }
+      fields[k] = iso; return true;
+    };
+    if (!dateIn("acquired", "Acquired")) return;
     fields.encType = g("ed_encType"); fields.encSize = g("ed_encSize"); fields.qSince = g("ed_qSince");
-    if (fields.qSince && fields.qSince !== (a ? a.qSince || "" : "")) { const qx = readDate(fields.qSince, { max: todayStr(), label: "Quarantine Date" }); if (qx.err) { this._toast(qx.err); return; } }
-    const qd = this._num(g("ed_qDays"), "days1", "Quarantine Days"); if (!qd) return; fields.qDays = qd.v != null ? qd.v : "";
+    if (!dateIn("qSince", "Quarantine Since")) return;
+    if (asShown("ed_qDays", "qDays")) fields.qDays = a.qDays;
+    else { const qd = this._num(g("ed_qDays"), "days1", "Quarantine Days"); if (!qd) return; fields.qDays = qd.v != null ? qd.v : ""; }
     if (fields.qDays !== "" && !fields.qSince) { this._refuse("Quarantine Days Need A Quarantine Since Date"); return; }
     // care schedules: blank = not tracked; a schedule set for the first time remembers the day (it is due `every` days later)
     const care = {}, careSet = { ...((a && a.careSet) || {}) };
     for (const [k, name] of R_CARE) { const x = this._num(g(`ed_care_${k}`), "days", name); if (!x) return; if (x.v != null) { care[k] = x.v; if (!(a && a.care && rNum(a.care[k]) > 0) && x.v > 0) careSet[k] = todayStr(); } }
     const oldCare = a && a.care && typeof a.care === "object" ? a.care : {};
-    if (JSON.stringify(care) !== JSON.stringify(Object.fromEntries(Object.entries(oldCare).filter(([, v]) => v !== "" && v != null)))) { fields.care = care; fields.careSet = careSet; }
+    Object.entries(oldCare).forEach(([k, v]) => { if (!R_CARE.some((c) => c[0] === k)) care[k] = v; else if (k in care && String(v).trim() === String(care[k])) care[k] = v; });
+    const careTxt = (o) => JSON.stringify(Object.keys(o).filter((k) => o[k] !== "" && o[k] != null).sort().map((k) => [k, String(o[k])]));
+    if (careTxt(care) !== careTxt(oldCare)) { fields.care = care; fields.careSet = careSet; }
     // gear: up to 3 rows; a row with no name is left out; a UVB bulb with no Every is every 182 days
     const gear = [];
     for (let i = 0; i < R_GEAR_MAX; i++) {
-      const name = titleName(g(`ed_gname_${i}`)); if (!name) continue;
-      const kind = g(`ed_gkind_${i}`) || "other", ev = this._num(g(`ed_gevery_${i}`), "days", `${name} Every`); if (!ev) return;
+      const row = (a && Array.isArray(a.gear) ? a.gear : [])[i], typed = g(`ed_gname_${i}`);
+      // a row left as it was shown keeps its stored name, kind (none = Other) and Every exactly
+      const asWas = row && typeof row === "object" && typed && typed === String(row.name ?? "").trim();
+      const name = asWas ? row.name : titleName(typed); if (!name) continue;
+      const kind = g(`ed_gkind_${i}`) || "other", evT = g(`ed_gevery_${i}`);
+      const keepEv = asWas && evT === String(row.every ?? "").trim(), ev = keepEv ? { v: row.every } : this._num(evT, "days", `${name} Every`); if (!ev) return;
       const last = g(`ed_glast_${i}`); if (last) { const lx = readDate(last, { max: todayStr(), label: `${name} Last Date` }); if (lx.err) { this._toast(lx.err); return; } }
       const same = (a && Array.isArray(a.gear) ? a.gear : []).find((x) => x && rFold(x.name) === rFold(name));
       // a row renamed in place keeps its last date (its ✓ entries were logged under the old name)
       const was = !same && a && Array.isArray(a.gear) ? a.gear[i] : null, wasLast = was && (a.gearList || []).find((x) => x.i === i);
       const old = same || {}, keepLast = last || (was && wasLast && wasLast.last) || "";
-      gear.push({ ...old, name, kind, every: ev.v != null ? ev.v : kind === "uvb" ? 182 : 0, ...(keepLast ? { last: keepLast } : {}) });
+      const gr = { ...old, name, kind, every: keepEv ? ev.v : ev.v != null ? ev.v : kind === "uvb" ? 182 : 0, ...(keepLast ? { last: keepLast } : {}) };
+      if (asWas && !row.kind && kind === "other") { if ("kind" in row) gr.kind = row.kind; else delete gr.kind; }
+      if (keepEv && !("every" in row)) delete gr.every;
+      gear.push(gr);
       if (!keepLast) delete gear[gear.length - 1].last;
     }
     if (JSON.stringify(gear) !== JSON.stringify((a && Array.isArray(a.gear) ? a.gear : []))) fields.gear = gear;
@@ -1570,7 +1592,7 @@ class ReptileRoomCard extends RoomCardBase {
       // (_diff compares objects as text: care, careSet and tgt are only in fields when they changed)
       ["care", "careSet", "tgt"].forEach((k) => { if (k in fields) ch[k] = fields[k]; else delete ch[k]; });
       if (nofeed !== !!was.noFeedTracking) ch.noFeedTracking = nofeed;
-      if (!Object.keys(ch).length) { s.editing = null; this._render(); return; }
+      if (!Object.keys(ch).length) { this._toast("No Changes"); s.editing = null; this._render(); return; }
       const nowRec = { ...a, name: a.realName };
       const clash = b && Object.keys(ch).filter((k) => JSON.stringify(k === "name" ? wasName : was[k] ?? "") !== JSON.stringify(nowRec[k] ?? "") && JSON.stringify(nowRec[k] ?? "") !== JSON.stringify(ch[k] ?? ""));
       if (clash && clash.length) { this._toast(`⚠️ Not Saved: ${a.name} Was Changed Elsewhere While This Was Open (${clash.join(", ")}). Close And Open It Again.`); return; }

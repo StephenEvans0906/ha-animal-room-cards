@@ -199,6 +199,44 @@
     catch (e) { doc.photosError = String((e && e.message) || e); }
     return doc;
   }
+  // Keep Lines Pure, checked over whole lists (a restore, and after a sync: an older phone has no line checks, D9 #33):
+  // → [{bin, key, kind: "lines" | "split" | "buy", what}] for bins with two lines in the name or Line box, a split between two
+  // species or lines, and a purchase into a bin of another species or line
+  function lineIssues(binsIn, logIn) {
+    const LG = window.IsopodLogic || {}, fold = LG.nameFold || ((n) => String(n || "").toLowerCase().replace(/\s+/g, " ").trim());
+    const P = (it) => { try { const d = JSON.parse((it && it.description) || ""); return d && typeof d === "object" ? d : {}; } catch (e) { return {}; } };
+    const out = [], byName = new Map(binsIn.map((b) => [b.summary, P(b)]));
+    for (const b of binsIn) { const d = P(b); if (!(LG.isMixed && LG.isMixed(d)) && ((LG.twoLines && (LG.twoLines(d.line) || LG.twoLines(d.gen))) || (LG.twoNames && LG.twoNames(b.summary)))) out.push({ bin: b.summary, key: `lines:${b.summary}`, kind: "lines" }); }
+    const sp = (n) => String(n || "").replace(/\s*#\d+$/, "").replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
+    const halves = new Map(), ents = (logIn || []).map(P);
+    for (const e of ents) if (e.type === "event" && e.pair && ["Split", "Split In"].includes(e.event)) halves.set(`${e.pair}\u0001${e.event}`, e.species);
+    for (const [k, from] of halves) {
+      if (!k.endsWith("\u0001Split")) continue;
+      const to = halves.get(k.replace(/\u0001Split$/, "\u0001Split In")); if (to == null || to === from) continue;
+      const a = byName.get(from) || {}, b = byName.get(to) || {};
+      if (LG.isMixed && LG.isMixed(b)) continue; // (a Mixed Bin takes any split in)
+      const other = (a.kind === "springtail") !== (b.kind === "springtail") || (a.guide && b.guide ? a.guide !== b.guide : sp(from) !== sp(to)) || (a.line && b.line && fold(a.line).replace(/^line /, "") !== fold(b.line).replace(/^line /, ""));
+      if (other) out.push({ bin: to, key: `split:${k}`, kind: "split", what: from });
+    }
+    for (const e of ents) {
+      if (e.type !== "event" || e.event !== "Bought" || !e.species || !e.what || !["", undefined, "Isopods"].includes(e.cat) || !byName.has(e.species)) continue;
+      const d = byName.get(e.species); if (LG.isMixed && LG.isMixed(d)) continue;
+      const k = LG.buyCheck ? LG.buyCheck(e.species, d, e.what, binsIn.map((b) => b.summary)) : { ok: true };
+      if (!k.ok) out.push({ bin: e.species, key: `buy:${e.id || e.sortKey || e.what}`, kind: "buy", what: e.what });
+    }
+    return out;
+  }
+  // after a sync brought the other phone's changes: say once, plainly, which colonies got another species or line
+  function syncLineCheck() {
+    let seen; try { seen = new Set(JSON.parse(pref("lineWarned") || "[]")); } catch (e) { seen = new Set(); }
+    const fresh = lineIssues(store.lists.tanks || [], store.lists.log || []).filter((x) => !seen.has(x.key));
+    if (!fresh.length) return "";
+    fresh.forEach((x) => seen.add(x.key)); pref("lineWarned", JSON.stringify([...seen].slice(-500)));
+    const said = [...new Set(fresh.map((x) => x.kind === "lines" ? `${x.bin} Has Two Lines In Its Name Or Line Box` : `${x.bin} Got ${x.what} (${x.kind === "split" ? "A Split" : "A Purchase"})`))];
+    const msg = `⚠️ After The Sync, ${said.slice(0, 3).join("; ")}${said.length > 3 ? `; And ${said.length - 3} More` : ""}. Another Phone Without Line Checks Did This: Check Those Colonies And Update That Phone.`;
+    toast({ message: msg, duration: 15000 });
+    return msg;
+  }
   // → {ok, parsed (FishStore.parseBackup's result), counts} or {ok:false, error}
   function readBackup(text, opts = {}) {
     let doc; try { doc = JSON.parse(String(text || "").replace(/^\uFEFF/, "")); } catch (e) { return { ok: false, error: `That file isn't a ${BRAND} backup (it can't be read).` }; }
@@ -209,7 +247,7 @@
     const asItem = (x) => (x && typeof x === "object" && typeof x.description !== "string" && x.data && typeof x.data === "object" ? { summary: x.summary, status: x.status, description: JSON.stringify(x.data) } : x);
     for (const [k, n] of Object.entries(LIST_OF)) { if (doc.lists[k] != null && !Array.isArray(doc.lists[k])) return { ok: false, error: `The backup's ${k} list is damaged.` }; lists[n] = (doc.lists[k] || []).map(asItem); }
     // the Store's own checks (ids, dates, damaged records): it reads its own format, so the lists are handed over in it
-    const parsed = FishStore.parseBackup(JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: 1, exported: doc.made || null, lists }));
+    const parsed = FishStore.parseBackup(JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: 1, exported: doc.made || null, lists }), { keepOld: true });
     if (!parsed.ok) return { ok: false, error: parsed.error };
     // bin names come back whole: the Store cuts a name at 200 characters, and Leaflitter points at a bin by its name, so
     // a cut name lost the bin's log and two long names became one (Duet D2 L0). The typed name is capped at 200 now.
@@ -229,6 +267,8 @@
     }
     const warn = [], byName = new Map(binsIn.map((b) => [b.summary, P(b)]));
     const nLines = binsIn.filter((b) => { const d = P(b); return (LG.twoLines && (LG.twoLines(d.line) || LG.twoLines(d.gen))) || (LG.twoNames && LG.twoNames(b.summary)); }).length;
+    const nBuys = lineIssues(binsIn, (parsed.lists && parsed.lists.log) || []).filter((x) => x.kind === "buy").length;
+    if (nBuys) warn.push(`${nBuys} ${nBuys === 1 ? "Purchase Put" : "Purchases Put"} Another Species Or Line Into A Colony: Check Those Colonies`);
     if (nLines) warn.push(`${nLines} ${nLines === 1 ? "Colony Has" : "Colonies Have"} Two Lines In Its Line Box Or Name: Give Each Line Its Own Bin`);
     const sp = (n) => String(n || "").replace(/\s*#\d+$/, "").replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
     const halves = new Map();
@@ -522,7 +562,7 @@
       counts: `${c.activeTanks} ${c.activeTanks === 1 ? "Colony" : "Colonies"} · ${c.log} Log ${c.log === 1 ? "Entry" : "Entries"}`,
     };
   }
-  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), maint, maintSave, action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead, sheet, closeSheet, openLink: (u) => openLink(u), info, restore, readBackup, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
+  window.IsoApp = { /*@test*/get link() { return LINK; }, loadLink: () => loadLink(), linkHtml: () => (LINK && LINK.section ? LINK.section() : ""), linkTap: () => { if (!LINK) return false; LINK.tap(); return true; },/*@end-test*/ backupFile, get photoFiles() { return KEEPER; }, remPlan: () => remPlan(), maint, maintSave, action, toast, shareB64, sitterLoad, sitterSave, sitterRead, buyersLoad, buyersSave, buyersRead, roomLoad, roomSave, roomRead, sheet, closeSheet, openLink: (u) => openLink(u), info, restore, readBackup, lineIssues, syncLineCheck, backupDoc, samples, clearSamples, keepSamples, hasSamples, store, local, PRO, tabChanged: () => hideToast(), get card() { return card; } };
 
   // ---------- the home-screen widget: what's due today ----------
   let widgetTimer = null;
@@ -786,7 +826,7 @@
   /*@test*/
   function loadLink() {
     if (LINK || !TEST || IOS) return;
-    const done = () => { if (!LINK && window.LeaflitterLink) { LINK = window.LeaflitterLink.attach({ store, local, card: () => card, toast, render, hasSamples, changed: () => { widgetSoon(); remSoon(); } }); render(); } };
+    const done = () => { if (!LINK && window.LeaflitterLink) { LINK = window.LeaflitterLink.attach({ store, local, card: () => card, toast, render, hasSamples, changed: () => { widgetSoon(); remSoon(); setTimeout(syncLineCheck, 2500); /* (after the sync's own "✅ Synced" toast) */ } }); render(); } };
     if (window.LeaflitterLink) return done();
     if (window.__noLinkFile) return;
     const el = document.createElement("script"); el.src = "link.js"; el.onload = done; el.onerror = () => {}; document.head.appendChild(el);

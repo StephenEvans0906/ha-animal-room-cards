@@ -30,12 +30,13 @@ const { seed } = require("./test1350.js");
   const all = X.breeder(m, "all"), row = (x, k) => x.rows.find((r) => r.key === k) || {};
   const dc = row(all, "Dairy Cow");
   check(dc.in === 120 && dc.buys === 40 && dc.fees === 7 && dc.out === 47 && dc.profit === 73, `Dairy Cow (both bins) all time: in ${dc.in} out ${dc.out} profit ${dc.profit}`);
-  check(dc.sold === 20 && dc.sales === 2 && dc.trades === 1, `sold 20 in 2 priced sales (a $0 one is under Need A Look), the trade apart (${dc.sold}, ${dc.sales}, ${dc.trades})`);
+  // (since D9 #32 a $0 sale keeps its 0: a Free sale, counted as sold, not under Need A Look; the average is from paid sales only)
+  check(dc.sold === 25 && dc.sales === 3 && dc.trades === 1, `sold 25 in 3 sales (one of them Free), the trade apart (${dc.sold}, ${dc.sales}, ${dc.trades})`);
   check(Math.abs(dc.avg - 6) < 1e-9, `avg per animal from paid sales only: ${dc.avg}`);
   const rd = row(all, "Rubber Ducky");
   check(rd.in === 60 && rd.out === 120 && rd.profit === -60 && Math.abs(rd.avg - 30) < 1e-9, "a species still in the red");
   check(row(all, "Supplies And General").out === 15, "supplies with no colony on their own row");
-  check(all.total.in === 180 && all.total.out === 182 && all.total.profit === -2 && all.total.sold === 22, `totals: ${JSON.stringify([all.total.in, all.total.out, all.total.profit, all.total.sold])}`);
+  check(all.total.in === 180 && all.total.out === 182 && all.total.profit === -2 && all.total.sold === 27, `totals: ${JSON.stringify([all.total.in, all.total.out, all.total.profit, all.total.sold])}`);
   const y25 = X.breeder(m, "2025"), dc25 = row(y25, "Dairy Cow");
   check(dc25.in === 50 && dc25.out === 40 && dc25.profit === 10 && dc25.sold === 10 && !row(y25, "Rubber Ducky").key, "a year: only that year's entries");
   check(JSON.stringify(all.years) === '["2026","2025"]', "years with data, newest first");

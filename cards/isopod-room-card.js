@@ -1,10 +1,12 @@
 // Isopod Room card for Home Assistant: bins from todo.isopods, log to todo.isopod_log, settings in todo.isopod_notes.
 // Data per bin is JSON in the todo item's description (care card + status fields).
 (() => {
-const { esc, parse, todayStr, dnum, addDays, daysBetween, prettyShort, prettyIn, fmtMoney, readNum, readDate, realDate, RoomCardBase, STYLE } = window.ARC;
+const { esc, parse, todayStr, dnum, addDays, daysBetween, prettyShort, prettyIn, fmtMoney, readNum: readNum0, readDate, realDate, RoomCardBase, STYLE } = window.ARC;
 
 // the bin rules (app/www/isopodlogic.js, loaded first in the bundle)
-const { countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn, baseName, speciesPart, nameLine, lineKey, sciOf, buyCheck, splitNameCheck, isMixed, mixedKinds, maintLandsTxt } = window.IsopodLogic;
+const { badComma, priceOf, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, twoLines, twoNames, maintSnap, maintOn, baseName, speciesPart, nameLine, lineKey, sciOf, buyCheck, splitNameCheck, isMixed, mixedKinds, maintLandsTxt } = window.IsopodLogic;
+// every number box (D9, Stephen 26 Dec): a comma is thousands only before exactly three digits; "1,5" is refused, never 15 or 1.5
+const readNum = (text, kind, label) => (badComma(text) ? { err: `⚠️ ${label}: Use A Period For Decimals (3.5)` } : readNum0(text, kind, label));
 // Maintenance Days (tests 2960-2962): the phone app's setting (isoapp.js IsoApp.maint); the dashboard has none, so nothing moves there
 const maintSet = () => { try { const A = window.IsoApp; return A && typeof A.maint === "function" ? A.maint() : null; } catch (e) { return null; } };
 const I_BINS = "todo.isopods";
@@ -102,7 +104,9 @@ const MONEY_FOLD = (x) => String(x || "").trim().replace(/\s+/g, " ").toLowerCas
 // [key, the bin's date field, what is due, the event that does it, default days]
 const SCHED = [["mist", "last_care", "Misting", "Misted & Fed", 7], ["protein", "protein", "Protein", "Protein", 14], ["calcium", "calcium", "Calcium", "Calcium", 30], ["topup", "topup", "Top-Up", "Litter / Substrate Top-Up", 0]];
 const schedEvery = (d, k) => {
-  const v = d && d.every && typeof d.every === "object" ? d.every[k] : undefined;
+  const v0 = d && d.every && typeof d.every === "object" ? d.every[k] : undefined;
+  // (older data and the HA chat wrote "14 days" / "every 14 days": read as 14)
+  const v = typeof v0 === "string" ? v0.trim().replace(/^every\s+/i, "").replace(/\s*d(ays?)?\.?$/i, "") : v0;
   if (v !== undefined && v !== null && v !== "" && isFinite(+v)) return Math.max(0, Math.round(+v));
   const def = SCHED.find((x) => x[0] === k);
   if (d && d.kind === "springtail" && (k === "protein" || k === "calcium")) return 0;
@@ -127,14 +131,8 @@ const landsOf = (d, k) => { const ev = schedEvery(d, k); return ev > 0 && !(d &&
 // the bin popup's wording: a date moved onto a Maintenance Day says so ("Due Mon (Maintenance Day)")
 const dueWordM = (x) => (x && x.moved && x.late < 0 ? `Due ${-x.late <= 6 ? new Date(dnum(x.next)).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }) : showDate(x.next)} (Maintenance Day)` : x && x.moved && x.late === 0 ? "Due Today (Maintenance Day)" : dueWord(x));
 // "added" is YYYY-MM-DD (edit form) or "Dec 10, 2026" (script.isopod_add); returns YYYY-MM-DD or "".
-const iAddedIso = (v) => {
-  const t = String(v || "").trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
-  const m = t.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4})$/);
-  if (!m) return "";
-  const mo = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(m[1].toLowerCase());
-  return mo < 0 ? "" : `${m[3]}-${String(mo + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}`;
-};
+// (D9: the yearless "Dec 7" the first card saved, and "12/01/2026" / "2026/12/01", are read too: careIso's rule)
+const iAddedIso = (v) => careIso(v);
 const cute = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return CUTE[h % CUTE.length]; };
 
 class IsopodRoomCard extends RoomCardBase {
@@ -185,6 +183,7 @@ class IsopodRoomCard extends RoomCardBase {
     return [];
   }
   _editShown(k, d) { return d[k] ?? ""; }
+  _editInput(k, d) { return (k === "price" || k === "fee") && typeof d[k] === "string" && d[k].trim() !== "" ? d[k] : null; }
   // Edit Entry: values an entry of that event can't lose
   _editRequired(d) { return I_EV_REQ[d.event] || []; }
   _editCheck(d, old) {
@@ -283,7 +282,8 @@ class IsopodRoomCard extends RoomCardBase {
   _summaryFor(d0) {
     const d = d0 && d0.type === "event" && d0.event ? this._isoStrip({ ...d0 }) : d0;
     const monD = prettyShort(d.date) || d.date || "";
-    const priceStr = d.price != null && d.price !== "" && +d.price ? ` · $${+(+d.price).toFixed(2)}` : "";
+    // (an old text price stays in the line: "$1,250.50" as its number, "12.99 each" as typed)
+    const pv = priceOf(d.price), priceStr = d.price == null || d.price === "" ? "" : pv == null ? ` · ${String(d.price).trim()}` : pv ? ` · $${+pv.toFixed(2)}` : "";
     const head = `${monD} · ${d.species || "General"} · ${d.event || ""}${d.qty ? ` ${d.qty}` : ""}${priceStr}`;
     const tail = [d.what, d.buyer ? `→ ${d.buyer}` : "", d.note].filter(Boolean);
     return [head, ...tail].join(" · ");
@@ -877,13 +877,16 @@ class IsopodRoomCard extends RoomCardBase {
   _editNum(v, k, label) {
     const ev = this.shadowRoot && this.shadowRoot.getElementById("le_event");
     if (k === "qty" && ev && ev.value === "Count Update") {
+      if (badComma(v)) return { err: "⚠️ Count: Use A Period For Decimals (3.5)" };
       const c = countParse(v);
       if (c.n == null) return { err: "⚠️ Count Must Be A Number, A Range Like 20-30, Or 1.5k" };
       if (c.n > 100000) return { err: "⚠️ Count Must Be 0 To 100,000" };
       return { v: c.text ? v : c.n };
     }
+    if (badComma(v)) return { err: `⚠️ ${this._numLabel(k, label)}: Use A Period For Decimals (3.5)` };
     return super._editNum(v, k, label);
   }
+  _okNum(text, kind, label, needMsg) { if (badComma(text)) { this._refuse(`${label}: Use A Period For Decimals (3.5)`); return false; } return super._okNum(text, kind, label, needMsg); }
   _numLabel(k, label) { return { qty: "How Many", price: "Price", fee: "Fees" }[k] || label; }
   // selling, trading or losing more than a counted bin holds is refused (a bin that isn't counted is fine)
   _overCount(name, qty) {
@@ -1019,8 +1022,9 @@ class IsopodRoomCard extends RoomCardBase {
       const item = { ...l, _d: j, _idx: idx };
       if (j.type === "week") return { item, kind: "week", week: String(j.week || ""), done: Array.isArray(j.done) ? j.done : [], missed: Array.isArray(j.missed) ? j.missed : [] };
       if (j.type === "event") {
-        const noPrice = j.price == null || String(j.price).trim() === "";
-        const price = noPrice ? 0 : +String(j.price).replace(/[$,]/g, "") || 0;
+        // (a text price that isn't plainly a number, "12.99 each", is shown as typed and goes under Need A Look: never $0)
+        const pv = priceOf(j.price), noPrice = j.price == null || String(j.price).trim() === "" || pv == null;
+        const price = noPrice ? 0 : pv, qn = countParse(j.qty).n;
         const buyer = (j.buyer || (j.event === "Sold" && !j.what && j.note ? String(j.note).split(" (")[0] : "") || "").trim();
         return {
           item, kind: "event",
@@ -1028,7 +1032,7 @@ class IsopodRoomCard extends RoomCardBase {
           sortKey: j.sortKey || (j.date ? dnum(j.date) : idx),
           species: String(j.species || ""),
           event: String(j.event || ""),
-          qty: parseInt(j.qty, 10) || 0,
+          qty: qn != null ? qn : parseInt(j.qty, 10) || 0,
           price,
           what: j.what || "",
           cat: j.cat || "",
@@ -1037,7 +1041,7 @@ class IsopodRoomCard extends RoomCardBase {
           noPrice,
           seller: String(j.seller || "").trim(),
           platform: String(j.platform || "").trim(),
-          fee: +String(j.fee ?? "").replace(/[$,]/g, "") || 0,
+          fee: priceOf(j.fee) || 0,
         };
       }
       if (/^Week of\b/i.test(l.summary || "")) return { item, kind: "week-legacy" };
@@ -1077,7 +1081,7 @@ class IsopodRoomCard extends RoomCardBase {
     const moneyUnpriced = moneyEvs.filter((e) => e.noPrice && e.event !== "Traded" && e.kind === "event").map((e) => ({ ...row(e, e.event === "Sold"), sale: e.event === "Sold", noPrice: true }));
     // a bin's starter price (Add Species, Edit Bin) with no purchase logged for it counts as a purchase on its Added day
     bins.forEach((bn) => {
-      const d = bn._d, pr = +d.starterPrice;
+      const d = bn._d, pr = priceOf(d.starterPrice);
       // (only a purchase of the animals themselves stands for it: a cork bark or food bought for the bin doesn't)
       // (and only the first one: a restock bought later is a purchase of its own)
       const added = iAddedIso(d.added);
@@ -1374,6 +1378,7 @@ class IsopodRoomCard extends RoomCardBase {
     // a new count is logged as a Count Update (so the log explains the number); a cleared count is just removed
     let logCount = null;
     if (ch.count != null && ch.count !== "") {
+      if (badComma(ch.count)) { this._refuse("Count: Use A Period For Decimals (3.5)"); return; }
       const c = countParse(ch.count);
       // the log form's rule: a number, a range or 1.5k (a count with no number can't be counted by)
       if (c.n == null) { this._refuse("Count Must Be A Number, A Range Like 20-30, Or 1.5k"); return; }
@@ -1540,14 +1545,23 @@ class IsopodRoomCard extends RoomCardBase {
 
   // ---------- supplies (todo.isopod_supplies: summary = name; {id, qty, unit, low, expires, note, updated}) ----------
   _supplies() { return this._items(I_SUP).filter((x) => x && x.summary).map((x) => ({ ...x, _d: parse(x.description) })).sort((a, b) => String(a.summary).localeCompare(String(b.summary))); }
-  _supLow(x) { const q = +x._d.qty; return isFinite(q) && x._d.qty !== "" && x._d.qty != null && (q <= 0 || (x._d.low !== "" && x._d.low != null && q <= +x._d.low)); }
+  // On Hand as a number: a number, or older / HA-chat text that plainly is one ("2 bags" → 2, unit "bags"); else n is null
+  _supQty(d) {
+    const v = d && d.qty;
+    if (typeof v === "number") return { n: isFinite(v) ? v : null, unit: "" };
+    const m = String(v == null ? "" : v).trim().match(/^(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*([A-Za-z][A-Za-z .]*)?$/);
+    return m ? { n: +m[1].replace(/,/g, ""), unit: (m[2] || "").trim() } : { n: null, unit: "" };
+  }
+  // what the row shows: the number and its unit, or the text as typed when it isn't one
+  _supQtyTxt(d) { if (d.qty === "" || d.qty == null) return ""; const q = this._supQty(d); return q.n == null ? String(d.qty) : `${fmtCount(q.n)}${d.unit || q.unit ? ` ${d.unit || q.unit}` : ""}`; }
+  _supLow(x) { const q = this._supQty(x._d).n, lo = this._supQty({ qty: x._d.low }).n; return q != null && (q <= 0 || (lo != null && q <= lo)); }
   _supExp(x) { const e = x._d.expires; return realDate(e) && daysBetween(todayStr(), e) <= 30; }
   _supplyState() { const l = this._supplies(); return { n: l.length, low: l.filter((x) => this._supLow(x)).length, exp: l.filter((x) => this._supExp(x)).length }; }
   _suppliesHtml() {
     const l = this._supplies();
     if (!l.length && !this._state.supShow) return "";
     const rows = l.map((x) => {
-      const d = x._d, low = this._supLow(x), exp = this._supExp(x), q = d.qty === "" || d.qty == null ? "—" : `${fmtCount(+d.qty || 0)}${d.unit ? ` ${d.unit}` : ""}`;
+      const d = x._d, low = this._supLow(x), exp = this._supExp(x), q = this._supQtyTxt(d) || "—";
       const bits = [low ? `<span class="badge warn">Low</span>` : "", exp ? `<span class="badge warn">${daysBetween(todayStr(), d.expires) < 0 ? "Expired" : `Expires ${esc(prettyIn(d.expires))}`}</span>` : "", this._supPrepTxt(d) ? `<small class="muted">${esc(this._supPrepTxt(d))}</small>` : ""].filter(Boolean).join(" ");
       return `<div class="kv sup suprow"><span><b>${esc(x.summary)}</b> ${bits}</span><span>${esc(q)} <button class="link small" data-supused="${esc(x.uid)}" aria-label="Used One: ${esc(x.summary)}">− Used</button> <button class="link small" data-supbought="${esc(x.uid)}" aria-label="Bought One: ${esc(x.summary)}">+ Bought</button> <button class="del" data-supedit="${esc(x.uid)}" aria-label="Edit ${esc(x.summary)}">✏️</button></span></div>`;
     }).join("");
@@ -1559,7 +1573,7 @@ class IsopodRoomCard extends RoomCardBase {
   // Supplies → 🛒 Copy Shopping List: the low and expiring supplies as plain text
   _supShopText() {
     const l = this._supplies().filter((x) => this._supLow(x) || this._supExp(x));
-    const line = (x) => { const d = x._d, q = d.qty === "" || d.qty == null ? "" : `${fmtCount(+d.qty || 0)}${d.unit ? ` ${d.unit}` : ""}`; const why = this._supExp(x) ? (daysBetween(todayStr(), d.expires) < 0 ? "Expired" : `Expires ${prettyShort(d.expires)}`) : q ? `${q} Left` : "Out"; return `☐ ${x.summary} (${why})`; };
+    const line = (x) => { const d = x._d, q = this._supQtyTxt(d); const why = this._supExp(x) ? (daysBetween(todayStr(), d.expires) < 0 ? "Expired" : `Expires ${prettyShort(d.expires)}`) : q ? `${q} Left` : "Out"; return `☐ ${x.summary} (${why})`; };
     return l.length ? `🛒 Shopping List · ${prettyShort(todayStr())}\n${l.map(line).join("\n")}` : "";
   }
   async _supShop() {
@@ -1577,8 +1591,8 @@ class IsopodRoomCard extends RoomCardBase {
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">${x ? `Edit ${esc(x.summary)}` : "Add A Supply"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <label>Name<input id="su_name" value="${esc(x ? x.summary : "")}" placeholder="Leaf Litter"></label>
       <div class="row2"><label>On Hand<input id="su_qty" inputmode="decimal" value="${esc(d.qty ?? "")}" placeholder="2"></label><label>Unit<input id="su_unit" value="${esc(d.unit ?? "")}" placeholder="Bags"></label></div>
-      <div class="row2"><label>Low At<input id="su_low" inputmode="decimal" value="${esc(d.low ?? "")}" placeholder="1"></label><label>Expires<input id="su_exp" type="date" value="${esc(d.expires ?? "")}"></label></div>
-      <div class="row2"><label>Prepared (Optional)<input id="su_prep" type="date" value="${esc(d.prepared ?? "")}"></label><label>How<select id="su_how"><option value="">—</option>${[["baked", "Baked"], ["frozen", "Frozen"], ["bought", "Bought Ready"]].map(([v, t]) => `<option value="${v}" ${d.prep === v ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>
+      <div class="row2"><label>Low At<input id="su_low" inputmode="decimal" value="${esc(d.low ?? "")}" placeholder="1"></label><label>Expires${d.expires && !realDate(d.expires) ? `<input id="su_exp" value="${esc(d.expires)}" placeholder="YYYY-MM-DD">` : `<input id="su_exp" type="date" value="${esc(d.expires ?? "")}">`}</label></div>
+      <div class="row2"><label>Prepared (Optional)${d.prepared && !realDate(d.prepared) ? `<input id="su_prep" value="${esc(d.prepared)}" placeholder="YYYY-MM-DD">` : `<input id="su_prep" type="date" value="${esc(d.prepared ?? "")}">`}</label><label>How<select id="su_how"><option value="">—</option>${[["baked", "Baked"], ["frozen", "Frozen"], ["bought", "Bought Ready"]].map(([v, t]) => `<option value="${v}" ${d.prep === v ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>
       <label>Note<input id="su_note" value="${esc(d.note ?? "")}"></label>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="sucancel">Cancel</button><button class="primary" id="susave">Save</button></div>
       ${x ? `<button class="link danger" id="sudel">${s.confirmSupDel === x.uid ? "Tap Again To Delete" : "🗑️ Delete"}</button>` : ""}</div></div>`;
@@ -1588,10 +1602,12 @@ class IsopodRoomCard extends RoomCardBase {
     const name = titleName(g("su_name"));
     if (!name) { this._refuse("Type The Supply's Name"); return; }
     if (this._supplies().some((y) => (!x || y.uid !== x.uid) && y.summary.toLowerCase() === name.toLowerCase())) { this._refuse(`${name} Is Already A Supply`); return; }
-    const q = readNum(g("su_qty"), "amount", "On Hand"); if (q.err) { this._toast(q.err); return; }
-    const lo = readNum(g("su_low"), "amount", "Low At"); if (lo.err) { this._toast(lo.err); return; }
-    if (!this._okDate(g("su_exp"), { future: true, label: "Expires Date" })) return;
-    if (!this._okDate(g("su_prep"), { label: "Prepared Date" })) return;
+    // a box left as it was shown keeps what was saved ("2 bags", "Jan 2027" from older data or the HA chat)
+    const was0 = (x && s.supBase && s.supBase.uid === x.uid) ? s.supBase.d : (x ? x._d : {}), asWas = (id, k) => x && was0[k] != null && was0[k] !== "" && g(id) === String(was0[k]).trim();
+    const q = asWas("su_qty", "qty") ? { v: was0.qty } : readNum(g("su_qty"), "amount", "On Hand"); if (q.err) { this._toast(q.err); return; }
+    const lo = asWas("su_low", "low") ? { v: was0.low } : readNum(g("su_low"), "amount", "Low At"); if (lo.err) { this._toast(lo.err); return; }
+    if (!asWas("su_exp", "expires") && !this._okDate(g("su_exp"), { future: true, label: "Expires Date" })) return;
+    if (!asWas("su_prep", "prepared") && !this._okDate(g("su_prep"), { label: "Prepared Date" })) return;
     // edit: start from the supply as it is now and change only what was retyped since the form opened (a Used / Bought meanwhile stays)
     const now = x ? (this._supplies().find((y) => y.uid === x.uid) || x) : null;
     const d = { ...((now && now._d) || { id: `sup-${Date.now().toString(36)}` }) };
@@ -1613,11 +1629,14 @@ class IsopodRoomCard extends RoomCardBase {
   }
   async _supStep(uid, by) {
     const x = this._supplies().find((y) => y.uid === uid); if (!x) return false;
-    if (by < 0 && x._d.qty != null && x._d.qty !== "" && !(+x._d.qty > 0)) { this._refuse(`${x.summary} Is Already At 0`); return false; }
-    const was = x._d.qty, n = Math.max(0, Math.round(((+was || 0) + by) * 1000) / 1000), d = { ...x._d, qty: n, updated: Date.now() };
+    const sq = this._supQty(x._d), blank = x._d.qty == null || x._d.qty === "";
+    // (text that isn't a number is never replaced by a tap: the keeper fixes it in Edit)
+    if (!blank && sq.n == null) { this._refuse(`${x.summary} On Hand Is "${String(x._d.qty)}": Edit It To A Number First`); return false; }
+    if (by < 0 && !blank && !(sq.n > 0)) { this._refuse(`${x.summary} Is Already At 0`); return false; }
+    const was = x._d.qty, n = Math.max(0, Math.round(((sq.n || 0) + by) * 1000) / 1000), d = { ...x._d, qty: n, ...(sq.unit && !x._d.unit ? { unit: sq.unit } : {}), updated: Date.now() };
     try {
       await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: uid, description: JSON.stringify(this._stamp(I_SUP, d)) });
-      this._toastAct(`✅ ${x.summary}: ${by < 0 ? "Used 1" : "Bought 1"} · Now ${fmtCount(n)}${x._d.unit ? ` ${x._d.unit}` : ""}${by < 0 && this._supLow({ _d: d }) ? " · Low" : ""}`, async () => {
+      this._toastAct(`✅ ${x.summary}: ${by < 0 ? "Used 1" : "Bought 1"} · Now ${fmtCount(n)}${d.unit ? ` ${d.unit}` : ""}${by < 0 && this._supLow({ _d: d }) ? " · Low" : ""}`, async () => {
         try { await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: uid, description: JSON.stringify(this._stamp(I_SUP, { ...x._d, updated: Date.now() })) }); this._toast(`↩️ Undone: ${x.summary} Back To ${was ?? "—"}`); } catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); }
       });
       return true;
@@ -1779,6 +1798,8 @@ class IsopodRoomCard extends RoomCardBase {
     const sz = readNum(sizeRaw, "count", "Starter Size"); if (sz.err) { this._toast(sz.err); return; }
     const pr = readNum(priceRaw, "money", "Starter Price"); if (pr.err) { this._toast(pr.err); return; }
     if (countParse(count).n > 100000 || /^(~|≈|about\s*|approx\.?\s*)?\s*-\s*\d/i.test(count)) { this._refuse("Rough Count Must Be 0 To 100,000"); return; }
+    if (count && badComma(count)) { this._refuse("Rough Count: Use A Period For Decimals (3.5)"); return; }
+    if (count && countParse(count).n == null) { this._refuse("Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k"); return; }
     const data = { species, count: count || (sz.v ? String(sz.v) : "") };
     if ((r.getElementById("newkind") || {}).value === "springtail") return this._addCulture(species, data, pr.v, sz.v);
     if (sz.v != null) data.starterSize = sz.v;
@@ -1838,6 +1859,7 @@ class IsopodRoomCard extends RoomCardBase {
     let q = null;
     if (qty && event === "Count Update") {
       // a count may be a range or 1.5k (saved as typed, read as its number); plain text has no number to count by
+      if (badComma(qty)) { this._refuse("Count: Use A Period For Decimals (3.5)"); return false; }
       const c = countParse(qty);
       if (c.n == null) { this._refuse("Count Must Be A Number, A Range Like 20-30, Or 1.5k"); return false; }
       if (c.n > 100000) { this._refuse("Count Must Be 0 To 100,000"); return false; }
@@ -2041,7 +2063,7 @@ class IsopodRoomCard extends RoomCardBase {
         ${KIND_CHIPS[ev] ? `<div class="lchips" role="group" aria-label="${KIND_CHIPS[ev][0]} (Optional)">${KIND_CHIPS[ev][1].map((k, i) => `<button type="button" data-fkind="${esc(k)}" aria-pressed="false" ${i >= 4 ? 'class="fkx" style="display:none"' : ""}>${esc(k)}</button>`).join("")}${KIND_CHIPS[ev][1].length > 4 ? `<button type="button" id="fkmore" aria-expanded="false">More…</button>` : ""}</div>` : ""}
         ${FOODS[ev] ? (() => { const last = this._lastFoods(name, ev), list = [...last, ...FOODS[ev].filter((f) => !last.some((l) => l.toLowerCase() === f.toLowerCase()))].slice(0, Math.max(4, last.length)); return `<div class="lchips" role="group" aria-label="What Was Fed">${list.map((f) => `<button type="button" data-ffood="${esc(f)}" aria-pressed="${f === last[0]}" class="${f === last[0] ? "on" : ""}">${esc(f)}</button>`).join("")}</div><input id="ffood" maxlength="60" aria-label="What Was Fed" placeholder="What Was Fed (Optional)" value="${esc(last[0] || "")}">`; })() : ""}
         <input id="fnote" placeholder="${esc(np)}" aria-label="${esc(np)}">
-        ${ev === "Litter / Substrate Top-Up" && this._supplies().length ? `<label>From Supply (Optional, Takes 1 Off)<select id="fsup"><option value="">—</option>${this._supplies().map((x) => `<option value="${esc(x.uid)}">${esc(x.summary)}${this._supPrepTxt(x._d) ? ` (${esc(this._supPrepTxt(x._d))})` : ""}${x._d.qty !== "" && x._d.qty != null ? ` · ${esc(fmtCount(+x._d.qty || 0))} Left` : ""}</option>`).join("")}</select></label>` : ""}
+        ${ev === "Litter / Substrate Top-Up" && this._supplies().length ? `<label>From Supply (Optional, Takes 1 Off)<select id="fsup"><option value="">—</option>${this._supplies().map((x) => `<option value="${esc(x.uid)}">${esc(x.summary)}${this._supPrepTxt(x._d) ? ` (${esc(this._supPrepTxt(x._d))})` : ""}${x._d.qty !== "" && x._d.qty != null ? ` · ${esc(this._supQty(x._d).n != null ? fmtCount(this._supQty(x._d).n) : String(x._d.qty))} Left` : ""}</option>`).join("")}</select></label>` : ""}
         <input id="fdate" type="date" value="${todayStr()}" aria-label="Date">
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
       const recentAll = parsed
@@ -2053,7 +2075,7 @@ class IsopodRoomCard extends RoomCardBase {
         ["Added", d.added],
         ["Researched", d.researched],
         ["Starter Size", d.starterSize],
-        ["Starter Price", d.starterPrice != null && d.starterPrice !== "" ? fmtMoney(d.starterPrice) : ""],
+        ["Starter Price", d.starterPrice != null && d.starterPrice !== "" ? (priceOf(d.starterPrice) != null ? fmtMoney(priceOf(d.starterPrice)) : String(d.starterPrice)) : ""],
       ].filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("");
       const detailsHtml = `${detailRows}${d.notes ? `<div class="notes">${esc(d.notes)}</div>` : (!detailRows ? `<div class="muted small">No Notes Yet</div>` : "")}`;
       modal = this._itemModalHtml({
