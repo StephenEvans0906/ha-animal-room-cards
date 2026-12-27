@@ -133,6 +133,12 @@ const tick = (ms = 45) => new Promise((r) => setTimeout(r, ms));
   tpl(truck, "chg", "True"); tpl(truck, "plan", `charging|${sec(20)}|${sec(23)}|85`); truck._requestRender(true);
   assert.strictEqual(x.querySelectorAll(".next").length, 1, "the cell being filled pulses");
   assert.strictEqual(txt(x.querySelectorAll("h2")[0]), "Ready About 11 PM");
+  // stops at the minimum tonight and finishes in the cheap hours
+  tpl(truck, "plan", `split|${sec(22)}|${sec(23)}|80|60|${sec(32)}|${sec(34)}`); truck._requestRender(true);
+  assert.strictEqual(txt(x.querySelectorAll("h2")[0]), "Pausing At 60%, Then 8 AM To 80%");
+  assert.strictEqual(txt(x.querySelector(".rdy")), "At 60% About 11 PM · Ready About 10 AM");
+  assert.strictEqual(x.querySelectorAll(".tbar .chg").length, 2, "one bar tonight, one in the morning");
+  assert.ok(/\.chip:not\(:has\(b\)\) \{ flex-wrap:nowrap/.test(x.innerHTML + [...x.querySelectorAll("style")].map((q) => q.textContent).join("")), "a dot stays beside its text");
   tpl(truck, "plan", "unplugged|||85"); tpl(truck, "pct", ""); truck._requestRender(true);
   assert.strictEqual(txt(x.querySelectorAll("h2")[0]), "Power Price"); assert.ok(/^–(?!%)/.test(txt(x.querySelector(".xh"))), "no reading is not shown as zero");
 
