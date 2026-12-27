@@ -113,21 +113,21 @@ main { max-width: 760px; margin: 0 auto; padding: 12px calc(16px + var(--ir)) ca
 .link { background: none; border: 0; color: var(--accent); min-height: 48px; padding: 0 8px; font-weight: 600; }
 
 /* animal page */
-.apage .hero { margin: -12px calc(-14px - var(--ir)) 12px calc(-14px - var(--il)); }
+.apage .hero:not(.k-hero-ph) { margin: -12px calc(-14px - var(--ir)) 12px calc(-14px - var(--il)); }
 .apage .hero .ph { aspect-ratio: 4 / 3; max-height: 46vh; width: 100%; }
 .status { font-size: 1.1rem; font-weight: 700; }
-.qgrid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
-@media (max-width: 360px) { .qgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.qgrid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; padding: 6px 2px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); font-size: min(.82rem, 3.4vw); font-weight: 600; overflow-wrap: normal; line-height: 1.2; text-align: center; }
-.qgrid button .qi { font-size: 1.35rem; line-height: 1.1; }
-.tabs { display: flex; gap: 0; margin: 8px 0 12px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-.tabs button { flex: 1; min-height: 48px; border: 0; background: var(--card); color: var(--soft); font-weight: 600; }
-.tabs button + button { border-left: 1px solid var(--line); }
-.tabs button[aria-selected=true] { background: var(--accent); color: #1f1004; }
-.kv { display: grid; grid-template-columns: minmax(7rem, 38%) 1fr; gap: 6px 12px; }
+.qgrid:not(.k-pills) { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+@media (max-width: 360px) { .qgrid:not(.k-pills) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.qgrid:not(.k-pills) button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; padding: 6px 2px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); font-size: min(.82rem, 3.4vw); font-weight: 600; overflow-wrap: normal; line-height: 1.2; text-align: center; }
+.qgrid:not(.k-pills) button .qi { font-size: 1.35rem; line-height: 1.1; }
+.tabs:not(.k-tabs) { display: flex; gap: 0; margin: 8px 0 12px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.tabs:not(.k-tabs) button { flex: 1; min-height: 48px; border: 0; background: var(--card); color: var(--soft); font-weight: 600; }
+.tabs:not(.k-tabs) button + button { border-left: 1px solid var(--line); }
+.tabs:not(.k-tabs) button[aria-selected=true] { background: var(--accent); color: #1f1004; }
+.kv:not(.k-group) { display: grid; grid-template-columns: minmax(7rem, 38%) 1fr; gap: 6px 12px; }
 .kv > span:nth-child(odd) { color: var(--soft); }
 .kv > span { overflow-wrap: anywhere; }
-@media (max-width: 380px) { .kv { grid-template-columns: 1fr; } .kv > span:nth-child(even) { margin-bottom: 6px; } }
+@media (max-width: 380px) { .kv:not(.k-group) { grid-template-columns: 1fr; } .kv > span:nth-child(even) { margin-bottom: 6px; } }
 svg.chart { width: 100%; height: auto; display: block; }
 
 /* log rows */
@@ -238,13 +238,13 @@ main .card .acts .btn { flex: 1 1 9rem; }
 
 /* large text (the "bigtext" class, set by rapp.js fitText when the screen is under ~21 rem wide): stack instead of cutting words */
 .kv > span { overflow-wrap: break-word; }
-.bigtext .kv { grid-template-columns: 1fr; }
+.bigtext .kv:not(.k-group) { grid-template-columns: 1fr; }
 .bigtext .kv > span:nth-child(even) { margin-bottom: 6px; }
 .bigtext .sheet .row2, .bigtext main .row2 { grid-template-columns: 1fr; }
 .sheet input, .sheet select, .sheet textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
-.bigtext .tabs { flex-wrap: wrap; }
-.bigtext .tabs button { flex: 1 1 auto; padding: 0 12px; }
-.bigtext .tabs button + button { border-left: 0; }
+.bigtext .tabs:not(.k-tabs) { flex-wrap: wrap; }
+.bigtext .tabs:not(.k-tabs) button { flex: 1 1 auto; padding: 0 12px; }
+.bigtext .tabs:not(.k-tabs) button + button { border-left: 0; }
 .nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .nav button { min-width: 0; }
 .nav button > span:not(.ni):not(.badge) { max-width: 100%; font-size: calc(min(1em, 3.6vw) * var(--navk, 1)); overflow-wrap: normal; white-space: nowrap; }

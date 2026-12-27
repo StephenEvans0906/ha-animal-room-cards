@@ -208,7 +208,7 @@ async function addPhotos(page, skip = []) {
 }
 
 // (view, dpr, init: a test's own phone size, scale and first script, e.g. test/kit-rig.js)
-async function openApp(browser, url, { photos = true, noPhoto = [], view = VIEW, dpr = DPR, init = null } = {}) {
+async function openApp(browser, url, { photos = true, noPhoto = [], view = VIEW, dpr = DPR, init = null, seed = true } = {}) {
   const ctx = await browser.newContext({ viewport: view, deviceScaleFactor: dpr, hasTouch: true, isMobile: true, timezoneId: TZ, colorScheme: "dark", locale: "en-US" });
   if (init) await ctx.addInitScript(init);
   // a pretend Capacitor shell, just enough for the app to start (no network, no Home Assistant)
@@ -242,9 +242,9 @@ async function openApp(browser, url, { photos = true, noPhoto = [], view = VIEW,
       if (!res || res.ok === false) bad.push(`${service} ${JSON.stringify(data).slice(0, 80)}: ${JSON.stringify(res)}`);
     }
     return bad;
-  }, steps());
+  }, seed ? steps() : []);
   if (fails.length) throw new Error("Seeding failed:\n" + fails.join("\n"));
-  if (photos) await addPhotos(page, noPhoto);
+  if (photos && seed) await addPhotos(page, noPhoto);
   await page.waitForTimeout(600);
   const R = (sel) => page.locator("fish-room-card").locator(sel);
   return { ctx, page, R, wait: (ms) => page.waitForTimeout(ms) };

@@ -364,10 +364,10 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 /* quiet: nothing due soon (or no schedule): the muted text and a hollow dot, never a warning color */
 .tc .due.lv-muted, .tr .due.lv-muted, .tph .due.lv-muted { color: var(--a-mu); }
 .tc .due.lv-muted i, .tr .due.lv-muted i, .tph .due.lv-muted i { background: none; box-shadow: inset 0 0 0 1.5px var(--a-mu); }
-.tph .msub.due { display: flex; align-items: flex-start; gap: 8px; }
-.tph .msub.due i { width: 8px; height: 8px; border-radius: 4px; flex: none; margin-top: .5em; background: var(--a-mu); }
-.tph .msub.lv-due { color: var(--a-warn); } .tph .msub.lv-due i { background: var(--a-warn); }
-.tph .msub.lv-late { color: var(--a-late); } .tph .msub.lv-late i { background: var(--a-late); }
+.tph:not(.k-hero) .msub.due { display: flex; align-items: flex-start; gap: 8px; }
+.tph:not(.k-hero) .msub.due i { width: 8px; height: 8px; border-radius: 4px; flex: none; margin-top: .5em; background: var(--a-mu); }
+.tph:not(.k-hero) .msub.lv-due { color: var(--a-warn); } .tph:not(.k-hero) .msub.lv-due i { background: var(--a-warn); }
+.tph:not(.k-hero) .msub.lv-late { color: var(--a-late); } .tph:not(.k-hero) .msub.lv-late i { background: var(--a-late); }
 .tr .go { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); color: var(--a-mu); }
 .trw .addmini { position: absolute; left: 38px; top: calc(50% - 4px); width: 40px !important; height: 40px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 20px; box-sizing: border-box; z-index: 1; background: radial-gradient(circle, var(--a-s2) 0 12px, var(--a-s1) 12.5px 14px, transparent 14.5px) !important; background: var(--a-s2); color: var(--a-tx); display: grid; place-items: center; cursor: pointer; }
 .trw .addmini .ic { width: 16px; height: 16px; }
@@ -437,15 +437,15 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 /* tank page */
 .tpage { padding: 0 0 calc(88px + var(--ib)) !important; } /* (the end clears the floating + Log: 16px + 56px + 16px) */
 .tpbar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 2px; min-height: 64px; padding: var(--it) 4px 0; background: var(--a-bg); }
-.tpbar .tpname { flex: 1; min-width: 0; font-size: var(--fs-h); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
-.tph { padding: var(--sp4) var(--sp5) 0; }
-.tph h1 { color: var(--a-tx); margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -.3px; line-height: 1.2; overflow-wrap: break-word; }
-.tph .m { color: var(--a-mu); font-size: var(--fs-l); margin-top: 4px; }
-.tph .msub { margin-top: 2px; font-size: var(--fs-l); }
+.tpbar .tpname:not(.k-title) { flex: 1; min-width: 0; font-size: var(--fs-h); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 4px; }
+.tph:not(.k-hero) { padding: var(--sp4) var(--sp5) 0; }
+.tph:not(.k-hero) h1 { color: var(--a-tx); margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -.3px; line-height: 1.2; overflow-wrap: break-word; }
+.tph:not(.k-hero) .m { color: var(--a-mu); font-size: var(--fs-l); margin-top: 4px; }
+.tph:not(.k-hero) .msub { margin-top: 2px; font-size: var(--fs-l); }
 .ttabs { position: sticky; top: calc(64px + var(--it)); z-index: 5; background: var(--a-bg); display: flex; padding: 0 8px; border-bottom: 1px solid var(--a-line); margin-top: var(--sp3); flex-wrap: wrap; } /* (big text: a second row of tabs, never one cut at the edge) */
 .ttab { flex: 1 0 auto; min-height: 48px; min-width: 48px; padding: 0 10px; background: none; border: 0; color: var(--a-mu); font: inherit; font-size: var(--fs-l); font-weight: 500; position: relative; cursor: pointer; white-space: nowrap; }
 .ttab[aria-selected=true] { color: var(--a-ac); }
-.ttab[aria-selected=true]::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--a-ac); }
+.ttabs:not(.k-tabs) .ttab[aria-selected=true]::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--a-ac); }
 .tpanel { padding: var(--sp3) var(--sp4) 0; }
 .tpanel * { scroll-margin-top: calc(64px + var(--tth, 52px) + 8px + var(--it)); } /* (scrolled to, a button stays clear of the sticky bar and tabs: the tour's ring) */
 .tpanel > .banner { margin-bottom: 8px; }
@@ -456,10 +456,14 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .nc .v { font-size: var(--fs-b); font-weight: 600; margin-top: 6px; overflow-wrap: break-word; }
 .nc .s { font-size: var(--fs-c); color: var(--a-mu); margin-top: 2px; overflow-wrap: break-word; }
 .nc.due .v { color: var(--a-warn); } .nc.late .v { color: var(--a-late); }
+/* the tank page with the shared app kit (apps/shared/appkit.js .k-hero / .k-pills / .k-tabs): the page has no side padding of its own, so its parts get the 16px gutter here */
+.tpage > .k-hero, .tpage > .k-hero-ph { margin-left: var(--k-sp4); margin-right: var(--k-sp4); }
+.tpage > .tpbar + .k-hero, .tpage > .tpbar + .k-hero-ph, .tpage > .tpbar + .k-hero-ph:empty + .k-hero { margin-top: var(--k-sp3); }
+.tpage > .k-pills, .tpage > .k-tabs { margin-left: 0; margin-right: 0; }
 .tpanel .quick { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: var(--sp3) -16px 0; padding: 0 16px 2px; scrollbar-width: none; }
 .tpanel .quick .qb { flex: none; white-space: nowrap; width: auto; }
 .tpanel .quick .qbt { white-space: nowrap; }
-.tpanel .lcard { background: var(--a-s1); border-radius: var(--r2); padding: 0 12px; }
+.tpanel .lcard:not(.k-group) { background: var(--a-s1); border-radius: var(--r2); padding: 0 12px; }
 .tpanel .lcard .kv:last-child { border-bottom: 0; }
 .tpanel details > summary { display: flex; align-items: center; }
 .tpanel .wchart2 { height: auto; aspect-ratio: 300 / 180; border-radius: 8px; }
@@ -855,10 +859,18 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const s = card._state, tab = TABS.some((x) => x[0] === s.ttab) ? s.ttab : "overview";
     const panel = (k, html) => `<div class="tpanel" role="tabpanel" id="tp-${k}" aria-labelledby="tt-${k}" ${k === tab ? "" : "hidden"}>${html}</div>`;
     const facts = card._appCardFacts(t), cards = card._appStatusCards(t);
-    const nexts = cards.length ? `<div class="nexts">${cards.map((c) => `<div class="nc ${c.level || ""}"><div class="l">${ic(c.icon, 18)}${esc(c.label)}</div><div class="v">${esc(c.value)}</div>${c.sub ? `<div class="s">${esc(c.sub)}</div>` : ""}</div>`).join("")}</div>` : "";
+    // (with the shared app kit, the page is the kit's detail page: the bar, a hero, quick actions as one row of pills above
+    // the underline tabs, 2-up status tiles, sections as kit headings and groups; see kitDetail for the parts drawn by the card)
+    const K = W.APPKIT, kl = (l) => (l === "due" ? "due warn" : l || "");
+    const nexts = cards.length ? (K ? `<div class="nexts k-tiles">${cards.map((c) => `<div class="nc k-tile ${kl(c.level)}"><div class="l k-tile-l">${ic(c.icon, 18)}${esc(c.label)}</div><div class="v k-tile-v">${esc(c.value)}</div>${c.sub ? `<div class="s k-tile-s">${esc(c.sub)}</div>` : ""}</div>`).join("")}</div>`
+      : `<div class="nexts">${cards.map((c) => `<div class="nc ${c.level || ""}"><div class="l">${ic(c.icon, 18)}${esc(c.label)}</div><div class="v">${esc(c.value)}</div>${c.sub ? `<div class="s">${esc(c.sub)}</div>` : ""}</div>`).join("")}</div>`) : "";
+    // (the quick buttons' rows as one scrolling row of pills under the hero; anything else drawn with them stays on the Overview)
+    let qBtns = "";
+    const qRest = K ? String(p.quickHtml || "").replace(/<div class="quick[^"]*">([\s\S]*?)<\/div>/g, (m, inner) => { qBtns += inner; return ""; }) : "";
+    const quickK = qBtns ? `<div class="quick k-pills" role="group" aria-label="Log Something">${qBtns.replace(/class="qb\b/g, 'class="qb k-pill')}</div>` : "";
     const photosOn = W.ARC.photos && W.ARC.photos.available();
     const addPh = photosOn && !t.archived ? `<div class="addphoto" data-noph="1">${card._phBtn(W.ARC.photos.tankKey(t.id), t.name, `${ic("camera", 20)}Add Photo`)}</div>` : "";
-    const overview = `${p.alerts.map((x) => `<div class="banner">${ic("warn", 20)}<span>${esc(x)}</span></div>`).join("")}${nexts}${p.quickHtml}${p.ordHtml}${p.doseHist}${p.gearBlock}
+    const overview = `${p.alerts.map((x) => `<div class="banner">${ic("warn", 20)}<span>${esc(x)}</span></div>`).join("")}${nexts}${K ? qRest : p.quickHtml}${p.ordHtml}${p.doseHist}${p.gearBlock}
       ${card._sect("Status")}<div class="lcard">${p.statusHtml}</div>
       ${card._sect("Tank Details")}${p.info ? `<div class="lcard">${p.info}</div>` : `<div class="lcard tdnone"><span class="muted">No details yet.</span><button type="button" class="link small" id="tdadd">Add Details</button></div>`}${addPh}
       ${card._isPaused(t) ? "" : `<div class="tpacts"><button class="primary alt" id="editbtn">${ic("edit", 20)}Edit Tank</button>${!t.archived ? `<button class="primary alt" id="movebtn">${ic("move", 20)}Move Livestock</button>` : ""}</div>`}`;
@@ -884,10 +896,12 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     // for TalkBack), so the page owns them (aria-owns): a screen reader reads them as part of the tank page dialog
     const fabOn = !(t.archived || card._isPaused(t) || tab === "log"), owns = [fabOn ? "tpfab" : "", m ? "menuclose amenu" : ""].filter(Boolean).join(" ");
     return `<div class="overlay" id="ov"><div class="modal tpage" role="dialog" aria-modal="true" aria-labelledby="mtitle"${owns ? ` aria-owns="${owns}"` : ""}>
-      <div class="tpbar"><button class="ib" id="close" aria-label="Back">${ic("back")}</button><span class="tpname" aria-hidden="true">${esc(t.name)}</span>${card._shareOn() && !t.archived ? ib("sharebtn", "share", "Share Tank") : ""}${ib("tpmenu", "vmore", "More Options", `aria-haspopup="menu" aria-expanded="${s.appMenu === "tank"}"`)}</div>
-      ${photosOn ? `<span class="phthumb phbanner phhero phfill" data-thumb="${esc(W.ARC.photos.tankKey(t.id))}" data-label="${esc(t.name)}"></span>` : ""}
-      <div class="tph"><h1 class="mtitle" id="mtitle" tabindex="-1">${esc(t.name)}</h1>${meta ? `<div class="m">${esc(meta)}</div>` : ""}${facts.status ? `<div class="msub due lv-${facts.level}"><i></i>${esc(facts.status)}</div>` : ""}</div>
-      <div class="ttabs" role="tablist" aria-label="Tank Sections">${TABS.map(([k, n]) => `<button class="ttab" role="tab" id="tt-${k}" data-ttab="${k}" aria-selected="${k === tab}" aria-controls="tp-${k}" tabindex="${k === tab ? 0 : -1}">${n}</button>`).join("")}</div>
+      ${K ? `<div class="tpbar k-bar"><button class="ib k-hbtn" id="close" aria-label="Back">${ic("back")}</button><span class="tpname k-title" aria-hidden="true">${esc(t.name)}</span>${(card._shareOn() && !t.archived ? ib("sharebtn", "share", "Share Tank") : "").replace('class="ib"', 'class="ib k-hbtn"')}${ib("tpmenu", "vmore", "More Options", `aria-haspopup="menu" aria-expanded="${s.appMenu === "tank"}"`).replace('class="ib"', 'class="ib k-hbtn"')}</div>`
+        : `<div class="tpbar"><button class="ib" id="close" aria-label="Back">${ic("back")}</button><span class="tpname" aria-hidden="true">${esc(t.name)}</span>${card._shareOn() && !t.archived ? ib("sharebtn", "share", "Share Tank") : ""}${ib("tpmenu", "vmore", "More Options", `aria-haspopup="menu" aria-expanded="${s.appMenu === "tank"}"`)}</div>`}
+      ${photosOn ? `<span class="phthumb phbanner phhero phfill${K ? " k-hero-ph" : ""}" data-thumb="${esc(W.ARC.photos.tankKey(t.id))}" data-label="${esc(t.name)}"></span>` : ""}
+      ${K ? `<div class="tph k-hero"><span class="k-hero-av" aria-hidden="true">${GROUP_EMOJI[t.group] || GROUP_EMOJI.Other}</span><div class="k-hero-main"><h1 class="mtitle k-hero-t" id="mtitle" tabindex="-1">${esc(t.name)}</h1>${meta ? `<div class="m k-hero-sub">${esc(meta)}</div>` : ""}${facts.status ? `<div class="msub due lv-${facts.level} k-hero-st${facts.level === "late" ? " late" : facts.level === "due" ? " warn" : facts.level === "muted" ? "" : " ok"}"><i class="k-dot${facts.level === "late" ? " late" : facts.level === "due" ? " warn" : facts.level === "muted" ? "" : " ok"}"></i>${esc(facts.status)}</div>` : ""}</div></div>${quickK}`
+        : `<div class="tph"><h1 class="mtitle" id="mtitle" tabindex="-1">${esc(t.name)}</h1>${meta ? `<div class="m">${esc(meta)}</div>` : ""}${facts.status ? `<div class="msub due lv-${facts.level}"><i></i>${esc(facts.status)}</div>` : ""}</div>`}
+      <div class="ttabs${K ? " k-tabs" : ""}" role="tablist" aria-label="Tank Sections">${TABS.map(([k, n]) => `<button class="ttab" role="tab" id="tt-${k}" data-ttab="${k}" aria-selected="${k === tab}" aria-controls="tp-${k}" tabindex="${k === tab ? 0 : -1}">${n}</button>`).join("")}</div>
       ${panel("overview", overview)}${panel("water", water)}${panel("livestock", `${p.lsBlock}${W.ARC.BREED ? W.ARC.BREED.tankBlock(card, t) : ""}${p.mapHtml}`)}${ptlOn ? panel("photos", ptlHost(card, t)) : ""}${panel("log", `${card._sect("Log Something")}${p.logFormHtml}${card._sect("Recent")}${p.recentHtml}`)}
     </div></div>${!fabOn ? "" : xfab("tpfab", "plus", "Log", `Log Something For ${t.name}`, "tpx")}${m}`; // (outside the page's scroll box: Android gives a fixed button inside one no place on screen for TalkBack; none on the Log tab, whose own form it would cover on a small phone)
   }
@@ -1165,6 +1179,18 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       if (rows.length) rows[rows.length - 1].classList.add("k-sheet-foot");
     });
   }
+  // the tank page with the shared app kit (step 10): the card's own parts on it (Status, Tank Details, Equipment...) as kit
+  // headings and groups of key / value rows; added after the draw, so the card's markup (the dashboard's) stays as it is
+  function kitDetail(card, r) {
+    const pg = W.APPKIT && r.querySelector(".overlay > .modal.tpage"); if (!pg) return;
+    pg.querySelectorAll(".tpanel .sect").forEach((h) => h.classList.add("k-sect"));
+    pg.querySelectorAll(".tpanel .lcard").forEach((g) => { g.classList.add("k-group"); g.querySelectorAll(":scope > .kv").forEach((x) => x.classList.add("k-kv")); });
+    // (rows the card draws straight on the page, Equipment's: one kit group per run of them)
+    pg.querySelectorAll(".tpanel > .kv:not(.k-kv)").forEach((x) => {
+      if (x.previousElementSibling && x.previousElementSibling.classList.contains("k-group") && x.previousElementSibling.dataset.krun) { x.previousElementSibling.appendChild(x); x.classList.add("k-kv"); return; }
+      const g = document.createElement("div"); g.className = "k-group"; g.dataset.krun = "1"; x.before(g); g.appendChild(x); x.classList.add("k-kv");
+    });
+  }
   // Money with the shared app kit (step 9): the month switcher as the kit's (← Month →), In / Spent / Net as kit tiles with the
   // change from the period before, Purchase and Sale in the page, the period's Latest and See All Money (the Transactions),
   // put in above Siphon's own chart and Breakdown, which stay where they were (added after the draw: the money popup is the
@@ -1201,6 +1227,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   }
   function multiBind(card, r, s) {
     kitSheets(card, r);
+    kitDetail(card, r);
     kitMoney(card, r, s);
     // Tanks' List / Photo Cards switch: kept on this phone, with a toast
     r.querySelectorAll("#tanks [data-kview]").forEach((el) => el.addEventListener("click", () => {

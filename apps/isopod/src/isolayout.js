@@ -175,7 +175,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 /* the shared kit's sheets: a bottom sheet ends above the toast (--arc-overlay-bottom) */
 .overlay.k-scrim { --k-sheet-b: var(--arc-overlay-bottom, 0px); }
 .overlay.k-scrim:has(> .k-full) { padding-bottom: var(--arc-overlay-bottom, 0px); }
-.modal.k-full { display: flex; flex-direction: column; } .modal.k-full > .k-sheet-foot { margin-top: auto; } /* (a short form's Cancel / Add still at the bottom) */
+.modal.k-full { display: flex; flex-direction: column; } .modal.k-full > * { flex: none; } .modal.k-full > .k-sheet-foot { margin-top: auto; } /* (a short form's Cancel / Add still at the bottom) */
 .k-sheet-foot > button.primary { flex: 1 1 0; } .k-sheet-foot > button.primary:not(.alt) { flex: 1.4 1 0; }
 .modal input, .modal select, .modal textarea { min-height: 48px; font-size: 16px; max-width: 100%; box-sizing: border-box; }
 .modal button.primary { min-height: 48px; }
@@ -660,8 +660,10 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const Kt = K();
     r.querySelectorAll(".overlay").forEach((ov) => {
       const m = ov.querySelector(":scope > .modal"); if (!m) return;
-      const full = ov.id === "ov" && (s.modal === "add" || !!s.editing);
+      const detail = ov.id === "ov" && !!s.open && !s.modal && !s.editing && !!m.querySelector(":scope > .quick, :scope > .foot");
+      const full = ov.id === "ov" && (s.modal === "add" || !!s.editing || detail);
       ov.classList.add("k-scrim"); m.classList.add(full ? "k-full" : "k-sheet");
+      if (detail) { kitDetail(card, r, s, m); return; }
       const h = m.querySelector(":scope > .mhead"); if (!h) return;
       h.classList.add("k-sheet-head");
       const t = h.querySelector(".mtitle"); if (t) t.classList.add("k-sheet-title");
@@ -675,6 +677,46 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       }
       if (foot && foot.querySelectorAll("button").length >= 2 && foot.querySelectorAll("button").length <= 3) foot.classList.add("k-sheet-foot");
     });
+  }
+  // a colony's page with the shared app kit (step 10): the card's popup (the dashboard's markup) becomes the kit's detail page
+  // after the draw, as Siphon's tank and Corkbark's animal: the bar (← back, the name, Share Colony and Edit as round icon
+  // buttons), a hero (its photo wide above, else its emoji; the name, the species and count, the status line), the quick
+  // buttons as one row of pills, the sections as kit headings and groups of key / value rows, the footer's links as pills
+  function kitDetail(card, r, s, m) {
+    const Kt = K(); if (!Kt || m.dataset.kdetail === s.open) return;
+    m.dataset.kdetail = s.open; m.classList.add("k-detail");
+    const h = m.querySelector(":scope > .mhead");
+    if (h) {
+      h.classList.add("k-sheet-head", "k-dhead");
+      const t = h.querySelector(".mtitle"); if (t) { t.classList.add("k-sheet-title"); t.textContent = s.open; }
+      const x = h.querySelector(".x"); if (x) { x.classList.add("k-x"); x.innerHTML = Kt.icon("back"); x.setAttribute("aria-label", "Back"); }
+      const proxy = (sel, icon, label) => { const src = m.querySelector(sel); if (!src) return; const b = document.createElement("button"); b.type = "button"; b.className = "k-hbtn"; b.setAttribute("aria-label", label); b.innerHTML = Kt.icon(icon); b.addEventListener("click", () => src.click()); h.appendChild(b); };
+      const share = [...m.querySelectorAll("button")].find((b) => /Share Colony/.test(b.textContent));
+      if (share) { if (!share.id) share.dataset.kshare = "1"; proxy(share.id ? `#${share.id}` : "[data-kshare]", "share", `Share ${s.open}`); }
+      proxy("#editbtn", "edit", `Edit ${s.open}`);
+    }
+    const b = (card._model().bins || []).find((x) => x.summary === s.open);
+    let x = { emo: "🪲", stat: "", lv: "", n: null };
+    if (b) { try { const wb = weekBounds(); x = kBin(card, b, wb[0], wb[1]); } catch (e) { /* the popup still works without the hero's words */ } }
+    const sub0 = m.querySelector(":scope > .msub"), sub = [sub0 ? sub0.textContent.trim() : "", x.n != null ? `~${x.n.toLocaleString("en-US")}` : ""].filter(Boolean).join(" · ");
+    if (sub0) sub0.hidden = true;
+    const hero = document.createElement("div");
+    hero.innerHTML = Kt.hero({ av: esc(x.emo), title: esc(s.open), sub: esc(sub), status: esc(x.stat), lv: x.lv || (x.stat ? "ok" : ""), tag: "div", attrs: 'aria-hidden="true"' });
+    const hEl = hero.firstElementChild;
+    const ph = m.querySelector(".phthumb.phbanner");
+    if (h) h.after(hEl); else m.prepend(hEl);
+    if (ph) { ph.classList.add("k-hero-ph"); hEl.before(ph); }
+    m.querySelectorAll(":scope > .quick").forEach((q) => { q.classList.add("k-pills"); q.setAttribute("role", "group"); q.setAttribute("aria-label", "Log Something"); q.querySelectorAll(":scope > button").forEach((bt) => bt.classList.add("k-pill")); hEl.after(q); });
+    m.querySelectorAll(".sect").forEach((e) => { if (!e.closest(".k-group")) e.classList.add("k-sect"); });
+    // (each run of key / value rows: one kit group)
+    m.querySelectorAll(".kv").forEach((kv) => {
+      if (kv.closest(".k-group") && !kv.parentElement.dataset.krun) return;
+      const prev = kv.previousElementSibling;
+      if (prev && prev.dataset.krun) { prev.appendChild(kv); kv.classList.add("k-kv"); return; }
+      const g = document.createElement("div"); g.className = "k-group"; g.dataset.krun = "1"; kv.before(g); g.appendChild(kv); kv.classList.add("k-kv");
+    });
+    const foot = m.querySelector(":scope > .foot");
+    if (foot) { foot.classList.add("k-dfoot"); foot.querySelectorAll(":scope > button").forEach((bt) => bt.classList.add("k-btn", "sec")); }
   }
   // an entry edited in the Log tab (not in a popup, so the card's own check doesn't see it): leaving it says so if anything typed is dropped
   function editTyped(card) {

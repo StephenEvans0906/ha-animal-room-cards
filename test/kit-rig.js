@@ -42,7 +42,7 @@ async function open(browser, app, { dpr = 1, samples = true, photos = false } = 
   let h;
   if (app === "siphon") {
     const srv = await S.serve();
-    const o = await S.openApp(browser, `http://127.0.0.1:${srv.address().port}/`, { photos, view: { width: 412, height: 915 }, dpr, init: insetJs });
+    const o = await S.openApp(browser, `http://127.0.0.1:${srv.address().port}/`, { photos, view: { width: 412, height: 915 }, dpr, init: insetJs, seed: samples });
     h = { ctx: o.ctx, page: o.page, srv };
   } else {
     const WWW = app === "corkbark" ? buildCork() : buildLeaf();

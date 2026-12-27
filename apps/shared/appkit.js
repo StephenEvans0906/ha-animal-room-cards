@@ -264,7 +264,80 @@ button.k-stats { cursor: pointer; }
 .k-bd-row > span { text-align: right; white-space: nowrap; } .k-bd-row > span:first-child { text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .k-bd-row .in { color: var(--k-ok); } .k-bd-row .out { color: var(--k-late); }`;
 
-  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY;
+
+  // ---------- the detail page (step 10): a tank / animal / colony as a full page in every app: the kit's bar (back arrow, the
+  // item's name, its share and menu buttons), a hero (.k-hero: the item's own photo or its emoji in a 64px box, the name in the
+  // display font, size or species, a status line with a dot), quick actions as one scrolling row of 48px pills (.k-pills /
+  // .k-pill), underline page tabs (.k-tabs, where the app has tabs), 2-up status tiles (.k-tiles / .k-tile), then sections
+  // as kit headings and groups, facts as key / value rows (.k-kv). A photo the app shows wide sits above the hero (.k-hero-ph).
+  const DETAIL = `
+.k-full.k-detail > .k-sheet-head { padding-left: var(--k-sp2); gap: var(--k-sp1); margin-bottom: var(--k-sp3); } /* (a detail page drawn as a full-screen sheet: its back arrow where the bar's is) */
+.k-full.k-detail > .k-sheet-head > .k-sheet-title { padding-left: var(--k-sp1); }
+.k-hero-ph:empty { display: none; }
+.k-hero-ph:not(:empty) + .k-hero .k-hero-av, .k-hero-ph:not(:empty) ~ .k-hero .k-hero-av { display: none; } /* (a wide photo above is the item's photo: no second small copy) */
+.k-bar > .k-hbtn:first-child:not(.tonal) { margin-left: calc(-1 * var(--k-sp2)); } /* (a page's back arrow lines its icon up with the content) */
+.k-hero-ph, div.k-hero-ph, span.k-hero-ph { display: block; box-sizing: border-box; width: auto; margin: 0 0 var(--k-sp3); border-radius: var(--k-r2); overflow: hidden; background: var(--k-surface-2); }
+.k-hero, div.k-hero { display: flex; align-items: center; gap: var(--k-sp4); box-sizing: border-box; margin: 0; padding: var(--k-sp1) 0 var(--k-sp2); border: 0; background: none; text-align: left; } /* (the page above it gives 12px: every app's content starts 12 under its bar) */
+.k-hero-av, .k-hero .k-hero-av { flex: none; display: grid; place-items: center; box-sizing: border-box; width: 64px; height: 64px; margin: 0; padding: 0; border-radius: var(--k-r2); overflow: hidden;
+  background: var(--k-surface-2); color: var(--k-accent); font-size: 36px; line-height: 1; position: relative; }
+.k-hero-av img, .k-hero-av canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; margin: 0; }
+.k-hero-av .k-svg { width: 32px; height: 32px; }
+.k-hero-main, .k-hero .k-hero-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; }
+.k-hero-t, .k-hero .k-hero-t, h1.k-hero-t, h2.k-hero-t { display: block; margin: 0; padding: 0; font: var(--k-display-weight, 600) 26px/1.2 var(--k-font-display); color: var(--k-title); letter-spacing: 0; overflow-wrap: break-word; }
+.k-hero-t:focus { outline: none; }
+.k-hero-sub, .k-hero .k-hero-sub { display: block; margin: 0; font: 400 var(--k-fs-l)/1.35 var(--k-font-body); color: var(--k-muted); overflow-wrap: anywhere; }
+.k-hero-st, .k-hero .k-hero-st { display: flex; align-items: baseline; gap: 0; margin: 0; font: 600 var(--k-fs-l)/1.35 var(--k-font-body); color: var(--k-muted); overflow-wrap: anywhere; }
+.k-hero-st .k-dot { flex: none; align-self: center; }
+.k-hero-st.ok { color: var(--k-ok); } .k-hero-st.warn { color: var(--k-warn); } .k-hero-st.late { color: var(--k-late); }
+.k-pills, div.k-pills { display: flex; flex-wrap: nowrap; gap: var(--k-sp2); box-sizing: border-box; margin: var(--k-sp2) calc(-1 * var(--k-sp4)) var(--k-sp1); padding: var(--k-sp1) var(--k-sp4); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; background: none; border: 0; }
+.k-pills::-webkit-scrollbar { display: none; }
+.k-pill, button.k-pill, .k-pills > button { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--k-sp2); box-sizing: border-box; width: auto; min-width: var(--k-tap); min-height: var(--k-tap); height: auto; margin: 0;
+  padding: 0 var(--k-sp4); border: 1px solid var(--k-line); border-radius: var(--k-r3); background: transparent; color: var(--k-ink); font: 600 15px/1.2 var(--k-font-body); text-align: center; white-space: nowrap;
+  box-shadow: none; cursor: pointer; filter: none; }
+.k-pill.on, .k-pills > button.on, .k-pill[aria-pressed="true"] { background: var(--k-accent-soft); border-color: var(--k-accent); }
+.k-pill:disabled { opacity: .5; }
+.k-pill .k-svg, .k-pill svg { width: 20px; height: 20px; flex: none; color: var(--k-accent); }
+.k-pill:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }
+.k-tabs, div.k-tabs { display: flex; flex-wrap: nowrap; gap: 0; box-sizing: border-box; margin: var(--k-sp2) calc(-1 * var(--k-sp4)) var(--k-sp3); padding: 0 var(--k-sp2); overflow-x: auto; scrollbar-width: none;
+  background: var(--k-bg); border: 0; border-bottom: 1px solid var(--k-line); border-radius: 0; }
+.k-tabs::-webkit-scrollbar { display: none; }
+.k-tabs > button, .k-tabs > [role="tab"] { flex: 1 0 auto; position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: var(--k-tap); min-height: var(--k-tap); margin: 0; padding: 0 var(--k-sp3);
+  border: 0; border-radius: 0; background: transparent; color: var(--k-muted); font: 600 15px/1.2 var(--k-font-body); white-space: nowrap; box-shadow: none; cursor: pointer; }
+.k-tabs > [aria-selected="true"] { color: var(--k-accent); background: transparent; }
+.k-tabs > [aria-selected="true"]::after { content: ""; position: absolute; left: var(--k-sp3); right: var(--k-sp3); bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--k-accent); }
+.k-tabs > button:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -4px; }
+.k-tiles, div.k-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--k-sp2); margin: 0 0 var(--k-sp3); padding: 0; }
+.k-tile, div.k-tile { display: flex; flex-direction: column; gap: 2px; box-sizing: border-box; min-width: 0; min-height: 88px; margin: 0; padding: var(--k-sp3); background: var(--k-surface); border: 1px solid var(--k-line); border-radius: var(--k-r2); }
+.k-tile-l, .k-tile .k-tile-l { display: flex; align-items: center; gap: 6px; font: 400 var(--k-fs-c)/1.3 var(--k-font-body); color: var(--k-muted); margin: 0; }
+.k-tile-l .k-svg, .k-tile-l svg { width: 16px; height: 16px; color: var(--k-accent); flex: none; }
+.k-tile-v, .k-tile .k-tile-v { display: block; margin: 0; font: var(--k-display-weight, 600) 20px/1.2 var(--k-font-display); color: var(--k-ink); overflow-wrap: break-word; }
+.k-tile.warn .k-tile-v, .k-tile-v.warn { color: var(--k-warn); } .k-tile.late .k-tile-v, .k-tile-v.late { color: var(--k-late); } .k-tile.ok .k-tile-v, .k-tile-v.ok { color: var(--k-ok); }
+.k-tile-s, .k-tile .k-tile-s { display: block; margin: 0; font: 400 var(--k-fs-c)/1.3 var(--k-font-body); color: var(--k-muted); overflow-wrap: break-word; }
+.k-kv, div.k-kv, .k-group > .k-kv { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: nowrap; gap: 2px var(--k-sp3); box-sizing: border-box; min-height: var(--k-tap); margin: 0; padding: var(--k-sp3) var(--k-sp4);
+  border: 0; background: none; font: 400 var(--k-fs-b)/1.35 var(--k-font-body); color: var(--k-ink); }
+.k-group > .k-kv + .k-kv, .k-group > .k-kv + *, .k-group > * + .k-kv { border-top: 1px solid var(--k-line); }
+.k-kv > :first-child { flex: 1 1 38%; min-width: 0; color: var(--k-muted); font-weight: 400; text-align: left; }
+.k-kv > :last-child:not(:first-child) { flex: 0 1 auto; min-width: 0; max-width: 62%; margin-left: auto; color: var(--k-ink); font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.k-kv .muted, .k-kv small { font-weight: 400; color: var(--k-muted); }
+.k-dfoot, div.k-dfoot { display: flex; flex-wrap: wrap; gap: var(--k-sp2); margin: var(--k-sp4) 0 var(--k-sp2); }`;
+
+  // ---------- empty states (step 11): Corkbark's pattern in every app, for every empty list and page: one card (.k-empty) with a
+  // 72px picture (the app's icon on a first run, else the page's emoji or line icon), a one-line title in the display font (18),
+  // one line of help, one primary pill, an optional tonal second and quiet text links under them.
+  const EMPTY = `
+.k-empty, div.k-empty { display: flex; flex-direction: column; align-items: center; gap: var(--k-sp2); box-sizing: border-box; width: auto; max-width: 560px; margin: var(--k-sp3) auto; padding: var(--k-sp5) var(--k-sp4);
+  background: var(--k-surface); border: 1px solid var(--k-line); border-radius: var(--k-r2); color: var(--k-ink); text-align: center; box-shadow: none; }
+.k-empty-pic, .k-empty .k-empty-pic { display: grid; place-items: center; box-sizing: border-box; width: 72px; height: 72px; margin: 0 0 var(--k-sp2); padding: 0; border-radius: 18px; overflow: hidden;
+  background: var(--k-surface-2); color: var(--k-accent); font-size: 40px; line-height: 1; box-shadow: none; filter: none; }
+.k-empty-pic img { width: 100%; height: 100%; object-fit: cover; display: block; margin: 0; border-radius: 0; box-shadow: none; }
+.k-empty-pic .k-svg { width: 36px; height: 36px; }
+.k-empty-t, .k-empty .k-empty-t, h2.k-empty-t, h3.k-empty-t { display: block; margin: 0; padding: 0; font: var(--k-display-weight, 600) var(--k-fs-h)/1.3 var(--k-font-display); color: var(--k-title); letter-spacing: 0; text-transform: none; }
+.k-empty-p, .k-empty .k-empty-p, p.k-empty-p { display: block; max-width: 34em; margin: 0; padding: 0; font: 400 15px/1.45 var(--k-font-body); color: var(--k-muted); }
+.k-empty-acts, .k-empty .k-empty-acts { display: flex; flex-direction: column; align-items: stretch; gap: var(--k-sp2); box-sizing: border-box; width: 100%; max-width: 360px; margin: var(--k-sp3) 0 0; }
+.k-empty-acts > .k-btn, .k-empty-acts > button { width: 100%; margin: 0; }
+.k-empty-acts > .k-btn.text, .k-empty-acts > button.k-btn.text { min-height: var(--k-tap); }`;
+
+  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY + DETAIL + EMPTY;
 
   // ---------- line icons (24 × 24, stroked in currentColor) ----------
   const P = {
@@ -433,6 +506,11 @@ button.k-stats { cursor: pointer; }
     for (const l of nav.querySelectorAll(".k-tab-l")) { const room = l.parentElement.clientWidth - 4, need = l.scrollWidth; if (room > 0 && need > room) k = Math.min(k, room / need); }
     if (k < 1) nav.style.setProperty("--k-navk", String(Math.max(0.5, Math.floor(k * 100) / 100)));
   }
+
+  // the detail page's hero: { av (photo / emoji / icon html), title, sub, status, lv: ok|warn|late, id (the title's id), tag }
+  const hero = ({ av = "", title = "", sub = "", status = "", lv = "", id = "", tag = "h1", attrs = "" }) => `<div class="k-hero"><span class="k-hero-av" aria-hidden="true">${av}</span><div class="k-hero-main"><${tag} class="k-hero-t"${id ? ` id="${id}" tabindex="-1"` : ""}${attrs ? ` ${attrs}` : ""}>${title}</${tag}>${sub ? `<span class="k-hero-sub">${sub}</span>` : ""}${status ? `<span class="k-hero-st${lv ? ` ${lv}` : ""}"><i class="k-dot${lv ? ` ${lv}` : ""}"></i>${status}</span>` : ""}</div></div>`;
+  // an empty state: { pic (html: the app icon <img>, an emoji or a line icon), title, text, acts (buttons html), cls }
+  const empty = ({ pic = "", title = "", text = "", acts = "", cls = "", tag = "h2" }) => `<div class="k-empty${cls ? ` ${cls}` : ""}">${pic ? `<span class="k-empty-pic" aria-hidden="true">${pic}</span>` : ""}<${tag} class="k-empty-t">${title}</${tag}>${text ? `<p class="k-empty-p">${text}</p>` : ""}${acts ? `<div class="k-empty-acts">${acts}</div>` : ""}</div>`;
   // the + Log button's face: the plus line icon and the word
   const fab = (word = "Log") => `${icon("plus", 24)}<span class="k-fab-l">${word}</span>`;
 
@@ -456,6 +534,6 @@ button.k-stats { cursor: pointer; }
     });
   }
 
-  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, hbtns, fitNav, ICONS: P };
+  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, hbtns, fitNav, hero, empty, ICONS: P };
   if (W.document) mount(W.document);
 })();
