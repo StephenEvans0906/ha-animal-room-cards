@@ -33,10 +33,12 @@
     const d = b._d || parse(b.description), n = every(d, k); if (!n) return null;
     const last = careIso(d[SCHED[k][0]]);
     if (!last && k === "mist") return b.status === "completed" ? { every: n, last: "", next: addDays(t, n) } : { every: n, last: "", next: t };
-    const from = last || addedIso(d.added) || t, real = addDays(from, n), L = W.IsopodLogic, set = maint();
+    // (R7: never done and no readable Added: due today, as the card's dueOf says)
+    if (!last && !addedIso(d.added)) return { every: n, last: "", next: t };
+    const from = last || addedIso(d.added), real = addDays(from, n), L = W.IsopodLogic, set = maint();
     // Maintenance Days (isoapp.js, tests 2960-2962): the same move onto a care day as the card's dueOf
     if (!L || !L.maintSnap) return { every: n, last, next: real };
-    const ctx = { today: t, lastDone: last || addedIso(d.added) || "", every: n, exact: d.maintExact === true };
+    const ctx = { today: t, lastDone: from, every: n, exact: d.maintExact === true };
     const next = L.maintSnap(real, set, ctx);
     return { every: n, last, next, snap: L.maintOn(set) && !ctx.exact && n >= L.maintGap(L.maintNorm(set).days) ? { set, ctx } : null };
   };

@@ -267,11 +267,32 @@
           const bad = d && typeof d === "object" ? IsopodLogic.restoreJunk(name, d, day) : [];
           if (!bad.length) { keep.push(it); continue; }
           const who = name === "log" ? `${d.species || "General"} ${d.event || "Entry"}` : String(it.summary || "").trim() || "A Record";
-          junk.push(`${who}: ${bad.map((x) => x.said).join(", ")}`);
-          if (name === "tanks") keep.push({ ...it, description: JSON.stringify(IsopodLogic.restoreFix(d, bad)) });
+          // (an event in another case, "sold ", is only put right: nothing to name)
+          if (bad.some((x) => !x.fix)) junk.push(`${who}: ${bad.filter((x) => !x.fix).map((x) => x.said).join(", ")}`);
+          // (R7: a log entry whose only bad values are parts a form adds later, a DOA report, shipping, an order's Alive /
+          // DOA, keeps the rest; any other bad value leaves it out whole)
+          if (name === "tanks" || (name === "log" && bad.every((x) => x.part))) keep.push({ ...it, description: JSON.stringify(IsopodLogic.restoreFix(d, bad)) });
           else parsed.skipped.push(`${name}: ${who}`);
         }
         parsed.lists[name] = keep; parsed.counts[name] = keep.length;
+      }
+    }
+    // R7: a colony name with no letter ("🐛", "0") is one no form takes (binNameErr): it comes back as "Colony 🐛", and its log
+    // entries with it, so nothing is lost and the name can be changed in Edit Bin
+    if (!opts.asIs && window.IsopodLogic && IsopodLogic.binNameErr) {
+      for (const b of parsed.lists.tanks || []) {
+        const was = String(b.summary == null ? "" : b.summary);
+        if (!IsopodLogic.binNameErr(was)) continue;
+        const now = `Colony ${was.trim()}`.trim();
+        b.summary = now;
+        try { const bd = JSON.parse(b.description || "{}"); if (bd && typeof bd === "object" && bd.name != null) { bd.name = now; b.description = JSON.stringify(bd); } } catch (e) { /* (kept as read) */ }
+        for (const it of parsed.lists.log || []) {
+          let d; try { d = JSON.parse(it.description || ""); } catch (e) { continue; }
+          if (!d || typeof d !== "object" || d.species !== was) continue;
+          d.species = now; it.description = JSON.stringify(d);
+          if (typeof it.summary === "string") it.summary = it.summary.split(` · ${was} · `).join(` · ${now} · `);
+        }
+        junk.unshift(`${was.trim() || "A Colony"}: Renamed ${now} (A Bin Name Needs A Letter)`);
       }
     }
     // Keep Lines Pure: the log files entries by a colony's name, so two colonies with one name (case and spaces ignored)

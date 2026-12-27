@@ -59,11 +59,21 @@ const careIso = (v) => {
 };
 // ---------- one reader per bin value (R6: the card, Today, the Pet Sitter Sheet, the room check, Edit Bin and the popup all
 // read a bin's schedules, care targets and quarantine through these, never a copy of their own) ----------
-// a schedule as stored in every[k]: a number, or older text "14 days" / "every 14 days" / "3d" → 14 / 3; anything else
-// (blank, "1,5", "lots") → null (not set: the default applies)
+// a schedule as stored in every[k]: a number, or older text read as Siphon and Corkbark read it: "14 days" / "every 14 days" /
+// "3d" → 14 / 3, "2 weeks" → 14, "6 months" → 180, "daily", "every other day", "weekly", "biweekly", "monthly", "quarterly"
+// (R7); anything else (blank, "1,5", "lots", "10-14") → null (not set: the default applies)
+const EVERY_WORDS = { daily: 1, "every day": 1, "every other day": 2, weekly: 7, "every week": 7, biweekly: 14, fortnightly: 14, "every other week": 14, "every two weeks": 14, monthly: 30, "every month": 30, quarterly: 90 };
+const daysTxt = (v0) => {
+  const s = v0.trim().toLowerCase().replace(/\s+/g, " ").replace(/\.$/, "");
+  if (EVERY_WORDS[s] != null) return EVERY_WORDS[s];
+  const m = /^(?:every )?(\d+(?:\.\d+)?) ?(d|days?|w|wks?|weeks?|mo|mos|months?)?$/.exec(s);
+  if (!m) return null;
+  const u = m[2] || "d";
+  return +m[1] * (/^w/.test(u) ? 7 : /^m/.test(u) ? 30 : 1);
+};
 const everyOf = (d, k) => {
   const v0 = d && d.every && typeof d.every === "object" ? d.every[k] : undefined;
-  const v = typeof v0 === "string" ? v0.trim().replace(/^every\s+/i, "").replace(/\s*d(ays?)?\.?$/i, "") : v0;
+  const v = typeof v0 === "string" ? (v0.trim() === "" ? "" : daysTxt(v0)) : v0;
   return v !== undefined && v !== null && v !== "" && typeof v !== "boolean" && isFinite(+v) ? Math.max(0, Math.round(+v)) : null;
 };
 // the days a schedule runs every: the bin's own (everyOf), else the default (mist 7, protein 14, calcium 30, top-up none;
@@ -106,6 +116,11 @@ const quarOf = (d) => {
 const DATE_EV = { "Misted & Fed": "last_care", Protein: "protein", Calcium: "calcium", "Mancae Spotted": "mancae", "Litter / Substrate Top-Up": "topup" };
 const PROB_EV = ["Mold / Mites", "Problem Cleared"];
 const CNT_EV = ["Count Update", "Sold", "Traded", "Loss", "Bought", "Split", "Split In", "Arrived"];
+// every event a form or script.isopod_log writes (the card's I_ALL_EVENTS); isoLog and Restore take no other (R7)
+const LOG_EVENTS = ["Misted & Fed", "Protein", "Calcium", "Count Update", "Sold", "Bought", "Traded", "Mancae Spotted", "Mold / Mites", "Problem Cleared", "Litter / Substrate Top-Up", "Treatment", "Split", "Split In", "Selected", "Arrived", "Loss", "Note"];
+// an event as sent or stored, read as one of them: case, outer and doubled spaces ignored ("sold", "Sold ", "misted &  fed");
+// "Added" (the bin's first line, isopod_add's) only when allowed. → the event as the log spells it, or "" (not one of them)
+const evOf = (v, added = false) => { const t = String(v == null ? "" : v).trim().replace(/\s+/g, " ").toLowerCase(); return (added ? LOG_EVENTS.concat("Added") : LOG_EVENTS).find((e) => e.toLowerCase() === t) || ""; };
 // Split / Split In / Arrived move a count only when script.isopod_log counted them (fx has the count; older Splits were notes)
 const fxCounted = (d) => !!d.fx && typeof d.fx === "object" && "count" in d.fx;
 // a Bought adds to the bin's count only when script.isopod_log counted it (its fx has the count it replaced); older Bought
@@ -311,7 +326,10 @@ const isoLog = (bin, input, opts = {}) => {
   const tr = (v) => (v == null ? "" : String(v).trim());
   // the script's variables are typed by Home Assistant ("12.50" → 12.5, "5" → 5) and a 0 counts as empty in its `if`s
   const typed = (v) => { const x = native(v); return x === 0 ? "" : String(x); };
-  const sp = tr(input.species), ev = String(input.event || ""), n = tr(input.note), q0t = tr(input.quantity);
+  // (R7: the event is read as the log spells it, "sold" or "Sold " is a Sold that counts; one the log doesn't take is refused,
+  // never saved as a line that moves nothing)
+  const ev0 = String(input.event == null ? "" : input.event).trim(), ev = evOf(ev0), n = tr(input.note), q0t = tr(input.quantity), sp = tr(input.species);
+  if (!ev) return { ok: false, error: ev0 ? `${ev0.slice(0, 40)} Isn't An Event The Log Takes (Like Sold, Protein Or Misted & Fed)` : "Pick An Event (Like Sold, Protein Or Misted & Fed)" };
   const bad = inputErr(ev, q0t, input, today); if (bad) return { ok: false, error: bad };
   const q = ev !== "Count Update" && q0t !== "" ? String(wholeNum(q0t)) : q0t;
   // (a price of 0 is kept on a sale, trade or purchase: a gift or free cuttings shows Free, not Missing Price)
@@ -414,13 +432,17 @@ const restoreJunk = (list, d, today = todayStr()) => {
   const show = (v) => { const t = String(v).trim(); return t.length > 24 ? `${t.slice(0, 24)}…` : t; };
   const neg = (v) => (typeof v === "number" && v < 0) || (typeof v === "string" && /^\s*(\$\s*)?-\s*\d/.test(v));
   const has = (v) => v != null && v !== "";
+  // (R7: "1e3", "0x10", "Infinity" are numbers to JavaScript but no form takes them: never read as $1,000)
+  const oddNum = (v) => typeof v === "string" && /^\s*\$?\s*([+-]?(\d+\.?\d*|\.\d+)e[+-]?\d+|[+-]?0[xob][\da-f]+|[+-]?infinity|nan)\s*$/i.test(v);
   // a whole number from 0 to max (a How Many, a count); text with no number ("lots") passes
-  const qtyBad = (v, max = 100000) => has(v) && (neg(v) || (typeof v === "number" && !Number.isFinite(v)) || (countParse(v).n != null && countParse(v).n > max));
-  const moneyBad = (v) => has(v) && (neg(v) || (typeof v === "number" && !Number.isFinite(v)) || (priceOf(v) != null && priceOf(v) > 1000000));
+  const qtyBad = (v, max = 100000) => has(v) && (neg(v) || oddNum(v) || (typeof v === "number" && !Number.isFinite(v)) || (countParse(v).n != null && countParse(v).n > max));
+  const moneyBad = (v) => has(v) && (neg(v) || oddNum(v) || (typeof v === "number" && !Number.isFinite(v)) || (priceOf(v) != null && priceOf(v) > 1000000));
   // a date: an impossible one ("2026-02-30") or one ahead of today (2099) can't be right; text that isn't a date passes
   const dateBad = (v, future = false) => { if (!has(v)) return false; const t = String(v).trim(); if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(t) && !careIso(t)) return true; if (/^\d{4}-\d{2}-\d{2}$/.test(t) && !realDate(t)) return true; const i = careIso(t); return !!i && !future && i > today; };
   if (list === "tanks") {
     if (qtyBad(o.count)) bad("count", `Count ${show(o.count)}`);
+    // (R7) the count's baseline is a count too
+    if (o.countBase != null && (!o.countBase || typeof o.countBase !== "object" || qtyBad(o.countBase.n))) bad("countBase", `Count ${show(o.countBase && typeof o.countBase === "object" ? o.countBase.n : o.countBase)}`);
     if (qtyBad(o.starterSize)) bad("starterSize", `Starter Size ${show(o.starterSize)}`);
     if (moneyBad(o.starterPrice)) bad("starterPrice", `Starter Price ${show(o.starterPrice)}`);
     for (const [k, w] of [["added", "Added"], ["last_care", "Misted & Fed"], ["protein", "Protein"], ["calcium", "Calcium"], ["mancae", "Mancae Spotted"], ["topup", "Top-Up"]]) if (dateBad(o[k])) bad(k, `${w} ${show(o[k])}`);
@@ -448,11 +470,34 @@ const restoreJunk = (list, d, today = todayStr()) => {
     if (o.kind != null && o.kind !== "springtail" && o.kind !== "isopod" && o.kind !== "") bad("kind", `Kind ${show(o.kind)}`);
     if (o.mixed != null && typeof o.mixed !== "boolean") bad("mixed", `Mixed ${show(o.mixed)}`);
   } else if (list === "log" && o.type === "event") {
-    const max = o.event === "Treatment" ? 3650 : 100000;
+    const evn = evOf(o.event, true) || o.event, max = evn === "Treatment" ? 3650 : 100000;
     if (qtyBad(o.qty, max)) bad("qty", `How Many ${show(o.qty)}`);
     if (moneyBad(o.price)) bad("price", `Price ${show(o.price)}`);
     if (moneyBad(o.fee)) bad("fee", `Fees ${show(o.fee)}`);
     if (dateBad(o.date)) bad("date", `Date ${show(o.date)}`);
+    // (R7) an event in another case or with outer spaces, "sold ", is that event: put right, the entry kept. One no form
+    // offers is kept as it is: older data has "Misted" / "Fed" lines (the upgrade fixtures: hundreds), history that moves
+    // nothing; isoLog refuses new ones
+    if (has(o.event) && evOf(o.event, true) && evOf(o.event, true) !== o.event) out.push({ k: "event", said: "", part: true, fix: true, to: evOf(o.event, true) });
+    // the parts a form adds later are checked as their forms check them; a bad one leaves out only that part (part: the entry
+    // is kept): a sale's DOA report (Arrived Dead no more than the sale, a refund 0 to the sale's price, not dated ahead),
+    // its shipping (not dated ahead, tracking 60 characters like the box), an arrived order's Alive / DOA (no more than ordered)
+    const sq = qtyOf(o.qty), sp = priceOf(o.price) || 0, part = (k, said) => out.push({ k, said, part: true });
+    if (evn !== "Bought" && o.doa != null) {
+      const r = o.doa && typeof o.doa === "object" ? o.doa : null, n = r ? countParse(r.n).n : null;
+      if (!r || (has(r.n) && (neg(r.n) || n == null || (sq != null && n > sq))) || neg(r.refund) || moneyBad(r.refund) || (has(r.refund) && priceOf(r.refund) == null) || (sp > 0 && priceOf(r.refund) > sp) || dateBad(r.date) || (r.note != null && String(r.note).length > 200)) part("doa", `DOA Report ${r ? `${show(r.n ?? "")} Dead${has(r.refund) ? `, Refund ${show(r.refund)}` : ""}${has(r.date) ? `, ${show(r.date)}` : ""}` : show(o.doa)}`);
+    }
+    if (o.ship != null) {
+      const h = o.ship && typeof o.ship === "object" ? o.ship : null;
+      if (!h || dateBad(h.date) || (h.track != null && String(h.track).length > 60) || (h.carrier != null && String(h.carrier).length > 40)) part("ship", `Shipping ${h ? [h.date ? show(h.date) : "", h.track != null && String(h.track).length > 60 ? `Tracking ${String(h.track).length} Characters` : ""].filter(Boolean).join(", ") : show(o.ship)}`);
+    }
+    if (evn === "Bought") {
+      const al = countParse(o.alive).n, dd = countParse(o.doa).n;
+      if (has(o.alive) && (neg(o.alive) || al == null || (sq != null && al > sq))) part("alive", `Arrived Alive ${show(o.alive)}`);
+      if (has(o.doa) && (neg(o.doa) || dd == null || (sq != null && dd > sq))) part("doa", `Dead On Arrival ${show(o.doa)}`);
+      if (sq != null && al != null && dd != null && al + dd > sq && !out.some((x) => x.k === "alive" || x.k === "doa")) part("alive", `Arrived ${al} Alive + ${dd} Dead Of ${sq}`);
+      if (has(o.arrived) && dateBad(o.arrived)) part("arrived", `Arrived ${show(o.arrived)}`);
+    }
   } else if (list === "supplies") {
     if (has(o.qty) && (neg(o.qty) || (typeof o.qty === "number" && !(o.qty <= 100000)))) bad("qty", `On Hand ${show(o.qty)}`);
     if (has(o.low) && (neg(o.low) || (typeof o.low === "number" && !(o.low <= 100000)))) bad("low", `Low At ${show(o.low)}`);
@@ -464,10 +509,11 @@ const restoreJunk = (list, d, today = todayStr()) => {
 // a bin with its bad values left out (restoreJunk's keys; "every.mist" drops one schedule, "tgt.t" the range only)
 const restoreFix = (d, junk) => {
   const n = { ...d };
-  for (const { k } of junk) {
+  for (const { k, to } of junk) {
+    if (k === "event" && to) { n.event = to; continue; }
     const [a, b] = k.split(".");
     if (b && n[a] && typeof n[a] === "object") { n[a] = { ...n[a] }; delete n[a][b]; if (!Object.keys(n[a]).length) delete n[a]; }
-    else { delete n[a]; if (a === "count") { delete n.countNote; delete n.countBase; } }
+    else { delete n[a]; if (a === "count") { delete n.countNote; delete n.countBase; } if (a === "alive" || (a === "doa" && evOf(n.event) === "Bought")) { delete n.alive; delete n.doa; } }
   }
   return n;
 };
@@ -671,7 +717,7 @@ const MAINT_WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // "Mon, Fri · Closest" (or "Off")
 const maintLabel = (set) => { const s = maintNorm(set); return maintOn(s) ? `${s.days.map((d) => MAINT_WD[d - 1]).join(", ")} · ${s.mode[0].toUpperCase()}${s.mode.slice(1)}` : "Off"; };
 
-const api = { binNameErr, restoreJunk, restoreFix, everyOf, schedEvery, SCHED_DEF, tgtRange, moistOf, MOISTS, quarOf, badComma, moneyErr, moneyNum, priceOf, qtyOf, wholeNum, wholeErr, isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
+const api = { LOG_EVENTS, evOf, binNameErr, restoreJunk, restoreFix, everyOf, schedEvery, SCHED_DEF, tgtRange, moistOf, MOISTS, quarOf, badComma, moneyErr, moneyNum, priceOf, qtyOf, wholeNum, wholeErr, isMixed, mixedKinds, twoLines, twoNames, baseName, nameLine, speciesPart, lineKey, sciOf, nameWords, PLAIN_WORDS, ownWords, buyCheck, splitNameCheck, binKey, sameLine, dupRename, nameFold, countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId, isoLog, evSk, maintNorm, maintOn, maintSnap, maintGap, maintLabel, maintLands, maintLandsTxt, MAINT_WD };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 if (root) root.IsopodLogic = api;
 })(typeof window !== "undefined" ? window : null);

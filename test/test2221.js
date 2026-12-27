@@ -61,7 +61,7 @@ const { boot, tick, check, done } = require("./iso-boot");
   const moneyNet = () => { const m = C._model().money; const In = m.sales.reduce((t, x) => t + (+x.price || 0), 0), fees = m.sales.reduce((t, x) => t + (+x.fee || 0), 0); return In - fees; };
   const before = moneyNet();
   await a.click('[data-isosaleform="doa"]');
-  check(a.$("#sd_dead").value === "10", "How Many Dead starts at the sale's count");
+  check(a.$("#sd_dead").value === "" && /10/.test(a.$("#sd_dead").placeholder), "How Many Dead starts empty, the sale's count as a hint (R7)");
   a.type("#sd_dead", "11"); await a.click("#sd_doago", 100); check(/Only 10 Were In This Sale/.test(a.toast()), "more dead than sold is refused");
   a.type("#sd_dead", "3"); a.type("#sd_ref", "80"); await a.click("#sd_doago", 100); check(/Can't Be More Than The Sale/.test(a.toast()), "a refund over the sale is refused");
   a.type("#sd_ref", "18"); a.type("#sd_dnote", "Photo sent, cold box"); await a.click("#sd_doago", 300);
