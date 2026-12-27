@@ -30,7 +30,7 @@ You're testing the Siphon fish-tank app in the repo StephenEvans0906/ha-animal-r
 
 ## Claude's side (standing rule from Stephen, 26 Dec 2026)
 
-Whenever it becomes Duet's turn (a fix build is green and a queue item moves from ⏸ to ready, or a new item is queued), Claude tells Stephen right away: in chat, and by phone ping (`notify.mobile_app_stephen_s_phone`, title "🛠️ Workshop: needs you", message "Duet's turn: tell Duet You're up", data channel "Workshop" and tag "workshop"; 10 PM–7 AM channel "Workshop Quiet" and importance low). This ping is on top of the usual Workshop ping limits. Claude never schedules reminders or polls for Duet's reports; Stephen says "You're up" to Claude when Duet is done.
+Whenever it becomes Duet's turn (a fix build is green and a queue item moves from ⏸ to ready, or a new item is queued), Claude tells Stephen right away: in chat, and by phone ping (`notify.mobile_app_stephen_s_phone`, title "🛠️ Workshop: needs you", message "Duet's turn: tell Duet You're up", data channel "Workshop" and tag "workshop", at any hour: no quiet channel, Stephen's call on 26 Dec 2026: "If I'm up, I'll do it. If not whatever."). This ping is on top of the usual Workshop ping limits. Claude never schedules reminders or polls for Duet's reports; Stephen says "You're up" to Claude when Duet is done.
 
 ## Queue
 
