@@ -1707,8 +1707,9 @@ class RoomCardBase extends HTMLElement {
         }
         continue;
       }
-      // a select left on what it showed keeps the saved value as it is (or its absence)
-      if (kind === "select" && v === String(this._editShown(k, old))) continue;
+      // a select left on what it showed keeps the saved value as it is (or its absence); both sides trimmed (R10: a stored
+      // " Sold " or "Dairy Cow " shows as its own option, and its trimmed box is no change)
+      if (kind === "select" && v === String(this._editShown(k, old)).trim()) continue;
       if (v === "") { delete d[k]; continue; }
       if (kind === "num" && this._rules()) {
         // a value left exactly as it was shown is kept as saved (older entries may not fit today's rules)
