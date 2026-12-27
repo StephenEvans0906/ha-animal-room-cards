@@ -23,7 +23,7 @@
   // the species a bin belongs to, for grouping: the name without its number and without a "(Line …)" part
   const speciesOf = (name) => baseOf(name).replace(/\s*\([^)]*\)\s*$/, "").trim() || String(name || "");
   const countOf = (b) => { try { return L().binCount ? L().binCount(b._d || parse(b.description)) : { n: null, text: "" }; } catch (e) { return { n: null, text: "" }; } };
-  const wholeNum = (t) => (/^\d+$/.test(String(t).trim()) ? +String(t).trim() : NaN);
+  const wholeNum = (t) => (L().wholeNum ? L().wholeNum(t) : /^\d+$/.test(String(t).trim()) ? +String(t).trim() : NaN); // (the shared reader)
   // the next free numbers for "base #n": after the highest number already used, never reusing a name (archived ones too)
   function nextNames(card, base, n) {
     const all = card._items(I_BINS).map((x) => String(x.summary || ""));
@@ -227,7 +227,7 @@
     if (c.n != null && q > c.n) { card._refuse(`Only ${fmtN(c.n)} In ${b.summary}`); return; }
     let price = "";
     // (the shared money rule: "1,250" is thousands, "1,5" is refused, never read as 15)
-    if (why === "Sold" && f.price) { const e = L().moneyErr ? L().moneyErr(f.price, "Price") : ""; if (e && !/Must Be A Number$/.test(e)) { card._refuse(e); return; } const p = String(f.price).trim().replace(/^\$\s*/, "").replace(/,/g, ""); if (!/^\d+(\.\d{1,2})?$/.test(p)) { card._refuse("Price Must Be An Amount Like 35 Or 12.50"); return; } price = p; }
+    if (why === "Sold" && f.price) { const e = L().moneyErr ? L().moneyErr(f.price, "Price") : ""; if (e && !/Must Be A Number$/.test(e)) { card._refuse(e); return; } const p = L().moneyNum(f.price); if (!/^\d+(\.\d{1,2})?$/.test(p)) { card._refuse("Price Must Be An Amount Like 35 Or 12.50"); return; } price = p; }
     const note = [why === "Culled" ? "Culled" : why === "Died" ? "" : "", f.note || ""].filter(Boolean).join(" · ");
     const data = why === "Sold" ? { species: b.summary, event: "Sold", quantity: q, cat: "Isopods", ...(price ? { price } : {}), ...(f.who ? { buyer: f.who } : {}), ...(f.note ? { note: f.note } : {}) }
       : why === "Gave Away" ? { species: b.summary, event: "Traded", quantity: q, cat: "Isopods", ...(f.who ? { buyer: f.who } : {}), note: ["Gave Away", f.note || ""].filter(Boolean).join(" · ") }

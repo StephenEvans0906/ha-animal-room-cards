@@ -144,7 +144,7 @@
     if (!it || !p) return wrap("isosaled", "Sale", `<div class="note">⚠️ That Sale Isn't Here Any More</div>`);
     const d = parse(it.description), sh = d.ship, doa = d.doa, f = s.isoSaleForm || "";
     const kv = (k, v) => (v ? `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>` : "");
-    const facts = [kv("Date", p.date ? pretty(p.date) : ""), kv("Bin", p.species || "General"), kv("What", p.what || ""), kv(p.event === "Traded" ? "Traded" : "Sold", p.qty ? fmtN(p.qty) : ""), kv("Total", saleWord(p)), kv(p.event === "Traded" ? "Traded With" : "Buyer", p.buyer || ""), kv("Platform", d.platform || ""), kv("Fees", +d.fee ? money(+d.fee) : "")].join("");
+    const facts = [kv("Date", p.date ? pretty(p.date) : ""), kv("Bin", p.species || "General"), kv("What", p.what || ""), kv(p.event === "Traded" ? "Traded" : "Sold", p.qty ? fmtN(p.qty) : ""), kv("Total", saleWord(p)), kv(p.event === "Traded" ? "Traded With" : "Buyer", p.buyer || ""), kv("Platform", d.platform || ""), kv("Fees", W.IsopodLogic.priceOf(d.fee) ? money(W.IsopodLogic.priceOf(d.fee)) : "")].join("");
     const shipBlock = f === "ship" ? `<div class="row2"><label>Ship Date<input id="sd_date" type="date" value="${esc((sh && sh.date) || p.date || today())}"></label><label>Heat Or Cold Pack<select id="sd_pack"><option value="">No Pack</option><option value="heat" ${sh && sh.pack === "heat" ? "selected" : ""}>🔥 Heat Pack</option><option value="cold" ${sh && sh.pack === "cold" ? "selected" : ""}>❄️ Cold Pack</option></select></label></div>
         <div class="row2"><label>Carrier<input id="sd_car" maxlength="40" autocomplete="off" list="sd_carl" placeholder="USPS, UPS, FedEx" value="${esc((sh && sh.carrier) || "")}"></label><label>Tracking (Optional)<input id="sd_trk" maxlength="60" autocomplete="off" value="${esc((sh && sh.track) || "")}"></label></div>
         <datalist id="sd_carl"><option value="USPS"></option><option value="UPS"></option><option value="FedEx"></option></datalist>
@@ -154,7 +154,7 @@
     const doaBlock = f === "doa" ? `<div class="row2"><label>How Many Arrived Dead<input id="sd_dead" inputmode="numeric" autocomplete="off" value="${esc(doa && doa.n != null ? doa.n : p.qty || "")}"></label><label>Refund $ (Optional)<input id="sd_ref" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(doa && doa.refund ? doa.refund : "")}"></label></div>
         <label>Note (Optional)<input id="sd_dnote" maxlength="200" autocomplete="off" placeholder="Photo sent, box was cold, reshipped" value="${esc((doa && doa.note) || "")}"></label>
         <div class="iso-btns"><button class="iso-btn" data-isosaleform="">Cancel</button><button class="iso-btn gold" id="sd_doago">💾 Save DOA Report</button></div>`
-      : doa ? `${kv("Reported", doa.date ? pretty(doa.date) : "")}${kv("Arrived Dead", doa.n != null ? `${fmtN(doa.n)}${p.qty ? ` Of ${fmtN(p.qty)}` : ""}` : "")}${kv("Refunded", +doa.refund ? `${money(+doa.refund)} (In Money With Fees)` : "")}${doa.note ? `<div class="notes">${esc(doa.note)}</div>` : ""}<div class="iso-btns"><button class="iso-btn" data-isosaleform="doa">✏️ Change</button><button class="iso-btn" id="sd_doadel">🗑️ Remove DOA Report</button></div>`
+      : doa ? `${kv("Reported", doa.date ? pretty(doa.date) : "")}${kv("Arrived Dead", doa.n != null ? `${fmtN(doa.n)}${p.qty ? ` Of ${fmtN(p.qty)}` : ""}` : "")}${kv("Refunded", W.IsopodLogic.priceOf(doa.refund) ? `${money(W.IsopodLogic.priceOf(doa.refund))} (In Money With Fees)` : "")}${doa.note ? `<div class="notes">${esc(doa.note)}</div>` : ""}<div class="iso-btns"><button class="iso-btn" data-isosaleform="doa">✏️ Change</button><button class="iso-btn" id="sd_doadel">🗑️ Remove DOA Report</button></div>`
       : `<div class="iso-btns"><button class="iso-btn" data-isosaleform="doa">☠️ Buyer Reports DOA</button></div>`;
     const body = `${facts}<div class="sect2">📦 Shipping</div>${shipBlock}<div class="sect2">Arrival</div>${doaBlock}
       ${p.buyer ? `<div class="iso-btns" style="margin-top:12px"><button class="iso-btn" data-isobuyer="${esc(keyOf(p.buyer))}">📒 ${esc(p.buyer)}'s Page</button></div>` : ""}`;
@@ -179,10 +179,9 @@
     return [...by.values()].filter((x) => x.counted).map((x) => {
       // the price and size the keeper set for the line (a bin's `sell`), else 10 ct and no price ("Ask"): never what one
       // buyer paid, which is between them (Duet D7 #3)
-      const size = Math.round(+((x.sell && x.sell.size) || 10)) || 10;
-      const price = x.sell && +x.sell.price > 0 ? +x.sell.price : null;
-      const keep = Math.max(KEEP, size);
-      const ready = x.bins.reduce((a, b) => { const cn = B().countOf ? B().countOf(b) : { n: null }; return a + (cn.n != null ? Math.floor(Math.max(0, cn.n - keep) / size) : 0); }, 0);
+      const LG = W.IsopodLogic, size = (x.sell && LG.qtyOf(x.sell.size)) || 10;
+      const price = x.sell && LG.priceOf(x.sell.price) > 0 ? LG.priceOf(x.sell.price) : null;
+      const keep = Math.max(KEEP, size), ready = readyFor(x.bins, size);
       return { line: x.line, bins: x.bins, n: x.n, size, price, ready, keep, springtail: x.springtail, quarantine: x.quarantine };
     }).sort((a, b) => b.ready - a.ready || a.line.localeCompare(b.line));
   }
@@ -205,13 +204,16 @@
     }
     return "";
   }
+  // how many starters a line's bins can spare at this starter size (each bin keeps KEEP, or a starter's worth, to breed)
+  const readyFor = (bins, size) => { const keep = Math.max(KEEP, size); return bins.reduce((a, b) => { const cn = B().countOf ? B().countOf(b) : { n: null }; return a + (cn.n != null ? Math.floor(Math.max(0, cn.n - keep) / size) : 0); }, 0); };
   // what's typed in the sheet, over the defaults
   function rowsNow(card, c) {
     const s = card._state, o = (s.isoAvail && s.isoAvail.rows) || {};
     return lines(card, c).map((x) => {
       const t = o[x.line] || {}, rd = (k) => avRead(k, t[k]).v;
       const size = t.size != null && t.size !== "" ? rd("size") : x.size, price = t.price != null ? (t.price === "" ? null : rd("price")) : x.price;
-      const ready = t.ready != null && t.ready !== "" ? rd("ready") : x.ready;
+      // (Ready follows the Starter Size until the keeper types a Ready of their own: D9, competing boxes)
+      const sz0 = size > 0 ? size : x.size, ready = t.ready != null && t.ready !== "" ? rd("ready") : sz0 !== x.size ? readyFor(x.bins, sz0) : x.ready;
       const on = t.on != null ? !!t.on : x.ready > 0 && !x.quarantine;
       return { ...x, size: size > 0 ? size : x.size, price: price > 0 ? price : null, ready: ready != null && ready >= 0 ? ready : 0, on, typed: t };
     });
@@ -267,7 +269,7 @@
     for (const x of rowsNow(card, c).filter((r) => r.on)) {
       for (const b of x.bins) {
         const cur = (b._d && b._d.sell) || {}, want = { size: x.size, ...(x.price ? { price: x.price } : {}) };
-        if (+cur.size === want.size && (+cur.price || 0) === (want.price || 0)) continue;
+        const LG = W.IsopodLogic; if (LG.qtyOf(cur.size) === want.size && (LG.priceOf(cur.price) || 0) === (want.price || 0)) continue;
         try {
           const items = (await card._fresh(I_BINS)) || card._items(I_BINS), it = items.find((y) => y.uid === b.uid); if (!it) continue;
           await card._hass.callService("todo", "update_item", { entity_id: I_BINS, item: it.uid, description: JSON.stringify(card._stamp(I_BINS, { ...parse(it.description), sell: want })) });
@@ -351,7 +353,7 @@
       const g = (id) => str((r.getElementById(id) || {}).value), what = wantName(card, g("bb_what")), nT = g("bb_n");
       if (!what) { card._refuse("Type The Line Or Species They Want"); return; }
       if (nT && commaBad(nT)) { card._refuse("How Many: Use A Period For Decimals (3.5)"); return; }
-      const nC = nT.replace(/^(\d{1,3})((?:,\d{3})+)$/, (m0, a, b) => a + b.replace(/,/g, "")), n = nT ? (/^\d+$/.test(nC) ? +nC : NaN) : 0; if (nT && !(n > 0 && n <= 100000)) { card._refuse("How Many Must Be A Whole Number From 1 To 100,000"); return; }
+      const n = nT ? W.IsopodLogic.wholeNum(nT) : 0; if (nT && !(n > 0 && n <= 100000)) { card._refuse("How Many Must Be A Whole Number From 1 To 100,000"); return; }
       const x = people(card, c0(card)).find((p) => p.key === s.isoBuyer); if (!x) return;
       const bk = book(), cur = bk.b[x.key] || { name: x.name, wants: [] };
       if ((cur.wants || []).length >= MAX_WANTS) { card._refuse(`Up To ${MAX_WANTS} On One Buyer's Waitlist`); return; }
@@ -383,30 +385,37 @@
     r.getElementById("sd_doago")?.addEventListener("click", () => {
       const it = saleItem(card, s.isoSaleUid), d = it ? parse(it.description) : {}, g = (id) => str((r.getElementById(id) || {}).value);
       if (commaBad(g("sd_dead"))) { card._refuse("Arrived Dead: Use A Period For Decimals (3.5)"); return; }
-      const dT = g("sd_dead").replace(/^(\d{1,3})((?:,\d{3})+)$/, (m0, a, b) => a + b.replace(/,/g, "")), n = dT === "" ? null : /^\d+$/.test(dT) ? +dT : NaN;
+      const LG = W.IsopodLogic, dT = g("sd_dead"), n = dT === "" ? null : LG.wholeNum(dT), dq = LG.qtyOf(d.qty), dp = LG.priceOf(d.price) || 0;
       const refE = g("sd_ref") && W.IsopodLogic && W.IsopodLogic.moneyErr ? W.IsopodLogic.moneyErr(g("sd_ref"), "Refund") : ""; if (refE) { card._refuse(refE); return; }
-      const refT = g("sd_ref").replace("$", "").replace(/,/g, ""), ref = refT === "" ? 0 : +refT;
+      const refT = LG.moneyNum(g("sd_ref")), ref = refT === "" ? 0 : +refT;
       if (dT !== "" && !(n >= 0)) { card._refuse("Arrived Dead Must Be A Whole Number"); return; }
       if (n == null || !(n >= 0)) { card._refuse("Type How Many Arrived Dead (0 If None)"); return; }
-      if (d.qty && n > +d.qty) { card._refuse(`Only ${fmtN(+d.qty)} Were In This Sale`); return; }
+      if (dq != null && n > dq) { card._refuse(`Only ${fmtN(dq)} Were In This Sale`); return; }
       if (!(ref >= 0) || !isFinite(ref)) { card._refuse("Refund Must Be A Number"); return; }
-      if (ref > (+d.price || 0) && +d.price > 0) { card._refuse(`The Refund Can't Be More Than The Sale (${money(+d.price)})`); return; }
+      if (ref > dp && dp > 0) { card._refuse(`The Refund Can't Be More Than The Sale (${money(dp)})`); return; }
       const doa = { date: today(), n, ...(ref > 0 ? { refund: Math.round(ref * 100) / 100 } : {}), ...(g("sd_dnote") ? { note: g("sd_dnote").slice(0, 200) } : {}) };
       // (a trade, a gift or a sale with no price has nothing to check a refund against: it may be real, so it's kept, and the
       // toast says plainly that it counts as Spent, Duet D2 L2)
-      const refTxt = ref > 0 ? (+d.price > 0 ? ` · ${money(ref)} Refund In Money` : ` · ${money(ref)} Refund Counts As Spent In Money: No Price Was Logged`) : "";
+      const refTxt = ref > 0 ? (dp > 0 ? ` · ${money(ref)} Refund In Money` : ` · ${money(ref)} Refund Counts As Spent In Money: No Price Was Logged`) : "";
       patch(card, s.isoSaleUid, { doa }, `☠️ DOA Report Saved: ${fmtN(n)} Arrived Dead${refTxt}`);
     });
     r.getElementById("sd_doadel")?.addEventListener("click", () => patch(card, s.isoSaleUid, { doa: null }, "✅ DOA Report Removed"));
     // Available List: typing changes the preview only (no redraw while typing)
     const c = c0(card);
+    // a Ready the keeper typed is theirs; typing a new Starter Size clears it, so Ready is worked out again (and shown)
+    const typedR = new Set((s.isoAvail && s.isoAvail.readyTyped) || []);
     const keepAv = () => {
       const rows = lines(card, c), o = Object.create(null);
-      rows.forEach((x, i) => { const v = (sel) => (r.querySelector(sel) ? r.querySelector(sel).value : null); const on = r.querySelector(`[data-avon="${i}"]`); o[x.line] = { on: on ? on.checked : undefined, size: v(`[data-avsize="${i}"]`), price: v(`[data-avprice="${i}"]`), ready: v(`[data-avready="${i}"]`) }; });
-      s.isoAvail = { ...(s.isoAvail || {}), rows: o, title: (r.getElementById("av_title") || {}).value };
+      rows.forEach((x, i) => { const v = (sel) => (r.querySelector(sel) ? r.querySelector(sel).value : null); const on = r.querySelector(`[data-avon="${i}"]`); o[x.line] = { on: on ? on.checked : undefined, size: v(`[data-avsize="${i}"]`), price: v(`[data-avprice="${i}"]`), ready: typedR.has(x.line) ? v(`[data-avready="${i}"]`) : undefined }; });
+      s.isoAvail = { ...(s.isoAvail || {}), rows: o, readyTyped: [...typedR], title: (r.getElementById("av_title") || {}).value };
       const pre = r.getElementById("isoavtext"); if (pre) pre.textContent = availText(card, c) || "Nothing ready to list: turn a line on and give it a Ready number.";
     };
     if (s.isoTool === "avail") {
+      r.querySelectorAll("[data-avready]").forEach((el) => el.addEventListener("input", () => { const x = lines(card, c)[+el.dataset.avready]; if (x) typedR.add(x.line); }));
+      r.querySelectorAll("[data-avsize]").forEach((el) => el.addEventListener("input", () => {
+        const i = +el.dataset.avsize, x = lines(card, c)[i]; if (!x) return; typedR.delete(x.line); keepAv();
+        const rb = r.querySelector(`[data-avready="${i}"]`), now = rowsNow(card, c)[i]; if (rb && now) rb.value = String(now.ready);
+      }));
       r.querySelectorAll("[data-avsize], [data-avprice], [data-avready], #av_title").forEach((el) => { el.addEventListener("input", keepAv); el.addEventListener("change", () => { keepAv(); card._render(); }); });
       r.querySelectorAll("[data-avon]").forEach((el) => el.addEventListener("change", () => { keepAv(); card._render(); }));
       r.getElementById("av_copy")?.addEventListener("click", async () => {
