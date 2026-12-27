@@ -116,6 +116,7 @@ h2 { font-size:20px; font-weight:700; letter-spacing:0; text-transform:none; col
 .sh { display:flex; align-items:center; gap:12px; } .sh h2 { flex:1; font-size:26px; } .sheet .sx { width:44px; min-height:44px; padding:0; background:none; font-size:20px; color:var(--muted); }
 .sv { display:grid; grid-template-columns:64px 1fr 64px; align-items:center; text-align:center; } .sv b { grid-column:2; font-family:var(--hf,inherit); font-size:72px; font-weight:var(--hw,800); line-height:1; letter-spacing:-.03em; color:var(--acc); } .sv .so { box-sizing:border-box; width:64px; height:64px; min-height:0; padding:0; font-size:30px; border-radius:50%; touch-action:manipulation; user-select:none; -webkit-user-select:none; } .sl { text-align:center; color:var(--muted); }
 .sm { height:min(46vh,480px); overflow:hidden; border-radius:14px; } .sm img { width:100%; height:100%; object-fit:contain; display:block; }
+.pl { display:block; width:100%; height:clamp(260px,calc(86vh - 304px),640px); --wall:color-mix(in srgb,var(--muted) 80%,var(--surface)); } .pl text { font-size:52px; font-weight:700; fill:var(--text); text-anchor:middle; pointer-events:none; } .rp { fill:var(--in); stroke:var(--wall); stroke-width:10; cursor:pointer; outline:0; -webkit-tap-highlight-color:transparent; } .rp.on { fill:var(--acc); } .rp:focus-visible { stroke:var(--text); } .pl text.on { fill:var(--bg); } .pl text.no { fill:var(--muted); } .pl .gap { stroke:var(--in); stroke-width:13; } .pl .fx { fill:color-mix(in srgb,var(--muted) 22%,var(--in)); } .pl .out { fill:none; stroke:var(--wall); stroke-width:16; } .pl .gap, .pl .fx, .pl .out, .pl .bot { pointer-events:none; } .pl .bot { fill:var(--good); stroke:var(--bg); stroke-width:6; }
 .sg { display:grid; grid-template-columns:repeat(var(--n,3),minmax(0,1fr)); gap:8px; } .sheet .so.on, .sheet button.on { background:var(--acc); color:var(--bg); } .so ha-icon { --mdc-icon-size:22px; }
 .sheet input[type=range] { width:100%; height:44px; margin:0; accent-color:var(--acc); cursor:pointer; } .sheet .lk { background:none; color:var(--acc); min-height:44px; }
 :host([data-look=ember]) { --bg:#1b1512; --surface:#261d18; --in:#32271f; --line:#3f322b; --text:#f3e9de; --muted:#b8a493; --acc:#e8915f; --good:#a3c087; --warn:#ecb35f; --bad:#f28673; --on:#f3cf7c; --info:#9dbbd0; --stageink:#f3e9de; color-scheme:dark;
@@ -193,6 +194,7 @@ const define = (Base) => {
       if (config.look === "ember") { this.dataset.look = "ember"; loadSerif(); } else delete this.dataset.look;
       this.toggleAttribute("data-wide", Boolean(config.wide));
       this._sheet = null;
+      this._picked = new Set();
       this._entities = [...new Set([...this._entities, "sun.sun", ...(((config.scene || {}).windows) || []), (config.scene || {}).car, ...Object.values(config.sheets || {}).map((x) => x && x.map && x.map.entity)].filter(Boolean))];
     }
 
@@ -217,6 +219,7 @@ const define = (Base) => {
       if (tap && tap.action === "sheet") {
         this._sheet = tap.light ? { light: tap.light, name: tap.name } : tap.pkg ? { pkg: tap.pkg, list: tap.list, title: "Package" } : tap.sheet === "" ? { title: "Needs You", need: true } : (this._config.sheets || {})[tap.sheet] || null;
         this._sliding = false;
+        this._picked.clear();
         this._want = null;
         this._drawn = false;
         return void this._requestRender(true);
@@ -226,6 +229,25 @@ const define = (Base) => {
       super._executeTap(tap);
     }
     _closeSheet() { this._sheet = null; this._sliding = false; this._sheetEl.innerHTML = ""; this._behind(false); }
+    // plan: a floor plan drawn from the config (this file is public, so no home's layout belongs in it). Taps pick rooms; the button under it sends them.
+    // { view, rooms: [{ name, clean, text: [lines], at, points }], gaps, fixtures, outline, words, dock, here_t, home_t, go_t, service, all: { name, tap } }
+    _planBody(p) {
+      const low = (x) => String(x || "").toLowerCase().trim(), pts = (l) => l.map((q) => q.join(",")).join(" "), can = this._truthy(p.go_t), rooms = p.rooms || [];
+      if (!can) this._picked.clear();
+      const on = (r) => this._picked.has(r.clean), redraw = () => this._requestRender(true);
+      const word = (t, at, cls) => t.map((l, i) => `<text class="${cls}" x="${at[0]}" y="${at[1] + 18 + (i - (t.length - 1) / 2) * 58}">${esc(l)}</text>`).join("");
+      const pick = (r) => () => { if (!r.clean) return this._toast(`${r.name} Isn't Mapped Yet`); if (!can) return this._toast("Pause It First"); if (on(r)) this._picked.delete(r.clean); else this._picked.add(r.clean); redraw(); };
+      const here = p.here_t && low(this._tv(p.here_t)), inRoom = here && rooms.find((r) => low(r.clean) === here), bot = p.home_t && this._truthy(p.home_t) ? p.dock : inRoom ? inRoom.dot || [inRoom.at[0], inRoom.at[1] + 75] : null;
+      const svg = `<svg class="pl" viewBox="${p.view.join(" ")}" role="group" aria-label="Floor Plan">${rooms.map((r) => `<polygon class="rp${on(r) ? " on" : ""}" points="${pts(r.points)}" aria-label="${esc(r.name)}" aria-pressed="${on(r)}"${this._regAction(null, null, pick(r))}/>`).join("")}` +
+        `${(p.gaps || []).map(([a, b]) => `<path class="gap" d="M${a.join(" ")}L${b.join(" ")}"/>`).join("")}${(p.fixtures || []).map((f) => `<polygon class="fx" points="${pts(f)}"/>`).join("")}${p.outline ? `<polygon class="out" points="${pts(p.outline)}"/>` : ""}` +
+        `${rooms.map((r) => word(r.text || [r.name], r.at, on(r) ? "on" : r.clean ? "" : "no")).join("")}${(p.words || []).map((x) => word(x.text, x.at, "no")).join("")}${bot ? `<circle class="bot" cx="${bot[0]}" cy="${bot[1]}" r="24"/>` : ""}</svg>`;
+      if (!can) return svg;
+      // Right after a send the button rests, so a double tap can't start the whole house
+      if (this._planRest) return `${svg}<div class="so">Sent</div>`;
+      const names = rooms.filter(on).map((r) => r.clean), tap = names.length ? { action: "perform", service: p.service, data: { room: names.join(", ") }, toast: `${names.length > 2 ? `${names.length} Rooms` : names.join(" + ")} Sent` } : p.all.tap;
+      const send = () => { this._picked.clear(); this._planRest = setTimeout(() => { this._planRest = null; redraw(); }, 5000); this._executeTap(tap); redraw(); };
+      return `${svg}<div class="so on"${this._regAction(null, null, send)}>${esc(names.length ? `Clean ${names.length > 2 ? `${names.length} Rooms` : names.join(" + ")}` : p.all.name)}</div>`;
+    }
     // Up and down for a thermostat: the number moves at once, and only where it stops is sent
     _dialNow(d) {
       const st = this._st(d.entity), v = st && st.attributes && st.attributes.temperature, t = this._turned;
@@ -303,9 +325,9 @@ const define = (Base) => {
         // map: { entity: "image.x", zoom: 1.2 } shows a picture; its time is in the address so a new one loads
         const m = c.map && this._st(c.map.entity), pic = m && m.state !== "unavailable" && m.attributes && m.attributes.entity_picture;
         const map = pic ? `<div class="sm"><img src="${esc(`${pic}${pic.includes("?") ? "&" : "?"}at=${encodeURIComponent(m.state)}`)}" alt="${esc(c.map.name || c.title || "")}" style="transform:scale(${Number(c.map.zoom) || 1})"></div>` : "";
-        body = `${c.big_t ? `<div class="sv">${step(by(-1), "−", "Down")}<b class="num">${esc(now && now.wait ? `${now.v}°` : this._tv(c.big_t))}</b>${step(by(1), "+", "Up")}</div>` : ""}${c.line_t ? `<div class="sl">${esc(now && now.wait ? "Setting…" : this._tv(c.line_t))}</div>` : ""}${map}${c.lines_t ? `<div class="sr">${lines(this._tv(c.lines_t)) || `<div>${esc(c.empty || "Nothing Here")}</div>`}</div>` : ""}${items.length ? `<div class="sg" style="--n:${Math.min(3, items.length === 4 ? 2 : items.length)}">${items.map((i) => btn(i)).join("")}</div>` : ""}${chips.length ? `<div class="meta" style="justify-content:center">${chips.join("")}</div>` : ""}${c.link ? btn({ name: c.link.name, tap: { action: "navigate", path: c.link.path } }, "lk") : ""}`;
+        body = `${c.big_t ? `<div class="sv">${step(by(-1), "−", "Down")}<b class="num">${esc(now && now.wait ? `${now.v}°` : this._tv(c.big_t))}</b>${step(by(1), "+", "Up")}</div>` : ""}${c.line_t ? `<div class="sl">${esc(now && now.wait ? "Setting…" : this._tv(c.line_t))}</div>` : ""}${map}${c.plan ? this._planBody(c.plan) : ""}${c.lines_t ? `<div class="sr">${lines(this._tv(c.lines_t)) || `<div>${esc(c.empty || "Nothing Here")}</div>`}</div>` : ""}${items.length ? `<div class="sg" style="--n:${Math.min(3, items.length === 4 ? 2 : items.length)}">${items.map((i) => btn(i)).join("")}</div>` : ""}${chips.length ? `<div class="meta" style="justify-content:center">${chips.join("")}</div>` : ""}${c.link ? btn({ name: c.link.name, tap: { action: "navigate", path: c.link.path } }, "lk") : ""}`;
       }
-      const title = c.light ? c.name : c.title, had = el.contains(this.shadowRoot.activeElement) ? [...el.querySelectorAll("button,.so,input")].indexOf(this.shadowRoot.activeElement) : -1;
+      const title = c.light ? c.name : c.title, had = el.contains(this.shadowRoot.activeElement) ? [...el.querySelectorAll("button,.so,.rp,input")].indexOf(this.shadowRoot.activeElement) : -1;
       // Nothing changed: leave the buttons alone, or a tap that is under way gets lost
       if (this._drawn && this._bodyWas === body) return;
       this._bodyWas = body;
@@ -315,7 +337,7 @@ const define = (Base) => {
         this._behind(true);
         el.querySelector(".sheet").focus({ preventScroll: true });
       }
-      const back = had > 0 ? el.querySelectorAll("button,.so,input")[had] : null;
+      const back = had > 0 ? el.querySelectorAll("button,.so,.rp,input")[had] : null;
       if (back) back.focus({ preventScroll: true });
     }
 
