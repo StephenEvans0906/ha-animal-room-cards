@@ -93,8 +93,8 @@ const lg = (tankId, type, date, x = {}) => { n++; return rec(`${date} · ${type}
     assert.ok(ds.find((x) => x.date === addD(T, 1)).text.includes("1 Dose Due"), "dose due day 6: " + J(ds));
     assert.ok(ds.find((x) => x.date === addD(T, 2)).text.includes("1 Test Due"), "test due day 7: " + J(ds));
     await h.open("Gear 20");
-    assert.ok(/Canister.*Never Logged.*Due In 25d/.test(h.modal()), "canister due 30 days after the start");
-    assert.ok(/Easy Green.*Never Logged.*Due In 1d/.test(h.modal()), "dose says when it's due");
+    assert.ok(/Canister.*Due In 25d.*Never Logged/.test(h.modal()), "canister due 30 days after the start");
+    assert.ok(/Easy Green.*Due In 1d.*Never Logged/.test(h.modal()), "dose says when it's due");
   }
   // ---- 9 / 37 / 17: Treatment form's Dosed Today; tile ✅; Finished line ----
   {

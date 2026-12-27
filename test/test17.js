@@ -111,7 +111,7 @@ setTimeout(async () => {
 
     // 1. Move: open t1 (its never-cleaned FX4 says when it's due), click Move, save
     r.querySelector("[data-open='t1']").click(); await tick();
-    assert.ok(/FX4.*Never Logged.*Due In 60d/.test(txt(r.querySelector(".modal"))), "FX4 Never Logged, due 60 days from the start");
+    assert.ok(/FX4.*Due In 60d.*Never Logged/.test(txt(r.querySelector(".modal"))), "FX4 Never Logged, due 60 days from the start");
     r.getElementById("movebtn").click(); await tick();
     const destOpts = [...r.getElementById("mv_dest").options].map((o) => o.value);
     assert.ok(destOpts.includes("hosp-10") && !destOpts.includes("old-tank") && !destOpts.includes("comm-40"), "dest select has other non-archived tanks only");

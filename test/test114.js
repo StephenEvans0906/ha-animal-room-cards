@@ -75,9 +75,9 @@ const change = (h, el, v) => { el.value = v; el.dispatchEvent(new h.w.Event("cha
     await open(h);
     assert.deepStrictEqual(["FX6", "CO2", "Drop Checker", "Root Tabs", "UV Sterilizer"].map((n) => btns(h, n)), [["✓ Cleaned"], ["✓ Checked", "✓ Refilled"], ["✓ Refilled"], ["✓ Replaced"], ["✓ Bulb Changed"]], "words from name and kind");
     assert.deepStrictEqual(btns(h, "Heater"), ["✓ Checked"], "no schedule: still its button (test121), no Due line");
-    assert.ok(/^Cleaned /.test(sq(gearRow(h, "FX6").lastElementChild.textContent)), "Cleaned 21 Days Ago");
-    assert.ok(/^Replaced /.test(sq(gearRow(h, "Root Tabs").lastElementChild.textContent)));
-    assert.ok(/^Checked [^·]+$/.test(sq(gearRow(h, "CO2").lastElementChild.textContent).split("Due")[0].trim()), "CO2: its date as Checked until a Refill is logged");
+    assert.ok(/^Due In 39d ?Cleaned 21d Ago · Every 60 Days/.test(sq(gearRow(h, "FX6").lastElementChild.textContent)), "due first, then Cleaned 21 Days Ago: " + sq(gearRow(h, "FX6").lastElementChild.textContent));
+    assert.ok(/^Overdue \d+d ?Replaced /.test(sq(gearRow(h, "Root Tabs").lastElementChild.textContent)));
+    { const l = sq(gearRow(h, "CO2").lastElementChild.textContent); assert.ok(/^Due In \d+d ?Checked 6d Ago · Every 30 Days/.test(l) && !/Refilled (\d|Today)/.test(l), "CO2: its date as Checked until a Refill is logged: " + l); }
     // Due wording: the piece's word
     assert.ok(h.$("ov").textContent.includes("Root Tabs Replacement Overdue"), sq(h.$("ov").textContent).slice(0, 900));
     // ✓ Refilled on CO2: the entry has the word; the toast and Recent say it; both dates show
@@ -87,13 +87,13 @@ const change = (h, el, v) => { el.value = v; el.dispatchEvent(new h.w.Event("cha
     assert.deepStrictEqual([e.what, e.act, e.date], ["CO2", "Refilled", "2026-12-21"]);
     assert.strictEqual(piece(h, "CO2").last, "2026-12-21", "either button resets the schedule");
     const line = sq(gearRow(h, "CO2").lastElementChild.textContent);
-    assert.ok(/^Checked .+ · Refilled Today/.test(line), line);
+    assert.ok(/^Due In 30d ?Refilled Today · Every 30 Days · Checked 6d Ago/.test(line), line);
     assert.ok([...h.R.querySelectorAll("#ov .logline")].some((x) => /Refilled CO2/.test(x.textContent)), "Recent: Refilled CO2");
     assert.ok(/Last Filter CleanMon, Nov 30 · FX6/.test(sq(h.$("ov").textContent)), "a CO2 refill is not a filter clean");
     // ✓ Checked the same day: its own tap (not swallowed as a double tap of Refilled)
     gearRow(h, "CO2").querySelector('[data-gact="Checked"]').click(); await tick(200);
     assert.strictEqual(h.last(), "✓ Checked CO2");
-    assert.ok(/^Checked Today · Refilled Today/.test(sq(gearRow(h, "CO2").lastElementChild.textContent)));
+    assert.ok(/^Due In 30d ?Checked Today · Every 30 Days · Refilled Today/.test(sq(gearRow(h, "CO2").lastElementChild.textContent)));
   }
   // an older entry without a word: shown with the piece's first word
   {

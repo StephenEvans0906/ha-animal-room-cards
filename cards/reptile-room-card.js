@@ -45,6 +45,8 @@ const R_LINK_ALIASES = { snakey: "gtp", betty: "carpet", loki: "bp_jennie", kyle
 const rSlug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 // "Fed Today", "Fed 3d Ago"; names saved capitalized ("ball python" → "Ball Python"; capitals typed are kept)
 const agoT = (s) => ago(s).replace(/(^|\s)([a-z])/g, (m, sp, c) => sp + c.toUpperCase());
+// Due first: due within this many days shows amber (the same in all three apps)
+const R_DUE_SOON = 3;
 const titleName = (x) => String(x == null ? "" : x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
 // Search: accents and case folded; a query matches when every word of it is found
 const rFold = (x) => String(x == null ? "" : x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -827,8 +829,12 @@ class ReptileRoomCard extends RoomCardBase {
   _lateTxt(late) { return late > 0 ? `Overdue ${late}d` : late === 0 ? "Due Today" : `Due In ${-late}d`; }
   // the popup's Care block: each schedule and gear piece with its last date, when it is due, and a ✓ button
   _careHtml(a) {
-    const rows = (a.careDue || []).map((c) => `<div class="kv care${c.isDue ? " due" : ""}"><span>${c.icon} ${esc(c.name)}<div class="muted small">${c.last ? `${esc(c.done)} ${esc(agoT(c.last))}` : "Not Logged Yet"} · Every ${c.every}d</div></span><span><span class="${c.late > 0 ? "late" : ""}">${esc(this._lateTxt(c.late))}</span> <button class="small" data-care="${esc(c.k)}" aria-label="${esc(c.done)}">✓ ${esc(c.done)}</button></span></div>`)
-      .concat((a.gearList || []).map((g) => `<div class="kv care${g.isDue ? " due" : ""}"><span>💡 ${esc(g.name)}<div class="muted small">${g.last ? `${esc(g.act)} ${esc(agoT(g.last))}` : "No Date Yet"}${g.every ? ` · Every ${g.every}d` : ""}</div></span><span>${g.due ? `<span class="${g.late > 0 ? "late" : ""}">${esc(this._lateTxt(g.late))}</span> ` : ""}<button class="small" data-gear="${g.i}" aria-label="${esc(g.act)}: ${esc(g.name)}">✓ ${esc(g.act)}</button></span></div>`));
+    // Due first (AGENTS.md): the big line is when it is due (Overdue red, Due Today or within 3 days amber), the small line under it
+    // when it was last done and how often; gear with no schedule keeps its last date as the big line
+    const cls = (late) => (late > 0 ? "late" : late >= -R_DUE_SOON ? "warnc" : "");
+    const every = (n) => `Every ${n} ${+n === 1 ? "Day" : "Days"}`;
+    const rows = (a.careDue || []).map((c) => `<div class="kv care${c.isDue ? " due" : ""}"><span>${c.icon} ${esc(c.name)}</span><span><span class="duebig ${cls(c.late)}">${esc(this._lateTxt(c.late))}</span><div class="muted small">${c.last ? `${esc(c.done)} ${esc(agoT(c.last))}` : "Not Logged Yet"} · ${every(c.every)}</div><button class="small" data-care="${esc(c.k)}" aria-label="${esc(c.done)}">✓ ${esc(c.done)}</button></span></div>`)
+      .concat((a.gearList || []).map((g) => `<div class="kv care${g.isDue ? " due" : ""}"><span>💡 ${esc(g.name)}</span><span>${g.due ? `<span class="duebig ${cls(g.late)}">${esc(this._lateTxt(g.late))}</span><div class="muted small">${g.last ? `${esc(g.act)} ${esc(agoT(g.last))}` : "No Date Yet"} · ${every(g.every)}</div>` : `<span class="duebig">${g.last ? `${esc(g.act)} ${esc(agoT(g.last))}` : "No Date Yet"}</span>${g.every ? `<div class="muted small">${every(g.every)}</div>` : ""}`}<button class="small" data-gear="${g.i}" aria-label="${esc(g.act)}: ${esc(g.name)}">✓ ${esc(g.act)}</button></span></div>`));
     return rows.length ? `${this._sect("Care")}${rows.join("")}` : "";
   }
   // log a care entry (or a gear one) for an animal; returns the result
