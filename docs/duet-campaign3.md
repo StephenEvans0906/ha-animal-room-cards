@@ -218,3 +218,10 @@ Test the latest `main`. Re-run every repro from reports/2026-12-27-R7 (all parts
 Check the Due First rows' colors and size by reading the CSS cascade (specificity and order), not only class names, and render with Chromium if it is available.
 Then hunt the four classes again in all three apps and the dashboard cards (competing inputs, two readers for one value, saves that change what wasn't touched, junk that gets through), listing every new case with file and line.
 End with "Release blockers: none" or the list.
+
+## R9
+
+Re-run every R8 repro (all parts and confirm/) on the R8 fix build. Release blockers first: a Corkbark gear piece with Every
+blank must save as No Schedule, and renaming a gear piece must change only its name (Last, kind and note kept). Then hunt
+the four classes again in all three apps and the dashboard cards, the same way as R8. End with the release blockers line.
+Also say, per app, whether you'd call Corkbark and Leaflitter release ready for a Google Play closed test.
