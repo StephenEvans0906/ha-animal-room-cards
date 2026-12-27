@@ -998,7 +998,10 @@
     if (pl.entries.length) lines.push(`<p>📓 ${esc(IM().countsLine(pl.counts))}</p>${pl.since ? `<p class="small muted">${pl.since === pl.until ? esc(IM().md(pl.since)) : `${esc(IM().md(pl.since))} To ${esc(IM().md(pl.until))}`}</p>` : ""}`);
     if (an.kind === "sensor" && pl.readingsRead) lines.push(`<p class="small muted">${esc(IM().plural(pl.readingsRead, "Reading"))} In The File${pl.thinned ? ": Each Day's Warmest And Coolest Are Kept" : ""}</p>`);
     if (pl.dupes) lines.push(`<p class="small">↩️ ${esc(IM().plural(pl.dupes, "Row"))} Already On This Phone (Skipped)</p>`);
-    if (pl.bad.length) lines.push(`<p class="small warn">⚠️ ${esc(IM().plural(pl.bad.length + (pl.badMore || 0), "Row"))} Skipped</p><ul class="small muted imbad">${pl.bad.slice(0, 10).map((b) => `<li>${esc(b)}</li>`).join("")}${pl.bad.length + (pl.badMore || 0) > 10 ? `<li>…And ${pl.bad.length + (pl.badMore || 0) - 10} More</li>` : ""}</ul>`);
+    // (text cut to fit is imported, so it's listed on its own, not counted as a row skipped: R9 #18)
+    const cutL = pl.bad.filter((b) => /Cut To Fit$/.test(b)), skipL = pl.bad.filter((b) => !/Cut To Fit$/.test(b));
+    if (skipL.length || pl.badMore) lines.push(`<p class="small warn">⚠️ ${esc(IM().plural(skipL.length + (pl.badMore || 0), "Row"))} Skipped</p><ul class="small muted imbad">${skipL.slice(0, 10).map((b) => `<li>${esc(b)}</li>`).join("")}${skipL.length + (pl.badMore || 0) > 10 ? `<li>…And ${skipL.length + (pl.badMore || 0) - 10} More</li>` : ""}</ul>`);
+    if (cutL.length) lines.push(`<p class="small warn">✂️ ${esc(IM().plural(cutL.length, "Value"))} Cut To Fit</p><ul class="small muted imbad">${cutL.slice(0, 10).map((b) => `<li>${esc(b)}</li>`).join("")}${cutL.length > 10 ? `<li>…And ${cutL.length - 10} More</li>` : ""}</ul>`);
     lines.push(`<p class="small muted">Columns Read: ${esc(an.used.join(", "))}${an.unused.length ? ` · Not Used: ${esc(an.unused.slice(0, 8).join(", "))}` : ""}</p>`);
     const total = newA + pl.entries.length;
     return h + `<div class="card">${lines.join("")}</div><div class="hint">Adds to what's on this phone; nothing is replaced. Undo takes it all back out.</div>` + acts(total ? `📥 Import ${total}` : "Nothing New");
@@ -1212,9 +1215,9 @@
         const lastPrey = (s.prey != null ? s.prey : plants && a.lastFeed && a.lastFeed.d.prey) || a.prey || "";
         const dust = s.dust || (FD ? FD.lastDust(a.logs) : "plain");
         const dustRow = !FD ? `<label class="check"><input type="checkbox" id="f_dust"> Dusted (Calcium / Vitamins)</label>` : `<label>Dusting</label><div class="pick" role="group" aria-label="Dusting">${FD.DUST.map(([v, t]) => `<button type="button" data-act="pickdust" data-v="${v}" aria-pressed="${v === dust}">${esc(t)}</button>`).join("")}</div>`;
-        extra = `<label for="f_prey">Food <span class="opt">(Optional)</span></label><div class="pick" role="group" aria-label="Pick A Food">${picks.map((n) => `<button type="button" data-act="pickprey" data-v="${esc(n)}" aria-pressed="${fold(lastPrey) === fold(n)}">${esc(n)}</button>`).join("")}</div><input id="f_prey" value="${esc(lastPrey)}" autocomplete="off" aria-label="Food" placeholder="Or type what you fed">${k === "feed" ? `<div class="row2"><label>How Many <span class="opt">(Optional)</span><input id="f_cnt" inputmode="numeric"></label><div></div></div>${dustRow}` : ""}`;
+        extra = `<label for="f_prey">Food <span class="opt">(Optional)</span></label><div class="pick" role="group" aria-label="Pick A Food">${picks.map((n) => `<button type="button" data-act="pickprey" data-v="${esc(n)}" aria-pressed="${fold(lastPrey) === fold(n)}">${esc(n)}</button>`).join("")}</div><input id="f_prey" value="${esc(lastPrey)}" autocomplete="off" maxlength="80" aria-label="Food" placeholder="Or type what you fed">${k === "feed" ? `<div class="row2"><label>How Many <span class="opt">(Optional)</span><input id="f_cnt" inputmode="numeric"></label><div></div></div>${dustRow}` : ""}`;
       }
-      else if (k === "feed" || k === "refuse") extra = `${model.freezer.length ? `<label>Feeder<select id="f_fz">${fzSel(a && a.freezerItem)}</select></label>` : ""}<div class="row2"><label>Prey <span class="opt">(Optional)</span><input id="f_prey" value="${esc(a ? a.prey : "")}" autocomplete="off"></label><label>Prey Weight (g) <span class="opt">(Optional)</span><input id="f_preyg" inputmode="decimal" value="${esc((() => { const f = a && model.freezer.find((x) => x.id === a.freezerItem); return f && f.grams ? M.fmtG(f.grams) : ""; })())}"></label></div>${model.freezer.length ? `<label class="check"><input type="checkbox" id="f_pull" ${a && a.freezerItem ? "checked" : ""}> Take One Out Of The Freezer Count</label>` : ""}`;
+      else if (k === "feed" || k === "refuse") extra = `${model.freezer.length ? `<label>Feeder<select id="f_fz">${fzSel(a && a.freezerItem)}</select></label>` : ""}<div class="row2"><label>Prey <span class="opt">(Optional)</span><input id="f_prey" value="${esc(a ? a.prey : "")}" autocomplete="off" maxlength="80"></label><label>Prey Weight (g) <span class="opt">(Optional)</span><input id="f_preyg" inputmode="decimal" value="${esc((() => { const f = a && model.freezer.find((x) => x.id === a.freezerItem); return f && f.grams ? M.fmtG(f.grams) : ""; })())}"></label></div>${model.freezer.length ? `<label class="check"><input type="checkbox" id="f_pull" ${a && a.freezerItem ? "checked" : ""}> Take One Out Of The Freezer Count</label>` : ""}`;
       if (k === "reading") { const rr = (key) => a && M.rangeOf(a.tgt, key); const night = s.night != null ? s.night : new Date(now()).getHours() >= 19 || new Date(now()).getHours() < 7; const hum = `<label>Humidity (%) <span class="opt">(Optional)</span><input id="f_rh" inputmode="decimal"></label>`, tmp = `<label>Temp (°F) <span class="opt">(Optional)</span><input id="f_tf" inputmode="decimal"></label>`; extra = `<label>Taken</label><div class="pick" role="group">${[["0", "Day"], ["1", "Night"]].map(([v, t]) => `<button type="button" data-act="pickn" data-v="${v}" aria-pressed="${(v === "1") === night}">${t}</button>`).join("")}</div><div class="row2">${a && a.group === "amphibian" ? hum + tmp : tmp + hum}</div>${a && a.targets.length ? `<div class="hint">Targets: ${esc(a.targets.map((t) => `${t.label} ${fmtRange(t)}`).join(" · "))}</div>` : `<div class="hint">Set targets in Edit to get a warning when a reading is off.</div>`}`; }
       if (k === "weight") extra = `<label>Weight (g)<input id="f_g" inputmode="decimal" autofocus aria-describedby="f_oz"></label><div class="hint" id="f_oz">${a && a.lastW ? `Last: ${esc(M.fmtWeight(a.lastW.g))}` : ""}</div><label>Length (in) <span class="opt">(Optional)</span><input id="f_len" inputmode="decimal"></label>`;
       if (k === "shed") extra = `<label>Shed</label><div class="pick" role="group">${M.QPICK.map((q) => [q, M.QUALITY[q]]).map(([q, t], i) => `<button type="button" data-act="pickq" data-v="${q}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>`;
@@ -1234,7 +1237,7 @@
     }
     if (s.kind === "money") {
       const sale = s.sale;
-      return sh(sale ? "Log A Sale" : "Log A Purchase") + `<label>What<input id="m_what" autocomplete="off" maxlength="120" autofocus value="${esc(s.what || "")}"></label><div class="row2"><label>${sale ? "Price $" : "Cost $"}<input id="m_price" inputmode="decimal" value="${esc(s.price != null ? s.price : "")}"></label><label>How Many <span class="opt">(Optional)</span><input id="m_count" inputmode="numeric"></label></div>${sale ? `<div class="row2"><label>Buyer <span class="opt">(Optional)</span><input id="m_buyer" autocomplete="off"></label><label>Fees $ <span class="opt">(Optional)</span><input id="m_fee" inputmode="decimal"></label></div>` : ""}<label>Category</label><div class="pick" role="group">${(sale ? ["Animal", "Feeders", "Supplies", "Other"] : ["Supplies", "Food", "Enclosure", "Heat / Light", "Vet", "Animal", "Other"]).map((c, i) => `<button type="button" data-act="pickc" data-v="${esc(c)}" aria-pressed="${i === 0}">${esc(c)}</button>`).join("")}</div><label>For <span class="opt">(Optional)</span><select id="m_animal">${animalOpts(s.animalId || "", "General")}</select></label>${sale ? `<div id="m_archwrap">${archBox(s.animalId)}</div>` : ""}<div class="row2"><label>Date<input id="m_date" type="date" value="${td}" max="${td}"></label><div></div></div>${sale ? shipHtml(null, "m") : ""}<label>Note <span class="opt">(Optional)</span><textarea id="m_note" maxlength="500"></textarea></label>` + acts("Save");
+      return sh(sale ? "Log A Sale" : "Log A Purchase") + `<label>What<input id="m_what" autocomplete="off" maxlength="120" autofocus value="${esc(s.what || "")}"></label><div class="row2"><label>${sale ? "Price $" : "Cost $"}<input id="m_price" inputmode="decimal" value="${esc(s.price != null ? s.price : "")}"></label><label>How Many <span class="opt">(Optional)</span><input id="m_count" inputmode="numeric"></label></div>${sale ? `<div class="row2"><label>Buyer <span class="opt">(Optional)</span><input id="m_buyer" autocomplete="off" maxlength="80"></label><label>Fees $ <span class="opt">(Optional)</span><input id="m_fee" inputmode="decimal"></label></div>` : ""}<label>Category</label><div class="pick" role="group">${(sale ? ["Animal", "Feeders", "Supplies", "Other"] : ["Supplies", "Food", "Enclosure", "Heat / Light", "Vet", "Animal", "Other"]).map((c, i) => `<button type="button" data-act="pickc" data-v="${esc(c)}" aria-pressed="${i === 0}">${esc(c)}</button>`).join("")}</div><label>For <span class="opt">(Optional)</span><select id="m_animal">${animalOpts(s.animalId || "", "General")}</select></label>${sale ? `<div id="m_archwrap">${archBox(s.animalId)}</div>` : ""}<div class="row2"><label>Date<input id="m_date" type="date" value="${td}" max="${td}"></label><div></div></div>${sale ? shipHtml(null, "m") : ""}<label>Note <span class="opt">(Optional)</span><textarea id="m_note" maxlength="500"></textarea></label>` + acts("Save");
     }
     // 📷 Add A Photo (test1322): the camera or the photo picker, then the same shrink / save either way
     if (s.kind === "photosrc") return sh("Add A Photo") + `<button type="button" class="btn wide" data-act="phcam" autofocus>📷 Take Photo</button><button type="button" class="btn wide" data-act="phlib">🖼️ Choose From Photos</button><div class="acts"><button type="button" class="btn" data-act="close">Cancel</button></div>`;
@@ -1545,7 +1548,9 @@
       return run(() => { const plan = L.update(db.forLogic(), { animal: a.name, changes: p.changes }, stamp(), zone(now())); if (!plan.result.ok) return { error: plan.result.error }; if (plan.updates[0]) plan.updates[0].item = a.uid; db.apply(plan); return { msg: `${a.name}: Care Settings From The ${e.n} Guide` }; });
     }
     if (s.kind === "animal") {
-      const a = s.id ? model.byId[s.id] : null, name = M.titleCase(val("a_name").replace(/\s+/g, " "));
+      // (a Name left as shown keeps the stored name exactly, "rex" and an older long name too: only a typed name is
+      // capitalized and checked, R9 #9)
+      const a = s.id ? model.byId[s.id] : null, name = a && !changed("a_name") && a.name ? a.name : M.titleCase(val("a_name").replace(/\s+/g, " "));
       if (!name) return sheetErr("Name: Give The Animal A Name", "a_name");
       const dup = model.animals.find((o) => o.name.toLowerCase() === name.toLowerCase() && (!a || o.id !== a.id));
       if (dup) return sheetErr(`Name: ${dup.name} Already Exists${dup.archived ? " (Archived)" : ""}`, "a_name");
@@ -1569,6 +1574,8 @@
         ((a && a.careOwn) || []).forEach((o) => { delete care[o.k]; });
         for (let i = 0; $(`a_own_n${i}`); i++) {
           const n = M.titleCase(val(`a_own_n${i}`)).slice(0, 40), e = nIn(`a_own_e${i}`, "Every", { min: 1, max: 3650, int: true }); if (e.err) return sheetErr(e.err, `a_own_e${i}`);
+          // (a row left as shown keeps its stored row and schedule exactly: a lower-case name or Every text isn't rewritten, R9 sweep)
+          if (same(`a_own_n${i}`, `a_own_e${i}`)) { const k0 = $(`a_own_n${i}`).dataset.k, r0 = (Array.isArray(RAW.careOwn) ? RAW.careOwn : []).find((o) => o && typeof o === "object" && o.k === k0 && typeof o.name === "string"); if (r0) { careOwn.push(r0); if (k0 in rawCare) care[k0] = rawCare[k0]; continue; } }
           if (!n && e.v == null) continue;
           if (!n) return sheetErr("Your Own Item: Give It A Name (Or Clear Every)", `a_own_n${i}`);
           if (e.v == null) return sheetErr(`${n}: Enter Every How Many Days`, `a_own_e${i}`);
@@ -1609,15 +1616,18 @@
       if (!same(...gIds)) {
         const gear = [];
         for (const i of [0, 1, 2]) {
-          const n = M.titleCase(val(`a_gear${i}`)), r0 = rawGear[i];
+          const r0 = rawGear[i], n = same(`a_gear${i}`) && r0 && typeof r0 === "object" && r0.name ? r0.name : M.titleCase(val(`a_gear${i}`));
           if (same(`a_gear${i}`, `a_gevery${i}`)) { if (r0) gear.push(r0); continue; }
-          const e = numIn(`a_gevery${i}`, "Replace Every", { min: 0, max: 3650, int: true }); /* (0 or blank: No Schedule, R8 sweep) */ if (e.err) return sheetErr(e.err, `a_gevery${i}`);
+          const e = same(`a_gevery${i}`) ? { v: null } : numIn(`a_gevery${i}`, "Replace Every", { min: 0, max: 3650, int: true }); /* (0 or blank: No Schedule, R8 sweep) */ if (e.err) return sheetErr(e.err, `a_gevery${i}`);
           if (!n) continue;
           // (matched by name with M.fold, else the row saved in this place: a rename in place keeps its last date, kind and
           // note, R8 #2, as the card's "a row renamed in place keeps its last date"; only a row in a new place is new)
           const isObjRow = (g) => g && typeof g === "object";
           const old = (isObjRow(r0) && M.fold(r0.name) === M.fold(n) ? r0 : rawGear.find((g) => isObjRow(g) && M.fold(g.name) === M.fold(n))) || (isObjRow(r0) ? r0 : null);
-          const row = { ...(old && typeof old === "object" ? old : {}), name: n, every: e.v || 0 };
+          // (an Every box left as shown keeps the Every stored on the row it found: "2 weeks", null and a swapped row's own
+          // schedule are kept, R9 #10, #20; a typed one, blank or 0 included, is read)
+          const row = { ...(old && typeof old === "object" ? old : {}), name: n };
+          if (!old || !same(`a_gevery${i}`)) row.every = e.v || 0;
           if (!old) row.last = today();
           else if (old === r0 && M.fold(r0.name) !== M.fold(n)) {
             // (its ✓ entries were logged under the old name: the newest of those is kept as its last date)

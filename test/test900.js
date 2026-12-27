@@ -60,7 +60,7 @@ const T = "2026-12-24"; // a Thursday
   assert.ok(/−19\.5 g Over 3 Weighings/.test(g.alerts[1].text), g.alerts[1].text);
   const water = g.careDue.find((c) => c.k === "water"), mist = g.careDue.find((c) => c.k === "mist");
   assert.strictEqual(water.late, 2); assert.strictEqual(mist.late, 0);
-  assert.ok(m.todayRows.some((r) => r.text === "Fresh Water: Overdue 2d")); assert.ok(m.todayRows.some((r) => r.text === "Misting Due Today"));
+  assert.ok(m.todayRows.some((r) => r.text === "Water Change: Overdue 2d")); assert.ok(m.todayRows.some((r) => r.text === "Misting Due Today"));
   assert.strictEqual(m.todayRows[0].state, "late");
   const w = M.widgetData(m);
   assert.strictEqual(w.header, `${m.dueCount} Due Today`); assert.ok(w.rows.length >= 2 && w.rows.length <= 6); assert.ok(w.rows.every((r) => r.name && r.text && r.state));

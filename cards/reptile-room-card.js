@@ -27,6 +27,13 @@ const R_GEAR_KINDS = [["uvb", "UVB Bulb", "Bulb Changed", 182], ["heat", "Heat B
 // (a piece with no kind, as Corkbark makes them, says "Replaced" as Corkbark does: rmodel.js gearAct, R8 #22)
 const gearAct = (g) => (R_GEAR_KINDS.find((k) => k[0] === g.kind) || [0, 0, "Replaced"])[2];
 const R_GEAR_MAX = 3;
+// Edit's gear boxes (R9 blocker 1): what each box shows for a stored row, so a box left as shown keeps what was stored.
+// A row with no kind shows Kind "Not Set" (kept as no kind, as Corkbark makes them); a kind no list has shows As Saved.
+const rGearObj = (g) => !!g && typeof g === "object" && !Array.isArray(g);
+const rGearShown = (g0) => { const g = rGearObj(g0) ? g0 : {}; return { name: rTxt(g.name).trim(), kind: g.kind == null ? "" : String(g.kind).trim(), every: String(g.every ?? "").trim(), last: RR.readDate(g.last) }; };
+const rGearKindOpts = (g) => { const k = g.kind == null ? "" : String(g.kind).trim(), o = [["", "Not Set"], ...R_GEAR_KINDS.map(([v, n]) => [v, n])]; if (k && !o.some((x) => x[0] === k)) o.push([k, `${k} (As Saved)`]); return o; };
+// (gear past the three rows Edit shows is kept and named, as Corkbark names it: R9 #19)
+const rGearMore = (a) => { const n = (a && Array.isArray(a.gear) ? a.gear : []).slice(R_GEAR_MAX).filter((g) => rGearObj(g) && rTxt(g.name).trim()).length; return n ? `<div class="muted small">${n} more gear piece${n === 1 ? " is" : "s are"} saved but not shown here.</div>` : ""; };
 const R_CATS = ["Supplies", "Food", "Enclosure", "Heat / Light", "Vet", "Animal", "Other"];
 const R_SALE_CATS = ["Animal", "Feeders", "Supplies", "Other"];
 const rTitleCase = (s) => String(s || "").replace(/(^|[\s-/])([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase());
@@ -97,9 +104,17 @@ const RR = (() => {
     const m = v.trim().match(/^~?\s*(-?\d+(?:\.\d+)?)\s*(?:°?\s*[FfCc%])?\s*(?:-|–|—|to)\s*(-?\d+(?:\.\d+)?)(?![\d,.])/);
     if (!m) return null; const a = +m[1], b = +m[2]; return a <= b ? [a, b] : null;
   };
-  // a temperature range in text (Day / Night Temps): one marked °C ("28-30°C", "28–30 C"), or with no °F and both under 50
-  // ("26-32"), is Celsius and is turned into °F (R8 #14; the importer reads an unmarked column under 50 the same way)
-  const readTemp = (v) => { const r = readRange(v); if (!r || typeof v !== "string") return r; const c = /\d\s*°?\s*C\b/i.test(v) || (!/\d\s*°?\s*F\b/i.test(v) && r[1] < 50); return c ? r.map((x) => Math.round(x * 1.8 + 32)) : r; };
+  // a temperature range in text (Day / Night Temps), in °F unless it is Celsius: the unit written on the range itself wins
+  // ("84-88°F (29-31°C)" is °F, "29-31°C (84-88°F)" is °C, "28–30 C"); with none on it, °F written elsewhere and no °C
+  // means °F, °C written elsewhere means °C only under 50; with no unit at all, a range up to 35 ("26-32") is °C and one
+  // above ("39-46", a hibernation fridge) stays °F (R8 #14, R9 #6). Celsius is turned into °F.
+  const readTemp = (v) => {
+    const r = readRange(v); if (!r || typeof v !== "string") return r;
+    const m = v.trim().match(/^~?\s*-?\d+(?:\.\d+)?\s*(°?\s*[FfCc](?![a-z]))?\s*(?:-|–|—|to)\s*-?\d+(?:\.\d+)?\s*(°?\s*[FfCc](?![a-z]))?/);
+    const own = m ? (m[2] || m[1] || "").replace(/[°\s]/g, "").toUpperCase() : "", hasF = /\d\s*°?\s*F(?![a-z])/i.test(v), hasC = /\d\s*°?\s*C(?![a-z])/i.test(v);
+    const c = own ? own === "C" : hasC ? r[1] < 50 : !hasF && r[1] <= 35;
+    return c ? r.map((x) => Math.round(x * 1.8 + 32)) : r;
+  };
   const MON3 = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], mon = (x) => MON3.indexOf(x.slice(0, 3).toLowerCase()) + 1;
   const readDate = (v) => {
     if (typeof v !== "string") return "";
@@ -267,14 +282,15 @@ class ReptileRoomCard extends RoomCardBase {
         const dueD = from ? addDays(from, every) : today, late = daysBetween(dueD, today);
         return { k, name, done, icon, every, last: lastD, due: dueD, late, isDue: late >= 0 };
       }).filter(Boolean);
-      const gear = (Array.isArray(a.gear) ? a.gear : []).filter((g) => g && typeof g === "object" && rTxt(g.name).trim()).slice(0, R_GEAR_MAX).map((g, i) => {
+      const gAll = (Array.isArray(a.gear) ? a.gear : []).filter((g) => g && typeof g === "object" && rTxt(g.name).trim()), gearMore = Math.max(0, gAll.length - R_GEAR_MAX);
+      const gear = gAll.slice(0, R_GEAR_MAX).map((g, i) => {
         const name = rTxt(g.name).trim(), ev = RR.readDays(g.every), every = ev > 0 && ev <= 3650 ? Math.round(ev) : 0, le = mine.slice().reverse().find((l) => l._d.type === "gear" && rFold(l._d.what).trim() === rFold(name));
         // (the gear's own Last is read like every date: "06/01/2026" is Jun 1)
         const lastD = [le ? le._d.date : "", RR.readDate(g.last)].filter(Boolean).sort().pop() || "";
         const dueD = every > 0 && lastD ? addDays(lastD, every) : "", late = dueD ? daysBetween(dueD, today) : null;
         return { i, name, kind: g.kind || "other", act: gearAct(g), every, last: lastD, due: dueD, late, isDue: late != null && late >= 0 };
       });
-      return { ...a, logs: mine, lastFeed, lastShed, lastOffer, weights, due, status, statusText, alerts, streak, noHandle, preyChk, costMo, costItem: fi, sheds, shedAvg, sinceShed, shedSoon, preyTrend, careDue, gearList: gear };
+      return { ...a, logs: mine, lastFeed, lastShed, lastOffer, weights, due, status, statusText, alerts, streak, noHandle, preyChk, costMo, costItem: fi, sheds, shedAvg, sinceShed, shedSoon, preyTrend, careDue, gearList: gear, gearMore };
     }
   }
   _modelRest(animals, logs, freezer) {
@@ -911,6 +927,8 @@ class ReptileRoomCard extends RoomCardBase {
     const every = (n) => `Every ${n} ${+n === 1 ? "Day" : "Days"}`;
     const rows = (a.careDue || []).map((c) => `<div class="kv care${c.isDue ? " due" : ""}"><span>${c.icon} ${esc(c.name)}</span><span><span class="duebig ${cls(c.late)}">${esc(this._lateTxt(c.late))}</span><div class="muted small">${c.last ? `${esc(c.done)} ${esc(agoT(c.last))}` : "Never Logged"} · ${every(c.every)}</div><button class="small" data-care="${esc(c.k)}" aria-label="${esc(c.done)}">✓ ${esc(c.done)}</button></span></div>`)
       .concat((a.gearList || []).map((g) => `<div class="kv care${g.isDue ? " due" : ""}"><span>💡 ${esc(g.name)}</span><span>${g.due ? `<span class="duebig ${cls(g.late)}">${esc(this._lateTxt(g.late))}</span><div class="muted small">${g.last ? `${esc(g.act)} ${esc(agoT(g.last))}` : "Never Logged"} · ${every(g.every)}</div>` : `<span class="duebig">${g.last ? `${esc(g.act)} ${esc(agoT(g.last))}` : "Never Logged"}</span><div class="muted small">${g.every ? every(g.every) : "No Schedule"}</div>`}<button class="small" data-gear="${g.i}" aria-label="${esc(g.act)}: ${esc(g.name)}">✓ ${esc(g.act)}</button></span></div>`));
+    // (gear past the three shown is named, as Corkbark names it: R9 #19)
+    if (a.gearMore) rows.push(`<div class="muted small">${a.gearMore} more gear piece${a.gearMore === 1 ? " is" : "s are"} saved but not shown here.</div>`);
     return rows.length ? `${this._sect("Care")}${rows.join("")}` : "";
   }
   // log a care entry (or a gear one) for an animal; returns the result
@@ -1599,7 +1617,7 @@ class ReptileRoomCard extends RoomCardBase {
       <div class="muted small">Every How Many Days (Blank = Not Tracked)</div>
       <div class="cgrid">${R_CARE.map(([k, name]) => `<label>${esc(name)}<input id="ed_care_${k}" inputmode="numeric" value="${esc(a && a.care && a.care[k] != null ? a.care[k] : "")}" placeholder="Off"></label>`).join("")}</div>
       ${this._sect("Enclosure Gear")}
-      ${Array.from({ length: R_GEAR_MAX }, (_, i) => { const g = (a && Array.isArray(a.gear) ? a.gear : [])[i] || {}; return `<div class="grow2"><label>Name<input id="ed_gname_${i}" value="${esc(g.name || "")}" placeholder="${i === 0 ? "UVB Bulb" : ""}"></label><label>Kind<select id="ed_gkind_${i}">${R_GEAR_KINDS.map(([k, n]) => `<option value="${k}" ${k === (g.kind || (i === 0 && !g.name ? "uvb" : "other")) ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Every (Days)<input id="ed_gevery_${i}" inputmode="numeric" value="${esc(g.every != null ? g.every : "")}" placeholder="${i === 0 ? "182" : "Off"}"></label><label>Last<input id="ed_glast_${i}" type="date" max="${todayStr()}" value="${esc(RR.readDate(g.last))}"></label></div>`; }).join("")}
+      ${Array.from({ length: R_GEAR_MAX }, (_, i) => { const g0 = (a && Array.isArray(a.gear) ? a.gear : [])[i], g = rGearObj(g0) ? g0 : {}, sh = rGearShown(g0); return `<div class="grow2"><label>Name<input id="ed_gname_${i}" value="${esc(sh.name)}" placeholder="${i === 0 ? "UVB Bulb" : ""}"></label><label>Kind<select id="ed_gkind_${i}">${rGearKindOpts(g).map(([k, n]) => `<option value="${esc(k)}" ${k === sh.kind ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label><label>Every (Days)<input id="ed_gevery_${i}" inputmode="numeric" value="${esc(sh.every)}" placeholder="Off"></label><label>Last<input id="ed_glast_${i}" type="date" max="${todayStr()}" value="${esc(sh.last)}"></label></div>`; }).join("")}${rGearMore(a)}
       ${this._sect("Targets")}
       <div class="muted small">Warnings use these numbers. Day Temps, Night Temps and Humidity above are notes, shown as typed.</div>
       ${(() => { const T = (a && a.tgt) || {}, pair = (k) => (Array.isArray(T[k]) ? T[k] : ["", ""]); const two = (k, label, unit) => `<div class="row2"><label>${label} Min ${unit}<input id="ed_t_${k}_0" inputmode="decimal" value="${esc(pair(k)[0] ?? "")}"></label><label>Max ${unit}<input id="ed_t_${k}_1" inputmode="decimal" value="${esc(pair(k)[1] ?? "")}"></label></div>`;
@@ -1674,31 +1692,42 @@ class ReptileRoomCard extends RoomCardBase {
     const careTxt = (o) => JSON.stringify(Object.keys(o).filter((k) => o[k] !== "" && o[k] != null).sort().map((k) => [k, String(o[k])]));
     // (compared as read; a box left as shown keeps the stored value, "every 3 days" too)
     if (careTxt(care) !== careTxt(oldCare)) { Object.keys(care).forEach((k) => { if (k in rawCare && care[k] === oldCare[k]) care[k] = rawCare[k]; }); fields.care = care; fields.careSet = careSet; }
-    // gear: up to 3 rows; a row with no name is left out; a UVB bulb with no Every is every 182 days
-    const gear = [];
+    // gear (R9 blocker 1, matched as Corkbark's rapp.js matches): a row's name finds its stored row by name (rFold), else
+    // the row saved in its place; a box left as shown keeps what that row stored, so a rename changes only the name (kind,
+    // Every, Last, note, brand, id and anything else kept; no kind stays no kind; Every "2 weeks" or null stays); a row
+    // renamed in place takes the newest ✓ logged under its old name as its Last; a name typed onto another row's name
+    // brings that whole row (a swap swaps whole rows); two rows with one name are refused; Every blank or 0 is No Schedule;
+    // a new piece with Last blank starts today, as in Corkbark (R9 #17); a row that isn't an object is kept as stored (#22)
+    const rawGear = a && Array.isArray(a.gear) ? a.gear : [], gF = (x) => rFold(rTxt(x)).trim(), gear = [];
     for (let i = 0; i < R_GEAR_MAX; i++) {
-      const row = (a && Array.isArray(a.gear) ? a.gear : [])[i], typed = g(`ed_gname_${i}`);
-      // a row left as it was shown keeps its stored name, kind (none = Other) and Every exactly
-      const asWas = row && typeof row === "object" && typed && typed === String(row.name ?? "").trim();
-      const name = asWas ? row.name : titleName(typed); if (!name) continue;
-      const kind = g(`ed_gkind_${i}`) || "other", evT = g(`ed_gevery_${i}`);
-      const keepEv = asWas && evT === String(row.every ?? "").trim(), ev = keepEv ? { v: row.every } : this._num(evT, "days", `${name} Every`); if (!ev) return;
-      // a Last left as shown keeps what was stored ("06/01/2026" shows as Jun 1 and stays as typed)
-      const lastRaw = row && typeof row === "object" && row.last != null && row.last !== "" && g(`ed_glast_${i}`) === RR.readDate(row.last) ? row.last : null;
-      const last = lastRaw != null ? lastRaw : g(`ed_glast_${i}`); if (last && lastRaw == null) { const lx = readDate(last, { max: todayStr(), label: `${name} Last Date` }); if (lx.err) { this._toast(lx.err); return; } }
-      const same = (a && Array.isArray(a.gear) ? a.gear : []).find((x) => x && rFold(x.name) === rFold(name));
-      // a row renamed in place keeps its last date (its ✓ entries were logged under the old name)
-      const was = !same && a && Array.isArray(a.gear) ? a.gear[i] : null, wasLast = was && (a.gearList || []).find((x) => x.i === i);
-      // (and keeps its note and anything else stored on it: only the boxes shown change, R8 sweep)
-      const old = same || (was && typeof was === "object" ? was : {}), keepLast = last || (was && wasLast && wasLast.last) || "";
-      const gr = { ...old, name, kind, every: keepEv ? ev.v : ev.v != null ? ev.v : kind === "uvb" ? 182 : 0, ...(keepLast ? { last: keepLast } : {}) };
-      if (asWas && !row.kind && kind === "other") { if ("kind" in row) gr.kind = row.kind; else delete gr.kind; }
-      if (keepEv && !("every" in row)) delete gr.every;
+      const r0 = rawGear[i], o0 = rGearObj(r0) ? r0 : null, sh = rGearShown(r0);
+      const box = { name: g(`ed_gname_${i}`), kind: g(`ed_gkind_${i}`), every: g(`ed_gevery_${i}`), last: g(`ed_glast_${i}`) };
+      const as = (k) => box[k] === sh[k];
+      if (as("name") && as("kind") && as("every") && as("last")) { if (r0 !== undefined) gear.push(r0); continue; }
+      const name = as("name") && o0 ? o0.name : titleName(box.name);
+      if (!rTxt(name).trim()) { if (r0 !== undefined && !o0 && as("name")) gear.push(r0); continue; }
+      const old = (o0 && gF(o0.name) === gF(name) ? o0 : rawGear.find((x) => rGearObj(x) && gF(x.name) === gF(name))) || o0;
+      const gr = { ...(old || {}), name };
+      if (!as("kind")) { if (box.kind) gr.kind = box.kind; else delete gr.kind; }
+      if (!as("every")) { const ev = this._num(box.every, "days", `${titleName(name)} Every`); if (!ev) return; gr.every = ev.v != null ? ev.v : 0; }
+      else if (!old) gr.every = 0;
+      if (!as("last")) {
+        if (box.last) { const lx = readDate(box.last, { max: todayStr(), label: `${titleName(name)} Last Date` }); if (lx.err) { this._toast(lx.err); return; } gr.last = box.last; } else delete gr.last;
+      } else if (!old) gr.last = todayStr();
+      else if (old === o0 && gF(o0.name) !== gF(name)) {
+        // (its ✓ entries were logged under the old name: the newest of those is kept as its Last, as Corkbark keeps it)
+        const was = (a.gearList || []).find((x) => gF(x.name) === gF(o0.name));
+        if (was && was.last && was.last !== RR.readDate(o0.last)) gr.last = was.last;
+      }
       gear.push(gr);
-      if (!keepLast) delete gear[gear.length - 1].last;
     }
     // rows past the three shown (the script copy, a restore or a hand edit) are kept as stored, as Corkbark keeps them (R8 #4)
-    if (a && Array.isArray(a.gear)) gear.push(...a.gear.slice(R_GEAR_MAX));
+    gear.push(...rawGear.slice(R_GEAR_MAX));
+    // (two pieces with one name share one set of ✓ entries: a new or changed row can't take a name already in the list)
+    for (let i = 0; i < Math.min(gear.length, R_GEAR_MAX); i++) {
+      const x = gear[i]; if (!rGearObj(x) || JSON.stringify(x) === JSON.stringify(rawGear[i])) continue;
+      if (gear.filter((y) => rGearObj(y) && gF(y.name) === gF(x.name)).length > 1) { this._refuse(`${titleName(x.name)} Is Already In The Gear List`); return; }
+    }
     if (JSON.stringify(gear) !== JSON.stringify((a && Array.isArray(a.gear) ? a.gear : []))) fields.gear = gear;
     // targets: each pair both or neither (saved into tgt, which Home Assistant's habitat sensor reads); only changed ones
     const T0 = (a && a.tgt) || {}, tch = {};
@@ -1934,7 +1963,7 @@ ha-card { background: radial-gradient(120% 70% at 0% 0%, #33281c 0%, #1c1814 55%
 .big { color: var(--t-ink); }
 .muted, .tsub, .kv span:first-child { color: var(--t-soft); }
 /* Due first (AGENTS.md rule 10): the due line is the bigger, bold line; .kv span:first-child (0,2,1) would mute it, so these come after it and outweigh it */
-.kv span.duebig { color: inherit; font-size: 1.1em; font-weight: 700; } .kv span.duebig.warnc { color: var(--t-warn); } .kv span.duebig.late, .kv span.duebig.neg { color: var(--t-late); }
+.kv span.duebig { color: inherit; font-size: 1.1em; font-weight: 700; } .kv.care span.duebig { display: block; } /* (the small line sits under it, R9 #22) */ .kv span.duebig.warnc { color: var(--t-warn); } .kv span.duebig.late, .kv span.duebig.neg { color: var(--t-late); }
 .sect { color: var(--t-accent); letter-spacing: .12em; }
 .sect2 { color: var(--t-sand); font-family: Georgia, serif; font-weight: 600; border-bottom: 1px solid var(--t-line); padding-bottom: 6px; }
 .tile { background: linear-gradient(165deg, #2b241c 0%, #201b16 100%); border: 1px solid var(--t-line); border-left: 4px solid var(--t-line); border-radius: 14px; color: var(--t-ink); box-shadow: 0 3px 12px rgba(0,0,0,.35); }

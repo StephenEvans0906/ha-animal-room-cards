@@ -47,13 +47,14 @@ const seed = () => ({ "todo.reptiles": ANIMALS.map(([summary, d, uid]) => ({ uid
     h.set("ed_acquired", "5/1/2024"); await h.click("#edsave", 40);
     ok(h.animal("Loki").acquired === "2024-05-01", `Loki: Acquired 5/1/2024 not read (${h.animal("Loki").acquired} · ${h.last()})`);
   }
-  // a new gear row typed with Kind left alone on row 1 is still a UVB bulb, with the 182-day default
+  // a new gear row typed with Kind and Every left alone is a piece with no kind and No Schedule, starting today, as Corkbark
+  // saves the same typing (R9 #3, #17: no more UVB / 182-day default on row 1)
   {
     const h = R.make(seed()); await h.ready();
     await h.click("[data-open='o-myst']"); await h.click("#editbtn");
     h.set("ed_gname_0", "UVB Bulb"); await h.click("#edsave", 40);
     const g = (h.animal("Mystery").gear || [])[0] || {};
-    ok(g.kind === "uvb" && g.every === 182, `new UVB row: ${J(g)}`);
+    ok(!("kind" in g) && g.every === 0 && g.last === h.today(), `new row: ${J(g)}`);
   }
   console.log(fails ? `test3220: ${fails} FAILED` : "test3220: all passed");
   process.exit(fails ? 1 : 0);
