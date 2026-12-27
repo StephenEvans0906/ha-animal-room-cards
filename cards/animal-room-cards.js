@@ -117,7 +117,22 @@ const wpNameByKey = (k) => (WP[k] ? WP[k].n : k.replace(/^c_/, "").replace(/_/g,
 const fmtNum = (v) => (v == null || v === "" || typeof v === "object" || !isFinite(+v) ? "" : String(+(+v).toFixed(3)));
 // Top Off by the inch (Stephen, 26 Dec 2026; test3110-3114): a tank with its length and width tops off in inches, and the
 // gallons kept beside them (`gal`, what everything sums) are L × W × inches ÷ 231, to 0.1. null: no length and width.
-const topArea = (t) => { const l = sizeNum(t && t.dimL), w = sizeNum(t && t.dimW); if (l == null || w == null) return null; const k = t.dimUnit === "cm" ? 1 / 2.54 : 1; return l * k * w * k; };
+// A tank with no length and width but a standard US aquarium volume (Stephen, 27 Dec 2026; test3115-3116): that size's
+// footprint is assumed for top offs only (never saved into dimL/dimW/dimH; typed dimensions always win). gal within 0.5,
+// liters within 2%; "20 long" / "20L" and "40 long" / "40L" in the size or name pick that variant; never a bowl or odd shape.
+const STD_TANKS = "5.5:16x8x10 10:20x10x12 15:24x12x12 20:24x12x16 29:30x12x18 30:36x12x16 37:30x12x22 40:36x18x16 45:36x12x24 50:36x18x19 55:48x13x21 65:36x18x24 75:48x18x21 90:48x18x24 110:48x18x30 120:48x24x24 125:72x18x21 150:72x18x28 180:72x24x25 210:72x24x29 220:72x24x30 300:72x27x34".split(" ").map((x) => { const [g, d] = x.split(":"), [l, w, h] = d.split("x").map(Number); return { std: g, gal: +g, l, w, h }; });
+const stdFoot = (rec, words) => {
+  if (!rec || (sizeNum(rec.dimL) != null && sizeNum(rec.dimW) != null)) return null;
+  const v = sizeNum(rec.volume); if (v == null) return null;
+  const L = rec.volumeUnit === "L", gal = L ? v / 3.785411784 : v, wd = `${txt(rec.size)} ${txt(words)}`;
+  if (/\b(bowl|cube|hex|hexagon|corner|bow ?front|cylinder|column|pentagon|round|vase|jar|kreisel|sphere|globe)\b/i.test(wd)) return null;
+  const m = STD_TANKS.find((x) => Math.abs(x.gal - gal) <= (L ? x.gal * 0.02 : 0.5));
+  if (m && (m.gal === 20 || m.gal === 40) && new RegExp(`\\b${m.gal}\\s*(l|long)\\b`, "i").test(wd)) return { std: `${m.gal} Long`, gal: m.gal, l: m.gal === 20 ? 30 : 48, w: 12, h: m.gal === 20 ? 12 : 16 };
+  return m || null;
+};
+const topArea = (t) => { const l = sizeNum(t && t.dimL), w = sizeNum(t && t.dimW); if (l == null || w == null) return t && t._std ? t._std.l * t._std.w : null; const k = t.dimUnit === "cm" ? 1 / 2.54 : 1; return l * k * w * k; };
+// a top off's stored fields for these inches: gal, in, and std when the footprint was assumed
+const topExtra = (t, inch) => ({ gal: inGal(t, inch), in: inch, ...(t && t._std && !(sizeNum(t.dimL) != null && sizeNum(t.dimW) != null) ? { std: t._std.std } : {}) });
 const inGal = (t, inch) => { const a = topArea(t); return a && +inch > 0 ? Math.round((a * +inch) / 231 * 10) / 10 : null; };
 const inTxt = (v) => { const n = +v, w = Math.floor(n); return Math.abs(n - w - 0.5) < 1e-9 ? `${w || ""}½` : fmtNum(n); };
 // a top off's amount as shown: "1 In (≈2.8 Gal)" by the inch, "2 gal" by the gallon, "" with none; and its summary words
@@ -1250,7 +1265,7 @@ class FishRoomCard extends RoomCardBase {
       const topDue = fut ? t.topInfo && t.topInfo.next && t.topInfo.next <= d && on("top") : t.topInfo && (t.topInfo.due || t.topInfo.late);
       if (topDue) {
         const ld = t.lastTop ? t.lastTop._d : {}, ti = +ld.in > 0 && topArea(t) ? +ld.in : null, g = ti ? inGal(t, ti) : +ld.gal > 0 ? +ld.gal : null, tl = { type: "topoff" };
-        if (ti) { tl.extra = { gal: g, in: ti }; tl.detail = topDetail(ti, g); } else if (g) { tl.extra = { gal: g }; tl.detail = ` · ${fmtNum(g)} gal`; }
+        if (ti) { tl.extra = topExtra(t, ti); tl.detail = topDetail(ti, g); } else if (g) { tl.extra = { gal: g }; tl.detail = ` · ${fmtNum(g)} gal`; }
         add({ key: `topoff|${t.id}`, tank: t.id, kind: "topoff", title: `Top Off${g ? ` · ${topAmt({ gal: g, in: ti })}` : ""}`, sub: t.name, late: fut ? this._lateDays(t, t.topInfo.next, d) : lateOf(t.topInfo.left), log: tl });
       }
     }
@@ -1928,7 +1943,8 @@ class FishRoomCard extends RoomCardBase {
     const today = todayStr();
     const byTank = new Map(); for (const l of logs) { const g = byTank.get(l._d.tankId); if (g) g.push(l); else byTank.set(l._d.tankId, [l]); }
     const build = (it) => {
-      const t = cleanTank(parse(it.description), it.summary); t.uid = it.uid;
+      const raw = parse(it.description), t = cleanTank(raw, it.summary); t.uid = it.uid;
+      { const sf = stdFoot(raw, it.summary); if (sf) Object.defineProperty(t, "_std", { value: sf, enumerable: false }); } // (an assumed footprint: never written back)
       const mine = byTank.get(t.id) || [];
       // a top off with inches but no gallons (another source): its gallons from the tank's length and width (test3112)
       if (topArea(t)) for (const l of mine) if (l._d.type === "topoff" && +l._d.in > 0 && !(+l._d.gal > 0)) l._d = { ...l._d, gal: inGal(t, l._d.in) };
@@ -2168,7 +2184,7 @@ class FishRoomCard extends RoomCardBase {
       return { ...t, maintMoved: [...moved], wcMaint: moved.has("wc"), feedMaint: moved.has("feed"), falling, swings, insights, logs: mine, lastWc, lastTop, topInfo, lastFilter, filterLast, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, testInfo, doseAll, doseDue, treats, treatRun, treatDone, qDays, quar, quarNext, quarLeft, quarDone, livestock, wp, tests, lastTest, latest, outRange, rising, lastFed, feedDays, fastDays, feedStatus, feedText, nextFeed, doses };
     };
     // one tank that can't be worked out is still listed (as "Can't Show This One") and the others are unaffected
-    const tanks = this._items(F_TANKS).filter((it) => it && typeof it === "object").map((it) => { try { return build(it); } catch (e) { return brokenTank(it); } });
+    const tanks = this._items(F_TANKS).filter((it) => it && typeof it === "object").map((it) => { try { const x = build(it), sf = stdFoot(parse(it.description), it.summary); if (sf) Object.defineProperty(x, "_std", { value: sf, enumerable: false }); return x; } catch (e) { return brokenTank(it); } }); // (an assumed standard footprint, test3115: never written back)
     // keyed by ids and names people type: no prototype, so a tank called "__proto__" or "constructor" is an ordinary key
     const tanksById = Object.create(null); tanks.forEach((t) => { tanksById[t.id] = t; });
     // online orders not arrived yet (a purchase with order "open"), oldest first, on their tank
@@ -3019,6 +3035,11 @@ class FishRoomCard extends RoomCardBase {
   _volHint() {
     const r = this.shadowRoot, box = r.getElementById("ed_volcalc"); if (!box) return;
     const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim().replace(/,/g, "") : "");
+    // a standard size with no length and width typed: its footprint shown as the boxes' placeholders (used for top offs only)
+    const sf = stdFoot({ volume: v("ed_volume"), volumeUnit: v("ed_volumeUnit") || "gal", dimL: v("ed_dimL"), dimW: v("ed_dimW"), size: ((this._model().tanks || []).find((x) => x.uid === this._state.editing) || {}).size }, v("ed_name")), sb0 = r.getElementById("ed_stdfoot");
+    [["dimL", "L", "l"], ["dimW", "W", "w"], ["dimH", "H", "h"]].forEach(([k, ph, f]) => { const el = r.getElementById(`ed_${k}`); if (el) el.placeholder = sf ? String(sf[f]) : ph; });
+    let sb = sb0; if (!sb && sf) { sb = document.createElement("div"); sb.className = "muted small"; sb.id = "ed_stdfoot"; box.after(sb); } // (only once a size is assumed)
+    if (sb) sb.textContent = sf ? `Assumed Standard ${sf.gal} Gal${/Long/.test(sf.std) ? " Long" : ""}: ${sf.l} × ${sf.w} × ${sf.h} In. Type your own to change it.` : "";
     const vu = v("ed_volumeUnit") || "gal", calc = calcVol(v("ed_dimL"), v("ed_dimW"), v("ed_dimH"), v("ed_dimUnit") || "in", vu);
     // Use: whenever Volume is empty or differs from it (to one decimal)
     const same = calc != null && v("ed_volume") !== "" && Math.abs(+v("ed_volume") - +calc.toFixed(1)) < 0.05;
@@ -6291,7 +6312,7 @@ class FishRoomCard extends RoomCardBase {
     // Top Off: by volume (or none measured), its own entry; it never counts as a water change (test1400, test1401)
     quick("top", (el) => { const g = +el.dataset.top; return this._logVia("fish_log", { ...base, type: "topoff", ...(g > 0 ? { extra: { gal: g }, detail: ` · ${g} gal` } : {}) }, key, F_LOG); });
     // by the inch: the gallons worked out from the tank's length and width, kept beside the inches (test3110)
-    quick("topin", (el) => { const n = +el.dataset.topin, g = inGal(t, n); if (!g) return false; return this._logVia("fish_log", { ...base, type: "topoff", extra: { gal: g, in: n }, detail: topDetail(n, g) }, key, F_LOG, "", `✅ Top Off: ${topAmt({ in: n, gal: g })}`); });
+    quick("topin", (el) => { const n = +el.dataset.topin, g = inGal(t, n); if (!g) return false; return this._logVia("fish_log", { ...base, type: "topoff", extra: topExtra(t, n), detail: topDetail(n, g) }, key, F_LOG, "", `✅ Top Off: ${topAmt({ in: n, gal: g })}`); });
     // a piece's ✓ button: a Filter Clean entry for just that piece, with its word ("✓ Refilled CO2"); each button its own tap
     r.querySelectorAll("[data-gear]").forEach((el) => el.addEventListener("click", this._once(`${key}|gear|${el.dataset.gear}|${el.dataset.gact || ""}`, () => {
       const act = GEAR_ACTS.includes(el.dataset.gact) ? el.dataset.gact : "Cleaned";
@@ -6361,7 +6382,7 @@ class FishRoomCard extends RoomCardBase {
       const inU = ev === "topoff" && v("f_topu") === "in" && !!topArea(t), inMsg = { in: null, gal: null };
       if (d.gal != null) {
         if (!(d.gal > 0)) { this._refuse(`${inU ? "Inches" : "Gallons"} Added Must Be Above 0`); return; }
-        if (inU) { if (d.gal > 100) { this._refuse("Inches Added Must Be 100 Or Less"); return; } const g = inGal(t, d.gal); extra.in = d.gal; extra.gal = g; detail += topDetail(d.gal, g); Object.assign(inMsg, { in: d.gal, gal: g }); }
+        if (inU) { if (d.gal > 100) { this._refuse("Inches Added Must Be 100 Or Less"); return; } const g = inGal(t, d.gal); Object.assign(extra, topExtra(t, d.gal)); detail += topDetail(d.gal, g); Object.assign(inMsg, { in: d.gal, gal: g }); }
         else { extra.gal = d.gal; detail += ` · ${fmtNum(d.gal)} gal`; }
       }
       delete d.gal;
@@ -6893,6 +6914,7 @@ class FishRoomCard extends RoomCardBase {
   _spRaw(uid) { return parse((this._items(F_TANKS).find((x) => x.uid === uid) || {}).description); }
   // Top Off by the inch (app/applayout.js's Log For Several Tanks): a tank's gallons for these inches (null: no length and width)
   _topGal(t, inch) { return inGal(t, inch); }
+  _topExtra(t, inch) { return topExtra(t, inch); }
   _topAmt(d) { return topAmt(d); }
   _topDetail(inch, gal) { return topDetail(inch, gal); }
   // a tank's volume in US gallons (typed, or from its dimensions), or null

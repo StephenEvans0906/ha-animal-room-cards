@@ -12,7 +12,7 @@ const J = JSON.stringify;
 (async () => {
   const now = Date.parse("2026-12-20T17:00:00Z");
   const tank = { id: "t1", name: "Reef Long", dimL: 36, dimW: 18, dimH: 16, dimUnit: "in", wcDays: 7, topDays: 2, livestock: [], started: "2026-11-01", updated: 1, v: 1 };
-  const bare = { id: "t2", name: "Black Rose", volume: 40, volumeUnit: "gal", wcDays: 7, livestock: [], started: "2026-11-01", updated: 1, v: 1 };
+  const bare = { id: "t2", name: "Black Rose", volume: 33, volumeUnit: "gal", wcDays: 7, livestock: [], started: "2026-11-01", updated: 1, v: 1 };
   const lists = { tanks: [{ uid: "u1", summary: "Reef Long", status: "needs_action", description: J(tank) }, { uid: "u2", summary: "Black Rose", status: "needs_action", description: J(bare) }], log: [], supplies: [], deleted: [] };
   const out = FL.fishLog(lists, { tank: "Reef Long", type: "topoff", extra: { gal: 2.8, in: 1 }, detail: " · 1 in (≈2.8 gal)" }, { now, tz: -420, source: "ha" });
   assert.ok(out.result.ok, J(out.result));

@@ -920,7 +920,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       const is = String(v.in || "").trim(), inch = is ? +is.replace(",", ".") : null;
       if (is && !(inch > 0 && inch <= 100)) { card._toast("⚠️ Inches Added Must Be A Number Above 0"); return; }
       data = { type: "topoff", ...(what ? { what } : {}) };
-      if (inch) perTank = (t) => { const g = card._topGal(t, inch); return { extra: { gal: g, in: inch }, detail: card._topDetail(inch, g) }; };
+      if (inch) perTank = (t) => { const x = card._topExtra(t, inch); return { extra: x, detail: card._topDetail(inch, x.gal) }; };
       label = inch ? `Top Off ${card._topAmt({ in: inch })}` : "Top Off";
     } else if (k === "wc") {
       const pct = Math.round(+String(v.pct || "30").replace(/[^\d.]/g, ""));

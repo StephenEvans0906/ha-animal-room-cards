@@ -7,6 +7,7 @@ const assert = require("assert");
 const { boot, seed } = require("./app-boot.js");
 (async () => {
   const h = await boot(); await seed(h);
+  await h.send("fish_tank_update", { tank: "Black Rose", changes: { volume: 33 } }); await h.tick(100); // (not a standard size: no assumed footprint, test3115)
   const { R, card } = h;
   const r0 = await h.send("fish_tank_update", { add: true, tank: "Reef Long", changes: { group: "Fish", dimL: 36, dimW: 18, dimH: 16, dimUnit: "in", wcDays: 7, livestock: [] } });
   assert.ok(r0 && r0.ok !== false); await h.tick(100);

@@ -49,6 +49,9 @@ is for the Home Assistant chat, to make the HA scripts match.
   `gal = dimL × dimW × in ÷ 231`, rounded to 0.1. Everything that sums top offs keeps reading `gal`.
 - Summary: `2026-12-20 · Reef Long · Top Off · 1 in (≈2.8 gal)` (the card and app send it as `detail: " · 1 in (≈2.8 gal)"`
   and `extra: {gal: 2.8, in: 1}`). Lists show "Top Off: 1 In (≈2.8 Gal)".
+- A tank with no `dimL`/`dimW` but a standard US volume (5.5, 10, 15, 20, 29, 30, 37, 40, 45, 50, 55, 65, 75, 90, 110, 120,
+  125, 150, 180, 210, 220, 300 gal; "20 Long" / "40 Long" by name) uses that size's footprint (75 gal: 48 × 18, so 1 in ≈
+  3.7 gal) and the entry adds `std: "75"`. Nothing assumed is saved on the tank. Table: `STD_TANKS` in cards/animal-room-cards.js.
 - An entry with `in` and no `gal` (another source) gets its gallons worked out when Siphon or the card reads it, on a tank
   with length and width; nothing is written back.
 - Nothing on the Home Assistant side has to change: the card uses the app's fish rules, and `script.fish_log` already
