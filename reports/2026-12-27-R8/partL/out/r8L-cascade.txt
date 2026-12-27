@@ -1,0 +1,502 @@
+
+=== phone, no trip (width 390px)
+Plain 4d:
+   Misted + Fed       BIG "✅ Due In 4d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Misted 3d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+                        color chain: span.duebig ← .kv span.duebig { inherit } spec 0,2,1  ⟶  span ← (none: inherits)  ⟶  div.kv ← (none: inherits)  ⟶  div.modal ← .modal { var(--w-ink) } spec 0,1,0
+                        size: .kv span.duebig { font-size: 1.1em } · weight: .kv span.duebig { font-weight: 700 }
+   Protein            BIG "Due In 10d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Fed Protein 4d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+                        color chain: span.duebig ← .kv span.duebig { inherit } spec 0,2,1  ⟶  span ← (none: inherits)  ⟶  div.kv ← (none: inherits)  ⟶  div.modal ← .modal { var(--w-ink) } spec 0,1,0
+                        size: .kv span.duebig { font-size: 1.1em } · weight: .kv span.duebig { font-weight: 700 }
+   Calcium            BIG "Due In 26d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Gave Calcium 4d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+                        color chain: span.duebig ← .kv span.duebig { inherit } spec 0,2,1  ⟶  span ← (none: inherits)  ⟶  div.kv ← (none: inherits)  ⟶  div.modal ← .modal { var(--w-ink) } spec 0,1,0
+                        size: .kv span.duebig { font-size: 1.1em } · weight: .kv span.duebig { font-weight: 700 }
+   Litter / Substrate BIG "Due In 26d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Topped Up 4d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+                        color chain: span.duebig ← .kv span.duebig { inherit } spec 0,2,1  ⟶  span ← (none: inherits)  ⟶  div.kv ← (none: inherits)  ⟶  div.modal ← .modal { var(--w-ink) } spec 0,1,0
+                        size: .kv span.duebig { font-size: 1.1em } · weight: .kv span.duebig { font-weight: 700 }
+Soon 3d:
+   Misted + Fed       BIG "✅ Due In 3d" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Misted 4d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 3d" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Fed Protein 11d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 2d" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Gave Calcium 28d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Today:
+   Misted + Fed       BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Misted 7d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Fed Protein 14d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Gave Calcium 30d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Overdue:
+   Misted + Fed       BIG "Overdue 7d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Misted 14d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 20d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Fed Protein 34d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 54d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Gave Calcium 84d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Checked Late:
+   Misted + Fed       BIG "Overdue 7d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Misted 14d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 39d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 23d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Checked Never:
+   Misted + Fed       BIG "✅ Tended" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Misting Date Yet · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 39d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 23d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+No Added:
+   Misted + Fed       BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Never Logged · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+No Schedule:
+   Misted + Fed       BIG "✅ Misted 4d Ago" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Fed Protein 9d Ago" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+No Schedule Checked:
+   Misted + Fed       BIG "✅ Misted Today" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Springs:
+   Misted + Fed       BIG "✅ Due In 5d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Misted 2d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+
+=== phone, Maintenance Days Mon (width 390px)
+Plain 4d:
+   Misted + Fed       BIG "✅ Due In 4d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Misted 3d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 11d (Maintenance Day)" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Fed Protein 4d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 25d (Maintenance Day)" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Gave Calcium 4d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Due In 25d (Maintenance Day)" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Topped Up 4d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Soon 3d:
+   Misted + Fed       BIG "✅ Due In 4d (Maintenance Day)" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Misted 4d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 4d (Maintenance Day)" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Fed Protein 11d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 4d (Maintenance Day)" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Gave Calcium 28d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Today:
+   Misted + Fed       BIG "✅ Due In 4d (Maintenance Day)" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Misted 7d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 4d (Maintenance Day)" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Fed Protein 14d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 4d (Maintenance Day)" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Gave Calcium 30d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Overdue:
+   Misted + Fed       BIG "Overdue 3d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Misted 14d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 17d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Fed Protein 34d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 52d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Gave Calcium 84d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Checked Late:
+   Misted + Fed       BIG "Overdue 3d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Misted 14d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 38d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 17d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Checked Never:
+   Misted + Fed       BIG "✅ Tended" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Misting Date Yet · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 38d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 17d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+No Added:
+   Misted + Fed       BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Never Logged · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+No Schedule:
+   Misted + Fed       BIG "✅ Misted 4d Ago" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Fed Protein 9d Ago" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+No Schedule Checked:
+   Misted + Fed       BIG "✅ Misted Today" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Springs:
+   Misted + Fed       BIG "✅ Due In 4d (Maintenance Day)" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Misted 2d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+
+=== phone, on a trip (width 390px)
+Plain 4d:
+   Misted + Fed       BIG "✅ Due In 4d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Misted 3d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 10d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Fed Protein 4d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 26d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Gave Calcium 4d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Due In 26d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Topped Up 4d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Soon 3d:
+   Misted + Fed       BIG "✅ Due In 3d" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Misted 4d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 3d" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Fed Protein 11d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 2d" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Gave Calcium 28d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Today:
+   Misted + Fed       BIG "✈️ With The Sitter" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Misted 7d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "✈️ With The Sitter" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Fed Protein 14d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "✈️ With The Sitter" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Gave Calcium 30d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Overdue:
+   Misted + Fed       BIG "✈️ With The Sitter" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Misted 14d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "✈️ With The Sitter" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Fed Protein 34d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "✈️ With The Sitter" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Gave Calcium 84d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Checked Late:
+   Misted + Fed       BIG "✈️ With The Sitter" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Misted 14d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "✈️ With The Sitter" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "✈️ With The Sitter" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Checked Never:
+   Misted + Fed       BIG "✅ Tended" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Misting Date Yet · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "✈️ With The Sitter" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "✈️ With The Sitter" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+No Added:
+   Misted + Fed       BIG "✈️ With The Sitter" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Never Logged · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "✈️ With The Sitter" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "✈️ With The Sitter" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+No Schedule:
+   Misted + Fed       BIG "✅ Misted 4d Ago" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Fed Protein 9d Ago" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+No Schedule Checked:
+   Misted + Fed       BIG "✅ Misted Today" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Springs:
+   Misted + Fed       BIG "✅ Due In 5d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Misted 2d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+
+=== phone, bigtext (width 390px)
+Plain 4d:
+   Misted + Fed       BIG "✅ Due In 4d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Misted 3d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 10d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Fed Protein 4d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 26d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Gave Calcium 4d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Due In 26d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Topped Up 4d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Soon 3d:
+   Misted + Fed       BIG "✅ Due In 3d" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Misted 4d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 3d" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Fed Protein 11d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 2d" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Gave Calcium 28d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Today:
+   Misted + Fed       BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Misted 7d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Fed Protein 14d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Gave Calcium 30d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Overdue:
+   Misted + Fed       BIG "Overdue 7d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Misted 14d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 20d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Fed Protein 34d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 54d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Gave Calcium 84d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Checked Late:
+   Misted + Fed       BIG "Overdue 7d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Misted 14d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 39d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 23d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Checked Never:
+   Misted + Fed       BIG "✅ Tended" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Misting Date Yet · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 39d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 23d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+No Added:
+   Misted + Fed       BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Never Logged · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+No Schedule:
+   Misted + Fed       BIG "✅ Misted 4d Ago" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Fed Protein 9d Ago" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+No Schedule Checked:
+   Misted + Fed       BIG "✅ Misted Today" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Springs:
+   Misted + Fed       BIG "✅ Due In 5d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Misted 2d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+
+=== dashboard (Isopod Grove card, width 1024px)
+Plain 4d:
+   Misted + Fed       BIG "✅ Due In 4d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Misted 3d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+                        color chain: span.duebig ← .kv span.duebig { inherit } spec 0,2,1  ⟶  span ← (none: inherits)  ⟶  div.kv ← (none: inherits)  ⟶  div.modal ← .modal { var(--w-ink) } spec 0,1,0
+                        size: .kv span.duebig { font-size: 1.1em } · weight: .kv span.duebig { font-weight: 700 }
+   Protein            BIG "Due In 10d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Fed Protein 4d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+                        color chain: span.duebig ← .kv span.duebig { inherit } spec 0,2,1  ⟶  span ← (none: inherits)  ⟶  div.kv ← (none: inherits)  ⟶  div.modal ← .modal { var(--w-ink) } spec 0,1,0
+                        size: .kv span.duebig { font-size: 1.1em } · weight: .kv span.duebig { font-weight: 700 }
+   Calcium            BIG "Due In 26d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Gave Calcium 4d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+                        color chain: span.duebig ← .kv span.duebig { inherit } spec 0,2,1  ⟶  span ← (none: inherits)  ⟶  div.kv ← (none: inherits)  ⟶  div.modal ← .modal { var(--w-ink) } spec 0,1,0
+                        size: .kv span.duebig { font-size: 1.1em } · weight: .kv span.duebig { font-weight: 700 }
+   Litter / Substrate BIG "Due In 26d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Topped Up 4d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+                        color chain: span.duebig ← .kv span.duebig { inherit } spec 0,2,1  ⟶  span ← (none: inherits)  ⟶  div.kv ← (none: inherits)  ⟶  div.modal ← .modal { var(--w-ink) } spec 0,1,0
+                        size: .kv span.duebig { font-size: 1.1em } · weight: .kv span.duebig { font-weight: 700 }
+Soon 3d:
+   Misted + Fed       BIG "✅ Due In 3d" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Misted 4d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 3d" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Fed Protein 11d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 2d" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Gave Calcium 28d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Today:
+   Misted + Fed       BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Misted 7d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Fed Protein 14d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Gave Calcium 30d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Overdue:
+   Misted + Fed       BIG "Overdue 7d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Misted 14d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 20d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Fed Protein 34d Ago · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 54d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Gave Calcium 84d Ago · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Checked Late:
+   Misted + Fed       BIG "Overdue 7d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Misted 14d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 39d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 23d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Checked Never:
+   Misted + Fed       BIG "✅ Tended" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Misting Date Yet · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 39d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 23d" [neg] → color #d9825b · 16.37px · weight 700
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+No Added:
+   Misted + Fed       BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Never Logged · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due Today" [bad] → color #e2a45c · 16.37px · weight 700
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+No Schedule:
+   Misted + Fed       BIG "✅ Misted 4d Ago" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Fed Protein 9d Ago" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+No Schedule Checked:
+   Misted + Fed       BIG "✅ Misted Today" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Springs:
+   Misted + Fed       BIG "✅ Due In 5d" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "Misted 2d Ago · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Never Logged" [plain] → color #e9e2cf · 16.37px · weight 700
+                        small "No Schedule" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+
+=== summary: every state → what the cascade gives the big line
+phone, no trip | [plain] ✅ → #e9e2cf 16.37px w700
+phone, no trip | [plain] → #e9e2cf 16.37px w700
+phone, no trip | [bad] ✅ → #e2a45c 16.37px w700
+phone, no trip | [bad] → #e2a45c 16.37px w700
+phone, no trip | [plain] "Never Logged" → #e9e2cf 16.37px w700
+phone, no trip | [neg] → #d9825b 16.37px w700
+phone, no trip | [plain] ✅ "✅ Tended" → #e9e2cf 16.37px w700
+phone, no trip | [plain] ✅ "✅ Misted Nd Ago" → #e9e2cf 16.37px w700
+phone, no trip | [plain] "Fed Protein Nd Ago" → #e9e2cf 16.37px w700
+phone, Maintenance Days Mon | [plain] ✅ → #e9e2cf 16.37px w700
+phone, Maintenance Days Mon | [plain] → #e9e2cf 16.37px w700
+phone, Maintenance Days Mon | [plain] "Never Logged" → #e9e2cf 16.37px w700
+phone, Maintenance Days Mon | [neg] → #d9825b 16.37px w700
+phone, Maintenance Days Mon | [plain] ✅ "✅ Tended" → #e9e2cf 16.37px w700
+phone, Maintenance Days Mon | [bad] → #e2a45c 16.37px w700
+phone, Maintenance Days Mon | [plain] ✅ "✅ Misted Nd Ago" → #e9e2cf 16.37px w700
+phone, Maintenance Days Mon | [plain] "Fed Protein Nd Ago" → #e9e2cf 16.37px w700
+phone, on a trip | [plain] ✅ → #e9e2cf 16.37px w700
+phone, on a trip | [plain] → #e9e2cf 16.37px w700
+phone, on a trip | [bad] ✅ → #e2a45c 16.37px w700
+phone, on a trip | [bad] → #e2a45c 16.37px w700
+phone, on a trip | [plain] "Never Logged" → #e9e2cf 16.37px w700
+phone, on a trip | [plain] "✈️ With The Sitter" → #e9e2cf 16.37px w700
+phone, on a trip | [plain] ✅ "✅ Tended" → #e9e2cf 16.37px w700
+phone, on a trip | [plain] ✅ "✅ Misted Nd Ago" → #e9e2cf 16.37px w700
+phone, on a trip | [plain] "Fed Protein Nd Ago" → #e9e2cf 16.37px w700
+phone, bigtext | [plain] ✅ → #e9e2cf 16.37px w700
+phone, bigtext | [plain] → #e9e2cf 16.37px w700
+phone, bigtext | [bad] ✅ → #e2a45c 16.37px w700
+phone, bigtext | [bad] → #e2a45c 16.37px w700
+phone, bigtext | [plain] "Never Logged" → #e9e2cf 16.37px w700
+phone, bigtext | [neg] → #d9825b 16.37px w700
+phone, bigtext | [plain] ✅ "✅ Tended" → #e9e2cf 16.37px w700
+phone, bigtext | [plain] ✅ "✅ Misted Nd Ago" → #e9e2cf 16.37px w700
+phone, bigtext | [plain] "Fed Protein Nd Ago" → #e9e2cf 16.37px w700
+dashboard | [plain] ✅ → #e9e2cf 16.37px w700
+dashboard | [plain] → #e9e2cf 16.37px w700
+dashboard | [bad] ✅ → #e2a45c 16.37px w700
+dashboard | [bad] → #e2a45c 16.37px w700
+dashboard | [plain] "Never Logged" → #e9e2cf 16.37px w700
+dashboard | [neg] → #d9825b 16.37px w700
+dashboard | [plain] ✅ "✅ Tended" → #e9e2cf 16.37px w700
+dashboard | [plain] ✅ "✅ Misted Nd Ago" → #e9e2cf 16.37px w700
+dashboard | [plain] "Fed Protein Nd Ago" → #e9e2cf 16.37px w700

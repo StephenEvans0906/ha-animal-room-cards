@@ -1,0 +1,54 @@
+# Step 4 Corkbark: old build old-r6 (9061e608 2026-12-27 Merge remote-tracking branch 'origin/main' into batch6) -> main
+ok   Freezer: Small Mice, 20: ✅ Added Small Mice
+ok   Freezer: Dubia Roaches, 200: ✅ Added Dubia Roaches
+ok   Add Animal Kyle (chameleon: feeds every 2, mist every 1, UVB gear every 180): ✅ Added Kyle
+ok   Add Animal Snakey (GTP: feeds every 14, small mice): ✅ Added Snakey
+ok   Add Animal Loki (ball python: feeds every 10): ✅ Added Loki
+ok   12-11 Fed Kyle (quick feed): ✅ Logged: Kyle Fed
+ok   12-11 Fed Snakey (quick feed): ✅ Logged: Snakey Fed
+ok   12-11 Fed Loki (quick feed): ✅ Logged: Loki Fed
+ok   12-13 Fed Kyle (quick feed): ✅ Logged: Kyle Fed
+ok   12-15 Fed Kyle (quick feed): ✅ Logged: Kyle Fed
+ok   12-17 Fed Kyle (quick feed): ✅ Logged: Kyle Fed
+ok   Kyle: care done (Misting): ✅ Logged: Kyle Misted
+ok   Loki: log a weight 1450 g: ✅ Logged: Loki Weighed 1450 g (51.1 oz)
+ok   Snakey: log a shed: ✅ Logged: Snakey Shed: Complete (One Piece)
+ok   Purchase: Reptisun 10.0 UVB $34.99: ✅ Purchase Logged: Reptisun 10.0 UVB $34.99
+ok   Sale: Ball python hatchling $120 to Jo: ✅ Sale Logged: Ball Python Hatchling $120
+ok   the old build did every step
+old phone: 3 animals, 13 log, 2 feeders; keys reptileroom/animals.json, reptileroom/log.json, reptileroom/freezer.json, reptileroom/supplies.json, reptileroom/deleted.json, reptileroom/settings.json, reptileroom/log.json.bak, reptileroom/freezer.json.bak, reptileroom/animals.json.bak
+ok   main starts on the old phone with no page error
+ok   main rewrites no record just by starting
+ok   settings.json untouched at start
+ok   Kyle: same next feed, care and gear (2026-12-19 · mist:2026-12-19,substrate:2027-03-10 · UVB Bulb:2027-06-08)
+ok   Snakey: same next feed, care and gear (2026-12-25 · water:2026-12-13,spot:2026-12-17 · )
+ok   Loki: same next feed, care and gear (2026-12-21 ·  · )
+ok   main: today draws (Needs DoingSnakeyFresh Water: 7 Days LateDoneSnakeySpot Clean: 3 Days LateDoneKyleFeed Ove)
+ok   main: animals draws (3 Animals1 Feed Due3 Care Due›All 3Snakes 2Lizards 1🐍 Snakes🐍SnakeyGreen Tree PythonNext)
+ok   main: log draws (AllFeedsShedsWeightsCareHealthBreedingFreezerDec 18Sale · Ball Python Hatchling · To Jo+$1)
+ok   main: money draws (This Month$120In$34.99Spent+$85.01NetThis Year (2026)$120In$34.99Spent+$85.01NetAll Time$1)
+ok   main: more draws (Your Room🧊Freezer & Feeders20 Small Mice · 200 Dubia Roaches›🧴SuppliesSubstrate, supplem)
+ok   main: Kyle's page draws
+ok   main: Snakey's page draws
+ok   main: Loki's page draws
+ok   Kyle: Edit Animal → Save with no change keeps every field (No Changes)
+ok   Snakey: Edit Animal → Save with no change keeps every field (No Changes)
+ok   Loki: Edit Animal → Save with no change keeps every field (No Changes)
+ok   Settings has the Maintenance Days chips
+ok   saved (✅ Maintenance Days: Sat · Closest)
+ok   Kyle (feeds every 2): next feed 2026-12-19 -> 2026-12-19 (Sat); care mist:2026-12-19,substrate:2027-03-10 -> mist:2026-12-19,substrate:2027-03-13; gear UVB Bulb:2027-06-08 -> UVB Bulb:2027-06-05
+ok   Kyle: substrate moved onto a Saturday (2027-03-10 -> 2027-03-13)
+ok   Kyle: gear UVB Bulb:2027-06-05 on a Saturday
+ok   Snakey (feeds every 14): next feed 2026-12-25 -> 2026-12-26 (Sat); care water:2026-12-13,spot:2026-12-17 -> water:2026-12-13,spot:2026-12-19; gear - -> -
+ok   Loki (feeds every 10): next feed 2026-12-21 -> 2026-12-26 (Sat); care - -> -; gear - -> -
+ok   Today on 2026-12-26 lists Snakey
+ok   on the old due day (2026-12-25) Snakey isn't late (Next Feed Tomorrow)
+ok   Today on 2026-12-26 lists Loki
+ok   on the old due day (2026-12-21) Loki isn't late (Next Feed Dec 26)
+ok   Maintenance Days off: every date as before (✅ Maintenance Days Off)
+ok   no page error in main after all of that
+ok   the old backup restores in main with every record unchanged (✅ Restored 3 Animals And 13 Log Entries)
+ok   and the restored phone shows the same due dates
+
+FAILS:
+(none)

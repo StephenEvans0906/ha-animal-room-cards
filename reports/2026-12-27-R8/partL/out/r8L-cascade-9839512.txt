@@ -1,0 +1,407 @@
+
+=== phone, no trip (width 390px)
+Plain 4d:
+   Misted + Fed       BIG "✅ Due In 4d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 21 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+                        color chain: span.duebig ← .kv span:first-child { var(--w-soft) } spec 0,2,1
+                        size: (inherits) · weight: body { font-weight: normal } (font shorthand)
+   Protein            BIG "Due In 10d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 20 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+                        color chain: span.duebig ← .kv span:first-child { var(--w-soft) } spec 0,2,1
+                        size: (inherits) · weight: body { font-weight: normal } (font shorthand)
+   Calcium            BIG "Due In 26d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 20 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+                        color chain: span.duebig ← .kv span:first-child { var(--w-soft) } spec 0,2,1
+                        size: (inherits) · weight: body { font-weight: normal } (font shorthand)
+   Litter / Substrate BIG "Due In 26d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 20 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+                        color chain: span.duebig ← .kv span:first-child { var(--w-soft) } spec 0,2,1
+                        size: (inherits) · weight: body { font-weight: normal } (font shorthand)
+Soon 3d:
+   Misted + Fed       BIG "✅ Due In 3d" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Dec 20 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 3d" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Dec 13 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 2d" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Nov 26 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Today:
+   Misted + Fed       BIG "Due Today" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Dec 17 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due Today" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Dec 10 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due Today" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Nov 24 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Overdue:
+   Misted + Fed       BIG "Overdue 7d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 10 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 20d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Nov 20 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 54d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Oct 1 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Checked Late:
+   Misted + Fed       BIG "Overdue 7d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 10 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 39d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 23d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Checked Never:
+   Misted + Fed       BIG "✅ Due In 7d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 39d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 23d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+No Added:
+   Misted + Fed       BIG "Due Today" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Never Logged · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 14d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 30d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+No Schedule:
+   Misted + Fed       (no due line) "✅ Dec 20"
+   Protein            (no due line) "Dec 15"
+   Calcium            (no due line) "—"
+   Litter / Substrate (no due line) "—"
+No Schedule Checked:
+   Misted + Fed       (no due line) "✅ Dec 24"
+   Protein            (no due line) "—"
+   Calcium            (no due line) "—"
+   Litter / Substrate (no due line) "—"
+Springs:
+   Misted + Fed       BIG "✅ Due In 5d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 22 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+
+=== phone, Maintenance Days Mon (width 390px)
+Plain 4d:
+   Misted + Fed       BIG "✅ Due In 4d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 21 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due Jan 4, 2027 (Maintenance Day)" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 20 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due Jan 18, 2027 (Maintenance Day)" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 20 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Due Jan 18, 2027 (Maintenance Day)" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 20 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Soon 3d:
+   Misted + Fed       BIG "✅ Due Mon (Maintenance Day)" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 20 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due Mon (Maintenance Day)" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 13 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due Mon (Maintenance Day)" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Nov 26 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Today:
+   Misted + Fed       BIG "✅ Due Mon (Maintenance Day)" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 17 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due Mon (Maintenance Day)" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 10 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due Mon (Maintenance Day)" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Nov 24 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Overdue:
+   Misted + Fed       BIG "Overdue 3d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 10 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 17d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Nov 20 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 52d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Oct 1 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Checked Late:
+   Misted + Fed       BIG "Overdue 3d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 10 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 38d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 17d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Checked Never:
+   Misted + Fed       BIG "✅ Due In 7d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 38d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 17d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+No Added:
+   Misted + Fed       BIG "Due Today" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Never Logged · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due Jan 4, 2027 (Maintenance Day)" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due Jan 25, 2027 (Maintenance Day)" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+No Schedule:
+   Misted + Fed       (no due line) "✅ Dec 20"
+   Protein            (no due line) "Dec 15"
+   Calcium            (no due line) "—"
+   Litter / Substrate (no due line) "—"
+No Schedule Checked:
+   Misted + Fed       (no due line) "✅ Dec 24"
+   Protein            (no due line) "—"
+   Calcium            (no due line) "—"
+   Litter / Substrate (no due line) "—"
+Springs:
+   Misted + Fed       BIG "✅ Due Mon (Maintenance Day)" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 22 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+
+=== phone, on a trip (width 390px)
+Plain 4d:
+   Misted + Fed       BIG "✅ Due In 4d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 21 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 10d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 20 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 26d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 20 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Due In 26d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 20 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Soon 3d:
+   Misted + Fed       BIG "✅ Due In 3d" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Dec 20 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 3d" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Dec 13 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 2d" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Nov 26 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Today:
+   Misted + Fed       BIG "Due Today" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Dec 17 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due Today" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Dec 10 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due Today" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Nov 24 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Overdue:
+   Misted + Fed       BIG "Overdue 7d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 10 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 20d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Nov 20 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 54d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Oct 1 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Checked Late:
+   Misted + Fed       BIG "Overdue 7d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 10 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 39d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 23d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Checked Never:
+   Misted + Fed       BIG "✅ Due In 7d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 39d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 23d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+No Added:
+   Misted + Fed       BIG "Due Today" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Never Logged · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 14d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 30d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+No Schedule:
+   Misted + Fed       (no due line) "✅ Dec 20"
+   Protein            (no due line) "Dec 15"
+   Calcium            (no due line) "—"
+   Litter / Substrate (no due line) "—"
+No Schedule Checked:
+   Misted + Fed       (no due line) "✅ Dec 24"
+   Protein            (no due line) "—"
+   Calcium            (no due line) "—"
+   Litter / Substrate (no due line) "—"
+Springs:
+   Misted + Fed       BIG "✅ Due In 5d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 22 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+
+=== phone, bigtext (width 390px)
+Plain 4d:
+   Misted + Fed       BIG "✅ Due In 4d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 21 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 10d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 20 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 26d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 20 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate BIG "Due In 26d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 20 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+Soon 3d:
+   Misted + Fed       BIG "✅ Due In 3d" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Dec 20 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 3d" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Dec 13 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 2d" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Nov 26 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Today:
+   Misted + Fed       BIG "Due Today" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Dec 17 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due Today" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Dec 10 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due Today" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Nov 24 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Overdue:
+   Misted + Fed       BIG "Overdue 7d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 10 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 20d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Nov 20 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 54d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Oct 1 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Checked Late:
+   Misted + Fed       BIG "Overdue 7d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 10 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 39d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 23d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Checked Never:
+   Misted + Fed       BIG "✅ Due In 7d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 39d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 23d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+No Added:
+   Misted + Fed       BIG "Due Today" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Never Logged · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 14d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 30d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+No Schedule:
+   Misted + Fed       (no due line) "✅ Dec 20"
+   Protein            (no due line) "Dec 15"
+   Calcium            (no due line) "—"
+   Litter / Substrate (no due line) "—"
+No Schedule Checked:
+   Misted + Fed       (no due line) "✅ Dec 24"
+   Protein            (no due line) "—"
+   Calcium            (no due line) "—"
+   Litter / Substrate (no due line) "—"
+Springs:
+   Misted + Fed       BIG "✅ Due In 5d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 22 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+
+=== dashboard (Isopod Grove card, width 1024px)
+Plain 4d:
+   Misted + Fed       BIG "✅ Due In 4d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 21 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+                        color chain: span.duebig ← .kv span:first-child { var(--w-soft) } spec 0,2,1
+                        size: (inherits) · weight: (UA)
+   Protein            BIG "Due In 10d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 20 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+                        color chain: span.duebig ← .kv span:first-child { var(--w-soft) } spec 0,2,1
+                        size: (inherits) · weight: (UA)
+   Calcium            BIG "Due In 26d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 20 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+                        color chain: span.duebig ← .kv span:first-child { var(--w-soft) } spec 0,2,1
+                        size: (inherits) · weight: (UA)
+   Litter / Substrate BIG "Due In 26d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 20 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+                        color chain: span.duebig ← .kv span:first-child { var(--w-soft) } spec 0,2,1
+                        size: (inherits) · weight: (UA)
+Soon 3d:
+   Misted + Fed       BIG "✅ Due In 3d" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Dec 20 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 3d" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Dec 13 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 2d" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Nov 26 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Today:
+   Misted + Fed       BIG "Due Today" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Dec 17 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due Today" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Dec 10 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due Today" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Last Nov 24 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Overdue:
+   Misted + Fed       BIG "Overdue 7d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 10 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 20d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Nov 20 · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 54d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Oct 1 · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Checked Late:
+   Misted + Fed       BIG "Overdue 7d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 10 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 39d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 23d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+Checked Never:
+   Misted + Fed       BIG "✅ Due In 7d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Overdue 39d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Overdue 23d" [neg] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+No Added:
+   Misted + Fed       BIG "Due Today" [bad] → color #b3ab94 · 14.88px · weight 600
+                        small "Never Logged · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Protein            BIG "Due In 14d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 14 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Calcium            BIG "Due In 30d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Never Logged · Every 30 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+No Schedule:
+   Misted + Fed       (no due line) "✅ Dec 20"
+   Protein            (no due line) "Dec 15"
+   Calcium            (no due line) "—"
+   Litter / Substrate (no due line) "—"
+No Schedule Checked:
+   Misted + Fed       (no due line) "✅ Dec 24"
+   Protein            (no due line) "—"
+   Calcium            (no due line) "—"
+   Litter / Substrate (no due line) "—"
+Springs:
+   Misted + Fed       BIG "✅ Due In 5d" [plain] → color #b3ab94 · 14.88px · weight 400
+                        small "Last Dec 22 · Every 7 Days" → #b3ab94 11.90px w400 · label #b3ab94 14.88px · row value #e9e2cf
+   Litter / Substrate (no due line) "—"
+
+=== summary: every state → what the cascade gives the big line
+phone, no trip | [plain] ✅ → #b3ab94 14.88px w400
+phone, no trip | [plain] → #b3ab94 14.88px w400
+phone, no trip | [bad] ✅ → #b3ab94 14.88px w600
+phone, no trip | [bad] → #b3ab94 14.88px w600
+phone, no trip | [neg] → #b3ab94 14.88px w400
+phone, Maintenance Days Mon | [plain] ✅ → #b3ab94 14.88px w400
+phone, Maintenance Days Mon | [plain] → #b3ab94 14.88px w400
+phone, Maintenance Days Mon | [neg] → #b3ab94 14.88px w400
+phone, Maintenance Days Mon | [bad] → #b3ab94 14.88px w600
+phone, on a trip | [plain] ✅ → #b3ab94 14.88px w400
+phone, on a trip | [plain] → #b3ab94 14.88px w400
+phone, on a trip | [bad] ✅ → #b3ab94 14.88px w600
+phone, on a trip | [bad] → #b3ab94 14.88px w600
+phone, on a trip | [neg] → #b3ab94 14.88px w400
+phone, bigtext | [plain] ✅ → #b3ab94 14.88px w400
+phone, bigtext | [plain] → #b3ab94 14.88px w400
+phone, bigtext | [bad] ✅ → #b3ab94 14.88px w600
+phone, bigtext | [bad] → #b3ab94 14.88px w600
+phone, bigtext | [neg] → #b3ab94 14.88px w400
+dashboard | [plain] ✅ → #b3ab94 14.88px w400
+dashboard | [plain] → #b3ab94 14.88px w400
+dashboard | [bad] ✅ → #b3ab94 14.88px w600
+dashboard | [bad] → #b3ab94 14.88px w600
+dashboard | [neg] → #b3ab94 14.88px w400

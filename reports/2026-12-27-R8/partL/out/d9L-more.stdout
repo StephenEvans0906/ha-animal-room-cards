@@ -1,0 +1,216 @@
+Arrived · Arrived Alive · "abc" → "⚠️ Arrived Alive Must Be A Whole Number" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Arrived Alive · "75g" → "⚠️ Arrived Alive Must Be A Whole Number" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Arrived Alive · "1,5" → "⚠️ Arrived Alive: Use A Period For Decimals (3.5)" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Arrived Alive · "½" → "⚠️ Arrived Alive Must Be A Whole Number" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Arrived Alive · "-5" → "⚠️ Arrived Alive Can't Be Negative" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Arrived Alive · "0" → "⚠️ Type How Many Arrived Alive (Or Dead On Arrival)" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Arrived Alive · "999999999" → "⚠️ Arrived Alive Must Be 0 To 100,000" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Arrived Alive · "🐛" → "⚠️ Arrived Alive Must Be A Whole Number" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Arrived Alive · "   " → "⚠️ Type How Many Arrived Alive (Or Dead On Arrival)" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Arrived Alive · "12/26" → "⚠️ Arrived Alive Must Be A Whole Number" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Arrived Alive · "10\n20" (box took "1020") → "⚠️ Only 10 Were Ordered" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Arrived Alive · "1.5" → "⚠️ Arrived Alive Must Be A Whole Number" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Arrived Alive · "$12" → "⚠️ Arrived Alive Must Be A Whole Number" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Arrived Alive · "1,250" → "⚠️ Only 10 Were Ordered" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Dead On Arrival · "abc" → "⚠️ Dead On Arrival Must Be A Whole Number" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Dead On Arrival · "75g" → "⚠️ Dead On Arrival Must Be A Whole Number" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Dead On Arrival · "1,5" → "⚠️ Dead On Arrival: Use A Period For Decimals (3.5)" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Dead On Arrival · "½" → "⚠️ Dead On Arrival Must Be A Whole Number" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Dead On Arrival · "-5" → "⚠️ Dead On Arrival Can't Be Negative" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Dead On Arrival · "0" → "📦 Arrived: 8 Dairy Cow · Count Now 48" · count 48 · last {"ev":"Arrived","qty":8}
+Arrived · Dead On Arrival · "999999999" → "Already Saved: 📦 Arrived: 8 Dairy Cow · Count Now 48. Tap Again To Save Another" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Dead On Arrival · "🐛" → "⚠️ Dead On Arrival Must Be A Whole Number" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Dead On Arrival · "   " → "📦 Arrived: 8 Dairy Cow · Count Now 48" · count 48 · last {"ev":"Arrived","qty":8}
+Arrived · Dead On Arrival · "12/26" → "Already Saved: 📦 Arrived: 8 Dairy Cow · Count Now 48. Tap Again To Save Another" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Dead On Arrival · "10\n20" (box took "1020") → "⚠️ Only 10 Were Ordered" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Dead On Arrival · "1.5" → "⚠️ Dead On Arrival Must Be A Whole Number" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Dead On Arrival · "$12" → "⚠️ Dead On Arrival Must Be A Whole Number" · count 40 · last {"ev":"Sold","qty":10}
+Arrived · Dead On Arrival · "1,250" → "⚠️ Only 10 Were Ordered" · count 40 · last {"ev":"Sold","qty":10}
+Edit Bin · Temp Low (other 80) · "abc" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp Low (other 80) · "75g" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp Low (other 80) · "1,5" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp Low (other 80) · "½" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp Low (other 80) · "-5" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp Low (other 80) · "0" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp Low (other 80) · "999999999" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp Low (other 80) · "🐛" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp Low (other 80) · "   " → "⚠️ Enter Both Temp Low And Temp High, Or Neither" · tgt undefined
+Edit Bin · Temp Low (other 80) · "12/26" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp Low (other 80) · "10\n20" (box took "1020") → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp Low (other 80) · "1.5" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp Low (other 80) · "$12" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp Low (other 80) · "1,250" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp High (other 70) · "abc" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp High (other 70) · "75g" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp High (other 70) · "1,5" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp High (other 70) · "½" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp High (other 70) · "-5" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp High (other 70) · "0" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp High (other 70) · "999999999" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp High (other 70) · "🐛" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp High (other 70) · "   " → "⚠️ Enter Both Temp Low And Temp High, Or Neither" · tgt undefined
+Edit Bin · Temp High (other 70) · "12/26" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp High (other 70) · "10\n20" (box took "1020") → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp High (other 70) · "1.5" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp High (other 70) · "$12" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Edit Bin · Temp High (other 70) · "1,250" → "⚠️ Temperatures Must Be Whole °F From 40 To 100" · tgt undefined
+Sale with Price 0 → "✅ Logged: Dec 24 · Zebra · Sold 10 · $0 · 10ct Starter · Count Now 90" · entry price 0 · Money: In [0] · Need A Look []
+Purchase with Price 0 → "✅ Logged: Dec 24 · Dairy Cow · Bought 5 · $0 · Starter Culture · Count Now 45" · entry price 0 · Money: Spent [0] · Need A Look []
+Cull Or Sell Out · How Many · "abc" → "⚠️ Enter How Many (A Whole Number)" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · How Many · "75g" → "⚠️ Enter How Many (A Whole Number)" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · How Many · "1,5" → "⚠️ Enter How Many (A Whole Number)" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · How Many · "½" → "⚠️ Enter How Many (A Whole Number)" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · How Many · "-5" → "⚠️ Enter How Many (A Whole Number)" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · How Many · "0" → "⚠️ Enter How Many (A Whole Number)" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · How Many · "999999999" → "⚠️ Only 100 In Zebra" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · How Many · "🐛" → "⚠️ Enter How Many (A Whole Number)" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · How Many · "   " → "⚠️ Enter How Many (A Whole Number)" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · How Many · "12/26" → "⚠️ Enter How Many (A Whole Number)" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · How Many · "10\n20" (box took "1020") → "⚠️ Only 100 In Zebra" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · How Many · "1.5" → "⚠️ Enter How Many (A Whole Number)" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · How Many · "$12" → "⚠️ Enter How Many (A Whole Number)" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · How Many · "1,250" → "⚠️ Only 100 In Zebra" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · Price · "abc" → "⚠️ Price Must Be An Amount Like 35 Or 12.50" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · Price · "75g" → "⚠️ Price Must Be An Amount Like 35 Or 12.50" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · Price · "1,5" → "⚠️ Price: Use A Period For Decimals (3.5)" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · Price · "½" → "⚠️ Price Must Be An Amount Like 35 Or 12.50" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · Price · "-5" → "⚠️ Price Can't Be Negative" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · Price · "0" → "✅ Sold 10 Zebra · $0 (Free) · Count Now 90" · Zebra 90 · last {"ev":"Sold","qty":10,"price":0}
+Cull Or Sell Out · Price · "999999999" → "⚠️ Price Must Be 0 To 1,000,000" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · Price · "🐛" → "⚠️ Price Must Be An Amount Like 35 Or 12.50" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · Price · "   " → "✅ Sold 10 Zebra · Count Now 90" · Zebra 90 · last {"ev":"Sold","qty":10}
+Cull Or Sell Out · Price · "12/26" → "⚠️ Price Must Be An Amount Like 35 Or 12.50" · Zebra 100 · last {"ev":"Sold","qty":10,"price":40}
+Cull Or Sell Out · Price · "10\n20" (box took "1020") → "✅ Sold 10 Zebra · $1,020 · Count Now 90" · Zebra 90 · last {"ev":"Sold","qty":10,"price":1020}
+Cull Or Sell Out · Price · "1.5" → "✅ Sold 10 Zebra · $1.50 · Count Now 90" · Zebra 90 · last {"ev":"Sold","qty":10,"price":1.5}
+Cull Or Sell Out · Price · "$12" → "✅ Sold 10 Zebra · $12 · Count Now 90" · Zebra 90 · last {"ev":"Sold","qty":10,"price":12}
+Cull Or Sell Out · Price · "1,250" → "✅ Sold 10 Zebra · $1,250 · Count Now 90" · Zebra 90 · last {"ev":"Sold","qty":10,"price":1250}
+Add Several Bins · How Many Bins · "abc" → "⚠️ How Many Bins Must Be A Whole Number From 1 To 50" · new []
+Add Several Bins · How Many Bins · "75g" → "⚠️ How Many Bins Must Be A Whole Number From 1 To 50" · new []
+Add Several Bins · How Many Bins · "1,5" → "⚠️ How Many Bins Must Be A Whole Number From 1 To 50" · new []
+Add Several Bins · How Many Bins · "½" → "⚠️ How Many Bins Must Be A Whole Number From 1 To 50" · new []
+Add Several Bins · How Many Bins · "-5" → "⚠️ How Many Bins Must Be A Whole Number From 1 To 50" · new []
+Add Several Bins · How Many Bins · "0" → "⚠️ How Many Bins Must Be A Whole Number From 1 To 50" · new []
+Add Several Bins · How Many Bins · "999999999" → "⚠️ How Many Bins Must Be A Whole Number From 1 To 50" · new []
+Add Several Bins · How Many Bins · "🐛" → "⚠️ How Many Bins Must Be A Whole Number From 1 To 50" · new []
+Add Several Bins · How Many Bins · "   " → "⚠️ How Many Bins Must Be A Whole Number From 1 To 50" · new []
+Add Several Bins · How Many Bins · "12/26" → "⚠️ How Many Bins Must Be A Whole Number From 1 To 50" · new []
+Add Several Bins · How Many Bins · "10\n20" (box took "1020") → "⚠️ How Many Bins Must Be A Whole Number From 1 To 50" · new []
+Add Several Bins · How Many Bins · "1.5" → "⚠️ How Many Bins Must Be A Whole Number From 1 To 50" · new []
+Add Several Bins · How Many Bins · "$12" → "⚠️ How Many Bins Must Be A Whole Number From 1 To 50" · new []
+Add Several Bins · How Many Bins · "1,250" → "⚠️ How Many Bins Must Be A Whole Number From 1 To 50" · new []
+Add Several Bins · Rough Count Each · "abc" → "⚠️ Rough Count Must Be A Whole Number From 0 To 100,000 (Like 20, 20-30 Or 1.5k)" · new []
+Add Several Bins · Rough Count Each · "75g" → "⚠️ Rough Count Must Be A Whole Number From 0 To 100,000 (Like 20, 20-30 Or 1.5k)" · new []
+Add Several Bins · Rough Count Each · "1,5" → "⚠️ Rough Count: Use A Period For Decimals (3.5)" · new []
+Add Several Bins · Rough Count Each · "½" → "⚠️ Rough Count Must Be A Whole Number From 0 To 100,000 (Like 20, 20-30 Or 1.5k)" · new []
+Add Several Bins · Rough Count Each · "-5" → "⚠️ Rough Count Can't Be Negative" · new []
+Add Several Bins · Rough Count Each · "0" → "✅ Added 2 Bins: Rubber Ducky #1 To #2 · Care From The Guide: Rubber Ducky" · new ["Rubber Ducky #1=\"0\"","Rubber Ducky #2=\"0\""]
+Add Several Bins · Rough Count Each · "999999999" → "⚠️ Rough Count Must Be A Whole Number From 0 To 100,000 (Like 20, 20-30 Or 1.5k)" · new []
+Add Several Bins · Rough Count Each · "🐛" → "⚠️ Rough Count Must Be A Whole Number From 0 To 100,000 (Like 20, 20-30 Or 1.5k)" · new []
+Add Several Bins · Rough Count Each · "   " → "✅ Added 2 Bins: Rubber Ducky #1 To #2 · Care From The Guide: Rubber Ducky" · new ["Rubber Ducky #1=\"\"","Rubber Ducky #2=\"\""]
+Add Several Bins · Rough Count Each · "12/26" → "⚠️ Rough Count Must Be A Whole Number From 0 To 100,000 (Like 20, 20-30 Or 1.5k)" · new []
+Add Several Bins · Rough Count Each · "10\n20" (box took "1020") → "✅ Added 2 Bins: Rubber Ducky #1 To #2 · Care From The Guide: Rubber Ducky" · new ["Rubber Ducky #1=\"1020\"","Rubber Ducky #2=\"1020\""]
+Add Several Bins · Rough Count Each · "1.5" → "⚠️ Rough Count Must Be A Whole Number From 0 To 100,000 (Like 20, 20-30 Or 1.5k)" · new []
+Add Several Bins · Rough Count Each · "$12" → "⚠️ Rough Count Must Be A Whole Number From 0 To 100,000 (Like 20, 20-30 Or 1.5k)" · new []
+Add Several Bins · Rough Count Each · "1,250" → "✅ Added 2 Bins: Rubber Ducky #1 To #2 · Care From The Guide: Rubber Ducky" · new ["Rubber Ducky #1=\"1,250\"","Rubber Ducky #2=\"1,250\""]
+Split Into New Bins · New Bins · "abc" → "⚠️ New Bins Must Be A Whole Number From 1 To 20" · Zebra 100 · new []
+Split Into New Bins · New Bins · "75g" → "⚠️ New Bins Must Be A Whole Number From 1 To 20" · Zebra 100 · new []
+Split Into New Bins · New Bins · "1,5" → "⚠️ New Bins Must Be A Whole Number From 1 To 20" · Zebra 100 · new []
+Split Into New Bins · New Bins · "½" → "⚠️ New Bins Must Be A Whole Number From 1 To 20" · Zebra 100 · new []
+Split Into New Bins · New Bins · "-5" → "⚠️ New Bins Must Be A Whole Number From 1 To 20" · Zebra 100 · new []
+Split Into New Bins · New Bins · "0" → "⚠️ New Bins Must Be A Whole Number From 1 To 20" · Zebra 100 · new []
+Split Into New Bins · New Bins · "999999999" → "⚠️ New Bins Must Be A Whole Number From 1 To 20" · Zebra 100 · new []
+Split Into New Bins · New Bins · "🐛" → "⚠️ New Bins Must Be A Whole Number From 1 To 20" · Zebra 100 · new []
+Split Into New Bins · New Bins · "   " → "⚠️ New Bins Must Be A Whole Number From 1 To 20" · Zebra 100 · new []
+Split Into New Bins · New Bins · "12/26" → "⚠️ New Bins Must Be A Whole Number From 1 To 20" · Zebra 100 · new []
+Split Into New Bins · New Bins · "10\n20" (box took "1020") → "⚠️ New Bins Must Be A Whole Number From 1 To 20" · Zebra 100 · new []
+Split Into New Bins · New Bins · "1.5" → "⚠️ New Bins Must Be A Whole Number From 1 To 20" · Zebra 100 · new []
+Split Into New Bins · New Bins · "$12" → "⚠️ New Bins Must Be A Whole Number From 1 To 20" · Zebra 100 · new []
+Split Into New Bins · New Bins · "1,250" → "⚠️ New Bins Must Be A Whole Number From 1 To 20" · Zebra 100 · new []
+Split Into New Bins · How Many In Each · "abc" → "⚠️ Enter How Many Go In Each New Bin" · Zebra 100 · new []
+Split Into New Bins · How Many In Each · "75g" → "⚠️ Enter How Many Go In Each New Bin" · Zebra 100 · new []
+Split Into New Bins · How Many In Each · "1,5" → "⚠️ Enter How Many Go In Each New Bin" · Zebra 100 · new []
+Split Into New Bins · How Many In Each · "½" → "⚠️ Enter How Many Go In Each New Bin" · Zebra 100 · new []
+Split Into New Bins · How Many In Each · "-5" → "⚠️ Enter How Many Go In Each New Bin" · Zebra 100 · new []
+Split Into New Bins · How Many In Each · "0" → "⚠️ Enter How Many Go In Each New Bin" · Zebra 100 · new []
+Split Into New Bins · How Many In Each · "999999999" → "⚠️ Only 100 In Zebra: 2 × 999,999,999 Is 1,999,999,998" · Zebra 100 · new []
+Split Into New Bins · How Many In Each · "🐛" → "⚠️ Enter How Many Go In Each New Bin" · Zebra 100 · new []
+Split Into New Bins · How Many In Each · "   " → "⚠️ Enter How Many Go In Each New Bin" · Zebra 100 · new []
+Split Into New Bins · How Many In Each · "12/26" → "⚠️ Enter How Many Go In Each New Bin" · Zebra 100 · new []
+Split Into New Bins · How Many In Each · "10\n20" (box took "1020") → "⚠️ Only 100 In Zebra: 2 × 1,020 Is 2,040" · Zebra 100 · new []
+Split Into New Bins · How Many In Each · "1.5" → "⚠️ Enter How Many Go In Each New Bin" · Zebra 100 · new []
+Split Into New Bins · How Many In Each · "$12" → "⚠️ Enter How Many Go In Each New Bin" · Zebra 100 · new []
+Split Into New Bins · How Many In Each · "1,250" → "⚠️ Only 100 In Zebra: 2 × 1,250 Is 2,500" · Zebra 100 · new []
+Sale DOA · Arrived Dead · "abc" → "⚠️ Arrived Dead Must Be A Whole Number" · doa undefined · Money Spent [30]
+Sale DOA · Arrived Dead · "75g" → "⚠️ Arrived Dead Must Be A Whole Number" · doa undefined · Money Spent [30]
+Sale DOA · Arrived Dead · "1,5" → "⚠️ Arrived Dead: Use A Period For Decimals (3.5)" · doa undefined · Money Spent [30]
+Sale DOA · Arrived Dead · "½" → "⚠️ Arrived Dead Must Be A Whole Number" · doa undefined · Money Spent [30]
+Sale DOA · Arrived Dead · "-5" → "⚠️ Arrived Dead Must Be A Whole Number" · doa undefined · Money Spent [30]
+Sale DOA · Arrived Dead · "0" → "☠️ DOA Report Saved: 0 Arrived Dead" · doa {"date":"2026-12-24","n":0} · Money Spent [30]
+Sale DOA · Arrived Dead · "999999999" → "⚠️ Only 10 Were In This Sale" · doa undefined · Money Spent [30]
+Sale DOA · Arrived Dead · "🐛" → "⚠️ Arrived Dead Must Be A Whole Number" · doa undefined · Money Spent [30]
+Sale DOA · Arrived Dead · "   " → "⚠️ Type How Many Arrived Dead (0 If None)" · doa undefined · Money Spent [30]
+Sale DOA · Arrived Dead · "12/26" → "⚠️ Arrived Dead Must Be A Whole Number" · doa undefined · Money Spent [30]
+Sale DOA · Arrived Dead · "10\n20" (box took "1020") → "⚠️ Only 10 Were In This Sale" · doa undefined · Money Spent [30]
+Sale DOA · Arrived Dead · "1.5" → "⚠️ Arrived Dead Must Be A Whole Number" · doa undefined · Money Spent [30]
+Sale DOA · Arrived Dead · "$12" → "⚠️ Arrived Dead Must Be A Whole Number" · doa undefined · Money Spent [30]
+Sale DOA · Arrived Dead · "1,250" → "⚠️ Only 10 Were In This Sale" · doa undefined · Money Spent [30]
+Sale DOA · Refund $ · "abc" → "⚠️ Refund Must Be A Number" · doa undefined · Money Spent [30]
+Sale DOA · Refund $ · "75g" → "⚠️ Refund Must Be A Number" · doa undefined · Money Spent [30]
+Sale DOA · Refund $ · "1,5" → "⚠️ Refund: Use A Period For Decimals (3.5)" · doa undefined · Money Spent [30]
+Sale DOA · Refund $ · "½" → "⚠️ Refund Must Be A Number" · doa undefined · Money Spent [30]
+Sale DOA · Refund $ · "-5" → "⚠️ Refund Can't Be Negative" · doa undefined · Money Spent [30]
+Sale DOA · Refund $ · "0" → "☠️ DOA Report Saved: 2 Arrived Dead" · doa {"date":"2026-12-24","n":2} · Money Spent [30]
+Sale DOA · Refund $ · "999999999" → "⚠️ Refund Must Be 0 To 1,000,000" · doa undefined · Money Spent [30]
+Sale DOA · Refund $ · "🐛" → "⚠️ Refund Must Be A Number" · doa undefined · Money Spent [30]
+Sale DOA · Refund $ · "   " → "☠️ DOA Report Saved: 2 Arrived Dead" · doa {"date":"2026-12-24","n":2} · Money Spent [30]
+Sale DOA · Refund $ · "12/26" → "⚠️ Refund Must Be A Number" · doa undefined · Money Spent [30]
+Sale DOA · Refund $ · "10\n20" (box took "1020") → "⚠️ The Refund Can't Be More Than The Sale ($40)" · doa undefined · Money Spent [30]
+Sale DOA · Refund $ · "1.5" → "☠️ DOA Report Saved: 2 Arrived Dead · $1.50 Refund In Money" · doa {"date":"2026-12-24","n":2,"refund":1.5} · Money Spent [30]
+Sale DOA · Refund $ · "$12" → "☠️ DOA Report Saved: 2 Arrived Dead · $12 Refund In Money" · doa {"date":"2026-12-24","n":2,"refund":12} · Money Spent [30]
+Sale DOA · Refund $ · "1,250" → "⚠️ The Refund Can't Be More Than The Sale ($40)" · doa undefined · Money Spent [30]
+Available List · Starter Size · "abc" → "⚠️ Zebra: Starter Size Must Be A Whole Number" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Starter Size · "75g" → "⚠️ Zebra: Starter Size Must Be A Whole Number" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Starter Size · "1,5" → "⚠️ Zebra: Starter Size: Use A Period For Decimals (3.5)" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Starter Size · "½" → "⚠️ Zebra: Starter Size Must Be A Whole Number" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Starter Size · "-5" → "⚠️ Zebra: Starter Size Can't Be Negative" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Starter Size · "0" → "⚠️ Zebra: Starter Size Must Be 1 To 100,000" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Starter Size · "999999999" → "⚠️ Zebra: Starter Size Must Be 1 To 100,000" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Starter Size · "🐛" → "⚠️ Zebra: Starter Size Must Be A Whole Number" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Starter Size · "   " → "✅ Copied The Available List (2 Lines) · Prices Kept For Next Time" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept ["Zebra:{\"size\":10}"]
+Available List · Starter Size · "12/26" → "⚠️ Zebra: Starter Size Must Be A Whole Number" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Starter Size · "10\n20" (box took "1020") → "✅ Copied The Available List (1 Line) · Prices Kept For Next Time" · list "Dairy Cow · 10 ct · Ask · 2 Ready" · kept ["Zebra:{\"size\":1020}"]
+Available List · Starter Size · "1.5" → "⚠️ Zebra: Starter Size Must Be A Whole Number" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Starter Size · "$12" → "⚠️ Zebra: Starter Size Must Be A Whole Number" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Starter Size · "1,250" → "✅ Copied The Available List (1 Line) · Prices Kept For Next Time" · list "Dairy Cow · 10 ct · Ask · 2 Ready" · kept ["Zebra:{\"size\":1250}"]
+Available List · Price $ · "abc" → "⚠️ Zebra: Price Must Be A Number" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Price $ · "75g" → "⚠️ Zebra: Price Must Be A Number" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Price $ · "1,5" → "⚠️ Zebra: Price: Use A Period For Decimals (3.5)" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Price $ · "½" → "⚠️ Zebra: Price Must Be A Number" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Price $ · "-5" → "⚠️ Zebra: Price Can't Be Negative" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Price $ · "0" → "✅ Copied The Available List (2 Lines)" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Price $ · "999999999" → "⚠️ Zebra: Price Must Be 0 To 1,000,000" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Price $ · "🐛" → "⚠️ Zebra: Price Must Be A Number" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Price $ · "   " → "✅ Copied The Available List (2 Lines)" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Price $ · "12/26" → "⚠️ Zebra: Price Must Be A Number" · list "Zebra · 10 ct · Ask · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Price $ · "10\n20" (box took "1020") → "✅ Copied The Available List (2 Lines) · Prices Kept For Next Time" · list "Zebra · 10 ct · $1,020 · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept ["Zebra:{\"price\":1020}"]
+Available List · Price $ · "1.5" → "✅ Copied The Available List (2 Lines) · Prices Kept For Next Time" · list "Zebra · 10 ct · $1.50 · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept ["Zebra:{\"price\":1.5}"]
+Available List · Price $ · "$12" → "✅ Copied The Available List (2 Lines) · Prices Kept For Next Time" · list "Zebra · 10 ct · $12 · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept ["Zebra:{\"price\":12}"]
+Available List · Price $ · "1,250" → "✅ Copied The Available List (2 Lines) · Prices Kept For Next Time" · list "Zebra · 10 ct · $1,250 · 8 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept ["Zebra:{\"price\":1250}"]
+Available List · Ready · "abc" → "⚠️ Zebra: Ready Must Be A Whole Number" · list "Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Ready · "75g" → "⚠️ Zebra: Ready Must Be A Whole Number" · list "Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Ready · "1,5" → "⚠️ Zebra: Ready: Use A Period For Decimals (3.5)" · list "Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Ready · "½" → "⚠️ Zebra: Ready Must Be A Whole Number" · list "Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Ready · "-5" → "⚠️ Zebra: Ready Can't Be Negative" · list "Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Ready · "0" → "✅ Copied The Available List (1 Line)" · list "Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Ready · "999999999" → "⚠️ Zebra: Ready Must Be 0 To 100,000" · list "Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Ready · "🐛" → "⚠️ Zebra: Ready Must Be A Whole Number" · list "Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Ready · "   " → "✅ Copied The Available List (1 Line)" · list "Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Ready · "12/26" → "⚠️ Zebra: Ready Must Be A Whole Number" · list "Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Ready · "10\n20" (box took "1020") → "⚠️ Zebra: Ready Can Be At Most 8, What The Bins Can Spare At 10 Ct (Each Keeps 20)" · list "Zebra · 10 ct · Ask · 1,020 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Ready · "1.5" → "⚠️ Zebra: Ready Must Be A Whole Number" · list "Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Ready · "$12" → "⚠️ Zebra: Ready Must Be A Whole Number" · list "Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Available List · Ready · "1,250" → "⚠️ Zebra: Ready Can Be At Most 8, What The Bins Can Spare At 10 Ct (Each Keeps 20)" · list "Zebra · 10 ct · Ask · 1,250 Ready | Dairy Cow · 10 ct · Ask · 2 Ready" · kept []
+Buyer Book · Waitlist How Many · "1.5" → "⚠️ How Many Must Be A Whole Number From 1 To 100,000" · stored [[]]
+Buyer Book · Waitlist How Many · "2.4" → "⚠️ How Many Must Be A Whole Number From 1 To 100,000" · stored [[]]
+Buyer Book · Waitlist How Many · "10.0" → "⚠️ How Many Must Be A Whole Number From 1 To 100,000" · stored [[]]
+Buyer Book · Waitlist How Many · "1,000" → "⏳ Kim Is Waiting For Zebra (1,000)" · stored [[1000]]

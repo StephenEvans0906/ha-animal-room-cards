@@ -1,0 +1,9 @@
+Fruit Flies #1: stored {"id":"cf-1","name":"Fruit Flies #1","kind":"ff","started":"2026-12-10","restart":"14 days","care":null,"level":"ok","lastCare":""}
+   read as restart null · care null · lastCare "" · level ok · careDue - · Today rows []
+Dubia Colony: stored {"id":"cf-2","name":"Dubia Colony","kind":"dubia","started":"2026-12-01","restart":null,"care":"every 3 days","level":"LOW","lastCare":"12/20/2026"}
+   read as restart null · care null · lastCare "" · level ok · careDue - · Today rows []
+Springtails: stored {"id":"cf-3","name":"Springtails","kind":"spring","started":"2026-12-01","restart":null,"care":7,"level":"ok","lastCare":"Dec 19, 2026"}
+   read as restart null · care 7 · lastCare "" · level ok · careDue 2026-12-08 · Today rows ["Springtails: Feed / Water (13 Days Late)"]
+Edit Fruit Flies #1 saved as shown: toast "No Changes" · nothing written · shown {"cf_name":"Fruit Flies #1","cf_start":"2026-12-10","cf_restart":"","cf_care":""} · pressed ["cfkind=ff"]
+Edit Dubia Colony saved as shown: toast "No Changes" · nothing written · shown {"cf_name":"Dubia Colony","cf_start":"2026-12-01","cf_restart":"","cf_care":""} · pressed ["cfkind=dubia"]
+Edit Springtails saved as shown: toast "No Changes" · nothing written · shown {"cf_name":"Springtails","cf_start":"2026-12-01","cf_restart":"","cf_care":"7"} · pressed ["cfkind=spring"]

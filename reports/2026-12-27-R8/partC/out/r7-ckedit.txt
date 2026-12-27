@@ -1,0 +1,5 @@
+Edit Animal, nothing changed:  toast "No Changes" · nothing written
+   the form showed {"a_name":"Ace","a_species":"Ball Python","a_feed":"14","a_care_mist":"2","a_care_water":"3","a_own_n0":"Perch Check","a_own_e0":"14","a_t_tDay_0":"84","a_t_tDay_1":"88","a_t_rhDay_0":"55","a_t_rhDay_1":"65","a_pp_0":"10","a_pp_1":"15","a_gear0":"UVB Tube","a_gevery0":"180 days","a_qsince":"2026-12-01","a_qdays":"60","a_notes":"calm"}
+Edit Animal, only Notes changed:  toast "✅ Saved Ace" · notes: "calm" → "calm, eats well"
+For Sale, only the note changed:  toast "✅ Ace Is For Sale: $150" · forSale: {"since":"12/01/2026","price":"150 obo","platform":"MorphMarket"} → {"since":"12/01/2026","price":"150 obo","platform":"MorphMarket","note":"ready"}
+Bulb (went in 06/01/2026), only the brand changed:  toast "✅ Saved: Ace Arcadia T5 HO 12% UVB · Replace By Jun 1, 2027" · bulbs: [{"id":"b1","kind":"uvb","type":"t5","brand":"arcadia","strength":"12","installed":"06/01/2026","months":"12"}] → [{"id":"b1","kind":"uvb","type":"t5","brand":"Arcadia","strength":"12","installed":"06/01/2026","months":"12"}]

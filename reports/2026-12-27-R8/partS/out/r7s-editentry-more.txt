@@ -1,0 +1,20 @@
+# Siphon app: Edit Entry, Save with no change
+entry | stored before | toast | fields changed
+gone-tank | {"tankId":"deleted-tank","date":"2026-12-10","type":"wc","pct":30} | "ERR nothing to tap" | (unchanged)
+num-id | {"tankId":5,"date":"2026-12-10","type":"wc","pct":30} | "ERR nothing to tap" | (unchanged)
+odd-type | {"tankId":"t1","date":"2026-12-10","type":"xyz","note":"from the HA chat"} | "No Changes" | (unchanged)
+health | {"tankId":"t1","date":"2026-12-10","type":"health","what":"Ember Tetras","syms":["white spots"],"outcome":"recovered"} | "No Changes" | (unchanged)
+treat-text | {"tankId":"t1","date":"2026-12-10","type":"treat","what":"Paraguard","days":"7 days"} | "No Changes" | (unchanged)
+filter-odd | {"tankId":"t1","date":"2026-12-10","type":"filter","what":"Canister","act":"Polished"} | "No Changes" | (unchanged)
+loss-cap | {"tankId":"t1","date":"2026-12-10","type":"loss","what":"Ember Tetras","count":1,"cause":"Jumped"} | "No Changes" | (unchanged)
+sale-fee | {"tankId":"t1","date":"2026-12-10","type":"sale","what":"Ember Tetras","count":1,"price":10,"fee":"$3","platform":"fb","buyer":"sam","cat":"Fish"} | "No Changes" | (unchanged)
+move | {"tankId":"t1","date":"2026-12-10","type":"loss","what":"Ember Tetras","count":2,"move":true,"note":"Moved to Five"} | "No Changes" | (unchanged)
+test-custom | {"tankId":"t1","date":"2026-12-10","type":"test","p_orp":250,"p_ph":7.2,"time":"7:45"} | "No Changes" | (unchanged)
+order | {"tankId":"t1","date":"2026-12-10","type":"added","what":"Cherry Shrimp","count":10,"price":30,"orderState":"open","orderId":"o1"} | "No Changes" | (unchanged)
+count-text | {"tankId":"t1","date":"2026-12-10","type":"count","what":"Ember Tetras","count":"lots"} | "No Changes" | (unchanged)
+dose-unit | {"tankId":"t1","date":"2026-12-10","type":"dose","what":"Prime","amount":2,"unit":"🐟"} | "No Changes" | (unchanged)
+general | {"tankId":"","date":"2026-12-10","type":"expense","what":"Salt","price":12,"cat":"Supplies"} | "ERR nothing to tap" | (unchanged)
+
+## Typed Amount 5, then What Happened → Treatment, then Save
+boxes after the redraw: amount="5" (defaultValue "2") days="5"
+toast "✅ Saved: Thu, Dec 10 · Reef 20 · Treatment · Prime · 5 Days · 5 mL" | changed: type: "dose" → "treat"; amount: 2 → 5; days: undefined → 5

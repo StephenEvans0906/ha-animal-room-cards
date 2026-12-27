@@ -1,0 +1,20 @@
+## first of two trips
+form shows: {"from":"2026-12-28","to":"2027-01-03","note":""}
+toast: "✅ Away Dates Saved: Dec 28 – Jan 3"
+  Reef: [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true},{"id":"aw-b","from":"2027-02-10","to":"2027-02-14","room":true}] → [{"id":"aw-b","from":"2027-02-10","to":"2027-02-14","room":true},{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true}]
+  Shrimp: [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true},{"id":"aw-b","from":"2027-02-10","to":"2027-02-14","room":true}] → [{"id":"aw-b","from":"2027-02-10","to":"2027-02-14","room":true},{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true}]
+## note over 140
+form shows: {"from":"2026-12-28","to":"2027-01-03","note":"Grandma is looking after them; feed once a day, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+toast: "✅ Away Dates Saved: Dec 28 – Jan 3"
+  Reef: [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true,"note":"Grandma is looking after them; feed once a day, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}] → [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","note":"Grandma is looking after them; feed once a day, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","room":true}]
+  Shrimp: [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true,"note":"Grandma is looking after them; feed once a day, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}] → [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","note":"Grandma is looking after them; feed once a day, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","room":true}]
+## note with spaces
+form shows: {"from":"2026-12-28","to":"2027-01-03","note":"Grandma"}
+toast: "✅ Away Dates Saved: Dec 28 – Jan 3"
+  Reef: [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true,"note":"  Grandma  "}] → [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","note":"Grandma","room":true}]
+  Shrimp: [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true,"note":"  Grandma  "}] → [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","note":"Grandma","room":true}]
+## an extra field
+form shows: {"from":"2026-12-28","to":"2027-01-03","note":""}
+toast: "✅ Away Dates Saved: Dec 28 – Jan 3"
+  Reef: [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true,"by":"ha"}] → [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true}]
+  Shrimp: [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true,"by":"ha"}] → [{"id":"aw-a","from":"2026-12-28","to":"2027-01-03","room":true}]

@@ -1,0 +1,12 @@
+boxes after typing (what the box holds): {"st_on":"🐍🦎","st_op":"abc","st_bn":"   ","st_bp":"5550100","st_vn":"<b>Dr</b>","st_vp":"call me","st_notes":"line1\nline2\n\n\nline5","st_in_loki":"x×700","st_from":"","st_to":""}
+Save Details → toast ⚠️ Your Phone: Enter A Number · error line "" · saved undefined
+vet contact sheet then shows: name "", phone ""
+   saving the vet contact as shown → No Changes 
+
+120-day trip: hint "That's 124 days away: pick 60 days or less." · preview "Pet Sitter Sheet · Fri, Dec 25 – Wed, Dec 30Page 1Pet Sitter SheetDecember 25, 2026 – December 30, 2026 · 6 Days · Back Thu, Dec 31CorkbarkLokiBall PythonFeed On FridayHow OftenOnce A WeekWhich DaysFr"
+
+older saved record: boxes show from "2026-12-25", to "2026-12-31", notes "", your phone "5550100", Loki's note ""
+   Save Details as shown → ✅ Sitter Details Already Saved · saved {"from":"12/28/2026","to":"01/03/2027","notes":1234,"owner":{"name":"Stephen","phone":5550100},"itemNotes":{"Loki":"feed on sunday"},"vet":{"name":"Dr Lee","phone":"555 0100"}}
+   the model's away: null
+
+errors: []

@@ -1,0 +1,53 @@
+BIN HA Add Text: tile "🪴 HA Add Text 🕯️ Needs Tending ⏳ Researching Care… About 40 · 🍤 Protein Overd" · count 40
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: HA Add Text" (rest kept)
+BIN First Card: tile "🪨 First Card 🕯️ Needs Tending ⏳ Researching Care… About 40 · 🍤 Protein Overdu" · count 40
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: First Card" (rest kept)
+BIN Count Approx: tile "🪴 Count Approx 🕯️ Needs Tending ⏳ Researching Care… About 40 · 🍤 Protein Over" · count 40
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Count Approx" (rest kept)
+BIN Count Ish: tile "🕯️ Count Ish 🕯️ Needs Tending ⏳ Researching Care… About 40 · 🍤 Protein Overdu" · count 40
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Count Ish" (rest kept)
+BIN Count Range Adults: tile "🕯️ Count Range Adults 🕯️ Needs Tending ⏳ Researching Care… About 25 · 🍤 Prote" · count 25
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Count Range Adults" (rest kept)
+BIN Count Spaced Thousands: tile "🍄 Count Spaced Thousands 🕯️ Needs Tending ⏳ Researching Care… About 1,500 · 🍤" · count 1500
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Count Spaced Thousands" (rest kept)
+BIN Count Plus: tile "🍂 Count Plus 🕯️ Needs Tending ⏳ Researching Care… About 50 · 🍤 Protein Overdu" · count 50
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Count Plus" (rest kept)
+BIN Count Null: tile "🪨 Count Null 🕯️ Needs Tending ⏳ Researching Care… 🍤 Protein Overdue" · count null
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Count Null" (rest kept)
+BIN Count Number String: tile "🍂 Count Number String 🕯️ Needs Tending ⏳ Researching Care… About 40 · 🍤 Prote" · count 40
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Count Number String" (rest kept)
+BIN Count Comma Wrong: tile "🕯️ Count Comma Wrong 🕯️ Needs Tending ⏳ Researching Care… Not Counted · 🍤 Pro" · count null
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Count Comma Wrong" (rest kept)
+BIN Count Lots: tile "🪴 Count Lots 🕯️ Needs Tending ⏳ Researching Care… Not Counted · 🍤 Protein Ove" · count null
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Count Lots" (rest kept)
+BIN Count Tilde K: tile "🪲 Count Tilde K 🕯️ Needs Tending ⏳ Researching Care… About 1,500 · 🍤 Protein " · count 1500
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Count Tilde K" (rest kept)
+BIN Dates US: tile "🌿 Dates US 🕯️ Needs Tending ⏳ Researching Care… About 30 · 👶 Dec 15 · 🍤 Prot" · count 30
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Dates US" (rest kept)
+BIN Dates Slash: tile "🪲 Dates Slash 🕯️ Needs Tending ⏳ Researching Care… About 30 · 🍤 Protein Overd" · count 30
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Dates Slash" (rest kept)
+BIN Every Null: tile "🌱 Every Null 🕯️ Needs Tending ⏳ Researching Care… About 30 · 🍤 Protein Overdu" · count 30
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Every Null" (rest kept)
+BIN Every Text: tile "🪲 Every Text 🕯️ Needs Tending ⏳ Researching Care… About 30 · 🍤 Protein Overdu" · count 30
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Every Text" (rest kept)
+BIN Every Number: tile "🌙 Every Number 🕯️ Needs Tending ⏳ Researching Care… About 30 · 🍤 Protein Over" · count 30
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Every Number" (rest kept)
+BIN Tgt Strings: tile "🔮 Tgt Strings 🕯️ Needs Tending ⏳ Researching Care… About 30 · 🍤 Protein Overd" · count 30
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Tgt Strings" (rest kept)
+BIN Tgt Text Range: tile "🪵 Tgt Text Range 🕯️ Needs Tending ⏳ Researching Care… About 30 · 🍤 Protein Ov" · count 30
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Tgt Text Range" (rest kept)
+BIN Care Text Only: tile "🪨 Care Text Only 🕯️ Needs Tending About 30 · 🍤 Protein Overdue" · count 30
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Care Text Only" (rest kept)
+BIN Quarantine Old: tile "🌿 Quarantine Old 🕯️ Needs Tending ⏳ Researching Care… About 30 · 🍤 Protein Ov" · count 30
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Quarantine Old" (rest kept)
+BIN Quarantine True: tile "🪨 Quarantine True 🕯️ Needs Tending ⏳ Researching Care… About 30 · 🍤 Protein O" · count 30
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Quarantine True" (rest kept)
+BIN Old Problem: tile "🌘 Old Problem 🕯️ Needs Tending ⏳ Researching Care… About 30 · 🍤 Protein Overd" · count 30
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Old Problem" (rest kept)
+BIN Line Lower: tile "🪵 Line Lower 🕯️ Needs Tending ⏳ Researching Care… About 30 · 🍤 Protein Overdu" · count 30
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Line Lower" (rest kept)
+BIN Kind Caps: tile "🕯️ Kind Caps 🕯️ Needs Tending ⏳ Researching Care… 🍤 Protein Overdue" · count null
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Kind Caps" (rest kept)
+BIN Numbers As Strings: tile "🌙 Numbers As Strings 🕯️ Needs Tending ⏳ Researching Care… About 30 · 🍤 Protei" · count 30
+  Edit → Save no change: "No Changes" (kept) · Notes changed: "✅ Saved: Numbers As Strings" (rest kept)
+Full Backup (dashboard): bins 26/26, log 9/9, supplies 3/3

@@ -1,0 +1,121 @@
+
+## eu-money.csv
+file: ["Datum;Tank;Item;Price;Qty;pH","01.12.2026;Reef 20;Clownfish;12,50;2;7,2","02.12.2026;Reef 20;Coral;1.234,50;1;7,4","03.12.2026;Reef 20;Snails;7,5;3;7,3",""]
+mapping: Datum → date | Tank → tank | Item → item | Price → price | Qty → count | pH → wp:ph
+summary: 1 Tank · 3 Water Tests
+problems: 3 Values Left OutRow 2: Price "12,50" Isn't A Price (Left Out)Row 3: Price "1.234,50" Isn't A Price (Left Out)Row 4: Price "7,5" Isn't A Price (Left Out)
+skipped: null
+toast: ✅ Imported 3 Water Tests Into 1 Tank
+entry: {"p_ph":7.2,"type":"test","date":"2026-12-01"}
+entry: {"p_ph":7.4,"type":"test","date":"2026-12-02"}
+entry: {"p_ph":7.3,"type":"test","date":"2026-12-03"}
+tank after: {"name":"Reef 20","size":"20 gal","volume":20,"livestock":[{"name":"Ember Tetras","count":12}]}
+
+## money-junk.csv
+file: ["Date,Tank,Item,Price,Qty","12/1/2026,Reef 20,Clownfish,\"12,50\",2","12/2/2026,Reef 20,Coral,€5,1","12/3/2026,Reef 20,Snails,1e3,1","12/4/2026,Reef 20,Gobies,-5,1","12/5/2026,Reef 20,Shrimp,$5.999,1","12/6/2026,Reef 20,Plants,½,1","12/7/2026,Reef 20,Rock,5 dollars,1"]
+mapping: Date → date | Tank → tank | Item → item | Price → price | Qty → count
+summary: 1 Tank · 4 Purchases · 3 Rows Skipped
+problems: null
+skipped: 3 Rows SkippedRow 2: Can't Read The Price "12,50"Row 5: Can't Read The Price "-5"Row 7: Can't Read The Price "½"
+toast: ✅ Imported 4 Purchases Into 1 Tank
+entry: {"type":"expense","date":"2026-12-02","what":"Coral","count":1,"price":5,"cat":"Supplies"}
+entry: {"type":"expense","date":"2026-12-03","what":"Snails","count":1,"price":1000,"cat":"Supplies"}
+entry: {"type":"expense","date":"2026-12-05","what":"Shrimp","count":1,"price":6,"cat":"Supplies"}
+entry: {"type":"expense","date":"2026-12-07","what":"Rock","count":1,"price":5,"cat":"Supplies"}
+tank after: {"name":"Reef 20","size":"20 gal","volume":20,"livestock":[{"name":"Ember Tetras","count":12}]}
+
+## count-junk.csv
+file: ["Date,Tank,Item,Price,Qty","12/1/2026,Reef 20,Clownfish,5,1e3","12/2/2026,Reef 20,Coral,5,2.5","12/3/2026,Reef 20,Snails,5,\"1,5\"","12/4/2026,Reef 20,Gobies,5,0","12/5/2026,Reef 20,Shrimp,5,12 adults","12/6/2026,Reef 20,Plants,5,½","12/7/2026,Reef 20,Rock,5,-2"]
+mapping: Date → date | Tank → tank | Item → item | Price → price | Qty → count
+summary: 1 Tank · 7 Purchases
+problems: 5 Values Left OutRow 3: Qty "2.5" Isn't A Whole Number From 1 To 100,000 (Left Out)Row 4: Qty "1,5" Isn't A Whole Number From 1 To 100,000 (Left Out)Row 5: Qty "0" Isn't A Whole Number From 1 To 100,000 (Left Out)Row 7: Qty "½" Isn't A Whole Number From 1 To 100,000 (Left Out)Row 8: Qty "-2" Isn't A Whole Number From 1 To 100,000 (Left Out)
+skipped: null
+toast: ✅ Imported 7 Purchases Into 1 Tank
+entry: {"type":"expense","date":"2026-12-01","what":"Clownfish","count":1000,"price":5,"cat":"Supplies"}
+entry: {"type":"expense","date":"2026-12-02","what":"Coral","price":5,"cat":"Supplies"}
+entry: {"type":"expense","date":"2026-12-03","what":"Snails","price":5,"cat":"Supplies"}
+entry: {"type":"expense","date":"2026-12-04","what":"Gobies","price":5,"cat":"Supplies"}
+entry: {"type":"expense","date":"2026-12-05","what":"Shrimp","count":12,"price":5,"cat":"Supplies"}
+entry: {"type":"expense","date":"2026-12-06","what":"Plants","price":5,"cat":"Supplies"}
+entry: {"type":"expense","date":"2026-12-07","what":"Rock","price":5,"cat":"Supplies"}
+tank after: {"name":"Reef 20","size":"20 gal","volume":20,"livestock":[{"name":"Ember Tetras","count":12}]}
+
+## live-junk.csv
+file: ["Date,Tank,Livestock Name,Count","12/1/2026,Reef 20,Otos,1e3","12/2/2026,Reef 20,Otos,2.5","12/3/2026,Reef 20,Otos,\"1,5\"","12/4/2026,Reef 20,🐟,3","12/5/2026,Reef 20,   ,3","12/6/2026,Reef 20,Otos,lots",""]
+mapping: Date → date | Tank → tank | Livestock Name → live | Count → count
+summary: 1 Tank · 2 Livestock Rows · 4 Rows Skipped
+problems: null
+skipped: 4 Rows SkippedRow 3: Can't Read The Count "2.5"Row 4: Can't Read The Count "1,5"Row 6: No Livestock NameRow 7: Can't Read The Count "lots"
+toast: ✅ Imported 2 Livestock Rows Into 1 Tank
+entry: {"type":"added","date":"2026-12-01","what":"Otos","count":1000}
+entry: {"type":"added","date":"2026-12-04","what":"🐟","count":3}
+tank after: {"name":"Reef 20","size":"20 gal","volume":20,"livestock":[{"name":"Ember Tetras","count":12},{"name":"Otos","count":1000,"base":{"rid":"r-reef-20-otos","n":null,"ids":[],"not":[],"made":true}},{"name":"🐟","count":3,"base":{"rid":"r-reef-20-u2qsf","n":null,"ids":[],"not":[],"made":true}}]}
+
+## time-wc-fed.csv
+file: ["Date,Time,Tank,Water Change (%),Fed,pH","12/1/2026,7:45 PM,Reef 20,30%,yes,7.0","12/2/2026,25:00,Reef 20,150,2x,7.1","12/3/2026,abc,Reef 20,0.3,0,7.2","12/4/2026,07:45:30,Reef 20,0,no,7.3","12/5/2026,19h45,Reef 20,\"30,5\",Flakes,7.4",""]
+mapping: Date → date | Time → time | Tank → tank | Water Change (%) → wc | Fed → fed | pH → wp:ph
+summary: 1 Tank · 5 Water Tests · 2 Water Changes · 3 Feedings
+problems: 2 Values Left OutRow 3: Water Change (%) "150" Isn't A Percent (Left Out)Row 6: Water Change (%) "30,5" Use A Period For Decimals (3.5) (Left Out)
+skipped: null
+toast: ✅ Imported 5 Water Tests, 2 Water Changes, 3 Feedings Into 1 Tank
+entry: {"p_ph":7,"time":"19:45","type":"test","date":"2026-12-01"}
+entry: {"type":"wc","date":"2026-12-01","pct":30}
+entry: {"type":"feed","date":"2026-12-01"}
+entry: {"p_ph":7.1,"type":"test","date":"2026-12-02"}
+entry: {"type":"feed","date":"2026-12-02","what":"2x"}
+entry: {"p_ph":7.2,"type":"test","date":"2026-12-03"}
+entry: {"type":"wc","date":"2026-12-03","pct":30}
+entry: {"p_ph":7.3,"time":"07:45","type":"test","date":"2026-12-04"}
+entry: {"p_ph":7.4,"type":"test","date":"2026-12-05"}
+entry: {"type":"feed","date":"2026-12-05","what":"Flakes"}
+tank after: {"name":"Reef 20","size":"20 gal","volume":20,"livestock":[{"name":"Ember Tetras","count":12}]}
+
+## eu-wc.csv
+file: ["Datum;Tank;Wasserwechsel (%);pH","01.12.2026;Reef 20;30,5;7,2","02.12.2026;Reef 20;25;7,4",""]
+mapping: Datum → date | Tank → tank | Wasserwechsel (%) → custom | pH → wp:ph
+summary: 1 Tank · 2 Water Tests
+problems: null
+skipped: null
+toast: ✅ Imported 2 Water Tests Into 1 Tank
+entry: {"p_c_wasserwechsel":30.5,"p_ph":7.2,"type":"test","date":"2026-12-01"}
+entry: {"p_c_wasserwechsel":25,"p_ph":7.4,"type":"test","date":"2026-12-02"}
+tank after: {"name":"Reef 20","size":"20 gal","volume":20,"livestock":[{"name":"Ember Tetras","count":12}],"waterParams":[{"k":"temp"},{"k":"ph"},{"k":"nh3"},{"k":"no2"},{"k":"no3"},{"k":"gh"},{"k":"kh"},{"k":"c_wasserwechsel","name":"Wasserwechsel","unit":"%"}]}
+
+## custom-num.csv
+file: ["Date,Tank,ORP,Copper","12/1/2026,Reef 20,\"1,5\",abc","12/2/2026,Reef 20,-5,1e3","12/3/2026,Reef 20,350,0.1",""]
+mapping: Date → date | Tank → tank | ORP → custom | Copper → custom
+summary: 1 Tank · 3 Water Tests
+problems: 1 Value Left OutRow 2: Copper "abc" Isn't A Number (Left Out)
+skipped: null
+toast: ✅ Imported 3 Water Tests Into 1 Tank
+entry: {"p_c_orp":1.5,"type":"test","date":"2026-12-01"}
+entry: {"p_c_orp":-5,"p_c_copper":1000,"type":"test","date":"2026-12-02"}
+entry: {"p_c_orp":350,"p_c_copper":0.1,"type":"test","date":"2026-12-03"}
+tank after: {"name":"Reef 20","size":"20 gal","volume":20,"livestock":[{"name":"Ember Tetras","count":12}],"waterParams":[{"k":"temp"},{"k":"ph"},{"k":"nh3"},{"k":"no2"},{"k":"no3"},{"k":"gh"},{"k":"kh"},{"k":"c_orp","name":"ORP"},{"k":"c_copper","name":"Copper"}]}
+
+## eu-custom.csv
+file: ["Datum;Tank;ORP;Kupfer","01.12.2026;Reef 20;350,5;0,1","02.12.2026;Reef 20;1.250,5;0,2",""]
+mapping: Datum → date | Tank → tank | ORP → custom | Kupfer → custom
+summary: 1 Tank · 2 Water Tests
+problems: null
+skipped: null
+toast: ✅ Imported 2 Water Tests Into 1 Tank
+entry: {"p_c_orp":350.5,"p_c_kupfer":0.1,"type":"test","date":"2026-12-01"}
+entry: {"p_c_orp":1250.5,"p_c_kupfer":0.2,"type":"test","date":"2026-12-02"}
+tank after: {"name":"Reef 20","size":"20 gal","volume":20,"livestock":[{"name":"Ember Tetras","count":12}],"waterParams":[{"k":"temp"},{"k":"ph"},{"k":"nh3"},{"k":"no2"},{"k":"no3"},{"k":"gh"},{"k":"kh"},{"k":"c_orp","name":"ORP"},{"k":"c_kupfer","name":"Kupfer"}]}
+
+## size-col.csv
+file: ["Date,Tank,Tank Size,pH","12/1/2026,Reef 20,40g Breeder,7.0","12/1/2026,Big One,\"1,5 gal\",7.0","12/1/2026,Bowl,abc,7.0","12/1/2026,Huge,999999 gal,7.0",""]
+mapping: Date → date | Tank → tank | Tank Size → size | pH → wp:ph
+summary: 4 Tanks (3 New) · 4 Water Tests
+problems: 1 Value Left OutRow 4: Tank Size "abc" Isn't A Size (Left Out)
+skipped: null
+toast: ✅ Imported 4 Water Tests Into 4 Tanks (3 New)
+entry: {"p_ph":7,"type":"test","date":"2026-12-01"}
+entry: {"p_ph":7,"type":"test","date":"2026-12-01"}
+entry: {"p_ph":7,"type":"test","date":"2026-12-01"}
+entry: {"p_ph":7,"type":"test","date":"2026-12-01"}
+tank after: {"name":"Reef 20","size":"20 gal","volume":20,"livestock":[{"name":"Ember Tetras","count":12}]}
+tank after: {"name":"Big One","size":"1,5 gal","livestock":[],"waterParams":[{"k":"temp"},{"k":"ph"},{"k":"nh3"},{"k":"no2"},{"k":"no3"},{"k":"gh"},{"k":"kh"}]}
+tank after: {"name":"Bowl","livestock":[],"waterParams":[{"k":"temp"},{"k":"ph"},{"k":"nh3"},{"k":"no2"},{"k":"no3"},{"k":"gh"},{"k":"kh"}]}
+tank after: {"name":"Huge","size":"999999 gal","livestock":[],"waterParams":[{"k":"temp"},{"k":"ph"},{"k":"nh3"},{"k":"no2"},{"k":"no3"},{"k":"gh"},{"k":"kh"}]}

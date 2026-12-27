@@ -1,0 +1,5 @@
+# Siphon app: Edit Entry from Search, no change
+gone-tank: tank box shows "deleted-tank" (options: ,5,t1,deleted-tank) | "No Changes" | (unchanged)
+num-id: tank box shows "5" (options: ,5,t1) | "No Changes" | (unchanged)
+general: tank box shows "" (options: ,5,t1) | "No Changes" | (unchanged)
+no-tank: tank box shows "t1" (options: ,5,t1) | "No Changes" | (unchanged)

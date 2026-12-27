@@ -1,0 +1,53 @@
+== A. Breeding counts on Luna's clutch c1 (8 eggs, Good 6)
+   {"type":"hatch","animal":"Luna","count":400,"extra":{"clutchId":"c1"}} → with todo.reptile_log: refused: Only 6 Eggs Are Still Incubating · without (the card's call): ok
+   {"type":"eggloss","animal":"Luna","count":300,"extra":{"clutchId":"c1"}} → with todo.reptile_log: refused: Only 6 Eggs Are Still Incubating · without (the card's call): ok
+   {"type":"candle","animal":"Luna","extra":{"clutchId":"c1","good":50}} → with todo.reptile_log: refused: Good And Slugs Are More Than The 8 Eggs Laid · without (the card's call): ok
+   {"type":"candle","animal":"Luna","extra":{"clutchId":"nope","good":3}} → with todo.reptile_log: refused: No Clutch With That clutchId · without (the card's call): ok
+   {"type":"hatch","animal":"Luna","count":2,"extra":{"clutchId":"c1"}} → with todo.reptile_log: ok · without (the card's call): ok
+
+== B. reptile_update fields R7 didn't try
+   update {"name":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… (3011 chars) → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01"} · renamed to 3000 chars
+   update {"species":"<b>Snake</b>yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy… (3026 chars) → ok · stores {"species":"<b>Snake</b>yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy… (3097 chars) · renamed to 3 chars
+   update {"stage":"<b>x</b>"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","stage":"<b>x</b>"} · renamed to 3 chars
+   update {"group":"bogus"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","group":"bogus"} · renamed to 3 chars
+   update {"guide":"no-such-guide"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","guide":"no-such-guide"} · renamed to 3 chars
+   update {"freezerItem":"gone_item"} → refused: Unknown freezer item gone_item. Known: 
+   update {"gear":[{"name":"UVB Tube","kind":"bogus","every":90}]} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","gear":[{"name":"UVB Tube","kind":"bogus","every":90}]} · renamed to 3 chars
+   update {"gear":[{"name":"Thermostat","every":30},{"name":"thermostat","every":90}]} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","gear":[{"name":"Thermostat","every":30},{"name":"thermostat","every":90}]} · renamed to 3 chars
+   update {"bulbs":[{"id":"b1","kind":"bogus","type":"zzz","installed":"2026-06-01"}]} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","bulbs":[{"id":"b1","kind":"bogus","type":"zzz","installed":"2026-06-01"}]} · renamed to 3 chars
+   update {"bulbs":[{"id":"b0","kind":"uvb","type":"t5","installed":"2026-06-01"},{"id":"b1","kind":"uvb","type":"t5","i… (569 chars) → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","bulbs":[{"id":"b0","kind":"uvb","type":"t5","installed":"2026-06-01"},{"id":"b1","kind":"uvb","type":"t5","installed":"2026… (664 chars) · renamed to 3 chars
+   update {"morph":"mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm… (5012 chars) → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","morph":"mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm… (5107 chars) · renamed to 3 chars
+   update {"notes":"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn… (50012 chars) → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","notes":"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn… (50107 chars) · renamed to 3 chars
+   update {"enclosure":"<img src=x>"} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","enclosure":"<img src=x>"} · renamed to 3 chars
+   update {"tgt":{"tDay":[80,90],"rhDay":[0,100]}} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","tgt":{"tDay":[80,90],"rhDay":[0,100]}} · renamed to 3 chars
+   update {"preyPct":[0.01,99]} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","preyPct":[0.01,99]} · renamed to 3 chars
+   update {"sex":"0.0.1"} → ok · stores {"species":"Ball Python","sex":"0.0.1","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01"} · renamed to 3 chars
+   update {"hatched":"Spring 2099"} → refused: Hatched Can't Be In The Future
+   update {"checkup":0} → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","checkup":0} · renamed to 3 chars
+   update {"checkup":9999} → refused: Checkup Every Must Be 0 To 120
+   update {"forSale":{"price":150,"since":"2026-12-01","platform":"<b>x</b>ppppppppppppppppppppppppppppppppppppppppppppp… (568 chars) → ok · stores {"species":"Ball Python","sex":"Male","feedDays":7,"acquired":"2025-01-01","added":"2025-01-01","forSale":{"price":150,"since":"2026-12-01","platform":"<b>x</b>pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp… (663 chars) · renamed to 3 chars
+
+== B2. reptile_log fields R7 didn't try
+   log {"type":"note","animal":"Rex","note":"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn… (50040 chars) → ok · stores {"type":"note","date":"2026-12-21","note":"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn… (50045 chars)
+   log {"type":"feed","animal":"Rex","prey":"Mouse","extra":{"dust":"bogus"}} → ok · stores {"type":"feed","date":"2026-12-21","prey":"Mouse","dust":"bogus"}
+   log {"type":"vet","animal":"Rex","extra":{"fecal":"bogus"}} → ok · stores {"type":"vet","date":"2026-12-21","fecal":"bogus"}
+   log {"type":"pair","animal":"Luna","extra":{"mateId":"nobody"}} → ok · stores {"type":"pair","date":"2026-12-21","mateId":"nobody"}
+   log {"type":"brum","animal":"Rex","extra":{"phase":"bogus"}} → ok · stores {"type":"brum","date":"2026-12-21","phase":"bogus"}
+   log {"type":"move","animal":"Rex","what":""} → ok · stores {"type":"move","date":"2026-12-21"}
+   log {"type":"dose","animal":"Rex"} → ok · stores {"type":"dose","date":"2026-12-21"}
+   log {"type":"med","animal":"Rex","what":"Baytril","extra":{"days":0}} → refused: Course Must Be 1 To 365
+   log {"type":"bulb","animal":"Rex","extra":{"bulb":"nope"}} → ok · stores {"type":"bulb","date":"2026-12-21","bulb":"nope"}
+   log {"type":"gear","animal":"Rex","what":"No Such Gear"} → ok · stores {"type":"gear","date":"2026-12-21","what":"No Such Gear"}
+   log {"type":"lock","animal":"Luna"} → ok · stores {"type":"lock","date":"2026-12-21"}
+
+== C. Corkbark with some stored results
+   {"stage":"<b>x</b>"}: overview "🐍📷 Add A PhotoFeed Overdue Since Jan 8, 2025Ball Python · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 7 DaysLast ShedNot YetWeightNot Weighed Yet"
+      details "SpeciesBall PythonSexMaleLife Stage<b>x</b>TypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredJan 1, 2025✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal" · gearList [] · bulbs [] · errors []
+   {"group":"bogus"}: overview "🐍📷 Add A PhotoFeed Overdue Since Jan 8, 2025Ball Python · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 7 DaysLast ShedNot YetWeightNot Weighed Yet"
+      details "SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredJan 1, 2025✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal" · gearList [] · bulbs [] · errors []
+   {"gear":[{"name":"UVB Tube","kind":"bogus","every":90}]}: overview "🐍📷 Add A PhotoFeed Overdue Since Jan 8, 2025Ball Python · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 7 DaysLast ShedNot YetWeightNot Weighed YetGearUVB TubeNever LoggedE… (280 chars)"
+      details "SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredJan 1, 2025GearUVB Tube (Every 90 Days)✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal" · gearList [["UVB Tube",90,""]] · bulbs [] · errors []
+   {"gear":[{"name":"Thermostat","every":30},{"name":"thermostat","every":90}]}: overview "🐍📷 Add A PhotoFeed Overdue Since Jan 8, 2025Ball Python · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 7 DaysLast ShedNot YetWeightNot Weighed YetGearThermostatNever Logge… (325 chars)"
+      details "SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredJan 1, 2025GearThermostat (Every 30 Days), thermostat (Every 90 Days)✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal" · gearList [["Thermostat",30,""],["thermostat",90,""]] · bulbs [] · errors []
+   {"bulbs":[{"id":"b1","kind":"bogus","type":"zzz","installed":"2026-06-01"}]}: overview "🐍📷 Add A PhotoFeed Overdue Since Jan 8, 2025Ball Python · Male🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 7 DaysLast ShedNot YetWeightNot Weighed YetUVB & Heat Bulbs☀️ UVB UV… (367 chars)"
+      details "SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredJan 1, 2025BulbsUVB UVB✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal" · gearList [] · bulbs [["uvb","UVB UVB","ok"]] · errors []

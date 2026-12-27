@@ -1,0 +1,17 @@
+# Leaflitter: card dueOf vs Pet Sitter Sheet copy, today 2026-12-24, /root/w/r8wU
+SAME Duck mist: card first due 2026-12-24 | sitter every 7, next 2026-12-24
+SAME Duck protein: card first due 2026-12-24 | sitter every 10, next 2026-12-11
+SAME Duck calcium: card first due 2026-12-31 | sitter every 30, next 2026-12-31
+SAME Duck topup: card first due not in 60 days | sitter none
+SAME Spring mist: card first due 2026-12-24 | sitter every 7, next 2026-12-24
+SAME Spring protein: card first due not in 60 days | sitter none
+SAME Spring calcium: card first due not in 60 days | sitter none
+SAME Spring topup: card first due 2026-12-24 | sitter every 14, next 2026-12-21
+SAME Zebra mist: card first due 2026-12-25 | sitter every 3, next 2026-12-25
+SAME Zebra protein: card first due 2026-12-24 | sitter every 10, next 2026-12-24
+SAME Zebra calcium: card first due 2026-12-24 | sitter every 30, next 2026-12-01
+SAME Zebra topup: card first due not in 60 days | sitter none
+Monday reset unchecked 0 bin(s); bins now: ["Zebra:completed","Duck:needs_action","Spring:needs_action"]
+(Duck was added "12/01/2026" and Spring "Dec 7": the card reads both as added before this week; the reset reads neither)
+Zebra: card's log model dates ["2026-11-01:Added 40","2026-12-20:Count Update 80"]; Colony Size chart points [{"date":"2026-11-01","n":40},{"date":"2026-12-20","n":80},{"date":"2026-12-24","n":40,"now":true}] marks ["2026-11-01:Added","2026-12-20:Count Update"]
+0 DIFF rows

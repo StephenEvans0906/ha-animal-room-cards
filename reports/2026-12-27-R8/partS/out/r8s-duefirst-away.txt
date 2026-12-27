@@ -1,0 +1,34 @@
+# Siphon app, Dec 20, on a Whole Room trip Dec 18 - Dec 27
+tank awayNow="aw-1" status=ok "Water Change In 4d"
+
+## Equipment / Regular Doses rows
+🧪 Potassium | Due Today [warnc] | Dosed 19d Ago · Every 7 Days
+🧪 Easy Green | Due Today [warnc] | Dosed 8d Ago · Every 7 Days
+Old HOBHOB | Due Today [warnc] | Cleaned 19d Ago · Every 7 Days
+SpongeSponge | Due Today [warnc] | Cleaned 31d Ago · Every 30 Days
+CanisterCanister | Due In 20d [plain] | Cleaned 10d Ago · Every 30 Days
+
+## Banners on the tank page
+Old HOB Due Today
+Sponge Due Today
+Potassium Dose Due Today
+Easy Green Dose Due Today
+
+## Model
+Old HOB: next=2026-12-08 left=0 late=false due=true
+Sponge: next=2026-12-19 left=0 late=false due=true
+Canister: next=2027-01-09 left=20 late=false due=false
+dose Potassium: next=2026-12-08 left=0
+dose Easy Green: next=2026-12-19 left=0
+
+## Today rows
+gear | Clean Old HOB | Planted | late=0 Sitter
+gear | Clean Sponge | Planted | late=0 Sitter
+dose | Dose Potassium · 1 mL | Planted | late=0 Sitter
+dose | Dose Easy Green · 2 mL | Planted | late=0 Sitter
+gear | Replace RO Filter | Room Equipment | late=0 Sitter
+gear | UV Bulb | Room Equipment | late=0 Sitter
+
+## Room Equipment rows
+RO Filter | Due Today [warnc] | Replaced 110d Ago · Every 3 Months
+UV Bulb | Due Today [warnc] | Done 31d Ago · Every 30 Days

@@ -1,0 +1,32 @@
+== 1. Edit Animal on the card
+   nothing changed: toast "No Changes" · nothing written
+      the form showed {"ed_name":"Ace","ed_species":"Ball Python","ed_sex":"0.1","ed_feedDays":"14","ed_pmin":"10","ed_pmax":"15","ed_acquired":"Spring 2024","ed_price":"$150","ed_qSince":"12/01/2026","ed_qDays":"60 days","ed_care_mist":"2","ed_care_water":"3","ed_gname_0":"UVB Tube","ed_gkind_0":"uvb","ed_gevery_0":"180 days","ed_glast_0":"2026-06-01","ed_gkind_1":"other","ed_gkind_2":"other","ed_t_tDay_0":"84","ed_t_tDay_1":"88","ed_t_rhDay_0":"55","ed_t_rhDay_1":"65","ed_notes":"calm"}
+   only Notes changed: toast "✅ Saved Ace" · WROTE notes: "calm" → "calm, eats well"
+
+== 2. Edit Entry on the card, on entries Corkbark writes
+   clutch · nothing changed: "No Changes" · nothing else written · summary "2026-12-18 · Ace · clutch" · shown {"le_date":"2026-12-18","le_type":"clutch","le_note":"old note"}
+   clutch · only the note changed: "✅ Saved: Dec 18 · Ace · Clutch Laid · 8 · Bo" · nothing else written · summary "2026-12-18 · Ace · Clutch Laid · 8 · Bo"
+   clutch (HA chat, 11/30/2026) · nothing changed: "No Changes" · nothing else written · summary "2026-12-18 · Ace · clutch (HA chat, 11/30/2026)" · shown {"le_date":"2026-11-30","le_type":"clutch","le_note":"old note"}
+   clutch (HA chat, 11/30/2026) · only the note changed: "✅ Saved: 11/30/2026 · Ace · Clutch Laid · 8" · nothing else written · summary "11/30/2026 · Ace · Clutch Laid · 8"
+   candle · nothing changed: "No Changes" · nothing else written · summary "2026-12-18 · Ace · candle" · shown {"le_date":"2026-12-18","le_type":"candle","le_note":"old note"}
+   candle · only the note changed: "✅ Saved: Dec 18 · Ace · candle" · nothing else written · summary "2026-12-18 · Ace · candle"
+   pair · nothing changed: "No Changes" · nothing else written · summary "2026-12-18 · Ace · pair" · shown {"le_date":"2026-12-18","le_type":"pair","le_note":"old note"}
+   pair · only the note changed: "✅ Saved: Dec 18 · Ace · Paired · Bo" · nothing else written · summary "2026-12-18 · Ace · Paired · Bo"
+   care · nothing changed: "No Changes" · nothing else written · summary "2026-12-18 · Ace · care" · shown {"le_date":"2026-12-18","le_type":"care","le_note":"old note"}
+   care · only the note changed: "✅ Saved: Dec 18 · Ace · Care · Misted" · nothing else written · summary "2026-12-18 · Ace · Care · Misted"
+   gear · nothing changed: "No Changes" · nothing else written · summary "2026-12-18 · Ace · gear" · shown {"le_date":"2026-12-18","le_type":"gear","le_note":"old note"}
+   gear · only the note changed: "✅ Saved: Dec 18 · Ace · Gear · UVB Tube" · nothing else written · summary "2026-12-18 · Ace · Gear · UVB Tube"
+   bulb · nothing changed: "No Changes" · nothing else written · summary "2026-12-18 · Ace · bulb" · shown {"le_date":"2026-12-18","le_type":"bulb","le_note":"old note"}
+   bulb · only the note changed: "✅ Saved: Dec 18 · Ace · bulb · Arcadia T5" · nothing else written · summary "2026-12-18 · Ace · bulb · Arcadia T5"
+   dose · nothing changed: "No Changes" · nothing else written · summary "2026-12-18 · Ace · dose" · shown {"le_date":"2026-12-18","le_type":"dose","le_note":"old note"}
+   dose · only the note changed: "✅ Saved: Dec 18 · Ace · Dose Given · Baytril" · nothing else written · summary "2026-12-18 · Ace · Dose Given · Baytril"
+   move · nothing changed: "No Changes" · nothing else written · summary "2026-12-18 · Ace · move" · shown {"le_date":"2026-12-18","le_type":"move","le_note":"old note"}
+   move · only the note changed: "✅ Saved: Dec 18 · Ace · Moved · Rack 2" · nothing else written · summary "2026-12-18 · Ace · Moved · Rack 2"
+   brum · nothing changed: "No Changes" · nothing else written · summary "2026-12-18 · Ace · brum" · shown {"le_date":"2026-12-18","le_type":"brum","le_note":"old note"}
+   brum · only the note changed: "✅ Saved: Dec 18 · Ace · brum · Started" · nothing else written · summary "2026-12-18 · Ace · brum · Started"
+   feed (dusted, live) · nothing changed: "No Changes" · nothing else written · summary "2026-12-18 · Ace · feed (dusted, live)" · shown {"le_date":"2026-12-18","le_type":"feed","le_prey":"Cricket","le_freezerItem":"","le_preyG":"","le_note":"old note"}
+   feed (dusted, live) · only the note changed: "✅ Saved: Dec 18 · Ace · Fed · Cricket · 6" · nothing else written · summary "2026-12-18 · Ace · Fed · Cricket · 6"
+   reading (night) · nothing changed: "No Changes" · nothing else written · summary "2026-12-18 · Ace · reading (night)" · shown {"le_date":"2026-12-18","le_type":"reading","le_note":"old note"}
+   reading (night) · only the note changed: "✅ Saved: Dec 18 · Ace · Temp / RH" · nothing else written · summary "2026-12-18 · Ace · Temp / RH"
+   handle (minutes) · nothing changed: "No Changes" · nothing else written · summary "2026-12-18 · Ace · handle (minutes)" · shown {"le_date":"2026-12-18","le_type":"handle","le_note":"old note"}
+   handle (minutes) · only the note changed: "✅ Saved: Dec 18 · Ace · Handled" · nothing else written · summary "2026-12-18 · Ace · Handled"

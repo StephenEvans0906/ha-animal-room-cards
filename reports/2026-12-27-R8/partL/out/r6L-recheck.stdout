@@ -1,0 +1,6 @@
+a. First Card: popup rows ["AddedDec 7","AddedDec 7"]
+a. Iso Added: popup rows ["AddedDec 7","AddedDec 7"]
+b. Edit Entry, Note changed on price "1,250.50": toast "✅ Saved: Dec 9 · Dairy Cow · Sold 10 · $1,250.50 · → Kim · checked" · stored price "1,250.50" · line "Dec 9 · Dairy Cow · Sold 10 · $1,250.50 · → Kim · checked"
+c. "2 bags" − Used → "✅ Leaf Litter: Used 1 · Now 1 bag · Low" · stored {"qty":1,"unit":"bags"} · row "Leaf Litter Low1 bag "
+d. a $0 Sold in Money: "(no \"Free\" on the Money tab)" · Need A Look shown: false
+e. Protein last 2026-12-20, every "14 days" → next "2027-01-03" · every 14 → next "2027-01-03"

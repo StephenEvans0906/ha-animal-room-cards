@@ -1,0 +1,27 @@
+test3233 exit 0 test3233: due first in all three apps
+test3270 exit 0 test3270 ok: breeding Edit sheets keep every untouched value; no change writes nothing
+test3271 exit 0 test3271 ok: Prey follows the Feeder; Good and Slugs follow each other
+test3272 exit 0 test3272 ok: For Sale, bulb and Vet saves keep what wasn't touched; five stored bulbs all edit
+test3273 exit 0 test3273 ok: gear and bulb dates and text targets read through the one reader
+test3274 exit 0 test3274 ok: Hand Over Records leaves out and names the values the forms would refuse
+test3275 exit 0 test3275 ok: the importer keeps and names a date-shaped Hatched / Acquired it can't read
+test3276 exit 0 test3276 ok: reptilelogic refuses junk naming the field; plain and old values still save
+test3277 exit 0 test3277 ok: the Pet Sitter Sheet refuses a phone with no digits; a long trip's hint says it's too long
+test3290 exit 0 test3290: all passed
+test3291 exit 0 test3291: all passed
+test3292 exit 0 test3292: all passed
+test3293 exit 0 test3293: all passed
+test3294 exit 0 test3294: all passed
+test3340 exit 0 test3340: due line colors win the cascade
+test3341 exit 0 test3341: Corkbark gear and bulbs follow Due First, on a trip too
+test3342 exit 0 test3342: Leaflitter rows follow Due First, on a trip too
+test3343 exit 0 test3343: Siphon rows follow Seasonal Schedules, Today's button, Room Equipment due first
+test3360 exit 0 test3360 ok: care and gear schedules read one way in Corkbark and the card; accents fold; over 3,650 days is no schedule
+test3361 exit 0 test3361 ok: the card reads Day Temps / Humidity text as targets like Corkbark, without writing them
+test3362 exit 0 test3362 ok: Corkbark's level and the card's count stay in step both ways
+test3363 exit 0 test3363 ok: Clutch Edit changing only Eggs Laid keeps the stored Good and Slugs
+test3364 exit 0 test3364 ok: Import A Spreadsheet names each value it can't use, and imports the rest
+test3365 exit 0 test3365 ok: the reptile script copy refuses R7's junk and still saves old shapes left as they were
+test3366 exit 0 test3366 ok: Hand Over Records orders entries by date and leaves out R7's junk, naming it
+test3367 exit 0 test3367 ok: feeder culture Edit saved as shown says No Changes; untouched cultures and boxes keep what was stored
+test3368 exit 0 test3368 ok: the Pet Sitter Sheet doesn't store the dates it filled in itself

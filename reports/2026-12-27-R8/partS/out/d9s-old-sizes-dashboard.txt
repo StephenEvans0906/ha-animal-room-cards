@@ -1,0 +1,49 @@
+## Model and features per old size (before any edit)
+id | size typed | model volume | footprint | Top Off buttons | Calculators gal | Shopping/dose gal | Share volume | tile size line (Journal reads the Share volume)
+ax | "75g" | 75 | 75 48x18 | gal[] | 75 | 75 | 75 | "75g"
+g90 | "90 gal" | 90 | 90 48x18 | gal[] | 90 | 90 | 90 | "90 gal"
+rk | "10g (rack)" | 10 | 10 20x10 | gal[] | 10 | 10 | 10 | "10g (rack)"
+br | "40g Breeder" | 40 | 40 36x18 | gal[] | 40 | 40 | 40 | "40g Breeder"
+lg | "20g long" | 20 | 20 Long 30x12 | gal[] | 20 | 20 | 20 | "20g long"
+cu | "about 31 gal cube (20x18x20 in)" | 31 | none | gal[] | 31 | 31 | 31 | "about 31 gal cube (20x18x20 in)"
+st | "150g stock tank" | 150 | none | gal[] | 150 | 150 | 150 | "150g stock tank"
+vs | "" vol="75" | 75 | 75 48x18 | gal[] | 75 | 75 | 75 | ""
+vg | null vol="75g" | 75 | 75 48x18 | gal[] | 75 | 75 | 75 | ""
+l20 | "20L" | 20 | 20 Long 30x12 | gal[] | 20 | 20 | 20 | "20L"
+l40 | "40L" | 40 | 40 Long 48x12 | gal[] | 40 | 40 | 40 | "40L"
+gl | "29 Gallon" | 29 | 29 30x12 | gal[] | 29 | 29 | 29 | "29 Gallon"
+g55 | "5.5g" | 5.5 | 5.5 16x8 | gal[] | 5.5 | 5.5 | 5.5 | "5.5g"
+dm | "24x12x16" |  | none | gal[] | 19.9 | 19.9 | none | "24x12x16"
+dq | "36\"x18\"x16\"" |  | none | gal[] | 44.9 | 44.9 | none | "36\"x18\"x16\""
+gp | "75 gallon (48x18x21)" | 75 | none | gal[] | 75 | 75 | 75 | "75 gallon (48x18x21)"
+tl | "~20 gal" | 20 | 20 24x12 | gal[] | 20 | 20 | 20 | "~20 gal"
+sp | "10 g" | 10 | 10 20x10 | gal[] | 10 | 10 | 10 | "10 g"
+lv | "20g long" vol=20 | 20 | 20 Long 30x12 | gal[] | 20 | 20 | 20 | "20g long"
+bv | "40g Breeder" vol=40 | 40 | 40 36x18 | gal[] | 40 | 40 | 40 | "40g Breeder"
+rv | "10g (rack)" vol=10 | 10 | 10 20x10 | gal[] | 10 | 10 | 10 | "10g (rack)"
+lit | "60 L" |  | none | gal[] | none | none | none | "60 L"
+
+## Edit Tank on each old record
+id | Volume box shown | note shown | unchanged save: toast / size / volume | one change (Water Change 5): size / volume / footprint after | typed Volume: size / footprint after
+ax | "75" | "Assumed Standard 75 Gal: 48 × 18 × 21 In. Type your own to change it." | "No Changes" / "75g" / null (unchanged) | "75g" / null / 75 48x18 | (box already filled)
+g90 | "90" | "Assumed Standard 90 Gal: 48 × 18 × 24 In. Type your own to change it." | "No Changes" / "90 gal" / null (unchanged) | "90 gal" / null / 90 48x18 | (box already filled)
+rk | "10" | "Assumed Standard 10 Gal: 20 × 10 × 12 In. Type your own to change it." | "No Changes" / "10g (rack)" / null (unchanged) | "10g (rack)" / null / 10 20x10 | (box already filled)
+br | "40" | "Assumed Standard 40 Gal: 36 × 18 × 16 In. Type your own to change it." | "No Changes" / "40g Breeder" / null (unchanged) | "40g Breeder" / null / 40 36x18 | (box already filled)
+lg | "20" | "Assumed Standard 20 Gal Long: 30 × 12 × 12 In. Type your own to change it." | "No Changes" / "20g long" / null (unchanged) | "20g long" / null / 20 Long 30x12 | (box already filled)
+cu | "31" | "" | "No Changes" / "about 31 gal cube (20x18x20 in)" / null (unchanged) | "about 31 gal cube (20x18x20 in)" / null / none | (box already filled)
+st | "150" | "" | "No Changes" / "150g stock tank" / null (unchanged) | "150g stock tank" / null / none | (box already filled)
+vs | "75" | "Assumed Standard 75 Gal: 48 × 18 × 21 In. Type your own to change it." | "No Changes" / "" / "75" (unchanged) | "" / "75" / 75 48x18 | (box already filled)
+vg | "75" | "Assumed Standard 75 Gal: 48 × 18 × 21 In. Type your own to change it." | "No Changes" / null / "75g" (unchanged) | null / "75g" / 75 48x18 | (box already filled)
+l20 | "20" | "Assumed Standard 20 Gal Long: 30 × 12 × 12 In. Type your own to change it." | "No Changes" / "20L" / null (unchanged) | "20L" / null / 20 Long 30x12 | (box already filled)
+l40 | "40" | "Assumed Standard 40 Gal Long: 48 × 12 × 16 In. Type your own to change it." | "No Changes" / "40L" / null (unchanged) | "40L" / null / 40 Long 48x12 | (box already filled)
+gl | "29" | "Assumed Standard 29 Gal: 30 × 12 × 18 In. Type your own to change it." | "No Changes" / "29 Gallon" / null (unchanged) | "29 Gallon" / null / 29 30x12 | (box already filled)
+g55 | "5.5" | "Assumed Standard 5.5 Gal: 16 × 8 × 10 In. Type your own to change it." | "No Changes" / "5.5g" / null (unchanged) | "5.5g" / null / 5.5 16x8 | (box already filled)
+dm | "" | "" | "No Changes" / "24x12x16" / null (unchanged) | "24x12x16" / null / none | "24 gal · 24 × 12 × 16 in" / none
+dq | "" | "" | "No Changes" / "36\"x18\"x16\"" / null (unchanged) | "36\"x18\"x16\"" / null / none | "36 gal · 36 × 18 × 16 in" / none
+gp | "75" | "" | "No Changes" / "75 gallon (48x18x21)" / null (unchanged) | "75 gallon (48x18x21)" / null / none | (box already filled)
+tl | "20" | "Assumed Standard 20 Gal: 24 × 12 × 16 In. Type your own to change it." | "No Changes" / "~20 gal" / null (unchanged) | "~20 gal" / null / 20 24x12 | (box already filled)
+sp | "10" | "Assumed Standard 10 Gal: 20 × 10 × 12 In. Type your own to change it." | "No Changes" / "10 g" / null (unchanged) | "10 g" / null / 10 20x10 | (box already filled)
+lv | "20" | "Assumed Standard 20 Gal Long: 30 × 12 × 12 In. Type your own to change it." | "No Changes" / "20g long" / 20 (unchanged) | "20g long" / 20 / 20 Long 30x12 | (box already filled)
+bv | "40" | "Assumed Standard 40 Gal: 36 × 18 × 16 In. Type your own to change it." | "No Changes" / "40g Breeder" / 40 (unchanged) | "40g Breeder" / 40 / 40 36x18 | (box already filled)
+rv | "10" | "Assumed Standard 10 Gal: 20 × 10 × 12 In. Type your own to change it." | "No Changes" / "10g (rack)" / 10 (unchanged) | "10g (rack)" / 10 / 10 20x10 | (box already filled)
+lit | "" | "Size Before: 60 L (kept until Volume or Dimensions are filled in)" | "No Changes" / "60 L" / null (unchanged) | "60 L" / null / none | "60 gal" / none

@@ -1,0 +1,26 @@
+== A. Card (use_logic: true): Edit Animal → Lights On 7, Lights Off 19 → Save
+   toast "⚠️ Not Saved: Unknown Target dayStart: Use tDay, tNight, bask, water, rhDay Or rhNight" · stored tgt {"tDay":[75,85]} · edit sheet still open true
+
+== A2. Card (default: the rig's stand-in scripts, read 2026-12-23, before the R7 prompt): the same
+   toast "✅ Saved Kyle" · stored tgt {"tDay":[75,85],"dayStart":7,"dayEnd":19} · the card sent reptile_update {"animal":"Kyle","changes":{"tgt":{"dayStart":7,"dayEnd":19}}}
+
+== B. ReptileLogic.update with the card's call (the live script after docs/playbook/ha-prompt-2026-12-27-r7-corkbark.md)
+   update {"tgt":{"dayStart":7,"dayEnd":19}} → refused: Unknown Target dayStart: Use tDay, tNight, bask, water, rhDay Or rhNight
+   update {"tgt":{"dayStart":7}} → refused: Unknown Target dayStart: Use tDay, tNight, bask, water, rhDay Or rhNight
+
+== C. Card (use_logic) on Kyle with Lights On 7 / Off 19 already stored
+   day max 85 → 86: toast "✅ Saved Kyle" · stored tgt {"tDay":[75,86],"dayStart":7,"dayEnd":19}
+   Lights On 7 → 8: toast "⚠️ Not Saved: Unknown Target dayStart: Use tDay, tNight, bask, water, rhDay Or rhNight" · stored tgt {"tDay":[75,85],"dayStart":7,"dayEnd":19}
+
+== D. Corkbark: Hand Over Records of Kyle (Lights On / Off stored, as the card writes them) → Import on another phone
+   sheet: Add Kyle?✕Veiled Chameleon · Male1 Entry: 1 Weight · Made Dec 24, 2026Cancel📥 Add Kyle
+   Add → toast "⚠️ Unknown Target dayStart: Use tDay, tNight, bask, water, rhDay Or rhNight" · animals on the new phone 0 · entries 0 · sheet error ""
+   control (no Lights On / Off): toast "✅ Added Kyle With 0 Entries" · animals 1
+
+== E. Corkbark: Edit Animal on Kyle with Lights On / Off stored
+   nothing: toast "No Changes" · nothing written
+   day max 85 → 86: toast "✅ Saved Kyle" · Kyle: tgt {"tDay":[75,85],"dayStart":7,"dayEnd":19} → {"tDay":[75,86],"dayStart":7,"dayEnd":19}
+
+== F. Corkbark: Make Animals from a clutch whose mother has Lights On / Off stored (no guide targets)
+   mother tgt {"tDay":[80,88],"dayStart":7,"dayEnd":19}: sheet "Hatchlings: Luna✕Each one is added with Leopard Gecko, Luna as mother and Dec 1 as its hatch day. Change any name first." → toast "⚠️ Unknown Target dayStart: Use tDay, tNight, bask, water, rhDay Or rhNight" · animals now 1 · sheet error ""
+   mother tgt {"tDay":[80,88]}: sheet "Hatchlings: Luna✕Each one is added with Leopard Gecko, Luna as mother and Dec 1 as its hatch day. Change any name first." → toast "✅ Added 2 Hatchlings From Luna's Clutch" · animals now 3 · sheet error ""
