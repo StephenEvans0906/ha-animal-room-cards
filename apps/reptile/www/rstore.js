@@ -16,6 +16,8 @@
   const goodItem = (x) => isObj(x) && typeof x.description === "string" && typeof x.summary === "string";
   // a real calendar day, "YYYY-MM-DD" (not Feb 30)
   const calDate = (s) => { const m = typeof s === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); if (!m) return false; const t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return t.getUTCFullYear() === +m[1] && t.getUTCMonth() === +m[2] - 1 && t.getUTCDate() === +m[3]; };
+  // other date shapes the app reads (rmodel.js readDate): "2026-12-18T10:00", "2026/12/20", "12/20/2026", "Dec 21, 2026"
+  const readDate = (v) => { if (calDate(v)) return v; const RM = typeof window !== "undefined" && window.ReptileModel ? window.ReptileModel : typeof require === "function" ? (() => { try { return require("./rmodel.js"); } catch (e) { return null; } })() : null; return RM && RM.readDate ? RM.readDate(v) : ""; };
   let seq = 0;
   const newUid = () => `local-${Date.now().toString(36)}-${(++seq).toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -50,7 +52,7 @@
   // ---------- the photo timeline's pure parts (tests reach them as ReptileStore.PT) ----------
   const DAYMS = 86400000;
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const ymd = (x) => { if (typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x)) { const [y, m, d] = x.split("-").map(Number); return { y, m: m - 1, d }; } if (typeof x !== "number" || !(x > 0)) return null; const t = new Date(x); return isNaN(t) ? null : { y: t.getFullYear(), m: t.getMonth(), d: t.getDate() }; };
+  const ymd = (x) => { if (typeof x === "string" && readDate(x)) { const [y, m, d] = readDate(x).split("-").map(Number); return { y, m: m - 1, d }; } if (typeof x !== "number" || !(x > 0)) return null; const t = new Date(x); return isNaN(t) ? null : { y: t.getFullYear(), m: t.getMonth(), d: t.getDate() }; };
   const dayNo = (p) => Math.round(Date.UTC(p.y, p.m, p.d) / DAYMS);
   const PT = {
     CAP_MAX: 140,
@@ -87,7 +89,7 @@
     // an animal's age at a photo: "Age 2 Yr 1 Mo" from its Hatched date when it has one (photos from before it hatched
     // get none), else how long it had been home (ageText from Acquired)
     animalAge: (a, at) => {
-      const h = a && typeof a.hatched === "string" && /^\d{4}-\d{2}-\d{2}$/.test(a.hatched) ? a.hatched : "";
+      const h = a ? readDate(a.hatched) : "";
       if (!h) return PT.ageText(a && a.acquired, at);
       const p = ymd(h), q = ymd(at); if (!p || !q || dayNo(q) < dayNo(p)) return "";
       const s = PT.span(h, at);
@@ -203,7 +205,7 @@
       return PT.fixCover(out);
     };
     const acquiredAt = (id) => {
-      for (const it of db.lists.animals) { const d = parse(it.description) || {}; if (d.id === id && /^\d{4}-\d{2}-\d{2}$/.test(d.acquired || "")) { const [y, m, dd] = d.acquired.split("-").map(Number); return new Date(y, m - 1, dd, 12).getTime(); } }
+      for (const it of db.lists.animals) { const d = parse(it.description) || {}; const acq = readDate(d.acquired); if (d.id === id && acq) { const [y, m, dd] = acq.split("-").map(Number); return new Date(y, m - 1, dd, 12).getTime(); } }
       return null;
     };
     async function readIdx(id) {
@@ -310,18 +312,15 @@
     if (!isObj(b) || b.format !== FORMAT) return { ok: false, error: `This Isn't A ${APP()} Backup File` };
     if (!(b.version <= VERSION)) return { ok: false, error: "This Backup Is From A Newer Version: Update The App First" };
     const lists = {};
-    // a log entry with an impossible date ("2026-13-45", "not a date") is left out and counted (the rest restores), and an
-    // animal's impossible Hatched / Acquired date is cleared: the app works out due dates from them
-    let damaged = 0;
+    // D9 (Stephen, 26 Dec 2026: nothing typed is ever thrown away): every log entry and every animal's Hatched / Acquired
+    // text comes back as stored. Other date shapes ("12/20/2026", "Dec 21, 2026") are read by the app; a date that
+    // can't be read ("2026-13-45") is kept and shows as No Date, left out of due dates. `undated` counts those entries.
+    let damaged = 0, undated = 0;
     const fix = (l, x) => {
-      if (l !== "log" && l !== "animals") return x;
+      if (l !== "log") return x;
       let d; try { d = JSON.parse(x.description); } catch (e) { return x; }
-      if (!isObj(d)) return x;
-      if (l === "log") { if (d.date != null && !calDate(d.date)) { damaged++; return null; } return x; }
-      const bad = ["hatched", "acquired", "archivedOn"].filter((k) => d[k] != null && d[k] !== "" && !calDate(d[k]));
-      if (!bad.length) return x;
-      bad.forEach((k) => { d[k] = ""; });
-      return { ...x, description: JSON.stringify(d) };
+      if (isObj(d) && d.date != null && d.date !== "" && !readDate(d.date)) undated++;
+      return x;
     };
     for (const l of LISTS) lists[l] = Array.isArray(b.lists && b.lists[l]) ? b.lists[l].filter(goodItem).map((x) => fix(l, x)).filter(Boolean).map((x) => ({ uid: typeof x.uid === "string" && x.uid ? x.uid : newUid(), summary: x.summary.slice(0, 2000), status: "needs_action", description: x.description })) : [];
     const photos = isObj(b.photos) ? Object.fromEntries(Object.entries(b.photos).filter(([k, v]) => PT.okData(v) && /^[\w-]{1,120}$/.test(k))) : {};
@@ -335,7 +334,7 @@
       if (t.length) timeline[k] = PT.order(PT.fixCover(t));
     }
     const nPhotos = Object.keys(photos).filter((k) => !timeline[k]).length + Object.values(timeline).reduce((n, t) => n + t.length, 0);
-    return { ok: true, lists, settings: isObj(b.settings) ? b.settings : {}, photos, timeline, counts: { animals: lists.animals.length, log: lists.log.length, freezer: lists.freezer.length, photos: nPhotos, damaged } };
+    return { ok: true, lists, settings: isObj(b.settings) ? b.settings : {}, photos, timeline, counts: { animals: lists.animals.length, log: lists.log.length, freezer: lists.freezer.length, photos: nPhotos, damaged, undated } };
   }
 
   return { open, readBackup, localBackend, LISTS, FORMAT, newUid, PT };

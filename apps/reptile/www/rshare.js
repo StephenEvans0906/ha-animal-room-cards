@@ -9,6 +9,7 @@
   if (typeof window !== "undefined") window.ReptileShare = api;
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
+  const RMOD = () => (typeof window !== "undefined" && window.ReptileModel) || require("./rmodel.js");
   const DAY = 86400000;
   const FONT = `Inter, Roboto, "Segoe UI", "Helvetica Neue", Arial, "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
   const LAYOUTS = {
@@ -25,8 +26,10 @@
   const DEFAULT_SHOW = { photo: true, age: true, weight: true, sex: true, enclosure: true, stats: true };
 
   const str = (x) => (x == null ? "" : String(x)).replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").replace(/\s+/g, " ").trim();
-  const num = (v) => (v == null || v === "" || typeof v === "object" || typeof v === "boolean" || !isFinite(+v) ? null : +v);
-  const realDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + "T00:00:00Z"));
+  // one reader per value (D9): the model's, so a value never reads in one screen and not in another
+  const num = (v) => RMOD().num(v);
+  // one reader per value (D9): the model's, so a value never reads in one screen and not in another
+  const realDate = (v) => RMOD().realDate(v);
   const dnum = (s) => Date.parse(s + "T00:00:00Z");
   const days = (a, b) => Math.round((dnum(b) - dnum(a)) / DAY);
   const fmtN = (n) => Math.round(n).toLocaleString("en-US");

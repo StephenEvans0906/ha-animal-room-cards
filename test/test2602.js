@@ -57,14 +57,18 @@ const pa = (text, o) => { const an = IM.analyze(sheetOf(text), X); assert.ok(an.
       { id: "e8", type: "shed", date: "2026-12-05", deep: top },
     ]).split('"@DEEP@"').join(deepText));
   assert.ok(h.ok, h.error);
-  assert.deepStrictEqual(Object.keys(h.animal).sort(), ["care", "name", "notes", "preyPct", "tgt"]);
+  // (D9: a Hatched that isn't a date is kept as typed, like every other old text)
+  assert.deepStrictEqual(Object.keys(h.animal).sort(), ["care", "hatched", "name", "notes", "preyPct", "tgt"]);
+  assert.strictEqual(h.animal.hatched, "2026-13-45");
   assert.deepStrictEqual(h.animal.care, {}, "the nesting is left out");
   assert.deepStrictEqual(h.animal.tgt, { tDay: [80, 88] });
-  assert.deepStrictEqual(h.log.map((e) => e.type), ["feed", "pair", "clutch", "shed"], "unknown kinds and Feb 30 left out");
+  // (D9: an entry whose date can't be read, Feb 30, is kept as typed: the new phone shows it as No Date)
+  assert.deepStrictEqual(h.log.map((e) => e.type), ["feed", "pair", "clutch", "weight", "shed"], "unknown kinds left out");
+  assert.strictEqual(h.log[3].date, "2026-02-30");
   assert.ok(h.log.every((e) => !("mateId" in e) && !("clutchId" in e) && !("importKey" in e) && !("price" in e) && !("deep" in e)), JSON.stringify(h.log));
   assert.strictEqual(h.log[2].eggs, 6);
   const p = IM.handoverPlan(h, { animals: [], log: [] });
-  assert.strictEqual(IM.countsLine(p.counts), "1 Feed · 1 Pairing · 1 Clutch · 1 Shed");
+  assert.strictEqual(IM.countsLine(p.counts), "1 Feed · 1 Pairing · 1 Clutch · 1 Weight · 1 Shed");
   assert.strictEqual(Object.getPrototypeOf(p.counts), null);
   assert.ok(!/NaN|undefined|function/.test(IM.countsLine(p.counts)));
   assert.deepStrictEqual(Object.keys(Object.prototype), []);
