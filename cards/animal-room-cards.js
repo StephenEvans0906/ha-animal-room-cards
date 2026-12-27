@@ -115,6 +115,14 @@ const dispV = (k, v) => (k === "temp" && TU === "C" && v != null && v !== "" && 
 const wpUnit = (p) => (p.unit != null ? p.unit : p.k === "temp" && TU === "C" ? "°C" : WP[p.k] ? WP[p.k].u : "");
 const wpNameByKey = (k) => (WP[k] ? WP[k].n : k.replace(/^c_/, "").replace(/_/g, " "));
 const fmtNum = (v) => (v == null || v === "" || typeof v === "object" || !isFinite(+v) ? "" : String(+(+v).toFixed(3)));
+// Top Off by the inch (Stephen, 26 Dec 2026; test3110-3114): a tank with its length and width tops off in inches, and the
+// gallons kept beside them (`gal`, what everything sums) are L × W × inches ÷ 231, to 0.1. null: no length and width.
+const topArea = (t) => { const l = sizeNum(t && t.dimL), w = sizeNum(t && t.dimW); if (l == null || w == null) return null; const k = t.dimUnit === "cm" ? 1 / 2.54 : 1; return l * k * w * k; };
+const inGal = (t, inch) => { const a = topArea(t); return a && +inch > 0 ? Math.round((a * +inch) / 231 * 10) / 10 : null; };
+const inTxt = (v) => { const n = +v, w = Math.floor(n); return Math.abs(n - w - 0.5) < 1e-9 ? `${w || ""}½` : fmtNum(n); };
+// a top off's amount as shown: "1 In (≈2.8 Gal)" by the inch, "2 gal" by the gallon, "" with none; and its summary words
+const topAmt = (d) => (+d.in > 0 ? `${inTxt(d.in)} In${+d.gal > 0 ? ` (≈${fmtNum(+d.gal)} Gal)` : ""}` : +d.gal > 0 ? `${fmtNum(+d.gal)} gal` : "");
+const topDetail = (inch, gal) => ` · ${fmtNum(inch)} in${gal ? ` (≈${fmtNum(gal)} gal)` : ""}`;
 // ---- tank size: an optional volume (gal or L, kept as typed) and optional dimensions L x W x H (in or cm) ----
 const VOL_UNITS = ["gal"], DIM_UNITS = ["in"]; // (US units only: a tank saved in L / cm is read as gal / in, cleanTank)
 const sizeNum = (v) => (v === "" || v == null || typeof v === "object" || typeof v === "boolean" || !isFinite(+v) || +v <= 0 ? null : +v);
@@ -205,7 +213,7 @@ const cleanLog = (raw) => {
   if (d.type === "test" && "time" in d) { if (!okTime(d.time)) delete d.time; else if (d.date) d.sortKey = timeKey(d.date, d.time); }
   ["what", "buyer", "note", "cat", "unit"].forEach((k) => { if (d[k] != null && typeof d[k] !== "string") d[k] = txt(d[k]); });
   if (d.tankId != null && typeof d.tankId === "object") d.tankId = null;
-  Object.keys(d).forEach((k) => { if (["count", "pct", "price", "amount", "gal"].includes(k) || k.startsWith("p_")) { const n = numOrNull(d[k]); if (n == null) delete d[k]; else d[k] = n; } });
+  Object.keys(d).forEach((k) => { if (["count", "pct", "price", "amount", "gal", "in"].includes(k) || k.startsWith("p_")) { const n = numOrNull(d[k]); if (n == null) delete d[k]; else d[k] = n; } });
   return d;
 };
 // a tank that couldn't be worked out at all: still listed, so the rest of the page works
@@ -1183,9 +1191,9 @@ class FishRoomCard extends RoomCardBase {
       // a top off with its own schedule (Top Off Every N Days): the same gallons as the last one, if it said (test1402)
       const topDue = fut ? t.topInfo && t.topInfo.next && t.topInfo.next <= d && on("top") : t.topInfo && (t.topInfo.due || t.topInfo.late);
       if (topDue) {
-        const g = t.lastTop && +t.lastTop._d.gal > 0 ? +t.lastTop._d.gal : null, tl = { type: "topoff" };
-        if (g) { tl.extra = { gal: g }; tl.detail = ` · ${fmtNum(g)} gal`; }
-        add({ key: `topoff|${t.id}`, tank: t.id, kind: "topoff", title: `Top Off${g ? ` · ${fmtNum(g)} gal` : ""}`, sub: t.name, late: fut ? lateOf(daysBetween(d, t.topInfo.next)) : lateOf(t.topInfo.left), log: tl });
+        const ld = t.lastTop ? t.lastTop._d : {}, ti = +ld.in > 0 && topArea(t) ? +ld.in : null, g = ti ? inGal(t, ti) : +ld.gal > 0 ? +ld.gal : null, tl = { type: "topoff" };
+        if (ti) { tl.extra = { gal: g, in: ti }; tl.detail = topDetail(ti, g); } else if (g) { tl.extra = { gal: g }; tl.detail = ` · ${fmtNum(g)} gal`; }
+        add({ key: `topoff|${t.id}`, tank: t.id, kind: "topoff", title: `Top Off${g ? ` · ${topAmt({ gal: g, in: ti })}` : ""}`, sub: t.name, late: fut ? lateOf(daysBetween(d, t.topInfo.next)) : lateOf(t.topInfo.left), log: tl });
       }
     }
     // Room Equipment (no one tank's): a piece due that day, as a tank's equipment is, but no Log It (its tap opens its
@@ -1202,7 +1210,7 @@ class FishRoomCard extends RoomCardBase {
     const KL = { wc: "Water Change", feed: "Feed", topoff: "Top Off", gear: "Gear", dose: "Dose", test: "Test", treat: "Treat", quar: "QT Done" };
     const allNames = tanks.filter((x) => !x.archived && !x.planned).map((x) => titleName(x.name));
     for (const r of out) {
-      const m = r.kind === "dose" || r.kind === "topoff" ? r.title.match(/^(.*) · (\d[^·]*)$/) : null;
+      const m = r.kind === "dose" || r.kind === "topoff" ? r.title.match(/^(.*) · ([\d½][^·]*)$/) : null;
       r.name = m ? m[1] : r.title; r.amt = m ? m[2] : "";
       r.kindLabel = KL[r.kind] || "Task";
       r.tankShort = this._shortTank(r.sub, allNames);
@@ -1537,7 +1545,7 @@ class FishRoomCard extends RoomCardBase {
     done.push(...this._rgDoneToday()); // Room Equipment (due ones are in widgetRows)
     for (const t of live) for (const l of t.logs || []) {
       const d = l._d || {}; if (d.date !== today) continue;
-      const title = d.type === "wc" ? `${+d.pct > 0 ? `${d.pct}% ` : ""}Water Change` : d.type === "topoff" ? `Top Off${+d.gal > 0 ? ` · ${fmtNum(+d.gal)} gal` : ""}` : d.type === "feed" ? `Fed${d.what ? ` ${titleName(d.what)}` : ""}` : d.type === "filter" ? `${d.act || "Cleaned"} ${titleName(d.what || "Filter")}`
+      const title = d.type === "wc" ? `${+d.pct > 0 ? `${d.pct}% ` : ""}Water Change` : d.type === "topoff" ? `Top Off${topAmt(d) ? ` · ${topAmt(d)}` : ""}` : d.type === "feed" ? `Fed${d.what ? ` ${titleName(d.what)}` : ""}` : d.type === "filter" ? `${d.act || "Cleaned"} ${titleName(d.what || "Filter")}`
         : d.type === "dose" ? `Dosed ${titleName(d.what || "")}`.trim() : d.type === "test" ? "Water Test" : d.type === "treat" ? `Treated: ${titleName(d.what || "")}` : "";
       if (title) done.push({ kind: { filter: "gear" }[d.type] || d.type, title, sub: t.name, tank: t.uid });
     }
@@ -1654,7 +1662,7 @@ class FishRoomCard extends RoomCardBase {
     if (s.logMulti) {
       if (!window.ARC.APP.MULTI_KINDS.includes(k) || !(s.logSel || []).length) return;
       if (k === "feed" || k === "trim") { this._appLogMulti(k, {}); return; }
-      s.logMk = k; s.logMv = s.logMv || {}; this._render(); this._appFocus = "#lm_pct, #lm_gal, #lm_what, #lm_note"; this._appDoFocus(); return;
+      s.logMk = k; s.logMv = s.logMv || {}; this._render(); this._appFocus = "#lm_pct, #lm_gal, #lm_in, #lm_what, #lm_note"; this._appDoFocus(); return;
     }
     const t = this._model().tanks.find((x) => x.uid === s.logTank && !x.archived && !x.broken);
     if (!t) { this._toast("⚠️ Pick A Tank First"); return; }
@@ -1845,6 +1853,8 @@ class FishRoomCard extends RoomCardBase {
     const build = (it) => {
       const t = cleanTank(parse(it.description), it.summary); t.uid = it.uid;
       const mine = byTank.get(t.id) || [];
+      // a top off with inches but no gallons (another source): its gallons from the tank's length and width (test3112)
+      if (topArea(t)) for (const l of mine) if (l._d.type === "topoff" && +l._d.in > 0 && !(+l._d.gal > 0)) l._d = { ...l._d, gal: inGal(t, l._d.in) };
       // schedules and "last time" lines only use entries with a real date
       const dated = mine.filter((l) => l._d.date);
       const last = (ty) => { for (let i = dated.length - 1; i >= 0; i--) if (dated[i]._d.type === ty) return dated[i]; return null; };
@@ -2474,8 +2484,8 @@ class FishRoomCard extends RoomCardBase {
   _rules() { return true; }
   _refuse(message) { this._toast(String(message).startsWith("⚠️") ? message : `⚠️ ${message}`); }
   // a Treatment's Days refuse 0 ("Must Be 1 To 3,650")
-  _numKind(k, type) { return k === "days" && type === "treat" ? "days1" : { count: "count", pct: "pct", price: "money", fee: "money", amount: "amount", gal: "amount", days: "days" }[k] || "value"; }
-  _numLabel(k, label) { return { count: "Count", pct: "Percent", price: "Price", fee: "Fees", amount: "Amount", gal: "Gallons", days: "Days" }[k] || label; }
+  _numKind(k, type) { return k === "days" && type === "treat" ? "days1" : { count: "count", pct: "pct", price: "money", fee: "money", amount: "amount", gal: "amount", in: "amount", days: "days" }[k] || "value"; }
+  _numLabel(k, label) { return { count: "Count", pct: "Percent", price: "Price", fee: "Fees", amount: "Amount", gal: "Gallons", in: "Inches", days: "Days" }[k] || label; }
   // what a livestock entry did to the tank's count, for the toast (the script lowers a count to 0 at most, and leaves an uncounted row alone)
   _countNote(t, type, what, count) {
     if (!t || !["added", "loss", "sale", "birth"].includes(type) || !what) return "";
@@ -2593,6 +2603,12 @@ class FishRoomCard extends RoomCardBase {
   // refusals in Title Case. A value already missing in an older entry (a whole-tank Count) still lets its note be edited.
   _editLogHeader(l) { const d = l._d || parse(l.description); return this._readable(d && d.move ? String(l.summary).replace(/ · (Loss|Added) · /, ` · ${fLabel(d)} · `) : l.summary); }
   _editCheck(d, old) {
+    // a top off by the inch: new inches work out its gallons again (the tank's length and width); new gallons alone drop the inches
+    if (old.type === "topoff" && d.type === "topoff" && +old.in > 0) {
+      const tk = this._model().tanksById[d.tankId];
+      if (+d.in > 0 && +d.in !== +old.in && inGal(tk, d.in)) d.gal = inGal(tk, d.in);
+      else if (+d.gal !== +old.gal || !(+d.in > 0)) delete d.in;
+    }
     // one half of a Move keeps its tank, kind and animal (its count and date go to both halves)
     if (old.move && (d.type !== old.type || String(d.tankId ?? "") !== String(old.tankId ?? "") || String(d.what || "").trim().toLowerCase() !== String(old.what || "").trim().toLowerCase())) return "⚠️ A Move's Tank, Type Or Animal Can't Be Changed: Delete The Move And Move Again";
     const has = (o, k) => o[k] != null && o[k] !== "", newType = d.type !== old.type;
@@ -2652,6 +2668,7 @@ class FishRoomCard extends RoomCardBase {
     if (ty === "sale") f.push(["platform", "Platform"], ["fee", "Fees $", "num"]);
     if (ty === "loss" && !d.move) f.push(["cause", "Cause", "select"]);
     if (ty === "health") f.push(["outcome", "Outcome", "select"]);
+    if (ty === "topoff" && +d.in > 0) f.push(["in", "Inches Added", "num"]); // (by the inch: changing it works out the gallons again, test3111)
     if (ty === "expense" || (ty === "added" && d.price != null && d.price !== "")) f.push(["seller", "From"], ["platform", "Platform"]);
     if (d.type === "test") {
       f.splice(1, 0, ["time", "Time", "time"]); // (right after Date; cleared: no time)
@@ -2720,7 +2737,8 @@ class FishRoomCard extends RoomCardBase {
     if (d.what) out += ` · ${d.what}`;
     if (d.count || (d.type === "count" && d.count === 0)) out += ` · ${d.count}`; // (a Count of 0 is a real count)
     if (d.pct) out += ` · ${d.pct}%`;
-    if (d.type === "topoff" && +d.gal > 0) out += ` · ${fmtNum(+d.gal)} gal`;
+    if (d.type === "topoff" && +d.in > 0) out += topDetail(+d.in, +d.gal > 0 ? +d.gal : 0);
+    else if (d.type === "topoff" && +d.gal > 0) out += ` · ${fmtNum(+d.gal)} gal`;
     if (d.price != null && d.price !== "" && isFinite(+d.price)) out += ` · ${fmtMoney(d.price)}`;
     if (d.type === "treat" && d.days) out += ` · ${d.days} Day${+d.days === 1 ? "" : "s"}`;
     if (d.type === "loss" && hlCause(d.cause)) out += ` · ${hlCause(d.cause)}`;
@@ -2737,10 +2755,10 @@ class FishRoomCard extends RoomCardBase {
     // a piece's entry says its word: "Refilled CO2" (an older entry without one: the piece's first button word)
     const gw = d.type === "filter" && d.what ? this._gearWord(d, t) : "";
     if (gw) bits.push(`${gw} ${d.what}`);
-    else { bits.push(fLabel(d)); if (d.what) bits.push(d.what); }
+    else { bits.push(d.type === "topoff" && +d.in > 0 ? `Top Off: ${topAmt(d)}` : fLabel(d)); if (d.what) bits.push(d.what); } // ("Top Off: 1 In (≈2.8 Gal)", test3110)
     if (d.count || (d.type === "count" && d.count === 0)) bits.push(`${d.count}`);
     if (d.pct) bits.push(`${d.pct}%`);
-    if (d.type === "topoff" && +d.gal > 0) bits.push(`${fmtNum(+d.gal)} gal`);
+    if (d.type === "topoff" && +d.gal > 0 && !(+d.in > 0)) bits.push(`${fmtNum(+d.gal)} gal`);
     if (d.price != null && d.price !== "") bits.push(fmtMoney(d.price));
     if (d.type === "treat" && d.days) bits.push(`${d.days} Day${+d.days === 1 ? "" : "s"}`);
     if (d.type === "loss" && hlCause(d.cause)) bits.push(hlCause(d.cause));
@@ -5067,8 +5085,9 @@ class FishRoomCard extends RoomCardBase {
       const head = keys.map((k) => { const p = custom[k] || { k }; const u = wpUnit(p); return `${p.name || wpNameByKey(k)}${u ? ` (${u})` : ""}`; });
       TU = tu0;
       const timed = logs.some((l) => l._d.type === "test" && l._d.time); // (a Time column once a test has its time of day)
-      const rows = [["Date", "Tank", "Type", "What", "Count", "Percent", "Price", "Fee", "Buyer", "Platform", "From", "Category", "Amount", "Unit", ...head, ...(timed ? ["Time"] : []), "Note"]];
-      logs.filter((l) => !l._d.sampleKit && !isKitT(tanksById[l._d.tankId])).forEach((l) => { const d = l._d; rows.push([d.date || "", tname(d.tankId), d.move === "out" ? "Moved Out" : d.move === "in" ? "Moved In" : F_LABEL[d.type] || d.type || "", d.what || "", d.count ?? "", d.pct ?? "", d.price ?? "", d.fee ?? "", d.buyer || "", d.platform || "", d.seller || "", d.cat || "", d.amount ?? "", d.unit || "", ...keys.map((k) => d[`p_${k}`] ?? ""), ...(timed ? [d.type === "test" && d.time ? clockTxt(d.time) : ""] : []), d.note || ""]); });
+      const inch = logs.some((l) => l._d.type === "topoff" && +l._d.in > 0); // (Top Off by the inch: its own columns, test3113)
+      const rows = [["Date", "Tank", "Type", "What", "Count", "Percent", "Price", "Fee", "Buyer", "Platform", "From", "Category", "Amount", "Unit", ...head, ...(timed ? ["Time"] : []), ...(inch ? ["Top Off Gallons", "Inches"] : []), "Note"]];
+      logs.filter((l) => !l._d.sampleKit && !isKitT(tanksById[l._d.tankId])).forEach((l) => { const d = l._d; rows.push([d.date || "", tname(d.tankId), d.move === "out" ? "Moved Out" : d.move === "in" ? "Moved In" : F_LABEL[d.type] || d.type || "", d.what || "", d.count ?? "", d.pct ?? "", d.price ?? "", d.fee ?? "", d.buyer || "", d.platform || "", d.seller || "", d.cat || "", d.amount ?? "", d.unit || "", ...keys.map((k) => d[`p_${k}`] ?? ""), ...(timed ? [d.type === "test" && d.time ? clockTxt(d.time) : ""] : []), ...(inch ? (d.type === "topoff" ? [+d.gal > 0 ? +d.gal : "", +d.in > 0 ? +d.in : ""] : ["", ""]) : []), d.note || ""]); });
       return { name: `siphon-log-${today}.csv`, text: BOM + toCsv(rows), mime: "text/csv" };
     }
     if (kind === "money") {
@@ -5286,7 +5305,7 @@ class FishRoomCard extends RoomCardBase {
       ${this._show("status") && (t.planned || String(t.wcDays) !== "0") ? `<div class="tstat${t.status === "none" ? " quiet" : ""}">${esc(t.statusText)}</div>` : ""}
       ${this._show("status") ? this._habTileHtml(t) : ""}
       ${!this._show("status") && !t.planned && (t.status === "late" || t.status === "due") ? `<div class="badge warn">${t.status === "late" ? "Water Change Overdue" : "Water Change Due"}</div>` : ""}
-      ${t.lastWc && !t.planned && this._show("lastwc") ? `<div class="tsub">Last Water Change ${esc(agoT(t.lastWc._d.date))}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}</div>` : ""}${t.lastTop && !t.planned && this._show("lasttop") ? `<div class="tsub">Last Top Off ${esc(agoT(t.lastTop._d.date))}${+t.lastTop._d.gal > 0 ? ` · ${esc(fmtNum(+t.lastTop._d.gal))} gal` : ""}</div>` : ""}
+      ${t.lastWc && !t.planned && this._show("lastwc") ? `<div class="tsub">Last Water Change ${esc(agoT(t.lastWc._d.date))}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}</div>` : ""}${t.lastTop && !t.planned && this._show("lasttop") ? `<div class="tsub">Last Top Off ${esc(agoT(t.lastTop._d.date))}${topAmt(t.lastTop._d) ? ` · ${esc(topAmt(t.lastTop._d))}` : ""}</div>` : ""}
       ${!t.planned && this._show("count") ? `<div class="tsub">${esc(stockLine(t))}</div>` : ""}
       ${!t.planned && (t.orders || []).length ? `<div class="badge">${esc(this._ordersLine(t.orders))}</div>` : ""}
       ${t.treatRun.map((x) => `<div class="badge${x.dosedToday ? "" : " warn"}">💊 ${esc(x.what)} Day ${x.day} Of ${x.days}${x.dosedToday ? " ✅" : ""}</div>`).join("")}
@@ -5600,7 +5619,9 @@ class FishRoomCard extends RoomCardBase {
       const catAuto = ev !== "expense" && usePick && selVal && selVal !== "__other__" && !s.catOpen;
       // Trim: pick any of the tank's plants (several at once), or type something else
       const trimBox = () => `<div class="lf trimwhat"><span id="trimlbl">${esc(lbl("what"))}</span>${actPl.length ? `<div class="seg wrap" role="group" aria-labelledby="trimlbl">${actPl.map((p) => `<button type="button" class="segb${trimSel.includes(p.id) ? " on" : ""}" data-trimpl="${esc(p.id)}" aria-pressed="${trimSel.includes(p.id)}">${esc(p.name)}</button>`).join("")}</div>` : ""}<input id="f_what" maxlength="200" list="whatlist" aria-label="${actPl.length ? "Something Else (Optional)" : esc(lbl("what"))}" placeholder="${actPl.length ? "Something else (optional)" : "e.g. Rotala"}"></div>`;
-      const box = (f) => f === "what" && ev === "trim" ? trimBox() : f === "cat" && catAuto
+      // Top Off on a tank with its length and width: the amount In (to start) or Gal (test3111)
+      const topBox = () => `<div class="row2"><label class="lf">Amount Added (Optional)<input id="f_gal" inputmode="decimal" placeholder="e.g. 1"></label><label class="lf">Unit<select id="f_topu"><option value="in" selected>In</option><option value="gal">Gal</option></select></label></div>`;
+      const box = (f) => f === "gal" && ev === "topoff" && topArea(t) ? topBox() : f === "what" && ev === "trim" ? trimBox() : f === "cat" && catAuto
         ? `<div class="muted small catline">Category: ${esc(window.ARC.showLabel(catPick || catFor(t, selVal)))} <button class="link" id="f_catchg">Change</button><input type="hidden" id="f_cat" value="${esc(catPick || catFor(t, selVal))}"></div>`
         : `<label class="lf">${esc(lbl(f))}${ctl(f)}</label>`;
       const pairs = [["count", "price"], ["amount", "unit"]];
@@ -5663,10 +5684,11 @@ class FishRoomCard extends RoomCardBase {
       const quickHtml = this._isPaused(t) ? this._pausedHtml(t) : t.archived ? `<div class="banner">🗄️ Archived. Its history is kept.</div>${t.archivedWhy === "limit" ? `<div class="muted small">Archived: Past the free limit of ${this._freeTanks()} tanks (Siphon Free)</div>` : ""}<button class="primary wide" id="archbtn" data-unarch="1">♻️ Unarchive</button>`
         : t.planned ? `<button class="primary wide" data-start="1" ${busy ? "disabled" : ""}>▶️ Start This Tank</button>`
         : `<div class="quick three">${[10, 30, 50].map((p) => `<button class="qb" data-wc="${p}" aria-label="${p}% Water Change" ${busy ? "disabled" : ""}><span class="qwc">💧 ${p}%</span> <span class="qwc">Water Change</span></button>`).join("")}</div>${APP || t.topInfo || t.lastTop ? `
-        <div class="quick">${[0, 1, 2, 5].map((g) => `<button class="qb" data-top="${g}" aria-label="${g ? `Top Off ${g} gal` : "Top Off"}" ${busy ? "disabled" : ""}>🚰 ${g ? `+${g} gal` : "Top Off"}</button>`).join("")}</div>` : ""}
+        <div class="quick">${topArea(t) ? `<button class="qb" data-top="0" aria-label="Top Off" ${busy ? "disabled" : ""}>🚰 Top Off</button>${[0.5, 1, 2].map((n) => `<button class="qb" data-topin="${n}" aria-label="Top Off ${inTxt(n)} In" ${busy ? "disabled" : ""}>🚰 +${inTxt(n)} In</button>`).join("")}` // (by the inch on a tank with its length and width, test3110)
+          : [0, 1, 2, 5].map((g) => `<button class="qb" data-top="${g}" aria-label="${g ? `Top Off ${g} gal` : "Top Off"}" ${busy ? "disabled" : ""}>🚰 ${g ? `+${g} gal` : "Top Off"}</button>`).join("")}</div>` : ""}
         <div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button>${actPl.length ? `<button class="qb" data-trimform="1">✂️ Trim</button>` : `<button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>`}<button class="qb" data-treat="1">💊 Treat</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}><span class="qbt">🧪 ${esc(d.what)}</span></button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-doseform="1">🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}><span class="qbt">🦐 ${molters.length === 1 ? "Molted" : esc(w)}</span></button>`).join("")}</div>${treatHtml}`;
       const statusHtml = `<div class="kv"><span>Last Water Change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}` : "—"}</span></div>
-        ${t.topInfo || t.lastTop ? `<div class="kv"><span>Last Top Off</span><span>${t.lastTop ? `${pretty(t.lastTop._d.date)}${+t.lastTop._d.gal > 0 ? ` · ${esc(fmtNum(+t.lastTop._d.gal))} gal` : ""}` : "—"}${t.topInfo && t.topInfo.next ? `<br><span class="small ${t.topInfo.late ? "neg" : t.topInfo.due ? "warnc" : "muted"}">${t.topInfo.late ? `Top Off Overdue ${-t.topInfo.left}d` : t.topInfo.due ? "Top Off Due Today" : `Next ${pretty(t.topInfo.next)}`}</span>` : ""}</span></div>` : ""}<div class="kv"><span>Last Filter Clean</span><span>${t.filterLast ? `${pretty(t.filterLast.date)}${t.filterLast.what ? ` · ${esc(t.filterLast.what)}` : ""}` : "—"}</span></div>
+        ${t.topInfo || t.lastTop ? `<div class="kv"><span>Last Top Off</span><span>${t.lastTop ? `${pretty(t.lastTop._d.date)}${topAmt(t.lastTop._d) ? ` · ${esc(topAmt(t.lastTop._d))}` : ""}` : "—"}${t.topInfo && t.topInfo.next ? `<br><span class="small ${t.topInfo.late ? "neg" : t.topInfo.due ? "warnc" : "muted"}">${t.topInfo.late ? `Top Off Overdue ${-t.topInfo.left}d` : t.topInfo.due ? "Top Off Due Today" : `Next ${pretty(t.topInfo.next)}`}</span>` : ""}</span></div>` : ""}<div class="kv"><span>Last Filter Clean</span><span>${t.filterLast ? `${pretty(t.filterLast.date)}${t.filterLast.what ? ` · ${esc(t.filterLast.what)}` : ""}` : "—"}</span></div>
         <div class="kv"><span>Last Tested</span><span>${t.lastTest ? `${pretty(t.lastTest._d.date)}${t.lastTest._d.time ? ` · ${esc(clockTxt(t.lastTest._d.time))}` : ""} (${esc(agoT(t.lastTest._d.date))})` : "—"}</span></div>
         <div class="kv"><span>Last Fed</span><span>${t.lastFed ? `${pretty(t.lastFed._d.date)}${t.lastFed._d.what ? ` · ${esc(t.lastFed._d.what)}` : ""}` : t.feedStatus ? "" : "—"}${t.feedStatus ? `${t.lastFed ? "<br>" : ""}<span class="small ${t.feedStatus === "late" ? "neg" : t.feedStatus === "due" ? "warnc" : "muted"}">${esc(t.feedText)}${t.nextFeed && t.feedStatus === "ok" && t.feedText !== "Fast Day" ? ` · ${pretty(t.nextFeed)}` : ""}</span>` : ""}</span></div>
         <div class="kv"><span>Started</span><span>${t.started ? `${esc(sinceTxt(t.started))}${t.startedNote ? `<br><span class="muted small">${esc(t.startedNote)}</span>` : ""}` : APP && !t.archived ? `<button type="button" class="link small startadd" id="startadd" aria-label="Add The Date This Tank Started">＋ Add Date</button>` : `<span class="muted">Not Recorded</span>`}</span></div>
@@ -6098,6 +6120,8 @@ class FishRoomCard extends RoomCardBase {
     quick("ft", (el) => this._logVia("fish_log", { ...base, type: el.dataset.ft }, key, F_LOG));
     // Top Off: by volume (or none measured), its own entry; it never counts as a water change (test1400, test1401)
     quick("top", (el) => { const g = +el.dataset.top; return this._logVia("fish_log", { ...base, type: "topoff", ...(g > 0 ? { extra: { gal: g }, detail: ` · ${g} gal` } : {}) }, key, F_LOG); });
+    // by the inch: the gallons worked out from the tank's length and width, kept beside the inches (test3110)
+    quick("topin", (el) => { const n = +el.dataset.topin, g = inGal(t, n); if (!g) return false; return this._logVia("fish_log", { ...base, type: "topoff", extra: { gal: g, in: n }, detail: topDetail(n, g) }, key, F_LOG, "", `✅ Top Off: ${topAmt({ in: n, gal: g })}`); });
     // a piece's ✓ button: a Filter Clean entry for just that piece, with its word ("✓ Refilled CO2"); each button its own tap
     r.querySelectorAll("[data-gear]").forEach((el) => el.addEventListener("click", this._once(`${key}|gear|${el.dataset.gear}|${el.dataset.gact || ""}`, () => {
       const act = GEAR_ACTS.includes(el.dataset.gact) ? el.dataset.gact : "Cleaned";
@@ -6164,7 +6188,12 @@ class FishRoomCard extends RoomCardBase {
       if (d.amount != null) { extra.amount = d.amount; detail += ` · ${fmtNum(d.amount)}`; if (d.unit) { extra.unit = d.unit; detail += ` ${d.unit}`; } }
       delete d.amount; delete d.unit;
       // a top off's gallons (optional: "Top Off" alone is fine; never a percent, test1400)
-      if (d.gal != null) { if (!(d.gal > 0)) { this._refuse("Gallons Added Must Be Above 0"); return; } extra.gal = d.gal; detail += ` · ${fmtNum(d.gal)} gal`; }
+      const inU = ev === "topoff" && v("f_topu") === "in" && !!topArea(t), inMsg = { in: null, gal: null };
+      if (d.gal != null) {
+        if (!(d.gal > 0)) { this._refuse(`${inU ? "Inches" : "Gallons"} Added Must Be Above 0`); return; }
+        if (inU) { if (d.gal > 100) { this._refuse("Inches Added Must Be 100 Or Less"); return; } const g = inGal(t, d.gal); extra.in = d.gal; extra.gal = g; detail += topDetail(d.gal, g); Object.assign(inMsg, { in: d.gal, gal: g }); }
+        else { extra.gal = d.gal; detail += ` · ${fmtNum(d.gal)} gal`; }
+      }
       delete d.gal;
       if (ev === "test") {
         for (const p of t.wp) {
@@ -6230,7 +6259,8 @@ class FishRoomCard extends RoomCardBase {
         if (!it || (parse(it.description) || {}).outcome !== "lost") return "";
         return (await this._hlClose(hlId, null, null, true)) ? " · Health Case Open Again" : "";
       } : undefined;
-      if (await this._logVia("fish_log", d, key, F_LOG, suffix + (hl.close ? " · Health Case Closed: Lost" : ""), "", reopen)) {
+      const topMsg = inMsg.in ? `✅ Top Off: ${topAmt(inMsg)}${d.what ? ` · ${d.what}` : ""}${d.note ? ` · ${noteTxt(d.note)}` : ""}` : ""; // (by the inch, test3111)
+      if (await this._logVia("fish_log", d, key, F_LOG, suffix + (hl.close ? " · Health Case Closed: Lost" : ""), topMsg, reopen)) {
         // clear the log form only (an entry being edited below, or the Ask box, keeps what was typed) and put its date back on today
         this._skipIds = /^(f_|fnote$|fdate$|ftime$)/; s.whatSel = null; s.fcatSet = false; s.catOpen = false; s.trimSel = []; s.tDosed = null; s.lossCause = null; s.hlSym = [];
         if (hl.close) await this._hlClose(hl.close, "lost", d.date || todayStr(), true); else s.hlCase = null;
@@ -6689,6 +6719,10 @@ class FishRoomCard extends RoomCardBase {
   // (app: equipment saved before names were Title Cased is renamed once per start: applayout.js gearTitleOnce)
   _gearName(x) { return gearName(x); }
   _spRaw(uid) { return parse((this._items(F_TANKS).find((x) => x.uid === uid) || {}).description); }
+  // Top Off by the inch (app/applayout.js's Log For Several Tanks): a tank's gallons for these inches (null: no length and width)
+  _topGal(t, inch) { return inGal(t, inch); }
+  _topAmt(d) { return topAmt(d); }
+  _topDetail(inch, gal) { return topDetail(inch, gal); }
   // a tank's volume in US gallons (typed, or from its dimensions), or null
   _spGal(t) {
     const vu = VOL_UNITS.includes(t.volumeUnit) ? t.volumeUnit : "gal";

@@ -813,6 +813,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const shown = q ? tanks.filter((t) => String(t.name).toLowerCase().includes(q)) : tanks;
     const photosOn = W.ARC.photos && W.ARC.photos.available();
     const mk = MULTI_KINDS.includes(s.logMk) ? s.logMk : null, v = s.logMv || {};
+    const byIn = mk === "topoff" && topByIn(card, tanks.filter((t) => s.logSel.includes(t.uid)));
     const head = `<div class="handle" aria-hidden="true"></div><div class="mhead"><div class="mtitle" id="logsheett" tabindex="-1" role="heading" aria-level="2">Log</div><button class="x" id="sheetclose" aria-label="Close">${ic("close")}</button></div>`;
     let body;
     if (mk) { // what was done, for all of them: the one value it needs
@@ -820,7 +821,9 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       const f = {
         wc: `<label class="lmf">Percent Changed<input id="lm_pct" inputmode="numeric" maxlength="3" value="${esc(v.pct || "30")}"></label><div class="lmchips">${[10, 25, 30, 50].map((x) => `<button class="fc" data-lmpct="${x}" aria-pressed="${String(v.pct || "30") === String(x)}">${x}%</button>`).join("")}</div>`,
         // a top off is by volume (gallons, or none measured), never a percent (test1403)
-        topoff: `<label class="lmf">Gallons Added (Optional)<input id="lm_gal" inputmode="decimal" maxlength="8" value="${esc(v.gal || "")}" placeholder="Blank = Not Measured"></label><div class="lmchips">${["", "1", "2", "5"].map((x) => `<button class="fc" data-lmgal="${x}" aria-pressed="${String(v.gal || "") === x}">${x ? `${x} gal` : "No Amount"}</button>`).join("")}</div><label class="lmf">Water (Optional)<input id="lm_what" maxlength="80" value="${esc(v.what || "")}" placeholder="e.g. RO/DI, Tap"></label>`,
+        // every tank picked has its length and width: by the inch, each tank's own gallons worked out (test3114)
+        topoff: byIn ? `<label class="lmf">Inches Added (Optional)<input id="lm_in" inputmode="decimal" maxlength="6" value="${esc(v.in || "")}" placeholder="Blank = Not Measured"></label><div class="lmchips">${["", "0.5", "1", "2"].map((x) => `<button class="fc" data-lmin="${x}" aria-pressed="${String(v.in || "") === x}">${x ? card._topAmt({ in: +x }) : "No Amount"}</button>`).join("")}</div><label class="lmf">Water (Optional)<input id="lm_what" maxlength="80" value="${esc(v.what || "")}" placeholder="e.g. RO/DI, Tap"></label>`
+          : `<label class="lmf">Gallons Added (Optional)<input id="lm_gal" inputmode="decimal" maxlength="8" value="${esc(v.gal || "")}" placeholder="Blank = Not Measured"></label><div class="lmchips">${["", "1", "2", "5"].map((x) => `<button class="fc" data-lmgal="${x}" aria-pressed="${String(v.gal || "") === x}">${x ? `${x} gal` : "No Amount"}</button>`).join("")}</div><label class="lmf">Water (Optional)<input id="lm_what" maxlength="80" value="${esc(v.what || "")}" placeholder="e.g. RO/DI, Tap"></label>`,
         dose: `<label class="lmf">What<input id="lm_what" maxlength="80" value="${esc(v.what || "")}" placeholder="e.g. Prime"></label><label class="lmf">Amount (Optional)<input id="lm_amt" inputmode="decimal" maxlength="10" value="${esc(v.amt || "")}"></label><label class="lmf">Unit<select id="lm_unit">${["mL", "drops", "pumps", "capfuls", "tsp", "tablets"].map((u) => `<option ${u === (v.unit || "mL") ? "selected" : ""}>${u}</option>`).join("")}</select></label>`,
         note: `<label class="lmf">Note<textarea id="lm_note" maxlength="500" rows="3">${esc(v.note || "")}</textarea></label>`,
         filter: `<label class="lmf">Which Filter (Optional)<input id="lm_what" maxlength="80" value="${esc(v.what || "")}"></label>`,
@@ -899,14 +902,22 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
     }));
   }
+  // Top Off by the inch for these tanks: each has its length and width
+  const topByIn = (card, tanks) => !!tanks.length && tanks.every((t) => card._topGal && card._topGal(t, 1));
   async function logMulti(card, k, v) {
     const s = card._state, A = window.ARC.APP;
     if (card._multiBusy || !A.MULTI_KINDS.includes(k)) return;
     const tanks = card._model().tanks.filter((t) => (s.logSel || []).includes(t.uid) && !t.archived && !t.broken && t.id);
     if (!tanks.length) { card._toast("⚠️ Pick The Tanks First"); return; }
     const what = String(v.what || "").trim(), note = String(v.note || "").trim();
-    let data, label;
-    if (k === "wc") {
+    let data, label, perTank = null;
+    if (k === "topoff" && topByIn(card, tanks)) {
+      const is = String(v.in || "").trim(), inch = is ? +is.replace(",", ".") : null;
+      if (is && !(inch > 0 && inch <= 100)) { card._toast("⚠️ Inches Added Must Be A Number Above 0"); return; }
+      data = { type: "topoff", ...(what ? { what } : {}) };
+      if (inch) perTank = (t) => { const g = card._topGal(t, inch); return { extra: { gal: g, in: inch }, detail: card._topDetail(inch, g) }; };
+      label = inch ? `Top Off ${card._topAmt({ in: inch })}` : "Top Off";
+    } else if (k === "wc") {
       const pct = Math.round(+String(v.pct || "30").replace(/[^\d.]/g, ""));
       if (!(pct >= 1 && pct <= 100)) { card._toast("⚠️ Percent Changed Must Be 1 To 100"); return; }
       data = { type: "wc", pct }; label = `Water Change ${pct}%`;
@@ -931,7 +942,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     else { data = { type: "feed" }; label = "Fed"; }
     card._multiBusy = true; s.busy = "multi";
     const ids = [], bad = [];
-    const calls = tanks.map((t) => ({ service: "fish_log", data: { ...(k === "feed" && t.food ? { ...data, what: t.food } : data), tank: t.id } }));
+    const calls = tanks.map((t) => ({ service: "fish_log", data: { ...(k === "feed" && t.food ? { ...data, what: t.food } : data), ...(perTank ? perTank(t) : {}), tank: t.id } }));
     const held = card._holdPush; card._holdPush = true; // (one redraw at the end, not one per tank)
     try {
       // the app saves them all at once (fish_batch: the log is written once, not once per tank); Home Assistant one by one
@@ -1022,8 +1033,9 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     r.getElementById("logall")?.addEventListener("click", () => { s.logSel = [...new Set([...(s.logSel || []), ...[...r.querySelectorAll("[data-logsel]")].map((x) => x.dataset.logsel)])]; card._render(); card._toast(`✅ ${s.logSel.length} Tanks Picked`); }); // (every tank shown: the search narrows it)
     r.getElementById("lognone")?.addEventListener("click", () => { s.logSel = []; card._render(); card._appFocus = "#logall"; card._appDoFocus(); });
     const lq = r.getElementById("logq"); if (lq) lq.addEventListener("input", () => { s.logQ = lq.value; const at = lq.selectionStart; card._render(); const n = card.shadowRoot.getElementById("logq"); if (n) { n.focus(); try { n.setSelectionRange(at, at); } catch (e) { /* no caret */ } } });
-    ["lm_pct", "lm_gal", "lm_what", "lm_amt", "lm_unit", "lm_note"].forEach((id) => { const e = r.getElementById(id); if (e) e.addEventListener("input", () => { const k = id.slice(3); (s.logMv = s.logMv || {})[k] = e.value; }); if (e && e.tagName === "SELECT") e.addEventListener("change", () => { (s.logMv = s.logMv || {}).unit = e.value; }); });
+    ["lm_pct", "lm_gal", "lm_in", "lm_what", "lm_amt", "lm_unit", "lm_note"].forEach((id) => { const e = r.getElementById(id); if (e) e.addEventListener("input", () => { const k = id.slice(3); (s.logMv = s.logMv || {})[k] = e.value; }); if (e && e.tagName === "SELECT") e.addEventListener("change", () => { (s.logMv = s.logMv || {}).unit = e.value; }); });
     r.querySelectorAll("[data-lmpct]").forEach((el) => el.addEventListener("click", () => { (s.logMv = s.logMv || {}).pct = el.dataset.lmpct; card._render(); card._appFocus = `[data-lmpct="${el.dataset.lmpct}"]`; card._appDoFocus(); }));
+    r.querySelectorAll("[data-lmin]").forEach((el) => el.addEventListener("click", () => { (s.logMv = s.logMv || {}).in = el.dataset.lmin; const ib = r.getElementById("lm_in"); if (ib) ib.value = el.dataset.lmin; card._render(); card._appFocus = `[data-lmin="${el.dataset.lmin}"]`; card._appDoFocus(); }));
     r.querySelectorAll("[data-lmgal]").forEach((el) => el.addEventListener("click", () => { (s.logMv = s.logMv || {}).gal = el.dataset.lmgal; const gb = r.getElementById("lm_gal"); if (gb) gb.value = el.dataset.lmgal; card._render(); card._appFocus = `[data-lmgal="${el.dataset.lmgal}"]`; card._appDoFocus(); }));
     r.getElementById("lmback")?.addEventListener("click", () => { s.logMk = null; card._render(); card._appFocus = "#logsheett"; card._appDoFocus(); });
     r.getElementById("lmgo")?.addEventListener("click", () => card._appLogMulti(s.logMk, s.logMv || {}));

@@ -50,7 +50,7 @@
     ["skip", "Skip"], ["note", "Keep As Note"], ["date", "Date"], ["time", "Time"], ["tank", "Tank"],
     ...Object.keys(WP).map((k) => [`wp:${k}`, WP[k].n]),
     ["custom", "Other Number (Named After Heading)"],
-    ["wc", "Water Change (%)"], ["wcgal", "Water Change (Gallons)"], ["topoff", "Top Off (Gallons)"], ["fed", "Fed / Feeding"],
+    ["wc", "Water Change (%)"], ["wcgal", "Water Change (Gallons)"], ["topoff", "Top Off (Gallons)"], ["topoffin", "Top Off (Inches)"], ["fed", "Fed / Feeding"],
     ["live", "Livestock Name"], ["count", "Livestock / Item Count"],
     ["item", "Purchase: Item"], ["price", "Purchase: Price"], ["cat", "Purchase: Category"], ["seller", "Purchase: From"],
     ["param", "Parameter Name (One Per Row)"], ["value", "Value (One Per Row)"], ["unit", "Unit (One Per Row)"],
@@ -78,6 +78,8 @@
     ["wc", ["water change", "wc", "changed", "percent changed", "wc %", "water change %", "water changed", "pwc", "wc percent", "water change percent", "water change pct", "pct changed", "% changed", "% water change", "change"]],
     // a top off is its own kind (never a water change): its gallons, or a tick (test1405)
     ["topoff", ["top off", "topoff", "top offs", "topoffs", "top-off", "top-offs", "topped off", "top up", "top-up", "topup", "top off gal", "top off gallons", "gallons topped off", "top off amount", "ato refill"]],
+    // Top Off by the inch (test3113): kept as typed beside the gallons, nothing worked out here
+    ["topoffin", ["inches", "top off inches", "top off in", "top off inch", "inches topped off", "inches added", "top off (in)"]],
     ["wcgal", ["gallons changed", "gal changed", "water change gal", "wc gal", "water change gallons", "gallons", "gal"]],
     ["fed", ["fed", "feeding", "food", "fed today", "fed?", "feed", "fed food"]],
     ["note", ["notes", "note", "comments", "comment", "remarks", "observations", "journal", "details", "memo", "log", "what i did", "maintenance", "action", "actions", "description", "tank size", "size", "volume", "tank volume", "capacity", "gallons total"]],
@@ -164,7 +166,7 @@
     const unit = unitHint(raw);
     const n = normHead(raw);
     const tries = [n, n.replace(/\s*(ppm|mg l|mgl|dkh|dgh|ppt|sg|f|c|%|percent|level|test|reading|value|results?)$/g, "").trim(), n.replace(/^(water|tank|test|total)\s+/, "").trim(), n.replace(/[^a-z0-9#$%?+ -]/g, "").trim()];
-    for (const t of tries) if (t && synMap.has(t)) { const to = synMap.get(t); return { to: to === "wc" && (unit === "gal" || unit === "L") ? "wcgal" : to, unit }; }
+    for (const t of tries) if (t && synMap.has(t)) { const to = synMap.get(t); return { to: to === "wc" && (unit === "gal" || unit === "L") ? "wcgal" : to === "topoff" && /\(\s*(in|inch|inches|")\s*\)/i.test(raw) ? "topoffin" : to, unit }; }
     // no reading in it (light, power, a lab's Min / Max / Target): skipped
     { const w = n.split(" "); if (tries.some((t) => SKIP_WORDS.has(t)) || SKIP_FIRST.has(w[0]) || (w.length > 1 && SKIP_LAST.has(w[w.length - 1]))) return { to: "skip", unit, why: "noreading" }; }
     // "°F" alone, "Temp °C"
@@ -519,7 +521,7 @@
     // only one of each (the first): a second Date is kept as a note, a second Nitrate (API and Salifert) as its own number
     const seen = new Set();
     for (const c of cols) {
-      if (["date", "tank", "time", "live", "item", "price", "param", "value", "unit", "cat", "seller", "wc", "wcgal", "topoff", "fed", "count"].includes(c.guess) || /^wp:/.test(c.guess)) {
+      if (["date", "tank", "time", "live", "item", "price", "param", "value", "unit", "cat", "seller", "wc", "wcgal", "topoff", "topoffin", "fed", "count"].includes(c.guess) || /^wp:/.test(c.guess)) {
         if (seen.has(c.guess)) { c.guess = /^wp:/.test(c.guess) ? "custom" : "note"; if (c.guess === "custom") c.name = cleanCustomName(c.heading); }
         else seen.add(c.guess);
       }
@@ -870,6 +872,14 @@
         }
         if (Object.keys(vals).length) push({ kind: "test", args: { type: "test" }, vals, content: valsKey(vals) });
         for (const c of cols) if (["wc", "wcgal", "topoff", "fed"].includes(c.to) && str(cells[c.i]).trim()) rowEntries(c.to, str(cells[c.i]).trim(), c.to === "wcgal" || c.to === "topoff" ? (unitHint(c.heading) === "L" ? "L" : "gal") : unitHint(c.heading), c.heading);
+        // a Top Off's inches (test3113): beside the row's Top Off gallons, or a top off of their own (its gallons worked out when read)
+        for (const c of cols) if (c.to === "topoffin" && str(cells[c.i]).trim()) {
+          const rv = readValue(str(cells[c.i]).trim());
+          if (rv.v == null || !(rv.v > 0 && rv.v <= 1000)) continue;
+          const inch = round(rv.v, 2), e = made.find((x) => x.kind === "topoff");
+          if (e) { e.extra = { ...(e.extra || {}), in: inch }; e.content = `${e.content || ""}|${inch}in`; }
+          else push({ kind: "topoff", args: { type: "topoff" }, extra: { in: inch }, content: `${inch}in` });
+        }
         if (!made.length && note) push({ kind: "note", args: { type: "note" }, content: note.toLowerCase() });
         if (!made.length) { skip(out.problems.length && out.problems[out.problems.length - 1].row === rowNo ? "Nothing Readable In This Row" : "Nothing To Import In This Row"); continue; }
         if (note) made[0].note = note;
@@ -1023,7 +1033,8 @@
     const bits = [fmtDate(e.date), tankName || "General", kind];
     if (e.kind === "test") bits.push(Object.keys(e.vals).map((k) => (WP[k] ? fmtVal(k, e.vals[k]) : `${e.customNames && e.customNames[k] ? e.customNames[k] : k.replace(/^c_x?/, "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} ${e.vals[k]}`)).join(", "));
     if (e.kind === "wc" && e.args.pct) bits.push(`${e.args.pct}%`);
-    if (e.kind === "topoff" && e.extra && e.extra.gal) bits.push(`${e.extra.gal} gal`);
+    if (e.kind === "topoff" && e.extra && e.extra.in) bits.push(`${e.extra.in} in${e.extra.gal ? ` (≈${e.extra.gal} gal)` : ""}`);
+    else if (e.kind === "topoff" && e.extra && e.extra.gal) bits.push(`${e.extra.gal} gal`);
     if ((e.kind === "feed" || e.kind === "added" || e.kind === "expense") && e.args.what) bits.push(e.args.what);
     if (e.kind === "added") bits.push(String(e.args.count));
     if (e.kind === "expense") bits.push(`$${Number(e.args.price).toFixed(2).replace(/\.00$/, "")}`);
@@ -1091,7 +1102,8 @@
       // a test's time of day from the file, kept on the test as "HH:MM" (shown and edited like one typed in Siphon)
       if (e.kind === "test" && e.time != null && e.time >= 0 && e.time < 86400000) { const mins = Math.floor(e.time / 60000); extra.time = `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`; }
       const args = { ...e.args, date: e.date, ...(tid ? { tank: tid } : {}), ...(e.note ? { note: e.note } : {}), extra };
-      if (e.kind === "topoff" && extra.gal > 0) args.detail = ` · ${extra.gal} gal`;
+      if (e.kind === "topoff" && extra.in > 0) args.detail = ` · ${extra.in} in${extra.gal > 0 ? ` (≈${extra.gal} gal)` : ""}`;
+      else if (e.kind === "topoff" && extra.gal > 0) args.detail = ` · ${extra.gal} gal`;
       // gallons changed: the percent of the tank it goes into (as Import Into says), when its volume is known
       if (e.gal && tid) { const r = recOf(tankById(tid)), vol = +r.volume > 0 ? (r.volumeUnit === "L" ? +r.volume / 3.785 : +r.volume) : 0; const pct = vol ? Math.round((e.gal / vol) * 100) : 0; if (pct >= 1 && pct <= 100) args.pct = pct; }
       const ms = nextStamp();
