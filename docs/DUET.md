@@ -38,8 +38,8 @@ Claude updates this queue after each report.
 
 | Item | Prompt | Status |
 |---|---|---|
-| R10. Re-check the R9 fixes and give the closed-test go/no-go for Corkbark and Leaflitter | docs/duet-campaign3.md, section R10 | ⏸ wait for the R9 fix build |
-| R9. Re-check the R8 fixes (Corkbark gear blockers first), and hunt each class again | docs/duet-campaign3.md, section R9 | ✅ 2026-12-27, fixing (3 helpers): 1 card blocker; closed test: yes with caveats |
+| R10. Re-check the R9 fixes and give the closed-test go/no-go for Corkbark and Leaflitter | docs/duet-campaign3.md, section R10 | ▶ ready: build 2dc9f773 (apk #204, Corkbark #35, Leaflitter #37) |
+| R9. Re-check the R8 fixes (Corkbark gear blockers first), and hunt each class again | docs/duet-campaign3.md, section R9 | ✅ 2026-12-27, fixed in 2dc9f773; closed test: yes with caveats |
 | R8. Re-check the R7 fixes (and the Due First colors), and hunt each class again | docs/duet-campaign3.md, section R8 | ✅ 2026-12-27, fixed |
 | R7. Re-check the R6 fixes (and the Due-first rows), and hunt each class again | docs/duet-campaign3.md, section R7 | ✅ 2026-12-27, fixed |
 | R6. Re-check D9, and hunt each problem's whole class | docs/duet-campaign3.md, section R6 | ✅ 2026-12-27, fixed |
