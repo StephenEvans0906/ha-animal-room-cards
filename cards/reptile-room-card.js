@@ -73,6 +73,64 @@ const rNum = (v) => {
   return /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? +t : null;
 };
 const rNum0 = (v) => rNum(v) || 0; // (a sum's term: unreadable is nothing)
+// Corkbark's readers for old stored text (R6: one reading of a record in the app and on this card). A copy of
+// apps/reptile/www/rmodel.js readNum / readRange / readDate / readDays / readExpiry / sexOf (that file isn't in the
+// dashboard bundle); test3290 runs both on the same values and fails when they part. Used for the model only: stored
+// text is never rewritten by reading it.
+const RR = (() => {
+  const NUM_RE = /^[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|^[-+]?\.\d+/;
+  const readNum = (v) => {
+    if (typeof v === "number") return isFinite(v) ? v : null;
+    if (typeof v !== "string") return null;
+    const s = v.trim().replace(/^(?:about|approx\.?|around|every|~|\$|≈)\s*/i, "").replace(/^\$/, "");
+    const m = s.match(NUM_RE); if (!m) return null;
+    if (/^\s*[,./:]\s*\d|^[xXeEbBoO]\s*\d|^\d|^\s+\d/.test(s.slice(m[0].length))) return null;
+    const n = +m[0].replace(/,/g, ""); return isFinite(n) ? n : null;
+  };
+  const num = (v) => (v == null || v === "" || typeof v === "object" || typeof v === "boolean" ? null : readNum(v));
+  const readRange = (v) => {
+    if (Array.isArray(v)) return v.length === 2 && num(v[0]) != null && num(v[1]) != null && num(v[0]) <= num(v[1]) ? [num(v[0]), num(v[1])] : null;
+    if (typeof v !== "string") return null;
+    const m = v.trim().match(/^~?\s*(-?\d+(?:\.\d+)?)\s*(?:°?\s*[FfCc%])?\s*(?:-|–|—|to)\s*(-?\d+(?:\.\d+)?)(?![\d,.])/);
+    if (!m) return null; const a = +m[1], b = +m[2]; return a <= b ? [a, b] : null;
+  };
+  const MON3 = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], mon = (x) => MON3.indexOf(x.slice(0, 3).toLowerCase()) + 1;
+  const readDate = (v) => {
+    if (typeof v !== "string") return "";
+    const s = v.trim(); if (realDate(s)) return s;
+    let y, m, d, x;
+    if ((x = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T\s].*)?$/))) [y, m, d] = [x[1], x[2], x[3]];
+    else if ((x = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) [m, d, y] = [x[1], x[2], x[3]];
+    else if ((x = s.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/)) && mon(x[1])) [m, d, y] = [mon(x[1]), x[2], x[3]];
+    else if ((x = s.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})$/)) && mon(x[2])) [m, d, y] = [mon(x[2]), x[1], x[3]];
+    else return "";
+    const out = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    return +y >= 1900 && +y <= 2100 && realDate(out) ? out : "";
+  };
+  const W = { daily: 1, "every day": 1, weekly: 7, "every week": 7, biweekly: 14, fortnightly: 14, "every other week": 14, monthly: 30, "every month": 30 };
+  const readDays = (v) => {
+    if (typeof v !== "string") return num(v);
+    const s = v.trim().toLowerCase(); if (W[s]) return W[s];
+    const r = readRange(s); if (r) return r[0];
+    const n = readNum(s); return n != null && /\bweeks?\b|\bwk/.test(s) ? n * 7 : n;
+  };
+  const readExpiry = (v) => {
+    const d = readDate(v); if (d || typeof v !== "string") return d;
+    const s = v.trim(); let y, m, x;
+    if ((x = s.match(/^(\d{1,2})\s*[/.-]\s*(\d{4})$/))) [m, y] = [+x[1], +x[2]];
+    else if ((x = s.match(/^(\d{4})[-/](\d{1,2})$/))) [y, m] = [+x[1], +x[2]];
+    else if ((x = s.match(/^([A-Za-z]{3,9})\.?,?\s+(\d{4})$/)) && mon(x[1])) [m, y] = [mon(x[1]), +x[2]];
+    else return "";
+    if (!(m >= 1 && m <= 12 && y >= 1900 && y <= 2100)) return "";
+    return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+  };
+  const sexOf = (v) => { const s = typeof v === "string" ? v.trim().toLowerCase() : ""; if (/^(m|male|1\.0(\.0)?)\b/.test(s)) return "Male"; if (/^(f|female|0\.1(\.0)?)\b/.test(s)) return "Female"; if (/^(u|unknown|unsexed|0\.0\.1)\b/.test(s)) return "Unknown"; return ""; };
+  // a target: a pair, "84-88", or one value ("84°F" → [84, 84]), as Corkbark reads tgt
+  const tgtOf = (v) => readRange(v) || (typeof v === "string" && num(v) != null ? [num(v), num(v)] : null);
+  return { readNum, num, readRange, readDate, readDays, readExpiry, sexOf, tgtOf };
+})();
+// text that is only another record's junk ("[object Object]", left by an older Corkbark's Edit) reads as nothing
+const rJunk = (v) => (v === "[object Object]" ? "" : v);
 // the targets the warnings use (an animal's own tgt), shown beside the Day / Night Temps and Humidity notes (D9: what's used
 // is visible; the notes are kept as typed)
 const tgtRows = (a) => { const T = (a && a.tgt) || {}, pr = (k, u) => (Array.isArray(T[k]) && rNum(T[k][0]) != null && rNum(T[k][1]) != null ? `${rNum(T[k][0])}–${rNum(T[k][1])}${u}` : ""); return [["Day Target", pr("tDay", "°F")], ["Night Target", pr("tNight", "°F")], ["Day RH Target", pr("rhDay", "%")], ["Night RH Target", pr("rhNight", "%")]]; };
@@ -83,11 +141,14 @@ const R_FZ_EMPTY = "No Feeder Sizes Yet. Sizes are added to the Reptile Freezer 
 const R_BROKEN = "⚠️ Can't Show This Record";
 const cleanAnimal = (raw, it) => {
   const a = raw && typeof raw === "object" && !Array.isArray(raw) ? { ...raw } : {};
-  R_TEXT.forEach((k) => { if (k in a) a[k] = rTxt(a[k]); });
+  R_TEXT.forEach((k) => { if (k in a) a[k] = rJunk(rTxt(a[k])); });
   a.id = rTxt(a.id) || `uid:${(it && it.uid) || ""}`;
-  if ("feedDays" in a) { const n = rNum(a.feedDays); a.feedDays = n != null && n > 0 && n <= 3650 ? Math.round(n) : ""; }
-  if ("preyPct" in a && !(Array.isArray(a.preyPct) && a.preyPct.length === 2 && a.preyPct.every((x) => rNum(x) != null))) delete a.preyPct;
-  else if (Array.isArray(a.preyPct)) a.preyPct = a.preyPct.map(Number);
+  // R6: old text is read as Corkbark reads it ("every 10 days", "10-14" → 10, "2 weeks" → 14; "10-15%"; "84-88", "84°F";
+  // care "every 3 days"); Edit shows what was read, and a box left as shown writes nothing
+  if ("feedDays" in a) { const n = RR.readDays(a.feedDays); a.feedDays = n != null && n > 0 && n <= 3650 ? Math.round(n) : ""; }
+  if ("preyPct" in a) { const r = RR.readRange(a.preyPct); if (r && r[0] > 0) a.preyPct = r; else delete a.preyPct; }
+  if (a.tgt && typeof a.tgt === "object" && !Array.isArray(a.tgt)) { a.tgt = { ...a.tgt }; ["tDay", "tNight", "rhDay", "rhNight"].forEach((k) => { const r = a.tgt[k] != null ? RR.tgtOf(a.tgt[k]) : null; if (r) a.tgt[k] = r; }); }
+  if (a.care && typeof a.care === "object" && !Array.isArray(a.care) && Object.values(a.care).some((x) => typeof x === "string")) a.care = Object.fromEntries(Object.entries(a.care).map(([k, x]) => [k, typeof x === "string" ? RR.readDays(x) : x]));
   if (a.price != null && typeof a.price === "object") a.price = "";
   a.archived = !!a.archived; a.noFeedTracking = !!a.noFeedTracking;
   return a;
@@ -95,10 +156,13 @@ const cleanAnimal = (raw, it) => {
 const cleanRLog = (raw) => {
   const d = raw && typeof raw === "object" && !Array.isArray(raw) ? { ...raw } : {};
   d.type = rTxt(d.type) || "note";
-  d.date = realDate(d.date) ? d.date : "";
+  // other date shapes are read ("12/20/2026", "Dec 18, 2026", "2026-12-18T10:00:00"), as Corkbark reads them; the stored
+  // entry keeps its text (Edit Entry shows the read day and keeps the text unless the day is changed)
+  if (d.date != null && d.date !== "" && !realDate(d.date)) d.dateText = rTxt(d.date);
+  d.date = RR.readDate(d.date);
   const sk = rNum(d.sortKey); d.sortKey = sk != null ? sk : d.date ? dnum(d.date) : 0;
   ["grams", "preyG", "qty", "price", "count", "fee"].forEach((k) => { if (k in d && d[k] !== "" && rNum(d[k]) == null) delete d[k]; });
-  ["animalId", "item", "kind", "freezerItem", "prey", "quality", "what", "cat", "buyer", "note"].forEach((k) => { if (k in d && d[k] != null && typeof d[k] !== "string") d[k] = rTxt(d[k]); });
+  ["animalId", "item", "kind", "freezerItem", "prey", "quality", "what", "cat", "buyer", "note"].forEach((k) => { if (k in d && d[k] != null && typeof d[k] !== "string") d[k] = rTxt(d[k]); if (k in d) d[k] = rJunk(d[k]); });
   return d;
 };
 
@@ -184,15 +248,18 @@ class ReptileRoomCard extends RoomCardBase {
       // care schedules and gear: last done (newest entry, or the gear's own last date), next due, days late
       const care = a.care && typeof a.care === "object" && !Array.isArray(a.care) ? a.care : {}, careSet = a.careSet && typeof a.careSet === "object" ? a.careSet : {};
       const careDue = R_CARE.map(([k, name, done, icon]) => {
-        const every = rNum(care[k]); if (!(every > 0)) return null;
+        const every = RR.num(care[k]); if (!(every > 0)) return null;
         const le = mine.slice().reverse().find((l) => l._d.type === "care" && l._d.care === k);
-        const lastD = le ? le._d.date : "", from = lastD || (realDate(careSet[k]) ? careSet[k] : "") || today;
-        const dueD = addDays(from, every), late = daysBetween(dueD, today);
+        // from the last time it was done, else the day the schedule was set; never done and no start (the HA chat, older
+        // versions): due today, as Corkbark counts it (R6)
+        const lastD = le ? le._d.date : "", from = lastD || RR.readDate(careSet[k]);
+        const dueD = from ? addDays(from, every) : today, late = daysBetween(dueD, today);
         return { k, name, done, icon, every, last: lastD, due: dueD, late, isDue: late >= 0 };
       }).filter(Boolean);
       const gear = (Array.isArray(a.gear) ? a.gear : []).filter((g) => g && typeof g === "object" && rTxt(g.name).trim()).slice(0, R_GEAR_MAX).map((g, i) => {
-        const name = rTxt(g.name).trim(), every = rNum(g.every) || 0, le = mine.slice().reverse().find((l) => l._d.type === "gear" && rFold(l._d.what) === rFold(name));
-        const lastD = [le ? le._d.date : "", realDate(g.last) ? g.last : ""].filter(Boolean).sort().pop() || "";
+        const name = rTxt(g.name).trim(), every = RR.num(g.every) > 0 ? Math.round(RR.num(g.every)) : 0, le = mine.slice().reverse().find((l) => l._d.type === "gear" && rFold(l._d.what) === rFold(name));
+        // (the gear's own Last is read like every date: "06/01/2026" is Jun 1)
+        const lastD = [le ? le._d.date : "", RR.readDate(g.last)].filter(Boolean).sort().pop() || "";
         const dueD = every > 0 && lastD ? addDays(lastD, every) : "", late = dueD ? daysBetween(dueD, today) : null;
         return { i, name, kind: g.kind || "other", act: gearAct(g), every, last: lastD, due: dueD, late, isDue: late != null && late >= 0 };
       });
@@ -908,20 +975,30 @@ class ReptileRoomCard extends RoomCardBase {
     try { await (copy ? copy(text) : navigator.clipboard.writeText(text)); this._toast(`✅ Copied ${name}`); return true; } catch (e) { this._toast(`⚠️ Couldn't Copy: ${e.message || e}`); return false; }
   }
   // ---- orders, courses, quarantine, supplies (Phase R9) ----
-  // supplies: low = at or under its low point (0 on hand is low even with none set); expiring = within 30 days or past
+  // supplies (one list with Corkbark, R6): a supply has a count (qty, read like Corkbark reads text: "2 bags" is 2) and/or a
+  // level (Corkbark's Plenty / Low / Out: "ok" / "low" / "out"). Low = Corkbark marked it Low or Out, or the count is at or
+  // under its Low At (0 when none is set). One with no count shows its level, never "0 On Hand". A count the card writes
+  // also writes the level it means, so Corkbark shows the same. Expiring = within 30 days or past ("06/2027" is Jun 30).
   _supplies() {
     const today = todayStr();
     return this._items(R_SUP).map((it) => { const d = parse(it.description); const x = d && typeof d === "object" && !Array.isArray(d) ? d : {};
-      const qty = rNum(x.qty), low = rNum(x.low), exp = realDate(x.expires) ? x.expires : "";
-      return { uid: it.uid, name: rTxt(it.summary), d: x, qty: qty == null ? 0 : qty, unit: rTxt(x.unit), lowAt: low, isLow: (qty == null ? 0 : qty) <= (low == null ? 0 : low), expires: exp, expiring: exp && daysBetween(today, exp) <= 30, note: rTxt(x.note) };
+      const qty = RR.readNum(rTxt(x.qty)), low = RR.readNum(rTxt(x.low)), exp = RR.readExpiry(rTxt(x.expires)), level = ["ok", "low", "out"].includes(x.level) ? x.level : "";
+      const isLow = level === "low" || level === "out" || (qty != null && qty <= (low == null ? 0 : low));
+      return { uid: it.uid, name: rTxt(it.summary), d: x, qty, counted: qty != null, level, unit: rTxt(x.unit), lowAt: low, isLow, out: level === "out" || qty === 0, expires: exp, expiring: exp && daysBetween(today, exp) <= 30, note: rTxt(x.note) };
     }).sort((a, b) => a.name.localeCompare(b.name));
   }
+  // the level a count means (written with it, so Corkbark reads the card's supplies the same)
+  _supLevel(qty, lowAt) { return qty <= 0 ? "out" : qty <= (lowAt == null ? 0 : lowAt) ? "low" : "ok"; }
+  _supOnHand(x) { return x.counted ? `${fmtCount(x.qty)}${x.unit ? ` ${esc(x.unit)}` : ""} On Hand` : x.level === "out" ? "Out" : x.level === "low" ? "Running Low" : "Plenty"; }
   _supHtml() {
     const s = this._state, list = this._supplies(), ed = s.supEdit, e = ed && ed !== "new" ? list.find((x) => x.uid === ed) : null;
-    const rows = list.map((x) => `<div class="kv sup"><span><b>${esc(x.name)}</b>${x.isLow ? ` <span class="badge warn">Low</span>` : ""}${x.expiring ? ` <span class="badge warn">${x.expires < todayStr() ? "Expired" : "Expires"} ${esc(prettyIn(x.expires))}</span>` : x.expires ? ` <span class="muted small">Expires ${esc(prettyIn(x.expires))}</span>` : ""}<div class="muted small">${fmtCount(x.qty)}${x.unit ? ` ${esc(x.unit)}` : ""} On Hand${x.lowAt != null ? ` · Low At ${fmtCount(x.lowAt)}` : ""}${x.note ? ` · ${esc(x.note)}` : ""}</div></span>
+    const rows = list.map((x) => `<div class="kv sup"><span><b>${esc(x.name)}</b>${x.isLow ? ` <span class="badge warn">${x.out ? "Out" : "Low"}</span>` : ""}${x.expiring ? ` <span class="badge warn">${x.expires < todayStr() ? "Expired" : "Expires"} ${esc(prettyIn(x.expires))}</span>` : x.expires ? ` <span class="muted small">Expires ${esc(prettyIn(x.expires))}</span>` : ""}<div class="muted small">${this._supOnHand(x)}${x.lowAt != null ? ` · Low At ${fmtCount(x.lowAt)}` : ""}${x.note ? ` · ${esc(x.note)}` : ""}</div></span>
       <span class="supbtns"><button class="small" data-supuse="${esc(x.uid)}" aria-label="Used 1: ${esc(x.name)}" ${x.qty > 0 ? "" : "disabled"}>−1 Used</button><input id="supn_${esc(x.uid)}" inputmode="decimal" placeholder="Qty" aria-label="How Many Bought: ${esc(x.name)}"><button class="small" data-supbuy="${esc(x.uid)}" aria-label="Bought: ${esc(x.name)}">+ Bought</button><button class="del" data-supedit="${esc(x.uid)}" aria-label="Edit ${esc(x.name)}">✏️</button></span></div>`).join("");
     const f = (id, label, val, extra = "") => `<label>${label}<input id="sup_${id}" value="${esc(val == null ? "" : val)}" ${extra}></label>`;
-    const form = ed ? `<div class="logedit">${this._sect(e ? `Edit ${e.name}` : "Add A Supply")}${f("name", "Name", e ? e.name : "")}<div class="row2">${f("qty", "On Hand", e ? e.qty : "", 'inputmode="decimal"')}${f("unit", "Unit (Optional)", e ? e.unit : "", 'placeholder="Bags, g"')}</div><div class="row2">${f("low", "Low At (Optional)", e && e.lowAt != null ? e.lowAt : "", 'inputmode="decimal"')}${f("expires", "Expires (Optional)", e ? e.expires : "", 'type="date"')}</div>${f("note", "Note (Optional)", e ? e.note : "")}
+    // (an edit shows what is stored: On Hand "2 bags" as typed, an Expires a date box can't show ("06/2027") in a text box;
+    // a box left as shown keeps it; a supply with no count shows On Hand blank and its level under it)
+    const sv = this._supShown(e), expBox = e && sv.expires && !realDate(sv.expires) ? 'placeholder="YYYY-MM-DD"' : 'type="date"';
+    const form = ed ? `<div class="logedit">${this._sect(e ? `Edit ${e.name}` : "Add A Supply")}${f("name", "Name", e ? e.name : "")}<div class="row2">${f("qty", "On Hand", sv.qty, `inputmode="decimal"${e && !e.counted ? ` placeholder="${e.level === "out" ? "Out" : e.level === "low" ? "Running Low" : "Plenty"}"` : ""}`)}${f("unit", "Unit (Optional)", sv.unit, 'placeholder="Bags, g"')}</div><div class="row2">${f("low", "Low At (Optional)", sv.low, 'inputmode="decimal"')}${f("expires", "Expires (Optional)", sv.expires, expBox)}</div>${f("note", "Note (Optional)", sv.note)}
       <div class="row2"><button class="primary alt" id="supcancel">Cancel</button><button class="primary" id="supsave">Save</button></div>${e ? `<button class="link danger" id="supdel">${s.supDel === e.uid ? "Tap Again To Delete" : "🗑️ Delete"}</button>` : ""}</div>` : `<button class="primary alt wide" id="supadd">➕ Add A Supply</button>`;
     return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">📦 Supplies</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${rows || `<div class="muted">No Supplies Yet.</div>`}${form}</div></div>`;
@@ -932,18 +1009,32 @@ class ReptileRoomCard extends RoomCardBase {
     this._toastAct(msg, async () => { try { await this._hass.callService("todo", "update_item", { entity_id: R_SUP, item: x.uid, ...(undoD.summary ? { rename: undoD.summary } : {}), description: JSON.stringify(undoD.d) }); this._toast(`↩️ Undone: ${x.name}`); } catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); } });
     this._render(); return true;
   }
+  // what Edit shows for each box: the stored value as typed (a number as a number)
+  _supShown(e) {
+    const t = (v) => (v == null ? "" : typeof v === "number" ? String(v) : rTxt(v).trim());
+    return e ? { qty: t(e.d.qty), unit: t(e.d.unit), low: t(e.d.low), expires: t(e.d.expires), note: t(e.d.note) } : { qty: "", unit: "", low: "", expires: "", note: "" };
+  }
   async _supSave() {
     const s = this._state, r = this.shadowRoot, g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
-    const name = titleName(g("sup_name")); if (!name) { this._refuse("Give The Supply A Name"); return; }
     const e = s.supEdit !== "new" ? this._supplies().find((x) => x.uid === s.supEdit) : null;
+    const sv = this._supShown(e), B = e && this._supBase && this._supBase.uid === e.uid ? this._supBase : null;
+    // a box left as it was shown keeps the stored value (old text such as "2 bags" or "06/2027" isn't checked again)
+    const asWas = (k) => !!e && g(`sup_${k}`) === sv[k];
+    const typedName = g("sup_name"), name = e && typedName === e.name ? e.name : titleName(typedName); if (!name) { this._refuse("Give The Supply A Name"); return; }
     if (this._supplies().some((x) => x.name.toLowerCase() === name.toLowerCase() && (!e || x.uid !== e.uid))) { this._refuse(`${name} Is Already On The List`); return; }
-    const q = this._num(g("sup_qty"), "amount", "On Hand"); if (!q) return; const lo = this._num(g("sup_low"), "amount", "Low At"); if (!lo) return;
-    const ex = g("sup_expires"); if (ex) { const x = readDate(ex, { future: true, label: "Expiry Date" }); if (x.err) { this._toast(x.err); return; } }
-    const B = e && this._supBase && this._supBase.uid === e.uid ? this._supBase : null;
-    const qty = B && q.v === B.qty && e.qty !== B.qty ? e.qty : q.v != null ? q.v : 0; // (Used / Bought meanwhile: kept)
-    const d = { ...(e ? e.d : { id: `sup-${Date.now().toString(36)}` }), qty, updated: Date.now(), v: 1 };
-    ["unit", "note"].forEach((k) => { const v = g(`sup_${k}`); if (v) d[k] = v; else delete d[k]; });
-    if (lo.v != null) d.low = lo.v; else delete d.low; if (ex) d.expires = ex; else delete d.expires;
+    const q = asWas("qty") ? null : this._num(g("sup_qty"), "amount", "On Hand"); if (q === undefined) return;
+    const lo = asWas("low") ? null : this._num(g("sup_low"), "amount", "Low At"); if (lo === undefined) return;
+    const ex = g("sup_expires"); if (ex && !asWas("expires")) { const x = readDate(ex, { future: true, label: "Expiry Date" }); if (x.err) { this._toast(x.err); return; } }
+    const d = { ...(e ? e.d : { id: `sup-${Date.now().toString(36)}` }) };
+    // On Hand: as stored when left (Used / Bought meanwhile: kept); a new supply with none typed starts at 0
+    if (q) { if (B && B.counted && q.v === B.qty && e.qty !== B.qty) d.qty = e.d.qty; else if (q.v != null) d.qty = q.v; else if (e) delete d.qty; else d.qty = 0; }
+    ["unit", "note"].forEach((k) => { if (asWas(k)) return; const v = g(`sup_${k}`); if (v) d[k] = v; else delete d[k]; });
+    if (lo) { if (lo.v != null) d.low = lo.v; else delete d.low; }
+    if (!asWas("expires")) { if (ex) d.expires = ex; else delete d.expires; }
+    if (e && JSON.stringify(d) === JSON.stringify(e.d) && name === e.name) { this._toast("No Changes"); s.supEdit = null; this._render(); return; }
+    // a count typed here writes the level it means (Corkbark reads the level)
+    if (q || lo || !e) { const n = RR.readNum(rTxt(d.qty)); if (n != null) d.level = this._supLevel(n, RR.readNum(rTxt(d.low))); }
+    Object.assign(d, { updated: Date.now(), v: 1 });
     try {
       if (e) await this._hass.callService("todo", "update_item", { entity_id: R_SUP, item: e.uid, rename: name, description: JSON.stringify(d) });
       else await this._hass.callService("todo", "add_item", { entity_id: R_SUP, item: name, description: JSON.stringify(d) });
@@ -989,9 +1080,9 @@ class ReptileRoomCard extends RoomCardBase {
   }
   // quarantine: from `qSince` for `qDays` (60 if blank); the old enclosure-text rule still marks it for the feeding order
   _quar(a) {
-    if (!realDate(a.qSince)) return null;
-    const days = rNum(a.qDays) > 0 ? Math.round(rNum(a.qDays)) : 60, end = addDays(a.qSince, days), left = daysBetween(todayStr(), end);
-    return { since: a.qSince, days, end, left, done: left <= 0 };
+    const since = RR.readDate(a.qSince); if (!since) return null;
+    const days = RR.num(a.qDays) > 0 ? Math.round(RR.num(a.qDays)) : 60, end = addDays(since, days), left = daysBetween(todayStr(), end);
+    return { since, days, end, left, done: left <= 0 };
   }
   // ---- Money (Phase R5) ----
   _animalId(realName) { const it = realName && this._items(R_ANIMALS).find((x) => x.summary === realName); return it ? cleanAnimal(parse(it.description), it).id : ""; }
@@ -1024,6 +1115,8 @@ class ReptileRoomCard extends RoomCardBase {
 
   // ---- input rules (Phase R2): ARC.readNum / ARC.readDate in every form; a refusal always starts with ⚠️ ----
   _rules() { return true; }
+  // Edit Entry shows an old-shape date as the day Corkbark reads it as (kept as stored unless changed)
+  _editDateOf(o) { const v = o && o.date; return typeof v !== "string" ? "" : RR.readDate(v) || v; }
   _refuse(message) { this._toast(String(message).startsWith("⚠️") ? message : `⚠️ ${message}`); }
   _numKind(k) { return { qty: "count", count: "count", price: "money", fee: "money", grams: "value", preyG: "value" }[k] || "value"; }
   _numLabel(k, label) { return { qty: "How Many", count: "How Many", price: "Price", fee: "Fees", grams: "Body Grams", preyG: "Prey Grams" }[k] || label; }
@@ -1451,7 +1544,7 @@ class ReptileRoomCard extends RoomCardBase {
         ...(this._careSectHtml(live, todayDue) ? [["care", this._careSectHtml(live, todayDue)]] : []),
         ["animals", live.length ? `<div class="grid">${tiles}</div>` : `<div class="muted" style="margin:8px 0 14px">${archived.length ? "No Active Animals" : "No Animals Yet"}. Tap ${esc(this._lbl("addanimal", "➕ Animal"))} to add one.</div>`],
         ["freezer", `${this._sect(this._lbl("freezer", "🧊 Freezer"), { major: true, sub: costMo ? `· Food ≈ $${costMo.toFixed(2)}/mo ($${(costMo * 12).toFixed(0)}/yr)` : "", right: `<span class="fzhb"><button class="primary alt small" id="supopen">📦 Supplies</button><button class="primary small" id="fzopen">🧊 Update</button></span>` })}${fz.length ? `<div class="fzgrid">${fzRows}</div>` : `<div class="muted" style="margin:8px 0 14px">${R_FZ_EMPTY}</div>`}`],
-        ...(sups.length ? [["supplies", `${this._sect(this._lbl("supplies", "📦 Supplies"), { major: true })}${sups.filter((x) => x.isLow || x.expiring).map((x) => `<div class="kv"><span>${esc(x.name)}</span><span class="warnc">${x.isLow ? `Low: ${fmtCount(x.qty)}${x.unit ? ` ${esc(x.unit)}` : ""}` : ""}${x.isLow && x.expiring ? " · " : ""}${x.expiring ? `${x.expires < todayStr() ? "Expired" : "Expires"} ${esc(prettyIn(x.expires))}` : ""}</span></div>`).join("") || `<div class="muted small">${sups.length} Supplies, None Low</div>`}<button class="link" id="supopen2">📦 All Supplies ›</button>`]] : []),
+        ...(sups.length ? [["supplies", `${this._sect(this._lbl("supplies", "📦 Supplies"), { major: true })}${sups.filter((x) => x.isLow || x.expiring).map((x) => `<div class="kv"><span>${esc(x.name)}</span><span class="warnc">${x.isLow ? (x.out ? "Out" : x.counted ? `Low: ${fmtCount(x.qty)}${x.unit ? ` ${esc(x.unit)}` : ""}` : "Running Low") : ""}${x.isLow && x.expiring ? " · " : ""}${x.expiring ? `${x.expires < todayStr() ? "Expired" : "Expires"} ${esc(prettyIn(x.expires))}` : ""}</span></div>`).join("") || `<div class="muted small">${sups.length} Supplies, None Low</div>`}<button class="link" id="supopen2">📦 All Supplies ›</button>`]] : []),
         ["spending", moneyTile],
         ["archived", this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name })))],
       ])}
@@ -1473,7 +1566,7 @@ class ReptileRoomCard extends RoomCardBase {
       + (a && a.freezerItem && !this._items(R_FREEZER).some((f) => parse(f.description).id === a.freezerItem) ? `<option value="${esc(a.freezerItem)}" selected>${esc(a.freezerItem)} (Not In The Freezer List)</option>` : "");
     const t = (id, label, ph) => `<label>${label}<input id="ed_${id}" value="${v(id)}" placeholder="${esc(ph || "")}"></label>`;
     return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${a ? `Edit ${esc(a.name)}` : "Add An Animal"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
-      ${t("name", "Name")}${t("species", "Species")}${t("sex", "Sex")}
+      ${t("name", "Name")}${t("species", "Species")}${this._sexBox(a)}
       ${t("prey", "Prey (What Fed Logs)")}
       <div class="row2"><label>Feeds Every (Days)<input id="ed_feedDays" inputmode="numeric" value="${v("feedDays")}" placeholder="7"></label>
         <label>Freezer Size<select id="ed_freezerItem">${fzOpts}</select></label></div>
@@ -1491,7 +1584,7 @@ class ReptileRoomCard extends RoomCardBase {
       <div class="muted small">Every How Many Days (Blank = Not Tracked)</div>
       <div class="cgrid">${R_CARE.map(([k, name]) => `<label>${esc(name)}<input id="ed_care_${k}" inputmode="numeric" value="${esc(a && a.care && a.care[k] != null ? a.care[k] : "")}" placeholder="Off"></label>`).join("")}</div>
       ${this._sect("Enclosure Gear")}
-      ${Array.from({ length: R_GEAR_MAX }, (_, i) => { const g = (a && Array.isArray(a.gear) ? a.gear : [])[i] || {}; return `<div class="grow2"><label>Name<input id="ed_gname_${i}" value="${esc(g.name || "")}" placeholder="${i === 0 ? "UVB Bulb" : ""}"></label><label>Kind<select id="ed_gkind_${i}">${R_GEAR_KINDS.map(([k, n]) => `<option value="${k}" ${k === (g.kind || (i === 0 && !g.name ? "uvb" : "other")) ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Every (Days)<input id="ed_gevery_${i}" inputmode="numeric" value="${esc(g.every != null ? g.every : "")}" placeholder="${i === 0 ? "182" : "Off"}"></label><label>Last<input id="ed_glast_${i}" type="date" max="${todayStr()}" value="${esc(realDate(g.last) ? g.last : "")}"></label></div>`; }).join("")}
+      ${Array.from({ length: R_GEAR_MAX }, (_, i) => { const g = (a && Array.isArray(a.gear) ? a.gear : [])[i] || {}; return `<div class="grow2"><label>Name<input id="ed_gname_${i}" value="${esc(g.name || "")}" placeholder="${i === 0 ? "UVB Bulb" : ""}"></label><label>Kind<select id="ed_gkind_${i}">${R_GEAR_KINDS.map(([k, n]) => `<option value="${k}" ${k === (g.kind || (i === 0 && !g.name ? "uvb" : "other")) ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Every (Days)<input id="ed_gevery_${i}" inputmode="numeric" value="${esc(g.every != null ? g.every : "")}" placeholder="${i === 0 ? "182" : "Off"}"></label><label>Last<input id="ed_glast_${i}" type="date" max="${todayStr()}" value="${esc(RR.readDate(g.last))}"></label></div>`; }).join("")}
       ${this._sect("Targets")}
       <div class="muted small">Warnings use these numbers. Day Temps, Night Temps and Humidity above are notes, shown as typed.</div>
       ${(() => { const T = (a && a.tgt) || {}, pair = (k) => (Array.isArray(T[k]) ? T[k] : ["", ""]); const two = (k, label, unit) => `<div class="row2"><label>${label} Min ${unit}<input id="ed_t_${k}_0" inputmode="decimal" value="${esc(pair(k)[0] ?? "")}"></label><label>Max ${unit}<input id="ed_t_${k}_1" inputmode="decimal" value="${esc(pair(k)[1] ?? "")}"></label></div>`;
@@ -1500,6 +1593,13 @@ class ReptileRoomCard extends RoomCardBase {
       <label class="chk"><input type="checkbox" id="ed_nofeed" ${a && a.noFeedTracking ? "checked" : ""}> No Feed Tracking</label>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave">${a ? "Save" : "Add Animal"}</button></div>
     </div></div>`;
+  }
+  // Sex (R6): the choices breeding reads (Male / Female / Unknown); an older value that isn't one of them ("0.1", "probably
+  // female") is listed as saved, with what it reads as, and is kept unless another choice is picked
+  _sexBox(a) {
+    const cur = a ? rTxt(a.sex).trim() : "", opts = [["", "Not Set"], ["Male", "Male"], ["Female", "Female"], ["Unknown", "Unknown"]];
+    if (cur && !opts.some((o) => o[0] === cur)) opts.push([cur, `${cur} (As Saved${RR.sexOf(cur) ? `: Reads As ${RR.sexOf(cur)}` : ""})`]);
+    return `<label>Sex<select id="ed_sex">${opts.map(([v, n]) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`;
   }
   async _saveAnimal(a) {
     const r = this.shadowRoot, s = this._state;
@@ -1515,6 +1615,9 @@ class ReptileRoomCard extends RoomCardBase {
     // a typed (new or changed) name is saved capitalized; a name left as it was is kept exactly as saved
     if (!a || fields.name !== String(a.realName || "").trim()) fields.name = titleName(fields.name); else fields.name = a.realName;
     if (!fields.name) { this._refuse("Give It A Name"); return; }
+    // (a typed Sex can only be one of the choices, or the older value it showed)
+    if (fields.sex && !["Male", "Female", "Unknown"].includes(fields.sex) && !(a && fields.sex === rTxt(a.sex).trim())) { this._refuse("Sex: Pick Male, Female Or Unknown"); return; }
+    const raw0 = a ? parse((this._items(R_ANIMALS).find((x) => x.uid === a.uid) || {}).description) || {} : {}, rawCare = raw0.care && typeof raw0.care === "object" ? raw0.care : {};
     if (!/[a-z0-9]/i.test(fields.name)) { this._refuse("The Name Needs At Least One Letter Or Number"); return; }
     const dup = this._items(R_ANIMALS).find((x) => x.summary.trim().toLowerCase() === fields.name.toLowerCase() && (!a || x.uid !== a.uid));
     if (dup) { this._refuse(`${dup.summary} Is Already In The Room${parse(dup.description).archived ? " (Archived)" : ""}`); return; }
@@ -1554,7 +1657,8 @@ class ReptileRoomCard extends RoomCardBase {
     const oldCare = a && a.care && typeof a.care === "object" ? a.care : {};
     Object.entries(oldCare).forEach(([k, v]) => { if (!R_CARE.some((c) => c[0] === k)) care[k] = v; else if (k in care && String(v).trim() === String(care[k])) care[k] = v; });
     const careTxt = (o) => JSON.stringify(Object.keys(o).filter((k) => o[k] !== "" && o[k] != null).sort().map((k) => [k, String(o[k])]));
-    if (careTxt(care) !== careTxt(oldCare)) { fields.care = care; fields.careSet = careSet; }
+    // (compared as read; a box left as shown keeps the stored value, "every 3 days" too)
+    if (careTxt(care) !== careTxt(oldCare)) { Object.keys(care).forEach((k) => { if (k in rawCare && care[k] === oldCare[k]) care[k] = rawCare[k]; }); fields.care = care; fields.careSet = careSet; }
     // gear: up to 3 rows; a row with no name is left out; a UVB bulb with no Every is every 182 days
     const gear = [];
     for (let i = 0; i < R_GEAR_MAX; i++) {
@@ -1564,7 +1668,9 @@ class ReptileRoomCard extends RoomCardBase {
       const name = asWas ? row.name : titleName(typed); if (!name) continue;
       const kind = g(`ed_gkind_${i}`) || "other", evT = g(`ed_gevery_${i}`);
       const keepEv = asWas && evT === String(row.every ?? "").trim(), ev = keepEv ? { v: row.every } : this._num(evT, "days", `${name} Every`); if (!ev) return;
-      const last = g(`ed_glast_${i}`); if (last) { const lx = readDate(last, { max: todayStr(), label: `${name} Last Date` }); if (lx.err) { this._toast(lx.err); return; } }
+      // a Last left as shown keeps what was stored ("06/01/2026" shows as Jun 1 and stays as typed)
+      const lastRaw = row && typeof row === "object" && row.last != null && row.last !== "" && g(`ed_glast_${i}`) === RR.readDate(row.last) ? row.last : null;
+      const last = lastRaw != null ? lastRaw : g(`ed_glast_${i}`); if (last && lastRaw == null) { const lx = readDate(last, { max: todayStr(), label: `${name} Last Date` }); if (lx.err) { this._toast(lx.err); return; } }
       const same = (a && Array.isArray(a.gear) ? a.gear : []).find((x) => x && rFold(x.name) === rFold(name));
       // a row renamed in place keeps its last date (its ✓ entries were logged under the old name)
       const was = !same && a && Array.isArray(a.gear) ? a.gear[i] : null, wasLast = was && (a.gearList || []).find((x) => x.i === i);
@@ -1580,6 +1686,7 @@ class ReptileRoomCard extends RoomCardBase {
     const T0 = (a && a.tgt) || {}, tch = {};
     for (const [k, label, max] of [["tDay", "Day Temp", 130], ["tNight", "Night Temp", 130], ["rhDay", "Day RH", 100], ["rhNight", "Night RH", 100]]) {
       const lo = g(`ed_t_${k}_0`), hi = g(`ed_t_${k}_1`), was = Array.isArray(T0[k]) ? T0[k] : null;
+      if (was && lo === String(was[0] ?? "").trim() && hi === String(was[1] ?? "").trim()) continue; // (as shown: kept as stored)
       if (!lo && !hi) { if (was) tch[k] = null; continue; }
       if (!lo || !hi) { this._refuse(`${label} Needs Both Min And Max (Or Clear Both)`); return; }
       const x1 = this._num(lo, "value", `${label} Min`), x2 = x1 && this._num(hi, "value", `${label} Max`); if (!x1 || !x2) return;
@@ -1656,15 +1763,16 @@ class ReptileRoomCard extends RoomCardBase {
     });
     r.querySelectorAll("[data-supuse]").forEach((el) => el.addEventListener("click", this._once(`supuse:${el.dataset.supuse}`, () => {
       const x = this._supplies().find((y) => y.uid === el.dataset.supuse); if (!x) return false;
+      if (!x.counted) { this._refuse(`${x.name} Has No Count: Tap ✏️ And Enter How Many`); return false; }
       const n = Math.max(0, Math.round((x.qty - 1) * 1000) / 1000);
-      return this._supWrite(x, { ...x.d, qty: n }, `✅ Used 1 ${x.name} · ${fmtCount(n)} Left${x.lowAt != null && n <= x.lowAt || n === 0 ? " · Low" : ""}`, { d: x.d });
+      return this._supWrite(x, { ...x.d, qty: n, level: this._supLevel(n, x.lowAt) }, `✅ Used 1 ${x.name} · ${fmtCount(n)} Left${x.lowAt != null && n <= x.lowAt || n === 0 ? " · Low" : ""}`, { d: x.d });
     })));
     r.querySelectorAll("[data-supbuy]").forEach((el) => el.addEventListener("click", this._once(`supbuy:${el.dataset.supbuy}`, () => {
       const x = this._supplies().find((y) => y.uid === el.dataset.supbuy); if (!x) return false;
       const q = this._num(r.getElementById(`supn_${x.uid}`)?.value || "", "amount", "How Many", { need: "Enter How Many You Bought", pos: true }); if (!q) return false;
-      const n = Math.round((x.qty + q.v) * 1000) / 1000;
+      const n = Math.round(((x.counted ? x.qty : 0) + q.v) * 1000) / 1000;
       const box = r.getElementById(`supn_${x.uid}`); if (box) box.value = "";
-      return this._supWrite(x, { ...x.d, qty: n }, `✅ Bought ${fmtCount(q.v)} ${x.name} · ${fmtCount(n)} On Hand`, { d: x.d });
+      return this._supWrite(x, { ...x.d, qty: n, level: this._supLevel(n, x.lowAt) }, `✅ Bought ${fmtCount(q.v)} ${x.name} · ${fmtCount(n)} On Hand`, { d: x.d });
     })));
     r.querySelectorAll("[data-arrived]").forEach((el) => el.addEventListener("click", this._once(`arr:${el.dataset.arrived}`, () => this._orderSet(el.dataset.arrived, "arrived"))));
     r.querySelectorAll("[data-ocancel]").forEach((el) => el.addEventListener("click", () => {

@@ -64,8 +64,8 @@ const R = require("./reptile-rig.js");
   // a Paid left as it was is kept as saved (old text stays)
   h.data["todo.reptiles"][0].description = JSON.stringify({ ...JSON.parse(h.data["todo.reptiles"][0].description), price: "Trade" });
   h.card._data["todo.reptiles"] = h.data["todo.reptiles"].map((x) => ({ ...x })); h.card._render();
-  await h.click("#editbtn"); h.set("ed_sex", "M"); await h.click("#edsave");
-  assert.strictEqual(JSON.stringify(h.scriptCalls("reptile_update").pop().data.changes), JSON.stringify({ sex: "M" }));
+  await h.click("#editbtn"); h.set("ed_sex", "Male"); await h.click("#edsave");
+  assert.strictEqual(JSON.stringify(h.scriptCalls("reptile_update").pop().data.changes), JSON.stringify({ sex: "Male" }));
 
   // Purchase of a new animal: "1,250" accepted, "abc" refused
   h = R.make(R.SEED()); await h.ready();

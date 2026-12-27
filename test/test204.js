@@ -60,8 +60,8 @@ const badWords = (text) => String(text).split(/[\s·/(),:–-]+/).filter((w) => 
   // a name left as it was is kept exactly as saved (an old lowercase name isn't renamed by an unrelated edit)
   h.data["todo.reptiles"].push({ uid: "lc", summary: "Blackfoot dart frogs", status: "needs_action", description: JSON.stringify({ id: "frogs2" }) });
   h.card._data["todo.reptiles"] = h.data["todo.reptiles"].map((x) => ({ ...x })); h.card._state.open = "lc"; h.card._render();
-  await h.click("#editbtn"); h.set("ed_sex", "Mixed"); await h.click("#edsave");
-  assert.strictEqual(JSON.stringify(h.scriptCalls("reptile_update").pop().data.changes), JSON.stringify({ sex: "Mixed" }), "no rename sent");
+  await h.click("#editbtn"); h.set("ed_sex", "Unknown"); await h.click("#edsave");
+  assert.strictEqual(JSON.stringify(h.scriptCalls("reptile_update").pop().data.changes), JSON.stringify({ sex: "Unknown" }), "no rename sent");
   assert.ok(h.animal("Blackfoot dart frogs"), "name kept as saved");
   // a Purchase of a new animal is capitalized too
   await h.click("#close");
