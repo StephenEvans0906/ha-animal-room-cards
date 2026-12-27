@@ -101,7 +101,11 @@
   //   skippedBy  {tanks: [names], log: [...], supplies: [...], deleted: [...]} the same records, per list
   //   missing    which of the four lists the file didn't have at all
   //   empty      true when there is nothing to import (0 records)
-  function parseBackup(text) {
+  // opts.keepOld (Leaflitter, D9): records older builds and the dashboard wrote are kept as written: one with no id (the first
+  // card's), a summary-only line, a log record with no YYYY-MM-DD date (week records, "12/12/2026"), and a text price
+  // (read as its number when it plainly is one, "$1,250.50"; kept as typed otherwise). Siphon passes nothing: unchanged.
+  function parseBackup(text, opts = {}) {
+    const keepOld = !!(opts && opts.keepOld);
     const doc = parseJson(String(text || "").trim());
     if (!isObj(doc)) {
       // a Siphon backup that stops part-way: say so, so nobody thinks they picked the wrong file
@@ -124,17 +128,27 @@
       for (const it of src) {
         const d = isObj(it) && typeof it.description === "string" ? parseJson(it.description) : undefined;
         const id = isObj(d) && d.id != null && d.id !== "" && (typeof d.id === "string" || typeof d.id === "number") ? String(d.id) : null;
+        const named = isObj(it) && typeof it.summary === "string" && !blank(it.summary);
+        if (keepOld && named && (it.description == null || (typeof it.description === "string" && it.description.trim() === ""))) {
+          out.push({ uid: newUid(), summary: it.summary.slice(0, capOf(name)), status: it.status === "completed" ? "completed" : "needs_action", description: "" }); continue;
+        }
+        if (keepOld && named && isObj(d) && !id) {
+          const sc0 = scrubTree(d); if (sc0.bad) { skip(it.summary, "damaged"); continue; }
+          const before0 = sc0.dropped ? "" : JSON.stringify(d); cleanRecord(name, d, { keepOld });
+          const after0 = JSON.stringify(d);
+          out.push({ uid: newUid(), summary: it.summary.slice(0, capOf(name)), status: it.status === "completed" ? "completed" : "needs_action", description: after0 === before0 ? it.description : after0 }); continue;
+        }
         if (!id || !isObj(it) || typeof it.summary !== "string") { skip(isObj(it) && it.summary && typeof it.summary === "string" ? it.summary : "an unreadable record"); continue; }
         if (seen.has(id)) { skip(it.summary, "duplicate"); continue; }
         const sc = scrubTree(d);
         if (sc.bad) { skip(it.summary, "damaged"); continue; }
         // records the card can't show: a tank or supply with no name, a log entry with no real date
         if ((name === "tanks" || name === "supplies") && blank(it.summary)) { skip(`a ${name === "tanks" ? "tank" : "supply"} with no name (${id})`); continue; }
-        if (name === "log" && !validDate(d.date)) { skip(it.summary.trim() || `an entry (${id})`, "no date on"); continue; }
+        if (name === "log" && !validDate(d.date) && !keepOld) { skip(it.summary.trim() || `an entry (${id})`, "no date on"); continue; }
         seen.add(id);
         // fields of the wrong kind are cleaned out; the text is only rewritten when something had to change
         const before = sc.dropped ? "" : JSON.stringify(d);
-        cleanRecord(name, d);
+        cleanRecord(name, d, { keepOld });
         const after = JSON.stringify(d);
         out.push({ uid: newUid(), summary: it.summary.length > capOf(name) ? it.summary.slice(0, capOf(name)) : it.summary, status: it.status === "completed" ? "completed" : "needs_action", description: after === before ? it.description : after });
       }
@@ -153,7 +167,7 @@
     return { ok: true, lists, counts: countsOf(lists), photos, plans, sitter, maint, skipped, skippedBy, missing, empty: LISTS.every((n) => !lists[n].length), exported: typeof doc.exported === "string" ? doc.exported : null };
   }
   // Make one backup record safe for the card, in place. null and "" (the card's "not set") are left as they are.
-  function cleanRecord(list, d) {
+  function cleanRecord(list, d, opts = {}) {
     const unset = (v) => v === undefined || v === null || v === "";
     const days = (o, k) => {
       if (unset(o[k])) return;
@@ -166,9 +180,15 @@
     if (typeof d.name === "string" && d.name.length > NAME_MAX) d.name = d.name.slice(0, NAME_MAX);
     // numbers: a price is a real amount, a percent is 0 to 100, a count is a whole non-negative number
     const num = (v) => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN);
-    if (!unset(d.price)) { const n = num(d.price); if (Number.isFinite(n) && n >= 0 && n <= 1e7) d.price = n; else delete d.price; }
+    if (!unset(d.price)) {
+      let n = num(d.price);
+      // (keepOld: "$1,250.50" is 1250.5; a text price that isn't plainly a number, "12.99 each", is kept as typed)
+      const t = typeof d.price === "string" ? d.price.trim().replace(/^\$\s*/, "") : "";
+      if (opts.keepOld && !Number.isFinite(n) && /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) n = Number(t.replace(/,/g, ""));
+      if (Number.isFinite(n) && n >= 0 && n <= 1e7) d.price = n; else if (!(opts.keepOld && typeof d.price === "string" && !Number.isFinite(n))) delete d.price;
+    }
     if (!unset(d.pct)) { const n = num(d.pct); if (Number.isFinite(n) && n >= 0 && n <= 100) d.pct = n; else delete d.pct; }
-    if (list === "log" && !unset(d.count)) { const n = num(d.count); if (Number.isFinite(n) && n >= 0 && n <= 1e6) d.count = n; else delete d.count; }
+    if (list === "log" && !unset(d.count)) { const n = num(d.count); if (Number.isFinite(n) && n >= 0 && n <= 1e6) d.count = n; else if (!(opts.keepOld && typeof d.count === "string" && !Number.isFinite(n))) delete d.count; }
     if (list !== "tanks") return;
     // rows are kept when they are objects with the text field the card reads: name (livestock, gear), k (water values), what (doses)
     for (const [k, key] of [["livestock", "name"], ["equipmentList", "name"], ["waterParams", "k"], ["doses", "what"]]) {

@@ -209,7 +209,7 @@
     const asItem = (x) => (x && typeof x === "object" && typeof x.description !== "string" && x.data && typeof x.data === "object" ? { summary: x.summary, status: x.status, description: JSON.stringify(x.data) } : x);
     for (const [k, n] of Object.entries(LIST_OF)) { if (doc.lists[k] != null && !Array.isArray(doc.lists[k])) return { ok: false, error: `The backup's ${k} list is damaged.` }; lists[n] = (doc.lists[k] || []).map(asItem); }
     // the Store's own checks (ids, dates, damaged records): it reads its own format, so the lists are handed over in it
-    const parsed = FishStore.parseBackup(JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: 1, exported: doc.made || null, lists }));
+    const parsed = FishStore.parseBackup(JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: 1, exported: doc.made || null, lists }), { keepOld: true });
     if (!parsed.ok) return { ok: false, error: parsed.error };
     // bin names come back whole: the Store cuts a name at 200 characters, and Leaflitter points at a bin by its name, so
     // a cut name lost the bin's log and two long names became one (Duet D2 L0). The typed name is capped at 200 now.
