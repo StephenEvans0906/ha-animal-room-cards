@@ -1,0 +1,196 @@
+# Dashboard card (viewport 1000px for @media)
+CanisterCanister big: "Due In 20d" class="duebig "
+   color → #e2f0f4
+      span.duebig: .kv span.duebig {inherit} spec 0,2,1 #404 → parent
+      span: (no rule) → parent
+      div.kv.gear: (no rule) → parent
+      div.modal: .modal {var(--t-ink)} spec 0,1,0 #433
+      outranked: .modal {var(--primary-text-color)} 0,1,0 #48
+   font-size → 1.023em of the page (span.duebig .kv span.duebig {1.1em} ← div.kv .kv {.93em})
+   font-weight → 700 (.kv span.duebig 0,2,1 #404)
+CanisterCanister small: "Cleaned 10d Ago · Every 30 Days" class="muted small"
+   color → #8db0bd
+      span.muted.small: .muted {var(--t-soft)} spec 0,1,0 #403
+      outranked: .muted {var(--secondary-text-color)} 0,1,0 #11
+   font-size → 0.744em of the page (span.muted .small {.8em} ← div.kv .kv {.93em})
+   font-weight → (inherited)
+CanisterCanister label: "CanisterCanister" class=""
+   color → #8db0bd
+      span: .kv span:first-child {var(--t-soft)} spec 0,2,1 #403
+      outranked: .kv > span:first-child {var(--secondary-text-color)} 0,2,1 #42
+   font-size → 0.93em of the page (div.kv .kv {.93em})
+   font-weight → (inherited)
+SpongeSponge big: "Due In 2d" class="duebig warnc"
+   color → #f2b84b
+      span.duebig.warnc: .kv span.duebig.warnc {var(--t-warn)} spec 0,3,1 #405
+      outranked: .warnc {var(--warning-color, #ffa000)} 0,1,0 #107 | .kv span:first-child {var(--t-soft)} 0,2,1 #403 | .kv span.duebig {inherit} 0,2,1 #404
+   font-size → 1.023em of the page (span.duebig .kv span.duebig {1.1em} ← div.kv .kv {.93em})
+   font-weight → 700 (.kv span.duebig 0,2,1 #404)
+SpongeSponge small: "Cleaned 28d Ago · Every 30 Days" class="muted small"
+   color → #8db0bd
+      span.muted.small: .muted {var(--t-soft)} spec 0,1,0 #403
+      outranked: .muted {var(--secondary-text-color)} 0,1,0 #11
+   font-size → 0.744em of the page (span.muted .small {.8em} ← div.kv .kv {.93em})
+   font-weight → (inherited)
+SpongeSponge label: "SpongeSponge" class=""
+   color → #8db0bd
+      span: .kv span:first-child {var(--t-soft)} spec 0,2,1 #403
+      outranked: .kv > span:first-child {var(--secondary-text-color)} 0,2,1 #42
+   font-size → 0.93em of the page (div.kv .kv {.93em})
+   font-weight → (inherited)
+Old HOBHOB big: "Overdue 12d" class="duebig neg"
+   color → #ef6b6b
+      span.duebig.neg: .kv span.duebig.neg {var(--t-late)} spec 0,3,1 #406
+      outranked: .neg {var(--error-color, #db4437)} 0,1,0 #106 | .kv span:first-child {var(--t-soft)} 0,2,1 #403 | .kv span.duebig {inherit} 0,2,1 #404
+   font-size → 1.023em of the page (span.duebig .kv span.duebig {1.1em} ← div.kv .kv {.93em})
+   font-weight → 700 (.kv span.duebig 0,2,1 #404)
+Old HOBHOB small: "Cleaned 19d Ago · Every 7 Days" class="muted small"
+   color → #8db0bd
+      span.muted.small: .muted {var(--t-soft)} spec 0,1,0 #403
+      outranked: .muted {var(--secondary-text-color)} 0,1,0 #11
+   font-size → 0.744em of the page (span.muted .small {.8em} ← div.kv .kv {.93em})
+   font-weight → (inherited)
+Old HOBHOB label: "Old HOBHOB" class=""
+   color → #8db0bd
+      span: .kv span:first-child {var(--t-soft)} spec 0,2,1 #403
+      outranked: .kv > span:first-child {var(--secondary-text-color)} 0,2,1 #42
+   font-size → 0.93em of the page (div.kv .kv {.93em})
+   font-weight → (inherited)
+HeaterHeater big: "Checked 5d Ago" class="duebig"
+   color → #e2f0f4
+      span.duebig: .kv span.duebig {inherit} spec 0,2,1 #404 → parent
+      span: (no rule) → parent
+      div.kv.gear: (no rule) → parent
+      div.modal: .modal {var(--t-ink)} spec 0,1,0 #433
+      outranked: .modal {var(--primary-text-color)} 0,1,0 #48
+   font-size → 1.023em of the page (span.duebig .kv span.duebig {1.1em} ← div.kv .kv {.93em})
+   font-weight → 700 (.kv span.duebig 0,2,1 #404)
+HeaterHeater small: "No Schedule" class="muted small"
+   color → #8db0bd
+      span.muted.small: .muted {var(--t-soft)} spec 0,1,0 #403
+      outranked: .muted {var(--secondary-text-color)} 0,1,0 #11
+   font-size → 0.744em of the page (span.muted .small {.8em} ← div.kv .kv {.93em})
+   font-weight → (inherited)
+HeaterHeater label: "HeaterHeater" class=""
+   color → #8db0bd
+      span: .kv span:first-child {var(--t-soft)} spec 0,2,1 #403
+      outranked: .kv > span:first-child {var(--secondary-text-color)} 0,2,1 #42
+   font-size → 0.93em of the page (div.kv .kv {.93em})
+   font-weight → (inherited)
+Summer ChillerChiller big: "Off Season · Back In April" class="duebig "
+   color → #e2f0f4
+      span.duebig: .kv span.duebig {inherit} spec 0,2,1 #404 → parent
+      span: (no rule) → parent
+      div.kv.gear: (no rule) → parent
+      div.modal: .modal {var(--t-ink)} spec 0,1,0 #433
+      outranked: .modal {var(--primary-text-color)} 0,1,0 #48
+   font-size → 1.023em of the page (span.duebig .kv span.duebig {1.1em} ← div.kv .kv {.93em})
+   font-weight → 700 (.kv span.duebig 0,2,1 #404)
+Summer ChillerChiller small: "Cleaned 91d Ago · Every 14 Days" class="muted small"
+   color → #8db0bd
+      span.muted.small: .muted {var(--t-soft)} spec 0,1,0 #403
+      outranked: .muted {var(--secondary-text-color)} 0,1,0 #11
+   font-size → 0.744em of the page (span.muted .small {.8em} ← div.kv .kv {.93em})
+   font-weight → (inherited)
+Summer ChillerChiller label: "Summer ChillerChiller" class=""
+   color → #8db0bd
+      span: .kv span:first-child {var(--t-soft)} spec 0,2,1 #403
+      outranked: .kv > span:first-child {var(--secondary-text-color)} 0,2,1 #42
+   font-size → 0.93em of the page (div.kv .kv {.93em})
+   font-weight → (inherited)
+🧪 Easy Green big: "Due In 2d" class="duebig warnc"
+   color → #f2b84b
+      span.duebig.warnc: .kv span.duebig.warnc {var(--t-warn)} spec 0,3,1 #405
+      outranked: .warnc {var(--warning-color, #ffa000)} 0,1,0 #107 | .kv span:first-child {var(--t-soft)} 0,2,1 #403 | .kv span.duebig {inherit} 0,2,1 #404
+   font-size → 1.023em of the page (span.duebig .kv span.duebig {1.1em} ← div.kv .kv {.93em})
+   font-weight → 700 (.kv span.duebig 0,2,1 #404)
+🧪 Easy Green small: "Dosed 5d Ago · Every 7 Days" class="muted small"
+   color → #8db0bd
+      span.muted.small: .muted {var(--t-soft)} spec 0,1,0 #403
+      outranked: .muted {var(--secondary-text-color)} 0,1,0 #11
+   font-size → 0.744em of the page (span.muted .small {.8em} ← div.kv .kv {.93em})
+   font-weight → (inherited)
+🧪 Easy Green label: "🧪 Easy Green" class=""
+   color → #8db0bd
+      span: .kv span:first-child {var(--t-soft)} spec 0,2,1 #403
+      outranked: .kv > span:first-child {var(--secondary-text-color)} 0,2,1 #42
+   font-size → 0.93em of the page (div.kv .kv {.93em})
+   font-weight → (inherited)
+🧪 Excel big: "Dosed Yesterday" class="duebig"
+   color → #e2f0f4
+      span.duebig: .kv span.duebig {inherit} spec 0,2,1 #404 → parent
+      span: (no rule) → parent
+      div.kv: (no rule) → parent
+      div.modal: .modal {var(--t-ink)} spec 0,1,0 #433
+      outranked: .modal {var(--primary-text-color)} 0,1,0 #48
+   font-size → 1.023em of the page (span.duebig .kv span.duebig {1.1em} ← div.kv .kv {.93em})
+   font-weight → 700 (.kv span.duebig 0,2,1 #404)
+🧪 Excel small: "No Schedule" class="muted small"
+   color → #8db0bd
+      span.muted.small: .muted {var(--t-soft)} spec 0,1,0 #403
+      outranked: .muted {var(--secondary-text-color)} 0,1,0 #11
+   font-size → 0.744em of the page (span.muted .small {.8em} ← div.kv .kv {.93em})
+   font-weight → (inherited)
+🧪 Excel label: "🧪 Excel" class=""
+   color → #8db0bd
+      span: .kv span:first-child {var(--t-soft)} spec 0,2,1 #403
+      outranked: .kv > span:first-child {var(--secondary-text-color)} 0,2,1 #42
+   font-size → 0.93em of the page (div.kv .kv {.93em})
+   font-weight → (inherited)
+🧪 Potassium big: "Overdue 346d" class="duebig neg"
+   color → #ef6b6b
+      span.duebig.neg: .kv span.duebig.neg {var(--t-late)} spec 0,3,1 #406
+      outranked: .neg {var(--error-color, #db4437)} 0,1,0 #106 | .kv span:first-child {var(--t-soft)} 0,2,1 #403 | .kv span.duebig {inherit} 0,2,1 #404
+   font-size → 1.023em of the page (span.duebig .kv span.duebig {1.1em} ← div.kv .kv {.93em})
+   font-weight → 700 (.kv span.duebig 0,2,1 #404)
+🧪 Potassium small: "Never Logged · Every 7 Days" class="muted small"
+   color → #8db0bd
+      span.muted.small: .muted {var(--t-soft)} spec 0,1,0 #403
+      outranked: .muted {var(--secondary-text-color)} 0,1,0 #11
+   font-size → 0.744em of the page (span.muted .small {.8em} ← div.kv .kv {.93em})
+   font-weight → (inherited)
+🧪 Potassium label: "🧪 Potassium" class=""
+   color → #8db0bd
+      span: .kv span:first-child {var(--t-soft)} spec 0,2,1 #403
+      outranked: .kv > span:first-child {var(--secondary-text-color)} 0,2,1 #42
+   font-size → 0.93em of the page (div.kv .kv {.93em})
+   font-weight → (inherited)
+Room Air Pump big: "Due In 28d" class="duebig "
+   color → #e2f0f4
+      span.duebig: .rgrow span.duebig {inherit} spec 0,2,1 #404 → parent
+      button.supinfo: .supinfo {inherit} spec 0,1,0 #466 → parent
+      div.suprow.rgrow: (no rule) → parent
+      div.suplist: (no rule) → parent
+      ha-card: ha-card {var(--t-ink)} spec 0,0,1 #400
+   font-size → 1.1em of the page (span.duebig .rgrow span.duebig {1.1em})
+   font-weight → 700 (.rgrow span.duebig 0,2,1 #404)
+Room Air Pump small: "Checked 2d Ago · Every 30 Days" class="small muted"
+   color → #8db0bd
+      span.small.muted: .muted {var(--t-soft)} spec 0,1,0 #403
+      outranked: .muted {var(--secondary-text-color)} 0,1,0 #11
+   font-size → 0.8em of the page (span.small .small {.8em})
+   font-weight → (inherited)
+Room RO Filter big: "Overdue 19d" class="duebig neg"
+   color → #ef6b6b
+      span.duebig.neg: .rgrow span.duebig.neg {var(--t-late)} spec 0,3,1 #406
+      outranked: .neg {var(--error-color, #db4437)} 0,1,0 #106 | .rgrow span.duebig {inherit} 0,2,1 #404
+   font-size → 1.1em of the page (span.duebig .rgrow span.duebig {1.1em})
+   font-weight → 700 (.rgrow span.duebig 0,2,1 #404)
+Room RO Filter small: "Replaced 110d Ago · Every 3 Months" class="small muted"
+   color → #8db0bd
+      span.small.muted: .muted {var(--t-soft)} spec 0,1,0 #403
+      outranked: .muted {var(--secondary-text-color)} 0,1,0 #11
+   font-size → 0.8em of the page (span.small .small {.8em})
+   font-weight → (inherited)
+Room Sump Pump big: "Due In 1d" class="duebig warnc"
+   color → #f2b84b
+      span.duebig.warnc: .rgrow span.duebig.warnc {var(--t-warn)} spec 0,3,1 #405
+      outranked: .warnc {var(--warning-color, #ffa000)} 0,1,0 #107 | .rgrow span.duebig {inherit} 0,2,1 #404
+   font-size → 1.1em of the page (span.duebig .rgrow span.duebig {1.1em})
+   font-weight → 700 (.rgrow span.duebig 0,2,1 #404)
+Room Sump Pump small: "Checked 29d Ago · Every 30 Days" class="small muted"
+   color → #8db0bd
+      span.small.muted: .muted {var(--t-soft)} spec 0,1,0 #403
+      outranked: .muted {var(--secondary-text-color)} 0,1,0 #11
+   font-size → 0.8em of the page (span.small .small {.8em})
+   font-weight → (inherited)

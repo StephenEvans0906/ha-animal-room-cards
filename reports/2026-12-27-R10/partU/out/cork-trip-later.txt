@@ -1,0 +1,17 @@
+# Corkbark on a Pet Sitter trip (Dec 21 → back Dec 27): jobs due later in the trip; /root/w/r10wU
+
+## no trip (control)
+  Water Change: Due In 1d [tdue warn] · Water Changed 2d Ago · Every 3 Days
+  Spot Clean: Due Today [tdue warn] · Spot Cleaned 7d Ago · Every 7 Days
+  Thermostat: Due In 2d [tdue warn] · Replaced 28d Ago · Every 30 Days
+  UVB Tube: Due In 69d [tdue ] · Bulb Changed 111d Ago · Every 180 Days
+  Today: Needs DoingRexSpot Clean Due TodayDone
+  model away: null
+
+## on the trip
+  Water Change: Due In 1d [tdue warn] · Water Changed 2d Ago · Every 3 Days
+  Spot Clean: With The Sitter [tdue] · Spot Cleaned 7d Ago · Every 7 Days
+  Thermostat: Due In 2d [tdue warn] · Replaced 28d Ago · Every 30 Days
+  UVB Tube: Due In 69d [tdue ] · Bulb Changed 111d Ago · Every 180 Days
+  Today: ✈️ Away Until Dec 26From your Pet Sitter Sheet (Dec 21 – Dec 27). Nothing shows as late while you're away, and reminders wait until you're back.I'm Back✅All Caught UpNothing is due today.
+  model away: {"from":"2026-12-21","last":"2026-12-26","now":true}

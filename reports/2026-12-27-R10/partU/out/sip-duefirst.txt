@@ -1,0 +1,12 @@
+# Siphon Due first: tank page rows vs Today/widget rows, older shapes; /root/w/r10wU
+tile: Planted Water Change Overdue 5d Last Water Change 12d Ago No Livestock Listed 🧪 Dose Due
+SAME easy green: page "Due In 4d" [plain] "Dosed 3d Ago · Every 7 Days" | Today not listed
+SAME excel: page "Overdue 352d" [neg] "Never Logged · Every 3 Days" | Today "Dose Excel" late 352
+SAME iron: page "Never Logged" [plain] "No Schedule" | Today not listed
+SAME sponge: page "Due In 2d" [warnc] "Cleaned 12d Ago · Every 14 Days" | Today not listed
+SAME canister: page "Due In 8d" [plain] "Cleaned 22d Ago · Every 30 Days" | Today not listed
+SAME uv: page "Due In 6d" [plain] "Bulb Changed 174d Ago · Every 180 Days" | Today not listed
+SAME co2: page "Due In 20d" [plain] "Checked 21d Ago · Every 30 Days · Refilled 10d Ago" | Today not listed
+SAME heater: page "Checked 2d Ago" [plain] "No Schedule" | Today not listed
+Today rows: ["Planted · Dose Excel · Overdue 352d","Planted · 30% Water Change · Overdue 5d"]
+0 DIFF rows

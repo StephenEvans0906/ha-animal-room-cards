@@ -1,0 +1,8 @@
+DASHBOARD reads: bins ["Dairy Cow","Rubber Ducky"], log 5 (legacy, legacy, event, event, week), Money In [1250.5]
+DASHBOARD Full Backup file: bins 2, log 5
+readBackup: ok true, skipped []
+Restore sheet says: "It has 2 colonies, 5 log entries, 0 supplies. Everything on this phone now is replaced. A copy of it is kept first, so Undo Restore can bring it back. Replace EverythingCancel"
+after Restore toast "✅ Restored: 2 Colonies, 5 Log Entries"
+APP has: bins ["Dairy Cow","Rubber Ducky"], log ["Dec 7 · Dairy Cow · Added · ~about 40","Dec 8 · Rubber Ducky · Added · ~24","Dec 9 · Dairy Cow · Sold 10 · $1,250.50 · → Kim","Dec 10 · Rubber Ducky · Bought 6 · $30","Week of Dec 7"]
+APP Money: In [["Dairy Cow",1250.5]] · Need A Look []
+the Sold entry on the phone: {"type":"event","id":"ha-5","date":"2026-12-09","sortKey":1796799600000,"species":"Dairy Cow","event":"Sold","qty":"10","price":1250.5,"buyer":"Kim"}

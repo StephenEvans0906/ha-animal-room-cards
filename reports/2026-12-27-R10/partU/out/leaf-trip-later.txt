@@ -1,0 +1,13 @@
+# Leaflitter on a Pet Sitter trip: jobs due later in the trip; /root/w/r10wU
+
+## no trip (control) · awayNow null
+  Misted + Fed✅ Due In 1dMisted 2d Ago · Every 3 Days
+  ProteinDue In 2dFed Protein 12d Ago · Every 14 Days
+  CalciumDue TodayGave Calcium 30d Ago · Every 30 Days
+  Litter / SubstrateNever LoggedNo Schedule
+
+## on the trip · awayNow {"from":"2026-12-24","to":"2026-12-29","back":"2026-12-30"}
+  Misted + Fed✈️ With The SitterMisted 2d Ago · Every 3 Days
+  Protein✈️ With The SitterFed Protein 12d Ago · Every 14 Days
+  Calcium✈️ With The SitterGave Calcium 30d Ago · Every 30 Days
+  Litter / SubstrateNever LoggedNo Schedule

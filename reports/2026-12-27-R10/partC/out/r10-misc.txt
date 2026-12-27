@@ -1,0 +1,4 @@
+(1) Corkbark own care "Perch Check pppppppppppppppppppppppppppppppppppppp" (50 ch), Every 14 → 10: ✅ Saved Rex · stored [{"k":"own_perch","name":"Perch Check Pppppppppppppppppppppppppppp","every":10}]
+(2) Corkbark gear named 70 characters, Every 180 → 90: ⚠️ Gear: A Name Can Be Up To 60 Characters · stored every 180
+    card default: "✅ Saved Rex" · stored every 90
+    card use_logic: "⚠️ Not Saved: Gear: A Name Can Be Up To 60 Characters" · stored every 180

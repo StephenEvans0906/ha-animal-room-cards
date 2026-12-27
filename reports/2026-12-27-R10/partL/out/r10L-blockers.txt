@@ -1,0 +1,435 @@
+
+==== A (app). One-box Edit Entry saves on every event shape: only that box may change
+
+-- Note only
+   ok  form event "Misted & Fed" with every box: "✅ Saved: Dec 20 · Dairy Cow · Misted & Fed · checked R10"
+        other lists: tanks:seed-tanks-0 last_care undefined → "2026-12-20"
+   ok  form event "Protein" with every box: "✅ Saved: Dec 20 · Dairy Cow · Protein · Starter Culture · checked R10"
+        other lists: tanks:seed-tanks-0 protein undefined → "2026-12-20"
+   ok  form event "Calcium" with every box: "✅ Saved: Dec 20 · Dairy Cow · Calcium · Starter Culture · checked R10"
+        other lists: tanks:seed-tanks-0 calcium undefined → "2026-12-20"
+   ok  form event "Count Update" with every box: "✅ Saved: Dec 20 · Dairy Cow · Count Update 5 · checked R10 · Dairy Cow Count Now 5"
+        other lists: tanks:seed-tanks-0 count 40 → 5 | tanks:seed-tanks-0 countBase undefined → {"n":5,"text":"","at":1798106403446,"seen":["s4"]}
+   ok  form event "Sold" with every box: "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · Starter Culture · → Lee · checked R10"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106404288,"seen":["s5"]}
+   ok  form event "Bought" with every box: "✅ Saved: Dec 20 · Dairy Cow · Bought 5 · $10 · Starter Culture · checked R10"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106405174,"seen":["s6"]}
+   ok  form event "Traded" with every box: "✅ Saved: Dec 20 · Dairy Cow · Traded 5 · Starter Culture · → Lee · checked R10"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106406022,"seen":["s7"]}
+   ok  form event "Mancae Spotted" with every box: "✅ Saved: Dec 20 · Dairy Cow · Mancae Spotted · checked R10"
+        other lists: tanks:seed-tanks-0 mancae undefined → "2026-12-20"
+   ok  form event "Mold / Mites" with every box: "✅ Saved: Dec 20 · Dairy Cow · Mold / Mites · checked R10"
+        other lists: tanks:seed-tanks-0 problem undefined → "Dec 20: checked R10"
+   ok  form event "Problem Cleared" with every box: "✅ Saved: Dec 20 · Dairy Cow · Problem Cleared · checked R10"
+        other lists: tanks:seed-tanks-0 problem undefined → ""
+   ok  form event "Litter / Substrate Top-Up" with every box: "✅ Saved: Dec 20 · Dairy Cow · Litter / Substrate Top-Up · checked R10"
+        other lists: tanks:seed-tanks-0 topup undefined → "2026-12-20"
+   ok  form event "Treatment" with every box: "✅ Saved: Dec 20 · Dairy Cow · Treatment 5 · checked R10"
+   ok  form event "Selected" with every box: "✅ Saved: Dec 20 · Dairy Cow · Selected 5 · checked R10"
+   ok  form event "Loss" with every box: "✅ Saved: Dec 20 · Dairy Cow · Loss 5 · checked R10"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106411879,"seen":["s14"]}
+   ok  form event "Note" with every box: "✅ Saved: Dec 20 · Dairy Cow · Note · checked R10"
+   ok  form event "Added" with every box: "✅ Saved: Dec 20 · Dairy Cow · Added 5 · checked R10"
+   ok  history "sold" with every box: "✅ Saved: Dec 20 · Dairy Cow · sold 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  history "bought" with every box: "✅ Saved: Dec 20 · Dairy Cow · bought 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  history "loss" with every box: "✅ Saved: Dec 20 · Dairy Cow · loss 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  history "count update" with every box: "✅ Saved: Dec 20 · Dairy Cow · count update 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  history "traded" with every box: "✅ Saved: Dec 20 · Dairy Cow · traded 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  history "misted & fed" with every box: "✅ Saved: Dec 20 · Dairy Cow · misted & fed 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  history "protein" with every box: "✅ Saved: Dec 20 · Dairy Cow · protein 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  history "SOLD" with every box: "✅ Saved: Dec 20 · Dairy Cow · SOLD 5 · $10 · Starter Culture · → Lee · checked R10"
+   ✗   history " Sold " with every box: "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · Starter Culture · → Lee · checked R10 · Dairy Cow Count Now 35"
+        UNTOUCHED FIELDS CHANGED: log:seed-log-0 event " Sold " → "Sold" | log:seed-log-0 seller "Bug Shop" → undefined
+        other lists: tanks:seed-tanks-0 count 40 → 35 | tanks:seed-tanks-0 countBase undefined → {"n":35,"text":"","at":1798106421098,"seen":["s25"]}
+   ✗   history "Bought " with every box: "✅ Saved: Dec 20 · Dairy Cow · Bought 5 · $10 · Starter Culture · checked R10"
+        UNTOUCHED FIELDS CHANGED: log:seed-log-0 event "Bought " → "Bought" | log:seed-log-0 buyer "Lee" → undefined | log:seed-log-0 fee 1.5 → undefined
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106421937,"seen":["s26"]}
+   ok  no form offers "Fed": "✅ Saved: Dec 20 · Dairy Cow · Fed 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  no form offers "Misted": "✅ Saved: Dec 20 · Dairy Cow · Misted 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  no form offers "Teleported": "✅ Saved: Dec 20 · Dairy Cow · Teleported 5 · $10 · Starter Culture · → Lee · checked R10"
+   ok  no form offers "Watered": "✅ Saved: Dec 20 · Dairy Cow · Watered 5 · $10 · Starter Culture · → Lee · checked R10"
+   ✗   event "" (empty): "✅ Saved: Dec 20 · Dairy Cow · Misted & Fed · checked R10"
+        UNTOUCHED FIELDS CHANGED: log:seed-log-0 event "" → "Misted & Fed" | log:seed-log-0 qty 5 → undefined | log:seed-log-0 what "carrot" → undefined
+        line lost ["?"]: "Dec 20 · Dairy Cow · ?" → "Dec 20 · Dairy Cow · Misted & Fed · checked R10"
+        other lists: tanks:seed-tanks-0 last_care undefined → "2026-12-20"
+   ✗   no event key: "✅ Saved: Dec 20 · Dairy Cow · Misted & Fed · checked R10"
+        UNTOUCHED FIELDS CHANGED: log:seed-log-0 qty 5 → undefined | log:seed-log-0 what "carrot" → undefined | log:seed-log-0 event undefined → "Misted & Fed"
+        line lost ["?"]: "Dec 20 · Dairy Cow · ?" → "Dec 20 · Dairy Cow · Misted & Fed · checked R10"
+        other lists: tanks:seed-tanks-0 last_care undefined → "2026-12-20"
+   ok  HA Sold, numbers as text: "✅ Saved: Dec 20 · Dairy Cow · Sold 5 · $10 · → Lee · checked R10"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106427782,"seen":["s33"]}
+   ok  HA Bought, cat "isopods", date 12/19/2026: "✅ Saved: Dec 19 · Dairy Cow · Bought 10 · $30 · Starter Culture · checked R10"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106428628,"seen":["s34"]}
+   ok  HA Count Update "40 adults": "✅ Saved: Dec 20 · Dairy Cow · Count Update 40 adults · checked R10"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"40 adults","at":1798106429473,"seen":["s35"]} | tanks:seed-tanks-0 countNote undefined → "40 adults"
+   ok  HA Misted & Fed with what "carrot": "✅ Saved: Dec 20 · Dairy Cow · Misted & Fed · checked R10"
+        other lists: tanks:seed-tanks-0 last_care undefined → "2026-12-20"
+   ok  HA Loss with a price: "✅ Saved: Dec 20 · Dairy Cow · Loss 3 · checked R10"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106431157,"seen":["s37"]}
+   ok  HA Protein with qty: "✅ Saved: Dec 20 · Dairy Cow · Protein · fish food · checked R10"
+        other lists: tanks:seed-tanks-0 protein undefined → "2026-12-20"
+   ok  HA Sold with seller (no such box): "✅ Saved: Dec 20 · Dairy Cow · Sold 2 · $8 · → Kim · checked R10"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106432862,"seen":["s39"]}
+   ok  HA Sold, Category "Teleporters": "✅ Saved: Dec 20 · Dairy Cow · Sold 2 · $8 · → Kim · checked R10"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106433666,"seen":["s40"]}
+   ok  HA Sold, price "$1,250.50", qty "14 adults": "✅ Saved: Dec 20 · Dairy Cow · Sold 14 adults · $1,250.50 · → Kim · checked R10"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106434513,"seen":["s41"]}
+   ok  HA Sold, date "2026-12-19T10:00:00": "✅ Saved: Dec 19 · Dairy Cow · Sold 2 · $8 · → Kim · checked R10"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106435345,"seen":["s42"]}
+   ok  HA Bought open order, shipped: "✅ Saved: Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture · checked R10"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106436178,"seen":["s43"]}
+   ok  HA Bought arrived, alive / doa: "✅ Saved: Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture · checked R10"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106437036,"seen":["s44"]}
+   ok  HA Sold with DOA report: "✅ Saved: Dec 20 · Dairy Cow · Sold 2 · $8 · → Kim · checked R10"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106437881,"seen":["s45"]}
+   ok  HA Bought noCount: "✅ Saved: Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture · checked R10"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106438719,"seen":["s46"]}
+   ok  HA Treatment 7 days: "✅ Saved: Dec 20 · Dairy Cow · Treatment 7 · checked R10"
+   ok  HA extra keys (source, who, ts): "✅ Saved: Dec 20 · Dairy Cow · Protein · fish food · checked R10"
+        other lists: tanks:seed-tanks-0 protein undefined → "2026-12-20"
+
+-- Date only
+   ok  form event "Misted & Fed" with every box: "✅ Saved: Dec 22 · Dairy Cow · Misted & Fed · old note"
+        other lists: tanks:seed-tanks-0 status "needs_action" → "completed" | tanks:seed-tanks-0 last_care undefined → "2026-12-22"
+   ok  form event "Protein" with every box: "✅ Saved: Dec 22 · Dairy Cow · Protein · Starter Culture · old note"
+        other lists: tanks:seed-tanks-0 protein undefined → "2026-12-22"
+   ok  form event "Calcium" with every box: "✅ Saved: Dec 22 · Dairy Cow · Calcium · Starter Culture · old note"
+        other lists: tanks:seed-tanks-0 calcium undefined → "2026-12-22"
+   ok  form event "Count Update" with every box: "✅ Saved: Dec 22 · Dairy Cow · Count Update 5 · old note · Dairy Cow Count Now 5"
+        other lists: tanks:seed-tanks-0 count 40 → 5 | tanks:seed-tanks-0 countBase undefined → {"n":5,"text":"","at":1798106443754,"seen":["s4"]}
+   ok  form event "Sold" with every box: "✅ Saved: Dec 22 · Dairy Cow · Sold 5 · $10 · Starter Culture · → Lee · old note"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106444591,"seen":["s5"]}
+   ok  form event "Bought" with every box: "✅ Saved: Dec 22 · Dairy Cow · Bought 5 · $10 · Starter Culture · old note"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106445428,"seen":["s6"]}
+   ok  form event "Traded" with every box: "✅ Saved: Dec 22 · Dairy Cow · Traded 5 · Starter Culture · → Lee · old note"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106446273,"seen":["s7"]}
+   ok  form event "Mancae Spotted" with every box: "✅ Saved: Dec 22 · Dairy Cow · Mancae Spotted · old note"
+        other lists: tanks:seed-tanks-0 mancae undefined → "2026-12-22"
+   ok  form event "Mold / Mites" with every box: "✅ Saved: Dec 22 · Dairy Cow · Mold / Mites · old note"
+        other lists: tanks:seed-tanks-0 problem undefined → "Dec 22: old note"
+   ok  form event "Problem Cleared" with every box: "✅ Saved: Dec 22 · Dairy Cow · Problem Cleared · old note"
+        other lists: tanks:seed-tanks-0 problem undefined → ""
+   ok  form event "Litter / Substrate Top-Up" with every box: "✅ Saved: Dec 22 · Dairy Cow · Litter / Substrate Top-Up · old note"
+        other lists: tanks:seed-tanks-0 topup undefined → "2026-12-22"
+   ok  form event "Treatment" with every box: "✅ Saved: Dec 22 · Dairy Cow · Treatment 5 · old note"
+   ok  form event "Selected" with every box: "✅ Saved: Dec 22 · Dairy Cow · Selected 5 · old note"
+   ok  form event "Loss" with every box: "✅ Saved: Dec 22 · Dairy Cow · Loss 5 · old note"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106452192,"seen":["s14"]}
+   ok  form event "Note" with every box: "✅ Saved: Dec 22 · Dairy Cow · Note · old note"
+   ok  form event "Added" with every box: "✅ Saved: Dec 22 · Dairy Cow · Added 5 · old note"
+   ok  history "sold" with every box: "✅ Saved: Dec 22 · Dairy Cow · sold 5 · $10 · Starter Culture · → Lee · old note"
+   ok  history "bought" with every box: "✅ Saved: Dec 22 · Dairy Cow · bought 5 · $10 · Starter Culture · → Lee · old note"
+   ok  history "loss" with every box: "✅ Saved: Dec 22 · Dairy Cow · loss 5 · $10 · Starter Culture · → Lee · old note"
+   ok  history "count update" with every box: "✅ Saved: Dec 22 · Dairy Cow · count update 5 · $10 · Starter Culture · → Lee · old note"
+   ok  history "traded" with every box: "✅ Saved: Dec 22 · Dairy Cow · traded 5 · $10 · Starter Culture · → Lee · old note"
+   ok  history "misted & fed" with every box: "✅ Saved: Dec 22 · Dairy Cow · misted & fed 5 · $10 · Starter Culture · → Lee · old note"
+   ok  history "protein" with every box: "✅ Saved: Dec 22 · Dairy Cow · protein 5 · $10 · Starter Culture · → Lee · old note"
+   ok  history "SOLD" with every box: "✅ Saved: Dec 22 · Dairy Cow · SOLD 5 · $10 · Starter Culture · → Lee · old note"
+   ✗   history " Sold " with every box: "✅ Saved: Dec 22 · Dairy Cow · Sold 5 · $10 · Starter Culture · → Lee · old note · Dairy Cow Count Now 35"
+        UNTOUCHED FIELDS CHANGED: log:seed-log-0 event " Sold " → "Sold" | log:seed-log-0 seller "Bug Shop" → undefined
+        other lists: tanks:seed-tanks-0 count 40 → 35 | tanks:seed-tanks-0 countBase undefined → {"n":35,"text":"","at":1798106461452,"seen":["s25"]}
+   ✗   history "Bought " with every box: "✅ Saved: Dec 22 · Dairy Cow · Bought 5 · $10 · Starter Culture · old note"
+        UNTOUCHED FIELDS CHANGED: log:seed-log-0 event "Bought " → "Bought" | log:seed-log-0 buyer "Lee" → undefined | log:seed-log-0 fee 1.5 → undefined
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106462291,"seen":["s26"]}
+   ok  no form offers "Fed": "✅ Saved: Dec 22 · Dairy Cow · Fed 5 · $10 · Starter Culture · → Lee · old note"
+   ok  no form offers "Misted": "✅ Saved: Dec 22 · Dairy Cow · Misted 5 · $10 · Starter Culture · → Lee · old note"
+   ok  no form offers "Teleported": "✅ Saved: Dec 22 · Dairy Cow · Teleported 5 · $10 · Starter Culture · → Lee · old note"
+   ok  no form offers "Watered": "✅ Saved: Dec 22 · Dairy Cow · Watered 5 · $10 · Starter Culture · → Lee · old note"
+   ✗   event "" (empty): "✅ Saved: Dec 22 · Dairy Cow · Misted & Fed · old note"
+        UNTOUCHED FIELDS CHANGED: log:seed-log-0 event "" → "Misted & Fed" | log:seed-log-0 qty 5 → undefined | log:seed-log-0 what "carrot" → undefined
+        line lost ["?"]: "Dec 20 · Dairy Cow · ?" → "Dec 22 · Dairy Cow · Misted & Fed · old note"
+        other lists: tanks:seed-tanks-0 status "needs_action" → "completed" | tanks:seed-tanks-0 last_care undefined → "2026-12-22"
+   ✗   no event key: "✅ Saved: Dec 22 · Dairy Cow · Misted & Fed · old note"
+        UNTOUCHED FIELDS CHANGED: log:seed-log-0 qty 5 → undefined | log:seed-log-0 what "carrot" → undefined | log:seed-log-0 event undefined → "Misted & Fed"
+        line lost ["?"]: "Dec 20 · Dairy Cow · ?" → "Dec 22 · Dairy Cow · Misted & Fed · old note"
+        other lists: tanks:seed-tanks-0 status "needs_action" → "completed" | tanks:seed-tanks-0 last_care undefined → "2026-12-22"
+   ok  HA Sold, numbers as text: "✅ Saved: Dec 22 · Dairy Cow · Sold 5 · $10 · → Lee · old note"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106468169,"seen":["s33"]}
+   ok  HA Bought, cat "isopods", date 12/19/2026: "✅ Saved: Dec 22 · Dairy Cow · Bought 10 · $30 · Starter Culture"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106469006,"seen":["s34"]}
+   ok  HA Count Update "40 adults": "✅ Saved: Dec 22 · Dairy Cow · Count Update 40 adults · old note"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"40 adults","at":1798106469831,"seen":["s35"]} | tanks:seed-tanks-0 countNote undefined → "40 adults"
+   ok  HA Misted & Fed with what "carrot": "✅ Saved: Dec 22 · Dairy Cow · Misted & Fed · old note"
+        other lists: tanks:seed-tanks-0 status "needs_action" → "completed" | tanks:seed-tanks-0 last_care undefined → "2026-12-22"
+   ok  HA Loss with a price: "✅ Saved: Dec 22 · Dairy Cow · Loss 3 · old note"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106471508,"seen":["s37"]}
+   ok  HA Protein with qty: "✅ Saved: Dec 22 · Dairy Cow · Protein · fish food · old note"
+        other lists: tanks:seed-tanks-0 protein undefined → "2026-12-22"
+   ok  HA Sold with seller (no such box): "✅ Saved: Dec 22 · Dairy Cow · Sold 2 · $8 · → Kim"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106473167,"seen":["s39"]}
+   ok  HA Sold, Category "Teleporters": "✅ Saved: Dec 22 · Dairy Cow · Sold 2 · $8 · → Kim"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106474003,"seen":["s40"]}
+   ok  HA Sold, price "$1,250.50", qty "14 adults": "✅ Saved: Dec 22 · Dairy Cow · Sold 14 adults · $1,250.50 · → Kim"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106474836,"seen":["s41"]}
+   ok  HA Sold, date "2026-12-19T10:00:00": "✅ Saved: Dec 22 · Dairy Cow · Sold 2 · $8 · → Kim"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106475666,"seen":["s42"]}
+   ok  HA Bought open order, shipped: "✅ Saved: Dec 22 · Dairy Cow · Bought 10 · $30 · Starter Culture"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106476515,"seen":["s43"]}
+   ok  HA Bought arrived, alive / doa: "✅ Saved: Dec 22 · Dairy Cow · Bought 10 · $30 · Starter Culture"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106477360,"seen":["s44"]}
+   ok  HA Sold with DOA report: "✅ Saved: Dec 22 · Dairy Cow · Sold 2 · $8 · → Kim"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106478201,"seen":["s45"]}
+   ok  HA Bought noCount: "✅ Saved: Dec 22 · Dairy Cow · Bought 10 · $30 · Starter Culture"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106479037,"seen":["s46"]}
+   ok  HA Treatment 7 days: "✅ Saved: Dec 22 · Dairy Cow · Treatment 7 · old note"
+   ok  HA extra keys (source, who, ts): "✅ Saved: Dec 22 · Dairy Cow · Protein · fish food · old note"
+        other lists: tanks:seed-tanks-0 protein undefined → "2026-12-22"
+
+-- How Many only
+   · form event "Misted & Fed" with every box: (no box qty)
+   · form event "Protein" with every box: (no box qty)
+   · form event "Calcium" with every box: (no box qty)
+   ok  form event "Count Update" with every box: "✅ Saved: Dec 20 · Dairy Cow · Count Update 4 · old note · Dairy Cow Count Now 4"
+        other lists: tanks:seed-tanks-0 count 40 → 4 | tanks:seed-tanks-0 countBase undefined → {"n":4,"text":"","at":1798106482745,"seen":["s4"]}
+   ok  form event "Sold" with every box: "✅ Saved: Dec 20 · Dairy Cow · Sold 4 · $10 · Starter Culture · → Lee · old note · Dairy Cow Count Now 41"
+        other lists: tanks:seed-tanks-0 count 40 → 41 | tanks:seed-tanks-0 countBase undefined → {"n":41,"text":"","at":1798106483594,"seen":["s5"]}
+   ok  form event "Bought" with every box: "✅ Saved: Dec 20 · Dairy Cow · Bought 4 · $10 · Starter Culture · old note"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106484422,"seen":["s6"]}
+   ok  form event "Traded" with every box: "✅ Saved: Dec 20 · Dairy Cow · Traded 4 · Starter Culture · → Lee · old note · Dairy Cow Count Now 41"
+        other lists: tanks:seed-tanks-0 count 40 → 41 | tanks:seed-tanks-0 countBase undefined → {"n":41,"text":"","at":1798106485258,"seen":["s7"]}
+   · form event "Mancae Spotted" with every box: (no box qty)
+   · form event "Mold / Mites" with every box: (no box qty)
+   · form event "Problem Cleared" with every box: (no box qty)
+   · form event "Litter / Substrate Top-Up" with every box: (no box qty)
+   ok  form event "Treatment" with every box: "✅ Saved: Dec 20 · Dairy Cow · Treatment 4 · old note"
+   ok  form event "Selected" with every box: "✅ Saved: Dec 20 · Dairy Cow · Selected 4 · old note"
+   ok  form event "Loss" with every box: "✅ Saved: Dec 20 · Dairy Cow · Loss 4 · old note · Dairy Cow Count Now 41"
+        other lists: tanks:seed-tanks-0 count 40 → 41 | tanks:seed-tanks-0 countBase undefined → {"n":41,"text":"","at":1798106489360,"seen":["s14"]}
+   · form event "Note" with every box: (no box qty)
+   ok  form event "Added" with every box: "✅ Saved: Dec 20 · Dairy Cow · Added 4 · old note"
+   · history "sold" with every box: (no box qty)
+   · history "bought" with every box: (no box qty)
+   · history "loss" with every box: (no box qty)
+   · history "count update" with every box: (no box qty)
+   · history "traded" with every box: (no box qty)
+   · history "misted & fed" with every box: (no box qty)
+   · history "protein" with every box: (no box qty)
+   · history "SOLD" with every box: (no box qty)
+   · history " Sold " with every box: (no box qty)
+   · history "Bought " with every box: (no box qty)
+   · no form offers "Fed": (no box qty)
+   · no form offers "Misted": (no box qty)
+   · no form offers "Teleported": (no box qty)
+   · no form offers "Watered": (no box qty)
+   · event "" (empty): (no box qty)
+   · no event key: (no box qty)
+   ok  HA Sold, numbers as text: "✅ Saved: Dec 20 · Dairy Cow · Sold 4 · $10 · → Lee · old note · Dairy Cow Count Now 41"
+        other lists: tanks:seed-tanks-0 count 40 → 41 | tanks:seed-tanks-0 countBase undefined → {"n":41,"text":"","at":1798106497900,"seen":["s33"]}
+   ok  HA Bought, cat "isopods", date 12/19/2026: "✅ Saved: Dec 19 · Dairy Cow · Bought 4 · $30 · Starter Culture · Dairy Cow Count Now 34"
+        other lists: tanks:seed-tanks-0 count 40 → 34 | tanks:seed-tanks-0 countBase undefined → {"n":34,"text":"","at":1798106498750,"seen":["s34"]}
+   ok  HA Count Update "40 adults": "✅ Saved: Dec 20 · Dairy Cow · Count Update 4 · old note · Dairy Cow Count Now 4"
+        other lists: tanks:seed-tanks-0 count 40 → 4 | tanks:seed-tanks-0 countBase undefined → {"n":4,"text":"","at":1798106499594,"seen":["s35"]}
+   · HA Misted & Fed with what "carrot": (no box qty)
+   ok  HA Loss with a price: "✅ Saved: Dec 20 · Dairy Cow · Loss 4 · old note · Dairy Cow Count Now 39"
+        other lists: tanks:seed-tanks-0 count 40 → 39 | tanks:seed-tanks-0 countBase undefined → {"n":39,"text":"","at":1798106500838,"seen":["s37"]}
+   · HA Protein with qty: (no box qty)
+   ok  HA Sold with seller (no such box): "✅ Saved: Dec 20 · Dairy Cow · Sold 4 · $8 · → Kim · Dairy Cow Count Now 38"
+        other lists: tanks:seed-tanks-0 count 40 → 38 | tanks:seed-tanks-0 countBase undefined → {"n":38,"text":"","at":1798106502071,"seen":["s39"]}
+   ok  HA Sold, Category "Teleporters": "✅ Saved: Dec 20 · Dairy Cow · Sold 4 · $8 · → Kim · Dairy Cow Count Now 38"
+        other lists: tanks:seed-tanks-0 count 40 → 38 | tanks:seed-tanks-0 countBase undefined → {"n":38,"text":"","at":1798106502907,"seen":["s40"]}
+   ok  HA Sold, price "$1,250.50", qty "14 adults": "✅ Saved: Dec 20 · Dairy Cow · Sold 4 · $1,250.50 · → Kim · Dairy Cow Count Now 50"
+        other lists: tanks:seed-tanks-0 count 40 → 50 | tanks:seed-tanks-0 countBase undefined → {"n":50,"text":"","at":1798106503754,"seen":["s41"]}
+   ok  HA Sold, date "2026-12-19T10:00:00": "✅ Saved: Dec 19 · Dairy Cow · Sold 4 · $8 · → Kim · Dairy Cow Count Now 38"
+        other lists: tanks:seed-tanks-0 count 40 → 38 | tanks:seed-tanks-0 countBase undefined → {"n":38,"text":"","at":1798106504583,"seen":["s42"]}
+   ok  HA Bought open order, shipped: "✅ Saved: Dec 20 · Dairy Cow · Bought 4 · $30 · Starter Culture"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106505415,"seen":["s43"]}
+   ok  HA Bought arrived, alive / doa: "✅ Saved: Dec 20 · Dairy Cow · Bought 4 · $30 · Starter Culture"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106506244,"seen":["s44"]}
+   ok  HA Sold with DOA report: "✅ Saved: Dec 20 · Dairy Cow · Sold 4 · $8 · → Kim · Dairy Cow Count Now 38"
+        other lists: tanks:seed-tanks-0 count 40 → 38 | tanks:seed-tanks-0 countBase undefined → {"n":38,"text":"","at":1798106507071,"seen":["s45"]}
+   ok  HA Bought noCount: "✅ Saved: Dec 20 · Dairy Cow · Bought 4 · $30 · Starter Culture"
+        other lists: tanks:seed-tanks-0 countBase undefined → {"n":40,"text":"","at":1798106507906,"seen":["s46"]}
+   ok  HA Treatment 7 days: "✅ Saved: Dec 20 · Dairy Cow · Treatment 4 · old note"
+   · HA extra keys (source, who, ts): (no box qty)
+
+   A (app): 144 saves, 8 with an untouched field or line part changed or a refusal
+
+==== A2 (app). Entries written by isopod_log (the HA script copy), then a Note-only Edit Entry
+   ok  Misted & Fed: stored ["date","species","event","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Misted & Fed · checked R10"
+        line "Dec 20 · Dairy Cow · Misted & Fed" → "Dec 20 · Dairy Cow · Misted & Fed · checked R10"
+   ok  Protein fish food: stored ["date","species","event","what","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Protein · fish food · checked R10"
+        line "Dec 20 · Dairy Cow · Protein · fish food" → "Dec 20 · Dairy Cow · Protein · fish food · checked R10"
+   ok  Calcium cuttlebone: stored ["date","species","event","what","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Calcium · cuttlebone · checked R10"
+        line "Dec 20 · Dairy Cow · Calcium · cuttlebone" → "Dec 20 · Dairy Cow · Calcium · cuttlebone · checked R10"
+   ok  Count Update: stored ["date","species","event","qty","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Count Update 40 · checked R10"
+        line "Dec 20 · Dairy Cow · Count Update 40" → "Dec 20 · Dairy Cow · Count Update 40 · checked R10"
+   ok  Count Update: stored ["date","species","event","qty","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Count Update 40ish · checked R10"
+        line "Dec 20 · Dairy Cow · Count Update 40ish" → "Dec 20 · Dairy Cow · Count Update 40ish · checked R10"
+   ok  Sold [isopods]: stored ["date","species","event","qty","price","cat","buyer","platform","fee","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Sold 2 · $8 · → Kim · checked R10"
+        line "Dec 20 · Dairy Cow · Sold 2 · $8 · → Kim" → "Dec 20 · Dairy Cow · Sold 2 · $8 · → Kim · checked R10"
+   ok  Traded Rubber Ducky [Isopods]: stored ["date","species","event","qty","what","cat","buyer","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Traded 2 · Rubber Ducky · → Kim · checked R10"
+        line "Dec 20 · Dairy Cow · Traded 2 · Rubber Ducky · → Kim" → "Dec 20 · Dairy Cow · Traded 2 · Rubber Ducky · → Kim · checked R10"
+   ok  Bought Starter Culture [isopods]: stored ["date","species","event","qty","price","what","cat","platform","seller","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture · checked R10"
+        line "Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture" → "Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture · checked R10"
+   ok  Bought Cork Bark [supply]: stored ["date","species","event","qty","price","what","cat","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Bought 2 · $8 · Cork Bark · checked R10"
+        line "Dec 20 · Dairy Cow · Bought 2 · $8 · Cork Bark" → "Dec 20 · Dairy Cow · Bought 2 · $8 · Cork Bark · checked R10"
+   ok  Bought Starter Culture: stored ["date","species","event","qty","price","what","order","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture · checked R10"
+        line "Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture" → "Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture · checked R10"
+   ok  Bought Starter Culture: stored ["date","species","event","qty","price","what","noCount","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture · checked R10"
+        line "Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture" → "Dec 20 · Dairy Cow · Bought 10 · $30 · Starter Culture · checked R10"
+   ok  Loss: stored ["date","species","event","qty","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Loss 3 · checked R10"
+        line "Dec 20 · Dairy Cow · Loss 3" → "Dec 20 · Dairy Cow · Loss 3 · checked R10"
+   ok  Treatment mite treatment: stored ["date","species","event","qty","what","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Treatment 7 · checked R10"
+        line "Dec 20 · Dairy Cow · Treatment 7 · mite treatment" → "Dec 20 · Dairy Cow · Treatment 7 · checked R10"
+   ok  Selected: stored ["date","species","event","qty","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Selected 4 · checked R10"
+        line "Dec 20 · Dairy Cow · Selected 4" → "Dec 20 · Dairy Cow · Selected 4 · checked R10"
+   ok  Mancae Spotted: stored ["date","species","event","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Mancae Spotted · checked R10"
+        line "Dec 20 · Dairy Cow · Mancae Spotted" → "Dec 20 · Dairy Cow · Mancae Spotted · checked R10"
+   ok  Mold / Mites: stored ["date","species","event","note","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Mold / Mites · checked R10"
+        line "Dec 20 · Dairy Cow · Mold / Mites · mites" → "Dec 20 · Dairy Cow · Mold / Mites · checked R10"
+   ok  Problem Cleared: stored ["date","species","event","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Problem Cleared · checked R10"
+        line "Dec 20 · Dairy Cow · Problem Cleared" → "Dec 20 · Dairy Cow · Problem Cleared · checked R10"
+   ok  Litter / Substrate Top-Up: stored ["date","species","event","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Litter / Substrate Top-Up · checked R10"
+        line "Dec 20 · Dairy Cow · Litter / Substrate Top-Up" → "Dec 20 · Dairy Cow · Litter / Substrate Top-Up · checked R10"
+   ok  Note: stored ["date","species","event","note","fx"] · "✅ Saved: Dec 20 · Dairy Cow · Note · checked R10"
+        line "Dec 20 · Dairy Cow · Note · hello" → "Dec 20 · Dairy Cow · Note · checked R10"
+   ok  Sold Leaf Litter [Other]: stored ["date","species","event","price","what","cat","buyer"] · "✅ Saved: Dec 20 · General · Sold · $5 · Leaf Litter · → Kim · checked R10"
+        line "Dec 20 · General · Sold · $5 · Leaf Litter · → Kim" → "Dec 20 · General · Sold · $5 · Leaf Litter · → Kim · checked R10"
+   ok  Bought Leaves [Food]: stored ["date","species","event","price","what","cat"] · "✅ Saved: Dec 20 · General · Bought · $5 · Leaves · checked R10"
+        line "Dec 20 · General · Bought · $5 · Leaves" → "Dec 20 · General · Bought · $5 · Leaves · checked R10"
+   · isopod_log {"species":"dairy cow","event":"sold","quantity":"1","price":"3"} → {"ok":false,"error":"No bin named dairy cow"} (nothing written)
+   A2: 22 isopod_log shapes, 0 bad
+
+==== B (app). A Category change can't bypass the Purchase line check
+
+-- B1. Edit Entry, only the Category box changed
+   ok  "Cubaris" "Supplies" → "Isopods": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Supplies" · count 40 · lineIssues []
+   ok  "Cubaris" "Supplies" → "": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Supplies" · count 40 · lineIssues []
+   ok  "Cubaris" "Food" → "Isopods": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Food" · count 40 · lineIssues []
+   ok  "Cubaris" "Food" → "": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Food" · count 40 · lineIssues []
+   ok  "Cubaris" "Substrate" → "Isopods": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Substrate" · count 40 · lineIssues []
+   ok  "Cubaris" "Substrate" → "": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Substrate" · count 40 · lineIssues []
+   ok  "Cubaris" "Enclosure" → "Isopods": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Enclosure" · count 40 · lineIssues []
+   ok  "Cubaris" "Enclosure" → "": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Enclosure" · count 40 · lineIssues []
+   ok  "Cubaris" "Other" → "Isopods": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Other" · count 40 · lineIssues []
+   ok  "Cubaris" "Other" → "": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Other" · count 40 · lineIssues []
+   ok  "Cubaris" "supplies" → "Isopods": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "supplies" · count 40 · lineIssues []
+   ok  "Cubaris" "supplies" → "": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "supplies" · count 40 · lineIssues []
+   ok  "Cubaris" "Teleporters" → "Isopods": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Teleporters" · count 40 · lineIssues []
+   ok  "Cubaris" "Teleporters" → "": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Teleporters" · count 40 · lineIssues []
+   ok  "Cubaris" "Isopods​" → "Isopods": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Isopods​" · count 40 · lineIssues []
+   ok  "Cubaris" "Isopods​" → "": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Isopods​" · count 40 · lineIssues []
+   ok  "Cubaris" "Ιsopods" → "Isopods": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Ιsopods" · count 40 · lineIssues []
+   ok  "Cubaris" "Ιsopods" → "": "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored cat "Ιsopods" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "Supplies" → "Isopods": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Supplies" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "Supplies" → "": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Supplies" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "Food" → "Isopods": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Food" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "Food" → "": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Food" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "Substrate" → "Isopods": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Substrate" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "Substrate" → "": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Substrate" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "Enclosure" → "Isopods": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Enclosure" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "Enclosure" → "": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Enclosure" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "Other" → "Isopods": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Other" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "Other" → "": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Other" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "supplies" → "Isopods": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "supplies" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "supplies" → "": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "supplies" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "Teleporters" → "Isopods": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Teleporters" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "Teleporters" → "": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Teleporters" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "Isopods​" → "Isopods": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Isopods​" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "Isopods​" → "": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Isopods​" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "Ιsopods" → "Isopods": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Ιsopods" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" "Ιsopods" → "": "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored cat "Ιsopods" · count 40 · lineIssues []
+
+-- B2. Edit Entry, Category and What, Event and Category, Bin and Category
+   ok  Supplies 'Cork Bark' → What Cubaris + cat Isopods: "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored {"event":"Bought","species":"Dairy Cow","what":"Cork Bark","cat":"Supplies"} · count 40 · lineIssues []
+   ok  Supplies 'Cork Bark' → What Orange Dairy Cow + cat None: "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored {"event":"Bought","species":"Dairy Cow","what":"Cork Bark","cat":"Supplies"} · count 40 · lineIssues []
+   ok  Note (what Cubaris, cat Isopods) → Event Bought, price typed: "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored {"event":"Note","species":"Dairy Cow","what":"Cubaris","cat":"Isopods"} · count 40 · lineIssues []
+        form: date="2026-12-21" event="Bought" species="Dairy Cow" qty="" price="20" what="Cubaris" cat="Isopods" seller="" platform="" note="x"
+   ok  history 'bought' Cubaris cat Supplies → Event Bought (a supply: allowed): "✅ Saved: Dec 21 · Dairy Cow · Bought 5 · $20 · Cubaris" · stored {"event":"Bought","species":"Dairy Cow","what":"Cubaris","cat":"Supplies"} · count 40 · lineIssues []
+        form: date="2026-12-21" event="Bought" species="Dairy Cow" qty="5" price="20" what="Cubaris" cat="Supplies" seller="" platform="" note=""
+   ok  Traded Orange Dairy Cow (cat Isopods, General) → Event Bought, Bin Dairy Cow, price typed: "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored {"event":"Traded","species":"","what":"Orange Dairy Cow","cat":"Isopods"} · count 40 · lineIssues []
+        form: date="2026-12-21" event="Bought" species="Dairy Cow" qty="5" price="20" what="Orange Dairy Cow" cat="Isopods" seller="" platform="" note=""
+   ok  General Bought Cubaris (Supplies) → Bin Dairy Cow + cat Isopods: "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored {"event":"Bought","species":"","what":"Cubaris","cat":"Supplies"} · count 40 · lineIssues []
+   ok  Rubber Ducky bin Bought 'Cubaris' (Supplies) → Bin Dairy Cow, cat Isopods: "⚠️ Lines Stay Separate: Cubaris Rubber Ducky Can't Go Into Dairy Cow" · stored {"event":"Bought","species":"Cubaris Rubber Ducky","what":"Cubaris","cat":"Supplies"} · count 40 · lineIssues []
+
+-- B3. isopod_log (script copy): Bought 10 into Dairy Cow, every Category spelling
+   ok  "Orange Dairy Cow" cat undefined: refused · "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bi
+   ok  "Orange Dairy Cow" cat "": refused · "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bi
+   ok  "Orange Dairy Cow" cat "Isopods": refused · "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bi
+   ok  "Orange Dairy Cow" cat "isopods": refused · "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bi
+   ok  "Orange Dairy Cow" cat "ISOPODS": refused · "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bi
+   ok  "Orange Dairy Cow" cat "Isopod": refused · "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bi
+   ok  "Orange Dairy Cow" cat " isopods ": refused · "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bi
+   ok  "Orange Dairy Cow" cat "IsoPods": refused · "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bi
+   ok  "Orange Dairy Cow" cat "isopod": refused · "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bi
+   ok  "Orange Dairy Cow" cat "Isopods​": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Orange Dairy Cow" cat "​Isopods": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Orange Dairy Cow" cat "Ιsopods": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Orange Dairy Cow" cat "Ｉｓｏｐｏｄｓ": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Orange Dairy Cow" cat "Isopods.": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Orange Dairy Cow" cat "Isopod's": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Orange Dairy Cow" cat "Isopodss": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Orange Dairy Cow" cat "Isopodes": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Orange Dairy Cow" cat "isopodies": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Orange Dairy Cow" cat "Supplies": stored (not isopods) · true · stored cat "Supplies" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" cat "supply": stored (not isopods) · true · stored cat "Supplies" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" cat "Other": stored (not isopods) · true · stored cat "Other" · count 40 · lineIssues []
+   ok  "Orange Dairy Cow" cat "Teleporters": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Orange Dairy Cow" cat "None": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Orange Dairy Cow" cat "Livestock": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Cubaris" cat undefined: refused · "Cubaris isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+   ok  "Cubaris" cat "": refused · "Cubaris isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+   ok  "Cubaris" cat "Isopods": refused · "Cubaris isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+   ok  "Cubaris" cat "isopods": refused · "Cubaris isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+   ok  "Cubaris" cat "ISOPODS": refused · "Cubaris isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+   ok  "Cubaris" cat "Isopod": refused · "Cubaris isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+   ok  "Cubaris" cat " isopods ": refused · "Cubaris isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+   ok  "Cubaris" cat "IsoPods": refused · "Cubaris isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+   ok  "Cubaris" cat "isopod": refused · "Cubaris isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+   ok  "Cubaris" cat "Isopods​": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Cubaris" cat "​Isopods": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Cubaris" cat "Ιsopods": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Cubaris" cat "Ｉｓｏｐｏｄｓ": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Cubaris" cat "Isopods.": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Cubaris" cat "Isopod's": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Cubaris" cat "Isopodss": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Cubaris" cat "Isopodes": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Cubaris" cat "isopodies": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Cubaris" cat "Supplies": stored (not isopods) · true · stored cat "Supplies" · count 40 · lineIssues []
+   ok  "Cubaris" cat "supply": stored (not isopods) · true · stored cat "Supplies" · count 40 · lineIssues []
+   ok  "Cubaris" cat "Other": stored (not isopods) · true · stored cat "Other" · count 40 · lineIssues []
+   ok  "Cubaris" cat "Teleporters": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Cubaris" cat "None": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+   ok  "Cubaris" cat "Livestock": refused · "Category Must Be One Of Isopods, Supplies, Food, Substrate, Enclosure, Other"
+
+-- B4. Restore a backup holding Bought 5 'Cubaris' / 'Orange Dairy Cow' in Dairy Cow, every Category spelling
+   ok  "Cubaris" cat undefined: restorable · warn "1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"
+   ok  "Cubaris" cat "Isopods": restorable · warn "1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"
+   ok  "Cubaris" cat "isopods": restorable · warn "1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"
+   ok  "Cubaris" cat "ISOPODS": restorable · warn "1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"
+   ok  "Cubaris" cat "Isopod": restorable · warn "1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"
+   ?   "Cubaris" cat "Isopods​": restorable · warn ""
+   ?   "Cubaris" cat "Ιsopods": restorable · warn ""
+   ?   "Cubaris" cat "Isopods.": restorable · warn ""
+   ?   "Cubaris" cat "Teleporters": restorable · warn ""
+   ?   "Cubaris" cat "Supplies": restorable · warn ""
+   ok  "Orange Dairy Cow" cat undefined: restorable · warn "1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"
+   ok  "Orange Dairy Cow" cat "Isopods": restorable · warn "1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"
+   ok  "Orange Dairy Cow" cat "isopods": restorable · warn "1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"
+   ok  "Orange Dairy Cow" cat "ISOPODS": restorable · warn "1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"
+   ok  "Orange Dairy Cow" cat "Isopod": restorable · warn "1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"
+   ?   "Orange Dairy Cow" cat "Isopods​": restorable · warn ""
+   ?   "Orange Dairy Cow" cat "Ιsopods": restorable · warn ""
+   ?   "Orange Dairy Cow" cat "Isopods.": restorable · warn ""
+   ?   "Orange Dairy Cow" cat "Teleporters": restorable · warn ""
+   ?   "Orange Dairy Cow" cat "Supplies": restorable · warn ""
+
+-- B5. Money → Rename of a purchase in Dairy Cow to another line's name
+   ok  "Starter Culture" cat "Isopods" → "Cubaris": "(1 entries) ⚠️ Renamed 0 Of 1: ⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored what "Starter Culture" cat "Isopods" · lineIssues []
+   ok  "Starter Culture" cat "Isopods" → "Orange Dairy Cow": "(1 entries) ⚠️ Renamed 0 Of 1: ⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored what "Starter Culture" cat "Isopods" · lineIssues []
+   ok  "Starter Culture" cat "isopods" → "Cubaris": "(1 entries) ⚠️ Renamed 0 Of 1: ⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored what "Starter Culture" cat "isopods" · lineIssues []
+   ok  "Starter Culture" cat "isopods" → "Orange Dairy Cow": "(1 entries) ⚠️ Renamed 0 Of 1: ⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored what "Starter Culture" cat "isopods" · lineIssues []
+   ok  "Starter Culture" cat undefined → "Cubaris": "(1 entries) ⚠️ Renamed 0 Of 1: ⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · stored what "Starter Culture" cat undefined · lineIssues []
+   ok  "Starter Culture" cat undefined → "Orange Dairy Cow": "(1 entries) ⚠️ Renamed 0 Of 1: ⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · stored what "Starter Culture" cat undefined · lineIssues []
+   ok  "Cork Bark" cat "Supplies" → "Cubaris": "(1 entries) ✅ Renamed 1 Entry To Cubaris" · stored what "Cubaris" cat "Supplies" · lineIssues []
+   ok  "Cork Bark" cat "Supplies" → "Orange Dairy Cow": "(1 entries) ✅ Renamed 1 Entry To Orange Dairy Cow" · stored what "Orange Dairy Cow" cat "Supplies" · lineIssues []
+   ✗   "Starter Culture" cat "Isopods​" → "Cubaris": "(1 entries) ✅ Renamed 1 Entry To Cubaris" · stored what "Cubaris" cat "Isopods​" · lineIssues []
+   ✗   "Starter Culture" cat "Isopods​" → "Orange Dairy Cow": "(1 entries) ✅ Renamed 1 Entry To Orange Dairy Cow" · stored what "Orange Dairy Cow" cat "Isopods​" · lineIssues []
+
+-- B6. A counted purchase whose Category changes away from Isopods (and back)
+   isopod_log Bought 10 Starter Culture Isopods → count 50 · fx {"bin":"Dairy Cow","at":1798106588468,"count":40,"countNote":""}
+   Edit Entry cat → Supplies: "✅ Saved: Dec 21 · Dairy Cow · Bought 10 · $30 · Starter Culture" · count 50 · tanks:seed-tanks-0 countBase undefined → {"n":50,"text":"","at":1798106588991,"seen":["app-1798106588468"]} | log:local-my1e8j78-2g-faq7y1 cat "Isopods" → "Supplies"
+   Edit Entry cat → Isopods: "✅ Saved: Dec 21 · Dairy Cow · Bought 10 · $30 · Starter Culture" · count 50 · log:local-my1e8j78-2g-faq7y1 cat "Supplies" → "Isopods"
+   Supplies 'Starter Culture' (never counted) → Isopods: "✅ Saved: Dec 21 · Dairy Cow · Bought 5 · $20 · Starter Culture" · count 40
+
+(dashboard part: out/r10L-blockers-dash.txt, run with DASH_ONLY=1 OUTF=r10L-blockers-dash.txt)

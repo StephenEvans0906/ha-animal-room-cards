@@ -1,0 +1,45 @@
+== isopod_log (species Dairy Cow)
+Sold price 1e3 → refused "Price Must Be A Number"
+Sold price 0x10 → refused "Price Must Be A Number"
+Sold price Infinity → refused "Price Must Be A Number"
+Sold price number 1e9 → refused "Price Must Be 0 To 1,000,000"
+Sold price number 0.001 → refused "Price Can Have Up To 2 Decimals"
+Sold quantity number 1.5 → refused "How Many Must Be A Whole Number"
+Sold quantity 1e2 → refused "How Many Must Be A Whole Number"
+Sold quantity number -0 → refused "How Many Must Be At Least 1"
+Sold fee bigger than price → ok · entry {"type":"event","id":"app-1798106402136","date":"2026-12-24","sortKey":1798106402136,"species":"Dair… (250 chars) · summary Dec 24 · Dairy Cow · Sold 5 · $10 · bin count 35 · Money In [10] fee [50]
+Sold buyer 5000 chars → refused "Buyer Can Be At Most 200 Characters"
+Protein what 5000 chars → refused "What Can Be At Most 200 Characters"
+Note note 100000 chars → ok · entry {"type":"event","id":"app-1798106402803","date":"2026-12-24","sortKey":1798106402803,"species":"Dair… (100206 chars) · summary Dec 24 · Dairy Cow · Note · nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn… (100028 chars) · bin count 40 · Money In [] fee []
+event lower case sold → ok · entry {"type":"event","id":"app-1798106403046","date":"2026-12-24","sortKey":1798106403046,"species":"Dair… (241 chars) · summary Dec 24 · Dairy Cow · Sold 5 · $10 · bin count 35 · Money In [10] fee [0]
+event unknown → refused "Teleported Isn't An Event The Log Takes (Like Sold, Protein Or Misted & Fed)"
+Count Update 1e3 → refused "Count Must Be A Number, A Range Like 20-30, Or 1.5k"
+Count Update number 40.5 → refused "Count Must Be A Number, A Range Like 20-30, Or 1.5k"
+date yesterday → refused "Date Must Be A Date Like 2026-12-26"
+date Dec 99 → refused "Date Must Be A Date Like 2026-12-26"
+date 1999-01-01 → ok · entry {"type":"event","id":"app-1798106404381","date":"1999-01-01","sortKey":915184804381,"species":"Dairy… (211 chars) · summary Jan 1 · Dairy Cow · Protein · bin count 40 · Money In [] fee []
+Treatment quantity 1e3 → refused "Days Must Be A Whole Number"
+Bought what Orange Dairy Cow → refused "Orange Dairy Cow isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+Bought what Cubaris → refused "Cubaris isn't Dairy Cow's species, morph or line, so it can't go into that bin: add it as its own bin"
+
+== isopod_add
+count 1e3 → refused "Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k"
+count number 1.5 → refused "Rough Count Must Be A Number, A Range Like 20-30, Or 1.5k"
+starterPrice 1e3 → refused "Starter Price Must Be A Number"
+starterPrice number 1e9 → refused "Starter Price Must Be 0 To 1,000,000"
+species 3000 chars → refused "A Species Name Can Be At Most 80 Characters"
+line A x B (two lines) → ok · bin Rubber Ducky {"id":"bin-app-1798106406378","added":"Dec 24, 2026","count":"","updated":1798106406378,"v":1}
+name with two lines → refused "A bin holds one line: give each line or species its own bin."
+added 2099-01-01 → ok · bin Rubber Ducky {"id":"bin-app-1798106406822","added":"Dec 24, 2026","count":"","updated":1798106406822,"v":1}
+every protein -3 → ok · bin Rubber Ducky {"id":"bin-app-1798106407044","added":"Dec 24, 2026","count":"","updated":1798106407044,"v":1}
+every mist 99999 → ok · bin Rubber Ducky {"id":"bin-app-1798106407264","added":"Dec 24, 2026","count":"","updated":1798106407264,"v":1}
+kind beetle → ok · bin Rubber Ducky {"id":"bin-app-1798106407486","added":"Dec 24, 2026","count":"","updated":1798106407486,"v":1}
+mixed yes → ok · bin Rubber Ducky {"id":"bin-app-1798106407707","added":"Dec 24, 2026","count":"","updated":1798106407707,"v":1}
+notes 100000 chars → ok · bin Rubber Ducky {"id":"bin-app-1798106407928","added":"Dec 24, 2026","count":"","updated":1798106407928,"v":1}
+quarantine days 99999 → ok · bin Rubber Ducky {"id":"bin-app-1798106408150","added":"Dec 24, 2026","count":"","updated":1798106408150,"v":1}
+
+== the phone's Sale form (Dairy Cow → 💵 Sale) for comparison
+Sale Price "1e3" → "⚠️ Total Received Must Be A Number"
+Sale Price "0x10" → "⚠️ Total Received Must Be A Number"
+Sale Price "Infinity" → "⚠️ Total Received Must Be A Number"
+Sale Price "1.5e2" → "⚠️ Total Received Must Be A Number"

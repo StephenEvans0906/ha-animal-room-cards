@@ -1,0 +1,43 @@
+
+## compete2.csv
+file: ["Date,Tank,Water Change (%),Water Change (Gallons),Top Off (Gallons),Top Off (Inches)","12/1/2026,Reef 20,yes,10,,","12/2/2026,Reef 20,30,lots,,","12/3/2026,Reef 20,10 gal,5,,","12/4/2026,Reef 20,30,6,,","12/5/2026,Reef 20,.3,6,,",""]
+mapping: Date → date | Tank → tank | Water Change (%) → wc | Water Change (Gallons) → wcgal | Top Off (Gallons) → topoff | Top Off (Inches) → topoffin
+summary: 1 Tank · 10 Water Changes
+problems: null
+skipped: null
+toast: ✅ Imported 10 Water Changes Into 1 Tank
+entry: {"type":"wc","date":"2026-12-01"}
+entry: {"type":"wc","date":"2026-12-01","pct":50,"note":"10 gal"}
+entry: {"type":"wc","date":"2026-12-02","pct":30}
+entry: {"type":"wc","date":"2026-12-02","note":"lots"}
+entry: {"type":"wc","date":"2026-12-03","pct":50,"note":"10 gal"}
+entry: {"type":"wc","date":"2026-12-03","pct":25,"note":"5 gal"}
+entry: {"type":"wc","date":"2026-12-04","pct":30}
+entry: {"type":"wc","date":"2026-12-04","pct":30,"note":"6 gal"}
+entry: {"type":"wc","date":"2026-12-05","pct":30}
+entry: {"type":"wc","date":"2026-12-05","pct":30,"note":"6 gal"}
+tank after: {"name":"Reef 20","size":"20 gal","volume":20,"livestock":[{"name":"Ember Tetras","count":12}]}
+
+## topoff2.csv
+file: ["Date,Tank,Water Change (%),Water Change (Gallons),Top Off (Gallons),Top Off (Inches)","12/6/2026,Reef 20,,,2 L,1","12/7/2026,Reef 20,,,1.5,3","12/8/2026,Reef 20,,,x,2","12/9/2026,Reef 20,,,1,0",""]
+mapping: Date → date | Tank → tank | Water Change (%) → wc | Water Change (Gallons) → wcgal | Top Off (Gallons) → topoff | Top Off (Inches) → topoffin
+summary: 1 Tank · 4 Top Offs
+problems: null
+skipped: null
+toast: ✅ Imported 4 Top Offs Into 1 Tank
+entry: {"gal":0.53,"in":1,"type":"topoff","date":"2026-12-06","note":"2 L"}
+entry: {"gal":1.5,"in":3,"type":"topoff","date":"2026-12-07"}
+entry: {"in":2,"type":"topoff","date":"2026-12-08"}
+entry: {"type":"topoff","date":"2026-12-09"}
+tank after: {"name":"Reef 20","size":"20 gal","volume":20,"livestock":[{"name":"Ember Tetras","count":12}]}
+
+## twopct.csv
+file: ["Date,Tank,Water Change (%),WC %,Water Change (Gallons),Water Changed (Gal)","12/10/2026,Reef 20,30,20,,","12/11/2026,Reef 20,,,4,6",""]
+mapping: Date → date | Tank → tank | Water Change (%) → wc | WC % → note | Water Change (Gallons) → wcgal | Water Changed (Gal) → note
+summary: 1 Tank · 2 Water Changes
+problems: null
+skipped: null
+toast: ✅ Imported 2 Water Changes Into 1 Tank
+entry: {"type":"wc","date":"2026-12-10","pct":30,"note":"WC %: 20"}
+entry: {"type":"wc","date":"2026-12-11","pct":20,"note":"4 gal · Water Changed (Gal): 6"}
+tank after: {"name":"Reef 20","size":"20 gal","volume":20,"livestock":[{"name":"Ember Tetras","count":12}]}

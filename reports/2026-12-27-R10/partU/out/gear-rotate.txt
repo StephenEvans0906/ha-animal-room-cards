@@ -1,0 +1,31 @@
+# the same gear edits in Corkbark and on the Reptiles card; /root/w/r10wU
+
+## move round: row 1 → Probe, row 2 → Thermostat
+  Corkbark: "✅ Saved Rex"
+    [{"id":"g-th","name":"Probe","kind":"heat","every":30,"last":"2026-12-15","note":"Herpstat"},{"id":"g-th","name":"Thermostat","kind":"heat","every":30,"last":"2026-11-01","note":"Herpstat"},{"id":"g-hm","name":"Heat Mat","kind":"heat","every":60,"last":"2026-11-20","note":"under tub"}]
+  card (stand-in): "✅ Saved Rex"
+    [{"id":"g-th","name":"Probe","kind":"heat","every":30,"last":"2026-12-15","note":"Herpstat"},{"id":"g-th","name":"Thermostat","kind":"heat","every":30,"last":"2026-11-01","note":"Herpstat"},{"id":"g-hm","name":"Heat Mat","kind":"heat","every":60,"last":"2026-11-20","note":"under tub"}]
+  card (script copy): "✅ Saved Rex"
+    [{"id":"g-th","name":"Probe","kind":"heat","every":30,"last":"2026-12-15","note":"Herpstat"},{"id":"g-th","name":"Thermostat","kind":"heat","every":30,"last":"2026-11-01","note":"Herpstat"},{"id":"g-hm","name":"Heat Mat","kind":"heat","every":60,"last":"2026-11-20","note":"under tub"}]
+  SAME: Corkbark and the card store the same gear
+  ids: Corkbark ["g-th","g-th","g-hm"] (an id twice) · card ["g-th","g-th","g-hm"] (an id twice)
+
+## row 1 → "heat mat" (row 3's name, lower case)
+  Corkbark: "⚠️ Heat Mat Is Already In The Gear List"
+    [{"id":"g-th","name":"Thermostat","kind":"heat","every":30,"last":"2026-11-01","note":"Herpstat"},{"id":"g-uv","name":"UVB Tube","kind":"uvb","every":180,"last":"2026-08-01","brand":"Arcadia"},{"id":"g-hm","name":"Heat Mat","kind":"heat","every":60,"last":"2026-11-20","note":"under tub"}]
+  card (stand-in): "⚠️ Heat Mat Is Already In The Gear List"
+    [{"id":"g-th","name":"Thermostat","kind":"heat","every":30,"last":"2026-11-01","note":"Herpstat"},{"id":"g-uv","name":"UVB Tube","kind":"uvb","every":180,"last":"2026-08-01","brand":"Arcadia"},{"id":"g-hm","name":"Heat Mat","kind":"heat","every":60,"last":"2026-11-20","note":"under tub"}]
+  card (script copy): "⚠️ Heat Mat Is Already In The Gear List"
+    [{"id":"g-th","name":"Thermostat","kind":"heat","every":30,"last":"2026-11-01","note":"Herpstat"},{"id":"g-uv","name":"UVB Tube","kind":"uvb","every":180,"last":"2026-08-01","brand":"Arcadia"},{"id":"g-hm","name":"Heat Mat","kind":"heat","every":60,"last":"2026-11-20","note":"under tub"}]
+  SAME: Corkbark and the card store the same gear
+  ids: Corkbark ["g-th","g-uv","g-hm"] · card ["g-th","g-uv","g-hm"]
+
+## row 3 renamed Heat Pad and its Every typed 45
+  Corkbark: "✅ Saved Rex"
+    [{"id":"g-th","name":"Thermostat","kind":"heat","every":30,"last":"2026-11-01","note":"Herpstat"},{"id":"g-uv","name":"UVB Tube","kind":"uvb","every":180,"last":"2026-08-01","brand":"Arcadia"},{"id":"g-hm","name":"Heat Pad","kind":"heat","every":45,"last":"2026-11-20","note":"under tub"}]
+  card (stand-in): "✅ Saved Rex"
+    [{"id":"g-th","name":"Thermostat","kind":"heat","every":30,"last":"2026-11-01","note":"Herpstat"},{"id":"g-uv","name":"UVB Tube","kind":"uvb","every":180,"last":"2026-08-01","brand":"Arcadia"},{"id":"g-hm","name":"Heat Pad","kind":"heat","every":45,"last":"2026-11-20","note":"under tub"}]
+  card (script copy): "✅ Saved Rex"
+    [{"id":"g-th","name":"Thermostat","kind":"heat","every":30,"last":"2026-11-01","note":"Herpstat"},{"id":"g-uv","name":"UVB Tube","kind":"uvb","every":180,"last":"2026-08-01","brand":"Arcadia"},{"id":"g-hm","name":"Heat Pad","kind":"heat","every":45,"last":"2026-11-20","note":"under tub"}]
+  SAME: Corkbark and the card store the same gear
+  ids: Corkbark ["g-th","g-uv","g-hm"] · card ["g-th","g-uv","g-hm"]

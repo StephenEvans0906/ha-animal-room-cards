@@ -1,0 +1,32 @@
+# Leaflitter Due first: popup vs tile vs _dueNow vs dueSchedule vs Pet Sitter Sheet; today 2026-12-24; /root/w/r10wU
+SAME Future Last mist: popup "✅ Due In 6d" / "Misted Yesterday · Every 7 Days" [plain] | tile - | _dueNow false | dueSchedule 2026-12-30 | sitter every 7 next 2026-12-30
+SAME Future Last protein: popup "Due In 26d" / "Fed Protein Jan 5, 2027 · Every 14 Days" [plain] | tile no flag | _dueNow false | dueSchedule 2027-01-19 | sitter every 14 next 2027-01-19
+SAME Future Last calcium: popup "Due In 7d" / "Never Logged · Every 30 Days" [plain] | tile no flag | _dueNow false | dueSchedule 2026-12-31 | sitter every 30 next 2026-12-31
+SAME Future Last topup: popup "Never Logged" / "No Schedule" [plain] | tile no flag | _dueNow false | dueSchedule - | sitter none
+SAME Junk Every mist: popup "✅ Due In 6d" / "Misted Yesterday · Every 7 Days" [plain] | tile - | _dueNow false | dueSchedule 2026-12-30 | sitter every 7 next 2026-12-30
+SAME Junk Every protein: popup "Never Logged" / "No Schedule" [plain] | tile no flag | _dueNow false | dueSchedule - | sitter none
+SAME Junk Every calcium: popup "Never Logged" / "No Schedule" [plain] | tile no flag | _dueNow false | dueSchedule - | sitter none
+SAME Junk Every topup: popup "Due In 19d" / "Never Logged · Every 42 Days" [plain] | tile no flag | _dueNow false | dueSchedule 2027-01-12 | sitter every 42 next 2027-01-12
+SAME No Added mist: popup "✅ Due In 5d" / "Misted 2d Ago · Every 7 Days" [plain] | tile - | _dueNow false | dueSchedule 2026-12-29 | sitter every 7 next 2026-12-29
+SAME No Added protein: popup "Due Today" / "Never Logged · Every 14 Days" [bad] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 14 next 2026-12-24
+SAME No Added calcium: popup "Due Today" / "Never Logged · Every 30 Days" [bad] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 30 next 2026-12-24
+SAME No Added topup: popup "Never Logged" / "No Schedule" [plain] | tile no flag | _dueNow false | dueSchedule - | sitter none
+SAME Odd Added mist: popup "✅ Due In 5d" / "Misted 2d Ago · Every 7 Days" [plain] | tile - | _dueNow false | dueSchedule 2026-12-29 | sitter every 7 next 2026-12-29
+SAME Odd Added protein: popup "Due Today" / "Never Logged · Every 14 Days" [bad] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 14 next 2026-12-24
+SAME Odd Added calcium: popup "Due Today" / "Never Logged · Every 30 Days" [bad] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 30 next 2026-12-24
+SAME Odd Added topup: popup "Never Logged" / "No Schedule" [plain] | tile no flag | _dueNow false | dueSchedule - | sitter none
+SAME Old Dates mist: popup "Overdue 1d" / "Misted 4d Ago · Every 3 Days" [neg] | tile - | _dueNow true | dueSchedule 2026-12-24 | sitter every 3 next 2026-12-23
+SAME Old Dates protein: popup "Overdue 4d" / "Fed Protein 14d Ago · Every 10 Days" [neg] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 10 next 2026-12-20
+SAME Old Dates calcium: popup "Overdue 4d" / "Gave Calcium 34d Ago · Every 30 Days" [neg] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 30 next 2026-12-20
+SAME Old Dates topup: popup "Never Logged" / "No Schedule" [plain] | tile no flag | _dueNow false | dueSchedule - | sitter none
+SAME Spring mist: popup "Due Today" / "Never Logged · Every 7 Days" [bad] | tile - | _dueNow true | dueSchedule 2026-12-24 | sitter every 7 next 2026-12-24
+SAME Spring topup: popup "Due Today" / "Topped Up 14d Ago · Every 14 Days" [bad] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 14 next 2026-12-24
+SAME Tended No Date mist: popup "Due Today" / "Never Logged · Every 7 Days" [bad] | tile - | _dueNow true | dueSchedule 2026-12-24 | sitter every 7 next 2026-12-24
+SAME Tended No Date protein: popup "Overdue 9d" / "Never Logged · Every 14 Days" [neg] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 14 next 2026-12-15
+SAME Tended No Date calcium: popup "Due In 7d" / "Never Logged · Every 30 Days" [plain] | tile no flag | _dueNow false | dueSchedule 2026-12-31 | sitter every 30 next 2026-12-31
+SAME Tended No Date topup: popup "Never Logged" / "No Schedule" [plain] | tile no flag | _dueNow false | dueSchedule - | sitter none
+SAME Untended mist: popup "Due Today" / "Never Logged · Every 7 Days" [bad] | tile - | _dueNow true | dueSchedule 2026-12-24 | sitter every 7 next 2026-12-24
+SAME Untended protein: popup "Overdue 9d" / "Never Logged · Every 14 Days" [neg] | tile Due | _dueNow true | dueSchedule 2026-12-24 | sitter every 14 next 2026-12-15
+SAME Untended calcium: popup "Due In 7d" / "Never Logged · Every 30 Days" [plain] | tile no flag | _dueNow false | dueSchedule 2026-12-31 | sitter every 30 next 2026-12-31
+SAME Untended topup: popup "Never Logged" / "No Schedule" [plain] | tile no flag | _dueNow false | dueSchedule - | sitter none
+0 DIFF rows

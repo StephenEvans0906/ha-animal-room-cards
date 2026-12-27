@@ -1,0 +1,5 @@
+# Siphon app
+Room Equipment rows: RO FilterOverdue 5dReplaced 19d Ago · Every 14 Days ✓ Replaced / UV BulbDue In 11dDone 19d Ago · Every 30 Days ✓ Done
+Supply Prime price "$12.50", Save with nothing changed: "No Changes" | changed: (nothing)
+Room Equipment g1 {"v":1,"updated":1,"id":"g1","kind":"gear","gk":"rodi","every":"2 weeks","last":"12/01/2026","act":"Replaced"}, Save with nothing changed: "No Changes" | changed: (nothing)
+Room Equipment g2 {"v":1,"updated":1,"id":"g2","kind":"gear","gk":"uv","every":"monthly","everyU":"d","last":"Dec 1, 2026"}, Save with nothing changed: "No Changes" | changed: (nothing)

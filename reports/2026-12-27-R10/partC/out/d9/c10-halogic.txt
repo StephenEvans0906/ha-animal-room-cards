@@ -1,0 +1,14 @@
+log {"type":"weight","animal":"Rex","grams":"75g"} → refused Weight Must Be A Number · stores -
+log {"type":"weight","animal":"Rex","grams":"1,5"} → refused Use A Period For Decimals (3.5) · stores -
+log {"type":"weight","animal":"Rex","grams":"-3"} → refused Weight Can't Be Negative · stores -
+log {"type":"weight","animal":"Rex","grams":"½"} → refused Weight Must Be A Number · stores -
+log {"type":"feed","animal":"Rex","grams":"40","date":"12/26"} → refused Date Must Be A Date (YYYY-MM-DD) · stores -
+log {"type":"feed","animal":"Rex","date":"2026-12-26T08:00"} → refused Date Must Be A Date (YYYY-MM-DD) · stores -
+log {"type":"sale","what":"Hatchling","price":"$100","count":"a few"} → refused How Many Must Be A Whole Number · stores -
+log {"type":"freezer","item":"small_rat","kind":"buy","qty":"10 bags","price":"20,50"} → refused Use A Period For Decimals (3.5) · stores -
+log {"type":"shed","animal":"Rex","quality":"in sections"} → ok · stores {"id":"ha-1798124400000","animalId":"rex","type":"shed","date":"2026-12-24","sortKey":1798124400000,"ts":1798124400000,"source":"ha","quality":"in sections","updated":1798124400000,"v":1}
+update {"feedDays":"every 10 days"} → refused · stores -
+update {"sex":"F"} → ok · stores {"id":"rex","name":"Rex","sex":"F","updated":1798124400000,"v":1}
+update {"tgt":{"tDay":"84-88"}} → refused · stores -
+update {"feedDays":-3} → refused · stores -
+update {"acquired":"12/26/2025"} → ok · stores {"id":"rex","name":"Rex","acquired":"12/26/2025","updated":1798124400000,"v":1}

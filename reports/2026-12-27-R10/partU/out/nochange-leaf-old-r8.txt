@@ -1,0 +1,18 @@
+# old-r8: main /root/w/r10wU on the old phone
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow · Added · ~60 (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Rubber Ducky · Added · ~30 (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Powder Blue · Added · ~40 (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow · Misted & Fed (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Rubber Ducky · Misted & Fed (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Powder Blue · Misted & Fed (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow · Protein (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Rubber Ducky · Sold 10 · $60 · → Sam (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow #2 · Added (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow · Split 10 · To Dairy Cow #2 (No Changes)
+ok   Edit Entry → Save, no change: Dec 10 · Dairy Cow #2 · Split In 10 · From Dairy Cow (No Changes)
+ok   Edit Supply → Save, no change: Leaf Litter (No Changes)
+ok   old-r8: no page error
+old-r8: 11 of 11 log lines saved through Edit Entry
+
+FAILS:
+(none)

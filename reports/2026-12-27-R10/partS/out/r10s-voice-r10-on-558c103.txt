@@ -1,0 +1,17 @@
+1. Beta gets {id "trip1", Mar 1-5} while Alpha has {id "trip1", Jan 10-14} → OK
+   stored on Beta: [{"id":"trip1","from":"2027-03-01","to":"2027-03-05","note":"Beta's own trip"}]
+   the app's trips (AWAY.trips): [{"id":"trip1","from":"2027-01-10","to":"2027-01-14","tanks":["a","b"]}]
+   Beta's trips (forTank): [["2027-01-10","2027-01-14",""]] | Beta away on Mar 3? null
+2. trip 120 days → script OK | form check {"ok":true,"from":"2027-01-01","to":"2027-04-30","note":""}
+2. trip 121 days → script OK | form check {"ok":false,"error":"⚠️ Not Saved: A Trip Can Be Up To 120 Days"}
+2. trip ended 365 days ago → script OK | form check {"ok":true,"from":"2025-12-15","to":"2025-12-20","note":""}
+2. trip ended 366 days ago → script OK | form check {"ok":false,"error":"⚠️ Not Saved: That Trip Is Over A Year Ago"}
+2. trip leaves in 730 days → script OK | form check {"ok":true,"from":"2028-12-19","to":"2028-12-21","note":""}
+2. trip leaves in 731 days → script OK | form check {"ok":false,"error":"⚠️ Not Saved: Pick A Leave Date In The Next 2 Years"}
+3. doses 'Prime' and 'prime ' (one name) → OK | stored [{"what":"Prime","amount":2,"unit":"mL","every":7},{"what":"prime ","amount":1,"unit":"mL","every":3}]
+3. doses a 1,000-character product → OK | stored [{"what":"PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+3. doses an amount of 0 → REFUSED "Dose Amount For Prime Must Be More Than 0"
+3. doses an amount of '2 mL' → REFUSED "Dose Amount For Prime Must Be A Number"
+3. doses every 'weekly' → OK | stored [{"what":"Prime","amount":2,"unit":"mL","every":"weekly"}]
+3. doses every 4000 → REFUSED "Every (Days) For Prime Must Be 0 To 3,650"
+3. doses unit '' and amount 2 → OK | stored [{"what":"Prime","amount":2,"unit":"","every":7}]

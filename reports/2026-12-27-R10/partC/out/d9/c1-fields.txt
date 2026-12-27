@@ -1,0 +1,850 @@
+Add An Animal · a_name · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Added 🐍🦎 · stored "🐍🦎"
+Add An Animal · a_name · "   " (box: "   ") → REFUSED ⚠️ Name: Give The Animal A Name · stored (not saved)
+Add An Animal · a_name · "line1\nline2" (box: "line1line2") → SAVED · toast ✅ Added Line1line2 · stored "Line1line2"
+Add An Animal · a_name · "<b>x</b>" (box: "<b>x</b>") → SAVED · toast ✅ Added <b>x</B> · stored "<b>x</B>"
+Add An Animal · a_name · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → SAVED · toast ✅ Added Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx · stored "Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…(3002)
+Add An Animal · a_species · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Added Tst1 · stored "🐍🦎"
+Add An Animal · a_species · "   " (box: "   ") → SAVED · toast ✅ Added Tst2 · stored ""
+Add An Animal · a_species · "line1\nline2" (box: "line1line2") → SAVED · toast ✅ Added Tst3 · stored "Line1line2"
+Add An Animal · a_species · "<b>x</b>" (box: "<b>x</b>") → SAVED · toast ✅ Added Tst4 · stored "<b>x</B>"
+Add An Animal · a_species · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ Species Can Be Up To 80 Characters · stored (not saved)
+Add An Animal · a_feed · "abc" (box: "abc") → REFUSED ⚠️ Feeds Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_feed · "75g" (box: "75g") → REFUSED ⚠️ Feeds Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_feed · "1,5" (box: "1,5") → REFUSED ⚠️ Feeds Every: Use A Period For Decimals (3.5) · stored (not saved)
+Add An Animal · a_feed · "½" (box: "½") → REFUSED ⚠️ Feeds Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_feed · "-3" (box: "-3") → REFUSED ⚠️ Feeds Every: Enter A Whole Number From 0 To 3,650 · stored (not saved)
+Add An Animal · a_feed · "0" (box: "0") → SAVED · toast ✅ Added Tst11 · stored ""
+Add An Animal · a_feed · "99999999" (box: "99999999") → REFUSED ⚠️ Feeds Every: Enter A Whole Number From 0 To 3,650 · stored (not saved)
+Add An Animal · a_feed · "🐍" (box: "🐍") → REFUSED ⚠️ Feeds Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_feed · "   " (box: "   ") → SAVED · toast ✅ Added Tst14 · stored 7
+Add An Animal · a_feed · "12/26" (box: "12/26") → REFUSED ⚠️ Feeds Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_feed · "4\n5" (box: "45") → SAVED · toast ✅ Added Tst16 · stored 45
+Add An Animal · a_feed · "0x10" (box: "0x10") → REFUSED ⚠️ Feeds Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_feed · "1e3" (box: "1e3") → REFUSED ⚠️ Feeds Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_feed · "1 5" (box: "1 5") → REFUSED ⚠️ Feeds Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_prey · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Added Tst20 · stored "🐍🦎"
+Add An Animal · a_prey · "   " (box: "   ") → SAVED · toast ✅ Added Tst21 · stored ""
+Add An Animal · a_prey · "line1\nline2" (box: "line1line2") → SAVED · toast ✅ Added Tst22 · stored "Line1line2"
+Add An Animal · a_prey · "<b>x</b>" (box: "<b>x</b>") → SAVED · toast ✅ Added Tst23 · stored "<b>x</B>"
+Add An Animal · a_prey · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ Prey Can Be Up To 80 Characters · stored (not saved)
+Add An Animal · a_morph · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Added Tst25 · stored "🐍🦎"
+Add An Animal · a_morph · "   " (box: "   ") → SAVED · toast ✅ Added Tst26 · stored ""
+Add An Animal · a_morph · "line1\nline2" (box: "line1line2") → SAVED · toast ✅ Added Tst27 · stored "Line1line2"
+Add An Animal · a_morph · "<b>x</b>" (box: "<b>x</b>") → SAVED · toast ✅ Added Tst28 · stored "<b>x</B>"
+Add An Animal · a_morph · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ Morph Can Be Up To 120 Characters · stored (not saved)
+Add An Animal · a_enc · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Added Tst30 · stored "🐍🦎"
+Add An Animal · a_enc · "   " (box: "   ") → SAVED · toast ✅ Added Tst31 · stored ""
+Add An Animal · a_enc · "line1\nline2" (box: "line1line2") → SAVED · toast ✅ Added Tst32 · stored "line1line2"
+Add An Animal · a_enc · "<b>x</b>" (box: "<b>x</b>") → SAVED · toast ✅ Added Tst33 · stored "<b>x</b>"
+Add An Animal · a_enc · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ Enclosure Can Be Up To 120 Characters · stored (not saved)
+Add An Animal · a_src · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Added Tst35 · stored "🐍🦎"
+Add An Animal · a_src · "   " (box: "   ") → SAVED · toast ✅ Added Tst36 · stored ""
+Add An Animal · a_src · "line1\nline2" (box: "line1line2") → SAVED · toast ✅ Added Tst37 · stored "line1line2"
+Add An Animal · a_src · "<b>x</b>" (box: "<b>x</b>") → SAVED · toast ✅ Added Tst38 · stored "<b>x</b>"
+Add An Animal · a_src · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ Breeder / Source Can Be Up To 120 Characters · stored (not saved)
+Add An Animal · a_notes · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Added Tst40 · stored "🐍🦎"
+Add An Animal · a_notes · "   " (box: "   ") → SAVED · toast ✅ Added Tst41 · stored ""
+Add An Animal · a_notes · "line1\nline2" (box: "line1\nline2") → SAVED · toast ✅ Added Tst42 · stored "line1\nline2"
+Add An Animal · a_notes · "<b>x</b>" (box: "<b>x</b>") → SAVED · toast ✅ Added Tst43 · stored "<b>x</b>"
+Add An Animal · a_notes · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ Notes Can Be Up To 2,000 Characters · stored (not saved)
+Add An Animal · a_paid · "abc" (box: "abc") → REFUSED ⚠️ Paid: Enter A Number · stored (not saved)
+Add An Animal · a_paid · "75g" (box: "75g") → REFUSED ⚠️ Paid: Enter A Number · stored (not saved)
+Add An Animal · a_paid · "1,5" (box: "1,5") → REFUSED ⚠️ Paid: Use A Period For Decimals (3.5) · stored (not saved)
+Add An Animal · a_paid · "½" (box: "½") → REFUSED ⚠️ Paid: Enter A Number · stored (not saved)
+Add An Animal · a_paid · "-3" (box: "-3") → REFUSED ⚠️ Paid: Can't Be Negative · stored (not saved)
+Add An Animal · a_paid · "0" (box: "0") → SAVED · toast ✅ Added Tst50 · stored (not saved)
+Add An Animal · a_paid · "99999999" (box: "99999999") → REFUSED ⚠️ Paid: Enter A Number From 0 To 1,000,000 · stored (not saved)
+Add An Animal · a_paid · "🐍" (box: "🐍") → REFUSED ⚠️ Paid: Enter A Number · stored (not saved)
+Add An Animal · a_paid · "   " (box: "   ") → SAVED · toast ✅ Added Tst53 · stored (not saved)
+Add An Animal · a_paid · "12/26" (box: "12/26") → REFUSED ⚠️ Paid: Enter A Number · stored (not saved)
+Add An Animal · a_paid · "4\n5" (box: "45") → SAVED · toast ✅ Added Tst55 · stored (not saved)
+Add An Animal · a_paid · "0x10" (box: "0x10") → REFUSED ⚠️ Paid: Enter A Number · stored (not saved)
+Add An Animal · a_paid · "1e3" (box: "1e3") → REFUSED ⚠️ Paid: Enter A Number · stored (not saved)
+Add An Animal · a_paid · "1 5" (box: "1 5") → REFUSED ⚠️ Paid: Enter A Number · stored (not saved)
+Add An Animal · a_acq · "12/26" (box: "") → SAVED · toast ✅ Added Tst59 · stored "2026-12-24"
+Add An Animal · a_acq · "2026-02-30" (box: "") → SAVED · toast ✅ Added Tst60 · stored "2026-12-24"
+Add An Animal · a_acq · "2099-01-01" (box: "2099-01-01") → REFUSED ⚠️ Acquired: Pick A Past Date · stored (not saved)
+Add An Animal · a_acq · "1900-01-01" (box: "1900-01-01") → REFUSED ⚠️ Acquired: Pick A Past Date · stored (not saved)
+Add An Animal · a_acq · "2026-12-20" (box: "2026-12-20") → SAVED · toast ✅ Added Tst63 · stored "2026-12-20"
+Add An Animal · a_hatch · "12/26" (box: "") → SAVED · toast ✅ Added Tst64 · stored ""
+Add An Animal · a_hatch · "2026-02-30" (box: "") → SAVED · toast ✅ Added Tst65 · stored ""
+Add An Animal · a_hatch · "2099-01-01" (box: "2099-01-01") → REFUSED ⚠️ Hatched: Pick A Past Date · stored (not saved)
+Add An Animal · a_hatch · "1900-01-01" (box: "1900-01-01") → SAVED · toast ✅ Added Tst67 · stored "1900-01-01"
+Add An Animal · a_hatch · "2026-12-20" (box: "2026-12-20") → SAVED · toast ✅ Added Tst68 · stored "2026-12-20"
+Add An Animal · a_care_mist · "abc" (box: "abc") → REFUSED ⚠️ Misting: Enter A Whole Number · stored (not saved)
+Add An Animal · a_care_mist · "75g" (box: "75g") → REFUSED ⚠️ Misting: Enter A Whole Number · stored (not saved)
+Add An Animal · a_care_mist · "1,5" (box: "1,5") → REFUSED ⚠️ Misting: Use A Period For Decimals (3.5) · stored (not saved)
+Add An Animal · a_care_mist · "½" (box: "½") → REFUSED ⚠️ Misting: Enter A Whole Number · stored (not saved)
+Add An Animal · a_care_mist · "-3" (box: "-3") → REFUSED ⚠️ Misting: Enter A Whole Number From 0 To 3,650 · stored (not saved)
+Add An Animal · a_care_mist · "0" (box: "0") → SAVED · toast ✅ Added Tst74 · stored (not saved)
+Add An Animal · a_care_mist · "99999999" (box: "99999999") → REFUSED ⚠️ Misting: Enter A Whole Number From 0 To 3,650 · stored (not saved)
+Add An Animal · a_care_mist · "🐍" (box: "🐍") → REFUSED ⚠️ Misting: Enter A Whole Number · stored (not saved)
+Add An Animal · a_care_mist · "   " (box: "   ") → SAVED · toast ✅ Added Tst77 · stored (not saved)
+Add An Animal · a_care_mist · "12/26" (box: "12/26") → REFUSED ⚠️ Misting: Enter A Whole Number · stored (not saved)
+Add An Animal · a_care_mist · "4\n5" (box: "45") → SAVED · toast ✅ Added Tst79 · stored 45
+Add An Animal · a_care_mist · "0x10" (box: "0x10") → REFUSED ⚠️ Misting: Enter A Whole Number · stored (not saved)
+Add An Animal · a_care_mist · "1e3" (box: "1e3") → REFUSED ⚠️ Misting: Enter A Whole Number · stored (not saved)
+Add An Animal · a_care_mist · "1 5" (box: "1 5") → REFUSED ⚠️ Misting: Enter A Whole Number · stored (not saved)
+Add An Animal · a_care_soak · "abc" (box: "abc") → REFUSED ⚠️ Soak: Enter A Whole Number · stored (not saved)
+Add An Animal · a_care_soak · "75g" (box: "75g") → REFUSED ⚠️ Soak: Enter A Whole Number · stored (not saved)
+Add An Animal · a_care_soak · "1,5" (box: "1,5") → REFUSED ⚠️ Soak: Use A Period For Decimals (3.5) · stored (not saved)
+Add An Animal · a_care_soak · "½" (box: "½") → REFUSED ⚠️ Soak: Enter A Whole Number · stored (not saved)
+Add An Animal · a_care_soak · "-3" (box: "-3") → REFUSED ⚠️ Soak: Enter A Whole Number From 0 To 3,650 · stored (not saved)
+Add An Animal · a_care_soak · "0" (box: "0") → SAVED · toast ✅ Added Tst88 · stored (not saved)
+Add An Animal · a_care_soak · "99999999" (box: "99999999") → REFUSED ⚠️ Soak: Enter A Whole Number From 0 To 3,650 · stored (not saved)
+Add An Animal · a_care_soak · "🐍" (box: "🐍") → REFUSED ⚠️ Soak: Enter A Whole Number · stored (not saved)
+Add An Animal · a_care_soak · "   " (box: "   ") → SAVED · toast ✅ Added Tst91 · stored (not saved)
+Add An Animal · a_care_soak · "12/26" (box: "12/26") → REFUSED ⚠️ Soak: Enter A Whole Number · stored (not saved)
+Add An Animal · a_care_soak · "4\n5" (box: "45") → SAVED · toast ✅ Added Tst93 · stored 45
+Add An Animal · a_care_soak · "0x10" (box: "0x10") → REFUSED ⚠️ Soak: Enter A Whole Number · stored (not saved)
+Add An Animal · a_care_soak · "1e3" (box: "1e3") → REFUSED ⚠️ Soak: Enter A Whole Number · stored (not saved)
+Add An Animal · a_care_soak · "1 5" (box: "1 5") → REFUSED ⚠️ Soak: Enter A Whole Number · stored (not saved)
+Add An Animal · a_own_e0 · "abc" (box: "abc") → REFUSED ⚠️ Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_own_e0 · "75g" (box: "75g") → REFUSED ⚠️ Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_own_e0 · "1,5" (box: "1,5") → REFUSED ⚠️ Every: Use A Period For Decimals (3.5) · stored (not saved)
+Add An Animal · a_own_e0 · "½" (box: "½") → REFUSED ⚠️ Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_own_e0 · "-3" (box: "-3") → REFUSED ⚠️ Every: Enter A Whole Number From 1 To 3,650 · stored (not saved)
+Add An Animal · a_own_e0 · "0" (box: "0") → REFUSED ⚠️ Every: Enter A Whole Number From 1 To 3,650 · stored (not saved)
+Add An Animal · a_own_e0 · "99999999" (box: "99999999") → REFUSED ⚠️ Every: Enter A Whole Number From 1 To 3,650 · stored (not saved)
+Add An Animal · a_own_e0 · "🐍" (box: "🐍") → REFUSED ⚠️ Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_own_e0 · "   " (box: "   ") → REFUSED ⚠️ Outdoor Time: Enter Every How Many Days · stored (not saved)
+Add An Animal · a_own_e0 · "12/26" (box: "12/26") → REFUSED ⚠️ Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_own_e0 · "4\n5" (box: "45") → SAVED · toast ✅ Added Tst107 · stored 45
+Add An Animal · a_own_e0 · "0x10" (box: "0x10") → REFUSED ⚠️ Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_own_e0 · "1e3" (box: "1e3") → REFUSED ⚠️ Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_own_e0 · "1 5" (box: "1 5") → REFUSED ⚠️ Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_own_n0 · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Added Tst111 · stored "🐍🦎"
+Add An Animal · a_own_n0 · "   " (box: "   ") → REFUSED ⚠️ Your Own Item: Give It A Name (Or Clear Every) · stored (not saved)
+Add An Animal · a_own_n0 · "line1\nline2" (box: "line1line2") → SAVED · toast ✅ Added Tst113 · stored "Line1line2"
+Add An Animal · a_own_n0 · "<b>x</b>" (box: "<b>x</b>") → SAVED · toast ✅ Added Tst114 · stored "<b>x</B>"
+Add An Animal · a_own_n0 · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → SAVED · toast ✅ Added Tst115 · stored "Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+Add An Animal · a_t_tDay_0 · "abc" (box: "abc") → REFUSED ⚠️ Day Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_tDay_0 · "75g" (box: "75g") → REFUSED ⚠️ Day Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_tDay_0 · "1,5" (box: "1,5") → REFUSED ⚠️ Day Temp Min: Use A Period For Decimals (3.5) · stored (not saved)
+Add An Animal · a_t_tDay_0 · "½" (box: "½") → REFUSED ⚠️ Day Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_tDay_0 · "-3" (box: "-3") → SAVED · toast ✅ Added Tst120 · stored [-3,90]
+Add An Animal · a_t_tDay_0 · "0" (box: "0") → SAVED · toast ✅ Added Tst121 · stored [0,90]
+Add An Animal · a_t_tDay_0 · "99999999" (box: "99999999") → REFUSED ⚠️ Day Temp Min: Enter A Number From -40 To 150 · stored (not saved)
+Add An Animal · a_t_tDay_0 · "🐍" (box: "🐍") → REFUSED ⚠️ Day Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_tDay_0 · "   " (box: "   ") → REFUSED ⚠️ Day Temp: Enter Both Min And Max (Or Clear Both) · stored (not saved)
+Add An Animal · a_t_tDay_0 · "12/26" (box: "12/26") → REFUSED ⚠️ Day Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_tDay_0 · "4\n5" (box: "45") → SAVED · toast ✅ Added Tst126 · stored [45,90]
+Add An Animal · a_t_tDay_0 · "0x10" (box: "0x10") → REFUSED ⚠️ Day Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_tDay_0 · "1e3" (box: "1e3") → REFUSED ⚠️ Day Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_tDay_0 · "1 5" (box: "1 5") → REFUSED ⚠️ Day Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_rhDay_1 · "abc" (box: "abc") → REFUSED ⚠️ Day Humidity Max: Enter A Number · stored (not saved)
+Add An Animal · a_t_rhDay_1 · "75g" (box: "75g") → REFUSED ⚠️ Day Humidity Max: Enter A Number · stored (not saved)
+Add An Animal · a_t_rhDay_1 · "1,5" (box: "1,5") → REFUSED ⚠️ Day Humidity Max: Use A Period For Decimals (3.5) · stored (not saved)
+Add An Animal · a_t_rhDay_1 · "½" (box: "½") → REFUSED ⚠️ Day Humidity Max: Enter A Number · stored (not saved)
+Add An Animal · a_t_rhDay_1 · "-3" (box: "-3") → REFUSED ⚠️ Day Humidity Max: Enter A Number From 0 To 100 · stored (not saved)
+Add An Animal · a_t_rhDay_1 · "0" (box: "0") → REFUSED ⚠️ Day Humidity: Min Is More Than Max · stored (not saved)
+Add An Animal · a_t_rhDay_1 · "99999999" (box: "99999999") → REFUSED ⚠️ Day Humidity Max: Enter A Number From 0 To 100 · stored (not saved)
+Add An Animal · a_t_rhDay_1 · "🐍" (box: "🐍") → REFUSED ⚠️ Day Humidity Max: Enter A Number · stored (not saved)
+Add An Animal · a_t_rhDay_1 · "   " (box: "   ") → REFUSED ⚠️ Day Humidity: Enter Both Min And Max (Or Clear Both) · stored (not saved)
+Add An Animal · a_t_rhDay_1 · "12/26" (box: "12/26") → REFUSED ⚠️ Day Humidity Max: Enter A Number · stored (not saved)
+Add An Animal · a_t_rhDay_1 · "4\n5" (box: "45") → REFUSED ⚠️ Day Humidity: Min Is More Than Max · stored (not saved)
+Add An Animal · a_t_rhDay_1 · "0x10" (box: "0x10") → REFUSED ⚠️ Day Humidity Max: Enter A Number · stored (not saved)
+Add An Animal · a_t_rhDay_1 · "1e3" (box: "1e3") → REFUSED ⚠️ Day Humidity Max: Enter A Number · stored (not saved)
+Add An Animal · a_t_rhDay_1 · "1 5" (box: "1 5") → REFUSED ⚠️ Day Humidity Max: Enter A Number · stored (not saved)
+Add An Animal · a_t_bask_0 · "abc" (box: "abc") → REFUSED ⚠️ Basking Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_bask_0 · "75g" (box: "75g") → REFUSED ⚠️ Basking Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_bask_0 · "1,5" (box: "1,5") → REFUSED ⚠️ Basking Temp Min: Use A Period For Decimals (3.5) · stored (not saved)
+Add An Animal · a_t_bask_0 · "½" (box: "½") → REFUSED ⚠️ Basking Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_bask_0 · "-3" (box: "-3") → SAVED · toast ✅ Added Tst148 · stored [-3,95]
+Add An Animal · a_t_bask_0 · "0" (box: "0") → SAVED · toast ✅ Added Tst149 · stored [0,95]
+Add An Animal · a_t_bask_0 · "99999999" (box: "99999999") → REFUSED ⚠️ Basking Temp Min: Enter A Number From -40 To 150 · stored (not saved)
+Add An Animal · a_t_bask_0 · "🐍" (box: "🐍") → REFUSED ⚠️ Basking Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_bask_0 · "   " (box: "   ") → REFUSED ⚠️ Basking Temp: Enter Both Min And Max (Or Clear Both) · stored (not saved)
+Add An Animal · a_t_bask_0 · "12/26" (box: "12/26") → REFUSED ⚠️ Basking Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_bask_0 · "4\n5" (box: "45") → SAVED · toast ✅ Added Tst154 · stored [45,95]
+Add An Animal · a_t_bask_0 · "0x10" (box: "0x10") → REFUSED ⚠️ Basking Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_bask_0 · "1e3" (box: "1e3") → REFUSED ⚠️ Basking Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_bask_0 · "1 5" (box: "1 5") → REFUSED ⚠️ Basking Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_water_0 · "abc" (box: "abc") → REFUSED ⚠️ Water Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_water_0 · "75g" (box: "75g") → REFUSED ⚠️ Water Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_water_0 · "1,5" (box: "1,5") → REFUSED ⚠️ Water Temp Min: Use A Period For Decimals (3.5) · stored (not saved)
+Add An Animal · a_t_water_0 · "½" (box: "½") → REFUSED ⚠️ Water Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_water_0 · "-3" (box: "-3") → SAVED · toast ✅ Added Tst162 · stored [-3,80]
+Add An Animal · a_t_water_0 · "0" (box: "0") → SAVED · toast ✅ Added Tst163 · stored [0,80]
+Add An Animal · a_t_water_0 · "99999999" (box: "99999999") → REFUSED ⚠️ Water Temp Min: Enter A Number From -40 To 150 · stored (not saved)
+Add An Animal · a_t_water_0 · "🐍" (box: "🐍") → REFUSED ⚠️ Water Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_water_0 · "   " (box: "   ") → REFUSED ⚠️ Water Temp: Enter Both Min And Max (Or Clear Both) · stored (not saved)
+Add An Animal · a_t_water_0 · "12/26" (box: "12/26") → REFUSED ⚠️ Water Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_water_0 · "4\n5" (box: "45") → SAVED · toast ✅ Added Tst168 · stored [45,80]
+Add An Animal · a_t_water_0 · "0x10" (box: "0x10") → REFUSED ⚠️ Water Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_water_0 · "1e3" (box: "1e3") → REFUSED ⚠️ Water Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_t_water_0 · "1 5" (box: "1 5") → REFUSED ⚠️ Water Temp Min: Enter A Number · stored (not saved)
+Add An Animal · a_pp_0 · "abc" (box: "abc") → REFUSED ⚠️ Prey Size Min: Enter A Number · stored (not saved)
+Add An Animal · a_pp_0 · "75g" (box: "75g") → REFUSED ⚠️ Prey Size Min: Enter A Number · stored (not saved)
+Add An Animal · a_pp_0 · "1,5" (box: "1,5") → REFUSED ⚠️ Prey Size Min: Use A Period For Decimals (3.5) · stored (not saved)
+Add An Animal · a_pp_0 · "½" (box: "½") → REFUSED ⚠️ Prey Size Min: Enter A Number · stored (not saved)
+Add An Animal · a_pp_0 · "-3" (box: "-3") → REFUSED ⚠️ Prey Size Min: Enter A Number From 0.1 To 40 · stored (not saved)
+Add An Animal · a_pp_0 · "0" (box: "0") → REFUSED ⚠️ Prey Size Min: Enter A Number From 0.1 To 40 · stored (not saved)
+Add An Animal · a_pp_0 · "99999999" (box: "99999999") → REFUSED ⚠️ Prey Size Min: Enter A Number From 0.1 To 40 · stored (not saved)
+Add An Animal · a_pp_0 · "🐍" (box: "🐍") → REFUSED ⚠️ Prey Size Min: Enter A Number · stored (not saved)
+Add An Animal · a_pp_0 · "   " (box: "   ") → REFUSED ⚠️ Prey Size: Enter Both Min And Max (Or Clear Both) · stored (not saved)
+Add An Animal · a_pp_0 · "12/26" (box: "12/26") → REFUSED ⚠️ Prey Size Min: Enter A Number · stored (not saved)
+Add An Animal · a_pp_0 · "4\n5" (box: "45") → REFUSED ⚠️ Prey Size Min: Enter A Number From 0.1 To 40 · stored (not saved)
+Add An Animal · a_pp_0 · "0x10" (box: "0x10") → REFUSED ⚠️ Prey Size Min: Enter A Number · stored (not saved)
+Add An Animal · a_pp_0 · "1e3" (box: "1e3") → REFUSED ⚠️ Prey Size Min: Enter A Number · stored (not saved)
+Add An Animal · a_pp_0 · "1 5" (box: "1 5") → REFUSED ⚠️ Prey Size Min: Enter A Number · stored (not saved)
+Add An Animal · a_gevery0 · "abc" (box: "abc") → REFUSED ⚠️ Replace Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_gevery0 · "75g" (box: "75g") → REFUSED ⚠️ Replace Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_gevery0 · "1,5" (box: "1,5") → REFUSED ⚠️ Replace Every: Use A Period For Decimals (3.5) · stored (not saved)
+Add An Animal · a_gevery0 · "½" (box: "½") → REFUSED ⚠️ Replace Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_gevery0 · "-3" (box: "-3") → REFUSED ⚠️ Replace Every: Enter A Whole Number From 0 To 3,650 · stored (not saved)
+Add An Animal · a_gevery0 · "0" (box: "0") → SAVED · toast ✅ Added Tst191 · stored 0
+Add An Animal · a_gevery0 · "99999999" (box: "99999999") → REFUSED ⚠️ Replace Every: Enter A Whole Number From 0 To 3,650 · stored (not saved)
+Add An Animal · a_gevery0 · "🐍" (box: "🐍") → REFUSED ⚠️ Replace Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_gevery0 · "   " (box: "   ") → SAVED · toast ✅ Added Tst194 · stored 0
+Add An Animal · a_gevery0 · "12/26" (box: "12/26") → REFUSED ⚠️ Replace Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_gevery0 · "4\n5" (box: "45") → SAVED · toast ✅ Added Tst196 · stored 45
+Add An Animal · a_gevery0 · "0x10" (box: "0x10") → REFUSED ⚠️ Replace Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_gevery0 · "1e3" (box: "1e3") → REFUSED ⚠️ Replace Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_gevery0 · "1 5" (box: "1 5") → REFUSED ⚠️ Replace Every: Enter A Whole Number · stored (not saved)
+Add An Animal · a_gear0 · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Added Tst200 · stored "🐍🦎"
+Add An Animal · a_gear0 · "   " (box: "   ") → SAVED · toast ✅ Added Tst201 · stored (not saved)
+Add An Animal · a_gear0 · "line1\nline2" (box: "line1line2") → SAVED · toast ✅ Added Tst202 · stored "Line1line2"
+Add An Animal · a_gear0 · "<b>x</b>" (box: "<b>x</b>") → SAVED · toast ✅ Added Tst203 · stored "<b>x</B>"
+Add An Animal · a_gear0 · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ Gear: A Name Can Be Up To 60 Characters · stored (not saved)
+Add An Animal · a_qdays · "abc" (box: "abc") → REFUSED ⚠️ Quarantine Days: Enter A Whole Number · stored (not saved)
+Add An Animal · a_qdays · "75g" (box: "75g") → REFUSED ⚠️ Quarantine Days: Enter A Whole Number · stored (not saved)
+Add An Animal · a_qdays · "1,5" (box: "1,5") → REFUSED ⚠️ Quarantine Days: Use A Period For Decimals (3.5) · stored (not saved)
+Add An Animal · a_qdays · "½" (box: "½") → REFUSED ⚠️ Quarantine Days: Enter A Whole Number · stored (not saved)
+Add An Animal · a_qdays · "-3" (box: "-3") → REFUSED ⚠️ Quarantine Days: Enter A Whole Number From 1 To 3,650 · stored (not saved)
+Add An Animal · a_qdays · "0" (box: "0") → REFUSED ⚠️ Quarantine Days: Enter A Whole Number From 1 To 3,650 · stored (not saved)
+Add An Animal · a_qdays · "99999999" (box: "99999999") → REFUSED ⚠️ Quarantine Days: Enter A Whole Number From 1 To 3,650 · stored (not saved)
+Add An Animal · a_qdays · "🐍" (box: "🐍") → REFUSED ⚠️ Quarantine Days: Enter A Whole Number · stored (not saved)
+Add An Animal · a_qdays · "   " (box: "   ") → SAVED · toast ✅ Added Tst213 · stored ""
+Add An Animal · a_qdays · "12/26" (box: "12/26") → REFUSED ⚠️ Quarantine Days: Enter A Whole Number · stored (not saved)
+Add An Animal · a_qdays · "4\n5" (box: "45") → SAVED · toast ✅ Added Tst215 · stored 45
+Add An Animal · a_qdays · "0x10" (box: "0x10") → REFUSED ⚠️ Quarantine Days: Enter A Whole Number · stored (not saved)
+Add An Animal · a_qdays · "1e3" (box: "1e3") → REFUSED ⚠️ Quarantine Days: Enter A Whole Number · stored (not saved)
+Add An Animal · a_qdays · "1 5" (box: "1 5") → REFUSED ⚠️ Quarantine Days: Enter A Whole Number · stored (not saved)
+Add An Animal · a_qsince · "12/26" (box: "") → SAVED · toast ✅ Added Tst219 · stored ""
+Add An Animal · a_qsince · "2026-02-30" (box: "") → SAVED · toast ✅ Added Tst220 · stored ""
+Add An Animal · a_qsince · "2099-01-01" (box: "2099-01-01") → REFUSED ⚠️ Quarantine Since: Pick A Past Date · stored (not saved)
+Add An Animal · a_qsince · "1900-01-01" (box: "1900-01-01") → REFUSED ⚠️ Quarantine Since: Pick A Past Date · stored (not saved)
+Add An Animal · a_qsince · "2026-12-20" (box: "2026-12-20") → SAVED · toast ✅ Added Tst223 · stored "2026-12-20"
+Edit Animal (Rex) · a_feed · "abc" (box: "abc") → REFUSED ⚠️ Feeds Every: Enter A Whole Number · stored (not saved)
+Edit Animal (Rex) · a_feed · "75g" (box: "75g") → REFUSED ⚠️ Feeds Every: Enter A Whole Number · stored (not saved)
+Edit Animal (Rex) · a_feed · "1,5" (box: "1,5") → REFUSED ⚠️ Feeds Every: Use A Period For Decimals (3.5) · stored (not saved)
+Edit Animal (Rex) · a_feed · "½" (box: "½") → REFUSED ⚠️ Feeds Every: Enter A Whole Number · stored (not saved)
+Edit Animal (Rex) · a_feed · "-3" (box: "-3") → REFUSED ⚠️ Feeds Every: Enter A Whole Number From 0 To 3,650 · stored (not saved)
+Edit Animal (Rex) · a_feed · "0" (box: "0") → SAVED · toast ✅ Saved Rex · stored ""
+Edit Animal (Rex) · a_feed · "99999999" (box: "99999999") → REFUSED ⚠️ Feeds Every: Enter A Whole Number From 0 To 3,650 · stored (not saved)
+Edit Animal (Rex) · a_feed · "🐍" (box: "🐍") → REFUSED ⚠️ Feeds Every: Enter A Whole Number · stored (not saved)
+Edit Animal (Rex) · a_feed · "   " (box: "   ") → SAVED · toast No Changes · stored (not saved)
+Edit Animal (Rex) · a_feed · "12/26" (box: "12/26") → REFUSED ⚠️ Feeds Every: Enter A Whole Number · stored (not saved)
+Edit Animal (Rex) · a_feed · "4\n5" (box: "45") → SAVED · toast ✅ Saved Rex · stored 45
+Edit Animal (Rex) · a_feed · "0x10" (box: "0x10") → REFUSED ⚠️ Feeds Every: Enter A Whole Number · stored (not saved)
+Edit Animal (Rex) · a_feed · "1e3" (box: "1e3") → REFUSED ⚠️ Feeds Every: Enter A Whole Number · stored (not saved)
+Edit Animal (Rex) · a_feed · "1 5" (box: "1 5") → REFUSED ⚠️ Feeds Every: Enter A Whole Number · stored (not saved)
+Edit Animal (Rex) · a_name · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Saved 🐍🦎 · stored "🐍🦎"
+Edit Animal (Rex) · a_name · "   " (box: "   ") → REFUSED ⚠️ Name: Give The Animal A Name · stored (not saved)
+Edit Animal (Rex) · a_name · "line1\nline2" (box: "line1line2") → SAVED · toast ✅ Saved Line1line2 · stored "Line1line2"
+Edit Animal (Rex) · a_name · "<b>x</b>" (box: "<b>x</b>") → SAVED · toast ✅ Saved <b>x</B> · stored "<b>x</B>"
+Edit Animal (Rex) · a_name · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ Name Can Be Up To 60 Characters · stored (not saved)
+Edit Animal (Rex) · a_notes · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Saved Rex · stored "🐍🦎"
+Edit Animal (Rex) · a_notes · "   " (box: "   ") → SAVED · stored ""
+Edit Animal (Rex) · a_notes · "line1\nline2" (box: "line1\nline2") → SAVED · stored "line1\nline2"
+Edit Animal (Rex) · a_notes · "<b>x</b>" (box: "<b>x</b>") → SAVED · stored "<b>x</b>"
+Edit Animal (Rex) · a_notes · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ Notes Can Be Up To 2,000 Characters · stored (not saved)
+Edit Animal (Rex) · a_acq · "12/26" (box: "") → SAVED · toast ✅ Saved Rex · stored ""
+Edit Animal (Rex) · a_acq · "2026-02-30" (box: "") → SAVED · toast No Changes · stored (not saved)
+Edit Animal (Rex) · a_acq · "2099-01-01" (box: "2099-01-01") → REFUSED ⚠️ Acquired: Pick A Past Date · stored (not saved)
+Edit Animal (Rex) · a_acq · "1900-01-01" (box: "1900-01-01") → REFUSED ⚠️ Acquired: Pick A Past Date · stored (not saved)
+Edit Animal (Rex) · a_acq · "2026-12-20" (box: "2026-12-20") → SAVED · toast ✅ Saved Rex · stored "2026-12-20"
+Edit Animal (Rex) · a_t_tNight_0 · "abc" (box: "abc") → REFUSED ⚠️ Night Temp Min: Enter A Number · stored (not saved)
+Edit Animal (Rex) · a_t_tNight_0 · "75g" (box: "75g") → REFUSED ⚠️ Night Temp Min: Enter A Number · stored (not saved)
+Edit Animal (Rex) · a_t_tNight_0 · "1,5" (box: "1,5") → REFUSED ⚠️ Night Temp Min: Use A Period For Decimals (3.5) · stored (not saved)
+Edit Animal (Rex) · a_t_tNight_0 · "½" (box: "½") → REFUSED ⚠️ Night Temp Min: Enter A Number · stored (not saved)
+Edit Animal (Rex) · a_t_tNight_0 · "-3" (box: "-3") → SAVED · toast ✅ Saved Rex · stored [-3,80]
+Edit Animal (Rex) · a_t_tNight_0 · "0" (box: "0") → SAVED · stored [0,80]
+Edit Animal (Rex) · a_t_tNight_0 · "99999999" (box: "99999999") → REFUSED ⚠️ Night Temp Min: Enter A Number From -40 To 150 · stored (not saved)
+Edit Animal (Rex) · a_t_tNight_0 · "🐍" (box: "🐍") → REFUSED ⚠️ Night Temp Min: Enter A Number · stored (not saved)
+Edit Animal (Rex) · a_t_tNight_0 · "   " (box: "   ") → REFUSED ⚠️ Night Temp: Enter Both Min And Max (Or Clear Both) · stored (not saved)
+Edit Animal (Rex) · a_t_tNight_0 · "12/26" (box: "12/26") → REFUSED ⚠️ Night Temp Min: Enter A Number · stored (not saved)
+Edit Animal (Rex) · a_t_tNight_0 · "4\n5" (box: "45") → SAVED · stored [45,80]
+Edit Animal (Rex) · a_t_tNight_0 · "0x10" (box: "0x10") → REFUSED ⚠️ Night Temp Min: Enter A Number · stored (not saved)
+Edit Animal (Rex) · a_t_tNight_0 · "1e3" (box: "1e3") → REFUSED ⚠️ Night Temp Min: Enter A Number · stored (not saved)
+Edit Animal (Rex) · a_t_tNight_0 · "1 5" (box: "1 5") → REFUSED ⚠️ Night Temp Min: Enter A Number · stored (not saved)
+Log feed · f_preyg · "abc" (box: "abc") → REFUSED ⚠️ Prey Weight: Enter A Number · stored (not saved)
+Log feed · f_preyg · "75g" (box: "75g") → REFUSED ⚠️ Prey Weight: Enter A Number · stored (not saved)
+Log feed · f_preyg · "1,5" (box: "1,5") → REFUSED ⚠️ Prey Weight: Use A Period For Decimals (3.5) · stored (not saved)
+Log feed · f_preyg · "½" (box: "½") → REFUSED ⚠️ Prey Weight: Enter A Number · stored (not saved)
+Log feed · f_preyg · "-3" (box: "-3") → REFUSED ⚠️ Prey Weight: Can't Be Negative · stored (not saved)
+Log feed · f_preyg · "0" (box: "0") → REFUSED ⚠️ Prey Weight: Enter A Number From 0.01 To 100,000 · stored (not saved)
+Log feed · f_preyg · "99999999" (box: "99999999") → REFUSED ⚠️ Prey Weight: Enter A Number From 0.01 To 100,000 · stored (not saved)
+Log feed · f_preyg · "🐍" (box: "🐍") → REFUSED ⚠️ Prey Weight: Enter A Number · stored (not saved)
+Log feed · f_preyg · "   " (box: "   ") → SAVED · toast ✅ Logged: Rex Fed · Small Rat Taken From The Freezer · stored (not saved)
+Log feed · f_preyg · "12/26" (box: "12/26") → REFUSED ⚠️ Prey Weight: Enter A Number · stored (not saved)
+Log feed · f_preyg · "4\n5" (box: "45") → SAVED · stored 45
+Log feed · f_preyg · "0x10" (box: "0x10") → REFUSED ⚠️ Prey Weight: Enter A Number · stored (not saved)
+Log feed · f_preyg · "1e3" (box: "1e3") → REFUSED ⚠️ Prey Weight: Enter A Number · stored (not saved)
+Log feed · f_preyg · "1 5" (box: "1 5") → REFUSED ⚠️ Prey Weight: Enter A Number · stored (not saved)
+Log feed · f_prey · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Logged: Rex Fed · Small Rat Taken From The Freezer · stored "🐍🦎"
+Log feed · f_prey · "   " (box: "   ") → SAVED · stored (not saved)
+Log feed · f_prey · "line1\nline2" (box: "line1line2") → SAVED · stored "Line1line2"
+Log feed · f_prey · "<b>x</b>" (box: "<b>x</b>") → SAVED · stored "<b>x</B>"
+Log feed · f_prey · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ Prey Can Be Up To 80 Characters · stored (not saved)
+Log feed · f_date · "12/26" (box: "") → SAVED · toast ✅ Logged: Rex Fed · Small Rat Taken From The Freezer · stored "2026-12-24"
+Log feed · f_date · "2026-02-30" (box: "") → SAVED · stored "2026-12-24"
+Log feed · f_date · "2099-01-01" (box: "2099-01-01") → REFUSED ⚠️ Date: Can't Be In The Future · stored (not saved)
+Log feed · f_date · "1900-01-01" (box: "1900-01-01") → REFUSED ⚠️ Date: Pick A Real Date · stored (not saved)
+Log feed · f_date · "2026-12-20" (box: "2026-12-20") → SAVED · stored "2026-12-20"
+Log feed · f_note · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Logged: Rex Fed · Small Rat Taken From The Freezer · stored "🐍🦎"
+Log feed · f_note · "   " (box: "   ") → SAVED · stored (not saved)
+Log feed · f_note · "line1\nline2" (box: "line1\nline2") → SAVED · stored "line1\nline2"
+Log feed · f_note · "<b>x</b>" (box: "<b>x</b>") → SAVED · stored "<b>x</b>"
+Log feed · f_note · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ Note Can Be Up To 2,000 Characters · stored (not saved)
+Log feed · f_cnt · "abc" (box: "abc") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Log feed · f_cnt · "75g" (box: "75g") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Log feed · f_cnt · "1,5" (box: "1,5") → REFUSED ⚠️ How Many: Use A Period For Decimals (3.5) · stored (not saved)
+Log feed · f_cnt · "½" (box: "½") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Log feed · f_cnt · "-3" (box: "-3") → REFUSED ⚠️ How Many: Can't Be Negative · stored (not saved)
+Log feed · f_cnt · "0" (box: "0") → REFUSED ⚠️ How Many: Enter A Whole Number From 1 To 100,000 · stored (not saved)
+Log feed · f_cnt · "99999999" (box: "99999999") → REFUSED ⚠️ How Many: Enter A Whole Number From 1 To 100,000 · stored (not saved)
+Log feed · f_cnt · "🐍" (box: "🐍") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Log feed · f_cnt · "   " (box: "   ") → SAVED · toast ✅ Logged: Ruby Fed · stored (not saved)
+Log feed · f_cnt · "12/26" (box: "12/26") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Log feed · f_cnt · "4\n5" (box: "45") → SAVED · stored 45
+Log feed · f_cnt · "0x10" (box: "0x10") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Log feed · f_cnt · "1e3" (box: "1e3") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Log feed · f_cnt · "1 5" (box: "1 5") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Log weight · f_g · "abc" (box: "abc") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Log weight · f_g · "75g" (box: "75g") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Log weight · f_g · "1,5" (box: "1,5") → REFUSED ⚠️ Weight: Use A Period For Decimals (3.5) · stored (not saved)
+Log weight · f_g · "½" (box: "½") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Log weight · f_g · "-3" (box: "-3") → REFUSED ⚠️ Weight: Can't Be Negative · stored (not saved)
+Log weight · f_g · "0" (box: "0") → REFUSED ⚠️ Weight: Enter A Number From 0.01 To 100,000 · stored (not saved)
+Log weight · f_g · "99999999" (box: "99999999") → REFUSED ⚠️ Weight: Enter A Number From 0.01 To 100,000 · stored (not saved)
+Log weight · f_g · "🐍" (box: "🐍") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Log weight · f_g · "   " (box: "   ") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Log weight · f_g · "12/26" (box: "12/26") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Log weight · f_g · "4\n5" (box: "45") → SAVED · toast ✅ Logged: Rex Weighed 45 g (1.59 oz) · stored 45
+Log weight · f_g · "0x10" (box: "0x10") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Log weight · f_g · "1e3" (box: "1e3") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Log weight · f_g · "1 5" (box: "1 5") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Log weight · f_len · "abc" (box: "abc") → REFUSED ⚠️ Length: Enter A Number · stored (not saved)
+Log weight · f_len · "75g" (box: "75g") → REFUSED ⚠️ Length: Enter A Number · stored (not saved)
+Log weight · f_len · "1,5" (box: "1,5") → REFUSED ⚠️ Length: Use A Period For Decimals (3.5) · stored (not saved)
+Log weight · f_len · "½" (box: "½") → REFUSED ⚠️ Length: Enter A Number · stored (not saved)
+Log weight · f_len · "-3" (box: "-3") → REFUSED ⚠️ Length: Enter A Number From 0.1 To 600 · stored (not saved)
+Log weight · f_len · "0" (box: "0") → REFUSED ⚠️ Length: Enter A Number From 0.1 To 600 · stored (not saved)
+Log weight · f_len · "99999999" (box: "99999999") → REFUSED ⚠️ Length: Enter A Number From 0.1 To 600 · stored (not saved)
+Log weight · f_len · "🐍" (box: "🐍") → REFUSED ⚠️ Length: Enter A Number · stored (not saved)
+Log weight · f_len · "   " (box: "   ") → SAVED · toast ✅ Logged: Rex Weighed 1600 g (56.4 oz) · stored (not saved)
+Log weight · f_len · "12/26" (box: "12/26") → REFUSED ⚠️ Length: Enter A Number · stored (not saved)
+Log weight · f_len · "4\n5" (box: "45") → SAVED · stored 45
+Log weight · f_len · "0x10" (box: "0x10") → REFUSED ⚠️ Length: Enter A Number · stored (not saved)
+Log weight · f_len · "1e3" (box: "1e3") → REFUSED ⚠️ Length: Enter A Number · stored (not saved)
+Log weight · f_len · "1 5" (box: "1 5") → REFUSED ⚠️ Length: Enter A Number · stored (not saved)
+Log reading · f_tf · "abc" (box: "abc") → REFUSED ⚠️ Temp: Enter A Number · stored (not saved)
+Log reading · f_tf · "75g" (box: "75g") → REFUSED ⚠️ Temp: Enter A Number · stored (not saved)
+Log reading · f_tf · "1,5" (box: "1,5") → REFUSED ⚠️ Temp: Use A Period For Decimals (3.5) · stored (not saved)
+Log reading · f_tf · "½" (box: "½") → REFUSED ⚠️ Temp: Enter A Number · stored (not saved)
+Log reading · f_tf · "-3" (box: "-3") → SAVED · toast ✅ Logged: Rex -3°F · stored -3
+Log reading · f_tf · "0" (box: "0") → SAVED · toast ✅ Logged: Rex 0°F · stored 0
+Log reading · f_tf · "99999999" (box: "99999999") → REFUSED ⚠️ Temp: Enter A Number From -40 To 150 · stored (not saved)
+Log reading · f_tf · "🐍" (box: "🐍") → REFUSED ⚠️ Temp: Enter A Number · stored (not saved)
+Log reading · f_tf · "   " (box: "   ") → REFUSED ⚠️ Enter The Humidity, The Temperature, Or Both · stored (not saved)
+Log reading · f_tf · "12/26" (box: "12/26") → REFUSED ⚠️ Temp: Enter A Number · stored (not saved)
+Log reading · f_tf · "4\n5" (box: "45") → SAVED · toast ✅ Logged: Rex 45°F · stored 45
+Log reading · f_tf · "0x10" (box: "0x10") → REFUSED ⚠️ Temp: Enter A Number · stored (not saved)
+Log reading · f_tf · "1e3" (box: "1e3") → REFUSED ⚠️ Temp: Enter A Number · stored (not saved)
+Log reading · f_tf · "1 5" (box: "1 5") → REFUSED ⚠️ Temp: Enter A Number · stored (not saved)
+Log reading · f_rh · "abc" (box: "abc") → REFUSED ⚠️ Humidity: Enter A Number · stored (not saved)
+Log reading · f_rh · "75g" (box: "75g") → REFUSED ⚠️ Humidity: Enter A Number · stored (not saved)
+Log reading · f_rh · "1,5" (box: "1,5") → REFUSED ⚠️ Humidity: Use A Period For Decimals (3.5) · stored (not saved)
+Log reading · f_rh · "½" (box: "½") → REFUSED ⚠️ Humidity: Enter A Number · stored (not saved)
+Log reading · f_rh · "-3" (box: "-3") → REFUSED ⚠️ Humidity: Enter A Number From 0 To 100 · stored (not saved)
+Log reading · f_rh · "0" (box: "0") → SAVED · toast ✅ Logged: Rex 0% Humidity · stored 0
+Log reading · f_rh · "99999999" (box: "99999999") → REFUSED ⚠️ Humidity: Enter A Number From 0 To 100 · stored (not saved)
+Log reading · f_rh · "🐍" (box: "🐍") → REFUSED ⚠️ Humidity: Enter A Number · stored (not saved)
+Log reading · f_rh · "   " (box: "   ") → REFUSED ⚠️ Enter The Humidity, The Temperature, Or Both · stored (not saved)
+Log reading · f_rh · "12/26" (box: "12/26") → REFUSED ⚠️ Humidity: Enter A Number · stored (not saved)
+Log reading · f_rh · "4\n5" (box: "45") → SAVED · toast ✅ Logged: Rex 45% Humidity · stored 45
+Log reading · f_rh · "0x10" (box: "0x10") → REFUSED ⚠️ Humidity: Enter A Number · stored (not saved)
+Log reading · f_rh · "1e3" (box: "1e3") → REFUSED ⚠️ Humidity: Enter A Number · stored (not saved)
+Log reading · f_rh · "1 5" (box: "1 5") → REFUSED ⚠️ Humidity: Enter A Number · stored (not saved)
+Log med · f_dose · "abc" (box: "abc") → REFUSED ⚠️ Dose: Enter A Number · stored (not saved)
+Log med · f_dose · "75g" (box: "75g") → REFUSED ⚠️ Dose: Enter A Number · stored (not saved)
+Log med · f_dose · "1,5" (box: "1,5") → REFUSED ⚠️ Dose: Use A Period For Decimals (3.5) · stored (not saved)
+Log med · f_dose · "½" (box: "½") → REFUSED ⚠️ Dose: Enter A Number · stored (not saved)
+Log med · f_dose · "-3" (box: "-3") → REFUSED ⚠️ Dose: Enter A Number From 0.001 To 1,000 · stored (not saved)
+Log med · f_dose · "0" (box: "0") → REFUSED ⚠️ Dose: Enter A Number From 0.001 To 1,000 · stored (not saved)
+Log med · f_dose · "99999999" (box: "99999999") → REFUSED ⚠️ Dose: Enter A Number From 0.001 To 1,000 · stored (not saved)
+Log med · f_dose · "🐍" (box: "🐍") → REFUSED ⚠️ Dose: Enter A Number · stored (not saved)
+Log med · f_dose · "   " (box: "   ") → SAVED · toast ✅ Logged: Rex Medication · stored (not saved)
+Log med · f_dose · "12/26" (box: "12/26") → REFUSED ⚠️ Dose: Enter A Number · stored (not saved)
+Log med · f_dose · "4\n5" (box: "45") → SAVED · stored 45
+Log med · f_dose · "0x10" (box: "0x10") → REFUSED ⚠️ Dose: Enter A Number · stored (not saved)
+Log med · f_dose · "1e3" (box: "1e3") → REFUSED ⚠️ Dose: Enter A Number · stored (not saved)
+Log med · f_dose · "1 5" (box: "1 5") → REFUSED ⚠️ Dose: Enter A Number · stored (not saved)
+Log med · f_days · "abc" (box: "abc") → REFUSED ⚠️ Course: Enter A Whole Number · stored (not saved)
+Log med · f_days · "75g" (box: "75g") → REFUSED ⚠️ Course: Enter A Whole Number · stored (not saved)
+Log med · f_days · "1,5" (box: "1,5") → REFUSED ⚠️ Course: Use A Period For Decimals (3.5) · stored (not saved)
+Log med · f_days · "½" (box: "½") → REFUSED ⚠️ Course: Enter A Whole Number · stored (not saved)
+Log med · f_days · "-3" (box: "-3") → REFUSED ⚠️ Course: Enter A Whole Number From 1 To 365 · stored (not saved)
+Log med · f_days · "0" (box: "0") → REFUSED ⚠️ Course: Enter A Whole Number From 1 To 365 · stored (not saved)
+Log med · f_days · "99999999" (box: "99999999") → REFUSED ⚠️ Course: Enter A Whole Number From 1 To 365 · stored (not saved)
+Log med · f_days · "🐍" (box: "🐍") → REFUSED ⚠️ Course: Enter A Whole Number · stored (not saved)
+Log med · f_days · "   " (box: "   ") → SAVED · toast ✅ Logged: Rex Medication · stored (not saved)
+Log med · f_days · "12/26" (box: "12/26") → REFUSED ⚠️ Course: Enter A Whole Number · stored (not saved)
+Log med · f_days · "4\n5" (box: "45") → SAVED · stored 45
+Log med · f_days · "0x10" (box: "0x10") → REFUSED ⚠️ Course: Enter A Whole Number · stored (not saved)
+Log med · f_days · "1e3" (box: "1e3") → REFUSED ⚠️ Course: Enter A Whole Number · stored (not saved)
+Log med · f_days · "1 5" (box: "1 5") → REFUSED ⚠️ Course: Enter A Whole Number · stored (not saved)
+Log med · f_what · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Logged: Rex Medication · stored "🐍🦎"
+Log med · f_what · "   " (box: "   ") → REFUSED ⚠️ Medication: Enter Its Name · stored (not saved)
+Log med · f_what · "line1\nline2" (box: "line1line2") → SAVED · stored "line1line2"
+Log med · f_what · "<b>x</b>" (box: "<b>x</b>") → SAVED · stored "<b>x</b>"
+Log med · f_what · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ What Can Be Up To 120 Characters · stored (not saved)
+Log vet · f_para · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Logged: Rex Vet · Fecal: Positive · stored "🐍🦎"
+Log vet · f_para · "   " (box: "   ") → SAVED · stored (not saved)
+Log vet · f_para · "line1\nline2" (box: "line1line2") → SAVED · stored "Line1line2"
+Log vet · f_para · "<b>x</b>" (box: "<b>x</b>") → SAVED · stored "<b>x</B>"
+Log vet · f_para · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ Parasite Can Be Up To 120 Characters · stored (not saved)
+Log pair f_what: no field f_what
+Purchase · m_price · "abc" (box: "abc") → REFUSED ⚠️ Cost: Enter A Number · stored (not saved)
+Purchase · m_price · "75g" (box: "75g") → REFUSED ⚠️ Cost: Enter A Number · stored (not saved)
+Purchase · m_price · "1,5" (box: "1,5") → REFUSED ⚠️ Cost: Use A Period For Decimals (3.5) · stored (not saved)
+Purchase · m_price · "½" (box: "½") → REFUSED ⚠️ Cost: Enter A Number · stored (not saved)
+Purchase · m_price · "-3" (box: "-3") → REFUSED ⚠️ Cost: Can't Be Negative · stored (not saved)
+Purchase · m_price · "0" (box: "0") → SAVED · toast ✅ Purchase Logged: Hide $0 · stored 0
+Purchase · m_price · "99999999" (box: "99999999") → REFUSED ⚠️ Cost: Enter A Number · stored (not saved)
+Purchase · m_price · "🐍" (box: "🐍") → REFUSED ⚠️ Cost: Enter A Number · stored (not saved)
+Purchase · m_price · "   " (box: "   ") → REFUSED ⚠️ Cost: Enter A Number · stored (not saved)
+Purchase · m_price · "12/26" (box: "12/26") → REFUSED ⚠️ Cost: Enter A Number · stored (not saved)
+Purchase · m_price · "4\n5" (box: "45") → SAVED · toast ✅ Purchase Logged: Hide $45 · stored 45
+Purchase · m_price · "0x10" (box: "0x10") → REFUSED ⚠️ Cost: Enter A Number · stored (not saved)
+Purchase · m_price · "1e3" (box: "1e3") → REFUSED ⚠️ Cost: Enter A Number · stored (not saved)
+Purchase · m_price · "1 5" (box: "1 5") → REFUSED ⚠️ Cost: Enter A Number · stored (not saved)
+Purchase · m_count · "abc" (box: "abc") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Purchase · m_count · "75g" (box: "75g") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Purchase · m_count · "1,5" (box: "1,5") → REFUSED ⚠️ How Many: Use A Period For Decimals (3.5) · stored (not saved)
+Purchase · m_count · "½" (box: "½") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Purchase · m_count · "-3" (box: "-3") → REFUSED ⚠️ How Many: Can't Be Negative · stored (not saved)
+Purchase · m_count · "0" (box: "0") → REFUSED ⚠️ How Many: Enter A Whole Number From 1 To 1,000,000 · stored (not saved)
+Purchase · m_count · "99999999" (box: "99999999") → REFUSED ⚠️ How Many: Enter A Whole Number From 1 To 1,000,000 · stored (not saved)
+Purchase · m_count · "🐍" (box: "🐍") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Purchase · m_count · "   " (box: "   ") → SAVED · toast ✅ Purchase Logged: Hide $5 · stored (not saved)
+Purchase · m_count · "12/26" (box: "12/26") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Purchase · m_count · "4\n5" (box: "45") → SAVED · stored 45
+Purchase · m_count · "0x10" (box: "0x10") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Purchase · m_count · "1e3" (box: "1e3") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Purchase · m_count · "1 5" (box: "1 5") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Purchase · m_what · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Purchase Logged: 🐍🦎 $5 · stored "🐍🦎"
+Purchase · m_what · "   " (box: "   ") → REFUSED ⚠️ What: Enter What It Was · stored (not saved)
+Purchase · m_what · "line1\nline2" (box: "line1line2") → SAVED · toast ✅ Purchase Logged: Line1line2 $5 · stored "Line1line2"
+Purchase · m_what · "<b>x</b>" (box: "<b>x</b>") → SAVED · toast ✅ Purchase Logged: <b>x</B> $5 · stored "<b>x</B>"
+Purchase · m_what · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ What Can Be Up To 120 Characters · stored (not saved)
+Purchase · m_date · "12/26" (box: "") → SAVED · toast ✅ Purchase Logged: Hide $5 · stored "2026-12-24"
+Purchase · m_date · "2026-02-30" (box: "") → SAVED · stored "2026-12-24"
+Purchase · m_date · "2099-01-01" (box: "2099-01-01") → REFUSED ⚠️ Date: Can't Be In The Future · stored (not saved)
+Purchase · m_date · "1900-01-01" (box: "1900-01-01") → REFUSED ⚠️ Date: Pick A Real Date · stored (not saved)
+Purchase · m_date · "2026-12-20" (box: "2026-12-20") → SAVED · stored "2026-12-20"
+Sale · m_fee · "abc" (box: "abc") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Sale · m_fee · "75g" (box: "75g") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Sale · m_fee · "1,5" (box: "1,5") → REFUSED ⚠️ Fees: Use A Period For Decimals (3.5) · stored (not saved)
+Sale · m_fee · "½" (box: "½") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Sale · m_fee · "-3" (box: "-3") → REFUSED ⚠️ Fees: Can't Be Negative · stored (not saved)
+Sale · m_fee · "0" (box: "0") → SAVED · toast ✅ Sale Logged: Hatchling $100 · stored (not saved)
+Sale · m_fee · "99999999" (box: "99999999") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Sale · m_fee · "🐍" (box: "🐍") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Sale · m_fee · "   " (box: "   ") → SAVED · stored (not saved)
+Sale · m_fee · "12/26" (box: "12/26") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Sale · m_fee · "4\n5" (box: "45") → SAVED · stored 45
+Sale · m_fee · "0x10" (box: "0x10") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Sale · m_fee · "1e3" (box: "1e3") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Sale · m_fee · "1 5" (box: "1 5") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Sale · m_buyer · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Sale Logged: Hatchling $100 · stored "🐍🦎"
+Sale · m_buyer · "   " (box: "   ") → SAVED · stored (not saved)
+Sale · m_buyer · "line1\nline2" (box: "line1line2") → SAVED · stored "line1line2"
+Sale · m_buyer · "<b>x</b>" (box: "<b>x</b>") → SAVED · stored "<b>x</b>"
+Sale · m_buyer · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ Buyer Can Be Up To 80 Characters · stored (not saved)
+Sale · m_track · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Sale Logged: Hatchling $100 · stored "🐍🦎"
+Sale · m_track · "   " (box: "   ") → SAVED · stored (not saved)
+Sale · m_track · "line1\nline2" (box: "line1line2") → SAVED · stored "line1line2"
+Sale · m_track · "<b>x</b>" (box: "<b>x</b>") → SAVED · stored "<b>x</b>"
+Sale · m_track · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → SAVED · stored "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+Add Feeder Size · z_name · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Added 🐍🦎 · stored "🐍🦎"
+Add Feeder Size · z_name · "   " (box: "   ") → REFUSED ⚠️ Name: Enter The Feeder Size · stored (not saved)
+Add Feeder Size · z_name · "line1\nline2" (box: "line1line2") → SAVED · toast ✅ Added Line1line2 · stored "Line1line2"
+Add Feeder Size · z_name · "<b>x</b>" (box: "<b>x</b>") → SAVED · toast ✅ Added <b>x</B> · stored "<b>x</B>"
+Add Feeder Size · z_name · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → SAVED · toast ✅ Added Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx · stored "Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…(3002)
+Add Feeder Size · z_low · "abc" (box: "abc") → REFUSED ⚠️ Warn At: Enter A Whole Number · stored (not saved)
+Add Feeder Size · z_low · "75g" (box: "75g") → REFUSED ⚠️ Warn At: Enter A Whole Number · stored (not saved)
+Add Feeder Size · z_low · "1,5" (box: "1,5") → REFUSED ⚠️ Warn At: Use A Period For Decimals (3.5) · stored (not saved)
+Add Feeder Size · z_low · "½" (box: "½") → REFUSED ⚠️ Warn At: Enter A Whole Number · stored (not saved)
+Add Feeder Size · z_low · "-3" (box: "-3") → REFUSED ⚠️ Warn At: Can't Be Negative · stored (not saved)
+Add Feeder Size · z_low · "0" (box: "0") → SAVED · toast ✅ Added Tst229 · stored 0
+Add Feeder Size · z_low · "99999999" (box: "99999999") → REFUSED ⚠️ Warn At: Enter A Whole Number From 0 To 100,000 · stored (not saved)
+Add Feeder Size · z_low · "🐍" (box: "🐍") → REFUSED ⚠️ Warn At: Enter A Whole Number · stored (not saved)
+Add Feeder Size · z_low · "   " (box: "   ") → SAVED · toast ✅ Added Tst232 · stored null
+Add Feeder Size · z_low · "12/26" (box: "12/26") → REFUSED ⚠️ Warn At: Enter A Whole Number · stored (not saved)
+Add Feeder Size · z_low · "4\n5" (box: "45") → SAVED · toast ✅ Added Tst234 · stored 45
+Add Feeder Size · z_low · "0x10" (box: "0x10") → REFUSED ⚠️ Warn At: Enter A Whole Number · stored (not saved)
+Add Feeder Size · z_low · "1e3" (box: "1e3") → REFUSED ⚠️ Warn At: Enter A Whole Number · stored (not saved)
+Add Feeder Size · z_low · "1 5" (box: "1 5") → REFUSED ⚠️ Warn At: Enter A Whole Number · stored (not saved)
+Add Feeder Size · z_qty · "abc" (box: "abc") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Add Feeder Size · z_qty · "75g" (box: "75g") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Add Feeder Size · z_qty · "1,5" (box: "1,5") → REFUSED ⚠️ How Many: Use A Period For Decimals (3.5) · stored (not saved)
+Add Feeder Size · z_qty · "½" (box: "½") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Add Feeder Size · z_qty · "-3" (box: "-3") → REFUSED ⚠️ How Many: Can't Be Negative · stored (not saved)
+Add Feeder Size · z_qty · "0" (box: "0") → SAVED · toast ✅ Added Tst243 · stored 0
+Add Feeder Size · z_qty · "99999999" (box: "99999999") → REFUSED ⚠️ How Many: Enter A Whole Number From 0 To 100,000 · stored (not saved)
+Add Feeder Size · z_qty · "🐍" (box: "🐍") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Add Feeder Size · z_qty · "   " (box: "   ") → SAVED · toast ✅ Added Tst246 · stored (not saved)
+Add Feeder Size · z_qty · "12/26" (box: "12/26") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Add Feeder Size · z_qty · "4\n5" (box: "45") → SAVED · toast ✅ Added Tst248 · stored 45
+Add Feeder Size · z_qty · "0x10" (box: "0x10") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Add Feeder Size · z_qty · "1e3" (box: "1e3") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Add Feeder Size · z_qty · "1 5" (box: "1 5") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Add Feeder Size · z_grams · "abc" (box: "abc") → REFUSED ⚠️ Each Weighs: Enter A Number · stored (not saved)
+Add Feeder Size · z_grams · "75g" (box: "75g") → REFUSED ⚠️ Each Weighs: Enter A Number · stored (not saved)
+Add Feeder Size · z_grams · "1,5" (box: "1,5") → REFUSED ⚠️ Each Weighs: Use A Period For Decimals (3.5) · stored (not saved)
+Add Feeder Size · z_grams · "½" (box: "½") → REFUSED ⚠️ Each Weighs: Enter A Number · stored (not saved)
+Add Feeder Size · z_grams · "-3" (box: "-3") → REFUSED ⚠️ Each Weighs: Can't Be Negative · stored (not saved)
+Add Feeder Size · z_grams · "0" (box: "0") → REFUSED ⚠️ Each Weighs: Enter A Number From 0.01 To 100,000 · stored (not saved)
+Add Feeder Size · z_grams · "99999999" (box: "99999999") → REFUSED ⚠️ Each Weighs: Enter A Number From 0.01 To 100,000 · stored (not saved)
+Add Feeder Size · z_grams · "🐍" (box: "🐍") → REFUSED ⚠️ Each Weighs: Enter A Number · stored (not saved)
+Add Feeder Size · z_grams · "   " (box: "   ") → SAVED · toast ✅ Added Tst260 · stored null
+Add Feeder Size · z_grams · "12/26" (box: "12/26") → REFUSED ⚠️ Each Weighs: Enter A Number · stored (not saved)
+Add Feeder Size · z_grams · "4\n5" (box: "45") → SAVED · toast ✅ Added Tst262 · stored 45
+Add Feeder Size · z_grams · "0x10" (box: "0x10") → REFUSED ⚠️ Each Weighs: Enter A Number · stored (not saved)
+Add Feeder Size · z_grams · "1e3" (box: "1e3") → REFUSED ⚠️ Each Weighs: Enter A Number · stored (not saved)
+Add Feeder Size · z_grams · "1 5" (box: "1 5") → REFUSED ⚠️ Each Weighs: Enter A Number · stored (not saved)
+Bought (Freezer) · z_qty · "abc" (box: "abc") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Bought (Freezer) · z_qty · "75g" (box: "75g") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Bought (Freezer) · z_qty · "1,5" (box: "1,5") → REFUSED ⚠️ How Many: Use A Period For Decimals (3.5) · stored (not saved)
+Bought (Freezer) · z_qty · "½" (box: "½") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Bought (Freezer) · z_qty · "-3" (box: "-3") → REFUSED ⚠️ How Many: Can't Be Negative · stored (not saved)
+Bought (Freezer) · z_qty · "0" (box: "0") → REFUSED ⚠️ How Many: Enter A Whole Number From 1 To 100,000 · stored (not saved)
+Bought (Freezer) · z_qty · "99999999" (box: "99999999") → REFUSED ⚠️ How Many: Enter A Whole Number From 1 To 100,000 · stored (not saved)
+Bought (Freezer) · z_qty · "🐍" (box: "🐍") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Bought (Freezer) · z_qty · "   " (box: "   ") → REFUSED ⚠️ How Many: Enter A Number · stored (not saved)
+Bought (Freezer) · z_qty · "12/26" (box: "12/26") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Bought (Freezer) · z_qty · "4\n5" (box: "45") → SAVED · toast ✅ Bought 45 Small Rat · stored 45
+Bought (Freezer) · z_qty · "0x10" (box: "0x10") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Bought (Freezer) · z_qty · "1e3" (box: "1e3") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Bought (Freezer) · z_qty · "1 5" (box: "1 5") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Bought (Freezer) · z_price · "abc" (box: "abc") → REFUSED ⚠️ Total Paid: Enter A Number · stored (not saved)
+Bought (Freezer) · z_price · "75g" (box: "75g") → REFUSED ⚠️ Total Paid: Enter A Number · stored (not saved)
+Bought (Freezer) · z_price · "1,5" (box: "1,5") → REFUSED ⚠️ Total Paid: Use A Period For Decimals (3.5) · stored (not saved)
+Bought (Freezer) · z_price · "½" (box: "½") → REFUSED ⚠️ Total Paid: Enter A Number · stored (not saved)
+Bought (Freezer) · z_price · "-3" (box: "-3") → REFUSED ⚠️ Total Paid: Can't Be Negative · stored (not saved)
+Bought (Freezer) · z_price · "0" (box: "0") → SAVED · toast ✅ Bought 5 Small Rat · stored 0
+Bought (Freezer) · z_price · "99999999" (box: "99999999") → REFUSED ⚠️ Total Paid: Enter A Number · stored (not saved)
+Bought (Freezer) · z_price · "🐍" (box: "🐍") → REFUSED ⚠️ Total Paid: Enter A Number · stored (not saved)
+Bought (Freezer) · z_price · "   " (box: "   ") → SAVED · stored (not saved)
+Bought (Freezer) · z_price · "12/26" (box: "12/26") → REFUSED ⚠️ Total Paid: Enter A Number · stored (not saved)
+Bought (Freezer) · z_price · "4\n5" (box: "45") → SAVED · stored 45
+Bought (Freezer) · z_price · "0x10" (box: "0x10") → REFUSED ⚠️ Total Paid: Enter A Number · stored (not saved)
+Bought (Freezer) · z_price · "1e3" (box: "1e3") → REFUSED ⚠️ Total Paid: Enter A Number · stored (not saved)
+Bought (Freezer) · z_price · "1 5" (box: "1 5") → REFUSED ⚠️ Total Paid: Enter A Number · stored (not saved)
+Recount (Freezer) · z_qty · "abc" (box: "abc") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Recount (Freezer) · z_qty · "75g" (box: "75g") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Recount (Freezer) · z_qty · "1,5" (box: "1,5") → REFUSED ⚠️ How Many: Use A Period For Decimals (3.5) · stored (not saved)
+Recount (Freezer) · z_qty · "½" (box: "½") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Recount (Freezer) · z_qty · "-3" (box: "-3") → REFUSED ⚠️ How Many: Can't Be Negative · stored (not saved)
+Recount (Freezer) · z_qty · "0" (box: "0") → SAVED · toast ✅ Small Rat Recounted: 0 · stored 0
+Recount (Freezer) · z_qty · "99999999" (box: "99999999") → REFUSED ⚠️ How Many: Enter A Whole Number From 0 To 100,000 · stored (not saved)
+Recount (Freezer) · z_qty · "🐍" (box: "🐍") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Recount (Freezer) · z_qty · "   " (box: "   ") → REFUSED ⚠️ How Many: Enter A Number · stored (not saved)
+Recount (Freezer) · z_qty · "12/26" (box: "12/26") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Recount (Freezer) · z_qty · "4\n5" (box: "45") → SAVED · toast ✅ Small Rat Recounted: 45 · stored 45
+Recount (Freezer) · z_qty · "0x10" (box: "0x10") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Recount (Freezer) · z_qty · "1e3" (box: "1e3") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Recount (Freezer) · z_qty · "1 5" (box: "1 5") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Add Supply · u_name · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Added 🐍🦎 · stored "🐍🦎"
+Add Supply · u_name · "   " (box: "   ") → REFUSED ⚠️ Name: Enter The Supply · stored (not saved)
+Add Supply · u_name · "line1\nline2" (box: "line1line2") → SAVED · toast ✅ Added Line1line2 · stored "Line1line2"
+Add Supply · u_name · "<b>x</b>" (box: "<b>x</b>") → SAVED · toast ✅ Added <b>x</B> · stored "<b>x</B>"
+Add Supply · u_name · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → SAVED · toast ✅ Added Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx · stored "Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…(3002)
+Add Supply · u_exp · "12/26" (box: "") → SAVED · toast ✅ Added Tst266 · stored ""
+Add Supply · u_exp · "2026-02-30" (box: "") → SAVED · toast ✅ Added Tst267 · stored ""
+Add Supply · u_exp · "2099-01-01" (box: "2099-01-01") → SAVED · toast ✅ Added Tst268 · stored "2099-01-01"
+Add Supply · u_exp · "1900-01-01" (box: "1900-01-01") → SAVED · toast ✅ Added Tst269 · stored "1900-01-01"
+Add Supply · u_exp · "2026-12-20" (box: "2026-12-20") → SAVED · toast ✅ Added Tst270 · stored "2026-12-20"
+Edit Entry (u-lw) · e_g · "abc" (box: "abc") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Edit Entry (u-lw) · e_g · "75g" (box: "75g") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Edit Entry (u-lw) · e_g · "1,5" (box: "1,5") → REFUSED ⚠️ Weight: Use A Period For Decimals (3.5) · stored (not saved)
+Edit Entry (u-lw) · e_g · "½" (box: "½") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Edit Entry (u-lw) · e_g · "-3" (box: "-3") → REFUSED ⚠️ Weight: Can't Be Negative · stored (not saved)
+Edit Entry (u-lw) · e_g · "0" (box: "0") → REFUSED ⚠️ Weight: Enter A Number From 0.01 To 100,000 · stored (not saved)
+Edit Entry (u-lw) · e_g · "99999999" (box: "99999999") → REFUSED ⚠️ Weight: Enter A Number From 0.01 To 100,000 · stored (not saved)
+Edit Entry (u-lw) · e_g · "🐍" (box: "🐍") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Edit Entry (u-lw) · e_g · "   " (box: "   ") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Edit Entry (u-lw) · e_g · "12/26" (box: "12/26") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Edit Entry (u-lw) · e_g · "4\n5" (box: "45") → SAVED · toast ✅ Saved: Rex Weighed · stored 45
+Edit Entry (u-lw) · e_g · "0x10" (box: "0x10") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Edit Entry (u-lw) · e_g · "1e3" (box: "1e3") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Edit Entry (u-lw) · e_g · "1 5" (box: "1 5") → REFUSED ⚠️ Weight: Enter A Number · stored (not saved)
+Edit Entry (u-lw) · e_date · "12/26" (box: "") → SAVED · toast ✅ Saved: Rex Weighed · stored "2026-12-24"
+Edit Entry (u-lw) · e_date · "2026-02-30" (box: "") → SAVED · stored "2026-12-24"
+Edit Entry (u-lw) · e_date · "2099-01-01" (box: "2099-01-01") → REFUSED ⚠️ Date: Can't Be In The Future · stored (not saved)
+Edit Entry (u-lw) · e_date · "1900-01-01" (box: "1900-01-01") → REFUSED ⚠️ Date: Pick A Real Date · stored (not saved)
+Edit Entry (u-lw) · e_date · "2026-12-20" (box: "2026-12-20") → SAVED · stored "2026-12-20"
+Edit Entry (u-lf) · e_preyg · "abc" (box: "abc") → REFUSED ⚠️ Prey Weight: Enter A Number · stored (not saved)
+Edit Entry (u-lf) · e_preyg · "75g" (box: "75g") → REFUSED ⚠️ Prey Weight: Enter A Number · stored (not saved)
+Edit Entry (u-lf) · e_preyg · "1,5" (box: "1,5") → REFUSED ⚠️ Prey Weight: Use A Period For Decimals (3.5) · stored (not saved)
+Edit Entry (u-lf) · e_preyg · "½" (box: "½") → REFUSED ⚠️ Prey Weight: Enter A Number · stored (not saved)
+Edit Entry (u-lf) · e_preyg · "-3" (box: "-3") → REFUSED ⚠️ Prey Weight: Can't Be Negative · stored (not saved)
+Edit Entry (u-lf) · e_preyg · "0" (box: "0") → REFUSED ⚠️ Prey Weight: Enter A Number From 0.01 To 100,000 · stored (not saved)
+Edit Entry (u-lf) · e_preyg · "99999999" (box: "99999999") → REFUSED ⚠️ Prey Weight: Enter A Number From 0.01 To 100,000 · stored (not saved)
+Edit Entry (u-lf) · e_preyg · "🐍" (box: "🐍") → REFUSED ⚠️ Prey Weight: Enter A Number · stored (not saved)
+Edit Entry (u-lf) · e_preyg · "   " (box: "   ") → SAVED · toast ✅ Saved: Rex Fed · stored (not saved)
+Edit Entry (u-lf) · e_preyg · "12/26" (box: "12/26") → REFUSED ⚠️ Prey Weight: Enter A Number · stored (not saved)
+Edit Entry (u-lf) · e_preyg · "4\n5" (box: "45") → SAVED · stored 45
+Edit Entry (u-lf) · e_preyg · "0x10" (box: "0x10") → REFUSED ⚠️ Prey Weight: Enter A Number · stored (not saved)
+Edit Entry (u-lf) · e_preyg · "1e3" (box: "1e3") → REFUSED ⚠️ Prey Weight: Enter A Number · stored (not saved)
+Edit Entry (u-lf) · e_preyg · "1 5" (box: "1 5") → REFUSED ⚠️ Prey Weight: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_price · "abc" (box: "abc") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_price · "75g" (box: "75g") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_price · "1,5" (box: "1,5") → REFUSED ⚠️ Price: Use A Period For Decimals (3.5) · stored (not saved)
+Edit Entry (u-ls) · e_price · "½" (box: "½") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_price · "-3" (box: "-3") → REFUSED ⚠️ Price: Can't Be Negative · stored (not saved)
+Edit Entry (u-ls) · e_price · "0" (box: "0") → SAVED · toast ✅ Saved: Sale · stored 0
+Edit Entry (u-ls) · e_price · "99999999" (box: "99999999") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_price · "🐍" (box: "🐍") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_price · "   " (box: "   ") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_price · "12/26" (box: "12/26") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_price · "4\n5" (box: "45") → SAVED · stored 45
+Edit Entry (u-ls) · e_price · "0x10" (box: "0x10") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_price · "1e3" (box: "1e3") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_price · "1 5" (box: "1 5") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_count · "abc" (box: "abc") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Edit Entry (u-ls) · e_count · "75g" (box: "75g") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Edit Entry (u-ls) · e_count · "1,5" (box: "1,5") → REFUSED ⚠️ How Many: Use A Period For Decimals (3.5) · stored (not saved)
+Edit Entry (u-ls) · e_count · "½" (box: "½") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Edit Entry (u-ls) · e_count · "-3" (box: "-3") → REFUSED ⚠️ How Many: Can't Be Negative · stored (not saved)
+Edit Entry (u-ls) · e_count · "0" (box: "0") → REFUSED ⚠️ How Many: Enter A Whole Number From 1 To 1,000,000 · stored (not saved)
+Edit Entry (u-ls) · e_count · "99999999" (box: "99999999") → REFUSED ⚠️ How Many: Enter A Whole Number From 1 To 1,000,000 · stored (not saved)
+Edit Entry (u-ls) · e_count · "🐍" (box: "🐍") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Edit Entry (u-ls) · e_count · "   " (box: "   ") → SAVED · toast ✅ Saved: Sale · stored (not saved)
+Edit Entry (u-ls) · e_count · "12/26" (box: "12/26") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Edit Entry (u-ls) · e_count · "4\n5" (box: "45") → SAVED · stored 45
+Edit Entry (u-ls) · e_count · "0x10" (box: "0x10") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Edit Entry (u-ls) · e_count · "1e3" (box: "1e3") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Edit Entry (u-ls) · e_count · "1 5" (box: "1 5") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Edit Entry (u-ls) · e_fee · "abc" (box: "abc") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_fee · "75g" (box: "75g") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_fee · "1,5" (box: "1,5") → REFUSED ⚠️ Fees: Use A Period For Decimals (3.5) · stored (not saved)
+Edit Entry (u-ls) · e_fee · "½" (box: "½") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_fee · "-3" (box: "-3") → REFUSED ⚠️ Fees: Can't Be Negative · stored (not saved)
+Edit Entry (u-ls) · e_fee · "0" (box: "0") → SAVED · toast ✅ Saved: Sale · stored (not saved)
+Edit Entry (u-ls) · e_fee · "99999999" (box: "99999999") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_fee · "🐍" (box: "🐍") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_fee · "   " (box: "   ") → SAVED · toast No Changes · stored (not saved)
+Edit Entry (u-ls) · e_fee · "12/26" (box: "12/26") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_fee · "4\n5" (box: "45") → SAVED · toast ✅ Saved: Sale · stored 45
+Edit Entry (u-ls) · e_fee · "0x10" (box: "0x10") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_fee · "1e3" (box: "1e3") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Edit Entry (u-ls) · e_fee · "1 5" (box: "1 5") → REFUSED ⚠️ Fees: Enter A Number · stored (not saved)
+Edit Entry (u-lbuy) · e_qty · "abc" (box: "abc") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Edit Entry (u-lbuy) · e_qty · "75g" (box: "75g") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Edit Entry (u-lbuy) · e_qty · "1,5" (box: "1,5") → REFUSED ⚠️ How Many: Use A Period For Decimals (3.5) · stored (not saved)
+Edit Entry (u-lbuy) · e_qty · "½" (box: "½") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Edit Entry (u-lbuy) · e_qty · "-3" (box: "-3") → REFUSED ⚠️ How Many: Can't Be Negative · stored (not saved)
+Edit Entry (u-lbuy) · e_qty · "0" (box: "0") → REFUSED ⚠️ How Many: Enter A Whole Number From 1 To 100,000 · stored (not saved)
+Edit Entry (u-lbuy) · e_qty · "99999999" (box: "99999999") → REFUSED ⚠️ How Many: Enter A Whole Number From 1 To 100,000 · stored (not saved)
+Edit Entry (u-lbuy) · e_qty · "🐍" (box: "🐍") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Edit Entry (u-lbuy) · e_qty · "   " (box: "   ") → REFUSED ⚠️ How Many: Enter A Number · stored (not saved)
+Edit Entry (u-lbuy) · e_qty · "12/26" (box: "12/26") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Edit Entry (u-lbuy) · e_qty · "4\n5" (box: "45") → SAVED · toast ✅ Saved: Freezer · stored 45
+Edit Entry (u-lbuy) · e_qty · "0x10" (box: "0x10") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Edit Entry (u-lbuy) · e_qty · "1e3" (box: "1e3") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Edit Entry (u-lbuy) · e_qty · "1 5" (box: "1 5") → REFUSED ⚠️ How Many: Enter A Whole Number · stored (not saved)
+Edit Entry (u-lm) · e_dose · "abc" (box: "abc") → REFUSED ⚠️ Dose: Enter A Number · stored (not saved)
+Edit Entry (u-lm) · e_dose · "75g" (box: "75g") → REFUSED ⚠️ Dose: Enter A Number · stored (not saved)
+Edit Entry (u-lm) · e_dose · "1,5" (box: "1,5") → REFUSED ⚠️ Dose: Use A Period For Decimals (3.5) · stored (not saved)
+Edit Entry (u-lm) · e_dose · "½" (box: "½") → REFUSED ⚠️ Dose: Enter A Number · stored (not saved)
+Edit Entry (u-lm) · e_dose · "-3" (box: "-3") → REFUSED ⚠️ Dose: Enter A Number From 0.001 To 1,000 · stored (not saved)
+Edit Entry (u-lm) · e_dose · "0" (box: "0") → REFUSED ⚠️ Dose: Enter A Number From 0.001 To 1,000 · stored (not saved)
+Edit Entry (u-lm) · e_dose · "99999999" (box: "99999999") → REFUSED ⚠️ Dose: Enter A Number From 0.001 To 1,000 · stored (not saved)
+Edit Entry (u-lm) · e_dose · "🐍" (box: "🐍") → REFUSED ⚠️ Dose: Enter A Number · stored (not saved)
+Edit Entry (u-lm) · e_dose · "   " (box: "   ") → SAVED · toast ✅ Saved: Rex Medication · stored (not saved)
+Edit Entry (u-lm) · e_dose · "12/26" (box: "12/26") → REFUSED ⚠️ Dose: Enter A Number · stored (not saved)
+Edit Entry (u-lm) · e_dose · "4\n5" (box: "45") → SAVED · stored 45
+Edit Entry (u-lm) · e_dose · "0x10" (box: "0x10") → REFUSED ⚠️ Dose: Enter A Number · stored (not saved)
+Edit Entry (u-lm) · e_dose · "1e3" (box: "1e3") → REFUSED ⚠️ Dose: Enter A Number · stored (not saved)
+Edit Entry (u-lm) · e_dose · "1 5" (box: "1 5") → REFUSED ⚠️ Dose: Enter A Number · stored (not saved)
+Edit Entry (u-lr) · e_tf · "abc" (box: "abc") → REFUSED ⚠️ Temp: Enter A Number · stored (not saved)
+Edit Entry (u-lr) · e_tf · "75g" (box: "75g") → REFUSED ⚠️ Temp: Enter A Number · stored (not saved)
+Edit Entry (u-lr) · e_tf · "1,5" (box: "1,5") → REFUSED ⚠️ Temp: Use A Period For Decimals (3.5) · stored (not saved)
+Edit Entry (u-lr) · e_tf · "½" (box: "½") → REFUSED ⚠️ Temp: Enter A Number · stored (not saved)
+Edit Entry (u-lr) · e_tf · "-3" (box: "-3") → SAVED · toast ✅ Saved: Rex Temp / Humidity · stored -3
+Edit Entry (u-lr) · e_tf · "0" (box: "0") → SAVED · stored 0
+Edit Entry (u-lr) · e_tf · "99999999" (box: "99999999") → REFUSED ⚠️ Temp: Enter A Number From -40 To 150 · stored (not saved)
+Edit Entry (u-lr) · e_tf · "🐍" (box: "🐍") → REFUSED ⚠️ Temp: Enter A Number · stored (not saved)
+Edit Entry (u-lr) · e_tf · "   " (box: "   ") → SAVED · stored (not saved)
+Edit Entry (u-lr) · e_tf · "12/26" (box: "12/26") → REFUSED ⚠️ Temp: Enter A Number · stored (not saved)
+Edit Entry (u-lr) · e_tf · "4\n5" (box: "45") → SAVED · stored 45
+Edit Entry (u-lr) · e_tf · "0x10" (box: "0x10") → REFUSED ⚠️ Temp: Enter A Number · stored (not saved)
+Edit Entry (u-lr) · e_tf · "1e3" (box: "1e3") → REFUSED ⚠️ Temp: Enter A Number · stored (not saved)
+Edit Entry (u-lr) · e_tf · "1 5" (box: "1 5") → REFUSED ⚠️ Temp: Enter A Number · stored (not saved)
+Edit Entry (u-lr) · e_rh · "abc" (box: "abc") → REFUSED ⚠️ Humidity: Enter A Number · stored (not saved)
+Edit Entry (u-lr) · e_rh · "75g" (box: "75g") → REFUSED ⚠️ Humidity: Enter A Number · stored (not saved)
+Edit Entry (u-lr) · e_rh · "1,5" (box: "1,5") → REFUSED ⚠️ Humidity: Use A Period For Decimals (3.5) · stored (not saved)
+Edit Entry (u-lr) · e_rh · "½" (box: "½") → REFUSED ⚠️ Humidity: Enter A Number · stored (not saved)
+Edit Entry (u-lr) · e_rh · "-3" (box: "-3") → REFUSED ⚠️ Humidity: Enter A Number From 0 To 100 · stored (not saved)
+Edit Entry (u-lr) · e_rh · "0" (box: "0") → SAVED · toast ✅ Saved: Rex Temp / Humidity · stored 0
+Edit Entry (u-lr) · e_rh · "99999999" (box: "99999999") → REFUSED ⚠️ Humidity: Enter A Number From 0 To 100 · stored (not saved)
+Edit Entry (u-lr) · e_rh · "🐍" (box: "🐍") → REFUSED ⚠️ Humidity: Enter A Number · stored (not saved)
+Edit Entry (u-lr) · e_rh · "   " (box: "   ") → SAVED · stored (not saved)
+Edit Entry (u-lr) · e_rh · "12/26" (box: "12/26") → REFUSED ⚠️ Humidity: Enter A Number · stored (not saved)
+Edit Entry (u-lr) · e_rh · "4\n5" (box: "45") → SAVED · stored 45
+Edit Entry (u-lr) · e_rh · "0x10" (box: "0x10") → REFUSED ⚠️ Humidity: Enter A Number · stored (not saved)
+Edit Entry (u-lr) · e_rh · "1e3" (box: "1e3") → REFUSED ⚠️ Humidity: Enter A Number · stored (not saved)
+Edit Entry (u-lr) · e_rh · "1 5" (box: "1 5") → REFUSED ⚠️ Humidity: Enter A Number · stored (not saved)
+Edit Entry (u-lw) · e_note · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Saved: Rex Weighed · stored "🐍🦎"
+Edit Entry (u-lw) · e_note · "   " (box: "   ") → SAVED · stored (not saved)
+Edit Entry (u-lw) · e_note · "line1\nline2" (box: "line1\nline2") → SAVED · stored "line1\nline2"
+Edit Entry (u-lw) · e_note · "<b>x</b>" (box: "<b>x</b>") → SAVED · stored "<b>x</b>"
+Edit Entry (u-lw) · e_note · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → SAVED · stored "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…(3002)
+Add Bulb (UVB) · b_mon · "abc" (box: "abc") → REFUSED ⚠️ Replace After: Enter A Whole Number · stored (not saved)
+Add Bulb (UVB) · b_mon · "75g" (box: "75g") → REFUSED ⚠️ Replace After: Enter A Whole Number · stored (not saved)
+Add Bulb (UVB) · b_mon · "1,5" (box: "1,5") → REFUSED ⚠️ Replace After: Use A Period For Decimals (3.5) · stored (not saved)
+Add Bulb (UVB) · b_mon · "½" (box: "½") → REFUSED ⚠️ Replace After: Enter A Whole Number · stored (not saved)
+Add Bulb (UVB) · b_mon · "-3" (box: "-3") → REFUSED ⚠️ Replace After: Enter A Whole Number From 1 To 60 · stored (not saved)
+Add Bulb (UVB) · b_mon · "0" (box: "0") → REFUSED ⚠️ Replace After: Enter A Whole Number From 1 To 60 · stored (not saved)
+Add Bulb (UVB) · b_mon · "99999999" (box: "99999999") → REFUSED ⚠️ Replace After: Enter A Whole Number From 1 To 60 · stored (not saved)
+Add Bulb (UVB) · b_mon · "🐍" (box: "🐍") → REFUSED ⚠️ Replace After: Enter A Whole Number · stored (not saved)
+Add Bulb (UVB) · b_mon · "   " (box: "   ") → REFUSED ⚠️ Replace After: Enter A Number · stored (not saved)
+Add Bulb (UVB) · b_mon · "12/26" (box: "12/26") → REFUSED ⚠️ Replace After: Enter A Whole Number · stored (not saved)
+Add Bulb (UVB) · b_mon · "4\n5" (box: "45") → SAVED · toast ✅ Added: Rex T5 HO UVB · Replace By Sep 1, 2030 · stored "[{\"id\":\"b-my1ouao0\",\"kind\":\"uvb\",\"type\":\"t5\",\"…(136)
+Add Bulb (UVB) · b_mon · "0x10" (box: "0x10") → REFUSED ⚠️ Replace After: Enter A Whole Number · stored (not saved)
+Add Bulb (UVB) · b_mon · "1e3" (box: "1e3") → REFUSED ⚠️ Replace After: Enter A Whole Number · stored (not saved)
+Add Bulb (UVB) · b_mon · "1 5" (box: "1 5") → REFUSED ⚠️ Replace After: Enter A Whole Number · stored (not saved)
+Add Bulb (UVB) · b_str · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Added: Rex T5 HO 🐍🦎 UVB · Replace By Dec 1, 2027 · stored "🐍🦎"
+Add Bulb (UVB) · b_str · "   " (box: "   ") → SAVED · toast ✅ Added: Rex T5 HO UVB · Replace By Dec 1, 2027 · stored "🐍🦎"
+Add Bulb (UVB) · b_str · "line1\nline2" (box: "line1line2") → SAVED · toast ✅ Added: Rex T5 HO line1line2 UVB · Replace By Dec 1, 2027 · stored "🐍🦎"
+Add Bulb (UVB) · b_str · "<b>x</b>" (box: "<b>x</b>") → SAVED · toast ✅ Added: Rex T5 HO <b>x</b> UVB · Replace By Dec 1, 2027 · stored "🐍🦎"
+Add Bulb (UVB) · b_str · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → REFUSED ⚠️ Up To 4 Bulbs For One Animal · stored (not saved)
+Start Brumation · b_note · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Brumation Started For Rex: Feeding Reminders Paused · stored "🐍🦎"
+Start Brumation · b_note · "   " (box: "   ") → SAVED · toast ✅ Brumation Ended For Rex: Feeding Reminders Are Back On · stored (not saved)
+Start Brumation · b_note · "line1\nline2" (box: "line1\nline2") → SAVED · toast ✅ Brumation Started For Rex: Feeding Reminders Paused · stored "line1\nline2"
+Start Brumation · b_note · "<b>x</b>" (box: "<b>x</b>") → SAVED · toast ✅ Brumation Ended For Rex: Feeding Reminders Are Back On · stored "<b>x</b>"
+Start Brumation · b_note · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ Note Can Be Up To 2,000 Characters · stored (not saved)
+Vet Contact · v_phone · "🐍🦎" (box: "🐍🦎") → REFUSED ⚠️ Phone: Enter A Number · stored (not saved)
+Vet Contact · v_phone · "   " (box: "   ") → SAVED · toast No Changes · stored (not saved)
+Vet Contact · v_phone · "line1\nline2" (box: "line1line2") → SAVED · toast ✅ Vet Saved · stored {"name":"","phone":"line1line2"}
+Vet Contact · v_phone · "<b>x</b>" (box: "<b>x</b>") → REFUSED ⚠️ Phone: Enter A Number · stored (not saved)
+Vet Contact · v_phone · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → REFUSED ⚠️ Phone: Enter A Number · stored (not saved)
+Vet Contact · v_phone · "abc" (box: "abc") → REFUSED ⚠️ Phone: Enter A Number · stored (not saved)
+Vet Contact · v_phone · "555-0100 ext 2" (box: "555-0100 ext 2") → SAVED · stored {"name":"","phone":"555-0100 ext 2"}
+Vet Contact · v_name · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Vet Saved · stored {"name":"🐍🦎","phone":""}
+Vet Contact · v_name · "   " (box: "   ") → SAVED · toast ✅ Vet Removed · stored {"name":"","phone":""}
+Vet Contact · v_name · "line1\nline2" (box: "line1line2") → SAVED · toast ✅ Vet Saved · stored {"name":"line1line2","phone":""}
+Vet Contact · v_name · "<b>x</b>" (box: "<b>x</b>") → SAVED · stored {"name":"<b>x</b>","phone":""}
+Vet Contact · v_name · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → SAVED · stored {"name":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…(102)
+For Sale · fs_price · "abc" (box: "abc") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+For Sale · fs_price · "75g" (box: "75g") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+For Sale · fs_price · "1,5" (box: "1,5") → REFUSED ⚠️ Price: Use A Period For Decimals (3.5) · stored (not saved)
+For Sale · fs_price · "½" (box: "½") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+For Sale · fs_price · "-3" (box: "-3") → REFUSED ⚠️ Price: Can't Be Negative · stored (not saved)
+For Sale · fs_price · "0" (box: "0") → SAVED · toast ✅ Rex Is For Sale: $0 · stored 0
+For Sale · fs_price · "99999999" (box: "99999999") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+For Sale · fs_price · "🐍" (box: "🐍") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+For Sale · fs_price · "   " (box: "   ") → SAVED · toast ✅ Rex Is For Sale · stored (not saved)
+For Sale · fs_price · "12/26" (box: "12/26") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+For Sale · fs_price · "4\n5" (box: "45") → SAVED · toast ✅ Rex Is For Sale: $45 · stored 45
+For Sale · fs_price · "0x10" (box: "0x10") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+For Sale · fs_price · "1e3" (box: "1e3") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+For Sale · fs_price · "1 5" (box: "1 5") → REFUSED ⚠️ Price: Enter A Number · stored (not saved)
+For Sale · fs_note · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Rex Is For Sale · stored "🐍🦎"
+For Sale · fs_note · "   " (box: "   ") → SAVED · stored (not saved)
+For Sale · fs_note · "line1\nline2" (box: "line1line2") → SAVED · stored "line1line2"
+For Sale · fs_note · "<b>x</b>" (box: "<b>x</b>") → SAVED · stored "<b>x</b>"
+For Sale · fs_note · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → SAVED · stored "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…(142)
+Add Culture · cf_restart · "abc" (box: "abc") → REFUSED ⚠️ Restart Every: Enter A Whole Number · stored (not saved)
+Add Culture · cf_restart · "75g" (box: "75g") → REFUSED ⚠️ Restart Every: Enter A Whole Number · stored (not saved)
+Add Culture · cf_restart · "1,5" (box: "1,5") → REFUSED ⚠️ Restart Every: Use A Period For Decimals (3.5) · stored (not saved)
+Add Culture · cf_restart · "½" (box: "½") → REFUSED ⚠️ Restart Every: Enter A Whole Number · stored (not saved)
+Add Culture · cf_restart · "-3" (box: "-3") → REFUSED ⚠️ Restart Every: Enter A Whole Number From 1 To 365 · stored (not saved)
+Add Culture · cf_restart · "0" (box: "0") → REFUSED ⚠️ Restart Every: Enter A Whole Number From 1 To 365 · stored (not saved)
+Add Culture · cf_restart · "99999999" (box: "99999999") → REFUSED ⚠️ Restart Every: Enter A Whole Number From 1 To 365 · stored (not saved)
+Add Culture · cf_restart · "🐍" (box: "🐍") → REFUSED ⚠️ Restart Every: Enter A Whole Number · stored (not saved)
+Add Culture · cf_restart · "   " (box: "   ") → SAVED · toast ✅ Added Fruit Flies · stored {"name":"Fruit Flies","restart":null,"care":null}
+Add Culture · cf_restart · "12/26" (box: "12/26") → REFUSED ⚠️ Restart Every: Enter A Whole Number · stored (not saved)
+Add Culture · cf_restart · "4\n5" (box: "45") → REFUSED ⚠️ Fruit Flies Is Already On The List: Give This One Another Name (Fruit Flies #2) · stored (not saved)
+Add Culture · cf_restart · "0x10" (box: "0x10") → REFUSED ⚠️ Restart Every: Enter A Whole Number · stored (not saved)
+Add Culture · cf_restart · "1e3" (box: "1e3") → REFUSED ⚠️ Restart Every: Enter A Whole Number · stored (not saved)
+Add Culture · cf_restart · "1 5" (box: "1 5") → REFUSED ⚠️ Restart Every: Enter A Whole Number · stored (not saved)
+Add Culture · cf_care · "abc" (box: "abc") → REFUSED ⚠️ Feed / Water Every: Enter A Whole Number · stored (not saved)
+Add Culture · cf_care · "75g" (box: "75g") → REFUSED ⚠️ Feed / Water Every: Enter A Whole Number · stored (not saved)
+Add Culture · cf_care · "1,5" (box: "1,5") → REFUSED ⚠️ Feed / Water Every: Use A Period For Decimals (3.5) · stored (not saved)
+Add Culture · cf_care · "½" (box: "½") → REFUSED ⚠️ Feed / Water Every: Enter A Whole Number · stored (not saved)
+Add Culture · cf_care · "-3" (box: "-3") → REFUSED ⚠️ Feed / Water Every: Enter A Whole Number From 1 To 365 · stored (not saved)
+Add Culture · cf_care · "0" (box: "0") → REFUSED ⚠️ Feed / Water Every: Enter A Whole Number From 1 To 365 · stored (not saved)
+Add Culture · cf_care · "99999999" (box: "99999999") → REFUSED ⚠️ Feed / Water Every: Enter A Whole Number From 1 To 365 · stored (not saved)
+Add Culture · cf_care · "🐍" (box: "🐍") → REFUSED ⚠️ Feed / Water Every: Enter A Whole Number · stored (not saved)
+Add Culture · cf_care · "   " (box: "   ") → SAVED · toast ✅ Added Fruit Flies · stored {"name":"Fruit Flies","restart":14,"care":null}
+Add Culture · cf_care · "12/26" (box: "12/26") → REFUSED ⚠️ Feed / Water Every: Enter A Whole Number · stored (not saved)
+Add Culture · cf_care · "4\n5" (box: "45") → REFUSED ⚠️ Fruit Flies Is Already On The List: Give This One Another Name (Fruit Flies #2) · stored (not saved)
+Add Culture · cf_care · "0x10" (box: "0x10") → REFUSED ⚠️ Feed / Water Every: Enter A Whole Number · stored (not saved)
+Add Culture · cf_care · "1e3" (box: "1e3") → REFUSED ⚠️ Feed / Water Every: Enter A Whole Number · stored (not saved)
+Add Culture · cf_care · "1 5" (box: "1 5") → REFUSED ⚠️ Feed / Water Every: Enter A Whole Number · stored (not saved)
+Add Culture · cf_name · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Added 🐍🦎 · stored {"name":"🐍🦎","restart":14,"care":null}
+Add Culture · cf_name · "   " (box: "   ") → SAVED · toast ✅ Added Fruit Flies · stored {"name":"Fruit Flies","restart":14,"care":null}
+Add Culture · cf_name · "line1\nline2" (box: "line1line2") → SAVED · toast ✅ Added Line1line2 · stored {"name":"Line1line2","restart":14,"care":null}
+Add Culture · cf_name · "<b>x</b>" (box: "<b>x</b>") → SAVED · toast ✅ Added <b>x</B> · stored {"name":"<b>x</B>","restart":14,"care":null}
+Add Culture · cf_name · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → SAVED · toast ✅ Added Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx · stored {"name":"Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…(96)
+Log Clutch · b_count · "abc" (box: "abc") → REFUSED ⚠️ Eggs Laid: Enter A Whole Number · stored (not saved)
+Log Clutch · b_count · "75g" (box: "75g") → REFUSED ⚠️ Eggs Laid: Enter A Whole Number · stored (not saved)
+Log Clutch · b_count · "1,5" (box: "1,5") → REFUSED ⚠️ Eggs Laid: Use A Period For Decimals (3.5) · stored (not saved)
+Log Clutch · b_count · "½" (box: "½") → REFUSED ⚠️ Eggs Laid: Enter A Whole Number · stored (not saved)
+Log Clutch · b_count · "-3" (box: "-3") → REFUSED ⚠️ Eggs Laid: Enter A Whole Number From 0 To 500 · stored (not saved)
+Log Clutch · b_count · "0" (box: "0") → REFUSED ⚠️ Eggs Laid: Enter How Many (1 Or More) · stored (not saved)
+Log Clutch · b_count · "99999999" (box: "99999999") → REFUSED ⚠️ Eggs Laid: Enter A Whole Number From 0 To 500 · stored (not saved)
+Log Clutch · b_count · "🐍" (box: "🐍") → REFUSED ⚠️ Eggs Laid: Enter A Whole Number · stored (not saved)
+Log Clutch · b_count · "   " (box: "   ") → REFUSED ⚠️ Eggs Laid: Enter A Number · stored (not saved)
+Log Clutch · b_count · "12/26" (box: "12/26") → REFUSED ⚠️ Eggs Laid: Enter A Whole Number · stored (not saved)
+Log Clutch · b_count · "4\n5" (box: "45") → SAVED · toast ✅ Logged: Ruby Clutch Laid · 45 Eggs · stored 45
+Log Clutch · b_count · "0x10" (box: "0x10") → REFUSED ⚠️ Eggs Laid: Enter A Whole Number · stored (not saved)
+Log Clutch · b_count · "1e3" (box: "1e3") → REFUSED ⚠️ Eggs Laid: Enter A Whole Number · stored (not saved)
+Log Clutch · b_count · "1 5" (box: "1 5") → REFUSED ⚠️ Eggs Laid: Enter A Whole Number · stored (not saved)
+Log Clutch · b_incf · "abc" (box: "abc") → REFUSED ⚠️ Incubator Temp: Enter °F Between 50 And 110 · stored (not saved)
+Log Clutch · b_incf · "75g" (box: "75g") → REFUSED ⚠️ Incubator Temp: Enter °F Between 50 And 110 · stored (not saved)
+Log Clutch · b_incf · "1,5" (box: "1,5") → REFUSED ⚠️ Incubator Temp: Enter °F Between 50 And 110 · stored (not saved)
+Log Clutch · b_incf · "½" (box: "½") → REFUSED ⚠️ Incubator Temp: Enter °F Between 50 And 110 · stored (not saved)
+Log Clutch · b_incf · "-3" (box: "-3") → REFUSED ⚠️ Incubator Temp: Enter °F Between 50 And 110 · stored (not saved)
+Log Clutch · b_incf · "0" (box: "0") → REFUSED ⚠️ Incubator Temp: Enter °F Between 50 And 110 · stored (not saved)
+Log Clutch · b_incf · "99999999" (box: "99999999") → REFUSED ⚠️ Incubator Temp: Enter °F Between 50 And 110 · stored (not saved)
+Log Clutch · b_incf · "🐍" (box: "🐍") → REFUSED ⚠️ Incubator Temp: Enter °F Between 50 And 110 · stored (not saved)
+Log Clutch · b_incf · "   " (box: "   ") → SAVED · toast ✅ Logged: Ruby Clutch Laid · 2 Eggs · stored (not saved)
+Log Clutch · b_incf · "12/26" (box: "12/26") → REFUSED ⚠️ Incubator Temp: Enter °F Between 50 And 110 · stored (not saved)
+Log Clutch · b_incf · "4\n5" (box: "45") → REFUSED ⚠️ Incubator Temp: Enter °F Between 50 And 110 · stored (not saved)
+Log Clutch · b_incf · "0x10" (box: "0x10") → REFUSED ⚠️ Incubator Temp: Enter °F Between 50 And 110 · stored (not saved)
+Log Clutch · b_incf · "1e3" (box: "1e3") → REFUSED ⚠️ Incubator Temp: Enter °F Between 50 And 110 · stored (not saved)
+Log Clutch · b_incf · "1 5" (box: "1 5") → REFUSED ⚠️ Incubator Temp: Enter °F Between 50 And 110 · stored (not saved)
+Log Clutch · b_incrh · "abc" (box: "abc") → REFUSED ⚠️ Incubator Humidity: Enter A Percent From 0 To 100 · stored (not saved)
+Log Clutch · b_incrh · "75g" (box: "75g") → REFUSED ⚠️ Incubator Humidity: Enter A Percent From 0 To 100 · stored (not saved)
+Log Clutch · b_incrh · "1,5" (box: "1,5") → REFUSED ⚠️ Incubator Humidity: Enter A Percent From 0 To 100 · stored (not saved)
+Log Clutch · b_incrh · "½" (box: "½") → REFUSED ⚠️ Incubator Humidity: Enter A Percent From 0 To 100 · stored (not saved)
+Log Clutch · b_incrh · "-3" (box: "-3") → REFUSED ⚠️ Incubator Humidity: Enter A Percent From 0 To 100 · stored (not saved)
+Log Clutch · b_incrh · "0" (box: "0") → SAVED · toast ✅ Logged: Ruby Clutch Laid · 2 Eggs · stored 0
+Log Clutch · b_incrh · "99999999" (box: "99999999") → REFUSED ⚠️ Incubator Humidity: Enter A Percent From 0 To 100 · stored (not saved)
+Log Clutch · b_incrh · "🐍" (box: "🐍") → REFUSED ⚠️ Incubator Humidity: Enter A Percent From 0 To 100 · stored (not saved)
+Log Clutch · b_incrh · "   " (box: "   ") → SAVED · stored (not saved)
+Log Clutch · b_incrh · "12/26" (box: "12/26") → REFUSED ⚠️ Incubator Humidity: Enter A Percent From 0 To 100 · stored (not saved)
+Log Clutch · b_incrh · "4\n5" (box: "45") → SAVED · stored 45
+Log Clutch · b_incrh · "0x10" (box: "0x10") → REFUSED ⚠️ Incubator Humidity: Enter A Percent From 0 To 100 · stored (not saved)
+Log Clutch · b_incrh · "1e3" (box: "1e3") → REFUSED ⚠️ Incubator Humidity: Enter A Percent From 0 To 100 · stored (not saved)
+Log Clutch · b_incrh · "1 5" (box: "1 5") → REFUSED ⚠️ Incubator Humidity: Enter A Percent From 0 To 100 · stored (not saved)
+Log Clutch · b_good · "abc" (box: "abc") → REFUSED ⚠️ Good: Enter A Whole Number · stored (not saved)
+Log Clutch · b_good · "75g" (box: "75g") → REFUSED ⚠️ Good: Enter A Whole Number · stored (not saved)
+Log Clutch · b_good · "1,5" (box: "1,5") → REFUSED ⚠️ Good: Use A Period For Decimals (3.5) · stored (not saved)
+Log Clutch · b_good · "½" (box: "½") → REFUSED ⚠️ Good: Enter A Whole Number · stored (not saved)
+Log Clutch · b_good · "-3" (box: "-3") → REFUSED ⚠️ Good: Enter A Whole Number From 0 To 500 · stored (not saved)
+Log Clutch · b_good · "0" (box: "0") → SAVED · toast ✅ Logged: Ruby Clutch Laid · 2 Eggs · stored 0
+Log Clutch · b_good · "99999999" (box: "99999999") → REFUSED ⚠️ Good: Enter A Whole Number From 0 To 500 · stored (not saved)
+Log Clutch · b_good · "🐍" (box: "🐍") → REFUSED ⚠️ Good: Enter A Whole Number · stored (not saved)
+Log Clutch · b_good · "   " (box: "   ") → SAVED · stored (not saved)
+Log Clutch · b_good · "12/26" (box: "12/26") → REFUSED ⚠️ Good: Enter A Whole Number · stored (not saved)
+Log Clutch · b_good · "4\n5" (box: "45") → REFUSED ⚠️ Good And Slugs: 45 Is More Than The 2 Eggs Laid · stored (not saved)
+Log Clutch · b_good · "0x10" (box: "0x10") → REFUSED ⚠️ Good: Enter A Whole Number · stored (not saved)
+Log Clutch · b_good · "1e3" (box: "1e3") → REFUSED ⚠️ Good: Enter A Whole Number · stored (not saved)
+Log Clutch · b_good · "1 5" (box: "1 5") → REFUSED ⚠️ Good: Enter A Whole Number · stored (not saved)

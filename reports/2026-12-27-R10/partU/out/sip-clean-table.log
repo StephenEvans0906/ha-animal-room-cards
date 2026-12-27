@@ -1,0 +1,34 @@
+value | stored on Home Assistant | after the phone's sync reads it (store.js cleanItem) | what ARC.oldDate / oldNum / oldDays read it as (the card)
+gear every | "2 weeks" | undefined | 14
+gear every | "monthly" | undefined | 30
+gear every | "every 10 days" | undefined | 10
+gear every | "10" | 10 | 10
+gear every | "30 days" | undefined | 30
+gear last | "12/01/2026" | undefined | "2026-12-01"
+gear last | "Dec 1, 2026" | undefined | "2026-12-01"
+gear last | "2026-12-01T09:00:00" | undefined | "2026-12-01"
+gear last | "2026/12/01" | undefined | "2026-12-01"
+Water Change Every | "every 7 days" | undefined | 7
+Water Change Every | "weekly" | undefined | 7
+Water Change Every | "7" | 7 | 7
+Water Change Every | "2 weeks" | undefined | 14
+Feed Every | "daily" | undefined | 1
+Feed Every | "2 days" | undefined | 2
+Feed Every | "1" | 1 | 1
+Started | 2025 | undefined | ""
+Started | "2025" | "2025" | ""
+Started | "12/26/2025" | "12/26/2025" | "2025-12-26"
+log date | "12/19/2026" | entry left alone: not a real date | "2026-12-19"
+log date | "Dec 19, 2026" | entry left alone: not a real date | "2026-12-19"
+log date | "2026-12-19T09:00:00" | entry left alone: not a real date | "2026-12-19"
+log date | "2026-12-19" | "2026-12-19" | "2026-12-19"
+log pct | "30%" | undefined | 30
+log pct | "30" | 30 | 30
+log pct | "about 30" | undefined | 30
+sale price | "$12.50" | undefined | 12.5
+sale price | "12.50" | 12.5 | 12.5
+sale price | "1,250.00" | undefined | 1250
+sale price | "12.5 each" | undefined | 12.5
+log count | "5 fish" | undefined | 5
+log count | "5" | 5 | 5
+log count | "about 5" | undefined | 5

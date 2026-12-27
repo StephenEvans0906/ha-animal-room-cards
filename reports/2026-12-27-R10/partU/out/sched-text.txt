@@ -1,0 +1,15 @@
+# one schedule text, read by each app; /root/w/r10wU
+text | Siphon (gear/water) | Corkbark care | Corkbark gear Every (app and card) | Leaflitter protein (bin) | Leaflitter top-up (bin)
+"2 weeks" | 14 | 14 | 14 | 14 | 14
+"3 weeks" | 21 | 21 | 21 | 21 | 21
+"weekly" | 7 | 7 | 7 | 7 | 7
+"biweekly" | 14 | 14 | 14 | 14 | 14
+"monthly" | 30 | 30 | 30 | 30 | 30
+"6 months" | 180 | 180 | 180 | 180 | 180
+"every 10 days" | 10 | 10 | 10 | 10 | 10
+"10 days" | 10 | 10 | 10 | 10 | 10
+"3d" | 3 | 3 | 3 | 3 | 3
+"10-14" | — | 10 | 10 | 14 (not read: default) | none (not read)
+"every other day" | 2 | 2 | 2 | 2 | 2
+"quarterly" | 90 | 90 | 90 | 90 | 90
+"1,5" | — | — | — | 14 (not read: default) | none (not read)

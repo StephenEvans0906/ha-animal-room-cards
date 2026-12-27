@@ -1,0 +1,877 @@
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./d9/c1-fields.txt	2026-12-27 19:58:06.015150805 +0000
++++ out/./d9/c1-fields.txt	2026-12-27 22:01:10.565731062 +0000
+@@ -287,7 +287,7 @@
+ Log feed · f_prey · "   " (box: "   ") → SAVED · stored (not saved)
+ Log feed · f_prey · "line1\nline2" (box: "line1line2") → SAVED · stored "Line1line2"
+ Log feed · f_prey · "<b>x</b>" (box: "<b>x</b>") → SAVED · stored "<b>x</B>"
+-Log feed · f_prey · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → SAVED · stored "Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…(3002)
++Log feed · f_prey · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ Prey Can Be Up To 80 Characters · stored (not saved)
+ Log feed · f_date · "12/26" (box: "") → SAVED · toast ✅ Logged: Rex Fed · Small Rat Taken From The Freezer · stored "2026-12-24"
+ Log feed · f_date · "2026-02-30" (box: "") → SAVED · stored "2026-12-24"
+ Log feed · f_date · "2099-01-01" (box: "2099-01-01") → REFUSED ⚠️ Date: Can't Be In The Future · stored (not saved)
+@@ -463,7 +463,7 @@
+ Sale · m_buyer · "   " (box: "   ") → SAVED · stored (not saved)
+ Sale · m_buyer · "line1\nline2" (box: "line1line2") → SAVED · stored "line1line2"
+ Sale · m_buyer · "<b>x</b>" (box: "<b>x</b>") → SAVED · stored "<b>x</b>"
+-Sale · m_buyer · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → SAVED · stored "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…(3002)
++Sale · m_buyer · "xxxxxxxxxxxx…" (box: "xxxxxxxxxxxx…") → OPEN · toast ⚠️ Buyer Can Be Up To 80 Characters · stored (not saved)
+ Sale · m_track · "🐍🦎" (box: "🐍🦎") → SAVED · toast ✅ Sale Logged: Hatchling $100 · stored "🐍🦎"
+ Sale · m_track · "   " (box: "   ") → SAVED · stored (not saved)
+ Sale · m_track · "line1\nline2" (box: "line1line2") → SAVED · stored "line1line2"
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./d9/c1-table.md	2026-12-27 19:58:06.015834259 +0000
++++ out/./d9/c1-table.md	2026-12-27 22:01:10.613731064 +0000
+@@ -30,7 +30,7 @@
+ | Edit Animal (Rex) · `a_acq` | date (YYYY-MM-DD) | date set (5) | Refused 2099-01-01, 1900-01-01 ("Acquired: Pick A Past Date"). Saved 12/26→"", 2026-02-30→(not saved), 2026-12-20→"2026-12-20" | pass |
+ | Edit Animal (Rex) · `a_t_tNight_0` | number | number set (14) | Refused abc, 75g, 1,5, ½, 99999999, 🐍, (spaces), 12/26, 0x10, 1e3, 1 5 ("Night Temp Min: Enter A Number; Night Temp Min: Use A Period For Decimals (3.5)"). Saved -3→[-3,80], 0→[0,80], 4⏎5→[45,80] | pass |
+ | Log feed · `f_preyg` | number | number set (14) | Refused abc, 75g, 1,5, ½, -3, 0, 99999999, 🐍, 12/26, 0x10, 1e3, 1 5 ("Prey Weight: Enter A Number; Prey Weight: Use A Period For Decimals (3.5)"). Saved (spaces)→(not saved), 4⏎5→45 | pass |
+-| Log feed · `f_prey` | text | text set (5) | Nothing refused. Saved 🐍🦎→"🐍🦎", (spaces)→(not saved), line1⏎line2→"Line1line2", <b>x</b>→"<b>x</B>", 3000×x→"Xxxxxxxxxxxxxxxxx… | pass |
++| Log feed · `f_prey` | text | text set (5) | Nothing refused. Saved 🐍🦎→"🐍🦎", (spaces)→(not saved), line1⏎line2→"Line1line2", <b>x</b>→"<b>x</B>" | pass |
+ | Log feed · `f_date` | date (YYYY-MM-DD) | date set (5) | Refused 2099-01-01, 1900-01-01 ("Date: Can't Be In The Future; Date: Pick A Real Date"). Saved 12/26→"2026-12-24", 2026-02-30→"2026-12-24", 2026-12-20→"2026-12-20" | pass |
+ | Log feed · `f_note` | text | text set (5) | Nothing refused. Saved 🐍🦎→"🐍🦎", (spaces)→(not saved), line1⏎line2→"line1\nline2", <b>x</b>→"<b>x</b>" | pass |
+ | Log feed · `f_cnt` | number | number set (14) | Refused abc, 75g, 1,5, ½, -3, 0, 99999999, 🐍, 12/26, 0x10, 1e3, 1 5 ("How Many: Enter A Whole Number; How Many: Use A Period For Decimals (3.5)"). Saved (spaces)→(not saved), 4⏎5→45 | pass |
+@@ -47,7 +47,7 @@
+ | Purchase · `m_what` | text | text set (5) | Refused (spaces) ("What: Enter What It Was"). Saved 🐍🦎→"🐍🦎", line1⏎line2→"Line1line2", <b>x</b>→"<b>x</B>" | pass |
+ | Purchase · `m_date` | date (YYYY-MM-DD) | date set (5) | Refused 2099-01-01, 1900-01-01 ("Date: Can't Be In The Future; Date: Pick A Real Date"). Saved 12/26→"2026-12-24", 2026-02-30→"2026-12-24", 2026-12-20→"2026-12-20" | pass |
+ | Sale · `m_fee` | number | number set (14) | Refused abc, 75g, 1,5, ½, -3, 99999999, 🐍, 12/26, 0x10, 1e3, 1 5 ("Fees: Enter A Number; Fees: Use A Period For Decimals (3.5)"). Saved 0→(not saved), (spaces)→(not saved), 4⏎5→45 | pass |
+-| Sale · `m_buyer` | text | text set (5) | Nothing refused. Saved 🐍🦎→"🐍🦎", (spaces)→(not saved), line1⏎line2→"line1line2", <b>x</b>→"<b>x</b>", 3000×x→"xxxxxxxxxxxxxxxxx… | pass |
++| Sale · `m_buyer` | text | text set (5) | Nothing refused. Saved 🐍🦎→"🐍🦎", (spaces)→(not saved), line1⏎line2→"line1line2", <b>x</b>→"<b>x</b>" | pass |
+ | Sale · `m_track` | text | text set (5) | Nothing refused. Saved 🐍🦎→"🐍🦎", (spaces)→(not saved), line1⏎line2→"line1line2", <b>x</b>→"<b>x</b>", 3000×x→"xxxxxxxxxxxxxxxxx… | pass |
+ | Add Feeder Size · `z_name` | text | text set (5) | Refused (spaces) ("Name: Enter The Feeder Size"). Saved 🐍🦎→"🐍🦎", line1⏎line2→"Line1line2", <b>x</b>→"<b>x</B>", 3000×x→"Xxxxxxxxxxxxxxxxx… | pass |
+ | Add Feeder Size · `z_low` | number | number set (14) | Refused abc, 75g, 1,5, ½, -3, 99999999, 🐍, 12/26, 0x10, 1e3, 1 5 ("Warn At: Enter A Whole Number; Warn At: Use A Period For Decimals (3.5)"). Saved 0→0, (spaces)→null, 4⏎5→45 | pass |
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./d9/c2-old.txt	2026-12-27 19:58:06.016042420 +0000
++++ out/./d9/c2-old.txt	2026-12-27 22:01:20.637731422 +0000
+@@ -10,7 +10,7 @@
+ 
+ == Betty (id uid:o-betty)
+    model: feedMode schedule · feedDays 10 · due 2026-10-26 · status late "Feed Overdue Since Oct 26" · sex "Female" · stage "adult" · group snake · targets [["tDay",84,88],["tNight",72,76],["rhDay",60,80]] · preyPct null · lastW null · gear [] · care {"mist":2,"water":3,"spot":null} · qSince "2026-12-01" qDays 60 · acquired "2026-10-15" hatched "2024"
+-   overview: 🐍📷 Add A PhotoFeed Overdue Since Oct 26Carpet Python · Jungle Jaguar · Female🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 10 DaysLast ShedNot YetWeightNot Weighed YetDay Temp84–88°FNight Temp72–76°FDay Humidity60–80%Last ReadingNone Yet🚧 Quarantine: Day 24 Of 6037 Days Left · Ends Jan 30, 2027 · Service This One Last · Fecal: Not Done YetEnd QuarantineCare ScheduleMistingDue TodayNever Logged · Every 2 DaysDoneFresh WaterDue TodayNever Logged · Every 3 DaysDone
++   overview: 🐍📷 Add A PhotoFeed Overdue Since Oct 26Carpet Python · Jungle Jaguar · Female🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast FedNot YetFeedingEvery 10 DaysLast ShedNot YetWeightNot Weighed YetDay Temp84–88°FNight Temp72–76°FDay Humidity60–80%Last ReadingNone Yet🚧 Quarantine: Day 24 Of 6037 Days Left · Ends Jan 30, 2027 · Service This One Last · Fecal: Not Done YetEnd QuarantineCare ScheduleMistingDue TodayNever Logged · Every 2 DaysDoneWater ChangeDue TodayNever Logged · Every 3 DaysDone
+    growth: 🐍📷 Add A PhotoFeed Overdue Since Oct 26Carpet Python · Jungle Jaguar · Female🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsWeightNo weights yet. Tap Weigh to start the chart.ShedsNo sheds logged yet.Feedings A MonthNo feedings logged yet.
+    history: 🐍📷 Add A PhotoFeed Overdue Since Oct 26Carpet Python · Jungle Jaguar · Female🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsNothing Logged Yet For This Animal
+    details: 🐍📷 Add A PhotoFeed Overdue Since Oct 26Carpet Python · Jungle Jaguar · Female🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsSpeciesCarpet PythonSexFemaleMorphJungle JaguarLife StageAdultTypeSnakeFeedingEvery 10 DaysWeightTrackedDay Temp84–88°FNight Temp72–76°FDay Humidity60–80%Hatched2024AcquiredOct 15, 2026QuarantineSince Dec 1, 2026 (60 Days)✏️ Edit Details🏥 Vet: Dr Lee · 555 0100🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+@@ -24,7 +24,7 @@
+ 
+ == Snakey (id gtp)
+    model: feedMode schedule · feedDays 10 · due 2026-12-28 · status ok "Next Feed Dec 28" · sex "Unknown" · stage "" · group snake · targets [] · preyPct null · lastW null · gear [{"name":"Thermostat","act":"Replaced","every":365,"last":"2026-01-01","due":"2027-01-01","late":-8,"isDue":false,"moved":false}] · care {"own_perch":14,"water":3} · qSince undefined qDays "" · acquired "2026-10-01" hatched "2025-03-01"
+-   overview: 🐍📷 Add A PhotoNext Feed Dec 28Green Tree Python · Unknown🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast Fed5 Days Ago · Weaned RatFeedingEvery 10 Days · Next Dec 28 (Maintenance Day)Last Shed2 Weeks AgoWeightNot Weighed Yet⚠️ Retained Shed: Check Eye Caps And Tail TipShedsLast Shed2 Weeks Ago · RetainedAverageNeeds Two ShedsFlag⚠️ Retained ShedDec 10 · RetainedCare ScheduleFresh WaterDue TodayNever Logged · Every 3 DaysDonePerch CheckDue TodayNever Logged · Every 14 DaysDoneGearThermostatDue In 8dReplaced 357d Ago · Every 365 DaysReplaced
++   overview: 🐍📷 Add A PhotoNext Feed Dec 28Green Tree Python · Unknown🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsLast Fed5 Days Ago · Weaned RatFeedingEvery 10 Days · Next Dec 28 (Maintenance Day)Last Shed2 Weeks AgoWeightNot Weighed Yet⚠️ Retained Shed: Check Eye Caps And Tail TipShedsLast Shed2 Weeks Ago · RetainedAverageNeeds Two ShedsFlag⚠️ Retained ShedDec 10 · RetainedCare ScheduleWater ChangeDue TodayNever Logged · Every 3 DaysDonePerch CheckDue TodayNever Logged · Every 14 DaysDoneGearThermostatDue In 8dReplaced 357d Ago · Every 365 DaysReplaced
+    growth: 🐍📷 Add A PhotoNext Feed Dec 28Green Tree Python · Unknown🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsWeightNo weights yet. Tap Weigh to start the chart.Sheds1 Shed LoggedLast Shed 2 Weeks AgoAverage Needs Two ShedsDec 10, 2026Dec 10, 2026Feedings A MonthJFMAMJJASON1D‹1 In The Last 12 Months · 1 In All›
+    history: 🐍📷 Add A PhotoNext Feed Dec 28Green Tree Python · Unknown🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsDec 19Fed · Weaned Rat✏️✕Dec 10Shed · Retained✏️✕
+    details: 🐍📷 Add A PhotoNext Feed Dec 28Green Tree Python · Unknown🍽️Fed🙅Refused⚖️Weigh🐍Shed🔵In Blue💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsSpeciesGreen Tree PythonSexUnknownPreyWeaned RatTypeSnakeFeedingEvery 10 DaysWeightTrackedHatchedMar 1, 2025AcquiredOct 1, 2026GearThermostat (Every 365 Days)✏️ Edit Details🏥 Vet: Dr Lee · 555 0100🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+@@ -36,11 +36,11 @@
+    history: 🐾📷 Add A PhotoNext Feed Jan 4, 2027🍽️Fed🙅Refused⚖️Weigh💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsDec 22Fed✏️✕
+    details: 🐾📷 Add A PhotoNext Feed Jan 4, 2027🍽️Fed🙅Refused⚖️Weigh💦Care🌡️Temp / RH📝Note➕MoreOverviewGrowthHistoryPhotosDetailsSexFemaleTypeOtherFeedingEvery 14 DaysWeightTrackedAcquiredDec 1, 2026✏️ Edit Details🏥 Vet: Dr Lee · 555 0100🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+ 
+-== Today: Needs Doing✅ Done For All:Fresh Water (2)SnakeyFresh Water Due TodayDoneSnakeyPerch Check Due TodayDoneLokiTime To Size Up: Prey Is 3% Of Body WeightSnakeyRetained Shed: Check Eye Caps And Tail TipSuppliesCypress Mulch: Expires Jan 15, 2027EditBettyFeed Overdue Since Oct 26 · 🧤 Quarantine: Service LastFedRefusedBettyMisting Due Today · 🧤 Quarantine: Service LastDoneBettyFresh Water Due Today · 🧤 Quarantine: Service LastDoneComing Up This WeekLokiNext Feed TomorrowSnakeyNext Feed Dec 28FreezerFreezer10 Small Rat0 Weaned Rat
++== Today: Needs Doing✅ Done For All:Water Change (2)SnakeyWater Change Due TodayDoneSnakeyPerch Check Due TodayDoneLokiTime To Size Up: Prey Is 3% Of Body WeightSnakeyRetained Shed: Check Eye Caps And Tail TipSuppliesCypress Mulch: Expires Jan 15, 2027EditBettyFeed Overdue Since Oct 26 · 🧤 Quarantine: Service LastFedRefusedBettyMisting Due Today · 🧤 Quarantine: Service LastDoneBettyWater Change Due Today · 🧤 Quarantine: Service LastDoneComing Up This WeekLokiNext Feed TomorrowSnakeyNext Feed Dec 28FreezerFreezer10 Small Rat0 Weaned Rat
+ 
+ == Log tab: AllFeedsShedsWeightsCareHealthBreedingFreezerDec 22Mystery · Fed✏️✕Dec 21Kyle · Weighed · 52 g (1.83 oz)✏️✕Dec 20Loki · Weighed · 1500 g (52.9 oz)✏️✕Dec 19Snakey · Fed · Weaned Rat✏️✕Dec 18Loki · Fed · Small Rat · 40 g✏️✕Dec 16 · Temp / Humidity · 60% Humidity · 88°F✏️✕Dec 15Loki · Shed · In Pieces✏️✕Dec 13Loki · Medication · Baytril · 0.2 mL · 7-Day Course✏️✕Dec 12Sale · hatchlings · To sam+$100✏️✕Dec 10Snakey · Shed · Retained✏️✕Dec 1Freezer · Bought 10 Small Rat−$20✏️✕
+ 
+-== Widget data: {"header":"5 Due Today","rows":[{"name":"Snakey","text":"Fresh Water Due Today","state":"due"},{"name":"Snakey","text":"Perch Check Due Today","state":"due"},{"name":"Betty","text":"Feed Overdue Since Oct 26","state":"late"},{"name":"Betty","text":"Misting Due Today","state":"due"},{"name":"Betty","text":"Fresh Water Due Today","state":"due"},{"name":"Loki","text":"Feed Tomorrow","state":"ok"},{"name":"Snakey","text":"Feed Dec 28","state":"ok"}],"empty":"All Caught Up","stamp":1798399527931,"days":{"2026-12-24":{"header":"5 Due Today","rows":[{"name":"Snakey","text":"Fresh Water Due Today","state":"due"},{"name":"Snakey","text":"Perch Check Due Today","state":"due"},{"name":"Betty","text":"Feed Overdue Since Oct 26","state":"late"},{"name":"Betty","text":"Misting Due Today","state":"due"},{"name":"Betty","text":"Fresh Water Due Today","state":"due"},{"name":"Loki","text":"Feed Tomorrow",
++== Widget data: {"header":"5 Due Today","rows":[{"name":"Snakey","text":"Water Change Due Today","state":"due"},{"name":"Snakey","text":"Perch Check Due Today","state":"due"},{"name":"Betty","text":"Feed Overdue Since Oct 26","state":"late"},{"name":"Betty","text":"Misting Due Today","state":"due"},{"name":"Betty","text":"Water Change Due Today","state":"due"},{"name":"Loki","text":"Feed Tomorrow","state":"ok"},{"name":"Snakey","text":"Feed Dec 28","state":"ok"}],"empty":"All Caught Up","stamp":1798408874416,"days":{"2026-12-24":{"header":"5 Due Today","rows":[{"name":"Snakey","text":"Water Change Due Today","state":"due"},{"name":"Snakey","text":"Perch Check Due Today","state":"due"},{"name":"Betty","text":"Feed Overdue Since Oct 26","state":"late"},{"name":"Betty","text":"Misting Due Today","state":"due"},{"name":"Betty","text":"Water Change Due Today","state":"due"},{"name":"Loki","text":"Feed Tomorr
+ 
+ == CSV animals:
+ ﻿Name,Species,Morph,Sex,Hets,Acquired,Feeds Every (Days),Prey,Freezer Feeder,Enclosure,Breeder / Source,Last Fed,Last Shed,Weight (g),Weight (oz),Archived,Notes,Day Temps,Night Temps,Humidity,Lineage,Enclosure Type,Enclosure Size
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./d9/c4-card.txt	2026-12-27 19:58:06.016192722 +0000
++++ out/./d9/c4-card.txt	2026-12-27 22:02:34.773734074 +0000
+@@ -91,7 +91,7 @@
+ Edit Animal · ed_gevery_0 · "0" (box "0") → SAVED · stored 0
+ Edit Animal · ed_gevery_0 · "99999999" (box "99999999") → REFUSED ⚠️ UVB Bulb Every Must Be 0 To 3,650 · stored (not saved)
+ Edit Animal · ed_gevery_0 · "🐍" (box "🐍") → REFUSED ⚠️ UVB Bulb Every Must Be A Whole Number · stored (not saved)
+-Edit Animal · ed_gevery_0 · "   " (box "   ") → SAVED · stored 182
++Edit Animal · ed_gevery_0 · "   " (box "   ") → SAVED · stored 0
+ Edit Animal · ed_gevery_0 · "12/26" (box "12/26") → REFUSED ⚠️ UVB Bulb Every Must Be A Whole Number · stored (not saved)
+ Edit Animal · ed_gevery_0 · "4\n5" (box "45") → SAVED · stored 45
+ Edit Animal · ed_gevery_0 · "0x10" (box "0x10") → REFUSED ⚠️ UVB Bulb Every Must Be A Whole Number · stored (not saved)
+@@ -328,15 +328,15 @@
+ 
+ == Edit Animal on the card, saved with no changes
+ Loki: No Changes · nothing changed
+-   the form showed: {"ed_name":"Loki","ed_species":"ball python","ed_sex":"male","ed_prey":"f/t small rat","ed_feedDays":"7","ed_freezerItem":"small_rat","ed_pmin":"10","ed_pmax":"15","ed_tempDay":"88-90°F warm hide","ed_tempNight":"75-78°F","ed_humidity":"55-65%","ed_enclosure":"4x2x2 PVC","ed_morph":"pastel enchi","ed_hets":"het pied 66%","ed_lineage":"NERD x local","ed_source":"Repticon Phoenix","ed_acquired":"Spring 2024","ed_price":"150","ed_gkind_0":"uvb","ed_gkind_1":"other","ed_gkind_2":"other","ed_notes":"Eats every Saturday.\nShy at night."}
++   the form showed: {"ed_name":"Loki","ed_species":"ball python","ed_sex":"male","ed_prey":"f/t small rat","ed_feedDays":"7","ed_freezerItem":"small_rat","ed_pmin":"10","ed_pmax":"15","ed_tempDay":"88-90°F warm hide","ed_tempNight":"75-78°F","ed_humidity":"55-65%","ed_enclosure":"4x2x2 PVC","ed_morph":"pastel enchi","ed_hets":"het pied 66%","ed_lineage":"NERD x local","ed_source":"Repticon Phoenix","ed_acquired":"Spring 2024","ed_price":"150","ed_notes":"Eats every Saturday.\nShy at night."}
+ Betty: No Changes · nothing changed
+-   the form showed: {"ed_name":"Betty","ed_species":"Carpet Python","ed_sex":"F","ed_feedDays":"10","ed_morph":"Jungle Jaguar","ed_acquired":"10/15/2026","ed_qSince":"12/01/2026","ed_qDays":"60 days","ed_care_mist":"2","ed_care_water":"3","ed_gkind_0":"uvb","ed_gkind_1":"other","ed_gkind_2":"other","ed_t_tDay_0":"84","ed_t_tDay_1":"88","ed_t_tNight_0":"72","ed_t_tNight_1":"76","ed_t_rhDay_0":"60","ed_t_rhDay_1":"80"}
++   the form showed: {"ed_name":"Betty","ed_species":"Carpet Python","ed_sex":"F","ed_feedDays":"10","ed_morph":"Jungle Jaguar","ed_acquired":"10/15/2026","ed_qSince":"12/01/2026","ed_qDays":"60 days","ed_care_mist":"2","ed_care_water":"3","ed_t_tDay_0":"84","ed_t_tDay_1":"88","ed_t_tNight_0":"72","ed_t_tNight_1":"76","ed_t_rhDay_0":"60","ed_t_rhDay_1":"80"}
+ Kyle: No Changes · nothing changed
+    the form showed: {"ed_name":"Kyle","ed_species":"Veiled Chameleon","ed_sex":"Male","ed_freezerItem":"gone_item","ed_pmin":"10","ed_pmax":"15","ed_encType":"Screen","ed_encSize":"48x24x48 in","ed_gname_0":"UVB Bulb","ed_gkind_0":"uvb","ed_glast_0":"2026-06-01","ed_gname_1":"Mister Filter","ed_gkind_1":"other","ed_gevery_1":"90","ed_gname_2":"Heat Lamp","ed_gkind_2":"heat","ed_t_tDay_0":"75","ed_t_tDay_1":"85","ed_t_dayStart":"7","ed_t_dayEnd":"19"}
+ Snakey: No Changes · nothing changed
+-   the form showed: {"ed_name":"Snakey","ed_species":"Green Tree Python","ed_sex":"Unknown","ed_prey":"Weaned Rat","ed_feedDays":"10","ed_acquired":"2026-10-01","ed_care_water":"3","ed_gname_0":"Thermostat","ed_gkind_0":"other","ed_gevery_0":"365","ed_glast_0":"2026-01-01","ed_gkind_1":"other","ed_gkind_2":"other"}
++   the form showed: {"ed_name":"Snakey","ed_species":"Green Tree Python","ed_sex":"Unknown","ed_prey":"Weaned Rat","ed_feedDays":"10","ed_acquired":"2026-10-01","ed_care_water":"3","ed_gname_0":"Thermostat","ed_gevery_0":"365","ed_glast_0":"2026-01-01"}
+ Mystery: No Changes · nothing changed
+-   the form showed: {"ed_name":"Mystery","ed_sex":"female","ed_feedDays":"14","ed_acquired":"2026-12-01T09:00:00","ed_gkind_0":"uvb","ed_gkind_1":"other","ed_gkind_2":"other"}
++   the form showed: {"ed_name":"Mystery","ed_sex":"female","ed_feedDays":"14","ed_acquired":"2026-12-01T09:00:00"}
+ 
+ == Edit Animal on the card, saved with Notes changed
+ Loki: ✅ Saved Loki · notes: "Eats every Saturday.\nShy at night." → "Eats every Saturday.\nShy at night. Checked."
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./d9/c9-misc.txt	2026-12-27 19:58:06.016478692 +0000
++++ out/./d9/c9-misc.txt	2026-12-27 22:02:45.049734441 +0000
+@@ -1,4 +1,4 @@
+-reminder plan: [["2026-12-25T09:00","6 Things Due Today","Feed Loki and Betty. Fresh Water for Snakey. Perch Check for Snakey. Misting for Betty. Fresh Water for Betty."],["2026-12-26T09:00","6 Things Due Today","Feed Loki and Betty. Fresh Water for Snakey. Perch Check for Snakey. Misting for Betty. Fresh Water for Betty."],["2026-12-27T09:00","6 Things Due Today","Feed Loki and Betty. Fresh Water for Snakey. Perch Check for Snakey. Misting for Betty. Fresh Water for Betty."]]
++reminder plan: [["2026-12-25T09:00","6 Things Due Today","Feed Loki and Betty. Water Change for Snakey. Perch Check for Snakey. Misting for Betty. Water Change for Betty."],["2026-12-26T09:00","6 Things Due Today","Feed Loki and Betty. Water Change for Snakey. Perch Check for Snakey. Misting for Betty. Water Change for Betty."],["2026-12-27T09:00","6 Things Due Today","Feed Loki and Betty. Water Change for Snakey. Perch Check for Snakey. Misting for Betty. Water Change for Betty."]]
+ 
+ Vet Sheet loki: VET SHEETMade December 24, 2026Lokiball python · pastel enchiSpeciesball pythonMorphpastel enchiHetshet pied 66%SexMaleTypeSnakeOwned SinceSpring 2024Breeder / SourceRepticon PhoenixCurrent Weight1500 g (52.9 oz), Dec 20, 2026FeedingEvery 7 DaysVetDr Lee · 555 0100WeightLast 12 Months (Since Dec 24, 2025)DateWeight (g)Weight (oz)Change Since LastDec 20, 20261500 g52.9 oz–FeedingPeriodLast 12 Months (Since Dec 24, 2025)Feeds Logged1Refusals0Last FedDec 18, 2026PreyPrey WeightFedRefusedLastSmall Rat40 g (1.41 oz)10Dec 18, 2026ShedsLast ShedDec 15, 2026Problem Sheds0 Of 1 In The Last 12 MonthsDateShedDays Since LastDec 15, 2026In Pieces–Made WithCorkbarkPage 1 Of 2
+ 
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./r7-card.txt	2026-12-27 19:58:06.013628890 +0000
++++ out/./r7-card.txt	2026-12-27 22:03:28.889736009 +0000
+@@ -1,6 +1,6 @@
+ == 1. Edit Animal on the card
+    nothing changed: toast "No Changes" · nothing written
+-      the form showed {"ed_name":"Ace","ed_species":"Ball Python","ed_sex":"0.1","ed_feedDays":"14","ed_pmin":"10","ed_pmax":"15","ed_acquired":"Spring 2024","ed_price":"$150","ed_qSince":"12/01/2026","ed_qDays":"60 days","ed_care_mist":"2","ed_care_water":"3","ed_gname_0":"UVB Tube","ed_gkind_0":"uvb","ed_gevery_0":"180 days","ed_glast_0":"2026-06-01","ed_gkind_1":"other","ed_gkind_2":"other","ed_t_tDay_0":"84","ed_t_tDay_1":"88","ed_t_rhDay_0":"55","ed_t_rhDay_1":"65","ed_notes":"calm"}
++      the form showed {"ed_name":"Ace","ed_species":"Ball Python","ed_sex":"0.1","ed_feedDays":"14","ed_pmin":"10","ed_pmax":"15","ed_acquired":"Spring 2024","ed_price":"$150","ed_qSince":"12/01/2026","ed_qDays":"60 days","ed_care_mist":"2","ed_care_water":"3","ed_gname_0":"UVB Tube","ed_gkind_0":"uvb","ed_gevery_0":"180 days","ed_glast_0":"2026-06-01","ed_t_tDay_0":"84","ed_t_tDay_1":"88","ed_t_rhDay_0":"55","ed_t_rhDay_1":"65","ed_notes":"calm"}
+    only Notes changed: toast "✅ Saved Ace" · WROTE notes: "calm" → "calm, eats well"
+ 
+ == 2. Edit Entry on the card, on entries Corkbark writes
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./r7-corkbark.txt	2026-12-27 19:58:06.013486768 +0000
++++ out/./r7-corkbark.txt	2026-12-27 22:03:16.373735562 +0000
+@@ -25,7 +25,7 @@
+    Dubia Colony ({"started":"12/01/2026","restart":null,"care":"3"}): toast "No Changes" · nothing changed · shown {"cf_name":"Dubia Colony","cf_start":"2026-12-01","cf_restart":"","cf_care":"3"}
+ 
+ == D. Import A Spreadsheet: junk in every column
+-   animals sheet: Import A Spreadsheet✕animals.csv🦎 A List Of Animals🦎 3 New Animals: <b>Bold</B>, Zed, Ann⚠️ 8 Rows SkippedRow 2: Sex probably female Not Read: Not UsedRow 2: Temp 999 Out Of Range (-40 To 150): Not UsedRow 2: Humidity 500% Out Of Range (0 To 100): Not UsedRow 3: No NameRow 4: Sex 🐍 Not Read: Not UsedRow 4: Hatched 1800-01-01 Is Too Long Ago: Not UsedRow 4: Acquired 1850-06-01 Is Too Long Ago: Not UsedRow 4: Humidity -5 Out Of Range (0 To 100): Not UsedColumns Read: Name, Species, Sex, Hatched, Acquired, Morph, Hets, Enclosure, Notes, Temp, HumidityAdds to what's on this phone; nothing is replaced. Undo takes it all back out.Cancel📥 Import 3
++   animals sheet: Import A Spreadsheet✕animals.csv🦎 A List Of Animals🦎 3 New Animals: <b>Bold</B>, Zed, Ann⚠️ 8 Rows SkippedRow 2: Sex probably female Not Read: Not UsedRow 2: Temp 999 Out Of Range (-40 To 150): Not UsedRow 2: Humidity 500% Out Of Range (0 To 100): Not UsedRow 3: No NameRow 4: Sex 🐍 Not Read: Not UsedRow 4: Hatched 1800-01-01 Is Too Long Ago: Not UsedRow 4: Acquired 1850-06-01 Is Too Long Ago: Not UsedRow 4: Humidity -5 Out Of Range (0 To 100): Not Used✂️ 3 Values Cut To FitRow 2: Morph Is Longer Than 120 Characters: Cut To FitRow 4: Species Is Longer Than 80 Characters: Cut To FitRow 4: Notes Is Longer Than 2,000 Characters: Cut To FitColumns Read: Name, Species, Sex, Hatched, Acquired, M
+    model "<b>Bold</B>": targets [] · sex undefined
+    model "Zed": targets [] · sex undefined
+    model "Ann": targets [["tDay",88,90],["rhDay",55,65]] · sex "Female"
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./r7-duefirst.txt	2026-12-27 19:58:06.013364096 +0000
++++ out/./r7-duefirst.txt	2026-12-27 22:03:11.553735389 +0000
+@@ -1,6 +1,6 @@
+ == Corkbark (today Dec 24, 2026): animal page → Overview
+    [Care Schedule] <tn> "Misting"  <tdue warn> "Due In 1d"  <tx> "Misted 2d Ago · Every 3 Days"  buttons: Done
+-   [Care Schedule] <tn> "Fresh Water"  <tdue late> "Overdue 5d"  <tx> "Water Changed 12d Ago · Every 7 Days"  buttons: Done
++   [Care Schedule] <tn> "Water Change"  <tdue late> "Overdue 5d"  <tx> "Water Changed 12d Ago · Every 7 Days"  buttons: Done
+    [Care Schedule] <tn> "Spot Clean"  <tdue > "Due In 30d"  <tx> "Never Logged · Every 30 Days"  buttons: Done
+    [Care Schedule] <tn> "Substrate Change"  <tdue > "Due In 4d"  <tx> "Substrate Changed 4d Ago · Every 8 Days"  buttons: Done
+    [Care Schedule] <tn> "Calcium / Vitamins"  <tdue warn> "Due In 3d"  <tx> "Dusted 4d Ago · Every 7 Days"  buttons: Done
+@@ -26,13 +26,13 @@
+ 
+ == Checks against the spec
+ FAIL Corkbark Misting: big line "Due In 1d" class "tdue warn" · small "Misted 2d Ago · Every 3 Days"
+-ok   Corkbark Fresh Water: big line "Overdue 5d" class "tdue late" · small "Water Changed 12d Ago · Every 7 Days"
++FAIL Corkbark Fresh Water: big line "undefined" class "undefined" · small "undefined"
+ FAIL Corkbark Spot Clean: big line "Due In 30d" class "tdue " · small "Never Logged · Every 30 Days"
+ ok   Corkbark Soak: big line "Due Today" class "tdue warn" · small "Soaked 2d Ago · Every 2 Days"
+ FAIL Corkbark Calcium: big line "Due In 3d" class "tdue warn" · small "Dusted 4d Ago · Every 7 Days"
+ FAIL Corkbark Substrate: big line "Due In 4d" class "tdue " · small "Substrate Changed 4d Ago · Every 8 Days"
+ ok   Corkbark Check Drip: big line "Due Today" class "tdue warn" · small "Never Logged · Every 5 Days"
+-ok   Corkbark overdue wording: "Overdue 5d" (spec and the card: "Overdue 5d")
++FAIL Corkbark overdue wording: "undefined" (spec and the card: "Overdue 5d")
+ ok   Corkbark gear with a schedule but never logged: [{"cls":"tn","t":"Mister Filter"},{"cls":"tdue","t":"Never Logged"},{"cls":"tx","t":"Every 90 Days"}]
+ ok   Corkbark gear with no schedule leads with its last date as the big line: [{"cls":"tn","t":"Cork Hide"},{"cls":"tdue","t":"Replaced 53d Ago"},{"cls":"tx","t":"No Schedule"}]
+ ok   Corkbark bulb row leads with a due line: [{"cls":"tn","t":"☀️ T5 HO 6% UVB"},{"cls":"tdue ","t":"Due In 17d"},{"cls":"tx","t":"Went In Jan 10 · Replace By Jan 10, 2027 · Typical For T5 HO: 12 Months"}]
+@@ -49,7 +49,7 @@
+ 
+ == Corkbark on a Pet Sitter trip (Leave Dec 22, Back Dec 28; today Dec 24): animal page rows
+    [Care Schedule] <tn> "Misting"  <tdue warn> "Due In 1d"  <tx> "Misted 2d Ago · Every 3 Days" · row class trow s-ok
+-   [Care Schedule] <tn> "Fresh Water"  <tdue> "With The Sitter"  <tx> "Water Changed 12d Ago · Every 7 Days" · row class trow s-ok
++   [Care Schedule] <tn> "Water Change"  <tdue> "With The Sitter"  <tx> "Water Changed 12d Ago · Every 7 Days" · row class trow s-ok
+    [Care Schedule] <tn> "Spot Clean"  <tdue > "Due In 30d"  <tx> "Never Logged · Every 30 Days" · row class trow s-ok
+    [Care Schedule] <tn> "Substrate Change"  <tdue > "Due In 4d"  <tx> "Substrate Changed 4d Ago · Every 8 Days" · row class trow s-ok
+    [Care Schedule] <tn> "Calcium / Vitamins"  <tdue warn> "Due In 3d"  <tx> "Dusted 4d Ago · Every 7 Days" · row class trow s-ok
+@@ -61,7 +61,7 @@
+    [Gear] <tn> "Thermostat"  <tdue> "With The Sitter"  <tx> "Replaced 206d Ago · Every 180 Days" · row class trow s-ok
+    [Gear] <tn> "Mister Filter"  <tdue> "Never Logged"  <tx> "Every 90 Days" · row class trow s-ok
+    [Gear] <tn> "Cork Hide"  <tdue> "Replaced 53d Ago"  <tx> "No Schedule" · row class trow s-ok
+-ok   Corkbark on a trip: overdue gear says With The Sitter like care: "ThermostatWith The SitterReplaced 206d Ago · Every 180 Days" (care: "Fresh WaterWith The SitterWater Changed 12d Ago · Every 7 Days")
++ok   Corkbark on a trip: overdue gear says With The Sitter like care: "ThermostatWith The SitterReplaced 206d Ago · Every 180 Days" (care: "undefined")
+    Today tab rows: []
+ 
+ Corkbark errors []
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./r7-script.txt	2026-12-27 19:58:06.013426422 +0000
++++ out/./r7-script.txt	2026-12-27 22:03:13.121735445 +0000
+@@ -34,11 +34,11 @@
+    log {"type":"reading","animal":"Rex"} → refused: Reading: Give A Temp Or Humidity · stores -
+    log {"type":"care","animal":"Rex","extra":{"care":"bogus"}} → refused: Care: Give Which Care (mist, water, spot, substrate, dust, soak) · stores -
+    log {"type":"care","animal":"Rex"} → refused: Care: Give Which Care (mist, water, spot, substrate, dust, soak) · stores -
+-   log {"type":"bulb","animal":"Rex","extra":{"bulb":"nope"}} → ok · stores {"type":"bulb","date":"2026-12-21","bulb":"nope"}
+-   log {"type":"gear","animal":"Rex"} → ok · stores {"type":"gear","date":"2026-12-21"}
++   log {"type":"bulb","animal":"Rex","extra":{"bulb":"nope"}} → refused: Rex Has No Bulb nope · stores -
++   log {"type":"gear","animal":"Rex"} → refused: That Piece Isn't In Rex's Gear · stores -
+    log {"type":"med","animal":"Rex","extra":{"days":7}} → refused: Medication: Give The Medicine (what) · stores -
+    log {"type":"dose","animal":"Rex","extra":{"doseMl":0.0001}} → refused: Dose Given: Give The Medicine (what) · stores -
+-   log {"type":"feed","animal":"Rex","prey":"pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp → ok · stores {"type":"feed","date":"2026-12-21","prey":"ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp… (3045 chars)
++   log {"type":"feed","animal":"Rex","prey":"pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp → refused: Prey Can Be Up To 80 Characters · stores -
+    log {"type":"clutch","animal":"Luna","count":8,"extra":{"expect":"2099-99-99","incF":88}} → refused: Expected Hatch Must Be A Date (YYYY-MM-DD) · stores -
+    log {"type":"brum","animal":"Rex","extra":{"phase":"bogus"}} → refused: Brumation Must Be start Or end · stores -
+    log {"type":"handle","animal":"Rex","extra":{"minutes":-30}} → refused: Minutes Can't Be Negative · stores -
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./r8-cascade.txt	2026-12-27 19:58:06.014056338 +0000
++++ out/./r8-cascade.txt	2026-12-27 22:03:37.077736302 +0000
+@@ -2,26 +2,26 @@
+ == Corkbark (apps/reptile/www/styles.css, 317 rules), window 1024px
+    Misting: "Due In 1d" class "tdue warn"
+       color rules on it (low → high): .warn (0,1,0) #32: var(--warn)
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 16.8px
+-   Fresh Water: "Overdue 5d" class "tdue late"
++      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
++   Water Change: "Overdue 5d" class "tdue late"
+       color rules on it (low → high): .late (0,1,0) #33: var(--late)
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--late) = #dc664d (from itself: .late, 0,1,0) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--late) = #dc664d (from itself: .late, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
+    Spot Clean: "Due In 30d" class "tdue "
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    🔥 Basking Bulb: "Changed 53d Ago" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Mister Filter: "Never Logged" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    (the small line, for scale): "Misted 2d Ago · Every 3 Days" class "tx"
+       color rules on it (low → high): .trow .tx (0,2,0) #68: var(--soft)
+       font-size rules on it (low → high): .trow .tx (0,2,0) #68: .92rem
+@@ -33,63 +33,63 @@
+ == Corkbark (apps/reptile/www/styles.css, 317 rules), window 1024px, on a Pet Sitter trip
+    Misting: "Due In 1d" class "tdue warn"
+       color rules on it (low → high): .warn (0,1,0) #32: var(--warn)
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 16.8px
+-   Fresh Water: "With The Sitter" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.05em
++      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
++   Water Change: "With The Sitter" class "tdue"
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Spot Clean: "Due In 30d" class "tdue "
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Substrate Change: "Due In 4d" class "tdue "
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Calcium / Vitamins: "Due In 3d" class "tdue warn"
+       color rules on it (low → high): .warn (0,1,0) #32: var(--warn)
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
+    Soak: "With The Sitter" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    ☀️ T5 HO UVB: "Due In 17d" class "tdue "
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    🔥 Basking Bulb: "Changed 53d Ago" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    ☀️ T8 UVB: "With The Sitter" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Thermostat: "With The Sitter" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Mister Filter: "Never Logged" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Cork Hide: "Replaced 53d Ago" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+ 
+-== Reptiles card (shadow <style>: ARC.STYLE + R_THEME, 405 rules), window 1024px
++== Reptiles card (shadow <style>: ARC.STYLE + R_THEME, 406 rules), window 1024px
+    💦 Misting: "Due In 1d" class "duebig warnc"
+-      color rules on it (low → high): .warnc (0,1,0) #101: var(--warning-color, #ffa000)  <  .warnc (0,1,0) #392: var(--t-warn)  <  .warnc (0,1,0) #413: var(--t-warn)  <  .kv span:first-child (0,2,1) #324: var(--t-soft)  <  .kv span.duebig (0,2,1) #325: inherit  <  .kv span.duebig.warnc (0,3,1) #326: var(--t-warn)
++      color rules on it (low → high): .warnc (0,1,0) #101: var(--warning-color, #ffa000)  <  .warnc (0,1,0) #393: var(--t-warn)  <  .warnc (0,1,0) #414: var(--t-warn)  <  .kv span:first-child (0,2,1) #324: var(--t-soft)  <  .kv span.duebig (0,2,1) #325: inherit  <  .kv span.duebig.warnc (0,3,1) #327: var(--t-warn)
+       font-size rules on it (low → high): .kv span.duebig (0,2,1) #325: 1.1em
+       font-weight rules on it (low → high): .kv span.duebig (0,2,1) #325: 700
+       → color var(--t-warn) = #e8a640 (from itself: .kv span.duebig.warnc, 0,3,1) · weight 700 (from itself) · size ≈ 16.4px
+    💧 Water Change: "Overdue 5d" class "duebig late"
+-      color rules on it (low → high): .late (0,1,0) #387: var(--t-late)  <  .kv span:first-child (0,2,1) #324: var(--t-soft)  <  .kv span.duebig (0,2,1) #325: inherit  <  .kv span.duebig.late (0,3,1) #327: var(--t-late)
++      color rules on it (low → high): .late (0,1,0) #388: var(--t-late)  <  .kv span:first-child (0,2,1) #324: var(--t-soft)  <  .kv span.duebig (0,2,1) #325: inherit  <  .kv span.duebig.late (0,3,1) #328: var(--t-late)
+       font-size rules on it (low → high): .kv span.duebig (0,2,1) #325: 1.1em
+       font-weight rules on it (low → high): .kv span.duebig (0,2,1) #325: 700
+       → color var(--t-late) = #dc664d (from itself: .kv span.duebig.late, 0,3,1) · weight 700 (from itself) · size ≈ 16.4px
+@@ -116,32 +116,32 @@
+       color rules on it (low → high): .kv > span:first-child (0,2,1) #37: var(--secondary-text-color)  <  .kv span:first-child (0,2,1) #324: var(--t-soft)
+       → color var(--t-soft) = #a9997f (from itself: .kv span:first-child, 0,2,1) · weight normal · size ≈ 14.9px
+    (a due row's label): "💧 Water Change" class ""
+-      color rules on it (low → high): .kv > span:first-child (0,2,1) #37: var(--secondary-text-color)  <  .kv span:first-child (0,2,1) #324: var(--t-soft)  <  .kv.care.due > span:first-child (0,4,1) #386: var(--t-warn)
++      color rules on it (low → high): .kv > span:first-child (0,2,1) #37: var(--secondary-text-color)  <  .kv span:first-child (0,2,1) #324: var(--t-soft)  <  .kv.care.due > span:first-child (0,4,1) #387: var(--t-warn)
+       → color var(--t-warn) = #e8a640 (from itself: .kv.care.due > span:first-child, 0,4,1) · weight normal · size ≈ 14.9px
+ 
+ == Corkbark (apps/reptile/www/styles.css, 314 rules), window 400px
+    Misting: "Due In 1d" class "tdue warn"
+       color rules on it (low → high): .warn (0,1,0) #32: var(--warn)
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+-      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 16.8px
+-   Fresh Water: "Overdue 5d" class "tdue late"
++      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
++   Water Change: "Overdue 5d" class "tdue late"
+       color rules on it (low → high): .late (0,1,0) #33: var(--late)
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+-      → color var(--late) = #dc664d (from itself: .late, 0,1,0) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--late) = #dc664d (from itself: .late, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
+    Spot Clean: "Due In 30d" class "tdue "
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    🔥 Basking Bulb: "Changed 53d Ago" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Mister Filter: "Never Logged" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    (the small line, for scale): "Misted 2d Ago · Every 3 Days" class "tx"
+       color rules on it (low → high): .trow .tx (0,2,0) #67: var(--soft)
+       font-size rules on it (low → high): .trow .tx (0,2,0) #67: .92rem
+@@ -153,63 +153,63 @@
+ == Corkbark (apps/reptile/www/styles.css, 314 rules), window 400px, on a Pet Sitter trip
+    Misting: "Due In 1d" class "tdue warn"
+       color rules on it (low → high): .warn (0,1,0) #32: var(--warn)
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+-      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 16.8px
+-   Fresh Water: "With The Sitter" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.05em
++      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
++   Water Change: "With The Sitter" class "tdue"
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Spot Clean: "Due In 30d" class "tdue "
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Substrate Change: "Due In 4d" class "tdue "
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Calcium / Vitamins: "Due In 3d" class "tdue warn"
+       color rules on it (low → high): .warn (0,1,0) #32: var(--warn)
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+-      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
+    Soak: "With The Sitter" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    ☀️ T5 HO UVB: "Due In 17d" class "tdue "
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    🔥 Basking Bulb: "Changed 53d Ago" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    ☀️ T8 UVB: "With The Sitter" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Thermostat: "With The Sitter" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Mister Filter: "Never Logged" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Cork Hide: "Replaced 53d Ago" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.05em
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+       font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+-      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.8px
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+ 
+-== Reptiles card (shadow <style>: ARC.STYLE + R_THEME, 409 rules), window 400px
++== Reptiles card (shadow <style>: ARC.STYLE + R_THEME, 410 rules), window 400px
+    💦 Misting: "Due In 1d" class "duebig warnc"
+-      color rules on it (low → high): .warnc (0,1,0) #104: var(--warning-color, #ffa000)  <  .warnc (0,1,0) #395: var(--t-warn)  <  .warnc (0,1,0) #416: var(--t-warn)  <  .kv span:first-child (0,2,1) #327: var(--t-soft)  <  .kv span.duebig (0,2,1) #328: inherit  <  .kv span.duebig.warnc (0,3,1) #329: var(--t-warn)
++      color rules on it (low → high): .warnc (0,1,0) #104: var(--warning-color, #ffa000)  <  .warnc (0,1,0) #396: var(--t-warn)  <  .warnc (0,1,0) #417: var(--t-warn)  <  .kv span:first-child (0,2,1) #327: var(--t-soft)  <  .kv span.duebig (0,2,1) #328: inherit  <  .kv span.duebig.warnc (0,3,1) #330: var(--t-warn)
+       font-size rules on it (low → high): .kv span.duebig (0,2,1) #328: 1.1em
+       font-weight rules on it (low → high): .kv span.duebig (0,2,1) #328: 700
+       → color var(--t-warn) = #e8a640 (from itself: .kv span.duebig.warnc, 0,3,1) · weight 700 (from itself) · size ≈ 16.4px
+    💧 Water Change: "Overdue 5d" class "duebig late"
+-      color rules on it (low → high): .late (0,1,0) #390: var(--t-late)  <  .kv span:first-child (0,2,1) #327: var(--t-soft)  <  .kv span.duebig (0,2,1) #328: inherit  <  .kv span.duebig.late (0,3,1) #330: var(--t-late)
++      color rules on it (low → high): .late (0,1,0) #391: var(--t-late)  <  .kv span:first-child (0,2,1) #327: var(--t-soft)  <  .kv span.duebig (0,2,1) #328: inherit  <  .kv span.duebig.late (0,3,1) #331: var(--t-late)
+       font-size rules on it (low → high): .kv span.duebig (0,2,1) #328: 1.1em
+       font-weight rules on it (low → high): .kv span.duebig (0,2,1) #328: 700
+       → color var(--t-late) = #dc664d (from itself: .kv span.duebig.late, 0,3,1) · weight 700 (from itself) · size ≈ 16.4px
+@@ -236,5 +236,5 @@
+       color rules on it (low → high): .kv > span:first-child (0,2,1) #41: var(--secondary-text-color)  <  .kv span:first-child (0,2,1) #327: var(--t-soft)
+       → color var(--t-soft) = #a9997f (from itself: .kv span:first-child, 0,2,1) · weight normal · size ≈ 14.9px
+    (a due row's label): "💧 Water Change" class ""
+-      color rules on it (low → high): .kv > span:first-child (0,2,1) #41: var(--secondary-text-color)  <  .kv span:first-child (0,2,1) #327: var(--t-soft)  <  .kv.care.due > span:first-child (0,4,1) #389: var(--t-warn)
++      color rules on it (low → high): .kv > span:first-child (0,2,1) #41: var(--secondary-text-color)  <  .kv span:first-child (0,2,1) #327: var(--t-soft)  <  .kv.care.due > span:first-child (0,4,1) #390: var(--t-warn)
+       → color var(--t-warn) = #e8a640 (from itself: .kv.care.due > span:first-child, 0,4,1) · weight normal · size ≈ 14.9px
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./r8-duefirst.txt	2026-12-27 19:58:06.013932151 +0000
++++ out/./r8-duefirst.txt	2026-12-27 22:03:34.949736226 +0000
+@@ -1,6 +1,6 @@
+ == Corkbark (today Dec 24, 2026): animal page → Overview
+    [Care Schedule] <tn> "Misting"  <tdue warn> "Due In 1d"  <tx> "Misted 2d Ago · Every 3 Days"  buttons: Done
+-   [Care Schedule] <tn> "Fresh Water"  <tdue late> "Overdue 5d"  <tx> "Water Changed 12d Ago · Every 7 Days"  buttons: Done
++   [Care Schedule] <tn> "Water Change"  <tdue late> "Overdue 5d"  <tx> "Water Changed 12d Ago · Every 7 Days"  buttons: Done
+    [Care Schedule] <tn> "Spot Clean"  <tdue > "Due In 30d"  <tx> "Never Logged · Every 30 Days"  buttons: Done
+    [Care Schedule] <tn> "Substrate Change"  <tdue > "Due In 4d"  <tx> "Substrate Changed 4d Ago · Every 8 Days"  buttons: Done
+    [Care Schedule] <tn> "Calcium / Vitamins"  <tdue warn> "Due In 3d"  <tx> "Dusted 4d Ago · Every 7 Days"  buttons: Done
+@@ -26,13 +26,13 @@
+ 
+ == Checks against the spec
+ ok   Corkbark Misting: big line "Due In 1d" class "tdue warn" · small "Misted 2d Ago · Every 3 Days"
+-ok   Corkbark Fresh Water: big line "Overdue 5d" class "tdue late" · small "Water Changed 12d Ago · Every 7 Days"
++FAIL Corkbark Fresh Water: big line "undefined" class "undefined" · small "undefined"
+ ok   Corkbark Spot Clean: big line "Due In 30d" class "tdue " · small "Never Logged · Every 30 Days"
+ ok   Corkbark Soak: big line "Due Today" class "tdue warn" · small "Soaked 2d Ago · Every 2 Days"
+ ok   Corkbark Calcium: big line "Due In 3d" class "tdue warn" · small "Dusted 4d Ago · Every 7 Days"
+ ok   Corkbark Substrate: big line "Due In 4d" class "tdue " · small "Substrate Changed 4d Ago · Every 8 Days"
+ ok   Corkbark Check Drip: big line "Due Today" class "tdue warn" · small "Never Logged · Every 5 Days"
+-ok   Corkbark overdue wording: "Overdue 5d" (spec and the card: "Overdue 5d")
++FAIL Corkbark overdue wording: "undefined" (spec and the card: "Overdue 5d")
+ ok   Corkbark gear with a schedule but never logged: [{"cls":"tn","t":"Mister Filter"},{"cls":"tdue","t":"Never Logged"},{"cls":"tx","t":"Every 90 Days"}]
+ ok   Corkbark gear with no schedule leads with its last date as the big line: [{"cls":"tn","t":"Cork Hide"},{"cls":"tdue","t":"Replaced 53d Ago"},{"cls":"tx","t":"No Schedule"}]
+ ok   Corkbark bulb row leads with a due line: [{"cls":"tn","t":"☀️ T5 HO 6% UVB"},{"cls":"tdue ","t":"Due In 17d"},{"cls":"tx","t":"Went In Jan 10 · Replace By Jan 10, 2027 · Typical For T5 HO: 12 Months"}]
+@@ -49,7 +49,7 @@
+ 
+ == Corkbark on a Pet Sitter trip (Leave Dec 22, Back Dec 28; today Dec 24): animal page rows
+    [Care Schedule] <tn> "Misting"  <tdue warn> "Due In 1d"  <tx> "Misted 2d Ago · Every 3 Days" · row class trow s-ok
+-   [Care Schedule] <tn> "Fresh Water"  <tdue> "With The Sitter"  <tx> "Water Changed 12d Ago · Every 7 Days" · row class trow s-ok
++   [Care Schedule] <tn> "Water Change"  <tdue> "With The Sitter"  <tx> "Water Changed 12d Ago · Every 7 Days" · row class trow s-ok
+    [Care Schedule] <tn> "Spot Clean"  <tdue > "Due In 30d"  <tx> "Never Logged · Every 30 Days" · row class trow s-ok
+    [Care Schedule] <tn> "Substrate Change"  <tdue > "Due In 4d"  <tx> "Substrate Changed 4d Ago · Every 8 Days" · row class trow s-ok
+    [Care Schedule] <tn> "Calcium / Vitamins"  <tdue warn> "Due In 3d"  <tx> "Dusted 4d Ago · Every 7 Days" · row class trow s-ok
+@@ -61,16 +61,16 @@
+    [Gear] <tn> "Thermostat"  <tdue> "With The Sitter"  <tx> "Replaced 206d Ago · Every 180 Days" · row class trow s-ok
+    [Gear] <tn> "Mister Filter"  <tdue> "Never Logged"  <tx> "Every 90 Days" · row class trow s-ok
+    [Gear] <tn> "Cork Hide"  <tdue> "Replaced 53d Ago"  <tx> "No Schedule" · row class trow s-ok
+-ok   Corkbark on a trip: overdue gear says With The Sitter like care: "ThermostatWith The SitterReplaced 206d Ago · Every 180 Days" (care: "Fresh WaterWith The SitterWater Changed 12d Ago · Every 7 Days")
++ok   Corkbark on a trip: overdue gear says With The Sitter like care: "ThermostatWith The SitterReplaced 206d Ago · Every 180 Days" (care: "undefined")
+    Today tab rows: []
+ ok   Corkbark on a trip (Back Dec 28): a UVB bulb due Jan 10 isn't "With The Sitter": "☀️ T5 HO 6% UVBDue In 17dWent In Jan 10 · Replace By Jan 10, 2027 · Typical For T5 HO: 12 Months" (Misting, due Dec 25 on the trip: "MistingDue In 1dMisted 2d Ago · Every 3 Days")
+ 
+-== Corkbark Today rows (no trip): ["Feed Overdue Since Jan 8, 2025","T8 UVB: Replace By May 1, 237 Days Ago","Thermostat: Replace (Overdue 26d)","Fresh Water: Overdue 5d","Soak Due Today","Check Drip Due Today","T5 HO 6% UVB: Replace By Jan 10, 2027 (In 17 Days)"]
++== Corkbark Today rows (no trip): ["Feed Overdue Since Jan 8, 2025","T8 UVB: Replace By May 1, 237 Days Ago","Thermostat: Overdue 26d","Water Change: Overdue 5d","Soak Due Today","Check Drip Due Today","T5 HO 6% UVB: Replace By Jan 10, 2027 (In 17 Days)"]
+ ok   Corkbark Today rows use the Due First wording (no "Days Late", AGENTS.md rule 10)
+ 
+ == Corkbark with Maintenance Days Mon + Thu (Later), today Thu Dec 24: animal page rows
+    [Care Schedule] <tn> "Misting"  <tdue warn> "Due In 1d"  <tx> "Misted 2d Ago · Every 3 Days"
+-   [Care Schedule] <tn> "Fresh Water"  <tdue late> "Overdue 3d (Maintenance Day)"  <tx> "Water Changed 12d Ago · Every 7 Days"
++   [Care Schedule] <tn> "Water Change"  <tdue late> "Overdue 3d (Maintenance Day)"  <tx> "Water Changed 12d Ago · Every 7 Days"
+    [Care Schedule] <tn> "Spot Clean"  <tdue > "Due In 32d (Maintenance Day)"  <tx> "Never Logged · Every 30 Days · Lands Every 31 Or 32 Days On Your Days"
+    [Care Schedule] <tn> "Substrate Change"  <tdue > "Due In 4d"  <tx> "Substrate Changed 4d Ago · Every 8 Days · Lands Every 10 Or 11 Days On Your Days"
+    [Care Schedule] <tn> "Calcium / Vitamins"  <tdue > "Due In 4d (Maintenance Day)"  <tx> "Dusted 4d Ago · Every 7 Days"
+@@ -82,8 +82,8 @@
+    [Gear] <tn> "Thermostat"  <tdue late> "Overdue 24d (Maintenance Day)"  <tx> "Replaced 206d Ago · Every 180 Days"
+    [Gear] <tn> "Mister Filter"  <tdue> "Never Logged"  <tx> "Every 90 Days"
+    [Gear] <tn> "Cork Hide"  <tdue> "Replaced 53d Ago"  <tx> "No Schedule"
+-   moved onto a Maintenance Day: [["Fresh Water","2026-12-21"],["Spot Clean","2027-01-25"],["Calcium / Vitamins","2026-12-28"],["Thermostat","2026-11-30"]]
+-ok   Corkbark Fresh Water moved to 2026-12-21: due line "Overdue 3d (Maintenance Day)" says (Maintenance Day)
++   moved onto a Maintenance Day: [["Water Change","2026-12-21"],["Spot Clean","2027-01-25"],["Calcium / Vitamins","2026-12-28"],["Thermostat","2026-11-30"]]
++ok   Corkbark Water Change moved to 2026-12-21: due line "Overdue 3d (Maintenance Day)" says (Maintenance Day)
+ ok   Corkbark Spot Clean moved to 2027-01-25: due line "Due In 32d (Maintenance Day)" says (Maintenance Day)
+ ok   Corkbark Calcium / Vitamins moved to 2026-12-28: due line "Due In 4d (Maintenance Day)" says (Maintenance Day)
+ ok   Corkbark Thermostat moved to 2026-11-30: due line "Overdue 24d (Maintenance Day)" says (Maintenance Day)
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./r8-gearblank.txt	2026-12-27 19:58:06.014171593 +0000
++++ out/./r8-gearblank.txt	2026-12-27 22:03:44.477736567 +0000
+@@ -6,5 +6,5 @@
+ Edit Animal: rename a stored no-schedule piece (every 0) "Cork Hide" → "Cork Hide Big": toast "✅ Saved Rex" · stored gear [{"name":"Cork Hide Big","every":0,"last":"2026-11-01"}]
+ Edit Animal: rename "Thermostat" (kind heat, every 180, last Jun 1, overdue) → "Thermostat 2", nothing else: toast "✅ Saved Rex" · stored gear [{"name":"Thermostat 2","kind":"heat","every":180,"last":"2026-06-01","note":"Herpstat"}] · page before ["Thermostat","2026-11-28",26] after ["Thermostat 2","2026-11-28",26]
+ Edit Animal: rename "Thermostat" (kind heat, every 180, last Jun 1, overdue) → "thermostat", nothing else: toast "No Changes" · stored gear (nothing written) · page before ["Thermostat","2026-11-28",26] after ["Thermostat","2026-11-28",26]
+-Card (use_logic: the script copy): add gear "Cork Hide" with Every blank → toast "✅ Saved Rex" · stored gear [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","kind":"other","every":0}]
+-Card (default: the rig's stand-in scripts, before the R7 prompt): add gear "Cork Hide" with Every blank → toast "✅ Saved Rex" · stored gear [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","kind":"other","every":0}] · sent [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","kind":"other","every":0}]
++Card (use_logic: the script copy): add gear "Cork Hide" with Every blank → toast "✅ Saved Rex" · stored gear [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":0,"last":"2026-12-21"}]
++Card (default: the rig's stand-in scripts, before the R7 prompt): add gear "Cork Hide" with Every blank → toast "✅ Saved Rex" · stored gear [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":0,"last":"2026-12-21"}] · sent [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":0,"last":"2026-12-21"}]
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./r8-rows.txt	2026-12-27 19:58:06.014224381 +0000
++++ out/./r8-rows.txt	2026-12-27 22:03:46.417736636 +0000
+@@ -7,6 +7,6 @@
+    only Notes changed: form gear boxes [] · toast "✅ Saved Rex" · WROTE notes: "calm" → "calm, eats well"
+ 
+ == 2. The card: the same Rex
+-   popup Care: Care💡 Gear 1Due In 10dDone 20d Ago · Every 30 Days✓ Done💡 Gear 2Due In 40dDone 20d Ago · Every 60 Days✓ Done💡 Gear 3Due In 70dDone 20d Ago · Every 90 Days✓ Done Log SomethingNoteFedRefusedIn BlueShedWeighedWasteHandledCleanedVetMedicationDose GivenMovedPairedClutch Laid Log RecentNothing logged yet. Details & NotesSpeciesBall PythonSexMaleFeeds Every7 Days (Saturdays)AcquiredJan 1, 2025calm ✏️ Edit🧾 Purchase💵 Sale🗄️ Archive 
++   popup Care: Care💡 Gear 1Due In 10dDone 20d Ago · Every 30 Days✓ Done💡 Gear 2Due In 40dDone 20d Ago · Every 60 Days✓ Done💡 Gear 3Due In 70dDone 20d Ago · Every 90 Days✓ Done2 more gear pieces are saved but not shown here. Log SomethingNoteFedRefusedIn BlueShedWeighedWasteHandledCleanedVetMedicationDose GivenMovedPairedClutch Laid Log RecentNothing logged yet. Details & NotesSpeciesBall PythonSexMaleFeeds Every7 Days (Saturdays)AcquiredJan 1, 2025calm ✏️ Edit🧾 Purchase💵 Sale🗄️ Archive 
+    nothing changed: toast "No Changes" · nothing written
+    only Notes changed: toast "✅ Saved Rex" · WROTE notes: "calm" → "calm, eats well"
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./r8-script.txt	2026-12-27 19:58:06.014280051 +0000
++++ out/./r8-script.txt	2026-12-27 22:03:46.777736649 +0000
+@@ -31,13 +31,13 @@
+    log {"type":"note","animal":"Rex","note":"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn… (50040 chars) → refused: Note Can Be Up To 2,000 Characters
+    log {"type":"feed","animal":"Rex","prey":"Mouse","extra":{"dust":"bogus"}} → refused: Dusting Must Be plain, cal, d3 Or multi
+    log {"type":"vet","animal":"Rex","extra":{"fecal":"bogus"}} → refused: Fecal Must Be neg, pos Or pending
+-   log {"type":"pair","animal":"Luna","extra":{"mateId":"nobody"}} → ok · stores {"type":"pair","date":"2026-12-21","mateId":"nobody"}
++   log {"type":"pair","animal":"Luna","extra":{"mateId":"nobody"}} → refused: No Animal With That mateId
+    log {"type":"brum","animal":"Rex","extra":{"phase":"bogus"}} → refused: Brumation Must Be start Or end
+    log {"type":"move","animal":"Rex","what":""} → refused: Moved: Give The New Enclosure (what)
+    log {"type":"dose","animal":"Rex"} → refused: Dose Given: Give The Medicine (what)
+    log {"type":"med","animal":"Rex","what":"Baytril","extra":{"days":0}} → refused: Course Must Be 1 To 365
+-   log {"type":"bulb","animal":"Rex","extra":{"bulb":"nope"}} → ok · stores {"type":"bulb","date":"2026-12-21","bulb":"nope"}
+-   log {"type":"gear","animal":"Rex","what":"No Such Gear"} → ok · stores {"type":"gear","date":"2026-12-21","what":"No Such Gear"}
++   log {"type":"bulb","animal":"Rex","extra":{"bulb":"nope"}} → refused: Rex Has No Bulb nope
++   log {"type":"gear","animal":"Rex","what":"No Such Gear"} → refused: No Such Gear Isn't In Rex's Gear
+    log {"type":"lock","animal":"Luna"} → refused: Lock: Give Who With (what or mateId)
+ 
+ == C. Corkbark with some stored results
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./r9-blockers.txt	2026-12-27 19:58:06.012986531 +0000
++++ out/./r9-blockers.txt	2026-12-27 22:04:10.041737481 +0000
+@@ -11,22 +11,22 @@
+ ok   Edit Animal: clear Thermostat's Every (180 → "") :: toast "✅ Saved Rex" · changes ["row 0.every 180 → 0"] · page "Thermostat · last 2026-06-01 · due - · late null · Replaced"
+ ok   Edit Animal: clear Thermostat's Every (180 → " ") :: toast "✅ Saved Rex" · changes ["row 0.every 180 → 0"] · page "Thermostat · last 2026-06-01 · due - · late null · Replaced"
+ == (a) Reptiles card: Every blank / spaces / 0
+-FAIL Card default: Edit Rex, row 1 "Cork Hide", Every "", Kind left as shown ("uvb") :: toast "✅ Saved Rex" · stored [{"name":"Cork Hide","kind":"uvb","every":182}]
+-ok   Card default: Edit Rex, row 1 "Cork Hide", Every "", Kind "other" :: toast "✅ Saved Rex" · stored [{"name":"Cork Hide","kind":"other","every":0}]
+-ok   Card default: Edit Rex, row 1 "Cork Hide", Every "  ", Kind "heat" :: toast "✅ Saved Rex" · stored [{"name":"Cork Hide","kind":"heat","every":0}]
+-ok   Card default: Edit Rex, row 2 "Cork Hide", Every "", Kind left as shown ("other") :: toast "✅ Saved Rex" · stored [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"Herpstat"},{"name":"Cork Hide","kind":"other","every":0}]
+-ok   Card default: Edit Rex, row 2 "Cork Hide", Every " ", Kind left as shown ("other") :: toast "✅ Saved Rex" · stored [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"Herpstat"},{"name":"Cork Hide","kind":"other","every":0}]
+-ok   Card default: Edit Rex, row 2 "Cork Hide", Every "0", Kind left as shown ("other") :: toast "✅ Saved Rex" · stored [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"Herpstat"},{"name":"Cork Hide","kind":"other","every":0}]
+-FAIL Card default: Add An Animal "Gus", gear "Cork Hide", Every "", Kind left as shown ("uvb") :: toast "✅ Added Gus" · stored [{"name":"Cork Hide","kind":"uvb","every":182}]
+-ok   Card default: Add An Animal "Gus", gear "Cork Hide", Every "", Kind "other" :: toast "✅ Added Gus" · stored [{"name":"Cork Hide","kind":"other","every":0}]
+-FAIL Card use_logic: Edit Rex, row 1 "Cork Hide", Every "", Kind left as shown ("uvb") :: toast "✅ Saved Rex" · stored [{"name":"Cork Hide","kind":"uvb","every":182}]
+-ok   Card use_logic: Edit Rex, row 1 "Cork Hide", Every "", Kind "other" :: toast "✅ Saved Rex" · stored [{"name":"Cork Hide","kind":"other","every":0}]
+-ok   Card use_logic: Edit Rex, row 1 "Cork Hide", Every "  ", Kind "heat" :: toast "✅ Saved Rex" · stored [{"name":"Cork Hide","kind":"heat","every":0}]
+-ok   Card use_logic: Edit Rex, row 2 "Cork Hide", Every "", Kind left as shown ("other") :: toast "✅ Saved Rex" · stored [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"Herpstat"},{"name":"Cork Hide","kind":"other","every":0}]
+-ok   Card use_logic: Edit Rex, row 2 "Cork Hide", Every " ", Kind left as shown ("other") :: toast "✅ Saved Rex" · stored [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"Herpstat"},{"name":"Cork Hide","kind":"other","every":0}]
+-ok   Card use_logic: Edit Rex, row 2 "Cork Hide", Every "0", Kind left as shown ("other") :: toast "✅ Saved Rex" · stored [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"Herpstat"},{"name":"Cork Hide","kind":"other","every":0}]
+-FAIL Card use_logic: Add An Animal "Gus", gear "Cork Hide", Every "", Kind left as shown ("uvb") :: toast "✅ Added Gus" · stored [{"name":"Cork Hide","kind":"uvb","every":182}]
+-ok   Card use_logic: Add An Animal "Gus", gear "Cork Hide", Every "", Kind "other" :: toast "✅ Added Gus" · stored [{"name":"Cork Hide","kind":"other","every":0}]
++ok   Card default: Edit Rex, row 1 "Cork Hide", Every "", Kind left as shown ("") :: toast "✅ Saved Rex" · stored [{"name":"Cork Hide","every":0,"last":"2026-12-21"}]
++ok   Card default: Edit Rex, row 1 "Cork Hide", Every "", Kind "other" :: toast "✅ Saved Rex" · stored [{"name":"Cork Hide","kind":"other","every":0,"last":"2026-12-21"}]
++ok   Card default: Edit Rex, row 1 "Cork Hide", Every "  ", Kind "heat" :: toast "✅ Saved Rex" · stored [{"name":"Cork Hide","kind":"heat","every":0,"last":"2026-12-21"}]
++ok   Card default: Edit Rex, row 2 "Cork Hide", Every "", Kind left as shown ("") :: toast "✅ Saved Rex" · stored [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"Herpstat"},{"name":"Cork Hide","every":0,"last":"2026-12-21"}]
++ok   Card default: Edit Rex, row 2 "Cork Hide", Every " ", Kind left as shown ("") :: toast "✅ Saved Rex" · stored [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"Herpstat"},{"name":"Cork Hide","every":0,"last":"2026-12-21"}]
++ok   Card default: Edit Rex, row 2 "Cork Hide", Every "0", Kind left as shown ("") :: toast "✅ Saved Rex" · stored [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"Herpstat"},{"name":"Cork Hide","every":0,"last":"2026-12-21"}]
++ok   Card default: Add An Animal "Gus", gear "Cork Hide", Every "", Kind left as shown ("") :: toast "✅ Added Gus" · stored [{"name":"Cork Hide","every":0,"last":"2026-12-21"}]
++ok   Card default: Add An Animal "Gus", gear "Cork Hide", Every "", Kind "other" :: toast "✅ Added Gus" · stored [{"name":"Cork Hide","kind":"other","every":0,"last":"2026-12-21"}]
++ok   Card use_logic: Edit Rex, row 1 "Cork Hide", Every "", Kind left as shown ("") :: toast "✅ Saved Rex" · stored [{"name":"Cork Hide","every":0,"last":"2026-12-21"}]
++ok   Card use_logic: Edit Rex, row 1 "Cork Hide", Every "", Kind "other" :: toast "✅ Saved Rex" · stored [{"name":"Cork Hide","kind":"other","every":0,"last":"2026-12-21"}]
++ok   Card use_logic: Edit Rex, row 1 "Cork Hide", Every "  ", Kind "heat" :: toast "✅ Saved Rex" · stored [{"name":"Cork Hide","kind":"heat","every":0,"last":"2026-12-21"}]
++ok   Card use_logic: Edit Rex, row 2 "Cork Hide", Every "", Kind left as shown ("") :: toast "✅ Saved Rex" · stored [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"Herpstat"},{"name":"Cork Hide","every":0,"last":"2026-12-21"}]
++ok   Card use_logic: Edit Rex, row 2 "Cork Hide", Every " ", Kind left as shown ("") :: toast "✅ Saved Rex" · stored [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"Herpstat"},{"name":"Cork Hide","every":0,"last":"2026-12-21"}]
++ok   Card use_logic: Edit Rex, row 2 "Cork Hide", Every "0", Kind left as shown ("") :: toast "✅ Saved Rex" · stored [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"Herpstat"},{"name":"Cork Hide","every":0,"last":"2026-12-21"}]
++ok   Card use_logic: Add An Animal "Gus", gear "Cork Hide", Every "", Kind left as shown ("") :: toast "✅ Added Gus" · stored [{"name":"Cork Hide","every":0,"last":"2026-12-21"}]
++ok   Card use_logic: Add An Animal "Gus", gear "Cork Hide", Every "", Kind "other" :: toast "✅ Added Gus" · stored [{"name":"Cork Hide","kind":"other","every":0,"last":"2026-12-21"}]
+ == (b) Corkbark: rename a gear piece, nothing else touched (every stored field diffed)
+ ok   Corkbark row 1 Thermostat → Thermostat 2 :: toast "✅ Saved Rex" · error "" · changes ["row 0.name \"Thermostat\" → \"Thermostat 2\""]
+        page before ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 26 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 10 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+@@ -46,18 +46,18 @@
+ FAIL Corkbark row 1 rename after a ✓ logged Dec 1 under the old name :: toast "✅ Saved Rex" · error "" · changes ["row 0.name \"Thermostat\" → \"Thermostat 2\"","row 0.last \"2026-06-01\" → \"2026-12-01\""]
+        page before ["Thermostat · last 2026-12-01 · due 2027-05-30 · late -157 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 10 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+        page after  ["Thermostat 2 · last 2026-12-01 · due 2027-05-30 · late -157 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 10 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+-REFUSED Corkbark row 1 Every stored as text "2 weeks" → rename :: toast "" · error "⚠️ Replace Every: Enter A Whole Number" · changes []
++ok   Corkbark row 1 Every stored as text "2 weeks" → rename :: toast "✅ Saved Rex" · error "" · changes ["row 0.name \"Mister Nozzle\" → \"Mister Nozzle 2\""]
+        page before ["Mister Nozzle · last 2026-12-01 · due 2026-12-15 · late 9 · Done"]
+-       page after  ["Mister Nozzle · last 2026-12-01 · due 2026-12-15 · late 9 · Done"]
+-FAIL Corkbark row 1 Every stored as null (old shape) → rename :: toast "✅ Saved Rex" · error "" · changes ["row 0.name \"Heat Mat\" → \"Heat Mat 2\"","row 0.every null → 0"]
++       page after  ["Mister Nozzle 2 · last 2026-12-01 · due 2026-12-15 · late 9 · Done"]
++ok   Corkbark row 1 Every stored as null (old shape) → rename :: toast "✅ Saved Rex" · error "" · changes ["row 0.name \"Heat Mat\" → \"Heat Mat 2\""]
+        page before ["Heat Mat · last 2026-10-01 · due - · late null · Replaced"]
+        page after  ["Heat Mat 2 · last 2026-10-01 · due - · late null · Replaced"]
+ ok   Corkbark row 1 Last stored as "Spring 2026" → rename :: toast "✅ Saved Rex" · error "" · changes ["row 0.name \"Heat Mat\" → \"Heat Mat 2\""]
+        page before ["Heat Mat · last - · due - · late null · Replaced"]
+        page after  ["Heat Mat 2 · last - · due - · late null · Replaced"]
+-REFUSED Corkbark swap names of rows 1 and 2 :: toast "⚠️ UVB Tube Last Must Be A Date (YYYY-MM-DD)" · error "" · changes []
++FAIL Corkbark swap names of rows 1 and 2 :: toast "✅ Saved Rex" · error "" · changes ["row 0.name \"Thermostat\" → \"UVB Tube\"","row 0.kind \"heat\" → \"uvb\"","row 0.every 180 → 182","row 0.last \"2026-06-01\" → \"06/15/2026\"","row 0.note \"Herpstat\" → \"T5 12%\"","row 0.brand \"Spyder\" → undefined","row 0.id \"g1\" → undefined","row 1.name \"UVB Tube\" → \"Thermostat\"","row 1.kind \"uvb\" → \"heat\"","row 1.every 182 → 180","row 1.last \"06/15/2026\" → \"2026-06-01\"","row 1.note \"T5 12%\" → \"Herpstat\"","row 1.brand undefined → \"Spyder\"","row 1.id undefined → \"g1\""]
+        page before ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 26 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 10 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+-       page after  ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 26 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 10 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
++       page after  ["UVB Tube · last 2026-06-15 · due 2026-12-14 · late 10 · Bulb Changed","Thermostat · last 2026-06-01 · due 2026-11-28 · late 26 · Replaced","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+ REFUSED Corkbark row 1 renamed to row 3's name (Cork Hide) :: toast "⚠️ Cork Hide Is Already In The Gear List" · error "" · changes []
+        page before ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 26 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 10 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+        page after  ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 26 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 10 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+@@ -71,30 +71,30 @@
+ ok   Card default row 2 UVB Tube (Last 06/15/2026) → Arcadia T5 :: toast "✅ Saved Rex" · changes ["row 1.name \"UVB Tube\" → \"Arcadia T5\""]
+        page before ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+        page after  ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","Arcadia T5 · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+-FAIL Card default row 3 Cork Hide (no kind, every 0) → Cork Bark Hide :: toast "✅ Saved Rex" · changes ["row 2.name \"Cork Hide\" → \"Cork Bark Hide\"","row 2.kind undefined → \"other\""]
++ok   Card default row 3 Cork Hide (no kind, every 0) → Cork Bark Hide :: toast "✅ Saved Rex" · changes ["row 2.name \"Cork Hide\" → \"Cork Bark Hide\""]
+        page before ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+-       page after  ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Bark Hide · last 2026-11-01 · due - · late null · Done"]
++       page after  ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Bark Hide · last 2026-11-01 · due - · late null · Replaced"]
+ ok   Card default row 1 rename + Every 180 → 90 :: toast "✅ Saved Rex" · changes ["row 0.name \"Thermostat\" → \"Thermostat 2\"","row 0.every 180 → 90"]
+        page before ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+        page after  ["Thermostat 2 · last 2026-06-01 · due 2026-08-30 · late 113 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+-FAIL Card default row 1 rename after a ✓ logged Dec 1 under the old name :: toast "✅ Saved Rex" · changes ["row 0.name \"Thermostat\" → \"Thermostat 2\""]
++FAIL Card default row 1 rename after a ✓ logged Dec 1 under the old name :: toast "✅ Saved Rex" · changes ["row 0.name \"Thermostat\" → \"Thermostat 2\"","row 0.last \"2026-06-01\" → \"2026-12-01\""]
+        page before ["Thermostat · last 2026-12-01 · due 2027-05-30 · late -160 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+-       page after  ["Thermostat 2 · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+-REFUSED Card default row 1 Every stored as text "2 weeks" → rename :: toast "⚠️ Mister Nozzle 2 Every Must Be A Whole Number" · changes []
++       page after  ["Thermostat 2 · last 2026-12-01 · due 2027-05-30 · late -160 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
++ok   Card default row 1 Every stored as text "2 weeks" → rename :: toast "✅ Saved Rex" · changes ["row 0.name \"Mister Nozzle\" → \"Mister Nozzle 2\""]
+        page before ["Mister Nozzle · last 2026-12-01 · due 2026-12-15 · late 6 · Done"]
+-       page after  ["Mister Nozzle · last 2026-12-01 · due 2026-12-15 · late 6 · Done"]
+-FAIL Card default row 1 Every stored as null (old shape) → rename :: toast "✅ Saved Rex" · changes ["row 0.name \"Heat Mat\" → \"Heat Mat 2\"","row 0.every null → 0"]
++       page after  ["Mister Nozzle 2 · last 2026-12-01 · due 2026-12-15 · late 6 · Done"]
++ok   Card default row 1 Every stored as null (old shape) → rename :: toast "✅ Saved Rex" · changes ["row 0.name \"Heat Mat\" → \"Heat Mat 2\""]
+        page before ["Heat Mat · last 2026-10-01 · due - · late null · Replaced"]
+        page after  ["Heat Mat 2 · last 2026-10-01 · due - · late null · Replaced"]
+ ok   Card default row 1 Last stored as "Spring 2026" → rename :: toast "✅ Saved Rex" · changes ["row 0.name \"Heat Mat\" → \"Heat Mat 2\""]
+        page before ["Heat Mat · last - · due - · late null · Replaced"]
+        page after  ["Heat Mat 2 · last - · due - · late null · Replaced"]
+-FAIL Card default swap names of rows 1 and 2 :: toast "✅ Saved Rex" · changes ["row 0.name \"Thermostat\" → \"UVB Tube\"","row 0.note \"Herpstat\" → \"T5 12%\"","row 0.brand \"Spyder\" → undefined","row 0.id \"g1\" → undefined","row 1.name \"UVB Tube\" → \"Thermostat\"","row 1.note \"T5 12%\" → \"Herpstat\"","row 1.brand undefined → \"Spyder\"","row 1.id undefined → \"g1\""]
++FAIL Card default swap names of rows 1 and 2 :: toast "✅ Saved Rex" · changes ["row 0.name \"Thermostat\" → \"UVB Tube\"","row 0.kind \"heat\" → \"uvb\"","row 0.every 180 → 182","row 0.last \"2026-06-01\" → \"06/15/2026\"","row 0.note \"Herpstat\" → \"T5 12%\"","row 0.brand \"Spyder\" → undefined","row 0.id \"g1\" → undefined","row 1.name \"UVB Tube\" → \"Thermostat\"","row 1.kind \"uvb\" → \"heat\"","row 1.every 182 → 180","row 1.last \"06/15/2026\" → \"2026-06-01\"","row 1.note \"T5 12%\" → \"Herpstat\"","row 1.brand undefined → \"Spyder\"","row 1.id undefined → \"g1\""]
+        page before ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+-       page after  ["UVB Tube · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","Thermostat · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+-FAIL Card default row 1 renamed to row 3's name (Cork Hide) :: toast "✅ Saved Rex" · changes ["row 0.name \"Thermostat\" → \"Cork Hide\"","row 0.note \"Herpstat\" → undefined","row 0.brand \"Spyder\" → undefined","row 0.id \"g1\" → undefined"]
++       page after  ["UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
++REFUSED Card default row 1 renamed to row 3's name (Cork Hide) :: toast "⚠️ Cork Hide Is Already In The Gear List" · changes []
+        page before ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+-       page after  ["Cork Hide · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
++       page after  ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+ ok   Card use_logic row 1 Thermostat → Thermostat 2 :: toast "✅ Saved Rex" · changes ["row 0.name \"Thermostat\" → \"Thermostat 2\""]
+        page before ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+        page after  ["Thermostat 2 · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+@@ -104,29 +104,29 @@
+ ok   Card use_logic row 2 UVB Tube (Last 06/15/2026) → Arcadia T5 :: toast "✅ Saved Rex" · changes ["row 1.name \"UVB Tube\" → \"Arcadia T5\""]
+        page before ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+        page after  ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","Arcadia T5 · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+-FAIL Card use_logic row 3 Cork Hide (no kind, every 0) → Cork Bark Hide :: toast "✅ Saved Rex" · changes ["row 2.name \"Cork Hide\" → \"Cork Bark Hide\"","row 2.kind undefined → \"other\""]
++ok   Card use_logic row 3 Cork Hide (no kind, every 0) → Cork Bark Hide :: toast "✅ Saved Rex" · changes ["row 2.name \"Cork Hide\" → \"Cork Bark Hide\""]
+        page before ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+-       page after  ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Bark Hide · last 2026-11-01 · due - · late null · Done"]
++       page after  ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Bark Hide · last 2026-11-01 · due - · late null · Replaced"]
+ ok   Card use_logic row 1 rename + Every 180 → 90 :: toast "✅ Saved Rex" · changes ["row 0.name \"Thermostat\" → \"Thermostat 2\"","row 0.every 180 → 90"]
+        page before ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+        page after  ["Thermostat 2 · last 2026-06-01 · due 2026-08-30 · late 113 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+-FAIL Card use_logic row 1 rename after a ✓ logged Dec 1 under the old name :: toast "✅ Saved Rex" · changes ["row 0.name \"Thermostat\" → \"Thermostat 2\""]
++FAIL Card use_logic row 1 rename after a ✓ logged Dec 1 under the old name :: toast "✅ Saved Rex" · changes ["row 0.name \"Thermostat\" → \"Thermostat 2\"","row 0.last \"2026-06-01\" → \"2026-12-01\""]
+        page before ["Thermostat · last 2026-12-01 · due 2027-05-30 · late -160 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+-       page after  ["Thermostat 2 · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+-REFUSED Card use_logic row 1 Every stored as text "2 weeks" → rename :: toast "⚠️ Mister Nozzle 2 Every Must Be A Whole Number" · changes []
++       page after  ["Thermostat 2 · last 2026-12-01 · due 2027-05-30 · late -160 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
++ok   Card use_logic row 1 Every stored as text "2 weeks" → rename :: toast "✅ Saved Rex" · changes ["row 0.name \"Mister Nozzle\" → \"Mister Nozzle 2\""]
+        page before ["Mister Nozzle · last 2026-12-01 · due 2026-12-15 · late 6 · Done"]
+-       page after  ["Mister Nozzle · last 2026-12-01 · due 2026-12-15 · late 6 · Done"]
+-FAIL Card use_logic row 1 Every stored as null (old shape) → rename :: toast "✅ Saved Rex" · changes ["row 0.name \"Heat Mat\" → \"Heat Mat 2\"","row 0.every null → 0"]
++       page after  ["Mister Nozzle 2 · last 2026-12-01 · due 2026-12-15 · late 6 · Done"]
++ok   Card use_logic row 1 Every stored as null (old shape) → rename :: toast "✅ Saved Rex" · changes ["row 0.name \"Heat Mat\" → \"Heat Mat 2\""]
+        page before ["Heat Mat · last 2026-10-01 · due - · late null · Replaced"]
+        page after  ["Heat Mat 2 · last 2026-10-01 · due - · late null · Replaced"]
+ ok   Card use_logic row 1 Last stored as "Spring 2026" → rename :: toast "✅ Saved Rex" · changes ["row 0.name \"Heat Mat\" → \"Heat Mat 2\""]
+        page before ["Heat Mat · last - · due - · late null · Replaced"]
+        page after  ["Heat Mat 2 · last - · due - · late null · Replaced"]
+-FAIL Card use_logic swap names of rows 1 and 2 :: toast "✅ Saved Rex" · changes ["row 0.name \"Thermostat\" → \"UVB Tube\"","row 0.note \"Herpstat\" → \"T5 12%\"","row 0.brand \"Spyder\" → undefined","row 0.id \"g1\" → undefined","row 1.name \"UVB Tube\" → \"Thermostat\"","row 1.note \"T5 12%\" → \"Herpstat\"","row 1.brand undefined → \"Spyder\"","row 1.id undefined → \"g1\""]
++FAIL Card use_logic swap names of rows 1 and 2 :: toast "✅ Saved Rex" · changes ["row 0.name \"Thermostat\" → \"UVB Tube\"","row 0.kind \"heat\" → \"uvb\"","row 0.every 180 → 182","row 0.last \"2026-06-01\" → \"06/15/2026\"","row 0.note \"Herpstat\" → \"T5 12%\"","row 0.brand \"Spyder\" → undefined","row 0.id \"g1\" → undefined","row 1.name \"UVB Tube\" → \"Thermostat\"","row 1.kind \"uvb\" → \"heat\"","row 1.every 182 → 180","row 1.last \"06/15/2026\" → \"2026-06-01\"","row 1.note \"T5 12%\" → \"Herpstat\"","row 1.brand undefined → \"Spyder\"","row 1.id undefined → \"g1\""]
+        page before ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+-       page after  ["UVB Tube · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","Thermostat · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+-REFUSED Card use_logic row 1 renamed to row 3's name (Cork Hide) :: toast "⚠️ Not Saved: Cork Hide Is Already In The Gear List" · changes []
++       page after  ["UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
++REFUSED Card use_logic row 1 renamed to row 3's name (Cork Hide) :: toast "⚠️ Cork Hide Is Already In The Gear List" · changes []
+        page before ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+        page after  ["Thermostat · last 2026-06-01 · due 2026-11-28 · late 23 · Replaced","UVB Tube · last 2026-06-15 · due 2026-12-14 · late 7 · Bulb Changed","Cork Hide · last 2026-11-01 · due - · late null · Replaced"]
+ 
+-15 FAIL
++6 FAIL
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./r9-handover.txt	2026-12-27 19:58:06.014612163 +0000
++++ out/./r9-handover.txt	2026-12-27 22:04:21.293737883 +0000
+@@ -12,7 +12,7 @@
+ added  Hand Over, For Sale platform 100 characters: Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {}
+ added  Hand Over, For Sale note 200 characters: Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {}
+ added  Hand Over, Lights On / Off as text "7" / "19": Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {"tgt":{"tDay":[75,85],"dayStart":7,"dayEnd":19}}
+-FAILED Hand Over, Lights On 24: Left Out "" · toast "⚠️ Lights On Must Be An Hour From 0 To 23" · animals 0 · entries 0
++added  Hand Over, Lights On 24: Left Out "Lights On 24 Not UsedCancel" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {"tgt":{"tDay":[75,85],"dayEnd":19}}
+ added  Hand Over, stage "Subadult": Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {"stage":"juv"}
+ added  Hand Over, targets as text ["84°F", "88°F"] (an old shape the card reads): Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {"tgt":{"tDay":[84,88]}}
+ added  Hand Over, targets as text "84-88": Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {"tgt":{"tDay":[84,88]}}
+@@ -26,7 +26,7 @@
+ 
+ == Make Animals from a clutch whose mother is stored in an older shape
+ added  Make Animals, control: toast "✅ Added 2 Hatchlings From Luna's Clutch" · animals now 3 · first hatchling {"species":"Leopard Gecko","feedDays":7,"care":{},"feedMode":"schedule"} · errors []
+-FAILED Make Animals, mother Species 100 characters (the card's box has no limit): toast "⚠️ Species Can Be Up To 80 Characters" · animals now 1 · errors []
++added  Make Animals, mother Species 100 characters (the card's box has no limit): toast "✅ Added 2 Hatchlings From Luna's Clutch · Species Is Longer Than 80 Characters: Cut To Fit" · animals now 3 · first hatchling {"species":"Leopard Gecko xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","feedDays":7,"care":{},"feedMode":"schedule"} · errors []
+ added  Make Animals, mother Feeds Every "10-14" (text the readers take): toast "✅ Added 2 Hatchlings From Luna's Clutch" · animals now 3 · first hatchling {"species":"Leopard Gecko","feedDays":10,"care":{},"feedMode":"schedule"} · errors []
+ added  Make Animals, mother Feeds Every "every 10 days": toast "✅ Added 2 Hatchlings From Luna's Clutch" · animals now 3 · first hatchling {"species":"Leopard Gecko","feedDays":10,"care":{},"feedMode":"schedule"} · errors []
+ added  Make Animals, mother care {mist: "every 3 days"}: toast "✅ Added 2 Hatchlings From Luna's Clutch" · animals now 3 · first hatchling {"species":"Leopard Gecko","feedDays":7,"care":{"mist":3},"feedMode":"schedule"} · errors []
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./r9-import.txt	2026-12-27 19:58:06.014555137 +0000
++++ out/./r9-import.txt	2026-12-27 22:04:25.753738043 +0000
+@@ -2,12 +2,12 @@
+ ok   Name 70 characters: preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"AAAAAAAAAAAA…(60)","species":11,"morph":0,"hets":0,"prey":0,"notes":0}
+ ok   Species 100 characters: preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"Ann","species":80,"morph":0,"hets":0,"prey":0,"notes":0}
+ ok   Morph 150 characters: preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"Ann","species":11,"morph":120,"hets":0,"prey":0,"notes":0}
+-ok   Hets 150 characters: preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"Ann","species":11,"morph":0,"hets":120,"prey":0,"notes":0}
++ok   Hets 150 characters: preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"Ann","species":11,"morph":0,"hets":119,"prey":0,"notes":0}
+ ok   Prey 100 characters: preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"Ann","species":11,"morph":0,"hets":0,"prey":0,"notes":0}
+ ok   Notes 2,500 characters: preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"Ann","species":11,"morph":0,"hets":0,"prey":0,"notes":2000}
+ ok   Temp text 80 characters: preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"Ann","species":11,"morph":0,"hets":0,"prey":0,"notes":0,"tempDay":60}
+ ok   Sex 0.1 (hobby shorthand): preview "(none skipped)" · 📥 Import 2 → toast "✅ Imported 2 Animals" · 2 animals · Ann {"name":"Ann","species":11,"morph":0,"hets":0,"prey":0,"notes":0,"sex":"Female"}
+ ok   log control: 📥 Import 2 → toast "✅ Imported 2 Entries" · 2 stored [{"type":"feed","prey":5,"note":2},{"type":"shed"}]
+-ok   log Prey 200 characters: 📥 Import 2 → toast "✅ Imported 2 Entries" · 2 stored [{"type":"feed","prey":60},{"type":"shed"}]
++ok   log Prey 200 characters: 📥 Import 2 → toast "✅ Imported 2 Entries" · 2 stored [{"type":"feed","prey":59},{"type":"shed"}]
+ ok   log Note 600 characters: 📥 Import 2 → toast "✅ Imported 2 Entries" · 2 stored [{"type":"note","note":500},{"type":"shed"}]
+-FAIL log Vet with a 200-character note: 📥 Import 2 → toast "✅ Imported 1 Entry · Left Out Row 2: What Can Be Up To 120 Characters" · 1 stored [{"type":"shed"}]
++ok   log Vet with a 200-character note: 📥 Import 2 → toast "✅ Imported 2 Entries" · 2 stored [{"type":"vet","note":200,"what":9},{"type":"shed"}]
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./r9-oldnames.txt	2026-12-27 19:58:06.014910342 +0000
++++ out/./r9-oldnames.txt	2026-12-27 22:04:36.385738423 +0000
+@@ -1,6 +1,10 @@
+-Corkbark Edit Animal, name 70 characters, only Notes typed: toast "⚠️ Name Can Be Up To 60 Characters" · error "" · nothing written
++Corkbark Edit Animal, name 70 characters, only Notes typed: toast "✅ Saved Rex rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr" · error "" · wrote ["notes"]
+    card (use_logic), same: toast "✅ Saved Rex rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+-Corkbark Edit Animal, name in lower case "rex", only Notes typed: toast "✅ Saved Rex" · error "" · wrote ["name","notes"] (name "rex" → "Rex")
++Corkbark Edit Animal, name 70 characters, every word capitalized, only Notes typed: toast "✅ Saved Pastel Lesser Clown Het Pied Female 2024 From Bob Smith Reptiles #12A" · error "" · wrote ["notes"]
++   card (use_logic), same: toast "✅ Saved Pastel Lesser Clown Het Pied Female 2024 From Bob Smith Reptiles #12A"
++Corkbark Edit Animal, name 68 characters as an older importer kept it (lower-case words), only Notes typed: toast "✅ Saved Pastel lesser clown het pied female 2024 from Bob Smith reptiles #12" · error "" · wrote ["notes"]
++   card (use_logic), same: toast "✅ Saved Pastel lesser clown het pied female 2024 from Bob Smith reptiles #12"
++Corkbark Edit Animal, name in lower case "rex", only Notes typed: toast "✅ Saved rex" · error "" · wrote ["notes"]
+    card (use_logic), same: toast "✅ Saved rex"
+ Corkbark Edit Animal, species 100 characters, only Notes typed: toast "✅ Saved Rex" · error "" · wrote ["notes"]
+    card (use_logic), same: toast "✅ Saved Rex"
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./r9-readers.txt	2026-12-27 19:58:06.014796260 +0000
++++ out/./r9-readers.txt	2026-12-27 22:04:31.353738243 +0000
+@@ -1,5 +1,5 @@
+-5 gear pieces stored: Corkbark says "2 more gear pieces are saved but not shown here." · the card's popup lists 3 and says "(nothing)"
+-Corkbark Today, Mister Filter (kind Other, overdue) and UVB Tube (kind UVB): rows ["UVB Tube: Replace (Overdue 26d)","Mister Filter: Replace (Overdue 3d)"] · buttons ["gearrep#rex: Bulb Changed","gearrep#rex: Done"]
+-New piece "Thermostat" every 180, added today: Corkbark stores [{"name":"Thermostat","every":180,"last":"2026-12-24"}] → page "Replaced 2026-12-24" due 2027-06-22 · the card stores [{"name":"Thermostat","kind":"heat","every":180}] → popup last "" due ""
+-Card Edit saved as shown, gear ["heat mat" (a string), Thermostat]: toast "✅ Saved Rex" · stored gear [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"}]
++5 gear pieces stored: Corkbark says "2 more gear pieces are saved but not shown here." · the card's popup lists 3 and says "Rex✕ Ball Python 🍽️ Fed🙅 Refused🔵 In Blue 🐍 Shed ⚖️ Weigh StatusFeedingNo Feeds LoggedLast Fed—Last Shed—Weight—HandlingOK To Handle Care💡 Gear 1Due In 10dDone 20d Ago · Every 30 Days✓ Done💡 Gear 2Due In 40dDone 20d Ago · Every 60 Days✓ Done💡 Gear 3Due In 70dDone 20d Ago · Every 90 Days✓ Done2 more gear pieces are saved but not shown here"
++Corkbark Today, Mister Filter (kind Other, overdue) and UVB Tube (kind UVB): rows ["UVB Tube: Overdue 26d","Mister Filter: Overdue 3d"] · buttons ["gearrep#rex: Bulb Changed","gearrep#rex: Done"]
++New piece "Thermostat" every 180, added today: Corkbark stores [{"name":"Thermostat","every":180,"last":"2026-12-24"}] → page "Replaced 2026-12-24" due 2027-06-22 · the card stores [{"name":"Thermostat","kind":"heat","every":180,"last":"2026-12-21"}] → popup last "2026-12-21" due "2027-06-19"
++Card Edit saved as shown, gear ["heat mat" (a string), Thermostat]: toast "No Changes" · stored gear ["heat mat",{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"}]
+ Corkbark Edit, only Notes typed, same record: toast "✅ Saved Rex" · stored gear ["heat mat",{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"}]
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./r9-renames.txt	2026-12-27 19:58:06.014726911 +0000
++++ out/./r9-renames.txt	2026-12-27 22:04:29.157738164 +0000
+@@ -24,7 +24,7 @@
+    page: same
+ Own care: rename Perch Check → Perch Wipe: toast "✅ Saved Ann" · error ""
+    written: animals/Ann: ["careOwn.0.name \"Perch Check\" → \"Perch Wipe\""]
+-   page: careDue: ["Fresh Water last  due 2026-12-21","Perch Check last 2026-12-18 due 2027-01-01"] → ["Fresh Water last  due 2026-12-21","Perch Wipe last 2026-12-18 due 2027-01-01"]
++   page: careDue: ["Water Change last  due 2026-12-21","Perch Check last 2026-12-18 due 2027-01-01"] → ["Water Change last  due 2026-12-21","Perch Wipe last 2026-12-18 due 2027-01-01"]
+ Animal: rename Ann → Annie: toast "✅ Saved Annie" · error ""
+    written: animals/Annie: ["name \"Ann\" → \"Annie\""]
+    page: same
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./r9-script.txt	2026-12-27 19:58:06.014670878 +0000
++++ out/./r9-script.txt	2026-12-27 22:04:25.801738044 +0000
+@@ -1,32 +1,32 @@
+ == gear Every with no schedule, through the script copy
+-   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":"   "}]} → refused: Cork Hide Every Must Be A Whole Number
+-   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":" 0 "}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":" 0 "}]}
+-   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":"0"}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":"0"}]}
++   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":"   "}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":0}]}
++   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":" 0 "}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":0}]}
++   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":"0"}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":0}]}
+    update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":0}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":0}]}
+    update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":""}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":""}]}
+    update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":null}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":null}]}
+ 
+ == reptile_update: text and values R8 still takes
+    update {"guide":"no-such-guide"} → ok · stores {"guide":"no-such-guide"}
+-   update {"careOwn":[{"k":"own_x","name":"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC… (5066 chars) → ok · stores {"careOwn":[{"k":"own_x","name":"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC… (5066 chars)
+-   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN… (50088 chars) → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN… (50088 chars)
+-   update {"bulbs":[{"id":"b1","kind":"uvb","type":"t5","installed":"2026-06-01","months":12,"brand":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB… (5096 chars) → ok · stores {"bulbs":[{"id":"b1","kind":"uvb","type":"t5","installed":"2026-06-01","months":12,"brand":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB… (5096 chars)
+-   update {"bulbs":[{"id":"b2","kind":"heat","name":"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH… (5072 chars) → ok · stores {"bulbs":[{"id":"b2","kind":"heat","name":"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH… (5072 chars)
+-   update {"lineage":"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL… (5014 chars) → ok · stores {"lineage":"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL… (5014 chars)
+-   update {"encType":"<img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img sr… (4414 chars) → ok · stores {"encType":"<img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img sr… (4414 chars)
+-   update {"sireName":"SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS… (5015 chars) → ok · stores {"sireName":"SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS… (5015 chars)
++   update {"careOwn":[{"k":"own_x","name":"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC… (5066 chars) → refused: Own Care Item Name Can Be Up To 40 Characters
++   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN… (50088 chars) → refused: Thermostat Note Can Be Up To 500 Characters
++   update {"bulbs":[{"id":"b1","kind":"uvb","type":"t5","installed":"2026-06-01","months":12,"brand":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB… (5096 chars) → refused: Bulb Brand Can Be Up To 40 Characters
++   update {"bulbs":[{"id":"b2","kind":"heat","name":"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH… (5072 chars) → refused: Bulb Name Can Be Up To 60 Characters
++   update {"lineage":"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL… (5014 chars) → refused: Lineage Can Be Up To 200 Characters
++   update {"encType":"<img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img sr… (4414 chars) → refused: Enclosure Type Can Be Up To 80 Characters
++   update {"sireName":"SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS… (5015 chars) → refused: Sire Can Be Up To 80 Characters
+    update {"preyPct":[0.01,99]} → ok · stores {"preyPct":[0.01,99]}
+    update {"sex":"0.0.1"} → ok · stores {"sex":"0.0.1"}
+    update {"tgt":{"dayStart":"7","dayEnd":7}} → ok · stores {"tgt":{"dayStart":7,"dayEnd":7}}
+ 
+ == reptile_log: values R8 still takes
+-   log {"type":"pair","animal":"Luna","extra":{"mateId":"nobody"}} → ok
+-   log {"type":"bulb","animal":"Rex","extra":{"bulb":"nope"}} → ok
+-   log {"type":"gear","animal":"Rex","what":"No Such Gear"} → ok
+-   log {"type":"feed","animal":"Rex","prey":"PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP… (5040 chars) → ok
+-   log {"type":"sale","animal":"Rex","what":"Rex","price":100,"buyer":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB… (5066 chars) → ok
+-   log {"type":"expense","what":"Tubs","price":10,"cat":"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC… (5052 chars) → ok
+-   log {"type":"feed","animal":"Rex","prey":"Mouse","extra":{"foo":"<script>x</script><script>x</script><script>x</script><script>x</script><script… (5464 chars) → ok
++   log {"type":"pair","animal":"Luna","extra":{"mateId":"nobody"}} → refused: No Animal With That mateId
++   log {"type":"bulb","animal":"Rex","extra":{"bulb":"nope"}} → refused: Rex Has No Bulb nope
++   log {"type":"gear","animal":"Rex","what":"No Such Gear"} → refused: No Such Gear Isn't In Rex's Gear
++   log {"type":"feed","animal":"Rex","prey":"PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP… (5040 chars) → refused: Prey Can Be Up To 80 Characters
++   log {"type":"sale","animal":"Rex","what":"Rex","price":100,"buyer":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB… (5066 chars) → refused: Buyer Can Be Up To 80 Characters
++   log {"type":"expense","what":"Tubs","price":10,"cat":"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC… (5052 chars) → refused: Category Can Be Up To 40 Characters
++   log {"type":"feed","animal":"Rex","prey":"Mouse","extra":{"foo":"<script>x</script><script>x</script><script>x</script><script>x</script><script… (5464 chars) → refused: foo Can Be Up To 500 Characters
+    log {"type":"vet","animal":"Rex","what":"Checkup","extra":{"parasite":"<b>x</b>"}} → ok
+ 
+ == reptile_log: a vet note the importer puts in What (R9 import finding)
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./r9-temps.txt	2026-12-27 19:58:06.013993246 +0000
++++ out/./r9-temps.txt	2026-12-27 22:04:11.981737550 +0000
+@@ -1,9 +1,9 @@
+ tempDay "28-30°C" (R8 case: °C, an 84°F reading is fine), a 84°F reading → Corkbark target {"tDay":[82,86]} · alerts [] · card: "Day Target82–86°F (Read From Day Temps)"
+ tempDay "80-85°F" (control), a 84°F reading → Corkbark target {"tDay":[80,85]} · alerts [] · card: "Day Target80–85°F (Read From Day Temps)"
+-tempDay "84-88°F (29-31°C)" (both units in one box), a 86°F reading → Corkbark target {"tDay":[183,190]} · alerts ["Too Cool: 86°F (Day Target 183–190°F)"] · card: "Day Target183–190°F (Read From Day Temps)"
++tempDay "84-88°F (29-31°C)" (both units in one box), a 86°F reading → Corkbark target {"tDay":[84,88]} · alerts [] · card: "Day Target84–88°F (Read From Day Temps)"
+ tempDay "29-31°C (84-88°F)" (both units, °C first), a 86°F reading → Corkbark target {"tDay":[84,88]} · alerts [] · card: "Day Target84–88°F (Read From Day Temps)"
+-tempNight "40-45" (Night Temps for a hibernating tortoise, in °F with no unit), a 42°F reading → Corkbark target {"tNight":[104,113]} · alerts [] · card: "Night Target104–113°F (Read From Night Temps)"
+-tempDay "39-46" (Day Temps: hibernation fridge, °F, no unit), a 42°F reading → Corkbark target {"tDay":[102,115]} · alerts ["Too Cool: 42°F (Day Target 102–115°F)"] · card: "Day Target102–115°F (Read From Day Temps)"
++tempNight "40-45" (Night Temps for a hibernating tortoise, in °F with no unit), a 42°F reading → Corkbark target {"tNight":[40,45]} · alerts [] · card: "Night Target40–45°F (Read From Night Temps)"
++tempDay "39-46" (Day Temps: hibernation fridge, °F, no unit), a 42°F reading → Corkbark target {"tDay":[39,46]} · alerts [] · card: "Day Target39–46°F (Read From Day Temps)"
+ tempDay "Hibernation 41-46" (words and °F, no unit), a 43°F reading → Corkbark target {} · alerts [] · card: null
+ tempDay "75" (one number, no unit), a 75°F reading → Corkbark target {} · alerts [] · card: null
+ tempDay "24" (one number under 50 (°C)), a 75°F reading → Corkbark target {} · alerts [] · card: null
+--- /root/w/dr/reports/2026-12-27-R9/partC/out/./tests.txt	2026-12-27 19:58:06.014498925 +0000
++++ out/./tests.txt	2026-12-27 22:17:27.113765986 +0000
+@@ -62,3 +62,7 @@
+ test3381 exit 0 test3381 ok
+ test3382 exit 0 test3382: all passed
+ test3383 exit 0 test3383 ok
++test3430 exit 0 test3430: all passed
++test3431 exit 0 test3431 ok
++test3432 exit 0 test3432 ok
++test3433 exit 0 test3433 ok

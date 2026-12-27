@@ -1,0 +1,22 @@
+# Dashboard card
+G1 before: 🧪 Easy GreenDue In 1dDosed 2d Ago · Every 3 Days / 🧪 PotassiumOff Season · Back In MarchDosed 19d Ago · Every 7 Days
+G1 remove 'Potassium' and rename 'Easy Green' → 'Potassium' in one save: "✅ Saved Doses" | changed: doses: [{"what":"Easy Green","amount":1,"unit":"mL","every":3},{"what":"Potassium","amount":2,"unit":"mL","every":7}] → [{"what":"Potassium","amount":1,"unit":"mL","every":3}]
+   doses: [{"what":"Potassium","amount":1,"unit":"mL","every":3}] | seasons: {"dose:potassium":{"on":[3,4,5]}} | entries: ["g1a:Easy Green","g1b:Potassium"] | rows: 🧪 PotassiumOff Season · Back In MarchDosed 19d Ago · Every 3 Days
+G2 before: LeftHOBDue In 28dCleaned 2d Ago · Every 30 Days  / RightSpongeOverdue 16dCleaned 30d Ago · Every 14 Days 
+G2 remove 'Right' and rename 'Left' → 'Right' in one save: "✅ Saved Gear · Logged: Right Cleaned (Dec 18)" | changed: equipmentList: [{"name":"Left","kind":"hob","every":30,"last":"2026-12-18"},{"name":"Right","kind":"sponge","every":14,"last":"2026-11-20"}] → [{"name":"Right","kind":"hob","every":30,"last":"2026-12-18"}]
+   gear: [{"name":"Right","kind":"hob","every":30,"last":"2026-12-18"}] | entries: ["g2a:Right","g2b:Right"] | rows: RightHOBDue In 28dCleaned 2d Ago · Every 30 Days 
+   all Gear log entries: [["g2a","Gear · Filter Clean · Right","2026-12-18","Right",null],["g2b","Gear · Filter Clean · Right","2026-11-20","Right",null],["local-mxvod4fl-1-jdqvmg","2026-12-18 · Gear · Filter Clean · Right","2026-12-18","Right",{"gear":{"Right":"2026-11-20"},"on":"2026-12-18","tank":"g2"}]]
+G5 before: LeftHOBDue In 28dCleaned 2d Ago · Every 30 Days  / RightSpongeOverdue 16dCleaned 30d Ago · Every 14 Days 
+G5 swap 'Left' <-> 'Right' in one save (different Last dates): "✅ Saved Swap Gear · Logged: Right Cleaned (Dec 18)" | changed: equipmentList: [{"name":"Left","kind":"hob","every":30,"last":"2026-12-18"},{"name":"Right","kind":"sponge","every":14,"last":"2026-11-20"}] → [{"name":"Right","kind":"hob","every":30,"last":"2026-12-18"},{"name":"Left","kind":"sponge","every":14,"last":"2026-11-20"}]
+   gear: [{"name":"Right","kind":"hob","every":30,"last":"2026-12-18"},{"name":"Left","kind":"sponge","every":14,"last":"2026-11-20"}] | rows: RightHOBDue In 28dCleaned 2d Ago · Every 30 Days  / LeftSpongeOverdue 16dCleaned 30d Ago · Every 14 Days 
+   all Swap Gear log entries: [["g5a","2026-12-18","Right"],["g5b","2026-11-20","Left"],["local-mxvod54a-2-q9h8k5","2026-12-18","Right"]]
+G3a remove 'Potassium': "✅ Saved Old Doses" | changed: doses: [{"what":"Easy Green","amount":1,"unit":"mL","every":3},{"what":"Potassium","amount":2,"unit":"mL","every":7}] → [{"what":"Easy Green","amount":1,"unit":"mL","every":3}]
+G3b later: rename 'Easy Green' → 'Potassium' (only old entries have that name): "✅ Saved Old Doses" | changed: doses: [{"what":"Easy Green","amount":1,"unit":"mL","every":3}] → [{"what":"Potassium","amount":1,"unit":"mL","every":3}]
+   doses: ["Potassium"] | entries: ["g3a:Potassium","g3b:Potassium"] | rows: 🧪 PotassiumDue In 1dDosed 2d Ago · Every 3 Days
+G3c rename it back to 'Easy Green': "✅ Saved Old Doses" | changed: doses: [{"what":"Potassium","amount":1,"unit":"mL","every":3}] → [{"what":"Easy Green","amount":1,"unit":"mL","every":3}]
+   entries: ["g3a:Easy Green","g3b:Easy Green"] | rows: 🧪 Easy GreenDue In 1dDosed 2d Ago · Every 3 Days
+G4a remove 'Right': "✅ Saved Old Gear" | changed: equipmentList: [{"name":"Left","kind":"hob","every":30,"last":"2026-12-18"},{"name":"Right","kind":"sponge","every":14,"last":"2026-11-20"}] → [{"name":"Left","kind":"hob","every":30,"last":"2026-12-18"}]
+G4b later: rename 'Left' → 'Right': "✅ Saved Old Gear" | changed: equipmentList: [{"name":"Left","kind":"hob","every":30,"last":"2026-12-18"}] → [{"name":"Right","kind":"hob","every":30,"last":"2026-12-18"}]
+   entries: ["g4a:Right","g4b:Right"] | rows: RightHOBDue In 28dCleaned 2d Ago · Every 30 Days 
+G4c rename it back to 'Left': "✅ Saved Old Gear" | changed: equipmentList: [{"name":"Right","kind":"hob","every":30,"last":"2026-12-18"}] → [{"name":"Left","kind":"hob","every":30,"last":"2026-12-18"}]
+   entries: ["g4a:Left","g4b:Left"] | rows: LeftHOBDue In 28dCleaned 2d Ago · Every 30 Days 

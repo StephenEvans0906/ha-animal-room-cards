@@ -1,0 +1,12 @@
+# Corkbark app vs Reptiles card, Due first rows, the same items; app today 2026-12-21; /root/w/r10wU
+Corkbark errors: none
+SAME nova Water Change: app "Due In 10d" [plain] "Never Logged · Every 60 Days" | card "Due In 10d" [plain] "Never Logged · Every 60 Days"
+SAME nova Spot Clean: app "Due In 1d" [amber] "Spot Cleaned Yesterday · Every 2 Days" | card "Due In 1d" [amber] "Spot Cleaned Yesterday · Every 2 Days"
+SAME nova Substrate Change: app "Due In 9d" [plain] "Never Logged · Every 90 Days" | card "Due In 9d" [plain] "Never Logged · Every 90 Days"
+SAME nova Soak: app "Due In 1d" [amber] "Never Logged · Every 21 Days" | card "Due In 1d" [amber] "Never Logged · Every 21 Days"
+SAME nova UVB Tube: app "Overdue 4d" [red] "Bulb Changed 184d Ago · Every 180 Days" | card "Overdue 4d" [red] "Bulb Changed 184d Ago · Every 180 Days"
+SAME nova Thermostat Probe: app "Due In 12d" [plain] "Done 353d Ago · Every 365 Days" | card "Due In 12d" [plain] "Done 353d Ago · Every 365 Days"
+SAME nova Basking Bulb: app "Due In 10d" [plain] "Replaced 11d Ago · Every 21 Days" | card "Due In 10d" [plain] "Replaced 11d Ago · Every 21 Days"
+SAME pip Water Change: app "Due Today" [amber] "Never Logged · Every 2 Days" | card "Due Today" [amber] "Never Logged · Every 2 Days"
+app Today care/gear rows: ["Nova: UVB Tube: Overdue 4d","Pip: Water Change Due Today"]
+0 DIFF rows; 0 rows agree on the status but word it differently

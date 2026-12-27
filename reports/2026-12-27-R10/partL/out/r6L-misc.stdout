@@ -1,0 +1,7 @@
+   Q True: card._quarantine null · Pet Sitter Sheet [] · Available List treats it as in quarantine: false
+Q True true: tile "🌿 Q True 🕯️ Needs Tending About 30 · 🍤 Protein Overdue" · popup [""] · Edit Bin "In Quarantine" ticked: false
+   Q Since: card._quarantine {"since":"2026-12-20","days":28,"end":"2027-01-17"} · Pet Sitter Sheet ["Don't Use The Same Spoon Or Mister In Other Bins (In Quarantine)"] · Available List treats it as in quarantine: true
+Q Since {"since":"2026-12-20","days":28}: tile "🍂 Q Since 🕯️ Needs Tending About 30 · 🍤 Protein Overdue · 🩺 Quarantine: 24 Days Left" · popup ["oblemNone LoggedAddedDec 1 🩺 Quarantine: Day 5 Of 28 · Clears Jan 17, 2027Colon"] · Edit Bin "In Quarantine" ticked: true
+   Q Old: card._quarantine {"since":"2026-12-20","days":28,"end":"2027-01-17"} · Pet Sitter Sheet ["Don't Use The Same Spoon Or Mister In Other Bins (In Quarantine)"] · Available List treats it as in quarantine: true
+Q Old {"since":"Dec 20","days":"28"}: tile "🪨 Q Old 🕯️ Needs Tending About 30 · 🍤 Protein Overdue · 🩺 Quarantine: 24 Days Left" · popup ["oblemNone LoggedAddedDec 1 🩺 Quarantine: Day 5 Of 28 · Clears Jan 17, 2027Colon"] · Edit Bin "In Quarantine" ticked: true
+Q None: Quarantine Days 30 typed, "In Quarantine" left unticked, Save → "⚠️ Tick In Quarantine To Use Quarantine Days" · stored undefined

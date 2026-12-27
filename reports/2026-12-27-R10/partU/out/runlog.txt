@@ -1,0 +1,291 @@
+##### run-all 21:59:11
+Preparing worktree (detached HEAD e2ac8b85)
+Preparing worktree (detached HEAD 096de95a)
+Preparing worktree (detached HEAD 3541799d)
+Updating files:  68% (1204/1763)Updating files:  69% (1217/1763)Updating files:  70% (1235/1763)Updating files:  71% (1252/1763)Updating files:  72% (1270/1763)Updating files:  73% (1287/1763)Updating files:  74% (1305/1763)Updating files:  75% (1323/1763)Updating files:  76% (1340/1763)Updating files:  77% (1358/1763)Updating files:  78% (1376/1763)Updating files:  79% (1393/1763)Updating files:  80% (1411/1763)Updating files:  81% (1429/1763)Updating files:  82% (1446/1763)Updating files:  83% (1464/1763)Updating files:  84% (1481/1763)Updating files:  85% (1499/1763)Updating files:  86% (1517/1763)Updating files:  87% (1534/1763)Updating files:  88% (1552/1763)Updating files:  89% (1570/1763)Updating files:  90% (1587/1763)Updating files:  91% (1605/1763)Updating files:  92% (1622/1763)Updating files:  93% (1640/1763)Updating files:  94% (1658/1763)Updating files:  95% (1675/1763)Updating files:  96% (1693/1763)Updating files:  97% (1711/1763)Updating files:  98% (1728/1763)Updating files:  99% (1746/1763)Updating files: 100% (1763/1763)Updating files: 100% (1763/1763), done.
+Preparing worktree (detached HEAD b7284353)
+Preparing worktree (detached HEAD a56859d6)
+Preparing worktree (detached HEAD 8546da2d)
+Updating files:  63% (1432/2255)Updating files:  64% (1444/2255)Updating files:  65% (1466/2255)Updating files:  66% (1489/2255)Updating files:  67% (1511/2255)Updating files:  68% (1534/2255)Updating files:  69% (1556/2255)Updating files:  70% (1579/2255)Updating files:  71% (1602/2255)Updating files:  72% (1624/2255)Updating files:  73% (1647/2255)Updating files:  74% (1669/2255)Updating files:  75% (1692/2255)Updating files:  76% (1714/2255)Updating files:  77% (1737/2255)Updating files:  78% (1759/2255)Updating files:  79% (1782/2255)Updating files:  80% (1804/2255)Updating files:  81% (1827/2255)Updating files:  82% (1850/2255)Updating files:  83% (1872/2255)Updating files:  84% (1895/2255)Updating files:  85% (1917/2255)Updating files:  86% (1940/2255)Updating files:  87% (1962/2255)Updating files:  88% (1985/2255)Updating files:  89% (2007/2255)Updating files:  90% (2030/2255)Updating files:  91% (2053/2255)Updating files:  92% (2075/2255)Updating files:  93% (2098/2255)Updating files:  94% (2120/2255)Updating files:  95% (2143/2255)Updating files:  96% (2165/2255)Updating files:  97% (2188/2255)Updating files:  98% (2210/2255)Updating files:  99% (2233/2255)Updating files: 100% (2255/2255)Updating files: 100% (2255/2255), done.
+== sip-upgrade
+exit 0
+== sip-upgrade
+exit 0
+== cork-upgrade
+exit 0
+== cork-upgrade
+exit 0
+== leaf-upgrade
+exit 0
+== leaf-upgrade
+exit 0
+== sip-twophones
+exit 0
+== cork-twophones
+exit 0
+== leaf-twophones
+exit 0
+== sip-twophones
+exit 0
+== cork-twophones
+exit 0
+== leaf-twophones
+exit 0
+== sip-twophones
+exit 0
+== leaf-twophones
+exit 0
+== sip-upgrade
+exit 0
+== cork-upgrade
+exit 0
+== leaf-upgrade
+exit 0
+== nochange-sip
+exit 0
+== nochange-cork
+exit 0
+== nochange-leaf
+exit 0
+== cards-nochange
+exit 0
+== cork-two-readers
+exit 0
+== leaf-two-readers
+exit 0
+== cork-supply-two-readers
+exit 0
+== leaf-monday-reset
+exit 0
+/root/w/r10U/out/cards-nochange.txt:FAILS:
+/root/w/r10U/out/cork-twophones-old-27.txt:FAILS:
+/root/w/r10U/out/cork-twophones-old-room.txt:FAIL main keeps each animal's Prey (Kyle: "", Snakey: "", Loki: "[object Object]")
+/root/w/r10U/out/cork-twophones-old-room.txt:FAILS:
+/root/w/r10U/out/cork-upgrade-old-27.txt:FAILS:
+/root/w/r10U/out/cork-upgrade-old-c0.txt:FAIL Kyle: same next feed, care and gear (2026-12-19 · mist:2026-12-19,substrate:2026-12-20 · )
+/root/w/r10U/out/cork-upgrade-old-c0.txt:FAIL Snakey: same next feed, care and gear (2026-12-25 · water:2026-12-20,spot:2026-12-20 · )
+/root/w/r10U/out/cork-upgrade-old-c0.txt:FAILS:
+/root/w/r10U/out/cork-upgrade-old-room.txt:FAILS:
+/root/w/r10U/out/leaf-twophones-old-27.txt:FAIL B, main syncs first: main's Line A / F1 survives the old phone's care on the same bin
+/root/w/r10U/out/leaf-twophones-old-27.txt:FAILS:
+/root/w/r10U/out/leaf-twophones-old-room.txt:FAIL B, main syncs first: main's Line A / F1 survives the old phone's care on the same bin
+/root/w/r10U/out/leaf-twophones-old-room.txt:FAILS:
+/root/w/r10U/out/leaf-twophones-r10wU.txt:FAIL R6: main names the old phone's line mixing after the sync (⚠️ toast)
+/root/w/r10U/out/leaf-twophones-r10wU.txt:FAILS:
+/root/w/r10U/out/leaf-upgrade-old-27.txt:FAILS:
+/root/w/r10U/out/leaf-upgrade-old-l0.txt:FAILS:
+/root/w/r10U/out/leaf-upgrade-old-room.txt:FAILS:
+/root/w/r10U/out/nochange-cork.txt:FAILS:
+/root/w/r10U/out/nochange-leaf.txt:FAILS:
+/root/w/r10U/out/nochange-sip.txt:FAILS:
+grep: /root/w/r10U/out/runlog.txt: input file is also the output
+/root/w/r10U/out/sip-twophones-old-27.txt:FAIL B: the case stays Recovered (main) with the old phone's note
+/root/w/r10U/out/sip-twophones-old-27.txt:FAIL B: the cartridges stay ✓ Replaced (main) after the old phone's Qty edit
+/root/w/r10U/out/sip-twophones-old-27.txt:FAILS:
+/root/w/r10U/out/sip-twophones-old-sp.txt:FAIL B: the case stays Recovered (main) with the old phone's note
+/root/w/r10U/out/sip-twophones-old-sp.txt:FAIL B: the cartridges stay ✓ Replaced (main) after the old phone's Qty edit
+/root/w/r10U/out/sip-twophones-old-sp.txt:FAILS:
+/root/w/r10U/out/sip-twophones-r10wU.txt:FAIL the old phone made its data
+/root/w/r10U/out/sip-twophones-r10wU.txt:FAILS:
+/root/w/r10U/out/sip-upgrade-ios.txt:FAILS:
+/root/w/r10U/out/sip-upgrade-old-27.txt:FAILS:
+/root/w/r10U/out/sip-upgrade-play.txt:FAILS:
+##### run-r6 22:07:05
+Preparing worktree (detached HEAD 9061e608)
+Updating files:  46% (1140/2473)Updating files:  47% (1163/2473)Updating files:  48% (1188/2473)Updating files:  49% (1212/2473)Updating files:  50% (1237/2473)Updating files:  51% (1262/2473)Updating files:  52% (1286/2473)Updating files:  53% (1311/2473)Updating files:  54% (1336/2473)Updating files:  55% (1361/2473)Updating files:  56% (1385/2473)Updating files:  57% (1410/2473)Updating files:  58% (1435/2473)Updating files:  59% (1460/2473)Updating files:  60% (1484/2473)Updating files:  61% (1509/2473)Updating files:  62% (1534/2473)Updating files:  63% (1558/2473)Updating files:  64% (1583/2473)Updating files:  65% (1608/2473)Updating files:  66% (1633/2473)Updating files:  67% (1657/2473)Updating files:  68% (1682/2473)Updating files:  69% (1707/2473)Updating files:  70% (1732/2473)Updating files:  71% (1756/2473)Updating files:  72% (1781/2473)Updating files:  73% (1806/2473)Updating files:  74% (1831/2473)Updating files:  75% (1855/2473)Updating files:  76% (1880/2473)Updating files:  77% (1905/2473)Updating files:  78% (1929/2473)Updating files:  79% (1954/2473)Updating files:  80% (1979/2473)Updating files:  81% (2004/2473)Updating files:  82% (2028/2473)Updating files:  83% (2053/2473)Updating files:  84% (2078/2473)Updating files:  85% (2103/2473)Updating files:  86% (2127/2473)Updating files:  87% (2152/2473)Updating files:  88% (2177/2473)Updating files:  89% (2201/2473)Updating files:  90% (2226/2473)Updating files:  91% (2251/2473)Updating files:  92% (2276/2473)Updating files:  93% (2300/2473)Updating files:  94% (2325/2473)Updating files:  95% (2350/2473)Updating files:  96% (2375/2473)Updating files:  97% (2399/2473)Updating files:  98% (2424/2473)Updating files:  99% (2449/2473)Updating files: 100% (2473/2473)Updating files: 100% (2473/2473), done.
+== sip-upgrade OLD=/root/w/r10U/old-r6 TAG=old-r6
+exit 0
+== cork-upgrade OLD=/root/w/r10U/old-r6
+exit 0
+== leaf-upgrade OLD=/root/w/r10U/old-r6
+exit 0
+== sip-twophones OLD=/root/w/r10U/old-r6
+exit 0
+== cork-twophones OLD=/root/w/r10U/old-r6
+exit 0
+== leaf-twophones OLD=/root/w/r10U/old-r6
+exit 0
+== nochange-sip TAGS=old-r6
+exit 0
+== nochange-cork TAGS=old-r6
+exit 0
+== nochange-leaf TAGS=old-r6
+exit 0
+/root/w/r10U/out/cork-twophones-old-r6.txt:FAILS:
+/root/w/r10U/out/cork-upgrade-old-r6.txt:FAILS:
+/root/w/r10U/out/leaf-twophones-old-r6.txt:FAIL R6: main names the old phone's line mixing after the sync (⚠️ toast)
+/root/w/r10U/out/leaf-twophones-old-r6.txt:FAILS:
+/root/w/r10U/out/leaf-upgrade-old-r6.txt:FAILS:
+/root/w/r10U/out/nochange-cork-old-r6.txt:FAILS:
+/root/w/r10U/out/nochange-leaf-old-r6.txt:FAILS:
+/root/w/r10U/out/nochange-sip-old-r6.txt:FAILS:
+/root/w/r10U/out/sip-twophones-old-r6.txt:FAIL the old phone made its data
+/root/w/r10U/out/sip-twophones-old-r6.txt:FAILS:
+/root/w/r10U/out/sip-upgrade-old-r6.txt:FAIL the old build did every step
+/root/w/r10U/out/sip-upgrade-old-r6.txt:FAILS:
+##### run-r7old 22:09:43
+Preparing worktree (detached HEAD 9839512e)
+Updating files:  44% (1119/2512)Updating files:  45% (1131/2512)Updating files:  46% (1156/2512)Updating files:  47% (1181/2512)Updating files:  48% (1206/2512)Updating files:  49% (1231/2512)Updating files:  50% (1256/2512)Updating files:  51% (1282/2512)Updating files:  52% (1307/2512)Updating files:  53% (1332/2512)Updating files:  54% (1357/2512)Updating files:  55% (1382/2512)Updating files:  56% (1407/2512)Updating files:  57% (1432/2512)Updating files:  58% (1457/2512)Updating files:  59% (1483/2512)Updating files:  60% (1508/2512)Updating files:  61% (1533/2512)Updating files:  62% (1558/2512)Updating files:  63% (1583/2512)Updating files:  64% (1608/2512)Updating files:  65% (1633/2512)Updating files:  66% (1658/2512)Updating files:  67% (1684/2512)Updating files:  68% (1709/2512)Updating files:  69% (1734/2512)Updating files:  70% (1759/2512)Updating files:  71% (1784/2512)Updating files:  72% (1809/2512)Updating files:  73% (1834/2512)Updating files:  74% (1859/2512)Updating files:  75% (1884/2512)Updating files:  76% (1910/2512)Updating files:  77% (1935/2512)Updating files:  78% (1960/2512)Updating files:  79% (1985/2512)Updating files:  80% (2010/2512)Updating files:  81% (2035/2512)Updating files:  82% (2060/2512)Updating files:  83% (2085/2512)Updating files:  84% (2111/2512)Updating files:  85% (2136/2512)Updating files:  86% (2161/2512)Updating files:  87% (2186/2512)Updating files:  88% (2211/2512)Updating files:  89% (2236/2512)Updating files:  90% (2261/2512)Updating files:  91% (2286/2512)Updating files:  92% (2312/2512)Updating files:  93% (2337/2512)Updating files:  94% (2362/2512)Updating files:  95% (2387/2512)Updating files:  96% (2412/2512)Updating files:  97% (2437/2512)Updating files:  98% (2462/2512)Updating files:  99% (2487/2512)Updating files: 100% (2512/2512)Updating files: 100% (2512/2512), done.
+== sip-upgrade OLD=/root/w/r10U/old-r7 TAG=old-r7
+exit 0
+== cork-upgrade OLD=/root/w/r10U/old-r7
+exit 0
+== leaf-upgrade OLD=/root/w/r10U/old-r7
+exit 0
+== sip-twophones OLD=/root/w/r10U/old-r7
+exit 0
+== cork-twophones OLD=/root/w/r10U/old-r7
+exit 0
+== leaf-twophones OLD=/root/w/r10U/old-r7
+exit 0
+== nochange-sip TAGS=old-r7
+exit 0
+== nochange-cork TAGS=old-r7
+exit 0
+== nochange-leaf TAGS=old-r7
+exit 0
+/root/w/r10U/out/cork-twophones-old-r7.txt:FAILS:
+/root/w/r10U/out/cork-upgrade-old-r7.txt:FAILS:
+/root/w/r10U/out/leaf-twophones-old-r7.txt:FAIL R6: main names the old phone's line mixing after the sync (⚠️ toast)
+/root/w/r10U/out/leaf-twophones-old-r7.txt:FAILS:
+/root/w/r10U/out/leaf-upgrade-old-r7.txt:FAILS:
+/root/w/r10U/out/nochange-cork-old-r7.txt:FAILS:
+/root/w/r10U/out/nochange-leaf-old-r7.txt:FAILS:
+/root/w/r10U/out/nochange-sip-old-r7.txt:FAILS:
+/root/w/r10U/out/sip-twophones-old-r7.txt:FAIL the old phone made its data
+/root/w/r10U/out/sip-twophones-old-r7.txt:FAILS:
+/root/w/r10U/out/sip-upgrade-old-r7.txt:FAIL the old build did every step
+/root/w/r10U/out/sip-upgrade-old-r7.txt:FAILS:
+##### run-r8old 22:12:23
+Preparing worktree (detached HEAD e743c5c4)
+Updating files:  44% (1136/2539)Updating files:  45% (1143/2539)Updating files:  46% (1168/2539)Updating files:  47% (1194/2539)Updating files:  48% (1219/2539)Updating files:  49% (1245/2539)Updating files:  50% (1270/2539)Updating files:  51% (1295/2539)Updating files:  52% (1321/2539)Updating files:  53% (1346/2539)Updating files:  54% (1372/2539)Updating files:  55% (1397/2539)Updating files:  56% (1422/2539)Updating files:  57% (1448/2539)Updating files:  58% (1473/2539)Updating files:  59% (1499/2539)Updating files:  60% (1524/2539)Updating files:  61% (1549/2539)Updating files:  62% (1575/2539)Updating files:  63% (1600/2539)Updating files:  64% (1625/2539)Updating files:  65% (1651/2539)Updating files:  66% (1676/2539)Updating files:  67% (1702/2539)Updating files:  68% (1727/2539)Updating files:  69% (1752/2539)Updating files:  70% (1778/2539)Updating files:  71% (1803/2539)Updating files:  72% (1829/2539)Updating files:  73% (1854/2539)Updating files:  74% (1879/2539)Updating files:  75% (1905/2539)Updating files:  76% (1930/2539)Updating files:  77% (1956/2539)Updating files:  78% (1981/2539)Updating files:  79% (2006/2539)Updating files:  80% (2032/2539)Updating files:  81% (2057/2539)Updating files:  82% (2082/2539)Updating files:  83% (2108/2539)Updating files:  84% (2133/2539)Updating files:  85% (2159/2539)Updating files:  86% (2184/2539)Updating files:  87% (2209/2539)Updating files:  88% (2235/2539)Updating files:  89% (2260/2539)Updating files:  90% (2286/2539)Updating files:  91% (2311/2539)Updating files:  92% (2336/2539)Updating files:  93% (2362/2539)Updating files:  94% (2387/2539)Updating files:  95% (2413/2539)Updating files:  96% (2438/2539)Updating files:  97% (2463/2539)Updating files:  98% (2489/2539)Updating files:  99% (2514/2539)Updating files: 100% (2539/2539)Updating files: 100% (2539/2539), done.
+== sip-upgrade OLD=/root/w/r10U/old-r8 TAG=old-r8
+exit 0
+== cork-upgrade OLD=/root/w/r10U/old-r8
+exit 0
+== leaf-upgrade OLD=/root/w/r10U/old-r8
+exit 0
+== sip-twophones OLD=/root/w/r10U/old-r8
+exit 0
+== cork-twophones OLD=/root/w/r10U/old-r8
+exit 0
+== leaf-twophones OLD=/root/w/r10U/old-r8
+exit 0
+== nochange-sip TAGS=old-r8
+exit 0
+== nochange-cork TAGS=old-r8
+exit 0
+== nochange-leaf TAGS=old-r8
+exit 0
+/root/w/r10U/out/cork-twophones-old-r8.txt:FAILS:
+/root/w/r10U/out/cork-upgrade-old-r8.txt:FAILS:
+/root/w/r10U/out/leaf-twophones-old-r8.txt:FAIL R6: main names the old phone's line mixing after the sync (⚠️ toast)
+/root/w/r10U/out/leaf-twophones-old-r8.txt:FAILS:
+/root/w/r10U/out/leaf-upgrade-old-r8.txt:FAILS:
+/root/w/r10U/out/nochange-cork-old-r8.txt:FAILS:
+/root/w/r10U/out/nochange-leaf-old-r8.txt:FAILS:
+/root/w/r10U/out/nochange-sip-old-r8.txt:FAILS:
+/root/w/r10U/out/sip-twophones-old-r8.txt:FAIL the old phone made its data
+/root/w/r10U/out/sip-twophones-old-r8.txt:FAILS:
+/root/w/r10U/out/sip-upgrade-old-r8.txt:FAIL the old build did every step
+/root/w/r10U/out/sip-upgrade-old-r8.txt:FAILS:
+##### run-r9old 22:15:00
+Preparing worktree (detached HEAD 558c103f)
+Updating files:  54% (1405/2560)Updating files:  55% (1408/2560)Updating files:  56% (1434/2560)Updating files:  57% (1460/2560)Updating files:  58% (1485/2560)Updating files:  59% (1511/2560)Updating files:  60% (1536/2560)Updating files:  61% (1562/2560)Updating files:  62% (1588/2560)Updating files:  63% (1613/2560)Updating files:  64% (1639/2560)Updating files:  65% (1664/2560)Updating files:  66% (1690/2560)Updating files:  67% (1716/2560)Updating files:  68% (1741/2560)Updating files:  69% (1767/2560)Updating files:  70% (1792/2560)Updating files:  71% (1818/2560)Updating files:  72% (1844/2560)Updating files:  73% (1869/2560)Updating files:  74% (1895/2560)Updating files:  75% (1920/2560)Updating files:  76% (1946/2560)Updating files:  77% (1972/2560)Updating files:  78% (1997/2560)Updating files:  79% (2023/2560)Updating files:  80% (2048/2560)Updating files:  81% (2074/2560)Updating files:  82% (2100/2560)Updating files:  83% (2125/2560)Updating files:  84% (2151/2560)Updating files:  85% (2176/2560)Updating files:  86% (2202/2560)Updating files:  87% (2228/2560)Updating files:  88% (2253/2560)Updating files:  89% (2279/2560)Updating files:  90% (2304/2560)Updating files:  91% (2330/2560)Updating files:  92% (2356/2560)Updating files:  93% (2381/2560)Updating files:  94% (2407/2560)Updating files:  95% (2432/2560)Updating files:  96% (2458/2560)Updating files:  97% (2484/2560)Updating files:  98% (2509/2560)Updating files:  99% (2535/2560)Updating files: 100% (2560/2560)Updating files: 100% (2560/2560), done.
+== sip-upgrade OLD=/root/w/r10U/old-r9 TAG=old-r9
+exit 0
+== cork-upgrade OLD=/root/w/r10U/old-r9
+exit 0
+== leaf-upgrade OLD=/root/w/r10U/old-r9
+exit 0
+== sip-twophones OLD=/root/w/r10U/old-r9
+exit 0
+== cork-twophones OLD=/root/w/r10U/old-r9
+exit 0
+== leaf-twophones OLD=/root/w/r10U/old-r9
+exit 0
+== nochange-sip TAGS=old-r9
+exit 0
+== nochange-cork TAGS=old-r9
+exit 0
+== nochange-leaf TAGS=old-r9
+exit 0
+/root/w/r10U/out/cork-twophones-old-r9.txt:FAILS:
+/root/w/r10U/out/cork-upgrade-old-r9.txt:FAILS:
+/root/w/r10U/out/leaf-twophones-old-r9.txt:FAIL R6: main names the old phone's line mixing after the sync (⚠️ toast)
+/root/w/r10U/out/leaf-twophones-old-r9.txt:FAILS:
+/root/w/r10U/out/leaf-upgrade-old-r9.txt:FAILS:
+/root/w/r10U/out/nochange-cork-old-r9.txt:FAILS:
+/root/w/r10U/out/nochange-leaf-old-r9.txt:FAILS:
+/root/w/r10U/out/nochange-sip-old-r9.txt:FAILS:
+/root/w/r10U/out/sip-twophones-old-r9.txt:FAIL the old phone made its data
+/root/w/r10U/out/sip-twophones-old-r9.txt:FAILS:
+/root/w/r10U/out/sip-upgrade-old-r9.txt:FAIL the old build did every step
+/root/w/r10U/out/sip-upgrade-old-r9.txt:FAILS:
+##### run-r7 22:17:37
+== cork-duefirst
+exit 0
+== leaf-duefirst
+exit 0
+== sip-duefirst
+exit 0
+== maint-duefirst
+exit 0
+== sched-text
+exit 0
+== cork-two-readers2
+exit 0
+== leaf-everytext
+exit 0
+== leaf-supply-nochange
+exit 0
+/root/w/r10U/out/cork-duefirst-old-27.txt:0 DIFF rows; 0 rows agree on the status but word it differently
+/root/w/r10U/out/cork-duefirst-old-c0.txt:0 DIFF rows; 0 rows agree on the status but word it differently
+/root/w/r10U/out/cork-duefirst-old-r6.txt:0 DIFF rows; 0 rows agree on the status but word it differently
+/root/w/r10U/out/cork-duefirst-old-r7.txt:0 DIFF rows; 0 rows agree on the status but word it differently
+/root/w/r10U/out/cork-duefirst-old-r8.txt:0 DIFF rows; 0 rows agree on the status but word it differently
+/root/w/r10U/out/cork-duefirst-old-r9.txt:0 DIFF rows; 0 rows agree on the status but word it differently
+/root/w/r10U/out/cork-duefirst-old-room.txt:0 DIFF rows; 0 rows agree on the status but word it differently
+/root/w/r10U/out/cork-duefirst.txt:0 DIFF rows; 0 rows agree on the status but word it differently
+/root/w/r10U/out/leaf-duefirst-old-27.txt:0 DIFF rows
+/root/w/r10U/out/leaf-duefirst-old-l0.txt:0 DIFF rows
+/root/w/r10U/out/leaf-duefirst-old-r6.txt:0 DIFF rows
+/root/w/r10U/out/leaf-duefirst-old-r7.txt:0 DIFF rows
+/root/w/r10U/out/leaf-duefirst-old-r8.txt:0 DIFF rows
+/root/w/r10U/out/leaf-duefirst-old-r9.txt:0 DIFF rows
+/root/w/r10U/out/leaf-duefirst-old-room.txt:0 DIFF rows
+/root/w/r10U/out/leaf-duefirst.txt:0 DIFF rows
+/root/w/r10U/out/sip-duefirst.txt:0 DIFF rows
+/root/w/r10U/out/leaf-everytext.txt:0 DIFF rows
+##### run-r8 22:18:05
+== css-cascade
+exit 0
+== sip-sync-clean
+exit 0
+== sip-clean-table
+exit 0
+/root/w/r10U/out/sip-sync-clean.txt:FAIL the phone's Equipment rows read as the dashboard's did before the sync
+/root/w/r10U/out/sip-sync-clean.txt:1 FAIL
+/root/w/r10U/out/cork-duefirst-r8shapes.txt:0 DIFF rows; 0 rows agree on the status but word it differently
+##### R9 additions 22:18:21
+cork-duefirst r9shapes exit 0
+leaf-duefirst r9shapes exit 0
+cards-nochange old-27 exit 0
+cards-nochange old-c0 exit 0
+cards-nochange old-r6 exit 0
+cards-nochange old-r7 exit 0
+cards-nochange old-r8 exit 0
+cards-nochange old-r9 exit 0
+cards-nochange r9shapes exit 0
+nochange-cork r9shapes exit 0
+== cork-gear-old
+exit 0
+== cork-gear-text
+exit 0
+== cork-card-rename-last
+exit 0
+== cork-card-newgear
+exit 0
+r8-gearblank exit 0
+##### done 22:19:49
+FINISHED

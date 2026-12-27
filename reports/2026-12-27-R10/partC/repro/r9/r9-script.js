@@ -1,0 +1,41 @@
+// R9 part C: the reptilelogic.js script copy (reptile_update / reptile_log, what voice and Home Assistant chat call): what
+// R8's new checks still let through, and whether a gear Every of spaces is No Schedule there too.
+// Run: REPO=<checkout> node r9-script.js   (output OUT/out/r9-script.txt)
+const fs = require("fs"), path = require("path");
+const REPO = path.resolve(process.env.REPO || "/root/w/r10wC");
+const L = require(path.join(REPO, "app/www/reptilelogic.js"));
+const lines = []; const say = (s) => { lines.push(s); console.log(s); };
+const J = JSON.stringify; const NOW = Date.parse("2026-12-21T19:00:00Z");
+const rex = { id: "rex", name: "Rex", species: "Ball Python", feedDays: 7, gear: [{ name: "Thermostat", kind: "heat", every: 180, last: "2026-06-01" }], bulbs: [{ id: "b1", kind: "uvb", type: "t5", installed: "2026-06-01", months: 12 }] };
+const luna = { id: "luna", name: "Luna", species: "Leopard Gecko", sex: "Female" };
+const lists = () => ({ "todo.reptiles": [{ uid: "u-rex", summary: "Rex", description: J(rex) }, { uid: "u-luna", summary: "Luna", description: J(luna) }], "todo.reptile_freezer": [], "todo.reptile_log": [] });
+const short = (v) => { const s = J(v); return s.length > 140 ? s.slice(0, 140) + `… (${s.length} chars)` : s; };
+const up = (ch) => { const p = L.update(lists(), { animal: "Rex", changes: ch }, NOW); say(`   update ${short(ch)} → ${p.result.ok ? "ok · stores " + short(Object.fromEntries(Object.keys(ch).map((k) => [k, JSON.parse(p.updates[0].description)[k]]))) : "refused: " + p.result.error}`); };
+const lg = (x) => { const p = L.log(lists(), x, NOW); say(`   log ${short(x)} → ${p.result.ok ? "ok" : "refused: " + p.result.error}`); };
+say("== gear Every with no schedule, through the script copy");
+for (const every of ["   ", " 0 ", "0", 0, "", null]) up({ gear: [...rex.gear, { name: "Cork Hide", every }] });
+say("\n== reptile_update: text and values R8 still takes");
+up({ guide: "no-such-guide" });
+up({ careOwn: [{ k: "own_x", name: "C".repeat(5000), every: 7 }], care: { own_x: 7 } });
+up({ gear: [{ ...rex.gear[0], note: "N".repeat(50000) }] });
+up({ bulbs: [{ ...rex.bulbs[0], brand: "B".repeat(5000) }] });
+up({ bulbs: [{ id: "b2", kind: "heat", name: "H".repeat(5000), installed: "2026-12-01" }] });
+up({ lineage: "L".repeat(5000) });
+up({ encType: "<img src=x>".repeat(400) });
+up({ sireName: "S".repeat(5000) });
+up({ preyPct: [0.01, 99] });
+up({ sex: "0.0.1" });
+up({ tgt: { dayStart: "7", dayEnd: 7 } });
+say("\n== reptile_log: values R8 still takes");
+lg({ type: "pair", animal: "Luna", extra: { mateId: "nobody" } });
+lg({ type: "bulb", animal: "Rex", extra: { bulb: "nope" } });
+lg({ type: "gear", animal: "Rex", what: "No Such Gear" });
+lg({ type: "feed", animal: "Rex", prey: "P".repeat(5000) });
+lg({ type: "sale", animal: "Rex", what: "Rex", price: 100, buyer: "B".repeat(5000) });
+lg({ type: "expense", what: "Tubs", price: 10, cat: "C".repeat(5000) });
+lg({ type: "feed", animal: "Rex", prey: "Mouse", extra: { foo: "<script>x</script>".repeat(300) } });
+lg({ type: "vet", animal: "Rex", what: "Checkup", extra: { parasite: "<b>x</b>" } });
+say("\n== reptile_log: a vet note the importer puts in What (R9 import finding)");
+lg({ type: "vet", animal: "Rex", what: "v".repeat(130), note: "v".repeat(130) });
+const OUT = path.join(__dirname, "..", "..", "out"); fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(path.join(OUT, "r9-script.txt"), lines.join("\n") + "\n");

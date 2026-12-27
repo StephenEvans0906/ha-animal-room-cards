@@ -1,0 +1,6 @@
+dose lm_amt="2" → toast "✅ Logged: Dosed Prime 2 mL · 2 Tanks"; last entry amount=2 unit="mL" pct=undefined summary="2026-12-20 · Lotl Lounge · Dose · Prime · 2 mL"
+dose lm_amt="1,5" → toast "⚠️ Use A Period For Decimals (3.5)"; last entry amount=undefined unit=undefined pct=undefined summary="2026-12-20 · Lotl Lounge · Fed · Axolotl Pellets"
+wc lm_pct="75g" → toast "⚠️ Percent Changed Must Be A Whole Number"; last entry amount=undefined unit=undefined pct=undefined summary="2026-12-20 · Lotl Lounge · Fed · Axolotl Pellets"
+wc lm_pct="-5" → toast "⚠️ Percent Changed Can't Be Negative"; last entry amount=undefined unit=undefined pct=undefined summary="2026-12-20 · Lotl Lounge · Fed · Axolotl Pellets"
+wc lm_pct="1,5" → toast "⚠️ Use A Period For Decimals (3.5)"; last entry amount=undefined unit=undefined pct=undefined summary="2026-12-20 · Lotl Lounge · Fed · Axolotl Pellets"
+wc lm_pct="30%" → toast "✅ Logged: Water Change 30% · 2 Tanks"; last entry amount=undefined unit=undefined pct=30 summary="2026-12-20 · Lotl Lounge · Water Change · 30%"

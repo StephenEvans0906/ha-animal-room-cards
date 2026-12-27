@@ -1,0 +1,4 @@
+# Siphon app
+nothing changed: "No Changes" | changed: (nothing)
+only Excel's Every 1 → 2: "✅ Saved Units" | changed: doses: [{"what":"Prime","amount":2,"unit":" mL ","every":7},{"what":"Iron","amount":1,"unit":"mL\n","every":3},{"what":"Excel","amount":5,"unit":"mL","every":1}] → [{"what":"Prime","amount":2,"unit":" mL ","every":7},{"what":"Iron","amount":1,"unit":"mL\n","every":3},{"what":"Excel","amount":5,"unit":"mL","every":2}]
+only Prime's Amount 2 → 3: "✅ Saved Units" | changed: doses: [{"what":"Prime","amount":2,"unit":" mL ","every":7},{"what":"Iron","amount":1,"unit":"mL\n","every":3},{"what":"Excel","amount":5,"unit":"mL","every":2}] → [{"what":"Prime","amount":3,"unit":"mL","every":7},{"what":"Iron","amount":1,"unit":"mL\n","every":3},{"what":"Excel","amount":5,"unit":"mL","every":2}]
