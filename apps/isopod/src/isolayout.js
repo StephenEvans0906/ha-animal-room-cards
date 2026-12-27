@@ -148,7 +148,7 @@
 .k-krow > .go.k-ibtn { position: absolute; right: 44px; top: 12px; color: var(--k-accent); } .k-krow:has(> .go) > .k-row .k-row-main { padding-right: 44px; }
 .k-row-av, .k-pcard-ph { position: relative; } .k-row-av .kph, .k-pcard-ph .kph { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; } .kph img, .kph canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
 .iso-group > .k-sect small { margin-left: 8px; font: 400 13px var(--k-font-body); color: var(--k-muted); }
-.iso-sup { margin-bottom: 8px; } .iso-row .go.k-btn { border-radius: var(--k-r3); border: 0; padding: 0 16px; }
+.iso-sup { margin-bottom: 8px; } .iso-wrap.iso-money { padding-top: 16px; } .iso-row .go.k-btn { border-radius: var(--k-r3); border: 0; padding: 0 16px; }
 .iso-more .soon { flex: 0 0 auto; padding: 4px 10px; border-radius: 12px; border: 1px solid var(--iso-line); color: var(--w-soft); font-size: .82em; white-space: nowrap; }
 .iso-check { display: flex; align-items: center; gap: 10px; min-height: 48px; }
 .iso-check input { width: 24px; height: 24px; min-height: 24px; }
@@ -417,7 +417,28 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     return bar(card, "Log", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="isofab3" aria-label="Log Something">➕</button>` : ""}`) + `<div class="iso-wrap">${body}</div>`;
   }
 
+  // the shared app kit's Money (lib/appkit.js, step 9): ← Month →, In / Spent / Net with the change from last month,
+  // Purchase and Sale Or Trade, the month's Latest, See All Money (the card's own Money, every entry), then the chart (a
+  // month's bars pick it) and the Breakdown by category
+  function moneyKit(card, c) {
+    const Kt = K(), MK = Kt.money, s = st(card), m = c.money || { sales: [], spends: [] }, has = m.sales.length || m.spends.length;
+    const today = ARC.todayStr ? ARC.todayStr() : isoDay(new Date());
+    const ym = /^\d{4}-\d{2}$/.test(s.isoMoneyYm || "") ? s.isoMoneyYm : today.slice(0, 7), M0 = ARC.MONEY;
+    const pd = (d) => (d ? (ARC.prettyShort ? ARC.prettyShort(d) : d) : "");
+    const E = [];
+    for (const e of m.sales) {
+      E.push({ date: e.date, amt: +e.price || 0, in: true, cat: e.cat || "Isopods", title: e.what || (e.noTank ? "General" : e.entity) || "Sale", sub: [pd(e.date), e.isTrade ? "Traded" : "Sold", e.buyer || ""].filter(Boolean).join(" · "), sk: +e.sortKey || 0 });
+      const fee = M0 && M0.feeOf ? M0.feeOf(e) : 0; if (fee) E.push({ date: e.date, amt: fee, in: false, cat: "Fees", fee: true });
+    }
+    for (const e of m.spends) E.push({ date: e.date, amt: +e.price || 0, in: false, cat: e.cat || "Supplies", title: e.what || (e.noTank ? "General" : e.entity) || "Purchase", sub: [pd(e.date), e.cat || "Purchase", e.what && !e.noTank ? e.entity : "", e.seller || ""].filter(Boolean).join(" · "), sk: +e.sortKey || 0 });
+    const mine = E.filter((e) => !e.fee && String(e.date || "").slice(0, 7) === ym).sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.sk - a.sk).slice(0, 4);
+    const btns = `<div class="k-btns"><button class="k-btn sec" id="buyopen">${kic("receipt", 20)}Purchase</button><button class="k-btn sec" id="saleopen">${kic("cash", 20)}Sale Or Trade</button></div>`;
+    const latest = has ? `<h2 class="k-sect">Latest</h2><div class="k-group">${mine.length ? MK.latest(mine) : `<div class="k-row"><span class="k-row-main"><span class="k-row-sub">Nothing Logged In ${esc(MK.label(ym))}</span></span></div>`}</div><button class="k-more" id="moneyopen2">See All Money ›</button>` : emptyHtml("💰", "No Money Logged Yet", "Log what you buy (cultures, supplies, food) and what you sell or trade, and the totals for the month and year show here.");
+    const chart = has ? `<h2 class="k-sect">${esc(ym.slice(0, 4))}</h2>${MK.chart(E, ym, today)}<h2 class="k-sect">Breakdown</h2>${MK.breakdown(E, ym)}` : "";
+    return bar(card, "Money", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>`) + `<div class="iso-wrap iso-money">${MK.nav(ym, today)}${MK.tiles(E, ym)}${btns}${latest}${chart}${X() ? X().moneyRowHtml(card, c) : ""}</div>`;
+  }
   function money(card, c) {
+    if (K()) return moneyKit(card, c);
     const m = c.money || { sales: [], spends: [] };
     const has = m.sales.length || m.spends.length;
     const recent = [...m.sales.map((e) => ({ ...e, _in: true })), ...m.spends].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || (+b.sortKey || 0) - (+a.sortKey || 0) || ((b.item && b.item._idx) || 0) - ((a.item && a.item._idx) || 0)).slice(0, 8);
@@ -592,6 +613,11 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     if (X()) X().bind(card);
     if (ARC.ISOLABEL) ARC.ISOLABEL.bind(card); // (🏷️ Label in a colony's footer, and the label sheet)
     r.querySelectorAll("[data-isofilter]").forEach((el) => el.addEventListener("click", () => { s.isoFilter = el.dataset.isofilter; card._render(); }));
+    r.querySelectorAll(".iso-money [data-kmonth]").forEach((el) => el.addEventListener("click", () => {
+      if (el.disabled) return; const nav = !!el.closest(".k-month"), lab = el.getAttribute("aria-label");
+      s.isoMoneyYm = el.dataset.kmonth; card._render();
+      if (nav) r.querySelector(`.iso-money .k-month [aria-label="${lab}"]`)?.focus();
+    }));
     r.querySelectorAll(".iso-app [data-kview]").forEach((el) => el.addEventListener("click", () => {
       s.isoView = el.dataset.kview === "cards" ? "tiles" : "list";
       let ok = true; try { W.localStorage.setItem("isopod/view", s.isoView); } catch (e) { ok = false; }

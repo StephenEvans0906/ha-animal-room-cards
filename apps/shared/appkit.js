@@ -228,7 +228,43 @@ button.k-stats { cursor: pointer; }
 .k-pcard-bd { display: flex; align-items: center; gap: var(--k-sp3); min-height: 72px; padding: var(--k-sp3) var(--k-sp2) var(--k-sp3) var(--k-sp4); box-sizing: border-box; }
 .k-pcard:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }`;
 
-  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST;
+  // ---------- Money (step 9): Siphon's month switcher (.k-month) and In / Spent / Net tiles with the change from last month
+  // (.k-stats.k-money), Purchase + Sale in the page (.k-btns), the Latest list (kit rows with the amount at the end); below
+  // them the bar chart (.k-chart: In and Spent per month of the year, a month's pair a button that picks it) and the
+  // Breakdown (.k-breakdown: per category, In / Spent / Net). Siphon keeps its own chart and Breakdown in that place.
+  const MONEY = `
+.k-month { display: flex; align-items: center; justify-content: space-between; gap: var(--k-sp2); min-height: var(--k-tap); margin: 0 0 var(--k-sp3); }
+.k-month-l, .k-month .k-month-l { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--k-title); text-align: center;
+  font: var(--k-display-weight, 600) var(--k-fs-h)/1.25 var(--k-font-display); box-shadow: none; }
+.k-month .k-hbtn { background: var(--k-surface-2); }
+.k-month .k-hbtn:disabled { opacity: .35; }
+.k-stats.k-money .k-stat { align-items: flex-start; justify-content: flex-start; min-height: 88px; padding: var(--k-sp3); text-align: left; }
+.k-stats.k-money .k-stat-l { order: -1; font-size: var(--k-fs-c); }
+.k-stats.k-money .k-stat-n { font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.k-stat-s { display: block; max-width: 100%; font: 400 12px/1.3 var(--k-font-body); color: var(--k-muted); overflow-wrap: anywhere; }
+.k-btns { display: flex; flex-wrap: wrap; gap: var(--k-sp3); margin: 0 0 var(--k-sp2); } .k-btns > .k-btn { flex: 1 1 0; min-width: max-content; padding: 0 var(--k-sp3); } /* (at big text the two go one under the other) */
+.k-more, button.k-more { display: block; min-height: var(--k-tap); margin: var(--k-sp2) auto 0; padding: 0 var(--k-sp4); border: 0; background: none; color: var(--k-accent); font: 600 var(--k-fs-b)/1 var(--k-font-body); box-shadow: none; cursor: pointer; }
+.k-chart { margin: 0 0 var(--k-sp2); padding: var(--k-sp3) var(--k-sp3) var(--k-sp2); background: var(--k-surface); border: 1px solid var(--k-line); border-radius: var(--k-r2); }
+.k-chart-top { font: 400 12px/1 var(--k-font-body); color: var(--k-muted); margin: 0 0 6px; min-height: 12px; }
+.k-bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; gap: 2px; height: 148px; }
+.k-bar-m, button.k-bar-m { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; box-sizing: border-box; min-width: 0; height: 100%; min-height: var(--k-tap); margin: 0; padding: 0 0 2px;
+  border: 1px solid transparent; border-radius: var(--k-r1); background: none; color: var(--k-muted); font: 600 11px/1 var(--k-font-body); box-shadow: none; cursor: pointer; }
+.k-bar-m[aria-pressed="true"] { border-color: var(--k-accent); color: var(--k-ink); }
+.k-bar-m:disabled { opacity: .35; cursor: default; }
+.k-bar-pair { display: flex; align-items: flex-end; gap: 2px; height: 116px; }
+.k-bar-pair i { display: block; width: 7px; min-height: 0; border-radius: 3px 3px 0 0; background: var(--k-ok); }
+.k-bar-pair i + i { background: var(--k-spent, #a9b4ff); }
+.k-legend { display: flex; gap: var(--k-sp4); margin: var(--k-sp2) 0 0; font: 400 var(--k-fs-c)/1.2 var(--k-font-body); color: var(--k-muted); }
+.k-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: var(--k-ok); vertical-align: -1px; } .k-legend span + span i { background: var(--k-spent, #a9b4ff); }
+.k-breakdown { margin: 0 0 var(--k-sp2); }
+.k-bd-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, minmax(4.2em, auto)); align-items: center; gap: var(--k-sp2); min-height: var(--k-tap); padding: var(--k-sp1) var(--k-sp4); box-sizing: border-box;
+  font: 400 var(--k-fs-l)/1.25 var(--k-font-body); color: var(--k-ink); font-variant-numeric: tabular-nums; }
+.k-bd-row + .k-bd-row { border-top: 1px solid var(--k-line); }
+.k-bd-row.k-bd-h { min-height: 40px; color: var(--k-muted); font-size: var(--k-fs-c); font-weight: 600; }
+.k-bd-row > span { text-align: right; white-space: nowrap; } .k-bd-row > span:first-child { text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.k-bd-row .in { color: var(--k-ok); } .k-bd-row .out { color: var(--k-late); }`;
+
+  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY;
 
   // ---------- line icons (24 × 24, stroked in currentColor) ----------
   const P = {
@@ -335,6 +371,58 @@ button.k-stats { cursor: pointer; }
   const pref = (key, val) => { try { if (val === undefined) return W.localStorage.getItem(key); W.localStorage.setItem(key, val); return val; } catch (e) { return null; } };
   // the 4-up (or 3-up) stat strip: [[number, label, cls]...]; as a button when attrs are given (Corkbark's goes to Today)
   const stats = (items, attrs = "") => { const inner = items.map(([n, l, c]) => `<span class="k-stat"><span class="k-stat-n${c ? ` ${c}` : ""}">${n}</span><span class="k-stat-l">${l}</span></span>`).join(""); return attrs ? `<button type="button" class="k-stats${items.length === 3 ? " k-3" : ""}" ${attrs}>${inner}</button>` : `<div class="k-stats${items.length === 3 ? " k-3" : ""}">${inner}</div>`; };
+
+  // ---------- Money's numbers and parts (step 9), for an app with no money model of its own to draw them (Corkbark,
+  // Leaflitter): entries are [{ date: "YYYY-MM-DD", amt, in: true for money in, cat, title, sub, icon, attrs }]
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const ymAdd = (ym, n) => { const [y, m] = ym.split("-").map(Number), d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+  const usd = (v) => { const a = Math.abs(+v || 0), c = Math.round(a * 100) % 100 !== 0; return `$${a.toLocaleString("en-US", { minimumFractionDigits: c ? 2 : 0, maximumFractionDigits: 2 })}`; };
+  const signed = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${usd(v)}`;
+  function sums(entries, ym) {
+    const o = { in: 0, spent: 0, nIn: 0, nOut: 0 };
+    for (const e of entries) if (String(e.date || "").slice(0, 7) === ym) { if (e.in) { o.in += +e.amt || 0; o.nIn++; } else { o.spent += +e.amt || 0; o.nOut++; } }
+    o.in = Math.round(o.in * 100) / 100; o.spent = Math.round(o.spent * 100) / 100; o.net = Math.round((o.in - o.spent) * 100) / 100;
+    return o;
+  }
+  // a change against last month: "↑ 20% vs Nov", "↓ $12 vs Nov", or a plain line when there's nothing to compare
+  function vs(cur, prev, prevYm, kind, fallback) {
+    const mon = MONTHS[+prevYm.slice(5) - 1].slice(0, 3);
+    if (!prev.nIn && !prev.nOut) return fallback;
+    const c = cur[kind], p = prev[kind], d = Math.round((c - p) * 100) / 100;
+    if (!d) return `Same As ${mon}`;
+    const arrow = d > 0 ? "↑" : "↓";
+    return kind !== "net" && p > 0 ? `${arrow} ${Math.round(Math.abs(d) / p * 100)}% vs ${mon}` : `${arrow} ${usd(d)} vs ${mon}`;
+  }
+  const moneyLabel = (ym) => `${MONTHS[+ym.slice(5) - 1]} ${ym.slice(0, 4)}`;
+  // the switcher: ← December 2026 → (no step past this month)
+  const monthNav = (ym, today) => `<div class="k-month" role="group" aria-label="Month"><button type="button" class="k-hbtn tonal" data-kmonth="${ymAdd(ym, -1)}" aria-label="Previous Month">${icon("back")}</button><span class="k-month-l" role="heading" aria-level="2">${moneyLabel(ym)}</span><button type="button" class="k-hbtn tonal" data-kmonth="${ymAdd(ym, 1)}" aria-label="Next Month" ${ym >= String(today).slice(0, 7) ? "disabled" : ""}>${icon("next")}</button></div>`;
+  function moneyTiles(entries, ym) {
+    const c = sums(entries, ym), pYm = ymAdd(ym, -1), p = sums(entries, pYm), q = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+    return `<div class="k-stats k-3 k-money">`
+      + `<div class="k-stat"><span class="k-stat-n${c.in ? " ok" : ""}">${usd(c.in)}</span><span class="k-stat-l">In</span><span class="k-stat-s">${vs(c, p, pYm, "in", c.nIn ? q(c.nIn, "Sale", "Sales") : "Nothing Sold")}</span></div>`
+      + `<div class="k-stat"><span class="k-stat-n">${usd(c.spent)}</span><span class="k-stat-l">Spent</span><span class="k-stat-s">${vs(c, p, pYm, "spent", c.nOut ? q(c.nOut, "Purchase", "Purchases") : "Nothing Bought")}</span></div>`
+      + `<div class="k-stat"><span class="k-stat-n${c.net > 0 ? " ok" : c.net < 0 ? " late" : ""}">${signed(c.net)}</span><span class="k-stat-l">Net</span><span class="k-stat-s">${vs(c, p, pYm, "net", "This Month")}</span></div></div>`;
+  }
+  // Latest: the month's newest entries as kit rows (the amount at the end, green in, red out)
+  const latestRows = (list) => list.map((e) => `<${e.attrs ? `button type="button" ${e.attrs}` : "div"} class="k-row${e.cls ? ` ${e.cls}` : ""}"><span class="k-row-av" aria-hidden="true">${e.icon || (e.in ? icon("cash", 22) : icon("receipt", 22))}</span><span class="k-row-main"><span class="k-row-t">${q(e.title)}</span>${e.sub ? `<span class="k-row-sub">${q(e.sub)}</span>` : ""}</span><span class="k-row-amt ${e.in ? "in" : "out"}">${e.in ? "+" : "−"}${usd(e.amt)}</span></${e.attrs ? "button" : "div"}>`).join("");
+  // the chart: the year of the month shown, In and Spent per month; a month's pair picks it (not one still to come)
+  function moneyChart(entries, ym, today) {
+    const y = ym.slice(0, 4), months = Array.from({ length: 12 }, (_, i) => `${y}-${String(i + 1).padStart(2, "0")}`), S = months.map((m) => sums(entries, m));
+    const hi = Math.max(0, ...S.map((x) => Math.max(x.in, x.spent))), h = (v) => (hi > 0 && v > 0 ? Math.max(3, Math.round((v / hi) * 112)) : 0), now = String(today).slice(0, 7);
+    return `<div class="k-chart"><div class="k-chart-top" aria-hidden="true">${hi > 0 ? usd(hi) : ""}</div><div class="k-bars" role="group" aria-label="In And Spent By Month">${months.map((m, i) => {
+      const fu = m > now, x = S[i], name = moneyLabel(m);
+      return `<button type="button" class="k-bar-m" data-kmonth="${m}" aria-pressed="${m === ym}" aria-label="${q(fu ? `${name}: Not Yet` : `${name}: In ${usd(x.in)}, Spent ${usd(x.spent)}`)}"${fu ? " disabled" : ""}><span class="k-bar-pair" aria-hidden="true"><i style="height:${h(x.in)}px"></i><i style="height:${h(x.spent)}px"></i></span><span aria-hidden="true">${MONTHS[i][0]}</span></button>`;
+    }).join("")}</div><div class="k-legend" aria-hidden="true"><span><i></i>In</span><span><i></i>Spent</span></div></div>`;
+  }
+  // the Breakdown: the month's money per category, the biggest first
+  function moneyBreakdown(entries, ym, by = "Category") {
+    const g = new Map();
+    for (const e of entries) { if (String(e.date || "").slice(0, 7) !== ym) continue; const k = e.cat || "Other"; const x = g.get(k) || { in: 0, out: 0 }; if (e.in) x.in += +e.amt || 0; else x.out += +e.amt || 0; g.set(k, x); }
+    const rows = [...g.entries()].sort((a, b) => (b[1].in + b[1].out) - (a[1].in + a[1].out));
+    if (!rows.length) return `<div class="k-group k-breakdown"><div class="k-bd-row"><span>Nothing Logged In ${q(moneyLabel(ym))}</span></div></div>`;
+    return `<div class="k-group k-breakdown" role="table" aria-label="Breakdown By ${q(by)}"><div class="k-bd-row k-bd-h" role="row"><span role="columnheader">${q(by)}</span><span role="columnheader">In</span><span role="columnheader">Spent</span><span role="columnheader">Net</span></div>${rows.map(([k, x]) => `<div class="k-bd-row" role="row"><span role="cell">${q(k)}</span><span role="cell" class="${x.in ? "in" : ""}">${x.in ? usd(x.in) : "—"}</span><span role="cell" class="${x.out ? "out" : ""}">${x.out ? usd(x.out) : "—"}</span><span role="cell">${signed(Math.round((x.in - x.out) * 100) / 100)}</span></div>`).join("")}</div>`;
+  }
+  const money = { sums, vs, usd, signed, ymAdd, label: moneyLabel, nav: monthNav, tiles: moneyTiles, latest: latestRows, chart: moneyChart, breakdown: moneyBreakdown };
   // the tab bar at big text (Android's font size up to 200%): when a label doesn't fit its fifth of the bar, all five shrink by
   // the same factor (--k-navk) until the widest fits (whole words, never "Mon…"; as Corkbark's fitNav did). Call it after
   // the bar is drawn and on resize.
@@ -368,6 +456,6 @@ button.k-stats { cursor: pointer; }
     });
   }
 
-  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, fab, hbtns, fitNav, ICONS: P };
+  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, hbtns, fitNav, ICONS: P };
   if (W.document) mount(W.document);
 })();

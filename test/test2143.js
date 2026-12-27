@@ -71,7 +71,8 @@ const { seed, ANIMALS } = require("./breed-rig.js");
   // the log line, then Arrived OK added later in Edit Entry
   await click('[data-act="tab"][data-t="money"]');
   assert.ok(/Shipped UPS Dec 22/.test($("main").textContent), $("main").textContent.slice(0, 400));
-  await click($$(".lrow").find((r) => /Shipped UPS/.test(r.textContent)).querySelector('[data-act="editlog"]'));
+  const shipRow = $$(".lrow").find((r) => /Shipped UPS/.test(r.textContent)); // (the shared kit's Latest: the row itself opens Edit)
+  await click(shipRow.matches('[data-act="editlog"]') ? shipRow : shipRow.querySelector('[data-act="editlog"]'));
   assert.ok(!$("#e_ship").classList.contains("hidden"), "shipping shown when saved");
   await click('[data-act="pickship"][data-v="ok"]'); await click('[data-act="save"]');
   assert.deepStrictEqual(R.db.lists.log.map((x) => JSON.parse(x.description)).find((d) => d.type === "sale").ship, { date: "2026-12-22", carrier: "UPS", track: "1Z999", arrived: "ok" });

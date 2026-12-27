@@ -325,6 +325,9 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 #tanks .tr.k-card .k-row-sub.due { display: block; } #tanks .tr.k-card .k-row-sub.due.lv-muted { color: var(--k-muted); }
 #tanks .tr.k-card .due i.k-dot { margin: 0 6px 1px 0; } /* (a quiet one stays a hollow dot, as everywhere in Siphon) */
 #tanks .tc.k-pcard { border: 1px solid var(--k-line); border-radius: var(--k-r2); }
+.kmoneyon > .msumc, .kmoneyon .msumc { display: none !important; } /* (the kit's tiles say In / Spent / Net) */
+.kmoney { margin: 0 0 var(--sp2); } .kmoneyon .mnav.k-month { margin-top: var(--sp3); } /* (12 under the bar, as Corkbark's and Leaflitter's) */ .kmoneyon .mnav.k-month .mstep { border: 0 !important; }
+.kmoneyon .mnav.k-month .mperbtn { color: var(--k-title); font-size: var(--k-fs-h); }
 #applog .alog.k-group { padding: 0; } #applog .alog.k-group > .logline.k-row { border-bottom: 0; }
 #today > section, #today > .todayfoot { padding: 0 var(--sp4); } #today .gh.k-sect { margin: var(--sp5) var(--sp1) var(--sp2); }
 #today .k-group .task.k-row { padding-left: var(--sp4); padding-right: var(--sp1); } #today .k-group .tgkids .task.k-row { border-top: 1px solid var(--k-line); padding-left: 28px; }
@@ -1162,8 +1165,43 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       if (rows.length) rows[rows.length - 1].classList.add("k-sheet-foot");
     });
   }
+  // Money with the shared app kit (step 9): the month switcher as the kit's (← Month →), In / Spent / Net as kit tiles with the
+  // change from the period before, Purchase and Sale in the page, the period's Latest and See All Money (the Transactions),
+  // put in above Siphon's own chart and Breakdown, which stay where they were (added after the draw: the money popup is the
+  // dashboard card's)
+  function kitMoney(card, r, s) {
+    const K = W.APPKIT, MON = W.ARC.MONEY;
+    if (!K || !MON || (s.appTab || "tanks") !== "money" || s.modal !== "money" || s.moneyOrders) return;
+    const m = r.querySelector(".overlay.apptab .modal.mmodal"), per0 = m && m.querySelector(":scope > .mper");
+    if (!m || !per0 || m.querySelector(".kmoney") || m.querySelector(".mlock")) return;
+    const mm = card._model().money, sales = mm.moneySales || [], spends = mm.moneySpends || [];
+    if (!sales.length && !spends.length) return;
+    const per = card._moneyPerNow(), T = MON.totals(sales, spends, per), pp = MON.prev(per), Tp = pp ? MON.totals(sales, spends, pp) : null;
+    const vsW = pp ? (pp.k === "month" ? MON.label(pp).slice(0, 3) : pp.a) : "", usd = K.money.usd, sg = K.money.signed;
+    const ch = (kind, c, p, none) => { const x = Tp && (Tp.nSales + Tp.nTrades + Tp.nBuys) ? MON.change(c, p, kind) : null; return !x ? none : x.text === "same" ? `Same As ${vsW}` : x.text === "none" ? `None In ${vsW}` : `${x.text} vs ${vsW}`; };
+    const q = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+    const tiles = `<div class="k-stats k-3 k-money"><div class="k-stat"><span class="k-stat-n${T.in ? " ok" : ""}">${usd(T.in)}</span><span class="k-stat-l">In</span><span class="k-stat-s">${esc(ch("in", T.in, Tp && Tp.in, T.nSales + T.nTrades ? q(T.nSales + T.nTrades, "Sale", "Sales") : "Nothing Sold"))}</span></div>`
+      + `<div class="k-stat"><span class="k-stat-n">${usd(T.spent)}</span><span class="k-stat-l">Spent</span><span class="k-stat-s">${esc(ch("spent", T.spent, Tp && Tp.spent, T.nBuys ? q(T.nBuys, "Purchase", "Purchases") : "Nothing Bought"))}</span></div>`
+      + `<div class="k-stat"><span class="k-stat-n${T.net > 0 ? " ok" : T.net < 0 ? " late" : ""}">${sg(T.net)}</span><span class="k-stat-l">Net</span><span class="k-stat-s">${esc(ch("net", T.net, Tp && Tp.net, MON.label(per)))}</span></div></div>`;
+    const lat = [...sales.map((e) => ({ e, in: true })), ...spends.map((e) => ({ e, in: false }))].filter((x) => MON.inPer(x.e, per))
+      .sort((a, b) => String(b.e.date || "").localeCompare(String(a.e.date || "")) || (+b.e.sortKey || 0) - (+a.e.sortKey || 0)).slice(0, 4)
+      .map(({ e, in: inn }) => ({ in: inn, amt: +e.price || 0, title: e.what || (e.entity !== "No Tank" ? e.entity : "") || (inn ? "Sale" : "Purchase"), sub: [e.date ? (W.ARC.prettyShort ? W.ARC.prettyShort(e.date) : e.date) : "", inn ? "Sold" : e.cat || "Purchase", e.what && e.entity && e.entity !== "No Tank" ? e.entity : ""].filter(Boolean).join(" · "), icon: ic(inn ? "dollar" : "receipt", 22) }));
+    const box = document.createElement("div"); box.className = "kmoney";
+    box.innerHTML = `${tiles}<div class="k-btns"><button type="button" class="k-btn sec" id="kmbuy">${ic("receipt", 20)}Purchase</button><button type="button" class="k-btn sec" id="kmsale">${ic("dollar", 20)}Sale</button></div>`
+      + `<h2 class="k-sect">Latest</h2><div class="k-group">${lat.length ? K.money.latest(lat) : `<div class="k-row"><span class="k-row-main"><span class="k-row-sub">Nothing Logged In ${esc(MON.label(per))}</span></span></div>`}</div><button type="button" class="k-more" id="kmall">See All Money ›</button>`;
+    per0.after(box);
+    m.classList.add("kmoneyon");
+    // the switcher: the kit's round buttons and arrows
+    const nav = per0.querySelector(".mnav"); if (nav) nav.classList.add("k-month");
+    per0.querySelectorAll(".mnav .mstep").forEach((b) => { b.classList.add("k-hbtn", "tonal"); b.innerHTML = K.icon(b.id === "mprev" ? "back" : "next"); });
+    per0.querySelector(".mperbtn")?.classList.add("k-month-l");
+    box.querySelector("#kmbuy").addEventListener("click", () => r.getElementById("moneybuy")?.click());
+    box.querySelector("#kmsale").addEventListener("click", () => r.getElementById("moneysale")?.click());
+    box.querySelector("#kmall").addEventListener("click", () => { const t = r.querySelector('[data-mview="txn"], [data-mview="sales"], [data-mview="buys"]'); if (t && t.getAttribute("aria-selected") !== "true") t.click(); setTimeout(() => { const n = card.shadowRoot.querySelector(".mviews"); if (n) n.scrollIntoView({ block: "start" }); }, 60); });
+  }
   function multiBind(card, r, s) {
     kitSheets(card, r);
+    kitMoney(card, r, s);
     // Tanks' List / Photo Cards switch: kept on this phone, with a toast
     r.querySelectorAll("#tanks [data-kview]").forEach((el) => el.addEventListener("click", () => {
       const v = el.dataset.kview, ok = W.APPKIT.pref(VIEW_KEY, v) != null;

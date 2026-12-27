@@ -507,7 +507,32 @@
     const shown = list.slice(0, ui.logShow);
     return appbar("Log", `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button><button type="button" class="tbtn acc" data-act="log">➕ Log</button>`) + `<main><div class="fchips" role="group" aria-label="Show">${FILTERS.map(([k, t]) => `<button type="button" data-act="lfilter" data-f="${k}" aria-pressed="${ui.logFilter === k}">${t}</button>`).join("")}</div>${!model.logs.length ? `<div class="empty"><div class="ei">📓</div><h2>Nothing Logged Yet</h2><p>Feeds, sheds, weights and care you log show here, newest first.</p>${model.active.length ? `<button type="button" class="k-btn pri btn acc" data-act="log">✏️ Log Something</button>` : `<button type="button" class="k-btn pri btn acc" data-act="addanimal">➕ Add Your First Animal</button>`}</div>` : logRows(shown, { empty: "Nothing Logged Of This Kind Yet" })}${list.length > shown.length ? `<button type="button" class="k-btn sec btn wide" data-act="logmore">Show More (${list.length - shown.length})</button>` : ""}</main>`;
   }
+  // the shared app kit's Money (apps/shared/appkit.js, step 9): ← Month →, In / Spent / Net with the change from last month,
+  // Purchase and Sale, the month's Latest (a tap edits the entry), See All Money (every entry, with Edit and Delete), then the
+  // chart (a month's bars pick it) and the Breakdown by category
+  function moneyEntries() {
+    const mo = model.money, out = [];
+    for (const l of mo.sales) {
+      out.push({ date: l.d.date, amt: +l.d.price || 0, in: true, cat: l.d.cat || "Sales", title: l.d.what || (l.d.animalId ? nameOf(l.d.animalId) : "Sale"), sub: [M.pretty(l.d.date, model.today), "Sold", l.d.buyer ? `To ${l.d.buyer}` : "", l.d.ship && typeof l.d.ship === "object" ? shipText(l.d.ship) : ""].filter(Boolean).join(" · "), uid: l.uid, sk: l.d.sortKey || 0, a: l.d.animalId });
+      const fee = M.num(l.d.fee); if (fee) out.push({ date: l.d.date, amt: fee, in: false, cat: "Fees", fee: true, sk: l.d.sortKey || 0 });
+    }
+    for (const l of mo.spends) out.push({ date: l.d.date, amt: +l.d.price || 0, in: false, cat: l.d.type === "freezer" ? "Freezer" : l.d.cat || "Other", title: l.d.type === "freezer" ? `${l.d.qty || ""} ${fzName(l.d.item)}`.trim() : l.d.what || "Purchase", sub: [M.pretty(l.d.date, model.today), l.d.type === "freezer" ? "Freezer" : l.d.cat || "Purchase", l.d.animalId ? nameOf(l.d.animalId) : ""].filter(Boolean).join(" · "), uid: l.uid, sk: l.d.sortKey || 0, a: l.d.animalId, fz: l.d.type === "freezer" });
+    return out;
+  }
+  function moneyKit() {
+    const K = W.APPKIT, MK = K.money, mo = model.money, E = moneyEntries(), ym = /^\d{4}-\d{2}$/.test(ui.moneyYm || "") ? ui.moneyYm : model.today.slice(0, 7);
+    const all = mo.spends.concat(mo.sales).sort((a, b) => (b.d.sortKey || 0) - (a.d.sortKey || 0));
+    const mine = E.filter((e) => !e.fee && String(e.date || "").slice(0, 7) === ym).sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.sk - a.sk);
+    const lat = mine.slice(0, 4).map((e) => ({ ...e, cls: "lrow", icon: e.fz ? "🧊" : e.a && animalById(e.a) ? emoji(animalById(e.a)) : e.in ? "💵" : "🧾", attrs: `data-act="editlog" data-uid="${esc(e.uid)}" aria-label="${esc(`${e.title}, ${e.sub}, ${e.in ? "+" : "−"}${MK.usd(e.amt)}. Edit`)}"` }));
+    const btns = `<div class="k-btns"><button type="button" class="k-btn sec" data-act="purchase">${K.icon("receipt", 20)}Purchase</button><button type="button" class="k-btn sec" data-act="sale">${K.icon("cash", 20)}Sale</button></div>`;
+    const latest = all.length ? `<div class="sect k-sect" role="heading" aria-level="2">Latest</div>${lat.length ? `<div class="k-group">${MK.latest(lat)}</div>` : `<div class="k-group"><div class="k-row"><span class="k-row-main"><span class="k-row-sub">Nothing Logged In ${esc(MK.label(ym))}</span></span></div></div>`}` : `<div class="empty"><div class="ei">💵</div><h2>No Money Logged Yet</h2><p>Log what you buy and sell to see where the money goes. Freezer purchases with a price count here too.</p><button type="button" class="k-btn pri btn acc" data-act="purchase">🧾 Log A Purchase</button></div>`;
+    const every = ui.moneyAll ? `<div class="sect k-sect" role="heading" aria-level="2">All Money</div>${logRows(all.slice(0, ui.moneyShow))}${all.length > ui.moneyShow ? `<button type="button" class="k-btn sec btn wide" data-act="moneymore">Show More (${all.length - ui.moneyShow})</button>` : ""}` : all.length ? `<button type="button" class="k-more" data-act="moneyall">See All Money ›</button>` : "";
+    const nav = MK.nav(ym, model.today).replace(/data-kmonth=/g, 'data-act="kmonth" data-kmonth=');
+    const chart = all.length ? `<div class="sect k-sect" role="heading" aria-level="2">${esc(ym.slice(0, 4))}</div>${MK.chart(E, ym, model.today).replace(/data-kmonth=/g, 'data-act="kmonth" data-kmonth=')}<div class="sect k-sect" role="heading" aria-level="2">Breakdown</div>${MK.breakdown(E, ym)}` : "";
+    return appbar("Money", `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button>`) + `<main>${nav}${MK.tiles(E, ym)}${btns}${latest}${every}${chart}</main>`;
+  }
   function moneyScreen() {
+    if (W.APPKIT) return moneyKit();
     const mo = model.money, yr = model.today.slice(0, 4);
     const box = (t, p) => `<div class="card"><div class="small muted">${t}</div><div class="stat3"><div><b class="ok">${M.money(p.in)}</b><span>In</span></div><div><b class="warn">${M.money(p.out)}</b><span>Spent</span></div><div><b class="${p.net >= 0 ? "ok" : "late"}">${p.net > 0 ? "+" : ""}${M.money(p.net)}</b><span>Net</span></div></div></div>`;
     const all = mo.spends.concat(mo.sales).sort((a, b) => (b.d.sortKey || 0) - (a.d.sortKey || 0));
@@ -2572,6 +2597,8 @@
       case "lfilter": ui.logFilter = el.dataset.f; ui.logShow = 60; render(); break;
       case "logmore": ui.logShow += 100; render(); break;
       case "moneymore": ui.moneyShow += 100; render(); break;
+      case "moneyall": ui.moneyAll = true; render(); { const h = [...$("app").querySelectorAll(".k-sect")].find((x) => x.textContent === "All Money"); if (h) { h.setAttribute("tabindex", "-1"); h.focus(); } } break;
+      case "kmonth": if (el.disabled) break; ui.moneyYm = el.dataset.kmonth; render(); { const b = $("app").querySelector(`.k-month [data-kmonth]${el.closest(".k-month") ? `[aria-label="${el.getAttribute("aria-label")}"]` : ""}`); if (b && el.closest(".k-month")) b.focus({ preventScroll: true }); } break;
       case "fzadd": openSheet("fzitem"); break;
       case "fzedit": openSheet("fzitem", { id }); break;
       case "fzunhide": { const f = model.allFreezer.find((x) => x.id === id); if (f) run(() => { const it = db.lists.freezer.find((x) => x.uid === f.uid); const d = M.P(it.description); d.unused = false; d.updated = now(); d.v = (+d.v || 1) + 1; it.description = JSON.stringify(d); return { msg: `${f.name} Is Back In The Freezer List` }; }, { close: false }); break; }
