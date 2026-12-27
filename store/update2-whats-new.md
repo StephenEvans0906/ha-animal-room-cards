@@ -76,6 +76,9 @@ Tester-visible, in the app:
   Today); iPhone Quick Actions, Siri and the Shortcuts app ("What's due in Siphon" is free; Mark A Task Done is Pro).
 - **Top Off** (topoff-ha.md): its own log kind (🚰 Top Off / +1 / +2 / +5 gal on a tank, the Log sheet, Log For Several
   Tanks), its own Last Top Off and optional Top Off Every (Days) with a Today / widget / reminder row; never a water change.
+  A tank with its length and width tops off **in inches** (+½ / +1 / +2 In, or typed with an In / Gal choice), the
+  gallons worked out beside them ("Top Off: 1 In (≈2.8 Gal)"; branch `claude/topoff-inches`, test3110-3114). A standard size with no dimensions typed
+  (20, 29, 40 Breeder, 75 gal…) assumes its usual footprint, shown in Edit Tank and easy to change (test3115-3116).
 - **Test Timer** on the Water Test form, 1 / 3 / 5 Min (competitor-gaps.md).
 - **Will It Fit?** adds up every fish in the tank and warns about a heavy load or overcrowding.
 - **Same As Another Tank** in Edit Tank → Water Preset copies another tank's water values and targets.

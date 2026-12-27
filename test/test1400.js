@@ -6,6 +6,7 @@ const assert = require("assert");
 const { boot, seed } = require("./app-boot.js");
 (async () => {
   const h = await boot(); await seed(h);
+  await h.send("fish_tank_update", { tank: "Black Rose", changes: { volume: 33 } }); await h.tick(100); // (not a standard size: no assumed footprint, test3115)
   const { R, card } = h;
   const tank = () => card()._model().tanks.find((t) => t.name === "Black Rose");
   const open = async () => { Object.assign(card()._state, { open: tank().uid, ttab: "overview", modal: null, logSheet: false }); await h.render(); };

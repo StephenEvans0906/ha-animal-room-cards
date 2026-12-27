@@ -44,7 +44,7 @@ const { boot, seed, tick } = require("./app-boot.js");
   assert.ok(/Tanks|All/.test(h.R('[data-appgroup="all"]').textContent));
   // #3: Fed leads the quick buttons
   await h.tap(h.RA("[data-open]").find((b) => /Black Rose/.test(b.textContent)), 150);
-  const qb = h.RA(".tpanel .quick .qb").map((b) => b.dataset.feed ? "fed" : b.dataset.wc ? "wc" : b.dataset.top != null ? "top" : "other");
+  const qb = h.RA(".tpanel .quick .qb").map((b) => b.dataset.feed ? "fed" : b.dataset.wc ? "wc" : b.dataset.top != null || b.dataset.topin != null ? "top" : "other");
   assert.strictEqual(qb[0], "fed", `Fed first (${qb.join(",")})`);
   assert.ok(qb.indexOf("wc") > qb.indexOf("fed") && qb.lastIndexOf("other") < qb.indexOf("wc") && qb.indexOf("top") > qb.lastIndexOf("wc"), `everyday row, then Water Change, then Top Off (${qb.join(",")})`);
   // #12: ⓘ on Livestock

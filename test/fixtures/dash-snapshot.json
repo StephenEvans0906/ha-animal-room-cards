@@ -1,6 +1,6 @@
 {
  "ref": "HEAD",
- "sha": "85787bdb846795982ef15f7fcf1e876a86c41409",
+ "sha": "fffeb8ce31e61423fb5057048ea9683d650d7495",
  "screens": {
   "main": "10d4791e928a7cba",
   "tank:Black Rose": "0c1ff00c24c483d2",
@@ -11,7 +11,7 @@
   "tank:Black Rose:added": "3033ca8dab11b604",
   "tank:Black Rose:treat": "b0cb2d7c9bffcdb6",
   "tank:Black Rose:trim": "74bf9da994a558df",
-  "edit:Black Rose": "303a6091eb896dc9",
+  "edit:Black Rose": "d4f5873a4b4c5077",
   "modal:money": "285056112ac4fe31",
   "modal:buy": "ef6d56efa004d199",
   "modal:sale": "7f6c279551151e79",
