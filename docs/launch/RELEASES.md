@@ -1,6 +1,7 @@
 # Store Releases: Rhythm And Checklist
 
 ## Remind Stephen At The Next Store Release
+- **Corkbark and Leaflitter (owner, Dec 27):** no closed test or store build on the old look. Order: shared look rounds A-C merged → Duet R11 (massive, about 70 credit) → fixes → Corkbark and Leaflitter straight to Apple (TestFlight + App Review) AND Google Play closed tests (14 days, 12 testers) together. Siphon's halfway update and iPhone 1.0.2 ship from the same build. iPhone prep: claude/roomapps-ios, docs/launch/roomapps-ios-checklist.md.
 - **Until the shared look is finished (rounds A-C):** no APK links or install asks to Stephen. Duet tests the builds; the look stays on claude/kit-* branches and merges to main once, finished. Only a closed-test blocker gets its own build.
 - **Rewrite app/www/whatsnew.json for the layout release** (Play 1.0.9 / iPhone 1.0.2): its current 3 lines already shipped to iPhone in 1.0.1; lead with the new look.
 - **Play closed-test update (Stephen, 2026-12-27):** keep collecting changes; ONE beta update halfway through the 14-day closed test, Jan 2, 2027 (a scheduled reminder in the supervisor session tells Stephen and pings him). iPhone 1.0.2 goes out at the same time. Not as soon as the layout lands.
