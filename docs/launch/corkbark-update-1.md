@@ -14,7 +14,11 @@ Nothing here goes in before launch: launch first (new look → Duet R11 → Appl
    - Passive listening only (no pairing): it never disturbs the Govee Home app or Home Assistant.
    - Test data: record the real advertisements of Stephen's 18 Govee H5110s through Home Assistant (govee_ble) and build
      the parser tests from them; the parser follows the open-source govee-ble formats Home Assistant uses.
-   - Later step: download the ~20 days each sensor keeps in memory, for charts with no gaps.
+   - **History download (in this update, Stephen Dec 27):** on each open, connect to each linked sensor and download
+     everything it recorded since the last visit (Govee sensors keep about 20 days at about one reading a minute; confirm
+     the H5110's figure), so someone who opens the app most days gets the same full history as the cloud, minus remote
+     viewing and alerts. Runs in the background while the app is in use (18 sensors may take a minute or two). Away
+     longer than the sensor's memory leaves a gap.
 2. **Govee cloud: "See Readings While You're Away" (Pro, optional).**
    - For keepers with Govee WiFi sensors or a Govee hub: paste a Govee developer API key once (requested in the Govee Home
      app). Readings from anywhere; on Android a background check every 15 minutes with a local alert when off target;
@@ -30,7 +34,6 @@ Nothing here goes in before launch: launch first (new look → Duet R11 → Appl
 ## After That
 5. **Genetics calculator:** possible babies from a pairing (morphs: recessive, co-dominant, dominant, het percentages),
    starting with ball pythons and leopard geckos. The big one for breeders.
-6. Govee history download (above), if not already done.
 
 ## Not Doing
 - Rescue tools (intake, fosters, contracts) and shared logins: a different product, and logins would need accounts and
