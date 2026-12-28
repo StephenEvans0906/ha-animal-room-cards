@@ -28,7 +28,7 @@ Paste only the text inside the code blocks or after the bold labels; never paste
 - **Support URL:** https://stephenevans0906.github.io/ha-animal-room-cards/corkbark/help/
 - **Marketing URL:** https://stephenevans0906.github.io/ha-animal-room-cards/corkbark/
 - **Privacy Policy URL (App Privacy page):** https://stephenevans0906.github.io/ha-animal-room-cards/reptile-privacy.html
-  (it says "a phone app" and names Android's backup only: add the iPhone wording in `privacy-iphone.md` first)
+  (its On An iPhone section, from `privacy-iphone.md`, is live: approved by Stephen, Dec 28 2026)
 - **Copyright:** 2026 Stephen Evans
 - **Version release:** Manually release this version
 - **Build:** the paid one (`corkbark-testflight` with PRO_FOR_ALL "false"). Never a Pro For Everyone build.
@@ -167,12 +167,8 @@ Widget: touch and hold the Home Screen > Edit > Add Widget > Corkbark (Due Today
 All data stays on the device; the app makes no network requests of its own besides the App Store and a public version check.
 ```
 
-## Before Submitting (Fixes Still To Make In The App, Not In This Kit)
-App Review turns down an iPhone app that names another platform. Siphon's iPhone build swaps these words in `app/www/ios.js`;
-Corkbark has no such step yet, so these show "Google Play" on an iPhone (UI files, left for a separate job):
-- `www/rbilling.js`: Purchase Pending, Couldn't Reach Google Play, "isn't listed in Google Play yet", Couldn't Buy … Google Play
-  Didn't Confirm, Google Play Billing Isn't Available (the Pro sheet already says The App Store). A reviewer sees the "isn't
-  listed" one if the products aren't approved together with the app.
-- `www/rapp.js` More › The Studio's Other Apps: Siphon opens its Google Play page with "Opening Siphon On Google Play…"; on an
-  iPhone it should open Siphon's App Store page (`https://apps.apple.com/app/id6851736963`) and say App Store.
-Then check the store build once more for "Google Play" and "Android" in the iPhone's text.
+## Before Submitting
+Done in commit 0500b934 (Dec 28 2026): an iPhone build says App Store, never Google Play, in every Pro toast, price error and
+check error (`www/rbilling.js` and `www/rapp.js`, one shared word list), and the Siphon row on More opens Siphon's App Store page. Tests 3530-3534 check it.
+Still to do: check the store build once more for "Google Play" and "Android" in the iPhone's text, and make the screenshots
+(`screenshots.md`; App Review needs them, TestFlight doesn't).

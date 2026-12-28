@@ -9,7 +9,8 @@ const { boot, check, done, tick } = require("./iso-boot.js");
   await a.w.IsoApp.local.hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "isopod_log", service_data: { species: "Dairy Cow", event: "Bought", what: "Dairy Cow Starter", quantity: "10", price: "25", cat: "Isopods", order: "open" } });
   await tick(150);
   await a.tab("today");
-  const card = [...a.$$(".iso-card")].find((c) => /On Order/.test(c.textContent));
+  // (with the shared kit Today's sections are a kit heading over one card of kit rows)
+  const card = [...a.$$(".iso-card")].find((c) => /On Order/.test(c.textContent)) || (a.$$("h2.k-sect").find((h) => /On Order/.test(h.textContent)) || {}).nextElementSibling;
   check(card && /Dairy Cow Starter/.test(card.textContent) && /Dairy Cow · Dec 24/.test(card.textContent) && card.querySelector('[data-open="Dairy Cow"]'), "Today's On Order row: what, colony, date and Open");
   // Arrived Alive typed, then Back: warned, not dropped silently
   await a.click(card.querySelector('[data-open="Dairy Cow"]'), 80);

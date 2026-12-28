@@ -17,6 +17,7 @@ async function boot(store = {}, nowMs = Date.parse("2026-12-24T15:00:00"), setup
   if (setup) setup(w);
   const files = [...html.matchAll(/src="([^"]+)"/g)].map((m) => m[1]);
   for (const f of (fs.readFileSync(path.join(WWW, "index.html"), "utf8").match(/<script src="([^"]+)"/g) || []).map((x) => x.slice(13, -1))) w.eval(fs.readFileSync(path.join(WWW, f), "utf8"));
+  if (!w.APPKIT) throw new Error("the shared look kit (apps/shared/appkit.js, copied by configure.js) did not load"); // (as the real app: R11 finding 8)
   await w.__reptileStart();
   const $ = (s) => w.document.querySelector(s), $$ = (s) => [...w.document.querySelectorAll(s)];
   const click = async (s) => { const el = typeof s === "string" ? $(s) : s; assert.ok(el, "no element " + s); el.click(); await sleep(30); };

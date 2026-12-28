@@ -15,7 +15,7 @@ const { boot, seed } = require("./app-boot.js");
   assert.ok(!R("#tpfab"), "Log: no floating + Log over the form");
   // a quick button that opens the Log tab (a test) doesn't bring it back either
   await h.tap("#tt-overview"); assert.ok(R("#tpfab"), "back on Overview: + Log again");
-  await h.tap(R("#tp-overview [data-test]"));
+  await h.tap(R(".k-pills [data-test]"));
   assert.strictEqual(card()._state.ttab, "log"); assert.ok(!R("#tpfab"), "the test form: no + Log");
   await h.tap("#tt-overview"); await h.tap("#tpfab");
   assert.ok(R("#sheetov"), "+ Log still opens the Log sheet");

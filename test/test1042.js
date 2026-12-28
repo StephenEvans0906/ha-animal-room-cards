@@ -67,8 +67,10 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   await run(m, "isopod_add", { species: "Zebra", count: "50" });
   for (let i = 1; i <= 10; i++) await run(m, "isopod_log", { species: "Zebra", event: "Sold", quantity: "1", price: String(i), buyer: `Buyer ${i}`, cat: "Isopods" });
   await tick(200); await m.tab("money");
-  const latest = m.$$(".iso-card .iso-row .nm small").map((x) => x.textContent);
-  check(/Buyer 10/.test(latest[0]) && latest.length === 8 && !latest.some((t) => /Buyer [12]\b/.test(t)), `Latest: the 8 newest, newest first (${latest[0]})`);
+  // (the shared kit's Money: Latest is the month's 4 newest, as kit rows)
+  const lh = m.$$(".iso-money h2.k-sect").find((h) => h.textContent === "Latest"), lg = lh && lh.nextElementSibling;
+  const latest = lg ? [...lg.querySelectorAll(".k-row")].map((x) => x.textContent) : [];
+  check(/Buyer 10/.test(latest[0]) && latest.length === 4 && !latest.some((t) => /Buyer [1-6]\b/.test(t)), `Latest: the 4 newest, newest first (${latest[0]})`);
 
   // 6. typed note, then a tab
   await m.tab("colonies"); await m.click('[data-open="Zebra"]');

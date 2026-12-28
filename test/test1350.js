@@ -56,7 +56,7 @@ if (require.main !== module) return;
   check(!!svg && !t.$("svg.grow"), "the colony page draws the step chart, not the card's little line");
   check(svg && t.$$("#isochbin [data-mark]").length === 5 && /About 40 On Jun 1, About 120 Now/.test(svg.getAttribute("aria-label")), `chart label: ${svg && svg.getAttribute("aria-label")}`);
   check(t.$$("#isochbin title").some((x) => /Sold 10 · About 50/.test(x.textContent)), "a mark says what happened");
-  check(/About 40 → About 120 Since Jun 1/.test(t.$(".sect").parentNode.textContent), "the heading says the change");
+  { const cs = t.$$(".sect").find((x) => /Colony Size/.test(x.textContent)); check(cs && /About 40 → About 120 Since Jun 1/.test(cs.parentNode.textContent), "the heading says the change"); } // (Colony Size's heading: with the kit it is no longer the page's first .sect)
   check(t.$$(".isoch-legend span").length === 3, "a legend for the kinds shown");
   await t.click("#close");
   // Colonies: Room Over Time

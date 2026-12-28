@@ -22,7 +22,7 @@ const { boot, check, done, tick } = require("./iso-boot.js");
   b.w.document.getElementById("rgo").click(); await tick(300);
   const strip = (l) => JSON.stringify(Object.fromEntries(Object.entries(l).map(([k, v]) => [k, v.map((x) => ({ s: x.summary, st: x.status, d: x.description }))])));
   check(strip(b.lists()) === strip(JSON.parse(before)), "restored data is the same as the backup");
-  check(/Restored: 3 Colonies/.test(b.toast()) && b.$$(".tile").length === 3, "restore confirmed and drawn");
+  check(/Restored: 3 Colonies/.test(b.toast()) && b.$$(".iso-app .nmb.k-row, .iso-app .k-pcard, .iso-app .tile").length === 3, "restore confirmed and drawn");
   // Undo Restore puts the empty phone back
   await b.w.IsoApp.restore(JSON.stringify({ ...doc, lists: { ...doc.lists, bins: doc.lists.bins.slice(0, 1) } })); await tick(40);
   b.w.document.getElementById("rgo").click(); await tick(300);

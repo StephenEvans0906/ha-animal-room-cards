@@ -20,7 +20,7 @@ async function start(files, now, remTime = "09:00") {
     w.Capacitor.Plugins.SiphonReminders = { async set({ plan }) { plans.push(JSON.parse(plan)); return { ok: true, enabled: true, exact: false, next: 0 }; }, async status() { return { ok: true, enabled: true, next: 0 }; }, async openSettings() { return { ok: true }; }, async test() { return { ok: true }; }, addListener() { return { remove() {} }; } };
   } });
   h.plan = async () => { const n = plans.length, el = h.$("remtime"); el.value = remTime; el.dispatchEvent(new h.w.Event("change")); for (let i = 0; i < 60 && plans.length === n; i++) await tick(40); assert.ok(plans.length > n, "a plan was handed over"); return plans[plans.length - 1]; };
-  h.tanksText = async () => { const c = h.card(); c.appTab("tanks"); c._state && (c._state.appGroup = null); await tick(60); return h.sq(h.root().textContent); };
+  h.tanksText = async () => { const c = h.card(); c.appTab("tanks"); c._state && (c._state.appGroup = null); await tick(60); const st = [...h.root().querySelectorAll(".k-stat")].find((x) => /Overdue/.test(x.textContent)); h.lateStat = st ? h.sq(st.querySelector(".k-stat-n").textContent) : null; return h.sq([...h.root().children].map((x) => x.nodeName === "STYLE" ? "" : x.textContent).join(" ").replace(st ? st.textContent : "\u0000", "")); }; // (the kit's stat strip always says Overdue: its number is checked instead)
   h.suppliesText = async () => { const c = h.card(); c.appTab("tanks"); (c._state || c.s).appGroup = "supplies"; c._render ? c._render() : null; await tick(60); return h.sq(h.root().textContent); }; // (Room Equipment lives under Tanks → Supplies, D8 #5)
   return h;
 }
@@ -39,6 +39,7 @@ const onTrip = (p, from, to) => (p.days || []).filter((d) => d.date >= from && d
     assert.ok(await A.save(c, "", { from: "2026-12-15", to: "2026-12-23", room: true })); await tick(80);
     const tk = await h.tanksText();
     assert.ok(!lateWords.test(tk), `Tanks: nothing Overdue (${(tk.match(/.{0,60}(Overdue|Late).{0,30}/g) || []).join(" | ")})`);
+    assert.ok(h.lateStat === null || h.lateStat === "0", `Tanks: the stat strip says 0 Overdue (${h.lateStat})`);
     assert.strictEqual(h.RA(".due.lv-late").length, 0, "no tank drawn red");
     const sup = await h.suppliesText(); assert.ok(/RO\/DI Unit.{0,40}With The Sitter/.test(sup), "Room Equipment: With The Sitter, not Overdue");
     for (const t of c._model().tanks.filter((x) => !x.archived && x.awayNow)) {

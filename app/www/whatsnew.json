@@ -5,9 +5,9 @@
    "play": "1.0.9",
    "ios": "1.0.2",
    "lines": [
-    "Maintenance Days: pick the days you do tank work, and due dates move onto them.",
-    "Away Dates: nothing shows as late while you're away, with a Pet Sitter Sheet for the trip.",
-    "Log a Top Off by the gallon or by the inch. It never counts as a water change."
+    "A fresh new look: one tab bar, a Log tab with every entry, and a clearer page for each tank.",
+    "Money shows each month's In, Spent and Net, and Tanks show as a list or as photo cards.",
+    "Today puts what's due first, plus many fixes from a big test round."
    ]
   }
  ]

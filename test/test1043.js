@@ -15,10 +15,10 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   a.w.ARC.ISOBREED.open(a.card, "cull"); await tick(60);
   a.type("#cu_qty", "2");
   a.$("#cu_go").click(); await tick(5);
-  await tick(400); // the sheet closed under the finger
-  const tile = a.$(".iso-app .tile"); tile.click(); await tick(100);
+  await tick(200); // the sheet closed under the finger (200 ms: the kit's draw takes longer in jsdom, and the guard is 600 ms)
+  const tile = a.$(".iso-app .nmb.k-row, .iso-app .k-pcard, .iso-app .tile"); tile.click(); await tick(100);
   check(!a.card._state.open, "a second tap right after Save doesn't open the colony behind");
-  await tick(700); a.$(".iso-app .tile").click(); await tick(100);
+  await tick(700); a.$(".iso-app .nmb.k-row, .iso-app .k-pcard, .iso-app .tile").click(); await tick(100);
   check(!!a.card._state.open, "a tap a moment later opens it");
   await a.back(); await tick(700);
   a.card._state.isoView = "list"; a.card._render(); await tick(40);
@@ -78,7 +78,7 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   for (const n of ["A1", "A2", "A3", "A4"]) await run(d, "isopod_add", { species: n, count: "10" });
   for (const n of ["A1", "A2", "A3", "A4"]) await run(d, "isopod_log", { species: n, event: "Misted & Fed" });
   await run(d, "isopod_log", { species: "A1", event: "Mold / Mites", note: "Mites" }); await tick(200);
-  const boxes = d.$$(".iso-stats > div").map((x) => [...x.children].map((y) => y.textContent).join(" "));
+  const boxes = d.$$(".iso-stats > div, .k-stats > .k-stat").map((x) => [...x.children].map((y) => y.textContent).join(" "));
   check(boxes.includes("0 Due") && boxes.includes("1 Problem"), `Due leaves problems to their box (${boxes.join(" | ")})`);
   d.w.ARC.ISOBREED.open(d.card, "cull"); await tick(60);
   d.type("#cu_qty", "2"); d.type("#cu_price", "0"); await d.click("#cu_go", 500);

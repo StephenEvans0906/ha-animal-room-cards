@@ -25,7 +25,7 @@ const { boot, seed } = require("./app-boot.js");
   assert.ok(card()._state.ttab === "log" && !R("#tp-log").hidden && R("#ev").value === "test", "widget test row → Log tab");
   // a quick Test with Test already picked still shows the Log tab
   await h.tap("#tt-overview");
-  await h.tap(R("#tp-overview [data-test]"));
+  await h.tap(R(".k-pills [data-test]"));
   assert.strictEqual(card()._state.ttab, "log", "quick Test → Log tab");
   // a typed note isn't lost to the Log sheet
   R("#fnote").value = "Cloudy water"; R("#fnote").dispatchEvent(new w.Event("input", { bubbles: true }));

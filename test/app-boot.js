@@ -1,6 +1,6 @@
 // Shared boot for the Redesign B tests (test511-549): the app (app/www/index.html + its scripts, with card/applayout.js,
 // so the card draws the app layout: bottom bar, Today, Tanks, Money, More) in jsdom, the phone's files in memory, a fixed
-// clock (Sun Dec 20 2026, 10:00), and Android Back as `back()` (true: the app handled it; false: it would leave).
+// clock (Sun Dec 20 2026, 10:00), the shared look kit (apps/shared/appkit.js, before shared.js as index.html loads it; kit: false leaves it out), and Android Back as `back()` (true: the app handled it; false: it would leave).
 // Not a test itself.
 const fs = require("fs");
 const path = require("path");
@@ -8,7 +8,7 @@ const { JSDOM } = require("jsdom");
 const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
 const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
 const NOW = "2026-12-20T10:00:00";
-async function boot({ files = {}, pro = true, tipsSeen = true, layout = true, now = NOW, widgetOpen = "", before = null, extra = [] } = {}) {
+async function boot({ files = {}, pro = true, tipsSeen = true, layout = true, now = NOW, widgetOpen = "", before = null, extra = [], kit = true } = {}) {
   for (const k of ["tanks", "log", "deleted", "supplies"]) if (!(`fishroom/${k}.json` in files)) files[`fishroom/${k}.json`] = "[]";
   const dom = new JSDOM(read("app/www/index.html").replace(/<script src="[^"]+"><\/script>/g, ""), { runScripts: "outside-only", url: "https://localhost/", pretendToBeVisual: true });
   const w = dom.window; w.fetch = async () => { throw new Error("x"); }; w.Element.prototype.scrollIntoView = () => {}; w.scrollTo = () => {};
@@ -26,7 +26,7 @@ async function boot({ files = {}, pro = true, tipsSeen = true, layout = true, no
     App: { addListener(ev, fn) { if (ev === "backButton") backs.push(fn); return { remove() {} }; }, async getLaunchUrl() { return null; }, async minimizeApp() { left.n++; }, async exitApp() { left.n++; } },
     CapacitorHttp: { async request() { throw new Error("offline"); } } } };
   w.ARC_DEVICE_DATES = true;
-  const list = ["cards/shared.js", "cards/calculators.js", ...(layout ? ["cards/applayout.js"] : []), "cards/animal-room-cards.js", "app/www/species-data.js", "app/www/species.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/app.js"];
+  const list = [...(kit ? ["apps/shared/appkit.js"] : []), "cards/shared.js", "cards/calculators.js", ...(layout ? ["cards/applayout.js"] : []), "cards/animal-room-cards.js", "app/www/species-data.js", "app/www/species.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/app.js"];
   if (before) before(w); // (a test's own additions: an IndexedDB, more of the Filesystem, ...)
   list.splice(list.indexOf("app/www/app.js"), 0, ...extra); // (and more of the app's scripts, before app.js)
   for (const f of list) if (fs.existsSync(path.join(__dirname, "..", f))) w.eval(read(f));

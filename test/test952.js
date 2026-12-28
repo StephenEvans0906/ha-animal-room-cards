@@ -4,7 +4,7 @@
 const { boot, check, done, tick } = require("./iso-boot.js");
 (async () => {
   const a = await boot();
-  check(a.$(".iso-app").dataset.page === "colonies" && a.$(".iso-bar h1").textContent === "Colonies", "starts on Colonies");
+  check(a.$(".iso-app").dataset.page === "colonies" && /^(Leaflitter(: Colonies)?|Colonies)$/.test(a.$(".iso-bar h1").textContent), "starts on Colonies"); // (the kit's bar titles the main tab with the app's name, "Leaflitter: Colonies" to a screen reader)
   check(a.$$(".iso-nav .tl").map((b) => b.textContent).join(",") === "Colonies,Today,Log,Money,More", "five tabs in order");
   check(a.$(".iso-empty") && /Welcome To Leaflitter/.test(a.$(".iso-empty").textContent) && a.$("#addbtn") && a.$('[data-app="samples"]'), "empty Colonies: what it's for, Add Species, Try Samples");
   check(!a.$("#isofab"), "no Log button with no colonies");
@@ -18,7 +18,7 @@ const { boot, check, done, tick } = require("./iso-boot.js");
   await a.click("#addgo", 250);
   check(a.bins().length === 1 && a.bins()[0].name === "Rubber Ducky" && a.bins()[0].d.count === "30", "species added, name in Title Case");
   check(/Added Rubber Ducky/.test(a.toast()) && !/research/i.test(a.toast()), "add confirmed with a toast, no research promised");
-  check(a.$$(".tile").length === 1 && !/Researching/.test(a.$(".tile").textContent), "tile drawn without Researching Care");
+  check(a.$$(".iso-app .nmb.k-row, .iso-app .k-pcard, .iso-app .tile").length === 1 && !/Researching/.test(a.$(".iso-app .nmb.k-row, .iso-app .k-pcard, .iso-app .tile").textContent), "tile drawn without Researching Care");
 
   await a.click('[data-app="samples"]').catch(() => {});
   await a.w.IsoApp.samples(); await tick(200);

@@ -55,7 +55,9 @@ for (const [f, app] of [["app/www/whatsnew.json", "siphon"], ["apps/reptile/www/
 }
 const sn = JSON.parse(read("app/www/whatsnew.json")).notes[0];
 assert.ok(AU.cmp(sn.play, rel.siphon.play.versionName) > 0 && AU.cmp(sn.ios, rel.siphon.ios.version) > 0, "Siphon's notes are for the next store versions");
-assert.ok(/Maintenance Days/.test(sn.lines.join(" ")) && /Top Off/.test(sn.lines.join(" ")) && /inch/.test(sn.lines.join(" ")), "Siphon: the biggest changes (Maintenance Days, Top Off by the inch)");
+// (iPhone 1.0.1 already said Maintenance Days, Away Dates and Top Off: 1.0.2 / Play 1.0.9 leads with the new look, R11 finding 9)
+assert.ok(/new look/i.test(sn.lines[0]), "Siphon: the new look first");
+assert.ok(!/Maintenance Days|Away Dates|Top Off/.test(sn.lines.join(" ")), "Siphon: no line that shipped in iPhone 1.0.1");
 
 // every app loads it; one copy
 assert.ok(/<script src="appupdate\.js"><\/script>\s*<script src="app\.js">/.test(read("app/www/index.html")), "Siphon loads appupdate.js");

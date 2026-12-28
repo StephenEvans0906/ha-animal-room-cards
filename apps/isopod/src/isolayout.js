@@ -474,7 +474,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const btns = `<div class="k-btns"><button class="k-btn sec" id="buyopen">${kic("receipt", 20)}Purchase</button><button class="k-btn sec" id="saleopen">${kic("cash", 20)}Sale Or Trade</button></div>`;
     const latest = has ? `<h2 class="k-sect">Latest</h2><div class="k-group">${mine.length ? MK.latest(mine) : `<div class="k-row"><span class="k-row-main"><span class="k-row-sub">Nothing Logged In ${esc(MK.label(ym))}</span></span></div>`}</div><button class="k-more" id="moneyopen2">See All Money ›</button>` : emptyHtml("💰", "No Money Logged Yet", "Log what you buy (cultures, supplies, food) and what you sell or trade, and the totals for the month and year show here.", `<button class="k-btn pri" id="buyfirst">${kic("receipt", 20)}Log A Purchase</button>`);
     const chart = has ? `<h2 class="k-sect">${esc(ym.slice(0, 4))}</h2>${MK.chart(E, ym, today)}<h2 class="k-sect">Breakdown</h2>${MK.breakdown(E, ym)}` : "";
-    return bar(card, "Money", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>`) + `<div class="iso-wrap iso-money">${MK.nav(ym, today)}${MK.tiles(E, ym)}${btns}${latest}${chart}${X() ? X().moneyRowHtml(card, c) : ""}</div>` + logFab(card, c); // (+ Log on Money too, as the approved draft and the other two apps)
+    return bar(card, "Money", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>`) + `<div class="iso-wrap iso-money">${MK.nav(ym, today, E)}${MK.tiles(E, ym)}${btns}${latest}${chart}${X() ? X().moneyRowHtml(card, c) : ""}</div>` + logFab(card, c); // (+ Log on Money too, as the approved draft and the other two apps)
   }
   function money(card, c) {
     if (K()) return moneyKit(card, c);

@@ -20,7 +20,7 @@ const J = JSON.stringify;
   const ids = L.tanks.map((r) => JSON.parse(r.description).id);
   for (let i = 0; i < 6; i++) await P.add(P.tankKey(ids[i]), photo(i + 1, 6000));
   P.rev = (P.rev || 0) + 1; c._render(); await h.tick(300); c._render(); await h.tick(200);
-  const fresh = () => { c._appDirty = true; c._render(); return h.root().innerHTML; }; // a draw from scratch, for comparing
+  const fresh = async () => { c._appDirty = true; c._render(); await h.tick(); return h.root().innerHTML; }; // a draw from scratch, for comparing (once the kit has gone over it: kitify and its <style>, as on screen)
   let renders = 0; const r0 = c._render; c._render = function () { renders++; return r0.apply(this, arguments); };
 
   // ---- 1. photos ----
@@ -28,7 +28,7 @@ const J = JSON.stringify;
     const imgs = h.RA(".tcards img.phfg");
     assert.ok(imgs.length >= 6, `the tank cards show their photos (${imgs.length})`);
     let checks = 0; const v0 = P.validData; P.validData = function () { checks++; return v0.apply(this, arguments); };
-    for (let i = 0; i < 5; i++) fresh();
+    for (let i = 0; i < 5; i++) (await fresh());
     P.validData = v0;
     assert.strictEqual(checks, 0, "drawing again doesn't check the photos' data again");
     const after = h.RA(".tcards img.phfg");
@@ -45,12 +45,12 @@ const J = JSON.stringify;
     assert.strictEqual(h.R("ha-card.app"), page0, "the Tanks page under it is the same element");
     assert.ok((c._appKept || 0) > k0, "kept, not drawn again");
     const shown = h.root().innerHTML;
-    assert.strictEqual(fresh(), shown, "what is on screen is exactly what a fresh draw gives");
+    assert.strictEqual((await fresh()), shown, "what is on screen is exactly what a fresh draw gives");
     await h.tap("#close");
     assert.ok(!h.R("#ov"), "closed");
     assert.ok(h.R("ha-card.app") !== page0 || (c._appKept || 0) > k0 + 1, "drawn again or kept");
     const back = h.root().innerHTML;
-    assert.strictEqual(fresh(), back, "after closing, the page is exactly a fresh draw");
+    assert.strictEqual((await fresh()), back, "after closing, the page is exactly a fresh draw");
     // its buttons work once per tap: open a tank and close it (the page kept twice), then ⋮ opens the menu (twice: closed again)
     await h.tap("[data-open]"); await h.tap("#close");
     const kept = c._appKept;
@@ -65,7 +65,7 @@ const J = JSON.stringify;
     // the Log sheet over the page: the page is kept, closing it too
     const p1 = h.R("ha-card.app"); await h.tap("#appfab"); assert.ok(h.R("#sheetov"), "the Log sheet is open");
     assert.strictEqual(h.R("ha-card.app"), p1, "the page under the Log sheet is kept");
-    assert.strictEqual(fresh(), h.root().innerHTML, "and is what a fresh draw gives");
+    assert.strictEqual((await fresh()), h.root().innerHTML, "and is what a fresh draw gives");
     await h.tap("#sheetclose"); assert.ok(!h.R("#sheetov"), "the sheet closed");
     // a page changed by hand (anything but a draw) is drawn again
     const p2 = h.R("ha-card.app"); p2.querySelector(".apage").setAttribute("data-hand", "1");
@@ -88,7 +88,7 @@ const J = JSON.stringify;
       assert.strictEqual(!!h.R("#tpfab"), k !== "log", `${k}: + Log ${k === "log" ? "not " : ""}shown`);
       assert.strictEqual(h.root().activeElement, h.R(`#tt-${k}`), `${k}: focus on its tab`);
       const now = h.root().innerHTML;
-      assert.strictEqual(fresh(), now, `${k}: the screen is exactly what a redraw draws`);
+      assert.strictEqual((await fresh()), now, `${k}: the screen is exactly what a redraw draws`);
     }
     assert.ok((c._appTabQuicks || 0) - q0 >= 5, "tabs shown without a redraw");
     // a tab with the menu open is a redraw (the menu closes as before)

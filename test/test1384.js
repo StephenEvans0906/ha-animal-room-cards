@@ -13,7 +13,7 @@ const { boot, check, done, tick } = require("./iso-boot.js");
   check(a.bins().length === 3 && ["tanks", "log"].every((l) => L[l].length && L[l].every((x) => P(x).sample === true)) && L.supplies.every((x) => P(x).sample === true), `3 sample colonies, every record marked (${L.log.length} entries)`);
   check(/Added 3 Sample Colonies/.test(a.toast()) && !a.w.document.getElementById("toastact").classList.contains("hidden"), "the toast confirms, with Undo");
   check(a.$(".iso-sample") && /Sample Colonies/.test(a.$(".iso-sample").textContent) && a.$('[data-app="samplesclear"]') && a.$('[data-app="sampleskeep"]'), "the banner, with Remove Samples and Keep Them");
-  check(a.$$(".tile").length === 3, "Colonies looks alive");
+  check(a.$$(".iso-app .nmb.k-row, .iso-app .k-pcard, .iso-app .tile").length === 3, "Colonies looks alive");
   await a.tab("today");
   check(a.$(".iso-sample"), "Today shows the banner too");
   await a.tab("colonies");
