@@ -12,7 +12,8 @@ const PRODUCTS = { corkbark: ["reptile_pro", "reptile_pro_yearly", "reptile_pro_
 
 const ALLOWED = [
   /^GET v1\/apps\/(\d+)$/, /^GET v1\/apps\/(\d+)\/(appStoreVersions|inAppPurchasesV2|subscriptionGroups|reviewSubmissions)$/, /^GET v1\/builds$/,
-  /^GET v1\/appStoreVersions\/[\w-]+\/build$/, /^GET v1\/subscriptionGroups\/[\w-]+\/subscriptions$/,
+  /^GET v1\/appStoreVersions\/[\w-]+\/build$/, /^GET v1\/subscriptions\/[\w-]+\/(subscriptionLocalizations|prices|subscriptionAvailability|appStoreReviewScreenshot|introductoryOffers)$/,
+  /^GET v1\/subscriptionGroups\/[\w-]+\/subscriptionGroupLocalizations$/, /^GET v1\/subscriptionAvailabilities\/[\w-]+\/availableTerritories$/, /^GET v1\/subscriptionGroups\/[\w-]+\/subscriptions$/,
   /^PATCH v1\/builds\/[\w-]+$/, /^PATCH v1\/appStoreVersions\/[\w-]+\/relationships\/build$/,
   /^POST v1\/(inAppPurchaseSubmissions|subscriptionSubmissions|reviewSubmissions|reviewSubmissionItems)$/, /^PATCH v1\/reviewSubmissions\/[\w-]+$/,
 ];
@@ -69,7 +70,20 @@ async function run({ app, apply = false, fetch = globalThis.fetch, token, log = 
   const missing = found.filter((f) => !f.kind).map((f) => f.id);
   if (missing.length) throw new Error("missing products: " + missing.join(", ") + " (run roomapps-products first)");
   const notReady = found.filter((f) => !["READY_TO_SUBMIT", "WAITING_FOR_REVIEW", "IN_REVIEW", "APPROVED"].includes(f.obj.attributes.state));
-  if (notReady.length) throw new Error("products not ready to submit: " + notReady.map((f) => `${f.id} is ${f.obj.attributes.state}`).join(", "));
+  if (notReady.length) {
+    // say what each one has, so the missing piece shows (Apple's state doesn't name it)
+    const arr = (x) => (Array.isArray(x) ? x : []);
+    const peek = async (p) => { try { return (await api.call("GET", p)).data; } catch (e) { return "error " + e.status; } };
+    for (const g of groups) { const gl = await peek(`v1/subscriptionGroups/${g.id}/subscriptionGroupLocalizations`); log(`  group ${(g.attributes || {}).referenceName}: localizations ${JSON.stringify(arr(gl).map((x) => [x.attributes.locale, x.attributes.state]))}`); }
+    for (const f of notReady.filter((x) => x.kind === "sub")) {
+      const id = f.obj.id;
+      const loc = await peek(`v1/subscriptions/${id}/subscriptionLocalizations`), pr = await peek(`v1/subscriptions/${id}/prices?include=territory&limit=200`);
+      const av = await peek(`v1/subscriptions/${id}/subscriptionAvailability`), shot = await peek(`v1/subscriptions/${id}/appStoreReviewScreenshot`);
+      const terr = av && av.id ? await peek(`v1/subscriptionAvailabilities/${av.id}/availableTerritories?limit=200`) : null;
+      log(`  ${f.id}: localizations ${JSON.stringify(arr(loc).map((x) => [x.attributes.locale, x.attributes.state]))}; prices ${Array.isArray(pr) ? pr.length : pr}; available in ${Array.isArray(terr) ? terr.map((t) => t.id).join(",") : JSON.stringify(av)}; review screenshot ${shot && shot.attributes ? JSON.stringify(shot.attributes.assetDeliveryState) : JSON.stringify(shot)}; attrs ${JSON.stringify(f.obj.attributes)}`);
+    }
+    throw new Error("products not ready to submit: " + notReady.map((f) => `${f.id} is ${f.obj.attributes.state}`).join(", "));
+  }
   for (const f of found.filter((x) => x.obj.attributes.state === "READY_TO_SUBMIT")) {
     say(`send ${f.id} with the version`);
     if (apply) {
