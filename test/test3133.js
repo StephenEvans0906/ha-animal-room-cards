@@ -109,7 +109,7 @@ async function app(o = {}) {
   const card = a.$("#au_card");
   assert.ok(card, "1.0.8 → 1.0.9: What's New");
   assert.strictEqual(card.querySelector("h2").textContent, "What's New In 1.0.9");
-  assert.ok(/Maintenance Days/.test(card.textContent) && /Top Off/.test(card.textContent));
+  assert.ok(/new look/.test(card.textContent) && /Money/.test(card.textContent), "1.0.2's notes: the new look first (R11 finding 9)");
   card.querySelector('[data-au="gotit"]').click(); await tick();
   assert.ok(!a.$("#au_card"));
   a = await app({ ls: { "siphon/update.seenVersion": a.w.localStorage.getItem("siphon/update.seenVersion") } });
@@ -131,7 +131,7 @@ async function app(o = {}) {
     assert.ok(/What's New/.test(more.textContent));
     more.click(); await tick(150);
     const list = a.$("#au_list");
-    assert.ok(list && /Version 1\.0\.9/.test(list.textContent) && /Away Dates/.test(list.textContent), "it lists the notes");
+    assert.ok(list && /Version 1\.0\.9/.test(list.textContent) && /new look/.test(list.textContent), "it lists the notes");
     list.querySelector('[data-au="close"]').click(); await tick();
     assert.ok(!a.$("#au_list"));
   }

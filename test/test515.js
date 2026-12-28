@@ -28,7 +28,8 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
   const named = (root, where) => {
     root.querySelectorAll("button").forEach((b) => { const n = (b.getAttribute("aria-label") || b.textContent || "").trim(); assert.ok(n, `${where}: a button with no name: ${b.outerHTML.slice(0, 120)}`); });
     root.querySelectorAll("svg.ic").forEach((s) => assert.strictEqual(s.getAttribute("aria-hidden"), "true", `${where}: icon hidden`));
-    const bad = titleCaseBad(root, ["gal", "°F", "d", "app", "local"]); assert.deepStrictEqual(bad, [], `${where}: Title Case`);
+    const bad = titleCaseBad(root, ["gal", "°F", "d", "app", "local", "galWater"]); assert.deepStrictEqual(bad, [], `${where}: Title Case`);
+    // ("galWater": a kit row's size ("40 gal") and its status line ("Water Change …") are separate lines, read here as one text)
     const txt = root.textContent;
     assert.ok(!/\btick/i.test(txt), `${where}: no "tick" wording`);
     assert.ok(!/\d\s?(°C|liters?|litres?|cm|ml\b)|\bL\b(?!\w)/.test(txt.replace(/\bmL\b/g, "")), `${where}: no metric units`);

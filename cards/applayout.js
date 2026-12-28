@@ -219,6 +219,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .lt { padding: 0 calc(var(--sp5) + var(--ir)) var(--sp2) calc(var(--sp5) + var(--il)); }
 .lt .d { font-size: var(--fs-l); color: var(--a-mu); font-weight: 500; }
 .lt.kdate { padding-top: var(--sp3); } /* (the shared kit's header: Today's date under it) */
+.jnpgs button.link { min-height: 48px; } /* (the Tank Journal's ‹ Prev / Next ›: 48px tall in the app, as every other tap target; R11 finding 13) */
 .lt h1 { margin: 2px 0 0; font-size: var(--fs-d); font-weight: 600; letter-spacing: -.4px; line-height: 1.15; }
 .apage { max-width: 760px; margin: 0 auto; }
 /* overflow menu */
@@ -615,7 +616,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   // a scrim (still #menuclose), a handle, the title and ×, the items as one group of rows (line icon, name, chevron); the
   // same #amenu role="menu" and [role="menuitem"] buttons, so the card's keys, focus and taps work as before
   const menuK = (items) => { const K = W.APPKIT, money = items.some((x) => x && x.proxy === "moneybuy");
-    return `<button class="amenu-back k-mback" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu k-msheet${money ? " up" : ""}" id="amenu" role="menu" aria-label="${money ? "Purchase Or Sale" : "More Options"}"><div class="k-sheet-head" aria-hidden="true"><div class="k-sheet-title">${money ? "Purchase Or Sale" : "More Options"}</div><button class="k-x" type="button" tabindex="-1" data-kmx="1">${K.icon("close")}</button></div><div class="k-group">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="k-row${x.danger ? " danger" : ""}"><span class="k-row-av" aria-hidden="true">${ic(x.icon, 22)}</span><span class="k-row-main"><span class="k-row-t">${esc(x.label)}</span></span><span class="k-row-end" aria-hidden="true">${K.icon("chev", 20)}</span></button>`).join("")}</div></div>`; };
+    return `<button class="amenu-back k-mback" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu k-msheet${money ? " up" : ""}" id="amenu" role="menu" aria-label="${money ? "Purchase Or Sale" : "More Options"}"><div class="k-sheet-head" aria-hidden="true"><div class="k-sheet-title">${money ? "Purchase Or Sale" : "More Options"}</div><button class="k-x" type="button" tabindex="-1" data-kmx="1" aria-label="Close Menu">${K.icon("close")}</button></div><div class="k-group">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="k-row${x.danger ? " danger" : ""}"><span class="k-row-av" aria-hidden="true">${ic(x.icon, 22)}</span><span class="k-row-main"><span class="k-row-t">${esc(x.label)}</span></span><span class="k-row-end" aria-hidden="true">${K.icon("chev", 20)}</span></button>`).join("")}</div></div>`; };
   const menu = (items) => W.APPKIT ? menuK(items) : `<button class="amenu-back" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu" id="amenu" role="menu">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="${x.danger ? "danger" : ""}">${ic(x.icon, 22)}<span>${esc(x.label)}</span></button>`).join("")}</div>`;
   const KIND_ICON = { wc: "drop", topoff: "topoff", feed: "food", test: "flask", gear: "wrench", filter: "cycle", dose: "dropper", treat: "pill", quar: "health", trim: "scissors", note: "note", added: "fish", loss: "loss", health: "health", photo: "camera", expense: "receipt", sale: "dollar" };
   const GROUP_SHOW = { Invert: "Invertebrates" };
@@ -687,7 +688,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   }
   function todayHtml(card) {
     if (card._state.appTab === "log") return logHtml(card);
-    const s = card._state, d = card._appToday(), pro = card._pro(), K = !!W.APPKIT;
+    const s = card._state, d = card._appToday(), pro = card._pro(), K = W.APPKIT && typeof W.APPKIT.empty === "function" ? W.APPKIT : null;
     const total = d.due.length + d.done.length, doneN = d.done.length;
     const rowHtml = (r) => {
       const armed = s.todayArm && s.todayArm.key === r.key && performance.now() - s.todayArm.at < 5000;
@@ -940,7 +941,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       <div class="mhead"><div class="mtitle" id="logsheett" tabindex="-1" role="heading" aria-level="2">Log</div><button class="x" id="sheetclose" aria-label="Close">${ic("close")}</button></div>
       ${(() => { const t = tanks.find((x) => x.uid === pick), sz = t && card._appCardFacts ? card._appCardFacts(t).size : ""; return t ? `<div class="bsm bpick" aria-live="polite">Logging for <b>${esc(t.name)}</b>${sz ? ` · ${esc(sz)}` : ""}</div>` : `<div class="bsm">Pick a tank, then what you did.</div>`; })()}
       ${ok.length > 1 ? `<div class="lsrow"><button class="fc" id="logmulti" aria-pressed="false">${ic("tank", 18)}Several Tanks</button></div>` : ""}
-      <div class="tanks" role="radiogroup" aria-label="Tank">${tanks.map((t) => card._isPaused(t) ? `<button class="fc fcpaused" data-logtank="${esc(t.uid)}" aria-checked="false" aria-label="${esc(t.name)}, Paused" tabindex="-1">⏸️ ${esc(t.name)}</button>` : `<button class="fc" role="radio" data-logtank="${esc(t.uid)}" aria-checked="${t.uid === pick}" tabindex="${t.uid === pick || (!pick && t === tanks[0]) ? 0 : -1}">${t.uid === pick ? ic("check", 18) : ""}${esc(t.name)}</button>`).join("")}</div>
+      <div class="tanks" role="radiogroup" aria-label="Tank">${tanks.map((t) => card._isPaused(t) ? `<button class="fc fcpaused" data-logtank="${esc(t.uid)}" aria-checked="false" aria-label="${esc(t.name)}, Paused" tabindex="-1">⏸️ ${esc(t.name)}</button>` : `<button class="fc" role="radio" data-kown data-logtank="${esc(t.uid)}" aria-checked="${t.uid === pick}" tabindex="${t.uid === pick || (!pick && t === tanks[0]) ? 0 : -1}">${t.uid === pick ? ic("check", 18) : ""}${esc(t.name)}</button>`).join("")}</div>
       <div class="kgrid" role="group" aria-label="What You Did">${KINDS.filter(([k]) => k !== "photo" || photosOn).map(([k, n]) => `<button data-logkind="${k}" ${pick ? "" : 'disabled aria-disabled="true"'}><span class="c">${ic(KIND_ICON[k], 24)}</span>${n}</button>`).join("")}</div>
       ${tanks.length ? "" : `<div class="bsm" style="margin-bottom:12px">Add a tank first.</div>`}
     </div></div>`;
@@ -1280,6 +1281,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     kitWelcome(card, r);
     kitMoney(card, r, s);
     r.querySelector("[data-kmx]")?.addEventListener("click", () => r.getElementById("menuclose")?.click());
+    if (W.APPKIT) r.querySelectorAll(".mrowbtn").forEach((b) => b.setAttribute("data-kown", "")); // (Money's Breakdown rows are the person's names: "📦 Bulk Order" keeps its 📦, R11 finding 14)
     if (W.APPKIT && W.APPKIT.kitify) W.APPKIT.kitify(r); // (the look audit: every heading and button the kit's)
     if (W.APPKIT && W.APPKIT.watch) W.APPKIT.watch(r); // (and what the card adds later: the photo source, the Photo Timeline) // (the ⋮ sheet's ×: as a tap on its scrim)
     // Tanks' List / Photo Cards switch: kept on this phone, with a toast

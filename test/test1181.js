@@ -75,12 +75,12 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   for (const n of ["A1", "A2", "A3", "A4"]) await run(g, "isopod_add", { species: n, count: "20" });
   await run(g, "isopod_log", { species: "A1", event: "Mold / Mites", note: "mites" }); await tick(200);
   g.card._state.isoFilter = "problem"; g.card._render(); await tick(40);
-  check(g.$$(".iso-app .tile").length === 1, "Problems shows the one with a problem");
+  check(g.$$(".iso-app .nmb.k-row, .iso-app .k-pcard, .iso-app .tile").length === 1, "Problems shows the one with a problem");
   const t1 = g.lists().tanks.find((x) => x.summary === "A1"), b1 = JSON.parse(t1.description); b1.problem = ""; t1.description = JSON.stringify(b1);
   g.w.IsoApp.local.notify(); await tick(100); g.card._render(); await tick(60);
   check(g.card._state.isoFilter === "all", "with no problems left the filter goes back to All");
   await run(g, "isopod_log", { species: "A2", event: "Mold / Mites", note: "mites" }); await tick(200); g.card._render(); await tick(40);
-  check(g.$$(".iso-app .tile").length === 4, "a new problem later doesn't bring the filter back");
+  check(g.$$(".iso-app .nmb.k-row, .iso-app .k-pcard, .iso-app .tile").length === 4, "a new problem later doesn't bring the filter back");
 
   // 8. the widget's rows
   await tick(600);

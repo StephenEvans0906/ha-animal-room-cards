@@ -16,7 +16,7 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   check(nb && +nb.textContent === listed && listed >= 2, `Today's badge (${nb && nb.textContent}) matches what Today lists (${listed})`);
   check(/\d+ Due/.test(a.$('.iso-nav [data-tab="today"]').textContent), "the badge is in the tab's label");
   await a.tab("colonies");
-  const stats = a.$(".iso-stats").textContent;
+  const stats = a.$(".iso-stats, .k-stats").textContent; // (the shared kit's stat strip)
   check(/3\s*Colonies/.test(stats) && /Isopods/.test(stats) && /1\s*Problem/.test(stats), `stats strip: ${stats}`);
   check(!a.$(".iso-filter"), "no filters under 4 colonies");
   for (const n of ["Zebra", "Magic Potion", "Springtail Culture"]) await run(a, "isopod_add", { species: n, count: "10" });
@@ -25,13 +25,13 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   const chip = a.$('[data-isofilter="problem"]');
   check(chip && /Problems 1/.test(chip.textContent), "a Problems filter with its count");
   await a.click(chip);
-  check(a.$$(".iso-app .tile").length === 1 && a.$(".iso-app .tile").dataset.open === "Powder Orange", "Problems shows just that colony");
+  check(a.$$(".iso-app .tile, .iso-app .k-pcard, .iso-app .nmb.k-row").length === 1 && a.$(".iso-app .tile, .iso-app .k-pcard, .iso-app .nmb.k-row").dataset.open === "Powder Orange", "Problems shows just that colony");
   check(!a.$('[data-isofilter="springtail"]'), "empty filters aren't shown");
   await a.click('[data-isofilter="all"]');
-  check(a.$$(".iso-app .tile").length === 6, "All shows every colony");
+  check(a.$$(".iso-app .tile, .iso-app .k-pcard, .iso-app .nmb.k-row").length === 6, "All shows every colony");
   // list view, grouped by species, remembered
   await run(a, "isopod_add", { species: "Dairy Cow (Line B) #2", count: "30" }); await tick(150);
-  await a.click('[data-isotool="tools"]'); await a.click("#isoview");
+  await a.click('.iso-app [data-kview="list"]'); // (the shared kit's List / Photo Cards switch on Colonies)
   check(a.$$(".iso-group").length >= 6 && /List/.test(a.toast()), "list view on, grouped");
   const dc = a.$$(".iso-group").find((g) => /^Dairy Cow/.test(g.querySelector("h3").textContent));
   check(dc && /2 Bins · About 80/.test(dc.querySelector("h3").textContent), `Dairy Cow and its line bin in one group: ${dc && dc.querySelector("h3").textContent}`);

@@ -14,14 +14,15 @@
   if (!W || W.APPKIT) return;
 
   // ---------- fixed in the kit (SAME in every app; apps never set these) ----------
-  // spacing 4 / 8 / 12 / 16 / 24 / 32, radii 12 / 16 / 24 / 28, type 13 / 14 / 16 / 18 / 22 / 30, tap 48, bar and tab bar 64,
+  // spacing 4 / 8 / 12 / 16 / 24 / 32, radii 12 / 16 / 24 / 28, type 12 / 13 / 14 / 16 / 18 / 22 / 30 (s: tab bar labels and small
+  // captions, c, l: control labels, b: body, h, t: titles, d), tap 48, bar and tab bar 64,
   // FAB 56. --k-it / --k-ib: the system insets, as each app already works them out (--it / --ib). Set on the document only:
   // a card's shadow root inherits them (and an app's own override, e.g. Siphon's --k-navh: 0 when the bar is a rail).
   const FIXED = `
 :root {
   --k-sp1: 4px; --k-sp2: 8px; --k-sp3: 12px; --k-sp4: 16px; --k-sp5: 24px; --k-sp6: 32px;
   --k-r1: 12px; --k-r2: 16px; --k-r3: 24px; --k-r4: 28px;
-  --k-fs-c: 13px; --k-fs-l: 14px; --k-fs-b: 16px; --k-fs-h: 18px; --k-fs-t: 22px; --k-fs-d: 30px;
+  --k-fs-s: 12px; --k-fs-c: 13px; --k-fs-l: 14px; --k-fs-b: 16px; --k-fs-h: 18px; --k-fs-t: 22px; --k-fs-d: 30px;
   --k-tap: 48px; --k-barh: 64px; --k-navh: 64px; --k-fabh: 56px;
   --k-it: var(--it, 0px); --k-ib: var(--ib, 0px);
   --k-navbar: calc(var(--k-navh) + var(--k-ib)); /* the tab bar's whole height (an app that measures its bar sets it: Siphon) */
@@ -37,11 +38,11 @@
   bottom: calc(var(--k-navbar) + var(--k-sp4) + var(--k-fabh) + var(--k-sp3)); top: auto;
   min-height: 56px; padding: 4px 4px 4px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px;
   border: 0; border-radius: var(--k-r1); background: var(--k-surface-3); color: var(--k-ink); box-shadow: 0 8px 24px rgba(0,0,0,.5);
-  font: 500 15px/1.35 var(--k-font-body); text-align: left; }
+  font: 500 var(--k-fs-b)/1.35 var(--k-font-body); text-align: left; }
 .k-toast.k-low { bottom: calc(var(--k-ib) + var(--k-sp3)); }
 .k-toast > span:first-child { flex: 1 1 14rem; min-width: 0; padding: 8px 0; overflow-wrap: anywhere; }
 .k-toast button { min-height: var(--k-tap); min-width: var(--k-tap); margin: 0 0 0 auto; padding: 0 12px; box-sizing: border-box;
-  border: 0; border-radius: var(--k-r3); background: transparent; color: var(--k-accent); font: 600 15px/1.2 var(--k-font-body); box-shadow: none; }
+  border: 0; border-radius: var(--k-r3); background: transparent; color: var(--k-accent); font: 600 var(--k-fs-b)/1.2 var(--k-font-body); box-shadow: none; }
 .k-toast button + button { margin-left: 0; }
 .k-toast button:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -2px; }`;
 
@@ -50,7 +51,7 @@
   // step (5) puts that in the kit too. (button.k-btn: as specific as a card's own button.primary / button.del, and later)
   const BTN = `
 .k-btn, button.k-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--k-sp2); box-sizing: border-box; min-height: var(--k-tap); min-width: var(--k-tap);
-  padding: 0 20px; border: 0; border-radius: var(--k-r3); font: 600 15px/1.2 var(--k-font-body); text-align: center; box-shadow: none; cursor: pointer; }
+  padding: 0 20px; border: 0; border-radius: var(--k-r3); font: 600 var(--k-fs-b)/1.2 var(--k-font-body); text-align: center; box-shadow: none; cursor: pointer; }
 /* a button narrower than its words (2x text, two side by side) wraps onto two lines instead of spilling (Dec 27 2026) */
 .k-btn, button.k-btn { white-space: normal; overflow-wrap: anywhere; max-width: 100%; padding-top: 6px; padding-bottom: 6px; }
 /* narrow phones: less side padding, so one long word at 2x text still fits a half-width button (GitHub fonts, Dec 28 2026) */
@@ -61,12 +62,12 @@
 .k-btn:disabled { opacity: .5; }
 .k-btn .k-svg { width: 20px; height: 20px; flex: none; }
 .k-ibtn, button.k-ibtn { display: inline-grid; place-items: center; box-sizing: border-box; width: var(--k-tap); height: var(--k-tap); min-width: var(--k-tap); min-height: var(--k-tap); flex: 0 0 var(--k-tap);
-  padding: 0; margin: 0; border: 0; border-radius: var(--k-r3); background: transparent; color: var(--k-muted); font: 600 15px/1 var(--k-font-body); box-shadow: none; cursor: pointer; }
+  padding: 0; margin: 0; border: 0; border-radius: var(--k-r3); background: transparent; color: var(--k-muted); font: 600 var(--k-fs-b)/1 var(--k-font-body); box-shadow: none; cursor: pointer; }
 .k-ibtn:active { background: var(--k-surface-2); }
-.k-ibtn.on, button.k-ibtn.on { width: auto; flex: 0 0 auto; padding: 0 14px; background: var(--k-late); color: #1a0703; font-weight: 700; } /* (a delete waiting for its second tap says so) */
+.k-ibtn.on, button.k-ibtn.on { width: auto; flex: 0 0 auto; padding: 0 14px; background: var(--k-late); color: var(--k-bg); font-weight: 700; } /* (a delete waiting for its second tap says so) */
 .k-ibtn .k-svg, .k-ibtn svg { width: 20px; height: 20px; }
 .k-fab, button.k-fab { display: flex; align-items: center; justify-content: center; gap: var(--k-sp2); box-sizing: border-box; height: var(--k-fabh); min-height: var(--k-fabh); min-width: var(--k-fabh);
-  padding: 0 20px 0 16px; border: 0; border-radius: var(--k-r2); background: var(--k-accent); color: var(--k-on-accent); font: 600 16px/1 var(--k-font-body); box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; }
+  padding: 0 20px 0 16px; border: 0; border-radius: var(--k-r2); background: var(--k-accent); color: var(--k-on-accent); font: 600 var(--k-fs-b)/1 var(--k-font-body); box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; }
 .k-fab .k-svg, .k-fab svg { width: 24px; height: 24px; flex: none; }
 .k-btn:focus-visible, .k-ibtn:focus-visible, .k-fab:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }`;
 
@@ -80,7 +81,7 @@
 .k-title, h1.k-title { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; font: var(--k-display-weight, 600) var(--k-fs-t)/1.2 var(--k-font-display); letter-spacing: 0; color: var(--k-title); overflow-wrap: break-word; }
 .k-title:focus, .k-title:focus-visible { outline: none; }
 .k-hbtn, button.k-hbtn { display: grid; place-items: center; box-sizing: border-box; width: var(--k-tap); height: var(--k-tap); min-width: var(--k-tap); min-height: var(--k-tap); flex: 0 0 var(--k-tap);
-  margin: 0; padding: 0; border: 0; border-radius: var(--k-r3); background: transparent; color: var(--k-ink); font: 600 16px/1 var(--k-font-body); box-shadow: none; cursor: pointer; }
+  margin: 0; padding: 0; border: 0; border-radius: var(--k-r3); background: transparent; color: var(--k-ink); font: 600 var(--k-fs-b)/1 var(--k-font-body); box-shadow: none; cursor: pointer; }
 .k-hbtn.tonal, button.k-hbtn.tonal { background: var(--k-surface-2); }
 .k-hbtn:disabled { opacity: .45; }
 .k-hbtn .k-svg, .k-hbtn svg { width: 24px; height: 24px; }
@@ -95,15 +96,15 @@
 .k-nav-in { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; max-width: 640px; margin: 0 auto; }
 .k-nav .k-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--k-sp1); box-sizing: border-box;
   min-width: 0; width: auto; min-height: var(--k-navh); margin: 0; padding: 0 2px; border: 0; border-radius: 0; background: transparent; color: var(--k-muted);
-  font: 600 12px/1.2 var(--k-font-body); text-align: center; box-shadow: none; cursor: pointer; filter: none; opacity: 1; }
+  font: 600 var(--k-fs-s)/1.2 var(--k-font-body); text-align: center; box-shadow: none; cursor: pointer; filter: none; opacity: 1; }
 .k-nav .k-tab .k-tab-ic { display: grid; place-items: center; width: 56px; max-width: 100%; height: 32px; border-radius: var(--k-r2); line-height: 1; font-size: 20px; filter: none; opacity: 1; }
 .k-nav .k-tab-ic .k-svg, .k-nav .k-tab-ic svg { width: 24px; height: 24px; }
-.k-nav .k-tab .k-tab-l { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-size: calc(12px * var(--k-navk, 1)); }
+.k-nav .k-tab .k-tab-l { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-size: calc(var(--k-fs-s) * var(--k-navk, 1)); }
 .k-nav .k-tab.on, .k-nav .k-tab[aria-selected="true"], .k-nav .k-tab[aria-current] { color: var(--k-ink); font-weight: 600; }
 .k-nav .k-tab.on .k-tab-ic, .k-nav .k-tab[aria-selected="true"] .k-tab-ic, .k-nav .k-tab[aria-current] .k-tab-ic { background: var(--k-accent-soft); color: var(--k-accent); }
 .k-tab:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -4px; }
 .k-nav .k-badge { position: absolute; top: 6px; left: calc(50% + 8px); box-sizing: border-box; min-width: 18px; height: 18px; margin: 0; padding: 0 5px; border-radius: 9px;
-  background: var(--k-late); color: #1a0703; font: 700 11px/18px var(--k-font-body); text-align: center; }
+  background: var(--k-late); color: var(--k-bg); font: 700 var(--k-fs-s)/18px var(--k-font-body); text-align: center; }
 .k-fab, button.k-fab { position: fixed; right: calc(var(--k-sp4) + var(--ir, 0px)); bottom: calc(var(--k-navbar) + var(--k-sp4) + var(--toastlift, 0px)); }
 /* the band behind + Log (APPKIT.fabband, drawn just before the button): opaque, from the tab bar up to + Log's top edge
    and a gap, so at rest no row of the page sits under + Log; each page's end padding already clears it when scrolled */
@@ -153,7 +154,7 @@ button.k-row-main { align-self: stretch; min-height: 48px; cursor: pointer; }
 .k-row:focus-visible, .k-row-main:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -2px; }
 .k-chips, div.k-chips { display: flex; flex-wrap: wrap; gap: var(--k-sp2); overflow: visible; }
 .k-chip, button.k-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; min-height: var(--k-tap); min-width: var(--k-tap); margin: 0;
-  padding: 0 var(--k-sp4); border: 1px solid var(--k-line); border-radius: var(--k-r3); background: transparent; color: var(--k-ink); font: 600 15px/1.2 var(--k-font-body);
+  padding: 0 var(--k-sp4); border: 1px solid var(--k-line); border-radius: var(--k-r3); background: transparent; color: var(--k-ink); font: 600 var(--k-fs-b)/1.2 var(--k-font-body);
   text-align: center; white-space: nowrap; box-shadow: none; cursor: pointer; filter: none; opacity: 1; }
 /* a chip narrower than its words (2x text, a two-up row) wraps onto two lines instead of spilling (CI fonts, Dec 27 2026) */
 .k-chip, button.k-chip { max-width: 100%; white-space: normal; overflow-wrap: break-word; padding-top: 6px; padding-bottom: 6px; }
@@ -182,7 +183,7 @@ button.k-row-main { align-self: stretch; min-height: 48px; cursor: pointer; }
 .k-sheet-title, .k-sheet-head .k-sheet-title, h2.k-sheet-title { flex: 1 1 0; min-width: 0; margin: 0; padding: 0; font: var(--k-display-weight, 600) var(--k-fs-t)/1.25 var(--k-font-display); color: var(--k-title); letter-spacing: 0; overflow-wrap: break-word; }
 .k-sheet-title:focus { outline: none; }
 .k-x, button.k-x { display: grid; place-items: center; flex: 0 0 var(--k-tap); box-sizing: border-box; width: var(--k-tap); height: var(--k-tap); min-width: var(--k-tap); min-height: var(--k-tap); margin: 0; padding: 0;
-  border: 0; border-radius: var(--k-r3); background: transparent; color: var(--k-ink); font: 400 22px/1 var(--k-font-body); box-shadow: none; cursor: pointer; }
+  border: 0; border-radius: var(--k-r3); background: transparent; color: var(--k-ink); font: 400 var(--k-fs-t)/1 var(--k-font-body); box-shadow: none; cursor: pointer; }
 .k-x .k-svg, .k-x svg { width: 24px; height: 24px; }
 .k-x:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -2px; }
 .k-full > .k-sheet-head > .k-x { order: -1; }
@@ -213,7 +214,7 @@ button.k-stats { cursor: pointer; }
 .k-stats.k-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .k-stat, div.k-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-sizing: border-box; min-width: 0; min-height: 72px; margin: 0; padding: var(--k-sp2) var(--k-sp1);
   background: var(--k-surface); border: 1px solid var(--k-line); border-radius: var(--k-r2); text-align: center; }
-.k-stat-n, .k-stat .k-stat-n { display: block; max-width: 100%; font: var(--k-display-weight, 600) 24px/1.15 var(--k-font-display); color: var(--k-ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.k-stat-n, .k-stat .k-stat-n { display: block; max-width: 100%; font: var(--k-display-weight, 600) var(--k-fs-t)/1.15 var(--k-font-display); color: var(--k-ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .k-stat-n.warn { color: var(--k-warn); } .k-stat-n.late { color: var(--k-late); } .k-stat-n.ok { color: var(--k-ok); }
 .k-stat-l, .k-stat .k-stat-l { display: block; max-width: 100%; font: 400 var(--k-fs-c)/1.25 var(--k-font-body); color: var(--k-muted); overflow-wrap: anywhere; }
 .k-listhead { display: flex; align-items: center; justify-content: space-between; gap: var(--k-sp2); margin: var(--k-sp4) 0 var(--k-sp2); }
@@ -249,22 +250,22 @@ button.k-stats { cursor: pointer; }
 .k-month .k-hbtn:disabled { opacity: .35; }
 .k-stats.k-money .k-stat { align-items: flex-start; justify-content: flex-start; min-height: 88px; padding: var(--k-sp3); text-align: left; }
 .k-stats.k-money .k-stat-l { order: -1; font-size: var(--k-fs-c); }
-.k-stats.k-money .k-stat-n { font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
-.k-stat-s { display: block; max-width: 100%; font: 400 12px/1.3 var(--k-font-body); color: var(--k-muted); overflow-wrap: anywhere; }
+.k-stats.k-money .k-stat-n { font-size: var(--k-fs-t); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.k-stat-s { display: block; max-width: 100%; font: 400 var(--k-fs-s)/1.3 var(--k-font-body); color: var(--k-muted); overflow-wrap: anywhere; }
 .k-btns { display: flex; flex-wrap: wrap; gap: var(--k-sp3); margin: 0 0 var(--k-sp2); } .k-btns > .k-btn { flex: 1 1 0; min-width: max-content; padding: 0 var(--k-sp3); } /* (at big text the two go one under the other) */
 .k-more, button.k-more { display: block; min-height: var(--k-tap); margin: var(--k-sp2) auto 0; padding: 0 var(--k-sp4); border: 0; background: none; color: var(--k-accent); font: 600 var(--k-fs-b)/1 var(--k-font-body); box-shadow: none; cursor: pointer; }
 .k-chart { margin: 0 0 var(--k-sp2); padding: var(--k-sp3) var(--k-sp3) var(--k-sp2); background: var(--k-surface); border: 1px solid var(--k-line); border-radius: var(--k-r2); }
-.k-chart-top { font: 400 12px/1 var(--k-font-body); color: var(--k-muted); margin: 0 0 6px; min-height: 12px; }
+.k-chart-top { font: 400 var(--k-fs-s)/1 var(--k-font-body); color: var(--k-muted); margin: 0 0 6px; min-height: 12px; }
 .k-bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; gap: 2px; height: 148px; }
 .k-bar-m, button.k-bar-m { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; box-sizing: border-box; min-width: 0; height: 100%; min-height: var(--k-tap); margin: 0; padding: 0 0 2px;
-  border: 1px solid transparent; border-radius: var(--k-r1); background: none; color: var(--k-muted); font: 600 11px/1 var(--k-font-body); box-shadow: none; cursor: pointer; }
+  border: 1px solid transparent; border-radius: var(--k-r1); background: none; color: var(--k-muted); font: 600 var(--k-fs-s)/1 var(--k-font-body); box-shadow: none; cursor: pointer; }
 .k-bar-m[aria-pressed="true"] { border-color: var(--k-accent); color: var(--k-ink); }
 .k-bar-m:disabled { opacity: .35; cursor: default; }
 .k-bar-pair { display: flex; align-items: flex-end; gap: 2px; height: 116px; }
 .k-bar-pair i { display: block; width: 7px; min-height: 0; border-radius: 3px 3px 0 0; background: var(--k-ok); }
-.k-bar-pair i + i { background: var(--k-spent, #a9b4ff); }
+.k-bar-pair i + i { background: var(--k-late); }
 .k-legend { display: flex; gap: var(--k-sp4); margin: var(--k-sp2) 0 0; font: 400 var(--k-fs-c)/1.2 var(--k-font-body); color: var(--k-muted); }
-.k-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: var(--k-ok); vertical-align: -1px; } .k-legend span + span i { background: var(--k-spent, #a9b4ff); }
+.k-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: var(--k-ok); vertical-align: -1px; } .k-legend span + span i { background: var(--k-late); }
 .k-breakdown { margin: 0 0 var(--k-sp2); }
 .k-bd-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, minmax(4.2em, auto)); align-items: center; gap: var(--k-sp2); min-height: var(--k-tap); padding: var(--k-sp1) var(--k-sp4); box-sizing: border-box;
   font: 400 var(--k-fs-l)/1.25 var(--k-font-body); color: var(--k-ink); font-variant-numeric: tabular-nums; }
@@ -293,7 +294,7 @@ button.k-stats { cursor: pointer; }
 .k-hero-av img, .k-hero-av canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; margin: 0; }
 .k-hero-av .k-svg { width: 32px; height: 32px; }
 .k-hero-main, .k-hero .k-hero-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; }
-.k-hero-t, .k-hero .k-hero-t, h1.k-hero-t, h2.k-hero-t { display: block; margin: 0; padding: 0; font: var(--k-display-weight, 600) 26px/1.2 var(--k-font-display); color: var(--k-title); letter-spacing: 0; overflow-wrap: break-word; }
+.k-hero-t, .k-hero .k-hero-t, h1.k-hero-t, h2.k-hero-t { display: block; margin: 0; padding: 0; font: var(--k-display-weight, 600) var(--k-fs-t)/1.2 var(--k-font-display); color: var(--k-title); letter-spacing: 0; overflow-wrap: break-word; }
 .k-hero-t:focus { outline: none; }
 .k-hero-sub, .k-hero .k-hero-sub { display: block; margin: 0; font: 400 var(--k-fs-l)/1.35 var(--k-font-body); color: var(--k-muted); overflow-wrap: anywhere; }
 .k-hero-st, .k-hero .k-hero-st { display: flex; align-items: baseline; gap: 0; margin: 0; font: 600 var(--k-fs-l)/1.35 var(--k-font-body); color: var(--k-muted); overflow-wrap: anywhere; }
@@ -302,7 +303,7 @@ button.k-stats { cursor: pointer; }
 .k-pills, div.k-pills { display: flex; flex-wrap: nowrap; gap: var(--k-sp2); box-sizing: border-box; margin: var(--k-sp2) calc(-1 * var(--k-sp4)) var(--k-sp1); padding: var(--k-sp1) var(--k-sp4); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; background: none; border: 0; }
 .k-pills::-webkit-scrollbar { display: none; }
 .k-pill, button.k-pill, .k-pills > button { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--k-sp2); box-sizing: border-box; width: auto; min-width: var(--k-tap); min-height: var(--k-tap); height: auto; margin: 0;
-  padding: 0 var(--k-sp4); border: 1px solid var(--k-line); border-radius: var(--k-r3); background: transparent; color: var(--k-ink); font: 600 15px/1.2 var(--k-font-body); text-align: center; white-space: nowrap;
+  padding: 0 var(--k-sp4); border: 1px solid var(--k-line); border-radius: var(--k-r3); background: transparent; color: var(--k-ink); font: 600 var(--k-fs-l)/1.2 var(--k-font-body); text-align: center; white-space: nowrap;
   box-shadow: none; cursor: pointer; filter: none; }
 .k-pill.on, .k-pills > button.on, .k-pill[aria-pressed="true"] { background: var(--k-accent-soft); border-color: var(--k-accent); }
 .k-pill:disabled { opacity: .5; }
@@ -312,7 +313,7 @@ button.k-stats { cursor: pointer; }
   background: var(--k-bg); border: 0; border-bottom: 1px solid var(--k-line); border-radius: 0; }
 /* (big text: a second row of tabs, never a row that scrolls sideways or a tab cut at the edge) */
 .k-tabs > button, .k-tabs > [role="tab"] { flex: 1 0 auto; position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: var(--k-tap); min-height: var(--k-tap); margin: 0; padding: 0 var(--k-sp3);
-  border: 0; border-radius: 0; background: transparent; color: var(--k-muted); font: 600 15px/1.2 var(--k-font-body); white-space: nowrap; box-shadow: none; cursor: pointer; }
+  border: 0; border-radius: 0; background: transparent; color: var(--k-muted); font: 600 var(--k-fs-l)/1.2 var(--k-font-body); white-space: nowrap; box-shadow: none; cursor: pointer; }
 .k-tabs, div.k-tabs { position: sticky; top: calc(var(--k-barh) + var(--k-it)); z-index: 5; background: var(--k-bg); } /* (they stay under the bar while the page scrolls, as Siphon's always did) */
 .k-tabs > [aria-selected="true"] { color: var(--k-accent); background: transparent; }
 .k-tabs > [aria-selected="true"]::after { content: ""; position: absolute; left: var(--k-sp3); right: var(--k-sp3); bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--k-accent); }
@@ -321,7 +322,7 @@ button.k-stats { cursor: pointer; }
 .k-tile, div.k-tile { display: flex; flex-direction: column; gap: 2px; box-sizing: border-box; min-width: 0; min-height: 88px; margin: 0; padding: var(--k-sp3); background: var(--k-surface); border: 1px solid var(--k-line); border-radius: var(--k-r2); }
 .k-tile-l, .k-tile .k-tile-l { display: flex; align-items: center; gap: 6px; font: 400 var(--k-fs-c)/1.3 var(--k-font-body); color: var(--k-muted); margin: 0; }
 .k-tile-l .k-svg, .k-tile-l svg { width: 16px; height: 16px; color: var(--k-accent); flex: none; }
-.k-tile-v, .k-tile .k-tile-v { display: block; margin: 0; font: var(--k-display-weight, 600) 20px/1.2 var(--k-font-display); color: var(--k-ink); overflow-wrap: break-word; }
+.k-tile-v, .k-tile .k-tile-v { display: block; margin: 0; font: var(--k-display-weight, 600) var(--k-fs-h)/1.2 var(--k-font-display); color: var(--k-ink); overflow-wrap: break-word; }
 .k-tile.warn .k-tile-v, .k-tile-v.warn { color: var(--k-warn); } .k-tile.late .k-tile-v, .k-tile-v.late { color: var(--k-late); } .k-tile.ok .k-tile-v, .k-tile-v.ok { color: var(--k-ok); }
 .k-tile-s, .k-tile .k-tile-s { display: block; margin: 0; font: 400 var(--k-fs-c)/1.3 var(--k-font-body); color: var(--k-muted); overflow-wrap: break-word; }
 .k-kv, div.k-kv, .k-group > .k-kv { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: nowrap; gap: 2px var(--k-sp3); box-sizing: border-box; min-height: var(--k-tap); margin: 0; padding: var(--k-sp3) var(--k-sp4);
@@ -344,7 +345,7 @@ button.k-stats { cursor: pointer; }
 .k-empty-pic .k-svg, .k-empty-pic svg { width: 36px; height: 36px; }
 .k-empty-pic.k-logo { background: none; box-shadow: 0 8px 24px rgba(0,0,0,.5); } .k-empty-pic.k-logo > img, .k-empty-pic.k-logo > svg { width: 100%; height: 100%; } /* (a first run: the app's own icon) */
 .k-empty-t, .k-empty .k-empty-t, h2.k-empty-t, h3.k-empty-t { display: block; margin: 0; padding: 0; font: var(--k-display-weight, 600) var(--k-fs-h)/1.3 var(--k-font-display); color: var(--k-title); letter-spacing: 0; text-transform: none; }
-.k-empty-p, .k-empty .k-empty-p, p.k-empty-p { display: block; max-width: 34em; margin: 0; padding: 0; font: 400 15px/1.45 var(--k-font-body); color: var(--k-muted); }
+.k-empty-p, .k-empty .k-empty-p, p.k-empty-p { display: block; max-width: 34em; margin: 0; padding: 0; font: 400 var(--k-fs-b)/1.45 var(--k-font-body); color: var(--k-muted); }
 .k-empty-acts, .k-empty .k-empty-acts { display: flex; flex-direction: column; align-items: stretch; gap: var(--k-sp2); box-sizing: border-box; width: 100%; max-width: 360px; margin: var(--k-sp3) 0 0; }
 .k-empty-acts > .k-btn, .k-empty-acts > button { width: 100%; margin: 0; }
 .k-empty-acts > .k-btn.text, .k-empty-acts > button.k-btn.text { min-height: var(--k-tap); }`;
@@ -365,8 +366,8 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
 .k-btn.k-wrap, button.k-btn.k-wrap { height: auto; min-height: var(--k-tap); white-space: normal; overflow-wrap: anywhere; text-overflow: clip; overflow: visible; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; line-height: 1.3; }
 /* the Pro hero card at the top of More (Siphon's, in all three): a big rounded card, a gold star tile, the name and one line */
 .k-prohero, button.k-prohero, .k-group > .k-prohero { display: flex; align-items: center; gap: 16px; width: 100%; box-sizing: border-box; margin: var(--k-sp2) 0 var(--k-sp3); padding: 16px 12px 16px 16px; min-height: 88px; border: 0; border-radius: 28px; background: linear-gradient(135deg, var(--k-surface-3), var(--k-surface)); color: var(--k-ink); text-align: left; box-shadow: none; }
-.k-prohero .k-row-av, .k-prohero .c { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: #f2b14c; color: #3a2400; }
-.k-prohero .k-row-av svg, .k-prohero .c svg { width: 28px; height: 28px; color: #3a2400; }
+.k-prohero .k-row-av, .k-prohero .c { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: var(--k-warn); color: var(--k-bg); }
+.k-prohero .k-row-av svg, .k-prohero .c svg { width: 28px; height: 28px; color: var(--k-bg); }
 .k-group.k-prohost { background: none; border: 0; overflow: visible; } .k-prohost > .k-prohero { margin: var(--k-sp2) 0 var(--k-sp3); }
 .k-bi { display: inline-flex; align-items: center; margin-right: 6px; vertical-align: -4px; } .k-bi .k-svg { width: 20px; height: 20px; } .k-btn .k-bi, .k-chip .k-bi, .k-pill .k-bi { margin-right: 0; }`;
   const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY + DETAIL + EMPTY + FSECT;
@@ -452,7 +453,10 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     } catch (e) {
       // an older WebView: a <style> tag (in a document's head, or at the end of a shadow root)
       const st = W.document.createElement("style"); st.setAttribute("data-appkit", ""); st.textContent = css;
-      (root.head || root).appendChild(st);
+      const host = root.head || root; host.appendChild(st);
+      // (a card redraws with shadowRoot.innerHTML, which takes the <style> out with everything else: put it back at the
+      // end each time, before the page is painted; iOS 16.0-16.3, R11 blocker 2)
+      if (!root.head && W.MutationObserver) new W.MutationObserver(() => { if (st.parentNode !== host) host.appendChild(st); }).observe(host, { childList: true });
     }
     return true;
   }
@@ -522,8 +526,13 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     return kind !== "net" && p > 0 ? `${arrow} ${Math.round(Math.abs(d) / p * 100)}% vs ${mon}` : `${arrow} ${usd(d)} vs ${mon}`;
   }
   const moneyLabel = (ym) => `${MONTHS[+ym.slice(5) - 1]} ${ym.slice(0, 4)}`;
-  // the switcher: ← December 2026 → (no step past this month)
-  const monthNav = (ym, today) => `<div class="k-month" role="group" aria-label="Month"><button type="button" class="k-hbtn tonal" data-kmonth="${ymAdd(ym, -1)}" aria-label="Previous Month">${icon("back")}</button><span class="k-month-l" role="heading" aria-level="2">${moneyLabel(ym)}</span><button type="button" class="k-hbtn tonal" data-kmonth="${ymAdd(ym, 1)}" aria-label="Next Month" ${ym >= String(today).slice(0, 7) ? "disabled" : ""}>${icon("next")}</button></div>`;
+  // the switcher: ← December 2026 → (no step past this month, nor back past the first month with money in it: first is that
+  // "YYYY-MM" or the entries to find it in; none logged: this month)
+  const firstYm = (first, today) => {
+    if (Array.isArray(first)) { let lo = ""; for (const e of first) { const m = String((e && e.date) || "").slice(0, 7); if (/^\d{4}-\d{2}$/.test(m) && (!lo || m < lo)) lo = m; } first = lo; }
+    const now = String(today).slice(0, 7); return /^\d{4}-\d{2}$/.test(first || "") && first < now ? first : now;
+  };
+  const monthNav = (ym, today, first) => `<div class="k-month" role="group" aria-label="Month"><button type="button" class="k-hbtn tonal" data-kmonth="${ymAdd(ym, -1)}" aria-label="Previous Month" ${first !== undefined && ym <= firstYm(first, today) ? "disabled" : ""}>${icon("back")}</button><span class="k-month-l" role="heading" aria-level="2">${moneyLabel(ym)}</span><button type="button" class="k-hbtn tonal" data-kmonth="${ymAdd(ym, 1)}" aria-label="Next Month" ${ym >= String(today).slice(0, 7) ? "disabled" : ""}>${icon("next")}</button></div>`;
   function moneyTiles(entries, ym) {
     const c = sums(entries, ym), pYm = ymAdd(ym, -1), p = sums(entries, pYm), q = (n, a, b) => `${n} ${n === 1 ? a : b}`;
     return `<div class="k-stats k-3 k-money">`
@@ -594,7 +603,7 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
   // heading the app drew (.sect, .sbt) gets .k-sect; an app's own button class gets the kit's (chips → .k-chip, primary /
   // alt → .k-btn pri / sec, links → .k-btn text, a ✕ → .k-x); a button's leading emoji that the kit has a line icon for is
   // drawn as that icon (the emoji stays in a hidden span, so the button's text reads as before). An item's own emoji (an
-  // animal, a colony) is never one of them. Idempotent.
+  // animal, a colony) is never one of them: a button (or a part of it) marked data-kown holds a name the person typed. Idempotent.
   const BTN_IC = Object.assign({}, ROW_IC, { "➕": "plus", "＋": "plus", "✏️": "edit", "✏": "edit", "🗑️": "del", "🗑": "del", "📷": "camera", "📸": "camera", "🖼️": "camera", "🖼": "camera", "🖨️": "print", "🖨": "print", "💞": "health", "❤️": "health", "🔍": "search", "📤": "share", "📝": "note", "🍽️": "food", "🍽": "food", "⚖️": "scale", "⚖": "scale", "💧": "drop", "💦": "mist", "🌡️": "thermo", "🌡": "thermo", "✅": "check", "✔️": "check", "🏷️": "tag", "🩺": "health", "💊": "health", "📊": "chart", "📉": "chart", "🔁": "next", "➡️": "next", "🧹": "leaf", "🌱": "leaf", "🔧": "wrench", "🛠️": "wrench", "📥": "download", "📄": "note", "🗒️": "note", "📆": "today", "⏰": "bell", "📨": "mail", "💰": "cash", "🪙": "cash", "🔎": "search", "⚠️": "warn", "📒": "book", "📣": "bell", "🎁": "box", "🥀": "warn", "☠️": "warn", "☠": "warn", "☀️": "sparkle", "☀": "sparkle", "🔥": "thermo", "🪴": "leaf", "🍂": "leaf", "🥬": "leaf", "🍃": "leaf", "⏳": "today", "⏸️": "today", "⏸": "today" });
   const EMO_LEAD = /^\s*((?:\p{Extended_Pictographic}|[\u2795\uFF0B\u25A6])\uFE0F?)\s*/u;
   function kitify(root) {
@@ -646,6 +655,7 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
       let t = null; { const wk = W.document.createTreeWalker(b, 4); for (let x = wk.nextNode(); x; x = wk.nextNode()) { if (!x.textContent.trim()) continue; const hid = x.parentElement && x.parentElement.closest("[hidden], .k-bi, svg"); if (hid && b.contains(hid)) continue; t = x; break; } } // (hidden inside the button only: a closed tab's panel still gets its icons)
       if (t && t.parentElement && t.parentElement.closest(".k-row-av, .k-hero-av, .k-empty-pic")) return; // (an avatar: rowIcons' job, or the item's own emoji)
       if (!t || b.querySelector(".k-bi")) return;
+      if (t.parentElement && t.parentElement.closest("[data-kown]")) return; // (an item's own name the person typed: their emoji stays, R11 finding 14)
       const m = EMO_LEAD.exec(t.textContent); if (!m) return;
       const k = BTN_IC[m[1]] || BTN_IC[m[1].replace(/\uFE0F/g, "")]; if (!k || !P[k]) return;
       const sp = W.document.createElement("span"); sp.className = "k-bi"; sp.setAttribute("aria-hidden", "true"); sp.innerHTML = `${icon(k, 20)}<span class="k-emo" hidden>${m[0].replace(/^\s+/, "")}</span>`; // (the emoji and its space: the text reads exactly as before)

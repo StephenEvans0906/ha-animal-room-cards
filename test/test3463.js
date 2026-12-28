@@ -30,9 +30,14 @@ const assert = require("assert");
       assert.ok(chart.y > m.latest.y, `${app}: the chart below Latest`);
       m.chart = chart;
       const before = m.label.text;
-      await h.click(".k-month .k-hbtn", 600);
-      const after = await h.k(".k-month .k-month-l");
-      assert.ok(after && after.text !== before && /November 2026/.test(after.text), `${app}: ← shows last month (${before} → ${after && after.text})`);
+      // (← stops at the first month with money, R11 finding 14: Leaflitter's samples have only December's)
+      const first = await h.page.evaluate(() => { const b = window.__deep(".k-month .k-hbtn")[0]; return !!(b && b.disabled); });
+      if (first) assert.ok(app === "leaflitter" && /December 2026/.test(before), `${app}: ← is off only on the first month with money (${before})`);
+      else {
+        await h.click(".k-month .k-hbtn", 600);
+        const after = await h.k(".k-month .k-month-l");
+        assert.ok(after && after.text !== before && /November 2026/.test(after.text), `${app}: ← shows last month (${before} → ${after && after.text})`);
+      }
       assert.deepStrictEqual(h.errors, [], `${app}: no page errors`);
     }
     const v = (f) => ({ s: f(g.siphon), c: f(g.corkbark), l: f(g.leaflitter) });

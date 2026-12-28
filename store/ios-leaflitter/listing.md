@@ -163,10 +163,8 @@ Widget: touch and hold the Home Screen > Edit > Add Widget > Leaflitter (Due Tod
 All data stays on the device; the app makes no network requests of its own besides the App Store and a public version check.
 ```
 
-## Before Submitting (Fixes Still To Make In The App, Not In This Kit)
-App Review turns down an iPhone app that names another platform. Siphon's iPhone build swaps these words in `app/www/ios.js`;
-Leaflitter has no such step yet, so these show "Google Play" on an iPhone (UI files, left for a separate job):
-- `src/isobilling.js`: Purchase Pending, Couldn't Reach Google Play, "isn't listed in Google Play yet", Couldn't Buy … Google
-  Play Didn't Confirm, Google Play Billing Isn't Available (the Pro sheet already says Apple Account settings). A reviewer sees
-  the "isn't listed" one if the products aren't approved together with the app.
-Then check the store build once more for "Google Play" and "Android" in the iPhone's text.
+## Before Submitting
+Done in commit 0500b934 (Dec 28 2026): an iPhone build says App Store, never Google Play, in every Pro toast, price error and
+check error (`src/isobilling.js`, `src/isolayout.js` and `src/isoapp.js`, one shared word list), and the Siphon row on More opens Siphon's App Store page. Tests 3530-3534 check it.
+Still to do: check the store build once more for "Google Play" and "Android" in the iPhone's text, and make the screenshots
+(`screenshots.md`; App Review needs them, TestFlight doesn't).

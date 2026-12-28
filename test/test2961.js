@@ -41,7 +41,9 @@ const restore = async (h, text) => { await h.w.IsoApp.restore(text); await tick(
   const seg = [...sb().querySelectorAll("[data-mm]")];
   check(seg.map((b) => b.textContent).join("|") === "Earlier|Closest|Later" && seg[1].getAttribute("aria-pressed") === "true", "Move Due Dates: Earlier | Closest | Later, Closest picked");
   check(/Jobs still follow their schedules; their due dates move to these days\./.test(sb().textContent), "the muted line under it");
-  check([...sb().querySelectorAll("[data-md],[data-mm],#mdsave")].every((b) => parseFloat(W.getComputedStyle(b).minHeight) >= 48), "every chip and button is at least 48px tall");
+  // (the shared kit's buttons say min-height: var(--k-tap), which jsdom leaves unresolved: the kit's own --k-tap is 48px)
+  const tapPx = (v) => (/^var\(--k-tap\)$/.test(v) && /--k-tap: 48px/.test((W.APPKIT && W.APPKIT.css) || "") ? 48 : parseFloat(v));
+  check([...sb().querySelectorAll("[data-md],[data-mm],#mdsave")].every((b) => tapPx(W.getComputedStyle(b).minHeight) >= 48), "every chip and button is at least 48px tall");
   sb().querySelector('[data-md="1"]').click(); sb().querySelector('[data-md="5"]').click(); sb().querySelector('[data-md="5"]').click(); // Fri on, then off again
   check(sb().querySelector('[data-md="1"]').getAttribute("aria-pressed") === "true" && sb().querySelector('[data-md="5"]').getAttribute("aria-pressed") === "false", "a chip toggles");
   await a.click(sb().querySelector("#mdsave"), 300);

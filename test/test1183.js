@@ -81,7 +81,7 @@ const EMOJI_ONLY = /^[\p{Extended_Pictographic}\uFE0F\u200d✕×⋯…›‹←�
   const tt = a.$('.iso-nav [data-tab="today"]');
   check(!tt.hasAttribute("aria-label") && /Today/.test(tt.textContent) && (!tt.querySelector(".nb") || /\d+ Due/.test(tt.querySelector(".iso-vh").textContent)), "the Today tab reads Today and its count");
   // the colony page's log form
-  a.$(".iso-app .tile").click(); await tick(150);
+  a.$(".iso-app .nmb.k-row, .iso-app .k-pcard, .iso-app .tile").click(); await tick(150);
   check(a.$("#ev") && a.$("#ev").getAttribute("aria-label") === "What Happened" && a.$("#fdate").getAttribute("aria-label") === "Date", "the log form's select and date have names");
   // large text on the card
   Object.defineProperty(a.w, "innerWidth", { value: 300, configurable: true }); a.w.dispatchEvent(new a.w.Event("resize")); await tick(20);

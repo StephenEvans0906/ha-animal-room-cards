@@ -1872,7 +1872,7 @@ class FishRoomCard extends RoomCardBase {
     if (!t || (cur === "log" && !(t.archived || this._isPaused(t)))) return false; // (the + Log button comes back: a redraw)
     s.ttab = k;
     TABS.forEach((x, i) => { const on = x === k; if (on) panels[i].removeAttribute("hidden"); else panels[i].setAttribute("hidden", ""); btns[i].setAttribute("aria-selected", String(on)); btns[i].setAttribute("tabindex", on ? "0" : "-1"); });
-    if (k === "log" && fab) { fab.remove(); ov.querySelector(".tpage").removeAttribute("aria-owns"); } // (none on the Log tab, so the page owns nothing)
+    if (k === "log" && fab) { const band = fab.previousElementSibling; if (band && band.classList.contains("k-fabband")) band.remove(); fab.remove(); ov.querySelector(".tpage").removeAttribute("aria-owns"); } // (and the kit's band behind it, which would hide the form's end) // (none on the Log tab, so the page owns nothing)
     this._appTabQuicks = (this._appTabQuicks || 0) + 1; // (tests)
     return true;
   }

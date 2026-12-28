@@ -1636,7 +1636,7 @@ class RoomCardBase extends HTMLElement {
         return `<div class="logline"><div><div>${money(esc(text), d)}</div>${showNote ? `<div class="muted small">${esc(this._noteShown(d.note))}</div>` : ""}</div>
           ${this._lineBtns(eid, l, conf)}</div>`;
       } catch (e) {
-        let btn = ""; try { btn = `<span class="lbtns"><button class="del ${this._state.confirmDel === l.uid ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}">${this._state.confirmDel === l.uid ? "Tap Again To Delete" : "✕"}</button></span>`; } catch (e2) { /* no button */ }
+        let btn = ""; try { btn = `<span class="lbtns"><button class="del ${this._state.confirmDel === l.uid ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}" data-said="This Entry" aria-label="${this._state.confirmDel === l.uid ? "Tap Again To Delete" : "Delete"} This Entry">${this._state.confirmDel === l.uid ? "Tap Again To Delete" : "✕"}</button></span>`; } catch (e2) { /* no button */ }
         return `<div class="logline"><div class="bad">⚠️ Can't Show This One</div>${btn}</div>`;
       }
     }).join("");
@@ -1971,10 +1971,10 @@ class RoomCardBase extends HTMLElement {
         // "Tap Again To Delete" only stays armed for 5 seconds; only the buttons change, both ways (typing elsewhere is left alone)
         // every copy of that row's button (the Money popup and the page behind it can both show one)
         const btns = (id) => [...this.shadowRoot.querySelectorAll("[data-del]")].filter((x) => x.dataset.del === id);
-        const off = (id) => btns(id).forEach((b) => { b.textContent = "✕"; b.classList.remove("on"); if (b.dataset.said != null) b.setAttribute("aria-label", `Delete ${b.dataset.said}`); });
+        const off = (id) => btns(id).forEach((b) => { if (b._xFace != null) { b.innerHTML = b._xFace; b._xFace = null; } else b.textContent = "✕"; /* (the face it was drawn with: the app's line icon, as a redraw draws it; R11 finding 14) */ b.classList.remove("on"); if (b.dataset.said != null) b.setAttribute("aria-label", `Delete ${b.dataset.said}`); });
         const was = s.confirmDel, uid = el.dataset.del; s.confirmDel = uid;
         if (was) off(was);
-        btns(uid).forEach((b) => { b.textContent = "Tap Again To Delete"; b.classList.add("on"); if (b.dataset.said != null) b.setAttribute("aria-label", `Tap Again To Delete ${b.dataset.said}`); });
+        btns(uid).forEach((b) => { if (b._xFace == null) b._xFace = b.innerHTML; b.textContent = "Tap Again To Delete"; b.classList.add("on"); if (b.dataset.said != null) b.setAttribute("aria-label", `Tap Again To Delete ${b.dataset.said}`); });
         this._armFor("del", () => s.confirmDel === uid, () => {
           s.confirmDel = null; off(uid);
         });

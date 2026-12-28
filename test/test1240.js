@@ -18,7 +18,7 @@ const J = JSON.stringify;
   const files = {}; for (const n of ["tanks", "log", "supplies", "deleted"]) files[`fishroom/${n}.json`] = J(L[n] || []);
   const h = await boot({ files });
   const c = h.card(), nav = (k) => h.tap(h.$(`nav_${k}`));
-  const fresh = () => { c._appDirty = true; c._render(); return h.root().innerHTML; }; // a draw from scratch, for comparing
+  const fresh = async () => { c._appDirty = true; c._render(); await h.tick(); return h.root().innerHTML; }; // a draw from scratch, for comparing (once the kit has gone over it: kitify and its <style>, as on screen)
   let renders = 0; const r0 = c._render; c._render = function () { renders++; return r0.apply(this, arguments); };
   assert.ok(h.R("[data-open]"), "Tanks shows tank cards");
 
@@ -34,11 +34,11 @@ const J = JSON.stringify;
     assert.strictEqual(h.R("ha-card.app"), tanks0, "the same Tanks page element is put back");
     assert.ok((c._appBackN || 0) > b0, "put back, not drawn again");
     const shown = h.root().innerHTML;
-    assert.strictEqual(fresh(), shown, "what is on screen is exactly what a fresh draw gives");
+    assert.strictEqual((await fresh()), shown, "what is on screen is exactly what a fresh draw gives");
     // and Today comes back the same way
     const tanks1 = h.R("ha-card.app");
     await nav("today"); assert.strictEqual(h.R("ha-card.app"), today0, "Today's page is put back too");
-    assert.strictEqual(fresh(), h.root().innerHTML, "and is a fresh draw");
+    assert.strictEqual((await fresh()), h.root().innerHTML, "and is a fresh draw");
     await nav("tanks"); assert.strictEqual(h.R("ha-card.app"), tanks1, "Tanks again");
     // its buttons work once per tap (the listeners the last draw added came off first)
     renders = 0; await h.tap("#appmenu");
@@ -65,7 +65,7 @@ const J = JSON.stringify;
     await h.tick(80);
     await nav("tanks");
     assert.notStrictEqual(h.R("ha-card.app"), p3, "the tanks changed: drawn again");
-    assert.strictEqual(fresh(), h.root().innerHTML, "and it's what a fresh draw gives");
+    assert.strictEqual((await fresh()), h.root().innerHTML, "and it's what a fresh draw gives");
     console.log("test1240 part 1 ok");
   }
 
@@ -73,10 +73,10 @@ const J = JSON.stringify;
   {
     const st = h.root().firstChild;
     assert.strictEqual(st.nodeName, "STYLE", "the styles come first");
-    for (let i = 0; i < 3; i++) fresh();
+    for (let i = 0; i < 3; i++) (await fresh());
     await nav("today"); await nav("tanks");
     assert.strictEqual(h.root().firstChild, st, "the same <style> after draws from scratch and tab switches");
-    assert.strictEqual([...h.root().childNodes].filter((n) => n.nodeName === "STYLE").length, 1, "only one");
+    assert.strictEqual([...h.root().childNodes].filter((n) => n.nodeName === "STYLE" && !n.hasAttribute("data-appkit")).length, 1, "only one of the card's own (the kit's <style data-appkit> is beside it where the WebView has no adoptedStyleSheets)");
     console.log("test1240 part 2 ok");
   }
 
@@ -92,7 +92,7 @@ const J = JSON.stringify;
     assert.strictEqual(h.R("ha-card.app"), page, "the page under the tank page is still kept (the shrink isn't a change by hand)");
     assert.ok((c._appKept || 0) > k0, "kept");
     assert.ok(!h.R("#appfab").classList.contains("mini"), "and its button is full size, as a fresh draw has it");
-    assert.strictEqual(fresh(), h.root().innerHTML, "exactly a fresh draw");
+    assert.strictEqual((await fresh()), h.root().innerHTML, "exactly a fresh draw");
     await h.tap("#close");
     h.w.scrollY = 0;
     console.log("test1240 part 3 ok");
