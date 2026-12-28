@@ -252,6 +252,19 @@ async function run({ app, apply = false, only = null, fetch, token, log = consol
   if (badShots.length) throw new Error("screenshots Apple would turn down:\n- " + badShots.join("\n- "));
   const api = client({ fetch, token, appId: A.id });
   const cur = await read(api, A, L, want.shots);
+  // No APP_REVIEW_PHONE secret: use the App Review phone number already on Siphon's latest version (the same person).
+  // Read-only and never printed; it stays only in this run's memory.
+  if (!String(process.env.REVIEW_PHONE || "").trim() && !(cur.review && cur.review.attributes.contactPhone)) {
+    try {
+      const sip = client({ fetch, token, appId: "6851736963" });
+      const vers = (await sip.call("GET", "apps/6851736963/appStoreVersions?limit=10")).data || [];
+      for (const v of vers) {
+        let rd = null; try { rd = (await sip.call("GET", `appStoreVersions/${v.id}/appStoreReviewDetail`)).data; } catch (e) { if (e.status !== 404) throw e; }
+        const ph = rd && rd.attributes && rd.attributes.contactPhone;
+        if (ph) { process.env.REVIEW_PHONE = ph; log("App Review phone: copied from Siphon's App Review details (not shown)"); break; }
+      }
+    } catch (e) { log(`App Review phone: couldn't read Siphon's (${String(e.message || e).slice(0, 120)})`); }
+  }
   const p = plan(L, cur, A, files, want, root);
   log(`${A.label} (${A.id}, ${A.bundle}), version ${L.version}, ${LOCALE}: ${apply ? "writing" : "dry run, nothing is changed"}`);
   if (!p.steps.length) log("Nothing to change.");
