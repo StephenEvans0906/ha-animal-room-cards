@@ -209,12 +209,14 @@ const define = (Base) => {
       sr.addEventListener("keydown", (e) => { if (e.key === "Escape" && this._sheet && !e.defaultPrevented) { e.preventDefault(); this._closeSheet(); } });
       box.addEventListener("input", (e) => { this._sliding = true; const b = box.querySelector(".sv b"); if (b) b.textContent = `${e.target.value}%`; });
       // Redraw after a drag: button numbers may have moved meanwhile. Show the chosen level until the light reports it.
-      box.addEventListener("change", (e) => { this._sliding = false; this._want = { v: Number(e.target.value), until: Date.now() + 4000 }; this._requestRender(true); this._executeTap({ action: "perform", service: "light.turn_on", data: { entity_id: this._sheet.light, brightness_pct: Number(e.target.value) }, toast: "Brightness Sent" }); });
+      box.addEventListener("change", (e) => { this._sliding = false; this._want = { v: Number(e.target.value), until: Date.now() + 4000 }; this._requestRender(true); this._executeTap({ action: "perform", service: "light.turn_on", data: { entity_id: this._sheet.light, brightness_pct: Number(e.target.value) }, quiet: true }); });
     }
 
     // Pop-ups: { action: "sheet", sheet: "name" } opens config.sheets.name; { action: "sheet", light: "light.x", name: "Den" } opens a light
     _goTo(t) { return !t ? null : t.startsWith("sheet:") ? { action: "sheet", sheet: t.slice(6) } : t.startsWith("/") ? { action: "navigate", path: t } : /^[a-z_]+\.[a-z0-9_]+$/.test(t) ? { action: "more-info", entity: t } : null; }
     _executeTap(tap) {
+      // quiet: the screen already shows the change (a slider), so only a failure says anything
+      if (tap && tap.quiet) { Promise.resolve().then(() => this._hass.callService(...tap.service.split("."), tap.data)).catch((e) => this._toast(`Failed: ${(e && e.message) || e || "Unknown error"}`)); return; }
       if (tap && tap.action === "navigate" && String(tap.path).startsWith("sheet:")) tap = this._goTo(tap.path);
       if (tap && tap.action === "sheet") {
         this._sheet = tap.light ? { light: tap.light, name: tap.name } : tap.pkg ? { pkg: tap.pkg, list: tap.list, title: "Package" } : tap.sheet === "" ? { title: "Needs You", need: true } : (this._config.sheets || {})[tap.sheet] || null;
