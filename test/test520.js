@@ -70,7 +70,7 @@ const check = (p, where) => p.evaluate((where) => {
       await p.evaluate(() => document.querySelector("fish-room-card").shadowRoot.querySelector("[data-open]").click()); await h.wait(600);
       await toEnd(p); await h.wait(200);
       const c = await check(p, `${tag} tank page`); bad.push(...c.bad);
-      assert.ok(w >= 840 ? !c.hidden : c.hidden, `${tag}: a tank page covers the bar (unfolded: it opens beside the list, the rail stays)`);
+      assert.ok(!c.hidden, `${tag}: a tank page keeps the bar (kit polish, test3540: the tab bar stays under every detail page; unfolded: it opens beside the list, the rail stays)`);
       await h.ctx.close();
     }
     assert.deepStrictEqual(bad, []);

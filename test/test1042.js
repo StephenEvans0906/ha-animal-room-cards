@@ -79,6 +79,6 @@ const run = (a, svc, d) => a.w.IsoApp.local.hass.connection.sendMessagePromise({
   // 7. CSS
   const css = read("apps/isopod/src/isolayout.js");
   check(/\.qb, \.modal button\.link, \.lbtns button[^{]*\{ min-height: 48px/.test(css) && /\.lbtns button \{ min-width: 48px/.test(css), "48 px on the card's quick buttons, links and log row buttons");
-  check(/\[data-page=colonies\] \{ padding-bottom: calc\(var\(--ib, 0px\) \+ 160px\)/.test(css), "room under the Log button for the last tile");
+  check(/\[data-page=colonies\] \{ padding-bottom: max\(calc\(var\(--ib, 0px\) \+ 160px\), var\(--k-toastclear, 0px\)\)/.test(css), "room under the Log button for the last tile");
   done("test1042");
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -13,7 +13,8 @@ rig("test820", { width: 370, height: 860 }, async (open) => {
     await h.R(".tc, .tr").first().click(); await h.until(() => !!document.querySelector("fish-room-card").shadowRoot.querySelector("#ov .tpage"), null, "tank page");
     const ov = await h.box("#ov");
     assert.ok(ov.x === 0 && Math.abs(ov.w - v.width) < 1, `${tag}: the tank page fills the screen (${JSON.stringify(ov)})`);
-    n = await h.nav(); assert.ok(n.cover && n.inert && n.vis === "hidden", `${tag}: the tank page covers the bar`);
+    n = await h.nav(); assert.ok(!n.cover && !n.inert && n.vis !== "hidden", `${tag}: the tab bar stays under the tank page (kit polish, test3540: as in Corkbark and Leaflitter)`);
+    assert.ok(Math.abs(ov.y + ov.h - (n.vh - n.navh)) < 2, `${tag}: the tank page ends above the tab bar (${JSON.stringify(ov)}, ${JSON.stringify(n)})`);
     await h.R("#tpfab").click(); await h.until(() => !!document.querySelector("fish-room-card").shadowRoot.querySelector("#sheetov .modal"), null, "sheet");
     const sh = await h.box("#sheetov .modal");
     assert.ok(Math.abs(sh.b - v.height) < 1, `${tag}: the Log sheet sits on the bottom edge (${JSON.stringify(sh)})`);

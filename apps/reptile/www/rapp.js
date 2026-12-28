@@ -165,6 +165,7 @@
     const low = !!D.querySelector(".overlay"); t.classList.toggle("k-low", low);
     const on = !t.classList.contains("hidden"), r = t.getBoundingClientRect(), st = D.documentElement.style, h = on ? Math.ceil(r.height) + 8 : 0;
     st.setProperty("--toasth", `${h}px`); st.setProperty("--toastlift", `${low ? h : 0}px`);
+    st.setProperty("--k-toastclear", `${on && !low ? Math.max(0, Math.ceil(W.innerHeight - r.top) + 12) : 0}px`); // (a page's end clears the toast above + Log while it shows)
     st.setProperty("--arc-overlay-bottom", `${on ? Math.max(0, Math.ceil(W.innerHeight - r.top) + 8) : 0}px`);
   }
   function toast(msg, undo, act) {
@@ -436,7 +437,7 @@
     else body = wrap(m.active.filter((a) => ui.group === "all" || a.group === ui.group).map(item).join(""));
     // (with the shared kit: the stat strip, the chips, then Your Animals with the List / Photo Cards switch)
     const head = K ? `<div class="k-listhead"><h2 class="k-sect">Your Animals</h2>${K.viewSwitch(view, "Show Animals As").replace(/data-kview=/g, 'data-act="kview" data-kview=')}</div>` : "";
-    return appbar(CFG.appName, acts, false, logo) + `<main>${samplesBar()}${summary}${firstHint()}${chips}${head}${body}${arch}</main><button type="button" class="fab k-fab" data-act="log" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "✏️ Log"}</button>`;
+    return appbar(CFG.appName, acts, false, logo) + `<main>${samplesBar()}${summary}${firstHint()}${chips}${head}${body}${arch}</main>${W.APPKIT && W.APPKIT.fabband ? W.APPKIT.fabband : ""}<button type="button" class="fab k-fab" data-act="log" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "✏️ Log"}</button>`;
   }
   function todayScreen() {
     const m = model;
@@ -468,7 +469,8 @@
     const bulk = (m.bulk || []).length ? `<div class="bulkbar" role="group" aria-label="Done For All Due"><span class="bulklbl" aria-hidden="true">✅ Done For All:</span>${m.bulk.map((g) => `<button type="button" class="qb" data-act="bulk" data-k="${esc(g.key)}" aria-label="${esc(g.label)}: Done For All ${g.rows.length}">${esc(g.label)} (${g.rows.length})</button>`).join("")}</div>` : "";
     const body = !m.active.length ? `<div class="empty"><div class="ei">📅</div><h2>Nothing To Do Yet</h2><p>Feeds, care and freezer reminders show here once you add an animal.</p><button type="button" class="k-btn pri btn acc" data-act="addanimal">➕ Add Your First Animal</button></div>`
       : `${awayHtml(m)}${m.todayRows.length ? `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2">Needs Doing</div>${bulk}${rows}` : `<div class="empty"><div class="ei">✅</div><h2>All Caught Up</h2><p>Nothing is due today.</p>${K ? `<button type="button" class="k-btn pri btn acc" data-act="log">✏️ Log Something</button>` : ""}</div>`}${m.upcoming.length ? `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2">Coming Up This Week</div>${up}` : ""}${BR ? BR.todayHtml() : ""}${pay}${fz ? `<div class="sect${K ? " k-sect" : ""}" role="heading" aria-level="2">Freezer</div>${fz}` : ""}`;
-    return appbar("Today", m.active.length ? `<button type="button" class="tbtn" data-act="log">✏️ Log</button>` : "") + `<main>${samplesBar()}${body}</main>`;
+    // (with the shared kit: + Log floats over Today as on the main list and in Siphon and Leaflitter; the header has Search, as theirs)
+    return appbar("Today", K ? (m.active.length ? `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button>` : "") : m.active.length ? `<button type="button" class="tbtn" data-act="log">✏️ Log</button>` : "") + `<main>${samplesBar()}${body}</main>${K && m.active.length ? `${K.fabband}<button type="button" class="fab k-fab" data-act="log" aria-label="Log Something">${K.fab("Log")}</button>` : ""}`;
   }
   // Away Dates (tests 2105-2109): from the Pet Sitter Sheet's dates. On the trip: I'm Away (the default) or I'm Back;
   // from the Back day, for 3 days: Welcome Back with what came due on the trip (it counts from the Back day, not as late)
@@ -511,7 +513,8 @@
   function logScreen() {
     const list = model.logs.filter((l) => inFilter(l, ui.logFilter)).slice().reverse();
     const shown = list.slice(0, ui.logShow);
-    return appbar("Log", `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button><button type="button" class="tbtn acc" data-act="log">➕ Log</button>`) + `<main><div class="fchips" role="group" aria-label="Show">${FILTERS.map(([k, t]) => `<button type="button" data-act="lfilter" data-f="${k}" aria-pressed="${ui.logFilter === k}">${t}</button>`).join("")}</div>${!model.logs.length ? `<div class="empty"><div class="ei">📓</div><h2>Nothing Logged Yet</h2><p>Feeds, sheds, weights and care you log show here, newest first.</p>${model.active.length ? `<button type="button" class="k-btn pri btn acc" data-act="log">✏️ Log Something</button>` : `<button type="button" class="k-btn pri btn acc" data-act="addanimal">➕ Add Your First Animal</button>`}</div>` : logRows(shown, { empty: "Nothing Logged Of This Kind Yet" })}${list.length > shown.length ? `<button type="button" class="k-btn sec btn wide" data-act="logmore">Show More (${list.length - shown.length})</button>` : ""}</main>`;
+    const K = W.APPKIT; // (with the shared kit: + Log floats over the Log as in the other two apps, no header + beside Search)
+    return appbar("Log", `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button>${K ? "" : `<button type="button" class="tbtn acc" data-act="log">➕ Log</button>`}`) + `<main><div class="fchips" role="group" aria-label="Show">${FILTERS.map(([k, t]) => `<button type="button" data-act="lfilter" data-f="${k}" aria-pressed="${ui.logFilter === k}">${t}</button>`).join("")}</div>${!model.logs.length ? `<div class="empty"><div class="ei">📓</div><h2>Nothing Logged Yet</h2><p>Feeds, sheds, weights and care you log show here, newest first.</p>${model.active.length ? `<button type="button" class="k-btn pri btn acc" data-act="log">✏️ Log Something</button>` : `<button type="button" class="k-btn pri btn acc" data-act="addanimal">➕ Add Your First Animal</button>`}</div>` : logRows(shown, { empty: "Nothing Logged Of This Kind Yet" })}${list.length > shown.length ? `<button type="button" class="k-btn sec btn wide" data-act="logmore">Show More (${list.length - shown.length})</button>` : ""}</main>` + (K && model.active.length ? `${K.fabband}<button type="button" class="fab k-fab" data-act="log" aria-label="Log Something">${K.fab("Log")}</button>` : "");
   }
   // the shared app kit's Money (apps/shared/appkit.js, step 9): ← Month →, In / Spent / Net with the change from last month,
   // Purchase and Sale, the month's Latest (a tap edits the entry), See All Money (every entry, with Edit and Delete), then the
@@ -535,7 +538,7 @@
     const every = ui.moneyAll ? `<div class="sect k-sect" role="heading" aria-level="2">All Money</div>${logRows(all.slice(0, ui.moneyShow))}${all.length > ui.moneyShow ? `<button type="button" class="k-btn sec btn wide" data-act="moneymore">Show More (${all.length - ui.moneyShow})</button>` : ""}` : all.length ? `<button type="button" class="k-more" data-act="moneyall">See All Money ›</button>` : "";
     const nav = MK.nav(ym, model.today).replace(/data-kmonth=/g, 'data-act="kmonth" data-kmonth=');
     const chart = all.length ? `<div class="sect k-sect" role="heading" aria-level="2">${esc(ym.slice(0, 4))}</div>${MK.chart(E, ym, model.today).replace(/data-kmonth=/g, 'data-act="kmonth" data-kmonth=')}<div class="sect k-sect" role="heading" aria-level="2">Breakdown</div>${MK.breakdown(E, ym)}` : "";
-    return appbar("Money", `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button>`) + `<main>${nav}${MK.tiles(E, ym)}${btns}${latest}${every}${chart}</main>`;
+    return appbar("Money", `<button type="button" class="tbtn icon" data-act="search" aria-label="Search">🔍</button>`) + `<main>${nav}${MK.tiles(E, ym)}${btns}${latest}${every}${chart}</main>${model.active.length ? `${K.fabband}<button type="button" class="fab k-fab" data-act="log" aria-label="Log Something">${K.fab("Log")}</button>` : ""}`; // (+ Log on Money too, as the approved draft and the other two apps)
   }
   function moneyScreen() {
     if (W.APPKIT) return moneyKit();
@@ -678,10 +681,32 @@
   function backupScreen() {
     return appbar("Backup & Restore", "", true) + `<main><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Save A Backup</div><p class="muted small">One file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as ${iosApp() ? "iCloud Drive" : "Google Drive"} or email.</p>${photoSizeLine()}<button type="button" class="k-btn pri btn acc wide" data-act="export">⬇️ Save Backup File</button></div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Spreadsheets</div><p class="muted small">CSV files that open in ${iosApp() ? "Numbers or Excel" : "Google Sheets, Excel or Numbers"}. For reading only: restore needs the backup file.</p><div class="chips"><button type="button" class="qb" data-act="csv" data-v="animals">📄 Animals</button><button type="button" class="qb" data-act="csv" data-v="log">📄 Log</button><button type="button" class="qb" data-act="csv" data-v="money">📄 Money</button></div></div>${IM() ? `<div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Add From A File</div><p class="muted small">Another app's spreadsheet (animals, feeds, sheds, weights), a temperature and humidity sensor's CSV, or Hand-Over Records from another keeper. Adds to what's here: nothing is replaced.</p><button type="button" class="k-btn sec btn wide" data-act="addfile">📥 Import A Spreadsheet Or Records</button></div>` : ""}<div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Restore</div><p class="muted small">Replaces everything on this phone with the backup's content.</p><button type="button" class="k-btn sec btn wide" data-act="import">📂 Restore From A File</button></div></main>`;
   }
+  // the animal page's status tiles (the shared kit's .k-tiles, as Siphon's tank page): feeding, then shed, weight, temps,
+  // humidity, the next care item and the next gear, the first four that apply; row: the fact row a tile replaces
+  function kitTiles(a) {
+    const T = model.today, L = { ok: "ok", due: "warn", late: "late" };
+    const inD = (d) => { const n = M.daysBetween(T, d); return n <= 0 ? (n === 0 ? "Due Today" : `${-n}d Late`) : n === 1 ? "Tomorrow" : `In ${n}d`; };
+    const out = [];
+    if (a.feedMode !== "none") {
+      const lf = a.lastFeed, v = a.status === "due" ? "Due Today" : a.status === "late" && a.due ? `${M.daysBetween(a.due, T)}d Late` : a.status === "ok" && a.due ? inD(a.due) : a.status === "blue" ? "In Blue" : a.status === "brum" ? "Paused" : lf ? M.ago(lf.d.date, T) : "Not Yet";
+      out.push({ icon: "food", label: "Feeding", value: esc(v), sub: esc(lf ? `Last ${M.ago(lf.d.date, T)}${lf.d.prey ? ` · ${lf.d.prey}` : ""}` : "No Feeds Logged Yet"), lv: L[a.status] || "", row: "Last Fed" });
+    }
+    if (hasShed(a)) out.push({ icon: "shed", label: "Last Shed", value: esc(a.lastShed ? M.ago(a.lastShed.d.date, T) : "Not Yet"), sub: esc(a.status === "blue" ? "In Blue Now" : a.shedAvg ? `Every ~${a.shedAvg} Days` : a.lastShed ? M.QUALITY[a.lastShed.d.quality] || "" : "Log One To Start"), row: "Last Shed" });
+    if (a.trackWeight) out.push({ icon: "scale", label: "Weight", value: esc(a.lastW ? `${M.fmtG(a.lastW.g)} g` : "Not Yet"), sub: esc(a.lastW ? `${M.g2oz(a.lastW.g)} oz · ${M.ago(a.lastW.date, T)}` : "Not Weighed Yet"), lv: a.growth && a.growth.word === "Down" ? "warn" : "", row: "Weight" });
+    const tt = a.targets.find((t) => /temp/i.test(t.label)) || a.targets[0];
+    if (tt) out.push({ icon: /humid|rh/i.test(tt.label) ? "drop" : "thermo", label: esc(tt.label), value: esc(fmtRange(tt)), sub: esc(a.lastReading ? `Last ${readingText(a.lastReading)}` : "No Reading Yet"), row: tt.label });
+    const c = a.careDue.slice().sort((x, y) => (x.due < y.due ? -1 : 1))[0];
+    if (c) out.push({ icon: "mist", label: esc(c.name), value: esc(inD(c.due)), sub: esc(c.last ? `${c.done} ${M.ago(c.last, T)}` : "Never Logged"), lv: c.isDue ? (c.late > 0 ? "late" : "warn") : "" });
+    const g = a.gearList.filter((x) => x.due).sort((x, y) => (x.due < y.due ? -1 : 1))[0];
+    if (g) out.push({ icon: "wrench", label: "Gear", value: esc(inD(g.due)), sub: esc(g.name), lv: g.isDue ? (g.late > 0 ? "late" : "warn") : "" });
+    return out.slice(0, 4);
+  }
   function animalPage() {
     const a = model.byId[ui.animal];
     if (!a) { ui.animal = null; return null; }
-    const q = (k, i, t) => `<button type="button" data-act="${k === "fed" ? "quickfeed" : "log"}" data-id="${esc(a.id)}" data-kind="${k}"><span class="qi" aria-hidden="true">${i}</span>${t}</button>`;
+    // (with the shared app kit, the quick pills draw its line icons, as Siphon's and Leaflitter's do; the emoji stay without it)
+    const KI = W.APPKIT, KQ = { fed: "food", refuse: "refuse", weight: "scale", shed: "shed", blue: "eye", care: "mist", note: "note", more: "plus" };
+    const q = (k, i, t) => `<button type="button" data-act="${k === "fed" ? "quickfeed" : "log"}" data-id="${esc(a.id)}" data-kind="${k}"><span class="qi" aria-hidden="true">${KI ? KI.icon(k === "reading" ? (i === "💧" ? "drop" : "thermo") : KQ[k] || "plus", 20) : i}</span>${t}</button>`;
     // the quick buttons fit the animal: no feeding buttons when feeding isn't tracked, In Blue for snakes, sheds for
     // snakes and lizards, a humidity reading near the front for amphibians, Weigh only when weights are tracked
     const feeds = a.feedMode !== "none", amph = a.group === "amphibian";
@@ -689,7 +714,7 @@
     // (with the shared app kit, the page is the kit's detail page: the bar, a hero with the photo or emoji, the quick buttons
     // as one row of pills (Add A Photo the last when there's none), underline tabs, facts as kit groups of key / value rows)
     const K = W.APPKIT;
-    const quick = a.archived ? "" : K ? `<div class="qgrid k-pills" role="group" aria-label="Log Something">${qs.map((b) => b.replace('<button type="button"', '<button type="button" class="k-pill"')).join("")}${photos[a.id] ? "" : `<button type="button" class="k-pill" data-act="photo" data-id="${esc(a.id)}"><span class="qi" aria-hidden="true">📷</span>Add A Photo</button>`}</div>`
+    const quick = a.archived ? "" : K ? `<div class="qgrid k-pills" role="group" aria-label="Log Something">${qs.map((b) => b.replace('<button type="button"', '<button type="button" class="k-pill"')).join("")}${photos[a.id] ? "" : `<button type="button" class="k-pill" data-act="photo" data-id="${esc(a.id)}"><span class="qi" aria-hidden="true">${K.icon("camera", 20)}</span>Add A Photo</button>`}</div>`
       : `<div class="qgrid" style="--cols:${qs.length <= 5 ? qs.length : Math.ceil(qs.length / 2)}">${qs.join("")}</div>`;
     const tabs = `<div class="tabs${K ? " k-tabs" : ""}" role="tablist">${[["overview", "Overview"], RS() && ["growth", "Growth"], ["history", "History"], ["photos", "Photos"], ["details", "Details"]].filter(Boolean).map(([k, t]) => `<button type="button" role="tab" aria-selected="${ui.atab === k}" data-act="atab" data-t="${k}">${t}</button>`).join("")}</div>`;
     let body = "";
@@ -708,7 +733,10 @@
       a.targets.forEach((t) => kv.push([t.label, fmtRange(t)]));
       if (a.lastReading) kv.push(["Last Reading", `${readingText(a.lastReading)} · ${M.ago(a.lastReading.date, model.today)}`]);
       else if (a.targets.length) kv.push(["Last Reading", "None Yet"]);
+      // (with the shared app kit: Siphon's 2-up status tiles first, the facts they show left out of the rows under them)
+      if (K) { const tl = kitTiles(a), shown = new Set(tl.map((t) => t.row).filter(Boolean)); body += K.tiles(tl); for (let i = kv.length - 1; i >= 0; i--) if (shown.has(kv[i][0])) kv.splice(i, 1); }
       body += arrivalCard(a);
+      if (K && kv.length) body += `<div class="sect" role="heading" aria-level="2">Enclosure</div>`; // (a heading over the facts, as Siphon's and Leaflitter's)
       body += `<div class="card"><div class="kv">${kv.map(([k, v, note]) => `<span>${esc(k)}</span><span>${esc(v)}${note ? ` <span class="muted small mdlands">· ${esc(note)}</span>` : ""}</span>`).join("")}</div></div>`;
       body += brumHtml(a);
       if (a.course) body += `<div class="trow s-${a.course.dosed ? "ok" : "due"}"><div class="tt"><div class="tn">💊 ${esc(a.course.what)}${a.course.doseMl ? ` · ${a.course.doseMl} mL` : ""}</div><div class="tx">Day ${a.course.day} Of ${a.course.days} · ${a.course.dosed ? "Dose Given Today" : "Dose Due Today"} · ${a.course.done} ${a.course.done === 1 ? "Dose" : "Doses"} So Far</div></div>${a.course.dosed || a.archived ? "" : `<div class="tdo"><button type="button" class="qb acc" data-act="dosegiven" data-id="${esc(a.id)}">Dose Given</button></div>`}</div>`;
@@ -741,7 +769,7 @@
     if (K) body = body.replace(/class="sect"/g, 'class="sect k-sect"');
     return `<div class="apage">${appbar(a.name, (RS() ? `<button type="button" class="tbtn icon" data-act="sharea" data-id="${esc(a.id)}" aria-label="Share ${esc(a.name)}">${W.APPKIT ? "📤" : "📸"}</button>` : "") + (a.archived ? "" : `<button type="button" class="tbtn" data-act="editanimal" data-id="${esc(a.id)}" aria-label="Edit ${esc(a.name)}">✏️</button>`), true)}<main>${K ? (() => { const lv = { ok: "ok", warn: "warn", late: "late" }[statusCls(a)] || "", sub = [a.species, a.morph, a.sex].filter(Boolean).join(" · ");
       return `${photos[a.id] ? `<div class="hero k-hero-ph">${photoHtml(a, true)}</div>` : ""}<div class="k-hero"><span class="k-hero-av" aria-hidden="true">${emoji(a)}</span><div class="k-hero-main"><div class="k-hero-t" aria-hidden="true">${esc(a.name)}</div>${sub ? `<span class="k-hero-sub">${esc(sub)}</span>` : ""}<div class="status ${statusCls(a)} k-hero-st${lv ? ` ${lv}` : ""}"><i class="k-dot${lv ? ` ${lv}` : ""}"></i>${esc(a.archived ? "Archived" : a.statusText)}</div></div></div>`; })()
-      : photos[a.id] ? `<div class="hero">${photoHtml(a, true)}</div>` : `<div class="hero nophoto"><span class="noph" aria-hidden="true">${emoji(a)}</span>${a.archived ? "" : `<button type="button" class="k-btn sec btn" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`}</div>`}${K ? "" : `<div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}`}${forSaleOf(a) ? `<button type="button" class="link fsline" data-act="forsale" data-id="${esc(a.id)}">🏷️ For Sale${forSaleOf(a).price != null ? `: ${esc(M.money(forSaleOf(a).price))}` : ""}</button>` : ""}${quick}${tabs}${body}</main></div>`;
+      : photos[a.id] ? `<div class="hero">${photoHtml(a, true)}</div>` : `<div class="hero nophoto"><span class="noph" aria-hidden="true">${emoji(a)}</span>${a.archived ? "" : `<button type="button" class="k-btn sec btn" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`}</div>`}${K ? "" : `<div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}`}${forSaleOf(a) ? `<button type="button" class="link fsline" data-act="forsale" data-id="${esc(a.id)}">🏷️ For Sale${forSaleOf(a).price != null ? `: ${esc(M.money(forSaleOf(a).price))}` : ""}</button>` : ""}${quick}${tabs}${body}</main>${K && !a.archived ? `${K.fabband || ""}<button type="button" class="fab k-fab" data-act="log" data-id="${esc(a.id)}" data-kind="more" aria-label="Log Something For ${esc(a.name)}">${K.fab("Log")}</button>` : ""}</div>`; // (+ Log on the animal page too, as the approved draft and Siphon's tank page have it: the Log sheet for this animal)
   }
   // New Arrival Checklist on the animal page: the offer (Start Checklist / Dismiss), the steps, or one Done line.
   // A record it can't read never breaks the page: the card is left out.
@@ -1199,7 +1227,7 @@
       (m0, e, t, p, acts) => K.empty({ pic: e, title: t, text: p, acts: acts.replace(/(<button type="button" class="k-btn pri[^>]*>)(➕|✏️|🧾) /, (m1, b, e) => `${b}${K.icon(e === "🧾" ? "receipt" : "plus", 20)}`), cls: "empty" }));
     const next = (K ? K.chips(kEmpty(html), ["fchips", "pick"]).replace(/<span class="cnt">/g, '<span class="cnt k-chip-n">') : html) + nav;
     const app = $("app");
-    if (app.__html !== next) { app.innerHTML = next; app.__html = next; if (K) kitKv(app); }
+    if (app.__html !== next) { app.innerHTML = next; app.__html = next; if (K) kitKv(app); if (K && K.rowIcons && ui.tab === "more" && !ui.animal) K.rowIcons(app); if (K && K.kitify) K.kitify(app); } // (More's rows: the kit's line icons; every heading and button the kit's: the look audit)
     fitNav();
   }
   // the shared app kit's key / value rows (step 10): a card that holds only facts (<div class="card"><div class="kv">, pairs of
@@ -1219,7 +1247,7 @@
   let opener = null;
   // the shared app kit's sheets (apps/shared/appkit.js): Add / Edit An Animal full screen, every other sheet a bottom sheet;
   // the head's title and ×, the last row of buttons a sticky footer (Cancel + the primary pill), chip rows kit chips
-  const FULL_SHEETS = ["animal"];
+  const FULL_SHEETS = ["animal", "search"]; // (Search: the kit's full-height sheet in all three apps)
   function kitSheet(html) {
     const K = W.APPKIT; if (!K) return html;
     let out = K.chips(html, ["fchips", "pick"]).replace(/<span class="cnt">/g, '<span class="cnt k-chip-n">')
@@ -1229,12 +1257,34 @@
     if (i >= 0) out = out.slice(0, i) + '<div class="k-sheet-foot acts' + out.slice(i + '<div class="acts'.length);
     return out;
   }
+  // Add / Edit Animal with the shared kit: Siphon's form sections (Basics, Feeding, More Details), each a card that opens
+  // and closes on its heading; what's open is kept while the app runs (ui.fsec). Every field stays where the save reads it.
+  function kitFormSections(sh) {
+    const K = W.APPKIT; if (!sh || !K || !K.fsect || sh.querySelector("details.k-fsect")) return;
+    ui.fsec = ui.fsec || { basics: true, feeding: true, more: false };
+    const keep = (k, open) => { ui.fsec[k] = open; };
+    const kids = [...sh.children], basics = [], feeding = []; let cur = null, more = null;
+    for (const el of kids) {
+      if (el.matches(".grab, .sh, .k-sheet-head, .err, .acts, .k-sheet-foot, style")) continue;
+      if (el.tagName === "DETAILS" && el.classList.contains("moredet")) { more = el; cur = null; continue; }
+      if (el.tagName === "LABEL" && !cur) cur = basics;
+      if (el.tagName === "LABEL" && /^Feeding\b/.test(el.textContent.trim())) cur = feeding;
+      if (cur && !el.querySelector(".k-btn")) cur.push(el);
+    }
+    if (basics.length + feeding.length < 4) return;
+    K.fsect(basics, { key: "basics", title: "Basics", open: ui.fsec.basics !== false, onToggle: keep });
+    K.fsect(feeding, { key: "feeding", title: "Feeding", open: ui.fsec.feeding !== false, onToggle: keep });
+    if (more) { K.fsect([more], { key: "more", onToggle: keep }); if (ui.fsec.more) more.open = true; }
+  }
   function openSheet(kind, data = {}) {
     const ae = D.activeElement; if (!ui.sheet && ae && ae !== D.body && !$("sheethost").contains(ae)) opener = { el: ae, act: ae.dataset && ae.dataset.act, id: ae.dataset && ae.dataset.id };
     $("app").inert = true;
     ui.sheet = { kind, ...data };
     const html = kitSheet(sheetHtml(ui.sheet)), K = W.APPKIT, full = K && FULL_SHEETS.includes(kind);
     $("sheethost").innerHTML = `<div class="overlay${K ? " k-scrim" : ""}" data-act="sheetbg"><div class="sheet${K ? (full ? " k-full" : " k-sheet") : ""}" role="dialog" aria-modal="true" aria-labelledby="shtitle"><div class="grab${K ? " k-grab" : ""}" aria-hidden="true"></div>${html}</div></div>`;
+    if (K && K.rowIcons && kind === "mainmenu") K.rowIcons($("sheethost")); // (More Options' rows: the kit's line icons, as Siphon's)
+    if (K && K.fsect && kind === "animal") kitFormSections($("sheethost").querySelector(".sheet"));
+    if (K && K.kitify) K.kitify($("sheethost")); // (the look audit: the sheet's headings and buttons the kit's)
     const first = $("sheethost").querySelector("[autofocus]") || $("shtitle"); if (first) first.focus({ preventScroll: true });
     bindSheet();
     // a redraw of the same form (a Kind / Type pick) passes keepInit: what it showed when it first opened still counts

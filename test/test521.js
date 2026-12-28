@@ -44,7 +44,7 @@ try { ({ chromium } = require("playwright")); S = require("../scripts/store-shot
     for (const [w, hgt] of sizes) { await p.setViewportSize({ width: w, height: hgt }); await h.wait(400); ok(await look(`Money ${w}x${hgt}`), w, hgt, true); }
     await p.click("#nav_tanks"); await h.wait(400);
     await p.evaluate(() => document.querySelector("fish-room-card").shadowRoot.querySelector("[data-open]").click()); await h.wait(500);
-    for (const [w, hgt] of sizes) { await p.setViewportSize({ width: w, height: hgt }); await h.wait(400); ok(await look(`a tank page ${w}x${hgt}`), w, hgt, false); }
+    for (const [w, hgt] of sizes) { await p.setViewportSize({ width: w, height: hgt }); await h.wait(400); ok(await look(`a tank page ${w}x${hgt}`), w, hgt, true); } // (the tab bar stays under a tank page: kit polish, test3540)
     console.log("test521 ok");
   } finally { await b.close(); srv.close(); }
   process.exit(0);

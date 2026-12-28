@@ -1,0 +1,759 @@
+[
+ {
+  "key": "page:Leaflitter: Colonies",
+  "title": "Leaflitter: Colonies",
+  "dialog": false,
+  "root": "main",
+  "path": "main",
+  "find": {
+   "btn": [
+    "📈Room Over TimeAll your colonies added  <iso-row iso-more isoch-row>"
+   ],
+   "emoji": [
+    "📈Room Over TimeAll your colon"
+   ],
+   "head": [],
+   "sheet": []
+  },
+  "n": 1
+ },
+ {
+  "key": "sheet:🔍 Search",
+  "title": "🔍 Search",
+  "dialog": true,
+  "root": "main",
+  "path": "main → Search",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 2
+ },
+ {
+  "key": "sheet:Add A Colony",
+  "title": "Add A Colony",
+  "dialog": true,
+  "root": "main",
+  "path": "main → Add A Colony",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 3
+ },
+ {
+  "key": "sheet:Colony Tools",
+  "title": "Colony Tools",
+  "dialog": true,
+  "root": "main",
+  "path": "main → Colony Tools",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 4
+ },
+ {
+  "key": "sheet:Room Over Time",
+  "title": "Room Over Time",
+  "dialog": true,
+  "root": "main",
+  "path": "main → 📈Room Over TimeAll your colonies added up, and sp",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 5
+ },
+ {
+  "key": "sheet:Dairy Cow",
+  "title": "Dairy Cow",
+  "dialog": true,
+  "root": "main",
+  "path": "main → 🌘Dairy Cow~50New",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 6
+ },
+ {
+  "key": "sheet:Powder Orange",
+  "title": "Powder Orange",
+  "dialog": true,
+  "root": "main",
+  "path": "main → 🌿Powder Orange~25New",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 7
+ },
+ {
+  "key": "sheet:Rubber Ducky",
+  "title": "Rubber Ducky",
+  "dialog": true,
+  "root": "main",
+  "path": "main → 🍄Rubber Ducky~24New",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 8
+ },
+ {
+  "key": "page:Today",
+  "title": "Today",
+  "dialog": false,
+  "root": "today",
+  "path": "today",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 9
+ },
+ {
+  "key": "sheet:What Happened?",
+  "title": "What Happened?",
+  "dialog": true,
+  "root": "today",
+  "path": "today → Log Something",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 10
+ },
+ {
+  "key": "page:Log",
+  "title": "Log",
+  "dialog": false,
+  "root": "log",
+  "path": "log",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 11
+ },
+ {
+  "key": "sheet:Add A Photo",
+  "title": "Add A Photo",
+  "dialog": true,
+  "root": "log",
+  "path": "log → Add Photo: Sold Dec 24",
+  "find": {
+   "btn": [
+    "📷 Take Photo <>",
+    "🖼️ Choose From Photos <>",
+    "Cancel <phsrcx>"
+   ],
+   "emoji": [
+    "📷 Take Photo",
+    "🖼️ Choose From Photos"
+   ],
+   "head": [
+    "Add A Photo <>"
+   ],
+   "sheet": [
+    "Add A Photo <div.phsrcsh>"
+   ]
+  },
+  "n": 12
+ },
+ {
+  "key": "page:Money",
+  "title": "Money",
+  "dialog": false,
+  "root": "money",
+  "path": "money",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 13
+ },
+ {
+  "key": "sheet:Purchase",
+  "title": "Purchase",
+  "dialog": true,
+  "root": "money",
+  "path": "money → Purchase",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 14
+ },
+ {
+  "key": "sheet:Sale",
+  "title": "Sale",
+  "dialog": true,
+  "root": "money",
+  "path": "money → Sale Or Trade",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 15
+ },
+ {
+  "key": "sheet:Money",
+  "title": "Money",
+  "dialog": true,
+  "root": "money",
+  "path": "money → See All Money ›",
+  "find": {
+   "btn": [
+    "Period: December 2026. Change Period <mlabel mperbtn>",
+    "January 2026: In $0, Spent $0 <mbar>",
+    "February 2026: In $0, Spent $0 <mbar>",
+    "March 2026: In $0, Spent $0 <mbar>",
+    "April 2026: In $0, Spent $0 <mbar>",
+    "May 2026: In $0, Spent $0 <mbar>",
+    "June 2026: In $0, Spent $0 <mbar>",
+    "July 2026: In $0, Spent $0 <mbar>",
+    "August 2026: In $0, Spent $0 <mbar>",
+    "September 2026: In $0, Spent $0 <mbar>",
+    "October 2026: In $0, Spent $0 <mbar>",
+    "November 2026: In $0, Spent $0 <mbar>",
+    "December 2026: In $35, Spent $12.99 <mbar on>",
+    "Isopods$35—+$351 Sale (10 Sold) · Last D <mrow mrowbtn>",
+    "Supplies—$12.99$13−$12.99−$131 Purchase  <mrow mrowbtn>"
+   ],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 16
+ },
+ {
+  "key": "sheet:Sales Log",
+  "title": "Sales Log",
+  "dialog": true,
+  "root": "money",
+  "path": "money → 🧾Sales LogEvery sale with buyers, the Buyer Book ",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 17
+ },
+ {
+  "key": "sheet:Breeder Money",
+  "title": "Breeder Money",
+  "dialog": true,
+  "root": "money",
+  "path": "money → 🪲Breeder MoneyMoney in and out, profit and averag",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 18
+ },
+ {
+  "key": "page:More",
+  "title": "More",
+  "dialog": false,
+  "root": "more",
+  "path": "more",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 19
+ },
+ {
+  "key": "sheet:Add A Supply",
+  "title": "Add A Supply",
+  "dialog": true,
+  "root": "more",
+  "path": "more → Add Supply",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 20
+ },
+ {
+  "key": "sheet:Species Guide",
+  "title": "Species Guide",
+  "dialog": true,
+  "root": "more",
+  "path": "more → Species GuideCare for popular species and morphs",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 21
+ },
+ {
+  "key": "sheet:🔔 Daily Reminder",
+  "title": "🔔 Daily Reminder",
+  "dialog": true,
+  "root": "more",
+  "path": "more → Daily ReminderOff",
+  "find": {
+   "btn": [
+    "Close <x>",
+    "Turn Reminders On <btn primary>"
+   ],
+   "emoji": [],
+   "head": [
+    "🔔 Daily Reminder <>"
+   ],
+   "sheet": [
+    "🔔 Daily Reminder <div.sheet>"
+   ]
+  },
+  "n": 22
+ },
+ {
+  "key": "sheet:🗓️ Maintenance Days",
+  "title": "🗓️ Maintenance Days",
+  "dialog": true,
+  "root": "more",
+  "path": "more → Maintenance DaysOff",
+  "find": {
+   "btn": [
+    "Close <x>",
+    "Mon <>",
+    "Tue <>",
+    "Wed <>",
+    "Thu <>",
+    "Fri <>",
+    "Sat <>",
+    "Sun <>",
+    "Earlier <>",
+    "Closest <>",
+    "Later <>",
+    "Save <btn primary>"
+   ],
+   "emoji": [],
+   "head": [
+    "🗓️ Maintenance Days <>"
+   ],
+   "sheet": [
+    "🗓️ Maintenance Days <div.sheet>"
+   ]
+  },
+  "n": 23
+ },
+ {
+  "key": "sheet:Pet Sitter Sheet",
+  "title": "Pet Sitter Sheet",
+  "dialog": true,
+  "root": "more",
+  "path": "more → Pet Sitter SheetFeeding days, checks and contacts ",
+  "find": {
+   "btn": [
+    "Close <stx>",
+    "Dairy Cow <stchip>",
+    "Powder Orange <stchip>",
+    "Rubber Ducky <stchip>",
+    "Pick All <stbtn>",
+    "Pick None <stbtn>"
+   ],
+   "emoji": [],
+   "head": [
+    "Pet Sitter Sheet <>",
+    "Dates Away <>",
+    "Include <>",
+    "Contacts <>"
+   ],
+   "sheet": [
+    "Pet Sitter Sheet <div.>"
+   ]
+  },
+  "n": 24
+ },
+ {
+  "key": "sheet:⬇️ Export",
+  "title": "⬇️ Export",
+  "dialog": true,
+  "root": "more",
+  "path": "more → ExportCSV of colonies, log and money, or a full ba",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 25
+ },
+ {
+  "key": "sheet:📱 Phone Data",
+  "title": "📱 Phone Data",
+  "dialog": true,
+  "root": "more",
+  "path": "more → Phone Data3 Colonies · 8 Log Entries",
+  "find": {
+   "btn": [
+    "Close <x>",
+    "💾 Save A Backup File <btn primary>"
+   ],
+   "emoji": [
+    "💾 Save A Backup File"
+   ],
+   "head": [
+    "📱 Phone Data <>"
+   ],
+   "sheet": [
+    "📱 Phone Data <div.sheet>"
+   ]
+  },
+  "n": 26
+ },
+ {
+  "key": "sheet:What's New",
+  "title": "What's New",
+  "dialog": true,
+  "root": "more",
+  "path": "more → What's NewNotes for recent versions",
+  "find": {
+   "btn": [
+    "Close <au_go>"
+   ],
+   "emoji": [],
+   "head": [
+    "What's New <>",
+    "Version 1.0 <>"
+   ],
+   "sheet": [
+    "What's New <div.au_box>"
+   ]
+  },
+  "n": 27
+ },
+ {
+  "key": "sheet:Add Several Bins",
+  "title": "Add Several Bins",
+  "dialog": true,
+  "root": "menu",
+  "path": "menu → Add Several BinsA new species or line in numbered ",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 28
+ },
+ {
+  "key": "sheet:Split Into New Bins",
+  "title": "Split Into New Bins",
+  "dialog": true,
+  "root": "menu",
+  "path": "menu → Split Into New BinsMove part of a colony into one ",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 29
+ },
+ {
+  "key": "sheet:Cull Or Sell Out",
+  "title": "Cull Or Sell Out",
+  "dialog": true,
+  "root": "menu",
+  "path": "menu → Cull Or Sell OutTake some or all out of a colony: ",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 30
+ },
+ {
+  "key": "sheet:Edit Dairy Cow",
+  "title": "Edit Dairy Cow",
+  "dialog": true,
+  "root": "detail",
+  "path": "detail → Edit Dairy Cow",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 31
+ },
+ {
+  "key": "sheet:Dairy Cow · Overview",
+  "title": "Dairy Cow · Overview",
+  "dialog": true,
+  "root": "dtab:0",
+  "path": "dtab:0",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 32
+ },
+ {
+  "key": "sheet:Dairy Cow · Growth",
+  "title": "Dairy Cow · Growth",
+  "dialog": true,
+  "root": "dtab:1",
+  "path": "dtab:1",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 33
+ },
+ {
+  "key": "sheet:Dairy Cow · Log",
+  "title": "Dairy Cow · Log",
+  "dialog": true,
+  "root": "dtab:2",
+  "path": "dtab:2",
+  "find": {
+   "btn": [
+    "Add Photo: Sold Dec 24 <phbtn>",
+    "Edit Dec 24 · Dairy Cow · Sold 10 · $35  <del>"
+   ],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 34
+ },
+ {
+  "key": "sheet:Add A Photo · Log",
+  "title": "Add A Photo · Log",
+  "dialog": true,
+  "root": "dtab:2",
+  "path": "dtab:2 → Add Photo: Sold Dec 24",
+  "find": {
+   "btn": [
+    "📷 Take Photo <>",
+    "🖼️ Choose From Photos <>",
+    "Cancel <phsrcx>"
+   ],
+   "emoji": [
+    "📷 Take Photo",
+    "🖼️ Choose From Photos"
+   ],
+   "head": [
+    "Add A Photo <>"
+   ],
+   "sheet": [
+    "Add A Photo <div.phsrcsh>"
+   ]
+  },
+  "n": 35
+ },
+ {
+  "key": "sheet:Dairy Cow · Photos",
+  "title": "Dairy Cow · Photos",
+  "dialog": true,
+  "root": "dtab:3",
+  "path": "dtab:3",
+  "find": {
+   "btn": [
+    "Add Photo: Dairy Cow <phbtn ptl-b>"
+   ],
+   "emoji": [],
+   "head": [
+    "Dairy Cow · 0 Photos <>"
+   ],
+   "sheet": []
+  },
+  "n": 36
+ },
+ {
+  "key": "sheet:Add A Photo · Photos",
+  "title": "Add A Photo · Photos",
+  "dialog": true,
+  "root": "dtab:3",
+  "path": "dtab:3 → Add Photo: Dairy Cow",
+  "find": {
+   "btn": [
+    "📷 Take Photo <>",
+    "🖼️ Choose From Photos <>",
+    "Cancel <phsrcx>"
+   ],
+   "emoji": [
+    "📷 Take Photo",
+    "🖼️ Choose From Photos"
+   ],
+   "head": [
+    "Add A Photo <>"
+   ],
+   "sheet": [
+    "Add A Photo <div.phsrcsh>"
+   ]
+  },
+  "n": 37
+ },
+ {
+  "key": "sheet:Dairy Cow · Details",
+  "title": "Dairy Cow · Details",
+  "dialog": true,
+  "root": "dtab:4",
+  "path": "dtab:4",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 38
+ },
+ {
+  "key": "sheet:Species Guide · Dairy Cow",
+  "title": "Species Guide · Dairy Cow",
+  "dialog": true,
+  "root": "dtab:4",
+  "path": "dtab:4 → Pick From Guide",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 39
+ },
+ {
+  "key": "sheet:Care Card: Dairy Cow",
+  "title": "Care Card: Dairy Cow",
+  "dialog": true,
+  "root": "dtab:4",
+  "path": "dtab:4 → Edit Care",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 40
+ },
+ {
+  "key": "sheet:Add A Photo · Details",
+  "title": "Add A Photo · Details",
+  "dialog": true,
+  "root": "dtab:4",
+  "path": "dtab:4 → Add Photo: Dairy Cow",
+  "find": {
+   "btn": [
+    "📷 Take Photo <>",
+    "🖼️ Choose From Photos <>",
+    "Cancel <phsrcx>"
+   ],
+   "emoji": [
+    "📷 Take Photo",
+    "🖼️ Choose From Photos"
+   ],
+   "head": [
+    "Add A Photo <>"
+   ],
+   "sheet": [
+    "Add A Photo <div.phsrcsh>"
+   ]
+  },
+  "n": 41
+ },
+ {
+  "key": "sheet:Bin Label",
+  "title": "Bin Label",
+  "dialog": true,
+  "root": "dtab:4",
+  "path": "dtab:4 → Bin Label: Dairy Cow",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 42
+ },
+ {
+  "key": "sheet:Available List",
+  "title": "Available List",
+  "dialog": true,
+  "root": "money",
+  "path": "money → 🧾Sales LogEvery sale with buyers, the Buyer Book  → Available List",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 43
+ },
+ {
+  "key": "sheet:Local Expo",
+  "title": "Local Expo",
+  "dialog": true,
+  "root": "money",
+  "path": "money → 🧾Sales LogEvery sale with buyers, the Buyer Book  → Local Expo1 Entry · 10 Isopods$35",
+  "find": {
+   "btn": [],
+   "emoji": [
+    "⏳ Add To Waitlist"
+   ],
+   "head": [],
+   "sheet": []
+  },
+  "n": 44
+ },
+ {
+  "key": "sheet:Sale: Dairy Cow",
+  "title": "Sale: Dairy Cow",
+  "dialog": true,
+  "root": "money",
+  "path": "money → 🧾Sales LogEvery sale with buyers, the Buyer Book  → Dairy CowDec 24 · 10 Sold · To Local Expo$35",
+  "find": {
+   "btn": [],
+   "emoji": [],
+   "head": [],
+   "sheet": []
+  },
+  "n": 45
+ }
+]

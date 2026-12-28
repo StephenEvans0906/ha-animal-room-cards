@@ -100,7 +100,10 @@
 .k-tab:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -4px; }
 .k-nav .k-badge { position: absolute; top: 6px; left: calc(50% + 8px); box-sizing: border-box; min-width: 18px; height: 18px; margin: 0; padding: 0 5px; border-radius: 9px;
   background: var(--k-late); color: #1a0703; font: 700 11px/18px var(--k-font-body); text-align: center; }
-.k-fab, button.k-fab { position: fixed; right: calc(var(--k-sp4) + var(--ir, 0px)); bottom: calc(var(--k-navbar) + var(--k-sp4) + var(--toastlift, 0px)); }`;
+.k-fab, button.k-fab { position: fixed; right: calc(var(--k-sp4) + var(--ir, 0px)); bottom: calc(var(--k-navbar) + var(--k-sp4) + var(--toastlift, 0px)); }
+/* the band behind + Log (APPKIT.fabband, drawn just before the button): opaque, from the tab bar up to + Log's top edge
+   and a gap, so at rest no row of the page sits under + Log; each page's end padding already clears it when scrolled */
+.k-fabband { position: fixed; left: 0; right: 0; bottom: var(--k-navbar); height: calc(var(--k-fabh) + 2 * var(--k-sp4)); margin: 0; padding: 0; background: var(--k-bg); z-index: var(--k-bandz, 1); }`;
 
 
   // ---------- rows, groups, section headings, chips (step 6): Siphon's row (a 40px round icon, a title and a muted line,
@@ -304,6 +307,7 @@ button.k-stats { cursor: pointer; }
 /* (big text: a second row of tabs, never a row that scrolls sideways or a tab cut at the edge) */
 .k-tabs > button, .k-tabs > [role="tab"] { flex: 1 0 auto; position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: var(--k-tap); min-height: var(--k-tap); margin: 0; padding: 0 var(--k-sp3);
   border: 0; border-radius: 0; background: transparent; color: var(--k-muted); font: 600 15px/1.2 var(--k-font-body); white-space: nowrap; box-shadow: none; cursor: pointer; }
+.k-tabs, div.k-tabs { position: sticky; top: calc(var(--k-barh) + var(--k-it)); z-index: 5; background: var(--k-bg); } /* (they stay under the bar while the page scrolls, as Siphon's always did) */
 .k-tabs > [aria-selected="true"] { color: var(--k-accent); background: transparent; }
 .k-tabs > [aria-selected="true"]::after { content: ""; position: absolute; left: var(--k-sp3); right: var(--k-sp3); bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--k-accent); }
 .k-tabs > button:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -4px; }
@@ -339,7 +343,27 @@ button.k-stats { cursor: pointer; }
 .k-empty-acts > .k-btn, .k-empty-acts > button { width: 100%; margin: 0; }
 .k-empty-acts > .k-btn.text, .k-empty-acts > button.k-btn.text { min-height: var(--k-tap); }`;
 
-  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY + DETAIL + EMPTY;
+  // a long form's sections (Siphon's Add / Edit Tank: Basics, Schedules...): a card per section that opens and closes on
+  // its heading, the chevron on the right. Used where a form has more than about 8 fields; a short form stays flat.
+  const FSECT = `
+details.k-fsect { display: block; box-sizing: border-box; margin: var(--k-sp3) 0 0; padding: 0 var(--k-sp3) var(--k-sp1); background: var(--k-surface); border: 0; border-radius: var(--k-r2); }
+details.k-fsect > summary { display: flex; align-items: center; gap: var(--k-sp2); min-height: 56px; margin: 0; padding: 0; list-style: none; cursor: pointer; font: 600 var(--k-fs-b)/1.3 var(--k-font-body); color: var(--k-ink); }
+details.k-fsect > summary::-webkit-details-marker { display: none; }
+details.k-fsect > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: 0 8px 0 auto; border-right: 2px solid var(--k-muted); border-bottom: 2px solid var(--k-muted); transform: rotate(45deg); transition: transform .15s; }
+details.k-fsect[open] > summary::after { transform: rotate(-135deg); }
+details.k-fsect[open] > summary { border-bottom: 1px solid var(--k-line); margin-bottom: var(--k-sp2); }
+details.k-fsect > summary > * { margin: 0; padding: 0; border: 0; font: inherit; color: inherit; text-transform: none; letter-spacing: 0; }
+details.k-fsect > summary .k-fsect-sub, details.k-fsect > summary > * > span { font-weight: 400; font-size: var(--k-fs-c); color: var(--k-muted); margin-left: 6px; }
+details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; border-radius: 8px; }
+.k-sheet-title:focus, .k-sheet-title:focus-visible, .k-sect:focus, .k-sect:focus-visible { outline: none; box-shadow: none; } /* (a heading the app moves focus to: no ring, as the kit's bar title) */
+.k-btn.k-wrap, button.k-btn.k-wrap { height: auto; min-height: var(--k-tap); white-space: normal; overflow-wrap: anywhere; text-overflow: clip; overflow: visible; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; line-height: 1.3; }
+/* the Pro hero card at the top of More (Siphon's, in all three): a big rounded card, a gold star tile, the name and one line */
+.k-prohero, button.k-prohero, .k-group > .k-prohero { display: flex; align-items: center; gap: 16px; width: 100%; box-sizing: border-box; margin: var(--k-sp2) 0 var(--k-sp3); padding: 16px 12px 16px 16px; min-height: 88px; border: 0; border-radius: 28px; background: linear-gradient(135deg, var(--k-surface-3), var(--k-surface)); color: var(--k-ink); text-align: left; box-shadow: none; }
+.k-prohero .k-row-av, .k-prohero .c { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: #f2b14c; color: #3a2400; }
+.k-prohero .k-row-av svg, .k-prohero .c svg { width: 28px; height: 28px; color: #3a2400; }
+.k-group.k-prohost { background: none; border: 0; overflow: visible; } .k-prohost > .k-prohero { margin: var(--k-sp2) 0 var(--k-sp3); }
+.k-bi { display: inline-flex; align-items: center; margin-right: 6px; vertical-align: -4px; } .k-bi .k-svg { width: 20px; height: 20px; } .k-btn .k-bi, .k-chip .k-bi, .k-pill .k-bi { margin-right: 0; }`;
+  const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY + DETAIL + EMPTY + FSECT;
 
   // ---------- line icons (24 × 24, stroked in currentColor) ----------
   const P = {
@@ -380,6 +404,29 @@ button.k-stats { cursor: pointer; }
     egg: '<path d="M12 3.5c3.6 0 6.5 5.4 6.5 9.6a6.5 6.5 0 0 1-13 0c0-4.2 2.9-9.6 6.5-9.6z"/>',
     box: '<path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9"/>',
     split: '<path d="M12 20v-6M12 14 6 8M12 14l6-6M6 4v4h4M18 4v4h-4"/>',
+    snow: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',
+    bottle: '<path d="M10 3h4v3h-4zM9 6h6l1 3v10.5a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 8 19.5V9z"/><path d="M8 13h8"/>',
+    archive: '<rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 8.5v10a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-10M10 12.5h4"/>',
+    book: '<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/>',
+    clipboard: '<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3"/>',
+    tag: '<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8L21 12l-8.5 8.5z"/><circle cx="8.5" cy="8.5" r="1.5"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+    cloud: '<path d="M7 18.5a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 9a4.5 4.5 0 0 1 .5 9.5z"/>',
+    star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
+    mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    download: '<path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/>',
+    folder: '<path d="M3.5 6.5a1 1 0 0 1 1-1h5l2 2.5h8a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/>',
+    phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+    sparkle: '<path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/><path d="M18.5 16v4M16.5 18h4"/>',
+    scissors: '<circle cx="6.5" cy="7" r="2.5"/><circle cx="6.5" cy="17" r="2.5"/><path d="M8.6 8.5 20 17M8.6 15.5 20 7"/>',
+    calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/>',
+    chart: '<path d="M4 19.5h16M6 15l4-4.5 3.5 3 5-6.5"/>',
+    refuse: '<circle cx="12" cy="12" r="8"/><path d="M6.4 6.4l11.2 11.2"/>',
+    eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    mist: '<path d="M8 10h7v10.5H8zM10 10V7h3v3M13 8.5h3"/><path d="M18.5 5.5h.01M20.5 8h.01M18.5 10.5h.01"/>',
+    bone: '<g transform="rotate(-45 12 12)"><path d="M8 10.5h8M8 13.5h8M8 10.5A2 2 0 1 0 5.5 12a2 2 0 1 0 2.5 1.5M16 10.5a2 2 0 1 1 2.5 1.5 2 2 0 1 1-2.5 1.5"/></g>',
     grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
     list: '<path d="M9 6h11M9 12h11M9 18h11"/><rect x="3.5" y="4.5" width="3" height="3" rx=".8"/><rect x="3.5" y="10.5" width="3" height="3" rx=".8"/><rect x="3.5" y="16.5" width="3" height="3" rx=".8"/>',
   };
@@ -511,9 +558,97 @@ button.k-stats { cursor: pointer; }
 
   // the detail page's hero: { av (photo / emoji / icon html), title, sub, status, lv: ok|warn|late, id (the title's id), tag }
   const hero = ({ av = "", title = "", sub = "", status = "", lv = "", id = "", tag = "h1", attrs = "" }) => `<div class="k-hero"><span class="k-hero-av" aria-hidden="true">${av}</span><div class="k-hero-main"><${tag} class="k-hero-t"${id ? ` id="${id}" tabindex="-1"` : ""}${attrs ? ` ${attrs}` : ""}>${title}</${tag}>${sub ? `<span class="k-hero-sub">${sub}</span>` : ""}${status ? `<span class="k-hero-st${lv ? ` ${lv}` : ""}"><i class="k-dot${lv ? ` ${lv}` : ""}"></i>${status}</span>` : ""}</div></div>`;
+  // the detail page's 2-up status tiles (as Siphon's tank page): [{ icon, label, value, sub, lv: ok|warn|late }], the text
+  // already escaped; the first four, each a label with its line icon, a big value in the due color and a small line
+  const tiles = (list) => { const L = (list || []).filter(Boolean).slice(0, 4); return L.length ? `<div class="k-tiles">${L.map((t) => `<div class="k-tile${t.lv ? ` ${t.lv}` : ""}"><div class="k-tile-l">${t.icon ? icon(t.icon, 18) : ""}${t.label}</div><div class="k-tile-v">${t.value}</div>${t.sub ? `<div class="k-tile-s">${t.sub}</div>` : ""}</div>`).join("")}</div>` : ""; };
   // an empty state: { pic (html: the app icon <img>, an emoji or a line icon), title, text, acts (buttons html), cls }
   const empty = ({ pic = "", title = "", text = "", acts = "", cls = "", tag = "h2", logo = false, after = "" }) => `<div class="k-empty${cls ? ` ${cls}` : ""}">${pic ? `<span class="k-empty-pic${logo ? " k-logo" : ""}" aria-hidden="true">${pic}</span>` : ""}<${tag} class="k-empty-t">${title}</${tag}>${text ? `<p class="k-empty-p">${text}</p>` : ""}${acts ? `<div class="k-empty-acts">${acts}</div>` : ""}${after}</div>`;
   // the + Log button's face: the plus line icon and the word
+  // a More list's or menu sheet's row icons (Corkbark and Leaflitter drew emoji in .k-row-av): the kit's line icons, as
+  // Siphon's (one look). Only these emoji: an item's own avatar (an animal, a colony) is never one of them.
+  const ROW_IC = { "🧊": "snow", "🧴": "bottle", "🥚": "egg", "🗃️": "archive", "🗃": "archive", "📖": "book", "🔦": "bolt", "📋": "clipboard", "🔖": "tag", "🏷️": "tag", "⚙️": "gear", "⚙": "gear", "💾": "cloud", "⭐": "star", "✉️": "mail", "✉": "mail", "🧾": "receipt", "💵": "cash", "🔔": "bell", "🗓️": "today", "🗓": "today", "📅": "today", "⬇️": "download", "⬇": "download", "📂": "folder", "📱": "phone", "🔒": "lock", "✨": "sparkle", "📦": "box", "✂️": "scissors", "✂": "scissors", "🧮": "calc", "▦": "grid", "📈": "chart", "🧪": "flask", "🛒": "receipt" };
+  function rowIcons(root) {
+    if (!root || !root.querySelectorAll) return 0; let n = 0;
+    root.querySelectorAll(".k-row-av").forEach((av) => { if (av.querySelector("svg, img")) return; const t = av.textContent.trim(), k = ROW_IC[t]; if (!k) return; av.innerHTML = `${icon(k, 22)}<span class="k-emo" hidden>${t}</span>`; av.setAttribute("aria-hidden", "true"); n++; }); // (the emoji kept hidden: the row's text reads as before)
+    return n;
+  }
+  // fsect(nodes, { key, title (html), open, onToggle }): the nodes (one run of a form's fields, in order) moved into one
+  // details.k-fsect put where the first one was; a node that is itself a <details> becomes the section (its summary kept)
+  function fsect(nodes, { key = "", title = "", open = true, onToggle } = {}) {
+    nodes = (nodes || []).filter(Boolean); if (!nodes.length || !W.document) return null;
+    let d;
+    if (nodes.length === 1 && nodes[0].tagName === "DETAILS") { d = nodes[0]; d.classList.add("k-fsect"); }
+    else { d = W.document.createElement("details"); d.className = "k-fsect"; d.innerHTML = `<summary>${title}</summary>`; nodes[0].before(d); nodes.forEach((n) => d.appendChild(n)); d.open = !!open; }
+    if (key) d.dataset.ksec = key;
+    if (onToggle) d.addEventListener("toggle", () => onToggle(key, d.open));
+    return d;
+  }
+  // the full look audit (docs/design/ecosystem/audit/): every page, sheet and pop-up in all three apps reads as the kit's.
+  // kitify(root) runs after an app draws (Siphon's card and More screens, Corkbark's page and sheets, Leaflitter's card): a
+  // heading the app drew (.sect, .sbt) gets .k-sect; an app's own button class gets the kit's (chips → .k-chip, primary /
+  // alt → .k-btn pri / sec, links → .k-btn text, a ✕ → .k-x); a button's leading emoji that the kit has a line icon for is
+  // drawn as that icon (the emoji stays in a hidden span, so the button's text reads as before). An item's own emoji (an
+  // animal, a colony) is never one of them. Idempotent.
+  const BTN_IC = Object.assign({}, ROW_IC, { "➕": "plus", "＋": "plus", "✏️": "edit", "✏": "edit", "🗑️": "del", "🗑": "del", "📷": "camera", "📸": "camera", "🖼️": "camera", "🖼": "camera", "🖨️": "print", "🖨": "print", "💞": "health", "❤️": "health", "🔍": "search", "📤": "share", "📝": "note", "🍽️": "food", "🍽": "food", "⚖️": "scale", "⚖": "scale", "💧": "drop", "💦": "mist", "🌡️": "thermo", "🌡": "thermo", "✅": "check", "✔️": "check", "🏷️": "tag", "🩺": "health", "💊": "health", "📊": "chart", "📉": "chart", "🔁": "next", "➡️": "next", "🧹": "leaf", "🌱": "leaf", "🔧": "wrench", "🛠️": "wrench", "📥": "download", "📄": "note", "🗒️": "note", "📆": "today", "⏰": "bell", "📨": "mail", "💰": "cash", "🪙": "cash", "🔎": "search", "⚠️": "warn", "📒": "book", "📣": "bell", "🎁": "box", "🥀": "warn", "☠️": "warn", "☠": "warn", "☀️": "sparkle", "☀": "sparkle", "🔥": "thermo", "🪴": "leaf", "🍂": "leaf", "🥬": "leaf", "🍃": "leaf", "⏳": "today", "⏸️": "today", "⏸": "today" });
+  const EMO_LEAD = /^\s*((?:\p{Extended_Pictographic}|[\u2795\uFF0B\u25A6])\uFE0F?)\s*/u;
+  function kitify(root) {
+    if (!root || !root.querySelectorAll) return 0; let n = 0;
+    const has = (e) => /(^|\s)k-/.test(e.getAttribute("class") || "");
+    // an app's own sheet or dialog (a chart, a sale, the update notice, the photo source): the kit's sheet look
+    const each = (sel, fn) => root.querySelectorAll(sel).forEach((e) => { try { fn(e); } catch (x) { /* one odd element never stops the rest */ } });
+    each(".sheet:not(.k-sheet):not(.k-full), .au_box, .phsrcsh", (d) => { if (!has(d)) { d.classList.add("k-sheet"); n++; } });
+    each('[role="dialog"]:not([class])', (d) => { d.classList.add("k-full"); n++; });
+    // an untitled page or sheet title (an h1 the app drew): the kit's sheet title; other headings: the kit's section heading
+    each("h1:not([class])", (h) => { if (!h.closest(".k-bar, .k-hero, .k-empty, .k-sheet-head, button")) { h.classList.add("k-sheet-title"); n++; } });
+    each("h2:not([class]), h3:not([class]), [role=heading]:not([class])", (h) => { if (!h.closest("summary, button, .k-hero, .k-empty, .k-sheet-head, .k-bar, .k-tile")) { h.classList.add("k-sect"); n++; } });
+    each(".sect, .sbt, .gsect, .sgdh, .brh3, .ptl-h, .ptlh", (h) => { if (!has(h) && !h.closest("summary, button, .k-hero, .k-empty, .k-sheet-head, .k-bar")) { h.classList.add("k-sect"); n++; } });
+    // a sheet's or page's title starts with no emoji (the kit's titles never do; kept hidden so the title reads as before)
+    each(".k-sheet-title, .k-title, .mtitle, .k-sect", (h) => {
+      const t = [...h.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()); if (!t || t !== [...h.childNodes].find((x) => x.nodeType === 3 || x.nodeType === 1)) return;
+      const m = EMO_LEAD.exec(t.textContent); if (!m || !(BTN_IC[m[1]] || BTN_IC[m[1].replace(/\uFE0F/g, "")])) return;
+      const sp = W.document.createElement("span"); sp.className = "k-emo"; sp.hidden = true; sp.textContent = m[0]; t.textContent = t.textContent.slice(m[0].length); h.insertBefore(sp, t); n++;
+    });
+    // the Pro entry on More is the kit's hero card (Siphon's .morepro; Corkbark's and Leaflitter's Pro rows, moved to the top)
+    each('.morepro, [data-act="more:pro"], .k-row[data-app="pro"]', (b) => { if (b.classList.contains("k-prohero")) return; b.classList.add("k-prohero"); const g = b.parentElement; if (g && g.classList.contains("k-group")) { if (g.children.length === 1) g.classList.add("k-prohost"); else { const host = W.document.createElement("div"); host.className = "k-group k-prohost"; const top = g.parentElement.querySelector(":scope > .k-sect, :scope > .sect, :scope > .k-group") || g; top.before(host); host.appendChild(b); } } n++; });
+    root.querySelectorAll("button, a.btn, a.link").forEach((b) => {
+      try {
+      if (b.closest("svg, .k-nav, .k-tabs, .k-pills, .k-toast, #toast, #wcq")) return; // (#wcq: Siphon's two-up water change pick, audit/left-different.md)
+      if (!has(b)) {
+        const c = b.classList, inChips = b.parentElement && b.parentElement.matches(".chips, .pick, .lchips, .fchips, .gchips, .iso-chips, .mchips, .seg, .segs, .mtabs, .msubtabs");
+        if (/^[✕×✖]$/.test(b.textContent.trim())) { c.add("k-x"); b.innerHTML = icon("close"); }
+        else if ([...c].some((x) => /chip$|^grow$|^segb?$/.test(x)) || inChips) {
+          // a chip holds a few words on one line; an option with a second line or a long label is a wrapping kit button
+          const long = b.textContent.trim().length > 22 || [...b.children].some((x) => !x.matches("svg, .k-svg, .k-bi, .k-emo, .k-n, i") && x.textContent.trim());
+          if (long) c.add("k-btn", "sec", "k-wrap"); else c.add("k-chip");
+        }
+        else if (c.contains("link")) c.add("k-btn", "text");
+        else if ((c.contains("primary") || c.contains("btn")) && (c.contains("alt") || c.contains("sec") || c.contains("ghost"))) c.add("k-btn", "sec");
+        else if (c.contains("primary") || c.contains("btn") || c.contains("acc")) c.add("k-btn", "pri");
+        else if (c.contains("fc")) c.add(b.textContent.trim().length > 22 ? "k-wrap" : "k-chip", ...(b.textContent.trim().length > 22 ? ["k-btn", "sec"] : []));
+        else if (c.contains("srt") || c.contains("britem") || c.contains("mrowbtn") || c.contains("fitentry") || c.contains("iso-row")) c.add("k-row");
+        else if (c.contains("phbtn") && c.contains("ptl-b")) c.add("k-btn", "sec");
+        else if (c.contains("phbtn") && !c.contains("addmini") && b.textContent.trim()) c.add("k-btn", "sec");
+        else if ((c.contains("phbtn") && !c.contains("addmini")) || c.contains("del")) c.add("k-ibtn");
+        else if (c.contains("awbtn") && c.contains("p")) c.add("k-btn", "pri");
+        else if (c.contains("awbtn") || c.contains("phsrcx") || (!b.getAttribute("class") && b.textContent.trim().length > 2 && !b.closest(".k-row, .k-group, .k-chips, .k-sheet-head, summary, .k-bar, .k-tabs, .k-month"))) c.add("k-btn", "sec");
+        else if (c.contains("mperbtn")) c.add("k-month-l");
+        else if (c.contains("qb") || c.contains("tbtn") || [...c].some((x) => /^(stbtn|au_go|iso-btn)$/.test(x))) c.add("k-btn", "sec");
+        else if (c.contains("mstep")) c.add("k-ibtn");
+        if (has(b)) n++;
+      }
+      // a leading emoji the kit draws as a line icon (only in the button's first text, never an item's avatar)
+      let t = null; { const wk = W.document.createTreeWalker(b, 4); for (let x = wk.nextNode(); x; x = wk.nextNode()) { if (!x.textContent.trim()) continue; const hid = x.parentElement && x.parentElement.closest("[hidden], .k-bi, svg"); if (hid && b.contains(hid)) continue; t = x; break; } } // (hidden inside the button only: a closed tab's panel still gets its icons)
+      if (t && t.parentElement && t.parentElement.closest(".k-row-av, .k-hero-av, .k-empty-pic")) return; // (an avatar: rowIcons' job, or the item's own emoji)
+      if (!t || b.querySelector(".k-bi")) return;
+      const m = EMO_LEAD.exec(t.textContent); if (!m) return;
+      const k = BTN_IC[m[1]] || BTN_IC[m[1].replace(/\uFE0F/g, "")]; if (!k || !P[k]) return;
+      const sp = W.document.createElement("span"); sp.className = "k-bi"; sp.setAttribute("aria-hidden", "true"); sp.innerHTML = `${icon(k, 20)}<span class="k-emo" hidden>${m[0].replace(/^\s+/, "")}</span>`; // (the emoji and its space: the text reads exactly as before)
+      t.textContent = t.textContent.slice(m[0].length); t.parentNode.insertBefore(sp, t); n++;
+      } catch (e) { /* one odd button never stops the rest */ }
+    });
+    return n;
+  }
+  const fabband = `<div class="k-fabband" aria-hidden="true"></div>`;
   const fab = (word = "Log") => `${icon("plus", 24)}<span class="k-fab-l">${word}</span>`;
 
   // a header's buttons ("🔍", "➕ Animal", "🌱 Add", "⋯"...): round icon-only .k-hbtn (tonal on a main tab), the words kept
@@ -536,6 +671,15 @@ button.k-stats { cursor: pointer; }
     });
   }
 
-  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, hbtns, fitNav, hero, empty, ICONS: P };
-  if (W.document) mount(W.document);
+  // the look audit: anything drawn into the page later (a pop-up a shared script adds, chips filled in after a sheet opened)
+  // gets the same pass; idempotent, so its own changes end the loop
+  function watch(doc) {
+    const node = doc && (doc.documentElement || (doc.host ? doc : null)); // (a document, or a card's shadow root)
+    if (!node || !W.MutationObserver || doc.__kwatch) return; doc.__kwatch = true;
+    let t = 0; const run = () => { t = 0; try { kitify(doc.body || doc); } catch (e) { /* never in the way */ } };
+    new W.MutationObserver(() => { if (!t) t = W.setTimeout(run, 0); }).observe(node, { childList: true, subtree: true });
+    run();
+  }
+  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, fabband, rowIcons, ROW_IC, fsect, kitify, watch, BTN_IC, hbtns, fitNav, hero, empty, tiles, ICONS: P };
+  if (W.document) { mount(W.document); if (W.document.readyState === "loading") W.document.addEventListener("DOMContentLoaded", () => watch(W.document)); else watch(W.document); }
 })();

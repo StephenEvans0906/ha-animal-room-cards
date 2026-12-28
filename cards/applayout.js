@@ -150,7 +150,7 @@
   --t-ink: var(--a-tx); --t-soft: var(--a-mu); --t-accent: var(--a-ac); --t-line: var(--a-line); --t-warn: var(--a-warn); --t-late: var(--a-late); --t-ok: var(--a-ok);
   --primary-text-color: var(--a-tx); --secondary-text-color: var(--a-mu); --card-background-color: var(--a-s1); --divider-color: var(--a-line);
   font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; }
-ha-card.app { background: var(--a-bg); border: 0; border-radius: 0; box-shadow: none; padding: 0 0 calc(var(--navh, 80px) + 96px + var(--ib)); color: var(--a-tx); font-size: var(--fs-b); line-height: 1.45; min-height: 100vh; }
+ha-card.app { background: var(--a-bg); border: 0; border-radius: 0; box-shadow: none; padding: 0 0 max(calc(var(--navh, 80px) + 96px + var(--ib)), var(--k-toastclear, 0px)); color: var(--a-tx); font-size: var(--fs-b); line-height: 1.45; min-height: 100vh; }
 .ic { display: block; flex: none; }
 .ie { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: .35em; }
 button, select, input:not([type=checkbox]):not([type=radio]), summary { min-height: 48px; }
@@ -187,7 +187,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .modal { max-width: none !important; width: 100%; min-height: 100%; align-self: flex-start; /* (not stretched to the window: it grows with its content, so its bottom padding comes after the last button) */ border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: var(--a-bg) !important; padding: 0 var(--sp4) calc(112px + var(--ib)) !important; box-sizing: border-box; }
 .modal > .mhead { position: sticky; top: 0; z-index: 6; background: var(--a-bg); margin: 0 calc(-1 * var(--sp4)) var(--sp2); padding: var(--it) 4px 0 4px; min-height: 64px; gap: 4px; }
 .modal > .mhead > .x { order: -1; }
-.modal > .mhead .mtitle { font-size: var(--fs-t); font-weight: 600; color: var(--a-tx); }
+.modal > .mhead .mtitle { font-size: var(--fs-t); font-weight: 600; color: var(--a-tx); } .modal > .mhead .mtitle.k-title, .modal > .mhead .mtitle.k-sheet-title { color: var(--k-title); } /* (a kit bar's or sheet's title in the accent, as in the other two apps) */
 .overlay.adlg:has(> .modal.small) { background: rgba(0,0,0,.62) !important; align-items: center !important; padding: var(--sp4) !important; }
 .adlg > .modal.small { min-height: 0; max-width: 420px !important; border-radius: var(--r4) !important; background: var(--a-s1) !important; padding: var(--sp5) !important; }
 .adlg > .modal.small > .mhead { position: static; background: none; margin: 0 0 var(--sp2); padding: 0; min-height: 48px; }
@@ -201,7 +201,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .overlay.apptab #close { display: none; }
 .overlay.apptab .modal > .mhead { padding-left: var(--sp4); }
 .overlay.apptab .modal > .mhead.k-bar { min-height: calc(64px + var(--it)); padding-right: calc(8px + var(--ir)); } /* (the shared kit's bar: 64 + the status bar, as on the other tabs) */
-.overlay.apptab .modal { padding-bottom: 104px !important; } /* (the last row scrolls clear of + Add) */
+.overlay.apptab .modal { padding-bottom: max(104px, calc(var(--k-toastclear, 0px) - var(--navh, 80px))) !important; } /* (the last row scrolls clear of + Add) */
 /* Money's rows of tabs never cut a word: at large text they scroll sideways (audit: "Categ…") */
 .msubtabs { overflow-x: auto; scrollbar-width: none; }
 /* Group By (Category / Tank / Item / Who / Platform): separate chips that wrap onto a second row, never one cut at the edge */
@@ -310,7 +310,16 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
   .xfab { padding: 0; width: 56px; } .xfab .xl { display: none; }
   #ov:has(input:focus, textarea:focus, select:focus) ~ .xfab, ha-card.app:has(input:focus, textarea:focus, select:focus) .xfab { display: none; }
 }
-.xfab.tpx { bottom: calc(16px + var(--ib) + var(--toastlift, 0px)); z-index: 999; } /* (a tank page has no bottom bar; over the page, under a sheet that comes after it) */
+.k-fabband { --k-bandz: 994; } .k-fabband.tpx { --k-bandz: 999; } /* (under + Log; a tank page's over the page) */
+#ov:has(input:focus, textarea:focus, select:focus) ~ .k-fabband, ha-card.app:has(input:focus, textarea:focus, select:focus) .k-fabband { display: none; } /* (with + Log, while typing) */
+.xfab.tpx { bottom: calc(max(var(--navh, 80px), var(--ib)) + 16px + var(--toastlift, 0px)); z-index: 999; } /* (above the tab bar, where + Log sits on every tab; over the page, under a sheet that comes after it) */
+.mmodal > .mhead.k-bar > .mhbtns:empty { display: none; } /* (no gap before Money's Search) */
+.amenu-back.k-mback { background: rgba(0,0,0,.62); }
+.amenu.k-msheet, .amenu.k-msheet.up { display: block; top: auto; bottom: 0; left: 0; right: 0; width: 100%; min-width: 0; max-width: 640px; max-height: calc(100% - var(--it) - 8px); margin: 0 auto; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 0 var(--k-sp4) calc(var(--k-sp4) + var(--ib)); border-radius: var(--k-r4) var(--k-r4) 0 0; background: var(--k-surface); box-shadow: 0 -8px 24px rgba(0,0,0,.4); --k-sheet-bg: var(--k-surface); }
+.amenu.k-msheet::before { content: ""; display: block; width: 32px; height: 4px; margin: 10px auto 2px; border-radius: 2px; background: var(--k-muted); opacity: .5; }
+.amenu.k-msheet .k-group { background: var(--k-bg); } .amenu.k-msheet .k-group > * { width: 100%; }
+.amenu.k-msheet .k-row.danger .k-row-t, .amenu.k-msheet .k-row.danger .k-row-av { color: var(--k-late); }
+.amenu.k-msheet .k-row-end { color: var(--k-muted); } .amenu.k-msheet .k-row:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -2px; }
 .amenu.up { top: auto; bottom: calc(var(--navh, 80px) + 80px); right: max(16px, calc(var(--ir) + 16px)); }
 .overlay.apptab .mhbtns #moneybuy, .overlay.apptab .mhbtns #moneysale { display: none; } /* (Money's + Add opens them) */
 /* Tanks */
@@ -440,7 +449,9 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tc .phfill:empty + .noph { display: block; }
 .tc .phfill:not(:empty) + .noph { display: none; }
 /* tank page */
-.tpage { padding: 0 0 calc(88px + var(--ib)) !important; } /* (the end clears the floating + Log: 16px + 56px + 16px) */
+.tpage { padding: 0 0 max(88px, calc(var(--k-toastclear, 0px) - var(--navh, 0px))) !important; } /* (the end clears the floating + Log: 16px + 56px + 16px; the tab bar under the page takes the gesture inset) */
+#ov:has(> .tpage) { bottom: var(--navh, 0px) !important; } /* (the tab bar stays under a tank page, as on the other tabs and in Corkbark and Leaflitter) */
+#ov:has(> .tpage):has(~ .overlay.bsheet) { bottom: 0 !important; } /* (a sheet over the page covers the bar: app.js navCover) */
 .tpbar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 2px; min-height: 64px; padding: var(--it) 4px 0; background: var(--a-bg); }
 .ttabs { position: sticky; top: calc(64px + var(--it)); z-index: 5; background: var(--a-bg); display: flex; padding: 0 8px; border-bottom: 1px solid var(--a-line); margin-top: var(--sp3); flex-wrap: wrap; } /* (big text: a second row of tabs, never one cut at the edge) */
 .ttab { flex: 1 0 auto; min-height: 48px; min-width: 48px; padding: 0 10px; background: none; border: 0; color: var(--a-mu); font: inherit; font-size: var(--fs-l); font-weight: 500; position: relative; cursor: pointer; white-space: nowrap; }
@@ -454,6 +465,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tpage > .phthumb.k-hero-ph { width: auto; margin-bottom: var(--k-sp3); } .tpage > .phthumb.k-hero-ph img.phfg { max-height: none; }
 .tpage > .tpbar + .k-hero, .tpage > .tpbar + .k-hero-ph, .tpage > .tpbar + .k-hero-ph:empty + .k-hero { margin-top: var(--k-sp3); }
 .tpage > .k-pills, .tpage > .k-tabs { margin-left: 0; margin-right: 0; }
+.tpage > .k-tabs ~ .tpanel { padding-top: 0; } /* (the tabs' own 12px gap above the tiles, as Corkbark's and Leaflitter's) */
 .tpanel .quick { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: var(--sp3) -16px 0; padding: 0 16px 2px; scrollbar-width: none; }
 .tpanel .quick .qb { flex: none; white-space: nowrap; width: auto; }
 .tpanel .quick .qbt { white-space: nowrap; }
@@ -507,7 +519,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 
 /* Edit Tank: sections that open and close; a water value, its min and max on one row */
 details.esect { background: var(--a-s1); border-radius: var(--r2); margin-top: var(--sp3); padding: 0 var(--sp3); }
-details.esect > summary { min-height: 56px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: var(--fs-b); list-style: none; cursor: pointer; }
+details.esect > summary { padding: 0; min-height: 56px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: var(--fs-b); list-style: none; cursor: pointer; }
 details.esect > summary::-webkit-details-marker { display: none; }
 details.esect > summary::after { content: ""; width: 9px; height: 9px; margin: 0 8px 0 auto; border-right: 2px solid var(--a-mu); border-bottom: 2px solid var(--a-mu); transform: rotate(45deg); transition: transform .15s; }
 details.esect[open] > summary::after { transform: rotate(-135deg); }
@@ -575,6 +587,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   ha-card.app:has(~ #ov > .tpage) > * { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; }
   ha-card.app:has(~ #ov > .tpage) .tcards, ha-card.app:has(~ #ov > .tpage) .trows { grid-template-columns: 1fr !important; }
   ha-card.app:has(~ #ov > .tpage) > .xfab { display: none; }
+  .k-fabband { display: none; } /* (a wide screen: + Log at the corner, no tab bar under it) */
   #ov:has(> .tpage) { left: calc(var(--navw, 0px) + clamp(300px, 32vw, 400px)) !important; border-left: 1px solid var(--a-line); }
   #ov > .tpage .phthumb.phfill.phhero img.phfg { max-height: min(40vh, 420px); }
 }
@@ -595,10 +608,15 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     ? `<div class="appbar"><span style="flex:1"></span>${actions}</div><div class="lt">${date ? `<div class="d">${esc(date)}</div>` : ""}<h1 id="apptitle" tabindex="-1">${esc(title)}</h1></div>`
     : `<div class="appbar"><h1 id="apptitle" tabindex="-1">${esc(title)}</h1>${actions}</div>`;
   // the one main button (the same place on every page): an icon and its word; it shrinks to the icon while scrolling down
-  const xfab = (id, icon, word, label, cls = "", extra = "") => `<button class="xfab k-fab ${cls}" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon, 24)}<span class="xl" aria-hidden="true">${esc(word)}</span></button>`;
+  const xfab = (id, icon, word, label, cls = "", extra = "") => `${W.APPKIT && W.APPKIT.fabband ? W.APPKIT.fabband.replace('class="k-fabband"', `class="k-fabband${cls ? ` ${cls}` : ""}"`) : ""}<button class="xfab k-fab ${cls}" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon, 24)}<span class="xl" aria-hidden="true">${esc(word)}</span></button>`;
   const ib = (id, icon, label, extra = "") => `<button class="ib" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon)}</button>`;
   // an overflow menu: items [{id, icon, label, attrs, danger}], with an invisible backdrop that closes it
-  const menu = (items) => `<button class="amenu-back" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu" id="amenu" role="menu">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="${x.danger ? "danger" : ""}">${ic(x.icon, 22)}<span>${esc(x.label)}</span></button>`).join("")}</div>`;
+  // with the shared app kit the ⋮ menu is the kit's bottom sheet, as Corkbark's More Options and Leaflitter's Colony Tools:
+  // a scrim (still #menuclose), a handle, the title and ×, the items as one group of rows (line icon, name, chevron); the
+  // same #amenu role="menu" and [role="menuitem"] buttons, so the card's keys, focus and taps work as before
+  const menuK = (items) => { const K = W.APPKIT, money = items.some((x) => x && x.proxy === "moneybuy");
+    return `<button class="amenu-back k-mback" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu k-msheet${money ? " up" : ""}" id="amenu" role="menu" aria-label="${money ? "Purchase Or Sale" : "More Options"}"><div class="k-sheet-head" aria-hidden="true"><div class="k-sheet-title">${money ? "Purchase Or Sale" : "More Options"}</div><button class="k-x" type="button" tabindex="-1" data-kmx="1">${K.icon("close")}</button></div><div class="k-group">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="k-row${x.danger ? " danger" : ""}"><span class="k-row-av" aria-hidden="true">${ic(x.icon, 22)}</span><span class="k-row-main"><span class="k-row-t">${esc(x.label)}</span></span><span class="k-row-end" aria-hidden="true">${K.icon("chev", 20)}</span></button>`).join("")}</div></div>`; };
+  const menu = (items) => W.APPKIT ? menuK(items) : `<button class="amenu-back" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu" id="amenu" role="menu">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="${x.danger ? "danger" : ""}">${ic(x.icon, 22)}<span>${esc(x.label)}</span></button>`).join("")}</div>`;
   const KIND_ICON = { wc: "drop", topoff: "topoff", feed: "food", test: "flask", gear: "wrench", filter: "cycle", dose: "dropper", treat: "pill", quar: "health", trim: "scissors", note: "note", added: "fish", loss: "loss", health: "health", photo: "camera", expense: "receipt", sale: "dollar" };
   const GROUP_SHOW = { Invert: "Invertebrates" };
   // a tank with no photo: its frame shows water tinted by the tank's group, a waterline and a few bubbles (drawn, never a fake photo)
@@ -1219,6 +1237,16 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     // (Money's own button says + Log, as on every tab and in the other two apps; it still offers Purchase or Sale)
     const mf = r.getElementById("moneyadd");
     if (mf && mf.querySelector(".xl") && mf.querySelector(".xl").textContent !== "Log") { mf.querySelector(".xl").textContent = "Log"; mf.setAttribute("aria-label", "Log A Purchase Or Sale"); }
+    // (Search in Money's bar, as Corkbark's and Leaflitter's: it opens Transactions and puts the cursor in its search box)
+    const mbar = r.querySelector(".overlay.apptab .mmodal > .mhead.k-bar");
+    if (mbar && !mbar.querySelector("#kmsearch") && !s.moneyLocked) {
+      const sb = document.createElement("button"); sb.type = "button"; sb.id = "kmsearch"; sb.className = "k-hbtn tonal"; sb.setAttribute("aria-label", "Search Transactions"); sb.innerHTML = K.icon("search");
+      sb.addEventListener("click", () => {
+        const t = r.querySelector('[data-mview="txn"], [data-mview="sales"], [data-mview="buys"]'); if (t && t.getAttribute("aria-selected") !== "true") t.click();
+        setTimeout(() => { const q = card.shadowRoot.getElementById("moneyq"); if (!q) return; try { q.scrollIntoView({ block: "center" }); } catch (e) { /* old WebView */ } q.focus(); }, 80);
+      });
+      mbar.appendChild(sb); // (last: the empty .mhbtns before it takes no room)
+    }
     const m = r.querySelector(".overlay.apptab .modal.mmodal"), per0 = m && m.querySelector(":scope > .mper");
     if (!m || !per0 || m.querySelector(".kmoney") || m.querySelector(".mlock")) return;
     const mm = card._model().money, sales = mm.moneySales || [], spends = mm.moneySpends || [];
@@ -1251,6 +1279,9 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     kitDetail(card, r);
     kitWelcome(card, r);
     kitMoney(card, r, s);
+    r.querySelector("[data-kmx]")?.addEventListener("click", () => r.getElementById("menuclose")?.click());
+    if (W.APPKIT && W.APPKIT.kitify) W.APPKIT.kitify(r); // (the look audit: every heading and button the kit's)
+    if (W.APPKIT && W.APPKIT.watch) W.APPKIT.watch(r); // (and what the card adds later: the photo source, the Photo Timeline) // (the ⋮ sheet's ×: as a tap on its scrim)
     // Tanks' List / Photo Cards switch: kept on this phone, with a toast
     r.querySelectorAll("#tanks [data-kview]").forEach((el) => el.addEventListener("click", () => {
       const v = el.dataset.kview, ok = W.APPKIT.pref(VIEW_KEY, v) != null;

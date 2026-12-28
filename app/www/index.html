@@ -219,7 +219,7 @@
   #probaddr { text-align: center; margin-top: 8px; overflow-wrap: anywhere; }
   /* ---- Redesign B (layout "app", cards/applayout.js): bottom bar, More, snackbar. body.app only. ---- */
   /* the shared app kit's palette (apps/shared/appkit.js; the card's shadow root inherits it) */
-  body.app { --k-bg: #0a181e; --k-surface: #10232a; --k-surface-2: #163038; --k-surface-3: #1d3b45; --k-line: rgba(147,174,181,.16); --k-ink: #e8eef0; --k-muted: #a3bbc1; --k-accent: #5fe0d0; --k-on-accent: #03272b; --k-accent-soft: rgba(95,224,208,.16); --k-title: #e8eef0; --k-warn: #f2b14c; --k-late: #ff8a7a; --k-ok: #5fd39b; --k-font-display: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; --k-display-weight: 600; }
+  body.app { --k-bg: #0a181e; --k-surface: #10232a; --k-surface-2: #163038; --k-surface-3: #1d3b45; --k-line: rgba(147,174,181,.16); --k-ink: #e8eef0; --k-muted: #a3bbc1; --k-accent: #5fe0d0; --k-on-accent: #03272b; --k-accent-soft: rgba(95,224,208,.16); --k-title: var(--k-accent); --k-warn: #f2b14c; --k-late: #ff8a7a; --k-ok: #5fd39b; --k-font-display: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; --k-display-weight: 600; }
   /* the kit's + Log and toast sit above the bar's measured height (app.js navFit: --navh, 0 when it is a rail) */
   body.app { --k-navbar: max(var(--navh, 64px), var(--ib)); }
   body.app { --navh: 64px; --a-bg: #0a181e; --a-s1: #10232a; --a-s2: #163038; --a-tx: #e8eef0; --a-mu: #a3bbc1; --a-ac: #5fe0d0; --a-acc: rgba(95,224,208,.16); --a-on: #03272b; --a-line: rgba(147,174,181,.16); background: var(--a-bg); font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -261,10 +261,10 @@
   /* (the snackbar itself is the shared kit's .k-toast: apps/shared/appkit.js; it starts with its emoji, as in the other two apps) */
   body.app .toast .tico { display: none; }
   /* More: a list of settings screens; each screen shows its own cards */
-  body.app main#dataview { max-width: 640px; padding: 0 0 calc(var(--navh) + 32px + var(--ib)); }
+  body.app main#dataview { max-width: 640px; padding: 0 0 max(calc(var(--navh) + 32px + var(--ib)), var(--k-toastclear, 0px)); } /* (app.js fitToast: the toast's top while it shows) */
   body.app #dataview > header { position: sticky; top: 0; z-index: 5; background: var(--a-bg); margin: 0; min-height: calc(64px + var(--it)); padding: var(--it) 4px 0 16px; gap: 4px; }
   body.app #dataview > header .logo:not(.k-bar-logo), body.app #dataview[data-grp] > header .logo { display: none; }
-  body.app #dataview > header h1 { color: var(--a-tx); font-size: 22px; font-weight: 600; flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+  body.app #dataview > header h1 { color: var(--k-title); font-size: 22px; font-weight: 600; flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
   body.app #moreback { width: 48px; min-width: 48px; height: 48px; padding: 0; margin: 0; border: 0; border-radius: 24px; background: none; color: var(--a-tx); }
   body.app #dataview[data-grp] > header { padding-left: 8px; }
   body.app #dataview > .msg, body.app #dataview > section, body.app #dataview > footer { margin-left: 16px; margin-right: 16px; }
@@ -285,6 +285,7 @@
   #morehome .morepro { display: flex; align-items: center; gap: 16px; width: calc(100% - 32px); margin: 8px 16px 12px; padding: 16px 12px 16px 16px; min-height: 88px; border: 0; border-radius: 28px; background: linear-gradient(135deg, #17414a, #12313a); color: var(--a-tx); text-align: left; justify-content: flex-start; font-weight: 400; }
   #morehome .morepro .c { width: 56px; height: 56px; border-radius: 16px; background: #f2b14c; color: #3a2400; display: grid; place-items: center; flex: none; }
   /* rows, groups and headings: the shared kit's (.k-row / .k-group / .k-sect); only what the kit doesn't say is here */
+  body.app #dataview .k-sheet-title:focus, body.app #dataview h1:focus, body.app #dataview h2:focus, body.app #dataview [tabindex="-1"]:focus { outline: none !important; box-shadow: none !important; } /* (a heading focus moved to: no box) */
   #morehome { padding: 0 16px; } #morehome .morepro { width: 100%; margin: 8px 0 12px; }
   #morehome .k-group .mstudio + .k-row, #morehome .mstudio li + li { border-top: 1px solid var(--k-line); }
   #morehome .mrow:not(.k-row) { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; margin: 0; padding: 8px 12px 8px 20px; border: 0; border-radius: 0; background: none; color: var(--a-tx); text-align: left; justify-content: flex-start; font-weight: 400; }
@@ -296,9 +297,9 @@
   #morehome .pro { font-size: 12px; font-weight: 700; color: #3a2400; background: #f2b14c; border-radius: 8px; padding: 2px 8px; flex: none; }
   #morehome .mgh:not(.k-sect) { margin: 20px 20px 4px; font-size: 14px; font-weight: 600; color: var(--a-mu); }
   #morehome .mstudio { list-style: none; margin: 0; padding: 0; } #morehome li.mrow { box-sizing: border-box; }
-  body.app #dataview #morehome h2.mgh { font-size: 14px; font-weight: 600; margin: 24px 4px 8px; color: var(--k-muted); }
+  body.app #dataview #morehome h2.mgh { font-size: 14px; font-weight: 600; margin: 24px 4px 8px; color: var(--k-title); } /* (headings in the accent, as every kit heading: kit polish) */
   #morehome .msis img.c { width: 40px; height: 40px; border-radius: 12px; padding: 0; background: none; }
-  body.app { --k-sect: var(--k-muted); } /* Siphon's section headings: muted, as before */
+  body.app {  } /* Siphon's section headings: muted, as before */
   #morehome .soon { font-size: 12px; font-weight: 600; color: var(--a-mu); border: 1px solid var(--a-mu); border-radius: 8px; padding: 2px 8px; flex: none; }
   #morehome svg, #appnav svg, #moreback svg { display: block; }
   body.app #tips .sheet, body.app #prosheet .sheet, body.app #probsheet .sheet { background: var(--a-s1); border: 0; border-radius: 28px; }

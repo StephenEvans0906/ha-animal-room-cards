@@ -19,14 +19,14 @@ const assert = require("assert");
       if (m.chip) assert.ok(m.chip.h >= 48 && m.chip.radius === "24px", `${app}: a chip is a 48px pill (${JSON.stringify(m.chip)})`);
       for (const tab of ["more", "log", "today"]) {
         await h.tab(tab);
-        const row = await h.k(".k-group .k-row"), sect = await h.k(".k-sect"), grp = await h.k(".k-group");
+        const row = await h.k(".k-group:not(.k-prohost) .k-row:not(.k-prohero)"), sect = await h.k(".k-sect"), grp = await h.k(".k-group:not(.k-prohost)");
         assert.ok(row && sect && grp, `${app} ${tab}: kit rows in a kit group under a kit heading`);
-        const av = await h.k(".k-group .k-row .k-row-av"), t = await h.k(".k-group .k-row .k-row-t"), sub = await h.k(".k-group .k-row .k-row-sub");
+        const av = await h.k(".k-group:not(.k-prohost) .k-row:not(.k-prohero) .k-row-av"), t = await h.k(".k-group:not(.k-prohost) .k-row:not(.k-prohero) .k-row-t"), sub = await h.k(".k-group:not(.k-prohost) .k-row:not(.k-prohero) .k-row-sub");
         assert.ok(av && t, `${app} ${tab}: a row has its icon and title`);
         m[tab] = { row, sect, grp, av, t, sub };
-        if (tab === "more") m.chev = await h.k(".k-group .k-row .k-chev");
+        if (tab === "more") m.chev = await h.k(".k-group:not(.k-prohost) .k-row:not(.k-prohero) .k-chev");
         if (tab === "log") {
-          m.ibtn = await h.k(".k-group .k-row .k-ibtn");
+          m.ibtn = await h.k(".k-group:not(.k-prohost) .k-row:not(.k-prohero) .k-ibtn");
           assert.ok(m.ibtn && m.ibtn.w === 48 && m.ibtn.h === 48, `${app}: Log's Edit / Delete are 48px quiet round buttons`);
           m.logChip = await h.k(".k-chips .k-chip");
           const heads = await h.page.evaluate(() => window.__deep(".k-sect").filter(window.__vis).map((e) => e.textContent.trim()));

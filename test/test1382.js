@@ -14,7 +14,7 @@ const withGuide = (w) => { const ap = w.document.head.appendChild.bind(w.documen
   await t.click('[data-act="addanimal"]'); await t.sleep(80);
   const det = t.$("details.moredet");
   check(det && !det.open, "More Details starts closed for a new animal");
-  const shown = ["a_name", "a_species"].every((id) => !t.$(`#${id}`).closest("details"));
+  const shown = ["a_name", "a_species"].every((id) => !t.$(`#${id}`).closest("details.moredet")); // (up front: in the Basics section with the kit, never under More Details)
   const hidden = ["a_morph", "a_fz", "a_enc", "a_notes", "a_gear0", "a_qsince"].every((id) => t.$(`#${id}`) && t.$(`#${id}`).closest("details"));
   check(shown && hidden && !t.$('[data-act="picks"]').closest("details") === false, "Name and Species up front; sex, morph, freezer, gear, quarantine and notes under More Details");
   check(t.$(".sheet .acts.stick"), "the Save row is sticky");

@@ -46,12 +46,13 @@
     // (the shared kit's .k-toast: just above + Log; with a sheet, a card popup or the Pet Sitter Sheet open it stays at the
     // very bottom, .k-low, and those end above it)
     const t = $("toast"), sr = card && card.shadowRoot;
-    const low = !$("appsheet").classList.contains("hidden") || document.documentElement.classList.contains("sitter-open") || !!(sr && sr.querySelector('.overlay, [role="dialog"][aria-modal="true"]'));
+    const low = !$("appsheet").classList.contains("hidden") || document.documentElement.classList.contains("sitter-open") || !!(sr && sr.querySelector('.overlay:not(.k-dpage), [role="dialog"][aria-modal="true"]:not(.k-detail)')); // (a colony's page has the tab bar and + Log under it: the toast sits above + Log, as on the list)
     t.classList.toggle("k-low", low);
     const shown = !t.classList.contains("hidden");
     const h = shown ? Math.max(0, Math.ceil(window.innerHeight - t.getBoundingClientRect().top) + 8) : 0;
     const lift = shown && low ? Math.ceil(t.getBoundingClientRect().height) + 8 : 0;
-    for (const el of [card, document.documentElement]) if (el) { el.style.setProperty("--arc-overlay-bottom", `${h}px`); el.style.setProperty("--toastlift", `${lift}px`); }
+    const pad = shown && !low ? h + 4 : 0; // (a page's end clears the toast above + Log while it shows)
+    for (const el of [card, document.documentElement]) if (el) { el.style.setProperty("--arc-overlay-bottom", `${h}px`); el.style.setProperty("--toastlift", `${lift}px`); el.style.setProperty("--k-toastclear", `${pad}px`); }
   }
   // a tap on the message (not its Undo) puts it away
   $("toast").addEventListener("click", (e) => { if (e.target !== $("toastact") && e.target !== $("toastact2")) hideToast(); });
@@ -764,7 +765,9 @@
       marked.forEach((el) => { el.inert = false; }); marked.clear();
       if (dlg) {
         if (!wasOpen) { const ae = sr.activeElement; opener = ae && !dlg.contains(ae) ? keyOf(ae) : opener; }
-        for (let n = dlg; n && n.parentNode; n = n.parentNode) { for (const sib of n.parentNode.children || []) if (sib !== n && sib.tagName !== "STYLE") { sib.inert = true; marked.add(sib); } if (n.parentNode === sr) break; }
+        // (a colony's page keeps the tab bar and its + Log usable under it, as the other two apps' detail pages do)
+        const page = !!dlg.closest(".k-dpage"), keep = (el) => page && el.matches && el.matches(".k-nav, .k-dfab, .k-dband");
+        for (let n = dlg; n && n.parentNode; n = n.parentNode) { for (const sib of n.parentNode.children || []) if (sib !== n && sib.tagName !== "STYLE" && !keep(sib)) { sib.inert = true; marked.add(sib); } if (n.parentNode === sr) break; }
         if (!wasOpen && !dlg.contains(sr.activeElement)) { const t = dlg.querySelector('[tabindex="-1"], h2, button'); if (t && t.focus) try { t.focus({ preventScroll: true }); } catch (e) { /* nothing */ } }
       } else if (wasOpen) {
         const t = (opener && sr.querySelector(opener)) || sr.querySelector("h1"); opener = null;
@@ -780,6 +783,7 @@
     $("host").appendChild(card);
     card.hass = local.hass;
     if (window.APPKIT && card.shadowRoot) window.APPKIT.mount(card.shadowRoot); // (the shared app kit: apps/shared/appkit.js)
+    if (window.APPKIT && window.APPKIT.watch && card.shadowRoot) window.APPKIT.watch(card.shadowRoot); // (the look audit: anything the card adds later is the kit's too)
     fitToast();
     $("boot").classList.add("hidden");
     widgetSoon(); remSoon(); weeklyReset();
