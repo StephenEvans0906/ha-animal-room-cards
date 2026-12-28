@@ -761,6 +761,9 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   function kitDetail(card, r, s, m) {
     const Kt = K(); if (!Kt || m.dataset.kdetail === s.open) return;
     m.dataset.kdetail = s.open; m.classList.add("k-detail");
+    // (R11: the card has already put focus back on the control that had it (a checklist step, the Misted + Fed pill); the
+    // tiles and tabs below move nodes, which drops it, so it goes back once they're done)
+    const fo = r.activeElement;
     const h = m.querySelector(":scope > .mhead");
     if (h) {
       h.classList.add("k-sheet-head", "k-dhead");
@@ -795,6 +798,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     if (foot) { foot.classList.add("k-dfoot"); foot.querySelectorAll(":scope > button").forEach((bt) => bt.classList.add("k-btn", "sec")); }
     kitTiles(Kt, m, b);
     kitTabs(card, s, m);
+    if (fo && fo !== r.activeElement && fo.isConnected && !fo.closest("[hidden]")) { try { fo.focus({ preventScroll: true }); } catch (e) { /* no focus here */ } }
   }
   // the colony page's status tiles (the kit's .k-tiles, as Siphon's tank page and Corkbark's animal page): Misted + Fed,
   // Protein, Calcium (springtails: Litter / Substrate) and Count, read from the card's own Status rows, which stay in the

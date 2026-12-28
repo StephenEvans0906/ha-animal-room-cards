@@ -49,7 +49,7 @@ if (!B.SCRIPTS.includes("apps/isopod/src/isoarrive.js")) B.SCRIPTS.splice(B.SCRI
   await a.click('[data-nac="start"]', 150);
   const rows = a.$$("#nac .nacrow");
   check(rows.length === 7 && rows.every((r) => r.getAttribute("role") === "checkbox" && r.getAttribute("aria-checked") === "false"), "7 checkbox rows, none checked");
-  const css = a.$("#nac").parentNode.innerHTML;
+  const css = a.$$("style").map((x) => x.textContent).join(""); // (R11: anywhere in the page: with the kit the card's sections move into tabs)
   check(/\.nac \.nacrow\{[^}]*min-height:48px/.test(css) && /button\.nacb\{[^}]*min-height:48px/.test(css) && /\.naclink\{[^}]*min-height:48px/.test(css) && /button\.nacdone\{[^}]*min-height:48px/.test(css), "rows, buttons, the link and the done line are 48px targets");
   check(/Day 14 · Jan 7/.test(rows[5].textContent) && /Day 30 · Jan 23/.test(rows[6].textContent) && /Day 7 · Dec 31/.test(rows[4].textContent), "due days from the arrival date");
   check(rows.every((r) => r.querySelector(".nact").textContent.split(/\s+/).every((w) => !/^[a-z]/.test(w))), "step labels Title Case");
