@@ -198,6 +198,7 @@
     fitToast();
     if (APPL) card.style.setProperty("--navh", document.body.style.getPropertyValue("--navh") || "80px");
     $("cardhost").appendChild(card);
+    if (window.APPKIT && window.APPKIT.watch && card.shadowRoot) window.APPKIT.watch(card.shadowRoot); // (the look audit: anything the card adds later is the kit's too)
     card.hass = local.hass;
     if (window.APPKIT && card.shadowRoot) window.APPKIT.mount(card.shadowRoot); // (the shared app kit: apps/shared/appkit.js)
     setTimeout(proFollow, 600); // (Pro ended while the app was closed: asked once the tanks are drawn)

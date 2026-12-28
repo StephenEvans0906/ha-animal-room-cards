@@ -783,6 +783,7 @@
     $("host").appendChild(card);
     card.hass = local.hass;
     if (window.APPKIT && card.shadowRoot) window.APPKIT.mount(card.shadowRoot); // (the shared app kit: apps/shared/appkit.js)
+    if (window.APPKIT && window.APPKIT.watch && card.shadowRoot) window.APPKIT.watch(card.shadowRoot); // (the look audit: anything the card adds later is the kit's too)
     fitToast();
     $("boot").classList.add("hidden");
     widgetSoon(); remSoon(); weeklyReset();

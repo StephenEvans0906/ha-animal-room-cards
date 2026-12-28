@@ -582,12 +582,16 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
   // alt → .k-btn pri / sec, links → .k-btn text, a ✕ → .k-x); a button's leading emoji that the kit has a line icon for is
   // drawn as that icon (the emoji stays in a hidden span, so the button's text reads as before). An item's own emoji (an
   // animal, a colony) is never one of them. Idempotent.
-  const BTN_IC = Object.assign({}, ROW_IC, { "➕": "plus", "＋": "plus", "✏️": "edit", "✏": "edit", "🗑️": "del", "🗑": "del", "📷": "camera", "📸": "camera", "🖼️": "camera", "🖼": "camera", "🖨️": "print", "🖨": "print", "💞": "health", "❤️": "health", "🔍": "search", "📤": "share", "📝": "note", "🍽️": "food", "🍽": "food", "⚖️": "scale", "⚖": "scale", "💧": "drop", "💦": "mist", "🌡️": "thermo", "🌡": "thermo", "✅": "check", "✔️": "check", "🏷️": "tag", "🩺": "health", "💊": "health", "📊": "chart", "📉": "chart", "🔁": "next", "➡️": "next", "🧹": "leaf", "🌱": "leaf", "🔧": "wrench", "🛠️": "wrench", "📥": "download", "📄": "note", "🗒️": "note", "📆": "today", "⏰": "bell", "📨": "mail", "💰": "cash", "🪙": "cash", "🔎": "search", "⚠️": "warn" });
+  const BTN_IC = Object.assign({}, ROW_IC, { "➕": "plus", "＋": "plus", "✏️": "edit", "✏": "edit", "🗑️": "del", "🗑": "del", "📷": "camera", "📸": "camera", "🖼️": "camera", "🖼": "camera", "🖨️": "print", "🖨": "print", "💞": "health", "❤️": "health", "🔍": "search", "📤": "share", "📝": "note", "🍽️": "food", "🍽": "food", "⚖️": "scale", "⚖": "scale", "💧": "drop", "💦": "mist", "🌡️": "thermo", "🌡": "thermo", "✅": "check", "✔️": "check", "🏷️": "tag", "🩺": "health", "💊": "health", "📊": "chart", "📉": "chart", "🔁": "next", "➡️": "next", "🧹": "leaf", "🌱": "leaf", "🔧": "wrench", "🛠️": "wrench", "📥": "download", "📄": "note", "🗒️": "note", "📆": "today", "⏰": "bell", "📨": "mail", "💰": "cash", "🪙": "cash", "🔎": "search", "⚠️": "warn", "📒": "book", "📣": "bell", "🎁": "box", "🥀": "warn", "☠️": "warn", "☠": "warn", "☀️": "sparkle", "☀": "sparkle", "🔥": "thermo", "🪴": "leaf", "🍂": "leaf", "🥬": "leaf", "🍃": "leaf", "⏳": "today", "⏸️": "today", "⏸": "today" });
   const EMO_LEAD = /^\s*((?:\p{Extended_Pictographic}|[\u2795\uFF0B\u25A6])\uFE0F?)\s*/u;
   function kitify(root) {
     if (!root || !root.querySelectorAll) return 0; let n = 0;
     const has = (e) => /(^|\s)k-/.test(e.getAttribute("class") || "");
-    root.querySelectorAll(".sect, .sbt, .gsect").forEach((h) => { if (!has(h) && !h.closest("summary, button, .k-hero, .k-empty, .k-sheet-head, .k-bar")) { h.classList.add("k-sect"); n++; } });
+    // an app's own sheet or dialog (a chart, a sale, the update notice, the photo source): the kit's sheet look
+    root.querySelectorAll(".sheet:not(.k-sheet):not(.k-full), .au_box, .phsrcsh").forEach((d) => { if (!has(d)) { d.classList.add("k-sheet"); n++; } });
+    root.querySelectorAll("h2:not([class]), h3:not([class])").forEach((h) => { if (!h.closest("summary, button, .k-hero, .k-empty, .k-sheet-head, .k-bar, .k-tile")) { h.classList.add("k-sect"); n++; } });
+    root.querySelectorAll('[role="dialog"]:not([class])').forEach((d) => { d.classList.add("k-full"); n++; });
+    root.querySelectorAll(".sect, .sbt, .gsect, .sgdh, .brh3").forEach((h) => { if (!has(h) && !h.closest("summary, button, .k-hero, .k-empty, .k-sheet-head, .k-bar")) { h.classList.add("k-sect"); n++; } });
     // a sheet's or page's title starts with no emoji (the kit's titles never do; kept hidden so the title reads as before)
     root.querySelectorAll(".k-sheet-title, .k-title, .mtitle, .k-sect").forEach((h) => {
       const t = [...h.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()); if (!t || t !== [...h.childNodes].find((x) => x.nodeType === 3 || x.nodeType === 1)) return;
@@ -597,13 +601,18 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     root.querySelectorAll("button, a.btn, a.link").forEach((b) => {
       if (b.closest("svg, .k-nav, .k-tabs, .k-pills")) return;
       if (!has(b)) {
-        const c = b.classList, inChips = b.parentElement && b.parentElement.matches(".chips, .pick, .lchips, .fchips, .gchips, .iso-chips, .mchips, .seg, .segs");
-        if (c.contains("chip") || c.contains("grow") || c.contains("seg") || c.contains("segb") || inChips) c.add("k-chip");
-        else if (c.contains("x") && /^[✕×✖]$/.test(b.textContent.trim())) { c.add("k-x"); b.innerHTML = icon("close"); }
+        const c = b.classList, inChips = b.parentElement && b.parentElement.matches(".chips, .pick, .lchips, .fchips, .gchips, .iso-chips, .mchips, .seg, .segs, .mtabs, .msubtabs");
+        if (/^[✕×✖]$/.test(b.textContent.trim())) { c.add("k-x"); b.innerHTML = icon("close"); }
+        else if ([...c].some((x) => /chip$|^grow$|^segb?$/.test(x)) || inChips) c.add("k-chip");
         else if (c.contains("link")) c.add("k-btn", "text");
         else if ((c.contains("primary") || c.contains("btn")) && (c.contains("alt") || c.contains("sec") || c.contains("ghost"))) c.add("k-btn", "sec");
         else if (c.contains("primary") || c.contains("btn") || c.contains("acc")) c.add("k-btn", "pri");
-        else if (c.contains("qb") || c.contains("tbtn")) c.add("k-btn", "sec");
+        else if (c.contains("srt") || c.contains("britem") || c.contains("mrowbtn")) c.add("k-row");
+        else if (c.contains("awbtn") && c.contains("p")) c.add("k-btn", "pri");
+        else if (c.contains("awbtn") || c.contains("phsrcx") || (!b.getAttribute("class") && b.closest(".k-sheet, .k-full, .k-msheet") && !b.closest(".k-row, .k-group, .k-chips, .k-sheet-head, summary"))) c.add("k-btn", "sec");
+        else if (c.contains("mperbtn")) c.add("k-month-l");
+        else if (c.contains("qb") || c.contains("tbtn") || [...c].some((x) => /^(stbtn|au_go|iso-btn)$/.test(x))) c.add("k-btn", "sec");
+        else if (c.contains("mstep") || c.contains("mthb")) c.add("k-ibtn");
         if (has(b)) n++;
       }
       // a leading emoji the kit draws as a line icon (only in the button's first text, never an item's avatar)
@@ -639,6 +648,15 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     });
   }
 
-  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, fabband, rowIcons, ROW_IC, fsect, kitify, BTN_IC, hbtns, fitNav, hero, empty, tiles, ICONS: P };
-  if (W.document) mount(W.document);
+  // the look audit: anything drawn into the page later (a pop-up a shared script adds, chips filled in after a sheet opened)
+  // gets the same pass; idempotent, so its own changes end the loop
+  function watch(doc) {
+    const node = doc && (doc.documentElement || (doc.host ? doc : null)); // (a document, or a card's shadow root)
+    if (!node || !W.MutationObserver || doc.__kwatch) return; doc.__kwatch = true;
+    let t = 0; const run = () => { t = 0; try { kitify(doc.body || doc); } catch (e) { /* never in the way */ } };
+    new W.MutationObserver(() => { if (!t) t = W.setTimeout(run, 0); }).observe(node, { childList: true, subtree: true });
+    run();
+  }
+  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, fabband, rowIcons, ROW_IC, fsect, kitify, watch, BTN_IC, hbtns, fitNav, hero, empty, tiles, ICONS: P };
+  if (W.document) { mount(W.document); if (W.document.readyState === "loading") W.document.addEventListener("DOMContentLoaded", () => watch(W.document)); else watch(W.document); }
 })();
