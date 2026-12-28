@@ -305,19 +305,25 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const emo = pick("temoji") || "🪲", stat = pick("tstat").replace(/^\P{L}+/u, ""), Bt = B(), cn = Bt ? Bt.countOf(b) : { n: null };
     const due = card._mistDue ? card._mistDue(b) : b.status !== "completed", key = card._binKey ? card._binKey(b) : "";
     const flags = [...t.matchAll(/<div class="tsub">([\s\S]*?)<\/div>/g)].map((m) => m[1].replace(/<[^>]*>/g, "").trim()).filter(Boolean).pop() || "";
-    const due2 = /Overdue/.test(flags) ? "late" : due ? "warn" : "";
-    return { emo, stat: stat || (due ? "Needs Tending" : "Tended"), n: cn.n, due, key, lv: due2, flags };
+    // (R11: every flag the tile shows, as words: a problem ("⚠️ Grain Mites") and mancae ("👶 Dec 20") too; the count is in
+    // the title. A care job due today says "Due Today", as the colony page does)
+    const keep = flags.split(" · ").map((f) => f.trim()).filter((f) => f && !/^About [\d,]+$/.test(f)).map((f) => {
+      const w = f.replace(/^👶\s*/u, "Mancae ").replace(/^(🍤|🦴|🍂)\s*(.*) Due$/u, "$2 Due Today").replace(/[^\p{L}\p{N}:~ ,.()+'/-]/gu, "").trim();
+      return { w, prob: /^⚠️/u.test(f) && !/^⚠️ Can't/u.test(f), late: /Overdue/.test(f), soon: /^(🍤|🦴|🍂)\s*.* Due$/u.test(f) };
+    }).filter((f) => f.w);
+    // the dot: red for a problem or anything overdue, amber for what's due today, green otherwise
+    const due2 = keep.some((f) => f.late || f.prob) ? "late" : due || keep.some((f) => f.soon) ? "warn" : "";
+    const st0 = stat || (due ? "Needs Tending" : "Tended");
+    return { emo, stat: st0, n: cn.n, due, key, lv: due2, flags, sub: [st0, ...keep.map((f) => f.w)].join(" · ") };
   }
   function kRowBin(card, b, ws, we) {
     const x = kBin(card, b, ws, we), ph = x.key ? card._phThumb(x.key, "kph", b.summary) : "";
-    // (the tile's flags that say something is due, waiting or wrong; the count is in the title)
-    const keep = x.flags.split(" · ").map((f) => f.replace(/[^\p{L}\p{N}:~ ,.()+'/-]/gu, "").trim()).filter((f) => /Due|Overdue|Quarantine|Springtails|On Order|No Count|\d+×/.test(f) || /^[A-Z].*:/.test(f));
-    const sub = [x.stat, ...keep].filter(Boolean).join(" · ");
+    const sub = x.sub;
     return `<div class="iso-row k-krow"><button class="nmb k-row k-card" data-open="${esc(b.summary)}"><span class="k-row-av" aria-hidden="true">${x.emo}${ph}</span><span class="k-row-main"><span class="k-row-t">${esc(b.summary)}${x.n != null ? `<span class="k-sz">~${esc(x.n.toLocaleString("en-US"))}</span>` : ""}</span><span class="k-row-sub${x.lv ? ` ${x.lv}` : ""}"><i class="k-dot ${x.lv || "ok"}"></i>${esc(sub)}</span></span><span class="k-chev">${kic("chev", 20)}</span></button>${x.due ? `<button class="go k-ibtn" data-tend="${esc(b.summary)}" aria-label="Misted + Fed: ${esc(b.summary)}">${kic("drop", 20)}</button>` : ""}</div>`;
   }
   function kCardBin(card, b, ws, we) {
     const x = kBin(card, b, ws, we), ph = x.key ? card._phThumb(x.key, "kph", b.summary) : "";
-    return `<button class="k-pcard" data-open="${esc(b.summary)}"><span class="k-pcard-ph" aria-hidden="true">${x.emo}${ph}</span><span class="k-pcard-bd"><span class="k-row-main"><span class="k-row-t">${esc(b.summary)}${x.n != null ? `<span class="k-sz">~${esc(x.n.toLocaleString("en-US"))}</span>` : ""}</span><span class="k-row-sub${x.lv ? ` ${x.lv}` : ""}"><i class="k-dot ${x.lv || "ok"}"></i>${esc(x.stat)}</span></span><span class="k-chev">${kic("chev", 20)}</span></span></button>`;
+    return `<button class="k-pcard" data-open="${esc(b.summary)}"><span class="k-pcard-ph" aria-hidden="true">${x.emo}${ph}</span><span class="k-pcard-bd"><span class="k-row-main"><span class="k-row-t">${esc(b.summary)}${x.n != null ? `<span class="k-sz">~${esc(x.n.toLocaleString("en-US"))}</span>` : ""}</span><span class="k-row-sub${x.lv ? ` ${x.lv}` : ""}"><i class="k-dot ${x.lv || "ok"}"></i>${esc(x.sub)}</span></span><span class="k-chev">${kic("chev", 20)}</span></span></button>`;
   }
   // the list view with the kit: grouped by species, each a heading (its bins and count) over its rows
   function kColonyList(card, list) {
