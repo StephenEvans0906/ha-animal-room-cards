@@ -7,7 +7,14 @@
 # No copy of the key is kept anywhere else. With Play App Signing (the default), a lost upload key can be
 # replaced from Play Console (Setup, App signing, Request upload key reset).
 name: make-upload-key
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "Which app's upload key (each app has its own; never reuse one)"
+        required: true
+        type: choice
+        options: [corkbark, leaflitter, siphon]
 permissions: {}
 jobs:
   key:
@@ -17,18 +24,22 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.SECRETS_TOKEN }}
           REPO: ${{ github.repository }}
+          APP: ${{ inputs.app }}
         run: |
           set -euo pipefail
           if [ -z "$GH_TOKEN" ]; then echo "::error::Add the SECRETS_TOKEN secret first (see the top of make-upload-key.yml)."; exit 1; fi
           if ! LIST=$(gh secret list -R "$REPO" 2>&1); then echo "::error::SECRETS_TOKEN can't read this repo's secrets. It needs access to this repo with Secrets: Read and write."; exit 1; fi
-          if printf '%s\n' "$LIST" | grep -q '^UPLOAD_KEYSTORE_B64'; then echo "::error::An upload key is already saved. Not replacing it."; exit 1; fi
+          # (Siphon's secrets have no prefix; Corkbark's and Leaflitter's are CORKBARK_ / LEAFLITTER_, as roomapps-play.yml reads them)
+          case "$APP" in siphon) P=""; NAME=Siphon; O=Siphon ;; corkbark) P=CORKBARK_; NAME=Corkbark; O="One More Tank Studio" ;; leaflitter) P=LEAFLITTER_; NAME=Leaflitter; O="One More Tank Studio" ;; *) echo "::error::Unknown app $APP"; exit 1 ;; esac
+          if printf '%s\n' "$LIST" | grep -q "^${P}UPLOAD_KEYSTORE_B64"; then echo "::error::$NAME's upload key is already saved. Not replacing it."; exit 1; fi
           TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
           PW=$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 32)
           echo "::add-mask::$PW"
           keytool -genkeypair -keystore "$TMP/upload.jks" -storetype PKCS12 -alias upload -keyalg RSA -keysize 4096 \
-            -validity 10000 -storepass "$PW" -keypass "$PW" -dname "CN=Siphon Upload, O=Siphon" >/dev/null 2>&1
-          base64 < "$TMP/upload.jks" | tr -d '\n' | gh secret set UPLOAD_KEYSTORE_B64 -R "$REPO"
-          printf '%s' "$PW" | gh secret set UPLOAD_KEYSTORE_PASSWORD -R "$REPO"
-          printf 'upload' | gh secret set UPLOAD_KEY_ALIAS -R "$REPO"
-          gh secret list -R "$REPO" | grep -c '^UPLOAD_KEY' | grep -qx 3 || { echo "::error::The secrets didn't all save."; exit 1; }
-          echo "Done: the upload key is saved. Now delete the SECRETS_TOKEN token on GitHub, then run Actions -> play."
+            -validity 10000 -storepass "$PW" -keypass "$PW" -dname "CN=$NAME Upload, O=$O" >/dev/null 2>&1
+          base64 < "$TMP/upload.jks" | tr -d '\n' | gh secret set "${P}UPLOAD_KEYSTORE_B64" -R "$REPO"
+          printf '%s' "$PW" | gh secret set "${P}UPLOAD_KEYSTORE_PASSWORD" -R "$REPO"
+          printf 'upload' | gh secret set "${P}UPLOAD_KEY_ALIAS" -R "$REPO"
+          WANT=3; if [ -n "$P" ]; then printf '%s' "$PW" | gh secret set "${P}UPLOAD_KEY_PASSWORD" -R "$REPO"; WANT=4; fi # (PKCS12: the key's password is the store's)
+          gh secret list -R "$REPO" | grep -c "^${P}UPLOAD_KEY" | grep -qx "$WANT" || { echo "::error::The secrets didn't all save."; exit 1; }
+          echo "Done: $NAME's upload key is saved. Make the other app's too, then delete the SECRETS_TOKEN token on GitHub."
