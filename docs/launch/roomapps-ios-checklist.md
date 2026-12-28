@@ -79,6 +79,9 @@ Until `claude/roomapps-ios` is merged, Claude starts these on that branch (Codem
 Before step 37, Claude fixes what the kits list under "Before Submitting" in its report (store words on iPhone).
 
 ## TODO: The Two Apps' App Store Ids (Cross-Links On iPhone)
+Recorded Dec 28 2026 (App Store Connect records created by Stephen; App IDs, widget IDs and App Groups registered):
+**Corkbark 6853262620** (`https://apps.apple.com/app/id6853262620`), **Leaflitter 6853262657** (`https://apps.apple.com/app/id6853262657`).
+TestFlight uploads find the app by bundle ID, so they need nothing more. Turn the cross-links and `site/app-versions.json` `ios.id` on only when each app is live on the App Store (a link before then opens a dead page).
 The store words on iPhone are fixed (`claude/ios-words`, test3530-3534): both apps name the App Store, not Google Play, and
 Siphon's row opens its App Store page (`https://apps.apple.com/app/id6851736963`). Corkbark and Leaflitter have no App Store
 ids yet, so on an iPhone each app's row for the other stays **Coming Soon** with no link.
