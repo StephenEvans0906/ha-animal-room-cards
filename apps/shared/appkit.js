@@ -355,6 +355,7 @@ details.k-fsect[open] > summary { border-bottom: 1px solid var(--k-line); margin
 details.k-fsect > summary > * { margin: 0; padding: 0; border: 0; font: inherit; color: inherit; text-transform: none; letter-spacing: 0; }
 details.k-fsect > summary .k-fsect-sub, details.k-fsect > summary > * > span { font-weight: 400; font-size: var(--k-fs-c); color: var(--k-muted); margin-left: 6px; }
 details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; border-radius: 8px; }
+.k-sheet-title:focus, .k-sheet-title:focus-visible, .k-sect:focus, .k-sect:focus-visible { outline: none; box-shadow: none; } /* (a heading the app moves focus to: no ring, as the kit's bar title) */
 .k-bi { display: inline-flex; align-items: center; margin-right: 6px; vertical-align: -4px; } .k-bi .k-svg { width: 20px; height: 20px; } .k-btn .k-bi, .k-chip .k-bi, .k-pill .k-bi { margin-right: 0; }`;
   const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY + DETAIL + EMPTY + FSECT;
 

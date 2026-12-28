@@ -12,7 +12,7 @@ const DIR = __dirname, TMP = fs.mkdtempSync(path.join(os.tmpdir(), "audit-"));
 const APPS = R.APPS, NAMES = { siphon: "Siphon", corkbark: "Corkbark", leaflitter: "Leaflitter" };
 // a screen's job, from its title (the first match wins); a job no other app has is listed alone
 const GROUPS = [
-  ["main", "Main List", /^(Siphon|Corkbark|Leaflitter|Tanks|Animals|Colonies)$/], ["today", "Today", /^Today$/], ["log", "Log", /^Log$/], ["money", "Money", /^Money$/], ["more", "More", /^More$/],
+  ["main", "Main List", /^(Siphon|Corkbark|Leaflitter|Tanks|Animals|Colonies)(: \w+)?$/], ["today", "Today", /^Today$/], ["log", "Log", /^Log$/], ["money", "Money", /^Money$/], ["more", "More", /^More$/],
   ["menu", "The ⋮ Sheet", /^(More Options|Colony Tools)$/], ["search", "Search", /^Search/], ["add", "Add Sheet", /^Add (A Tank|An Animal|A Colony)$/],
   ["edit", "Edit Sheet", /^Edit (?!.*·)(?!Entry)/], ["logsheet", "The Log Sheet", /^(What Happened\?|Log For |Log Something)/], ["editlog", "Edit A Log Entry", /^Edit .*·|^Edit Entry/],
   ["purchase", "Log A Purchase", /Purchase$/], ["sale", "Log A Sale", /Sale( Or Trade)?$/], ["guide", "Species / Care Guide", /Guide$/], ["supplies", "Supplies", /^Supplies/],
@@ -20,7 +20,7 @@ const GROUPS = [
   ["maint", "Maintenance Days", /Maintenance/], ["whatsnew", "What's New", /What's New/], ["export", "Export", /^Export/], ["settings", "Settings", /^Settings$/],
   ["pro", "Pro", /Pro\b/], ["photo", "Add A Photo", /Photo/], ["calc", "Calculators", /Calculator/], ["away", "Away Dates", /Away/], ["sales", "Sales Log", /Sales Log/],
 ];
-const groupOf = (t) => (GROUPS.find(([, , re]) => re.test(t)) || [null])[0];
+const groupOf = (t0) => { const t = String(t0).replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, ""); return (GROUPS.find(([, , re]) => re.test(t)) || [null])[0]; };
 // the taps of a crawled screen: its root, then each tap's words ("root → first → second"; a tap's words may hold " → ")
 function stepsOf(it, all) {
   const rest = it.path === it.root ? "" : it.path.slice(it.root.length + 3);
