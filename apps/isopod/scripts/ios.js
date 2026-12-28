@@ -43,7 +43,10 @@ if (!pl.includes("<key>ITSAppUsesNonExemptEncryption</key>")) throw new Error("I
 fs.writeFileSync(plist, pl);
 // iPhone only, like Siphon (an iPad build would need iPad screenshots and an iPad check): app and widget
 const pbx = path.join(here, "ios", "App", "App.xcodeproj", "project.pbxproj");
-fs.writeFileSync(pbx, fs.readFileSync(pbx, "utf8").replace(/TARGETED_DEVICE_FAMILY = "1,2";/g, "TARGETED_DEVICE_FAMILY = 1;"));
+const px = fs.readFileSync(pbx, "utf8").replace(/TARGETED_DEVICE_FAMILY = "1,2";/g, "TARGETED_DEVICE_FAMILY = 1;");
+// (R11: checked, so a template that writes it another way stops the build instead of quietly making an iPad app too)
+if (!/TARGETED_DEVICE_FAMILY = 1;/.test(px) || /TARGETED_DEVICE_FAMILY = (?!1;)/.test(px)) throw new Error("project.pbxproj: could not make the app iPhone only (TARGETED_DEVICE_FAMILY)");
+fs.writeFileSync(pbx, px);
 // an iPhone build never has the owner-only Home Assistant link (Siphon's iPhone build strips it the same way)
 fs.rmSync(path.join(here, "www", "link.js"), { force: true });
 run("npx cap sync ios");

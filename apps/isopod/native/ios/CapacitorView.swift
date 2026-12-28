@@ -1,5 +1,6 @@
 import Capacitor
 import SwiftUI
+import WebKit
 import WidgetKit
 
 // The Isopod app's page (replaces the template's CapacitorView.swift; scripts/ios.js copies it in). Registers the app's
@@ -22,6 +23,39 @@ public final class IsoViewController: CAPBridgeViewController {
         webView?.backgroundColor = IsoViewController.background
         webView?.scrollView.backgroundColor = IsoViewController.background
         webView?.scrollView.contentInsetAdjustmentBehavior = .never
+        // (R11: the text size chosen in Settings reaches the page, as Siphon's does: on each load and whenever it changes)
+        loading = webView?.observe(\.isLoading) { [weak self] w, _ in
+            DispatchQueue.main.async { if !w.isLoading { self?.tellPage() } }
+        }
+        NotificationCenter.default.addObserver(self, selector: #selector(tellPage), name: UIContentSizeCategory.didChangeNotification, object: nil)
+    }
+
+    private var loading: NSKeyValueObservation?
+    private var told = ""
+
+    @objc private func tellPage() {
+        guard let w = webView else { return }
+        let js = "(function(){var put=function(){var d=document.documentElement;if(!d)return false;d.style.webkitTextSizeAdjust='\(textPercent())%';window.dispatchEvent(new Event('resize'));return true;};if(!put())document.addEventListener('DOMContentLoaded',put,{once:true});})();"
+        let key = js + (w.isLoading ? "" : w.url?.absoluteString ?? "")
+        if key == told { return }
+        told = key
+        w.evaluateJavaScript(js)
+    }
+
+    /// Settings › Accessibility › Text Size, as the share of the usual size the page's text gets (Android's WebView does the
+    /// same with its own setting). The largest sizes stop at 150%, where the layouts still hold (Siphon's steps).
+    private func textPercent() -> Int {
+        switch traitCollection.preferredContentSizeCategory {
+        case .extraSmall: return 88
+        case .small: return 92
+        case .medium: return 96
+        case .extraLarge: return 110
+        case .extraExtraLarge: return 120
+        case .extraExtraExtraLarge: return 130
+        case .accessibilityMedium: return 140
+        case .accessibilityLarge, .accessibilityExtraLarge, .accessibilityExtraExtraLarge, .accessibilityExtraExtraExtraLarge: return 150
+        default: return 100
+        }
     }
 }
 

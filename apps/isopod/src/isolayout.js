@@ -61,9 +61,9 @@
 /* Leaflitter's palette, from its icon (leaf-litter brown #4a3020 → #140b06, slate-gray isopod, leaf green #b9eaa0): the app only; the dashboard keeps Isopod Grove's.
    Leaf green is the accent (14:1 on the background, dark text on it 12:1); warm amber marks what's due. */
 :host { display: block; --w-bg1: #140b06; --w-moss: #3a2818; --w-leaf: #b9eaa0; --w-gold: #b9eaa0; --t-accent: #b9eaa0; --w-terra: #e3a857; --iso-line: #4a3423; --iso-card: #2e1f14; --iso-card2: #22160d; --iso-amber: #e3a857; }
-.iso-app { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: calc(var(--it, 0px) + 60px) calc(16px + var(--ir, 0px)) max(calc(var(--ib, 0px) + 88px), var(--k-toastclear, 0px)) calc(16px + var(--il, 0px)); /* (16 from the edges: the shared kit's page margin) */ background: radial-gradient(ellipse 120% 70% at top left, #4a3020 0%, #24150c 50%, #140b06 100%) fixed, #140b06; color: var(--w-ink); }
+.iso-app { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: calc(var(--it, 0px) + 66px) calc(16px + var(--ir, 0px)) max(calc(var(--ib, 0px) + 88px), var(--k-toastclear, 0px)) calc(16px + var(--il, 0px)); /* (16 from the edges: the shared kit's page margin) */ background: radial-gradient(ellipse 120% 70% at top left, #4a3020 0%, #24150c 50%, #140b06 100%) fixed, #140b06; color: var(--w-ink); }
 .iso-wrap { max-width: 760px; margin: 0 auto; padding-top: 10px; }
-.iso-wrap > .k-empty:first-child { margin-top: calc(var(--k-sp3) - 6px); } /* (the page's own top (10) and the bar's shadow edge: 12 under the bar, as the empty state sits in every app) */
+.iso-wrap > .k-empty:first-child { margin-top: 0; } /* (R11: the page starts 12 under the bar (64), as in every app: 66 + the wrap's 10) */
 .iso-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 6px; padding: calc(var(--it, 0px) + 6px) calc(10px + var(--ir, 0px)) 6px calc(16px + var(--il, 0px)); background: #140b06; box-shadow: 0 6px 14px -6px rgba(0,0,0,.65); }
 /* a soft shadow, not a hard line: content scrolls under the bar without a seam (Stephen, Dec 27) */
 .iso-bar .iso-logo { width: 36px; height: 36px; border-radius: 10px; flex: 0 0 auto; box-shadow: 0 1px 6px rgba(0,0,0,.5); }
@@ -119,7 +119,7 @@
 .iso-row .nm { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .iso-row .nm small, .iso-row .nmb small { display: block; color: var(--w-soft); font-size: .88em; }
 .iso-row .go, .iso-btn { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--iso-line); background: rgba(74,48,32,.55); color: var(--w-parch); font: inherit; font-weight: 600; cursor: pointer; flex: 0 0 auto; }
-.iso-btn.gold { background: var(--w-gold); color: #13240c; border-color: var(--w-gold); font-weight: 800; }
+.iso-btn.gold { background: var(--w-gold); color: #13240c; border-color: var(--w-gold); font-weight: 600; } /* (R11: the kit's weight) */
 .iso-row button.nmb { flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 0; cursor: pointer; min-height: 44px; }
 .iso-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
 .iso-btn.wide { width: 100%; }
@@ -150,7 +150,7 @@
 .k-krow > .go.k-ibtn { position: absolute; right: 44px; top: 12px; color: var(--k-accent); } .k-krow:has(> .go) > .k-row .k-row-main { padding-right: 44px; }
 .k-row-av, .k-pcard-ph { position: relative; } .k-row-av .kph, .k-pcard-ph .kph { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; } .kph img, .kph canvas { width: 100%; height: 100%; object-fit: cover; display: block; } .k-row-av .kph, .k-pcard-ph .kph, .kph img { border-radius: 0 !important; margin: 0 !important; max-width: none !important; max-height: none !important; }
 .iso-group > .k-sect small { margin-left: var(--k-sp2); font: 400 var(--k-fs-c) var(--k-font-body); color: var(--k-muted); }
-.iso-sup { margin-bottom: 8px; } .iso-wrap.iso-money { padding-top: 16px; } .iso-row .go.k-btn { border-radius: var(--k-r3); border: 0; padding: 0 16px; }
+.iso-sup { margin-bottom: 8px; } .iso-wrap.iso-money { padding-top: 10px; } /* (R11: 12 under the bar, as every tab) */ .iso-row .go.k-btn { border-radius: var(--k-r3); border: 0; padding: 0 16px; }
 .iso-more .soon { flex: 0 0 auto; padding: 4px 10px; border-radius: 12px; border: 1px solid var(--iso-line); color: var(--w-soft); font-size: .82em; white-space: nowrap; }
 .iso-check { display: flex; align-items: center; gap: 10px; min-height: 48px; }
 .iso-check input { width: 24px; height: 24px; min-height: 24px; }
@@ -193,6 +193,10 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 .iso-sheet .sect2 { margin: 14px 0 4px; }
 .iso-sheet .sect2 + .iso-row { border-top: 0; }
 .iso-sheet .mtitle:focus { outline: none; }
+/* (R11: one red and one amber in the app: the card's own due and warning colors are the kit's --k-late and --k-warn here;
+   the dashboard keeps Isopod Grove's) */
+:host .kv span.duebig.bad, :host .bad, :host .banner, :host .badge.warn { color: var(--k-warn, #e3a857); }
+:host .kv span.duebig.neg, :host .neg, :host .link.danger, :host .wkc.n { color: var(--k-late, #e8735a); }
 /* (R11: every page that shows + Log, not only the list: the tab bar (64) and + Log's band (88) plus a gap) */
 .iso-app[data-page=colonies], .iso-app[data-fab] { padding-bottom: max(calc(var(--ib, 0px) + 160px), var(--k-toastclear, 0px)); }
 /* tap targets at least 48px in the app (the card's popups give some buttons 44px, the money page's chips 32-40px) */
@@ -594,6 +598,17 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     });
   }
 
+  // (R11: at big text the tab labels shrink together until the widest fits, the kit's fitNav as Siphon and Corkbark run it,
+  // and the bar's title shrinks to its room (down to 60%) rather than ending in "…"; again on a resize)
+  let fitCard = null;
+  function fitBar(card) {
+    const r = card.shadowRoot; if (!r) return;
+    if (W.APPKIT && W.APPKIT.fitNav) W.APPKIT.fitNav(r.querySelector(".iso-nav.k-nav"));
+    const h = r.querySelector(".iso-bar h1");
+    if (h) { h.style.fontSize = ""; const room = h.clientWidth, need = h.scrollWidth; if (room > 0 && need > room) { const px = parseFloat(W.getComputedStyle(h).fontSize) || 0; if (px) h.style.fontSize = `${(Math.max(0.6, Math.floor((room / need) * 100) / 100) * px).toFixed(1)}px`; } }
+    if (!fitCard) W.addEventListener("resize", () => { if (fitCard && fitCard.isConnected) fitBar(fitCard); });
+    fitCard = card;
+  }
   function bind(card) {
     const r = card.shadowRoot, s = st(card);
     headLevels(r);
@@ -602,6 +617,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     if (W.APPKIT) r.querySelectorAll(".overlay button.primary").forEach((b) => b.classList.add("k-btn", b.classList.contains("alt") ? "sec" : "pri"));
     if (W.APPKIT) kitSheets(card, r, s);
     if (W.APPKIT && W.APPKIT.kitify) W.APPKIT.kitify(r); // (the look audit: every heading and button the kit's)
+    fitBar(card);
     if (W.APPKIT && W.APPKIT.rowIcons) { if (tab(card) === "more" && !s.open) W.APPKIT.rowIcons(r.querySelector(".iso-app")); if (s.isoTool === "tools") r.querySelectorAll(".overlay").forEach((o) => W.APPKIT.rowIcons(o)); } // (More's and Colony Tools' rows: the kit's line icons, as Siphon's)
     if (ARC.photoTL && r.getElementById("isophsize")) ARC.photoTL.sizeNote(r.getElementById("isophsize")); // (Photo Timeline: what the photos add to a backup)
     // a colony opened from the Log sheet closes the sheet
