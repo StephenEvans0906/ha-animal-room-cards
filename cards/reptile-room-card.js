@@ -1404,7 +1404,9 @@ class ReptileRoomCard extends RoomCardBase {
     let feedHtml = "";
     if (feedList.length) {
       const dTo = daysBetween(todayStr(), satStr), whenTxt = dTo <= 0 ? "Today" : dTo === 1 ? "Tomorrow" : pretty(satStr);
-      const pulledNow = (a) => logs.some((l) => l._d.type === "freezer" && l._d.kind === "pull" && l._d.animalId === a.id && l._d.sortKey > (a.lastOffer ? a.lastOffer._d.sortKey : -1));
+      // A pull counts only for this feeding: after the last offer AND within 2 days (Dec 27 2026: a week-old pull that never got a feed kept Betty's row checked)
+      const pullFrom = addDays(todayStr(), -2);
+      const pulledNow = (a) => logs.some((l) => l._d.type === "freezer" && l._d.kind === "pull" && l._d.animalId === a.id && (l._d.date || "") >= pullFrom && l._d.sortKey > (a.lastOffer ? a.lastOffer._d.sortKey : -1));
       const rowsHtml = (lateMode ? lateList : feedList).map(({ a, rng }, i) => {
         const w = a.weights.length ? a.weights[a.weights.length - 1] : null;
         const item = fz.find((f) => f.id === a.freezerItem);
