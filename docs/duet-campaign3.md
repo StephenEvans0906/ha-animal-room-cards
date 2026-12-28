@@ -262,3 +262,21 @@ Run five parts in parallel, each on its own clean worktree, plus your own confir
 Browser tests and screen pictures are covered by the build session; say "covered by the build session" for those.
 End with the release blockers line, then a plain GO / NO-GO for each: Corkbark to Apple and Google Play, Leaflitter to
 Apple and Google Play, and Siphon's beta update and iPhone 1.0.2.
+
+## R12. The short go/no-go: re-check the R11 fixes
+
+Budget: about 30 credit (all that is left until Thursday). Keep it tight: no fresh full walk.
+What changed since R11 (build cbd2e511 on main): the fixes for R11 blockers 1-7 and findings 8-14
+(branches claude/r11-siphon, claude/r11-leaflitter, claude/r11-corkbark), plus two layout fixes found on GitHub's
+machines: detail-page tabs stay on one row on a 412px phone with a wider font, and share chips wrap at 2× text.
+
+- Re-run every R11 repro and your confirm/ of all 7 blockers; each must pass on this build.
+- Re-check R11 findings 8-14 and say which are still open.
+- One quick pass per app (Siphon, Corkbark, Leaflitter) over the areas the fixes touched: Siphon Today with nothing
+  due; kit styles with no adoptedStyleSheets (iOS 16.0-16.3); Leaflitter counted purchases, the + Log band at page
+  ends, list-row flags, focus after redraw, Money trade and fee counts; Corkbark trip tiles. Anything that worked on R11
+  and doesn't now is a blocker.
+
+Browser tests and screen pictures are covered by the build session; say "covered by the build session" for those.
+End with the release blockers line, then a plain GO / NO-GO for each: Corkbark to Apple and Google Play, Leaflitter to
+Apple and Google Play, and Siphon's beta update and iPhone 1.0.2.
