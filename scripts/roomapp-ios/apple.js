@@ -75,10 +75,11 @@ async function wait(build) {
   }
   console.log("Apple is still processing it. It was uploaded; look in TestFlight later.");
 }
+module.exports = { token, pem }; // listing.js signs its requests with the same key
 const [what, arg] = process.argv.slice(3);
-(async () => {
+if (require.main === module) (async () => {
   if (what === "key") fs.writeFileSync(arg, pem(process.env.KEY_P8 || ""), { mode: 0o600 });
   else if (what === "check") await check();
   else if (what === "wait") await wait(arg);
-  else if (require.main === module) throw new Error("apple.js <app id> key|check|wait");
+  else throw new Error("apple.js <app id> key|check|wait");
 })().catch(e => { console.log("::error::" + e.message); process.exit(1); });
