@@ -1,0 +1,47 @@
+# Fills in Corkbark's or Leaflitter's App Store listing (text and screenshots) through Apple's API:
+# scripts/roomapp-ios/listing.js. Run by hand only. It never submits, never touches builds, prices, purchases or Siphon.
+# A dry run reads App Store Connect and prints the changes without making them. (The same job as Codemagic's
+# corkbark-listing / leaflitter-listing; GitHub runs it free.) The key comes from GitHub Secrets and is never printed.
+name: roomapps-listing
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "corkbark or leaflitter"
+        required: true
+        type: choice
+        options: [corkbark, leaflitter]
+      dry_run:
+        description: "Dry run: only print the changes"
+        type: boolean
+        default: true
+      only:
+        description: "Everything, text only, or screenshots only"
+        type: choice
+        options: ["", "--text-only", "--shots-only"]
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: roomapps-listing-${{ inputs.app }}
+  cancel-in-progress: false
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The listing checks
+        run: for t in 3660 3661 3662 3663 3664 3665; do node test/test$t.js; done
+      - name: Fill in the App Store listing
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          APP: ${{ inputs.app }}
+          DRY: ${{ inputs.dry_run }}
+          ONLY: ${{ inputs.only }}
+        run: node scripts/roomapp-ios/listing.js "$APP" $([ "$DRY" = "true" ] || echo --apply) $ONLY

@@ -171,3 +171,39 @@ workflows:
         script: scripts/roomapp-ios/web.sh leaflitter "$((BUILD_BASE + PROJECT_BUILD_NUMBER))" "$CM_COMMIT" "$PRO_FOR_ALL"
       - name: Sign, build and send to TestFlight
         script: KEY_ID="$APP_STORE_CONNECT_KEY_ID" ISSUER="$APP_STORE_CONNECT_ISSUER_ID" KEY_P8="$APP_STORE_CONNECT_KEY_P8" TEAM="$APPLE_TEAM_ID" RUNNER_TEMP="${TMPDIR:-/tmp}" scripts/roomapp-ios/testflight.sh leaflitter "$((BUILD_BASE + PROJECT_BUILD_NUMBER))"
+  # The App Store listing of Corkbark and Leaflitter (version 1.0, English (U.S.)): text from store/ios-<app>/listing.md and the
+  # screenshots in store/ios-<app>/screenshots/6.9 and /6.5, through the App Store Connect API (scripts/roomapp-ios/listing.js).
+  # It never submits for review and never touches the build, prices or in-app purchases. DRY_RUN "true" only prints what would
+  # change. ONLY "--text-only" or "--shots-only" does half. A Linux machine: no Xcode needed, so no Mac minutes.
+  corkbark-listing:
+    name: Corkbark App Store Listing (Text And Screenshots, Never Submits)
+    instance_type: mac_mini_m2
+    max_build_duration: 20
+    environment:
+      node: 24
+      groups:
+        - apple # APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_P8 (all "Secure")
+      vars:
+        DRY_RUN: "false" # "true" reads App Store Connect and prints the changes without making them
+        ONLY: "" # "" for everything, "--text-only" or "--shots-only"
+    scripts:
+      - &listingchecks
+        name: The listing checks
+        script: node test/test3660.js && node test/test3661.js && node test/test3662.js && node test/test3663.js && node test/test3664.js && node test/test3665.js
+      - name: Fill in the App Store listing
+        script: KEY_ID="$APP_STORE_CONNECT_KEY_ID" ISSUER="$APP_STORE_CONNECT_ISSUER_ID" KEY_P8="$APP_STORE_CONNECT_KEY_P8" node scripts/roomapp-ios/listing.js corkbark $([ "$DRY_RUN" = "true" ] || echo --apply) $ONLY
+  leaflitter-listing:
+    name: Leaflitter App Store Listing (Text And Screenshots, Never Submits)
+    instance_type: mac_mini_m2
+    max_build_duration: 20
+    environment:
+      node: 24
+      groups:
+        - apple # APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_P8 (all "Secure")
+      vars:
+        DRY_RUN: "false" # "true" reads App Store Connect and prints the changes without making them
+        ONLY: "" # "" for everything, "--text-only" or "--shots-only"
+    scripts:
+      - *listingchecks
+      - name: Fill in the App Store listing
+        script: KEY_ID="$APP_STORE_CONNECT_KEY_ID" ISSUER="$APP_STORE_CONNECT_ISSUER_ID" KEY_P8="$APP_STORE_CONNECT_KEY_P8" node scripts/roomapp-ios/listing.js leaflitter $([ "$DRY_RUN" = "true" ] || echo --apply) $ONLY
