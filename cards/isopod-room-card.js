@@ -242,12 +242,16 @@ class IsopodRoomCard extends RoomCardBase {
     // (R10: an online order is a purchase of isopods whatever its Category says: it is counted when it arrives)
     const isoOrder = d.event === "Bought" && (d.order === "open" || old.order === "open");
     if (isoOrder && old.event === "Bought" && !isoCat(d.cat) && (d.cat || "") !== (old.cat || "")) return { error: "⚠️ An Online Order Stays In Isopods: Cancel The Order And Log The Purchase Again For Another Category" };
-    const isoBuy = d.event === "Bought" && (isoCat(d.cat) || isoOrder);
+    // (R11: a purchase already counted into its bin is isopods too, whatever its Category says now: it stays in Isopods, and
+    // its What gets the line check on any change, a How Many included, so another line is never counted in)
+    const counted = d.event === "Bought" && old.event === "Bought" && IsoLogic.buyCounts(old);
+    if (counted && !isoCat(d.cat) && (d.cat || "") !== (old.cat || "")) return { error: "⚠️ A Counted Purchase Stays In Isopods: Delete It And Log The Purchase Again For Another Category" };
+    const isoBuy = d.event === "Bought" && (isoCat(d.cat) || isoOrder || counted);
     if (["Arrived", "Added", "Split In"].concat(isoBuy ? ["Bought"] : []).includes(d.event) && d.species && old.species && d.species !== old.species) {
       const lc = this._lineCheck(old.species, d.species); if (lc.block) return { error: `⚠️ Lines Stay Separate: ${lc.block}` };
     }
     // (R9: a Category changed into Isopods is a purchase of isopods now, so it gets the Purchase form's line check too)
-    if (isoBuy && d.species && (d.species !== old.species || d.what !== old.what || d.event !== old.event || (d.cat || "") !== (old.cat || ""))) {
+    if (isoBuy && d.species && (d.species !== old.species || d.what !== old.what || d.event !== old.event || (d.cat || "") !== (old.cat || "") || (counted && String(d.qty ?? "") !== String(old.qty ?? "")))) {
       const lc = this._whatCheck(d.species, d.what); if (lc.block) return { error: `⚠️ Lines Stay Separate: ${lc.block}` };
     }
     // an edit takes out no more than a new entry could: what the bin holds now plus what this entry already took

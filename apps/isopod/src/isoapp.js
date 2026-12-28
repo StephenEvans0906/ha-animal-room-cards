@@ -228,7 +228,9 @@
     for (const e of ents) {
       // (R10: an online order that arrived was counted into its bin whatever its Category says; an open one of another
       // Category can't arrive, 📦 Arrived refuses it)
-      if (e.type !== "event" || e.event !== "Bought" || !e.species || !e.what || !(e.order === "arrived" || (LG.isoCat ? LG.isoCat(e.cat) : ["", undefined, "Isopods"].includes(e.cat))) || !byName.has(e.species)) continue;
+      // (R11: and a purchase counted into its bin, fx.count, whatever its Category says now)
+      const counted = LG.IsoLogic && LG.IsoLogic.buyCounts ? LG.IsoLogic.buyCounts(e) : false;
+      if (e.type !== "event" || e.event !== "Bought" || !e.species || !e.what || !(e.order === "arrived" || counted || (LG.isoCat ? LG.isoCat(e.cat) : ["", undefined, "Isopods"].includes(e.cat))) || !byName.has(e.species)) continue;
       const d = byName.get(e.species); if (LG.isMixed && LG.isMixed(d)) continue;
       const k = LG.buyCheck ? LG.buyCheck(e.species, d, e.what, binsIn.map((b) => b.summary)) : { ok: true };
       if (!k.ok) out.push({ bin: e.species, key: `buy:${e.id || e.sortKey || e.what}`, kind: "buy", what: e.what });

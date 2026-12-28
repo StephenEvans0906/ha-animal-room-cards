@@ -167,6 +167,7 @@ const evSk = (d) => (isFinite(+d.sortKey) && +d.sortKey ? +d.sortKey : d.date ? 
 // (a stored How Many is read with the one quantity reader: "1,000" is a thousand, as Money counts it; R6 U10)
 const subQty = (d) => (String(d.qty ?? "").trim() === "" ? null : countParse(d.qty).n);
 const IsoLogic = {
+  buyCounts,
   // the bin's JSON entries, oldest first
   ents(items, name) {
     return (items || []).map((it) => ({ it, d: parse(it && it.description) })).filter((x) => x.d.type === "event" && x.d.species === name)
