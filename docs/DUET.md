@@ -38,7 +38,7 @@ Claude updates this queue after each report.
 
 | Item | Prompt | Status |
 |---|---|---|
-| R12. The short go/no-go: re-check the R11 fixes (about 30 credit) | docs/duet-campaign3.md, section R12 | ▶ ready 2026-12-28 (build cbd2e511 on main) |
+| R12. The short go/no-go: re-check the R11 fixes (about 30 credit) | docs/duet-campaign3.md, section R12 | ✅ 2026-12-28: Siphon GO (beta update + iPhone 1.0.2); Corkbark and Leaflitter NO-GO on 1 small blocker each, both fixed on 5dbecdcb with tests 3670-3671 built from Duet's repros. Duet paused for the week (about $16 left); no re-check needed |
 | R11. The release test: everything, on the new shared look (massive) | docs/duet-campaign3.md, section R11 | ✅ 2026-12-28: NO-GO all (7 blockers, findings 8-14); all fixed in R12 |
 | R10. Re-check the R9 fixes and give the closed-test go/no-go for Corkbark and Leaflitter | docs/duet-campaign3.md, section R10 | ✅ 2026-12-27: NO-GO both (3 blockers); fixed: Duet's 3 blocker repros pass on the merged code (only the repro's own '?' line check and the zero-width Category, new finding 15, still print ✗); closed tests wait for the new look + R11 (owner) |
 | R9. Re-check the R8 fixes (Corkbark gear blockers first), and hunt each class again | docs/duet-campaign3.md, section R9 | ✅ 2026-12-27, fixed in 2dc9f773; closed test: yes with caveats |
