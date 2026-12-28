@@ -357,7 +357,7 @@ details.k-fsect > summary .k-fsect-sub, details.k-fsect > summary > * > span { f
 details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; border-radius: 8px; }
 .k-sheet-title:focus, .k-sheet-title:focus-visible, .k-sect:focus, .k-sect:focus-visible { outline: none; box-shadow: none; } /* (a heading the app moves focus to: no ring, as the kit's bar title) */
 .k-btn.k-wrap, button.k-btn.k-wrap { height: auto; min-height: var(--k-tap); white-space: normal; overflow-wrap: anywhere; text-overflow: clip; overflow: visible; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; line-height: 1.3; }
-/* the Pro hero card at the top of More (Siphon's, in all three; the owner): a big rounded card, a gold star tile, the name and one line */
+/* the Pro hero card at the top of More (Siphon's, in all three): a big rounded card, a gold star tile, the name and one line */
 .k-prohero, button.k-prohero, .k-group > .k-prohero { display: flex; align-items: center; gap: 16px; width: 100%; box-sizing: border-box; margin: var(--k-sp2) 0 var(--k-sp3); padding: 16px 12px 16px 16px; min-height: 88px; border: 0; border-radius: 28px; background: linear-gradient(135deg, var(--k-surface-3), var(--k-surface)); color: var(--k-ink); text-align: left; box-shadow: none; }
 .k-prohero .k-row-av, .k-prohero .c { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: #f2b14c; color: #3a2400; }
 .k-prohero .k-row-av svg, .k-prohero .c svg { width: 28px; height: 28px; color: #3a2400; }
@@ -565,7 +565,7 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
   const empty = ({ pic = "", title = "", text = "", acts = "", cls = "", tag = "h2", logo = false, after = "" }) => `<div class="k-empty${cls ? ` ${cls}` : ""}">${pic ? `<span class="k-empty-pic${logo ? " k-logo" : ""}" aria-hidden="true">${pic}</span>` : ""}<${tag} class="k-empty-t">${title}</${tag}>${text ? `<p class="k-empty-p">${text}</p>` : ""}${acts ? `<div class="k-empty-acts">${acts}</div>` : ""}${after}</div>`;
   // the + Log button's face: the plus line icon and the word
   // a More list's or menu sheet's row icons (Corkbark and Leaflitter drew emoji in .k-row-av): the kit's line icons, as
-  // Siphon's (the owner: one look). Only these emoji: an item's own avatar (an animal, a colony) is never one of them.
+  // Siphon's (one look). Only these emoji: an item's own avatar (an animal, a colony) is never one of them.
   const ROW_IC = { "🧊": "snow", "🧴": "bottle", "🥚": "egg", "🗃️": "archive", "🗃": "archive", "📖": "book", "🔦": "bolt", "📋": "clipboard", "🔖": "tag", "🏷️": "tag", "⚙️": "gear", "⚙": "gear", "💾": "cloud", "⭐": "star", "✉️": "mail", "✉": "mail", "🧾": "receipt", "💵": "cash", "🔔": "bell", "🗓️": "today", "🗓": "today", "📅": "today", "⬇️": "download", "⬇": "download", "📂": "folder", "📱": "phone", "🔒": "lock", "✨": "sparkle", "📦": "box", "✂️": "scissors", "✂": "scissors", "🧮": "calc", "▦": "grid", "📈": "chart", "🧪": "flask", "🛒": "receipt" };
   function rowIcons(root) {
     if (!root || !root.querySelectorAll) return 0; let n = 0;
