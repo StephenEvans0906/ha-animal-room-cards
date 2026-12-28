@@ -1,0 +1,40 @@
+# Sends Corkbark's or Leaflitter's version 1.0 to App Review through Apple's API (scripts/roomapp-ios/submit.js): the newest
+# Codemagic TestFlight build (5000+, paid Pro) on the version, export compliance, the three Pro products along, then submit.
+# Run by hand only; a dry run reads and prints what it would do. Never touches Siphon. The key is never printed.
+name: roomapps-submit
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "corkbark or leaflitter"
+        required: true
+        type: choice
+        options: [corkbark, leaflitter]
+      dry_run:
+        description: "Dry run: only print what it would do"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: roomapps-submit-${{ inputs.app }}
+  cancel-in-progress: false
+jobs:
+  products:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The submit checks
+        run: node test/test3673.js
+      - name: Send version 1.0 to App Review
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          APP: ${{ inputs.app }}
+          DRY: ${{ inputs.dry_run }}
+        run: node scripts/roomapp-ios/submit.js "$APP" $([ "$DRY" = "true" ] || echo --apply)
