@@ -1,0 +1,16 @@
+# Part 1: the sync's cleaner (store.js) on each entry: what it keeps; the card's cleanLog on the same entry
+t1 topoff: stored {"gal":-5} → sync keeps {"gal":-5} | card reads {"gal":-5}
+t2 topoff: stored {"in":"500 in"} → sync keeps {"in":"500 in"} | card reads {"in":500}
+t3 wc: stored {"gal":99999999} → sync keeps {"gal":99999999} | card reads {"gal":99999999}
+t4 dose: stored {"amount":-40} → sync keeps {"amount":-40} | card reads {"amount":-40}
+t5 treat: stored {"amount":5,"days":"-7 days"} → sync keeps {"amount":5,"days":"-7 days"} | card reads {"amount":5}
+t6 sale: stored {"count":2.5,"price":10} → sync keeps {"count":2.5,"price":10} | card reads {"count":2.5,"price":10}
+t7 test: stored {"p_ph":"-3","p_temp":"500°F","p_ammonia":-2} → sync keeps {"p_ph":"-3","p_temp":"500°F","p_ammonia":-2} | card reads {"p_ph":-3,"p_temp":500,"p_ammonia":-2}
+t8 loss: stored {"count":"0.5 fish"} → sync keeps {"count":"0.5 fish"} | card reads {"count":0.5}
+tank gear last: stored ["2099-12-01","12/01/2099"] → sync keeps ["2099-12-01","12/01/2099"]
+
+# Part 2: on the phone (today Sun Dec 20 2026)
+Log tab: Last Water ChangeThu, Dec 17 / Last Top OffSat, Dec 19 / Last TestedSun, Dec 13 (7d Ago) / Water ChangesEvery 7 Days / pH-3 / Lost In The Last 12 Months1 / Loss Rate9%Of Those Lost Plus Those Living Now
+tank: livestock Neons est [["Neons",10]] | gear [["Sponge","2099-12-01","2099-12-15",26658],["HOB","2099-12-01","2099-12-15",26658]]
+tank page rows: SpongeSpongeDue In 26658dCleaned In 26644d · Every 14 Days  / HOBHOBDue In 26658dCleaned In 26644d · Every 14 Days  / Last Top OffSat, Dec 19 / Temp500°F / pH-3 / Neons🔎 Find Species10
+Money: In$10Spent$0Net+$10

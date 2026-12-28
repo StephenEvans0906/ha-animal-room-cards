@@ -1,0 +1,4 @@
+Log Weight "3,5": sheet error "⚠️ Weight: Use A Period For Decimals (3.5)" · saved nothing
+Log Medication Dose "0,05": sheet error "⚠️ Dose: Use A Period For Decimals (3.5)" · saved nothing
+Log Temp "29,5": sheet error "⚠️ Temp: Use A Period For Decimals (3.5)" · saved nothing
+Log Weight "1,250": sheet error "" · saved {"type":"weight","date":"2026-12-24","grams":1250,}

@@ -1,0 +1,33 @@
+added  Hand Over, control: Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1
+added  Hand Over, gear "Thermostat" and "thermostat" (two rows, one name): Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {}
+added  Hand Over, gear kind "bogus": Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {}
+added  Hand Over, gear name 70 characters: Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {}
+added  Hand Over, gear Every "2 weeks" (text the readers take): Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {}
+added  Hand Over, gear Every 99999: Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {}
+added  Hand Over, 5 bulbs: Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {}
+added  Hand Over, bulb type "led": Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {}
+added  Hand Over, bulb kind "bogus": Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {}
+added  Hand Over, Enclosure 150 characters: Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {}
+added  Hand Over, Hets 150 characters (in the cut list): Left Out "Hets Is Longer Than 120 Characters: Cut To FitCancel" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {"hets":"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH"}
+added  Hand Over, For Sale platform 100 characters: Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {}
+added  Hand Over, For Sale note 200 characters: Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {}
+added  Hand Over, Lights On / Off as text "7" / "19": Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {"tgt":{"tDay":[75,85],"dayStart":7,"dayEnd":19}}
+added  Hand Over, Lights On 24: Left Out "Lights On 24 Not UsedCancel" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {"tgt":{"tDay":[75,85],"dayEnd":19}}
+added  Hand Over, stage "Subadult": Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {"stage":"juv"}
+added  Hand Over, targets as text ["84°F", "88°F"] (an old shape the card reads): Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {"tgt":{"tDay":[84,88]}}
+added  Hand Over, targets as text "84-88": Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {"tgt":{"tDay":[84,88]}}
+added  Hand Over, care {mist: "every 3 days"}: Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {"care":{"mist":3}}
+added  Hand Over, Feeds Every "10-14": Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {"feedDays":10}
+added  Hand Over, Checkup Every "6 months": Left Out "Checkup 6 months Not UsedCancel" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {}
+added  Hand Over, Length "24 in": Left Out "Length 24 in Not UsedCancel" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {}
+added  Hand Over, careOwn with Every "2 weeks": Left Out "" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {"careOwn":[{"k":"own_perch","name":"Perch Check"}],"care":{"own_perch":14}}
+added  Hand Over, name 70 characters: Left Out "Name Is Longer Than 60 Characters: Cut To FitCancel" · toast "✅ Added KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK With 1 Entry" · animals 1 · entries 1 · arrived {"name":"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"}
+added  Hand Over, Day Temps 100 characters: Left Out "Day Temps Is Longer Than 60 Characters: Cut To FitCancel" · toast "✅ Added Kyle With 1 Entry" · animals 1 · entries 1 · arrived {"tempDay":"84-88°F basking xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+
+== Make Animals from a clutch whose mother is stored in an older shape
+added  Make Animals, control: toast "✅ Added 2 Hatchlings From Luna's Clutch" · animals now 3 · first hatchling {"species":"Leopard Gecko","feedDays":7,"care":{},"feedMode":"schedule"} · errors []
+added  Make Animals, mother Species 100 characters (the card's box has no limit): toast "✅ Added 2 Hatchlings From Luna's Clutch · Species Is Longer Than 80 Characters: Cut To Fit" · animals now 3 · first hatchling {"species":"Leopard Gecko xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","feedDays":7,"care":{},"feedMode":"schedule"} · errors []
+added  Make Animals, mother Feeds Every "10-14" (text the readers take): toast "✅ Added 2 Hatchlings From Luna's Clutch" · animals now 3 · first hatchling {"species":"Leopard Gecko","feedDays":10,"care":{},"feedMode":"schedule"} · errors []
+added  Make Animals, mother Feeds Every "every 10 days": toast "✅ Added 2 Hatchlings From Luna's Clutch" · animals now 3 · first hatchling {"species":"Leopard Gecko","feedDays":10,"care":{},"feedMode":"schedule"} · errors []
+added  Make Animals, mother care {mist: "every 3 days"}: toast "✅ Added 2 Hatchlings From Luna's Clutch" · animals now 3 · first hatchling {"species":"Leopard Gecko","feedDays":7,"care":{"mist":3},"feedMode":"schedule"} · errors []
+added  Make Animals, mother feedMode "bogus": toast "✅ Added 2 Hatchlings From Luna's Clutch" · animals now 3 · first hatchling {"species":"Leopard Gecko","feedDays":7,"care":{},"feedMode":"schedule"} · errors []

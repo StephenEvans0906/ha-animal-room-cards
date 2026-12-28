@@ -1,0 +1,430 @@
+[fresh/empty] [data-act="tab"][data-t="today"]: real
+[fresh/empty] [data-act="tab"][data-t="log"]: real
+[fresh/empty] [data-act="tab"][data-t="money"]: real
+[fresh/empty] [data-act="tab"][data-t="more"]: real
+[fresh/empty] [data-act="tab"][data-t="more"]: real
+[fresh/empty] [data-act="more:freezer"]: real
+[fresh/empty] [data-act="tab"][data-t="more"]: real
+[fresh/empty] [data-act="more:supplies"]: real
+[fresh/empty] [data-act="tab"][data-t="more"]: real
+[fresh/empty] [data-act="more:breeding"]: real
+[fresh/empty] [data-act="tab"][data-t="more"]: real
+[fresh/empty] [data-act="more:archived"]: real
+[fresh/empty] [data-act="tab"][data-t="more"]: real
+[fresh/empty] [data-act="more:backup"]: real
+[fresh/empty] [data-act="tab"][data-t="log"]: real
+[fresh/empty] [data-act="search"]: real
+[fresh/samples] [data-act="tab"][data-t="animals"]: real
+[fresh/samples] [data-act="samples"]: real
+[fresh/samples] [data-act="samplesclear"]: real
+[animal/add] [data-act="addanimal"]: real
+[animal/add] [data-act="close"]: real
+[animal/add] [data-act="addanimal"]: real
+[animal/add] [data-act="close"]: real
+[animal/add] [data-act="addanimal"]: real
+[animal/add] [data-act="addanimal"]: real
+[animal/add] [data-act="save"]: real
+[animal/add] [data-act="save"]: real
+[animal/add] [data-act="save"]: real
+[animal/add] [data-act="addanimal"]: real
+[animal/add] [data-act="save"]: real
+[animal/add] [data-act="addanimal"]: real
+[animal/add] [data-act="saveadd"]: real
+[animal/edit] [data-act="animal"][data-id="rex"]: real
+[animal/edit] [data-act="editanimal"][data-id="rex"]: real
+[animal/edit] [data-act="save"]: real
+[animal/edit] [data-act="editanimal"][data-id="rex"]: real
+[animal/edit] [data-act="close"]: real
+[animal/edit] [data-act="editanimal"][data-id="rex"]: real
+[animal/edit] [data-act="save"]: real
+[animal/edit] [data-act="editanimal"][data-id="rex"]: real
+[animal/edit] [data-act="save"]: real
+[animal/edit] [data-act="editanimal"][data-id="rex"]: real
+[animal/edit] [data-act="save"]: real
+[animal/archive] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[animal/archive] [data-act="atab"][data-t="details"]: real
+[animal/archive] [data-act="archive"][data-id="rex"]: real
+[animal/archive] [data-act="archive"][data-id="rex"]: real
+[animal/archive] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[animal/archive] [data-act="atab"][data-t="details"]: real
+[animal/archive] [data-act="archive"][data-id="rex"]: real
+[animal/archive] [data-act="archive"][data-id="rex"]: real
+[animal/archive] [data-act="tab"][data-t="more"]: real
+[animal/archive] [data-act="more:archived"]: real
+[animal/archive] [data-act="unarchive"][data-id="rex"]: real
+[animal/delete] [data-act="animal"][data-id="luna"]: NOT ON SCREEN (synthetic tap)
+[animal/delete] [data-act="atab"][data-t="details"]: real
+[animal/delete] [data-act="delanimal"][data-id="luna"]: real
+[animal/delete] [data-act="delanimal"][data-id="luna"]: real
+[logs/setup] [data-act="addanimal"]: real
+[logs/setup] [data-act="save"]: real
+[logs/setup] [data-act="animal"][data-id="rex"]: real
+[logs/setup] [data-act="editanimal"][data-id="rex"]: real
+[logs/setup] [data-act="save"]: real
+[logs/quick] [data-act="quickfeed"][data-id="rex"]: real
+[logs/quick] [data-act="quickfeed"][data-id="rex"]: real
+[logs/forms] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="log"][data-id="rex"][data-kind="feed"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="close"]: real
+[logs/forms] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="log"][data-id="rex"][data-kind="feed"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="save"]: real
+[logs/forms] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="log"][data-id="rex"][data-kind="feed"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="save"]: real
+[logs/forms] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="log"][data-id="rex"][data-kind="refuse"]: real
+[logs/forms] [data-act="save"]: real
+[logs/forms] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="log"][data-id="rex"][data-kind="weight"]: real
+[logs/forms] [data-act="save"]: real
+[logs/forms] [data-act="save"]: real
+[logs/forms] [data-act="save"]: real
+[logs/forms] [data-act="save"]: real
+[logs/forms] [data-act="save"]: real
+[logs/forms] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="log"][data-id="rex"][data-kind="shed"]: real
+[logs/forms] [data-act="save"]: real
+[logs/forms] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="log"][data-id="rex"][data-kind="reading"]: real
+[logs/forms] [data-act="save"]: real
+[logs/forms] [data-act="save"]: real
+[logs/forms] [data-act="save"]: real
+[logs/forms] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="log"][data-id="rex"][data-kind="care"]: real
+[logs/forms] [data-act="save"]: real
+[logs/forms] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="log"][data-id="rex"][data-kind="note"]: real
+[logs/forms] [data-act="save"]: real
+[logs/forms] #f_note: NO FIELD
+[logs/forms] [data-act="save"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="log"][data-id="rex"][data-kind="med"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="save"]: real
+[logs/forms] [data-act="save"]: real
+[logs/forms] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="log"][data-id="rex"][data-kind="vet"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="save"]: real
+[logs/forms] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="log"][data-id="rex"][data-kind="blue"]: real
+[logs/forms] [data-act="save"]: real
+[logs/forms] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[logs/forms] [data-act="log"][data-id="rex"][data-kind="feed"]: NOT ON SCREEN (synthetic tap)
+[logs/today] [data-act="tab"][data-t="today"]: real
+[logs/today] [data-act="dosegiven"][data-id="rex"]: real
+[logs/today] [data-act="caredone"][data-id="rex"][data-care="mist"]: real
+[logs/today] [data-act="caredone"][data-id="rex"][data-care="mist"]: real
+[logs/today] [data-act="tab"][data-t="today"]: real
+[logs/today] [data-act="quickfeed"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[logs/edit entry] [data-act="animal"][data-id="rex"]: real
+[logs/edit entry] [data-act="atab"][data-t="history"]: real
+[logs/edit entry] [data-act="editlog"][data-uid="local-my7lw6wa-h-q9kxs5"]: real
+[logs/edit entry] [data-act="save"]: real
+[logs/edit entry] [data-act="editlog"][data-uid="local-my7lw6wa-h-q9kxs5"]: real
+[logs/edit entry] [data-act="save"]: real
+[logs/edit entry] [data-act="editlog"][data-uid="local-my7lw6wa-h-q9kxs5"]: real
+[logs/edit entry] [data-act="pickr"][data-v="refuse"]: real
+[logs/edit entry] [data-act="save"]: real
+[logs/edit entry] [data-act="editlog"][data-uid="local-my7lw6wa-h-q9kxs5"]: real
+[logs/edit entry] [data-act="close"]: real
+[logs/edit entry] [data-act="editlog"][data-uid="local-my7lw402-6-h2vgar"]: real
+[logs/edit entry] [data-act="save"]: real
+[logs/edit entry] [data-act="save"]: real
+[logs/delete entry] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[logs/delete entry] [data-act="atab"][data-t="history"]: real
+[logs/delete entry] [data-act="dellog"][data-uid="local-my7lw53p-a-pmceiq"]: real
+[logs/delete entry] [data-act="dellog"][data-uid="local-my7lw53p-a-pmceiq"]: real
+[logs/delete entry] [data-act="tab"][data-t="log"]: real
+[logs/delete entry] [data-act="lfilter"][data-f="weight"]: real
+[logs/delete entry] [data-act="dellog"][data-uid="local-my7lw402-6-h2vgar"]: real
+[logs/delete entry] [data-act="dellog"][data-uid="local-my7lw402-6-h2vgar"]: real
+[logs/delete entry] [data-act="lfilter"][data-f="all"]: real
+[gear/gear] [data-act="addanimal"]: real
+[gear/gear] [data-act="save"]: real
+[gear/gear] [data-act="animal"][data-id="rex"]: real
+[gear/gear] [data-act="editanimal"][data-id="rex"]: real
+[gear/gear] [data-act="save"]: real
+[gear/gear] [data-act="save"]: real
+[gear/gear] [data-act="editanimal"][data-id="rex"]: real
+[gear/gear] [data-act="save"]: real
+[gear/gear] [data-act="editanimal"][data-id="rex"]: real
+[gear/gear] [data-act="save"]: real
+[gear/gear] [data-act="editanimal"][data-id="rex"]: real
+[gear/gear] [data-act="save"]: real
+[gear/bulbs] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[gear/bulbs] [data-act="bulbadd"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[gear/bulbs] [data-act="save"]: real
+[gear/bulbs] #b_brand: NO FIELD
+[gear/bulbs] #b_mon: NO FIELD
+[gear/bulbs] [data-act="save"]: NOT ON SCREEN (synthetic tap)
+[gear/bulbs] [data-act="bulbchg"][data-id="rex"][data-b="b-my1ouao5"]: real
+[gear/bulbs] [data-act="bulbedit"][data-id="rex"][data-b="b-my1ouao5"]: real
+[gear/bulbs] [data-act="save"]: real
+[gear/bulbs] [data-act="bulbedit"][data-id="rex"][data-b="b-my1ouao5"]: real
+[gear/bulbs] [data-act="save"]: real
+[gear/bulbs] [data-act="bulbedit"][data-id="rex"][data-b="b-my1ouao5"]: real
+[gear/bulbs] [data-act="delbulb"][data-id="rex"][data-b="b-my1ouao5"]: real
+[gear/bulbs] [data-act="delbulb"][data-id="rex"][data-b="b-my1ouao5"]: real
+[gear/today] [data-act="tab"][data-t="today"]: real
+[gear/today] [data-act="gearrep"][data-id="rex"][data-g="Thermostat 2"]: real
+[gear/today] [data-act="caredone"][data-id="rex"][data-care="own_perch_check"]: real
+[freezer/sizes] [data-act="addanimal"]: real
+[freezer/sizes] [data-act="save"]: real
+[freezer/sizes] [data-act="tab"][data-t="more"]: real
+[freezer/sizes] [data-act="more:freezer"]: real
+[freezer/sizes] [data-act="fzadd"]: real
+[freezer/sizes] [data-act="save"]: real
+[freezer/sizes] [data-act="save"]: real
+[freezer/sizes] [data-act="save"]: real
+[freezer/sizes] [data-act="fzbuy"][data-id="small_rat"]: real
+[freezer/sizes] [data-act="save"]: real
+[freezer/sizes] [data-act="fzbuy"][data-id="small_rat"]: real
+[freezer/sizes] [data-act="save"]: real
+[freezer/sizes] [data-act="fzcount"][data-id="small_rat"]: real
+[freezer/sizes] [data-act="save"]: real
+[freezer/sizes] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[freezer/sizes] [data-act="editanimal"][data-id="rex"]: real
+[freezer/sizes] [data-act="save"]: real
+[freezer/sizes] [data-act="quickfeed"][data-id="rex"]: real
+[freezer/sizes] [data-act="tab"][data-t="more"]: real
+[freezer/sizes] [data-act="more:freezer"]: real
+[freezer/sizes] [data-act="fzedit"][data-id="small_rat"]: real
+[freezer/sizes] [data-act="save"]: real
+[freezer/sizes] [data-act="fzedit"][data-id="small_rat"]: real
+[freezer/sizes] [data-act="save"]: real
+[freezer/sizes] [data-act="fzunhide"][data-id="small_rat"]: real
+[supplies/supplies] [data-act="tab"][data-t="more"]: real
+[supplies/supplies] [data-act="more:supplies"]: real
+[supplies/supplies] [data-act="supadd"]: real
+[supplies/supplies] [data-act="save"]: real
+[supplies/supplies] [data-act="save"]: real
+[supplies/supplies] [data-act="suplevel"][data-id="calcium_with_d3"][data-v="low"]: real
+[supplies/supplies] [data-act="suplevel"][data-id="calcium_with_d3"][data-v="out"]: real
+[supplies/supplies] [data-act="supedit"][data-id="calcium_with_d3"]: real
+[supplies/supplies] [data-act="save"]: real
+[supplies/supplies] [data-act="supedit"][data-id="calcium_with_d3"]: real
+[supplies/supplies] [data-act="save"]: real
+[supplies/supplies] [data-act="tab"][data-t="today"]: real
+[supplies/supplies] [data-act="tab"][data-t="more"]: real
+[supplies/supplies] [data-act="more:supplies"]: real
+[supplies/supplies] [data-act="supedit"][data-id="calcium_with_d3"]: real
+[supplies/supplies] [data-act="delsup"][data-id="calcium_with_d3"]: real
+[supplies/supplies] [data-act="delsup"][data-id="calcium_with_d3"]: real
+[cultures/cultures] [data-act="tab"][data-t="more"]: real
+[cultures/cultures] [data-act="more:freezer"]: real
+[cultures/cultures] [data-act="cfadd"]: real
+[cultures/cultures] [data-act="save"]: real
+[cultures/cultures] #cf_name: NO FIELD
+[cultures/cultures] #cf_care: NO FIELD
+[cultures/cultures] [data-act="save"]: NOT ON SCREEN (synthetic tap)
+[cultures/cultures] [data-act="cfcare"][data-id="cf-my1ouao0"]: NOT ON SCREEN (synthetic tap)
+[cultures/cultures] [data-act="cflevel"][data-id="cf-my1ouao0"][data-v="low"]: real
+[cultures/cultures] [data-act="cfedit"][data-id="cf-my1ouao0"]: real
+[cultures/cultures] [data-act="save"]: real
+[cultures/cultures] [data-act="cfedit"][data-id="cf-my1ouao0"]: real
+[cultures/cultures] [data-act="cfdel"][data-id="cf-my1ouao0"]: real
+[cultures/cultures] [data-act="cfdel"][data-id="cf-my1ouao0"]: NOT ON SCREEN (synthetic tap)
+[breeding/father Atlas] [data-act="tab"][data-t="more"]: real
+[breeding/father Atlas] [data-act="more:breeding"]: real
+[breeding/father Atlas] [data-act="brpairnew"][data-id="luna"]: NOT ON SCREEN (synthetic tap)
+[breeding/father Atlas] [data-act="save"]: real
+[breeding/father Atlas] [data-act="brclutchnew"][data-id="luna"]: NOT ON SCREEN (synthetic tap)
+[breeding/father Atlas] [data-act="save"]: real
+[breeding/father Atlas] [data-act="brclutch"][data-id="app-1798124400001"]: NOT ON SCREEN (synthetic tap)
+[breeding/father Atlas] [data-act="brcandle"][data-id="app-1798124400001"]: real
+[breeding/father Atlas] #b_n: NO FIELD
+[breeding/father Atlas] #b_count: NO FIELD
+[breeding/father Atlas] [data-act="save"]: real
+[breeding/father Atlas] [data-act="brloss"][data-id="app-1798124400001"]: real
+[breeding/father Atlas] #b_n: NO FIELD
+[breeding/father Atlas] [data-act="save"]: real
+[breeding/father Atlas] [data-act="brhatch"][data-id="app-1798124400001"]: real
+[breeding/father Atlas] [data-act="save"]: real
+[breeding/father Atlas] [data-act="save"]: real
+[breeding/father Atlas] [data-act="brhatchlings"][data-id="app-1798124400001"]: real
+[breeding/father Atlas] [data-act="brmakeall"]: real
+[breeding/father Atlas] [data-act="bredit"][data-id="app-1798124400001"]: real
+[breeding/father Atlas] [data-act="save"]: real
+[breeding/father Zeus] [data-act="tab"][data-t="more"]: real
+[breeding/father Zeus] [data-act="more:breeding"]: real
+[breeding/father Zeus] [data-act="brpairnew"][data-id="luna"]: NOT ON SCREEN (synthetic tap)
+[breeding/father Zeus] [data-act="save"]: real
+[breeding/father Zeus] [data-act="brclutchnew"][data-id="luna"]: NOT ON SCREEN (synthetic tap)
+[breeding/father Zeus] [data-act="save"]: real
+[breeding/father Zeus] [data-act="brclutch"][data-id="app-1798124400001"]: NOT ON SCREEN (synthetic tap)
+[breeding/father Zeus] [data-act="brcandle"][data-id="app-1798124400001"]: real
+[breeding/father Zeus] #b_n: NO FIELD
+[breeding/father Zeus] #b_count: NO FIELD
+[breeding/father Zeus] [data-act="save"]: real
+[breeding/father Zeus] [data-act="brloss"][data-id="app-1798124400001"]: real
+[breeding/father Zeus] #b_n: NO FIELD
+[breeding/father Zeus] [data-act="save"]: real
+[breeding/father Zeus] [data-act="brhatch"][data-id="app-1798124400001"]: real
+[breeding/father Zeus] [data-act="save"]: real
+[breeding/father Zeus] [data-act="save"]: real
+[breeding/father Zeus] [data-act="brhatchlings"][data-id="app-1798124400001"]: real
+[breeding/father Zeus] [data-act="brmakeall"]: real
+[breeding/father Zeus] [data-act="bredit"][data-id="app-1798124400001"]: real
+[breeding/father Zeus] [data-act="save"]: real
+[breeding/long father] [data-act="tab"][data-t="more"]: real
+[breeding/long father] [data-act="more:breeding"]: real
+[breeding/long father] [data-act="brpairnew"][data-id="luna"]: NOT ON SCREEN (synthetic tap)
+[breeding/long father] [data-act="save"]: real
+[breeding/long father] [data-act="brclutchnew"][data-id="luna"]: NOT ON SCREEN (synthetic tap)
+[breeding/long father] [data-act="save"]: real
+[breeding/long father] [data-act="brclutch"][data-id="app-1798124400001"]: NOT ON SCREEN (synthetic tap)
+[breeding/long father] [data-act="brcandle"][data-id="app-1798124400001"]: real
+[breeding/long father] #b_n: NO FIELD
+[breeding/long father] #b_count: NO FIELD
+[breeding/long father] [data-act="save"]: real
+[breeding/long father] [data-act="brloss"][data-id="app-1798124400001"]: real
+[breeding/long father] #b_n: NO FIELD
+[breeding/long father] [data-act="save"]: real
+[breeding/long father] [data-act="brhatch"][data-id="app-1798124400001"]: real
+[breeding/long father] [data-act="save"]: real
+[breeding/long father] [data-act="save"]: real
+[breeding/long father] [data-act="brhatchlings"][data-id="app-1798124400001"]: real
+[breeding/long father] [data-act="brmakeall"]: real
+[breeding/long father] [data-act="bredit"][data-id="app-1798124400001"]: real
+[breeding/long father] [data-act="save"]: real
+[money/money] [data-act="addanimal"]: real
+[money/money] [data-act="save"]: real
+[money/money] [data-act="tab"][data-t="money"]: real
+[money/money] [data-act="purchase"]: real
+[money/money] [data-act="save"]: real
+[money/money] [data-act="save"]: real
+[money/money] [data-act="save"]: real
+[money/money] [data-act="save"]: real
+[money/money] [data-act="purchase"]: real
+[money/money] [data-act="close"]: real
+[money/money] [data-act="sale"]: real
+[money/money] [data-act="save"]: real
+[money/money] [data-act="moneyall"]: real
+[money/money] [data-act="editlog"][data-uid="local-my7lwm95-2-rplye2"]: real
+[money/money] [data-act="save"]: real
+[money/money] [data-act="editlog"][data-uid="local-my7lwml1-3-nwo918"]: real
+[money/money] [data-act="save"]: real
+[money/money] [data-act="tab"][data-t="money"]: real
+[money/money] [data-act="moneyall"]: NOT ON SCREEN (synthetic tap)
+[money/money] [data-act="dellog"][data-uid="local-my7lwm95-2-rplye2"]: real
+[money/money] [data-act="dellog"][data-uid="local-my7lwm95-2-rplye2"]: real
+[screens/search] [data-act="addanimal"]: real
+[screens/search] [data-act="save"]: real
+[screens/search] [data-act="quickfeed"][data-id="rex"]: real
+[screens/search] [data-act="tab"][data-t="animals"]: real
+[screens/search] [data-act="search"]: real
+[screens/views] [data-act="tab"][data-t="animals"]: real
+[screens/detail] [data-act="animal"][data-id="rex"]: real
+[screens/detail] [data-act="atab"][data-t="overview"]: real
+[screens/detail] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[screens/detail] [data-act="atab"][data-t="growth"]: real
+[screens/detail] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[screens/detail] [data-act="atab"][data-t="history"]: real
+[screens/detail] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[screens/detail] [data-act="atab"][data-t="photos"]: real
+[screens/detail] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[screens/detail] [data-act="atab"][data-t="details"]: real
+[screens/detail] [data-act="log"]: real
+[screens/menus] [data-act="tab"][data-t="animals"]: real
+[screens/menus] [data-act="mainmenu"]: real
+[screens/menus] [data-act="tab"][data-t="animals"]: real
+[screens/menus] [data-act="mainmenu"]: real
+[screens/menus] [data-act="menugo"][data-v="purchase"]: real
+[screens/menus] [data-act="tab"][data-t="animals"]: real
+[screens/menus] [data-act="mainmenu"]: real
+[screens/menus] [data-act="menugo"][data-v="sale"]: real
+[screens/menus] [data-act="tab"][data-t="animals"]: real
+[screens/menus] [data-act="mainmenu"]: real
+[screens/menus] [data-act="menugo"][data-v="more:freezer"]: real
+[screens/menus] [data-act="tab"][data-t="animals"]: real
+[screens/menus] [data-act="mainmenu"]: real
+[screens/menus] [data-act="menugo"][data-v="more:supplies"]: real
+[screens/menus] [data-act="tab"][data-t="animals"]: real
+[screens/menus] [data-act="mainmenu"]: real
+[screens/menus] [data-act="menugo"][data-v="more:breeding"]: real
+[screens/menus] [data-act="tab"][data-t="animals"]: real
+[screens/menus] [data-act="mainmenu"]: real
+[screens/menus] [data-act="menugo"][data-v="more:guide"]: real
+[screens/menus] [data-act="tab"][data-t="animals"]: real
+[screens/menus] [data-act="mainmenu"]: real
+[screens/menus] [data-act="menugo"][data-v="more:archived"]: real
+[screens/menus] [data-act="tab"][data-t="animals"]: real
+[screens/menus] [data-act="mainmenu"]: real
+[screens/menus] [data-act="menugo"][data-v="more:backup"]: real
+[screens/menus] [data-act="tab"][data-t="more"]: real
+[screens/menus] [data-act="tab"][data-t="more"]: real
+[screens/menus] [data-act="more:pro"]: real
+[screens/menus] [data-act="tab"][data-t="more"]: real
+[screens/menus] [data-act="more:freezer"]: real
+[screens/menus] [data-act="tab"][data-t="more"]: real
+[screens/menus] [data-act="more:supplies"]: real
+[screens/menus] [data-act="tab"][data-t="more"]: real
+[screens/menus] [data-act="more:breeding"]: real
+[screens/menus] [data-act="tab"][data-t="more"]: real
+[screens/menus] [data-act="more:archived"]: real
+[screens/menus] [data-act="tab"][data-t="more"]: real
+[screens/menus] [data-act="more:guide"]: real
+[screens/menus] [data-act="tab"][data-t="more"]: real
+[screens/menus] [data-act="more:outage"]: real
+[screens/menus] [data-act="tab"][data-t="more"]: real
+[screens/menus] [data-act="more:sitter"]: real
+[screens/menus] [data-act="tab"][data-t="more"]: real
+[screens/menus] [data-act="more:labels"]: real
+[screens/menus] [data-act="tab"][data-t="more"]: real
+[screens/menus] [data-act="more:settings"]: real
+[screens/menus] [data-act="tab"][data-t="more"]: real
+[screens/menus] [data-act="more:backup"]: real
+[screens/menus] [data-act="tab"][data-t="more"]: real
+[screens/menus] [data-act="more:feedback"]: real
+[free/limit] [data-act="tab"][data-t="animals"]: real
+[free/limit] [data-act="addanimal"]: real
+[free/limit] [data-act="save"]: real
+[free/limit] [data-act="tab"][data-t="animals"]: real
+[free/limit] [data-act="addanimal"]: real
+[free/limit] [data-act="save"]: real
+[free/limit] [data-act="tab"][data-t="animals"]: real
+[free/limit] [data-act="addanimal"]: real
+[free/limit] [data-act="save"]: real
+[free/limit] [data-act="tab"][data-t="animals"]: real
+[free/limit] [data-act="addanimal"]: real
+[free/limit] [data-act="save"]: real
+[free/limit] [data-act="tab"][data-t="animals"]: real
+[free/limit] [data-act="addanimal"]: real
+[free/limit] [data-act="save"]: real
+[free/limit] [data-act="tab"][data-t="animals"]: real
+[free/limit] [data-act="addanimal"]: real
+[free/limit] [data-act="animal"][data-id="a1"]: real
+[free/limit] [data-act="atab"][data-t="details"]: real
+[free/limit] [data-act="archive"][data-id="a1"]: real
+[free/limit] [data-act="archive"][data-id="a1"]: real
+[free/limit] [data-act="tab"][data-t="animals"]: real
+[free/limit] [data-act="addanimal"]: real
+[free/limit] [data-act="save"]: real
+[free/limit] [data-act="tab"][data-t="more"]: real
+[free/limit] [data-act="more:archived"]: real
+[free/limit] [data-act="unarchive"][data-id="a1"]: real
+[free/limit] [data-act="tab"][data-t="more"]: real
+[free/limit] [data-act="more:pro"]: real
+[free/limit] [data-act="protest"]: NOT ON SCREEN (synthetic tap)
+[free/limit] [data-act="tab"][data-t="animals"]: real
+[free/limit] [data-act="addanimal"]: real
+[free/limit] [data-act="save"]: real
+[backup/export] [data-act="addanimal"]: real
+[backup/export] [data-act="save"]: real
+[backup/export] [data-act="quickfeed"][data-id="rex"]: real
+[backup/export] [data-act="tab"][data-t="more"]: real
+[backup/export] [data-act="more:backup"]: real
+[backup/export] [data-act="export"]: real
+[backup/export] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[backup/export] [data-act="atab"][data-t="details"]: real
+[backup/export] [data-act="handover"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+[backup/restore] [data-act="save"]: real
+[backup/hand over] [data-act="save"]: real
+[backup/hand over] [data-act="save"]: real
+[backup/spreadsheet] [data-act="save"]: real
+[backup/spreadsheet] [data-act="save"]: real
+[sitter/sitter] [data-act="addanimal"]: real
+[sitter/sitter] [data-act="save"]: real
+[sitter/sitter] [data-act="tab"][data-t="today"]: real
+[sitter/sitter] [data-act="awayon"]: NOT ON SCREEN (synthetic tap)
+[sitter/sitter] [data-act="awayoff"]: NOT ON SCREEN (synthetic tap)

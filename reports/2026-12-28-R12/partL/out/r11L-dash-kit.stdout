@@ -1,0 +1,11 @@
+== Dashboard: Purchase (not an order) Dairy Cow · Isopods · 'Starter Culture' · 10 · $30
+   Save → "✅ Logged: Dec 28 · Dairy Cow · Bought 10 · $30 · Starter Culture · Count Now 50" · count 50
+   entry {"what":"Starter Culture","cat":"Isopods","fx":{"bin":"Dairy Cow","at":1798482037905,"count":40,"countNote":""}}
+   Edit Entry Category Supplies + What Cubaris → "⚠️ A Counted Purchase Stays In Isopods: Delete It And Log The Purchase Again For Another Category" · count 50
+   Edit Entry How Many 30 → "✅ Saved: Dec 28 · Dairy Cow · Bought 30 · $30 · Starter Culture · Dairy Cow Count Now 70" · count 50 → 70  ok (entry still {"what":"Starter Culture","cat":"Isopods"})
+
+== Dashboard: Purchase online order 'Starter Culture' → Edit Entry Category Supplies + What Cubaris → 📦 Arrived
+   Save → "✅ Logged: Dec 28 · Dairy Cow · Bought 10 · $30 · Starter Culture · 📦 On Order: The Count Waits Until It Arrives" · count 40
+   entry {"what":"Starter Culture","cat":"Isopods","order":"open"}
+   Edit Entry → "⚠️ An Online Order Stays In Isopods: Cancel The Order And Log The Purchase Again For Another Category"
+   📦 Arrived → "📦 Arrived: 10 Dairy Cow · Count Now 50" · count 50 · order {"type":"event","id":"app-1798482040731","date":"2026-12-28","sortKey":1798482040731,"species":"Dairy Cow","event":"Bought","qty":10,"price":30,"what":"Starter Culture","cat":"Isopods","order":"arrived","fx":{"bin":"Dairy Cow","at":1798482040731},"updated":1798482042451,"v":1,"arrived":"2026-12-28","alive":10,"doa":0}

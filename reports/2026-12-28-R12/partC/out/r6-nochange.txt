@@ -1,0 +1,75 @@
+boot errors: []
+== Bulbs (UVB & Heat), Edit → Save with nothing typed
+Bulb b1 (UVB t8, brand 'zoo med', strength '10.0', went in '06/01/2026' (HA chat shape)): toast "No Changes" · nothing written
+     shown {"b_brand":"zoo med","b_str":"10%","b_date":"2026-06-01","b_mon":"6"} · pressed pickbt=t8,pickstr=10%
+Bulb b2 (UVB t5 Arcadia 12%, months '12' (text)): toast "No Changes" · nothing written
+     shown {"b_brand":"Arcadia","b_str":"12%","b_date":"2026-06-01","b_mon":"12"} · pressed pickbt=t5,pickstr=12%
+Bulb b3 (heat 'basking bulb'): toast "No Changes" · nothing written
+     shown {"b_name":"basking bulb","b_date":"2026-11-01"} · pressed 
+Bulb b4 (UVB with no type, brand or strength): toast "No Changes" · nothing written
+     shown {"b_brand":"","b_str":"","b_date":"2026-05-01","b_mon":"12"} · pressed pickbt=t5
+Ivy (5 bulbs stored, e.g. from Home Assistant's chat): bulb v1: toast "No Changes" · nothing written
+     shown {"b_brand":"Arcadia","b_str":"12%","b_date":"2026-06-01","b_mon":"12"} · pressed pickbt=t5,pickstr=12%
+     Ivy's page lists 5 of 5 stored bulbs; bulb v5 opens: Edit Arcadia T5 HO 12% UVBTypeT5 HOT8Com
+
+== For Sale, opened and saved with nothing typed
+For Sale luna (price '$150', note, platform 'MorphMarket'): toast "No Changes" · nothing written
+     shown {"fs_price":"$150","fs_note":"Proven breeder, eats f/t"} · pressed 
+For Sale bo (price '150 obo'): toast "No Changes" · nothing written
+     shown {"fs_price":"150 obo","fs_note":""} · pressed 
+For Sale cy (price 120, note (Corkbark's own shape: control)): toast "No Changes" · nothing written
+     shown {"fs_price":"120","fs_note":"Ready now"} · pressed 
+
+== Breeding and other entries: Edit Entry (data-act editlog) → Save with nothing typed
+2026-10-01 · Luna · Paired · Rex: toast "No Changes" · nothing written
+     shown {"b_dam":"luna","b_sire":"rex","b_sirename":"","b_date":"2026-10-01","b_note":"first try"} · pressed brpk=pair
+2026-10-03 · Luna · Lock Observed · rex: toast "No Changes" · nothing written
+     shown {"b_dam":"luna","b_sire":"__other","b_sirename":"rex","b_date":"2026-10-03","b_note":""} · pressed brpk=lock
+2026-11-25 · Luna · Clutch Laid · 8 · Rex: toast "No Changes" · nothing written
+     shown {"b_dam":"luna","b_sire":"rex","b_sirename":"","b_date":"2026-11-25","b_count":"8","b_good":"6","b_slugs":"2","b_incname":"Hovabator","b_incf":"88","b_incrh":"90","b_method":"Vermiculite","b_expect":"2027-01-28","b_note":""} · pressed brkind=eggs,brmethod=Vermiculite
+11/30/2026 · Luna · Clutch Laid · 8: toast "No Changes" · nothing written
+     shown {"b_dam":"luna","b_sire":"","b_sirename":"","b_date":"2026-11-30","b_count":"8","b_good":"","b_slugs":"","b_incname":"","b_incf":"88°F","b_incrh":"90%","b_method":"perlite","b_expect":"","b_note":""} · pressed brkind=eggs,brmethod=Perlite
+2026-12-05 · Luna · Candled: toast "No Changes" · nothing written
+     shown {"b_good":"6","b_slugs":"","b_date":"2026-12-05","b_note":""} · pressed 
+2026-12-10 · Luna · Egg Loss · 1: toast "No Changes" · nothing written
+     shown {"b_count":"1","b_date":"2026-12-10","b_note":""} · pressed 
+2026-12-20 · Luna · Hatched · 2: toast "No Changes" · nothing written
+     shown {"b_count":"2","b_date":"2026-12-20","b_note":""} · pressed 
+10/05/2026 · Luna · Paired · Rex: toast "No Changes" · nothing written
+     shown {"b_dam":"luna","b_sire":"rex","b_sirename":"","b_date":"2026-10-05","b_note":""} · pressed brpk=pair
+12/06/2026 · Luna · Candled: toast "No Changes" · nothing written
+     shown {"b_good":"6","b_slugs":"2","b_date":"2026-12-06","b_note":""} · pressed 
+2026-12-21 · Luna · Note · looks good: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-21","e_note":"looks good"} · pressed 
+2026-12-21 · Luna · Waste: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-21","e_note":"urate"} · pressed 
+2026-12-21 · Luna · Handled: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-21","e_note":""} · pressed 
+2026-12-21 · Luna · Cleaned: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-21","e_note":""} · pressed 
+2026-12-14 · Luna · Vet · checkup · $85: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-14","e_note":"fecal clear"} · pressed 
+2026-12-15 · Luna · Moved: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-15","e_note":"to rack"} · pressed 
+2026-12-16 · Luna · Dose Given · Baytril: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-16","e_note":""} · pressed 
+2026-12-17 · Luna · Care · Misted: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-17","e_note":""} · pressed 
+2026-12-17 · Luna · Gear · Thermostat: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-17","e_note":""} · pressed 
+2026-11-01 · Rex · Brumation · Started: toast "No Changes" · nothing written
+     shown {"e_date":"2026-11-01","e_note":""} · pressed 
+2026-12-01 · Luna · Bulb Changed: toast "No Changes" · nothing written
+     shown {"e_date":"2026-12-01","e_note":""} · pressed 
+2026-12-02 · General · Expense · heat tape · $24.99: toast "No Changes" · nothing written
+     shown {"e_what":"heat tape","e_price":"24.99","e_count":"2","e_date":"2026-12-02","e_note":""} · pressed 
+2026-12-02 · Luna · Expense · Rack: toast "No Changes" · nothing written
+     shown {"e_what":"Rack","e_price":"120","e_count":"","e_date":"2026-12-02","e_note":""} · pressed 
+11/30/2026 clutch, after typing 88 in Incubator Temp and 90 in Humidity (the boxes it refused): toast "✅ Saved: Luna's Clutch · 8 Eggs" · WROTE log/11/30/2026 · Luna · Clutch Laid · 8: incF: "88°F" → 88 · incRh: "90%" → 90 [updated/v stamped]
+     shown {"b_dam":"luna","b_sire":"","b_sirename":"","b_date":"2026-11-30","b_count":"8","b_good":"","b_slugs":"","b_incname":"","b_incf":"88°F","b_incrh":"90%","b_method":"perlite","b_expect":"","b_note":""} · pressed brkind=eggs,brmethod=Perlite
+
+== Vet contact (Details → Vet), saved as shown
+Vet 'Dr  Lee' / '555-0100 ext 2': toast "No Changes" · nothing written
+     shown {"v_name":"Dr  Lee","v_phone":"555-0100 ext 2","v_chk":true} · pressed 
+
+all errors: []

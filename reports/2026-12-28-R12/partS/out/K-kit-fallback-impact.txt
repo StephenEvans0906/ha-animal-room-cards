@@ -1,0 +1,30 @@
+cause, in the sources:
+  apps/shared/appkit.js:449: done.add(root);
+  apps/shared/appkit.js:452: if (!("adoptedStyleSheets" in root)) throw new Error("no adoptedStyleSheets");
+  apps/shared/appkit.js:457: const host = root.head || root; host.appendChild(st);
+  apps/shared/appkit.js:460: if (!root.head && W.MutationObserver) new W.MutationObserver(() => { if (st.parentNode !== host) host.appendChild(st); }).observe(host, { childList: t
+  cards/animal-room-cards.js:6284: this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
+  cards/isopod-room-card.js:2191: this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}${APP.css}</style>${APP.page(this, { bins, live, archived, parsed,
+  cards/isopod-room-card.js:2197: this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
+  app/ios/App/App.xcodeproj/project.pbxproj:611: IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+  apps/reptile/ios/App/App.xcodeproj/project.pbxproj:349: IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+
+siphon: inside <fish-room-card>, kit <style> present: true
+  .k-row.k-card    min-height 72px → 76px; border-top-left-radius 16px → __UNSET__; font-weight 400 → (unset)
+  .k-chip          border-top-left-radius 24px → 12px; font-size 16px → 14px; font-weight 600 → 500; display inline-flex → flex
+  .k-bar           min-height calc(64px + max(env(safe-area-inset-top, 0px), 0px)) → 64px
+  .k-hbtn          background-color #163038 → none; font-size 16px → 13px; font-weight 600 → (unset)
+  .k-stat          min-height 72px → (unset); border-top-left-radius 16px → (unset); background-color #10232a → (unset); padding-left 4px → (unset); display flex → (unset)
+  .k-view button   border-top-left-radius 0 → (unset); background-color rgba(95,224,208,.16) → (unset); font-size 14px → 13px; font-weight 600 → (unset); padding-left 12px → 6px; display inline-flex → (unset)
+  .k-fab           min-height 56px → 48px
+  .k-sect          background-color none → (unset); font-size 14px → 16px; font-weight 600 → (unset); padding-left 0 → (unset); display block → (unset)
+
+leaflitter: inside <isopod-room-card>, kit <style> present: true
+  .k-row.k-card    min-height 72px → 44px; border-top-left-radius 16px → (unset); background-color #2e1f14 → none; padding-left 12px → 0; display flex → (unset)
+  .k-nav .k-tab    min-height 64px → 60px; border-top-left-radius 0 → 14px; font-weight 600 → 700
+  .k-bar           min-height calc(64px + max(env(safe-area-inset-top, 0px), 0px)) → (unset)
+  .k-hbtn          min-height 48px → (unset); height 48px → (unset); border-top-left-radius 24px → (unset); background-color #3a2818 → (unset); font-size 16px → 13px; font-weight 600 → (unset); padding-left 0 → 6px; display grid → (unset)
+  .k-stat          min-height 72px → (unset); border-top-left-radius 16px → (unset); background-color #2e1f14 → (unset); padding-left 4px → (unset); display flex → (unset)
+  .k-view button   min-height 48px → (unset); border-top-left-radius 0 → (unset); background-color rgba(185,234,160,.16) → (unset); font-size 14px → 13px; font-weight 600 → (unset); padding-left 12px → 6px; display inline-flex → (unset)
+  .k-fab           height 56px → (unset); border-top-left-radius 16px → 28px; font-size 16px → 17px; font-weight 600 → 800; padding-left 16px → 24px; display flex → (unset)
+  .k-sect          background-color none → (unset); font-size 14px → 18px; padding-left 0 → (unset); display block → (unset)

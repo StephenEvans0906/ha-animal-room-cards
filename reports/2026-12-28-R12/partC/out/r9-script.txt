@@ -1,0 +1,33 @@
+== gear Every with no schedule, through the script copy
+   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":"   "}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":0}]}
+   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":" 0 "}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":0}]}
+   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":"0"}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":0}]}
+   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":0}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":0}]}
+   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":""}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":""}]}
+   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":null}]} → ok · stores {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01"},{"name":"Cork Hide","every":null}]}
+
+== reptile_update: text and values R8 still takes
+   update {"guide":"no-such-guide"} → ok · stores {"guide":"no-such-guide"}
+   update {"careOwn":[{"k":"own_x","name":"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC… (5066 chars) → refused: Own Care Item Name Can Be Up To 40 Characters
+   update {"gear":[{"name":"Thermostat","kind":"heat","every":180,"last":"2026-06-01","note":"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN… (50088 chars) → refused: Thermostat Note Can Be Up To 500 Characters
+   update {"bulbs":[{"id":"b1","kind":"uvb","type":"t5","installed":"2026-06-01","months":12,"brand":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB… (5096 chars) → refused: Bulb Brand Can Be Up To 40 Characters
+   update {"bulbs":[{"id":"b2","kind":"heat","name":"HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH… (5072 chars) → refused: Bulb Name Can Be Up To 60 Characters
+   update {"lineage":"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL… (5014 chars) → refused: Lineage Can Be Up To 200 Characters
+   update {"encType":"<img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img src=x><img sr… (4414 chars) → refused: Enclosure Type Can Be Up To 80 Characters
+   update {"sireName":"SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS… (5015 chars) → refused: Sire Can Be Up To 80 Characters
+   update {"preyPct":[0.01,99]} → ok · stores {"preyPct":[0.01,99]}
+   update {"sex":"0.0.1"} → ok · stores {"sex":"0.0.1"}
+   update {"tgt":{"dayStart":"7","dayEnd":7}} → ok · stores {"tgt":{"dayStart":7,"dayEnd":7}}
+
+== reptile_log: values R8 still takes
+   log {"type":"pair","animal":"Luna","extra":{"mateId":"nobody"}} → refused: No Animal With That mateId
+   log {"type":"bulb","animal":"Rex","extra":{"bulb":"nope"}} → refused: Rex Has No Bulb nope
+   log {"type":"gear","animal":"Rex","what":"No Such Gear"} → refused: No Such Gear Isn't In Rex's Gear
+   log {"type":"feed","animal":"Rex","prey":"PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP… (5040 chars) → refused: Prey Can Be Up To 80 Characters
+   log {"type":"sale","animal":"Rex","what":"Rex","price":100,"buyer":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB… (5066 chars) → refused: Buyer Can Be Up To 80 Characters
+   log {"type":"expense","what":"Tubs","price":10,"cat":"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC… (5052 chars) → refused: Category Can Be Up To 40 Characters
+   log {"type":"feed","animal":"Rex","prey":"Mouse","extra":{"foo":"<script>x</script><script>x</script><script>x</script><script>x</script><script… (5464 chars) → refused: foo Can Be Up To 500 Characters
+   log {"type":"vet","animal":"Rex","what":"Checkup","extra":{"parasite":"<b>x</b>"}} → ok
+
+== reptile_log: a vet note the importer puts in What (R9 import finding)
+   log {"type":"vet","animal":"Rex","what":"vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv… (309 chars) → refused: What Can Be Up To 120 Characters

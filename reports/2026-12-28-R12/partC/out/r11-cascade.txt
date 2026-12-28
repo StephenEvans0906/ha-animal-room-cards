@@ -1,0 +1,293 @@
+   rules that don't parse on their own (left out): none
+
+== Corkbark (apps/reptile/www/styles.css, 584 rules), window 1024px
+   Misting: "Due In 1d" class "tdue warn"
+      color rules on it (low → high): .warn (0,1,0) #34: var(--warn)
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
+   Water Change: "Overdue 5d" class "tdue late"
+      color rules on it (low → high): .late (0,1,0) #35: var(--late)
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+      → color var(--late) = #dc664d (from itself: .late, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
+   Spot Clean: "Due In 30d" class "tdue "
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   🔥 Basking Bulb: "Changed 53d Ago" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Mister Filter: "Never Logged" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Today row Duo: "Feed Overdue Since Jan 8, 2025" class "tx k-row-sub late"
+      color rules on it (low → high): .late (0,1,0) #35: var(--late)  <  .trow .tx (0,2,0) #70: var(--soft)  <  .k-row .k-row-sub (0,2,0) #395: var(--k-muted)  <  .k-row-sub.late (0,2,0) #398: var(--k-late)
+      font-size rules on it (low → high): .trow .tx (0,2,0) #70: .92rem
+      → color var(--k-late) = #dc664d (from itself: .k-row-sub.late, 0,2,0) · weight normal · size ≈ 14.7px
+   Today row Duo: "Soak Due Today" class "tx k-row-sub warn"
+      color rules on it (low → high): .warn (0,1,0) #34: var(--warn)  <  .trow .tx (0,2,0) #70: var(--soft)  <  .k-row .k-row-sub (0,2,0) #395: var(--k-muted)  <  .k-row-sub.warn (0,2,0) #397: var(--k-warn)
+      font-size rules on it (low → high): .trow .tx (0,2,0) #70: .92rem
+      → color var(--k-warn) = #e8a640 (from itself: .k-row-sub.warn, 0,2,0) · weight normal · size ≈ 14.7px
+   Today row Duo: "T5 HO UVB: Replace By Jan 10, 2027 (In 17 Days)" class "tx k-row-sub"
+      color rules on it (low → high): .trow .tx (0,2,0) #70: var(--soft)  <  .k-row .k-row-sub (0,2,0) #395: var(--k-muted)
+      font-size rules on it (low → high): .trow .tx (0,2,0) #70: .92rem
+      → color var(--k-muted) = #8ca995 (from itself: .k-row .k-row-sub, 0,2,0) · weight normal · size ≈ 14.7px
+   Today row name (for scale): "Duo" class "tn k-row-t"
+      color rules on it (low → high): .k-row .k-row-t (0,2,0) #393: var(--k-ink)
+      font-weight rules on it (low → high): .trow .tn (0,2,0) #69: 700
+      → color var(--k-ink) = #f6eadb (from itself: .k-row .k-row-t, 0,2,0) · weight 700 (from itself) · size ≈ 16.0px
+   tile Feeding: "Overdue 715d" class "k-tile-v"
+      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #543: var(--k-ink)  <  .k-tile.late .k-tile-v (0,3,0) #545: var(--k-late)
+      → color var(--k-late) = #dc664d (from itself: .k-tile.late .k-tile-v, 0,3,0) · weight normal · size ≈ 16.0px
+   tile Last Shed: "Not Yet" class "k-tile-v"
+      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #543: var(--k-ink)
+      → color var(--k-ink) = #f6eadb (from itself: .k-tile .k-tile-v, 0,2,0) · weight normal · size ≈ 16.0px
+   tile Weight: "Not Yet" class "k-tile-v"
+      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #543: var(--k-ink)
+      → color var(--k-ink) = #f6eadb (from itself: .k-tile .k-tile-v, 0,2,0) · weight normal · size ≈ 16.0px
+   tile Water Change: "Overdue 5d" class "k-tile-v"
+      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #543: var(--k-ink)  <  .k-tile.late .k-tile-v (0,3,0) #545: var(--k-late)
+      → color var(--k-late) = #dc664d (from itself: .k-tile.late .k-tile-v, 0,3,0) · weight normal · size ≈ 16.0px
+   (the small line, for scale): "Misted 2d Ago · Every 3 Days" class "tx"
+      color rules on it (low → high): .trow .tx (0,2,0) #70: var(--soft)
+      font-size rules on it (low → high): .trow .tx (0,2,0) #70: .92rem
+      → color var(--soft) = #8ca995 (from itself: .trow .tx, 0,2,0) · weight normal · size ≈ 14.7px
+   (the row's name, for scale): "Misting" class "tn"
+      font-weight rules on it (low → high): .trow .tn (0,2,0) #69: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.0px
+
+== Corkbark (apps/reptile/www/styles.css, 584 rules), window 1024px, on a Pet Sitter trip
+   Misting: "With The Sitter" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Water Change: "With The Sitter" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Spot Clean: "Due In 30d" class "tdue "
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Substrate Change: "Due In 4d" class "tdue "
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Calcium / Vitamins: "With The Sitter" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Soak: "With The Sitter" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   ☀️ T5 HO UVB: "Due In 17d" class "tdue "
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   🔥 Basking Bulb: "Changed 53d Ago" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   ☀️ T8 UVB: "With The Sitter" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Thermostat: "With The Sitter" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Mister Filter: "Never Logged" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Cork Hide: "Replaced 53d Ago" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+
+== Reptiles card (shadow <style>: ARC.STYLE + R_THEME, 406 rules), window 1024px
+   💦 Misting: "Due In 1d" class "duebig warnc"
+      color rules on it (low → high): .warnc (0,1,0) #101: var(--warning-color, #ffa000)  <  .warnc (0,1,0) #393: var(--t-warn)  <  .warnc (0,1,0) #414: var(--t-warn)  <  .kv span:first-child (0,2,1) #324: var(--t-soft)  <  .kv span.duebig (0,2,1) #325: inherit  <  .kv span.duebig.warnc (0,3,1) #327: var(--t-warn)
+      font-size rules on it (low → high): .kv span.duebig (0,2,1) #325: 1.1em
+      font-weight rules on it (low → high): .kv span.duebig (0,2,1) #325: 700
+      → color var(--t-warn) = #e8a640 (from itself: .kv span.duebig.warnc, 0,3,1) · weight 700 (from itself) · size ≈ 16.4px
+   💧 Water Change: "Overdue 5d" class "duebig late"
+      color rules on it (low → high): .late (0,1,0) #388: var(--t-late)  <  .kv span:first-child (0,2,1) #324: var(--t-soft)  <  .kv span.duebig (0,2,1) #325: inherit  <  .kv span.duebig.late (0,3,1) #328: var(--t-late)
+      font-size rules on it (low → high): .kv span.duebig (0,2,1) #325: 1.1em
+      font-weight rules on it (low → high): .kv span.duebig (0,2,1) #325: 700
+      → color var(--t-late) = #dc664d (from itself: .kv span.duebig.late, 0,3,1) · weight 700 (from itself) · size ≈ 16.4px
+   🧹 Spot Clean: "Due In 30d" class "duebig "
+      color rules on it (low → high): .kv span:first-child (0,2,1) #324: var(--t-soft)  <  .kv span.duebig (0,2,1) #325: inherit
+      font-size rules on it (low → high): .kv span.duebig (0,2,1) #325: 1.1em
+      font-weight rules on it (low → high): .kv span.duebig (0,2,1) #325: 700
+      → color var(--t-ink) = #efe6d6 (from <div.modal>: .modal, 0,1,0) · weight 700 (from itself) · size ≈ 16.4px
+   💡 Mister Filter: "Never Logged" class "duebig"
+      color rules on it (low → high): .kv span:first-child (0,2,1) #324: var(--t-soft)  <  .kv span.duebig (0,2,1) #325: inherit
+      font-size rules on it (low → high): .kv span.duebig (0,2,1) #325: 1.1em
+      font-weight rules on it (low → high): .kv span.duebig (0,2,1) #325: 700
+      → color var(--t-ink) = #efe6d6 (from <div.modal>: .modal, 0,1,0) · weight 700 (from itself) · size ≈ 16.4px
+   💡 Cork Hide: "Done 50d Ago" class "duebig"
+      color rules on it (low → high): .kv span:first-child (0,2,1) #324: var(--t-soft)  <  .kv span.duebig (0,2,1) #325: inherit
+      font-size rules on it (low → high): .kv span.duebig (0,2,1) #325: 1.1em
+      font-weight rules on it (low → high): .kv span.duebig (0,2,1) #325: 700
+      → color var(--t-ink) = #efe6d6 (from <div.modal>: .modal, 0,1,0) · weight 700 (from itself) · size ≈ 16.4px
+   (the small line, for scale): "Misted 2d Ago · Every 3 Days" class "muted small"
+      color rules on it (low → high): .muted (0,1,0) #6: var(--secondary-text-color)  <  .muted (0,1,0) #324: var(--t-soft)
+      font-size rules on it (low → high): .muted (0,1,0) #6: .9em  <  .small (0,1,0) #7: .8em
+      → color var(--t-soft) = #a9997f (from itself: .muted, 0,1,0) · weight normal · size ≈ 11.9px
+   (the row's label, for scale): "💦 Misting" class ""
+      color rules on it (low → high): .kv > span:first-child (0,2,1) #37: var(--secondary-text-color)  <  .kv span:first-child (0,2,1) #324: var(--t-soft)
+      → color var(--t-soft) = #a9997f (from itself: .kv span:first-child, 0,2,1) · weight normal · size ≈ 14.9px
+   (a due row's label): "💧 Water Change" class ""
+      color rules on it (low → high): .kv > span:first-child (0,2,1) #37: var(--secondary-text-color)  <  .kv span:first-child (0,2,1) #324: var(--t-soft)  <  .kv.care.due > span:first-child (0,4,1) #387: var(--t-warn)
+      → color var(--t-warn) = #e8a640 (from itself: .kv.care.due > span:first-child, 0,4,1) · weight normal · size ≈ 14.9px
+
+== Corkbark (apps/reptile/www/styles.css, 573 rules), window 400px
+   Misting: "Due In 1d" class "tdue warn"
+      color rules on it (low → high): .warn (0,1,0) #34: var(--warn)
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
+   Water Change: "Overdue 5d" class "tdue late"
+      color rules on it (low → high): .late (0,1,0) #35: var(--late)
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+      → color var(--late) = #dc664d (from itself: .late, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
+   Spot Clean: "Due In 30d" class "tdue "
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   🔥 Basking Bulb: "Changed 53d Ago" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Mister Filter: "Never Logged" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Today row Duo: "Feed Overdue Since Jan 8, 2025" class "tx k-row-sub late"
+      color rules on it (low → high): .late (0,1,0) #35: var(--late)  <  .trow .tx (0,2,0) #67: var(--soft)  <  .k-row .k-row-sub (0,2,0) #392: var(--k-muted)  <  .k-row-sub.late (0,2,0) #395: var(--k-late)
+      font-size rules on it (low → high): .trow .tx (0,2,0) #67: .92rem
+      → color var(--k-late) = #dc664d (from itself: .k-row-sub.late, 0,2,0) · weight normal · size ≈ 14.7px
+   Today row Duo: "Soak Due Today" class "tx k-row-sub warn"
+      color rules on it (low → high): .warn (0,1,0) #34: var(--warn)  <  .trow .tx (0,2,0) #67: var(--soft)  <  .k-row .k-row-sub (0,2,0) #392: var(--k-muted)  <  .k-row-sub.warn (0,2,0) #394: var(--k-warn)
+      font-size rules on it (low → high): .trow .tx (0,2,0) #67: .92rem
+      → color var(--k-warn) = #e8a640 (from itself: .k-row-sub.warn, 0,2,0) · weight normal · size ≈ 14.7px
+   Today row Duo: "T5 HO UVB: Replace By Jan 10, 2027 (In 17 Days)" class "tx k-row-sub"
+      color rules on it (low → high): .trow .tx (0,2,0) #67: var(--soft)  <  .k-row .k-row-sub (0,2,0) #392: var(--k-muted)
+      font-size rules on it (low → high): .trow .tx (0,2,0) #67: .92rem
+      → color var(--k-muted) = #8ca995 (from itself: .k-row .k-row-sub, 0,2,0) · weight normal · size ≈ 14.7px
+   Today row name (for scale): "Duo" class "tn k-row-t"
+      color rules on it (low → high): .k-row .k-row-t (0,2,0) #390: var(--k-ink)
+      font-weight rules on it (low → high): .trow .tn (0,2,0) #66: 700
+      → color var(--k-ink) = #f6eadb (from itself: .k-row .k-row-t, 0,2,0) · weight 700 (from itself) · size ≈ 16.0px
+   tile Feeding: "Overdue 715d" class "k-tile-v"
+      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #532: var(--k-ink)  <  .k-tile.late .k-tile-v (0,3,0) #534: var(--k-late)
+      → color var(--k-late) = #dc664d (from itself: .k-tile.late .k-tile-v, 0,3,0) · weight normal · size ≈ 16.0px
+   tile Last Shed: "Not Yet" class "k-tile-v"
+      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #532: var(--k-ink)
+      → color var(--k-ink) = #f6eadb (from itself: .k-tile .k-tile-v, 0,2,0) · weight normal · size ≈ 16.0px
+   tile Weight: "Not Yet" class "k-tile-v"
+      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #532: var(--k-ink)
+      → color var(--k-ink) = #f6eadb (from itself: .k-tile .k-tile-v, 0,2,0) · weight normal · size ≈ 16.0px
+   tile Water Change: "Overdue 5d" class "k-tile-v"
+      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #532: var(--k-ink)  <  .k-tile.late .k-tile-v (0,3,0) #534: var(--k-late)
+      → color var(--k-late) = #dc664d (from itself: .k-tile.late .k-tile-v, 0,3,0) · weight normal · size ≈ 16.0px
+   (the small line, for scale): "Misted 2d Ago · Every 3 Days" class "tx"
+      color rules on it (low → high): .trow .tx (0,2,0) #67: var(--soft)
+      font-size rules on it (low → high): .trow .tx (0,2,0) #67: .92rem
+      → color var(--soft) = #8ca995 (from itself: .trow .tx, 0,2,0) · weight normal · size ≈ 14.7px
+   (the row's name, for scale): "Misting" class "tn"
+      font-weight rules on it (low → high): .trow .tn (0,2,0) #66: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.0px
+
+== Corkbark (apps/reptile/www/styles.css, 573 rules), window 400px, on a Pet Sitter trip
+   Misting: "With The Sitter" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Water Change: "With The Sitter" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Spot Clean: "Due In 30d" class "tdue "
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Substrate Change: "Due In 4d" class "tdue "
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Calcium / Vitamins: "With The Sitter" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Soak: "With The Sitter" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   ☀️ T5 HO UVB: "Due In 17d" class "tdue "
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   🔥 Basking Bulb: "Changed 53d Ago" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   ☀️ T8 UVB: "With The Sitter" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Thermostat: "With The Sitter" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Mister Filter: "Never Logged" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+   Cork Hide: "Replaced 53d Ago" class "tdue"
+      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
+      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+
+== Reptiles card (shadow <style>: ARC.STYLE + R_THEME, 410 rules), window 400px
+   💦 Misting: "Due In 1d" class "duebig warnc"
+      color rules on it (low → high): .warnc (0,1,0) #104: var(--warning-color, #ffa000)  <  .warnc (0,1,0) #396: var(--t-warn)  <  .warnc (0,1,0) #417: var(--t-warn)  <  .kv span:first-child (0,2,1) #327: var(--t-soft)  <  .kv span.duebig (0,2,1) #328: inherit  <  .kv span.duebig.warnc (0,3,1) #330: var(--t-warn)
+      font-size rules on it (low → high): .kv span.duebig (0,2,1) #328: 1.1em
+      font-weight rules on it (low → high): .kv span.duebig (0,2,1) #328: 700
+      → color var(--t-warn) = #e8a640 (from itself: .kv span.duebig.warnc, 0,3,1) · weight 700 (from itself) · size ≈ 16.4px
+   💧 Water Change: "Overdue 5d" class "duebig late"
+      color rules on it (low → high): .late (0,1,0) #391: var(--t-late)  <  .kv span:first-child (0,2,1) #327: var(--t-soft)  <  .kv span.duebig (0,2,1) #328: inherit  <  .kv span.duebig.late (0,3,1) #331: var(--t-late)
+      font-size rules on it (low → high): .kv span.duebig (0,2,1) #328: 1.1em
+      font-weight rules on it (low → high): .kv span.duebig (0,2,1) #328: 700
+      → color var(--t-late) = #dc664d (from itself: .kv span.duebig.late, 0,3,1) · weight 700 (from itself) · size ≈ 16.4px
+   🧹 Spot Clean: "Due In 30d" class "duebig "
+      color rules on it (low → high): .kv span:first-child (0,2,1) #327: var(--t-soft)  <  .kv span.duebig (0,2,1) #328: inherit
+      font-size rules on it (low → high): .kv span.duebig (0,2,1) #328: 1.1em
+      font-weight rules on it (low → high): .kv span.duebig (0,2,1) #328: 700
+      → color var(--t-ink) = #efe6d6 (from <div.modal>: .modal, 0,1,0) · weight 700 (from itself) · size ≈ 16.4px
+   💡 Mister Filter: "Never Logged" class "duebig"
+      color rules on it (low → high): .kv span:first-child (0,2,1) #327: var(--t-soft)  <  .kv span.duebig (0,2,1) #328: inherit
+      font-size rules on it (low → high): .kv span.duebig (0,2,1) #328: 1.1em
+      font-weight rules on it (low → high): .kv span.duebig (0,2,1) #328: 700
+      → color var(--t-ink) = #efe6d6 (from <div.modal>: .modal, 0,1,0) · weight 700 (from itself) · size ≈ 16.4px
+   💡 Cork Hide: "Done 50d Ago" class "duebig"
+      color rules on it (low → high): .kv span:first-child (0,2,1) #327: var(--t-soft)  <  .kv span.duebig (0,2,1) #328: inherit
+      font-size rules on it (low → high): .kv span.duebig (0,2,1) #328: 1.1em
+      font-weight rules on it (low → high): .kv span.duebig (0,2,1) #328: 700
+      → color var(--t-ink) = #efe6d6 (from <div.modal>: .modal, 0,1,0) · weight 700 (from itself) · size ≈ 16.4px
+   (the small line, for scale): "Misted 2d Ago · Every 3 Days" class "muted small"
+      color rules on it (low → high): .muted (0,1,0) #10: var(--secondary-text-color)  <  .muted (0,1,0) #327: var(--t-soft)
+      font-size rules on it (low → high): .muted (0,1,0) #10: .9em  <  .small (0,1,0) #11: .8em
+      → color var(--t-soft) = #a9997f (from itself: .muted, 0,1,0) · weight normal · size ≈ 11.9px
+   (the row's label, for scale): "💦 Misting" class ""
+      color rules on it (low → high): .kv > span:first-child (0,2,1) #41: var(--secondary-text-color)  <  .kv span:first-child (0,2,1) #327: var(--t-soft)
+      → color var(--t-soft) = #a9997f (from itself: .kv span:first-child, 0,2,1) · weight normal · size ≈ 14.9px
+   (a due row's label): "💧 Water Change" class ""
+      color rules on it (low → high): .kv > span:first-child (0,2,1) #41: var(--secondary-text-color)  <  .kv span:first-child (0,2,1) #327: var(--t-soft)  <  .kv.care.due > span:first-child (0,4,1) #390: var(--t-warn)
+      → color var(--t-warn) = #e8a640 (from itself: .kv.care.due > span:first-child, 0,4,1) · weight normal · size ≈ 14.9px

@@ -1,0 +1,31 @@
+R12 part L quick pass · new look (kit boot) · REPO /root/w/r12wL
+
+== P1. Counted purchase (isopod_log Bought 10 Isopods 'Starter Culture' into Dairy Cow, 40 → 50), routes next to the fix
+✗   Event → Note: "✅ Saved: Dec 21 · Dairy Cow · Note · was a purchase · Dairy Cow Count Now 40" · count 50 → 40 · {"event":"Note","species":"Dairy Cow","fx":true}
+      Event → Bought + Category Supplies + What Cubaris + How Many 30: "✅ Saved: Dec 21 · Dairy Cow · Bought 30 · $30 · Cubaris · was a purchase · Dairy Cow Coun · count 70 · {"event":"Bought","species":"Dairy Cow","what":"Cubaris","cat":"Supplies","qty":30,"fx":true}
+      (if it was still a Note: Event → Bought alone): "No Changes" · count 70 · {"event":"Bought","species":"Dairy Cow","what":"Cubaris","cat":"Supplies","qty":30,"fx":true} · lineIssues ["buy:Cubaris"]
+ok  Bin → Cubaris Rubber Ducky: "⚠️ Lines Stay Separate: Dairy Cow Can't Go Into Cubaris Rubber Ducky" · Dairy Cow 50 · Cubaris 20 · {"event":"Bought","species":"Dairy Cow","what":"Starter Culture","cat":"Isopods","qty":10,"fx":true} · lineIssues []
+ok  What 'Orange Dairy Cow' + How Many 30 (Isopods kept): "⚠️ Lines Stay Separate: Orange Dairy Cow Can't Go Into Dairy Cow" · count 50 · {"event":"Bought","species":"Dairy Cow","what":"Starter Culture","cat":"Isopods","qty":10,"fx":true}
+ok  Category 'isopods' (lower) + What Cubaris: "⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow" · count 50 · {"event":"Bought","species":"Dairy Cow","what":"Starter Culture","cat":"Isopods","qty":10,"fx":true}
+ok  Delete: "🗑️ Deleted: Dec 21 · Dairy Cow · Bought 10 · $30 · Starter Culture · Dairy Cow Count Now · count 50 → 40 · Undo (none) → 40 · {}
+
+== P2. List / Photo Cards dots
+  ok list   Mite Bin       dot late  (want late) · "Tended · Grain Mites"
+  ok list   Due Today Bin  dot warn  (want warn) · "Tended · Protein Due Today"
+  ok list   Fresh Bin      dot ok    (want ok) · "Tended"
+  ok list   Overdue Bin    dot late  (want late) · "Tended · Protein Overdue · Calcium Overdue"
+  ok cards  Mite Bin       dot late  (want late) · "Tended · Grain Mites"
+  ok cards  Due Today Bin  dot warn  (want warn) · "Tended · Protein Due Today"
+  ok cards  Fresh Bin      dot ok    (want ok) · "Tended"
+  ok cards  Overdue Bin    dot late  (want late) · "Tended · Protein Overdue · Calcium Overdue"
+  colony page "Due Today Bin": Due Today Bin🪨Due Today Bin~12Tended Misted
+
+== P3. Focus after a redraw
+  ok  colony tab "Overview" tapped → focus BUTTON#kdt-overview "Overview"
+  ok  colony tab "Growth" tapped → focus BUTTON#kdt-growth "Growth"
+  ok  colony tab "Log" tapped → focus BUTTON#kdt-log "Log"
+  ok  colony tab "Details" tapped → focus BUTTON#kdt-details "Details"
+  ok  List / Photo Cards → cards: focus BUTTON ""
+  ok  List / Photo Cards → list: focus BUTTON ""
+
+✗ 1 case(s) broken

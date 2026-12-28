@@ -1,0 +1,6 @@
+isopod-room-card.js .neg due line color: rgb(217, 130, 91) | same class outside a row: rgb(217, 130, 91)
+isopod-room-card.js .bad due line color: rgb(226, 164, 92) | same class outside a row: rgb(226, 164, 92)
+animal-room-cards.js .neg due line color: var(--t-late) | same class outside a row: var(--t-late)
+animal-room-cards.js .warnc due line color: var(--t-warn) | same class outside a row: var(--t-warn)
+reptile-room-card.js .late due line color: var(--t-late) | same class outside a row: var(--t-late)
+reptile-room-card.js .warnc due line color: var(--t-warn) | same class outside a row: var(--t-warn)

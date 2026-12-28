@@ -1,0 +1,4 @@
+drawn: line icon (svg) · class "k-ibtn del" · name "Delete Sat, Dec 26 · Black Rose · Test"
+one tap: "Tap Again To Delete" · class "k-ibtn del on" · name "Tap Again To Delete Sat, Dec 26 · Black Rose · Test"
+5 s later: line icon (svg) · class "k-ibtn del" · name "Delete Sat, Dec 26 · Black Rose · Test"
+after a redraw: line icon (svg) · class "k-ibtn del" · name "Delete Sat, Dec 26 · Black Rose · Test"

@@ -1,0 +1,9 @@
+siphon     document                       APPKIT.mounted=true kit <style>=1 kit parts=150 has .k-nav 
+siphon     <fish-room-card> shadow root   APPKIT.mounted=true kit <style>=1 kit parts=61  
+siphon     after one more redraw: kit <style> in the shadow root = 1
+leaflitter document                       APPKIT.mounted=true kit <style>=1 kit parts=5  
+leaflitter <isopod-room-card> shadow root APPKIT.mounted=true kit <style>=1 kit parts=98 has .k-nav 
+leaflitter after one more redraw: kit <style> in the shadow root = 1
+corkbark   document                       APPKIT.mounted=true kit <style>=1 kit parts=104 has .k-nav 
+
+ok: every root that draws kit parts keeps the kit's CSS

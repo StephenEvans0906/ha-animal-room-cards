@@ -1,0 +1,87 @@
+R11 part L hunt · new look (kit boot) · REPO /root/w/r12wL
+
+== S1. Main list rows / Photo Cards against the tile flags
+-- List (switch found)
+  ok Mite Bin            row: "Tended · Protein Overdue · Calcium Overdue · Grain Mites"
+       tile: "🌿 Tended | About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue · ⚠️ Grain Mites"
+  ok Quarantine Bin      row: "Tended · Protein Due Today · Quarantine: 26 Days Left"
+       tile: "🌿 Tended | About 12 · 🍤 Protein Due · 🩺 Quarantine: 26 Days Left"
+  ok Order Bin           row: "Tended · Protein Overdue · Calcium Overdue · On Order"
+       tile: "🌿 Tended | About 8 · 🍤 Protein Overdue · 🦴 Calcium Overdue · 📦 On Order"
+  ok Mancae Bin          row: "Tended · Mancae Dec 20 · Protein Overdue · Calcium Overdue"
+       tile: "🌿 Tended | About 20 · 👶 Dec 20 · 🍤 Protein Overdue · 🦴 Calcium Overdue"
+  ok Springtail Culture  row: "Tended · Springtails"
+       tile: "🌿 Tended | 🌀 Springtails"
+  ok Protein Bin         row: "Tended · Protein Overdue · Calcium Overdue"
+       tile: "🌿 Tended | About 25 · 🍤 Protein Overdue · 🦴 Calcium Overdue"
+  ok Late Bin            row: "Needs Tending · Protein Overdue · Calcium Overdue"
+       tile: "🕯️ Needs Tending | About 25 · 🍤 Protein Overdue · 🦴 Calcium Overdue"
+-- Photo Cards (switch found)
+  ok Mite Bin            row: "Tended · Protein Overdue · Calcium Overdue · Grain Mites"
+       tile: "🌿 Tended | About 30 · 🍤 Protein Overdue · 🦴 Calcium Overdue · ⚠️ Grain Mites"
+  ok Quarantine Bin      row: "Tended · Protein Due Today · Quarantine: 26 Days Left"
+       tile: "🌿 Tended | About 12 · 🍤 Protein Due · 🩺 Quarantine: 26 Days Left"
+  ok Order Bin           row: "Tended · Protein Overdue · Calcium Overdue · On Order"
+       tile: "🌿 Tended | About 8 · 🍤 Protein Overdue · 🦴 Calcium Overdue · 📦 On Order"
+  ok Mancae Bin          row: "Tended · Mancae Dec 20 · Protein Overdue · Calcium Overdue"
+       tile: "🌿 Tended | About 20 · 👶 Dec 20 · 🍤 Protein Overdue · 🦴 Calcium Overdue"
+  ok Springtail Culture  row: "Tended · Springtails"
+       tile: "🌿 Tended | 🌀 Springtails"
+  ok Protein Bin         row: "Tended · Protein Overdue · Calcium Overdue"
+       tile: "🌿 Tended | About 25 · 🍤 Protein Overdue · 🦴 Calcium Overdue"
+  ok Late Bin            row: "Needs Tending · Protein Overdue · Calcium Overdue"
+       tile: "🕯️ Needs Tending | About 25 · 🍤 Protein Overdue · 🦴 Calcium Overdue"
+  stats strip: "7Colonies120Isopods12Due1Problem"
+  Today has the problem: true
+
+== S2. The Log page's day headings for every date shape (Dec 24 2026 is today)
+  Today: "2026-12-24"
+  Yesterday: "2026-12-23"
+  Undated: "", "sometime"
+  Dec 19: "12-19-2026", "2026.12.19", "19 December 2026", "Dec 19, 2026", "Dec 19", "2026-12-19T10:00:00", "12/19/26", "12/19/2026", "2026-12-19"
+  Undated: "2026-02-30"
+  Dec 19, 2025: "2025-12-19"
+  line starts: "2026-12-19"→"Dairy Cow · No" · "12/19/2026"→"12/19/2026 · D" · "12/19/26"→"12/19/26 · Dai" · "2026-12-19T10:00:00"→"2026-12-19T10:" · "Dec 19"→"Dairy Cow · No" · "Dec 19, 2026"→"Dairy Cow · No" · "19 December 2026"→"19 December 20" · "2026.12.19"→"2026.12.19 · D" · "12-19-2026"→"12-19-2026 · D" · "2026-12-23"→"Dairy Cow · No" · "2026-12-24"→"Dairy Cow · No" · "2025-12-19"→"Dairy Cow · No" · "2026-02-30"→"Dairy Cow · No" · "sometime"→"sometime · Dai" · ""→"· Dairy Cow · "
+
+== S3. Money: the kit tiles against the card's own Money (See All Money) for December 2026
+  kit tiles: "$50In↑ 400% vs Nov" | "$69Spent↑ $69 vs Nov" | "−$19Net↓ $29 vs Nov"
+  kit breakdown: "CategoryInSpentNetIsopods$50$50$0Supplies—$12.50−$12.50Fees—$6.50−$6.50"
+  kit Latest: "Leaf LitterDec 23 · Supplies−$12.50Starter CultureDec 22 · Isopods · Dairy Cow−$30Starter CultureDec 22 · Isopods · Dairy Cow−$20Dairy CowDec 21 · Traded · KimTrade"
+  See All Money summary: "In$50Spent$69incl. $6.50 FeesNet−$19"
+  See All Money count line: "2 Sales · 1 Trade · 3 Purchases · 7 Sold · Avg $10 Each"
+  See All Money text near "Sale": "Money🧾 Purchase💵 Sale ‹December 2026›This MonthLast MonthThis YearLast YearAll TimeYearAll Time2026MonthWhole YearJanuaryFebruaryMarchApr"
+  -- and a month with no month before it (the Purchases line counts a fee as a purchase?)
+  kit tiles: "$50In1 Sale · 1 Trade" | "$6.50Spent1 Fee" | "+$43.50NetThis Month"
+  See All Money: "In$50.00Spent$6.50incl. $6.50 FeesNet+$43.50" · "1 Sale · 1 "
+
+== S4. List / Photo Cards kept across a restart
+  first start shows: List · stored null
+  tap Photo Cards → stored "tiles" · toast "✅ Showing Colonies As Photo Cards" · cards drawn 1
+  next start: Photo Cards · cards 1 · rows 0
+  stored "tiles" (an older build's) → shows Photo Cards
+  stored "list" (an older build's) → shows List
+  stored "grid" (an older build's) → shows List
+  stored "" (an older build's) → shows List
+
+== S5. The Log page's filter chips
+  chips: ["all","care","counts","sales","problems","notes"]
+  all: Misted & Fed, Protein, Calcium, Count Update, Sold, Bought, Traded, Mancae Spotted, Mold / Mites, Problem Cleared, Litter / Substrate Top-Up, Treatment, Split, Split In, Selected, Arrived, Loss, Note, Added
+  care: Misted & Fed, Protein, Calcium, Litter / Substrate Top-Up
+  counts: Count Update, Mancae Spotted, Split, Split In, Selected, Arrived, Added
+  sales: Sold, Bought, Traded, Arrived
+  problems: Mold / Mites, Problem Cleared, Treatment, Loss
+  notes: Note
+  in no chip but All: 
+  events that change a count but aren't under Counts: Sold, Traded, Loss, Bought
+
+== S6. Free version (3 active colonies), on the new look
+  header Add: addbtn
+  → toast "" · sheet "" · popup "Add A Colony"
+  Add "Panda King" → Save: toast "⭐ The Free Version Keeps 3 Active Colonies: Archive One, Or See Pro In More" · sheet "" · colonies 3
+  Colony Tools → Add Several Bins: toast "" · sheet "" · popup "Add Several Bins"
+  More → Pro row: "⭐Pro3 of 3 free colonies used"
+  → sheet "⭐ Pro": "Free keeps 3 active colonies with everything else included. Pro is for bigger groves: unlimited colonies. You have 3 active colonies. Yearly$19.99 / Year · 7-Day Free TrialMonthly$2.99 / MonthLifetime$44.99 Once Showing the free version on this test build. Show Pro Again "
+
+== S7. Money's month switcher, ‹ from December 2026 back 40 times (the earliest entry is Nov 2026)
+  after 1 taps: "November 2026" · ‹ still on: false · tiles "$10In1 Sale | $0SpentNothing Bought | +$10NetThis Month"
+  See All Money's own ‹ on its first month: on

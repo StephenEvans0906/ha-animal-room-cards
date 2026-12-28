@@ -1,0 +1,18 @@
+ok - new colonies start checked off (as the HA script)
+ok - still this week: not reset
+ok - the next Monday: the never-misted colony is due
+ok - a misted colony follows its schedule (not reset)
+ok - Today lists it for misting
+ok - 53 days later it's due and Tend All works
+ok - Split's Into starts on ➕ New Bin
+ok - the typed new bin gets the 5, not another colony (✅ Split 5 From Dairy Cow Into Dairy Cow B (New Bin) · Dairy Cow Now 45)
+ok - a colony picked under Into stays picked
+ok - one Done for a double tap (Dairy Cow)
+ok - a tap a second later is its own Done
+ok - the tab tap right after Save is ignored, the toast stays (✅ Added Orange Cream. Care card and targets from the guide (Orange Cream).)
+ok - a later tab tap works
+ok - Latest: the 4 newest, newest first (ZebraDec 24 · Sold · Buyer 10+$10)
+ok - a typed note left by a tab says so (Discarded Changes)
+ok - 48 px on the card's quick buttons, links and log row buttons
+ok - room under the Log button for the last tile
+test1042: all passed

@@ -1,0 +1,5 @@
+colonies bar iso-bar k-bar position fixed height 96 (min-height from .k-bar ) | page padding-top 98 | first DIV.iso-wrap margin-top 0 → content starts 2 px under the bar
+today bar iso-bar k-bar position fixed height 96 (min-height from .k-bar ) | page padding-top 98 | first DIV.iso-wrap margin-top 0 → content starts 2 px under the bar
+log bar iso-bar k-bar position fixed height 96 (min-height from .k-bar ) | page padding-top 98 | first DIV.iso-wrap margin-top 0 → content starts 2 px under the bar
+money bar iso-bar k-bar position fixed height 96 (min-height from .k-bar ) | page padding-top 98 | first DIV.iso-wrap iso-money margin-top 0 → content starts 2 px under the bar
+more bar iso-bar k-bar position fixed height 96 (min-height from .k-bar ) | page padding-top 98 | first DIV.iso-wrap margin-top 0 → content starts 2 px under the bar

@@ -1,0 +1,245 @@
+== no trip: feed due today
+   hero: Feed Due Today
+   tiles: FeedingDue TodayLast 7 Days Ago · Small Rat [k-tile warn] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows: MistingDue In 2dNever Logged · Every 3 DaysDone | ThermostatDue In 20dReplaced 10d Ago · Every 30 DaysReplaced
+   Today: TodayNeeds DoingRexFeed Due TodayFedRefused
+ok   no "Nd Late" on a tile: FeedingDue TodayLast 7 Days Ago · Small Rat
+ok   no "Nd Late" on a tile: Last ShedNot YetLog One To Start
+ok   no "Nd Late" on a tile: WeightNot YetNot Weighed Yet
+ok   no "Nd Late" on a tile: Day Temp80–88°FNo Reading Yet
+ok   Feeding tile and hero agree on "With The Sitter": tile "FeedingDue TodayLast 7 Days Ago · Small Rat" · hero "Feed Due Today"
+== no trip: feed tomorrow
+   hero: Next Feed Tomorrow
+   tiles: FeedingTomorrowLast 6 Days Ago · Small Rat [k-tile ok] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows: MistingDue In 2dNever Logged · Every 3 DaysDone | ThermostatDue In 20dReplaced 10d Ago · Every 30 DaysReplaced
+   Today: Today✅All Caught UpNothing is due today.Log SomethingComing Up This Week🐍RexNext Feed Tomorrow
+ok   no "Nd Late" on a tile: FeedingTomorrowLast 6 Days Ago · Small Rat
+ok   no "Nd Late" on a tile: Last ShedNot YetLog One To Start
+ok   no "Nd Late" on a tile: WeightNot YetNot Weighed Yet
+ok   no "Nd Late" on a tile: Day Temp80–88°FNo Reading Yet
+ok   Feeding tile and hero agree on "With The Sitter": tile "FeedingTomorrowLast 6 Days Ago · Small Rat" · hero "Next Feed Tomorrow"
+== no trip: feed in 3d
+   hero: Next Feed Dec 27
+   tiles: FeedingIn 3dLast 4 Days Ago · Small Rat [k-tile ok] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows: MistingDue In 2dNever Logged · Every 3 DaysDone | ThermostatDue In 20dReplaced 10d Ago · Every 30 DaysReplaced
+   Today: Today✅All Caught UpNothing is due today.Log SomethingComing Up This Week🐍RexNext Feed Dec 27
+ok   no "Nd Late" on a tile: FeedingIn 3dLast 4 Days Ago · Small Rat
+ok   no "Nd Late" on a tile: Last ShedNot YetLog One To Start
+ok   no "Nd Late" on a tile: WeightNot YetNot Weighed Yet
+ok   no "Nd Late" on a tile: Day Temp80–88°FNo Reading Yet
+ok   Feeding tile and hero agree on "With The Sitter": tile "FeedingIn 3dLast 4 Days Ago · Small Rat" · hero "Next Feed Dec 27"
+== no trip: feed overdue 5d, misting due today, gear overdue
+   hero: Feed Overdue Since Dec 19
+   tiles: FeedingOverdue 5dLast 12 Days Ago · Small Rat [k-tile late] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows: MistingDue TodayNever Logged · Every 3 DaysDone | ThermostatOverdue 3dReplaced 33d Ago · Every 30 DaysReplaced
+   Today: TodayNeeds DoingRexFeed Overdue Since Dec 19FedRefusedRexThermostat: Overdue 3dReplacedRexMisting Due TodayDone
+ok   no "Nd Late" on a tile: FeedingOverdue 5dLast 12 Days Ago · Small Rat
+ok   no "Nd Late" on a tile: Last ShedNot YetLog One To Start
+ok   no "Nd Late" on a tile: WeightNot YetNot Weighed Yet
+ok   no "Nd Late" on a tile: Day Temp80–88°FNo Reading Yet
+ok   Feeding tile and hero agree on "With The Sitter": tile "FeedingOverdue 5dLast 12 Days Ago · Small Rat" · hero "Feed Overdue Since Dec 19"
+ok   hero says Overdue, the Feeding tile says Overdue Nd in red: "FeedingOverdue 5dLast 12 Days Ago · Small Rat" [k-tile late]
+== no trip: never fed
+   hero: Feed Overdue Since Jan 8, 2025
+   tiles: FeedingOverdue 715dNo Feeds Logged Yet [k-tile late] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows: MistingDue In 2dNever Logged · Every 3 DaysDone | ThermostatDue In 20dReplaced 10d Ago · Every 30 DaysReplaced
+   Today: TodayNeeds DoingRexFeed Overdue Since Jan 8, 2025FedRefused
+ok   no "Nd Late" on a tile: FeedingOverdue 715dNo Feeds Logged Yet
+ok   no "Nd Late" on a tile: Last ShedNot YetLog One To Start
+ok   no "Nd Late" on a tile: WeightNot YetNot Weighed Yet
+ok   no "Nd Late" on a tile: Day Temp80–88°FNo Reading Yet
+ok   Feeding tile and hero agree on "With The Sitter": tile "FeedingOverdue 715dNo Feeds Logged Yet" · hero "Feed Overdue Since Jan 8, 2025"
+ok   hero says Overdue, the Feeding tile says Overdue Nd in red: "FeedingOverdue 715dNo Feeds Logged Yet" [k-tile late]
+== no trip: In Blue 3 days
+   hero: In Blue, Feeding Paused
+   tiles: FeedingIn BlueLast 10 Days Ago · Small Rat [k-tile] | Last ShedNot YetIn Blue Now [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows: MistingDue In 2dNever Logged · Every 3 DaysDone | ThermostatDue In 20dReplaced 10d Ago · Every 30 DaysReplaced
+   Today: Today✅All Caught UpNothing is due today.Log Something
+ok   no "Nd Late" on a tile: FeedingIn BlueLast 10 Days Ago · Small Rat
+ok   no "Nd Late" on a tile: Last ShedNot YetIn Blue Now
+ok   no "Nd Late" on a tile: WeightNot YetNot Weighed Yet
+ok   no "Nd Late" on a tile: Day Temp80–88°FNo Reading Yet
+ok   Feeding tile and hero agree on "With The Sitter": tile "FeedingIn BlueLast 10 Days Ago · Small Rat" · hero "In Blue, Feeding Paused"
+== no trip: brumating
+   hero: Brumating Since Dec 4, Feeding Paused
+   tiles: FeedingPausedLast 6 Weeks Ago · Small Rat [k-tile] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows: ❄️ Brumating: Day 21Since Dec 4 · Feeding Reminders Paused · No Weigh-In Yet Since It Started · Weigh-In DueWeighEnd Brumation | MistingDue In 2dNever Logged · Every 3 DaysDone | ThermostatDue In 20dReplaced 10d Ago · Every 30 DaysReplaced
+   Today: TodayNeeds DoingRexBrumation Weigh-InWeigh
+ok   no "Nd Late" on a tile: FeedingPausedLast 6 Weeks Ago · Small Rat
+ok   no "Nd Late" on a tile: Last ShedNot YetLog One To Start
+ok   no "Nd Late" on a tile: WeightNot YetNot Weighed Yet
+ok   no "Nd Late" on a tile: Day Temp80–88°FNo Reading Yet
+ok   Feeding tile and hero agree on "With The Sitter": tile "FeedingPausedLast 6 Weeks Ago · Small Rat" · hero "Brumating Since Dec 4, Feeding Paused"
+== no trip: Logged, No Schedule
+   hero: Last Fed 3 Weeks Ago
+   tiles: Feeding3 Weeks AgoLast 3 Weeks Ago · Small Rat [k-tile] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows: MistingDue In 2dNever Logged · Every 3 DaysDone | ThermostatDue In 20dReplaced 10d Ago · Every 30 DaysReplaced
+   Today: Today✅All Caught UpNothing is due today.Log Something
+ok   no "Nd Late" on a tile: Feeding3 Weeks AgoLast 3 Weeks Ago · Small Rat
+ok   no "Nd Late" on a tile: Last ShedNot YetLog One To Start
+ok   no "Nd Late" on a tile: WeightNot YetNot Weighed Yet
+ok   no "Nd Late" on a tile: Day Temp80–88°FNo Reading Yet
+ok   Feeding tile and hero agree on "With The Sitter": tile "Feeding3 Weeks AgoLast 3 Weeks Ago · Small Rat" · hero "Last Fed 3 Weeks Ago"
+== trip starts Dec 26 (not yet away): feed overdue 5d
+   hero: Feed Overdue Since Dec 19
+   tiles: FeedingOverdue 5dLast 12 Days Ago · Small Rat [k-tile late] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows: MistingDue TodayNever Logged · Every 3 DaysDone | ThermostatOverdue 3dReplaced 33d Ago · Every 30 DaysReplaced
+   Today: TodayNeeds DoingRexFeed Overdue Since Dec 19FedRefusedRexThermostat: Overdue 3dReplacedRexMisting Due TodayDone
+ok   no "Nd Late" on a tile: FeedingOverdue 5dLast 12 Days Ago · Small Rat
+ok   no "Nd Late" on a tile: Last ShedNot YetLog One To Start
+ok   no "Nd Late" on a tile: WeightNot YetNot Weighed Yet
+ok   no "Nd Late" on a tile: Day Temp80–88°FNo Reading Yet
+ok   Feeding tile and hero agree on "With The Sitter": tile "FeedingOverdue 5dLast 12 Days Ago · Small Rat" · hero "Feed Overdue Since Dec 19"
+ok   hero says Overdue, the Feeding tile says Overdue Nd in red: "FeedingOverdue 5dLast 12 Days Ago · Small Rat" [k-tile late]
+== on the trip: feed, misting and gear due now
+   hero: With The Sitter (Back Dec 30)
+   tiles: FeedingWith The SitterLast 12 Days Ago · Small Rat [k-tile] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows: MistingWith The SitterNever Logged · Every 3 DaysDone | ThermostatWith The SitterReplaced 33d Ago · Every 30 DaysReplaced
+   Today: Today✈️ Away Until Dec 29From your Pet Sitter Sheet (Dec 22 – Dec 30). Nothing shows as late while you're away, and reminders wait until you're back.I'm Back✅All Caught UpNothing is due today.Log Something
+ok   no "Nd Late" on a tile: FeedingWith The SitterLast 12 Days Ago · Small Rat
+ok   no "Nd Late" on a tile: Last ShedNot YetLog One To Start
+ok   no "Nd Late" on a tile: WeightNot YetNot Weighed Yet
+ok   no "Nd Late" on a tile: Day Temp80–88°FNo Reading Yet
+ok   Feeding tile and hero agree on "With The Sitter": tile "FeedingWith The SitterLast 12 Days Ago · Small Rat" · hero "With The Sitter (Back Dec 30)"
+ok   a "With The Sitter" tile is not colored: [k-tile]
+== on the trip: feed due Dec 27, misting Dec 26, gear Dec 29 (later in the trip)
+   hero: With The Sitter (Back Dec 30)
+   tiles: FeedingWith The SitterLast 4 Days Ago · Small Rat [k-tile] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows: MistingWith The SitterNever Logged · Every 3 DaysDone | ThermostatWith The SitterReplaced 25d Ago · Every 30 DaysReplaced
+   Today: Today✈️ Away Until Dec 29From your Pet Sitter Sheet (Dec 22 – Dec 30). Nothing shows as late while you're away, and reminders wait until you're back.I'm Back✅All Caught UpNothing is due today.Log Something
+ok   no "Nd Late" on a tile: FeedingWith The SitterLast 4 Days Ago · Small Rat
+ok   no "Nd Late" on a tile: Last ShedNot YetLog One To Start
+ok   no "Nd Late" on a tile: WeightNot YetNot Weighed Yet
+ok   no "Nd Late" on a tile: Day Temp80–88°FNo Reading Yet
+ok   Feeding tile and hero agree on "With The Sitter": tile "FeedingWith The SitterLast 4 Days Ago · Small Rat" · hero "With The Sitter (Back Dec 30)"
+ok   a "With The Sitter" tile is not colored: [k-tile]
+== on the trip: feed due Dec 30 (Back day), misting Dec 31, gear Jan 5 (after it)
+   hero: Next Feed Dec 30
+   tiles: FeedingIn 6dLast Yesterday · Small Rat [k-tile ok] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows: MistingDue In 7dNever Logged · Every 8 DaysDone | ThermostatDue In 12dReplaced 18d Ago · Every 30 DaysReplaced
+   Today: Today✈️ Away Until Dec 29From your Pet Sitter Sheet (Dec 22 – Dec 30). Nothing shows as late while you're away, and reminders wait until you're back.I'm Back✅All Caught UpNothing is due today.Log SomethingComing Up This Week🐍RexNext Feed Dec 30
+ok   no "Nd Late" on a tile: FeedingIn 6dLast Yesterday · Small Rat
+ok   no "Nd Late" on a tile: Last ShedNot YetLog One To Start
+ok   no "Nd Late" on a tile: WeightNot YetNot Weighed Yet
+ok   no "Nd Late" on a tile: Day Temp80–88°FNo Reading Yet
+ok   Feeding tile and hero agree on "With The Sitter": tile "FeedingIn 6dLast Yesterday · Small Rat" · hero "Next Feed Dec 30"
+== on the trip, Rex skipped (not with the sitter): feed overdue 5d
+   hero: Feed Overdue Since Dec 19
+   tiles: FeedingOverdue 5dLast 12 Days Ago · Small Rat [k-tile late] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows: MistingDue TodayNever Logged · Every 3 DaysDone | ThermostatOverdue 3dReplaced 33d Ago · Every 30 DaysReplaced
+   Today: Today✈️ Away Until Dec 29From your Pet Sitter Sheet (Dec 22 – Dec 30). Nothing shows as late while you're away, and reminders wait until you're back.I'm BackNeeds DoingRexFeed Overdue Since Dec 19FedRefusedRexThermostat: Overdue 3dReplacedRexMisting Due TodayD
+ok   no "Nd Late" on a tile: FeedingOverdue 5dLast 12 Days Ago · Small Rat
+ok   no "Nd Late" on a tile: Last ShedNot YetLog One To Start
+ok   no "Nd Late" on a tile: WeightNot YetNot Weighed Yet
+ok   no "Nd Late" on a tile: Day Temp80–88°FNo Reading Yet
+ok   Feeding tile and hero agree on "With The Sitter": tile "FeedingOverdue 5dLast 12 Days Ago · Small Rat" · hero "Feed Overdue Since Dec 19"
+ok   hero says Overdue, the Feeding tile says Overdue Nd in red: "FeedingOverdue 5dLast 12 Days Ago · Small Rat" [k-tile late]
+== on the trip, I'm Back pressed early
+   hero: Feed Overdue Since Dec 19
+   tiles: FeedingOverdue 5dLast 12 Days Ago · Small Rat [k-tile late] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows: MistingDue TodayNever Logged · Every 3 DaysDone | ThermostatOverdue 3dReplaced 33d Ago · Every 30 DaysReplaced
+   Today: TodayPet Sitter Dates: Dec 22 – Dec 29✈️ I'm AwayNeeds DoingRexFeed Overdue Since Dec 19FedRefusedRexThermostat: Overdue 3dReplacedRexMisting Due TodayDone
+ok   no "Nd Late" on a tile: FeedingOverdue 5dLast 12 Days Ago · Small Rat
+ok   no "Nd Late" on a tile: Last ShedNot YetLog One To Start
+ok   no "Nd Late" on a tile: WeightNot YetNot Weighed Yet
+ok   no "Nd Late" on a tile: Day Temp80–88°FNo Reading Yet
+ok   Feeding tile and hero agree on "With The Sitter": tile "FeedingOverdue 5dLast 12 Days Ago · Small Rat" · hero "Feed Overdue Since Dec 19"
+ok   hero says Overdue, the Feeding tile says Overdue Nd in red: "FeedingOverdue 5dLast 12 Days Ago · Small Rat" [k-tile late]
+== back Dec 31: feed due Dec 26, misting Dec 27 and gear Dec 28 came due on the trip
+   hero: Feed Overdue Since Yesterday
+   tiles: FeedingOverdue 1dLast 12 Days Ago · Small Rat [k-tile late] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows: MistingOverdue 1dNever Logged · Every 3 DaysDone | ThermostatOverdue 1dReplaced 33d Ago · Every 30 DaysReplaced
+   Today: Today👋 Welcome Back3 things came due while you were away (Dec 22 – Dec 29). They count from yesterday, not as late.Feeding: RexMisting: RexThermostat: RexGot ItNeeds DoingRexFeed Overdue Since YesterdayFedRefusedRexMisting: Overdue 1dDoneRexThermostat: Overdu
+ok   no "Nd Late" on a tile: FeedingOverdue 1dLast 12 Days Ago · Small Rat
+ok   no "Nd Late" on a tile: Last ShedNot YetLog One To Start
+ok   no "Nd Late" on a tile: WeightNot YetNot Weighed Yet
+ok   no "Nd Late" on a tile: Day Temp80–88°FNo Reading Yet
+ok   Feeding tile and hero agree on "With The Sitter": tile "FeedingOverdue 1dLast 12 Days Ago · Small Rat" · hero "Feed Overdue Since Yesterday"
+ok   hero says Overdue, the Feeding tile says Overdue Nd in red: "FeedingOverdue 1dLast 12 Days Ago · Small Rat" [k-tile late]
+== back on the Back day Dec 30: feed due Dec 29 on the trip
+   hero: Feed Due Today
+   tiles: FeedingDue TodayLast 8 Days Ago · Small Rat [k-tile warn] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+   rows: MistingDue In 2dNever Logged · Every 3 DaysDone | ThermostatDue In 25dReplaced 5d Ago · Every 30 DaysReplaced
+   Today: Today👋 Welcome Back1 thing came due while you were away (Dec 22 – Dec 29). It counts from today, not as late.Feeding: RexGot ItNeeds DoingRexFeed Due TodayFedRefused
+ok   no "Nd Late" on a tile: FeedingDue TodayLast 8 Days Ago · Small Rat
+ok   no "Nd Late" on a tile: Last ShedNot YetLog One To Start
+ok   no "Nd Late" on a tile: WeightNot YetNot Weighed Yet
+ok   no "Nd Late" on a tile: Day Temp80–88°FNo Reading Yet
+ok   Feeding tile and hero agree on "With The Sitter": tile "FeedingDue TodayLast 8 Days Ago · Small Rat" · hero "Feed Due Today"
+== frog, on the trip: feed, misting and gear due now
+   hero: Feeding Not Tracked
+   tiles: MistingWith The SitterNever Logged [k-tile] | GearWith The SitterThermostat [k-tile]
+   rows: 💧 Humidity TargetsSet day and night humidity to get a warning when a reading is off.Set Targets | MistingWith The SitterNever Logged · Every 3 DaysDone | ThermostatWith The SitterReplaced 33d Ago · Every 30 DaysReplaced
+   Today: Today✈️ Away Until Dec 29From your Pet Sitter Sheet (Dec 22 – Dec 30). Nothing shows as late while you're away, and reminders wait until you're back.I'm Back✅All Caught UpNothing is due today.Log Something
+ok   no "Nd Late" on a tile: MistingWith The SitterNever Logged
+ok   no "Nd Late" on a tile: GearWith The SitterThermostat
+ok   Misting tile and its row agree: tile "MistingWith The SitterNever Logged" · row "MistingWith The SitterNever Logged · Every 3 DaysDone"
+ok   Gear tile and the Thermostat row agree: tile "GearWith The SitterThermostat" · row "ThermostatWith The SitterReplaced 33d Ago · Every 30 DaysReplaced"
+ok   a "With The Sitter" tile is not colored: [k-tile]
+ok   a "With The Sitter" tile is not colored: [k-tile]
+== frog, on the trip: feed due Dec 27, misting Dec 26, gear Dec 29 (later in the trip)
+   hero: Feeding Not Tracked
+   tiles: MistingWith The SitterNever Logged [k-tile] | GearWith The SitterThermostat [k-tile]
+   rows: 💧 Humidity TargetsSet day and night humidity to get a warning when a reading is off.Set Targets | MistingWith The SitterNever Logged · Every 3 DaysDone | ThermostatWith The SitterReplaced 25d Ago · Every 30 DaysReplaced
+   Today: Today✈️ Away Until Dec 29From your Pet Sitter Sheet (Dec 22 – Dec 30). Nothing shows as late while you're away, and reminders wait until you're back.I'm Back✅All Caught UpNothing is due today.Log Something
+ok   no "Nd Late" on a tile: MistingWith The SitterNever Logged
+ok   no "Nd Late" on a tile: GearWith The SitterThermostat
+ok   Misting tile and its row agree: tile "MistingWith The SitterNever Logged" · row "MistingWith The SitterNever Logged · Every 3 DaysDone"
+ok   Gear tile and the Thermostat row agree: tile "GearWith The SitterThermostat" · row "ThermostatWith The SitterReplaced 25d Ago · Every 30 DaysReplaced"
+ok   a "With The Sitter" tile is not colored: [k-tile]
+ok   a "With The Sitter" tile is not colored: [k-tile]
+== frog, on the trip: feed due Dec 30 (Back day), misting Dec 31, gear Jan 5 (after it)
+   hero: Feeding Not Tracked
+   tiles: MistingIn 7dNever Logged [k-tile] | GearIn 12dThermostat [k-tile]
+   rows: 💧 Humidity TargetsSet day and night humidity to get a warning when a reading is off.Set Targets | MistingDue In 7dNever Logged · Every 8 DaysDone | ThermostatDue In 12dReplaced 18d Ago · Every 30 DaysReplaced
+   Today: Today✈️ Away Until Dec 29From your Pet Sitter Sheet (Dec 22 – Dec 30). Nothing shows as late while you're away, and reminders wait until you're back.I'm Back✅All Caught UpNothing is due today.Log Something
+ok   no "Nd Late" on a tile: MistingIn 7dNever Logged
+ok   no "Nd Late" on a tile: GearIn 12dThermostat
+ok   Misting tile and its row agree: tile "MistingIn 7dNever Logged" · row "MistingDue In 7dNever Logged · Every 8 DaysDone"
+ok   Gear tile and the Thermostat row agree: tile "GearIn 12dThermostat" · row "ThermostatDue In 12dReplaced 18d Ago · Every 30 DaysReplaced"
+== frog, on the trip, Rex skipped (not with the sitter): feed overdue 5d
+   hero: Feeding Not Tracked
+   tiles: MistingDue TodayNever Logged [k-tile warn] | GearOverdue 3dThermostat [k-tile late]
+   rows: 💧 Humidity TargetsSet day and night humidity to get a warning when a reading is off.Set Targets | MistingDue TodayNever Logged · Every 3 DaysDone | ThermostatOverdue 3dReplaced 33d Ago · Every 30 DaysReplaced
+   Today: Today✈️ Away Until Dec 29From your Pet Sitter Sheet (Dec 22 – Dec 30). Nothing shows as late while you're away, and reminders wait until you're back.I'm BackNeeds DoingRexThermostat: Overdue 3dReplacedRexMisting Due TodayDone
+ok   no "Nd Late" on a tile: MistingDue TodayNever Logged
+ok   no "Nd Late" on a tile: GearOverdue 3dThermostat
+ok   Misting tile and its row agree: tile "MistingDue TodayNever Logged" · row "MistingDue TodayNever Logged · Every 3 DaysDone"
+ok   Gear tile and the Thermostat row agree: tile "GearOverdue 3dThermostat" · row "ThermostatOverdue 3dReplaced 33d Ago · Every 30 DaysReplaced"
+== frog, on the trip, I'm Back pressed early
+   hero: Feeding Not Tracked
+   tiles: MistingDue TodayNever Logged [k-tile warn] | GearOverdue 3dThermostat [k-tile late]
+   rows: 💧 Humidity TargetsSet day and night humidity to get a warning when a reading is off.Set Targets | MistingDue TodayNever Logged · Every 3 DaysDone | ThermostatOverdue 3dReplaced 33d Ago · Every 30 DaysReplaced
+   Today: TodayPet Sitter Dates: Dec 22 – Dec 29✈️ I'm AwayNeeds DoingRexThermostat: Overdue 3dReplacedRexMisting Due TodayDone
+ok   no "Nd Late" on a tile: MistingDue TodayNever Logged
+ok   no "Nd Late" on a tile: GearOverdue 3dThermostat
+ok   Misting tile and its row agree: tile "MistingDue TodayNever Logged" · row "MistingDue TodayNever Logged · Every 3 DaysDone"
+ok   Gear tile and the Thermostat row agree: tile "GearOverdue 3dThermostat" · row "ThermostatOverdue 3dReplaced 33d Ago · Every 30 DaysReplaced"
+== frog, back Dec 31: feed due Dec 26, misting Dec 27 and gear Dec 28 came due on the trip
+   hero: Feeding Not Tracked
+   tiles: MistingOverdue 1dNever Logged [k-tile late] | GearOverdue 1dThermostat [k-tile late]
+   rows: 💧 Humidity TargetsSet day and night humidity to get a warning when a reading is off.Set Targets | MistingOverdue 1dNever Logged · Every 3 DaysDone | ThermostatOverdue 1dReplaced 33d Ago · Every 30 DaysReplaced
+   Today: Today👋 Welcome Back2 things came due while you were away (Dec 22 – Dec 29). They count from yesterday, not as late.Misting: RexThermostat: RexGot ItNeeds DoingRexMisting: Overdue 1dDoneRexThermostat: Overdue 1dReplaced
+ok   no "Nd Late" on a tile: MistingOverdue 1dNever Logged
+ok   no "Nd Late" on a tile: GearOverdue 1dThermostat
+ok   Misting tile and its row agree: tile "MistingOverdue 1dNever Logged" · row "MistingOverdue 1dNever Logged · Every 3 DaysDone"
+ok   Gear tile and the Thermostat row agree: tile "GearOverdue 1dThermostat" · row "ThermostatOverdue 1dReplaced 33d Ago · Every 30 DaysReplaced"
+== frog, back on the Back day Dec 30: feed due Dec 29 on the trip
+   hero: Feeding Not Tracked
+   tiles: MistingIn 2dNever Logged [k-tile] | GearIn 25dThermostat [k-tile]
+   rows: 💧 Humidity TargetsSet day and night humidity to get a warning when a reading is off.Set Targets | MistingDue In 2dNever Logged · Every 3 DaysDone | ThermostatDue In 25dReplaced 5d Ago · Every 30 DaysReplaced
+   Today: Today👋 Welcome BackNothing came due while you were away (Dec 22 – Dec 29).Got It✅All Caught UpNothing is due today.Log Something
+ok   no "Nd Late" on a tile: MistingIn 2dNever Logged
+ok   no "Nd Late" on a tile: GearIn 25dThermostat
+ok   Misting tile and its row agree: tile "MistingIn 2dNever Logged" · row "MistingDue In 2dNever Logged · Every 3 DaysDone"
+ok   Gear tile and the Thermostat row agree: tile "GearIn 25dThermostat" · row "ThermostatDue In 25dReplaced 5d Ago · Every 30 DaysReplaced"
+== frog, no trip: misting due today, gear overdue 3d
+   hero: Feeding Not Tracked
+   tiles: MistingDue TodayNever Logged [k-tile warn] | GearOverdue 3dThermostat [k-tile late]
+   rows: 💧 Humidity TargetsSet day and night humidity to get a warning when a reading is off.Set Targets | MistingDue TodayNever Logged · Every 3 DaysDone | ThermostatOverdue 3dReplaced 33d Ago · Every 30 DaysReplaced
+   Today: TodayNeeds DoingRexThermostat: Overdue 3dReplacedRexMisting Due TodayDone
+ok   no "Nd Late" on a tile: MistingDue TodayNever Logged
+ok   no "Nd Late" on a tile: GearOverdue 3dThermostat
+ok   Misting tile and its row agree: tile "MistingDue TodayNever Logged" · row "MistingDue TodayNever Logged · Every 3 DaysDone"
+ok   Gear tile and the Thermostat row agree: tile "GearOverdue 3dThermostat" · row "ThermostatOverdue 3dReplaced 33d Ago · Every 30 DaysReplaced"
+0 FAIL

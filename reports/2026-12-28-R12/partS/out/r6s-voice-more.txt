@@ -1,0 +1,39 @@
+## fish_log sale extra.fee
+fee "abc" → REFUSED "Fees Must Be A Number"
+fee "-5" → REFUSED "Fees Can't Be Negative"
+fee "99999999" → REFUSED "Fees Must Be 0 To 1,000,000"
+fee "1,5" → REFUSED "Use A Period For Decimals (3.5)"
+fee "$3" → OK "2026-12-20 · Black Rose · Sale · Ember Tetras · 1 · $10" | stored {"fee":3,"date":"2026-12-20","what":"Ember Tetras","count":1,"price":10,"cat":"Fish"}
+## fish_log test extra.time
+time "25:99" → OK "2026-12-20 · Black Rose · Test" | stored {"date":"2026-12-20"}
+time "abc" → OK "2026-12-20 · Black Rose · Test" | stored {"date":"2026-12-20"}
+time "7pm" → OK "2026-12-20 · Black Rose · Test" | stored {"date":"2026-12-20"}
+time "07:45" → OK "2026-12-20 · Black Rose · Test" | stored {"time":"07:45","date":"2026-12-20"}
+## fish_log treat days (top level and extra)
+days "abc" → REFUSED "Days Must Be A Whole Number"
+extra.days "abc" → REFUSED "Days Must Be A Whole Number"
+days "-5" → REFUSED "Days Can't Be Negative"
+extra.days "-5" → REFUSED "Days Can't Be Negative"
+days "0" → REFUSED "Days Must Be 1 To 3,650"
+extra.days "0" → REFUSED "Days Must Be 1 To 3,650"
+days "99999" → REFUSED "Days Must Be 1 To 3,650"
+extra.days "99999" → REFUSED "Days Must Be 1 To 3,650"
+## fish_log cat / unit / cause
+cat "🐟" → REFUSED "Category Must Be A Word (Like Fish Or Food)"
+dose unit "   " amount 2 → OK "2026-12-20 · Black Rose · Dose · Prime" | stored {"amount":2,"date":"2026-12-20","what":"Prime"}
+loss cause "abc" → REFUSED "Cause Must Be One Of: disease, age, jumped, water, aggression, new, unknown, other"
+## fish_tank_update lists
+livestock count abc → OK "Updated Black Rose: livestock" | stored {"livestock":[{"name":"Ember Tetras","count":"abc","base":{"rid":"r-br-embertetras","n":12,"ids":[],"own":[],"text":"abc","textAt":1797786000000}}]}
+livestock count -5 → REFUSED "Count For Ember Tetras Can't Be Negative"
+livestock name spaces → REFUSED "A Livestock Row Needs A Name"
+doses amount abc → REFUSED "Dose Amount For Prime Must Be A Number"
+doses every -7 → REFUSED "Every (Days) For Prime Must Be 0 To 3,650"
+gear every abc → REFUSED "Every (Days) For Canister Must Be 0 To 3,650"
+gear last 12/26 → REFUSED "Last Done For Canister Must Be A Date (YYYY-MM-DD)"
+gear kind 🐟 → REFUSED "Kind For Canister Must Be A Word (Like Canister Or Heater)"
+range pH hi 34 → REFUSED "Max For pH Must Be 0 To 14"
+range temp lo abc → REFUSED "Min For Temp Must Be A Number"
+qDays abc → REFUSED "Quarantine Days Must Be A Whole Number"
+started Spring 2024 → OK "Updated Black Rose: started" | stored {"started":"Spring 2024"}
+started 13/45/2024 → REFUSED "Started Must Be A Date (YYYY-MM-DD)"
+group 🐟 → REFUSED "Group Must Be One Of: Fish, Amphibian, Invert, Shrimp, Other"

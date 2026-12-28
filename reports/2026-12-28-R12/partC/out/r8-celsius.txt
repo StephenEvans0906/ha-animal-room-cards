@@ -1,0 +1,4 @@
+Day Temps "28-30°C" with an 84°F reading → Corkbark tgt {"tDay":[82,86]} (from text ["tDay"]) · alerts [] · page has "Too Warm": false · the card's popup: "Day Target82–86°F ("
+Day Temps "28–30 C" with an 84°F reading → Corkbark tgt {"tDay":[82,86]} (from text ["tDay"]) · alerts [] · page has "Too Warm": false · the card's popup: "Day Target82–86°F ("
+Day Temps "26-32" with an 84°F reading → Corkbark tgt {"tDay":[79,90]} (from text ["tDay"]) · alerts [] · page has "Too Warm": false · the card's popup: "Day Target79–90°F ("
+Day Temps "80-85°F" with an 84°F reading → Corkbark tgt {"tDay":[80,85]} (from text ["tDay"]) · alerts [] · page has "Too Warm": false · the card's popup: "Day Target80–85°F ("

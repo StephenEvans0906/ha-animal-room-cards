@@ -1,0 +1,16 @@
+test3640 exit=0 test3640 ok: Corkbark's tiles say With The Sitter on a trip and Overdue Nd off it 
+test3641 exit=0 test3641 ok: a Corkbark job due later in a trip says With The Sitter 
+test3642 exit=0 test3642 ok: a refusal inside a closed form section opens it and focuses the box 
+test3643 exit=0 test3643 ok: the In Blue safety net agrees between Corkbark and the card for Logged, No Schedule animals 
+test3644 exit=0 test3644 ok: unmarked Celsius temps read as Celsius in Corkbark and the card 
+test3645 exit=0 test3645 ok: an Every-only change on a long older gear name saves 
+test3646 exit=0 test3646 ok: Corkbark follows iPhone Text Size, its window is --k-bg, delete is the kit's danger color 
+test3647 exit=0 test3647 ok: one kit pass per Corkbark draw 
+test3601 exit=0 ok - Leaflitter test3601 ok 
+test3602 exit=0 ok - reptile-app-rig test3602 ok 
+test3603 exit=0 test3603 ok 
+test3604 exit=0 test3604 ok 
+test3605 exit=0 test3605 ok 
+test3606 exit=0 test3606 ok 
+test3607 exit=0 ok - Siphon test3607 ok 
+test3608 exit=0 test3608 ok 

@@ -1,0 +1,11 @@
+ok - List: a problem is named, red dot: "Tended · Grain Mites" late
+ok - List: mancae is shown: "Tended · Mancae Dec 20" ok
+ok - List: protein overdue, red: "Tended · Protein Overdue" late
+ok - List: nothing due, green: "Tended" ok
+ok - Photo Cards: a problem is named, red dot: "Tended · Grain Mites" late
+ok - Photo Cards: mancae is shown: "Tended · Mancae Dec 20" ok
+ok - Photo Cards: protein overdue, red: "Tended · Protein Overdue" late
+ok - Photo Cards: nothing due, green: "Tended" ok
+ok - protein due today: "Tended · Protein Due Today" · k-dot warn
+ok - and the colony page says Due Today too
+test3622: all passed

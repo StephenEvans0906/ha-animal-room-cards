@@ -1,0 +1,4 @@
+# Siphon app
+Edit Tank, Save with nothing changed: "No Changes" | tank changed: (nothing) | Dose entries unchanged
+rename Flourish (has a Calculators rate): "✅ Saved Doses" | tank changed: doses: [{"what":" prime ","amount":2,"unit":"mL","every":7},{"what":"Easy Greens","amount":1,"unit":"mL","every":3},{"what":"Flourish","amount":5,"unit":"mL","every":7,"rate":{"amt":5,"unit":"mL","per":60,"perUnit":"gal"}}] → [{"what":" prime ","amount":2,"unit":"mL","every":7},{"what":"Easy Greens","amount":1,"unit":"mL","every":3},{"what":"Flourish Comprehensive","amount":5,"unit":"mL","every":7,"rate":{"amt":5,"unit":"mL","per":60,"perUnit":"gal"}}]
+rows: 🧪 prime Due In 5dDosed 2d Ago · Every 7 Days / 🧪 Easy GreensDue In 2dDosed Yesterday · Every 3 Days / 🧪 Flourish ComprehensiveOverdue 42dNever Logged · Every 7 Days

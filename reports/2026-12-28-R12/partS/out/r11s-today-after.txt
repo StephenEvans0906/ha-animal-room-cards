@@ -1,0 +1,9 @@
+after Today: errors 0, card tab today
+/root/w/r12S/repro/r11s-today-after.js:13
+  const t = h.R("[data-open]"); t.click(); await h.tick(200);
+                                  ^
+
+TypeError: Cannot read properties of null (reading 'click')
+    at /root/w/r12S/repro/r11s-today-after.js:13:35
+
+Node.js v22.23.5

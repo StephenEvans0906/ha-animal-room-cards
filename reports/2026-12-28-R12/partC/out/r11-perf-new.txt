@@ -1,0 +1,10 @@
+boot to Animals: 618 ms · 150 animal rows
+tab today: 401 ms (incl. 40 ms wait)
+tab log: 145 ms (incl. 40 ms wait)
+tab money: 77 ms (incl. 40 ms wait)
+tab more: 81 ms (incl. 40 ms wait)
+tab animals: 136 ms (incl. 40 ms wait)
+open an animal: 131 ms
+✓ Fed: 184 ms · ✅ Logged: A1 Fed
+History tab: 65 ms
+errors: 0

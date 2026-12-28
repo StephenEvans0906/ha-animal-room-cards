@@ -1,0 +1,9 @@
+Corkbark, Log Weight "3,5" (last weight 3.2 g): toast ""
+Corkbark, Log Medication Baytril, Dose "0,05" mL, Course "5": toast ""
+Corkbark, Log Temp "29,5" (°F box): toast ""
+stored: []
+animal page: 🦎PipLeopard GeckoFeed Overdue Since Dec 3FedRefusedWeighShedCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsFeedingOverdue 21dNo Feeds Logged YetLast ShedNot YetLog One To StartWeight3.2 g0.11 oz · 4 Days AgoEnclosureFeedingEvery 2 Days
+Today: Needs DoingPipFeed Overdue Since Dec 3FedRefused
+Log CSV: ﻿Date,Animal,What,Details,Weight (g),Prey,Prey Weight (g),Shed,Freezer Item,Quantity,Note / 2026-12-20,Pip,Weighed,3.2 g (0.11 oz),3.2,,,,,, / 
+
+Dashboard card, Weigh "3,5": toast "⚠️ Use A Period For Decimals (3.5)" · stored 3.2

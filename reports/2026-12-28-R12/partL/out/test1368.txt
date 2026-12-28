@@ -1,0 +1,53 @@
+ok - the app loads the checklist module
+ok - the add toast keeps its Undo (✅ Added Rubber Ducky. Care card and targets from the guide (Rubber Ducky).)
+ok - and offers Arrival Checklist
+ok - the bin is marked for the offer ({"on":"2026-12-24","st":"offer"})
+ok - no popup opened by itself
+ok - the colony popup shows the quiet offer card
+ok - Start Checklist and Dismiss
+ok - it sits above the care card
+ok - Dismiss hides it, with Undo
+ok - Undo brings the offer back
+ok - Start saves the guide's steps (✅ Arrival Checklist Started: 7 Steps)
+ok - steps from Rubber Ducky's guide entry (Moisture Gradient: Mostly Damp | Keep At 70–80 °F | Add Leaf Litter + Wood | Ventilation: Medium | Protein Once A Week | Leave Undisturbed 2 Weeks | First Count Update In A Month)
+ok - Undo takes the start back
+ok - 7 checkbox rows, none checked
+ok - rows, buttons, the link and the done line are 48px targets
+ok - due days from the arrival date
+ok - step labels Title Case
+ok - checking a step saves it and toasts Done
+ok - Undo unchecks it
+ok - unchecking toasts too
+ok - and its Undo checks it again
+ok - Protein Once A Week logs Protein (✅ Done: Protein Once A Week · Protein Logged)
+ok - Undo removes the entry and the check (↩️ Undone: Dec 24 · Rubber Ducky · Protein · Rubber Ducky Put Back · Step Unchecked)
+ok - Log A Count Update opens the colony's Count Update form
+ok - every step done: done (✅ Done: First Count Update In A Month · Arrival Checklist Done)
+ok - the card collapses to one line with the date
+ok - a tap expands it
+ok - unchecking one opens it again
+ok - a culture is offered it too
+ok - the toast's Arrival Checklist opens its popup and starts it (Moisture: Always Damp | Keep At 72–82 °F | Set Up The Substrate | Ventilation: About Low | First Feeding: A Small Pinch | Leave Undisturbed 2 Weeks)
+ok - no guide link: generic steps
+ok - and the card doesn't claim guide care
+ok - status line in Title Case (0 Of 5 Done · Arrived Dec 24)
+ok - the heading is level 3, like the popup's other sections (3)
+ok - Dismiss says what it dismisses
+ok - focus stays on the step after the redraw
+ok - a checked step says when, under its note
+ok - its accessible name has its label (and Done when checked), its state in aria-checked
+ok - a double tap on Protein: one check, one Protein entry
+ok - a double tap on a step: still checked
+ok - a tap after half a second unchecks it
+ok - a backdated count from before the arrival leaves the step (✅ Logged: Dec 20 · Mystery Isopods · Count Update 40 · Count Now 40)
+ok - the Count Update checks its step ({"k":"count","t":"First Count Update In A Month","day":30,"log":"count","done":"2026-12-24","logId":"app-1798106408655","by":"count"})
+ok - the log's toast says so, with Undo (✅ Logged: Dec 24 · Mystery Isopods · Count Update 45 · Count Now 45 · Checklist: First Count Update In A Month Done)
+ok - the link goes once it's checked
+ok - Undo takes back the entry and the check (↩️ Undone: Dec 24 · Mystery Isopods · Count Update 45 · Mystery Isopods Put Back · Checklist: First Count Update In A Month Not Done)
+ok - checked again by a new Count Update
+ok - deleting that entry unchecks it (🗑️ Deleted: Count Update · Mystery Isopods Put Back · Checklist: First Count Update In A Month Not Done)
+ok - checked by hand
+ok - and deleting another entry leaves it
+ok - only the three added colonies carry arrival
+ok - no tick wording
+test1368: all passed

@@ -1,0 +1,33 @@
+siphon     ib=24 main   page ha-card.app end padding 208px (from: ha-card.app) | tab bar 88px, + Log top 160px, band top 176px → clears
+siphon     layers: tab bar z=998, + Log z=995, band z=994, toast z=1002
+siphon     ib=24 today  page ha-card.app end padding 208px (from: ha-card.app) | tab bar 88px, + Log top 160px, band top 176px → clears
+siphon     ib=24 log    page ha-card.app end padding 208px (from: ha-card.app) | tab bar 88px, + Log top 160px, band top 176px → clears
+siphon     ib=24 money  page ha-card.app end padding 208px (from: ha-card.app) | tab bar 88px, + Log top 160px, band top 176px → clears
+siphon     ib=24 more   page main end padding 144px (from: body.app main#dataview) | tab bar 88px, + Log hidden, band none → clears
+corkbark   ib=24 main   page main end padding 184px (from: main) | tab bar 88px, + Log top 160px, band top 176px → clears
+corkbark   layers: tab bar z=30, + Log z=25, band z=24, toast z=2147483600
+corkbark   ib=24 today  page main end padding 184px (from: main) | tab bar 88px, + Log top 160px, band top 176px → clears
+corkbark   ib=24 log    page main end padding 184px (from: main) | tab bar 88px, + Log top 160px, band top 176px → clears
+corkbark   ib=24 money  page main end padding 184px (from: main) | tab bar 88px, + Log top 160px, band top 176px → clears
+corkbark   ib=24 more   page main end padding 184px (from: main) | tab bar 88px, + Log hidden, band none → clears
+leaflitter ib=24 main   page div.iso-app end padding 184px (from: .iso-app[data-fab]) | tab bar 88px, + Log top 160px, band top 176px → clears
+leaflitter layers: tab bar z=20, + Log z=21, band z=20, toast z=100000
+leaflitter ib=24 today  page div.iso-app end padding 184px (from: .iso-app[data-fab]) | tab bar 88px, + Log top 160px, band top 176px → clears
+leaflitter ib=24 log    page div.iso-app end padding 184px (from: .iso-app[data-fab]) | tab bar 88px, + Log top 160px, band top 176px → clears
+leaflitter ib=24 money  page div.iso-app end padding 184px (from: .iso-app[data-fab]) | tab bar 88px, + Log top 160px, band top 176px → clears
+leaflitter ib=24 more   page div.iso-app end padding 112px (from: .iso-app) | tab bar 88px, + Log hidden, band none → clears
+siphon     ib=34 main   page ha-card.app end padding 228px (from: ha-card.app) | tab bar 98px, + Log top 170px, band top 186px → clears
+siphon     ib=34 today  page ha-card.app end padding 228px (from: ha-card.app) | tab bar 98px, + Log top 170px, band top 186px → clears
+siphon     ib=34 log    page ha-card.app end padding 228px (from: ha-card.app) | tab bar 98px, + Log top 170px, band top 186px → clears
+siphon     ib=34 money  page ha-card.app end padding 228px (from: ha-card.app) | tab bar 98px, + Log top 170px, band top 186px → clears
+siphon     ib=34 more   page main end padding 164px (from: body.app main#dataview) | tab bar 98px, + Log hidden, band none → clears
+corkbark   ib=34 main   page main end padding 194px (from: main) | tab bar 98px, + Log top 170px, band top 186px → clears
+corkbark   ib=34 today  page main end padding 194px (from: main) | tab bar 98px, + Log top 170px, band top 186px → clears
+corkbark   ib=34 log    page main end padding 194px (from: main) | tab bar 98px, + Log top 170px, band top 186px → clears
+corkbark   ib=34 money  page main end padding 194px (from: main) | tab bar 98px, + Log top 170px, band top 186px → clears
+corkbark   ib=34 more   page main end padding 194px (from: main) | tab bar 98px, + Log hidden, band none → clears
+leaflitter ib=34 main   page div.iso-app end padding 194px (from: .iso-app[data-fab]) | tab bar 98px, + Log top 170px, band top 186px → clears
+leaflitter ib=34 today  page div.iso-app end padding 194px (from: .iso-app[data-fab]) | tab bar 98px, + Log top 170px, band top 186px → clears
+leaflitter ib=34 log    page div.iso-app end padding 194px (from: .iso-app[data-fab]) | tab bar 98px, + Log top 170px, band top 186px → clears
+leaflitter ib=34 money  page div.iso-app end padding 194px (from: .iso-app[data-fab]) | tab bar 98px, + Log top 170px, band top 186px → clears
+leaflitter ib=34 more   page div.iso-app end padding 122px (from: .iso-app) | tab bar 98px, + Log hidden, band none → clears

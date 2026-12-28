@@ -1,0 +1,4 @@
+adoptedStyleSheets in the card's shadow root: false · in the page: false
+after start: kit <style> in the card 1 · in the page head 1 · mounted true
+after the card draws again: kit <style> in the card 1 · mounted says true (a second mount() does nothing: true)
+a tank page row with kit classes: true · any kit rule for it in the card's styles: true

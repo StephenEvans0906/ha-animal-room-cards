@@ -1,0 +1,15 @@
+ok - [{"cat":"Supplies","what":"Cubaris"}] on a counted purchase refused: ⚠️ A Counted Purchase Stays In Isopods: Delete It And Log The Purchase Again For Another Category
+ok - [{"cat":"Other","what":"Orange Dairy Cow"}] on a counted purchase refused: ⚠️ A Counted Purchase Stays In Isopods: Delete It And Log The Purchase Again For Another Category
+ok - [{"cat":"Supplies"},{"what":"Cubaris"}] on a counted purchase refused: ⚠️ A Counted Purchase Stays In Isopods: Delete It And Log The Purchase Again For Another Category ‖ ⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow
+ok - [{"cat":"Food"}] on a counted purchase refused: ⚠️ A Counted Purchase Stays In Isopods: Delete It And Log The Purchase Again For Another Category
+ok - control: a How Many on a counted Isopods purchase still counts: ✅ Saved: Dec 21 · Dairy Cow · Bought 30 · $30 · Starter Culture · Dairy Cow Count Now 70 · 70
+ok - control: a Note on it saves: ✅ Saved: Dec 21 · Dairy Cow · Bought 10 · $30 · Starter Culture · from the expo
+ok - How Many on a counted Supplies Cubaris refused: ⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow · count 50
+ok - lineIssues names it: ["Cubaris"]
+ok - Restore warns: 1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies
+ok - moving it back to Isopods still runs the line check: ⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow
+ok - a counted Supplies Cork Bark is named too (it was counted in): ["Cork Bark"]
+ok - control: an uncounted Supplies Cork Bark isn't
+ok - card: Supplies + Cubaris refused: ⚠️ A Counted Purchase Stays In Isopods: Delete It And Log The Purchase Again For Another Category
+ok - card: How Many on a counted Supplies Cubaris refused: ⚠️ Lines Stay Separate: Cubaris Can't Go Into Dairy Cow
+test3620: all passed

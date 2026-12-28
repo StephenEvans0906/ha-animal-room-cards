@@ -1,0 +1,13 @@
+  tanks: none
+  today: none
+  log: none
+  money: none
+  money › Item: none
+  tanks (list): none
+  tanks (cards): none
+  tank page: none
+  tank livestock: none
+  tank log: none
+  + Log sheet: none
+
+0 button(s) where a name the user typed lost its own emoji on screen

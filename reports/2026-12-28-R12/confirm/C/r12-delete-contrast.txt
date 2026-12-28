@@ -1,0 +1,5 @@
+Delete button (danger): color var(--k-late) → #dc664d from ".k-btn.btn.danger" (0,3,0) in styles.css; background var(--k-surface-3) → #173822 from ".k-btn.btn.danger" (0,3,0) in styles.css
+   contrast 3.72:1 · BELOW WCAG AA 4.5:1 for 16px / 600 text
+Delete button (arm): color #1a0703 → #1a0703 from ".k-btn.btn.arm" (0,3,0) in styles.css; background var(--k-late) → #dc664d from ".k-btn.btn.arm" (0,3,0) in styles.css
+   contrast 5.63:1 · passes WCAG AA 4.5:1 for 16px / 600 text
+c1ebc77 (R11) for comparison: danger #ffb4a8 on #3a1d1a = 9.01:1; armed #ffffff on #b84a35 = 5.16:1

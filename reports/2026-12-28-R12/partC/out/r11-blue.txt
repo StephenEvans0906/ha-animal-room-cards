@@ -1,0 +1,24 @@
+blue 13 days ago:
+   Corkbark: status blue · "In Blue, Feeding Paused" · due - · alerts [] · Today []
+   card:     status blue · "In Blue, Feeding Paused" · due - · alerts []
+blue 14 days ago:
+   Corkbark: status due · "Feed Due Today" · due 2026-12-21 · alerts ["In Blue 14 Days: Log The Shed"] · Today ["feed: Feed Due Today","alert: In Blue 14 Days: Log The Shed"]
+   card:     status ok · "Next Feed Sat, Dec 26" · due 2026-12-26 · alerts ["In Blue 14 Days: Log The Shed"]
+blue 20 days ago:
+   Corkbark: status late · "Feed Overdue Since Dec 15" · due 2026-12-15 · alerts ["In Blue 20 Days: Log The Shed"] · Today ["feed: Feed Overdue Since Dec 15","alert: In Blue 20 Days: Log The Shed"]
+   card:     status late · "Feed Overdue Since Sat, Dec 19" · due 2026-12-19 · alerts ["In Blue 20 Days: Log The Shed"]
+blue 20 days ago, shed 2 days ago:
+   Corkbark: status late · "Feed Overdue Since Yesterday" · due 2026-12-20 · alerts [] · Today ["feed: Feed Overdue Since Yesterday"]
+   card:     status ok · "Next Feed Sat, Dec 26" · due 2026-12-26 · alerts []
+blue 20 days ago, refused 18 days ago (before blue? no: after):
+   Corkbark: status late · "Feed Overdue Since Dec 7" · due 2026-12-07 · alerts [] · Today ["feed: Feed Overdue Since Dec 7"]
+   card:     status late · "Feed Overdue Since Sat, Dec 12" · due 2026-12-12 · alerts []
+blue 20 days ago, feeding Logged No Schedule:
+   Corkbark: status log · "Last Fed 4 Weeks Ago" · due - · alerts [] · Today []
+   card:     status none · "Last Fed 30d Ago" · due - · alerts []
+blue 20 days ago, No Feed Tracking:
+   Corkbark: status none · "Feeding Not Tracked" · due - · alerts [] · Today []
+   card:     status none · "No Schedule" · due - · alerts []
+blue 20 days ago, brumating since 30 days:
+   Corkbark: status late · "Feed Overdue Since Dec 15" · due 2026-12-15 · alerts ["In Blue 20 Days: Log The Shed"] · Today ["feed: Feed Overdue Since Dec 15","alert: In Blue 20 Days: Log The Shed"]
+   card:     status late · "Feed Overdue Since Sat, Dec 19" · due 2026-12-19 · alerts ["In Blue 20 Days: Log The Shed"]

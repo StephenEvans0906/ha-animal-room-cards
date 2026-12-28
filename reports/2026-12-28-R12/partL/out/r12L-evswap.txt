@@ -1,0 +1,14 @@
+R12 part L: count-carrying entries turned into a Bought "Cubaris" (Supplies) · kit boot · REPO /root/w/r12wL
+✗   counted purchase (Isopods 'Starter Culture' 10) → Note, then → Bought: logged "Dec 21 · Dairy Cow · Bought 10 · $30 · Starter Culture" · count 50 · → Note: "✅ Saved: Dec 21 · Dairy Cow · Note · was a purchase · Dairy Cow Count (count 40)
+      → Bought Supplies "Cubaris" 30: "✅ Saved: Dec 21 · Dairy Cow · Bought 30 · $30 · Cubaris · was a purchase · Dairy Cow Count Now 70" · count 40 → 70 · entry {"event":"Bought","what":"Cubaris","cat":"Supplies","qty":30,"fx":{"bin":"Dairy Cow","at":1798106400418,"count":40,"countNote":""}} · lineIssues ["buy:Cubaris"] · Restore warns "1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"
+✗   Sold 5 ($10): logged "Dec 21 · Dairy Cow · Sold 5 · $10" · count 35
+      → Bought Supplies "Cubaris" 30: "✅ Saved: Dec 21 · Dairy Cow · Bought 30 · $30 · Cubaris · Dairy Cow Count Now 70" · count 35 → 70 · entry {"event":"Bought","what":"Cubaris","cat":"Supplies","qty":30,"fx":{"bin":"Dairy Cow","at":1798106400360,"count":40,"countNote":""}} · lineIssues ["buy:Cubaris"] · Restore warns "1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"
+✗   Loss 3: logged "Dec 21 · Dairy Cow · Loss 3" · count 37
+      → Bought Supplies "Cubaris" 30: "✅ Saved: Dec 21 · Dairy Cow · Bought 30 · $30 · Cubaris · Dairy Cow Count Now 70" · count 37 → 70 · entry {"event":"Bought","what":"Cubaris","cat":"Supplies","qty":30,"fx":{"bin":"Dairy Cow","at":1798106400301,"count":40,"countNote":""}} · lineIssues ["buy:Cubaris"] · Restore warns "1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"
+✗   Count Update 45: logged "Dec 21 · Dairy Cow · Count Update 45" · count 45
+      → Bought Supplies "Cubaris" 30: "✅ Saved: Dec 21 · Dairy Cow · Bought 30 · $30 · Cubaris · Dairy Cow Count Now 75" · count 45 → 75 · entry {"event":"Bought","what":"Cubaris","cat":"Supplies","qty":30,"fx":{"bin":"Dairy Cow","at":1798106400290,"count":40,"countNote":""}} · lineIssues ["buy:Cubaris"] · Restore warns "1 Purchase Put Another Species Or Line Into A Colony: Check Those Colonies"
+ok  control: Note (no count effect): logged "Dec 21 · Dairy Cow · Note · hello" · count 40
+      → Bought Supplies "Cubaris" 30: "✅ Saved: Dec 21 · Dairy Cow · Bought 30 · $30 · Cubaris · hello" · count 40 → 40 · entry {"event":"Bought","what":"Cubaris","cat":"Supplies","qty":30,"fx":{"bin":"Dairy Cow","at":1798106400286}} · lineIssues [] · Restore warns ""
+✗   Sold 5 ($10) → Bought Supplies 'Cork Bark' 30 (a supply, no line, but counted as isopods?): "✅ Saved: Dec 21 · Dairy Cow · Bought 30 · $30 · Cork Bark · Dairy Cow Count Now 70" · count 35 → 70 · entry {"event":"Bought","what":"Cork Bark","cat":"Supplies","qty":30} · lineIssues ["buy:Cork Bark"]
+
+✗ 5 case(s) count a non-isopod purchase into Dairy Cow

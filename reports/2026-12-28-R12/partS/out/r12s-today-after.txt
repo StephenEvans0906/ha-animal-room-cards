@@ -1,0 +1,7 @@
+after Today: errors 0, card tab today
+   Today on screen: title "Today" · empty state "All Caught UpNothing is due in the next week.Log Something" · tank list left on screen false
+1. tap Today's Log Something: found true; new errors 0; log sheet open true
+2. tap + Log: new errors 0; sheet open true
+3. tap Tanks: new errors 0; card tab tanks; then tap the tank: 
+   tank page open true
+4. log a water change, then Today: new errors 0; card tab today; title "Today"

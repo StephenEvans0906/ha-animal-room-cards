@@ -1,0 +1,15 @@
+ok - the iPhone view sets the page's text size on load and on a change
+ok - with Siphon's steps (8 of them, up to 150%)
+ok - up to 150%
+ok - ios.js checks TARGETED_DEVICE_FAMILY after replacing it
+ok - the template's "1,2" becomes iPhone only
+ok - an iPad-only value stops the build
+ok - another spelling stops the build
+ok - and so does a project without the setting
+ok - cormorant-garamond-600.woff2 is bundled (a WOFF2 file)
+ok - cormorant-garamond-700.woff2 is bundled (a WOFF2 file)
+ok - with its license (OFL 1.1)
+ok - index.html loads both weights with @font-face
+ok - and nothing from the internet
+ok - the build copies the font and its license into www
+test3625: all passed

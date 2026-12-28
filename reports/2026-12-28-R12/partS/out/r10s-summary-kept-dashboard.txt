@@ -1,0 +1,7 @@
+# Dashboard card
+Log tab before: 💊 Paraguard 5 mLDay 5 Of 7Ends Tue, Dec 22 / Last Water ChangeTue, Dec 15 · 25% / Last Top OffSat, Dec 19 · 2 In (≈2.5 Gal) / Water ChangesEvery 7 Days
+s1 {"in":"2 in"}: "✅ Saved: Sat, Dec 19 · Planted · Top Off" | changed: note: undefined → "checked" | summary now "2026-12-19 · Planted · Top Off"
+s2 {"gal":"1.5 gal"}: "✅ Saved: Fri, Dec 18 · Planted · Top Off" | changed: note: undefined → "checked" | summary now "2026-12-18 · Planted · Top Off"
+s3 {"amount":"2 mL"}: "✅ Saved: Thu, Dec 17 · Planted · Dose · Prime ·  mL" | changed: note: undefined → "checked" | summary now "2026-12-17 · Planted · Dose · Prime ·  mL"
+s4 {"amount":5,"days":"7 days"}: "⚠️ Course Length Must Be At Least 1 Day" | changed: (nothing) | summary now "Planted · Treatment · Paraguard"
+s5 {"pct":25,"gal":"5 gal"}: "✅ Saved: Tue, Dec 15 · Planted · Water Change · 25%" | changed: note: undefined → "checked" | summary now "2026-12-15 · Planted · Water Change · 25%"

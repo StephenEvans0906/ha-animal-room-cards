@@ -1,0 +1,6 @@
+# Siphon app
+t1 "{\"v\":1,\"updated\":1,\"id\":\"t1\",\"tankId\":\"r\",\"type\":\"topoff\",\"date\":\"2026-12-19\",\"gal\":1,\"in\":2}": form shows le_gal="1" le_in="2" | Save, nothing changed: "No Changes" | changed: (nothing)
+   then a note only: "✅ Saved: Sat, Dec 19 · Reef · Top Off · 2 in (≈1 gal)" | changed: note → "checked"
+w1 "{\"v\":1,\"updated\":1,\"id\":\"w1\",\"tankId\":\"r\",\"type\":\"wc\",\"date\":\"2026-12-18\",\"pct\":30,\"gal\":10}": form shows le_pct="30" | Save, nothing changed: "No Changes" | changed: (nothing)
+   then a note only: "✅ Saved: Fri, Dec 18 · Reef · Water Change · 30%" | changed: note → "checked"
+page: Last Water ChangeFri, Dec 18 · 30% / Last Top OffSat, Dec 19 · 2 In (≈1 Gal) / Water ChangesEvery 7 Days

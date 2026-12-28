@@ -1,0 +1,666 @@
+--- R11 d5-new/d5-docs.txt
++++ R12 d5-new/d5-docs.txt
+@@ -38,7 +38,7 @@
+ ok   label link opens kyle :: kyle title Kyle
+      upper-case scheme opens: mr_noodle_2
+ ok   an unknown id says so :: ⚠️ That Label's Animal Isn't On This Phone
+-     archived animal's label: ui.animal=kyle · page 🦎KyleVeiled ChameleonArchivedOverviewGrowthHistoryPhotosDetailsFeeding9d LateNo Feeds Logged YetLast ShedNot YetLog One
++     archived animal's label: ui.animal=kyle · page 🦎KyleVeiled ChameleonArchivedOverviewGrowthHistoryPhotosDetailsFeedingOverdue 9dNo Feeds Logged YetLast ShedNot YetLog 
+      label scanned with a half-typed Log sheet open: sheet still open = true · toast ⚠️ Not Saved Yet: Save or cancel this first, or tap Open Mr. Noodle #2 to leave what you typed.
+ ok   no thrown errors
+ 
+--- R11 d5-new/d5-fresh-screens.txt
++++ R12 d5-new/d5-fresh-screens.txt
+@@ -8,7 +8,7 @@
+ Today🧪 You're Looking At Sample AnimalsMade up to show how Corkbark works. They stay on this phone, aren't in backups and don't count toward your free animals.Remove SamplesKeep ThemNeeds Doing✅ Done For All:Feeding (2)Sample: NoodleFeed Overdue Since Dec 24FedRefusedSample: MangoSpot Clean: Overdue 1dDoneSample: MangoFeed Due TodayFedRefusedSample: MangoWater Change Due TodayDoneSample: AzulMisting Due TodayDoneLogAnimalsToday5, 5 DueLogMoneyMore
+ 
+ ## A sample animal's page
+-Sample: Noodle🐍Sample: NoodleBall Python · MaleFeed Overdue Since Dec 24FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsFeeding2d LateLast 2 Weeks Ago · Small RatLast Shed3 Days AgoComplete (One Piece)Weight395 g13.9 oz · 2 Days AgoDay Temp78–82°FNo Reading YetEnclosureFeedingEvery 7 DaysBasking Temp88–92°FDay Humidity55–65%Last ReadingNone YetPrey SizeLast PreyNo Prey Weight YetTarget10–15% Of 395 g (13.9 oz) (Growing Rule)Aim For39.5–59.3 g (1.39–2.09 oz)Weight📈 Up 43 g (1.52 oz) In 28 Days395 g (13.9 oz)310 g (10.9 oz)Oct 27 → Dec 24See Growth Charts ›ShedsLast Shed3 Days Ago · Complete (One Piece)AverageNeeds Two ShedsDec 23📖 Ball Python Care GuideLogAnimalsToday5, 5 DueLogMoneyMore
++Sample: Noodle🐍Sample: NoodleBall Python · MaleFeed Overdue Since Dec 24FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsFeedingOverdue 2dLast 2 Weeks Ago · Small RatLast Shed3 Days AgoComplete (One Piece)Weight395 g13.9 oz · 2 Days AgoDay Temp78–82°FNo Reading YetEnclosureFeedingEvery 7 DaysBasking Temp88–92°FDay Humidity55–65%Last ReadingNone YetPrey SizeLast PreyNo Prey Weight YetTarget10–15% Of 395 g (13.9 oz) (Growing Rule)Aim For39.5–59.3 g (1.39–2.09 oz)Weight📈 Up 43 g (1.52 oz) In 28 Days395 g (13.9 oz)310 g (10.9 oz)Oct 27 → Dec 24See Growth Charts ›ShedsLast Shed3 Days Ago · Complete (One Piece)AverageNeeds Two ShedsDec 23📖 Ball Python Care GuideLogAnimalsToday5, 5 DueLogMoneyMore
+ 
+ ## [sheet] Add An Animal (empty)
+ Add An AnimalBasicsNameSpecies (Optional: type to search the care guide)Popular:Leopard GeckoBall PythonCrested GeckoBearded DragonCorn SnakeBlue Poison Dart FrogLife StageHatchlingJuvenileAdultType (Optional: guessed from the species)🐍 Snake🦎 Lizard🐸 Amphibian🐢 Turtle / Tortoise🐾 OtherFeedingFeedingEvery N DaysLog Only, No RemindersDon't Track FeedingFeeds Every (Days)Prey (Optional)Every N Days gives due dates and reminders. Log Only keeps a feeding history without them (handy for insect eaters and frogs).More Details (Optional)Sex, morph, freezer feeder, care schedule, targets, gear and quarantine. Add them now or any time from Edit.SexMaleFemaleUnknownMorph (Optional)Feeding DaysEvery N DaysSaturday After PaydaySet a payday under More → Settings to feed after payday. Feeding Days applies to Every N Days. Track WeightFreezer Feeder (Optional)NoneAdd feeder sizes under More → Freezer & Feeders.Acquired (Optional)Paid $ (Optional)Hatched (Optional)Enclosure (Optional)Breeder / Source (Optional)Care Schedule (Every N Days, Optional)MistingWater ChangeSpot CleanSubstrate ChangeCalcium / VitaminsSoakYour own: anything else you do on a schedule (Outdoor Time, Mister Refill, Leaf Litter Top-Up). Clear the name to remove one.Add Your OwnEvery (Days)Targets (Optional)A Temp / Humidity reading outside these shows a warning. Chameleons: dry days, humid nights.Day Temp Min (°F)Max (°F)Night Temp Min (°F)Max (°F)Basking Temp Min (°F)Max (°F)Water Temp Min (°F)Max (°F)Day Humidity Min (%)Max (%)Night Humidity Min (%)Max (%)Prey Size Min %Max %Prey size is a share of body weight (snakes). Blank uses 10–15% growing, 5–7% adult.Gear (Optional)Item 1Replace Every (Days)Item 2Replace Every (Days)Item 3Replace Every (Days)Quarantine (Optional)SinceFor (Days)60 to 90 days is usual. Feed and clean animals in quarantine last.Notes (Optional)➕ Add And Start AnotherCancelAdd Animal
+--- R11 d9/c2-old.txt
++++ R12 d9/c2-old.txt
+@@ -10,7 +10,7 @@
+ 
+ == Betty (id uid:o-betty)
+    model: feedMode schedule · feedDays 10 · due 2026-10-26 · status late "Feed Overdue Since Oct 26" · sex "Female" · stage "adult" · group snake · targets [["tDay",84,88],["tNight",72,76],["rhDay",60,80]] · preyPct null · lastW null · gear [] · care {"mist":2,"water":3,"spot":null} · qSince "2026-12-01" qDays 60 · acquired "2026-10-15" hatched "2024"
+-   overview: 🐍BettyCarpet Python · Jungle Jaguar · FemaleFeed Overdue Since Oct 26FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsFeeding59d LateNo Feeds Logged YetLast ShedNot YetLog One To StartWeightNot YetNot Weighed YetDay Temp84–88°FNo Reading YetEnclosureFeedingEvery 10 DaysNight Temp72–76°FDay Humidity60–80%Last ReadingNone Yet🚧 Quarantine: Day 24 Of 6037 Days Left · Ends Jan 30, 2027 · Service This One Last · Fecal: Not Done YetEnd QuarantineCare ScheduleMistingDue TodayNever Logged · Every 2 DaysDoneWater ChangeDue TodayNever Logged · Every 3 DaysDone
++   overview: 🐍BettyCarpet Python · Jungle Jaguar · FemaleFeed Overdue Since Oct 26FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsFeedingOverdue 59dNo Feeds Logged YetLast ShedNot YetLog One To StartWeightNot YetNot Weighed YetDay Temp84–88°FNo Reading YetEnclosureFeedingEvery 10 DaysNight Temp72–76°FDay Humidity60–80%Last ReadingNone Yet🚧 Quarantine: Day 24 Of 6037 Days Left · Ends Jan 30, 2027 · Service This One Last · Fecal: Not Done YetEnd QuarantineCare ScheduleMistingDue TodayNever Logged · Every 2 DaysDoneWater ChangeDue TodayNever Logged · Every 3 DaysDone
+    growth: 🐍BettyCarpet Python · Jungle Jaguar · FemaleFeed Overdue Since Oct 26FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsWeightNo weights yet. Tap Weigh to start the chart.ShedsNo sheds logged yet.Feedings A MonthNo feedings logged yet.
+    history: 🐍BettyCarpet Python · Jungle Jaguar · FemaleFeed Overdue Since Oct 26FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsNothing Logged Yet For This Animal
+    details: 🐍BettyCarpet Python · Jungle Jaguar · FemaleFeed Overdue Since Oct 26FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsSpeciesCarpet PythonSexFemaleMorphJungle JaguarLife StageAdultTypeSnakeFeedingEvery 10 DaysWeightTrackedDay Temp84–88°FNight Temp72–76°FDay Humidity60–80%Hatched2024AcquiredOct 15, 2026QuarantineSince Dec 1, 2026 (60 Days)✏️ Edit Details🏥 Vet: Dr Lee · 555 0100🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+@@ -40,7 +40,7 @@
+ 
+ == Log tab: AllFeedsShedsWeightsCareHealthBreedingFreezerDec 22Mystery · FedDec 21Kyle · Weighed · 52 g (1.83 oz)Dec 20Loki · Weighed · 1500 g (52.9 oz)Dec 19Snakey · Fed · Weaned RatDec 18Loki · Fed · Small Rat · 40 gDec 16 · Temp / Humidity · 60% Humidity · 88°FDec 15Loki · Shed · In PiecesDec 13Loki · Medication · Baytril · 0.2 mL · 7-Day CourseDec 12Sale · hatchlings · To sam+$100Dec 10Snakey · Shed · RetainedDec 1Freezer · Bought 10 Small Rat−$20
+ 
+-== Widget data: {"header":"5 Due Today","rows":[{"name":"Snakey","text":"Water Change Due Today","state":"due"},{"name":"Snakey","text":"Perch Check Due Today","state":"due"},{"name":"Betty","text":"Feed Overdue Since Oct 26","state":"late"},{"name":"Betty","text":"Misting Due Today","state":"due"},{"name":"Betty","text":"Water Change Due Today","state":"due"},{"name":"Loki","text":"Feed Tomorrow","state":"ok"},{"name":"Snakey","text":"Feed Dec 28","state":"ok"}],"empty":"All Caught Up","stamp":1798459456622,"days":{"2026-12-24":{"header":"5 Due Today","rows":[{"name":"Snakey","text":"Water Change Due Today","state":"due"},{"name":"Snakey","text":"Perch Check Due Today","state":"due"},{"name":"Betty","text":"Feed Overdue Since Oct 26","state":"late"},{"name":"Betty","text":"Misting Due Today","state":"due"},{"name":"Betty","text":"Water Change Due Today","state":"due"},{"name":"Loki","text":"Feed Tomorr
++== Widget data: {"header":"5 Due Today","rows":[{"name":"Snakey","text":"Water Change Due Today","state":"due"},{"name":"Snakey","text":"Perch Check Due Today","state":"due"},{"name":"Betty","text":"Feed Overdue Since Oct 26","state":"late"},{"name":"Betty","text":"Misting Due Today","state":"due"},{"name":"Betty","text":"Water Change Due Today","state":"due"},{"name":"Loki","text":"Feed Tomorrow","state":"ok"},{"name":"Snakey","text":"Feed Dec 28","state":"ok"}],"empty":"All Caught Up","stamp":1798481906139,"days":{"2026-12-24":{"header":"5 Due Today","rows":[{"name":"Snakey","text":"Water Change Due Today","state":"due"},{"name":"Snakey","text":"Perch Check Due Today","state":"due"},{"name":"Betty","text":"Feed Overdue Since Oct 26","state":"late"},{"name":"Betty","text":"Misting Due Today","state":"due"},{"name":"Betty","text":"Water Change Due Today","state":"due"},{"name":"Loki","text":"Feed Tomorr
+ 
+ == CSV animals:
+ ﻿Name,Species,Morph,Sex,Hets,Acquired,Feeds Every (Days),Prey,Freezer Feeder,Enclosure,Breeder / Source,Last Fed,Last Shed,Weight (g),Weight (oz),Archived,Notes,Day Temps,Night Temps,Humidity,Lineage,Enclosure Type,Enclosure Size
+--- R11 d9/c7-comma.txt
++++ R12 d9/c7-comma.txt
+@@ -2,7 +2,7 @@
+ Corkbark, Log Medication Baytril, Dose "0,05" mL, Course "5": toast ""
+ Corkbark, Log Temp "29,5" (°F box): toast ""
+ stored: []
+-animal page: 🦎PipLeopard GeckoFeed Overdue Since Dec 3FedRefusedWeighShedCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsFeeding21d LateNo Feeds Logged YetLast ShedNot YetLog One To StartWeight3.2 g0.11 oz · 4 Days AgoEnclosureFeedingEvery 2 Days
++animal page: 🦎PipLeopard GeckoFeed Overdue Since Dec 3FedRefusedWeighShedCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsFeedingOverdue 21dNo Feeds Logged YetLast ShedNot YetLog One To StartWeight3.2 g0.11 oz · 4 Days AgoEnclosureFeedingEvery 2 Days
+ Today: Needs DoingPipFeed Overdue Since Dec 3FedRefused
+ Log CSV: ﻿Date,Animal,What,Details,Weight (g),Prey,Prey Weight (g),Shed,Freezer Item,Quantity,Note / 2026-12-20,Pip,Weighed,3.2 g (0.11 oz),3.2,,,,,, / 
+ 
+--- R11 r10-misc.txt
++++ R12 r10-misc.txt
+@@ -1,4 +1,4 @@
+ (1) Corkbark own care "Perch Check pppppppppppppppppppppppppppppppppppppp" (50 ch), Every 14 → 10: ✅ Saved Rex · stored [{"k":"own_perch","name":"Perch Check Pppppppppppppppppppppppppppp","every":10}]
+-(2) Corkbark gear named 70 characters, Every 180 → 90: ⚠️ Gear: A Name Can Be Up To 60 Characters · stored every 180
++(2) Corkbark gear named 70 characters, Every 180 → 90: ✅ Saved Rex · stored every 90
+     card default: "✅ Saved Rex" · stored every 90
+-    card use_logic: "⚠️ Not Saved: Gear: A Name Can Be Up To 60 Characters" · stored every 180
++    card use_logic: "✅ Saved Rex" · stored every 90
+--- R11 r10-oldlong.txt
++++ R12 r10-oldlong.txt
+@@ -23,7 +23,7 @@
+ Bulb Changed on a bulb with brand 110 characters (label over 120): toast "⚠️ What Can Be Up To 120 Characters" · error "" · wrote nothing
+ Bulb Changed on a heat bulb named 130 characters: toast "⚠️ What Can Be Up To 120 Characters" · error "" · wrote nothing
+ Bulb Changed on a bulb whose stored id is a number (HA chat): toast "✅ Logged: Rex T5 HO UVB Changed · Replace By Dec 24, 2027" · error "" · wrote ["log:bulb"]
+-Edit Animal: change only Every on a gear piece named 70 characters: toast "⚠️ Gear: A Name Can Be Up To 60 Characters" · error "" · wrote nothing
++Edit Animal: change only Every on a gear piece named 70 characters: toast "✅ Saved Rex" · error "" · wrote ["animals"]
+ Edit Animal: only Notes, with prey 100, morph 150, hets 150, enclosure 150, source 150, Day Temps 80, sireName 100, lineage 250, encType 100: toast "✅ Saved Rex" · error "" · wrote ["animals"]
+ Edit Animal: name 70 lower-case words, species 100: only Notes (R9 #9): toast "✅ Saved Pastel lesser clown het pied female 2024 from Bob Smith reptiles #12 ok" · error "" · wrote ["animals"]
+ Log a Sale For this animal with Archive As Sold (prey 100 stored): toast "✅ Sale Logged: Rex $150 · Rex Archived As Sold" · error "" · wrote ["animals","log:sale"]
+--- R11 r10-script.txt
++++ R12 r10-script.txt
+@@ -25,4 +25,4 @@
+    update {"arrival":{"on":"2026-12-01","state":"offer","steps":["ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss… (50060 chars) → ok · stores {"arrival":{"on":"2026-12-01","state":"offer","steps":["ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss… (50060 chars)
+ 
+ == reptile_update: a changed gear row whose old name is over 60 (name untouched)
+-   update {"gear":[{"name":"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT","kind":"heat","every":90,"last":"2026-06-01"}]} → refused: Gear: A Name Can Be Up To 60 Characters
++   update {"gear":[{"name":"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT","kind":"heat","every":90,"last":"2026-06-01"}]} → ok · stores {"gear":[{"name":"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT","kind":"heat","every":90,"last":"2026-06-01"}]}
+--- R11 r10-temps.txt
++++ R12 r10-temps.txt
+@@ -2,7 +2,7 @@
+ "29-31°C (84-88°F)"              → 84–88°F
+ "28-30°C"                        → 82–86°F
+ "26-32"                          → 79–90°F
+-"30-36"                          → 30–36°F
++"30-36"                          → 86–97°F
+ "32-35"                          → 90–95°F
+ "36-40"                          → 36–40°F
+ "39-46"                          → 39–46°F
+@@ -19,7 +19,7 @@
+ "26-29°c basking 35°c"           → 79–84°F
+ "basking 35C, ambient 26-29"     → not read
+ "85-90 (basking 95-100°F)"       → 85–90°F
+-"24-27 (75-80°F)"                → 24–27°F
++"24-27 (75-80°F)"                → 75–81°F
+ "~28-30"                         → 82–86°F
+ "-5-0"                           → 23–32°F
+ "0-5"                            → 32–41°F
+--- R11 r11-blue.txt
++++ R12 r11-blue.txt
+@@ -15,7 +15,7 @@
+    card:     status late · "Feed Overdue Since Sat, Dec 12" · due 2026-12-12 · alerts []
+ blue 20 days ago, feeding Logged No Schedule:
+    Corkbark: status log · "Last Fed 4 Weeks Ago" · due - · alerts [] · Today []
+-   card:     status late · "Feed Overdue Since Sat, Dec 19" · due 2026-12-19 · alerts ["In Blue 20 Days: Log The Shed"]
++   card:     status none · "Last Fed 30d Ago" · due - · alerts []
+ blue 20 days ago, No Feed Tracking:
+    Corkbark: status none · "Feeding Not Tracked" · due - · alerts [] · Today []
+    card:     status none · "No Schedule" · due - · alerts []
+--- R11 r11-cascade.txt
++++ R12 r11-cascade.txt
+@@ -1,114 +1,112 @@
+-   rules that don't parse on their own (left out): styles.css: /* floating Log button */ .fab { position: fixed; z-index: 25; right: calc(18px + var(--ir)); bottom: calc(var(--navh) + 18px + var(--ib) + 
++   rules that don't parse on their own (left out): none
+ 
+-== Corkbark (apps/reptile/www/styles.css, 582 rules), window 1024px
++== Corkbark (apps/reptile/www/styles.css, 584 rules), window 1024px
+    Misting: "Due In 1d" class "tdue warn"
+-      color rules on it (low → high): .warn (0,1,0) #32: var(--warn)
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
++      color rules on it (low → high): .warn (0,1,0) #34: var(--warn)
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+       → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
+    Water Change: "Overdue 5d" class "tdue late"
+-      color rules on it (low → high): .late (0,1,0) #33: var(--late)
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
++      color rules on it (low → high): .late (0,1,0) #35: var(--late)
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+       → color var(--late) = #dc664d (from itself: .late, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
+    Spot Clean: "Due In 30d" class "tdue "
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    🔥 Basking Bulb: "Changed 53d Ago" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Mister Filter: "Never Logged" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Today row Duo: "Feed Overdue Since Jan 8, 2025" class "tx k-row-sub late"
+-      color rules on it (low → high): .late (0,1,0) #33: var(--late)  <  .trow .tx (0,2,0) #68: var(--soft)  <  .k-row .k-row-sub (0,2,0) #393: var(--k-muted)  <  .k-row-sub.late (0,2,0) #396: var(--k-late)
+-      font-size rules on it (low → high): .trow .tx (0,2,0) #68: .92rem
++      color rules on it (low → high): .late (0,1,0) #35: var(--late)  <  .trow .tx (0,2,0) #70: var(--soft)  <  .k-row .k-row-sub (0,2,0) #395: var(--k-muted)  <  .k-row-sub.late (0,2,0) #398: var(--k-late)
++      font-size rules on it (low → high): .trow .tx (0,2,0) #70: .92rem
+       → color var(--k-late) = #dc664d (from itself: .k-row-sub.late, 0,2,0) · weight normal · size ≈ 14.7px
+    Today row Duo: "Soak Due Today" class "tx k-row-sub warn"
+-      color rules on it (low → high): .warn (0,1,0) #32: var(--warn)  <  .trow .tx (0,2,0) #68: var(--soft)  <  .k-row .k-row-sub (0,2,0) #393: var(--k-muted)  <  .k-row-sub.warn (0,2,0) #395: var(--k-warn)
+-      font-size rules on it (low → high): .trow .tx (0,2,0) #68: .92rem
++      color rules on it (low → high): .warn (0,1,0) #34: var(--warn)  <  .trow .tx (0,2,0) #70: var(--soft)  <  .k-row .k-row-sub (0,2,0) #395: var(--k-muted)  <  .k-row-sub.warn (0,2,0) #397: var(--k-warn)
++      font-size rules on it (low → high): .trow .tx (0,2,0) #70: .92rem
+       → color var(--k-warn) = #e8a640 (from itself: .k-row-sub.warn, 0,2,0) · weight normal · size ≈ 14.7px
+    Today row Duo: "T5 HO UVB: Replace By Jan 10, 2027 (In 17 Days)" class "tx k-row-sub"
+-      color rules on it (low → high): .trow .tx (0,2,0) #68: var(--soft)  <  .k-row .k-row-sub (0,2,0) #393: var(--k-muted)
+-      font-size rules on it (low → high): .trow .tx (0,2,0) #68: .92rem
++      color rules on it (low → high): .trow .tx (0,2,0) #70: var(--soft)  <  .k-row .k-row-sub (0,2,0) #395: var(--k-muted)
++      font-size rules on it (low → high): .trow .tx (0,2,0) #70: .92rem
+       → color var(--k-muted) = #8ca995 (from itself: .k-row .k-row-sub, 0,2,0) · weight normal · size ≈ 14.7px
+    Today row name (for scale): "Duo" class "tn k-row-t"
+-      color rules on it (low → high): .k-row .k-row-t (0,2,0) #391: var(--k-ink)
+-      font-weight rules on it (low → high): .trow .tn (0,2,0) #67: 700
++      color rules on it (low → high): .k-row .k-row-t (0,2,0) #393: var(--k-ink)
++      font-weight rules on it (low → high): .trow .tn (0,2,0) #69: 700
+       → color var(--k-ink) = #f6eadb (from itself: .k-row .k-row-t, 0,2,0) · weight 700 (from itself) · size ≈ 16.0px
+-   tile Feeding: "715d Late" class "k-tile-v"
+-      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #541: var(--k-ink)  <  .k-tile.late .k-tile-v (0,3,0) #543: var(--k-late)
++   tile Feeding: "Overdue 715d" class "k-tile-v"
++      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #543: var(--k-ink)  <  .k-tile.late .k-tile-v (0,3,0) #545: var(--k-late)
+       → color var(--k-late) = #dc664d (from itself: .k-tile.late .k-tile-v, 0,3,0) · weight normal · size ≈ 16.0px
+    tile Last Shed: "Not Yet" class "k-tile-v"
+-      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #541: var(--k-ink)
++      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #543: var(--k-ink)
+       → color var(--k-ink) = #f6eadb (from itself: .k-tile .k-tile-v, 0,2,0) · weight normal · size ≈ 16.0px
+    tile Weight: "Not Yet" class "k-tile-v"
+-      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #541: var(--k-ink)
++      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #543: var(--k-ink)
+       → color var(--k-ink) = #f6eadb (from itself: .k-tile .k-tile-v, 0,2,0) · weight normal · size ≈ 16.0px
+-   tile Water Change: "5d Late" class "k-tile-v"
+-      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #541: var(--k-ink)  <  .k-tile.late .k-tile-v (0,3,0) #543: var(--k-late)
++   tile Water Change: "Overdue 5d" class "k-tile-v"
++      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #543: var(--k-ink)  <  .k-tile.late .k-tile-v (0,3,0) #545: var(--k-late)
+       → color var(--k-late) = #dc664d (from itself: .k-tile.late .k-tile-v, 0,3,0) · weight normal · size ≈ 16.0px
+    (the small line, for scale): "Misted 2d Ago · Every 3 Days" class "tx"
+-      color rules on it (low → high): .trow .tx (0,2,0) #68: var(--soft)
+-      font-size rules on it (low → high): .trow .tx (0,2,0) #68: .92rem
++      color rules on it (low → high): .trow .tx (0,2,0) #70: var(--soft)
++      font-size rules on it (low → high): .trow .tx (0,2,0) #70: .92rem
+       → color var(--soft) = #8ca995 (from itself: .trow .tx, 0,2,0) · weight normal · size ≈ 14.7px
+    (the row's name, for scale): "Misting" class "tn"
+-      font-weight rules on it (low → high): .trow .tn (0,2,0) #67: 700
++      font-weight rules on it (low → high): .trow .tn (0,2,0) #69: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.0px
+ 
+-== Corkbark (apps/reptile/www/styles.css, 582 rules), window 1024px, on a Pet Sitter trip
+-   Misting: "Due In 1d" class "tdue warn"
+-      color rules on it (low → high): .warn (0,1,0) #32: var(--warn)
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
++== Corkbark (apps/reptile/www/styles.css, 584 rules), window 1024px, on a Pet Sitter trip
++   Misting: "With The Sitter" class "tdue"
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Water Change: "With The Sitter" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Spot Clean: "Due In 30d" class "tdue "
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Substrate Change: "Due In 4d" class "tdue "
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
++   Calcium / Vitamins: "With The Sitter" class "tdue"
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+-   Calcium / Vitamins: "Due In 3d" class "tdue warn"
+-      color rules on it (low → high): .warn (0,1,0) #32: var(--warn)
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
+-      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
+    Soak: "With The Sitter" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    ☀️ T5 HO UVB: "Due In 17d" class "tdue "
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    🔥 Basking Bulb: "Changed 53d Ago" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    ☀️ T8 UVB: "With The Sitter" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Thermostat: "With The Sitter" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Mister Filter: "Never Logged" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Cork Hide: "Replaced 53d Ago" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #69: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #69: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #71: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #71: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+ 
+ == Reptiles card (shadow <style>: ARC.STYLE + R_THEME, 406 rules), window 1024px
+@@ -148,115 +146,113 @@
+       color rules on it (low → high): .kv > span:first-child (0,2,1) #37: var(--secondary-text-color)  <  .kv span:first-child (0,2,1) #324: var(--t-soft)  <  .kv.care.due > span:first-child (0,4,1) #387: var(--t-warn)
+       → color var(--t-warn) = #e8a640 (from itself: .kv.care.due > span:first-child, 0,4,1) · weight normal · size ≈ 14.9px
+ 
+-== Corkbark (apps/reptile/www/styles.css, 569 rules), window 400px
++== Corkbark (apps/reptile/www/styles.css, 573 rules), window 400px
+    Misting: "Due In 1d" class "tdue warn"
+-      color rules on it (low → high): .warn (0,1,0) #32: var(--warn)
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #66: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #66: 700
++      color rules on it (low → high): .warn (0,1,0) #34: var(--warn)
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+       → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
+    Water Change: "Overdue 5d" class "tdue late"
+-      color rules on it (low → high): .late (0,1,0) #33: var(--late)
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #66: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #66: 700
++      color rules on it (low → high): .late (0,1,0) #35: var(--late)
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+       → color var(--late) = #dc664d (from itself: .late, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
+    Spot Clean: "Due In 30d" class "tdue "
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #66: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #66: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    🔥 Basking Bulb: "Changed 53d Ago" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #66: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #66: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Mister Filter: "Never Logged" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #66: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #66: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Today row Duo: "Feed Overdue Since Jan 8, 2025" class "tx k-row-sub late"
+-      color rules on it (low → high): .late (0,1,0) #33: var(--late)  <  .trow .tx (0,2,0) #65: var(--soft)  <  .k-row .k-row-sub (0,2,0) #390: var(--k-muted)  <  .k-row-sub.late (0,2,0) #393: var(--k-late)
+-      font-size rules on it (low → high): .trow .tx (0,2,0) #65: .92rem
++      color rules on it (low → high): .late (0,1,0) #35: var(--late)  <  .trow .tx (0,2,0) #67: var(--soft)  <  .k-row .k-row-sub (0,2,0) #392: var(--k-muted)  <  .k-row-sub.late (0,2,0) #395: var(--k-late)
++      font-size rules on it (low → high): .trow .tx (0,2,0) #67: .92rem
+       → color var(--k-late) = #dc664d (from itself: .k-row-sub.late, 0,2,0) · weight normal · size ≈ 14.7px
+    Today row Duo: "Soak Due Today" class "tx k-row-sub warn"
+-      color rules on it (low → high): .warn (0,1,0) #32: var(--warn)  <  .trow .tx (0,2,0) #65: var(--soft)  <  .k-row .k-row-sub (0,2,0) #390: var(--k-muted)  <  .k-row-sub.warn (0,2,0) #392: var(--k-warn)
+-      font-size rules on it (low → high): .trow .tx (0,2,0) #65: .92rem
++      color rules on it (low → high): .warn (0,1,0) #34: var(--warn)  <  .trow .tx (0,2,0) #67: var(--soft)  <  .k-row .k-row-sub (0,2,0) #392: var(--k-muted)  <  .k-row-sub.warn (0,2,0) #394: var(--k-warn)
++      font-size rules on it (low → high): .trow .tx (0,2,0) #67: .92rem
+       → color var(--k-warn) = #e8a640 (from itself: .k-row-sub.warn, 0,2,0) · weight normal · size ≈ 14.7px
+    Today row Duo: "T5 HO UVB: Replace By Jan 10, 2027 (In 17 Days)" class "tx k-row-sub"
+-      color rules on it (low → high): .trow .tx (0,2,0) #65: var(--soft)  <  .k-row .k-row-sub (0,2,0) #390: var(--k-muted)
+-      font-size rules on it (low → high): .trow .tx (0,2,0) #65: .92rem
++      color rules on it (low → high): .trow .tx (0,2,0) #67: var(--soft)  <  .k-row .k-row-sub (0,2,0) #392: var(--k-muted)
++      font-size rules on it (low → high): .trow .tx (0,2,0) #67: .92rem
+       → color var(--k-muted) = #8ca995 (from itself: .k-row .k-row-sub, 0,2,0) · weight normal · size ≈ 14.7px
+    Today row name (for scale): "Duo" class "tn k-row-t"
+-      color rules on it (low → high): .k-row .k-row-t (0,2,0) #388: var(--k-ink)
+-      font-weight rules on it (low → high): .trow .tn (0,2,0) #64: 700
++      color rules on it (low → high): .k-row .k-row-t (0,2,0) #390: var(--k-ink)
++      font-weight rules on it (low → high): .trow .tn (0,2,0) #66: 700
+       → color var(--k-ink) = #f6eadb (from itself: .k-row .k-row-t, 0,2,0) · weight 700 (from itself) · size ≈ 16.0px
+-   tile Feeding: "715d Late" class "k-tile-v"
+-      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #528: var(--k-ink)  <  .k-tile.late .k-tile-v (0,3,0) #530: var(--k-late)
++   tile Feeding: "Overdue 715d" class "k-tile-v"
++      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #532: var(--k-ink)  <  .k-tile.late .k-tile-v (0,3,0) #534: var(--k-late)
+       → color var(--k-late) = #dc664d (from itself: .k-tile.late .k-tile-v, 0,3,0) · weight normal · size ≈ 16.0px
+    tile Last Shed: "Not Yet" class "k-tile-v"
+-      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #528: var(--k-ink)
++      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #532: var(--k-ink)
+       → color var(--k-ink) = #f6eadb (from itself: .k-tile .k-tile-v, 0,2,0) · weight normal · size ≈ 16.0px
+    tile Weight: "Not Yet" class "k-tile-v"
+-      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #528: var(--k-ink)
++      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #532: var(--k-ink)
+       → color var(--k-ink) = #f6eadb (from itself: .k-tile .k-tile-v, 0,2,0) · weight normal · size ≈ 16.0px
+-   tile Water Change: "5d Late" class "k-tile-v"
+-      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #528: var(--k-ink)  <  .k-tile.late .k-tile-v (0,3,0) #530: var(--k-late)
++   tile Water Change: "Overdue 5d" class "k-tile-v"
++      color rules on it (low → high): .k-tile .k-tile-v (0,2,0) #532: var(--k-ink)  <  .k-tile.late .k-tile-v (0,3,0) #534: var(--k-late)
+       → color var(--k-late) = #dc664d (from itself: .k-tile.late .k-tile-v, 0,3,0) · weight normal · size ≈ 16.0px
+    (the small line, for scale): "Misted 2d Ago · Every 3 Days" class "tx"
+-      color rules on it (low → high): .trow .tx (0,2,0) #65: var(--soft)
+-      font-size rules on it (low → high): .trow .tx (0,2,0) #65: .92rem
++      color rules on it (low → high): .trow .tx (0,2,0) #67: var(--soft)
++      font-size rules on it (low → high): .trow .tx (0,2,0) #67: .92rem
+       → color var(--soft) = #8ca995 (from itself: .trow .tx, 0,2,0) · weight normal · size ≈ 14.7px
+    (the row's name, for scale): "Misting" class "tn"
+-      font-weight rules on it (low → high): .trow .tn (0,2,0) #64: 700
++      font-weight rules on it (low → high): .trow .tn (0,2,0) #66: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 16.0px
+ 
+-== Corkbark (apps/reptile/www/styles.css, 569 rules), window 400px, on a Pet Sitter trip
+-   Misting: "Due In 1d" class "tdue warn"
+-      color rules on it (low → high): .warn (0,1,0) #32: var(--warn)
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #66: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #66: 700
+-      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
++== Corkbark (apps/reptile/www/styles.css, 573 rules), window 400px, on a Pet Sitter trip
++   Misting: "With The Sitter" class "tdue"
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Water Change: "With The Sitter" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #66: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #66: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Spot Clean: "Due In 30d" class "tdue "
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #66: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #66: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Substrate Change: "Due In 4d" class "tdue "
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #66: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #66: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
++      → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
++   Calcium / Vitamins: "With The Sitter" class "tdue"
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+-   Calcium / Vitamins: "Due In 3d" class "tdue warn"
+-      color rules on it (low → high): .warn (0,1,0) #32: var(--warn)
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #66: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #66: 700
+-      → color var(--warn) = #e8a640 (from itself: .warn, 0,1,0) · weight 700 (from itself) · size ≈ 19.2px
+    Soak: "With The Sitter" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #66: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #66: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    ☀️ T5 HO UVB: "Due In 17d" class "tdue "
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #66: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #66: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    🔥 Basking Bulb: "Changed 53d Ago" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #66: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #66: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    ☀️ T8 UVB: "With The Sitter" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #66: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #66: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Thermostat: "With The Sitter" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #66: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #66: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Mister Filter: "Never Logged" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #66: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #66: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+    Cork Hide: "Replaced 53d Ago" class "tdue"
+-      font-size rules on it (low → high): .trow .tdue (0,2,0) #66: 1.2em
+-      font-weight rules on it (low → high): .trow .tdue (0,2,0) #66: 700
++      font-size rules on it (low → high): .trow .tdue (0,2,0) #68: 1.2em
++      font-weight rules on it (low → high): .trow .tdue (0,2,0) #68: 700
+       → color var(--ink) = #f6eadb (from <body>: body, 0,0,1) · weight 700 (from itself) · size ≈ 19.2px
+ 
+ == Reptiles card (shadow <style>: ARC.STYLE + R_THEME, 410 rules), window 400px
+--- R11 r11-fsect-new.txt
++++ R12 r11-fsect-new.txt
+@@ -1,6 +1,6 @@
+-Feeds Every 'abc' with Feeding collapsed: sections Basics:open, Feeding:open, More Details (Optional):open · error "⚠️ Feeds Every: Enter A Whole Number" · the box's section CLOSED · focus on the box true
++Feeds Every 'abc' with Feeding collapsed: sections Basics:open, Feeding:open, More Details (Optional):open · error "⚠️ Feeds Every: Enter A Whole Number" · the box's section open · focus on the box true
+ Feeds Every 'abc' (sections as they open): sections Basics:open, Feeding:open, More Details (Optional):open · error "⚠️ Feeds Every: Enter A Whole Number" · the box's section open · focus on the box true
+ gear Every 'abc' (More Details closed): sections Basics:open, Feeding:open, More Details (Optional):open · error "⚠️ Replace Every: Enter A Whole Number" · the box's section open · focus on the box true
+ Paid '-5' (More Details closed): no box a_paid
+ Quarantine Days 'x': sections Basics:open, Feeding:open, More Details (Optional):open · error "⚠️ Quarantine Days: Enter A Whole Number" · the box's section open · focus on the box true
+-name blank with Basics collapsed: sections Basics:open, Feeding:open, More Details (Optional):open · error "⚠️ Name: Give The Animal A Name" · the box's section CLOSED · focus on the box true
++name blank with Basics collapsed: sections Basics:open, Feeding:open, More Details (Optional):open · error "⚠️ Name: Give The Animal A Name" · the box's section open · focus on the box true
+--- R11 r11-hunt-new.txt
++++ R12 r11-hunt-new.txt
+@@ -6,5 +6,5 @@
+     after a restart: cards 1 · rows 0 · pref "cards"
+ (3) Search 'substrate': Log (1)Dec 11 · PurchaseSubstrate · log result button true
+     tap it → Edit Purchase · price box "40"
+-    month switcher buttons: Previous Month, Next Month (disabled)
++    month switcher buttons: Previous Month (disabled), Next Month (disabled)
+ errors: []
+--- R11 r11-perf-new.txt
++++ R12 r11-perf-new.txt
+@@ -1,10 +1,10 @@
+-boot to Animals: 806 ms · 150 animal rows
+-tab today: 738 ms (incl. 40 ms wait)
+-tab log: 116 ms (incl. 40 ms wait)
+-tab money: 74 ms (incl. 40 ms wait)
+-tab more: 88 ms (incl. 40 ms wait)
+-tab animals: 249 ms (incl. 40 ms wait)
+-open an animal: 113 ms
+-✓ Fed: 315 ms · ✅ Logged: A1 Fed
+-History tab: 94 ms
++boot to Animals: 618 ms · 150 animal rows
++tab today: 401 ms (incl. 40 ms wait)
++tab log: 145 ms (incl. 40 ms wait)
++tab money: 77 ms (incl. 40 ms wait)
++tab more: 81 ms (incl. 40 ms wait)
++tab animals: 136 ms (incl. 40 ms wait)
++open an animal: 131 ms
++✓ Fed: 184 ms · ✅ Logged: A1 Fed
++History tab: 65 ms
+ errors: 0
+--- R11 r11-sitter-new.txt
++++ R12 r11-sitter-new.txt
+@@ -3,7 +3,7 @@
+ after Save: toast "✅ Sitter Details Saved" · sheet still open true
+ settings.sitter: {"v":1,"owner":{"name":"Stephen","phone":"555-0100"},"backup":{"name":"","phone":""},"vet":{"name":"","phone":""},"notes":"","itemNotes":{},"from":"2026-12-26","to":"2027-01-01","skip":[]} · settings.away: undefined
+ Today 2026-12-27: Today✈️ Away Until Dec 31From your Pet Sitter Sheet (Dec 26 – Jan 1). Nothing shows as late while you're away, and reminders wait until you're back.I'm Back✅All Caught UpNothing is due today.Log SomethingLog
+-  Rex page 2026-12-27: Water ChangeWith The SitterNever Logged · Every 3 DaysDone | ThermostatDue In 4dReplaced 26d Ago · Every 30 DaysReplaced
++  Rex page 2026-12-27: Water ChangeWith The SitterNever Logged · Every 3 DaysDone | ThermostatWith The SitterReplaced 26d Ago · Every 30 DaysReplaced
+ Today 2026-12-31: Today✈️ Away Until TodayFrom your Pet Sitter Sheet (Dec 26 – Jan 1). Nothing shows as late while you're away, and reminders wait until you're back.I'm Back✅All Caught UpNothing is due today.Log SomethingLog
+   Rex page 2026-12-31: Water ChangeWith The SitterNever Logged · Every 3 DaysDone | ThermostatWith The SitterReplaced 30d Ago · Every 30 DaysReplaced
+ Today 2027-01-02: Today👋 Welcome Back2 things came due while you were away (Dec 26 – Dec 31). They count from yesterday, not as late.Feeding: RexThermostat: RexGot ItNeeds DoingRexWater Change: Overdue 10dDoneRexFeed Overdue Since YesterdayFedRefusedRexThermostat: Overdue 1dRe
+--- R11 r11-tiles.txt
++++ R12 r11-tiles.txt
+@@ -1,18 +1,18 @@
+ frog (no feeding, no weights), no trip:
+    hero status: Feeding Not Tracked
+-   tiles: Misting5d LateNever Logged [k-tile late] | Gear4d LateMister Filter [k-tile late]
++   tiles: MistingOverdue 5dNever Logged [k-tile late] | GearOverdue 4dMister Filter [k-tile late]
+    rows: 💧 Humidity TargetsSet day and night humidity to get a warning when a reading is off.Set Targets | MistingOverdue 5dNever Logged · Every 1 DayDone | Mister FilterOverdue 4dReplaced 34d Ago · Every 30 DaysReplaced
+ frog on a Pet Sitter trip Dec 22 – Dec 30:
+    hero status: Feeding Not Tracked
+-   tiles: Misting5d LateNever Logged [k-tile] | Gear4d LateMister Filter [k-tile]
++   tiles: MistingWith The SitterNever Logged [k-tile] | GearWith The SitterMister Filter [k-tile]
+    rows: 💧 Humidity TargetsSet day and night humidity to get a warning when a reading is off.Set Targets | MistingWith The SitterNever Logged · Every 1 DayDone | Mister FilterWith The SitterReplaced 34d Ago · Every 30 DaysReplaced
+ no trip:
+    hero status: Feed Overdue Since Dec 17
+-   tiles: Feeding7d LateLast 2 Weeks Ago · Small Rat [k-tile late] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
++   tiles: FeedingOverdue 7dLast 2 Weeks Ago · Small Rat [k-tile late] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+    rows under them: Water ChangeOverdue 11dNever Logged · Every 3 DaysDone | ThermostatOverdue 4dReplaced 34d Ago · Every 30 DaysReplaced
+    Today: TodayNeeds DoingRexWater Change: Overdue 11dDoneRexFeed Overdue Since Dec 17FedRefusedRexThermostat: Overdue 4dReplaced
+ on a Pet Sitter trip Dec 22 – Dec 30:
+    hero status: With The Sitter (Back Dec 30)
+-   tiles: Feeding7d LateLast 2 Weeks Ago · Small Rat [k-tile ok] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
++   tiles: FeedingWith The SitterLast 2 Weeks Ago · Small Rat [k-tile] | Last ShedNot YetLog One To Start [k-tile] | WeightNot YetNot Weighed Yet [k-tile] | Day Temp80–88°FNo Reading Yet [k-tile]
+    rows under them: Water ChangeWith The SitterNever Logged · Every 3 DaysDone | ThermostatWith The SitterReplaced 34d Ago · Every 30 DaysReplaced
+    Today: Today✈️ Away Until Dec 29From your Pet Sitter Sheet (Dec 22 – Dec 30). Nothing shows as late while you're away, and reminders wait until you're back.I'm Back✅All Caught UpNothing is due today.Log Something
+--- R11 r11-walk-new-how.txt
++++ R12 r11-walk-new-how.txt
+@@ -118,26 +118,26 @@
+ [logs/today] [data-act="quickfeed"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+ [logs/edit entry] [data-act="animal"][data-id="rex"]: real
+ [logs/edit entry] [data-act="atab"][data-t="history"]: real
+-[logs/edit entry] [data-act="editlog"][data-uid="local-my78r024-h-uu29k4"]: real
++[logs/edit entry] [data-act="editlog"][data-uid="local-my7lw6wa-h-q9kxs5"]: real
+ [logs/edit entry] [data-act="save"]: real
+-[logs/edit entry] [data-act="editlog"][data-uid="local-my78r024-h-uu29k4"]: real
++[logs/edit entry] [data-act="editlog"][data-uid="local-my7lw6wa-h-q9kxs5"]: real
+ [logs/edit entry] [data-act="save"]: real
+-[logs/edit entry] [data-act="editlog"][data-uid="local-my78r024-h-uu29k4"]: real
++[logs/edit entry] [data-act="editlog"][data-uid="local-my7lw6wa-h-q9kxs5"]: real
+ [logs/edit entry] [data-act="pickr"][data-v="refuse"]: real
+ [logs/edit entry] [data-act="save"]: real
+-[logs/edit entry] [data-act="editlog"][data-uid="local-my78r024-h-uu29k4"]: real
++[logs/edit entry] [data-act="editlog"][data-uid="local-my7lw6wa-h-q9kxs5"]: real
+ [logs/edit entry] [data-act="close"]: real
+-[logs/edit entry] [data-act="editlog"][data-uid="local-my78qx86-6-jblake"]: real
++[logs/edit entry] [data-act="editlog"][data-uid="local-my7lw402-6-h2vgar"]: real
+ [logs/edit entry] [data-act="save"]: real
+ [logs/edit entry] [data-act="save"]: real
+ [logs/delete entry] [data-act="animal"][data-id="rex"]: NOT ON SCREEN (synthetic tap)
+ [logs/delete entry] [data-act="atab"][data-t="history"]: real
+-[logs/delete entry] [data-act="dellog"][data-uid="local-my78qyb8-a-kxrp10"]: real
+-[logs/delete entry] [data-act="dellog"][data-uid="local-my78qyb8-a-kxrp10"]: real
++[logs/delete entry] [data-act="dellog"][data-uid="local-my7lw53p-a-pmceiq"]: real
++[logs/delete entry] [data-act="dellog"][data-uid="local-my7lw53p-a-pmceiq"]: real
+ [logs/delete entry] [data-act="tab"][data-t="log"]: real
+ [logs/delete entry] [data-act="lfilter"][data-f="weight"]: real
+-[logs/delete entry] [data-act="dellog"][data-uid="local-my78qx86-6-jblake"]: real
+-[logs/delete entry] [data-act="dellog"][data-uid="local-my78qx86-6-jblake"]: real
++[logs/delete entry] [data-act="dellog"][data-uid="local-my7lw402-6-h2vgar"]: real
++[logs/delete entry] [data-act="dellog"][data-uid="local-my7lw402-6-h2vgar"]: real
+ [logs/delete entry] [data-act="lfilter"][data-f="all"]: real
+ [gear/gear] [data-act="addanimal"]: real
+ [gear/gear] [data-act="save"]: real
+@@ -300,14 +300,14 @@
+ [money/money] [data-act="sale"]: real
+ [money/money] [data-act="save"]: real
+ [money/money] [data-act="moneyall"]: real
+-[money/money] [data-act="editlog"][data-uid="local-my78rf8j-2-q5q1xg"]: real
++[money/money] [data-act="editlog"][data-uid="local-my7lwm95-2-rplye2"]: real
+ [money/money] [data-act="save"]: real
+-[money/money] [data-act="editlog"][data-uid="local-my78rfk9-3-5keran"]: real
++[money/money] [data-act="editlog"][data-uid="local-my7lwml1-3-nwo918"]: real
+ [money/money] [data-act="save"]: real
+ [money/money] [data-act="tab"][data-t="money"]: real
+ [money/money] [data-act="moneyall"]: NOT ON SCREEN (synthetic tap)
+-[money/money] [data-act="dellog"][data-uid="local-my78rf8j-2-q5q1xg"]: real
+-[money/money] [data-act="dellog"][data-uid="local-my78rf8j-2-q5q1xg"]: real
++[money/money] [data-act="dellog"][data-uid="local-my7lwm95-2-rplye2"]: real
++[money/money] [data-act="dellog"][data-uid="local-my7lwm95-2-rplye2"]: real
+ [screens/search] [data-act="addanimal"]: real
+ [screens/search] [data-act="save"]: real
+ [screens/search] [data-act="quickfeed"][data-id="rex"]: real
+--- R11 r11-walk-new.txt
++++ R12 r11-walk-new.txt
+@@ -200,7 +200,7 @@
+ [money/money] Sale → Rex $150, Archive As Sold → toast: ✅ Sale Logged: Rex $150 · Rex Archived As Sold · data: animals~(Rex){archived=true, archivedWhy=sold, archivedOn=2026-12-24, forSale=null} ; log+(2026-12-24 · Rex · Sale · Rex · $150 · → Sam){animalId=rex, type=sale, date=2026-12-24, price=150, what=Rex, cat=Animal, buyer=Sam}
+ [money/money]   money after: MoneyDecember 2026$150In1 Sale$24.99Spent1 Purchase+$125.01NetThis MonthPurchaseSaleLatest🐍RexToday · Sold · To Sam+$150🧾SubstrateToday · Supplies−$24.99See All Money ›2026$150JFMAMJJASONDInSpentBreakdownCategoryInSpentNetAnimal$150—+$150Supplies—$24.99−$24.99AnimalsTodayLogMoneyMore
+ [money/money] Month ← (Nov) → data: none
+-[money/money]   money Nov: MoneyNovember 2026$0InNothing Sold$0SpentNothing Bought$0NetThis MonthPurchaseSaleLatestNothing Logged In November 2026See All Money ›2026$150JFMAMJJASONDInSpentBreakdownNothing Logged In November 202
++[money/money]   money Nov: MoneyDecember 2026$150In1 Sale$24.99Spent1 Purchase+$125.01NetThis MonthPurchaseSaleLatest🐍RexToday · Sold · To Sam+$150🧾SubstrateToday · Supplies−$24.99See All Money ›2026$150JFMAMJJASONDInSpentBre
+ [money/money] Month → (Dec) → data: none
+ [money/money] See All Money → data: none
+ [money/money]   all money:  Purchase+$125.01NetThis MonthPurchaseSaleLatest🐍RexToday · Sold · To Sam+$150🧾SubstrateToday · Supplies−$24.99All MoneyTodayRex · Sale · Rex · To Sam+$150Purchase · Substrate−$24.992026$150JFMAMJJASONDInSpentBreakdownCategoryInSpentNetAnimal$150—+$150Supplies—$24.99−$24.99AnimalsTodayLogMoneyMore
+--- R11 r7-duefirst.txt
++++ R12 r7-duefirst.txt
+@@ -48,11 +48,11 @@
+ ok   card gear with no schedule leads with its last date: [{"tag":"SPAN","cls":"duebig","t":"Done 50d Ago"},{"tag":"DIV","cls":"muted small","t":"No Schedule"},{"tag":"BUTTON","cls":"small","t":"✓ Done"}]
+ 
+ == Corkbark on a Pet Sitter trip (Leave Dec 22, Back Dec 28; today Dec 24): animal page rows
+-   [Care Schedule] <tn> "Misting"  <tdue warn> "Due In 1d"  <tx> "Misted 2d Ago · Every 3 Days" · row class trow s-ok
++   [Care Schedule] <tn> "Misting"  <tdue> "With The Sitter"  <tx> "Misted 2d Ago · Every 3 Days" · row class trow s-ok
+    [Care Schedule] <tn> "Water Change"  <tdue> "With The Sitter"  <tx> "Water Changed 12d Ago · Every 7 Days" · row class trow s-ok
+    [Care Schedule] <tn> "Spot Clean"  <tdue > "Due In 30d"  <tx> "Never Logged · Every 30 Days" · row class trow s-ok
+    [Care Schedule] <tn> "Substrate Change"  <tdue > "Due In 4d"  <tx> "Substrate Changed 4d Ago · Every 8 Days" · row class trow s-ok
+-   [Care Schedule] <tn> "Calcium / Vitamins"  <tdue warn> "Due In 3d"  <tx> "Dusted 4d Ago · Every 7 Days" · row class trow s-ok
++   [Care Schedule] <tn> "Calcium / Vitamins"  <tdue> "With The Sitter"  <tx> "Dusted 4d Ago · Every 7 Days" · row class trow s-ok
+    [Care Schedule] <tn> "Soak"  <tdue> "With The Sitter"  <tx> "Soaked 2d Ago · Every 2 Days" · row class trow s-ok
+    [Care Schedule] <tn> "Check Drip"  <tdue> "With The Sitter"  <tx> "Never Logged · Every 5 Days" · row class trow s-ok
+    [UVB & Heat Bulbs] <tn> "☀️ T5 HO 6% UVB"  <tdue > "Due In 17d"  <tx> "Went In Jan 10 · Replace By Jan 10, 2027 · Typical For T5 HO: 12 Months" · row class trow s-soon
+--- R11 r7-script.txt
++++ R12 r7-script.txt
+@@ -50,10 +50,10 @@
+    {"care":{"mist":3},"careSet":{"mist":"2099-01-01"}}: (refused, nothing to show)
+    {"gear":[{"name":"UVB Tube","every":-5,"last":"2099-12-01"}]}: (refused, nothing to show)
+    {"archived":"no"}: archived false · feedMode schedule · status "Feed Overdue Since Jan 8, 2025" · care [] · gear []
+-      overview: 🐍RexBall Python · MaleFeed Overdue Since Jan 8, 2025FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsFeeding712d LateNo Feeds Logged YetLast ShedNot YetLog One To StartWeightNot YetNot Weighed YetEnclosureFeedingEvery 7 Days
++      overview: 🐍RexBall Python · MaleFeed Overdue Since Jan 8, 2025FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsFeedingOverdue 712dNo Feeds Logged YetLast ShedNot YetLog One To StartWeightNot YetNot Weighed YetEnclosureFeedingEvery 7 Days
+       details: SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredJan 1, 2025✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+    {"noFeedTracking":"false"}: archived false · feedMode schedule · status "Feed Overdue Since Jan 8, 2025" · care [] · gear []
+-      overview: 🐍RexBall Python · MaleFeed Overdue Since Jan 8, 2025FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsFeeding712d LateNo Feeds Logged YetLast ShedNot YetLog One To StartWeightNot YetNot Weighed YetEnclosureFeedingEvery 7 Days
++      overview: 🐍RexBall Python · MaleFeed Overdue Since Jan 8, 2025FedRefusedWeighShedIn BlueCareTemp / RHNoteMoreAdd A PhotoOverviewGrowthHistoryPhotosDetailsFeedingOverdue 712dNo Feeds Logged YetLast ShedNot YetLog One To StartWeightNot YetNot Weighed YetEnclosureFeedingEvery 7 Days
+       details: SpeciesBall PythonSexMaleTypeSnakeFeedingEvery 7 DaysWeightTrackedAcquiredJan 1, 2025✏️ Edit Details🏥 Add Your Vet's Number🩺 Vet Sheet💡 Add A UVB Or Heat Bulb❄️ Start Brumation📷 Add A Photo📋 Pet Sitter Sheet🗃️ Archive🗑️ Delete Animal
+    {"acquired":"2099"}: (refused, nothing to show)
+    Luna after a scripted candle {"clutchId":"c1","good":50}: Breeding🥚 Luna · 8 EggsIncubating: Day 27 · Laid Nov 25💞 Log Pairing🥚 Clutch Laid · errors []
+--- R11 r8-duefirst.txt
++++ R12 r8-duefirst.txt
+@@ -48,11 +48,11 @@
+ ok   card gear with no schedule leads with its last date: [{"tag":"SPAN","cls":"duebig","t":"Done 50d Ago"},{"tag":"DIV","cls":"muted small","t":"No Schedule"},{"tag":"BUTTON","cls":"small","t":"✓ Done"}]
+ 
+ == Corkbark on a Pet Sitter trip (Leave Dec 22, Back Dec 28; today Dec 24): animal page rows
+-   [Care Schedule] <tn> "Misting"  <tdue warn> "Due In 1d"  <tx> "Misted 2d Ago · Every 3 Days" · row class trow s-ok
++   [Care Schedule] <tn> "Misting"  <tdue> "With The Sitter"  <tx> "Misted 2d Ago · Every 3 Days" · row class trow s-ok
+    [Care Schedule] <tn> "Water Change"  <tdue> "With The Sitter"  <tx> "Water Changed 12d Ago · Every 7 Days" · row class trow s-ok
+    [Care Schedule] <tn> "Spot Clean"  <tdue > "Due In 30d"  <tx> "Never Logged · Every 30 Days" · row class trow s-ok
+    [Care Schedule] <tn> "Substrate Change"  <tdue > "Due In 4d"  <tx> "Substrate Changed 4d Ago · Every 8 Days" · row class trow s-ok
+-   [Care Schedule] <tn> "Calcium / Vitamins"  <tdue warn> "Due In 3d"  <tx> "Dusted 4d Ago · Every 7 Days" · row class trow s-ok
++   [Care Schedule] <tn> "Calcium / Vitamins"  <tdue> "With The Sitter"  <tx> "Dusted 4d Ago · Every 7 Days" · row class trow s-ok
+    [Care Schedule] <tn> "Soak"  <tdue> "With The Sitter"  <tx> "Soaked 2d Ago · Every 2 Days" · row class trow s-ok
+    [Care Schedule] <tn> "Check Drip"  <tdue> "With The Sitter"  <tx> "Never Logged · Every 5 Days" · row class trow s-ok
+    [UVB & Heat Bulbs] <tn> "☀️ T5 HO 6% UVB"  <tdue > "Due In 17d"  <tx> "Went In Jan 10 · Replace By Jan 10, 2027 · Typical For T5 HO: 12 Months" · row class trow s-soon
+@@ -63,7 +63,7 @@
+    [Gear] <tn> "Cork Hide"  <tdue> "Replaced 53d Ago"  <tx> "No Schedule" · row class trow s-ok
+ ok   Corkbark on a trip: overdue gear says With The Sitter like care: "ThermostatWith The SitterReplaced 206d Ago · Every 180 Days" (care: "undefined")
+    Today tab rows: []
+-ok   Corkbark on a trip (Back Dec 28): a UVB bulb due Jan 10 isn't "With The Sitter": "☀️ T5 HO 6% UVBDue In 17dWent In Jan 10 · Replace By Jan 10, 2027 · Typical For T5 HO: 12 Months" (Misting, due Dec 25 on the trip: "MistingDue In 1dMisted 2d Ago · Every 3 Days")
++ok   Corkbark on a trip (Back Dec 28): a UVB bulb due Jan 10 isn't "With The Sitter": "☀️ T5 HO 6% UVBDue In 17dWent In Jan 10 · Replace By Jan 10, 2027 · Typical For T5 HO: 12 Months" (Misting, due Dec 25 on the trip: "MistingWith The SitterMisted 2d Ago · Every 3 Days")
+ 
+ == Corkbark Today rows (no trip): ["Feed Overdue Since Jan 8, 2025","T8 UVB: Replace By May 1, 237 Days Ago","Thermostat: Overdue 26d","Water Change: Overdue 5d","Soak Due Today","Check Drip Due Today","T5 HO 6% UVB: Replace By Jan 10, 2027 (In 17 Days)"]
+ ok   Corkbark Today rows use the Due First wording (no "Days Late", AGENTS.md rule 10)

@@ -1,0 +1,33 @@
+== 1. Corkbark clutch form: Father typed (Not One Of Mine), 100 characters
+   clutch saved: toast "✅ Logged: Luna Clutch Laid · 4 Eggs" · error "" · stored what length 100
+== 1b. Make Animals from a clutch whose stored values are longer than R9's update caps
+added  Make Animals, control: toast "✅ Added 2 Hatchlings From Luna's Clutch" · hatchlings 2 · sireName 0 ch · lineage 4 ch · species 13 ch
+added  Make Animals, Father typed 100 characters (sireName cap 80, new in R9): toast "✅ Added 2 Hatchlings From Luna's Clutch · Father's Name Is Longer Than 80 Characters: Cut To Fit" · hatchlings 2 · sireName 80 ch · lineage 107 ch · species 13 ch
+added  Make Animals, Father typed 81 characters: toast "✅ Added 2 Hatchlings From Luna's Clutch · Father's Name Is Longer Than 80 Characters: Cut To Fit" · hatchlings 2 · sireName 80 ch · lineage 88 ch · species 13 ch
+added  Make Animals, Father typed 120 characters with an 80-character mother name (lineage over 200): toast "✅ Added 2 Hatchlings From LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL's Clutch · Father's Name Is Longer Than 80 Characters: Cut To Fit · Lineage Is Longer Than 200 Characters: Cut To Fit" · hatchlings 2 · sireName 80 ch · lineage 200 ch · species 13 ch
+added  Make Animals, mother species 100 characters (R9 #8, cut and named): toast "✅ Added 2 Hatchlings From Luna's Clutch · Species Is Longer Than 80 Characters: Cut To Fit" · hatchlings 2 · sireName 0 ch · lineage 4 ch · species 80 ch
+added  Make Animals, mother guide id 100 characters: toast "✅ Added 2 Hatchlings From Luna's Clutch · The Mother's Care Guide Link Isn't One Corkbark Knows: Not Copied" · hatchlings 2 · sireName 0 ch · lineage 4 ch · species 13 ch
+
+== 2. Hand Over Records of an animal with values R9 capped on update but Hand Over doesn't cut
+added  Hand Over, control: toast "✅ Added Kyle With 1 Entry" · error "" · animals 1 · entries 1
+added  Hand Over, sireName 100 characters (a hatchling made on R8 from a typed Father): toast "✅ Added Kyle With 1 Entry" · error "" · animals 1 · entries 1
+added  Hand Over, own care item name 50 characters (Hand Over keeps 80, update caps 40): toast "✅ Added Kyle With 1 Entry" · error "" · animals 1 · entries 1
+added  Hand Over, damName 300 characters: toast "✅ Added Kyle With 1 Entry" · error "" · animals 1 · entries 1
+
+== 3. Feed, gear ✓, bulb Changed and Edit on records with older long text
+quick Fed (Today / animal ✓ Fed), stored prey 100 characters (card box has no limit; log prey cap 80 new in R9): toast "✅ Logged: Rex Fed" · error "" · wrote ["log:feed"]
+quick Fed, stored prey 80 characters: toast "✅ Logged: Rex Fed" · error "" · wrote ["log:feed"]
+Feed form (Log → Fed), prey box filled from the stored 100-character prey, Save: toast "✅ Logged: Rex Fed" · error "" · wrote ["log:feed"]
+Edit Animal: own care item named 50 characters (older shape), change only its Every 14 → 10: toast "✅ Saved Rex" · error "" · wrote ["animals"]
+gear ✓ on a piece named 130 characters (log What cap 120): toast "⚠️ What Can Be Up To 120 Characters" · error "" · wrote nothing
+Bulb Changed on a bulb with brand 110 characters (label over 120): toast "⚠️ What Can Be Up To 120 Characters" · error "" · wrote nothing
+Bulb Changed on a heat bulb named 130 characters: toast "⚠️ What Can Be Up To 120 Characters" · error "" · wrote nothing
+Bulb Changed on a bulb whose stored id is a number (HA chat): toast "✅ Logged: Rex T5 HO UVB Changed · Replace By Dec 24, 2027" · error "" · wrote ["log:bulb"]
+Edit Animal: change only Every on a gear piece named 70 characters: toast "✅ Saved Rex" · error "" · wrote ["animals"]
+Edit Animal: only Notes, with prey 100, morph 150, hets 150, enclosure 150, source 150, Day Temps 80, sireName 100, lineage 250, encType 100: toast "✅ Saved Rex" · error "" · wrote ["animals"]
+Edit Animal: name 70 lower-case words, species 100: only Notes (R9 #9): toast "✅ Saved Pastel lesser clown het pied female 2024 from Bob Smith reptiles #12 ok" · error "" · wrote ["animals"]
+Log a Sale For this animal with Archive As Sold (prey 100 stored): toast "✅ Sale Logged: Rex $150 · Rex Archived As Sold" · error "" · wrote ["animals","log:sale"]
+
+== 4. Reptiles card ✓ Fed with a stored prey of 100 characters
+   card default: button "🍽️ Fed" · toasts "✅ Logged: Dec 21 · Rex · Fed · Frozen thawed small rat rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr" · log entries 1 (prey 100 characters)
+   card use_logic: button "🍽️ Fed" · toasts "✅ Logged: Dec 21 · Rex · Fed · Frozen thawed small rat rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr" · log entries 1 (prey 100 characters)

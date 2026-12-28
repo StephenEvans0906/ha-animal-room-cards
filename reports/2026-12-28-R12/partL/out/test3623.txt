@@ -1,0 +1,5 @@
+ok - the colony page has the kit's tiles and tabs
+ok - focus stays on the toggled step (<button class="nacrow" role="checkbox" aria-checked="true" d)
+ok - the Misted + Fed pill is there
+ok - focus stays on Misted + Fed (✅ Logged: Dec 24 · Mystery Isopods · Misted & Fed · Misted + Fed)
+test3623: all passed

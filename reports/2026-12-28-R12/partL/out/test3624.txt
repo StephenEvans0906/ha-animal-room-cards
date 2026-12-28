@@ -1,0 +1,10 @@
+ok - In: a trade is a Trade: "$50In1 Sale · 1 Trade"
+ok - Spent: a fee is a Fee, not a Purchase: "$6.50Spent1 Fee"
+ok - Latest shows the trade as Trade: "Dairy CowDec 21 · Traded · KimTradeDairy CowDec 20 · Sold · Lee+$50"
+ok - and the sale as +$50
+ok - control: purchases still count: "$0InNothing Sold" | "$20Spent2 Purchases"
+ok - every event is under a chip besides All (none left: -)
+ok - Notes shows the Note: Note
+ok - Arrived and Selected under Counts, Arrived under Sales, Treatment under Problems
+ok - the chip reads Notes, a toggle
+test3624: all passed
