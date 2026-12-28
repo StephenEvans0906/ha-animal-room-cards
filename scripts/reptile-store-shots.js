@@ -7,7 +7,6 @@
 // tree python, a veiled chameleon, a crested gecko, dart frogs) with a few months of log, freezer, money, gear and supplies
 // is written through the app's own ReptileLogic (window.__reptile.db), then the page reloads. No real names or photos:
 // animals show the app's own placeholder, so nothing is ever cropped. Needs Playwright with Chromium.
-const { chromium } = require("playwright");
 const path = require("path"), fs = require("fs");
 
 const ROOT = path.join(__dirname, "..");
@@ -21,7 +20,7 @@ const VIEW = { width: 412, height: Math.floor((PHONE.height - 2 * PHONE.bezel) /
 const FRAME = { width: 1080, height: 1920, capHeight: 280 };
 
 const SHOTS = [
-  { file: "1-animals.png", caption: "Every Snake, Lizard And Frog At A Glance", run: async (h) => { await h.page.evaluate(() => { document.querySelector(".fab").style.display = "none"; }); } }, // (the Log button would sit over a card)
+  { file: "1-animals.png", caption: "Every Snake, Lizard And Frog At A Glance", run: async (h) => { await h.page.evaluate(() => { document.querySelector(".fab").style.display = "none"; const band = document.querySelector(".k-fabband"); if (band) band.style.display = "none"; }); } }, // (the Log button, and the solid band behind it, would sit over a card)
   { file: "2-animal.png", caption: "Feedings, Sheds And Weights In One Place", run: async (h) => { await h.tap('[data-act="animal"][data-id="pip"]'); } },
   { file: "3-prey-size.png", caption: "Know When It's Time To Size Up", run: async (h) => { await h.tap('[data-act="animal"][data-id="pip"]'); await h.showTop(".apage main .sect");
     await h.page.evaluate(() => { document.querySelector(".appbar").style.background = "#07120a"; }); } }, // (solid bar: the rows scrolled under it don't show through)
@@ -45,7 +44,8 @@ function seed() {
   const L = window.ReptileLogic, db = window.__reptile.db, NOWMS = Date.now();
   let t = NOWMS - 400 * 864e5;
   const d = (n) => { const x = new Date(NOWMS - n * 864e5); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
-  const add = (name, ch) => { const p = L.update(db.forLogic(), { animal: name, add: true, changes: ch }, ++t); if (!p.result.ok) throw new Error("seed: " + name + " " + p.result.error); db.apply(p); };
+  // (each animal is added on its acquired day, noon in Arizona: the logic refuses an Acquired date after the day it is added on)
+  const add = (name, ch) => { const p = L.update(db.forLogic(), { animal: name, add: true, changes: ch }, new Date(ch.acquired + "T12:00:00-07:00").getTime() + (++t % 1000)); if (!p.result.ok) throw new Error("seed: " + name + " " + p.result.error); db.apply(p); };
   const lg = (x, ago) => {
     const p = L.log(db.forLogic(), { source: "app", ...x, date: d(ago) }, NOWMS - ago * 864e5 + (++t % 1000));
     if (!p.result.ok) throw new Error("seed: " + JSON.stringify(x) + " " + p.result.error);
@@ -150,27 +150,35 @@ async function openApp(browser) {
     page, ctx, errs,
     tap: async (sel) => { await page.click(sel); await page.waitForTimeout(250); },
     // scroll so this element's top sits just under the app bar
-    showTop: async (sel) => { await page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(), bar = document.querySelector(".appbar").getBoundingClientRect().bottom;
+    showTop: async (sel) => { await page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(), bar = Math.max(...[...document.querySelectorAll(".appbar, .k-tabs")].filter((e) => getComputedStyle(e).position === "sticky").map((e) => (parseFloat(getComputedStyle(e).top) || 0) + e.getBoundingClientRect().height)); // (under the app bar and the sticky tabs)
       window.scrollBy(0, r.top - bar - 8); }, sel); await page.waitForTimeout(150); },
     blur: async () => { await page.evaluate(() => document.activeElement && document.activeElement.blur()); await page.waitForTimeout(100); },
   };
   return h;
 }
 
-// rows and cards cut by the bottom tabs (or the screen edge) are hidden, so nothing shows half cut off
+// rows and cards cut by the bottom tabs, the solid band behind the Log button (.k-fabband) or the screen edge are hidden,
+// so nothing shows half cut off
 async function trimRows(page) {
   await page.evaluate(() => {
-    const nav = document.querySelector(".nav"), limit = nav ? nav.getBoundingClientRect().top : innerHeight;
-    const sel = "main > *, main .grid > *, main .list > *";
+    const tops = [".nav", ".k-fabband"].map((q) => document.querySelector(q)).filter((e) => e && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden").map((e) => e.getBoundingClientRect().top);
+    const limit = Math.min(innerHeight, ...tops);
+    const sel = "main > *, main .grid > *, main .list > *, main .k-group > *, main .k-rows > *";
     const all = [...document.querySelectorAll(sel)], leaves = all.filter((e) => !all.some((o) => o !== e && e.contains(o)));
-    const hide = (e) => { e.style.visibility = "hidden"; };
-    leaves.forEach((e) => { const r = e.getBoundingClientRect(); if (r.bottom > limit + 1 && r.height) hide(e); });
+    const hide = (e) => { e.style.visibility = "hidden"; }, gone = (e) => e.style.visibility === "hidden" || e.style.display === "none";
+    // (a row in a grouped box (.k-group, .k-rows) is taken out, so the box ends at its last whole row; the rows after it are
+    // then measured again)
+    for (let n = 0; n < 60; n++) {
+      const cut = leaves.filter((e) => { const r = e.getBoundingClientRect(); return !gone(e) && r.height && r.bottom > limit + 1; });
+      if (!cut.length) break;
+      cut.forEach((e) => { if (e.parentElement && e.parentElement.matches(".k-group, .k-rows")) e.style.display = "none"; else hide(e); });
+    }
     // a list left with nothing showing goes too, with its date heading
-    document.querySelectorAll("main .list, main .grid").forEach((l) => {
-      if ([...l.children].every((c) => c.style.visibility === "hidden")) hide(l);
+    document.querySelectorAll("main .list, main .grid, main .k-group, main .k-rows").forEach((l) => {
+      if ([...l.children].every(gone)) hide(l);
     });
     // headings with nothing showing under them
-    [...document.querySelectorAll("main .sect, main .lday")].reverse().forEach((h) => { const n = h.nextElementSibling; if (!n || getComputedStyle(n).visibility === "hidden") hide(h); });
+    [...document.querySelectorAll("main .sect, main .lday, main .k-sect")].reverse().forEach((h) => { const n = h.nextElementSibling; if (!n || getComputedStyle(n).visibility === "hidden") hide(h); });
   });
 }
 
@@ -178,6 +186,7 @@ async function main() {
   const want = process.argv.slice(2).map(Number).filter(Boolean);
   const list = SHOTS.filter((s, i) => !want.length || want.includes(i + 1));
   fs.mkdirSync(OUT, { recursive: true });
+  const { chromium } = require("playwright"); // (only when run: test3650 borrows the seed without Playwright)
   const browser = await chromium.launch();
   try {
     const fpage = await (await browser.newContext({ viewport: { width: FRAME.width, height: FRAME.height }, deviceScaleFactor: 1 })).newPage();
@@ -199,5 +208,5 @@ async function main() {
   } finally { await browser.close(); }
 }
 
-module.exports = { seed, frameHtml, SHOTS, NOW, VIEW, FRAME, PHONE };
+module.exports = { seed, frameHtml, trimRows, SHOTS, NOW, VIEW, FRAME, PHONE };
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
