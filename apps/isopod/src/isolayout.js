@@ -53,7 +53,9 @@
     return `${MON[+m[2] - 1]} ${+m[3]}${+m[1] !== now.getFullYear() ? `, ${m[1]}` : ""}`;
   }
   // the Log's filter chips: [key, words, test on the entry's event]
-  const LOGF = [["all", "All", null], ["care", "Care", /mist|fed|protein|calcium|litter|substrate|top-?up|moss|water/i], ["counts", "Counts", /count|added|split|manca|cull|bred|born/i], ["sales", "Sales", /sold|traded|trade|bought|sale|purchase/i], ["problems", "Problems", /problem|mite|mold|loss|died|crash/i]];
+  const LOGF = [["all", "All", null], ["care", "Care", /mist|fed|protein|calcium|litter|substrate|top-?up|moss|water/i], ["counts", "Counts", /count|added|split|arrived|selected|manca|cull|bred|born/i], ["sales", "Sales", /sold|traded|trade|bought|sale|purchase|arrived/i], ["problems", "Problems", /problem|mite|mold|loss|died|crash|treatment/i], ["notes", "Notes", /^\s*note\s*$/i]];
+  // (R11: every event the log takes is under a chip besides All: Arrived under Counts and Sales, Selected under Counts,
+  // Treatment under Problems, a Note under Notes)
 
   const css = `
 /* Leaflitter's palette, from its icon (leaf-litter brown #4a3020 → #140b06, slate-gray isopod, leaf green #b9eaa0): the app only; the dashboard keeps Isopod Grove's.
@@ -459,7 +461,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const pd = (d) => (d ? (ARC.prettyShort ? ARC.prettyShort(d) : d) : "");
     const E = [];
     for (const e of m.sales) {
-      E.push({ date: e.date, amt: +e.price || 0, in: true, cat: e.cat || "Isopods", title: e.what || (e.noTank ? "General" : e.entity) || "Sale", sub: [pd(e.date), e.isTrade ? "Traded" : "Sold", e.buyer || ""].filter(Boolean).join(" · "), sk: +e.sortKey || 0 });
+      E.push({ date: e.date, amt: +e.price || 0, in: true, trade: !!e.isTrade, cat: e.cat || "Isopods", title: e.what || (e.noTank ? "General" : e.entity) || "Sale", sub: [pd(e.date), e.isTrade ? "Traded" : "Sold", e.buyer || ""].filter(Boolean).join(" · "), sk: +e.sortKey || 0 });
       const fee = M0 && M0.feeOf ? M0.feeOf(e) : 0; if (fee) E.push({ date: e.date, amt: fee, in: false, cat: "Fees", fee: true });
     }
     for (const e of m.spends) E.push({ date: e.date, amt: +e.price || 0, in: false, cat: e.cat || "Supplies", title: e.what || (e.noTank ? "General" : e.entity) || "Purchase", sub: [pd(e.date), e.cat || "Purchase", e.what && !e.noTank ? e.entity : "", e.seller || ""].filter(Boolean).join(" · "), sk: +e.sortKey || 0 });
