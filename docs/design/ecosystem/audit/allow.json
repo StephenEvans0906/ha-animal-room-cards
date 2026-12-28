@@ -1,9 +1,24 @@
 {
   "siphon": {
-    "Siphon: Tanks": ["<phbtn addmini>"],
-    "More": ["<morepro>"]
+    "Siphon: Tanks": [
+      "<phbtn addmini>"
+    ],
+    "More": [
+      "<morepro>"
+    ],
+    "Add A Tank": [
+      "<qb segb",
+      "Remind Me Every",
+      "Not Now",
+      "Already Set",
+      "Every 14 Days",
+      "I'll Set It"
+    ]
   },
   "leaflitter": {
-    "Money": ["<mbar>", "<mbar on>"]
+    "Money": [
+      "<mbar>",
+      "<mbar on>"
+    ]
   }
 }

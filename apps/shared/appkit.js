@@ -356,6 +356,7 @@ details.k-fsect > summary > * { margin: 0; padding: 0; border: 0; font: inherit;
 details.k-fsect > summary .k-fsect-sub, details.k-fsect > summary > * > span { font-weight: 400; font-size: var(--k-fs-c); color: var(--k-muted); margin-left: 6px; }
 details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; border-radius: 8px; }
 .k-sheet-title:focus, .k-sheet-title:focus-visible, .k-sect:focus, .k-sect:focus-visible { outline: none; box-shadow: none; } /* (a heading the app moves focus to: no ring, as the kit's bar title) */
+.k-btn.k-wrap, button.k-btn.k-wrap { height: auto; min-height: var(--k-tap); white-space: normal; overflow-wrap: anywhere; text-overflow: clip; overflow: visible; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; line-height: 1.3; }
 .k-bi { display: inline-flex; align-items: center; margin-right: 6px; vertical-align: -4px; } .k-bi .k-svg { width: 20px; height: 20px; } .k-btn .k-bi, .k-chip .k-bi, .k-pill .k-bi { margin-right: 0; }`;
   const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY + DETAIL + EMPTY + FSECT;
 
@@ -604,23 +605,28 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     });
     root.querySelectorAll("button, a.btn, a.link").forEach((b) => {
       try {
-      if (b.closest("svg, .k-nav, .k-tabs, .k-pills")) return;
+      if (b.closest("svg, .k-nav, .k-tabs, .k-pills, .k-toast, #toast, #wcq")) return; // (#wcq: Siphon's two-up water change pick, audit/left-different.md)
       if (!has(b)) {
         const c = b.classList, inChips = b.parentElement && b.parentElement.matches(".chips, .pick, .lchips, .fchips, .gchips, .iso-chips, .mchips, .seg, .segs, .mtabs, .msubtabs");
         if (/^[✕×✖]$/.test(b.textContent.trim())) { c.add("k-x"); b.innerHTML = icon("close"); }
-        else if ([...c].some((x) => /chip$|^grow$|^segb?$/.test(x)) || inChips) c.add("k-chip");
+        else if ([...c].some((x) => /chip$|^grow$|^segb?$/.test(x)) || inChips) {
+          // a chip holds a few words on one line; an option with a second line or a long label is a wrapping kit button
+          const long = b.textContent.trim().length > 22 || [...b.children].some((x) => !x.matches("svg, .k-svg, .k-bi, .k-emo, .k-n, i") && x.textContent.trim());
+          if (long) c.add("k-btn", "sec", "k-wrap"); else c.add("k-chip");
+        }
         else if (c.contains("link")) c.add("k-btn", "text");
         else if ((c.contains("primary") || c.contains("btn")) && (c.contains("alt") || c.contains("sec") || c.contains("ghost"))) c.add("k-btn", "sec");
         else if (c.contains("primary") || c.contains("btn") || c.contains("acc")) c.add("k-btn", "pri");
-        else if (c.contains("fc")) c.add("k-chip");
+        else if (c.contains("fc")) c.add(b.textContent.trim().length > 22 ? "k-wrap" : "k-chip", ...(b.textContent.trim().length > 22 ? ["k-btn", "sec"] : []));
         else if (c.contains("srt") || c.contains("britem") || c.contains("mrowbtn") || c.contains("fitentry") || c.contains("iso-row")) c.add("k-row");
         else if (c.contains("phbtn") && c.contains("ptl-b")) c.add("k-btn", "sec");
+        else if (c.contains("phbtn") && !c.contains("addmini") && b.textContent.trim()) c.add("k-btn", "sec");
         else if ((c.contains("phbtn") && !c.contains("addmini")) || c.contains("del")) c.add("k-ibtn");
         else if (c.contains("awbtn") && c.contains("p")) c.add("k-btn", "pri");
         else if (c.contains("awbtn") || c.contains("phsrcx") || (!b.getAttribute("class") && b.textContent.trim().length > 2 && !b.closest(".k-row, .k-group, .k-chips, .k-sheet-head, summary, .k-bar, .k-tabs, .k-month"))) c.add("k-btn", "sec");
         else if (c.contains("mperbtn")) c.add("k-month-l");
         else if (c.contains("qb") || c.contains("tbtn") || [...c].some((x) => /^(stbtn|au_go|iso-btn)$/.test(x))) c.add("k-btn", "sec");
-        else if (c.contains("mstep") || c.contains("mthb")) c.add("k-ibtn");
+        else if (c.contains("mstep")) c.add("k-ibtn");
         if (has(b)) n++;
       }
       // a leading emoji the kit draws as a line icon (only in the button's first text, never an item's avatar)
@@ -629,7 +635,7 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
       if (!t || b.querySelector(".k-bi")) return;
       const m = EMO_LEAD.exec(t.textContent); if (!m) return;
       const k = BTN_IC[m[1]] || BTN_IC[m[1].replace(/\uFE0F/g, "")]; if (!k || !P[k]) return;
-      const sp = W.document.createElement("span"); sp.className = "k-bi"; sp.setAttribute("aria-hidden", "true"); sp.innerHTML = `${icon(k, 20)}<span class="k-emo" hidden>${m[1]}</span>`;
+      const sp = W.document.createElement("span"); sp.className = "k-bi"; sp.setAttribute("aria-hidden", "true"); sp.innerHTML = `${icon(k, 20)}<span class="k-emo" hidden>${m[0].replace(/^\s+/, "")}</span>`; // (the emoji and its space: the text reads exactly as before)
       t.textContent = t.textContent.slice(m[0].length); t.parentNode.insertBefore(sp, t); n++;
       } catch (e) { /* one odd button never stops the rest */ }
     });
