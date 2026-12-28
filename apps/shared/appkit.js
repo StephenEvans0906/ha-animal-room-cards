@@ -354,7 +354,8 @@ details.k-fsect[open] > summary::after { transform: rotate(-135deg); }
 details.k-fsect[open] > summary { border-bottom: 1px solid var(--k-line); margin-bottom: var(--k-sp2); }
 details.k-fsect > summary > * { margin: 0; padding: 0; border: 0; font: inherit; color: inherit; text-transform: none; letter-spacing: 0; }
 details.k-fsect > summary .k-fsect-sub, details.k-fsect > summary > * > span { font-weight: 400; font-size: var(--k-fs-c); color: var(--k-muted); margin-left: 6px; }
-details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; border-radius: 8px; }`;
+details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; border-radius: 8px; }
+.k-bi { display: inline-flex; align-items: center; margin-right: 6px; vertical-align: -4px; } .k-bi .k-svg { width: 20px; height: 20px; } .k-btn .k-bi, .k-chip .k-bi, .k-pill .k-bi { margin-right: 0; }`;
   const css = FIXED + TOAST + BTN + BAR + NAV + ROWS + SHEET + LIST + MONEY + DETAIL + EMPTY + FSECT;
 
   // ---------- line icons (24 × 24, stroked in currentColor) ----------
@@ -561,7 +562,7 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
   const ROW_IC = { "🧊": "snow", "🧴": "bottle", "🥚": "egg", "🗃️": "archive", "🗃": "archive", "📖": "book", "🔦": "bolt", "📋": "clipboard", "🔖": "tag", "🏷️": "tag", "⚙️": "gear", "⚙": "gear", "💾": "cloud", "⭐": "star", "✉️": "mail", "✉": "mail", "🧾": "receipt", "💵": "cash", "🔔": "bell", "🗓️": "today", "🗓": "today", "📅": "today", "⬇️": "download", "⬇": "download", "📂": "folder", "📱": "phone", "🔒": "lock", "✨": "sparkle", "📦": "box", "✂️": "scissors", "✂": "scissors", "🧮": "calc", "▦": "grid", "📈": "chart", "🧪": "flask", "🛒": "receipt" };
   function rowIcons(root) {
     if (!root || !root.querySelectorAll) return 0; let n = 0;
-    root.querySelectorAll(".k-row-av").forEach((av) => { if (av.querySelector("svg, img")) return; const t = av.textContent.trim(), k = ROW_IC[t]; if (!k) return; av.innerHTML = icon(k, 22); av.setAttribute("aria-hidden", "true"); n++; });
+    root.querySelectorAll(".k-row-av").forEach((av) => { if (av.querySelector("svg, img")) return; const t = av.textContent.trim(), k = ROW_IC[t]; if (!k) return; av.innerHTML = `${icon(k, 22)}<span class="k-emo" hidden>${t}</span>`; av.setAttribute("aria-hidden", "true"); n++; }); // (the emoji kept hidden: the row's text reads as before)
     return n;
   }
   // fsect(nodes, { key, title (html), open, onToggle }): the nodes (one run of a form's fields, in order) moved into one
@@ -574,6 +575,40 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     if (key) d.dataset.ksec = key;
     if (onToggle) d.addEventListener("toggle", () => onToggle(key, d.open));
     return d;
+  }
+  // the full look audit (docs/design/ecosystem/audit/): every page, sheet and pop-up in all three apps reads as the kit's.
+  // kitify(root) runs after an app draws (Siphon's card and More screens, Corkbark's page and sheets, Leaflitter's card): a
+  // heading the app drew (.sect, .sbt) gets .k-sect; an app's own button class gets the kit's (chips → .k-chip, primary /
+  // alt → .k-btn pri / sec, links → .k-btn text, a ✕ → .k-x); a button's leading emoji that the kit has a line icon for is
+  // drawn as that icon (the emoji stays in a hidden span, so the button's text reads as before). An item's own emoji (an
+  // animal, a colony) is never one of them. Idempotent.
+  const BTN_IC = Object.assign({}, ROW_IC, { "➕": "plus", "＋": "plus", "✏️": "edit", "✏": "edit", "🗑️": "del", "🗑": "del", "📷": "camera", "📸": "camera", "🖼️": "camera", "🖼": "camera", "🖨️": "print", "🖨": "print", "💞": "health", "❤️": "health", "🔍": "search", "📤": "share", "📝": "note", "🍽️": "food", "🍽": "food", "⚖️": "scale", "⚖": "scale", "💧": "drop", "💦": "mist", "🌡️": "thermo", "🌡": "thermo", "✅": "check", "✔️": "check", "🏷️": "tag", "🩺": "health", "💊": "health", "📊": "chart", "📉": "chart", "🔁": "next", "➡️": "next", "🧹": "leaf", "🌱": "leaf", "🔧": "wrench", "🛠️": "wrench", "📥": "download", "📄": "note", "🗒️": "note", "📆": "today", "⏰": "bell", "📨": "mail", "💰": "cash", "🪙": "cash", "🔎": "search", "⚠️": "warn" });
+  const EMO_LEAD = /^\s*((?:\p{Extended_Pictographic}|[\u2795\uFF0B\u25A6])\uFE0F?)\s*/u;
+  function kitify(root) {
+    if (!root || !root.querySelectorAll) return 0; let n = 0;
+    const has = (e) => /(^|\s)k-/.test(e.getAttribute("class") || "");
+    root.querySelectorAll(".sect, .sbt, .gsect").forEach((h) => { if (!has(h) && !h.closest("summary, button, .k-hero, .k-empty, .k-sheet-head, .k-bar")) { h.classList.add("k-sect"); n++; } });
+    root.querySelectorAll("button, a.btn, a.link").forEach((b) => {
+      if (b.closest("svg, .k-nav, .k-tabs, .k-pills")) return;
+      if (!has(b)) {
+        const c = b.classList, inChips = b.parentElement && b.parentElement.matches(".chips, .pick, .lchips, .fchips, .gchips, .iso-chips, .mchips, .seg, .segs");
+        if (c.contains("chip") || c.contains("grow") || c.contains("seg") || c.contains("segb") || inChips) c.add("k-chip");
+        else if (c.contains("x") && /^[✕×✖]$/.test(b.textContent.trim())) { c.add("k-x"); b.innerHTML = icon("close"); }
+        else if (c.contains("link")) c.add("k-btn", "text");
+        else if ((c.contains("primary") || c.contains("btn")) && (c.contains("alt") || c.contains("sec") || c.contains("ghost"))) c.add("k-btn", "sec");
+        else if (c.contains("primary") || c.contains("btn") || c.contains("acc")) c.add("k-btn", "pri");
+        else if (c.contains("qb") || c.contains("tbtn")) c.add("k-btn", "sec");
+        if (has(b)) n++;
+      }
+      // a leading emoji the kit draws as a line icon (only in the button's first text, never an item's avatar)
+      const t = [...b.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()) || null;
+      if (!t || b.querySelector(":scope > .k-svg, :scope > svg") && t !== b.firstChild) return;
+      const m = EMO_LEAD.exec(t.textContent); if (!m) return;
+      const k = BTN_IC[m[1]] || BTN_IC[m[1].replace(/\uFE0F/g, "")]; if (!k || !P[k]) return;
+      const sp = W.document.createElement("span"); sp.className = "k-bi"; sp.setAttribute("aria-hidden", "true"); sp.innerHTML = `${icon(k, 20)}<span class="k-emo" hidden>${m[1]}</span>`;
+      t.textContent = t.textContent.slice(m[0].length); b.insertBefore(sp, t); n++;
+    });
+    return n;
   }
   const fabband = `<div class="k-fabband" aria-hidden="true"></div>`;
   const fab = (word = "Log") => `${icon("plus", 24)}<span class="k-fab-l">${word}</span>`;
@@ -598,6 +633,6 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     });
   }
 
-  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, fabband, rowIcons, ROW_IC, fsect, hbtns, fitNav, hero, empty, tiles, ICONS: P };
+  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, fabband, rowIcons, ROW_IC, fsect, kitify, BTN_IC, hbtns, fitNav, hero, empty, tiles, ICONS: P };
   if (W.document) mount(W.document);
 })();

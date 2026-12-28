@@ -9,7 +9,7 @@ const assert = require("assert"), path = require("path");
   const R = require("./kit-rig");
   const MENU = { siphon: "#appmenu", corkbark: "[data-act=mainmenu]", leaflitter: "[data-isotool=tools]" };
   const b = await chromium.launch();
-  const look = (h) => h.page.evaluate(() => window.__deep(".k-row-av").filter(window.__vis).map((e) => ({ svg: !!e.querySelector("svg"), img: e.tagName === "IMG" || !!e.querySelector("img"), t: e.textContent.trim(), row: ((e.closest(".k-row, button") || {}).textContent || "").trim().replace(/\s+/g, " ").slice(0, 30) })));
+  const look = (h) => h.page.evaluate(() => window.__deep(".k-row-av").filter(window.__vis).map((e) => ({ svg: !!e.querySelector("svg"), img: e.tagName === "IMG" || !!e.querySelector("img"), t: [...e.childNodes].filter((n) => !(n.nodeType === 1 && n.hidden)).map((n) => n.textContent).join("").trim(), row: ((e.closest(".k-row, button") || {}).textContent || "").trim().replace(/\s+/g, " ").slice(0, 30) })));
   try {
     for (const app of R.APPS) {
       const h = await R.open(b, app, { photos: false });

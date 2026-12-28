@@ -587,6 +587,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // added after the draw, so the popup markup (the dashboard card's) stays as it is
     if (W.APPKIT) r.querySelectorAll(".overlay button.primary").forEach((b) => b.classList.add("k-btn", b.classList.contains("alt") ? "sec" : "pri"));
     if (W.APPKIT) kitSheets(card, r, s);
+    if (W.APPKIT && W.APPKIT.kitify) W.APPKIT.kitify(r); // (the look audit: every heading and button the kit's)
     if (W.APPKIT && W.APPKIT.rowIcons) { if (tab(card) === "more" && !s.open) W.APPKIT.rowIcons(r.querySelector(".iso-app")); if (s.isoTool === "tools") r.querySelectorAll(".overlay").forEach((o) => W.APPKIT.rowIcons(o)); } // (More's and Colony Tools' rows: the kit's line icons, as Siphon's)
     if (ARC.photoTL && r.getElementById("isophsize")) ARC.photoTL.sizeNote(r.getElementById("isophsize")); // (Photo Timeline: what the photos add to a backup)
     // a colony opened from the Log sheet closes the sheet

@@ -1223,7 +1223,7 @@
       (m0, e, t, p, acts) => K.empty({ pic: e, title: t, text: p, acts: acts.replace(/(<button type="button" class="k-btn pri[^>]*>)(➕|✏️|🧾) /, (m1, b, e) => `${b}${K.icon(e === "🧾" ? "receipt" : "plus", 20)}`), cls: "empty" }));
     const next = (K ? K.chips(kEmpty(html), ["fchips", "pick"]).replace(/<span class="cnt">/g, '<span class="cnt k-chip-n">') : html) + nav;
     const app = $("app");
-    if (app.__html !== next) { app.innerHTML = next; app.__html = next; if (K) kitKv(app); if (K && K.rowIcons && ui.tab === "more" && !ui.animal) K.rowIcons(app); } // (More's rows: the kit's line icons)
+    if (app.__html !== next) { app.innerHTML = next; app.__html = next; if (K) kitKv(app); if (K && K.rowIcons && ui.tab === "more" && !ui.animal) K.rowIcons(app); if (K && K.kitify) K.kitify(app); } // (More's rows: the kit's line icons; every heading and button the kit's: the look audit)
     fitNav();
   }
   // the shared app kit's key / value rows (step 10): a card that holds only facts (<div class="card"><div class="kv">, pairs of
@@ -1280,6 +1280,7 @@
     $("sheethost").innerHTML = `<div class="overlay${K ? " k-scrim" : ""}" data-act="sheetbg"><div class="sheet${K ? (full ? " k-full" : " k-sheet") : ""}" role="dialog" aria-modal="true" aria-labelledby="shtitle"><div class="grab${K ? " k-grab" : ""}" aria-hidden="true"></div>${html}</div></div>`;
     if (K && K.rowIcons && kind === "mainmenu") K.rowIcons($("sheethost")); // (More Options' rows: the kit's line icons, as Siphon's)
     if (K && K.fsect && kind === "animal") kitFormSections($("sheethost").querySelector(".sheet"));
+    if (K && K.kitify) K.kitify($("sheethost")); // (the look audit: the sheet's headings and buttons the kit's)
     const first = $("sheethost").querySelector("[autofocus]") || $("shtitle"); if (first) first.focus({ preventScroll: true });
     bindSheet();
     // a redraw of the same form (a Kind / Type pick) passes keepInit: what it showed when it first opened still counts

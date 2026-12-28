@@ -431,8 +431,9 @@
     if (!APPL || !window.MutationObserver) return;
     ["dataview", "prosheet", "probsheet", "tips"].forEach((id) => {
       const el = $(id); if (!el) return;
-      shellIcons(el);
-      let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => shellIcons(el), 0); }).observe(el, { childList: true, subtree: true, characterData: true });
+      const kf = () => { if (window.APPKIT && window.APPKIT.kitify) window.APPKIT.kitify(el); }; // (the look audit: More's screens' headings and buttons the kit's)
+      shellIcons(el); kf();
+      let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { shellIcons(el); kf(); }, 0); }).observe(el, { childList: true, subtree: true, characterData: true });
     });
   }
   function navFit() {
