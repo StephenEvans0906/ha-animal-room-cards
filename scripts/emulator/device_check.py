@@ -534,7 +534,14 @@ def new_user():
         if x1 >= 0 and x2 <= sw - 4 and x2 - x1 > 40:
             break
         cy = (y1 + y2) // 2
-        sh(f"input swipe {int(sw * 0.8)} {cy} {int(sw * 0.3)} {cy} 300")
+        if y2 <= y1:  # (scrolled out of the row: Android reports it with no size, so swipe on a neighbor that shows)
+            nodes = screen() or []
+            for name in ("10% Water Change", "Dosed", "Treat", "Trim", "Filter", "Test", "Fed"):
+                nb = next((n for t, n in nodes if t == name and n.box()[3] > n.box()[1]), None)
+                if nb is not None:
+                    cy = nb.center()[1]
+                    break
+        sh(f"input swipe {int(sw * 0.8)} {cy} {int(sw * 0.2)} {cy} 300")
         time.sleep(1.0)
     log(f"     30% Water Change at {wc.box()}")
     tap(wc)
