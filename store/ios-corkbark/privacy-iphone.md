@@ -1,10 +1,10 @@
-# Corkbark Privacy Policy: iPhone Wording (Proposed, Needs Stephen's OK)
+# Corkbark Privacy Policy: iPhone Wording (Approved by Stephen, Dec 28 2026; live on the site)
 
 `site/reptile-privacy.html` says Corkbark "is a phone app" and names only Android's backup and Google Play. App Review reads
 that page, so it has to cover the iPhone app before the first submission, the same way Siphon's did
 (`store/ios/privacy-iphone.md`). Leaflitter's page (`site/isopod/privacy.html`) already covers both. The Android points stay
-word for word; this changes the first sentence and adds one section. **Stephen approves it first**: it is a public promise.
-Nothing here is published until then.
+word for word; this changes the first sentence and adds one section. **Approved by Stephen, Dec 28 2026** (checked against the code first: data stays on the phone, the Home Assistant link is off on iPhone,
+and the only other request is the public update-check file the page already lists).
 
 **First sentence:** "Corkbark is an app for Android and iPhone for keeping a log of your reptiles: feedings, sheds, weights,
 care, the freezer, supplies and money."
