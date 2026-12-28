@@ -191,7 +191,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 .iso-sheet .sect2 { margin: 14px 0 4px; }
 .iso-sheet .sect2 + .iso-row { border-top: 0; }
 .iso-sheet .mtitle:focus { outline: none; }
-.iso-app[data-page=colonies] { padding-bottom: max(calc(var(--ib, 0px) + 160px), var(--k-toastclear, 0px)); }
+/* (R11: every page that shows + Log, not only the list: the tab bar (64) and + Log's band (88) plus a gap) */
+.iso-app[data-page=colonies], .iso-app[data-fab] { padding-bottom: max(calc(var(--ib, 0px) + 160px), var(--k-toastclear, 0px)); }
 /* tap targets at least 48px in the app (the card's popups give some buttons 44px, the money page's chips 32-40px) */
 :host .modal .row2 > button.primary, :host .logedit button.primary, :host .kv button.link.small, :host .kv .del, :host button.x, :host .phbtn, :host .mentrybtns > button, :host .mchip, :host .msubtabs > .mchip, :host .msubtabs.mseg > .mchip, :host .mthb, :host .mperbtn { min-height: 48px; }
 :host .gchip, :host .msubtabs.mseg > .mchip { min-width: 48px; }
@@ -542,7 +543,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // + Log on a colony's page too (the approved draft, as Siphon's tank and Corkbark's animal): it goes to the page's own Log form
     const ob = s.open && !s.modal && !s.editing && !s.isoTool && K() ? c.live.find((b) => b.summary === s.open) : null;
     const dfab = ob ? `${K().fabband.replace('class="k-fabband"', 'class="k-fabband k-dband"')}<button class="iso-fab k-fab k-dfab" id="isodfab" aria-label="Log Something For ${esc(ob.summary)}">${K().fab("Log")}</button>` : "";
-    return `<div class="iso-app" data-page="${t}">${html}</div>${nav(card, c)}${sheet}${tool}${chart}${lbl}${dfab}`;
+    return `<div class="iso-app" data-page="${t}"${/id="isofab"/.test(html) ? " data-fab" : ""}>${html}</div>${nav(card, c)}${sheet}${tool}${chart}${lbl}${dfab}`;
   }
 
   // a tap that lands on the bottom bar right after a tap in a sheet or popup (a double tap on Save as it closes) is the same

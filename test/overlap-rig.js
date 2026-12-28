@@ -31,7 +31,9 @@ async function under(h, { end = true, toast = false } = {}) {
     // edge, where + Log isn't)
     const deepAt = (x, y) => { let el = document.elementFromPoint(x, y); while (el && el.shadowRoot) { const n = el.shadowRoot.elementFromPoint(x, y); if (!n || n === el) break; el = n; } return el; };
     const band = deep(".k-fabband").filter(vis).filter((e) => { const r = R(e); const t = deepAt(r.left + 4, r.top + r.height / 2); return t === e; }).map(R).pop() || null;
-    const behindBand = (x0, y0, x1, y1) => band && x0 >= band.left - 1 && x1 <= band.right + 1 && y0 >= band.top - 1 && y1 <= band.bottom + 1;
+    // (R11: only at rest: at the end of the page nothing may hide behind the band, the end padding must clear it, as test3541
+    // missed when Leaflitter's Today, Log and Money kept a shorter one)
+    const behindBand = (x0, y0, x1, y1) => !end && band && x0 >= band.left - 1 && x1 <= band.right + 1 && y0 >= band.top - 1 && y1 <= band.bottom + 1;
     const clip = (e) => { let r = R(e), x0 = r.left, y0 = r.top, x1 = r.right, y1 = r.bottom; let p = e.parentElement || (e.getRootNode().host);
       while (p && p !== document.documentElement) { const c = getComputedStyle(p); if (c.overflowX !== "visible" || c.overflowY !== "visible") { const q = R(p); x0 = Math.max(x0, q.left); y0 = Math.max(y0, q.top); x1 = Math.min(x1, q.right); y1 = Math.min(y1, q.bottom); } if (c.position === "fixed") break; p = p.parentElement || (p.getRootNode && p.getRootNode().host) || null; }
       return { x0, y0, x1: Math.min(x1, innerWidth), y1: Math.min(y1, innerHeight) }; };
