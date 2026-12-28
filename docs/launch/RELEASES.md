@@ -79,3 +79,8 @@ a fetch error, bad JSON, a missing entry or a request slower than about 4 second
 |---|---|---|---|---|---|
 | 2026-12-24 | Siphon | Google Play (closed testing) | 1.0.8 / 8 | e2ac8b8 | First closed-test build; Pro for everyone |
 | 2026-12-24 | Siphon | App Store | 1.0 / 5010 | 096de95 | Submitted; in App Review |
+
+## After Duet R11 (Stephen, Dec 27 2026)
+- Split the GitHub test run across 3 machines (a matrix in .github/workflows/test.yml, each running a third of test/run.js),
+  about 17 min down to 6-7 min per build. Stephen approved this one exception to "don't edit test.yml". The apk workflow
+  still waits for the whole test run to pass (all three parts) before publishing. Do it after R11, not during it.
