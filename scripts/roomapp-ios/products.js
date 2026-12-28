@@ -29,7 +29,7 @@ function parse(md, label) {
 
 // The only requests this script may make (path without the query). Anything else is refused.
 const ALLOWED = [
-  /^GET v1\/apps\/(\d+)$/, /^GET v1\/apps\/(\d+)\/(inAppPurchasesV2|subscriptionGroups|appPricePoints|subscriptionGracePeriod|appPriceSchedule|appAvailabilityV2)$/,
+  /^GET v1\/apps\/(\d+)$/, /^GET v1\/territories$/, /^GET v1\/apps\/(\d+)\/(inAppPurchasesV2|subscriptionGroups|appPricePoints|subscriptionGracePeriod|appPriceSchedule|appAvailabilityV2)$/,
   /^GET v1\/subscriptionGroups\/[\w-]+\/(subscriptions|subscriptionGroupLocalizations)$/,
   /^GET v2\/inAppPurchases\/[\w-]+\/(pricePoints|inAppPurchaseLocalizations|iapPriceSchedule|inAppPurchaseAvailability|appStoreReviewScreenshot)$/,
   /^GET v1\/subscriptions\/[\w-]+\/(pricePoints|subscriptionLocalizations|prices|subscriptionAvailability|introductoryOffers|appStoreReviewScreenshot)$/,
@@ -105,7 +105,13 @@ async function run({ app, apply = false, fetch = globalThis.fetch, token, log = 
     return (await api.call("POST", "v1/appPriceSchedules", { data: { type: "appPriceSchedules", relationships: { app: rel("apps", A.id), baseTerritory: rel("territories", TERRITORY), manualPrices: { data: [{ type: "appPrices", id: "${p0}" }] } } }, included: [{ type: "appPrices", id: "${p0}", attributes: { startDate: null }, relationships: { appPricePoint: rel("appPricePoints", pp) } }] })).data;
   });
   const avail = (await get(api, `v1/apps/${A.id}/appAvailabilityV2`)).data;
-  await step("app availability: United States only", avail, async () => (await api.call("POST", "v2/appAvailabilities", { data: { type: "appAvailabilities", attributes: { availableInNewTerritories: false }, relationships: { app: rel("apps", A.id), territoryAvailabilities: { data: [{ type: "territoryAvailabilities", id: "${usa}" }] } } }, included: [{ type: "territoryAvailabilities", id: "${usa}", attributes: { available: true }, relationships: { territory: rel("territories", TERRITORY) } }] })).data);
+  await step("app availability: United States only", avail, async () => {
+    // Apple wants every territory listed, each available or not
+    const all = ((await api.call("GET", "v1/territories?limit=200")).data || []).map((t) => t.id);
+    if (!all.includes(TERRITORY)) throw new Error("Apple's territory list has no " + TERRITORY);
+    const inc = all.map((t, i) => ({ type: "territoryAvailabilities", id: "${t" + i + "}", attributes: { available: t === TERRITORY }, relationships: { territory: rel("territories", t) } }));
+    return (await api.call("POST", "v2/appAvailabilities", { data: { type: "appAvailabilities", attributes: { availableInNewTerritories: false }, relationships: { app: rel("apps", A.id), territoryAvailabilities: { data: inc.map((x) => ({ type: x.type, id: x.id })) } } }, included: inc })).data;
+  });
 
   // ---- lifetime (non-consumable)
   const L = P.rows.find((r) => r.kind === "lifetime");

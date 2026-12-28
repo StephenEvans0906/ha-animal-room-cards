@@ -20,6 +20,7 @@ function fakeApple() {
     if (bare === "v1/apps/6853262620") return ok({ id: "6853262620", attributes: { bundleId: "app.onemoretank.reptiles" } });
     if (bare.endsWith("/appPriceSchedule")) return S.appPrice ? ok(S.appPrice) : nf();
     if (bare.endsWith("/appAvailabilityV2")) return S.appAvail ? ok(S.appAvail) : nf();
+    if (bare === "v1/territories") return ok([{ id: "CAN" }, { id: "USA" }, { id: "LKA" }]);
     if (bare.endsWith("/appPricePoints")) return ok([{ id: "app-free", attributes: { customerPrice: "0.0" } }]);
     if (bare === "v1/apps/6853262620/inAppPurchasesV2") return ok(S.iaps);
     if (bare === "v1/apps/6853262620/subscriptionGroups") return ok(S.groups);
@@ -45,7 +46,7 @@ function fakeApple() {
       else if (/Availabilities$/.test(t) && t !== "appAvailabilities") S.avail[owner("inAppPurchase") || owner("subscription")] = made;
       else if (t === "subscriptionIntroductoryOffers") S.offers[owner("subscription")] = [made];
       else if (t === "appPriceSchedules") S.appPrice = { ...made, pp: body.included[0].relationships.appPricePoint.data.id };
-      else if (t === "appAvailabilities") S.appAvail = made;
+      else if (t === "appAvailabilities") S.appAvail = { ...made, on: body.included.filter((x) => x.attributes.available).map((x) => x.relationships.territory.data.id), all: body.included.length };
       else if (/ReviewScreenshots$/.test(t)) { made.attributes.uploadOperations = [{ url: "https://upload.example/x", method: "PUT", offset: 0, length: 10, requestHeaders: [] }]; S.shots[owner("inAppPurchaseV2") || owner("subscription")] = { ...made, attributes: { assetDeliveryState: { state: "UPLOAD_COMPLETE" } } }; }
       return { ok: true, status: 201, json: async () => ({ data: made }) };
     }
@@ -77,7 +78,7 @@ function fakeApple() {
   assert.strictEqual(S.prices[sub("reptile_pro_yearly").id].pp, "pp-29.99"); assert.strictEqual(S.prices[sub("reptile_pro_monthly").id].pp, "pp-3.99");
   assert.deepStrictEqual(S.offers[sub("reptile_pro_yearly").id][0].attributes.offerMode, "FREE_TRIAL"); assert.ok(!S.offers[sub("reptile_pro_monthly").id], "the free week is on Yearly only");
   assert.strictEqual(S.loc[sub("reptile_pro_yearly").id][0].attributes.description, "Unlimited active animals, billed yearly");
-  assert.strictEqual(S.appPrice.pp, "app-free"); assert.ok(S.appAvail);
+  assert.strictEqual(S.appPrice.pp, "app-free"); assert.deepStrictEqual([S.appAvail.on, S.appAvail.all], [["USA"], 3], "every territory listed, only the US on");
   assert.strictEqual(Object.keys(S.shots).length, 3, "a review screenshot on each of the 3 products"); assert.strictEqual(A.calls.filter((c) => c === "UPLOAD").length, 3);
   assert.deepStrictEqual(S.grace.attributes, { optIn: true, sandboxOptIn: true, duration: "SIXTEEN_DAYS", renewalType: "ALL_RENEWALS" });
   // again: nothing left to make
