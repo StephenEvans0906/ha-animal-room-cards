@@ -25,9 +25,9 @@ const T = "2026-12-24"; // a Thursday
   m = M.build(lists([a], [log({ type: "feed", animalId: "noodle", date: "2026-12-19" })]), { today: T, settings: { feedDay: 6 } });
   assert.strictEqual(m.animals[0].due, "2026-12-26");
   // in blue pauses; a shed after blue → due the day after the shed
-  m = M.build(lists([a], [log({ type: "feed", animalId: "noodle", date: "2026-12-01" }), log({ type: "blue", animalId: "noodle", date: "2026-12-10" })]), { today: T });
+  m = M.build(lists([a], [log({ type: "feed", animalId: "noodle", date: "2026-12-01" }), log({ type: "blue", animalId: "noodle", date: "2026-12-14" })]), { today: T });
   assert.strictEqual(m.animals[0].status, "blue"); assert.strictEqual(m.todayRows.filter((r) => r.kind === "feed").length, 0);
-  m = M.build(lists([a], [log({ type: "feed", animalId: "noodle", date: "2026-12-01" }), log({ type: "blue", animalId: "noodle", date: "2026-12-10" }), log({ type: "shed", animalId: "noodle", date: "2026-12-20", quality: "clean" })]), { today: T });
+  m = M.build(lists([a], [log({ type: "feed", animalId: "noodle", date: "2026-12-01" }), log({ type: "blue", animalId: "noodle", date: "2026-12-14" }), log({ type: "shed", animalId: "noodle", date: "2026-12-20", quality: "clean" })]), { today: T });
   assert.strictEqual(m.animals[0].due, "2026-12-21"); assert.strictEqual(m.animals[0].status, "late");
   // never fed / no schedule
   m = M.build(lists([a, it("Rex", { id: "rex", noFeedTracking: true })], []), { today: T });

@@ -363,13 +363,17 @@
       // (After Payday wins over Maintenance Days: those feeds aren't moved)
       const payday = a.sched === "payday" && !!payAnchor && a.feedMode === "schedule";
       const roundUp = (s, last, ev) => { if (payday) return payFeedOnOrAfter(s, payAnchor, payEvery, payWd); if (md) { const r = snap(s, last, ev || every); feedMoved = r !== s; return r; } return fday >= 0 ? onOrAfterWeekday(s, fday) : s; };
+      const inBlue = !!(lastBlue && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey) && !(lastShed && lastShed.d.sortKey > lastBlue.d.sortKey));
+      const blueStale = inBlue && daysBetween(lastBlue.d.date, today) >= 14;
       if (brum.now) { status = "brum"; statusText = `Brumating Since ${pretty(brum.now.start, today)}${a.feedMode === "none" ? "" : ", Feeding Paused"}`; }
       else if (a.feedMode === "none") statusText = "Feeding Not Tracked";
       else if (a.feedMode === "log") { status = "log"; statusText = lastFeed ? `Last Fed ${ago(lastFeed.d.date, today)}` : "No Feeds Logged Yet"; }
-      else if (lastBlue && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey) && !(lastShed && lastShed.d.sortKey > lastBlue.d.sortKey)) { status = "blue"; statusText = "In Blue, Feeding Paused"; }
+      else if (inBlue && !blueStale) { status = "blue"; statusText = "In Blue, Feeding Paused"; }
       else {
         // out of brumation: the first offer a week after it ended (or one schedule, when shorter)
-        if (lastEnd && !(lastBlue && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey) && lastBlue.d.sortKey > lastEnd.endKey)) due = roundUp(addDays(lastEnd.end, Math.min(7, every)), lastEnd.end);
+        // In Blue safety net: 14 days with no shed logged, the snake comes back to the feeding list (owner, Dec 27 2026)
+        if (blueStale) due = roundUp(addDays(lastBlue.d.date, 14), lastBlue.d.date);
+        else if (lastEnd && !(lastBlue && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey) && lastBlue.d.sortKey > lastEnd.endKey)) due = roundUp(addDays(lastEnd.end, Math.min(7, every)), lastEnd.end);
         else if (lastBlue && lastShed && lastShed.d.sortKey > lastBlue.d.sortKey && (!lastOffer || lastBlue.d.sortKey > lastOffer.d.sortKey)) due = roundUp(addDays(lastShed.d.date, 1), lastShed.d.date);
         else if (lastOffer) due = lastOffer.d.type === "feed" ? roundUp(addDays(lastOffer.d.date, fday >= 0 || payday ? Math.max(1, every - 3) : every), lastOffer.d.date) : payday ? addDays(lastOffer.d.date, Math.min(retryDays, every)) : roundUp(addDays(lastOffer.d.date, Math.min(retryDays, every)), lastOffer.d.date, Math.min(retryDays, every));
         // never fed here: a payday animal is due the next payday feeding; a new arrival on its New Arrival Checklist's first
@@ -394,6 +398,7 @@
       }
       const alerts = [];
       let streak = 0; for (let i = mine.length - 1; i >= 0; i--) { const t = mine[i].d.type; if (t === "refuse") streak++; else if (t === "feed") break; }
+      if (blueStale && status !== "brum" && a.feedMode === "schedule") alerts.push({ k: "shed", text: `In Blue ${daysBetween(lastBlue.d.date, today)} Days: Log The Shed` });
       if (streak >= 3 && !brum.now) alerts.push({ k: "refuse", text: `${streak} Refusals In A Row` });
       let down = 0; for (let i = weights.length - 1; i > 0 && weights[i].g < weights[i - 1].g; i--) down++;
       const trackW = tracksWeight(a, weights.length > 0);

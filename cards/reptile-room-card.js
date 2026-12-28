@@ -17,6 +17,7 @@ const rCsv = (rows) => R_BOM + rows.map((r) => r.map(rCsvCell).join(",")).join("
 // Home Assistant's feeding schedule (script.reptile_feeding_due, kept in this sensor): the one place the Saturday rules live.
 // The card uses its due dates when the sensor is there and current; the phone app (no sensor) works them out below.
 const R_SCHEDULE = "sensor.reptile_feeding_schedule";
+const R_BLUE_MAX = 14; // days In Blue with no shed logged before the snake comes back to the feeding list
 const R_LABEL = { med: "Medication", dose: "Dose Given", move: "Moved", pair: "Paired", clutch: "Clutch Laid", care: "Care", gear: "Gear", feed: "Fed", refuse: "Refused", blue: "In Blue", shed: "Shed", weight: "Weighed", waste: "Waste", handle: "Handled", clean: "Cleaned", vet: "Vet", note: "Note", reading: "Temp / RH", freezer: "Freezer", expense: "Expense", sale: "Sale" };
 const R_FORM = ["note", "feed", "refuse", "blue", "shed", "weight", "waste", "handle", "clean", "vet", "med", "dose", "move", "pair", "clutch"];
 // Care schedules (Phase R8): optional per animal (`care: {key: days}`; blank = not tracked, 0 = none), logged as
@@ -225,10 +226,14 @@ class ReptileRoomCard extends RoomCardBase {
       const lastOffer = last(["feed", "refuse"]), lastFeed = last(["feed"]), lastBlue = last(["blue"]), lastShed = last(["shed"]);
       const weights = mine.filter((l) => l._d.type === "weight" && rNum(l._d.grams) > 0).map((l) => ({ date: l._d.date, g: rNum(l._d.grams), id: l._d.id, uid: l.uid }));
       let due = null, status = "none", statusText = "";
+      const inBlue = !!(lastBlue && (!lastOffer || lastBlue._d.sortKey > lastOffer._d.sortKey) && !(lastShed && lastShed._d.sortKey > lastBlue._d.sortKey));
+      const blueStale = inBlue && daysBetween(lastBlue._d.date, today) >= R_BLUE_MAX;
       if (a.noFeedTracking) { status = "none"; statusText = "No Schedule"; }
-      else if (lastBlue && (!lastOffer || lastBlue._d.sortKey > lastOffer._d.sortKey) && !(lastShed && lastShed._d.sortKey > lastBlue._d.sortKey)) { status = "blue"; statusText = "In Blue, Feeding Paused"; }
+      else if (inBlue && !blueStale) { status = "blue"; statusText = "In Blue, Feeding Paused"; }
       else {
-        if (lastBlue && lastShed && lastShed._d.sortKey > lastBlue._d.sortKey && (!lastOffer || lastBlue._d.sortKey > lastOffer._d.sortKey)) due = nextSat(addDays(lastShed._d.date, 1));
+        // In Blue safety net: 14 days with no shed logged, the snake comes back to the feeding list (owner, Dec 27 2026)
+        if (blueStale) due = nextSat(addDays(lastBlue._d.date, R_BLUE_MAX));
+        else if (lastBlue && lastShed && lastShed._d.sortKey > lastBlue._d.sortKey && (!lastOffer || lastBlue._d.sortKey > lastOffer._d.sortKey)) due = nextSat(addDays(lastShed._d.date, 1));
         else if (lastOffer) due = lastOffer._d.type === "feed" ? nextSat(addDays(lastOffer._d.date, (a.feedDays || 7) - 3)) : nextSat(addDays(lastOffer._d.date, 4));
         // Home Assistant's schedule wins only while it has seen this animal's latest feed or refusal: right after a tap it
         // still holds the old due date for a few seconds, which kept a just-fed animal on the list (owner, Dec 27 2026)
@@ -243,6 +248,7 @@ class ReptileRoomCard extends RoomCardBase {
       const alerts = [];
       let streak = 0; for (let i = mine.length - 1; i >= 0; i--) { const t = mine[i]._d.type; if (t === "refuse") streak++; else if (t === "feed") break; }
       if (streak >= 3) alerts.push(`${streak} Refusals In A Row`);
+      if (blueStale && !a.noFeedTracking) alerts.push(`In Blue ${daysBetween(lastBlue._d.date, today)} Days: Log The Shed`);
       // losing weight: the last 3 weighings (or more) each lower than the one before (one lower reading alone isn't a trend)
       let down = 0; for (let i = weights.length - 1; i > 0 && weights[i].g < weights[i - 1].g; i--) down++;
       const lossG = down >= 2 ? weights[weights.length - 1 - down].g - weights[weights.length - 1].g : 0;
