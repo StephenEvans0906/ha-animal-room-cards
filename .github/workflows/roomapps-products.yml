@@ -1,0 +1,42 @@
+# Sets up Corkbark's or Leaflitter's Pro products in App Store Connect through Apple's API (scripts/roomapp-ios/products.js):
+# the lifetime purchase, the subscription group with Yearly (free first week) and Monthly, prices, US-only availability,
+# review screenshots and the billing grace period, plus the app's own price (Free) and availability (United States).
+# Run by hand only. It never submits, never deletes and never touches Siphon. A dry run reads and prints what it would make.
+# The key comes from GitHub Secrets and is never printed.
+name: roomapps-products
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "corkbark or leaflitter"
+        required: true
+        type: choice
+        options: [corkbark, leaflitter]
+      dry_run:
+        description: "Dry run: only print what it would make"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: roomapps-products-${{ inputs.app }}
+  cancel-in-progress: false
+jobs:
+  products:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The product checks
+        run: node test/test3672.js
+      - name: Set up the Pro products
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          APP: ${{ inputs.app }}
+          DRY: ${{ inputs.dry_run }}
+        run: node scripts/roomapp-ios/products.js "$APP" $([ "$DRY" = "true" ] || echo --apply)
