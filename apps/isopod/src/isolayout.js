@@ -198,7 +198,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 :host .kv span.duebig.bad, :host .bad, :host .banner, :host .badge.warn { color: var(--k-warn, #e3a857); }
 :host .kv span.duebig.neg, :host .neg, :host .link.danger, :host .wkc.n { color: var(--k-late, #e8735a); }
 /* (R11: every page that shows + Log, not only the list: the tab bar (64) and + Log's band (88) plus a gap) */
-.iso-app[data-page=colonies], .iso-app[data-fab] { padding-bottom: max(calc(var(--ib, 0px) + 160px), var(--k-toastclear, 0px)); }
+.iso-app[data-page=colonies] { padding-bottom: max(calc(var(--ib, 0px) + 160px), var(--k-toastclear, 0px)); }
+.iso-app[data-fab] { padding-bottom: max(calc(var(--ib, 0px) + 160px), var(--k-toastclear, 0px)); }
 /* tap targets at least 48px in the app (the card's popups give some buttons 44px, the money page's chips 32-40px) */
 :host .modal .row2 > button.primary, :host .logedit button.primary, :host .kv button.link.small, :host .kv .del, :host button.x, :host .phbtn, :host .mentrybtns > button, :host .mchip, :host .msubtabs > .mchip, :host .msubtabs.mseg > .mchip, :host .mthb, :host .mperbtn { min-height: 48px; }
 :host .gchip, :host .msubtabs.mseg > .mchip { min-width: 48px; }
