@@ -41,6 +41,7 @@ jobs:
           KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+          REVIEW_PHONE: ${{ secrets.APP_REVIEW_PHONE }}
           APP: ${{ inputs.app }}
           DRY: ${{ inputs.dry_run }}
           ONLY: ${{ inputs.only }}

@@ -3,6 +3,7 @@
 // privacy link, the age rating, version 1.0's copyright and manual release, its English description, keywords, promotional
 // text and links, then App Review's contact and notes (created, since none was there; never a phone number). Every request
 // is one of the listing's own (no submission, build, price or purchase). Run again, it has nothing to change.
+process.env.REVIEW_PHONE = "+1 555 010 0000"; // a test number: the real one is the APP_REVIEW_PHONE secret
 const assert = require("assert");
 const L = require("../scripts/roomapp-ios/listing.js"), M = require("./asc-mock.js");
 (async () => {
@@ -27,9 +28,9 @@ const L = require("../scripts/roomapp-ios/listing.js"), M = require("./asc-mock.
   assert.ok(vl.description.startsWith("Corkbark keeps") && vl.description.endsWith("Siphon for fish keepers."));
   const rd = writes[6].body.data;
   assert.deepStrictEqual(rd.relationships, { appStoreVersion: { data: { type: "appStoreVersions", id: "v-1" } } });
-  assert.ok(!("contactPhone" in rd.attributes) && rd.attributes.contactEmail === "siphon.app.help@gmail.com" && rd.attributes.demoAccountRequired === false);
+  assert.ok(rd.attributes.contactPhone === process.env.REVIEW_PHONE && rd.attributes.contactEmail === "siphon.app.help@gmail.com" && rd.attributes.demoAccountRequired === false);
   assert.ok(out.some((l) => l === "Done. Nothing was submitted for review."), out.join("\n"));
-  assert.ok(out.some((l) => /phone number \(it isn't in the repo\)/.test(l)), "says the phone number is by hand");
+  assert.ok(!out.some((l) => /phone number/.test(l)) && !out.join("\n").includes("555 010"), "the phone comes from the secret and is never printed");
   // a second run: everything matches, and the review detail is now edited in place, not made twice
   api.calls.length = 0; S.versions[0].attributes.copyright = "2025 Someone";
   const out2 = [];

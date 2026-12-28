@@ -2,6 +2,7 @@
 // language it looked at, and prints each field it would change, old → new (long text as its length and start), the
 // categories and the age rating, then the steps left for a person (the review phone number among them). Once the
 // listing matches, it says Nothing to change.
+process.env.REVIEW_PHONE = "+1 555 010 0000"; // a test number: the real one is the APP_REVIEW_PHONE secret
 const assert = require("assert");
 const L = require("../scripts/roomapp-ios/listing.js"), M = require("./asc-mock.js");
 (async () => {
@@ -28,7 +29,7 @@ const L = require("../scripts/roomapp-ios/listing.js"), M = require("./asc-mock.
     "App Review › demoAccountRequired: (empty) → false",
   ]) assert.ok(text.includes("  " + line), "the diff shows: " + line + "\n" + text);
   assert.ok(!/whatsNew/.test(text), "no What's New for a first version");
-  assert.ok(/Run again with --apply/.test(text) && /By hand in App Store Connect: App Review contact phone number/.test(text) && /App Privacy/.test(text), "says what's left");
+  assert.ok(/Run again with --apply/.test(text) && /By hand in App Store Connect: App Privacy/.test(text) && text.includes('App Review › contactPhone: (empty) → "(from the APP_REVIEW_PHONE secret)"') && !text.includes("555 010") && /App Privacy/.test(text), "says what's left");
   assert.ok(!/Screenshots/.test(text.split("By hand")[0].replace(/Already right.*$/m, "")), "no screenshots in the repo, so none would change");
   // a listing that already matches
   S.infoLocs[0].attributes = { locale: "en-US", name: "Corkbark: Reptile Keeper", subtitle: "Feeding, Shed And Weight Log", privacyPolicyUrl: "https://stephenevans0906.github.io/ha-animal-room-cards/reptile-privacy.html" };

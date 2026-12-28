@@ -170,7 +170,7 @@ async function read(api, A, L, files) {
 
 function plan(L, cur, A, files, want, root) {
   const rel = (x) => (x && x.data ? x.data.id : null);
-  const steps = [], same = [], missing = [];
+  const steps = [], same = [], missing = [], skipped = [];
   const fields = (title, type, id, now, to) => {
     const attributes = {};
     for (const [k, v] of Object.entries(to)) {
@@ -195,10 +195,17 @@ function plan(L, cur, A, files, want, root) {
     if (cur.age) push(fields("Age Rating", "ageRatingDeclarations", cur.age.id, ageNow, ageTo), "PATCH", `ageRatingDeclarations/${cur.age.id}`);
     push(fields(`Version ${L.version}`, "appStoreVersions", cur.version.id, cur.version.attributes, { copyright: L.copyright, releaseType: L.releaseType }), "PATCH", `appStoreVersions/${cur.version.id}`);
     push(fields(`Version ${L.version}`, "appStoreVersionLocalizations", cur.verLoc.id, cur.verLoc.attributes, { description: L.description, keywords: L.keywords, promotionalText: L.promotionalText, supportUrl: L.supportUrl, marketingUrl: L.marketingUrl }), "PATCH", `appStoreVersionLocalizations/${cur.verLoc.id}`);
-    if (cur.review) push(fields("App Review", "appStoreReviewDetails", cur.review.id, cur.review.attributes, L.review), "PATCH", `appStoreReviewDetails/${cur.review.id}`);
+    // Apple needs a contact phone number to save these. It comes from the APP_REVIEW_PHONE secret, never the public repo,
+    // and is never printed. Without it the App Review contact is skipped and everything else still goes.
+    const phone = String(process.env.REVIEW_PHONE || "").trim();
+    if (cur.review) {
+      push(fields("App Review", "appStoreReviewDetails", cur.review.id, cur.review.attributes, L.review), "PATCH", `appStoreReviewDetails/${cur.review.id}`);
+      if (phone && !cur.review.attributes.contactPhone) { steps.push({ title: "App Review › contactPhone", was: null, v: "(from the APP_REVIEW_PHONE secret)" }); writes.push({ method: "PATCH", path: `appStoreReviewDetails/${cur.review.id}`, body: { data: { type: "appStoreReviewDetails", id: cur.review.id, attributes: { contactPhone: phone } } } }); }
+    } else if (!phone) skipped.push("App Review contact (Apple needs a phone number: add the APP_REVIEW_PHONE secret, then run this again)");
     else {
       for (const [k, v] of Object.entries(L.review)) steps.push({ title: `App Review › ${k}`, was: null, v });
-      writes.push({ method: "POST", path: "appStoreReviewDetails", body: { data: { type: "appStoreReviewDetails", attributes: L.review, relationships: { appStoreVersion: { data: { type: "appStoreVersions", id: cur.version.id } } } } } });
+      steps.push({ title: "App Review › contactPhone", was: null, v: "(from the APP_REVIEW_PHONE secret)" });
+      writes.push({ method: "POST", path: "appStoreReviewDetails", body: { data: { type: "appStoreReviewDetails", attributes: { ...L.review, contactPhone: phone }, relationships: { appStoreVersion: { data: { type: "appStoreVersions", id: cur.version.id } } } } } });
     }
   }
   const shots = [];
@@ -213,7 +220,7 @@ function plan(L, cur, A, files, want, root) {
       shots.push({ size, S, set: have, files: list, bufs, sums });
     }
   }
-  return { steps, same, writes, shots, missing };
+  return { steps, same, writes, shots, missing, skipped };
 }
 
 const show = (v) => {
@@ -250,6 +257,7 @@ async function run({ app, apply = false, only = null, fetch, token, log = consol
   if (!p.steps.length) log("Nothing to change.");
   else { log(apply ? "Changing:" : "Would change:"); for (const s of p.steps) log(`  ${s.title}: ${s.shots || show(s.was) + " → " + show(s.v)}`); }
   if (p.same.length) log(`Already right: ${p.same.length} (${p.same.join(", ")})`);
+  for (const k of p.skipped) log(`Skipped: ${k}`);
   if (p.missing.length) log(`Age Rating questions the API doesn't offer, check them by hand: ${p.missing.join(", ")}`);
   if (apply) {
     for (const w of p.writes) await api.call(w.method, w.path, w.body);
@@ -270,8 +278,8 @@ async function run({ app, apply = false, only = null, fetch, token, log = consol
     }
     log("Done. Nothing was submitted for review.");
   } else if (p.steps.length) log("Run again with --apply to write these.");
-  const phone = cur.review && cur.review.attributes.contactPhone;
-  log("By hand in App Store Connect: " + [phone ? null : "App Review contact phone number (it isn't in the repo)", "App Privacy answers (Data Not Collected)", "the build, prices, availability and in-app purchases (this script never touches them)", "Add for Review"].filter(Boolean).join("; "));
+  const hasPhone = (cur.review && cur.review.attributes.contactPhone) || process.env.REVIEW_PHONE;
+  log("By hand in App Store Connect: " + [hasPhone ? null : "App Review contact phone number (it isn't in the repo)", "App Privacy answers (Data Not Collected)", "the build, prices, availability and in-app purchases (this script never touches them)", "Add for Review"].filter(Boolean).join("; "));
   return p;
 }
 module.exports = { APPS, SHOTS, LIMITS, ALLOWED, parse, problems, run, client };
