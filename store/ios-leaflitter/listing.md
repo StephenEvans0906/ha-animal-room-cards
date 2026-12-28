@@ -117,6 +117,7 @@ Every answer is **None** or **No**:
 - Unrestricted web access: **No** (no in-app web browsing)
 - User-generated content shared with others, messaging or chat: **No** (pictures and files leave only through the iPhone's share sheet)
 - Parental controls, age assurance: **No** · Advertising: **No**
+- Guns or other weapons: **None** · Loot boxes: **No** · Social media: **No** · Health or wellness topics: **No** (care logs for the keeper's animals, not human health)
 - In-app purchases: Yes (declared by the products, not the rating)
 
 ## App Privacy (App Store Connect › App Privacy)

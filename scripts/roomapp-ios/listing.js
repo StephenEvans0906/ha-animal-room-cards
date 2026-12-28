@@ -22,7 +22,7 @@ const EDITABLE = ["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "M
 const len = (s) => [...(s || "")].length;
 
 // ---------- listing.md ----------
-const AGE_ENUM = ["violenceCartoonOrFantasy", "violenceRealistic", "violenceRealisticProlongedGraphicOrSadistic", "sexualContentOrNudity", "sexualContentGraphicAndNudity", "profanityOrCrudeHumor", "horrorOrFearThemes", "alcoholTobaccoOrDrugUseOrReferences", "matureOrSuggestiveThemes", "gamblingSimulated", "contests", "medicalOrTreatmentInformation"];
+const AGE_ENUM = ["violenceCartoonOrFantasy", "violenceRealistic", "violenceRealisticProlongedGraphicOrSadistic", "sexualContentOrNudity", "sexualContentGraphicAndNudity", "profanityOrCrudeHumor", "horrorOrFearThemes", "alcoholTobaccoOrDrugUseOrReferences", "matureOrSuggestiveThemes", "gamblingSimulated", "contests", "medicalOrTreatmentInformation", "gunsOrOtherWeapons"];
 const AGE_WORDS = [
   [/violence/i, ["violenceCartoonOrFantasy", "violenceRealistic", "violenceRealisticProlongedGraphicOrSadistic"]],
   [/sexual|nudity/i, ["sexualContentOrNudity", "sexualContentGraphicAndNudity"]],
@@ -40,6 +40,11 @@ const AGE_WORDS = [
   [/parental/i, ["parentalControls"]],
   [/age assurance/i, ["ageAssurance"]],
   [/advertising/i, ["advertising"]],
+  // Added by Apple in 2026: a declaration without them is refused (409 ATTRIBUTE.REQUIRED)
+  [/weapons/i, ["gunsOrOtherWeapons"]],
+  [/loot box/i, ["lootBox"]],
+  [/social media/i, ["socialMedia"]],
+  [/health|wellness/i, ["healthOrWellnessTopics"]],
 ];
 function parse(md) {
   const need = (re, what) => { const m = re.exec(md); if (!m) throw new Error(`listing.md has no ${what}`); return m; };

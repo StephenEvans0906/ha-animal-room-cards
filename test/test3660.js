@@ -23,7 +23,7 @@ for (const app of ["corkbark", "leaflitter"]) {
   assert.ok(x.supportUrl.includes("/" + app + "/help/") && x.marketingUrl.endsWith("/" + app + "/"), app + ": the app's own pages");
   assert.deepStrictEqual(x.review, { contactFirstName: "Stephen", contactLastName: "Evans", contactEmail: "siphon.app.help@gmail.com", demoAccountRequired: false, notes: x.review.notes }, app + ": App Review contact, no phone");
   assert.ok(!("contactPhone" in x.review), app + ": the phone number is never made up");
-  assert.strictEqual(Object.keys(x.age).length, 19, app + ": every age rating question answered");
+  assert.strictEqual(Object.keys(x.age).length, 23, app + ": every age rating question answered");
   for (const [k, v] of Object.entries(x.age)) assert.ok(v === "NONE" || v === false, `${app}: ${k} is None / No`);
   // the same text as the kit, not a copy kept in the script
   const script = fs.readFileSync(path.join(ROOT, "scripts/roomapp-ios/listing.js"), "utf8");
