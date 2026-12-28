@@ -177,7 +177,7 @@ workflows:
   # change. ONLY "--text-only" or "--shots-only" does half. A Linux machine: no Xcode needed, so no Mac minutes.
   corkbark-listing:
     name: Corkbark App Store Listing (Text And Screenshots, Never Submits)
-    instance_type: linux_x2
+    instance_type: mac_mini_m2
     max_build_duration: 20
     environment:
       node: 24
@@ -194,7 +194,7 @@ workflows:
         script: KEY_ID="$APP_STORE_CONNECT_KEY_ID" ISSUER="$APP_STORE_CONNECT_ISSUER_ID" KEY_P8="$APP_STORE_CONNECT_KEY_P8" node scripts/roomapp-ios/listing.js corkbark $([ "$DRY_RUN" = "true" ] || echo --apply) $ONLY
   leaflitter-listing:
     name: Leaflitter App Store Listing (Text And Screenshots, Never Submits)
-    instance_type: linux_x2
+    instance_type: mac_mini_m2
     max_build_duration: 20
     environment:
       node: 24

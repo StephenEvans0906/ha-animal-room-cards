@@ -18,7 +18,7 @@ for (const app of ["corkbark", "leaflitter"]) {
   const w = app + "-listing", b = blocks[w], t = (b || []).join("\n");
   assert.ok(b, w + " is there");
   assert.ok(order.indexOf(w) > order.indexOf(app + "-testflight"), w + " after the TestFlight workflows");
-  assert.ok(/instance_type: linux_x2/.test(t) && !/xcode:|mac_mini/.test(t), w + ": Linux, no Xcode");
+  assert.ok(/instance_type: mac_mini_m2/.test(t) && !/xcode:/.test(t), w + ": a Mac (the free Codemagic plan has no Linux machines), no Xcode needed");
   assert.ok(/^\s*groups:\n\s*- apple$/m.test(t) && /node: 24/.test(t), w + ": the apple key group, Node 24");
   assert.ok(/DRY_RUN: "false"/.test(t) && /ONLY: ""/.test(t), w + ": DRY_RUN and ONLY, writing by default when started");
   const run = (b.find((l) => /listing\.js/.test(l)) || "").replace(/^\s*script:\s*/, "");
