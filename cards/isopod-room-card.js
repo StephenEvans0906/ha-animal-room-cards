@@ -246,7 +246,11 @@ class IsopodRoomCard extends RoomCardBase {
     // its What gets the line check on any change, a How Many included, so another line is never counted in)
     const counted = d.event === "Bought" && old.event === "Bought" && IsoLogic.buyCounts(old);
     if (counted && !isoCat(d.cat) && (d.cat || "") !== (old.cat || "")) return { error: "⚠️ A Counted Purchase Stays In Isopods: Delete It And Log The Purchase Again For Another Category" };
-    const isoBuy = d.event === "Bought" && (isoCat(d.cat) || isoOrder || counted);
+    // (R12 #1: an entry that changed the count (a Sold, Loss, Count Update, or a counted purchase made a Note) keeps that count
+    // effect, so turned into a Bought it is counted in: it can only become a purchase of isopods, with the line check below)
+    const fxOld = d.event === "Bought" && old.event !== "Bought" && !!old.fx && typeof old.fx === "object" && "count" in old.fx;
+    if (fxOld && !isoCat(d.cat)) return { error: "⚠️ This Entry Changed The Colony's Count, So It Can Only Become A Purchase Of Isopods: Delete It And Log The Purchase Again For Another Category" };
+    const isoBuy = d.event === "Bought" && (isoCat(d.cat) || isoOrder || counted || fxOld);
     if (["Arrived", "Added", "Split In"].concat(isoBuy ? ["Bought"] : []).includes(d.event) && d.species && old.species && d.species !== old.species) {
       const lc = this._lineCheck(old.species, d.species); if (lc.block) return { error: `⚠️ Lines Stay Separate: ${lc.block}` };
     }
