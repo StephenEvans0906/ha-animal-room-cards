@@ -210,7 +210,7 @@ class ReptileRoomCard extends RoomCardBase {
     const today = todayStr();
     const fsSt = this._hass && !this._hass.local && this._hass.states ? this._hass.states[R_SCHEDULE] : null;
     const fsDue = fsSt && fsSt.attributes && fsSt.attributes.today === today && Array.isArray(fsSt.attributes.animals)
-      ? Object.fromEntries(fsSt.attributes.animals.filter((x) => x && x.id && x.due).map((x) => [x.id, x.due])) : null;
+      ? Object.fromEntries(fsSt.attributes.animals.filter((x) => x && x.id && x.due).map((x) => [x.id, { due: x.due, last: x.last || "" }])) : null;
     const animals = this._items(R_ANIMALS).map((it) => { try { return this._animalModel(it, logs, freezer, fsDue, today); } catch (e) {
       const raw = parse(it.description) || {};
       return { id: rTxt(raw.id) || `uid:${it.uid}`, uid: it.uid, realName: rTxt(it.summary), name: rTxt(it.summary) || "?", archived: !!raw.archived, broken: true, logs: [], weights: [], alerts: [], status: "none", statusText: R_BROKEN };
@@ -230,7 +230,10 @@ class ReptileRoomCard extends RoomCardBase {
       else {
         if (lastBlue && lastShed && lastShed._d.sortKey > lastBlue._d.sortKey && (!lastOffer || lastBlue._d.sortKey > lastOffer._d.sortKey)) due = nextSat(addDays(lastShed._d.date, 1));
         else if (lastOffer) due = lastOffer._d.type === "feed" ? nextSat(addDays(lastOffer._d.date, (a.feedDays || 7) - 3)) : nextSat(addDays(lastOffer._d.date, 4));
-        if (fsDue && fsDue[a.id]) due = fsDue[a.id];
+        // Home Assistant's schedule wins only while it has seen this animal's latest feed or refusal: right after a tap it
+        // still holds the old due date for a few seconds, which kept a just-fed animal on the list (owner, Dec 27 2026)
+        const fs = fsDue && fsDue[a.id];
+        if (fs && !(fs.last && lastOffer && fs.last !== `${lastOffer._d.date} ${lastOffer._d.type}`)) due = fs.due;
         if (!due) { status = "none"; statusText = "No Feeds Logged"; }
         else if (due > today) { status = "ok"; statusText = `Next Feed ${pretty(due)}`; }
         else if (due === today) { status = "due"; statusText = "Feed Due Today"; }

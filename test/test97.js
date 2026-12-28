@@ -40,5 +40,13 @@ setTimeout(() => {
   assert.strictEqual(corn().status, "late", "no sensor: the card works it out");
   hass.states["sensor.reptile_feeding_schedule"] = sched(today, addDays(today, 7)); hass.local = true;
   assert.strictEqual(corn().status, "late", "the phone app ignores it");
+  // Right after a Fed tap the sensor still names the older feed: the card's own date wins until the sensor catches up
+  hass.local = false;
+  data["todo.reptile_log"].push({ uid: "l2", summary: "fed", description: J({ id: "a2", animalId: "corn", type: "feed", date: today, sortKey: 2 }) });
+  R._items = ((orig) => (id) => (id === "todo.reptile_log" ? data["todo.reptile_log"] : orig.call(R, id)))(R._items);
+  hass.states["sensor.reptile_feeding_schedule"] = { state: "1", attributes: { today, animals: [{ id: "corn", due: addDays(today, -7), status: "late", last: `${addDays(today, -21)} feed` }] } };
+  assert.notStrictEqual(corn().status, "late", "a just-fed animal leaves the list before the sensor updates");
+  hass.states["sensor.reptile_feeding_schedule"] = { state: "1", attributes: { today, animals: [{ id: "corn", due: addDays(today, 14), status: "ok", last: `${today} feed` }] } };
+  assert.strictEqual(corn().due, addDays(today, 14), "once the sensor has seen the feed, its date wins again");
   console.log("test93 ok");
 }, 300);
