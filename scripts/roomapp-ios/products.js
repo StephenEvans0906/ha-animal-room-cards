@@ -149,13 +149,14 @@ async function run({ app, apply = false, fetch = globalThis.fetch, token, log = 
     const sl = (await api.call("GET", `v1/subscriptions/${s.id}/subscriptionLocalizations`)).data || [];
     await step(`${S.productId} English name and description`, sl.find((x) => x.attributes.locale === LOCALE), async () =>
       (await api.call("POST", "v1/subscriptionLocalizations", { data: { type: "subscriptionLocalizations", attributes: { locale: LOCALE, name: S.displayName, description: S.description }, relationships: { subscription: rel("subscriptions", s.id) } } })).data);
+    // Availability first: Apple refuses a price in a territory the subscription isn't sold in yet
+    const sa = (await get(api, `v1/subscriptions/${s.id}/subscriptionAvailability`)).data;
+    await step(`${S.productId} sold in the United States`, sa, async () => (await api.call("POST", "v1/subscriptionAvailabilities", { data: { type: "subscriptionAvailabilities", attributes: { availableInNewTerritories: false }, relationships: { subscription: rel("subscriptions", s.id), availableTerritories: { data: [{ type: "territories", id: TERRITORY }] } } } })).data);
     const pr = (await api.call("GET", `v1/subscriptions/${s.id}/prices?limit=5`)).data || [];
     await step(`${S.productId} price $${S.price}`, pr.length ? pr : null, async () => {
       const pp = await pricePoint(api, `v1/subscriptions/${s.id}/pricePoints?filter[territory]=${TERRITORY}&limit=200`, S.price);
       return (await api.call("POST", "v1/subscriptionPrices", { data: { type: "subscriptionPrices", attributes: { startDate: null, preserveCurrentPrice: false }, relationships: { subscription: rel("subscriptions", s.id), territory: rel("territories", TERRITORY), subscriptionPricePoint: rel("subscriptionPricePoints", pp) } } })).data;
     });
-    const sa = (await get(api, `v1/subscriptions/${s.id}/subscriptionAvailability`)).data;
-    await step(`${S.productId} sold in the United States`, sa, async () => (await api.call("POST", "v1/subscriptionAvailabilities", { data: { type: "subscriptionAvailabilities", attributes: { availableInNewTerritories: false }, relationships: { subscription: rel("subscriptions", s.id), availableTerritories: { data: [{ type: "territories", id: TERRITORY }] } } } })).data);
     if (P.trial && S.period === "ONE_YEAR") {
       const io = (await api.call("GET", `v1/subscriptions/${s.id}/introductoryOffers?limit=5`)).data || [];
       await step(`${S.productId} free 1-week trial`, io.length ? io : null, async () => (await api.call("POST", "v1/subscriptionIntroductoryOffers", { data: { type: "subscriptionIntroductoryOffers", attributes: { duration: "ONE_WEEK", offerMode: "FREE_TRIAL", numberOfPeriods: 1, startDate: null, endDate: null }, relationships: { subscription: rel("subscriptions", s.id), territory: rel("territories", TERRITORY) } } })).data);
