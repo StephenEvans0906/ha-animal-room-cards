@@ -100,7 +100,10 @@
 .k-tab:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -4px; }
 .k-nav .k-badge { position: absolute; top: 6px; left: calc(50% + 8px); box-sizing: border-box; min-width: 18px; height: 18px; margin: 0; padding: 0 5px; border-radius: 9px;
   background: var(--k-late); color: #1a0703; font: 700 11px/18px var(--k-font-body); text-align: center; }
-.k-fab, button.k-fab { position: fixed; right: calc(var(--k-sp4) + var(--ir, 0px)); bottom: calc(var(--k-navbar) + var(--k-sp4) + var(--toastlift, 0px)); }`;
+.k-fab, button.k-fab { position: fixed; right: calc(var(--k-sp4) + var(--ir, 0px)); bottom: calc(var(--k-navbar) + var(--k-sp4) + var(--toastlift, 0px)); }
+/* the band behind + Log (APPKIT.fabband, drawn just before the button): opaque, from the tab bar up to + Log's top edge
+   and a gap, so at rest no row of the page sits under + Log; each page's end padding already clears it when scrolled */
+.k-fabband { position: fixed; left: var(--navw, 0px); right: 0; bottom: var(--k-navbar); height: calc(var(--k-fabh) + 2 * var(--k-sp4)); margin: 0; padding: 0; background: var(--k-bg); z-index: var(--k-bandz, 1); }`;
 
 
   // ---------- rows, groups, section headings, chips (step 6): Siphon's row (a 40px round icon, a title and a muted line,
@@ -304,6 +307,7 @@ button.k-stats { cursor: pointer; }
 /* (big text: a second row of tabs, never a row that scrolls sideways or a tab cut at the edge) */
 .k-tabs > button, .k-tabs > [role="tab"] { flex: 1 0 auto; position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: var(--k-tap); min-height: var(--k-tap); margin: 0; padding: 0 var(--k-sp3);
   border: 0; border-radius: 0; background: transparent; color: var(--k-muted); font: 600 15px/1.2 var(--k-font-body); white-space: nowrap; box-shadow: none; cursor: pointer; }
+.k-tabs, div.k-tabs { position: sticky; top: calc(var(--k-barh) + var(--k-it)); z-index: 5; background: var(--k-bg); } /* (they stay under the bar while the page scrolls, as Siphon's always did) */
 .k-tabs > [aria-selected="true"] { color: var(--k-accent); background: transparent; }
 .k-tabs > [aria-selected="true"]::after { content: ""; position: absolute; left: var(--k-sp3); right: var(--k-sp3); bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--k-accent); }
 .k-tabs > button:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -4px; }
@@ -515,9 +519,13 @@ button.k-stats { cursor: pointer; }
 
   // the detail page's hero: { av (photo / emoji / icon html), title, sub, status, lv: ok|warn|late, id (the title's id), tag }
   const hero = ({ av = "", title = "", sub = "", status = "", lv = "", id = "", tag = "h1", attrs = "" }) => `<div class="k-hero"><span class="k-hero-av" aria-hidden="true">${av}</span><div class="k-hero-main"><${tag} class="k-hero-t"${id ? ` id="${id}" tabindex="-1"` : ""}${attrs ? ` ${attrs}` : ""}>${title}</${tag}>${sub ? `<span class="k-hero-sub">${sub}</span>` : ""}${status ? `<span class="k-hero-st${lv ? ` ${lv}` : ""}"><i class="k-dot${lv ? ` ${lv}` : ""}"></i>${status}</span>` : ""}</div></div>`;
+  // the detail page's 2-up status tiles (as Siphon's tank page): [{ icon, label, value, sub, lv: ok|warn|late }], the text
+  // already escaped; the first four, each a label with its line icon, a big value in the due color and a small line
+  const tiles = (list) => { const L = (list || []).filter(Boolean).slice(0, 4); return L.length ? `<div class="k-tiles">${L.map((t) => `<div class="k-tile${t.lv ? ` ${t.lv}` : ""}"><div class="k-tile-l">${t.icon ? icon(t.icon, 18) : ""}${t.label}</div><div class="k-tile-v">${t.value}</div>${t.sub ? `<div class="k-tile-s">${t.sub}</div>` : ""}</div>`).join("")}</div>` : ""; };
   // an empty state: { pic (html: the app icon <img>, an emoji or a line icon), title, text, acts (buttons html), cls }
   const empty = ({ pic = "", title = "", text = "", acts = "", cls = "", tag = "h2", logo = false, after = "" }) => `<div class="k-empty${cls ? ` ${cls}` : ""}">${pic ? `<span class="k-empty-pic${logo ? " k-logo" : ""}" aria-hidden="true">${pic}</span>` : ""}<${tag} class="k-empty-t">${title}</${tag}>${text ? `<p class="k-empty-p">${text}</p>` : ""}${acts ? `<div class="k-empty-acts">${acts}</div>` : ""}${after}</div>`;
   // the + Log button's face: the plus line icon and the word
+  const fabband = `<div class="k-fabband" aria-hidden="true"></div>`;
   const fab = (word = "Log") => `${icon("plus", 24)}<span class="k-fab-l">${word}</span>`;
 
   // a header's buttons ("🔍", "➕ Animal", "🌱 Add", "⋯"...): round icon-only .k-hbtn (tonal on a main tab), the words kept
@@ -540,6 +548,6 @@ button.k-stats { cursor: pointer; }
     });
   }
 
-  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, hbtns, fitNav, hero, empty, ICONS: P };
+  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, fabband, hbtns, fitNav, hero, empty, tiles, ICONS: P };
   if (W.document) mount(W.document);
 })();

@@ -310,6 +310,8 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
   .xfab { padding: 0; width: 56px; } .xfab .xl { display: none; }
   #ov:has(input:focus, textarea:focus, select:focus) ~ .xfab, ha-card.app:has(input:focus, textarea:focus, select:focus) .xfab { display: none; }
 }
+.k-fabband { --k-bandz: 994; } .k-fabband.tpx { --k-bandz: 999; } /* (under + Log; a tank page's over the page) */
+#ov:has(input:focus, textarea:focus, select:focus) ~ .k-fabband, ha-card.app:has(input:focus, textarea:focus, select:focus) .k-fabband { display: none; } /* (with + Log, while typing) */
 .xfab.tpx { bottom: calc(max(var(--navh, 80px), var(--ib)) + 16px + var(--toastlift, 0px)); z-index: 999; } /* (above the tab bar, where + Log sits on every tab; over the page, under a sheet that comes after it) */
 .amenu.up { top: auto; bottom: calc(var(--navh, 80px) + 80px); right: max(16px, calc(var(--ir) + 16px)); }
 .overlay.apptab .mhbtns #moneybuy, .overlay.apptab .mhbtns #moneysale { display: none; } /* (Money's + Add opens them) */
@@ -456,6 +458,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tpage > .phthumb.k-hero-ph { width: auto; margin-bottom: var(--k-sp3); } .tpage > .phthumb.k-hero-ph img.phfg { max-height: none; }
 .tpage > .tpbar + .k-hero, .tpage > .tpbar + .k-hero-ph, .tpage > .tpbar + .k-hero-ph:empty + .k-hero { margin-top: var(--k-sp3); }
 .tpage > .k-pills, .tpage > .k-tabs { margin-left: 0; margin-right: 0; }
+.tpage > .k-tabs ~ .tpanel { padding-top: 0; } /* (the tabs' own 12px gap above the tiles, as Corkbark's and Leaflitter's) */
 .tpanel .quick { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: var(--sp3) -16px 0; padding: 0 16px 2px; scrollbar-width: none; }
 .tpanel .quick .qb { flex: none; white-space: nowrap; width: auto; }
 .tpanel .quick .qbt { white-space: nowrap; }
@@ -577,6 +580,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   ha-card.app:has(~ #ov > .tpage) > * { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; }
   ha-card.app:has(~ #ov > .tpage) .tcards, ha-card.app:has(~ #ov > .tpage) .trows { grid-template-columns: 1fr !important; }
   ha-card.app:has(~ #ov > .tpage) > .xfab { display: none; }
+  .k-fabband { display: none; } /* (a wide screen: + Log at the corner, no tab bar under it) */
   #ov:has(> .tpage) { left: calc(var(--navw, 0px) + clamp(300px, 32vw, 400px)) !important; border-left: 1px solid var(--a-line); }
   #ov > .tpage .phthumb.phfill.phhero img.phfg { max-height: min(40vh, 420px); }
 }
@@ -597,7 +601,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     ? `<div class="appbar"><span style="flex:1"></span>${actions}</div><div class="lt">${date ? `<div class="d">${esc(date)}</div>` : ""}<h1 id="apptitle" tabindex="-1">${esc(title)}</h1></div>`
     : `<div class="appbar"><h1 id="apptitle" tabindex="-1">${esc(title)}</h1>${actions}</div>`;
   // the one main button (the same place on every page): an icon and its word; it shrinks to the icon while scrolling down
-  const xfab = (id, icon, word, label, cls = "", extra = "") => `<button class="xfab k-fab ${cls}" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon, 24)}<span class="xl" aria-hidden="true">${esc(word)}</span></button>`;
+  const xfab = (id, icon, word, label, cls = "", extra = "") => `${W.APPKIT && W.APPKIT.fabband ? W.APPKIT.fabband.replace('class="k-fabband"', `class="k-fabband${cls ? ` ${cls}` : ""}"`) : ""}<button class="xfab k-fab ${cls}" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon, 24)}<span class="xl" aria-hidden="true">${esc(word)}</span></button>`;
   const ib = (id, icon, label, extra = "") => `<button class="ib" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon)}</button>`;
   // an overflow menu: items [{id, icon, label, attrs, danger}], with an invisible backdrop that closes it
   const menu = (items) => `<button class="amenu-back" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu" id="amenu" role="menu">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="${x.danger ? "danger" : ""}">${ic(x.icon, 22)}<span>${esc(x.label)}</span></button>`).join("")}</div>`;

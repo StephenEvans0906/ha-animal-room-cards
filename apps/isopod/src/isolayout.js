@@ -174,7 +174,9 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 .modal.k-detail > .k-sheet-head.k-dhead { padding-right: var(--k-sp2); } .modal.k-detail > .k-dhead .k-sheet-title { line-height: 1.2; } /* (the same bar as Siphon's tank page and Corkbark's animal: the last button 8px from the edge, the title's line 1.2) */
 .overlay.k-dpage > .modal.k-detail { flex: none !important; height: auto !important; max-height: none !important; min-height: 100%; box-sizing: border-box; } /* (it grows with its content, so its end padding counts) */
 .overlay.k-dpage > .modal.k-detail { padding-bottom: max(88px, calc(var(--k-toastclear, 0px) - var(--k-navbar, 88px))) !important; } /* (its end clears the floating + Log: 16 + 56 + 16) */
-.iso-fab.k-dfab { z-index: 51; } /* (over the colony's page, which sits over the list) */
+.modal.k-detail > .k-tabs { margin-top: var(--k-sp1); } /* (a flex column doesn't collapse the pills' and tabs' margins: the same gap as the other two apps) */
+.iso-fab.k-dfab { z-index: 52; } .k-fabband { --k-bandz: 20; } .k-fabband.k-dband { --k-bandz: 51; } /* (+ Log's band: under it, over the list; a colony page's over the page) */
+.k-group > .kv.k-intile[hidden], .k-dpanel[hidden] { display: none !important; } /* (a Status row a tile shows; a tab not picked) */ /* (over the colony's page, which sits over the list) */
 .modal.k-full { display: flex; flex-direction: column; } .modal.k-full > * { flex: none; } .modal.k-full > .k-sheet-foot { margin-top: auto; } /* (a short form's Cancel / Add still at the bottom) */
 .k-sheet-foot > button.primary { flex: 1 1 0; } .k-sheet-foot > button.primary:not(.alt) { flex: 1.4 1 0; }
 .modal input, .modal select, .modal textarea { min-height: 48px; font-size: 16px; max-width: 100%; box-sizing: border-box; }
@@ -352,7 +354,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     }
     return bar(card, "Colonies", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="addbtn" aria-label="Add A Colony">🌱<span class="ibt"> Add</span></button>` : ""}<button class="ib" data-isotool="tools" aria-label="Colony Tools">⋯</button>`, true)
       + `<div class="iso-wrap">${body}${card._archivedHtml(c.archived.map((x) => ({ key: x.summary, name: x.summary })))}</div>`
-      + (c.live.length && !s.open && !s.modal && !s.isoTool ? `<button class="iso-fab k-fab" id="isofab" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "＋ Log"}</button>` : "");
+      + (c.live.length && !s.open && !s.modal && !s.isoTool ? `${W.APPKIT && W.APPKIT.fabband ? W.APPKIT.fabband : ""}<button class="iso-fab k-fab" id="isofab" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "＋ Log"}</button>` : "");
   }
 
   function today(card, c) {
@@ -531,7 +533,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     if (s.isoLbl && (s.open || s.modal)) s.isoLbl = null;
     // + Log on a colony's page too (the approved draft, as Siphon's tank and Corkbark's animal): it goes to the page's own Log form
     const ob = s.open && !s.modal && !s.editing && !s.isoTool && K() ? c.live.find((b) => b.summary === s.open) : null;
-    const dfab = ob ? `<button class="iso-fab k-fab k-dfab" id="isodfab" aria-label="Log Something For ${esc(ob.summary)}">${K().fab("Log")}</button>` : "";
+    const dfab = ob ? `${K().fabband.replace('class="k-fabband"', 'class="k-fabband k-dband"')}<button class="iso-fab k-fab k-dfab" id="isodfab" aria-label="Log Something For ${esc(ob.summary)}">${K().fab("Log")}</button>` : "";
     return `<div class="iso-app" data-page="${t}">${html}</div>${nav(card, c)}${sheet}${tool}${chart}${lbl}${dfab}`;
   }
 
@@ -608,7 +610,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     }
     const openSheet = () => { s.isoSheet = true; card._render(); setTimeout(() => r.getElementById("isosheett")?.focus(), 30); };
     ["isofab", "isofab2", "isofab3"].forEach((id) => r.getElementById(id)?.addEventListener("click", openSheet));
-    r.getElementById("isodfab")?.addEventListener("click", () => { const ev = r.querySelector("#ov #ev"); if (!ev) return; try { ev.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { ev.scrollIntoView(); } ev.focus({ preventScroll: true }); });
+    r.getElementById("isodfab")?.addEventListener("click", () => { const m = r.querySelector("#ov > .modal.k-detail"); if (m) kitTab(m, s, "log"); const ev = r.querySelector("#ov #ev"); if (!ev) return; try { ev.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { ev.scrollIntoView(); } ev.focus({ preventScroll: true }); });
     const closeSheet = () => { s.isoSheet = false; card._render(); };
     r.getElementById("isosheetx")?.addEventListener("click", closeSheet);
     r.getElementById("isosheetov")?.addEventListener("click", (e) => { if (e.target.id === "isosheetov") closeSheet(); });
@@ -742,7 +744,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const ph = m.querySelector(".phthumb.phbanner");
     if (h) h.after(hEl); else m.prepend(hEl);
     if (ph) { ph.classList.add("k-hero-ph"); hEl.before(ph); }
-    m.querySelectorAll(":scope > .quick").forEach((q) => { q.classList.add("k-pills"); q.setAttribute("role", "group"); q.setAttribute("aria-label", "Log Something"); q.querySelectorAll(":scope > button").forEach((bt) => { bt.classList.add("k-pill"); pillIcon(Kt, bt); }); hEl.after(q); });
+    m.querySelectorAll(":scope > .quick").forEach((q) => { q.classList.add("k-pills"); q.setAttribute("role", "group"); q.setAttribute("aria-label", "Log Something"); q.querySelectorAll(":scope > button").forEach((bt) => { bt.classList.add("k-pill"); bt.classList.remove("on"); pillIcon(Kt, bt); }); hEl.after(q); });
     m.querySelectorAll(".sect").forEach((e) => { if (!e.closest(".k-group")) e.classList.add("k-sect"); });
     // (each run of key / value rows: one kit group)
     m.querySelectorAll(".kv").forEach((kv) => {
@@ -753,6 +755,66 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     });
     const foot = m.querySelector(":scope > .foot");
     if (foot) { foot.classList.add("k-dfoot"); foot.querySelectorAll(":scope > button").forEach((bt) => bt.classList.add("k-btn", "sec")); }
+    kitTiles(Kt, m, b);
+    kitTabs(card, s, m);
+  }
+  // the colony page's status tiles (the kit's .k-tiles, as Siphon's tank page and Corkbark's animal page): Misted + Fed,
+  // Protein, Calcium (springtails: Litter / Substrate) and Count, read from the card's own Status rows, which stay in the
+  // page hidden (the facts they show) above the rest of the rows
+  const TILE_IC = { "Misted + Fed": "drop", Protein: "food", Calcium: "bone", "Litter / Substrate": "leaf", Count: "isopod" };
+  function kitTiles(Kt, m, b) {
+    if (m.querySelector(":scope > .k-tiles")) return;
+    const g = m.querySelector(".k-group"); if (!g || !Kt.tiles) return;
+    const rows = [...g.querySelectorAll(":scope > .kv")], by = {};
+    rows.forEach((kv) => { const k = kv.firstElementChild && kv.firstElementChild.textContent.trim(); if (k && TILE_IC[k] && !by[k]) by[k] = kv; });
+    const spring = b && (b._d || {}).kind === "springtail";
+    const keys = (spring ? ["Misted + Fed", "Litter / Substrate", "Count"] : ["Misted + Fed", "Protein", "Calcium", "Count"]).filter((k) => by[k]);
+    if (keys.length < 2) return;
+    const list = keys.map((k) => {
+      const v = by[k].children[1], big = v && v.querySelector(".duebig"), sm = v && v.querySelector(".muted"), mancae = rows.find((r) => /^Mancae Seen$/.test((r.firstElementChild || {}).textContent || ""));
+      let val = (big ? big.textContent : v ? v.textContent : "").trim(), lv = big ? (big.classList.contains("neg") ? "late" : big.classList.contains("bad") ? "warn" : "") : "";
+      if (/^✅\s*/.test(val)) { val = val.replace(/^✅\s*/, ""); lv = "ok"; }
+      val = val.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, "") || val;
+      const sub = sm ? sm.textContent.trim() : k === "Count" && mancae ? `Mancae Seen ${mancae.children[1].textContent.trim()}` : "";
+      by[k].hidden = true; by[k].classList.add("k-intile"); g.appendChild(by[k]); // (to the end: the first row shown starts the group, no line above it)
+      return { icon: TILE_IC[k], label: esc(k), value: esc(val), sub: esc(sub), lv };
+    });
+    const box = document.createElement("div"); box.innerHTML = Kt.tiles(list);
+    const head = g.previousElementSibling && g.previousElementSibling.classList.contains("sect") ? g.previousElementSibling : g;
+    head.before(box.firstElementChild);
+  }
+  // the colony page's underline tabs (the kit's .k-tabs, as Siphon's and Corkbark's): the card's sections, all kept, each
+  // under one tab by its heading; the tab is remembered while the colony is open (s.isoDtab), + Log opens Log
+  const DTABS = [["overview", "Overview"], ["growth", "Growth"], ["log", "Log"], ["photos", "Photos"], ["details", "Details"]];
+  const SECT_TAB = { Status: "overview", "Weekly Tending": "overview", "Colony Size": "growth", "Photo Timeline": "photos", "Log Something": "log", Recent: "log", "Species Guide": "details", "Care Card": "details" };
+  function kitTabs(card, s, m) {
+    if (s.isoDtabFor !== s.open) { s.isoDtabFor = s.open; s.isoDtab = "overview"; }
+    if (m.querySelector(":scope > .k-tabs")) return;
+    const after = m.querySelector(":scope > .k-pills") || m.querySelector(":scope > .k-hero"); if (!after) return;
+    const panels = {}, mk = (k) => { const p = document.createElement("div"); p.className = "k-dpanel"; p.setAttribute("role", "tabpanel"); p.id = `kdp-${k}`; p.setAttribute("aria-labelledby", `kdt-${k}`); p.dataset.kdp = k; return (panels[k] = p); };
+    DTABS.forEach(([k]) => mk(k));
+    let cur = "overview";
+    for (const el of [...m.children]) {
+      if (el === after || el.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING) continue; // (the bar, hero and pills stay above the tabs)
+      if (el.tagName === "STYLE") continue;
+      if (el.classList.contains("sect")) { const t = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim() || el.textContent.trim(); const hit = Object.keys(SECT_TAB).find((h) => t.startsWith(h)); cur = hit ? SECT_TAB[hit] : "overview"; }
+      if (el.tagName === "DETAILS" || el.classList.contains("foot")) cur = "details";
+      panels[cur].appendChild(el);
+    }
+    const used = DTABS.filter(([k]) => panels[k].children.length);
+    if (!used.some(([k]) => k === s.isoDtab)) s.isoDtab = "overview";
+    const bar = document.createElement("div"); bar.className = "k-tabs"; bar.setAttribute("role", "tablist"); bar.setAttribute("aria-label", "Colony Sections");
+    bar.innerHTML = used.map(([k, t]) => `<button type="button" role="tab" id="kdt-${k}" data-kdtab="${k}" aria-controls="kdp-${k}" aria-selected="${k === s.isoDtab}" tabindex="${k === s.isoDtab ? 0 : -1}">${t}</button>`).join("");
+    after.after(bar);
+    let at = bar; used.forEach(([k]) => { const p = panels[k]; p.hidden = k !== s.isoDtab; at.after(p); at = p; });
+    const det = panels.details.querySelector("details"); if (det) det.open = true; // (under its own tab, Details & Notes shows open)
+    bar.addEventListener("click", (e) => { const t = e.target.closest("[data-kdtab]"); if (t) kitTab(m, s, t.dataset.kdtab); });
+    bar.addEventListener("keydown", (e) => { if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return; const bs = [...bar.children], i = bs.findIndex((x) => x.dataset.kdtab === s.isoDtab), n = bs[(i + (e.key === "ArrowRight" ? 1 : bs.length - 1)) % bs.length]; kitTab(m, s, n.dataset.kdtab); n.focus(); e.preventDefault(); });
+  }
+  function kitTab(m, s, k) {
+    s.isoDtab = k;
+    m.querySelectorAll(":scope > .k-tabs > [data-kdtab]").forEach((b) => { const on = b.dataset.kdtab === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+    m.querySelectorAll(":scope > .k-dpanel").forEach((p) => { p.hidden = p.dataset.kdp !== k; });
   }
   // an entry edited in the Log tab (not in a popup, so the card's own check doesn't see it): leaving it says so if anything typed is dropped
   function editTyped(card) {

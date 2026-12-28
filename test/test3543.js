@@ -42,11 +42,16 @@ const assert = require("assert");
     // Leaflitter
     h = await R.open(b, "leaflitter", { photos: false });
     await h.click(O.OPEN.leaflitter, 900);
-    const inert = await h.page.evaluate(() => { const r = document.querySelector("isopod-room-card").shadowRoot; return { list: !!r.querySelector(".iso-app").inert, nav: !!r.querySelector(".k-nav").closest("[inert]"), fab: !!r.querySelector(".k-dfab").closest("[inert]") }; });
-    assert.deepStrictEqual(inert, { list: true, nav: false, fab: false }, "leaflitter: the list behind the colony page is inert, the bar and + Log aren't");
+    const inert = await h.page.evaluate(() => { const r = document.querySelector("isopod-room-card").shadowRoot; return { list: !!r.querySelector(".iso-app").inert, nav: !!r.querySelector(".k-nav").closest("[inert]"), fab: !!r.querySelector(".k-dfab").closest("[inert]"), band: !!r.querySelector(".k-dband").closest("[inert]") }; });
+    assert.deepStrictEqual(inert, { list: true, nav: false, fab: false, band: false }, "leaflitter: the list behind the colony page is inert, the bar, + Log and its band aren't (an inert band would let taps through to rows it hides)");
     await fab(h); await h.wait(900);
     const foc = await h.page.evaluate(() => { const r = document.querySelector("isopod-room-card").shadowRoot, a = r.activeElement; const e = r.getElementById("ev").getBoundingClientRect(); return { id: a && a.id, inView: e.top >= 0 && e.bottom <= innerHeight }; });
     assert.ok(foc.id === "ev" && foc.inView, `leaflitter: + Log takes you to the colony's Log form (${JSON.stringify(foc)})`);
+    assert.strictEqual(await h.page.evaluate(() => document.querySelector("isopod-room-card").shadowRoot.querySelector(".k-tabs [aria-selected=true]").dataset.kdtab), "log", "leaflitter: on its Log tab");
+    await h.page.evaluate(() => document.querySelector("isopod-room-card").shadowRoot.querySelector("[data-kdtab=details]").click()); await h.wait(300);
+    const det = await h.page.evaluate(() => { const r = document.querySelector("isopod-room-card").shadowRoot; return { foot: !!r.querySelector("#kdp-details .foot") && !r.getElementById("kdp-details").hidden, logHidden: r.getElementById("kdp-log").hidden }; });
+    assert.deepStrictEqual(det, { foot: true, logHidden: true }, "leaflitter: Details shows the colony's footer, the Log tab hides");
+    await h.wait(700); // (a bar tap within 600 ms of a tap in the page is the same double tap: isolayout.js TAP_THROUGH_MS)
     await h.tab("today");
     assert.ok(!(await h.page.evaluate(() => document.querySelector("isopod-room-card")._state.open)), "leaflitter: a tab tapped under the colony page closes it");
     assert.deepStrictEqual(h.errors, [], "leaflitter: no page errors"); await h.close();

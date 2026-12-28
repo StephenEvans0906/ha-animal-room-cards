@@ -435,7 +435,7 @@
     else body = wrap(m.active.filter((a) => ui.group === "all" || a.group === ui.group).map(item).join(""));
     // (with the shared kit: the stat strip, the chips, then Your Animals with the List / Photo Cards switch)
     const head = K ? `<div class="k-listhead"><h2 class="k-sect">Your Animals</h2>${K.viewSwitch(view, "Show Animals As").replace(/data-kview=/g, 'data-act="kview" data-kview=')}</div>` : "";
-    return appbar(CFG.appName, acts, false, logo) + `<main>${samplesBar()}${summary}${firstHint()}${chips}${head}${body}${arch}</main><button type="button" class="fab k-fab" data-act="log" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "✏️ Log"}</button>`;
+    return appbar(CFG.appName, acts, false, logo) + `<main>${samplesBar()}${summary}${firstHint()}${chips}${head}${body}${arch}</main>${W.APPKIT && W.APPKIT.fabband ? W.APPKIT.fabband : ""}<button type="button" class="fab k-fab" data-act="log" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "✏️ Log"}</button>`;
   }
   function todayScreen() {
     const m = model;
@@ -675,6 +675,26 @@
   function backupScreen() {
     return appbar("Backup & Restore", "", true) + `<main><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Save A Backup</div><p class="muted small">One file with every animal, log entry, freezer count and photo. Keep it somewhere safe, such as Google Drive or email.</p>${photoSizeLine()}<button type="button" class="k-btn pri btn acc wide" data-act="export">⬇️ Save Backup File</button></div><div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Spreadsheets</div><p class="muted small">CSV files that open in Google Sheets, Excel or Numbers. For reading only: restore needs the backup file.</p><div class="chips"><button type="button" class="qb" data-act="csv" data-v="animals">📄 Animals</button><button type="button" class="qb" data-act="csv" data-v="log">📄 Log</button><button type="button" class="qb" data-act="csv" data-v="money">📄 Money</button></div></div>${IM() ? `<div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Add From A File</div><p class="muted small">Another app's spreadsheet (animals, feeds, sheds, weights), a temperature and humidity sensor's CSV, or Hand-Over Records from another keeper. Adds to what's here: nothing is replaced.</p><button type="button" class="k-btn sec btn wide" data-act="addfile">📥 Import A Spreadsheet Or Records</button></div>` : ""}<div class="card"><div class="sect" role="heading" aria-level="2" style="margin-top:0">Restore</div><p class="muted small">Replaces everything on this phone with the backup's content.</p><button type="button" class="k-btn sec btn wide" data-act="import">📂 Restore From A File</button></div></main>`;
   }
+  // the animal page's status tiles (the shared kit's .k-tiles, as Siphon's tank page): feeding, then shed, weight, temps,
+  // humidity, the next care item and the next gear, the first four that apply; row: the fact row a tile replaces
+  function kitTiles(a) {
+    const T = model.today, L = { ok: "ok", due: "warn", late: "late" };
+    const inD = (d) => { const n = M.daysBetween(T, d); return n <= 0 ? (n === 0 ? "Due Today" : `${-n}d Late`) : n === 1 ? "Tomorrow" : `In ${n}d`; };
+    const out = [];
+    if (a.feedMode !== "none") {
+      const lf = a.lastFeed, v = a.status === "due" ? "Due Today" : a.status === "late" && a.due ? `${M.daysBetween(a.due, T)}d Late` : a.status === "ok" && a.due ? inD(a.due) : a.status === "blue" ? "In Blue" : a.status === "brum" ? "Paused" : lf ? M.ago(lf.d.date, T) : "Not Yet";
+      out.push({ icon: "food", label: "Feeding", value: esc(v), sub: esc(lf ? `Last ${M.ago(lf.d.date, T)}${lf.d.prey ? ` · ${lf.d.prey}` : ""}` : "No Feeds Logged Yet"), lv: L[a.status] || "", row: "Last Fed" });
+    }
+    if (hasShed(a)) out.push({ icon: "shed", label: "Last Shed", value: esc(a.lastShed ? M.ago(a.lastShed.d.date, T) : "Not Yet"), sub: esc(a.status === "blue" ? "In Blue Now" : a.shedAvg ? `Every ~${a.shedAvg} Days` : a.lastShed ? M.QUALITY[a.lastShed.d.quality] || "" : "Log One To Start"), row: "Last Shed" });
+    if (a.trackWeight) out.push({ icon: "scale", label: "Weight", value: esc(a.lastW ? `${M.fmtG(a.lastW.g)} g` : "Not Yet"), sub: esc(a.lastW ? `${M.g2oz(a.lastW.g)} oz · ${M.ago(a.lastW.date, T)}` : "Not Weighed Yet"), lv: a.growth && a.growth.word === "Down" ? "warn" : "", row: "Weight" });
+    const tt = a.targets.find((t) => /temp/i.test(t.label)) || a.targets[0];
+    if (tt) out.push({ icon: /humid|rh/i.test(tt.label) ? "drop" : "thermo", label: esc(tt.label), value: esc(fmtRange(tt)), sub: esc(a.lastReading ? `Last ${readingText(a.lastReading)}` : "No Reading Yet"), row: tt.label });
+    const c = a.careDue.slice().sort((x, y) => (x.due < y.due ? -1 : 1))[0];
+    if (c) out.push({ icon: "mist", label: esc(c.name), value: esc(inD(c.due)), sub: esc(c.last ? `${c.done} ${M.ago(c.last, T)}` : "Never Logged"), lv: c.isDue ? (c.late > 0 ? "late" : "warn") : "" });
+    const g = a.gearList.filter((x) => x.due).sort((x, y) => (x.due < y.due ? -1 : 1))[0];
+    if (g) out.push({ icon: "wrench", label: "Gear", value: esc(inD(g.due)), sub: esc(g.name), lv: g.isDue ? (g.late > 0 ? "late" : "warn") : "" });
+    return out.slice(0, 4);
+  }
   function animalPage() {
     const a = model.byId[ui.animal];
     if (!a) { ui.animal = null; return null; }
@@ -707,7 +727,10 @@
       a.targets.forEach((t) => kv.push([t.label, fmtRange(t)]));
       if (a.lastReading) kv.push(["Last Reading", `${readingText(a.lastReading)} · ${M.ago(a.lastReading.date, model.today)}`]);
       else if (a.targets.length) kv.push(["Last Reading", "None Yet"]);
+      // (with the shared app kit: Siphon's 2-up status tiles first, the facts they show left out of the rows under them)
+      if (K) { const tl = kitTiles(a), shown = new Set(tl.map((t) => t.row).filter(Boolean)); body += K.tiles(tl); for (let i = kv.length - 1; i >= 0; i--) if (shown.has(kv[i][0])) kv.splice(i, 1); }
       body += arrivalCard(a);
+      if (K && kv.length) body += `<div class="sect" role="heading" aria-level="2">Enclosure</div>`; // (a heading over the facts, as Siphon's and Leaflitter's)
       body += `<div class="card"><div class="kv">${kv.map(([k, v, note]) => `<span>${esc(k)}</span><span>${esc(v)}${note ? ` <span class="muted small mdlands">· ${esc(note)}</span>` : ""}</span>`).join("")}</div></div>`;
       body += brumHtml(a);
       if (a.course) body += `<div class="trow s-${a.course.dosed ? "ok" : "due"}"><div class="tt"><div class="tn">💊 ${esc(a.course.what)}${a.course.doseMl ? ` · ${a.course.doseMl} mL` : ""}</div><div class="tx">Day ${a.course.day} Of ${a.course.days} · ${a.course.dosed ? "Dose Given Today" : "Dose Due Today"} · ${a.course.done} ${a.course.done === 1 ? "Dose" : "Doses"} So Far</div></div>${a.course.dosed || a.archived ? "" : `<div class="tdo"><button type="button" class="qb acc" data-act="dosegiven" data-id="${esc(a.id)}">Dose Given</button></div>`}</div>`;
@@ -740,7 +763,7 @@
     if (K) body = body.replace(/class="sect"/g, 'class="sect k-sect"');
     return `<div class="apage">${appbar(a.name, (RS() ? `<button type="button" class="tbtn icon" data-act="sharea" data-id="${esc(a.id)}" aria-label="Share ${esc(a.name)}">${W.APPKIT ? "📤" : "📸"}</button>` : "") + (a.archived ? "" : `<button type="button" class="tbtn" data-act="editanimal" data-id="${esc(a.id)}" aria-label="Edit ${esc(a.name)}">✏️</button>`), true)}<main>${K ? (() => { const lv = { ok: "ok", warn: "warn", late: "late" }[statusCls(a)] || "", sub = [a.species, a.morph, a.sex].filter(Boolean).join(" · ");
       return `${photos[a.id] ? `<div class="hero k-hero-ph">${photoHtml(a, true)}</div>` : ""}<div class="k-hero"><span class="k-hero-av" aria-hidden="true">${emoji(a)}</span><div class="k-hero-main"><div class="k-hero-t" aria-hidden="true">${esc(a.name)}</div>${sub ? `<span class="k-hero-sub">${esc(sub)}</span>` : ""}<div class="status ${statusCls(a)} k-hero-st${lv ? ` ${lv}` : ""}"><i class="k-dot${lv ? ` ${lv}` : ""}"></i>${esc(a.archived ? "Archived" : a.statusText)}</div></div></div>`; })()
-      : photos[a.id] ? `<div class="hero">${photoHtml(a, true)}</div>` : `<div class="hero nophoto"><span class="noph" aria-hidden="true">${emoji(a)}</span>${a.archived ? "" : `<button type="button" class="k-btn sec btn" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`}</div>`}${K ? "" : `<div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}`}${forSaleOf(a) ? `<button type="button" class="link fsline" data-act="forsale" data-id="${esc(a.id)}">🏷️ For Sale${forSaleOf(a).price != null ? `: ${esc(M.money(forSaleOf(a).price))}` : ""}</button>` : ""}${quick}${tabs}${body}</main>${K && !a.archived ? `<button type="button" class="fab k-fab" data-act="log" data-id="${esc(a.id)}" data-kind="more" aria-label="Log Something For ${esc(a.name)}">${K.fab("Log")}</button>` : ""}</div>`; // (+ Log on the animal page too, as the approved draft and Siphon's tank page have it: the Log sheet for this animal)
+      : photos[a.id] ? `<div class="hero">${photoHtml(a, true)}</div>` : `<div class="hero nophoto"><span class="noph" aria-hidden="true">${emoji(a)}</span>${a.archived ? "" : `<button type="button" class="k-btn sec btn" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`}</div>`}${K ? "" : `<div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}`}${forSaleOf(a) ? `<button type="button" class="link fsline" data-act="forsale" data-id="${esc(a.id)}">🏷️ For Sale${forSaleOf(a).price != null ? `: ${esc(M.money(forSaleOf(a).price))}` : ""}</button>` : ""}${quick}${tabs}${body}</main>${K && !a.archived ? `${K.fabband || ""}<button type="button" class="fab k-fab" data-act="log" data-id="${esc(a.id)}" data-kind="more" aria-label="Log Something For ${esc(a.name)}">${K.fab("Log")}</button>` : ""}</div>`; // (+ Log on the animal page too, as the approved draft and Siphon's tank page have it: the Log sheet for this animal)
   }
   // New Arrival Checklist on the animal page: the offer (Start Checklist / Dismiss), the steps, or one Done line.
   // A record it can't read never breaks the page: the card is left out.

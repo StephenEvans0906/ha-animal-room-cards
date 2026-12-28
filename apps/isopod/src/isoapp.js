@@ -766,7 +766,7 @@
       if (dlg) {
         if (!wasOpen) { const ae = sr.activeElement; opener = ae && !dlg.contains(ae) ? keyOf(ae) : opener; }
         // (a colony's page keeps the tab bar and its + Log usable under it, as the other two apps' detail pages do)
-        const page = !!dlg.closest(".k-dpage"), keep = (el) => page && el.matches && el.matches(".k-nav, .k-dfab");
+        const page = !!dlg.closest(".k-dpage"), keep = (el) => page && el.matches && el.matches(".k-nav, .k-dfab, .k-dband");
         for (let n = dlg; n && n.parentNode; n = n.parentNode) { for (const sib of n.parentNode.children || []) if (sib !== n && sib.tagName !== "STYLE" && !keep(sib)) { sib.inert = true; marked.add(sib); } if (n.parentNode === sr) break; }
         if (!wasOpen && !dlg.contains(sr.activeElement)) { const t = dlg.querySelector('[tabindex="-1"], h2, button'); if (t && t.focus) try { t.focus({ preventScroll: true }); } catch (e) { /* nothing */ } }
       } else if (wasOpen) {

@@ -1,7 +1,7 @@
 // Shared by test3540-test3544 (kit polish): finds content that sits under the floating parts of a screen (+ Log, the tab
 // bar, the toast) in Siphon, Corkbark and Leaflitter, booted with test/kit-rig.js. Not a test itself.
 //   const O = require("./overlap-rig"); const bad = await O.under(h); // [] when nothing sits under them
-// under(h, { end }): every visible leaf of the screen's content (text, buttons, fields, pictures) on the page in front
+// under(h, { end }): with end: false, the page as it rests (scrolled to the top). Every visible leaf of the screen's content (text, buttons, fields, pictures) on the page in front
 // (the open detail page, else the tab's page), clipped by its scroll boxes; with end (the default) every scroll box is
 // first scrolled to its end, where the page's bottom padding must clear + Log and the tab bar.
 const ROOTS = {
@@ -23,9 +23,15 @@ async function under(h, { end = true, toast = false } = {}) {
     const floats = [];
     const fab = deep(".k-fab").filter(vis).filter((e) => !e.closest("[inert]") || e.id === "appfab" && false).pop();
     if (fab) floats.push(["+ Log", fab]);
-    const nav = deep(".k-nav").filter(vis).pop(); if (nav && getComputedStyle(nav).visibility !== "hidden") floats.push(["tab bar", nav]);
+    // (at rest the page runs on behind the opaque tab bar as any list does; at its end it must clear it)
+    const nav = deep(".k-nav").filter(vis).pop(); if (end && nav && getComputedStyle(nav).visibility !== "hidden") floats.push(["tab bar", nav]);
     if (toast) { const t = deep(".k-toast").filter(vis).pop(); if (t) floats.push(["toast", t]); }
     const R = (e) => e.getBoundingClientRect();
+    // + Log's band (APPKIT.fabband): opaque and on top of the page, so what's behind it can't be seen (checked at its left
+    // edge, where + Log isn't)
+    const deepAt = (x, y) => { let el = document.elementFromPoint(x, y); while (el && el.shadowRoot) { const n = el.shadowRoot.elementFromPoint(x, y); if (!n || n === el) break; el = n; } return el; };
+    const band = deep(".k-fabband").filter(vis).filter((e) => { const r = R(e); const t = deepAt(r.left + 4, r.top + r.height / 2); return t === e; }).map(R).pop() || null;
+    const behindBand = (x0, y0, x1, y1) => band && x0 >= band.left - 1 && x1 <= band.right + 1 && y0 >= band.top - 1 && y1 <= band.bottom + 1;
     const clip = (e) => { let r = R(e), x0 = r.left, y0 = r.top, x1 = r.right, y1 = r.bottom; let p = e.parentElement || (e.getRootNode().host);
       while (p && p !== document.documentElement) { const c = getComputedStyle(p); if (c.overflowX !== "visible" || c.overflowY !== "visible") { const q = R(p); x0 = Math.max(x0, q.left); y0 = Math.max(y0, q.top); x1 = Math.min(x1, q.right); y1 = Math.min(y1, q.bottom); } if (c.position === "fixed") break; p = p.parentElement || (p.getRootNode && p.getRootNode().host) || null; }
       return { x0, y0, x1: Math.min(x1, innerWidth), y1: Math.min(y1, innerHeight) }; };
@@ -36,7 +42,7 @@ async function under(h, { end = true, toast = false } = {}) {
       if (e.tagName.toLowerCase() === "svg" && e.closest("button")) continue;
       const c = clip(e); if (c.x1 - c.x0 < 2 || c.y1 - c.y0 < 2) continue;
       for (const [name, f] of floats) { if (f.contains(e)) continue; const q = R(f); const ix = Math.min(c.x1, q.right) - Math.max(c.x0, q.left), iy = Math.min(c.y1, q.bottom) - Math.max(c.y0, q.top);
-        if (ix > 1 && iy > 1) out.push(`${(e.textContent || e.getAttribute("aria-label") || e.tagName).trim().replace(/\s+/g, " ").slice(0, 40) || e.tagName} (${e.tagName.toLowerCase()}.${String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).slice(0, 30)}) under ${name}`); }
+        if (ix > 1 && iy > 1 && !behindBand(Math.max(c.x0, q.left), Math.max(c.y0, q.top), Math.min(c.x1, q.right), Math.min(c.y1, q.bottom))) out.push(`${(e.textContent || e.getAttribute("aria-label") || e.tagName).trim().replace(/\s+/g, " ").slice(0, 40) || e.tagName} (${e.tagName.toLowerCase()}.${String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).slice(0, 30)}) under ${name}`); }
     }
     return [...new Set(out)];
   }, [ROOTS[h.app], end, toast]);

@@ -219,7 +219,7 @@
   #probaddr { text-align: center; margin-top: 8px; overflow-wrap: anywhere; }
   /* ---- Redesign B (layout "app", cards/applayout.js): bottom bar, More, snackbar. body.app only. ---- */
   /* the shared app kit's palette (apps/shared/appkit.js; the card's shadow root inherits it) */
-  body.app { --k-bg: #0a181e; --k-surface: #10232a; --k-surface-2: #163038; --k-surface-3: #1d3b45; --k-line: rgba(147,174,181,.16); --k-ink: #e8eef0; --k-muted: #a3bbc1; --k-accent: #5fe0d0; --k-on-accent: #03272b; --k-accent-soft: rgba(95,224,208,.16); --k-title: #e8eef0; --k-warn: #f2b14c; --k-late: #ff8a7a; --k-ok: #5fd39b; --k-font-display: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; --k-display-weight: 600; }
+  body.app { --k-bg: #0a181e; --k-surface: #10232a; --k-surface-2: #163038; --k-surface-3: #1d3b45; --k-line: rgba(147,174,181,.16); --k-ink: #e8eef0; --k-muted: #a3bbc1; --k-accent: #5fe0d0; --k-on-accent: #03272b; --k-accent-soft: rgba(95,224,208,.16); --k-title: var(--k-accent); --k-warn: #f2b14c; --k-late: #ff8a7a; --k-ok: #5fd39b; --k-font-display: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; --k-display-weight: 600; }
   /* the kit's + Log and toast sit above the bar's measured height (app.js navFit: --navh, 0 when it is a rail) */
   body.app { --k-navbar: max(var(--navh, 64px), var(--ib)); }
   body.app { --navh: 64px; --a-bg: #0a181e; --a-s1: #10232a; --a-s2: #163038; --a-tx: #e8eef0; --a-mu: #a3bbc1; --a-ac: #5fe0d0; --a-acc: rgba(95,224,208,.16); --a-on: #03272b; --a-line: rgba(147,174,181,.16); background: var(--a-bg); font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -298,7 +298,7 @@
   #morehome .mstudio { list-style: none; margin: 0; padding: 0; } #morehome li.mrow { box-sizing: border-box; }
   body.app #dataview #morehome h2.mgh { font-size: 14px; font-weight: 600; margin: 24px 4px 8px; color: var(--k-muted); }
   #morehome .msis img.c { width: 40px; height: 40px; border-radius: 12px; padding: 0; background: none; }
-  body.app { --k-sect: var(--k-muted); } /* Siphon's section headings: muted, as before */
+  body.app {  } /* Siphon's section headings: muted, as before */
   #morehome .soon { font-size: 12px; font-weight: 600; color: var(--a-mu); border: 1px solid var(--a-mu); border-radius: 8px; padding: 2px 8px; flex: none; }
   #morehome svg, #appnav svg, #moreback svg { display: block; }
   body.app #tips .sheet, body.app #prosheet .sheet, body.app #probsheet .sheet { background: var(--a-s1); border: 0; border-radius: 28px; }
