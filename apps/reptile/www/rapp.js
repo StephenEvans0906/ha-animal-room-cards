@@ -1417,7 +1417,7 @@
     // why the Pro sheet opened (D5): at the free limit, the count and what to do about it
     const proWhy = (s) => { const n = model.active.filter((a) => !a.sample).length; return s.why && !Gate.isPro() && n >= Gate.limit ? `<p class="warn" id="prowhy">You have ${n} active animals, and ${esc(CFG.appName)} Free keeps ${Gate.limit}. Archive one to ${s.why === "back" ? "bring this one back" : s.why === "hatch" ? "make room for hatchlings" : "add another"}, or get ${esc(CFG.proName)} for no limit.</p>` : ""; };
     if (s.kind === "pro" && billing) {
-      const st = billing.state, pr = st.prices || {}, save = billing.savings(), ios = build.store === "ios", store = ios ? "The App Store" : "Google Play";
+      const st = billing.state, pr = st.prices || {}, save = billing.savings(), ios = build.store === "ios", store = ios ? "the App Store" : "Google Play";
       const plan = (k, t, sub) => pr[k] ? `<button type="button" class="k-btn sec btn wide ${k === "yearly" ? "acc" : ""}" data-act="probuy" data-v="${k}" ${st.busy ? "disabled" : ""}>${t}: ${esc(pr[k].price)}${sub ? ` ${sub}` : ""}${k === "yearly" && pr[k].trial ? " · 7 Days Free" : ""}${k === "yearly" && save ? ` · Save ${save}%` : ""}</button>` : "";
       const plans = Gate.isPro() ? `<p class="ok"><b>⭐ ${esc(CFG.proName)} Is Unlocked. Thank You!</b></p>${st.sub ? `<p class="muted small">${st.sub.willCancel ? "Ends" : "Renews"} ${esc(String(st.sub.renews || "").slice(0, 10))}.</p><button type="button" class="k-btn sec btn wide" data-act="promanage">Manage Subscription</button>` : ""}`
         : billing.pending ? `<p class="warn">⏳ Purchase pending: it unlocks as soon as ${store} confirms the payment.</p>`

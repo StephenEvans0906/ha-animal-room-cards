@@ -84,6 +84,7 @@ main { max-width: 760px; margin: 0 auto; padding: 12px calc(16px + var(--ir)) ma
 .trow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 12px 14px; margin-bottom: 8px; border-radius: 14px; border: 1px solid var(--line); border-left: 4px solid var(--line); background: var(--card); }
 .trow.s-late { border-left-color: var(--late); } .trow.s-due { border-left-color: var(--warn); } .trow.s-warn { border-left-color: var(--warn); } .trow.s-soon { border-left-color: var(--blue); } .trow.s-ok { border-left-color: var(--ok); }
 .trow .tt { flex: 1 1 9rem; min-width: 0; min-height: 48px; text-align: left; background: none; border: 0; padding: 0; }
+.trow div.tt { min-height: 0; } /* (a plain line such as an animal's warning: the 48px is for tappable rows, test3650) */
 .trow .tn { font-weight: 700; overflow-wrap: anywhere; }
 .trow .tx { color: var(--soft); font-size: .92rem; overflow-wrap: anywhere; }
 .trow .tdue { font-size: 1.2em; font-weight: 700; overflow-wrap: anywhere; }

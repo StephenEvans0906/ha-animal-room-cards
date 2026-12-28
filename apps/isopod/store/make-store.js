@@ -79,7 +79,7 @@ async function seed(q) {
   await q.evaluate(() => { IsoApp.local.notify && IsoApp.local.notify(); document.getElementById("toast").classList.add("hidden"); });
 }
 
-(async () => {
+async function main() {
   const want = process.argv.slice(2).map(Number).filter(Boolean);
   const b = await chromium.launch();
   fs.mkdirSync(path.join(here, "screenshots"), { recursive: true });
@@ -121,4 +121,8 @@ async function seed(q) {
   }
   await b.close();
   console.log("made icon-512.png and feature-graphic.png in apps/isopod/store");
-})().catch((e) => { console.error(e); process.exit(1); });
+}
+
+// (scripts/roomapp-ios-shots.js takes the same shots and colonies for the App Store pictures)
+module.exports = { SHOTS, seed, NOW };
+if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
