@@ -21,12 +21,14 @@ APPP=$(ls -d "$ROOT/dd-$APP"/Build/Products/Debug-iphonesimulator/App.app)
 [ ! -e "$APPP/public/link.js" ] || { echo "::error::link.js (the Home Assistant link) is in the app"; exit 1; }
 xcrun simctl install "$SIM" "$APPP"
 ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APPP/Info.plist"); echo "bundle: $ID"
-xcrun simctl launch "$SIM" "$ID"
+LAUNCH=$(xcrun simctl launch "$SIM" "$ID"); echo "$LAUNCH"; PID=${LAUNCH##* }
 sleep 25
 xcrun simctl io "$SIM" screenshot "shots/$APP/1-start.png"
 # Running check: ask for the app's process a few times (launchctl alone misfired once, Dec 27 2026); if it really
 # quit, keep its crash report and the last two minutes of its log next to the screenshot
-running() { xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | grep -q "UIKitApplication:$ID" || xcrun simctl spawn "$SIM" ps -A 2>/dev/null | grep -q "/App.app/App"; }
+# simulator apps are ordinary Mac processes, so the pid simctl launch printed is the surest check (Corkbark's launchctl
+# check misfired twice while its log showed it alive and its screenshot showed it running, Dec 27 2026)
+running() { { [ -n "$PID" ] && ps -p "$PID" >/dev/null 2>&1; } || xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | grep -q "UIKitApplication:$ID"; }
 ok=0; for i in 1 2 3; do if running; then ok=1; break; fi; sleep 5; done
 sleep 10; xcrun simctl io "$SIM" screenshot "shots/$APP/2-after.png" || true
 if [ "$ok" != 1 ] || ! running; then
