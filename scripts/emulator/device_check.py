@@ -525,6 +525,18 @@ def new_user():
     if not expect(wc is not None, "tapping the tank opens it, with 💧 30% Water Change"):
         return False
     shot("tank-open")
+    # the new look puts the quick logs in one row that scrolls sideways: bring 30% fully on screen before tapping
+    # (the old check tapped wherever the row reported it, off the right edge; Dec 28 2026)
+    sw = screen_wh()[0]
+    for _ in range(6):
+        wc = next((n for t, n in (screen() or []) if t == "30% Water Change" and n.box()[2] > n.box()[0]), None) or wc
+        x1, y1, x2, y2 = wc.box()
+        if x1 >= 0 and x2 <= sw - 4 and x2 - x1 > 40:
+            break
+        cy = (y1 + y2) // 2
+        sh(f"input swipe {int(sw * 0.8)} {cy} {int(sw * 0.3)} {cy} 300")
+        time.sleep(1.0)
+    log(f"     30% Water Change at {wc.box()}")
     tap(wc)
     t = toast_wait("Logged:")  # (the snackbar draws ✅ as an icon, hidden from screen readers)
     expect(t is not None and "30%" in t, "💧 30% Water Change shows the \"Logged … Water Change · 30%\" toast", t or "")
@@ -937,6 +949,9 @@ def big_text():
             time.sleep(0.8)
         if not expect(edit is not None, "Edit Tank is on the tank page"):
             return False
+        time.sleep(1.5)  # (let the swipe's fling settle, then find it again: tapping where it was mid-scroll can hit a section tab)
+        edit = next((n for t, n in (screen() or []) if t == "Edit Tank" and n.box()[3] > n.box()[1] and n.center()[1] < 0.86 * h), None) or edit
+        log(f"     Edit Tank at {edit.box()}")
         tap(edit)
         if not expect(wait_any(["Basics", "Save"], 15)[0] is not None, "Edit Tank opens"):
             return False
