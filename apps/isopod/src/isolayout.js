@@ -54,7 +54,7 @@
 /* Leaflitter's palette, from its icon (leaf-litter brown #4a3020 → #140b06, slate-gray isopod, leaf green #b9eaa0): the app only; the dashboard keeps Isopod Grove's.
    Leaf green is the accent (14:1 on the background, dark text on it 12:1); warm amber marks what's due. */
 :host { display: block; --w-bg1: #140b06; --w-moss: #3a2818; --w-leaf: #b9eaa0; --w-gold: #b9eaa0; --t-accent: #b9eaa0; --w-terra: #e3a857; --iso-line: #4a3423; --iso-card: #2e1f14; --iso-card2: #22160d; --iso-amber: #e3a857; }
-.iso-app { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: calc(var(--it, 0px) + 60px) calc(16px + var(--ir, 0px)) calc(var(--ib, 0px) + 88px) calc(16px + var(--il, 0px)); /* (16 from the edges: the shared kit's page margin) */ background: radial-gradient(ellipse 120% 70% at top left, #4a3020 0%, #24150c 50%, #140b06 100%) fixed, #140b06; color: var(--w-ink); }
+.iso-app { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: calc(var(--it, 0px) + 60px) calc(16px + var(--ir, 0px)) max(calc(var(--ib, 0px) + 88px), var(--k-toastclear, 0px)) calc(16px + var(--il, 0px)); /* (16 from the edges: the shared kit's page margin) */ background: radial-gradient(ellipse 120% 70% at top left, #4a3020 0%, #24150c 50%, #140b06 100%) fixed, #140b06; color: var(--w-ink); }
 .iso-wrap { max-width: 760px; margin: 0 auto; padding-top: 10px; }
 .iso-wrap > .k-empty:first-child { margin-top: calc(var(--k-sp3) - 6px); } /* (the page's own top (10) and the bar's shadow edge: 12 under the bar, as the empty state sits in every app) */
 .iso-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 6px; padding: calc(var(--it, 0px) + 6px) calc(10px + var(--ir, 0px)) 6px calc(16px + var(--il, 0px)); background: #140b06; box-shadow: 0 6px 14px -6px rgba(0,0,0,.65); }
@@ -170,6 +170,11 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 /* the shared kit's sheets: a bottom sheet ends above the toast (--arc-overlay-bottom) */
 .overlay.k-scrim { --k-sheet-b: var(--arc-overlay-bottom, 0px); }
 .overlay.k-scrim:has(> .k-full) { padding-bottom: var(--arc-overlay-bottom, 0px); }
+.overlay.k-dpage { bottom: var(--k-navbar, calc(64px + var(--ib, 0px))) !important; padding-bottom: 0 !important; } /* (a colony's page keeps the tab bar under it, as the other two apps' detail pages do) */
+.modal.k-detail > .k-sheet-head.k-dhead { padding-right: var(--k-sp2); } .modal.k-detail > .k-dhead .k-sheet-title { line-height: 1.2; } /* (the same bar as Siphon's tank page and Corkbark's animal: the last button 8px from the edge, the title's line 1.2) */
+.overlay.k-dpage > .modal.k-detail { flex: none !important; height: auto !important; max-height: none !important; min-height: 100%; box-sizing: border-box; } /* (it grows with its content, so its end padding counts) */
+.overlay.k-dpage > .modal.k-detail { padding-bottom: max(88px, calc(var(--k-toastclear, 0px) - var(--k-navbar, 88px))) !important; } /* (its end clears the floating + Log: 16 + 56 + 16) */
+.iso-fab.k-dfab { z-index: 51; } /* (over the colony's page, which sits over the list) */
 .modal.k-full { display: flex; flex-direction: column; } .modal.k-full > * { flex: none; } .modal.k-full > .k-sheet-foot { margin-top: auto; } /* (a short form's Cancel / Add still at the bottom) */
 .k-sheet-foot > button.primary { flex: 1 1 0; } .k-sheet-foot > button.primary:not(.alt) { flex: 1.4 1 0; }
 .modal input, .modal select, .modal textarea { min-height: 48px; font-size: 16px; max-width: 100%; box-sizing: border-box; }
@@ -179,7 +184,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
 .iso-sheet .sect2 { margin: 14px 0 4px; }
 .iso-sheet .sect2 + .iso-row { border-top: 0; }
 .iso-sheet .mtitle:focus { outline: none; }
-.iso-app[data-page=colonies] { padding-bottom: calc(var(--ib, 0px) + 160px); }
+.iso-app[data-page=colonies] { padding-bottom: max(calc(var(--ib, 0px) + 160px), var(--k-toastclear, 0px)); }
 /* tap targets at least 48px in the app (the card's popups give some buttons 44px, the money page's chips 32-40px) */
 :host .modal .row2 > button.primary, :host .logedit button.primary, :host .kv button.link.small, :host .kv .del, :host button.x, :host .phbtn, :host .mentrybtns > button, :host .mchip, :host .msubtabs > .mchip, :host .msubtabs.mseg > .mchip, :host .mthb, :host .mperbtn { min-height: 48px; }
 :host .gchip, :host .msubtabs.mseg > .mchip { min-width: 48px; }
@@ -524,7 +529,10 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // Bin Labels (isolabel.js), likewise
     const lbl = s.isoLbl && !s.open && !s.modal && ARC.ISOLABEL ? ARC.ISOLABEL.sheetHtml(card) : "";
     if (s.isoLbl && (s.open || s.modal)) s.isoLbl = null;
-    return `<div class="iso-app" data-page="${t}">${html}</div>${nav(card, c)}${sheet}${tool}${chart}${lbl}`;
+    // + Log on a colony's page too (the approved draft, as Siphon's tank and Corkbark's animal): it goes to the page's own Log form
+    const ob = s.open && !s.modal && !s.editing && !s.isoTool && K() ? c.live.find((b) => b.summary === s.open) : null;
+    const dfab = ob ? `<button class="iso-fab k-fab k-dfab" id="isodfab" aria-label="Log Something For ${esc(ob.summary)}">${K().fab("Log")}</button>` : "";
+    return `<div class="iso-app" data-page="${t}">${html}</div>${nav(card, c)}${sheet}${tool}${chart}${lbl}${dfab}`;
   }
 
   // a tap that lands on the bottom bar right after a tap in a sheet or popup (a double tap on Save as it closes) is the same
@@ -600,6 +608,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     }
     const openSheet = () => { s.isoSheet = true; card._render(); setTimeout(() => r.getElementById("isosheett")?.focus(), 30); };
     ["isofab", "isofab2", "isofab3"].forEach((id) => r.getElementById(id)?.addEventListener("click", openSheet));
+    r.getElementById("isodfab")?.addEventListener("click", () => { const ev = r.querySelector("#ov #ev"); if (!ev) return; try { ev.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { ev.scrollIntoView(); } ev.focus({ preventScroll: true }); });
     const closeSheet = () => { s.isoSheet = false; card._render(); };
     r.getElementById("isosheetx")?.addEventListener("click", closeSheet);
     r.getElementById("isosheetov")?.addEventListener("click", (e) => { if (e.target.id === "isosheetov") closeSheet(); });
@@ -673,7 +682,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       const m = ov.querySelector(":scope > .modal"); if (!m) return;
       const detail = ov.id === "ov" && !!s.open && !s.modal && !s.editing && !!m.querySelector(":scope > .quick, :scope > .foot");
       const full = ov.id === "ov" && (s.modal === "add" || !!s.editing || detail);
-      ov.classList.add("k-scrim"); m.classList.add(full ? "k-full" : "k-sheet");
+      ov.classList.add("k-scrim"); m.classList.add(full ? "k-full" : "k-sheet"); ov.classList.toggle("k-dpage", detail);
       if (detail) { kitDetail(card, r, s, m); return; }
       const h = m.querySelector(":scope > .mhead"); if (!h) return;
       h.classList.add("k-sheet-head");
@@ -701,6 +710,14 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
   // after the draw, as Siphon's tank and Corkbark's animal: the bar (← back, the name, Share Colony and Edit as round icon
   // buttons), a hero (its photo wide above, else its emoji; the name, the species and count, the status line), the quick
   // buttons as one row of pills, the sections as kit headings and groups of key / value rows, the footer's links as pills
+  // a quick pill's leading emoji (the card's markup: "💧 Misted + Fed") becomes the kit's line icon, as Siphon's and Corkbark's
+  const PILL_IC = { "💧": "drop", "🍤": "food", "🦴": "bone", "💵": "cash", "📷": "camera", "📝": "note", "🔢": "list", "✂️": "split" };
+  function pillIcon(Kt, bt) {
+    const t = bt.firstChild; if (!t || t.nodeType !== 3) return;
+    const em = Object.keys(PILL_IC).find((e) => t.textContent.trimStart().startsWith(e)); if (!em) return;
+    t.textContent = t.textContent.trimStart().slice(em.length).trimStart();
+    const sp = document.createElement("span"); sp.className = "qi"; sp.setAttribute("aria-hidden", "true"); sp.innerHTML = Kt.icon(PILL_IC[em], 20); bt.prepend(sp);
+  }
   function kitDetail(card, r, s, m) {
     const Kt = K(); if (!Kt || m.dataset.kdetail === s.open) return;
     m.dataset.kdetail = s.open; m.classList.add("k-detail");
@@ -725,7 +742,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const ph = m.querySelector(".phthumb.phbanner");
     if (h) h.after(hEl); else m.prepend(hEl);
     if (ph) { ph.classList.add("k-hero-ph"); hEl.before(ph); }
-    m.querySelectorAll(":scope > .quick").forEach((q) => { q.classList.add("k-pills"); q.setAttribute("role", "group"); q.setAttribute("aria-label", "Log Something"); q.querySelectorAll(":scope > button").forEach((bt) => bt.classList.add("k-pill")); hEl.after(q); });
+    m.querySelectorAll(":scope > .quick").forEach((q) => { q.classList.add("k-pills"); q.setAttribute("role", "group"); q.setAttribute("aria-label", "Log Something"); q.querySelectorAll(":scope > button").forEach((bt) => { bt.classList.add("k-pill"); pillIcon(Kt, bt); }); hEl.after(q); });
     m.querySelectorAll(".sect").forEach((e) => { if (!e.closest(".k-group")) e.classList.add("k-sect"); });
     // (each run of key / value rows: one kit group)
     m.querySelectorAll(".kv").forEach((kv) => {

@@ -150,7 +150,7 @@
   --t-ink: var(--a-tx); --t-soft: var(--a-mu); --t-accent: var(--a-ac); --t-line: var(--a-line); --t-warn: var(--a-warn); --t-late: var(--a-late); --t-ok: var(--a-ok);
   --primary-text-color: var(--a-tx); --secondary-text-color: var(--a-mu); --card-background-color: var(--a-s1); --divider-color: var(--a-line);
   font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; }
-ha-card.app { background: var(--a-bg); border: 0; border-radius: 0; box-shadow: none; padding: 0 0 calc(var(--navh, 80px) + 96px + var(--ib)); color: var(--a-tx); font-size: var(--fs-b); line-height: 1.45; min-height: 100vh; }
+ha-card.app { background: var(--a-bg); border: 0; border-radius: 0; box-shadow: none; padding: 0 0 max(calc(var(--navh, 80px) + 96px + var(--ib)), var(--k-toastclear, 0px)); color: var(--a-tx); font-size: var(--fs-b); line-height: 1.45; min-height: 100vh; }
 .ic { display: block; flex: none; }
 .ie { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: .35em; }
 button, select, input:not([type=checkbox]):not([type=radio]), summary { min-height: 48px; }
@@ -201,7 +201,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .overlay.apptab #close { display: none; }
 .overlay.apptab .modal > .mhead { padding-left: var(--sp4); }
 .overlay.apptab .modal > .mhead.k-bar { min-height: calc(64px + var(--it)); padding-right: calc(8px + var(--ir)); } /* (the shared kit's bar: 64 + the status bar, as on the other tabs) */
-.overlay.apptab .modal { padding-bottom: 104px !important; } /* (the last row scrolls clear of + Add) */
+.overlay.apptab .modal { padding-bottom: max(104px, calc(var(--k-toastclear, 0px) - var(--navh, 80px))) !important; } /* (the last row scrolls clear of + Add) */
 /* Money's rows of tabs never cut a word: at large text they scroll sideways (audit: "Categ…") */
 .msubtabs { overflow-x: auto; scrollbar-width: none; }
 /* Group By (Category / Tank / Item / Who / Platform): separate chips that wrap onto a second row, never one cut at the edge */
@@ -310,7 +310,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
   .xfab { padding: 0; width: 56px; } .xfab .xl { display: none; }
   #ov:has(input:focus, textarea:focus, select:focus) ~ .xfab, ha-card.app:has(input:focus, textarea:focus, select:focus) .xfab { display: none; }
 }
-.xfab.tpx { bottom: calc(16px + var(--ib) + var(--toastlift, 0px)); z-index: 999; } /* (a tank page has no bottom bar; over the page, under a sheet that comes after it) */
+.xfab.tpx { bottom: calc(max(var(--navh, 80px), var(--ib)) + 16px + var(--toastlift, 0px)); z-index: 999; } /* (above the tab bar, where + Log sits on every tab; over the page, under a sheet that comes after it) */
 .amenu.up { top: auto; bottom: calc(var(--navh, 80px) + 80px); right: max(16px, calc(var(--ir) + 16px)); }
 .overlay.apptab .mhbtns #moneybuy, .overlay.apptab .mhbtns #moneysale { display: none; } /* (Money's + Add opens them) */
 /* Tanks */
@@ -440,7 +440,9 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tc .phfill:empty + .noph { display: block; }
 .tc .phfill:not(:empty) + .noph { display: none; }
 /* tank page */
-.tpage { padding: 0 0 calc(88px + var(--ib)) !important; } /* (the end clears the floating + Log: 16px + 56px + 16px) */
+.tpage { padding: 0 0 max(88px, calc(var(--k-toastclear, 0px) - var(--navh, 0px))) !important; } /* (the end clears the floating + Log: 16px + 56px + 16px; the tab bar under the page takes the gesture inset) */
+#ov:has(> .tpage) { bottom: var(--navh, 0px) !important; } /* (the tab bar stays under a tank page, as on the other tabs and in Corkbark and Leaflitter) */
+#ov:has(> .tpage):has(~ .overlay.bsheet) { bottom: 0 !important; } /* (a sheet over the page covers the bar: app.js navCover) */
 .tpbar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 2px; min-height: 64px; padding: var(--it) 4px 0; background: var(--a-bg); }
 .ttabs { position: sticky; top: calc(64px + var(--it)); z-index: 5; background: var(--a-bg); display: flex; padding: 0 8px; border-bottom: 1px solid var(--a-line); margin-top: var(--sp3); flex-wrap: wrap; } /* (big text: a second row of tabs, never one cut at the edge) */
 .ttab { flex: 1 0 auto; min-height: 48px; min-width: 48px; padding: 0 10px; background: none; border: 0; color: var(--a-mu); font: inherit; font-size: var(--fs-l); font-weight: 500; position: relative; cursor: pointer; white-space: nowrap; }

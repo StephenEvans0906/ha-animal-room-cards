@@ -380,6 +380,10 @@ button.k-stats { cursor: pointer; }
     egg: '<path d="M12 3.5c3.6 0 6.5 5.4 6.5 9.6a6.5 6.5 0 0 1-13 0c0-4.2 2.9-9.6 6.5-9.6z"/>',
     box: '<path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5l-8.5-4z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9"/>',
     split: '<path d="M12 20v-6M12 14 6 8M12 14l6-6M6 4v4h4M18 4v4h-4"/>',
+    refuse: '<circle cx="12" cy="12" r="8"/><path d="M6.4 6.4l11.2 11.2"/>',
+    eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    mist: '<path d="M8 10h7v10.5H8zM10 10V7h3v3M13 8.5h3"/><path d="M18.5 5.5h.01M20.5 8h.01M18.5 10.5h.01"/>',
+    bone: '<g transform="rotate(-45 12 12)"><path d="M8 10.5h8M8 13.5h8M8 10.5A2 2 0 1 0 5.5 12a2 2 0 1 0 2.5 1.5M16 10.5a2 2 0 1 1 2.5 1.5 2 2 0 1 1-2.5 1.5"/></g>',
     grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
     list: '<path d="M9 6h11M9 12h11M9 18h11"/><rect x="3.5" y="4.5" width="3" height="3" rx=".8"/><rect x="3.5" y="10.5" width="3" height="3" rx=".8"/><rect x="3.5" y="16.5" width="3" height="3" rx=".8"/>',
   };

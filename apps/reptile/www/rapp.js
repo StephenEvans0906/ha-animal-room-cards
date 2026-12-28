@@ -163,6 +163,7 @@
     const low = !!D.querySelector(".overlay"); t.classList.toggle("k-low", low);
     const on = !t.classList.contains("hidden"), r = t.getBoundingClientRect(), st = D.documentElement.style, h = on ? Math.ceil(r.height) + 8 : 0;
     st.setProperty("--toasth", `${h}px`); st.setProperty("--toastlift", `${low ? h : 0}px`);
+    st.setProperty("--k-toastclear", `${on && !low ? Math.max(0, Math.ceil(W.innerHeight - r.top) + 12) : 0}px`); // (a page's end clears the toast above + Log while it shows)
     st.setProperty("--arc-overlay-bottom", `${on ? Math.max(0, Math.ceil(W.innerHeight - r.top) + 8) : 0}px`);
   }
   function toast(msg, undo, act) {
@@ -677,7 +678,9 @@
   function animalPage() {
     const a = model.byId[ui.animal];
     if (!a) { ui.animal = null; return null; }
-    const q = (k, i, t) => `<button type="button" data-act="${k === "fed" ? "quickfeed" : "log"}" data-id="${esc(a.id)}" data-kind="${k}"><span class="qi" aria-hidden="true">${i}</span>${t}</button>`;
+    // (with the shared app kit, the quick pills draw its line icons, as Siphon's and Leaflitter's do; the emoji stay without it)
+    const KI = W.APPKIT, KQ = { fed: "food", refuse: "refuse", weight: "scale", shed: "shed", blue: "eye", care: "mist", note: "note", more: "plus" };
+    const q = (k, i, t) => `<button type="button" data-act="${k === "fed" ? "quickfeed" : "log"}" data-id="${esc(a.id)}" data-kind="${k}"><span class="qi" aria-hidden="true">${KI ? KI.icon(k === "reading" ? (i === "💧" ? "drop" : "thermo") : KQ[k] || "plus", 20) : i}</span>${t}</button>`;
     // the quick buttons fit the animal: no feeding buttons when feeding isn't tracked, In Blue for snakes, sheds for
     // snakes and lizards, a humidity reading near the front for amphibians, Weigh only when weights are tracked
     const feeds = a.feedMode !== "none", amph = a.group === "amphibian";
@@ -685,7 +688,7 @@
     // (with the shared app kit, the page is the kit's detail page: the bar, a hero with the photo or emoji, the quick buttons
     // as one row of pills (Add A Photo the last when there's none), underline tabs, facts as kit groups of key / value rows)
     const K = W.APPKIT;
-    const quick = a.archived ? "" : K ? `<div class="qgrid k-pills" role="group" aria-label="Log Something">${qs.map((b) => b.replace('<button type="button"', '<button type="button" class="k-pill"')).join("")}${photos[a.id] ? "" : `<button type="button" class="k-pill" data-act="photo" data-id="${esc(a.id)}"><span class="qi" aria-hidden="true">📷</span>Add A Photo</button>`}</div>`
+    const quick = a.archived ? "" : K ? `<div class="qgrid k-pills" role="group" aria-label="Log Something">${qs.map((b) => b.replace('<button type="button"', '<button type="button" class="k-pill"')).join("")}${photos[a.id] ? "" : `<button type="button" class="k-pill" data-act="photo" data-id="${esc(a.id)}"><span class="qi" aria-hidden="true">${K.icon("camera", 20)}</span>Add A Photo</button>`}</div>`
       : `<div class="qgrid" style="--cols:${qs.length <= 5 ? qs.length : Math.ceil(qs.length / 2)}">${qs.join("")}</div>`;
     const tabs = `<div class="tabs${K ? " k-tabs" : ""}" role="tablist">${[["overview", "Overview"], RS() && ["growth", "Growth"], ["history", "History"], ["photos", "Photos"], ["details", "Details"]].filter(Boolean).map(([k, t]) => `<button type="button" role="tab" aria-selected="${ui.atab === k}" data-act="atab" data-t="${k}">${t}</button>`).join("")}</div>`;
     let body = "";
@@ -737,7 +740,7 @@
     if (K) body = body.replace(/class="sect"/g, 'class="sect k-sect"');
     return `<div class="apage">${appbar(a.name, (RS() ? `<button type="button" class="tbtn icon" data-act="sharea" data-id="${esc(a.id)}" aria-label="Share ${esc(a.name)}">${W.APPKIT ? "📤" : "📸"}</button>` : "") + (a.archived ? "" : `<button type="button" class="tbtn" data-act="editanimal" data-id="${esc(a.id)}" aria-label="Edit ${esc(a.name)}">✏️</button>`), true)}<main>${K ? (() => { const lv = { ok: "ok", warn: "warn", late: "late" }[statusCls(a)] || "", sub = [a.species, a.morph, a.sex].filter(Boolean).join(" · ");
       return `${photos[a.id] ? `<div class="hero k-hero-ph">${photoHtml(a, true)}</div>` : ""}<div class="k-hero"><span class="k-hero-av" aria-hidden="true">${emoji(a)}</span><div class="k-hero-main"><div class="k-hero-t" aria-hidden="true">${esc(a.name)}</div>${sub ? `<span class="k-hero-sub">${esc(sub)}</span>` : ""}<div class="status ${statusCls(a)} k-hero-st${lv ? ` ${lv}` : ""}"><i class="k-dot${lv ? ` ${lv}` : ""}"></i>${esc(a.archived ? "Archived" : a.statusText)}</div></div></div>`; })()
-      : photos[a.id] ? `<div class="hero">${photoHtml(a, true)}</div>` : `<div class="hero nophoto"><span class="noph" aria-hidden="true">${emoji(a)}</span>${a.archived ? "" : `<button type="button" class="k-btn sec btn" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`}</div>`}${K ? "" : `<div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}`}${forSaleOf(a) ? `<button type="button" class="link fsline" data-act="forsale" data-id="${esc(a.id)}">🏷️ For Sale${forSaleOf(a).price != null ? `: ${esc(M.money(forSaleOf(a).price))}` : ""}</button>` : ""}${quick}${tabs}${body}</main></div>`;
+      : photos[a.id] ? `<div class="hero">${photoHtml(a, true)}</div>` : `<div class="hero nophoto"><span class="noph" aria-hidden="true">${emoji(a)}</span>${a.archived ? "" : `<button type="button" class="k-btn sec btn" data-act="photo" data-id="${esc(a.id)}">📷 Add A Photo</button>`}</div>`}${K ? "" : `<div class="status ${statusCls(a)}">${esc(a.archived ? "Archived" : a.statusText)}</div>${a.species || a.morph ? `<div class="muted">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}`}${forSaleOf(a) ? `<button type="button" class="link fsline" data-act="forsale" data-id="${esc(a.id)}">🏷️ For Sale${forSaleOf(a).price != null ? `: ${esc(M.money(forSaleOf(a).price))}` : ""}</button>` : ""}${quick}${tabs}${body}</main>${K && !a.archived ? `<button type="button" class="fab k-fab" data-act="log" data-id="${esc(a.id)}" data-kind="more" aria-label="Log Something For ${esc(a.name)}">${K.fab("Log")}</button>` : ""}</div>`; // (+ Log on the animal page too, as the approved draft and Siphon's tank page have it: the Log sheet for this animal)
   }
   // New Arrival Checklist on the animal page: the offer (Start Checklist / Dismiss), the steps, or one Done line.
   // A record it can't read never breaks the page: the card is left out.

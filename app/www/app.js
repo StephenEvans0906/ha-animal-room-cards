@@ -606,10 +606,14 @@
   }
   // the card tells which tab it shows, how many tasks are due today, and when a full-screen page covers the bottom bar
   let told = {};
-  // whether the card's page covers the bar: a tank page doesn't on a wide screen (it opens beside the list, the rail stays)
+  // whether the card's page covers the bar: a tank page doesn't (the approved draft keeps the tab bar and + Log under a
+  // detail page in all three apps; on a wide screen it opens beside the list, the rail stays), unless a sheet is open over it
+  const sheetOpen = () => { const r = card && card.shadowRoot; return !!(r && [...r.children].some((e) => e.matches(".overlay.bsheet"))); };
+  let coverWatch = null;
   function navCover() {
     if (!APPL) return;
-    const cover = !!told.cover && !(told.tpage && isWide());
+    if (!coverWatch && card && card.shadowRoot && window.MutationObserver) { coverWatch = new MutationObserver(() => { if (told.tpage) navCover(); }); coverWatch.observe(card.shadowRoot, { childList: true }); } // (a Log sheet over a tank page sends no new word: the card keys it on cover and tpage only)
+    const cover = !!told.cover && !(told.tpage && (isWide() || !sheetOpen()));
     document.body.classList.toggle("navcover", cover && navTab !== "more");
     if (cover) $("appnav").setAttribute("inert", ""); else $("appnav").removeAttribute("inert");
     fitToast(); // (the toast moves down to the bottom while a page covers the bar)
@@ -648,6 +652,8 @@
     card.style.setProperty("--arc-overlay-bottom", `${Math.max(96, h)}px`);
     const lift = h && low ? Math.ceil(t.getBoundingClientRect().height) + 8 : 0;
     card.style.setProperty("--toastlift", `${lift}px`);
+    const clear = h && !low ? h + 4 : 0; // (a page's end clears the toast above + Log while it shows)
+    card.style.setProperty("--k-toastclear", `${clear}px`); document.body.style.setProperty("--k-toastclear", `${clear}px`);
   }
   const hideToast = () => { clearTimeout(toastTimer); $("toast").classList.add("hidden"); fitToast(); };
   // the phone's data is about to be replaced (import, Replace Everything, a restore): an Undo offered before can't apply

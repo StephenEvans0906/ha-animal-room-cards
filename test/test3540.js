@@ -1,0 +1,34 @@
+// Kit polish (test3540): the detail page is the same in all three apps, as the approved draft (docs/design/ecosystem/
+// draft/05-detail.png) shows it: the tab bar stays under it, on top and usable (not inert), and + Log floats above the
+// tab bar in the same place as on the main list (Siphon's tank page used to hide the bar and leave + Log floating over
+// the page's rows; Corkbark's and Leaflitter's pages had no + Log; Leaflitter's colony page covered the bar). The bar of
+// the page (back, title, the last button) measures the same in all three (±2px).
+const assert = require("assert");
+(async () => {
+  const { chromium } = require("playwright");
+  const R = require("./kit-rig"), O = require("./overlap-rig");
+  const b = await chromium.launch();
+  try {
+    const all = await R.openAll(b, { photos: false }), g = {};
+    for (const [app, h] of Object.entries(all)) {
+      const main = await h.k(".k-fab");
+      await h.click(O.OPEN[app], 900);
+      assert.strictEqual(await O.onTop(h, ".k-nav"), "top", `${app}: the tab bar shows on top of the detail page`);
+      assert.strictEqual(await O.onTop(h, ".k-fab"), "top", `${app}: + Log shows on the detail page`);
+      const navInert = await h.page.evaluate(() => { const n = window.__deep(".k-nav").filter(window.__vis).pop(); return !!n.closest("[inert]") || getComputedStyle(n).visibility === "hidden"; });
+      assert.ok(!navInert, `${app}: the tab bar can be tapped under the detail page`);
+      const box = (sel) => h.page.evaluate((s) => { const e = window.__deep(s).filter(window.__vis).pop(); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), bottom: Math.round(innerHeight - r.bottom), right: Math.round(innerWidth - r.right) }; }, sel);
+      const m = (g[app] = { fab: await box(".k-fab"), nav: await box(".k-nav"), back: await box(".k-bar [aria-label=Back], .k-dhead [aria-label=Back]"), title: await box(".k-bar .k-title, .k-dhead .k-sheet-title"), hbtn: await box(".k-bar .k-hbtn, .k-dhead .k-hbtn") });
+      for (const [k, v] of Object.entries(m)) assert.ok(v, `${app}: the detail page's ${k}`);
+      assert.ok(Math.abs(m.fab.bottom - main.bottom) <= 2 && Math.abs(m.fab.right - main.right) <= 2, `${app}: + Log sits where it does on the main list (${JSON.stringify(m.fab)} vs ${JSON.stringify(main)})`);
+      assert.ok(m.fab.y + m.fab.h <= m.nav.y, `${app}: + Log sits above the tab bar`);
+    }
+    const v = (f) => Object.fromEntries(Object.entries(g).map(([a, x]) => [a, f(x)]));
+    R.same("detail + Log bottom", v((x) => x.fab.bottom)); R.same("detail + Log right", v((x) => x.fab.right)); R.same("detail + Log height", v((x) => x.fab.h), 0);
+    R.same("detail tab bar top", v((x) => x.nav.y)); R.same("detail tab bar height", v((x) => x.nav.h));
+    R.same("detail back left", v((x) => x.back.x)); R.same("detail back top", v((x) => x.back.y)); R.same("detail title left", v((x) => x.title.x)); R.same("detail title height", v((x) => x.title.h));
+    R.same("detail last button right", v((x) => x.hbtn.right)); R.same("detail last button top", v((x) => x.hbtn.y));
+    await R.closeAll(all);
+  } finally { await b.close(); }
+  console.log("ok test3540");
+})().catch((e) => { console.error(e); process.exit(1); });

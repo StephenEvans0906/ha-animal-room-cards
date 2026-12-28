@@ -31,7 +31,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tbtn.icon { padding: 0; font-size: 1.2rem; }
 .tbtn.acc { background: var(--accent); border-color: var(--accent); color: #1f1004; }
 
-main { max-width: 760px; margin: 0 auto; padding: 12px calc(16px + var(--ir)) calc(var(--navh) + 96px + var(--ib)) calc(16px + var(--il)); }
+main { max-width: 760px; margin: 0 auto; padding: 12px calc(16px + var(--ir)) max(calc(var(--navh) + 96px + var(--ib)), var(--k-toastclear, 0px)) calc(16px + var(--il)); } /* (--k-toastclear: rapp.js fitToast, the toast's top while it shows above + Log) */
 
 /* bottom tabs */
 .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr);

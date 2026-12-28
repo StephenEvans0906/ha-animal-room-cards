@@ -261,7 +261,7 @@
   /* (the snackbar itself is the shared kit's .k-toast: apps/shared/appkit.js; it starts with its emoji, as in the other two apps) */
   body.app .toast .tico { display: none; }
   /* More: a list of settings screens; each screen shows its own cards */
-  body.app main#dataview { max-width: 640px; padding: 0 0 calc(var(--navh) + 32px + var(--ib)); }
+  body.app main#dataview { max-width: 640px; padding: 0 0 max(calc(var(--navh) + 32px + var(--ib)), var(--k-toastclear, 0px)); } /* (app.js fitToast: the toast's top while it shows) */
   body.app #dataview > header { position: sticky; top: 0; z-index: 5; background: var(--a-bg); margin: 0; min-height: calc(64px + var(--it)); padding: var(--it) 4px 0 16px; gap: 4px; }
   body.app #dataview > header .logo:not(.k-bar-logo), body.app #dataview[data-grp] > header .logo { display: none; }
   body.app #dataview > header h1 { color: var(--a-tx); font-size: 22px; font-weight: 600; flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
