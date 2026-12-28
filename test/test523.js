@@ -128,7 +128,9 @@ try { ({ chromium } = require("playwright")); S = require("../scripts/store-shot
       assert.ok(o.head && o.body > 30 && o.bodyText > 0, `${where}: Tank Details has something under it ${JSON.stringify(o)}`);
       assert.strictEqual(o.bs.length, 2, `${where}: Edit Tank and Move Livestock`);
       assert.ok(Math.abs(o.bs[0][2] - o.bs[1][2]) <= 1 && o.bs.every((b) => b[3] >= 48 && b[0] >= 12 && b[1] <= o.vw - 12), `${where}: equal 48px buttons inside the side padding ${JSON.stringify(o.bs)}`);
-      assert.strictEqual(o.pad, "88px", `${where}: the page ends just past the floating + Log`);
+      const toastUp = await p.evaluate(() => !document.getElementById("toast").classList.contains("hidden") && !document.getElementById("toast").classList.contains("k-low"));
+      if (toastUp) assert.ok(parseFloat(o.pad) >= 88, `${where}: with a toast up, the page ends past it (${o.pad})`); // (--k-toastclear: kit polish, test3541)
+      else assert.strictEqual(o.pad, "88px", `${where}: the page ends just past the floating + Log`);
       assert.strictEqual(o.add, name === "Bare Tank", `${where}: Started not recorded is an Add Date`);
       if (name === "Bare Tank" && k === 1) {
         await R("#startadd").click(); await h.wait(400);

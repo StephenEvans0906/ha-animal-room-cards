@@ -357,6 +357,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
       + (c.live.length && !s.open && !s.modal && !s.isoTool ? `${W.APPKIT && W.APPKIT.fabband ? W.APPKIT.fabband : ""}<button class="iso-fab k-fab" id="isofab" aria-label="Log Something">${W.APPKIT ? W.APPKIT.fab("Log") : "＋ Log"}</button>` : "");
   }
 
+  // + Log on Today and the Log (the shared kit, as on Colonies): the band behind it and the button, which opens the Log sheet
+  function logFab(card, c) { const s = st(card); return K() && c.live.length && !s.open && !s.modal && !s.isoTool ? `${K().fabband}<button class="iso-fab k-fab" id="isofab" aria-label="Log Something">${K().fab("Log")}</button>` : ""; }
   function today(card, c) {
     // Room And Trips (isoroom.js): while away the due lists wait (one Away card instead); after a trip, Welcome Back
     const R = app() && W.IsoRoom ? W.IsoRoom : null, away = R ? R.awayNow() : null, wb = R && !away ? R.justBack() : null;
@@ -404,7 +406,7 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     // (with the shared kit: Search as on the other tabs, and Tend All keeps its words: a lone drop wouldn't say what it does)
     return bar(card, "Today", W.APPKIT ? `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="k-btn sec" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>Tend All</button>` : ""}`
       : c.live.length ? `<button class="ib" id="tendall" ${st(card).tendingAll || !mist.length ? "disabled" : ""}>💧 Tend All</button>` : "")
-      + `<div class="iso-wrap">${samplesBar()}${body}</div>`;
+      + `<div class="iso-wrap">${samplesBar()}${body}</div>` + logFab(card, c);
   }
 
   function logPage(card, c) {
@@ -431,7 +433,8 @@ select, input, textarea { background: #1a100a; border-color: var(--iso-line); }
     const body = all.length
       ? Kt ? kitBody() : `<div class="iso-card">${card._logList(I_LOG, list, [])}${all.length > n ? `<button class="k-btn sec iso-btn wide" id="isologmore">Show More (${all.length - n} Older)</button>` : ""}</div>`
       : emptyHtml("📝", "Nothing Logged Yet", "Misting, feeding, counts, splits, sales and problems you log show here, newest first.", c.live.length ? `<div class="iso-btns"><button class="k-btn sec iso-btn" id="isofab2">📝 Log Something</button></div>` : `<div class="iso-btns"><button class="k-btn pri iso-btn gold" id="addbtn">🌱 Add Your First Colony</button></div>`);
-    return bar(card, "Log", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length ? `<button class="ib" id="isofab3" aria-label="Log Something">➕</button>` : ""}`) + `<div class="iso-wrap">${body}</div>`;
+    // (with the shared kit: + Log floats over the Log as on Colonies and in the other two apps, no header ➕ beside Search)
+    return bar(card, "Log", `<button class="ib" id="searchbtn" aria-label="Search">🔍</button>${c.live.length && !K() ? `<button class="ib" id="isofab3" aria-label="Log Something">➕</button>` : ""}`) + `<div class="iso-wrap">${body}</div>` + logFab(card, c);
   }
 
   // the shared app kit's Money (lib/appkit.js, step 9): ← Month →, In / Spent / Net with the change from last month,

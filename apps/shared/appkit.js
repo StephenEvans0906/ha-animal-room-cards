@@ -103,7 +103,7 @@
 .k-fab, button.k-fab { position: fixed; right: calc(var(--k-sp4) + var(--ir, 0px)); bottom: calc(var(--k-navbar) + var(--k-sp4) + var(--toastlift, 0px)); }
 /* the band behind + Log (APPKIT.fabband, drawn just before the button): opaque, from the tab bar up to + Log's top edge
    and a gap, so at rest no row of the page sits under + Log; each page's end padding already clears it when scrolled */
-.k-fabband { position: fixed; left: var(--navw, 0px); right: 0; bottom: var(--k-navbar); height: calc(var(--k-fabh) + 2 * var(--k-sp4)); margin: 0; padding: 0; background: var(--k-bg); z-index: var(--k-bandz, 1); }`;
+.k-fabband { position: fixed; left: 0; right: 0; bottom: var(--k-navbar); height: calc(var(--k-fabh) + 2 * var(--k-sp4)); margin: 0; padding: 0; background: var(--k-bg); z-index: var(--k-bandz, 1); }`;
 
 
   // ---------- rows, groups, section headings, chips (step 6): Siphon's row (a 40px round icon, a title and a muted line,
