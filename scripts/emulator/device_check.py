@@ -835,7 +835,14 @@ def fold():
             time.sleep(3)
             w, h = screen_wh()
             # (a new density makes the screen again: the page starts over on Tanks; a size change alone keeps the tank page)
-            page = wait_any(["Overview", "Add A Tank"], 20)[0]
+            # (the page can take a few seconds to draw after the reset: Overview, Add A Tank or a tank card counts as drawn)
+            page, nodes = None, []
+            for _ in range(30):
+                nodes = screen() or []
+                if any(t and (t.strip() in ("Overview", "Add A Tank") or ("," in t and " gal" in t)) for t, n in nodes):
+                    page = True
+                    break
+                time.sleep(1)
             time.sleep(1.5)
             nodes = screen() or []
             low = max((n.box()[3] for t, n in nodes if t and n.box()[3] > n.box()[1]), default=0)
