@@ -2,6 +2,13 @@ name: test
 on: [push, pull_request]
 jobs:
   test:
+    # three machines at once, each running a third of test/run.js (about 17 min down to 6-7; Stephen, Dec 28 2026).
+    # The run passes only when all three pass, so apk.yml / ios.yml still publish only after every test passed.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    name: test (part ${{ matrix.shard }} of 3)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -11,9 +18,11 @@ jobs:
       - name: Browser for the measured screen-size checks
         run: npm install --no-save playwright && npx playwright install --with-deps chromium
       - run: npm test
+        env:
+          SHARD: ${{ matrix.shard }}/3
       - name: dist bundle is up to date
         run: git diff --exit-code -- dist/ || (echo "Run npm run build and commit dist/ha-animal-room-cards.js" && exit 1)
       - name: Refresh the CDN copy Home Assistant loads (main only)
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: matrix.shard == 1 && github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: |
           curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/dist/ha-animal-room-cards.js"
