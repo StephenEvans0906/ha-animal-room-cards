@@ -35,14 +35,15 @@
     const a = +m[1], b = +m[2]; return a <= b ? [a, b] : null;
   };
   // a temperature range in text (Day / Night Temps), in °F unless it is Celsius: the unit written on the range itself wins
-  // ("84-88°F (29-31°C)" is °F, "29-31°C (84-88°F)" is °C, "28–30 C"); with none on it, °F written elsewhere and no °C
-  // means °F, °C written elsewhere means °C only under 50; with no unit at all, a range up to 35 ("26-32") is °C and one
-  // above ("39-46", a hibernation fridge) stays °F (R8 #14, R9 #6). Celsius is turned into °F.
+  // ("84-88°F (29-31°C)" is °F, "29-31°C (84-88°F)" is °C, "28–30 C"); with none on it, °C written elsewhere
+  // means °C only under 50; otherwise (no unit on it, none or only °F elsewhere) a range up to 38 ("26-32", "32-38", the
+  // "24-27" of "24-27 (75-80°F)": no animal is kept near freezing) is °C and one above ("39-46", a hibernation fridge)
+  // stays °F (R8 #14, R9 #6, R10 #11). Celsius is turned into °F.
   const readTemp = (v) => {
     const r = readRange(v); if (!r || typeof v !== "string") return r;
     const m = v.trim().match(/^~?\s*-?\d+(?:\.\d+)?\s*(°?\s*[FfCc](?![a-z]))?\s*(?:-|–|—|to)\s*-?\d+(?:\.\d+)?\s*(°?\s*[FfCc](?![a-z]))?/);
     const own = m ? (m[2] || m[1] || "").replace(/[°\s]/g, "").toUpperCase() : "", hasF = /\d\s*°?\s*F(?![a-z])/i.test(v), hasC = /\d\s*°?\s*C(?![a-z])/i.test(v);
-    const c = own ? own === "C" : hasC ? r[1] < 50 : !hasF && r[1] <= 35;
+    const c = own ? own === "C" : hasC ? r[1] < 50 : r[1] <= 38;
     return c ? r.map((x) => Math.round(x * 1.8 + 32)) : r;
   };
   // a calendar date that really exists (Feb 30 doesn't)
@@ -508,14 +509,18 @@
         if (away.now) { a.away = true; a.status = "ok"; a.statusText = `With The Sitter (Back ${pretty(home, today)})`; }
         else if (onTrip(a.due)) { away.shifted.push({ a, what: "Feeding" }); a.awayDue = a.due; a.status = home === today ? "due" : "late"; a.statusText = home === today ? "Feed Due Today" : `Feed Overdue Since ${pretty(home, today)}`; a.feedFrom = home; }
       }
+      // (a job that comes due later in the trip, up to its last night away, is with the sitter too: never "Due In 1d",
+      // the same rule as Siphon and Leaflitter, R10 #14; a feed, care or gear piece due after the trip keeps its line)
+      const later = (d) => away.now && realDate(d) && d > today && d <= away.last;
+      if (a.feedMode === "schedule" && a.status === "ok" && later(a.due)) { a.away = true; a.statusText = `With The Sitter (Back ${pretty(home, today)})`; }
       a.careDue.forEach((c) => {
-        if (!c.isDue) return;
+        if (!c.isDue) { if (later(c.due)) c.away = true; return; }
         if (away.now) { c.away = true; c.isDue = false; }
         else if (onTrip(c.due)) { away.shifted.push({ a, what: c.name }); c.awayDue = c.due; c.due = home; c.late = daysBetween(home, today); }
       });
       // gear and UVB bulbs rest with the trip too (D3): no row or reminder on trip days; one that came due counts from Back
       a.gearList.forEach((g) => {
-        if (!g.isDue) return;
+        if (!g.isDue) { if (later(g.due)) g.away = true; return; }
         if (away.now) { g.away = true; g.isDue = false; }
         else if (onTrip(g.due)) { away.shifted.push({ a, what: g.name }); g.awayDue = g.due; g.due = home; g.late = daysBetween(home, today); }
       });

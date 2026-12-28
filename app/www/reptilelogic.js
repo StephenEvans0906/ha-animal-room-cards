@@ -229,7 +229,8 @@
       }
       { const e = has(g.note) && diff(g, w, "note") && tooLong(g.note, 500, `${g.name.trim()} Note`); if (e) return { err: e }; }
       const e = diff(g, w, "last") && pastDate(g.last, `${g.name.trim()} Last`); if (e) return { err: e };
-      const e2 = tooLong(g.name, 60, "Gear: A Name") || (has(g.kind) && diff(g, w, "kind") && oneOf(g.kind, ["uvb", "heat", "other"], `${g.name.trim()} Kind`)); if (e2) return { err: e2 };
+      // (the 60 cap only on a name typed now: an older longer name left as saved still takes an Every-only change, R10 #12)
+      const e2 = (diff(g, w, "name") && tooLong(g.name, 60, "Gear: A Name")) || (has(g.kind) && diff(g, w, "kind") && oneOf(g.kind, ["uvb", "heat", "other"], `${g.name.trim()} Kind`)); if (e2) return { err: e2 };
       // (two pieces with one name share one set of ✓ entries, so a new or renamed row can't take a name already in the list)
       if (out.gear.filter((x) => isObj(x) && fold(x.name) === fold(g.name)).length > 1) return { err: `${g.name.trim()} Is Already In The Gear List` };
     }
