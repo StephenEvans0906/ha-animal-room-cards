@@ -51,6 +51,8 @@
   const BTN = `
 .k-btn, button.k-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--k-sp2); box-sizing: border-box; min-height: var(--k-tap); min-width: var(--k-tap);
   padding: 0 20px; border: 0; border-radius: var(--k-r3); font: 600 15px/1.2 var(--k-font-body); text-align: center; box-shadow: none; cursor: pointer; }
+/* a button narrower than its words (2x text, two side by side) wraps onto two lines instead of spilling (Dec 27 2026) */
+.k-btn, button.k-btn { white-space: normal; overflow-wrap: break-word; max-width: 100%; padding-top: 6px; padding-bottom: 6px; } .k-btn > * { min-width: 0; }
 .k-btn.pri { background: var(--k-accent); color: var(--k-on-accent); }
 .k-btn.sec { background: var(--k-surface-3); color: var(--k-ink); }
 .k-btn.text { background: transparent; color: var(--k-accent); padding: 0 12px; }

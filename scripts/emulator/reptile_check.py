@@ -367,8 +367,15 @@ def add_animal():
     shot("name-typed")
     if not expect(tap_in_view("Add Animal", exact=True), "the sheet's \"Add Animal\" button is tapped (scrolled into view)"):
         return False
-    closed = wait_for("Add Animal", 20, gone=True, exact=True)
-    expect(closed is True, "the sheet closes after Add Animal")
+    # the sheet is closed once its text fields are gone (the new look's header keeps its own "Add Animal" button, so
+    # waiting for those words to disappear never ends; Dec 27 2026)
+    closed = False
+    for _ in range(20):
+        if not [n for _, n in (screen() or []) if n.get("class") == "android.widget.EditText"]:
+            closed = True
+            break
+        time.sleep(1)
+    expect(closed, "the sheet closes after Add Animal")
     n = wait_for("Noodle", 20)
     time.sleep(1)
     shot("noodle-added")
