@@ -601,7 +601,17 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
   const BTN_IC = Object.assign({}, ROW_IC, { "➕": "plus", "＋": "plus", "✏️": "edit", "✏": "edit", "🗑️": "del", "🗑": "del", "📷": "camera", "📸": "camera", "🖼️": "camera", "🖼": "camera", "🖨️": "print", "🖨": "print", "💞": "health", "❤️": "health", "🔍": "search", "📤": "share", "📝": "note", "🍽️": "food", "🍽": "food", "⚖️": "scale", "⚖": "scale", "💧": "drop", "💦": "mist", "🌡️": "thermo", "🌡": "thermo", "✅": "check", "✔️": "check", "🏷️": "tag", "🩺": "health", "💊": "health", "📊": "chart", "📉": "chart", "🔁": "next", "➡️": "next", "🧹": "leaf", "🌱": "leaf", "🔧": "wrench", "🛠️": "wrench", "📥": "download", "📄": "note", "🗒️": "note", "📆": "today", "⏰": "bell", "📨": "mail", "💰": "cash", "🪙": "cash", "🔎": "search", "⚠️": "warn", "📒": "book", "📣": "bell", "🎁": "box", "🥀": "warn", "☠️": "warn", "☠": "warn", "☀️": "sparkle", "☀": "sparkle", "🔥": "thermo", "🪴": "leaf", "🍂": "leaf", "🥬": "leaf", "🍃": "leaf", "⏳": "today", "⏸️": "today", "⏸": "today" });
   const EMO_LEAD = /^\s*((?:\p{Extended_Pictographic}|[\u2795\uFF0B\u25A6])\uFE0F?)\s*/u;
   function kitify(root) {
-    if (!root || !root.querySelectorAll) return 0; let n = 0;
+    if (!root || !root.querySelectorAll) return 0;
+    try { return kitify0(root); } finally { settle(root); }
+  }
+  // (speed, R11 #14: watch's observers drop what this pass already covered, its own changes and an app's draw just before
+  // it, so one draw is one pass, not three; changes outside root still get their own pass)
+  const watchers = [], stat = { passes: 0 }; // (stat.passes: how many passes ran, for the speed test, test3647)
+  function settle(root) {
+    for (const o of watchers) { const recs = o.mo.takeRecords(); if (recs.some((r) => !root.contains(r.target))) o.soon(); }
+  }
+  function kitify0(root) {
+    let n = 0; stat.passes++;
     const has = (e) => /(^|\s)k-/.test(e.getAttribute("class") || "");
     // an app's own sheet or dialog (a chart, a sale, the update notice, the photo source): the kit's sheet look
     const each = (sel, fn) => root.querySelectorAll(sel).forEach((e) => { try { fn(e); } catch (x) { /* one odd element never stops the rest */ } });
@@ -686,9 +696,10 @@ details.k-fsect > summary:focus-visible { outline: 2px solid var(--k-accent); ou
     const node = doc && (doc.documentElement || (doc.host ? doc : null)); // (a document, or a card's shadow root)
     if (!node || !W.MutationObserver || doc.__kwatch) return; doc.__kwatch = true;
     let t = 0; const run = () => { t = 0; try { kitify(doc.body || doc); } catch (e) { /* never in the way */ } };
-    new W.MutationObserver(() => { if (!t) t = W.setTimeout(run, 0); }).observe(node, { childList: true, subtree: true });
+    const soon = () => { if (!t) t = W.setTimeout(run, 0); };
+    const mo = new W.MutationObserver(soon); mo.observe(node, { childList: true, subtree: true }); watchers.push({ mo, soon });
     run();
   }
-  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, fabband, rowIcons, ROW_IC, fsect, kitify, watch, BTN_IC, hbtns, fitNav, hero, empty, tiles, ICONS: P };
+  W.APPKIT = { version: 1, css, mount, mounted, icon, lineBtns, logRow, chipN, chips, viewSwitch, pref, stats, money, fab, fabband, rowIcons, ROW_IC, fsect, kitify, watch, stat, BTN_IC, hbtns, fitNav, hero, empty, tiles, ICONS: P };
   if (W.document) { mount(W.document); if (W.document.readyState === "loading") W.document.addEventListener("DOMContentLoaded", () => watch(W.document)); else watch(W.document); }
 })();

@@ -685,20 +685,23 @@
   // humidity, the next care item and the next gear, the first four that apply; row: the fact row a tile replaces
   function kitTiles(a) {
     const T = model.today, L = { ok: "ok", due: "warn", late: "late" };
-    const inD = (d) => { const n = M.daysBetween(T, d); return n <= 0 ? (n === 0 ? "Due Today" : `${-n}d Late`) : n === 1 ? "Tomorrow" : `In ${n}d`; };
+    // (late says "Overdue 5d" as every other line, R11 #14; on a Pet Sitter trip a job with the sitter says so, not
+    // colored, as the hero, the rows and Today do, R11 blocker 7)
+    const inD = (d) => { const n = M.daysBetween(T, d); return n <= 0 ? (n === 0 ? "Due Today" : `Overdue ${-n}d`) : n === 1 ? "Tomorrow" : `In ${n}d`; };
+    const SIT = "With The Sitter";
     const out = [];
     if (a.feedMode !== "none") {
-      const lf = a.lastFeed, v = a.status === "due" ? "Due Today" : a.status === "late" && a.due ? `${M.daysBetween(a.due, T)}d Late` : a.status === "ok" && a.due ? inD(a.due) : a.status === "blue" ? "In Blue" : a.status === "brum" ? "Paused" : lf ? M.ago(lf.d.date, T) : "Not Yet";
-      out.push({ icon: "food", label: "Feeding", value: esc(v), sub: esc(lf ? `Last ${M.ago(lf.d.date, T)}${lf.d.prey ? ` · ${lf.d.prey}` : ""}` : "No Feeds Logged Yet"), lv: L[a.status] || "", row: "Last Fed" });
+      const lf = a.lastFeed, v = a.away ? SIT : a.status === "due" ? "Due Today" : a.status === "late" && a.due ? `Overdue ${M.daysBetween(a.feedFrom || a.due, T)}d` : a.status === "ok" && a.due ? inD(a.due) : a.status === "blue" ? "In Blue" : a.status === "brum" ? "Paused" : lf ? M.ago(lf.d.date, T) : "Not Yet";
+      out.push({ icon: "food", label: "Feeding", value: esc(v), sub: esc(lf ? `Last ${M.ago(lf.d.date, T)}${lf.d.prey ? ` · ${lf.d.prey}` : ""}` : "No Feeds Logged Yet"), lv: a.away ? "" : L[a.status] || "", row: "Last Fed" });
     }
     if (hasShed(a)) out.push({ icon: "shed", label: "Last Shed", value: esc(a.lastShed ? M.ago(a.lastShed.d.date, T) : "Not Yet"), sub: esc(a.status === "blue" ? "In Blue Now" : a.shedAvg ? `Every ~${a.shedAvg} Days` : a.lastShed ? M.QUALITY[a.lastShed.d.quality] || "" : "Log One To Start"), row: "Last Shed" });
     if (a.trackWeight) out.push({ icon: "scale", label: "Weight", value: esc(a.lastW ? `${M.fmtG(a.lastW.g)} g` : "Not Yet"), sub: esc(a.lastW ? `${M.g2oz(a.lastW.g)} oz · ${M.ago(a.lastW.date, T)}` : "Not Weighed Yet"), lv: a.growth && a.growth.word === "Down" ? "warn" : "", row: "Weight" });
     const tt = a.targets.find((t) => /temp/i.test(t.label)) || a.targets[0];
     if (tt) out.push({ icon: /humid|rh/i.test(tt.label) ? "drop" : "thermo", label: esc(tt.label), value: esc(fmtRange(tt)), sub: esc(a.lastReading ? `Last ${readingText(a.lastReading)}` : "No Reading Yet"), row: tt.label });
     const c = a.careDue.slice().sort((x, y) => (x.due < y.due ? -1 : 1))[0];
-    if (c) out.push({ icon: "mist", label: esc(c.name), value: esc(inD(c.due)), sub: esc(c.last ? `${c.done} ${M.ago(c.last, T)}` : "Never Logged"), lv: c.isDue ? (c.late > 0 ? "late" : "warn") : "" });
+    if (c) out.push({ icon: "mist", label: esc(c.name), value: esc(c.away ? SIT : inD(c.due)), sub: esc(c.last ? `${c.done} ${M.ago(c.last, T)}` : "Never Logged"), lv: !c.away && c.isDue ? (c.late > 0 ? "late" : "warn") : "" });
     const g = a.gearList.filter((x) => x.due).sort((x, y) => (x.due < y.due ? -1 : 1))[0];
-    if (g) out.push({ icon: "wrench", label: "Gear", value: esc(inD(g.due)), sub: esc(g.name), lv: g.isDue ? (g.late > 0 ? "late" : "warn") : "" });
+    if (g) out.push({ icon: "wrench", label: "Gear", value: esc(g.away ? SIT : inD(g.due)), sub: esc(g.name), lv: !g.away && g.isDue ? (g.late > 0 ? "late" : "warn") : "" });
     return out.slice(0, 4);
   }
   function animalPage() {
@@ -1511,7 +1514,10 @@
   }
   const val = (id) => { const e = $(id); return e ? String(e.value || "").trim() : ""; };
   const pressed = (act) => { const b = $("sheethost").querySelector(`[data-act="${act}"][aria-pressed="true"]`); return b ? b.dataset.v : ""; };
-  const sheetErr = (msg, focusId) => { const e = $("sherr"); e.textContent = `⚠️ ${msg}`; e.classList.remove("hidden"); if (focusId && $(focusId)) $(focusId).focus(); return false; };
+  // (a box inside a closed form section, Basics / Feeding / More Details, opens that section first so the focus lands on
+  // a box the keeper can see, R11 #12)
+  const openTo = (el) => { for (let d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) if (!d.open) { d.open = true; if (d.dataset.ksec && ui.fsec) ui.fsec[d.dataset.ksec] = true; } };
+  const sheetErr = (msg, focusId) => { const e = $("sherr"); e.textContent = `⚠️ ${msg}`; e.classList.remove("hidden"); if (focusId && $(focusId)) { openTo($(focusId)); $(focusId).focus(); } return false; };
   // number boxes (D9, Stephen 26 Dec 2026: the same rule in every app): a comma followed by exactly three digits is a
   // thousands separator ("1,250" = 1250, "1,250.50" = 1250.5); any other comma is refused ("Use A Period For Decimals
   // (3.5)"), never read as a bigger number. Hex ("0x10"), exponents ("1e3"), "1 5" and words are refused. A $ in front is

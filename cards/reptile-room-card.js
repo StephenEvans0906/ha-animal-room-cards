@@ -106,14 +106,15 @@ const RR = (() => {
     if (!m) return null; const a = +m[1], b = +m[2]; return a <= b ? [a, b] : null;
   };
   // a temperature range in text (Day / Night Temps), in °F unless it is Celsius: the unit written on the range itself wins
-  // ("84-88°F (29-31°C)" is °F, "29-31°C (84-88°F)" is °C, "28–30 C"); with none on it, °F written elsewhere and no °C
-  // means °F, °C written elsewhere means °C only under 50; with no unit at all, a range up to 35 ("26-32") is °C and one
-  // above ("39-46", a hibernation fridge) stays °F (R8 #14, R9 #6). Celsius is turned into °F.
+  // ("84-88°F (29-31°C)" is °F, "29-31°C (84-88°F)" is °C, "28–30 C"); with none on it, °C written elsewhere
+  // means °C only under 50; otherwise (no unit on it, none or only °F elsewhere) a range up to 38 ("26-32", "32-38", the
+  // "24-27" of "24-27 (75-80°F)": no animal is kept near freezing) is °C and one above ("39-46", a hibernation fridge)
+  // stays °F (R8 #14, R9 #6, R10 #11). Celsius is turned into °F.
   const readTemp = (v) => {
     const r = readRange(v); if (!r || typeof v !== "string") return r;
     const m = v.trim().match(/^~?\s*-?\d+(?:\.\d+)?\s*(°?\s*[FfCc](?![a-z]))?\s*(?:-|–|—|to)\s*-?\d+(?:\.\d+)?\s*(°?\s*[FfCc](?![a-z]))?/);
     const own = m ? (m[2] || m[1] || "").replace(/[°\s]/g, "").toUpperCase() : "", hasF = /\d\s*°?\s*F(?![a-z])/i.test(v), hasC = /\d\s*°?\s*C(?![a-z])/i.test(v);
-    const c = own ? own === "C" : hasC ? r[1] < 50 : !hasF && r[1] <= 35;
+    const c = own ? own === "C" : hasC ? r[1] < 50 : r[1] <= 38;
     return c ? r.map((x) => Math.round(x * 1.8 + 32)) : r;
   };
   const MON3 = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], mon = (x) => MON3.indexOf(x.slice(0, 3).toLowerCase()) + 1;
@@ -228,7 +229,11 @@ class ReptileRoomCard extends RoomCardBase {
       let due = null, status = "none", statusText = "";
       const inBlue = !!(lastBlue && (!lastOffer || lastBlue._d.sortKey > lastOffer._d.sortKey) && !(lastShed && lastShed._d.sortKey > lastBlue._d.sortKey));
       const blueStale = inBlue && daysBetween(lastBlue._d.date, today) >= R_BLUE_MAX;
+      // (Corkbark's "Logged, No Schedule" (feedMode "log"): feeds are logged but never due, so no In Blue safety net and
+      // nothing late, as rmodel.js; R11 #12)
+      const logOnly = !a.noFeedTracking && a.feedMode === "log";
       if (a.noFeedTracking) { status = "none"; statusText = "No Schedule"; }
+      else if (logOnly) { status = "none"; statusText = lastFeed ? `Last Fed ${agoT(lastFeed._d.date)}` : "No Feeds Logged Yet"; }
       else if (inBlue && !blueStale) { status = "blue"; statusText = "In Blue, Feeding Paused"; }
       else {
         // In Blue safety net: 14 days with no shed logged, the snake comes back to the feeding list (owner, Dec 27 2026)
@@ -248,7 +253,7 @@ class ReptileRoomCard extends RoomCardBase {
       const alerts = [];
       let streak = 0; for (let i = mine.length - 1; i >= 0; i--) { const t = mine[i]._d.type; if (t === "refuse") streak++; else if (t === "feed") break; }
       if (streak >= 3) alerts.push(`${streak} Refusals In A Row`);
-      if (blueStale && !a.noFeedTracking) alerts.push(`In Blue ${daysBetween(lastBlue._d.date, today)} Days: Log The Shed`);
+      if (blueStale && !a.noFeedTracking && !logOnly) alerts.push(`In Blue ${daysBetween(lastBlue._d.date, today)} Days: Log The Shed`);
       // losing weight: the last 3 weighings (or more) each lower than the one before (one lower reading alone isn't a trend)
       let down = 0; for (let i = weights.length - 1; i > 0 && weights[i].g < weights[i - 1].g; i--) down++;
       const lossG = down >= 2 ? weights[weights.length - 1 - down].g - weights[weights.length - 1].g : 0;
