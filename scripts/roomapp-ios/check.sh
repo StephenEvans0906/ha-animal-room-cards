@@ -24,5 +24,16 @@ ID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APPP/Info.plist"); 
 xcrun simctl launch "$SIM" "$ID"
 sleep 25
 xcrun simctl io "$SIM" screenshot "shots/$APP/1-start.png"
-xcrun simctl spawn "$SIM" launchctl list | grep -q "$ID" || { echo "::error::the app isn't running"; exit 1; }
+# Running check: ask for the app's process a few times (launchctl alone misfired once, Dec 27 2026); if it really
+# quit, keep its crash report and the last two minutes of its log next to the screenshot
+running() { xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | grep -q "UIKitApplication:$ID" || xcrun simctl spawn "$SIM" ps -A 2>/dev/null | grep -q "/App.app/App"; }
+ok=0; for i in 1 2 3; do if running; then ok=1; break; fi; sleep 5; done
+sleep 10; xcrun simctl io "$SIM" screenshot "shots/$APP/2-after.png" || true
+if [ "$ok" != 1 ] || ! running; then
+  echo "::error::the app isn't running"
+  xcrun simctl spawn "$SIM" log show --last 2m --style compact --predicate "process == \"App\" OR subsystem == \"$ID\"" > "shots/$APP/app-log.txt" 2>&1 || true
+  cp ~/Library/Logs/DiagnosticReports/App*.ips "shots/$APP/" 2>/dev/null || true
+  tail -n 60 "shots/$APP/app-log.txt" 2>/dev/null || true
+  exit 1
+fi
 echo "$APP started fine on the simulator"
