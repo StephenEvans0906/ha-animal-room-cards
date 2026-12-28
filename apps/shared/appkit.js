@@ -151,6 +151,8 @@ button.k-row-main { align-self: stretch; min-height: 48px; cursor: pointer; }
 .k-chip, button.k-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; min-height: var(--k-tap); min-width: var(--k-tap); margin: 0;
   padding: 0 var(--k-sp4); border: 1px solid var(--k-line); border-radius: var(--k-r3); background: transparent; color: var(--k-ink); font: 600 15px/1.2 var(--k-font-body);
   text-align: center; white-space: nowrap; box-shadow: none; cursor: pointer; filter: none; opacity: 1; }
+/* a chip narrower than its words (2x text, a two-up row) wraps onto two lines instead of spilling (CI fonts, Dec 27 2026) */
+.k-chip, button.k-chip { max-width: 100%; white-space: normal; overflow-wrap: break-word; padding-top: 6px; padding-bottom: 6px; }
 .k-chip[aria-pressed="true"], .k-chip[aria-checked="true"], .k-chip.on, button.k-chip.on, button.k-chip[aria-pressed="true"], button.k-chip[aria-checked="true"] { background: var(--k-accent-soft); border-color: var(--k-accent); color: var(--k-ink); }
 .k-chip-n, .k-chip .k-chip-n, button.k-chip .k-chip-n { margin: 0; font-weight: 400; color: var(--k-muted); }
 .k-chip:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }
