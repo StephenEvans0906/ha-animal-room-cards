@@ -38,7 +38,10 @@ def post_hook(title, message):
 
 
 def summary():
-    day = (datetime.now(ZoneInfo("America/Los_Angeles")) - timedelta(days=1)).date()
+    # DAY=YYYY-MM-DD fetches that day (a catch-up run); otherwise yesterday, Pacific time
+    day = (datetime.strptime(os.environ["DAY"], "%Y-%m-%d").date() if os.environ.get("DAY")
+           else (datetime.now(ZoneInfo("America/Los_Angeles")) - timedelta(days=1)).date())
+    final = os.environ.get("FINAL") == "true" or bool(os.environ.get("DAY"))
     q = ("filter[frequency]=DAILY&filter[reportType]=SALES&filter[reportSubType]=SUMMARY&filter[version]=1_1"
          f"&filter[vendorNumber]={os.environ['VENDOR']}&filter[reportDate]={day.isoformat()}")
     rows = []
@@ -48,7 +51,13 @@ def summary():
         head = lines[0].split("\t")
         rows = [dict(zip(head, l.split("\t"))) for l in lines[1:] if l.strip()]
     except urllib.error.HTTPError as e:
-        if e.code != 404:  # 404 = Apple has no sales rows for that day
+        if e.code == 404 and not final:
+            # Apple answers 404 both for "no sales that day" and "not ready yet", and the daily report is often not
+            # ready at the morning run: say nothing now and let the afternoon run decide (Dec 28 2026: the morning
+            # runs had been sending "0 Downloads" for days that had downloads)
+            print("report not ready yet: nothing sent, a later run tries again")
+            return
+        if e.code != 404:  # 404 on the last run of the day = Apple has no sales rows for that day
             print("report HTTP", e.code)
             try:
                 for er in json.loads(e.read().decode()).get("errors", []):

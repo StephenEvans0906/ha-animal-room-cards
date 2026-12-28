@@ -6,8 +6,17 @@
 name: siphon-sales
 on:
   schedule:
-    - cron: "23 15 * * *" # 8:23 AM Phoenix (Apple's daily report is ready by then)
+    # Apple's daily report is often not ready in the morning: try at 8:23 AM, 12:23 PM and 4:23 PM Phoenix. Until the
+    # last run, "no report" means "not ready yet" and nothing is sent; Home Assistant counts each day once.
+    - cron: "23 15 * * *"
+    - cron: "23 19 * * *"
+    - cron: "23 23 * * *"
   workflow_dispatch:
+    inputs:
+      day:
+        description: "Catch up one day (YYYY-MM-DD, Pacific). Empty: yesterday"
+        required: false
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -27,6 +36,8 @@ jobs:
           KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
           VENDOR: ${{ secrets.SALES_VENDOR }}
           SALES_HOOK: ${{ secrets.SALES_HOOK }}
+          DAY: ${{ inputs.day }}
+          FINAL: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '23 23 * * *' }}
         run: |
           if [ -z "$VENDOR" ] || [ -z "$SALES_HOOK" ]; then echo "SALES_VENDOR or SALES_HOOK not set yet"; exit 0; fi
           python3 scripts/siphon-sales.py
